@@ -27,7 +27,7 @@
 //! tan series:    t = tan z; R = t (a + b t t)
 //! ```
 //!
-//! For `from_true`, evaluate `n sqrt(1 - v^2)` as
+//! For `from_true` with `n < 2`, evaluate `n sqrt(1 - v^2)` as
 //! `sqrt((n - 1)(n + 1) + cos(z)^2)` to avoid amplifying the rounding of `v` near 1.
 //!
 //! The textbook forms `asin(n sin z) - z` and `z - asin(sin z / n)` lose about four digits for
@@ -146,11 +146,16 @@ pub fn refraction_from_true<T: Float>(true_zenith: T, index: T) -> Result<T, Err
         return Ok(T::ZERO);
     }
     let v = s / index;
-    let index_square_gap = (index - T::ONE) * (index + T::ONE);
-    let numer = v * index_square_gap;
+    let numer = v * (index - T::ONE) * (index + T::ONE);
     let c = true_zenith.cos();
-    // n^2 - sin(z)^2 = (n - 1)(n + 1) + cos(z)^2.
-    let denom = (index_square_gap + c * c).sqrt() + c;
+    let root = if index < T::TWO {
+        // n^2 - sin(z)^2 = (n - 1)(n + 1) + cos(z)^2.
+        ((index - T::ONE) * (index + T::ONE) + c * c).sqrt()
+    } else {
+        // For larger indices v is far from 1; avoid forming n^2, which could overflow.
+        index * sqrt_complement(v)
+    };
+    let denom = root + c;
     value((numer / denom).asin())
 }
 
