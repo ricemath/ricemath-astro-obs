@@ -1,6 +1,6 @@
 [package]
 name = "ricemath-astro-obs"
-version = "0.0.0"
+version = "0.1.0"
 edition = "2024"
 rust-version = "1.85"
 description = "Observational astronomy for f32 and f64: airmass (plane-parallel, homogeneous and exponential spherical atmospheres), plane-parallel refraction, extinction and the Langley fit, magnitudes, AB and ST flux densities, the CCD signal-to-noise equation and its inverses, plate scale and diffraction limit, zenith distance and parallactic angle; no_std, no allocation, bit-identical on every platform through libm."
