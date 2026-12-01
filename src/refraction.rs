@@ -51,13 +51,7 @@ fn check_zenith<T: Float>(name: &'static str, zenith: T) -> Result<(), Error> {
 }
 
 fn check_index<T: Float>(name: &'static str, index: T) -> Result<(), Error> {
-    check_closed(
-        name,
-        index,
-        T::ONE,
-        T::MAX,
-        "must be finite and at least 1",
-    )
+    check_closed(name, index, T::ONE, T::MAX, "must be finite and at least 1")
 }
 
 /// The refraction `R = z_true - z_apparent` (radians) at the apparent zenith distance
