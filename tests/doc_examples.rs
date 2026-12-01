@@ -88,3 +88,35 @@ fn metadata_has_bounded_search_fields() {
     let phrases = quoted_values(repository, "search_phrases");
     assert!((10..=20).contains(&phrases.len()));
 }
+
+#[test]
+fn guide_pages_have_sections_and_mirrored_rust_blocks() {
+    // Given the first four guide targets, when read, then sections and runnable mirrors exist.
+    let examples = include_str!("doc_examples.rs");
+    let normalized_examples = examples
+        .lines()
+        .map(str::trim)
+        .collect::<Vec<_>>()
+        .join("\n");
+    for page in [
+        "airmass-from-zenith-distance",
+        "refraction-from-refractive-index",
+        "extinction-and-langley-fit",
+        "magnitudes-flux-ratios-and-distances",
+    ] {
+        let path = format!("{}/docs/guide/{page}.md", env!("CARGO_MANIFEST_DIR"));
+        let document = std::fs::read_to_string(path).expect("guide page must exist");
+        assert!(document.lines().count() <= 70, "{page} exceeds 70 lines");
+        for section in ["## Inputs", "## Errors", "## Accuracy", "## Pitfalls", "## Related"] {
+            assert!(document.contains(section), "{page} lacks {section}");
+        }
+        let mut blocks = 0;
+        for tail in document.split("```rust\n").skip(1) {
+            let (body, _) = tail.split_once("```").expect("closed Rust fence");
+            let normalized_body = body.lines().map(str::trim).collect::<Vec<_>>().join("\n");
+            assert!(normalized_examples.contains(&normalized_body), "unmirrored block in {page}");
+            blocks += 1;
+        }
+        assert!(blocks > 0, "{page} needs an example");
+    }
+}
