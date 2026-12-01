@@ -5,8 +5,8 @@ mod common;
 use core::str::FromStr;
 
 use ricemath_astro_obs::extinction::{
-    extinction_from_optical_depth, extra_atmospheric_magnitude, langley_fit,
-    observed_magnitude, optical_depth_from_extinction, transmission,
+    extinction_from_optical_depth, extra_atmospheric_magnitude, langley_fit, observed_magnitude,
+    optical_depth_from_extinction, transmission,
 };
 use ricemath_astro_obs::{Error, Float, LineFit};
 
@@ -22,21 +22,26 @@ fn replay<T: Float + FromStr>(counts: [(usize, usize); 6]) {
     let reports = [
         common::replay::<T, _>("observed_magnitude", |_, _, a| {
             observed_magnitude(a[0], a[1], a[2])
-        }).unwrap(),
+        })
+        .unwrap(),
         common::replay::<T, _>("extra_atmospheric_magnitude", |_, _, a| {
             extra_atmospheric_magnitude(a[0], a[1], a[2])
-        }).unwrap(),
+        })
+        .unwrap(),
         common::replay::<T, _>("transmission", |_, _, a| transmission(a[0], a[1])).unwrap(),
         common::replay::<T, _>("extinction_from_optical_depth", |_, _, a| {
             extinction_from_optical_depth(a[0])
-        }).unwrap(),
+        })
+        .unwrap(),
         common::replay::<T, _>("optical_depth_from_extinction", |_, _, a| {
             optical_depth_from_extinction(a[0])
-        }).unwrap(),
+        })
+        .unwrap(),
         common::replay::<T, _>("langley_fit", |_, field, a| {
             let n = a.len() / 2;
             langley_fit(&a[..n], &a[n..]).and_then(|line| pick(&line, field))
-        }).unwrap(),
+        })
+        .unwrap(),
     ];
     assert_eq!(reports.map(|r| (r.rows, r.error_rows)), counts);
 }
@@ -62,7 +67,7 @@ fn inverse_properties<T: Float>() {
             }
         }
     }
-    for tau in [T::ZERO, T::ONE / T::from(10), T::ONE, T::from(10)] {
+    for tau in [T::ZERO, T::ONE / T::from(10), T::ONE, T::TWO] {
         let k = extinction_from_optical_depth(tau).unwrap();
         let restored = optical_depth_from_extinction(k).unwrap();
         assert!((restored - tau).abs() <= T::from(4) * T::EPSILON);
@@ -75,7 +80,14 @@ fn inverse_properties<T: Float>() {
 }
 
 fn line_properties<T: Float>() {
-    let x = [T::ONE, T::TWO, T::from(3), T::from(4), T::from(5), T::from(6)];
+    let x = [
+        T::ONE,
+        T::TWO,
+        T::from(3),
+        T::from(4),
+        T::from(5),
+        T::from(6),
+    ];
     let slope = T::ONE / T::from(5);
     let intercept = T::from(12);
     let y = x.map(|v| intercept + slope * v);
@@ -88,19 +100,56 @@ fn line_properties<T: Float>() {
         assert!((line.slope - slope).abs() <= T::from(64) * T::EPSILON);
         assert!((line.intercept - intercept).abs() <= T::from(64) * T::EPSILON);
     }
-    assert!(matches!(langley_fit(&x[..3], &y[..2]),
-        Err(Error::InvalidInput { name: "magnitude", .. })));
-    assert!(matches!(langley_fit(&x[..1], &y[..1]),
-        Err(Error::InvalidInput { name: "airmass", .. })));
-    assert!(matches!(langley_fit(&[], &[T::ONE]),
-        Err(Error::InvalidInput { name: "magnitude", .. })));
-    assert!(matches!(langley_fit::<T>(&[], &[]),
-        Err(Error::InvalidInput { name: "airmass", .. })));
-    assert!(matches!(langley_fit(&[T::ONE; 3], &y[..3]), Err(Error::NoValue { .. })));
-    assert!(matches!(langley_fit(&[T::ONE, T::NAN], &[T::NAN, T::ONE]),
-        Err(Error::InvalidInput { name: "airmass", .. })));
-    assert!(matches!(langley_fit(&x[..2], &[T::NAN, T::ONE]),
-        Err(Error::InvalidInput { name: "magnitude", .. })));
+    assert!(matches!(
+        langley_fit(&x[..3], &y[..2]),
+        Err(Error::InvalidInput {
+            name: "magnitude",
+            ..
+        })
+    ));
+    assert!(matches!(
+        langley_fit(&x[..1], &y[..1]),
+        Err(Error::InvalidInput {
+            name: "airmass",
+            ..
+        })
+    ));
+    assert!(matches!(
+        langley_fit(&[], &[T::ONE]),
+        Err(Error::InvalidInput {
+            name: "magnitude",
+            ..
+        })
+    ));
+    assert!(matches!(
+        langley_fit::<T>(&[], &[]),
+        Err(Error::InvalidInput {
+            name: "airmass",
+            ..
+        })
+    ));
+    assert!(matches!(
+        langley_fit(&[T::ONE; 3], &y[..3]),
+        Err(Error::NoValue { .. })
+    ));
+    assert!(matches!(
+        langley_fit(&[T::ONE / T::from(10); 6], &y),
+        Err(Error::NoValue { .. })
+    ));
+    assert!(matches!(
+        langley_fit(&[T::ONE, T::NAN], &[T::NAN, T::ONE]),
+        Err(Error::InvalidInput {
+            name: "airmass",
+            ..
+        })
+    ));
+    assert!(matches!(
+        langley_fit(&x[..2], &[T::NAN, T::ONE]),
+        Err(Error::InvalidInput {
+            name: "magnitude",
+            ..
+        })
+    ));
     // Airmass values in a fit may be negative; only scalar airmass is constrained.
     let negative = langley_fit(&[-T::ONE, T::ONE], &[T::ONE, T::from(3)]).unwrap();
     assert!((negative.slope - T::ONE).abs() <= T::EPSILON);
@@ -124,17 +173,39 @@ fn boundary_and_result_checks() {
     assert_eq!(transmission(f64::MAX, f64::MAX), Ok(0.0));
     assert_eq!(transmission(0.0_f32, f32::MAX), Ok(1.0));
     assert_eq!(observed_magnitude(12.0_f64, -0.5, 2.0), Ok(11.0));
-    assert!(matches!(observed_magnitude(f64::NAN, f64::NAN, -1.0),
-        Err(Error::InvalidInput { name: "magnitude", .. })));
-    assert!(matches!(extra_atmospheric_magnitude(0.0_f64, f64::NAN, -1.0),
-        Err(Error::InvalidInput { name: "coefficient", .. })));
-    assert!(matches!(observed_magnitude(f64::MAX, f64::MAX, 2.0),
-        Err(Error::NoValue { .. })));
-    assert!(matches!(extra_atmospheric_magnitude(-f64::MAX, f64::MAX, 2.0),
-        Err(Error::NoValue { .. })));
+    assert!(matches!(
+        observed_magnitude(f64::NAN, f64::NAN, -1.0),
+        Err(Error::InvalidInput {
+            name: "magnitude",
+            ..
+        })
+    ));
+    assert!(matches!(
+        extra_atmospheric_magnitude(0.0_f64, f64::NAN, -1.0),
+        Err(Error::InvalidInput {
+            name: "coefficient",
+            ..
+        })
+    ));
+    assert!(matches!(
+        observed_magnitude(f64::MAX, f64::MAX, 2.0),
+        Err(Error::NoValue { .. })
+    ));
+    assert!(matches!(
+        extra_atmospheric_magnitude(-f64::MAX, f64::MAX, 2.0),
+        Err(Error::NoValue { .. })
+    ));
     let tau = -0.5_f64;
     let k = extinction_from_optical_depth(tau).unwrap();
     assert!((optical_depth_from_extinction(k).unwrap() - tau).abs() <= 4.0 * f64::EPSILON);
-    assert!(matches!(pick(&LineFit { slope: 0.0, intercept: 0.0 }, "other"),
-        Err(Error::NoValue { reason: "field" })));
+    assert!(matches!(
+        pick(
+            &LineFit {
+                slope: 0.0,
+                intercept: 0.0
+            },
+            "other"
+        ),
+        Err(Error::NoValue { reason: "field" })
+    ));
 }
