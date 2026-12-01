@@ -48,8 +48,14 @@ fn given_multiline_result_when_errors_missing_then_fails() {
     let function = "#[must_use]\npub fn sample<T>(\n value: T,\n) -> core::result::Result<T, ()>\nwhere T: Copy\n{ Ok(value) }\n";
     let output = check(&format!("{SECTIONS}{function}"));
     assert_eq!(output.status.code(), Some(1));
-    assert!(String::from_utf8(output.stdout).unwrap().contains("# Errors"));
-    let output = check(&format!("{SECTIONS}/// # Errors\n/// Invalid input.\n{function}"));
+    assert!(
+        String::from_utf8(output.stdout)
+            .unwrap()
+            .contains("# Errors")
+    );
+    let output = check(&format!(
+        "{SECTIONS}/// # Errors\n/// Invalid input.\n{function}"
+    ));
     assert!(output.status.success(), "{output:?}");
 }
 
@@ -64,7 +70,9 @@ fn given_private_items_and_rust_text_when_checked_then_ignores_them() {
 
 #[test]
 fn given_headings_in_code_fence_when_checked_then_does_not_count_them() {
-    let output = check("/// ```text\n/// # Usage\n/// # Examples\n/// # See also\n/// ```\npub fn sample() {}\n");
+    let output = check(
+        "/// ```text\n/// # Usage\n/// # Examples\n/// # See also\n/// ```\npub fn sample() {}\n",
+    );
     assert_eq!(output.status.code(), Some(1));
 }
 
