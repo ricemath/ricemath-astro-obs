@@ -22,7 +22,7 @@
 //! ab_magnitude           ab - g log10(f)
 //! flux_density_from_ab   exp(c (ab - m))
 //! st_magnitude           -(g log10(f) + st)
-//! flux_density_from_st   exp(-(c (m + st)))
+//! flux_density_from_st   exp(-(((m + st) ln 10) * 2) / 5)
 //! flux_nu_from_lambda    f lambda lambda K        (in this order: ((f lambda) lambda) K)
 //! flux_lambda_from_nu    f / lambda / lambda / K
 //! ```
@@ -108,8 +108,9 @@ pub fn st_magnitude<T: Float>(flux_density: T) -> Result<T, Error> {
 
 /// The flux density in erg s^-1 cm^-2 A^-1 of the ST magnitude `magnitude`.
 ///
-/// `f_lambda = exp(-(c (m + 21.10)))` with `c = 0.4 ln 10` and `c (m + 21.10)` one product.
-/// `magnitude` is finite. Method in the module doc.
+/// `f_lambda = exp(-(((m + 21.10) ln 10) * 2) / 5)`. The sum `m + 21.10` is one sum, so a
+/// magnitude of -21.10 cancels before the scaling. `magnitude` is finite. Method in the
+/// module doc.
 ///
 /// # Errors
 ///
@@ -125,9 +126,11 @@ pub fn st_magnitude<T: Float>(flux_density: T) -> Result<T, Error> {
 /// ```
 pub fn flux_density_from_st<T: Float>(magnitude: T) -> Result<T, Error> {
     check_finite("magnitude", magnitude)?;
-    let c = T::from(2) / T::from(5) * T::LN_10;
     let st = T::from(211) / T::from(10);
-    value((-(c * (magnitude + st))).exp())
+    // One sum, then ((sum * ln 10) * 2) / 5. A pre-rounded `0.4 ln 10` times that sum
+    // misses the inverse bound at 1e-17 erg s^-1 cm^-2 A^-1.
+    let sum = magnitude + st;
+    value((-(sum * T::LN_10 * T::from(2) / T::from(5))).exp())
 }
 
 /// The flux density per unit frequency, in jansky, of `flux_density` per unit wavelength.
