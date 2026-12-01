@@ -1,9 +1,7 @@
 # PLAN: ricemath-astro-obs
 
-Status 2026-12-01: repository seeded (shared API, `airmass` with tests, oracle and fixtures of every
-planned function, stubs and specs, gate, lint standard v1). The rows below are drafted for the
-SkyBuild project of this repository; a row key is written here by its tail (the service adds the
-project prefix `ASTROOBS-`). Nothing is published. Plan source: the owner's `ricemathplan` directory
+Status 2026-12-01: all rows of release 0.1 are done. Release 0.1.0 is ready for the owner;
+the owner publishes. Nothing is published. Plan source: the owner's `ricemathplan` directory
 (domains/astro-astronomy-astrodynamics.md row ASTRO-5; 08-owner-decisions.md;
 14-citations-and-validation.md; 29-lint-standard-and-refactory.md).
 
