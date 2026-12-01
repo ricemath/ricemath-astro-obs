@@ -3,10 +3,10 @@
 
 mod common;
 
+use ricemath_astro_obs::Error;
 use ricemath_astro_obs::horizon::{
     hour_angle_at_zenith_distance, parallactic_angle, zenith_distance,
 };
-use ricemath_astro_obs::Error;
 
 /// `(rows, error rows)` of `zenith_distance`, `parallactic_angle` and
 /// `hour_angle_at_zenith_distance`.
@@ -92,7 +92,12 @@ fn symmetry_and_the_meridian() {
         assert_eq!(east_q.to_bits(), (-west_q).to_bits(), "h={hour}");
     }
     // `lat > dec` gives a parallactic angle of 0; `lat < dec` gives pi.
-    for (dec, lat) in [(0.5_f64, 0.6981_f64), (0.5, -0.5), (0.0, 0.6981), (0.5, 0.0)] {
+    for (dec, lat) in [
+        (0.5_f64, 0.6981_f64),
+        (0.5, -0.5),
+        (0.0, 0.6981),
+        (0.5, 0.0),
+    ] {
         let zenith = zenith_distance(0.0, dec, lat).unwrap();
         let want = (lat - dec).abs();
         assert!(
@@ -119,7 +124,8 @@ fn f32_agrees_with_f64_away_from_the_zenith() {
         for dec in declinations {
             for lat in latitudes {
                 let narrow = f64::from(zenith_distance(hour, dec, lat).unwrap());
-                let wide = zenith_distance(f64::from(hour), f64::from(dec), f64::from(lat)).unwrap();
+                let wide =
+                    zenith_distance(f64::from(hour), f64::from(dec), f64::from(lat)).unwrap();
                 assert!(
                     (narrow - wide).abs() <= bound,
                     "z h={hour} dec={dec} lat={lat}"
