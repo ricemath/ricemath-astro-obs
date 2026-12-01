@@ -1,7 +1,7 @@
 # Spec of public functions; checked by tools/check_specs.py.
 name: platescale
 module: platescale
-status: planned
+status: implemented
 row: PLATE-SCALE
 functions: [plate_scale, angular_size, size_from_angle, focal_plane_angle, focal_plane_offset, diffraction_limit]
 signatures: |

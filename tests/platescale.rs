@@ -13,13 +13,16 @@ fn replay<T: Float + core::str::FromStr>() {
     assert_eq!((r.rows, r.error_rows), (8, 4));
     let r = common::replay::<T, _>("angular_size", |_, _, a| angular_size(a[0], a[1])).unwrap();
     assert_eq!((r.rows, r.error_rows), (22, 7));
-    let r = common::replay::<T, _>("size_from_angle", |_, _, a| size_from_angle(a[0], a[1])).unwrap();
+    let r =
+        common::replay::<T, _>("size_from_angle", |_, _, a| size_from_angle(a[0], a[1])).unwrap();
     assert_eq!((r.rows, r.error_rows), (21, 7));
     let r = common::replay::<T, _>("focal_plane_angle", |_, _, a| focal_plane_angle(a[0], a[1]))
         .unwrap();
     assert_eq!((r.rows, r.error_rows), (17, 7));
-    let r = common::replay::<T, _>("focal_plane_offset", |_, _, a| focal_plane_offset(a[0], a[1]))
-        .unwrap();
+    let r = common::replay::<T, _>("focal_plane_offset", |_, _, a| {
+        focal_plane_offset(a[0], a[1])
+    })
+    .unwrap();
     assert_eq!((r.rows, r.error_rows), (21, 7));
     let r = common::replay::<T, _>("diffraction_limit", |_, _, a| diffraction_limit(a[0], a[1]))
         .unwrap();
@@ -39,7 +42,11 @@ fn replay_f32() {
 fn inverse_pairs<T: Float>() {
     let focal_length = T::from(2000);
     let tolerance = T::from(16) * T::EPSILON;
-    for size in [T::ONE / T::from(1000) / T::from(1000), T::from(36), focal_length] {
+    for size in [
+        T::ONE / T::from(1000) / T::from(1000),
+        T::from(36),
+        focal_length,
+    ] {
         let angle = angular_size(size, focal_length).unwrap();
         let restored = size_from_angle(angle, focal_length).unwrap();
         assert!((restored - size).abs() <= tolerance * size);
@@ -67,7 +74,10 @@ fn small_angle_and_axis_scale() {
     let angle = angular_size(size, 1.0).unwrap();
     assert!((angle - size).abs() <= 1e-12 * size);
     for focal_length in [1.0_f64, 2000.0] {
-        assert_eq!(plate_scale(focal_length).unwrap().to_bits(), (1.0 / focal_length).to_bits());
+        assert_eq!(
+            plate_scale(focal_length).unwrap().to_bits(),
+            (1.0 / focal_length).to_bits()
+        );
     }
 }
 
@@ -76,7 +86,10 @@ fn diffraction_small_angle_and_no_ring() {
     let expected = 1.219_669_891_266_504_5 * 5.5e-7 / 8.2;
     let angle = diffraction_limit(5.5e-7_f64, 8.2).unwrap();
     assert!((angle - expected).abs() <= 1e-12 * expected);
-    assert!(matches!(diffraction_limit(0.21_f64, 0.1), Err(Error::NoValue { .. })));
+    assert!(matches!(
+        diffraction_limit(0.21_f64, 0.1),
+        Err(Error::NoValue { .. })
+    ));
 }
 
 #[test]
@@ -91,9 +104,27 @@ fn focal_plane_offset_excludes_both_right_angles() {
 
 #[test]
 fn input_errors_follow_argument_order() {
-    assert!(matches!(angular_size(-1.0_f64, 0.0), Err(Error::InvalidInput { name: "size", .. })));
-    assert!(matches!(size_from_angle(f64::NAN, 0.0), Err(Error::InvalidInput { name: "angle", .. })));
-    assert!(matches!(focal_plane_angle(f64::INFINITY, 0.0), Err(Error::InvalidInput { name: "offset", .. })));
-    assert!(matches!(focal_plane_offset(f64::NAN, 0.0), Err(Error::InvalidInput { name: "angle", .. })));
-    assert!(matches!(diffraction_limit(0.0_f64, 0.0), Err(Error::InvalidInput { name: "wavelength", .. })));
+    assert!(matches!(
+        angular_size(-1.0_f64, 0.0),
+        Err(Error::InvalidInput { name: "size", .. })
+    ));
+    assert!(matches!(
+        size_from_angle(f64::NAN, 0.0),
+        Err(Error::InvalidInput { name: "angle", .. })
+    ));
+    assert!(matches!(
+        focal_plane_angle(f64::INFINITY, 0.0),
+        Err(Error::InvalidInput { name: "offset", .. })
+    ));
+    assert!(matches!(
+        focal_plane_offset(f64::NAN, 0.0),
+        Err(Error::InvalidInput { name: "angle", .. })
+    ));
+    assert!(matches!(
+        diffraction_limit(0.0_f64, 0.0),
+        Err(Error::InvalidInput {
+            name: "wavelength",
+            ..
+        })
+    ));
 }
