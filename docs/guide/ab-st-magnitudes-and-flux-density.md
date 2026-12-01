@@ -1,7 +1,6 @@
 # Convert AB and ST magnitudes to flux density
 
-Convert an AB magnitude (Oke and Gunn, 1983) to flux density f_nu in jansky (Jy), an ST magnitude to flux density f_lambda in erg s^-1 cm^-2 Å^-1, and convert between f_nu and f_lambda at a wavelength in angstrom.
-The definitions are m_AB = 8.90 − 2.5 log10(f_nu / Jy) and m_ST = −2.5 log10(f_lambda) − 21.10.
+Convert an AB magnitude (Oke and Gunn, 1983) to flux density f_nu in jansky (Jy), an ST magnitude to flux density f_lambda in erg s^-1 cm^-2 Å^-1, and convert between f_nu and f_lambda at a wavelength in angstrom. The definitions are m_AB = 8.90 − 2.5 log10(f_nu / Jy) and m_ST = −2.5 log10(f_lambda) − 21.10.
 
 ## Convert an AB magnitude to Jy and to f_lambda
 
@@ -18,7 +17,6 @@ let st = st_magnitude(f_lambda)?;
 let recovered_lambda = flux_density_from_st(st)?;
 let recovered_nu = flux_nu_from_lambda(recovered_lambda, wavelength)?;
 let recovered_ab = ab_magnitude(recovered_nu)?;
-println!("f_nu={f_nu} Jy, f_lambda={f_lambda}, ST={st} mag");
 assert!((recovered_ab - ab).abs() < 1e-10);
 Ok::<(), ricemath_astro_obs::Error>(())
 ```
