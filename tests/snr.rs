@@ -69,7 +69,10 @@ fn properties<T: Float>() {
     ));
     assert!(matches!(
         exposure_time(T::from(10), T::ZERO, sky, dark, read, pixels),
-        Err(Error::InvalidInput { name: "source_rate", .. })
+        Err(Error::InvalidInput {
+            name: "source_rate",
+            ..
+        })
     ));
 }
 
