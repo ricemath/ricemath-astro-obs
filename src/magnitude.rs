@@ -38,17 +38,29 @@ use crate::float::Float;
 ///
 /// `ratio` must be finite and greater than zero.
 ///
+/// # Usage
+///
+/// Use to turn a flux ratio `F1 / F2` (no unit, finite, `> 0`) into `m1 - m2`; for the
+/// reverse, use [`flux_ratio_from_magnitude`]. Common mistakes: expecting a positive result
+/// when `F1` is the brighter source, or passing a magnitude instead of a ratio.
+///
 /// # Errors
 ///
 /// Returns [`Error::InvalidInput`] for an invalid `ratio`, or [`Error::NoValue`]
 /// if the result is not finite.
 ///
-/// # Example
+/// # Examples
 ///
 /// ```
-/// let dm = ricemath_astro_obs::magnitude::magnitude_from_flux_ratio(100.0_f64).unwrap();
+/// use ricemath_astro_obs::magnitude_from_flux_ratio;
+/// let dm = magnitude_from_flux_ratio(100.0_f64).unwrap();
 /// assert!((dm + 5.0).abs() < 1e-14);
 /// ```
+///
+/// # See also
+///
+/// - [`flux_ratio_from_magnitude`]: the inverse.
+/// - [`magnitude_sum`]: combines two magnitudes, not a ratio.
 pub fn magnitude_from_flux_ratio<T: Float>(ratio: T) -> Result<T, Error> {
     check_positive("ratio", ratio)?;
     value(-(T::from(5) * T::HALF * ratio.log10()))
@@ -58,17 +70,29 @@ pub fn magnitude_from_flux_ratio<T: Float>(ratio: T) -> Result<T, Error> {
 ///
 /// `magnitude_difference` must be finite. Underflow may give zero.
 ///
+/// # Usage
+///
+/// Use to turn a difference `m1 - m2` (finite, in magnitudes) into the ratio `F1 / F2`.
+/// Common mistake: a wrong sign of the difference gives the reciprocal ratio.
+/// For a rate from a zero point, use [`count_rate`].
+///
 /// # Errors
 ///
 /// Returns [`Error::InvalidInput`] for a nonfinite `magnitude_difference`, or
 /// [`Error::NoValue`] if the result overflows.
 ///
-/// # Example
+/// # Examples
 ///
 /// ```
-/// let r = ricemath_astro_obs::magnitude::flux_ratio_from_magnitude(5.0_f64).unwrap();
-/// assert!((r - 0.01).abs() < 1e-16);
+/// use ricemath_astro_obs::flux_ratio_from_magnitude;
+/// let ratio = flux_ratio_from_magnitude(2.5_f64).unwrap();
+/// assert!((ratio - 0.1).abs() < 1e-15);
 /// ```
+///
+/// # See also
+///
+/// - [`magnitude_from_flux_ratio`]: the inverse.
+/// - [`count_rate`]: the ratio relative to an instrument zero point.
 pub fn flux_ratio_from_magnitude<T: Float>(magnitude_difference: T) -> Result<T, Error> {
     check_finite("magnitude_difference", magnitude_difference)?;
     let c = T::TWO / T::from(5) * T::LN_10;
@@ -79,17 +103,29 @@ pub fn flux_ratio_from_magnitude<T: Float>(magnitude_difference: T) -> Result<T,
 ///
 /// Both magnitudes must be finite. The method in the module doc avoids a flux-sum overflow.
 ///
+/// # Usage
+///
+/// Use for the total magnitude of two unresolved sources; both inputs are finite
+/// magnitudes in the same system. Common mistake: adding the magnitudes themselves.
+/// For the ratio of the two fluxes, use [`flux_ratio_from_magnitude`].
+///
 /// # Errors
 ///
 /// Returns [`Error::InvalidInput`] for a nonfinite `magnitude_1` or `magnitude_2`,
 /// checked in that order, or [`Error::NoValue`] if the result is not finite.
 ///
-/// # Example
+/// # Examples
 ///
 /// ```
-/// let m = ricemath_astro_obs::magnitude::magnitude_sum(0.0_f64, 0.0).unwrap();
-/// assert!((m + 2.5 * 2.0_f64.log10()).abs() < 1e-15);
+/// use ricemath_astro_obs::magnitude_sum;
+/// let total = magnitude_sum(10.0_f64, 10.0).unwrap();
+/// assert!((total - (10.0 - 2.5 * 2.0_f64.log10())).abs() < 1e-14);
 /// ```
+///
+/// # See also
+///
+/// - [`flux_ratio_from_magnitude`]: compares two sources instead of adding them.
+/// - [`magnitude_from_flux_ratio`]: a difference from a flux ratio.
 pub fn magnitude_sum<T: Float>(magnitude_1: T, magnitude_2: T) -> Result<T, Error> {
     check_finite("magnitude_1", magnitude_1)?;
     check_finite("magnitude_2", magnitude_2)?;
@@ -104,17 +140,29 @@ pub fn magnitude_sum<T: Float>(magnitude_1: T, magnitude_2: T) -> Result<T, Erro
 ///
 /// `distance_pc` must be finite and greater than zero.
 ///
+/// # Usage
+///
+/// Use for `m - M` from a distance in parsecs (finite, `> 0`; not light years or
+/// kiloparsecs). No extinction term is included. If you have an apparent magnitude and
+/// want `M`, use [`absolute_magnitude`].
+///
 /// # Errors
 ///
 /// Returns [`Error::InvalidInput`] for an invalid `distance_pc`, or
 /// [`Error::NoValue`] if the result is not finite.
 ///
-/// # Example
+/// # Examples
 ///
 /// ```
-/// let mu = ricemath_astro_obs::magnitude::distance_modulus(100.0_f64).unwrap();
+/// use ricemath_astro_obs::distance_modulus;
+/// let mu = distance_modulus(100.0_f64).unwrap();
 /// assert!((mu - 5.0).abs() < 1e-14);
 /// ```
+///
+/// # See also
+///
+/// - [`distance_from_modulus`]: the inverse.
+/// - [`absolute_magnitude`]: applies the modulus to a magnitude.
 pub fn distance_modulus<T: Float>(distance_pc: T) -> Result<T, Error> {
     check_positive("distance_pc", distance_pc)?;
     value(T::from(5) * distance_pc.log10() - T::from(5))
@@ -124,17 +172,29 @@ pub fn distance_modulus<T: Float>(distance_pc: T) -> Result<T, Error> {
 ///
 /// `modulus` must be finite. Underflow may give zero.
 ///
+/// # Usage
+///
+/// Use for the distance in parsecs from a modulus `m - M` (finite, in magnitudes).
+/// Common mistakes: passing an apparent magnitude as the modulus, or leaving
+/// extinction in the modulus, which this function does not remove.
+///
 /// # Errors
 ///
 /// Returns [`Error::InvalidInput`] for a nonfinite `modulus`, or
 /// [`Error::NoValue`] if the result overflows.
 ///
-/// # Example
+/// # Examples
 ///
 /// ```
-/// let d = ricemath_astro_obs::magnitude::distance_from_modulus(0.0_f64).unwrap();
-/// assert_eq!(d.to_bits(), 10.0_f64.to_bits());
+/// use ricemath_astro_obs::distance_from_modulus;
+/// let distance_pc = distance_from_modulus(5.0_f64).unwrap();
+/// assert!((distance_pc - 100.0).abs() < 1e-12);
 /// ```
+///
+/// # See also
+///
+/// - [`distance_modulus`]: the inverse.
+/// - [`absolute_magnitude`]: takes the distance, not the modulus.
 pub fn distance_from_modulus<T: Float>(modulus: T) -> Result<T, Error> {
     check_finite("modulus", modulus)?;
     let c = T::TWO / T::from(5) * T::LN_10;
@@ -146,17 +206,29 @@ pub fn distance_from_modulus<T: Float>(modulus: T) -> Result<T, Error> {
 /// `magnitude` must be finite; `distance_pc` must be finite and greater than zero.
 /// The distance is in parsecs.
 ///
+/// # Usage
+///
+/// Use for the magnitude a source would have at 10 pc, from its apparent `magnitude`
+/// (finite) and `distance_pc` (parsecs, `> 0`). No extinction term is included.
+/// Common mistake: a distance in light years or kiloparsecs.
+///
 /// # Errors
 ///
 /// Returns [`Error::InvalidInput`] for an invalid argument, checked in signature
 /// order, or [`Error::NoValue`] if the result is not finite.
 ///
-/// # Example
+/// # Examples
 ///
 /// ```
-/// let m = ricemath_astro_obs::magnitude::absolute_magnitude(12.0_f64, 10.0).unwrap();
-/// assert!((m - 12.0).abs() < 1e-14);
+/// use ricemath_astro_obs::absolute_magnitude;
+/// let m_abs = absolute_magnitude(12.0_f64, 100.0).unwrap();
+/// assert!((m_abs - 7.0).abs() < 1e-14);
 /// ```
+///
+/// # See also
+///
+/// - [`distance_modulus`]: the term subtracted here.
+/// - [`distance_from_modulus`]: the distance from `m - M`.
 pub fn absolute_magnitude<T: Float>(magnitude: T, distance_pc: T) -> Result<T, Error> {
     check_finite("magnitude", magnitude)?;
     check_positive("distance_pc", distance_pc)?;
@@ -168,17 +240,29 @@ pub fn absolute_magnitude<T: Float>(magnitude: T, distance_pc: T) -> Result<T, E
 /// `surface_brightness` must be finite; `pixel_area` must be finite and greater
 /// than zero. Use the same solid-angle unit for the brightness and area.
 ///
+/// # Usage
+///
+/// Use for the magnitude in one pixel from a surface brightness (for example mag per
+/// square arcsecond) and the pixel area (square arcseconds, `> 0`). Common mistake:
+/// passing the pixel side instead of its area. For a rate, then use [`count_rate`].
+///
 /// # Errors
 ///
 /// Returns [`Error::InvalidInput`] for an invalid argument, checked in signature
 /// order, or [`Error::NoValue`] if the result is not finite.
 ///
-/// # Example
+/// # Examples
 ///
 /// ```
-/// let m = ricemath_astro_obs::magnitude::magnitude_per_pixel(20.0_f64, 1.0).unwrap();
-/// assert_eq!(m.to_bits(), 20.0_f64.to_bits());
+/// use ricemath_astro_obs::magnitude_per_pixel;
+/// let m = magnitude_per_pixel(21.0_f64, 4.0).unwrap();
+/// assert!((m - (21.0 - 2.5 * 4.0_f64.log10())).abs() < 1e-14);
 /// ```
+///
+/// # See also
+///
+/// - [`count_rate`]: turns the pixel magnitude into a rate.
+/// - [`magnitude_sum`]: adds two sources, not a uniform area.
 pub fn magnitude_per_pixel<T: Float>(surface_brightness: T, pixel_area: T) -> Result<T, Error> {
     check_finite("surface_brightness", surface_brightness)?;
     check_positive("pixel_area", pixel_area)?;
@@ -190,17 +274,29 @@ pub fn magnitude_per_pixel<T: Float>(surface_brightness: T, pixel_area: T) -> Re
 /// Both arguments must be finite. `zero_point` is the magnitude giving one count
 /// per time unit. Underflow may give zero.
 ///
+/// # Usage
+///
+/// Use for the count rate of a source from its `magnitude` and the instrument
+/// `zero_point` (both finite). The time unit is that of the zero point.
+/// Common mistake: swapping the two arguments, which gives the reciprocal.
+///
 /// # Errors
 ///
 /// Returns [`Error::InvalidInput`] for a nonfinite argument, checked in signature
 /// order, or [`Error::NoValue`] if the result overflows.
 ///
-/// # Example
+/// # Examples
 ///
 /// ```
-/// let r = ricemath_astro_obs::magnitude::count_rate(20.0_f64, 20.0).unwrap();
-/// assert_eq!(r.to_bits(), 1.0_f64.to_bits());
+/// use ricemath_astro_obs::count_rate;
+/// let rate = count_rate(20.0_f64, 25.0).unwrap();
+/// assert!((rate - 100.0).abs() < 1e-12);
 /// ```
+///
+/// # See also
+///
+/// - [`flux_ratio_from_magnitude`]: the same power law without a zero point.
+/// - [`signal_to_noise`](crate::signal_to_noise): uses rates in a CCD equation.
 pub fn count_rate<T: Float>(magnitude: T, zero_point: T) -> Result<T, Error> {
     check_finite("magnitude", magnitude)?;
     check_finite("zero_point", zero_point)?;
