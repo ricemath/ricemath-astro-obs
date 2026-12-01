@@ -91,7 +91,7 @@ fn metadata_has_bounded_search_fields() {
 
 #[test]
 fn guide_pages_have_sections_and_mirrored_rust_blocks() {
-    // Given the first four guide targets, when read, then sections and runnable mirrors exist.
+    // Given every task guide page, when read, then sections and runnable mirrors exist.
     let examples = include_str!("doc_examples.rs");
     let normalized_examples = examples
         .lines()
@@ -103,6 +103,10 @@ fn guide_pages_have_sections_and_mirrored_rust_blocks() {
         "refraction-from-refractive-index",
         "extinction-and-langley-fit",
         "magnitudes-flux-ratios-and-distances",
+        "ab-st-magnitudes-and-flux-density",
+        "ccd-signal-to-noise-and-exposure-time",
+        "plate-scale-and-diffraction-limit",
+        "zenith-distance-and-parallactic-angle",
     ] {
         let path = format!("{}/docs/guide/{page}.md", env!("CARGO_MANIFEST_DIR"));
         let document = std::fs::read_to_string(path).expect("guide page must exist");
@@ -128,6 +132,117 @@ fn guide_pages_have_sections_and_mirrored_rust_blocks() {
         }
         assert!(blocks > 0, "{page} needs an example");
     }
+}
+
+/// The targets of the inline Markdown links, without any `#fragment`.
+fn link_targets(document: &str) -> impl Iterator<Item = &str> {
+    document
+        .split("](")
+        .skip(1)
+        .filter_map(|tail| tail.split_once(')'))
+        .map(|(target, _)| target.split('#').next().unwrap_or_default())
+        .filter(|target| !target.is_empty() && !target.starts_with("https://"))
+}
+
+#[test]
+fn readme_and_guide_links_resolve_and_index_lists_every_page() -> std::io::Result<()> {
+    // Given README.md and docs/guide/, when each link is followed, then it names a file,
+    // and the index links every guide page and every guide page the README names.
+    let root = std::path::Path::new(env!("CARGO_MANIFEST_DIR"));
+    let guide = root.join("docs/guide");
+    let index = std::fs::read_to_string(guide.join("index.md"))?;
+    let mut documents = vec![root.join("README.md")];
+    for entry in std::fs::read_dir(&guide)? {
+        documents.push(entry?.path());
+    }
+    for path in documents {
+        let text = std::fs::read_to_string(&path)?;
+        let folder = path.parent().unwrap_or(root);
+        for target in link_targets(&text) {
+            assert!(
+                folder.join(target).is_file(),
+                "broken link {target} in {}",
+                path.display()
+            );
+        }
+        let name = path.file_name().and_then(|name| name.to_str());
+        let name = name.unwrap_or_default();
+        if path.starts_with(&guide) && name != "index.md" {
+            assert!(
+                link_targets(&index).any(|target| target == name),
+                "index lacks {name}"
+            );
+        }
+    }
+    assert!(index.contains("## Which function do I need?"));
+    assert!(index.contains("## Pages still to write"));
+    Ok(())
+}
+
+#[test]
+fn ab_st_magnitudes_and_flux_density_block_1() -> Result<(), ricemath_astro_obs::Error> {
+    use ricemath_astro_obs::{ab_magnitude, flux_density_from_ab, flux_density_from_st};
+    use ricemath_astro_obs::{flux_lambda_from_nu, flux_nu_from_lambda, st_magnitude};
+    let ab = 20.0_f64; // AB magnitude
+    let wavelength = 5500.0; // angstrom
+    let f_nu = flux_density_from_ab(ab)?; // Jy
+    let f_lambda = flux_lambda_from_nu(f_nu, wavelength)?; // erg s^-1 cm^-2 A^-1
+    let st = st_magnitude(f_lambda)?;
+    let recovered_lambda = flux_density_from_st(st)?;
+    let recovered_nu = flux_nu_from_lambda(recovered_lambda, wavelength)?;
+    let recovered_ab = ab_magnitude(recovered_nu)?;
+    println!("f_nu={f_nu} Jy, f_lambda={f_lambda}, ST={st} mag");
+    assert!((recovered_ab - ab).abs() < 1e-10);
+    Ok::<(), ricemath_astro_obs::Error>(())
+}
+
+#[test]
+fn ccd_signal_to_noise_and_exposure_time_block_1() -> Result<(), ricemath_astro_obs::Error> {
+    use ricemath_astro_obs::{exposure_time, limiting_source_rate, signal_to_noise};
+    let source = 100.0_f64; // electrons per second, whole source
+    let sky = 20.0; // electrons per pixel per second
+    let dark = 0.01; // electrons per pixel per second
+    let read = 5.0; // electrons rms per pixel
+    let pixels = 25.0; // pixels in the aperture
+    let exposure = 60.0; // seconds
+    let snr = signal_to_noise(source, sky, dark, read, pixels, exposure)?;
+    let time = exposure_time(snr, source, sky, dark, read, pixels)?;
+    let faintest = limiting_source_rate(snr, exposure, sky, dark, read, pixels)?;
+    println!("SNR={snr}, time={time} s, source rate={faintest} e-/s");
+    assert!((time - exposure).abs() < 1e-9 && (faintest - source).abs() < 1e-9);
+    Ok::<(), ricemath_astro_obs::Error>(())
+}
+
+#[test]
+fn plate_scale_and_diffraction_limit_block_1() -> Result<(), ricemath_astro_obs::Error> {
+    use ricemath_astro_obs::{angular_size, diffraction_limit, focal_plane_angle};
+    use ricemath_astro_obs::{focal_plane_offset, plate_scale, size_from_angle};
+    let focal_length = 8.0_f64; // metres
+    let pixel = 15e-6; // metres
+    let scale = plate_scale(focal_length)?; // radians per metre
+    let pixel_angle = angular_size(pixel, focal_length)?; // radians
+    let recovered_size = size_from_angle(pixel_angle, focal_length)?;
+    let field = focal_plane_angle(0.02, focal_length)?; // offset in metres
+    let offset = focal_plane_offset(field, focal_length)?;
+    let limit = diffraction_limit(550e-9, 1.0)?; // wavelength and aperture in metres
+    println!("scale={scale} rad/m, pixel={pixel_angle} rad, limit={limit} rad");
+    assert!((recovered_size - pixel).abs() < 1e-18 && (offset - 0.02).abs() < 1e-15);
+    assert!(limit > 0.0);
+    Ok::<(), ricemath_astro_obs::Error>(())
+}
+
+#[test]
+fn zenith_distance_and_parallactic_angle_block_1() -> Result<(), ricemath_astro_obs::Error> {
+    use ricemath_astro_obs::{hour_angle_at_zenith_distance, parallactic_angle, zenith_distance};
+    let hour_angle = 0.5_f64; // radians, positive to the west
+    let declination = 0.3; // radians, positive north
+    let latitude = 0.7; // radians, positive north
+    let zenith = zenith_distance(hour_angle, declination, latitude)?;
+    let angle = parallactic_angle(hour_angle, declination, latitude)?;
+    let crossing = hour_angle_at_zenith_distance(zenith, declination, latitude)?;
+    println!("zenith={zenith} rad, parallactic={angle} rad, hour angle={crossing} rad");
+    assert!((crossing - hour_angle).abs() < 1e-12 && angle > 0.0);
+    Ok::<(), ricemath_astro_obs::Error>(())
 }
 
 #[test]
