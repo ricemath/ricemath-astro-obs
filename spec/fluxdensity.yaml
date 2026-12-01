@@ -1,7 +1,7 @@
 # Spec of public functions; checked by tools/check_specs.py.
 name: fluxdensity
 module: fluxdensity
-status: planned
+status: implemented
 row: FLUX-DENSITY
 functions: [ab_magnitude, flux_density_from_ab, st_magnitude, flux_density_from_st, flux_nu_from_lambda, flux_lambda_from_nu]
 signatures: |
