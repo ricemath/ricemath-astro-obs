@@ -1,7 +1,7 @@
 # Spec of public functions; checked by tools/check_specs.py.
 name: extinction
 module: extinction
-status: planned
+status: implemented
 row: EXTINCTION
 functions: [observed_magnitude, extra_atmospheric_magnitude, transmission, extinction_from_optical_depth, optical_depth_from_extinction, langley_fit]
 signatures: |
