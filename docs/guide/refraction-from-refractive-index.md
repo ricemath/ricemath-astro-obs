@@ -8,14 +8,18 @@ Refraction is true minus apparent zenith distance. Supply the index yourself; th
 The index below illustrates the API, not a weather calibration. In a Cargo project using this crate, run:
 
 ```rust
-use ricemath_astro_obs::{differential_refraction, refraction_from_apparent, refraction_from_true};
+use ricemath_astro_obs::{
+    differential_refraction, refraction_from_apparent, refraction_from_true,
+};
 let apparent = 1.0_f64; // radians
-let index = 1.000293; // dimensionless refractive index at the observer
+let index = 1.000_293; // dimensionless refractive index at the observer
 let correction = refraction_from_apparent(apparent, index)?;
 let true_zenith = apparent + correction; // radians
 let reverse = refraction_from_true(true_zenith, index)?;
-let differential = differential_refraction(true_zenith, index, 1.0002931)?;
-println!("true zenith={true_zenith} rad, correction={correction} rad, differential={differential} rad");
+let differential = differential_refraction(true_zenith, index, 1.000_293_1)?;
+println!(
+    "true zenith={true_zenith} rad, correction={correction} rad, differential={differential} rad"
+);
 assert!(correction > 0.0 && differential > 0.0);
 assert!((reverse - correction).abs() < 1e-14);
 Ok::<(), ricemath_astro_obs::Error>(())

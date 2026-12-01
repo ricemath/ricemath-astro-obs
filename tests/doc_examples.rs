@@ -149,11 +149,11 @@ fn refraction_from_refractive_index_block_1() -> Result<(), ricemath_astro_obs::
         differential_refraction, refraction_from_apparent, refraction_from_true,
     };
     let apparent = 1.0_f64; // radians
-    let index = 1.000293; // dimensionless refractive index at the observer
+    let index = 1.000_293; // dimensionless refractive index at the observer
     let correction = refraction_from_apparent(apparent, index)?;
     let true_zenith = apparent + correction; // radians
     let reverse = refraction_from_true(true_zenith, index)?;
-    let differential = differential_refraction(true_zenith, index, 1.0002931)?;
+    let differential = differential_refraction(true_zenith, index, 1.000_293_1)?;
     println!(
         "true zenith={true_zenith} rad, correction={correction} rad, differential={differential} rad"
     );

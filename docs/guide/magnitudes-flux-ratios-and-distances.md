@@ -1,7 +1,6 @@
 # Convert magnitudes, flux ratios and distances
 
-Convert astronomical magnitude differences to dimensionless flux ratios, compute distance modulus in mag from parsecs, and combine source magnitudes or convert surface brightness to pixel magnitude.
-The same API computes absolute magnitude and count rate from an instrument zero point.
+Convert astronomical magnitude differences to dimensionless flux ratios, compute distance modulus in mag from parsecs, and combine source magnitudes or convert surface brightness to pixel magnitude. The same API computes absolute magnitude and count rate from an instrument zero point.
 
 ## Convert a flux ratio and distance modulus
 
@@ -17,7 +16,9 @@ let distance_pc = 100.0; // parsecs
 let modulus = distance_modulus(distance_pc)?;
 let absolute = absolute_magnitude(12.0, distance_pc)?; // apparent input in mag
 let combined = magnitude_sum(12.0_f64, 13.0)?; // two source magnitudes
-println!("difference={difference} mag, ratio={recovered}, modulus={modulus} mag, absolute={absolute} mag, combined={combined} mag");
+println!(
+    "difference={difference} mag, ratio={recovered}, modulus={modulus} mag, absolute={absolute} mag, combined={combined} mag"
+);
 assert!((recovered - ratio).abs() < 1e-12 && combined < 12.0);
 Ok::<(), ricemath_astro_obs::Error>(())
 ```
@@ -34,14 +35,12 @@ All inputs must be finite.
 | `surface_brightness` | mag/arcsec² | Any finite value | `InvalidInput` |
 | `pixel_area` | arcsec² | > 0 | `InvalidInput` |
 
-`distance_from_modulus` reverses `distance_modulus`. `magnitude_per_pixel` combines surface brightness and pixel area.
-`count_rate(magnitude, zero_point)` returns counts per time unit; the zero point is the magnitude giving one count in that unit.
+`distance_from_modulus` reverses `distance_modulus`. `magnitude_per_pixel` combines surface brightness and pixel area. `count_rate(magnitude, zero_point)` returns counts per time unit; the zero point is the magnitude giving one count in that unit.
 
 ## Errors
 
 Propagate errors with `?` or match the non-exhaustive root `Error` with a fallback arm.
-Correct the named input for `InvalidInput { name, reason }`. `NoValue { reason }` means a non-finite result, including an overflowing exponential; report an unavailable conversion or use inputs within the type's representable range.
-Underflow may return zero, including for flux ratios, distances and count rates.
+Correct the named input for `InvalidInput { name, reason }`. `NoValue { reason }` means a non-finite result, including an overflowing exponential; report an unavailable conversion or use inputs within the type's representable range. Underflow may return zero, including for flux ratios, distances and count rates.
 
 ## Accuracy
 
