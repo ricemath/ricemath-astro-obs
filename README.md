@@ -13,7 +13,7 @@ Compute astronomical airmass, Snell refraction (radians), Bouguer extinction and
 - [Compute telescope plate scale, field angles and diffraction limits](docs/guide/plate-scale-and-diffraction-limit.md).
 - [Compute zenith distance, parallactic angle and hour angle](docs/guide/zenith-distance-and-parallactic-angle.md).
 
-These guide paths are planned for the following documentation rows; the pages are not present yet.
+The [guide index](docs/guide/index.md) maps common questions to these pages.
 The function index below and the module rustdoc describe the current API.
 
 ## Install and compute airmass
@@ -127,7 +127,7 @@ These measurements cover the committed fixtures; no comparison with an independe
 
 ## Citations and licence
 
-The [specs](spec/), [provenance record](PROVENANCE.md) and [NOTICE](NOTICE) record these sources:
+The specs ([airmass](spec/airmass.yaml), [Chapman](spec/chapman.yaml), [refraction](spec/refraction.yaml), [extinction](spec/extinction.yaml), [magnitude](spec/magnitude.yaml), [flux density](spec/fluxdensity.yaml), [SNR](spec/snr.yaml), [plate scale](spec/platescale.yaml), [horizon](spec/horizon.yaml)), the [provenance record](PROVENANCE.md) and [NOTICE](NOTICE) record these sources:
 
 - Chapman, S. (1931), absorption of radiation by an exponential atmosphere at grazing incidence: Chapman integral; `read: none`, locator `missing`.
 - Oke, J. B. and Gunn, J. E. (1983), AB magnitude system: AB definition; `read: none`, locator `missing`.
