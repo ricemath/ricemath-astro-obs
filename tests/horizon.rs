@@ -102,7 +102,7 @@ fn symmetry_and_the_meridian() {
         let angle = parallactic_angle(0.0, dec, lat).unwrap();
         let bits = angle.to_bits();
         assert!(
-            bits == 0.0_f64.to_bits() || bits == f64::consts::PI.to_bits(),
+            bits == 0.0_f64.to_bits() || bits == core::f64::consts::PI.to_bits(),
             "dec={dec} lat={lat}: {angle}"
         );
     }
