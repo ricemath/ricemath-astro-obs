@@ -18,10 +18,8 @@
 //! the exposure in the same unit of time. Flux densities: `f_nu` in jansky, `f_lambda` in
 //! erg s^-1 cm^-2 A^-1, wavelengths of the flux-density functions in angstrom.
 //!
-//! This crate is at its start: `PLAN.md` in the repository lists the rows that build it.
-//! Today the module [`airmass`] is written. Each other function module holds the description
-//! of the functions that a row writes; functions are called by their module path, for example
-//! `ricemath_astro_obs::airmass::airmass_spherical`.
+//! Functions are available at the crate root and through their public modules, for example
+//! `ricemath_astro_obs::airmass_spherical` and `ricemath_astro_obs::airmass::airmass_spherical`.
 //!
 //! The functions and [`LineFit`] are available at the crate root:
 //!
@@ -73,9 +71,29 @@ pub use error::Error;
 pub use float::Float;
 pub use types::LineFit;
 
-// Root-level re-exports of the functions. A function row adds nothing here: the report row of
-// release 0.1 adds the re-exports of the functions that the other rows wrote.
 pub use airmass::{airmass_plane_parallel, airmass_spherical};
+pub use chapman::airmass_exponential;
+pub use extinction::{
+    extinction_from_optical_depth, extra_atmospheric_magnitude, langley_fit, observed_magnitude,
+    optical_depth_from_extinction, transmission,
+};
+pub use fluxdensity::{
+    ab_magnitude, flux_density_from_ab, flux_density_from_st, flux_lambda_from_nu,
+    flux_nu_from_lambda, st_magnitude,
+};
+pub use horizon::{hour_angle_at_zenith_distance, parallactic_angle, zenith_distance};
+pub use magnitude::{
+    absolute_magnitude, count_rate, distance_from_modulus, distance_modulus,
+    flux_ratio_from_magnitude, magnitude_from_flux_ratio, magnitude_per_pixel, magnitude_sum,
+};
+pub use platescale::{
+    angular_size, diffraction_limit, focal_plane_angle, focal_plane_offset, plate_scale,
+    size_from_angle,
+};
+pub use refraction::{
+    differential_refraction, refraction_from_apparent, refraction_from_true, refraction_tan_series,
+};
+pub use snr::{exposure_time, limiting_source_rate, signal_to_noise};
 
 /// The crate version, from `Cargo.toml`.
 pub const VERSION: &str = env!("CARGO_PKG_VERSION");
