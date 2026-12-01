@@ -27,6 +27,9 @@
 //! tan series:    t = tan z; R = t (a + b t t)
 //! ```
 //!
+//! For `from_true`, evaluate `n sqrt(1 - v^2)` as
+//! `sqrt((n - 1)(n + 1) + cos(z)^2)` to avoid amplifying the rounding of `v` near 1.
+//!
 //! The textbook forms `asin(n sin z) - z` and `z - asin(sin z / n)` lose about four digits for
 //! `n - 1 = 3e-4` and fail the bound. A float64 mirror of the methods above met the bound with a
 //! factor of 60 to spare. Tolerance: `k = 32` times `eps` times the condition scale. Fixture
@@ -143,8 +146,11 @@ pub fn refraction_from_true<T: Float>(true_zenith: T, index: T) -> Result<T, Err
         return Ok(T::ZERO);
     }
     let v = s / index;
-    let numer = v * (index - T::ONE) * (index + T::ONE);
-    let denom = index * sqrt_complement(v) + true_zenith.cos();
+    let index_square_gap = (index - T::ONE) * (index + T::ONE);
+    let numer = v * index_square_gap;
+    let c = true_zenith.cos();
+    // n^2 - sin(z)^2 = (n - 1)(n + 1) + cos(z)^2.
+    let denom = (index_square_gap + c * c).sqrt() + c;
     value((numer / denom).asin())
 }
 
