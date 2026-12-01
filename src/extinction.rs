@@ -48,8 +48,9 @@ use crate::{Error, Float, LineFit};
 ///
 /// # Errors
 ///
-/// Returns [`Error::InvalidInput`] for an invalid argument, checked in argument order,
-/// or [`Error::NoValue`] if the result is not finite.
+/// Returns [`Error::InvalidInput`] for non-finite `magnitude` or `coefficient`,
+/// or non-finite or negative `airmass`, checked in argument order.
+/// Returns [`Error::NoValue`] if the magnitude calculation overflows or is not finite.
 ///
 /// # Examples
 ///
@@ -82,8 +83,9 @@ pub fn observed_magnitude<T: Float>(magnitude: T, coefficient: T, airmass: T) ->
 ///
 /// # Errors
 ///
-/// Returns [`Error::InvalidInput`] for an invalid argument, checked in argument order,
-/// or [`Error::NoValue`] if the result is not finite.
+/// Returns [`Error::InvalidInput`] for non-finite `magnitude` or `coefficient`,
+/// or non-finite or negative `airmass`, checked in argument order.
+/// Returns [`Error::NoValue`] if the magnitude calculation overflows or is not finite.
 ///
 /// # Examples
 ///
@@ -118,8 +120,8 @@ pub fn extra_atmospheric_magnitude<T: Float>(
 ///
 /// # Errors
 ///
-/// Returns [`Error::InvalidInput`] for an invalid optical depth or airmass, checked
-/// in that order, or [`Error::NoValue`] if the result is not finite.
+/// Returns [`Error::InvalidInput`] for non-finite or negative `optical_depth` or
+/// `airmass`, checked in that order, or [`Error::NoValue`] if the result is not finite.
 ///
 /// # Examples
 ///
@@ -151,7 +153,7 @@ pub fn transmission<T: Float>(optical_depth: T, airmass: T) -> Result<T, Error> 
 /// Use to express dimensionless `optical_depth` as magnitudes per unit airmass;
 /// use [`optical_depth_from_extinction`] for the inverse conversion.
 /// The input must be finite; either sign is accepted.
-/// A negative result cannot be passed as optical depth to [`transmission`].
+/// Negative optical depth is accepted here but rejected by [`transmission`].
 ///
 /// # Errors
 ///
