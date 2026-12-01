@@ -1,7 +1,6 @@
 # Observational astronomy calculations in Rust: how-to guide index
 
-Find the page for computing airmass, atmospheric refraction, extinction, magnitudes, flux density, CCD signal-to-noise ratio, telescope plate scale or zenith distance with the `ricemath-astro-obs` crate.
-The [README](../../README.md) has the function index with units.
+Find the page for computing airmass, atmospheric refraction, extinction, magnitudes, flux density, CCD signal-to-noise ratio, telescope plate scale or zenith distance with the `ricemath-astro-obs` crate. The [README](../../README.md) has the function index with units.
 
 ## Atmosphere
 

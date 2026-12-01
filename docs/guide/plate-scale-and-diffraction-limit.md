@@ -1,7 +1,6 @@
 # Compute telescope plate scale, field angles and diffraction limits
 
-Compute telescope plate scale in radians per length unit, the angular size or field of view of a pixel or detector in radians, and the diffraction limit (Airy disk first dark ring, angular resolution of a circular aperture) in radians.
-The relations are scale = 1 / f, size angle = 2 atan(size / (2 f)), field angle = atan2(offset, f) in a flat (gnomonic) focal plane, and asin(1.2196698912665045 λ / D) for the Airy pattern.
+Compute telescope plate scale in radians per length unit, the angular size or field of view of a pixel or detector in radians, and the diffraction limit (Airy disk first dark ring, angular resolution of a circular aperture) in radians. The relations are scale = 1 / f, size angle = 2 atan(size / (2 f)), field angle = atan2(offset, f) in a flat (gnomonic) focal plane, and asin(1.2196698912665045 λ / D) for the Airy pattern.
 
 ## Compute pixel scale and the diffraction limit
 
@@ -18,7 +17,6 @@ let recovered_size = size_from_angle(pixel_angle, focal_length)?;
 let field = focal_plane_angle(0.02, focal_length)?; // offset in metres
 let offset = focal_plane_offset(field, focal_length)?;
 let limit = diffraction_limit(550e-9, 1.0)?; // wavelength and aperture in metres
-println!("scale={scale} rad/m, pixel={pixel_angle} rad, limit={limit} rad");
 assert!((recovered_size - pixel).abs() < 1e-18 && (offset - 0.02).abs() < 1e-15);
 assert!(limit > 0.0);
 Ok::<(), ricemath_astro_obs::Error>(())
@@ -39,8 +37,7 @@ All inputs must be finite.
 
 ## Errors
 
-Propagate errors with `?`, or match the non-exhaustive root `Error` with a fallback arm.
-Correct the named input for `InvalidInput { name, reason }`. `NoValue { reason }` means a result that is not finite, or an Airy sine above one in `diffraction_limit`.
+Propagate errors with `?`, or match the non-exhaustive root `Error` with a fallback arm. Correct the named input for `InvalidInput { name, reason }`. `NoValue { reason }` means a result that is not finite, or an Airy sine above one in `diffraction_limit`.
 
 ## Accuracy
 
@@ -57,13 +54,8 @@ Correct the named input for `InvalidInput { name, reason }`. `NoValue { reason }
 
 ## Pitfalls
 
-Results are in radians, not arcseconds.
-Use one length unit for focal length, size and offset, and one for wavelength and aperture.
-`angular_size` is the full angle of a length centred on the axis; `focal_plane_angle` is measured from the axis to one point.
-`diffraction_limit` returns an angular radius, not a diameter.
-The fixtures leave out diffraction cases whose Airy sine is within 1e-6 of one.
+Results are in radians, not arcseconds. Use one length unit for focal length, size and offset, and one for wavelength and aperture. `angular_size` is the full angle of a length centred on the axis; `focal_plane_angle` is measured from the axis to one point. `diffraction_limit` returns an angular radius, not a diameter. The fixtures leave out diffraction cases whose Airy sine is within 1e-6 of one.
 
 ## Related
 
-[Compute CCD signal-to-noise ratio](ccd-signal-to-noise-and-exposure-time.md) · [Guide index](index.md).
-See the [plate-scale spec](../../spec/platescale.yaml) and [function rustdoc source](../../src/platescale.rs).
+[Compute CCD signal-to-noise ratio](ccd-signal-to-noise-and-exposure-time.md) · [Guide index](index.md). See the [plate-scale spec](../../spec/platescale.yaml) and [function rustdoc source](../../src/platescale.rs).

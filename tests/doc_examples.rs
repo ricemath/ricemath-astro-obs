@@ -191,7 +191,6 @@ fn ab_st_magnitudes_and_flux_density_block_1() -> Result<(), ricemath_astro_obs:
     let recovered_lambda = flux_density_from_st(st)?;
     let recovered_nu = flux_nu_from_lambda(recovered_lambda, wavelength)?;
     let recovered_ab = ab_magnitude(recovered_nu)?;
-    println!("f_nu={f_nu} Jy, f_lambda={f_lambda}, ST={st} mag");
     assert!((recovered_ab - ab).abs() < 1e-10);
     Ok::<(), ricemath_astro_obs::Error>(())
 }
@@ -208,7 +207,6 @@ fn ccd_signal_to_noise_and_exposure_time_block_1() -> Result<(), ricemath_astro_
     let snr = signal_to_noise(source, sky, dark, read, pixels, exposure)?;
     let time = exposure_time(snr, source, sky, dark, read, pixels)?;
     let faintest = limiting_source_rate(snr, exposure, sky, dark, read, pixels)?;
-    println!("SNR={snr}, time={time} s, source rate={faintest} e-/s");
     assert!((time - exposure).abs() < 1e-9 && (faintest - source).abs() < 1e-9);
     Ok::<(), ricemath_astro_obs::Error>(())
 }
@@ -225,7 +223,6 @@ fn plate_scale_and_diffraction_limit_block_1() -> Result<(), ricemath_astro_obs:
     let field = focal_plane_angle(0.02, focal_length)?; // offset in metres
     let offset = focal_plane_offset(field, focal_length)?;
     let limit = diffraction_limit(550e-9, 1.0)?; // wavelength and aperture in metres
-    println!("scale={scale} rad/m, pixel={pixel_angle} rad, limit={limit} rad");
     assert!((recovered_size - pixel).abs() < 1e-18 && (offset - 0.02).abs() < 1e-15);
     assert!(limit > 0.0);
     Ok::<(), ricemath_astro_obs::Error>(())
@@ -240,7 +237,6 @@ fn zenith_distance_and_parallactic_angle_block_1() -> Result<(), ricemath_astro_
     let zenith = zenith_distance(hour_angle, declination, latitude)?;
     let angle = parallactic_angle(hour_angle, declination, latitude)?;
     let crossing = hour_angle_at_zenith_distance(zenith, declination, latitude)?;
-    println!("zenith={zenith} rad, parallactic={angle} rad, hour angle={crossing} rad");
     assert!((crossing - hour_angle).abs() < 1e-12 && angle > 0.0);
     Ok::<(), ricemath_astro_obs::Error>(())
 }

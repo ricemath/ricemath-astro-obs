@@ -1,7 +1,6 @@
 # Compute CCD signal-to-noise ratio and exposure time
 
-Compute the dimensionless signal-to-noise ratio (SNR, S/N) of a CCD or CMOS measurement with the CCD equation, the exposure time that reaches a wanted SNR, or the limiting source rate in electrons per unit time.
-The model is SNR = S t / sqrt(S t + n ((B + D) t + R²)): Poisson noise of source, sky and dark counts and Gaussian read noise, with no gain or digitization term and no error of the sky estimate.
+Compute the dimensionless signal-to-noise ratio (SNR, S/N) of a CCD or CMOS measurement with the CCD equation, the exposure time that reaches a wanted SNR, or the limiting source rate in electrons per unit time. The model is SNR = S t / sqrt(S t + n ((B + D) t + R²)): Poisson noise of source, sky and dark counts and Gaussian read noise, with no gain or digitization term and no error of the sky estimate.
 
 ## Compute SNR, exposure time and limiting source rate
 
@@ -18,7 +17,6 @@ let exposure = 60.0; // seconds
 let snr = signal_to_noise(source, sky, dark, read, pixels, exposure)?;
 let time = exposure_time(snr, source, sky, dark, read, pixels)?;
 let faintest = limiting_source_rate(snr, exposure, sky, dark, read, pixels)?;
-println!("SNR={snr}, time={time} s, source rate={faintest} e-/s");
 assert!((time - exposure).abs() < 1e-9 && (faintest - source).abs() < 1e-9);
 Ok::<(), ricemath_astro_obs::Error>(())
 ```
@@ -39,8 +37,7 @@ All inputs must be finite. Use one time unit for every rate and for the exposure
 
 ## Errors
 
-Propagate errors with `?`, or match the non-exhaustive root `Error` with a fallback arm.
-Correct the named input for `InvalidInput { name, reason }`. `NoValue { reason }` means zero variance (no source and no noise) or a result that is not finite.
+Propagate errors with `?`, or match the non-exhaustive root `Error` with a fallback arm. Correct the named input for `InvalidInput { name, reason }`. `NoValue { reason }` means zero variance (no source and no noise) or a result that is not finite.
 
 ## Accuracy
 
@@ -54,12 +51,8 @@ Correct the named input for `InvalidInput { name, reason }`. `NoValue { reason }
 
 ## Pitfalls
 
-Sky and dark rates are per pixel; the source rate is for the whole source.
-Read noise is in electrons, not electrons squared.
-The argument order differs: `exposure_time` takes `snr` then `source_rate`, and `limiting_source_rate` takes `snr` then `exposure`.
-Prefer `f64` for long exposures or large counts.
+Sky and dark rates are per pixel; the source rate is for the whole source. Read noise is in electrons, not electrons squared. The argument order differs: `exposure_time` takes `snr` then `source_rate`, and `limiting_source_rate` takes `snr` then `exposure`. Prefer `f64` for long exposures or large counts.
 
 ## Related
 
-[Convert a magnitude to a count rate](magnitudes-flux-ratios-and-distances.md) · [Guide index](index.md).
-See the [SNR spec](../../spec/snr.yaml) and [function rustdoc source](../../src/snr.rs).
+[Convert a magnitude to a count rate](magnitudes-flux-ratios-and-distances.md) · [Guide index](index.md). See the [SNR spec](../../spec/snr.yaml) and [function rustdoc source](../../src/snr.rs).
