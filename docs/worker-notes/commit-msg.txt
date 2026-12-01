@@ -1,0 +1,18 @@
+ASTROOBS-GATE-LINT-STEP-STOPS-ON-A-LINT-FAULT: split the lint standard v1 step of tools/gate.sh
+
+The step had `python3 -I tools/lint/check_lints.py && python3 -I tools/lint/check_lints.py --self-test`.
+Under set -e a failed first command of an && list does not stop the script, so a lint fault did not
+turn the gate red. The two commands are now two lines.
+
+Checked: no other step joins plain check commands with &&; the remaining && lines are tool-presence
+choices and were left alone. No lint fault was reported on the base: check_lints.py and its
+--self-test both exit 0. No check or lint rule was removed or weakened. No lint file was edited.
+
+Proof (step 4):
+- With a temporary "# noqa" in tools/check_specs.py, check_lints.py exits 1 and reports
+  "a noqa comment". The full tools/gate.sh run was refused by the permission system in this
+  session, so the gate itself was not run with the comment: NOT RUN here.
+- The temporary comment was removed. check_lints.py then exits 0. The full gate run (last line
+  GATE GREEN) was not run here either: NOT RUN here.
+
+Co-Authored-By: Claude Haiku 5.5 <noreply@anthropic.com>
