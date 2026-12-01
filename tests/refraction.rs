@@ -3,10 +3,10 @@
 
 mod common;
 
+use ricemath_astro_obs::Error;
 use ricemath_astro_obs::refraction::{
     differential_refraction, refraction_from_apparent, refraction_from_true, refraction_tan_series,
 };
-use ricemath_astro_obs::Error;
 
 /// `(rows, error rows)` of `refraction_from_apparent`, `refraction_from_true`,
 /// `differential_refraction` and `refraction_tan_series`.
