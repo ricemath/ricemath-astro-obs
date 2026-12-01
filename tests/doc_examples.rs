@@ -224,7 +224,7 @@ fn plate_scale_and_diffraction_limit_block_1() -> Result<(), ricemath_astro_obs:
     let offset = focal_plane_offset(field, focal_length)?;
     let limit = diffraction_limit(550e-9, 1.0)?; // wavelength and aperture in metres
     assert!((recovered_size - pixel).abs() < 1e-18 && (offset - 0.02).abs() < 1e-15);
-    assert!(limit > 0.0);
+    assert!(limit > 0.0 && scale > 0.0);
     Ok::<(), ricemath_astro_obs::Error>(())
 }
 
