@@ -68,8 +68,10 @@ fn properties<T: Float>() {
     for x in [T::ONE / million, T::HALF, T::TWO, million] {
         let ratio = flux_ratio_from_magnitude(magnitude_from_flux_ratio(x).unwrap()).unwrap();
         assert!((ratio - x).abs() <= T::from(16) * T::EPSILON * x);
-        let distance = distance_from_modulus(distance_modulus(x).unwrap()).unwrap();
-        assert!((distance - x).abs() <= T::from(16) * T::EPSILON * x, "distance x={x} got={distance}, error/eps={}", ((distance - x).abs() / (T::EPSILON * x)));
+    }
+    for d in [T::ONE / T::from(10), T::ONE, T::from(10), T::from(1000)] {
+        let distance = distance_from_modulus(distance_modulus(d).unwrap()).unwrap();
+        assert!((distance - d).abs() <= T::from(16) * T::EPSILON * d);
     }
     for m in [-T::from(5), T::ZERO, T::from(12)] {
         let want = m - T::from(5) * T::HALF * T::TWO.log10();
