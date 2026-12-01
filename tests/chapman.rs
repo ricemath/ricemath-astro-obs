@@ -3,9 +3,9 @@
 
 mod common;
 
+use ricemath_astro_obs::Error;
 use ricemath_astro_obs::airmass::airmass_plane_parallel;
 use ricemath_astro_obs::chapman::airmass_exponential;
-use ricemath_astro_obs::Error;
 
 /// `(rows, error rows)` of `airmass_exponential` in `values.tsv` and in `values_f32.tsv`.
 const COUNTS: (usize, usize) = (46, 7);
@@ -58,10 +58,7 @@ fn large_radius_ratio_tends_to_secant() {
     for z in [0.3_f64, 1.0] {
         let x = airmass_exponential(z, 1e8).unwrap();
         let p = airmass_plane_parallel(z).unwrap();
-        assert!(
-            (x - p).abs() <= 1e-6 * p,
-            "z={z}: {x} vs sec z = {p}"
-        );
+        assert!((x - p).abs() <= 1e-6 * p, "z={z}: {x} vs sec z = {p}");
     }
 }
 
