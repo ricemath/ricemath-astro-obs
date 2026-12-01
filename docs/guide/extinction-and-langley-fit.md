@@ -17,7 +17,10 @@ let observed = observed_magnitude(line.intercept, line.slope, airmass[0])?;
 let outside = extra_atmospheric_magnitude(observed, line.slope, airmass[0])?;
 let tau = optical_depth_from_extinction(line.slope)?; // per unit airmass
 let fraction = transmission(tau, airmass[0])?;
-println!("extinction={} mag/airmass, outside={outside} mag, transmission={fraction}", line.slope);
+println!(
+    "extinction={} mag/airmass, outside={outside} mag, transmission={fraction}",
+    line.slope
+);
 assert!((outside - line.intercept).abs() < 1e-14 && fraction > 0.0 && fraction < 1.0);
 Ok::<(), ricemath_astro_obs::Error>(())
 ```
