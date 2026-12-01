@@ -80,7 +80,7 @@ unsafe fn call<O>(params: &[&str], out: *mut O, f: impl FnOnce() -> Result<O, Er
 }
 
 macro_rules! export {
-    ($ty:ty, $doc:literal, $name:ident, $path:path, $($arg:ident),+) => {
+    ($ty:ty, $doc:expr, $name:ident, $path:path, $($arg:ident),+) => {
         #[doc = $doc]
         ///
         /// Returns 0, or an error code (see the crate documentation).
@@ -193,28 +193,145 @@ mod tests {
     }
 
     #[test]
-    fn valid_inputs_give_core_bits() {
-        bits!(rm_astroobs_airmass_plane_parallel, rm_astroobs_airmass_plane_parallel_f32, airmass::airmass_plane_parallel, 0.5);
-        bits!(rm_astroobs_airmass_spherical, rm_astroobs_airmass_spherical_f32, airmass::airmass_spherical, 0.5, 758.0);
-        bits!(rm_astroobs_airmass_exponential, rm_astroobs_airmass_exponential_f32, chapman::airmass_exponential, 0.5, 758.0);
-        bits!(rm_astroobs_refraction_from_apparent, rm_astroobs_refraction_from_apparent_f32, refraction::refraction_from_apparent, 0.5, 1.000293);
-        bits!(rm_astroobs_refraction_from_true, rm_astroobs_refraction_from_true_f32, refraction::refraction_from_true, 0.5, 1.000293);
-        bits!(rm_astroobs_differential_refraction, rm_astroobs_differential_refraction_f32, refraction::differential_refraction, 0.5, 1.000293, 1.0003);
-        bits!(rm_astroobs_refraction_tan_series, rm_astroobs_refraction_tan_series_f32, refraction::refraction_tan_series, 0.5, 1.0, 0.0);
-        bits!(rm_astroobs_zenith_distance, rm_astroobs_zenith_distance_f32, horizon::zenith_distance, 0.3, 0.5, 0.7);
-        bits!(rm_astroobs_parallactic_angle, rm_astroobs_parallactic_angle_f32, horizon::parallactic_angle, 0.3, 0.5, 0.7);
-        bits!(rm_astroobs_hour_angle_at_zenith_distance, rm_astroobs_hour_angle_at_zenith_distance_f32, horizon::hour_angle_at_zenith_distance, 0.3, 0.5, 0.7);
+    fn valid_airmass_give_core_bits() {
+        bits!(
+            rm_astroobs_airmass_plane_parallel,
+            rm_astroobs_airmass_plane_parallel_f32,
+            airmass::airmass_plane_parallel,
+            0.5
+        );
+        bits!(
+            rm_astroobs_airmass_spherical,
+            rm_astroobs_airmass_spherical_f32,
+            airmass::airmass_spherical,
+            0.5,
+            758.0
+        );
+        bits!(
+            rm_astroobs_airmass_exponential,
+            rm_astroobs_airmass_exponential_f32,
+            chapman::airmass_exponential,
+            0.5,
+            758.0
+        );
+    }
+
+    #[test]
+    fn valid_refraction_give_core_bits() {
+        bits!(
+            rm_astroobs_refraction_from_apparent,
+            rm_astroobs_refraction_from_apparent_f32,
+            refraction::refraction_from_apparent,
+            0.5,
+            1.000_293
+        );
+        bits!(
+            rm_astroobs_refraction_from_true,
+            rm_astroobs_refraction_from_true_f32,
+            refraction::refraction_from_true,
+            0.5,
+            1.000_293
+        );
+        bits!(
+            rm_astroobs_differential_refraction,
+            rm_astroobs_differential_refraction_f32,
+            refraction::differential_refraction,
+            0.5,
+            1.000_293,
+            1.0003
+        );
+        bits!(
+            rm_astroobs_refraction_tan_series,
+            rm_astroobs_refraction_tan_series_f32,
+            refraction::refraction_tan_series,
+            0.5,
+            1.0,
+            0.0
+        );
+    }
+
+    #[test]
+    fn valid_horizon_give_core_bits() {
+        bits!(
+            rm_astroobs_zenith_distance,
+            rm_astroobs_zenith_distance_f32,
+            horizon::zenith_distance,
+            0.3,
+            0.5,
+            0.7
+        );
+        bits!(
+            rm_astroobs_parallactic_angle,
+            rm_astroobs_parallactic_angle_f32,
+            horizon::parallactic_angle,
+            0.3,
+            0.5,
+            0.7
+        );
+        bits!(
+            rm_astroobs_hour_angle_at_zenith_distance,
+            rm_astroobs_hour_angle_at_zenith_distance_f32,
+            horizon::hour_angle_at_zenith_distance,
+            0.3,
+            0.5,
+            0.7
+        );
     }
 
     #[test]
     fn invalid_inputs_give_codes_and_keep_marker() {
-        fails!(257, rm_astroobs_airmass_plane_parallel, rm_astroobs_airmass_plane_parallel_f32, -1.0);
-        fails!(513, rm_astroobs_airmass_spherical, rm_astroobs_airmass_spherical_f32, 0.5, 0.0);
-        fails!(769, rm_astroobs_differential_refraction, rm_astroobs_differential_refraction_f32, 0.5, 1.000293, 0.5);
-        fails!(769, rm_astroobs_zenith_distance, rm_astroobs_zenith_distance_f32, 0.3, 0.5, 2.0);
-        fails!(2, rm_astroobs_refraction_from_apparent, rm_astroobs_refraction_from_apparent_f32, 1.2, 1.5);
-        fails!(2, rm_astroobs_parallactic_angle, rm_astroobs_parallactic_angle_f32, 0.0, 0.5, 0.5);
-        fails!(2, rm_astroobs_hour_angle_at_zenith_distance, rm_astroobs_hour_angle_at_zenith_distance_f32, 0.0, 0.5, 0.7);
+        fails!(
+            257,
+            rm_astroobs_airmass_plane_parallel,
+            rm_astroobs_airmass_plane_parallel_f32,
+            -1.0
+        );
+        fails!(
+            513,
+            rm_astroobs_airmass_spherical,
+            rm_astroobs_airmass_spherical_f32,
+            0.5,
+            0.0
+        );
+        fails!(
+            769,
+            rm_astroobs_differential_refraction,
+            rm_astroobs_differential_refraction_f32,
+            0.5,
+            1.000_293,
+            0.5
+        );
+        fails!(
+            769,
+            rm_astroobs_zenith_distance,
+            rm_astroobs_zenith_distance_f32,
+            0.3,
+            0.5,
+            2.0
+        );
+        fails!(
+            2,
+            rm_astroobs_refraction_from_apparent,
+            rm_astroobs_refraction_from_apparent_f32,
+            1.2,
+            1.5
+        );
+        fails!(
+            2,
+            rm_astroobs_parallactic_angle,
+            rm_astroobs_parallactic_angle_f32,
+            0.0,
+            0.5,
+            0.5
+        );
+        fails!(
+            2,
+            rm_astroobs_hour_angle_at_zenith_distance,
+            rm_astroobs_hour_angle_at_zenith_distance_f32,
+            0.0,
+            0.5,
+            0.7
+        );
     }
 
     #[test]
@@ -227,9 +344,15 @@ mod tests {
 
     #[test]
     fn error_code_rules() {
-        let e = Error::InvalidInput { name: "nope", reason: "x" };
+        let e = Error::InvalidInput {
+            name: "nope",
+            reason: "x",
+        };
         assert_eq!(error_code(&e, &["a", "out"]), 1);
-        let e = Error::InvalidInput { name: "out", reason: "x" };
+        let e = Error::InvalidInput {
+            name: "out",
+            reason: "x",
+        };
         assert_eq!(error_code(&e, &["a", "out"]), 513);
     }
 
@@ -238,7 +361,7 @@ mod tests {
         let mut out = MARK;
         // SAFETY: `out` is a valid local for one write.
         let code = unsafe {
-            call(&["out"], &mut out, || -> Result<f64, Error> {
+            call(&["out"], &raw mut out, || -> Result<f64, Error> {
                 std::panic::resume_unwind(Box::new("test"))
             })
         };
@@ -250,7 +373,9 @@ mod tests {
         assert_eq!(rm_astroobs_error_kind(769), 1);
         let name = |c| {
             // SAFETY: the function returns a static NUL-terminated string.
-            unsafe { CStr::from_ptr(rm_astroobs_error_kind_name(c)) }.to_str().unwrap()
+            unsafe { CStr::from_ptr(rm_astroobs_error_kind_name(c)) }
+                .to_str()
+                .unwrap()
         };
         assert_eq!(name(0), "ok");
         assert_eq!(name(1), "invalid_input");
@@ -261,7 +386,9 @@ mod tests {
         assert_eq!(name(5), "unknown_error");
         assert_eq!(name(99), "unknown");
         // SAFETY: the function returns a static NUL-terminated string.
-        let v = unsafe { CStr::from_ptr(rm_astroobs_version()) }.to_str().unwrap();
+        let v = unsafe { CStr::from_ptr(rm_astroobs_version()) }
+            .to_str()
+            .unwrap();
         assert_eq!(v, ricemath_astro_obs::VERSION);
     }
 }
