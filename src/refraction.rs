@@ -189,7 +189,7 @@ pub fn differential_refraction<T: Float>(
     // `sin z = 0` makes both factors of the denominator 0; the difference is 0.
     // Equal indices make the numerator 0, including where both sines of the ratios are 1.
     let gap = index_2 - index_1;
-    if s <= T::ZERO || (gap <= T::ZERO && gap >= T::ZERO) {
+    if s <= T::ZERO || gap == T::ZERO {
         return Ok(T::ZERO);
     }
     let v1 = s / index_1;
