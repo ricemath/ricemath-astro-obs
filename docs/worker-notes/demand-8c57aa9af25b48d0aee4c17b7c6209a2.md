@@ -1,29 +1,4 @@
-# Worker notes: demand-8c57aa9af25b48d0aee4c17b7c6209a2
-
-- 2026-12-01T08:37:44Z launcher: no commit for 60 s; 90 s elapsed. Files changed so far: none.
-- 2026-12-01T08:38:44Z launcher: no commit for 60 s; 150 s elapsed. Files changed so far: docs/worker-notes/demand-8c57aa9af25b48d0aee4c17b7c6209a2.md.
-- 2026-12-01T08:39:45Z launcher: no commit for 60 s; 210 s elapsed. Files changed so far: docs/worker-notes/demand-8c57aa9af25b48d0aee4c17b7c6209a2.md.
-- 2026-12-01T08:40:45Z launcher: no commit for 60 s; 270 s elapsed. Files changed so far: docs/worker-notes/demand-8c57aa9af25b48d0aee4c17b7c6209a2.md.
-- 2026-12-01T08:41:45Z launcher: no commit for 60 s; 330 s elapsed. Files changed so far: docs/worker-notes/demand-8c57aa9af25b48d0aee4c17b7c6209a2.md.
-- 2026-12-01T08:42:45Z launcher: no commit for 60 s; 390 s elapsed. Files changed so far: docs/worker-notes/demand-8c57aa9af25b48d0aee4c17b7c6209a2.md.
-- 2026-12-01T08:43:45Z launcher: no commit for 60 s; 450 s elapsed. Files changed so far: docs/worker-notes/demand-8c57aa9af25b48d0aee4c17b7c6209a2.md.
-- 2026-12-01T08:44:45Z launcher: no commit for 60 s; 511 s elapsed. Files changed so far: docs/worker-notes/demand-8c57aa9af25b48d0aee4c17b7c6209a2.md.
-- 2026-12-01T08:45:45Z launcher: no commit for 60 s; 571 s elapsed. Files changed so far: docs/worker-notes/demand-8c57aa9af25b48d0aee4c17b7c6209a2.md.
-- 2026-12-01T08:46:46Z launcher: no commit for 60 s; 631 s elapsed. Files changed so far: docs/worker-notes/demand-8c57aa9af25b48d0aee4c17b7c6209a2.md.
-- 2026-12-01T08:47:46Z launcher: no commit for 60 s; 691 s elapsed. Files changed so far: docs/worker-notes/demand-8c57aa9af25b48d0aee4c17b7c6209a2.md.
-- 2026-12-01T08:48:46Z launcher: no commit for 60 s; 751 s elapsed. Files changed so far: docs/worker-notes/demand-8c57aa9af25b48d0aee4c17b7c6209a2.md.
-- 2026-12-01T08:49:46Z launcher: no commit for 60 s; 811 s elapsed. Files changed so far: docs/worker-notes/demand-8c57aa9af25b48d0aee4c17b7c6209a2.md.
-- 2026-12-01T08:50:47Z launcher: no commit for 60 s; 872 s elapsed. Files changed so far: docs/worker-notes/demand-8c57aa9af25b48d0aee4c17b7c6209a2.md.
-- 2026-12-01T08:51:47Z launcher: no commit for 60 s; 932 s elapsed. Files changed so far: docs/worker-notes/demand-8c57aa9af25b48d0aee4c17b7c6209a2.md.
-- 2026-12-01T08:52:47Z launcher: no commit for 60 s; 992 s elapsed. Files changed so far: docs/worker-notes/demand-8c57aa9af25b48d0aee4c17b7c6209a2.md.
-- 2026-12-01T08:53:47Z launcher: no commit for 60 s; 1052 s elapsed. Files changed so far: docs/worker-notes/demand-8c57aa9af25b48d0aee4c17b7c6209a2.md.
-- 2026-12-01T08:54:47Z launcher: no commit for 60 s; 1112 s elapsed. Files changed so far: docs/worker-notes/demand-8c57aa9af25b48d0aee4c17b7c6209a2.md.
-- 2026-12-01T08:55:47Z launcher: no commit for 60 s; 1173 s elapsed. Files changed so far: docs/worker-notes/demand-8c57aa9af25b48d0aee4c17b7c6209a2.md.
-- 2026-12-01T08:56:47Z launcher: no commit for 60 s; 1233 s elapsed. Files changed so far: docs/worker-notes/demand-8c57aa9af25b48d0aee4c17b7c6209a2.md.
-- 2026-12-01T08:57:48Z launcher: no commit for 60 s; 1293 s elapsed. Files changed so far: docs/worker-notes/demand-8c57aa9af25b48d0aee4c17b7c6209a2.md.
-- 2026-12-01T08:58:48Z launcher: no commit for 60 s; 1354 s elapsed. Files changed so far: docs/worker-notes/demand-8c57aa9af25b48d0aee4c17b7c6209a2.md.
-- 2026-12-01T08:59:49Z launcher: no commit for 60 s; 1414 s elapsed. Files changed so far: docs/worker-notes/demand-8c57aa9af25b48d0aee4c17b7c6209a2.md.
-- 2026-12-01T09:00:49Z launcher: no commit for 60 s; 1474 s elapsed. Files changed so far: docs/worker-notes/demand-8c57aa9af25b48d0aee4c17b7c6209a2.md.
-- 2026-12-01T09:01:49Z launcher: no commit for 60 s; 1534 s elapsed. Files changed so far: docs/worker-notes/demand-8c57aa9af25b48d0aee4c17b7c6209a2.md.
-- 2026-12-01T09:02:49Z launcher: no commit for 60 s; 1594 s elapsed. Files changed so far: docs/worker-notes/demand-8c57aa9af25b48d0aee4c17b7c6209a2.md.
-- 2026-12-01T09:03:49Z launcher: no commit for 60 s; 1654 s elapsed. Files changed so far: docs/worker-notes/demand-8c57aa9af25b48d0aee4c17b7c6209a2.md.
+Implement the magnitude row using the repository stub and spec as the design.
+Write replay and property tests first and confirm they fail on the base.
+Implement the eight functions, mark the spec implemented, and run the project gate.
+Keep changes to the row files plus this required execution record; do not change fixtures or shared code.
