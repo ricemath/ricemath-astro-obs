@@ -27,9 +27,10 @@
 //! flux_lambda_from_nu    f / lambda / lambda / K
 //! ```
 //!
-//! A float64 and a float32 mirror of these methods met the bounds (the closest: 0.66 of the
-//! bound at `flux_density_from_st` in f64). Tolerance: `k = 32` times `eps` times the condition
-//! scale.
+//! A float64 and a float32 mirror of `c (m + st)` met the bounds (the closest: 0.66 of the
+//! bound at `flux_density_from_st` in f64). The function scales the one sum `(m + st)` by
+//! `ln 10` and then by `2/5`, which keeps that cancellation and the inverse inside 32 eps.
+//! Tolerance: `k = 32` times `eps` times the condition scale.
 
 use crate::error::{Error, check_finite, check_positive, value};
 use crate::float::Float;
