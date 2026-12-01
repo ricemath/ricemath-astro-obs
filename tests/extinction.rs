@@ -100,6 +100,11 @@ fn line_properties<T: Float>() {
         assert!((line.slope - slope).abs() <= T::from(64) * T::EPSILON);
         assert!((line.intercept - intercept).abs() <= T::from(64) * T::EPSILON);
     }
+}
+
+fn fit_errors<T: Float>() {
+    let x = [T::ONE, T::TWO, T::from(3)];
+    let y = [T::ZERO; 6];
     assert!(matches!(
         langley_fit(&x[..3], &y[..2]),
         Err(Error::InvalidInput {
@@ -160,12 +165,14 @@ fn line_properties<T: Float>() {
 fn route_p_f64() {
     inverse_properties::<f64>();
     line_properties::<f64>();
+    fit_errors::<f64>();
 }
 
 #[test]
 fn route_p_f32() {
     inverse_properties::<f32>();
     line_properties::<f32>();
+    fit_errors::<f32>();
 }
 
 #[test]
