@@ -1,7 +1,7 @@
 # Spec of public functions; checked by tools/check_specs.py.
 name: snr
 module: snr
-status: planned
+status: implemented
 row: SIGNAL-TO-NOISE
 functions: [signal_to_noise, exposure_time, limiting_source_rate]
 signatures: |
