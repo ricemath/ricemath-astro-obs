@@ -49,13 +49,22 @@ fn check_noise<T: Float>(sky_rate: T, dark_rate: T, read_noise: T) -> Result<(),
 /// All inputs must be finite. Source, sky and dark rates and read noise must be
 /// at least zero; pixels and exposure must be greater than zero. Units are
 /// electrons and a consistent time unit, as described in the module documentation.
+/// # Usage
+///
+/// Use this to predict the ratio of a known source in a known exposure. To find the exposure
+/// for a wanted ratio use [`exposure_time`]; to find the faintest source use
+/// [`limiting_source_rate`]. Rates are electrons per time unit (sky and dark per pixel), read
+/// noise is electrons rms per pixel, `pixels` may be fractional, and `exposure` uses the same
+/// time unit as the rates. Works for `f32` and `f64`; prefer `f64` for long exposures or large
+/// counts. Common mistakes: sky rate given for the whole aperture instead of per pixel, and
+/// all-zero noise with zero source, which gives `Error::NoValue`.
 ///
 /// # Errors
 ///
 /// Returns [`Error::InvalidInput`] for the first invalid argument, or
 /// [`Error::NoValue`] for zero variance or a nonfinite result.
 ///
-/// # Example
+/// # Examples
 ///
 /// With no background or read noise, four electrons give a ratio of exactly two.
 /// ```
@@ -63,6 +72,11 @@ fn check_noise<T: Float>(sky_rate: T, dark_rate: T, read_noise: T) -> Result<(),
 /// assert_eq!(ratio, 2.0);
 /// # Ok::<(), ricemath_astro_obs::Error>(())
 /// ```
+///
+/// # See also
+///
+/// - [`exposure_time`]: the exposure for a wanted ratio.
+/// - [`limiting_source_rate`]: the faintest source rate for a wanted ratio.
 pub fn signal_to_noise<T: Float>(
     source_rate: T,
     sky_rate: T,
@@ -91,13 +105,21 @@ pub fn signal_to_noise<T: Float>(
 /// `a = snr^2 (S + n (B + D))` and `b = 2 S snr R sqrt(n)`.
 /// All inputs must be finite. The ratio, source rate and pixels must be greater
 /// than zero; sky and dark rates and read noise must be at least zero.
+/// # Usage
+///
+/// Use this to plan an exposure for a wanted ratio. To predict the ratio of a given exposure
+/// use [`signal_to_noise`]. `snr` and `source_rate` must be greater than 0 (a zero source has
+/// no finite time). Sky and dark rates are per pixel per time unit, read noise is electrons rms
+/// per pixel, and the result is in the time unit of the rates. Works for `f32` and `f64`.
+/// Common mistakes: a total sky rate instead of a per-pixel one, and read noise in
+/// electrons squared.
 ///
 /// # Errors
 ///
 /// Returns [`Error::InvalidInput`] for the first invalid argument, or
 /// [`Error::NoValue`] for a nonfinite result.
 ///
-/// # Example
+/// # Examples
 ///
 /// A noiseless source of four electrons per time unit reaches two in exactly one time unit.
 /// ```
@@ -105,6 +127,11 @@ pub fn signal_to_noise<T: Float>(
 /// assert_eq!(time, 1.0);
 /// # Ok::<(), ricemath_astro_obs::Error>(())
 /// ```
+///
+/// # See also
+///
+/// - [`signal_to_noise`]: the forward equation; its inverse in the exposure.
+/// - [`limiting_source_rate`]: solves for the source rate instead of the time.
 pub fn exposure_time<T: Float>(
     snr: T,
     source_rate: T,
@@ -129,13 +156,21 @@ pub fn exposure_time<T: Float>(
 /// `N = n ((B + D) t + R^2)`. All inputs must be finite. The ratio,
 /// exposure and pixels must be greater than zero; sky and dark rates and
 /// read noise must be at least zero.
+/// # Usage
+///
+/// Use this to find the faintest source rate that reaches a ratio in a fixed exposure. To find
+/// the exposure for a given source use [`exposure_time`]. `snr` and `exposure` must be greater
+/// than 0; sky and dark rates are per pixel per time unit, and read noise is electrons rms per
+/// pixel. The result is in electrons per time unit from the whole source. Works for `f32` and
+/// `f64`. Common mistakes: mixing the time unit of `exposure` with that of the rates, and
+/// passing a zero `snr`.
 ///
 /// # Errors
 ///
 /// Returns [`Error::InvalidInput`] for the first invalid argument, or
 /// [`Error::NoValue`] for a nonfinite result.
 ///
-/// # Example
+/// # Examples
 ///
 /// With no background or read noise, a ratio of two in one time unit requires exactly four.
 /// ```
@@ -143,6 +178,11 @@ pub fn exposure_time<T: Float>(
 /// assert_eq!(rate, 4.0);
 /// # Ok::<(), ricemath_astro_obs::Error>(())
 /// ```
+///
+/// # See also
+///
+/// - [`signal_to_noise`]: the forward equation; its inverse in the source rate.
+/// - [`exposure_time`]: solves for the exposure instead of the source rate.
 pub fn limiting_source_rate<T: Float>(
     snr: T,
     exposure: T,
