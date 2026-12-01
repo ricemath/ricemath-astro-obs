@@ -1,44 +1,179 @@
 //! The airmass of an exponential (isothermal) spherical atmosphere without refraction: the
 //! Chapman grazing-incidence integral.
 //!
-//! Status: planned. Row `AIRMASS-EXPONENTIAL` writes this module and its test file
-//! `tests/chapman.rs`, and sets `status: implemented` in `spec/chapman.yaml`. Nothing else is
-//! in this file yet.
+//! Row: `AIRMASS-EXPONENTIAL`. Spec: `spec/chapman.yaml`. Fixture rows:
+//! `tests/fixtures/values.tsv` and `values_f32.tsv`, function `airmass_exponential`.
 //!
-//! Function to write (keep the signature exactly; the spec file holds the formula, the input
-//! rules, the citations and the routes):
-//!
-//! ```text
-//! pub fn airmass_exponential<T: Float>(zenith: T, radius_ratio: T) -> Result<T, Error>
-//! ```
-//!
-//! Fixture rows: `tests/fixtures/values.tsv` and `values_f32.tsv`, function
-//! `airmass_exponential`, variant `-`.
-//!
-//! Inputs, checked first in this order: `zenith` finite in `[0, T::FRAC_PI_2]`
-//! (`crate::error::check_closed`, name `"zenith"`); `radius_ratio` by
-//! `crate::error::check_radius_ratio` (the planet radius over the scale height).
-//!
-//! Definition (lengths in scale heights, `r = radius_ratio`, `c = cos(zenith)`): the density
-//! falls as `exp(-h)` with the height `h`; along the straight ray at the distance `s` the height
-//! is `h(s) = sqrt(r^2 + s^2 + 2 r s c) - r`, and
+//! Lengths are in scale heights. With `r` the ratio of the planet radius to the scale height
+//! and `c = cos z`, the density falls as `exp(-h)`. Along the straight ray at the distance `s`
+//! the height is
 //!
 //! ```text
-//! X = integral_0^inf exp(-h(s)) ds,     h(s) = s (s + 2 r c) / (sqrt(r^2 + s^2 + 2 r s c) + r)
+//! h(s) = sqrt(r^2 + s^2 + 2 r s c) - r
+//!      = s (s + 2 r c) / (sqrt(r^2 + s^2 + 2 r s c) + r)
 //! ```
 //!
-//! (the second form of `h` does not cancel; compute the root as
-//! `hypot(r + s c, s sqrt((1 - c) (1 + c)))`). `X = 1` at `zenith = 0` (return 1 there).
+//! The second form does not cancel. The root is
+//! `hypot(r + s c, s sqrt((1 - c) (1 + c)))`. The airmass is
+//!
+//! ```text
+//! X = integral_0^inf exp(-h(s)) ds
+//! ```
+//!
+//! and `X = 1` at `z = 0` (returned exactly).
 //!
 //! Method: the exp-sinh (double-exponential) rule. With `s = exp((pi / 2) sinh(u))` and
 //! `w(u) = s (pi / 2) cosh(u)`, `X = integral_-inf^inf exp(-h(s)) w(u) du`, summed by the
 //! trapezoid rule with the step `h0 = 1/2` over `u = k h0` (`k` from 0 upwards and downwards
-//! until a term is below `1e-20` of the sum), then halved up to 8 times, each level adding
-//! only the new odd points; stop when two levels agree to `4 eps` of the sum. A float64 mirror
-//! of this method met the f64 fixture bound with a factor of 30 to spare (the largest error was
-//! 3.4 eps). Loops have fixed limits (no unbounded loop); an exhausted limit gives the last
-//! level. `NoValue` only when the result is not finite.
+//! until a term is below `1e-20` of the sum), then halved up to 8 times. Each level adds only
+//! the new odd points and stops when two levels agree to `4 eps` of the sum. Loops have fixed
+//! limits; an exhausted limit gives the last level. `NoValue` only when the result is not finite.
 //!
-//! Tolerance: `k = 128` times `eps` times the condition scale (a quadrature, not a closed
-//! form). Hard cases in the fixtures: `zenith = pi/2` with `r` up to `1e6` (`X` near
-//! `sqrt(pi r / 2)`), `r = 0.01` (a thick atmosphere), the f32 `T::FRAC_PI_2` above pi/2.
+//! Tolerance of the fixtures: `k = 128` times `eps` times the condition scale (a quadrature).
+//! Hard cases: `zenith = pi/2` with `r` up to `1e6` (`X` near `sqrt(pi r / 2)`), `r = 0.01`
+//! (a thick atmosphere), and the f32 value of `T::FRAC_PI_2` (above pi/2).
+
+use crate::error::{Error, check_closed, check_radius_ratio, value};
+use crate::float::Float;
+
+/// Halvings of the first trapezoid step `1/2`.
+const LEVELS: u16 = 8;
+/// Most terms taken on one side of one level (the index stays inside `u16`).
+const MAX_TERMS: u16 = 1 << 13;
+
+/// Cosine of the zenith distance and the positive sine, for one ray.
+struct Ray<T: Float> {
+    r: T,
+    c: T,
+    sin_factor: T,
+}
+
+/// The airmass of an exponential (isothermal) spherical atmosphere at the zenith distance
+/// `zenith` (radians), for the ratio `radius_ratio` of the planet radius to the scale height.
+///
+/// Lengths are in scale heights. With `r = radius_ratio` and `c = cos(zenith)` the density
+/// falls as `exp(-h)` and
+///
+/// ```text
+/// X = integral_0^inf exp(-h(s)) ds,
+/// h(s) = s (s + 2 r c) / (sqrt(r^2 + s^2 + 2 r s c) + r).
+/// ```
+///
+/// The integral is the exp-sinh quadrature of the module doc. At `zenith = 0` the result is 1.
+///
+/// `zenith` is finite and in `[0, T::FRAC_PI_2]`. `radius_ratio` is finite, greater than 0 and
+/// at most `T::MAX / 4`.
+///
+/// # Errors
+///
+/// [`Error::InvalidInput`] `"zenith"` or `"radius_ratio"` when an input is outside its range;
+/// [`Error::NoValue`] when the result is not finite.
+///
+/// # Example
+///
+/// ```
+/// use ricemath_astro_obs::chapman::airmass_exponential;
+/// // At the zenith the integral is exactly 1.
+/// assert_eq!(airmass_exponential(0.0_f64, 758.0).unwrap(), 1.0);
+/// ```
+pub fn airmass_exponential<T: Float>(zenith: T, radius_ratio: T) -> Result<T, Error> {
+    check_closed(
+        "zenith",
+        zenith,
+        T::ZERO,
+        T::FRAC_PI_2,
+        "must be finite and in [0, pi/2]",
+    )?;
+    check_radius_ratio(radius_ratio)?;
+    if zenith <= T::ZERO {
+        return Ok(T::ONE);
+    }
+    let c = zenith.cos();
+    let sin_factor = ((T::ONE - c) * (T::ONE + c)).max(T::ZERO).sqrt();
+    let ray = Ray {
+        r: radius_ratio,
+        c,
+        sin_factor,
+    };
+    value(quadrature(&ray))
+}
+
+/// Exp-sinh trapezoid sum, step `1/2`, halved at most [`LEVELS`] times.
+fn quadrature<T: Float>(ray: &Ray<T>) -> T {
+    let mut spacing = T::HALF;
+    let mut sum = spacing * integrand(T::ZERO, ray);
+    sum = both_sides(sum, 1, 1, spacing, ray);
+    for _ in 0..LEVELS {
+        let previous = sum;
+        spacing = spacing * T::HALF;
+        sum = previous * T::HALF;
+        sum = both_sides(sum, 1, 2, spacing, ray);
+        if (sum - previous).abs() <= T::from(4) * T::EPSILON * sum.abs() {
+            return sum;
+        }
+    }
+    sum
+}
+
+/// Both sides of the transformed integral, at indices `index, index + stride, ...`.
+fn both_sides<T: Float>(sum: T, index: u16, stride: u16, spacing: T, ray: &Ray<T>) -> T {
+    let sum = extend_side(sum, index, stride, T::ONE, spacing, ray);
+    extend_side(sum, index, stride, -T::ONE, spacing, ray)
+}
+
+/// Adds `spacing * g(sign * k * spacing)` until a term is below `1e-20` of the running sum.
+fn extend_side<T: Float>(
+    mut sum: T,
+    mut index: u16,
+    stride: u16,
+    sign: T,
+    spacing: T,
+    ray: &Ray<T>,
+) -> T {
+    let ratio = tail_ratio::<T>();
+    for _ in 0..MAX_TERMS {
+        let u = sign * T::from(index) * spacing;
+        let term = spacing * integrand(u, ray);
+        sum = sum + term;
+        if term.abs() <= ratio * sum.abs() {
+            break;
+        }
+        let Some(next) = index.checked_add(stride) else {
+            break;
+        };
+        index = next;
+    }
+    sum
+}
+
+/// `1e-20`. Exact in `f64`; the nearest value in `f32` (far below `f32::EPSILON`).
+fn tail_ratio<T: Float>() -> T {
+    let hundred = T::from(100);
+    let e4 = hundred * hundred;
+    let e8 = e4 * e4;
+    let e16 = e8 * e8;
+    T::ONE / (e16 * e4)
+}
+
+/// `exp(-h(s)) * w(u)` at `s = exp((pi / 2) sinh u)`, or 0 when that product underflows.
+fn integrand<T: Float>(u: T, ray: &Ray<T>) -> T {
+    let half_pi = T::FRAC_PI_2;
+    let sinh_u = u.sinh();
+    let cosh_u = u.cosh();
+    if !(sinh_u.is_finite() && cosh_u.is_finite()) {
+        return T::ZERO;
+    }
+    // `s > T::MAX` only after `exp(-h)` has underflowed for every allowed `r` (`r <= MAX/4`).
+    let s = (half_pi * sinh_u).exp();
+    if !s.is_finite() {
+        return T::ZERO;
+    }
+    let y = (-height(s, ray)).exp() * (s * half_pi * cosh_u);
+    if y.is_finite() { y } else { T::ZERO }
+}
+
+/// Height in scale heights. Quotient form; the root does not square a large product.
+fn height<T: Float>(s: T, ray: &Ray<T>) -> T {
+    let root = (ray.r + s * ray.c).hypot(s * ray.sin_factor);
+    s * (s + T::TWO * ray.r * ray.c) / (root + ray.r)
+}
