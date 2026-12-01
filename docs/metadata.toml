@@ -1,0 +1,23 @@
+description = "Rust observational astronomy for f32 and f64: plane-parallel, spherical and Chapman airmass; Snell refraction; Bouguer extinction and Langley fits; AB/ST magnitudes and flux density; CCD signal-to-noise and exposure time; telescope plate scale, Airy diffraction and horizon geometry. Supports no_std without allocation."
+topics = ["astronomy", "observational-astronomy", "airmass", "chapman-integral", "atmospheric-refraction", "snells-law", "extinction", "bouguer-law", "langley-fit", "photometry", "magnitudes", "ab-magnitude", "st-magnitude", "flux-density", "ccd", "signal-to-noise", "plate-scale", "diffraction", "rust", "no-std"]
+search_phrases = [
+    "Rust astronomical airmass calculation",
+    "Chapman integral exponential atmosphere",
+    "plane parallel spherical atmosphere airmass",
+    "Snell atmospheric refraction refractive index",
+    "differential atmospheric refraction",
+    "Bouguer law extinction correction",
+    "Langley fit extinction coefficient",
+    "convert flux ratio to magnitude",
+    "distance modulus absolute magnitude parsec",
+    "surface brightness magnitude per pixel",
+    "AB ST magnitude flux density jansky",
+    "f nu f lambda wavelength angstrom conversion",
+    "CCD signal to noise exposure time",
+    "limiting source rate CCD",
+    "telescope plate scale focal length",
+    "Airy diffraction limit circular aperture",
+    "zenith distance hour angle latitude",
+    "parallactic angle calculation Rust",
+    "no std f32 f64 observational astronomy",
+]
