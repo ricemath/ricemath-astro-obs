@@ -42,33 +42,36 @@ def comment_end(text: str, start: int) -> int:
     return cursor
 
 
-def mask_non_code(text: str) -> str:
-    """Blank comments and literals while preserving offsets and newlines."""
+def mask_non_code(text: str) -> tuple[str, dict[int, str]]:
+    """Blank comments and literals, recording genuine /// documentation by line."""
     chunks = []
+    docs = {}
     cursor = 0
     while match := LITERAL.search(text, cursor):
         start, end = match.span()
         if match.group() == "/*":
             end = comment_end(text, start)
+        elif match.group().startswith("///") and not match.group().startswith("////"):
+            docs[text.count("\n", 0, start)] = match.group()[3:].strip()
         chunks.append(text[cursor:start])
         chunks.append(re.sub(r"[^\n]", " ", text[start:end]))
         cursor = end
     chunks.append(text[cursor:])
-    return "".join(chunks)
+    return "".join(chunks), docs
 
 
-def attached_docs(lines: list[str], code_lines: list[str], line: int) -> list[str]:
+def attached_docs(docs_by_line: dict[int, str], code_lines: list[str], line: int) -> list[str]:
     """Read the preceding /// block through attributes, including multiline ones."""
     docs = []
     brackets = 0
-    for original, code in zip(reversed(lines[:line]), reversed(code_lines[:line]), strict=True):
-        stripped = original.strip()
+    for index in reversed(range(line)):
+        code = code_lines[index]
         if brackets or code.rstrip().endswith("]"):
             brackets += code.count("]") - code.count("[")
             continue
-        if stripped.startswith("///") and not stripped.startswith("////"):
-            docs.append(stripped[3:].strip())
-        elif stripped and code.strip():
+        if index in docs_by_line:
+            docs.append(docs_by_line[index])
+        elif code.strip():
             break
     return list(reversed(docs))
 
@@ -88,19 +91,35 @@ def headings(docs: list[str]) -> set[str]:
     return found
 
 
+def returns_result(signature: str) -> bool:
+    """Inspect the return type after the function's balanced parameter list."""
+    angles = 0
+    parentheses = 0
+    for token in re.finditer(r"->|[<>()]", signature):
+        symbol = token.group()
+        if symbol == "<" and not parentheses:
+            angles += 1
+        elif symbol == ">" and not parentheses:
+            angles -= 1
+        elif symbol == "(" and not angles:
+            parentheses += 1
+        elif symbol == ")" and not angles:
+            parentheses -= 1
+            if not parentheses:
+                return RESULT.match(signature[token.end() :].lstrip()) is not None
+    return False
+
+
 def check_file(path: Path, source: Path) -> list[str]:
     """Return file:line diagnostics for functions missing required sections."""
     text = path.read_text(encoding="utf-8")
-    code = mask_non_code(text)
-    lines, code_lines = text.splitlines(), code.splitlines()
+    code, docs_by_line = mask_non_code(text)
+    code_lines = code.splitlines()
     faults = []
     for match in PUBLIC_FN.finditer(code):
         line = code.count("\n", 0, match.start())
-        # The body (or a declaration's semicolon) ends the signature. This also
-        # handles multiline signatures and qualified core::result::Result.
-        signature = re.split(r"[;{]", code[match.end() :], maxsplit=1)[0]
-        required = (*REQUIRED, "Errors") if RESULT.search(signature) else REQUIRED
-        present = headings(attached_docs(lines, code_lines, line))
+        required = (*REQUIRED, "Errors") if returns_result(code[match.end() :]) else REQUIRED
+        present = headings(attached_docs(docs_by_line, code_lines, line))
         missing = [f"# {section}" for section in required if section not in present]
         if missing:
             relative = path.relative_to(source).as_posix()
