@@ -36,8 +36,7 @@ All inputs must be finite.
 
 ## Errors
 
-Propagate errors with `?`, or match the non-exhaustive root `Error` with a fallback arm.
-Correct the named input for `InvalidInput { name, reason }`. `NoValue { reason }` means the result is not finite, for example a very bright magnitude that overflows the type. A very faint magnitude can underflow to zero.
+Propagate errors with `?`, or match the non-exhaustive root `Error` with a fallback arm. Correct the named input for `InvalidInput { name, reason }`. `NoValue { reason }` means the result is not finite, for example a very bright magnitude that overflows the type. A very faint magnitude can underflow to zero.
 
 ## Accuracy
 
@@ -54,11 +53,8 @@ Correct the named input for `InvalidInput { name, reason }`. `NoValue { reason }
 
 ## Pitfalls
 
-The wavelength is in angstrom, not nanometres, and f_lambda is per angstrom.
-f_nu is in jansky here, not in erg s^-1 cm^-2 Hz^-1.
-A zero or negative measured flux can be converted between f_nu and f_lambda, but has no AB or ST magnitude.
+The wavelength is in angstrom, not nanometres, and f_lambda is per angstrom. f_nu is in jansky here, not in erg s^-1 cm^-2 Hz^-1. A zero or negative measured flux can be converted between f_nu and f_lambda, but has no AB or ST magnitude.
 
 ## Related
 
-[Convert magnitudes and flux ratios](magnitudes-flux-ratios-and-distances.md) · [Guide index](index.md).
-See the [flux-density spec](../../spec/fluxdensity.yaml) and [function rustdoc source](../../src/fluxdensity.rs).
+[Convert magnitudes and flux ratios](magnitudes-flux-ratios-and-distances.md) · [Guide index](index.md). See the [flux-density spec](../../spec/fluxdensity.yaml) and [function rustdoc source](../../src/fluxdensity.rs).

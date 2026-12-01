@@ -1,7 +1,6 @@
 # Compute zenith distance, parallactic angle and hour angle
 
-Compute the zenith distance (zenith angle, 90° minus altitude) and the parallactic angle of an object in radians from hour angle, declination and observer latitude, or the hour angle in radians at which it reaches a chosen zenith distance.
-The crate uses haversine forms of the spherical-astronomy relations.
+Compute the zenith distance (zenith angle, 90° minus altitude) and the parallactic angle of an object in radians from hour angle, declination and observer latitude, or the hour angle in radians at which it reaches a chosen zenith distance. The crate uses haversine forms of the spherical-astronomy relations.
 
 ## Find the zenith distance and when it is reached
 
@@ -15,7 +14,6 @@ let latitude = 0.7; // radians, positive north
 let zenith = zenith_distance(hour_angle, declination, latitude)?;
 let angle = parallactic_angle(hour_angle, declination, latitude)?;
 let crossing = hour_angle_at_zenith_distance(zenith, declination, latitude)?;
-println!("zenith={zenith} rad, parallactic={angle} rad, hour angle={crossing} rad");
 assert!((crossing - hour_angle).abs() < 1e-12 && angle > 0.0);
 Ok::<(), ricemath_astro_obs::Error>(())
 ```
@@ -30,13 +28,11 @@ All inputs must be finite. Bounds use the selected float type's rounded constant
 | `declination`, `latitude` | rad, north positive | [−π/2, π/2] | `InvalidInput` |
 | `zenith` | rad | [0, π] | `InvalidInput` |
 
-`zenith_distance` returns a value in [0, π]. `parallactic_angle` returns a value in (−π, π], from the north celestial pole toward the zenith, positive west of the meridian.
-`hour_angle_at_zenith_distance` returns a value in [0, π]; the crossings are at +h and −h.
+`zenith_distance` returns a value in [0, π]. `parallactic_angle` returns a value in (−π, π], from the north celestial pole toward the zenith, positive west of the meridian. `hour_angle_at_zenith_distance` returns a value in [0, π]; the crossings are at +h and −h.
 
 ## Errors
 
-Propagate errors with `?`, or match the non-exhaustive root `Error` with a fallback arm.
-Correct the named input for `InvalidInput { name, reason }`. `NoValue { reason }` means the object never reaches the zenith distance (or is always beyond it), the parallactic angle has no direction (object at the zenith or at a pole), or the result is not finite.
+Propagate errors with `?`, or match the non-exhaustive root `Error` with a fallback arm. Correct the named input for `InvalidInput { name, reason }`. `NoValue { reason }` means the object never reaches the zenith distance (or is always beyond it), the parallactic angle has no direction (object at the zenith or at a pole), or the result is not finite.
 
 ## Accuracy
 
@@ -50,12 +46,8 @@ Correct the named input for `InvalidInput { name, reason }`. `NoValue { reason }
 
 ## Pitfalls
 
-Convert hours of hour angle and degrees to radians first.
-Zenith distance is not altitude, and the parallactic angle is not azimuth.
-An object below the horizon has a zenith distance outside the domain of the airmass functions.
-The fixtures leave out cases near a `NoValue` edge and near the wrap of the parallactic angle at π.
+Convert hours of hour angle and degrees to radians first. Zenith distance is not altitude, and the parallactic angle is not azimuth. An object below the horizon has a zenith distance outside the domain of the airmass functions. The fixtures leave out cases near a `NoValue` edge and near the wrap of the parallactic angle at π.
 
 ## Related
 
-[Compute airmass from zenith distance](airmass-from-zenith-distance.md) · [Guide index](index.md).
-See the [horizon spec](../../spec/horizon.yaml) and [function rustdoc source](../../src/horizon.rs).
+[Compute airmass from zenith distance](airmass-from-zenith-distance.md) · [Guide index](index.md). See the [horizon spec](../../spec/horizon.yaml) and [function rustdoc source](../../src/horizon.rs).
