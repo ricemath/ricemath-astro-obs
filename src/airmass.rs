@@ -27,19 +27,31 @@ use crate::float::Float;
 ///
 /// `zenith` is finite, at least 0 and less than `T::FRAC_PI_2`. Method in the module doc.
 ///
+/// # Usage
+///
+/// Use for a flat atmosphere away from the horizon; use
+/// [`airmass_spherical`] when curvature matters.
+/// `zenith` is a finite angle in radians in `[0, T::FRAC_PI_2)`; the result is dimensionless.
+/// Do not pass altitude or degrees. The horizon itself is excluded.
+///
 /// # Errors
 ///
 /// [`Error::InvalidInput`] `"zenith"` when `zenith` is outside its range; [`Error::NoValue`]
 /// when the result is above the largest value of the type.
 ///
-/// # Example
+/// # Examples
 ///
 /// ```
-/// use ricemath_astro_obs::airmass::airmass_plane_parallel;
+/// use ricemath_astro_obs::airmass_plane_parallel;
 /// let x = airmass_plane_parallel(core::f64::consts::FRAC_PI_3).unwrap();
 /// assert!((x - 2.0).abs() < 1e-15);
 /// assert!(airmass_plane_parallel(core::f64::consts::FRAC_PI_2).is_err());
 /// ```
+///
+/// # See also
+///
+/// [`airmass_spherical`]: uniform spherical shell;
+/// [`airmass_exponential`](crate::airmass_exponential): exponential spherical atmosphere.
 pub fn airmass_plane_parallel<T: Float>(zenith: T) -> Result<T, Error> {
     check_half_open(
         "zenith",
@@ -58,19 +70,33 @@ pub fn airmass_plane_parallel<T: Float>(zenith: T) -> Result<T, Error> {
 /// `zenith` is finite and in `[0, T::FRAC_PI_2]`; `radius_ratio` is finite, greater than 0 and at
 /// most `T::MAX / 4`. Method in the module doc.
 ///
+/// # Usage
+///
+/// Use for a uniform-density spherical shell, including the horizon; use
+/// [`airmass_exponential`](crate::airmass_exponential) for density that falls with height.
+/// `zenith` is finite in `[0, T::FRAC_PI_2]` radians; `radius_ratio = R / H` is
+/// finite in `(0, T::MAX / 4]`. The result is dimensionless.
+/// Use the same length unit for radius and shell height, not the height alone.
+/// Bounds are rounded to the type; `f32` includes an angle just above exact pi/2.
+///
 /// # Errors
 ///
 /// [`Error::InvalidInput`] `"zenith"` or `"radius_ratio"` when an input is outside its range;
 /// [`Error::NoValue`] when the result is not finite.
 ///
-/// # Example
+/// # Examples
 ///
 /// ```
-/// use ricemath_astro_obs::airmass::airmass_spherical;
+/// use ricemath_astro_obs::airmass_spherical;
 /// // The Earth with a homogeneous atmosphere of 8.4 km: r = 6371 / 8.4.
-/// let x = airmass_spherical(1.0_f64, 6371.0 / 8.4).unwrap();
-/// assert!((x - 1.0_f64.cos().recip()).abs() < 0.01);
+/// let x = airmass_spherical(0.0_f64, 6371.0 / 8.4).unwrap();
+/// assert!((x - 1.0).abs() <= 2.0 * f64::EPSILON);
 /// ```
+///
+/// # See also
+///
+/// [`airmass_plane_parallel`]: flat-atmosphere limit;
+/// [`airmass_exponential`](crate::airmass_exponential): density decreases with height.
 pub fn airmass_spherical<T: Float>(zenith: T, radius_ratio: T) -> Result<T, Error> {
     check_closed(
         "zenith",
