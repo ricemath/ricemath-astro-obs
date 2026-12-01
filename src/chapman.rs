@@ -64,18 +64,32 @@ struct Ray<T: Float> {
 /// `zenith` is finite and in `[0, T::FRAC_PI_2]`. `radius_ratio` is finite, greater than 0 and
 /// at most `T::MAX / 4`.
 ///
+/// # Usage
+///
+/// Use for an isothermal atmosphere whose density decreases exponentially; use
+/// [`airmass_spherical`](crate::airmass_spherical) for a uniform-density shell.
+/// `zenith` is finite in `[0, T::FRAC_PI_2]` radians; `radius_ratio = R / H` is
+/// finite in `(0, T::MAX / 4]`, with `H` the scale height. The result is dimensionless.
+/// Do not substitute the total atmosphere height for its scale height.
+/// Bounds are rounded to the type; the `f32` horizon is slightly above exact pi/2.
+///
 /// # Errors
 ///
 /// [`Error::InvalidInput`] `"zenith"` or `"radius_ratio"` when an input is outside its range;
 /// [`Error::NoValue`] when the result is not finite.
 ///
-/// # Example
+/// # Examples
 ///
 /// ```
-/// use ricemath_astro_obs::chapman::airmass_exponential;
+/// use ricemath_astro_obs::airmass_exponential;
 /// // At the zenith the integral is exactly 1.
 /// assert_eq!(airmass_exponential(0.0_f64, 758.0).unwrap(), 1.0);
 /// ```
+///
+/// # See also
+///
+/// [`airmass_spherical`](crate::airmass_spherical): uniform-density shell;
+/// [`airmass_plane_parallel`](crate::airmass_plane_parallel): flat-atmosphere limit.
 pub fn airmass_exponential<T: Float>(zenith: T, radius_ratio: T) -> Result<T, Error> {
     check_closed(
         "zenith",
