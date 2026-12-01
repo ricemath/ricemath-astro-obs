@@ -1,7 +1,7 @@
 # Spec of public functions; checked by tools/check_specs.py.
 name: magnitude
 module: magnitude
-status: planned
+status: implemented
 row: MAGNITUDES
 functions: [magnitude_from_flux_ratio, flux_ratio_from_magnitude, magnitude_sum, distance_modulus, distance_from_modulus, absolute_magnitude, magnitude_per_pixel, count_rate]
 signatures: |
