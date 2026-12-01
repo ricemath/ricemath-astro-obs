@@ -53,8 +53,7 @@ def mask_non_code(text: str) -> tuple[str, dict[int, str]]:
             end = comment_end(text, start)
         elif match.group().startswith("///") and not match.group().startswith("////"):
             docs[text.count("\n", 0, start)] = match.group()[3:].strip()
-        chunks.append(text[cursor:start])
-        chunks.append(re.sub(r"[^\n]", " ", text[start:end]))
+        chunks.extend((text[cursor:start], re.sub(r"[^\n]", " ", text[start:end])))
         cursor = end
     chunks.append(text[cursor:])
     return "".join(chunks), docs
