@@ -1,101 +1,139 @@
 # ricemath-astro-obs
 
-Observational astronomy in Rust for `f32` and `f64`: the airmass of plane-parallel, homogeneous and
-exponential spherical atmospheres; the refraction of a plane-parallel atmosphere from its refractive
-index and the differential refraction of two wavelengths; extinction (Bouguer's law, optical depth, the
-Langley fit); magnitudes, the distance modulus and surface brightness; the AB and ST systems and the
-`f_nu` / `f_lambda` conversion; the CCD signal-to-noise equation with the exposure time and the limiting
-source rate; plate scale, field angles and the diffraction limit; and the zenith distance, the
-parallactic angle and the hour angle of a given zenith distance. `no_std`, no allocation, no unsafe
-code, results bit-identical on every platform (all transcendental math through `libm`).
+Compute astronomical airmass, Snell refraction (radians), Bouguer extinction and AB/ST magnitudes (mag), CCD signal-to-noise ratio and telescope plate scale in Rust for engineers and scientists.
 
-## Status: release 0.1 ready for the owner
+## What you can compute
 
-All 39 functions of release 0.1.0 are implemented and validated. The owner does the first publish.
-Nothing is on crates.io yet; the crate keeps `publish = false`.
+- [Compute airmass with plane-parallel, spherical and Chapman models](docs/guide/airmass-from-zenith-distance.md).
+- [Compute Snell refraction and differential refraction](docs/guide/refraction-from-refractive-index.md).
+- [Correct atmospheric extinction and fit a Langley line](docs/guide/extinction-and-langley-fit.md).
+- [Convert magnitudes, flux ratios, distances and surface brightness](docs/guide/magnitudes-flux-ratios-and-distances.md).
+- [Convert AB and ST magnitudes to flux density](docs/guide/ab-st-magnitudes-and-flux-density.md).
+- [Compute CCD signal-to-noise ratio and exposure time](docs/guide/ccd-signal-to-noise-and-exposure-time.md).
+- [Compute telescope plate scale, field angles and diffraction limits](docs/guide/plate-scale-and-diffraction-limit.md).
+- [Compute zenith distance, parallactic angle and hour angle](docs/guide/zenith-distance-and-parallactic-angle.md).
 
-Every function is checked against an mpmath oracle at 60 digits and a second, independent mpmath route
-(another formula, a quadrature of another integral, the root of the inverse relation, or the vector
-geometry of the sphere), against numpy or scipy in float64, and by properties (inverse pairs, limits,
-symmetries). Each tolerance is a small multiple of the rounding unit times the condition scale of the
-row; the textbook forms fail it where their cancellation is larger than the condition of the problem
-(the spherical chord near the zenith, `asin(n sin z) - z` for the index of air, the `acos` form of the
-zenith distance near the zenith; `PLAN.md` lists the cases). There is no comparison with another
-astronomy package yet.
+These guide paths are planned for the following documentation rows; the pages are not present yet.
+The function index below and the module rustdoc describe the current API.
 
-```rust
-use ricemath_astro_obs::{airmass_plane_parallel, airmass_spherical};
+## Install and compute airmass
 
-let z = 1.2_f64; // zenith distance in radians
-let flat = airmass_plane_parallel(z).unwrap(); // 2.7597...
-let round = airmass_spherical(z, 6371.0 / 8.4).unwrap(); // a little less
-assert!(round < flat);
+Release 0.1.0 is ready for the owner to publish; this checkout keeps `publish = false`.
+The dependency line for use after publication is:
+
+```toml
+[dependencies]
+ricemath-astro-obs = "0.1.0"
 ```
 
-Two equal stars combine to a brighter magnitude:
+Until publication, use a local checkout with a Cargo path dependency.
+Compute airmass and the observed magnitude with Bouguer's law:
 
 ```rust
-use ricemath_astro_obs::magnitude_sum;
-
-let combined = magnitude_sum(10.0_f64, 10.0).unwrap();
-assert!((combined - 9.247425010840047).abs() < 1e-12);
+use ricemath_astro_obs::{airmass_plane_parallel, airmass_spherical, observed_magnitude};
+let zenith = 1.2_f64; // radians
+let radius_ratio = 6371.0 / 8.4; // planet radius / atmosphere height
+let flat = airmass_plane_parallel(zenith)?;
+let spherical = airmass_spherical(zenith, radius_ratio)?;
+let outside = 12.0; // magnitude above the atmosphere
+let coefficient = 0.2; // magnitudes per unit airmass
+let observed = observed_magnitude(outside, coefficient, spherical)?;
+assert!(spherical < flat && observed > outside);
+Ok::<(), ricemath_astro_obs::Error>(())
 ```
 
-Angles are in radians. The spherical airmass takes the ratio of the planet radius to the height of the
-atmosphere; the other units are in `PLAN.md` (design point C2) and in each module doc.
+This block runs in [tests/doc_examples.rs](tests/doc_examples.rs).
+The example inputs illustrate the API; they are not atmospheric calibration data.
 
-## Functions
+## Function index
 
-All inputs must be finite. Angles are radians; bounds use the chosen type's rounded constants.
-Descriptions and ranges are short forms of `summary` and `range_note` in `spec/`.
-The last two columns are the largest measured route O errors from
-[the validation report](docs/validation-report.json), in units of `eps * scale`:
-`abs(result - oracle) / (eps * scale)`. These are condition-scaled errors, not relative errors
-or fractions of the tolerance; each fixture allows `k` such units. Zero-scale rows must match exactly.
-Measurements cover the committed fixtures, not every input in the stated range.
+All 39 functions below are re-exported at the crate root in [src/lib.rs](src/lib.rs).
+Each returns `Result<T, Error>`, except `langley_fit`, which returns `Result<LineFit<T>, Error>`.
+Angles are radians, magnitudes are mag, airmass and ratios are dimensionless.
+For focal-plane geometry, use the same length unit for all lengths; for diffraction, wavelength and aperture must share a length unit.
+For CCD calculations, choose one time unit: source rate is total electrons/time, sky and dark rates are electrons/pixel/time, read noise is electrons/pixel, and pixels is a count.
+Here `f_lambda` means erg s^-1 cm^-2 Å^-1, and `f_nu` means Jy.
 
-| Function | What it gives | Stated range (short form) | f64 error | f32 error |
-|---|---|---|---:|---:|
-| `airmass_plane_parallel` | Plane-parallel airmass | 0 <= zenith < pi/2 | 9.851e-1 | 5.098e-1 |
-| `airmass_spherical` | Homogeneous spherical airmass | 0 <= zenith <= pi/2; 0 < radius_ratio <= MAX/4 | 1.000e0 | 1.016e0 |
-| `airmass_exponential` | Exponential spherical airmass (Chapman integral) | 0 <= zenith <= pi/2; 0 < radius_ratio <= MAX/4 | 4.829e0 | 2.667e0 |
-| `observed_magnitude` | Observed magnitude (Bouguer law) | Finite magnitude, coefficient; airmass >= 0 | 2.920e-1 | 1.927e-1 |
-| `extra_atmospheric_magnitude` | Extra-atmospheric magnitude | Finite magnitude, coefficient; airmass >= 0 | 1.389e-1 | 1.628e-1 |
-| `transmission` | Atmospheric transmission | Optical depth, airmass >= 0 | 2.181e-1 | 1.521e-1 |
-| `extinction_from_optical_depth` | Extinction coefficient from optical depth | Finite optical depth | 0.000e0 | 4.766e-1 |
-| `optical_depth_from_extinction` | Optical depth from extinction coefficient | Finite coefficient | 5.429e-1 | 1.229e-1 |
-| `langley_fit` | Langley line fit | Equal finite slices, >= 2 points; distinct airmass values | 1.923e-1 | 2.174e-1 |
-| `ab_magnitude` | AB magnitude from f_nu (Jy) | Flux density > 0 | 1.664e0 | 1.400e0 |
-| `flux_density_from_ab` | f_nu (Jy) from AB magnitude | Finite magnitude; NoValue on overflow | 6.769e0 | 2.326e0 |
-| `st_magnitude` | ST magnitude from f_lambda (erg s^-1 cm^-2 A^-1) | Flux density > 0 | 1.046e1 | 9.144e0 |
-| `flux_density_from_st` | f_lambda (erg s^-1 cm^-2 A^-1) from ST magnitude | Finite magnitude; NoValue on overflow | 5.130e0 | 5.090e0 |
-| `flux_nu_from_lambda` | f_nu (Jy) from f_lambda | Finite flux density; wavelength > 0; NoValue on overflow | 1.719e-1 | 1.401e-1 |
-| `flux_lambda_from_nu` | f_lambda (erg s^-1 cm^-2 A^-1) from f_nu | Finite flux density; wavelength > 0; NoValue on overflow | 2.294e-1 | 9.602e-2 |
-| `zenith_distance` | Zenith distance of an object | Finite hour angle; declination, latitude in [-pi/2, pi/2] | 2.056e0 | 1.290e0 |
-| `parallactic_angle` | Parallactic angle of an object | Finite hour angle; declination, latitude in [-pi/2, pi/2]; NoValue at zenith or pole | 7.085e-1 | 3.691e-1 |
-| `hour_angle_at_zenith_distance` | Hour angle at a given zenith distance | Zenith in [0, pi]; declination, latitude in [-pi/2, pi/2]; NoValue if unreachable | 3.947e-1 | 9.890e-1 |
-| `magnitude_from_flux_ratio` | Magnitude difference from flux ratio | Ratio > 0 | 0.000e0 | 2.314e-1 |
-| `flux_ratio_from_magnitude` | Flux ratio from magnitude difference | Finite magnitude difference; NoValue on overflow | 7.700e-1 | 2.227e-1 |
-| `magnitude_sum` | Magnitude of two sources | Finite magnitudes | 9.885e-1 | 5.652e-1 |
-| `distance_modulus` | Distance modulus | Distance > 0 pc | 6.014e-1 | 8.000e-1 |
-| `distance_from_modulus` | Distance (pc) from distance modulus | Finite modulus; NoValue on overflow | 9.269e-1 | 3.035e-1 |
-| `absolute_magnitude` | Absolute magnitude | Finite magnitude; distance > 0 pc | 5.348e-1 | 1.792e-1 |
-| `magnitude_per_pixel` | Pixel magnitude from surface brightness | Finite surface brightness; pixel area > 0 | 0.000e0 | 1.194e-1 |
-| `count_rate` | Count rate from magnitude and zero point | Finite magnitude, zero point; NoValue on overflow | 1.155e0 | 1.140e-1 |
-| `plate_scale` | Plate scale per length unit | Focal length > 0 | 0.000e0 | 1.992e-1 |
-| `angular_size` | Angle of a focal-plane length | Size >= 0; focal length > 0 | 0.000e0 | 2.634e-1 |
-| `size_from_angle` | Focal-plane length from angle | Angle in [0, pi); focal length > 0 | 2.939e-1 | 1.248e-1 |
-| `focal_plane_angle` | Field angle of a focal-plane offset | Finite offset; focal length > 0 | 0.000e0 | 2.263e-1 |
-| `focal_plane_offset` | Focal-plane offset from field angle | abs(angle) < pi/2; focal length > 0 | 2.939e-1 | 8.131e-2 |
-| `diffraction_limit` | Diffraction limit of a circular aperture | Wavelength, aperture > 0; NoValue if sine of angle > 1 | 2.542e-1 | 2.073e-1 |
-| `refraction_from_apparent` | Plane-parallel refraction from apparent zenith | Zenith in [0, pi/2]; index >= 1; NoValue if n sin(zenith) > 1 | 2.802e-1 | 6.035e-2 |
-| `refraction_from_true` | Plane-parallel refraction from true zenith | Zenith in [0, pi/2]; index >= 1 | 3.555e-1 | 2.554e-1 |
-| `differential_refraction` | Differential refraction of two indices | Zenith in [0, pi/2]; both indices >= 1 | 2.655e-1 | 2.702e-1 |
-| `refraction_tan_series` | Two-term tan(zenith) refraction series | Zenith in [0, pi/2); finite a, b | 3.179e-1 | 2.555e-1 |
-| `signal_to_noise` | CCD signal-to-noise ratio | Source, sky, dark rates, read noise >= 0; pixels, exposure > 0; nonzero variance | 4.048e-1 | 2.280e-1 |
-| `exposure_time` | Exposure time for a wanted signal-to-noise ratio | SNR, source rate, pixels > 0; sky, dark rates, read noise >= 0 | 9.593e-2 | 1.115e-1 |
-| `limiting_source_rate` | Limiting source rate for a wanted signal-to-noise ratio | SNR, exposure, pixels > 0; sky, dark rates, read noise >= 0 | 1.751e-1 | 3.196e-1 |
+| Function | Returns (units) | Main inputs (units) | Note |
+|---|---|---|---|
+| `airmass_plane_parallel` | Airmass (ratio) | Zenith (rad) | Plane-parallel secant; excludes the horizon. |
+| `airmass_spherical` | Airmass (ratio) | Zenith (rad), planet radius / shell height (ratio) | Homogeneous spherical shell; includes the horizon. |
+| `airmass_exponential` | Airmass (ratio) | Zenith (rad), planet radius / scale height (ratio) | Chapman integral for an exponential spherical atmosphere. |
+| `refraction_from_apparent` | True minus apparent zenith distance (rad) | Apparent zenith (rad), refractive index (ratio) | Snell's law; a ray may have no solution. |
+| `refraction_from_true` | True minus apparent zenith distance (rad) | True zenith (rad), refractive index (ratio) | Snell's law in the reverse direction. |
+| `differential_refraction` | Apparent zenith 1 minus apparent zenith 2 (rad) | True zenith (rad), two indices (ratios) | Positive when index 2 is larger. |
+| `refraction_tan_series` | Refraction (rad) | Apparent zenith (rad), coefficients a and b (rad) | Caller supplies a tan(z) + b tan³(z). |
+| `observed_magnitude` | Observed magnitude (mag) | Outside magnitude (mag), extinction (mag/airmass), airmass (ratio) | Bouguer's law: add extinction. |
+| `extra_atmospheric_magnitude` | Outside-atmosphere magnitude (mag) | Observed magnitude (mag), extinction (mag/airmass), airmass (ratio) | Subtract extinction. |
+| `transmission` | Transmitted fraction (ratio) | Optical depth per unit airmass (ratio), airmass (ratio) | Exponential attenuation. |
+| `extinction_from_optical_depth` | Extinction coefficient (mag/airmass) | Optical depth per unit airmass (ratio) | Accepts either sign. |
+| `optical_depth_from_extinction` | Optical depth per unit airmass (ratio) | Extinction coefficient (mag/airmass) | Accepts either sign. |
+| `langley_fit` | Slope (mag/airmass), intercept (mag) | Airmass slice (ratios), magnitude slice (mag) | Two-pass least squares; returns `LineFit`. |
+| `magnitude_from_flux_ratio` | Magnitude difference (mag) | Flux ratio (ratio) | Positive flux ratio required. |
+| `flux_ratio_from_magnitude` | Flux ratio (ratio) | Magnitude difference (mag) | Inverse of magnitude difference. |
+| `magnitude_sum` | Combined magnitude (mag) | Two magnitudes (mag) | Adds source fluxes using a stable logarithmic form. |
+| `distance_modulus` | Distance modulus (mag) | Distance (pc) | Positive distance required. |
+| `distance_from_modulus` | Distance (pc) | Distance modulus (mag) | Inverse of distance modulus. |
+| `absolute_magnitude` | Absolute magnitude (mag) | Apparent magnitude (mag), distance (pc) | Subtracts the distance modulus. |
+| `magnitude_per_pixel` | Magnitude in one pixel (mag) | Surface brightness (mag/arcsec²), pixel area (arcsec²) | Area and surface brightness must use matching solid-angle units. |
+| `count_rate` | Count rate (counts/time) | Magnitude, instrument zero point (mag) | Zero point is the magnitude giving one count per time unit. |
+| `ab_magnitude` | AB magnitude (mag) | f_nu (Jy) | Oke and Gunn AB definition. |
+| `flux_density_from_ab` | f_nu (Jy) | AB magnitude (mag) | Inverse AB conversion. |
+| `st_magnitude` | ST magnitude (mag) | f_lambda (erg s^-1 cm^-2 Å^-1) | ST definition. |
+| `flux_density_from_st` | f_lambda (erg s^-1 cm^-2 Å^-1) | ST magnitude (mag) | Inverse ST conversion. |
+| `flux_nu_from_lambda` | f_nu (Jy) | f_lambda (erg s^-1 cm^-2 Å^-1), wavelength (Å) | Signed flux is allowed; wavelength must be positive. |
+| `flux_lambda_from_nu` | f_lambda (erg s^-1 cm^-2 Å^-1) | f_nu (Jy), wavelength (Å) | Signed flux is allowed; wavelength must be positive. |
+| `signal_to_noise` | CCD signal-to-noise ratio (dimensionless) | Source, sky, dark rates; read noise; pixels; exposure (time) | Uses the CCD units defined above; variance must be nonzero. |
+| `exposure_time` | Exposure (chosen time unit) | Target SNR (ratio), source, sky, dark rates; read noise; pixels | Quadratic inverse; source rate must be positive. |
+| `limiting_source_rate` | Source rate (electrons/time) | Target SNR (ratio), exposure (time), sky, dark rates; read noise; pixels | Quadratic inverse of the CCD equation. |
+| `plate_scale` | Central plate scale (rad/length unit) | Focal length (length) | Reciprocal focal length. |
+| `angular_size` | Full angular size (rad) | Full size, focal length (same length unit) | Exact centered focal-plane geometry. |
+| `size_from_angle` | Full size (length unit of focal length) | Full angle (rad), focal length (length) | Inverse of `angular_size`. |
+| `focal_plane_angle` | Signed field angle (rad) | Offset, focal length (same length unit) | Gnomonic projection. |
+| `focal_plane_offset` | Signed offset (length unit of focal length) | Field angle (rad), focal length (length) | Inverse gnomonic projection. |
+| `diffraction_limit` | First dark-ring angle (rad) | Wavelength, aperture diameter (same length unit) | Airy pattern of a clear circular aperture. |
+| `zenith_distance` | Zenith distance (rad) | Hour angle, declination, latitude (rad) | Haversine form near the zenith. |
+| `parallactic_angle` | Parallactic angle (rad) | Hour angle, declination, latitude (rad) | From north celestial pole toward zenith; west-positive. |
+| `hour_angle_at_zenith_distance` | Nonnegative hour angle (rad) | Zenith distance, declination, latitude (rad) | The two crossings have opposite hour angles. |
 
-## Licence
+## Errors, input rules and float types
 
-MIT OR Apache-2.0. See `NOTICE` for the third-party material used to design and check it.
+The non-exhaustive root type `Error` implements `Display` and `core::error::Error`.
+`Error::InvalidInput { name, reason }` identifies a non-finite input or a violated domain rule.
+Inputs are checked in argument order. `Error::NoValue { reason }` means valid inputs have no finite result, including overflow.
+Underflow may return zero; the fixtures omit results below the smallest normal value.
+
+- Airmass zenith distances are in [0, π/2], excluding π/2 for the plane-parallel model. Radius ratios must be positive and at most `T::MAX / 4`.
+- Snell indices must be at least one. Refraction zenith distances are in [0, π/2], excluding π/2 for the tangent series. An apparent ray with n sin(z) > 1 gives `NoValue`.
+- Scalar airmass in extinction functions is nonnegative. Transmission also requires nonnegative optical depth; extinction conversions allow either sign. Langley slices must have equal lengths and at least two finite points; identical airmasses give `NoValue`.
+- Magnitude flux ratios, distances and pixel areas must be positive. AB/ST logarithms require positive flux; flux-density conversions allow signed flux and require positive wavelength.
+- CCD sky and dark rates and read noise are nonnegative. Source rate is nonnegative for SNR and positive for exposure time. Target SNR, pixels and exposure are positive; zero variance gives `NoValue`.
+- Focal length, wavelength and aperture are positive; size is nonnegative. Full size angles are in [0, π), and signed offset angles have magnitude less than π/2. An Airy sine above one gives `NoValue`.
+- Declination and latitude are in [−π/2, π/2]. Hour angle is finite and west-positive. The inverse zenith-distance function accepts zenith in [0, π]; an unreachable distance gives `NoValue`. Undefined parallactic angles at the zenith or celestial pole give `NoValue`.
+
+All functions accept either `f32` or `f64` through the sealed root trait `Float`.
+Choose the type with an input suffix or a type parameter, such as `airmass_spherical::<f32>`.
+Angle bounds use the selected type's rounded constants.
+The crate allocates nothing and uses `libm` for transcendental math.
+For `no_std`, set `default-features = false` on the dependency; `std` is the default feature.
+
+## Accuracy and validation
+
+[The validation report](docs/validation-report.json) covers all 39 functions: f64 has 1,821 fixture rows (442 error rows, 1,352 route X rows); f32 has 1,812 (462 error rows, 1,335 route X rows).
+Route O checks defining relations with mpmath at 60 digits; route S independently checks those oracle values with alternate formulas, integrals or roots during fixture generation.
+Route X checks available numpy/scipy float64 values; route P tests inverses, limits, monotonicity and symmetries in the Rust tests.
+The report's `worst` is abs(result − oracle) / (eps × condition scale), not relative error; each fixture supplies its own bound, and zero-scale cases must match exactly.
+These measurements cover the committed fixtures; no comparison with an independent astronomy package or speed measurement is recorded in [PLAN.md](PLAN.md).
+
+## Citations and licence
+
+The [specs](spec/), [provenance record](PROVENANCE.md) and [NOTICE](NOTICE) record these sources:
+
+- Chapman, S. (1931), absorption of radiation by an exponential atmosphere at grazing incidence: Chapman integral; `read: none`, locator `missing`.
+- Oke, J. B. and Gunn, J. E. (1983), AB magnitude system: AB definition; `read: none`, locator `missing`.
+- Howell, S. B., *Handbook of CCD Astronomy*: CCD equation; `read: none`, locator `missing`.
+- Astropy (BSD-3-Clause), named by the plan: not installed or read; `read: none`, locator `missing`; no code copied.
+- Standard relations of spherical astronomy, photometry and geometrical optics: `read: none`, locator `missing`.
+- mpmath 1.4.1, numpy 2.5.5 and scipy 1.18.1 (BSD-3-Clause): called for reference values only; source code not read. Specs record `read: none` for the cited numpy/scipy route X values.
+
+Licence: `MIT OR Apache-2.0`, as declared in [Cargo.toml](Cargo.toml).
