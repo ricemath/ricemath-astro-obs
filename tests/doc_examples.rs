@@ -62,7 +62,7 @@ fn metadata_has_bounded_search_fields() {
     let keywords = quoted_values(package, "keywords");
     assert!(!keywords.is_empty() && keywords.len() <= 5);
     let categories = quoted_values(package, "categories");
-    assert!(!categories.is_empty());
+    assert!(categories.contains(&"science"));
     assert!(categories.iter().all(|category| {
         [
             "science",
