@@ -161,7 +161,8 @@ fn main() -> Result<(), String> {
         .nth(1)
         .ok_or("expected an output path")?;
     let text = report()?;
-    std::fs::write(&path, text).map_err(|e| format!("{}: {e}", path.display()))
+    std::fs::write(&path, text)
+        .map_err(|e| format!("{}: {e}", std::path::Path::new(&path).display()))
 }
 
 #[cfg(test)]

@@ -51,6 +51,7 @@ cargo test --offline --locked $J --workspace
 step "validation report matches committed output"
 cargo run --offline --locked $J --example validation_report -- target/validation-report.json
 cmp docs/validation-report.json target/validation-report.json
+cargo test --offline --locked $J --example validation_report
 
 step "cargo test --no-default-features (no_std mode on the host)"
 cargo test --offline --locked $J --no-default-features
