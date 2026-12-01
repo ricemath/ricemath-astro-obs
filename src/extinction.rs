@@ -38,17 +38,31 @@ use crate::{Error, Float, LineFit};
 /// Observed magnitude `m + k X` for a finite magnitude and coefficient, and finite
 /// nonnegative airmass. The coefficient may have either sign.
 ///
+/// # Usage
+///
+/// Use to add atmospheric extinction to an extra-atmospheric magnitude; use
+/// [`extra_atmospheric_magnitude`] to remove it instead.
+/// `magnitude` (mag) and `coefficient` (mag per unit airmass) must be finite;
+/// `airmass` is finite, dimensionless, and at least zero. The result is in magnitudes.
+/// A negative coefficient is accepted. Do not pass optical depth as the coefficient.
+///
 /// # Errors
 ///
-/// Returns [`Error::InvalidInput`] for an invalid argument, checked in argument order,
-/// or [`Error::NoValue`] if the result is not finite.
+/// Returns [`Error::InvalidInput`] for non-finite `magnitude` or `coefficient`,
+/// or non-finite or negative `airmass`, checked in argument order.
+/// Returns [`Error::NoValue`] if the magnitude calculation overflows or is not finite.
 ///
-/// # Example
+/// # Examples
 ///
 /// ```
-/// use ricemath_astro_obs::extinction::observed_magnitude;
+/// use ricemath_astro_obs::observed_magnitude;
 /// assert_eq!(observed_magnitude(12.0_f64, 0.5, 2.0), Ok(13.0));
 /// ```
+///
+/// # See also
+///
+/// [`extra_atmospheric_magnitude`]: inverse correction; [`langley_fit`]: estimate the coefficient;
+/// [`transmission`]: attenuation as a flux fraction.
 pub fn observed_magnitude<T: Float>(magnitude: T, coefficient: T, airmass: T) -> Result<T, Error> {
     check_finite("magnitude", magnitude)?;
     check_finite("coefficient", coefficient)?;
@@ -59,17 +73,30 @@ pub fn observed_magnitude<T: Float>(magnitude: T, coefficient: T, airmass: T) ->
 /// Extra-atmospheric magnitude `m - k X` for a finite magnitude and coefficient,
 /// and finite nonnegative airmass. The coefficient may have either sign.
 ///
+/// # Usage
+///
+/// Use to remove atmospheric extinction from an observed magnitude; use
+/// [`observed_magnitude`] to apply it instead.
+/// `magnitude` (mag) and `coefficient` (mag per unit airmass) must be finite;
+/// `airmass` is finite, dimensionless, and at least zero. The result is in magnitudes.
+/// A negative coefficient is accepted. Do not subtract the extinction twice.
+///
 /// # Errors
 ///
-/// Returns [`Error::InvalidInput`] for an invalid argument, checked in argument order,
-/// or [`Error::NoValue`] if the result is not finite.
+/// Returns [`Error::InvalidInput`] for non-finite `magnitude` or `coefficient`,
+/// or non-finite or negative `airmass`, checked in argument order.
+/// Returns [`Error::NoValue`] if the magnitude calculation overflows or is not finite.
 ///
-/// # Example
+/// # Examples
 ///
 /// ```
-/// use ricemath_astro_obs::extinction::extra_atmospheric_magnitude;
+/// use ricemath_astro_obs::extra_atmospheric_magnitude;
 /// assert_eq!(extra_atmospheric_magnitude(13.0_f64, 0.5, 2.0), Ok(12.0));
 /// ```
+///
+/// # See also
+///
+/// [`observed_magnitude`]: inverse correction; [`langley_fit`]: fit the extra-atmospheric intercept.
 pub fn extra_atmospheric_magnitude<T: Float>(
     magnitude: T,
     coefficient: T,
@@ -84,17 +111,29 @@ pub fn extra_atmospheric_magnitude<T: Float>(
 /// Transmission `exp(-tau X)` for finite nonnegative optical depth and airmass.
 /// Underflow at large optical depth times airmass gives zero transmission.
 ///
+/// # Usage
+///
+/// Use for the fraction of flux transmitted, rather than a change in magnitudes.
+/// `optical_depth` and `airmass` are finite, dimensionless, and at least zero.
+/// Convert a magnitude coefficient with [`optical_depth_from_extinction`] first.
+/// Large products can underflow to zero; this is a valid opaque limit.
+///
 /// # Errors
 ///
-/// Returns [`Error::InvalidInput`] for an invalid optical depth or airmass, checked
-/// in that order, or [`Error::NoValue`] if the result is not finite.
+/// Returns [`Error::InvalidInput`] for non-finite or negative `optical_depth` or
+/// `airmass`, checked in that order, or [`Error::NoValue`] if the result is not finite.
 ///
-/// # Example
+/// # Examples
 ///
 /// ```
-/// use ricemath_astro_obs::extinction::transmission;
+/// use ricemath_astro_obs::transmission;
 /// assert_eq!(transmission(0.0_f64, 2.0), Ok(1.0));
 /// ```
+///
+/// # See also
+///
+/// [`optical_depth_from_extinction`]: convert a magnitude coefficient to optical depth;
+/// [`observed_magnitude`]: attenuation expressed in magnitudes.
 pub fn transmission<T: Float>(optical_depth: T, airmass: T) -> Result<T, Error> {
     check_closed(
         "optical_depth",
@@ -109,18 +148,29 @@ pub fn transmission<T: Float>(optical_depth: T, airmass: T) -> Result<T, Error> 
 
 /// Extinction coefficient `2.5 log10(e) tau` from a finite optical depth of either sign.
 ///
+/// # Usage
+///
+/// Use to express dimensionless `optical_depth` as magnitudes per unit airmass;
+/// use [`optical_depth_from_extinction`] for the inverse conversion.
+/// The input must be finite; either sign is accepted.
+/// Negative optical depth is accepted here but rejected by [`transmission`].
+///
 /// # Errors
 ///
 /// Returns [`Error::InvalidInput`] for non-finite optical depth, or [`Error::NoValue`]
 /// if the result is not finite.
 ///
-/// # Example
+/// # Examples
 ///
 /// ```
-/// use ricemath_astro_obs::extinction::extinction_from_optical_depth;
+/// use ricemath_astro_obs::extinction_from_optical_depth;
 /// let k = extinction_from_optical_depth(1.0_f64).unwrap();
 /// assert!((k - 2.5 / core::f64::consts::LN_10).abs() <= 4.0 * f64::EPSILON);
 /// ```
+///
+/// # See also
+///
+/// [`optical_depth_from_extinction`]: inverse conversion; [`observed_magnitude`]: apply the coefficient.
 pub fn extinction_from_optical_depth<T: Float>(optical_depth: T) -> Result<T, Error> {
     check_finite("optical_depth", optical_depth)?;
     value(T::from(5) * T::HALF * T::LOG10_E * optical_depth)
@@ -128,18 +178,29 @@ pub fn extinction_from_optical_depth<T: Float>(optical_depth: T) -> Result<T, Er
 
 /// Optical depth `0.4 ln(10) k` from a finite extinction coefficient of either sign.
 ///
+/// # Usage
+///
+/// Use to express `coefficient` in magnitudes per unit airmass as dimensionless
+/// optical depth; use [`extinction_from_optical_depth`] for the inverse conversion.
+/// The input must be finite; either sign is accepted.
+/// Negative optical depths are rejected by [`transmission`].
+///
 /// # Errors
 ///
 /// Returns [`Error::InvalidInput`] for a non-finite coefficient, or [`Error::NoValue`]
 /// if the result is not finite.
 ///
-/// # Example
+/// # Examples
 ///
 /// ```
-/// use ricemath_astro_obs::extinction::optical_depth_from_extinction;
+/// use ricemath_astro_obs::optical_depth_from_extinction;
 /// let tau = optical_depth_from_extinction(2.5_f64).unwrap();
 /// assert!((tau - core::f64::consts::LN_10).abs() <= 4.0 * f64::EPSILON);
 /// ```
+///
+/// # See also
+///
+/// [`extinction_from_optical_depth`]: inverse conversion; [`transmission`]: apply optical depth.
 pub fn optical_depth_from_extinction<T: Float>(coefficient: T) -> Result<T, Error> {
     check_finite("coefficient", coefficient)?;
     value(T::from(2) / T::from(5) * T::LN_10 * coefficient)
@@ -153,6 +214,15 @@ pub fn optical_depth_from_extinction<T: Float>(coefficient: T) -> Result<T, Erro
 /// values in this fit may have either sign. All airmass values are validated before
 /// any magnitude value.
 ///
+/// # Usage
+///
+/// Use to estimate extinction (the slope, mag per unit airmass) and the
+/// extra-atmospheric magnitude (the intercept) from paired observations.
+/// `airmass` is dimensionless and `magnitude` is in mag; both slices must have equal
+/// length, at least two points, and finite values. Either sign of airmass is accepted.
+/// Keep the pairs aligned and use distinct airmass values; a constant airmass cannot
+/// constrain the slope. Use [`observed_magnitude`] to evaluate the fitted relation.
+///
 /// # Errors
 ///
 /// Returns [`Error::InvalidInput`] named `"magnitude"` for unequal lengths,
@@ -160,14 +230,19 @@ pub fn optical_depth_from_extinction<T: Float>(coefficient: T) -> Result<T, Erro
 /// Returns [`Error::NoValue`] for equal airmass values, zero centered variance,
 /// or a non-finite result.
 ///
-/// # Example
+/// # Examples
 ///
 /// ```
-/// use ricemath_astro_obs::extinction::langley_fit;
+/// use ricemath_astro_obs::langley_fit;
 /// let line = langley_fit(&[1.0_f64, 2.0], &[12.5, 13.0]).unwrap();
 /// assert_eq!(line.slope, 0.5);
 /// assert_eq!(line.intercept, 12.0);
 /// ```
+///
+/// # See also
+///
+/// [`observed_magnitude`]: predict an observed magnitude;
+/// [`extra_atmospheric_magnitude`]: correct one observation with a known coefficient.
 pub fn langley_fit<T: Float>(airmass: &[T], magnitude: &[T]) -> Result<LineFit<T>, Error> {
     if airmass.len() != magnitude.len() {
         return Err(invalid("magnitude", "must have the same length as airmass"));

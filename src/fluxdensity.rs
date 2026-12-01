@@ -40,18 +40,32 @@ use crate::float::Float;
 /// `m_AB = 8.90 - 2.5 log10(f_nu)`, with `8.90 = 89/10` and `2.5 = 5/2`. `flux_density` is
 /// finite and greater than 0. Method in the module doc.
 ///
+/// # Usage
+///
+/// Use for a magnitude from flux density per unit frequency in jansky (Jy);
+/// use [`st_magnitude`] for flux density per angstrom instead.
+/// `flux_density` must be finite and greater than zero; the result is in AB magnitudes.
+/// Do not pass a cgs frequency density without converting to Jy.
+/// Zero or negative measured flux has no magnitude.
+///
 /// # Errors
 ///
 /// [`Error::InvalidInput`] `"flux_density"` when `flux_density` is not finite or not greater
 /// than 0; [`Error::NoValue`] when the result is not finite.
 ///
-/// # Example
+/// # Examples
 ///
 /// ```
+/// use ricemath_astro_obs::ab_magnitude;
 /// // 1 Jy has AB magnitude 8.90 exactly: log10(1) = 0.
-/// let m = ricemath_astro_obs::fluxdensity::ab_magnitude(1.0_f64).unwrap();
+/// let m = ab_magnitude(1.0_f64).unwrap();
 /// assert_eq!(m.to_bits(), (89.0_f64 / 10.0).to_bits());
 /// ```
+///
+/// # See also
+///
+/// [`flux_density_from_ab`]: inverse in Jy; [`st_magnitude`]: wavelength-based magnitude;
+/// [`flux_nu_from_lambda`]: convert wavelength density to Jy.
 pub fn ab_magnitude<T: Float>(flux_density: T) -> Result<T, Error> {
     check_positive("flux_density", flux_density)?;
     let ab = T::from(89) / T::from(10);
@@ -64,18 +78,31 @@ pub fn ab_magnitude<T: Float>(flux_density: T) -> Result<T, Error> {
 /// `f_nu = exp(c (8.90 - m))` with `c = 0.4 ln 10`, as one product. `magnitude` is finite.
 /// Method in the module doc.
 ///
+/// # Usage
+///
+/// Use to convert an AB magnitude to flux density per unit frequency in Jy;
+/// use [`flux_density_from_st`] for an ST magnitude and density per angstrom.
+/// `magnitude` must be finite. Do not interpret the result as cgs frequency density.
+/// Very bright sources can overflow; very faint sources can underflow to zero.
+///
 /// # Errors
 ///
 /// [`Error::InvalidInput`] `"magnitude"` when `magnitude` is not finite; [`Error::NoValue`]
 /// when the result is not finite (a very bright magnitude overflows the type).
 ///
-/// # Example
+/// # Examples
 ///
 /// ```
+/// use ricemath_astro_obs::flux_density_from_ab;
 /// // AB magnitude 8.90 is 1 Jy exactly.
-/// let f = ricemath_astro_obs::fluxdensity::flux_density_from_ab(89.0_f64 / 10.0).unwrap();
+/// let f = flux_density_from_ab(89.0_f64 / 10.0).unwrap();
 /// assert_eq!(f.to_bits(), 1.0_f64.to_bits());
 /// ```
+///
+/// # See also
+///
+/// [`ab_magnitude`]: inverse conversion; [`flux_density_from_st`]: ST-system density;
+/// [`flux_lambda_from_nu`]: convert Jy to wavelength density.
 pub fn flux_density_from_ab<T: Float>(magnitude: T) -> Result<T, Error> {
     check_finite("magnitude", magnitude)?;
     let c = T::from(2) / T::from(5) * T::LN_10;
@@ -88,18 +115,33 @@ pub fn flux_density_from_ab<T: Float>(magnitude: T) -> Result<T, Error> {
 /// `m_ST = -(2.5 log10(f_lambda) + 21.10)`, with `21.10 = 211/10` and `2.5 = 5/2`.
 /// `flux_density` is finite and greater than 0. Method in the module doc.
 ///
+/// # Usage
+///
+/// Use for a magnitude from flux density per unit wavelength in erg s^-1 cm^-2 A^-1;
+/// use [`ab_magnitude`] for a density in Jy instead.
+/// `flux_density` must be finite and greater than zero; the result is in ST magnitudes.
+/// Do not pass density per nanometre without converting to density per angstrom.
+/// Zero or negative measured flux has no magnitude.
+///
 /// # Errors
 ///
 /// [`Error::InvalidInput`] `"flux_density"` when `flux_density` is not finite or not greater
 /// than 0; [`Error::NoValue`] when the result is not finite.
 ///
-/// # Example
+/// # Examples
 ///
 /// ```
-/// // 1 erg s^-1 cm^-2 A^-1 has ST magnitude -21.10 exactly: log10(1) = 0.
-/// let m = ricemath_astro_obs::fluxdensity::st_magnitude(1.0_f64).unwrap();
-/// assert_eq!(m.to_bits(), (-(211.0_f64 / 10.0)).to_bits());
+/// use ricemath_astro_obs::st_magnitude;
+/// let flux = 1e-17_f64; // erg s^-1 cm^-2 A^-1
+/// let m = st_magnitude(flux).unwrap();
+/// let expected = -(2.5 * flux.log10() + 21.10);
+/// assert!((m - expected).abs() <= 32.0 * f64::EPSILON * expected.abs());
 /// ```
+///
+/// # See also
+///
+/// [`flux_density_from_st`]: inverse wavelength density; [`ab_magnitude`]: frequency-based magnitude;
+/// [`flux_lambda_from_nu`]: convert Jy to wavelength density.
 pub fn st_magnitude<T: Float>(flux_density: T) -> Result<T, Error> {
     check_positive("flux_density", flux_density)?;
     let g = T::from(5) * T::HALF;
@@ -113,18 +155,31 @@ pub fn st_magnitude<T: Float>(flux_density: T) -> Result<T, Error> {
 /// magnitude of -21.10 cancels before the scaling. `magnitude` is finite. Method in the
 /// module doc.
 ///
+/// # Usage
+///
+/// Use to convert an ST magnitude to flux density in erg s^-1 cm^-2 A^-1;
+/// use [`flux_density_from_ab`] for an AB magnitude and density in Jy.
+/// `magnitude` must be finite. The result is per angstrom, not per nanometre.
+/// Very bright sources can overflow; very faint sources can underflow to zero.
+///
 /// # Errors
 ///
 /// [`Error::InvalidInput`] `"magnitude"` when `magnitude` is not finite; [`Error::NoValue`]
 /// when the result is not finite (a very bright magnitude overflows the type).
 ///
-/// # Example
+/// # Examples
 ///
 /// ```
-/// // ST magnitude -21.10 is 1 erg s^-1 cm^-2 A^-1 exactly.
-/// let f = ricemath_astro_obs::fluxdensity::flux_density_from_st(-(211.0_f64 / 10.0)).unwrap();
-/// assert_eq!(f.to_bits(), 1.0_f64.to_bits());
+/// use ricemath_astro_obs::flux_density_from_st;
+/// let magnitude = -(2.5 * 1e-17_f64.log10() + 21.10);
+/// let f = flux_density_from_st(magnitude).unwrap();
+/// assert!((f - 1e-17).abs() <= 32.0 * f64::EPSILON * 1e-17);
 /// ```
+///
+/// # See also
+///
+/// [`st_magnitude`]: inverse conversion; [`flux_density_from_ab`]: AB-system density;
+/// [`flux_nu_from_lambda`]: convert wavelength density to Jy.
 pub fn flux_density_from_st<T: Float>(magnitude: T) -> Result<T, Error> {
     check_finite("magnitude", magnitude)?;
     let st = T::from(211) / T::from(10);
@@ -141,19 +196,34 @@ pub fn flux_density_from_st<T: Float>(magnitude: T) -> Result<T, Error> {
 /// `flux_density` is finite (a measured flux may be negative); `wavelength` is finite and
 /// greater than 0. Method in the module doc.
 ///
+/// # Usage
+///
+/// Use to convert density per wavelength to density per frequency at a wavelength;
+/// use [`flux_lambda_from_nu`] for the inverse conversion.
+/// `flux_density` is finite in erg s^-1 cm^-2 A^-1, with either sign accepted;
+/// `wavelength` is finite, greater than zero, and in angstrom. The result is in Jy.
+/// Do not pass nanometres as angstrom. Negative flux can be converted but has no AB magnitude.
+///
 /// # Errors
 ///
 /// [`Error::InvalidInput`] `"flux_density"` or `"wavelength"` when an input is outside its
 /// range (the first failing argument); [`Error::NoValue`] when the result is not finite.
 ///
-/// # Example
+/// # Examples
 ///
 /// ```
-/// // At 1 angstrom, 1 erg s^-1 cm^-2 A^-1 is exactly K jansky.
+/// use ricemath_astro_obs::flux_nu_from_lambda;
+/// let flux = 1e-17_f64; // erg s^-1 cm^-2 A^-1
+/// let wavelength = 5_500.0; // angstrom
+/// let jy = flux_nu_from_lambda(flux, wavelength).unwrap();
 /// let k = <f64 as ricemath_astro_obs::Float>::JY_PER_FLAMBDA_A2;
-/// let jy = ricemath_astro_obs::fluxdensity::flux_nu_from_lambda(1.0_f64, 1.0).unwrap();
-/// assert_eq!(jy.to_bits(), k.to_bits());
+/// let expected = flux * wavelength.powi(2) * k;
+/// assert!((jy - expected).abs() <= 32.0 * f64::EPSILON * expected.abs());
 /// ```
+///
+/// # See also
+///
+/// [`flux_lambda_from_nu`]: inverse conversion; [`ab_magnitude`]: magnitude of a positive Jy density.
 pub fn flux_nu_from_lambda<T: Float>(flux_density: T, wavelength: T) -> Result<T, Error> {
     check_finite("flux_density", flux_density)?;
     check_positive("wavelength", wavelength)?;
@@ -168,19 +238,34 @@ pub fn flux_nu_from_lambda<T: Float>(flux_density: T, wavelength: T) -> Result<T
 /// `flux_density` is finite (a measured flux may be negative); `wavelength` is finite and
 /// greater than 0. Method in the module doc.
 ///
+/// # Usage
+///
+/// Use to convert density per frequency to density per wavelength at a wavelength;
+/// use [`flux_nu_from_lambda`] for the inverse conversion.
+/// `flux_density` is finite in Jy, with either sign accepted; `wavelength` is finite,
+/// greater than zero, and in angstrom. The result is in erg s^-1 cm^-2 A^-1.
+/// Do not pass nanometres as angstrom. Negative flux can be converted but has no ST magnitude.
+///
 /// # Errors
 ///
 /// [`Error::InvalidInput`] `"flux_density"` or `"wavelength"` when an input is outside its
 /// range (the first failing argument); [`Error::NoValue`] when the result is not finite.
 ///
-/// # Example
+/// # Examples
 ///
 /// ```
-/// // K jansky at 1 angstrom is exactly 1 erg s^-1 cm^-2 A^-1.
+/// use ricemath_astro_obs::flux_lambda_from_nu;
+/// let jy = 1.0_f64;
+/// let wavelength = 5_500.0; // angstrom
+/// let f = flux_lambda_from_nu(jy, wavelength).unwrap();
 /// let k = <f64 as ricemath_astro_obs::Float>::JY_PER_FLAMBDA_A2;
-/// let f = ricemath_astro_obs::fluxdensity::flux_lambda_from_nu(k, 1.0).unwrap();
-/// assert_eq!(f.to_bits(), 1.0_f64.to_bits());
+/// let expected = jy / (wavelength.powi(2) * k);
+/// assert!((f - expected).abs() <= 32.0 * f64::EPSILON * expected.abs());
 /// ```
+///
+/// # See also
+///
+/// [`flux_nu_from_lambda`]: inverse conversion; [`st_magnitude`]: magnitude of a positive wavelength density.
 pub fn flux_lambda_from_nu<T: Float>(flux_density: T, wavelength: T) -> Result<T, Error> {
     check_finite("flux_density", flux_density)?;
     check_positive("wavelength", wavelength)?;

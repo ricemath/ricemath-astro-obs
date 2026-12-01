@@ -86,19 +86,34 @@ fn check_sky<T: Float>(hour_angle: T, declination: T, latitude: T) -> Result<(),
 /// `hour_angle` is finite. `declination` and `latitude` are finite and in `[-pi/2, pi/2]`
 /// (`T::FRAC_PI_2`, rounded to the type).
 ///
+/// # Usage
+///
+/// Use to find an object's angle from the zenith, for example before computing airmass;
+/// use [`hour_angle_at_zenith_distance`] to solve for the observing time angle instead.
+/// All inputs are radians: `hour_angle` is finite and positive westward;
+/// `declination` and `latitude` are finite in `[-T::FRAC_PI_2, T::FRAC_PI_2]`, north positive.
+/// The result is in `[0, T::PI]`. Do not confuse zenith distance with altitude;
+/// objects below the horizon have distances outside the airmass functions' domains.
+///
 /// # Errors
 ///
 /// [`Error::InvalidInput`] `"hour_angle"`, `"declination"` or `"latitude"` when an input is
 /// outside its range; [`Error::NoValue`] when the result is not finite.
 ///
-/// # Example
+/// # Examples
 ///
 /// ```
+/// use ricemath_astro_obs::zenith_distance;
 /// // At the zenith of the equator the distance is 0.
-/// let z = ricemath_astro_obs::horizon::zenith_distance(0.0_f64, 0.0, 0.0).unwrap();
+/// let z = zenith_distance(0.0_f64, 0.0, 0.0).unwrap();
 /// assert_eq!(z, 0.0);
-/// assert!(ricemath_astro_obs::horizon::zenith_distance(0.0_f64, 0.0, 2.0).is_err());
+/// assert!(zenith_distance(0.0_f64, 0.0, 2.0).is_err());
 /// ```
+///
+/// # See also
+///
+/// [`hour_angle_at_zenith_distance`]: inverse for hour angle; [`parallactic_angle`]: sky orientation;
+/// [`airmass_spherical`](crate::airmass_spherical): airmass from zenith distance.
 pub fn zenith_distance<T: Float>(hour_angle: T, declination: T, latitude: T) -> Result<T, Error> {
     check_sky(hour_angle, declination, latitude)?;
     let hav_z = haversine(latitude - declination)
@@ -120,20 +135,35 @@ pub fn zenith_distance<T: Float>(hour_angle: T, declination: T, latitude: T) -> 
 /// `hour_angle` is finite. `declination` and `latitude` are finite and in `[-pi/2, pi/2]`
 /// (`T::FRAC_PI_2`, rounded to the type).
 ///
+/// # Usage
+///
+/// Use for the orientation of the zenith direction relative to the north celestial pole
+/// at the object; use [`zenith_distance`] for its distance from the zenith instead.
+/// All inputs are radians: `hour_angle` is finite and positive westward;
+/// `declination` and `latitude` are finite in `[-T::FRAC_PI_2, T::FRAC_PI_2]`, north positive.
+/// The result is in `(-pi, pi]`. Do not treat it as azimuth; the direction is undefined
+/// when both direction components vanish, including at the zenith.
+///
 /// # Errors
 ///
 /// [`Error::InvalidInput`] `"hour_angle"`, `"declination"` or `"latitude"` when an input is
 /// outside its range; [`Error::NoValue`] when both `atan2` arguments are 0 (the object is at
 /// the zenith or at a pole, so the angle has no direction) or the result is not finite.
 ///
-/// # Example
+/// # Examples
 ///
 /// ```
+/// use ricemath_astro_obs::parallactic_angle;
 /// // On the meridian, with the object south of the zenith, the angle is 0.
-/// let q = ricemath_astro_obs::horizon::parallactic_angle(0.0_f64, 0.0, 0.5).unwrap();
+/// let q = parallactic_angle(0.0_f64, 0.0, 0.5).unwrap();
 /// assert_eq!(q, 0.0);
-/// assert!(ricemath_astro_obs::horizon::parallactic_angle(f64::NAN, 0.0, 0.5).is_err());
+/// assert!(parallactic_angle(f64::NAN, 0.0, 0.5).is_err());
 /// ```
+///
+/// # See also
+///
+/// [`zenith_distance`]: angular distance from the zenith;
+/// [`hour_angle_at_zenith_distance`]: hour angle of a selected zenith distance.
 pub fn parallactic_angle<T: Float>(hour_angle: T, declination: T, latitude: T) -> Result<T, Error> {
     check_sky(hour_angle, declination, latitude)?;
     let y = hour_angle.sin() * latitude.cos();
@@ -160,6 +190,15 @@ pub fn parallactic_angle<T: Float>(hour_angle: T, declination: T, latitude: T) -
 /// `zenith` is finite and in `[0, pi]` (`T::PI`, rounded to the type). `declination` and
 /// `latitude` are finite and in `[-pi/2, pi/2]` (`T::FRAC_PI_2`, rounded to the type).
 ///
+/// # Usage
+///
+/// Use to find when an object reaches a selected zenith distance; use
+/// [`zenith_distance`] to evaluate the distance at a known hour angle instead.
+/// All inputs are finite radians: `zenith` is in `[0, T::PI]`; `declination` and
+/// `latitude` are in `[-T::FRAC_PI_2, T::FRAC_PI_2]`, north positive.
+/// The result `h` is in `[0, T::PI]`; crossings occur at both `+h` and `-h`.
+/// A valid zenith distance need not be reachable from the given latitude.
+///
 /// # Errors
 ///
 /// [`Error::InvalidInput`] `"zenith"`, `"declination"` or `"latitude"` when an input is outside
@@ -167,16 +206,22 @@ pub fn parallactic_angle<T: Float>(hour_angle: T, declination: T, latitude: T) -
 /// (the object never reaches this zenith distance, or is always beyond it) or the result is not
 /// finite.
 ///
-/// # Example
+/// # Examples
 ///
 /// ```
+/// use ricemath_astro_obs::hour_angle_at_zenith_distance;
 /// // An object at declination 0, seen from latitude 0.5, stands at zenith distance 0.5 on the meridian.
-/// let h = ricemath_astro_obs::horizon::hour_angle_at_zenith_distance(0.5_f64, 0.0, 0.5).unwrap();
+/// let h = hour_angle_at_zenith_distance(0.5_f64, 0.0, 0.5).unwrap();
 /// assert_eq!(h, 0.0);
 /// assert!(
-///     ricemath_astro_obs::horizon::hour_angle_at_zenith_distance(0.1_f64, -1.2, 0.6981).is_err()
+///     hour_angle_at_zenith_distance(0.1_f64, -1.2, 0.6981).is_err()
 /// );
 /// ```
+///
+/// # See also
+///
+/// [`zenith_distance`]: evaluate the distance at an hour angle;
+/// [`parallactic_angle`]: orientation at that hour angle.
 pub fn hour_angle_at_zenith_distance<T: Float>(
     zenith: T,
     declination: T,
