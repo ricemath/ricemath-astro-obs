@@ -30,7 +30,7 @@ use crate::float::Float;
 /// # Usage
 ///
 /// Use for a flat atmosphere away from the horizon; use
-/// [`airmass_spherical`](crate::airmass_spherical) when curvature matters.
+/// [`airmass_spherical`] when curvature matters.
 /// `zenith` is a finite angle in radians in `[0, T::FRAC_PI_2)`; the result is dimensionless.
 /// Do not pass altitude or degrees. The horizon itself is excluded.
 ///
@@ -50,7 +50,7 @@ use crate::float::Float;
 ///
 /// # See also
 ///
-/// [`airmass_spherical`](crate::airmass_spherical): uniform spherical shell;
+/// [`airmass_spherical`]: uniform spherical shell;
 /// [`airmass_exponential`](crate::airmass_exponential): exponential spherical atmosphere.
 pub fn airmass_plane_parallel<T: Float>(zenith: T) -> Result<T, Error> {
     check_half_open(
