@@ -1,8 +1,8 @@
 //! Given/When/Then regression checks for the public-function documentation gate.
 
+use core::sync::atomic::{AtomicUsize, Ordering};
 use std::path::Path;
 use std::process::Command;
-use std::sync::atomic::{AtomicUsize, Ordering};
 
 static NEXT_CASE: AtomicUsize = AtomicUsize::new(0);
 
@@ -74,6 +74,25 @@ fn given_headings_in_code_fence_when_checked_then_does_not_count_them() {
         "/// ```text\n/// # Usage\n/// # Examples\n/// # See also\n/// ```\npub fn sample() {}\n",
     );
     assert_eq!(output.status.code(), Some(1));
+}
+
+#[test]
+fn given_headings_inside_literals_or_comments_when_checked_then_fails() {
+    for source in [
+        format!("/* outer /* nested */\n{SECTIONS}*/\npub fn sample() {{}}\n"),
+        format!("const TEXT: &str = r###\"\n{SECTIONS}\"###;\npub fn sample() {{}}\n"),
+    ] {
+        let output = check(&source);
+        assert_eq!(output.status.code(), Some(1), "{output:?}");
+    }
+}
+
+#[test]
+fn given_result_callback_when_function_returns_unit_then_errors_not_required() {
+    let output = check(&format!(
+        "{SECTIONS}pub fn callback(f: impl Fn() -> Result<(), ()>) {{}}\n"
+    ));
+    assert!(output.status.success(), "{output:?}");
 }
 
 #[test]
