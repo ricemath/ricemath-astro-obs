@@ -47,7 +47,7 @@ Use `?` as above, or match the non-exhaustive root `Error` with a fallback arm. 
 
 ## Accuracy
 
-[Validation report](../validation-report.json): worst `abs(result − oracle) / (eps × condition scale)` on committed fixtures. These are measured values, not relative-error guarantees; each fixture has its own bound.
+[Validation report](../validation-report.json): worst `abs(result − oracle) / (eps × condition scale)` on committed fixtures. `eps` is machine epsilon; the condition scale accounts for input sensitivity. These are measured values, not relative-error guarantees; each fixture has its own bound.
 
 | Function | f64 worst | f32 worst |
 |---|---|---|

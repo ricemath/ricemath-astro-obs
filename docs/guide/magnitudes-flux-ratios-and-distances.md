@@ -44,7 +44,7 @@ Correct the named input for `InvalidInput { name, reason }`. `NoValue { reason }
 
 ## Accuracy
 
-[Validation report](../validation-report.json): worst `abs(result − oracle) / (eps × condition scale)` on committed fixtures. These are measured values, not relative-error guarantees; each fixture has its own bound.
+[Validation report](../validation-report.json): worst `abs(result − oracle) / (eps × condition scale)` on committed fixtures. `eps` is machine epsilon; the condition scale accounts for input sensitivity. These are measured values, not relative-error guarantees; each fixture has its own bound.
 
 | Function | f64 worst | f32 worst |
 |---|---|---|
@@ -60,7 +60,7 @@ Correct the named input for `InvalidInput { name, reason }`. `NoValue { reason }
 ## Pitfalls
 
 A brighter source has a smaller magnitude; a flux ratio greater than one gives a negative magnitude difference.
-Add fluxes with `magnitude_sum`, rather than adding magnitudes. Its stable logarithmic form avoids overflowing the direct flux sum for very bright sources, including the spec's −300 and −290 mag case in `f32`.
+Add fluxes with `magnitude_sum`, rather than adding magnitudes. Its stable logarithmic form avoids overflowing the direct flux sum for very bright sources, including the [plan’s](../../PLAN.md) −300 and −290 mag case in `f32`.
 Use parsecs for distance. Surface brightness and pixel area must use the same solid-angle unit; count rates use the time unit of the zero point.
 `f32` has a narrower exponent range than `f64`; extreme magnitude conversions can underflow or overflow earlier.
 
