@@ -1,0 +1,40 @@
+# Spec of public functions; checked by tools/check_specs.py.
+name: magnitude
+module: magnitude
+status: planned
+row: MAGNITUDES
+functions: [magnitude_from_flux_ratio, flux_ratio_from_magnitude, magnitude_sum, distance_modulus, distance_from_modulus, absolute_magnitude, magnitude_per_pixel, count_rate]
+signatures: |
+  pub fn magnitude_from_flux_ratio<T: Float>(ratio: T) -> Result<T, Error>
+  pub fn flux_ratio_from_magnitude<T: Float>(magnitude_difference: T) -> Result<T, Error>
+  pub fn magnitude_sum<T: Float>(magnitude_1: T, magnitude_2: T) -> Result<T, Error>
+  pub fn distance_modulus<T: Float>(distance_pc: T) -> Result<T, Error>
+  pub fn distance_from_modulus<T: Float>(modulus: T) -> Result<T, Error>
+  pub fn absolute_magnitude<T: Float>(magnitude: T, distance_pc: T) -> Result<T, Error>
+  pub fn magnitude_per_pixel<T: Float>(surface_brightness: T, pixel_area: T) -> Result<T, Error>
+  pub fn count_rate<T: Float>(magnitude: T, zero_point: T) -> Result<T, Error>
+summary: "flux ratios and magnitude differences, the magnitude of two sources, the distance modulus, the absolute magnitude, the magnitude of a pixel and the count rate from a zero point"
+fixture: values.tsv magnitude_from_flux_ratio
+formula: "dm = -2.5 log10(ratio); ratio = 10^(-0.4 dm); m = min - 2.5 log10(1 + 10^(-0.4 |m1 - m2|)); mu = 5 log10(d) - 5; d = 10^(0.2 mu + 1); M = m - mu; m_pix = mu - 2.5 log10(area); rate = 10^(-0.4 (m - zp))"
+range_note: "ratio, distance_pc, pixel_area > 0; others finite; NoValue when 10^x overflows; fixtures: ratio 1e-30 to 1e300, dm -800 to 800, distance 1e-6 to 1e30 pc"
+citations:
+  - source: "The relations of spherical astronomy, photometry and geometrical optics as the textbooks give them; no source text was read in the seed session"
+    locator: "missing"
+    read: none
+  - source: "astropy (Python package, BSD-3-Clause; named by the plan row ASTRO-5 as a source): not installed where the seed was made; no code read or copied"
+    locator: "missing"
+    read: none
+  - source: "numpy 2.5.5 and scipy 1.18.1 (BSD-3-Clause)"
+    locator: "route X values only (float64 textbook forms, scipy.integrate.quad); source not read"
+    read: none
+validation:
+  - route: O
+    what: "mpmath at 60 digits of the relations (route S: ln forms, exp forms, the sum through the fainter-to-brighter ratio); the bound and the condition scale of the fixture header; the error rows"
+    test: tests/magnitude.rs
+  - route: X
+    what: "numpy float64 of the textbook forms; the x column, check as in the fixture header"
+    test: tests/magnitude.rs
+  - route: P
+    what: "the pairs are inverse; the sum of two equal magnitudes is 2.5 log10(2) brighter; the sum is symmetric and brighter than both; the absolute magnitude at 10 pc is the magnitude"
+    test: tests/magnitude.rs
+types: [f32, f64]

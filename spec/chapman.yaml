@@ -1,0 +1,36 @@
+# Spec of public functions; checked by tools/check_specs.py.
+name: chapman
+module: chapman
+status: planned
+row: AIRMASS-EXPONENTIAL
+functions: [airmass_exponential]
+signatures: |
+  pub fn airmass_exponential<T: Float>(zenith: T, radius_ratio: T) -> Result<T, Error>
+summary: "the airmass of an exponential (isothermal) spherical atmosphere without refraction (the Chapman grazing-incidence integral)"
+fixture: values.tsv airmass_exponential
+formula: "X = integral_0^inf exp(-(sqrt(r^2 + s^2 + 2 r s cos z) - r)) ds (lengths in scale heights); exp-sinh quadrature"
+range_note: "zenith in [0, pi/2]; radius_ratio > 0 and <= MAX/4; fixtures: zenith 0 to pi/2, radius_ratio 0.01 to 1e6"
+citations:
+  - source: "The relations of spherical astronomy, photometry and geometrical optics as the textbooks give them; no source text was read in the seed session"
+    locator: "missing"
+    read: none
+  - source: "astropy (Python package, BSD-3-Clause; named by the plan row ASTRO-5 as a source): not installed where the seed was made; no code read or copied"
+    locator: "missing"
+    read: none
+  - source: "Chapman, S. (1931), the grazing-incidence integral of an exponential atmosphere (paper; not on this machine)"
+    locator: "missing"
+    read: none
+  - source: "numpy 2.5.5 and scipy 1.18.1 (BSD-3-Clause)"
+    locator: "route X values only (float64 textbook forms, scipy.integrate.quad); source not read"
+    read: none
+validation:
+  - route: O
+    what: "mpmath.quad at 60 digits of the line integral along the straight ray (route S: Chapman's finite integral over the angle at the centre, 1 + r sin z integral_0^z exp(r - r sin z / sin t) / (1 + cos t) dt; O and S agree to 1e-40 of the scale); the bound and the condition scale of the fixture header; the error rows"
+    test: tests/chapman.rs
+  - route: X
+    what: "scipy.integrate.quad of the textbook integrand in float64; the x column, check as in the fixture header"
+    test: tests/chapman.rs
+  - route: P
+    what: "1 at the zenith; rises with the zenith distance; tends to sec z as r rises; near sqrt(pi r / 2) at the horizon for a large r"
+    test: tests/chapman.rs
+types: [f32, f64]

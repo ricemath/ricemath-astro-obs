@@ -1,0 +1,120 @@
+//! The airmass of a plane-parallel and of a homogeneous spherical atmosphere, without
+//! refraction.
+//!
+//! Row: seed. Spec: `spec/airmass.yaml`. Fixture rows: `tests/fixtures/values.tsv` (and the
+//! `_f32` twin), functions `airmass_plane_parallel` and `airmass_spherical`.
+//!
+//! The airmass is the path length of a straight ray through the atmosphere, relative to the
+//! path at the zenith. For a homogeneous shell of height `H` over a sphere of radius `R`, with
+//! `r = R / H` and `c = cos z`, the chord from the surface to the top of the shell is
+//!
+//! ```text
+//! X = sqrt((r c)^2 + 2 r + 1) - r c
+//!   = (2 r + 1) / (sqrt((r c)^2 + 2 r + 1) + r c)          (c >= 0, used here)
+//! ```
+//!
+//! The first form cancels when `r c` is large (about three digits for the Earth, `r` near
+//! 760, near the zenith); the quotient form does not cancel for `c >= 0`. For `c < 0` (a zenith
+//! distance just above pi/2 after the rounding of `T::FRAC_PI_2` in `f32`) the first form is the
+//! sum of two positive terms and is used. `sqrt((r c)^2 + 2 r + 1)` is
+//! `hypot(r c, sqrt(2 r + 1))`: no overflow of the square. As `r` rises the result tends to the
+//! plane-parallel `sec z`; at the horizon it is `sqrt(2 r + 1)`.
+
+use crate::error::{Error, check_closed, check_half_open, check_radius_ratio, value};
+use crate::float::Float;
+
+/// The airmass `sec z` of a plane-parallel atmosphere at the zenith distance `zenith` (radians).
+///
+/// `zenith` is finite, at least 0 and less than `T::FRAC_PI_2`. Method in the module doc.
+///
+/// # Errors
+///
+/// [`Error::InvalidInput`] `"zenith"` when `zenith` is outside its range; [`Error::NoValue`]
+/// when the result is above the largest value of the type.
+///
+/// # Example
+///
+/// ```
+/// use ricemath_astro_obs::airmass::airmass_plane_parallel;
+/// let x = airmass_plane_parallel(core::f64::consts::FRAC_PI_3).unwrap();
+/// assert!((x - 2.0).abs() < 1e-15);
+/// assert!(airmass_plane_parallel(core::f64::consts::FRAC_PI_2).is_err());
+/// ```
+pub fn airmass_plane_parallel<T: Float>(zenith: T) -> Result<T, Error> {
+    check_half_open(
+        "zenith",
+        zenith,
+        T::ZERO,
+        T::FRAC_PI_2,
+        "must be finite, at least 0 and less than pi/2",
+    )?;
+    value(T::ONE / zenith.cos())
+}
+
+/// The airmass of a homogeneous spherical atmosphere at the zenith distance `zenith`
+/// (radians), for the ratio `radius_ratio` of the planet radius to the height of the
+/// atmosphere.
+///
+/// `zenith` is finite and in `[0, T::FRAC_PI_2]`; `radius_ratio` is finite, greater than 0 and at
+/// most `T::MAX / 4`. Method in the module doc.
+///
+/// # Errors
+///
+/// [`Error::InvalidInput`] `"zenith"` or `"radius_ratio"` when an input is outside its range;
+/// [`Error::NoValue`] when the result is not finite.
+///
+/// # Example
+///
+/// ```
+/// use ricemath_astro_obs::airmass::airmass_spherical;
+/// // The Earth with a homogeneous atmosphere of 8.4 km: r = 6371 / 8.4.
+/// let x = airmass_spherical(1.0_f64, 6371.0 / 8.4).unwrap();
+/// assert!((x - 1.0_f64.cos().recip()).abs() < 0.01);
+/// ```
+pub fn airmass_spherical<T: Float>(zenith: T, radius_ratio: T) -> Result<T, Error> {
+    check_closed(
+        "zenith",
+        zenith,
+        T::ZERO,
+        T::FRAC_PI_2,
+        "must be finite and in [0, pi/2]",
+    )?;
+    check_radius_ratio(radius_ratio)?;
+    let c = zenith.cos();
+    let rc = radius_ratio * c;
+    let top = T::TWO * radius_ratio + T::ONE;
+    let root = rc.hypot(top.sqrt());
+    let x = if c >= T::ZERO {
+        top / (root + rc)
+    } else {
+        root - rc
+    };
+    value(x)
+}
+
+#[cfg(test)]
+mod tests {
+    use super::{airmass_plane_parallel, airmass_spherical};
+    use crate::float::Float;
+
+    #[test]
+    fn zenith_gives_one() {
+        assert_eq!(airmass_plane_parallel(0.0_f64), Ok(1.0));
+        assert_eq!(airmass_plane_parallel(0.0_f32), Ok(1.0));
+        for r in [1e-3_f64, 1.0, 758.0, 1e6, 1e300] {
+            let x = airmass_spherical(0.0, r).unwrap();
+            assert!(Float::abs(x - 1.0) <= 2.0 * f64::EPSILON, "r={r}: {x}");
+        }
+    }
+
+    #[test]
+    fn horizon_and_the_branch_below_it() {
+        // f32: FRAC_PI_2 rounds above pi/2, so cos is slightly negative there.
+        let z = <f32 as Float>::FRAC_PI_2;
+        assert!(Float::cos(z) < 0.0);
+        let x = airmass_spherical(z, 1e30_f32).unwrap();
+        assert!(x > 8.7e22 && x < 8.8e22, "{x}");
+        let h = airmass_spherical(<f64 as Float>::FRAC_PI_2, 4.0).unwrap();
+        assert!(Float::abs(h - 3.0) < 1e-14, "{h}");
+    }
+}

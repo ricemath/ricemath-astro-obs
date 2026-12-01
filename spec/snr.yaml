@@ -1,0 +1,38 @@
+# Spec of public functions; checked by tools/check_specs.py.
+name: snr
+module: snr
+status: planned
+row: SIGNAL-TO-NOISE
+functions: [signal_to_noise, exposure_time, limiting_source_rate]
+signatures: |
+  pub fn signal_to_noise<T: Float>(source_rate: T, sky_rate: T, dark_rate: T, read_noise: T, pixels: T, exposure: T) -> Result<T, Error>
+  pub fn exposure_time<T: Float>(snr: T, source_rate: T, sky_rate: T, dark_rate: T, read_noise: T, pixels: T) -> Result<T, Error>
+  pub fn limiting_source_rate<T: Float>(snr: T, exposure: T, sky_rate: T, dark_rate: T, read_noise: T, pixels: T) -> Result<T, Error>
+summary: "the signal-to-noise equation of a CCD measurement and its inverses for the exposure time and the limiting source rate"
+fixture: values.tsv signal_to_noise
+formula: "SNR = S t / sqrt(S t + n ((B + D) t + R^2)); t = (a + hypot(a, b)) / (2 S^2), a = SNR^2 (S + n (B + D)), b = 2 S SNR R sqrt(n); S = SNR (SNR + hypot(SNR, 2 sqrt(N))) / (2 t)"
+range_note: "snr > 0; source_rate >= 0 (> 0 for exposure_time); sky_rate, dark_rate, read_noise >= 0; pixels, exposure > 0; NoValue when the variance is 0"
+citations:
+  - source: "The relations of spherical astronomy, photometry and geometrical optics as the textbooks give them; no source text was read in the seed session"
+    locator: "missing"
+    read: none
+  - source: "astropy (Python package, BSD-3-Clause; named by the plan row ASTRO-5 as a source): not installed where the seed was made; no code read or copied"
+    locator: "missing"
+    read: none
+  - source: "Howell, S. B., Handbook of CCD Astronomy (book; the CCD equation; not on this machine)"
+    locator: "missing"
+    read: none
+  - source: "numpy 2.5.5 and scipy 1.18.1 (BSD-3-Clause)"
+    locator: "route X values only (float64 textbook forms, scipy.integrate.quad); source not read"
+    read: none
+validation:
+  - route: O
+    what: "mpmath at 60 digits of the equation and of the roots of the quadratics (route S: the rates per unit time, and the inverses as the root of signal_to_noise by bisection); the bound and the condition scale of the fixture header; the error rows"
+    test: tests/snr.rs
+  - route: X
+    what: "numpy float64 of the textbook forms; the x column, check as in the fixture header"
+    test: tests/snr.rs
+  - route: P
+    what: "the three functions are inverse; a source-limited case gives sqrt(S t); the ratio rises with the exposure and falls with the noise; doubling S t at zero noise gives sqrt(2) times the ratio"
+    test: tests/snr.rs
+types: [f32, f64]

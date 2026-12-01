@@ -1,0 +1,9 @@
+cff-version: 1.2.0
+message: "If you use this software, please cite it as below."
+title: "ricemath-astro-obs"
+version: 0.0.0
+license: "MIT OR Apache-2.0"
+authors:
+  - family-names: "Rice"
+    given-names: "Kevin J."
+abstract: "Observational astronomy for f32 and f64: airmass models, plane-parallel refraction, extinction and the Langley fit, magnitudes, AB and ST flux densities, the CCD signal-to-noise equation, plate scale and diffraction limit, zenith distance and parallactic angle."
