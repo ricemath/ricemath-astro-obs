@@ -70,24 +70,32 @@ fn check_index<T: Float>(name: &'static str, index: T) -> Result<(), Error> {
 /// `apparent_zenith` is finite and in `[0, T::FRAC_PI_2]`. `index` is finite and at least 1.
 /// `index` of 1, and a zenith distance of 0, give 0.
 ///
+/// # Usage
+///
+/// Use with the apparent (observed) zenith distance; with the true one, use
+/// [`refraction_from_true`]. Radians in `[0, pi/2]`; `index >= 1`.
+/// Common mistakes: degrees, or passing `n - 1` instead of the index `n`.
+///
 /// # Errors
 ///
 /// [`Error::InvalidInput`] `"apparent_zenith"` or `"index"` when an input is outside its range.
 /// [`Error::NoValue`] when `index * sin(apparent_zenith)` is above 1 (no ray leaves the
 /// atmosphere) or the result is not finite.
 ///
-/// # Example
+/// # Examples
 ///
 /// ```
-/// let zenith = ricemath_astro_obs::refraction::refraction_from_apparent(0.0_f64, 1.000293);
-/// assert_eq!(zenith, Ok(0.0));
-/// let z = 0.1_f64;
-/// let n = 1.000293_f64;
-/// let r = ricemath_astro_obs::refraction::refraction_from_apparent(z, n).unwrap();
-/// // First order of the series is `(n - 1) tan z` (about `2.94e-5` here).
-/// let first = (n - 1.0) * z.tan();
-/// assert!((r - first).abs() < 1e-8);
+/// use ricemath_astro_obs::refraction_from_apparent;
+/// let (z, n) = (0.5_f64, 1.000293);
+/// let r = refraction_from_apparent(z, n).unwrap();
+/// assert!((r - (n - 1.0) * z.tan()).abs() < 1e-7); // First order.
 /// ```
+///
+/// # See also
+///
+/// - [`refraction_from_true`]: starts from the true zenith distance.
+/// - [`refraction_tan_series`]: a series with your coefficients.
+/// - [`differential_refraction`]: between two indices.
 pub fn refraction_from_apparent<T: Float>(apparent_zenith: T, index: T) -> Result<T, Error> {
     check_zenith("apparent_zenith", apparent_zenith)?;
     check_index("index", index)?;
@@ -121,23 +129,30 @@ pub fn refraction_from_apparent<T: Float>(apparent_zenith: T, index: T) -> Resul
 /// `true_zenith` is finite and in `[0, T::FRAC_PI_2]`. `index` is finite and at least 1.
 /// `index` of 1, and a zenith distance of 0, give 0.
 ///
+/// # Usage
+///
+/// Use with the true (unrefracted) zenith distance; with the observed one, use
+/// [`refraction_from_apparent`]. Radians in `[0, pi/2]`; `index >= 1`.
+/// Common mistakes: degrees, or passing `n - 1` instead of the index `n`.
+///
 /// # Errors
 ///
 /// [`Error::InvalidInput`] `"true_zenith"` or `"index"` when an input is outside its range.
 /// [`Error::NoValue`] when the result is not finite.
 ///
-/// # Example
+/// # Examples
 ///
 /// ```
-/// let zenith = ricemath_astro_obs::refraction::refraction_from_true(0.0_f64, 1.5);
-/// assert_eq!(zenith, Ok(0.0));
-/// let z = 0.1_f64;
-/// let n = 1.000293_f64;
-/// let r = ricemath_astro_obs::refraction::refraction_from_true(z, n).unwrap();
-/// // First order is `(n - 1) tan z` (about `2.94e-5` here).
-/// let first = (n - 1.0) * z.tan();
-/// assert!((r - first).abs() < 1e-8);
+/// use ricemath_astro_obs::refraction_from_true;
+/// let (z, n) = (0.5_f64, 1.000293);
+/// let r = refraction_from_true(z, n).unwrap();
+/// assert!((r - (n - 1.0) * z.tan()).abs() < 1e-7); // First order.
 /// ```
+///
+/// # See also
+///
+/// - [`refraction_from_apparent`]: starts from the apparent zenith distance.
+/// - [`differential_refraction`]: between two indices.
 pub fn refraction_from_true<T: Float>(true_zenith: T, index: T) -> Result<T, Error> {
     check_zenith("true_zenith", true_zenith)?;
     check_index("index", index)?;
@@ -173,21 +188,29 @@ pub fn refraction_from_true<T: Float>(true_zenith: T, index: T) -> Result<T, Err
 /// `s = 0` gives 0. `true_zenith` is finite and in `[0, T::FRAC_PI_2]`. Each index is finite
 /// and at least 1.
 ///
+/// # Usage
+///
+/// Use for the shift between two wavelengths, given the index at each (`>= 1`).
+/// `true_zenith` is the true zenith distance in radians, in `[0, pi/2]`.
+/// Common mistakes: an apparent zenith distance, or swapped indices (the sign changes).
+///
 /// # Errors
 ///
 /// [`Error::InvalidInput`] `"true_zenith"`, `"index_1"` or `"index_2"` when an input is outside
 /// its range. [`Error::NoValue`] when the result is not finite.
 ///
-/// # Example
+/// # Examples
 ///
 /// ```
-/// let same = ricemath_astro_obs::refraction::differential_refraction(0.5_f64, 1.000293, 1.000293);
-/// assert_eq!(same, Ok(0.0));
-/// let d = ricemath_astro_obs::refraction::differential_refraction(0.5_f64, 1.000293, 1.0003)
-///     .unwrap();
-/// // The two indices differ by `7e-6`, so `d` is a few millionths of a radian.
-/// assert!(d > 0.0 && d < 1e-4);
+/// use ricemath_astro_obs::differential_refraction;
+/// let d = differential_refraction(0.5_f64, 1.000293, 1.0003).unwrap();
+/// assert!((d - 7e-6 * 0.5_f64.tan()).abs() < 1e-7); // First order.
 /// ```
+///
+/// # See also
+///
+/// - [`refraction_from_true`]: the refraction for one index.
+/// - [`refraction_from_apparent`]: one index, from the apparent distance.
 pub fn differential_refraction<T: Float>(
     true_zenith: T,
     index_1: T,
@@ -216,19 +239,30 @@ pub fn differential_refraction<T: Float>(
 /// With `t = tan(apparent_zenith)`, the value is `t * (a + b * t * t)`. `apparent_zenith` is
 /// finite and in `[0, T::FRAC_PI_2)`. `a` and `b` are finite.
 ///
+/// # Usage
+///
+/// Use with your own coefficients `a`, `b` (finite, radians); with a refractive index,
+/// use [`refraction_from_apparent`]. `apparent_zenith` is in radians, in `[0, pi/2)`.
+/// Common mistakes: coefficients in arcseconds, or `pi/2` itself, which is rejected.
+///
 /// # Errors
 ///
 /// [`Error::InvalidInput`] `"apparent_zenith"`, `"a"` or `"b"` when an input is outside its
 /// range. [`Error::NoValue`] when the result is not finite.
 ///
-/// # Example
+/// # Examples
 ///
 /// ```
-/// let z = 0.5_f64;
-/// let r = ricemath_astro_obs::refraction::refraction_tan_series(z, 1.0, 0.0).unwrap();
-/// // `b = 0` and `a = 1` leave the tangent itself.
-/// assert!((r - z.tan()).abs() <= 4.0 * f64::EPSILON * (1.0 + r.abs()));
+/// use ricemath_astro_obs::refraction_tan_series;
+/// let (a, b) = (2.9e-4_f64, -3.0e-7); // Illustrative coefficients.
+/// let r = refraction_tan_series(core::f64::consts::FRAC_PI_4, a, b).unwrap();
+/// assert!((r - (a + b)).abs() < 1e-15); // tan(pi/4) is 1.
 /// ```
+///
+/// # See also
+///
+/// - [`refraction_from_apparent`]: Snell's law from the index.
+/// - [`refraction_from_true`]: the same law from the true distance.
 pub fn refraction_tan_series<T: Float>(apparent_zenith: T, a: T, b: T) -> Result<T, Error> {
     check_half_open(
         "apparent_zenith",
