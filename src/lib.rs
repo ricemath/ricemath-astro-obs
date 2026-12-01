@@ -23,6 +23,23 @@
 //! of the functions that a row writes; functions are called by their module path, for example
 //! `ricemath_astro_obs::airmass::airmass_spherical`.
 //!
+//! The functions and [`LineFit`] are available at the crate root:
+//!
+//! ```
+//! use ricemath_astro_obs::{airmass_exponential, refraction_from_apparent, langley_fit,
+//!     magnitude_sum, ab_magnitude, diffraction_limit, exposure_time, parallactic_angle, LineFit};
+//! let fit: LineFit<f64> = langley_fit(&[1.0, 2.0], &[12.0, 13.0])?;
+//! assert_eq!(fit.slope, 1.0);
+//! assert_eq!(airmass_exponential(0.0_f64, 758.0)?, 1.0);
+//! assert_eq!(refraction_from_apparent(0.0_f64, 1.000293)?, 0.0);
+//! assert!(magnitude_sum(10.0_f64, 10.0)? < 10.0);
+//! assert!(ab_magnitude(3631.0_f64)?.abs() < 0.001);
+//! assert!(diffraction_limit(5.5e-7_f64, 8.2)? > 0.0);
+//! assert!(exposure_time(10.0_f64, 100.0, 20.0, 0.01, 5.0, 25.0)? > 0.0);
+//! assert!(parallactic_angle(0.3_f64, 0.5, 0.7)?.is_finite());
+//! # Ok::<(), ricemath_astro_obs::Error>(())
+//! ```
+//!
 //! The crate is `no_std` without the default feature `std`. It allocates nothing. All
 //! transcendental math goes through `libm`, so results are the same bits on every platform.
 //!
