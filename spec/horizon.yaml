@@ -1,7 +1,7 @@
 # Spec of public functions; checked by tools/check_specs.py.
 name: horizon
 module: horizon
-status: planned
+status: implemented
 row: HORIZON-GEOMETRY
 functions: [zenith_distance, parallactic_angle, hour_angle_at_zenith_distance]
 signatures: |
