@@ -13,6 +13,17 @@ use ricemath_astro_obs::refraction::{
 const COUNTS_F64: [(usize, usize); 4] = [(72, 28), (76, 6), (159, 9), (155, 11)];
 const COUNTS_F32: [(usize, usize); 4] = [(70, 28), (72, 6), (159, 9), (155, 11)];
 
+/// Route P: as the index grows, the apparent zenith tends to zero without squaring the index.
+#[test]
+fn true_refraction_at_large_index_approaches_true_zenith() {
+    let z64 = 0.5_f64;
+    let r64 = refraction_from_true(z64, 1e200).unwrap();
+    assert!((r64 - z64).abs() <= 4.0 * f64::EPSILON);
+    let z32 = 0.5_f32;
+    let r32 = refraction_from_true(z32, 1e20).unwrap();
+    assert!((r32 - z32).abs() <= 4.0 * f32::EPSILON);
+}
+
 #[test]
 fn replay_f64() {
     let apparent = common::replay::<f64, _>("refraction_from_apparent", |_, _, a| {
