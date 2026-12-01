@@ -1,0 +1,41 @@
+# Spec of public functions; checked by tools/check_specs.py.
+name: fluxdensity
+module: fluxdensity
+status: planned
+row: FLUX-DENSITY
+functions: [ab_magnitude, flux_density_from_ab, st_magnitude, flux_density_from_st, flux_nu_from_lambda, flux_lambda_from_nu]
+signatures: |
+  pub fn ab_magnitude<T: Float>(flux_density: T) -> Result<T, Error>
+  pub fn flux_density_from_ab<T: Float>(magnitude: T) -> Result<T, Error>
+  pub fn st_magnitude<T: Float>(flux_density: T) -> Result<T, Error>
+  pub fn flux_density_from_st<T: Float>(magnitude: T) -> Result<T, Error>
+  pub fn flux_nu_from_lambda<T: Float>(flux_density: T, wavelength: T) -> Result<T, Error>
+  pub fn flux_lambda_from_nu<T: Float>(flux_density: T, wavelength: T) -> Result<T, Error>
+summary: "the AB and ST magnitude systems and the conversion between f_nu (Jy) and f_lambda (erg s^-1 cm^-2 A^-1)"
+fixture: values.tsv ab_magnitude
+formula: "m_AB = 8.90 - 2.5 log10(f_nu / Jy) (= -2.5 log10(f_nu cgs) - 48.60); m_ST = -2.5 log10(f_lambda cgs) - 21.10; f_nu = 1e23 f_lambda lambda^2 / c (lambda in angstrom, c = 2.99792458e18 A/s)"
+range_note: "flux density of the magnitude functions > 0; of the conversions finite; wavelength > 0; magnitude finite; NoValue when the result overflows"
+citations:
+  - source: "The relations of spherical astronomy, photometry and geometrical optics as the textbooks give them; no source text was read in the seed session"
+    locator: "missing"
+    read: none
+  - source: "astropy (Python package, BSD-3-Clause; named by the plan row ASTRO-5 as a source): not installed where the seed was made; no code read or copied"
+    locator: "missing"
+    read: none
+  - source: "Oke, J. B. and Gunn, J. E. (1983), the AB magnitude system (paper; not on this machine; the zero point 48.60 is the usual statement of the definition)"
+    locator: "missing"
+    read: none
+  - source: "numpy 2.5.5 and scipy 1.18.1 (BSD-3-Clause)"
+    locator: "route X values only (float64 textbook forms, scipy.integrate.quad); source not read"
+    read: none
+validation:
+  - route: O
+    what: "mpmath at 60 digits of the definitions (route S: the cgs form of the AB definition, ln forms, and f_nu = f_lambda |d lambda / d nu| by mpmath.diff); the bound and the condition scale of the fixture header; the error rows"
+    test: tests/fluxdensity.rs
+  - route: X
+    what: "numpy float64 of the textbook forms; the x column, check as in the fixture header"
+    test: tests/fluxdensity.rs
+  - route: P
+    what: "the pairs are inverse; 3630.78 Jy gives m_AB = 0 within the bound; the two conversions are inverse; a flux ten times larger is 2.5 magnitudes brighter"
+    test: tests/fluxdensity.rs
+types: [f32, f64]

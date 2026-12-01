@@ -1,0 +1,38 @@
+# Spec of public functions; checked by tools/check_specs.py.
+name: extinction
+module: extinction
+status: planned
+row: EXTINCTION
+functions: [observed_magnitude, extra_atmospheric_magnitude, transmission, extinction_from_optical_depth, optical_depth_from_extinction, langley_fit]
+signatures: |
+  pub fn observed_magnitude<T: Float>(magnitude: T, coefficient: T, airmass: T) -> Result<T, Error>
+  pub fn extra_atmospheric_magnitude<T: Float>(magnitude: T, coefficient: T, airmass: T) -> Result<T, Error>
+  pub fn transmission<T: Float>(optical_depth: T, airmass: T) -> Result<T, Error>
+  pub fn extinction_from_optical_depth<T: Float>(optical_depth: T) -> Result<T, Error>
+  pub fn optical_depth_from_extinction<T: Float>(coefficient: T) -> Result<T, Error>
+  pub fn langley_fit<T: Float>(airmass: &[T], magnitude: &[T]) -> Result<LineFit<T>, Error>
+summary: "Bouguer's law in magnitudes, the transmission, extinction coefficient and optical depth, and the Langley line fit"
+fixture: values.tsv observed_magnitude
+formula: "m = m0 + k X; m0 = m - k X; T = exp(-tau X); k = 2.5 log10(e) tau; tau = 0.4 ln(10) k; least squares m = m0 + k X (two-pass sums)"
+range_note: "magnitudes and coefficients finite; airmass >= 0; optical depth of transmission >= 0; langley_fit: equal slice lengths, at least 2 points, finite values, NoValue when all airmass values are equal"
+citations:
+  - source: "The relations of spherical astronomy, photometry and geometrical optics as the textbooks give them; no source text was read in the seed session"
+    locator: "missing"
+    read: none
+  - source: "astropy (Python package, BSD-3-Clause; named by the plan row ASTRO-5 as a source): not installed where the seed was made; no code read or copied"
+    locator: "missing"
+    read: none
+  - source: "numpy 2.5.5 and scipy 1.18.1 (BSD-3-Clause)"
+    locator: "route X values only (float64 textbook forms, scipy.integrate.quad); source not read"
+    read: none
+validation:
+  - route: O
+    what: "mpmath at 60 digits of the relations (route S: the fluxes 10^(-0.4 m) attenuated by 10^(-0.4 k X), log10 of exp, mpmath.lu_solve of the normal equations); the bound and the condition scale of the fixture header; the error rows"
+    test: tests/extinction.rs
+  - route: X
+    what: "numpy float64 of the relations and numpy.polyfit; the x column, check as in the fixture header"
+    test: tests/extinction.rs
+  - route: P
+    what: "observed and extra-atmospheric magnitudes are inverse; transmission = 10^(-0.4 k X) with k from tau; the two conversions are inverse; the fit of points on a line gives the line; the fit does not change when the points are reordered"
+    test: tests/extinction.rs
+types: [f32, f64]

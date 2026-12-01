@@ -1,0 +1,36 @@
+# Spec of public functions; checked by tools/check_specs.py.
+name: refraction
+module: refraction
+status: planned
+row: REFRACTION-PLANE-PARALLEL
+functions: [refraction_from_apparent, refraction_from_true, differential_refraction, refraction_tan_series]
+signatures: |
+  pub fn refraction_from_apparent<T: Float>(apparent_zenith: T, index: T) -> Result<T, Error>
+  pub fn refraction_from_true<T: Float>(true_zenith: T, index: T) -> Result<T, Error>
+  pub fn differential_refraction<T: Float>(true_zenith: T, index_1: T, index_2: T) -> Result<T, Error>
+  pub fn refraction_tan_series<T: Float>(apparent_zenith: T, a: T, b: T) -> Result<T, Error>
+summary: "the refraction of a plane-parallel atmosphere from the index at the observer (Snell's law), the differential refraction of two indices and the two-term tan z series"
+fixture: values.tsv refraction_from_apparent
+formula: "n sin z_apparent = sin z_true; R = z_true - z_apparent = asin(s (n-1)(n+1) / (n c + sqrt((1 - n s)(1 + n s)))); R = asin(v (n-1)(n+1) / (n sqrt(1 - v^2) + cos z)), v = sin z / n; d = z_apparent(n1) - z_apparent(n2); R = a tan z + b tan^3 z"
+range_note: "zenith in [0, pi/2] ([0, pi/2) for the series); index >= 1; a, b finite; NoValue when n sin z_apparent > 1; fixtures: n from 1 to 1.5, zenith 0 to pi/2"
+citations:
+  - source: "The relations of spherical astronomy, photometry and geometrical optics as the textbooks give them; no source text was read in the seed session"
+    locator: "missing"
+    read: none
+  - source: "astropy (Python package, BSD-3-Clause; named by the plan row ASTRO-5 as a source): not installed where the seed was made; no code read or copied"
+    locator: "missing"
+    read: none
+  - source: "numpy 2.5.5 and scipy 1.18.1 (BSD-3-Clause)"
+    locator: "route X values only (float64 textbook forms, scipy.integrate.quad); source not read"
+    read: none
+validation:
+  - route: O
+    what: "mpmath at 60 digits of the asin forms (route S: the root of sin(z + R) = n sin z, or of n sin a = sin z, by bisection; the series from sin and cos); the bound and the condition scale of the fixture header; the error rows"
+    test: tests/refraction.rs
+  - route: X
+    what: "numpy float64 of asin(n sin z) - z, z - asin(sin z / n) and the plain series; the x column, check as in the fixture header"
+    test: tests/refraction.rs
+  - route: P
+    what: "refraction_from_true(z + R) gives back R of refraction_from_apparent(z); 0 at the zenith and for n = 1; rises with z; the differential refraction is the difference of two refractions and changes sign with the indices; the series is odd in a and b"
+    test: tests/refraction.rs
+types: [f32, f64]

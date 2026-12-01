@@ -1,0 +1,38 @@
+# Spec of public functions; checked by tools/check_specs.py.
+name: platescale
+module: platescale
+status: planned
+row: PLATE-SCALE
+functions: [plate_scale, angular_size, size_from_angle, focal_plane_angle, focal_plane_offset, diffraction_limit]
+signatures: |
+  pub fn plate_scale<T: Float>(focal_length: T) -> Result<T, Error>
+  pub fn angular_size<T: Float>(size: T, focal_length: T) -> Result<T, Error>
+  pub fn size_from_angle<T: Float>(angle: T, focal_length: T) -> Result<T, Error>
+  pub fn focal_plane_angle<T: Float>(offset: T, focal_length: T) -> Result<T, Error>
+  pub fn focal_plane_offset<T: Float>(angle: T, focal_length: T) -> Result<T, Error>
+  pub fn diffraction_limit<T: Float>(wavelength: T, aperture: T) -> Result<T, Error>
+summary: "plate scale, the angle of a length in the focal plane and its inverse, the field angle of an offset and its inverse, and the diffraction limit of a circular aperture"
+fixture: values.tsv plate_scale
+formula: "1 / f; 2 atan(size / (2 f)); 2 f tan(angle / 2); atan2(offset, f); f tan(angle); asin(1.2196698912665045 lambda / D)"
+range_note: "focal length, wavelength, aperture > 0; size >= 0; offset finite; angle in [0, pi) (size_from_angle) or |angle| < pi/2 (focal_plane_offset); NoValue when the sine of the diffraction angle is above 1"
+citations:
+  - source: "The relations of spherical astronomy, photometry and geometrical optics as the textbooks give them; no source text was read in the seed session"
+    locator: "missing"
+    read: none
+  - source: "astropy (Python package, BSD-3-Clause; named by the plan row ASTRO-5 as a source): not installed where the seed was made; no code read or copied"
+    locator: "missing"
+    read: none
+  - source: "numpy 2.5.5 and scipy 1.18.1 (BSD-3-Clause)"
+    locator: "route X values only (float64 textbook forms, scipy.integrate.quad); source not read"
+    read: none
+validation:
+  - route: O
+    what: "mpmath at 60 digits of the relations with mpmath.besseljzero (route S: the derivative of atan(x / f) at 0 by mpmath.diff, the dot and cross products of the two rays, sin / (1 + cos), asin forms, the zero of J1 by mpmath.findroot); the bound and the condition scale of the fixture header; the error rows"
+    test: tests/platescale.rs
+  - route: X
+    what: "numpy float64 of the textbook forms; the x column, check as in the fixture header"
+    test: tests/platescale.rs
+  - route: P
+    what: "angular_size and size_from_angle are inverse; focal_plane_angle and focal_plane_offset are inverse; the small-angle limit is size / f; the diffraction limit scales with lambda / D"
+    test: tests/platescale.rs
+types: [f32, f64]

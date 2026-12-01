@@ -1,0 +1,34 @@
+# Spec of public functions; checked by tools/check_specs.py.
+name: airmass
+module: airmass
+status: implemented
+row: seed
+functions: [airmass_plane_parallel, airmass_spherical]
+signatures: |
+  pub fn airmass_plane_parallel<T: Float>(zenith: T) -> Result<T, Error>
+  pub fn airmass_spherical<T: Float>(zenith: T, radius_ratio: T) -> Result<T, Error>
+summary: "the airmass of a plane-parallel and of a homogeneous spherical atmosphere without refraction"
+fixture: values.tsv airmass_plane_parallel
+formula: "X = sec z; X = sqrt((r cos z)^2 + 2 r + 1) - r cos z = (2 r + 1) / (hypot(r cos z, sqrt(2 r + 1)) + r cos z) for cos z >= 0"
+range_note: "zenith in [0, pi/2) (plane-parallel) or [0, pi/2] (spherical), the bound rounded to the type; radius_ratio > 0 and <= MAX/4; fixtures: zenith 0 to pi/2, radius_ratio 1e-3 to 1e38"
+citations:
+  - source: "The relations of spherical astronomy, photometry and geometrical optics as the textbooks give them; no source text was read in the seed session"
+    locator: "missing"
+    read: none
+  - source: "astropy (Python package, BSD-3-Clause; named by the plan row ASTRO-5 as a source): not installed where the seed was made; no code read or copied"
+    locator: "missing"
+    read: none
+  - source: "numpy 2.5.5 and scipy 1.18.1 (BSD-3-Clause)"
+    locator: "route X values only (float64 textbook forms, scipy.integrate.quad); source not read"
+    read: none
+validation:
+  - route: O
+    what: "mpmath at 60 digits of the closed forms (route S: sqrt(1 + tan^2 z); mpmath.quad of the chord integral of rho / sqrt(rho^2 - r^2 sin^2 z) over the shell); the bound and the condition scale of the fixture header; the error rows"
+    test: tests/airmass.rs
+  - route: X
+    what: "numpy float64 of sec z and of the textbook difference form; the x column, check as in the fixture header"
+    test: tests/airmass.rs
+  - route: P
+    what: "rises with the zenith distance; 1 at the zenith; the spherical airmass is below sec z and tends to it as r rises; sqrt(2 r + 1) at the horizon; f32 agrees with f64"
+    test: tests/airmass.rs
+types: [f32, f64]

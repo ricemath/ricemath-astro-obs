@@ -1,0 +1,35 @@
+# Spec of public functions; checked by tools/check_specs.py.
+name: horizon
+module: horizon
+status: planned
+row: HORIZON-GEOMETRY
+functions: [zenith_distance, parallactic_angle, hour_angle_at_zenith_distance]
+signatures: |
+  pub fn zenith_distance<T: Float>(hour_angle: T, declination: T, latitude: T) -> Result<T, Error>
+  pub fn parallactic_angle<T: Float>(hour_angle: T, declination: T, latitude: T) -> Result<T, Error>
+  pub fn hour_angle_at_zenith_distance<T: Float>(zenith: T, declination: T, latitude: T) -> Result<T, Error>
+summary: "the zenith distance and the parallactic angle of an object, and the hour angle at which it reaches a given zenith distance"
+fixture: values.tsv zenith_distance
+formula: "hav z = hav(lat - dec) + cos lat cos dec hav h; q = atan2(sin h cos lat, sin(lat - dec) + 2 cos lat sin dec sin^2(h/2)); hav h = sin((z + d)/2) sin((z - d)/2) / (cos lat cos dec), d = lat - dec"
+range_note: "hour angle finite; declination and latitude in [-pi/2, pi/2]; zenith in [0, pi]; NoValue at the zenith or pole (parallactic angle) and when the object never reaches the zenith distance"
+citations:
+  - source: "The relations of spherical astronomy, photometry and geometrical optics as the textbooks give them; no source text was read in the seed session"
+    locator: "missing"
+    read: none
+  - source: "astropy (Python package, BSD-3-Clause; named by the plan row ASTRO-5 as a source): not installed where the seed was made; no code read or copied"
+    locator: "missing"
+    read: none
+  - source: "numpy 2.5.5 and scipy 1.18.1 (BSD-3-Clause)"
+    locator: "route X values only (float64 textbook forms, scipy.integrate.quad); source not read"
+    read: none
+validation:
+  - route: O
+    what: "mpmath at 60 digits of the haversine forms and atan2 (route S: atan2 of the cross and dot products of the unit vectors; the signed angle between the tangent directions to the pole and to the zenith; bisection of the zenith distance in the hour angle); the bound and the condition scale of the fixture header; the error rows"
+    test: tests/horizon.rs
+  - route: X
+    what: "numpy float64 of the acos and tan forms; the x column, check as in the fixture header"
+    test: tests/horizon.rs
+  - route: P
+    what: "zenith_distance(hour_angle_at_zenith_distance(z)) = z; the zenith distance is even in h and the parallactic angle odd; at the meridian the zenith distance is |lat - dec|; f32 agrees with f64"
+    test: tests/horizon.rs
+types: [f32, f64]
