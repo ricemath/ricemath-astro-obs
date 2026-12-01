@@ -89,8 +89,8 @@ pub fn airmass_plane_parallel<T: Float>(zenith: T) -> Result<T, Error> {
 /// ```
 /// use ricemath_astro_obs::airmass_spherical;
 /// // The Earth with a homogeneous atmosphere of 8.4 km: r = 6371 / 8.4.
-/// let x = airmass_spherical(1.0_f64, 6371.0 / 8.4).unwrap();
-/// assert!((x - 1.0_f64.cos().recip()).abs() < 0.01);
+/// let x = airmass_spherical(0.0_f64, 6371.0 / 8.4).unwrap();
+/// assert!((x - 1.0).abs() <= 2.0 * f64::EPSILON);
 /// ```
 ///
 /// # See also

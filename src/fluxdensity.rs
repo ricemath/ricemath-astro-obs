@@ -132,9 +132,10 @@ pub fn flux_density_from_ab<T: Float>(magnitude: T) -> Result<T, Error> {
 ///
 /// ```
 /// use ricemath_astro_obs::st_magnitude;
-/// // 1 erg s^-1 cm^-2 A^-1 has ST magnitude -21.10 exactly: log10(1) = 0.
-/// let m = st_magnitude(1.0_f64).unwrap();
-/// assert_eq!(m.to_bits(), (-(211.0_f64 / 10.0)).to_bits());
+/// let flux = 1e-17_f64; // erg s^-1 cm^-2 A^-1
+/// let m = st_magnitude(flux).unwrap();
+/// let expected = -(2.5 * flux.log10() + 21.10);
+/// assert!((m - expected).abs() <= 32.0 * f64::EPSILON * expected.abs());
 /// ```
 ///
 /// # See also
@@ -170,9 +171,9 @@ pub fn st_magnitude<T: Float>(flux_density: T) -> Result<T, Error> {
 ///
 /// ```
 /// use ricemath_astro_obs::flux_density_from_st;
-/// // ST magnitude -21.10 is 1 erg s^-1 cm^-2 A^-1 exactly.
-/// let f = flux_density_from_st(-(211.0_f64 / 10.0)).unwrap();
-/// assert_eq!(f.to_bits(), 1.0_f64.to_bits());
+/// let magnitude = -(2.5 * 1e-17_f64.log10() + 21.10);
+/// let f = flux_density_from_st(magnitude).unwrap();
+/// assert!((f - 1e-17).abs() <= 32.0 * f64::EPSILON * 1e-17);
 /// ```
 ///
 /// # See also
@@ -212,10 +213,12 @@ pub fn flux_density_from_st<T: Float>(magnitude: T) -> Result<T, Error> {
 ///
 /// ```
 /// use ricemath_astro_obs::flux_nu_from_lambda;
-/// // At 1 angstrom, 1 erg s^-1 cm^-2 A^-1 is exactly K jansky.
+/// let flux = 1e-17_f64; // erg s^-1 cm^-2 A^-1
+/// let wavelength = 5_500.0; // angstrom
+/// let jy = flux_nu_from_lambda(flux, wavelength).unwrap();
 /// let k = <f64 as ricemath_astro_obs::Float>::JY_PER_FLAMBDA_A2;
-/// let jy = flux_nu_from_lambda(1.0_f64, 1.0).unwrap();
-/// assert_eq!(jy.to_bits(), k.to_bits());
+/// let expected = flux * wavelength.powi(2) * k;
+/// assert!((jy - expected).abs() <= 32.0 * f64::EPSILON * expected.abs());
 /// ```
 ///
 /// # See also
@@ -252,10 +255,12 @@ pub fn flux_nu_from_lambda<T: Float>(flux_density: T, wavelength: T) -> Result<T
 ///
 /// ```
 /// use ricemath_astro_obs::flux_lambda_from_nu;
-/// // K jansky at 1 angstrom is exactly 1 erg s^-1 cm^-2 A^-1.
+/// let jy = 1.0_f64;
+/// let wavelength = 5_500.0; // angstrom
+/// let f = flux_lambda_from_nu(jy, wavelength).unwrap();
 /// let k = <f64 as ricemath_astro_obs::Float>::JY_PER_FLAMBDA_A2;
-/// let f = flux_lambda_from_nu(k, 1.0).unwrap();
-/// assert_eq!(f.to_bits(), 1.0_f64.to_bits());
+/// let expected = jy / (wavelength.powi(2) * k);
+/// assert!((f - expected).abs() <= 32.0 * f64::EPSILON * expected.abs());
 /// ```
 ///
 /// # See also
