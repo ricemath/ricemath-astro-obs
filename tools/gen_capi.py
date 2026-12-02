@@ -109,10 +109,7 @@ def exports(line: str) -> str:
 
 def validate(source: str) -> None:
     """Check the macro ABI and account for every unmangled export."""
-    signatures = re.findall(
-        r'^pub (?:unsafe )?extern "C" fn (\$?\w+)\(([^)]*)\) -> ([^{\n]+) \{',
-        source, re.MULTILINE,
-    )
+    plain = re.findall(r'^pub (?:unsafe )?extern "C" fn [^\n]*', source, re.MULTILINE)
     expected = [
         "$($arg: $ty,)+ out: *mut $ty, detail: *mut RmAstroobsErrorDetail",
         ("$a: *const $ty, $al: usize, $m: *const $ty, $ml: usize, "
@@ -125,7 +122,6 @@ def validate(source: str) -> None:
     )
     if [" ".join(s.split()) for s in macro_sigs] != expected:
         unread("\n".join(macro_sigs) or "computing export signatures")
-    plain = [sig for sig in signatures if sig[0] != "$name"]
     if source.count("#[unsafe(no_mangle)]") != len(macro_sigs) + len(plain):
         unread("unmatched #[unsafe(no_mangle)]")
 
@@ -136,7 +132,7 @@ def generate(source: str) -> str:
     blocks = []
     for match in re.finditer(
         r'^pub const [^\n]*|^#\[repr\(C\)\][\s\S]*?^\}|'
-        r'^(?!macro_rules!)\w+![^\n]*|^pub (?:unsafe )?extern "C" fn [^\n]*', source, re.MULTILINE,
+        r'^(?!macro_rules!)\w+\s*![^\n]*|^pub (?:unsafe )?extern "C" fn [^\n]*', source, re.MULTILINE,
     ):
         text = match.group()
         if text.startswith("pub const"):
@@ -160,6 +156,8 @@ def generate(source: str) -> str:
             blocks.append(f"{ctype(fn[3])} {fn[1]}({', '.join(args) or 'void'});")
         else:
             blocks.append(exports(text))
+    if source.count("#[repr(C)]") != sum(b.startswith("typedef") for b in blocks):
+        unread("unmatched #[repr(C)]")
     header = RULES + "\n".join(blocks) + "\n" + END
     names = re.findall(r"\b(rm_astroobs_\w+)\(", header)
     if len(names) != len(set(names)):
