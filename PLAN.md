@@ -68,7 +68,7 @@ Adjustments to the plan row ASTRO-5 (2026-12-01, the seed's recommendation; the 
 Later, not in 0.1: the empirical airmass formulas, refractivity of air and refraction through a
 spherical atmosphere, Vega zero points and filter tables, extinction models by wavelength (Rayleigh,
 aerosol, ozone), the CCD equation with gain and sky-estimate terms, seeing, a comparison with astropy
-or another package, the Python package (its own repository), a C ABI and other languages, wasm
+or another package, the Python package (its own repository), other languages, wasm
 calculators, the platform matrix of the owner decision of 2026-11-28.
 
 ## Design points
@@ -134,6 +134,7 @@ method used. The owner then decides on a new generator run.
 | HORIZON-GEOMETRY | `horizon`: 3 functions | - |
 | ROOT-RE-EXPORTS-AND-VALIDATION-REPORT | Root re-exports, `examples/validation_report.rs`, `docs/validation-report.json`, gate step | all eight rows above |
 | RELEASE-0-1-DRY-RUN | README table, CHANGELOG, PLAN status, version 0.1.0, `docs/release-checklist-0.1.md` (the owner publishes) | report row |
+| C-LIBRARY-1 to -7 | C library `capi/`: 39 functions in f64 and f32, error details, generated header, C smoke test, fixture replay, thread test, docs/c-api.md | RELEASE-0-1-DRY-RUN |
 
 Each function row edits only its own module file and spec file and creates its own test file (disjoint
 files), so the eight function rows run in parallel without conflicts. A row may call the seed modules
