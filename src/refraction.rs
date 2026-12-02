@@ -35,7 +35,9 @@
 //! factor of 60 to spare. Tolerance: `k = 32` times `eps` times the condition scale. Fixture
 //! cases with `n sin z` within `1e-6` of 1 are left out (rounding could cross the `NoValue` edge).
 
-use crate::error::{Error, check_closed, check_finite, check_half_open, check_radius_ratio, no_value, value};
+use crate::error::{
+    Error, check_closed, check_finite, check_half_open, check_radius_ratio, no_value, value,
+};
 use crate::float::Float;
 
 /// `sqrt((1 - v) * (1 + v))`: `sqrt(1 - v * v)` without cancellation when `v` is near 1.
@@ -327,7 +329,9 @@ fn shell_refraction<T: Float>(zenith: T, index: T, radius_ratio: T) -> Result<T,
     }
     let u = index * v;
     if u > T::ONE {
-        return Err(no_value("no ray: the outgoing sine at the shell top is above 1"));
+        return Err(no_value(
+            "no ray: the outgoing sine at the shell top is above 1",
+        ));
     }
     // Rationalize sin(asin(n v) - asin(v)), then divide by n to avoid overflow.
     let numer = v * (index - T::ONE) * (T::ONE + T::ONE / index);
