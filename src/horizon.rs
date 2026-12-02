@@ -12,6 +12,10 @@
 //! positive when the object is west of the meridian, in `(-pi, pi]`.
 //! `hour_angle_at_zenith_distance` gives the hour angle in `[0, pi]` (the object is at that
 //! zenith distance at `+h` and `-h`).
+//! [`zenith_distance_rate`] and [`parallactic_angle_rate`] differentiate these angles
+//! per radian of westward hour angle, with the same signs. Their chain-rule forms
+//! preserve the haversine geometry; multiply by the hour angle rate for rates per time.
+//! Rate spec: `spec/horizonrate.yaml`; fixtures: `tests/data/horizonrate.tsv` and its `_f32` twin.
 //!
 //! Inputs, checked first in the order of the arguments: `hour_angle` finite; `declination` and
 //! `latitude` finite in `[-T::FRAC_PI_2, T::FRAC_PI_2]`; `zenith` finite in `[0, T::PI]`.
