@@ -7,23 +7,21 @@
 extern "C" {
 #endif
 /*
- * Angles are radians. Units of results are given above each function pair.
- * Codes: 0 is success; otherwise kind + 256 * (position + 1), where position
- * is the zero-based C argument position (inputs, lengths and outputs count).
- * Without an argument, the code is the kind alone. A core field uses its
- * corresponding C input position; an array element uses its array position,
- * not its element index. Kind is the low byte of the code.
- * Each pointer except detail must be nonnull, including an array of length 0.
- * Arrays must be aligned and readable for their lengths (at most isize::MAX
- * bytes); outputs must be aligned and writable. Outputs and detail must not
- * overlap other arguments. Only code 0 writes the scalar or struct output.
+ * Angles are radians; result units appear above each function pair.
+ * Codes: 0 is success; otherwise kind + 256 * (position + 1), with zero-based
+ * C argument positions (inputs, lengths and outputs count). Without an argument,
+ * the code is the kind alone. Kind is the low byte. A core field uses its C input
+ * position; an array element uses the array position, not its element index.
+ * Each pointer except detail must be nonnull, even an array of length 0. Arrays
+ * must be aligned and readable for their lengths (at most isize::MAX bytes).
+ * Outputs must be aligned and writable; outputs and detail must not overlap
+ * other arguments. Only code 0 writes the scalar or struct output.
  * Optional caller-owned detail receives code, the core input name in field,
- * and the core reason (NUL-terminated UTF-8). Null detail is allowed and never
- * a null-pointer error. Success sets the entire struct to zero. Number fields
- * are valid only when their RM_ASTROOBS_DETAIL_* bit in set is set.
- * Use a separate output and detail struct for each call in progress.
- * Calls from any thread are safe: the library keeps no state.
- * Returned strings are static and must not be freed.
+ * and the core reason (NUL-terminated UTF-8). Null detail is allowed and never a
+ * null-pointer error. Success zeroes the struct. Number fields are valid only
+ * when their RM_ASTROOBS_DETAIL_* bit in set is set. Use a separate output and
+ * detail struct for each call in progress. Calls from any thread are safe:
+ * the library keeps no state. Returned strings are static and must not be freed.
  */
 #define RM_ASTROOBS_OK INT32_C(0)
 #define RM_ASTROOBS_INVALID_INPUT INT32_C(1)
