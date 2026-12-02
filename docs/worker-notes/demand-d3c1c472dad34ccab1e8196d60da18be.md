@@ -9,3 +9,4 @@ Focused race tests passed: 111 float64 and 109 float32 base rows, plus 50 extens
 Rust, no_std, documentation and C gate stages passed. The exact requested focused race-test selection also passes; awaiting Go lint, full tests and cross-build stages.
 The gate stopped because staticcheck tried to write its cache outside the writable sandbox. Rerunning the unchanged gate with temporary XDG and golangci-lint cache locations.
 Verified the diff against the dependency head: the two Go files and required worker record are new; the AGENTS.md line-cap adjustment predates this work and was not edited.
+Go staticcheck and golangci-lint passed with zero issues; the full race suite and benchmark pass completed. Cross-build checks are the only remaining gate stage.
