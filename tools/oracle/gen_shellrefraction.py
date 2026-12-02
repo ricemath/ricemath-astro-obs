@@ -8,11 +8,14 @@ import math
 import pathlib
 import platform
 import sys
-from collections.abc import Callable
 from functools import partial
 from itertools import pairwise
+from typing import TYPE_CHECKING
 
 import numpy as np
+
+if TYPE_CHECKING:
+    from collections.abc import Callable
 
 HERE = pathlib.Path(__file__).resolve().parent
 sys.path.insert(0, str(HERE))
@@ -25,29 +28,23 @@ def oracle(name: str, z: mp.mpf, n: mp.mpf, r: mp.mpf) -> mp.mpf:
     """Route O inverse: high-precision bisection of the defining angles."""
     if name == NAMES[0]:
         return gen.fm.o_refraction_from_apparent(mp.asin(mp.sin(z) * r / (r + 1)), n)
-    return inverse(partial(oracle, NAMES[0], n=n, r=r), z, mp.mpf(0), 220)
+    return inverse(partial(oracle, NAMES[0], n=n, r=r), z)
 
 
-def inverse(forward: Callable, z: mp.mpf, zero: mp.mpf, steps: int) -> mp.mpf:
-    """Bisect a forward route independently of the Rust implementation."""
-    lo, hi = zero, z
-    for _ in range(steps):
-        mid = (lo + hi) / 2
+def inverse(forward: Callable, z: mp.mpf) -> mp.mpf:
+    """Reuse the oracle root solver; no-ray trials bound the root from above."""
+    def residual(trial: mp.mpf) -> mp.mpf:
         try:
-            value = mid + forward(mid)
+            return trial + forward(trial) - z
         except gen.fm.NoValueError:
-            value = math.inf
-        if value <= z:
-            lo = mid
-        else:
-            hi = mid
-    return forward(lo)
+            return math.inf
+    return forward(gen.fm.bisect(residual, z * 0, z))
 
 
 def vector_value(name: str, z: float, n: float, r: float) -> float:
     """Route X: independent vector sphere hit and Snell, bisected for inverse rows."""
     if name == NAMES[1]:
-        return inverse(partial(vector_value, NAMES[0], n=n, r=r), z, 0.0, 80)
+        return inverse(partial(vector_value, NAMES[0], n=n, r=r), z)
     ray = np.array([np.sin(z), np.cos(z)], dtype=np.float64)
     distance = (2 * r + 1) / (np.sqrt((r * ray[1]) ** 2 + 2 * r + 1) + r * ray[1])
     normal = (np.array([0.0, r]) + distance * ray) / (r + 1)

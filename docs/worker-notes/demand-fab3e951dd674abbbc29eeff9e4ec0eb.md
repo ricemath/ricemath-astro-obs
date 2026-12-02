@@ -3,3 +3,4 @@ I will reduce implementation and generator duplication while keeping the specifi
 I will run the shell refraction tests and the declared project gate.
 The six focused tests pass; the reported count appears to include Rust tests, so I will keep the combined non-data addition below 400 lines.
 Reduced duplicated Rust test setup and retained row/error/route coverage; fixing formatting and regenerating references after generator reuse.
+The generator now also reuses the existing oracle bisection solver; regenerated data and focused tests will verify that the reuse preserves numerical bounds.
