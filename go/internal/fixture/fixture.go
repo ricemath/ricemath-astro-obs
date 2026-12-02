@@ -5,6 +5,7 @@ import (
 	"bufio"
 	"fmt"
 	"os"
+	"path/filepath"
 	"slices"
 	"strconv"
 	"strings"
@@ -18,7 +19,11 @@ type Table struct {
 
 // Read loads a table, ignoring comments and rejecting inconsistent row widths.
 func Read(path string) (*Table, error) {
-	f, err := os.Open(path) //nolint:gosec // Paths come from the local fixture test caller.
+	dir, name := filepath.Split(path)
+	if dir == "" {
+		dir = "."
+	}
+	f, err := os.OpenInRoot(dir, name)
 	if err != nil {
 		return nil, fmt.Errorf("open fixture: %w", err)
 	}
@@ -31,11 +36,12 @@ func Read(path string) (*Table, error) {
 			continue
 		}
 		fields := strings.Split(text, "\t")
-		if table.Columns == nil {
+		switch {
+		case table.Columns == nil:
 			table.Columns = fields
-		} else if len(fields) != len(table.Columns) {
+		case len(fields) != len(table.Columns):
 			return nil, fmt.Errorf("fixture line %d: got %d fields, want %d", line, len(fields), len(table.Columns))
-		} else {
+		default:
 			table.Rows = append(table.Rows, fields)
 		}
 	}
