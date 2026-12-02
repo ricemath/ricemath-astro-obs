@@ -16,6 +16,7 @@ func ExampleAirmassPlaneParallel() {
 	}
 	fmt.Printf("airmass_plane_parallel: %.10g\n", airmass)
 	// docs:end
+
 	// Output:
 	// airmass_plane_parallel: 1
 }
@@ -63,6 +64,7 @@ func Example_errors() {
 	}
 	fmt.Printf("error: %v\n", err)
 	// docs:end
+
 	// Output:
 	// invalid input: true
 	// field: zenith

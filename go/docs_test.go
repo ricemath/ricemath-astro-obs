@@ -5,6 +5,7 @@ import (
 	"go/doc"
 	"go/parser"
 	"go/token"
+	"io"
 	"os"
 	"strconv"
 	"strings"
@@ -13,7 +14,12 @@ import (
 
 func readGoDocFile(t *testing.T, path string) string {
 	t.Helper()
-	data, err := os.ReadFile(path)
+	file, err := os.OpenInRoot("..", path)
+	if err != nil {
+		t.Fatal(err)
+	}
+	defer func() { _ = file.Close() }()
+	data, err := io.ReadAll(file)
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -32,8 +38,8 @@ func parseGoDocSource(t *testing.T, path, source string) (*token.FileSet, *ast.F
 
 func TestDocsGoHoldsTheExample(t *testing.T) {
 	// Given the marked examples, when the document is read, then code and output agree.
-	document := readGoDocFile(t, "../docs/go.md")
-	source := readGoDocFile(t, "example_test.go")
+	document := readGoDocFile(t, "docs/go.md")
+	source := readGoDocFile(t, "go/example_test.go")
 	positions, file := parseGoDocSource(t, "example_test.go", source)
 	var outputs strings.Builder
 	marked := 0
@@ -96,8 +102,8 @@ func assertDocOutput(t *testing.T, document, marker, output, expected string) {
 
 func TestDocsGoNamesEveryFunction(t *testing.T) {
 	// Given the Rust-to-Go inventory, when the document is read, then each port is named.
-	document := readGoDocFile(t, "../docs/go.md")
-	_, file := parseGoDocSource(t, "snr_test.go", readGoDocFile(t, "snr_test.go"))
+	document := readGoDocFile(t, "docs/go.md")
+	_, file := parseGoDocSource(t, "snr_test.go", readGoDocFile(t, "go/snr_test.go"))
 	count := 0
 	for _, declaration := range file.Decls {
 		function, ok := declaration.(*ast.FuncDecl)
