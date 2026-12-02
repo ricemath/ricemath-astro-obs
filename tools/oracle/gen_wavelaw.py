@@ -29,13 +29,20 @@ DATA = HERE.parent.parent / "tests" / "data"
 K = 32
 
 
-def angstrom(t1, l1, t2, l2, split=False):
-    """Route O (or S with split): ln(tau_1 / tau_2) / ln(lambda_2 / lambda_1)."""
-    if l1 == l2:
-        raise fm.no_value()
-    if split:
-        return (mp.log(t1) - mp.log(t2)) / (mp.log(l2) - mp.log(l1))
-    return mp.log(t1 / t2) / mp.log(l2 / l1)
+def rel(name: str, split: bool, *a):
+    """Route O (split False) or S (split True): the defining relation of one function."""
+    if name == "optical_depth_power_law":
+        t, lam, ref, al = a
+        return t * (mp.power(lam / ref, -al) if split else mp.exp(-(al * mp.log(lam / ref))))
+    if name == "angstrom_exponent":
+        t1, l1, t2, l2 = a
+        if l1 == l2:
+            raise fm.no_value()
+        if split:
+            return (mp.log(t1) - mp.log(t2)) / (mp.log(l2) - mp.log(l1))
+        return mp.log(t1 / t2) / mp.log(l2 / l1)
+    t, lam, ref, p, pr = a
+    return t * mp.power(lam / ref, -4) * p / pr if split else t * (p / pr) * (ref / lam) ** 4
 
 
 def x_value(name: str, a: list[float]) -> float:
@@ -91,8 +98,8 @@ def build() -> list[gf.Fn]:
             "optical_depth_power_law",
             [tau, lam, ref, ("exponent", "finite")],
             ["-"],
-            lambda t, lam, ref, al: t * mp.exp(-(al * mp.log(lam / ref))),
-            lambda t, lam, ref, al: t * mp.power(lam / ref, -al),
+            functools.partial(rel, "optical_depth_power_law", False),
+            functools.partial(rel, "optical_depth_power_law", True),
             K,
             power,
             [0.1, 0.5, 0.55, 1.3],
@@ -101,8 +108,8 @@ def build() -> list[gf.Fn]:
             "angstrom_exponent",
             [("tau_1", "gt0"), ("wavelength_1", "gt0"), ("tau_2", "gt0"), ("wavelength_2", "gt0")],
             ["-"],
-            angstrom,
-            lambda t1, l1, t2, l2: angstrom(t1, l1, t2, l2, split=True),
+            functools.partial(rel, "angstrom_exponent", False),
+            functools.partial(rel, "angstrom_exponent", True),
             K,
             ang,
             [0.2, 0.4, 0.1, 0.8],
@@ -112,8 +119,8 @@ def build() -> list[gf.Fn]:
             "rayleigh_optical_depth",
             [tau, lam, ref, ("pressure", "ge0"), ("pressure_ref", "gt0")],
             ["-"],
-            lambda t, lam, ref, p, pr: t * (p / pr) * (ref / lam) ** 4,
-            lambda t, lam, ref, p, pr: t * mp.power(lam / ref, -4) * p / pr,
+            functools.partial(rel, "rayleigh_optical_depth", False),
+            functools.partial(rel, "rayleigh_optical_depth", True),
             K,
             ray,
             [0.1, 0.4, 0.55, 900.0, 1013.0],
