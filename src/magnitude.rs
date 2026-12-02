@@ -1,6 +1,8 @@
 //! Magnitudes: flux ratios and magnitude differences, the magnitude of two sources together,
 //! the distance modulus and the absolute magnitude, the magnitude of a pixel from a surface
-//! brightness, and the count rate from an instrument zero point.
+//! brightness, and the count rate from an instrument zero point. Also includes the total
+//! magnitude of N sources, the surface brightness and apparent magnitude inverses, and the
+//! first-order magnitude error from a signal-to-noise ratio.
 //!
 //! Fixture rows: `tests/fixtures/values.tsv` and `values_f32.tsv`, the functions of the same
 //! names, variant `-`.
@@ -24,7 +26,16 @@
 //! absolute_magnitude         m - (5 log10(d) - 5)
 //! magnitude_per_pixel        mu - g log10(area)
 //! count_rate                 exp(-(c (m - zp)))
+//! magnitude_total            lo = min(m_i); s = sum exp(-(c (m_i - lo))), skipping one lo;
+//!                            lo - g log10(e) ln_1p(s)
+//! surface_brightness         m + g log10(area)
+//! apparent_magnitude         M + (5 log10(d) - 5)
+//! magnitude_error_from_snr    g log10(e) / snr
 //! ```
+//!
+//! For the extensions, `magnitudes` must be nonempty with all elements finite, `absolute`
+//! and `magnitude` finite, and `snr` finite and positive. Fixtures: `tests/data/magsum.tsv`
+//! and `magsum_f32.tsv`; each present argument is a slice element for `magnitude_total`.
 //!
 //! The textbook `-2.5 log10(10^(-0.4 m1) + 10^(-0.4 m2))` overflows for large negative
 //! magnitudes and loses the fainter source; the form above does not. A float64 and a float32
