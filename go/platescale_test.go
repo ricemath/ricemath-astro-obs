@@ -6,27 +6,37 @@ import (
 	"testing"
 )
 
-func TestPlateScaleReplay(t *testing.T) { plateReplay[float64](t); plateReplay[float32](t) }
-func plateReplay[T Float](t *testing.T) {
+func TestPlateScaleRefractionReplay(t *testing.T) { opticsReplay[float64](t); opticsReplay[float32](t) }
+
+func opticsReplay[T Float](t *testing.T) {
 	t.Helper()
-	r, err := replay1("plate_scale", PlateScale[T])
-	t.Logf("plate_scale %T: %+v", T(0), r)
-	reject(t, err != nil || r.Rows != 8 || r.ErrorRows != 4, "%v: %+v", err, r)
 	for _, tc := range []struct {
 		name         string
-		f            func(T, T) (T, error)
+		call         func([]T) (T, error)
 		rows, errors int
 	}{
-		{"angular_size", AngularSize[T], 22, 7},
-		{"size_from_angle", SizeFromAngle[T], 21, 7},
-		{"focal_plane_angle", FocalPlaneAngle[T], 17, 7},
-		{"focal_plane_offset", FocalPlaneOffset[T], 21, 7},
-		{"diffraction_limit", DiffractionLimit[T], 20, 10},
+		{"plate_scale", func(a []T) (T, error) { return PlateScale(a[0]) }, 8, 4},
+		{"angular_size", func(a []T) (T, error) { return AngularSize(a[0], a[1]) }, 22, 7},
+		{"size_from_angle", func(a []T) (T, error) { return SizeFromAngle(a[0], a[1]) }, 21, 7},
+		{"focal_plane_angle", func(a []T) (T, error) { return FocalPlaneAngle(a[0], a[1]) }, 17, 7},
+		{"focal_plane_offset", func(a []T) (T, error) { return FocalPlaneOffset(a[0], a[1]) }, 21, 7},
+		{"diffraction_limit", func(a []T) (T, error) { return DiffractionLimit(a[0], a[1]) }, 20, 10},
+		{"refraction_from_apparent", func(a []T) (T, error) { return RefractionFromApparent(a[0], a[1]) }, 72, 28},
+		{"refraction_from_true", func(a []T) (T, error) { return RefractionFromTrue(a[0], a[1]) }, 76, 6},
+		{"differential_refraction", func(a []T) (T, error) { return DifferentialRefraction(a[0], a[1], a[2]) }, 159, 9},
+		{"refraction_tan_series", func(a []T) (T, error) { return RefractionTanSeries(a[0], a[1], a[2]) }, 155, 11},
 	} {
-		r, err := replay2(tc.name, tc.f)
+		if is32[T]() && tc.name == "refraction_from_apparent" {
+			tc.rows = 70
+		}
+		if is32[T]() && tc.name == "refraction_from_true" {
+			tc.rows = 72
+		}
+		r, err := replay(tc.name, func(_, _ string, a []T) (T, error) { return tc.call(a) })
 		t.Logf("%s %T: %+v", tc.name, T(0), r)
 		reject(t, err != nil || r.Rows != tc.rows || r.ErrorRows != tc.errors, "%s: %v %+v", tc.name, err, r)
 	}
+	shellReplay[T](t)
 }
 
 func TestAngularSizeFocalPlaneAngleInversePairs(t *testing.T) {
@@ -46,14 +56,11 @@ func plateInverse[T Float](t *testing.T) {
 	}
 }
 
-func TestPlateScaleAngularSizeSmallAngleAndAxisScale(t *testing.T) {
+func TestPlateScaleAngularSizeDiffractionLimitSmallAngles(t *testing.T) {
 	reject(t, math.Abs(must(AngularSize(1e-6, 1.0))-1e-6) > 1e-18, "small angle")
 	for _, f := range []float64{1, 2000} {
 		reject(t, math.Float64bits(must(PlateScale(f))) != math.Float64bits(1/f), "axis scale")
 	}
-}
-
-func TestDiffractionLimitSmallAngleAndNoRing(t *testing.T) {
 	expected := 1.2196698912665045 * 5.5e-7 / 8.2
 	reject(t, math.Abs(must(DiffractionLimit(5.5e-7, 8.2))-expected) > 1e-12*expected, "small angle")
 	_, err := DiffractionLimit(0.21, 0.1)
