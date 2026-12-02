@@ -75,11 +75,7 @@ func horizonRateReplay[T Float](t *testing.T) {
 			t.Error(failure)
 		}
 		if e == nil {
-			o, _, e1 := fixture.Float(row[table.Col("o")])
-			x, present, e2 := fixture.Float(row[table.Col("x")])
-			scale, _, e3 := fixture.Float(row[table.Col("scale")])
-			k, _, e4 := fixture.Float(row[table.Col("k")])
-			reject(t, errors.Join(e1, e2, e3, e4) != nil || !present || !isFinite(scale) || scale < 0 || k < 1 || math.Abs(o-x) > 2*epsilon[float64]()*scale, "independent derivative %s", name)
+			checkRateDerivative(t, table, row, name)
 		}
 	}
 	total := 0
@@ -89,6 +85,15 @@ func horizonRateReplay[T Float](t *testing.T) {
 		reject(t, r.Rows != 46 || r.Rows-r.ErrorRows < 29 || r.ErrorRows-noValues[name] < 14 || noValues[name] < 2, "rate counts: %+v", *r)
 	}
 	reject(t, total != 92 || len(reports) != 2, "rate rows=%d functions=%d", total, len(reports))
+}
+
+func checkRateDerivative(t *testing.T, table *fixture.Table, row []string, name string) {
+	t.Helper()
+	o, _, e1 := fixture.Float(row[table.Col("o")])
+	x, present, e2 := fixture.Float(row[table.Col("x")])
+	scale, _, e3 := fixture.Float(row[table.Col("scale")])
+	k, _, e4 := fixture.Float(row[table.Col("k")])
+	reject(t, errors.Join(e1, e2, e3, e4) != nil || !present || !isFinite(scale) || scale < 0 || k < 1 || math.Abs(o-x) > 2*epsilon[float64]()*scale, "independent derivative %s", name)
 }
 
 func TestHourAngleAtZenithDistanceInverseAndParallacticAngleSymmetry(t *testing.T) {
