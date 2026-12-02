@@ -27,9 +27,9 @@ func TestErrors(t *testing.T) {
 	invalid := &InvalidInputError{Name: "zenith", Reason: "must be finite"}
 	noValue := &NoValueError{Reason: "no finite result"}
 	for _, tc := range []struct {
-		err error
+		err        error
 		own, other error
-		text string
+		text       string
 	}{
 		{invalid, ErrInvalidInput, ErrNoValue, "invalid input zenith: must be finite"},
 		{noValue, ErrNoValue, ErrInvalidInput, "no value: no finite result"},
@@ -93,19 +93,33 @@ func TestFixtureNumbers(t *testing.T) {
 		v, ok, err := fixture.Float(field)
 		switch field {
 		case "-":
-			if ok || err != nil { t.Fatal("missing value parsed") }
+			if ok || err != nil {
+				t.Fatal("missing value parsed")
+			}
 		case "bad":
-			if err == nil { t.Fatal("invalid number accepted") }
+			if err == nil {
+				t.Fatal("invalid number accepted")
+			}
 		default:
-			if !ok || err != nil { t.Fatalf("%s: %v", field, err) }
-			if field == "nan" && !math.IsNaN(v) || field == "inf" && !math.IsInf(v, 1) || field == "-inf" && !math.IsInf(v, -1) || field == "1.25" && v != 1.25 { t.Fatalf("%s: %v", field, v) }
+			if !ok || err != nil {
+				t.Fatalf("%s: %v", field, err)
+			}
+			if field == "nan" && !math.IsNaN(v) || field == "inf" && !math.IsInf(v, 1) || field == "-inf" && !math.IsInf(v, -1) || field == "1.25" && v != 1.25 {
+				t.Fatalf("%s: %v", field, v)
+			}
 		}
 	}
 	values, err := fixture.Floats("1.25;-2.5", ";")
-	if err != nil || !reflect.DeepEqual(values, []float64{1.25, -2.5}) { t.Fatalf("list: %v, %v", values, err) }
+	if err != nil || !reflect.DeepEqual(values, []float64{1.25, -2.5}) {
+		t.Fatalf("list: %v, %v", values, err)
+	}
 	values, err = fixture.Floats("-", ",")
-	if err != nil || len(values) != 0 { t.Fatal("missing list parsed") }
+	if err != nil || len(values) != 0 {
+		t.Fatal("missing list parsed")
+	}
 	for _, field := range []string{"1,bad", "1,-", ""} {
-		if _, err := fixture.Floats(field, ","); err == nil { t.Fatalf("invalid list accepted: %q", field) }
+		if _, err := fixture.Floats(field, ","); err == nil {
+			t.Fatalf("invalid list accepted: %q", field)
+		}
 	}
 }
