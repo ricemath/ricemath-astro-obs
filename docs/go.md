@@ -14,7 +14,7 @@
 | 6 | Horizon geometry | Done |
 | 7 | Signal-to-noise ratio and CCD inverses | Done |
 | 8 | User document and checked examples | Done |
-| 9 | cgo package | Planned |
+| 9 | cgo package | Done |
 
 ## Use
 
@@ -195,3 +195,28 @@ field: zenith
 reason: must be finite, at least 0 and less than pi/2
 error: invalid input zenith: must be finite, at least 0 and less than pi/2
 ```
+
+## cgo package
+
+Import `github.com/ricemath/ricemath-astro-obs-rust/go/cgo` as `astroobscgo` for the Rust results through the C library. Build the static library from the repository root before building or testing this package:
+
+```sh
+cargo build --release -p ricemath-astro-obs-capi
+```
+
+A C compiler and `CGO_ENABLED=1` are required. The package links `target/release/libricemath_astro_obs_capi.a` with `dl`, `pthread` and `m`; the configured link flags target Unix hosts with those libraries. Cross builds with cgo disabled compile only its documentation.
+
+The package covers the 39 computing functions declared in the C header: unsuffixed functions take `float64`, and functions with suffix `F32` take `float32`. Names and argument order match `astroobs`, without generic type parameters. `LangleyFit` and `LangleyFitF32` return `astroobs.LineFit[float64]` and `astroobs.LineFit[float32]`. Each call owns its error detail record; errors use the same `*astroobs.InvalidInputError` and `*astroobs.NoValueError` types and sentinels. Langley input slices are copied for the C call; C retains no Go storage.
+
+The 14 functions without C entry points remain available in pure Go only; the cgo package comment lists them. The agreement test replays every wrapped function in both generated fixture tables, checking each implementation against the oracle and their difference against twice the row bound. One run found equal bits for 1,075 of 1,379 successful float64 rows and 1,302 of 1,350 successful float32 rows. Concurrent valid and invalid calls also pass under the race detector.
+
+Choose `astroobs` by default for portability, all 53 functions, and lower call overhead. Choose `astroobscgo` when exact Rust result bits matter and the C build requirements fit your application. Both packages meet the shared fixture tolerances.
+
+One Linux/amd64 run on Intel Xeon E5-2650 v4 used `GOMAXPROCS=2 go test -run '^$' -bench . -benchtime 200ms ./cgo/` from `go/`. Each benchmark uses the first successful row of its function in `values.tsv`, loads fixtures before timing, and calls the typed function without reflection in the timed loop. These timings include Go call and cgo boundary costs; they are measurements, not performance guarantees. The gate also runs all four benchmarks with `-benchtime 1x` as a smoke check.
+
+| Benchmark | ns/op |
+|---|---:|
+| `BenchmarkSignalToNoiseGo` | 206.1 |
+| `BenchmarkSignalToNoiseCgo` | 610.1 |
+| `BenchmarkAirmassPlaneParallelGo` | 59.64 |
+| `BenchmarkAirmassPlaneParallelCgo` | 363.1 |
