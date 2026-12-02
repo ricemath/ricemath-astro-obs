@@ -8,27 +8,15 @@ use ricemath_astro_obs::horizon::{
 fn meridian_and_symmetries() {
     for latitude in [-1.0_f64, 0.0, 0.7, 1.4] {
         for declination in [-0.8_f64, 0.2, 1.2] {
-            assert_eq!(
-                zenith_distance_rate(0.0, declination, latitude)
-                    .unwrap()
-                    .to_bits(),
-                0.0_f64.to_bits()
-            );
+            let meridian = zenith_distance_rate(0.0, declination, latitude).unwrap();
+            assert_eq!(meridian.to_bits(), 0.0_f64.to_bits());
             for h in [1e-6, 0.2, 1.0, 2.8] {
                 let z = zenith_distance_rate(h, declination, latitude).unwrap();
                 let q = parallactic_angle_rate(h, declination, latitude).unwrap();
-                assert_eq!(
-                    zenith_distance_rate(-h, declination, latitude)
-                        .unwrap()
-                        .to_bits(),
-                    (-z).to_bits()
-                );
-                assert_eq!(
-                    parallactic_angle_rate(-h, declination, latitude)
-                        .unwrap()
-                        .to_bits(),
-                    q.to_bits()
-                );
+                let negative_z = zenith_distance_rate(-h, declination, latitude).unwrap();
+                let negative_q = parallactic_angle_rate(-h, declination, latitude).unwrap();
+                assert_eq!(negative_z.to_bits(), (-z).to_bits());
+                assert_eq!(negative_q.to_bits(), q.to_bits());
                 assert!(z.abs() <= latitude.cos() + 16.0 * f64::EPSILON);
             }
         }
@@ -41,20 +29,13 @@ fn central_differences() {
         for dec in [-0.8_f64, 0.2, 1.2] {
             for lat in [-1.0_f64, 0.0, 0.7, 1.4] {
                 let step = 1e-6;
-                for (rate, plus, minus) in [
-                    (
-                        zenith_distance_rate(h, dec, lat),
-                        zenith_distance(h + step, dec, lat),
-                        zenith_distance(h - step, dec, lat),
-                    ),
-                    (
-                        parallactic_angle_rate(h, dec, lat),
-                        parallactic_angle(h + step, dec, lat),
-                        parallactic_angle(h - step, dec, lat),
-                    ),
-                ] {
-                    let rate = rate.unwrap();
-                    let diff = (plus.unwrap() - minus.unwrap()) / (2.0 * step);
+                let rates = [zenith_distance_rate::<f64>, parallactic_angle_rate::<f64>];
+                let angles = [zenith_distance::<f64>, parallactic_angle::<f64>];
+                for (rate, angle) in rates.into_iter().zip(angles) {
+                    let rate = rate(h, dec, lat).unwrap();
+                    let diff = (angle(h + step, dec, lat).unwrap()
+                        - angle(h - step, dec, lat).unwrap())
+                        / (2.0 * step);
                     assert!(
                         (rate - diff).abs() <= 1e-6 * rate.abs(),
                         "{h} {dec} {lat}: {rate} {diff}"
