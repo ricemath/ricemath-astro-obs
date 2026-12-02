@@ -6,3 +6,4 @@ Initial horizonrate test failed with unresolved imports as intended; added both 
 Geometry property tests pass; wrote independent chain-rule O, numerical differentiation X, and typed mirror generator, now generating both fixture types.
 Generated both fixture files; all five focused tests pass, including every O/X row and singular/invalid cases. Starting full gate.
 Gate caught test-parser complexity and generator lint issues; simplified the assertion and bound the numerical derivative with partial. Re-running lint and gate.
+Ruff is clean. Split numeric fixture checks into a helper to satisfy the cognitive-complexity limit without lint exceptions; full gate is running again.
