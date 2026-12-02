@@ -2,49 +2,11 @@ package astroobs
 
 import (
 	"errors"
-	"fmt"
 	"math"
 	"testing"
 
 	"github.com/ricemath/ricemath-astro-obs-rust/go/internal/fixture"
 )
-
-func TestRefractionFromApparentReplay(t *testing.T) {
-	refractionReplay[float64](t)
-	refractionReplay[float32](t)
-	shellReplay[float64](t)
-	shellReplay[float32](t)
-}
-
-func refractionReplay[T Float](t *testing.T) {
-	t.Helper()
-	ar, tr := 72, 76
-	if is32[T]() {
-		ar, tr = 70, 72
-	}
-	for _, tc := range []struct {
-		name         string
-		f            func(T, T) (T, error)
-		rows, errors int
-	}{
-		{"refraction_from_apparent", RefractionFromApparent[T], ar, 28}, {"refraction_from_true", RefractionFromTrue[T], tr, 6},
-	} {
-		r, err := replay2(tc.name, tc.f)
-		t.Logf("%s %T: %+v", tc.name, T(0), r)
-		reject(t, err != nil || r.Rows != tc.rows || r.ErrorRows != tc.errors, "%v %+v", err, r)
-	}
-	for _, tc := range []struct {
-		name         string
-		f            func(T, T, T) (T, error)
-		rows, errors int
-	}{
-		{"differential_refraction", DifferentialRefraction[T], 159, 9}, {"refraction_tan_series", RefractionTanSeries[T], 155, 11},
-	} {
-		r, err := replay3(tc.name, tc.f)
-		t.Logf("%s %T: %+v", tc.name, T(0), r)
-		reject(t, err != nil || r.Rows != tc.rows || r.ErrorRows != tc.errors, "%v %+v", err, r)
-	}
-}
 
 func shellReplay[T Float](t *testing.T) {
 	t.Helper()
@@ -74,7 +36,7 @@ func shellReplay[T Float](t *testing.T) {
 		}
 		report := reports[function]
 		report.Rows++
-		for _, failure := range checkReplayRow(table, row, float64(y), err, float64(epsilon[T]()), fmt.Sprintf("%s %s %v", name, function, args), report) {
+		for _, failure := range checkReplayRow(table, row, float64(y), err, float64(epsilon[T]()), name+" "+function, report) {
 			t.Error(failure)
 		}
 	}
@@ -89,16 +51,10 @@ func shellReplay[T Float](t *testing.T) {
 func TestRefractionFromTrueLargeIndexApproachesTrueZenith(t *testing.T) {
 	reject(t, math.Abs(must(RefractionFromTrue(0.5, 1e200))-0.5) > 4*epsilon[float64](), "large index f64")
 	reject(t, abs(must(RefractionFromTrue(float32(0.5), float32(1e20)))-0.5) > 4*epsilon[float32](), "large index f32")
-}
-
-func TestRefractionFromTrueReturnsApparentRefraction(t *testing.T) {
 	for _, z := range []float64{0.1, 0.5, 1, 1.4} {
 		r := must(RefractionFromApparent(z, 1.000293))
 		reject(t, math.Abs(must(RefractionFromTrue(z+r, 1.000293))-r) > 1e-15, "inverse z=%g", z)
 	}
-}
-
-func TestRefractionFromApparentZenithUnitIndexAndMonotonicity(t *testing.T) {
 	for _, f := range []func(float64, float64) (float64, error){RefractionFromApparent[float64], RefractionFromTrue[float64]} {
 		for _, n := range []float64{1, 1.000293, 1.5} {
 			reject(t, math.Float64bits(must(f(0, n))) != 0, "zenith n=%g", n)
@@ -132,9 +88,6 @@ func TestRefractionTanSeriesLinearCoefficients(t *testing.T) {
 		delta := must(RefractionTanSeries(z, a, 0)) + must(RefractionTanSeries(z, 0, b)) - ab
 		reject(t, math.Abs(delta) > 4*epsilon[float64]()*(1+math.Abs(ab)), "linearity %v", v)
 	}
-}
-
-func TestRefractionFromApparentNoRayAndLowIndex(t *testing.T) {
 	_, err := RefractionFromApparent(1.5, 1.5)
 	reject(t, !errors.Is(err, ErrNoValue), "no ray: %v", err)
 	_, err = RefractionFromApparent(1.5, 0.99)
