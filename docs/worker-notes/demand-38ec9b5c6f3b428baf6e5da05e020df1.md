@@ -6,3 +6,5 @@ Validation will use the focused CCD tests and the declared project gate; only au
 Progress: rules and existing SNR methods reviewed; empty CodeGraph index requires direct reads. Tests will cover both precisions, validation order, inverses, and limits.
 
 Failing CCD test confirmed missing functions and data. Added wrappers with argument-order validation and explicit nonfinite effective-noise handling; next generate independent references.
+
+Generator written with 60-digit quadratic roots, independent bisection, numpy X route, and condition-scaled bounds. Clippy library check passes without lint exceptions.
