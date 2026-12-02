@@ -1,0 +1,29 @@
+# Spec of the extended CCD functions in the snr module.
+name: ccdeq
+module: snr
+status: implemented
+row: ASTROOBS-CCD-EQUATION-SKY-AND-DIGITIZATION
+functions: [signal_to_noise_ccd, exposure_time_ccd, limiting_source_rate_ccd]
+signatures: |
+  pub fn signal_to_noise_ccd<T: Float>(source_rate: T, sky_rate: T, dark_rate: T, read_noise: T, digitization_noise: T, pixels: T, sky_pixels: T, exposure: T) -> Result<T, Error>
+  pub fn exposure_time_ccd<T: Float>(snr: T, source_rate: T, sky_rate: T, dark_rate: T, read_noise: T, digitization_noise: T, pixels: T, sky_pixels: T) -> Result<T, Error>
+  pub fn limiting_source_rate_ccd<T: Float>(snr: T, exposure: T, sky_rate: T, dark_rate: T, read_noise: T, digitization_noise: T, pixels: T, sky_pixels: T) -> Result<T, Error>
+summary: "CCD equation and its exposure and limiting-rate inverses with sky-estimate and digitization noise"
+fixture: ../data/ccdeq.tsv signal_to_noise_ccd
+formula: "SNR = S t / sqrt(S t + n (1 + n/n_B) ((B+D) t + R^2 + G^2)); reuse the original quadratics with n_prime = n (1+n/n_B) and R_prime = hypot(R,G)"
+range_note: "All arguments finite; snr, exposure, pixels, sky_pixels positive; source_rate nonnegative (positive for exposure_time_ccd); sky_rate, dark_rate, read_noise, digitization_noise nonnegative. Check in argument order; nonfinite effective pixel count or noise and zero variance give NoValue."
+citations:
+  - source: "Howell, S. B., Handbook of CCD Astronomy; source text not read"
+    locator: "missing"
+    read: none
+validation:
+  - route: O
+    what: "60-digit mpmath defining variance and positive quadratic roots checked independently by forward-equation bisection; inputs rounded to f32/f64; central-difference condition scale and k=32 as in the data headers"
+    test: tests/ccdeq.rs
+  - route: X
+    what: "numpy float64 textbook forms; check |y-x| <= k eps scale + |x-o| where x is present"
+    test: tests/ccdeq.rs
+  - route: P
+    what: "Both precisions: sky_pixels=MAX and G=0 match original methods bit for bit; forward ratio inverted to exposure and source within 64 eps; smaller sky sample decreases ratio; validation precedes effective-pixel overflow"
+    test: tests/ccdeq.rs
+types: [f32, f64]
