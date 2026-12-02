@@ -17,6 +17,30 @@ fn evaluate<T: Float>(name: &str, args: &[T]) -> Result<T, Error> {
     }
 }
 
+fn check_values<T: Float>(got: T, cells: [&str; 4], line: &str) -> bool {
+    let [o, scale, k, x] = cells;
+    let got = got.to_f64();
+    let o: f64 = o.parse().unwrap();
+    let scale: f64 = scale.parse().unwrap();
+    let k: f64 = k.parse().unwrap();
+    assert!(got.is_finite() && o.is_finite() && scale >= 0.0);
+    let bound = k * T::EPSILON.to_f64() * scale;
+    if scale.to_bits() == 0 {
+        assert_eq!(got.to_bits(), o.to_bits(), "{line}");
+    } else {
+        assert!((got - o).abs() <= bound, "{line}: got {got}");
+    }
+    if x == "-" {
+        return false;
+    }
+    let x: f64 = x.parse().unwrap();
+    assert!(
+        (got - x).abs() <= bound + (x - o).abs(),
+        "{line}: got {got}"
+    );
+    true
+}
+
 fn replay<T: Float + FromStr>(text: &str) {
     let mut lines = text.lines().filter(|line| !line.starts_with('#'));
     let expected = [
@@ -82,23 +106,7 @@ fn replay<T: Float + FromStr>(text: &str) {
             continue;
         }
         assert_eq!(*error, "-");
-        let got = got.unwrap().to_f64();
-        let o: f64 = o.parse().unwrap();
-        let scale: f64 = scale.parse().unwrap();
-        let k: f64 = k.parse().unwrap();
-        assert!(got.is_finite() && o.is_finite() && scale >= 0.0);
-        let bound = k * T::EPSILON.to_f64() * scale;
-        if scale.to_bits() == 0 {
-            assert_eq!(got.to_bits(), o.to_bits(), "{line}");
-        } else {
-            assert!((got - o).abs() <= bound, "{line}: got {got}");
-        }
-        if *x != "-" {
-            let x: f64 = x.parse().unwrap();
-            assert!(
-                (got - x).abs() <= bound + (x - o).abs(),
-                "{line}: got {got}"
-            );
+        if check_values(got.unwrap(), [o, scale, k, x], line) {
             count.2 += 1;
         }
     }
