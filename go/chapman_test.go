@@ -45,26 +45,14 @@ func TestAirmassExponentialProperties(t *testing.T) {
 
 func chapmanErrors[T Float](t *testing.T) {
 	t.Helper()
-	nan, inf := T(math.NaN()), T(math.Inf(1))
-	limit := math.MaxFloat64
-	if is32[T]() {
-		limit = math.MaxFloat32
-	}
-	largest := T(limit)
-	for _, pair := range [][2]T{
-		{0, 0},
-		{0, -1},
-		{0, nan},
-		{0, inf},
-		{0, largest},
-		{-1, 0},
-		{nan, nan},
-		{inf, 1},
-		{2, 1},
-	} {
+	// Other invalid ranges are replayed; these cases check zenith precedence and validation before the zenith shortcut.
+	for _, pair := range [][2]T{{0, 0}, {0, T(math.Inf(1))}, {0, T(math.NaN())}, {0, T(math.MaxFloat32)}, {T(math.NaN()), 0}} {
 		name := "radius_ratio"
-		if pair[0] < 0 || !isFinite(pair[0]) || pair[0] > T(math.Pi/2) {
+		if isNaN(pair[0]) {
 			name = "zenith"
+		}
+		if !is32[T]() && pair[1] == T(math.MaxFloat32) {
+			pair[1] = T(math.MaxFloat64)
 		}
 		_, err := AirmassExponential(pair[0], pair[1])
 		checkInvalid(t, err, name)
