@@ -114,13 +114,10 @@ fn replay<T: ricemath_astro_obs::Float + core::str::FromStr>(text: &str) {
             let bound = k * T::EPSILON.to_f64() * scale;
             assert!(got.is_finite() && scale.is_finite() && scale >= 0.0 && k >= 1.0);
             assert!((got - o).abs() <= bound, "{line}: got {got}, bound {bound}");
-            if *x != "-" {
-                let x: f64 = x.parse().unwrap();
-                assert!((o - x).abs() <= 2.0 * f64::EPSILON * scale, "{line}");
-                assert!((got - x).abs() <= bound + (x - o).abs(), "{line}");
-            } else {
-                panic!("missing independent derivative: {line}");
-            }
+            assert_ne!(*x, "-", "missing independent derivative: {line}");
+            let x: f64 = x.parse().unwrap();
+            assert!((o - x).abs() <= 2.0 * f64::EPSILON * scale, "{line}");
+            assert!((got - x).abs() <= bound + (x - o).abs(), "{line}");
             counts.0 += 1;
         }
     }
