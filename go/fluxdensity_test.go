@@ -91,4 +91,3 @@ func fluxErrors[T Float](t *testing.T) {
 	_, err := FluxNuFromLambda(maximum, maximum)
 	reject(t, !errors.Is(err, ErrNoValue), "conversion overflow: %v", err)
 }
-
