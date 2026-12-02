@@ -125,3 +125,23 @@ func TestReplayRejectsPerturbation(t *testing.T) {
 		t.Fatal("accepted missing function")
 	}
 }
+
+type replayProbe struct{ failures int }
+
+func (*replayProbe) Helper()                 {}
+func (p *replayProbe) Errorf(string, ...any) { p.failures++ }
+func TestReplayFutureArgumentShapes(t *testing.T) {
+	probe := &replayProbe{}
+	fail := &NoValueError{Reason: "adapter probe"}
+	p := replay3(probe, "refraction_tan_series", func(a, b, c float64) (float64, error) { return a + b + c, fail })
+	s := replay5(probe, "signal_to_noise", func(a, b, c, d, e float64) (float64, error) { return a + b + c + d + e, fail })
+	f := replayFit(probe, "langley_fit", func(a, b []float64) (LineFit[float64], error) {
+		if len(a) != len(b) {
+			t.Fatal("unequal slices")
+		}
+		return LineFit[float64]{}, fail
+	})
+	if probe.failures != 3 || p.Rows == 0 || s.Rows == 0 || f.Rows == 0 {
+		t.Fatalf("adapter reports: %+v %+v %+v failures=%d", p, s, f, probe.failures)
+	}
+}
