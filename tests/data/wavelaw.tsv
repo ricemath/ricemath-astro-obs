@@ -1,0 +1,82 @@
+# generator: tools/oracle/gen_wavelaw.py 1.0; python 3.14.4, mpmath 1.4.1, numpy 2.5.5, scipy 1.18.1; date 2026-12-01
+# type: f64; eps = 2^-52; route O at 60 digits; inputs rounded to the type (shortest round-trip text)
+# route O: |y - o| <= k * eps * scale; scale = |o| + sum_i |a_i do/da_i| (central differences of route O, relative step 1e-25); a row with scale 0 must give o exactly
+# route X: |y - x| <= k * eps * scale + |x - o| where x is given (x farther than 1e-6 scale from o is dropped: 0 values dropped)
+# route S (f64 inputs only): 25 cases, largest |o - s| / scale = 3.09e-62
+# cases left out (a NoValue edge within 1e-6, an angle within 1e-6 of the wrap at pi, a result below the smallest normal value of the type, or a scale above the largest float64): 0
+# error: InvalidInput:<name> (the first argument that fails its rule) or NoValue
+function	variant	a1	a2	a3	a4	a5	a6	a7	a8	error	o	scale	k	x
+optical_depth_power_law	-	0.1	0.55	0.55	1.3	-	-	-	-	-	0.1	0.46	32	0.1
+optical_depth_power_law	-	0.2	0.3	0.55	1.3	-	-	-	-	-	0.43978849193421826	2.3695700791447862	32	0.43978849193421826
+optical_depth_power_law	-	0.2	2.2	0.55	1.3	-	-	-	-	-	0.03298769776932236	0.21119326696400326	32	0.03298769776932236
+optical_depth_power_law	-	0.35	0.4	2.2	4.0	-	-	-	-	-	320.271875	5386.650221615494	32	320.27187499999997
+optical_depth_power_law	-	1.0	2.2	0.3	-0.5	-	-	-	-	-	2.7080128015453204	10.821801600719025	32	2.7080128015453204
+optical_depth_power_law	-	0.15	0.550001	0.55	1.3	-	-	-	-	-	0.1499996454552868	0.6899987236386135	32	0.1499996454552868
+optical_depth_power_law	-	0.0	0.4	0.55	1.3	-	-	-	-	-	0.0	0.0	32	0.0
+optical_depth_power_law	-	0.3	0.3	2.2	0.0	-	-	-	-	-	0.3	0.6	32	0.3
+optical_depth_power_law	-	0.3	1.0	0.7	4.0	-	-	-	-	-	0.07202999999999998	0.8230651848476274	32	0.07203
+optical_depth_power_law	-	-1.0	0.5	0.55	1.3	-	-	-	-	InvalidInput:tau_ref	-	-	-	-
+optical_depth_power_law	-	nan	0.5	0.55	1.3	-	-	-	-	InvalidInput:tau_ref	-	-	-	-
+optical_depth_power_law	-	inf	0.5	0.55	1.3	-	-	-	-	InvalidInput:tau_ref	-	-	-	-
+optical_depth_power_law	-	0.1	0.0	0.55	1.3	-	-	-	-	InvalidInput:wavelength	-	-	-	-
+optical_depth_power_law	-	0.1	-1.0	0.55	1.3	-	-	-	-	InvalidInput:wavelength	-	-	-	-
+optical_depth_power_law	-	0.1	nan	0.55	1.3	-	-	-	-	InvalidInput:wavelength	-	-	-	-
+optical_depth_power_law	-	0.1	inf	0.55	1.3	-	-	-	-	InvalidInput:wavelength	-	-	-	-
+optical_depth_power_law	-	0.1	0.5	0.0	1.3	-	-	-	-	InvalidInput:wavelength_ref	-	-	-	-
+optical_depth_power_law	-	0.1	0.5	-1.0	1.3	-	-	-	-	InvalidInput:wavelength_ref	-	-	-	-
+optical_depth_power_law	-	0.1	0.5	nan	1.3	-	-	-	-	InvalidInput:wavelength_ref	-	-	-	-
+optical_depth_power_law	-	0.1	0.5	inf	1.3	-	-	-	-	InvalidInput:wavelength_ref	-	-	-	-
+optical_depth_power_law	-	0.1	0.5	0.55	nan	-	-	-	-	InvalidInput:exponent	-	-	-	-
+optical_depth_power_law	-	0.1	0.5	0.55	inf	-	-	-	-	InvalidInput:exponent	-	-	-	-
+optical_depth_power_law	-	0.1	0.5	0.55	-inf	-	-	-	-	InvalidInput:exponent	-	-	-	-
+angstrom_exponent	-	0.4	0.35	0.1	0.55	-	-	-	-	-	3.0671238682359054	21.063839488230368	32	3.067123868235905
+angstrom_exponent	-	0.2	0.5	0.2	1.0	-	-	-	-	-	0.0	2.8853900817779268	32	0.0
+angstrom_exponent	-	0.3	0.3	0.12	2.2	-	-	-	-	-	0.4598859965647152	1.9253185346147563	32	0.4598859965647152
+angstrom_exponent	-	0.1	2.2	0.4	0.3	-	-	-	-	-	0.6957806530375629	2.398004081582404	32	0.6957806530375629
+angstrom_exponent	-	0.25	0.55	0.2499	0.550001	-	-	-	-	-	220.04421179488259	243149074.08273047	32	220.044211788858
+angstrom_exponent	-	0.2	0.55	0.2	0.55	-	-	-	-	NoValue	-	-	-	-
+angstrom_exponent	-	0.001	0.4	2.0	0.9	-	-	-	-	-	-9.373066026577087	34.956194683383494	32	-9.373066026577087
+angstrom_exponent	-	0.5	0.45	0.15	0.9	-	-	-	-	-	1.7369655941662063	9.634178973740807	32	1.7369655941662063
+angstrom_exponent	-	0.0	0.4	0.1	0.8	-	-	-	-	InvalidInput:tau_1	-	-	-	-
+angstrom_exponent	-	-1.0	0.4	0.1	0.8	-	-	-	-	InvalidInput:tau_1	-	-	-	-
+angstrom_exponent	-	nan	0.4	0.1	0.8	-	-	-	-	InvalidInput:tau_1	-	-	-	-
+angstrom_exponent	-	inf	0.4	0.1	0.8	-	-	-	-	InvalidInput:tau_1	-	-	-	-
+angstrom_exponent	-	0.2	0.0	0.1	0.8	-	-	-	-	InvalidInput:wavelength_1	-	-	-	-
+angstrom_exponent	-	0.2	-1.0	0.1	0.8	-	-	-	-	InvalidInput:wavelength_1	-	-	-	-
+angstrom_exponent	-	0.2	nan	0.1	0.8	-	-	-	-	InvalidInput:wavelength_1	-	-	-	-
+angstrom_exponent	-	0.2	inf	0.1	0.8	-	-	-	-	InvalidInput:wavelength_1	-	-	-	-
+angstrom_exponent	-	0.2	0.4	0.0	0.8	-	-	-	-	InvalidInput:tau_2	-	-	-	-
+angstrom_exponent	-	0.2	0.4	-1.0	0.8	-	-	-	-	InvalidInput:tau_2	-	-	-	-
+angstrom_exponent	-	0.2	0.4	nan	0.8	-	-	-	-	InvalidInput:tau_2	-	-	-	-
+angstrom_exponent	-	0.2	0.4	inf	0.8	-	-	-	-	InvalidInput:tau_2	-	-	-	-
+angstrom_exponent	-	0.2	0.4	0.1	0.0	-	-	-	-	InvalidInput:wavelength_2	-	-	-	-
+angstrom_exponent	-	0.2	0.4	0.1	-1.0	-	-	-	-	InvalidInput:wavelength_2	-	-	-	-
+angstrom_exponent	-	0.2	0.4	0.1	nan	-	-	-	-	InvalidInput:wavelength_2	-	-	-	-
+angstrom_exponent	-	0.2	0.4	0.1	inf	-	-	-	-	InvalidInput:wavelength_2	-	-	-	-
+rayleigh_optical_depth	-	0.1	0.4	0.55	1013.0	1013.0	-	-	-	-	0.35744628906250003	4.289355468750001	32	0.35744628906250003
+rayleigh_optical_depth	-	0.1	0.3	0.55	800.0	1013.0	-	-	-	-	0.8921672577480414	10.706007092976497	32	0.8921672577480413
+rayleigh_optical_depth	-	0.1	2.2	0.55	1013.0	1013.25	-	-	-	-	0.0003905286207747348	0.0046863434492968176	32	0.0003905286207747348
+rayleigh_optical_depth	-	0.1	0.55	0.55	500.0	1000.0	-	-	-	-	0.05	0.6	32	0.05
+rayleigh_optical_depth	-	0.12	0.4	0.55	0.0	1013.0	-	-	-	-	0.0	0.0	32	0.0
+rayleigh_optical_depth	-	0.0	0.4	0.55	900.0	1013.0	-	-	-	-	0.0	0.0	32	0.0
+rayleigh_optical_depth	-	0.1	0.550001	0.55	1013.0	1013.0	-	-	-	-	0.09999927273057857	1.1999912727669428	32	0.09999927273057854
+rayleigh_optical_depth	-	0.2	0.35	2.2	1013.0	700.0	-	-	-	-	451.8142735764863	5421.771282917835	32	451.81427357648624
+rayleigh_optical_depth	-	0.05	1.0	0.3	1200.0	1013.0	-	-	-	-	0.0004797630799605133	0.005757156959526159	32	0.00047976307996051333
+rayleigh_optical_depth	-	-1.0	0.4	0.55	900.0	1013.0	-	-	-	InvalidInput:tau_ref	-	-	-	-
+rayleigh_optical_depth	-	nan	0.4	0.55	900.0	1013.0	-	-	-	InvalidInput:tau_ref	-	-	-	-
+rayleigh_optical_depth	-	inf	0.4	0.55	900.0	1013.0	-	-	-	InvalidInput:tau_ref	-	-	-	-
+rayleigh_optical_depth	-	0.1	0.0	0.55	900.0	1013.0	-	-	-	InvalidInput:wavelength	-	-	-	-
+rayleigh_optical_depth	-	0.1	-1.0	0.55	900.0	1013.0	-	-	-	InvalidInput:wavelength	-	-	-	-
+rayleigh_optical_depth	-	0.1	nan	0.55	900.0	1013.0	-	-	-	InvalidInput:wavelength	-	-	-	-
+rayleigh_optical_depth	-	0.1	inf	0.55	900.0	1013.0	-	-	-	InvalidInput:wavelength	-	-	-	-
+rayleigh_optical_depth	-	0.1	0.4	0.0	900.0	1013.0	-	-	-	InvalidInput:wavelength_ref	-	-	-	-
+rayleigh_optical_depth	-	0.1	0.4	-1.0	900.0	1013.0	-	-	-	InvalidInput:wavelength_ref	-	-	-	-
+rayleigh_optical_depth	-	0.1	0.4	nan	900.0	1013.0	-	-	-	InvalidInput:wavelength_ref	-	-	-	-
+rayleigh_optical_depth	-	0.1	0.4	inf	900.0	1013.0	-	-	-	InvalidInput:wavelength_ref	-	-	-	-
+rayleigh_optical_depth	-	0.1	0.4	0.55	-1.0	1013.0	-	-	-	InvalidInput:pressure	-	-	-	-
+rayleigh_optical_depth	-	0.1	0.4	0.55	nan	1013.0	-	-	-	InvalidInput:pressure	-	-	-	-
+rayleigh_optical_depth	-	0.1	0.4	0.55	inf	1013.0	-	-	-	InvalidInput:pressure	-	-	-	-
+rayleigh_optical_depth	-	0.1	0.4	0.55	900.0	0.0	-	-	-	InvalidInput:pressure_ref	-	-	-	-
+rayleigh_optical_depth	-	0.1	0.4	0.55	900.0	-1.0	-	-	-	InvalidInput:pressure_ref	-	-	-	-
+rayleigh_optical_depth	-	0.1	0.4	0.55	900.0	nan	-	-	-	InvalidInput:pressure_ref	-	-	-	-
+rayleigh_optical_depth	-	0.1	0.4	0.55	900.0	inf	-	-	-	InvalidInput:pressure_ref	-	-	-	-
