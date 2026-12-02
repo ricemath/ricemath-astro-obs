@@ -6,3 +6,5 @@ Focused Rust tests pass after reducing four helpers. Generator regeneration caug
 Both fixture files regenerated successfully and are byte-for-byte unchanged; Ruff and Refurb pass. Generator definitions decreased from eight to five, and Rust lost one helper; full gate is running.
 Full gate passed spec coverage (13 specs, 51 implemented functions), formatting, Clippy and all lint stages; workspace tests are now compiling. Fixture data and spec remain unchanged.
 - 2026-12-02T05:12:26Z launcher: no commit for 60 s; 252 s elapsed. Files changed so far: docs/worker-notes/demand-fab3e951dd674abbbc29eeff9e4ec0eb.md, spec/shellrefraction.yaml, src/refraction.rs, tests/data/shellrefraction.tsv, tests/data/shellrefraction_f32.tsv, tests/shellrefraction.rs, tools/oracle/gen_shellrefraction.py.
+Workspace tests, doctests, validation-report comparison and no_std tests passed; gate is finishing documentation and target checks.
+Complete: four helper definitions removed, redundant wrapper removed, generator replay unchanged, Ruff/Refurb clean, six focused tests pass, and full gate ended GATE GREEN including the microcontroller build.
