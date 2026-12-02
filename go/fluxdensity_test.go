@@ -54,7 +54,6 @@ func fluxReplay[T Float](t *testing.T) {
 	_, err := FluxNuFromLambda(maximum, maximum)
 	reject(t, !errors.Is(err, ErrNoValue), "conversion overflow: %v", err)
 }
-}
 
 func TestFluxDensityFromAbFluxDensityFromStPairsAreInverse(t *testing.T) {
 	for _, pair := range []struct {
@@ -79,9 +78,6 @@ func TestFluxDensityFromAbFluxDensityFromStPairsAreInverse(t *testing.T) {
 			reject(t, math.Abs(back-f) > 8*epsilon[float64]()*math.Abs(f), "f=%g l=%g: %g", f, l, back)
 		}
 	}
-}
-
-func TestAbMagnitudeNearZeroAndFluxNuFromLambdaNegative(t *testing.T) {
 	reject(t, math.Abs(must(AbMagnitude(3630.78))) > 1e-5, "AB zero point")
 	reject(t, must(FluxNuFromLambda(-2e-16, 5500)) >= 0, "negative wavelength density")
 	reject(t, must(FluxLambdaFromNu(-0.5, 5500)) >= 0, "negative frequency density")

@@ -12,6 +12,11 @@ import (
 func TestHourAngleAtZenithDistanceParallacticAngleReplay(t *testing.T) {
 	horizonReplay[float64](t)
 	horizonReplay[float32](t)
+	dec, lat := 0.5, 0.6981
+	for _, z := range []float64{0.3, 0.9, 1.2} {
+		h := must(HourAngleAtZenithDistance(z, dec, lat))
+		reject(t, math.Abs(must(ZenithDistance(h, dec, lat))-z) > 1e-12, "inverse z=%g", z)
+	}
 }
 
 func horizonReplay[T Float](t *testing.T) {
@@ -72,14 +77,6 @@ func horizonRateReplay[T Float](t *testing.T) {
 		reject(t, r.Rows != 46 || r.Rows-r.ErrorRows < 29 || r.ErrorRows-noValues < 14 || noValues < 2, "rate counts: %+v", r)
 	}
 	reject(t, len(table.Rows) != 92, "rate rows=%d", len(table.Rows))
-}
-
-func TestHourAngleAtZenithDistanceInverse(t *testing.T) {
-	dec, lat := 0.5, 0.6981
-	for _, z := range []float64{0.3, 0.9, 1.2} {
-		h := must(HourAngleAtZenithDistance(z, dec, lat))
-		reject(t, math.Abs(must(ZenithDistance(h, dec, lat))-z) > 1e-12, "inverse z=%g", z)
-	}
 }
 
 func TestParallacticAngleRateMeridianSymmetriesAndCentralDifferences(t *testing.T) {
