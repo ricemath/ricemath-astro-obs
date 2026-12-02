@@ -58,13 +58,16 @@ if __name__ == "__main__":
     with mp.workdps(60):
         for dtype, suffix, bits in ((np.float64, "", 52), (np.float32, "_f32", 23)):
             header = [
-                (f"# generator: tools/oracle/gen_magsum.py 1.0; python {platform.python_version()}, "
+                ("# generator: tools/oracle/gen_magsum.py 1.0; "
+                 f"python {platform.python_version()}, "
                  f"mpmath {mp.__version__}, numpy {np.__version__}, scipy {version("scipy")}; "
                  f"date {date}"),
                 (f"# type: f{32 if bits == 23 else 64}; eps = 2^-{bits}; "
-                 "route O at 60 digits; inputs rounded to the type (exact float64 round-trip text)"),
+                 "route O at 60 digits; inputs rounded to the type "
+                 "(exact float64 round-trip text)"),
                 ("# route O: |y - o| <= k * eps * scale; scale = |o| + sum_i |a_i do/da_i| "
-                 "(central differences of route O, relative step 1e-25); scale 0 requires o exactly"),
+                 "(central differences of route O, relative step 1e-25); "
+                 "scale 0 requires o exactly"),
                 ("# route X: |y - x| <= k * eps * scale + |x - o|; "
                  "x farther than 1e-6 scale from o is dropped"),
                 ("# error: InvalidInput:<name> (first invalid argument) or NoValue; "
@@ -102,14 +105,15 @@ if __name__ == "__main__":
                             plus[i], minus[i] = v * (1 + h), v * (1 - h)
                             scale += abs((oracle(name, plus) - oracle(name, minus)) / (2 * h))
                     x_args = np.asarray(args, dtype=np.float64)
-                    first, second, *_ = np.append(x_args, 1.0)
                     with np.errstate(over="ignore", divide="ignore", invalid="ignore"):
-                        x = float({
-                            NAMES[0]: -2.5 * np.log10(np.sum(np.power(10.0, -0.4 * x_args))),
-                            NAMES[1]: first + 2.5 * np.log10(second),
-                            NAMES[2]: first + 5 * np.log10(second) - 5,
-                            NAMES[3]: 2.5 * np.log10(np.e) / first,
-                        }[name])
+                        if name == NAMES[0]:
+                            x = float(-2.5 * np.log10(np.sum(np.power(10.0, -0.4 * x_args))))
+                        elif name == NAMES[1]:
+                            x = float(x_args[0] + 2.5 * np.log10(x_args[1]))
+                        elif name == NAMES[2]:
+                            x = float(x_args[0] + 5 * np.log10(x_args[1]) - 5)
+                        else:
+                            x = float(2.5 * np.log10(np.e) / x_args[0])
                     keep_x = math.isfinite(x) and abs(mp.mpf(x) - o) <= mp.mpf("1e-6") * scale
                     tail = [repr(float(o)), repr(float(scale)), "32", repr(x) if keep_x else "-"]
                 fields = [name, "-"] + [repr(a) for a in args] + ["-"] * (8 - len(args))
