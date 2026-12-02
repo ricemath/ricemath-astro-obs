@@ -4,7 +4,6 @@ package astroobscgo
 
 import (
 	"errors"
-	"fmt"
 	"math"
 	"reflect"
 	"strconv"
@@ -236,7 +235,7 @@ func benchmarkFixture(b *testing.B, name string, f any) {
 		case func(float64, float64, float64, float64, float64, float64) (float64, error):
 			call = func() (float64, error) { return fn(args[0], args[1], args[2], args[3], args[4], args[5]) }
 		default:
-			b.Fatal(fmt.Sprintf("unsupported benchmark %T", f))
+			b.Fatalf("unsupported benchmark %T", f)
 		}
 		b.ResetTimer()
 		for range b.N {
@@ -252,7 +251,9 @@ func benchmarkFixture(b *testing.B, name string, f any) {
 func BenchmarkSignalToNoiseGo(b *testing.B) {
 	benchmarkFixture(b, "signal_to_noise", astroobs.SignalToNoise[float64])
 }
+
 func BenchmarkSignalToNoiseCgo(b *testing.B) { benchmarkFixture(b, "signal_to_noise", SignalToNoise) }
+
 func BenchmarkAirmassPlaneParallelGo(b *testing.B) {
 	benchmarkFixture(b, "airmass_plane_parallel", astroobs.AirmassPlaneParallel[float64])
 }

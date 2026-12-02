@@ -4,8 +4,8 @@ package astroobscgo
 
 /*
 #cgo CFLAGS: -I${SRCDIR}/../../capi/include
-#cgo LDFLAGS: ${SRCDIR}/../../target/release/libricemathAstroObsCapi.a -ldl -lpthread -lm
-#include "ricemathAstroobs.h"
+#cgo LDFLAGS: ${SRCDIR}/../../target/release/libricemath_astro_obs_capi.a -ldl -lpthread -lm
+#include "ricemath_astroobs.h"
 */
 import "C"
 
