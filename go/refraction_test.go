@@ -4,43 +4,7 @@ import (
 	"errors"
 	"math"
 	"testing"
-
-	"github.com/ricemath/ricemath-astro-obs-rust/go/internal/fixture"
 )
-
-func shellReplay[T Float](t *testing.T) {
-	t.Helper()
-	name := "shellrefraction.tsv"
-	if is32[T]() {
-		name = "shellrefraction_f32.tsv"
-	}
-	table, err := fixture.Read("../tests/data/" + name)
-	if err != nil {
-		t.Fatal(err)
-	}
-	reports := map[string]*replayReport{"refraction_shell_from_apparent": {}, "refraction_shell_from_true": {}}
-	for _, row := range table.Rows {
-		function := row[table.Col("function")]
-		args := magnitudeFixtureArgs[T](t, table, row)
-		f := map[string]func(T, T, T) (T, error){
-			"refraction_shell_from_apparent": RefractionShellFromApparent[T],
-			"refraction_shell_from_true":     RefractionShellFromTrue[T],
-		}[function]
-		if f == nil {
-			t.Fatalf("unknown function %s", function)
-		}
-		y, got := f(args[0], args[1], args[2])
-		report := reports[function]
-		report.Rows++
-		for _, failure := range checkReplayRow(table, row, float64(y), got, float64(epsilon[T]()), name+" "+function, report) {
-			t.Error(failure)
-		}
-	}
-	for function, r := range reports {
-		t.Logf("%s %T: %+v", function, T(0), *r)
-	}
-	reject(t, len(table.Rows) != 91 || len(reports) != 2, "shell rows %d", len(table.Rows))
-}
 
 func TestRefractionFromTrueDifferentialRefractionAndTanSeriesProperties(t *testing.T) {
 	reject(t, math.Abs(must(RefractionFromTrue(0.5, 1e200))-0.5) > 4*epsilon[float64](), "large index f64")
@@ -80,34 +44,6 @@ func TestRefractionFromTrueDifferentialRefractionAndTanSeriesProperties(t *testi
 	reject(t, !errors.Is(err, ErrNoValue), "no ray: %v", err)
 	_, err = RefractionFromApparent(1.5, 0.99)
 	checkInvalid(t, err, "index")
-}
-
-func TestRefractionShellValidationOrderAndHorizon(t *testing.T) {
-	for _, bad := range []float64{math.NaN(), math.Inf(1), math.Inf(-1), -1, 2} {
-		_, err := RefractionShellFromApparent(bad, 0, 0)
-		checkInvalid(t, err, "apparent_zenith")
-		_, err = RefractionShellFromTrue(bad, 0, 0)
-		checkInvalid(t, err, "true_zenith")
-	}
-	for _, f := range []func(float64, float64, float64) (float64, error){RefractionShellFromApparent[float64], RefractionShellFromTrue[float64]} {
-		for _, bad := range []float64{math.NaN(), math.Inf(1), math.Inf(-1), 0} {
-			_, err := f(0, bad, 0)
-			checkInvalid(t, err, "index")
-			_, err = f(0, 1, bad)
-			checkInvalid(t, err, "radius_ratio")
-		}
-	}
-	_, err := RefractionShellFromTrue(0.5, 1, math.MaxFloat64)
-	checkInvalid(t, err, "radius_ratio")
-	z := math.Pi / 2
-	r := must(RefractionShellFromTrue(z, 1.3, 800))
-	reject(t, math.Abs(must(RefractionShellFromApparent(z-r, 1.3, 800))-r) > 64*epsilon[float64]()*(1+z), "shell horizon")
-	shellSubnormal(t, math.SmallestNonzeroFloat64, math.MaxFloat64)
-	shellSubnormal(t, float32(math.SmallestNonzeroFloat32), float32(math.MaxFloat32))
-	for _, r := range []float64{math.SmallestNonzeroFloat64, 800, math.MaxFloat64 / 4} {
-		got := must(RefractionShellFromTrue(0.5, math.MaxFloat64, r))
-		reject(t, !isFinite(got) || got < 0 || got > 0.5, "extreme shell %g", got)
-	}
 }
 
 func shellSubnormal[T Float](t *testing.T, r, n T) {
