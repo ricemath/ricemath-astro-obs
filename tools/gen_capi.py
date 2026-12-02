@@ -4,6 +4,7 @@ import argparse
 import re
 import sys
 from pathlib import Path
+from typing import NoReturn
 
 ROOT = Path(__file__).resolve().parents[1]
 HEADER = Path("capi/include/ricemath_astroobs.h")
@@ -36,7 +37,7 @@ extern "C" {
 END = "#ifdef __cplusplus\n}\n#endif\n#endif\n"
 
 
-def unread(text: str) -> None:
+def unread(text: str) -> NoReturn:
     """Reject unsupported source text with its contents."""
     message = f"cannot read: {text}"
     raise ValueError(message)
@@ -89,7 +90,7 @@ def exports(line: str) -> str:
         unread(line)
     kind, doc, name, name32, arguments = match.groups()
     rows = [f"/* Result: {doc} */"]
-    for cname, scalar, suffix in [(name, "double", ""), (name32, "float", "_f32")]:
+    for cname, scalar, suffix in ((name, "double", ""), (name32, "float", "_f32")):
         args = [f"size_t {a}" if a.endswith("_len") else f"const {scalar} *{a}"
                 for a in arguments.split(", ")] if kind == "fit" else [
                     f"{scalar} {a}" for a in arguments.split(", ")]
