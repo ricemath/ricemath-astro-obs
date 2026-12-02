@@ -80,7 +80,7 @@ def mirror(name: str, args: list[float], dtype: type) -> float:
                           * dtype(one + dtype(one / n)))
         denominator = dtype(np.sqrt(dtype((one - v) * (one + v)))
                             + dtype(np.sqrt(dtype((one - u) * (one + u))) / n))
-        return dtype(np.arcsin(min(one, dtype(numerator / denominator))))
+        return float(dtype(np.arcsin(min(one, dtype(numerator / denominator)))))
 
     lo, hi = dtype(0), z
     for _ in range(200):
