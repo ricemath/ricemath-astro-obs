@@ -12,3 +12,5 @@ Generator written with 60-digit quadratic roots, independent bisection, numpy X 
 Both fixture replays and both property suites pass. Spec checker reports 42 implemented functions. First gate found only new-test macro/style issues and generator formatting; correcting those now.
 
 Clippy and spec checks now pass. Correcting one generator line-length lint and keeping the implementation plus generator/spec within the 400-line limit before rerunning the complete gate.
+
+Complete: all four CCD tests pass; full tools/gate.sh ends GATE GREEN, including workspace/no_std tests, documentation and microcontroller build. Scope diff contains only the six requested task files and this required worker record; 388 added lines outside tests before this final note.
