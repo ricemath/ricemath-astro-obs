@@ -9,6 +9,7 @@ import pathlib
 import platform
 import sys
 from functools import partial
+from itertools import pairwise
 
 import numpy as np
 
@@ -23,7 +24,8 @@ def forward(z: mp.mpf, n: mp.mpf, r: mp.mpf) -> mp.mpf:
     """Route O: sine rule at the top and Snell's law, at 60 digits."""
     v = mp.sin(z) * r / (r + 1)
     if n * v > 1:
-        raise ValueError("no ray")
+        msg = "no ray"
+        raise ValueError(msg)
     return mp.asin(n * v) - mp.asin(v)
 
 
@@ -53,7 +55,8 @@ def vector_forward(z: float, n: float, r: float) -> float:
     tangent = ray - np.dot(ray, normal) * normal
     sine_squared = n * n * np.dot(tangent, tangent)
     if sine_squared > 1:
-        raise ValueError("no ray")
+        msg = "no ray"
+        raise ValueError(msg)
     outgoing = n * tangent + np.sqrt(1 - sine_squared) * normal
     return float(np.arctan2(outgoing[0], outgoing[1]) - z)
 
@@ -102,7 +105,7 @@ def mirror(name: str, args: list[float], dtype: type) -> float:
             lo = mid
         else:
             hi = mid
-    return float(apparent(lo))
+    return float(dtype(z - lo))
 
 
 def cases() -> list:
@@ -111,14 +114,13 @@ def cases() -> list:
     for n in (1.0003, 1.01, 1.3):
         for r in (10.0, 800.0, 1e6):
             edge = math.asin(min(1.0, (r + 1) / (n * r)))
-            for z in (0.0, 0.5 * edge, edge - 1e-6):
-                rows.append((NAMES[0], [z, n, r]))
-            for z in (0.0, 0.5, math.pi / 2):
-                rows.append((NAMES[1], [z, n, r]))
+            rows.extend((NAMES[0], [z, n, r]) for z in (0.0, 0.5 * edge, edge - 1e-6))
+            rows.extend((NAMES[1], [z, n, r]) for z in (0.0, 0.5, math.pi / 2))
             grid = [mp.mpf(edge - 1e-6) * i / 32 for i in range(33)]
             outgoing = [z + forward(z, mp.mpf(n), mp.mpf(r)) for z in grid]
-            if not all(a < b for a, b in zip(outgoing, outgoing[1:], strict=False)):
-                raise ValueError("nonmonotone true zenith grid")
+            if not all(a < b for a, b in pairwise(outgoing)):
+                msg = "nonmonotone true zenith grid"
+                raise ValueError(msg)
     for name in NAMES:
         for position, bads in enumerate(((-1.0, 2.0, math.nan, math.inf),
                                          (0.9, math.nan, math.inf),
@@ -167,7 +169,8 @@ def generate(dtype: type, date: str) -> str:
                 fn = gen.Fn(name, [], ["-"], partial(oracle, name), None, 32, [], [])
                 scale = gen.Gen(typ).scales(fn, a, {"-": o})["-"]
                 if abs(mp.mpf(mirror(name, args, dtype)) - o) > 32 * mp.mpf(2) ** -bits * scale:
-                    raise ValueError(f"typed mirror exceeds fixed bound: {name} {args}")
+                    msg = f"typed mirror exceeds fixed bound: {name} {args}"
+                    raise ValueError(msg)
                 x = vector_value(name, *args)
                 keep = math.isfinite(x) and abs(mp.mpf(x) - o) <= mp.mpf("1e-9") * scale
                 tail = [repr(float(o)), repr(float(scale)), "32", repr(x) if keep else "-"]
@@ -183,4 +186,5 @@ if __name__ == "__main__":
     dest = HERE.parent.parent / "tests" / "data"
     with mp.workdps(60):
         for dtype, suffix in ((np.float64, ""), (np.float32, "_f32")):
-            (dest / f"shellrefraction{suffix}.tsv").write_text(generate(dtype, date), encoding="utf-8")
+            path = dest / f"shellrefraction{suffix}.tsv"
+            path.write_text(generate(dtype, date), encoding="utf-8")

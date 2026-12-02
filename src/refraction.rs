@@ -344,8 +344,8 @@ fn shell_refraction<T: Float>(zenith: T, index: T, radius_ratio: T) -> Result<T,
 ///
 /// Bisects the increasing relation `z + refraction_shell_from_apparent(z, n, r)`
 /// on `[0, true_zenith]`, with at most 200 halvings. A trial with no outgoing ray
-/// bounds the solution from above. The returned refraction is evaluated at the
-/// solved apparent angle to preserve small refractions.
+/// bounds the solution from above. Subtracting the solved apparent angle from the
+/// true angle avoids amplifying its final rounding near the no-ray edge.
 ///
 /// # Usage
 ///
@@ -394,5 +394,5 @@ pub fn refraction_shell_from_true<T: Float>(
             _ => hi = mid,
         }
     }
-    shell_refraction(lo, index, radius_ratio)
+    value(true_zenith - lo)
 }
