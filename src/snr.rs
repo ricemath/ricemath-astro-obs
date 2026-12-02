@@ -8,7 +8,7 @@
 //! `dark_rate` in electrons per pixel per unit time; `read_noise` in electrons (rms) per pixel;
 //! `pixels` the number of pixels in the aperture (a real number: a partial pixel counts);
 //! `exposure` in the unit of time. Model: Poisson noise of the source, sky and dark counts and
-//! Gaussian read noise, no gain or digitization term and no error of the sky estimate:
+//! Gaussian read noise. The original functions omit digitization and sky-estimate noise:
 //!
 //! ```text
 //! SNR = S t / sqrt(S t + n ((B + D) t + R^2))
@@ -30,6 +30,17 @@
 //!
 //! A float64 and a float32 mirror of these methods met the bounds with a factor of 70 to
 //! spare. Tolerance: `k = 32` times `eps` times the condition scale.
+
+//! The `_ccd` functions also include digitization noise `G` (electrons rms per pixel)
+//! and the uncertainty of a sky estimate from `sky_pixels = n_B` pixels:
+//!
+//! ```text
+//! SNR = S t / sqrt(S t + n (1 + n/n_B) ((B+D) t + R^2 + G^2))
+//! ```
+//!
+//! They validate every input first, replace `n` by `n (1+n/n_B)` and `R` by
+//! `hypot(R,G)`, then call the original methods. Nonfinite effective noise gives
+//! `NoValue`. Reference data: `tests/data/ccdeq{,_f32}.tsv`.
 
 use crate::error::{check_closed, check_positive, no_value, value};
 use crate::{Error, Float};

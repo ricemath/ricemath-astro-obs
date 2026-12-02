@@ -8,3 +8,5 @@ Progress: rules and existing SNR methods reviewed; empty CodeGraph index require
 Failing CCD test confirmed missing functions and data. Added wrappers with argument-order validation and explicit nonfinite effective-noise handling; next generate independent references.
 
 Generator written with 60-digit quadratic roots, independent bisection, numpy X route, and condition-scaled bounds. Clippy library check passes without lint exceptions.
+
+Both fixture replays and both property suites pass. Spec checker reports 42 implemented functions. First gate found only new-test macro/style issues and generator formatting; correcting those now.

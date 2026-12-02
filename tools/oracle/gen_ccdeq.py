@@ -53,12 +53,19 @@ def route_x(kind: str, args: list[float]) -> float:
     """Use numpy float64 textbook formulas as an independent coarse route."""
     a, b, c, d, e, f, g, h = np.array(args, dtype=np.float64)
     if kind == KINDS[0]:
-        return float(a * h / np.sqrt(a * h + f * (1 + f / g) * ((b + c) * h + d**2 + e**2)))
+        return float(
+            a * h / np.sqrt(a * h + f * (1 + f / g) * ((b + c) * h + d**2 + e**2))
+        )
     weight = g * (1 + g / h)
     if kind == KINDS[1]:
         v = a**2 * (b + weight * (c + d))
-        return float((v + np.sqrt(v**2 + 4 * b**2 * a**2 * weight * (e**2 + f**2))) / (2 * b**2))
-    return float((a**2 + np.sqrt(a**4 + 4 * a**2 * weight * ((c + d) * b + e**2 + f**2))) / (2 * b))
+        return float(
+            (v + np.sqrt(v**2 + 4 * b**2 * a**2 * weight * (e**2 + f**2))) / (2 * b**2)
+        )
+    return float(
+        (a**2 + np.sqrt(a**4 + 4 * a**2 * weight * ((c + d) * b + e**2 + f**2)))
+        / (2 * b)
+    )
 
 
 def cases(kind: str) -> list[tuple[list[float], str]]:
@@ -68,14 +75,41 @@ def cases(kind: str) -> list[tuple[list[float], str]]:
         for read, digit in ((5.0, 2.0), (5.0, 0.0), (0.0, 2.0), (0.0, 0.0)):
             args = [100.0, 20.0, 0.01, read, digit, 25.0, sky, 300.0]
             if kind != KINDS[0]:
-                args = [10.0, 100.0 if kind == KINDS[1] else 300.0,
-                        20.0, 0.01, read, digit, 25.0, sky]
+                args = [
+                    10.0,
+                    100.0 if kind == KINDS[1] else 300.0,
+                    20.0,
+                    0.01,
+                    read,
+                    digit,
+                    25.0,
+                    sky,
+                ]
             rows.append((args, "-"))
     base = rows[0][0]
-    names = (["source_rate", "sky_rate", "dark_rate", "read_noise", "digitization_noise",
-              "pixels", "sky_pixels", "exposure"] if kind == KINDS[0] else
-             ["snr", "source_rate" if kind == KINDS[1] else "exposure", "sky_rate",
-              "dark_rate", "read_noise", "digitization_noise", "pixels", "sky_pixels"])
+    names = (
+        [
+            "source_rate",
+            "sky_rate",
+            "dark_rate",
+            "read_noise",
+            "digitization_noise",
+            "pixels",
+            "sky_pixels",
+            "exposure",
+        ]
+        if kind == KINDS[0]
+        else [
+            "snr",
+            "source_rate" if kind == KINDS[1] else "exposure",
+            "sky_rate",
+            "dark_rate",
+            "read_noise",
+            "digitization_noise",
+            "pixels",
+            "sky_pixels",
+        ]
+    )
     for i, name in enumerate(names):
         invalid = [float("nan"), float("inf"), -1.0]
         if name in {"snr", "exposure", "pixels", "sky_pixels"} or (
@@ -97,12 +131,18 @@ def generate(dtype: type[np.floating], date: str) -> None:
     """Write rounded inputs, condition-scaled bounds, errors and the independent X route."""
     bits = 64 if dtype == np.float64 else 32
     header = [
-        f"# generator: tools/oracle/gen_ccdeq.py 1.0; python {platform.python_version()}, "
-        f"mpmath {mp.__version__}, numpy {np.__version__}, scipy {scipy.__version__}; date {date}",
-        f"# type: f{bits}; eps = 2^-{52 if bits == 64 else 23}; route O at 60 digits; "
-        "inputs rounded to the type (shortest round-trip text)",
-        "# route O: |y - o| <= k * eps * scale; scale = |o| + sum_i |a_i do/da_i| "
-        "(central differences of route O, relative step 1e-25); scale 0 requires exact o",
+        (
+            f"# generator: tools/oracle/gen_ccdeq.py 1.0; python {platform.python_version()}, "
+            f"mpmath {mp.__version__}, numpy {np.__version__}, scipy {scipy.__version__}; date {date}"
+        ),
+        (
+            f"# type: f{bits}; eps = 2^-{52 if bits == 64 else 23}; route O at 60 digits; "
+            "inputs rounded to the type (shortest round-trip text)"
+        ),
+        (
+            "# route O: |y - o| <= k * eps * scale; scale = |o| + sum_i |a_i do/da_i| "
+            "(central differences of route O, relative step 1e-25); scale 0 requires exact o"
+        ),
         "# route X: |y - x| <= k * eps * scale + |x - o|; x farther than 1e-6 scale is dropped",
         "# route S: inverse quadratic roots checked by independent bisection at 60 digits",
         "# error: InvalidInput:<name> (first invalid argument) or NoValue",
@@ -128,10 +168,15 @@ def generate(dtype: type[np.floating], date: str) -> None:
                 step = abs(arg) * mp.mpf("1e-25")
                 plus, minus = precise.copy(), precise.copy()
                 plus[i], minus[i] = arg + step, arg - step
-                scale += abs(arg * (oracle(kind, plus) - oracle(kind, minus)) / (2 * step))
+                scale += abs(
+                    arg * (oracle(kind, plus) - oracle(kind, minus)) / (2 * step)
+                )
             x = route_x(kind, args)
-            x_text = repr(x) if abs(mp.mpf(x) - result) <= mp.mpf("1e-6") * scale else "-"
-            header.append("\t".join([*fields, repr(float(result)), repr(float(scale)), "32", x_text]))
+            x_text = (
+                repr(x) if abs(mp.mpf(x) - result) <= mp.mpf("1e-6") * scale else "-"
+            )
+            output = [*fields, repr(float(result)), repr(float(scale)), "32", x_text]
+            header.append("\t".join(output))
     path = ROOT / "tests" / "data" / ("ccdeq.tsv" if bits == 64 else "ccdeq_f32.tsv")
     path.parent.mkdir(parents=True, exist_ok=True)
     path.write_text("\n".join(header) + "\n", encoding="utf-8")
