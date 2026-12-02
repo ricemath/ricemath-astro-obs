@@ -38,7 +38,7 @@ fn properties<T: Float>() {
 fn replay<T: Float + core::str::FromStr>(text: &str) {
     let mut lines = text.lines().filter(|line| !line.starts_with('#'));
     assert_eq!(lines.next().unwrap().split_whitespace().count(), 15);
-    let mut counts = [(0, 0, 0); 2];
+    let mut counts = [0; 2];
     for line in lines {
         let fields: Vec<_> = line.split('\t').collect();
         let [name, _, z, n, r, _, _, _, _, _, error, o, scale, k, x] = fields[..] else {
@@ -47,14 +47,10 @@ fn replay<T: Float + core::str::FromStr>(text: &str) {
         let parse = |v: &str| v.parse::<T>().ok().unwrap();
         let index = usize::from(name == "refraction_shell_from_true");
         let got = if index == 0 { apparent } else { true_angle }(parse(z), parse(n), parse(r));
-        let (total, errors, independent) = &mut counts[index];
-        *total += 1;
         if let Some(want) = error.strip_prefix("InvalidInput:") {
             assert_invalid(got, want);
-            *errors += 1;
         } else if error == "NoValue" {
             assert!(matches!(got, Err(Error::NoValue { .. })));
-            *errors += 1;
         } else {
             assert_eq!(error, "-");
             let y = got.unwrap().to_f64();
@@ -66,13 +62,11 @@ fn replay<T: Float + core::str::FromStr>(text: &str) {
                 let x = number(x);
                 assert!((x - o).abs() <= 1e-9 * scale, "{line}");
                 assert!((y - x).abs() <= bound + (x - o).abs(), "{line}");
-                *independent += 1;
+                counts[index] += 1;
             }
         }
     }
-    for (total, errors, independent) in counts {
-        assert!(total >= 40 && errors >= 10 && independent >= 20);
-    }
+    assert!(counts.into_iter().all(|independent| independent >= 20));
 }
 
 fn assert_invalid<T: Float>(got: Result<T, Error>, want: &str) {

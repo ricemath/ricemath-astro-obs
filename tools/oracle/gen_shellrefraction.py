@@ -28,7 +28,7 @@ def oracle(name: str, z: mp.mpf, n: mp.mpf, r: mp.mpf) -> mp.mpf:
     """Route O inverse: high-precision bisection of the defining angles."""
     if name == NAMES[0]:
         return gen.fm.o_refraction_from_apparent(mp.asin(mp.sin(z) * r / (r + 1)), n)
-    return inverse(partial(oracle, NAMES[0], n=n, r=r), z)
+    return oracle(NAMES[0], inverse(partial(oracle, NAMES[0], n=n, r=r), z), n, r)
 
 
 def inverse(forward: Callable, z: mp.mpf) -> mp.mpf:
@@ -38,13 +38,13 @@ def inverse(forward: Callable, z: mp.mpf) -> mp.mpf:
             return trial + forward(trial) - z
         except gen.fm.NoValueError:
             return math.inf
-    return forward(gen.fm.bisect(residual, z * 0, z))
+    return gen.fm.bisect(residual, z * 0, z)
 
 
 def vector_value(name: str, z: float, n: float, r: float) -> float:
     """Route X: independent vector sphere hit and Snell, bisected for inverse rows."""
     if name == NAMES[1]:
-        return inverse(partial(vector_value, NAMES[0], n=n, r=r), z)
+        return vector_value(NAMES[0], inverse(partial(vector_value, NAMES[0], n=n, r=r), z), n, r)
     ray = np.array([np.sin(z), np.cos(z)], dtype=np.float64)
     distance = (2 * r + 1) / (np.sqrt((r * ray[1]) ** 2 + 2 * r + 1) + r * ray[1])
     normal = (np.array([0.0, r]) + distance * ray) / (r + 1)
@@ -59,7 +59,7 @@ def vector_value(name: str, z: float, n: float, r: float) -> float:
 def mirror(name: str, args: list[float], dtype: type) -> float:
     """Typed arithmetic mirror fixes k independently before Rust fixture replay."""
     z, n, r = (dtype(a) for a in args)
-    one, half = dtype(1), dtype(0.5)
+    one = dtype(1)
 
     if name == NAMES[0]:
         sine, ratio = np.sin(z), r / (r + one)
@@ -70,16 +70,8 @@ def mirror(name: str, args: list[float], dtype: type) -> float:
         denominator = np.sqrt((one - v) * (one + v)) + np.sqrt((one - u) * (one + u)) / n
         return float(np.arcsin(min(one, numerator / denominator)))
 
-    lo, hi = dtype(0), z
-    for _ in range(200):
-        mid = dtype(lo + dtype(dtype(hi - lo) * half))
-        if mid <= lo or mid >= hi:
-            break
-        if dtype(mid + mirror(NAMES[0], [mid, n, r], dtype)) <= z:
-            lo = mid
-        else:
-            hi = mid
-    return float(dtype(z - lo))
+    forward = lambda trial: mirror(NAMES[0], [trial, n, r], dtype)
+    return float(dtype(z - inverse(forward, z)))
 
 
 def cases(dtype: type) -> list:

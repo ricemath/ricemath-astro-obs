@@ -326,8 +326,7 @@ pub fn refraction_shell_from_apparent<T: Float>(
     value((numer / denom).min(T::ONE).asin())
 }
 
-/// Refraction `z_true - z_apparent` in radians for a homogeneous spherical shell,
-/// starting from the true zenith distance.
+/// Homogeneous shell refraction in radians, starting from the true zenith distance.
 ///
 /// Bisects `z + refraction_shell_from_apparent(z, n, r)` on `[0, true_zenith]`
 /// with at most 200 halvings. No-ray trials bound the solution from above.
