@@ -30,7 +30,7 @@ DATA = HERE.parent.parent / "tests" / "data"
 K = 32
 
 
-def rel(name: str, split: bool, *a):
+def rel(name: str, *a: mp.mpf, split: bool) -> mp.mpf:
     """Route O (split False) or S (split True): the defining relation of one function."""
     if name == "optical_depth_power_law":
         t, lam, ref, al = a
@@ -99,8 +99,8 @@ def build() -> list:
             "optical_depth_power_law",
             [tau, lam, ref, ("exponent", "finite")],
             ["-"],
-            functools.partial(rel, "optical_depth_power_law", False),
-            functools.partial(rel, "optical_depth_power_law", True),
+            functools.partial(rel, "optical_depth_power_law", split=False),
+            functools.partial(rel, "optical_depth_power_law", split=True),
             K,
             power,
             [0.1, 0.5, 0.55, 1.3],
@@ -109,8 +109,8 @@ def build() -> list:
             "angstrom_exponent",
             [("tau_1", "gt0"), ("wavelength_1", "gt0"), ("tau_2", "gt0"), ("wavelength_2", "gt0")],
             ["-"],
-            functools.partial(rel, "angstrom_exponent", False),
-            functools.partial(rel, "angstrom_exponent", True),
+            functools.partial(rel, "angstrom_exponent", split=False),
+            functools.partial(rel, "angstrom_exponent", split=True),
             K,
             ang,
             [0.2, 0.4, 0.1, 0.8],
@@ -120,8 +120,8 @@ def build() -> list:
             "rayleigh_optical_depth",
             [tau, lam, ref, ("pressure", "ge0"), ("pressure_ref", "gt0")],
             ["-"],
-            functools.partial(rel, "rayleigh_optical_depth", False),
-            functools.partial(rel, "rayleigh_optical_depth", True),
+            functools.partial(rel, "rayleigh_optical_depth", split=False),
+            functools.partial(rel, "rayleigh_optical_depth", split=True),
             K,
             ray,
             [0.1, 0.4, 0.55, 900.0, 1013.0],
@@ -136,7 +136,7 @@ def main() -> None:
     date = ap.parse_args().date
     fns = build()
     DATA.mkdir(parents=True, exist_ok=True)
-    setattr(fm, "x_value", x_value)  # noqa: B010
+    fm.x_value = x_value
     for typ, name in ((gf.Typ(np.float64), "wavelaw.tsv"), (gf.Typ(np.float32), "wavelaw_f32.tsv")):
         g = gf.Gen(typ)
         with mp.workdps(gf.DPS):
