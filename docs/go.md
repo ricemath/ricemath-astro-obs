@@ -211,3 +211,12 @@ The package covers the 39 computing functions declared in the C header: unsuffix
 The 14 functions without C entry points remain available in pure Go only; the cgo package comment lists them. The agreement test replays every wrapped function in both generated fixture tables, checking each implementation against the oracle and their difference against twice the row bound. One run found equal bits for 1,075 of 1,379 successful float64 rows and 1,302 of 1,350 successful float32 rows. Concurrent valid and invalid calls also pass under the race detector.
 
 Choose `astroobs` by default for portability, all 53 functions, and lower call overhead. Choose `astroobscgo` when exact Rust result bits matter and the C build requirements fit your application. Both packages meet the shared fixture tolerances.
+
+One Linux/amd64 run on Intel Xeon E5-2650 v4 used `GOMAXPROCS=2 go test -run '^$' -bench . -benchtime 200ms ./cgo/` from `go/`. Each benchmark uses the first successful row of its function in `values.tsv`, loads fixtures before timing, and calls the typed function without reflection in the timed loop. These timings include Go call and cgo boundary costs; they are measurements, not performance guarantees. The gate also runs all four benchmarks with `-benchtime 1x` as a smoke check.
+
+| Benchmark | ns/op |
+|---|---:|
+| `BenchmarkSignalToNoiseGo` | 206.1 |
+| `BenchmarkSignalToNoiseCgo` | 610.1 |
+| `BenchmarkAirmassPlaneParallelGo` | 59.64 |
+| `BenchmarkAirmassPlaneParallelCgo` | 363.1 |
