@@ -54,6 +54,21 @@ func plateInverse[T Float](t *testing.T) {
 		back := must(FocalPlaneOffset(must(FocalPlaneAngle(o, T(2000))), T(2000)))
 		reject(t, abs(back-o) > 16*epsilon[T]()*abs(o), "offset %g: %g", o, back)
 	}
+	for _, n := range []T{1, T(1) + T(1)/T(3000), T(13) / T(10)} {
+		for _, r := range []T{10, 800, 1e6} {
+			reject(t, must(RefractionShellFromApparent(T(0), n, r)) != 0 || must(RefractionShellFromTrue(T(0), n, r)) != 0, "shell zenith")
+			for _, z := range []T{T(1) / T(1000), 0.5, 0.75} {
+				shell := must(RefractionShellFromApparent(z, n, r))
+				back := must(RefractionShellFromTrue(z+shell, n, r))
+				plane := must(RefractionFromApparent(z, n))
+				reject(t, abs(shell-back) > 64*epsilon[T]()*(z+shell), "shell inverse %g %g %g", z, n, r)
+				reject(t, shell > plane+T(64*epsilon[T]()*plane), "shell curvature")
+			}
+		}
+	}
+	n, z, r := T(1)+T(3)/T(10000), T(0.5), T(1e12)
+	shell, plane := must(RefractionShellFromApparent(z, n, r)), must(RefractionFromApparent(z, n))
+	reject(t, abs(shell-plane) > 64*epsilon[T]()*(plane+T(n*tan(z))), "plane limit")
 }
 
 func TestPlateScaleAngularSizeDiffractionLimitSmallAngles(t *testing.T) {
@@ -65,9 +80,6 @@ func TestPlateScaleAngularSizeDiffractionLimitSmallAngles(t *testing.T) {
 	reject(t, math.Abs(must(DiffractionLimit(5.5e-7, 8.2))-expected) > 1e-12*expected, "small angle")
 	_, err := DiffractionLimit(0.21, 0.1)
 	reject(t, !errors.Is(err, ErrNoValue), "no ring: %v", err)
-}
-
-func TestPlateScaleInputErrorsFollowArgumentOrder(t *testing.T) {
 	for _, bad := range []float64{0, -1, math.NaN(), math.Inf(1), math.Inf(-1)} {
 		_, err := PlateScale(bad)
 		checkInvalid(t, err, "focal_length")

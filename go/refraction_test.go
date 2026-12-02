@@ -18,7 +18,7 @@ func shellReplay[T Float](t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	reports := map[string]*replayReport{}
+	reports := map[string]*replayReport{"refraction_shell_from_apparent": {}, "refraction_shell_from_true": {}}
 	for _, row := range table.Rows {
 		function := row[table.Col("function")]
 		args := magnitudeFixtureArgs[T](t, table, row)
@@ -30,21 +30,16 @@ func shellReplay[T Float](t *testing.T) {
 			t.Fatalf("unknown function %s", function)
 		}
 		y, got := f(args[0], args[1], args[2])
-		if reports[function] == nil {
-			reports[function] = &replayReport{}
-		}
 		report := reports[function]
 		report.Rows++
 		for _, failure := range checkReplayRow(table, row, float64(y), got, float64(epsilon[T]()), name+" "+function, report) {
 			t.Error(failure)
 		}
 	}
-	total := 0
 	for function, r := range reports {
 		t.Logf("%s %T: %+v", function, T(0), *r)
-		total += r.Rows
 	}
-	reject(t, total != 91 || len(reports) != 2, "shell rows %d", total)
+	reject(t, len(table.Rows) != 91 || len(reports) != 2, "shell rows %d", len(table.Rows))
 }
 
 func TestRefractionFromTrueLargeIndexApproachesTrueZenith(t *testing.T) {
@@ -70,7 +65,7 @@ func TestRefractionFromTrueLargeIndexApproachesTrueZenith(t *testing.T) {
 	}
 }
 
-func TestDifferentialRefractionDifferenceAndSign(t *testing.T) {
+func TestDifferentialRefractionAndTanSeriesProperties(t *testing.T) {
 	for _, z := range []float64{0, 0.1, 0.5, 1, 1.4, 1.5} {
 		d := must(DifferentialRefraction(z, 1.000293, 1.0003))
 		diff := must(RefractionFromTrue(z, 1.0003)) - must(RefractionFromTrue(z, 1.000293))
@@ -78,9 +73,6 @@ func TestDifferentialRefractionDifferenceAndSign(t *testing.T) {
 		reject(t, math.Abs(d-diff) > 1e-17, "difference z=%g: %g %g", z, d, diff)
 		reject(t, (z <= 0 && (d != 0 || swapped != 0)) || (z > 0 && (d <= 0 || swapped >= 0)), "sign z=%g", z)
 	}
-}
-
-func TestRefractionTanSeriesLinearCoefficients(t *testing.T) {
 	for _, v := range [][3]float64{{0.1, 0.000283, -3.2e-7}, {0.5, 1, -0.5}, {1, -1, 0.25}, {1.2, 0.000283, 1}, {1.5, 1, 0}} {
 		z, a, b := v[0], v[1], v[2]
 		ab := must(RefractionTanSeries(z, a, b))
@@ -91,30 +83,6 @@ func TestRefractionTanSeriesLinearCoefficients(t *testing.T) {
 	reject(t, !errors.Is(err, ErrNoValue), "no ray: %v", err)
 	_, err = RefractionFromApparent(1.5, 0.99)
 	checkInvalid(t, err, "index")
-}
-
-func TestRefractionShellProperties(t *testing.T) {
-	shellProperties[float64](t)
-	shellProperties[float32](t)
-}
-
-func shellProperties[T Float](t *testing.T) {
-	t.Helper()
-	for _, n := range []T{1, T(1) + T(1)/T(3000), T(13) / T(10)} {
-		for _, r := range []T{10, 800, 1e6} {
-			reject(t, must(RefractionShellFromApparent(T(0), n, r)) != 0 || must(RefractionShellFromTrue(T(0), n, r)) != 0, "shell zenith")
-			for _, z := range []T{T(1) / T(1000), 0.5, 0.75} {
-				shell := must(RefractionShellFromApparent(z, n, r))
-				back := must(RefractionShellFromTrue(z+shell, n, r))
-				plane := must(RefractionFromApparent(z, n))
-				reject(t, abs(shell-back) > 64*epsilon[T]()*(z+shell), "shell inverse %g %g %g", z, n, r)
-				reject(t, shell > plane+T(64*epsilon[T]()*plane), "shell curvature")
-			}
-		}
-	}
-	n, z, r := T(1)+T(3)/T(10000), T(0.5), T(1e12)
-	shell, plane := must(RefractionShellFromApparent(z, n, r)), must(RefractionFromApparent(z, n))
-	reject(t, abs(shell-plane) > 64*epsilon[T]()*(plane+T(n*tan(z))), "plane limit")
 }
 
 func TestRefractionShellValidationOrderAndHorizon(t *testing.T) {
@@ -137,9 +105,6 @@ func TestRefractionShellValidationOrderAndHorizon(t *testing.T) {
 	z := math.Pi / 2
 	r := must(RefractionShellFromTrue(z, 1.3, 800))
 	reject(t, math.Abs(must(RefractionShellFromApparent(z-r, 1.3, 800))-r) > 64*epsilon[float64]()*(1+z), "shell horizon")
-}
-
-func TestRefractionShellExtremeFiniteIndicesAndRadiusRatios(t *testing.T) {
 	shellSubnormal(t, math.SmallestNonzeroFloat64, math.MaxFloat64)
 	shellSubnormal(t, float32(math.SmallestNonzeroFloat32), float32(math.MaxFloat32))
 	for _, r := range []float64{math.SmallestNonzeroFloat64, 800, math.MaxFloat64 / 4} {

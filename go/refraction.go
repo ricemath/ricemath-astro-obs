@@ -49,8 +49,7 @@ func RefractionFromApparent[T Float](apparentZenith T, index T) (T, error) {
 	if u > 1 {
 		return 0, &NoValueError{Reason: "no ray: the index times the sine of the zenith distance is above 1"}
 	}
-	numer := s * (index - T(1)) * (index + T(1))
-	denom := T(index*c) + sqrtComplement(u)
+	numer, denom := s*(index-T(1))*(index+T(1)), T(index*c)+sqrtComplement(u)
 	return value(asin(numer / denom))
 }
 
@@ -85,8 +84,7 @@ func DifferentialRefraction[T Float](trueZenith T, index1 T, index2 T) (T, error
 		return 0, nil
 	}
 	v1, v2 := s/index1, s/index2
-	numer := s * (gap / (index1 * index2)) * (v1 + v2)
-	denom := T(v1*sqrtComplement(v2)) + T(v2*sqrtComplement(v1))
+	numer, denom := s*(gap/(index1*index2))*(v1+v2), T(v1*sqrtComplement(v2))+T(v2*sqrtComplement(v1))
 	return value(asin(numer / denom))
 }
 
@@ -102,8 +100,7 @@ func RefractionShellFromApparent[T Float](apparentZenith T, index T, radiusRatio
 	if err := firstInputError(checkRefractionZenith("apparent_zenith", apparentZenith), checkRefractionIndex("index", index), checkRadiusRatio(radiusRatio)); err != nil {
 		return 0, err
 	}
-	s := sin(apparentZenith)
-	ratio := radiusRatio / (radiusRatio + T(1))
+	s, ratio := sin(apparentZenith), radiusRatio/(radiusRatio+T(1))
 	v := s * ratio
 	if s <= 0 || index <= 1 {
 		return 0, nil
@@ -112,8 +109,7 @@ func RefractionShellFromApparent[T Float](apparentZenith T, index T, radiusRatio
 	if u > 1 {
 		return 0, &NoValueError{Reason: "no ray: the outgoing sine at the shell top is above 1"}
 	}
-	numer := ((index - T(1)) * ratio) * s * (T(1) + T(1)/index)
-	denom := sqrtComplement(v) + sqrtComplement(u)/index
+	numer, denom := ((index-T(1))*ratio)*s*(T(1)+T(1)/index), sqrtComplement(v)+sqrtComplement(u)/index
 	return value(asin(fmin(numer/denom, T(1))))
 }
 
