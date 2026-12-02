@@ -8,7 +8,7 @@ import math
 import pathlib
 import platform
 import sys
-from importlib.metadata import version
+from functools import partial
 
 import numpy as np
 
@@ -21,7 +21,7 @@ ROOT = HERE.parent.parent
 NAMES = ("magnitude_total", "surface_brightness", "apparent_magnitude", "magnitude_error_from_snr")
 
 
-def oracle(name: str, args: list) -> mp.mpf:
+def oracle(name: str, *args: mp.mpf) -> mp.mpf:
     """Route O: defining flux sum, area, distance, and first-order error relations."""
     if name == "magnitude_total":
         flux = mp.fsum(fm.o_flux_ratio_from_magnitude(a) for a in args)
@@ -57,7 +57,7 @@ if __name__ == "__main__":
             header = [
                 ("# generator: tools/oracle/gen_magsum.py 1.0; "
                  f"python {platform.python_version()}, "
-                 f"mpmath {mp.__version__}, numpy {np.__version__}, scipy {version("scipy")}; "
+                 f"mpmath {mp.__version__}, numpy {np.__version__}, scipy {gen.scipy.__version__}; "
                  f"date {date}"),
                 (f"# type: f{32 if bits == 23 else 64}; eps = 2^-{bits}; "
                  "route O at 60 digits; inputs rounded to the type "
@@ -69,8 +69,7 @@ if __name__ == "__main__":
                  "x farther than 1e-6 scale from o is dropped"),
                 ("# error: InvalidInput:<name> (first invalid argument) or NoValue; "
                  "magnitude_total uses all present a1..a8 as its slice"),
-                "\t".join(["function", "variant"] + [f"a{i}" for i in range(1, 9)]
-                          + ["error", "o", "scale", "k", "x"]),
+                "\t".join(gen.COLUMNS),
             ]
             content = header.copy()
             for name, raw in rows:
@@ -90,8 +89,8 @@ if __name__ == "__main__":
                 tail = ["-"] * 4
                 if error == "-":
                     a = [mp.mpf(v) for v in args]
-                    o = oracle(name, a)
-                    fn = gen.Fn(name, [], ["-"], lambda *v, name=name: oracle(name, list(v)), None, 32, [], [])
+                    o = oracle(name, *a)
+                    fn = gen.Fn(name, [], ["-"], partial(oracle, name), None, 32, [], [])
                     scale = gen.Gen(typ).scales(fn, a, {"-": o})["-"]
                     x_args = np.asarray(args, dtype=np.float64)
                     with np.errstate(over="ignore", divide="ignore", invalid="ignore"):
