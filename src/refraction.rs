@@ -319,11 +319,7 @@ pub fn refraction_shell_from_apparent<T: Float>(
     check_zenith("apparent_zenith", apparent_zenith)?;
     check_index("index", index)?;
     check_radius_ratio(radius_ratio)?;
-    shell_refraction(apparent_zenith, index, radius_ratio)
-}
-
-fn shell_refraction<T: Float>(zenith: T, index: T, radius_ratio: T) -> Result<T, Error> {
-    let s = zenith.sin();
+    let s = apparent_zenith.sin();
     let ratio = radius_ratio / (radius_ratio + T::ONE);
     let v = s * ratio;
     if s <= T::ZERO || index <= T::ONE {
@@ -391,7 +387,7 @@ pub fn refraction_shell_from_true<T: Float>(
         if mid <= lo || mid >= hi {
             break;
         }
-        match shell_refraction(mid, index, radius_ratio) {
+        match refraction_shell_from_apparent(mid, index, radius_ratio) {
             Ok(r) if mid + r <= true_zenith => lo = mid,
             _ => hi = mid,
         }

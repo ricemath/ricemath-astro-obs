@@ -94,22 +94,8 @@ def mirror(name: str, args: list[float], dtype: type) -> float:
     return float(dtype(z - lo))
 
 
-def generate(dtype: type, date: str) -> str:
-    """Round inputs, classify errors, compute condition scales and check the mirror."""
-    typ = gen.Typ(dtype)
-    bits = 23 if typ.f32 else 52
-    content = [
-        ("# generator: tools/oracle/gen_shellrefraction.py 1.0; "
-         f"python {platform.python_version()}, mpmath {mp.__version__}, "
-         f"numpy {np.__version__}, scipy {gen.scipy.__version__}; date {date}"),
-        f"# type: f{32 if typ.f32 else 64}; eps = 2^-{bits}; route O at 60 digits",
-        "# inputs rounded to type, exact float64 round-trip text; O: Snell and sine rule",
-        "# |y - o| <= k eps scale; scale = |o| + sum |a_i do/da_i|; central step 1e-25",
-        "# scale 0 requires exact zero; k = 32 verified by typed mirror",
-        "# X: numpy float64 vector sphere hit and Snell; drop if |x - o| > 1e-9 scale",
-        "# |y - x| <= k eps scale + |x - o|; errors name first invalid argument",
-        "\t".join(gen.COLUMNS),
-    ]
+def cases(dtype: type) -> list:
+    """Grid across refractivity, curvature, zenith and the no-ray edge; error inputs."""
     rows = []
     for raw_n in (1.0003, 1.01, 1.3):
         n = float(dtype(raw_n))
@@ -132,7 +118,26 @@ def generate(dtype: type, date: str) -> str:
                 rows.append((name, args))
         rows.extend((name, a) for a in ([0.5, 1.0, 800.0], [1e-8, 1.0003, 800.0]))
     rows.append((NAMES[0], [1.5, 1.3, 800.0]))
-    for name, raw in rows:
+    return rows
+
+
+def generate(dtype: type, date: str) -> str:
+    """Round inputs, classify errors, compute condition scales and check the mirror."""
+    typ = gen.Typ(dtype)
+    bits = 23 if typ.f32 else 52
+    content = [
+        ("# generator: tools/oracle/gen_shellrefraction.py 1.0; "
+         f"python {platform.python_version()}, mpmath {mp.__version__}, "
+         f"numpy {np.__version__}, scipy {gen.scipy.__version__}; date {date}"),
+        f"# type: f{32 if typ.f32 else 64}; eps = 2^-{bits}; route O at 60 digits",
+        "# inputs rounded to type, exact float64 round-trip text; O: Snell and sine rule",
+        "# |y - o| <= k eps scale; scale = |o| + sum |a_i do/da_i|; central step 1e-25",
+        "# scale 0 requires exact zero; k = 32 verified by typed mirror",
+        "# X: numpy float64 vector sphere hit and Snell; drop if |x - o| > 1e-9 scale",
+        "# |y - x| <= k eps scale + |x - o|; errors name first invalid argument",
+        "\t".join(gen.COLUMNS),
+    ]
+    for name, raw in cases(dtype):
         args = [float(dtype(a)) for a in raw]
         error = "-"
         labels = ("apparent_zenith" if name == NAMES[0] else "true_zenith", "index", "radius_ratio")
