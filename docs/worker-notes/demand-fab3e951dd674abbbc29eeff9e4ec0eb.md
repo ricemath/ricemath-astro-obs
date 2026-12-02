@@ -9,3 +9,4 @@ First fixture replay passed f64 but found f32 grid crossed the no-ray edge when 
 Both reference files now replay successfully and property tests pass. Added finite-extreme coverage for index/radius multiplication order; next run the complete gate on the final files.
 All six shell tests pass in under a second, including both reference precisions and finite extremes. Scope review shows only the six assigned implementation/data files plus this required run note; gate is running.
 Gate has passed fixture integrity, spec consistency, rustdoc sections, formatting, clippy and all lint checks. Each generated file contains 83 rows; every numeric row retains an independent vector result. Waiting for workspace, no_std, report and documentation checks.
+Workspace tests, C API tests, all 53 doctests and validation-report byte comparison passed. The gate is now building and testing no_std mode, followed by documentation and target checks.
