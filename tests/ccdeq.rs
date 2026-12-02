@@ -83,13 +83,6 @@ fn replay_f32() {
     replay::<f32>(include_str!("data/ccdeq_f32.tsv"));
 }
 
-fn same<T: Float>(a: T, b: T) {
-    assert_eq!(a.to_f64().to_bits(), b.to_f64().to_bits());
-}
-fn close<T: Float>(a: T, b: T) {
-    assert!((a - b).abs() <= T::from(64) * T::EPSILON * b.abs());
-}
-
 fn properties<T: Float>() {
     let (s, b, d, r, n, t) = (
         T::from(100),
@@ -99,26 +92,34 @@ fn properties<T: Float>() {
         T::from(25),
         T::from(300),
     );
-    same(
-        signal_to_noise_ccd(s, b, d, r, T::ZERO, n, T::MAX, t).unwrap(),
-        signal_to_noise(s, b, d, r, n, t).unwrap(),
-    );
-    same(
-        exposure_time_ccd(T::from(10), s, b, d, r, T::ZERO, n, T::MAX).unwrap(),
-        exposure_time(T::from(10), s, b, d, r, n).unwrap(),
-    );
-    same(
-        limiting_source_rate_ccd(T::from(10), t, b, d, r, T::ZERO, n, T::MAX).unwrap(),
-        limiting_source_rate(T::from(10), t, b, d, r, n).unwrap(),
-    );
+    for (actual, expected) in [
+        (
+            signal_to_noise_ccd(s, b, d, r, T::ZERO, n, T::MAX, t).unwrap(),
+            signal_to_noise(s, b, d, r, n, t).unwrap(),
+        ),
+        (
+            exposure_time_ccd(T::from(10), s, b, d, r, T::ZERO, n, T::MAX).unwrap(),
+            exposure_time(T::from(10), s, b, d, r, n).unwrap(),
+        ),
+        (
+            limiting_source_rate_ccd(T::from(10), t, b, d, r, T::ZERO, n, T::MAX).unwrap(),
+            limiting_source_rate(T::from(10), t, b, d, r, n).unwrap(),
+        ),
+    ] {
+        assert_eq!(actual.to_f64().to_bits(), expected.to_f64().to_bits());
+    }
     for g in [T::ZERO, T::from(3)] {
         for sky in [n, n * T::from(1000), T::MAX] {
             let ratio = signal_to_noise_ccd(s, b, d, r, g, n, sky, t).unwrap();
-            close(exposure_time_ccd(ratio, s, b, d, r, g, n, sky).unwrap(), t);
-            close(
-                limiting_source_rate_ccd(ratio, t, b, d, r, g, n, sky).unwrap(),
-                s,
-            );
+            for (actual, expected) in [
+                (exposure_time_ccd(ratio, s, b, d, r, g, n, sky).unwrap(), t),
+                (
+                    limiting_source_rate_ccd(ratio, t, b, d, r, g, n, sky).unwrap(),
+                    s,
+                ),
+            ] {
+                assert!((actual - expected).abs() <= T::from(64) * T::EPSILON * expected.abs());
+            }
         }
     }
     assert!(

@@ -7,6 +7,7 @@ import platform
 from importlib import import_module
 from importlib.metadata import version
 from pathlib import Path
+from typing import Any
 
 import numpy as np
 
@@ -17,7 +18,7 @@ ROOT = Path(__file__).resolve().parents[2]
 KINDS = ("signal_to_noise_ccd", "exposure_time_ccd", "limiting_source_rate_ccd")
 
 
-def oracle(kind: str, args: list[mp.mpf]) -> mp.mpf:
+def oracle(kind: str, args: list[Any]) -> Any:
     """Evaluate the defining variance or the positive quadratic root at 60 digits."""
     a, b, c, d, e, f, g, h = args
     if kind == KINDS[0]:
@@ -30,6 +31,89 @@ def oracle(kind: str, args: list[mp.mpf]) -> mp.mpf:
         return (linear + mp.sqrt(linear * linear + 4 * b * b * constant)) / (2 * b * b)
     noise = weight * ((c + d) * b + e * e + f * f)
     return (a * a + mp.sqrt(a**4 + 4 * a * a * noise)) / (2 * b)
+
+
+def cases(kind: str) -> list[tuple[list[float], str]]:
+    """Cover sky sample sizes, zero noise components, and input errors."""
+    rows = []
+    for sky in (25.0, 25e6):
+        for read, digit in ((5.0, 2.0), (5.0, 0.0), (0.0, 2.0), (0.0, 0.0)):
+            args = [100.0, 20.0, 0.01, read, digit, 25.0, sky, 300.0]
+            if kind != KINDS[0]:
+                args = [
+                    10.0,
+                    100.0 if kind == KINDS[1] else 300.0,
+                    20.0,
+                    0.01,
+                    read,
+                    digit,
+                    25.0,
+                    sky,
+                ]
+            rows.append((args, "-"))
+    base = rows[0][0]
+    names = (
+        [
+            "source_rate",
+            "sky_rate",
+            "dark_rate",
+            "read_noise",
+            "digitization_noise",
+            "pixels",
+            "sky_pixels",
+            "exposure",
+        ]
+        if kind == KINDS[0]
+        else [
+            "snr",
+            "source_rate" if kind == KINDS[1] else "exposure",
+            "sky_rate",
+            "dark_rate",
+            "read_noise",
+            "digitization_noise",
+            "pixels",
+            "sky_pixels",
+        ]
+    )
+    for i, name in enumerate(names):
+        invalid = [float("nan"), float("inf"), -1.0]
+        if name in {"snr", "exposure", "pixels", "sky_pixels"} or (
+            name == "source_rate" and kind == KINDS[1]
+        ):
+            invalid.append(0.0)
+        for bad in invalid:
+            args = base.copy()
+            args[i] = bad
+            rows.append((args, "InvalidInput:" + name))
+    args = base.copy()
+    args[5 if kind == KINDS[0] else 6] = float("inf")  # replaced by the target maximum
+    args[6 if kind == KINDS[0] else 7] = 0.5
+    rows.append((args, "NoValue"))
+    return rows
+
+
+def route_x(kind: str, args: list[float]) -> float:
+    """Evaluate independent numpy float64 textbook forms."""
+    # Route X uses numpy float64 textbook forms.
+    a, b, c, d, e, f, g, h = np.array(args, dtype=np.float64)
+    if kind == KINDS[0]:
+        x = float(
+            a * h / np.sqrt(a * h + f * (1 + f / g) * ((b + c) * h + d**2 + e**2))
+        )
+    else:
+        weight = g * (1 + g / h)
+        if kind == KINDS[1]:
+            v = a**2 * (b + weight * (c + d))
+            x = float(
+                (v + np.sqrt(v**2 + 4 * b**2 * a**2 * weight * (e**2 + f**2)))
+                / (2 * b**2)
+            )
+        else:
+            x = float(
+                (a**2 + np.sqrt(a**4 + 4 * a**2 * weight * ((c + d) * b + e**2 + f**2)))
+                / (2 * b)
+            )
+    return x
 
 
 def generate(dtype: type[np.floating], date: str) -> None:
@@ -55,63 +139,7 @@ def generate(dtype: type[np.floating], date: str) -> None:
         "function\tvariant\ta1\ta2\ta3\ta4\ta5\ta6\ta7\ta8\terror\to\tscale\tk\tx",
     ]
     for kind in KINDS:
-        rows = []
-        for sky in (25.0, 25e6):
-            for read, digit in ((5.0, 2.0), (5.0, 0.0), (0.0, 2.0), (0.0, 0.0)):
-                args = [100.0, 20.0, 0.01, read, digit, 25.0, sky, 300.0]
-                if kind != KINDS[0]:
-                    args = [
-                        10.0,
-                        100.0 if kind == KINDS[1] else 300.0,
-                        20.0,
-                        0.01,
-                        read,
-                        digit,
-                        25.0,
-                        sky,
-                    ]
-                rows.append((args, "-"))
-        base = rows[0][0]
-        names = (
-            [
-                "source_rate",
-                "sky_rate",
-                "dark_rate",
-                "read_noise",
-                "digitization_noise",
-                "pixels",
-                "sky_pixels",
-                "exposure",
-            ]
-            if kind == KINDS[0]
-            else [
-                "snr",
-                "source_rate" if kind == KINDS[1] else "exposure",
-                "sky_rate",
-                "dark_rate",
-                "read_noise",
-                "digitization_noise",
-                "pixels",
-                "sky_pixels",
-            ]
-        )
-        for i, name in enumerate(names):
-            invalid = [float("nan"), float("inf"), -1.0]
-            if name in {"snr", "exposure", "pixels", "sky_pixels"} or (
-                name == "source_rate" and kind == KINDS[1]
-            ):
-                invalid.append(0.0)
-            for bad in invalid:
-                args = base.copy()
-                args[i] = bad
-                rows.append((args, "InvalidInput:" + name))
-        args = base.copy()
-        args[5 if kind == KINDS[0] else 6] = float(
-            "inf"
-        )  # replaced by the target maximum
-        args[6 if kind == KINDS[0] else 7] = 0.5
-        rows.append((args, "NoValue"))
-        for inputs, error in rows:
+        for inputs, error in cases(kind):
             if error == "NoValue":
                 inputs[5 if kind == KINDS[0] else 6] = float(np.finfo(dtype).max)
             rounded = [dtype(v) for v in inputs]
@@ -153,32 +181,7 @@ def generate(dtype: type[np.floating], date: str) -> None:
                 scale += abs(
                     arg * (oracle(kind, plus) - oracle(kind, minus)) / (2 * step)
                 )
-            # Route X uses numpy float64 textbook forms.
-            a, b, c, d, e, f, g, h = np.array(args, dtype=np.float64)
-            if kind == KINDS[0]:
-                x = float(
-                    a
-                    * h
-                    / np.sqrt(a * h + f * (1 + f / g) * ((b + c) * h + d**2 + e**2))
-                )
-            else:
-                weight = g * (1 + g / h)
-                if kind == KINDS[1]:
-                    v = a**2 * (b + weight * (c + d))
-                    x = float(
-                        (v + np.sqrt(v**2 + 4 * b**2 * a**2 * weight * (e**2 + f**2)))
-                        / (2 * b**2)
-                    )
-                else:
-                    x = float(
-                        (
-                            a**2
-                            + np.sqrt(
-                                a**4 + 4 * a**2 * weight * ((c + d) * b + e**2 + f**2)
-                            )
-                        )
-                        / (2 * b)
-                    )
+            x = route_x(kind, args)
             x_text = (
                 repr(x) if abs(mp.mpf(x) - result) <= mp.mpf("1e-6") * scale else "-"
             )
