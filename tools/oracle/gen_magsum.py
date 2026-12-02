@@ -45,7 +45,7 @@ def cross(name: str, args: list[float]) -> float:
 
 
 def cases() -> list[tuple[str, list[float]]]:
-    """Valid cases plus domain failures, including invalid later slice elements."""
+    """Return valid cases and domain failures, including invalid later slice elements."""
     groups = [
         [[12], [12, 12], [12] * 4, [-5, 0, 1, 4, 8, 12, 20, 30], [-300, -290], [0, 40]],
         [[0, 1], [21, 4], [-5, 0.01], [10, 100], [0, 1e-20], [25, 1e20]],
@@ -97,7 +97,7 @@ def row(name: str, raw: list[float], dtype: type) -> str:
         keep_x = math.isfinite(x) and abs(mp.mpf(x) - o) <= mp.mpf("1e-6") * scale
         tail = [repr(float(o)), repr(float(scale)), "32", repr(x) if keep_x else "-"]
     fields = [name, "-"] + [repr(a) for a in args] + ["-"] * (8 - len(args))
-    return "\t".join(fields + [error] + tail)
+    return "\t".join([*fields, error, *tail])
 
 
 def main() -> None:
@@ -110,16 +110,17 @@ def main() -> None:
     dest.mkdir(exist_ok=True)
     for dtype, suffix, bits in [(np.float64, "", 52), (np.float32, "_f32", 23)]:
         header = [
-            f"# generator: tools/oracle/gen_magsum.py 1.0; python {platform.python_version()}, "
-            f"mpmath {mp.__version__}, numpy {np.__version__}, scipy {scipy.__version__}; date {date}",
-            f"# type: f{bits + 1 if bits == 23 else 64}; eps = 2^-{bits}; "
-            "route O at 60 digits; inputs rounded to the type (exact float64 round-trip text)",
-            "# route O: |y - o| <= k * eps * scale; scale = |o| + sum_i |a_i do/da_i| "
-            "(central differences of route O, relative step 1e-25); scale 0 requires o exactly",
-            "# route X: |y - x| <= k * eps * scale + |x - o|; "
-            "x farther than 1e-6 scale from o is dropped",
-            "# error: InvalidInput:<name> (first invalid argument) or NoValue; "
-            "magnitude_total uses all present a1..a8 as its slice",
+            (f"# generator: tools/oracle/gen_magsum.py 1.0; python {platform.python_version()}, "
+             f"mpmath {mp.__version__}, numpy {np.__version__}, scipy {scipy.__version__}; "
+             f"date {date}"),
+            (f"# type: f{32 if bits == 23 else 64}; eps = 2^-{bits}; "
+             "route O at 60 digits; inputs rounded to the type (exact float64 round-trip text)"),
+            ("# route O: |y - o| <= k * eps * scale; scale = |o| + sum_i |a_i do/da_i| "
+             "(central differences of route O, relative step 1e-25); scale 0 requires o exactly"),
+            ("# route X: |y - x| <= k * eps * scale + |x - o|; "
+             "x farther than 1e-6 scale from o is dropped"),
+            ("# error: InvalidInput:<name> (first invalid argument) or NoValue; "
+             "magnitude_total uses all present a1..a8 as its slice"),
             "\t".join(["function", "variant"] + [f"a{i}" for i in range(1, 9)]
                       + ["error", "o", "scale", "k", "x"]),
         ]

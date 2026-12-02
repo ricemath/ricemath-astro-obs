@@ -346,7 +346,7 @@ pub fn magnitude_total<T: Float>(magnitudes: &[T]) -> Result<T, Error> {
         if !skipped && m == lo {
             skipped = true;
         } else {
-            sum += (-(c * (m - lo))).exp();
+            sum = sum + (-(c * (m - lo))).exp();
         }
     }
     value(lo - g * T::LOG10_E * sum.ln_1p())

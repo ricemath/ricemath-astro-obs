@@ -1,5 +1,5 @@
 # generator: tools/oracle/gen_magsum.py 1.0; python 3.14.4, mpmath 1.4.1, numpy 2.5.5, scipy 1.18.1; date 2026-12-01
-# type: f24; eps = 2^-23; route O at 60 digits; inputs rounded to the type (exact float64 round-trip text)
+# type: f32; eps = 2^-23; route O at 60 digits; inputs rounded to the type (exact float64 round-trip text)
 # route O: |y - o| <= k * eps * scale; scale = |o| + sum_i |a_i do/da_i| (central differences of route O, relative step 1e-25); scale 0 requires o exactly
 # route X: |y - x| <= k * eps * scale + |x - o|; x farther than 1e-6 scale from o is dropped
 # error: InvalidInput:<name> (first invalid argument) or NoValue; magnitude_total uses all present a1..a8 as its slice
