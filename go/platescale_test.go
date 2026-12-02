@@ -53,7 +53,7 @@ func TestPlateScaleRefractionReplayAndLimits(t *testing.T) {
 			checkInvalid(t, err, "radius_ratio")
 		}
 	}
-	_, err := RefractionShellFromTrue(0.5, 1, math.MaxFloat64)
+	_, err = RefractionShellFromTrue(0.5, 1, math.MaxFloat64)
 	checkInvalid(t, err, "radius_ratio")
 	z := math.Pi / 2
 	r := must(RefractionShellFromTrue(z, 1.3, 800))
