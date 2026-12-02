@@ -33,23 +33,15 @@ fn check_values<T: Float>(got: T, cells: [&str; 4], line: &str) -> bool {
 
 fn properties<T: Float>() {
     let g = T::from(5) * T::HALF;
-    for m in [
-        -T::from(300),
-        -T::from(5),
-        T::ZERO,
-        T::from(12),
-        T::from(300),
-    ] {
-        assert_eq!(
-            magnitude_total(&[m]).unwrap().to_f64().to_bits(),
-            m.to_f64().to_bits()
-        );
+    for m in [0, 5, 12, 300]
+        .map(T::from)
+        .into_iter()
+        .flat_map(|m| [-m, m])
+    {
+        assert_eq!(bits(magnitude_total(&[m]).unwrap()), bits(m));
         for n in [m - T::from(40), m, m + T::from(40)] {
             let got = magnitude_total(&[m, n]).unwrap();
-            assert_eq!(
-                got.to_f64().to_bits(),
-                magnitude_sum(m, n).unwrap().to_f64().to_bits()
-            );
+            assert_eq!(bits(got), bits(magnitude_sum(m, n).unwrap()));
         }
         for n in [1_u16, 2, 4, 8] {
             let input = vec![m; usize::from(n)];
@@ -89,29 +81,16 @@ fn replay<T: Float + FromStr>(text: &str) {
     let mut counts = [(0, 0, 0); 4];
     for line in lines {
         let fields: Vec<_> = line.split('\t').collect();
-        let [
-            name,
-            variant,
-            a1,
-            a2,
-            a3,
-            a4,
-            a5,
-            a6,
-            a7,
-            a8,
-            error,
-            o,
-            scale,
-            k,
-            x,
-        ] = fields.as_slice()
-        else {
-            panic!("bad row: {line}");
+        let (inputs, outputs) = fields.split_at(10);
+        let [name, variant, arguments @ ..] = inputs else {
+            panic!("bad row: {line}")
+        };
+        let [error, o, scale, k, x] = outputs else {
+            panic!("bad row: {line}")
         };
         assert_eq!(*variant, "-");
-        let args: Vec<T> = [a1, a2, a3, a4, a5, a6, a7, a8]
-            .into_iter()
+        let args: Vec<T> = arguments
+            .iter()
             .filter(|a| **a != "-")
             .map(|a| a.parse().ok().unwrap())
             .collect();
@@ -134,10 +113,7 @@ fn replay<T: Float + FromStr>(text: &str) {
             _ => panic!("unknown fixture function or wrong arity"),
         };
         if let Some(want) = error.strip_prefix("InvalidInput:") {
-            assert!(
-                matches!(got, Err(Error::InvalidInput {name, ..}) if name == want),
-                "{line}: {got:?}"
-            );
+            assert_invalid(got, want);
             count.1 += 1;
             continue;
         }
@@ -166,39 +142,27 @@ fn replay_f32() {
     replay::<f32>(include_str!("data/magsum_f32.tsv"));
 }
 
+fn bits<T: Float>(value: T) -> u64 {
+    value.to_f64().to_bits()
+}
+
+fn assert_invalid<T: Float>(got: Result<T, Error>, want: &str) {
+    assert!(
+        matches!(got, Err(Error::InvalidInput {name, ..}) if name == want),
+        "{got:?}"
+    );
+}
+
 #[test]
 fn extremes_and_validation_order() {
     for bad in [f64::NAN, f64::INFINITY, f64::NEG_INFINITY] {
-        assert!(matches!(
-            magnitude_total(&[0.0, bad]),
-            Err(Error::InvalidInput {
-                name: "magnitudes",
-                ..
-            })
-        ));
-        assert!(matches!(
-            surface_brightness(bad, 0.0),
-            Err(Error::InvalidInput {
-                name: "magnitude",
-                ..
-            })
-        ));
-        assert!(matches!(
-            apparent_magnitude(bad, 0.0),
-            Err(Error::InvalidInput {
-                name: "absolute",
-                ..
-            })
-        ));
+        assert_invalid(magnitude_total(&[0.0, bad]), "magnitudes");
+        assert_invalid(surface_brightness(bad, 0.0), "magnitude");
+        assert_invalid(apparent_magnitude(bad, 0.0), "absolute");
     }
-    assert_eq!(
-        magnitude_total(&[-f64::MAX, f64::MAX]).unwrap().to_bits(),
-        (-f64::MAX).to_bits()
-    );
-    assert_eq!(
-        magnitude_total(&[f64::MAX, -f64::MAX]).unwrap().to_bits(),
-        (-f64::MAX).to_bits()
-    );
+    for input in [[-f64::MAX, f64::MAX], [f64::MAX, -f64::MAX]] {
+        assert_eq!(bits(magnitude_total(&input).unwrap()), bits(-f64::MAX));
+    }
     assert!(matches!(
         magnitude_error_from_snr(f64::from_bits(1)),
         Err(Error::NoValue { .. })
