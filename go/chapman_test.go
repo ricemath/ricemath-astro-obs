@@ -10,12 +10,14 @@ func TestAirmassExponentialReplay(t *testing.T) {
 	chapmanReplay[float64](t)
 	chapmanReplay[float32](t)
 }
+
 func chapmanReplay[T Float](t *testing.T) {
 	t.Helper()
 	r, err := replay2("airmass_exponential", AirmassExponential[T])
 	t.Logf("Chapman %T: %+v", T(0), r)
 	reject(t, err != nil || r.Rows != 46 || r.ErrorRows != 7, "%v: %+v", err, r)
 }
+
 func TestAirmassExponentialProperties(t *testing.T) {
 	for _, r := range []float64{0.01, 758, 1e6} {
 		reject(t, must(AirmassExponential(0.0, r)) != 1, "zenith r=%g", r)
@@ -39,24 +41,34 @@ func TestAirmassExponentialProperties(t *testing.T) {
 		reject(t, math.Abs(narrow-wide) > 16*float64(epsilon[float32]())*wide, "f32 agreement z=%g", z)
 	}
 }
+
 func TestAirmassExponentialInputErrors(t *testing.T) {
 	chapmanErrors[float64](t)
 	chapmanErrors[float32](t)
 }
+
 func chapmanErrors[T Float](t *testing.T) {
 	t.Helper()
 	nan, inf := T(math.NaN()), T(math.Inf(1))
+	limit := math.MaxFloat64
+	if is32[T]() {
+		limit = math.MaxFloat32
+	}
+	largest := T(limit)
 	for _, c := range []struct {
 		z, r T
 		name string
 	}{
-		{0, 0, "radius_ratio"}, {0, -1, "radius_ratio"}, {0, nan, "radius_ratio"},
-		{0, inf, "radius_ratio"}, {0, T(1e38) * 4, "radius_ratio"},
-		{-1, 0, "zenith"}, {nan, nan, "zenith"}, {inf, 1, "zenith"}, {2, 1, "zenith"},
+		{0, 0, "radius_ratio"},
+		{0, -1, "radius_ratio"},
+		{0, nan, "radius_ratio"},
+		{0, inf, "radius_ratio"},
+		{0, largest, "radius_ratio"},
+		{-1, 0, "zenith"},
+		{nan, nan, "zenith"},
+		{inf, 1, "zenith"},
+		{2, 1, "zenith"},
 	} {
-		if isFinite(c.r) && c.r > 0 && !is32[T]() {
-			continue
-		}
 		_, err := AirmassExponential(c.z, c.r)
 		var invalid *InvalidInputError
 		reject(t, !errors.As(err, &invalid) || invalid.Name != c.name, "%T (%g,%g): %v", T(0), c.z, c.r, err)

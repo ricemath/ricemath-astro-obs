@@ -9,7 +9,7 @@ func ObservedMagnitude[T Float](magnitude T, coefficient T, airmass T) (T, error
 	if err := checkMagnitude(magnitude, coefficient, airmass); err != nil {
 		return 0, err
 	}
-	return value(T(coefficient*airmass) + magnitude)
+	return value(magnitude + T(coefficient*airmass))
 }
 
 // ExtraAtmosphericMagnitude returns m - k X in magnitudes; coefficient is mag
@@ -21,6 +21,7 @@ func ExtraAtmosphericMagnitude[T Float](magnitude T, coefficient T, airmass T) (
 	}
 	return value(magnitude - T(coefficient*airmass))
 }
+
 func checkMagnitude[T Float](magnitude, coefficient, airmass T) error {
 	if err := checkFinite("magnitude", magnitude); err != nil {
 		return err
@@ -30,6 +31,7 @@ func checkMagnitude[T Float](magnitude, coefficient, airmass T) error {
 	}
 	return checkTau("airmass", airmass)
 }
+
 func checkTau[T Float](name string, v T) error {
 	if err := checkFinite(name, v); err != nil {
 		return err
@@ -104,8 +106,8 @@ func LangleyFit[T Float](airmass []T, magnitude []T) (LineFit[T], error) {
 	var sxx, sxy T
 	for i, x := range airmass {
 		dx := x - mx
-		sxx = T(dx*dx) + sxx
-		sxy = T(dx*(magnitude[i]-my)) + sxy
+		sxx = sxx + T(dx*dx)
+		sxy = sxy + T(dx*(magnitude[i]-my))
 	}
 	if !varying || sxx <= 0 {
 		return LineFit[T]{}, &NoValueError{Reason: "airmass must have nonzero centered variance"}
