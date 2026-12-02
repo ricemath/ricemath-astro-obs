@@ -212,7 +212,7 @@ func magnitudeValidation[T Float](t *testing.T) {
 		{ApparentMagnitude[T], "absolute"},
 	} {
 		for _, bad := range []T{nan, inf, -inf} {
-			_, err := tc.call(bad, -1)
+			_, err := tc.call(bad, inf)
 			checkInvalid(t, err, tc.name)
 		}
 	}
