@@ -125,6 +125,12 @@ Route X checks available numpy/scipy float64 values; route P tests inverses, lim
 The report's `worst` is abs(result − oracle) / (eps × condition scale), not relative error; each fixture supplies its own bound, and zero-scale cases must match exactly.
 These measurements cover the committed fixtures; no comparison with an independent astronomy package or speed measurement is recorded in [PLAN.md](PLAN.md).
 
+## C library
+
+The C library exposes the 39 functions in f64 and f32 with the bits of the Rust result.
+`unsafe` is used only at the C boundary; the library is not published.
+See [the C API guide](docs/c-api.md) for build, link and call instructions.
+
 ## Citations and licence
 
 The specs ([airmass](spec/airmass.yaml), [Chapman](spec/chapman.yaml), [refraction](spec/refraction.yaml), [extinction](spec/extinction.yaml), [magnitude](spec/magnitude.yaml), [flux density](spec/fluxdensity.yaml), [SNR](spec/snr.yaml), [plate scale](spec/platescale.yaml), [horizon](spec/horizon.yaml)), the [provenance record](PROVENANCE.md) and [NOTICE](NOTICE) record these sources:
