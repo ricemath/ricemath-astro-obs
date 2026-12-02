@@ -7,3 +7,5 @@ The tests failed with missing magnitude symbols as required. Implemented all twe
 All Rust property-test ports fit within the row limit; strengthened validation tests so both arguments are invalid. The gate is progressing through Rust and C checks.
 Focused race tests passed: 111 float64 and 109 float32 base rows, plus 50 extension rows per type; all properties and extremes passed. No property-test ports were omitted.
 Rust, no_std, documentation and C gate stages passed. The exact requested focused race-test selection also passes; awaiting Go lint, full tests and cross-build stages.
+The gate stopped because staticcheck tried to write its cache outside the writable sandbox. Rerunning the unchanged gate with temporary XDG and golangci-lint cache locations.
+Verified the diff against the dependency head: the two Go files and required worker record are new; the AGENTS.md line-cap adjustment predates this work and was not edited.
