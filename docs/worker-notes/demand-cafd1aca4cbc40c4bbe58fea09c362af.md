@@ -7,3 +7,5 @@ Geometry property tests pass; wrote independent chain-rule O, numerical differen
 Generated both fixture files; all five focused tests pass, including every O/X row and singular/invalid cases. Starting full gate.
 Gate caught test-parser complexity and generator lint issues; simplified the assertion and bound the numerical derivative with partial. Re-running lint and gate.
 Ruff is clean. Split numeric fixture checks into a helper to satisfy the cognitive-complexity limit without lint exceptions; full gate is running again.
+Workspace tests and validation report passed; no_std tests are passing. Diff is limited to six row files plus the required worker note (258 implementation/spec/generator lines).
+Complete: tools/gate.sh ended GATE GREEN, including workspace/no_std tests, docs, unchanged validation report, and microcontroller build. Both rates, generator, fixtures, spec, and tests are ready.
