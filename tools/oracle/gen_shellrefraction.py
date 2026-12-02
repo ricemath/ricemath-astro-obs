@@ -8,6 +8,7 @@ import math
 import pathlib
 import platform
 import sys
+from collections.abc import Callable
 from functools import partial
 from itertools import pairwise
 
@@ -24,29 +25,29 @@ def oracle(name: str, z: mp.mpf, n: mp.mpf, r: mp.mpf) -> mp.mpf:
     """Route O inverse: high-precision bisection of the defining angles."""
     if name == NAMES[0]:
         return gen.fm.o_refraction_from_apparent(mp.asin(mp.sin(z) * r / (r + 1)), n)
-    return inverse(partial(oracle, NAMES[0]), z, n, r, mp.mpf(0), 220)
+    return inverse(partial(oracle, NAMES[0], n=n, r=r), z, mp.mpf(0), 220)
 
 
-def inverse(forward, z, n, r, zero, steps):
+def inverse(forward: Callable, z: mp.mpf, zero: mp.mpf, steps: int) -> mp.mpf:
     """Bisect a forward route independently of the Rust implementation."""
     lo, hi = zero, z
     for _ in range(steps):
         mid = (lo + hi) / 2
         try:
-            value = mid + forward(mid, n, r)
+            value = mid + forward(mid)
         except gen.fm.NoValueError:
             value = math.inf
         if value <= z:
             lo = mid
         else:
             hi = mid
-    return forward(lo, n, r)
+    return forward(lo)
 
 
 def vector_value(name: str, z: float, n: float, r: float) -> float:
     """Route X: independent vector sphere hit and Snell, bisected for inverse rows."""
     if name == NAMES[1]:
-        return inverse(partial(vector_value, NAMES[0]), z, n, r, 0.0, 80)
+        return inverse(partial(vector_value, NAMES[0], n=n, r=r), z, 0.0, 80)
     ray = np.array([np.sin(z), np.cos(z)], dtype=np.float64)
     distance = (2 * r + 1) / (np.sqrt((r * ray[1]) ** 2 + 2 * r + 1) + r * ray[1])
     normal = (np.array([0.0, r]) + distance * ray) / (r + 1)
@@ -113,7 +114,7 @@ class Generator(gen.Gen):
     """Reuse the standard row pipeline with the independent shell vector route."""
 
     @staticmethod
-    def x_values(fn, a):
+    def x_values(fn: gen.Fn, a: list[float]) -> dict:
         """Compute route X without the library under test."""
         return {"-": vector_value(fn.name, *a)}
 
