@@ -24,18 +24,18 @@ static void check(int ok, const char *text)
 #define FUNCTION(name, suffix) FUNCTION_(name, suffix)
 
 /* Initialize each result so a success that forgets to write it also fails. */
-#define OK(T, S, name, ...) do { \
+#define OK(T, S, name, ...) { \
     out = (T) NAN; \
     CHECK(FUNCTION(name, S)(__VA_ARGS__, &out, NULL) == 0); \
     CHECK(isfinite(out)); \
-} while (0)
-#define ERROR(T, S, code, name, ...) do { \
+}
+#define ERROR(T, S, code, name, ...) { \
     out = (T) -12345; \
     CHECK(FUNCTION(name, S)(__VA_ARGS__, &out, NULL) == (code)); \
     BETWEEN(out, (T) -12345, (T) -12345); \
-} while (0)
+}
 
-#define VALID(T, S) do { \
+#define VALID(T, S) { \
     T out; \
     OK(T, S, airmass_plane_parallel, (T) 0); \
     BETWEEN(out, (T) 1, (T) 1); \
@@ -80,9 +80,9 @@ static void check(int ok, const char *text)
     OK(T, S, zenith_distance, (T) 0.3, (T) 0.5, (T) 0.7); \
     OK(T, S, parallactic_angle, (T) 0.3, (T) 0.5, (T) 0.7); \
     OK(T, S, hour_angle_at_zenith_distance, (T) 0.3, (T) 0.5, (T) 0.7); \
-} while (0)
+}
 
-#define SCALAR_ERRORS(T, S) do { \
+#define SCALAR_ERRORS(T, S) { \
     T out; \
     ERROR(T, S, 257, airmass_plane_parallel, (T) -1); \
     ERROR(T, S, 513, airmass_spherical, (T) 0.5, (T) 0); \
@@ -95,15 +95,15 @@ static void check(int ok, const char *text)
     CHECK(FUNCTION(airmass_spherical, S)((T) 0, (T) 758, NULL, NULL) == 771); \
     CHECK(FUNCTION(zenith_distance, S)((T) 0.3, (T) 0.5, (T) 0.7, NULL, NULL) == 1027); \
     CHECK(FUNCTION(signal_to_noise, S)((T) 4, (T) 0, (T) 0, (T) 0, (T) 1, (T) 1, NULL, NULL) == 1795); \
-} while (0)
+}
 
-#define FIT_ERROR(S, code, a, al, m, ml) do { \
+#define FIT_ERROR(S, code, a, al, m, ml) { \
     CHECK(FUNCTION(langley_fit, S)(a, al, m, ml, &line, NULL) == (code)); \
     BETWEEN(line.slope, -12345, -12345); \
     BETWEEN(line.intercept, -23456, -23456); \
-} while (0)
+}
 
-#define FIT(T, S, L) do { \
+#define FIT(T, S, L) { \
     const T airmass[] = {(T) 1, (T) 2}; \
     const T magnitude[] = {(T) 12.5, (T) 13, (T) 13.5}; \
     const T constant[] = {(T) 1.5, (T) 1.5}; \
@@ -120,7 +120,7 @@ static void check(int ok, const char *text)
     FIT_ERROR(S, 771, airmass, 2, NULL, 2); \
     CHECK(FUNCTION(langley_fit, S)(airmass, 2, magnitude, 2, NULL, NULL) == 1283); \
     CHECK(FUNCTION(langley_fit, S)(NULL, 0, NULL, 0, NULL, NULL) == 259); \
-} while (0)
+}
 
 static void valid_f64(void) { VALID(double, ); }
 static void valid_f32(void) { VALID(float, _f32); }
