@@ -41,7 +41,9 @@ func TestFluxDensityFromAbFluxDensityFromStPairsAreInverse(t *testing.T) {
 			back := must(pair.flux(must(pair.magnitude(f))))
 			reject(t, math.Abs(back-f) > 32*epsilon[float64]()*f, "%s f=%g: %g", pair.name, f, back)
 			m, m10 := must(pair.magnitude(f)), must(pair.magnitude(f*10))
-			reject(t, math.Abs(m-m10-2.5) > 16*epsilon[float64](), "%s tenfold f=%g: %g %g", pair.name, f, m, m10)
+			// Bound the subtraction by the magnitudes: Go Log10 can differ from Rust libm.
+			bound := 16 * epsilon[float64]() * math.Max(1, math.Max(math.Abs(m), math.Abs(m10)))
+			reject(t, math.Abs(m-m10-2.5) > bound, "%s tenfold f=%g: %g %g", pair.name, f, m, m10)
 		}
 	}
 	for _, f := range []float64{-2e-16, -0.5, 0, 1e-6, 1, 3631} {
