@@ -3,3 +3,4 @@ Start with failing Rust tests, then add the chain-rule implementation and indepe
 Keep edits within the authorized row files plus this required progress note.
 Run the focused tests and the repository gate; report any validation limits.
 Initial horizonrate test failed with unresolved imports as intended; added both chain-rule functions with checked inputs and documented singularities.
+Geometry property tests pass; wrote independent chain-rule O, numerical differentiation X, and typed mirror generator, now generating both fixture types.
