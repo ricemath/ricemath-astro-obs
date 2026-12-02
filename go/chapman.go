@@ -38,10 +38,12 @@ func chapmanQuadrature[T Float](ray chapmanRay[T]) T {
 	}
 	return sum
 }
+
 func chapmanSides[T Float](sum T, stride int, spacing T, ray chapmanRay[T]) T {
 	sum = chapmanExtend(sum, stride, 1, spacing, ray)
 	return chapmanExtend(sum, stride, -1, spacing, ray)
 }
+
 func chapmanExtend[T Float](sum T, stride int, sign, spacing T, ray chapmanRay[T]) T {
 	hundred := T(100)
 	e4 := hundred * hundred
@@ -60,6 +62,7 @@ func chapmanExtend[T Float](sum T, stride int, sign, spacing T, ray chapmanRay[T
 	}
 	return sum
 }
+
 func chapmanIntegrand[T Float](u T, ray chapmanRay[T]) T {
 	halfPi := T(math.Pi / 2)
 	sh, ch := sinh(u), cosh(u)
@@ -70,7 +73,7 @@ func chapmanIntegrand[T Float](u T, ray chapmanRay[T]) T {
 	if !isFinite(s) {
 		return 0
 	}
-	root := hypot(T(s*ray.c)+ray.r, s*ray.sinFactor)
+	root := hypot(ray.r+T(s*ray.c), s*ray.sinFactor)
 	height := s * (s + T(2*ray.r*ray.c)) / (root + ray.r)
 	y := exp(-height) * (s * halfPi * ch)
 	if isFinite(y) {

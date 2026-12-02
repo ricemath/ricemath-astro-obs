@@ -13,6 +13,7 @@ func TestObservedMagnitudeExtinctionReplay(t *testing.T) {
 	extinctionReplay[float64](t, 30)
 	extinctionReplay[float32](t, 29)
 }
+
 func extinctionReplay[T Float](t *testing.T, transmissionRows int) {
 	t.Helper()
 	check := func(name string, r replayReport, err error, rows, errorRows int) {
@@ -33,10 +34,12 @@ func extinctionReplay[T Float](t *testing.T, transmissionRows int) {
 	r, e = replayFit("langley_fit", LangleyFit[T])
 	check("fit", r, e, 16, 4)
 }
+
 func TestOpticalDepthPowerLawAngstromExponentReplay(t *testing.T) {
 	waveReplay[float64](t)
 	waveReplay[float32](t)
 }
+
 func waveReplay[T Float](t *testing.T) {
 	t.Helper()
 	file, bits := "wavelaw.tsv", 64
@@ -91,10 +94,12 @@ func waveReplay[T Float](t *testing.T) {
 	}
 	reject(t, total != 74 || len(reports) != 3, "wave rows=%d functions=%d", total, len(reports))
 }
+
 func TestObservedMagnitudeLangleyFitRouteP(t *testing.T) {
 	extinctionProperties[float64](t)
 	extinctionProperties[float32](t)
 }
+
 func extinctionProperties[T Float](t *testing.T) {
 	t.Helper()
 	eps := epsilon[T]()
@@ -133,8 +138,12 @@ func extinctionProperties[T Float](t *testing.T) {
 		x, y []T
 		name string
 	}{
-		{x[:3], y[:2], "magnitude"}, {x[:1], y[:1], "airmass"}, {nil, []T{1}, "magnitude"}, {nil, nil, "airmass"},
-		{[]T{1, nan}, []T{nan, 1}, "airmass"}, {x[:2], []T{nan, 1}, "magnitude"},
+		{x[:3], y[:2], "magnitude"},
+		{x[:1], y[:1], "airmass"},
+		{nil, []T{1}, "magnitude"},
+		{nil, nil, "airmass"},
+		{[]T{1, nan}, []T{nan, 1}, "airmass"},
+		{x[:2], []T{nan, 1}, "magnitude"},
 	} {
 		_, err := LangleyFit(c.x, c.y)
 		checkInvalid(t, err, c.name)
@@ -144,6 +153,7 @@ func extinctionProperties[T Float](t *testing.T) {
 		reject(t, !errors.Is(err, ErrNoValue), "constant fit: %v", err)
 	}
 }
+
 func mustFit[T Float](t *testing.T, x, y []T) LineFit[T] {
 	t.Helper()
 	line, err := LangleyFit(x, y)
@@ -152,11 +162,13 @@ func mustFit[T Float](t *testing.T, x, y []T) LineFit[T] {
 	}
 	return line
 }
+
 func checkInvalid(t *testing.T, err error, name string) {
 	t.Helper()
 	var invalid *InvalidInputError
 	reject(t, !errors.As(err, &invalid) || invalid.Name != name, "want %s: %v", name, err)
 }
+
 func TestObservedMagnitudeBoundaryAndResultChecks(t *testing.T) {
 	reject(t, must(Transmission(math.MaxFloat64, math.MaxFloat64)) != 0 || must(Transmission(float32(0), float32(math.MaxFloat32))) != 1, "transmission limits")
 	reject(t, must(ObservedMagnitude(12.0, -0.5, 2.0)) != 11, "negative coefficient")
@@ -172,10 +184,12 @@ func TestObservedMagnitudeBoundaryAndResultChecks(t *testing.T) {
 	k := must(ExtinctionFromOpticalDepth(tau))
 	reject(t, abs(must(OpticalDepthFromExtinction(k))-tau) > 4*epsilon[float64](), "negative depth")
 }
+
 func TestOpticalDepthPowerLawProperties(t *testing.T) {
 	waveProperties[float64](t)
 	waveProperties[float32](t)
 }
+
 func waveProperties[T Float](t *testing.T) {
 	t.Helper()
 	eps := epsilon[T]()
