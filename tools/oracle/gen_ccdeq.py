@@ -1,196 +1,85 @@
-"""Generate independent CCD references; never import or invoke the Rust implementation."""
+"""Generate CCD references using the shared oracle, condition scale and fixture writer."""
 
 from __future__ import annotations
 
 import argparse
-import platform
+import sys
+from functools import partial
 from importlib import import_module
-from importlib.metadata import version
 from pathlib import Path
-from typing import Any, TypeAlias
+from typing import Any
 
 import numpy as np
 
-# The optional oracle package has no type stubs in the gate environment.
-mp = import_module("mpmath")
-MPFloat: TypeAlias = Any
-
-ROOT = Path(__file__).resolve().parents[2]
-KINDS = ("signal_to_noise_ccd", "exposure_time_ccd", "limiting_source_rate_ccd")
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+gen = import_module("gen_fixtures")
+fm, mp = gen.fm, gen.mp
+KINDS = ("signal_to_noise", "exposure_time", "limiting_source_rate")
 
 
-def oracle(kind: str, args: list[MPFloat]) -> MPFloat:
-    """Evaluate the defining variance or the positive quadratic root at 60 digits."""
-    a, b, c, d, e, f, g, h = args
+def reduced(kind: str, args: tuple, root: Any) -> tuple:
+    """Combine sky-estimate and digitization variance in the oracle's scalar type."""
     if kind == KINDS[0]:
-        variance = a * h + (f + f * f / g) * ((b + c) * h + d * d + e * e)
-        return a * h / mp.sqrt(variance)
-    weight = g + g * g / h
-    if kind == KINDS[1]:
-        linear = a * a * (b + weight * (c + d))
-        constant = a * a * weight * (e * e + f * f)
-        return (linear + mp.sqrt(linear * linear + 4 * b * b * constant)) / (2 * b * b)
-    noise = weight * ((c + d) * b + e * e + f * f)
-    return (a * a + mp.sqrt(a**4 + 4 * a * a * noise)) / (2 * b)
+        source, sky, dark, read, digit, pixels, sample, time = args
+        return source, sky, dark, root(read**2 + digit**2), pixels * (1 + pixels / sample), time
+    ratio, fixed, sky, dark, read, digit, pixels, sample = args
+    return ratio, fixed, sky, dark, root(read**2 + digit**2), pixels * (1 + pixels / sample)
 
 
-def cases(kind: str) -> list[tuple[list[float], str]]:
-    """Cover sky sample sizes, zero noise components, and input errors."""
-    rows = []
-    for sky in (25.0, 25e6):
-        for read, digit in ((5.0, 2.0), (5.0, 0.0), (0.0, 2.0), (0.0, 0.0)):
-            args = [100.0, 20.0, 0.01, read, digit, 25.0, sky, 300.0]
-            if kind != KINDS[0]:
-                args = [
-                    10.0,
-                    100.0 if kind == KINDS[1] else 300.0,
-                    20.0,
-                    0.01,
-                    read,
-                    digit,
-                    25.0,
-                    sky,
-                ]
-            rows.append((args, "-"))
-    base = rows[0][0]
-    names = (
-        [
-            "source_rate",
-            "sky_rate",
-            "dark_rate",
-            "read_noise",
-            "digitization_noise",
-            "pixels",
-            "sky_pixels",
-            "exposure",
-        ]
-        if kind == KINDS[0]
-        else [
-            "snr",
-            "source_rate" if kind == KINDS[1] else "exposure",
-            "sky_rate",
-            "dark_rate",
-            "read_noise",
-            "digitization_noise",
-            "pixels",
-            "sky_pixels",
-        ]
-    )
-    for i, name in enumerate(names):
-        invalid = [float("nan"), float("inf"), -1.0]
-        if name in {"snr", "exposure", "pixels", "sky_pixels"} or (
-            name == "source_rate" and kind == KINDS[1]
-        ):
-            invalid.append(0.0)
-        for bad in invalid:
-            args = base.copy()
-            args[i] = bad
-            rows.append((args, "InvalidInput:" + name))
-    args = base.copy()
-    args[5 if kind == KINDS[0] else 6] = float("inf")  # replaced by the target maximum
-    args[6 if kind == KINDS[0] else 7] = 0.5
-    rows.append((args, "NoValue"))
-    return rows
+def oracle(kind: str, route: str, *args: Any) -> Any:
+    """Reuse quadratic roots (O), forward bisection (S), or numpy textbook forms (X)."""
+    if route == "x":
+        return fm.x_value(kind, reduced(kind, tuple(np.float64(v) for v in args), np.sqrt))
+    return getattr(fm, route + "_" + kind)(*reduced(kind, args, mp.sqrt))
 
 
-def route_x(kind: str, args: list[float]) -> float:
-    """Evaluate independent numpy float64 textbook forms."""
-    # Route X uses numpy float64 textbook forms.
-    a, b, c, d, e, f, g, h = np.array(args, dtype=np.float64)
-    if kind == KINDS[0]:
-        x = float(
-            a * h / np.sqrt(a * h + f * (1 + f / g) * ((b + c) * h + d**2 + e**2))
-        )
-    else:
-        weight = g * (1 + g / h)
-        if kind == KINDS[1]:
-            v = a**2 * (b + weight * (c + d))
-            x = float(
-                (v + np.sqrt(v**2 + 4 * b**2 * a**2 * weight * (e**2 + f**2)))
-                / (2 * b**2)
-            )
-        else:
-            x = float(
-                (a**2 + np.sqrt(a**4 + 4 * a**2 * weight * ((c + d) * b + e**2 + f**2)))
-                / (2 * b)
-            )
-    return x
+class Generator(gen.Gen):
+    """Extend the shared fixture writer with the CCD route X dispatch."""
+
+    @staticmethod
+    def x_values(fn: Any, args: list[float]) -> dict:
+        """Return the scalar numpy route for the corresponding original function."""
+        return {"-": oracle(fn.name.removesuffix("_ccd"), "x", *args)}
 
 
 def generate(dtype: type[np.floating], date: str) -> None:
-    """Write rounded inputs, condition-scaled bounds, errors and the independent X route."""
-    bits = 64 if dtype == np.float64 else 32
-    header = [
-        (
-            f"# generator: tools/oracle/gen_ccdeq.py 1.0; python {platform.python_version()}, "
-            f"mpmath {mp.__version__}, numpy {np.__version__}, "
-            f"scipy {version('scipy')}; date {date}"
-        ),
-        (
-            f"# type: f{bits}; eps = 2^-{52 if bits == 64 else 23}; route O at 60 digits; "
-            "inputs rounded to the type (shortest round-trip text)"
-        ),
-        (
-            "# route O: |y - o| <= k * eps * scale; scale = |o| + sum_i |a_i do/da_i| "
-            "(central differences of route O, relative step 1e-25); scale 0 requires exact o"
-        ),
-        "# route X: |y - x| <= k * eps * scale + |x - o|; x farther than 1e-6 scale is dropped",
-        "# route S: inverse quadratic roots checked by independent bisection at 60 digits",
-        "# error: InvalidInput:<name> (first invalid argument) or NoValue",
-        "function\tvariant\ta1\ta2\ta3\ta4\ta5\ta6\ta7\ta8\terror\to\tscale\tk\tx",
-    ]
+    """Generate value, invalid-input and effective-pixel overflow rows for one type."""
+    typ = gen.Typ(dtype)
+    output = Generator(typ)
     for kind in KINDS:
-        for inputs, error in cases(kind):
-            if error == "NoValue":
-                inputs[5 if kind == KINDS[0] else 6] = float(np.finfo(dtype).max)
-            rounded = [dtype(v) for v in inputs]
-            args = [float(v) for v in rounded]
-            fields = [kind, "-", *(str(v) for v in rounded), error]
-            if error != "-":
-                header.append("\t".join([*fields, "-", "-", "-", "-"]))
-                continue
-            precise = [mp.mpf(v) for v in args]
-            result = oracle(kind, precise)
-            # Independently bisect the defining forward relation for each inverse.
-            if kind != KINDS[0]:
-                wanted, fixed, sky, dark, read, digit, pixels, sky_pixels = precise
-                lo, hi = mp.mpf(0), max(mp.mpf(1), result * 2)
-                for _ in range(220):
-                    mid = (lo + hi) / 2
-                    source, time = (fixed, mid) if kind == KINDS[1] else (mid, fixed)
-                    signal = source * time
-                    variance = signal + pixels * (
-                        (sky + dark) * time + read**2 + digit**2
-                    )
-                    variance += (
-                        pixels**2
-                        / sky_pixels
-                        * ((sky + dark) * time + read**2 + digit**2)
-                    )
-                    if signal**2 < wanted**2 * variance:
-                        lo = mid
-                    else:
-                        hi = mid
-                assert abs((lo + hi) / 2 - result) <= mp.mpf("1e-55") * result
-            scale = abs(result)
-            for i, arg in enumerate(precise):
-                if not arg:
-                    continue
-                step = abs(arg) * mp.mpf("1e-25")
-                plus, minus = precise.copy(), precise.copy()
-                plus[i], minus[i] = arg + step, arg - step
-                scale += abs(
-                    arg * (oracle(kind, plus) - oracle(kind, minus)) / (2 * step)
-                )
-            x = route_x(kind, args)
-            x_text = (
-                repr(x) if abs(mp.mpf(x) - result) <= mp.mpf("1e-6") * scale else "-"
-            )
-            output = [*fields, repr(float(result)), repr(float(scale)), "32", x_text]
-            header.append("\t".join(output))
-    path = ROOT / "tests" / "data" / ("ccdeq.tsv" if bits == 64 else "ccdeq_f32.tsv")
-    path.parent.mkdir(parents=True, exist_ok=True)
-    path.write_text("\n".join(header) + "\n", encoding="utf-8")
+        names = "sky_rate dark_rate read_noise digitization_noise pixels sky_pixels".split()
+        names = (["source_rate", *names, "exposure"] if kind == KINDS[0] else
+                 ["snr", "source_rate" if kind == KINDS[1] else "exposure", *names])
+        positive = {"snr", "exposure", "pixels", "sky_pixels"}
+        if kind == KINDS[1]:
+            positive.add("source_rate")
+        cases = []
+        for sample in (25.0, 25e6):
+            for read, digit in ((5.0, 2.0), (5.0, 0.0), (0.0, 2.0), (0.0, 0.0)):
+                cases.append([100.0, 20.0, 0.01, read, digit, 25.0, sample, 300.0]
+                             if kind == KINDS[0] else
+                             [10.0, 100.0 if kind == KINDS[1] else 300.0,
+                              20.0, 0.01, read, digit, 25.0, sample])
+        fn = gen.Fn(kind + "_ccd", [(n, "gt0" if n in positive else "ge0") for n in names],
+                    ["-"], partial(oracle, kind, "o"), partial(oracle, kind, "s"),
+                    32, cases, cases[0], s_tol=1e-55)
+        for args in cases:
+            output.case(fn, args)
+            if typ.f32:  # Shared writer checks S automatically only for f64.
+                precise = [mp.mpf(typ.r(v)) for v in args]
+                value = {"-": fn.o(*precise)}
+                output.s_check(fn, precise, value, output.scales(fn, precise, value))
+        output.errors(fn)
+        overflow = cases[0].copy()
+        overflow[5 if kind == KINDS[0] else 6] = typ.max
+        overflow[6 if kind == KINDS[0] else 7] = 0.5
+        output.row(fn, "-", overflow, "NoValue")
+    header = gen.header(typ, output, date)
+    header[0] = header[0].replace("gen_fixtures.py", "gen_ccdeq.py")
+    header[4] = header[4].replace("(f64 inputs only)", "(quadratics checked by bisection)")
+    lines = [*header, "\t".join(gen.COLUMNS), *("\t".join(row) for row in output.rows)]
+    path = gen.ROOT / "tests" / "data" / ("ccdeq_f32.tsv" if typ.f32 else "ccdeq.tsv")
+    path.write_text("\n".join(lines) + "\n", encoding="utf-8")
 
 
 if __name__ == "__main__":
