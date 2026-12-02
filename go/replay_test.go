@@ -31,11 +31,6 @@ func replay[T Float](function string, f func(string, string, []T) (T, error)) (r
 	if err != nil {
 		return report, err
 	}
-	for _, column := range []string{"function", "variant", "a1", "a2", "a3", "a4", "a5", "a6", "a7", "a8", "error", "o", "scale", "k", "x"} {
-		if table.Col(column) < 0 {
-			return report, fmt.Errorf("%s: missing column %s", name, column)
-		}
-	}
 	failures := make([]string, 0)
 	for _, row := range table.Rows {
 		if row[table.Col("function")] != function {

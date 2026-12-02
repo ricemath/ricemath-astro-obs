@@ -9,7 +9,6 @@ package astroobs
 import "math"
 
 func is32[T Float]() bool { return T(1+0x1p-24) == T(1) }
-
 func epsilon[T Float]() T {
 	if is32[T]() {
 		return 0x1p-23
@@ -36,21 +35,19 @@ func abs[T Float](x T) T         { return T(math.Abs(float64(x))) }
 func sqrt[T Float](x T) T        { return T(math.Sqrt(float64(x))) }
 func hypot[T Float](x, y T) T    { return T(math.Hypot(float64(x), float64(y))) }
 func exp[T Float](x T) T         { return T(math.Exp(float64(x))) }
-
-func expM1[T Float](x T) T { return T(math.Expm1(float64(x))) }
-func ln[T Float](x T) T    { return T(math.Log(float64(x))) }
-
-func ln1p[T Float](x T) T     { return T(math.Log1p(float64(x))) }
-func log10[T Float](x T) T    { return T(math.Log10(float64(x))) }
-func sin[T Float](x T) T      { return T(math.Sin(float64(x))) }
-func cos[T Float](x T) T      { return T(math.Cos(float64(x))) }
-func tan[T Float](x T) T      { return T(math.Tan(float64(x))) }
-func asin[T Float](x T) T     { return T(math.Asin(float64(x))) }
-func acos[T Float](x T) T     { return T(math.Acos(float64(x))) }
-func atan[T Float](x T) T     { return T(math.Atan(float64(x))) }
-func atan2[T Float](x, y T) T { return T(math.Atan2(float64(x), float64(y))) }
-func sinh[T Float](x T) T     { return T(math.Sinh(float64(x))) }
-func cosh[T Float](x T) T     { return T(math.Cosh(float64(x))) }
+func expM1[T Float](x T) T       { return T(math.Expm1(float64(x))) }
+func ln[T Float](x T) T          { return T(math.Log(float64(x))) }
+func ln1p[T Float](x T) T        { return T(math.Log1p(float64(x))) }
+func log10[T Float](x T) T       { return T(math.Log10(float64(x))) }
+func sin[T Float](x T) T         { return T(math.Sin(float64(x))) }
+func cos[T Float](x T) T         { return T(math.Cos(float64(x))) }
+func tan[T Float](x T) T         { return T(math.Tan(float64(x))) }
+func asin[T Float](x T) T        { return T(math.Asin(float64(x))) }
+func acos[T Float](x T) T        { return T(math.Acos(float64(x))) }
+func atan[T Float](x T) T        { return T(math.Atan(float64(x))) }
+func atan2[T Float](x, y T) T    { return T(math.Atan2(float64(x), float64(y))) }
+func sinh[T Float](x T) T        { return T(math.Sinh(float64(x))) }
+func cosh[T Float](x T) T        { return T(math.Cosh(float64(x))) }
 func invalidUnless(name string, valid bool, reason string) error {
 	if valid {
 		return nil
