@@ -85,11 +85,14 @@ def mirror(name: str, args: list[float], dtype: type) -> float:
     one, half = dtype(1), dtype(0.5)
 
     def apparent(angle: float) -> float:
-        v = dtype(np.sin(angle) * dtype(r / dtype(r + one)))
-        u = dtype(n * v)
+        sine = dtype(np.sin(angle))
+        ratio = dtype(r / dtype(r + one))
+        v = dtype(sine * ratio)
+        u = dtype(dtype(n * ratio) * sine)
         if u > one:
             return math.inf
-        numerator = dtype(dtype(v * dtype(n - one)) * dtype(one + dtype(one / n)))
+        numerator = dtype(dtype(dtype(dtype(n - one) * ratio) * sine)
+                          * dtype(one + dtype(one / n)))
         denominator = dtype(np.sqrt(dtype((one - v) * (one + v)))
                             + dtype(np.sqrt(dtype((one - u) * (one + u))) / n))
         return dtype(np.arcsin(min(one, dtype(numerator / denominator))))
