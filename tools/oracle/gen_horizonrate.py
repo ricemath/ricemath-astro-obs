@@ -108,16 +108,16 @@ def build(dtype: type, date: str) -> str:
                     fn = gen.Fn(name, [], ["-"], partial(oracle, name), None, 0, [], [])
                     scale = gen.Gen(typ).scales(fn, a, {"-": o})["-"]
                     angle = fm.o_zenith_distance if name == NAMES[0] else fm.o_parallactic_angle
-                    x = mp.diff(lambda h: angle(h, a[1], a[2]), a[0])
+                    x = mp.diff(partial(angle, dec=a[1], lat=a[2]), a[0])
                     keep = abs(o - x) <= mp.mpf("1e-30") * scale
                     if scale:
                         worst = max(worst, abs(mp.mpf(y) - o) / (mp.mpf(2) ** -bits * scale))
-                    tail = [repr(float(o)), repr(float(scale)), "K", repr(float(x)) if keep else "-"]
+                    tail = [repr(float(o)), repr(float(scale)), "K",
+                            repr(float(x)) if keep else "-"]
             fields = [name, "-"] + [repr(a) for a in args] + ["-"] * 5
             records.append([*fields, error, *tail])
     k = 2 ** math.ceil(math.log2(float(8 * worst)))
-    for fields in records:
-        content.append("\t".join(str(k) if f == "K" else f for f in fields))
+    content.extend("\t".join(str(k) if f == "K" else f for f in fields) for fields in records)
     return "\n".join(content) + "\n"
 
 

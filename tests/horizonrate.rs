@@ -65,6 +65,19 @@ fn central_differences() {
     }
 }
 
+fn check_value<T: ricemath_astro_obs::Float>(got: T, cells: [&str; 4], line: &str) {
+    let [o, scale, k, x] = cells;
+    let got = got.to_f64();
+    let [o, scale, k] = [o, scale, k].map(|v| v.parse::<f64>().unwrap());
+    let bound = k * T::EPSILON.to_f64() * scale;
+    assert!(got.is_finite() && scale.is_finite() && scale >= 0.0 && k >= 1.0);
+    assert!((got - o).abs() <= bound, "{line}: got {got}, bound {bound}");
+    assert_ne!(x, "-", "missing independent derivative: {line}");
+    let x: f64 = x.parse().unwrap();
+    assert!((o - x).abs() <= 2.0 * f64::EPSILON * scale, "{line}");
+    assert!((got - x).abs() <= bound + (x - o).abs(), "{line}");
+}
+
 fn replay<T: ricemath_astro_obs::Float + core::str::FromStr>(text: &str) {
     use ricemath_astro_obs::Error;
     let mut counts = [(0, 0, 0); 2];
@@ -109,15 +122,7 @@ fn replay<T: ricemath_astro_obs::Float + core::str::FromStr>(text: &str) {
             counts.2 += 1;
         } else {
             assert_eq!(*error, "-");
-            let got = got.unwrap().to_f64();
-            let [o, scale, k] = [o, scale, k].map(|v| v.parse::<f64>().unwrap());
-            let bound = k * T::EPSILON.to_f64() * scale;
-            assert!(got.is_finite() && scale.is_finite() && scale >= 0.0 && k >= 1.0);
-            assert!((got - o).abs() <= bound, "{line}: got {got}, bound {bound}");
-            assert_ne!(*x, "-", "missing independent derivative: {line}");
-            let x: f64 = x.parse().unwrap();
-            assert!((o - x).abs() <= 2.0 * f64::EPSILON * scale, "{line}");
-            assert!((got - x).abs() <= bound + (x - o).abs(), "{line}");
+            check_value(got.unwrap(), [o, scale, k, x], line);
             counts.0 += 1;
         }
     }
