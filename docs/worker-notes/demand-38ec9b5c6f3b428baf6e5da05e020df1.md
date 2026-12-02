@@ -7,3 +7,4 @@ Generator now reuses shared fixture headers, input validation, condition scales,
 Regenerated both data files through the shared generator; all four focused CCD tests pass. Reused the library's finite-result helper for effective noise. Full project gate is running.
 First full gate ended GATE GREEN. Final cleanup also reduces repeated test setup and checks; four focused tests still pass. Checking the final aggregate line budget and rerunning the gate on the final source.
 Final additions total 390 code/spec/test lines. Clippy caught missing equation backticks in shortened module docs; corrected, with final gate rerunning.
+Complete: final gate ends GATE GREEN, all four CCD tests pass, generated references reproduce byte for byte, and additions fit 400 lines including these notes (excluding generated TSV data).
