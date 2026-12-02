@@ -281,13 +281,12 @@ pub fn refraction_tan_series<T: Float>(apparent_zenith: T, a: T, b: T) -> Result
 
 /// Refraction `z_true - z_apparent` in radians through a homogeneous spherical shell.
 ///
-/// With `r = radius_ratio = R/H`, the internal ray reaches the top with sine
-/// `v = sin(apparent_zenith) r/(r+1)`. Evaluate `asin(index v) - asin(v)`
-/// as one asin to avoid cancellation, scaling by the index to avoid overflow.
+/// With `r = radius_ratio = R/H`, the top incidence sine is `v = sin(z) r/(r+1)`.
+/// Evaluate `asin(index v) - asin(v)` as one asin, scaled to avoid overflow.
 ///
 /// # Usage
-/// Supply radians in `[0, T::FRAC_PI_2]`, index at least 1 and radius ratio
-/// in `(0, T::MAX/4]`, all finite. Zenith and index 1 give zero.
+/// Supply finite radians in `[0, T::FRAC_PI_2]`, index at least 1 and radius ratio
+/// in `(0, T::MAX/4]`. Zenith and index 1 give zero; curvature reduces refraction.
 ///
 /// # Errors
 /// [`Error::InvalidInput`] names the first invalid argument; [`Error::NoValue`]
@@ -300,8 +299,7 @@ pub fn refraction_tan_series<T: Float>(apparent_zenith: T, a: T, b: T) -> Result
 /// ```
 ///
 /// # See also
-/// [`refraction_shell_from_true`] inverts this; [`refraction_from_apparent`]
-/// gives the plane-parallel limit (larger refraction at the same angle and index).
+/// [`refraction_shell_from_true`], [`refraction_from_apparent`] (plane-parallel).
 pub fn refraction_shell_from_apparent<T: Float>(
     apparent_zenith: T,
     index: T,

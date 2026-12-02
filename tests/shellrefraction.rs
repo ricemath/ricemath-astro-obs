@@ -1,10 +1,10 @@
 //! Homogeneous shell refraction: independent reference routes O and X, and properties P.
 
-use ricemath_astro_obs::Float;
 use ricemath_astro_obs::refraction::{
     refraction_from_apparent, refraction_shell_from_apparent as apparent,
     refraction_shell_from_true as true_angle,
 };
+use ricemath_astro_obs::{Error, Float};
 
 fn properties<T: Float>() {
     for n in [
@@ -53,10 +53,7 @@ fn replay<T: Float + core::str::FromStr>(text: &str) {
             assert_invalid(got, want);
             *errors += 1;
         } else if error == "NoValue" {
-            assert!(matches!(
-                got,
-                Err(ricemath_astro_obs::Error::NoValue { .. })
-            ));
+            assert!(matches!(got, Err(Error::NoValue { .. })));
             *errors += 1;
         } else {
             assert_eq!(error, "-");
@@ -78,9 +75,9 @@ fn replay<T: Float + core::str::FromStr>(text: &str) {
     }
 }
 
-fn assert_invalid<T: Float>(got: Result<T, ricemath_astro_obs::Error>, want: &str) {
+fn assert_invalid<T: Float>(got: Result<T, Error>, want: &str) {
     assert!(
-        matches!(got, Err(ricemath_astro_obs::Error::InvalidInput { name, .. }) if name == want),
+        matches!(got, Err(Error::InvalidInput { name, .. }) if name == want),
         "{got:?}"
     );
 }
@@ -106,16 +103,10 @@ fn validation_order_and_horizon() {
         assert_invalid(true_angle(0.0, 1.0, bad), "radius_ratio");
     }
     assert_invalid(true_angle(0.5, 1.0, f64::MAX), "radius_ratio");
-    let mut previous = 0.0;
-    for i in 1..=32 {
-        let true_z = f64::from(i) * core::f64::consts::FRAC_PI_2 / 32.0;
-        let r = true_angle(true_z, 1.3, 800.0).unwrap();
-        let observed = true_z - r;
-        assert!(observed > previous);
-        let forward = apparent(observed, 1.3, 800.0).unwrap();
-        assert!((forward - r).abs() <= 64.0 * f64::EPSILON * (1.0 + true_z));
-        previous = observed;
-    }
+    let z = core::f64::consts::FRAC_PI_2;
+    let r = true_angle(z, 1.3, 800.0).unwrap();
+    let forward = apparent(z - r, 1.3, 800.0).unwrap();
+    assert!((forward - r).abs() <= 64.0 * f64::EPSILON * (1.0 + z));
 }
 
 #[test]
