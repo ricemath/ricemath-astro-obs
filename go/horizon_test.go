@@ -97,33 +97,26 @@ func TestHourAngleAtZenithDistanceInverse(t *testing.T) {
 	}
 }
 
-func TestParallacticAngleRateMeridianAndSymmetries(t *testing.T) {
+func TestParallacticAngleRateMeridianSymmetriesAndCentralDifferences(t *testing.T) {
 	for _, lat := range []float64{-1, 0, 0.7, 1.4} {
 		for _, dec := range []float64{-0.8, 0.2, 1.2} {
 			reject(t, math.Float64bits(must(ZenithDistanceRate(0, dec, lat))) != math.Float64bits(0), "meridian rate")
-			for _, h := range []float64{1e-6, 0.2, 1, 2.8} {
-				z, q := must(ZenithDistanceRate(h, dec, lat)), must(ParallacticAngleRate(h, dec, lat))
-				nz, nq := must(ZenithDistanceRate(-h, dec, lat)), must(ParallacticAngleRate(-h, dec, lat))
-				reject(t, math.Float64bits(nz) != math.Float64bits(-z) || math.Float64bits(nq) != math.Float64bits(q), "rate symmetry")
-				reject(t, math.Abs(z) > math.Cos(lat)+16*epsilon[float64](), "rate bound")
-			}
-		}
-	}
-}
-
-func TestParallacticAngleRateCentralDifferences(t *testing.T) {
-	for _, h := range []float64{0.1, 0.6, 1.7, 2.8} {
-		for _, dec := range []float64{-0.8, 0.2, 1.2} {
-			for _, lat := range []float64{-1, 0, 0.7, 1.4} {
-				for _, c := range []struct {
-					rate, angle func(float64, float64, float64) (float64, error)
-				}{
+			for _, h := range []float64{1e-6, 0.1, 0.2, 0.6, 1, 1.7, 2.8} {
+				for i, c := range [][2]func(float64, float64, float64) (float64, error){
 					{ZenithDistanceRate[float64], ZenithDistance[float64]},
 					{ParallacticAngleRate[float64], ParallacticAngle[float64]},
 				} {
-					rate := must(c.rate(h, dec, lat))
-					diff := (must(c.angle(h+1e-6, dec, lat)) - must(c.angle(h-1e-6, dec, lat))) / 2e-6
-					reject(t, math.Abs(rate-diff) > 1e-6*math.Abs(rate), "h=%g dec=%g lat=%g: %g %g", h, dec, lat, rate, diff)
+					rate, negative := must(c[0](h, dec, lat)), must(c[0](-h, dec, lat))
+					want := rate
+					if i == 0 {
+						want = -rate
+						reject(t, math.Abs(rate) > math.Cos(lat)+16*epsilon[float64](), "rate bound")
+					}
+					reject(t, math.Float64bits(negative) != math.Float64bits(want), "rate symmetry")
+					if h >= 0.1 {
+						diff := (must(c[1](h+1e-6, dec, lat)) - must(c[1](h-1e-6, dec, lat))) / 2e-6
+						reject(t, math.Abs(rate-diff) > 1e-6*math.Abs(rate), "h=%g dec=%g lat=%g: %g %g", h, dec, lat, rate, diff)
+					}
 				}
 			}
 		}
