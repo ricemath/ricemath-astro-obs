@@ -58,18 +58,7 @@ func waveReplay[T Float](t *testing.T) {
 		}
 		r := reports[name]
 		r.Rows++
-		a := make([]T, 0, 8)
-		for _, column := range []string{"a1", "a2", "a3", "a4", "a5", "a6", "a7", "a8"} {
-			s := row[table.Col(column)]
-			if s == "-" {
-				continue
-			}
-			v, e := strconv.ParseFloat(s, bits)
-			if e != nil {
-				t.Fatal(e)
-			}
-			a = append(a, T(v))
-		}
+		a := waveArgs[T](t, table, row, bits)
 		var y T
 		var e error
 		switch name {
@@ -93,6 +82,23 @@ func waveReplay[T Float](t *testing.T) {
 		reject(t, r.Rows < 8 || r.ErrorRows < 3 || r.ErrorRows >= r.Rows, "counts: %+v", *r)
 	}
 	reject(t, total != 74 || len(reports) != 3, "wave rows=%d functions=%d", total, len(reports))
+}
+
+func waveArgs[T Float](t *testing.T, table *fixture.Table, row []string, bits int) []T {
+	t.Helper()
+	a := make([]T, 0, 8)
+	for _, column := range []string{"a1", "a2", "a3", "a4", "a5", "a6", "a7", "a8"} {
+		s := row[table.Col(column)]
+		if s == "-" {
+			continue
+		}
+		v, err := strconv.ParseFloat(s, bits)
+		if err != nil {
+			t.Fatal(err)
+		}
+		a = append(a, T(v))
+	}
+	return a
 }
 
 func TestObservedMagnitudeLangleyFitRouteP(t *testing.T) {
