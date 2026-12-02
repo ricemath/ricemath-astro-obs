@@ -316,21 +316,17 @@ pub fn count_rate<T: Float>(magnitude: T, zero_point: T) -> Result<T, Error> {
 }
 
 /// The total magnitude of a nonempty slice of sources in the same magnitude system.
-///
 /// # Usage
 /// Use finite magnitudes of unresolved sources. Relative fluxes and `ln_1p` avoid overflow.
-///
 /// # Errors
 /// Returns [`Error::InvalidInput`] named `magnitudes` for an empty slice or any
 /// nonfinite element, or [`Error::NoValue`] if the result is not finite.
-///
 /// # Examples
 /// ```
 /// use ricemath_astro_obs::magnitude::magnitude_total;
 /// let total = magnitude_total(&[12.0_f64; 4]).unwrap();
 /// assert!((total - (12.0 - 2.5 * 4.0_f64.log10())).abs() < 1e-14);
 /// ```
-///
 /// # See also
 /// - [`magnitude_sum`]: the two-source case, with the same rounding.
 pub fn magnitude_total<T: Float>(magnitudes: &[T]) -> Result<T, Error> {
@@ -358,21 +354,17 @@ pub fn magnitude_total<T: Float>(magnitudes: &[T]) -> Result<T, Error> {
 }
 
 /// The surface brightness `magnitude + 2.5 log10(pixel_area)`.
-///
 /// # Usage
 /// Use pixel magnitude and area in square arcseconds to get magnitudes per square arcsecond.
-///
 /// # Errors
 /// Returns [`Error::InvalidInput`] for a nonfinite `magnitude` or a nonpositive or
 /// nonfinite `pixel_area`, checked in that order, or [`Error::NoValue`] for overflow.
-///
 /// # Examples
 /// ```
 /// use ricemath_astro_obs::magnitude::surface_brightness;
 /// let surface = surface_brightness(20.0_f64, 4.0).unwrap();
 /// assert!((surface - (20.0 + 2.5 * 4.0_f64.log10())).abs() < 1e-14);
 /// ```
-///
 /// # See also
 /// - [`magnitude_per_pixel`]: the inverse.
 pub fn surface_brightness<T: Float>(magnitude: T, pixel_area: T) -> Result<T, Error> {
@@ -382,21 +374,17 @@ pub fn surface_brightness<T: Float>(magnitude: T, pixel_area: T) -> Result<T, Er
 }
 
 /// The apparent magnitude `absolute + (5 log10(distance_pc) - 5)`.
-///
 /// # Usage
 /// Use an absolute magnitude and a distance in parsecs. No extinction is included.
-///
 /// # Errors
 /// Returns [`Error::InvalidInput`] for a nonfinite `absolute` or a nonpositive or
 /// nonfinite `distance_pc`, checked in that order, or [`Error::NoValue`] for overflow.
-///
 /// # Examples
 /// ```
 /// use ricemath_astro_obs::magnitude::apparent_magnitude;
 /// let apparent = apparent_magnitude(5.0_f64, 100.0).unwrap();
 /// assert!((apparent - 10.0).abs() < 1e-14);
 /// ```
-///
 /// # See also
 /// - [`absolute_magnitude`]: the inverse at the same distance.
 pub fn apparent_magnitude<T: Float>(absolute: T, distance_pc: T) -> Result<T, Error> {
@@ -406,21 +394,17 @@ pub fn apparent_magnitude<T: Float>(absolute: T, distance_pc: T) -> Result<T, Er
 }
 
 /// The first-order magnitude error `2.5 log10(e) / snr`.
-///
 /// # Usage
 /// Use a finite positive SNR. This high-SNR approximation omits asymmetric low-SNR errors.
-///
 /// # Errors
 /// Returns [`Error::InvalidInput`] for a nonfinite or nonpositive `snr`, or
 /// [`Error::NoValue`] if the result overflows.
-///
 /// # Examples
 /// ```
 /// use ricemath_astro_obs::magnitude::magnitude_error_from_snr;
 /// let error = magnitude_error_from_snr(100.0_f64).unwrap();
 /// assert!((error - 2.5 * std::f64::consts::LOG10_E / 100.0).abs() < 1e-16);
 /// ```
-///
 /// # See also
 /// - [`magnitude_from_flux_ratio`]: the exact logarithmic flux relation.
 pub fn magnitude_error_from_snr<T: Float>(snr: T) -> Result<T, Error> {

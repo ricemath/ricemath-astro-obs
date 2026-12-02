@@ -85,24 +85,15 @@ fn replay<T: Float + FromStr>(text: &str) {
             .filter(|a| **a != "-")
             .map(|a| a.parse().ok().unwrap())
             .collect();
-        let index = [
-            "magnitude_total",
-            "surface_brightness",
-            "apparent_magnitude",
-            "magnitude_error_from_snr",
-        ]
-        .iter()
-        .position(|n| n == name)
-        .unwrap();
-        let count = counts.get_mut(index).unwrap();
-        count.0 += 1;
-        let got = match (*name, args.as_slice()) {
-            ("magnitude_total", a) => magnitude_total(a),
-            ("surface_brightness", &[m, area]) => surface_brightness(m, area),
-            ("apparent_magnitude", &[m, distance]) => apparent_magnitude(m, distance),
-            ("magnitude_error_from_snr", &[snr]) => magnitude_error_from_snr(snr),
+        let (index, got) = match (*name, args.as_slice()) {
+            ("magnitude_total", a) => (0, magnitude_total(a)),
+            ("surface_brightness", &[m, area]) => (1, surface_brightness(m, area)),
+            ("apparent_magnitude", &[m, distance]) => (2, apparent_magnitude(m, distance)),
+            ("magnitude_error_from_snr", &[snr]) => (3, magnitude_error_from_snr(snr)),
             _ => panic!("unknown fixture function or wrong arity"),
         };
+        let count = counts.get_mut(index).unwrap();
+        count.0 += 1;
         if let Some(want) = error.strip_prefix("InvalidInput:") {
             assert_invalid(got, want);
             count.1 += 1;

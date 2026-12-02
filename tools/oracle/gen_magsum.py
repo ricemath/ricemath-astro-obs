@@ -1,8 +1,4 @@
-"""Generate magnitude extension fixtures from independent mpmath and numpy routes.
-
-Run with the oracle Python: python -I tools/oracle/gen_magsum.py --date YYYY-MM-DD.
-No code under test is called. Existing fixtures and their manifest are untouched.
-"""
+"""Generate independent magnitude fixtures: oracle Python -I gen_magsum.py --date YYYY-MM-DD."""
 
 from __future__ import annotations
 
@@ -27,7 +23,6 @@ NAMES = ("magnitude_total", "surface_brightness", "apparent_magnitude", "magnitu
 
 def oracle(name: str, args: list) -> mp.mpf:
     """Route O: defining flux sum, area, distance, and first-order error relations."""
-    g = mp.mpf(5) / 2
     if name == "magnitude_total":
         flux = mp.fsum(fm.o_flux_ratio_from_magnitude(a) for a in args)
         return fm.o_magnitude_from_flux_ratio(flux)
@@ -35,7 +30,7 @@ def oracle(name: str, args: list) -> mp.mpf:
         return args[0] - fm.o_magnitude_per_pixel(mp.mpf(0), args[1])
     if name == "apparent_magnitude":
         return args[0] + fm.o_distance_modulus(args[1])
-    return g / mp.log(10) / args[0]
+    return mp.mpf(5) / 2 / mp.log(10) / args[0]
 
 
 if __name__ == "__main__":
@@ -58,6 +53,7 @@ if __name__ == "__main__":
     dest.mkdir(exist_ok=True)
     with mp.workdps(60):
         for dtype, suffix, bits in ((np.float64, "", 52), (np.float32, "_f32", 23)):
+            typ = gen.Typ(dtype)
             header = [
                 ("# generator: tools/oracle/gen_magsum.py 1.0; "
                  f"python {platform.python_version()}, "
@@ -88,15 +84,15 @@ if __name__ == "__main__":
                               NAMES[2]: ["absolute", "distance_pc"], NAMES[3]: ["snr"]}[name]
                     for label, a in zip(labels, args, strict=True):
                         rule = "finite" if label in {"magnitude", "absolute"} else "gt0"
-                        if not gen.Typ(dtype).ok(rule, a):
+                        if not typ.ok(rule, a):
                             error = f"InvalidInput:{label}"
                             break
                 tail = ["-"] * 4
                 if error == "-":
                     a = [mp.mpf(v) for v in args]
                     o = oracle(name, a)
-                    fn = gen.Fn(name, [], ["-"], lambda *v: oracle(name, list(v)), None, 32, [], [])
-                    scale = gen.Gen(gen.Typ(dtype)).scales(fn, a, {"-": o})["-"]
+                    fn = gen.Fn(name, [], ["-"], lambda *v, name=name: oracle(name, list(v)), None, 32, [], [])
+                    scale = gen.Gen(typ).scales(fn, a, {"-": o})["-"]
                     x_args = np.asarray(args, dtype=np.float64)
                     with np.errstate(over="ignore", divide="ignore", invalid="ignore"):
                         if name == NAMES[0]:
