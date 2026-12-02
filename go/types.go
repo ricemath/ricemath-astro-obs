@@ -1,10 +1,6 @@
 package astroobs
 
-// LineFit is the plain-data line y = Intercept + Slope*x; construction cannot fail.
-// For a Langley fit, Slope is magnitudes per airmass and Intercept is magnitudes.
-type LineFit[T Float] struct {
-	// Slope is dy/dx, in output units per input unit.
-	Slope T
-	// Intercept is y at x = 0, in output units.
-	Intercept T
-}
+// LineFit is y = Intercept + Slope*x; its plain-data construction cannot fail.
+// Slope is dy/dx (magnitudes per airmass for Langley fits); Intercept is y at x=0
+// (magnitudes above the atmosphere for Langley fits).
+type LineFit[T Float] struct{ Slope, Intercept T }

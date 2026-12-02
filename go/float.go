@@ -1,8 +1,6 @@
-// Package astroobs uses exact abs and correctly rounded sqrt.
-// abs is exact and sqrt is correctly rounded, also after conversion to float32.
-// Other math wrappers use algorithms that need not give libm's bits; float32
-// evaluates them in float64 before rounding. Fixture bounds allow these errors.
-// expM1 and ln1p correspond to the Rust Float methods exp_m1 and ln_1p.
+// Package astroobs uses exact abs and correctly rounded sqrt, including float32.
+// Other wrappers need not give libm bits: float32 uses float64 then rounds;
+// results agree within fixture tolerances. expM1/ln1p map to Rust exp_m1/ln_1p.
 package astroobs
 
 import "math"

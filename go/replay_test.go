@@ -18,7 +18,7 @@ type replayReport struct {
 // replay preserves tests/common's rules: O error <= k*eps*scale (zero scale
 // requires equality); X error <= k*eps*scale + abs(x-o). Error rows match kind
 // and input name. Variants split at the last slash into option and field.
-// All failures are collected; missing functions fail. Worst is in eps*scale units.
+// Missing functions fail; Worst is in eps*scale units.
 func replay[T Float](function string, f func(string, string, []T) (T, error)) (replayReport, error) {
 	name := "values.tsv"
 	bits := 64
