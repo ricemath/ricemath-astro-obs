@@ -1,0 +1,152 @@
+//! Magnitude extension fixtures (O, X) and inverse and sum properties (P).
+
+use core::str::FromStr;
+use ricemath_astro_obs::magnitude::{
+    absolute_magnitude, apparent_magnitude, magnitude_error_from_snr, magnitude_per_pixel,
+    magnitude_sum, magnitude_total, surface_brightness,
+};
+use ricemath_astro_obs::{Error, Float};
+
+fn check_values<T: Float>(got: T, cells: [&str; 4], line: &str) -> bool {
+    let [o, scale, k, x] = cells;
+    let got = got.to_f64();
+    let [o, scale, k] = [o, scale, k].map(|v| v.parse::<f64>().unwrap());
+    assert!(got.is_finite() && o.is_finite() && scale >= 0.0);
+    let bound = k * T::EPSILON.to_f64() * scale;
+    if scale.to_bits() == 0 {
+        assert_eq!(got.to_bits(), o.to_bits(), "{line}");
+    } else {
+        assert!((got - o).abs() <= bound, "{line}: got {got}");
+    }
+    if x != "-" {
+        let x: f64 = x.parse().unwrap();
+        assert!((got - x).abs() <= bound + (x - o).abs(), "{line}");
+        return true;
+    }
+    false
+}
+
+fn properties<T: Float>() {
+    let g = T::from(5) * T::HALF;
+    let values = [0, 5, 12, 300].map(T::from);
+    for m in values.into_iter().flat_map(|m| [-m, m]) {
+        assert_eq!(bits(magnitude_total(&[m]).unwrap()), bits(m));
+        for n in [m - T::from(40), m, m + T::from(40)] {
+            let got = magnitude_total(&[m, n]).unwrap();
+            assert_eq!(bits(got), bits(magnitude_sum(m, n).unwrap()));
+        }
+        for n in [1_u16, 2, 4, 8] {
+            let input = vec![m; usize::from(n)];
+            let term = g * T::from(n).log10();
+            let got = magnitude_total(&input).unwrap();
+            assert!((got - (m - term)).abs() <= T::from(16) * T::EPSILON * (m.abs() + term));
+        }
+        for area in [T::ONE / T::from(100), T::ONE, T::from(4), T::from(100)] {
+            let term = g * area.log10();
+            let surface = surface_brightness(m, area).unwrap();
+            let pixel = magnitude_per_pixel(m, area).unwrap();
+            let bound = T::from(8) * T::EPSILON * (m.abs() + term.abs());
+            assert!((magnitude_per_pixel(surface, area).unwrap() - m).abs() <= bound);
+            assert!((surface_brightness(pixel, area).unwrap() - m).abs() <= bound);
+        }
+        for distance in [T::ONE / T::from(10), T::ONE, T::from(10), T::from(1000)] {
+            let term = T::from(5) * distance.log10() - T::from(5);
+            let apparent = apparent_magnitude(m, distance).unwrap();
+            let absolute = absolute_magnitude(m, distance).unwrap();
+            let bound = T::from(8) * T::EPSILON * (m.abs() + term.abs());
+            assert!((absolute_magnitude(apparent, distance).unwrap() - m).abs() <= bound);
+            assert!((apparent_magnitude(absolute, distance).unwrap() - m).abs() <= bound);
+        }
+    }
+}
+
+fn replay<T: Float + FromStr>(text: &str) {
+    let mut lines = text.lines().filter(|line| !line.starts_with('#'));
+    let header = concat!(
+        "function\tvariant\ta1\ta2\ta3\ta4\ta5\ta6\ta7\ta8\t",
+        "error\to\tscale\tk\tx"
+    );
+    assert_eq!(lines.next().unwrap(), header);
+    let mut counts = [(0, 0, 0); 4];
+    for line in lines {
+        let fields: Vec<_> = line.split('\t').collect();
+        let [name, variant, arguments @ .., error, o, scale, k, x] = fields.as_slice() else {
+            panic!("bad row: {line}")
+        };
+        assert_eq!(arguments.len(), 8, "{line}");
+        assert_eq!(*variant, "-");
+        let args: Vec<T> = arguments
+            .iter()
+            .filter(|a| **a != "-")
+            .map(|a| a.parse().ok().unwrap())
+            .collect();
+        let (index, got) = match (*name, args.as_slice()) {
+            ("magnitude_total", a) => (0, magnitude_total(a)),
+            ("surface_brightness", &[m, area]) => (1, surface_brightness(m, area)),
+            ("apparent_magnitude", &[m, distance]) => (2, apparent_magnitude(m, distance)),
+            ("magnitude_error_from_snr", &[snr]) => (3, magnitude_error_from_snr(snr)),
+            _ => panic!("unknown fixture function or wrong arity"),
+        };
+        let count = counts.get_mut(index).unwrap();
+        count.0 += 1;
+        if let Some(want) = error.strip_prefix("InvalidInput:") {
+            assert_invalid(got, want);
+            count.1 += 1;
+            continue;
+        }
+        if *error == "NoValue" {
+            assert!(matches!(got, Err(Error::NoValue { .. })), "{line}");
+            count.1 += 1;
+            continue;
+        }
+        assert_eq!(*error, "-");
+        if check_values(got.unwrap(), [o, scale, k, x], line) {
+            count.2 += 1;
+        }
+    }
+    assert_eq!(counts, [(11, 5, 5), (14, 8, 6), (14, 8, 6), (11, 5, 6)]);
+
+    properties::<T>();
+}
+
+#[test]
+fn replay_f64() {
+    replay::<f64>(include_str!("data/magsum.tsv"));
+}
+
+#[test]
+fn replay_f32() {
+    replay::<f32>(include_str!("data/magsum_f32.tsv"));
+}
+
+fn bits<T: Float>(value: T) -> u64 {
+    value.to_f64().to_bits()
+}
+
+fn assert_invalid<T: Float>(got: Result<T, Error>, want: &str) {
+    assert!(
+        matches!(got, Err(Error::InvalidInput {name, ..}) if name == want),
+        "{got:?}"
+    );
+}
+
+#[test]
+fn extremes_and_validation_order() {
+    for bad in [f64::NAN, f64::INFINITY, f64::NEG_INFINITY] {
+        assert_invalid(magnitude_total(&[0.0, bad]), "magnitudes");
+        assert_invalid(surface_brightness(bad, 0.0), "magnitude");
+        assert_invalid(apparent_magnitude(bad, 0.0), "absolute");
+    }
+    for input in [[-f64::MAX, f64::MAX], [f64::MAX, -f64::MAX]] {
+        assert_eq!(bits(magnitude_total(&input).unwrap()), bits(-f64::MAX));
+    }
+    let errors = [
+        magnitude_error_from_snr(f64::from_bits(1)),
+        magnitude_error_from_snr(f32::from_bits(1)).map(f64::from),
+    ];
+    for error in errors {
+        assert!(matches!(error, Err(Error::NoValue { .. })));
+    }
+    assert!(magnitude_error_from_snr(f64::MAX).unwrap() > 0.0);
+    assert!(magnitude_error_from_snr(f32::MAX).unwrap() > 0.0);
+}
