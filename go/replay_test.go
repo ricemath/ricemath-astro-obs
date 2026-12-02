@@ -136,3 +136,34 @@ func replayChecked[T Float](t *testing.T, name string, f func(string, string, []
 	}
 	return report
 }
+
+//nolint:unused // Three-input functions are ported by subsequent function rows.
+func replay3[T Float](t *testing.T, name string, f func(T, T, T) (T, error)) replayReport {
+	t.Helper()
+	return replayChecked(t, name, func(_, _ string, a []T) (T, error) { return f(a[0], a[1], a[2]) })
+}
+
+//nolint:unused // Five-input CCD functions are ported by subsequent function rows.
+func replay5[T Float](t *testing.T, name string, f func(T, T, T, T, T) (T, error)) replayReport {
+	t.Helper()
+	return replayChecked(t, name, func(_, _ string, a []T) (T, error) { return f(a[0], a[1], a[2], a[3], a[4]) })
+}
+
+//nolint:unused // The Langley fit is ported by a subsequent function row.
+func replayFit[T Float](t *testing.T, name string, f func([]T, []T) (LineFit[T], error)) replayReport {
+	t.Helper()
+	return replayChecked(t, name, func(_, field string, a []T) (T, error) {
+		fit, err := f(a[:len(a)/2], a[len(a)/2:])
+		if err != nil {
+			return 0, err
+		}
+		switch field {
+		case "slope":
+			return fit.Slope, nil
+		case "intercept":
+			return fit.Intercept, nil
+		default:
+			return 0, &NoValueError{Reason: "unknown line fit field"}
+		}
+	})
+}
