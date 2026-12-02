@@ -5,3 +5,4 @@ The six focused tests pass; the reported count appears to include Rust tests, so
 Reduced duplicated Rust test setup and retained row/error/route coverage; fixing formatting and regenerating references after generator reuse.
 The generator now also reuses the existing oracle bisection solver; regenerated data and focused tests will verify that the reuse preserves numerical bounds.
 Regenerated both data files successfully and focused tests passed; the full gate is running, with spec and fixture integrity checks already green.
+The first full gate reached all standard and no_std tests successfully; final reductions reuse the root solver in the typed mirror and retain per-row assertions.
