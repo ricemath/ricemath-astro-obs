@@ -4,3 +4,5 @@ A new independent oracle generator will produce both data files and the implemen
 Validation will use the focused CCD tests and the declared project gate; only authorized files and this required record will change.
 
 Progress: rules and existing SNR methods reviewed; empty CodeGraph index requires direct reads. Tests will cover both precisions, validation order, inverses, and limits.
+
+Failing CCD test confirmed missing functions and data. Added wrappers with argument-order validation and explicit nonfinite effective-noise handling; next generate independent references.

@@ -199,3 +199,165 @@ pub fn limiting_source_rate<T: Float>(
     let noise = pixels * ((sky_rate + dark_rate) * exposure + read_noise * read_noise);
     value(snr * (snr + snr.hypot(T::TWO * noise.sqrt())) / (T::TWO * exposure))
 }
+
+fn ccd_noise<T: Float>(
+    read_noise: T,
+    digitization_noise: T,
+    pixels: T,
+    sky_pixels: T,
+) -> Result<(T, T), Error> {
+    let effective_pixels = pixels * (T::ONE + pixels / sky_pixels);
+    if !effective_pixels.is_finite() {
+        return Err(no_value("the effective pixel count is not finite"));
+    }
+    let effective_read = read_noise.hypot(digitization_noise);
+    if !effective_read.is_finite() {
+        return Err(no_value("the effective read noise is not finite"));
+    }
+    Ok((effective_pixels, effective_read))
+}
+
+/// Returns the CCD ratio including sky-estimate and digitization noise.
+///
+/// Computes `S t / sqrt(S t + n (1 + n/n_B) ((B+D) t + R^2 + G^2))`.
+/// # Usage
+///
+/// Rates and read noise have the units of [`signal_to_noise`].
+/// `digitization_noise` is electrons rms per pixel (gain times ADU rounding rms),
+/// and `sky_pixels` is the positive number of pixels used to estimate the sky.
+/// Inputs are checked in argument order, before computing the effective noise.
+/// Both noise amplitudes and all rates must be nonnegative; pixels and time positive.
+/// Works for `f32` and `f64` without allocation.
+///
+/// # Errors
+///
+/// Returns [`Error::InvalidInput`] for the first invalid or nonfinite argument;
+/// [`Error::NoValue`] for zero variance or a nonfinite effective noise or result.
+///
+/// # Examples
+///
+/// ```
+/// let ratio = ricemath_astro_obs::snr::signal_to_noise_ccd(
+///     4.0_f64, 0.0, 0.0, 0.0, 0.0, 1.0, 1.0, 1.0)?;
+/// assert_eq!(ratio, 2.0);
+/// # Ok::<(), ricemath_astro_obs::Error>(())
+/// ```
+///
+/// # See also
+///
+/// [`exposure_time_ccd`] and [`limiting_source_rate_ccd`] invert this equation.
+pub fn signal_to_noise_ccd<T: Float>(
+    source_rate: T,
+    sky_rate: T,
+    dark_rate: T,
+    read_noise: T,
+    digitization_noise: T,
+    pixels: T,
+    sky_pixels: T,
+    exposure: T,
+) -> Result<T, Error> {
+    nonnegative("source_rate", source_rate)?;
+    check_noise(sky_rate, dark_rate, read_noise)?;
+    nonnegative("digitization_noise", digitization_noise)?;
+    check_positive("pixels", pixels)?;
+    check_positive("sky_pixels", sky_pixels)?;
+    check_positive("exposure", exposure)?;
+    let (n, r) = ccd_noise(read_noise, digitization_noise, pixels, sky_pixels)?;
+    signal_to_noise(source_rate, sky_rate, dark_rate, r, n, exposure)
+}
+
+/// Returns the exposure for a CCD ratio including sky and digitization errors.
+///
+/// # Usage
+///
+/// Uses [`exposure_time`] with `n (1 + n/n_B)` and `hypot(R, G)`.
+/// `snr`, `source_rate`, `pixels`, and `sky_pixels` must be positive;
+/// sky and dark rates and both noise amplitudes must be nonnegative.
+/// All inputs must be finite and are checked in argument order.
+/// Noise amplitudes are electrons rms per pixel; rates and the result use
+/// one consistent time unit. Works for `f32` and `f64`.
+///
+/// # Errors
+///
+/// Returns [`Error::InvalidInput`] for the first invalid argument, or
+/// [`Error::NoValue`] for nonfinite effective noise or a nonfinite result.
+///
+/// # Examples
+///
+/// ```
+/// let time = ricemath_astro_obs::snr::exposure_time_ccd(
+///     2.0_f64, 4.0, 0.0, 0.0, 0.0, 0.0, 1.0, 1.0)?;
+/// assert_eq!(time, 1.0);
+/// # Ok::<(), ricemath_astro_obs::Error>(())
+/// ```
+///
+/// # See also
+///
+/// [`signal_to_noise_ccd`] predicts the ratio; [`limiting_source_rate_ccd`] solves for rate.
+pub fn exposure_time_ccd<T: Float>(
+    snr: T,
+    source_rate: T,
+    sky_rate: T,
+    dark_rate: T,
+    read_noise: T,
+    digitization_noise: T,
+    pixels: T,
+    sky_pixels: T,
+) -> Result<T, Error> {
+    check_positive("snr", snr)?;
+    check_positive("source_rate", source_rate)?;
+    check_noise(sky_rate, dark_rate, read_noise)?;
+    nonnegative("digitization_noise", digitization_noise)?;
+    check_positive("pixels", pixels)?;
+    check_positive("sky_pixels", sky_pixels)?;
+    let (n, r) = ccd_noise(read_noise, digitization_noise, pixels, sky_pixels)?;
+    exposure_time(snr, source_rate, sky_rate, dark_rate, r, n)
+}
+
+/// Returns the faintest CCD source rate including sky and digitization errors.
+///
+/// # Usage
+///
+/// Uses [`limiting_source_rate`] with `n (1 + n/n_B)` and `hypot(R, G)`.
+/// The ratio, exposure, pixels and sky pixels must be positive; sky and dark
+/// rates and both noise amplitudes must be nonnegative. All inputs must be
+/// finite and are checked in argument order. Noise is electrons rms per pixel;
+/// the result is electrons per time unit from the whole source.
+/// Works for `f32` and `f64`.
+///
+/// # Errors
+///
+/// Returns [`Error::InvalidInput`] for the first invalid argument, or
+/// [`Error::NoValue`] for nonfinite effective noise or a nonfinite result.
+///
+/// # Examples
+///
+/// ```
+/// let rate = ricemath_astro_obs::snr::limiting_source_rate_ccd(
+///     2.0_f64, 1.0, 0.0, 0.0, 0.0, 0.0, 1.0, 1.0)?;
+/// assert_eq!(rate, 4.0);
+/// # Ok::<(), ricemath_astro_obs::Error>(())
+/// ```
+///
+/// # See also
+///
+/// [`signal_to_noise_ccd`] predicts the ratio; [`exposure_time_ccd`] solves for time.
+pub fn limiting_source_rate_ccd<T: Float>(
+    snr: T,
+    exposure: T,
+    sky_rate: T,
+    dark_rate: T,
+    read_noise: T,
+    digitization_noise: T,
+    pixels: T,
+    sky_pixels: T,
+) -> Result<T, Error> {
+    check_positive("snr", snr)?;
+    check_positive("exposure", exposure)?;
+    check_noise(sky_rate, dark_rate, read_noise)?;
+    nonnegative("digitization_noise", digitization_noise)?;
+    check_positive("pixels", pixels)?;
+    check_positive("sky_pixels", sky_pixels)?;
+    let (n, r) = ccd_noise(read_noise, digitization_noise, pixels, sky_pixels)?;
+    limiting_source_rate(snr, exposure, sky_rate, dark_rate, r, n)
+}
