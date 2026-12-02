@@ -54,7 +54,7 @@ if __name__ == "__main__":
     with mp.workdps(60):
         for dtype, suffix, bits in ((np.float64, "", 52), (np.float32, "_f32", 23)):
             typ = gen.Typ(dtype)
-            header = [
+            content = [
                 ("# generator: tools/oracle/gen_magsum.py 1.0; "
                  f"python {platform.python_version()}, "
                  f"mpmath {mp.__version__}, numpy {np.__version__}, scipy {gen.scipy.__version__}; "
@@ -71,7 +71,6 @@ if __name__ == "__main__":
                  "magnitude_total uses all present a1..a8 as its slice"),
                 "\t".join(gen.COLUMNS),
             ]
-            content = header.copy()
             for name, raw in rows:
                 args = [float(dtype(a)) for a in raw]
                 error = "-"
