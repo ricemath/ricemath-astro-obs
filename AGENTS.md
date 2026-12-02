@@ -113,3 +113,12 @@ or the lint tables.
 | `tools/lint/` | Lint standard v1 (do not edit) |
 | `spec/` | One spec per function module |
 | `docs/` | Generated reports (made by rows) |
+
+## C library error details
+
+- Each C function that can fail takes `detail`, a pointer to a caller-owned `RmAstroobsErrorDetail`, as its last argument. Null is allowed and means no details.
+- `rm_astroobs_error_kind`, `rm_astroobs_error_kind_name` and `rm_astroobs_version` cannot fail and have no `detail`.
+- `call` returns `Result<(), Fault>`; `Fault` is small. Do not use the detail struct as an error type. `finish` writes it.
+- Order: null checks, core call, output on success, `detail` (one `write`, never a read), return.
+- The code gives the C argument position; `field` gives the core name of the input.
+- The library stores no state between calls: no `thread_local`, `static mut` or lock.
