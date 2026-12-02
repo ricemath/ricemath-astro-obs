@@ -4,15 +4,17 @@ from __future__ import annotations
 
 import argparse
 import platform
+from importlib import import_module
+from importlib.metadata import version
 from pathlib import Path
 
-import mpmath as mp
 import numpy as np
-import scipy
+
+# Oracle-only dependency; run with the separate oracle Python environment.
+mp = import_module("mpmath")
 
 ROOT = Path(__file__).resolve().parents[2]
 KINDS = ("signal_to_noise_ccd", "exposure_time_ccd", "limiting_source_rate_ccd")
-mp.mp.dps = 60
 
 
 def oracle(kind: str, args: list[mp.mpf]) -> mp.mpf:
@@ -30,76 +32,6 @@ def oracle(kind: str, args: list[mp.mpf]) -> mp.mpf:
     return (a * a + mp.sqrt(a**4 + 4 * a * a * noise)) / (2 * b)
 
 
-def verify_root(kind: str, args: list[mp.mpf], root: mp.mpf) -> None:
-    """Check each inverse independently by bisection of the defining forward relation."""
-    if kind == KINDS[0]:
-        return
-    wanted, fixed, sky, dark, read, digit, pixels, sky_pixels = args
-    lo, hi = mp.mpf(0), max(mp.mpf(1), root * 2)
-    for _ in range(220):
-        mid = (lo + hi) / 2
-        source, time = (fixed, mid) if kind == KINDS[1] else (mid, fixed)
-        signal = source * time
-        variance = signal + pixels * ((sky + dark) * time + read**2 + digit**2)
-        variance += pixels**2 / sky_pixels * ((sky + dark) * time + read**2 + digit**2)
-        if signal**2 < wanted**2 * variance:
-            lo = mid
-        else:
-            hi = mid
-    assert abs((lo + hi) / 2 - root) <= mp.mpf("1e-55") * root
-
-
-def route_x(kind: str, args: list[float]) -> float:
-    """Use numpy float64 textbook formulas as an independent coarse route."""
-    a, b, c, d, e, f, g, h = np.array(args, dtype=np.float64)
-    if kind == KINDS[0]:
-        return float(
-            a * h / np.sqrt(a * h + f * (1 + f / g) * ((b + c) * h + d**2 + e**2))
-        )
-    weight = g * (1 + g / h)
-    if kind == KINDS[1]:
-        v = a**2 * (b + weight * (c + d))
-        return float(
-            (v + np.sqrt(v**2 + 4 * b**2 * a**2 * weight * (e**2 + f**2))) / (2 * b**2)
-        )
-    return float(
-        (a**2 + np.sqrt(a**4 + 4 * a**2 * weight * ((c + d) * b + e**2 + f**2)))
-        / (2 * b)
-    )
-
-
-def cases(kind: str) -> list[tuple[list[float], str]]:
-    """Cover sky sample sizes, zero noise components, source limits and input errors."""
-    rows = []
-    for sky in (25.0, 25e6):
-        for read, digit in ((5.0, 2.0), (5.0, 0.0), (0.0, 2.0), (0.0, 0.0)):
-            args = [100.0, 20.0, 0.01, read, digit, 25.0, sky, 300.0]
-            if kind != KINDS[0]:
-                args = [10.0, 100.0 if kind == KINDS[1] else 300.0,
-                        20.0, 0.01, read, digit, 25.0, sky]
-            rows.append((args, "-"))
-    base = rows[0][0]
-    names = (["source_rate", "sky_rate", "dark_rate", "read_noise", "digitization_noise",
-              "pixels", "sky_pixels", "exposure"] if kind == KINDS[0] else
-             ["snr", "source_rate" if kind == KINDS[1] else "exposure", "sky_rate",
-              "dark_rate", "read_noise", "digitization_noise", "pixels", "sky_pixels"])
-    for i, name in enumerate(names):
-        invalid = [float("nan"), float("inf"), -1.0]
-        if name in {"snr", "exposure", "pixels", "sky_pixels"} or (
-            name == "source_rate" and kind == KINDS[1]
-        ):
-            invalid.append(0.0)
-        for bad in invalid:
-            args = base.copy()
-            args[i] = bad
-            rows.append((args, "InvalidInput:" + name))
-    args = base.copy()
-    args[5 if kind == KINDS[0] else 6] = float("inf")  # replaced by the target maximum
-    args[6 if kind == KINDS[0] else 7] = 0.5
-    rows.append((args, "NoValue"))
-    return rows
-
-
 def generate(dtype: type[np.floating], date: str) -> None:
     """Write rounded inputs, condition-scaled bounds, errors and the independent X route."""
     bits = 64 if dtype == np.float64 else 32
@@ -107,7 +39,7 @@ def generate(dtype: type[np.floating], date: str) -> None:
         (
             f"# generator: tools/oracle/gen_ccdeq.py 1.0; python {platform.python_version()}, "
             f"mpmath {mp.__version__}, numpy {np.__version__}, "
-            f"scipy {scipy.__version__}; date {date}"
+            f"scipy {version('scipy')}; date {date}"
         ),
         (
             f"# type: f{bits}; eps = 2^-{52 if bits == 64 else 23}; route O at 60 digits; "
@@ -123,7 +55,63 @@ def generate(dtype: type[np.floating], date: str) -> None:
         "function\tvariant\ta1\ta2\ta3\ta4\ta5\ta6\ta7\ta8\terror\to\tscale\tk\tx",
     ]
     for kind in KINDS:
-        for inputs, error in cases(kind):
+        rows = []
+        for sky in (25.0, 25e6):
+            for read, digit in ((5.0, 2.0), (5.0, 0.0), (0.0, 2.0), (0.0, 0.0)):
+                args = [100.0, 20.0, 0.01, read, digit, 25.0, sky, 300.0]
+                if kind != KINDS[0]:
+                    args = [
+                        10.0,
+                        100.0 if kind == KINDS[1] else 300.0,
+                        20.0,
+                        0.01,
+                        read,
+                        digit,
+                        25.0,
+                        sky,
+                    ]
+                rows.append((args, "-"))
+        base = rows[0][0]
+        names = (
+            [
+                "source_rate",
+                "sky_rate",
+                "dark_rate",
+                "read_noise",
+                "digitization_noise",
+                "pixels",
+                "sky_pixels",
+                "exposure",
+            ]
+            if kind == KINDS[0]
+            else [
+                "snr",
+                "source_rate" if kind == KINDS[1] else "exposure",
+                "sky_rate",
+                "dark_rate",
+                "read_noise",
+                "digitization_noise",
+                "pixels",
+                "sky_pixels",
+            ]
+        )
+        for i, name in enumerate(names):
+            invalid = [float("nan"), float("inf"), -1.0]
+            if name in {"snr", "exposure", "pixels", "sky_pixels"} or (
+                name == "source_rate" and kind == KINDS[1]
+            ):
+                invalid.append(0.0)
+            for bad in invalid:
+                args = base.copy()
+                args[i] = bad
+                rows.append((args, "InvalidInput:" + name))
+        args = base.copy()
+        args[5 if kind == KINDS[0] else 6] = float(
+            "inf"
+        )  # replaced by the target maximum
+        args[6 if kind == KINDS[0] else 7] = 0.5
+        rows.append((args, "NoValue"))
+        for inputs, error in rows:
             if error == "NoValue":
                 inputs[5 if kind == KINDS[0] else 6] = float(np.finfo(dtype).max)
             rounded = [dtype(v) for v in inputs]
@@ -134,7 +122,27 @@ def generate(dtype: type[np.floating], date: str) -> None:
                 continue
             precise = [mp.mpf(v) for v in args]
             result = oracle(kind, precise)
-            verify_root(kind, precise, result)
+            # Independently bisect the defining forward relation for each inverse.
+            if kind != KINDS[0]:
+                wanted, fixed, sky, dark, read, digit, pixels, sky_pixels = precise
+                lo, hi = mp.mpf(0), max(mp.mpf(1), result * 2)
+                for _ in range(220):
+                    mid = (lo + hi) / 2
+                    source, time = (fixed, mid) if kind == KINDS[1] else (mid, fixed)
+                    signal = source * time
+                    variance = signal + pixels * (
+                        (sky + dark) * time + read**2 + digit**2
+                    )
+                    variance += (
+                        pixels**2
+                        / sky_pixels
+                        * ((sky + dark) * time + read**2 + digit**2)
+                    )
+                    if signal**2 < wanted**2 * variance:
+                        lo = mid
+                    else:
+                        hi = mid
+                assert abs((lo + hi) / 2 - result) <= mp.mpf("1e-55") * result
             scale = abs(result)
             for i, arg in enumerate(precise):
                 if not arg:
@@ -145,7 +153,32 @@ def generate(dtype: type[np.floating], date: str) -> None:
                 scale += abs(
                     arg * (oracle(kind, plus) - oracle(kind, minus)) / (2 * step)
                 )
-            x = route_x(kind, args)
+            # Route X uses numpy float64 textbook forms.
+            a, b, c, d, e, f, g, h = np.array(args, dtype=np.float64)
+            if kind == KINDS[0]:
+                x = float(
+                    a
+                    * h
+                    / np.sqrt(a * h + f * (1 + f / g) * ((b + c) * h + d**2 + e**2))
+                )
+            else:
+                weight = g * (1 + g / h)
+                if kind == KINDS[1]:
+                    v = a**2 * (b + weight * (c + d))
+                    x = float(
+                        (v + np.sqrt(v**2 + 4 * b**2 * a**2 * weight * (e**2 + f**2)))
+                        / (2 * b**2)
+                    )
+                else:
+                    x = float(
+                        (
+                            a**2
+                            + np.sqrt(
+                                a**4 + 4 * a**2 * weight * ((c + d) * b + e**2 + f**2)
+                            )
+                        )
+                        / (2 * b)
+                    )
             x_text = (
                 repr(x) if abs(mp.mpf(x) - result) <= mp.mpf("1e-6") * scale else "-"
             )
@@ -156,14 +189,10 @@ def generate(dtype: type[np.floating], date: str) -> None:
     path.write_text("\n".join(header) + "\n", encoding="utf-8")
 
 
-def main() -> None:
-    """Require an explicit generation date and emit both precisions."""
+if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--date", required=True)
-    args = parser.parse_args()
-    for dtype in (np.float64, np.float32):
-        generate(dtype, args.date)
-
-
-if __name__ == "__main__":
-    main()
+    options = parser.parse_args()
+    with mp.workdps(60):
+        for precision in (np.float64, np.float32):
+            generate(precision, options.date)
