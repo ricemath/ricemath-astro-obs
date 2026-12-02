@@ -1,13 +1,12 @@
 package astroobs
 
 import (
-	"go/ast"
 	"go/doc"
 	"go/parser"
 	"go/token"
 	"io"
 	"os"
-	"strconv"
+	"regexp"
 	"strings"
 	"testing"
 )
@@ -26,21 +25,15 @@ func readGoDocFile(t *testing.T, path string) string {
 	return string(data)
 }
 
-func parseGoDocSource(t *testing.T, path, source string) (*token.FileSet, *ast.File) {
-	t.Helper()
-	positions := token.NewFileSet()
-	file, err := parser.ParseFile(positions, path, source, parser.ParseComments)
-	if err != nil {
-		t.Fatal(err)
-	}
-	return positions, file
-}
-
 func TestDocsGoHoldsTheExample(t *testing.T) {
 	// Given the marked examples, when the document is read, then code and output agree.
 	document := readGoDocFile(t, "docs/go.md")
 	source := readGoDocFile(t, "go/example_test.go")
-	positions, file := parseGoDocSource(t, "example_test.go", source)
+	positions := token.NewFileSet()
+	file, err := parser.ParseFile(positions, "example_test.go", source, parser.ParseComments)
+	if err != nil {
+		t.Fatal(err)
+	}
 	var outputs strings.Builder
 	marked := 0
 	for _, example := range doc.Examples(file) {
@@ -84,60 +77,36 @@ func assertDocOutput(t *testing.T, document, marker, output, expected string) {
 	if output == expected {
 		return
 	}
-	gotLines, wantLines := strings.Split(output, "\n"), strings.Split(expected, "\n")
-	firstLine := strings.Count(document[:strings.Index(document, marker)+len(marker)], "\n") + 1
-	for i := 0; i < max(len(gotLines), len(wantLines)); i++ {
-		var got, want string
-		if i < len(gotLines) {
-			got = gotLines[i]
+	line := strings.Count(document[:strings.Index(document, marker)+len(marker)], "\n") + 1
+	for output != expected {
+		got, restGot, moreGot := strings.Cut(output, "\n")
+		want, restWant, moreWant := strings.Cut(expected, "\n")
+		if got != want || moreGot != moreWant {
+			t.Fatalf("../docs/go.md:%d: output line: got %q, want %q", line, got, want)
 		}
-		if i < len(wantLines) {
-			want = wantLines[i]
-		}
-		if got != want || (i >= len(gotLines)) != (i >= len(wantLines)) {
-			t.Errorf("../docs/go.md:%d: output line %d: got %q, want %q", firstLine+i, i+1, got, want)
-		}
+		output, expected = restGot, restWant
+		line++
 	}
 }
 
 func TestDocsGoNamesEveryFunction(t *testing.T) {
 	// Given the Rust-to-Go inventory, when the document is read, then each port is named.
 	document := readGoDocFile(t, "docs/go.md")
-	_, file := parseGoDocSource(t, "snr_test.go", readGoDocFile(t, "go/snr_test.go"))
-	count := 0
-	for _, declaration := range file.Decls {
-		function, ok := declaration.(*ast.FuncDecl)
-		if !ok || function.Name.Name != "TestEveryRustFunctionHasAGoFunction" {
-			continue
-		}
-		ast.Inspect(function.Body, func(node ast.Node) bool {
-			entry, ok := node.(*ast.KeyValueExpr)
-			if !ok {
-				return true
-			}
-			key, keyOK := entry.Key.(*ast.BasicLit)
-			value, valueOK := entry.Value.(*ast.IndexExpr)
-			if !keyOK || !valueOK {
-				t.Fatal("unexpected inventory entry")
-			}
-			name, err := strconv.Unquote(key.Value)
-			if err != nil {
-				t.Fatal(err)
-			}
-			goName, ok := value.X.(*ast.Ident)
-			if !ok {
-				t.Fatal("unexpected Go function in inventory")
-			}
-			for _, required := range []string{name, goName.Name} {
-				if !strings.Contains(document, "`"+required+"`") {
-					t.Errorf("document does not name %s", required)
-				}
-			}
-			count++
-			return false
-		})
+	_, inventory, found := strings.Cut(readGoDocFile(t, "go/snr_test.go"), "func TestEveryRustFunctionHasAGoFunction(t *testing.T) {")
+	if !found {
+		t.Fatal("Rust-to-Go inventory function is absent")
 	}
-	if count != 53 {
-		t.Errorf("inventory: got %d functions, want 53", count)
+	inventory, _, _ = strings.Cut(inventory, "\n\t}")
+	pattern := regexp.MustCompile(`"([a-z][a-z0-9_]*)":\s+([A-Z][A-Za-z0-9]*)\[float64\],`)
+	entries := pattern.FindAllStringSubmatch(inventory, -1)
+	for _, entry := range entries {
+		for _, name := range entry[1:] {
+			if !strings.Contains(document, "`"+name+"`") {
+				t.Errorf("document does not name %s", name)
+			}
+		}
+	}
+	if len(entries) != 53 {
+		t.Errorf("inventory: got %d functions, want 53", len(entries))
 	}
 }
