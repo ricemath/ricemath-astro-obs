@@ -24,35 +24,29 @@ def oracle(name: str, z: mp.mpf, n: mp.mpf, r: mp.mpf) -> mp.mpf:
     """Route O inverse: high-precision bisection of the defining angles."""
     if name == NAMES[0]:
         return gen.fm.o_refraction_from_apparent(mp.asin(mp.sin(z) * r / (r + 1)), n)
-    lo, hi = mp.mpf(0), z
-    for _ in range(220):
+    return inverse(partial(oracle, NAMES[0]), z, n, r, mp.mpf(0), 220)
+
+
+def inverse(forward, z, n, r, zero, steps):
+    """Bisect a forward route independently of the Rust implementation."""
+    lo, hi = zero, z
+    for _ in range(steps):
         mid = (lo + hi) / 2
         try:
-            value = mid + oracle(NAMES[0], mid, n, r)
+            value = mid + forward(mid, n, r)
         except gen.fm.NoValueError:
-            value = mp.inf
+            value = math.inf
         if value <= z:
             lo = mid
         else:
             hi = mid
-    return oracle(NAMES[0], lo, n, r)
+    return forward(lo, n, r)
 
 
 def vector_value(name: str, z: float, n: float, r: float) -> float:
     """Route X: independent vector sphere hit and Snell, bisected for inverse rows."""
     if name == NAMES[1]:
-        lo, hi = 0.0, z
-        for _ in range(80):
-            mid = (lo + hi) / 2
-            try:
-                value = mid + vector_value(NAMES[0], mid, n, r)
-            except gen.fm.NoValueError:
-                value = math.inf
-            if value <= z:
-                lo = mid
-            else:
-                hi = mid
-        return vector_value(NAMES[0], lo, n, r)
+        return inverse(partial(vector_value, NAMES[0]), z, n, r, 0.0, 80)
     ray = np.array([np.sin(z), np.cos(z)], dtype=np.float64)
     distance = (2 * r + 1) / (np.sqrt((r * ray[1]) ** 2 + 2 * r + 1) + r * ray[1])
     normal = (np.array([0.0, r]) + distance * ray) / (r + 1)
@@ -137,15 +131,14 @@ def generate(dtype: type, date: str) -> str:
         "# |y - x| <= k eps scale + |x - o|; errors name first invalid argument",
         "\t".join(gen.COLUMNS),
     ]
+    output = gen.Gen(typ)
     for name, raw in cases(dtype):
         args = [float(dtype(a)) for a in raw]
-        error = "-"
         labels = ("apparent_zenith" if name == NAMES[0] else "true_zenith", "index", "radius_ratio")
-        for label, rule, a in zip(labels, ("zen", "index", "ratio"), args, strict=True):
-            if not typ.ok(rule, a):
-                error = f"InvalidInput:{label}"
-                break
-        tail = ["-"] * 4
+        fn = gen.Fn(name, list(zip(labels, ("zen", "index", "ratio"), strict=True)),
+                    ["-"], partial(oracle, name), None, 32, [], [])
+        bad = output.first_bad(fn, args)
+        error, tail = f"InvalidInput:{bad}" if bad else "-", ()
         if error == "-":
             a = [mp.mpf(v) for v in args]
             try:
@@ -153,16 +146,15 @@ def generate(dtype: type, date: str) -> str:
             except gen.fm.NoValueError:
                 error = "NoValue"
             else:
-                fn = gen.Fn(name, [], ["-"], partial(oracle, name), None, 32, [], [])
-                scale = gen.Gen(typ).scales(fn, a, {"-": o})["-"]
+                scale = output.scales(fn, a, {"-": o})["-"]
                 if abs(mp.mpf(mirror(name, args, dtype)) - o) > 32 * mp.mpf(2) ** -bits * scale:
                     msg = f"typed mirror exceeds fixed bound: {name} {args}"
                     raise ValueError(msg)
                 x = vector_value(name, *args)
                 keep = math.isfinite(x) and abs(mp.mpf(x) - o) <= mp.mpf("1e-9") * scale
-                tail = [repr(float(o)), repr(float(scale)), "32", repr(x) if keep else "-"]
-        fields = [name, "-"] + [repr(a) for a in args] + ["-"] * 5
-        content.append("\t".join([*fields, error, *tail]))
+                tail = (o, scale, 32, x if keep else None)
+        output.row(fn, "-", args, error, tail)
+    content.extend("\t".join(row) for row in output.rows)
     return "\n".join(content) + "\n"
 
 
