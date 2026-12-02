@@ -1,3 +1,5 @@
+// Package astroobs provides observational astronomy.
+//
 // abs is exact and sqrt is correctly rounded, also after conversion to float32.
 // Other math wrappers use algorithms that need not give libm's bits; float32
 // evaluates them in float64 before rounding. Fixture bounds allow these errors.
