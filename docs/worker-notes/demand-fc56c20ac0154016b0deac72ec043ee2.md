@@ -10,3 +10,4 @@ The new tests failed on missing exports and the fit result type as expected; add
 Focused compilation found redundant qualified module paths after imports were added; corrected those paths and rerunning focused tests before the gate.
 All 27 focused tests passed. Gate found test complexity above the lint bound and one safety comment separated by formatting; split the affected test tables and corrected comment placement without exceptions.
 Gate now passes complexity checks; rustfmt reflow still separated one safety comment, so shortened that call with local pointer bindings. Verified source has 38 scalar pairs plus the fit pair.
+Clippy and all lint checks now pass. Built the shared library and inspected symbols: exactly 78 computing exports (39 per type) and 3 fixed exports; source diff adds 313 lines without lint exceptions. Full gate tests are running.
