@@ -80,28 +80,19 @@ fn replay_f32() {
 }
 
 fn properties<T: Float>() {
-    let (s, b, d, r, n, t) = (
-        T::from(100),
-        T::from(20),
-        T::ONE / T::from(100),
-        T::from(5),
-        T::from(25),
-        T::from(300),
-    );
-    for (actual, expected) in [
-        (
-            signal_to_noise_ccd(s, b, d, r, T::ZERO, n, T::MAX, t).unwrap(),
-            signal_to_noise(s, b, d, r, n, t).unwrap(),
-        ),
-        (
-            exposure_time_ccd(T::from(10), s, b, d, r, T::ZERO, n, T::MAX).unwrap(),
-            exposure_time(T::from(10), s, b, d, r, n).unwrap(),
-        ),
-        (
-            limiting_source_rate_ccd(T::from(10), t, b, d, r, T::ZERO, n, T::MAX).unwrap(),
-            limiting_source_rate(T::from(10), t, b, d, r, n).unwrap(),
-        ),
-    ] {
+    let [s, b, r, n, t, q] = [100, 20, 5, 25, 300, 10].map(T::from);
+    let d = T::ONE / T::from(100);
+    let actual = [
+        signal_to_noise_ccd(s, b, d, r, T::ZERO, n, T::MAX, t).unwrap(),
+        exposure_time_ccd(q, s, b, d, r, T::ZERO, n, T::MAX).unwrap(),
+        limiting_source_rate_ccd(q, t, b, d, r, T::ZERO, n, T::MAX).unwrap(),
+    ];
+    let expected = [
+        signal_to_noise(s, b, d, r, n, t).unwrap(),
+        exposure_time(q, s, b, d, r, n).unwrap(),
+        limiting_source_rate(q, t, b, d, r, n).unwrap(),
+    ];
+    for (actual, expected) in actual.into_iter().zip(expected) {
         assert_eq!(actual.to_f64().to_bits(), expected.to_f64().to_bits());
     }
     for g in [T::ZERO, T::from(3)] {
@@ -126,20 +117,16 @@ fn properties<T: Float>() {
         signal_to_noise_ccd(s, b, d, r, T::ONE, n, n, t).unwrap()
             < signal_to_noise_ccd(s, b, d, r, T::ZERO, n, n, t).unwrap()
     );
-    assert!(matches!(
-        signal_to_noise_ccd(s, b, d, r, -T::ONE, n, T::NAN, T::ZERO),
-        Err(Error::InvalidInput {
-            name: "digitization_noise",
-            ..
-        })
-    ));
-    assert!(matches!(
-        signal_to_noise_ccd(s, b, d, r, T::ZERO, T::MAX, T::ONE, T::ZERO),
-        Err(Error::InvalidInput {
-            name: "exposure",
-            ..
-        })
-    ));
+    for (args, want) in [
+        (
+            [s, b, d, r, -T::ONE, n, T::NAN, T::ZERO],
+            "digitization_noise",
+        ),
+        ([s, b, d, r, T::ZERO, T::MAX, T::ONE, T::ZERO], "exposure"),
+    ] {
+        assert!(matches!(call("signal_to_noise_ccd", args),
+            Err(Error::InvalidInput { name, .. }) if name == want));
+    }
 }
 
 #[test]
