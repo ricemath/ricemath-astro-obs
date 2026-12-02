@@ -1,0 +1,56 @@
+# generator: tools/oracle/gen_magsum.py 1.0; python 3.14.4, mpmath 1.4.1, numpy 2.5.5, scipy 1.18.1; date 2026-12-01
+# type: f32; eps = 2^-23; route O at 60 digits; inputs rounded to the type (exact float64 round-trip text)
+# route O: |y - o| <= k * eps * scale; scale = |o| + sum_i |a_i do/da_i| (central differences of route O, relative step 1e-25); scale 0 requires o exactly
+# route X: |y - x| <= k * eps * scale + |x - o|; x farther than 1e-6 scale from o is dropped
+# error: InvalidInput:<name> (first invalid argument) or NoValue; magnitude_total uses all present a1..a8 as its slice
+function	variant	a1	a2	a3	a4	a5	a6	a7	a8	error	o	scale	k	x
+magnitude_total	-	12.0	-	-	-	-	-	-	-	-	12.0	24.0	32	12.000000000000002
+magnitude_total	-	12.0	12.0	-	-	-	-	-	-	-	11.247425010840047	23.247425010840047	32	11.247425010840049
+magnitude_total	-	12.0	12.0	12.0	12.0	-	-	-	-	-	10.494850021680094	22.494850021680094	32	10.494850021680096
+magnitude_total	-	-5.0	0.0	1.0	4.0	8.0	12.0	20.0	30.0	-	-5.015350474950088	9.950123784270898	32	-5.015350474950089
+magnitude_total	-	-300.0	-290.0	-	-	-	-	-	-	-	-300.00010856819216	599.9991086681822	32	-300.00010856819216
+magnitude_total	-	0.0	40.0	-	-	-	-	-	-	-	-1.0857362047581295e-16	4.108573620475812e-15	32	-
+surface_brightness	-	0.0	1.0	-	-	-	-	-	-	-	0.0	1.0857362047581296	32	0.0
+surface_brightness	-	21.0	4.0	-	-	-	-	-	-	-	22.505149978319906	44.590886183078034	32	22.505149978319906
+surface_brightness	-	-5.0	0.009999999776482582	-	-	-	-	-	-	-	-10.000000024268095	16.085736229026224	32	-10.000000024268095
+surface_brightness	-	10.0	100.0	-	-	-	-	-	-	-	15.0	26.08573620475813	32	15.0
+surface_brightness	-	0.0	9.999999682655225e-21	-	-	-	-	-	-	-	-50.00000003445527	51.085736239213404	32	-50.000000034455276
+surface_brightness	-	25.0	1.0000000200408773e+20	-	-	-	-	-	-	-	75.0000000217591	101.08573622651724	32	75.0000000217591
+apparent_magnitude	-	0.0	10.0	-	-	-	-	-	-	-	0.0	2.171472409516259	32	0.0
+apparent_magnitude	-	5.0	1.0	-	-	-	-	-	-	-	0.0	7.171472409516259	32	0.0
+apparent_magnitude	-	-10.0	1000.0	-	-	-	-	-	-	-	0.0	12.171472409516259	32	0.0
+apparent_magnitude	-	12.0	0.0010000000474974513	-	-	-	-	-	-	-	-7.999999896860597	22.171472306376856	32	-7.999999896860597
+apparent_magnitude	-	0.0	9.999999682655225e-21	-	-	-	-	-	-	-	-105.00000006891054	107.17147247842681	32	-105.00000006891055
+apparent_magnitude	-	-5.0	1.0000000200408773e+20	-	-	-	-	-	-	-	90.00000004351821	97.17147245303447	32	90.00000004351821
+magnitude_error_from_snr	-	1.0	-	-	-	-	-	-	-	-	1.0857362047581296	2.171472409516259	32	1.0857362047581296
+magnitude_error_from_snr	-	2.0	-	-	-	-	-	-	-	-	0.5428681023790648	1.0857362047581296	32	0.5428681023790648
+magnitude_error_from_snr	-	10.0	-	-	-	-	-	-	-	-	0.10857362047581295	0.2171472409516259	32	0.10857362047581295
+magnitude_error_from_snr	-	100.0	-	-	-	-	-	-	-	-	0.010857362047581295	0.02171472409516259	32	0.010857362047581295
+magnitude_error_from_snr	-	9.999999682655225e-21	-	-	-	-	-	-	-	-	1.0857362392134017e+20	2.1714724784268034e+20	32	1.0857362392134019e+20
+magnitude_error_from_snr	-	1.0000000200408773e+20	-	-	-	-	-	-	-	-	1.0857361829990239e-20	2.1714723659980478e-20	32	1.0857361829990239e-20
+magnitude_total	-	-	-	-	-	-	-	-	-	InvalidInput:magnitudes	-	-	-	-
+magnitude_total	-	0.0	nan	-	-	-	-	-	-	InvalidInput:magnitudes	-	-	-	-
+magnitude_total	-	nan	0.0	-	-	-	-	-	-	InvalidInput:magnitudes	-	-	-	-
+surface_brightness	-	nan	0.0	-	-	-	-	-	-	InvalidInput:magnitude	-	-	-	-
+apparent_magnitude	-	nan	0.0	-	-	-	-	-	-	InvalidInput:absolute	-	-	-	-
+magnitude_total	-	inf	0.0	-	-	-	-	-	-	InvalidInput:magnitudes	-	-	-	-
+surface_brightness	-	inf	0.0	-	-	-	-	-	-	InvalidInput:magnitude	-	-	-	-
+apparent_magnitude	-	inf	0.0	-	-	-	-	-	-	InvalidInput:absolute	-	-	-	-
+magnitude_total	-	-inf	0.0	-	-	-	-	-	-	InvalidInput:magnitudes	-	-	-	-
+surface_brightness	-	-inf	0.0	-	-	-	-	-	-	InvalidInput:magnitude	-	-	-	-
+apparent_magnitude	-	-inf	0.0	-	-	-	-	-	-	InvalidInput:absolute	-	-	-	-
+surface_brightness	-	12.0	0.0	-	-	-	-	-	-	InvalidInput:pixel_area	-	-	-	-
+apparent_magnitude	-	12.0	0.0	-	-	-	-	-	-	InvalidInput:distance_pc	-	-	-	-
+magnitude_error_from_snr	-	0.0	-	-	-	-	-	-	-	InvalidInput:snr	-	-	-	-
+surface_brightness	-	12.0	-1.0	-	-	-	-	-	-	InvalidInput:pixel_area	-	-	-	-
+apparent_magnitude	-	12.0	-1.0	-	-	-	-	-	-	InvalidInput:distance_pc	-	-	-	-
+magnitude_error_from_snr	-	-1.0	-	-	-	-	-	-	-	InvalidInput:snr	-	-	-	-
+surface_brightness	-	12.0	nan	-	-	-	-	-	-	InvalidInput:pixel_area	-	-	-	-
+apparent_magnitude	-	12.0	nan	-	-	-	-	-	-	InvalidInput:distance_pc	-	-	-	-
+magnitude_error_from_snr	-	nan	-	-	-	-	-	-	-	InvalidInput:snr	-	-	-	-
+surface_brightness	-	12.0	inf	-	-	-	-	-	-	InvalidInput:pixel_area	-	-	-	-
+apparent_magnitude	-	12.0	inf	-	-	-	-	-	-	InvalidInput:distance_pc	-	-	-	-
+magnitude_error_from_snr	-	inf	-	-	-	-	-	-	-	InvalidInput:snr	-	-	-	-
+surface_brightness	-	12.0	-inf	-	-	-	-	-	-	InvalidInput:pixel_area	-	-	-	-
+apparent_magnitude	-	12.0	-inf	-	-	-	-	-	-	InvalidInput:distance_pc	-	-	-	-
+magnitude_error_from_snr	-	-inf	-	-	-	-	-	-	-	InvalidInput:snr	-	-	-	-

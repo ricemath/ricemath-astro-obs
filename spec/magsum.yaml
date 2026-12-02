@@ -1,0 +1,29 @@
+name: magsum
+module: magnitude
+status: implemented
+row: ASTROOBS-TOTAL-MAGNITUDE-AND-INVERSES
+functions: [magnitude_total, surface_brightness, apparent_magnitude, magnitude_error_from_snr]
+signatures: |
+  pub fn magnitude_total<T: Float>(magnitudes: &[T]) -> Result<T, Error>
+  pub fn surface_brightness<T: Float>(magnitude: T, pixel_area: T) -> Result<T, Error>
+  pub fn apparent_magnitude<T: Float>(absolute: T, distance_pc: T) -> Result<T, Error>
+  pub fn magnitude_error_from_snr<T: Float>(snr: T) -> Result<T, Error>
+summary: "Total magnitude of N sources, surface brightness, apparent magnitude, and first-order magnitude error from SNR"
+fixture: ../data/magsum.tsv magnitude_total
+formula: "total = -2.5 log10(sum_i 10^(-0.4 m_i)); surface = m + 2.5 log10(area); apparent = M + (5 log10(d) - 5); error = 2.5 log10(e) / snr"
+range_note: "magnitudes nonempty and finite; magnitude and absolute finite; pixel_area, distance_pc, snr finite and positive; nonfinite results give NoValue"
+citations:
+  - source: "The magnitude scale and first-order propagation of flux errors; no source text was read"
+    locator: missing
+    read: none
+validation:
+  - route: O
+    what: "mpmath at 60 digits; k = 32 epsilon times condition scale; error rows"
+    test: tests/magsum.rs
+  - route: X
+    what: "Independent numpy float64; x checked with fixture header bound"
+    test: tests/magsum.rs
+  - route: P
+    what: "Two-source bit identity; equal sources; inverse pairs with scaled bounds; order and extremes"
+    test: tests/magsum.rs
+types: [f32, f64]
