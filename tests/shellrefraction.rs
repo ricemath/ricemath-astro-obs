@@ -179,3 +179,24 @@ fn validation_order_and_horizon() {
         previous = apparent;
     }
 }
+
+#[test]
+fn extreme_finite_indices_and_radius_ratios() {
+    // Grouping n*r before multiplying sin(z) retains a ray for subnormal shell ratios.
+    let z = 0.5_f64;
+    let r = f64::from_bits(1);
+    let n = f64::MAX;
+    let got = refraction_shell_from_apparent(z, n, r).unwrap();
+    let leading = (n * r) * libm::sin(z);
+    assert!((got - leading).abs() <= 64.0 * f64::EPSILON * leading);
+    let z = 0.5_f32;
+    let r = f32::from_bits(1);
+    let n = f32::MAX;
+    let got = refraction_shell_from_apparent(z, n, r).unwrap();
+    let leading = (n * r) * libm::sinf(z);
+    assert!((got - leading).abs() <= 64.0 * f32::EPSILON * leading);
+    for r in [f64::from_bits(1), 800.0, f64::MAX / 4.0] {
+        let value = refraction_shell_from_true(0.5, f64::MAX, r).unwrap();
+        assert!(value.is_finite() && (0.0..=0.5).contains(&value));
+    }
+}
