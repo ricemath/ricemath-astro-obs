@@ -57,7 +57,7 @@ func chapmanExtend[T Float](sum T, stride int, sign, spacing T, ray chapmanRay[T
 	index := 1
 	for range 1 << 13 {
 		u := sign * T(index) * spacing
-		term := spacing * chapmanIntegrand(u, ray)
+		term := T(spacing * chapmanIntegrand(u, ray))
 		sum += term
 		if abs(term) <= ratio*abs(sum) {
 			break
