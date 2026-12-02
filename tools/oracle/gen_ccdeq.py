@@ -75,41 +75,14 @@ def cases(kind: str) -> list[tuple[list[float], str]]:
         for read, digit in ((5.0, 2.0), (5.0, 0.0), (0.0, 2.0), (0.0, 0.0)):
             args = [100.0, 20.0, 0.01, read, digit, 25.0, sky, 300.0]
             if kind != KINDS[0]:
-                args = [
-                    10.0,
-                    100.0 if kind == KINDS[1] else 300.0,
-                    20.0,
-                    0.01,
-                    read,
-                    digit,
-                    25.0,
-                    sky,
-                ]
+                args = [10.0, 100.0 if kind == KINDS[1] else 300.0,
+                        20.0, 0.01, read, digit, 25.0, sky]
             rows.append((args, "-"))
     base = rows[0][0]
-    names = (
-        [
-            "source_rate",
-            "sky_rate",
-            "dark_rate",
-            "read_noise",
-            "digitization_noise",
-            "pixels",
-            "sky_pixels",
-            "exposure",
-        ]
-        if kind == KINDS[0]
-        else [
-            "snr",
-            "source_rate" if kind == KINDS[1] else "exposure",
-            "sky_rate",
-            "dark_rate",
-            "read_noise",
-            "digitization_noise",
-            "pixels",
-            "sky_pixels",
-        ]
-    )
+    names = (["source_rate", "sky_rate", "dark_rate", "read_noise", "digitization_noise",
+              "pixels", "sky_pixels", "exposure"] if kind == KINDS[0] else
+             ["snr", "source_rate" if kind == KINDS[1] else "exposure", "sky_rate",
+              "dark_rate", "read_noise", "digitization_noise", "pixels", "sky_pixels"])
     for i, name in enumerate(names):
         invalid = [float("nan"), float("inf"), -1.0]
         if name in {"snr", "exposure", "pixels", "sky_pixels"} or (
@@ -133,7 +106,8 @@ def generate(dtype: type[np.floating], date: str) -> None:
     header = [
         (
             f"# generator: tools/oracle/gen_ccdeq.py 1.0; python {platform.python_version()}, "
-            f"mpmath {mp.__version__}, numpy {np.__version__}, scipy {scipy.__version__}; date {date}"
+            f"mpmath {mp.__version__}, numpy {np.__version__}, "
+            f"scipy {scipy.__version__}; date {date}"
         ),
         (
             f"# type: f{bits}; eps = 2^-{52 if bits == 64 else 23}; route O at 60 digits; "
