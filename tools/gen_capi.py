@@ -46,7 +46,8 @@ END = """#ifdef __cplusplus
 
 def unread(text: str) -> None:
     """Reject unsupported source text with its contents."""
-    raise ValueError(f"cannot read: {text}")
+    message = f"cannot read: {text}"
+    raise ValueError(message)
 
 
 def ctype(text: str, scalar: str = "double") -> str:
@@ -59,8 +60,8 @@ def ctype(text: str, scalar: str = "double") -> str:
 def structs(block: str) -> str:
     """Read every field, generating two layouts only for generic structs."""
     match = re.fullmatch(
-        r'#\[repr\(C\)\]\n(?:#\[[^\n]*\]\n)*'
-        r'pub struct (RmAstroobs\w+)(<T>)? \{\n([^}]*)\}', block, re.DOTALL,
+        r"#\[repr\(C\)\]\n(?:#\[[^\n]*\]\n)*"
+        r"pub struct (RmAstroobs\w+)(<T>)? \{\n([^}]*)\}", block, re.DOTALL,
     )
     if not match:
         unread(block)
@@ -106,20 +107,20 @@ def exports(line: str) -> str:
     return "\n".join(rows)
 
 
-def generate(source: str) -> str:
-    """Validate all ABI declarations and emit them in source order."""
+def validate(source: str) -> None:
+    """Check the macro ABI and account for every unmangled export."""
     signatures = re.findall(
-        r'pub (?:unsafe )?extern "C" fn (\$?\w+)\(([^)]*)\) -> ([^{\n]+) \{',
+        r'^pub (?:unsafe )?extern "C" fn (\$?\w+)\(([^)]*)\) -> ([^{\n]+) \{',
         source, re.MULTILINE,
     )
     expected = [
         "$($arg: $ty,)+ out: *mut $ty, detail: *mut RmAstroobsErrorDetail",
-        "$a: *const $ty, $al: usize, $m: *const $ty, $ml: usize, "
-        "out: *mut RmAstroobsLineFit<$ty>, detail: *mut RmAstroobsErrorDetail,",
+        ("$a: *const $ty, $al: usize, $m: *const $ty, $ml: usize, "
+         "out: *mut RmAstroobsLineFit<$ty>, detail: *mut RmAstroobsErrorDetail,"),
     ]
     # The scalar repetition contains a parenthesis, so read macro signatures separately.
     macro_sigs = re.findall(
-        r'pub unsafe extern "C" fn \$name\(([^\n]*(?:\n[^\n]*)*?)\) -> i32 \{',
+        r'pub unsafe extern "C" fn \$name\(([^{}]+)\) -> i32 \{',
         source, re.MULTILINE,
     )
     if [" ".join(s.split()) for s in macro_sigs] != expected:
@@ -127,10 +128,15 @@ def generate(source: str) -> str:
     plain = [sig for sig in signatures if sig[0] != "$name"]
     if source.count("#[unsafe(no_mangle)]") != len(macro_sigs) + len(plain):
         unread("unmatched #[unsafe(no_mangle)]")
+
+
+def generate(source: str) -> str:
+    """Validate all ABI declarations and emit them in source order."""
+    validate(source)
     blocks = []
     for match in re.finditer(
         r'^pub const [^\n]*|^#\[repr\(C\)\][\s\S]*?^\}|'
-        r'^\w+![^\n]*|^pub (?:unsafe )?extern "C" fn [^\n]*', source, re.MULTILINE,
+        r'^(?!macro_rules!)\w+![^\n]*|^pub (?:unsafe )?extern "C" fn [^\n]*', source, re.MULTILINE,
     ):
         text = match.group()
         if text.startswith("pub const"):

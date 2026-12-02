@@ -70,4 +70,24 @@ else
   echo "SKIPPED: rust target thumbv7em-none-eabihf is not installed on this host"
 fi
 
+step "C library: header is generated"
+python3 -I tools/gen_capi.py --check
+step "C library: release build"
+cargo build --offline --locked $J --release -p ricemath-astro-obs-capi
+mkdir -p target/capi
+step "C library: header names equal the exported symbols"
+if command -v nm >/dev/null 2>&1; then
+  sed -n 's/.*\b\(rm_astroobs_[a-z0-9_]*\)(.*/\1/p' capi/include/ricemath_astroobs.h | LC_ALL=C sort > target/capi/header-names
+  nm -D --defined-only target/release/libricemath_astro_obs_capi.so | awk '$3 ~ /^rm_astroobs_/ {print $3}' | LC_ALL=C sort > target/capi/export-names
+  diff -u target/capi/header-names target/capi/export-names
+else
+  echo "SKIPPED: nm is not installed; C library symbol check"
+fi
+step "C library: no_std static library for thumbv7em-none-eabihf"
+if rustup target list --installed 2>/dev/null | grep -qx thumbv7em-none-eabihf; then
+  cargo rustc --offline --locked $J --release -p ricemath-astro-obs-capi --lib --crate-type staticlib --no-default-features --target thumbv7em-none-eabihf -- -D warnings
+else
+  echo "SKIPPED: rust target thumbv7em-none-eabihf is not installed; C library static library"
+fi
+
 printf '\nGATE GREEN\n'
