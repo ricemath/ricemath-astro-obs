@@ -217,15 +217,10 @@ fn ccd_noise<T: Float>(
     pixels: T,
     sky_pixels: T,
 ) -> Result<(T, T), Error> {
-    let effective_pixels = pixels * (T::ONE + pixels / sky_pixels);
-    if !effective_pixels.is_finite() {
-        return Err(no_value("the effective pixel count is not finite"));
-    }
-    let effective_read = read_noise.hypot(digitization_noise);
-    if !effective_read.is_finite() {
-        return Err(no_value("the effective read noise is not finite"));
-    }
-    Ok((effective_pixels, effective_read))
+    Ok((
+        value(pixels * (T::ONE + pixels / sky_pixels))?,
+        value(read_noise.hypot(digitization_noise))?,
+    ))
 }
 
 /// Returns the CCD ratio including sky-estimate and digitization noise.
@@ -268,7 +263,7 @@ pub fn signal_to_noise_ccd<T: Float>(
 /// Returns the exposure for a CCD ratio including sky and digitization errors.
 /// # Usage
 /// Uses [`exposure_time`] with `n (1 + n/n_B)` and `hypot(R, G)`.
-/// `snr`, `source_rate`, `pixels`, and `sky_pixels` must be positive;
+/// `snr`, `source_rate`, `pixels`, and `sky_pixels` must be positive.
 /// Other input rules and units follow [`signal_to_noise_ccd`].
 /// # Errors
 /// Returns [`Error::InvalidInput`] for the first invalid argument, or
