@@ -5,6 +5,8 @@ import "math"
 // AirmassExponential integrates exp(-height(s)) ds along a straight ray through
 // an exponential spherical atmosphere. Zenith is in radians; radiusRatio is the
 // planet radius divided by scale height; the result is dimensionless (1 at zenith).
+// In scale heights, height(s) = s(s+2 r cos(zenith)) /
+// (sqrt(r*r+s*s+2 r s cos(zenith))+r), where r = radiusRatio.
 // InvalidInputError names zenith outside [0, pi/2] or radius_ratio outside
 // (0, MAX/4], including nonfinite inputs. NoValueError means a nonfinite result.
 func AirmassExponential[T Float](zenith T, radiusRatio T) (T, error) {
@@ -24,6 +26,7 @@ func AirmassExponential[T Float](zenith T, radiusRatio T) (T, error) {
 
 type chapmanRay[T Float] struct{ r, c, sinFactor T }
 
+// Exp-sinh trapezoids: s = exp((pi/2) sinh(u)); add odd points at each halving.
 func chapmanQuadrature[T Float](ray chapmanRay[T]) T {
 	spacing := T(0.5)
 	sum := spacing * chapmanIntegrand(0, ray)
@@ -44,6 +47,7 @@ func chapmanSides[T Float](sum T, stride int, spacing T, ray chapmanRay[T]) T {
 	return chapmanExtend(sum, stride, -1, spacing, ray)
 }
 
+// Stop each tail below 1e-20 of the sum, or at the fixed term limit.
 func chapmanExtend[T Float](sum T, stride int, sign, spacing T, ray chapmanRay[T]) T {
 	hundred := T(100)
 	e4 := hundred * hundred
