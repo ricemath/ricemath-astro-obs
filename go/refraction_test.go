@@ -59,14 +59,7 @@ func shellReplay[T Float](t *testing.T) {
 	reports := map[string]*replayReport{}
 	for _, row := range table.Rows {
 		function := row[table.Col("function")]
-		args := make([]T, 0, 3)
-		for _, col := range []string{"a1", "a2", "a3"} {
-			v, _, err := fixture.Float(row[table.Col(col)])
-			if err != nil {
-				t.Fatal(err)
-			}
-			args = append(args, T(v))
-		}
+		args := magnitudeFixtureArgs[T](t, table, row)
 		var y T
 		switch function {
 		case "refraction_shell_from_apparent":
@@ -128,11 +121,7 @@ func TestDifferentialRefractionDifferenceAndSign(t *testing.T) {
 		diff := must(RefractionFromTrue(z, 1.0003)) - must(RefractionFromTrue(z, 1.000293))
 		swapped := must(DifferentialRefraction(z, 1.0003, 1.000293))
 		reject(t, math.Abs(d-diff) > 1e-17, "difference z=%g: %g %g", z, d, diff)
-		if z <= 0 {
-			reject(t, d != 0 || swapped != 0, "zero differential")
-		} else {
-			reject(t, d <= 0 || swapped >= 0, "sign z=%g", z)
-		}
+		reject(t, (z <= 0 && (d != 0 || swapped != 0)) || (z > 0 && (d <= 0 || swapped >= 0)), "sign z=%g", z)
 	}
 }
 

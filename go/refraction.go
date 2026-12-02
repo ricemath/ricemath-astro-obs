@@ -2,6 +2,16 @@ package astroobs
 
 import "math"
 
+// firstInputError keeps argument precedence when combining pure input checks.
+func firstInputError(checks ...error) error {
+	for _, err := range checks {
+		if err != nil {
+			return err
+		}
+	}
+	return nil
+}
+
 func largestFloat[T Float]() T {
 	if is32[T]() {
 		return T(math.MaxFloat32)
@@ -22,10 +32,7 @@ func checkRefractionIndex[T Float](name string, n T) error {
 // InvalidInputError checks apparent_zenith in [0, pi/2], then finite index >= 1;
 // NoValueError means no outgoing ray (u>1) or a nonfinite result.
 func RefractionFromApparent[T Float](apparentZenith T, index T) (T, error) {
-	if err := checkRefractionZenith("apparent_zenith", apparentZenith); err != nil {
-		return 0, err
-	}
-	if err := checkRefractionIndex("index", index); err != nil {
+	if err := firstInputError(checkRefractionZenith("apparent_zenith", apparentZenith), checkRefractionIndex("index", index)); err != nil {
 		return 0, err
 	}
 	s, c := sin(apparentZenith), cos(apparentZenith)
@@ -46,10 +53,7 @@ func RefractionFromApparent[T Float](apparentZenith T, index T) (T, error) {
 // InvalidInputError checks finite true_zenith in [0, pi/2], then finite index >= 1;
 // NoValueError means a nonfinite result. Small indices use a rationalized square root.
 func RefractionFromTrue[T Float](trueZenith T, index T) (T, error) {
-	if err := checkRefractionZenith("true_zenith", trueZenith); err != nil {
-		return 0, err
-	}
-	if err := checkRefractionIndex("index", index); err != nil {
+	if err := firstInputError(checkRefractionZenith("true_zenith", trueZenith), checkRefractionIndex("index", index)); err != nil {
 		return 0, err
 	}
 	s := sin(trueZenith)
@@ -72,13 +76,7 @@ func RefractionFromTrue[T Float](trueZenith T, index T) (T, error) {
 // InvalidInputError checks true_zenith in [0, pi/2], index_1 then index_2 finite >= 1;
 // NoValueError means a nonfinite result.
 func DifferentialRefraction[T Float](trueZenith T, index1 T, index2 T) (T, error) {
-	if err := checkRefractionZenith("true_zenith", trueZenith); err != nil {
-		return 0, err
-	}
-	if err := checkRefractionIndex("index_1", index1); err != nil {
-		return 0, err
-	}
-	if err := checkRefractionIndex("index_2", index2); err != nil {
+	if err := firstInputError(checkRefractionZenith("true_zenith", trueZenith), checkRefractionIndex("index_1", index1), checkRefractionIndex("index_2", index2)); err != nil {
 		return 0, err
 	}
 	s, gap := sin(trueZenith), index2-index1
@@ -95,13 +93,7 @@ func DifferentialRefraction[T Float](trueZenith T, index1 T, index2 T) (T, error
 // InvalidInputError checks finite apparent_zenith in [0, pi/2), then finite a and b
 // (coefficients in radians); NoValueError means a nonfinite result.
 func RefractionTanSeries[T Float](apparentZenith T, a T, b T) (T, error) {
-	if err := checkHalfOpen("apparent_zenith", apparentZenith, T(0), T(math.Pi/2), "must be finite, at least 0 and less than pi/2"); err != nil {
-		return 0, err
-	}
-	if err := checkFinite("a", a); err != nil {
-		return 0, err
-	}
-	if err := checkFinite("b", b); err != nil {
+	if err := firstInputError(checkHalfOpen("apparent_zenith", apparentZenith, T(0), T(math.Pi/2), "must be finite, at least 0 and less than pi/2"), checkFinite("a", a), checkFinite("b", b)); err != nil {
 		return 0, err
 	}
 	t := tan(apparentZenith)
@@ -113,13 +105,7 @@ func RefractionTanSeries[T Float](apparentZenith T, a T, b T) (T, error) {
 // InvalidInputError checks apparent_zenith in [0, pi/2], finite index >= 1,
 // then radius_ratio in (0, max/4]; NoValueError means no outgoing ray or a nonfinite result.
 func RefractionShellFromApparent[T Float](apparentZenith T, index T, radiusRatio T) (T, error) {
-	if err := checkRefractionZenith("apparent_zenith", apparentZenith); err != nil {
-		return 0, err
-	}
-	if err := checkRefractionIndex("index", index); err != nil {
-		return 0, err
-	}
-	if err := checkRadiusRatio(radiusRatio); err != nil {
+	if err := firstInputError(checkRefractionZenith("apparent_zenith", apparentZenith), checkRefractionIndex("index", index), checkRadiusRatio(radiusRatio)); err != nil {
 		return 0, err
 	}
 	s := sin(apparentZenith)
@@ -143,13 +129,7 @@ func RefractionShellFromApparent[T Float](apparentZenith T, index T, radiusRatio
 // InvalidInputError checks true_zenith in [0, pi/2], finite index >= 1,
 // then radius_ratio in (0, max/4]; NoValueError means a nonfinite result.
 func RefractionShellFromTrue[T Float](trueZenith T, index T, radiusRatio T) (T, error) {
-	if err := checkRefractionZenith("true_zenith", trueZenith); err != nil {
-		return 0, err
-	}
-	if err := checkRefractionIndex("index", index); err != nil {
-		return 0, err
-	}
-	if err := checkRadiusRatio(radiusRatio); err != nil {
+	if err := firstInputError(checkRefractionZenith("true_zenith", trueZenith), checkRefractionIndex("index", index), checkRadiusRatio(radiusRatio)); err != nil {
 		return 0, err
 	}
 	if trueZenith <= 0 || index <= 1 {
