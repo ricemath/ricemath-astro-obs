@@ -106,8 +106,8 @@ func LangleyFit[T Float](airmass []T, magnitude []T) (LineFit[T], error) {
 	var sxx, sxy T
 	for i, x := range airmass {
 		dx := x - mx
-		sxx = sxx + T(dx*dx)
-		sxy = sxy + T(dx*(magnitude[i]-my))
+		sxx += T(dx*dx)
+		sxy += T(dx*(magnitude[i]-my))
 	}
 	if !varying || sxx <= 0 {
 		return LineFit[T]{}, &NoValueError{Reason: "airmass must have nonzero centered variance"}
