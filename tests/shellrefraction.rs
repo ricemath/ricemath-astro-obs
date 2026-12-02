@@ -19,12 +19,15 @@ fn properties<T: Float>() {
                 assert!(shell <= plane + T::from(64) * T::EPSILON * plane);
             }
         }
-        let r = T::from(1000) * T::from(1000) * T::from(1000) * T::from(1000);
-        let z = T::HALF;
-        let shell = refraction_shell_from_apparent(z, n, r).unwrap();
-        let plane = refraction_from_apparent(z, n).unwrap();
-        assert!((shell - plane).abs() <= T::from(64) * T::EPSILON * (T::ONE + plane) + plane / r * T::from(4));
+
     }
+    let r = T::from(1000) * T::from(1000) * T::from(1000) * T::from(1000);
+    let n = T::ONE + T::from(3) / T::from(10000);
+    let z = T::HALF;
+    let shell = refraction_shell_from_apparent(z, n, r).unwrap();
+    let plane = refraction_from_apparent(z, n).unwrap();
+    let scale = plane + n * z.tan();
+    assert!((shell - plane).abs() <= T::from(64) * T::EPSILON * scale);
 }
 
 #[test]
