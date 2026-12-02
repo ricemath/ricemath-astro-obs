@@ -8,9 +8,7 @@ import (
 
 func TestAbMagnitudeFluxDensityReplay(t *testing.T) {
 	fluxReplay[float64](t)
-	fluxErrors[float64](t)
 	fluxReplay[float32](t)
-	fluxErrors[float32](t)
 }
 
 func fluxReplay[T Float](t *testing.T) {
@@ -28,6 +26,34 @@ func fluxReplay[T Float](t *testing.T) {
 	check("flux_density_from_st", 8, 3)(replay1("flux_density_from_st", FluxDensityFromSt[T]))
 	check("flux_nu_from_lambda", 19, 7)(replay2("flux_nu_from_lambda", FluxNuFromLambda[T]))
 	check("flux_lambda_from_nu", 23, 7)(replay2("flux_lambda_from_nu", FluxLambdaFromNu[T]))
+	nan, inf := T(math.NaN()), T(math.Inf(1))
+	for _, bad := range []T{0, -1, nan, inf, -inf} {
+		for _, f := range []func(T) (T, error){AbMagnitude[T], StMagnitude[T]} {
+			_, err := f(bad)
+			checkInvalid(t, err, "flux_density")
+		}
+	}
+	for _, f := range []func(T, T) (T, error){FluxNuFromLambda[T], FluxLambdaFromNu[T]} {
+		_, err := f(1, -1)
+		checkInvalid(t, err, "wavelength")
+		_, err = f(nan, -1)
+		checkInvalid(t, err, "flux_density")
+	}
+	for _, f := range []func(T) (T, error){FluxDensityFromAb[T], FluxDensityFromSt[T]} {
+		for _, bad := range []T{nan, inf, -inf} {
+			_, err := f(bad)
+			checkInvalid(t, err, "magnitude")
+		}
+		_, err := f(-800)
+		reject(t, !errors.Is(err, ErrNoValue), "overflow: %v", err)
+	}
+	maximum := T(math.MaxFloat32)
+	if !is32[T]() {
+		maximum = fromF64[T](math.MaxFloat64)
+	}
+	_, err := FluxNuFromLambda(maximum, maximum)
+	reject(t, !errors.Is(err, ErrNoValue), "conversion overflow: %v", err)
+}
 }
 
 func TestFluxDensityFromAbFluxDensityFromStPairsAreInverse(t *testing.T) {
@@ -59,35 +85,4 @@ func TestAbMagnitudeNearZeroAndFluxNuFromLambdaNegative(t *testing.T) {
 	reject(t, math.Abs(must(AbMagnitude(3630.78))) > 1e-5, "AB zero point")
 	reject(t, must(FluxNuFromLambda(-2e-16, 5500)) >= 0, "negative wavelength density")
 	reject(t, must(FluxLambdaFromNu(-0.5, 5500)) >= 0, "negative frequency density")
-}
-
-func fluxErrors[T Float](t *testing.T) {
-	t.Helper()
-	nan, inf := T(math.NaN()), T(math.Inf(1))
-	for _, bad := range []T{0, -1, nan, inf, -inf} {
-		for _, f := range []func(T) (T, error){AbMagnitude[T], StMagnitude[T]} {
-			_, err := f(bad)
-			checkInvalid(t, err, "flux_density")
-		}
-	}
-	for _, f := range []func(T, T) (T, error){FluxNuFromLambda[T], FluxLambdaFromNu[T]} {
-		_, err := f(1, -1)
-		checkInvalid(t, err, "wavelength")
-		_, err = f(nan, -1)
-		checkInvalid(t, err, "flux_density")
-	}
-	for _, f := range []func(T) (T, error){FluxDensityFromAb[T], FluxDensityFromSt[T]} {
-		for _, bad := range []T{nan, inf, -inf} {
-			_, err := f(bad)
-			checkInvalid(t, err, "magnitude")
-		}
-		_, err := f(-800)
-		reject(t, !errors.Is(err, ErrNoValue), "overflow: %v", err)
-	}
-	maximum := T(math.MaxFloat32)
-	if !is32[T]() {
-		maximum = fromF64[T](math.MaxFloat64)
-	}
-	_, err := FluxNuFromLambda(maximum, maximum)
-	reject(t, !errors.Is(err, ErrNoValue), "conversion overflow: %v", err)
 }

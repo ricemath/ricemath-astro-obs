@@ -11,13 +11,12 @@ import (
 
 func TestHourAngleAtZenithDistanceParallacticAngleReplay(t *testing.T) {
 	horizonReplay[float64](t)
-	horizonRateReplay[float64](t)
 	horizonReplay[float32](t)
-	horizonRateReplay[float32](t)
 }
 
 func horizonReplay[T Float](t *testing.T) {
 	t.Helper()
+	horizonRateReplay[T](t)
 	for _, c := range []struct {
 		name         string
 		f            func(T, T, T) (T, error)
@@ -43,50 +42,36 @@ func horizonRateReplay[T Float](t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	reports := map[string]*replayReport{}
-	noValues := map[string]int{}
-	for _, row := range table.Rows {
-		name := row[table.Col("function")]
-		if reports[name] == nil {
-			reports[name] = &replayReport{}
+	for name, f := range map[string]func(T, T, T) (T, error){"zenith_distance_rate": ZenithDistanceRate[T], "parallactic_angle_rate": ParallacticAngleRate[T]} {
+		r, noValues := replayReport{}, 0
+		for _, row := range table.Rows {
+			if row[table.Col("function")] != name {
+				continue
+			}
+			r.Rows++
+			var a [3]T
+			for i := range a {
+				a[i] = T(must(strconv.ParseFloat(row[table.Col("a1")+i], bits)))
+			}
+			y, e := f(a[0], a[1], a[2])
+			if errors.Is(e, ErrNoValue) {
+				noValues++
+			}
+			for _, failure := range checkReplayRow(table, row, float64(y), e, float64(epsilon[T]()), name, &r) {
+				t.Error(failure)
+			}
+			if e == nil {
+				o, _, e1 := fixture.Float(row[table.Col("o")])
+				x, present, e2 := fixture.Float(row[table.Col("x")])
+				scale, _, e3 := fixture.Float(row[table.Col("scale")])
+				k, _, e4 := fixture.Float(row[table.Col("k")])
+				reject(t, errors.Join(e1, e2, e3, e4) != nil || !present || !isFinite(scale) || scale < 0 || k < 1 || math.Abs(o-x) > 2*epsilon[float64]()*scale, "independent derivative %s", name)
+			}
 		}
-		r := reports[name]
-		r.Rows++
-		var a [3]T
-		for i := range a {
-			a[i] = T(must(strconv.ParseFloat(row[table.Col("a1")+i], bits)))
-		}
-		f := map[string]func(T, T, T) (T, error){"zenith_distance_rate": ZenithDistanceRate[T], "parallactic_angle_rate": ParallacticAngleRate[T]}[name]
-		if f == nil {
-			t.Fatalf("unknown function %s", name)
-		}
-		y, e := f(a[0], a[1], a[2])
-		if errors.Is(e, ErrNoValue) {
-			noValues[name]++
-		}
-		for _, failure := range checkReplayRow(table, row, float64(y), e, float64(epsilon[T]()), name, r) {
-			t.Error(failure)
-		}
-		if e == nil {
-			checkRateDerivative(t, table, row, name)
-		}
+		t.Logf("%s %T: %+v", name, T(0), r)
+		reject(t, r.Rows != 46 || r.Rows-r.ErrorRows < 29 || r.ErrorRows-noValues < 14 || noValues < 2, "rate counts: %+v", r)
 	}
-	total := 0
-	for name, r := range reports {
-		t.Logf("%s %T: %+v", name, T(0), *r)
-		total += r.Rows
-		reject(t, r.Rows != 46 || r.Rows-r.ErrorRows < 29 || r.ErrorRows-noValues[name] < 14 || noValues[name] < 2, "rate counts: %+v", *r)
-	}
-	reject(t, total != 92 || len(reports) != 2, "rate rows=%d functions=%d", total, len(reports))
-}
-
-func checkRateDerivative(t *testing.T, table *fixture.Table, row []string, name string) {
-	t.Helper()
-	o, _, e1 := fixture.Float(row[table.Col("o")])
-	x, present, e2 := fixture.Float(row[table.Col("x")])
-	scale, _, e3 := fixture.Float(row[table.Col("scale")])
-	k, _, e4 := fixture.Float(row[table.Col("k")])
-	reject(t, errors.Join(e1, e2, e3, e4) != nil || !present || !isFinite(scale) || scale < 0 || k < 1 || math.Abs(o-x) > 2*epsilon[float64]()*scale, "independent derivative %s", name)
+	reject(t, len(table.Rows) != 92, "rate rows=%d", len(table.Rows))
 }
 
 func TestHourAngleAtZenithDistanceInverse(t *testing.T) {
@@ -125,16 +110,9 @@ func TestParallacticAngleRateMeridianSymmetriesAndCentralDifferences(t *testing.
 
 func TestParallacticAngleRateValidationOrderAndExtremes(t *testing.T) {
 	for _, f := range []func(float64, float64, float64) (float64, error){ZenithDistanceRate[float64], ParallacticAngleRate[float64]} {
-		for _, c := range []struct {
-			a    [3]float64
-			name string
-		}{
-			{[3]float64{math.NaN(), math.Inf(1), math.NaN()}, "hour_angle"},
-			{[3]float64{0, math.NaN(), math.Inf(1)}, "declination"},
-			{[3]float64{0, 0, math.NaN()}, "latitude"},
-		} {
-			_, err := f(c.a[0], c.a[1], c.a[2])
-			checkInvalid(t, err, c.name)
+		for i, a := range [][3]float64{{math.NaN(), math.Inf(1), math.NaN()}, {0, math.NaN(), math.Inf(1)}, {0, 0, math.NaN()}} {
+			_, err := f(a[0], a[1], a[2])
+			checkInvalid(t, err, []string{"hour_angle", "declination", "latitude"}[i])
 		}
 		reject(t, !isFinite(must(f(math.MaxFloat64, 0.2, 0.7))), "maximum hour angle")
 		for _, a := range [][3]float64{{0, 0.7, 0.7}, {math.SmallestNonzeroFloat64, 0, 0}} {
