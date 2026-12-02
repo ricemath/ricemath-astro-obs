@@ -22,6 +22,6 @@ validation:
     what: "Independent numpy float64 vector sphere hit and vector Snell; outgoing zenith; drop discrepancies above 1e-9 scale"
     test: tests/shellrefraction.rs
   - route: P
-    what: "Zenith zero, index unity, plane-parallel limit at r=1e12, forward/inverse agreement within 64 eps scale, curvature reduces refraction, monotonicity, validation order"
+    what: "Zenith zero, index unity, plane-parallel limit at r=1e12, forward/inverse agreement within 64 eps scale, curvature reduces refraction, validation order"
     test: tests/shellrefraction.rs
 types: [f32, f64]
