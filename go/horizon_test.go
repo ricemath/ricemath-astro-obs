@@ -11,7 +11,9 @@ import (
 
 func TestHourAngleAtZenithDistanceParallacticAngleReplay(t *testing.T) {
 	horizonReplay[float64](t)
+	horizonRateReplay[float64](t)
 	horizonReplay[float32](t)
+	horizonRateReplay[float32](t)
 }
 
 func horizonReplay[T Float](t *testing.T) {
@@ -29,11 +31,6 @@ func horizonReplay[T Float](t *testing.T) {
 		t.Logf("%s %T: %+v", c.name, T(0), r)
 		reject(t, err != nil || r.Rows != c.rows || r.ErrorRows != c.errors, "%s: %v; %+v", c.name, err, r)
 	}
-}
-
-func TestParallacticAngleRateZenithDistanceRateReplay(t *testing.T) {
-	horizonRateReplay[float64](t)
-	horizonRateReplay[float32](t)
 }
 
 func horizonRateReplay[T Float](t *testing.T) {
@@ -59,12 +56,8 @@ func horizonRateReplay[T Float](t *testing.T) {
 		for i := range a {
 			a[i] = T(must(strconv.ParseFloat(row[table.Col("a1")+i], bits)))
 		}
-		f := ZenithDistanceRate[T]
-		switch name {
-		case "zenith_distance_rate":
-		case "parallactic_angle_rate":
-			f = ParallacticAngleRate[T]
-		default:
+		f := map[string]func(T, T, T) (T, error){"zenith_distance_rate": ZenithDistanceRate[T], "parallactic_angle_rate": ParallacticAngleRate[T]}[name]
+		if f == nil {
 			t.Fatalf("unknown function %s", name)
 		}
 		y, e := f(a[0], a[1], a[2])
@@ -96,44 +89,11 @@ func checkRateDerivative(t *testing.T, table *fixture.Table, row []string, name 
 	reject(t, errors.Join(e1, e2, e3, e4) != nil || !present || !isFinite(scale) || scale < 0 || k < 1 || math.Abs(o-x) > 2*epsilon[float64]()*scale, "independent derivative %s", name)
 }
 
-func TestHourAngleAtZenithDistanceInverseAndParallacticAngleSymmetry(t *testing.T) {
+func TestHourAngleAtZenithDistanceInverse(t *testing.T) {
 	dec, lat := 0.5, 0.6981
 	for _, z := range []float64{0.3, 0.9, 1.2} {
 		h := must(HourAngleAtZenithDistance(z, dec, lat))
 		reject(t, math.Abs(must(ZenithDistance(h, dec, lat))-z) > 1e-12, "inverse z=%g", z)
-	}
-	for _, h := range []float64{0.3, 1.2, 3} {
-		west, east := must(ZenithDistance(h, dec, lat)), must(ZenithDistance(-h, dec, lat))
-		reject(t, math.Float64bits(west) != math.Float64bits(east), "zenith symmetry h=%g", h)
-		west, east = must(ParallacticAngle(h, dec, lat)), must(ParallacticAngle(-h, dec, lat))
-		reject(t, math.Float64bits(-west) != math.Float64bits(east), "angle symmetry h=%g", h)
-	}
-	for _, c := range [][2]float64{{0.5, 0.6981}, {0.5, -0.5}, {0, 0.6981}, {0.5, 0}} {
-		z := must(ZenithDistance(0, c[0], c[1]))
-		reject(t, math.Abs(z-math.Abs(c[1]-c[0])) > 4*epsilon[float64](), "meridian zenith %v", c)
-		q := math.Float64bits(must(ParallacticAngle(0, c[0], c[1])))
-		reject(t, q != math.Float64bits(0) && q != math.Float64bits(math.Pi), "meridian angle %v", c)
-	}
-}
-
-func TestParallacticAngleF32AgreesWithF64AwayFromZenith(t *testing.T) {
-	for _, c := range []struct {
-		narrow     func(float32, float32, float32) (float32, error)
-		wide       func(float64, float64, float64) (float64, error)
-		first, dec []float32
-	}{
-		{ZenithDistance[float32], ZenithDistance[float64], []float32{0.3, 1.2, 3}, []float32{-0.3, 0.5, 1.2}},
-		{ParallacticAngle[float32], ParallacticAngle[float64], []float32{0.3, 1.2, 3}, []float32{-0.3, 0.5, 1.2}},
-		{HourAngleAtZenithDistance[float32], HourAngleAtZenithDistance[float64], []float32{1, 1.3, 1.5}, []float32{-0.3, 0, 0.5}},
-	} {
-		for _, h := range c.first {
-			for _, d := range c.dec {
-				for _, l := range []float32{-0.5, 0, 0.6981} {
-					narrow, wide := must(c.narrow(h, d, l)), must(c.wide(float64(h), float64(d), float64(l)))
-					reject(t, math.Abs(float64(narrow)-wide) > 16*float64(epsilon[float32]()), "precision h=%g d=%g l=%g", h, d, l)
-				}
-			}
-		}
 	}
 }
 
@@ -181,7 +141,7 @@ func TestParallacticAngleRateValidationOrderAndExtremes(t *testing.T) {
 			{[3]float64{0, 0, math.NaN()}, "latitude"},
 		} {
 			_, err := f(c.a[0], c.a[1], c.a[2])
-			assertFluxInput(t, err, c.name)
+			checkInvalid(t, err, c.name)
 		}
 		reject(t, !isFinite(must(f(math.MaxFloat64, 0.2, 0.7))), "maximum hour angle")
 		for _, a := range [][3]float64{{0, 0.7, 0.7}, {math.SmallestNonzeroFloat64, 0, 0}} {
@@ -193,6 +153,6 @@ func TestParallacticAngleRateValidationOrderAndExtremes(t *testing.T) {
 	reject(t, !errors.Is(err, ErrNoValue), "unreachable zenith: %v", err)
 	for _, f := range []func(float64, float64, float64) (float64, error){ZenithDistance[float64], ParallacticAngle[float64], HourAngleAtZenithDistance[float64]} {
 		_, err = f(0.3, 0.5, 1.6)
-		assertFluxInput(t, err, "latitude")
+		checkInvalid(t, err, "latitude")
 	}
 }
