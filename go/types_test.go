@@ -1,0 +1,29 @@
+package astroobs
+
+import (
+	"math"
+	"testing"
+)
+
+func TestLineFitPlainData(t *testing.T) {
+	f := LineFit[float64]{Slope: 0.15, Intercept: 10}
+	copied := f
+	g := LineFit[float32]{Slope: 0.15, Intercept: 10}
+	reject(t, f != copied || g.Slope == g.Intercept, "plain-data copy or fields differ")
+}
+func TestFloatHelpers(t *testing.T) { testFloatHelpers[float32](t); testFloatHelpers[float64](t) }
+func testFloatHelpers[T Float](t *testing.T) {
+	t.Helper()
+	for _, pair := range [][2]T{{abs(T(-2)), 2}, {sqrt(T(4)), 2}, {hypot(T(3), T(4)), 5}, {exp(T(0)), 1}, {expM1(T(0)), 0}, {ln(T(1)), 0}, {ln1p(T(0)), 0}, {log10(T(100)), 2}, {sin(T(0)), 0}, {cos(T(0)), 1}, {tan(T(0)), 0}, {asin(T(0)), 0}, {acos(T(1)), 0}, {atan(T(0)), 0}, {atan2(T(0), T(1)), 0}, {sinh(T(0)), 0}, {cosh(T(0)), 1}} {
+		reject(t, pair[0] != pair[1], "identity: %v", pair)
+	}
+	nan := fromF64[T](math.NaN())
+	reject(t, !isNaN(fmin(T(1), nan)) || !isNaN(fmax(T(1), nan)) || fmin(nan, T(1)) != 1 || fmax(nan, T(1)) != 1, "NaN min/max order")
+}
+
+func reject(t *testing.T, bad bool, format string, args ...any) {
+	t.Helper()
+	if bad {
+		t.Fatalf(format, args...)
+	}
+}
