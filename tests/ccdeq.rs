@@ -1,0 +1,139 @@
+//! Independent replay and properties of the extended CCD equation.
+
+use core::str::FromStr;
+use ricemath_astro_obs::snr::{
+    exposure_time, exposure_time_ccd, limiting_source_rate, limiting_source_rate_ccd,
+    signal_to_noise, signal_to_noise_ccd,
+};
+use ricemath_astro_obs::{Error, Float};
+
+fn call<T: Float>(name: &str, a: [T; 8]) -> Result<T, Error> {
+    let [a, b, c, d, e, f, g, h] = a;
+    match name {
+        "signal_to_noise_ccd" => signal_to_noise_ccd(a, b, c, d, e, f, g, h),
+        "exposure_time_ccd" => exposure_time_ccd(a, b, c, d, e, f, g, h),
+        "limiting_source_rate_ccd" => limiting_source_rate_ccd(a, b, c, d, e, f, g, h),
+        _ => panic!("unknown fixture function: {name}"),
+    }
+}
+
+fn replay<T: Float + FromStr>(text: &str)
+where
+    T::Err: core::fmt::Debug,
+{
+    let mut lines = text.lines().filter(|l| !l.starts_with('#'));
+    assert_eq!(
+        lines.next(),
+        Some("function\tvariant\ta1\ta2\ta3\ta4\ta5\ta6\ta7\ta8\terror\to\tscale\tk\tx")
+    );
+    let mut counts = [0; 3];
+    for line in lines {
+        let cells: Vec<_> = line.split('\t').collect();
+        let [name, variant, a, b, c, d, e, f, g, h, error, o, scale, k, x] = cells.as_slice()
+        else {
+            assert_eq!(cells.len(), 15, "malformed fixture row: {line}");
+            return;
+        };
+        assert_eq!(*variant, "-");
+        let args = [a, b, c, d, e, f, g, h].map(|s| s.parse::<T>().unwrap());
+        let got = call(name, args);
+        let index = [
+            "signal_to_noise_ccd",
+            "exposure_time_ccd",
+            "limiting_source_rate_ccd",
+        ]
+        .iter()
+        .position(|n| n == name)
+        .unwrap();
+        counts[index] += 1;
+        match (error.strip_prefix("InvalidInput:"), got) {
+            (Some(want), Err(Error::InvalidInput { name, .. })) => assert_eq!(name, want),
+            (None, Err(Error::NoValue { .. })) => assert_eq!(*error, "NoValue"),
+            (None, Ok(_)) => assert_eq!(*error, "-"),
+            _ => panic!("unexpected result: {line}: {got:?}"),
+        }
+        if *error != "-" {
+            continue;
+        }
+        let y = got.unwrap().to_f64();
+        let o = o.parse::<f64>().unwrap();
+        let bound = k.parse::<f64>().unwrap() * T::EPSILON.to_f64() * scale.parse::<f64>().unwrap();
+        assert!((y - o).abs() <= bound, "route O: {line}: {y}");
+        if *x != "-" {
+            let x = x.parse::<f64>().unwrap();
+            assert!(
+                (y - x).abs() <= bound + (x - o).abs(),
+                "route X: {line}: {y}"
+            );
+        }
+    }
+    assert!(counts.into_iter().all(|n| n >= 11));
+}
+
+#[test]
+fn replay_f64() {
+    replay::<f64>(include_str!("data/ccdeq.tsv"));
+}
+#[test]
+fn replay_f32() {
+    replay::<f32>(include_str!("data/ccdeq_f32.tsv"));
+}
+
+fn properties<T: Float>() {
+    let [s, b, r, n, t, q] = [100, 20, 5, 25, 300, 10].map(T::from);
+    let d = T::ONE / T::from(100);
+    let actual = [
+        signal_to_noise_ccd(s, b, d, r, T::ZERO, n, T::MAX, t).unwrap(),
+        exposure_time_ccd(q, s, b, d, r, T::ZERO, n, T::MAX).unwrap(),
+        limiting_source_rate_ccd(q, t, b, d, r, T::ZERO, n, T::MAX).unwrap(),
+    ];
+    let expected = [
+        signal_to_noise(s, b, d, r, n, t).unwrap(),
+        exposure_time(q, s, b, d, r, n).unwrap(),
+        limiting_source_rate(q, t, b, d, r, n).unwrap(),
+    ];
+    for (actual, expected) in actual.into_iter().zip(expected) {
+        assert_eq!(actual.to_f64().to_bits(), expected.to_f64().to_bits());
+    }
+    for g in [T::ZERO, T::from(3)] {
+        for sky in [n, n * T::from(1000), T::MAX] {
+            let ratio = signal_to_noise_ccd(s, b, d, r, g, n, sky, t).unwrap();
+            for (actual, expected) in [
+                (exposure_time_ccd(ratio, s, b, d, r, g, n, sky).unwrap(), t),
+                (
+                    limiting_source_rate_ccd(ratio, t, b, d, r, g, n, sky).unwrap(),
+                    s,
+                ),
+            ] {
+                assert!((actual - expected).abs() <= T::from(64) * T::EPSILON * expected.abs());
+            }
+        }
+    }
+    assert!(
+        signal_to_noise_ccd(s, b, d, r, T::ONE, n, n, t).unwrap()
+            < signal_to_noise_ccd(s, b, d, r, T::ONE, n, n * T::TWO, t).unwrap()
+    );
+    assert!(
+        signal_to_noise_ccd(s, b, d, r, T::ONE, n, n, t).unwrap()
+            < signal_to_noise_ccd(s, b, d, r, T::ZERO, n, n, t).unwrap()
+    );
+    for (args, want) in [
+        (
+            [s, b, d, r, -T::ONE, n, T::NAN, T::ZERO],
+            "digitization_noise",
+        ),
+        ([s, b, d, r, T::ZERO, T::MAX, T::ONE, T::ZERO], "exposure"),
+    ] {
+        assert!(matches!(call("signal_to_noise_ccd", args),
+            Err(Error::InvalidInput { name, .. }) if name == want));
+    }
+}
+
+#[test]
+fn properties_f64() {
+    properties::<f64>();
+}
+#[test]
+fn properties_f32() {
+    properties::<f32>();
+}
