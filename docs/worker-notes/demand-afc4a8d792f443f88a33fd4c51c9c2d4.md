@@ -6,3 +6,4 @@ Focused race tests passed: 259/258 main fixture rows and 74 wavelength rows per 
 Tightened wavelength replay checks to exact per-function row, error-row and route-X counts. Full project gate is running.
 Rust, no_std, documentation, fixture integrity and C checks passed so far. Go lint and cross-build checks remain in the gate.
 Gate stopped on formatting in the tightened replay-count table; applied gofumpt and goimports. Restarting the required gate.
+Formatted replay checks passed. Gate then hit staticcheck cache writes outside the sandbox; rerunning with XDG_CACHE_HOME in /tmp.
