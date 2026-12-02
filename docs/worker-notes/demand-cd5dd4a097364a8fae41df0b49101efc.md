@@ -5,3 +5,4 @@ Existing row totals 490 lines; preserve examples and mappings while shortening p
 Shortened documentation by 75 lines; API tables and checked snippets remain intact. Focused race tests started.
 Focused tests pass; simplified inventory extraction and first-mismatch reporting to keep the full row below 400 lines.
 Mutation check rejected changed output at docs/go.md:192 and restored the file. Gate reached Go lint, then staticcheck failed writing its read-only default cache; retry with temporary caches.
+Gate passed with temporary caches and ended GATE GREEN, including Go lint, race tests, benchmarks and cross builds. Final scope and line-budget checks remain.
