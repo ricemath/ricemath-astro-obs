@@ -108,12 +108,13 @@ def mirror(name: str, args: list[float], dtype: type) -> float:
     return float(dtype(z - lo))
 
 
-def cases() -> list:
+def cases(dtype: type) -> list:
     """Grid across refractivity, curvature, zenith and the no-ray edge; error inputs."""
     rows = []
-    for n in (1.0003, 1.01, 1.3):
+    for raw_n in (1.0003, 1.01, 1.3):
+        n = float(dtype(raw_n))
         for r in (10.0, 800.0, 1e6):
-            edge = math.asin(min(1.0, (r + 1) / (n * r)))
+            edge = math.asin(min(1.0, (1 - 1e-6) * (r + 1) / (n * r)))
             rows.extend((NAMES[0], [z, n, r]) for z in (0.0, 0.5 * edge, edge - 1e-6))
             rows.extend((NAMES[1], [z, n, r]) for z in (0.0, 0.5, math.pi / 2))
             grid = [mp.mpf(edge - 1e-6) * i / 32 for i in range(33)]
@@ -150,7 +151,7 @@ def generate(dtype: type, date: str) -> str:
         "# |y - x| <= k eps scale + |x - o|; errors name first invalid argument",
         "\t".join(gen.COLUMNS),
     ]
-    for name, raw in cases():
+    for name, raw in cases(dtype):
         args = [float(dtype(a)) for a in raw]
         error = "-"
         labels = ("apparent_zenith" if name == NAMES[0] else "true_zenith", "index", "radius_ratio")
