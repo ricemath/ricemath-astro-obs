@@ -1,0 +1,29 @@
+# Spec of public functions; checked by tools/check_specs.py.
+name: wavelaw
+module: extinction
+status: implemented
+row: WAVELENGTH-EXTINCTION-LAWS
+functions: [optical_depth_power_law, angstrom_exponent, rayleigh_optical_depth]
+signatures: |
+  pub fn optical_depth_power_law<T: Float>(tau_ref: T, wavelength: T, wavelength_ref: T, exponent: T) -> Result<T, Error>
+  pub fn angstrom_exponent<T: Float>(tau_1: T, wavelength_1: T, tau_2: T, wavelength_2: T) -> Result<T, Error>
+  pub fn rayleigh_optical_depth<T: Float>(tau_ref: T, wavelength: T, wavelength_ref: T, pressure: T, pressure_ref: T) -> Result<T, Error>
+summary: "Optical depth by wavelength: power law, Angstrom exponent, and Rayleigh lambda^-4 scaling with pressure"
+fixture: ../data/wavelaw.tsv optical_depth_power_law
+formula: "tau = tau_ref (lambda / lambda_ref)^(-alpha); alpha = ln(tau_1 / tau_2) / ln(lambda_2 / lambda_1); tau_R = tau_ref (p / p_ref) (lambda_ref / lambda)^4"
+range_note: "tau finite >= 0 (> 0 in angstrom_exponent); wavelengths and pressure_ref finite > 0; exponent finite; pressure finite >= 0; NoValue for equal wavelengths in angstrom_exponent or a non-finite result"
+citations:
+  - source: "The power-law and Rayleigh scaling relations of atmospheric optics as the textbooks give them; no source text was read"
+    locator: "missing"
+    read: none
+validation:
+  - route: O
+    what: "mpmath at 60 digits of the three relations; the bound of the data file header (k = 32); the error rows"
+    test: tests/wavelaw.rs
+  - route: X
+    what: "numpy float64 of the textbook forms; the x column, check as in the data file header"
+    test: tests/wavelaw.rs
+  - route: P
+    what: "lambda = lambda_ref gives tau_ref exactly; the exponent of two power-law values is recovered; Rayleigh at p = p_ref is the power law of exponent 4; twice the pressure gives twice the depth"
+    test: tests/wavelaw.rs
+types: [f32, f64]
