@@ -30,21 +30,16 @@ type chapmanRay[T Float] struct{ r, c, sinFactor T }
 func chapmanQuadrature[T Float](ray chapmanRay[T]) T {
 	spacing := T(0.5)
 	sum := spacing * chapmanIntegrand(0, ray)
-	sum = chapmanSides(sum, 1, spacing, ray)
+	sum = chapmanExtend(chapmanExtend(sum, 1, 1, spacing, ray), 1, -1, spacing, ray)
 	for range 8 {
 		previous := sum
 		spacing *= 0.5
-		sum = chapmanSides(previous*0.5, 2, spacing, ray)
+		sum = chapmanExtend(chapmanExtend(previous*0.5, 2, 1, spacing, ray), 2, -1, spacing, ray)
 		if abs(sum-previous) <= 4*epsilon[T]()*abs(sum) {
 			return sum
 		}
 	}
 	return sum
-}
-
-func chapmanSides[T Float](sum T, stride int, spacing T, ray chapmanRay[T]) T {
-	sum = chapmanExtend(sum, stride, 1, spacing, ray)
-	return chapmanExtend(sum, stride, -1, spacing, ray)
 }
 
 // Stop each tail below 1e-20 of the sum, or at the fixed term limit.
