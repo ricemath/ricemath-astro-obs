@@ -19,20 +19,18 @@ extern "C" {
 #endif
 /*
  * Angles are radians; result units appear above each function pair.
- * Codes: 0 is success; otherwise kind + 256 * (position + 1), with zero-based
- * C argument positions (inputs, lengths and outputs count). Without an argument,
- * the code is the kind alone. Kind is the low byte. A core field uses its C input
- * position; an array element uses the array position, not its element index.
- * Each pointer except detail must be nonnull, even an array of length 0. Arrays
- * must be aligned and readable for their lengths (at most isize::MAX bytes).
- * Outputs must be aligned and writable; outputs and detail must not overlap
- * other arguments. Only code 0 writes the scalar or struct output.
- * Optional caller-owned detail receives code, the core input name in field,
- * and the core reason (NUL-terminated UTF-8). Null detail is allowed and never a
- * null-pointer error. Success zeroes the struct. Number fields are valid only
- * when their RM_ASTROOBS_DETAIL_* bit in set is set. Use a separate output and
- * detail struct for each call in progress. Calls from any thread are safe:
- * the library keeps no state. Returned strings are static and must not be freed.
+ * Codes: 0 is success; otherwise kind + 256 * (position + 1), with zero-based C argument
+ * positions (inputs, lengths and outputs count); the kind alone without an argument.
+ * Kind is the low byte. A core field uses its C input position; an array element uses
+ * the array position, not its element index. All pointers except detail must be nonnull,
+ * even arrays of length 0. Arrays must be aligned and readable for their lengths (at most
+ * isize::MAX bytes). Outputs must be aligned and writable. Outputs and detail must not
+ * overlap other arguments. Only code 0 writes scalar/struct output. Optional caller-owned
+ * detail receives code, the core input name in field, and the core reason (NUL-terminated
+ * UTF-8). Null detail is allowed, never a null-pointer error. Success zeroes the struct.
+ * Number fields are valid only when their RM_ASTROOBS_DETAIL_* bit in set is set.
+ * Use separate output and detail structs per call in progress. Calls from any thread are
+ * safe: the library keeps no state. Returned strings are static and must not be freed.
  */
 """
 END = """#ifdef __cplusplus
@@ -124,13 +122,21 @@ def validate(source: str) -> None:
         unread("unmatched #[unsafe(no_mangle)]")
 
 
+def parameter(arg: str) -> str:
+    """Translate a named parameter, rejecting malformed arguments."""
+    match = re.fullmatch(r"(\w+): (.+)", arg)
+    if not match:
+        unread(arg)
+    return f"{ctype(match[2])} {match[1]}"
+
+
 def generate(source: str) -> str:
     """Validate all ABI declarations and emit them in source order."""
     validate(source)
     blocks = []
     for match in re.finditer(
         r'^pub const [^\n]*|^#\[repr\(C\)\][\s\S]*?^\}|'
-        r'^(?!macro_rules!)\w+\s*![^\n]*|^pub (?:unsafe )?extern "C" fn [^\n]*', 
+        r'^(?!macro_rules!)\w+\s*![^\n]*|^pub (?:unsafe )?extern "C" fn [^\n]*',
         source, re.MULTILINE,
     ):
         text = match.group()
@@ -148,12 +154,7 @@ def generate(source: str) -> str:
                 "rm_astroobs_error_kind", "rm_astroobs_error_kind_name", "rm_astroobs_version",
             }:
                 unread(text)
-            args = []
-            for arg in fn[2].split(", ") if fn[2] else []:
-                field, separator, typ = arg.partition(": ")
-                if not separator or not re.fullmatch(r"\w+", field):
-                    unread(arg)
-                args.append(f"{ctype(typ)} {field}")
+            args = [parameter(arg) for arg in fn[2].split(", ")] if fn[2] else []
             blocks.append(f"{ctype(fn[3])} {fn[1]}({', '.join(args) or 'void'});")
         else:
             blocks.append(exports(text))
