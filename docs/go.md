@@ -1,13 +1,12 @@
 # Pure Go library
 
-`go/` provides package `astroobs`, a pure Go port of all 53 public Rust functions.
-It uses the Go standard library only. The module is not published.
+`go/` provides package `astroobs`, a pure Go port of all 53 public Rust functions using only the standard library. It is not published.
 
 ## Status
 
 | Part | Content | Status |
 |---|---|---|
-| 1 | Module, float types, errors, fixtures and seed airmass functions | Done |
+| 1 | Module, float types, errors, fixtures and seed airmass | Done |
 | 2 | Exponential spherical airmass | Done |
 | 3 | Refraction and plate scale | Done |
 | 4 | Extinction and Langley fit | Done |
@@ -19,10 +18,7 @@ It uses the Go standard library only. The module is not published.
 
 ## Use
 
-Use Go 1.24 or newer. The module path is
-`github.com/ricemath/ricemath-astro-obs-rust/go`; the package name is `astroobs`.
-Until publication, clone this repository and use a local replacement in your
-application's `go.mod` (replace the path below with your clone's absolute path):
+Use Go 1.24 or newer. The module path is `github.com/ricemath/ricemath-astro-obs-rust/go`, package `astroobs`. Until publication, clone this repository and add a local replacement to your application's `go.mod`:
 
 ```go
 module example.org/observing
@@ -34,23 +30,11 @@ require github.com/ricemath/ricemath-astro-obs-rust/go v0.0.0
 replace github.com/ricemath/ricemath-astro-obs-rust/go => /path/to/ricemath-astro-obs-rust/go
 ```
 
-Import it in your Go source:
-
-```go
-import "github.com/ricemath/ricemath-astro-obs-rust/go"
-```
-
-The library has no third-party module dependency and requires no Rust toolchain
-or C compiler. The race detector used by the gate needs a C compiler.
+Replace `/path/to/ricemath-astro-obs-rust` with your clone's absolute path. Import `"github.com/ricemath/ricemath-astro-obs-rust/go"` in your source. No Rust toolchain or C compiler is needed by the library; the race detector needs a C compiler.
 
 ## API
 
-Functions accept `float32` and `float64` through the `Float` type set
-`~float32 | ~float64`, including user-defined types with those underlying types.
-Select precision with an input such as `float32(0)` or a type argument such as
-`astroobs.AirmassPlaneParallel[float32](0)`.
-Each function returns `(T, error)`, except `LangleyFit`, which returns
-`(LineFit[T], error)`. Check the error before using the result.
+The `Float` type set is `~float32 | ~float64`, including user-defined types with those underlying types. Choose precision with `float32(0)` or `astroobs.AirmassPlaneParallel[float32](0)`. Functions return `(T, error)`, except `LangleyFit`, which returns `(LineFit[T], error)`. Check errors before using results.
 
 | Rust function | Go function | Result and units |
 |---|---|---|
@@ -118,102 +102,51 @@ Each function returns `(T, error)`, except `LangleyFit`, which returns
 | `Error::InvalidInput { name, reason }` | `*InvalidInputError` | `Name`, `Reason`; matches `ErrInvalidInput` |
 | `Error::NoValue { reason }` | `*NoValueError` | `Reason`; matches `ErrNoValue` |
 
-`Version` is the corresponding Rust crate version, currently `0.1.0`.
+`Version` is the corresponding Rust crate version, currently `0.1.0`. Function comments in `go/` give argument order and domains.
 
-Angles are radians. Airmass, refractive index, optical depth, transmission and
-flux ratios are dimensionless. Radius ratio is planet radius divided by shell
-height or exponential scale height. Extinction coefficients are mag/airmass.
-Magnitudes and magnitude differences are mag; distances are parsecs. Surface
-brightness and pixel area use matching solid-angle units, such as mag/arcsec²
-and arcsec². Count rates use the time unit of the supplied zero point.
+Angles are radians; geometry rates are derivatives with respect to hour angle, not time. Airmass, refractive index, optical depth, transmission and flux ratios are dimensionless. Radius ratio is planet radius divided by shell height or exponential scale height. Extinction is mag/airmass; distances are parsecs. Surface brightness and pixel area use matching solid-angle units; count rates use the zero point's time unit.
 
-Flux density is Jy for f_nu and erg s^-1 cm^-2 Å^-1 for f_lambda; the flux-density
-conversion wavelengths are Å. Focal-plane lengths share one caller-selected
-unit; plate scale is rad per that unit. For diffraction, wavelength and aperture
-must share a length unit. Extinction wavelength ratios use matching wavelength
-units; pressure ratios use matching pressure units.
+Flux density is Jy for f_nu and erg s^-1 cm^-2 Å^-1 for f_lambda; conversion wavelengths are Å. Focal-plane lengths share one unit; plate scale is rad per that unit. Diffraction wavelength and aperture share a length unit. Extinction wavelength and pressure ratios use matching units.
 
-CCD source rate is total electrons/time, sky and dark rates are electrons/pixel/time,
-read and digitization noise are rms electrons/pixel, and exposure uses the same
-time unit. Pixels and sky-estimate pixels are counts. Geometry rates are derivatives
-with respect to hour angle, not time; multiply by the hour-angle rate to get a time rate.
-See the function comments in `go/` for argument order and input domains, including
-the extended shell, wavelength, magnitude and CCD functions.
+CCD source rate is total electrons/time; sky and dark rates are electrons/pixel/time. Read and digitization noise are rms electrons/pixel. Exposure uses the same time unit; pixels and sky-estimate pixels are counts.
 
 ## Errors
 
-A nil error means success. Inputs are checked in argument order. Nonfinite inputs
-or violated domain rules return `*InvalidInputError`, with `Name` identifying the
-Rust input name and `Reason` explaining its constraint. Valid inputs with no finite
-result return `*NoValueError`; this includes overflow, unreachable geometry and
-singular fits. Underflow can return zero.
+A nil error means success. Inputs are checked in argument order. `*InvalidInputError` has `Name` (the Rust input name) and `Reason` fields for nonfinite inputs or domain violations. `*NoValueError` has `Reason` for valid inputs with no finite result, including overflow, unreachable geometry and singular fits. Underflow can return zero.
 
-Use `errors.Is(err, astroobs.ErrInvalidInput)` or
-`errors.Is(err, astroobs.ErrNoValue)` to test the two sentinels. Use `errors.As`
-with `var detail *astroobs.InvalidInputError` (or `*astroobs.NoValueError`) and
-`&detail` to read the fields. These checks also work through wrapped errors.
-The Error methods reproduce the Rust `Display` texts:
+Use `errors.Is(err, astroobs.ErrInvalidInput)` or `errors.Is(err, astroobs.ErrNoValue)` for classification, including wrapped errors. Use `errors.As(err, &detail)` with `var detail *astroobs.InvalidInputError` or `*astroobs.NoValueError` for fields. The sentinels' texts are `invalid input` and `no value`; concrete errors reproduce Rust `Display`:
 
 | Rust variant | Go error text |
 |---|---|
 | `InvalidInput` | `invalid input {name}: {reason}` |
 | `NoValue` | `no value: {reason}` |
 
-The sentinel texts are `invalid input` and `no value`. They classify errors;
-the concrete error values supply the argument name and reason. The example below
-shows both classification and detail extraction.
-
 ## Results and bits
 
-The Go functions take the same steps as the Rust code. Go's `math` transcendental
-functions use different algorithms from Rust's `libm`, and Go computes the
-`float32` transcendental operations in `float64` before rounding to `float32`.
-Results can differ from Rust in the last bits: they are not guaranteed bit-identical.
-The Go tests hold every tested result within its fixture row's tolerance, using
-the same bounds as the Rust tests: `abs(result - oracle) <= k * eps * scale`,
-where `eps` is 2^-52 for `float64` or 2^-23 for `float32`. A zero scale requires
-an exact match. These bounds describe the tested fixtures, not a bound over every
-possible input.
+Go functions take the Rust code's steps, but Go's `math` transcendental functions use different algorithms from Rust's `libm`. Go computes `float32` transcendental operations in `float64`, then rounds. Results can differ in the last bits and are not guaranteed bit-identical to Rust.
 
-Products that feed a sum are written `T(x*y) + z`. The explicit conversion rounds
-the product to `T` before addition so no architecture fuses the operations into
-an FMA (fused multiply-add).
+Go tests hold every tested result within its fixture row's tolerance, using the same bounds as Rust: `abs(result - oracle) <= k * eps * scale`, with `eps` = 2^-52 for `float64` or 2^-23 for `float32`. Zero scale requires an exact match. These bounds cover the tested fixtures, not every possible input.
+
+Products that feed a sum are written `T(x*y) + z`. Conversion rounds the product to `T` before addition, so no architecture fuses the operations into an FMA (fused multiply-add).
 
 ## Tests
 
-The Go tests replay `tests/fixtures/values.tsv` and `values_f32.tsv`, together
-with the paired f64/f32 extension fixtures under `tests/data/`, `wavelaw.tsv`,
-`wavelaw_f32.tsv`, `horizonrate.tsv`, `horizonrate_f32.tsv`,
-`magsum.tsv`, `magsum_f32.tsv`, `shellrefraction.tsv`,
-`shellrefraction_f32.tsv`, `ccdeq.tsv` and `ccdeq_f32.tsv`.
-Fixtures retain the oracle and independent float64 checks and each row's bound.
-Property tests cover inverse pairs, limits, symmetries and input errors.
-`TestDocsGoHoldsTheExample` compares the marked code and output below with
-`go/example_test.go`; output mismatches report the document line number.
-`TestDocsGoNamesEveryFunction` checks all 53 function mappings against the
-inventory in `TestEveryRustFunctionHasAGoFunction`.
+Tests replay `tests/fixtures/values.tsv` and `values_f32.tsv`, plus paired f64/f32 extensions under `tests/data/`: `wavelaw.tsv`, `wavelaw_f32.tsv`, `horizonrate.tsv`, `horizonrate_f32.tsv`, `magsum.tsv`, `magsum_f32.tsv`, `shellrefraction.tsv`, `shellrefraction_f32.tsv`, `ccdeq.tsv` and `ccdeq_f32.tsv`. They check oracle values, independent float64 values and row bounds. Property tests cover inverses, limits, symmetries and errors.
 
-From the repository root, run the examples and document checks:
+`TestDocsGoHoldsTheExample` compares marked code and output with `go/example_test.go`, reporting output mismatches by document line. `TestDocsGoNamesEveryFunction` checks all 53 mappings from `TestEveryRustFunctionHasAGoFunction`. Run focused checks inside `go/`: `go test -race -run 'Example|Docs' -v ./...`.
+
+Run `tools/gate.sh` from the repository root. Its Go steps use:
 
 ```sh
-cd go
-go test -race -run 'Example|Docs' -v ./...
-```
-
-Run `tools/gate.sh` from the repository root for all project checks. Its Go steps
-use the following commands (Go commands run inside `go/`, except formatter paths):
-
-```sh
-# From the repository root; both commands must print nothing.
+# From the repository root; both formatters must print nothing.
 gofumpt -l go
 goimports -l go
-
 cd go
 export GOTOOLCHAIN=local GOPROXY=off GOWORK=off GOFLAGS=
 go build ./...
 go vet ./...
 staticcheck ./...
-# Finds go/.golangci.yml from this working directory.
+# Uses go/.golangci.yml.
 golangci-lint run ./...
 CGO_ENABLED=1 go test -race -count=1 ./...
 CGO_ENABLED=1 go test -run '^$' -bench . -benchtime 1x ./...
@@ -223,21 +156,13 @@ done
 CGO_ENABLED=0 GOOS=linux GOARCH=s390x go vet ./...
 ```
 
-The gate also checks that `go/go.mod` has no `require` and that no `go/go.sum`
-exists. It reports missing optional tools or targets as skipped; without a C
-compiler it runs tests without the race detector and with `CGO_ENABLED=0`.
-Cross builds compile the package; they do not execute tests on those targets.
+The gate rejects `require` in `go/go.mod` and any `go/go.sum`. Missing optional tools or targets are skipped. Without a C compiler, tests use `CGO_ENABLED=0` without the race detector. Cross builds compile but do not execute target tests.
 
 ## Example
 
-The five executable examples in [go/example_test.go](../go/example_test.go)
-use the first successful fixture row for each function. `Example_errors` uses
-the first error row of `airmass_plane_parallel`. `go test` checks all five
-`Output` blocks. Values print with 10 significant digits (`%.10g`).
+The five examples in [go/example_test.go](../go/example_test.go) use each function's first successful fixture row; `Example_errors` uses the first `airmass_plane_parallel` error row. `go test` checks their `Output` blocks. Values print with 10 significant digits (`%.10g`).
 
-For the following snippets, import `fmt`, `errors` and
-`github.com/ricemath/ricemath-astro-obs-rust/go` as `astroobs`; run each snippet
-inside a function. The first snippet is `ExampleAirmassPlaneParallel`:
+For these snippets, import `fmt`, `errors` and `github.com/ricemath/ricemath-astro-obs-rust/go` as `astroobs`; run each inside a function. First, `ExampleAirmassPlaneParallel`:
 
 ```go
 airmass, err := astroobs.AirmassPlaneParallel(0.0)
