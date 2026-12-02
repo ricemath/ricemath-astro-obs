@@ -11,33 +11,33 @@ import (
 
 func TestObservedMagnitudeExtinctionReplay(t *testing.T) {
 	extinctionReplay[float64](t, 30)
+	extinctionProperties[float64](t)
 	extinctionReplay[float32](t, 29)
+	extinctionProperties[float32](t)
 }
 
 func extinctionReplay[T Float](t *testing.T, transmissionRows int) {
 	t.Helper()
-	check := func(name string, r replayReport, err error, rows, errorRows int) {
-		t.Helper()
-		t.Logf("%s %T: %+v", name, T(0), r)
-		reject(t, err != nil || r.Rows != rows || r.ErrorRows != errorRows, "%s: %v; %+v", name, err, r)
+	check := func(rows, errorRows int) func(replayReport, error) {
+		return func(r replayReport, err error) {
+			t.Helper()
+			t.Logf("extinction %T: %+v", T(0), r)
+			reject(t, err != nil || r.Rows != rows || r.ErrorRows != errorRows, "%v; %+v", err, r)
+		}
 	}
-	r, e := replay3("observed_magnitude", ObservedMagnitude[T])
-	check("observed", r, e, 73, 9)
-	r, e = replay3("extra_atmospheric_magnitude", ExtraAtmosphericMagnitude[T])
-	check("extra", r, e, 74, 9)
-	r, e = replay2("transmission", Transmission[T])
-	check("transmission", r, e, transmissionRows, 6)
-	r, e = replay1("extinction_from_optical_depth", ExtinctionFromOpticalDepth[T])
-	check("extinction", r, e, 10, 3)
-	r, e = replay1("optical_depth_from_extinction", OpticalDepthFromExtinction[T])
-	check("depth", r, e, 10, 3)
-	r, e = replayFit("langley_fit", LangleyFit[T])
-	check("fit", r, e, 16, 4)
+	check(73, 9)(replay3("observed_magnitude", ObservedMagnitude[T]))
+	check(74, 9)(replay3("extra_atmospheric_magnitude", ExtraAtmosphericMagnitude[T]))
+	check(transmissionRows, 6)(replay2("transmission", Transmission[T]))
+	check(10, 3)(replay1("extinction_from_optical_depth", ExtinctionFromOpticalDepth[T]))
+	check(10, 3)(replay1("optical_depth_from_extinction", OpticalDepthFromExtinction[T]))
+	check(16, 4)(replayFit("langley_fit", LangleyFit[T]))
 }
 
 func TestOpticalDepthPowerLawAngstromExponentReplay(t *testing.T) {
 	waveReplay[float64](t)
+	waveProperties[float64](t)
 	waveReplay[float32](t)
+	waveProperties[float32](t)
 }
 
 func waveReplay[T Float](t *testing.T) {
@@ -58,7 +58,17 @@ func waveReplay[T Float](t *testing.T) {
 		}
 		r := reports[name]
 		r.Rows++
-		a := waveArgs[T](t, table, row, bits)
+		var a [5]T
+		for i := range a {
+			cell := row[table.Col("a1")+i]
+			if cell != "-" {
+				v, err := strconv.ParseFloat(cell, bits)
+				if err != nil {
+					t.Fatal(err)
+				}
+				a[i] = T(v)
+			}
+		}
 		var y T
 		var e error
 		switch name {
@@ -82,28 +92,6 @@ func waveReplay[T Float](t *testing.T) {
 		reject(t, r.Rows < 8 || r.ErrorRows < 3 || r.ErrorRows >= r.Rows, "counts: %+v", *r)
 	}
 	reject(t, total != 74 || len(reports) != 3, "wave rows=%d functions=%d", total, len(reports))
-}
-
-func waveArgs[T Float](t *testing.T, table *fixture.Table, row []string, bits int) []T {
-	t.Helper()
-	a := make([]T, 0, 8)
-	for _, column := range []string{"a1", "a2", "a3", "a4", "a5", "a6", "a7", "a8"} {
-		s := row[table.Col(column)]
-		if s == "-" {
-			continue
-		}
-		v, err := strconv.ParseFloat(s, bits)
-		if err != nil {
-			t.Fatal(err)
-		}
-		a = append(a, T(v))
-	}
-	return a
-}
-
-func TestObservedMagnitudeLangleyFitRouteP(t *testing.T) {
-	extinctionProperties[float64](t)
-	extinctionProperties[float32](t)
 }
 
 func extinctionProperties[T Float](t *testing.T) {
@@ -130,43 +118,33 @@ func extinctionProperties[T Float](t *testing.T) {
 		y[i] = T(T(1)/5*v) + 12
 	}
 	for range 2 {
-		line := mustFit(t, x, y)
+		line, err := LangleyFit(x, y)
+		reject(t, err != nil, "fit: %v", err)
 		reject(t, abs(line.Slope-T(1)/5) > 64*eps || abs(line.Intercept-12) > 64*eps, "line: %+v", line)
 		for i, j := 0, len(x)-1; i < j; i, j = i+1, j-1 {
 			x[i], x[j] = x[j], x[i]
 			y[i], y[j] = y[j], y[i]
 		}
 	}
-	line := mustFit(t, []T{-1, 1}, []T{1, 3})
+	line, err := LangleyFit([]T{-1, 1}, []T{1, 3})
+	reject(t, err != nil, "negative fit: %v", err)
 	reject(t, abs(line.Slope-1) > eps || abs(line.Intercept-2) > eps, "negative airmass")
 	nan := T(math.NaN())
-	for _, c := range []struct {
-		x, y []T
-		name string
-	}{
-		{x[:3], y[:2], "magnitude"},
-		{x[:1], y[:1], "airmass"},
-		{nil, []T{1}, "magnitude"},
-		{nil, nil, "airmass"},
-		{[]T{1, nan}, []T{nan, 1}, "airmass"},
-		{x[:2], []T{nan, 1}, "magnitude"},
+	for i, pair := range [][2][]T{
+		{x[:3], y[:2]},
+		{x[:1], y[:1]},
+		{nil, []T{1}},
+		{nil, nil},
+		{[]T{1, nan}, []T{nan, 1}},
+		{x[:2], []T{nan, 1}},
 	} {
-		_, err := LangleyFit(c.x, c.y)
-		checkInvalid(t, err, c.name)
+		_, err := LangleyFit(pair[0], pair[1])
+		checkInvalid(t, err, []string{"magnitude", "airmass", "magnitude", "airmass", "airmass", "magnitude"}[i])
 	}
 	for _, constant := range []T{1, T(1) / 10} {
 		_, err := LangleyFit([]T{constant, constant, constant, constant, constant, constant}, y)
 		reject(t, !errors.Is(err, ErrNoValue), "constant fit: %v", err)
 	}
-}
-
-func mustFit[T Float](t *testing.T, x, y []T) LineFit[T] {
-	t.Helper()
-	line, err := LangleyFit(x, y)
-	if err != nil {
-		t.Fatal(err)
-	}
-	return line
 }
 
 func checkInvalid(t *testing.T, err error, name string) {
@@ -189,11 +167,6 @@ func TestObservedMagnitudeBoundaryAndResultChecks(t *testing.T) {
 	tau := -0.5
 	k := must(ExtinctionFromOpticalDepth(tau))
 	reject(t, abs(must(OpticalDepthFromExtinction(k))-tau) > 4*epsilon[float64](), "negative depth")
-}
-
-func TestOpticalDepthPowerLawProperties(t *testing.T) {
-	waveProperties[float64](t)
-	waveProperties[float32](t)
 }
 
 func waveProperties[T Float](t *testing.T) {
