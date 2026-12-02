@@ -4,3 +4,5 @@ Run focused Go tests and the declared project gate; keep edits to the two Go fil
 - 2026-12-02T19:58:40Z launcher: no commit for 60 s; 90 s elapsed. Files changed so far: docs/worker-notes/demand-d3c1c472dad34ccab1e8196d60da18be.md.
 Read the Rust arithmetic, validation order, fixture replay helper and lint configuration; wrote all replay and property tests before implementation.
 The tests failed with missing magnitude symbols as required. Implemented all twelve functions with typed rounding and the stable log-sum form; running focused race tests next.
+All Rust property-test ports fit within the row limit; strengthened validation tests so both arguments are invalid. The gate is progressing through Rust and C checks.
+Focused race tests passed: 111 float64 and 109 float32 base rows, plus 50 extension rows per type; all properties and extremes passed. No property-test ports were omitted.
