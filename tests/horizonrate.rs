@@ -66,27 +66,16 @@ fn replay<T: ricemath_astro_obs::Float + core::str::FromStr>(text: &str) {
         if line.starts_with("function\t") {
             continue;
         }
-        let fields: Vec<_> = line.split('\t').collect();
-        let [
-            name,
-            variant,
-            h,
-            dec,
-            lat,
-            blanks @ ..,
-            error,
-            o,
-            scale,
-            k,
-            x,
-        ] = fields.as_slice()
-        else {
-            panic!("bad row: {line}")
-        };
-        assert_eq!(*variant, "-");
-        assert_eq!(*blanks, ["-"; 5]);
+        let mut fields = line.split('\t');
+        let [name, variant, h, dec, lat] = core::array::from_fn(|_| fields.next().unwrap());
+        assert_eq!(variant, "-");
+        for _ in 0..5 {
+            assert_eq!(fields.next(), Some("-"));
+        }
+        let [error, o, scale, k, x] = core::array::from_fn(|_| fields.next().unwrap());
+        assert!(fields.next().is_none(), "extra fields: {line}");
         let [h, dec, lat] = [h, dec, lat].map(|a| a.parse::<T>().ok().unwrap());
-        let (index, got) = match *name {
+        let (index, got) = match name {
             "zenith_distance_rate" => (0, zenith_distance_rate(h, dec, lat)),
             "parallactic_angle_rate" => (1, parallactic_angle_rate(h, dec, lat)),
             _ => panic!("unknown function: {line}"),
@@ -98,11 +87,11 @@ fn replay<T: ricemath_astro_obs::Float + core::str::FromStr>(text: &str) {
                 "{line}: {got:?}"
             );
             counts.1 += 1;
-        } else if *error == "NoValue" {
+        } else if error == "NoValue" {
             assert!(matches!(got, Err(Error::NoValue { .. })), "{line}: {got:?}");
             counts.2 += 1;
         } else {
-            assert_eq!(*error, "-");
+            assert_eq!(error, "-");
             check_value(got.unwrap(), [o, scale, k, x], line);
             counts.0 += 1;
         }
