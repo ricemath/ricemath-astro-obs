@@ -96,10 +96,8 @@ func TestReplayRejectsPerturbation(t *testing.T) {
 
 func TestReplayFutureArgumentShapes(t *testing.T) {
 	fail := &NoValueError{Reason: "adapter probe"}
-	_, ep := replay3("refraction_tan_series", func(a, b, c float64) (float64, error) { return a + b + c, fail })
-	_, es := replay5("signal_to_noise", func(a, b, c, d, e float64) (float64, error) { return a + b + c + d + e, fail })
-	_, ef := replayFit("langley_fit", func(a, b []float64) (LineFit[float64], error) {
-		return LineFit[float64]{Slope: float64(len(a)), Intercept: float64(len(b))}, fail
-	})
-	reject(t, ep == nil || es == nil || ef == nil, "adapters must reject incorrect results: %v %v %v", ep, es, ef)
+	_, ep := replay3("refraction_tan_series", func(_, _, _ float64) (float64, error) { return 0, fail })
+	_, es := replay5("signal_to_noise", func(_, _, _, _, _ float64) (float64, error) { return 0, fail })
+	_, ef := replayFit("langley_fit", func(_, _ []float64) (LineFit[float64], error) { return LineFit[float64]{}, fail })
+	reject(t, ep == nil || es == nil || ef == nil, "adapters accepted incorrect results")
 }
