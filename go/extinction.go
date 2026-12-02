@@ -37,10 +37,7 @@ func checkMagnitude[T Float](magnitude, coefficient, airmass T) error {
 }
 
 func checkTau[T Float](name string, v T) error {
-	if err := checkFinite(name, v); err != nil {
-		return err
-	}
-	return invalidUnless(name, v >= 0, "must be at least 0")
+	return firstExtinctionError(checkFinite(name, v), invalidUnless(name, v >= 0, "must be at least 0"))
 }
 
 // Transmission returns exp(-opticalDepth*airmass), dimensionless (underflow is zero).
@@ -72,12 +69,9 @@ func LangleyFit[T Float](airmass []T, magnitude []T) (LineFit[T], error) {
 	if len(airmass) < 2 {
 		return LineFit[T]{}, &InvalidInputError{Name: "airmass", Reason: "must contain at least two points"}
 	}
-	for _, input := range []struct {
-		name   string
-		values []T
-	}{{"airmass", airmass}, {"magnitude", magnitude}} {
-		for _, v := range input.values {
-			if err := checkFinite(input.name, v); err != nil {
+	for i, input := range [][]T{airmass, magnitude} {
+		for _, v := range input {
+			if err := checkFinite([]string{"airmass", "magnitude"}[i], v); err != nil {
 				return LineFit[T]{}, err
 			}
 		}
