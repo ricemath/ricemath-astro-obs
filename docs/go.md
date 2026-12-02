@@ -182,10 +182,10 @@ an FMA (fused multiply-add).
 ## Tests
 
 The Go tests replay `tests/fixtures/values.tsv` and `values_f32.tsv`, together
-with the paired f64/f32 extension fixtures `extinction_wave.tsv`,
-`extinction_wave_f32.tsv`, `horizon_rates.tsv`, `horizon_rates_f32.tsv`,
-`magnitude_extra.tsv`, `magnitude_extra_f32.tsv`, `refraction_shell.tsv`,
-`refraction_shell_f32.tsv`, `snr_ccd.tsv` and `snr_ccd_f32.tsv`.
+with the paired f64/f32 extension fixtures under `tests/data/`, `wavelaw.tsv`,
+`wavelaw_f32.tsv`, `horizonrate.tsv`, `horizonrate_f32.tsv`,
+`magsum.tsv`, `magsum_f32.tsv`, `shellrefraction.tsv`,
+`shellrefraction_f32.tsv`, `ccdeq.tsv` and `ccdeq_f32.tsv`.
 Fixtures retain the oracle and independent float64 checks and each row's bound.
 Property tests cover inverse pairs, limits, symmetries and input errors.
 `TestDocsGoHoldsTheExample` compares the marked code and output below with
