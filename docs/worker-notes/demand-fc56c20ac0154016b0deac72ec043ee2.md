@@ -7,3 +7,4 @@ I will complete the photometry, optics, SNR, and Langley wrappers and their Rust
 I will run the focused C API tests and declared project gate, preserving core formulas and fixtures.
 Checked core signatures and error contracts; the base has no part-2 wrappers, so tests will first demonstrate missing exports.
 The new tests failed on missing exports and the fit result type as expected; added 28 scalar pairs and the slice fit pair using existing call/finish helpers.
+Focused compilation found redundant qualified module paths after imports were added; corrected those paths and rerunning focused tests before the gate.
