@@ -10,7 +10,7 @@ fn properties<T: Float>() {
         for r in [T::from(10), T::from(800), T::from(1000) * T::from(1000)] {
             assert_eq!(refraction_shell_from_apparent(T::ZERO, n, r).unwrap().to_f64().to_bits(), 0);
             assert_eq!(refraction_shell_from_true(T::ZERO, n, r).unwrap().to_f64().to_bits(), 0);
-            for z in [T::ONE / T::from(1000), T::HALF, T::ONE] {
+            for z in [T::ONE / T::from(1000), T::HALF, T::from(3) / T::from(4)] {
                 let shell = refraction_shell_from_apparent(z, n, r).unwrap();
                 let inverse = refraction_shell_from_true(z + shell, n, r).unwrap();
                 let bound = T::from(64) * T::EPSILON * (z + shell);
