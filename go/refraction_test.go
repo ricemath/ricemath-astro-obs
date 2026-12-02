@@ -42,7 +42,7 @@ func shellReplay[T Float](t *testing.T) {
 	reject(t, len(table.Rows) != 91 || len(reports) != 2, "shell rows %d", len(table.Rows))
 }
 
-func TestRefractionFromTrueLargeIndexApproachesTrueZenith(t *testing.T) {
+func TestRefractionFromTrueDifferentialRefractionAndTanSeriesProperties(t *testing.T) {
 	reject(t, math.Abs(must(RefractionFromTrue(0.5, 1e200))-0.5) > 4*epsilon[float64](), "large index f64")
 	reject(t, abs(must(RefractionFromTrue(float32(0.5), float32(1e20)))-0.5) > 4*epsilon[float32](), "large index f32")
 	for _, z := range []float64{0.1, 0.5, 1, 1.4} {
@@ -63,9 +63,6 @@ func TestRefractionFromTrueLargeIndexApproachesTrueZenith(t *testing.T) {
 		reject(t, r <= previous, "monotonic z=%g", z)
 		previous = r
 	}
-}
-
-func TestDifferentialRefractionAndTanSeriesProperties(t *testing.T) {
 	for _, z := range []float64{0, 0.1, 0.5, 1, 1.4, 1.5} {
 		d := must(DifferentialRefraction(z, 1.000293, 1.0003))
 		diff := must(RefractionFromTrue(z, 1.0003)) - must(RefractionFromTrue(z, 1.000293))

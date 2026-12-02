@@ -6,7 +6,38 @@ import (
 	"testing"
 )
 
-func TestPlateScaleRefractionReplay(t *testing.T) { opticsReplay[float64](t); opticsReplay[float32](t) }
+func TestPlateScaleRefractionReplayAndLimits(t *testing.T) {
+	opticsReplay[float64](t)
+	opticsReplay[float32](t)
+	reject(t, math.Abs(must(AngularSize(1e-6, 1.0))-1e-6) > 1e-18, "small angle")
+	for _, f := range []float64{1, 2000} {
+		reject(t, math.Float64bits(must(PlateScale(f))) != math.Float64bits(1/f), "axis scale")
+	}
+	expected := 1.2196698912665045 * 5.5e-7 / 8.2
+	reject(t, math.Abs(must(DiffractionLimit(5.5e-7, 8.2))-expected) > 1e-12*expected, "small angle")
+	_, err := DiffractionLimit(0.21, 0.1)
+	reject(t, !errors.Is(err, ErrNoValue), "no ring: %v", err)
+	for _, bad := range []float64{0, -1, math.NaN(), math.Inf(1), math.Inf(-1)} {
+		_, err := PlateScale(bad)
+		checkInvalid(t, err, "focal_length")
+	}
+	for _, tc := range []struct {
+		f    func(float64, float64) (float64, error)
+		a    float64
+		name string
+	}{
+		{AngularSize[float64], -1, "size"},
+		{SizeFromAngle[float64], math.NaN(), "angle"},
+		{FocalPlaneAngle[float64], math.Inf(1), "offset"},
+		{FocalPlaneOffset[float64], math.NaN(), "angle"},
+		{FocalPlaneOffset[float64], -math.Pi / 2, "angle"},
+		{FocalPlaneOffset[float64], math.Pi / 2, "angle"},
+		{DiffractionLimit[float64], 0, "wavelength"},
+	} {
+		_, err := tc.f(tc.a, 0)
+		checkInvalid(t, err, tc.name)
+	}
+}
 
 func opticsReplay[T Float](t *testing.T) {
 	t.Helper()
@@ -37,11 +68,7 @@ func opticsReplay[T Float](t *testing.T) {
 		reject(t, err != nil || r.Rows != tc.rows || r.ErrorRows != tc.errors, "%s: %v %+v", tc.name, err, r)
 	}
 	shellReplay[T](t)
-}
-
-func TestAngularSizeFocalPlaneAngleInversePairs(t *testing.T) {
-	plateInverse[float64](t)
-	plateInverse[float32](t)
+	plateInverse[T](t)
 }
 
 func plateInverse[T Float](t *testing.T) {
@@ -58,9 +85,8 @@ func plateInverse[T Float](t *testing.T) {
 		for _, r := range []T{10, 800, 1e6} {
 			reject(t, must(RefractionShellFromApparent(T(0), n, r)) != 0 || must(RefractionShellFromTrue(T(0), n, r)) != 0, "shell zenith")
 			for _, z := range []T{T(1) / T(1000), 0.5, 0.75} {
-				shell := must(RefractionShellFromApparent(z, n, r))
+				shell, plane := must(RefractionShellFromApparent(z, n, r)), must(RefractionFromApparent(z, n))
 				back := must(RefractionShellFromTrue(z+shell, n, r))
-				plane := must(RefractionFromApparent(z, n))
 				reject(t, abs(shell-back) > 64*epsilon[T]()*(z+shell), "shell inverse %g %g %g", z, n, r)
 				reject(t, shell > plane+T(64*epsilon[T]()*plane), "shell curvature")
 			}
@@ -69,35 +95,4 @@ func plateInverse[T Float](t *testing.T) {
 	n, z, r := T(1)+T(3)/T(10000), T(0.5), T(1e12)
 	shell, plane := must(RefractionShellFromApparent(z, n, r)), must(RefractionFromApparent(z, n))
 	reject(t, abs(shell-plane) > 64*epsilon[T]()*(plane+T(n*tan(z))), "plane limit")
-}
-
-func TestPlateScaleAngularSizeDiffractionLimitSmallAngles(t *testing.T) {
-	reject(t, math.Abs(must(AngularSize(1e-6, 1.0))-1e-6) > 1e-18, "small angle")
-	for _, f := range []float64{1, 2000} {
-		reject(t, math.Float64bits(must(PlateScale(f))) != math.Float64bits(1/f), "axis scale")
-	}
-	expected := 1.2196698912665045 * 5.5e-7 / 8.2
-	reject(t, math.Abs(must(DiffractionLimit(5.5e-7, 8.2))-expected) > 1e-12*expected, "small angle")
-	_, err := DiffractionLimit(0.21, 0.1)
-	reject(t, !errors.Is(err, ErrNoValue), "no ring: %v", err)
-	for _, bad := range []float64{0, -1, math.NaN(), math.Inf(1), math.Inf(-1)} {
-		_, err := PlateScale(bad)
-		checkInvalid(t, err, "focal_length")
-	}
-	for _, tc := range []struct {
-		f    func(float64, float64) (float64, error)
-		a    float64
-		name string
-	}{
-		{AngularSize[float64], -1, "size"},
-		{SizeFromAngle[float64], math.NaN(), "angle"},
-		{FocalPlaneAngle[float64], math.Inf(1), "offset"},
-		{FocalPlaneOffset[float64], math.NaN(), "angle"},
-		{FocalPlaneOffset[float64], -math.Pi / 2, "angle"},
-		{FocalPlaneOffset[float64], math.Pi / 2, "angle"},
-		{DiffractionLimit[float64], 0, "wavelength"},
-	} {
-		_, err := tc.f(tc.a, 0)
-		checkInvalid(t, err, tc.name)
-	}
 }
