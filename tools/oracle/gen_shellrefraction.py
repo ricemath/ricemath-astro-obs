@@ -98,15 +98,6 @@ def cases(dtype: type) -> list:
     return rows
 
 
-class Generator(gen.Gen):
-    """Reuse the standard row pipeline with the independent shell vector route."""
-
-    @staticmethod
-    def x_values(fn: gen.Fn, a: list[float]) -> dict:
-        """Compute route X without the library under test."""
-        return {"-": vector_value(fn.name, *a)}
-
-
 def generate(dtype: type, date: str) -> str:
     """Round inputs, classify errors, compute condition scales and check the mirror."""
     typ = gen.Typ(dtype)
@@ -123,7 +114,7 @@ def generate(dtype: type, date: str) -> str:
         "# |y - x| <= k eps scale + |x - o|; errors name first invalid argument",
         "\t".join(gen.COLUMNS),
     ]
-    output = Generator(typ)
+    output = gen.Gen(typ)
     for name, raw in cases(dtype):
         labels = ("apparent_zenith" if name == NAMES[0] else "true_zenith", "index", "radius_ratio")
         fn = gen.Fn(name, list(zip(labels, ("zen", "index", "ratio"), strict=True)),
@@ -136,8 +127,8 @@ def generate(dtype: type, date: str) -> str:
             if abs(mp.mpf(mirror(name, args, dtype)) - o) > 32 * mp.mpf(2) ** -bits * scale:
                 msg = f"typed mirror exceeds fixed bound: {name} {args}"
                 raise ValueError(msg)
-            if row[14] != "-" and abs(mp.mpf(row[14]) - o) > mp.mpf("1e-9") * scale:
-                row[14] = "-"
+            x = vector_value(name, *(typ.r(v) for v in raw))
+            row[14] = gen.text(x) if abs(mp.mpf(x) - o) <= mp.mpf("1e-9") * scale else "-"
     content.extend("\t".join(row) for row in output.rows)
     return "\n".join(content) + "\n"
 
