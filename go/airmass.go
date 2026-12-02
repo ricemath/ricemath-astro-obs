@@ -3,8 +3,7 @@ package astroobs
 import "math"
 
 // AirmassPlaneParallel returns dimensionless sec(zenith), with zenith in radians.
-// InvalidInputError names zenith unless finite in [0, pi/2), rounded to T;
-// NoValueError reports a nonfinite result.
+// Errors: InvalidInputError for zenith outside finite [0, pi/2), rounded to T; NoValueError for a nonfinite result.
 func AirmassPlaneParallel[T Float](zenith T) (T, error) {
 	if err := checkHalfOpen("zenith", zenith, 0, fromF64[T](math.Pi/2), "must be finite, at least 0 and less than pi/2"); err != nil {
 		return 0, err
@@ -13,7 +12,7 @@ func AirmassPlaneParallel[T Float](zenith T) (T, error) {
 }
 
 // AirmassSpherical returns dimensionless sqrt((r*cos(z))^2+2*r+1)-r*cos(z),
-// using a stable quotient for cos(z)>=0. Zenith is radians; radiusRatio is R/H.
+// Zenith is radians; radiusRatio is R/H. The stable quotient is used for cos(z)>=0.
 // InvalidInputError names zenith first (finite [0,pi/2], rounded to T), then
 // radius_ratio (finite (0,max(T)/4]); NoValueError reports a nonfinite result.
 func AirmassSpherical[T Float](zenith, radiusRatio T) (T, error) {

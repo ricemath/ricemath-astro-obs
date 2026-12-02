@@ -15,15 +15,11 @@ type replayReport struct {
 	Worst                  float64
 }
 
-// replay checks O: abs(y-o)<=k*eps*scale (zero scale requires equality), and
-// X: abs(y-x)<=k*eps*scale+abs(x-o). Errors match kind and name; variants split
-// at the last slash. Failures aggregate; missing functions fail; Worst uses eps*scale.
+// replay checks O: abs(y-o)<=k*eps*scale (zero scale exact); X: abs(y-x)<=k*eps*scale+abs(x-o). Errors match kind/name; variants split at the last slash. Failures aggregate; missing rows fail; Worst uses eps*scale.
 func replay[T Float](function string, f func(string, string, []T) (T, error)) (replayReport, error) {
-	name := "values.tsv"
-	bits := 64
+	name, bits := "values.tsv", 64
 	if is32[T]() {
-		name = "values_f32.tsv"
-		bits = 32
+		name, bits = "values_f32.tsv", 32
 	}
 	table, err := fixture.Read("../tests/fixtures/" + name)
 	report := replayReport{}
@@ -48,8 +44,8 @@ func replay[T Float](function string, f func(string, string, []T) (T, error)) (r
 			}
 			args = append(args, T(v))
 		}
-		variant := row[table.Col("variant")]
-		option, field := "", variant
+		variant, option := row[table.Col("variant")], ""
+		field := variant
 		if i := strings.LastIndex(variant, "/"); i >= 0 {
 			option, field = variant[:i], variant[i+1:]
 		}
@@ -90,8 +86,7 @@ func checkReplayRow(table *fixture.Table, row []string, y float64, got error, ep
 	if err := errors.Join(e1, e2, e3); err != nil {
 		return []string{fmt.Sprintf("%s: %v", at, err)}
 	}
-	unit := eps * scale
-	bound := k * unit
+	unit, bound := eps*scale, k*(eps*scale)
 	delta := math.Abs(y - o)
 	if unit > 0 {
 		report.Worst = math.Max(report.Worst, delta/unit)

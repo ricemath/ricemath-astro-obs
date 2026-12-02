@@ -8,9 +8,8 @@ import (
 func TestLineFitPlainData(t *testing.T) {
 	f := LineFit[float64]{Slope: 0.15, Intercept: 10}
 	copied := f
-	reject(t, f != copied, "copy differs")
 	g := LineFit[float32]{Slope: 0.15, Intercept: 10}
-	reject(t, g.Slope == g.Intercept, "fields differ")
+	reject(t, f != copied || g.Slope == g.Intercept, "plain-data copy or fields differ")
 }
 func TestFloatHelpers(t *testing.T) { testFloatHelpers[float32](t); testFloatHelpers[float64](t) }
 func testFloatHelpers[T Float](t *testing.T) {
