@@ -7,17 +7,19 @@ import sys
 from functools import partial
 from importlib import import_module
 from pathlib import Path
-from typing import Any
+from collections.abc import Callable
+from typing import Any, TypeAlias
 
 import numpy as np
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 gen = import_module("gen_fixtures")
 fm, mp = gen.fm, gen.mp
+MPFloat: TypeAlias = Any
 KINDS = ("signal_to_noise", "exposure_time", "limiting_source_rate")
 
 
-def reduced(kind: str, args: tuple, root: Any) -> tuple:
+def reduced(kind: str, args: tuple, root: Callable) -> tuple:
     """Combine sky-estimate and digitization variance in the oracle's scalar type."""
     if kind == KINDS[0]:
         source, sky, dark, read, digit, pixels, sample, time = args
@@ -26,7 +28,7 @@ def reduced(kind: str, args: tuple, root: Any) -> tuple:
     return ratio, fixed, sky, dark, root(read**2 + digit**2), pixels * (1 + pixels / sample)
 
 
-def oracle(kind: str, route: str, *args: Any) -> Any:
+def oracle(kind: str, route: str, *args: MPFloat) -> MPFloat:
     """Reuse quadratic roots (O), forward bisection (S), or numpy textbook forms (X)."""
     if route == "x":
         return fm.x_value(kind, reduced(kind, tuple(np.float64(v) for v in args), np.sqrt))
@@ -37,7 +39,7 @@ class Generator(gen.Gen):
     """Extend the shared fixture writer with the CCD route X dispatch."""
 
     @staticmethod
-    def x_values(fn: Any, args: list[float]) -> dict:
+    def x_values(fn: MPFloat, args: list[float]) -> dict:
         """Return the scalar numpy route for the corresponding original function."""
         return {"-": oracle(fn.name.removesuffix("_ccd"), "x", *args)}
 
@@ -47,7 +49,7 @@ def generate(dtype: type[np.floating], date: str) -> None:
     typ = gen.Typ(dtype)
     output = Generator(typ)
     for kind in KINDS:
-        names = "sky_rate dark_rate read_noise digitization_noise pixels sky_pixels".split()
+        names = ["sky_rate", "dark_rate", "read_noise", "digitization_noise", "pixels", "sky_pixels"]
         names = (["source_rate", *names, "exposure"] if kind == KINDS[0] else
                  ["snr", "source_rate" if kind == KINDS[1] else "exposure", *names])
         positive = {"snr", "exposure", "pixels", "sky_pixels"}

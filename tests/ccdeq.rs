@@ -13,9 +13,7 @@ fn call<T: Float>(name: &str, a: [T; 8]) -> Result<T, Error> {
         "signal_to_noise_ccd" => signal_to_noise_ccd(a, b, c, d, e, f, g, h),
         "exposure_time_ccd" => exposure_time_ccd(a, b, c, d, e, f, g, h),
         "limiting_source_rate_ccd" => limiting_source_rate_ccd(a, b, c, d, e, f, g, h),
-        _ => Err(Error::NoValue {
-            reason: "unknown fixture function",
-        }),
+        _ => panic!("unknown fixture function: {name}"),
     }
 }
 
@@ -39,24 +37,22 @@ where
         assert_eq!(*variant, "-");
         let args = [a, b, c, d, e, f, g, h].map(|s| s.parse::<T>().unwrap());
         let got = call(name, args);
-        let count = match *name {
-            "signal_to_noise_ccd" => counts.get_mut(0),
-            "exposure_time_ccd" => counts.get_mut(1),
-            "limiting_source_rate_ccd" => counts.get_mut(2),
-            _ => None,
-        }
+        let index = [
+            "signal_to_noise_ccd",
+            "exposure_time_ccd",
+            "limiting_source_rate_ccd",
+        ]
+        .iter()
+        .position(|n| n == name)
         .unwrap();
-        *count += 1;
+        counts[index] += 1;
+        match (error.strip_prefix("InvalidInput:"), got) {
+            (Some(want), Err(Error::InvalidInput { name, .. })) => assert_eq!(name, want),
+            (None, Err(Error::NoValue { .. })) => assert_eq!(*error, "NoValue"),
+            (None, Ok(_)) => assert_eq!(*error, "-"),
+            _ => panic!("unexpected result: {line}: {got:?}"),
+        }
         if *error != "-" {
-            if let Some(want) = error.strip_prefix("InvalidInput:") {
-                assert!(
-                    matches!(got, Err(Error::InvalidInput { name, .. }) if name == want),
-                    "{line}: {got:?}"
-                );
-            } else {
-                assert_eq!(*error, "NoValue");
-                assert!(matches!(got, Err(Error::NoValue { .. })), "{line}: {got:?}");
-            }
             continue;
         }
         let y = got.unwrap().to_f64();
