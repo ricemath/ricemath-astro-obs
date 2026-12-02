@@ -7,18 +7,19 @@ import platform
 from importlib import import_module
 from importlib.metadata import version
 from pathlib import Path
-from typing import Any
+from typing import Any, TypeAlias
 
 import numpy as np
 
-# Oracle-only dependency; run with the separate oracle Python environment.
+# The optional oracle package has no type stubs in the gate environment.
 mp = import_module("mpmath")
+MPFloat: TypeAlias = Any
 
 ROOT = Path(__file__).resolve().parents[2]
 KINDS = ("signal_to_noise_ccd", "exposure_time_ccd", "limiting_source_rate_ccd")
 
 
-def oracle(kind: str, args: list[Any]) -> Any:
+def oracle(kind: str, args: list[MPFloat]) -> MPFloat:
     """Evaluate the defining variance or the positive quadratic root at 60 digits."""
     a, b, c, d, e, f, g, h = args
     if kind == KINDS[0]:
