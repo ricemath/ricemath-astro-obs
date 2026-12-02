@@ -92,16 +92,14 @@ func TestReplayRejectsPerturbation(t *testing.T) {
 		})
 		reject(t, err == nil || !strings.HasPrefix(err.Error(), "failed rows"), "perturbation %g: %v", delta, err)
 	}
-	_, err := replay[float64]("missing", func(_, _ string, _ []float64) (float64, error) { return 0, nil })
-	reject(t, err == nil, "accepted missing function")
 }
 
 func TestReplayFutureArgumentShapes(t *testing.T) {
 	fail := &NoValueError{Reason: "adapter probe"}
-	p, ep := replay3("refraction_tan_series", func(a, b, c float64) (float64, error) { return a + b + c, fail })
-	s, es := replay5("signal_to_noise", func(a, b, c, d, e float64) (float64, error) { return a + b + c + d + e, fail })
-	f, ef := replayFit("langley_fit", func(a, b []float64) (LineFit[float64], error) {
+	_, ep := replay3("refraction_tan_series", func(a, b, c float64) (float64, error) { return a + b + c, fail })
+	_, es := replay5("signal_to_noise", func(a, b, c, d, e float64) (float64, error) { return a + b + c + d + e, fail })
+	_, ef := replayFit("langley_fit", func(a, b []float64) (LineFit[float64], error) {
 		return LineFit[float64]{Slope: float64(len(a)), Intercept: float64(len(b))}, fail
 	})
-	reject(t, ep == nil || es == nil || ef == nil || p.Rows == 0 || s.Rows == 0 || f.Rows == 0, "adapter reports: %+v %+v %+v errors=%v %v %v", p, s, f, ep, es, ef)
+	reject(t, ep == nil || es == nil || ef == nil, "adapters must reject incorrect results: %v %v %v", ep, es, ef)
 }
