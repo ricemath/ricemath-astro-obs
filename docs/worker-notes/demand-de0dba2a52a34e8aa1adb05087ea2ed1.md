@@ -3,3 +3,5 @@ Read the plan and C API first; derive expected codes independently and compare o
 Exercise NaN positions and four concurrent callers, then verify both requested mutations are detected.
 Run focused tests and the declared gate; record counts, timing, and any limitations here for the launcher commit.
 Added the table-generated f64/f32 replay, independent position-code calculation, poisoned detail checks, null-detail retries, NaN coverage, and scoped thread comparison; focused compilation is running.
+Focused tests pass: f64 1821 rows/442 errors, f32 1812 rows/462 errors, 83 NaN inputs per type; all four tests including thread checks finished in 0.29 s. Fixed an initial macro delimiter ambiguity before the passing run.
+First mutation detected: apparent refraction routed to true refraction made both replay and NaN tests fail and named refraction_from_apparent; source restored. The second mutation script assumed the wrong input order, so it made no change; checking the actual order before retrying.
