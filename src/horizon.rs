@@ -287,7 +287,9 @@ pub fn zenith_distance_rate<T: Float>(
     let sine = half_hour.sin();
     let hav_z = (haversine(latitude - declination) + cosine_product * sine * sine).min(T::ONE);
     if is_zero(hav_z) {
-        return Err(no_value("the zenith distance rate is undefined at the zenith"));
+        return Err(no_value(
+            "the zenith distance rate is undefined at the zenith",
+        ));
     }
     value(cosine_product * sine * half_hour.cos() / (hav_z * (T::ONE - hav_z)).sqrt())
 }
