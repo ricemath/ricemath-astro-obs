@@ -34,7 +34,7 @@
 //! The `_ccd` functions add digitization noise `G` (electrons rms per pixel) and
 //! sky-estimate uncertainty from `sky_pixels = n_B` pixels. They validate inputs
 //! first, replace `n` by `n (1+n/n_B)` and `R` by `hypot(R,G)`, and call the original
-//! methods. Thus SNR = S t / sqrt(S t + n (1+n/n_B) ((B+D) t + R^2 + G^2)).
+//! methods. Thus `SNR = S t / sqrt(S t + n (1+n/n_B) ((B+D) t + R^2 + G^2))`.
 //! Digitization noise follows the read-noise input rule; sky pixels must be positive.
 //! Nonfinite effective noise gives `NoValue`. Data: `tests/data/ccdeq{,_f32}.tsv`.
 
@@ -207,15 +207,10 @@ pub fn limiting_source_rate<T: Float>(
     value(snr * (snr + snr.hypot(T::TWO * noise.sqrt())) / (T::TWO * exposure))
 }
 
-fn ccd_noise<T: Float>(
-    read_noise: T,
-    digitization_noise: T,
-    pixels: T,
-    sky_pixels: T,
-) -> Result<(T, T), Error> {
+fn ccd_noise<T: Float>(read: T, digit: T, pixels: T, sky_pixels: T) -> Result<(T, T), Error> {
     Ok((
         value(pixels * (T::ONE + pixels / sky_pixels))?,
-        value(read_noise.hypot(digitization_noise))?,
+        value(read.hypot(digit))?,
     ))
 }
 
