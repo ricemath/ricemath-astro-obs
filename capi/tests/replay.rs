@@ -1,22 +1,49 @@
 //! Fixture replay, input positions and concurrent calls through the C ABI.
 #[cfg(test)]
 mod tests {
-    use ricemath_astro_obs::{Error, airmass, chapman, extinction, fluxdensity, horizon, magnitude, platescale, refraction, snr};
-    use ricemath_astro_obs_capi::{self as c, RmAstroobsErrorDetail, RmAstroobsLineFit};
     use core::ffi::c_char;
+    use ricemath_astro_obs::{
+        Error, airmass, chapman, extinction, fluxdensity, horizon, magnitude, platescale,
+        refraction, snr,
+    };
+    use ricemath_astro_obs_capi::{self as c, RmAstroobsErrorDetail, RmAstroobsLineFit};
 
-    type Detail = (i32, u32, u64, u64, u64, u64, u64, [c_char; 32], [c_char; 128]);
+    type Detail = (
+        i32,
+        u32,
+        u64,
+        u64,
+        u64,
+        u64,
+        u64,
+        [c_char; 32],
+        [c_char; 128],
+    );
 
     fn detail_key(d: RmAstroobsErrorDetail) -> Detail {
-        (d.code, d.set, d.expected, d.found, d.index,
-            d.expected_value.to_bits(), d.found_value.to_bits(), d.field, d.reason)
+        (
+            d.code,
+            d.set,
+            d.expected,
+            d.found,
+            d.index,
+            d.expected_value.to_bits(),
+            d.found_value.to_bits(),
+            d.field,
+            d.reason,
+        )
     }
 
     fn detail(fill: u8) -> RmAstroobsErrorDetail {
         RmAstroobsErrorDetail {
-            code: i32::from(fill), set: u32::from(fill), expected: u64::from(fill),
-            found: u64::from(fill), index: u64::from(fill), expected_value: f64::from(fill),
-            found_value: f64::from(fill), field: [c_char::from_ne_bytes([fill]); 32],
+            code: i32::from(fill),
+            set: u32::from(fill),
+            expected: u64::from(fill),
+            found: u64::from(fill),
+            index: u64::from(fill),
+            expected_value: f64::from(fill),
+            found_value: f64::from(fill),
+            field: [c_char::from_ne_bytes([fill]); 32],
             reason: [c_char::from_ne_bytes([fill]); 128],
         }
     }
@@ -29,22 +56,32 @@ mod tests {
     }
 
     fn rows<T: core::str::FromStr>(text: &'static str, supported: &[&str]) -> Vec<Row<T>>
-    where T::Err: core::fmt::Debug {
+    where
+        T::Err: core::fmt::Debug,
+    {
         let mut lines = text.lines().filter(|l| !l.starts_with('#'));
         let columns: Vec<_> = lines.next().unwrap().split('\t').collect();
         let col = |name| columns.iter().position(|c| *c == name).unwrap();
         let args = ["a1", "a2", "a3", "a4", "a5", "a6", "a7", "a8"].map(col);
-        lines.filter_map(|line| {
-            let cells: Vec<_> = line.split('\t').collect();
-            let function = cells[col("function")];
-            if !supported.contains(&function) { return None; }
-            Some(Row {
-                function,
-                args: args.iter().map(|i| cells[*i]).filter(|v| *v != "-")
-                    .map(|v| v.parse::<T>().unwrap()).collect(),
-                error: cells[col("error")] != "-",
+        lines
+            .filter_map(|line| {
+                let cells: Vec<_> = line.split('\t').collect();
+                let function = cells[col("function")];
+                if !supported.contains(&function) {
+                    return None;
+                }
+                Some(Row {
+                    function,
+                    args: args
+                        .iter()
+                        .map(|i| cells[*i])
+                        .filter(|v| *v != "-")
+                        .map(|v| v.parse::<T>().unwrap())
+                        .collect(),
+                    error: cells[col("error")] != "-",
+                })
             })
-        }).collect()
+            .collect()
     }
 
     fn expected_code(e: &Error, positions: &[(&str, i32)]) -> i32 {
@@ -60,7 +97,7 @@ mod tests {
 
     macro_rules! replay_modules {
         ($( $module:ident::$fun:ident, $c64:ident, $c32:ident, $( $name:literal $pos:literal ),+; )+
-         fit $fit64:ident, $fit32:ident, $an:literal $ap:literal, $mn:literal $mp:literal;) => {
+         @fit $fit64:ident, $fit32:ident, $an:literal $ap:literal, $mn:literal $mp:literal;) => {
             replay_modules!(@module double, f64, u64, include_str!("../../tests/fixtures/values.tsv"), 1821, 442,
                 $fit64, $an $ap, $mn $mp; $( $module::$fun, $c64, $( $name $pos ),+; )+);
             replay_modules!(@module single, f32, u32, include_str!("../../tests/fixtures/values_f32.tsv"), 1812, 462,
@@ -227,6 +264,6 @@ mod tests {
         snr::signal_to_noise, rm_astroobs_signal_to_noise, rm_astroobs_signal_to_noise_f32, "source_rate" 0, "sky_rate" 1, "dark_rate" 2, "read_noise" 3, "pixels" 4, "exposure" 5;
         snr::exposure_time, rm_astroobs_exposure_time, rm_astroobs_exposure_time_f32, "snr" 0, "source_rate" 1, "sky_rate" 2, "dark_rate" 3, "read_noise" 4, "pixels" 5;
         snr::limiting_source_rate, rm_astroobs_limiting_source_rate, rm_astroobs_limiting_source_rate_f32, "snr" 0, "exposure" 1, "sky_rate" 2, "dark_rate" 3, "read_noise" 4, "pixels" 5;
-        fit rm_astroobs_langley_fit, rm_astroobs_langley_fit_f32, "airmass" 0, "magnitude" 2;
+        @fit rm_astroobs_langley_fit, rm_astroobs_langley_fit_f32, "airmass" 0, "magnitude" 2;
     }
 }
