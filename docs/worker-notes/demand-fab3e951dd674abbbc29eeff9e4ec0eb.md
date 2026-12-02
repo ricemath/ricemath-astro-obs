@@ -3,3 +3,4 @@ Reduce the generator function count to the stated budget and remove the redundan
 Run the shellrefraction tests and declared project gate, preserving the authorized file scope.
 Baseline shellrefraction tests passed; consolidated oracle and typed-mirror helpers and reused existing Snell/error helpers. Kept grid generation separate to satisfy complexity lint; inverse now reuses the public forward function.
 Focused Rust tests pass after reducing four helpers. Generator regeneration caught mpmath rejecting a numpy f32 scalar; restored the required native-float conversion inside the mirror return, preserving its declared return type.
+Both fixture files regenerated successfully and are byte-for-byte unchanged; Ruff and Refurb pass. Generator definitions decreased from eight to five, and Rust lost one helper; full gate is running.
