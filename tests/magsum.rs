@@ -28,14 +28,8 @@ fn check_values<T: Float>(got: T, cells: [&str; 4], line: &str) -> bool {
 
 fn properties<T: Float>() {
     let g = T::from(5) * T::HALF;
-    let values = [
-        -T::from(300),
-        -T::from(5),
-        T::ZERO,
-        T::from(12),
-        T::from(300),
-    ];
-    for m in values {
+    let values = [0, 5, 12, 300].map(T::from);
+    for m in values.into_iter().flat_map(|m| [-m, m]) {
         assert_eq!(bits(magnitude_total(&[m]).unwrap()), bits(m));
         for n in [m - T::from(40), m, m + T::from(40)] {
             let got = magnitude_total(&[m, n]).unwrap();
@@ -68,13 +62,11 @@ fn properties<T: Float>() {
 
 fn replay<T: Float + FromStr>(text: &str) {
     let mut lines = text.lines().filter(|line| !line.starts_with('#'));
-    assert_eq!(
-        lines.next().unwrap(),
-        concat!(
-            "function\tvariant\ta1\ta2\ta3\ta4\ta5\ta6\ta7\ta8\t",
-            "error\to\tscale\tk\tx"
-        )
+    let header = concat!(
+        "function\tvariant\ta1\ta2\ta3\ta4\ta5\ta6\ta7\ta8\t",
+        "error\to\tscale\tk\tx"
     );
+    assert_eq!(lines.next().unwrap(), header);
     let mut counts = [(0, 0, 0); 4];
     for line in lines {
         let fields: Vec<_> = line.split('\t').collect();

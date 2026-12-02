@@ -1,4 +1,3 @@
-# Spec of the magnitude extensions; values are generated independently of Rust.
 name: magsum
 module: magnitude
 status: implemented
