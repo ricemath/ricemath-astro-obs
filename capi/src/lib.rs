@@ -591,9 +591,9 @@ mod tests {
                         } else {
                             core::ptr::null_mut()
                         };
+                        let (ap, mp) = (a.as_ptr(), m.as_ptr());
                         // SAFETY: all non-null pointers refer to valid, separate locals.
-                        let code =
-                            unsafe { $fit(a.as_ptr(), 2, m.as_ptr(), 3, &raw mut out, detail) };
+                        let code = unsafe { $fit(ap, 2, mp, 3, &raw mut out, detail) };
                         assert_eq!(code, 769);
                         if detailed {
                             check(&d, 769, "magnitude", "must have the same length as airmass");

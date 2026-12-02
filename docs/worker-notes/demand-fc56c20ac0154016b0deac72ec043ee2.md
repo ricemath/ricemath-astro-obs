@@ -9,3 +9,4 @@ Checked core signatures and error contracts; the base has no part-2 wrappers, so
 The new tests failed on missing exports and the fit result type as expected; added 28 scalar pairs and the slice fit pair using existing call/finish helpers.
 Focused compilation found redundant qualified module paths after imports were added; corrected those paths and rerunning focused tests before the gate.
 All 27 focused tests passed. Gate found test complexity above the lint bound and one safety comment separated by formatting; split the affected test tables and corrected comment placement without exceptions.
+Gate now passes complexity checks; rustfmt reflow still separated one safety comment, so shortened that call with local pointer bindings. Verified source has 38 scalar pairs plus the fit pair.
