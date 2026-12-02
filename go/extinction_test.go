@@ -80,13 +80,17 @@ func waveReplay[T Float](t *testing.T) {
 			t.Error(failure)
 		}
 	}
-	total := 0
+	want := map[string]replayReport{
+		"optical_depth_power_law": {Rows: 23, ErrorRows: 14, XRows: 9},
+		"angstrom_exponent":      {Rows: 24, ErrorRows: 17, XRows: 7},
+		"rayleigh_optical_depth": {Rows: 27, ErrorRows: 18, XRows: 9},
+	}
 	for name, r := range reports {
 		t.Logf("%s %T: %+v", name, T(0), *r)
-		total += r.Rows
-		reject(t, r.Rows < 8 || r.ErrorRows < 3 || r.ErrorRows >= r.Rows, "counts: %+v", *r)
+		w := want[name]
+		reject(t, r.Rows != w.Rows || r.ErrorRows != w.ErrorRows || r.XRows != w.XRows, "%s counts: %+v", name, *r)
 	}
-	reject(t, total != 74 || len(reports) != 3, "wave rows=%d functions=%d", total, len(reports))
+	reject(t, len(reports) != len(want), "wave functions=%d", len(reports))
 }
 
 func extinctionProperties[T Float](t *testing.T) {
