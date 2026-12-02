@@ -1,0 +1,6 @@
+This task adds the CCD sky-estimate and digitization terms through the existing SNR methods.
+I will first add failing Rust replay and property tests, then implement the three wrappers.
+A new independent oracle generator will produce both data files and the implemented spec.
+Validation will use the focused CCD tests and the declared project gate; only authorized files and this required record will change.
+
+Progress: rules and existing SNR methods reviewed; empty CodeGraph index requires direct reads. Tests will cover both precisions, validation order, inverses, and limits.
