@@ -7,15 +7,20 @@ No code under test is called. Existing fixtures and their manifest are untouched
 from __future__ import annotations
 
 import argparse
+import importlib
 import math
 import pathlib
 import platform
+import sys
+from importlib.metadata import version
 
-import mpmath as mp
 import numpy as np
-import scipy
 
-ROOT = pathlib.Path(__file__).resolve().parents[2]
+HERE = pathlib.Path(__file__).resolve().parent
+sys.path.insert(0, str(HERE))
+fm = importlib.import_module("formulas")
+mp = fm.mp
+ROOT = HERE.parent.parent
 NAMES = ("magnitude_total", "surface_brightness", "apparent_magnitude", "magnitude_error_from_snr")
 
 
@@ -23,29 +28,19 @@ def oracle(name: str, args: list) -> mp.mpf:
     """Route O: defining flux sum, area, distance, and first-order error relations."""
     g = mp.mpf(5) / 2
     if name == "magnitude_total":
-        return -g * mp.log10(mp.fsum(mp.power(10, -mp.mpf("0.4") * a) for a in args))
+        return fm.o_magnitude_from_flux_ratio(mp.fsum(fm.o_flux_ratio_from_magnitude(a) for a in args))
     if name == "surface_brightness":
-        return args[0] + g * mp.log10(args[1])
+        return args[0] - fm.o_magnitude_per_pixel(mp.mpf(0), args[1])
     if name == "apparent_magnitude":
-        return args[0] + 5 * mp.log10(args[1]) - 5
+        return args[0] + fm.o_distance_modulus(args[1])
     return g / mp.log(10) / args[0]
 
 
-def cross(name: str, args: list[float]) -> float:
-    """Route X: numpy float64 textbook expressions."""
-    a = np.asarray(args, dtype=np.float64)
-    with np.errstate(over="ignore", divide="ignore", invalid="ignore"):
-        if name == "magnitude_total":
-            return float(-2.5 * np.log10(np.sum(np.power(10.0, -0.4 * a))))
-        if name == "surface_brightness":
-            return float(a[0] + 2.5 * np.log10(a[1]))
-        if name == "apparent_magnitude":
-            return float(a[0] + 5 * np.log10(a[1]) - 5)
-        return float(2.5 * np.log10(np.e) / a[0])
-
-
-def cases() -> list[tuple[str, list[float]]]:
-    """Return valid cases and domain failures, including invalid later slice elements."""
+def main() -> None:
+    """Write the two data files, with reproducible provenance and bound rules."""
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--date", required=True)
+    date = parser.parse_args().date
     groups = [
         [[12], [12, 12], [12] * 4, [-5, 0, 1, 4, 8, 12, 20, 30], [-300, -290], [0, 40]],
         [[0, 1], [21, 4], [-5, 0.01], [10, 100], [0, 1e-20], [25, 1e20]],
@@ -54,64 +49,16 @@ def cases() -> list[tuple[str, list[float]]]:
     ]
     rows = [(name, a) for name, group in zip(NAMES, groups, strict=True) for a in group]
     rows += [(NAMES[0], []), (NAMES[0], [0, math.nan])]
-    for bad in [math.nan, math.inf, -math.inf]:
-        rows.append((NAMES[0], [bad, 0]))
-        rows.append((NAMES[1], [bad, 0]))
-        rows.append((NAMES[2], [bad, 0]))
-    for bad in [0, -1, math.nan, math.inf, -math.inf]:
-        rows.append((NAMES[1], [12, bad]))
-        rows.append((NAMES[2], [12, bad]))
-        rows.append((NAMES[3], [bad]))
-    return rows
-
-
-def row(name: str, raw: list[float], dtype: type) -> str:
-    """Round inputs, validate, and compute the condition-scaled row at 60 digits."""
-    args = [float(dtype(a)) for a in raw]
-    error = "-"
-    if name == NAMES[0]:
-        if not args or not all(math.isfinite(a) for a in args):
-            error = "InvalidInput:magnitudes"
-    else:
-        labels = {
-            NAMES[1]: ["magnitude", "pixel_area"],
-            NAMES[2]: ["absolute", "distance_pc"],
-            NAMES[3]: ["snr"],
-        }[name]
-        for label, a in zip(labels, args, strict=True):
-            if not math.isfinite(a) or (label in {"pixel_area", "distance_pc", "snr"} and a <= 0):
-                error = f"InvalidInput:{label}"
-                break
-    tail = ["-"] * 4
-    if error == "-":
-        a = [mp.mpf(v) for v in args]
-        o = oracle(name, a)
-        scale = abs(o)
-        h = mp.mpf("1e-25")
-        for i, v in enumerate(a):
-            if v:
-                plus, minus = a.copy(), a.copy()
-                plus[i], minus[i] = v * (1 + h), v * (1 - h)
-                scale += abs((oracle(name, plus) - oracle(name, minus)) / (2 * h))
-        x = cross(name, args)
-        keep_x = math.isfinite(x) and abs(mp.mpf(x) - o) <= mp.mpf("1e-6") * scale
-        tail = [repr(float(o)), repr(float(scale)), "32", repr(x) if keep_x else "-"]
-    fields = [name, "-"] + [repr(a) for a in args] + ["-"] * (8 - len(args))
-    return "\t".join([*fields, error, *tail])
-
-
-def main() -> None:
-    """Write the two data files, with reproducible provenance and bound rules."""
-    parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("--date", required=True)
-    date = parser.parse_args().date
-    mp.mp.dps = 60
+    for bad in (math.nan, math.inf, -math.inf):
+        rows.extend((name, [bad, 0]) for name in NAMES[:3])
+    for bad in (0, -1, math.nan, math.inf, -math.inf):
+        rows.extend(((NAMES[1], [12, bad]), (NAMES[2], [12, bad]), (NAMES[3], [bad])))
     dest = ROOT / "tests" / "data"
     dest.mkdir(exist_ok=True)
-    for dtype, suffix, bits in [(np.float64, "", 52), (np.float32, "_f32", 23)]:
+    for dtype, suffix, bits in ((np.float64, "", 52), (np.float32, "_f32", 23)):
         header = [
             (f"# generator: tools/oracle/gen_magsum.py 1.0; python {platform.python_version()}, "
-             f"mpmath {mp.__version__}, numpy {np.__version__}, scipy {scipy.__version__}; "
+             f"mpmath {mp.__version__}, numpy {np.__version__}, scipy {version("scipy")}; "
              f"date {date}"),
             (f"# type: f{32 if bits == 23 else 64}; eps = 2^-{bits}; "
              "route O at 60 digits; inputs rounded to the type (exact float64 round-trip text)"),
@@ -124,9 +71,51 @@ def main() -> None:
             "\t".join(["function", "variant"] + [f"a{i}" for i in range(1, 9)]
                       + ["error", "o", "scale", "k", "x"]),
         ]
-        content = header + [row(name, a, dtype) for name, a in cases()]
+        content = header.copy()
+        for name, raw in rows:
+            args = [float(dtype(a)) for a in raw]
+            error = "-"
+            if name == NAMES[0]:
+                if not args or not all(math.isfinite(a) for a in args):
+                    error = "InvalidInput:magnitudes"
+            else:
+                labels = {
+                    NAMES[1]: ["magnitude", "pixel_area"],
+                    NAMES[2]: ["absolute", "distance_pc"],
+                    NAMES[3]: ["snr"],
+                }[name]
+                for label, a in zip(labels, args, strict=True):
+                    if not math.isfinite(a) or (label in {"pixel_area", "distance_pc", "snr"} and a <= 0):
+                        error = f"InvalidInput:{label}"
+                        break
+            tail = ["-"] * 4
+            if error == "-":
+                a = [mp.mpf(v) for v in args]
+                o = oracle(name, a)
+                scale = abs(o)
+                h = mp.mpf("1e-25")
+                for i, v in enumerate(a):
+                    if v:
+                        plus, minus = a.copy(), a.copy()
+                        plus[i], minus[i] = v * (1 + h), v * (1 - h)
+                        scale += abs((oracle(name, plus) - oracle(name, minus)) / (2 * h))
+                x_args = np.asarray(args, dtype=np.float64)
+                with np.errstate(over="ignore", divide="ignore", invalid="ignore"):
+                    if name == "magnitude_total":
+                        x = float(-2.5 * np.log10(np.sum(np.power(10.0, -0.4 * x_args))))
+                    elif name == "surface_brightness":
+                        x = float(x_args[0] + 2.5 * np.log10(x_args[1]))
+                    elif name == "apparent_magnitude":
+                        x = float(x_args[0] + 5 * np.log10(x_args[1]) - 5)
+                    else:
+                        x = float(2.5 * np.log10(np.e) / x_args[0])
+                keep_x = math.isfinite(x) and abs(mp.mpf(x) - o) <= mp.mpf("1e-6") * scale
+                tail = [repr(float(o)), repr(float(scale)), "32", repr(x) if keep_x else "-"]
+            fields = [name, "-"] + [repr(a) for a in args] + ["-"] * (8 - len(args))
+            content.append("\t".join([*fields, error, *tail]))
         (dest / f"magsum{suffix}.tsv").write_text("\n".join(content) + "\n", encoding="utf-8")
 
 
 if __name__ == "__main__":
-    main()
+    with mp.workdps(60):
+        main()
