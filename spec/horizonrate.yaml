@@ -1,0 +1,27 @@
+name: horizonrate
+module: horizon
+status: implemented
+row: ASTROOBS-ZENITH-AND-PARALLACTIC-RATES
+functions: [zenith_distance_rate, parallactic_angle_rate]
+signatures: |
+  pub fn zenith_distance_rate<T: Float>(hour_angle: T, declination: T, latitude: T) -> Result<T, Error>
+  pub fn parallactic_angle_rate<T: Float>(hour_angle: T, declination: T, latitude: T) -> Result<T, Error>
+summary: "Zenith distance and parallactic angle rates per radian of westward hour angle"
+fixture: ../data/horizonrate.tsv zenith_distance_rate
+formula: "dz/dh = hav_z' / sqrt(hav_z (1-hav_z)); dq/dh = (x y' - y x') / (x^2 + y^2); hav_z, x, y as in horizon"
+range_note: "hour_angle finite; declination and latitude finite in the type-rounded [-pi/2, pi/2]; zero zenith distance for dz/dh, both direction components zero for dq/dh, or nonfinite results give NoValue"
+citations:
+  - source: "Spherical astronomy relations differentiated by the chain rule; no source text was read"
+    locator: missing
+    read: none
+validation:
+  - route: O
+    what: "Chain-rule forms in mpmath at 60 digits; condition scale and k selected from typed mirror; invalid and singular rows"
+    test: tests/horizonrate.rs
+  - route: X
+    what: "mpmath.diff of formulas.py zenith distance and parallactic angle oracles in h; drop if difference exceeds 1e-30 scale"
+    test: tests/horizonrate.rs
+  - route: P
+    what: "Odd dz/dh and even dq/dh; meridian zero; central differences at step 1e-6 within 1e-6 relative; |dz/dh| <= cos lat; input order and extremes"
+    test: tests/horizonrate.rs
+types: [f32, f64]
