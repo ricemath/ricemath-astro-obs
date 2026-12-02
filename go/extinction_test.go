@@ -82,8 +82,8 @@ func waveReplay[T Float](t *testing.T) {
 	}
 	want := map[string]replayReport{
 		"optical_depth_power_law": {Rows: 23, ErrorRows: 14, XRows: 9},
-		"angstrom_exponent":      {Rows: 24, ErrorRows: 17, XRows: 7},
-		"rayleigh_optical_depth": {Rows: 27, ErrorRows: 18, XRows: 9},
+		"angstrom_exponent":       {Rows: 24, ErrorRows: 17, XRows: 7},
+		"rayleigh_optical_depth":  {Rows: 27, ErrorRows: 18, XRows: 9},
 	}
 	for name, r := range reports {
 		t.Logf("%s %T: %+v", name, T(0), *r)
