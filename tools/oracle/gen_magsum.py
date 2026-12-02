@@ -28,12 +28,57 @@ def oracle(name: str, args: list) -> mp.mpf:
     """Route O: defining flux sum, area, distance, and first-order error relations."""
     g = mp.mpf(5) / 2
     if name == "magnitude_total":
-        return fm.o_magnitude_from_flux_ratio(mp.fsum(fm.o_flux_ratio_from_magnitude(a) for a in args))
+        flux = mp.fsum(fm.o_flux_ratio_from_magnitude(a) for a in args)
+        return fm.o_magnitude_from_flux_ratio(flux)
     if name == "surface_brightness":
         return args[0] - fm.o_magnitude_per_pixel(mp.mpf(0), args[1])
     if name == "apparent_magnitude":
         return args[0] + fm.o_distance_modulus(args[1])
     return g / mp.log(10) / args[0]
+
+
+def row(name: str, raw: list[float], dtype: type) -> str:
+    """Round inputs, validate, and compute a condition-scaled O/X fixture row."""
+    args = [float(dtype(a)) for a in raw]
+    error = "-"
+    if name == NAMES[0]:
+        if not args or not all(math.isfinite(a) for a in args):
+            error = "InvalidInput:magnitudes"
+    else:
+        labels = {
+            NAMES[1]: ["magnitude", "pixel_area"],
+            NAMES[2]: ["absolute", "distance_pc"],
+            NAMES[3]: ["snr"],
+        }[name]
+        for label, a in zip(labels, args, strict=True):
+            positive = label in {"pixel_area", "distance_pc", "snr"}
+            if not math.isfinite(a) or (positive and a <= 0):
+                error = f"InvalidInput:{label}"
+                break
+    tail = ["-"] * 4
+    if error == "-":
+        a = [mp.mpf(v) for v in args]
+        o = oracle(name, a)
+        scale = abs(o)
+        h = mp.mpf("1e-25")
+        for i, v in enumerate(a):
+            if v:
+                plus, minus = a.copy(), a.copy()
+                plus[i], minus[i] = v * (1 + h), v * (1 - h)
+                scale += abs((oracle(name, plus) - oracle(name, minus)) / (2 * h))
+        x_args = np.asarray(args, dtype=np.float64)
+        first, second, *_ = np.append(x_args, 1.0)
+        with np.errstate(over="ignore", divide="ignore", invalid="ignore"):
+            x = float({
+                NAMES[0]: -2.5 * np.log10(np.sum(np.power(10.0, -0.4 * x_args))),
+                NAMES[1]: first + 2.5 * np.log10(second),
+                NAMES[2]: first + 5 * np.log10(second) - 5,
+                NAMES[3]: 2.5 * np.log10(np.e) / first,
+            }[name])
+        keep_x = math.isfinite(x) and abs(mp.mpf(x) - o) <= mp.mpf("1e-6") * scale
+        tail = [repr(float(o)), repr(float(scale)), "32", repr(x) if keep_x else "-"]
+    fields = [name, "-"] + [repr(a) for a in args] + ["-"] * (8 - len(args))
+    return "\t".join([*fields, error, *tail])
 
 
 def main() -> None:
@@ -73,46 +118,7 @@ def main() -> None:
         ]
         content = header.copy()
         for name, raw in rows:
-            args = [float(dtype(a)) for a in raw]
-            error = "-"
-            if name == NAMES[0]:
-                if not args or not all(math.isfinite(a) for a in args):
-                    error = "InvalidInput:magnitudes"
-            else:
-                labels = {
-                    NAMES[1]: ["magnitude", "pixel_area"],
-                    NAMES[2]: ["absolute", "distance_pc"],
-                    NAMES[3]: ["snr"],
-                }[name]
-                for label, a in zip(labels, args, strict=True):
-                    if not math.isfinite(a) or (label in {"pixel_area", "distance_pc", "snr"} and a <= 0):
-                        error = f"InvalidInput:{label}"
-                        break
-            tail = ["-"] * 4
-            if error == "-":
-                a = [mp.mpf(v) for v in args]
-                o = oracle(name, a)
-                scale = abs(o)
-                h = mp.mpf("1e-25")
-                for i, v in enumerate(a):
-                    if v:
-                        plus, minus = a.copy(), a.copy()
-                        plus[i], minus[i] = v * (1 + h), v * (1 - h)
-                        scale += abs((oracle(name, plus) - oracle(name, minus)) / (2 * h))
-                x_args = np.asarray(args, dtype=np.float64)
-                with np.errstate(over="ignore", divide="ignore", invalid="ignore"):
-                    if name == "magnitude_total":
-                        x = float(-2.5 * np.log10(np.sum(np.power(10.0, -0.4 * x_args))))
-                    elif name == "surface_brightness":
-                        x = float(x_args[0] + 2.5 * np.log10(x_args[1]))
-                    elif name == "apparent_magnitude":
-                        x = float(x_args[0] + 5 * np.log10(x_args[1]) - 5)
-                    else:
-                        x = float(2.5 * np.log10(np.e) / x_args[0])
-                keep_x = math.isfinite(x) and abs(mp.mpf(x) - o) <= mp.mpf("1e-6") * scale
-                tail = [repr(float(o)), repr(float(scale)), "32", repr(x) if keep_x else "-"]
-            fields = [name, "-"] + [repr(a) for a in args] + ["-"] * (8 - len(args))
-            content.append("\t".join([*fields, error, *tail]))
+            content.append(row(name, raw, dtype))
         (dest / f"magsum{suffix}.tsv").write_text("\n".join(content) + "\n", encoding="utf-8")
 
 

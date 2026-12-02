@@ -99,19 +99,8 @@ fn replay<T: Float + FromStr>(text: &str) {
         }
     }
     assert_eq!(counts, [(11, 5, 5), (14, 8, 6), (14, 8, 6), (11, 5, 6)]);
-}
 
-#[test]
-fn replay_f64() {
-    replay::<f64>(include_str!("data/magsum.tsv"));
-}
-
-#[test]
-fn replay_f32() {
-    replay::<f32>(include_str!("data/magsum_f32.tsv"));
-}
-
-fn properties<T: Float>() {
+    // Route P runs for the same float type as the fixture replay.
     let g = T::from(5) * T::HALF;
     for m in [
         -T::from(300),
@@ -157,13 +146,13 @@ fn properties<T: Float>() {
 }
 
 #[test]
-fn properties_f64() {
-    properties::<f64>();
+fn replay_f64() {
+    replay::<f64>(include_str!("data/magsum.tsv"));
 }
 
 #[test]
-fn properties_f32() {
-    properties::<f32>();
+fn replay_f32() {
+    replay::<f32>(include_str!("data/magsum_f32.tsv"));
 }
 
 #[test]
