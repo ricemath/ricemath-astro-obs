@@ -4,3 +4,4 @@ Preserve existing implementation and fixtures; verify focused tests and the proj
 The launcher handles commits; this session makes no git writes.
 Verified the current checkout; CodeGraph has no indexed symbols, so repository source reads provide context. Added document tests first and started their expected failing run before writing the document.
 Both document tests failed as expected with docs/go.md absent. Wrote five fixture-based examples, the API and usage document, and the exact README paragraph; focused race tests are running.
+Corrected the extension fixture filenames and paths from their existing replay tests. Formatted only the new Go files; rerunning lint inside the Go module after an initial wrong-directory invocation.
