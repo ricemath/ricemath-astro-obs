@@ -7,40 +7,6 @@ use ricemath_astro_obs::magnitude::{
 };
 use ricemath_astro_obs::{Error, Float};
 
-fn evaluate<T: Float>(name: &str, args: &[T]) -> Result<T, Error> {
-    match (name, args) {
-        ("magnitude_total", a) => magnitude_total(a),
-        ("surface_brightness", &[m, area]) => surface_brightness(m, area),
-        ("apparent_magnitude", &[m, distance]) => apparent_magnitude(m, distance),
-        ("magnitude_error_from_snr", &[snr]) => magnitude_error_from_snr(snr),
-        _ => panic!("unknown fixture function or wrong arity"),
-    }
-}
-
-fn check_values<T: Float>(got: T, cells: [&str; 4], line: &str) -> bool {
-    let [o, scale, k, x] = cells;
-    let got = got.to_f64();
-    let o: f64 = o.parse().unwrap();
-    let scale: f64 = scale.parse().unwrap();
-    let k: f64 = k.parse().unwrap();
-    assert!(got.is_finite() && o.is_finite() && scale >= 0.0);
-    let bound = k * T::EPSILON.to_f64() * scale;
-    if scale.to_bits() == 0 {
-        assert_eq!(got.to_bits(), o.to_bits(), "{line}");
-    } else {
-        assert!((got - o).abs() <= bound, "{line}: got {got}");
-    }
-    if x == "-" {
-        return false;
-    }
-    let x: f64 = x.parse().unwrap();
-    assert!(
-        (got - x).abs() <= bound + (x - o).abs(),
-        "{line}: got {got}"
-    );
-    true
-}
-
 fn replay<T: Float + FromStr>(text: &str) {
     let mut lines = text.lines().filter(|line| !line.starts_with('#'));
     let expected = [
@@ -91,7 +57,13 @@ fn replay<T: Float + FromStr>(text: &str) {
         .unwrap();
         let count = counts.get_mut(index).unwrap();
         count.0 += 1;
-        let got = evaluate(name, &args);
+        let got = match (*name, args.as_slice()) {
+            ("magnitude_total", a) => magnitude_total(a),
+            ("surface_brightness", &[m, area]) => surface_brightness(m, area),
+            ("apparent_magnitude", &[m, distance]) => apparent_magnitude(m, distance),
+            ("magnitude_error_from_snr", &[snr]) => magnitude_error_from_snr(snr),
+            _ => panic!("unknown fixture function or wrong arity"),
+        };
         if let Some(want) = error.strip_prefix("InvalidInput:") {
             assert!(
                 matches!(got, Err(Error::InvalidInput {name, ..}) if name == want),
@@ -106,7 +78,23 @@ fn replay<T: Float + FromStr>(text: &str) {
             continue;
         }
         assert_eq!(*error, "-");
-        if check_values(got.unwrap(), [o, scale, k, x], line) {
+        let got = got.unwrap().to_f64();
+        let o: f64 = o.parse().unwrap();
+        let scale: f64 = scale.parse().unwrap();
+        let k: f64 = k.parse().unwrap();
+        assert!(got.is_finite() && o.is_finite() && scale >= 0.0);
+        let bound = k * T::EPSILON.to_f64() * scale;
+        if scale.to_bits() == 0 {
+            assert_eq!(got.to_bits(), o.to_bits(), "{line}");
+        } else {
+            assert!((got - o).abs() <= bound, "{line}: got {got}");
+        }
+        if *x != "-" {
+            let x: f64 = x.parse().unwrap();
+            assert!(
+                (got - x).abs() <= bound + (x - o).abs(),
+                "{line}: got {got}"
+            );
             count.2 += 1;
         }
     }
