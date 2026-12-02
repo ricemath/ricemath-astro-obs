@@ -7,3 +7,4 @@ Focused C99 smoke passed: 271 checks. Altered-header trial: changing f64 interce
 First gate reached C lint: gcc, analyzer, headers, and sanitizers passed; clang-tidy rejected macro wrapper cognitive complexity. Replaced artificial do/while loops with compound blocks before rerunning lint.
 Focused clang-tidy now exits 0 with no project diagnostics. The no-cc gate branch was exercised with command discovery unavailable and printed the exact required skip message. Full gate is running again.
 C lint v1 passed including strict gcc -fanalyzer, C11/C++11 headers, ASan/UBSan, clang-tidy, and cppcheck. Object-symbol check confirms 81 assigned exports; focused execution finishes well under one second. Gate continues through Rust tests.
+Workspace tests and validation-report checks passed. The full gate is compiling no_std tests; no code changes remain, and the final C99 gate step will confirm the final smoke source.
