@@ -152,7 +152,7 @@ def generate(dtype: type, date: str) -> str:
         args = [float(dtype(a)) for a in raw]
         error = "-"
         labels = ("apparent_zenith" if name == NAMES[0] else "true_zenith", "index", "radius_ratio")
-        for label, rule, a in zip(labels, ("zenith", "index", "ratio"), args, strict=True):
+        for label, rule, a in zip(labels, ("zen", "index", "ratio"), args, strict=True):
             if not typ.ok(rule, a):
                 error = f"InvalidInput:{label}"
                 break
