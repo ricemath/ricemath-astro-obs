@@ -261,7 +261,7 @@ scalar! { "magnitudes.", rm_astroobs_magnitude_sum, rm_astroobs_magnitude_sum_f3
 scalar! { "magnitudes.", rm_astroobs_distance_modulus, rm_astroobs_distance_modulus_f32, magnitude::distance_modulus, distance_pc }
 scalar! { "parsecs.", rm_astroobs_distance_from_modulus, rm_astroobs_distance_from_modulus_f32, magnitude::distance_from_modulus, modulus }
 scalar! { "magnitudes.", rm_astroobs_absolute_magnitude, rm_astroobs_absolute_magnitude_f32, magnitude::absolute_magnitude, magnitude, distance_pc }
-scalar! { "magnitudes (pixel area in square arcseconds).", rm_astroobs_magnitude_per_pixel, rm_astroobs_magnitude_per_pixel_f32, magnitude::magnitude_per_pixel, surface_brightness, pixel_area }
+scalar! { "magnitudes (brightness and pixel area use the same solid-angle unit).", rm_astroobs_magnitude_per_pixel, rm_astroobs_magnitude_per_pixel_f32, magnitude::magnitude_per_pixel, surface_brightness, pixel_area }
 scalar! { "counts per time unit of the zero point.", rm_astroobs_count_rate, rm_astroobs_count_rate_f32, magnitude::count_rate, magnitude, zero_point }
 scalar! { "magnitudes (flux density in Jy).", rm_astroobs_ab_magnitude, rm_astroobs_ab_magnitude_f32, fluxdensity::ab_magnitude, flux_density }
 scalar! { "Jy.", rm_astroobs_flux_density_from_ab, rm_astroobs_flux_density_from_ab_f32, fluxdensity::flux_density_from_ab, magnitude }
@@ -275,8 +275,8 @@ scalar! { "the focal length unit (angle in radians).", rm_astroobs_size_from_ang
 scalar! { "radians (offset and focal length in the same unit).", rm_astroobs_focal_plane_angle, rm_astroobs_focal_plane_angle_f32, platescale::focal_plane_angle, offset, focal_length }
 scalar! { "the focal length unit (angle in radians).", rm_astroobs_focal_plane_offset, rm_astroobs_focal_plane_offset_f32, platescale::focal_plane_offset, angle, focal_length }
 scalar! { "radians (wavelength and aperture in the same unit).", rm_astroobs_diffraction_limit, rm_astroobs_diffraction_limit_f32, platescale::diffraction_limit, wavelength, aperture }
-scalar! { "dimensionless (rates in electrons per time unit, noise in electrons, exposure in that time unit).", rm_astroobs_signal_to_noise, rm_astroobs_signal_to_noise_f32, snr::signal_to_noise, source_rate, sky_rate, dark_rate, read_noise, pixels, exposure }
-scalar! { "the rate time unit (rates in electrons per time unit, noise in electrons).", rm_astroobs_exposure_time, rm_astroobs_exposure_time_f32, snr::exposure_time, snr, source_rate, sky_rate, dark_rate, read_noise, pixels }
+scalar! { "dimensionless (source rate in electrons per time unit, sky and dark rates per pixel, read noise in electrons rms per pixel, exposure in that time unit).", rm_astroobs_signal_to_noise, rm_astroobs_signal_to_noise_f32, snr::signal_to_noise, source_rate, sky_rate, dark_rate, read_noise, pixels, exposure }
+scalar! { "the rate time unit (source rate in electrons per time unit, sky and dark rates per pixel, read noise in electrons rms per pixel).", rm_astroobs_exposure_time, rm_astroobs_exposure_time_f32, snr::exposure_time, snr, source_rate, sky_rate, dark_rate, read_noise, pixels }
 scalar! { "electrons per exposure time unit (sky and dark rates per pixel, noise in electrons per pixel).", rm_astroobs_limiting_source_rate, rm_astroobs_limiting_source_rate_f32, snr::limiting_source_rate, snr, exposure, sky_rate, dark_rate, read_noise, pixels }
 
 /// A C-compatible fitted line, `magnitude = intercept + slope * airmass`.
@@ -427,6 +427,11 @@ mod tests {
         bits!(rm_astroobs_extra_atmospheric_magnitude, rm_astroobs_extra_atmospheric_magnitude_f32, extinction::extra_atmospheric_magnitude, 12.5, 0.3, 2.0);
         bits!(rm_astroobs_transmission, rm_astroobs_transmission_f32, extinction::transmission, 0.2, 2.0);
         bits!(rm_astroobs_extinction_from_optical_depth, rm_astroobs_extinction_from_optical_depth_f32, extinction::extinction_from_optical_depth, 0.2);
+    }
+
+    #[test]
+    #[rustfmt::skip]
+    fn valid_extinction_remaining_give_core_bits() {
         bits!(rm_astroobs_optical_depth_from_extinction, rm_astroobs_optical_depth_from_extinction_f32, extinction::optical_depth_from_extinction, 0.3);
     }
 
@@ -437,6 +442,11 @@ mod tests {
         bits!(rm_astroobs_flux_ratio_from_magnitude, rm_astroobs_flux_ratio_from_magnitude_f32, magnitude::flux_ratio_from_magnitude, 1.5);
         bits!(rm_astroobs_magnitude_sum, rm_astroobs_magnitude_sum_f32, magnitude::magnitude_sum, 12.0, 13.0);
         bits!(rm_astroobs_distance_modulus, rm_astroobs_distance_modulus_f32, magnitude::distance_modulus, 100.0);
+    }
+
+    #[test]
+    #[rustfmt::skip]
+    fn valid_magnitude_remaining_give_core_bits() {
         bits!(rm_astroobs_distance_from_modulus, rm_astroobs_distance_from_modulus_f32, magnitude::distance_from_modulus, 5.0);
         bits!(rm_astroobs_absolute_magnitude, rm_astroobs_absolute_magnitude_f32, magnitude::absolute_magnitude, 12.0, 100.0);
         bits!(rm_astroobs_magnitude_per_pixel, rm_astroobs_magnitude_per_pixel_f32, magnitude::magnitude_per_pixel, 20.0, 0.25);
@@ -450,6 +460,11 @@ mod tests {
         bits!(rm_astroobs_flux_density_from_ab, rm_astroobs_flux_density_from_ab_f32, fluxdensity::flux_density_from_ab, 12.0);
         bits!(rm_astroobs_st_magnitude, rm_astroobs_st_magnitude_f32, fluxdensity::st_magnitude, 1e-15);
         bits!(rm_astroobs_flux_density_from_st, rm_astroobs_flux_density_from_st_f32, fluxdensity::flux_density_from_st, 12.0);
+    }
+
+    #[test]
+    #[rustfmt::skip]
+    fn valid_fluxdensity_remaining_give_core_bits() {
         bits!(rm_astroobs_flux_nu_from_lambda, rm_astroobs_flux_nu_from_lambda_f32, fluxdensity::flux_nu_from_lambda, 1e-15, 5500.0);
         bits!(rm_astroobs_flux_lambda_from_nu, rm_astroobs_flux_lambda_from_nu_f32, fluxdensity::flux_lambda_from_nu, 1.0, 5500.0);
     }
@@ -461,6 +476,11 @@ mod tests {
         bits!(rm_astroobs_angular_size, rm_astroobs_angular_size_f32, platescale::angular_size, 1.0, 1000.0);
         bits!(rm_astroobs_size_from_angle, rm_astroobs_size_from_angle_f32, platescale::size_from_angle, 0.1, 1000.0);
         bits!(rm_astroobs_focal_plane_angle, rm_astroobs_focal_plane_angle_f32, platescale::focal_plane_angle, -1.0, 1000.0);
+    }
+
+    #[test]
+    #[rustfmt::skip]
+    fn valid_platescale_remaining_give_core_bits() {
         bits!(rm_astroobs_focal_plane_offset, rm_astroobs_focal_plane_offset_f32, platescale::focal_plane_offset, -0.1, 1000.0);
         bits!(rm_astroobs_diffraction_limit, rm_astroobs_diffraction_limit_f32, platescale::diffraction_limit, 5.5e-7, 8.2);
     }

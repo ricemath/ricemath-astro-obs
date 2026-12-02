@@ -8,3 +8,4 @@ I will run the focused C API tests and declared project gate, preserving core fo
 Checked core signatures and error contracts; the base has no part-2 wrappers, so tests will first demonstrate missing exports.
 The new tests failed on missing exports and the fit result type as expected; added 28 scalar pairs and the slice fit pair using existing call/finish helpers.
 Focused compilation found redundant qualified module paths after imports were added; corrected those paths and rerunning focused tests before the gate.
+All 27 focused tests passed. Gate found test complexity above the lint bound and one safety comment separated by formatting; split the affected test tables and corrected comment placement without exceptions.
