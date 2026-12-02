@@ -138,18 +138,12 @@ func ccdProperties[T Float](t *testing.T) {
 	t.Helper()
 	s, b, d, r, n, exposure, q := T(100), T(20), T(1)/100, T(5), T(25), T(300), T(10)
 	maxT := largestFloat[T]()
-	actual := []T{
-		must(SignalToNoiseCcd(s, b, d, r, 0, n, maxT, exposure)),
-		must(ExposureTimeCcd(q, s, b, d, r, 0, n, maxT)),
-		must(LimitingSourceRateCcd(q, exposure, b, d, r, 0, n, maxT)),
-	}
-	expected := []T{
-		must(SignalToNoise(s, b, d, r, n, exposure)),
-		must(ExposureTime(q, s, b, d, r, n)),
-		must(LimitingSourceRate(q, exposure, b, d, r, n)),
-	}
-	for i, got := range actual {
-		reject(t, math.Float64bits(float64(got)) != math.Float64bits(float64(expected[i])), "base model limit %d", i)
+	for i, pair := range [][2]T{
+		{must(SignalToNoiseCcd(s, b, d, r, 0, n, maxT, exposure)), must(SignalToNoise(s, b, d, r, n, exposure))},
+		{must(ExposureTimeCcd(q, s, b, d, r, 0, n, maxT)), must(ExposureTime(q, s, b, d, r, n))},
+		{must(LimitingSourceRateCcd(q, exposure, b, d, r, 0, n, maxT)), must(LimitingSourceRate(q, exposure, b, d, r, n))},
+	} {
+		reject(t, math.Float64bits(float64(pair[0])) != math.Float64bits(float64(pair[1])), "base model limit %d", i)
 	}
 	for _, g := range []T{0, 3} {
 		for _, sky := range []T{n, n * 1000, maxT} {

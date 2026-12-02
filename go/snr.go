@@ -1,22 +1,16 @@
 package astroobs
 
 func snrNonnegative[T Float](name string, v T) error {
-	if err := checkFinite(name, v); err != nil {
-		return err
-	}
-	return invalidUnless(name, v >= 0, "must be at least 0")
+	return firstInputError(checkFinite(name, v), invalidUnless(name, v >= 0, "must be at least 0"))
 }
 
 func checkSnrNoise[T Float](skyRate, darkRate, readNoise T) error {
 	return firstInputError(snrNonnegative("sky_rate", skyRate), snrNonnegative("dark_rate", darkRate), snrNonnegative("read_noise", readNoise))
 }
 
-// SignalToNoise returns S*t/sqrt(S*t+n*((B+D)*t+R*R)). Rates are electrons per
-// time unit (sky and dark per pixel), read noise is electrons rms per pixel,
-// pixels is the aperture size, and exposure uses the rates' time unit.
-// Inputs must be finite; rates and read noise must be nonnegative, pixels and
-// exposure positive. It returns InvalidInputError for the first invalid input,
-// or NoValueError for zero variance or a nonfinite result.
+// SignalToNoise returns S*t/sqrt(S*t+n*((B+D)*t+R*R)); rates are electrons/time
+// (sky and dark per pixel), noise electrons rms/pixel, and exposure time.
+// InvalidInputError: first nonfinite input, negative rate/noise or nonpositive pixels/time; NoValueError: zero variance or nonfinite result.
 func SignalToNoise[T Float](sourceRate T, skyRate T, darkRate T, readNoise T, pixels T, exposure T) (T, error) {
 	if err := firstInputError(snrNonnegative("source_rate", sourceRate), checkSnrNoise(skyRate, darkRate, readNoise), checkPositive("pixels", pixels), checkPositive("exposure", exposure)); err != nil {
 		return 0, err
@@ -30,13 +24,9 @@ func SignalToNoise[T Float](sourceRate T, skyRate T, darkRate T, readNoise T, pi
 	return value(signal / sqrt(variance))
 }
 
-// ExposureTime returns (a+hypot(a,b))/(2*S*S), with a=q*q*(S+n*(B+D)) and
-// b=2*S*q*R*sqrt(n), for ratio q. The result uses the rates' time unit.
-// Rates are electrons per time unit (sky and dark per pixel), read noise is
-// electrons rms per pixel, and pixels is the aperture size. All inputs must be
-// finite; snr, sourceRate and pixels positive, other inputs nonnegative.
-// It returns InvalidInputError for the first invalid input or NoValueError
-// for a nonfinite result.
+// ExposureTime returns (a+hypot(a,b))/(2*S*S) time units, a=q*q*(S+n*(B+D)),
+// b=2*S*q*R*sqrt(n). Rate/noise units follow SignalToNoise.
+// InvalidInputError: first nonfinite input, nonpositive snr/sourceRate/pixels or negative rate/noise; NoValueError: nonfinite result.
 func ExposureTime[T Float](snr T, sourceRate T, skyRate T, darkRate T, readNoise T, pixels T) (T, error) {
 	if err := firstInputError(checkPositive("snr", snr), checkPositive("source_rate", sourceRate), checkSnrNoise(skyRate, darkRate, readNoise), checkPositive("pixels", pixels)); err != nil {
 		return 0, err
@@ -46,13 +36,9 @@ func ExposureTime[T Float](snr T, sourceRate T, skyRate T, darkRate T, readNoise
 	return value((a + hypot(a, b)) / (2 * sourceRate * sourceRate))
 }
 
-// LimitingSourceRate returns q*(q+hypot(q,2*sqrt(N)))/(2*t), where
-// N=n*((B+D)*t+R*R), in electrons per time unit from the whole source.
-// Sky and dark rates are electrons per pixel per time unit, read noise is
-// electrons rms per pixel, pixels is the aperture size, and exposure is time.
-// Inputs must be finite; snr, exposure and pixels positive, others nonnegative.
-// It returns InvalidInputError for the first invalid input or NoValueError
-// for a nonfinite result.
+// LimitingSourceRate returns q*(q+hypot(q,2*sqrt(N)))/(2*t) electrons/time,
+// N=n*((B+D)*t+R*R). Input units follow SignalToNoise.
+// InvalidInputError: first nonfinite input, nonpositive snr/exposure/pixels or negative rate/noise; NoValueError: nonfinite result.
 func LimitingSourceRate[T Float](snr T, exposure T, skyRate T, darkRate T, readNoise T, pixels T) (T, error) {
 	if err := firstInputError(checkPositive("snr", snr), checkPositive("exposure", exposure), checkSnrNoise(skyRate, darkRate, readNoise), checkPositive("pixels", pixels)); err != nil {
 		return 0, err
@@ -75,11 +61,8 @@ func ccdNoise[T Float](read, digit, pixels, skyPixels T) (T, T, error) {
 }
 
 // SignalToNoiseCcd returns S*t/sqrt(S*t+n*(1+n/nB)*((B+D)*t+R*R+G*G)).
-// Units follow SignalToNoise; digitizationNoise is electrons rms per pixel
-// and skyPixels is the number of pixels used to estimate sky background.
-// Inputs must be finite; rates and noise nonnegative, pixel counts and exposure
-// positive. It returns InvalidInputError for the first invalid input, or
-// NoValueError for zero variance, nonfinite effective noise, or nonfinite result.
+// Units follow SignalToNoise; G is electrons rms/pixel, nB is sky-estimate pixels.
+// InvalidInputError: first nonfinite input, negative rate/noise or nonpositive pixel count/time; NoValueError: zero variance or nonfinite effective noise/result.
 func SignalToNoiseCcd[T Float](sourceRate T, skyRate T, darkRate T, readNoise T, digitizationNoise T, pixels T, skyPixels T, exposure T) (T, error) {
 	if err := firstInputError(snrNonnegative("source_rate", sourceRate), checkCcdNoise(skyRate, darkRate, readNoise, digitizationNoise, pixels, skyPixels), checkPositive("exposure", exposure)); err != nil {
 		return 0, err
@@ -91,11 +74,9 @@ func SignalToNoiseCcd[T Float](sourceRate T, skyRate T, darkRate T, readNoise T,
 	return SignalToNoise(sourceRate, skyRate, darkRate, r, n, exposure)
 }
 
-// ExposureTimeCcd uses the ExposureTime formula with n replaced by n*(1+n/nB)
-// and R by hypot(R,G). The result uses the rates' time unit; other units follow
-// SignalToNoiseCcd. All inputs must be finite; snr, sourceRate and both pixel
-// counts positive, other inputs nonnegative. It returns InvalidInputError for
-// the first invalid input or NoValueError for nonfinite effective noise or result.
+// ExposureTimeCcd uses ExposureTime with n*(1+n/nB) and hypot(R,G) for n and R.
+// Result: time units; inputs follow SignalToNoiseCcd.
+// InvalidInputError: first nonfinite input, nonpositive snr/sourceRate/pixel count or negative rate/noise; NoValueError: nonfinite effective noise/result.
 func ExposureTimeCcd[T Float](snr T, sourceRate T, skyRate T, darkRate T, readNoise T, digitizationNoise T, pixels T, skyPixels T) (T, error) {
 	if err := firstInputError(checkPositive("snr", snr), checkPositive("source_rate", sourceRate), checkCcdNoise(skyRate, darkRate, readNoise, digitizationNoise, pixels, skyPixels)); err != nil {
 		return 0, err
@@ -107,12 +88,9 @@ func ExposureTimeCcd[T Float](snr T, sourceRate T, skyRate T, darkRate T, readNo
 	return ExposureTime(snr, sourceRate, skyRate, darkRate, r, n)
 }
 
-// LimitingSourceRateCcd uses the LimitingSourceRate formula with n replaced by
-// n*(1+n/nB) and R by hypot(R,G). It returns electrons per time unit from the
-// whole source; other units follow SignalToNoiseCcd. All inputs must be finite;
-// snr, exposure and both pixel counts positive, other inputs nonnegative.
-// It returns InvalidInputError for the first invalid input or NoValueError
-// for nonfinite effective noise or result.
+// LimitingSourceRateCcd uses LimitingSourceRate with n*(1+n/nB) and hypot(R,G).
+// Result: electrons/time from the whole source; inputs follow SignalToNoiseCcd.
+// InvalidInputError: first nonfinite input, nonpositive snr/exposure/pixel count or negative rate/noise; NoValueError: nonfinite effective noise/result.
 func LimitingSourceRateCcd[T Float](snr T, exposure T, skyRate T, darkRate T, readNoise T, digitizationNoise T, pixels T, skyPixels T) (T, error) {
 	if err := firstInputError(checkPositive("snr", snr), checkPositive("exposure", exposure), checkCcdNoise(skyRate, darkRate, readNoise, digitizationNoise, pixels, skyPixels)); err != nil {
 		return 0, err
