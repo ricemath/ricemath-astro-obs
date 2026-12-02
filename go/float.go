@@ -1,5 +1,4 @@
-// Package astroobs provides observational astronomy.
-//
+// Package astroobs uses exact abs and correctly rounded sqrt.
 // abs is exact and sqrt is correctly rounded, also after conversion to float32.
 // Other math wrappers use algorithms that need not give libm's bits; float32
 // evaluates them in float64 before rounding. Fixture bounds allow these errors.
@@ -85,10 +84,7 @@ func checkRadiusRatio[T Float](v T) error {
 	if is32[T]() {
 		limit = math.MaxFloat32 / 4
 	}
-	if float64(v) > limit {
-		return &InvalidInputError{Name: "radius_ratio", Reason: "must be at most a quarter of the largest value"}
-	}
-	return nil
+	return invalidUnless("radius_ratio", float64(v) <= limit, "must be at most a quarter of the largest value")
 }
 
 func value[T Float](v T) (T, error) {
