@@ -1,14 +1,15 @@
 package astroobs
 
 import (
-	"errors"
 	"math"
 	"testing"
 )
 
 func TestAirmassExponentialReplay(t *testing.T) {
 	chapmanReplay[float64](t)
+	chapmanErrors[float64](t)
 	chapmanReplay[float32](t)
+	chapmanErrors[float32](t)
 }
 
 func chapmanReplay[T Float](t *testing.T) {
@@ -42,11 +43,6 @@ func TestAirmassExponentialProperties(t *testing.T) {
 	}
 }
 
-func TestAirmassExponentialInputErrors(t *testing.T) {
-	chapmanErrors[float64](t)
-	chapmanErrors[float32](t)
-}
-
 func chapmanErrors[T Float](t *testing.T) {
 	t.Helper()
 	nan, inf := T(math.NaN()), T(math.Inf(1))
@@ -55,22 +51,22 @@ func chapmanErrors[T Float](t *testing.T) {
 		limit = math.MaxFloat32
 	}
 	largest := T(limit)
-	for _, c := range []struct {
-		z, r T
-		name string
-	}{
-		{0, 0, "radius_ratio"},
-		{0, -1, "radius_ratio"},
-		{0, nan, "radius_ratio"},
-		{0, inf, "radius_ratio"},
-		{0, largest, "radius_ratio"},
-		{-1, 0, "zenith"},
-		{nan, nan, "zenith"},
-		{inf, 1, "zenith"},
-		{2, 1, "zenith"},
+	for _, pair := range [][2]T{
+		{0, 0},
+		{0, -1},
+		{0, nan},
+		{0, inf},
+		{0, largest},
+		{-1, 0},
+		{nan, nan},
+		{inf, 1},
+		{2, 1},
 	} {
-		_, err := AirmassExponential(c.z, c.r)
-		var invalid *InvalidInputError
-		reject(t, !errors.As(err, &invalid) || invalid.Name != c.name, "%T (%g,%g): %v", T(0), c.z, c.r, err)
+		name := "radius_ratio"
+		if pair[0] < 0 || !isFinite(pair[0]) || pair[0] > T(math.Pi/2) {
+			name = "zenith"
+		}
+		_, err := AirmassExponential(pair[0], pair[1])
+		checkInvalid(t, err, name)
 	}
 }
