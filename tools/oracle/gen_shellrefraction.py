@@ -20,63 +20,48 @@ mp = gen.mp
 NAMES = ("refraction_shell_from_apparent", "refraction_shell_from_true")
 
 
-def forward(z: mp.mpf, n: mp.mpf, r: mp.mpf) -> mp.mpf:
-    """Route O: sine rule at the top and Snell's law, at 60 digits."""
-    v = mp.sin(z) * r / (r + 1)
-    if n * v > 1:
-        msg = "no ray"
-        raise ValueError(msg)
-    return mp.asin(n * v) - mp.asin(v)
-
-
 def oracle(name: str, z: mp.mpf, n: mp.mpf, r: mp.mpf) -> mp.mpf:
     """Route O inverse: high-precision bisection of the defining angles."""
     if name == NAMES[0]:
-        return forward(z, n, r)
+        return gen.fm.o_refraction_from_apparent(mp.asin(mp.sin(z) * r / (r + 1)), n)
     lo, hi = mp.mpf(0), z
     for _ in range(220):
         mid = (lo + hi) / 2
         try:
-            value = mid + forward(mid, n, r)
-        except ValueError:
+            value = mid + oracle(NAMES[0], mid, n, r)
+        except gen.fm.NoValueError:
             value = mp.inf
         if value <= z:
             lo = mid
         else:
             hi = mid
-    return forward(lo, n, r)
+    return oracle(NAMES[0], lo, n, r)
 
 
-def vector_forward(z: float, n: float, r: float) -> float:
-    """Route X: sphere hit, normal and tangential vector Snell, outgoing zenith."""
+def vector_value(name: str, z: float, n: float, r: float) -> float:
+    """Route X: independent vector sphere hit and Snell, bisected for inverse rows."""
+    if name == NAMES[1]:
+        lo, hi = 0.0, z
+        for _ in range(80):
+            mid = (lo + hi) / 2
+            try:
+                value = mid + vector_value(NAMES[0], mid, n, r)
+            except gen.fm.NoValueError:
+                value = math.inf
+            if value <= z:
+                lo = mid
+            else:
+                hi = mid
+        return vector_value(NAMES[0], lo, n, r)
     ray = np.array([np.sin(z), np.cos(z)], dtype=np.float64)
     distance = (2 * r + 1) / (np.sqrt((r * ray[1]) ** 2 + 2 * r + 1) + r * ray[1])
     normal = (np.array([0.0, r]) + distance * ray) / (r + 1)
     tangent = ray - np.dot(ray, normal) * normal
     sine_squared = n * n * np.dot(tangent, tangent)
     if sine_squared > 1:
-        msg = "no ray"
-        raise ValueError(msg)
+        raise gen.fm.no_value()
     outgoing = n * tangent + np.sqrt(1 - sine_squared) * normal
     return float(np.arctan2(outgoing[0], outgoing[1]) - z)
-
-
-def vector_value(name: str, z: float, n: float, r: float) -> float:
-    """Invert the independent vector ray trace for route X inverse rows."""
-    if name == NAMES[0]:
-        return vector_forward(z, n, r)
-    lo, hi = 0.0, z
-    for _ in range(80):
-        mid = (lo + hi) / 2
-        try:
-            value = mid + vector_forward(mid, n, r)
-        except ValueError:
-            value = math.inf
-        if value <= z:
-            lo = mid
-        else:
-            hi = mid
-    return vector_forward(lo, n, r)
 
 
 def mirror(name: str, args: list[float], dtype: type) -> float:
@@ -84,8 +69,8 @@ def mirror(name: str, args: list[float], dtype: type) -> float:
     z, n, r = (dtype(a) for a in args)
     one, half = dtype(1), dtype(0.5)
 
-    def apparent(angle: float) -> float:
-        sine = dtype(np.sin(angle))
+    if name == NAMES[0]:
+        sine = dtype(np.sin(z))
         ratio = dtype(r / dtype(r + one))
         v = dtype(sine * ratio)
         u = dtype(dtype(n * ratio) * sine)
@@ -97,45 +82,16 @@ def mirror(name: str, args: list[float], dtype: type) -> float:
                             + dtype(np.sqrt(dtype((one - u) * (one + u))) / n))
         return dtype(np.arcsin(min(one, dtype(numerator / denominator))))
 
-    if name == NAMES[0]:
-        return float(apparent(z))
     lo, hi = dtype(0), z
     for _ in range(200):
         mid = dtype(lo + dtype(dtype(hi - lo) * half))
         if mid <= lo or mid >= hi:
             break
-        if dtype(mid + apparent(mid)) <= z:
+        if dtype(mid + mirror(NAMES[0], [mid, n, r], dtype)) <= z:
             lo = mid
         else:
             hi = mid
     return float(dtype(z - lo))
-
-
-def cases(dtype: type) -> list:
-    """Grid across refractivity, curvature, zenith and the no-ray edge; error inputs."""
-    rows = []
-    for raw_n in (1.0003, 1.01, 1.3):
-        n = float(dtype(raw_n))
-        for r in (10.0, 800.0, 1e6):
-            edge = math.asin(min(1.0, (1 - 1e-6) * (r + 1) / (n * r)))
-            rows.extend((NAMES[0], [z, n, r]) for z in (0.0, 0.5 * edge, edge - 1e-6))
-            rows.extend((NAMES[1], [z, n, r]) for z in (0.0, 0.5, math.pi / 2))
-            grid = [mp.mpf(edge - 1e-6) * i / 32 for i in range(33)]
-            outgoing = [z + forward(z, mp.mpf(n), mp.mpf(r)) for z in grid]
-            if not all(a < b for a, b in pairwise(outgoing)):
-                msg = "nonmonotone true zenith grid"
-                raise ValueError(msg)
-    for name in NAMES:
-        for position, bads in enumerate(((-1.0, 2.0, math.nan, math.inf),
-                                         (0.9, math.nan, math.inf),
-                                         (0.0, -1.0, math.nan, math.inf, 1e38))):
-            for bad in bads:
-                args = [0.5, 1.0003, 800.0]
-                args[position] = bad
-                rows.append((name, args))
-        rows.extend((name, a) for a in ([0.5, 1.0, 800.0], [1e-8, 1.0003, 800.0]))
-    rows.append((NAMES[0], [1.5, 1.3, 800.0]))
-    return rows
 
 
 def generate(dtype: type, date: str) -> str:
@@ -154,7 +110,29 @@ def generate(dtype: type, date: str) -> str:
         "# |y - x| <= k eps scale + |x - o|; errors name first invalid argument",
         "\t".join(gen.COLUMNS),
     ]
-    for name, raw in cases(dtype):
+    rows = []
+    for raw_n in (1.0003, 1.01, 1.3):
+        n = float(dtype(raw_n))
+        for r in (10.0, 800.0, 1e6):
+            edge = math.asin(min(1.0, (1 - 1e-6) * (r + 1) / (n * r)))
+            rows.extend((NAMES[0], [z, n, r]) for z in (0.0, 0.5 * edge, edge - 1e-6))
+            rows.extend((NAMES[1], [z, n, r]) for z in (0.0, 0.5, math.pi / 2))
+            grid = [mp.mpf(edge - 1e-6) * i / 32 for i in range(33)]
+            outgoing = [z + oracle(NAMES[0], z, mp.mpf(n), mp.mpf(r)) for z in grid]
+            if not all(a < b for a, b in pairwise(outgoing)):
+                msg = "nonmonotone true zenith grid"
+                raise ValueError(msg)
+    for name in NAMES:
+        for position, bads in enumerate(((-1.0, 2.0, math.nan, math.inf),
+                                         (0.9, math.nan, math.inf),
+                                         (0.0, -1.0, math.nan, math.inf, 1e38))):
+            for bad in bads:
+                args = [0.5, 1.0003, 800.0]
+                args[position] = bad
+                rows.append((name, args))
+        rows.extend((name, a) for a in ([0.5, 1.0, 800.0], [1e-8, 1.0003, 800.0]))
+    rows.append((NAMES[0], [1.5, 1.3, 800.0]))
+    for name, raw in rows:
         args = [float(dtype(a)) for a in raw]
         error = "-"
         labels = ("apparent_zenith" if name == NAMES[0] else "true_zenith", "index", "radius_ratio")
@@ -167,7 +145,7 @@ def generate(dtype: type, date: str) -> str:
             a = [mp.mpf(v) for v in args]
             try:
                 o = oracle(name, *a)
-            except ValueError:
+            except gen.fm.NoValueError:
                 error = "NoValue"
             else:
                 fn = gen.Fn(name, [], ["-"], partial(oracle, name), None, 32, [], [])
