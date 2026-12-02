@@ -7,7 +7,10 @@
 
 use core::ffi::c_char;
 
-use ricemath_astro_obs::{Error, airmass, chapman, horizon, refraction};
+use ricemath_astro_obs::{
+    Error, LineFit, airmass, chapman, extinction, fluxdensity, horizon, magnitude, platescale,
+    refraction, snr,
+};
 
 #[cfg(all(not(feature = "std"), target_os = "none"))]
 #[panic_handler]
@@ -247,6 +250,98 @@ scalar! { "radians.", rm_astroobs_zenith_distance, rm_astroobs_zenith_distance_f
 scalar! { "radians.", rm_astroobs_parallactic_angle, rm_astroobs_parallactic_angle_f32, horizon::parallactic_angle, hour_angle, declination, latitude }
 scalar! { "radians.", rm_astroobs_hour_angle_at_zenith_distance, rm_astroobs_hour_angle_at_zenith_distance_f32, horizon::hour_angle_at_zenith_distance, zenith, declination, latitude }
 
+scalar! { "magnitudes.", rm_astroobs_observed_magnitude, rm_astroobs_observed_magnitude_f32, extinction::observed_magnitude, magnitude, coefficient, airmass }
+scalar! { "magnitudes.", rm_astroobs_extra_atmospheric_magnitude, rm_astroobs_extra_atmospheric_magnitude_f32, extinction::extra_atmospheric_magnitude, magnitude, coefficient, airmass }
+scalar! { "dimensionless.", rm_astroobs_transmission, rm_astroobs_transmission_f32, extinction::transmission, optical_depth, airmass }
+scalar! { "magnitudes per airmass.", rm_astroobs_extinction_from_optical_depth, rm_astroobs_extinction_from_optical_depth_f32, extinction::extinction_from_optical_depth, optical_depth }
+scalar! { "dimensionless.", rm_astroobs_optical_depth_from_extinction, rm_astroobs_optical_depth_from_extinction_f32, extinction::optical_depth_from_extinction, coefficient }
+scalar! { "magnitudes.", rm_astroobs_magnitude_from_flux_ratio, rm_astroobs_magnitude_from_flux_ratio_f32, magnitude::magnitude_from_flux_ratio, ratio }
+scalar! { "dimensionless.", rm_astroobs_flux_ratio_from_magnitude, rm_astroobs_flux_ratio_from_magnitude_f32, magnitude::flux_ratio_from_magnitude, magnitude_difference }
+scalar! { "magnitudes.", rm_astroobs_magnitude_sum, rm_astroobs_magnitude_sum_f32, magnitude::magnitude_sum, magnitude_1, magnitude_2 }
+scalar! { "magnitudes.", rm_astroobs_distance_modulus, rm_astroobs_distance_modulus_f32, magnitude::distance_modulus, distance_pc }
+scalar! { "parsecs.", rm_astroobs_distance_from_modulus, rm_astroobs_distance_from_modulus_f32, magnitude::distance_from_modulus, modulus }
+scalar! { "magnitudes.", rm_astroobs_absolute_magnitude, rm_astroobs_absolute_magnitude_f32, magnitude::absolute_magnitude, magnitude, distance_pc }
+scalar! { "magnitudes (brightness and pixel area use the same solid-angle unit).", rm_astroobs_magnitude_per_pixel, rm_astroobs_magnitude_per_pixel_f32, magnitude::magnitude_per_pixel, surface_brightness, pixel_area }
+scalar! { "counts per time unit of the zero point.", rm_astroobs_count_rate, rm_astroobs_count_rate_f32, magnitude::count_rate, magnitude, zero_point }
+scalar! { "magnitudes (flux density in Jy).", rm_astroobs_ab_magnitude, rm_astroobs_ab_magnitude_f32, fluxdensity::ab_magnitude, flux_density }
+scalar! { "Jy.", rm_astroobs_flux_density_from_ab, rm_astroobs_flux_density_from_ab_f32, fluxdensity::flux_density_from_ab, magnitude }
+scalar! { "magnitudes (flux density in erg s^-1 cm^-2 A^-1).", rm_astroobs_st_magnitude, rm_astroobs_st_magnitude_f32, fluxdensity::st_magnitude, flux_density }
+scalar! { "erg s^-1 cm^-2 A^-1.", rm_astroobs_flux_density_from_st, rm_astroobs_flux_density_from_st_f32, fluxdensity::flux_density_from_st, magnitude }
+scalar! { "Jy (input in erg s^-1 cm^-2 A^-1, wavelength in angstrom).", rm_astroobs_flux_nu_from_lambda, rm_astroobs_flux_nu_from_lambda_f32, fluxdensity::flux_nu_from_lambda, flux_density, wavelength }
+scalar! { "erg s^-1 cm^-2 A^-1 (input in Jy, wavelength in angstrom).", rm_astroobs_flux_lambda_from_nu, rm_astroobs_flux_lambda_from_nu_f32, fluxdensity::flux_lambda_from_nu, flux_density, wavelength }
+scalar! { "radians per length unit.", rm_astroobs_plate_scale, rm_astroobs_plate_scale_f32, platescale::plate_scale, focal_length }
+scalar! { "radians (size and focal length in the same unit).", rm_astroobs_angular_size, rm_astroobs_angular_size_f32, platescale::angular_size, size, focal_length }
+scalar! { "the focal length unit (angle in radians).", rm_astroobs_size_from_angle, rm_astroobs_size_from_angle_f32, platescale::size_from_angle, angle, focal_length }
+scalar! { "radians (offset and focal length in the same unit).", rm_astroobs_focal_plane_angle, rm_astroobs_focal_plane_angle_f32, platescale::focal_plane_angle, offset, focal_length }
+scalar! { "the focal length unit (angle in radians).", rm_astroobs_focal_plane_offset, rm_astroobs_focal_plane_offset_f32, platescale::focal_plane_offset, angle, focal_length }
+scalar! { "radians (wavelength and aperture in the same unit).", rm_astroobs_diffraction_limit, rm_astroobs_diffraction_limit_f32, platescale::diffraction_limit, wavelength, aperture }
+scalar! { "dimensionless (source rate in electrons per time unit, sky and dark rates per pixel, read noise in electrons rms per pixel, exposure in that time unit).", rm_astroobs_signal_to_noise, rm_astroobs_signal_to_noise_f32, snr::signal_to_noise, source_rate, sky_rate, dark_rate, read_noise, pixels, exposure }
+scalar! { "the rate time unit (source rate in electrons per time unit, sky and dark rates per pixel, read noise in electrons rms per pixel).", rm_astroobs_exposure_time, rm_astroobs_exposure_time_f32, snr::exposure_time, snr, source_rate, sky_rate, dark_rate, read_noise, pixels }
+scalar! { "electrons per exposure time unit (sky and dark rates per pixel, noise in electrons per pixel).", rm_astroobs_limiting_source_rate, rm_astroobs_limiting_source_rate_f32, snr::limiting_source_rate, snr, exposure, sky_rate, dark_rate, read_noise, pixels }
+
+/// A C-compatible fitted line, `magnitude = intercept + slope * airmass`.
+#[repr(C)]
+#[derive(Clone, Copy, Debug, PartialEq)]
+pub struct RmAstroobsLineFit<T> {
+    /// Extinction coefficient, in magnitudes per airmass.
+    pub slope: T,
+    /// Extra-atmospheric magnitude.
+    pub intercept: T,
+}
+
+impl<T> From<LineFit<T>> for RmAstroobsLineFit<T> {
+    fn from(line: LineFit<T>) -> Self {
+        Self {
+            slope: line.slope,
+            intercept: line.intercept,
+        }
+    }
+}
+
+macro_rules! fit {
+    { $doc:literal, $name:ident, $name32:ident, $path:path, $a:ident, $al:ident, $m:ident, $ml:ident } => {
+        fit!(f64, $doc, $name, $path, $a, $al, $m, $ml);
+        fit!(f32, $doc, $name32, $path, $a, $al, $m, $ml);
+    };
+    ($ty:ty, $doc:literal, $name:ident, $path:path, $a:ident, $al:ident, $m:ident, $ml:ident) => {
+        #[doc = concat!("Fits a line in ", $doc)]
+        ///
+        /// Returns 0 or an error code. Only success writes `out`; optional `detail` receives
+        /// the call details. Null array pointers are errors even when their length is zero.
+        ///
+        /// # Safety
+        ///
+        /// Each array is null or aligned and valid for its length, at most `isize::MAX` bytes,
+        /// and remains readable for this call. `out` is null or valid for one write.
+        /// `detail` is null or aligned and valid for one write, and does not overlap another
+        /// argument. The output does not overlap either array. Each concurrent call uses
+        /// its own output and detail struct.
+        #[unsafe(no_mangle)]
+        pub unsafe extern "C" fn $name(
+            $a: *const $ty, $al: usize, $m: *const $ty, $ml: usize,
+            out: *mut RmAstroobsLineFit<$ty>, detail: *mut RmAstroobsErrorDetail,
+        ) -> i32 {
+            let params = &[stringify!($a), stringify!($al), stringify!($m), stringify!($ml), "out"];
+            let first_null = [(stringify!($a), $a.is_null()), (stringify!($m), $m.is_null()), ("out", out.is_null())]
+                .into_iter().find(|(_, null)| *null);
+            let result = if let Some((field, _)) = first_null {
+                Err(Fault { code: at(RM_ASTROOBS_NULL_POINTER, field, params), field, reason: "the pointer is null" })
+            } else {
+                // SAFETY: the caller guarantees the non-null array is valid for its length.
+                let a = unsafe { core::slice::from_raw_parts($a, $al) };
+                // SAFETY: the caller guarantees the non-null array is valid for its length.
+                let m = unsafe { core::slice::from_raw_parts($m, $ml) };
+                // SAFETY: the caller guarantees `out` is valid for one write.
+                unsafe { call(params, out, || $path(a, m).map(RmAstroobsLineFit::from)) }
+            };
+            // SAFETY: the caller guarantees optional `detail` is valid for one write.
+            unsafe { finish(result, detail) }
+        }
+    };
+}
+
+fit! { "magnitudes per airmass and magnitudes.", rm_astroobs_langley_fit, rm_astroobs_langley_fit_f32, extinction::langley_fit, airmass, airmass_len, magnitude, magnitude_len }
+
 /// Kind of a status code: its low byte.
 #[unsafe(no_mangle)]
 pub extern "C" fn rm_astroobs_error_kind(code: i32) -> i32 {
@@ -324,6 +419,223 @@ mod tests {
             assert_eq!(code, $code);
         }};
     }
+
+    #[test]
+    #[rustfmt::skip]
+    fn valid_extinction_give_core_bits() {
+        bits!(rm_astroobs_observed_magnitude, rm_astroobs_observed_magnitude_f32, extinction::observed_magnitude, 12.5, 0.3, 2.0);
+        bits!(rm_astroobs_extra_atmospheric_magnitude, rm_astroobs_extra_atmospheric_magnitude_f32, extinction::extra_atmospheric_magnitude, 12.5, 0.3, 2.0);
+        bits!(rm_astroobs_transmission, rm_astroobs_transmission_f32, extinction::transmission, 0.2, 2.0);
+        bits!(rm_astroobs_extinction_from_optical_depth, rm_astroobs_extinction_from_optical_depth_f32, extinction::extinction_from_optical_depth, 0.2);
+    }
+
+    #[test]
+    #[rustfmt::skip]
+    fn valid_extinction_remaining_give_core_bits() {
+        bits!(rm_astroobs_optical_depth_from_extinction, rm_astroobs_optical_depth_from_extinction_f32, extinction::optical_depth_from_extinction, 0.3);
+    }
+
+    #[test]
+    #[rustfmt::skip]
+    fn valid_magnitude_give_core_bits() {
+        bits!(rm_astroobs_magnitude_from_flux_ratio, rm_astroobs_magnitude_from_flux_ratio_f32, magnitude::magnitude_from_flux_ratio, 2.0);
+        bits!(rm_astroobs_flux_ratio_from_magnitude, rm_astroobs_flux_ratio_from_magnitude_f32, magnitude::flux_ratio_from_magnitude, 1.5);
+        bits!(rm_astroobs_magnitude_sum, rm_astroobs_magnitude_sum_f32, magnitude::magnitude_sum, 12.0, 13.0);
+        bits!(rm_astroobs_distance_modulus, rm_astroobs_distance_modulus_f32, magnitude::distance_modulus, 100.0);
+    }
+
+    #[test]
+    #[rustfmt::skip]
+    fn valid_magnitude_remaining_give_core_bits() {
+        bits!(rm_astroobs_distance_from_modulus, rm_astroobs_distance_from_modulus_f32, magnitude::distance_from_modulus, 5.0);
+        bits!(rm_astroobs_absolute_magnitude, rm_astroobs_absolute_magnitude_f32, magnitude::absolute_magnitude, 12.0, 100.0);
+        bits!(rm_astroobs_magnitude_per_pixel, rm_astroobs_magnitude_per_pixel_f32, magnitude::magnitude_per_pixel, 20.0, 0.25);
+        bits!(rm_astroobs_count_rate, rm_astroobs_count_rate_f32, magnitude::count_rate, 12.0, 25.0);
+    }
+
+    #[test]
+    #[rustfmt::skip]
+    fn valid_fluxdensity_give_core_bits() {
+        bits!(rm_astroobs_ab_magnitude, rm_astroobs_ab_magnitude_f32, fluxdensity::ab_magnitude, 1.0);
+        bits!(rm_astroobs_flux_density_from_ab, rm_astroobs_flux_density_from_ab_f32, fluxdensity::flux_density_from_ab, 12.0);
+        bits!(rm_astroobs_st_magnitude, rm_astroobs_st_magnitude_f32, fluxdensity::st_magnitude, 1e-15);
+        bits!(rm_astroobs_flux_density_from_st, rm_astroobs_flux_density_from_st_f32, fluxdensity::flux_density_from_st, 12.0);
+    }
+
+    #[test]
+    #[rustfmt::skip]
+    fn valid_fluxdensity_remaining_give_core_bits() {
+        bits!(rm_astroobs_flux_nu_from_lambda, rm_astroobs_flux_nu_from_lambda_f32, fluxdensity::flux_nu_from_lambda, 1e-15, 5500.0);
+        bits!(rm_astroobs_flux_lambda_from_nu, rm_astroobs_flux_lambda_from_nu_f32, fluxdensity::flux_lambda_from_nu, 1.0, 5500.0);
+    }
+
+    #[test]
+    #[rustfmt::skip]
+    fn valid_platescale_give_core_bits() {
+        bits!(rm_astroobs_plate_scale, rm_astroobs_plate_scale_f32, platescale::plate_scale, 1000.0);
+        bits!(rm_astroobs_angular_size, rm_astroobs_angular_size_f32, platescale::angular_size, 1.0, 1000.0);
+        bits!(rm_astroobs_size_from_angle, rm_astroobs_size_from_angle_f32, platescale::size_from_angle, 0.1, 1000.0);
+        bits!(rm_astroobs_focal_plane_angle, rm_astroobs_focal_plane_angle_f32, platescale::focal_plane_angle, -1.0, 1000.0);
+    }
+
+    #[test]
+    #[rustfmt::skip]
+    fn valid_platescale_remaining_give_core_bits() {
+        bits!(rm_astroobs_focal_plane_offset, rm_astroobs_focal_plane_offset_f32, platescale::focal_plane_offset, -0.1, 1000.0);
+        bits!(rm_astroobs_diffraction_limit, rm_astroobs_diffraction_limit_f32, platescale::diffraction_limit, 5.5e-7, 8.2);
+    }
+
+    #[test]
+    #[rustfmt::skip]
+    fn valid_snr_give_core_bits() {
+        bits!(rm_astroobs_signal_to_noise, rm_astroobs_signal_to_noise_f32, snr::signal_to_noise, 4.0, 0.0, 0.0, 0.0, 1.0, 1.0);
+        bits!(rm_astroobs_exposure_time, rm_astroobs_exposure_time_f32, snr::exposure_time, 10.0, 100.0, 20.0, 0.01, 5.0, 25.0);
+        bits!(rm_astroobs_limiting_source_rate, rm_astroobs_limiting_source_rate_f32, snr::limiting_source_rate, 2.0, 1.0, 0.0, 0.0, 0.0, 1.0);
+    }
+
+    #[test]
+    #[rustfmt::skip]
+    fn photometry_optics_snr_errors_keep_marker() {
+        fails!(2, rm_astroobs_signal_to_noise, rm_astroobs_signal_to_noise_f32, 0.0, 0.0, 0.0, 0.0, 1.0, 1.0);
+        fails!(2, rm_astroobs_diffraction_limit, rm_astroobs_diffraction_limit_f32, 2.0, 1.0);
+        fails!(257, rm_astroobs_focal_plane_offset, rm_astroobs_focal_plane_offset_f32, 2.0, 1.0);
+        fails!(257, rm_astroobs_magnitude_from_flux_ratio, rm_astroobs_magnitude_from_flux_ratio_f32, 0.0);
+        fails!(769, rm_astroobs_exposure_time, rm_astroobs_exposure_time_f32, 2.0, 4.0, -1.0, 0.0, 0.0, 1.0);
+        null_out!(1795, rm_astroobs_signal_to_noise, 4.0, 0.0, 0.0, 0.0, 1.0, 1.0);
+        null_out!(1795, rm_astroobs_signal_to_noise_f32, 4.0, 0.0, 0.0, 0.0, 1.0, 1.0);
+    }
+
+    macro_rules! fit_tests {
+        ($module:ident, $ty:ty, $fit:ident, $exposure:ident, $size:literal, $offset:literal) => {
+            mod $module {
+                use super::*;
+
+                #[test]
+                fn valid_fit_and_layout() {
+                    let a: [$ty; 2] = [1.0, 2.0];
+                    let m = [12.5, 13.0];
+                    let mut out = RmAstroobsLineFit {
+                        slope: 777.0,
+                        intercept: 777.0,
+                    };
+                    let want = extinction::langley_fit(&a, &m).unwrap();
+                    // SAFETY: the arrays and output are valid locals; detail may be null.
+                    let code = unsafe {
+                        $fit(
+                            a.as_ptr(),
+                            2,
+                            m.as_ptr(),
+                            2,
+                            &raw mut out,
+                            core::ptr::null_mut(),
+                        )
+                    };
+                    assert_eq!(code, 0);
+                    assert_eq!(out.slope.to_bits(), want.slope.to_bits());
+                    assert_eq!(out.intercept.to_bits(), want.intercept.to_bits());
+                    assert_eq!(out.slope.to_bits(), <$ty>::from(0.5_f32).to_bits());
+                    assert_eq!(out.intercept.to_bits(), <$ty>::from(12.0_f32).to_bits());
+                    assert_eq!(core::mem::size_of::<RmAstroobsLineFit<$ty>>(), $size);
+                    assert_eq!(
+                        core::mem::offset_of!(RmAstroobsLineFit<$ty>, intercept),
+                        $offset
+                    );
+                }
+
+                #[test]
+                fn fit_errors_and_null_precedence() {
+                    let a: [$ty; 3] = [1.0, 2.0, 3.0];
+                    let m = [12.5, 13.0, 13.5];
+                    let same = [1.5, 1.5];
+                    let bad = [<$ty>::NAN, 2.0];
+                    let marker = RmAstroobsLineFit {
+                        slope: 777.0,
+                        intercept: 778.0,
+                    };
+                    let mut out = marker;
+                    let null = core::ptr::null();
+                    let cases = [
+                        (a.as_ptr(), 2, m.as_ptr(), 3, &raw mut out, 769),
+                        (a.as_ptr(), 1, m.as_ptr(), 1, &raw mut out, 257),
+                        (a.as_ptr(), 0, m.as_ptr(), 0, &raw mut out, 257),
+                        (same.as_ptr(), 2, m.as_ptr(), 2, &raw mut out, 2),
+                        (bad.as_ptr(), 2, m.as_ptr(), 2, &raw mut out, 257),
+                        (a.as_ptr(), 2, bad.as_ptr(), 2, &raw mut out, 769),
+                        (null, 0, null, 0, core::ptr::null_mut(), 259),
+                        (null, 2, m.as_ptr(), 2, &raw mut out, 259),
+                        (a.as_ptr(), 2, null, 2, core::ptr::null_mut(), 771),
+                        (a.as_ptr(), 2, m.as_ptr(), 2, core::ptr::null_mut(), 1283),
+                    ];
+                    for (ap, al, mp, ml, op, expected) in cases {
+                        // SAFETY: non-null pointers reference locals valid for the stated lengths.
+                        let code = unsafe { $fit(ap, al, mp, ml, op, core::ptr::null_mut()) };
+                        assert_eq!(code, expected);
+                        assert_eq!(out.slope.to_bits(), marker.slope.to_bits());
+                        assert_eq!(out.intercept.to_bits(), marker.intercept.to_bits());
+                    }
+                }
+
+                #[test]
+                fn error_details_match_with_or_without_detail() {
+                    let a: [$ty; 3] = [1.0, 2.0, 3.0];
+                    let m = [12.5, 13.0, 13.5];
+                    let mut out = RmAstroobsLineFit {
+                        slope: 777.0,
+                        intercept: 778.0,
+                    };
+                    let mut scalar: $ty = 777.0;
+                    let mut d = blank();
+                    for detailed in [true, false] {
+                        let detail = if detailed {
+                            &raw mut d
+                        } else {
+                            core::ptr::null_mut()
+                        };
+                        let (ap, mp) = (a.as_ptr(), m.as_ptr());
+                        // SAFETY: all non-null pointers refer to valid, separate locals.
+                        let code = unsafe { $fit(ap, 2, mp, 3, &raw mut out, detail) };
+                        assert_eq!(code, 769);
+                        if detailed {
+                            check(&d, 769, "magnitude", "must have the same length as airmass");
+                        }
+                        // SAFETY: the arrays, output, and optional detail are valid locals.
+                        let code = unsafe {
+                            $fit(a.as_ptr(), 2, core::ptr::null(), 2, &raw mut out, detail)
+                        };
+                        assert_eq!(code, 771);
+                        if detailed {
+                            check(&d, 771, "magnitude", "the pointer is null");
+                        }
+                        // SAFETY: the output and optional detail are separate valid locals.
+                        let code = unsafe {
+                            $exposure(2.0, 4.0, -1.0, 0.0, 0.0, 1.0, &raw mut scalar, detail)
+                        };
+                        assert_eq!(code, 769);
+                        if detailed {
+                            check(&d, 769, "sky_rate", "must be at least 0");
+                        }
+                    }
+                }
+            }
+        };
+    }
+
+    fit_tests!(
+        fit64,
+        f64,
+        rm_astroobs_langley_fit,
+        rm_astroobs_exposure_time,
+        16,
+        8
+    );
+    fit_tests!(
+        fit32,
+        f32,
+        rm_astroobs_langley_fit_f32,
+        rm_astroobs_exposure_time_f32,
+        8,
+        4
+    );
 
     #[test]
     #[rustfmt::skip]
