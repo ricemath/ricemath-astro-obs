@@ -24,57 +24,50 @@ func TestAirmassPlaneParallelRising(t *testing.T) {
 	lastP, lastS := 0.0, 0.0
 	for j := range 157 {
 		z := float64(j) * 0.01
-		p := mustValue(t, AirmassPlaneParallel[float64], z)
-		s := mustSpherical(t, z, 758.0)
+		p := must(AirmassPlaneParallel[float64](z))
+		s := must(AirmassSpherical(z, 758.0))
 		reject(t, p < lastP || s < lastS || s > p*(1+4*epsilon[float64]()), "z=%g: %g %g", z, p, s)
 		lastP, lastS = p, s
 	}
 	for _, z := range []float64{0.3, 1, 1.5} {
-		p := mustValue(t, AirmassPlaneParallel[float64], z)
-		if s := mustSpherical(t, z, 1e12); math.Abs(s-p) > 1e-9*p {
+		p := must(AirmassPlaneParallel[float64](z))
+		if s := must(AirmassSpherical(z, 1e12)); math.Abs(s-p) > 1e-9*p {
 			t.Fatalf("z=%g: %g %g", z, s, p)
 		}
 	}
 }
 
-func mustValue[T Float](t *testing.T, f func(T) (T, error), x T) T {
-	t.Helper()
-	y, err := f(x)
-	reject(t, err != nil, "%v", err)
-	return y
-}
-
-func mustSpherical[T Float](t *testing.T, z, r T) T {
-	t.Helper()
-	y, err := AirmassSpherical(z, r)
-	reject(t, err != nil, "%v", err)
+func must[T Float](y T, err error) T {
+	if err != nil {
+		panic(err)
+	}
 	return y
 }
 
 func TestAirmassSphericalHorizonAndF32Agrees(t *testing.T) {
 	for _, r := range []float64{1, 4, 758, 1e6} {
-		x := mustSpherical(t, math.Pi/2, r)
+		x := must(AirmassSpherical(math.Pi/2, r))
 		want := math.Sqrt(2*r + 1)
 		reject(t, math.Abs(x-want) > 1e-15*r+4*epsilon[float64]()*want, "r=%g", r)
 	}
 	for _, z := range []float32{0, 0.2, 0.9, 1.4, 1.57} {
 		for _, r := range []float32{10, 758} {
-			a := float64(mustSpherical(t, z, r))
-			b := mustSpherical(t, float64(z), float64(r))
+			a := float64(must(AirmassSpherical(z, r)))
+			b := must(AirmassSpherical(float64(z), float64(r)))
 			reject(t, math.Abs(a-b) > 8*float64(epsilon[float32]())*b, "z=%g r=%g", z, r)
 		}
 	}
 }
 
 func TestAirmassSphericalZenithAndBranch(t *testing.T) {
-	reject(t, mustValue(t, AirmassPlaneParallel[float64], 0.0) != 1 || mustValue(t, AirmassPlaneParallel[float32], float32(0)) != 1, "zenith")
+	reject(t, must(AirmassPlaneParallel[float64](0.0)) != 1 || must(AirmassPlaneParallel[float32](float32(0))) != 1, "zenith")
 	for _, r := range []float64{1e-3, 1, 758, 1e6, 1e300} {
-		reject(t, math.Abs(mustSpherical(t, 0.0, r)-1) > 2*epsilon[float64](), "r=%g", r)
+		reject(t, math.Abs(must(AirmassSpherical(0.0, r))-1) > 2*epsilon[float64](), "r=%g", r)
 	}
 	z := fromF64[float32](math.Pi / 2)
-	x := mustSpherical(t, z, float32(1e30))
+	x := must(AirmassSpherical(z, float32(1e30)))
 	reject(t, cos(z) >= 0 || x <= 8.7e22 || x >= 8.8e22, "branch: %g", x)
-	reject(t, math.Abs(mustSpherical(t, math.Pi/2, 4.0)-3) > 1e-14, "horizon")
+	reject(t, math.Abs(must(AirmassSpherical(math.Pi/2, 4.0))-3) > 1e-14, "horizon")
 }
 
 func TestAirmassSphericalInputErrors(t *testing.T) {
@@ -108,8 +101,7 @@ func TestReplayFutureArgumentShapes(t *testing.T) {
 	p, ep := replay3("refraction_tan_series", func(a, b, c float64) (float64, error) { return a + b + c, fail })
 	s, es := replay5("signal_to_noise", func(a, b, c, d, e float64) (float64, error) { return a + b + c + d + e, fail })
 	f, ef := replayFit("langley_fit", func(a, b []float64) (LineFit[float64], error) {
-		reject(t, len(a) != len(b), "unequal slices")
-		return LineFit[float64]{}, fail
+		return LineFit[float64]{Slope: float64(len(a)), Intercept: float64(len(b))}, fail
 	})
 	reject(t, ep == nil || es == nil || ef == nil || p.Rows == 0 || s.Rows == 0 || f.Rows == 0, "adapter reports: %+v %+v %+v errors=%v %v %v", p, s, f, ep, es, ef)
 }

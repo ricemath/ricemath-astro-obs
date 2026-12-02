@@ -12,7 +12,6 @@ func TestLineFitPlainData(t *testing.T) {
 	g := LineFit[float32]{Slope: 0.15, Intercept: 10}
 	reject(t, g.Slope == g.Intercept, "fields differ")
 }
-
 func TestFloatHelpers(t *testing.T) { testFloatHelpers[float32](t); testFloatHelpers[float64](t) }
 func testFloatHelpers[T Float](t *testing.T) {
 	t.Helper()
