@@ -33,9 +33,7 @@
 //! magnitude_error_from_snr    g log10(e) / snr
 //! ```
 //!
-//! For the extensions, `magnitudes` must be nonempty with all elements finite, `absolute`
-//! and `magnitude` finite, and `snr` finite and positive. Fixtures: `tests/data/magsum.tsv`
-//! and `magsum_f32.tsv`; each present argument is a slice element for `magnitude_total`.
+//! Extension fixtures: `tests/data/magsum{,_f32}.tsv`; present arguments form the magnitude slice.
 //!
 //! The textbook `-2.5 log10(10^(-0.4 m1) + 10^(-0.4 m2))` overflows for large negative
 //! magnitudes and loses the fainter source; the form above does not. A float64 and a float32
@@ -329,12 +327,11 @@ pub fn count_rate<T: Float>(magnitude: T, zero_point: T) -> Result<T, Error> {
 /// # See also
 /// - [`magnitude_sum`]: the two-source case, with the same rounding.
 pub fn magnitude_total<T: Float>(magnitudes: &[T]) -> Result<T, Error> {
-    let Some((&first, rest)) = magnitudes.split_first() else {
+    let Some(&first) = magnitudes.first() else {
         return Err(invalid("magnitudes", "must not be empty"));
     };
-    check_finite("magnitudes", first)?;
     let mut lo = first;
-    for &m in rest {
+    for &m in magnitudes {
         check_finite("magnitudes", m)?;
         lo = lo.min(m);
     }
