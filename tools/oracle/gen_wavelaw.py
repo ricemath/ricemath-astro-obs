@@ -136,7 +136,7 @@ def main() -> None:
     date = ap.parse_args().date
     fns = build()
     DATA.mkdir(parents=True, exist_ok=True)
-    fm.x_value = x_value
+    vars(fm)["x_value"] = x_value
     for typ, name in ((gf.Typ(np.float64), "wavelaw.tsv"), (gf.Typ(np.float32), "wavelaw_f32.tsv")):
         g = gf.Gen(typ)
         with mp.workdps(gf.DPS):
