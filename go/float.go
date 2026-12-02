@@ -1,10 +1,11 @@
+// abs is exact and sqrt is correctly rounded, also after conversion to float32.
+// Other math wrappers use algorithms that need not give libm's bits; float32
+// evaluates them in float64 before rounding. Fixture bounds allow these errors.
+// expM1 and ln1p correspond to the Rust Float methods exp_m1 and ln_1p.
 package astroobs
 
 import "math"
 
-// Abs is exact and Sqrt is correctly rounded, also after conversion to float32.
-// Other math wrappers use algorithms that need not give libm's bits; float32
-// evaluates them in float64 before rounding. Fixture bounds allow these errors.
 func is32[T Float]() bool { return T(1+0x1p-24) == T(1) }
 
 func epsilon[T Float]() T {
