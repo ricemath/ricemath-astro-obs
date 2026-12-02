@@ -153,7 +153,7 @@ func TestParallacticAngleRateCentralDifferences(t *testing.T) {
 					{ParallacticAngleRate[float64], ParallacticAngle[float64]},
 				} {
 					rate := must(c.rate(h, dec, lat))
-					diff := (must(c.angle(h+1e-6, dec, lat)) - must(c.angle(h-1e-6, dec, lat))) / (2e-6)
+					diff := (must(c.angle(h+1e-6, dec, lat)) - must(c.angle(h-1e-6, dec, lat))) / 2e-6
 					reject(t, math.Abs(rate-diff) > 1e-6*math.Abs(rate), "h=%g dec=%g lat=%g: %g %g", h, dec, lat, rate, diff)
 				}
 			}
