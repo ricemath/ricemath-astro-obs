@@ -3,6 +3,7 @@ package astroobs
 import (
 	"errors"
 	"math"
+	"slices"
 	"strconv"
 	"testing"
 
@@ -62,25 +63,19 @@ func waveReplay[T Float](t *testing.T) {
 		for i := range a {
 			cell := row[table.Col("a1")+i]
 			if cell != "-" {
-				v, err := strconv.ParseFloat(cell, bits)
-				if err != nil {
-					t.Fatal(err)
-				}
-				a[i] = T(v)
+				a[i] = T(must(strconv.ParseFloat(cell, bits)))
 			}
 		}
-		var y T
-		var e error
-		switch name {
-		case "optical_depth_power_law":
-			y, e = OpticalDepthPowerLaw(a[0], a[1], a[2], a[3])
-		case "angstrom_exponent":
-			y, e = AngstromExponent(a[0], a[1], a[2], a[3])
-		case "rayleigh_optical_depth":
-			y, e = RayleighOpticalDepth(a[0], a[1], a[2], a[3], a[4])
-		default:
+		calls := map[string]func() (T, error){
+			"optical_depth_power_law": func() (T, error) { return OpticalDepthPowerLaw(a[0], a[1], a[2], a[3]) },
+			"angstrom_exponent":       func() (T, error) { return AngstromExponent(a[0], a[1], a[2], a[3]) },
+			"rayleigh_optical_depth":  func() (T, error) { return RayleighOpticalDepth(a[0], a[1], a[2], a[3], a[4]) },
+		}
+		call, ok := calls[name]
+		if !ok {
 			t.Fatalf("unknown function %s", name)
 		}
+		y, e := call()
 		for _, failure := range checkReplayRow(table, row, float64(y), e, float64(epsilon[T]()), name, r) {
 			t.Error(failure)
 		}
@@ -121,23 +116,14 @@ func extinctionProperties[T Float](t *testing.T) {
 		line, err := LangleyFit(x, y)
 		reject(t, err != nil, "fit: %v", err)
 		reject(t, abs(line.Slope-T(1)/5) > 64*eps || abs(line.Intercept-12) > 64*eps, "line: %+v", line)
-		for i, j := 0, len(x)-1; i < j; i, j = i+1, j-1 {
-			x[i], x[j] = x[j], x[i]
-			y[i], y[j] = y[j], y[i]
-		}
+		slices.Reverse(x)
+		slices.Reverse(y)
 	}
 	line, err := LangleyFit([]T{-1, 1}, []T{1, 3})
 	reject(t, err != nil, "negative fit: %v", err)
 	reject(t, abs(line.Slope-1) > eps || abs(line.Intercept-2) > eps, "negative airmass")
 	nan := T(math.NaN())
-	for i, pair := range [][2][]T{
-		{x[:3], y[:2]},
-		{x[:1], y[:1]},
-		{nil, []T{1}},
-		{nil, nil},
-		{[]T{1, nan}, []T{nan, 1}},
-		{x[:2], []T{nan, 1}},
-	} {
+	for i, pair := range [][2][]T{{x[:3], y[:2]}, {x[:1], y[:1]}, {nil, []T{1}}, {nil, nil}, {[]T{1, nan}, []T{nan, 1}}, {x[:2], []T{nan, 1}}} {
 		_, err := LangleyFit(pair[0], pair[1])
 		checkInvalid(t, err, []string{"magnitude", "airmass", "magnitude", "airmass", "airmass", "magnitude"}[i])
 	}
