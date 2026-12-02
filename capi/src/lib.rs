@@ -423,54 +423,54 @@ mod tests {
     #[test]
     #[rustfmt::skip]
     fn valid_extinction_give_core_bits() {
-        bits!(rm_astroobs_observed_magnitude, rm_astroobs_observed_magnitude_f32, ricemath_astro_obs::extinction::observed_magnitude, 12.5, 0.3, 2.0);
-        bits!(rm_astroobs_extra_atmospheric_magnitude, rm_astroobs_extra_atmospheric_magnitude_f32, ricemath_astro_obs::extinction::extra_atmospheric_magnitude, 12.5, 0.3, 2.0);
-        bits!(rm_astroobs_transmission, rm_astroobs_transmission_f32, ricemath_astro_obs::extinction::transmission, 0.2, 2.0);
-        bits!(rm_astroobs_extinction_from_optical_depth, rm_astroobs_extinction_from_optical_depth_f32, ricemath_astro_obs::extinction::extinction_from_optical_depth, 0.2);
-        bits!(rm_astroobs_optical_depth_from_extinction, rm_astroobs_optical_depth_from_extinction_f32, ricemath_astro_obs::extinction::optical_depth_from_extinction, 0.3);
+        bits!(rm_astroobs_observed_magnitude, rm_astroobs_observed_magnitude_f32, extinction::observed_magnitude, 12.5, 0.3, 2.0);
+        bits!(rm_astroobs_extra_atmospheric_magnitude, rm_astroobs_extra_atmospheric_magnitude_f32, extinction::extra_atmospheric_magnitude, 12.5, 0.3, 2.0);
+        bits!(rm_astroobs_transmission, rm_astroobs_transmission_f32, extinction::transmission, 0.2, 2.0);
+        bits!(rm_astroobs_extinction_from_optical_depth, rm_astroobs_extinction_from_optical_depth_f32, extinction::extinction_from_optical_depth, 0.2);
+        bits!(rm_astroobs_optical_depth_from_extinction, rm_astroobs_optical_depth_from_extinction_f32, extinction::optical_depth_from_extinction, 0.3);
     }
 
     #[test]
     #[rustfmt::skip]
     fn valid_magnitude_give_core_bits() {
-        bits!(rm_astroobs_magnitude_from_flux_ratio, rm_astroobs_magnitude_from_flux_ratio_f32, ricemath_astro_obs::magnitude::magnitude_from_flux_ratio, 2.0);
-        bits!(rm_astroobs_flux_ratio_from_magnitude, rm_astroobs_flux_ratio_from_magnitude_f32, ricemath_astro_obs::magnitude::flux_ratio_from_magnitude, 1.5);
-        bits!(rm_astroobs_magnitude_sum, rm_astroobs_magnitude_sum_f32, ricemath_astro_obs::magnitude::magnitude_sum, 12.0, 13.0);
-        bits!(rm_astroobs_distance_modulus, rm_astroobs_distance_modulus_f32, ricemath_astro_obs::magnitude::distance_modulus, 100.0);
-        bits!(rm_astroobs_distance_from_modulus, rm_astroobs_distance_from_modulus_f32, ricemath_astro_obs::magnitude::distance_from_modulus, 5.0);
-        bits!(rm_astroobs_absolute_magnitude, rm_astroobs_absolute_magnitude_f32, ricemath_astro_obs::magnitude::absolute_magnitude, 12.0, 100.0);
-        bits!(rm_astroobs_magnitude_per_pixel, rm_astroobs_magnitude_per_pixel_f32, ricemath_astro_obs::magnitude::magnitude_per_pixel, 20.0, 0.25);
-        bits!(rm_astroobs_count_rate, rm_astroobs_count_rate_f32, ricemath_astro_obs::magnitude::count_rate, 12.0, 25.0);
+        bits!(rm_astroobs_magnitude_from_flux_ratio, rm_astroobs_magnitude_from_flux_ratio_f32, magnitude::magnitude_from_flux_ratio, 2.0);
+        bits!(rm_astroobs_flux_ratio_from_magnitude, rm_astroobs_flux_ratio_from_magnitude_f32, magnitude::flux_ratio_from_magnitude, 1.5);
+        bits!(rm_astroobs_magnitude_sum, rm_astroobs_magnitude_sum_f32, magnitude::magnitude_sum, 12.0, 13.0);
+        bits!(rm_astroobs_distance_modulus, rm_astroobs_distance_modulus_f32, magnitude::distance_modulus, 100.0);
+        bits!(rm_astroobs_distance_from_modulus, rm_astroobs_distance_from_modulus_f32, magnitude::distance_from_modulus, 5.0);
+        bits!(rm_astroobs_absolute_magnitude, rm_astroobs_absolute_magnitude_f32, magnitude::absolute_magnitude, 12.0, 100.0);
+        bits!(rm_astroobs_magnitude_per_pixel, rm_astroobs_magnitude_per_pixel_f32, magnitude::magnitude_per_pixel, 20.0, 0.25);
+        bits!(rm_astroobs_count_rate, rm_astroobs_count_rate_f32, magnitude::count_rate, 12.0, 25.0);
     }
 
     #[test]
     #[rustfmt::skip]
     fn valid_fluxdensity_give_core_bits() {
-        bits!(rm_astroobs_ab_magnitude, rm_astroobs_ab_magnitude_f32, ricemath_astro_obs::fluxdensity::ab_magnitude, 1.0);
-        bits!(rm_astroobs_flux_density_from_ab, rm_astroobs_flux_density_from_ab_f32, ricemath_astro_obs::fluxdensity::flux_density_from_ab, 12.0);
-        bits!(rm_astroobs_st_magnitude, rm_astroobs_st_magnitude_f32, ricemath_astro_obs::fluxdensity::st_magnitude, 1e-15);
-        bits!(rm_astroobs_flux_density_from_st, rm_astroobs_flux_density_from_st_f32, ricemath_astro_obs::fluxdensity::flux_density_from_st, 12.0);
-        bits!(rm_astroobs_flux_nu_from_lambda, rm_astroobs_flux_nu_from_lambda_f32, ricemath_astro_obs::fluxdensity::flux_nu_from_lambda, 1e-15, 5500.0);
-        bits!(rm_astroobs_flux_lambda_from_nu, rm_astroobs_flux_lambda_from_nu_f32, ricemath_astro_obs::fluxdensity::flux_lambda_from_nu, 1.0, 5500.0);
+        bits!(rm_astroobs_ab_magnitude, rm_astroobs_ab_magnitude_f32, fluxdensity::ab_magnitude, 1.0);
+        bits!(rm_astroobs_flux_density_from_ab, rm_astroobs_flux_density_from_ab_f32, fluxdensity::flux_density_from_ab, 12.0);
+        bits!(rm_astroobs_st_magnitude, rm_astroobs_st_magnitude_f32, fluxdensity::st_magnitude, 1e-15);
+        bits!(rm_astroobs_flux_density_from_st, rm_astroobs_flux_density_from_st_f32, fluxdensity::flux_density_from_st, 12.0);
+        bits!(rm_astroobs_flux_nu_from_lambda, rm_astroobs_flux_nu_from_lambda_f32, fluxdensity::flux_nu_from_lambda, 1e-15, 5500.0);
+        bits!(rm_astroobs_flux_lambda_from_nu, rm_astroobs_flux_lambda_from_nu_f32, fluxdensity::flux_lambda_from_nu, 1.0, 5500.0);
     }
 
     #[test]
     #[rustfmt::skip]
     fn valid_platescale_give_core_bits() {
-        bits!(rm_astroobs_plate_scale, rm_astroobs_plate_scale_f32, ricemath_astro_obs::platescale::plate_scale, 1000.0);
-        bits!(rm_astroobs_angular_size, rm_astroobs_angular_size_f32, ricemath_astro_obs::platescale::angular_size, 1.0, 1000.0);
-        bits!(rm_astroobs_size_from_angle, rm_astroobs_size_from_angle_f32, ricemath_astro_obs::platescale::size_from_angle, 0.1, 1000.0);
-        bits!(rm_astroobs_focal_plane_angle, rm_astroobs_focal_plane_angle_f32, ricemath_astro_obs::platescale::focal_plane_angle, -1.0, 1000.0);
-        bits!(rm_astroobs_focal_plane_offset, rm_astroobs_focal_plane_offset_f32, ricemath_astro_obs::platescale::focal_plane_offset, -0.1, 1000.0);
-        bits!(rm_astroobs_diffraction_limit, rm_astroobs_diffraction_limit_f32, ricemath_astro_obs::platescale::diffraction_limit, 5.5e-7, 8.2);
+        bits!(rm_astroobs_plate_scale, rm_astroobs_plate_scale_f32, platescale::plate_scale, 1000.0);
+        bits!(rm_astroobs_angular_size, rm_astroobs_angular_size_f32, platescale::angular_size, 1.0, 1000.0);
+        bits!(rm_astroobs_size_from_angle, rm_astroobs_size_from_angle_f32, platescale::size_from_angle, 0.1, 1000.0);
+        bits!(rm_astroobs_focal_plane_angle, rm_astroobs_focal_plane_angle_f32, platescale::focal_plane_angle, -1.0, 1000.0);
+        bits!(rm_astroobs_focal_plane_offset, rm_astroobs_focal_plane_offset_f32, platescale::focal_plane_offset, -0.1, 1000.0);
+        bits!(rm_astroobs_diffraction_limit, rm_astroobs_diffraction_limit_f32, platescale::diffraction_limit, 5.5e-7, 8.2);
     }
 
     #[test]
     #[rustfmt::skip]
     fn valid_snr_give_core_bits() {
-        bits!(rm_astroobs_signal_to_noise, rm_astroobs_signal_to_noise_f32, ricemath_astro_obs::snr::signal_to_noise, 4.0, 0.0, 0.0, 0.0, 1.0, 1.0);
-        bits!(rm_astroobs_exposure_time, rm_astroobs_exposure_time_f32, ricemath_astro_obs::snr::exposure_time, 10.0, 100.0, 20.0, 0.01, 5.0, 25.0);
-        bits!(rm_astroobs_limiting_source_rate, rm_astroobs_limiting_source_rate_f32, ricemath_astro_obs::snr::limiting_source_rate, 2.0, 1.0, 0.0, 0.0, 0.0, 1.0);
+        bits!(rm_astroobs_signal_to_noise, rm_astroobs_signal_to_noise_f32, snr::signal_to_noise, 4.0, 0.0, 0.0, 0.0, 1.0, 1.0);
+        bits!(rm_astroobs_exposure_time, rm_astroobs_exposure_time_f32, snr::exposure_time, 10.0, 100.0, 20.0, 0.01, 5.0, 25.0);
+        bits!(rm_astroobs_limiting_source_rate, rm_astroobs_limiting_source_rate_f32, snr::limiting_source_rate, 2.0, 1.0, 0.0, 0.0, 0.0, 1.0);
     }
 
     #[test]
@@ -498,7 +498,7 @@ mod tests {
                         slope: 777.0,
                         intercept: 777.0,
                     };
-                    let want = ricemath_astro_obs::extinction::langley_fit(&a, &m).unwrap();
+                    let want = extinction::langley_fit(&a, &m).unwrap();
                     // SAFETY: the arrays and output are valid locals; detail may be null.
                     let code = unsafe {
                         $fit(
