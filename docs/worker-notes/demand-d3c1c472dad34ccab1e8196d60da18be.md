@@ -6,3 +6,4 @@ Read the Rust arithmetic, validation order, fixture replay helper and lint confi
 The tests failed with missing magnitude symbols as required. Implemented all twelve functions with typed rounding and the stable log-sum form; running focused race tests next.
 All Rust property-test ports fit within the row limit; strengthened validation tests so both arguments are invalid. The gate is progressing through Rust and C checks.
 Focused race tests passed: 111 float64 and 109 float32 base rows, plus 50 extension rows per type; all properties and extremes passed. No property-test ports were omitted.
+Rust, no_std, documentation and C gate stages passed. The exact requested focused race-test selection also passes; awaiting Go lint, full tests and cross-build stages.
