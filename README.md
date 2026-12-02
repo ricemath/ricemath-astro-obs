@@ -131,6 +131,8 @@ The C library exposes the 39 functions in f64 and f32 with the bits of the Rust 
 `unsafe` is used only at the C boundary; the library is not published.
 See [the C API guide](docs/c-api.md) for build, link and call instructions.
 
+A pure Go port of every function is in `go/` (package `astroobs`, standard library only, `float32` and `float64`); see [docs/go.md](docs/go.md).
+
 ## Citations and licence
 
 The specs ([airmass](spec/airmass.yaml), [Chapman](spec/chapman.yaml), [refraction](spec/refraction.yaml), [extinction](spec/extinction.yaml), [magnitude](spec/magnitude.yaml), [flux density](spec/fluxdensity.yaml), [SNR](spec/snr.yaml), [plate scale](spec/platescale.yaml), [horizon](spec/horizon.yaml)), the [provenance record](PROVENANCE.md) and [NOTICE](NOTICE) record these sources:
