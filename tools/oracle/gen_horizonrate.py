@@ -55,13 +55,13 @@ def mirror(name: str, args: list[float], dtype: type) -> float:
 def cases() -> list[list[float]]:
     """Ordinary, meridian, near-zenith and near-pole inputs, in radians."""
     rows = [[h, math.radians(dec), math.radians(lat)]
-            for lat, dec in [(-60, -20), (-30, 40), (0, 20), (30, -40), (60, 20), (80, 60)]
-            for h in [1e-6, 0.3, 1.4, math.pi]]
+            for lat, dec in ((-60, -20), (-30, 40), (0, 20), (30, -40), (60, 20), (80, 60))
+            for h in (1e-6, 0.3, 1.4, math.pi)]
     rows += [[0, 0.2, 0.7], [1e-6, 0.7, 0.7], [0.01, 0.700001, 0.7],
              [0.4, math.pi / 2 - 1e-6, 0.7], [0.4, 0.7, math.pi / 2 - 1e-6]]
     rows += [[0, 0.7, 0.7], [0, 0, 0], [1e-30, 0, 0]]
     for index in range(3):
-        for bad in [math.nan, math.inf, -math.inf, -2.0, 2.0]:
+        for bad in (math.nan, math.inf, -math.inf, -2.0, 2.0):
             if index == 0 and math.isfinite(bad):
                 continue
             row = [0.3, 0.2, 0.7]
