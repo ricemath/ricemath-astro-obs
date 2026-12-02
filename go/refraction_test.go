@@ -22,21 +22,20 @@ func shellReplay[T Float](t *testing.T) {
 	for _, row := range table.Rows {
 		function := row[table.Col("function")]
 		args := magnitudeFixtureArgs[T](t, table, row)
-		var y T
-		switch function {
-		case "refraction_shell_from_apparent":
-			y, err = RefractionShellFromApparent(args[0], args[1], args[2])
-		case "refraction_shell_from_true":
-			y, err = RefractionShellFromTrue(args[0], args[1], args[2])
-		default:
+		f := map[string]func(T, T, T) (T, error){
+			"refraction_shell_from_apparent": RefractionShellFromApparent[T],
+			"refraction_shell_from_true":     RefractionShellFromTrue[T],
+		}[function]
+		if f == nil {
 			t.Fatalf("unknown function %s", function)
 		}
+		y, got := f(args[0], args[1], args[2])
 		if reports[function] == nil {
 			reports[function] = &replayReport{}
 		}
 		report := reports[function]
 		report.Rows++
-		for _, failure := range checkReplayRow(table, row, float64(y), err, float64(epsilon[T]()), name+" "+function, report) {
+		for _, failure := range checkReplayRow(table, row, float64(y), got, float64(epsilon[T]()), name+" "+function, report) {
 			t.Error(failure)
 		}
 	}
