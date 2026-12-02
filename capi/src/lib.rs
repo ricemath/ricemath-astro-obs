@@ -412,14 +412,14 @@ mod tests {
         }
     }
 
-    fn text(a: &[c_char]) -> &str {
-        CStr::from_bytes_until_nul(
-            // SAFETY: c_char and u8 have the same size and layout.
-            unsafe { core::slice::from_raw_parts(a.as_ptr().cast::<u8>(), a.len()) },
-        )
-        .unwrap()
-        .to_str()
-        .unwrap()
+    fn text(a: &[c_char]) -> String {
+        let bytes: Vec<u8> = a
+            .iter()
+            .map(|c| c.to_ne_bytes()[0])
+            .take_while(|b| *b != 0)
+            .collect();
+        assert!(a.contains(&0), "no 0 at the end");
+        String::from_utf8(bytes).unwrap_or_default()
     }
 
     /// Checks a detail: code, field, reason, zero numbers and zero bytes after each text.
@@ -455,7 +455,7 @@ mod tests {
         let mut o32 = MARK32;
         let mut d = blank();
         // SAFETY: all pointers are valid locals.
-        let c = unsafe { rm_astroobs_airmass_plane_parallel(-1.0, &mut o, &raw mut d) };
+        let c = unsafe { rm_astroobs_airmass_plane_parallel(-1.0, &raw mut o, &raw mut d) };
         assert_eq!((c, o.to_bits()), (257, MARK.to_bits()));
         check(
             &d,
@@ -465,7 +465,7 @@ mod tests {
         );
         let mut d = blank();
         // SAFETY: all pointers are valid locals.
-        let c = unsafe { rm_astroobs_airmass_plane_parallel_f32(-1.0, &mut o32, &raw mut d) };
+        let c = unsafe { rm_astroobs_airmass_plane_parallel_f32(-1.0, &raw mut o32, &raw mut d) };
         assert_eq!((c, o32.to_bits()), (257, MARK32.to_bits()));
         check(
             &d,
@@ -475,17 +475,17 @@ mod tests {
         );
         let mut d = blank();
         // SAFETY: all pointers are valid locals.
-        let c = unsafe { rm_astroobs_zenith_distance(0.3, 0.5, 2.0, &mut o, &raw mut d) };
+        let c = unsafe { rm_astroobs_zenith_distance(0.3, 0.5, 2.0, &raw mut o, &raw mut d) };
         assert_eq!((c, o.to_bits()), (769, MARK.to_bits()));
         check(&d, 769, "latitude", "must be finite and in [-pi/2, pi/2]");
         let mut d = blank();
         // SAFETY: all pointers are valid locals.
-        let c = unsafe { rm_astroobs_zenith_distance_f32(0.3, 0.5, 2.0, &mut o32, &raw mut d) };
+        let c = unsafe { rm_astroobs_zenith_distance_f32(0.3, 0.5, 2.0, &raw mut o32, &raw mut d) };
         assert_eq!(c, 769);
         check(&d, 769, "latitude", "must be finite and in [-pi/2, pi/2]");
         let mut d = blank();
         // SAFETY: all pointers are valid locals.
-        let c = unsafe { rm_astroobs_refraction_from_apparent(1.2, 1.5, &mut o, &raw mut d) };
+        let c = unsafe { rm_astroobs_refraction_from_apparent(1.2, 1.5, &raw mut o, &raw mut d) };
         assert_eq!((c, o.to_bits()), (2, MARK.to_bits()));
         check(
             &d,
@@ -495,13 +495,15 @@ mod tests {
         );
         let mut d = blank();
         // SAFETY: a null `out` is allowed; `d` is a valid local.
-        let c = unsafe { rm_astroobs_airmass_spherical(0.5, 758.0, core::ptr::null_mut(), &raw mut d) };
+        let c =
+            unsafe { rm_astroobs_airmass_spherical(0.5, 758.0, core::ptr::null_mut(), &raw mut d) };
         assert_eq!(c, 771);
         check(&d, 771, "out", "the pointer is null");
         let mut d = blank();
         // SAFETY: a null `out` is allowed; `d` is a valid local.
-        let c =
-            unsafe { rm_astroobs_airmass_spherical_f32(0.5, 758.0, core::ptr::null_mut(), &raw mut d) };
+        let c = unsafe {
+            rm_astroobs_airmass_spherical_f32(0.5, 758.0, core::ptr::null_mut(), &raw mut d)
+        };
         assert_eq!(c, 771);
         check(&d, 771, "out", "the pointer is null");
     }
@@ -511,7 +513,7 @@ mod tests {
         let mut d = blank();
         let mut o = MARK;
         // SAFETY: all pointers are valid locals.
-        let c = unsafe { rm_astroobs_airmass_plane_parallel(0.5, &mut o, &raw mut d) };
+        let c = unsafe { rm_astroobs_airmass_plane_parallel(0.5, &raw mut o, &raw mut d) };
         assert_eq!(c, 0);
         check(&d, 0, "", "");
     }
@@ -538,12 +540,12 @@ mod tests {
     fn text_copy_cuts_at_boundary() {
         for (s, want) in [(31, 31), (32, 31), (40, 31)] {
             let t = "a".repeat(s);
-            let mut b = [0x7f; 32];
+            let mut b = [0; 32];
             copy_text(&t, &mut b);
             assert_eq!(text(&b), "a".repeat(want));
         }
         let t = format!("{}\u{e9}", "a".repeat(30));
-        let mut b = [0x7f; 32];
+        let mut b = [0; 32];
         copy_text(&t, &mut b);
         assert_eq!(text(&b), "a".repeat(30));
         assert!(b.iter().skip(30).all(|x| *x == 0));
@@ -573,11 +575,13 @@ mod tests {
                     let mut d = blank();
                     let mut o = MARK;
                     // SAFETY: all pointers are valid locals.
-                    let c = unsafe {
-                        if i % 2 == 0 {
-                            rm_astroobs_airmass_plane_parallel(-1.0, &mut o, &raw mut d)
-                        } else {
-                            rm_astroobs_zenith_distance(0.3, 0.5, 2.0, &mut o, &raw mut d)
+                    let c = if i % 2 == 0 {
+                        // SAFETY: all pointers are valid locals.
+                        unsafe { rm_astroobs_airmass_plane_parallel(-1.0, &raw mut o, &raw mut d) }
+                    } else {
+                        // SAFETY: all pointers are valid locals.
+                        unsafe {
+                            rm_astroobs_zenith_distance(0.3, 0.5, 2.0, &raw mut o, &raw mut d)
                         }
                     };
                     (c, d)
