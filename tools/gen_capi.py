@@ -33,11 +33,7 @@ extern "C" {
  * safe: the library keeps no state. Returned strings are static and must not be freed.
  */
 """
-END = """#ifdef __cplusplus
-}
-#endif
-#endif
-"""
+END = "#ifdef __cplusplus\n}\n#endif\n#endif\n"
 
 
 def unread(text: str) -> None:
@@ -171,7 +167,7 @@ def generate(source: str) -> str:
 
 def main() -> int:
     """Write the header or check that the saved header is current."""
-    parser = argparse.ArgumentParser(description=__doc__)
+    parser = argparse.ArgumentParser(description=__doc__, allow_abbrev=False)
     parser.add_argument("--check", action="store_true")
     options = parser.parse_args()
     try:
