@@ -3,6 +3,7 @@ package astroobs
 import (
 	"errors"
 	"fmt"
+	"io"
 	"math"
 	"os"
 	"regexp"
@@ -267,11 +268,7 @@ func TestEveryRustFunctionHasAGoFunction(t *testing.T) {
 	pattern := regexp.MustCompile(`(?m)^pub fn ([a-z][a-z0-9_]*)`)
 	seen := make(map[string]bool)
 	for _, module := range []string{"airmass", "chapman", "extinction", "fluxdensity", "horizon", "magnitude", "platescale", "refraction", "snr"} {
-		data, err := os.ReadFile("../src/" + module + ".rs")
-		if err != nil {
-			t.Fatal(err)
-		}
-		source, _, _ := strings.Cut(string(data), "#[cfg(test)]")
+		source, _, _ := strings.Cut(readSnrRustModule(t, module), "#[cfg(test)]")
 		for _, match := range pattern.FindAllStringSubmatch(source, -1) {
 			name := match[1]
 			reject(t, seen[name], "duplicate Rust function %s", name)
@@ -283,4 +280,18 @@ func TestEveryRustFunctionHasAGoFunction(t *testing.T) {
 		reject(t, !seen[name], "Go inventory function %s absent from Rust", name)
 	}
 	reject(t, len(ports) != 53 || len(seen) != 53, "inventory: Go %d, Rust %d", len(ports), len(seen))
+}
+
+func readSnrRustModule(t *testing.T, module string) string {
+	t.Helper()
+	f, err := os.OpenInRoot("../src", module+".rs")
+	if err != nil {
+		t.Fatal(err)
+	}
+	defer func() { _ = f.Close() }()
+	data, err := io.ReadAll(f)
+	if err != nil {
+		t.Fatal(err)
+	}
+	return string(data)
 }
