@@ -1,0 +1,144 @@
+"""Generate shell refraction references: oracle Python -I script --date YYYY-MM-DD."""
+
+from __future__ import annotations
+
+import argparse
+import importlib
+import math
+import pathlib
+import platform
+import sys
+from functools import partial
+from itertools import pairwise
+from typing import TYPE_CHECKING
+
+import numpy as np
+
+if TYPE_CHECKING:
+    from collections.abc import Callable
+
+HERE = pathlib.Path(__file__).resolve().parent
+sys.path.insert(0, str(HERE))
+gen = importlib.import_module("gen_fixtures")
+mp = gen.mp
+NAMES = ("refraction_shell_from_apparent", "refraction_shell_from_true")
+
+
+def oracle(name: str, z: mp.mpf, n: mp.mpf, r: mp.mpf) -> mp.mpf:
+    """Route O inverse: high-precision bisection of the defining angles."""
+    if name == NAMES[0]:
+        return gen.fm.o_refraction_from_apparent(mp.asin(mp.sin(z) * r / (r + 1)), n)
+    return oracle(NAMES[0], inverse(partial(oracle, NAMES[0], n=n, r=r), z), n, r)
+
+
+def inverse(forward: Callable, z: mp.mpf) -> mp.mpf:
+    """Reuse the oracle root solver; no-ray trials bound the root from above."""
+    def residual(trial: mp.mpf) -> mp.mpf:
+        try:
+            return trial + forward(trial) - z
+        except gen.fm.NoValueError:
+            return math.inf
+    return gen.fm.bisect(residual, z * 0, z)
+
+
+def vector_value(name: str, z: float, n: float, r: float) -> float:
+    """Route X: independent vector sphere hit and Snell, bisected for inverse rows."""
+    if name == NAMES[1]:
+        return vector_value(NAMES[0], inverse(partial(vector_value, NAMES[0], n=n, r=r), z), n, r)
+    ray = np.array([np.sin(z), np.cos(z)], dtype=np.float64)
+    distance = (2 * r + 1) / (np.sqrt((r * ray[1]) ** 2 + 2 * r + 1) + r * ray[1])
+    normal = (np.array([0.0, r]) + distance * ray) / (r + 1)
+    tangent = ray - np.dot(ray, normal) * normal
+    sine_squared = n * n * np.dot(tangent, tangent)
+    if sine_squared > 1:
+        raise gen.fm.no_value()
+    outgoing = n * tangent + np.sqrt(1 - sine_squared) * normal
+    return float(np.arctan2(outgoing[0], outgoing[1]) - z)
+
+
+def mirror(name: str, args: list[float], dtype: type) -> float:
+    """Typed arithmetic mirror fixes k independently before Rust fixture replay."""
+    z, n, r = (dtype(a) for a in args)
+    one = dtype(1)
+
+    if name == NAMES[0]:
+        sine, ratio = np.sin(z), r / (r + one)
+        v, u = sine * ratio, (n * ratio) * sine
+        if u > one:
+            return math.inf
+        numerator = ((n - one) * ratio) * sine * (one + one / n)
+        denominator = np.sqrt((one - v) * (one + v)) + np.sqrt((one - u) * (one + u)) / n
+        return float(np.arcsin(min(one, numerator / denominator)))
+
+    return float(dtype(z - inverse(lambda trial: mirror(NAMES[0], [trial, n, r], dtype), z)))
+
+
+def cases(dtype: type) -> list:
+    """Grid across refractivity, curvature, zenith and the no-ray edge; error inputs."""
+    rows = []
+    for raw_n in (1.0003, 1.01, 1.3):
+        n = float(dtype(raw_n))
+        for r in (10.0, 800.0, 1e6):
+            edge = math.asin(min(1.0, (1 - 1e-6) * (r + 1) / (n * r)))
+            rows.extend((NAMES[0], [z, n, r]) for z in (0.0, 0.5 * edge, edge - 1e-6))
+            rows.extend((NAMES[1], [z, n, r]) for z in (0.0, 0.5, math.pi / 2))
+            grid = [mp.mpf(edge - 1e-6) * i / 32 for i in range(33)]
+            outgoing = [z + oracle(NAMES[0], z, mp.mpf(n), mp.mpf(r)) for z in grid]
+            if not all(a < b for a, b in pairwise(outgoing)):
+                msg = "nonmonotone true zenith grid"
+                raise ValueError(msg)
+    for name in NAMES:
+        for position, rule in enumerate(("zen", "index", "ratio")):
+            for bad in gen.BAD[rule] + [math.inf, 1e38]:
+                args = [0.5, 1.0003, 800.0]
+                args[position] = bad
+                rows.append((name, args))
+        rows.extend((name, a) for a in ([0.5, 1.0, 800.0], [1e-8, 1.0003, 800.0]))
+    rows.append((NAMES[0], [1.5, 1.3, 800.0]))
+    return rows
+
+
+def generate(dtype: type, date: str) -> str:
+    """Round inputs, classify errors, compute condition scales and check the mirror."""
+    typ = gen.Typ(dtype)
+    bits = 23 if typ.f32 else 52
+    content = [
+        ("# generator: tools/oracle/gen_shellrefraction.py 1.0; "
+         f"python {platform.python_version()}, mpmath {mp.__version__}, "
+         f"numpy {np.__version__}, scipy {gen.scipy.__version__}; date {date}"),
+        f"# type: f{32 if typ.f32 else 64}; eps = 2^-{bits}; route O at 60 digits",
+        "# inputs rounded to type, exact float64 round-trip text; O: Snell and sine rule",
+        "# |y - o| <= k eps scale; scale = |o| + sum |a_i do/da_i|; central step 1e-25",
+        "# scale 0 requires exact zero; k = 32 verified by typed mirror",
+        "# X: numpy float64 vector sphere hit and Snell; drop if |x - o| > 1e-9 scale",
+        "# |y - x| <= k eps scale + |x - o|; errors name first invalid argument",
+        "\t".join(gen.COLUMNS),
+    ]
+    output = gen.Gen(typ)
+    for name, raw in cases(dtype):
+        labels = ("apparent_zenith" if name == NAMES[0] else "true_zenith", "index", "radius_ratio")
+        fn = gen.Fn(name, list(zip(labels, ("zen", "index", "ratio"), strict=True)),
+                    ["-"], partial(oracle, name), None, 32, [], [])
+        output.case(fn, raw)
+        row = output.rows[-1]
+        if row[10] == "-":
+            o, scale = mp.mpf(row[11]), mp.mpf(row[12])
+            args = [typ.r(a) for a in raw]
+            if abs(mp.mpf(mirror(name, args, dtype)) - o) > 32 * mp.mpf(2) ** -bits * scale:
+                msg = f"typed mirror exceeds fixed bound: {name} {args}"
+                raise ValueError(msg)
+            x = vector_value(name, *(typ.r(v) for v in raw))
+            row[14] = gen.text(x) if abs(mp.mpf(x) - o) <= mp.mpf("1e-9") * scale else "-"
+    content.extend("\t".join(row) for row in output.rows)
+    return "\n".join(content) + "\n"
+
+
+if __name__ == "__main__":
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--date", required=True)
+    date = parser.parse_args().date
+    dest = HERE.parent.parent / "tests" / "data"
+    with mp.workdps(60):
+        for dtype, suffix in ((np.float64, ""), (np.float32, "_f32")):
+            path = dest / f"shellrefraction{suffix}.tsv"
+            path.write_text(generate(dtype, date), encoding="utf-8")

@@ -1,0 +1,27 @@
+name: shellrefraction
+module: refraction
+status: implemented
+row: ASTROOBS-REFRACTION-SPHERICAL-SHELL
+functions: [refraction_shell_from_apparent, refraction_shell_from_true]
+signatures: |
+  pub fn refraction_shell_from_apparent<T: Float>(apparent_zenith: T, index: T, radius_ratio: T) -> Result<T, Error>
+  pub fn refraction_shell_from_true<T: Float>(true_zenith: T, index: T, radius_ratio: T) -> Result<T, Error>
+summary: "Exact homogeneous spherical shell refraction at its vacuum boundary and inverse"
+fixture: ../data/shellrefraction.tsv refraction_shell_from_apparent
+formula: "v = sin(z) r/(r+1); R = asin(n v) - asin(v); inverse solves z + R(z) = z_true by at most 200 halvings"
+range_note: "zenith finite in [0, T::FRAC_PI_2]; index finite and at least 1; radius_ratio finite in (0, T::MAX/4]; outgoing sine above 1 gives NoValue"
+citations:
+  - source: "Sine rule in the ray triangle and Snell's law; no source text was read"
+    locator: missing
+    read: none
+validation:
+  - route: O
+    what: "mpmath at 60 digits; condition scales by relative central differences; k = 32 verified with a typed mirror; error names"
+    test: tests/shellrefraction.rs
+  - route: X
+    what: "Independent numpy float64 vector sphere hit and vector Snell; outgoing zenith; drop discrepancies above 1e-9 scale"
+    test: tests/shellrefraction.rs
+  - route: P
+    what: "Zenith zero, index unity, plane-parallel limit at r=1e12, forward/inverse agreement within 64 eps scale, curvature reduces refraction, validation order"
+    test: tests/shellrefraction.rs
+types: [f32, f64]

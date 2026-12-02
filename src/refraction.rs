@@ -35,7 +35,9 @@
 //! factor of 60 to spare. Tolerance: `k = 32` times `eps` times the condition scale. Fixture
 //! cases with `n sin z` within `1e-6` of 1 are left out (rounding could cross the `NoValue` edge).
 
-use crate::error::{Error, check_closed, check_finite, check_half_open, no_value, value};
+use crate::error::{
+    Error, check_closed, check_finite, check_half_open, check_radius_ratio, no_value, value,
+};
 use crate::float::Float;
 
 /// `sqrt((1 - v) * (1 + v))`: `sqrt(1 - v * v)` without cancellation when `v` is near 1.
@@ -275,4 +277,97 @@ pub fn refraction_tan_series<T: Float>(apparent_zenith: T, a: T, b: T) -> Result
     check_finite("b", b)?;
     let t = apparent_zenith.tan();
     value(t * (a + b * t * t))
+}
+
+/// Refraction `z_true - z_apparent` in radians through a homogeneous spherical shell.
+///
+/// With `r = radius_ratio = R/H`, the top incidence sine is `v = sin(z) r/(r+1)`.
+/// Evaluate `asin(index v) - asin(v)` as one asin, scaled to avoid overflow.
+///
+/// # Usage
+/// Supply finite radians in `[0, T::FRAC_PI_2]`, index at least 1 and radius ratio
+/// in `(0, T::MAX/4]`. Zenith and index 1 give zero; curvature reduces refraction.
+///
+/// # Errors
+/// [`Error::InvalidInput`] names the first invalid argument; [`Error::NoValue`]
+/// means the outgoing sine exceeds 1 (no ray), or the result is not finite.
+///
+/// # Examples
+/// ```
+/// use ricemath_astro_obs::refraction::refraction_shell_from_apparent;
+/// assert!(refraction_shell_from_apparent(0.5_f64, 1.0003, 800.0).unwrap() > 0.0);
+/// ```
+///
+/// # See also
+/// [`refraction_shell_from_true`], [`refraction_from_apparent`] (plane-parallel).
+pub fn refraction_shell_from_apparent<T: Float>(
+    apparent_zenith: T,
+    index: T,
+    radius_ratio: T,
+) -> Result<T, Error> {
+    check_zenith("apparent_zenith", apparent_zenith)?;
+    check_index("index", index)?;
+    check_radius_ratio(radius_ratio)?;
+    let s = apparent_zenith.sin();
+    let ratio = radius_ratio / (radius_ratio + T::ONE);
+    let v = s * ratio;
+    if s <= T::ZERO || index <= T::ONE {
+        return Ok(T::ZERO);
+    }
+    let u = (index * ratio) * s;
+    if u > T::ONE {
+        return Err(no_value(
+            "no ray: the outgoing sine at the shell top is above 1",
+        ));
+    }
+    // Rationalize sin(asin(n v) - asin(v)), then divide by n to avoid overflow.
+    let numer = ((index - T::ONE) * ratio) * s * (T::ONE + T::ONE / index);
+    let denom = sqrt_complement(v) + sqrt_complement(u) / index;
+    value((numer / denom).min(T::ONE).asin())
+}
+
+/// Homogeneous shell refraction in radians, starting from the true zenith distance.
+///
+/// Bisects `z + refraction_shell_from_apparent(z, n, r)` on `[0, true_zenith]`
+/// with at most 200 halvings. No-ray trials bound the solution from above.
+///
+/// # Usage
+/// Use the true angle with the ranges of [`refraction_shell_from_apparent`].
+///
+/// # Errors
+/// [`Error::InvalidInput`] names the first invalid argument; [`Error::NoValue`]
+/// means the final refraction is not finite.
+///
+/// # Examples
+/// ```
+/// use ricemath_astro_obs::refraction::refraction_shell_from_true;
+/// assert!(refraction_shell_from_true(0.5_f64, 1.0003, 800.0).unwrap() > 0.0);
+/// ```
+///
+/// # See also
+/// [`refraction_shell_from_apparent`]; [`refraction_from_true`] (plane-parallel).
+pub fn refraction_shell_from_true<T: Float>(
+    true_zenith: T,
+    index: T,
+    radius_ratio: T,
+) -> Result<T, Error> {
+    check_zenith("true_zenith", true_zenith)?;
+    check_index("index", index)?;
+    check_radius_ratio(radius_ratio)?;
+    if true_zenith <= T::ZERO || index <= T::ONE {
+        return Ok(T::ZERO);
+    }
+    let mut lo = T::ZERO;
+    let mut hi = true_zenith;
+    for _ in 0..200 {
+        let mid = lo + (hi - lo) * T::HALF;
+        if mid <= lo || mid >= hi {
+            break;
+        }
+        match refraction_shell_from_apparent(mid, index, radius_ratio) {
+            Ok(r) if mid + r <= true_zenith => lo = mid,
+            _ => hi = mid,
+        }
+    }
+    value(true_zenith - lo)
 }
