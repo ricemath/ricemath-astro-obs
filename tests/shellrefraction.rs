@@ -36,12 +36,8 @@ fn properties<T: Float>() {
 }
 
 #[test]
-fn properties_f64() {
+fn properties_both_types() {
     properties::<f64>();
-}
-
-#[test]
-fn properties_f32() {
     properties::<f32>();
 }
 
@@ -96,12 +92,8 @@ fn assert_invalid<T: Float>(got: Result<T, ricemath_astro_obs::Error>, want: &st
 }
 
 #[test]
-fn replay_f64() {
+fn replay_both_types() {
     replay::<f64>(include_str!("data/shellrefraction.tsv"));
-}
-
-#[test]
-fn replay_f32() {
     replay::<f32>(include_str!("data/shellrefraction_f32.tsv"));
 }
 
