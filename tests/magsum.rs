@@ -7,6 +7,75 @@ use ricemath_astro_obs::magnitude::{
 };
 use ricemath_astro_obs::{Error, Float};
 
+fn check_values<T: Float>(got: T, cells: [&str; 4], line: &str) -> bool {
+    let [o, scale, k, x] = cells;
+    let got = got.to_f64();
+    let o: f64 = o.parse().unwrap();
+    let scale: f64 = scale.parse().unwrap();
+    let k: f64 = k.parse().unwrap();
+    assert!(got.is_finite() && o.is_finite() && scale >= 0.0);
+    let bound = k * T::EPSILON.to_f64() * scale;
+    if scale.to_bits() == 0 {
+        assert_eq!(got.to_bits(), o.to_bits(), "{line}");
+    } else {
+        assert!((got - o).abs() <= bound, "{line}: got {got}");
+    }
+    if x != "-" {
+        let x: f64 = x.parse().unwrap();
+        assert!(
+            (got - x).abs() <= bound + (x - o).abs(),
+            "{line}: got {got}"
+        );
+        return true;
+    }
+    false
+}
+
+fn properties<T: Float>() {
+    let g = T::from(5) * T::HALF;
+    for m in [
+        -T::from(300),
+        -T::from(5),
+        T::ZERO,
+        T::from(12),
+        T::from(300),
+    ] {
+        assert_eq!(
+            magnitude_total(&[m]).unwrap().to_f64().to_bits(),
+            m.to_f64().to_bits()
+        );
+        for n in [m - T::from(40), m, m + T::from(40)] {
+            let got = magnitude_total(&[m, n]).unwrap();
+            assert_eq!(
+                got.to_f64().to_bits(),
+                magnitude_sum(m, n).unwrap().to_f64().to_bits()
+            );
+        }
+        for n in [1_u16, 2, 4, 8] {
+            let input = vec![m; usize::from(n)];
+            let term = g * T::from(n).log10();
+            let got = magnitude_total(&input).unwrap();
+            assert!((got - (m - term)).abs() <= T::from(16) * T::EPSILON * (m.abs() + term));
+        }
+        for area in [T::ONE / T::from(100), T::ONE, T::from(4), T::from(100)] {
+            let term = g * area.log10();
+            let surface = surface_brightness(m, area).unwrap();
+            let pixel = magnitude_per_pixel(m, area).unwrap();
+            let bound = T::from(8) * T::EPSILON * (m.abs() + term.abs());
+            assert!((magnitude_per_pixel(surface, area).unwrap() - m).abs() <= bound);
+            assert!((surface_brightness(pixel, area).unwrap() - m).abs() <= bound);
+        }
+        for distance in [T::ONE / T::from(10), T::ONE, T::from(10), T::from(1000)] {
+            let term = T::from(5) * distance.log10() - T::from(5);
+            let apparent = apparent_magnitude(m, distance).unwrap();
+            let absolute = absolute_magnitude(m, distance).unwrap();
+            let bound = T::from(8) * T::EPSILON * (m.abs() + term.abs());
+            assert!((absolute_magnitude(apparent, distance).unwrap() - m).abs() <= bound);
+            assert!((apparent_magnitude(absolute, distance).unwrap() - m).abs() <= bound);
+        }
+    }
+}
+
 fn replay<T: Float + FromStr>(text: &str) {
     let mut lines = text.lines().filter(|line| !line.starts_with('#'));
     let expected = [
@@ -78,71 +147,13 @@ fn replay<T: Float + FromStr>(text: &str) {
             continue;
         }
         assert_eq!(*error, "-");
-        let got = got.unwrap().to_f64();
-        let o: f64 = o.parse().unwrap();
-        let scale: f64 = scale.parse().unwrap();
-        let k: f64 = k.parse().unwrap();
-        assert!(got.is_finite() && o.is_finite() && scale >= 0.0);
-        let bound = k * T::EPSILON.to_f64() * scale;
-        if scale.to_bits() == 0 {
-            assert_eq!(got.to_bits(), o.to_bits(), "{line}");
-        } else {
-            assert!((got - o).abs() <= bound, "{line}: got {got}");
-        }
-        if *x != "-" {
-            let x: f64 = x.parse().unwrap();
-            assert!(
-                (got - x).abs() <= bound + (x - o).abs(),
-                "{line}: got {got}"
-            );
+        if check_values(got.unwrap(), [o, scale, k, x], line) {
             count.2 += 1;
         }
     }
     assert_eq!(counts, [(11, 5, 5), (14, 8, 6), (14, 8, 6), (11, 5, 6)]);
 
-    // Route P runs for the same float type as the fixture replay.
-    let g = T::from(5) * T::HALF;
-    for m in [
-        -T::from(300),
-        -T::from(5),
-        T::ZERO,
-        T::from(12),
-        T::from(300),
-    ] {
-        assert_eq!(
-            magnitude_total(&[m]).unwrap().to_f64().to_bits(),
-            m.to_f64().to_bits()
-        );
-        for n in [m - T::from(40), m, m + T::from(40)] {
-            let got = magnitude_total(&[m, n]).unwrap();
-            assert_eq!(
-                got.to_f64().to_bits(),
-                magnitude_sum(m, n).unwrap().to_f64().to_bits()
-            );
-        }
-        for n in [1_u16, 2, 4, 8] {
-            let input = vec![m; usize::from(n)];
-            let term = g * T::from(n).log10();
-            let got = magnitude_total(&input).unwrap();
-            assert!((got - (m - term)).abs() <= T::from(16) * T::EPSILON * (m.abs() + term));
-        }
-        for area in [T::ONE / T::from(100), T::ONE, T::from(4), T::from(100)] {
-            let term = g * area.log10();
-            let surface = surface_brightness(m, area).unwrap();
-            let pixel = magnitude_per_pixel(m, area).unwrap();
-            let bound = T::from(8) * T::EPSILON * (m.abs() + term.abs());
-            assert!((magnitude_per_pixel(surface, area).unwrap() - m).abs() <= bound);
-            assert!((surface_brightness(pixel, area).unwrap() - m).abs() <= bound);
-        }
-        for distance in [T::ONE / T::from(10), T::ONE, T::from(10), T::from(1000)] {
-            let term = T::from(5) * distance.log10() - T::from(5);
-            let apparent = apparent_magnitude(m, distance).unwrap();
-            let absolute = absolute_magnitude(m, distance).unwrap();
-            let bound = T::from(8) * T::EPSILON * (m.abs() + term.abs());
-            assert!((absolute_magnitude(apparent, distance).unwrap() - m).abs() <= bound);
-            assert!((apparent_magnitude(absolute, distance).unwrap() - m).abs() <= bound);
-        }
-    }
+    properties::<T>();
 }
 
 #[test]
