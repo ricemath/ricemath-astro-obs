@@ -10,11 +10,6 @@ import (
 	"github.com/ricemath/ricemath-astro-obs-rust/go/internal/fixture"
 )
 
-type replayTester interface {
-	Helper()
-	Errorf(string, ...any)
-}
-
 type replayReport struct {
 	Rows, ErrorRows, XRows int
 	Worst                  float64
@@ -122,38 +117,24 @@ func checkReplayRow(table *fixture.Table, row []string, y float64, got error, ep
 	return failures
 }
 
-func replay1[T Float](t replayTester, name string, f func(T) (T, error)) replayReport {
-	t.Helper()
-	return replayChecked(t, name, func(_, _ string, a []T) (T, error) { return f(a[0]) })
+func replay1[T Float](name string, f func(T) (T, error)) (replayReport, error) {
+	return replay(name, func(_, _ string, a []T) (T, error) { return f(a[0]) })
 }
 
-func replay2[T Float](t replayTester, name string, f func(T, T) (T, error)) replayReport {
-	t.Helper()
-	return replayChecked(t, name, func(_, _ string, a []T) (T, error) { return f(a[0], a[1]) })
+func replay2[T Float](name string, f func(T, T) (T, error)) (replayReport, error) {
+	return replay(name, func(_, _ string, a []T) (T, error) { return f(a[0], a[1]) })
 }
 
-func replayChecked[T Float](t replayTester, name string, f func(string, string, []T) (T, error)) replayReport {
-	t.Helper()
-	report, err := replay(name, f)
-	if err != nil {
-		t.Errorf("%v", err)
-	}
-	return report
+func replay3[T Float](name string, f func(T, T, T) (T, error)) (replayReport, error) {
+	return replay(name, func(_, _ string, a []T) (T, error) { return f(a[0], a[1], a[2]) })
 }
 
-func replay3[T Float](t replayTester, name string, f func(T, T, T) (T, error)) replayReport {
-	t.Helper()
-	return replayChecked(t, name, func(_, _ string, a []T) (T, error) { return f(a[0], a[1], a[2]) })
+func replay5[T Float](name string, f func(T, T, T, T, T) (T, error)) (replayReport, error) {
+	return replay(name, func(_, _ string, a []T) (T, error) { return f(a[0], a[1], a[2], a[3], a[4]) })
 }
 
-func replay5[T Float](t replayTester, name string, f func(T, T, T, T, T) (T, error)) replayReport {
-	t.Helper()
-	return replayChecked(t, name, func(_, _ string, a []T) (T, error) { return f(a[0], a[1], a[2], a[3], a[4]) })
-}
-
-func replayFit[T Float](t replayTester, name string, f func([]T, []T) (LineFit[T], error)) replayReport {
-	t.Helper()
-	return replayChecked(t, name, func(_, field string, a []T) (T, error) {
+func replayFit[T Float](name string, f func([]T, []T) (LineFit[T], error)) (replayReport, error) {
+	return replay(name, func(_, field string, a []T) (T, error) {
 		fit, err := f(a[:len(a)/2], a[len(a)/2:])
 		if err != nil {
 			return 0, err

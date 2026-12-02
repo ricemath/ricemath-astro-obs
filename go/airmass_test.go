@@ -11,8 +11,11 @@ func TestReplayF64(t *testing.T) { testAirmassReplay[float64](t, 5, 7) }
 func TestReplayF32(t *testing.T) { testAirmassReplay[float32](t, 6, 22) }
 func testAirmassReplay[T Float](t *testing.T, pe, se int) {
 	t.Helper()
-	p := replay1(t, "airmass_plane_parallel", AirmassPlaneParallel[T])
-	s := replay2(t, "airmass_spherical", AirmassSpherical[T])
+	p, ep := replay1("airmass_plane_parallel", AirmassPlaneParallel[T])
+	s, es := replay2("airmass_spherical", AirmassSpherical[T])
+	if ep != nil || es != nil {
+		t.Errorf("failed rows: %v; %v", ep, es)
+	}
 	t.Logf("plane: %+v; spherical: %+v", p, s)
 	reject(t, p.Rows != 19 || p.ErrorRows != pe || s.Rows != 157 || s.ErrorRows != se, "incorrect counts")
 }
@@ -100,18 +103,13 @@ func TestReplayRejectsPerturbation(t *testing.T) {
 	reject(t, err == nil, "accepted missing function")
 }
 
-type replayProbe struct{ failures int }
-
-func (*replayProbe) Helper()                 {}
-func (p *replayProbe) Errorf(string, ...any) { p.failures++ }
 func TestReplayFutureArgumentShapes(t *testing.T) {
-	probe := &replayProbe{}
 	fail := &NoValueError{Reason: "adapter probe"}
-	p := replay3(probe, "refraction_tan_series", func(a, b, c float64) (float64, error) { return a + b + c, fail })
-	s := replay5(probe, "signal_to_noise", func(a, b, c, d, e float64) (float64, error) { return a + b + c + d + e, fail })
-	f := replayFit(probe, "langley_fit", func(a, b []float64) (LineFit[float64], error) {
+	p, ep := replay3("refraction_tan_series", func(a, b, c float64) (float64, error) { return a + b + c, fail })
+	s, es := replay5("signal_to_noise", func(a, b, c, d, e float64) (float64, error) { return a + b + c + d + e, fail })
+	f, ef := replayFit("langley_fit", func(a, b []float64) (LineFit[float64], error) {
 		reject(t, len(a) != len(b), "unequal slices")
 		return LineFit[float64]{}, fail
 	})
-	reject(t, probe.failures != 3 || p.Rows == 0 || s.Rows == 0 || f.Rows == 0, "adapter reports: %+v %+v %+v failures=%d", p, s, f, probe.failures)
+	reject(t, ep == nil || es == nil || ef == nil || p.Rows == 0 || s.Rows == 0 || f.Rows == 0, "adapter reports: %+v %+v %+v errors=%v %v %v", p, s, f, ep, es, ef)
 }
