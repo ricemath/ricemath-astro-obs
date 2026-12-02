@@ -281,26 +281,19 @@ pub fn refraction_tan_series<T: Float>(apparent_zenith: T, a: T, b: T) -> Result
 
 /// Refraction `z_true - z_apparent` in radians through a homogeneous spherical shell.
 ///
-/// The shell has index `index`, vacuum above it, and radius to height ratio
-/// `radius_ratio = R/H`. The straight internal ray meets the top with sine
-/// `v = sin(apparent_zenith) * r/(r + 1)`; Snell's law gives the outgoing sine `index * v`.
-/// A single asin evaluates their angular difference without subtracting nearby angles.
+/// With `r = radius_ratio = R/H`, the internal ray reaches the top with sine
+/// `v = sin(apparent_zenith) r/(r+1)`. Evaluate `asin(index v) - asin(v)`
+/// as one asin to avoid cancellation; scale by the index to avoid overflow.
 ///
 /// # Usage
-///
-/// Supply the observed zenith distance in radians, index at least 1, and a positive
-/// finite radius ratio at most `T::MAX / 4`. Curvature reduces refraction relative
-/// to the plane-parallel model. Zenith and index 1 give zero.
+/// Supply radians in `[0, T::FRAC_PI_2]`, index at least 1 and radius ratio
+/// in `(0, T::MAX/4]`, all finite. Zenith and index 1 give zero.
 ///
 /// # Errors
-///
-/// [`Error::InvalidInput`] names the first invalid argument: `"apparent_zenith"`
-/// outside `[0, T::FRAC_PI_2]`, `"index"` below 1, or `"radius_ratio"` outside its
-/// range, including nonfinite inputs. [`Error::NoValue`] means the outgoing sine
-/// exceeds 1 (no ray), or the result is not finite.
+/// [`Error::InvalidInput`] names the first invalid argument; [`Error::NoValue`]
+/// means the outgoing sine exceeds 1 (no ray), or the result is not finite.
 ///
 /// # Examples
-///
 /// ```
 /// use ricemath_astro_obs::refraction::refraction_shell_from_apparent;
 /// let r = refraction_shell_from_apparent(0.5_f64, 1.0003, 800.0).unwrap();
@@ -308,9 +301,8 @@ pub fn refraction_tan_series<T: Float>(apparent_zenith: T, a: T, b: T) -> Result
 /// ```
 ///
 /// # See also
-///
-/// [`refraction_shell_from_true`] inverts this relation; [`refraction_from_apparent`]
-/// is its plane-parallel limit.
+/// [`refraction_shell_from_true`] inverts this; [`refraction_from_apparent`]
+/// gives the plane-parallel limit (larger refraction at the same angle and index).
 pub fn refraction_shell_from_apparent<T: Float>(
     apparent_zenith: T,
     index: T,
@@ -340,25 +332,18 @@ pub fn refraction_shell_from_apparent<T: Float>(
 /// Refraction `z_true - z_apparent` in radians for a homogeneous spherical shell,
 /// starting from the true zenith distance.
 ///
-/// Bisects the increasing relation `z + refraction_shell_from_apparent(z, n, r)`
-/// on `[0, true_zenith]`, with at most 200 halvings. A trial with no outgoing ray
-/// bounds the solution from above. Subtracting the solved apparent angle from the
-/// true angle avoids amplifying its final rounding near the no-ray edge.
+/// Bisects `z + refraction_shell_from_apparent(z, n, r)` on `[0, true_zenith]`
+/// with at most 200 halvings. No-ray trials bound the solution from above.
 ///
 /// # Usage
-///
-/// Supply the true zenith distance in radians in `[0, T::FRAC_PI_2]`, an index
-/// at least 1, and a finite radius ratio in `(0, T::MAX / 4]`. Index 1 and zenith
-/// give zero. Use [`refraction_shell_from_apparent`] for observed angles.
+/// Supply true zenith radians in `[0, T::FRAC_PI_2]`, index at least 1 and
+/// radius ratio in `(0, T::MAX/4]`, all finite. Zenith and index 1 give zero.
 ///
 /// # Errors
-///
-/// [`Error::InvalidInput`] names the first invalid argument: `"true_zenith"`,
-/// `"index"`, or `"radius_ratio"`, including nonfinite inputs. [`Error::NoValue`]
-/// means the final refraction cannot be represented as a finite value.
+/// [`Error::InvalidInput`] names the first invalid argument; [`Error::NoValue`]
+/// means the final refraction is not finite.
 ///
 /// # Examples
-///
 /// ```
 /// use ricemath_astro_obs::refraction::refraction_shell_from_true;
 /// let r = refraction_shell_from_true(0.5_f64, 1.0003, 800.0).unwrap();
@@ -366,9 +351,7 @@ pub fn refraction_shell_from_apparent<T: Float>(
 /// ```
 ///
 /// # See also
-///
-/// [`refraction_shell_from_apparent`] gives the forward relation;
-/// [`refraction_from_true`] is the plane-parallel model.
+/// [`refraction_shell_from_apparent`]; [`refraction_from_true`] (plane-parallel).
 pub fn refraction_shell_from_true<T: Float>(
     true_zenith: T,
     index: T,
