@@ -6,18 +6,20 @@ import "math"
 // InvalidInputError names the first nonfinite m or k, or nonfinite/negative X;
 // NoValueError means a nonfinite result.
 func ObservedMagnitude[T Float](magnitude T, coefficient T, airmass T) (T, error) {
-	if err := checkMagnitude(magnitude, coefficient, airmass); err != nil {
-		return 0, err
-	}
-	return value(magnitude + T(coefficient*airmass))
+	return extinctionValue(checkMagnitude(magnitude, coefficient, airmass), func() T { return magnitude + T(coefficient*airmass) })
 }
 
 // ExtraAtmosphericMagnitude returns m - k X in mag with the units and errors of ObservedMagnitude.
 func ExtraAtmosphericMagnitude[T Float](magnitude T, coefficient T, airmass T) (T, error) {
-	if err := checkMagnitude(magnitude, coefficient, airmass); err != nil {
+	return extinctionValue(checkMagnitude(magnitude, coefficient, airmass), func() T { return magnitude - T(coefficient*airmass) })
+}
+
+// Evaluate only after validation; keep typed rounding inside the supplied formula.
+func extinctionValue[T Float](err error, formula func() T) (T, error) {
+	if err != nil {
 		return 0, err
 	}
-	return value(magnitude - T(coefficient*airmass))
+	return value(formula())
 }
 
 // Validation helpers are pure; return the first error in argument order.
@@ -44,28 +46,19 @@ func checkTau[T Float](name string, v T) error {
 // Transmission returns exp(-opticalDepth*airmass), dimensionless (underflow is zero).
 // InvalidInputError names the first nonfinite/negative input; NoValueError means a nonfinite result.
 func Transmission[T Float](opticalDepth T, airmass T) (T, error) {
-	if err := firstExtinctionError(checkTau("optical_depth", opticalDepth), checkTau("airmass", airmass)); err != nil {
-		return 0, err
-	}
-	return value(exp(-(opticalDepth * airmass)))
+	return extinctionValue(firstExtinctionError(checkTau("optical_depth", opticalDepth), checkTau("airmass", airmass)), func() T { return exp(-(opticalDepth * airmass)) })
 }
 
 // ExtinctionFromOpticalDepth returns 2.5 log10(e) opticalDepth in mag per airmass.
 // Either sign is accepted. InvalidInputError names nonfinite optical_depth; NoValueError means overflow.
 func ExtinctionFromOpticalDepth[T Float](opticalDepth T) (T, error) {
-	if err := checkFinite("optical_depth", opticalDepth); err != nil {
-		return 0, err
-	}
-	return value(T(5) * T(0.5) * T(math.Log10E) * opticalDepth)
+	return extinctionValue(checkFinite("optical_depth", opticalDepth), func() T { return T(5) * T(0.5) * T(math.Log10E) * opticalDepth })
 }
 
 // OpticalDepthFromExtinction returns 0.4 ln(10) coefficient, dimensionless, from mag per airmass.
 // Either sign is accepted. InvalidInputError names nonfinite coefficient; NoValueError means overflow.
 func OpticalDepthFromExtinction[T Float](coefficient T) (T, error) {
-	if err := checkFinite("coefficient", coefficient); err != nil {
-		return 0, err
-	}
-	return value(T(T(2)/T(5)) * T(math.Ln10) * coefficient)
+	return extinctionValue(checkFinite("coefficient", coefficient), func() T { return T(T(2)/T(5)) * T(math.Ln10) * coefficient })
 }
 
 // LangleyFit fits m = intercept + slope X with two-pass centered least squares (m in mag, X dimensionless).
@@ -79,14 +72,14 @@ func LangleyFit[T Float](airmass []T, magnitude []T) (LineFit[T], error) {
 	if len(airmass) < 2 {
 		return LineFit[T]{}, &InvalidInputError{Name: "airmass", Reason: "must contain at least two points"}
 	}
-	for _, x := range airmass {
-		if err := checkFinite("airmass", x); err != nil {
-			return LineFit[T]{}, err
-		}
-	}
-	for _, y := range magnitude {
-		if err := checkFinite("magnitude", y); err != nil {
-			return LineFit[T]{}, err
+	for _, input := range []struct {
+		name   string
+		values []T
+	}{{"airmass", airmass}, {"magnitude", magnitude}} {
+		for _, v := range input.values {
+			if err := checkFinite(input.name, v); err != nil {
+				return LineFit[T]{}, err
+			}
 		}
 	}
 	var sx, sy, n T
@@ -122,20 +115,14 @@ func LangleyFit[T Float](airmass []T, magnitude []T) (LineFit[T], error) {
 // Wavelengths share a unit. InvalidInputError names the first nonfinite/negative tau_ref,
 // nonpositive/nonfinite wavelength or wavelength_ref, or nonfinite exponent; NoValueError means overflow.
 func OpticalDepthPowerLaw[T Float](tauRef T, wavelength T, wavelengthRef T, exponent T) (T, error) {
-	if err := firstExtinctionError(checkTau("tau_ref", tauRef), checkPositive("wavelength", wavelength), checkPositive("wavelength_ref", wavelengthRef), checkFinite("exponent", exponent)); err != nil {
-		return 0, err
-	}
-	return value(tauRef * exp(-(exponent * ln(wavelength/wavelengthRef))))
+	return extinctionValue(firstExtinctionError(checkTau("tau_ref", tauRef), checkPositive("wavelength", wavelength), checkPositive("wavelength_ref", wavelengthRef), checkFinite("exponent", exponent)), func() T { return tauRef * exp(-(exponent * ln(wavelength/wavelengthRef))) })
 }
 
 // AngstromExponent returns ln(tau1/tau2)/ln(wavelength2/wavelength1), dimensionless.
 // Wavelengths share a unit. InvalidInputError names the first nonpositive/nonfinite input
 // in argument order; NoValueError means equal wavelengths or a nonfinite result.
 func AngstromExponent[T Float](tau1 T, wavelength1 T, tau2 T, wavelength2 T) (T, error) {
-	if err := firstExtinctionError(checkPositive("tau_1", tau1), checkPositive("wavelength_1", wavelength1), checkPositive("tau_2", tau2), checkPositive("wavelength_2", wavelength2)); err != nil {
-		return 0, err
-	}
-	return value(ln(tau1/tau2) / ln(wavelength2/wavelength1))
+	return extinctionValue(firstExtinctionError(checkPositive("tau_1", tau1), checkPositive("wavelength_1", wavelength1), checkPositive("tau_2", tau2), checkPositive("wavelength_2", wavelength2)), func() T { return ln(tau1/tau2) / ln(wavelength2/wavelength1) })
 }
 
 // RayleighOpticalDepth returns tauRef (pressure/pressureRef) (wavelengthRef/wavelength)^4, dimensionless.
