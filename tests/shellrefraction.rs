@@ -35,12 +35,6 @@ fn properties<T: Float>() {
     assert!((shell - plane).abs() <= T::from(64) * T::EPSILON * scale);
 }
 
-#[test]
-fn properties_both_types() {
-    properties::<f64>();
-    properties::<f32>();
-}
-
 fn replay<T: Float + core::str::FromStr>(text: &str) {
     let mut lines = text.lines().filter(|line| !line.starts_with('#'));
     assert_eq!(lines.next().unwrap().split_whitespace().count(), 15);
@@ -93,6 +87,8 @@ fn assert_invalid<T: Float>(got: Result<T, ricemath_astro_obs::Error>, want: &st
 
 #[test]
 fn replay_both_types() {
+    properties::<f64>();
+    properties::<f32>();
     replay::<f64>(include_str!("data/shellrefraction.tsv"));
     replay::<f32>(include_str!("data/shellrefraction_f32.tsv"));
 }
@@ -124,19 +120,14 @@ fn validation_order_and_horizon() {
 
 #[test]
 fn extreme_finite_indices_and_radius_ratios() {
-    // Grouping n*r before multiplying sin(z) retains a ray for subnormal shell ratios.
-    let z = 0.5_f64;
-    let r = f64::from_bits(1);
-    let n = f64::MAX;
-    let got = apparent(z, n, r).unwrap();
-    let leading = (n * r) * libm::sin(z);
-    assert!((got - leading).abs() <= 64.0 * f64::EPSILON * leading);
-    let z = 0.5_f32;
-    let r = f32::from_bits(1);
-    let n = f32::MAX;
-    let got = apparent(z, n, r).unwrap();
-    let leading = (n * r) * libm::sinf(z);
-    assert!((got - leading).abs() <= 64.0 * f32::EPSILON * leading);
+    fn subnormal<T: Float>(r: T) {
+        let (z, n) = (T::HALF, T::MAX);
+        let got = apparent(z, n, r).unwrap();
+        let leading = (n * r) * z.sin();
+        assert!((got - leading).abs() <= T::from(64) * T::EPSILON * leading);
+    }
+    subnormal(f64::from_bits(1));
+    subnormal(f32::from_bits(1));
     for r in [f64::from_bits(1), 800.0, f64::MAX / 4.0] {
         let value = true_angle(0.5, f64::MAX, r).unwrap();
         assert!(value.is_finite() && (0.0..=0.5).contains(&value));

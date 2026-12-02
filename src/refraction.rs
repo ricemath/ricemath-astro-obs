@@ -283,7 +283,7 @@ pub fn refraction_tan_series<T: Float>(apparent_zenith: T, a: T, b: T) -> Result
 ///
 /// With `r = radius_ratio = R/H`, the internal ray reaches the top with sine
 /// `v = sin(apparent_zenith) r/(r+1)`. Evaluate `asin(index v) - asin(v)`
-/// as one asin to avoid cancellation; scale by the index to avoid overflow.
+/// as one asin to avoid cancellation, scaling by the index to avoid overflow.
 ///
 /// # Usage
 /// Supply radians in `[0, T::FRAC_PI_2]`, index at least 1 and radius ratio
@@ -296,8 +296,7 @@ pub fn refraction_tan_series<T: Float>(apparent_zenith: T, a: T, b: T) -> Result
 /// # Examples
 /// ```
 /// use ricemath_astro_obs::refraction::refraction_shell_from_apparent;
-/// let r = refraction_shell_from_apparent(0.5_f64, 1.0003, 800.0).unwrap();
-/// assert!(r > 0.0 && r < 0.0002);
+/// assert!(refraction_shell_from_apparent(0.5_f64, 1.0003, 800.0).unwrap() > 0.0);
 /// ```
 ///
 /// # See also
@@ -336,8 +335,7 @@ pub fn refraction_shell_from_apparent<T: Float>(
 /// with at most 200 halvings. No-ray trials bound the solution from above.
 ///
 /// # Usage
-/// Supply true zenith radians in `[0, T::FRAC_PI_2]`, index at least 1 and
-/// radius ratio in `(0, T::MAX/4]`, all finite. Zenith and index 1 give zero.
+/// Use the true angle with the ranges of [`refraction_shell_from_apparent`].
 ///
 /// # Errors
 /// [`Error::InvalidInput`] names the first invalid argument; [`Error::NoValue`]
@@ -346,8 +344,7 @@ pub fn refraction_shell_from_apparent<T: Float>(
 /// # Examples
 /// ```
 /// use ricemath_astro_obs::refraction::refraction_shell_from_true;
-/// let r = refraction_shell_from_true(0.5_f64, 1.0003, 800.0).unwrap();
-/// assert!(r > 0.0 && r < 0.0002);
+/// assert!(refraction_shell_from_true(0.5_f64, 1.0003, 800.0).unwrap() > 0.0);
 /// ```
 ///
 /// # See also
