@@ -323,18 +323,20 @@ pub fn refraction_shell_from_apparent<T: Float>(
 }
 
 fn shell_refraction<T: Float>(zenith: T, index: T, radius_ratio: T) -> Result<T, Error> {
-    let v = zenith.sin() * (radius_ratio / (radius_ratio + T::ONE));
-    if v <= T::ZERO || index <= T::ONE {
+    let s = zenith.sin();
+    let ratio = radius_ratio / (radius_ratio + T::ONE);
+    let v = s * ratio;
+    if s <= T::ZERO || index <= T::ONE {
         return Ok(T::ZERO);
     }
-    let u = index * v;
+    let u = (index * ratio) * s;
     if u > T::ONE {
         return Err(no_value(
             "no ray: the outgoing sine at the shell top is above 1",
         ));
     }
     // Rationalize sin(asin(n v) - asin(v)), then divide by n to avoid overflow.
-    let numer = v * (index - T::ONE) * (T::ONE + T::ONE / index);
+    let numer = ((index - T::ONE) * ratio) * s * (T::ONE + T::ONE / index);
     let denom = sqrt_complement(v) + sqrt_complement(u) / index;
     value((numer / denom).min(T::ONE).asin())
 }
