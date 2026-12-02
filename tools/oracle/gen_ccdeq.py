@@ -7,10 +7,12 @@ import sys
 from functools import partial
 from importlib import import_module
 from pathlib import Path
-from collections.abc import Callable
-from typing import Any, TypeAlias
+from typing import TYPE_CHECKING, Any, TypeAlias
 
 import numpy as np
+
+if TYPE_CHECKING:
+    from collections.abc import Callable
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 gen = import_module("gen_fixtures")
@@ -49,7 +51,8 @@ def generate(dtype: type[np.floating], date: str) -> None:
     typ = gen.Typ(dtype)
     output = Generator(typ)
     for kind in KINDS:
-        names = ["sky_rate", "dark_rate", "read_noise", "digitization_noise", "pixels", "sky_pixels"]
+        names = ["sky_rate", "dark_rate", "read_noise", "digitization_noise",
+                 "pixels", "sky_pixels"]
         names = (["source_rate", *names, "exposure"] if kind == KINDS[0] else
                  ["snr", "source_rate" if kind == KINDS[1] else "exposure", *names])
         positive = {"snr", "exposure", "pixels", "sky_pixels"}
