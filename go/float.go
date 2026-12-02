@@ -51,38 +51,33 @@ func atan[T Float](x T) T     { return T(math.Atan(float64(x))) }
 func atan2[T Float](x, y T) T { return T(math.Atan2(float64(x), float64(y))) }
 func sinh[T Float](x T) T     { return T(math.Sinh(float64(x))) }
 func cosh[T Float](x T) T     { return T(math.Cosh(float64(x))) }
-func checkFinite[T Float](name string, v T) error {
-	if !isFinite(v) {
-		return &InvalidInputError{Name: name, Reason: "must be finite"}
+func invalidUnless(name string, valid bool, reason string) error {
+	if valid {
+		return nil
 	}
-	return nil
+	return &InvalidInputError{Name: name, Reason: reason}
+}
+
+func checkFinite[T Float](name string, v T) error {
+	return invalidUnless(name, isFinite(v), "must be finite")
 }
 
 func checkPositive[T Float](name string, v T) error {
-	if !isFinite(v) || v <= 0 {
-		return &InvalidInputError{Name: name, Reason: "must be finite and greater than 0"}
-	}
-	return nil
+	return invalidUnless(name, isFinite(v) && v > 0, "must be finite and greater than 0")
 }
 
 func checkClosed[T Float](name string, v, lo, hi T, reason string) error {
 	if err := checkFinite(name, v); err != nil {
 		return err
 	}
-	if v < lo || v > hi {
-		return &InvalidInputError{Name: name, Reason: reason}
-	}
-	return nil
+	return invalidUnless(name, v >= lo && v <= hi, reason)
 }
 
 func checkHalfOpen[T Float](name string, v, lo, hi T, reason string) error {
 	if err := checkFinite(name, v); err != nil {
 		return err
 	}
-	if v < lo || v >= hi {
-		return &InvalidInputError{Name: name, Reason: reason}
-	}
-	return nil
+	return invalidUnless(name, v >= lo && v < hi, reason)
 }
 
 func checkRadiusRatio[T Float](v T) error {
