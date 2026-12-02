@@ -1,0 +1,54 @@
+package astroobs
+
+import (
+	"errors"
+	"math"
+	"testing"
+)
+
+func TestRefractionFromTrueDifferentialRefractionAndTanSeriesProperties(t *testing.T) {
+	reject(t, math.Abs(must(RefractionFromTrue(0.5, 1e200))-0.5) > 4*epsilon[float64](), "large index f64")
+	reject(t, abs(must(RefractionFromTrue(float32(0.5), float32(1e20)))-0.5) > 4*epsilon[float32](), "large index f32")
+	for _, z := range []float64{0.1, 0.5, 1, 1.4} {
+		r := must(RefractionFromApparent(z, 1.000293))
+		reject(t, math.Abs(must(RefractionFromTrue(z+r, 1.000293))-r) > 1e-15, "inverse z=%g", z)
+	}
+	for _, f := range []func(float64, float64) (float64, error){RefractionFromApparent[float64], RefractionFromTrue[float64]} {
+		for _, n := range []float64{1, 1.000293, 1.5} {
+			reject(t, math.Float64bits(must(f(0, n))) != 0, "zenith n=%g", n)
+		}
+		for _, z := range []float64{0, 0.1, 1, 1.5, math.Pi / 2} {
+			reject(t, math.Float64bits(must(f(z, 1))) != 0, "unit index z=%g", z)
+		}
+	}
+	previous := 0.0
+	for _, z := range []float64{0.1, 0.2, 0.3, 0.4, 0.5, 0.6, 0.7, 0.8, 0.9, 1, 1.1, 1.2, 1.3, 1.4, 1.5} {
+		r := must(RefractionFromApparent(z, 1.000293))
+		reject(t, r <= previous, "monotonic z=%g", z)
+		previous = r
+	}
+	for _, z := range []float64{0, 0.1, 0.5, 1, 1.4, 1.5} {
+		d := must(DifferentialRefraction(z, 1.000293, 1.0003))
+		diff := must(RefractionFromTrue(z, 1.0003)) - must(RefractionFromTrue(z, 1.000293))
+		swapped := must(DifferentialRefraction(z, 1.0003, 1.000293))
+		reject(t, math.Abs(d-diff) > 1e-17, "difference z=%g: %g %g", z, d, diff)
+		reject(t, (z <= 0 && (d != 0 || swapped != 0)) || (z > 0 && (d <= 0 || swapped >= 0)), "sign z=%g", z)
+	}
+	for _, v := range [][3]float64{{0.1, 0.000283, -3.2e-7}, {0.5, 1, -0.5}, {1, -1, 0.25}, {1.2, 0.000283, 1}, {1.5, 1, 0}} {
+		z, a, b := v[0], v[1], v[2]
+		ab := must(RefractionTanSeries(z, a, b))
+		delta := must(RefractionTanSeries(z, a, 0)) + must(RefractionTanSeries(z, 0, b)) - ab
+		reject(t, math.Abs(delta) > 4*epsilon[float64]()*(1+math.Abs(ab)), "linearity %v", v)
+	}
+	_, err := RefractionFromApparent(1.5, 1.5)
+	reject(t, !errors.Is(err, ErrNoValue), "no ray: %v", err)
+	_, err = RefractionFromApparent(1.5, 0.99)
+	checkInvalid(t, err, "index")
+}
+
+func shellSubnormal[T Float](t *testing.T, r, n T) {
+	t.Helper()
+	got := must(RefractionShellFromApparent(T(0.5), n, r))
+	leading := (n * r) * sin(T(0.5))
+	reject(t, abs(got-leading) > 64*epsilon[T]()*leading, "subnormal %T: %g %g", r, got, leading)
+}
