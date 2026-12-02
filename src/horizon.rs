@@ -246,3 +246,97 @@ pub fn hour_angle_at_zenith_distance<T: Float>(
     }
     value(T::TWO * hav_h.sqrt().asin())
 }
+
+/// Rate of zenith distance per radian of westward hour angle, `dz/dh`.
+///
+/// Differentiates the module's haversine form: `hav_z' / sqrt(hav_z (1 - hav_z))`,
+/// where `hav_z' = cos(lat) cos(dec) sin(h/2) cos(h/2)`.
+///
+/// # Usage
+///
+/// All inputs are radians, with the signs and bounds of [`zenith_distance`].
+/// Multiply by the hour angle rate to obtain a rate per unit time. Positive values
+/// mean increasing zenith distance. The derivative is undefined at the zenith.
+///
+/// # Errors
+///
+/// [`Error::InvalidInput`] names the first invalid argument: `hour_angle` must be
+/// finite; `declination` and `latitude` must be finite in `[-T::FRAC_PI_2, T::FRAC_PI_2]`.
+/// [`Error::NoValue`] means zero zenith distance or a nonfinite result, including
+/// a vanishing denominator at the nadir.
+///
+/// # Examples
+///
+/// ```
+/// use ricemath_astro_obs::horizon::zenith_distance_rate;
+/// assert_eq!(zenith_distance_rate(0.0_f64, 0.0, 0.5).unwrap(), 0.0);
+/// assert!(zenith_distance_rate(0.0_f64, 0.5, 0.5).is_err());
+/// ```
+///
+/// # See also
+///
+/// [`zenith_distance`], [`parallactic_angle_rate`].
+pub fn zenith_distance_rate<T: Float>(
+    hour_angle: T,
+    declination: T,
+    latitude: T,
+) -> Result<T, Error> {
+    check_sky(hour_angle, declination, latitude)?;
+    let cosine_product = latitude.cos() * declination.cos();
+    let half_hour = hour_angle * T::HALF;
+    let sine = half_hour.sin();
+    let hav_z = (haversine(latitude - declination) + cosine_product * sine * sine).min(T::ONE);
+    if is_zero(hav_z) {
+        return Err(no_value("the zenith distance rate is undefined at the zenith"));
+    }
+    value(cosine_product * sine * half_hour.cos() / (hav_z * (T::ONE - hav_z)).sqrt())
+}
+
+/// Rate of parallactic angle per radian of westward hour angle, `dq/dh`.
+///
+/// Differentiates the module's `atan2(y, x)` as `(x y' - y x') / (x^2 + y^2)`,
+/// with `y' = cos(h) cos(lat)` and `x' = 2 cos(lat) sin(dec) sin(h/2) cos(h/2)`.
+///
+/// # Usage
+///
+/// All inputs are radians, with the signs and bounds of [`parallactic_angle`].
+/// Multiply by the hour angle rate for alt-az field rotation per unit time.
+/// This is the local derivative of the continuous angle, including across its
+/// `atan2` branch cut; it is undefined when the direction components both vanish.
+///
+/// # Errors
+///
+/// [`Error::InvalidInput`] names the first invalid argument: `hour_angle` must be
+/// finite; `declination` and `latitude` must be finite in `[-T::FRAC_PI_2, T::FRAC_PI_2]`.
+/// [`Error::NoValue`] means both `atan2` arguments are zero or the result is nonfinite.
+///
+/// # Examples
+///
+/// ```
+/// use ricemath_astro_obs::horizon::parallactic_angle_rate;
+/// assert!(parallactic_angle_rate(0.0_f64, 0.0, 0.5).unwrap() > 0.0);
+/// assert!(parallactic_angle_rate(0.0_f64, 0.5, 0.5).is_err());
+/// ```
+///
+/// # See also
+///
+/// [`parallactic_angle`], [`zenith_distance_rate`].
+pub fn parallactic_angle_rate<T: Float>(
+    hour_angle: T,
+    declination: T,
+    latitude: T,
+) -> Result<T, Error> {
+    check_sky(hour_angle, declination, latitude)?;
+    let cos_lat = latitude.cos();
+    let half_hour = hour_angle * T::HALF;
+    let sine = half_hour.sin();
+    let factor = T::TWO * cos_lat * declination.sin();
+    let y = hour_angle.sin() * cos_lat;
+    let x = (latitude - declination).sin() + factor * sine * sine;
+    if is_zero(x) && is_zero(y) {
+        return Err(no_value("the parallactic angle rate has no direction"));
+    }
+    let dy = hour_angle.cos() * cos_lat;
+    let dx = factor * sine * half_hour.cos();
+    value((x * dy - y * dx) / (x * x + y * y))
+}
