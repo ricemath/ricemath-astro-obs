@@ -47,6 +47,7 @@ func horizonRateReplay[T Float](t *testing.T) {
 		t.Fatal(err)
 	}
 	reports := map[string]*replayReport{}
+	noValues := map[string]int{}
 	for _, row := range table.Rows {
 		name := row[table.Col("function")]
 		if reports[name] == nil {
@@ -67,6 +68,9 @@ func horizonRateReplay[T Float](t *testing.T) {
 			t.Fatalf("unknown function %s", name)
 		}
 		y, e := f(a[0], a[1], a[2])
+		if errors.Is(e, ErrNoValue) {
+			noValues[name]++
+		}
 		for _, failure := range checkReplayRow(table, row, float64(y), e, float64(epsilon[T]()), name, r) {
 			t.Error(failure)
 		}
@@ -82,7 +86,7 @@ func horizonRateReplay[T Float](t *testing.T) {
 	for name, r := range reports {
 		t.Logf("%s %T: %+v", name, T(0), *r)
 		total += r.Rows
-		reject(t, r.Rows-r.ErrorRows < 29 || r.ErrorRows < 16, "rate counts: %+v", *r)
+		reject(t, r.Rows != 46 || r.Rows-r.ErrorRows < 29 || r.ErrorRows-noValues[name] < 14 || noValues[name] < 2, "rate counts: %+v", *r)
 	}
 	reject(t, total != 92 || len(reports) != 2, "rate rows=%d functions=%d", total, len(reports))
 }
@@ -180,8 +184,10 @@ func TestParallacticAngleRateValidationOrderAndExtremes(t *testing.T) {
 			reject(t, !errors.Is(err, ErrNoValue), "singular rate: %v", err)
 		}
 	}
-	_, err := HourAngleAtZenithDistance(0.1, -0.5, 0.5)
+	_, err := HourAngleAtZenithDistance(0.1, -1.2, 0.6981)
 	reject(t, !errors.Is(err, ErrNoValue), "unreachable zenith: %v", err)
-	_, err = ZenithDistance(0.3, 0.5, 2.0)
-	assertFluxInput(t, err, "latitude")
+	for _, f := range []func(float64, float64, float64) (float64, error){ZenithDistance[float64], ParallacticAngle[float64], HourAngleAtZenithDistance[float64]} {
+		_, err = f(0.3, 0.5, 1.6)
+		assertFluxInput(t, err, "latitude")
+	}
 }
