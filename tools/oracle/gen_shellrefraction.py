@@ -70,8 +70,7 @@ def mirror(name: str, args: list[float], dtype: type) -> float:
         denominator = np.sqrt((one - v) * (one + v)) + np.sqrt((one - u) * (one + u)) / n
         return float(np.arcsin(min(one, numerator / denominator)))
 
-    forward = lambda trial: mirror(NAMES[0], [trial, n, r], dtype)
-    return float(dtype(z - inverse(forward, z)))
+    return float(dtype(z - inverse(lambda trial: mirror(NAMES[0], [trial, n, r], dtype), z)))
 
 
 def cases(dtype: type) -> list:
