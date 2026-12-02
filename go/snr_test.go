@@ -137,11 +137,7 @@ func TestSignalToNoiseCcdExposureTimeCcdLimitingSourceRateCcdProperties(t *testi
 func ccdProperties[T Float](t *testing.T) {
 	t.Helper()
 	s, b, d, r, n, exposure, q := T(100), T(20), T(1)/100, T(5), T(25), T(300), T(10)
-	maxValue := math.MaxFloat64
-	if is32[T]() {
-		maxValue = math.MaxFloat32
-	}
-	maxT := T(maxValue)
+	maxT := largestFloat[T]()
 	actual := []T{
 		must(SignalToNoiseCcd(s, b, d, r, 0, n, maxT, exposure)),
 		must(ExposureTimeCcd(q, s, b, d, r, 0, n, maxT)),
