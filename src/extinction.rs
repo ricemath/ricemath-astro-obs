@@ -32,7 +32,7 @@
 //! below the smallest normal value of the type are left out of the fixtures (`transmission`
 //! of a large `tau X` underflows to 0).
 
-use crate::error::{check_closed, check_finite, invalid, no_value, value};
+use crate::error::{check_closed, check_finite, check_positive, invalid, no_value, value};
 use crate::{Error, Float, LineFit};
 
 /// Observed magnitude `m + k X` for a finite magnitude and coefficient, and finite
@@ -286,4 +286,131 @@ pub fn langley_fit<T: Float>(airmass: &[T], magnitude: &[T]) -> Result<LineFit<T
 /// Checks a scalar airmass before evaluating an extinction relation.
 fn check_airmass<T: Float>(airmass: T) -> Result<(), Error> {
     check_closed("airmass", airmass, T::ZERO, T::MAX, "must be at least 0")
+}
+
+/// Checks an optical depth: finite and at least 0.
+fn check_tau<T: Float>(name: &'static str, tau: T) -> Result<(), Error> {
+    check_closed(name, tau, T::ZERO, T::MAX, "must be at least 0")
+}
+
+/// Optical depth by wavelength, `tau = tau_ref (lambda / lambda_ref)^(-alpha)`, for a power-law
+/// (aerosol) extinction.
+///
+/// # Usage
+///
+/// Use to scale an optical depth `tau_ref` measured at `wavelength_ref` to `wavelength`.
+/// `wavelength` and `wavelength_ref` use one unit and must be finite and above 0. `exponent`
+/// (the Angstrom exponent, dimensionless) is finite and may have either sign.
+/// `tau_ref` is finite and at least 0. The method is `tau_ref exp(-(alpha ln(lambda / lambda_ref)))`.
+/// Use [`rayleigh_optical_depth`] for molecular scattering.
+///
+/// # Errors
+///
+/// Returns [`Error::InvalidInput`] for `tau_ref` not finite or below 0, `wavelength` or
+/// `wavelength_ref` not finite or not above 0, or `exponent` not finite, checked in that order.
+/// Returns [`Error::NoValue`] if the result is not finite.
+///
+/// # Examples
+///
+/// ```
+/// use ricemath_astro_obs::extinction::optical_depth_power_law;
+/// assert_eq!(optical_depth_power_law(0.25_f64, 0.55, 0.55, 1.3), Ok(0.25));
+/// ```
+///
+/// # See also
+///
+/// [`angstrom_exponent`]: the inverse, find the exponent from two depths;
+/// [`rayleigh_optical_depth`]: the fixed exponent 4 with pressure.
+pub fn optical_depth_power_law<T: Float>(
+    tau_ref: T,
+    wavelength: T,
+    wavelength_ref: T,
+    exponent: T,
+) -> Result<T, Error> {
+    check_tau("tau_ref", tau_ref)?;
+    check_positive("wavelength", wavelength)?;
+    check_positive("wavelength_ref", wavelength_ref)?;
+    check_finite("exponent", exponent)?;
+    value(tau_ref * (-(exponent * (wavelength / wavelength_ref).ln())).exp())
+}
+
+/// Angstrom exponent `alpha = ln(tau_1 / tau_2) / ln(lambda_2 / lambda_1)` from two optical
+/// depths at two wavelengths.
+///
+/// # Usage
+///
+/// Use to find the power-law exponent of aerosol extinction from two measured optical depths.
+/// `tau_1` and `tau_2` are finite and above 0. `wavelength_1` and `wavelength_2` use one unit
+/// and are finite and above 0. The result is dimensionless and may have either sign.
+/// Equal wavelengths have no exponent. Use [`optical_depth_power_law`] to apply the result.
+///
+/// # Errors
+///
+/// Returns [`Error::InvalidInput`] for a depth or wavelength that is not finite or not above 0,
+/// checked in argument order. Returns [`Error::NoValue`] for equal wavelengths or a result
+/// that is not finite.
+///
+/// # Examples
+///
+/// ```
+/// use ricemath_astro_obs::extinction::angstrom_exponent;
+/// assert_eq!(angstrom_exponent(1.0_f64, 1.0, 0.5, 2.0), Ok(1.0));
+/// ```
+///
+/// # See also
+///
+/// [`optical_depth_power_law`]: the forward relation; [`rayleigh_optical_depth`]: exponent 4.
+pub fn angstrom_exponent<T: Float>(
+    tau_1: T,
+    wavelength_1: T,
+    tau_2: T,
+    wavelength_2: T,
+) -> Result<T, Error> {
+    check_positive("tau_1", tau_1)?;
+    check_positive("wavelength_1", wavelength_1)?;
+    check_positive("tau_2", tau_2)?;
+    check_positive("wavelength_2", wavelength_2)?;
+    value((tau_1 / tau_2).ln() / (wavelength_2 / wavelength_1).ln())
+}
+
+/// Rayleigh optical depth `tau_ref (p / p_ref) (lambda_ref / lambda)^4`.
+///
+/// # Usage
+///
+/// Use for molecular scattering scaled from `tau_ref` at `wavelength_ref` and `pressure_ref`
+/// to `wavelength` and `pressure`. Wavelengths use one unit and pressures use one unit.
+/// `tau_ref` is finite and at least 0; wavelengths and `pressure_ref` are finite and above 0;
+/// `pressure` is finite and at least 0. Zero pressure gives zero depth.
+/// Use [`optical_depth_power_law`] for aerosols.
+///
+/// # Errors
+///
+/// Returns [`Error::InvalidInput`] for an argument outside these rules, checked in argument
+/// order. Returns [`Error::NoValue`] if the result is not finite.
+///
+/// # Examples
+///
+/// ```
+/// use ricemath_astro_obs::extinction::rayleigh_optical_depth;
+/// assert_eq!(rayleigh_optical_depth(0.1_f64, 0.5, 1.0, 900.0, 900.0), Ok(1.6));
+/// ```
+///
+/// # See also
+///
+/// [`optical_depth_power_law`]: the same law with a free exponent;
+/// [`transmission`]: the flux fraction for an optical depth.
+pub fn rayleigh_optical_depth<T: Float>(
+    tau_ref: T,
+    wavelength: T,
+    wavelength_ref: T,
+    pressure: T,
+    pressure_ref: T,
+) -> Result<T, Error> {
+    check_tau("tau_ref", tau_ref)?;
+    check_positive("wavelength", wavelength)?;
+    check_positive("wavelength_ref", wavelength_ref)?;
+    check_tau("pressure", pressure)?;
+    check_positive("pressure_ref", pressure_ref)?;
+    let r = wavelength_ref / wavelength;
+    value((tau_ref * (pressure / pressure_ref)) * ((r * r) * (r * r)))
 }
