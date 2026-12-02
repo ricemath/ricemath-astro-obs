@@ -7,3 +7,5 @@ Tightened wavelength replay checks to exact per-function row, error-row and rout
 Rust, no_std, documentation, fixture integrity and C checks passed so far. Go lint and cross-build checks remain in the gate.
 Gate stopped on formatting in the tightened replay-count table; applied gofumpt and goimports. Restarting the required gate.
 Formatted replay checks passed. Gate then hit staticcheck cache writes outside the sandbox; rerunning with XDG_CACHE_HOME in /tmp.
+Verified the new tests fail to compile without the two implementation files (undefined AirmassExponential). Gate reached Go static analysis with the writable cache.
+Go staticcheck/golangci-lint reported zero issues; all Go race tests passed. Final cross builds are running.
