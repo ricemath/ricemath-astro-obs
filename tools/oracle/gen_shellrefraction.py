@@ -64,17 +64,13 @@ def mirror(name: str, args: list[float], dtype: type) -> float:
     one, half = dtype(1), dtype(0.5)
 
     if name == NAMES[0]:
-        sine = dtype(np.sin(z))
-        ratio = dtype(r / dtype(r + one))
-        v = dtype(sine * ratio)
-        u = dtype(dtype(n * ratio) * sine)
+        sine, ratio = np.sin(z), r / (r + one)
+        v, u = sine * ratio, (n * ratio) * sine
         if u > one:
             return math.inf
-        numerator = dtype(dtype(dtype(dtype(n - one) * ratio) * sine)
-                          * dtype(one + dtype(one / n)))
-        denominator = dtype(np.sqrt(dtype((one - v) * (one + v)))
-                            + dtype(np.sqrt(dtype((one - u) * (one + u))) / n))
-        return float(dtype(np.arcsin(min(one, dtype(numerator / denominator)))))
+        numerator = ((n - one) * ratio) * sine * (one + one / n)
+        denominator = np.sqrt((one - v) * (one + v)) + np.sqrt((one - u) * (one + u)) / n
+        return float(np.arcsin(min(one, numerator / denominator)))
 
     lo, hi = dtype(0), z
     for _ in range(200):
@@ -103,16 +99,23 @@ def cases(dtype: type) -> list:
                 msg = "nonmonotone true zenith grid"
                 raise ValueError(msg)
     for name in NAMES:
-        for position, bads in enumerate(((-1.0, 2.0, math.nan, math.inf),
-                                         (0.9, math.nan, math.inf),
-                                         (0.0, -1.0, math.nan, math.inf, 1e38))):
-            for bad in bads:
+        for position, rule in enumerate(("zen", "index", "ratio")):
+            for bad in gen.BAD[rule] + [math.inf, 1e38]:
                 args = [0.5, 1.0003, 800.0]
                 args[position] = bad
                 rows.append((name, args))
         rows.extend((name, a) for a in ([0.5, 1.0, 800.0], [1e-8, 1.0003, 800.0]))
     rows.append((NAMES[0], [1.5, 1.3, 800.0]))
     return rows
+
+
+class Generator(gen.Gen):
+    """Reuse the standard row pipeline with the independent shell vector route."""
+
+    @staticmethod
+    def x_values(fn, a):
+        """Compute route X without the library under test."""
+        return {"-": vector_value(fn.name, *a)}
 
 
 def generate(dtype: type, date: str) -> str:
@@ -131,29 +134,21 @@ def generate(dtype: type, date: str) -> str:
         "# |y - x| <= k eps scale + |x - o|; errors name first invalid argument",
         "\t".join(gen.COLUMNS),
     ]
-    output = gen.Gen(typ)
+    output = Generator(typ)
     for name, raw in cases(dtype):
-        args = [float(dtype(a)) for a in raw]
         labels = ("apparent_zenith" if name == NAMES[0] else "true_zenith", "index", "radius_ratio")
         fn = gen.Fn(name, list(zip(labels, ("zen", "index", "ratio"), strict=True)),
                     ["-"], partial(oracle, name), None, 32, [], [])
-        bad = output.first_bad(fn, args)
-        error, tail = f"InvalidInput:{bad}" if bad else "-", ()
-        if error == "-":
-            a = [mp.mpf(v) for v in args]
-            try:
-                o = oracle(name, *a)
-            except gen.fm.NoValueError:
-                error = "NoValue"
-            else:
-                scale = output.scales(fn, a, {"-": o})["-"]
-                if abs(mp.mpf(mirror(name, args, dtype)) - o) > 32 * mp.mpf(2) ** -bits * scale:
-                    msg = f"typed mirror exceeds fixed bound: {name} {args}"
-                    raise ValueError(msg)
-                x = vector_value(name, *args)
-                keep = math.isfinite(x) and abs(mp.mpf(x) - o) <= mp.mpf("1e-9") * scale
-                tail = (o, scale, 32, x if keep else None)
-        output.row(fn, "-", args, error, tail)
+        output.case(fn, raw)
+        row = output.rows[-1]
+        if row[10] == "-":
+            o, scale = mp.mpf(row[11]), mp.mpf(row[12])
+            args = [typ.r(a) for a in raw]
+            if abs(mp.mpf(mirror(name, args, dtype)) - o) > 32 * mp.mpf(2) ** -bits * scale:
+                msg = f"typed mirror exceeds fixed bound: {name} {args}"
+                raise ValueError(msg)
+            if row[14] != "-" and abs(mp.mpf(row[14]) - o) > mp.mpf("1e-9") * scale:
+                row[14] = "-"
     content.extend("\t".join(row) for row in output.rows)
     return "\n".join(content) + "\n"
 
