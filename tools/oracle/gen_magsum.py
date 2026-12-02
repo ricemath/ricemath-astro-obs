@@ -19,6 +19,7 @@ import numpy as np
 HERE = pathlib.Path(__file__).resolve().parent
 sys.path.insert(0, str(HERE))
 fm = importlib.import_module("formulas")
+gen = importlib.import_module("gen_fixtures")
 mp = fm.mp
 ROOT = HERE.parent.parent
 NAMES = ("magnitude_total", "surface_brightness", "apparent_magnitude", "magnitude_error_from_snr")
@@ -83,27 +84,19 @@ if __name__ == "__main__":
                     if not args or not all(math.isfinite(a) for a in args):
                         error = "InvalidInput:magnitudes"
                 else:
-                    labels = {
-                        NAMES[1]: ["magnitude", "pixel_area"],
-                        NAMES[2]: ["absolute", "distance_pc"],
-                        NAMES[3]: ["snr"],
-                    }[name]
+                    labels = {NAMES[1]: ["magnitude", "pixel_area"],
+                              NAMES[2]: ["absolute", "distance_pc"], NAMES[3]: ["snr"]}[name]
                     for label, a in zip(labels, args, strict=True):
-                        positive = label in {"pixel_area", "distance_pc", "snr"}
-                        if not math.isfinite(a) or (positive and a <= 0):
+                        rule = "finite" if label in {"magnitude", "absolute"} else "gt0"
+                        if not gen.Typ(dtype).ok(rule, a):
                             error = f"InvalidInput:{label}"
                             break
                 tail = ["-"] * 4
                 if error == "-":
                     a = [mp.mpf(v) for v in args]
                     o = oracle(name, a)
-                    scale = abs(o)
-                    h = mp.mpf("1e-25")
-                    for i, v in enumerate(a):
-                        if v:
-                            plus, minus = a.copy(), a.copy()
-                            plus[i], minus[i] = v * (1 + h), v * (1 - h)
-                            scale += abs((oracle(name, plus) - oracle(name, minus)) / (2 * h))
+                    fn = gen.Fn(name, [], ["-"], lambda *v: oracle(name, list(v)), None, 32, [], [])
+                    scale = gen.Gen(gen.Typ(dtype)).scales(fn, a, {"-": o})["-"]
                     x_args = np.asarray(args, dtype=np.float64)
                     with np.errstate(over="ignore", divide="ignore", invalid="ignore"):
                         if name == NAMES[0]:

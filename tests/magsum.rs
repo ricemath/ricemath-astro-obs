@@ -10,9 +10,7 @@ use ricemath_astro_obs::{Error, Float};
 fn check_values<T: Float>(got: T, cells: [&str; 4], line: &str) -> bool {
     let [o, scale, k, x] = cells;
     let got = got.to_f64();
-    let o: f64 = o.parse().unwrap();
-    let scale: f64 = scale.parse().unwrap();
-    let k: f64 = k.parse().unwrap();
+    let [o, scale, k] = [o, scale, k].map(|v| v.parse::<f64>().unwrap());
     assert!(got.is_finite() && o.is_finite() && scale >= 0.0);
     let bound = k * T::EPSILON.to_f64() * scale;
     if scale.to_bits() == 0 {
@@ -22,10 +20,7 @@ fn check_values<T: Float>(got: T, cells: [&str; 4], line: &str) -> bool {
     }
     if x != "-" {
         let x: f64 = x.parse().unwrap();
-        assert!(
-            (got - x).abs() <= bound + (x - o).abs(),
-            "{line}: got {got}"
-        );
+        assert!((got - x).abs() <= bound + (x - o).abs(), "{line}");
         return true;
     }
     false
@@ -34,9 +29,8 @@ fn check_values<T: Float>(got: T, cells: [&str; 4], line: &str) -> bool {
 fn properties<T: Float>() {
     let g = T::from(5) * T::HALF;
     for m in [0, 5, 12, 300]
-        .map(T::from)
         .into_iter()
-        .flat_map(|m| [-m, m])
+        .flat_map(|m| [-T::from(m), T::from(m)])
     {
         assert_eq!(bits(magnitude_total(&[m]).unwrap()), bits(m));
         for n in [m - T::from(40), m, m + T::from(40)] {
@@ -81,13 +75,10 @@ fn replay<T: Float + FromStr>(text: &str) {
     let mut counts = [(0, 0, 0); 4];
     for line in lines {
         let fields: Vec<_> = line.split('\t').collect();
-        let (inputs, outputs) = fields.split_at(10);
-        let [name, variant, arguments @ ..] = inputs else {
+        let [name, variant, arguments @ .., error, o, scale, k, x] = fields.as_slice() else {
             panic!("bad row: {line}")
         };
-        let [error, o, scale, k, x] = outputs else {
-            panic!("bad row: {line}")
-        };
+        assert_eq!(arguments.len(), 8, "{line}");
         assert_eq!(*variant, "-");
         let args: Vec<T> = arguments
             .iter()
@@ -163,14 +154,13 @@ fn extremes_and_validation_order() {
     for input in [[-f64::MAX, f64::MAX], [f64::MAX, -f64::MAX]] {
         assert_eq!(bits(magnitude_total(&input).unwrap()), bits(-f64::MAX));
     }
-    assert!(matches!(
+    let errors = [
         magnitude_error_from_snr(f64::from_bits(1)),
-        Err(Error::NoValue { .. })
-    ));
-    assert!(matches!(
-        magnitude_error_from_snr(f32::from_bits(1)),
-        Err(Error::NoValue { .. })
-    ));
+        magnitude_error_from_snr(f32::from_bits(1)).map(f64::from),
+    ];
+    for error in errors {
+        assert!(matches!(error, Err(Error::NoValue { .. })));
+    }
     assert!(magnitude_error_from_snr(f64::MAX).unwrap() > 0.0);
     assert!(magnitude_error_from_snr(f32::MAX).unwrap() > 0.0);
 }
