@@ -13,11 +13,12 @@ numpy float64. Results below the smallest normal value of the type are left out.
 from __future__ import annotations
 
 import argparse
+import functools
 import importlib
 import pathlib
 import sys
 
-import mpmath as mp
+import mpmath as mp  # type: ignore[import-not-found]
 import numpy as np
 
 HERE = pathlib.Path(__file__).resolve().parent
@@ -56,7 +57,7 @@ def x_value(name: str, a: list[float]) -> float:
         return float(v[0] * (v[3] / v[4]) * (v[2] / v[1]) ** 4)
 
 
-def build() -> list[gf.Fn]:
+def build() -> list:
     """Return the three functions with their cases."""
     tau = ("tau_ref", "ge0")
     lam = ("wavelength", "gt0")
@@ -135,7 +136,7 @@ def main() -> None:
     date = ap.parse_args().date
     fns = build()
     DATA.mkdir(parents=True, exist_ok=True)
-    fm.x_value = x_value
+    setattr(fm, "x_value", x_value)  # noqa: B010
     for typ, name in ((gf.Typ(np.float64), "wavelaw.tsv"), (gf.Typ(np.float32), "wavelaw_f32.tsv")):
         g = gf.Gen(typ)
         with mp.workdps(gf.DPS):
