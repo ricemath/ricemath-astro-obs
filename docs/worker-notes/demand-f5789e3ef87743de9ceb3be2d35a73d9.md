@@ -6,3 +6,4 @@ Confirmed all C exports exist. Added part 3 bit-replay/error/POD tests first and
 Added all 60 Perl exports with POD and the shared array-input marshalling path. Scoped the existing part 2 coverage assertion to its original function set; running the full Perl suite now.
 Focused Perl suite verified all numeric and error cases; corrected whitespace handling in four usage-message regex assertions. Next: full project gate and lint.
 All 4,956 focused Perl assertions passed in about two seconds. Adjusted test filehandle lifetime for perlcritic; the full gate is running.
+Perl lint is clean and focused tests pass. Gate has passed format, clippy and lint checks and is building/running the workspace tests; no C export changes were needed.
