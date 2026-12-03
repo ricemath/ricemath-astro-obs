@@ -5,3 +5,4 @@ The checkout index is empty, so CodeGraph returned no source; I am reading the n
 All three named sites discard Close errors with blank assignments. No matching suppression or baseline entry remains, so the baseline needs no edit; I will replace each discarded error with explicit handling.
 Errcheck with check-blank enabled reproduced exactly three failures. The documentation and inventory readers now report Close errors; fixture Read closes after parsing and preserves an earlier parse error. Public signatures and arithmetic are unchanged.
 Strict errcheck now reports zero issues and the main Go package tests pass. The initial all-package run could not link cgo because the C static library has not been built; the gate builds it before Go checks.
+The gate has passed fixture integrity, spec consistency, Rust formatting, clippy, and lint checks with zero baseline exceptions. Only the three named Go files and this required note have changed; gate validation continues.
