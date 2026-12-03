@@ -75,95 +75,49 @@ release library is used. See the repository C API documentation for input domain
 
 =head2 airmass_plane_parallel, airmass_plane_parallel_f32
 
-    airmass_plane_parallel($zenith)
-
 =head2 airmass_spherical, airmass_spherical_f32
-
-    airmass_spherical($zenith, $radius_ratio)
 
 =head2 airmass_exponential, airmass_exponential_f32
 
-    airmass_exponential($zenith, $radius_ratio)
-
 =head2 observed_magnitude, observed_magnitude_f32
-
-    observed_magnitude($magnitude, $coefficient, $airmass)
 
 =head2 extra_atmospheric_magnitude, extra_atmospheric_magnitude_f32
 
-    extra_atmospheric_magnitude($magnitude, $coefficient, $airmass)
-
 =head2 transmission, transmission_f32
-
-    transmission($optical_depth, $airmass)
 
 =head2 extinction_from_optical_depth, extinction_from_optical_depth_f32
 
-    extinction_from_optical_depth($optical_depth)
-
 =head2 optical_depth_from_extinction, optical_depth_from_extinction_f32
-
-    optical_depth_from_extinction($coefficient)
 
 =head2 langley_fit, langley_fit_f32
 
-    langley_fit($airmass, $magnitude)
-
 =head2 optical_depth_power_law, optical_depth_power_law_f32
-
-    optical_depth_power_law($tau_ref, $wavelength, $wavelength_ref, $exponent)
 
 =head2 angstrom_exponent, angstrom_exponent_f32
 
-    angstrom_exponent($tau_1, $wavelength_1, $tau_2, $wavelength_2)
-
 =head2 rayleigh_optical_depth, rayleigh_optical_depth_f32
-
-    rayleigh_optical_depth($tau_ref, $wavelength, $wavelength_ref, $pressure, $pressure_ref)
 
 =head2 ab_magnitude, ab_magnitude_f32
 
-    ab_magnitude($flux_density)
-
 =head2 flux_density_from_ab, flux_density_from_ab_f32
-
-    flux_density_from_ab($magnitude)
 
 =head2 st_magnitude, st_magnitude_f32
 
-    st_magnitude($flux_density)
-
 =head2 flux_density_from_st, flux_density_from_st_f32
-
-    flux_density_from_st($magnitude)
 
 =head2 flux_nu_from_lambda, flux_nu_from_lambda_f32
 
-    flux_nu_from_lambda($flux_density, $wavelength)
-
 =head2 flux_lambda_from_nu, flux_lambda_from_nu_f32
-
-    flux_lambda_from_nu($flux_density, $wavelength)
 
 =head2 zenith_distance, zenith_distance_f32
 
-    zenith_distance($hour_angle, $declination, $latitude)
-
 =head2 parallactic_angle, parallactic_angle_f32
-
-    parallactic_angle($hour_angle, $declination, $latitude)
 
 =head2 hour_angle_at_zenith_distance, hour_angle_at_zenith_distance_f32
 
-    hour_angle_at_zenith_distance($zenith, $declination, $latitude)
-
 =head2 zenith_distance_rate, zenith_distance_rate_f32
 
-    zenith_distance_rate($hour_angle, $declination, $latitude)
-
 =head2 parallactic_angle_rate, parallactic_angle_rate_f32
-
-    parallactic_angle_rate($hour_angle, $declination, $latitude)
 
 Scalar functions return a number. C<langley_fit> takes two array references
 and returns a hash reference with C<slope> and C<intercept>.
