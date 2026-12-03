@@ -9,3 +9,4 @@ The gate has passed fixture integrity, spec consistency, Rust formatting, clippy
 Workspace tests, C fixture replay, wasm native bit checks, doctests, and the generated validation report comparison have passed. The gate is now checking no_std and the remaining bindings.
 The gate passed no_std tests, microcontroller builds, C smoke checks, public C symbol checks, and documented C examples. Go build, vet, and formatting checks passed; full Go lint and race tests are next.
 The gate stopped because staticcheck tried writing its cache outside the writable sandbox. I will rerun with XDG_CACHE_HOME under /tmp; this changes only the command environment, not repository configuration.
+The rerun has reached Go lint again with a writable cache; all preceding checks remain green. No code changes were required after focused tests.
