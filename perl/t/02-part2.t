@@ -2,7 +2,7 @@ package main;
 use strict;
 use warnings;
 use Test2::V0;
-use Carp qw(croak);
+use Carp                     qw(croak);
 use Math::RiceMath::AstroObs qw(airmass_plane_parallel);
 {
     local $ENV{RICEMATH_ASTRO_OBS_LIB} = '/nonexistent/astroobs-library';
