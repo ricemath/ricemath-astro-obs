@@ -12,3 +12,4 @@ Added part 2 regression tests first: explicit coverage of all 30 functions, both
 Added the 30 Python functions and stubs, array handling, nine C export pairs, generated header, C smoke checks, and Python gate steps. Focused Rust-bit replay is running.
 Focused checks passed: 276 Python tests in 1.22 seconds; configured Ruff lint and format checks passed. Full gate is running.
 Kept part 1 replay limited to its original 23 names; part 2 independently checks every added function and lane. Updated only the affected export-count assertion in WebAssembly tests.
+Workspace Rust tests, doctests, and no_std host tests passed. The gate continues through documentation and cross-language checks.
