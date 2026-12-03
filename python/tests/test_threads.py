@@ -1,0 +1,48 @@
+"""Compare concurrent native calls with serial calls on every replay argument."""
+
+from concurrent.futures import ThreadPoolExecutor
+from time import monotonic
+
+import ricemath_astro_obs as package
+from test_replay import FUNCTIONS, NAMES, Row, bits_of, read_rows
+
+
+def outcome(row: Row) -> tuple[object, ...]:
+    """Return result bits or error identity without sharing output storage."""
+    entry = FUNCTIONS[row.name]
+    args = list(row.args)
+    for position in entry.integers:
+        args[position] = int(args[position])
+    if row.name == "langley_fit":
+        length = int(args[0])
+        arguments = (args[1 : 1 + length], args[1 + length :])
+    elif row.name == "magnitude_total":
+        arguments = (args,)
+    else:
+        arguments = tuple(args)
+    function = entry.f32 if row.lane == "f32" else entry.f64
+    try:
+        result = function(*arguments)
+    except package.AstroObsError as error:
+        return type(error), error.status, error.name
+    values = (result.slope, result.intercept) if isinstance(result, package.LineFit) else (result,)
+    return tuple(bits_of(value) for value in values)
+
+
+def test_threads_equal_serial_bits_and_errors() -> None:
+    """Given eight threads, when every row runs four times, then serial outcomes match."""
+    started = monotonic()
+    rows, count = read_rows()
+    assert len(rows) == count > 0
+    assert {(row.name, row.lane) for row in rows} == {
+        (name, lane) for name in NAMES for lane in ("f64", "f32")
+    }
+    serial = [outcome(row) for row in rows]
+    assert any(row.status == 0 for row in rows)
+    assert any(row.status != 0 for row in rows)
+    # The C library has no state. Each call makes its own detail struct, and
+    # ctypes.CDLL releases the Python lock during the native call.
+    with ThreadPoolExecutor(max_workers=8) as pool:
+        concurrent = list(pool.map(outcome, rows * 4))
+    assert concurrent == serial * 4
+    assert monotonic() - started < 20, "thread replay must finish within 20 seconds"
