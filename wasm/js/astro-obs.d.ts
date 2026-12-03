@@ -33,7 +33,6 @@ export interface Functions {
   hourAngleAtZenithDistance(zenith: number, declination: number, latitude: number): number;
   observedMagnitude(magnitude: number, coefficient: number, airmass: number): number;
   extraAtmosphericMagnitude(magnitude: number, coefficient: number, airmass: number): number;
-  transmission(opticalDepth: number, airmass: number): number;
   extinctionFromOpticalDepth(opticalDepth: number): number;
   opticalDepthFromExtinction(coefficient: number): number;
   magnitudeFromFluxRatio(ratio: number): number;
