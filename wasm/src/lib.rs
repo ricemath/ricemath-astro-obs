@@ -621,6 +621,7 @@ mod tests {
     fn function_names_count_matches_the_c_exports() {
         let source = include_str!("../../capi/src/lib.rs");
         let c_exports = source.lines().filter(|l| l.starts_with("scalar! {") || l.starts_with("fit! {")).count();
-        assert_eq!((c_exports, c_exports + 14), (39, FUNCTION_NAMES.len()));
+        // The C library has 5 exports added for the Python binding that this module does not wrap.
+        assert_eq!((c_exports, c_exports - 5 + 14), (44, FUNCTION_NAMES.len()));
     }
 }
