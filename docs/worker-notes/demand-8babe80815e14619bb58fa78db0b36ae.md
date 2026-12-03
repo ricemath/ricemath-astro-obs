@@ -10,3 +10,4 @@ Workspace tests, C fixture replay, wasm native bit checks, doctests, and the gen
 The gate passed no_std tests, microcontroller builds, C smoke checks, public C symbol checks, and documented C examples. Go build, vet, and formatting checks passed; full Go lint and race tests are next.
 The gate stopped because staticcheck tried writing its cache outside the writable sandbox. I will rerun with XDG_CACHE_HOME under /tmp; this changes only the command environment, not repository configuration.
 The rerun has reached Go lint again with a writable cache; all preceding checks remain green. No code changes were required after focused tests.
+- 2026-12-03T16:28:35Z launcher: no commit for 60 s; 270 s elapsed. Files changed so far: docs/worker-notes/demand-8babe80815e14619bb58fa78db0b36ae.md, go/docs_test.go, go/internal/fixture/fixture.go, go/snr_test.go.
