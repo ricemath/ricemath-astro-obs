@@ -2,3 +2,5 @@ I will compare the existing lint standard with the requested v1 rules and preser
 I will fix only verified gaps, keep the exception baseline accurate, and leave fixtures and Cargo.lock unchanged.
 I will run focused checker tests and the declared tools/gate.sh gate, recording results here.
 The requested standard is already present; the checker and its mutation self-test pass with three Python baseline pairs and zero source suppression markers. The full gate is running to verify all acceptance criteria before deciding whether any fix is needed.
+Found one acceptance gap: JavaScript lint silently skipped an empty source set. Added Rust regression tests; the empty-source test failed before the fix. The gate now prints the skip reason and checks Node availability once.
+All three focused Rust tests now pass (0.21 s total), and the checker still reports three exceptions. The initial gate had already read tools/gate.sh when it was edited and stopped on a shifted shell offset; restarting the gate with the final script.
