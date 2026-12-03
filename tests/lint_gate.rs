@@ -78,7 +78,7 @@ checker = runpy.run_path(str(root / 'tools/lint/check_lints.py'))['check_ruff']
 files = ['tools/oracle/ignored.py', 'tests/hidden.py']
 paths = [root / name for name in [*files, 'examples/other.py', 'tools/data.txt']]
 expected = ['/ruff', 'check', '--config', 'tools/lint/ruff.toml', '--output-format',
-            'json', *files]
+            'json', '--', *files]
 with patch.dict(checker.__globals__, walk=lambda _: paths):
     with patch('shutil.which', return_value='/trusted/ruff'):
         with patch('subprocess.run') as run:
