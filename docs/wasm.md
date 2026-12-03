@@ -133,6 +133,40 @@ try {
 }
 ```
 
+## Build
+
+The target is an owner step: `rustup target add wasm32-unknown-unknown`. Then run:
+
+```sh
+cargo build --offline --locked --release --target wasm32-unknown-unknown -p ricemath-astro-obs-wasm
+```
+
+The output is `target/wasm32-unknown-unknown/release/ricemath_astro_obs_wasm.wasm`.
+
+## Use from Node
+
+Import `load` from `wasm/js/astro-obs.js`, read the `.wasm` file and pass its bytes to `load`.
+Then call the members of `f64` or `f32`, as in the JavaScript wrapper section and in the example below.
+
+## Rules
+
+- Use one module instance per thread; an instance has one argument list and one result list.
+- The module has no imports: `WebAssembly.Module.imports` gives `[]`.
+- The `f32` calls round each argument to f32 and widen the result to f64.
+- An argument count above 16,777,216 values is refused.
+- A panic is a `WebAssembly.RuntimeError`; the instance is not used after it.
+- The package `@ricemath/astro-obs` is private and is not published.
+
+## Example
+
+`wasm/js/example.mjs <module>` prints version, four typical results and one error.
+`tools/gate.sh` runs it and compares its output with the block below.
+
+<!-- expected output of wasm/js/example.mjs -->
+```text
+PLACEHOLDER
+```
+
 ## Validation
 
 Native unit tests in `wasm/src/lib.rs` compare each numbered call with the direct core
