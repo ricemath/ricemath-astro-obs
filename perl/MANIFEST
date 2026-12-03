@@ -4,3 +4,6 @@ lib/Math/RiceMath/AstroObs.pm
 Makefile.PL
 MANIFEST
 t/00-dist.t
+lib/Math/RiceMath/AstroObs/FFI.pm
+lib/Math/RiceMath/AstroObs/Error.pm
+t/02-part2.t
