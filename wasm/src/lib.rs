@@ -5,7 +5,10 @@
 use core::cell::RefCell;
 use core::ffi::{CStr, c_char};
 
-use ricemath_astro_obs::{Error, Float, airmass, chapman, extinction, fluxdensity, horizon};
+use ricemath_astro_obs::{
+    Error, Float, airmass, chapman, extinction, fluxdensity, horizon, magnitude, platescale,
+    refraction, snr,
+};
 use ricemath_astro_obs_capi::{RmAstroobsErrorDetail, fault_of};
 
 pub use ricemath_astro_obs_capi::Fault as CoreFault;
@@ -194,6 +197,42 @@ pub fn call<T: Lane>(function: u32, args: &[f64], out: &mut Vec<f64>) -> Result<
         41 => scalar::<T, 5>(args, out, &["tau_ref", "wavelength", "wavelength_ref", "pressure", "pressure_ref", "out"], |[t, w, r, p, q]| extinction::rayleigh_optical_depth(t, w, r, p, q)),
         42 => scalar::<T, 3>(args, out, &["hour_angle", "declination", "latitude", "out"], |[h, d, l]| horizon::zenith_distance_rate(h, d, l)),
         43 => scalar::<T, 3>(args, out, &["hour_angle", "declination", "latitude", "out"], |[h, d, l]| horizon::parallactic_angle_rate(h, d, l)),
+        15 => scalar::<T, 1>(args, out, &["ratio", "out"], |[ratio]| magnitude::magnitude_from_flux_ratio(ratio)),
+        16 => scalar::<T, 1>(args, out, &["magnitude_difference", "out"], |[magnitude_difference]| magnitude::flux_ratio_from_magnitude(magnitude_difference)),
+        17 => scalar::<T, 2>(args, out, &["magnitude_1", "magnitude_2", "out"], |[magnitude_1, magnitude_2]| magnitude::magnitude_sum(magnitude_1, magnitude_2)),
+        18 => scalar::<T, 1>(args, out, &["distance_pc", "out"], |[distance_pc]| magnitude::distance_modulus(distance_pc)),
+        19 => scalar::<T, 1>(args, out, &["modulus", "out"], |[modulus]| magnitude::distance_from_modulus(modulus)),
+        20 => scalar::<T, 2>(args, out, &["magnitude", "distance_pc", "out"], |[magnitude, distance_pc]| magnitude::absolute_magnitude(magnitude, distance_pc)),
+        21 => scalar::<T, 2>(args, out, &["surface_brightness", "pixel_area", "out"], |[surface_brightness, pixel_area]| magnitude::magnitude_per_pixel(surface_brightness, pixel_area)),
+        22 => scalar::<T, 2>(args, out, &["magnitude", "zero_point", "out"], |[magnitude, zero_point]| magnitude::count_rate(magnitude, zero_point)),
+        44 => {
+            let magnitudes: Vec<T> = args.iter().copied().map(T::from_f64).collect();
+            let value = magnitude::magnitude_total(&magnitudes)
+                .map_err(|e| Fault::Core(fault_of(&e, &["magnitudes", "out"])))?;
+            out.push(value.to_f64());
+            Ok(())
+        },
+        45 => scalar::<T, 2>(args, out, &["magnitude", "pixel_area", "out"], |[magnitude, pixel_area]| magnitude::surface_brightness(magnitude, pixel_area)),
+        46 => scalar::<T, 2>(args, out, &["absolute", "distance_pc", "out"], |[absolute, distance_pc]| magnitude::apparent_magnitude(absolute, distance_pc)),
+        47 => scalar::<T, 1>(args, out, &["snr", "out"], |[snr]| magnitude::magnitude_error_from_snr(snr)),
+        29 => scalar::<T, 1>(args, out, &["focal_length", "out"], |[focal_length]| platescale::plate_scale(focal_length)),
+        30 => scalar::<T, 2>(args, out, &["size", "focal_length", "out"], |[size, focal_length]| platescale::angular_size(size, focal_length)),
+        31 => scalar::<T, 2>(args, out, &["angle", "focal_length", "out"], |[angle, focal_length]| platescale::size_from_angle(angle, focal_length)),
+        32 => scalar::<T, 2>(args, out, &["offset", "focal_length", "out"], |[offset, focal_length]| platescale::focal_plane_angle(offset, focal_length)),
+        33 => scalar::<T, 2>(args, out, &["angle", "focal_length", "out"], |[angle, focal_length]| platescale::focal_plane_offset(angle, focal_length)),
+        34 => scalar::<T, 2>(args, out, &["wavelength", "aperture", "out"], |[wavelength, aperture]| platescale::diffraction_limit(wavelength, aperture)),
+        3 => scalar::<T, 2>(args, out, &["apparent_zenith", "index", "out"], |[apparent_zenith, index]| refraction::refraction_from_apparent(apparent_zenith, index)),
+        4 => scalar::<T, 2>(args, out, &["true_zenith", "index", "out"], |[true_zenith, index]| refraction::refraction_from_true(true_zenith, index)),
+        5 => scalar::<T, 3>(args, out, &["true_zenith", "index_1", "index_2", "out"], |[true_zenith, index_1, index_2]| refraction::differential_refraction(true_zenith, index_1, index_2)),
+        6 => scalar::<T, 3>(args, out, &["apparent_zenith", "a", "b", "out"], |[apparent_zenith, a, b]| refraction::refraction_tan_series(apparent_zenith, a, b)),
+        48 => scalar::<T, 3>(args, out, &["apparent_zenith", "index", "radius_ratio", "out"], |[apparent_zenith, index, radius_ratio]| refraction::refraction_shell_from_apparent(apparent_zenith, index, radius_ratio)),
+        49 => scalar::<T, 3>(args, out, &["true_zenith", "index", "radius_ratio", "out"], |[true_zenith, index, radius_ratio]| refraction::refraction_shell_from_true(true_zenith, index, radius_ratio)),
+        35 => scalar::<T, 6>(args, out, &["source_rate", "sky_rate", "dark_rate", "read_noise", "pixels", "exposure", "out"], |[source_rate, sky_rate, dark_rate, read_noise, pixels, exposure]| snr::signal_to_noise(source_rate, sky_rate, dark_rate, read_noise, pixels, exposure)),
+        36 => scalar::<T, 6>(args, out, &["snr", "source_rate", "sky_rate", "dark_rate", "read_noise", "pixels", "out"], |[snr, source_rate, sky_rate, dark_rate, read_noise, pixels]| snr::exposure_time(snr, source_rate, sky_rate, dark_rate, read_noise, pixels)),
+        37 => scalar::<T, 6>(args, out, &["snr", "exposure", "sky_rate", "dark_rate", "read_noise", "pixels", "out"], |[snr, exposure, sky_rate, dark_rate, read_noise, pixels]| snr::limiting_source_rate(snr, exposure, sky_rate, dark_rate, read_noise, pixels)),
+        50 => scalar::<T, 8>(args, out, &["source_rate", "sky_rate", "dark_rate", "read_noise", "digitization_noise", "pixels", "sky_pixels", "exposure", "out"], |[source_rate, sky_rate, dark_rate, read_noise, digitization_noise, pixels, sky_pixels, exposure]| snr::signal_to_noise_ccd(source_rate, sky_rate, dark_rate, read_noise, digitization_noise, pixels, sky_pixels, exposure)),
+        51 => scalar::<T, 8>(args, out, &["snr", "source_rate", "sky_rate", "dark_rate", "read_noise", "digitization_noise", "pixels", "sky_pixels", "out"], |[snr, source_rate, sky_rate, dark_rate, read_noise, digitization_noise, pixels, sky_pixels]| snr::exposure_time_ccd(snr, source_rate, sky_rate, dark_rate, read_noise, digitization_noise, pixels, sky_pixels)),
+        52 => scalar::<T, 8>(args, out, &["snr", "exposure", "sky_rate", "dark_rate", "read_noise", "digitization_noise", "pixels", "sky_pixels", "out"], |[snr, exposure, sky_rate, dark_rate, read_noise, digitization_noise, pixels, sky_pixels]| snr::limiting_source_rate_ccd(snr, exposure, sky_rate, dark_rate, read_noise, digitization_noise, pixels, sky_pixels)),
         _ => Err(Fault::BadCall("unknown or not yet added function number")),
     }
 }
@@ -473,9 +512,11 @@ mod tests {
                 });
                 assert_eq!(run(0), 0);
                 assert_eq!(rm_astroobs_wasm_result_len(), 1);
-                STATE.with(|cell| cell.borrow_mut().args.clear());
-                assert_eq!(run(function), RM_ASTROOBS_WASM_BAD_CALL);
-                assert_eq!(rm_astroobs_wasm_result_len(), 0);
+                for count in [0, 9] {
+                    STATE.with(|cell| cell.borrow_mut().args = vec![0.0; count]);
+                    assert_eq!(run(function), RM_ASTROOBS_WASM_BAD_CALL);
+                    assert_eq!(rm_astroobs_wasm_result_len(), 0);
+                }
             }
         }
     }
