@@ -6,3 +6,4 @@ All three named sites discard Close errors with blank assignments. No matching s
 Errcheck with check-blank enabled reproduced exactly three failures. The documentation and inventory readers now report Close errors; fixture Read closes after parsing and preserves an earlier parse error. Public signatures and arithmetic are unchanged.
 Strict errcheck now reports zero issues and the main Go package tests pass. The initial all-package run could not link cgo because the C static library has not been built; the gate builds it before Go checks.
 The gate has passed fixture integrity, spec consistency, Rust formatting, clippy, and lint checks with zero baseline exceptions. Only the three named Go files and this required note have changed; gate validation continues.
+Workspace tests, C fixture replay, wasm native bit checks, doctests, and the generated validation report comparison have passed. The gate is now checking no_std and the remaining bindings.
