@@ -540,14 +540,22 @@ def s_exposure_time(*args: mpf) -> mpf:
     return bisect(lambda t: o_signal_to_noise(src, sky, dark, rn, n, t) - q, lo, hi)
 
 
-def o_limiting_source_rate(q: mpf, t: mpf, sky: mpf, dark: mpf, rn: mpf, n: mpf) -> mpf:
-    """Route O: S = (q^2 + sqrt(q^4 + 4 q^2 N)) / (2 t), N the noise variance without the source."""
+def o_limiting_source_rate(*args: mpf) -> mpf:
+    """Route O: S = (q^2 + sqrt(q^4 + 4 q^2 N)) / (2 t), N the noise variance without the source.
+
+    The args are q, t, sky, dark, rn, n.
+    """
+    q, t, sky, dark, rn, n = args
     v = noise_sum(sky, dark, rn, n, t)
     return (q * q + mp.sqrt(q**4 + 4 * q * q * v)) / (2 * t)
 
 
-def s_limiting_source_rate(q: mpf, t: mpf, sky: mpf, dark: mpf, rn: mpf, n: mpf) -> mpf:
-    """Route S: the root of signal_to_noise(S) = q by bisection on a doubling bracket."""
+def s_limiting_source_rate(*args: mpf) -> mpf:
+    """Route S: the root of signal_to_noise(S) = q by bisection on a doubling bracket.
+
+    The args are q, t, sky, dark, rn, n.
+    """
+    q, t, sky, dark, rn, n = args
     hi = mpf(1)
     while o_signal_to_noise(hi, sky, dark, rn, n, t) < q:
         hi *= 2

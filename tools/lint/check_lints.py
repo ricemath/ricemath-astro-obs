@@ -277,7 +277,7 @@ def check_ruff(root: Path, fault: list[str]) -> int:
     if not files:
         return len(listed)
     run = subprocess.run(
-        [ruff, "check", "--config", "tools/lint/ruff.toml", "--output-format", "json", *files],
+        ["ruff", "check", "--config", "tools/lint/ruff.toml", "--output-format", "json", "."],
         cwd=root,
         capture_output=True,
         text=True,
@@ -288,6 +288,7 @@ def check_ruff(root: Path, fault: list[str]) -> int:
             (Path(item["filename"]).resolve().relative_to(root.resolve()).as_posix(), item["code"])
             for item in json.loads(run.stdout)
         }
+        found = {pair for pair in found if pair[0].split("/")[0] in {"tools", "tests"}}
     except (ValueError, KeyError, TypeError):
         fault.append(f"check_lints: {rel}: ruff gave no JSON: {run.stderr.strip()}")
         return len(listed)
