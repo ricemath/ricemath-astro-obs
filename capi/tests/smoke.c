@@ -80,6 +80,11 @@ static void check(int ok, const char *text)
     OK(T, S, zenith_distance, (T) 0.3, (T) 0.5, (T) 0.7); \
     OK(T, S, parallactic_angle, (T) 0.3, (T) 0.5, (T) 0.7); \
     OK(T, S, hour_angle_at_zenith_distance, (T) 0.3, (T) 0.5, (T) 0.7); \
+    OK(T, S, optical_depth_power_law, (T) 0.2, (T) 700.0, (T) 500.0, (T) 1.3); \
+    OK(T, S, angstrom_exponent, (T) 0.2, (T) 500.0, (T) 0.1, (T) 700.0); \
+    OK(T, S, rayleigh_optical_depth, (T) 0.1, (T) 400.0, (T) 500.0, (T) 90000.0, (T) 101325.0); \
+    OK(T, S, zenith_distance_rate, (T) 0.3, (T) 0.5, (T) 0.7); \
+    OK(T, S, parallactic_angle_rate, (T) 0.3, (T) 0.5, (T) 0.7); \
 }
 
 #define SCALAR_ERRORS(T, S) { \

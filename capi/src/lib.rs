@@ -341,6 +341,11 @@ macro_rules! fit {
 }
 
 fit! { "magnitudes per airmass and magnitudes.", rm_astroobs_langley_fit, rm_astroobs_langley_fit_f32, extinction::langley_fit, airmass, airmass_len, magnitude, magnitude_len }
+scalar! { "dimensionless.", rm_astroobs_optical_depth_power_law, rm_astroobs_optical_depth_power_law_f32, extinction::optical_depth_power_law, tau_ref, wavelength, wavelength_ref, exponent }
+scalar! { "dimensionless.", rm_astroobs_angstrom_exponent, rm_astroobs_angstrom_exponent_f32, extinction::angstrom_exponent, tau_1, wavelength_1, tau_2, wavelength_2 }
+scalar! { "dimensionless.", rm_astroobs_rayleigh_optical_depth, rm_astroobs_rayleigh_optical_depth_f32, extinction::rayleigh_optical_depth, tau_ref, wavelength, wavelength_ref, pressure, pressure_ref }
+scalar! { "radians per radian of hour angle.", rm_astroobs_zenith_distance_rate, rm_astroobs_zenith_distance_rate_f32, horizon::zenith_distance_rate, hour_angle, declination, latitude }
+scalar! { "radians per radian of hour angle.", rm_astroobs_parallactic_angle_rate, rm_astroobs_parallactic_angle_rate_f32, horizon::parallactic_angle_rate, hour_angle, declination, latitude }
 
 /// Kind of a status code: its low byte.
 #[unsafe(no_mangle)]
