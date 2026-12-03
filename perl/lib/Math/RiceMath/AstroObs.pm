@@ -66,10 +66,9 @@ Math::RiceMath::AstroObs - observational astronomy formulas over the ricemath C 
 
 =head1 DESCRIPTION
 
-Functions are optional exports. Angles are radians. Each C<_f32> twin rounds
-inputs and results to single precision. Other functions use double precision.
-Set RICEMATH_ASTRO_OBS_LIB to a shared library path; otherwise the repository
-release library is used. See the repository C API documentation for input domains.
+Functions are optional exports; angles are radians. C<_f32> twins use single
+precision; others use double precision. RICEMATH_ASTRO_OBS_LIB selects the shared
+library; otherwise the repository release library is used. See the C API input domains.
 
 =head1 FUNCTIONS
 
