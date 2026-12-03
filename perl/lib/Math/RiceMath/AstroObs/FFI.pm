@@ -28,11 +28,11 @@ use Math::RiceMath::AstroObs::Error;
     record_layout_1(qw(float slope float intercept));
 }
 my $ffi;
+my $root = dirname( File::Spec->rel2abs(__FILE__) );
+$root = dirname($root) for 1 .. 5;
 
 sub instance {
     return $ffi if $ffi;
-    my $root = dirname( File::Spec->rel2abs(__FILE__) );
-    $root = dirname($root) for 1 .. 5;
     my $suffix = $^O eq 'darwin' ? 'dylib' : 'so';
     my $fallback
         = File::Spec->catfile( $root, 'target', 'release', "libricemath_astro_obs_capi.$suffix" );

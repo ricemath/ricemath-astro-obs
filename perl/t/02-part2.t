@@ -20,16 +20,49 @@ for my $case (
     [ zenith_distance     => [ 0, 2, 0 ], "declination",   513 ],
     )
 {
-    my ( $name, $args, $field, $status ) = @{$case};
-    my $error = dies { Math::RiceMath::AstroObs->can($name)->( @{$args} ) };
-    isa_ok( $error, ["Math::RiceMath::AstroObs::Error::InvalidInput"] );
-    is( $error->field,     $field,               "$name field" );
-    is( $error->status,    $status,              "$name status" );
-    is( $error->kind,      1,                    "$name kind" );
-    is( $error->kind_name, "invalid_input",      "$name kind name" );
-    is( $error->position,  ( $status >> 8 ) - 1, "$name position" );
-    ok( length( $error->reason ), "$name reason" );
-    is( $error->expected, undef, "$name unset number" );
+    for my $suffix ( q{}, '_f32' ) {
+        my ( $name, $args, $field, $status ) = @{$case};
+        $name .= $suffix;
+        my $error = dies { Math::RiceMath::AstroObs->can($name)->( @{$args} ) };
+        isa_ok( $error, ["Math::RiceMath::AstroObs::Error::InvalidInput"] );
+        is( $error->field,     $field,               "$name field" );
+        is( $error->status,    $status,              "$name status" );
+        is( $error->kind,      1,                    "$name kind" );
+        is( $error->kind_name, "invalid_input",      "$name kind name" );
+        is( $error->position,  ( $status >> 8 ) - 1, "$name position" );
+        ok( length( $error->reason ), "$name reason" );
+        unlike( $error->reason, qr/\x00/xms, "$name reason has no padding" );
+        is( $error->set,      0,     "$name numeric fields unset" );
+        is( $error->expected, undef, "$name unset number" );
+    }
+}
+
+my $saved = dies { Math::RiceMath::AstroObs::parallactic_angle( 0, 0, 0 ) };
+isa_ok( $saved, ['Math::RiceMath::AstroObs::Error::NoValue'] );
+is( $saved->position, undef, 'NoValue has no argument position' );
+airmass_plane_parallel(0);
+is( $saved->kind_name, 'no_value', 'later success does not overwrite saved error' );
+for my $kind ( 1 .. 5 ) {
+    my $detail = Math::RiceMath::AstroObs::FFI::Detail->new(
+        code           => $kind,
+        set            => 31,
+        expected       => 7,
+        found          => 3,
+        index          => 2,
+        expected_value => 1.5,
+        found_value    => 2.5
+    );
+    my $error = Math::RiceMath::AstroObs::Error->from_detail($detail);
+    isa_ok(
+        $error,
+        [   'Math::RiceMath::AstroObs::Error::'
+                . (qw(InvalidInput NoValue NullPointer Panic UnknownError))[ $kind - 1 ]
+        ]
+    );
+    is( [ map { $error->$_() } qw(expected found index expected_value found_value) ],
+        [ 7, 3, 2, 1.5, 2.5 ],
+        'all set numeric fields retain their values'
+    );
 }
 
 # Reference bits come from one native Rust core run, the gate fixture_results example.
