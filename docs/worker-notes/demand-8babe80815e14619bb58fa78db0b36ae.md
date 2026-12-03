@@ -3,3 +3,5 @@ I will handle errors without changing arithmetic, fixture bytes, or public signa
 I will run focused Go checks and the declared project gate, then record results here.
 The checkout index is empty, so CodeGraph returned no source; I am reading the named files directly. The Rust lint baseline is already empty.
 All three named sites discard Close errors with blank assignments. No matching suppression or baseline entry remains, so the baseline needs no edit; I will replace each discarded error with explicit handling.
+Errcheck with check-blank enabled reproduced exactly three failures. The documentation and inventory readers now report Close errors; fixture Read closes after parsing and preserves an earlier parse error. Public signatures and arithmetic are unchanged.
+Strict errcheck now reports zero issues and the main Go package tests pass. The initial all-package run could not link cgo because the C static library has not been built; the gate builds it before Go checks.
