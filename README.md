@@ -143,6 +143,7 @@ See [docs/wasm.md](docs/wasm.md) for the build and a Node example.
 
 The `ricemath_astro_obs` package uses ctypes to call the C library with f64 and f32 results.
 It is not published; see [docs/python.md](docs/python.md) for setup and a checked example.
+The Perl binding uses FFI::Platypus to call the C library; see [docs/perl.md](docs/perl.md).
 
 ## Citations and licence
 
