@@ -7,3 +7,4 @@ Focused shell/error and Chapman helper tests pass; checking exact analytic norma
 Analytic normalization is not bit-exact even in the original quadrature; measuring mutation effects before choosing a defensible test.
 Two convergence mutations change unit-integral rounding beyond two epsilons; testing the remaining threshold mutation against generated oracle rounding.
 The initial mutation run confirmed the five Chapman arithmetic survivors; stopped it to start validation of the completed regressions within the session budget.
+All nine new tests pass; documented ten regression kills and one equivalent guard mutation. Gate started; repeat mutation run is waiting for the prior output lock.
