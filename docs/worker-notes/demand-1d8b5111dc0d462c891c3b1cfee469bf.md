@@ -11,3 +11,4 @@ Gate retry uses writable caches. Source changes remain limited to Python part 2 
 - 2026-12-03T13:35:41Z launcher: no commit for 60 s; 362 s elapsed. Files changed so far: docs/worker-notes/demand-1d8b5111dc0d462c891c3b1cfee469bf.md, python/tests/test_part2.py.
 Writable-cache retry passed Go staticcheck and golangci-lint (0 issues); Go race tests now running.
 Go race tests and benchmarks passed; gate running cross builds before WebAssembly, Perl and final Python checks.
+Cross builds still running without reported failure; waiting for the required full gate result.
