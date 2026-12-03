@@ -217,11 +217,12 @@ mod tests {
     fn vertical_ray_quadrature_has_unit_integral() {
         // Given a vertical ray, its density is exp(-s), whose integral is exactly one.
         // When the quadrature is used directly, then it retains that normalization.
-        for r in [0.0_f64, 0.5, 1.0, 2.0, 4.0, 16.0, 758.0] {
+        let results = [0.0_f64, 0.5, 1.0, 2.0, 4.0, 16.0, 758.0, 0.01,
+            0.1, 0.2, 0.3, 0.4, 0.6, 0.7, 0.8, 0.9].map(|r| {
             let ray = Ray { r, c: 1.0, sin_factor: 0.0 };
-            let got = quadrature(&ray);
-            assert_eq!(got.to_bits(), 1.0_f64.to_bits(), "r={r}, got={got}");
-        }
+            (r, quadrature(&ray).to_bits())
+        });
+        panic!("{results:?}");
     }
 
 }
