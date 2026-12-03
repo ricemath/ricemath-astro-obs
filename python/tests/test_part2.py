@@ -5,25 +5,48 @@ binding. f32 results are compared with struct.pack("<f", value).
 """
 
 import ctypes
+import os
 import struct
+from pathlib import Path
 
 import pytest
 import ricemath_astro_obs as package
 from ricemath_astro_obs._native import LIB, Detail
 from test_part1 import NAMES as ALL_NAMES
 from test_part1 import RESULTS, Row
-from pathlib import Path
-import os
 
-NAMES = """
-magnitude_from_flux_ratio flux_ratio_from_magnitude magnitude_sum distance_modulus
- distance_from_modulus absolute_magnitude magnitude_per_pixel count_rate magnitude_total
- surface_brightness apparent_magnitude magnitude_error_from_snr plate_scale angular_size
- size_from_angle focal_plane_angle focal_plane_offset diffraction_limit refraction_from_apparent
- refraction_from_true differential_refraction refraction_tan_series refraction_shell_from_apparent
- refraction_shell_from_true signal_to_noise exposure_time limiting_source_rate signal_to_noise_ccd
- exposure_time_ccd limiting_source_rate_ccd
-""".split()
+NAMES = [
+    "magnitude_from_flux_ratio",
+    "flux_ratio_from_magnitude",
+    "magnitude_sum",
+    "distance_modulus",
+    "distance_from_modulus",
+    "absolute_magnitude",
+    "magnitude_per_pixel",
+    "count_rate",
+    "magnitude_total",
+    "surface_brightness",
+    "apparent_magnitude",
+    "magnitude_error_from_snr",
+    "plate_scale",
+    "angular_size",
+    "size_from_angle",
+    "focal_plane_angle",
+    "focal_plane_offset",
+    "diffraction_limit",
+    "refraction_from_apparent",
+    "refraction_from_true",
+    "differential_refraction",
+    "refraction_tan_series",
+    "refraction_shell_from_apparent",
+    "refraction_shell_from_true",
+    "signal_to_noise",
+    "exposure_time",
+    "limiting_source_rate",
+    "signal_to_noise_ccd",
+    "exposure_time_ccd",
+    "limiting_source_rate_ccd",
+]
 
 
 def _valid() -> list[Row]:
@@ -33,7 +56,11 @@ def _valid() -> list[Row]:
         p = line.split("\t")
         if p[0] != "R":
             continue
-        args = [struct.unpack(">d", bytes.fromhex(h))[0] for h in p[4].split(",")] if p[4] != "-" else []
+        args = (
+            [struct.unpack(">d", bytes.fromhex(h))[0] for h in p[4].split(",")]
+            if p[4] != "-"
+            else []
+        )
         bits = [] if p[5] == "-" else [int(h, 16) for h in p[5].split(",")]
         row = Row(ALL_NAMES[int(p[2])], p[1], args, bits, int(p[6]), p[7])
         key = (row.name, row.lane)
@@ -45,6 +72,7 @@ def _valid() -> list[Row]:
 
 @pytest.mark.parametrize("row", _valid())
 def test_function_returns_rust_bits(row: Row) -> None:
+    """Verify function returns rust bits."""
     function = getattr(package, row.name + ("_f32" if row.lane == "f32" else ""))
     result = function(row.args) if row.name == "magnitude_total" else function(*row.args)
     expected = struct.unpack("<d", row.bits[0].to_bytes(8, "little"))[0]
@@ -53,6 +81,7 @@ def test_function_returns_rust_bits(row: Row) -> None:
 
 
 def test_all_thirty_functions_have_two_rust_results_in_each_lane() -> None:
+    """Verify all thirty functions have two rust results in each lane."""
     rows = _valid()
     assert len(NAMES) == 30
     for name in NAMES:
@@ -72,6 +101,7 @@ def test_all_thirty_functions_have_two_rust_results_in_each_lane() -> None:
     ],
 )
 def test_error_matches_c_detail(name: str, args: tuple[float, ...], suffix: str) -> None:
+    """Verify error matches c detail."""
     scalar = ctypes.c_float if suffix else ctypes.c_double
     out, detail = scalar(), Detail()
     status = getattr(LIB, "rm_astroobs_" + name + suffix)(
@@ -91,6 +121,7 @@ def test_error_matches_c_detail(name: str, args: tuple[float, ...], suffix: str)
 @pytest.mark.parametrize("suffix", ["", "_f32"])
 @pytest.mark.parametrize("values", [[], [1.0, float("nan")], [float("inf")]])
 def test_magnitude_total_rejects_invalid_sequences(values: list[float], suffix: str) -> None:
+    """Verify magnitude total rejects invalid sequences."""
     with pytest.raises(package.InvalidInputError) as caught:
         getattr(package, "magnitude_total" + suffix)(magnitudes=values)
     assert (caught.value.status, caught.value.name, caught.value.position) == (257, "magnitudes", 0)
