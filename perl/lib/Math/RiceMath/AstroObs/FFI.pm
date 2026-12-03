@@ -4,30 +4,37 @@ use warnings;
 use Carp           qw(croak);
 use File::Basename qw(dirname);
 use File::Spec     ();
-use FFI::Platypus 2.00;
 use Math::RiceMath::AstroObs::Error;
-{
-    ## no critic (Modules::ProhibitMultiplePackages) -- C layouts remain internal to the loader.
-    package Math::RiceMath::AstroObs::FFI::Detail;
-    use FFI::Platypus::Record;
-    record_layout_1(
-        qw(sint32 code uint32 set uint64 expected uint64 found uint64 index
-            double expected_value double found_value string(32) field string(128) reason)
-    );
-}
-{
-    ## no critic (Modules::ProhibitMultiplePackages) -- C layouts remain internal to the loader.
-    package Math::RiceMath::AstroObs::FFI::Line64;
-    use FFI::Platypus::Record;
-    record_layout_1(qw(double slope double intercept));
-}
-{
-    ## no critic (Modules::ProhibitMultiplePackages) -- C layouts remain internal to the loader.
-    package Math::RiceMath::AstroObs::FFI::Line32;
-    use FFI::Platypus::Record;
-    record_layout_1(qw(float slope float intercept));
-}
 my $ffi;
+my $records_ready;
+
+# FFI::Platypus loads on first use, so this file compiles where it is absent.
+sub _define_records {
+    return if $records_ready;
+    require FFI::Platypus;
+    FFI::Platypus->VERSION('2.00');
+    require FFI::Platypus::Record;
+    {
+        ## no critic (Modules::ProhibitMultiplePackages) -- C layouts remain internal to the loader.
+        package Math::RiceMath::AstroObs::FFI::Detail;
+        FFI::Platypus::Record::record_layout_1(
+            qw(sint32 code uint32 set uint64 expected uint64 found uint64 index
+                double expected_value double found_value string(32) field string(128) reason)
+        );
+    }
+    {
+        ## no critic (Modules::ProhibitMultiplePackages) -- C layouts remain internal to the loader.
+        package Math::RiceMath::AstroObs::FFI::Line64;
+        FFI::Platypus::Record::record_layout_1(qw(double slope double intercept));
+    }
+    {
+        ## no critic (Modules::ProhibitMultiplePackages) -- C layouts remain internal to the loader.
+        package Math::RiceMath::AstroObs::FFI::Line32;
+        FFI::Platypus::Record::record_layout_1(qw(float slope float intercept));
+    }
+    $records_ready = 1;
+    return;
+}
 my $root = dirname( File::Spec->rel2abs(__FILE__) );
 $root = dirname($root) for 1 .. 5;
 
@@ -44,6 +51,7 @@ sub instance {
                 . ( defined $override ? $override : '(unset)' )
                 . "; repository path $fallback" );
     }
+    _define_records();
     my $candidate = FFI::Platypus->new( api => 2 );
     $candidate->lib($path);
     $candidate->type( 'record(Math::RiceMath::AstroObs::FFI::Detail)*' => 'detail' );
