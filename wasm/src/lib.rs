@@ -375,6 +375,111 @@ mod tests {
         }};
     }
 
+    // Given valid arguments, when dispatched in either lane, then the core bits match.
+    #[test]
+    fn magnitude_gives_core_bits() {
+        use ricemath_astro_obs::magnitude as m;
+        bits!(15, m::magnitude_from_flux_ratio, 2.3);
+        bits!(16, m::flux_ratio_from_magnitude, 1.7);
+        bits!(17, m::magnitude_sum, 12.3, 13.7);
+        bits!(18, m::distance_modulus, 123.4);
+        bits!(19, m::distance_from_modulus, 5.7);
+        bits!(20, m::absolute_magnitude, 12.3, 123.4);
+        bits!(21, m::magnitude_per_pixel, 21.3, 2.7);
+        bits!(22, m::count_rate, 20.3, 25.7);
+        bits!(45, m::surface_brightness, 20.3, 2.7);
+        bits!(46, m::apparent_magnitude, 5.3, 123.4);
+        bits!(47, m::magnitude_error_from_snr, 12.3);
+        for args in [&[12.3, 13.7, 15.1][..], &[-300.0][..], &[-300.0, -290.0][..]] {
+            let mut out = Vec::new();
+            call::<f64>(44, args, &mut out).unwrap();
+            assert_eq!(out.len(), 1);
+            assert_eq!(out[0].to_bits(), m::magnitude_total(args).unwrap().to_bits());
+            let rounded: Vec<f32> = args.iter().copied().map(round_to_f32).collect();
+            out.clear();
+            call::<f32>(44, args, &mut out).unwrap();
+            assert_eq!(out.len(), 1);
+            assert_eq!(out[0].to_bits(), f64::from(m::magnitude_total(&rounded).unwrap()).to_bits());
+        }
+    }
+
+    #[test]
+    fn platescale_gives_core_bits() {
+        use ricemath_astro_obs::platescale as p;
+        bits!(29, p::plate_scale, 1234.5);
+        bits!(30, p::angular_size, 2.3, 1234.5);
+        bits!(31, p::size_from_angle, 0.3, 1234.5);
+        bits!(32, p::focal_plane_angle, -2.3, 1234.5);
+        bits!(33, p::focal_plane_offset, -0.3, 1234.5);
+        bits!(34, p::diffraction_limit, 0.00055, 123.4);
+    }
+
+    #[test]
+    fn refraction_gives_core_bits() {
+        use ricemath_astro_obs::refraction as r;
+        bits!(3, r::refraction_from_apparent, 0.7, 1.000293);
+        bits!(4, r::refraction_from_true, 0.7, 1.000293);
+        bits!(5, r::differential_refraction, 0.7, 1.000293, 1.00031);
+        bits!(6, r::refraction_tan_series, 0.7, 0.0003, 0.000001);
+        bits!(48, r::refraction_shell_from_apparent, 0.7, 1.000293, 800.0);
+        bits!(49, r::refraction_shell_from_true, 0.7, 1.000293, 800.0);
+    }
+
+    #[test]
+    fn snr_gives_core_bits() {
+        use ricemath_astro_obs::snr as s;
+        bits!(35, s::signal_to_noise, 123.4, 5.6, 0.7, 3.8, 9.1, 60.2);
+        bits!(36, s::exposure_time, 12.3, 123.4, 5.6, 0.7, 3.8, 9.1);
+        bits!(37, s::limiting_source_rate, 12.3, 60.2, 5.6, 0.7, 3.8, 9.1);
+        bits!(50, s::signal_to_noise_ccd, 123.4, 5.6, 0.7, 3.8, 0.9, 9.1, 100.3, 60.2);
+        bits!(51, s::exposure_time_ccd, 12.3, 123.4, 5.6, 0.7, 3.8, 0.9, 9.1, 100.3);
+        bits!(52, s::limiting_source_rate_ccd, 12.3, 60.2, 5.6, 0.7, 3.8, 0.9, 9.1, 100.3);
+    }
+
+    // Given invalid inputs, when run, then both lanes expose the C status and input field.
+    #[test]
+    fn new_modules_report_core_errors() {
+        for (function, args, position, field) in [
+            (15, vec![-1.0], 1, "ratio"),
+            (30, vec![2.0, -1.0], 2, "focal_length"),
+            (3, vec![0.5, 0.5], 2, "index"),
+            (35, vec![1.0, -1.0, 0.0, 0.0, 1.0, 1.0], 2, "sky_rate"),
+            (44, vec![], 1, "magnitudes"),
+            (44, vec![1.0, f64::NAN], 1, "magnitudes"),
+        ] {
+            for run in [run::<f64>, run::<f32>] {
+                STATE.with(|cell| cell.borrow_mut().args = args.clone());
+                let code = c::RM_ASTROOBS_INVALID_INPUT | (position << 8);
+                assert_eq!(run(function), code);
+                STATE.with(|cell| {
+                    let state = cell.borrow();
+                    assert!(state.result.is_empty());
+                    assert_eq!(state.detail.code, code);
+                    let actual: Vec<u8> = state.detail.field.iter().map(|b| b.to_ne_bytes()[0]).take_while(|b| *b != 0).collect();
+                    assert_eq!(actual, field.as_bytes());
+                });
+            }
+        }
+    }
+
+    // Given a preceding result, when a bad call runs, then status 100 clears that result.
+    #[test]
+    fn new_calls_reject_wrong_counts_and_unknown_numbers() {
+        for run in [run::<f64>, run::<f32>] {
+            for function in [3, 4, 5, 6, 15, 16, 17, 18, 19, 20, 21, 22, 29, 30, 31, 32, 33, 34, 35, 36, 37, 45, 46, 47, 48, 49, 50, 51, 52, 53, u32::MAX] {
+                STATE.with(|cell| {
+                    let mut state = cell.borrow_mut();
+                    state.args = vec![0.0];
+                });
+                assert_eq!(run(0), 0);
+                assert_eq!(rm_astroobs_wasm_result_len(), 1);
+                STATE.with(|cell| cell.borrow_mut().args.clear());
+                assert_eq!(run(function), RM_ASTROOBS_WASM_BAD_CALL);
+                assert_eq!(rm_astroobs_wasm_result_len(), 0);
+            }
+        }
+    }
+
     #[test]
     fn airmass_and_chapman_give_core_bits() {
         bits!(0, airmass::airmass_plane_parallel, 0.5);
