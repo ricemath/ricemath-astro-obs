@@ -11,14 +11,17 @@ my @functions = (
     [qw(airmass_spherical rm_astroobs_airmass_spherical zenith radius_ratio)],
     [qw(airmass_exponential rm_astroobs_airmass_exponential zenith radius_ratio)],
     [qw(observed_magnitude rm_astroobs_observed_magnitude magnitude coefficient airmass)],
-    [qw(extra_atmospheric_magnitude rm_astroobs_extra_atmospheric_magnitude magnitude coefficient airmass)],
+    [   qw(extra_atmospheric_magnitude rm_astroobs_extra_atmospheric_magnitude magnitude coefficient airmass)
+    ],
     [qw(transmission rm_astroobs_transmission optical_depth airmass)],
     [qw(extinction_from_optical_depth rm_astroobs_extinction_from_optical_depth optical_depth)],
     [qw(optical_depth_from_extinction rm_astroobs_optical_depth_from_extinction coefficient)],
     [qw(langley_fit rm_astroobs_langley_fit airmass magnitude)],
-    [qw(optical_depth_power_law rm_astroobs_optical_depth_power_law tau_ref wavelength wavelength_ref exponent)],
+    [   qw(optical_depth_power_law rm_astroobs_optical_depth_power_law tau_ref wavelength wavelength_ref exponent)
+    ],
     [qw(angstrom_exponent rm_astroobs_angstrom_exponent tau_1 wavelength_1 tau_2 wavelength_2)],
-    [qw(rayleigh_optical_depth rm_astroobs_rayleigh_optical_depth tau_ref wavelength wavelength_ref pressure pressure_ref)],
+    [   qw(rayleigh_optical_depth rm_astroobs_rayleigh_optical_depth tau_ref wavelength wavelength_ref pressure pressure_ref)
+    ],
     [qw(ab_magnitude rm_astroobs_ab_magnitude flux_density)],
     [qw(flux_density_from_ab rm_astroobs_flux_density_from_ab magnitude)],
     [qw(st_magnitude rm_astroobs_st_magnitude flux_density)],
@@ -27,19 +30,25 @@ my @functions = (
     [qw(flux_lambda_from_nu rm_astroobs_flux_lambda_from_nu flux_density wavelength)],
     [qw(zenith_distance rm_astroobs_zenith_distance hour_angle declination latitude)],
     [qw(parallactic_angle rm_astroobs_parallactic_angle hour_angle declination latitude)],
-    [qw(hour_angle_at_zenith_distance rm_astroobs_hour_angle_at_zenith_distance zenith declination latitude)],
+    [   qw(hour_angle_at_zenith_distance rm_astroobs_hour_angle_at_zenith_distance zenith declination latitude)
+    ],
     [qw(zenith_distance_rate rm_astroobs_zenith_distance_rate hour_angle declination latitude)],
     [qw(parallactic_angle_rate rm_astroobs_parallactic_angle_rate hour_angle declination latitude)],
 );
+
 for my $row (@functions) {
-    my ($name, $cname, @arguments) = @{$row};
-    for my $suffix (q{}, '_f32') {
+    my ( $name, $cname, @arguments ) = @{$row};
+    for my $suffix ( q{}, '_f32' ) {
         my $bound;
         my $public = $name . $suffix;
         push @EXPORT_OK, $public;
-        *{qualify_to_ref($public, __PACKAGE__)} = sub {
+        *{ qualify_to_ref( $public, __PACKAGE__ ) } = sub {
             $bound ||= Math::RiceMath::AstroObs::FFI::bind_function(
-                $cname . $suffix, scalar @arguments, $suffix ne q{}, $name eq 'langley_fit');
+                $cname . $suffix,
+                scalar @arguments,
+                $suffix ne q{},
+                $name eq 'langley_fit'
+            );
             return $bound->(@_);
         };
     }
