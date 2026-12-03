@@ -9,15 +9,18 @@ use Math::RiceMath::AstroObs
     local $ENV{RICEMATH_ASTRO_OBS_LIB} = '/nonexistent/astroobs-library';
     my $missing = dies { airmass_plane_parallel(0) };
     isa_ok( $missing, ['Math::RiceMath::AstroObs::Error::LibraryNotFound'] );
+    like( "$missing", qr/target.*release/xms,         'missing library names repository path' );
     like( "$missing", qr/RICEMATH_ASTRO_OBS_LIB=/xms, 'missing library names override' );
 }
 is( airmass_plane_parallel(0), 1, "zenith airmass" );
 for my $case (
-    [ airmass_spherical   => [ 0.5, 0 ],  "radius_ratio",  513 ],
-    [ airmass_exponential => [ 0.5, 0 ],  "radius_ratio",  513 ],
-    [ transmission        => [ -1, 2 ],   "optical_depth", 257 ],
-    [ ab_magnitude        => [0],         "flux_density",  257 ],
-    [ zenith_distance     => [ 0, 2, 0 ], "declination",   513 ],
+    [ airmass_spherical   => [ 0.5, 0 ],        "radius_ratio",  513 ],
+    [ airmass_exponential => [ 0.5, 0 ],        "radius_ratio",  513 ],
+    [ transmission        => [ -1, 2 ],         "optical_depth", 257 ],
+    [ ab_magnitude        => [0],               "flux_density",  257 ],
+    [ zenith_distance     => [ 0, 2, 0 ],       "declination",   513 ],
+    [ langley_fit         => [ [], [] ],        'airmass',       257 ],
+    [ langley_fit         => [ [ 1, 2 ], [3] ], 'magnitude',     769 ],
     )
 {
     for my $suffix ( q{}, '_f32' ) {
@@ -30,7 +33,15 @@ for my $case (
         is( $error->kind,      1,                    "$name kind" );
         is( $error->kind_name, "invalid_input",      "$name kind name" );
         is( $error->position,  ( $status >> 8 ) - 1, "$name position" );
-        ok( length( $error->reason ), "$name reason" );
+        my %reasons = (
+            radius_ratio  => 'must be finite and greater than 0',
+            optical_depth => 'must be at least 0',
+            flux_density  => 'must be finite and greater than 0',
+            declination   => 'must be finite and in [-pi/2, pi/2]',
+            airmass       => 'must contain at least two points',
+            magnitude     => 'must have the same length as airmass'
+        );
+        is( $error->reason, $reasons{$field}, "$name C reason" );
         unlike( $error->reason, qr/\x00/xms, "$name reason has no padding" );
         is( $error->set,      0,     "$name numeric fields unset" );
         is( $error->expected, undef, "$name unset number" );
@@ -43,16 +54,10 @@ is( $saved->position, undef, 'NoValue has no argument position' );
 airmass_plane_parallel(0);
 is( $saved->kind_name, 'no_value', 'later success does not overwrite saved error' );
 for my $kind ( 1 .. 5 ) {
-    my $detail = Math::RiceMath::AstroObs::FFI::Detail->new(
-        code           => $kind,
-        set            => 31,
-        expected       => 7,
-        found          => 3,
-        index          => 2,
-        expected_value => 1.5,
-        found_value    => 2.5
-    );
-    my $error = Math::RiceMath::AstroObs::Error->from_detail($detail);
+    my %numeric
+        = ( expected => 7, found => 3, index => 2, expected_value => 1.5, found_value => 2.5 );
+    my $detail = Math::RiceMath::AstroObs::FFI::Detail->new( code => $kind, set => 31, %numeric );
+    my $error  = Math::RiceMath::AstroObs::Error->from_detail($detail);
     isa_ok(
         $error,
         [   'Math::RiceMath::AstroObs::Error::'
