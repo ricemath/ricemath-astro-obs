@@ -3,6 +3,7 @@
 ## Unreleased
 
 - C library `capi/` (static and shared, 39 functions in f64 and f32, stateless status codes and caller-owned error details; generated header `capi/include/ricemath_astroobs.h`; not published).
+- WebAssembly module `wasm/` with a JavaScript wrapper, types, a Node example and `docs/wasm.md` (not published).
 
 ## 0.1.0 (not yet published)
 
