@@ -494,30 +494,43 @@ def noise_sum(sky: mpf, dark: mpf, rn: mpf, n: mpf, t: mpf) -> mpf:
     return n * ((sky + dark) * t + rn * rn)
 
 
-def o_signal_to_noise(src: mpf, sky: mpf, dark: mpf, rn: mpf, n: mpf, t: mpf) -> mpf:
-    """Route O: S t / sqrt(S t + n (B t + D t + R^2))."""
+def o_signal_to_noise(*args: mpf) -> mpf:
+    """Route O: S t / sqrt(S t + n (B t + D t + R^2)); args are src, sky, dark, rn, n, t."""
+    src, sky, dark, rn, n, t = args
     v = src * t + noise_sum(sky, dark, rn, n, t)
     if v == 0:
         raise no_value()
     return src * t / mp.sqrt(v)
 
 
-def s_signal_to_noise(src: mpf, sky: mpf, dark: mpf, rn: mpf, n: mpf, t: mpf) -> mpf:
-    """Route S: the ratio from the rates per unit time, S sqrt(t) / sqrt(S + n(B + D + R^2/t))."""
+def s_signal_to_noise(*args: mpf) -> mpf:
+    """Route S: the ratio from the rates per unit time, S sqrt(t) / sqrt(S + n(B + D + R^2/t)).
+
+    The args are src, sky, dark, rn, n, t.
+    """
+    src, sky, dark, rn, n, t = args
     v = src + n * (sky + dark + rn * rn / t)
     if v == 0:
         raise no_value()
     return src * mp.sqrt(t) / mp.sqrt(v)
 
 
-def o_exposure_time(q: mpf, src: mpf, sky: mpf, dark: mpf, rn: mpf, n: mpf) -> mpf:
-    """Route O: the positive root t of S^2 t^2 - q^2 (S + n (B + D)) t - q^2 n R^2 = 0."""
+def o_exposure_time(*args: mpf) -> mpf:
+    """Route O: the positive root t of S^2 t^2 - q^2 (S + n (B + D)) t - q^2 n R^2 = 0.
+
+    The args are q, src, sky, dark, rn, n.
+    """
+    q, src, sky, dark, rn, n = args
     a = q * q * (src + n * (sky + dark))
     return (a + mp.sqrt(a * a + 4 * src * src * q * q * n * rn * rn)) / (2 * src * src)
 
 
-def s_exposure_time(q: mpf, src: mpf, sky: mpf, dark: mpf, rn: mpf, n: mpf) -> mpf:
-    """Route S: the root of signal_to_noise(t) = q by bisection on a doubling bracket."""
+def s_exposure_time(*args: mpf) -> mpf:
+    """Route S: the root of signal_to_noise(t) = q by bisection on a doubling bracket.
+
+    The args are q, src, sky, dark, rn, n.
+    """
+    q, src, sky, dark, rn, n = args
     hi = mpf(1)
     while o_signal_to_noise(src, sky, dark, rn, n, hi) < q:
         hi *= 2
