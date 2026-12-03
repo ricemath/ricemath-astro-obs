@@ -12,3 +12,4 @@ Gate retry uses writable caches. Source changes remain limited to Python part 2 
 Writable-cache retry passed Go staticcheck and golangci-lint (0 issues); Go race tests now running.
 Go race tests and benchmarks passed; gate running cross builds before WebAssembly, Perl and final Python checks.
 Cross builds still running without reported failure; waiting for the required full gate result.
+Complete: full gate exited 0 and ended GATE GREEN using writable cache paths; all 278 Python tests passed in 1.06 s. Fixed duplicate valid-input selection and added keyword-order, retained-detail and NoValue regression coverage.
