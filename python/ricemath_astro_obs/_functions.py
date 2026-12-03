@@ -95,7 +95,10 @@ def _make(name: str, params: list[str], lane: int) -> Callable[..., float | Line
             arrays = [(scalar * len(v))(*v) for v in values]  # type: ignore[call-overload]
             if not fit:
                 out = scalar()
-                check(function(arrays[0], len(arrays[0]), ctypes.byref(out), ctypes.byref(detail)), detail)
+                check(
+                    function(arrays[0], len(arrays[0]), ctypes.byref(out), ctypes.byref(detail)),
+                    detail,
+                )
                 return out.value
             out = line()
             code = function(
