@@ -3,8 +3,8 @@
 
 use core::f64::consts::{FRAC_PI_2, PI};
 use ricemath_astro_obs::{
-    diffraction_limit, hour_angle_at_zenith_distance, parallactic_angle, refraction_from_apparent,
-    refraction_from_true, Error, Float,
+    Error, Float, diffraction_limit, hour_angle_at_zenith_distance, parallactic_angle,
+    refraction_from_apparent, refraction_from_true,
 };
 
 /// The float near `target` (up to 4 steps away) for which `check` holds, if any.
@@ -108,9 +108,10 @@ fn refraction_from_true_index_two_matches_apparent() {
 }
 
 #[test]
-fn refraction_from_true_index_two_uses_the_below_two_form() {
-    // Where the two forms differ in the last bit, index 2 must give the `< 2` form:
-    // n^2 - sin^2 z = (n - 1)(n + 1) + cos^2 z.
+fn refraction_from_true_index_two_uses_the_large_index_form() {
+    // Where the two forms differ in the last bit, index 2 must give the large-index form
+    // (`n * sqrt((1 - v)(1 + v))`); below 2 the other form,
+    // n^2 - sin^2 z = (n - 1)(n + 1) + cos^2 z, is used.
     let n = 2.0_f64;
     let mut differing = 0_u32;
     for k in 1..200_u32 {
@@ -123,7 +124,7 @@ fn refraction_from_true_index_two_uses_the_below_two_form() {
         if below.to_bits() != above.to_bits() {
             differing += 1;
             let got = refraction_from_true(z, n).unwrap();
-            assert_eq!(got.to_bits(), below.to_bits(), "z = {z:?}");
+            assert_eq!(got.to_bits(), above.to_bits(), "z = {z:?}");
         }
     }
     assert!(differing > 0);
