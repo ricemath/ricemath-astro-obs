@@ -179,7 +179,9 @@ def test_fixture_rows_replay() -> None:
 def test_every_function_covered() -> None:
     """Given the stream, when counted, then every function and lane has rows and END agrees."""
     rows, count = read_rows()
-    native_names = re.findall(r'c"(\w+)"', (ROOT / "wasm/src/lib.rs").read_text(encoding="utf-8"))
+    source = (ROOT / "wasm/src/lib.rs").read_text(encoding="utf-8")
+    registry = source.split("pub const FUNCTION_NAMES:", 1)[1].split("];", 1)[0]
+    native_names = re.findall(r'c"(\w+)"', registry)
     assert tuple(native_names) == NAMES, "replay table must match the native function registry"
     assert len(rows) == count > 0, f"{len(rows)} R lines, END says {count}"
     assert {(row.name, row.lane) for row in rows} == {
@@ -192,3 +194,16 @@ def test_missing_results_environment_fails(monkeypatch: pytest.MonkeyPatch) -> N
     monkeypatch.delenv(ENV, raising=False)
     with pytest.raises(AssertionError, match=ENV):
         read_rows()
+
+
+@pytest.mark.parametrize("lane", ["f64", "f32"])
+def test_comparison_detects_changed_bits_status_and_field(lane: str) -> None:
+    """Given altered native outcomes, when compared, then detect each kind of difference."""
+    rows, _ = read_rows()
+    success = next(row for row in rows if row.lane == lane and row.status == 0)
+    error = next(row for row in rows if row.lane == lane and row.status != 0)
+    assert compare_row(success) is None
+    assert compare_row(error) is None
+    assert compare_row(success._replace(bits=(success.bits[0] ^ 1,))) is not None
+    assert compare_row(error._replace(status=0)) is not None
+    assert compare_row(error._replace(field=error.field + "_changed")) is not None
