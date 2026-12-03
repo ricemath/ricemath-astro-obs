@@ -31,7 +31,10 @@ Validation: each of the eleven listed changes was also applied individually, fol
 `cargo test --offline --locked -j 2 -p ricemath-astro-obs --lib --test mutants_2_chapman_refraction`,
 and restored immediately: ten changes failed their named regression and the equivalent
 guard change passed. The unmutated tests pass in both default and no_std modes.
-The initial parallel cargo-mutants sweep and its repeat encountered a retained output
-lock; a focused parallel run additionally reported unviable builds, so those results
-were not counted as regression kills. A single-mutant rerun confirmed the quadrature
-division kill. The direct checks above establish the reported counts independently.
+The exact repeat of the full parallel sweep waited on the initial sweep's retained
+output lock. A focused parallel run additionally reported unviable builds; these
+were not counted as regression kills. The subsequent sequential cargo-mutants run
+selected the listed locations, including adjacent operator variants: 16 tested,
+15 caught, one missed (the equivalent `integrand` guard), no unviable builds and
+no timeouts. Thus all ten non-equivalent mutations in the task were also caught
+by cargo-mutants. The unfiltered repeat had not completed at handoff.
