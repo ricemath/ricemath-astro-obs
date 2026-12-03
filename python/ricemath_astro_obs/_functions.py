@@ -60,9 +60,12 @@ refraction_shell_from_true: true_zenith index radius_ratio
 signal_to_noise: source_rate sky_rate dark_rate read_noise pixels exposure
 exposure_time: snr source_rate sky_rate dark_rate read_noise pixels
 limiting_source_rate: snr exposure sky_rate dark_rate read_noise pixels
-signal_to_noise_ccd: source_rate sky_rate dark_rate read_noise digitization_noise pixels sky_pixels exposure
-exposure_time_ccd: snr source_rate sky_rate dark_rate read_noise digitization_noise pixels sky_pixels
-limiting_source_rate_ccd: snr exposure sky_rate dark_rate read_noise digitization_noise pixels sky_pixels
+signal_to_noise_ccd: source_rate sky_rate dark_rate read_noise \
+digitization_noise pixels sky_pixels exposure
+exposure_time_ccd: snr source_rate sky_rate dark_rate read_noise \
+digitization_noise pixels sky_pixels
+limiting_source_rate_ccd: snr exposure sky_rate dark_rate read_noise \
+digitization_noise pixels sky_pixels
 """
 
 

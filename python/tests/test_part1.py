@@ -21,17 +21,44 @@ import ricemath_astro_obs as package
 ROOT = Path(__file__).resolve().parents[2]
 RESULTS = os.environ.get("RICEMATH_ASTRO_OBS_RESULTS")
 NAMES = re.findall(r'c"(\w+)"', (ROOT / "wasm/src/lib.rs").read_text(encoding="utf-8"))
-MINE = {NAMES.index(n): n for n in package.__all__ if n in NAMES and n not in {
-    "magnitude_from_flux_ratio", "flux_ratio_from_magnitude", "magnitude_sum",
-    "distance_modulus", "distance_from_modulus", "absolute_magnitude", "magnitude_per_pixel",
-    "count_rate", "magnitude_total", "surface_brightness", "apparent_magnitude",
-    "magnitude_error_from_snr", "plate_scale", "angular_size", "size_from_angle",
-    "focal_plane_angle", "focal_plane_offset", "diffraction_limit", "refraction_from_apparent",
-    "refraction_from_true", "differential_refraction", "refraction_tan_series",
-    "refraction_shell_from_apparent", "refraction_shell_from_true", "signal_to_noise",
-    "exposure_time", "limiting_source_rate", "signal_to_noise_ccd", "exposure_time_ccd",
-    "limiting_source_rate_ccd",
-}}
+MINE = {
+    NAMES.index(n): n
+    for n in package.__all__
+    if n in NAMES
+    and n
+    not in {
+        "magnitude_from_flux_ratio",
+        "flux_ratio_from_magnitude",
+        "magnitude_sum",
+        "distance_modulus",
+        "distance_from_modulus",
+        "absolute_magnitude",
+        "magnitude_per_pixel",
+        "count_rate",
+        "magnitude_total",
+        "surface_brightness",
+        "apparent_magnitude",
+        "magnitude_error_from_snr",
+        "plate_scale",
+        "angular_size",
+        "size_from_angle",
+        "focal_plane_angle",
+        "focal_plane_offset",
+        "diffraction_limit",
+        "refraction_from_apparent",
+        "refraction_from_true",
+        "differential_refraction",
+        "refraction_tan_series",
+        "refraction_shell_from_apparent",
+        "refraction_shell_from_true",
+        "signal_to_noise",
+        "exposure_time",
+        "limiting_source_rate",
+        "signal_to_noise_ccd",
+        "exposure_time_ccd",
+        "limiting_source_rate_ccd",
+    }
+}
 
 
 class Row(NamedTuple):
@@ -58,7 +85,7 @@ def _rows() -> list[Row]:
 
 
 def _select(*, ok: bool) -> list[pytest.param]:
-    """The first two rows without error (or the first with an error) of each function and lane."""
+    """Select two success rows or one error row per function and lane."""
     seen: dict[tuple[str, str], int] = {}
     chosen = []
     for row in _rows():
@@ -84,6 +111,7 @@ def _bits(value: float) -> int:
 
 @pytest.mark.parametrize("row", _select(ok=True))
 def test_function_returns_the_rust_core_bits(row: Row) -> None:
+    """Verify function returns the rust core bits."""
     result = _call(row)
     values = [result.slope, result.intercept] if row.name == "langley_fit" else [result]
     assert [_bits(v) for v in values] == row.bits
@@ -91,6 +119,7 @@ def test_function_returns_the_rust_core_bits(row: Row) -> None:
 
 @pytest.mark.parametrize("row", _select(ok=False))
 def test_error_carries_the_c_status_name_and_position(row: Row) -> None:
+    """Verify error carries the c status name and position."""
     with pytest.raises(package.AstroObsError) as caught:
         _call(row)
     error = caught.value
@@ -102,6 +131,7 @@ def test_error_carries_the_c_status_name_and_position(row: Row) -> None:
 
 
 def test_every_name_is_in_the_stub_with_the_same_parameters() -> None:
+    """Verify every name is in the stub with the same parameters."""
     tree = ast.parse(Path(package.__file__).with_suffix(".pyi").read_text(encoding="utf-8"))
     stub = {n.name: n for n in tree.body if isinstance(n, ast.FunctionDef | ast.ClassDef)}
     for name in package.__all__:
@@ -113,11 +143,13 @@ def test_every_name_is_in_the_stub_with_the_same_parameters() -> None:
 
 
 def test_version_is_the_cargo_version() -> None:
+    """Verify version is the cargo version."""
     cargo = (ROOT / "Cargo.toml").read_text(encoding="utf-8")
     assert package.__version__ == re.search(r'^version = "([^"]+)"', cargo, re.MULTILINE)[1]
 
 
 def test_missing_library_file_fails_the_import() -> None:
+    """Verify missing library file fails the import."""
     env = {**os.environ, "RICEMATH_ASTRO_OBS_LIB": str(ROOT / "target" / "no-such-library")}
     env["PYTHONPATH"] = str(ROOT / "python")
     done = subprocess.run(
