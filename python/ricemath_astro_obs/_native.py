@@ -1,0 +1,119 @@
+"""Load the C library and declare its functions for ctypes."""
+
+import ctypes
+import os
+import sys
+from pathlib import Path
+
+ENV = "RICEMATH_ASTRO_OBS_LIB"
+ROOT = Path(__file__).resolve().parents[2]
+SUFFIX = {"darwin": ".dylib", "win32": ".dll"}.get(sys.platform, ".so")
+DEFAULT = ROOT / "target" / "release" / f"libricemath_astro_obs_capi{SUFFIX}"
+
+# Argument kinds: d scalar of the lane type, p const array pointer, n size_t length,
+# o scalar output pointer, l line fit output pointer, e detail pointer. In export order.
+_COUNTS = """
+airmass_plane_parallel:1 airmass_spherical:2 airmass_exponential:2
+refraction_from_apparent:2 refraction_from_true:2 differential_refraction:3
+refraction_tan_series:3 zenith_distance:3 parallactic_angle:3
+hour_angle_at_zenith_distance:3 observed_magnitude:3 extra_atmospheric_magnitude:3
+transmission:2 extinction_from_optical_depth:1 optical_depth_from_extinction:1
+magnitude_from_flux_ratio:1 flux_ratio_from_magnitude:1 magnitude_sum:2 distance_modulus:1
+distance_from_modulus:1 absolute_magnitude:2 magnitude_per_pixel:2 count_rate:2
+ab_magnitude:1 flux_density_from_ab:1 st_magnitude:1 flux_density_from_st:1
+flux_nu_from_lambda:2 flux_lambda_from_nu:2 plate_scale:1 angular_size:2 size_from_angle:2
+focal_plane_angle:2 focal_plane_offset:2 diffraction_limit:2 signal_to_noise:6
+exposure_time:6 limiting_source_rate:6
+"""
+_LATER = "optical_depth_power_law:4 angstrom_exponent:4 rayleigh_optical_depth:5"
+_RATES = "zenith_distance_rate:3 parallactic_angle_rate:3"
+
+
+def _scalars(text: str) -> dict[str, str]:
+    pairs = (item.split(":") for item in text.split())
+    return {name: "d" * int(count) + "oe" for name, count in pairs}
+
+
+PROTOTYPES: dict[str, str] = {
+    **_scalars(_COUNTS),
+    "langley_fit": "pnpnle",
+    **_scalars(_LATER),
+    **_scalars(_RATES),
+}
+
+
+class LibraryNotFoundError(OSError):
+    """The C library is in neither of the two places."""
+
+
+class Detail(ctypes.Structure):
+    """Mirror of rm_astroobs_error_detail."""
+
+    _fields_ = (
+        ("code", ctypes.c_int32),
+        ("set", ctypes.c_uint32),
+        ("expected", ctypes.c_uint64),
+        ("found", ctypes.c_uint64),
+        ("index", ctypes.c_uint64),
+        ("expected_value", ctypes.c_double),
+        ("found_value", ctypes.c_double),
+        ("field", ctypes.c_char * 32),
+        ("reason", ctypes.c_char * 128),
+    )
+
+
+class LineFit64(ctypes.Structure):
+    """Mirror of rm_astroobs_line_fit."""
+
+    _fields_ = (("slope", ctypes.c_double), ("intercept", ctypes.c_double))
+
+
+class LineFit32(ctypes.Structure):
+    """Mirror of rm_astroobs_line_fit_f32."""
+
+    _fields_ = (("slope", ctypes.c_float), ("intercept", ctypes.c_float))
+
+
+LANES = ((ctypes.c_double, LineFit64, ""), (ctypes.c_float, LineFit32, "_f32"))
+
+
+def load() -> ctypes.CDLL:
+    """Open the library named by the environment, else the release build of the repository."""
+    given = os.environ.get(ENV)
+    path = Path(given) if given else DEFAULT
+    if not path.is_file():
+        message = f"C library not found: {ENV}={given!r}, default {DEFAULT}"
+        raise LibraryNotFoundError(message)
+    return ctypes.CDLL(str(path))
+
+
+def _declare(lib: ctypes.CDLL) -> None:
+    """Set the argument and result types of every function of PROTOTYPES, and the fixed ones."""
+    for scalar, line, suffix in LANES:
+        kinds = {
+            "d": scalar,
+            "p": ctypes.POINTER(scalar),
+            "n": ctypes.c_size_t,
+            "o": ctypes.POINTER(scalar),
+            "l": ctypes.POINTER(line),
+            "e": ctypes.POINTER(Detail),
+        }
+        for name, letters in PROTOTYPES.items():
+            function = getattr(lib, f"rm_astroobs_{name}{suffix}")
+            function.argtypes = [kinds[letter] for letter in letters]
+            function.restype = ctypes.c_int32
+    lib.rm_astroobs_error_kind.argtypes = [ctypes.c_int32]
+    lib.rm_astroobs_error_kind.restype = ctypes.c_int32
+    lib.rm_astroobs_error_kind_name.argtypes = [ctypes.c_int32]
+    lib.rm_astroobs_error_kind_name.restype = ctypes.c_char_p
+    lib.rm_astroobs_version.argtypes = []
+    lib.rm_astroobs_version.restype = ctypes.c_char_p
+
+
+LIB = load()
+_declare(LIB)
+
+
+def version() -> str:
+    """Return the version string of the C library."""
+    return (LIB.rm_astroobs_version() or b"").decode("ascii")
