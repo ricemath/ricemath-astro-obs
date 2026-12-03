@@ -1,6 +1,0 @@
-ASTROOBS-PERL-1: Perl dist perl/, lint configs and Perl gate steps
-
-Adds perl/ (module, Makefile.PL, MANIFEST, perlcritic and perltidy configs, t/00-dist.t),
-the four Perl steps of tools/gate.sh and the AGENTS.md item. No C export was needed.
-
-Co-Authored-By: Claude Sonnet 5.5 <noreply@anthropic.com>
