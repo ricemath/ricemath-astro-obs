@@ -1,6 +1,6 @@
 # C library
 
-`capi/` is a thin layer over the Rust crate: the 39 functions below return the same
+`capi/` is a thin layer over the Rust crate: the 53 functions below return the same
 result bits in `double` (f64) and `float` (f32). It adds no formulas and allocates
 nothing. `unsafe` is confined to the C boundary; the Rust core forbids it.
 The library is not published.
@@ -94,6 +94,15 @@ for domains; C calls use those same checks.
 | `rayleigh_optical_depth` | `tau_ref, wavelength, wavelength_ref, pressure, pressure_ref` | Optical depth; dimensionless |
 | `zenith_distance_rate` | `hour_angle, declination, latitude` | Zenith distance rate; rad per rad of hour angle |
 | `parallactic_angle_rate` | `hour_angle, declination, latitude` | Parallactic angle rate; rad per rad of hour angle |
+| `surface_brightness` | `magnitude, pixel_area` | magnitudes. |
+| `apparent_magnitude` | `absolute, distance_pc` | magnitudes. |
+| `magnitude_error_from_snr` | `snr` | magnitudes. |
+| `refraction_shell_from_apparent` | `apparent_zenith, index, radius_ratio` | radians. |
+| `refraction_shell_from_true` | `true_zenith, index, radius_ratio` | radians. |
+| `signal_to_noise_ccd` | `source_rate, sky_rate, dark_rate, read_noise, digitization_noise, pixels, sky_pixels, exposure` | dimensionless. |
+| `exposure_time_ccd` | `snr, source_rate, sky_rate, dark_rate, read_noise, digitization_noise, pixels, sky_pixels` | the rate time unit. |
+| `limiting_source_rate_ccd` | `snr, exposure, sky_rate, dark_rate, read_noise, digitization_noise, pixels, sky_pixels` | electrons per time unit. |
+| `magnitude_total` | `const double *magnitudes, size_t magnitudes_len` (use `const float *` for f32) | Combined magnitude; mag |
 
 Radius ratio is planet radius divided by atmosphere height (spherical) or scale
 height (exponential). Refractive indices and airmass are dimensionless; extinction

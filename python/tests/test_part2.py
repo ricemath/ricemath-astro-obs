@@ -10,7 +10,10 @@ import struct
 import pytest
 import ricemath_astro_obs as package
 from ricemath_astro_obs._native import LIB, Detail
-from test_part1 import Row, _rows
+from test_part1 import NAMES as ALL_NAMES
+from test_part1 import RESULTS, Row
+from pathlib import Path
+import os
 
 NAMES = """
 magnitude_from_flux_ratio flux_ratio_from_magnitude magnitude_sum distance_modulus
@@ -26,7 +29,13 @@ magnitude_from_flux_ratio flux_ratio_from_magnitude magnitude_sum distance_modul
 def _valid() -> list[Row]:
     seen: dict[tuple[str, str], int] = {}
     rows = []
-    for row in _rows():
+    for line in Path(RESULTS or os.devnull).read_text(encoding="utf-8").splitlines():
+        p = line.split("\t")
+        if p[0] != "R":
+            continue
+        args = [struct.unpack(">d", bytes.fromhex(h))[0] for h in p[4].split(",")] if p[4] != "-" else []
+        bits = [] if p[5] == "-" else [int(h, 16) for h in p[5].split(",")]
+        row = Row(ALL_NAMES[int(p[2])], p[1], args, bits, int(p[6]), p[7])
         key = (row.name, row.lane)
         if row.name in NAMES and row.status == 0 and seen.get(key, 0) < 2:
             rows.append(row)

@@ -85,6 +85,19 @@ static void check(int ok, const char *text)
     OK(T, S, rayleigh_optical_depth, (T) 0.1, (T) 400.0, (T) 500.0, (T) 90000.0, (T) 101325.0); \
     OK(T, S, zenith_distance_rate, (T) 0.3, (T) 0.5, (T) 0.7); \
     OK(T, S, parallactic_angle_rate, (T) 0.3, (T) 0.5, (T) 0.7); \
+    OK(T, S, surface_brightness, (T) 12, (T) 1); \
+    OK(T, S, apparent_magnitude, (T) 5, (T) 10); \
+    OK(T, S, magnitude_error_from_snr, (T) 10); \
+    OK(T, S, refraction_shell_from_apparent, (T) 0.5, (T) 1.000293, (T) 758); \
+    OK(T, S, refraction_shell_from_true, (T) 0.5, (T) 1.000293, (T) 758); \
+    OK(T, S, signal_to_noise_ccd, (T) 100, (T) 1, (T) 0, (T) 2, (T) 1, (T) 10, (T) 100, (T) 60); \
+    OK(T, S, exposure_time_ccd, (T) 10, (T) 100, (T) 1, (T) 0, (T) 2, (T) 1, (T) 10, (T) 100); \
+    OK(T, S, limiting_source_rate_ccd, (T) 10, (T) 60, (T) 1, (T) 0, (T) 2, (T) 1, (T) 10, (T) 100); \
+    { const T magnitudes[] = {(T) 12, (T) 13}; \
+      OK(T, S, magnitude_total, magnitudes, 2); \
+      ERROR(T, S, 257, magnitude_total, magnitudes, 0); \
+      ERROR(T, S, 259, magnitude_total, NULL, 0); \
+      CHECK(FUNCTION(magnitude_total, S)(magnitudes, 2, NULL, NULL) == 771); } \
 }
 
 #define SCALAR_ERRORS(T, S) { \
