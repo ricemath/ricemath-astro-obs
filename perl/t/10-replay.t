@@ -8,7 +8,7 @@ use Replay qw(ENV_NAME NAMES read_rows compare_row);
 
 # Given RICEMATH_ASTRO_OBS_RESULTS unset, when rows are read, then it fails naming the variable.
 {
-    local $ENV{ +ENV_NAME };
+    local $ENV{ +ENV_NAME } = undef;
     delete $ENV{ +ENV_NAME };
     like( dies { read_rows() }, qr/\bRICEMATH_ASTRO_OBS_RESULTS\b/xms, 'unset variable is named' );
 }
