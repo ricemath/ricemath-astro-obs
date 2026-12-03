@@ -7,3 +7,4 @@ Added all 60 Perl exports with POD and the shared array-input marshalling path. 
 Focused Perl suite verified all numeric and error cases; corrected whitespace handling in four usage-message regex assertions. Next: full project gate and lint.
 All 4,956 focused Perl assertions passed in about two seconds. Adjusted test filehandle lifetime for perlcritic; the full gate is running.
 Perl lint is clean and focused tests pass. Gate has passed format, clippy and lint checks and is building/running the workspace tests; no C export changes were needed.
+Workspace tests and validation report checks passed. The gate is checking no_std next; diff review shows 235 added lines and only Perl files plus the required notes.
