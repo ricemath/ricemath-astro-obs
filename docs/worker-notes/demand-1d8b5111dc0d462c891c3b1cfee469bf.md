@@ -8,3 +8,4 @@ Deduplicated Rust-row selection now passes all 278 Python tests in 1.11 s; keywo
 Full gate has passed Rust tests, no_std builds, C generation/export checks and 337 C smoke checks; Go checks are running. No noqa comments or diff whitespace errors found.
 Gate stopped at staticcheck: default cache is on a read-only filesystem. Rerunning with XDG_CACHE_HOME and GOLANGCI_LINT_CACHE under target; no source change needed.
 Gate retry uses writable caches. Source changes remain limited to Python part 2 tests; all 30 existing bindings and both lanes are covered.
+- 2026-12-03T13:35:41Z launcher: no commit for 60 s; 362 s elapsed. Files changed so far: docs/worker-notes/demand-1d8b5111dc0d462c891c3b1cfee469bf.md, python/tests/test_part2.py.
