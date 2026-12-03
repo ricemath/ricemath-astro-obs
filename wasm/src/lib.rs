@@ -296,6 +296,7 @@ pub extern "C" fn rm_astroobs_wasm_version() -> u32 {
 }
 
 #[cfg(test)]
+#[rustfmt::skip]
 mod tests {
     use super::*;
     use ricemath_astro_obs_capi as c;
@@ -306,8 +307,7 @@ mod tests {
             let mut out = Vec::new();
             call::<f64>($n, &[$($a),+], &mut out).unwrap();
             let want: f64 = $core($($a),+).unwrap();
-            assert_eq!(out.len(), 1);
-            assert_eq!(out[0].to_bits(), want.to_bits());
+            assert_eq!((out.len(), out[0].to_bits()), (1, want.to_bits()));
             let mut out = Vec::new();
             call::<f32>($n, &[$($a),+], &mut out).unwrap();
             let want: f32 = $core($($a),+).unwrap();
@@ -316,39 +316,36 @@ mod tests {
     }
 
     #[test]
-    fn valid_calls_give_core_bits() {
+    fn airmass_and_chapman_give_core_bits() {
         bits!(0, airmass::airmass_plane_parallel, 0.5);
         bits!(1, airmass::airmass_spherical, 0.5, 800.0);
         bits!(2, chapman::airmass_exponential, 0.5, 800.0);
+    }
+
+    #[test]
+    fn extinction_gives_core_bits() {
         bits!(10, extinction::observed_magnitude, 12.5, 0.3, 2.0);
         bits!(11, extinction::extra_atmospheric_magnitude, 12.5, 0.3, 2.0);
         bits!(12, extinction::transmission, 0.2, 2.0);
         bits!(13, extinction::extinction_from_optical_depth, 0.2);
         bits!(14, extinction::optical_depth_from_extinction, 0.3);
-        bits!(
-            39,
-            extinction::optical_depth_power_law,
-            0.2,
-            400.0,
-            550.0,
-            1.3
-        );
+        bits!(39, extinction::optical_depth_power_law, 0.2, 400.0, 550.0, 1.3);
         bits!(40, extinction::angstrom_exponent, 0.3, 400.0, 0.2, 550.0);
-        bits!(
-            41,
-            extinction::rayleigh_optical_depth,
-            0.1,
-            400.0,
-            550.0,
-            900.0,
-            1013.0
-        );
+        bits!(41, extinction::rayleigh_optical_depth, 0.1, 400.0, 550.0, 900.0, 1013.0);
+    }
+
+    #[test]
+    fn fluxdensity_gives_core_bits() {
         bits!(23, fluxdensity::ab_magnitude, 3631.0);
         bits!(24, fluxdensity::flux_density_from_ab, 20.0);
         bits!(25, fluxdensity::st_magnitude, 3.6e-9);
         bits!(26, fluxdensity::flux_density_from_st, 20.0);
         bits!(27, fluxdensity::flux_nu_from_lambda, 3.6e-9, 5500.0);
         bits!(28, fluxdensity::flux_lambda_from_nu, 3631.0, 5500.0);
+    }
+
+    #[test]
+    fn horizon_gives_core_bits() {
         bits!(7, horizon::zenith_distance, 0.4, 0.2, 0.5);
         bits!(8, horizon::parallactic_angle, 0.4, 0.2, 0.5);
         bits!(9, horizon::hour_angle_at_zenith_distance, 1.0, 0.2, 0.5);
@@ -364,55 +361,35 @@ mod tests {
         assert_eq!(out.len(), 2);
         assert_eq!(out[0].to_bits(), want.slope.to_bits());
         assert_eq!(out[1].to_bits(), want.intercept.to_bits());
-        assert!(matches!(
-            call::<f64>(38, &[4.0, 1.0], &mut out),
-            Err(Fault::BadCall(_))
-        ));
-        assert!(matches!(
-            call::<f64>(38, &[0.5, 1.0], &mut out),
-            Err(Fault::BadCall(_))
-        ));
+        assert!(matches!(call::<f64>(38, &[4.0, 1.0], &mut out), Err(Fault::BadCall(_))));
+        assert!(matches!(call::<f64>(38, &[0.5, 1.0], &mut out), Err(Fault::BadCall(_))));
     }
 
-    /// The code of the C export for a failing call equals the code of the module.
-    fn core_code(function: u32, args: &[f64], c_code: i32) {
+    /// The detail of the failing call: the module code equals the C code; returns the field.
+    fn fault_field(function: u32, args: &[f64], c_code: i32) -> Vec<u8> {
         assert_ne!(c_code, 0, "function {function}");
         let mut out = Vec::new();
-        let Err(Fault::Core(f)) = call::<f64>(function, args, &mut out) else {
-            panic!("expected a core error");
-        };
-        assert_eq!(f.detail().code, c_code);
-        assert!(out.is_empty());
+        let Err(Fault::Core(f)) = call::<f64>(function, args, &mut out) else { panic!("expected a core error") };
+        assert_eq!((f.detail().code, out.len()), (c_code, 0));
+        f.detail().field.iter().map(|b| b.to_ne_bytes()[0]).take_while(|b| *b != 0).collect()
     }
 
     #[test]
     fn core_errors_give_the_c_code_and_field() {
-        let mut o = 0.0;
+        let (mut o, null) = (0.0, core::ptr::null_mut());
         // SAFETY: `o` is a valid local for one write; `detail` is null, which is allowed.
-        let code =
-            unsafe { c::rm_astroobs_airmass_spherical(0.5, -1.0, &mut o, core::ptr::null_mut()) };
+        let code = unsafe { c::rm_astroobs_airmass_spherical(0.5, -1.0, &raw mut o, null) };
         assert_eq!(code & 255, c::RM_ASTROOBS_INVALID_INPUT);
-        core_code(1, &[0.5, -1.0], code);
+        assert_eq!(fault_field(1, &[0.5, -1.0], code), b"radius_ratio");
         // SAFETY: as above.
-        let code = unsafe { c::rm_astroobs_transmission(-1.0, 2.0, &mut o, core::ptr::null_mut()) };
-        core_code(12, &[-1.0, 2.0], code);
+        let code = unsafe { c::rm_astroobs_transmission(-1.0, 2.0, &raw mut o, null) };
+        assert_eq!(fault_field(12, &[-1.0, 2.0], code), b"optical_depth");
         // SAFETY: as above.
-        let code = unsafe { c::rm_astroobs_ab_magnitude(-1.0, &mut o, core::ptr::null_mut()) };
-        core_code(23, &[-1.0], code);
+        let code = unsafe { c::rm_astroobs_ab_magnitude(-1.0, &raw mut o, null) };
+        assert_eq!(fault_field(23, &[-1.0], code), b"flux_density");
         // SAFETY: as above.
-        let code =
-            unsafe { c::rm_astroobs_zenith_distance(0.4, 3.0, 0.5, &mut o, core::ptr::null_mut()) };
-        core_code(7, &[0.4, 3.0, 0.5], code);
-        let Err(Fault::Core(f)) = call::<f64>(1, &[0.5, -1.0], &mut Vec::new()) else {
-            panic!("expected a core error");
-        };
-        assert_eq!(
-            f.detail().field[..12]
-                .iter()
-                .map(|b| b.to_ne_bytes()[0])
-                .collect::<Vec<u8>>(),
-            b"radius_ratio"
-        );
+        let code = unsafe { c::rm_astroobs_zenith_distance(0.4, 3.0, 0.5, &raw mut o, null) };
+        assert_eq!(fault_field(7, &[0.4, 3.0, 0.5], code), b"declination");
     }
 
     #[test]
@@ -425,21 +402,14 @@ mod tests {
         rm_astroobs_wasm_args(1);
         assert_eq!(rm_astroobs_wasm_call(0), 0);
         assert_eq!(rm_astroobs_wasm_result_len(), 1);
-        let mut out = Vec::new();
-        assert!(matches!(
-            call::<f64>(0, &vec![0.0; MAX_VALUES + 1], &mut out),
-            Err(Fault::BadCall(_))
-        ));
+        let long = vec![0.0; MAX_VALUES + 1];
+        assert!(matches!(call::<f64>(0, &long, &mut Vec::new()), Err(Fault::BadCall(_))));
     }
 
     #[test]
     fn function_names_count_matches_the_c_exports() {
         let source = include_str!("../../capi/src/lib.rs");
-        let c_exports = source
-            .lines()
-            .filter(|l| l.starts_with("scalar! {") || l.starts_with("fit! {"))
-            .count();
-        assert_eq!(c_exports + 14, FUNCTION_NAMES.len());
-        assert_eq!(c_exports, 39);
+        let c_exports = source.lines().filter(|l| l.starts_with("scalar! {") || l.starts_with("fit! {")).count();
+        assert_eq!((c_exports, c_exports + 14), (39, FUNCTION_NAMES.len()));
     }
 }
