@@ -1,8 +1,6 @@
 //! Regression tests for exact shell-refraction boundaries and unreachable sky positions.
 
-use ricemath_astro_obs::refraction::{
-    refraction_shell_from_apparent, refraction_shell_from_true,
-};
+use ricemath_astro_obs::refraction::{refraction_shell_from_apparent, refraction_shell_from_true};
 use ricemath_astro_obs::{Error, hour_angle_at_zenith_distance};
 
 #[test]
@@ -32,11 +30,9 @@ fn shell_apparent_negative_zero_returns_positive_zero() {
 fn shell_grazing_outgoing_ray_is_allowed() {
     // Given R/H = 1 and n = 2, the top outgoing sine at pi/2 is exactly 1.
     // When refraction is evaluated, then asin(1) - asin(1/2) = pi/3.
-    let r = refraction_shell_from_apparent(core::f64::consts::FRAC_PI_2, 2.0, 1.0)
-        .unwrap();
+    let r = refraction_shell_from_apparent(core::f64::consts::FRAC_PI_2, 2.0, 1.0).unwrap();
     assert!((r - core::f64::consts::PI / 3.0).abs() <= 4.0 * f64::EPSILON);
-    let r = refraction_shell_from_apparent(core::f32::consts::FRAC_PI_2, 2.0, 1.0)
-        .unwrap();
+    let r = refraction_shell_from_apparent(core::f32::consts::FRAC_PI_2, 2.0, 1.0).unwrap();
     assert!((r - core::f32::consts::PI / 3.0).abs() <= 4.0 * f32::EPSILON);
 }
 
@@ -54,14 +50,31 @@ fn shell_true_identity_and_signed_zero_are_exact() {
 }
 
 #[test]
-fn chapman_fixture_rounding() {
-    for line in include_str!("fixtures/values.tsv").lines() {
-        let row: Vec<_> = line.split('\t').collect();
-        if row[0] != "airmass_exponential" || row[10] != "-" { continue; }
-        let z: f64 = row[2].parse().unwrap();
-        let r: f64 = row[3].parse().unwrap();
-        let oracle: f64 = row[11].parse().unwrap();
-        let got = ricemath_astro_obs::airmass_exponential(z, r).unwrap();
-        println!("{z} {r}: {} {}", got.to_bits(), oracle.to_bits());
-    }
+fn chapman_selected_fixture_is_correctly_rounded() {
+    // Given the generated moderate-angle reference, when evaluated, then rounding agrees
+    // with the independent oracle; no implementation formula is repeated here.
+    let row: Vec<_> = include_str!("fixtures/values.tsv")
+        .lines()
+        .map(|line| line.split('\t').collect::<Vec<_>>())
+        .find(|row| {
+            row.first() == Some(&"airmass_exponential") && row[2] == "1.3" && row[3] == "758.0"
+        })
+        .expect("the selected generated reference exists");
+    let z: f64 = row[2].parse().unwrap();
+    let r: f64 = row[3].parse().unwrap();
+    let oracle: f64 = row[11].parse().unwrap();
+    let got = ricemath_astro_obs::airmass_exponential(z, r).unwrap();
+    assert_eq!(got.to_bits(), oracle.to_bits());
+}
+
+#[test]
+fn shell_true_bisection_stops_when_midpoint_rounds_to_upper_bound() {
+    // Given a two-subnormal interval, when its last midpoint rounds to the upper bound,
+    // then the documented bisection stops and retains the previous lower bound.
+    let z = f64::from_bits(2);
+    let r = refraction_shell_from_true(z, 2.0, 1.0).unwrap();
+    assert_eq!(r.to_bits(), 1);
+    let z = f32::from_bits(2);
+    let r = refraction_shell_from_true(z, 2.0, 1.0).unwrap();
+    assert_eq!(r.to_bits(), 1);
 }
