@@ -26,3 +26,12 @@ The selected oracle value is read from the existing generated fixture at test ti
 no reference value or formula was copied into the test. The tiny-normal bisection test
 checks the documented stopping rule and its retained lower bound, rather than claiming
 correctly rounded physical refraction at underflow.
+
+Validation: each of the eleven listed changes was also applied individually, followed by
+`cargo test --offline --locked -j 2 -p ricemath-astro-obs --lib --test mutants_2_chapman_refraction`,
+and restored immediately: ten changes failed their named regression and the equivalent
+guard change passed. The unmutated tests pass in both default and no_std modes.
+The initial parallel cargo-mutants sweep and its repeat encountered a retained output
+lock; a focused parallel run additionally reported unviable builds, so those results
+were not counted as regression kills. A single-mutant rerun confirmed the quadrature
+division kill. The direct checks above establish the reported counts independently.
