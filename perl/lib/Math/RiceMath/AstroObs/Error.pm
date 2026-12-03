@@ -44,42 +44,10 @@ sub from_detail {
     $fields{message} = "$fields{kind_name}: $fields{field}: $fields{reason} (status $status)";
     return bless \%fields, __PACKAGE__ . '::' . ( $classes[$kind] // 'UnknownError' );
 }
-## no critic (Modules::ProhibitMultiplePackages) -- Error classes share the same implementation.
-{
-
-    package Math::RiceMath::AstroObs::Error::InvalidInput;
-    use parent -norequire, 'Math::RiceMath::AstroObs::Error';
+for my $subclass (qw(InvalidInput NoValue NullPointer Panic UnknownError LibraryNotFound)) {
+    *{ qualify_to_ref( __PACKAGE__ . '::' . $subclass . '::ISA' ) } = [__PACKAGE__];
 }
-## no critic (Modules::ProhibitMultiplePackages) -- Error classes share the same implementation.
-{
 
-    package Math::RiceMath::AstroObs::Error::NoValue;
-    use parent -norequire, 'Math::RiceMath::AstroObs::Error';
-}
-## no critic (Modules::ProhibitMultiplePackages) -- Error classes share the same implementation.
-{
-
-    package Math::RiceMath::AstroObs::Error::NullPointer;
-    use parent -norequire, 'Math::RiceMath::AstroObs::Error';
-}
-## no critic (Modules::ProhibitMultiplePackages) -- Error classes share the same implementation.
-{
-
-    package Math::RiceMath::AstroObs::Error::Panic;
-    use parent -norequire, 'Math::RiceMath::AstroObs::Error';
-}
-## no critic (Modules::ProhibitMultiplePackages) -- Error classes share the same implementation.
-{
-
-    package Math::RiceMath::AstroObs::Error::UnknownError;
-    use parent -norequire, 'Math::RiceMath::AstroObs::Error';
-}
-## no critic (Modules::ProhibitMultiplePackages) -- Error classes share the same implementation.
-{
-
-    package Math::RiceMath::AstroObs::Error::LibraryNotFound;
-    use parent -norequire, 'Math::RiceMath::AstroObs::Error';
-}
 1;
 __END__
 =head1 NAME
