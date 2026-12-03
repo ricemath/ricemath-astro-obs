@@ -18,3 +18,14 @@ Waiting for gate and focused mutation validation; production changes remain conf
 Focused cargo-mutants reports 13 unviable variants and an unexpected bisection survivor; checking that survivor directly before trusting counts.
 Direct reproduction showed index 2 does not expose the bisection mutation; changed the test to the next representable index above vacuum and rechecking both versions.
 The bisection midpoint rounds downward at the smallest subnormals; now checking a tiny normal input where the half-gap remains representable.
+Direct mutation check: fn quadrature, sum - previous to sum + previous, test exit 101; restored production text.
+Direct mutation check: fn quadrature, sum - previous to sum / previous, test exit 101; restored production text.
+Direct mutation check: fn quadrature, T::EPSILON * sum.abs() to T::EPSILON / sum.abs(), test exit 101; restored production text.
+Direct mutation check: fn extend_side, ratio * sum.abs() to ratio / sum.abs(), test exit 101; restored production text.
+Direct mutation check: fn tail_ratio, e16 * e4 to e16 + e4, test exit 101; restored production text.
+Direct mutation check: fn integrand, sinh_u.is_finite() && cosh_u.is_finite() to sinh_u.is_finite() || cosh_u.is_finite(), test exit 0; restored production text.
+Direct mutation check: pub fn hour_angle_at_zenith_distance, hav_h < T::ZERO || hav_h > T::ONE to hav_h < T::ZERO && hav_h > T::ONE, test exit 101; restored production text.
+Direct mutation check: pub fn refraction_shell_from_apparent, s <= T::ZERO || index <= T::ONE to s <= T::ZERO && index <= T::ONE, test exit 101; restored production text.
+Direct mutation check: pub fn refraction_shell_from_apparent, u > T::ONE to u >= T::ONE, test exit 101; restored production text.
+Direct mutation check: pub fn refraction_shell_from_true, true_zenith <= T::ZERO || index <= T::ONE to true_zenith <= T::ZERO && index <= T::ONE, test exit 101; restored production text.
+Direct mutation check: pub fn refraction_shell_from_true, mid <= lo || mid >= hi to mid <= lo && mid >= hi, test exit 101; restored production text.
