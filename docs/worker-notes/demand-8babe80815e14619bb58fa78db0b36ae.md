@@ -13,3 +13,5 @@ The rerun has reached Go lint again with a writable cache; all preceding checks 
 - 2026-12-03T16:28:35Z launcher: no commit for 60 s; 270 s elapsed. Files changed so far: docs/worker-notes/demand-8babe80815e14619bb58fa78db0b36ae.md, go/docs_test.go, go/internal/fixture/fixture.go, go/snr_test.go.
 Full Go lint passed with zero issues. The gate is running race tests, benchmarks, and the remaining cross-language replay checks.
 Go race tests and cgo tests passed after the C library build, as did benchmarks. Cross-platform Go builds are still running; the earlier link failure is resolved.
+The gate continues through cross-platform compilation without a reported failure. Code remains limited to explicit close-error handling in the three requested Go files.
+Completed: tools/gate.sh ended with GATE GREEN using a writable XDG cache. Go lint and race tests passed; wasm replay checked 4467 rows with equal bits; Perl passed 5102 tests and Python bindings passed 286 tests. Strict errcheck also passed with check-blank enabled. The baseline was already empty and remains unchanged; fixture bytes, public signatures, and arithmetic are unchanged.
