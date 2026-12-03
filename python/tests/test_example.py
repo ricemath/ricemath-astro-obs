@@ -27,7 +27,7 @@ def test_example_output_matches_python_and_c_documents() -> None:
     expected = expected_output(python_doc, "python/examples/example.py")
     assert expected == expected_output(c_doc, "capi/examples/example.c")
     result = subprocess.run(  # Documented repository example, with no shell.
-        [sys.executable, str(ROOT / "python/examples/example.py")],
+        [sys.executable, "python/examples/example.py"],
         cwd=ROOT,
         capture_output=True,
         text=True,
