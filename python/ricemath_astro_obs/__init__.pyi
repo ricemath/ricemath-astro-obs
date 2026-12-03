@@ -48,9 +48,7 @@ def observed_magnitude(magnitude: float, coefficient: float, airmass: float) -> 
 def observed_magnitude_f32(magnitude: float, coefficient: float, airmass: float) -> float: ...
 def extra_atmospheric_magnitude(magnitude: float, coefficient: float, airmass: float) -> float: ...
 def extra_atmospheric_magnitude_f32(
-    magnitude: float,
-    coefficient: float,
-    airmass: float,
+    magnitude: float, coefficient: float, airmass: float
 ) -> float: ...
 def transmission(optical_depth: float, airmass: float) -> float: ...
 def transmission_f32(optical_depth: float, airmass: float) -> float: ...
@@ -61,42 +59,22 @@ def optical_depth_from_extinction_f32(coefficient: float) -> float: ...
 def langley_fit(airmass: Sequence[float], magnitude: Sequence[float]) -> LineFit: ...
 def langley_fit_f32(airmass: Sequence[float], magnitude: Sequence[float]) -> LineFit: ...
 def optical_depth_power_law(
-    tau_ref: float,
-    wavelength: float,
-    wavelength_ref: float,
-    exponent: float,
+    tau_ref: float, wavelength: float, wavelength_ref: float, exponent: float
 ) -> float: ...
 def optical_depth_power_law_f32(
-    tau_ref: float,
-    wavelength: float,
-    wavelength_ref: float,
-    exponent: float,
+    tau_ref: float, wavelength: float, wavelength_ref: float, exponent: float
 ) -> float: ...
 def angstrom_exponent(
-    tau_1: float,
-    wavelength_1: float,
-    tau_2: float,
-    wavelength_2: float,
+    tau_1: float, wavelength_1: float, tau_2: float, wavelength_2: float
 ) -> float: ...
 def angstrom_exponent_f32(
-    tau_1: float,
-    wavelength_1: float,
-    tau_2: float,
-    wavelength_2: float,
+    tau_1: float, wavelength_1: float, tau_2: float, wavelength_2: float
 ) -> float: ...
 def rayleigh_optical_depth(
-    tau_ref: float,
-    wavelength: float,
-    wavelength_ref: float,
-    pressure: float,
-    pressure_ref: float,
+    tau_ref: float, wavelength: float, wavelength_ref: float, pressure: float, pressure_ref: float
 ) -> float: ...
 def rayleigh_optical_depth_f32(
-    tau_ref: float,
-    wavelength: float,
-    wavelength_ref: float,
-    pressure: float,
-    pressure_ref: float,
+    tau_ref: float, wavelength: float, wavelength_ref: float, pressure: float, pressure_ref: float
 ) -> float: ...
 def ab_magnitude(flux_density: float) -> float: ...
 def ab_magnitude_f32(flux_density: float) -> float: ...
@@ -116,9 +94,7 @@ def parallactic_angle(hour_angle: float, declination: float, latitude: float) ->
 def parallactic_angle_f32(hour_angle: float, declination: float, latitude: float) -> float: ...
 def hour_angle_at_zenith_distance(zenith: float, declination: float, latitude: float) -> float: ...
 def hour_angle_at_zenith_distance_f32(
-    zenith: float,
-    declination: float,
-    latitude: float,
+    zenith: float, declination: float, latitude: float
 ) -> float: ...
 def zenith_distance_rate(hour_angle: float, declination: float, latitude: float) -> float: ...
 def zenith_distance_rate_f32(hour_angle: float, declination: float, latitude: float) -> float: ...
