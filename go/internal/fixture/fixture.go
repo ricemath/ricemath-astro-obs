@@ -27,9 +27,19 @@ func Read(path string) (*Table, error) {
 	if err != nil {
 		return nil, fmt.Errorf("open fixture: %w", err)
 	}
-	defer func() { _ = f.Close() }()
+	table, readErr := readTable(bufio.NewScanner(f))
+	closeErr := f.Close()
+	if readErr != nil {
+		return nil, readErr
+	}
+	if closeErr != nil {
+		return nil, fmt.Errorf("close fixture: %w", closeErr)
+	}
+	return table, nil
+}
+
+func readTable(scanner *bufio.Scanner) (*Table, error) {
 	table := &Table{}
-	scanner := bufio.NewScanner(f)
 	for line := 1; scanner.Scan(); line++ {
 		text := scanner.Text()
 		if strings.HasPrefix(text, "#") {
