@@ -1,0 +1,393 @@
+//! WebAssembly module for `ricemath-astro-obs`: a plain C ABI with numbered calls.
+//!
+//! The host writes the argument list (f64 values) into the module memory, calls one function by
+//! its number and reads the result list. Nothing is imported. See `docs/wasm.md`.
+use core::cell::RefCell;
+use core::ffi::{CStr, c_char};
+
+use ricemath_astro_obs::{Error, Float, airmass, chapman, extinction, fluxdensity, horizon};
+use ricemath_astro_obs_capi::{RmAstroobsErrorDetail, fault_of};
+
+pub use ricemath_astro_obs_capi::Fault as CoreFault;
+
+/// Status of a call that the module rejects (wrong count, unknown or not yet added number).
+pub const RM_ASTROOBS_WASM_BAD_CALL: i32 = 100;
+/// The largest argument list, in values.
+pub const MAX_VALUES: usize = 16_777_216;
+
+/// Names of the functions. The index is the function number: the C export lines of the C library
+/// first, then the functions that have no C export, in module order.
+pub const FUNCTION_NAMES: [&CStr; 53] = [
+    c"airmass_plane_parallel", c"airmass_spherical", c"airmass_exponential",
+    c"refraction_from_apparent", c"refraction_from_true", c"differential_refraction",
+    c"refraction_tan_series", c"zenith_distance", c"parallactic_angle",
+    c"hour_angle_at_zenith_distance", c"observed_magnitude", c"extra_atmospheric_magnitude",
+    c"transmission", c"extinction_from_optical_depth", c"optical_depth_from_extinction",
+    c"magnitude_from_flux_ratio", c"flux_ratio_from_magnitude", c"magnitude_sum",
+    c"distance_modulus", c"distance_from_modulus", c"absolute_magnitude", c"magnitude_per_pixel",
+    c"count_rate", c"ab_magnitude", c"flux_density_from_ab", c"st_magnitude",
+    c"flux_density_from_st", c"flux_nu_from_lambda", c"flux_lambda_from_nu", c"plate_scale",
+    c"angular_size", c"size_from_angle", c"focal_plane_angle", c"focal_plane_offset",
+    c"diffraction_limit", c"signal_to_noise", c"exposure_time", c"limiting_source_rate",
+    c"langley_fit",
+    // Numbers 39 and up: no C export yet; the module calls the core function.
+    c"optical_depth_power_law", c"angstrom_exponent", c"rayleigh_optical_depth",
+    c"zenith_distance_rate", c"parallactic_angle_rate", c"magnitude_total",
+    c"surface_brightness", c"apparent_magnitude", c"magnitude_error_from_snr",
+    c"refraction_shell_from_apparent", c"refraction_shell_from_true", c"signal_to_noise_ccd",
+    c"exposure_time_ccd", c"limiting_source_rate_ccd",
+];
+
+/// Why a call failed.
+#[derive(Clone, Copy, Debug)]
+pub enum Fault {
+    /// The module rejects the call; the text tells why.
+    BadCall(&'static str),
+    /// The core function returned an error.
+    Core(CoreFault),
+}
+
+/// A float type of the calls: `f64`, or `f32` that rounds each argument.
+pub trait Lane: Float {
+    /// The argument as this type (rounded for `f32`).
+    fn from_f64(x: f64) -> Self;
+}
+
+impl Lane for f64 {
+    fn from_f64(x: f64) -> Self {
+        x
+    }
+}
+
+impl Lane for f32 {
+    #[expect(clippy::cast_possible_truncation, reason = "the f32 form rounds each argument")]
+    fn from_f64(x: f64) -> Self {
+        x as f32
+    }
+}
+
+/// Calls a core function on exactly `N` arguments; `names` are the argument names and `out`.
+fn scalar<T: Lane, const N: usize>(
+    args: &[f64],
+    out: &mut Vec<f64>,
+    names: &[&str],
+    f: impl FnOnce([T; N]) -> Result<T, Error>,
+) -> Result<(), Fault> {
+    let a: [f64; N] = args.try_into().map_err(|_| Fault::BadCall("wrong argument count"))?;
+    let value = f(a.map(T::from_f64)).map_err(|e| Fault::Core(fault_of(&e, names)))?;
+    out.push(value.to_f64());
+    Ok(())
+}
+
+/// The fit of a line: the list is the length of the airmass list, the airmasses, the magnitudes.
+fn langley<T: Lane>(args: &[f64], out: &mut Vec<f64>) -> Result<(), Fault> {
+    let bad = Fault::BadCall("wrong argument count");
+    let (&len, rest) = args.split_first().ok_or(bad)?;
+    // The length is a whole number in the f64 list; a fraction or a negative value is rejected.
+    #[expect(clippy::cast_possible_truncation, clippy::cast_sign_loss, reason = "checked below")]
+    let n = len as usize;
+    #[expect(clippy::cast_precision_loss, reason = "n is below the list limit")]
+    if n as f64 != len || n > rest.len() {
+        return Err(bad);
+    }
+    let (x, y) = rest.split_at(n);
+    let x: Vec<T> = x.iter().copied().map(T::from_f64).collect();
+    let y: Vec<T> = y.iter().copied().map(T::from_f64).collect();
+    let names = ["airmass", "airmass_len", "magnitude", "magnitude_len", "out"];
+    let line = extinction::langley_fit(&x, &y).map_err(|e| Fault::Core(fault_of(&e, &names)))?;
+    out.extend([line.slope.to_f64(), line.intercept.to_f64()]);
+    Ok(())
+}
+
+/// Calls the function `function` on `args` and appends the result values to `out`.
+///
+/// The argument order is that of the core function; a result struct gives its fields in field
+/// order; a slice argument is the rest of the list. A function number that a later part adds is
+/// a `BadCall` until then.
+///
+/// # Errors
+///
+/// `Fault::BadCall` for a wrong count, an unknown number or a list above [`MAX_VALUES`];
+/// `Fault::Core` for a core error.
+pub fn call<T: Lane>(function: u32, args: &[f64], out: &mut Vec<f64>) -> Result<(), Fault> {
+    if args.len() > MAX_VALUES {
+        return Err(Fault::BadCall("the argument list is too long"));
+    }
+    match function {
+        0 => scalar::<T, 1>(args, out, &["zenith", "out"], |[z]| airmass::airmass_plane_parallel(z)),
+        1 => scalar::<T, 2>(args, out, &["zenith", "radius_ratio", "out"], |[z, r]| airmass::airmass_spherical(z, r)),
+        2 => scalar::<T, 2>(args, out, &["zenith", "radius_ratio", "out"], |[z, r]| chapman::airmass_exponential(z, r)),
+        7 => scalar::<T, 3>(args, out, &["hour_angle", "declination", "latitude", "out"], |[h, d, l]| horizon::zenith_distance(h, d, l)),
+        8 => scalar::<T, 3>(args, out, &["hour_angle", "declination", "latitude", "out"], |[h, d, l]| horizon::parallactic_angle(h, d, l)),
+        9 => scalar::<T, 3>(args, out, &["zenith", "declination", "latitude", "out"], |[z, d, l]| horizon::hour_angle_at_zenith_distance(z, d, l)),
+        10 => scalar::<T, 3>(args, out, &["magnitude", "coefficient", "airmass", "out"], |[m, c, a]| extinction::observed_magnitude(m, c, a)),
+        11 => scalar::<T, 3>(args, out, &["magnitude", "coefficient", "airmass", "out"], |[m, c, a]| extinction::extra_atmospheric_magnitude(m, c, a)),
+        12 => scalar::<T, 2>(args, out, &["optical_depth", "airmass", "out"], |[t, a]| extinction::transmission(t, a)),
+        13 => scalar::<T, 1>(args, out, &["optical_depth", "out"], |[t]| extinction::extinction_from_optical_depth(t)),
+        14 => scalar::<T, 1>(args, out, &["coefficient", "out"], |[c]| extinction::optical_depth_from_extinction(c)),
+        23 => scalar::<T, 1>(args, out, &["flux_density", "out"], |[f]| fluxdensity::ab_magnitude(f)),
+        24 => scalar::<T, 1>(args, out, &["magnitude", "out"], |[m]| fluxdensity::flux_density_from_ab(m)),
+        25 => scalar::<T, 1>(args, out, &["flux_density", "out"], |[f]| fluxdensity::st_magnitude(f)),
+        26 => scalar::<T, 1>(args, out, &["magnitude", "out"], |[m]| fluxdensity::flux_density_from_st(m)),
+        27 => scalar::<T, 2>(args, out, &["flux_density", "wavelength", "out"], |[f, w]| fluxdensity::flux_nu_from_lambda(f, w)),
+        28 => scalar::<T, 2>(args, out, &["flux_density", "wavelength", "out"], |[f, w]| fluxdensity::flux_lambda_from_nu(f, w)),
+        38 => langley::<T>(args, out),
+        39 => scalar::<T, 4>(args, out, &["tau_ref", "wavelength", "wavelength_ref", "exponent", "out"], |[t, w, r, e]| extinction::optical_depth_power_law(t, w, r, e)),
+        40 => scalar::<T, 4>(args, out, &["tau_1", "wavelength_1", "tau_2", "wavelength_2", "out"], |[t1, w1, t2, w2]| extinction::angstrom_exponent(t1, w1, t2, w2)),
+        41 => scalar::<T, 5>(args, out, &["tau_ref", "wavelength", "wavelength_ref", "pressure", "pressure_ref", "out"], |[t, w, r, p, q]| extinction::rayleigh_optical_depth(t, w, r, p, q)),
+        42 => scalar::<T, 3>(args, out, &["hour_angle", "declination", "latitude", "out"], |[h, d, l]| horizon::zenith_distance_rate(h, d, l)),
+        43 => scalar::<T, 3>(args, out, &["hour_angle", "declination", "latitude", "out"], |[h, d, l]| horizon::parallactic_angle_rate(h, d, l)),
+        _ => Err(Fault::BadCall("unknown or not yet added function number")),
+    }
+}
+
+/// The module state: the argument list, the result list and the detail of the last call.
+struct State {
+    args: Vec<f64>,
+    result: Vec<f64>,
+    detail: RmAstroobsErrorDetail,
+}
+
+fn blank(code: i32) -> RmAstroobsErrorDetail {
+    RmAstroobsErrorDetail {
+        code,
+        set: 0,
+        expected: 0,
+        found: 0,
+        index: 0,
+        expected_value: 0.0,
+        found_value: 0.0,
+        field: [0; 32],
+        reason: [0; 128],
+    }
+}
+
+std::thread_local! {
+    static STATE: RefCell<State> = const {
+        RefCell::new(State { args: Vec::new(), result: Vec::new(), detail: RmAstroobsErrorDetail {
+            code: 0, set: 0, expected: 0, found: 0, index: 0, expected_value: 0.0,
+            found_value: 0.0, field: [0; 32], reason: [0; 128],
+        } })
+    };
+}
+
+/// An address in the module memory as the `u32` that the host uses.
+fn address<P>(p: *const P) -> u32 {
+    u32::try_from(p.addr()).unwrap_or(0)
+}
+
+fn run<T: Lane>(function: u32) -> i32 {
+    STATE.with(|cell| {
+        let mut guard = cell.borrow_mut();
+        let state = &mut *guard;
+        state.result.clear();
+        state.detail = blank(0);
+        match call::<T>(function, &state.args, &mut state.result) {
+            Ok(()) => 0,
+            Err(fault) => {
+                state.result.clear();
+                if let Fault::Core(f) = fault {
+                    state.detail = f.detail();
+                } else if let Fault::BadCall(why) = fault {
+                    state.detail = blank(RM_ASTROOBS_WASM_BAD_CALL);
+                    for (d, b) in state.detail.reason.iter_mut().zip(why.bytes().take(127)) {
+                        *d = c_char::from_ne_bytes([b]);
+                    }
+                }
+                state.detail.code
+            }
+        }
+    })
+}
+
+/// Sets the length of the argument list (zero values) and returns its address; 0 if too long.
+#[unsafe(no_mangle)]
+pub extern "C" fn rm_astroobs_wasm_args(count: u32) -> u32 {
+    STATE.with(|cell| {
+        let mut state = cell.borrow_mut();
+        state.args.clear();
+        state.result.clear();
+        match usize::try_from(count) {
+            Ok(n) if n <= MAX_VALUES => {
+                state.args.resize(n, 0.0);
+                address(state.args.as_ptr())
+            }
+            _ => 0,
+        }
+    })
+}
+
+/// Calls the function in f64; returns 0, a C status code or 100.
+#[unsafe(no_mangle)]
+pub extern "C" fn rm_astroobs_wasm_call(function: u32) -> i32 {
+    run::<f64>(function)
+}
+
+/// Calls the function in f32: each argument is rounded to f32, the result is widened to f64.
+#[unsafe(no_mangle)]
+pub extern "C" fn rm_astroobs_wasm_call_f32(function: u32) -> i32 {
+    run::<f32>(function)
+}
+
+/// Address of the result list (f64 values).
+#[unsafe(no_mangle)]
+pub extern "C" fn rm_astroobs_wasm_result_ptr() -> u32 {
+    STATE.with(|cell| address(cell.borrow().result.as_ptr()))
+}
+
+/// Number of result values.
+#[unsafe(no_mangle)]
+pub extern "C" fn rm_astroobs_wasm_result_len() -> u32 {
+    STATE.with(|cell| u32::try_from(cell.borrow().result.len()).unwrap_or(0))
+}
+
+/// Address of the detail record of the last call (the C library layout, wasm32).
+#[unsafe(no_mangle)]
+pub extern "C" fn rm_astroobs_wasm_error_ptr() -> u32 {
+    STATE.with(|cell| address(&raw const cell.borrow().detail))
+}
+
+/// Number of functions.
+#[unsafe(no_mangle)]
+pub extern "C" fn rm_astroobs_wasm_function_count() -> u32 {
+    u32::try_from(FUNCTION_NAMES.len()).unwrap_or(0)
+}
+
+/// Address of the name (0 at the end) of a function; 0 for an unknown number.
+#[unsafe(no_mangle)]
+pub extern "C" fn rm_astroobs_wasm_function_name(function: u32) -> u32 {
+    usize::try_from(function)
+        .ok()
+        .and_then(|i| FUNCTION_NAMES.get(i))
+        .map_or(0, |name| address(name.as_ptr()))
+}
+
+/// Address of the name (0 at the end) of the kind of a status.
+#[unsafe(no_mangle)]
+pub extern "C" fn rm_astroobs_wasm_status_name(status: i32) -> u32 {
+    if status == RM_ASTROOBS_WASM_BAD_CALL {
+        address(c"bad_call".as_ptr())
+    } else {
+        address(ricemath_astro_obs_capi::rm_astroobs_error_kind_name(status))
+    }
+}
+
+/// Address of the version text (0 at the end).
+#[unsafe(no_mangle)]
+pub extern "C" fn rm_astroobs_wasm_version() -> u32 {
+    address(concat!(env!("CARGO_PKG_VERSION"), "\0").as_ptr())
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+    use ricemath_astro_obs_capi as c;
+
+    /// Both types: one valid call gives the bits of the core function called directly.
+    macro_rules! bits {
+        ($n:expr, $core:path, $($a:literal),+) => {{
+            let mut out = Vec::new();
+            call::<f64>($n, &[$($a),+], &mut out).unwrap();
+            let want: f64 = $core($($a),+).unwrap();
+            assert_eq!(out.len(), 1);
+            assert_eq!(out[0].to_bits(), want.to_bits());
+            let mut out = Vec::new();
+            call::<f32>($n, &[$($a),+], &mut out).unwrap();
+            let want: f32 = $core($($a),+).unwrap();
+            assert_eq!(out[0].to_bits(), f64::from(want).to_bits());
+        }};
+    }
+
+    #[test]
+    fn valid_calls_give_core_bits() {
+        bits!(0, airmass::airmass_plane_parallel, 0.5);
+        bits!(1, airmass::airmass_spherical, 0.5, 800.0);
+        bits!(2, chapman::airmass_exponential, 0.5, 800.0);
+        bits!(10, extinction::observed_magnitude, 12.5, 0.3, 2.0);
+        bits!(11, extinction::extra_atmospheric_magnitude, 12.5, 0.3, 2.0);
+        bits!(12, extinction::transmission, 0.2, 2.0);
+        bits!(13, extinction::extinction_from_optical_depth, 0.2);
+        bits!(14, extinction::optical_depth_from_extinction, 0.3);
+        bits!(39, extinction::optical_depth_power_law, 0.2, 400.0, 550.0, 1.3);
+        bits!(40, extinction::angstrom_exponent, 0.3, 400.0, 0.2, 550.0);
+        bits!(41, extinction::rayleigh_optical_depth, 0.1, 400.0, 550.0, 900.0, 1013.0);
+        bits!(23, fluxdensity::ab_magnitude, 3631.0);
+        bits!(24, fluxdensity::flux_density_from_ab, 20.0);
+        bits!(25, fluxdensity::st_magnitude, 3.6e-9);
+        bits!(26, fluxdensity::flux_density_from_st, 20.0);
+        bits!(27, fluxdensity::flux_nu_from_lambda, 3.6e-9, 5500.0);
+        bits!(28, fluxdensity::flux_lambda_from_nu, 3631.0, 5500.0);
+        bits!(7, horizon::zenith_distance, 0.4, 0.2, 0.5);
+        bits!(8, horizon::parallactic_angle, 0.4, 0.2, 0.5);
+        bits!(9, horizon::hour_angle_at_zenith_distance, 1.0, 0.2, 0.5);
+        bits!(42, horizon::zenith_distance_rate, 0.4, 0.2, 0.5);
+        bits!(43, horizon::parallactic_angle_rate, 0.4, 0.2, 0.5);
+    }
+
+    #[test]
+    fn langley_gives_slope_then_intercept() {
+        let mut out = Vec::new();
+        call::<f64>(38, &[3.0, 1.0, 1.5, 2.0, 10.3, 10.45, 10.6], &mut out).unwrap();
+        let want = extinction::langley_fit::<f64>(&[1.0, 1.5, 2.0], &[10.3, 10.45, 10.6]).unwrap();
+        assert_eq!(out.len(), 2);
+        assert_eq!(out[0].to_bits(), want.slope.to_bits());
+        assert_eq!(out[1].to_bits(), want.intercept.to_bits());
+        assert!(matches!(call::<f64>(38, &[4.0, 1.0], &mut out), Err(Fault::BadCall(_))));
+        assert!(matches!(call::<f64>(38, &[0.5, 1.0], &mut out), Err(Fault::BadCall(_))));
+    }
+
+    /// The code of the C export for a failing call equals the code of the module.
+    fn core_code(function: u32, args: &[f64], c_code: i32) {
+        assert_ne!(c_code, 0, "function {function}");
+        let mut out = Vec::new();
+        let Err(Fault::Core(f)) = call::<f64>(function, args, &mut out) else {
+            panic!("expected a core error");
+        };
+        assert_eq!(f.detail().code, c_code);
+        assert!(out.is_empty());
+    }
+
+    #[test]
+    fn core_errors_give_the_c_code_and_field() {
+        let mut o = 0.0;
+        // SAFETY: `o` is a valid local for one write; `detail` is null, which is allowed.
+        let code = unsafe { c::rm_astroobs_airmass_spherical(0.5, -1.0, &mut o, core::ptr::null_mut()) };
+        assert_eq!(code & 255, c::RM_ASTROOBS_INVALID_INPUT);
+        core_code(1, &[0.5, -1.0], code);
+        // SAFETY: as above.
+        let code = unsafe { c::rm_astroobs_transmission(-1.0, 2.0, &mut o, core::ptr::null_mut()) };
+        core_code(12, &[-1.0, 2.0], code);
+        // SAFETY: as above.
+        let code = unsafe { c::rm_astroobs_ab_magnitude(-1.0, &mut o, core::ptr::null_mut()) };
+        core_code(23, &[-1.0], code);
+        // SAFETY: as above.
+        let code = unsafe { c::rm_astroobs_zenith_distance(0.4, 3.0, 0.5, &mut o, core::ptr::null_mut()) };
+        core_code(7, &[0.4, 3.0, 0.5], code);
+        let Err(Fault::Core(f)) = call::<f64>(1, &[0.5, -1.0], &mut Vec::new()) else {
+            panic!("expected a core error");
+        };
+        assert_eq!(f.detail().field[..12].iter().map(|b| b.to_ne_bytes()[0]).collect::<Vec<u8>>(), b"radius_ratio");
+    }
+
+    #[test]
+    fn wrong_count_gives_100_and_an_empty_result() {
+        rm_astroobs_wasm_args(5);
+        assert_eq!(rm_astroobs_wasm_call(0), RM_ASTROOBS_WASM_BAD_CALL);
+        assert_eq!(rm_astroobs_wasm_result_len(), 0);
+        assert_eq!(rm_astroobs_wasm_call_f32(9999), RM_ASTROOBS_WASM_BAD_CALL);
+        assert_eq!(rm_astroobs_wasm_call(3), RM_ASTROOBS_WASM_BAD_CALL);
+        rm_astroobs_wasm_args(1);
+        assert_eq!(rm_astroobs_wasm_call(0), 0);
+        assert_eq!(rm_astroobs_wasm_result_len(), 1);
+        let mut out = Vec::new();
+        assert!(matches!(call::<f64>(0, &vec![0.0; MAX_VALUES + 1], &mut out), Err(Fault::BadCall(_))));
+    }
+
+    #[test]
+    fn function_names_count_matches_the_c_exports() {
+        let source = include_str!("../../capi/src/lib.rs");
+        let c_exports = source.lines().filter(|l| l.starts_with("scalar! {") || l.starts_with("fit! {")).count();
+        assert_eq!(c_exports + 14, FUNCTION_NAMES.len());
+        assert_eq!(c_exports, 39);
+    }
+}
