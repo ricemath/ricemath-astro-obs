@@ -21,3 +21,4 @@ Workspace Rust tests, doctests, and no_std host tests passed. The gate continues
 C smoke passed all 337 checks, header matches exported symbols, and the no_std microcontroller static library builds. Gate is checking Go next.
 Gate stopped at Go staticcheck because its default cache is read-only. I will rerun with XDG_CACHE_HOME and GOLANGCI_LINT_CACHE under target/, without changing the gate or Go code.
 Part 2 alone passed 135 tests in 0.41 seconds; its slowest test took 0.05 seconds. No noqa comments found. Gate rerun uses writable cache paths.
+The gate rerun continues with writable caches; no source change was needed for the cache failure.
