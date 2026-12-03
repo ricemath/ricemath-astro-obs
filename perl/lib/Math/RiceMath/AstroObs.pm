@@ -34,6 +34,44 @@ my @functions = (
     ],
     [qw(zenith_distance_rate rm_astroobs_zenith_distance_rate hour_angle declination latitude)],
     [qw(parallactic_angle_rate rm_astroobs_parallactic_angle_rate hour_angle declination latitude)],
+    [qw(magnitude_from_flux_ratio rm_astroobs_magnitude_from_flux_ratio ratio)],
+    [qw(flux_ratio_from_magnitude rm_astroobs_flux_ratio_from_magnitude magnitude_difference)],
+    [qw(magnitude_sum rm_astroobs_magnitude_sum magnitude_1 magnitude_2)],
+    [qw(distance_modulus rm_astroobs_distance_modulus distance_pc)],
+    [qw(distance_from_modulus rm_astroobs_distance_from_modulus modulus)],
+    [qw(absolute_magnitude rm_astroobs_absolute_magnitude magnitude distance_pc)],
+    [qw(magnitude_per_pixel rm_astroobs_magnitude_per_pixel surface_brightness pixel_area)],
+    [qw(count_rate rm_astroobs_count_rate magnitude zero_point)],
+    [qw(magnitude_total rm_astroobs_magnitude_total magnitudes)],
+    [qw(surface_brightness rm_astroobs_surface_brightness magnitude pixel_area)],
+    [qw(apparent_magnitude rm_astroobs_apparent_magnitude absolute distance_pc)],
+    [qw(magnitude_error_from_snr rm_astroobs_magnitude_error_from_snr snr)],
+    [qw(plate_scale rm_astroobs_plate_scale focal_length)],
+    [qw(angular_size rm_astroobs_angular_size size focal_length)],
+    [qw(size_from_angle rm_astroobs_size_from_angle angle focal_length)],
+    [qw(focal_plane_angle rm_astroobs_focal_plane_angle offset focal_length)],
+    [qw(focal_plane_offset rm_astroobs_focal_plane_offset angle focal_length)],
+    [qw(diffraction_limit rm_astroobs_diffraction_limit wavelength aperture)],
+    [qw(refraction_from_apparent rm_astroobs_refraction_from_apparent apparent_zenith index)],
+    [qw(refraction_from_true rm_astroobs_refraction_from_true true_zenith index)],
+    [qw(differential_refraction rm_astroobs_differential_refraction true_zenith index_1 index_2)],
+    [qw(refraction_tan_series rm_astroobs_refraction_tan_series apparent_zenith a b)],
+    [   qw(refraction_shell_from_apparent rm_astroobs_refraction_shell_from_apparent apparent_zenith index radius_ratio)
+    ],
+    [   qw(refraction_shell_from_true rm_astroobs_refraction_shell_from_true true_zenith index radius_ratio)
+    ],
+    [   qw(signal_to_noise rm_astroobs_signal_to_noise source_rate sky_rate dark_rate read_noise pixels exposure)
+    ],
+    [   qw(exposure_time rm_astroobs_exposure_time snr source_rate sky_rate dark_rate read_noise pixels)
+    ],
+    [   qw(limiting_source_rate rm_astroobs_limiting_source_rate snr exposure sky_rate dark_rate read_noise pixels)
+    ],
+    [   qw(signal_to_noise_ccd rm_astroobs_signal_to_noise_ccd source_rate sky_rate dark_rate read_noise digitization_noise pixels sky_pixels exposure)
+    ],
+    [   qw(exposure_time_ccd rm_astroobs_exposure_time_ccd snr source_rate sky_rate dark_rate read_noise digitization_noise pixels sky_pixels)
+    ],
+    [   qw(limiting_source_rate_ccd rm_astroobs_limiting_source_rate_ccd snr exposure sky_rate dark_rate read_noise digitization_noise pixels sky_pixels)
+    ],
 );
 
 for my $row (@functions) {
@@ -47,7 +85,8 @@ for my $row (@functions) {
                 $cname . $suffix,
                 scalar @arguments,
                 $suffix ne q{},
-                $name eq 'langley_fit'
+                $name eq 'langley_fit',
+                $name eq 'magnitude_total'
             );
             return $bound->(@_);
         };
@@ -74,6 +113,12 @@ library; otherwise the repository release library is used. See the C API input d
 
 Scalar functions return a number. C<langley_fit> takes two array references
 and returns a hash reference with C<slope> and C<intercept>.
+C<magnitude_total> takes one nonempty array reference of finite magnitudes
+and returns their combined magnitude. Inputs are rounded to the chosen precision.
+Plate scale is radians per length unit; geometry lengths use consistent units.
+Diffraction wavelength and aperture use the same unit. SNR rates are electrons
+per time unit, sky and dark rates per pixel, noise is rms electrons per pixel,
+and sky_pixels is the number of pixels in the sky estimate.
 Flux densities use Jy for AB and erg s^-1 cm^-2 A^-1 for ST. Wavelengths in
 flux conversions use angstroms; extinction wavelength and pressure ratios use
 consistent caller units. Rates are radians per radian of westward hour angle.
@@ -126,6 +171,66 @@ consistent caller units. Rates are radians per radian of westward hour angle.
 
 =item parallactic_angle_rate(hour_angle, declination, latitude), parallactic_angle_rate_f32
 
+=item magnitude_from_flux_ratio(ratio), magnitude_from_flux_ratio_f32
+
+=item flux_ratio_from_magnitude(magnitude_difference), flux_ratio_from_magnitude_f32
+
+=item magnitude_sum(magnitude_1, magnitude_2), magnitude_sum_f32
+
+=item distance_modulus(distance_pc), distance_modulus_f32
+
+=item distance_from_modulus(modulus), distance_from_modulus_f32
+
+=item absolute_magnitude(magnitude, distance_pc), absolute_magnitude_f32
+
+=item magnitude_per_pixel(surface_brightness, pixel_area), magnitude_per_pixel_f32
+
+=item count_rate(magnitude, zero_point), count_rate_f32
+
+=item magnitude_total(magnitudes), magnitude_total_f32
+
+=item surface_brightness(magnitude, pixel_area), surface_brightness_f32
+
+=item apparent_magnitude(absolute, distance_pc), apparent_magnitude_f32
+
+=item magnitude_error_from_snr(snr), magnitude_error_from_snr_f32
+
+=item plate_scale(focal_length), plate_scale_f32
+
+=item angular_size(size, focal_length), angular_size_f32
+
+=item size_from_angle(angle, focal_length), size_from_angle_f32
+
+=item focal_plane_angle(offset, focal_length), focal_plane_angle_f32
+
+=item focal_plane_offset(angle, focal_length), focal_plane_offset_f32
+
+=item diffraction_limit(wavelength, aperture), diffraction_limit_f32
+
+=item refraction_from_apparent(apparent_zenith, index), refraction_from_apparent_f32
+
+=item refraction_from_true(true_zenith, index), refraction_from_true_f32
+
+=item differential_refraction(true_zenith, index_1, index_2), differential_refraction_f32
+
+=item refraction_tan_series(apparent_zenith, a, b), refraction_tan_series_f32
+
+=item refraction_shell_from_apparent(apparent_zenith, index, radius_ratio), refraction_shell_from_apparent_f32
+
+=item refraction_shell_from_true(true_zenith, index, radius_ratio), refraction_shell_from_true_f32
+
+=item signal_to_noise(source_rate, sky_rate, dark_rate, read_noise, pixels, exposure), signal_to_noise_f32
+
+=item exposure_time(snr, source_rate, sky_rate, dark_rate, read_noise, pixels), exposure_time_f32
+
+=item limiting_source_rate(snr, exposure, sky_rate, dark_rate, read_noise, pixels), limiting_source_rate_f32
+
+=item signal_to_noise_ccd(source_rate, sky_rate, dark_rate, read_noise, digitization_noise, pixels, sky_pixels, exposure), signal_to_noise_ccd_f32
+
+=item exposure_time_ccd(snr, source_rate, sky_rate, dark_rate, read_noise, digitization_noise, pixels, sky_pixels), exposure_time_ccd_f32
+
+=item limiting_source_rate_ccd(snr, exposure, sky_rate, dark_rate, read_noise, digitization_noise, pixels, sky_pixels), limiting_source_rate_ccd_f32
+
 =back
 
 =head1 ERRORS
@@ -133,7 +238,7 @@ consistent caller units. Rates are radians per radian of westward hour angle.
 A nonzero C status throws a L<Math::RiceMath::AstroObs::Error> subclass with
 status, kind, kind_name, field, reason, position and optional numeric details.
 Missing libraries throw Math::RiceMath::AstroObs::Error::LibraryNotFound.
-Wrong argument counts or non-array Langley inputs throw usage messages.
+Wrong argument counts or non-array inputs to array functions throw usage messages.
 
 =head1 LICENSE
 

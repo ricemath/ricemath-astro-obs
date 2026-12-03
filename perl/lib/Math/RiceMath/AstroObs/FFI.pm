@@ -62,21 +62,22 @@ sub instance {
 }
 
 sub bind_function {
-    my ( $cname, $arity, $single, $fit ) = @_;
+    my ( $cname, $arity, $single, $fit, $array ) = @_;
     my $api  = instance();
     my $type = $single ? 'float' : 'double';
     my $result_class
         = $single
         ? 'Math::RiceMath::AstroObs::FFI::Line32'
         : 'Math::RiceMath::AstroObs::FFI::Line64';
-    my @inputs   = $fit ? ( $type . '[]', 'size_t', $type . '[]', 'size_t' ) : ( ($type) x $arity );
-    my $out_type = $fit ? ( $single ? 'line32' : 'line64' )                  : "$type*";
+    my $arrays   = $fit || $array;
+    my @inputs   = $arrays ? ( ( $type . '[]', 'size_t' ) x $arity ) : ( ($type) x $arity );
+    my $out_type = $fit    ? ( $single ? 'line32' : 'line64' )       : "$type*";
     my $function = $api->function( $cname, [ @inputs, $out_type, 'detail' ], 'sint32' );
     return sub {
         croak "Expected $arity arguments" if @_ != $arity;
         my @args = @_;
-        if ($fit) {
-            croak 'Expected two array references' if grep { ref $_ ne 'ARRAY' } @args;
+        if ($arrays) {
+            croak 'Expected array references' if grep { ref $_ ne 'ARRAY' } @args;
             @args = map { ( [ @{$_}, ( @{$_} ? () : (0) ) ], scalar @{$_} ) } @args;
         }
         my $detail = Math::RiceMath::AstroObs::FFI::Detail->new;

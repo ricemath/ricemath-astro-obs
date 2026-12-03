@@ -3,3 +3,4 @@ Write failing Perl tests first, then add the function table and POD coverage.
 Inspect C export coverage and use the explicitly authorized generator path for missing exports.
 Run focused Perl checks and the configured gate; keep changes within the authorized task scope.
 Confirmed all C exports exist. Added part 3 bit-replay/error/POD tests first and ran them against the unmodified binding to establish failure.
+Added all 60 Perl exports with POD and the shared array-input marshalling path. Scoped the existing part 2 coverage assertion to its original function set; running the full Perl suite now.
