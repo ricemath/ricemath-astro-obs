@@ -29,7 +29,7 @@ NAMES = FUNCTION_NAMES.split()
 
 
 def _valid() -> list[Row]:
-    seen: dict[tuple[str, str], int] = {}
+    seen: dict[tuple[str, str], set[tuple[float, ...]]] = {}
     rows = []
     for line in Path(RESULTS or os.devnull).read_text(encoding="utf-8").splitlines():
         p = line.split("\t")
@@ -43,9 +43,11 @@ def _valid() -> list[Row]:
         bits = [] if p[5] == "-" else [int(h, 16) for h in p[5].split(",")]
         row = Row(ALL_NAMES[int(p[2])], p[1], args, bits, int(p[6]), p[7])
         key = (row.name, row.lane)
-        if row.name in NAMES and row.status == 0 and seen.get(key, 0) < 2:
+        inputs = seen.setdefault(key, set())
+        arguments = tuple(row.args)
+        if row.name in NAMES and row.status == 0 and len(inputs) < 2 and arguments not in inputs:
             rows.append(row)
-            seen[key] = seen.get(key, 0) + 1
+            inputs.add(arguments)
     return rows
 
 
@@ -110,6 +112,29 @@ def test_error_matches_c_detail(name: str, args: tuple[float, ...], suffix: str)
         detail.field.decode(),
         detail.reason.decode(),
     )
+
+
+@pytest.mark.parametrize("suffix", ["", "_f32"])
+def test_no_ray_matches_c_detail(suffix: str) -> None:
+    """Given valid inputs without a ray, when called, then raise the C NoValue error."""
+    scalar = ctypes.c_float if suffix else ctypes.c_double
+    out, detail = scalar(), Detail()
+    status = getattr(LIB, "rm_astroobs_refraction_from_apparent" + suffix)(
+        1.0,
+        2.0,
+        ctypes.byref(out),
+        ctypes.byref(detail),
+    )
+    with pytest.raises(package.NoValueError) as caught:
+        getattr(package, "refraction_from_apparent" + suffix)(1.0, 2.0)
+    error = caught.value
+    assert status == detail.code == error.status == 2
+    assert error.kind == package.Kind.NO_VALUE
+    assert error.kind_name == "no_value"
+    assert error.name == detail.field.decode() == ""
+    assert error.reason == detail.reason.decode()
+    assert error.reason
+    assert error.position is None
 
 
 @pytest.mark.parametrize("suffix", ["", "_f32"])
