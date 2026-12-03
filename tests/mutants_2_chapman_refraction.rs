@@ -52,3 +52,16 @@ fn shell_true_identity_and_signed_zero_are_exact() {
         assert_eq!(r.to_bits(), 0.0_f32.to_bits());
     }
 }
+
+#[test]
+fn chapman_fixture_rounding() {
+    for line in include_str!("fixtures/values.tsv").lines() {
+        let row: Vec<_> = line.split('\t').collect();
+        if row[0] != "airmass_exponential" || row[10] != "-" { continue; }
+        let z: f64 = row[2].parse().unwrap();
+        let r: f64 = row[3].parse().unwrap();
+        let oracle: f64 = row[11].parse().unwrap();
+        let got = ricemath_astro_obs::airmass_exponential(z, r).unwrap();
+        println!("{z} {r}: {} {}", got.to_bits(), oracle.to_bits());
+    }
+}
