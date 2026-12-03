@@ -6,63 +6,63 @@ use Math::RiceMath::AstroObs ();
 use Exporter 'import';
 our @EXPORT_OK = qw(ENV_NAME NAMES read_rows compare_row bits_of value_of);
 
-use constant ENV_NAME => 'RICEMATH_ASTRO_OBS_RESULTS';
+sub ENV_NAME { return 'RICEMATH_ASTRO_OBS_RESULTS' }
 
 # Native function-number order. Only the Langley list length is an integer argument.
 my @layout = (
-    [ airmass_plane_parallel          => [] ],
-    [ airmass_spherical               => [] ],
-    [ airmass_exponential             => [] ],
-    [ refraction_from_apparent        => [] ],
-    [ refraction_from_true            => [] ],
-    [ differential_refraction         => [] ],
-    [ refraction_tan_series           => [] ],
-    [ zenith_distance                 => [] ],
-    [ parallactic_angle               => [] ],
-    [ hour_angle_at_zenith_distance   => [] ],
-    [ observed_magnitude              => [] ],
-    [ extra_atmospheric_magnitude     => [] ],
-    [ transmission                    => [] ],
-    [ extinction_from_optical_depth   => [] ],
-    [ optical_depth_from_extinction   => [] ],
-    [ magnitude_from_flux_ratio       => [] ],
-    [ flux_ratio_from_magnitude       => [] ],
-    [ magnitude_sum                   => [] ],
-    [ distance_modulus                => [] ],
-    [ distance_from_modulus           => [] ],
-    [ absolute_magnitude              => [] ],
-    [ magnitude_per_pixel             => [] ],
-    [ count_rate                      => [] ],
-    [ ab_magnitude                    => [] ],
-    [ flux_density_from_ab            => [] ],
-    [ st_magnitude                    => [] ],
-    [ flux_density_from_st            => [] ],
-    [ flux_nu_from_lambda             => [] ],
-    [ flux_lambda_from_nu             => [] ],
-    [ plate_scale                     => [] ],
-    [ angular_size                    => [] ],
-    [ size_from_angle                 => [] ],
-    [ focal_plane_angle               => [] ],
-    [ focal_plane_offset              => [] ],
-    [ diffraction_limit               => [] ],
-    [ signal_to_noise                 => [] ],
-    [ exposure_time                   => [] ],
-    [ limiting_source_rate            => [] ],
-    [ langley_fit                     => [0] ],
-    [ optical_depth_power_law         => [] ],
-    [ angstrom_exponent               => [] ],
-    [ rayleigh_optical_depth          => [] ],
-    [ zenith_distance_rate            => [] ],
-    [ parallactic_angle_rate          => [] ],
-    [ magnitude_total                 => [] ],
-    [ surface_brightness              => [] ],
-    [ apparent_magnitude              => [] ],
-    [ magnitude_error_from_snr        => [] ],
-    [ refraction_shell_from_apparent  => [] ],
-    [ refraction_shell_from_true      => [] ],
-    [ signal_to_noise_ccd             => [] ],
-    [ exposure_time_ccd               => [] ],
-    [ limiting_source_rate_ccd        => [] ],
+    [ airmass_plane_parallel         => [] ],
+    [ airmass_spherical              => [] ],
+    [ airmass_exponential            => [] ],
+    [ refraction_from_apparent       => [] ],
+    [ refraction_from_true           => [] ],
+    [ differential_refraction        => [] ],
+    [ refraction_tan_series          => [] ],
+    [ zenith_distance                => [] ],
+    [ parallactic_angle              => [] ],
+    [ hour_angle_at_zenith_distance  => [] ],
+    [ observed_magnitude             => [] ],
+    [ extra_atmospheric_magnitude    => [] ],
+    [ transmission                   => [] ],
+    [ extinction_from_optical_depth  => [] ],
+    [ optical_depth_from_extinction  => [] ],
+    [ magnitude_from_flux_ratio      => [] ],
+    [ flux_ratio_from_magnitude      => [] ],
+    [ magnitude_sum                  => [] ],
+    [ distance_modulus               => [] ],
+    [ distance_from_modulus          => [] ],
+    [ absolute_magnitude             => [] ],
+    [ magnitude_per_pixel            => [] ],
+    [ count_rate                     => [] ],
+    [ ab_magnitude                   => [] ],
+    [ flux_density_from_ab           => [] ],
+    [ st_magnitude                   => [] ],
+    [ flux_density_from_st           => [] ],
+    [ flux_nu_from_lambda            => [] ],
+    [ flux_lambda_from_nu            => [] ],
+    [ plate_scale                    => [] ],
+    [ angular_size                   => [] ],
+    [ size_from_angle                => [] ],
+    [ focal_plane_angle              => [] ],
+    [ focal_plane_offset             => [] ],
+    [ diffraction_limit              => [] ],
+    [ signal_to_noise                => [] ],
+    [ exposure_time                  => [] ],
+    [ limiting_source_rate           => [] ],
+    [ langley_fit                    => [0] ],
+    [ optical_depth_power_law        => [] ],
+    [ angstrom_exponent              => [] ],
+    [ rayleigh_optical_depth         => [] ],
+    [ zenith_distance_rate           => [] ],
+    [ parallactic_angle_rate         => [] ],
+    [ magnitude_total                => [] ],
+    [ surface_brightness             => [] ],
+    [ apparent_magnitude             => [] ],
+    [ magnitude_error_from_snr       => [] ],
+    [ refraction_shell_from_apparent => [] ],
+    [ refraction_shell_from_true     => [] ],
+    [ signal_to_noise_ccd            => [] ],
+    [ exposure_time_ccd              => [] ],
+    [ limiting_source_rate_ccd       => [] ],
 );
 my @names = map { $_->[0] } @layout;
 
@@ -79,26 +79,35 @@ sub value_of {
     return unpack 'd<', pack 'Q<', hex $hex;
 }
 
-sub _split { return $_[0] eq q{-} ? () : split /,/xms, $_[0] }
+sub _split {
+    my ($list) = @_;
+    return $list eq q{-} ? () : split /,/xms, $list;
+}
 
 sub read_rows {
     my $path = $ENV{ +ENV_NAME };
-    croak ENV_NAME . ' must name the Rust fixture_results.tsv file' if !defined $path || $path eq q{};
+    croak ENV_NAME . ' must name the Rust fixture_results.tsv file'
+        if !defined $path || $path eq q{};
     open my $fh, '<', $path or croak "Cannot read $path";
     my @lines = <$fh>;
     close $fh or croak "Cannot close $path";
     chomp @lines;
-    my $last = pop @lines;
-    croak 'native result stream must end with END <count>'
-        if !defined $last || $last !~ /\AEND\s(\d+)\z/xms;
-    my $count = $1;
+    my $end_line = pop @lines;
+    my $count;
+
+    if ( defined $end_line && $end_line =~ /\AEND\s(\d+)\z/xms ) {
+        $count = $1;
+    }
+    else {
+        croak 'native result stream must end with END <count>';
+    }
     my @rows;
     for my $line (@lines) {
         my ( $tag, $lane, $number, $case, $args, $results, $status, $field ) = split /\t/xms, $line;
         croak "bad line: $line"
             if !defined $field
             || $tag ne 'R'
-            || $lane !~ /\Af(?:32|64)\z/xms
+            || $lane   !~ /\Af(?:32|64)\z/xms
             || $number !~ /\A\d+\z/xms
             || $number >= @names;
         push @rows,
@@ -118,10 +127,11 @@ sub read_rows {
 
 # Calls the public sub for one row; returns undef for equal outcomes, else a description.
 sub compare_row {
-    my ($row)    = @_;
-    my @args     = @{ $row->{args} };
-    my $name     = $row->{name};
-    my $function = Math::RiceMath::AstroObs->can( $name . ( $row->{lane} eq 'f32' ? '_f32' : q{} ) );
+    my ($row) = @_;
+    my @args  = @{ $row->{args} };
+    my $name  = $row->{name};
+    my $function
+        = Math::RiceMath::AstroObs->can( $name . ( $row->{lane} eq 'f32' ? '_f32' : q{} ) );
     return "$row->{case} $row->{lane} $name: no public sub" if !$function;
     my %layout = map { $_->[0] => $_->[1] } @layout;
     for my $position ( @{ $layout{$name} } ) {
@@ -137,7 +147,7 @@ sub compare_row {
     my @got;
     my $result = eval { $function->(@args) };
     if ( my $error = $@ ) {
-        die $error if !( ref $error && $error->isa('Math::RiceMath::AstroObs::Error') );
+        croak $error if !( ref $error && $error->isa('Math::RiceMath::AstroObs::Error') );
         my $field = $error->field;
         @got = ( $error->status, q{}, ( defined $field && $field ne q{} ) ? $field : q{-} );
     }
