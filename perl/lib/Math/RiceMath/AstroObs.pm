@@ -72,57 +72,57 @@ library; otherwise the repository release library is used. See the C API input d
 
 =head1 FUNCTIONS
 
-=head2 airmass_plane_parallel, airmass_plane_parallel_f32
-
-=head2 airmass_spherical, airmass_spherical_f32
-
-=head2 airmass_exponential, airmass_exponential_f32
-
-=head2 observed_magnitude, observed_magnitude_f32
-
-=head2 extra_atmospheric_magnitude, extra_atmospheric_magnitude_f32
-
-=head2 transmission, transmission_f32
-
-=head2 extinction_from_optical_depth, extinction_from_optical_depth_f32
-
-=head2 optical_depth_from_extinction, optical_depth_from_extinction_f32
-
-=head2 langley_fit, langley_fit_f32
-
-=head2 optical_depth_power_law, optical_depth_power_law_f32
-
-=head2 angstrom_exponent, angstrom_exponent_f32
-
-=head2 rayleigh_optical_depth, rayleigh_optical_depth_f32
-
-=head2 ab_magnitude, ab_magnitude_f32
-
-=head2 flux_density_from_ab, flux_density_from_ab_f32
-
-=head2 st_magnitude, st_magnitude_f32
-
-=head2 flux_density_from_st, flux_density_from_st_f32
-
-=head2 flux_nu_from_lambda, flux_nu_from_lambda_f32
-
-=head2 flux_lambda_from_nu, flux_lambda_from_nu_f32
-
-=head2 zenith_distance, zenith_distance_f32
-
-=head2 parallactic_angle, parallactic_angle_f32
-
-=head2 hour_angle_at_zenith_distance, hour_angle_at_zenith_distance_f32
-
-=head2 zenith_distance_rate, zenith_distance_rate_f32
-
-=head2 parallactic_angle_rate, parallactic_angle_rate_f32
-
 Scalar functions return a number. C<langley_fit> takes two array references
 and returns a hash reference with C<slope> and C<intercept>.
 Flux densities use Jy for AB and erg s^-1 cm^-2 A^-1 for ST. Wavelengths in
 flux conversions use angstroms; extinction wavelength and pressure ratios use
 consistent caller units. Rates are radians per radian of westward hour angle.
+
+=head2 airmass_plane_parallel(zenith), airmass_plane_parallel_f32
+
+=head2 airmass_spherical(zenith, radius_ratio), airmass_spherical_f32
+
+=head2 airmass_exponential(zenith, radius_ratio), airmass_exponential_f32
+
+=head2 observed_magnitude(magnitude, coefficient, airmass), observed_magnitude_f32
+
+=head2 extra_atmospheric_magnitude(magnitude, coefficient, airmass), extra_atmospheric_magnitude_f32
+
+=head2 transmission(optical_depth, airmass), transmission_f32
+
+=head2 extinction_from_optical_depth(optical_depth), extinction_from_optical_depth_f32
+
+=head2 optical_depth_from_extinction(coefficient), optical_depth_from_extinction_f32
+
+=head2 langley_fit(airmass, magnitude), langley_fit_f32
+
+=head2 optical_depth_power_law(tau_ref, wavelength, wavelength_ref, exponent), optical_depth_power_law_f32
+
+=head2 angstrom_exponent(tau_1, wavelength_1, tau_2, wavelength_2), angstrom_exponent_f32
+
+=head2 rayleigh_optical_depth(tau_ref, wavelength, wavelength_ref, pressure, pressure_ref), rayleigh_optical_depth_f32
+
+=head2 ab_magnitude(flux_density), ab_magnitude_f32
+
+=head2 flux_density_from_ab(magnitude), flux_density_from_ab_f32
+
+=head2 st_magnitude(flux_density), st_magnitude_f32
+
+=head2 flux_density_from_st(magnitude), flux_density_from_st_f32
+
+=head2 flux_nu_from_lambda(flux_density, wavelength), flux_nu_from_lambda_f32
+
+=head2 flux_lambda_from_nu(flux_density, wavelength), flux_lambda_from_nu_f32
+
+=head2 zenith_distance(hour_angle, declination, latitude), zenith_distance_f32
+
+=head2 parallactic_angle(hour_angle, declination, latitude), parallactic_angle_f32
+
+=head2 hour_angle_at_zenith_distance(zenith, declination, latitude), hour_angle_at_zenith_distance_f32
+
+=head2 zenith_distance_rate(hour_angle, declination, latitude), zenith_distance_rate_f32
+
+=head2 parallactic_angle_rate(hour_angle, declination, latitude), parallactic_angle_rate_f32
 
 =head1 ERRORS
 
