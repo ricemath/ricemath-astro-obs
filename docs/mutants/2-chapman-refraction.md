@@ -23,6 +23,6 @@ Equivalent mutant:
 | `chapman::integrand`, line 177 | `&&` to `||` | If either hyperbolic value is nonfinite, continuing still returns zero because the exponential is nonfinite or the final product is zero or nonfinite, which the existing guards map to zero. |
 
 The selected oracle value is read from the existing generated fixture at test time;
-no reference value or formula was copied into the test. The subnormal bisection test
+no reference value or formula was copied into the test. The tiny-normal bisection test
 checks the documented stopping rule and its retained lower bound, rather than claiming
 correctly rounded physical refraction at underflow.
