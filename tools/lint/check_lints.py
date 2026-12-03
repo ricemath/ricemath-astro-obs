@@ -277,7 +277,8 @@ def check_ruff(root: Path, fault: list[str]) -> int:
     if not files:
         return len(listed)
     run = subprocess.run(
-        ["ruff", "check", "--config", "tools/lint/ruff.toml", "--output-format", "json", "."],
+        ["/ruff", "check", "--config", "tools/lint/ruff.toml", "--output-format", "json", "."],
+        executable=ruff,  # the program is the shutil.which path; argv[0] is only its name
         cwd=root,
         capture_output=True,
         text=True,
