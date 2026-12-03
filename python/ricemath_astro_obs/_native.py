@@ -37,6 +37,12 @@ def _scalars(text: str) -> dict[str, str]:
 PROTOTYPES: dict[str, str] = {
     **_scalars(_COUNTS),
     "langley_fit": "pnpnle",
+    "magnitude_total": "pnoe",
+    **_scalars(
+        "surface_brightness:2 apparent_magnitude:2 magnitude_error_from_snr:1 "
+        "refraction_shell_from_apparent:3 refraction_shell_from_true:3 "
+        "signal_to_noise_ccd:8 exposure_time_ccd:8 limiting_source_rate_ccd:8"
+    ),
     **_scalars(_LATER),
     **_scalars(_RATES),
 }

@@ -347,6 +347,48 @@ scalar! { "dimensionless.", rm_astroobs_rayleigh_optical_depth, rm_astroobs_rayl
 scalar! { "radians per radian of hour angle.", rm_astroobs_zenith_distance_rate, rm_astroobs_zenith_distance_rate_f32, horizon::zenith_distance_rate, hour_angle, declination, latitude }
 scalar! { "radians per radian of hour angle.", rm_astroobs_parallactic_angle_rate, rm_astroobs_parallactic_angle_rate_f32, horizon::parallactic_angle_rate, hour_angle, declination, latitude }
 
+scalar! { "magnitudes.", rm_astroobs_surface_brightness, rm_astroobs_surface_brightness_f32, magnitude::surface_brightness, magnitude, pixel_area }
+scalar! { "magnitudes.", rm_astroobs_apparent_magnitude, rm_astroobs_apparent_magnitude_f32, magnitude::apparent_magnitude, absolute, distance_pc }
+scalar! { "magnitudes.", rm_astroobs_magnitude_error_from_snr, rm_astroobs_magnitude_error_from_snr_f32, magnitude::magnitude_error_from_snr, snr }
+scalar! { "radians.", rm_astroobs_refraction_shell_from_apparent, rm_astroobs_refraction_shell_from_apparent_f32, refraction::refraction_shell_from_apparent, apparent_zenith, index, radius_ratio }
+scalar! { "radians.", rm_astroobs_refraction_shell_from_true, rm_astroobs_refraction_shell_from_true_f32, refraction::refraction_shell_from_true, true_zenith, index, radius_ratio }
+scalar! { "dimensionless.", rm_astroobs_signal_to_noise_ccd, rm_astroobs_signal_to_noise_ccd_f32, snr::signal_to_noise_ccd, source_rate, sky_rate, dark_rate, read_noise, digitization_noise, pixels, sky_pixels, exposure }
+scalar! { "the rate time unit.", rm_astroobs_exposure_time_ccd, rm_astroobs_exposure_time_ccd_f32, snr::exposure_time_ccd, snr, source_rate, sky_rate, dark_rate, read_noise, digitization_noise, pixels, sky_pixels }
+scalar! { "electrons per time unit.", rm_astroobs_limiting_source_rate_ccd, rm_astroobs_limiting_source_rate_ccd_f32, snr::limiting_source_rate_ccd, snr, exposure, sky_rate, dark_rate, read_noise, digitization_noise, pixels, sky_pixels }
+
+macro_rules! array {
+    { $doc:literal, $name:ident, $name32:ident, $path:path, $a:ident, $al:ident } => {
+        array!(f64, $doc, $name, $path, $a, $al);
+        array!(f32, $doc, $name32, $path, $a, $al);
+    };
+    ($ty:ty, $doc:literal, $name:ident, $path:path, $a:ident, $al:ident) => {
+        #[doc = $doc]
+        ///
+        /// # Safety
+        /// The array is null or readable and aligned for its length, at most
+        /// `isize::MAX` bytes. `out` and optional `detail` are valid for one write
+        /// and do not overlap each other or the input array.
+        #[unsafe(no_mangle)]
+        pub unsafe extern "C" fn $name(
+            $a: *const $ty, $al: usize, out: *mut $ty, detail: *mut RmAstroobsErrorDetail,
+        ) -> i32 {
+            let params = &[stringify!($a), stringify!($al), "out"];
+            let result = if $a.is_null() {
+                Err(Fault { code: at(RM_ASTROOBS_NULL_POINTER, stringify!($a), params),
+                    field: stringify!($a), reason: "the pointer is null" })
+            } else {
+                // SAFETY: the caller guarantees the non-null array is valid for its length.
+                let values = unsafe { core::slice::from_raw_parts($a, $al) };
+                // SAFETY: the caller guarantees `out` is null or valid for one write.
+                unsafe { call(params, out, || $path(values)) }
+            };
+            // SAFETY: the caller guarantees optional `detail` is valid for one write.
+            unsafe { finish(result, detail) }
+        }
+    };
+}
+array! { "Combined magnitude in magnitudes.", rm_astroobs_magnitude_total, rm_astroobs_magnitude_total_f32, magnitude::magnitude_total, magnitudes, magnitudes_len }
+
 /// Kind of a status code: its low byte.
 #[unsafe(no_mangle)]
 pub extern "C" fn rm_astroobs_error_kind(code: i32) -> i32 {

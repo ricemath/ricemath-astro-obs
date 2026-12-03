@@ -21,7 +21,15 @@ import ricemath_astro_obs as package
 ROOT = Path(__file__).resolve().parents[2]
 RESULTS = os.environ.get("RICEMATH_ASTRO_OBS_RESULTS")
 NAMES = re.findall(r'c"(\w+)"', (ROOT / "wasm/src/lib.rs").read_text(encoding="utf-8"))
-MINE = {NAMES.index(n): n for n in package.__all__ if n in NAMES}
+PART1 = """
+airmass_plane_parallel airmass_spherical airmass_exponential observed_magnitude
+extra_atmospheric_magnitude transmission extinction_from_optical_depth optical_depth_from_extinction
+langley_fit optical_depth_power_law angstrom_exponent rayleigh_optical_depth ab_magnitude
+flux_density_from_ab st_magnitude flux_density_from_st flux_nu_from_lambda flux_lambda_from_nu
+zenith_distance parallactic_angle hour_angle_at_zenith_distance zenith_distance_rate
+parallactic_angle_rate
+"""
+MINE = {NAMES.index(n): n for n in PART1.split()}
 
 
 class Row(NamedTuple):
@@ -48,7 +56,7 @@ def _rows() -> list[Row]:
 
 
 def _select(*, ok: bool) -> list[pytest.param]:
-    """The first two rows without error (or the first with an error) of each function and lane."""
+    """Select two success rows or one error row per function and lane."""
     seen: dict[tuple[str, str], int] = {}
     chosen = []
     for row in _rows():
@@ -74,6 +82,7 @@ def _bits(value: float) -> int:
 
 @pytest.mark.parametrize("row", _select(ok=True))
 def test_function_returns_the_rust_core_bits(row: Row) -> None:
+    """Verify function returns the rust core bits."""
     result = _call(row)
     values = [result.slope, result.intercept] if row.name == "langley_fit" else [result]
     assert [_bits(v) for v in values] == row.bits
@@ -81,6 +90,7 @@ def test_function_returns_the_rust_core_bits(row: Row) -> None:
 
 @pytest.mark.parametrize("row", _select(ok=False))
 def test_error_carries_the_c_status_name_and_position(row: Row) -> None:
+    """Verify error carries the c status name and position."""
     with pytest.raises(package.AstroObsError) as caught:
         _call(row)
     error = caught.value
@@ -92,6 +102,7 @@ def test_error_carries_the_c_status_name_and_position(row: Row) -> None:
 
 
 def test_every_name_is_in_the_stub_with_the_same_parameters() -> None:
+    """Verify every name is in the stub with the same parameters."""
     tree = ast.parse(Path(package.__file__).with_suffix(".pyi").read_text(encoding="utf-8"))
     stub = {n.name: n for n in tree.body if isinstance(n, ast.FunctionDef | ast.ClassDef)}
     for name in package.__all__:
@@ -103,11 +114,13 @@ def test_every_name_is_in_the_stub_with_the_same_parameters() -> None:
 
 
 def test_version_is_the_cargo_version() -> None:
+    """Verify version is the cargo version."""
     cargo = (ROOT / "Cargo.toml").read_text(encoding="utf-8")
     assert package.__version__ == re.search(r'^version = "([^"]+)"', cargo, re.MULTILINE)[1]
 
 
 def test_missing_library_file_fails_the_import() -> None:
+    """Verify missing library file fails the import."""
     env = {**os.environ, "RICEMATH_ASTRO_OBS_LIB": str(ROOT / "target" / "no-such-library")}
     env["PYTHONPATH"] = str(ROOT / "python")
     done = subprocess.run(

@@ -183,6 +183,33 @@ int32_t rm_astroobs_zenith_distance_rate_f32(float hour_angle, float declination
 /* Result: radians per radian of hour angle. */
 int32_t rm_astroobs_parallactic_angle_rate(double hour_angle, double declination, double latitude, double *out, rm_astroobs_error_detail *detail);
 int32_t rm_astroobs_parallactic_angle_rate_f32(float hour_angle, float declination, float latitude, float *out, rm_astroobs_error_detail *detail);
+/* Result: magnitudes. */
+int32_t rm_astroobs_surface_brightness(double magnitude, double pixel_area, double *out, rm_astroobs_error_detail *detail);
+int32_t rm_astroobs_surface_brightness_f32(float magnitude, float pixel_area, float *out, rm_astroobs_error_detail *detail);
+/* Result: magnitudes. */
+int32_t rm_astroobs_apparent_magnitude(double absolute, double distance_pc, double *out, rm_astroobs_error_detail *detail);
+int32_t rm_astroobs_apparent_magnitude_f32(float absolute, float distance_pc, float *out, rm_astroobs_error_detail *detail);
+/* Result: magnitudes. */
+int32_t rm_astroobs_magnitude_error_from_snr(double snr, double *out, rm_astroobs_error_detail *detail);
+int32_t rm_astroobs_magnitude_error_from_snr_f32(float snr, float *out, rm_astroobs_error_detail *detail);
+/* Result: radians. */
+int32_t rm_astroobs_refraction_shell_from_apparent(double apparent_zenith, double index, double radius_ratio, double *out, rm_astroobs_error_detail *detail);
+int32_t rm_astroobs_refraction_shell_from_apparent_f32(float apparent_zenith, float index, float radius_ratio, float *out, rm_astroobs_error_detail *detail);
+/* Result: radians. */
+int32_t rm_astroobs_refraction_shell_from_true(double true_zenith, double index, double radius_ratio, double *out, rm_astroobs_error_detail *detail);
+int32_t rm_astroobs_refraction_shell_from_true_f32(float true_zenith, float index, float radius_ratio, float *out, rm_astroobs_error_detail *detail);
+/* Result: dimensionless. */
+int32_t rm_astroobs_signal_to_noise_ccd(double source_rate, double sky_rate, double dark_rate, double read_noise, double digitization_noise, double pixels, double sky_pixels, double exposure, double *out, rm_astroobs_error_detail *detail);
+int32_t rm_astroobs_signal_to_noise_ccd_f32(float source_rate, float sky_rate, float dark_rate, float read_noise, float digitization_noise, float pixels, float sky_pixels, float exposure, float *out, rm_astroobs_error_detail *detail);
+/* Result: the rate time unit. */
+int32_t rm_astroobs_exposure_time_ccd(double snr, double source_rate, double sky_rate, double dark_rate, double read_noise, double digitization_noise, double pixels, double sky_pixels, double *out, rm_astroobs_error_detail *detail);
+int32_t rm_astroobs_exposure_time_ccd_f32(float snr, float source_rate, float sky_rate, float dark_rate, float read_noise, float digitization_noise, float pixels, float sky_pixels, float *out, rm_astroobs_error_detail *detail);
+/* Result: electrons per time unit. */
+int32_t rm_astroobs_limiting_source_rate_ccd(double snr, double exposure, double sky_rate, double dark_rate, double read_noise, double digitization_noise, double pixels, double sky_pixels, double *out, rm_astroobs_error_detail *detail);
+int32_t rm_astroobs_limiting_source_rate_ccd_f32(float snr, float exposure, float sky_rate, float dark_rate, float read_noise, float digitization_noise, float pixels, float sky_pixels, float *out, rm_astroobs_error_detail *detail);
+/* Result: Combined magnitude in magnitudes. */
+int32_t rm_astroobs_magnitude_total(const double *magnitudes, size_t magnitudes_len, double *out, rm_astroobs_error_detail *detail);
+int32_t rm_astroobs_magnitude_total_f32(const float *magnitudes, size_t magnitudes_len, float *out, rm_astroobs_error_detail *detail);
 int32_t rm_astroobs_error_kind(int32_t code);
 const char * rm_astroobs_error_kind_name(int32_t code);
 const char * rm_astroobs_version(void);
