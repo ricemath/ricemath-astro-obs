@@ -38,3 +38,7 @@ selected the listed locations, including adjacent operator variants: 16 tested,
 15 caught, one missed (the equivalent `integrand` guard), no unviable builds and
 no timeouts. Thus all ten non-equivalent mutations in the task were also caught
 by cargo-mutants. The unfiltered repeat had not completed at handoff.
+
+The project gate passed with exit 0 and final line `GATE GREEN`, using
+`XDG_CACHE_HOME="$PWD/target/cache" nice -n 10 tools/gate.sh` so the Go lint
+cache stays in a writable directory. All nine new tests completed below one second.

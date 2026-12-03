@@ -48,3 +48,4 @@ Mutation verification is complete (15 caught, one equivalent); gate is completin
 Mutation verification is complete (15 caught, one equivalent); gate is completing cross-platform and binding checks with a writable cache.
 Mutation verification is complete (15 caught, one equivalent); gate is completing cross-platform and binding checks with a writable cache.
 Mutation verification is complete (15 caught, one equivalent); gate is completing cross-platform and binding checks with a writable cache.
+Finished: nine new tests pass, all ten non-equivalent task mutations are caught, one equivalent is documented, production code is unchanged, and the full gate exited 0 with GATE GREEN; the unfiltered mutation repeat remains incomplete behind the retained output lock.
