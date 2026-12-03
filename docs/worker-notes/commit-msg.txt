@@ -1,0 +1,5 @@
+wasm: remove the four lint exceptions (lint standard v1 baseline is 0)
+
+f32 rounding uses integer bit arithmetic with a test; the Langley length check uses no cast.
+
+Co-Authored-By: Claude Sonnet 5.5 <noreply@anthropic.com>
