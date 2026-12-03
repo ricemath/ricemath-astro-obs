@@ -159,12 +159,18 @@ Then call the members of `f64` or `f32`, as in the JavaScript wrapper section an
 
 ## Example
 
-`wasm/js/example.mjs <module>` prints version, four typical results and one error.
+`wasm/js/example.mjs <module>` prints version, five typical results and one error.
 `tools/gate.sh` runs it and compares its output with the block below.
 
 <!-- expected output of wasm/js/example.mjs -->
 ```text
-PLACEHOLDER
+version 0.1.0
+airmass_plane_parallel(0.5) = 1.139493927324549
+zenith_distance(0.3, 0.2, 0.7) = 0.5659063845204186
+distance_modulus(100) = 5
+plate_scale(1000) = 0.001
+langley_fit slope = 0.10000000000000053, intercept = 9.999999999999998
+error: status 257, code invalid_input, input zenith, reason must be finite
 ```
 
 ## Validation
