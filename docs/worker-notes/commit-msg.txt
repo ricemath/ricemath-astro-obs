@@ -1,0 +1,7 @@
+feat(wasm): JavaScript wrapper, declarations and package file
+
+Adds wasm/js/astro-obs.js, astro-obs.d.ts, package.json and a docs/wasm.md section.
+The module was built once; tools/gate.sh ended with GATE GREEN.
+The Node checks of the wrapper were not run: the environment refused node commands.
+
+Co-Authored-By: Claude Sonnet 5.5 <noreply@anthropic.com>
