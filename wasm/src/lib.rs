@@ -5,7 +5,10 @@
 use core::cell::RefCell;
 use core::ffi::{CStr, c_char};
 
-use ricemath_astro_obs::{Error, Float, airmass, chapman, extinction, fluxdensity, horizon};
+use ricemath_astro_obs::{
+    Error, Float, airmass, chapman, extinction, fluxdensity, horizon, magnitude, platescale,
+    refraction, snr,
+};
 use ricemath_astro_obs_capi::{RmAstroobsErrorDetail, fault_of};
 
 pub use ricemath_astro_obs_capi::Fault as CoreFault;
@@ -194,6 +197,42 @@ pub fn call<T: Lane>(function: u32, args: &[f64], out: &mut Vec<f64>) -> Result<
         41 => scalar::<T, 5>(args, out, &["tau_ref", "wavelength", "wavelength_ref", "pressure", "pressure_ref", "out"], |[t, w, r, p, q]| extinction::rayleigh_optical_depth(t, w, r, p, q)),
         42 => scalar::<T, 3>(args, out, &["hour_angle", "declination", "latitude", "out"], |[h, d, l]| horizon::zenith_distance_rate(h, d, l)),
         43 => scalar::<T, 3>(args, out, &["hour_angle", "declination", "latitude", "out"], |[h, d, l]| horizon::parallactic_angle_rate(h, d, l)),
+        15 => scalar::<T, 1>(args, out, &["ratio", "out"], |[ratio]| magnitude::magnitude_from_flux_ratio(ratio)),
+        16 => scalar::<T, 1>(args, out, &["magnitude_difference", "out"], |[magnitude_difference]| magnitude::flux_ratio_from_magnitude(magnitude_difference)),
+        17 => scalar::<T, 2>(args, out, &["magnitude_1", "magnitude_2", "out"], |[magnitude_1, magnitude_2]| magnitude::magnitude_sum(magnitude_1, magnitude_2)),
+        18 => scalar::<T, 1>(args, out, &["distance_pc", "out"], |[distance_pc]| magnitude::distance_modulus(distance_pc)),
+        19 => scalar::<T, 1>(args, out, &["modulus", "out"], |[modulus]| magnitude::distance_from_modulus(modulus)),
+        20 => scalar::<T, 2>(args, out, &["magnitude", "distance_pc", "out"], |[magnitude, distance_pc]| magnitude::absolute_magnitude(magnitude, distance_pc)),
+        21 => scalar::<T, 2>(args, out, &["surface_brightness", "pixel_area", "out"], |[surface_brightness, pixel_area]| magnitude::magnitude_per_pixel(surface_brightness, pixel_area)),
+        22 => scalar::<T, 2>(args, out, &["magnitude", "zero_point", "out"], |[magnitude, zero_point]| magnitude::count_rate(magnitude, zero_point)),
+        44 => {
+            let magnitudes: Vec<T> = args.iter().copied().map(T::from_f64).collect();
+            let value = magnitude::magnitude_total(&magnitudes)
+                .map_err(|e| Fault::Core(fault_of(&e, &["magnitudes", "out"])))?;
+            out.push(value.to_f64());
+            Ok(())
+        },
+        45 => scalar::<T, 2>(args, out, &["magnitude", "pixel_area", "out"], |[magnitude, pixel_area]| magnitude::surface_brightness(magnitude, pixel_area)),
+        46 => scalar::<T, 2>(args, out, &["absolute", "distance_pc", "out"], |[absolute, distance_pc]| magnitude::apparent_magnitude(absolute, distance_pc)),
+        47 => scalar::<T, 1>(args, out, &["snr", "out"], |[snr]| magnitude::magnitude_error_from_snr(snr)),
+        29 => scalar::<T, 1>(args, out, &["focal_length", "out"], |[focal_length]| platescale::plate_scale(focal_length)),
+        30 => scalar::<T, 2>(args, out, &["size", "focal_length", "out"], |[size, focal_length]| platescale::angular_size(size, focal_length)),
+        31 => scalar::<T, 2>(args, out, &["angle", "focal_length", "out"], |[angle, focal_length]| platescale::size_from_angle(angle, focal_length)),
+        32 => scalar::<T, 2>(args, out, &["offset", "focal_length", "out"], |[offset, focal_length]| platescale::focal_plane_angle(offset, focal_length)),
+        33 => scalar::<T, 2>(args, out, &["angle", "focal_length", "out"], |[angle, focal_length]| platescale::focal_plane_offset(angle, focal_length)),
+        34 => scalar::<T, 2>(args, out, &["wavelength", "aperture", "out"], |[wavelength, aperture]| platescale::diffraction_limit(wavelength, aperture)),
+        3 => scalar::<T, 2>(args, out, &["apparent_zenith", "index", "out"], |[apparent_zenith, index]| refraction::refraction_from_apparent(apparent_zenith, index)),
+        4 => scalar::<T, 2>(args, out, &["true_zenith", "index", "out"], |[true_zenith, index]| refraction::refraction_from_true(true_zenith, index)),
+        5 => scalar::<T, 3>(args, out, &["true_zenith", "index_1", "index_2", "out"], |[true_zenith, index_1, index_2]| refraction::differential_refraction(true_zenith, index_1, index_2)),
+        6 => scalar::<T, 3>(args, out, &["apparent_zenith", "a", "b", "out"], |[apparent_zenith, a, b]| refraction::refraction_tan_series(apparent_zenith, a, b)),
+        48 => scalar::<T, 3>(args, out, &["apparent_zenith", "index", "radius_ratio", "out"], |[apparent_zenith, index, radius_ratio]| refraction::refraction_shell_from_apparent(apparent_zenith, index, radius_ratio)),
+        49 => scalar::<T, 3>(args, out, &["true_zenith", "index", "radius_ratio", "out"], |[true_zenith, index, radius_ratio]| refraction::refraction_shell_from_true(true_zenith, index, radius_ratio)),
+        35 => scalar::<T, 6>(args, out, &["source_rate", "sky_rate", "dark_rate", "read_noise", "pixels", "exposure", "out"], |[source_rate, sky_rate, dark_rate, read_noise, pixels, exposure]| snr::signal_to_noise(source_rate, sky_rate, dark_rate, read_noise, pixels, exposure)),
+        36 => scalar::<T, 6>(args, out, &["snr", "source_rate", "sky_rate", "dark_rate", "read_noise", "pixels", "out"], |[snr, source_rate, sky_rate, dark_rate, read_noise, pixels]| snr::exposure_time(snr, source_rate, sky_rate, dark_rate, read_noise, pixels)),
+        37 => scalar::<T, 6>(args, out, &["snr", "exposure", "sky_rate", "dark_rate", "read_noise", "pixels", "out"], |[snr, exposure, sky_rate, dark_rate, read_noise, pixels]| snr::limiting_source_rate(snr, exposure, sky_rate, dark_rate, read_noise, pixels)),
+        50 => scalar::<T, 8>(args, out, &["source_rate", "sky_rate", "dark_rate", "read_noise", "digitization_noise", "pixels", "sky_pixels", "exposure", "out"], |[source_rate, sky_rate, dark_rate, read_noise, digitization_noise, pixels, sky_pixels, exposure]| snr::signal_to_noise_ccd(source_rate, sky_rate, dark_rate, read_noise, digitization_noise, pixels, sky_pixels, exposure)),
+        51 => scalar::<T, 8>(args, out, &["snr", "source_rate", "sky_rate", "dark_rate", "read_noise", "digitization_noise", "pixels", "sky_pixels", "out"], |[snr, source_rate, sky_rate, dark_rate, read_noise, digitization_noise, pixels, sky_pixels]| snr::exposure_time_ccd(snr, source_rate, sky_rate, dark_rate, read_noise, digitization_noise, pixels, sky_pixels)),
+        52 => scalar::<T, 8>(args, out, &["snr", "exposure", "sky_rate", "dark_rate", "read_noise", "digitization_noise", "pixels", "sky_pixels", "out"], |[snr, exposure, sky_rate, dark_rate, read_noise, digitization_noise, pixels, sky_pixels]| snr::limiting_source_rate_ccd(snr, exposure, sky_rate, dark_rate, read_noise, digitization_noise, pixels, sky_pixels)),
         _ => Err(Fault::BadCall("unknown or not yet added function number")),
     }
 }
@@ -373,6 +412,118 @@ mod tests {
             let want: f32 = $core($($a),+).unwrap();
             assert_eq!(out[0].to_bits(), f64::from(want).to_bits());
         }};
+    }
+
+    // Given valid arguments, when dispatched in either lane, then the core bits match.
+    #[test]
+    fn magnitude_gives_core_bits() {
+        use ricemath_astro_obs::magnitude as m;
+        bits!(15, m::magnitude_from_flux_ratio, 2.3);
+        bits!(16, m::flux_ratio_from_magnitude, 1.7);
+        bits!(17, m::magnitude_sum, 12.3, 13.7);
+        bits!(18, m::distance_modulus, 123.4);
+        bits!(19, m::distance_from_modulus, 5.7);
+        bits!(20, m::absolute_magnitude, 12.3, 123.4);
+        bits!(21, m::magnitude_per_pixel, 21.3, 2.7);
+        bits!(22, m::count_rate, 20.3, 25.7);
+    }
+
+    #[test]
+    fn magnitude_extensions_give_core_bits() {
+        use ricemath_astro_obs::magnitude as m;
+        bits!(45, m::surface_brightness, 20.3, 2.7);
+        bits!(46, m::apparent_magnitude, 5.3, 123.4);
+        bits!(47, m::magnitude_error_from_snr, 12.3);
+        for args in [&[12.3, 13.7, 15.1][..], &[-300.0][..], &[-300.0, -290.0][..]] {
+            let mut out = Vec::new();
+            call::<f64>(44, args, &mut out).unwrap();
+            assert_eq!(out.len(), 1);
+            assert_eq!(out[0].to_bits(), m::magnitude_total(args).unwrap().to_bits());
+            let rounded: Vec<f32> = args.iter().copied().map(round_to_f32).collect();
+            out.clear();
+            call::<f32>(44, args, &mut out).unwrap();
+            assert_eq!(out.len(), 1);
+            assert_eq!(out[0].to_bits(), f64::from(m::magnitude_total(&rounded).unwrap()).to_bits());
+        }
+    }
+
+    #[test]
+    fn platescale_gives_core_bits() {
+        use ricemath_astro_obs::platescale as p;
+        bits!(29, p::plate_scale, 1234.5);
+        bits!(30, p::angular_size, 2.3, 1234.5);
+        bits!(31, p::size_from_angle, 0.3, 1234.5);
+        bits!(32, p::focal_plane_angle, -2.3, 1234.5);
+        bits!(33, p::focal_plane_offset, -0.3, 1234.5);
+        bits!(34, p::diffraction_limit, 0.00055, 123.4);
+    }
+
+    #[test]
+    fn refraction_gives_core_bits() {
+        use ricemath_astro_obs::refraction as r;
+        bits!(3, r::refraction_from_apparent, 0.7, 1.000_293);
+        bits!(4, r::refraction_from_true, 0.7, 1.000_293);
+        bits!(5, r::differential_refraction, 0.7, 1.000_293, 1.00031);
+        bits!(6, r::refraction_tan_series, 0.7, 0.0003, 0.000_001);
+        bits!(48, r::refraction_shell_from_apparent, 0.7, 1.000_293, 800.0);
+        bits!(49, r::refraction_shell_from_true, 0.7, 1.000_293, 800.0);
+    }
+
+    #[test]
+    fn snr_gives_core_bits() {
+        use ricemath_astro_obs::snr as s;
+        bits!(35, s::signal_to_noise, 123.4, 5.6, 0.7, 3.8, 9.1, 60.2);
+        bits!(36, s::exposure_time, 12.3, 123.4, 5.6, 0.7, 3.8, 9.1);
+        bits!(37, s::limiting_source_rate, 12.3, 60.2, 5.6, 0.7, 3.8, 9.1);
+        bits!(50, s::signal_to_noise_ccd, 123.4, 5.6, 0.7, 3.8, 0.9, 9.1, 100.3, 60.2);
+        bits!(51, s::exposure_time_ccd, 12.3, 123.4, 5.6, 0.7, 3.8, 0.9, 9.1, 100.3);
+        bits!(52, s::limiting_source_rate_ccd, 12.3, 60.2, 5.6, 0.7, 3.8, 0.9, 9.1, 100.3);
+    }
+
+    // Given invalid inputs, when run, then both lanes expose the C status and input field.
+    #[test]
+    fn new_modules_report_core_errors() {
+        for (function, args, position, field) in [
+            (15, vec![-1.0], 1, "ratio"),
+            (30, vec![2.0, -1.0], 2, "focal_length"),
+            (3, vec![0.5, 0.5], 2, "index"),
+            (35, vec![1.0, -1.0, 0.0, 0.0, 1.0, 1.0], 2, "sky_rate"),
+            (44, vec![], 1, "magnitudes"),
+            (44, vec![1.0, f64::NAN], 1, "magnitudes"),
+        ] {
+            for run in [run::<f64>, run::<f32>] {
+                STATE.with(|cell| cell.borrow_mut().args = args.clone());
+                let code = c::RM_ASTROOBS_INVALID_INPUT | (position << 8);
+                assert_eq!(run(function), code);
+                STATE.with(|cell| {
+                    let state = cell.borrow();
+                    assert_eq!(state.result.len(), 0);
+                    assert_eq!(state.detail.code, code);
+                    let actual: Vec<u8> = state.detail.field.iter().map(|b| b.to_ne_bytes()[0]).take_while(|b| *b != 0).collect();
+                    assert_eq!(actual, field.as_bytes());
+                });
+            }
+        }
+    }
+
+    // Given a preceding result, when a bad call runs, then status 100 clears that result.
+    #[test]
+    fn new_calls_reject_wrong_counts_and_unknown_numbers() {
+        for run in [run::<f64>, run::<f32>] {
+            for function in [3, 4, 5, 6, 15, 16, 17, 18, 19, 20, 21, 22, 29, 30, 31, 32, 33, 34, 35, 36, 37, 45, 46, 47, 48, 49, 50, 51, 52, 53, u32::MAX] {
+                STATE.with(|cell| {
+                    let mut state = cell.borrow_mut();
+                    state.args = vec![0.0];
+                });
+                assert_eq!(run(0), 0);
+                assert_eq!(rm_astroobs_wasm_result_len(), 1);
+                for count in [0, 9] {
+                    STATE.with(|cell| cell.borrow_mut().args = vec![0.0; count]);
+                    assert_eq!(run(function), RM_ASTROOBS_WASM_BAD_CALL);
+                    assert_eq!(rm_astroobs_wasm_result_len(), 0);
+                }
+            }
+        }
     }
 
     #[test]
