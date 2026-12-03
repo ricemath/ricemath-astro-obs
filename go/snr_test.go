@@ -278,7 +278,11 @@ func readSnrRustModule(t *testing.T, module string) string {
 	if err != nil {
 		t.Fatal(err)
 	}
-	defer func() { _ = f.Close() }()
+	defer func() {
+		if err := f.Close(); err != nil {
+			t.Errorf("close Rust module: %v", err)
+		}
+	}()
 	data, err := io.ReadAll(f)
 	if err != nil {
 		t.Fatal(err)
