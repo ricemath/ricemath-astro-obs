@@ -29,3 +29,4 @@ Direct mutation check: pub fn refraction_shell_from_apparent, s <= T::ZERO || in
 Direct mutation check: pub fn refraction_shell_from_apparent, u > T::ONE to u >= T::ONE, test exit 101; restored production text.
 Direct mutation check: pub fn refraction_shell_from_true, true_zenith <= T::ZERO || index <= T::ONE to true_zenith <= T::ZERO && index <= T::ONE, test exit 101; restored production text.
 Direct mutation check: pub fn refraction_shell_from_true, mid <= lo || mid >= hi to mid <= lo && mid >= hi, test exit 101; restored production text.
+Direct checks verified all eleven mutations: ten failed the named new tests, and the equivalent integrand guard passed. Gate hit a read-only staticcheck cache; retrying with XDG_CACHE_HOME under target/.
