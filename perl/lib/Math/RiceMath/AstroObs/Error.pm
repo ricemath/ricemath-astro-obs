@@ -54,13 +54,10 @@ __END__
 
 Math::RiceMath::AstroObs::Error - typed C error details
 
-=head1 DESCRIPTION
-
-Errors stringify to a message. Accessors: status, kind, kind_name, field, reason,
-position (zero-based, or undef), set, expected, found, index, expected_value,
-and found_value. Numeric details return undef unless their set bit is present.
-Subclasses: InvalidInput, NoValue, NullPointer, Panic, UnknownError and
-LibraryNotFound in this namespace. C<throw> dies with an error object.
-LibraryNotFound has a message naming the override and repository paths.
+Errors stringify to a message. Accessors expose C status, kind, kind_name, field,
+reason, position (zero-based or undef), set, expected, found, index, expected_value
+and found_value. Numeric details are undef unless set. Subclasses are InvalidInput,
+NoValue, NullPointer, Panic, UnknownError and LibraryNotFound. C<throw> dies with
+an error object. LibraryNotFound names the override and repository paths.
 
 =cut

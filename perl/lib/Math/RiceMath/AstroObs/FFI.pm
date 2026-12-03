@@ -84,8 +84,6 @@ __END__
 
 Math::RiceMath::AstroObs::FFI - internal C library loader and records
 
-=head1 DESCRIPTION
-
 Loads RICEMATH_ASTRO_OBS_LIB or the repository release library. Each call owns
 its output and error detail records. This module has no public interface.
 
