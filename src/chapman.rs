@@ -207,7 +207,11 @@ mod tests {
     fn tiny_spacing_does_not_stop_after_the_first_term() {
         // Given a tiny spacing and a positive integrand near u=0, when a side is extended,
         // then multiple positive terms contribute even when the running sum is tiny.
-        let ray = Ray { r: 1.0_f64, c: 1.0, sin_factor: 0.0 };
+        let ray = Ray {
+            r: 1.0_f64,
+            c: 1.0,
+            sin_factor: 0.0,
+        };
         let spacing = 1e-30_f64;
         let first = spacing * integrand(spacing, &ray);
         let sum = extend_side(0.0, 1, 1, 1.0, spacing, &ray);
@@ -217,10 +221,12 @@ mod tests {
     fn vertical_ray_quadrature_has_unit_integral() {
         // Given a vertical ray, its density is exp(-s), whose integral is exactly one.
         // When the quadrature is used directly, then it retains that normalization.
-        let ray = Ray { r: 1.0_f64, c: 1.0, sin_factor: 0.0 };
+        let ray = Ray {
+            r: 1.0_f64,
+            c: 1.0,
+            sin_factor: 0.0,
+        };
         let got = quadrature(&ray);
         assert!(libm::fabs(got - 1.0) <= 2.0 * f64::EPSILON);
-
     }
-
 }
