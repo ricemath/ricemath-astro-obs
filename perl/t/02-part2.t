@@ -107,7 +107,7 @@ open my $pod, '<', 'perl/lib/Math/RiceMath/AstroObs.pm' or croak 'Cannot read PO
 my $text = do { local $/ = undef; <$pod> };
 close $pod or croak 'Cannot close POD';
 for my $name (@Math::RiceMath::AstroObs::EXPORT_OK) {
-    like( $text, qr/^=head2 [^\n]*\b\Q$name\E\b/mxs, "$name has POD" );
+    like( $text, qr/^=item [^\n]*\b\Q$name\E\b/mxs, "$name has POD" );
 }
 done_testing;
 1;
