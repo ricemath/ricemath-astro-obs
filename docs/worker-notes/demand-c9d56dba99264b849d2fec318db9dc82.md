@@ -32,3 +32,4 @@ Direct mutation check: pub fn refraction_shell_from_true, mid <= lo || mid >= hi
 Direct checks verified all eleven mutations: ten failed the named new tests, and the equivalent integrand guard passed. Gate hit a read-only staticcheck cache; retrying with XDG_CACHE_HOME under target/.
 - 2026-12-03T16:54:06Z launcher: no commit for 60 s; 1011 s elapsed. Files changed so far: docs/mutants/2-chapman-refraction.md, docs/worker-notes/demand-c9d56dba99264b849d2fec318db9dc82.md, src/chapman.rs, tests/mutants_2_chapman_refraction.rs.
 Ten named mutations are directly killed and one is equivalent; waiting for the gate with a writable cache and sequential cargo-mutants confirmation.
+Ten named mutations are directly killed and one is equivalent; waiting for the gate with a writable cache and sequential cargo-mutants confirmation.
