@@ -83,7 +83,7 @@ def structs(block: str) -> str:
 def exports(line: str) -> str:
     """Read a whole scalar or fit invocation and emit both C declarations."""
     match = re.fullmatch(
-        r'(scalar|fit)! \{ "([^"\n]*)", (rm_astroobs_\w+), (rm_astroobs_\w+), '
+        r'(scalar|fit|array)! \{ "([^"\n]*)", (rm_astroobs_\w+), (rm_astroobs_\w+), '
         r'\w+::\w+, (\w+(?:, \w+)*) \}', line,
     )
     if not match:
@@ -92,7 +92,7 @@ def exports(line: str) -> str:
     rows = [f"/* Result: {doc} */"]
     for cname, scalar, suffix in ((name, "double", ""), (name32, "float", "_f32")):
         args = [f"size_t {a}" if a.endswith("_len") else f"const {scalar} *{a}"
-                for a in arguments.split(", ")] if kind == "fit" else [
+                for a in arguments.split(", ")] if kind != "scalar" else [
                     f"{scalar} {a}" for a in arguments.split(", ")]
         output = f"rm_astroobs_line_fit{suffix}" if kind == "fit" else scalar
         args.extend([f"{output} *out", "rm_astroobs_error_detail *detail"])
@@ -107,6 +107,7 @@ def validate(source: str) -> None:
         "$($arg: $ty,)+ out: *mut $ty, detail: *mut RmAstroobsErrorDetail",
         ("$a: *const $ty, $al: usize, $m: *const $ty, $ml: usize, "
          "out: *mut RmAstroobsLineFit<$ty>, detail: *mut RmAstroobsErrorDetail,"),
+        "$a: *const $ty, $al: usize, out: *mut $ty, detail: *mut RmAstroobsErrorDetail,",
     ]
     # The scalar repetition contains a parenthesis, so read macro signatures separately.
     macro_sigs = re.findall(

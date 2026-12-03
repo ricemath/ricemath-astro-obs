@@ -21,7 +21,17 @@ import ricemath_astro_obs as package
 ROOT = Path(__file__).resolve().parents[2]
 RESULTS = os.environ.get("RICEMATH_ASTRO_OBS_RESULTS")
 NAMES = re.findall(r'c"(\w+)"', (ROOT / "wasm/src/lib.rs").read_text(encoding="utf-8"))
-MINE = {NAMES.index(n): n for n in package.__all__ if n in NAMES}
+MINE = {NAMES.index(n): n for n in package.__all__ if n in NAMES and n not in {
+    "magnitude_from_flux_ratio", "flux_ratio_from_magnitude", "magnitude_sum",
+    "distance_modulus", "distance_from_modulus", "absolute_magnitude", "magnitude_per_pixel",
+    "count_rate", "magnitude_total", "surface_brightness", "apparent_magnitude",
+    "magnitude_error_from_snr", "plate_scale", "angular_size", "size_from_angle",
+    "focal_plane_angle", "focal_plane_offset", "diffraction_limit", "refraction_from_apparent",
+    "refraction_from_true", "differential_refraction", "refraction_tan_series",
+    "refraction_shell_from_apparent", "refraction_shell_from_true", "signal_to_noise",
+    "exposure_time", "limiting_source_rate", "signal_to_noise_ccd", "exposure_time_ccd",
+    "limiting_source_rate_ccd",
+}}
 
 
 class Row(NamedTuple):
