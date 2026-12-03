@@ -1,0 +1,237 @@
+//! Native results of the module calls on every fixture row, for the replay under Node.
+//!
+//! Each row of the fixture files (f64 and f32) goes through [`call`] with the number of its
+//! function. A row without an error must give `Ok`; a row with an error must give the error of
+//! its column; a `BadCall` is a failure (stderr, exit 1). Stdout has one `R` line per row, with
+//! tab-separated fields: `R`, type, function number, case (`<file>:<row>`), the arguments and
+//! the results as comma-separated 16 hex digits of `to_bits` (`-` for no result), status and
+//! the detail field (`-` for none). The last line is `END <count>`.
+use std::io::{self, BufWriter, Write as _};
+use std::process::ExitCode;
+
+use ricemath_astro_obs_wasm::{FUNCTION_NAMES, Fault, Lane, call};
+
+/// The fixture files: name, text and whether the rows are f32.
+const FILES: [(&str, &str, bool); 12] = [
+    (
+        "values",
+        include_str!("../../tests/fixtures/values.tsv"),
+        false,
+    ),
+    (
+        "values_f32",
+        include_str!("../../tests/fixtures/values_f32.tsv"),
+        true,
+    ),
+    ("ccdeq", include_str!("../../tests/data/ccdeq.tsv"), false),
+    (
+        "ccdeq_f32",
+        include_str!("../../tests/data/ccdeq_f32.tsv"),
+        true,
+    ),
+    (
+        "horizonrate",
+        include_str!("../../tests/data/horizonrate.tsv"),
+        false,
+    ),
+    (
+        "horizonrate_f32",
+        include_str!("../../tests/data/horizonrate_f32.tsv"),
+        true,
+    ),
+    ("magsum", include_str!("../../tests/data/magsum.tsv"), false),
+    (
+        "magsum_f32",
+        include_str!("../../tests/data/magsum_f32.tsv"),
+        true,
+    ),
+    (
+        "shellrefraction",
+        include_str!("../../tests/data/shellrefraction.tsv"),
+        false,
+    ),
+    (
+        "shellrefraction_f32",
+        include_str!("../../tests/data/shellrefraction_f32.tsv"),
+        true,
+    ),
+    (
+        "wavelaw",
+        include_str!("../../tests/data/wavelaw.tsv"),
+        false,
+    ),
+    (
+        "wavelaw_f32",
+        include_str!("../../tests/data/wavelaw_f32.tsv"),
+        true,
+    ),
+];
+
+/// What one call gave: the status, the detail field and the result values.
+struct Outcome {
+    status: i32,
+    field: String,
+    values: Vec<f64>,
+    bad_call: Option<&'static str>,
+}
+
+fn run<T: Lane>(number: u32, args: &[f64]) -> Outcome {
+    let mut values = Vec::new();
+    match call::<T>(number, args, &mut values) {
+        Ok(()) => Outcome {
+            status: 0,
+            field: String::new(),
+            values,
+            bad_call: None,
+        },
+        Err(Fault::BadCall(why)) => Outcome {
+            status: 100,
+            field: String::new(),
+            values: Vec::new(),
+            bad_call: Some(why),
+        },
+        Err(Fault::Core(fault)) => {
+            let detail = fault.detail();
+            let bytes: Vec<u8> = detail
+                .field
+                .iter()
+                .map(|c| u8::from_ne_bytes(c.to_ne_bytes()))
+                .take_while(|b| *b != 0)
+                .collect();
+            Outcome {
+                status: detail.code,
+                field: String::from_utf8_lossy(&bytes).into_owned(),
+                values: Vec::new(),
+                bad_call: None,
+            }
+        }
+    }
+}
+
+fn hex(values: &[f64]) -> String {
+    if values.is_empty() {
+        return "-".to_string();
+    }
+    let parts: Vec<String> = values
+        .iter()
+        .map(|v| format!("{:016x}", v.to_bits()))
+        .collect();
+    parts.join(",")
+}
+
+/// Whether the outcome is the one that the column `error` of the row asks for.
+fn matches_error(error: &str, o: &Outcome) -> bool {
+    if error == "-" {
+        return o.status == 0;
+    }
+    match error.strip_prefix("InvalidInput:") {
+        Some(name) => o.status & 0xff == 1 && o.field == name,
+        None => o.status == 2,
+    }
+}
+
+fn column(columns: &[&str], name: &str) -> Result<usize, String> {
+    columns
+        .iter()
+        .position(|c| *c == name)
+        .ok_or_else(|| format!("no column {name}"))
+}
+
+/// Writes the `R` lines of one file; returns the number of rows.
+fn replay(
+    (file, text, f32_rows): (&str, &str, bool),
+    out: &mut impl io::Write,
+    failures: &mut Vec<String>,
+) -> Result<usize, String> {
+    let mut lines = text.lines().filter(|l| !l.starts_with('#'));
+    let head: Vec<&str> = lines.next().ok_or("no column line")?.split('\t').collect();
+    let function = column(&head, "function")?;
+    let variant = column(&head, "variant")?;
+    let error = column(&head, "error")?;
+    let arg_cols = ["a1", "a2", "a3", "a4", "a5", "a6", "a7", "a8"]
+        .iter()
+        .map(|c| column(&head, c))
+        .collect::<Result<Vec<usize>, String>>()?;
+    let mut rows = 0;
+    for (n, line) in lines.enumerate() {
+        let f: Vec<&str> = line.split('\t').collect();
+        let case = format!("{file}:{}", n + 1);
+        let cell = |i: usize| {
+            f.get(i)
+                .copied()
+                .ok_or_else(|| format!("{case}: short row"))
+        };
+        let name = cell(function)?;
+        let number = FUNCTION_NAMES
+            .iter()
+            .position(|c| c.to_str() == Ok(name))
+            .and_then(|p| u32::try_from(p).ok())
+            .ok_or_else(|| format!("{case}: unknown function {name}"))?;
+        let mut args = Vec::new();
+        for i in &arg_cols {
+            let text = cell(*i)?;
+            if text != "-" {
+                args.push(
+                    text.parse::<f64>()
+                        .map_err(|e| format!("{case}: {text}: {e}"))?,
+                );
+            }
+        }
+        if name == "langley_fit" {
+            let half = u32::try_from(args.len() / 2).map_err(|e| e.to_string())?;
+            args.insert(0, f64::from(half));
+        }
+        let o = if f32_rows {
+            run::<f32>(number, &args)
+        } else {
+            run::<f64>(number, &args)
+        };
+        let want = cell(error)?;
+        if let Some(why) = o.bad_call {
+            failures.push(format!("{case}: {name}: BadCall: {why}"));
+        } else if !matches_error(want, &o) {
+            failures.push(format!(
+                "{case}: {name}: want {want}, got status {}",
+                o.status
+            ));
+        }
+        let detail = if o.field.is_empty() { "-" } else { &o.field };
+        let kind = if f32_rows { "f32" } else { "f64" };
+        let _ = cell(variant)?;
+        writeln!(
+            out,
+            "R\t{kind}\t{number}\t{case}\t{}\t{}\t{}\t{detail}",
+            hex(&args),
+            hex(&o.values),
+            o.status
+        )
+        .map_err(|e| e.to_string())?;
+        rows += 1;
+    }
+    Ok(rows)
+}
+
+fn main() -> ExitCode {
+    let mut out = BufWriter::new(io::stdout().lock());
+    let mut failures = Vec::new();
+    let mut total = 0;
+    for file in FILES {
+        match replay(file, &mut out, &mut failures) {
+            Ok(rows) => total += rows,
+            Err(e) => failures.push(format!("{}: {e}", file.0)),
+        }
+    }
+    if failures.is_empty()
+        && writeln!(out, "END {total}")
+            .and_then(|()| out.flush())
+            .is_ok()
+    {
+        return ExitCode::SUCCESS;
+    }
+    let mut err = io::stderr().lock();
+    for f in failures.iter().take(20) {
+        let _ = writeln!(err, "{f}");
+    }
+    let _ = writeln!(err, "fixture_results: {} failures", failures.len());
+    ExitCode::FAILURE
+}
