@@ -48,8 +48,9 @@ def test_document_sections_and_public_api() -> None:
     api = document.split("## API\n", 1)[1].split("\n## ", 1)[0]
     rows = [line for line in api.splitlines() if line.startswith("| `")]
     names = {name for line in rows for name in re.findall(r"`(\w+)`", line.split("|")[1])}
-    assert names == set(package.__all__)
-    for name in package.__all__:
+    exports: list[str] = vars(package)["__all__"]
+    assert names == set(exports)
+    for name in exports:
         if name[0].islower():
             row = next(line for line in rows if f"`{name}`" in line.split("|")[1])
             assert f"`rm_astroobs_{name}`" in row
