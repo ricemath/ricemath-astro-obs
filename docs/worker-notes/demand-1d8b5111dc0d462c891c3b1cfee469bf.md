@@ -1,3 +1,3 @@
-# Worker notes: demand-1d8b5111dc0d462c891c3b1cfee469bf
-
-- 2026-12-03T13:31:09Z launcher: no commit for 60 s; 90 s elapsed. Files changed so far: none.
+Will inspect the existing Python bindings and C exports against the requested 30 functions.
+Will add missing bindings and bit-exact tests within the authorized paths.
+Will run focused Python checks and the declared project gate, recording failures and fixes.
