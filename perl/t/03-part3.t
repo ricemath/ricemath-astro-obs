@@ -42,8 +42,10 @@ my %names = qw(
 # Reference bits come from one native Rust core run: the gate fixture_results example.
 open my $results, '<', $ENV{RICEMATH_ASTRO_OBS_RESULTS}
     or croak 'Run tools/gate.sh for Rust results';
+my @lines = <$results>;
+close $results or croak 'Cannot close Rust results';
 my %seen;
-while ( my $line = <$results> ) {
+for my $line (@lines) {
     chomp $line;
     my ( $tag, $lane, $number, $case, $args, $values, $status ) = split /\t/xms, $line;
     next if $tag ne 'R' || !exists $names{$number} || $status;
@@ -61,7 +63,6 @@ while ( my $line = <$results> ) {
     );
     $seen{$name}{$args} = 1;
 }
-close $results or croak 'Cannot close Rust results';
 for my $base ( values %names ) {
     for my $suffix ( q{}, '_f32' ) {
         my $name = $base . $suffix;
@@ -96,8 +97,8 @@ for my $case (
 }
 for my $suffix ( q{}, '_f32' ) {
     my $function = Math::RiceMath::AstroObs->can( 'magnitude_total' . $suffix );
-    like( dies { $function->() },  qr/Expected 1 arguments/xms,      'array arity checked' );
-    like( dies { $function->(1) }, qr/Expected array references/xms, 'array type checked' );
+    like( dies { $function->() },  qr/Expected\s1\sarguments/xms,      'array arity checked' );
+    like( dies { $function->(1) }, qr/Expected\sarray\sreferences/xms, 'array type checked' );
 }
 
 # Given optional exports, when their POD is checked, then every name is documented.
