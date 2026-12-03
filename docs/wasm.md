@@ -144,3 +144,27 @@ node -e 'const fs = require("node:fs"); const bytes = fs.readFileSync("target/wa
 ```
 
 The expected import list is `[]`.
+
+## Tests and proof of equal bits
+
+`tools/gate.sh` has a WebAssembly step. It is `SKIPPED:` when `node` or the target
+`wasm32-unknown-unknown` is missing. Otherwise it builds the module, copies it to `target/wasm/`
+and runs two Node scripts (standard library only):
+
+- `wasm/tests/check-types.mjs <module>`: the value exports of `astro-obs.js` equal the keys of the
+  imported module (no `export {` and no `export default`) and each has a declaration in
+  `astro-obs.d.ts`, and back; the members of `Functions` equal the keys of `f64` without `call`;
+  `package.json` is private and has no dependencies. It prints a `types check:` line.
+- `wasm/tests/replay.mjs <module> <results>`: checks the import list, then calls each line of the
+  results file through `call` and compares status, result bits (NaN by bits) and detail field.
+  It fails on more than zero differences (20 printed), when the count differs from the `END`
+  line, or when a function number has no line. It also checks three named members against `call`.
+  It prints `wasm replay: <n> fixture rows with equal bits`.
+
+The results file `target/wasm/fixture_results.tsv` comes from the native example
+`wasm/examples/fixture_results.rs`. It runs every row of the fixture files (`values`, `ccdeq`,
+`horizonrate`, `magsum`, `shellrefraction`, `wavelaw`, each in f64 and f32) through the same `call`,
+checks that a row with an error gives the error of its column, and prints one `R` line per row
+(type, function number, case, arguments and results as 16 hex digits of `to_bits`, status, detail
+field or `-`) and `END <count>`. A difference that shows only in WebAssembly is fixed in
+`wasm/src/lib.rs` or `wasm/js/astro-obs.js`, never in a fixture.
