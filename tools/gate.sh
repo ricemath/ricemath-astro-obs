@@ -196,4 +196,60 @@ else
   diff -u target/wasm/example.expected target/wasm/example.actual
 fi
 
+PATH="$PATH:$HOME/perl5/bin"; export PERL5LIB="$HOME/perl5/lib/perl5${PERL5LIB:+:$PERL5LIB}"
+perl_files() { find perl -type f \( -name '*.pm' -o -name '*.t' -o -name '*.pl' -o -name Makefile.PL \) | sort; }
+
+step "Perl: perl -c and podchecker (perl/)"
+if ! have perl; then
+  :
+else
+  for f in $(perl_files); do
+    perl -Iperl/lib -c "$f"
+  done
+  if have podchecker; then
+    for f in $(find perl -type f -name '*.pm' | sort); do
+      rc=0
+      out=$(podchecker -warnings -warnings "$f" 2>&1) || rc=$?
+      if [ "$rc" -ne 0 ] || printf '%s\n' "$out" | grep -q '^\*\*\* \(ERROR\|WARNING\)'; then
+        printf '%s\n' "$out"
+        exit 1
+      fi
+    done
+  fi
+fi
+
+step "Perl: perlcritic severity 3 with perl/.perlcriticrc"
+if have perl; then
+  if have perlcritic; then
+    perlcritic --profile perl/.perlcriticrc $(perl_files)
+  fi
+  if grep -nE '##[[:space:]]*no critic' $(perl_files) | grep -vE '## no critic \([A-Za-z:]+\) -- .+'; then
+    echo "a ## no critic line needs a named policy and ' -- ' reason"
+    exit 1
+  fi
+fi
+
+step "Perl: perltidy -st shows no change"
+if have perl && have perltidy; then
+  for f in $(perl_files); do
+    perltidy --profile=perl/.perltidyrc -st "$f" | diff -u "$f" -
+  done
+fi
+
+step "Perl: tests under prove"
+if ! have perl; then
+  :
+elif ! perl -MFFI::Platypus=2.00 -e1 >/dev/null 2>&1; then
+  echo "SKIPPED: the Perl module FFI::Platypus 2.00 is not installed"
+elif ! perl -MTest2::V0 -e1 >/dev/null 2>&1; then
+  echo "SKIPPED: the Perl module Test2::V0 is not installed"
+elif ! have prove; then
+  :
+else
+  cargo build --offline --locked $J --release -p ricemath-astro-obs-capi
+  mkdir -p target/perl
+  cargo run --offline --locked $J --quiet -p ricemath-astro-obs-wasm --example fixture_results > target/perl/fixture_results.tsv
+  RICEMATH_ASTRO_OBS_LIB="$PWD/target/release/libricemath_astro_obs_capi.so" RICEMATH_ASTRO_OBS_RESULTS="$PWD/target/perl/fixture_results.tsv" prove -I perl/lib -r perl/t
+fi
+
 printf '\nGATE GREEN\n'
