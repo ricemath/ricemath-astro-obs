@@ -4,13 +4,13 @@ use strict;
 use warnings;
 use Test2::V0;
 use Archive::Tar ();
-use Carp        qw(croak);
-use Cwd         qw(getcwd);
-use File::Copy  qw(copy);
-use File::Path  qw(make_path);
-use File::Spec  ();
-use File::Temp  qw(tempdir);
-use FindBin     ();
+use Carp         qw(croak);
+use Cwd          qw(getcwd);
+use File::Copy   qw(copy);
+use File::Path   qw(make_path);
+use File::Spec   ();
+use File::Temp   qw(tempdir);
+use FindBin      ();
 
 my ($make) = grep { -f $_ && -x _ }
     map { File::Spec->catfile( $_, 'make' ) } File::Spec->path;
@@ -42,24 +42,24 @@ chdir $temporary or croak "Cannot enter temporary distribution: $!";
 sub run_command {
     my (@command) = @_;
     open my $child, '-|', @command or croak "Cannot run @command: $!";
-    my @output = <$child>;
+    my @output  = <$child>;
     my $success = close $child;
     ok( $success, "@command succeeds" ) or diag @output;
     return;
 }
 
-run_command( $^X, 'Makefile.PL' );
+run_command( $^X,   'Makefile.PL' );
 run_command( $make, 'distcheck' );
 run_command( $make, 'dist' );
 require Math::RiceMath::AstroObs;
-my $prefix = 'Math-RiceMath-AstroObs-' . $Math::RiceMath::AstroObs::VERSION;
+my $prefix  = 'Math-RiceMath-AstroObs-' . $Math::RiceMath::AstroObs::VERSION;
 my $archive = "$prefix.tar.gz";
 ok( -s $archive, 'make dist creates a nonempty tarball' );
 my $tar = Archive::Tar->new;
 ok( $tar->read( $archive, 1 ), 'distribution tarball is readable' );
-my @members = sort $tar->list_files;
-my @expected = sort map { "$prefix/$_" } @files;
-my @shipped = grep { !$tar->get_content($_)->is_dir } ();
+my @members  = sort $tar->list_files;
+my @expected = sort map {"$prefix/$_"} @files;
+
 # MakeMaker also adds generated metadata and directory entries.
 my %members = map { $_ => 1 } @members;
 for my $file (@expected) {

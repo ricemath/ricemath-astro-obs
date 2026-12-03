@@ -144,6 +144,8 @@ See [docs/wasm.md](docs/wasm.md) for the build and a Node example.
 The `ricemath_astro_obs` package uses ctypes to call the C library with f64 and f32 results.
 It is not published; see [docs/python.md](docs/python.md) for setup and a checked example.
 
+The Perl binding uses FFI::Platypus to call the C library; see [docs/perl.md](docs/perl.md).
+
 ## Citations and licence
 
 The specs ([airmass](spec/airmass.yaml), [Chapman](spec/chapman.yaml), [refraction](spec/refraction.yaml), [extinction](spec/extinction.yaml), [magnitude](spec/magnitude.yaml), [flux density](spec/fluxdensity.yaml), [SNR](spec/snr.yaml), [plate scale](spec/platescale.yaml), [horizon](spec/horizon.yaml)), the [provenance record](PROVENANCE.md) and [NOTICE](NOTICE) record these sources:
