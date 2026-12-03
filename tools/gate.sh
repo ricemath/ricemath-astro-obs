@@ -252,4 +252,18 @@ else
   RICEMATH_ASTRO_OBS_LIB="$PWD/target/release/libricemath_astro_obs_capi.so" RICEMATH_ASTRO_OBS_RESULTS="$PWD/target/perl/fixture_results.tsv" prove -I perl/lib -r perl/t
 fi
 
+step "Python bindings: lint and format"
+if have ruff; then
+  ruff check --config tools/lint/ruff.toml python
+  ruff format --config tools/lint/ruff.toml --check python
+fi
+step "Python bindings: pytest against Rust core bits"
+if python3 -m pytest --version >/dev/null 2>&1; then
+  mkdir -p target/python
+  cargo run --offline --locked $J --quiet -p ricemath-astro-obs-wasm --example fixture_results > target/python/fixture_results.tsv
+  PYTHONPATH="$PWD/python" RICEMATH_ASTRO_OBS_RESULTS="$PWD/target/python/fixture_results.tsv" python3 -m pytest -q python/tests
+else
+  echo "SKIPPED: pytest is not installed; Python bindings"
+fi
+
 printf '\nGATE GREEN\n'

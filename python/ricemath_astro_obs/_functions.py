@@ -33,6 +33,39 @@ parallactic_angle: hour_angle declination latitude
 hour_angle_at_zenith_distance: zenith declination latitude
 zenith_distance_rate: hour_angle declination latitude
 parallactic_angle_rate: hour_angle declination latitude
+magnitude_from_flux_ratio: ratio
+flux_ratio_from_magnitude: magnitude_difference
+magnitude_sum: magnitude_1 magnitude_2
+distance_modulus: distance_pc
+distance_from_modulus: modulus
+absolute_magnitude: magnitude distance_pc
+magnitude_per_pixel: surface_brightness pixel_area
+count_rate: magnitude zero_point
+magnitude_total: magnitudes
+surface_brightness: magnitude pixel_area
+apparent_magnitude: absolute distance_pc
+magnitude_error_from_snr: snr
+plate_scale: focal_length
+angular_size: size focal_length
+size_from_angle: angle focal_length
+focal_plane_angle: offset focal_length
+focal_plane_offset: angle focal_length
+diffraction_limit: wavelength aperture
+refraction_from_apparent: apparent_zenith index
+refraction_from_true: true_zenith index
+differential_refraction: true_zenith index_1 index_2
+refraction_tan_series: apparent_zenith a b
+refraction_shell_from_apparent: apparent_zenith index radius_ratio
+refraction_shell_from_true: true_zenith index radius_ratio
+signal_to_noise: source_rate sky_rate dark_rate read_noise pixels exposure
+exposure_time: snr source_rate sky_rate dark_rate read_noise pixels
+limiting_source_rate: snr exposure sky_rate dark_rate read_noise pixels
+signal_to_noise_ccd: source_rate sky_rate dark_rate read_noise \
+digitization_noise pixels sky_pixels exposure
+exposure_time_ccd: snr source_rate sky_rate dark_rate read_noise \
+digitization_noise pixels sky_pixels
+limiting_source_rate_ccd: snr exposure sky_rate dark_rate read_noise \
+digitization_noise pixels sky_pixels
 """
 
 
@@ -47,14 +80,15 @@ class LineFit:
 def _make(name: str, params: list[str], lane: int) -> Callable[..., float | LineFit]:
     scalar, line, suffix = LANES[lane]
     function = getattr(LIB, f"rm_astroobs_{name}{suffix}")
-    array = name == "langley_fit"
+    array = name in {"langley_fit", "magnitude_total"}
+    fit = name == "langley_fit"
     kinds = Sequence[float] if array else float
     signature = inspect.Signature(
         [
             inspect.Parameter(p, inspect.Parameter.POSITIONAL_OR_KEYWORD, annotation=kinds)
             for p in params
         ],
-        return_annotation=LineFit if array else float,
+        return_annotation=LineFit if fit else float,
     )
 
     def call(*args: object, **kwargs: object) -> float | LineFit:
@@ -62,6 +96,13 @@ def _make(name: str, params: list[str], lane: int) -> Callable[..., float | Line
         detail = Detail()
         if array:
             arrays = [(scalar * len(v))(*v) for v in values]  # type: ignore[call-overload]
+            if not fit:
+                out = scalar()
+                check(
+                    function(arrays[0], len(arrays[0]), ctypes.byref(out), ctypes.byref(detail)),
+                    detail,
+                )
+                return out.value
             out = line()
             code = function(
                 arrays[0],
