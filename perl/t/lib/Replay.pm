@@ -76,7 +76,7 @@ sub bits_of {
 
 sub value_of {
     my ($hex) = @_;
-    return unpack 'd<', pack 'Q<', hex $hex;
+    return unpack 'd>', pack 'H16', $hex;
 }
 
 sub _split {
