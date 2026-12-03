@@ -21,3 +21,11 @@ version = "0.1.0"
 dependencies = [
  "ricemath-astro-obs",
 ]
+
+[[package]]
+name = "ricemath-astro-obs-wasm"
+version = "0.1.0"
+dependencies = [
+ "ricemath-astro-obs",
+ "ricemath-astro-obs-capi",
+]
