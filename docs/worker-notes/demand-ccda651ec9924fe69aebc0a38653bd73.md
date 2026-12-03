@@ -8,3 +8,5 @@ Python lint and format checks passed. Full Python tests ran with the generated n
 All 4467 replay calls matched. Coverage initially also matched an unrelated C string; narrowed extraction to FUNCTION_NAMES. Unset-variable run failed as required with the variable named. Added checks that deliberately altered outcome bits, statuses, and fields are detected in both lanes.
 Focused validation passed: 283 Python tests in 1.42 seconds; all 4467 native rows replay with equal outcomes. The gate is passing Rust workspace and no_std checks so far.
 The full gate reached Go lint, then staticcheck could not write its default cache outside the checkout. Rerun with XDG_CACHE_HOME inside target; no source change needed.
+Gate rerun passed staticcheck and golangci-lint with the cache redirected into target. Go race tests and remaining language binding checks are running.
+Suggested commit subject: test(python): replay 4467 fixture rows; pytest 1.42 s.
