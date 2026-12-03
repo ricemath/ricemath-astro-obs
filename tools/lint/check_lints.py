@@ -276,10 +276,22 @@ def check_ruff(root: Path, fault: list[str]) -> int:
     ]
     if not files:
         return len(listed)
-    command = ["/ruff", "check", "--config", "tools/lint/ruff.toml", "--output-format", "json", "--"]
-    command.extend(files)
     run = subprocess.run(
-        command,
+        [
+            "/ruff",
+            "check",
+            "--config",
+            "tools/lint/ruff.toml",
+            "--config",
+            'include = ["*.py"]',
+            "--exclude",
+            "target,.git,node_modules,__pycache__",
+            "--no-respect-gitignore",
+            "--output-format",
+            "json",
+            "tools",
+            "tests",
+        ],
         executable=ruff,  # the program is the shutil.which path; argv[0] is only its name
         cwd=root,
         capture_output=True,
