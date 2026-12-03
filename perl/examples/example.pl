@@ -1,5 +1,7 @@
+package main;
 use strict;
 use warnings;
+use Carp                     qw(croak);
 use Math::RiceMath::AstroObs qw(
     airmass_spherical observed_magnitude langley_fit ab_magnitude exposure_time
 );
@@ -15,7 +17,9 @@ printf "exposure_time: %.8f\n", exposure_time( 20, 100, 5, 0.1, 3, 9 );
 my $success = eval { airmass_spherical( 0.5, 0 ); 1 };
 if ( !$success ) {
     my $error = $@;
-    die $error if !ref $error || !$error->isa('Math::RiceMath::AstroObs::Error::InvalidInput');
+    croak $error if !ref $error || !$error->isa('Math::RiceMath::AstroObs::Error::InvalidInput');
     printf "error: %s status %d position %d field %s\n", $error->kind_name,
         $error->status, $error->position, $error->field;
 }
+
+1;
