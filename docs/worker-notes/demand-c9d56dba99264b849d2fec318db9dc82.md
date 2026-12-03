@@ -43,3 +43,4 @@ Ten named mutations are directly killed and one is equivalent; waiting for the g
 Ten named mutations are directly killed and one is equivalent; waiting for the gate with a writable cache and sequential cargo-mutants confirmation.
 Ten named mutations are directly killed and one is equivalent; waiting for the gate with a writable cache and sequential cargo-mutants confirmation.
 Ten named mutations are directly killed and one is equivalent; waiting for the gate with a writable cache and sequential cargo-mutants confirmation.
+- 2026-12-03T17:03:21Z launcher: no commit for 60 s; 1566 s elapsed. Files changed so far: docs/mutants/2-chapman-refraction.md, docs/worker-notes/demand-c9d56dba99264b849d2fec318db9dc82.md, src/chapman.rs, tests/mutants_2_chapman_refraction.rs.
