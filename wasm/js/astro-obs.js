@@ -93,7 +93,10 @@ const TABLE = [
   ["limitingSourceRateCcd", "limiting_source_rate_ccd", "snr exposure sky_rate dark_rate read_noise digitization_noise pixels sky_pixels"],
 ];
 
-/** Field names of a result struct, by function name. Other functions give one number. */
+/**
+ * Field names of a result struct, by function name. Other functions give one number.
+ * @type {Partial<Record<string, readonly string[]>>}
+ */
 const STRUCTS = { langley_fit: ["slope", "intercept"] };
 
 // Layout of the C detail record in the module (32-bit address space).
@@ -105,7 +108,9 @@ const DETAIL = { code: 0, field: 48, fieldLen: 32, reason: 80, reasonLen: 128 };
  */
 export async function load(source) {
   const module =
-    source instanceof WebAssembly.Module ? source : await WebAssembly.compile(source);
+    source instanceof WebAssembly.Module
+      ? source
+      : await WebAssembly.compile(/** @type {BufferSource} */ (source));
   const instance = await WebAssembly.instantiate(module, {});
   const ex = /** @type {any} */ (instance.exports);
   const memory = /** @type {WebAssembly.Memory} */ (ex.memory);
