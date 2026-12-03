@@ -10,3 +10,4 @@ Focused validation passed: 283 Python tests in 1.42 seconds; all 4467 native row
 The full gate reached Go lint, then staticcheck could not write its default cache outside the checkout. Rerun with XDG_CACHE_HOME inside target; no source change needed.
 Gate rerun passed staticcheck and golangci-lint with the cache redirected into target. Go race tests and remaining language binding checks are running.
 Suggested commit subject: test(python): replay 4467 fixture rows; pytest 1.42 s.
+Go race tests passed; the gate is building the configured cross-platform Go targets. Python replay remains complete and validated.
