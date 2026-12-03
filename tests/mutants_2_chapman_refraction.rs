@@ -72,9 +72,9 @@ fn shell_true_bisection_stops_when_midpoint_rounds_to_upper_bound() {
     // Given a two-subnormal interval, when its last midpoint rounds to the upper bound,
     // then the documented bisection stops and retains the previous lower bound.
     let z = f64::from_bits(2);
-    let r = refraction_shell_from_true(z, 2.0, 1.0).unwrap();
+    let r = refraction_shell_from_true(z, f64::from_bits(1.0_f64.to_bits() + 1), 1.0).unwrap();
     assert_eq!(r.to_bits(), 1);
     let z = f32::from_bits(2);
-    let r = refraction_shell_from_true(z, 2.0, 1.0).unwrap();
+    let r = refraction_shell_from_true(z, f32::from_bits(1.0_f32.to_bits() + 1), 1.0).unwrap();
     assert_eq!(r.to_bits(), 1);
 }
