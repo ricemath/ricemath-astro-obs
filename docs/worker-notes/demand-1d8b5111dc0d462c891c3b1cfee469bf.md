@@ -5,3 +5,5 @@ Existing bindings, stubs, C exports and gate steps are present; focused Rust-bit
 Focused Python suite passed: 276 tests in 0.91 s; Ruff lint and format passed. Full gate running; checking keyword calls and retained error detail coverage.
 New distinct-input assertion exposed duplicate selected Rust rows: refraction used the same (0, 1) input twice. Changed selection to deduplicate inputs; added NoValue checks for no ray in both lanes.
 Deduplicated Rust-row selection now passes all 278 Python tests in 1.11 s; keyword-order and NoValue coverage pass, and Ruff is clean. Waiting for full gate.
+Full gate has passed Rust tests, no_std builds, C generation/export checks and 337 C smoke checks; Go checks are running. No noqa comments or diff whitespace errors found.
+Gate stopped at staticcheck: default cache is on a read-only filesystem. Rerunning with XDG_CACHE_HOME and GOLANGCI_LINT_CACHE under target; no source change needed.
