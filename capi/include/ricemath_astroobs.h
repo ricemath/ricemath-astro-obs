@@ -168,6 +168,21 @@ typedef struct rm_astroobs_line_fit_f32 {
 /* Result: magnitudes per airmass and magnitudes. */
 int32_t rm_astroobs_langley_fit(const double *airmass, size_t airmass_len, const double *magnitude, size_t magnitude_len, rm_astroobs_line_fit *out, rm_astroobs_error_detail *detail);
 int32_t rm_astroobs_langley_fit_f32(const float *airmass, size_t airmass_len, const float *magnitude, size_t magnitude_len, rm_astroobs_line_fit_f32 *out, rm_astroobs_error_detail *detail);
+/* Result: dimensionless. */
+int32_t rm_astroobs_optical_depth_power_law(double tau_ref, double wavelength, double wavelength_ref, double exponent, double *out, rm_astroobs_error_detail *detail);
+int32_t rm_astroobs_optical_depth_power_law_f32(float tau_ref, float wavelength, float wavelength_ref, float exponent, float *out, rm_astroobs_error_detail *detail);
+/* Result: dimensionless. */
+int32_t rm_astroobs_angstrom_exponent(double tau_1, double wavelength_1, double tau_2, double wavelength_2, double *out, rm_astroobs_error_detail *detail);
+int32_t rm_astroobs_angstrom_exponent_f32(float tau_1, float wavelength_1, float tau_2, float wavelength_2, float *out, rm_astroobs_error_detail *detail);
+/* Result: dimensionless. */
+int32_t rm_astroobs_rayleigh_optical_depth(double tau_ref, double wavelength, double wavelength_ref, double pressure, double pressure_ref, double *out, rm_astroobs_error_detail *detail);
+int32_t rm_astroobs_rayleigh_optical_depth_f32(float tau_ref, float wavelength, float wavelength_ref, float pressure, float pressure_ref, float *out, rm_astroobs_error_detail *detail);
+/* Result: radians per radian of hour angle. */
+int32_t rm_astroobs_zenith_distance_rate(double hour_angle, double declination, double latitude, double *out, rm_astroobs_error_detail *detail);
+int32_t rm_astroobs_zenith_distance_rate_f32(float hour_angle, float declination, float latitude, float *out, rm_astroobs_error_detail *detail);
+/* Result: radians per radian of hour angle. */
+int32_t rm_astroobs_parallactic_angle_rate(double hour_angle, double declination, double latitude, double *out, rm_astroobs_error_detail *detail);
+int32_t rm_astroobs_parallactic_angle_rate_f32(float hour_angle, float declination, float latitude, float *out, rm_astroobs_error_detail *detail);
 int32_t rm_astroobs_error_kind(int32_t code);
 const char * rm_astroobs_error_kind_name(int32_t code);
 const char * rm_astroobs_version(void);

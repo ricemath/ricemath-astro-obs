@@ -89,6 +89,11 @@ for domains; C calls use those same checks.
 | `exposure_time` | `snr, source_rate, sky_rate, dark_rate, read_noise, pixels` | Exposure; rate time unit |
 | `limiting_source_rate` | `snr, exposure, sky_rate, dark_rate, read_noise, pixels` | Source rate; electrons per exposure time unit |
 | `langley_fit` | `const double *airmass, size_t airmass_len, const double *magnitude, size_t magnitude_len` (use `const float *` for f32) | Fitted line; structs below |
+| `optical_depth_power_law` | `tau_ref, wavelength, wavelength_ref, exponent` | Optical depth; dimensionless |
+| `angstrom_exponent` | `tau_1, wavelength_1, tau_2, wavelength_2` | Angstrom exponent; dimensionless |
+| `rayleigh_optical_depth` | `tau_ref, wavelength, wavelength_ref, pressure, pressure_ref` | Optical depth; dimensionless |
+| `zenith_distance_rate` | `hour_angle, declination, latitude` | Zenith distance rate; rad per rad of hour angle |
+| `parallactic_angle_rate` | `hour_angle, declination, latitude` | Parallactic angle rate; rad per rad of hour angle |
 
 Radius ratio is planet radius divided by atmosphere height (spherical) or scale
 height (exponential). Refractive indices and airmass are dimensionless; extinction
