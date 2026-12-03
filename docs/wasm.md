@@ -94,6 +94,45 @@ The slice call `magnitude_total` takes all argument values as magnitudes, with n
 An empty or nonfinite magnitude slice is a core input error, not status 100.
 Angles are radians; other units and domains follow the corresponding Rust core functions.
 
+## JavaScript wrapper
+
+Part 3 (the JavaScript wrapper and its types) status: `done`.
+
+The files `wasm/js/astro-obs.js` (ES module for Node 22 and browsers, JSDoc types),
+`wasm/js/astro-obs.d.ts` (declarations written by hand) and `wasm/js/package.json`
+(`@ricemath/astro-obs`, private) give named functions and result objects. The wrapper has no
+import, no network and no table of function numbers: it finds a number by its name in
+`functionNames`, and it computes nothing.
+
+Exports:
+
+- `STATUS`: frozen object with the C kinds (`OK`, `INVALID_INPUT`, `NO_VALUE`, `NULL_POINTER`,
+  `PANIC`, `UNKNOWN_ERROR`) and `BAD_CALL: 100`.
+- `AstroObsError extends Error`: members `status`, `code` (name of the status), `input` (the
+  field of the detail record) and `reason`.
+- `load(source)`: `source` is an `ArrayBuffer`, a typed array or a `WebAssembly.Module`. It
+  returns a promise of exactly `version`, `exports`, `functionNames`, `f64` and `f32`.
+
+Each of `f64` and `f32` has `call(name, args)` (the flat argument list of the ABI; an unknown name
+throws status 100 and makes no call) and one camelCase member per function. The members come
+from one table in the module: the camelCase form of the function name, with the arguments in the
+order of the table above. `langleyFit(airmass, magnitude)` takes two arrays and returns the frozen
+object `{ slope, intercept }`; `magnitudeTotal(magnitudes)` takes one array. A failed call
+throws `AstroObsError`. Memory views are made again after each export call.
+
+```js
+import { readFile } from "node:fs/promises";
+import { load, AstroObsError } from "./astro-obs.js";
+
+const m = await load(await readFile("ricemath_astro_obs_wasm.wasm"));
+console.log(m.f64.airmassPlaneParallel(0.5), m.f64.langleyFit([1, 2, 3], [10.1, 10.2, 10.3]));
+try {
+  m.f64.airmassPlaneParallel(Number.NaN);
+} catch (e) {
+  if (e instanceof AstroObsError) console.log(e.status, e.input, e.reason);
+}
+```
+
 ## Validation
 
 Native unit tests in `wasm/src/lib.rs` compare each numbered call with the direct core
