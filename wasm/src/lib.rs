@@ -61,12 +61,53 @@ impl Lane for f64 {
 }
 
 impl Lane for f32 {
-    #[expect(
-        clippy::cast_possible_truncation,
-        reason = "the f32 form rounds each argument"
-    )]
     fn from_f64(x: f64) -> Self {
-        x as f32
+        round_to_f32(x)
+    }
+}
+
+/// Rounds `x` to the nearest `f32` (ties to even) with integer arithmetic on the bits.
+fn round_to_f32(x: f64) -> f32 {
+    const MANTISSA: u64 = (1 << 52) - 1;
+    let bits = x.to_bits();
+    let negative = bits >> 63 == 1;
+    let abs = bits & !(1 << 63);
+    let exp = abs >> 52;
+    let magnitude = if exp == 0x7ff {
+        if abs & MANTISSA == 0 {
+            f32::INFINITY
+        } else {
+            f32::NAN
+        }
+    } else if exp >= 1151 {
+        f32::INFINITY
+    } else if exp >= 897 {
+        // Normal range: re-bias the exponent and drop 29 mantissa bits; a carry rolls over.
+        let combined = abs - (896 << 52);
+        f32::from_bits(
+            u32::try_from(round_shift(combined, 29))
+                .unwrap_or(0x7f80_0000)
+                .min(0x7f80_0000),
+        )
+    } else if exp == 0 || exp < 872 {
+        0.0
+    } else {
+        // Subnormal range: the unit is 2^-149.
+        let significand = (1 << 52) | (abs & MANTISSA);
+        f32::from_bits(u32::try_from(round_shift(significand, 926 - exp)).unwrap_or(0))
+    };
+    if negative { -magnitude } else { magnitude }
+}
+
+/// `value >> shift`, rounded to nearest with ties to even.
+fn round_shift(value: u64, shift: u64) -> u64 {
+    let quotient = value >> shift;
+    let rest = value & ((1 << shift) - 1);
+    let half = 1 << (shift - 1);
+    if rest > half || (rest == half && quotient & 1 == 1) {
+        quotient + 1
+    } else {
+        quotient
     }
 }
 
@@ -90,14 +131,13 @@ fn langley<T: Lane>(args: &[f64], out: &mut Vec<f64>) -> Result<(), Fault> {
     let bad = Fault::BadCall("wrong argument count");
     let (&len, rest) = args.split_first().ok_or(bad)?;
     // The length is a whole number in the f64 list; a fraction or a negative value is rejected.
-    #[expect(
-        clippy::cast_possible_truncation,
-        clippy::cast_sign_loss,
-        reason = "checked below"
-    )]
-    let n = len as usize;
-    #[expect(clippy::cast_precision_loss, reason = "n is below the list limit")]
-    if (n as f64).to_bits() != len.to_bits() || n > rest.len() {
+    let mut n = 0_usize;
+    let mut counter = 0.0_f64;
+    while counter < len && n <= rest.len() {
+        counter += 1.0;
+        n += 1;
+    }
+    if counter.to_bits() != len.to_bits() || n > rest.len() {
         return Err(bad);
     }
     let (x, y) = rest.split_at(n);
@@ -300,6 +340,26 @@ pub extern "C" fn rm_astroobs_wasm_version() -> u32 {
 mod tests {
     use super::*;
     use ricemath_astro_obs_capi as c;
+
+    /// Every `f32` widened to `f64` rounds back to itself, and the midpoint ties go to even.
+    #[test]
+    fn round_to_f32_is_exact_on_f32_values() {
+        for step in 0..=0x1_0000_u32 {
+            let bits = step.wrapping_mul(0x7fff);
+            let v = f32::from_bits(bits);
+            if v.is_nan() {
+                assert!(round_to_f32(f64::from(v)).is_nan());
+            } else {
+                assert_eq!(round_to_f32(f64::from(v)).to_bits(), bits);
+            }
+        }
+        let one = f64::from(1.0_f32);
+        let ulp = f64::from(f32::EPSILON);
+        assert_eq!(round_to_f32(one + ulp / 2.0).to_bits(), 1.0_f32.to_bits());
+        assert_eq!(round_to_f32(one + ulp / 2.0 + ulp / 4.0), 1.0_f32 + f32::EPSILON);
+        assert_eq!(round_to_f32(f64::MAX), f32::INFINITY);
+        assert_eq!(round_to_f32(1e-60), 0.0);
+    }
 
     /// Both types: one valid call gives the bits of the core function called directly.
     macro_rules! bits {
