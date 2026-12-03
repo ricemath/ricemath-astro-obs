@@ -36,7 +36,11 @@ fn javascript_gate_explains_when_no_files_exist() {
     // Given no JavaScript sources, when the lint step runs, then it explains the skip.
     let output = javascript_gate("", "0");
     assert!(output.status.success());
-    assert!(String::from_utf8(output.stdout).unwrap().contains("SKIPPED: no JavaScript files"));
+    assert!(
+        String::from_utf8(output.stdout)
+            .unwrap()
+            .contains("SKIPPED: no JavaScript files")
+    );
 }
 
 #[test]
@@ -44,7 +48,11 @@ fn javascript_gate_skips_when_node_is_missing() {
     // Given a source and no Node, when the step runs, then the gate continues with a reason.
     let output = javascript_gate("tools/example.js", "missing");
     assert!(output.status.success());
-    assert!(String::from_utf8(output.stdout).unwrap().contains("SKIPPED: node is not installed"));
+    assert!(
+        String::from_utf8(output.stdout)
+            .unwrap()
+            .contains("SKIPPED: node is not installed")
+    );
 }
 
 #[test]
