@@ -13,3 +13,4 @@ Added the 30 Python functions and stubs, array handling, nine C export pairs, ge
 Focused checks passed: 276 Python tests in 1.22 seconds; configured Ruff lint and format checks passed. Full gate is running.
 Kept part 1 replay limited to its original 23 names; part 2 independently checks every added function and lane. Updated only the affected export-count assertion in WebAssembly tests.
 Workspace Rust tests, doctests, and no_std host tests passed. The gate continues through documentation and cross-language checks.
+- 2026-12-03T13:05:09Z launcher: no commit for 61 s; 815 s elapsed. Files changed so far: AGENTS.md, capi/include/ricemath_astroobs.h, capi/src/lib.rs, capi/tests/smoke.c, docs/c-api.md, docs/worker-notes/demand-3f9377dafeec4ae38527fc9d78815ded.md, perl/.perlcriticrc, perl/.perltidyrc, perl/MANIFEST, perl/Makefile.PL, perl/lib/Math/RiceMath/AstroObs.pm, perl/t/00-dist.t.
