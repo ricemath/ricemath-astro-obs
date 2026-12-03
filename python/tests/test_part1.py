@@ -13,6 +13,7 @@ import struct
 import subprocess
 import sys
 from pathlib import Path
+from typing import NamedTuple
 
 import pytest
 
@@ -21,86 +22,101 @@ import ricemath_astro_obs as package
 ROOT = Path(__file__).resolve().parents[2]
 RESULTS = os.environ.get("RICEMATH_ASTRO_OBS_RESULTS")
 NAMES = re.findall(r'c"(\w+)"', (ROOT / "wasm/src/lib.rs").read_text(encoding="utf-8"))
-MY_NUMBERS = {NAMES.index(n): n for n in package.__all__ if n in NAMES}
+MINE = {NAMES.index(n): n for n in package.__all__ if n in NAMES}
 
 
-def _rows() -> list[tuple[str, str, list[float], list[int], int, str]]:
-    if not RESULTS:
-        return []
+class Row(NamedTuple):
+    """One fixture row with the outcome of the Rust core."""
+
+    name: str
+    lane: str
+    args: list[float]
+    bits: list[int]
+    status: int
+    field: str
+
+
+def _rows() -> list[Row]:
     rows = []
-    for line in Path(RESULTS).read_text(encoding="utf-8").splitlines():
-        parts = line.split("\t")
-        if parts[0] != "R" or int(parts[2]) not in MY_NUMBERS:
+    for line in Path(RESULTS or os.devnull).read_text(encoding="utf-8").splitlines():
+        p = line.split("\t")
+        if p[0] != "R" or int(p[2]) not in MINE:
             continue
-        args = [struct.unpack(">d", bytes.fromhex(h))[0] for h in parts[4].split(",")]
-        bits = [] if parts[5] == "-" else [int(h, 16) for h in parts[5].split(",")]
-        rows.append((MY_NUMBERS[int(parts[2])], parts[1], args, bits, int(parts[6]), parts[7]))
+        args = [struct.unpack(">d", bytes.fromhex(h))[0] for h in p[4].split(",")]
+        bits = [] if p[5] == "-" else [int(h, 16) for h in p[5].split(",")]
+        rows.append(Row(MINE[int(p[2])], p[1], args, bits, int(p[6]), p[7]))
     return rows
 
 
-def _call(name: str, lane: str, args: list[float]) -> object:
-    function = getattr(package, name + ("_f32" if lane == "f32" else ""))
-    if name == "langley_fit":
-        half = int(args[0])
-        return function(args[1 : 1 + half], args[1 + half :])
-    return function(*args)
-
-
-def _first(want_ok: bool) -> list[pytest.param]:  # noqa: FBT001
+def _select(*, ok: bool) -> list[pytest.param]:
+    """The first two rows without error (or the first with an error) of each function and lane."""
     seen: dict[tuple[str, str], int] = {}
     chosen = []
-    for name, lane, args, bits, status, field in _rows():
-        if (status == 0) != want_ok or seen.get((name, lane), 0) >= (2 if want_ok else 1):
+    for row in _rows():
+        key = (row.name, row.lane)
+        if (row.status == 0) != ok or seen.get(key, 0) >= (2 if ok else 1):
             continue
-        seen[name, lane] = seen.get((name, lane), 0) + 1
-        chosen.append(pytest.param(name, lane, args, bits, status, field, id=f"{name}-{lane}"))
+        seen[key] = seen.get(key, 0) + 1
+        chosen.append(pytest.param(row, id=f"{row.name}-{row.lane}-{seen[key]}"))
     return chosen
 
 
-def _bits(value: float, lane: str) -> int:
-    return int.from_bytes(struct.pack(">d", value), "big") if lane else 0
+def _call(row: Row) -> float | package.LineFit:
+    function = getattr(package, row.name + ("_f32" if row.lane == "f32" else ""))
+    if row.name == "langley_fit":
+        half = int(row.args[0])
+        return function(row.args[1 : 1 + half], row.args[1 + half :])
+    return function(*row.args)
 
 
-@pytest.mark.parametrize(("name", "lane", "args", "bits", "status", "field"), _first(True))
-def test_function_returns_the_rust_core_bits(name, lane, args, bits, status, field):  # noqa: ANN001, ARG001
-    result = _call(name, lane, args)
-    values = [result.slope, result.intercept] if name == "langley_fit" else [result]
-    assert [_bits(v, lane) for v in values] == bits
+def _bits(value: float) -> int:
+    return int.from_bytes(struct.pack(">d", value), "big")
 
 
-@pytest.mark.parametrize(("name", "lane", "args", "bits", "status", "field"), _first(False))
-def test_error_carries_the_c_status_name_and_position(name, lane, args, bits, status, field):  # noqa: ANN001, ARG001
+@pytest.mark.parametrize("row", _select(ok=True))
+def test_function_returns_the_rust_core_bits(row: Row) -> None:
+    result = _call(row)
+    values = [result.slope, result.intercept] if row.name == "langley_fit" else [result]
+    assert [_bits(v) for v in values] == row.bits
+
+
+@pytest.mark.parametrize("row", _select(ok=False))
+def test_error_carries_the_c_status_name_and_position(row: Row) -> None:
     with pytest.raises(package.AstroObsError) as caught:
-        _call(name, lane, args)
+        _call(row)
     error = caught.value
-    assert error.status == status
-    assert error.name == ("" if field == "-" else field)
-    assert error.position == ((status >> 8) - 1 if status >= 256 else None)  # noqa: PLR2004
+    assert error.status == row.status
+    assert error.name == ("" if row.field == "-" else row.field)
+    assert error.position == ((row.status >> 8) - 1 if row.status >= 256 else None)
     assert error.reason
-    assert isinstance(error, ValueError if status & 255 == 1 else ArithmeticError)
+    assert isinstance(error, ValueError if row.status & 255 == 1 else ArithmeticError)
 
 
-def test_every_name_is_in_the_stub_with_the_same_parameters():
-    tree = ast.parse((Path(package.__file__).with_suffix(".pyi")).read_text(encoding="utf-8"))
+def test_every_name_is_in_the_stub_with_the_same_parameters() -> None:
+    tree = ast.parse(Path(package.__file__).with_suffix(".pyi").read_text(encoding="utf-8"))
     stub = {n.name: n for n in tree.body if isinstance(n, ast.FunctionDef | ast.ClassDef)}
     for name in package.__all__:
         assert name in stub, name
-        if isinstance(stub[name], ast.FunctionDef):
-            names = [a.arg for a in stub[name].args.args]
+        node = stub[name]
+        if isinstance(node, ast.FunctionDef):
+            names = [a.arg for a in node.args.args]
             assert names == list(inspect.signature(getattr(package, name)).parameters), name
 
 
-def test_version_is_the_cargo_version():
+def test_version_is_the_cargo_version() -> None:
     cargo = (ROOT / "Cargo.toml").read_text(encoding="utf-8")
     assert package.__version__ == re.search(r'^version = "([^"]+)"', cargo, re.MULTILINE)[1]
 
 
-def test_missing_library_file_fails_the_import():
+def test_missing_library_file_fails_the_import() -> None:
     env = {**os.environ, "RICEMATH_ASTRO_OBS_LIB": str(ROOT / "target" / "no-such-library")}
     env["PYTHONPATH"] = str(ROOT / "python")
-    done = subprocess.run(  # noqa: S603
+    done = subprocess.run(
         [sys.executable, "-c", "import ricemath_astro_obs"],
-        env=env, capture_output=True, text=True, check=False,
+        env=env,
+        capture_output=True,
+        text=True,
+        check=False,
     )
     assert done.returncode != 0
     assert "LibraryNotFoundError" in done.stderr

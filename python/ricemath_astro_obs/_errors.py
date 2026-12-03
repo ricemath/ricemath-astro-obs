@@ -34,7 +34,8 @@ class AstroObsError(Exception):
         self.kind_name = (LIB.rm_astroobs_error_kind_name(status) or b"").decode("ascii")
         self.name = detail.field.decode("utf-8", "replace")
         self.reason = detail.reason.decode("utf-8", "replace")
-        self.position = (status >> 8) - 1 if status >= 256 else None        for bit, field in _NUMBER_FIELDS:
+        self.position = (status >> 8) - 1 if status >= 256 else None
+        for bit, field in _NUMBER_FIELDS:
             setattr(self, field, getattr(detail, field) if detail.set & bit else None)
         super().__init__(f"{self.kind_name} (status {status}): {self.name}: {self.reason}")
 
