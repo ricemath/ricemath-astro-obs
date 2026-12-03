@@ -48,7 +48,9 @@ def observed_magnitude(magnitude: float, coefficient: float, airmass: float) -> 
 def observed_magnitude_f32(magnitude: float, coefficient: float, airmass: float) -> float: ...
 def extra_atmospheric_magnitude(magnitude: float, coefficient: float, airmass: float) -> float: ...
 def extra_atmospheric_magnitude_f32(
-    magnitude: float, coefficient: float, airmass: float,
+    magnitude: float,
+    coefficient: float,
+    airmass: float,
 ) -> float: ...
 def transmission(optical_depth: float, airmass: float) -> float: ...
 def transmission_f32(optical_depth: float, airmass: float) -> float: ...
@@ -59,22 +61,42 @@ def optical_depth_from_extinction_f32(coefficient: float) -> float: ...
 def langley_fit(airmass: Sequence[float], magnitude: Sequence[float]) -> LineFit: ...
 def langley_fit_f32(airmass: Sequence[float], magnitude: Sequence[float]) -> LineFit: ...
 def optical_depth_power_law(
-    tau_ref: float, wavelength: float, wavelength_ref: float, exponent: float,
+    tau_ref: float,
+    wavelength: float,
+    wavelength_ref: float,
+    exponent: float,
 ) -> float: ...
 def optical_depth_power_law_f32(
-    tau_ref: float, wavelength: float, wavelength_ref: float, exponent: float,
+    tau_ref: float,
+    wavelength: float,
+    wavelength_ref: float,
+    exponent: float,
 ) -> float: ...
 def angstrom_exponent(
-    tau_1: float, wavelength_1: float, tau_2: float, wavelength_2: float,
+    tau_1: float,
+    wavelength_1: float,
+    tau_2: float,
+    wavelength_2: float,
 ) -> float: ...
 def angstrom_exponent_f32(
-    tau_1: float, wavelength_1: float, tau_2: float, wavelength_2: float,
+    tau_1: float,
+    wavelength_1: float,
+    tau_2: float,
+    wavelength_2: float,
 ) -> float: ...
 def rayleigh_optical_depth(
-    tau_ref: float, wavelength: float, wavelength_ref: float, pressure: float, pressure_ref: float,
+    tau_ref: float,
+    wavelength: float,
+    wavelength_ref: float,
+    pressure: float,
+    pressure_ref: float,
 ) -> float: ...
 def rayleigh_optical_depth_f32(
-    tau_ref: float, wavelength: float, wavelength_ref: float, pressure: float, pressure_ref: float,
+    tau_ref: float,
+    wavelength: float,
+    wavelength_ref: float,
+    pressure: float,
+    pressure_ref: float,
 ) -> float: ...
 def ab_magnitude(flux_density: float) -> float: ...
 def ab_magnitude_f32(flux_density: float) -> float: ...
@@ -94,7 +116,9 @@ def parallactic_angle(hour_angle: float, declination: float, latitude: float) ->
 def parallactic_angle_f32(hour_angle: float, declination: float, latitude: float) -> float: ...
 def hour_angle_at_zenith_distance(zenith: float, declination: float, latitude: float) -> float: ...
 def hour_angle_at_zenith_distance_f32(
-    zenith: float, declination: float, latitude: float,
+    zenith: float,
+    declination: float,
+    latitude: float,
 ) -> float: ...
 def zenith_distance_rate(hour_angle: float, declination: float, latitude: float) -> float: ...
 def zenith_distance_rate_f32(hour_angle: float, declination: float, latitude: float) -> float: ...
@@ -144,19 +168,111 @@ def differential_refraction(true_zenith: float, index_1: float, index_2: float) 
 def differential_refraction_f32(true_zenith: float, index_1: float, index_2: float) -> float: ...
 def refraction_tan_series(apparent_zenith: float, a: float, b: float) -> float: ...
 def refraction_tan_series_f32(apparent_zenith: float, a: float, b: float) -> float: ...
-def refraction_shell_from_apparent(apparent_zenith: float, index: float, radius_ratio: float) -> float: ...
-def refraction_shell_from_apparent_f32(apparent_zenith: float, index: float, radius_ratio: float) -> float: ...
+def refraction_shell_from_apparent(
+    apparent_zenith: float, index: float, radius_ratio: float
+) -> float: ...
+def refraction_shell_from_apparent_f32(
+    apparent_zenith: float, index: float, radius_ratio: float
+) -> float: ...
 def refraction_shell_from_true(true_zenith: float, index: float, radius_ratio: float) -> float: ...
-def refraction_shell_from_true_f32(true_zenith: float, index: float, radius_ratio: float) -> float: ...
-def signal_to_noise(source_rate: float, sky_rate: float, dark_rate: float, read_noise: float, pixels: float, exposure: float) -> float: ...
-def signal_to_noise_f32(source_rate: float, sky_rate: float, dark_rate: float, read_noise: float, pixels: float, exposure: float) -> float: ...
-def exposure_time(snr: float, source_rate: float, sky_rate: float, dark_rate: float, read_noise: float, pixels: float) -> float: ...
-def exposure_time_f32(snr: float, source_rate: float, sky_rate: float, dark_rate: float, read_noise: float, pixels: float) -> float: ...
-def limiting_source_rate(snr: float, exposure: float, sky_rate: float, dark_rate: float, read_noise: float, pixels: float) -> float: ...
-def limiting_source_rate_f32(snr: float, exposure: float, sky_rate: float, dark_rate: float, read_noise: float, pixels: float) -> float: ...
-def signal_to_noise_ccd(source_rate: float, sky_rate: float, dark_rate: float, read_noise: float, digitization_noise: float, pixels: float, sky_pixels: float, exposure: float) -> float: ...
-def signal_to_noise_ccd_f32(source_rate: float, sky_rate: float, dark_rate: float, read_noise: float, digitization_noise: float, pixels: float, sky_pixels: float, exposure: float) -> float: ...
-def exposure_time_ccd(snr: float, source_rate: float, sky_rate: float, dark_rate: float, read_noise: float, digitization_noise: float, pixels: float, sky_pixels: float) -> float: ...
-def exposure_time_ccd_f32(snr: float, source_rate: float, sky_rate: float, dark_rate: float, read_noise: float, digitization_noise: float, pixels: float, sky_pixels: float) -> float: ...
-def limiting_source_rate_ccd(snr: float, exposure: float, sky_rate: float, dark_rate: float, read_noise: float, digitization_noise: float, pixels: float, sky_pixels: float) -> float: ...
-def limiting_source_rate_ccd_f32(snr: float, exposure: float, sky_rate: float, dark_rate: float, read_noise: float, digitization_noise: float, pixels: float, sky_pixels: float) -> float: ...
+def refraction_shell_from_true_f32(
+    true_zenith: float, index: float, radius_ratio: float
+) -> float: ...
+def signal_to_noise(
+    source_rate: float,
+    sky_rate: float,
+    dark_rate: float,
+    read_noise: float,
+    pixels: float,
+    exposure: float,
+) -> float: ...
+def signal_to_noise_f32(
+    source_rate: float,
+    sky_rate: float,
+    dark_rate: float,
+    read_noise: float,
+    pixels: float,
+    exposure: float,
+) -> float: ...
+def exposure_time(
+    snr: float,
+    source_rate: float,
+    sky_rate: float,
+    dark_rate: float,
+    read_noise: float,
+    pixels: float,
+) -> float: ...
+def exposure_time_f32(
+    snr: float,
+    source_rate: float,
+    sky_rate: float,
+    dark_rate: float,
+    read_noise: float,
+    pixels: float,
+) -> float: ...
+def limiting_source_rate(
+    snr: float, exposure: float, sky_rate: float, dark_rate: float, read_noise: float, pixels: float
+) -> float: ...
+def limiting_source_rate_f32(
+    snr: float, exposure: float, sky_rate: float, dark_rate: float, read_noise: float, pixels: float
+) -> float: ...
+def signal_to_noise_ccd(
+    source_rate: float,
+    sky_rate: float,
+    dark_rate: float,
+    read_noise: float,
+    digitization_noise: float,
+    pixels: float,
+    sky_pixels: float,
+    exposure: float,
+) -> float: ...
+def signal_to_noise_ccd_f32(
+    source_rate: float,
+    sky_rate: float,
+    dark_rate: float,
+    read_noise: float,
+    digitization_noise: float,
+    pixels: float,
+    sky_pixels: float,
+    exposure: float,
+) -> float: ...
+def exposure_time_ccd(
+    snr: float,
+    source_rate: float,
+    sky_rate: float,
+    dark_rate: float,
+    read_noise: float,
+    digitization_noise: float,
+    pixels: float,
+    sky_pixels: float,
+) -> float: ...
+def exposure_time_ccd_f32(
+    snr: float,
+    source_rate: float,
+    sky_rate: float,
+    dark_rate: float,
+    read_noise: float,
+    digitization_noise: float,
+    pixels: float,
+    sky_pixels: float,
+) -> float: ...
+def limiting_source_rate_ccd(
+    snr: float,
+    exposure: float,
+    sky_rate: float,
+    dark_rate: float,
+    read_noise: float,
+    digitization_noise: float,
+    pixels: float,
+    sky_pixels: float,
+) -> float: ...
+def limiting_source_rate_ccd_f32(
+    snr: float,
+    exposure: float,
+    sky_rate: float,
+    dark_rate: float,
+    read_noise: float,
+    digitization_noise: float,
+    pixels: float,
+    sky_pixels: float,
+) -> float: ...

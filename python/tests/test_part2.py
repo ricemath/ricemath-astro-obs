@@ -55,15 +55,20 @@ def test_all_thirty_functions_have_two_rust_results_in_each_lane() -> None:
 @pytest.mark.parametrize("suffix", ["", "_f32"])
 @pytest.mark.parametrize(
     ("name", "args"),
-    [("apparent_magnitude", (1.0, 0.0)), ("angular_size", (1.0, 0.0)),
-     ("refraction_shell_from_true", (0.5, 1.0, 0.0)),
-     ("signal_to_noise_ccd", (1.0, 0.0, 0.0, 0.0, 0.0, 1.0, 0.0, 1.0))],
+    [
+        ("apparent_magnitude", (1.0, 0.0)),
+        ("angular_size", (1.0, 0.0)),
+        ("refraction_shell_from_true", (0.5, 1.0, 0.0)),
+        ("signal_to_noise_ccd", (1.0, 0.0, 0.0, 0.0, 0.0, 1.0, 0.0, 1.0)),
+    ],
 )
 def test_error_matches_c_detail(name: str, args: tuple[float, ...], suffix: str) -> None:
     scalar = ctypes.c_float if suffix else ctypes.c_double
     out, detail = scalar(), Detail()
     status = getattr(LIB, "rm_astroobs_" + name + suffix)(
-        *args, ctypes.byref(out), ctypes.byref(detail),
+        *args,
+        ctypes.byref(out),
+        ctypes.byref(detail),
     )
     with pytest.raises(package.InvalidInputError) as caught:
         getattr(package, name + suffix)(*args)
