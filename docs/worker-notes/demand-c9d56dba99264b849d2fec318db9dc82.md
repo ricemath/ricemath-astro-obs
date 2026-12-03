@@ -15,3 +15,4 @@ Waiting for gate and focused mutation validation; production changes remain conf
 Waiting for gate and focused mutation validation; production changes remain confined to the Chapman test module.
 Waiting for gate and focused mutation validation; production changes remain confined to the Chapman test module.
 Waiting for gate and focused mutation validation; production changes remain confined to the Chapman test module.
+Focused cargo-mutants reports 13 unviable variants and an unexpected bisection survivor; checking that survivor directly before trusting counts.
