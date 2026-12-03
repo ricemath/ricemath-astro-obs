@@ -151,3 +151,15 @@ sub compare_row {
 }
 
 1;
+__END__
+
+=head1 NAME
+
+Replay - helpers that replay the native fixture result stream through the Perl dist
+
+=head1 DESCRIPTION
+
+Reads the file named by RICEMATH_ASTRO_OBS_RESULTS, decodes each R line and
+compares status, result bits and detail field with the public subs.
+
+=cut
