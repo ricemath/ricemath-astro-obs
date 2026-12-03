@@ -4,3 +4,4 @@ I will document equivalent mutations with checkable reasons and keep production 
 I will run focused tests, mutation checks where available, and the project gate.
 Added exact shell boundaries, geometric error reasons, and private tail/extension tests; the baseline mutation run is in progress.
 Focused shell/error and Chapman helper tests pass; checking exact analytic normalization to distinguish convergence-stop mutations.
+Analytic normalization is not bit-exact even in the original quadrature; measuring mutation effects before choosing a defensible test.

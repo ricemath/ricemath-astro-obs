@@ -122,7 +122,7 @@ fn quadrature<T: Float>(ray: &Ray<T>) -> T {
         spacing = spacing * T::HALF;
         sum = previous * T::HALF;
         sum = both_sides(sum, 1, 2, spacing, ray);
-        if (sum + previous).abs() <= T::from(4) * T::EPSILON * sum.abs() {
+        if (sum - previous).abs() <= T::from(4) * T::EPSILON * sum.abs() {
             return sum;
         }
     }
