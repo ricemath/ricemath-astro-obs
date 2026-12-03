@@ -106,3 +106,25 @@ fn refraction_from_true_index_two_matches_apparent() {
     let back = refraction_from_true(za + r, 2.0).unwrap();
     assert!((back - r).abs() < 4.0 * f64::EPSILON * r.abs());
 }
+
+#[test]
+fn refraction_from_true_index_two_uses_the_below_two_form() {
+    // Where the two forms differ in the last bit, index 2 must give the `< 2` form:
+    // n^2 - sin^2 z = (n - 1)(n + 1) + cos^2 z.
+    let n = 2.0_f64;
+    let mut differing = 0_u32;
+    for k in 1..200_u32 {
+        let z = f64::from(k) * 0.0078;
+        let v = libm::sin(z) / n;
+        let c = libm::cos(z);
+        let numer = v * (n - 1.0) * (n + 1.0);
+        let below = libm::asin(numer / (libm::sqrt((n - 1.0) * (n + 1.0) + c * c) + c));
+        let above = libm::asin(numer / (n * libm::sqrt((1.0 - v) * (1.0 + v)) + c));
+        if below.to_bits() != above.to_bits() {
+            differing += 1;
+            let got = refraction_from_true(z, n).unwrap();
+            assert_eq!(got.to_bits(), below.to_bits(), "z = {z:?}");
+        }
+    }
+    assert!(differing > 0);
+}
