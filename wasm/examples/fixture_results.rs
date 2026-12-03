@@ -13,18 +13,58 @@ use ricemath_astro_obs_wasm::{FUNCTION_NAMES, Fault, Lane, call};
 
 /// The fixture files: name, text and whether the rows are f32.
 const FILES: [(&str, &str, bool); 12] = [
-    ("values", include_str!("../../tests/fixtures/values.tsv"), false),
-    ("values_f32", include_str!("../../tests/fixtures/values_f32.tsv"), true),
+    (
+        "values",
+        include_str!("../../tests/fixtures/values.tsv"),
+        false,
+    ),
+    (
+        "values_f32",
+        include_str!("../../tests/fixtures/values_f32.tsv"),
+        true,
+    ),
     ("ccdeq", include_str!("../../tests/data/ccdeq.tsv"), false),
-    ("ccdeq_f32", include_str!("../../tests/data/ccdeq_f32.tsv"), true),
-    ("horizonrate", include_str!("../../tests/data/horizonrate.tsv"), false),
-    ("horizonrate_f32", include_str!("../../tests/data/horizonrate_f32.tsv"), true),
+    (
+        "ccdeq_f32",
+        include_str!("../../tests/data/ccdeq_f32.tsv"),
+        true,
+    ),
+    (
+        "horizonrate",
+        include_str!("../../tests/data/horizonrate.tsv"),
+        false,
+    ),
+    (
+        "horizonrate_f32",
+        include_str!("../../tests/data/horizonrate_f32.tsv"),
+        true,
+    ),
     ("magsum", include_str!("../../tests/data/magsum.tsv"), false),
-    ("magsum_f32", include_str!("../../tests/data/magsum_f32.tsv"), true),
-    ("shellrefraction", include_str!("../../tests/data/shellrefraction.tsv"), false),
-    ("shellrefraction_f32", include_str!("../../tests/data/shellrefraction_f32.tsv"), true),
-    ("wavelaw", include_str!("../../tests/data/wavelaw.tsv"), false),
-    ("wavelaw_f32", include_str!("../../tests/data/wavelaw_f32.tsv"), true),
+    (
+        "magsum_f32",
+        include_str!("../../tests/data/magsum_f32.tsv"),
+        true,
+    ),
+    (
+        "shellrefraction",
+        include_str!("../../tests/data/shellrefraction.tsv"),
+        false,
+    ),
+    (
+        "shellrefraction_f32",
+        include_str!("../../tests/data/shellrefraction_f32.tsv"),
+        true,
+    ),
+    (
+        "wavelaw",
+        include_str!("../../tests/data/wavelaw.tsv"),
+        false,
+    ),
+    (
+        "wavelaw_f32",
+        include_str!("../../tests/data/wavelaw_f32.tsv"),
+        true,
+    ),
 ];
 
 /// What one call gave: the status, the detail field and the result values.
@@ -38,16 +78,24 @@ struct Outcome {
 fn run<T: Lane>(number: u32, args: &[f64]) -> Outcome {
     let mut values = Vec::new();
     match call::<T>(number, args, &mut values) {
-        Ok(()) => Outcome { status: 0, field: String::new(), values, bad_call: None },
-        Err(Fault::BadCall(why)) => {
-            Outcome { status: 100, field: String::new(), values: Vec::new(), bad_call: Some(why) }
-        }
+        Ok(()) => Outcome {
+            status: 0,
+            field: String::new(),
+            values,
+            bad_call: None,
+        },
+        Err(Fault::BadCall(why)) => Outcome {
+            status: 100,
+            field: String::new(),
+            values: Vec::new(),
+            bad_call: Some(why),
+        },
         Err(Fault::Core(fault)) => {
             let detail = fault.detail();
             let bytes: Vec<u8> = detail
                 .field
                 .iter()
-                .map(|c| u8::from_ne_bytes([*c]))
+                .map(|c| u8::from_ne_bytes(c.to_ne_bytes()))
                 .take_while(|b| *b != 0)
                 .collect();
             Outcome {
@@ -64,7 +112,10 @@ fn hex(values: &[f64]) -> String {
     if values.is_empty() {
         return "-".to_string();
     }
-    let parts: Vec<String> = values.iter().map(|v| format!("{:016x}", v.to_bits())).collect();
+    let parts: Vec<String> = values
+        .iter()
+        .map(|v| format!("{:016x}", v.to_bits()))
+        .collect();
     parts.join(",")
 }
 
@@ -80,7 +131,10 @@ fn matches_error(error: &str, o: &Outcome) -> bool {
 }
 
 fn column(columns: &[&str], name: &str) -> Result<usize, String> {
-    columns.iter().position(|c| *c == name).ok_or_else(|| format!("no column {name}"))
+    columns
+        .iter()
+        .position(|c| *c == name)
+        .ok_or_else(|| format!("no column {name}"))
 }
 
 /// Writes the `R` lines of one file; returns the number of rows.
@@ -102,7 +156,11 @@ fn replay(
     for (n, line) in lines.enumerate() {
         let f: Vec<&str> = line.split('\t').collect();
         let case = format!("{file}:{}", n + 1);
-        let cell = |i: usize| f.get(i).copied().ok_or_else(|| format!("{case}: short row"));
+        let cell = |i: usize| {
+            f.get(i)
+                .copied()
+                .ok_or_else(|| format!("{case}: short row"))
+        };
         let name = cell(function)?;
         let number = FUNCTION_NAMES
             .iter()
@@ -113,19 +171,29 @@ fn replay(
         for i in &arg_cols {
             let text = cell(*i)?;
             if text != "-" {
-                args.push(text.parse::<f64>().map_err(|e| format!("{case}: {text}: {e}"))?);
+                args.push(
+                    text.parse::<f64>()
+                        .map_err(|e| format!("{case}: {text}: {e}"))?,
+                );
             }
         }
         if name == "langley_fit" {
             let half = u32::try_from(args.len() / 2).map_err(|e| e.to_string())?;
             args.insert(0, f64::from(half));
         }
-        let o = if f32_rows { run::<f32>(number, &args) } else { run::<f64>(number, &args) };
+        let o = if f32_rows {
+            run::<f32>(number, &args)
+        } else {
+            run::<f64>(number, &args)
+        };
         let want = cell(error)?;
         if let Some(why) = o.bad_call {
             failures.push(format!("{case}: {name}: BadCall: {why}"));
         } else if !matches_error(want, &o) {
-            failures.push(format!("{case}: {name}: want {want}, got status {}", o.status));
+            failures.push(format!(
+                "{case}: {name}: want {want}, got status {}",
+                o.status
+            ));
         }
         let detail = if o.field.is_empty() { "-" } else { &o.field };
         let kind = if f32_rows { "f32" } else { "f64" };
@@ -153,7 +221,11 @@ fn main() -> ExitCode {
             Err(e) => failures.push(format!("{}: {e}", file.0)),
         }
     }
-    if failures.is_empty() && writeln!(out, "END {total}").and_then(|()| out.flush()).is_ok() {
+    if failures.is_empty()
+        && writeln!(out, "END {total}")
+            .and_then(|()| out.flush())
+            .is_ok()
+    {
         return ExitCode::SUCCESS;
     }
     let mut err = io::stderr().lock();
