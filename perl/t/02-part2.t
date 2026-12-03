@@ -3,8 +3,7 @@ use strict;
 use warnings;
 use Test2::V0;
 use Carp qw(croak);
-use Math::RiceMath::AstroObs
-    qw(airmass_plane_parallel airmass_spherical airmass_exponential observed_magnitude ab_magnitude zenith_distance);
+use Math::RiceMath::AstroObs qw(airmass_plane_parallel);
 {
     local $ENV{RICEMATH_ASTRO_OBS_LIB} = '/nonexistent/astroobs-library';
     my $missing = dies { airmass_plane_parallel(0) };
@@ -71,7 +70,6 @@ for my $kind ( 1 .. 5 ) {
 }
 
 # Reference bits come from one native Rust core run, the gate fixture_results example.
-# These are replay results, not independently computed oracle fixture values.
 my @numbers = qw(0 1 2 10 11 12 13 14 38 39 40 41 23 24 25 26 27 28 7 8 9 42 43);
 my %names;
 for my $i ( 0 .. $#numbers ) {
