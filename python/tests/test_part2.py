@@ -5,6 +5,7 @@ binding. f32 results are compared with struct.pack("<f", value).
 """
 
 import ctypes
+import inspect
 import os
 import struct
 from pathlib import Path
@@ -50,12 +51,16 @@ def _valid() -> list[Row]:
 
 @pytest.mark.parametrize("row", _valid())
 def test_function_returns_rust_bits(row: Row) -> None:
-    """Verify function returns rust bits."""
+    """Given Rust bits, when called positionally or by keyword, then both lanes match."""
     function = getattr(package, row.name + ("_f32" if row.lane == "f32" else ""))
-    result = function(row.args) if row.name == "magnitude_total" else function(*row.args)
+    args = [row.args] if row.name == "magnitude_total" else row.args
     expected = struct.unpack("<d", row.bits[0].to_bytes(8, "little"))[0]
     fmt = "<f" if row.lane == "f32" else "<d"
-    assert struct.pack(fmt, result) == struct.pack(fmt, expected)
+    keywords = dict(zip(inspect.signature(function).parameters, args, strict=True))
+    # Reverse insertion order so the factory must bind names before calling C.
+    keywords = dict(reversed(list(keywords.items())))
+    for result in (function(*args), function(**keywords)):
+        assert struct.pack(fmt, result) == struct.pack(fmt, expected)
 
 
 def test_all_thirty_functions_have_two_rust_results_in_each_lane() -> None:
@@ -66,6 +71,8 @@ def test_all_thirty_functions_have_two_rust_results_in_each_lane() -> None:
         for lane, suffix in (("f64", ""), ("f32", "_f32")):
             assert name + suffix in package.__all__
             assert sum(r.name == name and r.lane == lane for r in rows) == 2
+            inputs = {tuple(r.args) for r in rows if r.name == name and r.lane == lane}
+            assert len(inputs) == 2
 
 
 @pytest.mark.parametrize("suffix", ["", "_f32"])
@@ -94,6 +101,15 @@ def test_error_matches_c_detail(name: str, args: tuple[float, ...], suffix: str)
     assert error.name == detail.field.decode()
     assert error.reason == detail.reason.decode()
     assert error.position == (status >> 8) - 1
+    assert error.kind == package.Kind.INVALID_INPUT
+    assert error.kind_name == "invalid_input"
+    # A subsequent successful call must not replace this exception's details.
+    package.magnitude_from_flux_ratio(1.0)
+    assert (error.status, error.name, error.reason) == (
+        status,
+        detail.field.decode(),
+        detail.reason.decode(),
+    )
 
 
 @pytest.mark.parametrize("suffix", ["", "_f32"])
