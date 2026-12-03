@@ -8,3 +8,4 @@ Analytic normalization is not bit-exact even in the original quadrature; measuri
 Two convergence mutations change unit-integral rounding beyond two epsilons; testing the remaining threshold mutation against generated oracle rounding.
 The initial mutation run confirmed the five Chapman arithmetic survivors; stopped it to start validation of the completed regressions within the session budget.
 All nine new tests pass; documented ten regression kills and one equivalent guard mutation. Gate started; repeat mutation run is waiting for the prior output lock.
+- 2026-12-03T16:44:23Z launcher: no commit for 60 s; 428 s elapsed. Files changed so far: docs/mutants/2-chapman-refraction.md, docs/worker-notes/demand-c9d56dba99264b849d2fec318db9dc82.md, src/chapman.rs, tests/mutants_2_chapman_refraction.rs.
