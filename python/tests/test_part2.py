@@ -15,38 +15,16 @@ from ricemath_astro_obs._native import LIB, Detail
 from test_part1 import NAMES as ALL_NAMES
 from test_part1 import RESULTS, Row
 
-NAMES = [
-    "magnitude_from_flux_ratio",
-    "flux_ratio_from_magnitude",
-    "magnitude_sum",
-    "distance_modulus",
-    "distance_from_modulus",
-    "absolute_magnitude",
-    "magnitude_per_pixel",
-    "count_rate",
-    "magnitude_total",
-    "surface_brightness",
-    "apparent_magnitude",
-    "magnitude_error_from_snr",
-    "plate_scale",
-    "angular_size",
-    "size_from_angle",
-    "focal_plane_angle",
-    "focal_plane_offset",
-    "diffraction_limit",
-    "refraction_from_apparent",
-    "refraction_from_true",
-    "differential_refraction",
-    "refraction_tan_series",
-    "refraction_shell_from_apparent",
-    "refraction_shell_from_true",
-    "signal_to_noise",
-    "exposure_time",
-    "limiting_source_rate",
-    "signal_to_noise_ccd",
-    "exposure_time_ccd",
-    "limiting_source_rate_ccd",
-]
+FUNCTION_NAMES = """
+magnitude_from_flux_ratio flux_ratio_from_magnitude magnitude_sum distance_modulus
+ distance_from_modulus absolute_magnitude magnitude_per_pixel count_rate magnitude_total
+ surface_brightness apparent_magnitude magnitude_error_from_snr plate_scale angular_size
+ size_from_angle focal_plane_angle focal_plane_offset diffraction_limit refraction_from_apparent
+ refraction_from_true differential_refraction refraction_tan_series refraction_shell_from_apparent
+ refraction_shell_from_true signal_to_noise exposure_time limiting_source_rate signal_to_noise_ccd
+ exposure_time_ccd limiting_source_rate_ccd
+"""
+NAMES = FUNCTION_NAMES.split()
 
 
 def _valid() -> list[Row]:

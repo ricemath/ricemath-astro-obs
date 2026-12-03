@@ -266,4 +266,4 @@ else
   echo "SKIPPED: pytest is not installed; Python bindings"
 fi
 
-printf '\nGATE GREEN\n' 
+printf '\nGATE GREEN\n'
