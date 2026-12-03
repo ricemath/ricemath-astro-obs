@@ -16,7 +16,6 @@ from pathlib import Path
 from typing import NamedTuple
 
 import pytest
-
 import ricemath_astro_obs as package
 
 ROOT = Path(__file__).resolve().parents[2]

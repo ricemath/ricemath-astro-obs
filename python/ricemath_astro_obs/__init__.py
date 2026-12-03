@@ -24,5 +24,5 @@ __all__ = [
     "NullPointerError",
     "PanicError",
     "UnknownError",
-    *FUNCTIONS,
 ]
+__all__ += list(FUNCTIONS)
