@@ -1,0 +1,188 @@
+# Python binding
+
+## Status
+
+The `ricemath_astro_obs` package lives in `python/ricemath_astro_obs`.
+It is not published. There is no wheel. It uses only the Python standard library
+at runtime; local tests use pytest and ruff. Build the shared C library before
+importing the package. `__version__` reports the loaded C library version.
+
+## Why ctypes
+
+ctypes calls the existing C ABI without a Python extension or a second copy of
+the formulas. The Rust core computes every result. The package declares argument
+and result types, owns each output buffer, and converts C status codes to Python
+exceptions. See [the C guide](c-api.md) for the ABI and input domains.
+
+## Setup
+
+From the repository root, build the shared library and run the example:
+
+```sh
+nice -n 10 cargo build --offline --locked -j 2 --release -p ricemath-astro-obs-capi
+PYTHONPATH=python python3 python/examples/example.py
+```
+
+The default library is `target/release/libricemath_astro_obs_capi.so` on Linux,
+`.dylib` on macOS, or `.dll` on Windows. To use another build, set
+`RICEMATH_ASTRO_OBS_LIB` to the shared library path before importing the package:
+
+```sh
+PYTHONPATH=python RICEMATH_ASTRO_OBS_LIB=/absolute/path/libricemath_astro_obs_capi.so python3 python/examples/example.py
+```
+
+`PYTHONPATH` locates the Python package; `RICEMATH_ASTRO_OBS_LIB` selects the
+native library. A missing file raises `LibraryNotFoundError` at import time.
+
+## API
+
+Every computing function has two versions: the plain name calls f64, and `_f32`
+calls f32. Inputs and results use Python `float`; the f32 version rounds inputs
+to C float and widens results exactly to Python float. Angles are radians.
+Lengths and CCD rates follow the [C function units](c-api.md#functions-and-units).
+Calls accept positional or keyword arguments with the parameter names below.
+The user passes no output pointer, length argument, or detail pointer.
+`langley_fit` accepts two sequences; `magnitude_total` accepts one sequence.
+The binding creates C arrays and passes their lengths for these calls.
+
+The table lists every computing name in `__all__`, including each f32 variant.
+The parameter list applies to both versions in a row. Each scalar result is a
+`float`; both Langley versions return the immutable `LineFit` dataclass.
+
+| Python names | C functions | Parameters | Python result |
+|---|---|---|---|
+| `airmass_plane_parallel`, `airmass_plane_parallel_f32` | `rm_astroobs_airmass_plane_parallel`, `rm_astroobs_airmass_plane_parallel_f32` | `zenith` | `float` |
+| `airmass_spherical`, `airmass_spherical_f32` | `rm_astroobs_airmass_spherical`, `rm_astroobs_airmass_spherical_f32` | `zenith, radius_ratio` | `float` |
+| `airmass_exponential`, `airmass_exponential_f32` | `rm_astroobs_airmass_exponential`, `rm_astroobs_airmass_exponential_f32` | `zenith, radius_ratio` | `float` |
+| `observed_magnitude`, `observed_magnitude_f32` | `rm_astroobs_observed_magnitude`, `rm_astroobs_observed_magnitude_f32` | `magnitude, coefficient, airmass` | `float` |
+| `extra_atmospheric_magnitude`, `extra_atmospheric_magnitude_f32` | `rm_astroobs_extra_atmospheric_magnitude`, `rm_astroobs_extra_atmospheric_magnitude_f32` | `magnitude, coefficient, airmass` | `float` |
+| `transmission`, `transmission_f32` | `rm_astroobs_transmission`, `rm_astroobs_transmission_f32` | `optical_depth, airmass` | `float` |
+| `extinction_from_optical_depth`, `extinction_from_optical_depth_f32` | `rm_astroobs_extinction_from_optical_depth`, `rm_astroobs_extinction_from_optical_depth_f32` | `optical_depth` | `float` |
+| `optical_depth_from_extinction`, `optical_depth_from_extinction_f32` | `rm_astroobs_optical_depth_from_extinction`, `rm_astroobs_optical_depth_from_extinction_f32` | `coefficient` | `float` |
+| `langley_fit`, `langley_fit_f32` | `rm_astroobs_langley_fit`, `rm_astroobs_langley_fit_f32` | `airmass, magnitude` | `LineFit` |
+| `optical_depth_power_law`, `optical_depth_power_law_f32` | `rm_astroobs_optical_depth_power_law`, `rm_astroobs_optical_depth_power_law_f32` | `tau_ref, wavelength, wavelength_ref, exponent` | `float` |
+| `angstrom_exponent`, `angstrom_exponent_f32` | `rm_astroobs_angstrom_exponent`, `rm_astroobs_angstrom_exponent_f32` | `tau_1, wavelength_1, tau_2, wavelength_2` | `float` |
+| `rayleigh_optical_depth`, `rayleigh_optical_depth_f32` | `rm_astroobs_rayleigh_optical_depth`, `rm_astroobs_rayleigh_optical_depth_f32` | `tau_ref, wavelength, wavelength_ref, pressure, pressure_ref` | `float` |
+| `ab_magnitude`, `ab_magnitude_f32` | `rm_astroobs_ab_magnitude`, `rm_astroobs_ab_magnitude_f32` | `flux_density` | `float` |
+| `flux_density_from_ab`, `flux_density_from_ab_f32` | `rm_astroobs_flux_density_from_ab`, `rm_astroobs_flux_density_from_ab_f32` | `magnitude` | `float` |
+| `st_magnitude`, `st_magnitude_f32` | `rm_astroobs_st_magnitude`, `rm_astroobs_st_magnitude_f32` | `flux_density` | `float` |
+| `flux_density_from_st`, `flux_density_from_st_f32` | `rm_astroobs_flux_density_from_st`, `rm_astroobs_flux_density_from_st_f32` | `magnitude` | `float` |
+| `flux_nu_from_lambda`, `flux_nu_from_lambda_f32` | `rm_astroobs_flux_nu_from_lambda`, `rm_astroobs_flux_nu_from_lambda_f32` | `flux_density, wavelength` | `float` |
+| `flux_lambda_from_nu`, `flux_lambda_from_nu_f32` | `rm_astroobs_flux_lambda_from_nu`, `rm_astroobs_flux_lambda_from_nu_f32` | `flux_density, wavelength` | `float` |
+| `zenith_distance`, `zenith_distance_f32` | `rm_astroobs_zenith_distance`, `rm_astroobs_zenith_distance_f32` | `hour_angle, declination, latitude` | `float` |
+| `parallactic_angle`, `parallactic_angle_f32` | `rm_astroobs_parallactic_angle`, `rm_astroobs_parallactic_angle_f32` | `hour_angle, declination, latitude` | `float` |
+| `hour_angle_at_zenith_distance`, `hour_angle_at_zenith_distance_f32` | `rm_astroobs_hour_angle_at_zenith_distance`, `rm_astroobs_hour_angle_at_zenith_distance_f32` | `zenith, declination, latitude` | `float` |
+| `zenith_distance_rate`, `zenith_distance_rate_f32` | `rm_astroobs_zenith_distance_rate`, `rm_astroobs_zenith_distance_rate_f32` | `hour_angle, declination, latitude` | `float` |
+| `parallactic_angle_rate`, `parallactic_angle_rate_f32` | `rm_astroobs_parallactic_angle_rate`, `rm_astroobs_parallactic_angle_rate_f32` | `hour_angle, declination, latitude` | `float` |
+| `magnitude_from_flux_ratio`, `magnitude_from_flux_ratio_f32` | `rm_astroobs_magnitude_from_flux_ratio`, `rm_astroobs_magnitude_from_flux_ratio_f32` | `ratio` | `float` |
+| `flux_ratio_from_magnitude`, `flux_ratio_from_magnitude_f32` | `rm_astroobs_flux_ratio_from_magnitude`, `rm_astroobs_flux_ratio_from_magnitude_f32` | `magnitude_difference` | `float` |
+| `magnitude_sum`, `magnitude_sum_f32` | `rm_astroobs_magnitude_sum`, `rm_astroobs_magnitude_sum_f32` | `magnitude_1, magnitude_2` | `float` |
+| `distance_modulus`, `distance_modulus_f32` | `rm_astroobs_distance_modulus`, `rm_astroobs_distance_modulus_f32` | `distance_pc` | `float` |
+| `distance_from_modulus`, `distance_from_modulus_f32` | `rm_astroobs_distance_from_modulus`, `rm_astroobs_distance_from_modulus_f32` | `modulus` | `float` |
+| `absolute_magnitude`, `absolute_magnitude_f32` | `rm_astroobs_absolute_magnitude`, `rm_astroobs_absolute_magnitude_f32` | `magnitude, distance_pc` | `float` |
+| `magnitude_per_pixel`, `magnitude_per_pixel_f32` | `rm_astroobs_magnitude_per_pixel`, `rm_astroobs_magnitude_per_pixel_f32` | `surface_brightness, pixel_area` | `float` |
+| `count_rate`, `count_rate_f32` | `rm_astroobs_count_rate`, `rm_astroobs_count_rate_f32` | `magnitude, zero_point` | `float` |
+| `magnitude_total`, `magnitude_total_f32` | `rm_astroobs_magnitude_total`, `rm_astroobs_magnitude_total_f32` | `magnitudes` | `float` |
+| `surface_brightness`, `surface_brightness_f32` | `rm_astroobs_surface_brightness`, `rm_astroobs_surface_brightness_f32` | `magnitude, pixel_area` | `float` |
+| `apparent_magnitude`, `apparent_magnitude_f32` | `rm_astroobs_apparent_magnitude`, `rm_astroobs_apparent_magnitude_f32` | `absolute, distance_pc` | `float` |
+| `magnitude_error_from_snr`, `magnitude_error_from_snr_f32` | `rm_astroobs_magnitude_error_from_snr`, `rm_astroobs_magnitude_error_from_snr_f32` | `snr` | `float` |
+| `plate_scale`, `plate_scale_f32` | `rm_astroobs_plate_scale`, `rm_astroobs_plate_scale_f32` | `focal_length` | `float` |
+| `angular_size`, `angular_size_f32` | `rm_astroobs_angular_size`, `rm_astroobs_angular_size_f32` | `size, focal_length` | `float` |
+| `size_from_angle`, `size_from_angle_f32` | `rm_astroobs_size_from_angle`, `rm_astroobs_size_from_angle_f32` | `angle, focal_length` | `float` |
+| `focal_plane_angle`, `focal_plane_angle_f32` | `rm_astroobs_focal_plane_angle`, `rm_astroobs_focal_plane_angle_f32` | `offset, focal_length` | `float` |
+| `focal_plane_offset`, `focal_plane_offset_f32` | `rm_astroobs_focal_plane_offset`, `rm_astroobs_focal_plane_offset_f32` | `angle, focal_length` | `float` |
+| `diffraction_limit`, `diffraction_limit_f32` | `rm_astroobs_diffraction_limit`, `rm_astroobs_diffraction_limit_f32` | `wavelength, aperture` | `float` |
+| `refraction_from_apparent`, `refraction_from_apparent_f32` | `rm_astroobs_refraction_from_apparent`, `rm_astroobs_refraction_from_apparent_f32` | `apparent_zenith, index` | `float` |
+| `refraction_from_true`, `refraction_from_true_f32` | `rm_astroobs_refraction_from_true`, `rm_astroobs_refraction_from_true_f32` | `true_zenith, index` | `float` |
+| `differential_refraction`, `differential_refraction_f32` | `rm_astroobs_differential_refraction`, `rm_astroobs_differential_refraction_f32` | `true_zenith, index_1, index_2` | `float` |
+| `refraction_tan_series`, `refraction_tan_series_f32` | `rm_astroobs_refraction_tan_series`, `rm_astroobs_refraction_tan_series_f32` | `apparent_zenith, a, b` | `float` |
+| `refraction_shell_from_apparent`, `refraction_shell_from_apparent_f32` | `rm_astroobs_refraction_shell_from_apparent`, `rm_astroobs_refraction_shell_from_apparent_f32` | `apparent_zenith, index, radius_ratio` | `float` |
+| `refraction_shell_from_true`, `refraction_shell_from_true_f32` | `rm_astroobs_refraction_shell_from_true`, `rm_astroobs_refraction_shell_from_true_f32` | `true_zenith, index, radius_ratio` | `float` |
+| `signal_to_noise`, `signal_to_noise_f32` | `rm_astroobs_signal_to_noise`, `rm_astroobs_signal_to_noise_f32` | `source_rate, sky_rate, dark_rate, read_noise, pixels, exposure` | `float` |
+| `exposure_time`, `exposure_time_f32` | `rm_astroobs_exposure_time`, `rm_astroobs_exposure_time_f32` | `snr, source_rate, sky_rate, dark_rate, read_noise, pixels` | `float` |
+| `limiting_source_rate`, `limiting_source_rate_f32` | `rm_astroobs_limiting_source_rate`, `rm_astroobs_limiting_source_rate_f32` | `snr, exposure, sky_rate, dark_rate, read_noise, pixels` | `float` |
+| `signal_to_noise_ccd`, `signal_to_noise_ccd_f32` | `rm_astroobs_signal_to_noise_ccd`, `rm_astroobs_signal_to_noise_ccd_f32` | `source_rate, sky_rate, dark_rate, read_noise, digitization_noise, pixels, sky_pixels, exposure` | `float` |
+| `exposure_time_ccd`, `exposure_time_ccd_f32` | `rm_astroobs_exposure_time_ccd`, `rm_astroobs_exposure_time_ccd_f32` | `snr, source_rate, sky_rate, dark_rate, read_noise, digitization_noise, pixels, sky_pixels` | `float` |
+| `limiting_source_rate_ccd`, `limiting_source_rate_ccd_f32` | `rm_astroobs_limiting_source_rate_ccd`, `rm_astroobs_limiting_source_rate_ccd_f32` | `snr, exposure, sky_rate, dark_rate, read_noise, digitization_noise, pixels, sky_pixels` | `float` |
+
+The remaining public names describe results and failures:
+
+| Python name | C equivalent | Meaning |
+|---|---|---|
+| `LineFit` | `rm_astroobs_line_fit`, `rm_astroobs_line_fit_f32` | Frozen dataclass with `slope: float` and `intercept: float`; magnitude = intercept + slope * airmass. |
+| `Kind` | `rm_astroobs_error_kind` | IntEnum: OK=0, INVALID_INPUT=1, NO_VALUE=2, NULL_POINTER=3, PANIC=4, UNKNOWN_ERROR=5. |
+| `AstroObsError` | Nonzero C status and `rm_astroobs_error_detail` | Base class of native-call errors. |
+| `InvalidInputError` | Kind 1 | Also a `ValueError`; an input violates its domain. |
+| `NoValueError` | Kind 2 | Also an `ArithmeticError`; valid inputs have no finite result. |
+| `NullPointerError` | Kind 3 | A required C pointer was null. |
+| `PanicError` | Kind 4 | The C boundary caught an unwinding panic. |
+| `UnknownError` | Other nonzero kinds | Unrecognized native status. |
+| `LibraryNotFoundError` | No C call | An `OSError` raised when the selected shared library file is absent. |
+
+Every `AstroObsError` copies the detail of its own call and has these fields:
+
+| Field | Python type | Meaning |
+|---|---|---|
+| status | int | Full C status code; zero means success and is never raised. |
+| kind | int | Low-byte kind, from `rm_astroobs_error_kind`. |
+| kind_name | str | ASCII kind name, from `rm_astroobs_error_kind_name`. |
+| name | str | Core input name from C `field`; empty when absent. |
+| reason | str | Native error reason, decoded as UTF-8. |
+| position | int or None | Zero-based C argument position encoded in status, when present. |
+| expected, found, index | int or None | Numeric details, present only when the corresponding C `set` bit is set. |
+| expected_value, found_value | float or None | Floating details, present only when their C `set` bits are set. |
+
+Argument binding can also raise Python `TypeError`, for example for a missing
+required argument. See [C error details](c-api.md) for status and detail layout.
+
+## Threads
+
+The C library has no state between calls. Each Python call creates its own
+output storage and detail struct. ctypes.CDLL releases the Python interpreter
+lock during native calls, so threads can execute those calls concurrently.
+Do not mutate a caller-owned input sequence while another thread copies it.
+
+`python/tests/test_threads.py::test_threads_equal_serial_bits_and_errors` uses
+`ThreadPoolExecutor(max_workers=8)` to run every R-line argument set four times,
+in both precisions. It compares each value bit for bit with a serial run and
+compares each error class, status, and name. The test must finish within 20 seconds.
+
+## Equal bits
+
+The binding adds no floating-point formulas. Its results equal the Rust core
+bits at the chosen precision, including signed zero. An f32 result is widened
+exactly to Python float; it need not equal the corresponding f64 calculation.
+`python/tests/test_replay.py` checks every native fixture outcome, including
+both `LineFit` fields and error statuses and input names.
+
+To reproduce the replay and example tests without regenerating fixtures:
+
+```sh
+mkdir -p target/python
+nice -n 10 cargo run --offline --locked -j 2 --quiet -p ricemath-astro-obs-wasm --example fixture_results > target/python/fixture_results.tsv
+PYTHONPATH=python RICEMATH_ASTRO_OBS_RESULTS="$PWD/target/python/fixture_results.tsv" python3 -m pytest -q python/tests
+ruff check --config tools/lint/ruff.toml python
+ruff format --config tools/lint/ruff.toml --check python
+```
+
+## Example
+
+Run [python/examples/example.py](../python/examples/example.py) with the setup
+command above. It calls spherical and exponential airmass, refraction, Langley
+fit, AB magnitude, exposure time, f32 airmass, and an invalid radius ratio.
+The example imports only `sys` and the package and writes with `sys.stdout.write`.
+`python/tests/test_example.py` runs it in a subprocess, compares its output with
+this block, and compares this block with the C example in [docs/c-api.md](c-api.md).
+The same test checks the required guide sections and every `__all__` table name.
+
+<!-- expected output of python/examples/example.py -->
+```text
+airmass_spherical: 2.74777954748
+airmass_exponential: 2.73630915593
+refraction_from_apparent: 0.000160073629317
+langley_fit: slope 0.15 intercept 10
+ab_magnitude: -6.56222822304e-05
+exposure_time: 6.90733519652
+airmass_spherical_f32: 2.74778
+error: code 513 kind 1 invalid_input position 1 (radius_ratio)
+```
