@@ -11,3 +11,4 @@ The full gate reached Go lint, then staticcheck could not write its default cach
 Gate rerun passed staticcheck and golangci-lint with the cache redirected into target. Go race tests and remaining language binding checks are running.
 Suggested commit subject: test(python): replay 4467 fixture rows; pytest 1.42 s.
 Go race tests passed; the gate is building the configured cross-platform Go targets. Python replay remains complete and validated.
+The gate is still compiling the configured Go cross targets; no new failure has appeared.
