@@ -26,7 +26,7 @@ for my $lane (qw(f64 f32)) {
 }
 
 # Given each R line, when replayed through the public subs, then status, bits and field are equal.
-my @differences = grep { defined } map { compare_row($_) } @{$rows};
+my @differences = grep {defined} map { compare_row($_) } @{$rows};
 note "replayed $count lines, ", scalar @differences, ' differences';
 note $_ for @differences[ 0 .. ( $#differences < 9 ? $#differences : 9 ) ];
 is( scalar @differences, 0, 'every row has equal status, bits and detail field' );
