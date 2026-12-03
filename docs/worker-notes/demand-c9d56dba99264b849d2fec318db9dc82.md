@@ -6,3 +6,4 @@ Added exact shell boundaries, geometric error reasons, and private tail/extensio
 Focused shell/error and Chapman helper tests pass; checking exact analytic normalization to distinguish convergence-stop mutations.
 Analytic normalization is not bit-exact even in the original quadrature; measuring mutation effects before choosing a defensible test.
 Two convergence mutations change unit-integral rounding beyond two epsilons; testing the remaining threshold mutation against generated oracle rounding.
+The initial mutation run confirmed the five Chapman arithmetic survivors; stopped it to start validation of the completed regressions within the session budget.
