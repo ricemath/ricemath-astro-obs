@@ -12,3 +12,4 @@ The gate stopped because staticcheck tried writing its cache outside the writabl
 The rerun has reached Go lint again with a writable cache; all preceding checks remain green. No code changes were required after focused tests.
 - 2026-12-03T16:28:35Z launcher: no commit for 60 s; 270 s elapsed. Files changed so far: docs/worker-notes/demand-8babe80815e14619bb58fa78db0b36ae.md, go/docs_test.go, go/internal/fixture/fixture.go, go/snr_test.go.
 Full Go lint passed with zero issues. The gate is running race tests, benchmarks, and the remaining cross-language replay checks.
+Go race tests and cgo tests passed after the C library build, as did benchmarks. Cross-platform Go builds are still running; the earlier link failure is resolved.
