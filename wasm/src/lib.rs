@@ -17,6 +17,7 @@ pub const MAX_VALUES: usize = 16_777_216;
 
 /// Names of the functions. The index is the function number: the C export lines of the C library
 /// first, then the functions that have no C export, in module order.
+#[rustfmt::skip]
 pub const FUNCTION_NAMES: [&CStr; 53] = [
     c"airmass_plane_parallel", c"airmass_spherical", c"airmass_exponential",
     c"refraction_from_apparent", c"refraction_from_true", c"differential_refraction",
@@ -60,7 +61,10 @@ impl Lane for f64 {
 }
 
 impl Lane for f32 {
-    #[expect(clippy::cast_possible_truncation, reason = "the f32 form rounds each argument")]
+    #[expect(
+        clippy::cast_possible_truncation,
+        reason = "the f32 form rounds each argument"
+    )]
     fn from_f64(x: f64) -> Self {
         x as f32
     }
@@ -73,7 +77,9 @@ fn scalar<T: Lane, const N: usize>(
     names: &[&str],
     f: impl FnOnce([T; N]) -> Result<T, Error>,
 ) -> Result<(), Fault> {
-    let a: [f64; N] = args.try_into().map_err(|_| Fault::BadCall("wrong argument count"))?;
+    let a: [f64; N] = args
+        .try_into()
+        .map_err(|_| Fault::BadCall("wrong argument count"))?;
     let value = f(a.map(T::from_f64)).map_err(|e| Fault::Core(fault_of(&e, names)))?;
     out.push(value.to_f64());
     Ok(())
@@ -84,16 +90,26 @@ fn langley<T: Lane>(args: &[f64], out: &mut Vec<f64>) -> Result<(), Fault> {
     let bad = Fault::BadCall("wrong argument count");
     let (&len, rest) = args.split_first().ok_or(bad)?;
     // The length is a whole number in the f64 list; a fraction or a negative value is rejected.
-    #[expect(clippy::cast_possible_truncation, clippy::cast_sign_loss, reason = "checked below")]
+    #[expect(
+        clippy::cast_possible_truncation,
+        clippy::cast_sign_loss,
+        reason = "checked below"
+    )]
     let n = len as usize;
     #[expect(clippy::cast_precision_loss, reason = "n is below the list limit")]
-    if n as f64 != len || n > rest.len() {
+    if (n as f64).to_bits() != len.to_bits() || n > rest.len() {
         return Err(bad);
     }
     let (x, y) = rest.split_at(n);
     let x: Vec<T> = x.iter().copied().map(T::from_f64).collect();
     let y: Vec<T> = y.iter().copied().map(T::from_f64).collect();
-    let names = ["airmass", "airmass_len", "magnitude", "magnitude_len", "out"];
+    let names = [
+        "airmass",
+        "airmass_len",
+        "magnitude",
+        "magnitude_len",
+        "out",
+    ];
     let line = extinction::langley_fit(&x, &y).map_err(|e| Fault::Core(fault_of(&e, &names)))?;
     out.extend([line.slope.to_f64(), line.intercept.to_f64()]);
     Ok(())
@@ -109,6 +125,7 @@ fn langley<T: Lane>(args: &[f64], out: &mut Vec<f64>) -> Result<(), Fault> {
 ///
 /// `Fault::BadCall` for a wrong count, an unknown number or a list above [`MAX_VALUES`];
 /// `Fault::Core` for a core error.
+#[rustfmt::skip]
 pub fn call<T: Lane>(function: u32, args: &[f64], out: &mut Vec<f64>) -> Result<(), Fault> {
     if args.len() > MAX_VALUES {
         return Err(Fault::BadCall("the argument list is too long"));
@@ -308,9 +325,24 @@ mod tests {
         bits!(12, extinction::transmission, 0.2, 2.0);
         bits!(13, extinction::extinction_from_optical_depth, 0.2);
         bits!(14, extinction::optical_depth_from_extinction, 0.3);
-        bits!(39, extinction::optical_depth_power_law, 0.2, 400.0, 550.0, 1.3);
+        bits!(
+            39,
+            extinction::optical_depth_power_law,
+            0.2,
+            400.0,
+            550.0,
+            1.3
+        );
         bits!(40, extinction::angstrom_exponent, 0.3, 400.0, 0.2, 550.0);
-        bits!(41, extinction::rayleigh_optical_depth, 0.1, 400.0, 550.0, 900.0, 1013.0);
+        bits!(
+            41,
+            extinction::rayleigh_optical_depth,
+            0.1,
+            400.0,
+            550.0,
+            900.0,
+            1013.0
+        );
         bits!(23, fluxdensity::ab_magnitude, 3631.0);
         bits!(24, fluxdensity::flux_density_from_ab, 20.0);
         bits!(25, fluxdensity::st_magnitude, 3.6e-9);
@@ -332,8 +364,14 @@ mod tests {
         assert_eq!(out.len(), 2);
         assert_eq!(out[0].to_bits(), want.slope.to_bits());
         assert_eq!(out[1].to_bits(), want.intercept.to_bits());
-        assert!(matches!(call::<f64>(38, &[4.0, 1.0], &mut out), Err(Fault::BadCall(_))));
-        assert!(matches!(call::<f64>(38, &[0.5, 1.0], &mut out), Err(Fault::BadCall(_))));
+        assert!(matches!(
+            call::<f64>(38, &[4.0, 1.0], &mut out),
+            Err(Fault::BadCall(_))
+        ));
+        assert!(matches!(
+            call::<f64>(38, &[0.5, 1.0], &mut out),
+            Err(Fault::BadCall(_))
+        ));
     }
 
     /// The code of the C export for a failing call equals the code of the module.
@@ -351,7 +389,8 @@ mod tests {
     fn core_errors_give_the_c_code_and_field() {
         let mut o = 0.0;
         // SAFETY: `o` is a valid local for one write; `detail` is null, which is allowed.
-        let code = unsafe { c::rm_astroobs_airmass_spherical(0.5, -1.0, &mut o, core::ptr::null_mut()) };
+        let code =
+            unsafe { c::rm_astroobs_airmass_spherical(0.5, -1.0, &mut o, core::ptr::null_mut()) };
         assert_eq!(code & 255, c::RM_ASTROOBS_INVALID_INPUT);
         core_code(1, &[0.5, -1.0], code);
         // SAFETY: as above.
@@ -361,12 +400,19 @@ mod tests {
         let code = unsafe { c::rm_astroobs_ab_magnitude(-1.0, &mut o, core::ptr::null_mut()) };
         core_code(23, &[-1.0], code);
         // SAFETY: as above.
-        let code = unsafe { c::rm_astroobs_zenith_distance(0.4, 3.0, 0.5, &mut o, core::ptr::null_mut()) };
+        let code =
+            unsafe { c::rm_astroobs_zenith_distance(0.4, 3.0, 0.5, &mut o, core::ptr::null_mut()) };
         core_code(7, &[0.4, 3.0, 0.5], code);
         let Err(Fault::Core(f)) = call::<f64>(1, &[0.5, -1.0], &mut Vec::new()) else {
             panic!("expected a core error");
         };
-        assert_eq!(f.detail().field[..12].iter().map(|b| b.to_ne_bytes()[0]).collect::<Vec<u8>>(), b"radius_ratio");
+        assert_eq!(
+            f.detail().field[..12]
+                .iter()
+                .map(|b| b.to_ne_bytes()[0])
+                .collect::<Vec<u8>>(),
+            b"radius_ratio"
+        );
     }
 
     #[test]
@@ -380,13 +426,19 @@ mod tests {
         assert_eq!(rm_astroobs_wasm_call(0), 0);
         assert_eq!(rm_astroobs_wasm_result_len(), 1);
         let mut out = Vec::new();
-        assert!(matches!(call::<f64>(0, &vec![0.0; MAX_VALUES + 1], &mut out), Err(Fault::BadCall(_))));
+        assert!(matches!(
+            call::<f64>(0, &vec![0.0; MAX_VALUES + 1], &mut out),
+            Err(Fault::BadCall(_))
+        ));
     }
 
     #[test]
     fn function_names_count_matches_the_c_exports() {
         let source = include_str!("../../capi/src/lib.rs");
-        let c_exports = source.lines().filter(|l| l.starts_with("scalar! {") || l.starts_with("fit! {")).count();
+        let c_exports = source
+            .lines()
+            .filter(|l| l.starts_with("scalar! {") || l.starts_with("fit! {"))
+            .count();
         assert_eq!(c_exports + 14, FUNCTION_NAMES.len());
         assert_eq!(c_exports, 39);
     }
