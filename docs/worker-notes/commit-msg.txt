@@ -1,0 +1,7 @@
+ASTROOBS-PYTHON-1: C exports for five functions that had none
+
+Adds optical_depth_power_law, angstrom_exponent, rayleigh_optical_depth,
+zenith_distance_rate and parallactic_angle_rate (f64 and f32) after the
+existing exports of capi/, with the header, docs/c-api.md and smoke checks.
+
+Co-Authored-By: Claude Sonnet 5.5 <noreply@anthropic.com>
