@@ -194,7 +194,7 @@ fn height<T: Float>(s: T, ray: &Ray<T>) -> T {
 
 #[cfg(test)]
 mod tests {
-    use super::{Ray, extend_side, integrand, tail_ratio};
+    use super::{Ray, extend_side, integrand, quadrature, tail_ratio};
 
     #[test]
     fn tail_threshold_is_the_documented_decimal() {
@@ -213,4 +213,15 @@ mod tests {
         let sum = extend_side(0.0, 1, 1, 1.0, spacing, &ray);
         assert!(sum > 2.0 * first);
     }
+    #[test]
+    fn vertical_ray_quadrature_has_unit_integral() {
+        // Given a vertical ray, its density is exp(-s), whose integral is exactly one.
+        // When the quadrature is used directly, then it retains that normalization.
+        for r in [0.0_f64, 0.5, 1.0, 2.0, 4.0, 16.0, 758.0] {
+            let ray = Ray { r, c: 1.0, sin_factor: 0.0 };
+            let got = quadrature(&ray);
+            assert_eq!(got.to_bits(), 1.0_f64.to_bits(), "r={r}, got={got}");
+        }
+    }
+
 }
