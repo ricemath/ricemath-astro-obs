@@ -7,3 +7,5 @@ Errcheck with check-blank enabled reproduced exactly three failures. The documen
 Strict errcheck now reports zero issues and the main Go package tests pass. The initial all-package run could not link cgo because the C static library has not been built; the gate builds it before Go checks.
 The gate has passed fixture integrity, spec consistency, Rust formatting, clippy, and lint checks with zero baseline exceptions. Only the three named Go files and this required note have changed; gate validation continues.
 Workspace tests, C fixture replay, wasm native bit checks, doctests, and the generated validation report comparison have passed. The gate is now checking no_std and the remaining bindings.
+The gate passed no_std tests, microcontroller builds, C smoke checks, public C symbol checks, and documented C examples. Go build, vet, and formatting checks passed; full Go lint and race tests are next.
+The gate stopped because staticcheck tried writing its cache outside the writable sandbox. I will rerun with XDG_CACHE_HOME under /tmp; this changes only the command environment, not repository configuration.
