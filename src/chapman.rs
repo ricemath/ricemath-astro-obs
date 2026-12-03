@@ -191,3 +191,26 @@ fn height<T: Float>(s: T, ray: &Ray<T>) -> T {
     let root = (ray.r + s * ray.c).hypot(s * ray.sin_factor);
     s * (s + T::TWO * ray.r * ray.c) / (root + ray.r)
 }
+
+#[cfg(test)]
+mod tests {
+    use super::{Ray, extend_side, integrand, tail_ratio};
+
+    #[test]
+    fn tail_threshold_is_the_documented_decimal() {
+        // Given either supported precision, when the tail ratio is formed, then it is 1e-20.
+        assert_eq!(tail_ratio::<f64>().to_bits(), 1e-20_f64.to_bits());
+        assert_eq!(tail_ratio::<f32>().to_bits(), 1e-20_f32.to_bits());
+    }
+
+    #[test]
+    fn tiny_spacing_does_not_stop_after_the_first_term() {
+        // Given a tiny spacing and a positive integrand near u=0, when a side is extended,
+        // then multiple positive terms contribute even when the running sum is tiny.
+        let ray = Ray { r: 1.0_f64, c: 1.0, sin_factor: 0.0 };
+        let spacing = 1e-30_f64;
+        let first = spacing * integrand(spacing, &ray);
+        let sum = extend_side(0.0, 1, 1, 1.0, spacing, &ray);
+        assert!(sum > 2.0 * first);
+    }
+}
