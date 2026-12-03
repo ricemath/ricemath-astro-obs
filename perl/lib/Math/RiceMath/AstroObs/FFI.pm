@@ -7,17 +7,20 @@ use File::Spec ();
 use FFI::Platypus 2.00;
 use Math::RiceMath::AstroObs::Error;
 {
+    ## no critic (Modules::ProhibitMultiplePackages) -- C layouts remain internal to the loader.
     package Math::RiceMath::AstroObs::FFI::Detail;
     use FFI::Platypus::Record;
     record_layout_1(qw(sint32 code uint32 set uint64 expected uint64 found uint64 index
         double expected_value double found_value string(32) field string(128) reason));
 }
 {
+    ## no critic (Modules::ProhibitMultiplePackages) -- C layouts remain internal to the loader.
     package Math::RiceMath::AstroObs::FFI::Line64;
     use FFI::Platypus::Record;
     record_layout_1(qw(double slope double intercept));
 }
 {
+    ## no critic (Modules::ProhibitMultiplePackages) -- C layouts remain internal to the loader.
     package Math::RiceMath::AstroObs::FFI::Line32;
     use FFI::Platypus::Record;
     record_layout_1(qw(float slope float intercept));
@@ -45,11 +48,11 @@ sub instance {
     $ffi = $candidate;
     return $ffi;
 }
-sub bind {
+sub bind_function {
     my ($cname, $arity, $single, $fit) = @_;
     my $api = instance();
     my $type = $single ? 'float' : 'double';
-    my $record = $single ? 'Math::RiceMath::AstroObs::FFI::Line32'
+    my $result_class = $single ? 'Math::RiceMath::AstroObs::FFI::Line32'
                          : 'Math::RiceMath::AstroObs::FFI::Line64';
     my @inputs = $fit ? ($type . '[]', 'size_t', $type . '[]', 'size_t') : (($type) x $arity);
     my $out_type = $fit ? ($single ? 'line32' : 'line64') : "$type*";
@@ -62,7 +65,7 @@ sub bind {
             @args = map { ([@{$_}, (@{$_} ? () : (0))], scalar @{$_}) } @args;
         }
         my $detail = Math::RiceMath::AstroObs::FFI::Detail->new;
-        my $out = $fit ? $record->new : 0;
+        my $out = $fit ? $result_class->new : 0;
         my $status = $function->call(@args, ($fit ? $out : \$out), $detail);
         Math::RiceMath::AstroObs::Error->from_detail($detail)->throw if $status;
         return $fit ? {slope => $out->slope, intercept => $out->intercept} : $out;

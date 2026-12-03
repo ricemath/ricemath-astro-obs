@@ -38,7 +38,7 @@ for my $row (@functions) {
         my $public = $name . $suffix;
         push @EXPORT_OK, $public;
         *{qualify_to_ref($public, __PACKAGE__)} = sub {
-            $bound ||= Math::RiceMath::AstroObs::FFI::bind(
+            $bound ||= Math::RiceMath::AstroObs::FFI::bind_function(
                 $cname . $suffix, scalar @arguments, $suffix ne q{}, $name eq 'langley_fit');
             return $bound->(@_);
         };
