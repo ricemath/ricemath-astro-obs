@@ -50,8 +50,10 @@ def _make(name: str, params: list[str], lane: int) -> Callable[..., float | Line
     array = name == "langley_fit"
     kinds = Sequence[float] if array else float
     signature = inspect.Signature(
-        [inspect.Parameter(p, inspect.Parameter.POSITIONAL_OR_KEYWORD, annotation=kinds)
-         for p in params],
+        [
+            inspect.Parameter(p, inspect.Parameter.POSITIONAL_OR_KEYWORD, annotation=kinds)
+            for p in params
+        ],
         return_annotation=LineFit if array else float,
     )
 
@@ -61,8 +63,14 @@ def _make(name: str, params: list[str], lane: int) -> Callable[..., float | Line
         if array:
             arrays = [(scalar * len(v))(*v) for v in values]  # type: ignore[call-overload]
             out = line()
-            code = function(arrays[0], len(arrays[0]), arrays[1], len(arrays[1]),
-                            ctypes.byref(out), ctypes.byref(detail))
+            code = function(
+                arrays[0],
+                len(arrays[0]),
+                arrays[1],
+                len(arrays[1]),
+                ctypes.byref(out),
+                ctypes.byref(detail),
+            )
             check(code, detail)
             return LineFit(out.slope, out.intercept)
         out = scalar()
