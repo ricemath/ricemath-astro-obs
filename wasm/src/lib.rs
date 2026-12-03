@@ -426,6 +426,11 @@ mod tests {
         bits!(20, m::absolute_magnitude, 12.3, 123.4);
         bits!(21, m::magnitude_per_pixel, 21.3, 2.7);
         bits!(22, m::count_rate, 20.3, 25.7);
+    }
+
+    #[test]
+    fn magnitude_extensions_give_core_bits() {
+        use ricemath_astro_obs::magnitude as m;
         bits!(45, m::surface_brightness, 20.3, 2.7);
         bits!(46, m::apparent_magnitude, 5.3, 123.4);
         bits!(47, m::magnitude_error_from_snr, 12.3);
@@ -456,12 +461,12 @@ mod tests {
     #[test]
     fn refraction_gives_core_bits() {
         use ricemath_astro_obs::refraction as r;
-        bits!(3, r::refraction_from_apparent, 0.7, 1.000293);
-        bits!(4, r::refraction_from_true, 0.7, 1.000293);
-        bits!(5, r::differential_refraction, 0.7, 1.000293, 1.00031);
-        bits!(6, r::refraction_tan_series, 0.7, 0.0003, 0.000001);
-        bits!(48, r::refraction_shell_from_apparent, 0.7, 1.000293, 800.0);
-        bits!(49, r::refraction_shell_from_true, 0.7, 1.000293, 800.0);
+        bits!(3, r::refraction_from_apparent, 0.7, 1.000_293);
+        bits!(4, r::refraction_from_true, 0.7, 1.000_293);
+        bits!(5, r::differential_refraction, 0.7, 1.000_293, 1.00031);
+        bits!(6, r::refraction_tan_series, 0.7, 0.0003, 0.000_001);
+        bits!(48, r::refraction_shell_from_apparent, 0.7, 1.000_293, 800.0);
+        bits!(49, r::refraction_shell_from_true, 0.7, 1.000_293, 800.0);
     }
 
     #[test]
@@ -492,7 +497,7 @@ mod tests {
                 assert_eq!(run(function), code);
                 STATE.with(|cell| {
                     let state = cell.borrow();
-                    assert!(state.result.is_empty());
+                    assert_eq!(state.result.len(), 0);
                     assert_eq!(state.detail.code, code);
                     let actual: Vec<u8> = state.detail.field.iter().map(|b| b.to_ne_bytes()[0]).take_while(|b| *b != 0).collect();
                     assert_eq!(actual, field.as_bytes());
