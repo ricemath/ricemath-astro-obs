@@ -23,3 +23,4 @@ Gate stopped at Go staticcheck because its default cache is read-only. I will re
 Part 2 alone passed 135 tests in 0.41 seconds; its slowest test took 0.05 seconds. No noqa comments found. Gate rerun uses writable cache paths.
 The gate rerun continues with writable caches; no source change was needed for the cache failure.
 Go staticcheck and golangci-lint passed with writable caches; Go race tests passed. Cross builds and remaining language checks continue.
+Completed: tools/gate.sh exited 0 and ended GATE GREEN with writable build caches. Python: 276 passed in 0.55 seconds; C: 337 checks; WebAssembly: 4467 fixture rows matched bits. All requested bindings and stubs are present; no publish or git write was performed.
