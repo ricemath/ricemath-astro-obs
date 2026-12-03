@@ -133,6 +133,12 @@ See [the C API guide](docs/c-api.md) for build, link and call instructions.
 
 A pure Go port of every function is in `go/` (package `astroobs`, standard library only, `float32` and `float64`); see [docs/go.md](docs/go.md).
 
+## JavaScript and WebAssembly
+
+The 53 numbered calls are also built as a WebAssembly module with a small JavaScript wrapper for Node 22 and browsers.
+The module has no imports and is not published.
+See [docs/wasm.md](docs/wasm.md) for the build and a Node example.
+
 ## Citations and licence
 
 The specs ([airmass](spec/airmass.yaml), [Chapman](spec/chapman.yaml), [refraction](spec/refraction.yaml), [extinction](spec/extinction.yaml), [magnitude](spec/magnitude.yaml), [flux density](spec/fluxdensity.yaml), [SNR](spec/snr.yaml), [plate scale](spec/platescale.yaml), [horizon](spec/horizon.yaml)), the [provenance record](PROVENANCE.md) and [NOTICE](NOTICE) record these sources:
