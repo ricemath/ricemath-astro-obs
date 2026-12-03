@@ -6,3 +6,4 @@ Read the native stream and existing Python tests; the stream uses indexed functi
 Added replay decoding, function/lane coverage, exact outcome comparisons, and missing-variable validation. Initial lint found one compound assertion; split it and formatted the new test file.
 Python lint and format checks passed. Full Python tests ran with the generated native stream; checking explicit unset-variable failure before the full gate.
 All 4467 replay calls matched. Coverage initially also matched an unrelated C string; narrowed extraction to FUNCTION_NAMES. Unset-variable run failed as required with the variable named. Added checks that deliberately altered outcome bits, statuses, and fields are detected in both lanes.
+Focused validation passed: 283 Python tests in 1.42 seconds; all 4467 native rows replay with equal outcomes. The gate is passing Rust workspace and no_std checks so far.
