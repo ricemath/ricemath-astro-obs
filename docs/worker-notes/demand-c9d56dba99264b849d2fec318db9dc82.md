@@ -17,3 +17,4 @@ Waiting for gate and focused mutation validation; production changes remain conf
 Waiting for gate and focused mutation validation; production changes remain confined to the Chapman test module.
 Focused cargo-mutants reports 13 unviable variants and an unexpected bisection survivor; checking that survivor directly before trusting counts.
 Direct reproduction showed index 2 does not expose the bisection mutation; changed the test to the next representable index above vacuum and rechecking both versions.
+The bisection midpoint rounds downward at the smallest subnormals; now checking a tiny normal input where the half-gap remains representable.
