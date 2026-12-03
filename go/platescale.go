@@ -8,7 +8,7 @@ func PlateScale[T Float](focalLength T) (T, error) {
 	return opticsValue(checkPositive("focal_length", focalLength), func() T { return T(1) / focalLength })
 }
 
-// AngularSize returns 2 atan(size/(focalLength+focalLength)) radians for a centred length.
+// AngularSize returns 2 atan(size/(focalLength+focalLength)) radians for a centered length.
 // InvalidInputError checks finite nonnegative size, then finite positive focal_length in the same unit; NoValueError means a nonfinite result.
 func AngularSize[T Float](size T, focalLength T) (T, error) {
 	return opticsValue(firstInputError(checkClosed("size", size, T(0), largestFloat[T](), "must be nonnegative"), checkPositive("focal_length", focalLength)), func() T { return T(2) * atan(size/(focalLength+focalLength)) })
