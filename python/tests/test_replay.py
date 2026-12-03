@@ -1,0 +1,194 @@
+"""Replay every native fixture outcome through the Python package, with equal bits.
+
+The gate supplies RICEMATH_ASTRO_OBS_RESULTS. Arguments and results in that
+stream are f64 bit patterns; f32 results have already been widened to f64.
+The decoding and comparison helpers are also available to the thread tests.
+"""
+
+import os
+import re
+import struct
+from collections.abc import Callable
+from pathlib import Path
+from typing import NamedTuple
+
+import pytest
+import ricemath_astro_obs as package
+
+ENV = "RICEMATH_ASTRO_OBS_RESULTS"
+ROOT = Path(__file__).resolve().parents[2]
+
+# Native function-number order. Only the Langley list length is an integer;
+# pixels and sky_pixels are floating-point inputs in the core and the binding.
+_LAYOUT = (
+    ("airmass_plane_parallel", ()),
+    ("airmass_spherical", ()),
+    ("airmass_exponential", ()),
+    ("refraction_from_apparent", ()),
+    ("refraction_from_true", ()),
+    ("differential_refraction", ()),
+    ("refraction_tan_series", ()),
+    ("zenith_distance", ()),
+    ("parallactic_angle", ()),
+    ("hour_angle_at_zenith_distance", ()),
+    ("observed_magnitude", ()),
+    ("extra_atmospheric_magnitude", ()),
+    ("transmission", ()),
+    ("extinction_from_optical_depth", ()),
+    ("optical_depth_from_extinction", ()),
+    ("magnitude_from_flux_ratio", ()),
+    ("flux_ratio_from_magnitude", ()),
+    ("magnitude_sum", ()),
+    ("distance_modulus", ()),
+    ("distance_from_modulus", ()),
+    ("absolute_magnitude", ()),
+    ("magnitude_per_pixel", ()),
+    ("count_rate", ()),
+    ("ab_magnitude", ()),
+    ("flux_density_from_ab", ()),
+    ("st_magnitude", ()),
+    ("flux_density_from_st", ()),
+    ("flux_nu_from_lambda", ()),
+    ("flux_lambda_from_nu", ()),
+    ("plate_scale", ()),
+    ("angular_size", ()),
+    ("size_from_angle", ()),
+    ("focal_plane_angle", ()),
+    ("focal_plane_offset", ()),
+    ("diffraction_limit", ()),
+    ("signal_to_noise", ()),
+    ("exposure_time", ()),
+    ("limiting_source_rate", ()),
+    ("langley_fit", (0,)),
+    ("optical_depth_power_law", ()),
+    ("angstrom_exponent", ()),
+    ("rayleigh_optical_depth", ()),
+    ("zenith_distance_rate", ()),
+    ("parallactic_angle_rate", ()),
+    ("magnitude_total", ()),
+    ("surface_brightness", ()),
+    ("apparent_magnitude", ()),
+    ("magnitude_error_from_snr", ()),
+    ("refraction_shell_from_apparent", ()),
+    ("refraction_shell_from_true", ()),
+    ("signal_to_noise_ccd", ()),
+    ("exposure_time_ccd", ()),
+    ("limiting_source_rate_ccd", ()),
+)
+NAMES = tuple(name for name, _ in _LAYOUT)
+
+
+class Function(NamedTuple):
+    """Package functions for both lanes and integer positions in the wire arguments."""
+
+    f64: Callable[..., float | package.LineFit]
+    f32: Callable[..., float | package.LineFit]
+    integers: tuple[int, ...]
+
+
+FUNCTIONS = {
+    name: Function(getattr(package, name), getattr(package, name + "_f32"), integers)
+    for name, integers in _LAYOUT
+}
+
+
+class Row(NamedTuple):
+    """Decoded arguments and the expected native outcome of one fixture call."""
+
+    lane: str
+    name: str
+    case: str
+    args: tuple[float, ...]
+    bits: tuple[int, ...]
+    status: int
+    field: str
+
+
+def bits_of(value: float) -> int:
+    """Return the bits of a Python float, retaining the sign of zero."""
+    return int.from_bytes(struct.pack(">d", value), "big")
+
+
+def decode_line(line: str) -> Row:
+    """Decode one R line, rejecting malformed lanes, indices and hex patterns."""
+    tag, lane, number, case, args, results, status, field = line.split("\t")
+    assert tag == "R", line
+    assert lane in {"f64", "f32"}, line
+    index = int(number)
+    assert 0 <= index < len(NAMES), f"unknown function number: {number}"
+    arguments = (
+        ()
+        if args == "-"
+        else tuple(struct.unpack(">d", bytes.fromhex(h))[0] for h in args.split(","))
+    )
+    patterns = () if results == "-" else tuple(int(h, 16) for h in results.split(","))
+    assert results == "-" or all(re.fullmatch(r"[0-9a-f]{16}", h) for h in results.split(","))
+    return Row(lane, NAMES[index], case, arguments, patterns, int(status), field)
+
+
+def read_rows(path: Path | None = None) -> tuple[list[Row], int]:
+    """Read the native stream and its required END count; never skip missing input."""
+    if path is None:
+        value = os.environ.get(ENV)
+        assert value, f"{ENV} must name the Rust fixture_results.tsv file"
+        path = Path(value)
+    lines = path.read_text(encoding="utf-8").splitlines()
+    assert lines, "empty native result stream"
+    end = re.fullmatch(r"END (\d+)", lines[-1])
+    assert end, "native result stream must end with END <count>"
+    return [decode_line(line) for line in lines[:-1]], int(end[1])
+
+
+def compare_row(row: Row) -> str | None:
+    """Call one package function and return a difference, or None for equal outcomes."""
+    entry = FUNCTIONS[row.name]
+    args = list(row.args)
+    for position in entry.integers:
+        assert args[position].is_integer(), f"{row.case}: noninteger length"
+        args[position] = int(args[position])
+    if row.name == "langley_fit":
+        length = int(args[0])
+        arguments = (args[1 : 1 + length], args[1 + length :])
+    elif row.name == "magnitude_total":
+        arguments = (args,)
+    else:
+        arguments = tuple(args)
+    function = entry.f32 if row.lane == "f32" else entry.f64
+    try:
+        result = function(*arguments)
+    except package.AstroObsError as error:
+        got = (error.status, (), error.name or "-")
+    else:
+        values = (
+            (result.slope, result.intercept) if isinstance(result, package.LineFit) else (result,)
+        )
+        got = (0, tuple(bits_of(v) for v in values), "-")
+    want = (row.status, row.bits, row.field)
+    if got != want:
+        return f"{row.case} {row.lane} {row.name}: Python {got}, Rust {want}"
+    return None
+
+
+def test_fixture_rows_replay() -> None:
+    """Given native rows, when replayed, then all statuses, bits and fields match."""
+    rows, _ = read_rows()
+    differences = [difference for row in rows if (difference := compare_row(row)) is not None]
+    assert not differences, f"{len(differences)} differences:\n" + "\n".join(differences[:10])
+
+
+def test_every_function_covered() -> None:
+    """Given the stream, when counted, then every function and lane has rows and END agrees."""
+    rows, count = read_rows()
+    native_names = re.findall(r'c"(\w+)"', (ROOT / "wasm/src/lib.rs").read_text(encoding="utf-8"))
+    assert tuple(native_names) == NAMES, "replay table must match the native function registry"
+    assert len(rows) == count > 0, f"{len(rows)} R lines, END says {count}"
+    assert {(row.name, row.lane) for row in rows} == {
+        (name, lane) for name in FUNCTIONS for lane in ("f64", "f32")
+    }
+
+
+def test_missing_results_environment_fails(monkeypatch: pytest.MonkeyPatch) -> None:
+    """Given no results variable, when reading rows, then fail and name the variable."""
+    monkeypatch.delenv(ENV, raising=False)
+    with pytest.raises(AssertionError, match=ENV):
+        read_rows()
