@@ -152,6 +152,11 @@ LD_LIBRARY_PATH="$PWD/target/release${LD_LIBRARY_PATH:+:$LD_LIBRARY_PATH}" targe
 diff -u target/capi/example.expected target/capi/example-shared.actual
 
 export GOTOOLCHAIN=local GOPROXY=off GOWORK=off GOFLAGS=
+# A read-only home cache makes staticcheck, golangci-lint and go test exit 1. Keep the caches in the build tree.
+mkdir -p target/tool-cache/go-build target/tool-cache/golangci-lint target/tool-cache/xdg
+export GOCACHE="$PWD/target/tool-cache/go-build"
+export GOLANGCI_LINT_CACHE="$PWD/target/tool-cache/golangci-lint"
+GATE_XDG_CACHE_HOME="$PWD/target/tool-cache/xdg"
 
 step "Go: build, vet, standard library only (go/)"
 test ! -e go/go.sum
@@ -163,8 +168,8 @@ for tool in gofumpt goimports; do
   if [ -n "$out" ]; then printf '%s\n' "$out"; exit 1; fi
 done
 step "Go: staticcheck and golangci-lint"
-(cd go && staticcheck ./...)
-(cd go && golangci-lint run ./...)
+(cd go && XDG_CACHE_HOME="$GATE_XDG_CACHE_HOME" staticcheck ./...)
+(cd go && XDG_CACHE_HOME="$GATE_XDG_CACHE_HOME" golangci-lint run ./...)
 step "Go: tests with the race detector, benchmarks once"
 (cd go && CGO_ENABLED=1 go test -race -count=1 ./... && CGO_ENABLED=1 go test -run '^$' -bench . -benchtime 1x ./...)
 step "Go: cross builds linux/arm64 darwin/arm64 windows/amd64 js/wasm, big-endian linux/s390x"
