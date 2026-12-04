@@ -9,3 +9,4 @@ Why: owner standing rules require the gate to exit 0, and the owner authorized t
 Tried: `cargo test --offline --locked -j 2 -p ricemath-astro-obs --test lint_gate`. All 4 tests passed, including `javascript_gate_fails_when_node_is_missing`. The retained failure was `Command::new("bash")` with PATH cleared; the tree already uses `/bin/bash`. Rust target `x86_64-pc-windows-gnu` is installed. Next: node prerequisite tests, then full `tools/gate.sh`.
 - 2026-12-04T19:10:47Z launcher: no commit for 60 s; 91 s elapsed. Files changed so far: docs/worker-notes/demand-8ff30d00bbac4a94b7232c5aa3cf1673.md.
 - 2026-12-04T19:11:48Z launcher: no commit for 60 s; 151 s elapsed. Files changed so far: docs/worker-notes/demand-8ff30d00bbac4a94b7232c5aa3cf1673.md.
+- 2026-12-04T19:13:19Z launcher: no commit for 60 s; 243 s elapsed. Files changed so far: docs/worker-notes/demand-8ff30d00bbac4a94b7232c5aa3cf1673.md.
