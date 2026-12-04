@@ -7,27 +7,20 @@ function test_part1()
     %
     % Copyright (c) 2026 Kevin J. Rice
 end
-
 %!function row = rust_row(number, lane, want_ok)
 %!    lines = strsplit(fileread(getenv('RICEMATH_ASTRO_OBS_RESULTS')), "\n");
 %!    prefix = sprintf('R\t%s\t%d\t', lane, number);
-%!    row = {};
-%!    for k = 1:numel(lines)
-%!        if strncmp(lines{k}, prefix, numel(prefix))
-%!            fields = strsplit(lines{k}, "\t");
-%!            if (str2double(fields{7}) == 0) == want_ok
-%!                row = fields;
-%!                return;
-%!            end
+%!    for line = lines(strncmp(lines, prefix, numel(prefix)))
+%!        row = strsplit(line{1}, "\t");
+%!        if (str2double(row{7}) == 0) == want_ok
+%!            return;
 %!        end
 %!    end
 %!    error('no Rust row for function %d', number);
 %!endfunction
-
 %!function value = from_bits(hex)
 %!    value = typecast(uint32([hex2dec(hex(9:16)), hex2dec(hex(1:8))]), 'double');
 %!endfunction
-
 %!function args = row_args(row, lane)
 %!    parts = strsplit(row{5}, ',');
 %!    args = cell(1, numel(parts));
@@ -38,7 +31,6 @@ end
 %!        end
 %!    end
 %!endfunction
-
 %!function check_bits(name, number)
 %!    lanes = {'f64', 'f32'};
 %!    for k = 1:2
@@ -48,13 +40,11 @@ end
 %!        assert(typecast(double(got), 'uint32'), typecast(from_bits(row{6}), 'uint32'));
 %!    end
 %!endfunction
-
 %!test
 %! % Given three functions of different modules, when called, then the bits equal the Rust bits.
 %! check_bits('airmass_plane_parallel', 0);
 %! check_bits('observed_magnitude', 10);
 %! check_bits('signal_to_noise', 35);
-
 %!test
 %! % Given an array input, when called, then the shape is kept and a scalar is broadcast.
 %! out = ricemath.astroobs.airmass_plane_parallel(zeros(2, 3, 2));
@@ -62,7 +52,6 @@ end
 %! out = ricemath.astroobs.observed_magnitude(10 * ones(2, 3), 0.2, 1.5);
 %! assert(size(out), [2, 3]);
 %! assert(size(ricemath.astroobs.airmass_plane_parallel(zeros(0, 3))), [0, 3]);
-
 %!test
 %! % Given inputs of different sizes, when called, then ricemath:astroobs:size is thrown.
 %! try
@@ -71,7 +60,6 @@ end
 %! catch err
 %!     assert(err.identifier, 'ricemath:astroobs:size');
 %! end
-
 %!test
 %! % Given an invalid input from the Rust rows, when called, then its kind identifier is thrown.
 %! row = rust_row(0, 'f64', false);
@@ -84,13 +72,11 @@ end
 %! catch err
 %!     assert(err.identifier, id);
 %! end
-
 %!test
 %! % Given the crate manifest, when version is called, then the text equals its version.
 %! manifest = fileread(fullfile(pwd, 'Cargo.toml'));
 %! want = regexp(manifest, 'version\s*=\s*"([^"]+)"', 'tokens', 'once'){1};
 %! assert(ricemath.astroobs.version(), want);
-
 %!test
 %! % Given the generator list, when each name is looked up, then a wrapper exists.
 %! [status, listing] = system('python3 -I tools/matlab/gen_mex.py --list');

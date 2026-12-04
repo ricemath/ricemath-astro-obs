@@ -2,525 +2,216 @@
 #ifndef RICEMATH_ASTROOBS_MEX_TABLE_H
 #define RICEMATH_ASTROOBS_MEX_TABLE_H
 #include "ricemath_astroobs.h"
-#include <stddef.h>
-#include <stdint.h>
 typedef struct rm_mex_entry {
-    const char *name;
-    size_t nargs;
+    const char *name; size_t nargs;
     int32_t (*call_f64)(const double *, double *, rm_astroobs_error_detail *);
     int32_t (*call_f32)(const float *, float *, rm_astroobs_error_detail *);
 } rm_mex_entry;
 #define RM_MEX_MAX_ARGS 8
-static int32_t call_airmass_plane_parallel_f64(const double *a, double *out,
-                       rm_astroobs_error_detail *detail)
-{
-    return rm_astroobs_airmass_plane_parallel(a[0], out, detail);
-}
-static int32_t call_airmass_plane_parallel_f32(const float *a, float *out,
-                       rm_astroobs_error_detail *detail)
-{
-    return rm_astroobs_airmass_plane_parallel_f32(a[0], out, detail);
-}
-static int32_t call_airmass_spherical_f64(const double *a, double *out,
-                       rm_astroobs_error_detail *detail)
-{
-    return rm_astroobs_airmass_spherical(a[0], a[1], out, detail);
-}
-static int32_t call_airmass_spherical_f32(const float *a, float *out,
-                       rm_astroobs_error_detail *detail)
-{
-    return rm_astroobs_airmass_spherical_f32(a[0], a[1], out, detail);
-}
-static int32_t call_airmass_exponential_f64(const double *a, double *out,
-                       rm_astroobs_error_detail *detail)
-{
-    return rm_astroobs_airmass_exponential(a[0], a[1], out, detail);
-}
-static int32_t call_airmass_exponential_f32(const float *a, float *out,
-                       rm_astroobs_error_detail *detail)
-{
-    return rm_astroobs_airmass_exponential_f32(a[0], a[1], out, detail);
-}
-static int32_t call_refraction_from_apparent_f64(const double *a, double *out,
-                       rm_astroobs_error_detail *detail)
-{
-    return rm_astroobs_refraction_from_apparent(a[0], a[1], out, detail);
-}
-static int32_t call_refraction_from_apparent_f32(const float *a, float *out,
-                       rm_astroobs_error_detail *detail)
-{
-    return rm_astroobs_refraction_from_apparent_f32(a[0], a[1], out, detail);
-}
-static int32_t call_refraction_from_true_f64(const double *a, double *out,
-                       rm_astroobs_error_detail *detail)
-{
-    return rm_astroobs_refraction_from_true(a[0], a[1], out, detail);
-}
-static int32_t call_refraction_from_true_f32(const float *a, float *out,
-                       rm_astroobs_error_detail *detail)
-{
-    return rm_astroobs_refraction_from_true_f32(a[0], a[1], out, detail);
-}
-static int32_t call_differential_refraction_f64(const double *a, double *out,
-                       rm_astroobs_error_detail *detail)
-{
-    return rm_astroobs_differential_refraction(a[0], a[1], a[2], out, detail);
-}
-static int32_t call_differential_refraction_f32(const float *a, float *out,
-                       rm_astroobs_error_detail *detail)
-{
-    return rm_astroobs_differential_refraction_f32(a[0], a[1], a[2], out, detail);
-}
-static int32_t call_refraction_tan_series_f64(const double *a, double *out,
-                       rm_astroobs_error_detail *detail)
-{
-    return rm_astroobs_refraction_tan_series(a[0], a[1], a[2], out, detail);
-}
-static int32_t call_refraction_tan_series_f32(const float *a, float *out,
-                       rm_astroobs_error_detail *detail)
-{
-    return rm_astroobs_refraction_tan_series_f32(a[0], a[1], a[2], out, detail);
-}
-static int32_t call_zenith_distance_f64(const double *a, double *out,
-                       rm_astroobs_error_detail *detail)
-{
-    return rm_astroobs_zenith_distance(a[0], a[1], a[2], out, detail);
-}
-static int32_t call_zenith_distance_f32(const float *a, float *out,
-                       rm_astroobs_error_detail *detail)
-{
-    return rm_astroobs_zenith_distance_f32(a[0], a[1], a[2], out, detail);
-}
-static int32_t call_parallactic_angle_f64(const double *a, double *out,
-                       rm_astroobs_error_detail *detail)
-{
-    return rm_astroobs_parallactic_angle(a[0], a[1], a[2], out, detail);
-}
-static int32_t call_parallactic_angle_f32(const float *a, float *out,
-                       rm_astroobs_error_detail *detail)
-{
-    return rm_astroobs_parallactic_angle_f32(a[0], a[1], a[2], out, detail);
-}
-static int32_t call_hour_angle_at_zenith_distance_f64(const double *a, double *out,
-                       rm_astroobs_error_detail *detail)
-{
-    return rm_astroobs_hour_angle_at_zenith_distance(a[0], a[1], a[2], out, detail);
-}
-static int32_t call_hour_angle_at_zenith_distance_f32(const float *a, float *out,
-                       rm_astroobs_error_detail *detail)
-{
-    return rm_astroobs_hour_angle_at_zenith_distance_f32(a[0], a[1], a[2], out, detail);
-}
-static int32_t call_observed_magnitude_f64(const double *a, double *out,
-                       rm_astroobs_error_detail *detail)
-{
-    return rm_astroobs_observed_magnitude(a[0], a[1], a[2], out, detail);
-}
-static int32_t call_observed_magnitude_f32(const float *a, float *out,
-                       rm_astroobs_error_detail *detail)
-{
-    return rm_astroobs_observed_magnitude_f32(a[0], a[1], a[2], out, detail);
-}
-static int32_t call_extra_atmospheric_magnitude_f64(const double *a, double *out,
-                       rm_astroobs_error_detail *detail)
-{
-    return rm_astroobs_extra_atmospheric_magnitude(a[0], a[1], a[2], out, detail);
-}
-static int32_t call_extra_atmospheric_magnitude_f32(const float *a, float *out,
-                       rm_astroobs_error_detail *detail)
-{
-    return rm_astroobs_extra_atmospheric_magnitude_f32(a[0], a[1], a[2], out, detail);
-}
-static int32_t call_transmission_f64(const double *a, double *out,
-                       rm_astroobs_error_detail *detail)
-{
-    return rm_astroobs_transmission(a[0], a[1], out, detail);
-}
-static int32_t call_transmission_f32(const float *a, float *out,
-                       rm_astroobs_error_detail *detail)
-{
-    return rm_astroobs_transmission_f32(a[0], a[1], out, detail);
-}
-static int32_t call_extinction_from_optical_depth_f64(const double *a, double *out,
-                       rm_astroobs_error_detail *detail)
-{
-    return rm_astroobs_extinction_from_optical_depth(a[0], out, detail);
-}
-static int32_t call_extinction_from_optical_depth_f32(const float *a, float *out,
-                       rm_astroobs_error_detail *detail)
-{
-    return rm_astroobs_extinction_from_optical_depth_f32(a[0], out, detail);
-}
-static int32_t call_optical_depth_from_extinction_f64(const double *a, double *out,
-                       rm_astroobs_error_detail *detail)
-{
-    return rm_astroobs_optical_depth_from_extinction(a[0], out, detail);
-}
-static int32_t call_optical_depth_from_extinction_f32(const float *a, float *out,
-                       rm_astroobs_error_detail *detail)
-{
-    return rm_astroobs_optical_depth_from_extinction_f32(a[0], out, detail);
-}
-static int32_t call_magnitude_from_flux_ratio_f64(const double *a, double *out,
-                       rm_astroobs_error_detail *detail)
-{
-    return rm_astroobs_magnitude_from_flux_ratio(a[0], out, detail);
-}
-static int32_t call_magnitude_from_flux_ratio_f32(const float *a, float *out,
-                       rm_astroobs_error_detail *detail)
-{
-    return rm_astroobs_magnitude_from_flux_ratio_f32(a[0], out, detail);
-}
-static int32_t call_flux_ratio_from_magnitude_f64(const double *a, double *out,
-                       rm_astroobs_error_detail *detail)
-{
-    return rm_astroobs_flux_ratio_from_magnitude(a[0], out, detail);
-}
-static int32_t call_flux_ratio_from_magnitude_f32(const float *a, float *out,
-                       rm_astroobs_error_detail *detail)
-{
-    return rm_astroobs_flux_ratio_from_magnitude_f32(a[0], out, detail);
-}
-static int32_t call_magnitude_sum_f64(const double *a, double *out,
-                       rm_astroobs_error_detail *detail)
-{
-    return rm_astroobs_magnitude_sum(a[0], a[1], out, detail);
-}
-static int32_t call_magnitude_sum_f32(const float *a, float *out,
-                       rm_astroobs_error_detail *detail)
-{
-    return rm_astroobs_magnitude_sum_f32(a[0], a[1], out, detail);
-}
-static int32_t call_distance_modulus_f64(const double *a, double *out,
-                       rm_astroobs_error_detail *detail)
-{
-    return rm_astroobs_distance_modulus(a[0], out, detail);
-}
-static int32_t call_distance_modulus_f32(const float *a, float *out,
-                       rm_astroobs_error_detail *detail)
-{
-    return rm_astroobs_distance_modulus_f32(a[0], out, detail);
-}
-static int32_t call_distance_from_modulus_f64(const double *a, double *out,
-                       rm_astroobs_error_detail *detail)
-{
-    return rm_astroobs_distance_from_modulus(a[0], out, detail);
-}
-static int32_t call_distance_from_modulus_f32(const float *a, float *out,
-                       rm_astroobs_error_detail *detail)
-{
-    return rm_astroobs_distance_from_modulus_f32(a[0], out, detail);
-}
-static int32_t call_absolute_magnitude_f64(const double *a, double *out,
-                       rm_astroobs_error_detail *detail)
-{
-    return rm_astroobs_absolute_magnitude(a[0], a[1], out, detail);
-}
-static int32_t call_absolute_magnitude_f32(const float *a, float *out,
-                       rm_astroobs_error_detail *detail)
-{
-    return rm_astroobs_absolute_magnitude_f32(a[0], a[1], out, detail);
-}
-static int32_t call_magnitude_per_pixel_f64(const double *a, double *out,
-                       rm_astroobs_error_detail *detail)
-{
-    return rm_astroobs_magnitude_per_pixel(a[0], a[1], out, detail);
-}
-static int32_t call_magnitude_per_pixel_f32(const float *a, float *out,
-                       rm_astroobs_error_detail *detail)
-{
-    return rm_astroobs_magnitude_per_pixel_f32(a[0], a[1], out, detail);
-}
-static int32_t call_count_rate_f64(const double *a, double *out,
-                       rm_astroobs_error_detail *detail)
-{
-    return rm_astroobs_count_rate(a[0], a[1], out, detail);
-}
-static int32_t call_count_rate_f32(const float *a, float *out,
-                       rm_astroobs_error_detail *detail)
-{
-    return rm_astroobs_count_rate_f32(a[0], a[1], out, detail);
-}
-static int32_t call_ab_magnitude_f64(const double *a, double *out,
-                       rm_astroobs_error_detail *detail)
-{
-    return rm_astroobs_ab_magnitude(a[0], out, detail);
-}
-static int32_t call_ab_magnitude_f32(const float *a, float *out,
-                       rm_astroobs_error_detail *detail)
-{
-    return rm_astroobs_ab_magnitude_f32(a[0], out, detail);
-}
-static int32_t call_flux_density_from_ab_f64(const double *a, double *out,
-                       rm_astroobs_error_detail *detail)
-{
-    return rm_astroobs_flux_density_from_ab(a[0], out, detail);
-}
-static int32_t call_flux_density_from_ab_f32(const float *a, float *out,
-                       rm_astroobs_error_detail *detail)
-{
-    return rm_astroobs_flux_density_from_ab_f32(a[0], out, detail);
-}
-static int32_t call_st_magnitude_f64(const double *a, double *out,
-                       rm_astroobs_error_detail *detail)
-{
-    return rm_astroobs_st_magnitude(a[0], out, detail);
-}
-static int32_t call_st_magnitude_f32(const float *a, float *out,
-                       rm_astroobs_error_detail *detail)
-{
-    return rm_astroobs_st_magnitude_f32(a[0], out, detail);
-}
-static int32_t call_flux_density_from_st_f64(const double *a, double *out,
-                       rm_astroobs_error_detail *detail)
-{
-    return rm_astroobs_flux_density_from_st(a[0], out, detail);
-}
-static int32_t call_flux_density_from_st_f32(const float *a, float *out,
-                       rm_astroobs_error_detail *detail)
-{
-    return rm_astroobs_flux_density_from_st_f32(a[0], out, detail);
-}
-static int32_t call_flux_nu_from_lambda_f64(const double *a, double *out,
-                       rm_astroobs_error_detail *detail)
-{
-    return rm_astroobs_flux_nu_from_lambda(a[0], a[1], out, detail);
-}
-static int32_t call_flux_nu_from_lambda_f32(const float *a, float *out,
-                       rm_astroobs_error_detail *detail)
-{
-    return rm_astroobs_flux_nu_from_lambda_f32(a[0], a[1], out, detail);
-}
-static int32_t call_flux_lambda_from_nu_f64(const double *a, double *out,
-                       rm_astroobs_error_detail *detail)
-{
-    return rm_astroobs_flux_lambda_from_nu(a[0], a[1], out, detail);
-}
-static int32_t call_flux_lambda_from_nu_f32(const float *a, float *out,
-                       rm_astroobs_error_detail *detail)
-{
-    return rm_astroobs_flux_lambda_from_nu_f32(a[0], a[1], out, detail);
-}
-static int32_t call_plate_scale_f64(const double *a, double *out,
-                       rm_astroobs_error_detail *detail)
-{
-    return rm_astroobs_plate_scale(a[0], out, detail);
-}
-static int32_t call_plate_scale_f32(const float *a, float *out,
-                       rm_astroobs_error_detail *detail)
-{
-    return rm_astroobs_plate_scale_f32(a[0], out, detail);
-}
-static int32_t call_angular_size_f64(const double *a, double *out,
-                       rm_astroobs_error_detail *detail)
-{
-    return rm_astroobs_angular_size(a[0], a[1], out, detail);
-}
-static int32_t call_angular_size_f32(const float *a, float *out,
-                       rm_astroobs_error_detail *detail)
-{
-    return rm_astroobs_angular_size_f32(a[0], a[1], out, detail);
-}
-static int32_t call_size_from_angle_f64(const double *a, double *out,
-                       rm_astroobs_error_detail *detail)
-{
-    return rm_astroobs_size_from_angle(a[0], a[1], out, detail);
-}
-static int32_t call_size_from_angle_f32(const float *a, float *out,
-                       rm_astroobs_error_detail *detail)
-{
-    return rm_astroobs_size_from_angle_f32(a[0], a[1], out, detail);
-}
-static int32_t call_focal_plane_angle_f64(const double *a, double *out,
-                       rm_astroobs_error_detail *detail)
-{
-    return rm_astroobs_focal_plane_angle(a[0], a[1], out, detail);
-}
-static int32_t call_focal_plane_angle_f32(const float *a, float *out,
-                       rm_astroobs_error_detail *detail)
-{
-    return rm_astroobs_focal_plane_angle_f32(a[0], a[1], out, detail);
-}
-static int32_t call_focal_plane_offset_f64(const double *a, double *out,
-                       rm_astroobs_error_detail *detail)
-{
-    return rm_astroobs_focal_plane_offset(a[0], a[1], out, detail);
-}
-static int32_t call_focal_plane_offset_f32(const float *a, float *out,
-                       rm_astroobs_error_detail *detail)
-{
-    return rm_astroobs_focal_plane_offset_f32(a[0], a[1], out, detail);
-}
-static int32_t call_diffraction_limit_f64(const double *a, double *out,
-                       rm_astroobs_error_detail *detail)
-{
-    return rm_astroobs_diffraction_limit(a[0], a[1], out, detail);
-}
-static int32_t call_diffraction_limit_f32(const float *a, float *out,
-                       rm_astroobs_error_detail *detail)
-{
-    return rm_astroobs_diffraction_limit_f32(a[0], a[1], out, detail);
-}
-static int32_t call_signal_to_noise_f64(const double *a, double *out,
-                       rm_astroobs_error_detail *detail)
-{
-    return rm_astroobs_signal_to_noise(a[0], a[1], a[2], a[3], a[4], a[5], out, detail);
-}
-static int32_t call_signal_to_noise_f32(const float *a, float *out,
-                       rm_astroobs_error_detail *detail)
-{
-    return rm_astroobs_signal_to_noise_f32(a[0], a[1], a[2], a[3], a[4], a[5], out, detail);
-}
-static int32_t call_exposure_time_f64(const double *a, double *out,
-                       rm_astroobs_error_detail *detail)
-{
-    return rm_astroobs_exposure_time(a[0], a[1], a[2], a[3], a[4], a[5], out, detail);
-}
-static int32_t call_exposure_time_f32(const float *a, float *out,
-                       rm_astroobs_error_detail *detail)
-{
-    return rm_astroobs_exposure_time_f32(a[0], a[1], a[2], a[3], a[4], a[5], out, detail);
-}
-static int32_t call_limiting_source_rate_f64(const double *a, double *out,
-                       rm_astroobs_error_detail *detail)
-{
-    return rm_astroobs_limiting_source_rate(a[0], a[1], a[2], a[3], a[4], a[5], out, detail);
-}
-static int32_t call_limiting_source_rate_f32(const float *a, float *out,
-                       rm_astroobs_error_detail *detail)
-{
-    return rm_astroobs_limiting_source_rate_f32(a[0], a[1], a[2], a[3], a[4], a[5], out, detail);
-}
-static int32_t call_optical_depth_power_law_f64(const double *a, double *out,
-                       rm_astroobs_error_detail *detail)
-{
-    return rm_astroobs_optical_depth_power_law(a[0], a[1], a[2], a[3], out, detail);
-}
-static int32_t call_optical_depth_power_law_f32(const float *a, float *out,
-                       rm_astroobs_error_detail *detail)
-{
-    return rm_astroobs_optical_depth_power_law_f32(a[0], a[1], a[2], a[3], out, detail);
-}
-static int32_t call_angstrom_exponent_f64(const double *a, double *out,
-                       rm_astroobs_error_detail *detail)
-{
-    return rm_astroobs_angstrom_exponent(a[0], a[1], a[2], a[3], out, detail);
-}
-static int32_t call_angstrom_exponent_f32(const float *a, float *out,
-                       rm_astroobs_error_detail *detail)
-{
-    return rm_astroobs_angstrom_exponent_f32(a[0], a[1], a[2], a[3], out, detail);
-}
-static int32_t call_rayleigh_optical_depth_f64(const double *a, double *out,
-                       rm_astroobs_error_detail *detail)
-{
-    return rm_astroobs_rayleigh_optical_depth(a[0], a[1], a[2], a[3], a[4], out, detail);
-}
-static int32_t call_rayleigh_optical_depth_f32(const float *a, float *out,
-                       rm_astroobs_error_detail *detail)
-{
-    return rm_astroobs_rayleigh_optical_depth_f32(a[0], a[1], a[2], a[3], a[4], out, detail);
-}
-static int32_t call_zenith_distance_rate_f64(const double *a, double *out,
-                       rm_astroobs_error_detail *detail)
-{
-    return rm_astroobs_zenith_distance_rate(a[0], a[1], a[2], out, detail);
-}
-static int32_t call_zenith_distance_rate_f32(const float *a, float *out,
-                       rm_astroobs_error_detail *detail)
-{
-    return rm_astroobs_zenith_distance_rate_f32(a[0], a[1], a[2], out, detail);
-}
-static int32_t call_parallactic_angle_rate_f64(const double *a, double *out,
-                       rm_astroobs_error_detail *detail)
-{
-    return rm_astroobs_parallactic_angle_rate(a[0], a[1], a[2], out, detail);
-}
-static int32_t call_parallactic_angle_rate_f32(const float *a, float *out,
-                       rm_astroobs_error_detail *detail)
-{
-    return rm_astroobs_parallactic_angle_rate_f32(a[0], a[1], a[2], out, detail);
-}
-static int32_t call_surface_brightness_f64(const double *a, double *out,
-                       rm_astroobs_error_detail *detail)
-{
-    return rm_astroobs_surface_brightness(a[0], a[1], out, detail);
-}
-static int32_t call_surface_brightness_f32(const float *a, float *out,
-                       rm_astroobs_error_detail *detail)
-{
-    return rm_astroobs_surface_brightness_f32(a[0], a[1], out, detail);
-}
-static int32_t call_apparent_magnitude_f64(const double *a, double *out,
-                       rm_astroobs_error_detail *detail)
-{
-    return rm_astroobs_apparent_magnitude(a[0], a[1], out, detail);
-}
-static int32_t call_apparent_magnitude_f32(const float *a, float *out,
-                       rm_astroobs_error_detail *detail)
-{
-    return rm_astroobs_apparent_magnitude_f32(a[0], a[1], out, detail);
-}
-static int32_t call_magnitude_error_from_snr_f64(const double *a, double *out,
-                       rm_astroobs_error_detail *detail)
-{
-    return rm_astroobs_magnitude_error_from_snr(a[0], out, detail);
-}
-static int32_t call_magnitude_error_from_snr_f32(const float *a, float *out,
-                       rm_astroobs_error_detail *detail)
-{
-    return rm_astroobs_magnitude_error_from_snr_f32(a[0], out, detail);
-}
-static int32_t call_refraction_shell_from_apparent_f64(const double *a, double *out,
-                       rm_astroobs_error_detail *detail)
-{
-    return rm_astroobs_refraction_shell_from_apparent(a[0], a[1], a[2], out, detail);
-}
-static int32_t call_refraction_shell_from_apparent_f32(const float *a, float *out,
-                       rm_astroobs_error_detail *detail)
-{
-    return rm_astroobs_refraction_shell_from_apparent_f32(a[0], a[1], a[2], out, detail);
-}
-static int32_t call_refraction_shell_from_true_f64(const double *a, double *out,
-                       rm_astroobs_error_detail *detail)
-{
-    return rm_astroobs_refraction_shell_from_true(a[0], a[1], a[2], out, detail);
-}
-static int32_t call_refraction_shell_from_true_f32(const float *a, float *out,
-                       rm_astroobs_error_detail *detail)
-{
-    return rm_astroobs_refraction_shell_from_true_f32(a[0], a[1], a[2], out, detail);
-}
-static int32_t call_signal_to_noise_ccd_f64(const double *a, double *out,
-                       rm_astroobs_error_detail *detail)
-{
-    return rm_astroobs_signal_to_noise_ccd(a[0], a[1], a[2], a[3], a[4], a[5], a[6], a[7], out, detail);
-}
-static int32_t call_signal_to_noise_ccd_f32(const float *a, float *out,
-                       rm_astroobs_error_detail *detail)
-{
-    return rm_astroobs_signal_to_noise_ccd_f32(a[0], a[1], a[2], a[3], a[4], a[5], a[6], a[7], out, detail);
-}
-static int32_t call_exposure_time_ccd_f64(const double *a, double *out,
-                       rm_astroobs_error_detail *detail)
-{
-    return rm_astroobs_exposure_time_ccd(a[0], a[1], a[2], a[3], a[4], a[5], a[6], a[7], out, detail);
-}
-static int32_t call_exposure_time_ccd_f32(const float *a, float *out,
-                       rm_astroobs_error_detail *detail)
-{
-    return rm_astroobs_exposure_time_ccd_f32(a[0], a[1], a[2], a[3], a[4], a[5], a[6], a[7], out, detail);
-}
-static int32_t call_limiting_source_rate_ccd_f64(const double *a, double *out,
-                       rm_astroobs_error_detail *detail)
-{
-    return rm_astroobs_limiting_source_rate_ccd(a[0], a[1], a[2], a[3], a[4], a[5], a[6], a[7], out, detail);
-}
-static int32_t call_limiting_source_rate_ccd_f32(const float *a, float *out,
-                       rm_astroobs_error_detail *detail)
-{
-    return rm_astroobs_limiting_source_rate_ccd_f32(a[0], a[1], a[2], a[3], a[4], a[5], a[6], a[7], out, detail);
-}
+static int32_t call_airmass_plane_parallel_f64(const double *a, double *out, rm_astroobs_error_detail *detail)
+{ return rm_astroobs_airmass_plane_parallel(a[0], out, detail); }
+static int32_t call_airmass_plane_parallel_f32(const float *a, float *out, rm_astroobs_error_detail *detail)
+{ return rm_astroobs_airmass_plane_parallel_f32(a[0], out, detail); }
+static int32_t call_airmass_spherical_f64(const double *a, double *out, rm_astroobs_error_detail *detail)
+{ return rm_astroobs_airmass_spherical(a[0], a[1], out, detail); }
+static int32_t call_airmass_spherical_f32(const float *a, float *out, rm_astroobs_error_detail *detail)
+{ return rm_astroobs_airmass_spherical_f32(a[0], a[1], out, detail); }
+static int32_t call_airmass_exponential_f64(const double *a, double *out, rm_astroobs_error_detail *detail)
+{ return rm_astroobs_airmass_exponential(a[0], a[1], out, detail); }
+static int32_t call_airmass_exponential_f32(const float *a, float *out, rm_astroobs_error_detail *detail)
+{ return rm_astroobs_airmass_exponential_f32(a[0], a[1], out, detail); }
+static int32_t call_refraction_from_apparent_f64(const double *a, double *out, rm_astroobs_error_detail *detail)
+{ return rm_astroobs_refraction_from_apparent(a[0], a[1], out, detail); }
+static int32_t call_refraction_from_apparent_f32(const float *a, float *out, rm_astroobs_error_detail *detail)
+{ return rm_astroobs_refraction_from_apparent_f32(a[0], a[1], out, detail); }
+static int32_t call_refraction_from_true_f64(const double *a, double *out, rm_astroobs_error_detail *detail)
+{ return rm_astroobs_refraction_from_true(a[0], a[1], out, detail); }
+static int32_t call_refraction_from_true_f32(const float *a, float *out, rm_astroobs_error_detail *detail)
+{ return rm_astroobs_refraction_from_true_f32(a[0], a[1], out, detail); }
+static int32_t call_differential_refraction_f64(const double *a, double *out, rm_astroobs_error_detail *detail)
+{ return rm_astroobs_differential_refraction(a[0], a[1], a[2], out, detail); }
+static int32_t call_differential_refraction_f32(const float *a, float *out, rm_astroobs_error_detail *detail)
+{ return rm_astroobs_differential_refraction_f32(a[0], a[1], a[2], out, detail); }
+static int32_t call_refraction_tan_series_f64(const double *a, double *out, rm_astroobs_error_detail *detail)
+{ return rm_astroobs_refraction_tan_series(a[0], a[1], a[2], out, detail); }
+static int32_t call_refraction_tan_series_f32(const float *a, float *out, rm_astroobs_error_detail *detail)
+{ return rm_astroobs_refraction_tan_series_f32(a[0], a[1], a[2], out, detail); }
+static int32_t call_zenith_distance_f64(const double *a, double *out, rm_astroobs_error_detail *detail)
+{ return rm_astroobs_zenith_distance(a[0], a[1], a[2], out, detail); }
+static int32_t call_zenith_distance_f32(const float *a, float *out, rm_astroobs_error_detail *detail)
+{ return rm_astroobs_zenith_distance_f32(a[0], a[1], a[2], out, detail); }
+static int32_t call_parallactic_angle_f64(const double *a, double *out, rm_astroobs_error_detail *detail)
+{ return rm_astroobs_parallactic_angle(a[0], a[1], a[2], out, detail); }
+static int32_t call_parallactic_angle_f32(const float *a, float *out, rm_astroobs_error_detail *detail)
+{ return rm_astroobs_parallactic_angle_f32(a[0], a[1], a[2], out, detail); }
+static int32_t call_hour_angle_at_zenith_distance_f64(const double *a, double *out, rm_astroobs_error_detail *detail)
+{ return rm_astroobs_hour_angle_at_zenith_distance(a[0], a[1], a[2], out, detail); }
+static int32_t call_hour_angle_at_zenith_distance_f32(const float *a, float *out, rm_astroobs_error_detail *detail)
+{ return rm_astroobs_hour_angle_at_zenith_distance_f32(a[0], a[1], a[2], out, detail); }
+static int32_t call_observed_magnitude_f64(const double *a, double *out, rm_astroobs_error_detail *detail)
+{ return rm_astroobs_observed_magnitude(a[0], a[1], a[2], out, detail); }
+static int32_t call_observed_magnitude_f32(const float *a, float *out, rm_astroobs_error_detail *detail)
+{ return rm_astroobs_observed_magnitude_f32(a[0], a[1], a[2], out, detail); }
+static int32_t call_extra_atmospheric_magnitude_f64(const double *a, double *out, rm_astroobs_error_detail *detail)
+{ return rm_astroobs_extra_atmospheric_magnitude(a[0], a[1], a[2], out, detail); }
+static int32_t call_extra_atmospheric_magnitude_f32(const float *a, float *out, rm_astroobs_error_detail *detail)
+{ return rm_astroobs_extra_atmospheric_magnitude_f32(a[0], a[1], a[2], out, detail); }
+static int32_t call_transmission_f64(const double *a, double *out, rm_astroobs_error_detail *detail)
+{ return rm_astroobs_transmission(a[0], a[1], out, detail); }
+static int32_t call_transmission_f32(const float *a, float *out, rm_astroobs_error_detail *detail)
+{ return rm_astroobs_transmission_f32(a[0], a[1], out, detail); }
+static int32_t call_extinction_from_optical_depth_f64(const double *a, double *out, rm_astroobs_error_detail *detail)
+{ return rm_astroobs_extinction_from_optical_depth(a[0], out, detail); }
+static int32_t call_extinction_from_optical_depth_f32(const float *a, float *out, rm_astroobs_error_detail *detail)
+{ return rm_astroobs_extinction_from_optical_depth_f32(a[0], out, detail); }
+static int32_t call_optical_depth_from_extinction_f64(const double *a, double *out, rm_astroobs_error_detail *detail)
+{ return rm_astroobs_optical_depth_from_extinction(a[0], out, detail); }
+static int32_t call_optical_depth_from_extinction_f32(const float *a, float *out, rm_astroobs_error_detail *detail)
+{ return rm_astroobs_optical_depth_from_extinction_f32(a[0], out, detail); }
+static int32_t call_magnitude_from_flux_ratio_f64(const double *a, double *out, rm_astroobs_error_detail *detail)
+{ return rm_astroobs_magnitude_from_flux_ratio(a[0], out, detail); }
+static int32_t call_magnitude_from_flux_ratio_f32(const float *a, float *out, rm_astroobs_error_detail *detail)
+{ return rm_astroobs_magnitude_from_flux_ratio_f32(a[0], out, detail); }
+static int32_t call_flux_ratio_from_magnitude_f64(const double *a, double *out, rm_astroobs_error_detail *detail)
+{ return rm_astroobs_flux_ratio_from_magnitude(a[0], out, detail); }
+static int32_t call_flux_ratio_from_magnitude_f32(const float *a, float *out, rm_astroobs_error_detail *detail)
+{ return rm_astroobs_flux_ratio_from_magnitude_f32(a[0], out, detail); }
+static int32_t call_magnitude_sum_f64(const double *a, double *out, rm_astroobs_error_detail *detail)
+{ return rm_astroobs_magnitude_sum(a[0], a[1], out, detail); }
+static int32_t call_magnitude_sum_f32(const float *a, float *out, rm_astroobs_error_detail *detail)
+{ return rm_astroobs_magnitude_sum_f32(a[0], a[1], out, detail); }
+static int32_t call_distance_modulus_f64(const double *a, double *out, rm_astroobs_error_detail *detail)
+{ return rm_astroobs_distance_modulus(a[0], out, detail); }
+static int32_t call_distance_modulus_f32(const float *a, float *out, rm_astroobs_error_detail *detail)
+{ return rm_astroobs_distance_modulus_f32(a[0], out, detail); }
+static int32_t call_distance_from_modulus_f64(const double *a, double *out, rm_astroobs_error_detail *detail)
+{ return rm_astroobs_distance_from_modulus(a[0], out, detail); }
+static int32_t call_distance_from_modulus_f32(const float *a, float *out, rm_astroobs_error_detail *detail)
+{ return rm_astroobs_distance_from_modulus_f32(a[0], out, detail); }
+static int32_t call_absolute_magnitude_f64(const double *a, double *out, rm_astroobs_error_detail *detail)
+{ return rm_astroobs_absolute_magnitude(a[0], a[1], out, detail); }
+static int32_t call_absolute_magnitude_f32(const float *a, float *out, rm_astroobs_error_detail *detail)
+{ return rm_astroobs_absolute_magnitude_f32(a[0], a[1], out, detail); }
+static int32_t call_magnitude_per_pixel_f64(const double *a, double *out, rm_astroobs_error_detail *detail)
+{ return rm_astroobs_magnitude_per_pixel(a[0], a[1], out, detail); }
+static int32_t call_magnitude_per_pixel_f32(const float *a, float *out, rm_astroobs_error_detail *detail)
+{ return rm_astroobs_magnitude_per_pixel_f32(a[0], a[1], out, detail); }
+static int32_t call_count_rate_f64(const double *a, double *out, rm_astroobs_error_detail *detail)
+{ return rm_astroobs_count_rate(a[0], a[1], out, detail); }
+static int32_t call_count_rate_f32(const float *a, float *out, rm_astroobs_error_detail *detail)
+{ return rm_astroobs_count_rate_f32(a[0], a[1], out, detail); }
+static int32_t call_ab_magnitude_f64(const double *a, double *out, rm_astroobs_error_detail *detail)
+{ return rm_astroobs_ab_magnitude(a[0], out, detail); }
+static int32_t call_ab_magnitude_f32(const float *a, float *out, rm_astroobs_error_detail *detail)
+{ return rm_astroobs_ab_magnitude_f32(a[0], out, detail); }
+static int32_t call_flux_density_from_ab_f64(const double *a, double *out, rm_astroobs_error_detail *detail)
+{ return rm_astroobs_flux_density_from_ab(a[0], out, detail); }
+static int32_t call_flux_density_from_ab_f32(const float *a, float *out, rm_astroobs_error_detail *detail)
+{ return rm_astroobs_flux_density_from_ab_f32(a[0], out, detail); }
+static int32_t call_st_magnitude_f64(const double *a, double *out, rm_astroobs_error_detail *detail)
+{ return rm_astroobs_st_magnitude(a[0], out, detail); }
+static int32_t call_st_magnitude_f32(const float *a, float *out, rm_astroobs_error_detail *detail)
+{ return rm_astroobs_st_magnitude_f32(a[0], out, detail); }
+static int32_t call_flux_density_from_st_f64(const double *a, double *out, rm_astroobs_error_detail *detail)
+{ return rm_astroobs_flux_density_from_st(a[0], out, detail); }
+static int32_t call_flux_density_from_st_f32(const float *a, float *out, rm_astroobs_error_detail *detail)
+{ return rm_astroobs_flux_density_from_st_f32(a[0], out, detail); }
+static int32_t call_flux_nu_from_lambda_f64(const double *a, double *out, rm_astroobs_error_detail *detail)
+{ return rm_astroobs_flux_nu_from_lambda(a[0], a[1], out, detail); }
+static int32_t call_flux_nu_from_lambda_f32(const float *a, float *out, rm_astroobs_error_detail *detail)
+{ return rm_astroobs_flux_nu_from_lambda_f32(a[0], a[1], out, detail); }
+static int32_t call_flux_lambda_from_nu_f64(const double *a, double *out, rm_astroobs_error_detail *detail)
+{ return rm_astroobs_flux_lambda_from_nu(a[0], a[1], out, detail); }
+static int32_t call_flux_lambda_from_nu_f32(const float *a, float *out, rm_astroobs_error_detail *detail)
+{ return rm_astroobs_flux_lambda_from_nu_f32(a[0], a[1], out, detail); }
+static int32_t call_plate_scale_f64(const double *a, double *out, rm_astroobs_error_detail *detail)
+{ return rm_astroobs_plate_scale(a[0], out, detail); }
+static int32_t call_plate_scale_f32(const float *a, float *out, rm_astroobs_error_detail *detail)
+{ return rm_astroobs_plate_scale_f32(a[0], out, detail); }
+static int32_t call_angular_size_f64(const double *a, double *out, rm_astroobs_error_detail *detail)
+{ return rm_astroobs_angular_size(a[0], a[1], out, detail); }
+static int32_t call_angular_size_f32(const float *a, float *out, rm_astroobs_error_detail *detail)
+{ return rm_astroobs_angular_size_f32(a[0], a[1], out, detail); }
+static int32_t call_size_from_angle_f64(const double *a, double *out, rm_astroobs_error_detail *detail)
+{ return rm_astroobs_size_from_angle(a[0], a[1], out, detail); }
+static int32_t call_size_from_angle_f32(const float *a, float *out, rm_astroobs_error_detail *detail)
+{ return rm_astroobs_size_from_angle_f32(a[0], a[1], out, detail); }
+static int32_t call_focal_plane_angle_f64(const double *a, double *out, rm_astroobs_error_detail *detail)
+{ return rm_astroobs_focal_plane_angle(a[0], a[1], out, detail); }
+static int32_t call_focal_plane_angle_f32(const float *a, float *out, rm_astroobs_error_detail *detail)
+{ return rm_astroobs_focal_plane_angle_f32(a[0], a[1], out, detail); }
+static int32_t call_focal_plane_offset_f64(const double *a, double *out, rm_astroobs_error_detail *detail)
+{ return rm_astroobs_focal_plane_offset(a[0], a[1], out, detail); }
+static int32_t call_focal_plane_offset_f32(const float *a, float *out, rm_astroobs_error_detail *detail)
+{ return rm_astroobs_focal_plane_offset_f32(a[0], a[1], out, detail); }
+static int32_t call_diffraction_limit_f64(const double *a, double *out, rm_astroobs_error_detail *detail)
+{ return rm_astroobs_diffraction_limit(a[0], a[1], out, detail); }
+static int32_t call_diffraction_limit_f32(const float *a, float *out, rm_astroobs_error_detail *detail)
+{ return rm_astroobs_diffraction_limit_f32(a[0], a[1], out, detail); }
+static int32_t call_signal_to_noise_f64(const double *a, double *out, rm_astroobs_error_detail *detail)
+{ return rm_astroobs_signal_to_noise(a[0], a[1], a[2], a[3], a[4], a[5], out, detail); }
+static int32_t call_signal_to_noise_f32(const float *a, float *out, rm_astroobs_error_detail *detail)
+{ return rm_astroobs_signal_to_noise_f32(a[0], a[1], a[2], a[3], a[4], a[5], out, detail); }
+static int32_t call_exposure_time_f64(const double *a, double *out, rm_astroobs_error_detail *detail)
+{ return rm_astroobs_exposure_time(a[0], a[1], a[2], a[3], a[4], a[5], out, detail); }
+static int32_t call_exposure_time_f32(const float *a, float *out, rm_astroobs_error_detail *detail)
+{ return rm_astroobs_exposure_time_f32(a[0], a[1], a[2], a[3], a[4], a[5], out, detail); }
+static int32_t call_limiting_source_rate_f64(const double *a, double *out, rm_astroobs_error_detail *detail)
+{ return rm_astroobs_limiting_source_rate(a[0], a[1], a[2], a[3], a[4], a[5], out, detail); }
+static int32_t call_limiting_source_rate_f32(const float *a, float *out, rm_astroobs_error_detail *detail)
+{ return rm_astroobs_limiting_source_rate_f32(a[0], a[1], a[2], a[3], a[4], a[5], out, detail); }
+static int32_t call_optical_depth_power_law_f64(const double *a, double *out, rm_astroobs_error_detail *detail)
+{ return rm_astroobs_optical_depth_power_law(a[0], a[1], a[2], a[3], out, detail); }
+static int32_t call_optical_depth_power_law_f32(const float *a, float *out, rm_astroobs_error_detail *detail)
+{ return rm_astroobs_optical_depth_power_law_f32(a[0], a[1], a[2], a[3], out, detail); }
+static int32_t call_angstrom_exponent_f64(const double *a, double *out, rm_astroobs_error_detail *detail)
+{ return rm_astroobs_angstrom_exponent(a[0], a[1], a[2], a[3], out, detail); }
+static int32_t call_angstrom_exponent_f32(const float *a, float *out, rm_astroobs_error_detail *detail)
+{ return rm_astroobs_angstrom_exponent_f32(a[0], a[1], a[2], a[3], out, detail); }
+static int32_t call_rayleigh_optical_depth_f64(const double *a, double *out, rm_astroobs_error_detail *detail)
+{ return rm_astroobs_rayleigh_optical_depth(a[0], a[1], a[2], a[3], a[4], out, detail); }
+static int32_t call_rayleigh_optical_depth_f32(const float *a, float *out, rm_astroobs_error_detail *detail)
+{ return rm_astroobs_rayleigh_optical_depth_f32(a[0], a[1], a[2], a[3], a[4], out, detail); }
+static int32_t call_zenith_distance_rate_f64(const double *a, double *out, rm_astroobs_error_detail *detail)
+{ return rm_astroobs_zenith_distance_rate(a[0], a[1], a[2], out, detail); }
+static int32_t call_zenith_distance_rate_f32(const float *a, float *out, rm_astroobs_error_detail *detail)
+{ return rm_astroobs_zenith_distance_rate_f32(a[0], a[1], a[2], out, detail); }
+static int32_t call_parallactic_angle_rate_f64(const double *a, double *out, rm_astroobs_error_detail *detail)
+{ return rm_astroobs_parallactic_angle_rate(a[0], a[1], a[2], out, detail); }
+static int32_t call_parallactic_angle_rate_f32(const float *a, float *out, rm_astroobs_error_detail *detail)
+{ return rm_astroobs_parallactic_angle_rate_f32(a[0], a[1], a[2], out, detail); }
+static int32_t call_surface_brightness_f64(const double *a, double *out, rm_astroobs_error_detail *detail)
+{ return rm_astroobs_surface_brightness(a[0], a[1], out, detail); }
+static int32_t call_surface_brightness_f32(const float *a, float *out, rm_astroobs_error_detail *detail)
+{ return rm_astroobs_surface_brightness_f32(a[0], a[1], out, detail); }
+static int32_t call_apparent_magnitude_f64(const double *a, double *out, rm_astroobs_error_detail *detail)
+{ return rm_astroobs_apparent_magnitude(a[0], a[1], out, detail); }
+static int32_t call_apparent_magnitude_f32(const float *a, float *out, rm_astroobs_error_detail *detail)
+{ return rm_astroobs_apparent_magnitude_f32(a[0], a[1], out, detail); }
+static int32_t call_magnitude_error_from_snr_f64(const double *a, double *out, rm_astroobs_error_detail *detail)
+{ return rm_astroobs_magnitude_error_from_snr(a[0], out, detail); }
+static int32_t call_magnitude_error_from_snr_f32(const float *a, float *out, rm_astroobs_error_detail *detail)
+{ return rm_astroobs_magnitude_error_from_snr_f32(a[0], out, detail); }
+static int32_t call_refraction_shell_from_apparent_f64(const double *a, double *out, rm_astroobs_error_detail *detail)
+{ return rm_astroobs_refraction_shell_from_apparent(a[0], a[1], a[2], out, detail); }
+static int32_t call_refraction_shell_from_apparent_f32(const float *a, float *out, rm_astroobs_error_detail *detail)
+{ return rm_astroobs_refraction_shell_from_apparent_f32(a[0], a[1], a[2], out, detail); }
+static int32_t call_refraction_shell_from_true_f64(const double *a, double *out, rm_astroobs_error_detail *detail)
+{ return rm_astroobs_refraction_shell_from_true(a[0], a[1], a[2], out, detail); }
+static int32_t call_refraction_shell_from_true_f32(const float *a, float *out, rm_astroobs_error_detail *detail)
+{ return rm_astroobs_refraction_shell_from_true_f32(a[0], a[1], a[2], out, detail); }
+static int32_t call_signal_to_noise_ccd_f64(const double *a, double *out, rm_astroobs_error_detail *detail)
+{ return rm_astroobs_signal_to_noise_ccd(a[0], a[1], a[2], a[3], a[4], a[5], a[6], a[7], out, detail); }
+static int32_t call_signal_to_noise_ccd_f32(const float *a, float *out, rm_astroobs_error_detail *detail)
+{ return rm_astroobs_signal_to_noise_ccd_f32(a[0], a[1], a[2], a[3], a[4], a[5], a[6], a[7], out, detail); }
+static int32_t call_exposure_time_ccd_f64(const double *a, double *out, rm_astroobs_error_detail *detail)
+{ return rm_astroobs_exposure_time_ccd(a[0], a[1], a[2], a[3], a[4], a[5], a[6], a[7], out, detail); }
+static int32_t call_exposure_time_ccd_f32(const float *a, float *out, rm_astroobs_error_detail *detail)
+{ return rm_astroobs_exposure_time_ccd_f32(a[0], a[1], a[2], a[3], a[4], a[5], a[6], a[7], out, detail); }
+static int32_t call_limiting_source_rate_ccd_f64(const double *a, double *out, rm_astroobs_error_detail *detail)
+{ return rm_astroobs_limiting_source_rate_ccd(a[0], a[1], a[2], a[3], a[4], a[5], a[6], a[7], out, detail); }
+static int32_t call_limiting_source_rate_ccd_f32(const float *a, float *out, rm_astroobs_error_detail *detail)
+{ return rm_astroobs_limiting_source_rate_ccd_f32(a[0], a[1], a[2], a[3], a[4], a[5], a[6], a[7], out, detail); }
 static const rm_mex_entry rm_mex_table[] = {
     {"airmass_plane_parallel", 1, call_airmass_plane_parallel_f64, call_airmass_plane_parallel_f32},
     {"airmass_spherical", 2, call_airmass_spherical_f64, call_airmass_spherical_f32},
