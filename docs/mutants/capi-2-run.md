@@ -30,3 +30,9 @@ The full `tools/gate.sh` exited 0 and ended with `GATE GREEN` with
 `XDG_CACHE_HOME`, `GOCACHE`, and `GOLANGCI_LINT_CACHE` directed under `target/`
 to keep tool caches writable. Its optional microcontroller and WebAssembly
 checks were skipped because their Rust targets are not installed.
+
+The current checkout already contains this regression. Revalidation preserves the
+existing tests and production code. The focused command is
+`cargo test --offline --locked -j 2 -p ricemath-astro-obs-capi --test mutants_2_run`;
+all three tests passed, and the nested no_std test completed in 3.57 seconds
+including compilation.
