@@ -4,7 +4,8 @@ function out = plate_scale(focal_length)
     %   out = ricemath.astroobs.plate_scale(focal_length)
     %
     % Inputs: real double or single arrays; a scalar is broadcast and the shape of an
-    % array is kept. Names: focal_length. Units follow the C header: result in radians per length unit.
+    % array is kept. Units follow the C header; the result is in:
+    % radians per length unit.
     % Outputs: out has the shape of the inputs; single input gives single output.
     % Errors: a C status throws ricemath:astroobs:<kind name> with the detail text.
     %

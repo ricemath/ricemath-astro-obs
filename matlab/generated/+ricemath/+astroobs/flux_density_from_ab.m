@@ -4,7 +4,8 @@ function out = flux_density_from_ab(magnitude)
     %   out = ricemath.astroobs.flux_density_from_ab(magnitude)
     %
     % Inputs: real double or single arrays; a scalar is broadcast and the shape of an
-    % array is kept. Names: magnitude. Units follow the C header: result in Jy.
+    % array is kept. Units follow the C header; the result is in:
+    % Jy.
     % Outputs: out has the shape of the inputs; single input gives single output.
     % Errors: a C status throws ricemath:astroobs:<kind name> with the detail text.
     %

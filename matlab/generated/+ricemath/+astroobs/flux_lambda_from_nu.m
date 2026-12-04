@@ -4,7 +4,8 @@ function out = flux_lambda_from_nu(flux_density, wavelength)
     %   out = ricemath.astroobs.flux_lambda_from_nu(flux_density, wavelength)
     %
     % Inputs: real double or single arrays; a scalar is broadcast and the shape of an
-    % array is kept. Names: flux_density, wavelength. Units follow the C header: result in erg s^-1 cm^-2 A^-1 (input in Jy, wavelength in angstrom).
+    % array is kept. Units follow the C header; the result is in:
+    % erg s^-1 cm^-2 A^-1.
     % Outputs: out has the shape of the inputs; single input gives single output.
     % Errors: a C status throws ricemath:astroobs:<kind name> with the detail text.
     %

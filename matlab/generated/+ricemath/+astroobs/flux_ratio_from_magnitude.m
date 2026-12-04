@@ -4,7 +4,8 @@ function out = flux_ratio_from_magnitude(magnitude_difference)
     %   out = ricemath.astroobs.flux_ratio_from_magnitude(magnitude_difference)
     %
     % Inputs: real double or single arrays; a scalar is broadcast and the shape of an
-    % array is kept. Names: magnitude_difference. Units follow the C header: result in dimensionless.
+    % array is kept. Units follow the C header; the result is in:
+    % dimensionless.
     % Outputs: out has the shape of the inputs; single input gives single output.
     % Errors: a C status throws ricemath:astroobs:<kind name> with the detail text.
     %

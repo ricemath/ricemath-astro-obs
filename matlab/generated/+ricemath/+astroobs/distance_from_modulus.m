@@ -4,7 +4,8 @@ function out = distance_from_modulus(modulus)
     %   out = ricemath.astroobs.distance_from_modulus(modulus)
     %
     % Inputs: real double or single arrays; a scalar is broadcast and the shape of an
-    % array is kept. Names: modulus. Units follow the C header: result in parsecs.
+    % array is kept. Units follow the C header; the result is in:
+    % parsecs.
     % Outputs: out has the shape of the inputs; single input gives single output.
     % Errors: a C status throws ricemath:astroobs:<kind name> with the detail text.
     %
