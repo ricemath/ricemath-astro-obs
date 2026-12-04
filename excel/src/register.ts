@@ -1,14 +1,12 @@
 import { load } from "../../wasm/js/astro-obs.js";
 import { setEngine, setErrorFactory } from "./engine.ts";
 import * as functions from "./functions.ts";
-
 declare const Office: { onReady(callback: () => Promise<void>): void };
 declare const CustomFunctions: {
   associate(id: string, fn: unknown): void;
   Error: new (code: string, message: string) => Error;
   ErrorCode: { invalidNumber: string; notAvailable: string; invalidValue: string };
 };
-
 export const registrations = {
   AIRMASS_PLANE_PARALLEL: functions.airmass_plane_parallel,
   AIRMASS_SPHERICAL: functions.airmass_spherical,
@@ -64,7 +62,6 @@ export const registrations = {
   EXPOSURE_TIME_CCD: functions.exposure_time_ccd,
   LIMITING_SOURCE_RATE_CCD: functions.limiting_source_rate_ccd,
 };
-
 Office.onReady(async (): Promise<void> => {
   const response = await fetch(new URL("./ricemath_astro_obs_wasm.wasm", import.meta.url));
   if (!response.ok) throw new Error(`Cannot load AstroObs module: ${String(response.status)}`);
