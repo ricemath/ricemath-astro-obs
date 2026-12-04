@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import { spawnSync } from "node:child_process";
-import { cpSync, mkdtempSync, readFileSync, writeFileSync } from "node:fs";
+import { cpSync, existsSync, mkdtempSync, readFileSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import path from "node:path";
 import { test } from "node:test";
@@ -48,8 +48,8 @@ await test("Given invalid manifest variants, when checked, then validation fails
     ["functions.html", "missing.html"],
     ["</Version>", "</Broken>"],
     ["0.1.0.0", "0.2.0.0"],
-  ]) {
-    writeFileSync(file, original.replace(before!, after!));
+  ] as const) {
+    writeFileSync(file, original.replace(before, after));
     assert.notEqual(run(dir, "check-manifest").status, 0);
   }
 });
@@ -66,4 +66,27 @@ await test("Given the runtime map, when compared, then it binds exactly the meta
     data.functions.map((f): string => f.id).sort(),
   );
   for (const match of ids) assert.equal(match[1]?.toLowerCase(), match[2]);
+});
+
+await test("Given tsc, when built, then browser assets preserve relative imports", (): void => {
+  const out = mkdtempSync(path.join(tmpdir(), "astroobs-dist-"));
+  const result = run(root, "build", out);
+  assert.equal(result.status, 0, String(result.stderr));
+  for (const file of [
+    "excel/src/register.js",
+    "excel/src/functions.js",
+    "excel/src/engine.js",
+    "excel/src/functions.html",
+    "excel/generated/functions.json",
+    "excel/manifest.xml",
+    "wasm/js/astro-obs.js",
+  ])
+    assert.ok(existsSync(path.join(out, file)), file);
+  const wasm = "ricemath_astro_obs_wasm.wasm";
+  if (existsSync(path.join(root, "target/wasm", wasm))) {
+    assert.deepEqual(
+      readFileSync(path.join(out, "excel/src", wasm)),
+      readFileSync(path.join(root, "target/wasm", wasm)),
+    );
+  } else assert.match(String(result.stdout), /SKIPPED: wasm module is not built/);
 });
