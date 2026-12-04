@@ -1,4 +1,4 @@
-//! Regression checks for the optional JavaScript lint gate.
+//! Regression checks for the JavaScript lint gate.
 
 use std::process::Command;
 
@@ -6,29 +6,37 @@ fn javascript_gate(files: &str, node_status: &str) -> std::process::Output {
     let gate = include_str!("../tools/gate.sh");
     let (_, tail) = gate.split_once("step \"JavaScript lint v1\"").unwrap();
     let (javascript, _) = tail.split_once("step \"Python lint v1\"").unwrap();
-    let script = format!(
-        r#"set -euo pipefail
+    let script = if node_status == "missing" {
+        let helpers = gate
+            .split_once("fail() {")
+            .unwrap()
+            .1
+            .split_once("\nrequire_target()")
+            .unwrap()
+            .0;
+        format!("set -euo pipefail\nfail() {{{helpers}require_tool node\n")
+    } else {
+        format!(
+            r#"set -euo pipefail
 find() {{
   if [ "$1" != wasm/js ] && [ -n "$LINT_TEST_FILES" ]; then
     printf '%s\n' "$LINT_TEST_FILES"
   fi
 }}
-have() {{
-  if [ "$LINT_TEST_NODE_STATUS" = missing ]; then
-    echo "SKIPPED: $1 is not installed"
-    return 1
-  fi
-}}
 node() {{ return "$LINT_TEST_NODE_STATUS"; }}
 {javascript}
 "#
-    );
-    Command::new("bash")
+        )
+    };
+    let mut command = Command::new("bash");
+    command
         .args(["-c", &script])
         .env("LINT_TEST_FILES", files)
-        .env("LINT_TEST_NODE_STATUS", node_status)
-        .output()
-        .unwrap()
+        .env("LINT_TEST_NODE_STATUS", node_status);
+    if node_status == "missing" {
+        command.env("PATH", "/no-such-node-bin");
+    }
+    command.output().unwrap()
 }
 
 #[test]
@@ -44,15 +52,17 @@ fn javascript_gate_explains_when_no_files_exist() {
 }
 
 #[test]
-fn javascript_gate_skips_when_node_is_missing() {
-    // Given a source and no Node, when the step runs, then the gate continues with a reason.
+fn javascript_gate_fails_when_node_is_missing() {
+    // Given no Node, when the prerequisite check runs, then the gate fails before a build.
     let output = javascript_gate("tools/example.js", "missing");
-    assert!(output.status.success());
+    assert!(!output.status.success());
+    let stderr = String::from_utf8(output.stderr).unwrap();
     assert!(
-        String::from_utf8(output.stdout)
-            .unwrap()
-            .contains("SKIPPED: node is not installed")
+        stderr.contains("required tool node is not installed"),
+        "{stderr}"
     );
+    let combined = stderr + &String::from_utf8(output.stdout).unwrap();
+    assert!(!combined.contains("SKIPPED"));
 }
 
 #[test]
