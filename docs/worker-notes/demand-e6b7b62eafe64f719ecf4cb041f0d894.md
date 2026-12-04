@@ -8,3 +8,4 @@ The second sweep confirmed all three documented equivalents, one unviable, and n
 Workspace tests passed, including the new f32 test in 0.00s and the C API no_std regression suite; validation report checks passed. The gate is continuing with no_std and binding checks.
 Host no_std tests, rustdoc, embedded core/C builds, generated-header checks, and all 337 C smoke checks passed. The gate is building and checking Go bindings; no changes are needed so far.
 Go build, vet, formatting, staticcheck and golangci-lint passed; the race-test and benchmark step is still running. Both mutation sweeps are documented and no production files were edited.
+Go race tests and benchmarks passed; the gate is cross-building the Go targets. Validation remains green through all completed steps.
