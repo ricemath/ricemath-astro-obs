@@ -15,7 +15,14 @@ hour_angle_at_zenith_distance zenith_distance_rate parallactic_angle_rate
 magnitude_from_flux_ratio flux_ratio_from_magnitude magnitude_sum distance_modulus
  distance_from_modulus absolute_magnitude`.split(/\s+/);
 await test("all 25 new custom functions exist", (): void => {
+  assert.equal(required.length, 25);
   for (const name of required) assert.equal(typeof bound[name], "function", name);
+});
+await test("missing result fields decode as no values", (): void => {
+  assert.deepEqual(numbers("-"), []);
+  for (const value of [0, -0, Infinity, -Infinity, Number.MIN_VALUE]) {
+    assert.deepEqual(numbers(bits(value)).map(bits), [bits(value)]);
+  }
 });
 const source = process.env.RICEMATH_ASTRO_OBS_RESULTS;
 assert.ok(source, "RICEMATH_ASTRO_OBS_RESULTS must name the native results file");
