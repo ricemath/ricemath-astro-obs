@@ -1,7 +1,8 @@
-#include <stddef.h>
 #include <stdint.h>
 #include <string.h>
-#include <windows.h>
+#include <windows.h> // IWYU pragma: keep
+#include <minwindef.h>
+#include <libloaderapi.h>
 #include "xll_abi.h"
 #include "ricemath_astroobs.h"
 
@@ -21,8 +22,8 @@ static XLOPER12 *finish(int32_t status, double value) {
 #define CALL_2 a, b
 #define CALL_3 a, b, c
 #define UDF(fn, id, shape, help, args) \
-    XLL_EXPORT XLOPER12 *WINAPI xll_##fn(PARAM_##shape); \
-    XLL_EXPORT XLOPER12 *WINAPI xll_##fn(PARAM_##shape) { \
+    XLL_EXPORT XLOPER12 *__stdcall xll_##fn(PARAM_##shape); \
+    XLL_EXPORT XLOPER12 *__stdcall xll_##fn(PARAM_##shape) { \
         double value = 0; int32_t status = rm_astroobs_##fn(CALL_##shape, &value, NULL); \
         return finish(status, value); \
     }
@@ -30,7 +31,7 @@ static XLOPER12 *finish(int32_t status, double value) {
 #undef UDF
 
 static void text(XLOPER12 *operand, XCHAR buffer[256], const char *ascii) {
-    size_t length = 0;
+    uint64_t length = 0;
     while (length < 255 && ascii[length] != 0) { buffer[length + 1] = (unsigned char)ascii[length]; ++length; }
     buffer[0] = (XCHAR)length; operand->val.str = buffer; operand->xltype = xltypeStr;
 }
@@ -39,13 +40,13 @@ static int register_udf(XLOPER12 *module, const char *procedure, const char *typ
     XLOPER12 values[13] = {0}; XLOPER12 *args[13]; XCHAR strings[12][256] = {{0}};
     const char *fields[] = {procedure, type, name, arguments, "", "ricemath astroobs", "", "", help, help, help, help};
     args[0] = module;
-    for (size_t i = 0; i < 12; ++i) { text(&values[i + 1], strings[i], fields[i]); args[i + 1] = &values[i + 1]; }
+    for (uint64_t i = 0; i < 12; ++i) { text(&values[i + 1], strings[i], fields[i]); args[i + 1] = &values[i + 1]; }
     values[5].xltype = xltypeNum; values[5].val.num = 1;
     XLOPER12 registered = {0};
     int status = callback(xlfRegister, 10 + arity, args, &registered);
     return status == xlretSuccess && registered.xltype == xltypeNum;
 }
-XLL_EXPORT int WINAPI xlAutoOpen(void) {
+XLL_EXPORT int __stdcall xlAutoOpen(void) {
     HMODULE host = GetModuleHandleW(NULL);
     FARPROC address = host == NULL ? NULL : GetProcAddress(host, "MdCallBack12");
     if (address == NULL) { return 0; }
@@ -64,8 +65,8 @@ XLL_EXPORT int WINAPI xlAutoOpen(void) {
     if (callback(xlFree, 1, free_args, NULL) != xlretSuccess) { success = 0; }
     return success;
 }
-XLL_EXPORT int WINAPI xlAutoClose(void) { return 1; }
-XLL_EXPORT XLOPER12 *WINAPI xlAddInManagerInfo12(XLOPER12 *action) {
+XLL_EXPORT int __stdcall xlAutoClose(void) { return 1; }
+XLL_EXPORT XLOPER12 *__stdcall xlAddInManagerInfo12(XLOPER12 *action) {
     static _Thread_local XCHAR name[256];
     if (action != NULL && ((action->xltype == xltypeInt && action->val.integer == 1) ||
         (action->xltype == xltypeNum && action->val.num == 1))) {
