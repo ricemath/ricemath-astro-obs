@@ -47,7 +47,7 @@ for (const [name, first, second] of cases) {
       const invoke = bound[name] as (...args: unknown[]) => number;
       const excelArgs = name === "magnitude_total" ? [[args.slice(0, 2), args.slice(2)]] : args;
       const member = name.replace(/_([a-z])/g, (_, c: string): string => c.toUpperCase());
-      const api: Record<string, unknown> = wrapper.f64;
+      const api: Record<string, unknown> = { ...wrapper.f64 };
       const expected = api[member] as (...args: unknown[]) => number;
       assert.equal(
         bits(invoke(...excelArgs)),
