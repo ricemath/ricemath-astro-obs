@@ -200,8 +200,9 @@ The existing tests cover dispatch, errors, range shapes, all 53 registrations,
 metadata and manifest validation, the build layout, and f64 fixture replay with
 equal result bits. `excel/tests/docs.test.ts` runs the example, compares every
 output line with the block below, checks the source block and all function IDs,
-and checks the document sections. Its mutation check changes a displayed value
-in memory and requires a failure naming the document line.
+and checks the document sections. Its mutation checks change each displayed line
+in memory and require a failure naming that document line. Missing and extra
+output lines must also fail.
 
 ## Example
 
