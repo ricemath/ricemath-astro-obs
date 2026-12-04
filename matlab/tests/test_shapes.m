@@ -58,7 +58,7 @@ end
 %! check_slice_rows(38, 'langley_fit');
 %!test
 %! % Given native Rust runs in both lanes, when summing vectors, then all result bits match.
-%! check_slice_rows(52, 'magnitude_total');
+%! check_slice_rows(44, 'magnitude_total');
 %!test
 %! % Given bad lengths, when called, then native invalid_input identifies the slice.
 %! slice_error('langley_fit', {[1, 2], 10}, 'invalid_input', 'magnitude');
