@@ -77,7 +77,8 @@ static void coverage(void) {
     while (fgets(line, sizeof(line), header) != NULL) {
         if (sscanf(line, "int32_t rm_astroobs_%127[a-z_0-9](", name) != 1 ||
             strstr(name, "_f32") != NULL || strcmp(name, "error_kind") == 0) { continue; }
-        ++count; check(row_index(name) >= 0, name);
+        ++count; char exported[160]; (void)snprintf(exported, sizeof(exported), "rm_astroobs_%s", name);
+        check(row_index(name) >= 0, exported);
     }
     check(count == 53, "53 computing C exports"); check(fclose(header) == 0, "close C header");
 }
@@ -133,14 +134,19 @@ static XLOPER12 input_array(XLOPER12 *cells, const double *a, size_t length) {
     if (code == 0) { check(got->xltype == xltypeMulti && got->val.array.rows == 1 && got->val.array.columns == 2, #fn " shape"); \
         check(bits(got->val.array.lparray[0].val.num) == bits(expected.slope) && bits(got->val.array.lparray[1].val.num) == bits(expected.intercept), #fn " C bits"); } \
     return got;
-static const XLOPER12 *invoke(HMODULE module, const char *name, const double *a, size_t length) {
-    (void)length;
 #define UDF(fn, id, shape, help, args) \
-    if (strcmp(name, #fn) == 0) { FARPROC address = symbol(module, "xll_" #fn); \
+    static const XLOPER12 *invoke_##fn(HMODULE module, const double *a, size_t length) { \
+        (void)length; FARPROC address = symbol(module, "xll_" #fn); \
         if (address == NULL) { return NULL; } INVOKE_##shape(fn) }
 #include "udf_list.h"
 #undef UDF
-    return NULL;
+static const XLOPER12 *invoke(HMODULE module, const char *name, const double *a, size_t length) {
+    static const XLOPER12 *(*const calls[])(HMODULE, const double *, size_t) = {
+#define UDF(fn, id, shape, help, args) invoke_##fn,
+#include "udf_list.h"
+#undef UDF
+    };
+    int index = row_index(name); return index < 0 ? NULL : calls[index](module, a, length);
 }
 static int parse_values(char *field, double *values) {
     if (strcmp(field, "-") == 0) { return 0; }
