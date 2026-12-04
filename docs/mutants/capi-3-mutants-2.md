@@ -1,7 +1,7 @@
 Previously not caught: 3; killed by this row: 0; equivalent: 3.
 
 These mutations change test support, not the C library implementation. They are
- equivalent for the existing calls with the unchanged implementation; the two
+equivalent for the existing calls with the unchanged implementation; the two
 assertion deletions weaken the tests but cannot make a passing assertion fail.
 This classification does not claim that assertion helpers are equivalent on
 arbitrary invalid inputs, or that deleting assertions preserves their ability to
@@ -10,9 +10,9 @@ scope, so their private helpers are left unchanged.
 
 | Location | Mutation | Checkable reason |
 |---|---|---|
-| `capi/tests/mutants_2_run.rs:9`, `check_text` | Replace body with `()` | Every caller supplies the core error's field or reason copied by `Fault::detail` into zero-filled buffers, so both the original assertions and an empty body return normally. |
+| `capi/tests/mutants_2_run.rs:10`, `check_text` | Replace body with `()` | Every caller supplies the core error's field or reason copied by `Fault::detail` into zero-filled buffers, so both the original assertions and an empty body return normally. |
 | `capi/tests/mutants_2_run.rs:22`, `dirty_detail` | Delete `-` from `code: -1` | Every use passes the detail to `finish`, which overwrites the entire struct without reading it, so starting with code `1` or `-1` produces identical observable results. |
-| `capi/tests/mutants_2_run.rs:34`, `check_numbers` | Replace body with `()` | `finish` writes the returned code and `Fault::detail` zeros all numeric fields, so all existing calls satisfy the assertions and removing them leaves the suite passing. |
+| `capi/tests/mutants_2_run.rs:35`, `check_numbers` | Replace body with `()` | `finish` writes the returned code and `Fault::detail` zeros all numeric fields, so all existing calls satisfy the assertions and removing them leaves the suite passing. |
 
 `capi/tests/mutants_3_mutants_2.rs` tests this overwrite property through the
 exported API with both sentinel signs, at the included zero bound, the excluded

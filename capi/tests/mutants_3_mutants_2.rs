@@ -4,7 +4,8 @@ use ricemath_astro_obs::{Error, airmass};
 use ricemath_astro_obs_capi as c;
 
 #[test]
-fn either_sentinel_sign_is_replaced_on_success_and_errors() -> Result<(), Box<dyn core::error::Error>> {
+fn either_sentinel_sign_is_replaced_on_success_and_errors()
+-> Result<(), Box<dyn core::error::Error>> {
     // Given either sentinel sign, when an export runs, then every detail field is replaced.
     let bound = core::f64::consts::FRAC_PI_2;
     let Error::InvalidInput { name, reason } = airmass::airmass_plane_parallel(bound).unwrap_err()
@@ -12,10 +13,24 @@ fn either_sentinel_sign_is_replaced_on_success_and_errors() -> Result<(), Box<dy
         return Err("the core must reject the excluded zenith bound".into());
     };
     for sentinel in [-1, 1] {
-        for (zenith, null_out, expected_code, expected_field, expected_reason, expected_kind_name) in [
+        for (
+            zenith,
+            null_out,
+            expected_code,
+            expected_field,
+            expected_reason,
+            expected_kind_name,
+        ) in [
             (0.0, false, 0, "", "", c"ok"),
             (bound, false, 257, name, reason, c"invalid_input"),
-            (bound, true, 515, "out", "the pointer is null", c"null_pointer"),
+            (
+                bound,
+                true,
+                515,
+                "out",
+                "the pointer is null",
+                c"null_pointer",
+            ),
         ] {
             let mut detail = c::RmAstroobsErrorDetail {
                 code: sentinel,
@@ -35,9 +50,8 @@ fn either_sentinel_sign_is_replaced_on_success_and_errors() -> Result<(), Box<dy
                 &raw mut out
             };
             // SAFETY: output is null or writable; detail is a separate writable local.
-            let code = unsafe {
-                c::rm_astroobs_airmass_plane_parallel(zenith, output, &raw mut detail)
-            };
+            let code =
+                unsafe { c::rm_astroobs_airmass_plane_parallel(zenith, output, &raw mut detail) };
             assert_eq!(code, expected_code);
             assert_eq!(c::rm_astroobs_error_kind(code), expected_code & 255);
             // SAFETY: the exported name points to a static NUL-terminated string.
