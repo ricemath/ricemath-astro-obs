@@ -16,7 +16,7 @@ function archive = build_pkg(out_dir, mex_file)
                       'version\s*=\s*"([^"]+)"', 'tokens', 'once');
     assert(strcmp(version{1}, manifest{1}), 'package version differs from Cargo.toml');
     [status, listing] = system(sprintf('python3 -I "%s" --list', ...
-                                      fullfile(root, 'tools', 'matlab', 'gen_mex.py')));
+                                       fullfile(root, 'tools', 'matlab', 'gen_mex.py')));
     assert(status == 0, 'cannot list generated functions');
     mkdir(out_dir);
     stage = tempname(out_dir);
