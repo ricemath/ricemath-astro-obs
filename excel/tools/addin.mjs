@@ -1,22 +1,16 @@
-import {
-  copyFileSync,
-  existsSync,
-  mkdirSync,
-  readFileSync,
-  readdirSync,
-  writeFileSync,
-} from "node:fs";
+import * as fs from "node:fs";
 import { spawnSync } from "node:child_process";
 import path from "node:path";
 
 const root = path.resolve(import.meta.dirname, "../..");
-const read = (file) => readFileSync(path.join(root, file), "utf8");
+const read = (file) => fs.readFileSync(path.join(root, file), "utf8");
 const fail = (message) => {
   throw new Error(message);
 };
 function metadata() {
   const functions = [];
-  for (const file of readdirSync(path.join(root, "excel/src"))
+  for (const file of fs
+    .readdirSync(path.join(root, "excel/src"))
     .filter((f) => f.endsWith(".ts"))
     .sort()) {
     const source = read(`excel/src/${file}`);
@@ -59,7 +53,7 @@ function functionsJson(check) {
   const wanted = JSON.stringify(data, null, 2) + "\n";
   const file = "excel/generated/functions.json";
   if (check) {
-    const actual = existsSync(path.join(root, file)) ? read(file) : "";
+    const actual = fs.existsSync(path.join(root, file)) ? read(file) : "";
     const lines = wanted.split("\n");
     const old = actual.split("\n");
     const line = lines.findIndex((text, i) => text !== old[i]);
@@ -69,8 +63,8 @@ function functionsJson(check) {
       fail(`${id}: ${file} differs at line ${line < 0 ? lines.length : line + 1}`);
     }
   } else {
-    mkdirSync(path.join(root, "excel/generated"), { recursive: true });
-    writeFileSync(path.join(root, file), wanted);
+    fs.mkdirSync(path.join(root, "excel/generated"), { recursive: true });
+    fs.writeFileSync(path.join(root, file), wanted);
   }
 }
 // Accept the manifest's XML subset; reject declarations, malformed attributes and entities.
@@ -135,7 +129,7 @@ function checkManifest() {
       v.startsWith("https://localhost:3000/"),
     )) {
       const file = url.slice("https://localhost:3000/".length);
-      if (!assets[file] || !existsSync(path.join(root, assets[file])))
+      if (!assets[file] || !fs.existsSync(path.join(root, assets[file])))
         fail(`missing manifest file ${file}`);
     }
     if (
@@ -158,8 +152,8 @@ function build(out) {
   );
   if (result.error || result.status !== 0) fail("tsc failed");
   const copy = (source, target = source) => {
-    mkdirSync(path.dirname(path.join(dest, target)), { recursive: true });
-    copyFileSync(path.join(root, source), path.join(dest, target));
+    fs.mkdirSync(path.dirname(path.join(dest, target)), { recursive: true });
+    fs.copyFileSync(path.join(root, source), path.join(dest, target));
   };
   for (const file of [
     "wasm/js/astro-obs.js",
@@ -169,7 +163,7 @@ function build(out) {
   ])
     copy(file);
   const wasm = "target/wasm/ricemath_astro_obs_wasm.wasm";
-  if (existsSync(path.join(root, wasm))) copy(wasm, "excel/src/ricemath_astro_obs_wasm.wasm");
+  if (fs.existsSync(path.join(root, wasm))) copy(wasm, "excel/src/ricemath_astro_obs_wasm.wasm");
   else console.log("SKIPPED: wasm module is not built");
 }
 try {
