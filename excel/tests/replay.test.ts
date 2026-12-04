@@ -42,10 +42,9 @@ await test("every f64 member has exactly one documented custom function", async 
   );
   const { plate_scale: omitted, ...missing } = bound;
   assert.equal(typeof omitted, "function");
-  assert.throws(
-    (): void => coverage(missing, wrapper.functionNames),
-    /missing custom function: plate_scale/,
-  );
+  assert.throws((): void => {
+    coverage(missing, wrapper.functionNames);
+  }, /missing custom function: plate_scale/);
 });
 function invoke(name: string, args: number[]): number[] {
   if (name === "magnitude_total") {
