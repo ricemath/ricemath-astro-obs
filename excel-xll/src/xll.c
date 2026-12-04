@@ -1,6 +1,9 @@
 #include "xll_abi.h"
 #include "ricemath_astroobs.h"
+#include <stddef.h>
+#include <stdint.h>
 #include <string.h>
+#include <windows.h>
 
 static XllCallback callback;
 static _Thread_local XLOPER12 result;
@@ -33,7 +36,7 @@ static void text(XLOPER12 *operand, XCHAR buffer[256], const char *ascii) {
 }
 static int register_udf(XLOPER12 *module, const char *procedure, const char *type,
                         const char *name, const char *help, const char *arguments, int arity) {
-    XLOPER12 values[13] = {0}, *args[13]; XCHAR strings[12][256] = {{0}};
+    XLOPER12 values[13] = {0}; XLOPER12 *args[13]; XCHAR strings[12][256] = {{0}};
     const char *fields[] = {procedure, type, name, arguments, "", "ricemath astroobs", "", "", help, help, help, help};
     args[0] = module;
     for (size_t i = 0; i < 12; ++i) { text(&values[i + 1], strings[i], fields[i]); args[i + 1] = &values[i + 1]; }
@@ -46,7 +49,7 @@ XLL_EXPORT int WINAPI xlAutoOpen(void) {
     HMODULE host = GetModuleHandleW(NULL);
     FARPROC address = host == NULL ? NULL : GetProcAddress(host, "MdCallBack12");
     if (address == NULL) { return 0; }
-    memcpy(&callback, &address, sizeof(callback));
+    memcpy((void *)&callback, (const void *)&address, sizeof(callback));
     XLOPER12 module = {0};
     if (callback(xlGetName, 0, NULL, &module) != xlretSuccess) { return 0; }
     int success = 1;
