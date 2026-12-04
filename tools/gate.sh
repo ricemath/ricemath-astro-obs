@@ -62,6 +62,97 @@ if (existsSync(folder)) {
 if (invalid) process.exit(1);
 JS
 
+step "release files: CITATION.cff and .zenodo.json"
+python3 -I - <<'PY'
+import json
+import re
+import sys
+from pathlib import Path
+
+
+def fail(message):
+    print(f"gate: ERROR: {message}", file=sys.stderr)
+    sys.exit(1)
+
+
+def unquote(value):
+    value = value.strip()
+    if len(value) >= 2 and value[0] == value[-1] and value[0] in {'"', "'"}:
+        return value[1:-1]
+    return value
+
+
+def parse_citation(text):
+    top = {}
+    owner = {"orcid": [], "doi": [], "date-released": []}
+    owner_re = re.compile(r"^[ \t]*-?[ \t]*(orcid|doi|date-released):\s*(.*)$")
+    top_re = re.compile(r"^([A-Za-z0-9_-]+):\s*(.*)$")
+    for raw in text.splitlines():
+        if not raw.strip() or raw.lstrip().startswith("#"):
+            continue
+        owner_match = owner_re.match(raw)
+        if owner_match:
+            key = owner_match.group(1)
+            value = owner_match.group(2).strip()
+            owner[key].append(unquote(value) if value else "")
+        if raw[0] not in " \t":
+            top_match = top_re.match(raw)
+            if top_match:
+                key = top_match.group(1)
+                value = top_match.group(2).strip()
+                top[key] = unquote(value) if value else ""
+    return top, owner
+
+
+def require_empty(value, label):
+    if value != "":
+        fail(f"{label} must be empty")
+
+
+zenodo_path = Path(".zenodo.json")
+citation_path = Path("CITATION.cff")
+if not zenodo_path.is_file():
+    fail(".zenodo.json is missing")
+if not citation_path.is_file():
+    fail("CITATION.cff is missing")
+try:
+    zenodo = json.loads(zenodo_path.read_text(encoding="utf-8"))
+except json.JSONDecodeError as exc:
+    fail(f".zenodo.json is not JSON ({exc})")
+if not isinstance(zenodo, dict):
+    fail(".zenodo.json must be a JSON object")
+try:
+    citation_text = citation_path.read_text(encoding="utf-8")
+except OSError as exc:
+    fail(f"CITATION.cff cannot be read ({exc})")
+
+top, owner = parse_citation(citation_text)
+if top.get("cff-version") != "1.2.0":
+    fail("CITATION.cff cff-version must be 1.2.0")
+title = top.get("title") or ""
+if title == "":
+    fail("CITATION.cff title is missing")
+if top.get("license") != "MIT OR Apache-2.0":
+    fail('CITATION.cff license must be "MIT OR Apache-2.0"')
+for key in ("orcid", "doi", "date-released"):
+    for value in owner[key]:
+        if value != "":
+            fail(f'CITATION.cff {key} must be absent or ""')
+if zenodo.get("title") != title:
+    fail(".zenodo.json title must equal the CITATION.cff title")
+if zenodo.get("license") != "MIT OR Apache-2.0":
+    fail(".zenodo.json license must be MIT OR Apache-2.0")
+require_empty(zenodo.get("doi", ""), ".zenodo.json doi")
+require_empty(zenodo.get("publication_date", ""), ".zenodo.json publication_date")
+creators = zenodo.get("creators", [])
+if not isinstance(creators, list):
+    fail(".zenodo.json creators must be a list")
+for index, creator in enumerate(creators):
+    if not isinstance(creator, dict):
+        fail(f".zenodo.json creators[{index}] must be an object")
+    require_empty(creator.get("orcid", ""), f".zenodo.json creators[{index}].orcid")
+PY
+
 step "fixtures match tests/fixtures/MANIFEST (standard-library check)"
 python3 -I tools/check_fixtures.py
 
