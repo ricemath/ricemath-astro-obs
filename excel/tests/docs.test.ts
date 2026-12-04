@@ -47,13 +47,27 @@ await test("Given the document, when the example runs, then output matches each 
   compareOutput(document, result.stdout);
   assert.equal(await example(module), result.stdout);
   const expected = block(document, "text", marker);
-  const changed = document.replace(expected.text, expected.text.replace("1.139", "2.139"));
-  assert.notEqual(changed, document, "mutation must change an output value");
+  const lines = expected.text.trimEnd().split("\n");
+  for (const [index, line] of lines.entries()) {
+    const changed = document.replace(expected.text, expected.text.replace(line, `${line} changed`));
+    assert.throws(
+      (): void => {
+        compareOutput(changed, result.stdout);
+      },
+      new RegExp(`docs/excel.md line ${String(expected.line + index)}\\b`),
+    );
+  }
   assert.throws(
     (): void => {
-      compareOutput(changed, result.stdout);
+      compareOutput(document, result.stdout.split("\n").slice(1).join("\n"));
     },
-    new RegExp(`docs/excel.md line ${String(expected.line + 1)}`),
+    new RegExp(`docs/excel.md line ${String(expected.line)}\\b`),
+  );
+  assert.throws(
+    (): void => {
+      compareOutput(document, result.stdout + "extra line\n");
+    },
+    new RegExp(`docs/excel.md line ${String(expected.line + lines.length)}\\b`),
   );
 });
 
