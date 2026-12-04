@@ -1,4 +1,5 @@
 #include <stdint.h>
+#include <float.h>
 #include <stdio.h>
 #include <string.h>
 #include <windows.h> // IWYU pragma: keep
@@ -21,6 +22,11 @@ static const char *const names[] = {
 #undef UDF
 };
 static const char *const types[] = {"QB$", "QBB$", "QBB$", "QBBB$"};
+static const char *const procedures[] = {
+#define UDF(fn, id, shape, help, args) "xll_" #fn,
+#include "udf_list.h"
+#undef UDF
+};
 static void check(int condition, const char *message) {
     if (!condition) { ++failures; fprintf(stderr, "FAIL: %s\n", message); }
 }
@@ -48,6 +54,8 @@ XLL_EXPORT int __stdcall MdCallBack12(int function, int count, XLOPER12 **args, 
         if (text_equal(args[3], names[i])) {
             ++registrations[i];
             check(text_equal(args[2], types[i]), "thread-safe registration type");
+            check(count == 8 + (int)strlen(types[i]), "registration argument count");
+            check(text_equal(args[1], procedures[i]), "registered procedure");
             check(text_equal(args[6], "ricemath astroobs"), "category");
             check(args[9]->xltype == xltypeStr && args[9]->val.str[0] != 0, "function help");
             result->xltype = reject_registration ? xltypeErr : xltypeNum;
@@ -94,6 +102,17 @@ TEST_1(airmass_plane_parallel, 0.5, 0, 0, -1)
 TEST_2(airmass_spherical, 0.5, 758, 0, 0)
 TEST_2(airmass_exponential, 0.5, 758, 0, 0)
 TEST_3(observed_magnitude, 10, 0.15, 2, -1)
+static void test_manager(HMODULE module) {
+    typedef XLOPER12 *(__stdcall *Manager)(const XLOPER12 *);
+    Manager manager = NULL;
+    FARPROC address = symbol(module, "xlAddInManagerInfo12");
+    memcpy((void *)&manager, (const void *)&address, sizeof(manager));
+    if (manager == NULL) { return; }
+    XLOPER12 action = {0}; action.xltype = xltypeInt; action.val.integer = 1;
+    check(text_equal(manager(&action), "ricemath astroobs"), "manager name");
+    const XLOPER12 *error = manager(NULL);
+    check(error->xltype == xltypeErr && error->val.err == xlerrValue, "manager invalid action");
+}
 int main(int argc, char **argv) {
     if (argc < 2) { return 1; }
     WCHAR path[1024];
@@ -112,6 +131,7 @@ int main(int argc, char **argv) {
         test_airmass_spherical(module);
         test_airmass_exponential(module);
         test_observed_magnitude(module);
+        test_manager(module);
         reject_registration = 1; check(open() == 0, "registration error rejected");
         check(close() == 1, "xlAutoClose");
     }
