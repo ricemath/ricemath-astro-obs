@@ -1,0 +1,10 @@
+Name: ricemath-astroobs
+Version: 0.1.0
+Date: 2026-12-04
+Title: Observational Astronomy through the RiceMath C Library
+Author: Kevin J. Rice
+Maintainer: Kevin J. Rice
+Description: Airmass, refraction, extinction, magnitudes, CCD signal to noise,
+ and telescope geometry in double and single precision through a prebuilt MEX gateway.
+License: MIT OR Apache-2.0
+Depends: octave (>= 8.0.0)
