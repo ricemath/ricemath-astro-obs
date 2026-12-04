@@ -54,9 +54,11 @@ await test("four custom functions preserve the wrapper's f64 bits", (): void => 
 
 await test("invalid inputs become #NUM! and name the input", (): void => {
   assert.throws((): number => functions.airmass_plane_parallel(-1), /#NUM!.*zenith/);
+  assert.throws((): number => functions.airmass_plane_parallel(Math.PI / 2), /#NUM!.*zenith/);
   assert.throws((): number => functions.airmass_spherical(0, 0), /#NUM!.*radius_ratio/);
   assert.throws((): number => functions.airmass_exponential(0, Infinity), /#NUM!.*radius_ratio/);
   assert.throws((): number => functions.observed_magnitude(0, 0, -1), /#NUM!.*airmass/);
+  assert.throws((): number => functions.observed_magnitude(0, Number.MAX_VALUE, 2), /#NUM!/);
 });
 
 await test("error factory receives numeric and other wrapper failures; other exceptions pass", (): void => {
