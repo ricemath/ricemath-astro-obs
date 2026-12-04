@@ -20,19 +20,32 @@ assert.ok(wasm, "RICEMATH_ASTRO_OBS_WASM must name the wasm module");
 const wrapper = await load(await readFile(wasm));
 setEngine(wrapper);
 setErrorFactory((code: string, message: string): Error => new Error(`${code}: ${message}`));
-const camel = (name: string): string => name.replace(/_([a-z])/g, (_, c: string): string => c.toUpperCase());
+const camel = (name: string): string =>
+  name.replace(/_([a-z])/g, (_, c: string): string => c.toUpperCase());
 function coverage(bindings: Record<string, unknown>, names: readonly string[]): void {
-  for (const name of names) assert.equal(typeof bindings[name], "function", `missing custom function: ${name}`);
+  for (const name of names)
+    assert.equal(typeof bindings[name], "function", `missing custom function: ${name}`);
 }
 await test("every f64 member has exactly one documented custom function", async (): Promise<void> => {
   coverage(bound, wrapper.functionNames);
-  assert.deepEqual(Object.keys(wrapper.f64).filter((name): boolean => name !== "call").sort(), wrapper.functionNames.map(camel).sort());
+  assert.deepEqual(
+    Object.keys(wrapper.f64)
+      .filter((name): boolean => name !== "call")
+      .sort(),
+    wrapper.functionNames.map(camel).sort(),
+  );
   const text = await readFile(new URL("../src/functions.ts", import.meta.url), "utf8");
   const ids = [...text.matchAll(/@customfunction\s+(\w+)/g)].map((match): string => match[1] ?? "");
-  assert.deepEqual(ids.sort(), wrapper.functionNames.map((name): string => name.toUpperCase()).sort());
+  assert.deepEqual(
+    ids.sort(),
+    wrapper.functionNames.map((name): string => name.toUpperCase()).sort(),
+  );
   const { plate_scale: omitted, ...missing } = bound;
   assert.equal(typeof omitted, "function");
-  assert.throws((): void => coverage(missing, wrapper.functionNames), /missing custom function: plate_scale/);
+  assert.throws(
+    (): void => coverage(missing, wrapper.functionNames),
+    /missing custom function: plate_scale/,
+  );
 });
 function invoke(name: string, args: number[]): number[] {
   if (name === "magnitude_total") {
