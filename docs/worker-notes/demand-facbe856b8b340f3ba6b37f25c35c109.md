@@ -7,3 +7,4 @@ Initial mutation sweep reproduced all three MISSED entries (plus one unviable, n
 Final mutation sweep reproduced the same three documented MISSED entries, one unviable and no timeouts (exit 2). Focused clippy passed. The full project gate is running offline with writable tool caches under target/; no production file was edited.
 The gate passed fixture/spec checks, formatting, Rust clippy and language lint steps; workspace test compilation is in progress. Both mutation sweeps and the focused test have completed; next verify the full gate result.
 The full gate remains active; no additional code changes are needed. Waiting for workspace and binding validation to finish before recording the final result.
+- 2026-12-04T12:23:11Z launcher: no commit for 61 s; 303 s elapsed. Files changed so far: capi/tests/mutants_3_mutants_2.rs, docs/mutants/capi-3-mutants-2.md, docs/worker-notes/demand-facbe856b8b340f3ba6b37f25c35c109.md.
