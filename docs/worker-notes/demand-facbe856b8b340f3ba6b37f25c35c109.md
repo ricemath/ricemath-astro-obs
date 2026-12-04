@@ -9,3 +9,5 @@ The gate passed fixture/spec checks, formatting, Rust clippy and language lint s
 The full gate remains active; no additional code changes are needed. Waiting for workspace and binding validation to finish before recording the final result.
 - 2026-12-04T12:23:11Z launcher: no commit for 61 s; 303 s elapsed. Files changed so far: capi/tests/mutants_3_mutants_2.rs, docs/mutants/capi-3-mutants-2.md, docs/worker-notes/demand-facbe856b8b340f3ba6b37f25c35c109.md.
 Workspace tests, no_std checks, documentation, generated C header/symbol checks, and C smoke tests passed. The gate is validating the remaining bindings; optional embedded target checks are skipped because the target is not installed.
+Go tests and benchmarks passed; the full gate advanced to cross builds. The implementation and report are unchanged while the required gate completes.
+Cross builds completed and the gate advanced through Perl syntax checks to Perl lint. All completed validation remains green; waiting for the final binding checks.
