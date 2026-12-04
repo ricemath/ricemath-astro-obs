@@ -10,3 +10,4 @@ Wine works inside bwrap with a writable temporary runtime directory. Real harnes
 Real harness passes the generated guide. Mutation checks reject changed, missing and extra example lines with first-line diagnostics, plus a missing registered function. Original guide restored after each run.
 Missing-guide negative case also fails explicitly. Guide restored. Testing a shared source-include macro so intentional C composition retains the existing single lint exception; no lint configuration changed.
 All negative checks pass and clang-tidy retains one exception. Full gate rerun uses target-local caches after a sandbox-only Go cache failure. Launcher snapshots changed HEAD during verification, so README needs comparison with the original task base.
+Gate now passes Go lint and race tests; cross builds are running. Document and mutation harness checks passed under Wine. Reviewing README snapshot ancestry because launcher commits are changing HEAD during the run.
