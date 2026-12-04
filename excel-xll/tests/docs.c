@@ -23,7 +23,7 @@ static void example_lines(HMODULE module, char output[4][256]) {
     }
     for (size_t i = 0; i < 4; ++i) { puts(output[i]); }
 }
-static void compare_example(FILE *document, char expected[4][256], unsigned *line_number) {
+static void compare_example(FILE *document, const char *const expected[4], unsigned *line_number) {
     char line[2048];
     for (size_t i = 0; i < 6; ++i) {
         ++*line_number;
@@ -43,6 +43,7 @@ static void compare_example(FILE *document, char expected[4][256], unsigned *lin
 static void test_docs(HMODULE module) {
     char expected[4][256] = {{0}};
     example_lines(module, expected);
+    const char *const lines[] = {expected[0], expected[1], expected[2], expected[3]};
     FILE *document = fopen("docs/excel-xll.md", "r");
     check(document != NULL, "open docs/excel-xll.md");
     if (document == NULL) { return; }
@@ -64,7 +65,7 @@ static void test_docs(HMODULE module) {
         }
         line[strcspn(line, "\r\n")] = '\0';
         if (strcmp(line, "<!-- expected output of the XLL harness example -->") == 0) {
-            ++examples; compare_example(document, expected, &line_number);
+            ++examples; compare_example(document, lines, &line_number);
         }
     }
     check(!ferror(document), "read XLL document");
