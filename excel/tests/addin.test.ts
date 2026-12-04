@@ -37,6 +37,8 @@ await test("Given changed or empty param text, when checked, then the function i
     assert.notEqual(result.status, 0);
     assert.match(String(result.stderr), /AIRMASS_PLANE_PARALLEL/);
   }
+  writeFileSync(file, original.replace("Airmass of a plane-parallel atmosphere.", ""));
+  assert.match(String(run(dir, "functions-json", "--check").stderr), /AIRMASS_PLANE_PARALLEL/);
 });
 await test("Given invalid manifest variants, when checked, then validation fails", (): void => {
   assert.equal(run(root, "check-manifest").status, 0);
