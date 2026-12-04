@@ -98,5 +98,6 @@ end
 %! names = strsplit(strtrim(listing), "\n");
 %! assert(numel(names) > 40);
 %! for k = 1:numel(names)
-%!     assert(exist(['ricemath.astroobs.' names{k}]) > 0, names{k});
+%!     file = fullfile(pwd, 'matlab', 'generated', '+ricemath', '+astroobs', [names{k} '.m']);
+%!     assert(exist(file, 'file'), 2, names{k});
 %! end
