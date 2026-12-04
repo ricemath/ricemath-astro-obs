@@ -145,6 +145,7 @@ The `ricemath_astro_obs` package uses ctypes to call the C library with f64 and 
 It is not published; see [docs/python.md](docs/python.md) for setup and a checked example.
 The Perl binding uses FFI::Platypus to call the C library; see [docs/perl.md](docs/perl.md).
 - MATLAB/Octave functions use the C library through a MEX gateway; see [docs/matlab.md](docs/matlab.md).
+- [Excel add-in](docs/excel.md)
 
 ## Citations and licence
 

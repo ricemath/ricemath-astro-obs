@@ -4,6 +4,8 @@ import { readFileSync } from "node:fs";
 import path from "node:path";
 import { test } from "node:test";
 
+import { example } from "../examples/example.ts";
+
 const root = path.resolve(import.meta.dirname, "../..");
 const read = (file: string): string => readFileSync(path.join(root, file), "utf8");
 const marker = "<!-- expected output of excel/examples/example.ts -->";
@@ -16,7 +18,10 @@ function block(document: string, language: string, after = ""): { text: string; 
   const content = start + language.length + 4;
   const end = document.indexOf("\x60\x60\x60", content);
   assert.ok(end >= content, `unclosed ${language} block`);
-  return { text: document.slice(content, end), line: document.slice(0, content).split("\n").length };
+  return {
+    text: document.slice(content, end),
+    line: document.slice(0, content).split("\n").length,
+  };
 }
 
 function compareOutput(document: string, output: string): void {
@@ -28,7 +33,7 @@ function compareOutput(document: string, output: string): void {
   }
 }
 
-await test("Given the document, when the example runs, then output matches each line", (): void => {
+await test("Given the document, when the example runs, then output matches each line", async (): Promise<void> => {
   const document = read("docs/excel.md");
   const module = process.env.RICEMATH_ASTRO_OBS_WASM;
   assert.ok(module, "RICEMATH_ASTRO_OBS_WASM must name the wasm module");
@@ -40,6 +45,7 @@ await test("Given the document, when the example runs, then output matches each 
   assert.ifError(result.error);
   assert.equal(result.status, 0, result.stderr);
   compareOutput(document, result.stdout);
+  assert.equal(await example(module), result.stdout);
   const expected = block(document, "text", marker);
   const changed = document.replace(expected.text, expected.text.replace("1.139", "2.139"));
   assert.notEqual(changed, document, "mutation must change an output value");
@@ -59,20 +65,31 @@ await test("Given metadata, when the document is read, then every id and argumen
     functions: { id: string; parameters: { name: string; description: string }[] }[];
   };
   for (const fn of data.functions) {
-    const row = document.split("\n").find((line: string): boolean =>
-      line.startsWith(`| \x60ASTROOBS.${fn.id}\x60 |`),
-    );
+    const row = document
+      .split("\n")
+      .find((line: string): boolean => line.startsWith(`| \x60ASTROOBS.${fn.id}\x60 |`));
     assert.ok(row, `missing function table row: ${fn.id}`);
     assert.ok(row.includes(`\x60${fn.id.toLowerCase()}\x60`), `${fn.id}: Rust function`);
     for (const param of fn.parameters) {
-      assert.ok(row.includes(`\x60${param.name}\x60: ${param.description}`), `${fn.id}: ${param.name}`);
+      assert.ok(
+        row.includes(`\x60${param.name}\x60: ${param.description}`),
+        `${fn.id}: ${param.name}`,
+      );
     }
   }
 });
 
 await test("Given the document, when read, then all user sections and owner steps exist", (): void => {
   const document = read("docs/excel.md");
-  for (const heading of ["Status", "Functions", "Errors", "How it works", "Build and sideload", "Lint and tests", "Example"]) {
+  for (const heading of [
+    "Status",
+    "Functions",
+    "Errors",
+    "How it works",
+    "Build and sideload",
+    "Lint and tests",
+    "Example",
+  ]) {
     assert.ok(document.includes(`## ${heading}\n`), heading);
   }
   assert.match(document, /Owner steps.*not run by the gate/);
