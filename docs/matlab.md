@@ -61,6 +61,7 @@ Only real, full double/single arrays are accepted; scalars broadcast against mat
 scalars. Fit fields use the selected class; `version()` returns a character vector.
 
 Angles are radians. Units and domains are those of the [C API](c-api.md#functions-and-units).
+
 | C export (double) | MATLAB call | Arguments in order | Result / fields |
 |---|---|---|---|
 | `rm_astroobs_ab_magnitude` | `ricemath.astroobs.ab_magnitude(flux_density)` | `flux_density` | AB magnitude; mag (input Jy) |
