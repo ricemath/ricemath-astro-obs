@@ -13,3 +13,4 @@ The full gate completed compilation of its Rust test targets; focused MATLAB wor
 Workspace Rust tests, doc tests and validation-report comparison passed. The gate has moved to no_std validation; MATLAB replay and lint checks remain green.
 The no_std host tests and doc tests passed; the gate is checking generated documentation and the remaining C/language bindings. No implementation changes since the successful focused checks.
 Documentation, embedded no_std builds, C symbol checks and the 337-check C smoke test passed. Full gate is now in the remaining language bindings, starting with Go.
+Full gate stopped at Go staticcheck because its default cache is read-only. Rerunning unchanged gate with XDG_CACHE_HOME and GOLANGCI_LINT_CACHE under target/ so lint caches stay writable without modifying project settings.
