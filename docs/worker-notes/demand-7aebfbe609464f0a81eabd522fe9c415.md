@@ -8,3 +8,4 @@ Strict TypeScript checking passed with installed Node types. README comparison a
 Native tests, validation-report checks, no_std host tests, and rustdoc passed. The gate is continuing through cross-target and binding checks; no additional source changes are needed.
 Cross-target Rust builds and the C smoke checks passed. The gate is checking Go and the remaining bindings before reaching WebAssembly and Excel.
 The gate stopped at staticcheck because its default cache is read-only. Restarted with XDG_CACHE_HOME in /tmp and started the wasm build for a direct documentation test; no repository configuration changed.
+All four focused documentation tests passed against the built wasm module, including each line mutation, missing/extra output, exact source matching, all IDs, and required sections. Waiting for the cache-adjusted full gate.
