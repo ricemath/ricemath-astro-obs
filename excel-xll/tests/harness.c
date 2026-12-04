@@ -11,7 +11,7 @@
 #include "xll_abi.h"
 #include "ricemath_astroobs.h" // IWYU pragma: keep
 
-static unsigned registrations[4];
+static unsigned registrations[53];
 static unsigned failures;
 static unsigned frees;
 static int reject_registration;
@@ -20,7 +20,20 @@ static const char *const names[] = {
 #include "udf_list.h"
 #undef UDF
 };
-static const char *const types[] = {"QB$", "QBB$", "QBB$", "QBBB$"};
+#define RT_1 "QB$"
+#define RT_2 "QBB$"
+#define RT_3 "QBBB$"
+#define RT_4 "QBBBB$"
+#define RT_5 "QBBBBB$"
+#define RT_6 "QBBBBBB$"
+#define RT_8 "QBBBBBBBB$"
+#define RT_L "QQQ$"
+#define RT_T "QQ$"
+static const char *const types[] = {
+#define UDF(fn, id, shape, help, args) RT_##shape,
+#include "udf_list.h"
+#undef UDF
+};
 static const char *const procedures[] = {
 #define UDF(fn, id, shape, help, args) "xll_" #fn,
 #include "udf_list.h"
@@ -137,6 +150,6 @@ int main(int argc, char **argv) {
         check(close() == 1, "xlAutoClose");
     }
     check(FreeLibrary(module) != 0, "FreeLibrary");
-    printf("XLL: 4 registrations, 4 bit comparisons, 4 invalid inputs; %u failures\n", failures);
+    printf("XLL: 53 registrations, C-bit checks for every UDF, 4 invalid inputs; %u failures\n", failures);
     return failures == 0 ? 0 : 1;
 }

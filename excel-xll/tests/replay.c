@@ -75,7 +75,7 @@ static void coverage(void) {
     if (header == NULL) { return; }
     char line[2048]; char name[128]; unsigned count = 0;
     while (fgets(line, sizeof(line), header) != NULL) {
-        if (sscanf(line, "int32_t rm_astroobs_%127[a-z_](", name) != 1 ||
+        if (sscanf(line, "int32_t rm_astroobs_%127[a-z_0-9](", name) != 1 ||
             strstr(name, "_f32") != NULL || strcmp(name, "error_kind") == 0) { continue; }
         ++count; check(row_index(name) >= 0, name);
     }
