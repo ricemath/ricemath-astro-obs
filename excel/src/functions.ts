@@ -449,7 +449,11 @@ export function refraction_from_true(true_zenith: number, index: number): number
  * @param index_2 Refractive index, dimensionless, finite and at least 1.
  * @returns First apparent zenith minus second, in radians.
  */
-export function differential_refraction(true_zenith: number, index_1: number, index_2: number): number {
+export function differential_refraction(
+  true_zenith: number,
+  index_1: number,
+  index_2: number,
+): number {
   return call(() => engine().f64.differentialRefraction(true_zenith, index_1, index_2));
 }
 /** Two-term tangent refraction series with caller coefficients.
@@ -469,7 +473,11 @@ export function refraction_tan_series(apparent_zenith: number, a: number, b: num
  * @param radius_ratio Planet radius / shell height, dimensionless, finite in (0, Number.MAX_VALUE/4].
  * @returns Refraction in radians; no ray gives an error.
  */
-export function refraction_shell_from_apparent(apparent_zenith: number, index: number, radius_ratio: number): number {
+export function refraction_shell_from_apparent(
+  apparent_zenith: number,
+  index: number,
+  radius_ratio: number,
+): number {
   return call(() => engine().f64.refractionShellFromApparent(apparent_zenith, index, radius_ratio));
 }
 /** Homogeneous shell refraction from true zenith distance.
@@ -479,7 +487,11 @@ export function refraction_shell_from_apparent(apparent_zenith: number, index: n
  * @param radius_ratio Planet radius / shell height, dimensionless, finite in (0, Number.MAX_VALUE/4].
  * @returns Refraction in radians.
  */
-export function refraction_shell_from_true(true_zenith: number, index: number, radius_ratio: number): number {
+export function refraction_shell_from_true(
+  true_zenith: number,
+  index: number,
+  radius_ratio: number,
+): number {
   return call(() => engine().f64.refractionShellFromTrue(true_zenith, index, radius_ratio));
 }
 /** Signal-to-noise ratio.
@@ -492,8 +504,17 @@ export function refraction_shell_from_true(true_zenith: number, index: number, r
  * @param exposure Exposure in the rate time unit, finite and above zero.
  * @returns Dimensionless signal-to-noise ratio.
  */
-export function signal_to_noise(source_rate: number, sky_rate: number, dark_rate: number, read_noise: number, pixels: number, exposure: number): number {
-  return call(() => engine().f64.signalToNoise(source_rate, sky_rate, dark_rate, read_noise, pixels, exposure));
+export function signal_to_noise(
+  source_rate: number,
+  sky_rate: number,
+  dark_rate: number,
+  read_noise: number,
+  pixels: number,
+  exposure: number,
+): number {
+  return call(() =>
+    engine().f64.signalToNoise(source_rate, sky_rate, dark_rate, read_noise, pixels, exposure),
+  );
 }
 /** Exposure for a requested signal-to-noise ratio.
  * @customfunction EXPOSURE_TIME
@@ -505,8 +526,17 @@ export function signal_to_noise(source_rate: number, sky_rate: number, dark_rate
  * @param pixels Aperture pixel count, may be fractional, finite and above zero.
  * @returns Exposure in the rate time unit.
  */
-export function exposure_time(snr: number, source_rate: number, sky_rate: number, dark_rate: number, read_noise: number, pixels: number): number {
-  return call(() => engine().f64.exposureTime(snr, source_rate, sky_rate, dark_rate, read_noise, pixels));
+export function exposure_time(
+  snr: number,
+  source_rate: number,
+  sky_rate: number,
+  dark_rate: number,
+  read_noise: number,
+  pixels: number,
+): number {
+  return call(() =>
+    engine().f64.exposureTime(snr, source_rate, sky_rate, dark_rate, read_noise, pixels),
+  );
 }
 /** Faintest source rate for a requested signal-to-noise ratio.
  * @customfunction LIMITING_SOURCE_RATE
@@ -518,8 +548,17 @@ export function exposure_time(snr: number, source_rate: number, sky_rate: number
  * @param pixels Aperture pixel count, may be fractional, finite and above zero.
  * @returns Whole-source electrons per time unit.
  */
-export function limiting_source_rate(snr: number, exposure: number, sky_rate: number, dark_rate: number, read_noise: number, pixels: number): number {
-  return call(() => engine().f64.limitingSourceRate(snr, exposure, sky_rate, dark_rate, read_noise, pixels));
+export function limiting_source_rate(
+  snr: number,
+  exposure: number,
+  sky_rate: number,
+  dark_rate: number,
+  read_noise: number,
+  pixels: number,
+): number {
+  return call(() =>
+    engine().f64.limitingSourceRate(snr, exposure, sky_rate, dark_rate, read_noise, pixels),
+  );
 }
 /** Signal-to-noise ratio including digitization and sky-estimate noise.
  * @customfunction SIGNAL_TO_NOISE_CCD
@@ -533,8 +572,28 @@ export function limiting_source_rate(snr: number, exposure: number, sky_rate: nu
  * @param exposure Exposure in the rate time unit, finite and above zero.
  * @returns Dimensionless signal-to-noise ratio.
  */
-export function signal_to_noise_ccd(source_rate: number, sky_rate: number, dark_rate: number, read_noise: number, digitization_noise: number, pixels: number, sky_pixels: number, exposure: number): number {
-  return call(() => engine().f64.signalToNoiseCcd(source_rate, sky_rate, dark_rate, read_noise, digitization_noise, pixels, sky_pixels, exposure));
+export function signal_to_noise_ccd(
+  source_rate: number,
+  sky_rate: number,
+  dark_rate: number,
+  read_noise: number,
+  digitization_noise: number,
+  pixels: number,
+  sky_pixels: number,
+  exposure: number,
+): number {
+  return call(() =>
+    engine().f64.signalToNoiseCcd(
+      source_rate,
+      sky_rate,
+      dark_rate,
+      read_noise,
+      digitization_noise,
+      pixels,
+      sky_pixels,
+      exposure,
+    ),
+  );
 }
 /** Exposure for a requested signal-to-noise ratio including digitization and sky-estimate noise.
  * @customfunction EXPOSURE_TIME_CCD
@@ -548,8 +607,28 @@ export function signal_to_noise_ccd(source_rate: number, sky_rate: number, dark_
  * @param sky_pixels Sky-estimate pixel count, finite and above zero.
  * @returns Exposure in the rate time unit.
  */
-export function exposure_time_ccd(snr: number, source_rate: number, sky_rate: number, dark_rate: number, read_noise: number, digitization_noise: number, pixels: number, sky_pixels: number): number {
-  return call(() => engine().f64.exposureTimeCcd(snr, source_rate, sky_rate, dark_rate, read_noise, digitization_noise, pixels, sky_pixels));
+export function exposure_time_ccd(
+  snr: number,
+  source_rate: number,
+  sky_rate: number,
+  dark_rate: number,
+  read_noise: number,
+  digitization_noise: number,
+  pixels: number,
+  sky_pixels: number,
+): number {
+  return call(() =>
+    engine().f64.exposureTimeCcd(
+      snr,
+      source_rate,
+      sky_rate,
+      dark_rate,
+      read_noise,
+      digitization_noise,
+      pixels,
+      sky_pixels,
+    ),
+  );
 }
 /** Faintest source rate for a requested signal-to-noise ratio including digitization and sky-estimate noise.
  * @customfunction LIMITING_SOURCE_RATE_CCD
@@ -563,6 +642,26 @@ export function exposure_time_ccd(snr: number, source_rate: number, sky_rate: nu
  * @param sky_pixels Sky-estimate pixel count, finite and above zero.
  * @returns Whole-source electrons per time unit.
  */
-export function limiting_source_rate_ccd(snr: number, exposure: number, sky_rate: number, dark_rate: number, read_noise: number, digitization_noise: number, pixels: number, sky_pixels: number): number {
-  return call(() => engine().f64.limitingSourceRateCcd(snr, exposure, sky_rate, dark_rate, read_noise, digitization_noise, pixels, sky_pixels));
+export function limiting_source_rate_ccd(
+  snr: number,
+  exposure: number,
+  sky_rate: number,
+  dark_rate: number,
+  read_noise: number,
+  digitization_noise: number,
+  pixels: number,
+  sky_pixels: number,
+): number {
+  return call(() =>
+    engine().f64.limitingSourceRateCcd(
+      snr,
+      exposure,
+      sky_rate,
+      dark_rate,
+      read_noise,
+      digitization_noise,
+      pixels,
+      sky_pixels,
+    ),
+  );
 }
