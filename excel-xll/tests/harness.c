@@ -1,10 +1,10 @@
-#include "xll_abi.h"
-#include "ricemath_astroobs.h" // NOLINT(misc-include-cleaner): C calls use token-pasted function names.
 #include <stddef.h>
 #include <stdint.h>
 #include <stdio.h>
 #include <string.h>
 #include <windows.h>
+#include "xll_abi.h"
+#include "ricemath_astroobs.h" // NOLINT(misc-include-cleaner): C calls use token-pasted function names.
 
 static unsigned registrations[4];
 static unsigned failures;

@@ -1,9 +1,9 @@
-#include "xll_abi.h"
-#include "ricemath_astroobs.h"
 #include <stddef.h>
 #include <stdint.h>
 #include <string.h>
 #include <windows.h>
+#include "xll_abi.h"
+#include "ricemath_astroobs.h"
 
 static XllCallback callback;
 static _Thread_local XLOPER12 result;
