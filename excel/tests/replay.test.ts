@@ -40,7 +40,7 @@ function invoke(name: string, args: number[]): number[] {
 }
 
 await test("every bound f64 fixture preserves native bits or mapped Excel errors", async (): Promise<void> => {
-  const files = new Map<string, Record<string, string>[]>();
+  const files = new Map<string, string[]>();
   const seen = new Set<string>();
   let replayed = 0;
   let unbound = 0;
@@ -55,7 +55,7 @@ await test("every bound f64 fixture preserves native bits or mapped Excel errors
     assert.ok(!seen.has(row), `duplicate ${row}`);
     seen.add(row);
     const name = wrapper.functionNames[Number(id)];
-    assert.equal(name, fixture.function, row);
+    assert.equal(name, fixture, row);
     assert.ok(name);
     if (typeof bound[name] !== "function") {
       unbound += 1;
@@ -77,12 +77,9 @@ await test("every bound f64 fixture preserves native bits or mapped Excel errors
     replayed += 1;
   }
   assert.equal(files.size, 6);
-  assert.equal(
-    seen.size,
-    [...files.values()].reduce((n: number, rows): number => n + rows.length, 0),
-  );
+  assert.equal(seen.size, [...files.values()].flat().length);
   assert.ok(replayed > 0);
   console.log(
-    `Excel replay: ${replayed} f64 fixture rows with equal bits or mapped errors; ${unbound} unbound`,
+    `Excel replay: ${String(replayed)} f64 fixture rows with equal bits or mapped errors; ${String(unbound)} unbound`,
   );
 });
