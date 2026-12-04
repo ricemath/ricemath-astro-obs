@@ -11,6 +11,7 @@ end
 %!function check_slice_rows(number, name)
 %!    lines = strsplit(fileread(getenv('RICEMATH_ASTRO_OBS_RESULTS')), "\n");
 %!    count = 0;
+%!    lanes_seen = [false, false];
 %!    for line = lines
 %!        row = strsplit(line{1}, "\t");
 %!        if numel(row) ~= 8 || str2double(row{3}) ~= number || str2double(row{7}) ~= 0
@@ -22,6 +23,9 @@ end
 %!        if strcmp(row{2}, 'f32')
 %!            args = single(args);
 %!            lane = 'single';
+%!            lanes_seen(2) = true;
+%!        else
+%!            lanes_seen(1) = true;
 %!        end
 %!        if strcmp(name, 'langley_fit')
 %!            n = double(args(1));
@@ -43,6 +47,7 @@ end
 %!        count = count + 1;
 %!    end
 %!    assert(count >= 2);
+%!    assert(all(lanes_seen));
 %!endfunction
 %!function slice_error(name, args, identifier, field)
 %!    try
@@ -62,11 +67,15 @@ end
 %!test
 %! % Given bad lengths, when called, then native invalid_input identifies the slice.
 %! slice_error('langley_fit', {[1, 2], 10}, 'invalid_input', 'magnitude');
+%! slice_error('langley_fit', {single([1, 2]), single(10)}, ...
+%!             'invalid_input', 'magnitude');
 %! slice_error('langley_fit', {[], []}, 'invalid_input', 'airmass');
 %! slice_error('langley_fit', {single([]), single([])}, 'invalid_input', 'airmass');
 %! slice_error('langley_fit', {1, 10}, 'invalid_input', 'airmass');
 %! slice_error('magnitude_total', {[]}, 'invalid_input', 'magnitudes');
 %! slice_error('magnitude_total', {single([])}, 'invalid_input', 'magnitudes');
+%! slice_error('magnitude_total', {zeros(0, 1)}, 'invalid_input', 'magnitudes');
+%! slice_error('magnitude_total', {zeros(1, 0, 'single')}, 'invalid_input', 'magnitudes');
 %!test
 %! % Given matrices or invalid types, when called, then shape or type errors are thrown.
 %! slice_error('magnitude_total', {ones(2)}, 'size', 'vector');
