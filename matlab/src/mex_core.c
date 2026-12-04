@@ -1,9 +1,4 @@
-/* MEX gateway over the C library: one translation unit, dispatch by name.
- * Call: ricemath_astroobs_mex('<name>', x1, ..., xn), or the commands 'version' and 'functions'.
- * Inputs are real double or single arrays (a scalar is broadcast); any single input selects the
- * _f32 export. A C status throws ricemath:astroobs:<kind name> with the detail text.
- * Functions with slice, buffer or struct results are bound by a later part.
- */
+/* Scalar MEX gateway; generated adapters select the f64/f32 C exports. */
 #include "mex.h"
 #include "ricemath_astroobs.h"
 #include "ricemath_astroobs_mex_table.h"
@@ -24,38 +19,8 @@ static void raise_status(int32_t code, const rm_astroobs_error_detail *detail)
 {
     char id[96];
     (void)snprintf(id, sizeof id, "ricemath:astroobs:%s", rm_astroobs_error_kind_name(code));
-    if (detail->field[0] != '\0') {
-        mexErrMsgIdAndTxt(id, "%s: %s", detail->field, detail->reason);
-    } else {
-        mexErrMsgIdAndTxt(id, "%s", detail->reason);
-    }
-}
-
-static int check_inputs(int count, const mxArray *const *args)
-{
-    for (int k = 0; k < count; k++) {
-        const mxArray *arg = args[k];
-        if (!mxIsNumeric(arg) || mxIsComplex(arg) || !(mxIsDouble(arg) || mxIsSingle(arg))) {
-            return 1;
-        }
-    }
-    return 0;
-}
-
-static int same_dims(const mxArray *left, const mxArray *right)
-{
-    const mwSize rank = mxGetNumberOfDimensions(left);
-    if (rank != mxGetNumberOfDimensions(right)) {
-        return 0;
-    }
-    const mwSize *dl = mxGetDimensions(left);
-    const mwSize *dr = mxGetDimensions(right);
-    for (mwSize d = 0; d < rank; d++) {
-        if (dl[d] != dr[d]) {
-            return 0;
-        }
-    }
-    return 1;
+    mexErrMsgIdAndTxt(id, "%s%s%s", detail->field,
+                      detail->field[0] != '\0' ? ": " : "", detail->reason);
 }
 
 /* Returns the argument that sets the output shape (the first non-scalar), or null on a mismatch. */
@@ -69,7 +34,9 @@ static const mxArray *shape_source(int count, const mxArray *const *args)
         }
     }
     for (int k = 0; k < count; k++) {
-        if (mxGetNumberOfElements(args[k]) != 1 && !same_dims(source, args[k])) {
+        if (mxGetNumberOfElements(args[k]) != 1 && (mxGetNumberOfDimensions(source) != mxGetNumberOfDimensions(args[k]) ||
+            memcmp(mxGetDimensions(source), mxGetDimensions(args[k]),
+                   mxGetNumberOfDimensions(source) * sizeof(mwSize)) != 0)) {
             return NULL;
         }
     }
@@ -118,18 +85,19 @@ static void call_function(const rm_mex_entry *entry, int nrhs, const mxArray *co
                           entry->nargs);
         return;
     }
-    if (check_inputs(nrhs, args) != 0) {
-        mexErrMsgIdAndTxt("ricemath:astroobs:type", "inputs must be real double or single");
-        return;
+    int single = 0;
+    for (int k = 0; k < nrhs; k++) {
+        if (mxIsComplex(args[k]) || mxIsSparse(args[k]) ||
+            !(mxIsDouble(args[k]) || mxIsSingle(args[k]))) {
+            mexErrMsgIdAndTxt("ricemath:astroobs:type", "inputs must be real full double or single");
+            return;
+        }
+        single = single || mxIsSingle(args[k]);
     }
     const mxArray *source = shape_source(nrhs, args);
     if (source == NULL) {
         mexErrMsgIdAndTxt("ricemath:astroobs:size", "non-scalar inputs must have the same size");
         return;
-    }
-    int single = 0;
-    for (int k = 0; k < nrhs; k++) {
-        single = single || mxIsSingle(args[k]);
     }
     mxArray *result = mxCreateNumericArray(mxGetNumberOfDimensions(source), mxGetDimensions(source),
                                            single ? mxSINGLE_CLASS : mxDOUBLE_CLASS, mxREAL);

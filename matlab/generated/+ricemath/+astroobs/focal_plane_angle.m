@@ -1,14 +1,9 @@
 function out = focal_plane_angle(offset, focal_length)
-    % focal_plane_angle  Focal plane angle (C function rm_astroobs_focal_plane_angle).
-    %
-    %   out = ricemath.astroobs.focal_plane_angle(offset, focal_length)
-    %
-    % Inputs: real double or single arrays; a scalar is broadcast and the shape of an
-    % array is kept. Units follow the C header; the result is in:
-    % radians.
-    % Outputs: out has the shape of the inputs; single input gives single output.
-    % Errors: a C status throws ricemath:astroobs:<kind name> with the detail text.
-    %
+    % focal_plane_angle  Focal plane angle (C: rm_astroobs_focal_plane_angle).
+    % Usage: out = ricemath.astroobs.focal_plane_angle(offset, focal_length)
+    % Inputs: real double or single arrays; scalars broadcast and keep array shape. Angles are radians; other units follow the C header.
+    % Outputs: Result: radians (offset and focal length in the same unit).; single input gives single output.
+    % Errors: ricemath:astroobs:<kind name>, with the C error detail text.
     % Copyright (c) 2026 Kevin J. Rice
 
     out = ricemath_astroobs_call('focal_plane_angle', offset, focal_length);

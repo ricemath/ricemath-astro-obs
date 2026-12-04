@@ -1,14 +1,9 @@
 function out = refraction_from_apparent(apparent_zenith, index)
-    % refraction_from_apparent  Refraction from apparent (C function rm_astroobs_refraction_from_apparent).
-    %
-    %   out = ricemath.astroobs.refraction_from_apparent(apparent_zenith, index)
-    %
-    % Inputs: real double or single arrays; a scalar is broadcast and the shape of an
-    % array is kept. Units follow the C header; the result is in:
-    % radians.
-    % Outputs: out has the shape of the inputs; single input gives single output.
-    % Errors: a C status throws ricemath:astroobs:<kind name> with the detail text.
-    %
+    % refraction_from_apparent  Refraction from apparent (C: rm_astroobs_refraction_from_apparent).
+    % Usage: out = ricemath.astroobs.refraction_from_apparent(apparent_zenith, index)
+    % Inputs: real double or single arrays; scalars broadcast and keep array shape. Angles are radians; other units follow the C header.
+    % Outputs: Result: radians.; single input gives single output.
+    % Errors: ricemath:astroobs:<kind name>, with the C error detail text.
     % Copyright (c) 2026 Kevin J. Rice
 
     out = ricemath_astroobs_call('refraction_from_apparent', apparent_zenith, index);

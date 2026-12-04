@@ -1,14 +1,9 @@
 function out = angular_size(size, focal_length)
-    % angular_size  Angular size (C function rm_astroobs_angular_size).
-    %
-    %   out = ricemath.astroobs.angular_size(size, focal_length)
-    %
-    % Inputs: real double or single arrays; a scalar is broadcast and the shape of an
-    % array is kept. Units follow the C header; the result is in:
-    % radians.
-    % Outputs: out has the shape of the inputs; single input gives single output.
-    % Errors: a C status throws ricemath:astroobs:<kind name> with the detail text.
-    %
+    % angular_size  Angular size (C: rm_astroobs_angular_size).
+    % Usage: out = ricemath.astroobs.angular_size(size, focal_length)
+    % Inputs: real double or single arrays; scalars broadcast and keep array shape. Angles are radians; other units follow the C header.
+    % Outputs: Result: radians (size and focal length in the same unit).; single input gives single output.
+    % Errors: ricemath:astroobs:<kind name>, with the C error detail text.
     % Copyright (c) 2026 Kevin J. Rice
 
     out = ricemath_astroobs_call('angular_size', size, focal_length);
