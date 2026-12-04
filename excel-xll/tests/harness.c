@@ -128,7 +128,11 @@ static void test_manager(HMODULE module) {
     const XLOPER12 *error = manager(NULL);
     check(error->xltype == xltypeErr && error->val.err == xlerrValue, "manager invalid action");
 }
-#include "replay.c" // NOLINT(bugprone-suspicious-include): The gate builds the harness as one translation unit.
+/* The gate compiles these test fragments as one harness translation unit. */
+#define XLL_TEST_SOURCE(file) #file // NOLINT(bugprone-suspicious-include): Intentional C test composition for the single-file gate build.
+#include XLL_TEST_SOURCE(replay.c)
+#include XLL_TEST_SOURCE(docs.c)
+#undef XLL_TEST_SOURCE
 static void test_arrays(HMODULE module) {
     typedef XLOPER12 *(__stdcall *Total)(XLOPER12 *);
     typedef XLOPER12 *(__stdcall *Fit)(XLOPER12 *, XLOPER12 *);
@@ -172,7 +176,7 @@ int main(int argc, char **argv) {
         test_airmass_exponential(module);
         test_observed_magnitude(module);
         test_manager(module);
-        coverage(); replay(module, argv[2]); test_arrays(module);
+        coverage(); replay(module, argv[2]); test_arrays(module); test_docs(module);
         reject_registration = 1; check(open() == 0, "registration error rejected");
         check(close() == 1, "xlAutoClose");
     }
