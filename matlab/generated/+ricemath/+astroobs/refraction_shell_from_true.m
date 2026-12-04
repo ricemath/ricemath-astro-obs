@@ -1,4 +1,4 @@
-function [out, err] = refraction_shell_from_true(true_zenith, index, radius_ratio)
+function varargout = refraction_shell_from_true(true_zenith, index, radius_ratio)
     % refraction_shell_from_true  Refraction shell from true (C: rm_astroobs_refraction_shell_from_true).
     % Usage: out = ricemath.astroobs.refraction_shell_from_true(true_zenith, index, radius_ratio)
     % Inputs: real double/single arrays; scalars broadcast, keeping shape. Angles are radians; other units follow the C header.
@@ -6,5 +6,5 @@ function [out, err] = refraction_shell_from_true(true_zenith, index, radius_rati
     % Errors: ricemath:astroobs:<kind name>, with the C error detail text.
     % Copyright (c) 2026 Kevin J. Rice
 
-    [out, err] = ricemath_astroobs_call(nargout, 'refraction_shell_from_true', true_zenith, index, radius_ratio);
+    [varargout{1:nargout}] = ricemath_astroobs_call('refraction_shell_from_true', true_zenith, index, radius_ratio);
 end

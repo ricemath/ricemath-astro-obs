@@ -1,4 +1,4 @@
-function [out, err] = hour_angle_at_zenith_distance(zenith, declination, latitude)
+function varargout = hour_angle_at_zenith_distance(zenith, declination, latitude)
     % hour_angle_at_zenith_distance  Hour angle at zenith distance (C: rm_astroobs_hour_angle_at_zenith_distance).
     % Usage: out = ricemath.astroobs.hour_angle_at_zenith_distance(zenith, declination, latitude)
     % Inputs: real double/single arrays; scalars broadcast, keeping shape. Angles are radians; other units follow the C header.
@@ -6,5 +6,5 @@ function [out, err] = hour_angle_at_zenith_distance(zenith, declination, latitud
     % Errors: ricemath:astroobs:<kind name>, with the C error detail text.
     % Copyright (c) 2026 Kevin J. Rice
 
-    [out, err] = ricemath_astroobs_call(nargout, 'hour_angle_at_zenith_distance', zenith, declination, latitude);
+    [varargout{1:nargout}] = ricemath_astroobs_call('hour_angle_at_zenith_distance', zenith, declination, latitude);
 end
