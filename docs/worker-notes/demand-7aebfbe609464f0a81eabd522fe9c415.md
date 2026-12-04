@@ -6,3 +6,4 @@ The existing document covers all 53 function IDs and the requested owner sideloa
 Expanded mutation coverage to all displayed lines and missing/extra output; updated its documentation. Gate lint checks passed so far; standalone strict TypeScript checking uses the installed system Node types because the documented optional host prefix is absent.
 Strict TypeScript checking passed with installed Node types. README comparison against the pre-task merge confirms exactly the requested Excel bullet; the expanded test and example total 168 TypeScript lines.
 Native tests, validation-report checks, no_std host tests, and rustdoc passed. The gate is continuing through cross-target and binding checks; no additional source changes are needed.
+Cross-target Rust builds and the C smoke checks passed. The gate is checking Go and the remaining bindings before reaching WebAssembly and Excel.
