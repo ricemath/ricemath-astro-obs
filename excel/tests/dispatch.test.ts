@@ -109,12 +109,12 @@ await test("Excel gate rejects missing tools and malformed lint exceptions, and 
   const bin = path.join(directory, "bin");
   const directive = "// eslint-" + "disable";
   const run = (): ReturnType<typeof spawnSync> =>
-    spawnSync("bash", ["-c", script], {
+    spawnSync("/bin/bash", ["-c", script], {
       cwd: directory,
       encoding: "utf8",
       env: {
         ...process.env,
-        PATH: `${bin}:/usr/bin:/bin`,
+        PATH: bin,
         RICEMATH_JS_TOOLS: directory,
         HOME: directory,
       },
@@ -125,6 +125,9 @@ await test("Excel gate rejects missing tools and malformed lint exceptions, and 
   try {
     await mkdir(path.dirname(file));
     await mkdir(bin);
+    await writeFile(path.join(bin, "grep"), '#!/bin/sh\nexec /usr/bin/grep "$@"\n', {
+      mode: 0o755,
+    });
     await mkdir(path.join(directory, "node_modules", "@types", "node"), { recursive: true });
     await mkdir(path.join(directory, "node_modules", "typescript-eslint"), { recursive: true });
     await writeFile(file, "export const value = 1;\n");

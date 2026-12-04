@@ -28,7 +28,7 @@ node() {{ return "$LINT_TEST_NODE_STATUS"; }}
 "#
         )
     };
-    let mut command = Command::new("bash");
+    let mut command = Command::new("/bin/bash");
     command
         .args(["-c", &script])
         .env("LINT_TEST_FILES", files)

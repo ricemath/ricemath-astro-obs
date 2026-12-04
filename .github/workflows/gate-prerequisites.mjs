@@ -1,29 +1,17 @@
 import assert from "node:assert/strict";
 import { spawnSync } from "node:child_process";
-import {
-  mkdtempSync,
-  mkdirSync,
-  readFileSync,
-  rmSync,
-  writeFileSync,
-} from "node:fs";
+import { mkdtempSync, mkdirSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import test from "node:test";
 
-const gate = readFileSync(
-  new URL("../../tools/gate.sh", import.meta.url),
-  "utf8",
-);
+const gate = readFileSync(new URL("../../tools/gate.sh", import.meta.url), "utf8");
 const tools = (
   "c++ cargo cc clang-tidy cppcheck g++ gcc go gofumpt goimports golangci-lint " +
   "mh_lint mh_metric mh_style mkoctfile nm node octave perl perlcritic perltidy " +
   "podchecker prove python3 ruff rustup staticcheck tsc wine x86_64-w64-mingw32-gcc"
 ).split(" ");
-const targets =
-  "thumbv7em-none-eabihf wasm32-unknown-unknown x86_64-pc-windows-gnu".split(
-    " ",
-  );
+const targets = "thumbv7em-none-eabihf wasm32-unknown-unknown x86_64-pc-windows-gnu".split(" ");
 
 function sandbox(t) {
   const root = mkdtempSync(join(tmpdir(), "gate-prerequisites-"));
@@ -37,7 +25,7 @@ function sandbox(t) {
 
 function runGate(
   t,
-  { missingTool, missingTarget, rustupFails, module, component } = {},
+  { missingTool, missingTarget, rustupFails, otherToolchain, module, component } = {},
 ) {
   const root = sandbox(t);
   function stub(name, body) {
@@ -65,7 +53,13 @@ exit 73`,
       "rustup",
       rustupFails
         ? "exit 9"
-        : `printf '%s\\n' ${targets.filter((target) => target !== missingTarget).join(" ")}`,
+        : `if [[ "$*" == "toolchain list" ]]; then
+  printf '%s\\n' alternate-toolchain
+elif [[ -n "${otherToolchain ? "${RUSTUP_TOOLCHAIN:-}" : ""}" ]]; then
+  printf '%s\\n' ${targets.join(" ")}
+else
+  printf '%s\\n' ${targets.filter((target) => target !== missingTarget).join(" ")}
+fi`,
     );
   }
   if (module?.startsWith("FFI") || module === "Test2::V0") {
@@ -110,10 +104,7 @@ test("installed prerequisites reach the normal cargo checks", (t) => {
 
 for (const tool of tools) {
   test(`missing tool ${tool} fails before cargo`, (t) => {
-    rejected(
-      runGate(t, { missingTool: tool }),
-      `required tool ${tool} is not installed`,
-    );
+    rejected(runGate(t, { missingTool: tool }), `required tool ${tool} is not installed`);
   });
 }
 for (const target of targets) {
@@ -124,48 +115,38 @@ for (const target of targets) {
     );
   });
 }
-test("rustup failure is diagnosed", (t) => {
+test("target installed only in another toolchain fails before cargo", (t) => {
+  const target = "x86_64-pc-windows-gnu";
   rejected(
-    runGate(t, { rustupFails: true }),
-    "cannot list installed Rust targets",
+    runGate(t, { missingTarget: target, otherToolchain: true }),
+    `required Rust target ${target} is not installed (rustup target add ${target})`,
   );
+});
+test("rustup failure is diagnosed", (t) => {
+  rejected(runGate(t, { rustupFails: true }), "cannot list installed Rust targets");
 });
 for (const module of ["FFI::Platypus", "Test2::V0", "pytest"]) {
   test(`missing module ${module} fails before builds`, (t) => {
     const language = module === "pytest" ? "Python" : "Perl";
-    rejected(
-      runGate(t, { module }),
-      `required ${language} module ${module} is missing`,
-    );
+    rejected(runGate(t, { module }), `required ${language} module ${module} is missing`);
   });
 }
 for (const component of ["fmt", "clippy"]) {
   test(`missing cargo ${component} component fails before builds`, (t) => {
     const name = component === "fmt" ? "rustfmt" : "clippy";
-    rejected(
-      runGate(t, { component }),
-      `required Rust component ${name} is not installed`,
-    );
+    rejected(runGate(t, { component }), `required Rust component ${name} is not installed`);
   });
 }
 
 test("gate has only repository-file skips and no missing-tool fallbacks", () => {
-  for (const line of gate
-    .split("\n")
-    .filter((line) => line.includes("SKIPPED:"))) {
+  for (const line of gate.split("\n").filter((line) => line.includes("SKIPPED:"))) {
     assert.match(
       line,
       /SKIPPED: (no C files|no JavaScript files|excel\/(tools\/addin\.mjs|manifest\.xml) is not present)/,
     );
   }
-  assert.doesNotMatch(
-    gate,
-    /\bhave(?:_go)?\b|\bxll_ready\b|rustc --print sysroot/,
-  );
-  assert.match(
-    gate,
-    /node --test \.github\/workflows\/gate-prerequisites\.mjs/,
-  );
+  assert.doesNotMatch(gate, /\bhave(?:_go)?\b|\bxll_ready\b|rustc --print sysroot/);
+  assert.match(gate, /node --test \.github\/workflows\/gate-prerequisites\.mjs/);
 });
 
 function workflowCheck(t, contents) {
@@ -190,21 +171,9 @@ for (const [name, contents, status] of [
   ["no workflow directory", undefined, 0],
   ["empty workflow directory", "name: CI\n", 0],
   ["unpinned action", "steps:\n  - uses: actions/checkout@v4\n", 1],
-  [
-    "pinned action",
-    `steps:\n  - uses: actions/checkout@${"a".repeat(40)} # v4\n`,
-    0,
-  ],
-  [
-    "nested action path",
-    `steps:\n  - uses: owner/repo/path@${"B".repeat(40)} # v1\n`,
-    0,
-  ],
-  [
-    "missing tag comment",
-    `steps:\n  - uses: actions/checkout@${"a".repeat(40)}\n`,
-    1,
-  ],
+  ["pinned action", `steps:\n  - uses: actions/checkout@${"a".repeat(40)} # v4\n`, 0],
+  ["nested action path", `steps:\n  - uses: owner/repo/path@${"B".repeat(40)} # v1\n`, 0],
+  ["missing tag comment", `steps:\n  - uses: actions/checkout@${"a".repeat(40)}\n`, 1],
   ["job action", "jobs:\n  call:\n    uses: owner/repo/workflow.yml@v1\n", 1],
 ]) {
   test(`workflow pins: ${name}`, (t) => {
