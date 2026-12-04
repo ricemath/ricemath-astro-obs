@@ -7,3 +7,4 @@ Full gate has passed C/JavaScript/Python/shell lint and is running workspace tes
 Workspace tests, no_std host tests, docs, microcontroller builds and C smoke/examples have passed. Full gate is now on Go checks.
 Gate stopped at Staticcheck because its default cache is read-only in this sandbox. Rerunning with XDG_CACHE_HOME inside target; no checks are disabled.
 Full gate rerun uses a writable target/gate-cache directory; prerequisite regressions and lint checks remain enabled.
+Writable cache resolved the sandbox issue: Staticcheck and golangci-lint pass. Gate continues through binding tests.
