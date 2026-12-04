@@ -271,7 +271,10 @@ python3 -I tools/matlab/gen_mex.py --check
 
 step "MATLAB: miss_hit mh_style, mh_lint, mh_metric --ci (matlab/)"
 for t in mh_style mh_lint mh_metric; do
-  if have "$t"; then "$t" --ci matlab; else echo "SKIPPED: $t is not installed"; fi
+  if have "$t"; then
+    # Only mh_metric supports --ci; style and lint already fail on findings.
+    if [ "$t" = mh_metric ]; then "$t" --ci matlab; else "$t" matlab; fi
+  else echo "SKIPPED: $t is not installed"; fi
 done
 if grep -rnE 'mh:ignore_style([^-]|-[^-]|$)|mh:ignore_style *--? *$|pragma Justify *\( *[a-z_]+ *, *"[^"]*" *\)|pragma Justify *\( *[a-z_]+ *, *"[^"]*" *, *"" *\)' matlab --include='*.m'; then
   echo "a lint exception needs a reason"; exit 1
