@@ -41,14 +41,14 @@ const source = process.env.RICEMATH_ASTRO_OBS_WASM;
 assert.ok(source, "RICEMATH_ASTRO_OBS_WASM must name the wasm module");
 const wrapper = await load(await readFile(source));
 setEngine(wrapper);
+const api: Record<string, unknown> = { ...wrapper.f64 };
 for (const [name, first, second] of cases) {
   await test(`${name}: two valid inputs preserve wrapper bits`, (): void => {
+    const invoke = bound[name] as (...args: unknown[]) => number;
+    const member = name.replace(/_([a-z])/g, (_, c: string): string => c.toUpperCase());
+    const expected = api[member] as (...args: unknown[]) => number;
     for (const args of [first, second]) {
-      const invoke = bound[name] as (...args: unknown[]) => number;
       const excelArgs = name === "magnitude_total" ? [[args.slice(0, 2), args.slice(2)]] : args;
-      const member = name.replace(/_([a-z])/g, (_, c: string): string => c.toUpperCase());
-      const api: Record<string, unknown> = { ...wrapper.f64 };
-      const expected = api[member] as (...args: unknown[]) => number;
       assert.equal(
         bits(invoke(...excelArgs)),
         bits(expected(...(name === "magnitude_total" ? [args] : args))),
