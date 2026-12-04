@@ -11,3 +11,4 @@ Writable cache resolved the sandbox issue: Staticcheck and golangci-lint pass. G
 Go race tests and benchmarks pass; full gate continues with cross builds and binding checks.
 Go cross builds and WebAssembly checks pass, including 4467 equal-bit fixture rows; Perl checks continue without failures.
 Perl (5102 tests), Python bindings (286 tests), and MATLAB/Octave checks pass. Excel and XLL checks are the remaining gate sections.
+Excel lint found retained test output typing errors; replaced nullable template interpolation with explicit String conversions. Running Excel lint/tests before the final full gate.
