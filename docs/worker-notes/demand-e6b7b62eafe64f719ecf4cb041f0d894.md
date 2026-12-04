@@ -1,3 +1,4 @@
 I will inspect the repository rules and the three surviving test-helper mutations.
 I will add only permitted tests or equivalent-mutant documentation after checking observability.
 I will verify the listed mutations with cargo-mutants or controlled temporary mutations, then run the project gate.
+Inspection found the same three helpers already classified by the preceding row: assertion deletions and an overwritten sentinel; I will verify them and add f32 exported-boundary coverage. The first mutant command needed target/ created; rerunning with two workers follows the repository CPU limit.
