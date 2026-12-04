@@ -7,8 +7,7 @@ The package targets its build Octave/platform/architecture and includes both MIT
 
 ## Build with Octave
 
-Requires Octave 8+, `mkoctfile`, Python 3 (binding index), and offline Rust dependencies.
-From the repository root, run the gate's Linux build commands:
+Requires Octave 8+, `mkoctfile`, Python 3, and offline Rust dependencies. From the root on Linux:
 
 ```sh
 nice -n 10 cargo build --offline --locked -j 2 --release -p ricemath-astro-obs-capi
@@ -16,11 +15,10 @@ mkdir -p target/matlab
 CFLAGS="-std=c99 -Wall -Wextra -Werror" mkoctfile --mex -Icapi/include -Imatlab/src -Imatlab/generated matlab/src/mex_core.c target/release/libricemath_astro_obs_capi.a -ldl -lpthread -lm -o target/matlab/ricemath_astroobs_mex.mex
 ```
 
-In Octave, from the same root, try the checkout and build an installable archive:
+In Octave, build and install the archive from the same root:
 
 ```matlab
 addpath('matlab/src', 'matlab/generated', 'target/matlab', 'matlab/pkg');
-ricemath.astroobs.airmass_spherical(1.2, 6371 / 8.4)
 archive = build_pkg(tempname(), which('ricemath_astroobs_mex'));
 pkg('install', '-local', archive);
 ```
@@ -41,8 +39,7 @@ removes checkout paths, calls installed wrappers, uninstalls, and removes tempor
 
 ## Build with MATLAB
 
-Build the Rust static library as above. On Linux, with a configured MATLAB C compiler,
-run this from MATLAB at the repository root:
+Build Rust as above, then run MATLAB from the root with a configured C compiler (Linux):
 
 ```matlab
 mex('-R2017b', '-Icapi/include', '-Imatlab/src', '-Imatlab/generated', ...
@@ -52,8 +49,8 @@ mex('-R2017b', '-Icapi/include', '-Imatlab/src', '-Imatlab/generated', ...
 addpath('matlab/src', 'matlab/generated', 'target/matlab');
 ```
 
-Adapt static-library names and linker flags for your platform; build a separate MATLAB gateway.
-The gate has no MATLAB licence. MATLAB build, smoke test, and `checkcode` are owner steps (D54).
+Adapt library names/linker flags per platform; MATLAB needs its own gateway. Without a licence,
+the gate leaves MATLAB build, smoke test, and `checkcode` to the owner (D54).
 
 ## API
 
@@ -124,9 +121,8 @@ Angles are radians. Units and domains are those of the [C API](c-api.md#function
 ### Results and errors
 
 With one output, `result = ricemath.astroobs.<function>(...)` throws on a C error.
-With two outputs, `[result, err] = ricemath.astroobs.<function>(...)` returns the
-result and `err = []` on success, or `result = []` and an error struct on failure.
-An array call fails atomically: it returns no partial result.
+With two outputs, `[result, err] = ricemath.astroobs.<function>(...)` returns `err = []` on
+success or `result = []` plus an error struct on failure. Array failures return no partial result.
 
 The error struct contains `status` (complete C status), `kind_name`, `field`, `reason`, and
 `message`. Optional `expected`, `found`, `index`, `expected_value`, and `found_value` appear
@@ -148,13 +144,12 @@ Run `nice -n 10 tools/gate.sh` from the root; it must end with `GATE GREEN`. Che
 - `python3 -I tools/matlab/gen_mex.py --check`: generated wrappers and adapters.
 - `mh_style matlab`, `mh_lint matlab`, `mh_metric --ci matlab`: miss_hit rules.
 - GCC, clang-tidy, cppcheck: gateway C lint when installed; `mkoctfile --mex`: build.
-- Rust `fixture_results`: reference bits, codes, and detail fields for both precisions.
-- `matlab/tests/run_tests.m`: every `test_*.m`, including fixture replay, document code/output
-  and API coverage, changed-output line diagnostics, and temporary package installation tests.
+- `matlab/tests/run_tests.m`: every `test_*.m`; fixture replay against Rust `fixture_results`
+  checks bits, codes, and detail fields in both precisions. `test_docs.m` checks code/output,
+  drift line diagnostics, and API coverage; `test_pkg.m` checks temporary build/install/load.
 
-Tests run in under one minute. Lint exceptions require a reason:
-`%| pragma Justify(mh_metric, "<metric>", "<reason>");` or `% mh:ignore_style -- <reason>`.
-Regenerate generated files; never edit them by hand.
+Tests run in under one minute. Regenerate generated files; never edit them by hand.
+Lint exceptions: `%| pragma Justify(mh_metric, "<metric>", "<reason>");` or `% mh:ignore_style -- <reason>`.
 ## Example
 
 ```matlab
