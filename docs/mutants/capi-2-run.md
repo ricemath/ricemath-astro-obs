@@ -26,3 +26,7 @@ mutants: 39 caught, 5 unviable, zero missed and zero timeouts. The reported no_s
 The final rerun gave the same totals: 44 tested, 39 caught, 5 unviable,
 zero missed and zero timeouts. The workspace tests passed; the new default
 suite completed in 0.51 seconds, including the two no_std unit tests.
+The full `tools/gate.sh` exited 0 and ended with `GATE GREEN` with
+`XDG_CACHE_HOME`, `GOCACHE`, and `GOLANGCI_LINT_CACHE` directed under `target/`
+to keep tool caches writable. Its optional microcontroller and WebAssembly
+checks were skipped because their Rust targets are not installed.
