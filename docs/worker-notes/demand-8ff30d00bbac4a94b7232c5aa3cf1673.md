@@ -20,3 +20,4 @@ Changed `tools/gate.sh` so Go, staticcheck and golangci-lint caches are under `t
 - 2026-12-04T19:17:22Z launcher: no commit for 60 s; 486 s elapsed. Files changed so far: docs/worker-notes/demand-8ff30d00bbac4a94b7232c5aa3cf1673.md.
 - 2026-12-04T19:18:53Z launcher: no commit for 60 s; 577 s elapsed. Files changed so far: docs/worker-notes/demand-8ff30d00bbac4a94b7232c5aa3cf1673.md.
 - 2026-12-04T19:19:54Z launcher: no commit for 60 s; 637 s elapsed. Files changed so far: docs/worker-notes/demand-8ff30d00bbac4a94b7232c5aa3cf1673.md.
+- 2026-12-04T19:21:55Z launcher: no commit for 60 s; 758 s elapsed. Files changed so far: docs/worker-notes/demand-8ff30d00bbac4a94b7232c5aa3cf1673.md, tools/gate.sh.
