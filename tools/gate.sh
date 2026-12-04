@@ -17,33 +17,12 @@ require_tool() {
   command -v "$1" >/dev/null 2>&1 || fail "required tool $1 is not installed"
 }
 require_target() {
-  local installed tc line
+  local installed
   installed=$(rustup target list --installed) || fail "cannot list installed Rust targets"
   case $'\n'"$installed"$'\n' in
     *$'\n'"$1"$'\n'*) return 0 ;;
   esac
-  # The active channel can lag another installed toolchain that already has the target.
-  while IFS= read -r line; do
-    tc=${line%% *}
-    [ -n "$tc" ] || continue
-    installed=$(RUSTUP_TOOLCHAIN="$tc" rustup target list --installed 2>/dev/null) || continue
-    case $'\n'"$installed"$'\n' in
-      *$'\n'"$1"$'\n'*)
-        if [ "$1" = x86_64-pc-windows-gnu ]; then GATE_WINDOWS_TOOLCHAIN=$tc; fi
-        return 0
-        ;;
-    esac
-  done <<EOF
-$(rustup toolchain list 2>/dev/null || true)
-EOF
   fail "required Rust target $1 is not installed (rustup target add $1)"
-}
-with_windows_toolchain() {
-  if [ -n "${GATE_WINDOWS_TOOLCHAIN:-}" ]; then
-    RUSTUP_TOOLCHAIN="$GATE_WINDOWS_TOOLCHAIN" "$@"
-  else
-    "$@"
-  fi
 }
 
 for tool in c++ cargo cc clang-tidy cppcheck g++ gcc go gofumpt goimports golangci-lint \
@@ -51,7 +30,6 @@ for tool in c++ cargo cc clang-tidy cppcheck g++ gcc go gofumpt goimports golang
   podchecker prove python3 ruff rustup staticcheck tsc wine x86_64-w64-mingw32-gcc; do
   require_tool "$tool"
 done
-GATE_WINDOWS_TOOLCHAIN=
 for target in thumbv7em-none-eabihf wasm32-unknown-unknown x86_64-pc-windows-gnu; do
   require_target "$target"
 done
@@ -315,10 +293,10 @@ XLL_CC=x86_64-w64-mingw32-gcc
 XLL_TARGET=x86_64-pc-windows-gnu
 XLL_FLAGS="-std=c11 -O2 -Wall -Wextra -Wpedantic -Werror -Wconversion -Wsign-conversion -Wshadow -Wstrict-prototypes -Wmissing-prototypes -Wcast-qual -Wcast-align -Wformat=2 -Wundef -Wnull-dereference -Wdouble-promotion -Wvla -fanalyzer -Icapi/include -Iexcel-xll/src"
 step "XLL: capi static library (windows-gnu)"
-with_windows_toolchain cargo build --offline --locked $J --release --target "$XLL_TARGET" -p ricemath-astro-obs-capi
+cargo build --offline --locked $J --release --target "$XLL_TARGET" -p ricemath-astro-obs-capi
 step "XLL: cross build with -Werror"
 mkdir -p target/xll
-native_output=$(with_windows_toolchain cargo rustc --offline --locked $J --release --target "$XLL_TARGET" -p ricemath-astro-obs-capi --lib --crate-type staticlib -- --print native-static-libs 2>&1) || { printf '%s\n' "$native_output"; exit 1; }
+native_output=$(cargo rustc --offline --locked $J --release --target "$XLL_TARGET" -p ricemath-astro-obs-capi --lib --crate-type staticlib -- --print native-static-libs 2>&1) || { printf '%s\n' "$native_output"; exit 1; }
 NATIVE=$(printf '%s\n' "$native_output" | sed -n 's/.*native-static-libs: //p' | tail -n 1)
 NATIVE=${NATIVE:--lkernel32 -ladvapi32 -lntdll -luserenv -lws2_32 -lbcrypt}
 XLL_LIB="target/$XLL_TARGET/release/libricemath_astro_obs_capi.a"
