@@ -1,4 +1,5 @@
 #include <stdint.h>
+#include <stddef.h>
 #include <stdio.h>
 #include <string.h>
 #include <windows.h> // IWYU pragma: keep
@@ -11,16 +12,30 @@
 #include "xll_abi.h"
 #include "ricemath_astroobs.h" // IWYU pragma: keep
 
-static unsigned registrations[4];
+static unsigned registrations[53];
 static unsigned failures;
 static unsigned frees;
 static int reject_registration;
+static int reject_coercion;
 static const char *const names[] = {
 #define UDF(fn, id, shape, help, args) "ASTROOBS." #id,
 #include "udf_list.h"
 #undef UDF
 };
-static const char *const types[] = {"QB$", "QBB$", "QBB$", "QBBB$"};
+#define RT_1 "QB$"
+#define RT_2 "QBB$"
+#define RT_3 "QBBB$"
+#define RT_4 "QBBBB$"
+#define RT_5 "QBBBBB$"
+#define RT_6 "QBBBBBB$"
+#define RT_8 "QBBBBBBBB$"
+#define RT_L "QQQ$"
+#define RT_T "QQ$"
+static const char *const types[] = {
+#define UDF(fn, id, shape, help, args) RT_##shape,
+#include "udf_list.h"
+#undef UDF
+};
 static const char *const procedures[] = {
 #define UDF(fn, id, shape, help, args) "xll_" #fn,
 #include "udf_list.h"
@@ -46,6 +61,7 @@ XLL_EXPORT int __stdcall MdCallBack12(int function, int count, XLOPER12 **args, 
     }
     if (function == xlFree && count == 1) { ++frees; return xlretSuccess; }
     if (function == xlCoerce && count == 2 && args != NULL && result != NULL) {
+        if (reject_coercion != 0) { return 1; }
         *result = *args[0]; return xlretSuccess;
     }
     if (function != xlfRegister || count < 11 || args == NULL || result == NULL) { return 1; }
@@ -112,8 +128,33 @@ static void test_manager(HMODULE module) {
     const XLOPER12 *error = manager(NULL);
     check(error->xltype == xltypeErr && error->val.err == xlerrValue, "manager invalid action");
 }
+#include "replay.c" // NOLINT(bugprone-suspicious-include): The gate builds the harness as one translation unit.
+static void test_arrays(HMODULE module) {
+    typedef XLOPER12 *(__stdcall *Total)(XLOPER12 *);
+    typedef XLOPER12 *(__stdcall *Fit)(XLOPER12 *, XLOPER12 *);
+    Total total = NULL; Fit fit = NULL; FARPROC address = symbol(module, "xll_magnitude_total");
+    memcpy((void *)&total, (const void *)&address, sizeof(total));
+    address = symbol(module, "xll_langley_fit"); memcpy((void *)&fit, (const void *)&address, sizeof(fit));
+    if (total == NULL || fit == NULL) { return; }
+    const double data[] = {1, 2, 3, 4}; XLOPER12 cells[4];
+    XLOPER12 array = input_array(cells, data, 4); array.val.array.rows = 2; array.val.array.columns = 2;
+    cells[1].xltype = xltypeInt; cells[1].val.integer = 2;
+    double expected = 0; check(rm_astroobs_magnitude_total(data, 4, &expected, NULL) == 0, "matrix C success");
+    const XLOPER12 *got = total(&array);
+    check(same_result(got, &expected, 1, 0), "row-major matrix with integer cell");
+    XLOPER12 text_cells[4]; memcpy(text_cells, cells, sizeof(cells)); text_cells[1].xltype = xltypeStr;
+    XLOPER12 invalid = array; invalid.val.array.lparray = text_cells; got = total(&invalid);
+    check(got->xltype == xltypeErr && got->val.err == xlerrValue, "text cell VALUE");
+    XLOPER12 other = array; other.val.array.rows = 1; got = fit(&array, &other);
+    check(got->xltype == xltypeErr && got->val.err == xlerrNum, "unequal Langley lengths NUM");
+    array.val.array.rows = 0; got = total(&array);
+    check(got->xltype == xltypeErr && got->val.err == xlerrNum, "empty slice NUM");
+    got = total(NULL); check(got->xltype == xltypeErr && got->val.err == xlerrValue, "null slice VALUE");
+    reject_coercion = 1; got = total(&other); reject_coercion = 0;
+    check(got->xltype == xltypeErr && got->val.err == xlerrValue, "coercion failure VALUE");
+}
 int main(int argc, char **argv) {
-    if (argc < 2) { return 1; }
+    if (argc < 3) { return 1; }
     WCHAR path[1024];
     if (MultiByteToWideChar(CP_UTF8, MB_ERR_INVALID_CHARS, argv[1], -1, path, 1024) == 0) { return 1; }
     HMODULE module = LoadLibraryW(path);
@@ -131,10 +172,11 @@ int main(int argc, char **argv) {
         test_airmass_exponential(module);
         test_observed_magnitude(module);
         test_manager(module);
+        coverage(); replay(module, argv[2]); test_arrays(module);
         reject_registration = 1; check(open() == 0, "registration error rejected");
         check(close() == 1, "xlAutoClose");
     }
     check(FreeLibrary(module) != 0, "FreeLibrary");
-    printf("XLL: 4 registrations, 4 bit comparisons, 4 invalid inputs; %u failures\n", failures);
+    printf("XLL: 53 registrations, C-bit checks for every UDF, 4 invalid inputs; %u failures\n", failures);
     return failures == 0 ? 0 : 1;
 }
