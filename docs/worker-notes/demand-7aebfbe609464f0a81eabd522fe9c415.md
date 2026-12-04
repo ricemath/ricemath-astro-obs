@@ -9,3 +9,4 @@ Native tests, validation-report checks, no_std host tests, and rustdoc passed. T
 Cross-target Rust builds and the C smoke checks passed. The gate is checking Go and the remaining bindings before reaching WebAssembly and Excel.
 The gate stopped at staticcheck because its default cache is read-only. Restarted with XDG_CACHE_HOME in /tmp and started the wasm build for a direct documentation test; no repository configuration changed.
 All four focused documentation tests passed against the built wasm module, including each line mutation, missing/extra output, exact source matching, all IDs, and required sections. Waiting for the cache-adjusted full gate.
+The cache-adjusted gate passed staticcheck and golangci-lint with zero issues and has reached Go race tests. Focused Excel documentation tests remain green.
