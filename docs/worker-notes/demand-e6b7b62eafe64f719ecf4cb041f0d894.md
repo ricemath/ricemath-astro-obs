@@ -7,3 +7,4 @@ The first sweep reproduced 3 MISSED and 1 unviable with no timeouts; the focused
 The second sweep confirmed all three documented equivalents, one unviable, and no timeouts; compilation and lint checks passed and the gate has reached workspace tests.
 Workspace tests passed, including the new f32 test in 0.00s and the C API no_std regression suite; validation report checks passed. The gate is continuing with no_std and binding checks.
 Host no_std tests, rustdoc, embedded core/C builds, generated-header checks, and all 337 C smoke checks passed. The gate is building and checking Go bindings; no changes are needed so far.
+Go build, vet, formatting, staticcheck and golangci-lint passed; the race-test and benchmark step is still running. Both mutation sweeps are documented and no production files were edited.
