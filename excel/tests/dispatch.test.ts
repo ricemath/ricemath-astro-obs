@@ -1,5 +1,8 @@
 import assert from "node:assert/strict";
-import { readFile } from "node:fs/promises";
+import { mkdtemp, mkdir, readFile, rm, writeFile } from "node:fs/promises";
+import { spawnSync } from "node:child_process";
+import { tmpdir } from "node:os";
+import path from "node:path";
 import { test } from "node:test";
 import { AstroObsError, load, STATUS } from "../../wasm/js/astro-obs.js";
 import { call, engine, setEngine, setErrorFactory } from "../src/engine.ts";
@@ -80,4 +83,51 @@ await test("error factory receives numeric and other wrapper failures; other exc
     call((): number => 7),
     7,
   );
+});
+
+const gate = await readFile(new URL("../../tools/gate.sh", import.meta.url), "utf8");
+const excelSteps = gate.slice(gate.indexOf('JS_TOOLS="'));
+
+await test("Excel gate skips missing tools, rejects malformed lint exceptions, and writes nothing", async (): Promise<void> => {
+  const directory = await mkdtemp(path.join(tmpdir(), "astroobs-excel-"));
+  const file = path.join(directory, "excel", "example.ts");
+  const directive = "// eslint-" + "disable";
+  try {
+    await mkdir(path.dirname(file));
+    const run = (): ReturnType<typeof spawnSync> =>
+      spawnSync(
+        "bash",
+        [
+          "-c",
+          `
+set -euo pipefail
+step() { :; }
+have() { echo "SKIPPED: $1 is not installed"; return 1; }
+${excelSteps}
+`,
+        ],
+        { cwd: directory, encoding: "utf8", env: { ...process.env, RICEMATH_JS_TOOLS: directory } },
+      );
+    await writeFile(file, "export const value = 1;\n");
+    const result = run();
+    assert.equal(result.status, 0, String(result.stderr));
+    assert.match(String(result.stdout), /SKIPPED: tsc/);
+    assert.match(String(result.stdout), /SKIPPED: typescript-eslint/);
+    assert.match(String(result.stdout), /GATE GREEN\n$/);
+    assert.equal(await readFile(file, "utf8"), "export const value = 1;\n");
+    for (const comment of [
+      directive,
+      `${directive}-next-line -- reason`,
+      `${directive}-next-line rule`,
+    ]) {
+      await writeFile(file, `${comment}\n`);
+      const rejected = run();
+      assert.equal(rejected.status, 1);
+      assert.match(String(rejected.stdout), /excel\/example.ts:1:/);
+    }
+    await writeFile(file, `${directive}-next-line rule -- documented reason\n`);
+    assert.equal(run().status, 0);
+  } finally {
+    await rm(directory, { recursive: true, force: true });
+  }
 });
