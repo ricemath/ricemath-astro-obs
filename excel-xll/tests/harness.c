@@ -1,0 +1,106 @@
+#include "xll_abi.h"
+#include "ricemath_astroobs.h"
+#include <stdio.h>
+#include <string.h>
+
+static unsigned registrations[4];
+static unsigned failures;
+static unsigned frees;
+static int reject_registration;
+static const char *const names[] = {
+#define UDF(fn, id, shape, help, args) "ASTROOBS." #id,
+#include "udf_list.h"
+#undef UDF
+};
+static const char *const types[] = {"QB$", "QBB$", "QBB$", "QBBB$"};
+static void check(int condition, const char *message) {
+    if (!condition) { ++failures; fprintf(stderr, "FAIL: %s\n", message); }
+}
+static int text_equal(const XLOPER12 *value, const char *text) {
+    size_t length = strlen(text);
+    if (value == NULL || value->xltype != xltypeStr || value->val.str == NULL ||
+        length != value->val.str[0]) { return 0; }
+    for (size_t i = 0; i < length; ++i) {
+        if (value->val.str[i + 1] != (unsigned char)text[i]) { return 0; }
+    }
+    return 1;
+}
+XLL_EXPORT int WINAPI MdCallBack12(int function, int count, XLOPER12 **args, XLOPER12 *result);
+XLL_EXPORT int WINAPI MdCallBack12(int function, int count, XLOPER12 **args, XLOPER12 *result) {
+    static XCHAR module[] = {11, h,a,r,n,e,s,s,.,x,l,l};
+    if (function == xlGetName && result != NULL) {
+        result->xltype = xltypeStr; result->val.str = module; return xlretSuccess;
+    }
+    if (function == xlFree && count == 1) { ++frees; return xlretSuccess; }
+    if (function == xlCoerce && count == 2 && args != NULL && result != NULL) {
+        *result = *args[0]; return xlretSuccess;
+    }
+    if (function != xlfRegister || count < 11 || args == NULL || result == NULL) { return 1; }
+    for (size_t i = 0; i < sizeof(names) / sizeof(*names); ++i) {
+        if (text_equal(args[3], names[i])) {
+            ++registrations[i];
+            check(text_equal(args[2], types[i]), "thread-safe registration type");
+            check(text_equal(args[6], "ricemath astroobs"), "category");
+            check(args[9]->xltype == xltypeStr && args[9]->val.str[0] != 0, "function help");
+            result->xltype = reject_registration ? xltypeErr : xltypeNum;
+            result->val.num = 1; return xlretSuccess;
+        }
+    }
+    check(0, "unexpected registration"); return 1;
+}
+static FARPROC symbol(HMODULE module, const char *name) {
+    FARPROC address = GetProcAddress(module, name);
+    check(address != NULL, name); return address;
+}
+#define TEST_1(fn, a, b, c, invalid) do { \
+    typedef XLOPER12 *(WINAPI *Function)(double); Function call = NULL; \
+    FARPROC address = symbol(module, "xll_" #fn); memcpy(&call, &address, sizeof(call)); \
+    if (call != NULL) { double expected = 0; \
+        check(rm_astroobs_##fn(a, &expected, NULL) == 0, "C success"); \
+        XLOPER12 *value = call(a); \
+        check(value->xltype == xltypeNum && memcmp(&value->val.num, &expected, sizeof(expected)) == 0, #fn " bits"); \
+        value = call(invalid); check(value->xltype == xltypeErr && value->val.err == xlerrNum, #fn " invalid"); } \
+} while (0)
+#define TEST_2(fn, a, b, c, invalid) do { \
+    typedef XLOPER12 *(WINAPI *Function)(double, double); Function call = NULL; \
+    FARPROC address = symbol(module, "xll_" #fn); memcpy(&call, &address, sizeof(call)); \
+    if (call != NULL) { double expected = 0; \
+        check(rm_astroobs_##fn(a, b, &expected, NULL) == 0, "C success"); \
+        XLOPER12 *value = call(a, b); \
+        check(value->xltype == xltypeNum && memcmp(&value->val.num, &expected, sizeof(expected)) == 0, #fn " bits"); \
+        value = call(a, invalid); check(value->xltype == xltypeErr && value->val.err == xlerrNum, #fn " invalid"); } \
+} while (0)
+#define TEST_3(fn, a, b, c, invalid) do { \
+    typedef XLOPER12 *(WINAPI *Function)(double, double, double); Function call = NULL; \
+    FARPROC address = symbol(module, "xll_" #fn); memcpy(&call, &address, sizeof(call)); \
+    if (call != NULL) { double expected = 0; \
+        check(rm_astroobs_##fn(a, b, c, &expected, NULL) == 0, "C success"); \
+        XLOPER12 *value = call(a, b, c); \
+        check(value->xltype == xltypeNum && memcmp(&value->val.num, &expected, sizeof(expected)) == 0, #fn " bits"); \
+        value = call(a, b, invalid); check(value->xltype == xltypeErr && value->val.err == xlerrNum, #fn " invalid"); } \
+} while (0)
+int main(int argc, char **argv) {
+    if (argc < 2) { return 1; }
+    wchar_t path[1024];
+    if (MultiByteToWideChar(CP_UTF8, MB_ERR_INVALID_CHARS, argv[1], -1, path, 1024) == 0) { return 1; }
+    HMODULE module = LoadLibraryW(path);
+    if (module == NULL) { fprintf(stderr, "LoadLibraryW: %lu\n", GetLastError()); return 1; }
+    typedef int (WINAPI *Lifecycle)(void);
+    Lifecycle open = NULL, close = NULL;
+    FARPROC address = symbol(module, "xlAutoOpen"); memcpy(&open, &address, sizeof(open));
+    address = symbol(module, "xlAutoClose"); memcpy(&close, &address, sizeof(close));
+    if (open != NULL && close != NULL) {
+        check(open() == 1, "xlAutoOpen");
+        for (size_t i = 0; i < sizeof(registrations) / sizeof(*registrations); ++i) { check(registrations[i] == 1, "registered once"); }
+        check(frees == 1, "module name freed");
+        TEST_1(airmass_plane_parallel, 0.5, 0, 0, -1);
+        TEST_2(airmass_spherical, 0.5, 758, 0, 0);
+        TEST_2(airmass_exponential, 0.5, 758, 0, 0);
+        TEST_3(observed_magnitude, 10, 0.15, 2, -1);
+        reject_registration = 1; check(open() == 0, "registration error rejected");
+        check(close() == 1, "xlAutoClose");
+    }
+    check(FreeLibrary(module) != 0, "FreeLibrary");
+    printf("XLL: 4 registrations, 4 bit comparisons, 4 invalid inputs; %u failures\n", failures);
+    return failures == 0 ? 0 : 1;
+}
