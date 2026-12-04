@@ -42,3 +42,6 @@ out. The focused test
 The assertion deletions cannot be killed by a separate exported-API test:
 `check_text` and `check_numbers` are private to the existing test module, and
 neither helper changes the library state or outputs.
+The follow-up gate exited 0 with `GATE GREEN` using
+`XDG_CACHE_HOME="$PWD/target/gate-cache"` to keep staticcheck's cache writable;
+the initial run stopped because its default cache directory was read-only.
