@@ -12,3 +12,4 @@ Final focused generator, cppcheck and all MISS_HIT checks pass. Diff whitespace 
 The full gate completed compilation of its Rust test targets; focused MATLAB work remains green. No further source changes are needed while the gate runs.
 Workspace Rust tests, doc tests and validation-report comparison passed. The gate has moved to no_std validation; MATLAB replay and lint checks remain green.
 The no_std host tests and doc tests passed; the gate is checking generated documentation and the remaining C/language bindings. No implementation changes since the successful focused checks.
+Documentation, embedded no_std builds, C symbol checks and the 337-check C smoke test passed. Full gate is now in the remaining language bindings, starting with Go.
