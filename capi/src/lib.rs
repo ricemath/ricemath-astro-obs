@@ -1057,3 +1057,7 @@ mod tests {
         assert_eq!(empty.len(), 0);
     }
 }
+
+#[cfg(all(test, not(feature = "std")))]
+#[path = "../tests/mutants_2_run.rs"]
+mod mutants_2_run;
