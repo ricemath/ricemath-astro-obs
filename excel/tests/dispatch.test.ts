@@ -88,36 +88,61 @@ await test("error factory receives numeric and other wrapper failures; other exc
 });
 
 const gate = await readFile(new URL("../../tools/gate.sh", import.meta.url), "utf8");
-const excelSteps = gate.slice(gate.indexOf('JS_TOOLS="'));
-
-await test("Excel gate skips missing tools, rejects malformed lint exceptions, and writes nothing", async (): Promise<void> => {
-  const directory = await mkdtemp(path.join(tmpdir(), "astroobs-excel-"));
-  const file = path.join(directory, "excel", "example.ts");
-  const directive = "// eslint-" + "disable";
-  try {
-    await mkdir(path.dirname(file));
-    const run = (): ReturnType<typeof spawnSync> =>
-      spawnSync(
-        "bash",
-        [
-          "-c",
-          `
+const helpers = gate.slice(gate.indexOf("fail() {"), gate.indexOf("\nrequire_target()"));
+const excelStart = gate.indexOf('step "Excel: tsc --strict --noEmit"');
+const excelEnd = gate.indexOf('step "Excel: manifest check"');
+const excelSteps = gate.slice(excelStart, excelEnd);
+const script = `
 set -euo pipefail
 step() { :; }
-have() { echo "SKIPPED: $1 is not installed"; return 1; }
+JS_TOOLS="\${RICEMATH_JS_TOOLS:?}"
+${helpers}
+require_tool tsc
+require_tool eslint
+require_tool prettier
 ${excelSteps}
-`,
-        ],
-        { cwd: directory, encoding: "utf8", env: { ...process.env, RICEMATH_JS_TOOLS: directory } },
-      );
+`;
+
+await test("Excel gate rejects missing tools and malformed lint exceptions, and writes nothing", async (): Promise<void> => {
+  const directory = await mkdtemp(path.join(tmpdir(), "astroobs-excel-"));
+  const file = path.join(directory, "excel", "example.ts");
+  const bin = path.join(directory, "bin");
+  const directive = "// eslint-" + "disable";
+  const run = (): ReturnType<typeof spawnSync> =>
+    spawnSync("/bin/bash", ["-c", script], {
+      cwd: directory,
+      encoding: "utf8",
+      env: {
+        ...process.env,
+        PATH: bin,
+        RICEMATH_JS_TOOLS: directory,
+        HOME: directory,
+      },
+    });
+  const stub = async (name: string): Promise<void> => {
+    await writeFile(path.join(bin, name), "#!/bin/sh\nexit 0\n", { mode: 0o755 });
+  };
+  try {
+    await mkdir(path.dirname(file));
+    await mkdir(bin);
+    await writeFile(path.join(bin, "grep"), '#!/bin/sh\nexec /usr/bin/grep "$@"\n', {
+      mode: 0o755,
+    });
+    await mkdir(path.join(directory, "node_modules", "@types", "node"), { recursive: true });
+    await mkdir(path.join(directory, "node_modules", "typescript-eslint"), { recursive: true });
     await writeFile(file, "export const value = 1;\n");
-    const result = run();
-    assert.equal(result.status, 0, String(result.stderr));
-    assert.match(String(result.stdout), /SKIPPED: tsc/);
-    assert.match(String(result.stdout), /SKIPPED: eslint/);
-    assert.match(String(result.stdout), /SKIPPED: prettier/);
-    assert.match(String(result.stdout), /GATE GREEN\n$/);
-    assert.equal(await readFile(file, "utf8"), "export const value = 1;\n");
+    for (const tool of ["tsc", "eslint", "prettier"]) {
+      for (const name of ["tsc", "eslint", "prettier"]) {
+        if (name === tool) await rm(path.join(bin, name), { force: true });
+        else await stub(name);
+      }
+      const missing = run();
+      assert.equal(missing.status, 1, String(missing.stderr));
+      assert.match(String(missing.stderr), new RegExp(`required tool ${tool} is not installed`));
+      assert.doesNotMatch(String(missing.stdout) + String(missing.stderr), /SKIPPED/);
+      assert.equal(await readFile(file, "utf8"), "export const value = 1;\n");
+    }
+    for (const name of ["tsc", "eslint", "prettier"]) await stub(name);
     for (const comment of [
       directive,
       `${directive}-next-line -- reason`,
@@ -127,11 +152,17 @@ ${excelSteps}
     ]) {
       await writeFile(file, `${comment}\n`);
       const rejected = run();
-      assert.equal(rejected.status, 1);
+      assert.equal(rejected.status, 1, String(rejected.stderr));
       assert.match(String(rejected.stdout), /excel\/example.ts:1:/);
+      assert.equal(await readFile(file, "utf8"), `${comment}\n`);
     }
     await writeFile(file, `${directive}-next-line rule -- documented reason\n`);
-    assert.equal(run().status, 0);
+    const accepted = run();
+    assert.equal(accepted.status, 0, String(accepted.stderr));
+    assert.equal(
+      await readFile(file, "utf8"),
+      `${directive}-next-line rule -- documented reason\n`,
+    );
   } finally {
     await rm(directory, { recursive: true, force: true });
   }
