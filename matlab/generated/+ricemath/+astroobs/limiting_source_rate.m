@@ -1,4 +1,4 @@
-function out = limiting_source_rate(snr, exposure, sky_rate, dark_rate, read_noise, pixels)
+function varargout = limiting_source_rate(snr, exposure, sky_rate, dark_rate, read_noise, pixels)
     % limiting_source_rate  Limiting source rate (C: rm_astroobs_limiting_source_rate).
     % Usage: out = ricemath.astroobs.limiting_source_rate(snr, exposure, sky_rate, dark_rate, read_noise, pixels)
     % Inputs: real double/single arrays; scalars broadcast, keeping shape. Angles are radians; other units follow the C header.
@@ -6,5 +6,5 @@ function out = limiting_source_rate(snr, exposure, sky_rate, dark_rate, read_noi
     % Errors: ricemath:astroobs:<kind name>, with the C error detail text.
     % Copyright (c) 2026 Kevin J. Rice
 
-    out = ricemath_astroobs_call('limiting_source_rate', snr, exposure, sky_rate, dark_rate, read_noise, pixels);
+    [varargout{1:nargout}] = ricemath_astroobs_call('limiting_source_rate', snr, exposure, sky_rate, dark_rate, read_noise, pixels);
 end

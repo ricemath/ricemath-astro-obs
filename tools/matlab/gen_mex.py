@@ -82,14 +82,14 @@ def wrapper_text(name: str, args: list[str], note: str) -> str:
         inputs = "real full double/single row or column vectors; no scalar broadcast"
     if name == "langley_fit":
         note = "scalar struct with slope (mag/airmass) and intercept (mag)"
-    return (f"function out = {name}({arglist})\n"
+    return (f"function varargout = {name}({arglist})\n"
             f"    % {name}  {name.replace('_', ' ').capitalize()} (C: {PREFIX}{name}).\n"
             f"    % Usage: out = ricemath.astroobs.{name}({arglist})\n"
             f"    % Inputs: {inputs}. Angles are radians; other units follow the C header.\n"
             f"    % Outputs: {note}; single input gives single output.\n"
             "    % Errors: ricemath:astroobs:<kind name>, with the C error detail text.\n"
             f"    % {COPYRIGHT}\n\n"
-            f"    out = ricemath_astroobs_call('{name}'{callargs});\nend\n")
+            f"    [varargout{{1:nargout}}] = ricemath_astroobs_call('{name}'{callargs});\nend\n")
 
 
 def check(files: dict[Path, str]) -> int:

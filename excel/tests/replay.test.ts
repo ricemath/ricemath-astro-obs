@@ -7,17 +7,6 @@ import * as functions from "../src/functions.ts";
 import { bits, fixtures, numbers, results } from "./lib/fixtures.ts";
 type Binding = (...args: number[]) => number;
 const bound: Record<string, unknown> = functions;
-const required = `extra_atmospheric_magnitude transmission extinction_from_optical_depth
-optical_depth_from_extinction langley_fit optical_depth_power_law angstrom_exponent
-rayleigh_optical_depth ab_magnitude flux_density_from_ab st_magnitude flux_density_from_st
-flux_nu_from_lambda flux_lambda_from_nu zenith_distance parallactic_angle
-hour_angle_at_zenith_distance zenith_distance_rate parallactic_angle_rate
-magnitude_from_flux_ratio flux_ratio_from_magnitude magnitude_sum distance_modulus
- distance_from_modulus absolute_magnitude`.split(/\s+/);
-await test("all 25 new custom functions exist", (): void => {
-  assert.equal(required.length, 25);
-  for (const name of required) assert.equal(typeof bound[name], "function", name);
-});
 await test("missing result fields decode as no values", (): void => {
   assert.deepEqual(numbers("-"), []);
   for (const value of [0, -0, Infinity, -Infinity, Number.MIN_VALUE]) {
@@ -31,7 +20,36 @@ assert.ok(wasm, "RICEMATH_ASTRO_OBS_WASM must name the wasm module");
 const wrapper = await load(await readFile(wasm));
 setEngine(wrapper);
 setErrorFactory((code: string, message: string): Error => new Error(`${code}: ${message}`));
+const camel = (name: string): string =>
+  name.replace(/_([a-z])/g, (_, c: string): string => c.toUpperCase());
+function coverage(bindings: Record<string, unknown>, names: readonly string[]): void {
+  for (const name of names)
+    assert.equal(typeof bindings[name], "function", `missing custom function: ${name}`);
+}
+await test("every f64 member has exactly one documented custom function", async (): Promise<void> => {
+  coverage(bound, wrapper.functionNames);
+  assert.deepEqual(
+    Object.keys(wrapper.f64)
+      .filter((name): boolean => name !== "call")
+      .sort(),
+    wrapper.functionNames.map(camel).sort(),
+  );
+  const text = await readFile(new URL("../src/functions.ts", import.meta.url), "utf8");
+  const ids = [...text.matchAll(/@customfunction\s+(\w+)/g)].map((match): string => match[1] ?? "");
+  assert.deepEqual(
+    ids.sort(),
+    wrapper.functionNames.map((name): string => name.toUpperCase()).sort(),
+  );
+  const { plate_scale: omitted, ...missing } = bound;
+  assert.equal(typeof omitted, "function");
+  assert.throws((): void => {
+    coverage(missing, wrapper.functionNames);
+  }, /missing custom function: plate_scale/);
+});
 function invoke(name: string, args: number[]): number[] {
+  if (name === "magnitude_total") {
+    return [(bound[name] as (range: number[][]) => number)([args.slice(0, 2), args.slice(2)])];
+  }
   if (name === "langley_fit") {
     const [length = 0, ...values] = args;
     const fit = bound[name] as (x: number[][], y: number[][]) => number[][];
@@ -46,7 +64,7 @@ await test("every bound f64 fixture preserves native bits or mapped Excel errors
   const files = new Map<string, string[]>();
   const seen = new Set<string>();
   let replayed = 0;
-  let unbound = 0;
+  const members = new Set<string>();
   for (const [tag, lane, id, row, args, output, status, field] of await results(source)) {
     assert.equal(tag, "R");
     if (lane !== "f64") continue;
@@ -60,10 +78,8 @@ await test("every bound f64 fixture preserves native bits or mapped Excel errors
     const name = wrapper.functionNames[Number(id)];
     assert.equal(name, fixture, row);
     assert.ok(name);
-    if (typeof bound[name] !== "function") {
-      unbound += 1;
-      continue;
-    }
+    assert.equal(typeof bound[name], "function", `missing custom function: ${name}`);
+    members.add(name);
     if (Number(status) === 0) {
       assert.deepEqual(invoke(name, numbers(args)).map(bits), numbers(output).map(bits), row);
     } else {
@@ -81,8 +97,9 @@ await test("every bound f64 fixture preserves native bits or mapped Excel errors
   }
   assert.equal(files.size, 6);
   assert.equal(seen.size, [...files.values()].flat().length);
-  assert.ok(replayed > 0);
+  assert.equal(replayed, seen.size);
+  assert.deepEqual([...members].sort(), [...wrapper.functionNames].sort());
   console.log(
-    `Excel replay: ${String(replayed)} f64 fixture rows with equal bits or mapped errors; ${String(unbound)} unbound`,
+    `Excel replay: ${String(replayed)} f64 fixture rows with equal bits or mapped errors`,
   );
 });

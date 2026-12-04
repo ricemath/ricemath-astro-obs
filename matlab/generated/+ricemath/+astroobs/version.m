@@ -1,4 +1,4 @@
-function out = version()
+function varargout = version()
     % version  Version (C: rm_astroobs_version).
     % Usage: out = ricemath.astroobs.version()
     % Inputs: none. Angles are radians; other units follow the C header.
@@ -6,5 +6,5 @@ function out = version()
     % Errors: ricemath:astroobs:<kind name>, with the C error detail text.
     % Copyright (c) 2026 Kevin J. Rice
 
-    out = ricemath_astroobs_call('version');
+    [varargout{1:nargout}] = ricemath_astroobs_call('version');
 end
