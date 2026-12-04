@@ -29,7 +29,9 @@ function invoke(name: string, args: number[]): number[] {
     const [length = 0, ...values] = args;
     const fit = bound[name] as (x: number[][], y: number[][]) => number[][];
     const range = (v: number[]): number[][] => [v.slice(0, 2), v.slice(2)];
-    return fit(range(values.slice(0, length)), range(values.slice(length))).flat();
+    const result = fit(range(values.slice(0, length)), range(values.slice(length)));
+    assert.equal(result.length, 1, "Langley result is one row");
+    return result.flat();
   }
   return [(bound[name] as Binding)(...args)];
 }
