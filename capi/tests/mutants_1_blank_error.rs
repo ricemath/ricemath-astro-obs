@@ -98,3 +98,57 @@ fn boundary_calls_execute_core_and_replace_dirty_detail() -> Result<(), Box<dyn 
     assert_zero_numbers(&detail);
     Ok(())
 }
+
+#[test]
+fn f32_calls_preserve_core_bits_and_optional_detail() -> Result<(), Box<dyn core::error::Error>> {
+    // Given valid inputs, when the f32 export runs, then it preserves the core bits.
+    for zenith in [0.0_f32, 0.5] {
+        let expected = airmass::airmass_plane_parallel(zenith)?;
+        let mut out = 777.0_f32;
+        let mut detail = dirty_detail();
+        // SAFETY: output and detail are separate writable locals.
+        let code = unsafe {
+            c::rm_astroobs_airmass_plane_parallel_f32(zenith, &raw mut out, &raw mut detail)
+        };
+        assert_eq!(code, 0);
+        assert_eq!(out.to_bits(), expected.to_bits());
+        assert_eq!(detail.code, code);
+        assert_zero_numbers(&detail);
+        assert_eq!(detail.field, [0; 32]);
+        assert_eq!(detail.reason, [0; 128]);
+        out = 777.0;
+        // SAFETY: output is writable and a null detail is explicitly allowed.
+        let code = unsafe {
+            c::rm_astroobs_airmass_plane_parallel_f32(zenith, &raw mut out, core::ptr::null_mut())
+        };
+        assert_eq!(code, 0);
+        assert_eq!(out.to_bits(), expected.to_bits());
+    }
+
+    // Given the excluded bound, when detail is omitted, then the error and output stay the same.
+    let bound = core::f32::consts::FRAC_PI_2;
+    let Error::InvalidInput { name, reason } = airmass::airmass_plane_parallel(bound).unwrap_err()
+    else {
+        return Err("the core must reject the upper zenith bound".into());
+    };
+    let mut out = 777.0_f32;
+    let mut detail = dirty_detail();
+    // SAFETY: output and detail are separate writable locals.
+    let with_detail = unsafe {
+        c::rm_astroobs_airmass_plane_parallel_f32(bound, &raw mut out, &raw mut detail)
+    };
+    assert_eq!(with_detail, 257);
+    assert_eq!(out.to_bits(), 777.0_f32.to_bits());
+    assert_eq!(detail.code, with_detail);
+    assert_zero_numbers(&detail);
+    assert_eq!(text(&detail.field)?, name);
+    assert_eq!(text(&detail.reason)?, reason);
+    // SAFETY: output is writable and a null detail is explicitly allowed.
+    let without_detail = unsafe {
+        c::rm_astroobs_airmass_plane_parallel_f32(bound, &raw mut out, core::ptr::null_mut())
+    };
+    assert_eq!(without_detail, with_detail);
+    assert_eq!(c::rm_astroobs_error_kind(without_detail), 1);
+    assert_eq!(out.to_bits(), 777.0_f32.to_bits());
+    Ok(())
+}
