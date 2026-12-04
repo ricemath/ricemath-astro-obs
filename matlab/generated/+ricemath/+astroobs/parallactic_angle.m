@@ -1,4 +1,4 @@
-function [out, err] = parallactic_angle(hour_angle, declination, latitude)
+function varargout = parallactic_angle(hour_angle, declination, latitude)
     % parallactic_angle  Parallactic angle (C: rm_astroobs_parallactic_angle).
     % Usage: out = ricemath.astroobs.parallactic_angle(hour_angle, declination, latitude)
     % Inputs: real double/single arrays; scalars broadcast, keeping shape. Angles are radians; other units follow the C header.
@@ -6,5 +6,5 @@ function [out, err] = parallactic_angle(hour_angle, declination, latitude)
     % Errors: ricemath:astroobs:<kind name>, with the C error detail text.
     % Copyright (c) 2026 Kevin J. Rice
 
-    [out, err] = ricemath_astroobs_call(nargout, 'parallactic_angle', hour_angle, declination, latitude);
+    [varargout{1:nargout}] = ricemath_astroobs_call('parallactic_angle', hour_angle, declination, latitude);
 end

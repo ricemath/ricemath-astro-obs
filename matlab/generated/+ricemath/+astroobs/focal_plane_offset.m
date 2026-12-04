@@ -1,4 +1,4 @@
-function [out, err] = focal_plane_offset(angle, focal_length)
+function varargout = focal_plane_offset(angle, focal_length)
     % focal_plane_offset  Focal plane offset (C: rm_astroobs_focal_plane_offset).
     % Usage: out = ricemath.astroobs.focal_plane_offset(angle, focal_length)
     % Inputs: real double/single arrays; scalars broadcast, keeping shape. Angles are radians; other units follow the C header.
@@ -6,5 +6,5 @@ function [out, err] = focal_plane_offset(angle, focal_length)
     % Errors: ricemath:astroobs:<kind name>, with the C error detail text.
     % Copyright (c) 2026 Kevin J. Rice
 
-    [out, err] = ricemath_astroobs_call(nargout, 'focal_plane_offset', angle, focal_length);
+    [varargout{1:nargout}] = ricemath_astroobs_call('focal_plane_offset', angle, focal_length);
 end

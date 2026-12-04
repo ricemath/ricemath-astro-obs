@@ -1,4 +1,4 @@
-function [out, err] = exposure_time(snr, source_rate, sky_rate, dark_rate, read_noise, pixels)
+function varargout = exposure_time(snr, source_rate, sky_rate, dark_rate, read_noise, pixels)
     % exposure_time  Exposure time (C: rm_astroobs_exposure_time).
     % Usage: out = ricemath.astroobs.exposure_time(snr, source_rate, sky_rate, dark_rate, read_noise, pixels)
     % Inputs: real double/single arrays; scalars broadcast, keeping shape. Angles are radians; other units follow the C header.
@@ -6,5 +6,5 @@ function [out, err] = exposure_time(snr, source_rate, sky_rate, dark_rate, read_
     % Errors: ricemath:astroobs:<kind name>, with the C error detail text.
     % Copyright (c) 2026 Kevin J. Rice
 
-    [out, err] = ricemath_astroobs_call(nargout, 'exposure_time', snr, source_rate, sky_rate, dark_rate, read_noise, pixels);
+    [varargout{1:nargout}] = ricemath_astroobs_call('exposure_time', snr, source_rate, sky_rate, dark_rate, read_noise, pixels);
 end

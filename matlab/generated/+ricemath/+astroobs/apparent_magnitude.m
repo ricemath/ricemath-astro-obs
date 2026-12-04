@@ -1,4 +1,4 @@
-function [out, err] = apparent_magnitude(absolute, distance_pc)
+function varargout = apparent_magnitude(absolute, distance_pc)
     % apparent_magnitude  Apparent magnitude (C: rm_astroobs_apparent_magnitude).
     % Usage: out = ricemath.astroobs.apparent_magnitude(absolute, distance_pc)
     % Inputs: real double/single arrays; scalars broadcast, keeping shape. Angles are radians; other units follow the C header.
@@ -6,5 +6,5 @@ function [out, err] = apparent_magnitude(absolute, distance_pc)
     % Errors: ricemath:astroobs:<kind name>, with the C error detail text.
     % Copyright (c) 2026 Kevin J. Rice
 
-    [out, err] = ricemath_astroobs_call(nargout, 'apparent_magnitude', absolute, distance_pc);
+    [varargout{1:nargout}] = ricemath_astroobs_call('apparent_magnitude', absolute, distance_pc);
 end

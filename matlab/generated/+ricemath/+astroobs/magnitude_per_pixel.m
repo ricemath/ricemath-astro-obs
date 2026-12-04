@@ -1,4 +1,4 @@
-function [out, err] = magnitude_per_pixel(surface_brightness, pixel_area)
+function varargout = magnitude_per_pixel(surface_brightness, pixel_area)
     % magnitude_per_pixel  Magnitude per pixel (C: rm_astroobs_magnitude_per_pixel).
     % Usage: out = ricemath.astroobs.magnitude_per_pixel(surface_brightness, pixel_area)
     % Inputs: real double/single arrays; scalars broadcast, keeping shape. Angles are radians; other units follow the C header.
@@ -6,5 +6,5 @@ function [out, err] = magnitude_per_pixel(surface_brightness, pixel_area)
     % Errors: ricemath:astroobs:<kind name>, with the C error detail text.
     % Copyright (c) 2026 Kevin J. Rice
 
-    [out, err] = ricemath_astroobs_call(nargout, 'magnitude_per_pixel', surface_brightness, pixel_area);
+    [varargout{1:nargout}] = ricemath_astroobs_call('magnitude_per_pixel', surface_brightness, pixel_area);
 end
