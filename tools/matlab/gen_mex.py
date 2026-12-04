@@ -35,11 +35,8 @@ def table_text(bound: list[tuple[str, list[str], str]]) -> str:
 #ifndef RICEMATH_ASTROOBS_MEX_TABLE_H
 #define RICEMATH_ASTROOBS_MEX_TABLE_H
 #include "ricemath_astroobs.h"
-#include <stddef.h>
-#include <stdint.h>
 typedef struct rm_mex_entry {{
-    const char *name;
-    size_t nargs;
+    const char *name; size_t nargs;
     int32_t (*call_f64)(const double *, double *, rm_astroobs_error_detail *);
     int32_t (*call_f32)(const float *, float *, rm_astroobs_error_detail *);
 }} rm_mex_entry;
@@ -48,30 +45,21 @@ typedef struct rm_mex_entry {{
         for lane, ctype in (("f64", "double"), ("f32", "float")):
             call = ", ".join(f"a[{i}]" for i in range(len(args)))
             suffix = "_f32" if lane == "f32" else ""
-            lines += [
-                f"static int32_t call_{name}_{lane}(const {ctype} *a, {ctype} *out,",
-                "                       rm_astroobs_error_detail *detail)",
-                "{",
-                f"    return {PREFIX}{name}{suffix}({call}, out, detail);",
-                "}",
-            ]
+            lines.append(f"static int32_t call_{name}_{lane}(const {ctype} *a, {ctype} *out, "
+                         "rm_astroobs_error_detail *detail)\n"
+                         f"{{ return {PREFIX}{name}{suffix}({call}, out, detail); }}")
     lines.append("static const rm_mex_entry rm_mex_table[] = {")
     for name, args, _note in bound:
         lines.append(f'    {{"{name}", {len(args)}, call_{name}_f64, call_{name}_f32}},')
-    lines += [
-        "};",
-        "static const size_t rm_mex_count = sizeof rm_mex_table / sizeof rm_mex_table[0];",
-        "#endif",
-        "",
-    ]
-    return "\n".join(lines)
+    return "\n".join(lines) + ("\n};\nstatic const size_t rm_mex_count = "
+                               "sizeof rm_mex_table / sizeof rm_mex_table[0];\n#endif\n")
 
 
 def wrapper_text(name: str, args: list[str], note: str) -> str:
     """Generate function help and the shared gateway call, including version."""
     arglist = ", ".join(args)
     callargs = f", {arglist}" if args else ""
-    inputs = "real double or single arrays; scalars broadcast and keep array shape" if args else "none"
+    inputs = "real double/single arrays; scalars broadcast, keeping shape" if args else "none"
     return (f"function out = {name}({arglist})\n"
             f"    % {name}  {name.replace('_', ' ').capitalize()} (C: {PREFIX}{name}).\n"
             f"    % Usage: out = ricemath.astroobs.{name}({arglist})\n"
@@ -101,7 +89,8 @@ def check(files: dict[Path, str]) -> int:
         if have != want:
             bad += 1
             sys.stdout.writelines(difflib.unified_diff(
-                have.splitlines(keepends=True), want.splitlines(keepends=True), str(path), "generated"))
+                have.splitlines(keepends=True), want.splitlines(keepends=True),
+                str(path), "generated"))
     for path in sorted(OUT_DIR.rglob("*")):
         if path.is_file() and path not in files:
             bad += 1

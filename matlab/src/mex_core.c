@@ -4,7 +4,6 @@
 #include "ricemath_astroobs_mex_table.h"
 #include <stdio.h>
 #include <string.h>
-
 static const rm_mex_entry *find_entry(const char *name)
 {
     for (size_t i = 0; i < rm_mex_count; i++) {
@@ -14,7 +13,6 @@ static const rm_mex_entry *find_entry(const char *name)
     }
     return NULL;
 }
-
 static void raise_status(int32_t code, const rm_astroobs_error_detail *detail)
 {
     char id[96];
@@ -22,7 +20,6 @@ static void raise_status(int32_t code, const rm_astroobs_error_detail *detail)
     mexErrMsgIdAndTxt(id, "%s%s%s", detail->field,
                       detail->field[0] != '\0' ? ": " : "", detail->reason);
 }
-
 /* Returns the argument that sets the output shape (the first non-scalar), or null on a mismatch. */
 static const mxArray *shape_source(int count, const mxArray *const *args)
 {
@@ -42,7 +39,6 @@ static const mxArray *shape_source(int count, const mxArray *const *args)
     }
     return source;
 }
-
 static double element(const mxArray *arg, size_t index)
 {
     const size_t at = (mxGetNumberOfElements(arg) == 1) ? 0 : index;
@@ -53,7 +49,6 @@ static double element(const mxArray *arg, size_t index)
     const double *data = (const double *)mxGetData(arg);
     return data[at];
 }
-
 static void run_elements(const rm_mex_entry *entry, const mxArray *const *args, int single,
                          const mxArray *result, size_t total)
 {
@@ -76,7 +71,6 @@ static void run_elements(const rm_mex_entry *entry, const mxArray *const *args, 
         }
     }
 }
-
 static void call_function(const rm_mex_entry *entry, int nrhs, const mxArray *const *args,
                           mxArray **plhs)
 {
@@ -104,7 +98,6 @@ static void call_function(const rm_mex_entry *entry, int nrhs, const mxArray *co
     run_elements(entry, args, single, result, mxGetNumberOfElements(source));
     plhs[0] = result;
 }
-
 static void list_functions(mxArray **plhs)
 {
     mxArray *cells = mxCreateCellMatrix((mwSize)rm_mex_count, 1);
@@ -113,7 +106,6 @@ static void list_functions(mxArray **plhs)
     }
     plhs[0] = cells;
 }
-
 void mexFunction(int nlhs, mxArray *plhs[], int nrhs, const mxArray *prhs[])
 {
     if (nrhs < 1 || !mxIsChar(prhs[0])) {

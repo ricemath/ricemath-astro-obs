@@ -1,7 +1,7 @@
 function out = exposure_time(snr, source_rate, sky_rate, dark_rate, read_noise, pixels)
     % exposure_time  Exposure time (C: rm_astroobs_exposure_time).
     % Usage: out = ricemath.astroobs.exposure_time(snr, source_rate, sky_rate, dark_rate, read_noise, pixels)
-    % Inputs: real double or single arrays; scalars broadcast and keep array shape. Angles are radians; other units follow the C header.
+    % Inputs: real double/single arrays; scalars broadcast, keeping shape. Angles are radians; other units follow the C header.
     % Outputs: Result: the rate time unit (source rate in electrons per time unit, sky and dark rates per pixel, read noise in electrons rms per pixel).; single input gives single output.
     % Errors: ricemath:astroobs:<kind name>, with the C error detail text.
     % Copyright (c) 2026 Kevin J. Rice
