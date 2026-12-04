@@ -16,3 +16,4 @@ Excel lint passes and the missing-tool/malformed-comment/source-integrity regres
 Focused Excel suite passes all 43 tests, including missing tools and source integrity. Final gate is continuing through MATLAB, Excel and XLL.
 Final rerun passes Python and MATLAB, including zero replay differences; awaiting Excel and XLL completion.
 Gate passed Excel, Windows static library, XLL build and lint, then Wine hit a read-only /run runtime path. Testing Wine with a private target/gate-runtime before rerunning unchanged gate.
+Wine ignores the writable XDG runtime/TMPDIR overrides and still attempts /run/user/1000/wine. All code checks and tests before Wine pass; investigating whether this environment can run the final harness without changing checks.
