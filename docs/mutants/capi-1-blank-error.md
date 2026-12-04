@@ -35,3 +35,5 @@ non-`std` `run` body listed above. The three other original survivors are caught
 `cargo test --offline --locked -j 2 --workspace` passes, as does the real
 non-`std` rlib build (`cargo rustc --offline --locked -j 2 -p
 ricemath-astro-obs-capi --lib --no-default-features --crate-type rlib`).
+The full gate exits zero with `GATE GREEN`; in a restricted filesystem it uses
+`XDG_CACHE_HOME=/tmp/astroobs-mutants-1-cache` so Go staticcheck can write its cache.
