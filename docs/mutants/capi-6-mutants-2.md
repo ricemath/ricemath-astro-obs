@@ -17,3 +17,8 @@ text with the core, and check every numeric detail directly. Additional tests
 check exported kind decoding and exact names, plus empty, exact-capacity,
 over-capacity and UTF-8 truncation of detail text. They do not call or modify the
 original helpers, and do not claim to kill assertion-removal mutations.
+
+Both runs with cargo-mutants 27.1.0 and the packet's exact command reported the
+same three MISSED mutations listed above, one unviable mutation, and no TIMEOUT.
+The focused test target passed all three tests in 0.00 seconds; the offline,
+locked workspace test suite also passed.
