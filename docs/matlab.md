@@ -2,17 +2,13 @@
 
 ## Status
 
-The `ricemath.astroobs` namespace wraps the C library with one MEX gateway.
-It is not published, including on MATLAB File Exchange or as an Octave package.
-The binary package targets the Octave version, platform, and architecture that built its MEX file.
-It contains the prebuilt gateway; installation does not rebuild Rust or the MEX file.
-The code is available under MIT OR Apache-2.0; both licence files accompany the package.
+The unpublished `ricemath.astroobs` namespace wraps the C library through one MEX gateway.
+The package targets its build Octave/platform/architecture and includes both MIT and Apache-2.0 licences.
 
 ## Build with Octave
 
-Use Octave 8 or newer, its development tools (`mkoctfile`), Python 3 for the
-binding index, and Rust with the locked dependencies available offline.
-From the repository root, the Linux commands used by the gate are:
+Requires Octave 8+, `mkoctfile`, Python 3 (binding index), and offline Rust dependencies.
+From the repository root, run the gate's Linux build commands:
 
 ```sh
 nice -n 10 cargo build --offline --locked -j 2 --release -p ricemath-astro-obs-capi
@@ -29,25 +25,19 @@ archive = build_pkg(tempname(), which('ricemath_astroobs_mex'));
 pkg('install', '-local', archive);
 ```
 
-`build_pkg` rejects output inside the checkout, including through symlinks.
-It stages the wrapper source, generated namespace, MEX file, DESCRIPTION,
-both licences, COPYING, and an INDEX generated from `gen_mex.py --list`.
-Its staging folder is removed on exit; the archive remains under the requested
-output directory. Python is needed to build the archive, but not to use it.
+`build_pkg` rejects checkout paths, including symlinks; staging is removed after archiving.
+The archive contains wrappers, generated namespace, MEX, DESCRIPTION, licences, COPYING,
+and INDEX from `gen_mex.py --list`. Python is needed only to build the archive.
 
-In a fresh Octave session, use the installed package:
+In a fresh Octave session:
 
 ```matlab
 pkg load ricemath-astroobs
 ricemath.astroobs.airmass_plane_parallel(0)
-pkg unload ricemath-astroobs
-pkg uninstall -local ricemath-astroobs
 ```
 
-The package test uses a temporary prefix, architecture prefix, package lists,
-and XDG configuration in a separate Octave process. It removes checkout paths
-before calling the installed wrappers, then uninstalls and removes its temporary folders.
-It writes no package artefact into the checkout.
+The package test isolates prefixes, lists, and XDG configuration in a temporary Octave process,
+removes checkout paths, calls installed wrappers, uninstalls, and removes temporary folders.
 
 ## Build with MATLAB
 
@@ -62,26 +52,18 @@ mex('-R2017b', '-Icapi/include', '-Imatlab/src', '-Imatlab/generated', ...
 addpath('matlab/src', 'matlab/generated', 'target/matlab');
 ```
 
-Use the static-library name and system linker flags for your platform.
-Build a separate gateway for MATLAB; the Octave MEX binary is not a MATLAB binary.
-The gate does not run MATLAB: a MATLAB licence is not available to it.
-Running MATLAB `checkcode` is an owner step (D54), along with a MATLAB build and smoke test.
+Adapt static-library names and linker flags for your platform; build a separate MATLAB gateway.
+The gate has no MATLAB licence. MATLAB build, smoke test, and `checkcode` are owner steps (D54).
 
 ## API
 
-Every table row gives the double C export. Except for `version`, appending `_f32`
-selects its single-precision C export. MATLAB calls select the precision from inputs:
-all `double` inputs use f64; any `single` input selects f32 for all arguments and results.
-Other numeric classes, logical, complex, and sparse arrays raise a type error.
-Ordinary functions broadcast scalar arguments against arrays; all nonscalar inputs
-must have exactly the same size. The output preserves that size, including empty arrays.
-`langley_fit` and `magnitude_total` take row or column vectors, without broadcasting.
-Their results are scalar; a Langley fit has `slope` and `intercept` fields of the selected class.
-`version()` returns a character vector.
+The table lists double C exports; append `_f32` for single precision except `version`.
+All `double` inputs select f64; any `single` input selects f32 for every argument and result.
+Only real, full double/single arrays are accepted; scalars broadcast against matching array sizes.
+`langley_fit` and `magnitude_total` accept row/column vectors without broadcasting and return
+scalars. Fit fields use the selected class; `version()` returns a character vector.
 
 Angles are radians. Units and domains are those of the [C API](c-api.md#functions-and-units).
-The arguments below omit the C pointers, lengths, and output/detail arguments.
-
 | C export (double) | MATLAB call | Arguments in order | Result / fields |
 |---|---|---|---|
 | `rm_astroobs_ab_magnitude` | `ricemath.astroobs.ab_magnitude(flux_density)` | `flux_density` | AB magnitude; mag (input Jy) |
@@ -146,60 +128,33 @@ With two outputs, `[result, err] = ricemath.astroobs.<function>(...)` returns th
 result and `err = []` on success, or `result = []` and an error struct on failure.
 An array call fails atomically: it returns no partial result.
 
-The error struct has `status` (the complete C status), `kind_name`, `field`,
-`reason`, and `message`. Optional `expected`, `found`, `index`, `expected_value`,
-and `found_value` fields appear only when the corresponding C detail bit is set.
-Count fields use `uint64`; value fields use `double`. No current core error sets those optional bits.
-The C status identifies the C argument position; `field` identifies the core input name.
-
-C failures throw identifiers `ricemath:astroobs:invalid_input`,
-`ricemath:astroobs:no_value`, `ricemath:astroobs:null_pointer`,
-`ricemath:astroobs:panic`, or `ricemath:astroobs:unknown_error` in the one-output form.
-Gateway validation errors always throw, including in the two-output form:
-`ricemath:astroobs:type`, `ricemath:astroobs:size`, `ricemath:astroobs:nargin`,
-`ricemath:astroobs:nargout`, and `ricemath:astroobs:unknown`.
-Generated wrappers also enforce their declared argument counts.
+The error struct contains `status` (complete C status), `kind_name`, `field`, `reason`, and
+`message`. Optional `expected`, `found`, `index`, `expected_value`, and `found_value` appear
+only for set C detail bits; current core errors set none. Counts are `uint64`, values `double`.
+Status identifies the C argument position; `field` identifies the core input.
+One-output C failures throw `ricemath:astroobs:` identifiers with suffixes `invalid_input`,
+`no_value`, `null_pointer`, `panic`, or `unknown_error`. Gateway errors always throw, including
+with two outputs: `type`, `size`, `nargin`, `nargout`, or `unknown` under the same prefix.
 
 ## Bits
 
-The gateway calls the Rust core through the C ABI; it contains no second set of formulas.
-Double results retain f64 bits, and single results retain f32 bits. Mixed-precision
-calls round every input to single before computing. Compare bit patterns with
-`typecast`, rather than decimal printing. The example uses `%.12g` for readable output;
-it does not display every result bit. Transcendental calculations use the core's `libm`.
+The C gateway preserves core f64/f32 bits through `libm`; mixed inputs round to single first.
+Compare bits using `typecast`; the example's `%.12g` does not show every bit.
 
 ## Lint and tests
 
-Run the full project gate from the repository root:
+Run `nice -n 10 tools/gate.sh` from the root; it must end with `GATE GREEN`. Checks:
 
-```sh
-nice -n 10 tools/gate.sh
-```
+- `python3 -I tools/matlab/gen_mex.py --check`: generated wrappers and adapters.
+- `mh_style matlab`, `mh_lint matlab`, `mh_metric --ci matlab`: miss_hit rules.
+- GCC, clang-tidy, cppcheck: gateway C lint when installed; `mkoctfile --mex`: build.
+- Rust `fixture_results`: reference bits, codes, and detail fields for both precisions.
+- `matlab/tests/run_tests.m`: every `test_*.m`, including fixture replay, document code/output
+  and API coverage, changed-output line diagnostics, and temporary package installation tests.
 
-Its final line must be `GATE GREEN`. MATLAB checks include:
-
-- `python3 -I tools/matlab/gen_mex.py --check` verifies generated wrappers and adapters.
-- `mh_style matlab`, `mh_lint matlab`, and `mh_metric --ci matlab` enforce miss_hit rules.
-- GCC, clang-tidy, and cppcheck check the MEX gateway C code when installed.
-- `mkoctfile --mex` builds the gateway against the release static library.
-- Native Rust `fixture_results` produces reference bits, codes, and detail fields.
-- `matlab/tests/run_tests.m` runs every `matlab/tests/test_*.m` through Octave `test()`.
-  Fixture replay compares every result bit and error detail in both precisions.
-  `test_docs.m` compares this example's code and output and checks API coverage.
-  A changed output line fails with its line number. `test_pkg.m` builds, installs,
-  loads, calls, and uninstalls the package in temporary storage.
-
-To run the Octave step after building the MEX file:
-
-```sh
-nice -n 10 cargo run --offline --locked -j 2 --quiet -p ricemath-astro-obs-wasm --example fixture_results > target/matlab/fixture_results.tsv
-RICEMATH_ASTRO_OBS_RESULTS="$PWD/target/matlab/fixture_results.tsv" octave --no-gui --no-window-system --norc --quiet --eval "addpath('matlab/src', 'matlab/generated', 'target/matlab', 'matlab/tests'); exit(run_tests())"
-```
-
-Tests run in under one minute. MATLAB lint exceptions require a reason and use only
-`%| pragma Justify(mh_metric, "<metric>", "<reason>");` or
-`% mh:ignore_style -- <reason>`. Generated files are regenerated, never edited by hand.
-
+Tests run in under one minute. Lint exceptions require a reason:
+`%| pragma Justify(mh_metric, "<metric>", "<reason>");` or `% mh:ignore_style -- <reason>`.
+Regenerate generated files; never edit them by hand.
 ## Example
 
 ```matlab
