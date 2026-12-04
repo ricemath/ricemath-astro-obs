@@ -129,7 +129,9 @@ static void test_manager(HMODULE module) {
     check(error->xltype == xltypeErr && error->val.err == xlerrValue, "manager invalid action");
 }
 #include "replay.c" // NOLINT(bugprone-suspicious-include): The gate builds the harness as one translation unit.
-#include <../tests/docs.c>
+#define XLL_DOCUMENT_CHECK "docs.c"
+#include XLL_DOCUMENT_CHECK
+#undef XLL_DOCUMENT_CHECK
 static void test_arrays(HMODULE module) {
     typedef XLOPER12 *(__stdcall *Total)(XLOPER12 *);
     typedef XLOPER12 *(__stdcall *Fit)(XLOPER12 *, XLOPER12 *);
