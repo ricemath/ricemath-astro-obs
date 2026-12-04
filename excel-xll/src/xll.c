@@ -126,10 +126,15 @@ XLL_EXPORT int __stdcall xlAutoOpen(void) {
 #define TYPE_8 "QBBBBBBBB$"
 #define TYPE_L "QQQ$"
 #define TYPE_T "QQ$"
-#define UDF(fn, id, shape, help, args) \
-    if (!register_udf(&module, "xll_" #fn, TYPE_##shape, "ASTROOBS." #id, help, args, (int)strlen(TYPE_##shape) - 2)) { success = 0; }
+    static const struct { const char *procedure, *type, *name, *help, *arguments; } rows[] = {
+#define UDF(fn, id, shape, help, args) {"xll_" #fn, TYPE_##shape, "ASTROOBS." #id, help, args},
 #include "udf_list.h"
 #undef UDF
+    };
+    for (size_t i = 0; i < sizeof(rows) / sizeof(*rows); ++i) {
+        if (!register_udf(&module, rows[i].procedure, rows[i].type, rows[i].name, rows[i].help,
+                          rows[i].arguments, (int)strlen(rows[i].type) - 2)) { success = 0; }
+    }
     XLOPER12 *free_args[] = {&module};
     if (callback(xlFree, 1, free_args, NULL) != xlretSuccess) { success = 0; }
     return success;
