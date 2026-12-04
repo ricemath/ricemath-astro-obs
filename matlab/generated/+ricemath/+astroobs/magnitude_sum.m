@@ -1,4 +1,4 @@
-function out = magnitude_sum(magnitude_1, magnitude_2)
+function varargout = magnitude_sum(magnitude_1, magnitude_2)
     % magnitude_sum  Magnitude sum (C: rm_astroobs_magnitude_sum).
     % Usage: out = ricemath.astroobs.magnitude_sum(magnitude_1, magnitude_2)
     % Inputs: real double/single arrays; scalars broadcast, keeping shape. Angles are radians; other units follow the C header.
@@ -6,5 +6,5 @@ function out = magnitude_sum(magnitude_1, magnitude_2)
     % Errors: ricemath:astroobs:<kind name>, with the C error detail text.
     % Copyright (c) 2026 Kevin J. Rice
 
-    out = ricemath_astroobs_call('magnitude_sum', magnitude_1, magnitude_2);
+    [varargout{1:nargout}] = ricemath_astroobs_call('magnitude_sum', magnitude_1, magnitude_2);
 end
