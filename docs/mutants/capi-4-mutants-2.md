@@ -21,3 +21,8 @@ fields and set bits, and complete text including the NUL and zero tail. The core
 crate supplies successful result bits and invalid-input text for the same input.
 This complements the preceding row's f64 test; it does not kill assertion
 deletions in an unrelated private test module. No production defect was found.
+
+Both offline cargo-mutants 27.1.0 sweeps reported exactly the three MISSED
+entries above, one additional unviable mutant, and no TIMEOUT entries (exit 2).
+They used `--no-shuffle` and `-j 2` to honor the repository CPU limit, with output
+under `target/mutants-capi-4`. The focused new test passed in 0.00 seconds.

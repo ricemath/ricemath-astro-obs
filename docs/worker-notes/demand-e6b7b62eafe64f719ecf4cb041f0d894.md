@@ -4,3 +4,4 @@ I will verify the listed mutations with cargo-mutants or controlled temporary mu
 Inspection found the same three helpers already classified by the preceding row: assertion deletions and an overwritten sentinel; I will verify them and add f32 exported-boundary coverage. The first mutant command needed target/ created; rerunning with two workers follows the repository CPU limit.
 Added the equivalence table and an f32 test that reuses details across errors and successes with both sentinel signs; focused tests and the first mutation sweep are running.
 The first sweep reproduced 3 MISSED and 1 unviable with no timeouts; the focused f32 test passed in 0.00s. The second sweep and full gate are running; the diff whitespace check passed.
+The second sweep confirmed all three documented equivalents, one unviable, and no timeouts; compilation and lint checks passed and the gate has reached workspace tests.
