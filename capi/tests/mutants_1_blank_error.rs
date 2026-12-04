@@ -3,13 +3,9 @@ use core::ffi::{CStr, c_char};
 use ricemath_astro_obs::{Error, airmass};
 use ricemath_astro_obs_capi as c;
 
-fn text(chars: &[c_char]) -> String {
+fn text(chars: &[c_char]) -> Result<String, Box<dyn core::error::Error>> {
     let bytes: Vec<_> = chars.iter().map(|v| v.to_ne_bytes()[0]).collect();
-    CStr::from_bytes_until_nul(&bytes)
-        .unwrap()
-        .to_str()
-        .unwrap()
-        .to_owned()
+    Ok(CStr::from_bytes_until_nul(&bytes)?.to_str()?.to_owned())
 }
 
 fn dirty_detail() -> c::RmAstroobsErrorDetail {
@@ -55,7 +51,8 @@ fn every_kind_decodes_exactly_with_and_without_position() {
 }
 
 #[test]
-fn boundary_calls_execute_core_and_replace_dirty_detail() {
+fn boundary_calls_execute_core_and_replace_dirty_detail() -> Result<(), Box<dyn core::error::Error>>
+{
     let mut out = 777.0_f64;
     let mut detail = dirty_detail();
     let expected = airmass::airmass_plane_parallel(0.0_f64).unwrap();
@@ -71,7 +68,7 @@ fn boundary_calls_execute_core_and_replace_dirty_detail() {
     let bound = core::f64::consts::FRAC_PI_2;
     let Error::InvalidInput { name, reason } = airmass::airmass_plane_parallel(bound).unwrap_err()
     else {
-        unreachable!()
+        return Err("the core must reject the upper zenith bound".into());
     };
     detail = dirty_detail();
     out = 777.0;
@@ -82,8 +79,8 @@ fn boundary_calls_execute_core_and_replace_dirty_detail() {
     assert_eq!(c::rm_astroobs_error_kind(code), 1);
     assert_eq!(out.to_bits(), 777.0_f64.to_bits());
     assert_eq!(detail.code, code);
-    assert_eq!(text(&detail.field), name);
-    assert_eq!(text(&detail.reason), reason);
+    assert_eq!(text(&detail.field)?, name);
+    assert_eq!(text(&detail.reason)?, reason);
     assert_zero_numbers(&detail);
     assert!(detail.field.iter().skip(name.len()).all(|v| *v == 0));
     assert!(detail.reason.iter().skip(reason.len()).all(|v| *v == 0));
@@ -96,7 +93,8 @@ fn boundary_calls_execute_core_and_replace_dirty_detail() {
     assert_eq!(code, 515);
     assert_eq!(c::rm_astroobs_error_kind(code), 3);
     assert_eq!(detail.code, code);
-    assert_eq!(text(&detail.field), "out");
-    assert_eq!(text(&detail.reason), "the pointer is null");
+    assert_eq!(text(&detail.field)?, "out");
+    assert_eq!(text(&detail.reason)?, "the pointer is null");
     assert_zero_numbers(&detail);
+    Ok(())
 }
