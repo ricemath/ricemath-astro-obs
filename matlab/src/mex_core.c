@@ -59,6 +59,22 @@ static mxArray *slice_result(const mxArray *values, size_t index)
     }
     return value;
 }
+static mxArray *copy_slice(const mxArray *arg, int single)
+{
+    const size_t length = mxGetNumberOfElements(arg);
+    mxArray *storage = mxCreateNumericMatrix((mwSize)(length ? length : 1), 1,
+                                            single ? mxSINGLE_CLASS : mxDOUBLE_CLASS, mxREAL);
+    double *out64 = (double *)mxGetData(storage);
+    float *out32 = (float *)mxGetData(storage);
+    for (size_t i = 0; i < length; i++) {
+        if (single) {
+            out32[i] = (float)element(arg, i);
+        } else {
+            out64[i] = element(arg, i);
+        }
+    }
+    return storage;
+}
 static void run_slices(const rm_mex_entry *entry, const mxArray *const *args, int single,
                        mxArray **plhs)
 {
@@ -77,19 +93,9 @@ static void run_slices(const rm_mex_entry *entry, const mxArray *const *args, in
     for (size_t k = 0; k < entry->nargs; k++) {
         lengths[k] = mxGetNumberOfElements(args[k]);
         /* C requires a nonnull aligned pointer even for an empty slice. */
-        storage[k] = mxCreateNumericMatrix((mwSize)(lengths[k] ? lengths[k] : 1), 1,
-                                           single ? mxSINGLE_CLASS : mxDOUBLE_CLASS, mxREAL);
-        double *out64 = (double *)mxGetData(storage[k]);
-        float *out32 = (float *)mxGetData(storage[k]);
-        for (size_t i = 0; i < lengths[k]; i++) {
-            if (single) {
-                out32[i] = (float)element(args[k], i);
-            } else {
-                out64[i] = element(args[k], i);
-            }
-        }
-        wide[k] = out64;
-        narrow[k] = out32;
+        storage[k] = copy_slice(args[k], single);
+        wide[k] = (const double *)mxGetData(storage[k]);
+        narrow[k] = (const float *)mxGetData(storage[k]);
     }
     mxArray *values = mxCreateNumericMatrix(entry->line ? 2 : 1, 1,
                                             single ? mxSINGLE_CLASS : mxDOUBLE_CLASS, mxREAL);
