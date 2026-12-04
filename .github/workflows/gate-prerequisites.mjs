@@ -4,6 +4,7 @@ import { mkdtempSync, mkdirSync, readFileSync, rmSync, writeFileSync } from "nod
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import test from "node:test";
+import { fileURLToPath } from "node:url";
 
 const gate = readFileSync(new URL("../../tools/gate.sh", import.meta.url), "utf8");
 const tools = (
@@ -181,3 +182,138 @@ for (const [name, contents, status] of [
     assert.equal(result.status, status, result.stdout + result.stderr);
   });
 }
+
+const repo = fileURLToPath(new URL("../..", import.meta.url));
+
+function releaseStepScript() {
+  const marker = 'step "release files: CITATION.cff and .zenodo.json"';
+  const start = gate.indexOf(marker);
+  assert.notEqual(start, -1, "gate must check CITATION.cff and .zenodo.json");
+  const end = gate.indexOf('\nstep "', start + marker.length);
+  assert.notEqual(end, -1, "release-file step must end before the next step");
+  return gate.slice(start + marker.length, end);
+}
+
+function runReleaseStep(cwd) {
+  return spawnSync("/bin/bash", ["-c", `set -euo pipefail\n${releaseStepScript()}`], {
+    cwd,
+    env: process.env,
+    encoding: "utf8",
+    timeout: 3000,
+  });
+}
+
+test("release files: real CITATION.cff and .zenodo.json pass", () => {
+  const result = runReleaseStep(repo);
+  assert.equal(result.status, 0, result.stdout + result.stderr);
+});
+
+test("release files: a filled doi in .zenodo.json fails", (t) => {
+  const root = sandbox(t);
+  writeFileSync(join(root, "CITATION.cff"), readFileSync(join(repo, "CITATION.cff")));
+  const zenodo = JSON.parse(readFileSync(join(repo, ".zenodo.json"), "utf8"));
+  zenodo.doi = "10.5281/zenodo.1";
+  writeFileSync(join(root, ".zenodo.json"), `${JSON.stringify(zenodo, null, 2)}\n`);
+  const result = runReleaseStep(root);
+  assert.equal(result.status, 1, result.stdout + result.stderr);
+  assert.match(result.stderr, /gate: ERROR: \.zenodo\.json doi must be empty/);
+});
+
+test("release files: a filled doi in CITATION.cff fails", (t) => {
+  const root = sandbox(t);
+  const citation = readFileSync(join(repo, "CITATION.cff"), "utf8");
+  writeFileSync(
+    join(root, "CITATION.cff"),
+    `${citation.replace(/\s*$/, "")}\ndoi: "10.5281/zenodo.1"\n`,
+  );
+  writeFileSync(join(root, ".zenodo.json"), readFileSync(join(repo, ".zenodo.json")));
+  const result = runReleaseStep(root);
+  assert.equal(result.status, 1, result.stdout + result.stderr);
+  assert.match(result.stderr, /gate: ERROR: CITATION\.cff doi must be absent or ""/);
+});
+
+test("ci workflow runs the gate on push and pull request with pinned actions", () => {
+  const ci = readFileSync(join(repo, ".github/workflows/ci.yml"), "utf8");
+  assert.match(ci, /^name: gate$/m);
+  assert.match(ci, /^on: \[push, pull_request\]$/m);
+  assert.match(ci, /^permissions:\n {2}contents: read$/m);
+  assert.match(ci, /runs-on: ubuntu-24\.04/);
+  assert.match(
+    ci,
+    /rustup toolchain install 1\.100\.1 --profile minimal --component clippy,rustfmt/,
+  );
+  assert.match(ci, /rustup default 1\.100\.1/);
+  assert.doesNotMatch(ci, /dtolnay\/rust-toolchain/);
+  assert.match(ci, /bash \.github\/workflows\/gate-setup\.sh/);
+  assert.match(ci, /node --test \.github\/workflows\/gate-prerequisites\.mjs/);
+  assert.match(ci, /nice -n 10 tools\/gate\.sh/);
+  assert.match(ci, /node-version: 22/);
+  assert.match(ci, /go-version: '1\.26\.11'/);
+  assert.match(ci, /cache: false/);
+  const uses = ci.split("\n").filter((line) => /^\s*(?:-\s*)?uses\s*:/.test(line));
+  assert.equal(uses.length, 3);
+  for (const line of uses) {
+    assert.match(
+      line,
+      /^\s*(?:-\s*)?uses: [A-Za-z0-9_.-]+\/[A-Za-z0-9_.-]+(?:\/[A-Za-z0-9_.-]+)*@[a-fA-F0-9]{40} # \S.*$/,
+    );
+  }
+  assert.match(ci, /actions\/checkout@11bd71901bbe5b1630ceea73d27597364c9af683 # v4\.2\.2/);
+  assert.match(ci, /actions\/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4\.4\.0/);
+  assert.match(ci, /actions\/setup-go@0a12ed9d6a96ab950c8f026ed9f722fe0da7ef32 # v5\.0\.2/);
+});
+
+test("committed workflow actions are pinned by full commit hash", () => {
+  const marker = 'step "workflow actions are pinned by full commit hash"';
+  const start = gate.indexOf(marker);
+  assert.notEqual(start, -1);
+  const end = gate.indexOf('\nstep "', start + marker.length);
+  const script = gate.slice(start + marker.length, end);
+  const result = spawnSync("/bin/bash", ["-c", `set -euo pipefail\n${script}`], {
+    cwd: repo,
+    env: process.env,
+    encoding: "utf8",
+    timeout: 3000,
+  });
+  assert.equal(result.status, 0, result.stdout + result.stderr);
+});
+
+test("gate-setup.sh installs the gate prerequisites", () => {
+  const setup = readFileSync(join(repo, ".github/workflows/gate-setup.sh"), "utf8");
+  const result = spawnSync("/bin/bash", ["-n", join(repo, ".github/workflows/gate-setup.sh")], {
+    encoding: "utf8",
+  });
+  assert.equal(result.status, 0, result.stderr);
+  assert.match(setup, /sudo apt-get install -y/);
+  for (const pkg of [
+    "binutils",
+    "build-essential",
+    "clang-tidy",
+    "cppcheck",
+    "gcc-mingw-w64-x86-64",
+    "libffi-platypus-perl",
+    "liboctave-dev",
+    "libperl-critic-perl",
+    "libtest2-suite-perl",
+    "octave",
+    "perltidy",
+    "wine",
+    "wine64",
+  ]) {
+    assert.match(setup, new RegExp(`\\b${pkg}\\b`));
+  }
+  assert.match(
+    setup,
+    /rustup target add thumbv7em-none-eabihf wasm32-unknown-unknown x86_64-pc-windows-gnu/,
+  );
+  assert.match(setup, /sudo npm install --global typescript@5\.9\.3/);
+  assert.match(setup, /ruff==0\.17\.6/);
+  assert.match(setup, /pytest==9\.2\.0/);
+  assert.match(setup, /miss_hit==0\.9\.44/);
+  assert.match(setup, /mvdan\.cc\/gofumpt@v0\.8\.0/);
+  assert.match(setup, /golang\.org\/x\/tools\/cmd\/goimports@v0\.31\.0/);
+  assert.match(setup, /honnef\.co\/go\/tools\/cmd\/staticcheck@v0\.8\.2/);
+  assert.match(setup, /github\.com\/golangci\/golangci-lint\/v2\/cmd\/golangci-lint@v2\.15\.0/);
+  assert.match(setup, /cargo fetch --locked\n/);
+  assert.match(setup, /cargo fetch --locked --manifest-path capi\/Cargo\.toml/);
+});
