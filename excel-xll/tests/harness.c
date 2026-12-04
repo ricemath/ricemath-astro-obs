@@ -1,5 +1,4 @@
 #include <stdint.h>
-#include <float.h>
 #include <stdio.h>
 #include <string.h>
 #include <windows.h> // IWYU pragma: keep
