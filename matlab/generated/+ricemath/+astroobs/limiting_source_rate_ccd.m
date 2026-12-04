@@ -1,14 +1,9 @@
 function out = limiting_source_rate_ccd(snr, exposure, sky_rate, dark_rate, read_noise, digitization_noise, pixels, sky_pixels)
-    % limiting_source_rate_ccd  Limiting source rate ccd (C function rm_astroobs_limiting_source_rate_ccd).
-    %
-    %   out = ricemath.astroobs.limiting_source_rate_ccd(snr, exposure, sky_rate, dark_rate, read_noise, digitization_noise, pixels, sky_pixels)
-    %
-    % Inputs: real double or single arrays; a scalar is broadcast and the shape of an
-    % array is kept. Units follow the C header; the result is in:
-    % electrons per time unit.
-    % Outputs: out has the shape of the inputs; single input gives single output.
-    % Errors: a C status throws ricemath:astroobs:<kind name> with the detail text.
-    %
+    % limiting_source_rate_ccd  Limiting source rate ccd (C: rm_astroobs_limiting_source_rate_ccd).
+    % Usage: out = ricemath.astroobs.limiting_source_rate_ccd(snr, exposure, sky_rate, dark_rate, read_noise, digitization_noise, pixels, sky_pixels)
+    % Inputs: real double or single arrays; scalars broadcast and keep array shape. Angles are radians; other units follow the C header.
+    % Outputs: Result: electrons per time unit.; single input gives single output.
+    % Errors: ricemath:astroobs:<kind name>, with the C error detail text.
     % Copyright (c) 2026 Kevin J. Rice
 
     out = ricemath_astroobs_call('limiting_source_rate_ccd', snr, exposure, sky_rate, dark_rate, read_noise, digitization_noise, pixels, sky_pixels);

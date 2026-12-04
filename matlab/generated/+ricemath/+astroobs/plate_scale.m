@@ -1,14 +1,9 @@
 function out = plate_scale(focal_length)
-    % plate_scale  Plate scale (C function rm_astroobs_plate_scale).
-    %
-    %   out = ricemath.astroobs.plate_scale(focal_length)
-    %
-    % Inputs: real double or single arrays; a scalar is broadcast and the shape of an
-    % array is kept. Units follow the C header; the result is in:
-    % radians per length unit.
-    % Outputs: out has the shape of the inputs; single input gives single output.
-    % Errors: a C status throws ricemath:astroobs:<kind name> with the detail text.
-    %
+    % plate_scale  Plate scale (C: rm_astroobs_plate_scale).
+    % Usage: out = ricemath.astroobs.plate_scale(focal_length)
+    % Inputs: real double or single arrays; scalars broadcast and keep array shape. Angles are radians; other units follow the C header.
+    % Outputs: Result: radians per length unit.; single input gives single output.
+    % Errors: ricemath:astroobs:<kind name>, with the C error detail text.
     % Copyright (c) 2026 Kevin J. Rice
 
     out = ricemath_astroobs_call('plate_scale', focal_length);

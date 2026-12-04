@@ -1,14 +1,9 @@
 function out = distance_from_modulus(modulus)
-    % distance_from_modulus  Distance from modulus (C function rm_astroobs_distance_from_modulus).
-    %
-    %   out = ricemath.astroobs.distance_from_modulus(modulus)
-    %
-    % Inputs: real double or single arrays; a scalar is broadcast and the shape of an
-    % array is kept. Units follow the C header; the result is in:
-    % parsecs.
-    % Outputs: out has the shape of the inputs; single input gives single output.
-    % Errors: a C status throws ricemath:astroobs:<kind name> with the detail text.
-    %
+    % distance_from_modulus  Distance from modulus (C: rm_astroobs_distance_from_modulus).
+    % Usage: out = ricemath.astroobs.distance_from_modulus(modulus)
+    % Inputs: real double or single arrays; scalars broadcast and keep array shape. Angles are radians; other units follow the C header.
+    % Outputs: Result: parsecs.; single input gives single output.
+    % Errors: ricemath:astroobs:<kind name>, with the C error detail text.
     % Copyright (c) 2026 Kevin J. Rice
 
     out = ricemath_astroobs_call('distance_from_modulus', modulus);

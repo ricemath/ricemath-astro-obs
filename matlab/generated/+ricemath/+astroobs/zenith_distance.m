@@ -1,14 +1,9 @@
 function out = zenith_distance(hour_angle, declination, latitude)
-    % zenith_distance  Zenith distance (C function rm_astroobs_zenith_distance).
-    %
-    %   out = ricemath.astroobs.zenith_distance(hour_angle, declination, latitude)
-    %
-    % Inputs: real double or single arrays; a scalar is broadcast and the shape of an
-    % array is kept. Units follow the C header; the result is in:
-    % radians.
-    % Outputs: out has the shape of the inputs; single input gives single output.
-    % Errors: a C status throws ricemath:astroobs:<kind name> with the detail text.
-    %
+    % zenith_distance  Zenith distance (C: rm_astroobs_zenith_distance).
+    % Usage: out = ricemath.astroobs.zenith_distance(hour_angle, declination, latitude)
+    % Inputs: real double or single arrays; scalars broadcast and keep array shape. Angles are radians; other units follow the C header.
+    % Outputs: Result: radians.; single input gives single output.
+    % Errors: ricemath:astroobs:<kind name>, with the C error detail text.
     % Copyright (c) 2026 Kevin J. Rice
 
     out = ricemath_astroobs_call('zenith_distance', hour_angle, declination, latitude);
