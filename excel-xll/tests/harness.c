@@ -15,6 +15,7 @@ static unsigned registrations[53];
 static unsigned failures;
 static unsigned frees;
 static int reject_registration;
+static int reject_coercion;
 static const char *const names[] = {
 #define UDF(fn, id, shape, help, args) "ASTROOBS." #id,
 #include "udf_list.h"
@@ -59,6 +60,7 @@ XLL_EXPORT int __stdcall MdCallBack12(int function, int count, XLOPER12 **args, 
     }
     if (function == xlFree && count == 1) { ++frees; return xlretSuccess; }
     if (function == xlCoerce && count == 2 && args != NULL && result != NULL) {
+        if (reject_coercion != 0) { return 1; }
         *result = *args[0]; return xlretSuccess;
     }
     if (function != xlfRegister || count < 11 || args == NULL || result == NULL) { return 1; }
@@ -126,6 +128,30 @@ static void test_manager(HMODULE module) {
     check(error->xltype == xltypeErr && error->val.err == xlerrValue, "manager invalid action");
 }
 #include "replay.c"
+static void test_arrays(HMODULE module) {
+    typedef XLOPER12 *(__stdcall *Total)(XLOPER12 *);
+    typedef XLOPER12 *(__stdcall *Fit)(XLOPER12 *, XLOPER12 *);
+    Total total = NULL; Fit fit = NULL; FARPROC address = symbol(module, "xll_magnitude_total");
+    memcpy((void *)&total, (const void *)&address, sizeof(total));
+    address = symbol(module, "xll_langley_fit"); memcpy((void *)&fit, (const void *)&address, sizeof(fit));
+    if (total == NULL || fit == NULL) { return; }
+    const double data[] = {1, 2, 3, 4}; XLOPER12 cells[4];
+    XLOPER12 array = input_array(cells, data, 4); array.val.array.rows = 2; array.val.array.columns = 2;
+    cells[1].xltype = xltypeInt; cells[1].val.integer = 2;
+    double expected = 0; check(rm_astroobs_magnitude_total(data, 4, &expected, NULL) == 0, "matrix C success");
+    const XLOPER12 *got = total(&array);
+    check(same_result(got, &expected, 1, 0), "row-major matrix with integer cell");
+    cells[1].xltype = xltypeStr; got = total(&array);
+    check(got->xltype == xltypeErr && got->val.err == xlerrValue, "text cell VALUE");
+    cells[1].xltype = xltypeNum; cells[1].val.num = 2;
+    XLOPER12 other = array; other.val.array.rows = 1; got = fit(&array, &other);
+    check(got->xltype == xltypeErr && got->val.err == xlerrNum, "unequal Langley lengths NUM");
+    array.val.array.rows = 0; got = total(&array);
+    check(got->xltype == xltypeErr && got->val.err == xlerrNum, "empty slice NUM");
+    got = total(NULL); check(got->xltype == xltypeErr && got->val.err == xlerrValue, "null slice VALUE");
+    reject_coercion = 1; got = total(&other); reject_coercion = 0;
+    check(got->xltype == xltypeErr && got->val.err == xlerrValue, "coercion failure VALUE");
+}
 int main(int argc, char **argv) {
     if (argc < 3) { return 1; }
     WCHAR path[1024];
@@ -145,7 +171,7 @@ int main(int argc, char **argv) {
         test_airmass_exponential(module);
         test_observed_magnitude(module);
         test_manager(module);
-        coverage(); replay(module, argv[2]);
+        coverage(); replay(module, argv[2]); test_arrays(module);
         reject_registration = 1; check(open() == 0, "registration error rejected");
         check(close() == 1, "xlAutoClose");
     }
