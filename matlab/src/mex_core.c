@@ -4,15 +4,6 @@
 #include "ricemath_astroobs_mex_table.h"
 #include <stdio.h>
 #include <string.h>
-static const rm_mex_entry *find_entry(const char *name)
-{
-    for (size_t i = 0; i < rm_mex_count; i++) {
-        if (strcmp(rm_mex_table[i].name, name) == 0) {
-            return &rm_mex_table[i];
-        }
-    }
-    return NULL;
-}
 static void raise_status(int32_t code, const rm_astroobs_error_detail *detail)
 {
     char id[96];
@@ -21,24 +12,6 @@ static void raise_status(int32_t code, const rm_astroobs_error_detail *detail)
                       detail->field[0] != '\0' ? ": " : "", detail->reason);
 }
 /* Returns the argument that sets the output shape (the first non-scalar), or null on a mismatch. */
-static const mxArray *shape_source(int count, const mxArray *const *args)
-{
-    const mxArray *source = args[0];
-    for (int k = 0; k < count; k++) {
-        if (mxGetNumberOfElements(args[k]) != 1) {
-            source = args[k];
-            break;
-        }
-    }
-    for (int k = 0; k < count; k++) {
-        if (mxGetNumberOfElements(args[k]) != 1 && (mxGetNumberOfDimensions(source) != mxGetNumberOfDimensions(args[k]) ||
-            memcmp(mxGetDimensions(source), mxGetDimensions(args[k]),
-                   mxGetNumberOfDimensions(source) * sizeof(mwSize)) != 0)) {
-            return NULL;
-        }
-    }
-    return source;
-}
 static double element(const mxArray *arg, size_t index)
 {
     const size_t at = (mxGetNumberOfElements(arg) == 1) ? 0 : index;
@@ -88,7 +61,21 @@ static void call_function(const rm_mex_entry *entry, int nrhs, const mxArray *co
         }
         single = single || mxIsSingle(args[k]);
     }
-    const mxArray *source = shape_source(nrhs, args);
+    const mxArray *source = args[0];
+    for (int k = 0; k < nrhs; k++) {
+        if (mxGetNumberOfElements(args[k]) != 1) {
+            source = args[k];
+            break;
+        }
+    }
+    for (int k = 0; k < nrhs; k++) {
+        if (mxGetNumberOfElements(args[k]) != 1 && (mxGetNumberOfDimensions(source) != mxGetNumberOfDimensions(args[k]) ||
+            memcmp(mxGetDimensions(source), mxGetDimensions(args[k]),
+                   mxGetNumberOfDimensions(source) * sizeof(mwSize)) != 0)) {
+            source = NULL;
+            break;
+        }
+    }
     if (source == NULL) {
         mexErrMsgIdAndTxt("ricemath:astroobs:size", "non-scalar inputs must have the same size");
         return;
@@ -97,14 +84,6 @@ static void call_function(const rm_mex_entry *entry, int nrhs, const mxArray *co
                                            single ? mxSINGLE_CLASS : mxDOUBLE_CLASS, mxREAL);
     run_elements(entry, args, single, result, mxGetNumberOfElements(source));
     plhs[0] = result;
-}
-static void list_functions(mxArray **plhs)
-{
-    mxArray *cells = mxCreateCellMatrix((mwSize)rm_mex_count, 1);
-    for (size_t i = 0; i < rm_mex_count; i++) {
-        mxSetCell(cells, (mwIndex)i, mxCreateString(rm_mex_table[i].name));
-    }
-    plhs[0] = cells;
 }
 void mexFunction(int nlhs, mxArray *plhs[], int nrhs, const mxArray *prhs[])
 {
@@ -120,9 +99,19 @@ void mexFunction(int nlhs, mxArray *plhs[], int nrhs, const mxArray *prhs[])
     if (strcmp(name, "version") == 0) {
         plhs[0] = mxCreateString(rm_astroobs_version());
     } else if (strcmp(name, "functions") == 0) {
-        list_functions(plhs);
+        mxArray *cells = mxCreateCellMatrix((mwSize)rm_mex_count, 1);
+        for (size_t i = 0; i < rm_mex_count; i++) {
+            mxSetCell(cells, (mwIndex)i, mxCreateString(rm_mex_table[i].name));
+        }
+        plhs[0] = cells;
     } else {
-        const rm_mex_entry *entry = find_entry(name);
+        const rm_mex_entry *entry = NULL;
+        for (size_t i = 0; i < rm_mex_count; i++) {
+            if (strcmp(rm_mex_table[i].name, name) == 0) {
+                entry = &rm_mex_table[i];
+                break;
+            }
+        }
         if (entry == NULL) {
             mexErrMsgIdAndTxt("ricemath:astroobs:unknown", "unknown function: %s", name);
         } else {

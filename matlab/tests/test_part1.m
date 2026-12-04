@@ -7,6 +7,7 @@ function test_part1()
     %
     % Copyright (c) 2026 Kevin J. Rice
 end
+
 %!function row = rust_row(number, lane, want_ok)
 %!    lines = strsplit(fileread(getenv('RICEMATH_ASTRO_OBS_RESULTS')), "\n");
 %!    prefix = sprintf('R\t%s\t%d\t', lane, number);
