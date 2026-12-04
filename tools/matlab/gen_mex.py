@@ -70,17 +70,6 @@ def wrapper_text(name: str, args: list[str], note: str) -> str:
             f"    out = ricemath_astroobs_call('{name}'{callargs});\nend\n")
 
 
-def build() -> tuple[dict[Path, str], list[tuple[str, list[str], str]], list[str]]:
-    """Return the generated files, the bound functions and the skipped names."""
-    bound, skipped = parse_header(HEADER.read_text(encoding="utf-8"))
-    files = {OUT_DIR / "ricemath_astroobs_mex_table.h": table_text(bound)}
-    files[OUT_DIR / "miss_hit.cfg"] = "enable: false\n"
-    pkg = OUT_DIR / "+ricemath" / "+astroobs"
-    files.update({pkg / f"{n}.m": wrapper_text(n, a, note) for n, a, note in bound})
-    files[pkg / "version.m"] = wrapper_text("version", [], "crate version text (char row)")
-    return files, bound, skipped
-
-
 def check(files: dict[Path, str]) -> int:
     """Compare the files with the disk; print a diff and return 1 on a difference."""
     bad = 0
@@ -100,7 +89,12 @@ def check(files: dict[Path, str]) -> int:
 
 def main(argv: list[str]) -> int:
     """Run the command line."""
-    files, bound, skipped = build()
+    bound, skipped = parse_header(HEADER.read_text(encoding="utf-8"))
+    files = {OUT_DIR / "ricemath_astroobs_mex_table.h": table_text(bound)}
+    files[OUT_DIR / "miss_hit.cfg"] = "enable: false\n"
+    pkg = OUT_DIR / "+ricemath" / "+astroobs"
+    files.update({pkg / f"{n}.m": wrapper_text(n, a, note) for n, a, note in bound})
+    files[pkg / "version.m"] = wrapper_text("version", [], "crate version text (char row)")
     if "--list" in argv:
         print("\n".join([b[0] for b in bound] + ["version"]))
     elif "--list-skipped" in argv:
