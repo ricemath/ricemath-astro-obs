@@ -142,9 +142,9 @@ static void test_arrays(HMODULE module) {
     double expected = 0; check(rm_astroobs_magnitude_total(data, 4, &expected, NULL) == 0, "matrix C success");
     const XLOPER12 *got = total(&array);
     check(same_result(got, &expected, 1, 0), "row-major matrix with integer cell");
-    cells[1].xltype = xltypeStr; got = total(&array);
+    XLOPER12 text_cells[4]; memcpy(text_cells, cells, sizeof(cells)); text_cells[1].xltype = xltypeStr;
+    XLOPER12 invalid = array; invalid.val.array.lparray = text_cells; got = total(&invalid);
     check(got->xltype == xltypeErr && got->val.err == xlerrValue, "text cell VALUE");
-    cells[1].xltype = xltypeNum; cells[1].val.num = 2;
     XLOPER12 other = array; other.val.array.rows = 1; got = fit(&array, &other);
     check(got->xltype == xltypeErr && got->val.err == xlerrNum, "unequal Langley lengths NUM");
     array.val.array.rows = 0; got = total(&array);
