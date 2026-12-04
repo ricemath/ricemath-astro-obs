@@ -22,3 +22,9 @@ Both runs with cargo-mutants 27.1.0 and the packet's exact command reported the
 same three MISSED mutations listed above, one unviable mutation, and no TIMEOUT.
 The focused test target passed all three tests in 0.00 seconds; the offline,
 locked workspace test suite also passed.
+
+The gate passed formatting, clippy, Rust tests, C checks and the binding checks
+through Excel, then exited 1 during XLL clang-tidy: unchanged
+`excel-xll/src/xll.c:37:50` uses `size_t` without directly including its header
+(`misc-include-cleaner`, warnings as errors). That file is outside this row's
+allowed paths; no production fix was made and the gate did not reach GATE GREEN.
