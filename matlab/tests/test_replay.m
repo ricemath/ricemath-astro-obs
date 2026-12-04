@@ -72,7 +72,7 @@ function check_row(row, name)
         end
         assert(field, row{8});
         assert(~any(isfield(err, {'expected', 'found', 'index', ...
-                                 'expected_value', 'found_value'})));
+                                  'expected_value', 'found_value'})));
     end
 end
 
