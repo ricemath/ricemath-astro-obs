@@ -30,3 +30,5 @@ because these equivalent mutations remain missed.
 
 The focused `mutants_2_run` integration suite passed all three tests,
 including its nested two-test no_std suite.
+
+`cargo test --offline --workspace -j 2` passed.
