@@ -10,3 +10,4 @@ Host no_std tests, rustdoc, embedded core/C builds, generated-header checks, and
 Go build, vet, formatting, staticcheck and golangci-lint passed; the race-test and benchmark step is still running. Both mutation sweeps are documented and no production files were edited.
 Go race tests and benchmarks passed; the gate is cross-building the Go targets. Validation remains green through all completed steps.
 Go cross builds and WebAssembly replay of 4467 rows passed, and Perl passed 5102 checks. The gate is finishing binding validation; the only pending work is recording its final result.
+Python binding tests passed (286); MATLAB lint, package tests and replay passed (4467 rows, zero differences). The gate has reached Excel TypeScript checks.
