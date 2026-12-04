@@ -88,7 +88,7 @@ static double element(const mxArray *arg, size_t index)
 }
 
 static void run_elements(const rm_mex_entry *entry, const mxArray *const *args, int single,
-                         mxArray *result, size_t total)
+                         const mxArray *result, size_t total)
 {
     double wide[RM_MEX_MAX_ARGS];
     float narrow[RM_MEX_MAX_ARGS];
