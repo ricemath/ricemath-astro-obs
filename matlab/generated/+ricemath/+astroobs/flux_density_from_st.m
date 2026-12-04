@@ -1,4 +1,4 @@
-function out = flux_density_from_st(magnitude)
+function [out, err] = flux_density_from_st(magnitude)
     % flux_density_from_st  Flux density from st (C: rm_astroobs_flux_density_from_st).
     % Usage: out = ricemath.astroobs.flux_density_from_st(magnitude)
     % Inputs: real double/single arrays; scalars broadcast, keeping shape. Angles are radians; other units follow the C header.
@@ -6,5 +6,5 @@ function out = flux_density_from_st(magnitude)
     % Errors: ricemath:astroobs:<kind name>, with the C error detail text.
     % Copyright (c) 2026 Kevin J. Rice
 
-    out = ricemath_astroobs_call('flux_density_from_st', magnitude);
+    [out, err] = ricemath_astroobs_call(nargout, 'flux_density_from_st', magnitude);
 end
