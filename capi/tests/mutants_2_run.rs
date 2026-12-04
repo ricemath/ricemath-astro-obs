@@ -89,10 +89,8 @@ fn run_preserves_core_error_at_excluded_bound() -> Result<(), Error> {
     assert_eq!(code, 257);
     assert_eq!(c::rm_astroobs_error_kind(code), 1);
     // SAFETY: the exported name is a static NUL-terminated string.
-    assert_eq!(
-        unsafe { CStr::from_ptr(c::rm_astroobs_error_kind_name(code)) },
-        c"invalid_input"
-    );
+    let kind_name = unsafe { CStr::from_ptr(c::rm_astroobs_error_kind_name(code)) };
+    assert_eq!(kind_name, c"invalid_input");
     assert_eq!(out.to_bits(), 777.0_f64.to_bits());
     check_numbers(&detail, code);
     check_text(&detail.field, name);
