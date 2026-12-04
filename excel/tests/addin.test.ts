@@ -16,11 +16,16 @@ function sandbox(): string {
 }
 await test("Given JSDoc, when checked, then metadata has all 53 ids and range shapes", (): void => {
   assert.equal(run(root, "functions-json", "--check").status, 0);
-  const data = JSON.parse(readFileSync(path.join(root, "excel/generated/functions.json"), "utf8")) as {
+  const data = JSON.parse(
+    readFileSync(path.join(root, "excel/generated/functions.json"), "utf8"),
+  ) as {
     functions: { id: string; result: { dimensionality: string } }[];
   };
   assert.equal(data.functions.length, 53);
-  assert.equal(data.functions.find((f): boolean => f.id === "LANGLEY_FIT")?.result.dimensionality, "matrix");
+  assert.equal(
+    data.functions.find((f): boolean => f.id === "LANGLEY_FIT")?.result.dimensionality,
+    "matrix",
+  );
 });
 await test("Given changed or empty param text, when checked, then the function is named", (): void => {
   const dir = sandbox();
@@ -39,7 +44,7 @@ await test("Given invalid manifest variants, when checked, then validation fails
   const file = path.join(dir, "excel/manifest.xml");
   const original = readFileSync(file, "utf8");
   for (const [before, after] of [
-    [">ASTROOBS<", ">WRONG<"],
+    ['DefaultValue="ASTROOBS"', 'DefaultValue="WRONG"'],
     ["functions.html", "missing.html"],
     ["</Version>", "</Broken>"],
     ["0.1.0.0", "0.2.0.0"],
@@ -51,9 +56,14 @@ await test("Given invalid manifest variants, when checked, then validation fails
 await test("Given the runtime map, when compared, then it binds exactly the metadata ids", (): void => {
   const source = readFileSync(path.join(root, "excel/src/register.ts"), "utf8");
   const ids = Array.from(source.matchAll(/^  ([A-Z_]+): functions\.([a-z_]+),$/gm));
-  const data = JSON.parse(readFileSync(path.join(root, "excel/generated/functions.json"), "utf8")) as {
+  const data = JSON.parse(
+    readFileSync(path.join(root, "excel/generated/functions.json"), "utf8"),
+  ) as {
     functions: { id: string }[];
   };
-  assert.deepEqual(ids.map((m): string | undefined => m[1]).sort(), data.functions.map((f): string => f.id).sort());
+  assert.deepEqual(
+    ids.map((m): string | undefined => m[1]).sort(),
+    data.functions.map((f): string => f.id).sort(),
+  );
   for (const match of ids) assert.equal(match[1]?.toLowerCase(), match[2]);
 });
