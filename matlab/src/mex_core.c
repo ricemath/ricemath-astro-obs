@@ -71,7 +71,7 @@ static void call_function(const rm_mex_entry *entry, int nrhs, const mxArray *co
         if (mxGetNumberOfElements(args[k]) != 1 &&
             (mxGetNumberOfDimensions(source) != mxGetNumberOfDimensions(args[k]) ||
             memcmp(mxGetDimensions(source), mxGetDimensions(args[k]),
-                   mxGetNumberOfDimensions(source) * sizeof(mwSize)) != 0)) {
+                   (size_t)mxGetNumberOfDimensions(source) * sizeof(mwSize)) != 0)) {
             source = NULL;
             break;
         }
