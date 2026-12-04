@@ -1,16 +1,23 @@
-function test_pkg()
+function test_pkg(folder)
     % test_pkg  Build and install only in a temporary package prefix.
-    % Inputs/outputs: none. Errors: assertions or package manager failures.
+    % Inputs: optional temporary folder for the isolated Octave process.
+    % Outputs: none. Errors: assertions or package manager failures.
     % Copyright (c) 2026 Kevin J. Rice
     root = fileparts(fileparts(fileparts(mfilename('fullpath'))));
-    previous_path = path();
-    [prefix, archprefix] = pkg('prefix');
-    list = pkg('local_list');
-    global_list = pkg('global_list');
-    folder = tempname();
-    mkdir(folder);
-    cleanup = onCleanup(@() restore_package(folder, previous_path, ...
-                                           prefix, archprefix, list, global_list));
+    if nargin == 0
+        folder = tempname();
+        mkdir(folder);
+        cleanup = onCleanup(@() rmdir(folder, 's'));
+        expression = sprintf('addpath(''%s''); test_pkg(''%s'');', ...
+                             fullfile(root, 'matlab', 'tests'), folder);
+        command = sprintf(['XDG_CONFIG_HOME="%s" octave --no-gui --no-window-system ' ...
+                           '--norc --quiet --eval "%s"'], folder, expression);
+        [status, output] = system(command);
+        assert(status == 0, '%s', output);
+        return
+    end
+    addpath(fullfile(root, 'matlab', 'src'), fullfile(root, 'matlab', 'generated'), ...
+            fullfile(root, 'target', 'matlab'));
     addpath(fullfile(root, 'matlab', 'pkg'));
     mex_file = which('ricemath_astroobs_mex');
     archive = build_pkg(fullfile(folder, 'build'), mex_file);
@@ -31,20 +38,6 @@ function test_pkg()
     pkg('unload', 'ricemath-astroobs');
     pkg('uninstall', '-local', 'ricemath-astroobs');
     assert(isempty(pkg('list', 'ricemath-astroobs')));
-    clear cleanup;
-    assert(exist(folder, 'dir'), 0);
-end
-
-function restore_package(folder, previous_path, prefix, archprefix, list, global_list)
-    % restore_package  Restore interpreter state and remove only this test's temporary tree.
-    clear ricemath_astroobs_mex ricemath_astroobs_call;
-    path(previous_path);
-    pkg('prefix', prefix, archprefix);
-    pkg('local_list', list);
-    pkg('global_list', global_list);
-    if exist(folder, 'dir')
-        rmdir(folder, 's');
-    end
 end
 
 %!test
