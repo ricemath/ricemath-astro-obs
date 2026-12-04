@@ -323,8 +323,7 @@ export function langley_fit(airmass: number[][], magnitude: number[][]): number[
  * @customfunction MAGNITUDE_PER_PIXEL
  * @param surface_brightness Brightness in mag per square arcsecond, finite.
  * @param pixel_area Area in square arcseconds, finite and above zero.
- * @returns Pixel magnitude in mag.
- */
+ * @returns Pixel magnitude in mag. */
 export function magnitude_per_pixel(surface_brightness: number, pixel_area: number): number {
   return call(() => engine().f64.magnitudePerPixel(surface_brightness, pixel_area));
 }
@@ -332,16 +331,14 @@ export function magnitude_per_pixel(surface_brightness: number, pixel_area: numb
  * @customfunction COUNT_RATE
  * @param magnitude Magnitude in mag, finite.
  * @param zero_point Magnitude in mag giving one count per time unit, finite.
- * @returns Counts per time unit of the zero point.
- */
+ * @returns Counts per time unit of the zero point. */
 export function count_rate(magnitude: number, zero_point: number): number {
   return call(() => engine().f64.countRate(magnitude, zero_point));
 }
 /** Combined magnitude of a range of sources.
  * @customfunction MAGNITUDE_TOTAL
  * @param magnitudes Nonempty range of finite magnitudes in mag in one system, read row by row.
- * @returns Total magnitude in mag.
- */
+ * @returns Total magnitude in mag. */
 export function magnitude_total(magnitudes: number[][]): number {
   return call(() => engine().f64.magnitudeTotal(magnitudes.flat()));
 }
@@ -349,8 +346,7 @@ export function magnitude_total(magnitudes: number[][]): number {
  * @customfunction SURFACE_BRIGHTNESS
  * @param magnitude Magnitude in mag, finite.
  * @param pixel_area Area in square arcseconds, finite and above zero.
- * @returns Brightness in mag per square arcsecond.
- */
+ * @returns Brightness in mag per square arcsecond. */
 export function surface_brightness(magnitude: number, pixel_area: number): number {
   return call(() => engine().f64.surfaceBrightness(magnitude, pixel_area));
 }
@@ -358,24 +354,21 @@ export function surface_brightness(magnitude: number, pixel_area: number): numbe
  * @customfunction APPARENT_MAGNITUDE
  * @param absolute Magnitude in mag, finite.
  * @param distance_pc Distance in parsecs, finite and above zero.
- * @returns Apparent magnitude in mag.
- */
+ * @returns Apparent magnitude in mag. */
 export function apparent_magnitude(absolute: number, distance_pc: number): number {
   return call(() => engine().f64.apparentMagnitude(absolute, distance_pc));
 }
 /** First-order magnitude error in the high-SNR approximation.
  * @customfunction MAGNITUDE_ERROR_FROM_SNR
  * @param snr Signal-to-noise ratio, dimensionless, finite and above zero.
- * @returns Magnitude error in mag.
- */
+ * @returns Magnitude error in mag. */
 export function magnitude_error_from_snr(snr: number): number {
   return call(() => engine().f64.magnitudeErrorFromSnr(snr));
 }
 /** On-axis plate scale.
  * @customfunction PLATE_SCALE
  * @param focal_length Length in the common length unit, finite and above zero.
- * @returns Radians per common length unit.
- */
+ * @returns Radians per common length unit. */
 export function plate_scale(focal_length: number): number {
   return call(() => engine().f64.plateScale(focal_length));
 }
@@ -383,8 +376,7 @@ export function plate_scale(focal_length: number): number {
  * @customfunction ANGULAR_SIZE
  * @param size Centred size in the common length unit, finite and at least zero.
  * @param focal_length Length in the common length unit, finite and above zero.
- * @returns Angular size in radians.
- */
+ * @returns Angular size in radians. */
 export function angular_size(size: number, focal_length: number): number {
   return call(() => engine().f64.angularSize(size, focal_length));
 }
@@ -392,8 +384,7 @@ export function angular_size(size: number, focal_length: number): number {
  * @customfunction SIZE_FROM_ANGLE
  * @param angle Angular size in radians, finite in [0, pi).
  * @param focal_length Length in the common length unit, finite and above zero.
- * @returns Size in the common length unit.
- */
+ * @returns Size in the common length unit. */
 export function size_from_angle(angle: number, focal_length: number): number {
   return call(() => engine().f64.sizeFromAngle(angle, focal_length));
 }
@@ -401,8 +392,7 @@ export function size_from_angle(angle: number, focal_length: number): number {
  * @customfunction FOCAL_PLANE_ANGLE
  * @param offset Offset in the common length unit, finite, either sign.
  * @param focal_length Length in the common length unit, finite and above zero.
- * @returns Field angle in radians.
- */
+ * @returns Field angle in radians. */
 export function focal_plane_angle(offset: number, focal_length: number): number {
   return call(() => engine().f64.focalPlaneAngle(offset, focal_length));
 }
@@ -410,8 +400,7 @@ export function focal_plane_angle(offset: number, focal_length: number): number 
  * @customfunction FOCAL_PLANE_OFFSET
  * @param angle Field angle in radians, finite with absolute value below pi/2.
  * @param focal_length Length in the common length unit, finite and above zero.
- * @returns Offset in the common length unit.
- */
+ * @returns Offset in the common length unit. */
 export function focal_plane_offset(angle: number, focal_length: number): number {
   return call(() => engine().f64.focalPlaneOffset(angle, focal_length));
 }
@@ -419,8 +408,7 @@ export function focal_plane_offset(angle: number, focal_length: number): number 
  * @customfunction DIFFRACTION_LIMIT
  * @param wavelength Length in the common length unit, finite and above zero.
  * @param aperture Length in the common length unit, finite and above zero.
- * @returns Angular radius in radians.
- */
+ * @returns Angular radius in radians. */
 export function diffraction_limit(wavelength: number, aperture: number): number {
   return call(() => engine().f64.diffractionLimit(wavelength, aperture));
 }
@@ -428,8 +416,7 @@ export function diffraction_limit(wavelength: number, aperture: number): number 
  * @customfunction REFRACTION_FROM_APPARENT
  * @param apparent_zenith Zenith distance in radians, finite in [0, pi/2].
  * @param index Refractive index, dimensionless, finite and at least 1.
- * @returns Refraction in radians; no ray gives an error.
- */
+ * @returns Refraction in radians; no ray gives an error. */
 export function refraction_from_apparent(apparent_zenith: number, index: number): number {
   return call(() => engine().f64.refractionFromApparent(apparent_zenith, index));
 }
@@ -437,8 +424,7 @@ export function refraction_from_apparent(apparent_zenith: number, index: number)
  * @customfunction REFRACTION_FROM_TRUE
  * @param true_zenith Zenith distance in radians, finite in [0, pi/2].
  * @param index Refractive index, dimensionless, finite and at least 1.
- * @returns Refraction in radians.
- */
+ * @returns Refraction in radians. */
 export function refraction_from_true(true_zenith: number, index: number): number {
   return call(() => engine().f64.refractionFromTrue(true_zenith, index));
 }
@@ -447,8 +433,7 @@ export function refraction_from_true(true_zenith: number, index: number): number
  * @param true_zenith Zenith distance in radians, finite in [0, pi/2].
  * @param index_1 Refractive index, dimensionless, finite and at least 1.
  * @param index_2 Refractive index, dimensionless, finite and at least 1.
- * @returns First apparent zenith minus second, in radians.
- */
+ * @returns First apparent zenith minus second, in radians. */
 export function differential_refraction(
   true_zenith: number,
   index_1: number,
@@ -461,8 +446,7 @@ export function differential_refraction(
  * @param apparent_zenith Zenith distance in radians, finite in [0, pi/2).
  * @param a First coefficient in radians, finite.
  * @param b Cubic coefficient in radians, finite.
- * @returns Refraction in radians.
- */
+ * @returns Refraction in radians. */
 export function refraction_tan_series(apparent_zenith: number, a: number, b: number): number {
   return call(() => engine().f64.refractionTanSeries(apparent_zenith, a, b));
 }
@@ -471,8 +455,7 @@ export function refraction_tan_series(apparent_zenith: number, a: number, b: num
  * @param apparent_zenith Zenith distance in radians, finite in [0, pi/2].
  * @param index Refractive index, dimensionless, finite and at least 1.
  * @param radius_ratio Planet radius / shell height, dimensionless, finite in (0, Number.MAX_VALUE/4].
- * @returns Refraction in radians; no ray gives an error.
- */
+ * @returns Refraction in radians; no ray gives an error. */
 export function refraction_shell_from_apparent(
   apparent_zenith: number,
   index: number,
@@ -485,8 +468,7 @@ export function refraction_shell_from_apparent(
  * @param true_zenith Zenith distance in radians, finite in [0, pi/2].
  * @param index Refractive index, dimensionless, finite and at least 1.
  * @param radius_ratio Planet radius / shell height, dimensionless, finite in (0, Number.MAX_VALUE/4].
- * @returns Refraction in radians.
- */
+ * @returns Refraction in radians. */
 export function refraction_shell_from_true(
   true_zenith: number,
   index: number,
@@ -502,8 +484,7 @@ export function refraction_shell_from_true(
  * @param read_noise Read noise in electrons rms per pixel, finite and at least zero.
  * @param pixels Aperture pixel count, may be fractional, finite and above zero.
  * @param exposure Exposure in the rate time unit, finite and above zero.
- * @returns Dimensionless signal-to-noise ratio.
- */
+ * @returns Dimensionless signal-to-noise ratio. */
 export function signal_to_noise(
   source_rate: number,
   sky_rate: number,
@@ -524,8 +505,7 @@ export function signal_to_noise(
  * @param dark_rate Dark electrons per pixel per time unit, finite and at least zero.
  * @param read_noise Read noise in electrons rms per pixel, finite and at least zero.
  * @param pixels Aperture pixel count, may be fractional, finite and above zero.
- * @returns Exposure in the rate time unit.
- */
+ * @returns Exposure in the rate time unit. */
 export function exposure_time(
   snr: number,
   source_rate: number,
@@ -546,8 +526,7 @@ export function exposure_time(
  * @param dark_rate Dark electrons per pixel per time unit, finite and at least zero.
  * @param read_noise Read noise in electrons rms per pixel, finite and at least zero.
  * @param pixels Aperture pixel count, may be fractional, finite and above zero.
- * @returns Whole-source electrons per time unit.
- */
+ * @returns Whole-source electrons per time unit. */
 export function limiting_source_rate(
   snr: number,
   exposure: number,
@@ -570,8 +549,7 @@ export function limiting_source_rate(
  * @param pixels Aperture pixel count, may be fractional, finite and above zero.
  * @param sky_pixels Sky-estimate pixel count, finite and above zero.
  * @param exposure Exposure in the rate time unit, finite and above zero.
- * @returns Dimensionless signal-to-noise ratio.
- */
+ * @returns Dimensionless signal-to-noise ratio. */
 export function signal_to_noise_ccd(
   source_rate: number,
   sky_rate: number,
@@ -605,8 +583,7 @@ export function signal_to_noise_ccd(
  * @param digitization_noise Digitization noise in electrons rms per pixel, finite and at least zero.
  * @param pixels Aperture pixel count, may be fractional, finite and above zero.
  * @param sky_pixels Sky-estimate pixel count, finite and above zero.
- * @returns Exposure in the rate time unit.
- */
+ * @returns Exposure in the rate time unit. */
 export function exposure_time_ccd(
   snr: number,
   source_rate: number,
@@ -640,8 +617,7 @@ export function exposure_time_ccd(
  * @param digitization_noise Digitization noise in electrons rms per pixel, finite and at least zero.
  * @param pixels Aperture pixel count, may be fractional, finite and above zero.
  * @param sky_pixels Sky-estimate pixel count, finite and above zero.
- * @returns Whole-source electrons per time unit.
- */
+ * @returns Whole-source electrons per time unit. */
 export function limiting_source_rate_ccd(
   snr: number,
   exposure: number,
