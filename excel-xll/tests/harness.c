@@ -112,8 +112,9 @@ static void test_manager(HMODULE module) {
     const XLOPER12 *error = manager(NULL);
     check(error->xltype == xltypeErr && error->val.err == xlerrValue, "manager invalid action");
 }
+#include "replay.c"
 int main(int argc, char **argv) {
-    if (argc < 2) { return 1; }
+    if (argc < 3) { return 1; }
     WCHAR path[1024];
     if (MultiByteToWideChar(CP_UTF8, MB_ERR_INVALID_CHARS, argv[1], -1, path, 1024) == 0) { return 1; }
     HMODULE module = LoadLibraryW(path);
@@ -131,6 +132,7 @@ int main(int argc, char **argv) {
         test_airmass_exponential(module);
         test_observed_magnitude(module);
         test_manager(module);
+        coverage(); replay(module, argv[2]);
         reject_registration = 1; check(open() == 0, "registration error rejected");
         check(close() == 1, "xlAutoClose");
     }
