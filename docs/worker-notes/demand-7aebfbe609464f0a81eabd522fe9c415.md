@@ -10,3 +10,5 @@ Cross-target Rust builds and the C smoke checks passed. The gate is checking Go 
 The gate stopped at staticcheck because its default cache is read-only. Restarted with XDG_CACHE_HOME in /tmp and started the wasm build for a direct documentation test; no repository configuration changed.
 All four focused documentation tests passed against the built wasm module, including each line mutation, missing/extra output, exact source matching, all IDs, and required sections. Waiting for the cache-adjusted full gate.
 The cache-adjusted gate passed staticcheck and golangci-lint with zero issues and has reached Go race tests. Focused Excel documentation tests remain green.
+- 2026-12-04T13:33:24Z launcher: no commit for 60 s; 335 s elapsed. Files changed so far: docs/excel.md, docs/worker-notes/demand-7aebfbe609464f0a81eabd522fe9c415.md, excel/tests/docs.test.ts.
+Go race tests and benchmarks passed. The gate is spending time on its existing cross-build matrix; no new failures or file edits.
