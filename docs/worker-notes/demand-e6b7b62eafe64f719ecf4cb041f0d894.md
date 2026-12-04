@@ -11,3 +11,4 @@ Go build, vet, formatting, staticcheck and golangci-lint passed; the race-test a
 Go race tests and benchmarks passed; the gate is cross-building the Go targets. Validation remains green through all completed steps.
 Go cross builds and WebAssembly replay of 4467 rows passed, and Perl passed 5102 checks. The gate is finishing binding validation; the only pending work is recording its final result.
 Python binding tests passed (286); MATLAB lint, package tests and replay passed (4467 rows, zero differences). The gate has reached Excel TypeScript checks.
+Finished: the gate exited 0 with GATE GREEN; Excel passed and XLL checks skipped the unavailable Windows target. Both mutation sweeps reproduced three documented equivalents, zero killed, and no timeouts; the new f32 test passes in 0.00s. Only the new test, mutant report and required worker notes were written.

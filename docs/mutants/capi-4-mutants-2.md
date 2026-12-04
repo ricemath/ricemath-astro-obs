@@ -26,3 +26,9 @@ Both offline cargo-mutants 27.1.0 sweeps reported exactly the three MISSED
 entries above, one additional unviable mutant, and no TIMEOUT entries (exit 2).
 They used `--no-shuffle` and `-j 2` to honor the repository CPU limit, with output
 under `target/mutants-capi-4`. The focused new test passed in 0.00 seconds.
+
+`tools/gate.sh` exited 0 and ended with `GATE GREEN`, including workspace tests,
+no_std tests and embedded builds, C smoke tests, and installed binding checks.
+The gate used `XDG_CACHE_HOME="$PWD/target/gate-cache"` for a writable cache.
+XLL checks were skipped because the Windows GNU Rust target is not installed.
+No production source or existing test file was changed.
