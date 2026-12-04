@@ -1,6 +1,12 @@
 import assert from "node:assert/strict";
 import { spawnSync } from "node:child_process";
-import { mkdtempSync, mkdirSync, readFileSync, writeFileSync } from "node:fs";
+import {
+  mkdtempSync,
+  mkdirSync,
+  readFileSync,
+  rmSync,
+  writeFileSync,
+} from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import test from "node:test";
@@ -9,51 +15,20 @@ const gate = readFileSync(
   new URL("../../tools/gate.sh", import.meta.url),
   "utf8",
 );
-const tools = [
-  "c++",
-  "cargo",
-  "cc",
-  "clang-tidy",
-  "cppcheck",
-  "g++",
-  "gcc",
-  "go",
-  "gofumpt",
-  "goimports",
-  "golangci-lint",
-  "mh_lint",
-  "mh_metric",
-  "mh_style",
-  "mkoctfile",
-  "nm",
-  "node",
-  "octave",
-  "perl",
-  "perlcritic",
-  "perltidy",
-  "podchecker",
-  "prove",
-  "python3",
-  "ruff",
-  "rustup",
-  "staticcheck",
-  "tsc",
-  "wine",
-  "x86_64-w64-mingw32-gcc",
-];
-const targets = [
-  "thumbv7em-none-eabihf",
-  "wasm32-unknown-unknown",
-  "x86_64-pc-windows-gnu",
-];
+const tools = (
+  "c++ cargo cc clang-tidy cppcheck g++ gcc go gofumpt goimports golangci-lint " +
+  "mh_lint mh_metric mh_style mkoctfile nm node octave perl perlcritic perltidy " +
+  "podchecker prove python3 ruff rustup staticcheck tsc wine x86_64-w64-mingw32-gcc"
+).split(" ");
+const targets =
+  "thumbv7em-none-eabihf wasm32-unknown-unknown x86_64-pc-windows-gnu".split(
+    " ",
+  );
 
 function sandbox(t) {
   const root = mkdtempSync(join(tmpdir(), "gate-prerequisites-"));
   // Temporary test directories are owned by this test alone.
-  t.after(async () => {
-    const { rmSync } = await import("node:fs");
-    rmSync(root, { recursive: true, force: true });
-  });
+  t.after(() => rmSync(root, { recursive: true, force: true }));
   mkdirSync(join(root, "tools"));
   mkdirSync(join(root, "bin"));
   writeFileSync(join(root, "tools/gate.sh"), gate);
@@ -117,6 +92,14 @@ function rejected(result, message) {
     /SKIPPED|GATE GREEN|unexpected cargo invocation/,
   );
 }
+
+test("gate parses as a complete shell script", () => {
+  const result = spawnSync("/bin/bash", ["-n"], {
+    input: gate,
+    encoding: "utf8",
+  });
+  assert.equal(result.status, 0, result.stderr);
+});
 
 for (const tool of tools) {
   test(`missing tool ${tool} fails before cargo`, (t) => {
