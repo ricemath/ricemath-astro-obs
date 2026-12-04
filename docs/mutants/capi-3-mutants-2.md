@@ -27,3 +27,10 @@ workers to respect the repository CPU limit. Both sweeps tested four mutants:
 the three table entries were MISSED, one additional mutant was unviable, and
 none timed out. The tool therefore exited 2 on both sweeps, as expected for the
 three documented survivors; no production defect was found.
+
+The focused test passed in 0.00 seconds and focused clippy passed with warnings
+as errors. `tools/gate.sh` exited 0 and its last line was `GATE GREEN`, including
+the workspace tests, no_std core tests, C smoke tests, and installed binding
+checks. Optional embedded and WebAssembly target checks were skipped because
+the targets are not installed; absent Excel add-in files were also skipped.
+No production source or existing test file was changed.
