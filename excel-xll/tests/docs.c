@@ -27,7 +27,9 @@ static void compare_example(FILE *document, char expected[4][256], unsigned *lin
     char line[2048];
     for (size_t i = 0; i < 6; ++i) {
         ++*line_number;
-        const char *want = i == 0 ? "```text" : i == 5 ? "```" : expected[i - 1];
+        const char *want = "```text";
+        if (i == 5) { want = "```"; }
+        else if (i != 0) { want = expected[i - 1]; }
         const char *got = fgets(line, sizeof(line), document);
         if (got != NULL) { line[strcspn(line, "\r\n")] = '\0'; }
         if (got == NULL || strcmp(line, want) != 0) {
