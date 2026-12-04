@@ -11,7 +11,6 @@ static void raise_status(int32_t code, const rm_astroobs_error_detail *detail)
     mexErrMsgIdAndTxt(id, "%s%s%s", detail->field,
                       detail->field[0] != '\0' ? ": " : "", detail->reason);
 }
-/* Returns the argument that sets the output shape (the first non-scalar), or null on a mismatch. */
 static double element(const mxArray *arg, size_t index)
 {
     const size_t at = (mxGetNumberOfElements(arg) == 1) ? 0 : index;
@@ -69,7 +68,8 @@ static void call_function(const rm_mex_entry *entry, int nrhs, const mxArray *co
         }
     }
     for (int k = 0; k < nrhs; k++) {
-        if (mxGetNumberOfElements(args[k]) != 1 && (mxGetNumberOfDimensions(source) != mxGetNumberOfDimensions(args[k]) ||
+        if (mxGetNumberOfElements(args[k]) != 1 &&
+            (mxGetNumberOfDimensions(source) != mxGetNumberOfDimensions(args[k]) ||
             memcmp(mxGetDimensions(source), mxGetDimensions(args[k]),
                    mxGetNumberOfDimensions(source) * sizeof(mwSize)) != 0)) {
             source = NULL;
