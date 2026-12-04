@@ -319,9 +319,11 @@ step "Excel: eslint (typescript-eslint strict) and prettier --check"
 if grep -rn 'eslint-disable' excel --include='*.ts' --include='*.mjs' --include='*.js' | grep -vE ':[[:space:]]*// eslint-disable-next-line [@a-zA-Z0-9_/-]+(, [@a-zA-Z0-9_/-]+)* -- [^[:space:]].*$'; then
   echo "an eslint-disable comment needs a named rule and ' -- ' reason"; exit 1
 fi
-if [ ! -d "$JS_TOOLS/node_modules/typescript-eslint" ]; then
+if ! have eslint; then
+  :
+elif [ ! -d "$JS_TOOLS/node_modules/typescript-eslint" ]; then
   echo "SKIPPED: typescript-eslint is not installed"
-elif have eslint; then
+else
   eslint --config excel/eslint.config.mjs --max-warnings 0 excel/src excel/tests
 fi
 if have prettier; then prettier --config excel/package.json --check excel; fi

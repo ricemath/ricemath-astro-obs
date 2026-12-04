@@ -114,13 +114,16 @@ ${excelSteps}
     const result = run();
     assert.equal(result.status, 0, String(result.stderr));
     assert.match(String(result.stdout), /SKIPPED: tsc/);
-    assert.match(String(result.stdout), /SKIPPED: typescript-eslint/);
+    assert.match(String(result.stdout), /SKIPPED: eslint/);
+    assert.match(String(result.stdout), /SKIPPED: prettier/);
     assert.match(String(result.stdout), /GATE GREEN\n$/);
     assert.equal(await readFile(file, "utf8"), "export const value = 1;\n");
     for (const comment of [
       directive,
       `${directive}-next-line -- reason`,
       `${directive}-next-line rule`,
+      `${directive}-next-line rule --   `,
+      `/* ${directive} rule */`,
     ]) {
       await writeFile(file, `${comment}\n`);
       const rejected = run();
