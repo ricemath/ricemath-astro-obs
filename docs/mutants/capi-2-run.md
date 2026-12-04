@@ -36,3 +36,5 @@ existing tests and production code. The focused command is
 `cargo test --offline --locked -j 2 -p ricemath-astro-obs-capi --test mutants_2_run`;
 all three tests passed, and the nested no_std test completed in 3.57 seconds
 including compilation.
+Both current-head mutation sweeps reproduced 44 tested, 39 caught, five unviable,
+zero missed, and zero timeouts, using two workers for the repository CPU limit.
