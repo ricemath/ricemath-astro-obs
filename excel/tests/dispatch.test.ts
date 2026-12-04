@@ -17,15 +17,35 @@ setEngine(wrapper);
 await test("four custom functions preserve the wrapper's f64 bits", (): void => {
   for (const zenith of [0, 1e-8, 0.7, Math.PI / 2]) {
     if (zenith < Math.PI / 2) {
-      assert.ok(Object.is(functions.airmass_plane_parallel(zenith), wrapper.f64.airmassPlaneParallel(zenith)));
+      assert.ok(
+        Object.is(
+          functions.airmass_plane_parallel(zenith),
+          wrapper.f64.airmassPlaneParallel(zenith),
+        ),
+      );
     }
     for (const ratio of [0.1, 758, 1e6]) {
-      assert.ok(Object.is(functions.airmass_spherical(zenith, ratio), wrapper.f64.airmassSpherical(zenith, ratio)));
-      assert.ok(Object.is(functions.airmass_exponential(zenith, ratio), wrapper.f64.airmassExponential(zenith, ratio)));
+      assert.ok(
+        Object.is(
+          functions.airmass_spherical(zenith, ratio),
+          wrapper.f64.airmassSpherical(zenith, ratio),
+        ),
+      );
+      assert.ok(
+        Object.is(
+          functions.airmass_exponential(zenith, ratio),
+          wrapper.f64.airmassExponential(zenith, ratio),
+        ),
+      );
     }
   }
   for (const coefficient of [-0.5, 0, 0.5]) {
-    assert.ok(Object.is(functions.observed_magnitude(12, coefficient, 2), wrapper.f64.observedMagnitude(12, coefficient, 2)));
+    assert.ok(
+      Object.is(
+        functions.observed_magnitude(12, coefficient, 2),
+        wrapper.f64.observedMagnitude(12, coefficient, 2),
+      ),
+    );
   }
 });
 
@@ -40,9 +60,24 @@ await test("error factory receives numeric and other wrapper failures; other exc
   setErrorFactory((code: string, message: string): Error => new Error(`${code}: ${message}`));
   for (const status of [STATUS.INVALID_INPUT, STATUS.NO_VALUE, STATUS.PANIC, STATUS.BAD_CALL]) {
     const error = new AstroObsError(status, "test", "zenith", "reason");
-    assert.throws((): never => call((): never => { throw error; }), status <= STATUS.NO_VALUE ? /#NUM!.*zenith.*reason/ : /#VALUE!.*zenith.*reason/);
+    assert.throws(
+      (): never =>
+        call((): never => {
+          throw error;
+        }),
+      status <= STATUS.NO_VALUE ? /#NUM!.*zenith.*reason/ : /#VALUE!.*zenith.*reason/,
+    );
   }
   const sentinel = new Error("sentinel");
-  assert.throws((): never => call((): never => { throw sentinel; }), (error: unknown): boolean => error === sentinel);
-  assert.equal(call((): number => 7), 7);
+  assert.throws(
+    (): never =>
+      call((): never => {
+        throw sentinel;
+      }),
+    (error: unknown): boolean => error === sentinel,
+  );
+  assert.equal(
+    call((): number => 7),
+    7,
+  );
 });

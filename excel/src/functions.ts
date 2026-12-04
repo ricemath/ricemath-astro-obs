@@ -40,6 +40,10 @@ export function airmass_exponential(zenith: number, radius_ratio: number): numbe
  * @param airmass Dimensionless airmass, finite and at least zero.
  * @returns Observed magnitude in mag.
  */
-export function observed_magnitude(magnitude: number, coefficient: number, airmass: number): number {
+export function observed_magnitude(
+  magnitude: number,
+  coefficient: number,
+  airmass: number,
+): number {
   return call(() => engine().f64.observedMagnitude(magnitude, coefficient, airmass));
 }
