@@ -987,4 +987,73 @@ mod tests {
             .unwrap();
         assert_eq!(v, ricemath_astro_obs::VERSION);
     }
+
+    #[test]
+    fn blank_keeps_every_dirty_sentinel() {
+        let d = blank();
+        assert_eq!(d.code, -9);
+        assert_eq!(d.set, 255);
+        assert_eq!((d.expected, d.found, d.index), (9, 9, 9));
+        assert_eq!(d.expected_value.to_bits(), 9.0_f64.to_bits());
+        assert_eq!(d.found_value.to_bits(), 9.0_f64.to_bits());
+        assert_eq!(d.field, [127; 32]);
+        assert_eq!(d.reason, [127; 128]);
+    }
+
+    #[test]
+    fn check_rejects_each_corrupt_detail_field() {
+        let clean = Fault {
+            code: 0,
+            field: "",
+            reason: "",
+        }
+        .detail();
+        check(&clean, 0, "", "");
+        let corrupt = [
+            RmAstroobsErrorDetail { code: 1, ..clean },
+            RmAstroobsErrorDetail { set: 1, ..clean },
+            RmAstroobsErrorDetail {
+                expected: 1,
+                ..clean
+            },
+            RmAstroobsErrorDetail { found: 1, ..clean },
+            RmAstroobsErrorDetail { index: 1, ..clean },
+            RmAstroobsErrorDetail {
+                expected_value: 1.0,
+                ..clean
+            },
+            RmAstroobsErrorDetail {
+                found_value: 1.0,
+                ..clean
+            },
+            RmAstroobsErrorDetail {
+                field: [1; 32],
+                ..clean
+            },
+            RmAstroobsErrorDetail {
+                reason: [1; 128],
+                ..clean
+            },
+        ];
+        for d in corrupt {
+            assert!(std::panic::catch_unwind(|| check(&d, 0, "", "")).is_err());
+        }
+    }
+
+    #[test]
+    fn copy_text_exact_capacity_and_short_buffers() {
+        for (source, expected) in [("abcd", "abc"), ("abc", "abc"), ("abé", "ab"), ("aé", "aé")]
+        {
+            let mut dst = [0; 4];
+            copy_text(source, &mut dst);
+            assert_eq!(text(&dst), expected);
+            assert!(dst.iter().skip(expected.len()).all(|v| *v == 0));
+        }
+        let mut one = [0; 1];
+        copy_text("a", &mut one);
+        assert_eq!(one, [0]);
+        let mut empty = [];
+        copy_text("a", &mut empty);
+        assert_eq!(empty.len(), 0);
+    }
 }
