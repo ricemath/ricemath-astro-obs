@@ -20,11 +20,11 @@ const cases: [string, number[], number[]][] = [
   ["focal_plane_offset", [-0.2, 1000], [0, 1000]],
   ["diffraction_limit", [5e-7, 1], [1, 2]],
   ["refraction_from_apparent", [0, 1], [0.5, 1.0003]],
-  ["refraction_from_true", [1.5707963267948966, 1.0003], [0.5, 1]],
+  ["refraction_from_true", [Math.PI / 2, 1.0003], [0.5, 1]],
   ["differential_refraction", [0.5, 1.0003, 1.0004], [0, 1, 1]],
   ["refraction_tan_series", [0.5, 0.0003, -3e-7], [0, 1, 2]],
-  ["refraction_shell_from_apparent", [1.5707963267948966, 1.0003, 758], [0, 1, 1]],
-  ["refraction_shell_from_true", [1.5707963267948966, 1.0003, 758], [0.5, 1, 1]],
+  ["refraction_shell_from_apparent", [Math.PI / 2, 1.0003, 758], [0, 1, 1]],
+  ["refraction_shell_from_true", [Math.PI / 2, 1.0003, 758], [0.5, 1, 1]],
   ["signal_to_noise", [4, 0, 0, 0, 1, 1], [10, 2, 1, 3, 2.5, 60]],
   ["exposure_time", [2, 4, 0, 0, 0, 1], [5, 10, 2, 1, 3, 2.5]],
   ["limiting_source_rate", [2, 1, 0, 0, 0, 1], [5, 60, 2, 1, 3, 2.5]],
@@ -46,7 +46,13 @@ for (const [name, first, second] of cases) {
     for (const args of [first, second]) {
       const invoke = bound[name] as (...args: unknown[]) => number;
       const excelArgs = name === "magnitude_total" ? [[args.slice(0, 2), args.slice(2)]] : args;
-      assert.equal(bits(invoke(...excelArgs)), bits(wrapper.f64.call(name, args) as number));
+      const member = name.replace(/_([a-z])/g, (_, c: string): string => c.toUpperCase());
+      const api: Record<string, unknown> = wrapper.f64;
+      const expected = api[member] as (...args: unknown[]) => number;
+      assert.equal(
+        bits(invoke(...excelArgs)),
+        bits(expected(...(name === "magnitude_total" ? [args] : args))),
+      );
     }
   });
 }
