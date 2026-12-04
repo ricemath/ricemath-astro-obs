@@ -6,3 +6,4 @@ Focused Rust lint tests pass (4/4); prerequisite regressions pass (50/50), inclu
 Full gate has passed C/JavaScript/Python/shell lint and is running workspace tests; required target checks pass using the active toolchain.
 Workspace tests, no_std host tests, docs, microcontroller builds and C smoke/examples have passed. Full gate is now on Go checks.
 Gate stopped at Staticcheck because its default cache is read-only in this sandbox. Rerunning with XDG_CACHE_HOME inside target; no checks are disabled.
+Full gate rerun uses a writable target/gate-cache directory; prerequisite regressions and lint checks remain enabled.
