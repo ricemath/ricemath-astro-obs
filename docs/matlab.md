@@ -135,7 +135,7 @@ The arguments below omit the C pointers, lengths, and output/detail arguments.
 | `rm_astroobs_st_magnitude` | `ricemath.astroobs.st_magnitude(flux_density)` | `flux_density` | ST magnitude; mag (input erg s^-1 cm^-2 A^-1) |
 | `rm_astroobs_surface_brightness` | `ricemath.astroobs.surface_brightness(magnitude, pixel_area)` | `magnitude, pixel_area` | magnitudes. |
 | `rm_astroobs_transmission` | `ricemath.astroobs.transmission(optical_depth, airmass)` | `optical_depth, airmass` | Transmission; dimensionless |
-| `rm_astroobs_version` | `ricemath.astroobs.version()` | `` | Library version; character vector |
+| `rm_astroobs_version` | `ricemath.astroobs.version()` | None | Library version; character vector |
 | `rm_astroobs_zenith_distance` | `ricemath.astroobs.zenith_distance(hour_angle, declination, latitude)` | `hour_angle, declination, latitude` | Zenith distance; rad |
 | `rm_astroobs_zenith_distance_rate` | `ricemath.astroobs.zenith_distance_rate(hour_angle, declination, latitude)` | `hour_angle, declination, latitude` | Zenith distance rate; rad per rad of hour angle |
 
