@@ -13,6 +13,8 @@ Tried: full `tools/gate.sh`. Prerequisites, Rust tests, C library and Go build p
 Changed `tools/gate.sh` so Go, staticcheck and golangci-lint caches are under `target/tool-cache`. `staticcheck ./...` then exited 0. Next: run the gate from the Go steps through GATE GREEN.
 
 Go, WebAssembly, Perl and Python steps passed. `mh_style` failed with `PermissionError` on `/dev/shm` (multiprocessing semaphores). Next: rerun miss_hit with `--single` and continue from the MATLAB step.
+
+MATLAB, Excel and the XLL cross build passed. Wine failed: `wineserver: mkdir /run/user/1000/wine/server-...: Permission denied`. Next: point `XDG_RUNTIME_DIR` at `target/xll/run` and rerun the harness.
 - 2026-12-04T19:10:47Z launcher: no commit for 60 s; 91 s elapsed. Files changed so far: docs/worker-notes/demand-8ff30d00bbac4a94b7232c5aa3cf1673.md.
 - 2026-12-04T19:11:48Z launcher: no commit for 60 s; 151 s elapsed. Files changed so far: docs/worker-notes/demand-8ff30d00bbac4a94b7232c5aa3cf1673.md.
 - 2026-12-04T19:13:19Z launcher: no commit for 60 s; 243 s elapsed. Files changed so far: docs/worker-notes/demand-8ff30d00bbac4a94b7232c5aa3cf1673.md.
