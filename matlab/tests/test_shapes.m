@@ -75,7 +75,12 @@ end
 %! slice_error('magnitude_total', {sparse(1)}, 'type', 'real full');
 %! slice_error('magnitude_total', {1i}, 'type', 'real full');
 %! slice_error('langley_fit', {[1, 2], {1, 2}}, 'type', 'real full');
-%! slice_error('magnitude_total', {}, 'nargin', 'inputs');
+%! try
+%!     ricemath_astroobs_call('magnitude_total');
+%!     error('no error thrown');
+%! catch err
+%!     assert(err.identifier, 'ricemath:astroobs:nargin');
+%! end
 %!test
 %! % Given nonfinite slices or zero variance, when called, then native errors survive.
 %! slice_error('magnitude_total', {[1, NaN]}, 'invalid_input', 'magnitudes');
