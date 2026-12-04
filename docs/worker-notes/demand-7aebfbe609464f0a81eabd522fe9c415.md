@@ -7,3 +7,4 @@ Expanded mutation coverage to all displayed lines and missing/extra output; upda
 Strict TypeScript checking passed with installed Node types. README comparison against the pre-task merge confirms exactly the requested Excel bullet; the expanded test and example total 168 TypeScript lines.
 Native tests, validation-report checks, no_std host tests, and rustdoc passed. The gate is continuing through cross-target and binding checks; no additional source changes are needed.
 Cross-target Rust builds and the C smoke checks passed. The gate is checking Go and the remaining bindings before reaching WebAssembly and Excel.
+The gate stopped at staticcheck because its default cache is read-only. Restarted with XDG_CACHE_HOME in /tmp and started the wasm build for a direct documentation test; no repository configuration changed.
