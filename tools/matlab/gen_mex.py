@@ -90,31 +90,27 @@ def wrapper_text(name: str, args: list[str], note: str) -> str:
     """One wrapper function file with its help text."""
     arglist = ", ".join(args)
     unit = note.replace("Result:", "").split(" (")[0].strip().rstrip(".")
-    lines = [
-        f"function out = {name}({arglist})",
-    lines = f'''   %",
-    %   out = ricemath.astroobs.{name}({arglist})",
+    lines = f'''function out = {name}({arglist})
+    % {name}  {name.replace('_', ' ').capitalize()} (C function {PREFIX}{name}).
     %
-   % Inputs: real double or single arrays; a scal
+    %   out = ricemath.astroobs.{name}({arglist})
     %
     % Inputs: real double or single arrays; a scalar is broadcast and the shape of an
     % array is kept. Units follow the C header; the result is in:
-   % Errors: 
+    % {unit}.
     % Outputs: out has the shape of the inputs; single input gives single output.
     % Errors: a C status throws ricemath:astroobs:<kind name> with the detail text.
     %
-    out = ricemat
+    % {COPYRIGHT}
 
-,
+    out = ricemath_astroobs_call('{name}', {arglist});
 end
 '''.split('\n')
+    return "\n".join(lines)
+
 
 def version_text() -> str:
     """Return the wrapper of the version function."""
-    lines = [
-        "function text = version()",
-        "    % version  Version text of the C library (C function rm_astroobs_version).",
-        "    %",
     lines = f'''function text = version()
     % version  Version text of the C library (C function rm_astroobs_version).
     %
@@ -123,11 +119,15 @@ def version_text() -> str:
     % Inputs: none. Outputs: text, a char row equal to the crate version.
     % Errors: none.
     %
-,
+    % {COPYRIGHT}
 
     text = ricemath_astroobs_call('version');
 end
 '''.split('\n')
+    return "\n".join(lines)
+
+
+def build() -> tuple[dict[Path, str], list[tuple[str, list[str], str]], list[str]]:
     """Return the generated files, the bound functions and the skipped names."""
     bound, skipped = parse_header(HEADER.read_text(encoding="utf-8"))
     files = {OUT_DIR / "ricemath_astroobs_mex_table.h": table_text(bound)}
