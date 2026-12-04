@@ -8,3 +8,4 @@ Baseline Rust-bit test failed because langley_fit was absent. Added generated sl
 Focused MATLAB style/lint/metrics, generator check, Python lint and strict GCC compilation pass. Built the MEX gateway and started full MATLAB replay plus the project gate.
 Focused replay passed 6/7 shape blocks and all scalar blocks; investigating the remaining shape block. Clang-tidy requested lower complexity, so extracted slice conversion into a helper without suppressions.
 All 13 MATLAB blocks now pass in 6.853 seconds, including both precision lanes. Corrected the arity test to call the gateway because Octave handles missing wrapper variables first; clang-tidy passes after the helper extraction. Full gate continues.
+Final focused generator, cppcheck and all MISS_HIT checks pass. Diff whitespace check is clean; changed paths are the named MATLAB files, generator and the explicitly required worker note. Waiting for the full gate's Rust builds and remaining language checks.
