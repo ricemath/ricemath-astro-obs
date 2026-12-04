@@ -50,7 +50,9 @@ await test("Given the document, when the example runs, then output matches each 
   const changed = document.replace(expected.text, expected.text.replace("1.139", "2.139"));
   assert.notEqual(changed, document, "mutation must change an output value");
   assert.throws(
-    (): void => compareOutput(changed, result.stdout),
+    (): void => {
+      compareOutput(changed, result.stdout);
+    },
     new RegExp(`docs/excel.md line ${String(expected.line + 1)}`),
   );
 });
