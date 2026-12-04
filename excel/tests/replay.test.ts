@@ -5,7 +5,6 @@ import { load } from "../../wasm/js/astro-obs.js";
 import { setEngine, setErrorFactory } from "../src/engine.ts";
 import * as functions from "../src/functions.ts";
 import { bits, fixtures, numbers, results } from "./lib/fixtures.ts";
-
 type Binding = (...args: number[]) => number;
 const bound: Record<string, unknown> = functions;
 const required = `extra_atmospheric_magnitude transmission extinction_from_optical_depth
@@ -15,7 +14,6 @@ flux_nu_from_lambda flux_lambda_from_nu zenith_distance parallactic_angle
 hour_angle_at_zenith_distance zenith_distance_rate parallactic_angle_rate
 magnitude_from_flux_ratio flux_ratio_from_magnitude magnitude_sum distance_modulus
  distance_from_modulus absolute_magnitude`.split(/\s+/);
-
 await test("all 25 new custom functions exist", (): void => {
   for (const name of required) assert.equal(typeof bound[name], "function", name);
 });
@@ -26,19 +24,15 @@ assert.ok(wasm, "RICEMATH_ASTRO_OBS_WASM must name the wasm module");
 const wrapper = await load(await readFile(wasm));
 setEngine(wrapper);
 setErrorFactory((code: string, message: string): Error => new Error(`${code}: ${message}`));
-
 function invoke(name: string, args: number[]): number[] {
   if (name === "langley_fit") {
     const [length = 0, ...values] = args;
     const fit = bound[name] as (x: number[][], y: number[][]) => number[][];
-    return fit(
-      [values.slice(0, length)],
-      values.slice(length).map((v: number): number[] => [v]),
-    ).flat();
+    const range = (v: number[]): number[][] => [v.slice(0, 2), v.slice(2)];
+    return fit(range(values.slice(0, length)), range(values.slice(length))).flat();
   }
   return [(bound[name] as Binding)(...args)];
 }
-
 await test("every bound f64 fixture preserves native bits or mapped Excel errors", async (): Promise<void> => {
   const files = new Map<string, string[]>();
   const seen = new Set<string>();
