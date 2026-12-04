@@ -7,3 +7,4 @@ Added test_shapes.m first: Rust-bit replay in both lanes, vector orientation, ba
 Baseline Rust-bit test failed because langley_fit was absent. Added generated slice adapters and gateway dispatch, including nonnull empty storage, native lengths and named line fields; generator check and empty skipped list pass.
 Focused MATLAB style/lint/metrics, generator check, Python lint and strict GCC compilation pass. Built the MEX gateway and started full MATLAB replay plus the project gate.
 Focused replay passed 6/7 shape blocks and all scalar blocks; investigating the remaining shape block. Clang-tidy requested lower complexity, so extracted slice conversion into a helper without suppressions.
+All 13 MATLAB blocks now pass in 6.853 seconds, including both precision lanes. Corrected the arity test to call the gateway because Octave handles missing wrapper variables first; clang-tidy passes after the helper extraction. Full gate continues.
