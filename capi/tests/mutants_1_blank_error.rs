@@ -134,9 +134,8 @@ fn f32_calls_preserve_core_bits_and_optional_detail() -> Result<(), Box<dyn core
     let mut out = 777.0_f32;
     let mut detail = dirty_detail();
     // SAFETY: output and detail are separate writable locals.
-    let with_detail = unsafe {
-        c::rm_astroobs_airmass_plane_parallel_f32(bound, &raw mut out, &raw mut detail)
-    };
+    let with_detail =
+        unsafe { c::rm_astroobs_airmass_plane_parallel_f32(bound, &raw mut out, &raw mut detail) };
     assert_eq!(with_detail, 257);
     assert_eq!(out.to_bits(), 777.0_f32.to_bits());
     assert_eq!(detail.code, with_detail);

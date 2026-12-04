@@ -23,6 +23,9 @@ kind names for all six defined kinds and an unknown kind, using bare and packed
 codes, including negative codes. It checks successful output bits against the
 core result, an invalid upper-bound input against the core error, null-output
 precedence, untouched output on failure, detail fields and zero numeric set bits.
+The f32 export is checked at zero, at a nonzero valid input and at the excluded
+upper bound; omitting the optional detail must preserve both status and output
+bits. Expected results and error text come from the core crate.
 Private tests also check exact-capacity, short and empty text buffers and UTF-8
 truncation, including the final NUL byte.
 
