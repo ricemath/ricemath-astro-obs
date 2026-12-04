@@ -21,3 +21,9 @@ output bits, every numeric detail field, and the text including its terminating
 NUL and zero tail. The successful result and invalid-input text come from the
 core crate for the same input. This test demonstrates the sentinel equivalence;
 it does not claim to kill mutations that merely remove other tests' assertions.
+
+Validation used cargo-mutants 27.1.0, offline and without shuffling, with two
+workers to respect the repository CPU limit. Both sweeps tested four mutants:
+the three table entries were MISSED, one additional mutant was unviable, and
+none timed out. The tool therefore exited 2 on both sweeps, as expected for the
+three documented survivors; no production defect was found.
