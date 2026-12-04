@@ -13,3 +13,4 @@ Go cross builds and WebAssembly checks pass, including 4467 equal-bit fixture ro
 Perl (5102 tests), Python bindings (286 tests), and MATLAB/Octave checks pass. Excel and XLL checks are the remaining gate sections.
 Excel lint found retained test output typing errors; replaced nullable template interpolation with explicit String conversions. Running Excel lint/tests before the final full gate.
 Excel lint passes and the missing-tool/malformed-comment/source-integrity regression passes. Final full gate rerun is underway with the writable cache.
+Focused Excel suite passes all 43 tests, including missing tools and source integrity. Final gate is continuing through MATLAB, Excel and XLL.
