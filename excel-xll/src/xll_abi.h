@@ -37,5 +37,5 @@ enum { xltypeNum = 0x0001, xltypeStr = 0x0002, xltypeBool = 0x0004,
 typedef int (WINAPI *XllCallback)(int, int, XLOPER12 **, XLOPER12 *);
 XLL_EXPORT int WINAPI xlAutoOpen(void);
 XLL_EXPORT int WINAPI xlAutoClose(void);
-XLL_EXPORT XLOPER12 *WINAPI xlAddInManagerInfo12(XLOPER12 *action);
+XLL_EXPORT XLOPER12 *WINAPI xlAddInManagerInfo12(const XLOPER12 *action);
 #endif
