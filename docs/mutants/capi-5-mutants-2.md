@@ -1,0 +1,21 @@
+Previously not caught: 3; killed by this row: 0; equivalent: 3.
+
+The target is `capi/src/../tests/mutants_2_run.rs`, an existing test
+file, not the implementation of the C library. These mutations leave the
+C API unchanged. Equivalence here is relative to the correct implementation
+and the existing calls to these private test helpers; removing assertions
+can weaken detection of a separate production fault.
+
+| Location | Mutation | Code fact that makes it equivalent |
+| --- | --- | --- |
+| `capi/tests/mutants_2_run.rs:10:5`, `check_text` | Replace the whole body with `()` | This private helper only asserts that the returned field and reason match the core error text and have a zero-filled tail, so removing its passing assertions changes neither the C call nor any value used later. |
+| `capi/tests/mutants_2_run.rs:22:15`, `dirty_detail` | Delete unary `-` from `code: -1` | Both calls that use this helper pass writable detail storage to `finish`, which writes a complete success or error struct without reading the old code, so either initial code (`-1` or `1`) produces the same checked detail. |
+| `capi/tests/mutants_2_run.rs:35:5`, `check_numbers` | Replace the whole body with `()` | This private helper only asserts the returned code and zero numeric details, so removing its passing assertions has no side effects and changes no subsequent result. |
+
+No production defect was found. No test is added to inspect the source text
+or require a particular initial sentinel: such a test would constrain test
+implementation rather than a C caller's observable result. The existing
+regressions still compare exported output bits and error text with the core
+crate, including the included and excluded zenith bounds.
+
+Validation results are recorded below after running the requested checks.
