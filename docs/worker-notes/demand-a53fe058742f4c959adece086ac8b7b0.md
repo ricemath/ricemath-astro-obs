@@ -9,3 +9,5 @@ Gate stopped at Staticcheck because its default cache is read-only in this sandb
 Full gate rerun uses a writable target/gate-cache directory; prerequisite regressions and lint checks remain enabled.
 Writable cache resolved the sandbox issue: Staticcheck and golangci-lint pass. Gate continues through binding tests.
 Go race tests and benchmarks pass; full gate continues with cross builds and binding checks.
+Go cross builds and WebAssembly checks pass, including 4467 equal-bit fixture rows; Perl checks continue without failures.
+Perl (5102 tests), Python bindings (286 tests), and MATLAB/Octave checks pass. Excel and XLL checks are the remaining gate sections.
