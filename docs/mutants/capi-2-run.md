@@ -38,3 +38,6 @@ all three tests passed, and the nested no_std test completed in 3.57 seconds
 including compilation.
 Both current-head mutation sweeps reproduced 44 tested, 39 caught, five unviable,
 zero missed, and zero timeouts, using two workers for the repository CPU limit.
+The current-head gate exited 0 and ended with `GATE GREEN`, including the MATLAB
+MEX checks and Octave tests. Microcontroller and WebAssembly target checks were
+skipped because the required Rust targets are not installed.
