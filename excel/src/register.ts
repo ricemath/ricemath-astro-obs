@@ -67,7 +67,7 @@ export const registrations = {
 
 Office.onReady(async (): Promise<void> => {
   const response = await fetch(new URL("./ricemath_astro_obs_wasm.wasm", import.meta.url));
-  if (!response.ok) throw new Error(`Cannot load AstroObs module: ${response.status}`);
+  if (!response.ok) throw new Error(`Cannot load AstroObs module: ${String(response.status)}`);
   setEngine(await load(await response.arrayBuffer()));
   const codes = {
     "#NUM!": CustomFunctions.ErrorCode.invalidNumber,

@@ -27,13 +27,8 @@ function metadata() {
       const lines = block.split("\n").map((line) => line.replace(/^\s*\*?\s?/, "").trim());
       const id = lines.find((line) => line.startsWith("@customfunction "))?.split(/\s+/)[1];
       if (!id) continue;
-      const description = lines
-        .slice(
-          0,
-          lines.findIndex((line) => line.startsWith("@")),
-        )
-        .join(" ")
-        .trim();
+      const firstTag = lines.findIndex((line) => line.startsWith("@"));
+      const description = lines.slice(0, firstTag).join(" ").trim();
       if (!description) fail(`${id}: missing description`);
       const shape = (type) => {
         if (!/^number(?:\[\]\[\])?$/.test(type.trim())) fail(`${id}: unsupported type ${type}`);
@@ -143,7 +138,11 @@ function checkManifest() {
       if (!assets[file] || !existsSync(path.join(root, assets[file])))
         fail(`missing manifest file ${file}`);
     }
-    if (el.name.endsWith("Url") && !el.attrs.DefaultValue?.startsWith("https://localhost:3000/"))
+    if (
+      (el.name.endsWith("Url") || el.name === "SourceLocation") &&
+      el.attrs.DefaultValue &&
+      !el.attrs.DefaultValue.startsWith("https://localhost:3000/")
+    )
       fail("unexpected resource URL");
   }
 }
