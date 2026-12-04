@@ -4,7 +4,8 @@ function out = focal_plane_offset(angle, focal_length)
     %   out = ricemath.astroobs.focal_plane_offset(angle, focal_length)
     %
     % Inputs: real double or single arrays; a scalar is broadcast and the shape of an
-    % array is kept. Names: angle, focal_length. Units follow the C header: result in the focal length unit (angle in radians).
+    % array is kept. Units follow the C header; the result is in:
+    % the focal length unit.
     % Outputs: out has the shape of the inputs; single input gives single output.
     % Errors: a C status throws ricemath:astroobs:<kind name> with the detail text.
     %
