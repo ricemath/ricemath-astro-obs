@@ -23,3 +23,6 @@ Validation uses cargo-mutants 27.1.0, offline, without shuffling, with two worke
 instead of four to follow the repository CPU limit. The first run tested 44
 mutants: 39 caught, 5 unviable, zero missed and zero timeouts. The reported no_std
 `run` mutant was classified as caught, not equivalent or unviable.
+The final rerun gave the same totals: 44 tested, 39 caught, 5 unviable,
+zero missed and zero timeouts. The workspace tests passed; the new default
+suite completed in 0.51 seconds, including the two no_std unit tests.
