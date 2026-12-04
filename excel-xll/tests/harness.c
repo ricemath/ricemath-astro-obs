@@ -68,7 +68,7 @@ static uint64_t bits(double value) {
     FARPROC address = symbol(module, "xll_" #fn); memcpy((void *)&call, (const void *)&address, sizeof(call)); \
     if (call != NULL) { double expected = 0; \
         check(rm_astroobs_##fn(a, &expected, NULL) == 0, "C success"); \
-        XLOPER12 *value = call(a); \
+        const XLOPER12 *value = call(a); \
         check(value->xltype == xltypeNum && bits(value->val.num) == bits(expected), #fn " bits"); \
         value = call(invalid); check(value->xltype == xltypeErr && value->val.err == xlerrNum, #fn " invalid"); } \
 }
@@ -77,7 +77,7 @@ static uint64_t bits(double value) {
     FARPROC address = symbol(module, "xll_" #fn); memcpy((void *)&call, (const void *)&address, sizeof(call)); \
     if (call != NULL) { double expected = 0; \
         check(rm_astroobs_##fn(a, b, &expected, NULL) == 0, "C success"); \
-        XLOPER12 *value = call(a, b); \
+        const XLOPER12 *value = call(a, b); \
         check(value->xltype == xltypeNum && bits(value->val.num) == bits(expected), #fn " bits"); \
         value = call(a, invalid); check(value->xltype == xltypeErr && value->val.err == xlerrNum, #fn " invalid"); } \
 }
@@ -86,7 +86,7 @@ static uint64_t bits(double value) {
     FARPROC address = symbol(module, "xll_" #fn); memcpy((void *)&call, (const void *)&address, sizeof(call)); \
     if (call != NULL) { double expected = 0; \
         check(rm_astroobs_##fn(a, b, c, &expected, NULL) == 0, "C success"); \
-        XLOPER12 *value = call(a, b, c); \
+        const XLOPER12 *value = call(a, b, c); \
         check(value->xltype == xltypeNum && bits(value->val.num) == bits(expected), #fn " bits"); \
         value = call(a, b, invalid); check(value->xltype == xltypeErr && value->val.err == xlerrNum, #fn " invalid"); } \
 }

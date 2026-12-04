@@ -31,8 +31,9 @@ static XLOPER12 *finish(int32_t status, double value) {
 #undef UDF
 
 static void text(XLOPER12 *operand, XCHAR buffer[256], const char *ascii) {
-    uint64_t length = 0;
-    while (length < 255 && ascii[length] != 0) { buffer[length + 1] = (unsigned char)ascii[length]; ++length; }
+    uint64_t length = strlen(ascii);
+    if (length > 255) { length = 255; }
+    for (uint64_t i = 0; i < length; ++i) { buffer[i + 1] = (unsigned char)ascii[i]; }
     buffer[0] = (XCHAR)length; operand->val.str = buffer; operand->xltype = xltypeStr;
 }
 static int register_udf(XLOPER12 *module, const char *procedure, const char *type,
@@ -40,8 +41,12 @@ static int register_udf(XLOPER12 *module, const char *procedure, const char *typ
     XLOPER12 values[13] = {0}; XLOPER12 *args[13]; XCHAR strings[12][256] = {{0}};
     const char *fields[] = {procedure, type, name, arguments, "", "ricemath astroobs", "", "", help, help, help, help};
     args[0] = module;
-    for (uint64_t i = 0; i < 12; ++i) { text(&values[i + 1], strings[i], fields[i]); args[i + 1] = &values[i + 1]; }
-    values[5].xltype = xltypeNum; values[5].val.num = 1;
+    for (uint64_t i = 0; i < 12; ++i) {
+        XLOPER12 *operand = &values[i + 1];
+        if (i == 4) { operand->xltype = xltypeNum; operand->val.num = 1; }
+        else { text(operand, strings[i], fields[i]); }
+        args[i + 1] = operand;
+    }
     XLOPER12 registered = {0};
     int status = callback(xlfRegister, 10 + arity, args, &registered);
     return status == xlretSuccess && registered.xltype == xltypeNum;
@@ -66,7 +71,7 @@ XLL_EXPORT int __stdcall xlAutoOpen(void) {
     return success;
 }
 XLL_EXPORT int __stdcall xlAutoClose(void) { return 1; }
-XLL_EXPORT XLOPER12 *__stdcall xlAddInManagerInfo12(XLOPER12 *action) {
+XLL_EXPORT XLOPER12 *__stdcall xlAddInManagerInfo12(const XLOPER12 *action) {
     static _Thread_local XCHAR name[256];
     if (action != NULL && ((action->xltype == xltypeInt && action->val.integer == 1) ||
         (action->xltype == xltypeNum && action->val.num == 1))) {
