@@ -1,10 +1,20 @@
 //! Regression coverage for execution of the C boundary in both feature modes.
+#[cfg(not(feature = "std"))]
+use crate as c;
 use core::ffi::{CStr, c_char};
 use ricemath_astro_obs::{Error, airmass};
+#[cfg(feature = "std")]
 use ricemath_astro_obs_capi as c;
 
-fn bytes(text: &[c_char]) -> Vec<u8> {
-    text.iter().flat_map(|value| value.to_ne_bytes()).collect()
+fn check_text(actual: &[c_char], expected: &str) {
+    assert!(
+        actual
+            .iter()
+            .take(expected.len())
+            .map(|v| v.to_ne_bytes()[0])
+            .eq(expected.bytes())
+    );
+    assert!(actual.iter().skip(expected.len()).all(|v| *v == 0));
 }
 
 fn dirty_detail() -> c::RmAstroobsErrorDetail {
@@ -30,7 +40,7 @@ fn check_numbers(detail: &c::RmAstroobsErrorDetail, code: i32) {
 }
 
 #[test]
-fn run_preserves_core_success_in_both_precisions() -> Result<(), Box<dyn core::error::Error>> {
+fn run_preserves_core_success_in_both_precisions() -> Result<(), Error> {
     // Given the included lower bound and an interior input, when exported, then core bits survive.
     for zenith in [0.0_f64, 0.5] {
         let mut out = 777.0_f64;
@@ -63,11 +73,13 @@ fn run_preserves_core_success_in_both_precisions() -> Result<(), Box<dyn core::e
 }
 
 #[test]
-fn run_preserves_core_error_at_excluded_bound() -> Result<(), Box<dyn core::error::Error>> {
+fn run_preserves_core_error_at_excluded_bound() -> Result<(), Error> {
     // Given the excluded upper bound, when exported, then error details survive and out is untouched.
     let zenith = core::f64::consts::FRAC_PI_2;
     let Err(Error::InvalidInput { name, reason }) = airmass::airmass_plane_parallel(zenith) else {
-        return Err("the core must reject the upper bound".into());
+        return Err(Error::NoValue {
+            reason: "the core must reject the upper bound",
+        });
     };
     let mut out = 777.0_f64;
     let mut detail = dirty_detail();
@@ -83,28 +95,8 @@ fn run_preserves_core_error_at_excluded_bound() -> Result<(), Box<dyn core::erro
     );
     assert_eq!(out.to_bits(), 777.0_f64.to_bits());
     check_numbers(&detail, code);
-    assert_eq!(
-        CStr::from_bytes_until_nul(&bytes(&detail.field))?.to_str()?,
-        name
-    );
-    assert_eq!(
-        CStr::from_bytes_until_nul(&bytes(&detail.reason))?.to_str()?,
-        reason
-    );
-    assert!(
-        detail
-            .field
-            .iter()
-            .skip(name.len())
-            .all(|value| *value == 0)
-    );
-    assert!(
-        detail
-            .reason
-            .iter()
-            .skip(reason.len())
-            .all(|value| *value == 0)
-    );
+    check_text(&detail.field, name);
+    check_text(&detail.reason, reason);
     Ok(())
 }
 
@@ -122,8 +114,8 @@ fn no_std_run_is_exercised_by_the_default_suite() -> Result<(), Box<dyn core::er
             "--manifest-path",
             concat!(env!("CARGO_MANIFEST_DIR"), "/Cargo.toml"),
             "--no-default-features",
-            "--test",
-            "mutants_2_run",
+            "--lib",
+            "mutants_2_run::",
         ])
         .status()?;
     assert!(status.success(), "the C API no_std regression suite failed");
