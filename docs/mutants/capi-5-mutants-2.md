@@ -32,3 +32,11 @@ The focused `mutants_2_run` integration suite passed all three tests,
 including its nested two-test no_std suite.
 
 `cargo test --offline --workspace -j 2` passed.
+
+`nice -n 10 tools/gate.sh` exited 1 at the XLL clang-tidy step:
+`excel-xll/src/xll.c:37:50` uses `size_t` without directly including its
+providing header (`misc-include-cleaner`, warnings treated as errors).
+The gate did not reach `GATE GREEN`. Rust, C, Go, WebAssembly, Perl,
+Python, MATLAB/Octave and Excel checks before that step passed. This row
+changes no production code, and the XLL file is outside its authorized
+file set, so the unrelated lint failure is left for its owner.
