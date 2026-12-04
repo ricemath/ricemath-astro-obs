@@ -8,3 +8,4 @@ Final mutation sweep reproduced the same three documented MISSED entries, one un
 The gate passed fixture/spec checks, formatting, Rust clippy and language lint steps; workspace test compilation is in progress. Both mutation sweeps and the focused test have completed; next verify the full gate result.
 The full gate remains active; no additional code changes are needed. Waiting for workspace and binding validation to finish before recording the final result.
 - 2026-12-04T12:23:11Z launcher: no commit for 61 s; 303 s elapsed. Files changed so far: capi/tests/mutants_3_mutants_2.rs, docs/mutants/capi-3-mutants-2.md, docs/worker-notes/demand-facbe856b8b340f3ba6b37f25c35c109.md.
+Workspace tests, no_std checks, documentation, generated C header/symbol checks, and C smoke tests passed. The gate is validating the remaining bindings; optional embedded target checks are skipped because the target is not installed.
