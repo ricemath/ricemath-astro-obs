@@ -70,25 +70,31 @@ await test("Given the runtime map, when compared, then it binds exactly the meta
   for (const match of ids) assert.equal(match[1]?.toLowerCase(), match[2]);
 });
 
-await test("Given tsc, when built, then browser assets preserve relative imports", (): void => {
-  const out = mkdtempSync(path.join(tmpdir(), "astroobs-dist-"));
-  const result = run(root, "build", out);
-  assert.equal(result.status, 0, String(result.stderr));
-  for (const file of [
-    "excel/src/register.js",
-    "excel/src/functions.js",
-    "excel/src/engine.js",
-    "excel/src/functions.html",
-    "excel/generated/functions.json",
-    "excel/manifest.xml",
-    "wasm/js/astro-obs.js",
-  ])
-    assert.ok(existsSync(path.join(out, file)), file);
-  const wasm = "ricemath_astro_obs_wasm.wasm";
-  if (existsSync(path.join(root, "target/wasm", wasm))) {
-    assert.deepEqual(
-      readFileSync(path.join(out, "excel/src", wasm)),
-      readFileSync(path.join(root, "target/wasm", wasm)),
-    );
-  } else assert.match(String(result.stdout), /SKIPPED: wasm module is not built/);
-});
+await test(
+  "Given tsc, when built, then browser assets preserve relative imports",
+  {
+    skip: spawnSync("tsc", ["--version"]).status !== 0,
+  },
+  (): void => {
+    const out = mkdtempSync(path.join(tmpdir(), "astroobs-dist-"));
+    const result = run(root, "build", out);
+    assert.equal(result.status, 0, String(result.stderr));
+    for (const file of [
+      "excel/src/register.js",
+      "excel/src/functions.js",
+      "excel/src/engine.js",
+      "excel/src/functions.html",
+      "excel/generated/functions.json",
+      "excel/manifest.xml",
+      "wasm/js/astro-obs.js",
+    ])
+      assert.ok(existsSync(path.join(out, file)), file);
+    const wasm = "ricemath_astro_obs_wasm.wasm";
+    if (existsSync(path.join(root, "target/wasm", wasm))) {
+      assert.deepEqual(
+        readFileSync(path.join(out, "excel/src", wasm)),
+        readFileSync(path.join(root, "target/wasm", wasm)),
+      );
+    } else assert.match(String(result.stdout), /SKIPPED: wasm module is not built/);
+  },
+);
