@@ -34,3 +34,11 @@ the workspace tests, no_std core tests, C smoke tests, and installed binding
 checks. Optional embedded and WebAssembly target checks were skipped because
 the targets are not installed; absent Excel add-in files were also skipped.
 No production source or existing test file was changed.
+
+Follow-up verification of the merged work reproduced the three MISSED entries
+above with cargo-mutants 27.1.0; the fourth mutant was unviable and none timed
+out. The focused test
+`either_sentinel_sign_is_replaced_on_success_and_errors` passed in 0.00 seconds.
+The assertion deletions cannot be killed by a separate exported-API test:
+`check_text` and `check_numbers` are private to the existing test module, and
+neither helper changes the library state or outputs.
