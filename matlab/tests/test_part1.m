@@ -50,6 +50,7 @@ end
 %! % Given an array input, when called, then the shape is kept and a scalar is broadcast.
 %! out = ricemath.astroobs.airmass_plane_parallel(zeros(2, 3, 2));
 %! assert(size(out), [2, 3, 2]);
+%! fail('ricemath.astroobs.airmass_plane_parallel(sparse(1))', 'real full');
 %! out = ricemath.astroobs.observed_magnitude(10 * ones(2, 3), 0.2, 1.5);
 %! assert(size(out), [2, 3]);
 %! assert(size(ricemath.astroobs.airmass_plane_parallel(zeros(0, 3))), [0, 3]);
