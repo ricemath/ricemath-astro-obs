@@ -1,0 +1,1427 @@
+{
+  "functions": [
+    {
+      "id": "AIRMASS_PLANE_PARALLEL",
+      "name": "AIRMASS_PLANE_PARALLEL",
+      "description": "Airmass of a plane-parallel atmosphere.",
+      "parameters": [
+        {
+          "name": "zenith",
+          "description": "Zenith distance in radians, finite in [0, pi/2).",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "scalar"
+      }
+    },
+    {
+      "id": "AIRMASS_SPHERICAL",
+      "name": "AIRMASS_SPHERICAL",
+      "description": "Airmass of a homogeneous spherical atmosphere.",
+      "parameters": [
+        {
+          "name": "zenith",
+          "description": "Zenith distance in radians, finite in [0, pi/2].",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "radius_ratio",
+          "description": "Planet radius / atmosphere height, dimensionless, finite in (0, Number.MAX_VALUE/4].",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "scalar"
+      }
+    },
+    {
+      "id": "AIRMASS_EXPONENTIAL",
+      "name": "AIRMASS_EXPONENTIAL",
+      "description": "Airmass of an exponential spherical atmosphere.",
+      "parameters": [
+        {
+          "name": "zenith",
+          "description": "Zenith distance in radians, finite in [0, pi/2].",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "radius_ratio",
+          "description": "Planet radius / scale height, dimensionless, finite in (0, Number.MAX_VALUE/4].",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "scalar"
+      }
+    },
+    {
+      "id": "OBSERVED_MAGNITUDE",
+      "name": "OBSERVED_MAGNITUDE",
+      "description": "Observed magnitude after atmospheric extinction.",
+      "parameters": [
+        {
+          "name": "magnitude",
+          "description": "Extra-atmospheric magnitude in mag, finite.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "coefficient",
+          "description": "Extinction in mag per unit airmass, finite, either sign.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "airmass",
+          "description": "Dimensionless airmass, finite and at least zero.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "scalar"
+      }
+    },
+    {
+      "id": "EXTRA_ATMOSPHERIC_MAGNITUDE",
+      "name": "EXTRA_ATMOSPHERIC_MAGNITUDE",
+      "description": "Remove atmospheric extinction.",
+      "parameters": [
+        {
+          "name": "magnitude",
+          "description": "Observed magnitude in mag, finite.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "coefficient",
+          "description": "Extinction in mag per unit airmass, finite, either sign.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "airmass",
+          "description": "Dimensionless airmass, finite and at least zero.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "scalar"
+      }
+    },
+    {
+      "id": "TRANSMISSION",
+      "name": "TRANSMISSION",
+      "description": "Fraction of flux transmitted through the atmosphere.",
+      "parameters": [
+        {
+          "name": "optical_depth",
+          "description": "Dimensionless optical depth, finite and at least zero.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "airmass",
+          "description": "Dimensionless airmass, finite and at least zero.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "scalar"
+      }
+    },
+    {
+      "id": "EXTINCTION_FROM_OPTICAL_DEPTH",
+      "name": "EXTINCTION_FROM_OPTICAL_DEPTH",
+      "description": "Convert optical depth to an extinction coefficient.",
+      "parameters": [
+        {
+          "name": "optical_depth",
+          "description": "Dimensionless optical depth, finite, either sign.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "scalar"
+      }
+    },
+    {
+      "id": "OPTICAL_DEPTH_FROM_EXTINCTION",
+      "name": "OPTICAL_DEPTH_FROM_EXTINCTION",
+      "description": "Convert an extinction coefficient to optical depth.",
+      "parameters": [
+        {
+          "name": "coefficient",
+          "description": "Extinction in mag per unit airmass, finite, either sign.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "scalar"
+      }
+    },
+    {
+      "id": "OPTICAL_DEPTH_POWER_LAW",
+      "name": "OPTICAL_DEPTH_POWER_LAW",
+      "description": "Scale optical depth by a wavelength power law.",
+      "parameters": [
+        {
+          "name": "tau_ref",
+          "description": "Dimensionless reference optical depth, finite and at least zero.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "wavelength",
+          "description": "Target wavelength in a common wavelength unit, finite and above zero.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "wavelength_ref",
+          "description": "Reference wavelength in a common wavelength unit, finite and above zero.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "exponent",
+          "description": "Dimensionless exponent, finite, either sign.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "scalar"
+      }
+    },
+    {
+      "id": "ANGSTROM_EXPONENT",
+      "name": "ANGSTROM_EXPONENT",
+      "description": "Find the power-law exponent from two optical depths.",
+      "parameters": [
+        {
+          "name": "tau_1",
+          "description": "Dimensionless first optical depth, finite and above zero.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "wavelength_1",
+          "description": "First wavelength in a common wavelength unit, finite and above zero.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "tau_2",
+          "description": "Dimensionless second optical depth, finite and above zero.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "wavelength_2",
+          "description": "Second wavelength in a common wavelength unit, finite and above zero.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "scalar"
+      }
+    },
+    {
+      "id": "RAYLEIGH_OPTICAL_DEPTH",
+      "name": "RAYLEIGH_OPTICAL_DEPTH",
+      "description": "Scale Rayleigh optical depth by wavelength and pressure.",
+      "parameters": [
+        {
+          "name": "tau_ref",
+          "description": "Dimensionless reference optical depth, finite and at least zero.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "wavelength",
+          "description": "Target wavelength in a common wavelength unit, finite and above zero.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "wavelength_ref",
+          "description": "Reference wavelength in a common wavelength unit, finite and above zero.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "pressure",
+          "description": "Pressure in the reference pressure unit, finite and at least zero.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "pressure_ref",
+          "description": "Reference pressure in the same unit, finite and above zero.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "scalar"
+      }
+    },
+    {
+      "id": "AB_MAGNITUDE",
+      "name": "AB_MAGNITUDE",
+      "description": "AB magnitude from flux density.",
+      "parameters": [
+        {
+          "name": "flux_density",
+          "description": "Flux density in Jy, finite and above zero.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "scalar"
+      }
+    },
+    {
+      "id": "FLUX_DENSITY_FROM_AB",
+      "name": "FLUX_DENSITY_FROM_AB",
+      "description": "Flux density from AB magnitude.",
+      "parameters": [
+        {
+          "name": "magnitude",
+          "description": "AB magnitude in mag, finite.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "scalar"
+      }
+    },
+    {
+      "id": "ST_MAGNITUDE",
+      "name": "ST_MAGNITUDE",
+      "description": "ST magnitude from flux density.",
+      "parameters": [
+        {
+          "name": "flux_density",
+          "description": "Flux density in erg s^-1 cm^-2 A^-1, finite and above zero.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "scalar"
+      }
+    },
+    {
+      "id": "FLUX_DENSITY_FROM_ST",
+      "name": "FLUX_DENSITY_FROM_ST",
+      "description": "Flux density from ST magnitude.",
+      "parameters": [
+        {
+          "name": "magnitude",
+          "description": "ST magnitude in mag, finite.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "scalar"
+      }
+    },
+    {
+      "id": "FLUX_NU_FROM_LAMBDA",
+      "name": "FLUX_NU_FROM_LAMBDA",
+      "description": "Convert wavelength flux density to frequency flux density.",
+      "parameters": [
+        {
+          "name": "flux_density",
+          "description": "Flux density in erg s^-1 cm^-2 A^-1, finite, either sign.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "wavelength",
+          "description": "Wavelength in angstrom, finite and above zero.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "scalar"
+      }
+    },
+    {
+      "id": "FLUX_LAMBDA_FROM_NU",
+      "name": "FLUX_LAMBDA_FROM_NU",
+      "description": "Convert frequency flux density to wavelength flux density.",
+      "parameters": [
+        {
+          "name": "flux_density",
+          "description": "Flux density in Jy, finite, either sign.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "wavelength",
+          "description": "Wavelength in angstrom, finite and above zero.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "scalar"
+      }
+    },
+    {
+      "id": "ZENITH_DISTANCE",
+      "name": "ZENITH_DISTANCE",
+      "description": "Zenith distance of an object.",
+      "parameters": [
+        {
+          "name": "hour_angle",
+          "description": "Westward hour angle in radians, finite.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "declination",
+          "description": "Northward declination in radians, finite in [-pi/2, pi/2].",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "latitude",
+          "description": "Northward latitude in radians, finite in [-pi/2, pi/2].",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "scalar"
+      }
+    },
+    {
+      "id": "PARALLACTIC_ANGLE",
+      "name": "PARALLACTIC_ANGLE",
+      "description": "Parallactic angle of an object.",
+      "parameters": [
+        {
+          "name": "hour_angle",
+          "description": "Westward hour angle in radians, finite.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "declination",
+          "description": "Northward declination in radians, finite in [-pi/2, pi/2].",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "latitude",
+          "description": "Northward latitude in radians, finite in [-pi/2, pi/2].",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "scalar"
+      }
+    },
+    {
+      "id": "HOUR_ANGLE_AT_ZENITH_DISTANCE",
+      "name": "HOUR_ANGLE_AT_ZENITH_DISTANCE",
+      "description": "Hour angle at a specified zenith distance.",
+      "parameters": [
+        {
+          "name": "zenith",
+          "description": "Zenith distance in radians, finite in [0, pi].",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "declination",
+          "description": "Northward declination in radians, finite in [-pi/2, pi/2].",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "latitude",
+          "description": "Northward latitude in radians, finite in [-pi/2, pi/2].",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "scalar"
+      }
+    },
+    {
+      "id": "ZENITH_DISTANCE_RATE",
+      "name": "ZENITH_DISTANCE_RATE",
+      "description": "Zenith distance derivative with respect to westward hour angle.",
+      "parameters": [
+        {
+          "name": "hour_angle",
+          "description": "Westward hour angle in radians, finite.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "declination",
+          "description": "Northward declination in radians, finite in [-pi/2, pi/2].",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "latitude",
+          "description": "Northward latitude in radians, finite in [-pi/2, pi/2].",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "scalar"
+      }
+    },
+    {
+      "id": "PARALLACTIC_ANGLE_RATE",
+      "name": "PARALLACTIC_ANGLE_RATE",
+      "description": "Parallactic angle derivative with respect to westward hour angle.",
+      "parameters": [
+        {
+          "name": "hour_angle",
+          "description": "Westward hour angle in radians, finite.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "declination",
+          "description": "Northward declination in radians, finite in [-pi/2, pi/2].",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "latitude",
+          "description": "Northward latitude in radians, finite in [-pi/2, pi/2].",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "scalar"
+      }
+    },
+    {
+      "id": "MAGNITUDE_FROM_FLUX_RATIO",
+      "name": "MAGNITUDE_FROM_FLUX_RATIO",
+      "description": "Magnitude difference from a flux ratio.",
+      "parameters": [
+        {
+          "name": "ratio",
+          "description": "Dimensionless flux ratio F1/F2, finite and above zero.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "scalar"
+      }
+    },
+    {
+      "id": "FLUX_RATIO_FROM_MAGNITUDE",
+      "name": "FLUX_RATIO_FROM_MAGNITUDE",
+      "description": "Flux ratio from a magnitude difference.",
+      "parameters": [
+        {
+          "name": "magnitude_difference",
+          "description": "Magnitude difference m1-m2 in mag, finite.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "scalar"
+      }
+    },
+    {
+      "id": "MAGNITUDE_SUM",
+      "name": "MAGNITUDE_SUM",
+      "description": "Combined magnitude of two sources.",
+      "parameters": [
+        {
+          "name": "magnitude_1",
+          "description": "First magnitude in the same system, in mag, finite.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "magnitude_2",
+          "description": "Second magnitude in the same system, in mag, finite.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "scalar"
+      }
+    },
+    {
+      "id": "DISTANCE_MODULUS",
+      "name": "DISTANCE_MODULUS",
+      "description": "Distance modulus from distance.",
+      "parameters": [
+        {
+          "name": "distance_pc",
+          "description": "Distance in parsecs, finite and above zero.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "scalar"
+      }
+    },
+    {
+      "id": "DISTANCE_FROM_MODULUS",
+      "name": "DISTANCE_FROM_MODULUS",
+      "description": "Distance from distance modulus.",
+      "parameters": [
+        {
+          "name": "modulus",
+          "description": "Distance modulus in mag, finite.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "scalar"
+      }
+    },
+    {
+      "id": "ABSOLUTE_MAGNITUDE",
+      "name": "ABSOLUTE_MAGNITUDE",
+      "description": "Absolute magnitude from apparent magnitude and distance.",
+      "parameters": [
+        {
+          "name": "magnitude",
+          "description": "Apparent magnitude in mag, finite.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "distance_pc",
+          "description": "Distance in parsecs, finite and above zero.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "scalar"
+      }
+    },
+    {
+      "id": "LANGLEY_FIT",
+      "name": "LANGLEY_FIT",
+      "description": "Fit magnitudes against airmass with a least-squares line.",
+      "parameters": [
+        {
+          "name": "airmass",
+          "description": "Dimensionless range, row by row, at least two finite values, either sign.",
+          "type": "number",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "magnitude",
+          "description": "Range in mag, row by row, finite values, same count as airmass.",
+          "type": "number",
+          "dimensionality": "matrix"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "matrix"
+      }
+    },
+    {
+      "id": "MAGNITUDE_PER_PIXEL",
+      "name": "MAGNITUDE_PER_PIXEL",
+      "description": "Magnitude of a pixel from surface brightness.",
+      "parameters": [
+        {
+          "name": "surface_brightness",
+          "description": "Brightness in mag per square arcsecond, finite.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "pixel_area",
+          "description": "Area in square arcseconds, finite and above zero.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "scalar"
+      }
+    },
+    {
+      "id": "COUNT_RATE",
+      "name": "COUNT_RATE",
+      "description": "Count rate from an instrument zero point.",
+      "parameters": [
+        {
+          "name": "magnitude",
+          "description": "Magnitude in mag, finite.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "zero_point",
+          "description": "Magnitude in mag giving one count per time unit, finite.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "scalar"
+      }
+    },
+    {
+      "id": "MAGNITUDE_TOTAL",
+      "name": "MAGNITUDE_TOTAL",
+      "description": "Combined magnitude of a range of sources.",
+      "parameters": [
+        {
+          "name": "magnitudes",
+          "description": "Nonempty range of finite magnitudes in mag in one system, read row by row.",
+          "type": "number",
+          "dimensionality": "matrix"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "scalar"
+      }
+    },
+    {
+      "id": "SURFACE_BRIGHTNESS",
+      "name": "SURFACE_BRIGHTNESS",
+      "description": "Surface brightness from pixel magnitude.",
+      "parameters": [
+        {
+          "name": "magnitude",
+          "description": "Magnitude in mag, finite.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "pixel_area",
+          "description": "Area in square arcseconds, finite and above zero.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "scalar"
+      }
+    },
+    {
+      "id": "APPARENT_MAGNITUDE",
+      "name": "APPARENT_MAGNITUDE",
+      "description": "Apparent magnitude without extinction.",
+      "parameters": [
+        {
+          "name": "absolute",
+          "description": "Magnitude in mag, finite.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "distance_pc",
+          "description": "Distance in parsecs, finite and above zero.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "scalar"
+      }
+    },
+    {
+      "id": "MAGNITUDE_ERROR_FROM_SNR",
+      "name": "MAGNITUDE_ERROR_FROM_SNR",
+      "description": "First-order magnitude error in the high-SNR approximation.",
+      "parameters": [
+        {
+          "name": "snr",
+          "description": "Signal-to-noise ratio, dimensionless, finite and above zero.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "scalar"
+      }
+    },
+    {
+      "id": "PLATE_SCALE",
+      "name": "PLATE_SCALE",
+      "description": "On-axis plate scale.",
+      "parameters": [
+        {
+          "name": "focal_length",
+          "description": "Length in the common length unit, finite and above zero.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "scalar"
+      }
+    },
+    {
+      "id": "ANGULAR_SIZE",
+      "name": "ANGULAR_SIZE",
+      "description": "Angular size of a centred focal-plane length.",
+      "parameters": [
+        {
+          "name": "size",
+          "description": "Centred size in the common length unit, finite and at least zero.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "focal_length",
+          "description": "Length in the common length unit, finite and above zero.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "scalar"
+      }
+    },
+    {
+      "id": "SIZE_FROM_ANGLE",
+      "name": "SIZE_FROM_ANGLE",
+      "description": "Focal-plane size from angular size.",
+      "parameters": [
+        {
+          "name": "angle",
+          "description": "Angular size in radians, finite in [0, pi).",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "focal_length",
+          "description": "Length in the common length unit, finite and above zero.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "scalar"
+      }
+    },
+    {
+      "id": "FOCAL_PLANE_ANGLE",
+      "name": "FOCAL_PLANE_ANGLE",
+      "description": "Field angle of a focal-plane offset.",
+      "parameters": [
+        {
+          "name": "offset",
+          "description": "Offset in the common length unit, finite, either sign.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "focal_length",
+          "description": "Length in the common length unit, finite and above zero.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "scalar"
+      }
+    },
+    {
+      "id": "FOCAL_PLANE_OFFSET",
+      "name": "FOCAL_PLANE_OFFSET",
+      "description": "Focal-plane offset from field angle.",
+      "parameters": [
+        {
+          "name": "angle",
+          "description": "Field angle in radians, finite with absolute value below pi/2.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "focal_length",
+          "description": "Length in the common length unit, finite and above zero.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "scalar"
+      }
+    },
+    {
+      "id": "DIFFRACTION_LIMIT",
+      "name": "DIFFRACTION_LIMIT",
+      "description": "Angular radius of the first dark Airy ring.",
+      "parameters": [
+        {
+          "name": "wavelength",
+          "description": "Length in the common length unit, finite and above zero.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "aperture",
+          "description": "Length in the common length unit, finite and above zero.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "scalar"
+      }
+    },
+    {
+      "id": "REFRACTION_FROM_APPARENT",
+      "name": "REFRACTION_FROM_APPARENT",
+      "description": "Plane-parallel refraction from apparent zenith distance.",
+      "parameters": [
+        {
+          "name": "apparent_zenith",
+          "description": "Zenith distance in radians, finite in [0, pi/2].",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "index",
+          "description": "Refractive index, dimensionless, finite and at least 1.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "scalar"
+      }
+    },
+    {
+      "id": "REFRACTION_FROM_TRUE",
+      "name": "REFRACTION_FROM_TRUE",
+      "description": "Plane-parallel refraction from true zenith distance.",
+      "parameters": [
+        {
+          "name": "true_zenith",
+          "description": "Zenith distance in radians, finite in [0, pi/2].",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "index",
+          "description": "Refractive index, dimensionless, finite and at least 1.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "scalar"
+      }
+    },
+    {
+      "id": "DIFFERENTIAL_REFRACTION",
+      "name": "DIFFERENTIAL_REFRACTION",
+      "description": "Differential refraction at two refractive indices.",
+      "parameters": [
+        {
+          "name": "true_zenith",
+          "description": "Zenith distance in radians, finite in [0, pi/2].",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "index_1",
+          "description": "Refractive index, dimensionless, finite and at least 1.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "index_2",
+          "description": "Refractive index, dimensionless, finite and at least 1.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "scalar"
+      }
+    },
+    {
+      "id": "REFRACTION_TAN_SERIES",
+      "name": "REFRACTION_TAN_SERIES",
+      "description": "Two-term tangent refraction series with caller coefficients.",
+      "parameters": [
+        {
+          "name": "apparent_zenith",
+          "description": "Zenith distance in radians, finite in [0, pi/2).",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "a",
+          "description": "First coefficient in radians, finite.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "b",
+          "description": "Cubic coefficient in radians, finite.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "scalar"
+      }
+    },
+    {
+      "id": "REFRACTION_SHELL_FROM_APPARENT",
+      "name": "REFRACTION_SHELL_FROM_APPARENT",
+      "description": "Homogeneous shell refraction from apparent zenith distance.",
+      "parameters": [
+        {
+          "name": "apparent_zenith",
+          "description": "Zenith distance in radians, finite in [0, pi/2].",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "index",
+          "description": "Refractive index, dimensionless, finite and at least 1.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "radius_ratio",
+          "description": "Planet radius / shell height, dimensionless, finite in (0, Number.MAX_VALUE/4].",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "scalar"
+      }
+    },
+    {
+      "id": "REFRACTION_SHELL_FROM_TRUE",
+      "name": "REFRACTION_SHELL_FROM_TRUE",
+      "description": "Homogeneous shell refraction from true zenith distance.",
+      "parameters": [
+        {
+          "name": "true_zenith",
+          "description": "Zenith distance in radians, finite in [0, pi/2].",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "index",
+          "description": "Refractive index, dimensionless, finite and at least 1.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "radius_ratio",
+          "description": "Planet radius / shell height, dimensionless, finite in (0, Number.MAX_VALUE/4].",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "scalar"
+      }
+    },
+    {
+      "id": "SIGNAL_TO_NOISE",
+      "name": "SIGNAL_TO_NOISE",
+      "description": "Signal-to-noise ratio.",
+      "parameters": [
+        {
+          "name": "source_rate",
+          "description": "Whole-source electrons per time unit, finite and at least zero.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "sky_rate",
+          "description": "Sky electrons per pixel per time unit, finite and at least zero.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "dark_rate",
+          "description": "Dark electrons per pixel per time unit, finite and at least zero.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "read_noise",
+          "description": "Read noise in electrons rms per pixel, finite and at least zero.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "pixels",
+          "description": "Aperture pixel count, may be fractional, finite and above zero.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "exposure",
+          "description": "Exposure in the rate time unit, finite and above zero.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "scalar"
+      }
+    },
+    {
+      "id": "EXPOSURE_TIME",
+      "name": "EXPOSURE_TIME",
+      "description": "Exposure for a requested signal-to-noise ratio.",
+      "parameters": [
+        {
+          "name": "snr",
+          "description": "Signal-to-noise ratio, dimensionless, finite and above zero.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "source_rate",
+          "description": "Whole-source electrons per time unit, finite and above zero.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "sky_rate",
+          "description": "Sky electrons per pixel per time unit, finite and at least zero.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "dark_rate",
+          "description": "Dark electrons per pixel per time unit, finite and at least zero.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "read_noise",
+          "description": "Read noise in electrons rms per pixel, finite and at least zero.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "pixels",
+          "description": "Aperture pixel count, may be fractional, finite and above zero.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "scalar"
+      }
+    },
+    {
+      "id": "LIMITING_SOURCE_RATE",
+      "name": "LIMITING_SOURCE_RATE",
+      "description": "Faintest source rate for a requested signal-to-noise ratio.",
+      "parameters": [
+        {
+          "name": "snr",
+          "description": "Signal-to-noise ratio, dimensionless, finite and above zero.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "exposure",
+          "description": "Exposure in the rate time unit, finite and above zero.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "sky_rate",
+          "description": "Sky electrons per pixel per time unit, finite and at least zero.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "dark_rate",
+          "description": "Dark electrons per pixel per time unit, finite and at least zero.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "read_noise",
+          "description": "Read noise in electrons rms per pixel, finite and at least zero.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "pixels",
+          "description": "Aperture pixel count, may be fractional, finite and above zero.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "scalar"
+      }
+    },
+    {
+      "id": "SIGNAL_TO_NOISE_CCD",
+      "name": "SIGNAL_TO_NOISE_CCD",
+      "description": "Signal-to-noise ratio including digitization and sky-estimate noise.",
+      "parameters": [
+        {
+          "name": "source_rate",
+          "description": "Whole-source electrons per time unit, finite and at least zero.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "sky_rate",
+          "description": "Sky electrons per pixel per time unit, finite and at least zero.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "dark_rate",
+          "description": "Dark electrons per pixel per time unit, finite and at least zero.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "read_noise",
+          "description": "Read noise in electrons rms per pixel, finite and at least zero.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "digitization_noise",
+          "description": "Digitization noise in electrons rms per pixel, finite and at least zero.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "pixels",
+          "description": "Aperture pixel count, may be fractional, finite and above zero.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "sky_pixels",
+          "description": "Sky-estimate pixel count, finite and above zero.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "exposure",
+          "description": "Exposure in the rate time unit, finite and above zero.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "scalar"
+      }
+    },
+    {
+      "id": "EXPOSURE_TIME_CCD",
+      "name": "EXPOSURE_TIME_CCD",
+      "description": "Exposure for a requested signal-to-noise ratio including digitization and sky-estimate noise.",
+      "parameters": [
+        {
+          "name": "snr",
+          "description": "Signal-to-noise ratio, dimensionless, finite and above zero.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "source_rate",
+          "description": "Whole-source electrons per time unit, finite and above zero.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "sky_rate",
+          "description": "Sky electrons per pixel per time unit, finite and at least zero.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "dark_rate",
+          "description": "Dark electrons per pixel per time unit, finite and at least zero.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "read_noise",
+          "description": "Read noise in electrons rms per pixel, finite and at least zero.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "digitization_noise",
+          "description": "Digitization noise in electrons rms per pixel, finite and at least zero.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "pixels",
+          "description": "Aperture pixel count, may be fractional, finite and above zero.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "sky_pixels",
+          "description": "Sky-estimate pixel count, finite and above zero.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "scalar"
+      }
+    },
+    {
+      "id": "LIMITING_SOURCE_RATE_CCD",
+      "name": "LIMITING_SOURCE_RATE_CCD",
+      "description": "Faintest source rate for a requested signal-to-noise ratio including digitization and sky-estimate noise.",
+      "parameters": [
+        {
+          "name": "snr",
+          "description": "Signal-to-noise ratio, dimensionless, finite and above zero.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "exposure",
+          "description": "Exposure in the rate time unit, finite and above zero.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "sky_rate",
+          "description": "Sky electrons per pixel per time unit, finite and at least zero.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "dark_rate",
+          "description": "Dark electrons per pixel per time unit, finite and at least zero.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "read_noise",
+          "description": "Read noise in electrons rms per pixel, finite and at least zero.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "digitization_noise",
+          "description": "Digitization noise in electrons rms per pixel, finite and at least zero.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "pixels",
+          "description": "Aperture pixel count, may be fractional, finite and above zero.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "sky_pixels",
+          "description": "Sky-estimate pixel count, finite and above zero.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "scalar"
+      }
+    }
+  ]
+}
