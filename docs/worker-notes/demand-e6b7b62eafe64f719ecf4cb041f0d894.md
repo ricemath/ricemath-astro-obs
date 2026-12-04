@@ -5,3 +5,4 @@ Inspection found the same three helpers already classified by the preceding row:
 Added the equivalence table and an f32 test that reuses details across errors and successes with both sentinel signs; focused tests and the first mutation sweep are running.
 The first sweep reproduced 3 MISSED and 1 unviable with no timeouts; the focused f32 test passed in 0.00s. The second sweep and full gate are running; the diff whitespace check passed.
 The second sweep confirmed all three documented equivalents, one unviable, and no timeouts; compilation and lint checks passed and the gate has reached workspace tests.
+Workspace tests passed, including the new f32 test in 0.00s and the C API no_std regression suite; validation report checks passed. The gate is continuing with no_std and binding checks.
