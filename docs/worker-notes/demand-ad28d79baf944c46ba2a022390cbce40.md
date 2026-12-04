@@ -8,3 +8,4 @@ Guide and single README bullet written. Wine startup is blocked by read-only /ru
 Gate stopped at exception baseline: a second include suppression is disallowed. Removed it; checking a shared smallest-scope suppression that preserves the one-exception baseline.
 Wine works inside bwrap with a writable temporary runtime directory. Real harness replay: 2238 f64 rows, zero differences; empty example failed at its first line. Filled example from actual exported-UDF output, resolving lint without new exceptions.
 Real harness passes the generated guide. Mutation checks reject changed, missing and extra example lines with first-line diagnostics, plus a missing registered function. Original guide restored after each run.
+Missing-guide negative case also fails explicitly. Guide restored. Testing a shared source-include macro so intentional C composition retains the existing single lint exception; no lint configuration changed.
