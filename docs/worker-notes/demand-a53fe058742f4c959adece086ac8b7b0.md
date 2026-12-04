@@ -4,3 +4,5 @@ I will run focused regression tests and the declared full gate, and record any e
 Fixed absolute shell launch and isolated Excel tool PATH; removed alternate-toolchain fallback now that active targets are installed. Focused tests are running.
 Focused Rust lint tests pass (4/4); prerequisite regressions pass (50/50), including rejection of a target installed only in another toolchain. Full gate is running.
 Full gate has passed C/JavaScript/Python/shell lint and is running workspace tests; required target checks pass using the active toolchain.
+Workspace tests, no_std host tests, docs, microcontroller builds and C smoke/examples have passed. Full gate is now on Go checks.
+Gate stopped at Staticcheck because its default cache is read-only in this sandbox. Rerunning with XDG_CACHE_HOME inside target; no checks are disabled.
