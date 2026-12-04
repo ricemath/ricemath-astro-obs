@@ -101,6 +101,13 @@ test("gate parses as a complete shell script", () => {
   assert.equal(result.status, 0, result.stderr);
 });
 
+test("installed prerequisites reach the normal cargo checks", (t) => {
+  const result = runGate(t);
+  assert.equal(result.status, 73, result.stderr);
+  assert.match(result.stderr, /unexpected cargo invocation/);
+  assert.doesNotMatch(result.stderr, /gate: ERROR:/);
+});
+
 for (const tool of tools) {
   test(`missing tool ${tool} fails before cargo`, (t) => {
     rejected(
