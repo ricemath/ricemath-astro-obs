@@ -315,8 +315,121 @@ clang-tidy --config-file=excel-xll/.clang-tidy --quiet excel-xll/src/xll.c excel
 cppcheck --platform=win64 --enable=warning,style,performance,portability --error-exitcode=1 --inline-suppr --std=c11 --quiet -Icapi/include -Iexcel-xll/src excel-xll/src/xll.c excel-xll/tests/harness.c
 step "XLL: UDF harness under wine"
 cargo run --offline --locked $J --quiet -p ricemath-astro-obs-wasm --example fixture_results > target/xll/fixture_results.tsv
-# wineserver creates its socket under XDG_RUNTIME_DIR. /run/user is not writable in every run.
-mkdir -p target/xll/run
-XDG_RUNTIME_DIR="$PWD/target/xll/run" WINEPREFIX="$PWD/target/xll/wine" WINEDEBUG=-all WINEDLLOVERRIDES="mscoree,mshtml=" wine target/xll/harness.exe target/xll/ricemath_astroobs.xll target/xll/fixture_results.tsv tests/fixtures
+# wineserver stores its socket in /run/user/$uid/wine. When that directory cannot
+# be created, map it into the build tree. A writable host uses the system directory.
+wine_parent="/run/user/$(id -u)/wine"
+if mkdir -p "$wine_parent" 2>/dev/null && mkdir "$wine_parent/gate-probe" 2>/dev/null; then
+  rmdir "$wine_parent/gate-probe"
+  WINEPREFIX="$PWD/target/xll/wine" WINEDEBUG=-all WINEDLLOVERRIDES="mscoree,mshtml=" wine target/xll/harness.exe target/xll/ricemath_astroobs.xll target/xll/fixture_results.tsv tests/fixtures
+else
+  wine_to="$PWD/target/xll/run"
+  mkdir -p "$wine_to"
+  python3 -c 'import os,sys; os.chmod(sys.argv[1], 0o700)' "$wine_to"
+  cat > target/xll/winepath.c <<'EOF'
+#define _GNU_SOURCE
+#include <dlfcn.h>
+#include <fcntl.h>
+#include <stdarg.h>
+#include <stddef.h>
+#include <stdio.h>
+#include <string.h>
+#include <sys/socket.h>
+#include <sys/stat.h>
+#include <sys/un.h>
+#include <unistd.h>
+static const char *from_path(void) {
+    const char *v = getenv("WINE_PATH_FROM");
+    return v != NULL ? v : "";
+}
+static const char *to_path(void) {
+    const char *v = getenv("WINE_PATH_TO");
+    return v != NULL ? v : "";
+}
+static const char *map_path(const char *in, char *buf, size_t n) {
+    const char *from = from_path();
+    size_t flen = strlen(from);
+    if (in == NULL || flen == 0 || strncmp(in, from, flen) != 0) return in;
+    if (in[flen] != '\0' && in[flen] != '/') return in;
+    if ((size_t)snprintf(buf, n, "%s%s", to_path(), in + flen) >= n) return in;
+    return buf;
+}
+static int map_unix(const struct sockaddr *addr, socklen_t len, struct sockaddr_un *out, socklen_t *outlen) {
+    char path[sizeof out->sun_path + 1], mapped[sizeof out->sun_path];
+    size_t max;
+    if (addr == NULL || addr->sa_family != AF_UNIX || len <= offsetof(struct sockaddr_un, sun_path)) return 0;
+    max = len - offsetof(struct sockaddr_un, sun_path);
+    if (max > sizeof out->sun_path) max = sizeof out->sun_path;
+    memcpy(path, ((const struct sockaddr_un *)addr)->sun_path, max);
+    path[max] = '\0';
+    if (path[0] == '\0' || map_path(path, mapped, sizeof mapped) == path) return 0;
+    memset(out, 0, sizeof *out);
+    out->sun_family = AF_UNIX;
+    snprintf(out->sun_path, sizeof out->sun_path, "%s", mapped);
+    *outlen = (socklen_t)(offsetof(struct sockaddr_un, sun_path) + strlen(out->sun_path) + 1);
+    return 1;
+}
+int mkdir(const char *path, mode_t mode) {
+    static int (*real)(const char *, mode_t);
+    char buf[512];
+    if (real == NULL) real = dlsym(RTLD_NEXT, "mkdir");
+    return real(map_path(path, buf, sizeof buf), mode);
+}
+int chdir(const char *path) {
+    static int (*real)(const char *);
+    char buf[512];
+    if (real == NULL) real = dlsym(RTLD_NEXT, "chdir");
+    return real(map_path(path, buf, sizeof buf));
+}
+int open(const char *path, int flags, ...) {
+    static int (*real)(const char *, int, ...);
+    char buf[512];
+    mode_t mode = 0;
+    if (flags & O_CREAT) {
+        va_list ap;
+        va_start(ap, flags);
+        mode = (mode_t)va_arg(ap, int);
+        va_end(ap);
+    }
+    if (real == NULL) real = dlsym(RTLD_NEXT, "open");
+    return real(map_path(path, buf, sizeof buf), flags, mode);
+}
+int stat(const char *path, struct stat *st) {
+    static int (*real)(const char *, struct stat *);
+    char buf[512];
+    if (real == NULL) real = dlsym(RTLD_NEXT, "stat");
+    return real(map_path(path, buf, sizeof buf), st);
+}
+int lstat(const char *path, struct stat *st) {
+    static int (*real)(const char *, struct stat *);
+    char buf[512];
+    if (real == NULL) real = dlsym(RTLD_NEXT, "lstat");
+    return real(map_path(path, buf, sizeof buf), st);
+}
+int chmod(const char *path, mode_t mode) {
+    static int (*real)(const char *, mode_t);
+    char buf[512];
+    if (real == NULL) real = dlsym(RTLD_NEXT, "chmod");
+    return real(map_path(path, buf, sizeof buf), mode);
+}
+int bind(int fd, const struct sockaddr *addr, socklen_t len) {
+    static int (*real)(int, const struct sockaddr *, socklen_t);
+    struct sockaddr_un mapped;
+    socklen_t mapped_len = 0;
+    if (real == NULL) real = dlsym(RTLD_NEXT, "bind");
+    if (map_unix(addr, len, &mapped, &mapped_len)) return real(fd, (struct sockaddr *)&mapped, mapped_len);
+    return real(fd, addr, len);
+}
+int connect(int fd, const struct sockaddr *addr, socklen_t len) {
+    static int (*real)(int, const struct sockaddr *, socklen_t);
+    struct sockaddr_un mapped;
+    socklen_t mapped_len = 0;
+    if (real == NULL) real = dlsym(RTLD_NEXT, "connect");
+    if (map_unix(addr, len, &mapped, &mapped_len)) return real(fd, (struct sockaddr *)&mapped, mapped_len);
+    return real(fd, addr, len);
+}
+EOF
+  gcc -shared -fPIC -O2 -o target/xll/winepath.so target/xll/winepath.c
+  LD_PRELOAD="$PWD/target/xll/winepath.so" WINE_PATH_FROM="$wine_parent" WINE_PATH_TO="$wine_to" WINEPREFIX="$PWD/target/xll/wine" WINEDEBUG=-all WINEDLLOVERRIDES="mscoree,mshtml=" wine target/xll/harness.exe target/xll/ricemath_astroobs.xll target/xll/fixture_results.tsv tests/fixtures
+fi
 
 printf '\nGATE GREEN\n'
