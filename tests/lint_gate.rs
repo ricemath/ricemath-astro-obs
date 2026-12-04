@@ -14,7 +14,7 @@ fn javascript_gate(files: &str, node_status: &str) -> std::process::Output {
             .split_once("\nrequire_target()")
             .unwrap()
             .0;
-        format!("set -euo pipefail\nfail() {{{helpers}require_tool node\n")
+        format!("set -euo pipefail\nfail() {{{helpers}\nrequire_tool node\n")
     } else {
         format!(
             r#"set -euo pipefail
