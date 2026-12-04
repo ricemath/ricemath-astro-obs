@@ -27,7 +27,7 @@ static int text_equal(const XLOPER12 *value, const char *text) {
 }
 XLL_EXPORT int WINAPI MdCallBack12(int function, int count, XLOPER12 **args, XLOPER12 *result);
 XLL_EXPORT int WINAPI MdCallBack12(int function, int count, XLOPER12 **args, XLOPER12 *result) {
-    static XCHAR module[] = {11, h,a,r,n,e,s,s,.,x,l,l};
+    static XCHAR module[] = {11, 'h','a','r','n','e','s','s','.','x','l','l'};
     if (function == xlGetName && result != NULL) {
         result->xltype = xltypeStr; result->val.str = module; return xlretSuccess;
     }
@@ -87,8 +87,8 @@ int main(int argc, char **argv) {
     if (module == NULL) { fprintf(stderr, "LoadLibraryW: %lu\n", GetLastError()); return 1; }
     typedef int (WINAPI *Lifecycle)(void);
     Lifecycle open = NULL, close = NULL;
-    FARPROC address = symbol(module, "xlAutoOpen"); memcpy(&open, &address, sizeof(open));
-    address = symbol(module, "xlAutoClose"); memcpy(&close, &address, sizeof(close));
+    FARPROC lifecycle_address = symbol(module, "xlAutoOpen"); memcpy(&open, &lifecycle_address, sizeof(open));
+    lifecycle_address = symbol(module, "xlAutoClose"); memcpy(&close, &lifecycle_address, sizeof(close));
     if (open != NULL && close != NULL) {
         check(open() == 1, "xlAutoOpen");
         for (size_t i = 0; i < sizeof(registrations) / sizeof(*registrations); ++i) { check(registrations[i] == 1, "registered once"); }
