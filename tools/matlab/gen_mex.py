@@ -91,7 +91,7 @@ def table_text(bound: list[tuple[str, list[str], str]]) -> str:
 def wrapper_text(name: str, args: list[str], note: str) -> str:
     """One wrapper function file with its help text."""
     arglist = ", ".join(args)
-    unit = note.replace("Result:", "").strip().rstrip(".")
+    unit = note.replace("Result:", "").split(" (")[0].strip().rstrip(".")
     lines = [
         f"function out = {name}({arglist})",
         f"    % {name}  {name.replace('_', ' ').capitalize()} (C function {PREFIX}{name}).",
@@ -99,8 +99,8 @@ def wrapper_text(name: str, args: list[str], note: str) -> str:
         f"    %   out = ricemath.astroobs.{name}({arglist})",
         "    %",
         "    % Inputs: real double or single arrays; a scalar is broadcast and the shape of an",
-        f"    % array is kept. Names: {', '.join(args)}. Units follow the C header: result "
-        f"in {unit}.",
+        "    % array is kept. Units follow the C header; the result is in:",
+        f"    % {unit}.",
         "    % Outputs: out has the shape of the inputs; single input gives single output.",
         "    % Errors: a C status throws ricemath:astroobs:<kind name> with the detail text.",
         "    %",
@@ -153,7 +153,10 @@ def check(files: dict[Path, str]) -> int:
         if have != want:
             bad += 1
             diff = difflib.unified_diff(
-                have.splitlines(True), want.splitlines(True), str(path), "generated"
+                have.splitlines(keepends=True),
+                want.splitlines(keepends=True),
+                str(path),
+                "generated",
             )
             sys.stdout.writelines(diff)
     for path in sorted(OUT_DIR.rglob("*")):
