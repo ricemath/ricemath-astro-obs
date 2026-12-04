@@ -5,3 +5,4 @@ Keep changes within the task paths plus this required session record; do not wri
 Confirmed both deferred exports take slices; Langley returns a struct and neither export has a caller buffer or callback. Will preserve named line fields and native error identifiers.
 Added test_shapes.m first: Rust-bit replay in both lanes, vector orientation, bad lengths, empty slices, invalid values/types and mixed precision. Preparing native replay data for the baseline failure.
 Baseline Rust-bit test failed because langley_fit was absent. Added generated slice adapters and gateway dispatch, including nonnull empty storage, native lengths and named line fields; generator check and empty skipped list pass.
+Focused MATLAB style/lint/metrics, generator check, Python lint and strict GCC compilation pass. Built the MEX gateway and started full MATLAB replay plus the project gate.
