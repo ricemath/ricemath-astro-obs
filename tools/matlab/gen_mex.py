@@ -1,6 +1,6 @@
-"""Generate scalar MEX bindings from the C header.
+"""Generate scalar and slice MEX bindings from the C header.
 
---check compares in memory; --list lists bindings; --list-skipped lists deferred arrays/structs.
+--check compares in memory; --list lists bindings; --list-skipped lists unsupported signatures.
 """
 
 import difflib
@@ -16,7 +16,7 @@ COPYRIGHT = "Copyright (c) 2026 Kevin J. Rice"
 
 
 def parse_header(text: str) -> tuple[list[tuple[str, list[str], str]], list[str]]:
-    """Return scalar bindings and deferred array/struct bindings from the C header."""
+    """Return supported bindings and unsupported signatures from the C header."""
     bound, skipped = [], []
     for note, name, arguments in re.findall(
         r"/\* (Result: .*?) \*/\nint32_t rm_astroobs_(\w+)\((.*?)\);", text,
@@ -24,6 +24,8 @@ def parse_header(text: str) -> tuple[list[tuple[str, list[str], str]], list[str]
         params = arguments.split(", ")
         if all(p.startswith("double ") for p in params[:-2]) and params[-2] == "double *out":
             bound.append((name, [p.split()[1] for p in params[:-2]], note))
+        elif name in ("langley_fit", "magnitude_total"):
+            bound.append((name, [p.split("*")[1] for p in params[:-2:2]], note))
         else:
             skipped.append(name)
     return bound, skipped
@@ -36,21 +38,37 @@ def table_text(bound: list[tuple[str, list[str], str]]) -> str:
 #define RICEMATH_ASTROOBS_MEX_TABLE_H
 #include "ricemath_astroobs.h"
 typedef struct rm_mex_entry {{
-    const char *name; size_t nargs;
-    int32_t (*call_f64)(const double *, double *, rm_astroobs_error_detail *);
-    int32_t (*call_f32)(const float *, float *, rm_astroobs_error_detail *);
+    const char *name; size_t nargs; int slices; int line;
+    int32_t (*call_f64)(const double *const *, const size_t *, double *,
+                        rm_astroobs_error_detail *);
+    int32_t (*call_f32)(const float *const *, const size_t *, float *,
+                        rm_astroobs_error_detail *);
 }} rm_mex_entry;
 #define RM_MEX_MAX_ARGS {max(len(b[1]) for b in bound)}""".split("\n")
     for name, args, _note in bound:
         for lane, ctype in (("f64", "double"), ("f32", "float")):
-            call = ", ".join(f"a[{i}]" for i in range(len(args)))
+            slices = name in ("langley_fit", "magnitude_total")
+            call = ", ".join(f"a[{i}], n[{i}]" if slices else f"a[{i}][0]"
+                             for i in range(len(args)))
             suffix = "_f32" if lane == "f32" else ""
-            lines.append(f"static int32_t call_{name}_{lane}(const {ctype} *a, {ctype} *out, "
+            body = "" if slices else "(void)n; "
+            if name == "langley_fit":
+                body += (f"rm_astroobs_line_fit{suffix} fit; "
+                         f"int32_t code = {PREFIX}{name}{suffix}({call}, &fit, detail); "
+                         "if (code == 0) { out[0] = fit.slope; out[1] = fit.intercept; } "
+                         "return code;")
+            else:
+                body += f"return {PREFIX}{name}{suffix}({call}, out, detail);"
+            lines.append(f"static int32_t call_{name}_{lane}(const {ctype} *const *a, "
+                         f"const size_t *n, {ctype} *out, "
                          "rm_astroobs_error_detail *detail)\n"
-                         f"{{ return {PREFIX}{name}{suffix}({call}, out, detail); }}")
+                         f"{{ {body} }}")
     lines.append("static const rm_mex_entry rm_mex_table[] = {")
     for name, args, _note in bound:
-        lines.append(f'    {{"{name}", {len(args)}, call_{name}_f64, call_{name}_f32}},')
+        slices = int(name in ("langley_fit", "magnitude_total"))
+        line = int(name == "langley_fit")
+        lines.append(f'    {{"{name}", {len(args)}, {slices}, {line}, '
+                     f'call_{name}_f64, call_{name}_f32}},')
     return "\n".join(lines) + ("\n};\nstatic const size_t rm_mex_count = "
                                "sizeof rm_mex_table / sizeof rm_mex_table[0];\n#endif\n")
 
@@ -60,6 +78,10 @@ def wrapper_text(name: str, args: list[str], note: str) -> str:
     arglist = ", ".join(args)
     callargs = f", {arglist}" if args else ""
     inputs = "real double/single arrays; scalars broadcast, keeping shape" if args else "none"
+    if name in ("langley_fit", "magnitude_total"):
+        inputs = "real full double/single row or column vectors; no scalar broadcast"
+    if name == "langley_fit":
+        note = "scalar struct with slope (mag/airmass) and intercept (mag)"
     return (f"function out = {name}({arglist})\n"
             f"    % {name}  {name.replace('_', ' ').capitalize()} (C: {PREFIX}{name}).\n"
             f"    % Usage: out = ricemath.astroobs.{name}({arglist})\n"
@@ -98,7 +120,8 @@ def main(argv: list[str]) -> int:
     if "--list" in argv:
         print("\n".join([b[0] for b in bound] + ["version"]))
     elif "--list-skipped" in argv:
-        print("\n".join(skipped))
+        if skipped:
+            print("\n".join(skipped))
     elif "--check" in argv:
         return check(files)
     else:
