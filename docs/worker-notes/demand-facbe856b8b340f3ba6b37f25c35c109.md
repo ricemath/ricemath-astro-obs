@@ -3,3 +3,4 @@ I will add focused tests only within the authorized mutation-test file set.
 I will classify equivalent mutants from code facts and record the evidence.
 I will run focused tests, mutation checks when available, and the project gate.
 The targets are test-only assertions and a detail sentinel; production behavior is unchanged. The first mutation command needed target/ created; retrying with two workers per repository CPU rule. Next I will verify both sentinel signs through exported calls and document suite-equivalence.
+Initial mutation sweep reproduced all three MISSED entries (plus one unviable, no timeouts). Added a passing exported-API test for both sentinel signs across success, invalid input, and null output; it runs in 0.00 seconds. Documented all three as equivalent for the existing calls, with the assertion-removal limitation explicit. Formatting needed adjustment; next run final mutation sweep and gate.
