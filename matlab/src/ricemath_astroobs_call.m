@@ -1,12 +1,19 @@
-function out = ricemath_astroobs_call(name, varargin)
-    % ricemath_astroobs_call  Call one function of the MEX gateway by name.
-    %   out = ricemath_astroobs_call(name, x1, ..., xn)
-    % A plain function on the path (not in a private folder: Octave does not find private
-    % functions of a namespace folder). The wrappers of ricemath.astroobs call it.
-    % Inputs: name, a char row; real double or single arrays. Outputs: the result array.
-    % Slice functions take vectors without broadcasting; langley_fit returns a scalar struct
-    % with slope and intercept fields. Any single input selects single precision.
-    % Errors: ricemath:astroobs:<kind name> from the C library status.
+function [out, err] = ricemath_astroobs_call(name, varargin)
+    % ricemath_astroobs_call  Call the gateway with the public output count.
+    % Inputs: function name, and real double/single arrays.
+    % Outputs: result and [] on success; [] and C error details on failure.
+    % Errors: one-output calls throw ricemath:astroobs:<kind name> on a C status.
     % Copyright (c) 2026 Kevin J. Rice
-    out = ricemath_astroobs_mex(name, varargin{:});
+    [out, err] = ricemath_astroobs_mex(name, varargin{:});
+    if isempty(err)
+        return
+    end
+    if strcmp(err.kind_name, 'invalid_input')
+        err.message = sprintf('invalid input %s: %s', err.field, err.reason);
+    else
+        err.message = sprintf('%s: %s', strrep(err.kind_name, '_', ' '), err.reason);
+    end
+    if nargout < 2
+        error(['ricemath:astroobs:' err.kind_name], '%s', err.message);
+    end
 end

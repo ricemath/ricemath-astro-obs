@@ -4,12 +4,35 @@
 #include "ricemath_astroobs_mex_table.h"
 #include <stdio.h>
 #include <string.h>
-static void raise_status(int32_t code, const rm_astroobs_error_detail *detail)
+static void status_result(int32_t code, const rm_astroobs_error_detail *detail,
+                          mxArray **plhs)
 {
-    char id[96];
-    (void)snprintf(id, sizeof id, "ricemath:astroobs:%s", rm_astroobs_error_kind_name(code));
-    mexErrMsgIdAndTxt(id, "%s%s%s", detail->field,
-                      detail->field[0] != '\0' ? ": " : "", detail->reason);
+    const char *fields[] = {"status", "kind_name", "field", "reason"};
+    mxArray *err = mxCreateStructMatrix(1, 1, 4, fields);
+    mxSetField(err, 0, "status", mxCreateDoubleScalar((double)code));
+    mxSetField(err, 0, "kind_name", mxCreateString(rm_astroobs_error_kind_name(code)));
+    mxSetField(err, 0, "field", mxCreateString(detail->field));
+    mxSetField(err, 0, "reason", mxCreateString(detail->reason));
+    const char *numbers[] = {"expected", "found", "index", "expected_value", "found_value"};
+    const uint64_t counts[] = {detail->expected, detail->found, detail->index};
+    const double values[] = {detail->expected_value, detail->found_value};
+    for (unsigned int k = 0; k < 5; k++) {
+        if ((detail->set & (UINT32_C(1) << k)) != 0) {
+            mxArray *value;
+            if (k < 3) {
+                value = mxCreateNumericMatrix(1, 1, mxUINT64_CLASS, mxREAL);
+                *(uint64_t *)mxGetData(value) = counts[k];
+            } else {
+                value = mxCreateDoubleScalar(values[k - 3]);
+            }
+            const int field = mxAddField(err, numbers[k]);
+            mxSetFieldByNumber(err, 0, field, value);
+        }
+    }
+    mxDestroyArray(plhs[0]);
+    plhs[0] = mxCreateDoubleMatrix(0, 0, mxREAL);
+    mxDestroyArray(plhs[1]);
+    plhs[1] = err;
 }
 static double element(const mxArray *arg, size_t index)
 {
@@ -22,7 +45,7 @@ static double element(const mxArray *arg, size_t index)
     return data[at];
 }
 static void run_elements(const rm_mex_entry *entry, const mxArray *const *args, int single,
-                         const mxArray *result, size_t total)
+                         const mxArray *result, size_t total, mxArray **plhs)
 {
     double wide[RM_MEX_MAX_ARGS];
     float narrow[RM_MEX_MAX_ARGS];
@@ -42,7 +65,7 @@ static void run_elements(const rm_mex_entry *entry, const mxArray *const *args, 
         const int32_t code = single ? entry->call_f32(narrow_args, NULL, &out32[i], &detail)
                                     : entry->call_f64(wide_args, NULL, &out64[i], &detail);
         if (code != 0) {
-            raise_status(code, &detail);
+            status_result(code, &detail, plhs);
             return;
         }
     }
@@ -109,7 +132,7 @@ static void run_slices(const rm_mex_entry *entry, const mxArray *const *args, in
     }
     if (code != 0) {
         mxDestroyArray(values);
-        raise_status(code, &detail);
+        status_result(code, &detail, plhs);
         return;
     }
     if (entry->line) {
@@ -118,8 +141,10 @@ static void run_slices(const rm_mex_entry *entry, const mxArray *const *args, in
         mxSetFieldByNumber(line, 0, 0, slice_result(values, 0));
         mxSetFieldByNumber(line, 0, 1, slice_result(values, 1));
         mxDestroyArray(values);
+        mxDestroyArray(plhs[0]);
         plhs[0] = line;
     } else {
+        mxDestroyArray(plhs[0]);
         plhs[0] = values;
     }
 }
@@ -140,6 +165,8 @@ static void call_function(const rm_mex_entry *entry, int nrhs, const mxArray *co
         }
         single = single || mxIsSingle(args[k]);
     }
+    mxDestroyArray(plhs[0]);
+    plhs[0] = mxCreateDoubleMatrix(0, 0, mxREAL);
     if (entry->slices) {
         run_slices(entry, args, single, plhs);
         return;
@@ -166,8 +193,9 @@ static void call_function(const rm_mex_entry *entry, int nrhs, const mxArray *co
     }
     mxArray *result = mxCreateNumericArray(mxGetNumberOfDimensions(source), mxGetDimensions(source),
                                            single ? mxSINGLE_CLASS : mxDOUBLE_CLASS, mxREAL);
-    run_elements(entry, args, single, result, mxGetNumberOfElements(source));
+    mxDestroyArray(plhs[0]);
     plhs[0] = result;
+    run_elements(entry, args, single, result, mxGetNumberOfElements(source), plhs);
 }
 void mexFunction(int nlhs, mxArray *plhs[], int nrhs, const mxArray *prhs[])
 {
@@ -175,19 +203,23 @@ void mexFunction(int nlhs, mxArray *plhs[], int nrhs, const mxArray *prhs[])
         mexErrMsgIdAndTxt("ricemath:astroobs:nargin", "the first argument is a function name");
         return;
     }
-    if (nlhs > 1) {
-        mexErrMsgIdAndTxt("ricemath:astroobs:nargout", "at most one output");
+    if (nlhs > 2) {
+        mexErrMsgIdAndTxt("ricemath:astroobs:nargout", "at most two outputs");
         return;
     }
+    mxArray *outputs[2] = {mxCreateDoubleMatrix(0, 0, mxREAL),
+                           mxCreateDoubleMatrix(0, 0, mxREAL)};
     char *name = mxArrayToString(prhs[0]);
     if (strcmp(name, "version") == 0) {
-        plhs[0] = mxCreateString(rm_astroobs_version());
+        mxDestroyArray(outputs[0]);
+        outputs[0] = mxCreateString(rm_astroobs_version());
     } else if (strcmp(name, "functions") == 0) {
         mxArray *cells = mxCreateCellMatrix((mwSize)rm_mex_count, 1);
         for (size_t i = 0; i < rm_mex_count; i++) {
             mxSetCell(cells, (mwIndex)i, mxCreateString(rm_mex_table[i].name));
         }
-        plhs[0] = cells;
+        mxDestroyArray(outputs[0]);
+        outputs[0] = cells;
     } else {
         const rm_mex_entry *entry = NULL;
         for (size_t i = 0; i < rm_mex_count; i++) {
@@ -199,8 +231,14 @@ void mexFunction(int nlhs, mxArray *plhs[], int nrhs, const mxArray *prhs[])
         if (entry == NULL) {
             mexErrMsgIdAndTxt("ricemath:astroobs:unknown", "unknown function: %s", name);
         } else {
-            call_function(entry, nrhs - 1, &prhs[1], plhs);
+            call_function(entry, nrhs - 1, &prhs[1], outputs);
         }
     }
     mxFree(name);
+    plhs[0] = outputs[0];
+    if (nlhs == 2) {
+        plhs[1] = outputs[1];
+    } else {
+        mxDestroyArray(outputs[1]);
+    }
 }
