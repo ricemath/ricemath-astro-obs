@@ -25,3 +25,10 @@ core result, an invalid upper-bound input against the core error, null-output
 precedence, untouched output on failure, detail fields and zero numeric set bits.
 Private tests also check exact-capacity, short and empty text buffers and UTF-8
 truncation, including the final NUL byte.
+
+Validation: the final cargo-mutants run tested 44 candidates: 38 caught, 5
+unviable and 1 missed, with no timeouts. The only MISSED entry is the excluded
+non-`std` `run` body listed above. The three other original survivors are caught.
+`cargo test --offline --locked -j 2 --workspace` passes, as does the real
+non-`std` rlib build (`cargo rustc --offline --locked -j 2 -p
+ricemath-astro-obs-capi --lib --no-default-features --crate-type rlib`).
