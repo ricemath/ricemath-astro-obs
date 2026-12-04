@@ -18,4 +18,15 @@ implementation rather than a C caller's observable result. The existing
 regressions still compare exported output bits and error text with the core
 crate, including the included and excluded zenith bounds.
 
-Validation results are recorded below after running the requested checks.
+Validation with cargo-mutants 27.1.0 used the requested command twice:
+
+```sh
+CARGO_NET_OFFLINE=true cargo mutants -p ricemath-astro-obs-capi -f capi/src/../tests/mutants_2_run.rs --no-shuffle -j 4 -o target/mutants-capi-5
+```
+
+Both runs reported four mutations: the three `MISSED` entries in the table
+and one unviable mutation, with no `TIMEOUT` entry. The exit status was 2
+because these equivalent mutations remain missed.
+
+The focused `mutants_2_run` integration suite passed all three tests,
+including its nested two-test no_std suite.
