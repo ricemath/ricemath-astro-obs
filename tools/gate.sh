@@ -300,4 +300,47 @@ else
   RICEMATH_ASTRO_OBS_RESULTS="$PWD/target/matlab/fixture_results.tsv" octave --no-gui --no-window-system --norc --quiet --eval "addpath('matlab/src', 'matlab/generated', 'target/matlab', 'matlab/tests'); exit(run_tests())"
 fi
 
+JS_TOOLS="${RICEMATH_JS_TOOLS:-$HOME/.local/share/ricemath-js-tools}"
+PATH="$JS_TOOLS/node_modules/.bin:$PATH"
+
+step "Excel: functions.json matches the JSDoc"
+if [ ! -f excel/tools/addin.mjs ]; then echo "SKIPPED: excel/tools/addin.mjs is not present"
+elif have node; then node excel/tools/addin.mjs functions-json --check; fi
+
+step "Excel: tsc --strict --noEmit"
+if have tsc; then
+  tsc -p excel/tsconfig.json --noEmit
+  if [ -d "$JS_TOOLS/node_modules/@types/node" ]; then
+    tsc --strict --noEmit --target ES2022 --module NodeNext --erasableSyntaxOnly --rewriteRelativeImportExtensions --verbatimModuleSyntax --noUncheckedIndexedAccess --types node --typeRoots "$JS_TOOLS/node_modules/@types" excel/tests/*.test.ts
+  else echo "SKIPPED: @types/node is not installed; Excel test types"; fi
+fi
+
+step "Excel: eslint (typescript-eslint strict) and prettier --check"
+if grep -rn 'eslint-disable' excel --include='*.ts' --include='*.mjs' --include='*.js' | grep -vE ':[[:space:]]*// eslint-disable-next-line [@a-zA-Z0-9_/-]+(, [@a-zA-Z0-9_/-]+)* -- [^[:space:]].*$'; then
+  echo "an eslint-disable comment needs a named rule and ' -- ' reason"; exit 1
+fi
+if [ ! -d "$JS_TOOLS/node_modules/typescript-eslint" ]; then
+  echo "SKIPPED: typescript-eslint is not installed"
+elif have eslint; then
+  eslint --config excel/eslint.config.mjs --max-warnings 0 excel/src excel/tests
+fi
+if have prettier; then prettier --config excel/package.json --check excel; fi
+
+step "Excel: manifest check"
+if [ ! -f excel/manifest.xml ]; then echo "SKIPPED: excel/manifest.xml is not present"
+elif have node; then node excel/tools/addin.mjs check-manifest; fi
+
+step "Excel: custom functions under Node over the wasm module"
+if ! have node; then
+  :
+elif [ ! -d "$(rustc --print sysroot)/lib/rustlib/wasm32-unknown-unknown" ]; then
+  echo "SKIPPED: the target wasm32-unknown-unknown is not installed"
+else
+  RICEMATH_ASTRO_OBS_WASM="$PWD/target/wasm/ricemath_astro_obs_wasm.wasm" RICEMATH_ASTRO_OBS_RESULTS="$PWD/target/wasm/fixture_results.tsv" node --experimental-strip-types --test excel/tests/*.test.ts
+fi
+
+step "Excel: add-in build"
+if [ ! -f excel/tools/addin.mjs ]; then echo "SKIPPED: excel/tools/addin.mjs is not present"
+elif have node && have tsc; then node excel/tools/addin.mjs build target/excel/dist; fi
+
 printf '\nGATE GREEN\n'
