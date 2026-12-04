@@ -4,7 +4,6 @@ import { cpSync, existsSync, mkdtempSync, readFileSync, writeFileSync } from "no
 import { tmpdir } from "node:os";
 import path from "node:path";
 import { test } from "node:test";
-
 const root = path.resolve(import.meta.dirname, "../..");
 function run(cwd: string, ...args: string[]): ReturnType<typeof spawnSync> {
   return spawnSync(process.execPath, ["excel/tools/addin.mjs", ...args], { cwd, encoding: "utf8" });
@@ -69,7 +68,6 @@ await test("Given the runtime map, when compared, then it binds exactly the meta
   );
   for (const match of ids) assert.equal(match[1]?.toLowerCase(), match[2]);
 });
-
 await test(
   "Given tsc, when built, then browser assets preserve relative imports",
   {
