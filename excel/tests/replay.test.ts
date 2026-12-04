@@ -31,7 +31,10 @@ function invoke(name: string, args: number[]): number[] {
   if (name === "langley_fit") {
     const [length = 0, ...values] = args;
     const fit = bound[name] as (x: number[][], y: number[][]) => number[][];
-    return fit([values.slice(0, length)], values.slice(length).map((v: number): number[] => [v])).flat();
+    return fit(
+      [values.slice(0, length)],
+      values.slice(length).map((v: number): number[] => [v]),
+    ).flat();
   }
   return [(bound[name] as Binding)(...args)];
 }
@@ -54,19 +57,32 @@ await test("every bound f64 fixture preserves native bits or mapped Excel errors
     const name = wrapper.functionNames[Number(id)];
     assert.equal(name, fixture.function, row);
     assert.ok(name);
-    if (typeof bound[name] !== "function") { unbound += 1; continue; }
+    if (typeof bound[name] !== "function") {
+      unbound += 1;
+      continue;
+    }
     if (Number(status) === 0) {
       assert.deepEqual(invoke(name, numbers(args)).map(bits), numbers(output).map(bits), row);
     } else {
       const code = (Number(status) & 255) === 1 || Number(status) === 2 ? "#NUM!" : "#VALUE!";
-      assert.throws((): number[] => invoke(name, numbers(args)), (error: unknown): boolean =>
-        error instanceof Error && error.message.startsWith(`${code}:`) &&
-        (field === "-" || error.message.includes(`${field}:`)), row);
+      assert.throws(
+        (): number[] => invoke(name, numbers(args)),
+        (error: unknown): boolean =>
+          error instanceof Error &&
+          error.message.startsWith(`${code}:`) &&
+          (field === "-" || error.message.includes(`${field}:`)),
+        row,
+      );
     }
     replayed += 1;
   }
   assert.equal(files.size, 6);
-  assert.equal(seen.size, [...files.values()].reduce((n: number, rows): number => n + rows.length, 0));
+  assert.equal(
+    seen.size,
+    [...files.values()].reduce((n: number, rows): number => n + rows.length, 0),
+  );
   assert.ok(replayed > 0);
-  console.log(`Excel replay: ${replayed} f64 fixture rows with equal bits or mapped errors; ${unbound} unbound`);
+  console.log(
+    `Excel replay: ${replayed} f64 fixture rows with equal bits or mapped errors; ${unbound} unbound`,
+  );
 });

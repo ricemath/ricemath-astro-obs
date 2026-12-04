@@ -27,13 +27,21 @@ export async function results(file: string): Promise<string[][]> {
 export async function fixtures(name: string): Promise<Record<string, string>[]> {
   assert.match(name, /^(values|ccdeq|horizonrate|magsum|shellrefraction|wavelaw)(_f32)?$/);
   const folder = name.startsWith("values") ? "fixtures" : "data";
-  const text = await readFile(new URL(`../../../tests/${folder}/${name}.tsv`, import.meta.url), "utf8");
-  const lines = text.trim().split("\n").filter((line: string): boolean => !line.startsWith("#"));
+  const text = await readFile(
+    new URL(`../../../tests/${folder}/${name}.tsv`, import.meta.url),
+    "utf8",
+  );
+  const lines = text
+    .trim()
+    .split("\n")
+    .filter((line: string): boolean => !line.startsWith("#"));
   const header = lines.shift()?.split("\t");
   assert.ok(header);
   return lines.map((line: string): Record<string, string> => {
     const cells = line.split("\t");
     assert.equal(cells.length, header.length);
-    return Object.fromEntries(header.map((key: string, i: number): [string, string] => [key, cells[i] ?? ""]));
+    return Object.fromEntries(
+      header.map((key: string, i: number): [string, string] => [key, cells[i] ?? ""]),
+    );
   });
 }
