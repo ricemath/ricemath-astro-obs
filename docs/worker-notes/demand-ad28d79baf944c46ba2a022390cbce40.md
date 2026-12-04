@@ -6,3 +6,4 @@ Strict C compilation succeeded but initial manual link lacked Rust native librar
 - 2026-12-04T15:11:35Z launcher: no commit for 60 s; 181 s elapsed. Files changed so far: docs/worker-notes/demand-ad28d79baf944c46ba2a022390cbce40.md, excel-xll/tests/docs.c, excel-xll/tests/harness.c.
 Guide and single README bullet written. Wine startup is blocked by read-only /run/user/1001 even with alternate runtime/temp environment; full gate started. Example numbers will be generated through the native C API if Wine remains unavailable.
 Gate stopped at exception baseline: a second include suppression is disallowed. Removed it; checking a shared smallest-scope suppression that preserves the one-exception baseline.
+Wine works inside bwrap with a writable temporary runtime directory. Real harness replay: 2238 f64 rows, zero differences; empty example failed at its first line. Filled example from actual exported-UDF output, resolving lint without new exceptions.

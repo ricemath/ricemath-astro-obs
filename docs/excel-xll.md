@@ -238,4 +238,8 @@ the marked block; the harness prints its replay and final test summary separatel
 
 <!-- expected output of the XLL harness example -->
 ```text
+airmass_spherical: 1.13926998512
+ab_magnitude: -6.56222822304e-05
+exposure_time: 1.88802071626
+airmass_plane_parallel: #NUM!
 ```
