@@ -35,3 +35,7 @@ no TIMEOUT. Each sweep exited 2 because of the documented survivors.
 workspace tests, no_std checks and all binding checks. No file in `capi/src/`
 or any existing test was changed; only this report and the required worker notes
 were added.
+
+Review verification: `excel-xll/src/xll.c` already directly includes `<stddef.h>`,
+which provides `size_t` used by `slice`. The focused C API suites passed again.
+Fresh mutation sweeps use `-j 2` to respect the repository CPU limit.
