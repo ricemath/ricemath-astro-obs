@@ -19,8 +19,15 @@ fn poisoned_detail(code: i32) -> c::RmAstroobsErrorDetail {
 
 fn assert_text(actual: &[c_char], expected: &str) {
     let bytes: Vec<_> = actual.iter().map(|value| value.to_ne_bytes()[0]).collect();
-    assert_eq!(&bytes[..expected.len()], expected.as_bytes());
-    assert!(bytes[expected.len()..].iter().all(|value| *value == 0));
+    assert!(bytes.len() > expected.len());
+    assert!(
+        bytes
+            .iter()
+            .copied()
+            .take(expected.len())
+            .eq(expected.bytes())
+    );
+    assert!(bytes.iter().skip(expected.len()).all(|value| *value == 0));
 }
 
 fn assert_detail(detail: &c::RmAstroobsErrorDetail, code: i32, field: &str, reason: &str) {
@@ -31,10 +38,11 @@ fn assert_detail(detail: &c::RmAstroobsErrorDetail, code: i32, field: &str, reas
     assert_eq!(detail.found_value.to_bits(), 0.0_f64.to_bits());
     assert_text(&detail.field, field);
     assert_text(&detail.reason, reason);
-    let (kind, name) = match code {
-        0 => (0, c"ok"),
-        513 => (1, c"invalid_input"),
-        _ => panic!("unexpected status in spherical boundary check"),
+    let (kind, name) = if code == 0 {
+        (0, c"ok")
+    } else {
+        assert_eq!(code, 513);
+        (1, c"invalid_input")
     };
     assert_eq!(c::rm_astroobs_error_kind(code), kind);
     // SAFETY: the export returns a static NUL-terminated string for every status.
