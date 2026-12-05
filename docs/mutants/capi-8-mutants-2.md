@@ -35,3 +35,8 @@ reported precisely the three MISSED entries above, one unviable mutant and no
 TIMEOUT; each exited 2 because of those survivors. The focused tests passed all
 six integration tests and both nested no_std tests; the independent assertions
 completed in 0.00 seconds. `cargo test --offline --workspace -j 2` also passed.
+
+`nice -n 10 tools/gate.sh` exited 0 and ended with `GATE GREEN`, including
+no_std, all binding checks and the XLL harness (zero failures). This row adds
+only this report and the required worker notes; production code and existing
+tests remain unchanged.
