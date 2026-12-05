@@ -13,3 +13,4 @@ The full gate exited 0 with final line GATE GREEN; XLL lint and Wine replay pass
 The fresh sweep completed in 14 seconds: exactly the three documented MISSED equivalents, one unviable mutant, no TIMEOUT (exit 2). Updated the mutation report with gate evidence; running the final gate after the sweep.
 The final gate is running after the mutation sweep; only the permitted mutation report and required worker notes changed. All three survivors remain documented as equivalent for their current callers.
 The final gate has passed Rust, C, Go, wasm, Perl and Python checks and reached MATLAB/Excel/XLL validation without a reported failure.
+Finished: the final gate after the fresh mutation sweep exited 0 and ended GATE GREEN; XLL lint and Wine harness passed again. Only the mutation report and required notes changed; no source or test fix was needed.

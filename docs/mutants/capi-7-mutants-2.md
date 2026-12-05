@@ -55,3 +55,5 @@ nested no_std checks.
 The fresh offline cargo-mutants 27.1.0 sweep (`-j 2`) again reported precisely
 these three MISSED entries and one unviable mutant, with no TIMEOUT (14 seconds;
 exit 2). All survivors are accounted for in the table above.
+The final gate after this sweep also exited 0 and ended with `GATE GREEN`;
+XLL lint and the Wine harness passed again.
