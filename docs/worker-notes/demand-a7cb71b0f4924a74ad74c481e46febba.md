@@ -7,3 +7,4 @@ Both new tests pass in 0.00 seconds. Focused clippy initially rejected slicing a
 Workspace tests passed, including the new tests; the full gate has passed Rust tests and is continuing through binding/build checks with a writable XDG cache under target/.
 The gate passed no_std host tests, documentation, embedded builds, C99 smoke tests (337 checks), and static/shared C examples; it is now checking Go. Formatting and whitespace checks are clean.
 Go lint, race tests, benchmarks and cross builds passed. The gate is building WebAssembly and will continue through remaining bindings; no change to the equivalence classification is needed.
+WebAssembly replay, Perl tests, Python bindings and MATLAB/Octave replay passed. The gate reached Excel checks; production code and existing tests remain unchanged.
