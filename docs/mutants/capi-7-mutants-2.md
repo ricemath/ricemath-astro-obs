@@ -30,3 +30,8 @@ fault in this row, because all three listed mutants are equivalent as described.
 Both sweeps with cargo-mutants 27.1.0 and the packet's exact offline command
 reported the same three MISSED entries in the table, one unviable mutant, and
 no TIMEOUT. Each sweep exited 2 because of the documented survivors.
+
+`nice -n 10 tools/gate.sh` exited 0 with final line `GATE GREEN`, including
+workspace tests, no_std checks and all binding checks. No file in `capi/src/`
+or any existing test was changed; only this report and the required worker notes
+were added.
