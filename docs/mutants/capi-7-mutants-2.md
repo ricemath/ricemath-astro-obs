@@ -44,3 +44,14 @@ and no TIMEOUT. `nice -n 10 tools/gate.sh` exited 0 with final line `GATE GREEN`
 XLL clang-tidy, cppcheck and the Wine harness passed, including 2,238 f64 fixture
 rows with zero differences. The retained gate failure does not reproduce at this
 head, so no source or test change was required.
+
+Retained-review recheck: `nice -n 10 tools/gate.sh` exited 0 and ended with
+`GATE GREEN`. In particular, XLL clang-tidy and cppcheck passed, and the Wine
+harness reported 53 registrations, zero failures and 2,238 f64 fixture rows with
+zero differences. The reported missing `size_t` header error does not reproduce:
+`excel-xll/src/xll.c:9` directly includes `<stddef.h>`. No production or existing
+test file needed an edit; the focused C API suites also passed, including their
+nested no_std checks.
+The fresh offline cargo-mutants 27.1.0 sweep (`-j 2`) again reported precisely
+these three MISSED entries and one unviable mutant, with no TIMEOUT (14 seconds;
+exit 2). All survivors are accounted for in the table above.

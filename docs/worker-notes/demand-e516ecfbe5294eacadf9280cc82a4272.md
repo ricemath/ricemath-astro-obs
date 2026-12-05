@@ -9,3 +9,5 @@ Go lint, race tests and benchmarks passed; the gate continues through binding ch
 The gate is still executing Go cross builds without a reported error; I am allowing the declared checks to finish before running the mutation sweep.
 Go cross builds, wasm replay (4,467 equal-bit rows), Perl tests (5,102), Python tests (286), and MATLAB checks passed; the gate is progressing toward XLL validation.
 MATLAB replay and all 43 Excel Node tests passed; the XLL cross build has started. No protected path has been edited.
+The full gate exited 0 with final line GATE GREEN; XLL lint and Wine replay passed (2,238 f64 rows, zero differences). A fresh offline mutation sweep now runs with -j 2 for the repository CPU limit.
+The fresh sweep completed in 14 seconds: exactly the three documented MISSED equivalents, one unviable mutant, no TIMEOUT (exit 2). Updated the mutation report with gate evidence; running the final gate after the sweep.
