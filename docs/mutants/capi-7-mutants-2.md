@@ -26,3 +26,7 @@ The focused command
 passed all six integration tests and both nested no_std tests; the independent
 checks completed in 0.00 seconds. No new test is needed for a distinguishable
 fault in this row, because all three listed mutants are equivalent as described.
+
+Both sweeps with cargo-mutants 27.1.0 and the packet's exact offline command
+reported the same three MISSED entries in the table, one unviable mutant, and
+no TIMEOUT. Each sweep exited 2 because of the documented survivors.
