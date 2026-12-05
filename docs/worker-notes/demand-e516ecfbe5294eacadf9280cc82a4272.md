@@ -1,3 +1,5 @@
 I will inspect the plan and the existing mutation tests and evidence.
 I will reproduce the reported gate failure and respect the task file limits.
 I will run focused tests and the declared gate, then record the result and any scope blocker.
+The head already includes <stddef.h> in the XLL source and documents all three equivalent test-helper mutants; the gate and focused C API tests are running.
+Focused C API tests passed: six integration tests and two nested no_std tests; the independent checks took 0.00 seconds. The gate has passed prerequisite, formatting, Rust lint and C lint checks so far.
