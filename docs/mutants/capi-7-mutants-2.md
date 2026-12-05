@@ -20,3 +20,9 @@ sentinel signs at both bounds, exact returned status, all numeric detail fields,
 output bits and text against the core, all exported kind names, and text capacity
 and UTF-8 truncation. These checks demonstrate the underlying facts; they do not
 claim to kill deletion of assertions in a different test module.
+
+The focused command
+`cargo test --offline --locked -j 2 -p ricemath-astro-obs-capi --test mutants_6_mutants_2 --test mutants_2_run`
+passed all six integration tests and both nested no_std tests; the independent
+checks completed in 0.00 seconds. No new test is needed for a distinguishable
+fault in this row, because all three listed mutants are equivalent as described.
