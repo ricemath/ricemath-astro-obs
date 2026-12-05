@@ -5,3 +5,4 @@ The three mutations affect private test helpers only; their current callers cann
 Initial cargo-mutants sweep reproduced all three MISSED helpers, one unviable mutant, and no timeout. Added f64/f32 spherical boundary checks with both sentinel signs, NaN and negative-zero poison; documented all three equivalences.
 Both new tests pass in 0.00 seconds. Focused clippy initially rejected slicing and explicit panic; replaced these with iterator checks and assertions, then clippy passed. The second sweep again reports three MISSED, one unviable, no timeouts; workspace verification is running.
 Workspace tests passed, including the new tests; the full gate has passed Rust tests and is continuing through binding/build checks with a writable XDG cache under target/.
+The gate passed no_std host tests, documentation, embedded builds, C99 smoke tests (337 checks), and static/shared C examples; it is now checking Go. Formatting and whitespace checks are clean.
