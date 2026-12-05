@@ -29,3 +29,9 @@ facts without calling the mutated helpers:
 No distinguishable production fault was found, so no redundant test or existing
 source change is needed. These existing tests do not claim to kill removal of
 assertions in a different test module.
+
+Both sweeps with cargo-mutants 27.1.0 and the packet's exact offline command
+reported precisely the three MISSED entries above, one unviable mutant and no
+TIMEOUT; each exited 2 because of those survivors. The focused tests passed all
+six integration tests and both nested no_std tests; the independent assertions
+completed in 0.00 seconds. `cargo test --offline --workspace -j 2` also passed.
