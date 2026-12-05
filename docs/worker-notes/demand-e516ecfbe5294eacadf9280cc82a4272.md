@@ -12,3 +12,4 @@ MATLAB replay and all 43 Excel Node tests passed; the XLL cross build has starte
 The full gate exited 0 with final line GATE GREEN; XLL lint and Wine replay passed (2,238 f64 rows, zero differences). A fresh offline mutation sweep now runs with -j 2 for the repository CPU limit.
 The fresh sweep completed in 14 seconds: exactly the three documented MISSED equivalents, one unviable mutant, no TIMEOUT (exit 2). Updated the mutation report with gate evidence; running the final gate after the sweep.
 The final gate is running after the mutation sweep; only the permitted mutation report and required worker notes changed. All three survivors remain documented as equivalent for their current callers.
+The final gate has passed Rust, C, Go, wasm, Perl and Python checks and reached MATLAB/Excel/XLL validation without a reported failure.
