@@ -29,3 +29,7 @@ of the documented survivors. Two workers were used to respect the repository
 CPU limit. The focused tests passed in 0.00 seconds, focused clippy passed
 with warnings as errors, and `cargo test --offline --locked -j 2 --workspace`
 passed. No production defect was found and no production source was changed.
+
+The full project gate exited 0 and ended with `GATE GREEN`, including the
+workspace tests and all binding checks. It ran with
+`XDG_CACHE_HOME="$PWD/target/gate-cache"` to keep caches inside the checkout.

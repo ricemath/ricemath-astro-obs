@@ -8,3 +8,4 @@ Workspace tests passed, including the new tests; the full gate has passed Rust t
 The gate passed no_std host tests, documentation, embedded builds, C99 smoke tests (337 checks), and static/shared C examples; it is now checking Go. Formatting and whitespace checks are clean.
 Go lint, race tests, benchmarks and cross builds passed. The gate is building WebAssembly and will continue through remaining bindings; no change to the equivalence classification is needed.
 WebAssembly replay, Perl tests, Python bindings and MATLAB/Octave replay passed. The gate reached Excel checks; production code and existing tests remain unchanged.
+Finished: tools/gate.sh exited 0 with GATE GREEN, including Excel and XLL checks. All three survivors are documented as equivalent at existing call sites; two new caller-visible tests pass, and no production defect was found.
