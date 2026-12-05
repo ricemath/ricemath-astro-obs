@@ -1,0 +1,22 @@
+Previously not caught: 3; killed by this row: 0; equivalent: 3.
+
+The target is test support in `capi/tests/mutants_2_run.rs`, included by
+`capi/src/lib.rs` under `#[cfg(test)]`, rather than the C implementation.
+Equivalence below is relative to its current callers and the unchanged library:
+removing a passing assertion preserves today's result but weakens detection of
+future production faults. It does not make these helpers equivalent for arbitrary
+inputs. A separate exported-API test cannot observe deletion of another test's
+private, side-effect-free assertions.
+
+| Location | Mutation | Checkable reason |
+|---|---|---|
+| `capi/tests/mutants_2_run.rs:10`, `check_text` | Replace body with `()` | Its only callers pass the core error's name and reason, which `Fault::detail` copies into zero-filled arrays with sufficient capacity, so both assertions succeed and deleting them leaves the result unchanged. |
+| `capi/tests/mutants_2_run.rs:22`, `dirty_detail` | Delete unary `-` from `code: -1` | Every use passes the struct to an export whose `finish` overwrites the whole detail without reading it, so initial codes of `-1` and `1` produce identical caller-visible results. |
+| `capi/tests/mutants_2_run.rs:35`, `check_numbers` | Replace body with `()` | Every caller receives a detail built by `finish` and `Fault::detail` with the returned status and zero numeric fields, so removing these successful assertions changes no observable result. |
+
+No production defect was found. No existing test or production source is changed.
+The independent tests already in `capi/tests/mutants_6_mutants_2.rs` check both
+sentinel signs at both bounds, exact returned status, all numeric detail fields,
+output bits and text against the core, all exported kind names, and text capacity
+and UTF-8 truncation. These checks demonstrate the underlying facts; they do not
+claim to kill deletion of assertions in a different test module.
