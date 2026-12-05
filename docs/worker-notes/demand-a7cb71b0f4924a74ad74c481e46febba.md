@@ -6,3 +6,4 @@ Initial cargo-mutants sweep reproduced all three MISSED helpers, one unviable mu
 Both new tests pass in 0.00 seconds. Focused clippy initially rejected slicing and explicit panic; replaced these with iterator checks and assertions, then clippy passed. The second sweep again reports three MISSED, one unviable, no timeouts; workspace verification is running.
 Workspace tests passed, including the new tests; the full gate has passed Rust tests and is continuing through binding/build checks with a writable XDG cache under target/.
 The gate passed no_std host tests, documentation, embedded builds, C99 smoke tests (337 checks), and static/shared C examples; it is now checking Go. Formatting and whitespace checks are clean.
+Go lint, race tests, benchmarks and cross builds passed. The gate is building WebAssembly and will continue through remaining bindings; no change to the equivalence classification is needed.
