@@ -22,3 +22,10 @@ output bits match the contract and core result. The two scenarios are
 `spherical_f32_replaces_poisoned_detail_independently_of_code_sign`.
 These tests support the equivalence explanation; they do not kill mutations
 that merely remove assertions in a separate private test module.
+
+Validation: both offline cargo-mutants 27.1.0 sweeps found these three MISSED
+mutants, one additional unviable mutant and no TIMEOUT. Both exited 2 because
+of the documented survivors. Two workers were used to respect the repository
+CPU limit. The focused tests passed in 0.00 seconds, focused clippy passed
+with warnings as errors, and `cargo test --offline --locked -j 2 --workspace`
+passed. No production defect was found and no production source was changed.
