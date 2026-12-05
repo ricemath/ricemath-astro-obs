@@ -39,3 +39,8 @@ were added.
 Review verification: `excel-xll/src/xll.c` already directly includes `<stddef.h>`,
 which provides `size_t` used by `slice`. The focused C API suites passed again.
 Fresh mutation sweeps use `-j 2` to respect the repository CPU limit.
+Both fresh sweeps again reported only the three table entries, one unviable mutant
+and no TIMEOUT. `nice -n 10 tools/gate.sh` exited 0 with final line `GATE GREEN`;
+XLL clang-tidy, cppcheck and the Wine harness passed, including 2,238 f64 fixture
+rows with zero differences. The retained gate failure does not reproduce at this
+head, so no source or test change was required.
