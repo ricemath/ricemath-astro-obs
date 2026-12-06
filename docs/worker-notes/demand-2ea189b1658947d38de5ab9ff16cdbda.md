@@ -3,3 +3,5 @@ I will fix remaining listed lint findings while preserving public APIs and arith
 I will run focused checks and tools/gate.sh, and record any blocked validation.
 The listed tree/go paths resolve to go/; the baseline already has no entries for these files. Running the original Go lint and XLL analyzer compilation before edits; the full gate has passed prerequisites and reached Clippy.
 Grouped adjacent Go parameters of the same type in the seven listed implementation files; only declarations changed. XLL harness compilation with the gate flags and -fanalyzer passed unchanged, so docs.c needs no edit. Started all Go package tests.
+Go lint reports zero issues; the main Go test package passes. A comparison with HEAD confirms all seven code diffs are equivalent parameter grouping only, with every function body unchanged; no baseline entry can shrink because all listed entries were already absent.
+All Go package tests, including cgo fixture agreement, pass. Both Go formatters print no files. The launcher has snapshotted edits into HEAD, so final comparison must use the pre-task commit rather than the moving HEAD.
