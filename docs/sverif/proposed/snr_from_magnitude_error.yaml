@@ -1,0 +1,24 @@
+# Draft spec (proposed, not checked by tools/check_specs.py).
+name: snr_from_magnitude_error
+module: magnitude
+status: proposed
+row: expansion-1
+functions: [snr_from_magnitude_error]
+signatures: |
+  pub fn snr_from_magnitude_error<T: Float>(sigma_mag: T) -> Result<T, Error>
+summary: "the signal to noise that a catalog magnitude error implies; the inverse of magnitude_error_from_snr"
+fixture: none yet (a later row generates it with tools/oracle)
+formula: "snr = 1 / (10^(sigma / 2.5) - 1) = 1 / expm1(sigma ln10 / 2.5)"
+range_note: "sigma_mag > 0 and finite; NoValue when the result is above the largest value of the type"
+citations:
+  - source: "The magnitude scale as the textbooks give it"
+    locator: "missing"
+    read: none
+validation:
+  - route: O
+    what: "mpmath at 60 digits of the closed form"
+    test: tests/magnitude.rs
+  - route: P
+    what: "round trip with magnitude_error_from_snr; falls as sigma rises"
+    test: tests/magnitude.rs
+types: [f32, f64]
