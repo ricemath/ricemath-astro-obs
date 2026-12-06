@@ -170,7 +170,7 @@ def main() -> None:
     ns = ap.parse_args()
     upstream = ns.upstream_src is not None and Path(ns.upstream_src).is_dir()
     info, seen = load()
-    rng = random.Random.__new__(random.Random)
+    rng = random
     rng.seed(20261206)
     total = info["magnitude_total"]
     total["n"] = 3
