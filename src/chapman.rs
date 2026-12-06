@@ -197,6 +197,45 @@ mod tests {
     use super::{Ray, extend_side, integrand, quadrature, tail_ratio};
 
     #[test]
+    fn hyperbolic_overflow_tails_are_positive_zero_f32() {
+        // Given either tail near hyperbolic overflow, when evaluated, then its weight is zero.
+        for center in [88.0_f32, 89.0, 90.0, f32::MAX] {
+            for bits in [center.to_bits() - 1, center.to_bits(), center.to_bits() + 1] {
+                let u = f32::from_bits(bits);
+                assert_zero_tails(u);
+            }
+        }
+        assert_zero_tails(f32::NAN);
+    }
+
+    #[test]
+    fn hyperbolic_overflow_tails_are_positive_zero_f64() {
+        // Given either tail near hyperbolic overflow, when evaluated, then its weight is zero.
+        for center in [709.0_f64, 710.0, 711.0, f64::MAX] {
+            for bits in [center.to_bits() - 1, center.to_bits(), center.to_bits() + 1] {
+                let u = f64::from_bits(bits);
+                assert_zero_tails(u);
+            }
+        }
+        assert_zero_tails(f64::NAN);
+    }
+
+    fn assert_zero_tails<T: crate::float::Float>(u: T) {
+        for r in [T::ONE, T::MAX / T::from(4)] {
+            for c in [T::ZERO, T::ONE] {
+                let ray = Ray {
+                    r,
+                    c,
+                    sin_factor: T::ONE - c,
+                };
+                for tail in [u, -u] {
+                    assert_eq!(integrand(tail, &ray).to_f64().to_bits(), 0.0_f64.to_bits());
+                }
+            }
+        }
+    }
+
+    #[test]
     fn tail_threshold_is_the_documented_decimal() {
         // Given either supported precision, when the tail ratio is formed, then it is 1e-20.
         assert_eq!(tail_ratio::<f64>().to_bits(), 1e-20_f64.to_bits());
