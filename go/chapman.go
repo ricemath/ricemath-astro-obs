@@ -7,7 +7,7 @@ import "math"
 // Zenith is in radians, r is planet radius/scale height; the result is dimensionless.
 // InvalidInputError names zenith outside [0, pi/2] or radius_ratio outside (0, MAX/4],
 // including nonfinite inputs. NoValueError means a nonfinite result.
-func AirmassExponential[T Float](zenith T, radiusRatio T) (T, error) {
+func AirmassExponential[T Float](zenith, radiusRatio T) (T, error) {
 	if err := checkClosed("zenith", zenith, 0, T(math.Pi/2), "must be finite and in [0, pi/2]"); err != nil {
 		return 0, err
 	}
