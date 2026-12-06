@@ -1,0 +1,24 @@
+# Draft spec (proposed, not checked by tools/check_specs.py).
+name: airmass_from_altitude
+module: airmass
+status: proposed
+row: expansion-4
+functions: [airmass_from_altitude]
+signatures: |
+  pub fn airmass_from_altitude<T: Float>(altitude: T, radius_ratio: T) -> Result<T, Error>
+summary: "the airmass of the homogeneous spherical atmosphere for an altitude above the horizon"
+fixture: none yet (a later row generates it with tools/oracle)
+formula: "airmass_spherical(pi/2 - altitude, r), with sin(altitude) in place of cos z so the horizon keeps full precision"
+range_note: "altitude in [0, pi/2], the bound rounded to the type; radius_ratio > 0 and <= MAX/4"
+citations:
+  - source: "The spherical airmass of spec/airmass.yaml"
+    locator: "missing"
+    read: none
+validation:
+  - route: O
+    what: "mpmath at 60 digits"
+    test: tests/airmass.rs
+  - route: P
+    what: "equals airmass_spherical at the complementary angle; 1 at the zenith; sqrt(2 r + 1) at altitude 0"
+    test: tests/airmass.rs
+types: [f32, f64]

@@ -1,0 +1,24 @@
+# Draft spec (proposed, not checked by tools/check_specs.py).
+name: pixel_scale
+module: platescale
+status: proposed
+row: expansion-2
+functions: [pixel_scale]
+signatures: |
+  pub fn pixel_scale<T: Float>(pixel_size: T, focal_length: T) -> Result<T, Error>
+summary: "the angle in radians that one pixel covers on the sky"
+fixture: none yet (a later row generates it with tools/oracle)
+formula: "atan(pixel_size / focal_length), the exact gnomonic form of the existing platescale functions"
+range_note: "pixel_size > 0 and focal_length > 0, both in one length unit of the caller; finite"
+citations:
+  - source: "The gnomonic focal plane as in spec/platescale.yaml"
+    locator: "missing"
+    read: none
+validation:
+  - route: O
+    what: "mpmath at 60 digits"
+    test: tests/platescale.rs
+  - route: P
+    what: "equals angular_size(pixel_size, focal_length); tends to plate_scale * pixel_size for a small pixel"
+    test: tests/platescale.rs
+types: [f32, f64]
