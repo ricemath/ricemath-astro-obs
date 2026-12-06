@@ -21,7 +21,7 @@ ROOT = Path(__file__).resolve().parents[2]
 sys.path.insert(0, str(ROOT / "tools" / "oracle"))
 fm = importlib.import_module("formulas")
 mp = fm.mp
-mp.mp.prec = 200
+setattr(mp.mp, "prec", 200)
 ccd = importlib.import_module("gen_ccdeq")
 msum = importlib.import_module("gen_magsum")
 shell = importlib.import_module("gen_shellrefraction")
