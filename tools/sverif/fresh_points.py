@@ -21,7 +21,7 @@ ROOT = Path(__file__).resolve().parents[2]
 sys.path.insert(0, str(ROOT / "tools" / "oracle"))
 fm = importlib.import_module("formulas")
 mp = fm.mp
-mp.mp.dps = 60
+mp.mp.prec = 200
 ccd = importlib.import_module("gen_ccdeq")
 msum = importlib.import_module("gen_magsum")
 shell = importlib.import_module("gen_shellrefraction")
@@ -61,15 +61,26 @@ def scaled(name: str, a: list, part: str) -> tuple:
     o = oracle(name, a, part)
     if not isinstance(o, mp.mpf) or not mp.isfinite(o):
         raise ValueError("no finite value")
-    scale = abs(o)
+    scale = abs(mp.mpf(o))
     for i, v in enumerate(a):
         h = mp.mpf(abs(v)) * mp.mpf("1e-25") or mp.mpf("1e-25")
         up = list(map(mp.mpf, a))
-        dn = list(up)
+        dn = up.copy()
         up[i] += h
         dn[i] -= h
-        scale += abs(mp.mpf(v) * (oracle(name, up, part) - oracle(name, dn, part)) / (2 * h))
+        hi_v, lo_v = mp.mpf(oracle(name, up, part)), mp.mpf(oracle(name, dn, part))
+        scale += abs(mp.mpf(v) * (hi_v - lo_v) / (2 * h))
     return o, scale
+
+
+def try_scaled(name: str, a: list) -> tuple | None:
+    """Oracle value and scale, or None when the oracle has no finite value here."""
+    try:
+        return scaled(name, a, "-")
+    except ValueError:
+        return None
+    except ZeroDivisionError:
+        return None
 
 
 def load() -> tuple:
@@ -90,12 +101,11 @@ def load() -> tuple:
             seen.add((row["function"], tuple(f32(v) for v in args)))
             if row["error"] != "-" or row["function"] == "langley_fit":
                 continue
-            d = info.setdefault(
-                row["function"], dict(k=row["k"], n=len(args), lo=args[:], hi=args[:])
-            )
+            new = {"k": row["k"], "n": len(args), "lo": args.copy(), "hi": args.copy()}
+            d = info.setdefault(row["function"], new)
             if len(args) == d["n"]:
-                d["lo"] = [min(x, y) for x, y in zip(d["lo"], args)]
-                d["hi"] = [max(x, y) for x, y in zip(d["hi"], args)]
+                d["lo"] = list(map(min, d["lo"], args))
+                d["hi"] = list(map(max, d["hi"], args))
     return info, seen
 
 
@@ -123,10 +133,10 @@ def points(name: str, d: dict, rng: random.Random, seen: set) -> list:
             key = (name, tuple(f32(v) for v in a))
             if key in seen:
                 continue
-            try:
-                o, scale = scaled(name, a, "-")
-            except Exception:  # noqa: BLE001  the oracle raises for a point without value
+            res = try_scaled(name, a)
+            if res is None:
                 continue
+            o, scale = res
             if not (1e-30 < abs(o) < 1e30 and scale < 1e30):
                 continue
             seen.add(key)
@@ -170,7 +180,7 @@ def main() -> None:
     cols = ["function", "variant"] + [f"a{i}" for i in range(1, 9)]
     lines = [head, "\t".join(cols + ["types", "o", "scale", "k", "x"])]
     for name, part, a, types, o, scale in rows:
-        k = info.get(name, dict(k="64"))["k"]
+        k = info.get(name, {"k": "64"})["k"]
         x = "-"
         if upstream:
             v = fm.x_value(name, a)
