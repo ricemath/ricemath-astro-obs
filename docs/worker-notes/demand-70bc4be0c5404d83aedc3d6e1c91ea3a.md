@@ -12,3 +12,5 @@ Cargo-mutants reported the expected sole guard mutation as MISSED so far; the ga
 Mutation scanning is finishing its remaining cases after the expected equivalent miss; the gate is checking Go formatting and static analysis, with no changes needed.
 - 2026-12-06T16:27:34Z launcher: no commit for 60 s; 486 s elapsed. Files changed so far: docs/mutants/3-chapman.md, docs/worker-notes/demand-70bc4be0c5404d83aedc3d6e1c91ea3a.md, src/chapman.rs.
 Go static analysis passed with zero issues; mutation and gate validation continue, with the sole observed miss already explained in the equivalence table.
+First complete mutation run: 80 tested, 70 caught, 9 unviable, 1 equivalent miss, no timeouts; starting the required final scan followed by a fresh gate run.
+The final full mutation run is underway; the equivalence document now records the first run counts and expected exit status 2, and the initial gate continues through cross builds.

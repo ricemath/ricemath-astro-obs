@@ -16,3 +16,9 @@ hyperbolic overflow, at the largest finite input and infinity, and at NaN.
 They cover vertical and horizon rays at radius ratios one and `MAX / 4`.
 These checks protect the fallback behavior; they cannot kill an equivalent
 mutation. No separate integration test file is needed for the private helper.
+
+Validation uses cargo-mutants 27.1.0 with two workers to respect the repository
+CPU limit. The first complete scan tested 80 mutants: 70 caught, 9 unviable,
+and the single equivalent mutation above missed; no timeout was reported.
+The expected mutation-scan exit status is 2 because the equivalent mutation
+remains missed.
