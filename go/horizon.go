@@ -24,7 +24,7 @@ func checkSky[T Float](hourAngle, declination, latitude T) error {
 // ZenithDistance returns 2 asin(sqrt(min(hav(lat-dec) + cos(lat) cos(dec) hav(h), 1))) radians;
 // Here hav(x) = sin²(x/2), h is westward hourAngle, dec is declination, lat is latitude.
 // InvalidInputError checks finite hour_angle, then declination and latitude in [-pi/2, pi/2]; NoValueError means a nonfinite result.
-func ZenithDistance[T Float](hourAngle T, declination T, latitude T) (T, error) {
+func ZenithDistance[T Float](hourAngle, declination, latitude T) (T, error) {
 	if err := checkSky(hourAngle, declination, latitude); err != nil {
 		return 0, err
 	}
@@ -35,7 +35,7 @@ func ZenithDistance[T Float](hourAngle T, declination T, latitude T) (T, error) 
 // ParallacticAngle returns atan2(sin(h) cos(lat), sin(lat-dec) + 2 cos(lat) sin(dec) hav(h))
 // radians, with h westward hourAngle, dec declination, lat latitude, hav(x) = sin²(x/2).
 // InvalidInputError checks finite hour_angle, then declination and latitude in [-pi/2, pi/2]; NoValueError means no direction or a nonfinite result.
-func ParallacticAngle[T Float](hourAngle T, declination T, latitude T) (T, error) {
+func ParallacticAngle[T Float](hourAngle, declination, latitude T) (T, error) {
 	if err := checkSky(hourAngle, declination, latitude); err != nil {
 		return 0, err
 	}
@@ -50,7 +50,7 @@ func ParallacticAngle[T Float](hourAngle T, declination T, latitude T) (T, error
 // HourAngleAtZenithDistance returns 2 asin(sqrt(sin((zenith+d)/2) sin((zenith-d)/2)
 // / (cos(latitude) cos(declination)))), d = latitude-declination, in [0, pi] radians.
 // InvalidInputError checks zenith in [0, pi], then declination and latitude in [-pi/2, pi/2]; NoValueError means unreachable zenith or a nonfinite result.
-func HourAngleAtZenithDistance[T Float](zenith T, declination T, latitude T) (T, error) {
+func HourAngleAtZenithDistance[T Float](zenith, declination, latitude T) (T, error) {
 	if err := checkClosed("zenith", zenith, T(0), T(math.Pi), "must be finite and in [0, pi]"); err != nil {
 		return 0, err
 	}
@@ -73,7 +73,7 @@ func HourAngleAtZenithDistance[T Float](zenith T, declination T, latitude T) (T,
 // v = min(hav(lat-dec) + cos(lat) cos(dec) sin²(h/2), 1), in radians per radian of westward hourAngle h.
 // Here dec is declination, lat is latitude, hav(x) = sin²(x/2).
 // InvalidInputError checks finite hour_angle, then declination and latitude in [-pi/2, pi/2]; NoValueError means a singular derivative or a nonfinite result.
-func ZenithDistanceRate[T Float](hourAngle T, declination T, latitude T) (T, error) {
+func ZenithDistanceRate[T Float](hourAngle, declination, latitude T) (T, error) {
 	if err := checkSky(hourAngle, declination, latitude); err != nil {
 		return 0, err
 	}
@@ -91,7 +91,7 @@ func ZenithDistanceRate[T Float](hourAngle T, declination T, latitude T) (T, err
 // hourAngle h; y = sin(h) cos(latitude), x = sin(latitude-declination) +
 // 2 cos(latitude) sin(declination) sin²(h/2), and dx, dy are derivatives in h.
 // InvalidInputError checks finite hour_angle, then declination and latitude in [-pi/2, pi/2]; NoValueError means no direction or a nonfinite result.
-func ParallacticAngleRate[T Float](hourAngle T, declination T, latitude T) (T, error) {
+func ParallacticAngleRate[T Float](hourAngle, declination, latitude T) (T, error) {
 	if err := checkSky(hourAngle, declination, latitude); err != nil {
 		return 0, err
 	}

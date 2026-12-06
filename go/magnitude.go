@@ -23,7 +23,7 @@ func FluxRatioFromMagnitude[T Float](magnitudeDifference T) (T, error) {
 
 // MagnitudeSum returns min(m1,m2) - 2.5 log10(e) ln(1+exp(-0.4 ln(10) |m1-m2|)), in magnitudes.
 // It checks finite magnitude_1 then magnitude_2, returning InvalidInputError; a nonfinite result returns NoValueError.
-func MagnitudeSum[T Float](magnitude1 T, magnitude2 T) (T, error) {
+func MagnitudeSum[T Float](magnitude1, magnitude2 T) (T, error) {
 	if err := checkFinite("magnitude_1", magnitude1); err != nil {
 		return 0, err
 	}
@@ -56,7 +56,7 @@ func DistanceFromModulus[T Float](modulus T) (T, error) {
 
 // AbsoluteMagnitude returns magnitude - (5 log10(distancePc) - 5), in magnitudes; distancePc is in parsecs.
 // InvalidInputError checks finite magnitude then finite positive distance_pc; NoValueError means a nonfinite result.
-func AbsoluteMagnitude[T Float](magnitude T, distancePc T) (T, error) {
+func AbsoluteMagnitude[T Float](magnitude, distancePc T) (T, error) {
 	if err := checkFinite("magnitude", magnitude); err != nil {
 		return 0, err
 	}
@@ -69,7 +69,7 @@ func AbsoluteMagnitude[T Float](magnitude T, distancePc T) (T, error) {
 // MagnitudePerPixel returns surfaceBrightness - 2.5 log10(pixelArea), in magnitudes.
 // Brightness and area use the same solid-angle unit, for example mag/arcsec^2 and arcsec^2.
 // InvalidInputError checks finite surface_brightness then finite positive pixel_area; NoValueError means a nonfinite result.
-func MagnitudePerPixel[T Float](surfaceBrightness T, pixelArea T) (T, error) {
+func MagnitudePerPixel[T Float](surfaceBrightness, pixelArea T) (T, error) {
 	if err := checkFinite("surface_brightness", surfaceBrightness); err != nil {
 		return 0, err
 	}
@@ -82,7 +82,7 @@ func MagnitudePerPixel[T Float](surfaceBrightness T, pixelArea T) (T, error) {
 // CountRate returns exp(-(0.4 ln 10)(magnitude-zeroPoint)), in counts per zeroPoint's time unit.
 // zeroPoint is the magnitude giving one count per time unit. InvalidInputError checks finite magnitude then zero_point.
 // NoValueError means overflow; underflow may give zero.
-func CountRate[T Float](magnitude T, zeroPoint T) (T, error) {
+func CountRate[T Float](magnitude, zeroPoint T) (T, error) {
 	if err := checkFinite("magnitude", magnitude); err != nil {
 		return 0, err
 	}
@@ -122,7 +122,7 @@ func MagnitudeTotal[T Float](magnitudes []T) (T, error) {
 // SurfaceBrightness returns magnitude + 2.5 log10(pixelArea), in magnitudes per solid-angle unit.
 // pixelArea uses that solid-angle unit, for example arcsec^2. InvalidInputError checks finite magnitude
 // then finite positive pixel_area; NoValueError means a nonfinite result.
-func SurfaceBrightness[T Float](magnitude T, pixelArea T) (T, error) {
+func SurfaceBrightness[T Float](magnitude, pixelArea T) (T, error) {
 	if err := checkFinite("magnitude", magnitude); err != nil {
 		return 0, err
 	}
@@ -134,7 +134,7 @@ func SurfaceBrightness[T Float](magnitude T, pixelArea T) (T, error) {
 
 // ApparentMagnitude returns absolute + (5 log10(distancePc) - 5), in magnitudes; distancePc is in parsecs.
 // InvalidInputError checks finite absolute then finite positive distance_pc; NoValueError means a nonfinite result.
-func ApparentMagnitude[T Float](absolute T, distancePc T) (T, error) {
+func ApparentMagnitude[T Float](absolute, distancePc T) (T, error) {
 	if err := checkFinite("absolute", absolute); err != nil {
 		return 0, err
 	}

@@ -5,12 +5,12 @@ import "math"
 // ObservedMagnitude returns m + k X in mag; k is mag per dimensionless airmass.
 // InvalidInputError names the first nonfinite m or k, or nonfinite/negative X;
 // NoValueError means a nonfinite result.
-func ObservedMagnitude[T Float](magnitude T, coefficient T, airmass T) (T, error) {
+func ObservedMagnitude[T Float](magnitude, coefficient, airmass T) (T, error) {
 	return extinctionValue(checkMagnitude(magnitude, coefficient, airmass), func() T { return magnitude + T(coefficient*airmass) })
 }
 
 // ExtraAtmosphericMagnitude returns m - k X in mag with the units and errors of ObservedMagnitude.
-func ExtraAtmosphericMagnitude[T Float](magnitude T, coefficient T, airmass T) (T, error) {
+func ExtraAtmosphericMagnitude[T Float](magnitude, coefficient, airmass T) (T, error) {
 	return extinctionValue(checkMagnitude(magnitude, coefficient, airmass), func() T { return magnitude - T(coefficient*airmass) })
 }
 
@@ -42,7 +42,7 @@ func checkTau[T Float](name string, v T) error {
 
 // Transmission returns exp(-opticalDepth*airmass), dimensionless (underflow is zero).
 // InvalidInputError names the first nonfinite/negative input; NoValueError means a nonfinite result.
-func Transmission[T Float](opticalDepth T, airmass T) (T, error) {
+func Transmission[T Float](opticalDepth, airmass T) (T, error) {
 	return extinctionValue(firstExtinctionError(checkTau("optical_depth", opticalDepth), checkTau("airmass", airmass)), func() T { return exp(-(opticalDepth * airmass)) })
 }
 
@@ -62,7 +62,7 @@ func OpticalDepthFromExtinction[T Float](coefficient T) (T, error) {
 // InvalidInputError names magnitude for unequal lengths, airmass for fewer than two points,
 // or the first nonfinite slice (airmass first). Either sign is accepted; NoValueError means
 // zero variance or a nonfinite slope/intercept.
-func LangleyFit[T Float](airmass []T, magnitude []T) (LineFit[T], error) {
+func LangleyFit[T Float](airmass, magnitude []T) (LineFit[T], error) {
 	if len(airmass) != len(magnitude) {
 		return LineFit[T]{}, &InvalidInputError{Name: "magnitude", Reason: "must have the same length as airmass"}
 	}
@@ -108,14 +108,14 @@ func LangleyFit[T Float](airmass []T, magnitude []T) (LineFit[T], error) {
 // OpticalDepthPowerLaw returns tauRef exp(-exponent ln(wavelength/wavelengthRef)), dimensionless.
 // Wavelengths share a unit. InvalidInputError names the first nonfinite/negative tau_ref,
 // nonpositive/nonfinite wavelength or wavelength_ref, or nonfinite exponent; NoValueError means overflow.
-func OpticalDepthPowerLaw[T Float](tauRef T, wavelength T, wavelengthRef T, exponent T) (T, error) {
+func OpticalDepthPowerLaw[T Float](tauRef, wavelength, wavelengthRef, exponent T) (T, error) {
 	return extinctionValue(firstExtinctionError(checkTau("tau_ref", tauRef), checkPositive("wavelength", wavelength), checkPositive("wavelength_ref", wavelengthRef), checkFinite("exponent", exponent)), func() T { return tauRef * exp(-(exponent * ln(wavelength/wavelengthRef))) })
 }
 
 // AngstromExponent returns ln(tau1/tau2)/ln(wavelength2/wavelength1), dimensionless.
 // Wavelengths share a unit. InvalidInputError names the first nonpositive/nonfinite input
 // in argument order; NoValueError means equal wavelengths or a nonfinite result.
-func AngstromExponent[T Float](tau1 T, wavelength1 T, tau2 T, wavelength2 T) (T, error) {
+func AngstromExponent[T Float](tau1, wavelength1, tau2, wavelength2 T) (T, error) {
 	return extinctionValue(firstExtinctionError(checkPositive("tau_1", tau1), checkPositive("wavelength_1", wavelength1), checkPositive("tau_2", tau2), checkPositive("wavelength_2", wavelength2)), func() T { return ln(tau1/tau2) / ln(wavelength2/wavelength1) })
 }
 
@@ -123,7 +123,7 @@ func AngstromExponent[T Float](tau1 T, wavelength1 T, tau2 T, wavelength2 T) (T,
 // Wavelengths and pressures each share a unit. InvalidInputError names the first nonfinite input,
 // negative tau_ref or pressure, or nonpositive wavelength, wavelength_ref or pressure_ref;
 // NoValueError means a nonfinite result.
-func RayleighOpticalDepth[T Float](tauRef T, wavelength T, wavelengthRef T, pressure T, pressureRef T) (T, error) {
+func RayleighOpticalDepth[T Float](tauRef, wavelength, wavelengthRef, pressure, pressureRef T) (T, error) {
 	if err := firstExtinctionError(checkTau("tau_ref", tauRef), checkPositive("wavelength", wavelength), checkPositive("wavelength_ref", wavelengthRef), checkTau("pressure", pressure), checkPositive("pressure_ref", pressureRef)); err != nil {
 		return 0, err
 	}
