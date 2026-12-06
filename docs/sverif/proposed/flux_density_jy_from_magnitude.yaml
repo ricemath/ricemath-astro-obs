@@ -1,0 +1,24 @@
+# Draft spec (proposed, not checked by tools/check_specs.py).
+name: flux_density_jy_from_magnitude
+module: fluxdensity
+status: proposed
+row: expansion-5
+functions: [flux_density_jy_from_magnitude]
+signatures: |
+  pub fn flux_density_jy_from_magnitude<T: Float>(magnitude: T, zero_point_jy: T) -> Result<T, Error>
+summary: "the flux density in Jy of a magnitude in a system whose zero-magnitude flux density the caller gives"
+fixture: none yet (a later row generates it with tools/oracle)
+formula: "f = zero_point_jy * 10^(-0.4 m)"
+range_note: "magnitude finite; zero_point_jy > 0 and finite; NoValue when the result is above the largest value of the type or below the smallest normal value"
+citations:
+  - source: "The magnitude scale; the zero point is the caller's data (PLAN.md item 3 of the scope of 0.1)"
+    locator: "missing"
+    read: none
+validation:
+  - route: O
+    what: "mpmath at 60 digits"
+    test: tests/fluxdensity.rs
+  - route: P
+    what: "with the AB zero point equals flux_density_from_ab (in Jy); five magnitudes more give a flux density 100 times lower (ratio check)"
+    test: tests/fluxdensity.rs
+types: [f32, f64]
