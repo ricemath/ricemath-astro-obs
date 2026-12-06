@@ -79,7 +79,7 @@ def try_scaled(name: str, a: list) -> tuple | None:
         return scaled(name, a, "-")
     except ValueError:
         return None
-    except ZeroDivisionError:
+    except (ZeroDivisionError, fm.NoValueError):
         return None
 
 
@@ -133,6 +133,8 @@ def points(name: str, d: dict, rng: random.Random, seen: set) -> list:
             key = (name, tuple(f32(v) for v in a))
             if key in seen:
                 continue
+            if not all(math.isfinite(v) for v in a):
+                continue
             res = try_scaled(name, a)
             if res is None:
                 continue
@@ -171,7 +173,9 @@ def main() -> None:
     rng = random.Random.__new__(random.Random)
     rng.seed(20261206)
     total = info["magnitude_total"]
-    total["n"], total["lo"], total["hi"] = 3, total["lo"][:3], total["hi"][:3]
+    total["n"] = 3
+    total["lo"] = [min(info["magnitude_sum"]["lo"])] * 3
+    total["hi"] = [max(info["magnitude_sum"]["hi"])] * 3
     rows = []
     for name in sorted(info):
         rows += points(name, info[name], rng, seen)
