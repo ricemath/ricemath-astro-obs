@@ -16,3 +16,4 @@ Final gate has passed Rust std/no_std tests, doctests, rustdoc, microcontroller 
 Report validation confirms all 100 checklist IDs have explicit verdicts and the full-hash footer is valid; follow-ups contain two blocks. Go formatting, vet, staticcheck and golangci-lint passed (0 issues); race tests are running.
 Go race tests, Cgo fixture agreement and single-iteration benchmarks passed. Gate is now cross-building the Go surfaces; awaiting remaining bindings and add-in checks.
 Cross-build checks are still running with no failure output. No further source changes are needed for the focused tests or retained lint finding; waiting for the required full gate result.
+Go cross builds passed. WebAssembly built successfully, exposed 53 functions, and replayed 4,467 fixture rows with equal native bits; remaining gate stages now cover Perl and other bindings/add-ins.
