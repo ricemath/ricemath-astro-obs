@@ -5,3 +5,4 @@ Run focused tests, mutation validation when available, and the repository gate.
 The reported guard mutation appears equivalent because later finite-result checks also return zero; added private overflow-tail checks for both precisions and started the full mutation run with two workers.
 Documented the equivalent guard mutation with separate arguments for each nonfinite operand; focused tests and lint checks are running while cargo-mutants establishes its baseline.
 - 2026-12-06T16:21:59Z launcher: no commit for 60 s; 151 s elapsed. Files changed so far: docs/mutants/3-chapman.md, docs/worker-notes/demand-70bc4be0c5404d83aedc3d6e1c91ea3a.md, src/chapman.rs.
+Focused Chapman tests pass in std and no_std modes, including all eight fixture/property tests; clippy and formatting pass, and the gate has passed its prerequisite, provenance, spec, and lint checks so far.
