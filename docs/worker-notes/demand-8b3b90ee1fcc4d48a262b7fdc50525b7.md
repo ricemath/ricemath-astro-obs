@@ -19,3 +19,4 @@ Cross-build checks are still running with no failure output. No further source c
 Go cross builds passed. WebAssembly built successfully, exposed 53 functions, and replayed 4,467 fixture rows with equal native bits; remaining gate stages now cover Perl and other bindings/add-ins.
 - 2026-12-06T23:50:12Z launcher: no commit for 60 s; 985 s elapsed. Files changed so far: docs/sverif/followups.md, docs/sverif/report.md, docs/worker-notes/demand-8b3b90ee1fcc4d48a262b7fdc50525b7.md, tests/sverif.rs, tests/sverif/generated/fresh_points.tsv, tools/sverif/fresh_points.py.
 Perl passed 5,102 tests and Python passed 286 tests. MATLAB lint/build/tests passed, including 4,467 replay rows with zero differences. Gate is running Excel and XLL stages.
+Excel passed 43 tests and 2,238 fixture rows; XLL cross-build and static analysis passed and the Wine harness is running. git diff --check is clean; protected paths have no diff from the declared source head.
