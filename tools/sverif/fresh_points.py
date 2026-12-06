@@ -119,6 +119,9 @@ def points(name: str, d: dict, rng: random.Random, seen: set) -> list:
             key = (name, tuple(f32(v) for v in a))
             if key in seen:
                 continue
+            if (name.startswith("airmass_") and len(a) > 1
+                    and a[1] > float(np.finfo(np.float32).max) / 4):
+                continue
             if not all(math.isfinite(v) for v in a):
                 continue
             try:
