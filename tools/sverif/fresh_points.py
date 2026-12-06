@@ -9,6 +9,7 @@ import math
 import random
 import sys
 from pathlib import Path
+from types import ModuleType
 
 import numpy as np
 
@@ -94,14 +95,14 @@ def load() -> tuple:
     return info, seen
 
 
-def draw(rng: random.Random, lo: float, hi: float) -> float:
+def draw(rng: ModuleType, lo: float, hi: float) -> float:
     """One value of the range, log-uniform when the range is wide and positive."""
     if lo > 0 and hi / lo > 100:
         return math.exp(rng.uniform(math.log(lo), math.log(hi)))
     return rng.uniform(lo, hi)
 
 
-def points(name: str, d: dict, rng: random.Random, seen: set) -> list:
+def points(name: str, d: dict, rng: ModuleType, seen: set) -> list:
     """Three float32-exact main points, one float64 point, two near-end points."""
     plans = ["main"] * 3 + ["f64"] + ["lo", "hi"]
     out = []
@@ -136,7 +137,7 @@ def points(name: str, d: dict, rng: random.Random, seen: set) -> list:
     return out
 
 
-def langley(rng: random.Random) -> list:
+def langley(rng: ModuleType) -> list:
     """Four Langley fits (the last one float64), slope and intercept rows."""
     out = []
     for slot in range(4):
@@ -159,7 +160,8 @@ def main() -> None:
     ns = ap.parse_args()
     upstream = ns.upstream_src is not None and Path(ns.upstream_src).is_dir()
     info, seen = load()
-    rng = random.Random(20261206)
+    rng = random
+    rng.seed(20261206)
     total = info["magnitude_total"]
     total["n"] = 3
     total["lo"] = [min(info["magnitude_sum"]["lo"])] * 3
