@@ -94,20 +94,20 @@ def load() -> tuple:
     return info, seen
 
 
-def draw(lo: float, hi: float) -> float:
+def draw(rng, lo: float, hi: float) -> float:
     """One value of the range, log-uniform when the range is wide and positive."""
     if lo > 0 and hi / lo > 100:
-        return math.exp(random.uniform(math.log(lo), math.log(hi)))
-    return random.uniform(lo, hi)
+        return math.exp(rng.uniform(math.log(lo), math.log(hi)))
+    return rng.uniform(lo, hi)
 
 
-def points(name: str, d: dict, seen: set) -> list:
+def points(name: str, d: dict, rng, seen: set) -> list:
     """Three float32-exact main points, one float64 point, two near-end points."""
     plans = ["main"] * 3 + ["f64"] + ["lo", "hi"]
     out = []
     for slot, plan in enumerate(plans):
         for _ in range(400):
-            a = [draw(lo, hi) for lo, hi in zip(d["lo"], d["hi"], strict=True)]
+            a = [draw(rng, lo, hi) for lo, hi in zip(d["lo"], d["hi"], strict=True)]
             j = slot % d["n"]
             span = d["hi"][j] - d["lo"][j]
             if plan == "lo":
@@ -136,13 +136,13 @@ def points(name: str, d: dict, seen: set) -> list:
     return out
 
 
-def langley() -> list:
+def langley(rng) -> list:
     """Four Langley fits (the last one float64), slope and intercept rows."""
     out = []
     for slot in range(4):
-        xs = sorted(random.sample(range(100, 300), 4))
+        xs = sorted(rng.sample(range(100, 300), 4))
         x = [f32(v / 100) if slot < 3 else v / 100 + 1e-9 * slot for v in xs]
-        y = [10 + 0.2 * v + random.uniform(-0.05, 0.05) for v in x]
+        y = [10 + 0.2 * v + rng.uniform(-0.05, 0.05) for v in x]
         y = [f32(v) if slot < 3 else v for v in y]
         a = x + y
         for part in ("slope", "intercept"):
@@ -159,15 +159,16 @@ def main() -> None:
     ns = ap.parse_args()
     upstream = ns.upstream_src is not None and Path(ns.upstream_src).is_dir()
     info, seen = load()
-    random.seed(20261206)
+    rng = random
+    rng.seed(20261206)
     total = info["magnitude_total"]
     total["n"] = 3
     total["lo"] = [min(info["magnitude_sum"]["lo"])] * 3
     total["hi"] = [max(info["magnitude_sum"]["hi"])] * 3
     rows = []
     for name in sorted(info):
-        rows += points(name, info[name], seen)
-    rows += langley()
+        rows += points(name, info[name], rng, seen)
+    rows += langley(rng)
     ver = f"numpy {np.__version__}" if upstream else "none"
     head = (f"# generator: tools/sverif/fresh_points.py {ns.date} "
             f"mpmath {mp.__version__} upstream {ver}")
