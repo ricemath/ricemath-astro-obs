@@ -8,7 +8,7 @@ With --upstream-src PATH (a folder that exists) the route X values (numpy, scipy
 from __future__ import annotations
 
 import argparse
-import datetime
+import datetime as dt
 import importlib
 import math
 import random
@@ -21,7 +21,7 @@ ROOT = Path(__file__).resolve().parents[2]
 sys.path.insert(0, str(ROOT / "tools" / "oracle"))
 fm = importlib.import_module("formulas")
 mp = fm.mp
-setattr(mp.mp, "prec", 200)
+mp.mp.prec = 200
 ccd = importlib.import_module("gen_ccdeq")
 msum = importlib.import_module("gen_magsum")
 shell = importlib.import_module("gen_shellrefraction")
@@ -51,16 +51,16 @@ def oracle(name: str, a: list, part: str = "-") -> object:
         return hrate.oracle(name, *args)
     if name in shell.NAMES:
         return shell.oracle(name, *args)
-    if name in WAVE:
-        return wlaw.rel(name, *args, split=False)
-    return getattr(fm, "o_" + name)(*args)
+    return (wlaw.rel(name, *args, split=False) if name in WAVE
+            else getattr(fm, "o_" + name)(*args))
 
 
 def scaled(name: str, a: list, part: str) -> tuple:
-    """Oracle value and scale = |o| + sum |a_i do/da_i| (central differences, relative step 1e-25)."""
+    """Return O and its condition scale using relative central differences of step 1e-25."""
     o = oracle(name, a, part)
     if not isinstance(o, mp.mpf) or not mp.isfinite(o):
-        raise ValueError("no finite value")
+        message = "no finite value"
+        raise ValueError(message)
     scale = abs(mp.mpf(o))
     for i, v in enumerate(a):
         h = mp.mpf(abs(v)) * mp.mpf("1e-25") or mp.mpf("1e-25")
@@ -96,7 +96,7 @@ def load() -> tuple:
             if header is None:
                 header = cells
                 continue
-            row = dict(zip(header, cells))
+            row = dict(zip(header, cells, strict=True))
             args = [float(row[f"a{i}"]) for i in range(1, 9) if row[f"a{i}"] != "-"]
             seen.add((row["function"], tuple(f32(v) for v in args)))
             if row["error"] != "-" or row["function"] == "langley_fit":
@@ -122,7 +122,7 @@ def points(name: str, d: dict, rng: random.Random, seen: set) -> list:
     out = []
     for slot, plan in enumerate(plans):
         for _ in range(400):
-            a = [draw(rng, lo, hi) for lo, hi in zip(d["lo"], d["hi"])]
+            a = [draw(rng, lo, hi) for lo, hi in zip(d["lo"], d["hi"], strict=True)]
             j = slot % d["n"]
             span = d["hi"][j] - d["lo"][j]
             if plan == "lo":
@@ -163,12 +163,13 @@ def langley(rng: random.Random) -> list:
 def main() -> None:
     """Write the table."""
     ap = argparse.ArgumentParser(description=__doc__)
-    ap.add_argument("--date", default=datetime.date.today().isoformat())
+    ap.add_argument("--date", default=dt.datetime.now(dt.UTC).date().isoformat())
     ap.add_argument("--upstream-src", default=None)
     ns = ap.parse_args()
     upstream = ns.upstream_src is not None and Path(ns.upstream_src).is_dir()
     info, seen = load()
-    rng = random.Random(20261206)
+    rng = random.Random.__new__(random.Random)
+    rng.seed(20261206)
     total = info["magnitude_total"]
     total["n"], total["lo"], total["hi"] = 3, total["lo"][:3], total["hi"][:3]
     rows = []
@@ -176,9 +177,10 @@ def main() -> None:
         rows += points(name, info[name], rng, seen)
     rows += langley(rng)
     ver = f"numpy {np.__version__}" if upstream else "none"
-    head = f"# generator: tools/sverif/fresh_points.py {ns.date} mpmath {mp.__version__} upstream {ver}"
+    head = (f"# generator: tools/sverif/fresh_points.py {ns.date} "
+            f"mpmath {mp.__version__} upstream {ver}")
     cols = ["function", "variant"] + [f"a{i}" for i in range(1, 9)]
-    lines = [head, "\t".join(cols + ["types", "o", "scale", "k", "x"])]
+    lines = [head, "\t".join([*cols, "types", "o", "scale", "k", "x"])]
     for name, part, a, types, o, scale in rows:
         k = info.get(name, {"k": "64"})["k"]
         x = "-"
