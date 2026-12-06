@@ -2,3 +2,4 @@ Read the repository plan and rules before changing the retained SVERIF implement
 Resolve the reported generator type and unused-attribute findings without changing protected code or fixtures.
 Run focused SVERIF tests and the configured gate with local temporary and cache directories.
 Record the validation outcome and preserve the existing report and acceptance criteria.
+Focused SVERIF tests passed (5/5). Explicit Random construction triggered Ruff S311; retained module-based seeded sampling and corrected its annotations to ModuleType instead. Precision now uses workprec rather than an unused attribute assignment.
