@@ -50,7 +50,9 @@ fn fresh<T: Float + FromStr>() {
             .filter(|v| **v != "-")
             .map(|v| v.parse().ok().unwrap())
             .collect();
-        let got = call(c[0], c[1], &a).unwrap().to_f64();
+        let got = call(c[0], c[1], &a)
+            .unwrap_or_else(|e| panic!("{line}: {e}"))
+            .to_f64();
         let [o, scale, k] = [c[11], c[12], c[13]].map(|v| v.parse::<f64>().unwrap());
         let bound = k * T::EPSILON.to_f64() * scale;
         assert!(

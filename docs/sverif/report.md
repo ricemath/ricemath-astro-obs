@@ -1,4 +1,4 @@
-SVERIF verification, 2026-12-06, base 20a27dc (retained implementation). Each ID in a grouped cell has the stated verdict; evidence is shared. Grade B is provisional until the final gate completes.
+SVERIF verification, 2026-12-06, base a967ac0393711163f123ecbca5b9573495e0f394 (retained implementation). Each ID in a grouped cell has the stated verdict; evidence is shared. Grade B is provisional until the final gate completes.
 | Statement IDs | Result | Evidence |
 |---|---|---|
 | D1.1, D1.2, D1.3, D1.4, D1.5, D1.6, D1.7, D1.8, D1.9, D1.10, D1.11, D1.12, D1.13, D1.14 | yes | tests/sverif.rs dispatch compiles 53 spec functions in both lanes; check_specs: 14 specs, 53 implemented; module replay tests compile the original root and module APIs. |
@@ -33,4 +33,4 @@ F1 — B: all SKIPPED cells above form one incomplete-verification finding. mpma
 F2 — B: D4.19, D6.3–D6.5 documentation gaps; evidence is the named public documentation, not an inferred numerical defect. F3 — B: D7.4 error-assertion weakness. All functions are present; no observed main-range or boundary numerical defect is established by this check.
 Fresh evidence: tests/sverif/generated/fresh_points.tsv is generated, never hand-entered. fresh_f64, fresh_f32 and fresh_inputs_are_absent_from_existing_tables cover independent O and collision exclusion; Langley slope/intercept are separate rows. Inputs are f32-exact for both lanes or explicitly f64-only; f32 domain bounds are enforced by the generator.
 Ignored-run evidence: cargo test --offline --test sverif -- --ignored reports 0 tests, 0 failures; there are no C/D/F findings requiring an ignored failing test.
-SVERIF: B 2026-12-06 20a27dc
+SVERIF: B 2026-12-06 a967ac0393711163f123ecbca5b9573495e0f394
