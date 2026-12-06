@@ -22,3 +22,5 @@ CPU limit. The first complete scan tested 80 mutants: 70 caught, 9 unviable,
 and the single equivalent mutation above missed; no timeout was reported.
 The expected mutation-scan exit status is 2 because the equivalent mutation
 remains missed.
+The final full scan gave the same counts and the same sole miss, with no
+timeouts. Both new tests pass in std and no_std modes in under 0.01 seconds.
