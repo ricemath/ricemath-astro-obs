@@ -16,7 +16,6 @@ ROOT = Path(__file__).resolve().parents[2]
 sys.path.insert(0, str(ROOT / "tools" / "oracle"))
 fm = importlib.import_module("formulas")
 mp = fm.mp
-mp.mp.prec = 200
 ccd = importlib.import_module("gen_ccdeq")
 msum = importlib.import_module("gen_magsum")
 shell = importlib.import_module("gen_shellrefraction")
@@ -160,8 +159,7 @@ def main() -> None:
     ns = ap.parse_args()
     upstream = ns.upstream_src is not None and Path(ns.upstream_src).is_dir()
     info, seen = load()
-    rng = random
-    rng.seed(20261206)
+    rng = random.Random(20261206)
     total = info["magnitude_total"]
     total["n"] = 3
     total["lo"] = [min(info["magnitude_sum"]["lo"])] * 3
@@ -190,4 +188,5 @@ def main() -> None:
 
 
 if __name__ == "__main__":
-    main()
+    with mp.workprec(200):
+        main()
