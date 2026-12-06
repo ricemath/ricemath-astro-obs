@@ -22,3 +22,4 @@ Both validation processes remain active: the gate is completing Octave coverage 
 - 2026-12-06T16:34:09Z launcher: no commit for 60 s; 881 s elapsed. Files changed so far: docs/mutants/3-chapman.md, docs/worker-notes/demand-70bc4be0c5404d83aedc3d6e1c91ea3a.md, src/chapman.rs.
 The final scan reported the same equivalent guard mutation; MATLAB replay passed 4467 rows with zero differences, and the gate reached Excel checks.
 Final mutation scan matches the first: 80 tested, 70 caught, 9 unviable, one equivalent miss, no timeouts; the fresh gate has started and the initial gate passed all Excel tests.
+The first complete gate exited zero with GATE GREEN; both mutation scans agree, and the gate rerun after the final mutation scan is finishing its binding checks.
