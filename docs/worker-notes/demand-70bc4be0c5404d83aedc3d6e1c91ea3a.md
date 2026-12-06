@@ -14,3 +14,4 @@ Mutation scanning is finishing its remaining cases after the expected equivalent
 Go static analysis passed with zero issues; mutation and gate validation continue, with the sole observed miss already explained in the equivalence table.
 First complete mutation run: 80 tested, 70 caught, 9 unviable, 1 equivalent miss, no timeouts; starting the required final scan followed by a fresh gate run.
 The final full mutation run is underway; the equivalence document now records the first run counts and expected exit status 2, and the initial gate continues through cross builds.
+The final mutation baseline passes; the initial gate has passed Go race tests and cross builds and reached WebAssembly validation.
