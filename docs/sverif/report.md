@@ -1,4 +1,4 @@
-SVERIF verification, 2026-12-06, base a967ac0393711163f123ecbca5b9573495e0f394 (retained implementation). Each ID in a grouped cell has the stated verdict; evidence is shared. Grade B is provisional until the final gate completes.
+SVERIF verification, 2026-12-06, base a967ac0393711163f123ecbca5b9573495e0f394 (retained implementation). Each ID in a grouped cell has the stated verdict; evidence is shared. Grade B; the final configured gate exited zero with GATE GREEN.
 
 | Statement IDs | Result | Evidence |
 |---|---|---|
@@ -20,7 +20,7 @@ SVERIF verification, 2026-12-06, base a967ac0393711163f123ecbca5b9573495e0f394 (
 | D7.3, D7.5 | SKIPPED | F1: module replay/property tests and replay_guard rejection tests exist, but no complete per-property mutation audit or fresh S/X coverage was completed. |
 | D7.4 | no | F3 (B): src/airmass.rs:47 example asserts only is_err() for the horizon; this does not check Error kind/name as the universal statement requires. Common replay does check both. |
 | D7.6, D7.7 | yes | All unavailable/incomplete checks are grouped in F1; no ignored tests because no C/D/F finding. Fresh tests run below 5 seconds; protected implementation/oracle/fixture paths remain unchanged; no service or Petri changes. |
-| D7.8 | SKIPPED | Final run pending; replace this cell only after the configured gate exits. |
+| D7.8 | yes | TMPDIR="$PWD/target/sverif-tmp" XDG_CACHE_HOME="$PWD/target/sverif-cache" bash tools/gate.sh exited 0; final line GATE GREEN. Rust std/no_std, C, Go, wasm, Perl, Python, MATLAB, Excel and XLL stages passed. |
 
 F1 — B: all SKIPPED cells above form one incomplete-verification finding. mpmath 1.4.1/scipy 1.18.1 were recovered locally; installed numpy is 2.3.5, rather than the fixture version. No network was used. cargo public-api is missing; no independent upstream copy was identified. Fresh O uses 200-bit mpmath and original fixture k bounds. Coverage tool exists: library-only summary 39.05% lines (17 tests); coverage is not correctness evidence.
 F2 — B: D4.19, D6.3–D6.5 documentation gaps; evidence is the named public documentation, not an inferred numerical defect. F3 — B: D7.4 error-assertion weakness. All functions are present; no observed main-range or boundary numerical defect is established by this check.
