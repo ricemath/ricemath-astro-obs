@@ -16,3 +16,4 @@ First complete mutation run: 80 tested, 70 caught, 9 unviable, 1 equivalent miss
 The final full mutation run is underway; the equivalence document now records the first run counts and expected exit status 2, and the initial gate continues through cross builds.
 The final mutation baseline passes; the initial gate has passed Go race tests and cross builds and reached WebAssembly validation.
 WebAssembly replay passed all 4467 fixture rows with equal bits and Perl passed 5102 checks; the final mutation scan is still running and the gate has reached Python bindings.
+Python bindings passed 286 tests; MATLAB style, lint, metrics, gateway lint, and the completed Octave tests pass, with the final mutation scan continuing.
