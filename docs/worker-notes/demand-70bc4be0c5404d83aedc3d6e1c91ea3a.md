@@ -23,3 +23,5 @@ Both validation processes remain active: the gate is completing Octave coverage 
 The final scan reported the same equivalent guard mutation; MATLAB replay passed 4467 rows with zero differences, and the gate reached Excel checks.
 Final mutation scan matches the first: 80 tested, 70 caught, 9 unviable, one equivalent miss, no timeouts; the fresh gate has started and the initial gate passed all Excel tests.
 The first complete gate exited zero with GATE GREEN; both mutation scans agree, and the gate rerun after the final mutation scan is finishing its binding checks.
+Verified Chapman production code exactly matches the dependency head before #[cfg(test)]; the final gate has passed Excel and reached the last XLL checks.
+Complete: the final gate exited zero and ended GATE GREEN; two mutation scans confirmed the single documented equivalent miss, both new tests pass in std/no_std, and production code is unchanged.

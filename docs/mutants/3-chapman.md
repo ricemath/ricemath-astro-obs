@@ -24,3 +24,5 @@ The expected mutation-scan exit status is 2 because the equivalent mutation
 remains missed.
 The final full scan gave the same counts and the same sole miss, with no
 timeouts. Both new tests pass in std and no_std modes in under 0.01 seconds.
+Both complete runs of `tools/gate.sh`, including the run after the final
+mutation scan, exited zero with the last line `GATE GREEN`.
