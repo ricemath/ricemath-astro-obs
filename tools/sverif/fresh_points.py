@@ -35,7 +35,8 @@ FILES += sorted((ROOT / "tests" / "data").glob("*.tsv"))
 
 def f32(v: float) -> float:
     """Round to float32 and back."""
-    return float(np.float32(v))
+    with np.errstate(over="ignore", invalid="ignore"):
+        return float(np.float32(v))
 
 
 def oracle(name: str, a: list, part: str = "-") -> object:
