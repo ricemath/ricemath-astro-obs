@@ -1,9 +1,4 @@
-"""Fresh oracle points for SVERIF: inputs that are not in tests/fixtures/ or tests/data/.
-
-Reads the oracle modules of tools/oracle/ (it does not change them) and writes
-tests/sverif/generated/fresh_points.tsv. Ranges come from the fixture rows of each function.
-With --upstream-src PATH (a folder that exists) the route X values (numpy, scipy) are added.
-"""
+"""Generate independent SVERIF points; --upstream-src enables repository route X."""
 
 from __future__ import annotations
 
@@ -74,16 +69,6 @@ def scaled(name: str, a: list, part: str) -> tuple:
     return o, scale
 
 
-def try_scaled(name: str, a: list) -> tuple | None:
-    """Oracle value and scale, or None when the oracle has no finite value here."""
-    try:
-        return scaled(name, a, "-")
-    except ValueError:
-        return None
-    except (ZeroDivisionError, fm.NoValueError):
-        return None
-
-
 def load() -> tuple:
     """Per function: k, argument count, ranges; and the set of fixture inputs rounded to float32."""
     info: dict = {}
@@ -136,10 +121,10 @@ def points(name: str, d: dict, rng: random.Random, seen: set) -> list:
                 continue
             if not all(math.isfinite(v) for v in a):
                 continue
-            res = try_scaled(name, a)
-            if res is None:
+            try:
+                o, scale = scaled(name, a, "-")
+            except (ValueError, ZeroDivisionError, fm.NoValueError):
                 continue
-            o, scale = res
             if not (1e-30 < abs(o) < 1e30 and scale < 1e30):
                 continue
             seen.add(key)
