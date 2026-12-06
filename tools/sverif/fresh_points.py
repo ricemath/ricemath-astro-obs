@@ -1,0 +1,187 @@
+"""Fresh oracle points for SVERIF: inputs that are not in tests/fixtures/ or tests/data/.
+
+Reads the oracle modules of tools/oracle/ (it does not change them) and writes
+tests/sverif/generated/fresh_points.tsv. Ranges come from the fixture rows of each function.
+With --upstream-src PATH (a folder that exists) the route X values (numpy, scipy) are added.
+"""
+
+from __future__ import annotations
+
+import argparse
+import datetime
+import importlib
+import math
+import random
+import sys
+from pathlib import Path
+
+import numpy as np
+
+ROOT = Path(__file__).resolve().parents[2]
+sys.path.insert(0, str(ROOT / "tools" / "oracle"))
+fm = importlib.import_module("formulas")
+mp = fm.mp
+mp.mp.dps = 60
+ccd = importlib.import_module("gen_ccdeq")
+msum = importlib.import_module("gen_magsum")
+shell = importlib.import_module("gen_shellrefraction")
+hrate = importlib.import_module("gen_horizonrate")
+wlaw = importlib.import_module("gen_wavelaw")
+
+WAVE = ("optical_depth_power_law", "angstrom_exponent", "rayleigh_optical_depth")
+FILES = [ROOT / "tests" / "fixtures" / n for n in ("values.tsv", "values_f32.tsv")]
+FILES += sorted((ROOT / "tests" / "data").glob("*.tsv"))
+
+
+def f32(v: float) -> float:
+    """Round to float32 and back."""
+    return float(np.float32(v))
+
+
+def oracle(name: str, a: list, part: str = "-") -> object:
+    """Route O value (60 digits) of one function; langley_fit gives one component."""
+    args = [mp.mpf(v) for v in a]
+    if name == "langley_fit":
+        return fm.o_langley_fit(*args)[part]
+    if name.endswith("_ccd"):
+        return ccd.oracle(name.removesuffix("_ccd"), "o", *args)
+    if name in msum.NAMES:
+        return msum.oracle(name, *args)
+    if name in hrate.NAMES:
+        return hrate.oracle(name, *args)
+    if name in shell.NAMES:
+        return shell.oracle(name, *args)
+    if name in WAVE:
+        return wlaw.rel(name, *args, split=False)
+    return getattr(fm, "o_" + name)(*args)
+
+
+def scaled(name: str, a: list, part: str) -> tuple:
+    """Oracle value and scale = |o| + sum |a_i do/da_i| (central differences, relative step 1e-25)."""
+    o = oracle(name, a, part)
+    if not isinstance(o, mp.mpf) or not mp.isfinite(o):
+        raise ValueError("no finite value")
+    scale = abs(o)
+    for i, v in enumerate(a):
+        h = mp.mpf(abs(v)) * mp.mpf("1e-25") or mp.mpf("1e-25")
+        up = list(map(mp.mpf, a))
+        dn = list(up)
+        up[i] += h
+        dn[i] -= h
+        scale += abs(mp.mpf(v) * (oracle(name, up, part) - oracle(name, dn, part)) / (2 * h))
+    return o, scale
+
+
+def load() -> tuple:
+    """Per function: k, argument count, ranges; and the set of fixture inputs rounded to float32."""
+    info: dict = {}
+    seen: set = set()
+    for path in FILES:
+        header = None
+        for line in path.read_text().splitlines():
+            if line.startswith("#"):
+                continue
+            cells = line.split("\t")
+            if header is None:
+                header = cells
+                continue
+            row = dict(zip(header, cells))
+            args = [float(row[f"a{i}"]) for i in range(1, 9) if row[f"a{i}"] != "-"]
+            seen.add((row["function"], tuple(f32(v) for v in args)))
+            if row["error"] != "-" or row["function"] == "langley_fit":
+                continue
+            d = info.setdefault(
+                row["function"], dict(k=row["k"], n=len(args), lo=args[:], hi=args[:])
+            )
+            if len(args) == d["n"]:
+                d["lo"] = [min(x, y) for x, y in zip(d["lo"], args)]
+                d["hi"] = [max(x, y) for x, y in zip(d["hi"], args)]
+    return info, seen
+
+
+def draw(rng: random.Random, lo: float, hi: float) -> float:
+    """One value of the range, log-uniform when the range is wide and positive."""
+    if lo > 0 and hi / lo > 100:
+        return math.exp(rng.uniform(math.log(lo), math.log(hi)))
+    return rng.uniform(lo, hi)
+
+
+def points(name: str, d: dict, rng: random.Random, seen: set) -> list:
+    """Three float32-exact main points, one float64 point, two near-end points."""
+    plans = ["main"] * 3 + ["f64"] + ["lo", "hi"]
+    out = []
+    for slot, plan in enumerate(plans):
+        for _ in range(400):
+            a = [draw(rng, lo, hi) for lo, hi in zip(d["lo"], d["hi"])]
+            j = slot % d["n"]
+            span = d["hi"][j] - d["lo"][j]
+            if plan == "lo":
+                a[j] = d["lo"][j] + span * 1e-3
+            elif plan == "hi":
+                a[j] = d["hi"][j] - span * 1e-3
+            a = [a[i] if plan == "f64" else f32(a[i]) for i in range(len(a))]
+            key = (name, tuple(f32(v) for v in a))
+            if key in seen:
+                continue
+            try:
+                o, scale = scaled(name, a, "-")
+            except Exception:  # noqa: BLE001  the oracle raises for a point without value
+                continue
+            if not (1e-30 < abs(o) < 1e30 and scale < 1e30):
+                continue
+            seen.add(key)
+            out.append((name, "-", a, "f64" if plan == "f64" else "both", o, scale))
+            break
+    return out
+
+
+def langley(rng: random.Random) -> list:
+    """Four Langley fits (the last one float64), slope and intercept rows."""
+    out = []
+    for slot in range(4):
+        xs = sorted(rng.sample(range(100, 300), 4))
+        x = [f32(v / 100) if slot < 3 else v / 100 + 1e-9 * slot for v in xs]
+        y = [10 + 0.2 * v + rng.uniform(-0.05, 0.05) for v in x]
+        y = [f32(v) if slot < 3 else v for v in y]
+        a = x + y
+        for part in ("slope", "intercept"):
+            o, scale = scaled("langley_fit", a, part)
+            out.append(("langley_fit", part, a, "f64" if slot == 3 else "both", o, scale))
+    return out
+
+
+def main() -> None:
+    """Write the table."""
+    ap = argparse.ArgumentParser(description=__doc__)
+    ap.add_argument("--date", default=datetime.date.today().isoformat())
+    ap.add_argument("--upstream-src", default=None)
+    ns = ap.parse_args()
+    upstream = ns.upstream_src is not None and Path(ns.upstream_src).is_dir()
+    info, seen = load()
+    rng = random.Random(20261206)
+    total = info["magnitude_total"]
+    total["n"], total["lo"], total["hi"] = 3, total["lo"][:3], total["hi"][:3]
+    rows = []
+    for name in sorted(info):
+        rows += points(name, info[name], rng, seen)
+    rows += langley(rng)
+    ver = f"numpy {np.__version__}" if upstream else "none"
+    head = f"# generator: tools/sverif/fresh_points.py {ns.date} mpmath {mp.__version__} upstream {ver}"
+    cols = ["function", "variant"] + [f"a{i}" for i in range(1, 9)]
+    lines = [head, "\t".join(cols + ["types", "o", "scale", "k", "x"])]
+    for name, part, a, types, o, scale in rows:
+        k = info.get(name, dict(k="64"))["k"]
+        x = "-"
+        if upstream:
+            v = fm.x_value(name, a)
+            x = repr(v[part]) if isinstance(v, dict) else ("-" if v is None else repr(v))
+        cells = [name, part] + [repr(v) for v in a] + ["-"] * (8 - len(a))
+        cells += [types, mp.nstr(o, 17), mp.nstr(scale, 6), k, x]
+        lines.append("\t".join(cells))
+    out = ROOT / "tests" / "sverif" / "generated" / "fresh_points.tsv"
+    out.parent.mkdir(parents=True, exist_ok=True)
+    out.write_text("\n".join(lines) + "\n")
+
+
+if __name__ == "__main__":
+    main()
