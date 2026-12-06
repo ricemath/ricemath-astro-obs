@@ -14,3 +14,4 @@ The gate's Go staticcheck and golangci-lint steps pass with zero issues. Go race
 Go race tests and single-iteration benchmarks pass. The gate is cross-building the Go module before proceeding to the other language bindings.
 Cross-platform Go builds are still running without errors. Waiting for the required full gate; all focused validation is complete.
 Go cross-builds passed. WebAssembly replay matched 4467 fixture rows bit for bit; Perl passed 5102 checks and Python bindings passed 286 tests. The gate has reached MATLAB lint/build checks.
+MATLAB/Octave tests passed, including 4467 replay rows with zero differences. The gate is checking Excel TypeScript and then the XLL build and harness.
