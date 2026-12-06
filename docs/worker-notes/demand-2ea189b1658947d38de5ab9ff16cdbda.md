@@ -16,3 +16,4 @@ Cross-platform Go builds are still running without errors. Waiting for the requi
 Go cross-builds passed. WebAssembly replay matched 4467 fixture rows bit for bit; Perl passed 5102 checks and Python bindings passed 286 tests. The gate has reached MATLAB lint/build checks.
 MATLAB/Octave tests passed, including 4467 replay rows with zero differences. The gate is checking Excel TypeScript and then the XLL build and harness.
 Excel lint/build and all 43 Node tests passed, including 2238 f64 fixture rows. The Windows XLL cross-build with -Werror passed; static analysis and the Wine harness remain.
+Finished: tools/gate.sh exited 0 with GATE GREEN. XLL replay had zero differences and the harness had zero failures. Cleared 37 remaining Go parameter-grouping findings; other listed sites were already fixed, and the listed baseline entries were already absent. Public API types, arithmetic, fixtures and baseline are unchanged.
