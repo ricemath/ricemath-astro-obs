@@ -46,7 +46,7 @@ func FluxDensityFromSt[T Float](magnitude T) (T, error) {
 // FluxNuFromLambda returns ((fluxDensity * wavelength) * wavelength) * K in Jy,
 // with K = 1e13/299792458, fluxDensity in erg s^-1 cm^-2 A^-1, wavelength in angstrom.
 // InvalidInputError checks finite flux_density (either sign), then finite positive wavelength; NoValueError means a nonfinite result.
-func FluxNuFromLambda[T Float](fluxDensity T, wavelength T) (T, error) {
+func FluxNuFromLambda[T Float](fluxDensity, wavelength T) (T, error) {
 	if err := checkFinite("flux_density", fluxDensity); err != nil {
 		return 0, err
 	}
@@ -59,7 +59,7 @@ func FluxNuFromLambda[T Float](fluxDensity T, wavelength T) (T, error) {
 // FluxLambdaFromNu returns ((fluxDensity / wavelength) / wavelength) / K
 // in erg s^-1 cm^-2 A^-1, with K = 1e13/299792458, fluxDensity in Jy, wavelength in angstrom.
 // InvalidInputError checks finite flux_density (either sign), then finite positive wavelength; NoValueError means a nonfinite result.
-func FluxLambdaFromNu[T Float](fluxDensity T, wavelength T) (T, error) {
+func FluxLambdaFromNu[T Float](fluxDensity, wavelength T) (T, error) {
 	if err := checkFinite("flux_density", fluxDensity); err != nil {
 		return 0, err
 	}
