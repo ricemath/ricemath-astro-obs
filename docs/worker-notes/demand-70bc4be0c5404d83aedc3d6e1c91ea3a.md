@@ -8,3 +8,4 @@ Documented the equivalent guard mutation with separate arguments for each nonfin
 Focused Chapman tests pass in std and no_std modes, including all eight fixture/property tests; clippy and formatting pass, and the gate has passed its prerequisite, provenance, spec, and lint checks so far.
 The workspace test stage of the gate passed, including both new tests; no production code has changed, and the complete mutation scan is still running.
 The gate passed workspace tests and the validation report comparison; its no_std suite is passing as it progresses, while mutation validation continues without a reported miss yet.
+Cargo-mutants reported the expected sole guard mutation as MISSED so far; the gate passed Rust std/no_std suites, documentation, the microcontroller build, and C smoke checks.
