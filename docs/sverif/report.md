@@ -1,4 +1,5 @@
 SVERIF verification, 2026-12-06, base a967ac0393711163f123ecbca5b9573495e0f394 (retained implementation). Each ID in a grouped cell has the stated verdict; evidence is shared. Grade B is provisional until the final gate completes.
+
 | Statement IDs | Result | Evidence |
 |---|---|---|
 | D1.1, D1.2, D1.3, D1.4, D1.5, D1.6, D1.7, D1.8, D1.9, D1.10, D1.11, D1.12, D1.13, D1.14, D1.15, D1.16, D1.17, D1.18, D1.19 | yes | tests/sverif.rs dispatch compiles 53 spec functions in both lanes; check_specs: 14 specs, 53 implemented; module replay tests compile the original root and module APIs; src/float.rs sealed trait and constants; src/error.rs non-exhaustive enum and Display/Error impls; src/types.rs LineFit; src/lib.rs re-exports; unit tests conversions_constants_and_flags, types_are_plain_data, version_is_set; rg -n "todo!|unimplemented!|panic!" src/ returned no matches; check_specs reports all implemented; PLAN.md scope exclusions remain explicit. |
@@ -20,6 +21,7 @@ SVERIF verification, 2026-12-06, base a967ac0393711163f123ecbca5b9573495e0f394 (
 | D7.4 | no | F3 (B): src/airmass.rs:47 example asserts only is_err() for the horizon; this does not check Error kind/name as the universal statement requires. Common replay does check both. |
 | D7.6, D7.7 | yes | All unavailable/incomplete checks are grouped in F1; no ignored tests because no C/D/F finding. Fresh tests run below 5 seconds; protected implementation/oracle/fixture paths remain unchanged; no service or Petri changes. |
 | D7.8 | SKIPPED | Final run pending; replace this cell only after the configured gate exits. |
+
 F1 — B: all SKIPPED cells above form one incomplete-verification finding. mpmath 1.4.1/scipy 1.18.1 were recovered locally; installed numpy is 2.3.5, rather than the fixture version. No network was used. cargo public-api is missing; no independent upstream copy was identified. Fresh O uses 200-bit mpmath and original fixture k bounds. Coverage tool exists: library-only summary 39.05% lines (17 tests); coverage is not correctness evidence.
 F2 — B: D4.19, D6.3–D6.5 documentation gaps; evidence is the named public documentation, not an inferred numerical defect. F3 — B: D7.4 error-assertion weakness. All functions are present; no observed main-range or boundary numerical defect is established by this check.
 Focused run: 5 passed, 0 failed in 0.09 s. Fresh evidence: tests/sverif/generated/fresh_points.tsv is generated, never hand-entered. fresh_f64, fresh_f32 and fresh_inputs_are_absent_from_existing_tables cover independent O and collision exclusion; Langley slope/intercept are separate rows. Inputs are f32-exact for both lanes or explicitly f64-only; f32 domain bounds are enforced by the generator.
