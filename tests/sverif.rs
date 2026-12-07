@@ -144,6 +144,23 @@ fn fresh_inputs_are_absent_from_existing_tables() {
         assert!(!old.contains(&input_key(line)), "duplicate {line}");
     }
 }
+#[test]
+fn fresh_points_cover_every_function_and_langley_component() {
+    let mut seen = std::collections::BTreeMap::<(String, String), usize>::new();
+    for line in include_str!("sverif/generated/fresh_points.tsv")
+        .lines()
+        .skip(2)
+    {
+        let c: Vec<_> = line.split('\t').collect();
+        *seen.entry((c[0].to_owned(), c[1].to_owned())).or_default() += 1;
+    }
+    let functions: std::collections::BTreeSet<_> = seen.keys().map(|k| k.0.as_str()).collect();
+    assert_eq!(functions.len(), 53, "{functions:?}");
+    for part in ["slope", "intercept"] {
+        assert!(seen.contains_key(&("langley_fit".to_owned(), part.to_owned())));
+    }
+    assert!(seen.values().all(|n| *n >= 4), "thin coverage: {seen:?}");
+}
 fn input_key(line: &str) -> (String, Vec<u32>) {
     let c: Vec<_> = line.split('\t').collect();
     (
