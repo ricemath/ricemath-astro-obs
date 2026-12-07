@@ -73,6 +73,9 @@ struct Ray<T: Float> {
 /// Do not substitute the total atmosphere height for its scale height.
 /// Bounds are rounded to the type; the `f32` horizon is slightly above exact pi/2.
 ///
+/// # Precision and provenance
+/// Evaluation: all steps run in `T`, no `f64` coefficient; for `f32` each step is `f32`-rounded.
+/// Provenance: The finite form follows Chapman (1931) as a usual source; that text was not read and no page, equation or DOI is cited. The code is written from the mathematics in the spec.
 /// # Errors
 ///
 /// [`Error::InvalidInput`] `"zenith"` or `"radius_ratio"` when an input is outside its range;

@@ -99,6 +99,9 @@ fn check_sky<T: Float>(hour_angle: T, declination: T, latitude: T) -> Result<(),
 /// The result is in `[0, T::PI]`. Do not confuse zenith distance with altitude;
 /// objects below the horizon have distances outside the airmass functions' domains.
 ///
+/// # Precision and provenance
+/// Evaluation: all steps run in `T`, no `f64` coefficient; for `f32` each step is `f32`-rounded.
+/// Provenance: No source text was read for this item (see `PROVENANCE.md`): it is written from the mathematics in the spec and cites no page, equation or DOI.
 /// # Errors
 ///
 /// [`Error::InvalidInput`] `"hour_angle"`, `"declination"` or `"latitude"` when an input is
@@ -148,6 +151,9 @@ pub fn zenith_distance<T: Float>(hour_angle: T, declination: T, latitude: T) -> 
 /// The result is in `(-pi, pi]`. Do not treat it as azimuth; the direction is undefined
 /// when both direction components vanish, including at the zenith.
 ///
+/// # Precision and provenance
+/// Evaluation: all steps run in `T`, no `f64` coefficient; for `f32` each step is `f32`-rounded.
+/// Provenance: No source text was read for this item (see `PROVENANCE.md`): it is written from the mathematics in the spec and cites no page, equation or DOI.
 /// # Errors
 ///
 /// [`Error::InvalidInput`] `"hour_angle"`, `"declination"` or `"latitude"` when an input is
@@ -203,6 +209,9 @@ pub fn parallactic_angle<T: Float>(hour_angle: T, declination: T, latitude: T) -
 /// The result `h` is in `[0, T::PI]`; crossings occur at both `+h` and `-h`.
 /// A valid zenith distance need not be reachable from the given latitude.
 ///
+/// # Precision and provenance
+/// Evaluation: all steps run in `T`, no `f64` coefficient; for `f32` each step is `f32`-rounded.
+/// Provenance: No source text was read for this item (see `PROVENANCE.md`): it is written from the mathematics in the spec and cites no page, equation or DOI.
 /// # Errors
 ///
 /// [`Error::InvalidInput`] `"zenith"`, `"declination"` or `"latitude"` when an input is outside
@@ -262,6 +271,9 @@ pub fn hour_angle_at_zenith_distance<T: Float>(
 /// Multiply by the hour angle rate to obtain a rate per unit time. Positive values
 /// mean increasing zenith distance. The derivative is undefined at the zenith.
 ///
+/// # Precision and provenance
+/// Evaluation: all steps run in `T`, no `f64` coefficient; for `f32` each step is `f32`-rounded.
+/// Provenance: No source text was read for this item (see `PROVENANCE.md`): it is written from the mathematics in the spec and cites no page, equation or DOI.
 /// # Errors
 ///
 /// [`Error::InvalidInput`] names the first invalid argument: `hour_angle` must be
@@ -310,6 +322,9 @@ pub fn zenith_distance_rate<T: Float>(
 /// This is the local derivative of the continuous angle, including across its
 /// `atan2` branch cut; it is undefined when the direction components both vanish.
 ///
+/// # Precision and provenance
+/// Evaluation: all steps run in `T`, no `f64` coefficient; for `f32` each step is `f32`-rounded.
+/// Provenance: No source text was read for this item (see `PROVENANCE.md`): it is written from the mathematics in the spec and cites no page, equation or DOI.
 /// # Errors
 ///
 /// [`Error::InvalidInput`] names the first invalid argument: `hour_angle` must be

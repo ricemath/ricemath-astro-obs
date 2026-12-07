@@ -48,6 +48,9 @@ use crate::float::Float;
 /// Do not pass a cgs frequency density without converting to Jy.
 /// Zero or negative measured flux has no magnitude.
 ///
+/// # Precision and provenance
+/// Evaluation: all steps run in `T`, no `f64` coefficient; for `f32` each step is `f32`-rounded.
+/// Provenance: The AB zero point 48.60 follows Oke and Gunn (1983) as a usual source; that text was not read and no page, equation or DOI is cited. The formula is written from the definition in the module doc.
 /// # Errors
 ///
 /// [`Error::InvalidInput`] `"flux_density"` when `flux_density` is not finite or not greater
@@ -85,6 +88,9 @@ pub fn ab_magnitude<T: Float>(flux_density: T) -> Result<T, Error> {
 /// `magnitude` must be finite. Do not interpret the result as cgs frequency density.
 /// Very bright sources can overflow; very faint sources can underflow to zero.
 ///
+/// # Precision and provenance
+/// Evaluation: all steps run in `T`, no `f64` coefficient; for `f32` each step is `f32`-rounded.
+/// Provenance: The AB zero point 48.60 follows Oke and Gunn (1983) as a usual source; that text was not read and no page, equation or DOI is cited. The formula is written from the definition in the module doc.
 /// # Errors
 ///
 /// [`Error::InvalidInput`] `"magnitude"` when `magnitude` is not finite; [`Error::NoValue`]
@@ -123,6 +129,9 @@ pub fn flux_density_from_ab<T: Float>(magnitude: T) -> Result<T, Error> {
 /// Do not pass density per nanometre without converting to density per angstrom.
 /// Zero or negative measured flux has no magnitude.
 ///
+/// # Precision and provenance
+/// Evaluation: all steps run in `T`, no `f64` coefficient; for `f32` each step is `f32`-rounded.
+/// Provenance: The AB zero point 48.60 follows Oke and Gunn (1983) as a usual source; that text was not read and no page, equation or DOI is cited. The formula is written from the definition in the module doc.
 /// # Errors
 ///
 /// [`Error::InvalidInput`] `"flux_density"` when `flux_density` is not finite or not greater
@@ -162,6 +171,9 @@ pub fn st_magnitude<T: Float>(flux_density: T) -> Result<T, Error> {
 /// `magnitude` must be finite. The result is per angstrom, not per nanometre.
 /// Very bright sources can overflow; very faint sources can underflow to zero.
 ///
+/// # Precision and provenance
+/// Evaluation: all steps run in `T`, no `f64` coefficient; for `f32` each step is `f32`-rounded.
+/// Provenance: The AB zero point 48.60 follows Oke and Gunn (1983) as a usual source; that text was not read and no page, equation or DOI is cited. The formula is written from the definition in the module doc.
 /// # Errors
 ///
 /// [`Error::InvalidInput`] `"magnitude"` when `magnitude` is not finite; [`Error::NoValue`]
@@ -204,6 +216,9 @@ pub fn flux_density_from_st<T: Float>(magnitude: T) -> Result<T, Error> {
 /// `wavelength` is finite, greater than zero, and in angstrom. The result is in Jy.
 /// Do not pass nanometres as angstrom. Negative flux can be converted but has no AB magnitude.
 ///
+/// # Precision and provenance
+/// Evaluation: all steps run in `T`, no `f64` coefficient; for `f32` each step is `f32`-rounded.
+/// Provenance: The AB zero point 48.60 follows Oke and Gunn (1983) as a usual source; that text was not read and no page, equation or DOI is cited. The formula is written from the definition in the module doc.
 /// # Errors
 ///
 /// [`Error::InvalidInput`] `"flux_density"` or `"wavelength"` when an input is outside its
@@ -246,6 +261,9 @@ pub fn flux_nu_from_lambda<T: Float>(flux_density: T, wavelength: T) -> Result<T
 /// greater than zero, and in angstrom. The result is in erg s^-1 cm^-2 A^-1.
 /// Do not pass nanometres as angstrom. Negative flux can be converted but has no ST magnitude.
 ///
+/// # Precision and provenance
+/// Evaluation: all steps run in `T`, no `f64` coefficient; for `f32` each step is `f32`-rounded.
+/// Provenance: The AB zero point 48.60 follows Oke and Gunn (1983) as a usual source; that text was not read and no page, equation or DOI is cited. The formula is written from the definition in the module doc.
 /// # Errors
 ///
 /// [`Error::InvalidInput`] `"flux_density"` or `"wavelength"` when an input is outside its

@@ -34,6 +34,9 @@ use crate::float::Float;
 /// `zenith` is a finite angle in radians in `[0, T::FRAC_PI_2)`; the result is dimensionless.
 /// Do not pass altitude or degrees. The horizon itself is excluded.
 ///
+/// # Precision and provenance
+/// Evaluation: all steps run in `T`, no `f64` coefficient; for `f32` each step is `f32`-rounded.
+/// Provenance: No source text was read for this item (see `PROVENANCE.md`): it is written from the mathematics in the spec and cites no page, equation or DOI.
 /// # Errors
 ///
 /// [`Error::InvalidInput`] `"zenith"` when `zenith` is outside its range; [`Error::NoValue`]
@@ -79,6 +82,9 @@ pub fn airmass_plane_parallel<T: Float>(zenith: T) -> Result<T, Error> {
 /// Use the same length unit for radius and shell height, not the height alone.
 /// Bounds are rounded to the type; `f32` includes an angle just above exact pi/2.
 ///
+/// # Precision and provenance
+/// Evaluation: all steps run in `T`, no `f64` coefficient; for `f32` each step is `f32`-rounded.
+/// Provenance: No source text was read for this item (see `PROVENANCE.md`): it is written from the mathematics in the spec and cites no page, equation or DOI.
 /// # Errors
 ///
 /// [`Error::InvalidInput`] `"zenith"` or `"radius_ratio"` when an input is outside its range;
