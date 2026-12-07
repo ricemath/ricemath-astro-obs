@@ -3,7 +3,6 @@ from collections.abc import Sequence
 from typing import Final
 
 __version__: Final[str]
-__all__: list[str]
 
 class LibraryNotFoundError(OSError): ...
 

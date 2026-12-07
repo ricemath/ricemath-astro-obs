@@ -105,7 +105,7 @@ def test_every_name_is_in_the_stub_with_the_same_parameters() -> None:
     """Verify every name is in the stub with the same parameters."""
     tree = ast.parse(Path(package.__file__).with_suffix(".pyi").read_text(encoding="utf-8"))
     stub = {n.name: n for n in tree.body if isinstance(n, ast.FunctionDef | ast.ClassDef)}
-    for name in package.__all__:
+    for name in vars(package)["__all__"]:
         assert name in stub, name
         node = stub[name]
         if isinstance(node, ast.FunctionDef):
