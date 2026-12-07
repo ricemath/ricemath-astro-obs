@@ -1,0 +1,57 @@
+"""Build the platform wheel: compile the Rust C library and put it in pyrmastroobs/_lib/."""
+
+import os
+import shutil
+import subprocess
+import sys
+from pathlib import Path
+
+from setuptools import Distribution, setup
+from setuptools.command.build_py import build_py
+
+HERE = Path(__file__).resolve().parent
+ROOT = HERE.parent
+CRATE = "ricemath-astro-obs-capi"
+
+
+def library_name() -> str:
+    """Return the file name of the shared C library on this platform."""
+    if sys.platform == "darwin":
+        return "libricemath_astro_obs_capi.dylib"
+    if sys.platform == "win32":
+        return "ricemath_astro_obs_capi.dll"
+    return "libricemath_astro_obs_capi.so"
+
+
+class BuildWithLibrary(build_py):
+    """Run cargo, then copy the shared library into the build copy of the package."""
+
+    def run(self) -> None:
+        """Build the Python files and add the C library."""
+        super().run()
+        cargo = shutil.which("cargo")
+        if cargo is None:
+            message = "cargo is required to build the pyrmastroobs wheel"
+            raise RuntimeError(message)
+        command = [cargo, "build", "--release", "--locked", "-p", CRATE]
+        subprocess.run(command, cwd=ROOT, check=True)
+        triple = os.environ.get("CARGO_BUILD_TARGET")
+        release = ROOT / "target" / triple / "release" if triple else ROOT / "target" / "release"
+        source = release / library_name()
+        if not source.is_file():
+            message = f"C library not built: {source}"
+            raise FileNotFoundError(message)
+        folder = Path(self.build_lib) / "pyrmastroobs" / "_lib"
+        folder.mkdir(parents=True, exist_ok=True)
+        shutil.copy2(source, folder / library_name())
+
+
+class BinaryDistribution(Distribution):
+    """Mark the distribution as platform specific, so the wheel tag is never -any."""
+
+    def has_ext_modules(self) -> bool:
+        """Return True: the wheel holds a native library."""
+        return True
+
+
+setup(cmdclass={"build_py": BuildWithLibrary}, distclass=BinaryDistribution)
