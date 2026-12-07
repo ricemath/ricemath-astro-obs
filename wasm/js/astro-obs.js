@@ -102,15 +102,38 @@ const STRUCTS = { langley_fit: ["slope", "intercept"] };
 // Layout of the C detail record in the module (32-bit address space).
 const DETAIL = { code: 0, field: 48, fieldLen: 32, reason: 80, reasonLen: 128 };
 
+/** File name of the module in the npm package, next to this file. */
+const WASM_FILE = "astro-obs.wasm";
+
 /**
- * Loads the module and returns the API.
- * @param {ArrayBuffer | ArrayBufferView | WebAssembly.Module} source
+ * Reads the packaged module: with node:fs/promises for a file URL (Node), with fetch otherwise.
+ * @returns {Promise<ArrayBuffer | ArrayBufferView>}
+ */
+async function packagedBytes() {
+  const url = new URL(WASM_FILE, import.meta.url);
+  if (url.protocol === "file:") {
+    // Variable specifiers: browsers and the type check without Node types do not resolve them.
+    const fsName = "node:fs/promises";
+    const urlName = "node:url";
+    const { readFile } = await import(fsName);
+    const { fileURLToPath } = await import(urlName);
+    return readFile(fileURLToPath(url));
+  }
+  const response = await fetch(url);
+  if (!response.ok) throw new Error(`cannot fetch ${url.href}: status ${response.status}`);
+  return response.arrayBuffer();
+}
+
+/**
+ * Loads the module and returns the API. With no argument it loads the module file of the package.
+ * @param {ArrayBuffer | ArrayBufferView | WebAssembly.Module} [source]
  */
 export async function load(source) {
+  const input = source ?? (await packagedBytes());
   const module =
-    source instanceof WebAssembly.Module
-      ? source
-      : await WebAssembly.compile(/** @type {BufferSource} */ (source));
+    input instanceof WebAssembly.Module
+      ? input
+      : await WebAssembly.compile(/** @type {BufferSource} */ (input));
   const instance = await WebAssembly.instantiate(module, {});
   const ex = /** @type {any} */ (instance.exports);
   const memory = /** @type {WebAssembly.Memory} */ (ex.memory);

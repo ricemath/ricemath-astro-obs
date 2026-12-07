@@ -1,7 +1,6 @@
 {
   "name": "@ricemath/astro-obs",
   "version": "0.1.0",
-  "private": true,
   "type": "module",
   "description": "JavaScript wrapper of the astro-obs WebAssembly module",
   "main": "astro-obs.js",
@@ -11,6 +10,26 @@
       "types": "./astro-obs.d.ts",
       "default": "./astro-obs.js"
     }
+  },
+  "files": [
+    "astro-obs.js",
+    "astro-obs.d.ts",
+    "astro-obs.wasm",
+    "README.md",
+    "LICENSE-MIT",
+    "LICENSE-APACHE",
+    "NOTICE"
+  ],
+  "publishConfig": {
+    "access": "public"
+  },
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/ricemath/ricemath-astro-obs-rust.git",
+    "directory": "wasm/js"
+  },
+  "engines": {
+    "node": ">=22"
   },
   "license": "MIT OR Apache-2.0"
 }
