@@ -26,7 +26,7 @@ require_target() {
 }
 
 for tool in c++ cargo cc clang-tidy cppcheck g++ gcc go gofumpt goimports golangci-lint \
-  maturin mh_lint mh_metric mh_style mkoctfile nm node octave perl perlcritic perltidy \
+  mh_lint mh_metric mh_style mkoctfile nm node octave perl perlcritic perltidy \
   podchecker prove python3 ruff rustup staticcheck tsc wine x86_64-w64-mingw32-gcc; do
   require_tool "$tool"
 done
@@ -397,6 +397,7 @@ PYTHONPATH="$PWD/python" RICEMATH_ASTRO_OBS_RESULTS="$PWD/target/python/fixture_
 step "Python: wheel build (maturin, pyo3 abi3), install and replay"
 rm -rf target/wheels target/wheel-venv target/wheel-run target/python-build
 # maturin builds pyrmastroobs._native_pyo3 from python/pyo3 and packs it with the ctypes layer.
+command -v maturin >/dev/null 2>&1 || fail "required tool maturin is missing (the wheel step is never skipped)"
 (cd python && maturin build --quiet --release --locked --offline --compatibility linux \
   --interpreter python3 --target-dir ../target/pyo3 --out ../target/wheels)
 WHEEL=$(python3 -I - <<'PY'

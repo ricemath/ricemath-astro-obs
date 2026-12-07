@@ -78,7 +78,7 @@ def test_gate_wheel_step_is_not_skipped() -> None:
     assert "RICEMATH_ASTRO_OBS_EXPECT_BACKEND=pyo3" in step
     assert "test_replay.py" in step
     assert "timeout 60" in step
-    assert re.search(r"\bmaturin\b", gate.split("require_tool", 2)[1]), "maturin is required"
+    assert "command -v maturin" in step, "a missing maturin fails the gate"
 
 
 def test_docs_describe_the_compiled_module() -> None:
