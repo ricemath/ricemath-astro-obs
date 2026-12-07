@@ -132,4 +132,64 @@ for (const lane of ["f64", "f32"]) {
     process.exit(1);
   }
 }
+// Fresh route O rows: each lane meets abs(y - o) <= k * eps * scale with the row's own k and scale.
+// A NaN first input fails with input position 0 and a name, and the next success is unchanged.
+const freshText = await readFile(new URL("../../tests/sverif/generated/fresh_points.tsv", import.meta.url), "utf8");
+const freshLines = freshText.split("\n").filter((l) => l !== "" && !l.startsWith("#"));
+const freshHeader = (freshLines.shift() ?? "").split("\t");
+const freshFailures = [];
+const freshNames = new Set();
+/** @type {Map<string, Record<string, string>>} */
+const freshFirst = new Map();
+let freshChecked = 0;
+/** @param {string} lane @param {Record<string, string>} row @param {number[]} args */
+const freshCall = (lane, row, args) => {
+  const name = row.function ?? "";
+  const r = m[lane].call(name, name === "langley_fit" ? [args.length / 2, ...args] : args);
+  return typeof r === "number" ? r : row.variant === "slope" ? r.slope : r.intercept;
+};
+for (const line of freshLines) {
+  const cells = line.split("\t");
+  /** @type {Record<string, string>} */
+  const row = Object.fromEntries(freshHeader.map((h, i) => [h, cells[i] ?? ""]));
+  freshNames.add(row.function);
+  if (!freshFirst.has(row.function ?? "")) freshFirst.set(row.function ?? "", row);
+  const args = [1, 2, 3, 4, 5, 6, 7, 8].map((i) => row[`a${i}`] ?? "-").filter((v) => v !== "-").map(Number);
+  for (const [lane, eps] of [["f64", 2 ** -52], ["f32", 2 ** -23]]) {
+    if (lane === "f32" && row.types === "f64") continue;
+    const got = freshCall(lane, row, lane === "f32" ? args.map(Math.fround) : args);
+    const bound = Number(row.k) * Number(eps) * Number(row.scale);
+    if (!(Math.abs(got - Number(row.o)) <= bound)) freshFailures.push(`${lane} ${line}: got ${got}, bound ${bound}`);
+    freshChecked += 1;
+  }
+}
+for (const [name, row] of freshFirst) {
+  if (name === "langley_fit" || name === "magnitude_total") continue;
+  const args = [1, 2, 3, 4, 5, 6, 7, 8].map((i) => row[`a${i}`] ?? "-").filter((v) => v !== "-").map(Number);
+  for (const lane of ["f64", "f32"]) {
+    const good = bitsOf(freshCall(lane, row, args));
+    /** @type {Set<string>} */
+    const details = new Set();
+    for (let i = 0; i < 3; i += 1) {
+      try {
+        freshCall(lane, row, [Number.NaN, ...args.slice(1)]);
+        freshFailures.push(`${lane} ${name}: NaN first input did not fail`);
+      } catch (e) {
+        if (!(e instanceof AstroObsError)) throw e;
+        if (e.status === 0 || e.input === "" || (e.status >> 8) !== 1) {
+          freshFailures.push(`${lane} ${name}: status ${e.status}, input "${e.input}"`);
+        }
+        details.add(`${e.status}/${e.input}/${e.reason}`);
+      }
+      if (bitsOf(freshCall(lane, row, args)) !== good) freshFailures.push(`${lane} ${name}: success changed`);
+    }
+    if (details.size !== 1) freshFailures.push(`${lane} ${name}: details differ: ${[...details].join(" | ")}`);
+  }
+}
+if (freshFailures.length > 0 || freshNames.size !== 53 || freshChecked < 400) {
+  for (const f of freshFailures.slice(0, 20)) console.error(f);
+  console.error(`wasm fresh: ${freshFailures.length} failures, ${freshNames.size} functions, ${freshChecked} checks`);
+  process.exit(1);
+}
+console.log(`wasm fresh: ${freshChecked} route O checks in ${freshNames.size} functions`);
 console.log(`wasm replay: ${rows} fixture rows with equal bits`);
