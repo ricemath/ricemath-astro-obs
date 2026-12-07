@@ -23,8 +23,8 @@ mod tests {
     fn filled() -> RmAstroobsErrorDetail {
         let mut d = blank();
         d.code = 77;
-        d.field = [c_char::from_ne_bytes([b'x']); 32];
-        d.reason = [c_char::from_ne_bytes([b'y']); 128];
+        d.field = [c_char::from_ne_bytes(*b"x"); 32];
+        d.reason = [c_char::from_ne_bytes(*b"y"); 128];
         d
     }
 
@@ -167,7 +167,10 @@ mod tests {
         if lane == 64 {
             call_f64(row.function, row.part, args, d)
         } else {
-            #[allow(clippy::cast_possible_truncation)] // the f32 lane takes f32 inputs
+            #[expect(
+                clippy::cast_possible_truncation,
+                reason = "the f32 lane takes f32 inputs"
+            )]
             let narrow: Vec<f32> = args.iter().map(|v| *v as f32).collect();
             call_f32(row.function, row.part, &narrow, d)
         }
