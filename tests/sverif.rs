@@ -251,7 +251,10 @@ fn boundary_neighbors() {
     let edge = core::f64::consts::FRAC_PI_2;
     assert!(obs::airmass_plane_parallel(down(edge)).is_ok());
     assert_eq!(invalid_name(obs::airmass_plane_parallel(edge)), "zenith");
-    assert_eq!(invalid_name(obs::airmass_plane_parallel(up(edge))), "zenith");
+    assert_eq!(
+        invalid_name(obs::airmass_plane_parallel(up(edge))),
+        "zenith"
+    );
     assert!(obs::airmass_plane_parallel(0.0_f64).is_ok());
     assert_eq!(
         invalid_name(obs::airmass_plane_parallel(-f64::MIN_POSITIVE)),
