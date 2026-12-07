@@ -11,6 +11,7 @@ import sys
 import zipfile
 from pathlib import Path
 
+import pyrmastroobs
 import pytest
 
 ROOT = Path(__file__).resolve().parents[2]
@@ -29,14 +30,13 @@ needs_wheel = pytest.mark.skipif(not WHEEL, reason="RICEMATH_ASTRO_OBS_WHEEL is 
 @needs_wheel
 def test_installed_wheel_uses_the_pyo3_module() -> None:
     """Scenario: installed wheel uses the pyo3 module."""
-    import pyrmastroobs  # noqa: PLC0415
-
     native = sys.modules.get("pyrmastroobs._native_pyo3")
     assert pyrmastroobs.BACKEND == "pyo3"
     assert native is not None
     assert native.__file__ is not None
     location = Path(native.__file__)
-    assert location.name.startswith("_native_pyo3.") and location.suffix in {".so", ".pyd"}
+    assert location.name.startswith("_native_pyo3.")
+    assert location.suffix in {".so", ".pyd"}
     assert "site-packages" in location.parts, f"{location} is not the installed copy"
     assert pyrmastroobs.airmass_plane_parallel is native.airmass_plane_parallel
     assert pyrmastroobs.__version__ == "0.1.0"

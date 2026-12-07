@@ -8,6 +8,7 @@ The decoding and comparison helpers are also available to the thread tests.
 import os
 import re
 import struct
+import sys
 from collections.abc import Callable
 from pathlib import Path
 from typing import NamedTuple
@@ -185,9 +186,9 @@ def test_replay_uses_the_expected_backend() -> None:
     expected = os.environ.get("RICEMATH_ASTRO_OBS_EXPECT_BACKEND", "")
     if not expected:
         pytest.skip("RICEMATH_ASTRO_OBS_EXPECT_BACKEND is not set")
-    assert package.BACKEND == expected
+    assert expected == package.BACKEND
     if expected == "pyo3":
-        native = package._native_pyo3  # noqa: SLF001
+        native = sys.modules["pyrmastroobs._native_pyo3"]
         assert all(getattr(package, name) is getattr(native, name) for name in FUNCTIONS)
 
 
