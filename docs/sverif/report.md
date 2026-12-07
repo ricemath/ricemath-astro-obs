@@ -252,6 +252,7 @@ Commands and output:
 - `grep -n ignore tests/sverif.rs`: no match. There is no `#[ignore]` to remove.
 - `cargo test --offline --test sverif`: 22 passed, 0 failed, 0 ignored, 0 measured, 0 filtered out, finished in 0.02 s.
 - The probes `cargo public-api --version` and the oracle interpreter import of mpmath, numpy, scipy and astropy were refused by the session permissions and were not run again. The S/X recomputation of recheck 1 was not repeated; tools/sverif/fresh_points.py and tests/sverif/generated/fresh_points.tsv are unchanged since R3-1.
+- `bash tools/gate.sh` exited 0; last line `GATE GREEN`. It ran with the default temporary and cache folders, because the session permissions refused the run-local form.
 
 Statements re-graded in this recheck:
 
