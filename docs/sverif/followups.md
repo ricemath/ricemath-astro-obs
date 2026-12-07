@@ -1,55 +1,57 @@
-KEY_TAIL: SVERIF-FIX-R3-1-CORE-ORACLE-CROSSWALK
-TITLE: Write the core oracle route crosswalk
+KEY_TAIL: SVERIF-FIX-R4-1-SPECIAL-VALUE-TABLE
+TITLE: Check every input with every special value
 SIZE: m
 DEPENDS_ON: none
 TEXT:
-Resolve the oracle portion of F1 (D2.1 to D2.16, D3.1, D3.2, D3.17, D7.3). No test is ignored; fresh_f64 and fresh_f32 stay. Write a table in docs/sverif/report.md with one line per function, type and variant naming the O, S and X route or the reason it is absent (46 rows have no S or X route; 3 airmass_spherical X values were dropped). Add S routes for the later functions only where an independent defining relation exists in tools/oracle/.
-Files it may change: tools/sverif/fresh_points.py, tests/sverif.rs, tests/sverif/generated/fresh_points.tsv, docs/sverif/report.md.
-Limits: tests only.
-Pass when: tools/gate.sh exits 0 and its last line is GATE GREEN.
-CRITERIA:
-1. Given all 53 functions and both Langley components, when docs/sverif/report.md is read, then each function has an O/S/X crosswalk line or a named reason.
-2. Given the fresh table, when fresh_f64 and fresh_f32 run, then they pass and no expected value comes from Rust or a binding.
-3. Given the added S routes, when tools/sverif/fresh_points.py checks them, then O and S agree to the spec bound.
-
-KEY_TAIL: SVERIF-FIX-R3-2-CORE-SUBNORMAL-PROPS
-TITLE: Cover subnormal outcomes and property gaps
-SIZE: m
-DEPENDS_ON: none
-TEXT:
-Resolve the boundary and property portion of F1 (D3.6 to D3.10, D4.6, D4.7, D7.5). Add tests for subnormal and overflow outcomes of transmission and the conversions, and for monotonicity of transmission in airmass with a random sweep of noisy regression inputs. Each test has a deliberate wrong result that it detects. Name residual limits in docs/sverif/report.md.
+Resolve the boundary portion of F1 (D3.1, D3.6 to D3.10, D3.17). No test is ignored. Add a table-driven test in tests/sverif.rs, in the f64 and f32 modules, that sets each floating input and each slice element of all 53 functions in turn to signed zero, a negative value, NaN, both infinities, the smallest and largest signed subnormals, MIN_POSITIVE and signed MAX, with the other inputs valid. Classify each outcome from the spec range_note: a value, NoValue, or InvalidInput with the first argument name. Add the neighbors on both sides of each named regime change (rounded angular bounds, Snell and shell escape thresholds, zero variance, degenerate regression, typed 10^x overflow and underflow). Name the residual limits in docs/sverif/report.md.
 Files it may change: tests/sverif.rs, docs/sverif/report.md.
 Limits: tests only.
 Pass when: tools/gate.sh exits 0 and its last line is GATE GREEN.
 CRITERIA:
-1. Given both precisions, when tests/sverif.rs runs, then subnormal and overflowing inputs of the six covered functions have an explicit result or an error with kind and first argument name.
-2. Given noisy regression inputs from a fixed seed, when the test runs, then both normal equations hold within the condition-scaled bound.
-3. Given a deliberately wrong slope, when the test runs, then the assertion fails for it.
+1. Given each of the 53 functions in both precisions, when the special-value test of tests/sverif.rs runs, then each input and special value has an outcome that agrees with the spec range_note.
+2. Given an invalid special value, when the test runs, then the error kind and the first argument name are asserted.
+3. Given each named regime change, when the test runs, then the adjacent representable inputs on both sides have an asserted outcome.
+4. Given a deliberately wrong classification, when the test runs, then the test fails for it.
 
-KEY_TAIL: SVERIF-FIX-R3-3-BINDING-ORACLE-EVIDENCE
-TITLE: Add per-binding independent oracle evidence
+KEY_TAIL: SVERIF-FIX-R4-2-FRESH-X-REPLAY
+TITLE: Replay route X of the fresh points against Rust
 SIZE: m
 DEPENDS_ON: none
 TEXT:
-Resolve the binding portion of F1 (D5.5, D5.7 to D5.12). For each present binding (C, wasm, Go, Go-cgo, ctypes), add a replay of fresh O rows from tests/sverif/generated/fresh_points.tsv, or record the unavailable route in docs/sverif/report.md. List the 14 later Go-cgo functions as pending.
-Files it may change: capi/tests/, wasm/tests/, go/*_test.go, go/cgo/*_test.go, python/tests/, docs/sverif/report.md.
+Resolve the numerical portion of F1 (D2.1 to D2.16, D3.2). No test is ignored. Add a column x to tests/sverif/generated/fresh_points.tsv from tools/sverif/fresh_points.py (formulas.x_value, gen_ccdeq.oracle(..., "x"), gen_wavelaw.x_value and gen_shellrefraction.vector_value), with "-" for a dropped or absent X and the reason in the crosswalk. Compare Rust with the admitted X values in fresh_f64 and fresh_f32. Add fresh points near each cancellation neighborhood that the spec names. No expected value may come from Rust or a binding.
+Files it may change: tools/sverif/fresh_points.py, tests/sverif/generated/fresh_points.tsv, tests/sverif.rs, docs/sverif/report.md.
 Limits: tests only.
 Pass when: tools/gate.sh exits 0 and its last line is GATE GREEN.
 CRITERIA:
-1. Given the fresh table, when each present binding suite runs, then its results match the O rows or the report names the reason.
-2. Given each reachable core error, when the binding suites run, then kind, status and first input name are checked.
-3. Given alternating success and failure calls, when the suites run, then results and details are replaced correctly.
+1. Given the regenerated fresh table, when tools/sverif/fresh_points.py runs twice, then the two tables are identical.
+2. Given each admitted X value, when fresh_f64 and fresh_f32 run, then Rust agrees with it to the row bound.
+3. Given the crosswalk in docs/sverif/report.md, when crosswalk_names_every_function_type_and_route runs, then each absent or dropped X has a reason.
 
-KEY_TAIL: SVERIF-FIX-R3-4-DOC-SEMANTIC-AUDIT
-TITLE: Audit units, ranges and order in documentation
+KEY_TAIL: SVERIF-FIX-R4-3-PROPERTY-MUTATION-AUDIT
+TITLE: Show that each property test detects a wrong result
 SIZE: m
 DEPENDS_ON: none
 TEXT:
-Resolve the documentation portion of F1 (D6.1, D6.2, D6.6) and the public-api part of D1.20. Check item by item that units, ranges, endpoints, validation order, NoValue outcomes and accuracy limits in the Rust and binding docs match spec/. List each gap by item in docs/sverif/report.md. Keep the check_fn_docs.py pass.
-Files it may change: docs/sverif/report.md, tests/doc_examples.rs, src/ documentation comments only.
+Resolve the D7.5 portion of F1. No test is ignored. For each test named for monotonicity, inverse closure, edge handling or stability in the module test files and tests/sverif.rs, show in tests/sverif.rs that its assertion fails for a deliberately wrong result in f64 and in f32, or run cargo-mutants on the function it covers and record the result. List each property test with its wrong result and outcome in docs/sverif/report.md.
+Files it may change: tests/sverif.rs, docs/sverif/report.md.
+Limits: tests only.
+Pass when: tools/gate.sh exits 0 and its last line is GATE GREEN.
+CRITERIA:
+1. Given each named property test, when the audit runs, then docs/sverif/report.md names a wrong result that the test fails for, in both precisions.
+2. Given a property test that does not fail for any wrong result, when the report is read, then it is named as a gap.
+3. Given the added checks, when `cargo test --offline --test sverif` runs, then every check takes less than 5 seconds.
+
+KEY_TAIL: SVERIF-FIX-R4-4-DOC-ORDER-AND-ACCURACY
+TITLE: State validation order and accuracy limits in docs
+SIZE: m
+DEPENDS_ON: none
+TEXT:
+Resolve gaps G1 and G3 of F1 (D6.2, D6.6). No test is ignored. Add to the doc comment of each of the 14 items of G1 the order in which the inputs are checked (the argument order, as tests/doc_examples.rs undocumented_order_functions_check_in_argument_order shows). Add to each `# Precision and provenance` section the declared accuracy limit (k eps times the condition scale, from the spec or fixture header) and the subnormal and near-NoValue behaviour. Gap G2 (langley_fit airmass sign against spec/extinction.yaml:17) is an owner decision and is not in this row.
+Files it may change: src/ documentation comments only, tests/doc_examples.rs, docs/sverif/report.md.
 Limits: documentation and documentation tests only.
 Pass when: tools/gate.sh exits 0 and its last line is GATE GREEN.
 CRITERIA:
-1. Given each public function, when the audit runs, then each documented unit, range and error order matches its spec file.
-2. Given a gap, when the report is read, then the gap is named by item with the spec line.
+1. Given each of the 14 items of G1, when its doc comment is read, then it states the order of input validation.
+2. Given each public function, when tests/doc_examples.rs runs, then its `# Precision and provenance` section states an accuracy limit.
 3. Given tools/lint/check_fn_docs.py, when it runs, then it passes.
+4. Given src/, when it is compared with the base, then only documentation comment lines are changed.
