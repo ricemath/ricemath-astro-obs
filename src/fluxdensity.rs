@@ -49,13 +49,8 @@ use crate::float::Float;
 /// Zero or negative measured flux has no magnitude.
 ///
 /// # Precision and provenance
-///
-/// Evaluation: every operation runs in the caller's type `T`; no coefficient is held in `f64`,
-/// so for `f32` the whole evaluation is in `f32` and each step is `f32`-rounded.
-/// The bounds of the module doc apply per type (`Float::EPSILON` of `T`).
-///
+/// Evaluation: all steps run in `T`, no `f64` coefficient; for `f32` each step is `f32`-rounded.
 /// Provenance: The AB zero point 48.60 follows Oke and Gunn (1983) as a usual source; that text was not read and no page, equation or DOI is cited. The formula is written from the definition in the module doc.
-///
 /// # Errors
 ///
 /// [`Error::InvalidInput`] `"flux_density"` when `flux_density` is not finite or not greater
@@ -94,13 +89,8 @@ pub fn ab_magnitude<T: Float>(flux_density: T) -> Result<T, Error> {
 /// Very bright sources can overflow; very faint sources can underflow to zero.
 ///
 /// # Precision and provenance
-///
-/// Evaluation: every operation runs in the caller's type `T`; no coefficient is held in `f64`,
-/// so for `f32` the whole evaluation is in `f32` and each step is `f32`-rounded.
-/// The bounds of the module doc apply per type (`Float::EPSILON` of `T`).
-///
+/// Evaluation: all steps run in `T`, no `f64` coefficient; for `f32` each step is `f32`-rounded.
 /// Provenance: The AB zero point 48.60 follows Oke and Gunn (1983) as a usual source; that text was not read and no page, equation or DOI is cited. The formula is written from the definition in the module doc.
-///
 /// # Errors
 ///
 /// [`Error::InvalidInput`] `"magnitude"` when `magnitude` is not finite; [`Error::NoValue`]
@@ -140,13 +130,8 @@ pub fn flux_density_from_ab<T: Float>(magnitude: T) -> Result<T, Error> {
 /// Zero or negative measured flux has no magnitude.
 ///
 /// # Precision and provenance
-///
-/// Evaluation: every operation runs in the caller's type `T`; no coefficient is held in `f64`,
-/// so for `f32` the whole evaluation is in `f32` and each step is `f32`-rounded.
-/// The bounds of the module doc apply per type (`Float::EPSILON` of `T`).
-///
+/// Evaluation: all steps run in `T`, no `f64` coefficient; for `f32` each step is `f32`-rounded.
 /// Provenance: The AB zero point 48.60 follows Oke and Gunn (1983) as a usual source; that text was not read and no page, equation or DOI is cited. The formula is written from the definition in the module doc.
-///
 /// # Errors
 ///
 /// [`Error::InvalidInput`] `"flux_density"` when `flux_density` is not finite or not greater
@@ -187,13 +172,8 @@ pub fn st_magnitude<T: Float>(flux_density: T) -> Result<T, Error> {
 /// Very bright sources can overflow; very faint sources can underflow to zero.
 ///
 /// # Precision and provenance
-///
-/// Evaluation: every operation runs in the caller's type `T`; no coefficient is held in `f64`,
-/// so for `f32` the whole evaluation is in `f32` and each step is `f32`-rounded.
-/// The bounds of the module doc apply per type (`Float::EPSILON` of `T`).
-///
+/// Evaluation: all steps run in `T`, no `f64` coefficient; for `f32` each step is `f32`-rounded.
 /// Provenance: The AB zero point 48.60 follows Oke and Gunn (1983) as a usual source; that text was not read and no page, equation or DOI is cited. The formula is written from the definition in the module doc.
-///
 /// # Errors
 ///
 /// [`Error::InvalidInput`] `"magnitude"` when `magnitude` is not finite; [`Error::NoValue`]
@@ -237,13 +217,8 @@ pub fn flux_density_from_st<T: Float>(magnitude: T) -> Result<T, Error> {
 /// Do not pass nanometres as angstrom. Negative flux can be converted but has no AB magnitude.
 ///
 /// # Precision and provenance
-///
-/// Evaluation: every operation runs in the caller's type `T`; no coefficient is held in `f64`,
-/// so for `f32` the whole evaluation is in `f32` and each step is `f32`-rounded.
-/// The bounds of the module doc apply per type (`Float::EPSILON` of `T`).
-///
+/// Evaluation: all steps run in `T`, no `f64` coefficient; for `f32` each step is `f32`-rounded.
 /// Provenance: The AB zero point 48.60 follows Oke and Gunn (1983) as a usual source; that text was not read and no page, equation or DOI is cited. The formula is written from the definition in the module doc.
-///
 /// # Errors
 ///
 /// [`Error::InvalidInput`] `"flux_density"` or `"wavelength"` when an input is outside its
@@ -287,13 +262,8 @@ pub fn flux_nu_from_lambda<T: Float>(flux_density: T, wavelength: T) -> Result<T
 /// Do not pass nanometres as angstrom. Negative flux can be converted but has no ST magnitude.
 ///
 /// # Precision and provenance
-///
-/// Evaluation: every operation runs in the caller's type `T`; no coefficient is held in `f64`,
-/// so for `f32` the whole evaluation is in `f32` and each step is `f32`-rounded.
-/// The bounds of the module doc apply per type (`Float::EPSILON` of `T`).
-///
+/// Evaluation: all steps run in `T`, no `f64` coefficient; for `f32` each step is `f32`-rounded.
 /// Provenance: The AB zero point 48.60 follows Oke and Gunn (1983) as a usual source; that text was not read and no page, equation or DOI is cited. The formula is written from the definition in the module doc.
-///
 /// # Errors
 ///
 /// [`Error::InvalidInput`] `"flux_density"` or `"wavelength"` when an input is outside its

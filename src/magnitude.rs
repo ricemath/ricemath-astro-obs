@@ -54,13 +54,8 @@ use crate::float::Float;
 /// when `F1` is the brighter source, or passing a magnitude instead of a ratio.
 ///
 /// # Precision and provenance
-///
-/// Evaluation: every operation runs in the caller's type `T`; no coefficient is held in `f64`,
-/// so for `f32` the whole evaluation is in `f32` and each step is `f32`-rounded.
-/// The bounds of the module doc apply per type (`Float::EPSILON` of `T`).
-///
+/// Evaluation: all steps run in `T`, no `f64` coefficient; for `f32` each step is `f32`-rounded.
 /// Provenance: No source text was read for this item (see `PROVENANCE.md`): it is written from the mathematics in the spec and cites no page, equation or DOI.
-///
 /// # Errors
 ///
 /// Returns [`Error::InvalidInput`] for an invalid `ratio`, or [`Error::NoValue`]
@@ -94,13 +89,8 @@ pub fn magnitude_from_flux_ratio<T: Float>(ratio: T) -> Result<T, Error> {
 /// For a rate from a zero point, use [`count_rate`].
 ///
 /// # Precision and provenance
-///
-/// Evaluation: every operation runs in the caller's type `T`; no coefficient is held in `f64`,
-/// so for `f32` the whole evaluation is in `f32` and each step is `f32`-rounded.
-/// The bounds of the module doc apply per type (`Float::EPSILON` of `T`).
-///
+/// Evaluation: all steps run in `T`, no `f64` coefficient; for `f32` each step is `f32`-rounded.
 /// Provenance: No source text was read for this item (see `PROVENANCE.md`): it is written from the mathematics in the spec and cites no page, equation or DOI.
-///
 /// # Errors
 ///
 /// Returns [`Error::InvalidInput`] for a nonfinite `magnitude_difference`, or
@@ -135,13 +125,8 @@ pub fn flux_ratio_from_magnitude<T: Float>(magnitude_difference: T) -> Result<T,
 /// For the ratio of the two fluxes, use [`flux_ratio_from_magnitude`].
 ///
 /// # Precision and provenance
-///
-/// Evaluation: every operation runs in the caller's type `T`; no coefficient is held in `f64`,
-/// so for `f32` the whole evaluation is in `f32` and each step is `f32`-rounded.
-/// The bounds of the module doc apply per type (`Float::EPSILON` of `T`).
-///
+/// Evaluation: all steps run in `T`, no `f64` coefficient; for `f32` each step is `f32`-rounded.
 /// Provenance: No source text was read for this item (see `PROVENANCE.md`): it is written from the mathematics in the spec and cites no page, equation or DOI.
-///
 /// # Errors
 ///
 /// Returns [`Error::InvalidInput`] for a nonfinite `magnitude_1` or `magnitude_2`,
@@ -180,13 +165,8 @@ pub fn magnitude_sum<T: Float>(magnitude_1: T, magnitude_2: T) -> Result<T, Erro
 /// want `M`, use [`absolute_magnitude`].
 ///
 /// # Precision and provenance
-///
-/// Evaluation: every operation runs in the caller's type `T`; no coefficient is held in `f64`,
-/// so for `f32` the whole evaluation is in `f32` and each step is `f32`-rounded.
-/// The bounds of the module doc apply per type (`Float::EPSILON` of `T`).
-///
+/// Evaluation: all steps run in `T`, no `f64` coefficient; for `f32` each step is `f32`-rounded.
 /// Provenance: No source text was read for this item (see `PROVENANCE.md`): it is written from the mathematics in the spec and cites no page, equation or DOI.
-///
 /// # Errors
 ///
 /// Returns [`Error::InvalidInput`] for an invalid `distance_pc`, or
@@ -220,13 +200,8 @@ pub fn distance_modulus<T: Float>(distance_pc: T) -> Result<T, Error> {
 /// extinction in the modulus, which this function does not remove.
 ///
 /// # Precision and provenance
-///
-/// Evaluation: every operation runs in the caller's type `T`; no coefficient is held in `f64`,
-/// so for `f32` the whole evaluation is in `f32` and each step is `f32`-rounded.
-/// The bounds of the module doc apply per type (`Float::EPSILON` of `T`).
-///
+/// Evaluation: all steps run in `T`, no `f64` coefficient; for `f32` each step is `f32`-rounded.
 /// Provenance: No source text was read for this item (see `PROVENANCE.md`): it is written from the mathematics in the spec and cites no page, equation or DOI.
-///
 /// # Errors
 ///
 /// Returns [`Error::InvalidInput`] for a nonfinite `modulus`, or
@@ -262,13 +237,8 @@ pub fn distance_from_modulus<T: Float>(modulus: T) -> Result<T, Error> {
 /// Common mistake: a distance in light years or kiloparsecs.
 ///
 /// # Precision and provenance
-///
-/// Evaluation: every operation runs in the caller's type `T`; no coefficient is held in `f64`,
-/// so for `f32` the whole evaluation is in `f32` and each step is `f32`-rounded.
-/// The bounds of the module doc apply per type (`Float::EPSILON` of `T`).
-///
+/// Evaluation: all steps run in `T`, no `f64` coefficient; for `f32` each step is `f32`-rounded.
 /// Provenance: No source text was read for this item (see `PROVENANCE.md`): it is written from the mathematics in the spec and cites no page, equation or DOI.
-///
 /// # Errors
 ///
 /// Returns [`Error::InvalidInput`] for an invalid argument, checked in signature
@@ -304,13 +274,8 @@ pub fn absolute_magnitude<T: Float>(magnitude: T, distance_pc: T) -> Result<T, E
 /// passing the pixel side instead of its area. For a rate, then use [`count_rate`].
 ///
 /// # Precision and provenance
-///
-/// Evaluation: every operation runs in the caller's type `T`; no coefficient is held in `f64`,
-/// so for `f32` the whole evaluation is in `f32` and each step is `f32`-rounded.
-/// The bounds of the module doc apply per type (`Float::EPSILON` of `T`).
-///
+/// Evaluation: all steps run in `T`, no `f64` coefficient; for `f32` each step is `f32`-rounded.
 /// Provenance: No source text was read for this item (see `PROVENANCE.md`): it is written from the mathematics in the spec and cites no page, equation or DOI.
-///
 /// # Errors
 ///
 /// Returns [`Error::InvalidInput`] for an invalid argument, checked in signature
@@ -346,13 +311,8 @@ pub fn magnitude_per_pixel<T: Float>(surface_brightness: T, pixel_area: T) -> Re
 /// Common mistake: swapping the two arguments, which gives the reciprocal.
 ///
 /// # Precision and provenance
-///
-/// Evaluation: every operation runs in the caller's type `T`; no coefficient is held in `f64`,
-/// so for `f32` the whole evaluation is in `f32` and each step is `f32`-rounded.
-/// The bounds of the module doc apply per type (`Float::EPSILON` of `T`).
-///
+/// Evaluation: all steps run in `T`, no `f64` coefficient; for `f32` each step is `f32`-rounded.
 /// Provenance: No source text was read for this item (see `PROVENANCE.md`): it is written from the mathematics in the spec and cites no page, equation or DOI.
-///
 /// # Errors
 ///
 /// Returns [`Error::InvalidInput`] for a nonfinite argument, checked in signature
@@ -381,13 +341,8 @@ pub fn count_rate<T: Float>(magnitude: T, zero_point: T) -> Result<T, Error> {
 /// # Usage
 /// Use finite magnitudes of unresolved sources. Relative fluxes and `ln_1p` avoid overflow.
 /// # Precision and provenance
-///
-/// Evaluation: every operation runs in the caller's type `T`; no coefficient is held in `f64`,
-/// so for `f32` the whole evaluation is in `f32` and each step is `f32`-rounded.
-/// The bounds of the module doc apply per type (`Float::EPSILON` of `T`).
-///
+/// Evaluation: all steps run in `T`, no `f64` coefficient; for `f32` each step is `f32`-rounded.
 /// Provenance: No source text was read for this item (see `PROVENANCE.md`): it is written from the mathematics in the spec and cites no page, equation or DOI.
-///
 /// # Errors
 /// Returns [`Error::InvalidInput`] named `magnitudes` for an empty slice or any
 /// nonfinite element, or [`Error::NoValue`] if the result is not finite.
@@ -425,13 +380,8 @@ pub fn magnitude_total<T: Float>(magnitudes: &[T]) -> Result<T, Error> {
 /// # Usage
 /// Use pixel magnitude and area in square arcseconds to get magnitudes per square arcsecond.
 /// # Precision and provenance
-///
-/// Evaluation: every operation runs in the caller's type `T`; no coefficient is held in `f64`,
-/// so for `f32` the whole evaluation is in `f32` and each step is `f32`-rounded.
-/// The bounds of the module doc apply per type (`Float::EPSILON` of `T`).
-///
+/// Evaluation: all steps run in `T`, no `f64` coefficient; for `f32` each step is `f32`-rounded.
 /// Provenance: No source text was read for this item (see `PROVENANCE.md`): it is written from the mathematics in the spec and cites no page, equation or DOI.
-///
 /// # Errors
 /// Returns [`Error::InvalidInput`] for a nonfinite `magnitude` or a nonpositive or
 /// nonfinite `pixel_area`, checked in that order, or [`Error::NoValue`] for overflow.
@@ -452,13 +402,8 @@ pub fn surface_brightness<T: Float>(magnitude: T, pixel_area: T) -> Result<T, Er
 /// # Usage
 /// Use an absolute magnitude and a distance in parsecs. No extinction is included.
 /// # Precision and provenance
-///
-/// Evaluation: every operation runs in the caller's type `T`; no coefficient is held in `f64`,
-/// so for `f32` the whole evaluation is in `f32` and each step is `f32`-rounded.
-/// The bounds of the module doc apply per type (`Float::EPSILON` of `T`).
-///
+/// Evaluation: all steps run in `T`, no `f64` coefficient; for `f32` each step is `f32`-rounded.
 /// Provenance: No source text was read for this item (see `PROVENANCE.md`): it is written from the mathematics in the spec and cites no page, equation or DOI.
-///
 /// # Errors
 /// Returns [`Error::InvalidInput`] for a nonfinite `absolute` or a nonpositive or
 /// nonfinite `distance_pc`, checked in that order, or [`Error::NoValue`] for overflow.
@@ -478,13 +423,8 @@ pub fn apparent_magnitude<T: Float>(absolute: T, distance_pc: T) -> Result<T, Er
 /// # Usage
 /// Use a finite positive SNR. This high-SNR approximation omits asymmetric low-SNR errors.
 /// # Precision and provenance
-///
-/// Evaluation: every operation runs in the caller's type `T`; no coefficient is held in `f64`,
-/// so for `f32` the whole evaluation is in `f32` and each step is `f32`-rounded.
-/// The bounds of the module doc apply per type (`Float::EPSILON` of `T`).
-///
+/// Evaluation: all steps run in `T`, no `f64` coefficient; for `f32` each step is `f32`-rounded.
 /// Provenance: No source text was read for this item (see `PROVENANCE.md`): it is written from the mathematics in the spec and cites no page, equation or DOI.
-///
 /// # Errors
 /// Returns [`Error::InvalidInput`] for a nonfinite or nonpositive `snr`, or
 /// [`Error::NoValue`] if the result overflows.
