@@ -253,6 +253,142 @@ fn boundary_neighbors() {
     assert!(obs::airmass_plane_parallel(-f64::MIN_POSITIVE).is_err());
 }
 
+/// Lane conversion helper: exact literal in, lane value out; avoids trivial casts.
+trait Lane: Float {
+    fn k(v: f64) -> Self;
+    fn f(self) -> f64 {
+        self.to_f64()
+    }
+}
+impl Lane for f64 {
+    fn k(v: f64) -> f64 {
+        v
+    }
+}
+impl Lane for f32 {
+    fn k(v: f64) -> f32 {
+        // Decimal text of the f64 value, rounded to nearest f32; no cast needed.
+        format!("{v:e}").parse().unwrap()
+    }
+}
+macro_rules! lane_tests {
+    ($($t:ident),*) => {$(
+        mod $t {
+            use super::*;
+            fn invalid_first<V: core::fmt::Debug>(r: Result<V, Error>) -> &'static str {
+                invalid_name(r)
+            }
+            #[test]
+            fn special_values_and_neighbors() {
+                let down = |x: $t| <$t>::from_bits(x.to_bits() - 1);
+                let up = |x: $t| <$t>::from_bits(x.to_bits() + 1);
+                // transmission: both inputs, each special class; the first bad argument is named first.
+                for bad in [-1.0, -<$t>::MIN_POSITIVE, <$t>::NAN, <$t>::INFINITY, <$t>::NEG_INFINITY] {
+                    assert_eq!(invalid_first(obs::transmission(bad, 1.0)), "optical_depth");
+                    assert_eq!(invalid_first(obs::transmission(bad, bad)), "optical_depth");
+                    assert_eq!(invalid_first(obs::transmission(1.0, bad)), "airmass");
+                }
+                assert_eq!(obs::transmission(<$t as Lane>::k(0.0), 0.0), Ok(1.0));
+                assert_eq!(obs::transmission(-<$t as Lane>::k(0.0), 3.0), Ok(1.0));
+                assert_eq!(obs::transmission(<$t as Lane>::k(2.0), 0.0), Ok(1.0));
+                assert!(obs::transmission(<$t>::MIN_POSITIVE, 1.0).is_ok());
+                assert!(obs::transmission(up(0.0), 1.0).is_ok());
+                // flux ratio: zero, negative, NaN, infinity rejected; smallest positive and neighbors of 1 accepted.
+                for bad in [0.0, -0.0, -1.0, <$t>::NAN, <$t>::NEG_INFINITY, -<$t>::MIN_POSITIVE] {
+                    assert_eq!(invalid_first(obs::magnitude_from_flux_ratio(bad)), "ratio");
+                }
+                assert!(obs::magnitude_from_flux_ratio(<$t>::MIN_POSITIVE).is_ok());
+                assert!(obs::magnitude_from_flux_ratio(up(0.0)).is_ok());
+                assert_eq!(obs::magnitude_from_flux_ratio(<$t as Lane>::k(1.0)), Ok(0.0));
+                assert!(obs::magnitude_from_flux_ratio(down(1.0)).unwrap() > 0.0);
+                assert!(obs::magnitude_from_flux_ratio(up(1.0)).unwrap() < 0.0);
+                // conversions: either sign accepted, non-finite rejected with the argument name.
+                for bad in [<$t>::NAN, <$t>::INFINITY, <$t>::NEG_INFINITY] {
+                    assert_eq!(invalid_first(obs::extinction_from_optical_depth(bad)), "optical_depth");
+                    assert_eq!(invalid_first(obs::optical_depth_from_extinction(bad)), "coefficient");
+                    assert_eq!(invalid_first(obs::flux_ratio_from_magnitude(bad)), "magnitude_difference");
+                }
+                assert_eq!(obs::extinction_from_optical_depth(<$t as Lane>::k(0.0)), Ok(0.0));
+                assert!(obs::extinction_from_optical_depth(-<$t as Lane>::k(1.0)).unwrap() < 0.0);
+                assert!(obs::optical_depth_from_extinction(-<$t as Lane>::k(1.0)).unwrap() < 0.0);
+                assert_eq!(obs::flux_ratio_from_magnitude(<$t as Lane>::k(0.0)), Ok(1.0));
+                // horizon: adjacent values around pi/2 and zero.
+                let edge = <$t as Lane>::k(core::f64::consts::FRAC_PI_2);
+                assert!(obs::airmass_plane_parallel(down(edge)).is_ok());
+                assert_eq!(invalid_first(obs::airmass_plane_parallel(edge)), "zenith");
+                assert_eq!(invalid_first(obs::airmass_plane_parallel(up(edge))), "zenith");
+                assert_eq!(invalid_first(obs::airmass_plane_parallel(<$t>::NAN)), "zenith");
+                assert_eq!(invalid_first(obs::airmass_plane_parallel(-<$t>::MIN_POSITIVE)), "zenith");
+                assert!(obs::airmass_plane_parallel(<$t as Lane>::k(0.0)).is_ok());
+                // plate scale: zero, negative and non-finite focal length.
+                for bad in [0.0, -<$t>::MIN_POSITIVE, <$t>::NAN, <$t>::NEG_INFINITY] {
+                    assert_eq!(invalid_first(obs::plate_scale(bad)), "focal_length");
+                }
+            }
+            #[test]
+            fn transmission_monotone_and_bounded() {
+                let grid: [$t; 7] = [0.0, 1e-6, 0.01, 0.3, 1.0, 2.5, 20.0];
+                let tol = 8.0 * <$t>::EPSILON;
+                for &tau in &grid {
+                    for &x in &grid {
+                        let t = obs::transmission(tau, x).unwrap();
+                        assert!((0.0..=1.0).contains(&t), "range {tau} {x}");
+                        // independent relation: magnitude change 2.5 log10(e) tau X equals -2.5 log10(T).
+                        let exact = (-tau.f() * x.f()).exp();
+                        assert!((t.f() - exact).abs() <= tol.f() * exact.max(1e-30) + 1e-30 + <$t>::MIN_POSITIVE.f());
+                        for &d in &grid {
+                            // nonincreasing in each variable
+                            assert!(obs::transmission(tau + d, x).unwrap() <= t, "tau {tau} {x} {d}");
+                            assert!(obs::transmission(tau, x + d).unwrap() <= t, "airmass {tau} {x} {d}");
+                        }
+                    }
+                }
+                // deliberate incorrect results fail the checks used above.
+                let t = obs::transmission(<$t as Lane>::k(1.0), 1.0).unwrap();
+                // a reversed (increasing) ordering predicate must fail on the real results.
+                assert!(t >= obs::transmission(<$t as Lane>::k(1.0), 2.0).unwrap());
+                assert!(t < obs::transmission(<$t as Lane>::k(1.0), 0.5).unwrap());
+                assert!(((t * <$t as Lane>::k(1.01)).f() - (-1.0f64).exp()).abs() > tol.f());
+            }
+            #[test]
+            fn noisy_regression_normal_equations() {
+                // Deterministic noisy data (fixed small perturbations; not oracle fixtures).
+                let xs: Vec<$t> = (0..12).map(|i| <$t as Lane>::k(1.0 + 0.37 * f64::from(i) + 0.05 * f64::from(i * 7 % 5))).collect();
+                let noise: [$t; 12] = [0.013, -0.021, 0.008, 0.034, -0.017, 0.002, -0.029, 0.021, -0.006, 0.015, -0.011, -0.009];
+                let ys: Vec<$t> = xs.iter().zip(noise).map(|(x, n)| 0.21 * x + 14.5 + n).collect();
+                let check = |xs: &[$t], ys: &[$t]| {
+                    let f = obs::langley_fit(xs, ys).unwrap();
+                    let r: Vec<f64> = xs.iter().zip(ys).map(|(&x, &y)| y.f() - (f.intercept.f() + f.slope.f() * x.f())).collect();
+                    let s0: f64 = r.iter().sum();
+                    let s1: f64 = r.iter().zip(xs).map(|(r, &x)| r * x.f()).sum();
+                    let scale: f64 = ys.iter().map(|y| y.f().abs()).sum::<f64>() * xs.iter().map(|x| x.f().abs()).fold(1.0, f64::max);
+                    let bound = 64.0 * <$t>::EPSILON.f() * scale;
+                    (s0.abs(), s1.abs(), bound, f)
+                };
+                let (s0, s1, bound, f) = check(&xs, &ys);
+                assert!(s0 <= bound && s1 <= bound, "normal equations {s0:e} {s1:e} {bound:e}");
+                // the checker rejects a deliberately wrong fit: perturbed slope breaks sum(r x) = 0.
+                let wrong: Vec<f64> = xs.iter().zip(&ys).map(|(&x, &y)| y.f() - (f.intercept.f() + (f.slope.f() + 0.01) * x.f())).collect();
+                let w1: f64 = wrong.iter().zip(&xs).map(|(r, &x)| r * x.f()).sum();
+                assert!(w1.abs() > bound, "wrong fit not detected");
+                // permutation invariance within the same bound.
+                let mut idx: Vec<usize> = (0..12).collect();
+                idx.reverse();
+                idx.swap(2, 9);
+                idx.swap(0, 5);
+                let px: Vec<$t> = idx.iter().map(|&i| xs[i]).collect();
+                let py: Vec<$t> = idx.iter().map(|&i| ys[i]).collect();
+                let (p0, p1, pb, pf) = check(&px, &py);
+                assert!(p0 <= pb && p1 <= pb);
+                let tol = 64.0 * <$t>::EPSILON.f() * 100.0;
+                assert!((pf.slope.f() - f.slope.f()).abs() <= tol, "slope permutation");
+                assert!((pf.intercept.f() - f.intercept.f()).abs() <= tol * 10.0, "intercept permutation");
+            }
+        }
+    )*};
+}
+lane_tests!(f64, f32);
+
 #[test]
 fn transmission_and_regression_properties() {
     // Independent identities: T(a+b, X) = T(a, X) T(b, X); T(tau, X) = exp(-tau X).
