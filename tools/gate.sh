@@ -260,7 +260,9 @@ for tool in gofumpt goimports; do
 done
 step "Go: staticcheck and golangci-lint"
 (cd go && XDG_CACHE_HOME="$GATE_XDG_CACHE_HOME" staticcheck ./...)
-(cd go && XDG_CACHE_HOME="$GATE_XDG_CACHE_HOME" golangci-lint run ./...)
+# Gates in other worktrees can run at the same time; each has its own cache, so the global lock only causes
+# "parallel golangci-lint is running" failures. The lint checks are unchanged.
+(cd go && XDG_CACHE_HOME="$GATE_XDG_CACHE_HOME" golangci-lint run --allow-parallel-runners ./...)
 step "Go: tests with the race detector, benchmarks once"
 (cd go && CGO_ENABLED=1 go test -race -count=1 ./... && CGO_ENABLED=1 go test -run '^$' -bench . -benchtime 1x ./...)
 step "Go: cross builds linux/arm64 darwin/arm64 windows/amd64 js/wasm, big-endian linux/s390x"

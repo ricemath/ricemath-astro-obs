@@ -434,10 +434,163 @@ macro_rules! lane_tests {
                 assert!((pf.slope.f() - f.slope.f()).abs() <= tol, "slope permutation");
                 assert!((pf.intercept.f() - f.intercept.f()).abs() <= tol * 10.0, "intercept permutation");
             }
+            /// Outcome class of a result: `ok`, `invalid:<first argument name>` or `no_value`.
+            fn kind<V>(r: &Result<V, Error>) -> String {
+                match r {
+                    Ok(_) => "ok".into(),
+                    Err(Error::InvalidInput { name, .. }) => format!("invalid:{name}"),
+                    Err(Error::NoValue { .. }) => "no_value".into(),
+                    Err(e) => format!("other:{e}"),
+                }
+            }
+            fn bits(r: Result<$t, Error>) -> <$t as FloatBits>::B {
+                r.unwrap().to_bits()
+            }
+            #[test]
+            fn subnormal_and_overflow_outcomes() {
+                let tiny = <$t>::from_bits(1);
+                let top_sub = <$t>::from_bits(<$t>::MIN_POSITIVE.to_bits() - 1);
+                let max = <$t>::MAX;
+                let half = <$t>::MAX / 2.0;
+                let zero: $t = 0.0;
+                let one: $t = 1.0;
+                let is_sub = |v: $t| v > 0.0 && v < <$t>::MIN_POSITIVE;
+                // transmission: subnormal inputs give exactly 1, overflowing products give exactly +0.
+                for v in [tiny, top_sub] {
+                    assert_eq!(bits(obs::transmission(v, 1.0)), one.to_bits());
+                    assert_eq!(bits(obs::transmission(1.0, v)), one.to_bits());
+                    assert_eq!(bits(obs::transmission(v, v)), one.to_bits());
+                    assert_eq!(kind(&obs::transmission(-v, 1.0)), "invalid:optical_depth");
+                    assert_eq!(kind(&obs::transmission(1.0, -v)), "invalid:airmass");
+                    assert_eq!(kind(&obs::transmission(-v, -v)), "invalid:optical_depth");
+                }
+                for v in [max, half] {
+                    assert_eq!(bits(obs::transmission(v, 1.0)), zero.to_bits());
+                    assert_eq!(bits(obs::transmission(1.0, v)), zero.to_bits());
+                    assert_eq!(bits(obs::transmission(v, v)), zero.to_bits());
+                    assert_eq!(kind(&obs::transmission(-v, v)), "invalid:optical_depth");
+                }
+                // gradual underflow: tau X = -ln(MIN_POSITIVE) + 2 gives a subnormal close to exp(-tau X).
+                let tau = <$t as Lane>::k(-<$t>::MIN_POSITIVE.f().ln() + 2.0);
+                let t = obs::transmission(tau, 1.0).unwrap();
+                let exact = (-tau.f()).exp();
+                assert!(is_sub(t), "subnormal transmission {t:e}");
+                assert!((t.f() - exact).abs() <= 8.0 * <$t>::EPSILON.f() * exact + 2.0 * tiny.f(), "{t:e} {exact:e}");
+                // magnitude_from_flux_ratio: subnormal and maximal ratios are finite; -2.5 log10(r).
+                for v in [tiny, top_sub, half, max] {
+                    let m = obs::magnitude_from_flux_ratio(v).unwrap();
+                    let e = -2.5 * v.f().log10();
+                    assert!((m.f() - e).abs() <= 8.0 * <$t>::EPSILON.f() * e.abs(), "mfr {v:e} {m:e} {e:e}");
+                    assert_eq!(kind(&obs::magnitude_from_flux_ratio(-v)), "invalid:ratio");
+                }
+                // flux_ratio_from_magnitude: subnormal gives 1, +MAX underflows to +0, -MAX overflows (NoValue).
+                for v in [tiny, top_sub, -tiny, -top_sub] {
+                    assert_eq!(bits(obs::flux_ratio_from_magnitude(v)), one.to_bits());
+                }
+                for v in [max, half] {
+                    assert_eq!(bits(obs::flux_ratio_from_magnitude(v)), zero.to_bits());
+                    assert_eq!(kind(&obs::flux_ratio_from_magnitude(-v)), "no_value");
+                }
+                let m = <$t as Lane>::k(-2.5 * <$t>::MIN_POSITIVE.f().log10() + 5.0);
+                let r = obs::flux_ratio_from_magnitude(m).unwrap();
+                assert!(is_sub(r), "subnormal ratio {r:e}");
+                // extinction_from_optical_depth: 1.0857 * tiny rounds to tiny; MAX overflows, MAX/2 does not.
+                assert_eq!(bits(obs::extinction_from_optical_depth(tiny)), tiny.to_bits());
+                assert_eq!(bits(obs::extinction_from_optical_depth(-tiny)), (-tiny).to_bits());
+                assert!(obs::extinction_from_optical_depth(top_sub).unwrap() >= <$t>::MIN_POSITIVE);
+                assert_eq!(kind(&obs::extinction_from_optical_depth(max)), "no_value");
+                assert_eq!(kind(&obs::extinction_from_optical_depth(-max)), "no_value");
+                assert!(obs::extinction_from_optical_depth(half).unwrap().is_finite());
+                // optical_depth_from_extinction: factor 0.921 < 1, so no overflow; tiny maps to tiny.
+                assert_eq!(bits(obs::optical_depth_from_extinction(tiny)), tiny.to_bits());
+                assert!(is_sub(obs::optical_depth_from_extinction(top_sub).unwrap()));
+                for v in [max, -max] {
+                    let d = obs::optical_depth_from_extinction(v).unwrap();
+                    assert!(d.is_finite() && d.signum() == v.signum() && d.abs() < max);
+                }
+                // plate_scale: 1/tiny overflows (NoValue), 1/MAX is subnormal, negatives name focal_length.
+                assert_eq!(kind(&obs::plate_scale(tiny)), "no_value");
+                assert!(obs::plate_scale(top_sub).unwrap().is_finite());
+                assert!(is_sub(obs::plate_scale(max).unwrap()));
+                assert_eq!(kind(&obs::plate_scale(-tiny)), "invalid:focal_length");
+                // the classifier detects deliberate wrong outcomes.
+                assert_ne!(kind(&obs::plate_scale(tiny)), "ok");
+                assert_ne!(kind(&obs::extinction_from_optical_depth(max)), "invalid:optical_depth");
+                assert_ne!(kind(&obs::transmission(-tiny, -tiny)), "invalid:airmass");
+                assert_ne!(bits(obs::transmission(max, 1.0)), tiny.to_bits());
+                assert!(!is_sub(obs::transmission(tiny, 1.0).unwrap()));
+            }
+            /// True when f is nonincreasing in airmass at every sampled (tau, X, X + d).
+            fn nonincreasing_in_airmass(f: impl Fn($t, $t) -> $t) -> bool {
+                let mut rng = Lcg(0x5eed_0001);
+                (0..2000).all(|_| {
+                    let tau = <$t as Lane>::k(5.0 * rng.u01() * rng.u01());
+                    let x = <$t as Lane>::k(1.0 + 39.0 * rng.u01());
+                    let x2 = <$t as Lane>::k(x.f() + 3.0 * rng.u01() * rng.u01());
+                    f(tau, x2) <= f(tau, x)
+                })
+            }
+            #[test]
+            fn transmission_monotone_in_airmass_random_sweep() {
+                assert!(nonincreasing_in_airmass(|tau, x| obs::transmission(tau, x).unwrap()));
+                // deliberate wrong result: exp(+tau X) increases with airmass and must fail.
+                assert!(!nonincreasing_in_airmass(|tau, x| obs::transmission(tau, x).unwrap().recip()));
+            }
+            /// Both residual normal equations of a fit within a condition-scaled bound.
+            fn normal_equations_hold(xs: &[$t], ys: &[$t], slope: f64, intercept: f64) -> bool {
+                let n = f64::from(u32::try_from(xs.len()).unwrap());
+                let x: Vec<f64> = xs.iter().map(|v| v.f()).collect();
+                let mean = x.iter().sum::<f64>() / n;
+                let kappa = x.iter().map(|v| v * v).sum::<f64>() / x.iter().map(|v| (v - mean) * (v - mean)).sum::<f64>();
+                let xmax = x.iter().fold(1.0, |a: f64, v| a.max(v.abs()));
+                let scale: f64 = x.iter().zip(ys).map(|(xi, y)| y.f().abs() + intercept.abs() + (slope * xi).abs()).sum::<f64>() * xmax;
+                let bound = 8.0 * <$t>::EPSILON.f() * kappa * scale;
+                let r: Vec<f64> = x.iter().zip(ys).map(|(xi, y)| y.f() - (intercept + slope * xi)).collect();
+                let s0: f64 = r.iter().sum();
+                let s1: f64 = r.iter().zip(&x).map(|(r, xi)| r * xi).sum();
+                s0.abs() <= bound && s1.abs() <= bound
+            }
+            #[test]
+            fn noisy_regression_random_sweep() {
+                let mut rng = Lcg(0x5eed_0002);
+                for trial in 0..200 {
+                    let n = 6 + (trial % 15);
+                    let range = 1.0 + 4.0 * rng.u01();
+                    let (b, a) = (0.05 + 0.55 * rng.u01(), 10.0 + 10.0 * rng.u01());
+                    let xs: Vec<$t> = (0..n).map(|_| <$t as Lane>::k(1.0 + range * rng.u01())).collect();
+                    let ys: Vec<$t> = xs.iter().map(|x| <$t as Lane>::k(b * x.f() + a + 0.1 * (rng.u01() - 0.5))).collect();
+                    let f = obs::langley_fit(&xs, &ys).unwrap();
+                    assert!(normal_equations_hold(&xs, &ys, f.slope.f(), f.intercept.f()), "trial {trial}");
+                    // deliberate wrong slope: the same check must reject it.
+                    assert!(!normal_equations_hold(&xs, &ys, f.slope.f() + 0.1, f.intercept.f()), "wrong slope accepted, trial {trial}");
+                }
+            }
         }
     )*};
 }
 lane_tests!(f64, f32);
+
+/// Raw bit type of each lane, for exact comparisons.
+trait FloatBits {
+    type B: core::fmt::Debug + PartialEq;
+}
+impl FloatBits for f64 {
+    type B = u64;
+}
+impl FloatBits for f32 {
+    type B = u32;
+}
+/// Fixed-seed linear congruential generator (Knuth MMIX constants) for reproducible sweeps.
+struct Lcg(u64);
+impl Lcg {
+    fn u01(&mut self) -> f64 {
+        self.0 = self
+            .0
+            .wrapping_mul(6_364_136_223_846_793_005)
+            .wrapping_add(1_442_695_040_888_963_407);
+        f64::from(u32::try_from(self.0 >> 32).unwrap()) / f64::from(u32::MAX)
+    }
+}
 
 #[test]
 fn transmission_and_regression_properties() {
