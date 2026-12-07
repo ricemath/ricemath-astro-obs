@@ -161,6 +161,47 @@ fn fresh_points_cover_every_function_and_langley_component() {
     }
     assert!(seen.values().all(|n| *n >= 4), "thin coverage: {seen:?}");
 }
+#[test]
+fn crosswalk_names_every_function_type_and_route() {
+    type Key = (String, String, String);
+    let mut rows = std::collections::BTreeMap::<Key, usize>::new();
+    for line in include_str!("sverif/generated/fresh_points.tsv")
+        .lines()
+        .skip(2)
+    {
+        let c: Vec<_> = line.split('\t').collect();
+        for ty in ["f64", "f32"] {
+            if ty == "f64" || c[10] == "both" {
+                let key = (c[0].to_owned(), c[1].to_owned(), ty.to_owned());
+                *rows.entry(key).or_default() += 1;
+            }
+        }
+    }
+    let mut table = std::collections::BTreeMap::<Key, usize>::new();
+    for line in include_str!("../docs/sverif/report.md").lines() {
+        let c: Vec<_> = line.split('|').map(str::trim).collect();
+        if c.len() != 9 || !matches!(c[3], "f64" | "f32") {
+            continue;
+        }
+        for route in &c[5..8] {
+            assert!(
+                route.starts_with("formulas.")
+                    || route.starts_with("gen_")
+                    || route.starts_with("absent"),
+                "route or reason missing: {line}"
+            );
+        }
+        assert!(!c[5].starts_with("absent"), "route O missing: {line}");
+        let key = (c[1].to_owned(), c[2].to_owned(), c[3].to_owned());
+        let n = c[4].parse().unwrap();
+        assert!(
+            table.insert(key, n).is_none(),
+            "duplicate crosswalk line: {line}"
+        );
+    }
+    assert_eq!(table, rows);
+    assert_eq!(table.len(), 2 * 54);
+}
 fn input_key(line: &str) -> (String, Vec<u32>) {
     let c: Vec<_> = line.split('\t').collect();
     (
