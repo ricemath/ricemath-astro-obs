@@ -423,6 +423,16 @@ mkdir -p target/wheel-run
   RICEMATH_ASTRO_OBS_RESULTS="$OLDPWD/target/python/fixture_results.tsv" \
   "$OLDPWD/target/wheel-venv/bin/python" -m pytest -q -p no:cacheprovider --rootdir . "$OLDPWD/python/tests/test_replay.py")
 
+step "Python: pyo3 module and error parity"
+python3 -c 'import pytest_bdd' >/dev/null 2>&1 || fail "required Python module pytest_bdd is missing"
+cargo build --offline --locked $J --release --manifest-path python/pyo3/Cargo.toml --target-dir target/pyo3
+cargo clippy --offline --locked $J --manifest-path python/pyo3/Cargo.toml --target-dir target/pyo3 --all-targets -- -D warnings
+rm -rf target/python-pyo3
+mkdir -p target/python-pyo3
+cp target/pyo3/release/lib_native_pyo3.so target/python-pyo3/_native_pyo3.abi3.so
+PYTHONPATH="$PWD/python" RICEMATH_ASTRO_OBS_PYO3_DIR="$PWD/target/python-pyo3" \
+  timeout 60 python3 -m pytest -q -p no:cacheprovider --durations=0 python/tests/test_bdd_pyo3_errors.py
+
 step "MATLAB: generated files match the C header"
 python3 -I tools/matlab/gen_mex.py --check
 
