@@ -82,6 +82,119 @@ PY_ORACLE
 
 Output: `S rows: 263 max |S-O|/scale: 7.5106868e-57`.
 
+Oracle route crosswalk (fix R3-1, 2026-12-07). The table has one line for each function, variant and type of tests/sverif/generated/fresh_points.tsv (53 functions; langley_fit has a slope line and an intercept line). "Fresh rows" is the number of table rows that the lane runs: f64 runs all rows, f32 runs the rows of type `both`. Route O is the 60-digit value in column `o`. fresh_f64 and fresh_f32 compare Rust with it to the bound k * eps * scale. No expected value comes from Rust or from a binding: the generator imports only tools/oracle. Route S is the second 60-digit relation. The recheck-1 command above compares it with O to abs(S-O)/scale <= 1e-55 (263 rows, maximum 7.5106868e-57). Route X is the float64 numpy/scipy value of the recheck-1 X recomputation (260 rows admitted). The column `x` of the table stays `-`, so fresh_f64 and fresh_f32 do not compare Rust with X. Rust/X agreement comes from the original fixtures (tests/fixtures, tests/data). The 8 functions with `absent` cells give the 46 rows that have no fresh S or X. This row added no S route: tools/oracle has no independent defining relation for these 8 functions (the reason is in each line). The table comes from the fresh table and the oracle sources. This row did not compute S and X again, because the session had no interpreter with mpmath. tests/sverif.rs `crosswalk_names_every_function_type_and_route` checks that this table covers each function, variant and type of the fresh table.
+
+| Function | Variant | Type | Fresh rows | Route O | Route S | Route X |
+|---|---|---|---|---|---|---|
+| ab_magnitude | - | f64 | 6 | formulas.o_ab_magnitude | formulas.s_ab_magnitude | formulas.x_value (X_FORMS) |
+| ab_magnitude | - | f32 | 5 | formulas.o_ab_magnitude | formulas.s_ab_magnitude | formulas.x_value (X_FORMS) |
+| absolute_magnitude | - | f64 | 6 | formulas.o_absolute_magnitude | formulas.s_absolute_magnitude | formulas.x_value (X_FORMS) |
+| absolute_magnitude | - | f32 | 5 | formulas.o_absolute_magnitude | formulas.s_absolute_magnitude | formulas.x_value (X_FORMS) |
+| airmass_exponential | - | f64 | 6 | formulas.o_airmass_exponential | formulas.s_airmass_exponential | formulas.x_value (X_FORMS) |
+| airmass_exponential | - | f32 | 5 | formulas.o_airmass_exponential | formulas.s_airmass_exponential | formulas.x_value (X_FORMS) |
+| airmass_plane_parallel | - | f64 | 6 | formulas.o_airmass_plane_parallel | formulas.s_airmass_plane_parallel | formulas.x_value (X_FORMS) |
+| airmass_plane_parallel | - | f32 | 5 | formulas.o_airmass_plane_parallel | formulas.s_airmass_plane_parallel | formulas.x_value (X_FORMS) |
+| airmass_spherical | - | f64 | 5 | formulas.o_airmass_spherical | formulas.s_airmass_spherical | formulas.x_value (X_FORMS); 3 of 5 dropped: abs(X-O) > 1e-6 scale (float64 cancellation at large radius ratio) |
+| airmass_spherical | - | f32 | 4 | formulas.o_airmass_spherical | formulas.s_airmass_spherical | formulas.x_value (X_FORMS); 2 of 4 dropped: abs(X-O) > 1e-6 scale (float64 cancellation at large radius ratio) |
+| angstrom_exponent | - | f64 | 6 | gen_wavelaw.rel(split=False) | gen_wavelaw.rel(split=True) | gen_wavelaw.x_value |
+| angstrom_exponent | - | f32 | 5 | gen_wavelaw.rel(split=False) | gen_wavelaw.rel(split=True) | gen_wavelaw.x_value |
+| angular_size | - | f64 | 6 | formulas.o_angular_size | formulas.s_angular_size | formulas.x_value (X_FORMS) |
+| angular_size | - | f32 | 5 | formulas.o_angular_size | formulas.s_angular_size | formulas.x_value (X_FORMS) |
+| apparent_magnitude | - | f64 | 6 | gen_magsum.oracle | absent: gen_magsum defines route O only (sums and differences of formulas.o_* relations); no second relation exists | absent: gen_magsum defines no route X and formulas.x_value has no X_FORMS entry |
+| apparent_magnitude | - | f32 | 5 | gen_magsum.oracle | absent: gen_magsum defines route O only (sums and differences of formulas.o_* relations); no second relation exists | absent: gen_magsum defines no route X and formulas.x_value has no X_FORMS entry |
+| count_rate | - | f64 | 5 | formulas.o_count_rate | formulas.s_count_rate | formulas.x_value (X_FORMS) |
+| count_rate | - | f32 | 4 | formulas.o_count_rate | formulas.s_count_rate | formulas.x_value (X_FORMS) |
+| differential_refraction | - | f64 | 6 | formulas.o_differential_refraction | formulas.s_differential_refraction | formulas.x_value (X_FORMS) |
+| differential_refraction | - | f32 | 5 | formulas.o_differential_refraction | formulas.s_differential_refraction | formulas.x_value (X_FORMS) |
+| diffraction_limit | - | f64 | 6 | formulas.o_diffraction_limit | formulas.s_diffraction_limit | formulas.x_value (X_FORMS) |
+| diffraction_limit | - | f32 | 5 | formulas.o_diffraction_limit | formulas.s_diffraction_limit | formulas.x_value (X_FORMS) |
+| distance_from_modulus | - | f64 | 5 | formulas.o_distance_from_modulus | formulas.s_distance_from_modulus | formulas.x_value (X_FORMS) |
+| distance_from_modulus | - | f32 | 4 | formulas.o_distance_from_modulus | formulas.s_distance_from_modulus | formulas.x_value (X_FORMS) |
+| distance_modulus | - | f64 | 6 | formulas.o_distance_modulus | formulas.s_distance_modulus | formulas.x_value (X_FORMS) |
+| distance_modulus | - | f32 | 5 | formulas.o_distance_modulus | formulas.s_distance_modulus | formulas.x_value (X_FORMS) |
+| exposure_time | - | f64 | 6 | formulas.o_exposure_time | formulas.s_exposure_time | formulas.x_value (X_FORMS) |
+| exposure_time | - | f32 | 5 | formulas.o_exposure_time | formulas.s_exposure_time | formulas.x_value (X_FORMS) |
+| exposure_time_ccd | - | f64 | 6 | gen_ccdeq.oracle("exposure_time", "o") | gen_ccdeq.oracle(..., "s") | gen_ccdeq.oracle(..., "x") |
+| exposure_time_ccd | - | f32 | 5 | gen_ccdeq.oracle("exposure_time", "o") | gen_ccdeq.oracle(..., "s") | gen_ccdeq.oracle(..., "x") |
+| extinction_from_optical_depth | - | f64 | 5 | formulas.o_extinction_from_optical_depth | formulas.s_extinction_from_optical_depth | formulas.x_value (X_FORMS) |
+| extinction_from_optical_depth | - | f32 | 4 | formulas.o_extinction_from_optical_depth | formulas.s_extinction_from_optical_depth | formulas.x_value (X_FORMS) |
+| extra_atmospheric_magnitude | - | f64 | 6 | formulas.o_extra_atmospheric_magnitude | formulas.s_extra_atmospheric_magnitude | formulas.x_value (X_FORMS) |
+| extra_atmospheric_magnitude | - | f32 | 5 | formulas.o_extra_atmospheric_magnitude | formulas.s_extra_atmospheric_magnitude | formulas.x_value (X_FORMS) |
+| flux_density_from_ab | - | f64 | 6 | formulas.o_flux_density_from_ab | formulas.s_flux_density_from_ab | formulas.x_value (X_FORMS) |
+| flux_density_from_ab | - | f32 | 5 | formulas.o_flux_density_from_ab | formulas.s_flux_density_from_ab | formulas.x_value (X_FORMS) |
+| flux_density_from_st | - | f64 | 6 | formulas.o_flux_density_from_st | formulas.s_flux_density_from_st | formulas.x_value (X_FORMS) |
+| flux_density_from_st | - | f32 | 5 | formulas.o_flux_density_from_st | formulas.s_flux_density_from_st | formulas.x_value (X_FORMS) |
+| flux_lambda_from_nu | - | f64 | 6 | formulas.o_flux_lambda_from_nu | formulas.s_flux_lambda_from_nu | formulas.x_value (X_FORMS) |
+| flux_lambda_from_nu | - | f32 | 5 | formulas.o_flux_lambda_from_nu | formulas.s_flux_lambda_from_nu | formulas.x_value (X_FORMS) |
+| flux_nu_from_lambda | - | f64 | 6 | formulas.o_flux_nu_from_lambda | formulas.s_flux_nu_from_lambda | formulas.x_value (X_FORMS) |
+| flux_nu_from_lambda | - | f32 | 5 | formulas.o_flux_nu_from_lambda | formulas.s_flux_nu_from_lambda | formulas.x_value (X_FORMS) |
+| flux_ratio_from_magnitude | - | f64 | 4 | formulas.o_flux_ratio_from_magnitude | formulas.s_flux_ratio_from_magnitude | formulas.x_value (X_FORMS) |
+| flux_ratio_from_magnitude | - | f32 | 3 | formulas.o_flux_ratio_from_magnitude | formulas.s_flux_ratio_from_magnitude | formulas.x_value (X_FORMS) |
+| focal_plane_angle | - | f64 | 6 | formulas.o_focal_plane_angle | formulas.s_focal_plane_angle | formulas.x_value (X_FORMS) |
+| focal_plane_angle | - | f32 | 5 | formulas.o_focal_plane_angle | formulas.s_focal_plane_angle | formulas.x_value (X_FORMS) |
+| focal_plane_offset | - | f64 | 6 | formulas.o_focal_plane_offset | formulas.s_focal_plane_offset | formulas.x_value (X_FORMS) |
+| focal_plane_offset | - | f32 | 5 | formulas.o_focal_plane_offset | formulas.s_focal_plane_offset | formulas.x_value (X_FORMS) |
+| hour_angle_at_zenith_distance | - | f64 | 6 | formulas.o_hour_angle_at_zenith_distance | formulas.s_hour_angle_at_zenith_distance | formulas.x_value (X_FORMS) |
+| hour_angle_at_zenith_distance | - | f32 | 5 | formulas.o_hour_angle_at_zenith_distance | formulas.s_hour_angle_at_zenith_distance | formulas.x_value (X_FORMS) |
+| limiting_source_rate | - | f64 | 6 | formulas.o_limiting_source_rate | formulas.s_limiting_source_rate | formulas.x_value (X_FORMS) |
+| limiting_source_rate | - | f32 | 5 | formulas.o_limiting_source_rate | formulas.s_limiting_source_rate | formulas.x_value (X_FORMS) |
+| limiting_source_rate_ccd | - | f64 | 6 | gen_ccdeq.oracle("limiting_source_rate", "o") | gen_ccdeq.oracle(..., "s") | gen_ccdeq.oracle(..., "x") |
+| limiting_source_rate_ccd | - | f32 | 5 | gen_ccdeq.oracle("limiting_source_rate", "o") | gen_ccdeq.oracle(..., "s") | gen_ccdeq.oracle(..., "x") |
+| magnitude_error_from_snr | - | f64 | 6 | gen_magsum.oracle | absent: gen_magsum defines route O only (sums and differences of formulas.o_* relations); no second relation exists | absent: gen_magsum defines no route X and formulas.x_value has no X_FORMS entry |
+| magnitude_error_from_snr | - | f32 | 5 | gen_magsum.oracle | absent: gen_magsum defines route O only (sums and differences of formulas.o_* relations); no second relation exists | absent: gen_magsum defines no route X and formulas.x_value has no X_FORMS entry |
+| magnitude_from_flux_ratio | - | f64 | 4 | formulas.o_magnitude_from_flux_ratio | formulas.s_magnitude_from_flux_ratio | formulas.x_value (X_FORMS) |
+| magnitude_from_flux_ratio | - | f32 | 3 | formulas.o_magnitude_from_flux_ratio | formulas.s_magnitude_from_flux_ratio | formulas.x_value (X_FORMS) |
+| magnitude_per_pixel | - | f64 | 6 | formulas.o_magnitude_per_pixel | formulas.s_magnitude_per_pixel | formulas.x_value (X_FORMS) |
+| magnitude_per_pixel | - | f32 | 5 | formulas.o_magnitude_per_pixel | formulas.s_magnitude_per_pixel | formulas.x_value (X_FORMS) |
+| magnitude_sum | - | f64 | 6 | formulas.o_magnitude_sum | formulas.s_magnitude_sum | formulas.x_value (X_FORMS) |
+| magnitude_sum | - | f32 | 5 | formulas.o_magnitude_sum | formulas.s_magnitude_sum | formulas.x_value (X_FORMS) |
+| magnitude_total | - | f64 | 6 | gen_magsum.oracle | absent: gen_magsum defines route O only (sums and differences of formulas.o_* relations); no second relation exists | absent: gen_magsum defines no route X and formulas.x_value has no X_FORMS entry |
+| magnitude_total | - | f32 | 5 | gen_magsum.oracle | absent: gen_magsum defines route O only (sums and differences of formulas.o_* relations); no second relation exists | absent: gen_magsum defines no route X and formulas.x_value has no X_FORMS entry |
+| observed_magnitude | - | f64 | 6 | formulas.o_observed_magnitude | formulas.s_observed_magnitude | formulas.x_value (X_FORMS) |
+| observed_magnitude | - | f32 | 5 | formulas.o_observed_magnitude | formulas.s_observed_magnitude | formulas.x_value (X_FORMS) |
+| optical_depth_from_extinction | - | f64 | 5 | formulas.o_optical_depth_from_extinction | formulas.s_optical_depth_from_extinction | formulas.x_value (X_FORMS) |
+| optical_depth_from_extinction | - | f32 | 4 | formulas.o_optical_depth_from_extinction | formulas.s_optical_depth_from_extinction | formulas.x_value (X_FORMS) |
+| optical_depth_power_law | - | f64 | 6 | gen_wavelaw.rel(split=False) | gen_wavelaw.rel(split=True) | gen_wavelaw.x_value |
+| optical_depth_power_law | - | f32 | 5 | gen_wavelaw.rel(split=False) | gen_wavelaw.rel(split=True) | gen_wavelaw.x_value |
+| parallactic_angle | - | f64 | 6 | formulas.o_parallactic_angle | formulas.s_parallactic_angle | formulas.x_value (X_FORMS) |
+| parallactic_angle | - | f32 | 5 | formulas.o_parallactic_angle | formulas.s_parallactic_angle | formulas.x_value (X_FORMS) |
+| parallactic_angle_rate | - | f64 | 6 | gen_horizonrate.oracle | absent: gen_horizonrate defines route O (chain rule) and a typed mirror of the method that only selects k; the mirror is not independent | absent: gen_horizonrate defines no route X and formulas.x_value has no X_FORMS entry |
+| parallactic_angle_rate | - | f32 | 5 | gen_horizonrate.oracle | absent: gen_horizonrate defines route O (chain rule) and a typed mirror of the method that only selects k; the mirror is not independent | absent: gen_horizonrate defines no route X and formulas.x_value has no X_FORMS entry |
+| plate_scale | - | f64 | 6 | formulas.o_plate_scale | formulas.s_plate_scale | formulas.x_value (X_FORMS) |
+| plate_scale | - | f32 | 5 | formulas.o_plate_scale | formulas.s_plate_scale | formulas.x_value (X_FORMS) |
+| rayleigh_optical_depth | - | f64 | 6 | gen_wavelaw.rel(split=False) | gen_wavelaw.rel(split=True) | gen_wavelaw.x_value |
+| rayleigh_optical_depth | - | f32 | 5 | gen_wavelaw.rel(split=False) | gen_wavelaw.rel(split=True) | gen_wavelaw.x_value |
+| refraction_from_apparent | - | f64 | 6 | formulas.o_refraction_from_apparent | formulas.s_refraction_from_apparent | formulas.x_value (X_FORMS) |
+| refraction_from_apparent | - | f32 | 5 | formulas.o_refraction_from_apparent | formulas.s_refraction_from_apparent | formulas.x_value (X_FORMS) |
+| refraction_from_true | - | f64 | 6 | formulas.o_refraction_from_true | formulas.s_refraction_from_true | formulas.x_value (X_FORMS) |
+| refraction_from_true | - | f32 | 5 | formulas.o_refraction_from_true | formulas.s_refraction_from_true | formulas.x_value (X_FORMS) |
+| refraction_shell_from_apparent | - | f64 | 5 | gen_shellrefraction.oracle | absent: gen_shellrefraction defines route O (bisection of the defining angles) only; no second 60-digit relation exists | absent here: gen_shellrefraction.vector_value is a route X, but formulas.x_value has no X_FORMS entry and fresh_points.py does not dispatch it; tests/data fixtures carry it |
+| refraction_shell_from_apparent | - | f32 | 4 | gen_shellrefraction.oracle | absent: gen_shellrefraction defines route O (bisection of the defining angles) only; no second 60-digit relation exists | absent here: gen_shellrefraction.vector_value is a route X, but formulas.x_value has no X_FORMS entry and fresh_points.py does not dispatch it; tests/data fixtures carry it |
+| refraction_shell_from_true | - | f64 | 5 | gen_shellrefraction.oracle | absent: gen_shellrefraction defines route O (bisection of the defining angles) only; no second 60-digit relation exists | absent here: gen_shellrefraction.vector_value is a route X, but formulas.x_value has no X_FORMS entry and fresh_points.py does not dispatch it; tests/data fixtures carry it |
+| refraction_shell_from_true | - | f32 | 4 | gen_shellrefraction.oracle | absent: gen_shellrefraction defines route O (bisection of the defining angles) only; no second 60-digit relation exists | absent here: gen_shellrefraction.vector_value is a route X, but formulas.x_value has no X_FORMS entry and fresh_points.py does not dispatch it; tests/data fixtures carry it |
+| refraction_tan_series | - | f64 | 6 | formulas.o_refraction_tan_series | formulas.s_refraction_tan_series | formulas.x_value (X_FORMS) |
+| refraction_tan_series | - | f32 | 5 | formulas.o_refraction_tan_series | formulas.s_refraction_tan_series | formulas.x_value (X_FORMS) |
+| signal_to_noise | - | f64 | 6 | formulas.o_signal_to_noise | formulas.s_signal_to_noise | formulas.x_value (X_FORMS) |
+| signal_to_noise | - | f32 | 5 | formulas.o_signal_to_noise | formulas.s_signal_to_noise | formulas.x_value (X_FORMS) |
+| signal_to_noise_ccd | - | f64 | 6 | gen_ccdeq.oracle("signal_to_noise", "o") | gen_ccdeq.oracle(..., "s") | gen_ccdeq.oracle(..., "x") |
+| signal_to_noise_ccd | - | f32 | 5 | gen_ccdeq.oracle("signal_to_noise", "o") | gen_ccdeq.oracle(..., "s") | gen_ccdeq.oracle(..., "x") |
+| size_from_angle | - | f64 | 6 | formulas.o_size_from_angle | formulas.s_size_from_angle | formulas.x_value (X_FORMS) |
+| size_from_angle | - | f32 | 5 | formulas.o_size_from_angle | formulas.s_size_from_angle | formulas.x_value (X_FORMS) |
+| st_magnitude | - | f64 | 6 | formulas.o_st_magnitude | formulas.s_st_magnitude | formulas.x_value (X_FORMS) |
+| st_magnitude | - | f32 | 5 | formulas.o_st_magnitude | formulas.s_st_magnitude | formulas.x_value (X_FORMS) |
+| surface_brightness | - | f64 | 6 | gen_magsum.oracle | absent: gen_magsum defines route O only (sums and differences of formulas.o_* relations); no second relation exists | absent: gen_magsum defines no route X and formulas.x_value has no X_FORMS entry |
+| surface_brightness | - | f32 | 5 | gen_magsum.oracle | absent: gen_magsum defines route O only (sums and differences of formulas.o_* relations); no second relation exists | absent: gen_magsum defines no route X and formulas.x_value has no X_FORMS entry |
+| transmission | - | f64 | 6 | formulas.o_transmission | formulas.s_transmission | formulas.x_value (X_FORMS) |
+| transmission | - | f32 | 5 | formulas.o_transmission | formulas.s_transmission | formulas.x_value (X_FORMS) |
+| zenith_distance | - | f64 | 6 | formulas.o_zenith_distance | formulas.s_zenith_distance | formulas.x_value (X_FORMS) |
+| zenith_distance | - | f32 | 5 | formulas.o_zenith_distance | formulas.s_zenith_distance | formulas.x_value (X_FORMS) |
+| zenith_distance_rate | - | f64 | 6 | gen_horizonrate.oracle | absent: gen_horizonrate defines route O (chain rule) and a typed mirror of the method that only selects k; the mirror is not independent | absent: gen_horizonrate defines no route X and formulas.x_value has no X_FORMS entry |
+| zenith_distance_rate | - | f32 | 5 | gen_horizonrate.oracle | absent: gen_horizonrate defines route O (chain rule) and a typed mirror of the method that only selects k; the mirror is not independent | absent: gen_horizonrate defines no route X and formulas.x_value has no X_FORMS entry |
+| langley_fit | slope | f64 | 4 | formulas.o_langley_fit[slope] | formulas.s_langley_fit[slope] | formulas.x_value (numpy.polyfit)[slope] |
+| langley_fit | slope | f32 | 3 | formulas.o_langley_fit[slope] | formulas.s_langley_fit[slope] | formulas.x_value (numpy.polyfit)[slope] |
+| langley_fit | intercept | f64 | 4 | formulas.o_langley_fit[intercept] | formulas.s_langley_fit[intercept] | formulas.x_value (numpy.polyfit)[intercept] |
+| langley_fit | intercept | f32 | 3 | formulas.o_langley_fit[intercept] | formulas.s_langley_fit[intercept] | formulas.x_value (numpy.polyfit)[intercept] |
+
 Boundary and property additions (R2-2, tests/sverif.rs, both lanes via the f64 and f32 modules): `special_values_and_neighbors` checks, for transmission, magnitude_from_flux_ratio, the optical-depth/extinction/flux-ratio conversions, airmass_plane_parallel and plate_scale, the special values (±0, NaN, ±infinity, ±MIN_POSITIVE) and the adjacent floats of 0, 1 and pi/2, each with error kind and first argument name. `transmission_monotone_and_bounded` checks range [0,1], nonincreasing in both variables and agreement with exp(-tau X) in f64. `noisy_regression_normal_equations` checks both residual normal equations and permutation invariance on noisy data, and that a deliberately wrong slope is detected. Residual coverage limits: functions outside these six and langley_fit have no new special-value cases; subnormal and overflow outcomes of transmission and the conversions are not enumerated; the regression noise is a fixed small vector, not a random sweep; the bounds are condition-scaled constants (64 eps times data scale), not derived per-input bounds. Implementation, fixtures, oracle definitions and spec bounds are unchanged.
 
 Recheck 2 (2026-12-06, base c6153325242a8932122d5371b7e834bed9ee8ea6), after fix rows R2-1 to R2-4:
@@ -91,6 +204,21 @@ Recheck 2 (2026-12-06, base c6153325242a8932122d5371b7e834bed9ee8ea6), after fix
 - F1 — still open, B. No `#[ignore]` exists in tests/sverif.rs, so there is none to remove; no failing numerical test exists. Remaining SKIPPED statements: D1.20 (no `cargo public-api`, no astropy; unchanged), D2.x/D3.1/D3.2/D3.17 and D3.6 to D3.10 (no complete function/type/route crosswalk; subnormal and overflow outcomes not enumerated), D4.6/D4.7 (the R2-2 transmission and normal-equation tests exist, but the statement rows were not re-graded by a complete property audit), D5.5 and D5.7 to D5.12 (no per-binding independent O/X; PANIC/UNKNOWN_ERROR only in C; later 14 Go-cgo functions), D6.1/D6.2/D6.6 (semantic documentation audit not done), D7.3/D7.5 (no per-property mutation audit).
 - Tools: `python3 -I -c 'import mpmath'` fails; the fallback interpreter with `-I` provides mpmath, numpy and scipy. astropy is still absent. The S/X recomputation of recheck 1 was not repeated; the generator and table are unchanged. No code is found wrong; no src/ line is changed.
 
+Fix row R3-2 (2026-12-07; boundary and property part of F1: D3.6 to D3.10, D4.6, D4.7, D7.5). New tests in tests/sverif.rs, each in the f64 and f32 modules:
+
+- `subnormal_and_overflow_outcomes`: for transmission, magnitude_from_flux_ratio, flux_ratio_from_magnitude, extinction_from_optical_depth, optical_depth_from_extinction and plate_scale, the smallest subnormal, the largest subnormal, MAX/2 and MAX (and their negatives where the domain allows) each have an explicit outcome: an exact value by bits (transmission of a subnormal is 1, of an overflowing product is +0; flux_ratio_from_magnitude of a subnormal is 1, of +MAX is +0; both optical-depth conversions map the smallest subnormal to itself), a value within 8 eps of an f64 reference, a subnormal result (transmission and flux ratio at gradual underflow, plate_scale(MAX)), or an error with its kind and, for InvalidInput, the first argument name. Overflow gives NoValue: plate_scale(smallest subnormal), extinction_from_optical_depth(±MAX), flux_ratio_from_magnitude(-MAX/2 and -MAX). Deliberate wrong outcomes (Ok for an overflow, the wrong argument name, the smallest subnormal for +0) are rejected by the same classifier.
+- `transmission_monotone_in_airmass_random_sweep`: 2000 points from a fixed-seed generator (tau in [0, 5], X in [1, 40], X + d with d in [0, 3]); T is nonincreasing in airmass. The deliberately wrong function exp(+tau X) fails the same predicate.
+- `noisy_regression_random_sweep`: 200 fixed-seed noisy data sets (6 to 20 points, uniform noise ±0.05); both residual normal equations sum(r) = 0 and sum(r x) = 0 hold within 8 eps kappa S, with kappa = sum(x^2)/sum((x - mean)^2) and S = max(1, max|x|) sum(|y| + |a| + |b x|). The same check rejects each fit with its slope increased by 0.1.
+
+`cargo test --offline --test sverif`: 21 passed, 0 failed, 0 ignored.
+
+Residual limits (still open in F1):
+
+- NoValue has no argument name, so an overflow error names its kind only.
+- Subnormal and overflow outcomes are enumerated at four magnitudes per sign, not for every subnormal. airmass_plane_parallel and langley_fit have only the special values listed above (langley_fit: subnormal magnitudes give a finite fit; ±MAX magnitudes give NoValue; these are not asserted). The other functions have no subnormal or overflow cases.
+- Monotonicity is checked in airmass for transmission only, by sampling, not by proof; ties count as nonincreasing.
+- The normal-equation bound is an empirical condition-scaled bound, not a proved error bound. It is checked for 0.05 ≤ slope ≤ 0.6, 10 ≤ intercept ≤ 20 and airmass in [1, 6]. A slope error smaller than about 0.1 is not shown to be detected in f32.
+- D7.5: there is no per-property mutation audit. Only the deliberate wrong results above are shown to fail.
 
 R3-4 documentation semantic audit (2026-12-07, Rust doc comments of src/ and the binding docs, against spec/):
 
