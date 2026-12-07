@@ -355,3 +355,135 @@ fn airmass_horizon_example_checks_kind_and_name() {
     assert!(source.contains("InvalidInput { name: \"zenith\""));
     assert!(source.contains("(x - 2.0).abs() < 1e-15"));
 }
+
+fn first_invalid<T>(result: Result<T, ricemath_astro_obs::Error>) -> &'static str {
+    match result.err() {
+        Some(ricemath_astro_obs::Error::InvalidInput { name, .. }) => name,
+        _ => "",
+    }
+}
+
+#[test]
+fn undocumented_order_functions_check_in_argument_order() {
+    // Given every input invalid, when a function of the R3-4 order gap runs, then the
+    // first argument is named: the code order is the argument order of docs/sverif/report.md.
+    use ricemath_astro_obs::{chapman, horizon, platescale, refraction};
+    let n = f64::NAN;
+    let cases = [
+        (
+            first_invalid(ricemath_astro_obs::airmass::airmass_spherical(n, n)),
+            "zenith",
+        ),
+        (first_invalid(chapman::airmass_exponential(n, n)), "zenith"),
+        (
+            first_invalid(horizon::zenith_distance(n, n, n)),
+            "hour_angle",
+        ),
+        (
+            first_invalid(horizon::parallactic_angle(n, n, n)),
+            "hour_angle",
+        ),
+        (
+            first_invalid(horizon::hour_angle_at_zenith_distance(n, n, n)),
+            "zenith",
+        ),
+        (
+            first_invalid(refraction::refraction_from_apparent(n, n)),
+            "apparent_zenith",
+        ),
+        (
+            first_invalid(refraction::refraction_from_true(n, n)),
+            "true_zenith",
+        ),
+        (
+            first_invalid(refraction::differential_refraction(n, n, n)),
+            "true_zenith",
+        ),
+        (
+            first_invalid(refraction::refraction_tan_series(n, n, n)),
+            "apparent_zenith",
+        ),
+        (first_invalid(platescale::angular_size(n, n)), "size"),
+        (first_invalid(platescale::size_from_angle(n, n)), "angle"),
+        (first_invalid(platescale::focal_plane_angle(n, n)), "offset"),
+        (first_invalid(platescale::focal_plane_offset(n, n)), "angle"),
+        (
+            first_invalid(platescale::diffraction_limit(n, n)),
+            "wavelength",
+        ),
+    ];
+    for (got, want) in cases {
+        assert_eq!(got, want);
+    }
+    // The second argument is named when only it is invalid.
+    assert_eq!(
+        first_invalid(chapman::airmass_exponential(0.5, n)),
+        "radius_ratio"
+    );
+    assert_eq!(
+        first_invalid(horizon::zenith_distance(0.0, 0.1, n)),
+        "latitude"
+    );
+    assert_eq!(
+        first_invalid(refraction::differential_refraction(0.5, 1.0, n)),
+        "index_2"
+    );
+    assert_eq!(
+        first_invalid(platescale::diffraction_limit(1.0, n)),
+        "aperture"
+    );
+}
+
+#[test]
+fn every_spec_function_is_a_documented_public_item() {
+    // Given the 14 specs, when their function lists are read, then each name is a public
+    // function of src/ with an Errors section, and src/ has no public function outside the specs.
+    let specs = [
+        include_str!("../spec/airmass.yaml"),
+        include_str!("../spec/ccdeq.yaml"),
+        include_str!("../spec/chapman.yaml"),
+        include_str!("../spec/extinction.yaml"),
+        include_str!("../spec/fluxdensity.yaml"),
+        include_str!("../spec/horizon.yaml"),
+        include_str!("../spec/horizonrate.yaml"),
+        include_str!("../spec/magnitude.yaml"),
+        include_str!("../spec/magsum.yaml"),
+        include_str!("../spec/platescale.yaml"),
+        include_str!("../spec/refraction.yaml"),
+        include_str!("../spec/shellrefraction.yaml"),
+        include_str!("../spec/snr.yaml"),
+        include_str!("../spec/wavelaw.yaml"),
+    ];
+    let sources = [
+        include_str!("../src/airmass.rs"),
+        include_str!("../src/chapman.rs"),
+        include_str!("../src/extinction.rs"),
+        include_str!("../src/fluxdensity.rs"),
+        include_str!("../src/horizon.rs"),
+        include_str!("../src/magnitude.rs"),
+        include_str!("../src/platescale.rs"),
+        include_str!("../src/refraction.rs"),
+        include_str!("../src/snr.rs"),
+    ]
+    .concat();
+    let mut names = Vec::new();
+    for spec in specs {
+        let line = spec
+            .lines()
+            .find(|l| l.starts_with("functions: ["))
+            .unwrap_or_default();
+        let list = line
+            .trim_start_matches("functions: [")
+            .trim_end_matches(']');
+        names.extend(list.split(',').map(str::trim));
+    }
+    assert_eq!(names.len(), 53);
+    for name in &names {
+        let at = sources.find(&format!("pub fn {name}<"));
+        assert!(at.is_some(), "spec function {name} is not public in src/");
+        let before = sources.get(..at.unwrap_or_default()).unwrap_or_default();
+        let doc = before.rsplit("\n}\n").next().unwrap_or_default();
+        assert!(doc.contains("/// # Errors"), "{name} has no Errors section");
+    }
+    assert_eq!(sources.matches("\npub fn ").count(), names.len());
+}
