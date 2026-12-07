@@ -40,4 +40,42 @@ Recheck commands and observations (2026-12-06):
 - The gate runs 60 Rust doctests successfully in both default and no-default-features modes, including the added shared-type/constant examples. Existing examples passing does not close the missing examples in D6.5.
 - Protected implementation, binding, spec, original oracle, fixture and common-helper paths are unchanged from the base. The generated fresh table and its generator are also unchanged. No new test, dependency, whole-board read, service action or Petri change is introduced.
 
+Reproduce the fresh S evidence with the pinned oracle environment active (the command writes no files):
+
+```sh
+python -I - <<'PY_ORACLE'
+import importlib.util
+from pathlib import Path
+spec = importlib.util.spec_from_file_location("fresh", "tools/sverif/fresh_points.py")
+g = importlib.util.module_from_spec(spec)
+spec.loader.exec_module(g)
+checked = 0
+worst = g.mp.mpf(0)
+with g.mp.workdps(60):
+    for line in Path("tests/sverif/generated/fresh_points.tsv").read_text().splitlines()[2:]:
+        c = line.split("\t")
+        name, part = c[:2]
+        a = [g.mp.mpf(float(v)) for v in c[2:10] if v != "-"]
+        f = getattr(g.fm, "s_" + name, None)
+        if f:
+            s = f(*a)
+            s = s[part] if isinstance(s, dict) else s
+        elif name.endswith("_ccd"):
+            s = g.ccd.oracle(name.removesuffix("_ccd"), "s", *a)
+        elif name in g.WAVE:
+            s = g.wlaw.rel(name, *a, split=True)
+        else:
+            continue
+        o = g.oracle(name, a, part)
+        scale = g.mp.mpf(c[12])
+        discrepancy = abs(s - o) / scale if scale else abs(s - o)
+        assert discrepancy <= g.mp.mpf("1e-55"), name
+        worst = max(worst, discrepancy)
+        checked += 1
+print("S rows:", checked, "max |S-O|/scale:", g.mp.nstr(worst, 8))
+PY_ORACLE
+```
+
+Output: `S rows: 263 max |S-O|/scale: 7.5106868e-57`.
+
 SVERIF: B 2026-12-06 0d4180eaaf2948b971b602e73343e2d924e93638
