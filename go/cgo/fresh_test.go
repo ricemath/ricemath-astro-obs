@@ -65,8 +65,8 @@ func TestFreshOracleRows(t *testing.T) {
 	checks := map[string][]freshCheck{}
 	for _, fn := range agreementFunctions {
 		checks[fn.name] = []freshCheck{
-			{"f64", "cgo", fn.cgo64}, {"f64", "go", fn.go64},
-			{"f32", "cgo", fn.cgo32}, {"f32", "go", fn.go32},
+			{"f64", "cgo", fn.c64}, {"f64", "go", fn.go64},
+			{"f32", "cgo", fn.c32}, {"f32", "go", fn.go32},
 		}
 	}
 	for _, fn := range laterGoFunctions {
@@ -134,7 +134,7 @@ func TestFreshAlternatingErrors(t *testing.T) {
 		bad := append([]float64(nil), args...)
 		bad[0] = math.NaN()
 		variant := row[table.Col("variant")]
-		good, err := invoke(fn.cgo64, args, variant)
+		good, err := invoke(fn.c64, args, variant)
 		if err != nil {
 			t.Fatalf("%s: %v", fn.name, err)
 		}
@@ -144,11 +144,11 @@ func TestFreshAlternatingErrors(t *testing.T) {
 			t.Fatalf("%s: NaN first input gave %q", fn.name, want)
 		}
 		for range 3 {
-			_, cErr := invoke(fn.cgo64, bad, variant)
+			_, cErr := invoke(fn.c64, bad, variant)
 			if got := errorKind(cErr); got != want {
 				t.Errorf("%s: cgo error %q, Go error %q", fn.name, got, want)
 			}
-			again, err := invoke(fn.cgo64, args, variant)
+			again, err := invoke(fn.c64, args, variant)
 			if err != nil || math.Float64bits(again) != math.Float64bits(good) {
 				t.Errorf("%s: success after a failure gave %g, %v; want %g", fn.name, again, err, good)
 			}
