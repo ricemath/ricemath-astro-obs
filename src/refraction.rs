@@ -78,6 +78,14 @@ fn check_index<T: Float>(name: &'static str, index: T) -> Result<(), Error> {
 /// [`refraction_from_true`]. Radians in `[0, pi/2]`; `index >= 1`.
 /// Common mistakes: degrees, or passing `n - 1` instead of the index `n`.
 ///
+/// # Precision and provenance
+///
+/// Evaluation: every operation runs in the caller's type `T`; no coefficient is held in `f64`,
+/// so for `f32` the whole evaluation is in `f32` and each step is `f32`-rounded.
+/// The bounds of the module doc apply per type (`Float::EPSILON` of `T`).
+///
+/// Provenance: No source text was read for this item (see `PROVENANCE.md`): it is written from the mathematics in the spec and cites no page, equation or DOI.
+///
 /// # Errors
 ///
 /// [`Error::InvalidInput`] `"apparent_zenith"` or `"index"` when an input is outside its range.
@@ -136,6 +144,14 @@ pub fn refraction_from_apparent<T: Float>(apparent_zenith: T, index: T) -> Resul
 /// Use with the true (unrefracted) zenith distance; with the observed one, use
 /// [`refraction_from_apparent`]. Radians in `[0, pi/2]`; `index >= 1`.
 /// Common mistakes: degrees, or passing `n - 1` instead of the index `n`.
+///
+/// # Precision and provenance
+///
+/// Evaluation: every operation runs in the caller's type `T`; no coefficient is held in `f64`,
+/// so for `f32` the whole evaluation is in `f32` and each step is `f32`-rounded.
+/// The bounds of the module doc apply per type (`Float::EPSILON` of `T`).
+///
+/// Provenance: No source text was read for this item (see `PROVENANCE.md`): it is written from the mathematics in the spec and cites no page, equation or DOI.
 ///
 /// # Errors
 ///
@@ -196,6 +212,14 @@ pub fn refraction_from_true<T: Float>(true_zenith: T, index: T) -> Result<T, Err
 /// `true_zenith` is the true zenith distance in radians, in `[0, pi/2]`.
 /// Common mistakes: an apparent zenith distance, or swapped indices (the sign changes).
 ///
+/// # Precision and provenance
+///
+/// Evaluation: every operation runs in the caller's type `T`; no coefficient is held in `f64`,
+/// so for `f32` the whole evaluation is in `f32` and each step is `f32`-rounded.
+/// The bounds of the module doc apply per type (`Float::EPSILON` of `T`).
+///
+/// Provenance: No source text was read for this item (see `PROVENANCE.md`): it is written from the mathematics in the spec and cites no page, equation or DOI.
+///
 /// # Errors
 ///
 /// [`Error::InvalidInput`] `"true_zenith"`, `"index_1"` or `"index_2"` when an input is outside
@@ -247,6 +271,14 @@ pub fn differential_refraction<T: Float>(
 /// use [`refraction_from_apparent`]. `apparent_zenith` is in radians, in `[0, pi/2)`.
 /// Common mistakes: coefficients in arcseconds, or `pi/2` itself, which is rejected.
 ///
+/// # Precision and provenance
+///
+/// Evaluation: every operation runs in the caller's type `T`; no coefficient is held in `f64`,
+/// so for `f32` the whole evaluation is in `f32` and each step is `f32`-rounded.
+/// The bounds of the module doc apply per type (`Float::EPSILON` of `T`).
+///
+/// Provenance: No source text was read for this item (see `PROVENANCE.md`): it is written from the mathematics in the spec and cites no page, equation or DOI.
+///
 /// # Errors
 ///
 /// [`Error::InvalidInput`] `"apparent_zenith"`, `"a"` or `"b"` when an input is outside its
@@ -287,6 +319,14 @@ pub fn refraction_tan_series<T: Float>(apparent_zenith: T, a: T, b: T) -> Result
 /// # Usage
 /// Supply finite radians in `[0, T::FRAC_PI_2]`, index at least 1 and radius ratio
 /// in `(0, T::MAX/4]`. Zenith and index 1 give zero; curvature reduces refraction.
+///
+/// # Precision and provenance
+///
+/// Evaluation: every operation runs in the caller's type `T`; no coefficient is held in `f64`,
+/// so for `f32` the whole evaluation is in `f32` and each step is `f32`-rounded.
+/// The bounds of the module doc apply per type (`Float::EPSILON` of `T`).
+///
+/// Provenance: No source text was read for this item (see `PROVENANCE.md`): it is written from the mathematics in the spec and cites no page, equation or DOI.
 ///
 /// # Errors
 /// [`Error::InvalidInput`] names the first invalid argument; [`Error::NoValue`]
@@ -333,6 +373,14 @@ pub fn refraction_shell_from_apparent<T: Float>(
 ///
 /// # Usage
 /// Use the true angle with the ranges of [`refraction_shell_from_apparent`].
+///
+/// # Precision and provenance
+///
+/// Evaluation: every operation runs in the caller's type `T`; no coefficient is held in `f64`,
+/// so for `f32` the whole evaluation is in `f32` and each step is `f32`-rounded.
+/// The bounds of the module doc apply per type (`Float::EPSILON` of `T`).
+///
+/// Provenance: No source text was read for this item (see `PROVENANCE.md`): it is written from the mathematics in the spec and cites no page, equation or DOI.
 ///
 /// # Errors
 /// [`Error::InvalidInput`] names the first invalid argument; [`Error::NoValue`]
