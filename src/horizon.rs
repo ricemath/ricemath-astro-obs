@@ -99,6 +99,14 @@ fn check_sky<T: Float>(hour_angle: T, declination: T, latitude: T) -> Result<(),
 /// The result is in `[0, T::PI]`. Do not confuse zenith distance with altitude;
 /// objects below the horizon have distances outside the airmass functions' domains.
 ///
+/// # Precision and provenance
+///
+/// Evaluation: every operation runs in the caller's type `T`; no coefficient is held in `f64`,
+/// so for `f32` the whole evaluation is in `f32` and each step is `f32`-rounded.
+/// The bounds of the module doc apply per type (`Float::EPSILON` of `T`).
+///
+/// Provenance: No source text was read for this item (see `PROVENANCE.md`): it is written from the mathematics in the spec and cites no page, equation or DOI.
+///
 /// # Errors
 ///
 /// [`Error::InvalidInput`] `"hour_angle"`, `"declination"` or `"latitude"` when an input is
@@ -147,6 +155,14 @@ pub fn zenith_distance<T: Float>(hour_angle: T, declination: T, latitude: T) -> 
 /// `declination` and `latitude` are finite in `[-T::FRAC_PI_2, T::FRAC_PI_2]`, north positive.
 /// The result is in `(-pi, pi]`. Do not treat it as azimuth; the direction is undefined
 /// when both direction components vanish, including at the zenith.
+///
+/// # Precision and provenance
+///
+/// Evaluation: every operation runs in the caller's type `T`; no coefficient is held in `f64`,
+/// so for `f32` the whole evaluation is in `f32` and each step is `f32`-rounded.
+/// The bounds of the module doc apply per type (`Float::EPSILON` of `T`).
+///
+/// Provenance: No source text was read for this item (see `PROVENANCE.md`): it is written from the mathematics in the spec and cites no page, equation or DOI.
 ///
 /// # Errors
 ///
@@ -202,6 +218,14 @@ pub fn parallactic_angle<T: Float>(hour_angle: T, declination: T, latitude: T) -
 /// `latitude` are in `[-T::FRAC_PI_2, T::FRAC_PI_2]`, north positive.
 /// The result `h` is in `[0, T::PI]`; crossings occur at both `+h` and `-h`.
 /// A valid zenith distance need not be reachable from the given latitude.
+///
+/// # Precision and provenance
+///
+/// Evaluation: every operation runs in the caller's type `T`; no coefficient is held in `f64`,
+/// so for `f32` the whole evaluation is in `f32` and each step is `f32`-rounded.
+/// The bounds of the module doc apply per type (`Float::EPSILON` of `T`).
+///
+/// Provenance: No source text was read for this item (see `PROVENANCE.md`): it is written from the mathematics in the spec and cites no page, equation or DOI.
 ///
 /// # Errors
 ///
@@ -262,6 +286,14 @@ pub fn hour_angle_at_zenith_distance<T: Float>(
 /// Multiply by the hour angle rate to obtain a rate per unit time. Positive values
 /// mean increasing zenith distance. The derivative is undefined at the zenith.
 ///
+/// # Precision and provenance
+///
+/// Evaluation: every operation runs in the caller's type `T`; no coefficient is held in `f64`,
+/// so for `f32` the whole evaluation is in `f32` and each step is `f32`-rounded.
+/// The bounds of the module doc apply per type (`Float::EPSILON` of `T`).
+///
+/// Provenance: No source text was read for this item (see `PROVENANCE.md`): it is written from the mathematics in the spec and cites no page, equation or DOI.
+///
 /// # Errors
 ///
 /// [`Error::InvalidInput`] names the first invalid argument: `hour_angle` must be
@@ -309,6 +341,14 @@ pub fn zenith_distance_rate<T: Float>(
 /// Multiply by the hour angle rate for alt-az field rotation per unit time.
 /// This is the local derivative of the continuous angle, including across its
 /// `atan2` branch cut; it is undefined when the direction components both vanish.
+///
+/// # Precision and provenance
+///
+/// Evaluation: every operation runs in the caller's type `T`; no coefficient is held in `f64`,
+/// so for `f32` the whole evaluation is in `f32` and each step is `f32`-rounded.
+/// The bounds of the module doc apply per type (`Float::EPSILON` of `T`).
+///
+/// Provenance: No source text was read for this item (see `PROVENANCE.md`): it is written from the mathematics in the spec and cites no page, equation or DOI.
 ///
 /// # Errors
 ///

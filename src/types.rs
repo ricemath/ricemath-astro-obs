@@ -8,6 +8,19 @@
 /// `extinction::langley_fit` gives it for the magnitudes of a star against the airmass: the
 /// slope is the extinction coefficient (magnitudes per airmass) and the intercept is the
 /// magnitude above the atmosphere (airmass 0).
+///
+/// Precision and provenance: both fields are in the caller's type `T` (`f32` or `f64`), computed
+/// in `T` by `langley_fit`. Written from the least-squares normal equations; no source text was
+/// read.
+///
+/// # Examples
+///
+/// ```
+/// use ricemath_astro_obs::LineFit;
+/// let fit = LineFit { slope: 0.15_f64, intercept: 10.0 };
+/// // Magnitude at airmass 2: intercept + slope * 2 = 10.3 (extinction in mag per airmass).
+/// assert!((fit.intercept + fit.slope * 2.0 - 10.3).abs() < 1e-12);
+/// ```
 #[derive(Clone, Copy, Debug, PartialEq)]
 pub struct LineFit<T> {
     /// The slope `dy / dx`.

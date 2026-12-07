@@ -52,10 +52,27 @@ pub trait Float:
     /// The first zero of the Bessel function `J1` divided by pi, 1.2196698912665045: the sine of
     /// the angular radius of the first dark ring of the Airy pattern is this value times
     /// `wavelength / aperture`.
+    ///
+    /// Precision: the nearest value of the type to the decimal given (`f32` rounds it once).
+    /// Provenance: a mathematical constant; no source text was read.
+    ///
+    /// ```
+    /// use ricemath_astro_obs::Float;
+    /// assert!((<f64 as Float>::AIRY_FIRST_ZERO - 1.2196698912665045).abs() < 1e-15);
+    /// assert!((<f32 as Float>::AIRY_FIRST_ZERO - 1.219_67_f32).abs() < 1e-5);
+    /// ```
     const AIRY_FIRST_ZERO: Self;
     /// `1e23 / c` with `c` in angstrom per second, 33356.409519815206: the flux density in Jy is
     /// this value times `f_lambda` (erg s^-1 cm^-2 A^-1) times the square of the wavelength in
     /// angstrom.
+    ///
+    /// Precision: the nearest value of the type to the decimal given (`f32` rounds it once).
+    /// Provenance: `1e23 / c` from the defined speed of light; no source text was read.
+    ///
+    /// ```
+    /// use ricemath_astro_obs::Float;
+    /// assert!((<f64 as Float>::JY_PER_FLAMBDA_A2 / 33356.409519815206 - 1.0).abs() < 1e-15);
+    /// ```
     const JY_PER_FLAMBDA_A2: Self;
     /// A quiet `NaN`.
     const NAN: Self;

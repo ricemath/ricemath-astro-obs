@@ -96,6 +96,12 @@ pub use refraction::{
 pub use snr::{exposure_time, limiting_source_rate, signal_to_noise};
 
 /// The crate version, from `Cargo.toml`.
+///
+/// Precision and provenance: a string, no numeric evaluation; no source text was read.
+///
+/// ```
+/// assert!(!ricemath_astro_obs::VERSION.is_empty());
+/// ```
 pub const VERSION: &str = env!("CARGO_PKG_VERSION");
 
 #[cfg(test)]
