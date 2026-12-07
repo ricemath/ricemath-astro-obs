@@ -48,7 +48,8 @@ use crate::float::Float;
 /// use ricemath_astro_obs::airmass_plane_parallel;
 /// let x = airmass_plane_parallel(core::f64::consts::FRAC_PI_3).unwrap();
 /// assert!((x - 2.0).abs() < 1e-15);
-/// assert!(airmass_plane_parallel(core::f64::consts::FRAC_PI_2).is_err());
+/// let e = airmass_plane_parallel(core::f64::consts::FRAC_PI_2).unwrap_err();
+/// assert!(matches!(e, ricemath_astro_obs::Error::InvalidInput { name: "zenith", .. }));
 /// ```
 ///
 /// # See also
