@@ -165,19 +165,37 @@ fn invalid_name<T: core::fmt::Debug>(r: Result<T, Error>) -> &'static str {
 
 #[test]
 fn error_kind_and_first_argument_name() {
-    assert_eq!(invalid_name(obs::transmission(-1.0_f64, 1.0)), "optical_depth");
-    assert_eq!(invalid_name(obs::transmission(f64::NAN, -1.0)), "optical_depth");
+    assert_eq!(
+        invalid_name(obs::transmission(-1.0_f64, 1.0)),
+        "optical_depth"
+    );
+    assert_eq!(
+        invalid_name(obs::transmission(f64::NAN, -1.0)),
+        "optical_depth"
+    );
     assert_eq!(invalid_name(obs::transmission(1.0_f64, -1.0)), "airmass");
-    assert_eq!(invalid_name(obs::transmission(1.0_f32, f32::NAN)), "airmass");
+    assert_eq!(
+        invalid_name(obs::transmission(1.0_f32, f32::NAN)),
+        "airmass"
+    );
     assert_eq!(invalid_name(obs::plate_scale(0.0_f64)), "focal_length");
     assert_eq!(invalid_name(obs::plate_scale(-1.0_f32)), "focal_length");
-    assert_eq!(invalid_name(obs::magnitude_from_flux_ratio(0.0_f64)), "ratio");
+    assert_eq!(
+        invalid_name(obs::magnitude_from_flux_ratio(0.0_f64)),
+        "ratio"
+    );
     assert_eq!(
         invalid_name(obs::extinction_from_optical_depth(f64::INFINITY)),
         "optical_depth"
     );
-    assert_eq!(invalid_name(obs::langley_fit(&[1.0_f64, 2.0], &[1.0])), "magnitude");
-    assert_eq!(invalid_name(obs::langley_fit(&[1.0_f64], &[1.0])), "airmass");
+    assert_eq!(
+        invalid_name(obs::langley_fit(&[1.0_f64, 2.0], &[1.0])),
+        "magnitude"
+    );
+    assert_eq!(
+        invalid_name(obs::langley_fit(&[1.0_f64], &[1.0])),
+        "airmass"
+    );
     assert_eq!(
         invalid_name(obs::langley_fit(&[1.0_f64, f64::NAN], &[1.0, 2.0])),
         "airmass"
@@ -202,7 +220,10 @@ fn boundary_neighbors() {
         invalid_name(obs::transmission(-f64::MIN_POSITIVE, 1.0)),
         "optical_depth"
     );
-    assert_eq!(invalid_name(obs::transmission(1.0, -f64::MIN_POSITIVE)), "airmass");
+    assert_eq!(
+        invalid_name(obs::transmission(1.0, -f64::MIN_POSITIVE)),
+        "airmass"
+    );
     // flux ratio: smallest positive accepted, zero rejected.
     assert!(obs::magnitude_from_flux_ratio(f64::MIN_POSITIVE).is_ok());
     assert!(obs::magnitude_from_flux_ratio(0.0_f64).is_err());
@@ -218,10 +239,18 @@ fn boundary_neighbors() {
 #[test]
 fn transmission_and_regression_properties() {
     // Independent identities: T(a+b, X) = T(a, X) T(b, X); T(tau, X) = exp(-tau X).
-    for &(a, b, x) in &[(0.1_f64, 0.25, 1.0), (0.5, 0.5, 2.5), (0.0, 0.3, 4.0), (1.2, 0.01, 1.5)] {
+    for &(a, b, x) in &[
+        (0.1_f64, 0.25, 1.0),
+        (0.5, 0.5, 2.5),
+        (0.0, 0.3, 4.0),
+        (1.2, 0.01, 1.5),
+    ] {
         let t = obs::transmission(a + b, x).unwrap();
         let p = obs::transmission(a, x).unwrap() * obs::transmission(b, x).unwrap();
-        assert!((t - p).abs() <= 8.0 * f64::EPSILON * t, "product {a} {b} {x}");
+        assert!(
+            (t - p).abs() <= 8.0 * f64::EPSILON * t,
+            "product {a} {b} {x}"
+        );
         assert!((t - (-(a + b) * x).exp()).abs() <= 8.0 * f64::EPSILON * t);
         assert!(t <= obs::transmission(a, x).unwrap());
     }
