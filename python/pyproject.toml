@@ -1,0 +1,58 @@
+[build-system]
+# The SPDX string in project.license and project.license-files need setuptools 77 or later.
+requires = ["setuptools>=77", "wheel"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "pyrmastroobs"
+version = "0.1.0"
+description = "Observational astronomy (airmass, refraction, extinction, magnitudes, CCD signal-to-noise) from the ricemath-astro-obs Rust C library."
+license = "MIT OR Apache-2.0"
+license-files = ["LICENSE-MIT", "LICENSE-APACHE"]
+requires-python = ">=3.10"
+readme = {content-type = "text/markdown", text = """
+# pyrmastroobs
+
+Observational astronomy for Python: airmass, refraction, extinction, magnitudes, CCD
+signal-to-noise, plate scale and horizon geometry. The Rust library ricemath-astro-obs computes
+every result; the package calls its C library through ctypes, in f64 and f32.
+
+```sh
+pip install pyrmastroobs
+```
+
+```python
+import pyrmastroobs
+
+print(pyrmastroobs.airmass_plane_parallel(0.5))
+```
+
+The wheel holds the C library in `pyrmastroobs/_lib/`. To use another build, set
+`RICEMATH_ASTRO_OBS_LIB` to the path of the shared library before the import.
+
+Source, guide and licence: https://github.com/ricemath/ricemath-astro-obs-rust
+(`docs/python.md`). Licence: MIT OR Apache-2.0.
+"""}
+dependencies = []
+classifiers = [
+    "Development Status :: 3 - Alpha",
+    "Intended Audience :: Science/Research",
+    "Operating System :: MacOS",
+    "Operating System :: Microsoft :: Windows",
+    "Operating System :: POSIX :: Linux",
+    "Programming Language :: Python :: 3",
+    "Programming Language :: Python :: 3 :: Only",
+    "Programming Language :: Rust",
+    "Topic :: Scientific/Engineering :: Astronomy",
+    "Typing :: Typed",
+]
+
+[project.urls]
+Repository = "https://github.com/ricemath/ricemath-astro-obs-rust"
+
+[tool.setuptools]
+packages = ["pyrmastroobs"]
+include-package-data = false
+
+[tool.setuptools.package-data]
+pyrmastroobs = ["_lib/*", "py.typed", "*.pyi"]

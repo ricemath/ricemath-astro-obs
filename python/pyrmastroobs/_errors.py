@@ -65,11 +65,12 @@ _CLASSES = {
     Kind.NO_VALUE: NoValueError,
     Kind.NULL_POINTER: NullPointerError,
     Kind.PANIC: PanicError,
+    Kind.UNKNOWN_ERROR: UnknownError,
 }
 
 
 def check(code: int, detail: Detail) -> None:
     """Raise the error class of a nonzero status code."""
-    if code:
+    if code != Kind.OK:
         kind = LIB.rm_astroobs_error_kind(code)
         raise _CLASSES.get(kind, UnknownError)(code, detail)

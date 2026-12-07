@@ -12,8 +12,8 @@ from collections.abc import Callable
 from pathlib import Path
 from typing import NamedTuple
 
+import pyrmastroobs as package
 import pytest
-import ricemath_astro_obs as package
 
 ENV = "RICEMATH_ASTRO_OBS_RESULTS"
 ROOT = Path(__file__).resolve().parents[2]

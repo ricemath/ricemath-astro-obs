@@ -5,7 +5,7 @@ import subprocess
 import sys
 from pathlib import Path
 
-import ricemath_astro_obs as package
+import pyrmastroobs as package
 
 ROOT = Path(__file__).resolve().parents[2]
 

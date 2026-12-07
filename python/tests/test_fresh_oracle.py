@@ -6,8 +6,8 @@ Each result y meets abs(y - o) <= k * eps * scale with the row's own k and scale
 import math
 from pathlib import Path
 
+import pyrmastroobs as package
 import pytest
-import ricemath_astro_obs as package
 
 ROOT = Path(__file__).resolve().parents[2]
 TABLE = ROOT / "tests" / "sverif" / "generated" / "fresh_points.tsv"

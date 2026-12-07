@@ -2,10 +2,29 @@
 
 ## Status
 
-The `ricemath_astro_obs` package lives in `python/ricemath_astro_obs`.
-It is not published. There is no wheel. It uses only the Python standard library
-at runtime; local tests use pytest and ruff. Build the shared C library before
-importing the package. `__version__` reports the loaded C library version.
+The `pyrmastroobs` package lives in `python/pyrmastroobs`.
+Its platform wheels (`pyrmastroobs-0.1.0-py3-none-<platform>.whl`) hold the C library in
+`pyrmastroobs/_lib/`. It uses only the Python standard library at runtime; local tests use
+pytest and ruff. In a checkout, build the shared C library before importing the package.
+`__version__` reports the loaded C library version.
+
+## Install
+
+```sh
+pip install pyrmastroobs
+```
+
+```python
+import pyrmastroobs
+```
+
+The package loads the C library from `RICEMATH_ASTRO_OBS_LIB` when it is set, else from
+`_lib/` next to `_native.py` (the installed wheel), else from `target/release/` of the
+checkout. `python3 -m pip wheel --no-deps --no-build-isolation -w target/wheels ./python`
+builds a wheel from a checkout: `python/setup.py` runs
+`cargo build --release --locked -p ricemath-astro-obs-capi` (it reads `target/<triple>/release/`
+when `CARGO_BUILD_TARGET` is set) and copies the library into the wheel.
+`.github/workflows/wheels.yml` builds the wheels for Linux, macOS and Windows with cibuildwheel.
 
 ## Why ctypes
 
@@ -23,8 +42,9 @@ nice -n 10 cargo build --offline --locked -j 2 --release -p ricemath-astro-obs-c
 PYTHONPATH=python python3 python/examples/example.py
 ```
 
-The default library is `target/release/libricemath_astro_obs_capi.so` on Linux,
-`.dylib` on macOS, or `.dll` on Windows. To use another build, set
+In a checkout without `_lib/`, the default library is
+`target/release/libricemath_astro_obs_capi.so` on Linux, `libricemath_astro_obs_capi.dylib` on macOS,
+or `ricemath_astro_obs_capi.dll` on Windows. To use another build, set
 `RICEMATH_ASTRO_OBS_LIB` to the shared library path before importing the package:
 
 ```sh
