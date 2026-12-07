@@ -1,7 +1,7 @@
 """Alternating successful and failing calls: no result or error detail leaks between calls."""
 
 import pytest
-import ricemath_astro_obs as package
+import pyrmastroobs as package
 
 
 def test_alternating_scalar_calls_replace_result_and_error() -> None:

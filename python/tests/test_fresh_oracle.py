@@ -7,7 +7,7 @@ import math
 from pathlib import Path
 
 import pytest
-import ricemath_astro_obs as package
+import pyrmastroobs as package
 
 ROOT = Path(__file__).resolve().parents[2]
 TABLE = ROOT / "tests" / "sverif" / "generated" / "fresh_points.tsv"
