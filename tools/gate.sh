@@ -36,6 +36,7 @@ done
 perl -MFFI::Platypus -e1 >/dev/null 2>&1 || fail "required Perl module FFI::Platypus is missing"
 perl -MTest2::V0 -e1 >/dev/null 2>&1 || fail "required Perl module Test2::V0 is missing"
 python3 -c 'import pytest' >/dev/null 2>&1 || fail "required Python module pytest is missing"
+python3 -c 'import setuptools, wheel' >/dev/null 2>&1 || fail "required Python modules setuptools and wheel are missing"
 cargo fmt --version >/dev/null 2>&1 || fail "required Rust component rustfmt is not installed"
 cargo clippy --version >/dev/null 2>&1 || fail "required Rust component clippy is not installed"
 
@@ -394,10 +395,9 @@ cargo run --offline --locked $J --quiet -p ricemath-astro-obs-wasm --example fix
 PYTHONPATH="$PWD/python" RICEMATH_ASTRO_OBS_RESULTS="$PWD/target/python/fixture_results.tsv" python3 -m pytest -q python/tests
 
 step "Python: wheel build, install and replay"
-if python3 -c 'import setuptools, wheel' >/dev/null 2>&1; then
-  rm -rf target/wheels target/wheel-venv target/wheel-run target/python-build
-  CARGO_NET_OFFLINE=true python3 -m pip wheel --quiet --no-deps --no-build-isolation --no-index -w target/wheels python
-  WHEEL=$(python3 -I - <<'PY'
+rm -rf target/wheels target/wheel-venv target/wheel-run target/python-build
+CARGO_NET_OFFLINE=true python3 -m pip wheel --quiet --no-deps --no-build-isolation --no-index -w target/wheels python
+WHEEL=$(python3 -I - <<'PY'
 import sys
 import zipfile
 from pathlib import Path
@@ -414,15 +414,14 @@ if not any(m.startswith("pyrmastroobs/_lib/") and "ricemath_astro_obs_capi" in m
 print(wheels[0])
 PY
 )
-  python3 -m venv --system-site-packages target/wheel-venv
-  target/wheel-venv/bin/python -m pip install --quiet --no-deps --no-index "$WHEEL"
-  mkdir -p target/wheel-run
-  (cd target/wheel-run && env -u RICEMATH_ASTRO_OBS_LIB -u PYTHONPATH \
-    RICEMATH_ASTRO_OBS_RESULTS="$OLDPWD/target/python/fixture_results.tsv" \
-    "$OLDPWD/target/wheel-venv/bin/python" -m pytest -q -p no:cacheprovider --rootdir . "$OLDPWD/python/tests/test_replay.py")
-else
-  echo "SKIPPED: setuptools or wheel is not installed"
-fi
+python3 -m venv --system-site-packages target/wheel-venv
+target/wheel-venv/bin/python -m pip install --quiet --no-deps --no-index "$WHEEL"
+mkdir -p target/wheel-run
+(cd target/wheel-run && env -u RICEMATH_ASTRO_OBS_LIB -u PYTHONPATH \
+  "$OLDPWD/target/wheel-venv/bin/python" -c 'import sys; from pyrmastroobs import _native as n; sys.exit(0 if n.LIB._name == str(n.BUNDLED) and "wheel-venv" in n.LIB._name else f"gate: ERROR: library {n.LIB._name} is not the wheel copy")')
+(cd target/wheel-run && env -u RICEMATH_ASTRO_OBS_LIB -u PYTHONPATH \
+  RICEMATH_ASTRO_OBS_RESULTS="$OLDPWD/target/python/fixture_results.tsv" \
+  "$OLDPWD/target/wheel-venv/bin/python" -m pytest -q -p no:cacheprovider --rootdir . "$OLDPWD/python/tests/test_replay.py")
 
 step "MATLAB: generated files match the C header"
 python3 -I tools/matlab/gen_mex.py --check
