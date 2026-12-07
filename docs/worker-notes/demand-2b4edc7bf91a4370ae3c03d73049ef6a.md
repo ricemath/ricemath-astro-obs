@@ -7,3 +7,7 @@ when present, else ctypes. Parity test in python/tests/test_pyo3_parity.py (plai
 project has no pytest-bdd). Stubs stay valid since names and signatures are the same.
 
 - Read package, lib.rs, errors; next: read capi to mirror core calls and error details.
+- Wrote python/pyo3/src/functions.rs (106 pyfunctions by macro, PyBuffer then sequence fallback,
+  py.detach, catch_unwind -> PanicError), moved Kind/LineFit/LibraryNotFoundError to _types.py.
+- __init__.py picks pyo3 then ctypes (BACKEND); parity test + feature; gate step runs it.
+- cargo is not on this shell PATH (direct calls need approval); running tools/gate.sh instead.

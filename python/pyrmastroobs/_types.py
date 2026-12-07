@@ -1,4 +1,4 @@
-"""Types that the ctypes layer and the pyo3 module share; this module does not load the C library."""
+"""Types that the ctypes layer and the pyo3 module share; this module loads no C library."""
 
 import dataclasses
 import enum

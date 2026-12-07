@@ -26,7 +26,8 @@ if _backend is not None:
     FUNCTIONS = {
         name: getattr(_backend, name)
         for name in dir(_backend)
-        if not name.startswith("_") and callable(getattr(_backend, name))
+        if not name.startswith("_")
+        and callable(getattr(_backend, name))
         and not isinstance(getattr(_backend, name), type)
     }
     try:
