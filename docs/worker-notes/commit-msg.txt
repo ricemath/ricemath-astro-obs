@@ -1,0 +1,5 @@
+ASTROOBS-SVERIF-FIX-R2-2-CORE-BOUNDARIES: both-lane boundary and property tests
+
+Add special-value, adjacent-float, monotonicity and noisy-regression normal-equation tests to tests/sverif.rs; record residual limits in docs/sverif/report.md.
+
+Co-Authored-By: Claude Sonnet 5.5 <noreply@anthropic.com>
