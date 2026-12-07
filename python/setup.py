@@ -6,6 +6,7 @@ import sys
 from pathlib import Path
 
 from setuptools import Distribution, setup
+from setuptools.command.bdist_wheel import bdist_wheel
 from setuptools.command.build_py import build_py
 
 HERE = Path(__file__).resolve().parent
@@ -56,11 +57,20 @@ class BinaryDistribution(Distribution):
         return True
 
 
+class PlatformWheel(bdist_wheel):
+    """Tag the wheel py3-none-<platform>: ctypes needs no CPython ABI, but the library is native."""
+
+    def get_tag(self) -> tuple[str, str, str]:
+        """Keep the platform tag of the build and drop the interpreter and ABI tags."""
+        _, _, platform = super().get_tag()
+        return "py3", "none", platform
+
+
 # Keep build files and egg-info under target/, out of the source tree.
 BUILD = ROOT / "target" / "python-build"
 BUILD.mkdir(parents=True, exist_ok=True)
 setup(
-    cmdclass={"build_py": BuildWithLibrary},
+    cmdclass={"build_py": BuildWithLibrary, "bdist_wheel": PlatformWheel},
     distclass=BinaryDistribution,
     options={"build": {"build_base": str(BUILD)}, "egg_info": {"egg_base": str(BUILD)}},
 )
