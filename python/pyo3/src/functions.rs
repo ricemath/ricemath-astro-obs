@@ -1,0 +1,472 @@
+//! The public functions of the module, grouped by source module, each in f64 and f32 forms.
+//!
+//! Each function has the name, parameter names and order of the function of the ctypes layer
+//! (`python/pyrmastroobs/_functions.py`). The status code of an error uses the C parameter list
+//! (inputs, lengths and `out`), as the C library does. The math runs with the GIL released.
+
+use core::panic::AssertUnwindSafe;
+
+use pyo3::buffer::PyBuffer;
+use pyo3::exceptions::PyTypeError;
+use pyo3::prelude::*;
+use pyo3::types::{PyDict, PyTuple};
+use ricemath_astro_obs::{
+    Error, airmass, chapman, extinction, fluxdensity, horizon, magnitude, platescale, refraction,
+    snr,
+};
+
+use crate::{PANIC, status_error, to_py_err};
+
+/// Run `f` with the GIL released; a core error or a panic becomes the exception of its status.
+fn run<T: Send>(
+    py: Python<'_>,
+    params: &[&str],
+    f: impl FnOnce() -> Result<T, Error> + Send,
+) -> PyResult<T> {
+    match py.detach(|| std::panic::catch_unwind(AssertUnwindSafe(f))) {
+        Ok(Ok(v)) => Ok(v),
+        Ok(Err(e)) => Err(to_py_err(py, &e, params)),
+        Err(_) => Err(status_error(
+            py,
+            PANIC,
+            "",
+            "the library had an internal error",
+        )),
+    }
+}
+
+/// Values of a slice input: through the buffer protocol when the item type is `f64`, else each
+/// item as a float (the same conversion as the ctypes layer).
+fn values_f64(obj: &Bound<'_, PyAny>) -> PyResult<Vec<f64>> {
+    match PyBuffer::<f64>::get(obj) {
+        Ok(buffer) => buffer.to_vec(obj.py()),
+        Err(_) => obj.extract::<Vec<f64>>(),
+    }
+}
+
+/// Values of a slice input: through the buffer protocol when the item type is `f32`, else each
+/// item as a float (the same conversion as the ctypes layer).
+fn values_f32(obj: &Bound<'_, PyAny>) -> PyResult<Vec<f32>> {
+    match PyBuffer::<f32>::get(obj) {
+        Ok(buffer) => buffer.to_vec(obj.py()),
+        Err(_) => obj.extract::<Vec<f32>>(),
+    }
+}
+
+/// The `LineFit` class of the package.
+fn line_fit(py: Python<'_>, slope: f64, intercept: f64) -> PyResult<Py<PyAny>> {
+    let class = py.import("pyrmastroobs._types")?.getattr("LineFit")?;
+    Ok(class.call1((slope, intercept))?.unbind())
+}
+
+/// One scalar function of `$module` in f64 (`$name`) and f32 (`$name32`) forms.
+macro_rules! scalar {
+    ($module:ident, $name:ident, $name32:ident, $($arg:ident),+) => {
+        #[doc = concat!("`", stringify!($module), "::", stringify!($name), "` in f64.")]
+        #[pyfunction]
+        #[pyo3(signature = ($($arg),+))]
+        pub(crate) fn $name(py: Python<'_>, $($arg: f64),+) -> PyResult<f64> {
+            run(py, &[$(stringify!($arg),)+ "out"], move || $module::$name($($arg),+))
+        }
+
+        #[doc = concat!("`", stringify!($module), "::", stringify!($name), "` in f32.")]
+        #[pyfunction]
+        #[pyo3(signature = ($($arg),+))]
+        pub(crate) fn $name32(py: Python<'_>, $($arg: f32),+) -> PyResult<f32> {
+            run(py, &[$(stringify!($arg),)+ "out"], move || $module::$name($($arg),+))
+        }
+    };
+}
+
+/// The arguments of a call bound to `names` by the positional-or-keyword rule of Python.
+fn bind<'py, const N: usize>(
+    names: [&str; N],
+    args: &Bound<'py, PyTuple>,
+    kwargs: Option<&Bound<'py, PyDict>>,
+) -> PyResult<[Bound<'py, PyAny>; N]> {
+    if args.len() > N {
+        let given = args.len();
+        return Err(PyTypeError::new_err(format!(
+            "takes {N} arguments but {given} were given"
+        )));
+    }
+    let mut slots: Vec<Option<Bound<'py, PyAny>>> = vec![None; N];
+    for (slot, value) in slots.iter_mut().zip(args.iter()) {
+        *slot = Some(value);
+    }
+    if let Some(kwargs) = kwargs {
+        for (key, value) in kwargs.iter() {
+            let key: String = key.extract()?;
+            let position = names.iter().position(|n| *n == key);
+            match position.and_then(|p| slots.get_mut(p)) {
+                None => {
+                    return Err(PyTypeError::new_err(format!(
+                        "got an unexpected keyword argument '{key}'"
+                    )));
+                }
+                Some(Some(_)) => {
+                    return Err(PyTypeError::new_err(format!(
+                        "got multiple values for argument '{key}'"
+                    )));
+                }
+                Some(empty) => *empty = Some(value),
+            }
+        }
+    }
+    let mut bound = Vec::with_capacity(N);
+    for (name, slot) in names.iter().zip(slots) {
+        bound.push(slot.ok_or_else(|| {
+            PyTypeError::new_err(format!("missing a required argument: '{name}'"))
+        })?);
+    }
+    bound
+        .try_into()
+        .map_err(|_| PyTypeError::new_err("wrong number of arguments"))
+}
+
+/// One scalar function with more than six parameters. The arguments are bound by [`bind`], so
+/// the Rust function has three parameters, and `$text` is the Python signature.
+macro_rules! scalar_wide {
+    ($module:ident, $name:ident, $name32:ident, $text:literal, $($arg:ident),+) => {
+        #[doc = concat!("`", stringify!($module), "::", stringify!($name), "` in f64.")]
+        #[pyfunction]
+        #[pyo3(signature = (*args, **kwargs), text_signature = $text)]
+        pub(crate) fn $name(
+            py: Python<'_>,
+            args: &Bound<'_, PyTuple>,
+            kwargs: Option<&Bound<'_, PyDict>>,
+        ) -> PyResult<f64> {
+            let [$($arg),+] = bind([$(stringify!($arg)),+], args, kwargs)?;
+            $(let $arg: f64 = $arg.extract()?;)+
+            run(py, &[$(stringify!($arg),)+ "out"], move || $module::$name($($arg),+))
+        }
+
+        #[doc = concat!("`", stringify!($module), "::", stringify!($name), "` in f32.")]
+        #[pyfunction]
+        #[pyo3(signature = (*args, **kwargs), text_signature = $text)]
+        pub(crate) fn $name32(
+            py: Python<'_>,
+            args: &Bound<'_, PyTuple>,
+            kwargs: Option<&Bound<'_, PyDict>>,
+        ) -> PyResult<f32> {
+            let [$($arg),+] = bind([$(stringify!($arg)),+], args, kwargs)?;
+            $(let $arg: f32 = $arg.extract()?;)+
+            run(py, &[$(stringify!($arg),)+ "out"], move || $module::$name($($arg),+))
+        }
+    };
+}
+
+// airmass and chapman
+scalar!(airmass, airmass_plane_parallel, airmass_plane_parallel_f32, zenith);
+scalar!(airmass, airmass_spherical, airmass_spherical_f32, zenith, radius_ratio);
+scalar!(chapman, airmass_exponential, airmass_exponential_f32, zenith, radius_ratio);
+
+// extinction
+scalar!(extinction, observed_magnitude, observed_magnitude_f32, magnitude, coefficient, airmass);
+scalar!(
+    extinction,
+    extra_atmospheric_magnitude,
+    extra_atmospheric_magnitude_f32,
+    magnitude,
+    coefficient,
+    airmass
+);
+scalar!(extinction, transmission, transmission_f32, optical_depth, airmass);
+scalar!(
+    extinction,
+    extinction_from_optical_depth,
+    extinction_from_optical_depth_f32,
+    optical_depth
+);
+scalar!(
+    extinction,
+    optical_depth_from_extinction,
+    optical_depth_from_extinction_f32,
+    coefficient
+);
+scalar!(
+    extinction,
+    optical_depth_power_law,
+    optical_depth_power_law_f32,
+    tau_ref,
+    wavelength,
+    wavelength_ref,
+    exponent
+);
+scalar!(
+    extinction,
+    angstrom_exponent,
+    angstrom_exponent_f32,
+    tau_1,
+    wavelength_1,
+    tau_2,
+    wavelength_2
+);
+scalar!(
+    extinction,
+    rayleigh_optical_depth,
+    rayleigh_optical_depth_f32,
+    tau_ref,
+    wavelength,
+    wavelength_ref,
+    pressure,
+    pressure_ref
+);
+
+/// C parameter names of `langley_fit`.
+const LANGLEY_PARAMS: [&str; 5] = ["airmass", "airmass_len", "magnitude", "magnitude_len", "out"];
+
+/// `extinction::langley_fit` in f64.
+#[pyfunction]
+#[pyo3(signature = (airmass, magnitude))]
+pub(crate) fn langley_fit(
+    py: Python<'_>,
+    airmass: &Bound<'_, PyAny>,
+    magnitude: &Bound<'_, PyAny>,
+) -> PyResult<Py<PyAny>> {
+    let a = values_f64(airmass)?;
+    let m = values_f64(magnitude)?;
+    let fit = run(py, &LANGLEY_PARAMS, move || extinction::langley_fit(&a, &m))?;
+    line_fit(py, fit.slope, fit.intercept)
+}
+
+/// `extinction::langley_fit` in f32.
+#[pyfunction]
+#[pyo3(signature = (airmass, magnitude))]
+pub(crate) fn langley_fit_f32(
+    py: Python<'_>,
+    airmass: &Bound<'_, PyAny>,
+    magnitude: &Bound<'_, PyAny>,
+) -> PyResult<Py<PyAny>> {
+    let a = values_f32(airmass)?;
+    let m = values_f32(magnitude)?;
+    let fit = run(py, &LANGLEY_PARAMS, move || extinction::langley_fit(&a, &m))?;
+    line_fit(py, f64::from(fit.slope), f64::from(fit.intercept))
+}
+
+// fluxdensity
+scalar!(fluxdensity, ab_magnitude, ab_magnitude_f32, flux_density);
+scalar!(fluxdensity, flux_density_from_ab, flux_density_from_ab_f32, magnitude);
+scalar!(fluxdensity, st_magnitude, st_magnitude_f32, flux_density);
+scalar!(fluxdensity, flux_density_from_st, flux_density_from_st_f32, magnitude);
+scalar!(fluxdensity, flux_nu_from_lambda, flux_nu_from_lambda_f32, flux_density, wavelength);
+scalar!(fluxdensity, flux_lambda_from_nu, flux_lambda_from_nu_f32, flux_density, wavelength);
+
+// horizon
+scalar!(horizon, zenith_distance, zenith_distance_f32, hour_angle, declination, latitude);
+scalar!(horizon, parallactic_angle, parallactic_angle_f32, hour_angle, declination, latitude);
+scalar!(
+    horizon,
+    hour_angle_at_zenith_distance,
+    hour_angle_at_zenith_distance_f32,
+    zenith,
+    declination,
+    latitude
+);
+scalar!(horizon, zenith_distance_rate, zenith_distance_rate_f32, hour_angle, declination, latitude);
+scalar!(
+    horizon,
+    parallactic_angle_rate,
+    parallactic_angle_rate_f32,
+    hour_angle,
+    declination,
+    latitude
+);
+
+// magnitude
+scalar!(magnitude, magnitude_from_flux_ratio, magnitude_from_flux_ratio_f32, ratio);
+scalar!(
+    magnitude,
+    flux_ratio_from_magnitude,
+    flux_ratio_from_magnitude_f32,
+    magnitude_difference
+);
+scalar!(magnitude, magnitude_sum, magnitude_sum_f32, magnitude_1, magnitude_2);
+scalar!(magnitude, distance_modulus, distance_modulus_f32, distance_pc);
+scalar!(magnitude, distance_from_modulus, distance_from_modulus_f32, modulus);
+scalar!(magnitude, absolute_magnitude, absolute_magnitude_f32, magnitude, distance_pc);
+scalar!(
+    magnitude,
+    magnitude_per_pixel,
+    magnitude_per_pixel_f32,
+    surface_brightness,
+    pixel_area
+);
+scalar!(magnitude, count_rate, count_rate_f32, magnitude, zero_point);
+scalar!(magnitude, surface_brightness, surface_brightness_f32, magnitude, pixel_area);
+scalar!(magnitude, apparent_magnitude, apparent_magnitude_f32, absolute, distance_pc);
+scalar!(magnitude, magnitude_error_from_snr, magnitude_error_from_snr_f32, snr);
+
+/// C parameter names of `magnitude_total`.
+const TOTAL_PARAMS: [&str; 3] = ["magnitudes", "magnitudes_len", "out"];
+
+/// `magnitude::magnitude_total` in f64.
+#[pyfunction]
+#[pyo3(signature = (magnitudes))]
+pub(crate) fn magnitude_total(py: Python<'_>, magnitudes: &Bound<'_, PyAny>) -> PyResult<f64> {
+    let m = values_f64(magnitudes)?;
+    run(py, &TOTAL_PARAMS, move || magnitude::magnitude_total(&m))
+}
+
+/// `magnitude::magnitude_total` in f32.
+#[pyfunction]
+#[pyo3(signature = (magnitudes))]
+pub(crate) fn magnitude_total_f32(py: Python<'_>, magnitudes: &Bound<'_, PyAny>) -> PyResult<f32> {
+    let m = values_f32(magnitudes)?;
+    run(py, &TOTAL_PARAMS, move || magnitude::magnitude_total(&m))
+}
+
+// platescale
+scalar!(platescale, plate_scale, plate_scale_f32, focal_length);
+scalar!(platescale, angular_size, angular_size_f32, size, focal_length);
+scalar!(platescale, size_from_angle, size_from_angle_f32, angle, focal_length);
+scalar!(platescale, focal_plane_angle, focal_plane_angle_f32, offset, focal_length);
+scalar!(platescale, focal_plane_offset, focal_plane_offset_f32, angle, focal_length);
+scalar!(platescale, diffraction_limit, diffraction_limit_f32, wavelength, aperture);
+
+// refraction
+scalar!(
+    refraction,
+    refraction_from_apparent,
+    refraction_from_apparent_f32,
+    apparent_zenith,
+    index
+);
+scalar!(refraction, refraction_from_true, refraction_from_true_f32, true_zenith, index);
+scalar!(
+    refraction,
+    differential_refraction,
+    differential_refraction_f32,
+    true_zenith,
+    index_1,
+    index_2
+);
+scalar!(refraction, refraction_tan_series, refraction_tan_series_f32, apparent_zenith, a, b);
+scalar!(
+    refraction,
+    refraction_shell_from_apparent,
+    refraction_shell_from_apparent_f32,
+    apparent_zenith,
+    index,
+    radius_ratio
+);
+scalar!(
+    refraction,
+    refraction_shell_from_true,
+    refraction_shell_from_true_f32,
+    true_zenith,
+    index,
+    radius_ratio
+);
+
+// snr
+scalar!(
+    snr,
+    signal_to_noise,
+    signal_to_noise_f32,
+    source_rate,
+    sky_rate,
+    dark_rate,
+    read_noise,
+    pixels,
+    exposure
+);
+scalar!(snr, exposure_time, exposure_time_f32, snr, source_rate, sky_rate, dark_rate, read_noise, pixels);
+scalar!(
+    snr,
+    limiting_source_rate,
+    limiting_source_rate_f32,
+    snr,
+    exposure,
+    sky_rate,
+    dark_rate,
+    read_noise,
+    pixels
+);
+scalar_wide!(
+    snr,
+    signal_to_noise_ccd,
+    signal_to_noise_ccd_f32,
+    "(source_rate, sky_rate, dark_rate, read_noise, digitization_noise, pixels, sky_pixels, exposure)",
+    source_rate,
+    sky_rate,
+    dark_rate,
+    read_noise,
+    digitization_noise,
+    pixels,
+    sky_pixels,
+    exposure
+);
+scalar_wide!(
+    snr,
+    exposure_time_ccd,
+    exposure_time_ccd_f32,
+    "(snr, source_rate, sky_rate, dark_rate, read_noise, digitization_noise, pixels, sky_pixels)",
+    snr,
+    source_rate,
+    sky_rate,
+    dark_rate,
+    read_noise,
+    digitization_noise,
+    pixels,
+    sky_pixels
+);
+scalar_wide!(
+    snr,
+    limiting_source_rate_ccd,
+    limiting_source_rate_ccd_f32,
+    "(snr, exposure, sky_rate, dark_rate, read_noise, digitization_noise, pixels, sky_pixels)",
+    snr,
+    exposure,
+    sky_rate,
+    dark_rate,
+    read_noise,
+    digitization_noise,
+    pixels,
+    sky_pixels
+);
+
+/// Add every function of this file to the module `m`.
+macro_rules! add_all {
+    ($m:ident, $($f:ident),+ $(,)?) => {
+        $( $m.add_function(wrap_pyfunction!($f, $m)?)?; )+
+    };
+}
+
+/// Add the public functions to the module `m`.
+pub(crate) fn add(m: &Bound<'_, PyModule>) -> PyResult<()> {
+    add_all!(
+        m,
+        airmass_plane_parallel, airmass_plane_parallel_f32, airmass_spherical, airmass_spherical_f32,
+        airmass_exponential, airmass_exponential_f32, observed_magnitude, observed_magnitude_f32,
+        extra_atmospheric_magnitude, extra_atmospheric_magnitude_f32, transmission, transmission_f32,
+        extinction_from_optical_depth, extinction_from_optical_depth_f32,
+        optical_depth_from_extinction, optical_depth_from_extinction_f32, langley_fit,
+        langley_fit_f32, optical_depth_power_law, optical_depth_power_law_f32, angstrom_exponent,
+        angstrom_exponent_f32, rayleigh_optical_depth, rayleigh_optical_depth_f32, ab_magnitude,
+        ab_magnitude_f32, flux_density_from_ab, flux_density_from_ab_f32, st_magnitude,
+        st_magnitude_f32, flux_density_from_st, flux_density_from_st_f32, flux_nu_from_lambda,
+        flux_nu_from_lambda_f32, flux_lambda_from_nu, flux_lambda_from_nu_f32, zenith_distance,
+        zenith_distance_f32, parallactic_angle, parallactic_angle_f32,
+        hour_angle_at_zenith_distance, hour_angle_at_zenith_distance_f32, zenith_distance_rate,
+        zenith_distance_rate_f32, parallactic_angle_rate, parallactic_angle_rate_f32,
+        magnitude_from_flux_ratio, magnitude_from_flux_ratio_f32, flux_ratio_from_magnitude,
+        flux_ratio_from_magnitude_f32, magnitude_sum, magnitude_sum_f32, distance_modulus,
+        distance_modulus_f32, distance_from_modulus, distance_from_modulus_f32, absolute_magnitude,
+        absolute_magnitude_f32, magnitude_per_pixel, magnitude_per_pixel_f32, count_rate,
+        count_rate_f32, magnitude_total, magnitude_total_f32, surface_brightness,
+        surface_brightness_f32, apparent_magnitude, apparent_magnitude_f32,
+        magnitude_error_from_snr, magnitude_error_from_snr_f32, plate_scale, plate_scale_f32,
+        angular_size, angular_size_f32, size_from_angle, size_from_angle_f32, focal_plane_angle,
+        focal_plane_angle_f32, focal_plane_offset, focal_plane_offset_f32, diffraction_limit,
+        diffraction_limit_f32, refraction_from_apparent, refraction_from_apparent_f32,
+        refraction_from_true, refraction_from_true_f32, differential_refraction,
+        differential_refraction_f32, refraction_tan_series, refraction_tan_series_f32,
+        refraction_shell_from_apparent, refraction_shell_from_apparent_f32,
+        refraction_shell_from_true, refraction_shell_from_true_f32, signal_to_noise,
+        signal_to_noise_f32, exposure_time, exposure_time_f32, limiting_source_rate,
+        limiting_source_rate_f32, signal_to_noise_ccd, signal_to_noise_ccd_f32, exposure_time_ccd,
+        exposure_time_ccd_f32, limiting_source_rate_ccd, limiting_source_rate_ccd_f32,
+    );
+    Ok(())
+}

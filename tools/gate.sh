@@ -430,7 +430,7 @@ rm -rf target/python-pyo3
 mkdir -p target/python-pyo3
 cp target/pyo3/release/lib_native_pyo3.so target/python-pyo3/_native_pyo3.abi3.so
 PYTHONPATH="$PWD/python" RICEMATH_ASTRO_OBS_PYO3_DIR="$PWD/target/python-pyo3" \
-  timeout 60 python3 -m pytest -q -p no:cacheprovider --durations=0 python/tests/test_bdd_pyo3_errors.py
+  timeout 60 python3 -m pytest -q -p no:cacheprovider --durations=0 python/tests/test_bdd_pyo3_errors.py python/tests/test_bdd_pyo3_parity.py
 
 step "MATLAB: generated files match the C header"
 python3 -I tools/matlab/gen_mex.py --check

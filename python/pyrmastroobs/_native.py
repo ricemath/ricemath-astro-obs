@@ -5,6 +5,8 @@ import os
 import sys
 from pathlib import Path
 
+from ._types import LibraryNotFoundError
+
 ENV = "RICEMATH_ASTRO_OBS_LIB"
 ROOT = Path(__file__).resolve().parents[2]
 SUFFIX = {"darwin": ".dylib", "win32": ".dll"}.get(sys.platform, ".so")
@@ -50,10 +52,6 @@ PROTOTYPES: dict[str, str] = {
     **_scalars(_LATER),
     **_scalars(_RATES),
 }
-
-
-class LibraryNotFoundError(OSError):
-    """The C library is in none of the three places."""
 
 
 class Detail(ctypes.Structure):

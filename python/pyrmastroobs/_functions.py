@@ -1,12 +1,12 @@
 """The public functions, built from one table by one factory."""
 
 import ctypes
-import dataclasses
 import inspect
 from collections.abc import Callable, Sequence
 
 from ._errors import check
 from ._native import LANES, LIB, Detail
+from ._types import LineFit
 
 # Public function: parameter names in C order.
 _TABLE = """
@@ -67,14 +67,6 @@ digitization_noise pixels sky_pixels
 limiting_source_rate_ccd: snr exposure sky_rate dark_rate read_noise \
 digitization_noise pixels sky_pixels
 """
-
-
-@dataclasses.dataclass(frozen=True)
-class LineFit:
-    """Fitted line, magnitude = intercept + slope * airmass."""
-
-    slope: float
-    intercept: float
 
 
 def _make(name: str, params: Sequence[str], lane: int) -> Callable[..., float | LineFit]:

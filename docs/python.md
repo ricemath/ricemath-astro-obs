@@ -26,6 +26,18 @@ builds a wheel from a checkout: `python/setup.py` runs
 when `CARGO_BUILD_TARGET` is set) and copies the library into the wheel.
 `.github/workflows/wheels.yml` builds the wheels for Linux, macOS and Windows with cibuildwheel.
 
+## pyo3 module
+
+`python/pyo3` builds the extension module `pyrmastroobs._native_pyo3` (pyo3, abi3). It has
+every public function of the ctypes layer, with the same names, parameter names, f64 and f32
+forms, status codes and error classes. Slice inputs go through the buffer protocol (an
+`array.array` or `memoryview` of the lane type is read directly; other items are converted
+one by one, as in the ctypes layer); there is no numpy dependency. The math runs with the
+GIL released. When `_native_pyo3` is in the package, `import pyrmastroobs` uses it and
+`pyrmastroobs.BACKEND` is `"pyo3"`; else the package uses ctypes and `BACKEND` is `"ctypes"`.
+With the pyo3 module, `__version__` is the installed distribution version (`"unknown"` in a
+checkout). `python/tests/test_bdd_pyo3_parity.py` checks the parity.
+
 ## Why ctypes
 
 ctypes calls the existing C ABI without a Python extension or a second copy of

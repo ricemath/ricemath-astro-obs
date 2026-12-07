@@ -1,8 +1,7 @@
 """Errors of the C library: one class per kind of status code."""
 
-import enum
-
 from ._native import LIB, Detail
+from ._types import Kind
 
 _NUMBER_FIELDS = (
     (1, "expected"),
@@ -11,17 +10,6 @@ _NUMBER_FIELDS = (
     (8, "expected_value"),
     (16, "found_value"),
 )
-
-
-class Kind(enum.IntEnum):
-    """Kind of a status code: its low byte."""
-
-    OK = 0
-    INVALID_INPUT = 1
-    NO_VALUE = 2
-    NULL_POINTER = 3
-    PANIC = 4
-    UNKNOWN_ERROR = 5
 
 
 class AstroObsError(Exception):
