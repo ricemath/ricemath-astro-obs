@@ -202,6 +202,22 @@ Recheck 2 (2026-12-06, base c6153325242a8932122d5371b7e834bed9ee8ea6), after fix
 - F1 — still open, B. No `#[ignore]` exists in tests/sverif.rs, so there is none to remove; no failing numerical test exists. Remaining SKIPPED statements: D1.20 (no `cargo public-api`, no astropy; unchanged), D2.x/D3.1/D3.2/D3.17 and D3.6 to D3.10 (no complete function/type/route crosswalk; subnormal and overflow outcomes not enumerated), D4.6/D4.7 (the R2-2 transmission and normal-equation tests exist, but the statement rows were not re-graded by a complete property audit), D5.5 and D5.7 to D5.12 (no per-binding independent O/X; PANIC/UNKNOWN_ERROR only in C; later 14 Go-cgo functions), D6.1/D6.2/D6.6 (semantic documentation audit not done), D7.3/D7.5 (no per-property mutation audit).
 - Tools: `python3 -I -c 'import mpmath'` fails; the fallback interpreter with `-I` provides mpmath, numpy and scipy. astropy is still absent. The S/X recomputation of recheck 1 was not repeated; the generator and table are unchanged. No code is found wrong; no src/ line is changed.
 
+Fix row R3-2 (2026-12-07; boundary and property part of F1: D3.6 to D3.10, D4.6, D4.7, D7.5). New tests in tests/sverif.rs, each in the f64 and f32 modules:
+
+- `subnormal_and_overflow_outcomes`: for transmission, magnitude_from_flux_ratio, flux_ratio_from_magnitude, extinction_from_optical_depth, optical_depth_from_extinction and plate_scale, the smallest subnormal, the largest subnormal, MAX/2 and MAX (and their negatives where the domain allows) each have an explicit outcome: an exact value by bits (transmission of a subnormal is 1, of an overflowing product is +0; flux_ratio_from_magnitude of a subnormal is 1, of +MAX is +0; both optical-depth conversions map the smallest subnormal to itself), a value within 8 eps of an f64 reference, a subnormal result (transmission and flux ratio at gradual underflow, plate_scale(MAX)), or an error with its kind and, for InvalidInput, the first argument name. Overflow gives NoValue: plate_scale(smallest subnormal), extinction_from_optical_depth(±MAX), flux_ratio_from_magnitude(-MAX/2 and -MAX). Deliberate wrong outcomes (Ok for an overflow, the wrong argument name, the smallest subnormal for +0) are rejected by the same classifier.
+- `transmission_monotone_in_airmass_random_sweep`: 2000 points from a fixed-seed generator (tau in [0, 5], X in [1, 40], X + d with d in [0, 3]); T is nonincreasing in airmass. The deliberately wrong function exp(+tau X) fails the same predicate.
+- `noisy_regression_random_sweep`: 200 fixed-seed noisy data sets (6 to 20 points, uniform noise ±0.05); both residual normal equations sum(r) = 0 and sum(r x) = 0 hold within 8 eps kappa S, with kappa = sum(x^2)/sum((x - mean)^2) and S = max(1, max|x|) sum(|y| + |a| + |b x|). The same check rejects each fit with its slope increased by 0.1.
+
+`cargo test --offline --test sverif`: 21 passed, 0 failed, 0 ignored.
+
+Residual limits (still open in F1):
+
+- NoValue has no argument name, so an overflow error names its kind only.
+- Subnormal and overflow outcomes are enumerated at four magnitudes per sign, not for every subnormal. airmass_plane_parallel and langley_fit have only the special values listed above (langley_fit: subnormal magnitudes give a finite fit; ±MAX magnitudes give NoValue; these are not asserted). The other functions have no subnormal or overflow cases.
+- Monotonicity is checked in airmass for transmission only, by sampling, not by proof; ties count as nonincreasing.
+- The normal-equation bound is an empirical condition-scaled bound, not a proved error bound. It is checked for 0.05 ≤ slope ≤ 0.6, 10 ≤ intercept ≤ 20 and airmass in [1, 6]. A slope error smaller than about 0.1 is not shown to be detected in f32.
+- D7.5: there is no per-property mutation audit. Only the deliberate wrong results above are shown to fail.
+
 SVERIF: B 2026-12-06 c6153325242a8932122d5371b7e834bed9ee8ea6
 
 ## R3-3 binding oracle evidence (2026-12-07)
