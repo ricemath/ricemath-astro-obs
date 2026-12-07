@@ -1,4 +1,4 @@
-"""Alternating successful and failing calls: results and error details must not leak between calls."""
+"""Alternating successful and failing calls: no result or error detail leaks between calls."""
 
 import pytest
 import ricemath_astro_obs as package
