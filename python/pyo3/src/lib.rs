@@ -3,7 +3,14 @@
 //! The classes have the names, bases, fields and status numbers of the classes of
 //! `python/pyrmastroobs/_errors.py` (the ctypes layer). A Rust [`Error`] gets the status code
 //! that the C library gives it, and the class that the ctypes layer raises for that status.
-//! The public functions come in a later row.
+//! The public functions are in [`functions`], one f64 and one f32 form each.
+
+#![expect(
+    clippy::too_many_arguments,
+    reason = "each function takes the parameters of the C function, up to eight"
+)]
+
+mod functions;
 
 use pyo3::exceptions::PyRuntimeError;
 use pyo3::prelude::*;
@@ -17,6 +24,8 @@ const MODULE: &str = "pyrmastroobs._native_pyo3";
 const INVALID_INPUT: i32 = 1;
 /// Status kind of a missing value (`RM_ASTROOBS_NO_VALUE`).
 const NO_VALUE: i32 = 2;
+/// Status kind of a caught panic (`RM_ASTROOBS_PANIC`).
+const PANIC: i32 = 4;
 /// Status kind of an error that this package does not know (`RM_ASTROOBS_UNKNOWN_ERROR`).
 const UNKNOWN_ERROR: i32 = 5;
 
@@ -200,5 +209,6 @@ fn native_pyo3(m: &Bound<'_, PyModule>) -> PyResult<()> {
     let sys_modules = sys_modules.cast::<PyDict>()?;
     sys_modules.del_item("pyrmastroobs._native_pyo3_errors").ok();
     m.add_function(wrap_pyfunction!(raise_status, m)?)?;
-    Ok(())
+    functions::add(m)
+
 }
