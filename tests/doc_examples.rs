@@ -309,3 +309,49 @@ fn magnitudes_flux_ratios_and_distances_block_1() -> Result<(), ricemath_astro_o
     assert!((recovered - ratio).abs() < 1e-12 && combined < 12.0);
     Ok::<(), ricemath_astro_obs::Error>(())
 }
+
+#[test]
+fn float_and_every_constant_have_doc_examples() {
+    // Given src/float.rs, when scanning it, then Float and each listed constant has a doctest.
+    let source = include_str!("../src/float.rs");
+    let names = [
+        "ZERO",
+        "ONE",
+        "TWO",
+        "HALF",
+        "PI",
+        "FRAC_PI_2",
+        "LN_10",
+        "LOG10_E",
+        "NAN",
+        "EPSILON",
+        "MAX",
+        "MIN_POSITIVE",
+        "MANTISSA_DIGITS",
+    ];
+    for name in names {
+        let declaration = format!("    const {name}: ");
+        let at = source.find(&declaration);
+        assert!(at.is_some(), "missing {name}");
+        let before = source.get(..at.unwrap_or_default()).unwrap_or_default();
+        let doc_start = before.rfind("\n    ///\n    /// ```\n").unwrap_or(0);
+        let block = before.get(doc_start..).unwrap_or_default();
+        assert!(
+            block.contains("use ricemath_astro_obs::Float;"),
+            "no example for {name}"
+        );
+        assert!(
+            block.matches("///\n").count() <= 3 || block.contains("assert"),
+            "{name}"
+        );
+    }
+    let head = source.split("pub trait Float").next().unwrap_or_default();
+    assert!(head.contains("/// ```\n/// use ricemath_astro_obs::Float;"));
+}
+
+#[test]
+fn airmass_horizon_example_checks_kind_and_name() {
+    let source = include_str!("../src/airmass.rs");
+    assert!(source.contains("InvalidInput { name: \"zenith\""));
+    assert!(source.contains("(x - 2.0).abs() < 1e-15"));
+}
