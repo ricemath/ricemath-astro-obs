@@ -77,7 +77,7 @@ class LineFit:
     intercept: float
 
 
-def _make(name: str, params: list[str], lane: int) -> Callable[..., float | LineFit]:
+def _make(name: str, params: Sequence[str], lane: int) -> Callable[..., float | LineFit]:
     scalar, line, suffix = LANES[lane]
     function = getattr(LIB, f"rm_astroobs_{name}{suffix}")
     array = name in {"langley_fit", "magnitude_total"}
@@ -120,7 +120,7 @@ def _make(name: str, params: list[str], lane: int) -> Callable[..., float | Line
 
     call.__name__ = call.__qualname__ = name + suffix
     call.__doc__ = f"C function rm_astroobs_{name}{suffix}; see docs/c-api.md."
-    call.__signature__ = signature  # type: ignore[attr-defined]
+    vars(call)["__signature__"] = signature
     return call
 
 

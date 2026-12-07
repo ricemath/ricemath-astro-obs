@@ -12,9 +12,9 @@ from ._errors import (
 from ._functions import FUNCTIONS, LineFit
 from ._native import LibraryNotFoundError, version
 
-globals().update(FUNCTIONS)
 __version__ = version()
-__all__ = [
+# The function names come from a table, so the export list is built at run time.
+_NAMES = [
     "AstroObsError",
     "InvalidInputError",
     "Kind",
@@ -25,4 +25,4 @@ __all__ = [
     "PanicError",
     "UnknownError",
 ]
-__all__ += list(FUNCTIONS)
+globals().update(FUNCTIONS, __all__=[*_NAMES, *FUNCTIONS])
