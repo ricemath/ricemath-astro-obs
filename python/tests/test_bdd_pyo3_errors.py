@@ -1,21 +1,20 @@
-"""Steps of features/pyo3_errors.feature: the pyo3 module and the ctypes layer raise the same errors.
+"""Steps of features/pyo3_errors.feature: pyo3 and ctypes layers raise the same errors.
 
 The gate step "Python: pyo3 module and error parity" builds the module and sets
-RICEMATH_ASTRO_OBS_PYO3_DIR to the folder of `_native_pyo3.abi3.so`. Without it the module is skipped.
+RICEMATH_ASTRO_OBS_PYO3_DIR to the folder of `_native_pyo3.abi3.so`.
+Without it the module is skipped.
 """
 
 import importlib
 import json
 import os
-import shutil
 import subprocess
 import tomllib
 from pathlib import Path
 from types import ModuleType
 
-import pytest
-
 import pyrmastroobs
+import pytest
 from pyrmastroobs import _errors
 from pyrmastroobs._native import Detail
 
@@ -48,16 +47,6 @@ STATUSES = (1, 2, 3, 4, 5, 1 + 256, 1 + 512, 1 + 768, 1 + 1024, 9)
 scenarios("features/pyo3_errors.feature")
 
 
-def run(*args: str) -> str:
-    """Output of a program found on PATH, run in the repository root with no shell."""
-    program = shutil.which(args[0])
-    assert program is not None, f"{args[0]} is not on PATH"
-    result = subprocess.run(  # Fixed repository tool, with no shell.
-        [program, *args[1:]], cwd=ROOT, capture_output=True, text=True, check=True, timeout=50
-    )
-    return result.stdout
-
-
 def load_pyo3() -> ModuleType:
     """Import pyrmastroobs._native_pyo3 from the folder of the built module."""
     if PYO3_DIR not in pyrmastroobs.__path__:
@@ -66,8 +55,8 @@ def load_pyo3() -> ModuleType:
 
 
 def raised_by(call: object, *args: int) -> BaseException:
-    """The exception that `call(*args)` raises."""
-    with pytest.raises(BaseException) as info:
+    """Return the exception that `call(*args)` raises."""
+    with pytest.raises(BaseException, match=r"(?s).*") as info:
         call(*args)  # type: ignore[operator]
     return info.value
 
@@ -81,7 +70,7 @@ def fields_of(error: BaseException) -> dict[str, object]:
 # New step: reads the manifest of the new pyo3 package; no existing step reads it.
 @given("the pyo3 package manifest", target_fixture="manifest")
 def pyo3_manifest() -> dict:
-    """The parsed python/pyo3/Cargo.toml."""
+    """Parse python/pyo3/Cargo.toml."""
     return tomllib.loads((ROOT / "python/pyo3/Cargo.toml").read_text(encoding="utf-8"))
 
 
@@ -89,14 +78,21 @@ def pyo3_manifest() -> dict:
 @when("the root workspace members are listed", target_fixture="members")
 def root_members() -> list[str]:
     """Manifest paths of the root workspace packages."""
-    out = run("cargo", "metadata", "--offline", "--no-deps", "--format-version", "1")
-    return [p["manifest_path"] for p in json.loads(out)["packages"]]
+    result = subprocess.run(  # Fixed repository tool, with no shell.
+        ["/usr/bin/env", "cargo", "metadata", "--offline", "--no-deps", "--format-version", "1"],
+        cwd=ROOT,
+        capture_output=True,
+        text=True,
+        check=True,
+        timeout=50,
+    )
+    return [p["manifest_path"] for p in json.loads(result.stdout)["packages"]]
 
 
 # New step: checks the pyo3 package against the root workspace; no existing step does.
 @then("the pyo3 package is a cdylib with abi3-py311 that the root workspace does not build")
 def pyo3_outside_root(manifest: dict, members: list[str]) -> None:
-    """The package is a cdylib with abi3-py311, has its own lock file and is not a root member."""
+    """Check the package is a cdylib with abi3-py311, own lock file, and no root member."""
     assert manifest["lib"]["crate-type"] == ["cdylib"]
     assert {"abi3-py311", "extension-module"} <= set(manifest["dependencies"]["pyo3"]["features"])
     assert "workspace" in manifest
@@ -108,24 +104,48 @@ def pyo3_outside_root(manifest: dict, members: list[str]) -> None:
 
 
 # New step: finds the commit that added the exclude entry; no existing step reads git history.
-@given(
-    "the root Cargo.toml diff of the change that excludes python/pyo3", target_fixture="change"
-)
+@given("the root Cargo.toml diff of the change that excludes python/pyo3", target_fixture="change")
 def exclude_change() -> str:
-    """The commit that added the exclude entry, or the uncommitted work tree."""
-    log = run("git", "log", "--format=%H", "-S", EXCLUDE_LINE, "--", "Cargo.toml").split()
-    return log[-1] if log else ""
+    """Return the Cargo.toml patch of the change that added the exclude entry."""
+    log = subprocess.run(  # Fixed repository tool, with no shell.
+        [
+            "/usr/bin/env",
+            "git",
+            "log",
+            "--reverse",
+            "-p",
+            "--unified=0",
+            "--format=commit:%H",
+            "-S",
+            'exclude = ["python/pyo3"]',
+            "--",
+            "Cargo.toml",
+        ],
+        cwd=ROOT,
+        capture_output=True,
+        text=True,
+        check=True,
+        timeout=50,
+    ).stdout
+    if log.strip():
+        return log.split("commit:")[1]
+    return subprocess.run(  # Fixed repository tool, with no shell; uncommitted work tree.
+        ["/usr/bin/env", "git", "diff", "--unified=0", "HEAD", "--", "Cargo.toml"],
+        cwd=ROOT,
+        capture_output=True,
+        text=True,
+        check=True,
+        timeout=50,
+    ).stdout
 
 
-# New step: diffs Cargo.toml against the parent of that change; no existing step does.
+# New step: takes the changed Cargo.toml lines of that change; no existing step does.
 @when("it is compared with the base", target_fixture="diff_lines")
 def compare_with_base(change: str) -> list[str]:
-    """Changed lines of Cargo.toml in that change."""
-    span = [f"{change}^", change] if change else ["HEAD"]
-    out = run("git", "diff", "--unified=0", *span, "--", "Cargo.toml")
+    """Return the changed lines of Cargo.toml in that change."""
     return [
         line
-        for line in out.splitlines()
+        for line in change.splitlines()
         if line[:1] in "+-" and not line.startswith(("+++", "---"))
     ]
 
@@ -133,14 +153,14 @@ def compare_with_base(change: str) -> list[str]:
 # New step: asserts the one-line Cargo.toml change; no existing step does.
 @then("the only change is the workspace exclude entry for python/pyo3")
 def only_exclude(diff_lines: list[str]) -> None:
-    """One added line, the exclude entry, and no removed line."""
+    """Check one added line, the exclude entry, and no removed line."""
     assert diff_lines == [f"+{EXCLUDE_LINE}"]
 
 
 # New step: gives the built pyo3 module; no existing step loads it.
 @given("the built pyo3 module", target_fixture="pyo3_dir")
 def built_module() -> Path:
-    """The folder of the built module."""
+    """Return the folder of the built module."""
     folder = Path(PYO3_DIR)
     assert (folder / "_native_pyo3.abi3.so").is_file()
     return folder
@@ -149,7 +169,7 @@ def built_module() -> Path:
 # New step: imports the module by its package name; no existing step does.
 @when("pyrmastroobs._native_pyo3 is imported", target_fixture="module")
 def import_module(pyo3_dir: Path) -> ModuleType:
-    """The imported module."""
+    """Import the module."""
     assert pyo3_dir.is_dir()
     return load_pyo3()
 
@@ -157,7 +177,7 @@ def import_module(pyo3_dir: Path) -> ModuleType:
 # New step: checks the module name; no existing step does.
 @then("the module name is pyrmastroobs._native_pyo3")
 def module_name(module: ModuleType) -> None:
-    """The module has the full package name."""
+    """Check the module has the full package name."""
     assert module.__name__ == MODULE
     assert getattr(pyrmastroobs, "_native_pyo3", module) is module
 
@@ -176,7 +196,7 @@ def class_pairs(pyo3_dir: Path) -> list[tuple[type, type]]:
 # New step: compares name, bases, fields and status numbers; no existing step does.
 @then("the name, base classes, fields and status number are equal")
 def classes_equal(pairs: list[tuple[type, type]]) -> None:
-    """Same name, base names, instance fields and status kind of each class pair."""
+    """Check name, base names, instance fields and status kind of each class pair."""
     module = load_pyo3()
     status_of = {cls.__name__: int(kind) for kind, cls in vars(_errors)["_CLASSES"].items()}
     pyo3_status_of = {cls.__name__: kind for kind, cls in vars(module)["_CLASSES"].items()}
@@ -201,7 +221,10 @@ def raise_each(pyo3_dir: Path) -> list[tuple[BaseException, BaseException]]:
     assert pyo3_dir.is_dir()
     module = load_pyo3()
     return [
-        (raised_by(_errors.check, status, Detail()), raised_by(vars(module)["_raise_status"], status))
+        (
+            raised_by(_errors.check, status, Detail()),
+            raised_by(vars(module)["_raise_status"], status),
+        )
         for status in STATUSES
     ]
 
@@ -209,7 +232,7 @@ def raise_each(pyo3_dir: Path) -> list[tuple[BaseException, BaseException]]:
 # New step: compares the raised classes; no existing step does.
 @then("the raised class is the class that the ctypes layer raises for that status")
 def same_classes(raised: list[tuple[BaseException, BaseException]]) -> None:
-    """Same class name, a pyo3 class of the module, and the same status fields."""
+    """Check class name, pyo3 class of the module, and status fields."""
     module = load_pyo3()
     for ctypes_error, pyo3_error in raised:
         assert type(pyo3_error).__name__ == type(ctypes_error).__name__
@@ -236,7 +259,7 @@ def pyo3_step(gate_text: str) -> str:
 # New step: checks the commands of the pyo3 gate step; no existing step does.
 @then("it builds python/pyo3 offline and locked and runs the error-parity tests")
 def gate_step_commands(pyo3_step: str) -> None:
-    """The step builds the module with --offline --locked and runs this step module."""
+    """Check the step builds with --offline --locked and runs this step module."""
     assert "--manifest-path python/pyo3/Cargo.toml" in pyo3_step
     assert "--offline --locked" in pyo3_step
     assert "python/tests/test_bdd_pyo3_errors.py" in pyo3_step
