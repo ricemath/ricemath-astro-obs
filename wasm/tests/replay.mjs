@@ -95,4 +95,41 @@ for (const lane of ["f64", "f32"]) {
     }
   }
 }
+// Alternating success and failure: a failure keeps its own status and input name, and the
+// next success is not changed by it. An empty slice is rejected.
+for (const lane of ["f64", "f32"]) {
+  const good = bitsOf(m[lane].airmassPlaneParallel(0.5));
+  /** @type {string[]} */
+  const seenErrors = [];
+  for (let i = 0; i < 3; i += 1) {
+    try {
+      m[lane].airmassPlaneParallel(3);
+      console.error(`${lane}: zenith 3 did not fail`);
+      process.exit(1);
+    } catch (e) {
+      if (!(e instanceof AstroObsError) || e.status === 0) throw e;
+      seenErrors.push(`${e.status}/${e.input}/${e.reason}`);
+    }
+    if (bitsOf(m[lane].airmassPlaneParallel(0.5)) !== good) {
+      console.error(`${lane}: a success after a failure changed`);
+      process.exit(1);
+    }
+  }
+  if (new Set(seenErrors).size !== 1) {
+    console.error(`${lane}: repeated error details differ: ${seenErrors.join(" | ")}`);
+    process.exit(1);
+  }
+  const total = bitsOf(m[lane].magnitudeTotal([10, 12, 13.5]));
+  try {
+    m[lane].magnitudeTotal([]);
+    console.error(`${lane}: empty slice did not fail`);
+    process.exit(1);
+  } catch (e) {
+    if (!(e instanceof AstroObsError) || e.status === 0) throw e;
+  }
+  if (bitsOf(m[lane].magnitudeTotal([10, 12, 13.5])) !== total) {
+    console.error(`${lane}: slice result changed after a failure`);
+    process.exit(1);
+  }
+}
 console.log(`wasm replay: ${rows} fixture rows with equal bits`);
