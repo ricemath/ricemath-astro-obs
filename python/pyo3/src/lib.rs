@@ -145,7 +145,7 @@ fn to_py_err(py: Python<'_>, e: &Error, params: &[&str]) -> PyErr {
     status_error(py, error_code(e, params), name, reason)
 }
 
-/// Parameter names of [`_raise_status`].
+/// Parameter names of [`raise_status`].
 const CHECK_PARAMS: [&str; 4] = ["p0", "p1", "p2", "p3"];
 
 /// Raise the exception of the status code `status`, for the parity tests.
@@ -158,7 +158,8 @@ const CHECK_PARAMS: [&str; 4] = ["p0", "p1", "p2", "p3"];
 ///
 /// Always: the exception of `status`.
 #[pyfunction]
-fn _raise_status(py: Python<'_>, status: i32) -> PyResult<()> {
+#[pyo3(name = "_raise_status")]
+fn raise_status(py: Python<'_>, status: i32) -> PyResult<()> {
     let kind = status & 255;
     let position = usize::try_from((status >> 8) - 1).ok();
     let name = position
@@ -183,7 +184,8 @@ fn _raise_status(py: Python<'_>, status: i32) -> PyResult<()> {
 
 /// The module `pyrmastroobs._native_pyo3`.
 #[pymodule]
-fn _native_pyo3(m: &Bound<'_, PyModule>) -> PyResult<()> {
+#[pyo3(name = "_native_pyo3")]
+fn native_pyo3(m: &Bound<'_, PyModule>) -> PyResult<()> {
     let py = m.py();
     let errors = PyModule::from_code(
         py,
@@ -197,6 +199,6 @@ fn _native_pyo3(m: &Bound<'_, PyModule>) -> PyResult<()> {
     let sys_modules = py.import("sys")?.getattr("modules")?;
     let sys_modules = sys_modules.cast::<PyDict>()?;
     sys_modules.del_item("pyrmastroobs._native_pyo3_errors").ok();
-    m.add_function(wrap_pyfunction!(_raise_status, m)?)?;
+    m.add_function(wrap_pyfunction!(raise_status, m)?)?;
     Ok(())
 }
