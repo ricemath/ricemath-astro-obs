@@ -66,6 +66,9 @@ fn check_noise<T: Float>(sky_rate: T, dark_rate: T, read_noise: T) -> Result<(),
 /// counts. Common mistakes: sky rate given for the whole aperture instead of per pixel, and
 /// all-zero noise with zero source, which gives `Error::NoValue`.
 ///
+/// # Precision and provenance
+/// Evaluation: all steps run in `T`, no `f64` coefficient; for `f32` each step is `f32`-rounded.
+/// Provenance: The CCD equation follows Howell, Handbook of CCD Astronomy, as a usual source; that text was not read and no page, equation or DOI is cited. The code is written from the equation in the spec.
 /// # Errors
 ///
 /// Returns [`Error::InvalidInput`] for the first invalid argument, or
@@ -121,6 +124,9 @@ pub fn signal_to_noise<T: Float>(
 /// Common mistakes: a total sky rate instead of a per-pixel one, and read noise in
 /// electrons squared.
 ///
+/// # Precision and provenance
+/// Evaluation: all steps run in `T`, no `f64` coefficient; for `f32` each step is `f32`-rounded.
+/// Provenance: The CCD equation follows Howell, Handbook of CCD Astronomy, as a usual source; that text was not read and no page, equation or DOI is cited. The code is written from the equation in the spec.
 /// # Errors
 ///
 /// Returns [`Error::InvalidInput`] for the first invalid argument, or
@@ -172,6 +178,9 @@ pub fn exposure_time<T: Float>(
 /// `f64`. Common mistakes: mixing the time unit of `exposure` with that of the rates, and
 /// passing a zero `snr`.
 ///
+/// # Precision and provenance
+/// Evaluation: all steps run in `T`, no `f64` coefficient; for `f32` each step is `f32`-rounded.
+/// Provenance: The CCD equation follows Howell, Handbook of CCD Astronomy, as a usual source; that text was not read and no page, equation or DOI is cited. The code is written from the equation in the spec.
 /// # Errors
 ///
 /// Returns [`Error::InvalidInput`] for the first invalid argument, or
@@ -219,6 +228,9 @@ fn ccd_noise<T: Float>(read: T, digit: T, pixels: T, sky_pixels: T) -> Result<(T
 /// Uses [`signal_to_noise`] with the effective noise in the module model.
 /// `digitization_noise` is electrons rms (gain times ADU rounding rms);
 /// `sky_pixels` is positive. Inputs are checked in argument order.
+/// # Precision and provenance
+/// Evaluation: all steps run in `T`, no `f64` coefficient; for `f32` each step is `f32`-rounded.
+/// Provenance: The CCD equation follows Howell, Handbook of CCD Astronomy, as a usual source; that text was not read and no page, equation or DOI is cited. The code is written from the equation in the spec.
 /// # Errors
 /// Returns [`Error::InvalidInput`] for the first invalid or nonfinite argument;
 /// [`Error::NoValue`] for zero variance or a nonfinite effective noise or result.
@@ -256,6 +268,9 @@ pub fn signal_to_noise_ccd<T: Float>(
 /// Uses [`exposure_time`] with `n (1 + n/n_B)` and `hypot(R, G)`.
 /// `snr`, `source_rate`, `pixels`, and `sky_pixels` must be positive.
 /// Other input rules and units follow [`signal_to_noise_ccd`].
+/// # Precision and provenance
+/// Evaluation: all steps run in `T`, no `f64` coefficient; for `f32` each step is `f32`-rounded.
+/// Provenance: The CCD equation follows Howell, Handbook of CCD Astronomy, as a usual source; that text was not read and no page, equation or DOI is cited. The code is written from the equation in the spec.
 /// # Errors
 /// Returns [`Error::InvalidInput`] for the first invalid argument, or
 /// [`Error::NoValue`] for nonfinite effective noise or a nonfinite result.
@@ -293,6 +308,9 @@ pub fn exposure_time_ccd<T: Float>(
 /// Uses [`limiting_source_rate`] with `n (1 + n/n_B)` and `hypot(R, G)`.
 /// The ratio, exposure, pixels and sky pixels must be positive.
 /// Other rules follow [`signal_to_noise_ccd`]; the result is electrons per time unit.
+/// # Precision and provenance
+/// Evaluation: all steps run in `T`, no `f64` coefficient; for `f32` each step is `f32`-rounded.
+/// Provenance: The CCD equation follows Howell, Handbook of CCD Astronomy, as a usual source; that text was not read and no page, equation or DOI is cited. The code is written from the equation in the spec.
 /// # Errors
 /// Returns [`Error::InvalidInput`] for the first invalid argument, or
 /// [`Error::NoValue`] for nonfinite effective noise or a nonfinite result.

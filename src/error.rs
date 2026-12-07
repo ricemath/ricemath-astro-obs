@@ -25,6 +25,20 @@ use core::fmt;
 use crate::float::Float;
 
 /// Why a function gave no value.
+///
+/// Precision and provenance: the type holds only static strings and is the same for `f32` and
+/// `f64`. It is written from the design point C3 of `PLAN.md`; no source text was read.
+///
+/// # Examples
+///
+/// ```
+/// use ricemath_astro_obs::{airmass_plane_parallel, Error};
+/// // A zenith distance above pi/2 is an invalid input, named by its argument.
+/// let e = airmass_plane_parallel(2.0_f64).unwrap_err();
+/// assert!(matches!(e, Error::InvalidInput { name: "zenith", .. }));
+/// // Display prefixes the kind: "invalid input zenith: ...".
+/// assert!(e.to_string().starts_with("invalid input zenith: "));
+/// ```
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 #[non_exhaustive]
 pub enum Error {

@@ -46,6 +46,9 @@ use crate::{Error, Float, LineFit};
 /// `airmass` is finite, dimensionless, and at least zero. The result is in magnitudes.
 /// A negative coefficient is accepted. Do not pass optical depth as the coefficient.
 ///
+/// # Precision and provenance
+/// Evaluation: all steps run in `T`, no `f64` coefficient; for `f32` each step is `f32`-rounded.
+/// Provenance: No source text was read for this item (see `PROVENANCE.md`): it is written from the mathematics in the spec and cites no page, equation or DOI.
 /// # Errors
 ///
 /// Returns [`Error::InvalidInput`] for non-finite `magnitude` or `coefficient`,
@@ -81,6 +84,9 @@ pub fn observed_magnitude<T: Float>(magnitude: T, coefficient: T, airmass: T) ->
 /// `airmass` is finite, dimensionless, and at least zero. The result is in magnitudes.
 /// A negative coefficient is accepted. Do not subtract the extinction twice.
 ///
+/// # Precision and provenance
+/// Evaluation: all steps run in `T`, no `f64` coefficient; for `f32` each step is `f32`-rounded.
+/// Provenance: No source text was read for this item (see `PROVENANCE.md`): it is written from the mathematics in the spec and cites no page, equation or DOI.
 /// # Errors
 ///
 /// Returns [`Error::InvalidInput`] for non-finite `magnitude` or `coefficient`,
@@ -118,6 +124,9 @@ pub fn extra_atmospheric_magnitude<T: Float>(
 /// Convert a magnitude coefficient with [`optical_depth_from_extinction`] first.
 /// Large products can underflow to zero; this is a valid opaque limit.
 ///
+/// # Precision and provenance
+/// Evaluation: all steps run in `T`, no `f64` coefficient; for `f32` each step is `f32`-rounded.
+/// Provenance: No source text was read for this item (see `PROVENANCE.md`): it is written from the mathematics in the spec and cites no page, equation or DOI.
 /// # Errors
 ///
 /// Returns [`Error::InvalidInput`] for non-finite or negative `optical_depth` or
@@ -155,6 +164,9 @@ pub fn transmission<T: Float>(optical_depth: T, airmass: T) -> Result<T, Error> 
 /// The input must be finite; either sign is accepted.
 /// Negative optical depth is accepted here but rejected by [`transmission`].
 ///
+/// # Precision and provenance
+/// Evaluation: all steps run in `T`, no `f64` coefficient; for `f32` each step is `f32`-rounded.
+/// Provenance: No source text was read for this item (see `PROVENANCE.md`): it is written from the mathematics in the spec and cites no page, equation or DOI.
 /// # Errors
 ///
 /// Returns [`Error::InvalidInput`] for non-finite optical depth, or [`Error::NoValue`]
@@ -185,6 +197,9 @@ pub fn extinction_from_optical_depth<T: Float>(optical_depth: T) -> Result<T, Er
 /// The input must be finite; either sign is accepted.
 /// Negative optical depths are rejected by [`transmission`].
 ///
+/// # Precision and provenance
+/// Evaluation: all steps run in `T`, no `f64` coefficient; for `f32` each step is `f32`-rounded.
+/// Provenance: No source text was read for this item (see `PROVENANCE.md`): it is written from the mathematics in the spec and cites no page, equation or DOI.
 /// # Errors
 ///
 /// Returns [`Error::InvalidInput`] for a non-finite coefficient, or [`Error::NoValue`]
@@ -223,6 +238,9 @@ pub fn optical_depth_from_extinction<T: Float>(coefficient: T) -> Result<T, Erro
 /// Keep the pairs aligned and use distinct airmass values; a constant airmass cannot
 /// constrain the slope. Use [`observed_magnitude`] to evaluate the fitted relation.
 ///
+/// # Precision and provenance
+/// Evaluation: all steps run in `T`, no `f64` coefficient; for `f32` each step is `f32`-rounded.
+/// Provenance: No source text was read for this item (see `PROVENANCE.md`): it is written from the mathematics in the spec and cites no page, equation or DOI.
 /// # Errors
 ///
 /// Returns [`Error::InvalidInput`] named `"magnitude"` for unequal lengths,
@@ -304,6 +322,9 @@ fn check_tau<T: Float>(name: &'static str, tau: T) -> Result<(), Error> {
 /// `tau_ref` is finite and at least 0. The method is `tau_ref exp(-(alpha ln(lambda / lambda_ref)))`.
 /// Use [`rayleigh_optical_depth`] for molecular scattering.
 ///
+/// # Precision and provenance
+/// Evaluation: all steps run in `T`, no `f64` coefficient; for `f32` each step is `f32`-rounded.
+/// Provenance: No source text was read for this item (see `PROVENANCE.md`): it is written from the mathematics in the spec and cites no page, equation or DOI.
 /// # Errors
 ///
 /// Returns [`Error::InvalidInput`] for `tau_ref` not finite or below 0, `wavelength` or
@@ -344,6 +365,9 @@ pub fn optical_depth_power_law<T: Float>(
 /// and are finite and above 0. The result is dimensionless and may have either sign.
 /// Equal wavelengths have no exponent. Use [`optical_depth_power_law`] to apply the result.
 ///
+/// # Precision and provenance
+/// Evaluation: all steps run in `T`, no `f64` coefficient; for `f32` each step is `f32`-rounded.
+/// Provenance: No source text was read for this item (see `PROVENANCE.md`): it is written from the mathematics in the spec and cites no page, equation or DOI.
 /// # Errors
 ///
 /// Returns [`Error::InvalidInput`] for a depth or wavelength that is not finite or not above 0,
@@ -383,6 +407,9 @@ pub fn angstrom_exponent<T: Float>(
 /// `pressure` is finite and at least 0. Zero pressure gives zero depth.
 /// Use [`optical_depth_power_law`] for aerosols.
 ///
+/// # Precision and provenance
+/// Evaluation: all steps run in `T`, no `f64` coefficient; for `f32` each step is `f32`-rounded.
+/// Provenance: No source text was read for this item (see `PROVENANCE.md`): it is written from the mathematics in the spec and cites no page, equation or DOI.
 /// # Errors
 ///
 /// Returns [`Error::InvalidInput`] for an argument outside these rules, checked in argument

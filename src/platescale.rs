@@ -49,6 +49,9 @@ use crate::float::Float;
 /// The result is per the same length unit, and is not in arcseconds.
 /// For the angle of a finite length, use [`angular_size`].
 ///
+/// # Precision and provenance
+/// Evaluation: all steps run in `T`, no `f64` coefficient; for `f32` each step is `f32`-rounded.
+/// Provenance: No source text was read for this item (see `PROVENANCE.md`): it is written from the mathematics in the spec and cites no page, equation or DOI.
 /// # Errors
 ///
 /// Returns [`Error::InvalidInput`] if `focal_length` is not finite or not above zero,
@@ -81,6 +84,9 @@ pub fn plate_scale<T: Float>(focal_length: T) -> Result<T, Error> {
 /// side. `size >= 0`, `focal_length > 0`, both in one length unit (do not mix mm and m).
 /// For a point at a distance from the axis, use [`focal_plane_angle`].
 ///
+/// # Precision and provenance
+/// Evaluation: all steps run in `T`, no `f64` coefficient; for `f32` each step is `f32`-rounded.
+/// Provenance: No source text was read for this item (see `PROVENANCE.md`): it is written from the mathematics in the spec and cites no page, equation or DOI.
 /// # Errors
 ///
 /// Returns [`Error::InvalidInput`] if `size` is negative or not finite, or `focal_length`
@@ -115,6 +121,9 @@ pub fn angular_size<T: Float>(size: T, focal_length: T) -> Result<T, Error> {
 /// arcseconds) in `[0, pi)`; `focal_length > 0` sets the length unit of the result.
 /// For a signed offset from the axis, use [`focal_plane_offset`].
 ///
+/// # Precision and provenance
+/// Evaluation: all steps run in `T`, no `f64` coefficient; for `f32` each step is `f32`-rounded.
+/// Provenance: No source text was read for this item (see `PROVENANCE.md`): it is written from the mathematics in the spec and cites no page, equation or DOI.
 /// # Errors
 ///
 /// Returns [`Error::InvalidInput`] if `angle` is not in `[0, pi)`, or `focal_length` is
@@ -148,6 +157,9 @@ pub fn size_from_angle<T: Float>(angle: T, focal_length: T) -> Result<T, Error> 
 /// focal plane. `offset` is finite; `focal_length > 0`, in the same length unit.
 /// For the full width of a centred length, use [`angular_size`].
 ///
+/// # Precision and provenance
+/// Evaluation: all steps run in `T`, no `f64` coefficient; for `f32` each step is `f32`-rounded.
+/// Provenance: No source text was read for this item (see `PROVENANCE.md`): it is written from the mathematics in the spec and cites no page, equation or DOI.
 /// # Errors
 ///
 /// Returns [`Error::InvalidInput`] if `offset` is not finite, or `focal_length` is not
@@ -182,6 +194,9 @@ pub fn focal_plane_angle<T: Float>(offset: T, focal_length: T) -> Result<T, Erro
 /// plane. `angle` is in radians (not degrees) with `|angle| < pi/2`; `focal_length > 0`.
 /// For the length covered by a centred angle, use [`size_from_angle`].
 ///
+/// # Precision and provenance
+/// Evaluation: all steps run in `T`, no `f64` coefficient; for `f32` each step is `f32`-rounded.
+/// Provenance: No source text was read for this item (see `PROVENANCE.md`): it is written from the mathematics in the spec and cites no page, equation or DOI.
 /// # Errors
 ///
 /// Returns [`Error::InvalidInput`] if `angle` is not finite with `|angle| < pi/2`, or
@@ -222,6 +237,9 @@ pub fn focal_plane_offset<T: Float>(angle: T, focal_length: T) -> Result<T, Erro
 /// `wavelength` and `aperture` are `> 0` in one unit. Common mistakes: wavelength in nm with
 /// aperture in m, or reading the radius as a diameter.
 ///
+/// # Precision and provenance
+/// Evaluation: all steps run in `T`, no `f64` coefficient; for `f32` each step is `f32`-rounded.
+/// Provenance: No source text was read for this item (see `PROVENANCE.md`): it is written from the mathematics in the spec and cites no page, equation or DOI.
 /// # Errors
 ///
 /// Returns [`Error::InvalidInput`] if `wavelength` or `aperture` is not finite or not above
