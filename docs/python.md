@@ -3,10 +3,11 @@
 ## Status
 
 The `pyrmastroobs` package lives in `python/pyrmastroobs`.
-Its platform wheels (`pyrmastroobs-0.1.0-py3-none-<platform>.whl`) hold the C library in
-`pyrmastroobs/_lib/`. It uses only the Python standard library at runtime; local tests use
-pytest and ruff. In a checkout, build the shared C library before importing the package.
-`__version__` reports the loaded C library version.
+Its platform wheels (`pyrmastroobs-0.1.0-cp311-abi3-<platform>.whl`, CPython 3.11 or later) are
+built by maturin. The wheel uses the compiled pyo3 module `pyrmastroobs._native_pyo3` (abi3);
+it also holds the ctypes layer (`_native.py`, `_functions.py`, `_errors.py`), which the package
+uses only when the pyo3 module cannot be imported. It uses only the Python standard library at
+runtime; local tests use pytest and ruff.
 
 ## Install
 
@@ -18,13 +19,17 @@ pip install pyrmastroobs
 import pyrmastroobs
 ```
 
-The package loads the C library from `RICEMATH_ASTRO_OBS_LIB` when it is set, else from
-`_lib/` next to `_native.py` (the installed wheel), else from `target/release/` of the
-checkout. `python3 -m pip wheel --no-deps --no-build-isolation -w target/wheels ./python`
-builds a wheel from a checkout: `python/setup.py` runs
-`cargo build --release --locked -p ricemath-astro-obs-capi` (it reads `target/<triple>/release/`
-when `CARGO_BUILD_TARGET` is set) and copies the library into the wheel.
-`.github/workflows/wheels.yml` builds the wheels for Linux, macOS and Windows with cibuildwheel.
+`cd python && maturin build --release --locked --out ../target/wheels` builds a wheel from a
+checkout (`python/pyproject.toml`: `bindings = "pyo3"`, `module-name = "pyrmastroobs._native_pyo3"`).
+The gate builds the wheel offline, installs it in a fresh virtual environment, checks that
+`pyrmastroobs._native_pyo3` is the module in use, and runs the fixture replay
+(`python/tests/test_replay.py`) through it with equal bits for f64 and f32.
+`.github/workflows/wheels.yml` builds the wheels for Linux (manylinux and musllinux), macOS and
+Windows with maturin-action; it publishes nothing and uses no secret.
+
+The ctypes layer loads the C library from `RICEMATH_ASTRO_OBS_LIB` when it is set, else from
+`_lib/` next to `_native.py`, else from `target/release/` of the checkout (build it with
+`cargo build --release -p ricemath-astro-obs-capi`). The maturin wheel holds no C library.
 
 ## pyo3 module
 
@@ -37,6 +42,19 @@ GIL released. When `_native_pyo3` is in the package, `import pyrmastroobs` uses 
 `pyrmastroobs.BACKEND` is `"pyo3"`; else the package uses ctypes and `BACKEND` is `"ctypes"`.
 With the pyo3 module, `__version__` is the installed distribution version (`"unknown"` in a
 checkout). `python/tests/test_bdd_pyo3_parity.py` checks the parity.
+
+## Call overhead
+
+One scalar call, measured with `timeit` (best of 5 runs of 200000 calls, CPython 3.14, Linux
+x86_64, release build). The pyo3 module is about 20 times faster per call than ctypes, because
+ctypes converts each argument and builds the output pointers in Python:
+
+| call | pyo3 | ctypes |
+| --- | --- | --- |
+| `airmass_plane_parallel(0.5)` | 338 ns | 6295 ns |
+| `signal_to_noise` (6 arguments) | 353 ns | 9451 ns |
+
+Both layers return the same bits; the difference is only the call cost.
 
 ## Why ctypes
 

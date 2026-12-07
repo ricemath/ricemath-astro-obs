@@ -394,9 +394,12 @@ mkdir -p target/python
 cargo run --offline --locked $J --quiet -p ricemath-astro-obs-wasm --example fixture_results > target/python/fixture_results.tsv
 PYTHONPATH="$PWD/python" RICEMATH_ASTRO_OBS_RESULTS="$PWD/target/python/fixture_results.tsv" python3 -m pytest -q python/tests
 
-step "Python: wheel build, install and replay"
+step "Python: wheel build (maturin, pyo3 abi3), install and replay"
 rm -rf target/wheels target/wheel-venv target/wheel-run target/python-build
-CARGO_NET_OFFLINE=true python3 -m pip wheel --quiet --no-deps --no-build-isolation --no-index -w target/wheels ./python
+# maturin builds pyrmastroobs._native_pyo3 from python/pyo3 and packs it with the ctypes layer.
+command -v maturin >/dev/null 2>&1 || fail "required tool maturin is missing (the wheel step is never skipped)"
+(cd python && maturin build --quiet --release --locked --offline --compatibility linux \
+  --interpreter python3 --target-dir ../target/pyo3 --out ../target/wheels)
 WHEEL=$(python3 -I - <<'PY'
 import sys
 import zipfile
@@ -406,22 +409,24 @@ wheels = sorted(Path("target/wheels").glob("pyrmastroobs-*.whl"))
 if len(wheels) != 1:
     sys.exit(f"gate: ERROR: expected one pyrmastroobs wheel, found {[w.name for w in wheels]}")
 name = wheels[0].name
-if not name.startswith("pyrmastroobs-0.1.0-py3-none-") or name.endswith("-any.whl"):
-    sys.exit(f"gate: ERROR: wheel {name} is not pyrmastroobs-0.1.0-py3-none-<platform>")
+if not name.startswith("pyrmastroobs-0.1.0-cp311-abi3-"):
+    sys.exit(f"gate: ERROR: wheel {name} is not pyrmastroobs-0.1.0-cp311-abi3-<platform>")
 members = zipfile.ZipFile(wheels[0]).namelist()
-if not any(m.startswith("pyrmastroobs/_lib/") and "ricemath_astro_obs_capi" in m for m in members):
-    sys.exit(f"gate: ERROR: wheel {name} has no C library in pyrmastroobs/_lib/")
+if "pyrmastroobs/_native_pyo3.abi3.so" not in members or "pyrmastroobs/_native.py" not in members:
+    sys.exit(f"gate: ERROR: wheel {name} lacks the pyo3 module or the ctypes layer")
 print(wheels[0])
 PY
 )
 python3 -m venv --system-site-packages target/wheel-venv
 target/wheel-venv/bin/python -m pip install --quiet --no-deps --no-index "$WHEEL"
 mkdir -p target/wheel-run
-(cd target/wheel-run && env -u RICEMATH_ASTRO_OBS_LIB -u PYTHONPATH \
-  "$OLDPWD/target/wheel-venv/bin/python" -c 'import sys; from pyrmastroobs import _native as n; sys.exit(0 if n.LIB._name == str(n.BUNDLED) and "wheel-venv" in n.LIB._name else f"gate: ERROR: library {n.LIB._name} is not the wheel copy")')
+# The replay runs through the installed pyo3 module: RICEMATH_ASTRO_OBS_EXPECT_BACKEND makes the
+# replay test fail if the package fell back to ctypes.
 (cd target/wheel-run && env -u RICEMATH_ASTRO_OBS_LIB -u PYTHONPATH \
   RICEMATH_ASTRO_OBS_RESULTS="$OLDPWD/target/python/fixture_results.tsv" \
-  "$OLDPWD/target/wheel-venv/bin/python" -m pytest -q -p no:cacheprovider --rootdir . "$OLDPWD/python/tests/test_replay.py")
+  RICEMATH_ASTRO_OBS_WHEEL="$OLDPWD/$WHEEL" RICEMATH_ASTRO_OBS_EXPECT_BACKEND=pyo3 \
+  timeout 60 "$OLDPWD/target/wheel-venv/bin/python" -m pytest -q -p no:cacheprovider --durations=0 \
+  --rootdir . "$OLDPWD/python/tests/test_replay.py" "$OLDPWD/python/tests/test_pyo3_wheel.py")
 
 step "Python: pyo3 module and error parity"
 cargo build --offline --locked $J --release --manifest-path python/pyo3/Cargo.toml --target-dir target/pyo3

@@ -1,21 +1,23 @@
 [build-system]
-# The SPDX string in project.license and project.license-files need setuptools 77 or later.
-requires = ["setuptools>=77", "wheel"]
-build-backend = "setuptools.build_meta"
+# maturin builds the pyo3 module pyrmastroobs._native_pyo3 (abi3, CPython 3.11 or later) from
+# python/pyo3/ and puts it in the wheel next to the Python files of the package (ctypes layer).
+# python/setup.py is the older setuptools build of the ctypes-only wheel; this file does not use it.
+requires = ["maturin>=1.9,<2"]
+build-backend = "maturin"
 
 [project]
 name = "pyrmastroobs"
 version = "0.1.0"
-description = "Observational astronomy (airmass, refraction, extinction, magnitudes, CCD signal-to-noise) from the ricemath-astro-obs Rust C library."
+description = "Observational astronomy (airmass, refraction, extinction, magnitudes, CCD signal-to-noise) from the ricemath-astro-obs Rust library."
 license = "MIT OR Apache-2.0"
-license-files = ["LICENSE-MIT", "LICENSE-APACHE"]
-requires-python = ">=3.10"
+requires-python = ">=3.11"
 readme = {content-type = "text/markdown", text = """
 # pyrmastroobs
 
 Observational astronomy for Python: airmass, refraction, extinction, magnitudes, CCD
 signal-to-noise, plate scale and horizon geometry. The Rust library ricemath-astro-obs computes
-every result; the package calls its C library through ctypes, in f64 and f32.
+every result; the wheel calls it through the compiled pyo3 module `pyrmastroobs._native_pyo3`
+(abi3), in f64 and f32.
 
 ```sh
 pip install pyrmastroobs
@@ -27,8 +29,8 @@ import pyrmastroobs
 print(pyrmastroobs.airmass_plane_parallel(0.5))
 ```
 
-The wheel holds the C library in `pyrmastroobs/_lib/`. To use another build, set
-`RICEMATH_ASTRO_OBS_LIB` to the path of the shared library before the import.
+The wheel also holds the ctypes layer. The package uses it only when the pyo3 module cannot be
+imported; it then loads the C library from `RICEMATH_ASTRO_OBS_LIB`.
 
 Source, guide and licence: https://github.com/ricemath/ricemath-astro-obs-rust
 (`docs/python.md`). Licence: MIT OR Apache-2.0.
@@ -50,9 +52,10 @@ classifiers = [
 [project.urls]
 Repository = "https://github.com/ricemath/ricemath-astro-obs-rust"
 
-[tool.setuptools]
-packages = ["pyrmastroobs"]
-include-package-data = false
-
-[tool.setuptools.package-data]
-pyrmastroobs = ["_lib/*", "py.typed", "*.pyi"]
+[tool.maturin]
+bindings = "pyo3"
+module-name = "pyrmastroobs._native_pyo3"
+manifest-path = "pyo3/Cargo.toml"
+python-source = "."
+python-packages = ["pyrmastroobs"]
+features = ["pyo3/abi3-py311", "pyo3/extension-module"]
