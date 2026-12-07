@@ -432,3 +432,19 @@ fn transmission_and_regression_properties() {
     let rev = obs::langley_fit(&rx, &ry).unwrap();
     assert!((rev.slope - base.slope).abs() < 1e-13);
 }
+#[test]
+fn zz_probe() {
+    macro_rules! p { ($t:ty) => {{
+        let tiny = <$t>::from_bits(1); let bigsub = <$t>::from_bits(<$t>::MIN_POSITIVE.to_bits()-1);
+        for v in [tiny, bigsub, -tiny, <$t>::MAX, -<$t>::MAX, <$t>::MAX/2.0] {
+            println!("{} v={v:e}", stringify!($t));
+            println!("  trans(v,1)={:?} trans(1,v)={:?} trans(v,v)={:?}", obs::transmission(v,1.0), obs::transmission(1.0,v), obs::transmission(v,v));
+            println!("  mfr={:?} frm={:?} ext={:?} od={:?} ps={:?} app={:?}", obs::magnitude_from_flux_ratio(v), obs::flux_ratio_from_magnitude(v), obs::extinction_from_optical_depth(v), obs::optical_depth_from_extinction(v), obs::plate_scale(v), obs::airmass_plane_parallel(v));
+        }
+        let w: $t = 2000.0; println!("frm(-w)={:?} frm(w)={:?} trans(800,1)={:?}", obs::flux_ratio_from_magnitude(-w), obs::flux_ratio_from_magnitude(w), obs::transmission(w,1.0));
+        println!("lf tiny {:?}", obs::langley_fit(&[1.0, 2.0], &[tiny, tiny]));
+        println!("lf max {:?}", obs::langley_fit(&[1.0, 2.0], &[<$t>::MAX, -<$t>::MAX]));
+        println!("lf xmax {:?}", obs::langley_fit(&[<$t>::MAX/4.0, -<$t>::MAX/4.0], &[1.0, 2.0]));
+    }}}
+    p!(f64); p!(f32);
+}
