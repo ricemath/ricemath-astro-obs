@@ -1,0 +1,9 @@
+# Worker notes: ASTROOBS-PYTHON-PYO3-PYRMASTROOBS-2
+
+Plan: add every public function (f64 and f32) of the ctypes table to python/pyo3/src as pyfunctions,
+built by a macro from the same core calls the C API uses; slices through the buffer protocol
+(PyBuffer, no numpy, no unsafe); GIL released around the math. __init__.py imports _native_pyo3
+when present, else ctypes. Parity test in python/tests/test_pyo3_parity.py (plain pytest: the
+project has no pytest-bdd). Stubs stay valid since names and signatures are the same.
+
+- Read package, lib.rs, errors; next: read capi to mirror core calls and error details.
