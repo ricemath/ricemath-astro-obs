@@ -424,7 +424,6 @@ mkdir -p target/wheel-run
   "$OLDPWD/target/wheel-venv/bin/python" -m pytest -q -p no:cacheprovider --rootdir . "$OLDPWD/python/tests/test_replay.py")
 
 step "Python: pyo3 module and error parity"
-python3 -c 'import pytest_bdd' >/dev/null 2>&1 || fail "required Python module pytest_bdd is missing"
 cargo build --offline --locked $J --release --manifest-path python/pyo3/Cargo.toml --target-dir target/pyo3
 cargo clippy --offline --locked $J --manifest-path python/pyo3/Cargo.toml --target-dir target/pyo3 --all-targets -- -D warnings
 rm -rf target/python-pyo3
