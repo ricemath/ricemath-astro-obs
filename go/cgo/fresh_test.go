@@ -65,8 +65,10 @@ func TestFreshOracleRows(t *testing.T) {
 	checks := map[string][]freshCheck{}
 	for _, fn := range agreementFunctions {
 		checks[fn.name] = []freshCheck{
-			{"f64", "cgo", fn.c64}, {"f64", "go", fn.go64},
-			{"f32", "cgo", fn.c32}, {"f32", "go", fn.go32},
+			{"f64", "cgo", fn.c64},
+			{"f64", "go", fn.go64},
+			{"f32", "cgo", fn.c32},
+			{"f32", "go", fn.go32},
 		}
 	}
 	for _, fn := range laterGoFunctions {
