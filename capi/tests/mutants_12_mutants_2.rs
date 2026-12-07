@@ -20,8 +20,8 @@ fn poisoned(code: i32) -> c::RmAstroobsErrorDetail {
 fn text_is(actual: &[c_char], expected: &str) {
     let bytes: Vec<u8> = actual.iter().map(|v| v.to_ne_bytes()[0]).collect();
     assert!(bytes.len() > expected.len(), "text must keep a final NUL");
-    assert_eq!(&bytes[..expected.len()], expected.as_bytes());
-    assert!(bytes[expected.len()..].iter().all(|v| *v == 0));
+    assert!(bytes.iter().take(expected.len()).eq(expected.as_bytes()));
+    assert!(bytes.iter().skip(expected.len()).all(|v| *v == 0));
 }
 
 fn detail_is(d: &c::RmAstroobsErrorDetail, code: i32, field: &str, reason: &str) {
