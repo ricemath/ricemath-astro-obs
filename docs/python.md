@@ -20,7 +20,7 @@ import pyrmastroobs
 
 The package loads the C library from `RICEMATH_ASTRO_OBS_LIB` when it is set, else from
 `_lib/` next to `_native.py` (the installed wheel), else from `target/release/` of the
-checkout. `python3 -m pip wheel --no-deps --no-build-isolation -w target/wheels python`
+checkout. `python3 -m pip wheel --no-deps --no-build-isolation -w target/wheels ./python`
 builds a wheel from a checkout: `python/setup.py` runs
 `cargo build --release --locked -p ricemath-astro-obs-capi` (it reads `target/<triple>/release/`
 when `CARGO_BUILD_TARGET` is set) and copies the library into the wheel.
