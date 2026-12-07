@@ -95,6 +95,47 @@ The owner decides whether the published package should contain fixtures and tool
 The required session note is also included in this inspection; review it before publication.
 Re-run the package-list step after any packaging decision.
 
+## crates.io package
+
+The `include` key of `Cargo.toml` selects the package files. The gate step
+`crates.io package: file list and size` checks the list and the size. Its output line on
+2026-12-07:
+
+    crates.io package: 91 files, archive 231493 bytes
+
+Extra paths (outside `src/`, `tests/`, `examples/` and the release files), each held in the
+tuple `EXTRA` of the gate step, and the test that reads each one:
+
+- `spec/**`: `tests/doc_examples.rs` (`include_str!` of each `spec/*.yaml`).
+- `docs/guide/**`: `tests/doc_examples.rs` (reads each guide page and `docs/guide/index.md`).
+- `docs/metadata.toml`: `tests/doc_examples.rs` (`include_str!`).
+- `docs/sverif/report.md`: `tests/sverif.rs` (`include_str!`).
+- `tools/gate.sh`: `tests/lint_gate.rs` (`include_str!`).
+- `tools/lint/check_fn_docs.py`: `tests/fn_docs.rs` (runs it with `python3 -I`).
+- `tools/lint/check_lints.py`: `tests/lint_gate.rs` (runs it with `python3 -I`).
+
+Because `tools/gate.sh` is a package file, the gate-prerequisite test for a disallowed path
+uses `tools/check_specs.py` instead.
+
+Owner steps for trusted publishing, after the first publish by hand:
+
+1. Remove `publish = false` from `Cargo.toml` (the release job `check` runs
+   `cargo publish --dry-run --locked`, which fails while the guard is set).
+2. crates.io: crate `ricemath-astro-obs`, Settings, Trusted Publishing: add GitHub repository
+   `ricemath/ricemath-astro-obs-rust`, workflow `release.yml`, environment `crates-io`.
+3. GitHub: Settings, Environments: create `crates-io` with required reviewers.
+4. Push a tag `v<version>` equal to the version of `Cargo.toml`. The workflow publishes nothing
+   for a version that is on crates.io.
+
+Proof of the packed files (step 7 of the task): not run in the authoring session. The session
+could not start `cargo` directly (only through `tools/gate.sh`). Owner: run
+`cargo package --allow-dirty --offline`, copy `target/package/ricemath-astro-obs-0.1.0/` to a
+new temporary folder outside the repository, run `cargo test --offline` there, and write the
+last line of each command here:
+
+- `cargo package --allow-dirty --offline`: not run yet.
+- `cargo test --offline` in the copy: not run yet.
+
 ## Open points carried from PLAN.md
 
 - No comparison with astropy, astroplan or published tables has been performed.
