@@ -9,8 +9,12 @@ import math
 import random
 import sys
 from pathlib import Path
+from typing import TYPE_CHECKING
 
 import numpy as np
+
+if TYPE_CHECKING:
+    from types import ModuleType
 
 ROOT = Path(__file__).resolve().parents[2]
 sys.path.insert(0, str(ROOT / "tools" / "oracle"))
@@ -94,14 +98,14 @@ def load() -> tuple:
     return info, seen
 
 
-def draw(rng, lo: float, hi: float) -> float:
+def draw(rng: ModuleType, lo: float, hi: float) -> float:
     """One value of the range, log-uniform when the range is wide and positive."""
     if lo > 0 and hi / lo > 100:
         return math.exp(rng.uniform(math.log(lo), math.log(hi)))
     return rng.uniform(lo, hi)
 
 
-def points(name: str, d: dict, rng, seen: set) -> list:
+def points(name: str, d: dict, rng: ModuleType, seen: set) -> list:
     """Three float32-exact main points, one float64 point, two near-end points."""
     plans = ["main"] * 3 + ["f64"] + ["lo", "hi"]
     out = []
@@ -136,7 +140,7 @@ def points(name: str, d: dict, rng, seen: set) -> list:
     return out
 
 
-def langley(rng) -> list:
+def langley(rng: ModuleType) -> list:
     """Four Langley fits (the last one float64), slope and intercept rows."""
     out = []
     for slot in range(4):
@@ -175,13 +179,12 @@ def main() -> None:
     cols = ["function", "variant"] + [f"a{i}" for i in range(1, 9)]
     lines = [head, "\t".join([*cols, "types", "o", "scale", "k", "x"])]
     for name, part, a, types, o, scale in rows:
-        k = info.get(name, {"k": "64"})["k"]
         x = "-"
         if upstream:
             v = fm.x_value(name, a)
             x = repr(v[part]) if isinstance(v, dict) else ("-" if v is None else repr(v))
         cells = [name, part] + [repr(v) for v in a] + ["-"] * (8 - len(a))
-        cells += [types, mp.nstr(o, 17), mp.nstr(scale, 6), k, x]
+        cells += [types, mp.nstr(o, 17), mp.nstr(scale, 6), info.get(name, {"k": "64"})["k"], x]
         lines.append("\t".join(cells))
     out = ROOT / "tests" / "sverif" / "generated" / "fresh_points.tsv"
     out.parent.mkdir(parents=True, exist_ok=True)
