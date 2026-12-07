@@ -306,7 +306,6 @@ macro_rules! lane_tests {
                 for bad in [0.0, -<$t>::MIN_POSITIVE, <$t>::NAN, <$t>::NEG_INFINITY] {
                     assert_eq!(invalid_first(obs::plate_scale(bad)), "focal_length");
                 }
-                assert!(obs::plate_scale(<$t>::MIN_POSITIVE).is_ok() || obs::plate_scale(<$t>::MIN_POSITIVE).is_err());
             }
             #[test]
             fn transmission_monotone_and_bounded() {
@@ -328,7 +327,9 @@ macro_rules! lane_tests {
                 }
                 // deliberate incorrect results fail the checks used above.
                 let t = obs::transmission(<$t as Lane>::k(1.0), 1.0).unwrap();
-                assert!(!(t <= obs::transmission(<$t as Lane>::k(1.0), 0.5).unwrap() && t > obs::transmission(<$t as Lane>::k(1.0), 2.0).unwrap()));
+                // a reversed (increasing) ordering predicate must fail on the real results.
+                assert!(t >= obs::transmission(<$t as Lane>::k(1.0), 2.0).unwrap());
+                assert!(!(t >= obs::transmission(<$t as Lane>::k(1.0), 0.5).unwrap()));
                 assert!(((t * <$t as Lane>::k(1.01)).f() - (-1.0f64).exp()).abs() > tol.f());
             }
             #[test]
@@ -361,9 +362,9 @@ macro_rules! lane_tests {
                 let py: Vec<$t> = idx.iter().map(|&i| ys[i]).collect();
                 let (p0, p1, pb, pf) = check(&px, &py);
                 assert!(p0 <= pb && p1 <= pb);
-                let tol = 64.0 * <$t>::EPSILON as f64 * 100.0;
-                assert!((pf.slope as f64 - f.slope as f64).abs() <= tol, "slope permutation");
-                assert!((pf.intercept as f64 - f.intercept as f64).abs() <= tol * 10.0, "intercept permutation");
+                let tol = 64.0 * <$t>::EPSILON.f() * 100.0;
+                assert!((pf.slope.f() - f.slope.f()).abs() <= tol, "slope permutation");
+                assert!((pf.intercept.f() - f.intercept.f()).abs() <= tol * 10.0, "intercept permutation");
             }
         }
     )*};

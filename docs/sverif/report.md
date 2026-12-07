@@ -79,4 +79,6 @@ PY_ORACLE
 
 Output: `S rows: 263 max |S-O|/scale: 7.5106868e-57`.
 
+Boundary and property additions (R2-2, tests/sverif.rs, both lanes via the f64 and f32 modules): `special_values_and_neighbors` checks, for transmission, magnitude_from_flux_ratio, the optical-depth/extinction/flux-ratio conversions, airmass_plane_parallel and plate_scale, the special values (±0, NaN, ±infinity, ±MIN_POSITIVE) and the adjacent floats of 0, 1 and pi/2, each with error kind and first argument name. `transmission_monotone_and_bounded` checks range [0,1], nonincreasing in both variables and agreement with exp(-tau X) in f64. `noisy_regression_normal_equations` checks both residual normal equations and permutation invariance on noisy data, and that a deliberately wrong slope is detected. Residual coverage limits: functions outside these six and langley_fit have no new special-value cases; subnormal and overflow outcomes of transmission and the conversions are not enumerated; the regression noise is a fixed small vector, not a random sweep; the bounds are condition-scaled constants (64 eps times data scale), not derived per-input bounds. Implementation, fixtures, oracle definitions and spec bounds are unchanged.
+
 SVERIF: B 2026-12-06 0d4180eaaf2948b971b602e73343e2d924e93638
