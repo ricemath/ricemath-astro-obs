@@ -8,7 +8,11 @@ from pathlib import Path
 ENV = "RICEMATH_ASTRO_OBS_LIB"
 ROOT = Path(__file__).resolve().parents[2]
 SUFFIX = {"darwin": ".dylib", "win32": ".dll"}.get(sys.platform, ".so")
-DEFAULT = ROOT / "target" / "release" / f"libricemath_astro_obs_capi{SUFFIX}"
+NAME = {"darwin": "libricemath_astro_obs_capi.dylib", "win32": "ricemath_astro_obs_capi.dll"}.get(
+    sys.platform, f"libricemath_astro_obs_capi{SUFFIX}"
+)
+BUNDLED = Path(__file__).resolve().parent / "_lib" / NAME
+DEFAULT = ROOT / "target" / "release" / NAME
 
 # Argument kinds: d scalar of the lane type, p const array pointer, n size_t length,
 # o scalar output pointer, l line fit output pointer, e detail pointer. In export order.
@@ -49,7 +53,7 @@ PROTOTYPES: dict[str, str] = {
 
 
 class LibraryNotFoundError(OSError):
-    """The C library is in neither of the two places."""
+    """The C library is in none of the three places."""
 
 
 class Detail(ctypes.Structure):
@@ -84,11 +88,19 @@ LANES = ((ctypes.c_double, LineFit64, ""), (ctypes.c_float, LineFit32, "_f32"))
 
 
 def load() -> ctypes.CDLL:
-    """Open the library named by the environment, else the release build of the repository."""
+    """Open the library named by the environment, else the wheel copy, else the release build."""
     given = os.environ.get(ENV)
-    path = Path(given) if given else DEFAULT
+    if given:
+        path = Path(given)
+    elif BUNDLED.is_file():
+        path = BUNDLED
+    else:
+        path = DEFAULT
     if not path.is_file():
-        message = f"C library not found: {ENV}={given!r}, default {DEFAULT}"
+        message = (
+            f"C library not found: {ENV}={given!r}, installed wheel copy {BUNDLED}, "
+            f"default {DEFAULT}"
+        )
         raise LibraryNotFoundError(message)
     return ctypes.CDLL(str(path))
 
