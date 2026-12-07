@@ -167,11 +167,11 @@ mod tests {
         if lane == 64 {
             call_f64(row.function, row.part, args, d)
         } else {
-            #[expect(
-                clippy::cast_possible_truncation,
-                reason = "the f32 lane takes f32 inputs"
-            )]
-            let narrow: Vec<f32> = args.iter().map(|v| *v as f32).collect();
+            // Every lane-32 input is an f32 value held in an f64, so the decimal text gives it back exactly.
+            let narrow: Vec<f32> = args
+                .iter()
+                .map(|v| v.to_string().parse().unwrap())
+                .collect();
             call_f32(row.function, row.part, &narrow, d)
         }
     }
