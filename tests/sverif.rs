@@ -243,14 +243,23 @@ fn boundary_neighbors() {
     );
     // flux ratio: smallest positive accepted, zero rejected.
     assert!(obs::magnitude_from_flux_ratio(f64::MIN_POSITIVE).is_ok());
-    assert!(obs::magnitude_from_flux_ratio(0.0_f64).is_err());
+    assert_eq!(
+        invalid_name(obs::magnitude_from_flux_ratio(0.0_f64)),
+        "ratio"
+    );
     // horizon: just below pi/2 accepted, pi/2 and the next float rejected.
     let edge = core::f64::consts::FRAC_PI_2;
     assert!(obs::airmass_plane_parallel(down(edge)).is_ok());
-    assert!(obs::airmass_plane_parallel(edge).is_err());
-    assert!(obs::airmass_plane_parallel(up(edge)).is_err());
+    assert_eq!(invalid_name(obs::airmass_plane_parallel(edge)), "zenith");
+    assert_eq!(
+        invalid_name(obs::airmass_plane_parallel(up(edge))),
+        "zenith"
+    );
     assert!(obs::airmass_plane_parallel(0.0_f64).is_ok());
-    assert!(obs::airmass_plane_parallel(-f64::MIN_POSITIVE).is_err());
+    assert_eq!(
+        invalid_name(obs::airmass_plane_parallel(-f64::MIN_POSITIVE)),
+        "zenith"
+    );
 }
 
 /// Lane conversion helper: exact literal in, lane value out; avoids trivial casts.
