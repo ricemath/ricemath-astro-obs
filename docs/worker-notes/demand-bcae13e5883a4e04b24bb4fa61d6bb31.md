@@ -6,3 +6,4 @@ Keep tools/lint/check_fn_docs.py and tools/gate.sh green.
 - extracted summary/Errors/Usage of 53 fns; comparing to spec range_note lines
 - order in code = argument order for all multi-arg fns; writing tests + report gaps now
 - report updated with G1-G4; running gate
+- gate: fixed rustfmt and clippy needless_pass_by_value in new helper; rerunning
