@@ -132,7 +132,7 @@ def compare_with_base(change: str) -> list[str]:
     return [
         line
         for line in change.splitlines()
-        if line[:1] in "+-" and not line.startswith(("+++", "---"))
+        if line[:1] in ("+", "-") and not line.startswith(("+++", "---"))
     ]
 
 
