@@ -20,6 +20,13 @@ mod private {
 /// A binary floating-point type that the functions accept: `f32` or `f64`.
 ///
 /// The trait is sealed: other crates cannot implement it.
+///
+/// ```
+/// use ricemath_astro_obs::Float;
+/// fn half<T: Float>() -> T { T::HALF }
+/// assert_eq!(half::<f64>(), 0.5);
+/// assert_eq!(half::<f32>(), 0.5_f32);
+/// ```
 pub trait Float:
     Copy
     + Debug
@@ -34,20 +41,60 @@ pub trait Float:
     + private::Sealed
 {
     /// 0.
+    ///
+    /// ```
+    /// use ricemath_astro_obs::Float;
+    /// assert_eq!(<f64 as Float>::ZERO, 0.0);
+    /// ```
     const ZERO: Self;
     /// 1.
+    ///
+    /// ```
+    /// use ricemath_astro_obs::Float;
+    /// assert_eq!(<f64 as Float>::ONE, 1.0);
+    /// ```
     const ONE: Self;
     /// 2.
+    ///
+    /// ```
+    /// use ricemath_astro_obs::Float;
+    /// assert_eq!(<f32 as Float>::TWO, 2.0);
+    /// ```
     const TWO: Self;
     /// 1/2.
+    ///
+    /// ```
+    /// use ricemath_astro_obs::Float;
+    /// assert_eq!(<f64 as Float>::HALF, 0.5);
+    /// ```
     const HALF: Self;
     /// The circle constant pi.
+    ///
+    /// ```
+    /// use ricemath_astro_obs::Float;
+    /// assert_eq!(<f64 as Float>::PI, core::f64::consts::PI);
+    /// ```
     const PI: Self;
     /// pi / 2 (the zenith distance of the horizon).
+    ///
+    /// ```
+    /// use ricemath_astro_obs::Float;
+    /// assert_eq!(<f64 as Float>::FRAC_PI_2, core::f64::consts::FRAC_PI_2);
+    /// ```
     const FRAC_PI_2: Self;
     /// The natural logarithm of 10.
+    ///
+    /// ```
+    /// use ricemath_astro_obs::Float;
+    /// assert_eq!(<f64 as Float>::LN_10, core::f64::consts::LN_10);
+    /// ```
     const LN_10: Self;
     /// The decimal logarithm of `e` (`1 / ln 10`).
+    ///
+    /// ```
+    /// use ricemath_astro_obs::Float;
+    /// assert_eq!(<f64 as Float>::LOG10_E, core::f64::consts::LOG10_E);
+    /// ```
     const LOG10_E: Self;
     /// The first zero of the Bessel function `J1` divided by pi, 1.2196698912665045: the sine of
     /// the angular radius of the first dark ring of the Airy pattern is this value times
@@ -75,14 +122,40 @@ pub trait Float:
     /// ```
     const JY_PER_FLAMBDA_A2: Self;
     /// A quiet `NaN`.
+    ///
+    /// ```
+    /// use ricemath_astro_obs::Float;
+    /// assert!(<f64 as Float>::NAN.is_nan());
+    /// ```
     const NAN: Self;
     /// The machine epsilon (the distance from 1 to the next larger value).
+    ///
+    /// ```
+    /// use ricemath_astro_obs::Float;
+    /// assert_eq!(<f64 as Float>::EPSILON, f64::EPSILON);
+    /// ```
     const EPSILON: Self;
     /// The largest finite value.
+    ///
+    /// ```
+    /// use ricemath_astro_obs::Float;
+    /// assert_eq!(<f32 as Float>::MAX, f32::MAX);
+    /// ```
     const MAX: Self;
     /// The smallest positive normal value.
+    ///
+    /// ```
+    /// use ricemath_astro_obs::Float;
+    /// assert_eq!(<f64 as Float>::MIN_POSITIVE, f64::MIN_POSITIVE);
+    /// ```
     const MIN_POSITIVE: Self;
     /// The number of significand bits, the hidden bit included (24 or 53).
+    ///
+    /// ```
+    /// use ricemath_astro_obs::Float;
+    /// assert_eq!(<f32 as Float>::MANTISSA_DIGITS, 24);
+    /// assert_eq!(<f64 as Float>::MANTISSA_DIGITS, 53);
+    /// ```
     const MANTISSA_DIGITS: u32;
 
     /// The value as `f64` (exact).
