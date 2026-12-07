@@ -40,7 +40,9 @@ if (declared.length === 0 || JSON.stringify(declared) !== JSON.stringify(members
   problems.push(`Functions differs from f64: only declared [${extra}], only in f64 [${lacking}]`);
 }
 
-if (pkg.private !== true) problems.push("package.json is not private");
+if (pkg.private !== undefined) problems.push("package.json has a private key");
+if (pkg.publishConfig?.access !== "public") problems.push("package.json has no publishConfig access public");
+if (!Array.isArray(pkg.files) || !pkg.files.includes("astro-obs.wasm")) problems.push("package.json files lacks astro-obs.wasm");
 for (const key of ["dependencies", "devDependencies", "peerDependencies", "optionalDependencies"]) {
   if (pkg[key] !== undefined && Object.keys(pkg[key]).length > 0) problems.push(`package.json has ${key}`);
 }
@@ -49,4 +51,4 @@ if (problems.length > 0) {
   for (const p of problems) console.error(p);
   process.exit(1);
 }
-console.log(`types check: ${real.length} value exports, ${members.length} functions, package private`);
+console.log(`types check: ${real.length} value exports, ${members.length} functions, package public`);
