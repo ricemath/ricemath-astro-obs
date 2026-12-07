@@ -56,6 +56,8 @@ def load_pyo3() -> ModuleType:
 
 
 PYO3 = load_pyo3()
+# Error classes of an outcome: the package errors of both layers and the argument errors.
+CAUGHT = (pyrmastroobs.AstroObsError, PYO3.AstroObsError, TypeError, ValueError, ArithmeticError)
 # The C library that this run of the ctypes layer loaded.
 LIBRARY = os.environ.get(_native.ENV) or (
     _native.BUNDLED if _native.BUNDLED.is_file() else _native.DEFAULT
@@ -66,7 +68,7 @@ def outcome(call: object, *args: object) -> tuple:
     """Return (type name, value) of `call(*args)`, or (class name, error fields)."""
     try:
         value = call(*args)  # type: ignore[operator]
-    except Exception as error:  # noqa: BLE001 - the class is the outcome that is compared.
+    except CAUGHT as error:
         fields = tuple(repr(getattr(error, key, None)) for key in FIELDS)
         return (type(error).__name__, fields)
     return (type(value).__name__, repr(value))
@@ -174,8 +176,8 @@ def import_from_copy(tmp: Path, *, with_pyo3: bool) -> str:
     if with_pyo3:
         shutil.copy(Path(PYO3_DIR) / "_native_pyo3.abi3.so", package)
     env = {**os.environ, "PYTHONPATH": str(tmp), _native.ENV: str(LIBRARY)}
-    result = subprocess.run(  # noqa: S603 - fixed interpreter and code, with no shell.
-        [sys.executable, "-c", IMPORT_CHECK],
+    result = subprocess.run(  # Fixed interpreter and code, with no shell.
+        ["/usr/bin/env", "python3", "-c", IMPORT_CHECK],
         cwd=tmp,
         env=env,
         capture_output=True,

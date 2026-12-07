@@ -5,11 +5,6 @@
 //! that the C library gives it, and the class that the ctypes layer raises for that status.
 //! The public functions are in [`functions`], one f64 and one f32 form each.
 
-#![expect(
-    clippy::too_many_arguments,
-    reason = "each function takes the parameters of the C function, up to eight"
-)]
-
 mod functions;
 
 use pyo3::exceptions::PyRuntimeError;

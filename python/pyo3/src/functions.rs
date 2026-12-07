@@ -7,7 +7,9 @@
 use core::panic::AssertUnwindSafe;
 
 use pyo3::buffer::PyBuffer;
+use pyo3::exceptions::PyTypeError;
 use pyo3::prelude::*;
+use pyo3::types::{PyDict, PyTuple};
 use ricemath_astro_obs::{
     Error, airmass, chapman, extinction, fluxdensity, horizon, magnitude, platescale, refraction,
     snr,
@@ -71,6 +73,84 @@ macro_rules! scalar {
         #[pyfunction]
         #[pyo3(signature = ($($arg),+))]
         pub(crate) fn $name32(py: Python<'_>, $($arg: f32),+) -> PyResult<f32> {
+            run(py, &[$(stringify!($arg),)+ "out"], move || $module::$name($($arg),+))
+        }
+    };
+}
+
+/// The arguments of a call bound to `names` by the positional-or-keyword rule of Python.
+fn bind<'py, const N: usize>(
+    names: [&str; N],
+    args: &Bound<'py, PyTuple>,
+    kwargs: Option<&Bound<'py, PyDict>>,
+) -> PyResult<[Bound<'py, PyAny>; N]> {
+    if args.len() > N {
+        let given = args.len();
+        return Err(PyTypeError::new_err(format!(
+            "takes {N} arguments but {given} were given"
+        )));
+    }
+    let mut slots: Vec<Option<Bound<'py, PyAny>>> = vec![None; N];
+    for (slot, value) in slots.iter_mut().zip(args.iter()) {
+        *slot = Some(value);
+    }
+    if let Some(kwargs) = kwargs {
+        for (key, value) in kwargs.iter() {
+            let key: String = key.extract()?;
+            let position = names.iter().position(|n| *n == key);
+            match position.and_then(|p| slots.get_mut(p)) {
+                None => {
+                    return Err(PyTypeError::new_err(format!(
+                        "got an unexpected keyword argument '{key}'"
+                    )));
+                }
+                Some(Some(_)) => {
+                    return Err(PyTypeError::new_err(format!(
+                        "got multiple values for argument '{key}'"
+                    )));
+                }
+                Some(empty) => *empty = Some(value),
+            }
+        }
+    }
+    let mut bound = Vec::with_capacity(N);
+    for (name, slot) in names.iter().zip(slots) {
+        bound.push(slot.ok_or_else(|| {
+            PyTypeError::new_err(format!("missing a required argument: '{name}'"))
+        })?);
+    }
+    bound
+        .try_into()
+        .map_err(|_| PyTypeError::new_err("wrong number of arguments"))
+}
+
+/// One scalar function with more than six parameters. The arguments are bound by [`bind`], so
+/// the Rust function has three parameters, and `$text` is the Python signature.
+macro_rules! scalar_wide {
+    ($module:ident, $name:ident, $name32:ident, $text:literal, $($arg:ident),+) => {
+        #[doc = concat!("`", stringify!($module), "::", stringify!($name), "` in f64.")]
+        #[pyfunction]
+        #[pyo3(signature = (*args, **kwargs), text_signature = $text)]
+        pub(crate) fn $name(
+            py: Python<'_>,
+            args: &Bound<'_, PyTuple>,
+            kwargs: Option<&Bound<'_, PyDict>>,
+        ) -> PyResult<f64> {
+            let [$($arg),+] = bind([$(stringify!($arg)),+], args, kwargs)?;
+            $(let $arg: f64 = $arg.extract()?;)+
+            run(py, &[$(stringify!($arg),)+ "out"], move || $module::$name($($arg),+))
+        }
+
+        #[doc = concat!("`", stringify!($module), "::", stringify!($name), "` in f32.")]
+        #[pyfunction]
+        #[pyo3(signature = (*args, **kwargs), text_signature = $text)]
+        pub(crate) fn $name32(
+            py: Python<'_>,
+            args: &Bound<'_, PyTuple>,
+            kwargs: Option<&Bound<'_, PyDict>>,
+        ) -> PyResult<f32> {
+            let [$($arg),+] = bind([$(stringify!($arg)),+], args, kwargs)?;
+            $(let $arg: f32 = $arg.extract()?;)+
             run(py, &[$(stringify!($arg),)+ "out"], move || $module::$name($($arg),+))
         }
     };
@@ -303,10 +383,11 @@ scalar!(
     read_noise,
     pixels
 );
-scalar!(
+scalar_wide!(
     snr,
     signal_to_noise_ccd,
     signal_to_noise_ccd_f32,
+    "(source_rate, sky_rate, dark_rate, read_noise, digitization_noise, pixels, sky_pixels, exposure)",
     source_rate,
     sky_rate,
     dark_rate,
