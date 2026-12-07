@@ -250,7 +250,8 @@ impl Lane for f64 {
 }
 impl Lane for f32 {
     fn k(v: f64) -> f32 {
-        v as f32
+        // Decimal text of the f64 value, rounded to nearest f32; no cast needed.
+        format!("{v:e}").parse().unwrap()
     }
 }
 macro_rules! lane_tests {
@@ -329,7 +330,7 @@ macro_rules! lane_tests {
                 let t = obs::transmission(<$t as Lane>::k(1.0), 1.0).unwrap();
                 // a reversed (increasing) ordering predicate must fail on the real results.
                 assert!(t >= obs::transmission(<$t as Lane>::k(1.0), 2.0).unwrap());
-                assert!(!(t >= obs::transmission(<$t as Lane>::k(1.0), 0.5).unwrap()));
+                assert!(t < obs::transmission(<$t as Lane>::k(1.0), 0.5).unwrap());
                 assert!(((t * <$t as Lane>::k(1.01)).f() - (-1.0f64).exp()).abs() > tol.f());
             }
             #[test]
