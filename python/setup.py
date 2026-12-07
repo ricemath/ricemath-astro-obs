@@ -56,4 +56,11 @@ class BinaryDistribution(Distribution):
         return True
 
 
-setup(cmdclass={"build_py": BuildWithLibrary}, distclass=BinaryDistribution)
+# Keep build files and egg-info under target/, out of the source tree.
+BUILD = ROOT / "target" / "python-build"
+BUILD.mkdir(parents=True, exist_ok=True)
+setup(
+    cmdclass={"build_py": BuildWithLibrary},
+    distclass=BinaryDistribution,
+    options={"build": {"build_base": str(BUILD)}, "egg_info": {"egg_base": str(BUILD)}},
+)

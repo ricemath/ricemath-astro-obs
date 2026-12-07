@@ -395,9 +395,8 @@ PYTHONPATH="$PWD/python" RICEMATH_ASTRO_OBS_RESULTS="$PWD/target/python/fixture_
 
 step "Python: wheel build, install and replay"
 if python3 -c 'import setuptools, wheel' >/dev/null 2>&1; then
-  rm -rf target/wheels target/wheel-venv target/wheel-run python/build python/pyrmastroobs.egg-info
+  rm -rf target/wheels target/wheel-venv target/wheel-run target/python-build
   CARGO_NET_OFFLINE=true python3 -m pip wheel --quiet --no-deps --no-build-isolation --no-index -w target/wheels python
-  rm -rf python/build python/pyrmastroobs.egg-info
   WHEEL=$(python3 -I - <<'PY'
 import sys
 import zipfile
