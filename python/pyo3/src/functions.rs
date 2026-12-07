@@ -397,10 +397,11 @@ scalar_wide!(
     sky_pixels,
     exposure
 );
-scalar!(
+scalar_wide!(
     snr,
     exposure_time_ccd,
     exposure_time_ccd_f32,
+    "(snr, source_rate, sky_rate, dark_rate, read_noise, digitization_noise, pixels, sky_pixels)",
     snr,
     source_rate,
     sky_rate,
@@ -410,10 +411,11 @@ scalar!(
     pixels,
     sky_pixels
 );
-scalar!(
+scalar_wide!(
     snr,
     limiting_source_rate_ccd,
     limiting_source_rate_ccd_f32,
+    "(snr, exposure, sky_rate, dark_rate, read_noise, digitization_noise, pixels, sky_pixels)",
     snr,
     exposure,
     sky_rate,

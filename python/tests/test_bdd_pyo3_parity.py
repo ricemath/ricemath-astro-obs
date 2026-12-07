@@ -163,12 +163,6 @@ def test_no_unsafe_and_no_numpy_crate() -> None:
     assert 'name = "numpy"' not in lock
 
 
-IMPORT_CHECK = (
-    "import pyrmastroobs as p; "
-    "print(p.BACKEND, p.airmass_plane_parallel.__module__, p.InvalidInputError.__module__)"
-)
-
-
 def import_from_copy(tmp: Path, *, with_pyo3: bool) -> str:
     """Import a copy of the package in a new interpreter; return what it prints."""
     package = tmp / "pyrmastroobs"
@@ -177,7 +171,16 @@ def import_from_copy(tmp: Path, *, with_pyo3: bool) -> str:
         shutil.copy(Path(PYO3_DIR) / "_native_pyo3.abi3.so", package)
     env = {**os.environ, "PYTHONPATH": str(tmp), _native.ENV: str(LIBRARY)}
     result = subprocess.run(  # Fixed interpreter and code, with no shell.
-        ["/usr/bin/env", "python3", "-c", IMPORT_CHECK],
+        [
+            "/usr/bin/env",
+            "python3",
+            "-c",
+            (
+                "import pyrmastroobs as p; "
+                "print(p.BACKEND, p.airmass_plane_parallel.__module__, "
+                "p.InvalidInputError.__module__)"
+            ),
+        ],
         cwd=tmp,
         env=env,
         capture_output=True,

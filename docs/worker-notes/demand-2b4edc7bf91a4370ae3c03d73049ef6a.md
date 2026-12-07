@@ -11,3 +11,6 @@ project has no pytest-bdd). Stubs stay valid since names and signatures are the 
   py.detach, catch_unwind -> PanicError), moved Kind/LineFit/LibraryNotFoundError to _types.py.
 - __init__.py picks pyo3 then ctypes (BACKEND); parity test + feature; gate step runs it.
 - cargo is not on this shell PATH (direct calls need approval); running tools/gate.sh instead.
+- Gate 1 failed at lint standard v1: noqa and #![expect(too_many_arguments)] are not allowed.
+  Fixed: explicit exception tuple, literal subprocess args, and the six 8-parameter functions
+  bind (*args, **kwargs) by hand with a text_signature. Rerunning the gate.
