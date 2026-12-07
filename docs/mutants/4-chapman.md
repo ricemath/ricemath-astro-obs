@@ -16,6 +16,8 @@ inputs near hyperbolic overflow, the largest finite input and NaN. These tests p
 the fallback, but they cannot kill an equivalent mutant. This row adds no test file,
 because a test with no mutant to kill would only repeat these checks.
 
-This row did not find an error in the code. The scan command of the row was run again
-at the head of the row. It reported this mutant as the only MISSED mutant and no
-TIMEOUT. Its exit status is 2 because the equivalent mutant stays missed.
+This row did not find an error in the code. The scan command of the row (cargo-mutants
+27.1.0) was run at the head of the row. The scan lists 80 mutants. The full run stopped
+with "interrupted" after 69 mutants, so the 12 mutants of `height` were run again with
+`--re "in height"`: 17 caught, 1 unviable. Together the runs tested all 80 mutants.
+This mutant was the only MISSED mutant, and there was no TIMEOUT.
