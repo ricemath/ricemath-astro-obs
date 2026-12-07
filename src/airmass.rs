@@ -35,13 +35,8 @@ use crate::float::Float;
 /// Do not pass altitude or degrees. The horizon itself is excluded.
 ///
 /// # Precision and provenance
-///
-/// Evaluation: every operation runs in the caller's type `T`; no coefficient is held in `f64`,
-/// so for `f32` the whole evaluation is in `f32` and each step is `f32`-rounded.
-/// The bounds of the module doc apply per type (`Float::EPSILON` of `T`).
-///
+/// Evaluation: all steps run in `T`, no `f64` coefficient; for `f32` each step is `f32`-rounded.
 /// Provenance: No source text was read for this item (see `PROVENANCE.md`): it is written from the mathematics in the spec and cites no page, equation or DOI.
-///
 /// # Errors
 ///
 /// [`Error::InvalidInput`] `"zenith"` when `zenith` is outside its range; [`Error::NoValue`]
@@ -88,13 +83,8 @@ pub fn airmass_plane_parallel<T: Float>(zenith: T) -> Result<T, Error> {
 /// Bounds are rounded to the type; `f32` includes an angle just above exact pi/2.
 ///
 /// # Precision and provenance
-///
-/// Evaluation: every operation runs in the caller's type `T`; no coefficient is held in `f64`,
-/// so for `f32` the whole evaluation is in `f32` and each step is `f32`-rounded.
-/// The bounds of the module doc apply per type (`Float::EPSILON` of `T`).
-///
+/// Evaluation: all steps run in `T`, no `f64` coefficient; for `f32` each step is `f32`-rounded.
 /// Provenance: No source text was read for this item (see `PROVENANCE.md`): it is written from the mathematics in the spec and cites no page, equation or DOI.
-///
 /// # Errors
 ///
 /// [`Error::InvalidInput`] `"zenith"` or `"radius_ratio"` when an input is outside its range;
