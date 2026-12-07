@@ -109,8 +109,11 @@ def test_every_name_is_in_the_stub_with_the_same_parameters() -> None:
         assert name in stub, name
         node = stub[name]
         if isinstance(node, ast.FunctionDef):
+            function = getattr(package, name)
             names = [a.arg for a in node.args.args]
-            assert names == list(inspect.signature(getattr(package, name)).parameters), name
+            assert names == list(inspect.signature(function).parameters), name
+            assert function.__qualname__ == name
+            assert function.__doc__ == f"C function rm_astroobs_{name}; see docs/c-api.md."
 
 
 def test_version_is_the_cargo_version() -> None:
