@@ -176,6 +176,21 @@ def test_fixture_rows_replay() -> None:
     assert not differences, f"{len(differences)} differences:\n" + "\n".join(differences[:10])
 
 
+def test_replay_uses_the_expected_backend() -> None:
+    """Given RICEMATH_ASTRO_OBS_EXPECT_BACKEND, when the package loads, then it uses that layer.
+
+    The gate sets it to "pyo3" for the installed wheel, so the replay above runs through the
+    compiled module, not through the ctypes fallback.
+    """
+    expected = os.environ.get("RICEMATH_ASTRO_OBS_EXPECT_BACKEND", "")
+    if not expected:
+        pytest.skip("RICEMATH_ASTRO_OBS_EXPECT_BACKEND is not set")
+    assert package.BACKEND == expected
+    if expected == "pyo3":
+        native = package._native_pyo3  # noqa: SLF001
+        assert all(getattr(package, name) is getattr(native, name) for name in FUNCTIONS)
+
+
 def test_every_function_covered() -> None:
     """Given the stream, when counted, then every function and lane has rows and END agrees."""
     rows, count = read_rows()
