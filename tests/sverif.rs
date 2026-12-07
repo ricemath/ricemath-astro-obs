@@ -194,7 +194,10 @@ fn crosswalk_names_every_function_type_and_route() {
         assert!(!c[5].starts_with("absent"), "route O missing: {line}");
         let key = (c[1].to_owned(), c[2].to_owned(), c[3].to_owned());
         let n = c[4].parse().unwrap();
-        assert!(table.insert(key, n).is_none(), "duplicate crosswalk line: {line}");
+        assert!(
+            table.insert(key, n).is_none(),
+            "duplicate crosswalk line: {line}"
+        );
     }
     assert_eq!(table, rows);
     assert_eq!(table.len(), 2 * 54);
