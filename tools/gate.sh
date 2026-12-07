@@ -393,6 +393,38 @@ mkdir -p target/python
 cargo run --offline --locked $J --quiet -p ricemath-astro-obs-wasm --example fixture_results > target/python/fixture_results.tsv
 PYTHONPATH="$PWD/python" RICEMATH_ASTRO_OBS_RESULTS="$PWD/target/python/fixture_results.tsv" python3 -m pytest -q python/tests
 
+step "Python: wheel build, install and replay"
+if python3 -c 'import setuptools, wheel' >/dev/null 2>&1; then
+  rm -rf target/wheels target/wheel-venv target/wheel-run python/build python/pyrmastroobs.egg-info
+  CARGO_NET_OFFLINE=true python3 -m pip wheel --quiet --no-deps --no-build-isolation --no-index -w target/wheels python
+  rm -rf python/build python/pyrmastroobs.egg-info
+  WHEEL=$(python3 -I - <<'PY'
+import sys
+import zipfile
+from pathlib import Path
+
+wheels = sorted(Path("target/wheels").glob("pyrmastroobs-*.whl"))
+if len(wheels) != 1:
+    sys.exit(f"gate: ERROR: expected one pyrmastroobs wheel, found {[w.name for w in wheels]}")
+name = wheels[0].name
+if not name.startswith("pyrmastroobs-0.1.0-py3-none-") or name.endswith("-any.whl"):
+    sys.exit(f"gate: ERROR: wheel {name} is not pyrmastroobs-0.1.0-py3-none-<platform>")
+members = zipfile.ZipFile(wheels[0]).namelist()
+if not any(m.startswith("pyrmastroobs/_lib/") and "ricemath_astro_obs_capi" in m for m in members):
+    sys.exit(f"gate: ERROR: wheel {name} has no C library in pyrmastroobs/_lib/")
+print(wheels[0])
+PY
+)
+  python3 -m venv --system-site-packages target/wheel-venv
+  target/wheel-venv/bin/python -m pip install --quiet --no-deps --no-index "$WHEEL"
+  mkdir -p target/wheel-run
+  (cd target/wheel-run && env -u RICEMATH_ASTRO_OBS_LIB -u PYTHONPATH \
+    RICEMATH_ASTRO_OBS_RESULTS="$OLDPWD/target/python/fixture_results.tsv" \
+    "$OLDPWD/target/wheel-venv/bin/python" -m pytest -q -p no:cacheprovider --rootdir . "$OLDPWD/python/tests/test_replay.py")
+else
+  echo "SKIPPED: setuptools or wheel is not installed"
+fi
+
 step "MATLAB: generated files match the C header"
 python3 -I tools/matlab/gen_mex.py --check
 
