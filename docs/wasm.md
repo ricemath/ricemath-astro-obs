@@ -155,7 +155,11 @@ Then call the members of `f64` or `f32`, as in the JavaScript wrapper section an
 - The `f32` calls round each argument to f32 and widen the result to f64.
 - An argument count above 16,777,216 values is refused.
 - A panic is a `WebAssembly.RuntimeError`; the instance is not used after it.
-- The package `@ricemath/astro-obs` is private and is not published.
+- The npm package `@ricemath/astro-obs` (`wasm/js/`) holds the module as `astro-obs.wasm`;
+  `load()` with no argument loads that file, `load(bytes)` loads the bytes you give.
+  `wasm/build-npm.sh` builds the module and copies it and the licence files into `wasm/js/`
+  (git-ignored). `.github/workflows/npm.yml` publishes on a tag `npm-v<version>` with npm trusted
+  publishing (OIDC, no token secret); `wasm/tests/package.mjs` tests the `npm pack` tarball.
 
 ## Example
 
@@ -194,7 +198,8 @@ and runs two Node scripts (standard library only):
 - `wasm/tests/check-types.mjs <module>`: the value exports of `astro-obs.js` equal the keys of the
   imported module (no `export {` and no `export default`) and each has a declaration in
   `astro-obs.d.ts`, and back; the members of `Functions` equal the keys of `f64` without `call`;
-  `package.json` is private and has no dependencies. It prints a `types check:` line.
+  `package.json` has no `private` key, has `publishConfig.access` public, lists `astro-obs.wasm`
+  in `files` and has no dependencies. It prints a `types check:` line.
 - `wasm/tests/replay.mjs <module> <results>`: checks the import list, then calls each line of the
   results file through `call` and compares status, result bits (NaN by bits) and detail field.
   It fails on more than zero differences (20 printed), when the count differs from the `END`
