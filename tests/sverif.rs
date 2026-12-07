@@ -393,7 +393,7 @@ macro_rules! lane_tests {
                 assert!((pf.slope.f() - f.slope.f()).abs() <= tol, "slope permutation");
                 assert!((pf.intercept.f() - f.intercept.f()).abs() <= tol * 10.0, "intercept permutation");
             }
-            /// Outcome class of a result: "ok", "invalid:<first argument name>" or "no_value".
+            /// Outcome class of a result: `ok`, `invalid:<first argument name>` or `no_value`.
             fn kind<V>(r: &Result<V, Error>) -> String {
                 match r {
                     Ok(_) => "ok".into(),
