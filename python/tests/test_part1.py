@@ -15,8 +15,8 @@ import sys
 from pathlib import Path
 from typing import NamedTuple
 
-import pytest
 import pyrmastroobs as package
+import pytest
 
 ROOT = Path(__file__).resolve().parents[2]
 RESULTS = os.environ.get("RICEMATH_ASTRO_OBS_RESULTS")

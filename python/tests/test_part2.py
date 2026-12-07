@@ -10,8 +10,8 @@ import os
 import struct
 from pathlib import Path
 
-import pytest
 import pyrmastroobs as package
+import pytest
 from pyrmastroobs._native import LIB, Detail
 from test_part1 import NAMES as ALL_NAMES
 from test_part1 import RESULTS, Row

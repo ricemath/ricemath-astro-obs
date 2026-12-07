@@ -2,7 +2,6 @@
 
 import os
 import shutil
-import subprocess
 import sys
 from pathlib import Path
 
@@ -33,8 +32,11 @@ class BuildWithLibrary(build_py):
         if cargo is None:
             message = "cargo is required to build the pyrmastroobs wheel"
             raise RuntimeError(message)
-        command = [cargo, "build", "--release", "--locked", "-p", CRATE]
-        subprocess.run(command, cwd=ROOT, check=True)
+        manifest = str(ROOT / "Cargo.toml")
+        # The build runs in the repository root workspace; CARGO_NET_OFFLINE and
+        # CARGO_BUILD_TARGET from the environment are honoured by cargo itself.
+        command = [cargo, "build", "--release", "--locked", "--manifest-path", manifest]
+        self.spawn([*command, "-p", CRATE])
         triple = os.environ.get("CARGO_BUILD_TARGET")
         release = ROOT / "target" / triple / "release" if triple else ROOT / "target" / "release"
         source = release / library_name()
