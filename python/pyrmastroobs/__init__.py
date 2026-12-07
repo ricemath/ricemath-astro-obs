@@ -53,7 +53,6 @@ else:
     __version__ = version()
 
 __all__ = [
-    "BACKEND",
     "AstroObsError",
     "InvalidInputError",
     "Kind",
