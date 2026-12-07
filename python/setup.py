@@ -66,6 +66,10 @@ class PlatformWheel(bdist_wheel):
         return "py3", "none", platform
 
 
+# project.license-files cannot name ../; copy the root licence files in (python/.gitignore).
+for licence in ("LICENSE-MIT", "LICENSE-APACHE"):
+    if (ROOT / licence).is_file():
+        shutil.copyfile(ROOT / licence, HERE / licence)
 # Keep build files and egg-info under target/, out of the source tree.
 BUILD = ROOT / "target" / "python-build"
 BUILD.mkdir(parents=True, exist_ok=True)
