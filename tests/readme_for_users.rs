@@ -31,7 +31,10 @@ fn readme_has_install_example_and_citations_in_order() {
     assert!(example < citations, "## Example must come before citations");
     assert!(README.contains("cargo add ricemath-astro-obs"));
     if let Some(other) = heading_position("## Other languages") {
-        assert!(example < other, "## Other languages must come after ## Example");
+        assert!(
+            example < other,
+            "## Other languages must come after ## Example"
+        );
     }
 }
 
@@ -70,10 +73,15 @@ fn readme_links_each_language_document_under_its_header() {
         ("### MATLAB and Octave", "docs/matlab.md"),
     ] {
         let marker = format!("\n{header}\n");
-        let position = section.find(&marker).unwrap_or_else(|| panic!("missing {header}"));
+        let position = section
+            .find(&marker)
+            .unwrap_or_else(|| panic!("missing {header}"));
         let body = section.get(position + marker.len()..).unwrap_or_default();
         let body = body.split("\n#").next().unwrap_or_default();
         assert!(body.contains("Status: "), "{header} has no status");
-        assert!(body.contains(&format!("]({document})")), "{header} has no link to {document}");
+        assert!(
+            body.contains(&format!("]({document})")),
+            "{header} has no link to {document}"
+        );
     }
 }
