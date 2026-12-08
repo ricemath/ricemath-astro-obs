@@ -6,3 +6,4 @@
 - First mutants run failed (no target/ for the log); rerun in background. Wrote capi/tests/mutants_13_mutants_2.rs (transmission export); next: run it.
 - Tests pass (3), clippy clean, mutants run: 3 MISSED 1 unviable; doc written; running gate next.
 - 2026-12-08T00:49:59Z launcher: no commit for 60 s; 150 s elapsed. Files changed so far: capi/tests/mutants_13_mutants_2.rs, docs/mutants/capi-13-mutants-2.md, docs/worker-notes/demand-9e5d3e142cad47d5bbb96f4972fcbae4.md.
+- 2026-12-08T00:51:00Z launcher: no commit for 60 s; 211 s elapsed. Files changed so far: capi/tests/mutants_13_mutants_2.rs, docs/mutants/capi-13-mutants-2.md, docs/worker-notes/demand-9e5d3e142cad47d5bbb96f4972fcbae4.md.
