@@ -166,6 +166,8 @@ The repository of this crate also contains a binding over the C library for Perl
 
 The repository of this crate also contains a binding over the C library for Excel, as Office.js custom functions over the WebAssembly module. Status: complete, not yet published. See [docs/excel.md](docs/excel.md).
 
+- [Excel add-in](docs/excel.md)
+
 ### Excel (XLL add-in)
 
 The repository of this crate also contains a binding over the C library for 64-bit Excel for Windows desktop, as an XLL. Status: complete, not yet published. See [docs/excel-xll.md](docs/excel-xll.md).
