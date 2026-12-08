@@ -46,7 +46,13 @@ fn detail_is(d: &c::RmAstroobsErrorDetail, code: i32, field: &str, reason: &str,
 #[test]
 fn magnitude_total_replaces_poisoned_detail_for_either_code_sign() -> Result<(), Error> {
     // Given either sentinel sign, when each array runs, then status and detail match the core.
-    let cases: [&[f64]; 5] = [&[1.0], &[1.0, 2.0, 1.0], &[], &[1.0, f64::NAN], &[f64::INFINITY]];
+    let cases: [&[f64]; 5] = [
+        &[1.0],
+        &[1.0, 2.0, 1.0],
+        &[],
+        &[1.0, f64::NAN],
+        &[f64::INFINITY],
+    ];
     for initial in [-1, 1] {
         for values in cases {
             let mut detail = poisoned(initial);
@@ -125,6 +131,12 @@ fn magnitude_total_null_array_replaces_poisoned_detail() {
         };
         assert_eq!(code >> 8, 1);
         assert_eq!(out.to_bits(), 777.0_f64.to_bits());
-        detail_is(&detail, code, "magnitudes", "the pointer is null", c"null_pointer");
+        detail_is(
+            &detail,
+            code,
+            "magnitudes",
+            "the pointer is null",
+            c"null_pointer",
+        );
     }
 }
