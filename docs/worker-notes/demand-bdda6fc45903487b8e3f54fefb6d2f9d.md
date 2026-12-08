@@ -9,3 +9,4 @@ Plan: an earlier attempt already put 0.1.1 in the tree. Verify each criterion, f
 - 2026-12-08T22:05:04Z launcher: no commit for 60 s; 362 s elapsed. Files changed so far: docs/worker-notes/demand-bdda6fc45903487b8e3f54fefb6d2f9d.md, python/tests/test_pyo3_wheel.py.
 - 2026-12-08T22:06:05Z launcher: no commit for 60 s; 423 s elapsed. Files changed so far: docs/worker-notes/demand-bdda6fc45903487b8e3f54fefb6d2f9d.md, python/tests/test_pyo3_wheel.py.
 - 2026-12-08T22:07:05Z launcher: no commit for 60 s; 483 s elapsed. Files changed so far: docs/worker-notes/demand-bdda6fc45903487b8e3f54fefb6d2f9d.md, python/tests/test_pyo3_wheel.py.
+- 2026-12-08T22:08:07Z launcher: no commit for 60 s; 544 s elapsed. Files changed so far: docs/worker-notes/demand-bdda6fc45903487b8e3f54fefb6d2f9d.md, python/tests/test_pyo3_wheel.py.
