@@ -59,7 +59,8 @@ fn transmission_f64_replaces_poisoned_detail_for_either_code_sign() -> Result<()
             let mut detail = poisoned(initial);
             let mut out = 777.0_f64;
             // SAFETY: output and detail are separate, aligned writable locals.
-            let code = unsafe { c::rm_astroobs_transmission(tau, x, &raw mut out, &raw mut detail) };
+            let code =
+                unsafe { c::rm_astroobs_transmission(tau, x, &raw mut out, &raw mut detail) };
             assert_eq!(code, want);
             match extinction::transmission(tau, x) {
                 Ok(v) => {
