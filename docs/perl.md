@@ -2,7 +2,7 @@
 
 ## Status
 
-`Math::RiceMath::AstroObs` lives in `perl/lib/`. Version 0.1.0 is not on CPAN.
+`Math::RiceMath::AstroObs` lives in `perl/lib/`. Version 0.1.1 is not on CPAN.
 No native library is bundled. Runtime requirements are Perl 5.20 or newer and
 FFI::Platypus 2.00 or newer. Tests use Test2::V0; distribution checks otherwise
 use Perl core modules. Nothing is published by the build or tests.

@@ -102,7 +102,7 @@ The `Float` type set is `~float32 | ~float64`, including user-defined types with
 | `Error::InvalidInput { name, reason }` | `*InvalidInputError` | `Name`, `Reason`; matches `ErrInvalidInput` |
 | `Error::NoValue { reason }` | `*NoValueError` | `Reason`; matches `ErrNoValue` |
 
-`Version` is the corresponding Rust crate version, currently `0.1.0`. Function comments in `go/` give argument order and domains.
+`Version` is the corresponding Rust crate version, currently `0.1.1`. Function comments in `go/` give argument order and domains.
 
 Angles are radians; geometry rates are derivatives with respect to hour angle, not time. Airmass, refractive index, optical depth, transmission and flux ratios are dimensionless. Radius ratio is planet radius divided by shell height or exponential scale height. Extinction is mag/airmass; distances are parsecs. Surface brightness and pixel area use matching solid-angle units; count rates use the zero point's time unit.
 

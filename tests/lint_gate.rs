@@ -1,6 +1,52 @@
-//! Regression checks for the JavaScript lint gate.
+//! Regression checks for the gate: lint steps and package versions.
 
 use std::process::Command;
+
+fn version_gate(name: &str, python_version: &str) -> std::process::Output {
+    let gate = include_str!("../tools/gate.sh");
+    let (_, tail) = gate
+        .split_once("step \"versions: python/pyproject.toml matches Cargo.toml\"\n")
+        .unwrap();
+    let (script, _) = tail.split_once("\nPY\n").unwrap();
+    let root = std::path::Path::new(env!("CARGO_TARGET_TMPDIR")).join(name);
+    std::fs::create_dir_all(root.join("python")).unwrap();
+    std::fs::write(root.join("Cargo.toml"), "[package]\nversion = \"1.2.3\"\n").unwrap();
+    std::fs::write(
+        root.join("python/pyproject.toml"),
+        format!("[project]\nversion = \"{python_version}\"\n"),
+    )
+    .unwrap();
+    Command::new("/bin/bash")
+        .args(["-c", &format!("set -euo pipefail\n{script}\nPY\n")])
+        .current_dir(root)
+        .output()
+        .unwrap()
+}
+
+#[test]
+fn version_gate_accepts_equal_versions() {
+    // Given equal versions, when the version check runs, then it passes.
+    let output = version_gate("version-equal", "1.2.3");
+    assert!(
+        output.status.success(),
+        "{}",
+        String::from_utf8_lossy(&output.stderr)
+    );
+}
+
+#[test]
+fn version_gate_rejects_a_different_python_version() {
+    // Given a Python version that differs from the crate, when the check runs, then it fails.
+    for (name, python) in [("version-older", "1.2.2"), ("version-newer", "1.2.4")] {
+        let output = version_gate(name, python);
+        assert!(!output.status.success());
+        let stderr = String::from_utf8_lossy(&output.stderr);
+        assert!(
+            stderr.contains("differs from Cargo.toml version 1.2.3"),
+            "{stderr}"
+        );
+    }
+}
 
 fn javascript_gate(files: &str, node_status: &str) -> std::process::Output {
     let gate = include_str!("../tools/gate.sh");

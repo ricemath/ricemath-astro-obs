@@ -39,14 +39,14 @@ def test_installed_wheel_uses_the_pyo3_module() -> None:
     assert location.suffix in {".so", ".pyd"}
     assert "site-packages" in location.parts, f"{location} is not the installed copy"
     assert pyrmathastroobs.airmass_plane_parallel is native.airmass_plane_parallel
-    assert pyrmathastroobs.__version__ == "0.1.0"
+    assert pyrmathastroobs.__version__ == "0.1.1"
 
 
 @needs_wheel
 def test_wheel_holds_the_pyo3_module_and_the_ctypes_layer() -> None:
     """Scenario: wheel holds the pyo3 module and the ctypes layer."""
     name = Path(WHEEL).name
-    assert re.fullmatch(r"pyrmathastroobs-0\.1\.0-cp311-abi3-\w+\.whl", name), name
+    assert re.fullmatch(r"pyrmathastroobs-0\.1\.1-cp311-abi3-\w+\.whl", name), name
     members = set(zipfile.ZipFile(WHEEL).namelist())
     assert members & {"pyrmathastroobs/_native_pyo3.abi3.so", "pyrmathastroobs/_native_pyo3.pyd"}
     ctypes_layer = {"_native.py", "_functions.py", "_errors.py", "_types.py", "__init__.py"}
@@ -88,7 +88,7 @@ def test_gate_wheel_step_is_not_skipped() -> None:
 def test_docs_describe_the_compiled_module() -> None:
     """Scenario: docs describe the compiled module."""
     text = (ROOT / "docs/python.md").read_text(encoding="utf-8")
-    assert "pyrmathastroobs-0.1.0-cp311-abi3-" in text
+    assert "pyrmathastroobs-0.1.1-cp311-abi3-" in text
     assert "the wheel uses the compiled pyo3 module" in text.lower()
     section = text.split("## Call overhead", 1)[1].split("\n## ", 1)[0]
     assert "ctypes" in section
