@@ -117,7 +117,7 @@ dependencies = [
 
 [[package]]
 name = "ricemath-astro-obs"
-version = "0.1.0"
+version = "0.1.1"
 dependencies = [
  "libm",
 ]
