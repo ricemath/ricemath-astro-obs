@@ -3,3 +3,4 @@
 - No other test can call those private helpers, so they stay equivalent, as in rows capi-11 and capi-12.
 - Plan: write docs/mutants/capi-13-mutants-2.md with the table, add capi/tests/mutants_13_mutants_2.rs with
   caller-visible checks that support the reasons (another export than rows 11/12), run cargo mutants and the gate.
+- First mutants run failed (no target/ for the log); rerun in background. Wrote capi/tests/mutants_13_mutants_2.rs (transmission export); next: run it.
