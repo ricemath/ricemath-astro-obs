@@ -2,7 +2,7 @@
 
 This crate calculates observational astronomy values in Rust.
 It gives airmass, Snell refraction, Bouguer extinction, AB and ST magnitudes, CCD signal-to-noise ratio and telescope plate scale.
-It is for engineers and scientists who need checked values on any target, also embedded targets.
+It is for engineers and scientists.
 Each function uses a standard relation of spherical astronomy, photometry or geometrical optics, and fixtures from mpmath at 60 digits check it.
 
 - `no_std`: the `std` feature is the default, and you can turn it off.
@@ -10,7 +10,7 @@ Each function uses a standard relation of spherical astronomy, photometry or geo
 - No unsafe code (`#![forbid(unsafe_code)]`).
 - Each function accepts `f32` or `f64`.
 - Same bits on every platform: all transcendental math goes through `libm`.
-- Each function returns `Result`; it does not panic on bad input.
+- Each function returns `Result<T, Error>`.
 
 ## Install
 
@@ -148,11 +148,11 @@ The repository of this crate also contains a binding over the C library for Pyth
 
 ### C
 
-The repository of this crate also contains a binding over the C library for C. It gives the 39 functions in f64 and f32 with the same bits as the Rust result. Status: complete, not yet published. See [docs/c-api.md](docs/c-api.md).
+The repository of this crate also contains a binding over the C library for C: the C library itself (`capi/`). It gives the 39 functions in f64 and f32 with the same bits as the Rust result. Status: complete, not yet published. See [docs/c-api.md](docs/c-api.md).
 
 ### WebAssembly and JavaScript
 
-The repository of this crate also contains a binding over the C library for WebAssembly, with a small JavaScript wrapper for Node 22 and browsers. Status: complete, not yet published. See [docs/wasm.md](docs/wasm.md).
+The repository of this crate also contains a binding over the C library for WebAssembly: the C ABI built as a module with no imports, with a small JavaScript wrapper for Node 22 and browsers. Status: complete, not yet published. See [docs/wasm.md](docs/wasm.md).
 
 ### Go
 
