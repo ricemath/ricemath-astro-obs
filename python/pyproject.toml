@@ -8,33 +8,10 @@ build-backend = "maturin"
 [project]
 name = "pyrmathastroobs"
 version = "0.1.0"
-description = "Observational astronomy (airmass, refraction, extinction, magnitudes, CCD signal-to-noise) from the ricemath-astro-obs Rust library."
+description = "Airmass, refraction, extinction, magnitudes and CCD signal-to-noise for observational astronomy in Python."
 license = "MIT OR Apache-2.0"
 requires-python = ">=3.11"
-readme = {content-type = "text/markdown", text = """
-# pyrmathastroobs
-
-Observational astronomy for Python: airmass, refraction, extinction, magnitudes, CCD
-signal-to-noise, plate scale and horizon geometry. The Rust library ricemath-astro-obs computes
-every result; the wheel calls it through the compiled pyo3 module `pyrmathastroobs._native_pyo3`
-(abi3), in f64 and f32.
-
-```sh
-pip install pyrmathastroobs
-```
-
-```python
-import pyrmathastroobs
-
-print(pyrmathastroobs.airmass_plane_parallel(0.5))
-```
-
-The wheel also holds the ctypes layer. The package uses it only when the pyo3 module cannot be
-imported; it then loads the C library from `RICEMATH_ASTRO_OBS_LIB`.
-
-Source, guide and licence: https://github.com/ricemath/ricemath-astro-obs-rust
-(`docs/python.md`). Licence: MIT OR Apache-2.0.
-"""}
+readme = "README.md"
 dependencies = []
 classifiers = [
     "Development Status :: 3 - Alpha",
@@ -50,6 +27,9 @@ classifiers = [
 ]
 
 [project.urls]
+Homepage = "https://github.com/ricemath/ricemath-astro-obs"
+Documentation = "https://github.com/ricemath/ricemath-astro-obs/blob/main/docs/python.md"
+Issues = "https://github.com/ricemath/ricemath-astro-obs/issues"
 Repository = "https://github.com/ricemath/ricemath-astro-obs-rust"
 
 [tool.maturin]
