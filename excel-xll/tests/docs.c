@@ -1,4 +1,14 @@
 /* Included by harness.c so the unchanged gate builds and lints the document check. */
+#ifndef XLL_TEST_SOURCE
+/* A standalone compile of this file: on Windows targets, compile the one harness translation unit,
+   which includes this file again with XLL_TEST_SOURCE defined. Other hosts have no windows.h, so
+   the unit holds only one typedef there (ISO C forbids an empty translation unit). */
+#ifdef _WIN32
+#include "harness.c"
+#else
+typedef int xll_docs_test_needs_windows;
+#endif
+#else
 static void example_number(HMODULE module, const char *name, const double *args,
                            size_t count, char output[256]) {
     const XLOPER12 *value = invoke(module, name, args, count);
@@ -78,3 +88,4 @@ static void test_docs(HMODULE module) {
         check(present[i] != 0, required[i]);
     }
 }
+#endif
