@@ -1,0 +1,77 @@
+"""Check the documents that the PyPI page links to."""
+
+import re
+import subprocess
+import sys
+import tomllib
+from pathlib import Path
+
+import pytest
+
+ROOT = Path(__file__).resolve().parents[2]
+BASE = "https://github.com/ricemath/ricemath-astro-obs/blob/main/"
+DOCS = ("docs/python-install.md", "docs/python-wheels.md", "docs/python-notes.md")
+RUNNABLE = ("docs/python-install.md", "docs/python-notes.md")
+
+
+def read(name: str) -> str:
+    """Return the text of a repository file."""
+    return (ROOT / name).read_text(encoding="utf-8")
+
+
+def python_blocks() -> list[object]:
+    """Return one test case for each Python block that must run."""
+    cases: list[object] = []
+    for name in RUNNABLE:
+        blocks = re.findall(r"^```python\n(.*?)^```", read(name), re.MULTILINE | re.DOTALL)
+        cases += [
+            pytest.param(code, id=f"{Path(name).stem}-{number}")
+            for number, code in enumerate(blocks)
+            if code.split("\n", 1)[0] != "# not run"
+        ]
+    return cases
+
+
+@pytest.mark.parametrize("name", DOCS)
+def test_document_title_links_and_words(name: str) -> None:
+    """Given a document, when read, then it has a title, good links and no banned text."""
+    text = read(name)
+    assert text.startswith("# ")
+    for target in re.findall(r"\]\(([^)\s]+)\)", text):
+        if not target.startswith(("https://", "#")):
+            assert (ROOT / name).parent.joinpath(target.split("#")[0]).is_file(), target
+    for word in ("factory-progress", "dev-0", "owner", "path/to/"):
+        assert word not in text, word
+
+
+def test_project_urls_and_readme_links() -> None:
+    """Given the metadata and the readme, when read, then they link the documents."""
+    urls = tomllib.loads(read("python/pyproject.toml"))["project"]["urls"]
+    assert urls["Install"] == BASE + DOCS[0]
+    assert urls["Wheels"] == BASE + DOCS[1]
+    assert urls["Python notes"] == BASE + DOCS[2]
+    assert urls["Changelog"] == BASE + "CHANGELOG.md"
+    assert all(url.startswith("https://") for url in urls.values())
+    install = read("python/README.md").split("## Install\n", 1)[1].split("\n## ", 1)[0]
+    for name in DOCS:
+        assert BASE + name in install, name
+
+
+def test_both_runnable_documents_have_python_blocks() -> None:
+    """Given the documents, when their blocks are collected, then each document has one."""
+    for name in RUNNABLE:
+        assert "```python\n" in read(name), name
+
+
+@pytest.mark.parametrize("code", python_blocks())
+def test_python_block_runs(code: str) -> None:
+    """Given a Python block, when it runs, then it has no error."""
+    result = subprocess.run(  # A committed document block, with no shell.
+        [sys.executable, "-"],
+        input=code,
+        capture_output=True,
+        text=True,
+        check=False,
+        timeout=10,
+    )
+    assert result.returncode == 0, result.stderr
