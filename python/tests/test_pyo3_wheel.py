@@ -52,9 +52,11 @@ def package_version() -> str:
 def wheel_name_ok(name: str, version: str) -> bool:
     """True when name is pyrmathastroobs-<version>-cp311-abi3-<platform tag>.whl.
 
-    A platform tag may be compound (dot-separated, as manylinux wheels use: manylinux2014_x86_64.manylinux_2_17_x86_64).
+    A platform tag may be compound (dot-separated, as manylinux wheels use:
+    manylinux2014_x86_64.manylinux_2_17_x86_64).
     """
-    pattern = rf"pyrmathastroobs-{re.escape(version)}-cp311-abi3-[A-Za-z0-9_]+(\.[A-Za-z0-9_]+)*\.whl"
+    tag = r"[A-Za-z0-9_]+(\.[A-Za-z0-9_]+)*"
+    pattern = rf"pyrmathastroobs-{re.escape(version)}-cp311-abi3-{tag}\.whl"
     return re.fullmatch(pattern, name) is not None
 
 
