@@ -11,6 +11,8 @@ It uses standard relations of spherical astronomy, photometry and geometrical op
 pip install pyrmathastroobs
 ```
 
+Read the [install guide](https://github.com/ricemath/ricemath-astro-obs/blob/main/docs/python-install.md), the [wheel notes](https://github.com/ricemath/ricemath-astro-obs/blob/main/docs/python-wheels.md) and the [notes for Python users](https://github.com/ricemath/ricemath-astro-obs/blob/main/docs/python-notes.md).
+
 The package needs CPython 3.11 or later (`requires-python = ">=3.11"`).
 The wheels are for these platforms:
 
