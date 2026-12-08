@@ -20,7 +20,7 @@ func TestPlateScaleRefractionReplayAndLimits(t *testing.T) {
 	_, err := DiffractionLimit(0.21, 0.1)
 	reject(t, !errors.Is(err, ErrNoValue), "no ring: %v", err)
 	for _, bad := range []float64{0, -1, math.NaN(), math.Inf(1), math.Inf(-1)} {
-		_, err := PlateScale(bad)
+		_, err = PlateScale(bad)
 		checkInvalid(t, err, "focal_length")
 	}
 	for _, tc := range []struct {
@@ -36,18 +36,18 @@ func TestPlateScaleRefractionReplayAndLimits(t *testing.T) {
 		{FocalPlaneOffset[float64], math.Pi / 2, "angle"},
 		{DiffractionLimit[float64], 0, "wavelength"},
 	} {
-		_, err := tc.f(tc.a, 0)
+		_, err = tc.f(tc.a, 0)
 		checkInvalid(t, err, tc.name)
 	}
 	for _, bad := range []float64{math.NaN(), math.Inf(1), math.Inf(-1), -1, 2} {
-		_, err := RefractionShellFromApparent(bad, 0, 0)
+		_, err = RefractionShellFromApparent(bad, 0, 0)
 		checkInvalid(t, err, "apparent_zenith")
 		_, err = RefractionShellFromTrue(bad, 0, 0)
 		checkInvalid(t, err, "true_zenith")
 	}
 	for _, f := range []func(float64, float64, float64) (float64, error){RefractionShellFromApparent[float64], RefractionShellFromTrue[float64]} {
 		for _, bad := range []float64{math.NaN(), math.Inf(1), math.Inf(-1), 0} {
-			_, err := f(0, bad, 0)
+			_, err = f(0, bad, 0)
 			checkInvalid(t, err, "index")
 			_, err = f(0, 1, bad)
 			checkInvalid(t, err, "radius_ratio")

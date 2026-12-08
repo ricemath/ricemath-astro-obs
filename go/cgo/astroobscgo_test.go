@@ -79,7 +79,10 @@ func invoke(f any, args []float64, variant string) (float64, error) {
 	}
 	out := fn.Call(inputs)
 	if !out[1].IsNil() {
-		err, _ := out[1].Interface().(error)
+		err, ok := out[1].Interface().(error)
+		if !ok {
+			return 0, errors.New("second result is not an error")
+		}
 		return 0, err
 	}
 	value := out[0]
