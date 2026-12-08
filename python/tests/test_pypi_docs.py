@@ -1,11 +1,13 @@
 """Check the documents that the PyPI page links to."""
 
+import inspect
 import re
 import subprocess
 import sys
 import tomllib
 from pathlib import Path
 
+import pyrmathastroobs as package
 import pytest
 
 ROOT = Path(__file__).resolve().parents[2]
@@ -61,6 +63,20 @@ def test_both_runnable_documents_have_python_blocks() -> None:
     """Given the documents, when their blocks are collected, then each document has one."""
     for name in RUNNABLE:
         assert "```python\n" in read(name), name
+
+
+@pytest.mark.parametrize("bad", [float("nan"), float("inf"), float("-inf")])
+def test_notes_claim_on_nan_and_infinity(bad: float) -> None:
+    """Given any scalar parameter, when it is not finite, then InvalidInputError is raised."""
+    for name, function in package.FUNCTIONS.items():
+        if name.startswith(("langley_fit", "magnitude_total")):
+            continue
+        count = len(inspect.signature(function).parameters)
+        for position in range(count):
+            arguments = [0.5] * count
+            arguments[position] = bad
+            with pytest.raises(package.InvalidInputError):
+                function(*arguments)
 
 
 @pytest.mark.parametrize("code", python_blocks())
