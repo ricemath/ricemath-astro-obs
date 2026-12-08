@@ -24,3 +24,4 @@ No API token or secret is stored in GitHub. The publish job uses an OIDC identit
    version matches the tag and uploads the wheels to PyPI.
 
 The Rust tag `v*` does not start this workflow.
+The gate also fails when a file under `.github/workflows/` names a macOS runner that GitHub retired.
