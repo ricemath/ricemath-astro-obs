@@ -48,7 +48,7 @@ const CASES: [(f64, f64, i32); 5] = [
     (0.5, 2.0, 0),
     (-1.0, 1.0, 257),
     (-0.0, 1.0, 0),
-    (0.5, 0.5, 513),
+    (0.5, -1.0, 513),
 ];
 
 #[test]
@@ -85,7 +85,7 @@ fn transmission_f32_replaces_poisoned_detail_for_either_code_sign() -> Result<()
             (0.0_f32, 1.0_f32, 0),
             (0.5, 2.0, 0),
             (-1.0, 1.0, 257),
-            (0.5, 0.5, 513),
+            (0.5, -1.0, 513),
         ] {
             let mut detail = poisoned(initial);
             let mut out = 777.0_f32;
