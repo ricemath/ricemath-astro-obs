@@ -4,3 +4,4 @@ Plan: an earlier attempt already put 0.1.1 in the tree. Verify each criterion, f
 - 2026-12-08T22:00:32Z launcher: no commit for 60 s; 90 s elapsed. Files changed so far: docs/worker-notes/demand-bdda6fc45903487b8e3f54fefb6d2f9d.md.
 - 2026-12-08T22:01:32Z launcher: no commit for 60 s; 150 s elapsed. Files changed so far: docs/worker-notes/demand-bdda6fc45903487b8e3f54fefb6d2f9d.md.
 - 2026-12-08T22:02:33Z launcher: no commit for 60 s; 211 s elapsed. Files changed so far: docs/worker-notes/demand-bdda6fc45903487b8e3f54fefb6d2f9d.md.
+- 2026-12-08T22:03:33Z launcher: no commit for 60 s; 271 s elapsed. Files changed so far: docs/worker-notes/demand-bdda6fc45903487b8e3f54fefb6d2f9d.md.
