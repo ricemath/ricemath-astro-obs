@@ -44,7 +44,7 @@ def test_installed_wheel_uses_the_pyo3_module() -> None:
 
 
 def package_version() -> str:
-    """The version of the package, read from python/pyproject.toml (not a literal)."""
+    """Return the package version, read from python/pyproject.toml (not a literal)."""
     with (ROOT / "python/pyproject.toml").open("rb") as handle:
         return str(tomllib.load(handle)["project"]["version"])
 
