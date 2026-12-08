@@ -1,6 +1,6 @@
 [package]
 name = "ricemath-astro-obs"
-version = "0.1.0"
+version = "0.1.1"
 edition = "2024"
 rust-version = "1.85"
 description = "Observational astronomy: airmass, Snell refraction, Bouguer extinction, AB/ST magnitudes, CCD signal-to-noise, plate scale and horizon geometry for f32/f64 and no_std Rust."
@@ -18,9 +18,6 @@ include = [
     "/spec/**", "/docs/guide/**", "/docs/metadata.toml", "/docs/sverif/report.md",
     "/tools/gate.sh", "/tools/lint/check_fn_docs.py", "/tools/lint/check_lints.py",
 ]
-# Guard: refuses `cargo publish`. The owner removes it for the first publish of the name.
-publish = false
-
 [lib]
 name = "ricemath_astro_obs"
 

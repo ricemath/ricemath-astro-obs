@@ -1,33 +1,34 @@
 # ricemath-astro-obs
 
-Compute astronomical airmass, Snell refraction (radians), Bouguer extinction and AB/ST magnitudes (mag), CCD signal-to-noise ratio and telescope plate scale in Rust for engineers and scientists.
+This crate calculates observational astronomy values in Rust.
+It gives airmass, Snell refraction, Bouguer extinction, AB and ST magnitudes, CCD signal-to-noise ratio and telescope plate scale.
+It is for engineers and scientists.
+Each function uses a standard relation of spherical astronomy, photometry or geometrical optics, and fixtures from mpmath at 60 digits check it.
 
-## What you can compute
+- `no_std`: the `std` feature is the default, and you can turn it off.
+- No allocation.
+- No unsafe code (`#![forbid(unsafe_code)]`).
+- Each function accepts `f32` or `f64`.
+- Same bits on every platform: all transcendental math goes through `libm`.
+- Each function returns `Result<T, Error>`.
 
-- [Compute airmass with plane-parallel, spherical and Chapman models](docs/guide/airmass-from-zenith-distance.md).
-- [Compute Snell refraction and differential refraction](docs/guide/refraction-from-refractive-index.md).
-- [Correct atmospheric extinction and fit a Langley line](docs/guide/extinction-and-langley-fit.md).
-- [Convert magnitudes, flux ratios, distances and surface brightness](docs/guide/magnitudes-flux-ratios-and-distances.md).
-- [Convert AB and ST magnitudes to flux density](docs/guide/ab-st-magnitudes-and-flux-density.md).
-- [Compute CCD signal-to-noise ratio and exposure time](docs/guide/ccd-signal-to-noise-and-exposure-time.md).
-- [Compute telescope plate scale, field angles and diffraction limits](docs/guide/plate-scale-and-diffraction-limit.md).
-- [Compute zenith distance, parallactic angle and hour angle](docs/guide/zenith-distance-and-parallactic-angle.md).
+## Install
 
-The [guide index](docs/guide/index.md) maps common questions to these pages.
-The function index below and the module rustdoc describe the current API.
-
-## Install and compute airmass
-
-Release 0.1.0 is ready for the owner to publish; this checkout keeps `publish = false`.
-The dependency line for use after publication is:
-
-```toml
-[dependencies]
-ricemath-astro-obs = "0.1.0"
+```sh
+cargo add ricemath-astro-obs
 ```
 
-Until publication, use a local checkout with a Cargo path dependency.
-Compute airmass and the observed magnitude with Bouguer's law:
+Or add this line to the `[dependencies]` section of `Cargo.toml`:
+
+```toml
+ricemath-astro-obs = "0.1"
+```
+
+For `no_std`, set `default-features = false` on the dependency.
+
+## Example
+
+This example calculates airmass and the observed magnitude with Bouguer's law:
 
 ```rust
 use ricemath_astro_obs::{airmass_plane_parallel, airmass_spherical, observed_magnitude};
@@ -42,8 +43,22 @@ assert!(spherical < flat && observed > outside);
 Ok::<(), ricemath_astro_obs::Error>(())
 ```
 
-This block runs in [tests/doc_examples.rs](tests/doc_examples.rs).
-The example inputs illustrate the API; they are not atmospheric calibration data.
+The test [tests/doc_examples.rs](tests/doc_examples.rs) runs this block.
+The example inputs show the API. They are not atmospheric calibration data.
+
+## What you can calculate
+
+- [Calculate airmass with plane-parallel, spherical and Chapman models](docs/guide/airmass-from-zenith-distance.md).
+- [Calculate Snell refraction and differential refraction](docs/guide/refraction-from-refractive-index.md).
+- [Correct atmospheric extinction and fit a Langley line](docs/guide/extinction-and-langley-fit.md).
+- [Convert magnitudes, flux ratios, distances and surface brightness](docs/guide/magnitudes-flux-ratios-and-distances.md).
+- [Convert AB and ST magnitudes to flux density](docs/guide/ab-st-magnitudes-and-flux-density.md).
+- [Calculate CCD signal-to-noise ratio and exposure time](docs/guide/ccd-signal-to-noise-and-exposure-time.md).
+- [Calculate telescope plate scale, field angles and diffraction limits](docs/guide/plate-scale-and-diffraction-limit.md).
+- [Calculate zenith distance, parallactic angle and hour angle](docs/guide/zenith-distance-and-parallactic-angle.md).
+
+The [guide index](docs/guide/index.md) maps common questions to these pages.
+The function index below and the module rustdoc describe the API.
 
 ## Function index
 
@@ -125,28 +140,41 @@ Route X checks available numpy/scipy float64 values; route P tests inverses, lim
 The report's `worst` is abs(result − oracle) / (eps × condition scale), not relative error; each fixture supplies its own bound, and zero-scale cases must match exactly.
 These measurements cover the committed fixtures; no comparison with an independent astronomy package or speed measurement is recorded in [PLAN.md](PLAN.md).
 
-## C library
+## Other languages
 
-The C library exposes the 39 functions in f64 and f32 with the bits of the Rust result.
-`unsafe` is used only at the C boundary; the library is not published.
-See [the C API guide](docs/c-api.md) for build, link and call instructions.
+### Python
 
-A pure Go port of every function is in `go/` (package `astroobs`, standard library only, `float32` and `float64`); see [docs/go.md](docs/go.md).
+The repository of this crate also contains a binding over the C library for Python (package `pyrmastroobs`). Status: complete, not yet published. See [docs/python.md](docs/python.md).
 
-## JavaScript and WebAssembly
+### C
 
-The 53 numbered calls are also built as a WebAssembly module with a small JavaScript wrapper for Node 22 and browsers.
-The module has no imports and is not published.
-See [docs/wasm.md](docs/wasm.md) for the build and a Node example.
+The repository of this crate also contains a binding over the C library for C: the C library itself (`capi/`). It gives the 39 functions in f64 and f32 with the same bits as the Rust result. Status: complete, not yet published. See [docs/c-api.md](docs/c-api.md).
 
-## Python
+### WebAssembly and JavaScript
 
-The `pyrmastroobs` package uses ctypes to call the C library with f64 and f32 results.
-The PyPI package is `pyrmastroobs` (platform wheels with the C library inside); see [docs/python.md](docs/python.md) for setup and a checked example.
-The Perl binding uses FFI::Platypus to call the C library; see [docs/perl.md](docs/perl.md).
-- MATLAB/Octave functions use the C library through a MEX gateway; see [docs/matlab.md](docs/matlab.md).
+The repository of this crate also contains a binding over the C library for WebAssembly: the C ABI built as a module with no imports, with a small JavaScript wrapper for Node 22 and browsers. Status: complete, not yet published. See [docs/wasm.md](docs/wasm.md).
+
+### Go
+
+The repository of this crate also contains a complete port for Go (package `astroobs`, standard library only, `float32` and `float64`). Status: complete, not yet published. See [docs/go.md](docs/go.md).
+
+### Perl
+
+The repository of this crate also contains a binding over the C library for Perl (`Math::RiceMath::AstroObs`, with FFI::Platypus). Status: complete, not yet published. See [docs/perl.md](docs/perl.md).
+
+### Excel (Office add-in)
+
+The repository of this crate also contains a binding over the C library for Excel, as Office.js custom functions over the WebAssembly module. Status: complete, not yet published. See [docs/excel.md](docs/excel.md).
+
 - [Excel add-in](docs/excel.md)
-- [Excel XLL](docs/excel-xll.md)
+
+### Excel (XLL add-in)
+
+The repository of this crate also contains a binding over the C library for 64-bit Excel for Windows desktop, as an XLL. Status: complete, not yet published. See [docs/excel-xll.md](docs/excel-xll.md).
+
+### MATLAB and Octave
+
+The repository of this crate also contains a binding over the C library for MATLAB and Octave, through one MEX gateway. Status: complete, not yet published. See [docs/matlab.md](docs/matlab.md).
 
 ## Citations and licence
 

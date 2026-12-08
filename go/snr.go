@@ -51,12 +51,12 @@ func checkCcdNoise[T Float](skyRate, darkRate, readNoise, digitizationNoise, pix
 	return firstInputError(checkSnrNoise(skyRate, darkRate, readNoise), snrNonnegative("digitization_noise", digitizationNoise), checkPositive("pixels", pixels), checkPositive("sky_pixels", skyPixels))
 }
 
-func ccdNoise[T Float](read, digit, pixels, skyPixels T) (T, T, error) {
-	n, err := value(pixels * (1 + pixels/skyPixels))
+func ccdNoise[T Float](read, digit, pixels, skyPixels T) (n, r T, err error) {
+	n, err = value(pixels * (1 + pixels/skyPixels))
 	if err != nil {
 		return 0, 0, err
 	}
-	r, err := value(hypot(read, digit))
+	r, err = value(hypot(read, digit))
 	return n, r, err
 }
 
