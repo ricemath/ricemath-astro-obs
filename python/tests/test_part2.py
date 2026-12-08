@@ -10,9 +10,9 @@ import os
 import struct
 from pathlib import Path
 
+import pyrmastroobs as package
 import pytest
-import ricemath_astro_obs as package
-from ricemath_astro_obs._native import LIB, Detail
+from pyrmastroobs._native import LIB, Detail
 from test_part1 import NAMES as ALL_NAMES
 from test_part1 import RESULTS, Row
 
@@ -71,7 +71,7 @@ def test_all_thirty_functions_have_two_rust_results_in_each_lane() -> None:
     assert len(NAMES) == 30
     for name in NAMES:
         for lane, suffix in (("f64", ""), ("f32", "_f32")):
-            assert name + suffix in package.__all__
+            assert name + suffix in vars(package)["__all__"]
             assert sum(r.name == name and r.lane == lane for r in rows) == 2
             inputs = {tuple(r.args) for r in rows if r.name == name and r.lane == lane}
             assert len(inputs) == 2

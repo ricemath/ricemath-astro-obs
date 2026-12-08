@@ -1,8 +1,7 @@
 """Errors of the C library: one class per kind of status code."""
 
-import enum
-
 from ._native import LIB, Detail
+from ._types import Kind
 
 _NUMBER_FIELDS = (
     (1, "expected"),
@@ -11,17 +10,6 @@ _NUMBER_FIELDS = (
     (8, "expected_value"),
     (16, "found_value"),
 )
-
-
-class Kind(enum.IntEnum):
-    """Kind of a status code: its low byte."""
-
-    OK = 0
-    INVALID_INPUT = 1
-    NO_VALUE = 2
-    NULL_POINTER = 3
-    PANIC = 4
-    UNKNOWN_ERROR = 5
 
 
 class AstroObsError(Exception):
@@ -65,11 +53,12 @@ _CLASSES = {
     Kind.NO_VALUE: NoValueError,
     Kind.NULL_POINTER: NullPointerError,
     Kind.PANIC: PanicError,
+    Kind.UNKNOWN_ERROR: UnknownError,
 }
 
 
 def check(code: int, detail: Detail) -> None:
     """Raise the error class of a nonzero status code."""
-    if code:
+    if code != Kind.OK:
         kind = LIB.rm_astroobs_error_kind(code)
         raise _CLASSES.get(kind, UnknownError)(code, detail)

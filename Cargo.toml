@@ -9,20 +9,18 @@ readme = "README.md"
 keywords = ["astronomy", "airmass", "photometry", "magnitude", "no-std"]
 categories = ["science", "mathematics", "no-std"]
 repository = "https://github.com/ricemath/ricemath-astro-obs-rust"
-# Guard: refuses `cargo publish`. The owner removes it for the first publish of the name.
+# Files of the crates.io package. The paths after "/Cargo.toml" are read by tests under tests/
+# (docs/release-checklist-0.1.md, section "crates.io package", names the test of each).
 include = [
-    "/src/**",
-    "/tests/**",
-    "/examples/**",
-    "/README.md",
-    "/LICENSE-MIT",
-    "/LICENSE-APACHE",
-    "/NOTICE",
-    "/PROVENANCE.md",
-    "/CHANGELOG.md",
-    "/CITATION.cff",
-    "/Cargo.toml",
+    "/src/**", "/tests/**", "/examples/**", "/README.md", "/LICENSE-MIT",
+    "/LICENSE-APACHE", "/NOTICE", "/PROVENANCE.md", "/CHANGELOG.md",
+    "/CITATION.cff", "/Cargo.toml",
+    "/spec/**", "/docs/guide/**", "/docs/metadata.toml", "/docs/sverif/report.md",
+    "/tools/gate.sh", "/tools/lint/check_fn_docs.py", "/tools/lint/check_lints.py",
 ]
+# Guard: refuses `cargo publish`. The owner removes it for the first publish of the name.
+publish = false
+
 [lib]
 name = "ricemath_astro_obs"
 
@@ -40,6 +38,7 @@ workspace = true
 
 [workspace]
 members = ["capi", "wasm"]
+exclude = ["python/pyo3"]
 
 [workspace.lints.rust]
 rust_2018_idioms = { level = "deny", priority = -1 }

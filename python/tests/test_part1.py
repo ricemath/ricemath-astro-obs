@@ -15,8 +15,8 @@ import sys
 from pathlib import Path
 from typing import NamedTuple
 
+import pyrmastroobs as package
 import pytest
-import ricemath_astro_obs as package
 
 ROOT = Path(__file__).resolve().parents[2]
 RESULTS = os.environ.get("RICEMATH_ASTRO_OBS_RESULTS")
@@ -105,12 +105,15 @@ def test_every_name_is_in_the_stub_with_the_same_parameters() -> None:
     """Verify every name is in the stub with the same parameters."""
     tree = ast.parse(Path(package.__file__).with_suffix(".pyi").read_text(encoding="utf-8"))
     stub = {n.name: n for n in tree.body if isinstance(n, ast.FunctionDef | ast.ClassDef)}
-    for name in package.__all__:
+    for name in vars(package)["__all__"]:
         assert name in stub, name
         node = stub[name]
         if isinstance(node, ast.FunctionDef):
+            function = getattr(package, name)
             names = [a.arg for a in node.args.args]
-            assert names == list(inspect.signature(getattr(package, name)).parameters), name
+            assert names == list(inspect.signature(function).parameters), name
+            assert function.__qualname__ == name
+            assert function.__doc__ == f"C function rm_astroobs_{name}; see docs/c-api.md."
 
 
 def test_version_is_the_cargo_version() -> None:
@@ -124,7 +127,7 @@ def test_missing_library_file_fails_the_import() -> None:
     env = {**os.environ, "RICEMATH_ASTRO_OBS_LIB": str(ROOT / "target" / "no-such-library")}
     env["PYTHONPATH"] = str(ROOT / "python")
     done = subprocess.run(
-        [sys.executable, "-c", "import ricemath_astro_obs"],
+        [sys.executable, "-c", "import pyrmastroobs"],
         env=env,
         capture_output=True,
         text=True,

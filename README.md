@@ -141,8 +141,8 @@ See [docs/wasm.md](docs/wasm.md) for the build and a Node example.
 
 ## Python
 
-The `ricemath_astro_obs` package uses ctypes to call the C library with f64 and f32 results.
-It is not published; see [docs/python.md](docs/python.md) for setup and a checked example.
+The `pyrmastroobs` package uses ctypes to call the C library with f64 and f32 results.
+The PyPI package is `pyrmastroobs` (platform wheels with the C library inside); see [docs/python.md](docs/python.md) for setup and a checked example.
 The Perl binding uses FFI::Platypus to call the C library; see [docs/perl.md](docs/perl.md).
 - MATLAB/Octave functions use the C library through a MEX gateway; see [docs/matlab.md](docs/matlab.md).
 - [Excel add-in](docs/excel.md)

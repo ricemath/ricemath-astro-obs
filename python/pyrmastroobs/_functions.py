@@ -1,12 +1,12 @@
 """The public functions, built from one table by one factory."""
 
 import ctypes
-import dataclasses
 import inspect
 from collections.abc import Callable, Sequence
 
 from ._errors import check
 from ._native import LANES, LIB, Detail
+from ._types import LineFit
 
 # Public function: parameter names in C order.
 _TABLE = """
@@ -69,15 +69,7 @@ digitization_noise pixels sky_pixels
 """
 
 
-@dataclasses.dataclass(frozen=True)
-class LineFit:
-    """Fitted line, magnitude = intercept + slope * airmass."""
-
-    slope: float
-    intercept: float
-
-
-def _make(name: str, params: list[str], lane: int) -> Callable[..., float | LineFit]:
+def _make(name: str, params: Sequence[str], lane: int) -> Callable[..., float | LineFit]:
     scalar, line, suffix = LANES[lane]
     function = getattr(LIB, f"rm_astroobs_{name}{suffix}")
     array = name in {"langley_fit", "magnitude_total"}
@@ -120,7 +112,7 @@ def _make(name: str, params: list[str], lane: int) -> Callable[..., float | Line
 
     call.__name__ = call.__qualname__ = name + suffix
     call.__doc__ = f"C function rm_astroobs_{name}{suffix}; see docs/c-api.md."
-    call.__signature__ = signature  # type: ignore[attr-defined]
+    vars(call)["__signature__"] = signature
     return call
 
 

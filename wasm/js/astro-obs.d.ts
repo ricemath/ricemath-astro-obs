@@ -88,4 +88,5 @@ export interface AstroObs {
   readonly f32: Precision;
 }
 
-export function load(source: ArrayBuffer | ArrayBufferView | WebAssembly.Module): Promise<AstroObs>;
+/** With no argument, loads astro-obs.wasm, the module file next to astro-obs.js in the package. */
+export function load(source?: ArrayBuffer | ArrayBufferView | WebAssembly.Module): Promise<AstroObs>;

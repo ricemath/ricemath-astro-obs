@@ -36,6 +36,7 @@ done
 perl -MFFI::Platypus -e1 >/dev/null 2>&1 || fail "required Perl module FFI::Platypus is missing"
 perl -MTest2::V0 -e1 >/dev/null 2>&1 || fail "required Perl module Test2::V0 is missing"
 python3 -c 'import pytest' >/dev/null 2>&1 || fail "required Python module pytest is missing"
+python3 -c 'import setuptools, wheel' >/dev/null 2>&1 || fail "required Python modules setuptools and wheel are missing"
 cargo fmt --version >/dev/null 2>&1 || fail "required Rust component rustfmt is not installed"
 cargo clippy --version >/dev/null 2>&1 || fail "required Rust component clippy is not installed"
 
@@ -151,6 +152,68 @@ for index, creator in enumerate(creators):
     if not isinstance(creator, dict):
         fail(f".zenodo.json creators[{index}] must be an object")
     require_empty(creator.get("orcid", ""), f".zenodo.json creators[{index}].orcid")
+PY
+
+step "crates.io package: file list and size"
+python3 -I - <<'PY'
+import os
+import subprocess
+import sys
+import tarfile
+import tempfile
+from pathlib import Path
+
+LIMIT = 5000000
+ROOT_FILES = (
+    "Cargo.toml", "Cargo.toml.orig", "Cargo.lock", ".cargo_vcs_info.json", "README.md",
+    "LICENSE-MIT", "LICENSE-APACHE", "NOTICE", "PROVENANCE.md", "CHANGELOG.md", "CITATION.cff",
+)
+FOLDERS = ("src/", "tests/", "examples/")
+# Paths outside FOLDERS that tests read; each one is in the include list of Cargo.toml.
+EXTRA = (
+    "spec/", "docs/guide/", "docs/metadata.toml", "docs/sverif/report.md", "tools/gate.sh",
+    "tools/lint/check_fn_docs.py", "tools/lint/check_lints.py",
+)
+REQUIRED = ("Cargo.toml", "README.md", "LICENSE-MIT", "LICENSE-APACHE", "src/lib.rs")
+
+
+def fail(message):
+    print(f"gate: ERROR: {message}", file=sys.stderr)
+    sys.exit(1)
+
+
+def allowed(path):
+    if path in ROOT_FILES or path.startswith(FOLDERS):
+        return True
+    return any(path == extra or (extra.endswith("/") and path.startswith(extra)) for extra in EXTRA)
+
+
+result = subprocess.run(
+    ["cargo", "package", "--list", "--allow-dirty", "--offline"],
+    capture_output=True, text=True, check=False,
+)
+if result.returncode != 0:
+    fail(f"cargo package --list failed (exit {result.returncode}): {result.stderr.strip()}")
+paths = [line.strip() for line in result.stdout.splitlines() if line.strip()]
+for path in paths:
+    if not allowed(path):
+        fail(f"crates.io package: path {path} is not allowed")
+for path in REQUIRED:
+    if path not in paths:
+        fail(f"crates.io package: required file {path} is missing")
+handle, archive = tempfile.mkstemp(suffix=".tar.gz")
+os.close(handle)
+try:
+    with tarfile.open(archive, "w:gz") as tar:
+        for path in paths:
+            if Path(path).is_file():
+                tar.add(path)
+    size = os.path.getsize(archive)
+finally:
+    os.unlink(archive)
+if size > LIMIT:
+    fail(f"crates.io package: archive is {size} bytes, more than {LIMIT}")
+print(f"crates.io package: {len(paths)} files, archive {size} bytes")
 PY
 
 step "fixtures match tests/fixtures/MANIFEST (standard-library check)"
@@ -330,6 +393,49 @@ step "Python bindings: pytest against Rust core bits"
 mkdir -p target/python
 cargo run --offline --locked $J --quiet -p ricemath-astro-obs-wasm --example fixture_results > target/python/fixture_results.tsv
 PYTHONPATH="$PWD/python" RICEMATH_ASTRO_OBS_RESULTS="$PWD/target/python/fixture_results.tsv" python3 -m pytest -q python/tests
+
+step "Python: wheel build (maturin, pyo3 abi3), install and replay"
+rm -rf target/wheels target/wheel-venv target/wheel-run target/python-build
+# maturin builds pyrmastroobs._native_pyo3 from python/pyo3 and packs it with the ctypes layer.
+command -v maturin >/dev/null 2>&1 || fail "required tool maturin is missing (the wheel step is never skipped)"
+(cd python && maturin build --quiet --release --locked --offline --compatibility linux \
+  --interpreter python3 --target-dir ../target/pyo3 --out ../target/wheels)
+WHEEL=$(python3 -I - <<'PY'
+import sys
+import zipfile
+from pathlib import Path
+
+wheels = sorted(Path("target/wheels").glob("pyrmastroobs-*.whl"))
+if len(wheels) != 1:
+    sys.exit(f"gate: ERROR: expected one pyrmastroobs wheel, found {[w.name for w in wheels]}")
+name = wheels[0].name
+if not name.startswith("pyrmastroobs-0.1.0-cp311-abi3-"):
+    sys.exit(f"gate: ERROR: wheel {name} is not pyrmastroobs-0.1.0-cp311-abi3-<platform>")
+members = zipfile.ZipFile(wheels[0]).namelist()
+if "pyrmastroobs/_native_pyo3.abi3.so" not in members or "pyrmastroobs/_native.py" not in members:
+    sys.exit(f"gate: ERROR: wheel {name} lacks the pyo3 module or the ctypes layer")
+print(wheels[0])
+PY
+)
+python3 -m venv --system-site-packages target/wheel-venv
+target/wheel-venv/bin/python -m pip install --quiet --no-deps --no-index "$WHEEL"
+mkdir -p target/wheel-run
+# The replay runs through the installed pyo3 module: RICEMATH_ASTRO_OBS_EXPECT_BACKEND makes the
+# replay test fail if the package fell back to ctypes.
+(cd target/wheel-run && env -u RICEMATH_ASTRO_OBS_LIB -u PYTHONPATH \
+  RICEMATH_ASTRO_OBS_RESULTS="$OLDPWD/target/python/fixture_results.tsv" \
+  RICEMATH_ASTRO_OBS_WHEEL="$OLDPWD/$WHEEL" RICEMATH_ASTRO_OBS_EXPECT_BACKEND=pyo3 \
+  timeout 60 "$OLDPWD/target/wheel-venv/bin/python" -m pytest -q -p no:cacheprovider --durations=0 \
+  --rootdir . "$OLDPWD/python/tests/test_replay.py" "$OLDPWD/python/tests/test_pyo3_wheel.py")
+
+step "Python: pyo3 module and error parity"
+cargo build --offline --locked $J --release --manifest-path python/pyo3/Cargo.toml --target-dir target/pyo3
+cargo clippy --offline --locked $J --manifest-path python/pyo3/Cargo.toml --target-dir target/pyo3 --all-targets -- -D warnings
+rm -rf target/python-pyo3
+mkdir -p target/python-pyo3
+cp target/pyo3/release/lib_native_pyo3.so target/python-pyo3/_native_pyo3.abi3.so
+PYTHONPATH="$PWD/python" RICEMATH_ASTRO_OBS_PYO3_DIR="$PWD/target/python-pyo3" \
+  timeout 60 python3 -m pytest -q -p no:cacheprovider --durations=0 python/tests/test_bdd_pyo3_errors.py python/tests/test_bdd_pyo3_parity.py
 
 step "MATLAB: generated files match the C header"
 python3 -I tools/matlab/gen_mex.py --check

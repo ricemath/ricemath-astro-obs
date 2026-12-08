@@ -2,10 +2,59 @@
 
 ## Status
 
-The `ricemath_astro_obs` package lives in `python/ricemath_astro_obs`.
-It is not published. There is no wheel. It uses only the Python standard library
-at runtime; local tests use pytest and ruff. Build the shared C library before
-importing the package. `__version__` reports the loaded C library version.
+The `pyrmastroobs` package lives in `python/pyrmastroobs`.
+Its platform wheels (`pyrmastroobs-0.1.0-cp311-abi3-<platform>.whl`, CPython 3.11 or later) are
+built by maturin. The wheel uses the compiled pyo3 module `pyrmastroobs._native_pyo3` (abi3);
+it also holds the ctypes layer (`_native.py`, `_functions.py`, `_errors.py`), which the package
+uses only when the pyo3 module cannot be imported. It uses only the Python standard library at
+runtime; local tests use pytest and ruff.
+
+## Install
+
+```sh
+pip install pyrmastroobs
+```
+
+```python
+import pyrmastroobs
+```
+
+`cd python && maturin build --release --locked --out ../target/wheels` builds a wheel from a
+checkout (`python/pyproject.toml`: `bindings = "pyo3"`, `module-name = "pyrmastroobs._native_pyo3"`).
+The gate builds the wheel offline, installs it in a fresh virtual environment, checks that
+`pyrmastroobs._native_pyo3` is the module in use, and runs the fixture replay
+(`python/tests/test_replay.py`) through it with equal bits for f64 and f32.
+`.github/workflows/wheels.yml` builds the wheels for Linux (manylinux and musllinux), macOS and
+Windows with maturin-action; it publishes nothing and uses no secret.
+
+The ctypes layer loads the C library from `RICEMATH_ASTRO_OBS_LIB` when it is set, else from
+`_lib/` next to `_native.py`, else from `target/release/` of the checkout (build it with
+`cargo build --release -p ricemath-astro-obs-capi`). The maturin wheel holds no C library.
+
+## pyo3 module
+
+`python/pyo3` builds the extension module `pyrmastroobs._native_pyo3` (pyo3, abi3). It has
+every public function of the ctypes layer, with the same names, parameter names, f64 and f32
+forms, status codes and error classes. Slice inputs go through the buffer protocol (an
+`array.array` or `memoryview` of the lane type is read directly; other items are converted
+one by one, as in the ctypes layer); there is no numpy dependency. The math runs with the
+GIL released. When `_native_pyo3` is in the package, `import pyrmastroobs` uses it and
+`pyrmastroobs.BACKEND` is `"pyo3"`; else the package uses ctypes and `BACKEND` is `"ctypes"`.
+With the pyo3 module, `__version__` is the installed distribution version (`"unknown"` in a
+checkout). `python/tests/test_bdd_pyo3_parity.py` checks the parity.
+
+## Call overhead
+
+One scalar call, measured with `timeit` (best of 5 runs of 200000 calls, CPython 3.14, Linux
+x86_64, release build). The pyo3 module is about 20 times faster per call than ctypes, because
+ctypes converts each argument and builds the output pointers in Python:
+
+| call | pyo3 | ctypes |
+| --- | --- | --- |
+| `airmass_plane_parallel(0.5)` | 338 ns | 6295 ns |
+| `signal_to_noise` (6 arguments) | 353 ns | 9451 ns |
+
+Both layers return the same bits; the difference is only the call cost.
 
 ## Why ctypes
 
@@ -23,8 +72,9 @@ nice -n 10 cargo build --offline --locked -j 2 --release -p ricemath-astro-obs-c
 PYTHONPATH=python python3 python/examples/example.py
 ```
 
-The default library is `target/release/libricemath_astro_obs_capi.so` on Linux,
-`.dylib` on macOS, or `.dll` on Windows. To use another build, set
+In a checkout without `_lib/`, the default library is
+`target/release/libricemath_astro_obs_capi.so` on Linux, `libricemath_astro_obs_capi.dylib` on macOS,
+or `ricemath_astro_obs_capi.dll` on Windows. To use another build, set
 `RICEMATH_ASTRO_OBS_LIB` to the shared library path before importing the package:
 
 ```sh
