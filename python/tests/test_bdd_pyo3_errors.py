@@ -17,7 +17,7 @@ import pyrmathastroobs
 import pytest
 from pyrmathastroobs import _errors
 from pyrmathastroobs._native import Detail
-from test_bdd_pyo3_parity import load_pyo3  # reuse: one loader for the pyo3 module, not a copy
+from test_bdd_pyo3_parity import load_pyo3
 
 PYO3_DIR = os.environ.get("RICEMATH_ASTRO_OBS_PYO3_DIR", "")
 if not PYO3_DIR:
