@@ -1,6 +1,6 @@
 """Alternating successful and failing calls: no result or error detail leaks between calls."""
 
-import pyrmastroobs as package
+import pyrmathastroobs as package
 import pytest
 
 

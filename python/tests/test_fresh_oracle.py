@@ -6,7 +6,7 @@ Each result y meets abs(y - o) <= k * eps * scale with the row's own k and scale
 import math
 from pathlib import Path
 
-import pyrmastroobs as package
+import pyrmathastroobs as package
 import pytest
 
 ROOT = Path(__file__).resolve().parents[2]

@@ -2,7 +2,7 @@
 
 import sys
 
-import pyrmastroobs as astro
+import pyrmathastroobs as astro
 
 sys.stdout.write(f"airmass_spherical: {astro.airmass_spherical(1.2, 758):.12g}\n")
 sys.stdout.write(f"airmass_exponential: {astro.airmass_exponential(1.2, 758):.12g}\n")

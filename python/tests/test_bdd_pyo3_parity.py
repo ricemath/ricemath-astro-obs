@@ -19,17 +19,17 @@ import sys
 from pathlib import Path
 from types import ModuleType
 
-import pyrmastroobs
+import pyrmathastroobs
 import pytest
-from pyrmastroobs import _native
-from pyrmastroobs._functions import FUNCTIONS
+from pyrmathastroobs import _native
+from pyrmathastroobs._functions import FUNCTIONS
 
 PYO3_DIR = os.environ.get("RICEMATH_ASTRO_OBS_PYO3_DIR", "")
 if not PYO3_DIR:
     pytest.skip("RICEMATH_ASTRO_OBS_PYO3_DIR is not set", allow_module_level=True)
 
 ROOT = Path(__file__).resolve().parents[2]
-MODULE = "pyrmastroobs._native_pyo3"
+MODULE = "pyrmathastroobs._native_pyo3"
 SLICES = ("langley_fit", "langley_fit_f32", "magnitude_total", "magnitude_total_f32")
 FIELDS = (
     "status",
@@ -49,15 +49,15 @@ SCALARS = (float("nan"), float("inf"), -1.0, 0.0, 0.5, 1.0, 2.0)
 
 
 def load_pyo3() -> ModuleType:
-    """Import pyrmastroobs._native_pyo3 from the folder of the built module."""
-    if PYO3_DIR not in pyrmastroobs.__path__:
-        pyrmastroobs.__path__.append(PYO3_DIR)
+    """Import pyrmathastroobs._native_pyo3 from the folder of the built module."""
+    if PYO3_DIR not in pyrmathastroobs.__path__:
+        pyrmathastroobs.__path__.append(PYO3_DIR)
     return importlib.import_module(MODULE)
 
 
 PYO3 = load_pyo3()
 # Error classes of an outcome: the package errors of both layers and the argument errors.
-CAUGHT = (pyrmastroobs.AstroObsError, PYO3.AstroObsError, TypeError, ValueError, ArithmeticError)
+CAUGHT = (pyrmathastroobs.AstroObsError, PYO3.AstroObsError, TypeError, ValueError, ArithmeticError)
 # The C library that this run of the ctypes layer loaded.
 LIBRARY = os.environ.get(_native.ENV) or (
     _native.BUNDLED if _native.BUNDLED.is_file() else _native.DEFAULT
@@ -165,8 +165,8 @@ def test_no_unsafe_and_no_numpy_crate() -> None:
 
 def import_from_copy(tmp: Path, *, with_pyo3: bool) -> str:
     """Import a copy of the package in a new interpreter; return what it prints."""
-    package = tmp / "pyrmastroobs"
-    shutil.copytree(ROOT / "python/pyrmastroobs", package)
+    package = tmp / "pyrmathastroobs"
+    shutil.copytree(ROOT / "python/pyrmathastroobs", package)
     if with_pyo3:
         shutil.copy(Path(PYO3_DIR) / "_native_pyo3.abi3.so", package)
     env = {**os.environ, "PYTHONPATH": str(tmp), _native.ENV: str(LIBRARY)}
@@ -176,7 +176,7 @@ def import_from_copy(tmp: Path, *, with_pyo3: bool) -> str:
             "python3",
             "-c",
             (
-                "import pyrmastroobs as p; "
+                "import pyrmathastroobs as p; "
                 "print(p.BACKEND, p.airmass_plane_parallel.__module__, "
                 "p.InvalidInputError.__module__)"
             ),
@@ -197,12 +197,12 @@ def test_package_imports_pyo3_when_present_else_ctypes(tmp_path: Path) -> None:
     assert with_pyo3[0] == "pyo3"
     assert with_pyo3[2] == MODULE
     without = import_from_copy(tmp_path / "b", with_pyo3=False).split()
-    assert without == ["ctypes", "pyrmastroobs._functions", "pyrmastroobs._errors"]
+    assert without == ["ctypes", "pyrmathastroobs._functions", "pyrmathastroobs._errors"]
 
 
 def test_stubs_match_the_pyo3_module() -> None:
     """Scenario: stubs match the pyo3 module."""
-    tree = ast.parse((ROOT / "python/pyrmastroobs/__init__.pyi").read_text(encoding="utf-8"))
+    tree = ast.parse((ROOT / "python/pyrmathastroobs/__init__.pyi").read_text(encoding="utf-8"))
     stubs = {
         node.name: [a.arg for a in node.args.args]
         for node in tree.body

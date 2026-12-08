@@ -1,45 +1,62 @@
 # Python binding
 
-## Status
-
-The `pyrmastroobs` package lives in `python/pyrmastroobs`.
-Its platform wheels (`pyrmastroobs-0.1.0-cp311-abi3-<platform>.whl`, CPython 3.11 or later) are
-built by maturin. The wheel uses the compiled pyo3 module `pyrmastroobs._native_pyo3` (abi3);
-it also holds the ctypes layer (`_native.py`, `_functions.py`, `_errors.py`), which the package
-uses only when the pyo3 module cannot be imported. It uses only the Python standard library at
-runtime; local tests use pytest and ruff.
-
 ## Install
 
 ```sh
-pip install pyrmastroobs
+pip install pyrmathastroobs
 ```
 
 ```python
-import pyrmastroobs
+import pyrmathastroobs
 ```
 
-`cd python && maturin build --release --locked --out ../target/wheels` builds a wheel from a
-checkout (`python/pyproject.toml`: `bindings = "pyo3"`, `module-name = "pyrmastroobs._native_pyo3"`).
-The gate builds the wheel offline, installs it in a fresh virtual environment, checks that
-`pyrmastroobs._native_pyo3` is the module in use, and runs the fixture replay
-(`python/tests/test_replay.py`) through it with equal bits for f64 and f32.
-`.github/workflows/wheels.yml` builds the wheels for Linux (manylinux and musllinux), macOS and
-Windows with maturin-action; it publishes nothing and uses no secret.
+The package needs CPython 3.11 or later.
+The wheels are for these platforms:
 
-The ctypes layer loads the C library from `RICEMATH_ASTRO_OBS_LIB` when it is set, else from
-`_lib/` next to `_native.py`, else from `target/release/` of the checkout (build it with
-`cargo build --release -p ricemath-astro-obs-capi`). The maturin wheel holds no C library.
+- Linux (manylinux and musllinux): x86_64 and aarch64.
+- macOS 11.0 or later: x86_64 and arm64.
+- Windows: x86_64 (AMD64).
+
+To build from source, install a Rust toolchain and maturin.
+Then run these commands from the root of a checkout:
+
+```sh
+(cd python && maturin build --release --locked --out ../target/wheels)
+pip install target/wheels/pyrmathastroobs-*.whl
+```
+
+`python/pyproject.toml` sets `bindings = "pyo3"` and `module-name = "pyrmathastroobs._native_pyo3"`.
+
+## Status
+
+The `pyrmathastroobs` package is in `python/pyrmathastroobs`.
+maturin builds its platform wheels (`pyrmathastroobs-0.1.0-cp311-abi3-<platform>.whl`).
+The wheel uses the compiled pyo3 module `pyrmathastroobs._native_pyo3` (abi3).
+It also holds the ctypes layer (`_native.py`, `_functions.py`, `_errors.py`).
+The package uses this layer only when it cannot import the pyo3 module.
+At runtime, the package uses only the Python standard library.
+Local tests use pytest and ruff.
+
+The gate builds the wheel offline and installs it in a fresh virtual environment.
+It checks that `pyrmathastroobs._native_pyo3` is the module in use.
+It runs the fixture replay (`python/tests/test_replay.py`) through it, with equal bits for f64 and f32.
+`.github/workflows/wheels.yml` builds the wheels with maturin-action.
+That workflow publishes nothing and uses no secret.
+
+The ctypes layer loads the C library from `RICEMATH_ASTRO_OBS_LIB` when it is set.
+If not, it looks in `_lib/` next to `_native.py`, then in `target/release/` of the checkout.
+`cargo build --release -p ricemath-astro-obs-capi` builds that library.
+The maturin wheel holds no C library.
 
 ## pyo3 module
 
-`python/pyo3` builds the extension module `pyrmastroobs._native_pyo3` (pyo3, abi3). It has
+`python/pyo3` builds the extension module `pyrmathastroobs._native_pyo3` (pyo3, abi3). It has
 every public function of the ctypes layer, with the same names, parameter names, f64 and f32
 forms, status codes and error classes. Slice inputs go through the buffer protocol (an
 `array.array` or `memoryview` of the lane type is read directly; other items are converted
 one by one, as in the ctypes layer); there is no numpy dependency. The math runs with the
-GIL released. When `_native_pyo3` is in the package, `import pyrmastroobs` uses it and
-`pyrmastroobs.BACKEND` is `"pyo3"`; else the package uses ctypes and `BACKEND` is `"ctypes"`.
+GIL released. When `_native_pyo3` is in the package, `import pyrmathastroobs` uses it and
+`pyrmathastroobs.BACKEND` is `"pyo3"`; else the package uses ctypes and `BACKEND` is `"ctypes"`.
 With the pyo3 module, `__version__` is the installed distribution version (`"unknown"` in a
 checkout). `python/tests/test_bdd_pyo3_parity.py` checks the parity.
 

@@ -1,0 +1,6 @@
+ASTROOBS-PYPI-NAME-PYRMATH: fix ruff import sort in pyo3 errors test
+
+Make the import of load_pyo3 a single line so ruff I001 passes. The loader
+is reused from test_bdd_pyo3_parity, not copied.
+
+Co-Authored-By: Claude Haiku 5.5 <noreply@anthropic.com>
