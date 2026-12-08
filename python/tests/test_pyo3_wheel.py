@@ -54,19 +54,23 @@ def test_wheel_holds_the_pyo3_module_and_the_ctypes_layer() -> None:
     assert {"pyrmathastroobs/__init__.pyi", "pyrmathastroobs/py.typed"} <= members
 
 
-def test_wheels_workflow_builds_with_maturin_and_does_not_publish() -> None:
-    """Scenario: wheels workflow builds with maturin and does not publish."""
+def test_wheels_workflow_builds_with_maturin_and_publishes_on_py_tag() -> None:
+    """Scenario: wheels workflow builds with maturin and publishes on a py-v tag."""
     text = (ROOT / ".github/workflows/wheels.yml").read_text(encoding="utf-8")
     assert re.search(r"uses: PyO3/maturin-action@[0-9a-f]{40} ", text)
     assert "cibuildwheel" not in text
     pairs = set(re.findall(r"- os: (\S+)\n\s+arch: (\S+)", text))
     assert pairs >= BASE_PLATFORMS, f"missing platforms: {BASE_PLATFORMS - pairs}"
     assert "secrets" not in text
-    lowered = text.lower()
-    for word in ("publish", "upload-pypi", "twine", "pypi-token", "gh-action-pypi"):
-        assert word not in lowered.replace("publishes nothing", ""), word
-    for line in re.findall(r"uses: (\S+)", text):
+    uses = re.findall(r"uses: (\S+)", text)
+    assert any(use.startswith("pypa/gh-action-pypi-publish@") for use in uses)
+    for line in uses:
         assert re.fullmatch(r"[\w./-]+@[0-9a-f]{40}", line), f"action not pinned: {line}"
+    assert 'tags: ["py-v*"]' in text
+    assert text.count("id-token: write") == 1
+    assert text.index("id-token: write") > text.index("\n  publish:\n")
+    for word in ("upload-pypi", "twine", "pypi-token"):
+        assert word not in text.lower(), word
 
 
 def test_gate_wheel_step_is_not_skipped() -> None:
