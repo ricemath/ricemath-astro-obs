@@ -120,6 +120,34 @@ for number, line in enumerate(lines, 1):
         fail(f"line {number}: uses must be pinned to a full 40-hex commit with a version comment")
 PY
 
+step "workflows: no retired macOS runner (macos-13, macos-14)"
+python3 -I - <<'PY'
+import re
+import sys
+from pathlib import Path
+
+# GitHub retired these runners. Use macos-15-intel (x86_64) and macos-15 (arm64).
+RETIRED = re.compile(r"\bmacos-1[34]\b")
+
+
+def retired_lines(name, text):
+    return [f"{name}:{n}: retired macOS runner (use macos-15-intel or macos-15)"
+            for n, line in enumerate(text.splitlines(), 1) if RETIRED.search(line)]
+
+
+# Self-test: the check fails on a retired runner and accepts the current ones.
+assert len(retired_lines("t.yml", "    runs-on: macos-13\n")) == 1
+assert len(retired_lines("t.yml", "    os: macos-14\n")) == 1
+assert retired_lines("t.yml", "os: macos-15-intel\nos: macos-15\nos: macos-latest\n") == []
+
+errors = []
+for path in sorted(Path(".github/workflows").glob("*.y*ml")):
+    errors += retired_lines(str(path), path.read_text(encoding="utf-8"))
+for error in errors:
+    print(f"gate: ERROR: {error}", file=sys.stderr)
+sys.exit(1 if errors else 0)
+PY
+
 step "release files: CITATION.cff and .zenodo.json"
 python3 -I - <<'PY'
 import json
