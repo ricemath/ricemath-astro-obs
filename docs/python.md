@@ -30,7 +30,7 @@ pip install target/wheels/pyrmathastroobs-*.whl
 ## Status
 
 The `pyrmathastroobs` package is in `python/pyrmathastroobs`.
-maturin builds its platform wheels (`pyrmathastroobs-0.1.0-cp311-abi3-<platform>.whl`).
+maturin builds its platform wheels (`pyrmathastroobs-0.1.1-cp311-abi3-<platform>.whl`).
 The wheel uses the compiled pyo3 module `pyrmathastroobs._native_pyo3` (abi3).
 It also holds the ctypes layer (`_native.py`, `_functions.py`, `_errors.py`).
 The package uses this layer only when it cannot import the pyo3 module.

@@ -168,7 +168,7 @@ Then call the members of `f64` or `f32`, as in the JavaScript wrapper section an
 
 <!-- expected output of wasm/js/example.mjs -->
 ```text
-version 0.1.0
+version 0.1.1
 airmass_plane_parallel(0.5) = 1.139493927324549
 zenith_distance(0.3, 0.2, 0.7) = 0.5659063845204186
 distance_modulus(100) = 5

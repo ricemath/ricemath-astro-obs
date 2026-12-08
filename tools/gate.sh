@@ -63,6 +63,18 @@ if (existsSync(folder)) {
 if (invalid) process.exit(1);
 JS
 
+step "versions: python/pyproject.toml matches Cargo.toml"
+python3 -I - <<'PY'
+import sys
+import tomllib
+from pathlib import Path
+
+crate = tomllib.loads(Path("Cargo.toml").read_text(encoding="utf-8"))["package"]["version"]
+python = tomllib.loads(Path("python/pyproject.toml").read_text(encoding="utf-8"))["project"]["version"]
+if python != crate:
+    sys.exit(f"gate: ERROR: python/pyproject.toml version {python} differs from Cargo.toml version {crate}")
+PY
+
 step "release workflow: py-v* trigger, publish job, pinned actions, id-token only in publish"
 python3 -I - "${WHEELS_YML:-.github/workflows/wheels.yml}" <<'PY'
 import re
@@ -502,8 +514,8 @@ wheels = sorted(Path("target/wheels").glob("pyrmathastroobs-*.whl"))
 if len(wheels) != 1:
     sys.exit(f"gate: ERROR: expected one pyrmathastroobs wheel, found {[w.name for w in wheels]}")
 name = wheels[0].name
-if not name.startswith("pyrmathastroobs-0.1.0-cp311-abi3-"):
-    sys.exit(f"gate: ERROR: wheel {name} is not pyrmathastroobs-0.1.0-cp311-abi3-<platform>")
+if not name.startswith("pyrmathastroobs-0.1.1-cp311-abi3-"):
+    sys.exit(f"gate: ERROR: wheel {name} is not pyrmathastroobs-0.1.1-cp311-abi3-<platform>")
 members = zipfile.ZipFile(wheels[0]).namelist()
 if "pyrmathastroobs/_native_pyo3.abi3.so" not in members or "pyrmathastroobs/_native.py" not in members:
     sys.exit(f"gate: ERROR: wheel {name} lacks the pyo3 module or the ctypes layer")

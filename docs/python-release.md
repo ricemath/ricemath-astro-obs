@@ -17,9 +17,13 @@ No API token or secret is stored in GitHub. The publish job uses an OIDC identit
 
 ## Release steps
 
-1. Bump `version` in `python/pyproject.toml`.
+The Python version follows the crate version. The first PyPI release is 0.1.1 and its tag is
+`py-v0.1.1`.
+
+1. Set `version` in `python/pyproject.toml` to `version` of the root `Cargo.toml`. The gate fails
+   when they differ.
 2. Merge the change to `main`.
-3. Push the tag `py-v<version>` on `main`, for example `py-v0.1.0` for version `0.1.0`.
+3. Push the tag `py-v<version>` on `main`, for example `py-v0.1.1` for version `0.1.1`.
 4. The `wheels` jobs build and test the wheels. The `publish` job then checks that the
    version matches the tag and uploads the wheels to PyPI.
 
