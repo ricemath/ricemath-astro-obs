@@ -15,7 +15,8 @@ def test_example_output_matches_the_readme() -> None:
     code, rest = README.split("```python\n", 1)[1].split("```", 1)
     expected = rest.split("```text\n", 1)[1].split("```", 1)[0]
     result = subprocess.run(  # The committed readme example, with no shell.
-        [sys.executable, "-c", code],
+        [sys.executable, "-"],
+        input=code,
         capture_output=True,
         text=True,
         check=True,
