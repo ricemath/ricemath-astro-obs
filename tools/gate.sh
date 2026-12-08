@@ -246,13 +246,6 @@ else
   clang-tidy --config-file=tools/lint/clang-tidy.yaml --quiet $C_FILES -- -std=c99 $C_INC
   cppcheck --enable=warning,style,performance,portability --error-exitcode=1 --inline-suppr --std=c99 --quiet $C_INC $C_FILES
 fi
-step "JavaScript lint v1"
-JS_FILES=$(find wasm js tools \( -name '*.js' -o -name '*.mjs' \) 2>/dev/null | sort || true)
-if [ -z "$JS_FILES" ]; then echo "SKIPPED: no JavaScript files"
-else
-  for f in $JS_FILES; do node --check "$f"; done
-fi
-if [ -n "$(find wasm/js -name '*.js' 2>/dev/null)" ]; then tsc -p tools/lint/tsconfig.lint.json; fi
 step "Python: package name prefix is pyrmath"
 a='py''rm'
 b='PY''RM'
@@ -261,6 +254,13 @@ if [ -n "$OLD_PREFIX" ]; then
   printf '%s\n' "$OLD_PREFIX"
   fail "old Python name prefix: rename to pyrmath"
 fi
+step "JavaScript lint v1"
+JS_FILES=$(find wasm js tools \( -name '*.js' -o -name '*.mjs' \) 2>/dev/null | sort || true)
+if [ -z "$JS_FILES" ]; then echo "SKIPPED: no JavaScript files"
+else
+  for f in $JS_FILES; do node --check "$f"; done
+fi
+if [ -n "$(find wasm/js -name '*.js' 2>/dev/null)" ]; then tsc -p tools/lint/tsconfig.lint.json; fi
 step "Python lint v1"
 ruff check --config tools/lint/ruff-baseline.toml $(find tools tests -name '*.py' | sort)
 step "shell lint v1"

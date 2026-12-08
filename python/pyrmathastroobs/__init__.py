@@ -4,22 +4,24 @@ See docs/python.md and docs/c-api.md. Both layers have the same functions, signa
 error classes; `BACKEND` names the layer in use ("pyo3" or "ctypes").
 """
 
+import importlib
+from importlib.metadata import PackageNotFoundError
+from importlib.metadata import version as _dist_version
+
 from ._types import Kind, LibraryNotFoundError, LineFit
 
 try:
-    from . import _native_pyo3 as _backend
+    _backend = importlib.import_module(f"{__name__}._native_pyo3")
 except ImportError:
     _backend = None
 
 if _backend is not None:
-    from ._native_pyo3 import (
-        AstroObsError,
-        InvalidInputError,
-        NoValueError,
-        NullPointerError,
-        PanicError,
-        UnknownError,
-    )
+    AstroObsError = _backend.AstroObsError
+    InvalidInputError = _backend.InvalidInputError
+    NoValueError = _backend.NoValueError
+    NullPointerError = _backend.NullPointerError
+    PanicError = _backend.PanicError
+    UnknownError = _backend.UnknownError
 
     BACKEND = "pyo3"
     # The function names are those of the ctypes table; each one exists in the pyo3 module.
@@ -31,9 +33,6 @@ if _backend is not None:
         and not isinstance(getattr(_backend, name), type)
     }
     try:
-        from importlib.metadata import PackageNotFoundError
-        from importlib.metadata import version as _dist_version
-
         __version__ = _dist_version("pyrmathastroobs")
     except PackageNotFoundError:
         __version__ = "unknown"

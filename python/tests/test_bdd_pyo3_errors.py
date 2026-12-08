@@ -6,7 +6,6 @@ Without it the module is skipped. Each test runs one scenario of the feature fil
 (this project has no pytest-bdd): the Given, When and Then step functions in that order.
 """
 
-import importlib
 import json
 import os
 import subprocess
@@ -18,6 +17,7 @@ import pyrmathastroobs
 import pytest
 from pyrmathastroobs import _errors
 from pyrmathastroobs._native import Detail
+from test_bdd_pyo3_parity import load_pyo3  # reuse: one loader for the pyo3 module, not a copy
 
 PYO3_DIR = os.environ.get("RICEMATH_ASTRO_OBS_PYO3_DIR", "")
 if not PYO3_DIR:
@@ -36,13 +36,6 @@ CLASS_NAMES = (
 )
 # Status codes: each kind, positions 0 to 3 of an invalid input, and a kind that has no class.
 STATUSES = (1, 2, 3, 4, 5, 1 + 256, 1 + 512, 1 + 768, 1 + 1024, 9)
-
-
-def load_pyo3() -> ModuleType:
-    """Import pyrmathastroobs._native_pyo3 from the folder of the built module."""
-    if PYO3_DIR not in pyrmathastroobs.__path__:
-        pyrmathastroobs.__path__.append(PYO3_DIR)
-    return importlib.import_module(MODULE)
 
 
 def raised_by(call: object, *args: int) -> BaseException:
