@@ -46,7 +46,7 @@ def test_installed_wheel_uses_the_pyo3_module() -> None:
 def test_wheel_holds_the_pyo3_module_and_the_ctypes_layer() -> None:
     """Scenario: wheel holds the pyo3 module and the ctypes layer."""
     name = Path(WHEEL).name
-    assert re.fullmatch(r"pyrmathastroobs-0\.1\.0-cp311-abi3-\w+\.whl", name), name
+    assert re.fullmatch(r"pyrmathastroobs-0\.1\.1-cp311-abi3-\w+\.whl", name), name
     members = set(zipfile.ZipFile(WHEEL).namelist())
     assert members & {"pyrmathastroobs/_native_pyo3.abi3.so", "pyrmathastroobs/_native_pyo3.pyd"}
     ctypes_layer = {"_native.py", "_functions.py", "_errors.py", "_types.py", "__init__.py"}
