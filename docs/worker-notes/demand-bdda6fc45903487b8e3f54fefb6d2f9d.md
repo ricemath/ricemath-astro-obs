@@ -1,3 +1,4 @@
 # ASTROOBS-PYPI-VERSION-0-1-1 (demand bdda6fc4)
 Plan: an earlier attempt already put 0.1.1 in the tree. Verify each criterion, fix gaps, run the gate.
 - Read git grep for 0.1.0 and 0.1.1; reviewing the diff against 8aa3ccfe next.
+- 2026-12-08T22:00:32Z launcher: no commit for 60 s; 90 s elapsed. Files changed so far: docs/worker-notes/demand-bdda6fc45903487b8e3f54fefb6d2f9d.md.
