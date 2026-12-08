@@ -57,6 +57,16 @@ type freshCheck struct {
 }
 
 // Given the fresh O table, every Go and cgo function meets abs(y-o) <= k*eps*scale in each lane.
+// freshFloat reads one float field of a fresh row and reports a parse error.
+func freshFloat(t *testing.T, field string) float64 {
+	t.Helper()
+	v, _, err := fixture.Float(field)
+	if err != nil {
+		t.Errorf("fresh row field %q: %v", field, err)
+	}
+	return v
+}
+
 func TestFreshOracleRows(t *testing.T) {
 	table, err := fixture.Read("../../tests/sverif/generated/fresh_points.tsv")
 	if err != nil {
@@ -83,9 +93,9 @@ func TestFreshOracleRows(t *testing.T) {
 			continue
 		}
 		seen[name] = true
-		o, _, _ := fixture.Float(row[table.Col("o")])
-		scale, _, _ := fixture.Float(row[table.Col("scale")])
-		k, _, _ := fixture.Float(row[table.Col("k")])
+		o := freshFloat(t, row[table.Col("o")])
+		scale := freshFloat(t, row[table.Col("scale")])
+		k := freshFloat(t, row[table.Col("k")])
 		for _, c := range list {
 			bits, eps := 64, 0x1p-52
 			if c.lane == "f32" {

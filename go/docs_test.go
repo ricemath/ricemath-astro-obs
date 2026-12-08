@@ -18,8 +18,8 @@ func readGoDocFile(t *testing.T, path string) string {
 		t.Fatal(err)
 	}
 	defer func() {
-		if err := file.Close(); err != nil {
-			t.Errorf("close Go documentation file: %v", err)
+		if closeErr := file.Close(); closeErr != nil {
+			t.Errorf("close Go documentation file: %v", closeErr)
 		}
 	}()
 	data, err := io.ReadAll(file)
