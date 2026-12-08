@@ -1,0 +1,5 @@
+# Worker notes: ASTROOBS-CAPI-MUTANTS-13-MUTANTS-2-RUN
+- The 3 mutants are in private test helpers of capi/tests/mutants_2_run.rs (an existing file this row may not edit).
+- No other test can call those private helpers, so they stay equivalent, as in rows capi-11 and capi-12.
+- Plan: write docs/mutants/capi-13-mutants-2.md with the table, add capi/tests/mutants_13_mutants_2.rs with
+  caller-visible checks that support the reasons (another export than rows 11/12), run cargo mutants and the gate.
