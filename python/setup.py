@@ -1,4 +1,4 @@
-"""Build the platform wheel: compile the Rust C library and put it in pyrmastroobs/_lib/."""
+"""Build the platform wheel: compile the Rust C library and put it in pyrmathastroobs/_lib/."""
 
 import os
 import shutil
@@ -31,7 +31,7 @@ class BuildWithLibrary(build_py):
         super().run()
         cargo = shutil.which("cargo")
         if cargo is None:
-            message = "cargo is required to build the pyrmastroobs wheel"
+            message = "cargo is required to build the pyrmathastroobs wheel"
             raise RuntimeError(message)
         manifest = str(ROOT / "Cargo.toml")
         # The build runs in the repository root workspace; CARGO_NET_OFFLINE and
@@ -44,7 +44,7 @@ class BuildWithLibrary(build_py):
         if not source.is_file():
             message = f"C library not built: {source}"
             raise FileNotFoundError(message)
-        folder = Path(self.build_lib) / "pyrmastroobs" / "_lib"
+        folder = Path(self.build_lib) / "pyrmathastroobs" / "_lib"
         folder.mkdir(parents=True, exist_ok=True)
         shutil.copy2(source, folder / library_name())
 

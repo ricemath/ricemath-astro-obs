@@ -13,7 +13,7 @@ from collections.abc import Callable
 from pathlib import Path
 from typing import NamedTuple
 
-import pyrmastroobs as package
+import pyrmathastroobs as package
 import pytest
 
 ENV = "RICEMATH_ASTRO_OBS_RESULTS"
@@ -188,7 +188,7 @@ def test_replay_uses_the_expected_backend() -> None:
         pytest.skip("RICEMATH_ASTRO_OBS_EXPECT_BACKEND is not set")
     assert expected == package.BACKEND
     if expected == "pyo3":
-        native = sys.modules["pyrmastroobs._native_pyo3"]
+        native = sys.modules["pyrmathastroobs._native_pyo3"]
         assert all(getattr(package, name) is getattr(native, name) for name in FUNCTIONS)
 
 

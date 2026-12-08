@@ -253,6 +253,14 @@ else
   for f in $JS_FILES; do node --check "$f"; done
 fi
 if [ -n "$(find wasm/js -name '*.js' 2>/dev/null)" ]; then tsc -p tools/lint/tsconfig.lint.json; fi
+step "Python: package name prefix is pyrmath"
+a='py''rm'
+b='PY''RM'
+OLD_PREFIX=$(git grep -n -I -P "${a}(?!ath)|${b}(?!ATH)" -- . ':!.git-msg' || true)
+if [ -n "$OLD_PREFIX" ]; then
+  printf '%s\n' "$OLD_PREFIX"
+  fail "old Python name prefix: rename to pyrmath"
+fi
 step "Python lint v1"
 ruff check --config tools/lint/ruff-baseline.toml $(find tools tests -name '*.py' | sort)
 step "shell lint v1"
@@ -396,7 +404,7 @@ PYTHONPATH="$PWD/python" RICEMATH_ASTRO_OBS_RESULTS="$PWD/target/python/fixture_
 
 step "Python: wheel build (maturin, pyo3 abi3), install and replay"
 rm -rf target/wheels target/wheel-venv target/wheel-run target/python-build
-# maturin builds pyrmastroobs._native_pyo3 from python/pyo3 and packs it with the ctypes layer.
+# maturin builds pyrmathastroobs._native_pyo3 from python/pyo3 and packs it with the ctypes layer.
 command -v maturin >/dev/null 2>&1 || fail "required tool maturin is missing (the wheel step is never skipped)"
 (cd python && maturin build --quiet --release --locked --offline --compatibility linux \
   --interpreter python3 --target-dir ../target/pyo3 --out ../target/wheels)
@@ -405,14 +413,14 @@ import sys
 import zipfile
 from pathlib import Path
 
-wheels = sorted(Path("target/wheels").glob("pyrmastroobs-*.whl"))
+wheels = sorted(Path("target/wheels").glob("pyrmathastroobs-*.whl"))
 if len(wheels) != 1:
-    sys.exit(f"gate: ERROR: expected one pyrmastroobs wheel, found {[w.name for w in wheels]}")
+    sys.exit(f"gate: ERROR: expected one pyrmathastroobs wheel, found {[w.name for w in wheels]}")
 name = wheels[0].name
-if not name.startswith("pyrmastroobs-0.1.0-cp311-abi3-"):
-    sys.exit(f"gate: ERROR: wheel {name} is not pyrmastroobs-0.1.0-cp311-abi3-<platform>")
+if not name.startswith("pyrmathastroobs-0.1.0-cp311-abi3-"):
+    sys.exit(f"gate: ERROR: wheel {name} is not pyrmathastroobs-0.1.0-cp311-abi3-<platform>")
 members = zipfile.ZipFile(wheels[0]).namelist()
-if "pyrmastroobs/_native_pyo3.abi3.so" not in members or "pyrmastroobs/_native.py" not in members:
+if "pyrmathastroobs/_native_pyo3.abi3.so" not in members or "pyrmathastroobs/_native.py" not in members:
     sys.exit(f"gate: ERROR: wheel {name} lacks the pyo3 module or the ctypes layer")
 print(wheels[0])
 PY

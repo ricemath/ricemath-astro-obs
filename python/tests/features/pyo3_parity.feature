@@ -1,4 +1,4 @@
-Feature: pyo3 module pyrmastroobs._native_pyo3 has every public function of the ctypes layer
+Feature: pyo3 module pyrmathastroobs._native_pyo3 has every public function of the ctypes layer
   The steps run as plain pytest in python/tests/test_bdd_pyo3_parity.py (this project has no
   pytest-bdd); each scenario is one test function of the same name.
 
@@ -29,7 +29,7 @@ Feature: pyo3 module pyrmastroobs._native_pyo3 has every public function of the 
 
   Scenario: package imports pyo3 when present, else ctypes
     Given a copy of the package with and without the pyo3 module
-    When import pyrmastroobs runs
+    When import pyrmathastroobs runs
     Then the public functions come from the pyo3 module when it is present, else from ctypes
 
   Scenario: stubs match the pyo3 module

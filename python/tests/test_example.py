@@ -5,7 +5,7 @@ import subprocess
 import sys
 from pathlib import Path
 
-import pyrmastroobs as package
+import pyrmathastroobs as package
 
 ROOT = Path(__file__).resolve().parents[2]
 

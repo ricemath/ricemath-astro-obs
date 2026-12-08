@@ -34,7 +34,7 @@ if _backend is not None:
         from importlib.metadata import PackageNotFoundError
         from importlib.metadata import version as _dist_version
 
-        __version__ = _dist_version("pyrmastroobs")
+        __version__ = _dist_version("pyrmathastroobs")
     except PackageNotFoundError:
         __version__ = "unknown"
 else:

@@ -1,7 +1,7 @@
-//! The pyo3 module `pyrmastroobs._native_pyo3`: the exception classes of the package.
+//! The pyo3 module `pyrmathastroobs._native_pyo3`: the exception classes of the package.
 //!
 //! The classes have the names, bases, fields and status numbers of the classes of
-//! `python/pyrmastroobs/_errors.py` (the ctypes layer). A Rust [`Error`] gets the status code
+//! `python/pyrmathastroobs/_errors.py` (the ctypes layer). A Rust [`Error`] gets the status code
 //! that the C library gives it, and the class that the ctypes layer raises for that status.
 //! The public functions are in [`functions`], one f64 and one f32 form each.
 
@@ -13,7 +13,7 @@ use pyo3::types::PyDict;
 use ricemath_astro_obs::Error;
 
 /// Full name of the module.
-const MODULE: &str = "pyrmastroobs._native_pyo3";
+const MODULE: &str = "pyrmathastroobs._native_pyo3";
 
 /// Status kind of an invalid input (`RM_ASTROOBS_INVALID_INPUT`).
 const INVALID_INPUT: i32 = 1;
@@ -34,7 +34,7 @@ _NUMBER_FIELDS = ("expected", "found", "index", "expected_value", "found_value")
 class AstroObsError(Exception):
     """A failed call: status code and the details of that call."""
 
-    __module__ = "pyrmastroobs._native_pyo3"
+    __module__ = "pyrmathastroobs._native_pyo3"
 
     def __init__(self, status, name="", reason="", **numbers):
         """Copy the details; a number field that is not given is None."""
@@ -52,31 +52,31 @@ class AstroObsError(Exception):
 class InvalidInputError(AstroObsError, ValueError):
     """An input is outside its domain."""
 
-    __module__ = "pyrmastroobs._native_pyo3"
+    __module__ = "pyrmathastroobs._native_pyo3"
 
 
 class NoValueError(AstroObsError, ArithmeticError):
     """The inputs are valid but the result does not exist."""
 
-    __module__ = "pyrmastroobs._native_pyo3"
+    __module__ = "pyrmathastroobs._native_pyo3"
 
 
 class NullPointerError(AstroObsError):
     """A required pointer was null."""
 
-    __module__ = "pyrmastroobs._native_pyo3"
+    __module__ = "pyrmathastroobs._native_pyo3"
 
 
 class PanicError(AstroObsError):
     """The library caught a panic."""
 
-    __module__ = "pyrmastroobs._native_pyo3"
+    __module__ = "pyrmathastroobs._native_pyo3"
 
 
 class UnknownError(AstroObsError):
     """A status of a kind that this package does not know."""
 
-    __module__ = "pyrmastroobs._native_pyo3"
+    __module__ = "pyrmathastroobs._native_pyo3"
 
 
 _CLASSES = {
@@ -186,7 +186,7 @@ fn raise_status(py: Python<'_>, status: i32) -> PyResult<()> {
     })
 }
 
-/// The module `pyrmastroobs._native_pyo3`.
+/// The module `pyrmathastroobs._native_pyo3`.
 #[pymodule]
 #[pyo3(name = "_native_pyo3")]
 fn native_pyo3(m: &Bound<'_, PyModule>) -> PyResult<()> {
@@ -194,15 +194,15 @@ fn native_pyo3(m: &Bound<'_, PyModule>) -> PyResult<()> {
     let errors = PyModule::from_code(
         py,
         ERRORS_SOURCE,
-        c"pyrmastroobs/_native_pyo3_errors.py",
-        c"pyrmastroobs._native_pyo3_errors",
+        c"pyrmathastroobs/_native_pyo3_errors.py",
+        c"pyrmathastroobs._native_pyo3_errors",
     )?;
     for name in EXPORTS {
         m.add(name, errors.getattr(name)?)?;
     }
     let sys_modules = py.import("sys")?.getattr("modules")?;
     let sys_modules = sys_modules.cast::<PyDict>()?;
-    sys_modules.del_item("pyrmastroobs._native_pyo3_errors").ok();
+    sys_modules.del_item("pyrmathastroobs._native_pyo3_errors").ok();
     m.add_function(wrap_pyfunction!(raise_status, m)?)?;
     functions::add(m)
 

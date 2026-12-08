@@ -15,7 +15,7 @@ import sys
 from pathlib import Path
 from typing import NamedTuple
 
-import pyrmastroobs as package
+import pyrmathastroobs as package
 import pytest
 
 ROOT = Path(__file__).resolve().parents[2]
@@ -127,7 +127,7 @@ def test_missing_library_file_fails_the_import() -> None:
     env = {**os.environ, "RICEMATH_ASTRO_OBS_LIB": str(ROOT / "target" / "no-such-library")}
     env["PYTHONPATH"] = str(ROOT / "python")
     done = subprocess.run(
-        [sys.executable, "-c", "import pyrmastroobs"],
+        [sys.executable, "-c", "import pyrmathastroobs"],
         env=env,
         capture_output=True,
         text=True,

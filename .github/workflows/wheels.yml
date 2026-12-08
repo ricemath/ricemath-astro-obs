@@ -1,4 +1,4 @@
-# Build the pyrmastroobs platform wheels with maturin (pyo3 module pyrmastroobs._native_pyo3,
+# Build the pyrmathastroobs platform wheels with maturin (pyo3 module pyrmathastroobs._native_pyo3,
 # abi3 for CPython 3.11 or later, with the ctypes layer) and run the replay test on each one.
 # The wheels are kept as workflow artifacts only: this workflow publishes nothing and uses no secret.
 name: wheels

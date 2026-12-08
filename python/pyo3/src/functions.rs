@@ -1,7 +1,7 @@
 //! The public functions of the module, grouped by source module, each in f64 and f32 forms.
 //!
 //! Each function has the name, parameter names and order of the function of the ctypes layer
-//! (`python/pyrmastroobs/_functions.py`). The status code of an error uses the C parameter list
+//! (`python/pyrmathastroobs/_functions.py`). The status code of an error uses the C parameter list
 //! (inputs, lengths and `out`), as the C library does. The math runs with the GIL released.
 
 use core::panic::AssertUnwindSafe;
@@ -55,7 +55,7 @@ fn values_f32(obj: &Bound<'_, PyAny>) -> PyResult<Vec<f32>> {
 
 /// The `LineFit` class of the package.
 fn line_fit(py: Python<'_>, slope: f64, intercept: f64) -> PyResult<Py<PyAny>> {
-    let class = py.import("pyrmastroobs._types")?.getattr("LineFit")?;
+    let class = py.import("pyrmathastroobs._types")?.getattr("LineFit")?;
     Ok(class.call1((slope, intercept))?.unbind())
 }
 

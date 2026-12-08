@@ -1,4 +1,4 @@
-Feature: pyo3 module pyrmastroobs._native_pyo3 and its exception classes
+Feature: pyo3 module pyrmathastroobs._native_pyo3 and its exception classes
   The pyo3 package python/pyo3 builds outside the root workspace, and its exception
   classes and status mapping are the same as those of the ctypes layer.
 
@@ -14,12 +14,12 @@ Feature: pyo3 module pyrmastroobs._native_pyo3 and its exception classes
 
   Scenario: pyo3 module imports with its package name
     Given the built pyo3 module
-    When pyrmastroobs._native_pyo3 is imported
-    Then the module name is pyrmastroobs._native_pyo3
+    When pyrmathastroobs._native_pyo3 is imported
+    Then the module name is pyrmathastroobs._native_pyo3
 
   Scenario: exception classes match the ctypes layer
     Given the built pyo3 module
-    When each exception class is compared with python/pyrmastroobs/_errors.py
+    When each exception class is compared with python/pyrmathastroobs/_errors.py
     Then the name, base classes, fields and status number are equal
 
   Scenario: each status maps to the same exception class

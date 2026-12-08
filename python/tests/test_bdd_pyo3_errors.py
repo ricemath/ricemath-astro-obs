@@ -14,17 +14,17 @@ import tomllib
 from pathlib import Path
 from types import ModuleType
 
-import pyrmastroobs
+import pyrmathastroobs
 import pytest
-from pyrmastroobs import _errors
-from pyrmastroobs._native import Detail
+from pyrmathastroobs import _errors
+from pyrmathastroobs._native import Detail
 
 PYO3_DIR = os.environ.get("RICEMATH_ASTRO_OBS_PYO3_DIR", "")
 if not PYO3_DIR:
     pytest.skip("RICEMATH_ASTRO_OBS_PYO3_DIR is not set", allow_module_level=True)
 
 ROOT = Path(__file__).resolve().parents[2]
-MODULE = "pyrmastroobs._native_pyo3"
+MODULE = "pyrmathastroobs._native_pyo3"
 EXCLUDE_LINE = 'exclude = ["python/pyo3"]'
 CLASS_NAMES = (
     "AstroObsError",
@@ -39,9 +39,9 @@ STATUSES = (1, 2, 3, 4, 5, 1 + 256, 1 + 512, 1 + 768, 1 + 1024, 9)
 
 
 def load_pyo3() -> ModuleType:
-    """Import pyrmastroobs._native_pyo3 from the folder of the built module."""
-    if PYO3_DIR not in pyrmastroobs.__path__:
-        pyrmastroobs.__path__.append(PYO3_DIR)
+    """Import pyrmathastroobs._native_pyo3 from the folder of the built module."""
+    if PYO3_DIR not in pyrmathastroobs.__path__:
+        pyrmathastroobs.__path__.append(PYO3_DIR)
     return importlib.import_module(MODULE)
 
 
@@ -161,7 +161,7 @@ def import_module(pyo3_dir: Path) -> ModuleType:
 def module_name(module: ModuleType) -> None:
     """Check the module has the full package name."""
     assert module.__name__ == MODULE
-    assert getattr(pyrmastroobs, "_native_pyo3", module) is module
+    assert getattr(pyrmathastroobs, "_native_pyo3", module) is module
 
 
 # Step: pairs each pyo3 class with the ctypes class of the same name; no existing step does.
