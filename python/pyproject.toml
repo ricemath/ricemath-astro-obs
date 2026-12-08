@@ -1,32 +1,32 @@
 [build-system]
-# maturin builds the pyo3 module pyrmastroobs._native_pyo3 (abi3, CPython 3.11 or later) from
+# maturin builds the pyo3 module pyrmathastroobs._native_pyo3 (abi3, CPython 3.11 or later) from
 # python/pyo3/ and puts it in the wheel next to the Python files of the package (ctypes layer).
 # python/setup.py is the older setuptools build of the ctypes-only wheel; this file does not use it.
 requires = ["maturin>=1.9,<2"]
 build-backend = "maturin"
 
 [project]
-name = "pyrmastroobs"
+name = "pyrmathastroobs"
 version = "0.1.0"
 description = "Observational astronomy (airmass, refraction, extinction, magnitudes, CCD signal-to-noise) from the ricemath-astro-obs Rust library."
 license = "MIT OR Apache-2.0"
 requires-python = ">=3.11"
 readme = {content-type = "text/markdown", text = """
-# pyrmastroobs
+# pyrmathastroobs
 
 Observational astronomy for Python: airmass, refraction, extinction, magnitudes, CCD
 signal-to-noise, plate scale and horizon geometry. The Rust library ricemath-astro-obs computes
-every result; the wheel calls it through the compiled pyo3 module `pyrmastroobs._native_pyo3`
+every result; the wheel calls it through the compiled pyo3 module `pyrmathastroobs._native_pyo3`
 (abi3), in f64 and f32.
 
 ```sh
-pip install pyrmastroobs
+pip install pyrmathastroobs
 ```
 
 ```python
-import pyrmastroobs
+import pyrmathastroobs
 
-print(pyrmastroobs.airmass_plane_parallel(0.5))
+print(pyrmathastroobs.airmass_plane_parallel(0.5))
 ```
 
 The wheel also holds the ctypes layer. The package uses it only when the pyo3 module cannot be
@@ -54,8 +54,8 @@ Repository = "https://github.com/ricemath/ricemath-astro-obs-rust"
 
 [tool.maturin]
 bindings = "pyo3"
-module-name = "pyrmastroobs._native_pyo3"
+module-name = "pyrmathastroobs._native_pyo3"
 manifest-path = "pyo3/Cargo.toml"
 python-source = "."
-python-packages = ["pyrmastroobs"]
+python-packages = ["pyrmathastroobs"]
 features = ["pyo3/abi3-py311", "pyo3/extension-module"]

@@ -3,7 +3,7 @@
 from concurrent.futures import ThreadPoolExecutor
 from time import monotonic
 
-import pyrmastroobs as package
+import pyrmathastroobs as package
 from test_replay import FUNCTIONS, NAMES, Row, bits_of, read_rows
 
 

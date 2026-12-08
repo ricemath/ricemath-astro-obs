@@ -1,0 +1,7 @@
+ASTROOBS-PYPI-NAME-PYRMATH: resolve merge and finish pyrmath rename
+
+Resolve README.md conflict by keeping the HEAD side, and rename the
+remaining pyrmastroobs mention to pyrmathastroobs. No old prefix is
+left in tracked files.
+
+Co-Authored-By: Claude Haiku 5.5 <noreply@anthropic.com>

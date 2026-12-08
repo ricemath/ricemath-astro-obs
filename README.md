@@ -144,7 +144,7 @@ These measurements cover the committed fixtures; no comparison with an independe
 
 ### Python
 
-The repository of this crate also contains a binding over the C library for Python (package `pyrmastroobs`). Status: complete, not yet published. See [docs/python.md](docs/python.md).
+The repository of this crate also contains a binding over the C library for Python (package `pyrmathastroobs`). Status: complete, not yet published. See [docs/python.md](docs/python.md).
 
 ### C
 
@@ -166,6 +166,10 @@ The repository of this crate also contains a binding over the C library for Perl
 
 The repository of this crate also contains a binding over the C library for Excel, as Office.js custom functions over the WebAssembly module. Status: complete, not yet published. See [docs/excel.md](docs/excel.md).
 
+The `pyrmathastroobs` package uses ctypes to call the C library with f64 and f32 results.
+The PyPI package is `pyrmathastroobs` (platform wheels with the C library inside); see [docs/python.md](docs/python.md) for setup and a checked example.
+The Perl binding uses FFI::Platypus to call the C library; see [docs/perl.md](docs/perl.md).
+- MATLAB/Octave functions use the C library through a MEX gateway; see [docs/matlab.md](docs/matlab.md).
 - [Excel add-in](docs/excel.md)
 
 ### Excel (XLL add-in)
