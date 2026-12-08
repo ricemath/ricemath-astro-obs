@@ -48,7 +48,7 @@ await test("Given invalid manifest variants, when checked, then validation fails
     ['DefaultValue="ASTROOBS"', 'DefaultValue="WRONG"'],
     ["functions.html", "missing.html"],
     ["</Version>", "</Broken>"],
-    ["0.1.0.0", "0.2.0.0"],
+    ["0.1.1.0", "0.2.0.0"],
   ] as const) {
     writeFileSync(file, original.replace(before, after));
     assert.notEqual(run(dir, "check-manifest").status, 0);

@@ -63,6 +63,103 @@ if (existsSync(folder)) {
 if (invalid) process.exit(1);
 JS
 
+step "versions: python/pyproject.toml matches Cargo.toml"
+python3 -I - <<'PY'
+import sys
+import tomllib
+from pathlib import Path
+
+crate = tomllib.loads(Path("Cargo.toml").read_text(encoding="utf-8"))["package"]["version"]
+python = tomllib.loads(Path("python/pyproject.toml").read_text(encoding="utf-8"))["project"]["version"]
+if python != crate:
+    sys.exit(f"gate: ERROR: python/pyproject.toml version {python} differs from Cargo.toml version {crate}")
+PY
+
+step "release workflow: py-v* trigger, publish job, pinned actions, id-token only in publish"
+python3 -I - "${WHEELS_YML:-.github/workflows/wheels.yml}" <<'PY'
+import re
+import sys
+from pathlib import Path
+
+
+def fail(message):
+    print(f"gate: ERROR: wheels.yml: {message}", file=sys.stderr)
+    sys.exit(1)
+
+
+path = Path(sys.argv[1])
+if not path.is_file():
+    fail(f"{path} is missing")
+text = path.read_text(encoding="utf-8")
+lines = text.splitlines()
+
+if not re.search(r'^\s*tags:\s*\["py-v\*"\]\s*$', text, re.M):
+    fail('trigger must be tags ["py-v*"]')
+if re.search(r'tags:\s*\[\s*"v\*"', text):
+    fail('a "v*" tag trigger must not start the workflow')
+if not re.search(r"^on:", text, re.M) or not re.search(r"^  workflow_dispatch:", text, re.M):
+    fail("workflow_dispatch trigger is missing")
+
+starts = [i for i, line in enumerate(lines) if re.match(r"^  publish:\s*$", line)]
+if len(starts) != 1:
+    fail("job publish is missing")
+publish = lines[starts[0]:]
+body = "\n".join(publish)
+if not re.search(r"^    needs: wheels\s*$", body, re.M):
+    fail("job publish must need the build job wheels")
+if "refs/tags/py-v" not in body or "startsWith(github.ref, 'refs/tags/py-v')" not in body:
+    fail("job publish must run only for refs/tags/py-v")
+if not re.search(r"^      name: pypi\s*$", body, re.M):
+    fail("job publish environment must be pypi")
+if "url: https://pypi.org/p/pyrmathastroobs" not in body:
+    fail("job publish environment url must be https://pypi.org/p/pyrmathastroobs")
+if "pypa/gh-action-pypi-publish@" not in body or "packages-dir: dist" not in body:
+    fail("job publish must publish with pypa/gh-action-pypi-publish and packages-dir dist")
+if "python/pyproject.toml" not in body or "GITHUB_REF_NAME#py-v" not in body:
+    fail("job publish must check the version against the tag")
+if "pattern: wheels-*" not in body or "merge-multiple: true" not in body:
+    fail("job publish must download the wheels-* artifacts")
+if "pyrmathastroobs-" not in body:
+    fail("job publish must check the file names of dist")
+
+id_token = [i for i, line in enumerate(lines) if "id-token: write" in line]
+if len(id_token) != 1 or id_token[0] <= starts[0]:
+    fail("id-token: write must appear only in job publish")
+
+for number, line in enumerate(lines, 1):
+    if re.match(r"^\s*(?:-\s*)?uses\s*:", line) and not re.match(
+            r"^\s*(?:-\s*)?uses: [A-Za-z0-9_.-]+/[A-Za-z0-9_.-]+(?:/[A-Za-z0-9_.-]+)*@[a-fA-F0-9]{40} # \S.*$", line):
+        fail(f"line {number}: uses must be pinned to a full 40-hex commit with a version comment")
+PY
+
+step "workflows: no retired macOS runner (macos-13, macos-14)"
+python3 -I - <<'PY'
+import re
+import sys
+from pathlib import Path
+
+# GitHub retired these runners. Use macos-15-intel (x86_64) and macos-15 (arm64).
+RETIRED = re.compile(r"\bmacos-1[34]\b")
+
+
+def retired_lines(name, text):
+    return [f"{name}:{n}: retired macOS runner (use macos-15-intel or macos-15)"
+            for n, line in enumerate(text.splitlines(), 1) if RETIRED.search(line)]
+
+
+# Self-test: the check fails on a retired runner and accepts the current ones.
+assert len(retired_lines("t.yml", "    runs-on: macos-13\n")) == 1
+assert len(retired_lines("t.yml", "    os: macos-14\n")) == 1
+assert retired_lines("t.yml", "os: macos-15-intel\nos: macos-15\nos: macos-latest\n") == []
+
+errors = []
+for path in sorted(Path(".github/workflows").glob("*.y*ml")):
+    errors += retired_lines(str(path), path.read_text(encoding="utf-8"))
+for error in errors:
+    print(f"gate: ERROR: {error}", file=sys.stderr)
+sys.exit(1 if errors else 0)
+PY
+
 step "release files: CITATION.cff and .zenodo.json"
 python3 -I - <<'PY'
 import json
@@ -417,8 +514,8 @@ wheels = sorted(Path("target/wheels").glob("pyrmathastroobs-*.whl"))
 if len(wheels) != 1:
     sys.exit(f"gate: ERROR: expected one pyrmathastroobs wheel, found {[w.name for w in wheels]}")
 name = wheels[0].name
-if not name.startswith("pyrmathastroobs-0.1.0-cp311-abi3-"):
-    sys.exit(f"gate: ERROR: wheel {name} is not pyrmathastroobs-0.1.0-cp311-abi3-<platform>")
+if not name.startswith("pyrmathastroobs-0.1.1-cp311-abi3-"):
+    sys.exit(f"gate: ERROR: wheel {name} is not pyrmathastroobs-0.1.1-cp311-abi3-<platform>")
 members = zipfile.ZipFile(wheels[0]).namelist()
 if "pyrmathastroobs/_native_pyo3.abi3.so" not in members or "pyrmathastroobs/_native.py" not in members:
     sys.exit(f"gate: ERROR: wheel {name} lacks the pyo3 module or the ctypes layer")

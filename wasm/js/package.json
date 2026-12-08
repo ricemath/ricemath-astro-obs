@@ -1,6 +1,6 @@
 {
   "name": "@ricemath/astro-obs",
-  "version": "0.1.0",
+  "version": "0.1.1",
   "type": "module",
   "description": "JavaScript wrapper of the astro-obs WebAssembly module",
   "main": "astro-obs.js",

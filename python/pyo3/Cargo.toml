@@ -1,6 +1,6 @@
 [package]
 name = "pyrmathastroobs-pyo3"
-version = "0.1.0"
+version = "0.1.1"
 edition = "2024"
 rust-version = "1.85"
 description = "pyo3 module pyrmathastroobs._native_pyo3 over ricemath-astro-obs."
