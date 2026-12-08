@@ -36,12 +36,6 @@ See [how to use a self-built C library](python-install.md#use-a-self-built-c-lib
 
 The package has no runtime dependency (`dependencies = []`).
 
-## Tests of the wheels
-
-The workflow installs each glibc, macOS and Windows wheel in a new virtual environment.
-It then compares the results of the wheel with the Rust results, bit for bit.
-The workflow does not run this test on the musllinux wheels.
-
 ## Source distribution
 
 The workflow builds no source distribution.

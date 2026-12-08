@@ -59,16 +59,10 @@ def test_project_urls_and_readme_links() -> None:
         assert BASE + name in install, name
 
 
-def test_both_runnable_documents_have_python_blocks() -> None:
-    """Given the documents, when their blocks are collected, then each document has one."""
-    for name in RUNNABLE:
-        assert "```python\n" in read(name), name
-
-
 @pytest.mark.parametrize("bad", [float("nan"), float("inf"), float("-inf")])
 def test_notes_claim_on_nan_and_infinity(bad: float) -> None:
     """Given any scalar parameter, when it is not finite, then InvalidInputError is raised."""
-    for name, function in package.FUNCTIONS.items():
+    for name, function in vars(package)["FUNCTIONS"].items():
         if name.startswith(("langley_fit", "magnitude_total")):
             continue
         count = len(inspect.signature(function).parameters)

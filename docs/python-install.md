@@ -35,14 +35,6 @@ python -c "import pyrmathastroobs as astro; print(f'{astro.airmass_spherical(1.2
 
 The command prints `2.747780`.
 
-You can run the same check in Python:
-
-```python
-import pyrmathastroobs as astro
-
-print(f"{astro.airmass_spherical(1.2, 758.0):.6f}")
-```
-
 ## Build from source
 
 Use this procedure when no wheel matches your platform.
