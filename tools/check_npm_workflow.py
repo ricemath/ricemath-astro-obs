@@ -26,17 +26,17 @@ JOB_RE = re.compile(r"^  ([A-Za-z0-9_-]+):\s*$")
 TAGS_RE = re.compile(r"^\s*tags:\s*(.*)$")
 NPM_PUBLISH_RE = re.compile(r"\bnpm publish\b")
 USES_RE = re.compile(r"^\s*(?:-\s+)?uses:\s*(\S+)")
-SHA_USES_RE = re.compile(r"^[A-Za-z0-9_.-]+/[A-Za-z0-9_./-]+@[0-9a-f]{40}(\s+#\s*\S.*)?$")
+PINNED_RE = re.compile(r"^[A-Za-z0-9_.-]+/[A-Za-z0-9_./-]+@[0-9a-f]{40}$")
+ENV_NPM_RE = re.compile(r"^    environment:\s*(npm)\s*$", re.MULTILINE)
+ENV_NAME_NPM_RE = re.compile(r"^    environment:\s*\n\s+name:\s*npm\s*$", re.MULTILINE)
+TAG_ONLY_RE = re.compile(r"^    if:.*github\.ref_type == 'tag'", re.MULTILINE)
 TAG_CHECK_RE = re.compile(r"npm-v\$\{")
+TAG_PATTERN_RE = re.compile(r"\[\s*['\"]npm-v\*['\"]\s*\]")
 
 
-def check_text(name: str, text: str) -> list[str]:
-    """Return one 'name:line: rule' error per broken rule in a workflow text."""
-    errors: list[str] = []
-    lines = text.splitlines()
-
-    # Split the file into jobs: each job starts at a two-space indented key.
-    jobs: dict[str, tuple[int, list[tuple[int, str]]]] = {}
+def split_jobs(lines: list[str]) -> dict[str, list[tuple[int, str]]]:
+    """Map each job name to its (line number, text) lines."""
+    jobs: dict[str, list[tuple[int, str]]] = {}
     current = None
     in_jobs = False
     for number, line in enumerate(lines, 1):
@@ -45,53 +45,84 @@ def check_text(name: str, text: str) -> list[str]:
             continue
         if re.match(r"^\S", line):
             in_jobs = False
-        if in_jobs:
-            match = JOB_RE.match(line)
-            if match:
-                current = match.group(1)
-                jobs[current] = (number, [])
-                continue
-        if current is not None and in_jobs:
-            jobs[current][1].append((number, line))
+        if not in_jobs:
+            continue
+        match = JOB_RE.match(line)
+        if match:
+            current = match.group(1)
+            jobs[current] = []
+        elif current is not None:
+            jobs[current].append((number, line))
+    return jobs
 
-    for job_name, (_, body) in jobs.items():
+
+def check_publish_steps(name: str, jobs: dict[str, list[tuple[int, str]]]) -> list[str]:
+    """Rule 1: a real npm publish needs environment npm and a tag-only job."""
+    errors: list[str] = []
+    for job_name, body in jobs.items():
         body_text = "\n".join(line for _, line in body)
-        has_env = re.search(r"^    environment:\s*(npm)\s*$", body_text, re.M) or re.search(
-            r"^    environment:\s*\n\s+name:\s*npm\s*$", body_text, re.M)
-        tag_only = re.search(r"^    if:.*github\.ref_type == 'tag'", body_text, re.M)
+        has_env = ENV_NPM_RE.search(body_text) or ENV_NAME_NPM_RE.search(body_text)
+        tag_only = TAG_ONLY_RE.search(body_text)
         for number, line in body:
-            if NPM_PUBLISH_RE.search(line) and "--dry-run" not in line:
-                if not has_env:
-                    errors.append(
-                        f"{name}:{number}: npm publish without --dry-run in job "
-                        f"{job_name} needs environment: npm")
-                if not tag_only:
-                    errors.append(
-                        f"{name}:{number}: npm publish without --dry-run in job "
-                        f"{job_name} must run only for a tag (github.ref_type == 'tag'), "
-                        f"not on workflow_dispatch")
+            if not NPM_PUBLISH_RE.search(line) or "--dry-run" in line:
+                continue
+            if not has_env:
+                errors.append(
+                    f"{name}:{number}: npm publish without --dry-run in job "
+                    f"{job_name} needs environment: npm")
+            if not tag_only:
+                errors.append(
+                    f"{name}:{number}: npm publish without --dry-run in job "
+                    f"{job_name} must run only for a tag (github.ref_type == 'tag'), "
+                    f"not on workflow_dispatch")
+    return errors
 
-    tags_found = False
+
+def check_tags(name: str, lines: list[str]) -> list[str]:
+    """Rule 2: every tags trigger must be npm-v*."""
+    errors: list[str] = []
+    found = False
     for number, line in enumerate(lines, 1):
         match = TAGS_RE.match(line)
-        if match:
-            tags_found = True
-            if not re.fullmatch(r"\[\s*['\"]npm-v\*['\"]\s*\]", match.group(1).strip()):
-                errors.append(f"{name}:{number}: tag pattern must be npm-v* (found {match.group(1).strip()})")
-    if not tags_found:
+        if not match:
+            continue
+        found = True
+        pattern = match.group(1).strip()
+        if not TAG_PATTERN_RE.fullmatch(pattern):
+            errors.append(f"{name}:{number}: tag pattern must be npm-v* (found {pattern})")
+    if not found:
         errors.append(f"{name}:1: no tags trigger; the tag pattern must be npm-v*")
+    return errors
 
-    if not any(TAG_CHECK_RE.search(line) for line in lines) or "wasm/js/package.json" not in text:
-        errors.append(
-            f"{name}:1: tag/version check missing: the tag must equal npm-v plus the "
-            f"version of wasm/js/package.json")
 
+def check_version_step(name: str, lines: list[str]) -> list[str]:
+    """Rule 3: the tag must be checked against wasm/js/package.json."""
+    text = "\n".join(lines)
+    if any(TAG_CHECK_RE.search(line) for line in lines) and "wasm/js/package.json" in text:
+        return []
+    message = ("tag/version check missing: the tag must equal npm-v plus the "
+               "version of wasm/js/package.json")
+    return [f"{name}:1: {message}"]
+
+
+def check_pins(name: str, lines: list[str]) -> list[str]:
+    """Rule 4: every action must be pinned by a 40-character sha."""
+    errors: list[str] = []
     for number, line in enumerate(lines, 1):
         match = USES_RE.match(line)
-        if match and not re.match(r"^[A-Za-z0-9_.-]+/[A-Za-z0-9_./-]+@[0-9a-f]{40}$", match.group(1)):
+        if match and not PINNED_RE.match(match.group(1)):
             errors.append(
                 f"{name}:{number}: action {match.group(1)} must be pinned by a 40-character sha")
     return errors
+
+
+def check_text(name: str, text: str) -> list[str]:
+    """Return one 'name:line: rule' error per broken rule in a workflow text."""
+    lines = text.splitlines()
+    return (check_publish_steps(name, split_jobs(lines))
+            + check_tags(name, lines)
+            + check_version_step(name, lines)
+            + check_pins(name, lines))
 
 
 GOOD = """\
@@ -173,6 +204,7 @@ def self_test() -> int:
 
 
 def main(argv: list[str]) -> int:
+    """Check the named workflow file (default: npm.yml), or run the self-test."""
     if argv == ["--self-test"]:
         return self_test()
     path = Path(argv[0]) if argv else DEFAULT_FILE
