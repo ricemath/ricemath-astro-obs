@@ -1,0 +1,2 @@
+- Plan: find wheel-name fullmatch check, accept dotted compound platform tags and version from metadata, add tests, run gate.
+- Test file already has compound-tag + metadata-version check (commit 43dc00d5). Running pytest, actionlint, gate.
