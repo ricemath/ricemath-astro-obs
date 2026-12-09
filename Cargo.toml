@@ -8,7 +8,7 @@ license = "MIT OR Apache-2.0"
 readme = "README.md"
 keywords = ["astronomy", "airmass", "photometry", "magnitude", "no-std"]
 categories = ["science", "mathematics", "no-std"]
-repository = "https://github.com/ricemath/ricemath-astro-obs-rust"
+repository = "https://github.com/ricemath/ricemath-astro-obs"
 # Files of the crates.io package. The paths after "/Cargo.toml" are read by tests under tests/
 # (docs/release-checklist-0.1.md, section "crates.io package", names the test of each).
 include = [
