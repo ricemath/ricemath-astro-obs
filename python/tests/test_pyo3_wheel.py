@@ -43,18 +43,14 @@ def test_installed_wheel_uses_the_pyo3_module() -> None:
     assert pyrmathastroobs.__version__ == "0.1.1"
 
 
-def package_version() -> str:
-    """Return the package version, read from python/pyproject.toml (not a literal)."""
-    with (ROOT / "python/pyproject.toml").open("rb") as handle:
-        return str(tomllib.load(handle)["project"]["version"])
-
-
-def wheel_name_ok(name: str, version: str) -> bool:
+def wheel_name_ok(name: str) -> bool:
     """Return True when name is pyrmathastroobs-<version>-cp311-abi3-<platform tag>.whl.
 
-    A platform tag may be compound (dot-separated, as manylinux wheels use:
-    manylinux2014_x86_64.manylinux_2_17_x86_64).
+    The version is read from python/pyproject.toml (not a literal). A platform tag may be
+    compound (dot-separated, as manylinux wheels use: manylinux2014_x86_64.manylinux_2_17_x86_64).
     """
+    with (ROOT / "python/pyproject.toml").open("rb") as handle:
+        version = str(tomllib.load(handle)["project"]["version"])
     tag = r"[A-Za-z0-9_]+(\.[A-Za-z0-9_]+)*"
     pattern = rf"pyrmathastroobs-{re.escape(version)}-cp311-abi3-{tag}\.whl"
     return re.fullmatch(pattern, name) is not None
@@ -62,7 +58,7 @@ def wheel_name_ok(name: str, version: str) -> bool:
 
 def test_wheel_name_check_accepts_compound_and_plain_platform_tags() -> None:
     """Scenario: wheel name check accepts compound platform tags and the metadata version."""
-    version = package_version()
+    version = str(tomllib.loads((ROOT / "python/pyproject.toml").read_text(encoding="utf-8"))["project"]["version"])
     good = [
         f"pyrmathastroobs-{version}-cp311-abi3-manylinux2014_x86_64.manylinux_2_17_x86_64.whl",
         f"pyrmathastroobs-{version}-cp311-abi3-macosx_11_0_arm64.whl",
