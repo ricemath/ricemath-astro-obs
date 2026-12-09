@@ -65,12 +65,12 @@ def test_wheel_name_check_accepts_compound_and_plain_platform_tags() -> None:
         f"pyrmathastroobs-{version}-cp311-abi3-win_amd64.whl",
     ]
     for name in good:
-        assert wheel_name_ok(name, version), name
+        assert wheel_name_ok(name), name
 
 
 def test_wheel_name_check_rejects_wrong_names() -> None:
     """Scenario: wheel name check fails a wrong name."""
-    version = package_version()
+    version = str(tomllib.loads((ROOT / "python/pyproject.toml").read_text(encoding="utf-8"))["project"]["version"])
     bad = [
         "pyrmathastroobs-0.0.0-cp311-abi3-win_amd64.whl",
         f"pyrmathastroobs-{version}-cp312-cp312-win_amd64.whl",
@@ -79,14 +79,14 @@ def test_wheel_name_check_rejects_wrong_names() -> None:
         f"pyrmathastroobs-{version}-cp311-abi3-bad tag.whl",
     ]
     for name in bad:
-        assert not wheel_name_ok(name, version), name
+        assert not wheel_name_ok(name), name
 
 
 @needs_wheel
 def test_wheel_holds_the_pyo3_module_and_the_ctypes_layer() -> None:
     """Scenario: wheel holds the pyo3 module and the ctypes layer."""
     name = Path(WHEEL).name
-    assert wheel_name_ok(name, package_version()), name
+    assert wheel_name_ok(name), name
     members = set(zipfile.ZipFile(WHEEL).namelist())
     assert members & {"pyrmathastroobs/_native_pyo3.abi3.so", "pyrmathastroobs/_native_pyo3.pyd"}
     ctypes_layer = {"_native.py", "_functions.py", "_errors.py", "_types.py", "__init__.py"}
