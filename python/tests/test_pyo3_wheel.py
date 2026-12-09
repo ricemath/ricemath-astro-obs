@@ -56,9 +56,15 @@ def wheel_name_ok(name: str) -> bool:
     return re.fullmatch(pattern, name) is not None
 
 
+def _project_version() -> str:
+    """Return the project version from python/pyproject.toml."""
+    text = (ROOT / "python/pyproject.toml").read_text(encoding="utf-8")
+    return str(tomllib.loads(text)["project"]["version"])
+
+
 def test_wheel_name_check_accepts_compound_and_plain_platform_tags() -> None:
     """Scenario: wheel name check accepts compound platform tags and the metadata version."""
-    version = str(tomllib.loads((ROOT / "python/pyproject.toml").read_text(encoding="utf-8"))["project"]["version"])
+    version = _project_version()
     good = [
         f"pyrmathastroobs-{version}-cp311-abi3-manylinux2014_x86_64.manylinux_2_17_x86_64.whl",
         f"pyrmathastroobs-{version}-cp311-abi3-macosx_11_0_arm64.whl",
@@ -70,7 +76,7 @@ def test_wheel_name_check_accepts_compound_and_plain_platform_tags() -> None:
 
 def test_wheel_name_check_rejects_wrong_names() -> None:
     """Scenario: wheel name check fails a wrong name."""
-    version = str(tomllib.loads((ROOT / "python/pyproject.toml").read_text(encoding="utf-8"))["project"]["version"])
+    version = _project_version()
     bad = [
         "pyrmathastroobs-0.0.0-cp311-abi3-win_amd64.whl",
         f"pyrmathastroobs-{version}-cp312-cp312-win_amd64.whl",
