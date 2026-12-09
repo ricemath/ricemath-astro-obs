@@ -7,3 +7,4 @@
 - 2026-12-09T00:58:41Z launcher: no commit for 60 s; 301 s elapsed. Files changed so far: docs/mutants/7-chapman.md, docs/worker-notes/demand-8feb1371f5db4146bdf2be1d228dc43a.md.
 - 2026-12-09T00:59:42Z launcher: no commit for 60 s; 361 s elapsed. Files changed so far: docs/mutants/7-chapman.md, docs/worker-notes/demand-8feb1371f5db4146bdf2be1d228dc43a.md.
 - 2026-12-09T01:00:42Z launcher: no commit for 60 s; 422 s elapsed. Files changed so far: docs/mutants/7-chapman.md, docs/worker-notes/demand-8feb1371f5db4146bdf2be1d228dc43a.md.
+- Done: mutant is equivalent (docs/mutants/7-chapman.md); hand mutation passed cargo test and was undone; cargo mutants needed approval and was not run; tools/gate.sh ended GATE GREEN; src and tests equal the base.
