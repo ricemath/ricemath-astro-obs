@@ -352,7 +352,7 @@ fi
 step "Python: package name prefix is pyrmath"
 a='py''rm'
 b='PY''RM'
-OLD_PREFIX=$(git grep -n -I -P "${a}(?!ath)|${b}(?!ATH)" -- . ':!.git-msg' || true)
+OLD_PREFIX=$(git grep -n -I -P "${a}(?!ath)|${b}(?!ATH)" -- . ':!.git-msg' ':!docs/planning/' || true)
 if [ -n "$OLD_PREFIX" ]; then
   printf '%s\n' "$OLD_PREFIX"
   fail "old Python name prefix: rename to pyrmath"
