@@ -26,6 +26,12 @@ ricemath-astro-obs = "0.1"
 
 For `no_std`, set `default-features = false` on the dependency.
 
+For JavaScript (Node 22 or later), install the npm package. See [docs/wasm.md](docs/wasm.md).
+
+```sh
+npm install @ricemath/astro-obs
+```
+
 ## Example
 
 This example calculates airmass and the observed magnitude with Bouguer's law:
@@ -152,7 +158,7 @@ The repository of this crate also contains a binding over the C library for C: t
 
 ### WebAssembly and JavaScript
 
-The repository of this crate also contains a binding over the C library for WebAssembly: the C ABI built as a module with no imports, with a small JavaScript wrapper for Node 22 and browsers. Status: complete, not yet published. See [docs/wasm.md](docs/wasm.md).
+The repository of this crate also contains a binding over the C library for WebAssembly: the C ABI built as a module with no imports, with a small JavaScript wrapper for Node 22 and browsers. Install it with `npm install @ricemath/astro-obs`. See [docs/wasm.md](docs/wasm.md).
 
 ### Go
 

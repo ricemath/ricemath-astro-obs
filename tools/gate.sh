@@ -449,6 +449,7 @@ cp target/wasm32-unknown-unknown/release/ricemath_astro_obs_wasm.wasm target/was
 node wasm/tests/check-types.mjs target/wasm/ricemath_astro_obs_wasm.wasm
 cargo run --offline --locked $J --quiet -p ricemath-astro-obs-wasm --example fixture_results > target/wasm/fixture_results.tsv
 node wasm/tests/replay.mjs target/wasm/ricemath_astro_obs_wasm.wasm target/wasm/fixture_results.tsv
+node --test wasm/tests/readme.mjs
 
 step "WebAssembly: example of docs/wasm.md, output as in the document"
 awk '
