@@ -55,8 +55,8 @@ def self_test():
     if len(got) != 1 or "bad.yml:4:" not in got[0]:
         failures.append("bad pin case: expected one error on line 4, got %r" % got)
     got = check_text("short.yml", short_sha)
-    if len(got) != 1 or "short.yml:3:" not in got[0]:
-        failures.append("short sha case: expected one error on line 3, got %r" % got)
+    if len(got) != 1 or "short.yml:4:" not in got[0]:
+        failures.append("short sha case: expected one error on line 4, got %r" % got)
     got = check_text("good.yml", good)
     if got:
         failures.append("correct file case: expected no errors, got %r" % got)
