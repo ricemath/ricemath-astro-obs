@@ -1,0 +1,2 @@
+- Plan: fix .github/workflows/npm.yml (tag/dispatch split, environment npm, pinned actions), add tools/check_npm_workflow.py with --self-test, wire into tools/gate.sh.
+- Started: reading workflow, gate.sh, pypi workflow for pins.
