@@ -177,7 +177,7 @@ fn integrand<T: Float>(u: T, ray: &Ray<T>) -> T {
     let half_pi = T::FRAC_PI_2;
     let sinh_u = u.sinh();
     let cosh_u = u.cosh();
-    if !(sinh_u.is_finite() && cosh_u.is_finite()) {
+    if !(sinh_u.is_finite() || cosh_u.is_finite()) {
         return T::ZERO;
     }
     // `s > T::MAX` only after `exp(-h)` has underflowed for every allowed `r` (`r <= MAX/4`).
