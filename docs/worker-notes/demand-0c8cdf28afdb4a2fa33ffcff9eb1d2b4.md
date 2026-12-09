@@ -1,2 +1,3 @@
 - Plan: fix .github/workflows/npm.yml (tag/dispatch split, environment npm, pinned actions), add tools/check_npm_workflow.py with --self-test, wire into tools/gate.sh.
 - Started: reading workflow, gate.sh, pypi workflow for pins.
+- Gate: lint v1 ruff flags new checker (C901 D103 E501 FURB167 PLR0912); splitting functions and fixing; baseline must not change.
