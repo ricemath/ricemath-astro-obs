@@ -96,6 +96,51 @@ test("package.json: public, version of Cargo.toml, files list", () => {
   }
 });
 
+const OLD_REPO = "ricemath-astro-obs-rust";
+
+/**
+ * Returns the list of failed checks of the repository fields. Each entry names the field.
+ * @param {any} pkgJson parsed wasm/js/package.json
+ * @param {string} cargoText text of the root Cargo.toml
+ * @returns {string[]}
+ */
+const repositoryErrors = (pkgJson, cargoText) => {
+  const errors = [];
+  const repo = /^repository = "([^"]+)"/m.exec(cargoText)?.[1] ?? "";
+  const version = /^version = "([^"]+)"/m.exec(cargoText)?.[1];
+  const url = pkgJson?.repository?.url;
+  if (url !== `git+${repo}.git`) errors.push(`repository.url must be "git+${repo}.git", got "${url}"`);
+  if (typeof url === "string" && url.includes(OLD_REPO)) errors.push("repository.url names ricemath-astro-obs-rust");
+  if (pkgJson?.repository?.directory !== "wasm/js") errors.push('repository.directory must be "wasm/js"');
+  if (!String(pkgJson?.homepage ?? "").startsWith(repo)) errors.push(`homepage must start with "${repo}"`);
+  if (!String(pkgJson?.bugs?.url ?? "").startsWith(repo)) errors.push(`bugs.url must start with "${repo}"`);
+  if (!Array.isArray(pkgJson?.keywords) || pkgJson.keywords.length === 0) errors.push("keywords must be a non-empty list");
+  if (pkgJson?.version !== version) errors.push(`version must equal the Cargo.toml version "${version}"`);
+  return errors;
+};
+
+test("package.json: repository, homepage, bugs, keywords and version match Cargo.toml", () => {
+  const cargo = readFileSync(join(root, "Cargo.toml"), "utf8");
+  assert.deepEqual(repositoryErrors(manifest, cargo), []);
+  assert.equal(manifest.repository.url, "git+https://github.com/ricemath/ricemath-astro-obs.git");
+  assert.equal(manifest.repository.directory, "wasm/js");
+});
+
+test("the repository check fails and names repository.url for an old URL", () => {
+  const cargo = readFileSync(join(root, "Cargo.toml"), "utf8");
+  const old = structuredClone(manifest);
+  old.repository.url = `git+https://github.com/ricemath/${OLD_REPO}.git`;
+  const errors = repositoryErrors(old, cargo);
+  assert.ok(errors.some((e) => e.startsWith("repository.url")), errors.join("; "));
+});
+
+test("the tarball contains no file that names the old repository", () => {
+  const offenders = packed
+    .map((f) => f.path)
+    .filter((p) => readFileSync(join(app, "node_modules/@ricemath/astro-obs", p)).includes(OLD_REPO));
+  assert.deepEqual(offenders, [], `files name ${OLD_REPO}`);
+});
+
 test("the tarball lists the .wasm file and no file outside the files list", () => {
   const paths = packed.map((f) => f.path).sort();
   assert.ok(paths.includes("astro-obs.wasm"));
