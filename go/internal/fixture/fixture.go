@@ -3,6 +3,7 @@ package fixture
 
 import (
 	"bufio"
+	"bytes"
 	"fmt"
 	"os"
 	"path/filepath"
@@ -36,6 +37,11 @@ func Read(path string) (*Table, error) {
 		return nil, fmt.Errorf("close fixture: %w", closeErr)
 	}
 	return table, nil
+}
+
+// Parse reads a table from memory with the same rules as Read.
+func Parse(data []byte) (*Table, error) {
+	return readTable(bufio.NewScanner(bytes.NewReader(data)))
 }
 
 func readTable(scanner *bufio.Scanner) (*Table, error) {
