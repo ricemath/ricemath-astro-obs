@@ -1,6 +1,6 @@
 # Pure Go library
 
-`go/` provides package `astroobs`, a pure Go port of all 53 public Rust functions using only the standard library. It is not published.
+`go/` provides package `astroobs`, a pure Go port of all 53 public Rust functions using only the standard library.
 
 ## Status
 
@@ -18,19 +18,13 @@
 
 ## Use
 
-Use Go 1.24 or newer. The module path is `ricemath.com/astro-obs`, package `astroobs`. Until publication, clone this repository and add a local replacement to your application's `go.mod`:
+Use Go 1.24 or newer. The module path is `ricemath.com/astro-obs`, package `astroobs`. Install it from the module proxy:
 
-```go
-module example.org/observing
-
-go 1.24
-
-require ricemath.com/astro-obs v0.0.0
-
-replace ricemath.com/astro-obs => /path/to/ricemath-astro-obs-rust/go
+```sh
+go get ricemath.com/astro-obs@latest
 ```
 
-Replace `/path/to/ricemath-astro-obs-rust` with your clone's absolute path. Import `"ricemath.com/astro-obs"` in your source. No Rust toolchain or C compiler is needed by the library; the race detector needs a C compiler.
+Import `"ricemath.com/astro-obs"` in your source. See [go/README.md](../go/README.md) for a short guide. No Rust toolchain or C compiler is needed by the library; the race detector needs a C compiler.
 
 ## API
 
