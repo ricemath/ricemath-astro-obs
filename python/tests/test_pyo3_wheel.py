@@ -8,6 +8,7 @@ virtual environment of the installed wheel, with RICEMATH_ASTRO_OBS_WHEEL set to
 import os
 import re
 import sys
+import tomllib
 import zipfile
 from pathlib import Path
 
@@ -42,11 +43,56 @@ def test_installed_wheel_uses_the_pyo3_module() -> None:
     assert pyrmathastroobs.__version__ == "0.1.1"
 
 
+def wheel_name_ok(name: str) -> bool:
+    """Return True when name is pyrmathastroobs-<version>-cp311-abi3-<platform tag>.whl.
+
+    The version is read from python/pyproject.toml (not a literal). A platform tag may be
+    compound (dot-separated, as manylinux wheels use: manylinux2014_x86_64.manylinux_2_17_x86_64).
+    """
+    with (ROOT / "python/pyproject.toml").open("rb") as handle:
+        version = str(tomllib.load(handle)["project"]["version"])
+    tag = r"[A-Za-z0-9_]+(\.[A-Za-z0-9_]+)*"
+    pattern = rf"pyrmathastroobs-{re.escape(version)}-cp311-abi3-{tag}\.whl"
+    return re.fullmatch(pattern, name) is not None
+
+
+def _project_version() -> str:
+    """Return the project version from python/pyproject.toml."""
+    text = (ROOT / "python/pyproject.toml").read_text(encoding="utf-8")
+    return str(tomllib.loads(text)["project"]["version"])
+
+
+def test_wheel_name_check_accepts_compound_and_plain_platform_tags() -> None:
+    """Scenario: wheel name check accepts compound platform tags and the metadata version."""
+    version = _project_version()
+    good = [
+        f"pyrmathastroobs-{version}-cp311-abi3-manylinux2014_x86_64.manylinux_2_17_x86_64.whl",
+        f"pyrmathastroobs-{version}-cp311-abi3-macosx_11_0_arm64.whl",
+        f"pyrmathastroobs-{version}-cp311-abi3-win_amd64.whl",
+    ]
+    for name in good:
+        assert wheel_name_ok(name), name
+
+
+def test_wheel_name_check_rejects_wrong_names() -> None:
+    """Scenario: wheel name check fails a wrong name."""
+    version = _project_version()
+    bad = [
+        "pyrmathastroobs-0.0.0-cp311-abi3-win_amd64.whl",
+        f"pyrmathastroobs-{version}-cp312-cp312-win_amd64.whl",
+        f"pyrmathastroobs-{version}-cp311-abi3-manylinux_2_17_x86_64.whl.zip",
+        f"otherpkg-{version}-cp311-abi3-win_amd64.whl",
+        f"pyrmathastroobs-{version}-cp311-abi3-bad tag.whl",
+    ]
+    for name in bad:
+        assert not wheel_name_ok(name), name
+
+
 @needs_wheel
 def test_wheel_holds_the_pyo3_module_and_the_ctypes_layer() -> None:
     """Scenario: wheel holds the pyo3 module and the ctypes layer."""
     name = Path(WHEEL).name
-    assert re.fullmatch(r"pyrmathastroobs-0\.1\.1-cp311-abi3-\w+\.whl", name), name
+    assert wheel_name_ok(name), name
     members = set(zipfile.ZipFile(WHEEL).namelist())
     assert members & {"pyrmathastroobs/_native_pyo3.abi3.so", "pyrmathastroobs/_native_pyo3.pyd"}
     ctypes_layer = {"_native.py", "_functions.py", "_errors.py", "_types.py", "__init__.py"}

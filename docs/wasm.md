@@ -1,5 +1,14 @@
 # WebAssembly module
 
+## Install from npm
+
+```sh
+npm install @ricemath/astro-obs
+```
+
+Use Node 22 or later. The npm page is <https://www.npmjs.com/package/@ricemath/astro-obs>.
+The package holds the module and the JavaScript wrapper. To build the module from source, read the text below.
+
 The `ricemath-astro-obs-wasm` crate exposes a plain C ABI without imports or bindings dependencies.
 Build it with:
 
@@ -100,7 +109,7 @@ Part 3 (the JavaScript wrapper and its types) status: `done`.
 
 The files `wasm/js/astro-obs.js` (ES module for Node 22 and browsers, JSDoc types),
 `wasm/js/astro-obs.d.ts` (declarations written by hand) and `wasm/js/package.json`
-(`@ricemath/astro-obs`, private) give named functions and result objects. The wrapper has no
+(`@ricemath/astro-obs`) give named functions and result objects. The wrapper has no
 import, no network and no table of function numbers: it finds a number by its name in
 `functionNames`, and it computes nothing.
 

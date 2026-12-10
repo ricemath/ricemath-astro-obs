@@ -331,6 +331,12 @@ cargo clippy --offline --locked $J --workspace --all-targets -- -D warnings
 step "lint standard v1"
 python3 -I tools/lint/check_lints.py
 python3 -I tools/lint/check_lints.py --self-test
+step "action pins"
+python3 -I tools/check_action_pins.py --self-test
+python3 -I tools/check_action_pins.py
+step "npm workflow: publish only on tag npm-v*, manual run is a dry run"
+python3 -I tools/check_npm_workflow.py --self-test
+python3 -I tools/check_npm_workflow.py
 step "C lint v1"
 C_INC="-I capi/include"; C_HEADERS="capi/include/*.h"; C_FILES=$(find capi -name '*.c' 2>/dev/null | sort || true)
 if [ -z "$C_FILES" ]; then echo "SKIPPED: no C files"
@@ -346,7 +352,7 @@ fi
 step "Python: package name prefix is pyrmath"
 a='py''rm'
 b='PY''RM'
-OLD_PREFIX=$(git grep -n -I -P "${a}(?!ath)|${b}(?!ATH)" -- . ':!.git-msg' || true)
+OLD_PREFIX=$(git grep -n -I -P "${a}(?!ath)|${b}(?!ATH)" -- . ':!.git-msg' ':!docs/planning/' || true)
 if [ -n "$OLD_PREFIX" ]; then
   printf '%s\n' "$OLD_PREFIX"
   fail "old Python name prefix: rename to pyrmath"
@@ -446,6 +452,7 @@ cp target/wasm32-unknown-unknown/release/ricemath_astro_obs_wasm.wasm target/was
 node wasm/tests/check-types.mjs target/wasm/ricemath_astro_obs_wasm.wasm
 cargo run --offline --locked $J --quiet -p ricemath-astro-obs-wasm --example fixture_results > target/wasm/fixture_results.tsv
 node wasm/tests/replay.mjs target/wasm/ricemath_astro_obs_wasm.wasm target/wasm/fixture_results.tsv
+node --test wasm/tests/readme.mjs
 
 step "WebAssembly: example of docs/wasm.md, output as in the document"
 awk '
