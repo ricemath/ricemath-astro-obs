@@ -4,6 +4,7 @@ import (
 	"go/doc"
 	"go/parser"
 	"go/token"
+	"io/fs"
 	"os"
 	"regexp"
 	"strings"
@@ -13,7 +14,7 @@ import (
 func readGoDocFile(t *testing.T, path string) string {
 	t.Helper()
 	if local, ok := strings.CutPrefix(path, "go/"); ok {
-		data, err := os.ReadFile(local)
+		data, err := fs.ReadFile(os.DirFS("."), local)
 		if err != nil {
 			t.Fatal(err)
 		}
