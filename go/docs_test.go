@@ -4,7 +4,7 @@ import (
 	"go/doc"
 	"go/parser"
 	"go/token"
-	"io"
+	"io/fs"
 	"os"
 	"regexp"
 	"strings"
@@ -13,20 +13,14 @@ import (
 
 func readGoDocFile(t *testing.T, path string) string {
 	t.Helper()
-	file, err := os.OpenInRoot("..", path)
-	if err != nil {
-		t.Fatal(err)
-	}
-	defer func() {
-		if closeErr := file.Close(); closeErr != nil {
-			t.Errorf("close Go documentation file: %v", closeErr)
+	if local, ok := strings.CutPrefix(path, "go/"); ok {
+		data, err := fs.ReadFile(os.DirFS("."), local)
+		if err != nil {
+			t.Fatal(err)
 		}
-	}()
-	data, err := io.ReadAll(file)
-	if err != nil {
-		t.Fatal(err)
+		return string(data)
 	}
-	return string(data)
+	return string(repoFile(t, path))
 }
 
 func TestDocsGoHoldsTheExample(t *testing.T) {
@@ -86,7 +80,7 @@ func assertDocOutput(t *testing.T, document, marker, output, expected string) {
 		got, restGot, moreGot := strings.Cut(output, "\n")
 		want, restWant, moreWant := strings.Cut(expected, "\n")
 		if got != want || moreGot != moreWant {
-			t.Fatalf("../docs/go.md:%d: output line: got %q, want %q", line, got, want)
+			t.Fatalf("docs/go.md:%d: output line: got %q, want %q", line, got, want)
 		}
 		output, expected = restGot, restWant
 		line++

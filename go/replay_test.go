@@ -7,7 +7,7 @@ import (
 	"strconv"
 	"strings"
 
-	"github.com/ricemath/ricemath-astro-obs-rust/go/internal/fixture"
+	"ricemath.com/astro-obs/internal/fixture"
 )
 
 type replayReport struct {
@@ -21,7 +21,7 @@ func replay[T Float](function string, f func(string, string, []T) (T, error)) (r
 	if is32[T]() {
 		name, bits = "values_f32.tsv", 32
 	}
-	table, err := fixture.Read("../tests/fixtures/" + name)
+	table, err := fixture.Read("testdata/fixtures/" + name)
 	report := replayReport{}
 	if err != nil {
 		return report, err
