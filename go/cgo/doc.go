@@ -10,4 +10,9 @@
 // RefractionShellFromApparent, RefractionShellFromTrue, SignalToNoiseCcd.
 // ExposureTimeCcd, LimitingSourceRateCcd.
 // With cgo disabled this package contains documentation only.
+//
+// This package is for tests in a clone of the repository. The Go files need the build tag ricemath_capi.
+// Build the C library first: run cargo build --release for the capi crate, as tools/gate.sh does.
+// Then run go test -tags ricemath_capi ./cgo/... in the folder go/.
+// It does not work from the module cache.
 package astroobscgo
