@@ -2,6 +2,7 @@ package astroobs
 
 import (
 	"bytes"
+	"io/fs"
 	"os"
 	"testing"
 )
@@ -11,7 +12,7 @@ var licenceNames = []string{"LICENSE-MIT", "LICENSE-APACHE", "NOTICE"}
 // TestLicenceFilesPresent checks that each licence file is in the module folder and is not empty.
 func TestLicenceFilesPresent(t *testing.T) {
 	for _, name := range licenceNames {
-		data, err := os.ReadFile(name)
+		data, err := fs.ReadFile(os.DirFS("."), name)
 		if err != nil {
 			t.Errorf("%s: %v", name, err)
 			continue
@@ -26,7 +27,7 @@ func TestLicenceFilesPresent(t *testing.T) {
 func TestLicenceFilesEqualRoot(t *testing.T) {
 	for _, name := range licenceNames {
 		want := repoFile(t, name)
-		got, err := os.ReadFile(name)
+		got, err := fs.ReadFile(os.DirFS("."), name)
 		if err != nil {
 			t.Errorf("%s: %v", name, err)
 			continue
