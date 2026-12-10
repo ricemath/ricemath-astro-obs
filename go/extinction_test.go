@@ -7,7 +7,7 @@ import (
 	"strconv"
 	"testing"
 
-	"github.com/ricemath/ricemath-astro-obs-rust/go/internal/fixture"
+	"ricemath.com/astro-obs/internal/fixture"
 )
 
 func TestObservedMagnitudeExtinctionReplay(t *testing.T) {

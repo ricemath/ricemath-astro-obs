@@ -12,7 +12,7 @@ import "C"
 import (
 	"fmt"
 
-	astroobs "github.com/ricemath/ricemath-astro-obs-rust/go"
+	astroobs "ricemath.com/astro-obs"
 )
 
 // result owns output and detail storage for one C call.

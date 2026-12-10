@@ -7,7 +7,7 @@ import (
 	"strconv"
 	"strings"
 
-	"github.com/ricemath/ricemath-astro-obs-rust/go/internal/fixture"
+	"ricemath.com/astro-obs/internal/fixture"
 )
 
 type replayReport struct {

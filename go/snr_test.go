@@ -11,7 +11,7 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/ricemath/ricemath-astro-obs-rust/go/internal/fixture"
+	"ricemath.com/astro-obs/internal/fixture"
 )
 
 func snrCalls[T Float]() map[string]func([]T) (T, error) {

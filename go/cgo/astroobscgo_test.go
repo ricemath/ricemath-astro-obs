@@ -11,8 +11,8 @@ import (
 	"sync"
 	"testing"
 
-	astroobs "github.com/ricemath/ricemath-astro-obs-rust/go"
-	"github.com/ricemath/ricemath-astro-obs-rust/go/internal/fixture"
+	astroobs "ricemath.com/astro-obs"
+	"ricemath.com/astro-obs/internal/fixture"
 )
 
 var agreementFunctions = []struct {

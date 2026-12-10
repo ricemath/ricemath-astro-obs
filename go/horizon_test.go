@@ -6,7 +6,7 @@ import (
 	"strconv"
 	"testing"
 
-	"github.com/ricemath/ricemath-astro-obs-rust/go/internal/fixture"
+	"ricemath.com/astro-obs/internal/fixture"
 )
 
 func TestHourAngleAtZenithDistanceParallacticAngleReplay(t *testing.T) {

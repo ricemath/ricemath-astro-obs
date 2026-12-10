@@ -18,19 +18,19 @@
 
 ## Use
 
-Use Go 1.24 or newer. The module path is `github.com/ricemath/ricemath-astro-obs-rust/go`, package `astroobs`. Until publication, clone this repository and add a local replacement to your application's `go.mod`:
+Use Go 1.24 or newer. The module path is `ricemath.com/astro-obs`, package `astroobs`. Until publication, clone this repository and add a local replacement to your application's `go.mod`:
 
 ```go
 module example.org/observing
 
 go 1.24
 
-require github.com/ricemath/ricemath-astro-obs-rust/go v0.0.0
+require ricemath.com/astro-obs v0.0.0
 
-replace github.com/ricemath/ricemath-astro-obs-rust/go => /path/to/ricemath-astro-obs-rust/go
+replace ricemath.com/astro-obs => /path/to/ricemath-astro-obs-rust/go
 ```
 
-Replace `/path/to/ricemath-astro-obs-rust` with your clone's absolute path. Import `"github.com/ricemath/ricemath-astro-obs-rust/go"` in your source. No Rust toolchain or C compiler is needed by the library; the race detector needs a C compiler.
+Replace `/path/to/ricemath-astro-obs-rust` with your clone's absolute path. Import `"ricemath.com/astro-obs"` in your source. No Rust toolchain or C compiler is needed by the library; the race detector needs a C compiler.
 
 ## API
 
@@ -162,7 +162,7 @@ The gate rejects `require` in `go/go.mod` and any `go/go.sum`. Missing optional 
 
 The five examples in [go/example_test.go](../go/example_test.go) use each function's first successful fixture row; `Example_errors` uses the first `airmass_plane_parallel` error row. `go test` checks their `Output` blocks. Values print with 10 significant digits (`%.10g`).
 
-For these snippets, import `fmt`, `errors` and `github.com/ricemath/ricemath-astro-obs-rust/go` as `astroobs`; run each inside a function. First, `ExampleAirmassPlaneParallel`:
+For these snippets, import `fmt`, `errors` and `ricemath.com/astro-obs` as `astroobs`; run each inside a function. First, `ExampleAirmassPlaneParallel`:
 
 ```go
 airmass, err := astroobs.AirmassPlaneParallel(0.0)
@@ -198,7 +198,7 @@ error: invalid input zenith: must be finite, at least 0 and less than pi/2
 
 ## cgo package
 
-Import `github.com/ricemath/ricemath-astro-obs-rust/go/cgo` as `astroobscgo` for the Rust results through the C library. Build the static library from the repository root before building or testing this package:
+Import `ricemath.com/astro-obs/cgo` as `astroobscgo` for the Rust results through the C library. Build the static library from the repository root before building or testing this package:
 
 ```sh
 cargo build --release -p ricemath-astro-obs-capi

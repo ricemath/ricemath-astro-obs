@@ -6,8 +6,8 @@ import (
 	"math"
 	"testing"
 
-	astroobs "github.com/ricemath/ricemath-astro-obs-rust/go"
-	"github.com/ricemath/ricemath-astro-obs-rust/go/internal/fixture"
+	astroobs "ricemath.com/astro-obs"
+	"ricemath.com/astro-obs/internal/fixture"
 )
 
 // laterGoFunctions are the 14 functions that the pure Go package has and the cgo package does
