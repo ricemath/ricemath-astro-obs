@@ -5,8 +5,6 @@ import (
 	"os"
 	"path/filepath"
 	"testing"
-
-	"ricemath.com/astro-obs/internal/fixture"
 )
 
 // repoRoot returns the folder that holds the module folder, or "" when the module is not in a clone.
@@ -63,14 +61,4 @@ func repoDir(t *testing.T, rel string) fs.FS {
 	}
 	repoMissing(t, rel)
 	return nil
-}
-
-// repoTable reads a fixture table by its path from the repository root.
-func repoTable(t *testing.T, rel string) *fixture.Table {
-	t.Helper()
-	table, err := fixture.Parse(repoFile(t, rel))
-	if err != nil {
-		t.Fatal(err)
-	}
-	return table
 }

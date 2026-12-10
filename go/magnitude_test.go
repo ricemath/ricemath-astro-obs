@@ -50,7 +50,7 @@ func TestApparentMagnitudeMagnitudeTotalReplay(t *testing.T) {
 
 func magnitudeExtensionReplay[T Float](t *testing.T, name string) {
 	t.Helper()
-	table, err := fixture.Read("../tests/data/" + name)
+	table, err := fixture.Parse(repoFile(t, "tests/data/"+name))
 	if err != nil {
 		t.Fatal(err)
 	}

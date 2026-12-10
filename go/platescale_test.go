@@ -95,7 +95,7 @@ func opticsReplay[T Float](t *testing.T) {
 	if is32[T]() {
 		name = "shellrefraction_f32.tsv"
 	}
-	table, err := fixture.Read("../tests/data/" + name)
+	table, err := fixture.Parse(repoFile(t, "tests/data/"+name))
 	if err != nil {
 		t.Fatal(err)
 	}

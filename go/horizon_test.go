@@ -43,7 +43,7 @@ func horizonRateReplay[T Float](t *testing.T) {
 	if is32[T]() {
 		file, bits = "horizonrate_f32.tsv", 32
 	}
-	table, err := fixture.Read("../tests/data/" + file)
+	table, err := fixture.Parse(repoFile(t, "tests/data/"+file))
 	if err != nil {
 		t.Fatal(err)
 	}

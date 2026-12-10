@@ -1,4 +1,4 @@
-//go:build cgo
+//go:build cgo && ricemath_capi
 
 package astroobscgo
 
@@ -134,7 +134,7 @@ func TestFixtureAgreement(t *testing.T) {
 		if bits == 32 {
 			file, eps = "values_f32.tsv", 0x1p-23
 		}
-		table, err := fixture.Read("../../tests/fixtures/" + file)
+		table, err := fixture.Read("../testdata/fixtures/" + file)
 		if err != nil {
 			t.Fatal(err)
 		}
@@ -221,7 +221,7 @@ func TestConcurrentCallDetails(t *testing.T) {
 
 func benchmarkFixture(b *testing.B, name string, f any) {
 	b.Helper()
-	table, err := fixture.Read("../../tests/fixtures/values.tsv")
+	table, err := fixture.Read("../testdata/fixtures/values.tsv")
 	if err != nil {
 		b.Fatal(err)
 	}
