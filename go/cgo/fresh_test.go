@@ -1,4 +1,4 @@
-//go:build cgo
+//go:build cgo && ricemath_capi
 
 package astroobscgo
 
@@ -6,8 +6,8 @@ import (
 	"math"
 	"testing"
 
-	astroobs "github.com/ricemath/ricemath-astro-obs-rust/go"
-	"github.com/ricemath/ricemath-astro-obs-rust/go/internal/fixture"
+	astroobs "ricemath.com/astro-obs"
+	"ricemath.com/astro-obs/internal/fixture"
 )
 
 // laterGoFunctions are the 14 functions that the pure Go package has and the cgo package does
@@ -68,7 +68,7 @@ func freshFloat(t *testing.T, field string) float64 {
 }
 
 func TestFreshOracleRows(t *testing.T) {
-	table, err := fixture.Read("../../tests/sverif/generated/fresh_points.tsv")
+	table, err := fixture.Parse(repoFile(t, "tests/sverif/generated/fresh_points.tsv"))
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -126,7 +126,7 @@ func TestFreshOracleRows(t *testing.T) {
 // Given a NaN first input to every cgo function, then alternating failure and success calls, the
 // error kind and first input name equal the pure Go ones and each success keeps its value.
 func TestFreshAlternatingErrors(t *testing.T) {
-	table, err := fixture.Read("../../tests/sverif/generated/fresh_points.tsv")
+	table, err := fixture.Parse(repoFile(t, "tests/sverif/generated/fresh_points.tsv"))
 	if err != nil {
 		t.Fatal(err)
 	}

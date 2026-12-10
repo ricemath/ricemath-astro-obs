@@ -4,7 +4,7 @@ import (
 	"errors"
 	"fmt"
 
-	astroobs "github.com/ricemath/ricemath-astro-obs-rust/go"
+	astroobs "ricemath.com/astro-obs"
 )
 
 func ExampleAirmassPlaneParallel() {

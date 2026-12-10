@@ -10,14 +10,11 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/ricemath/ricemath-astro-obs-rust/go/internal/fixture"
+	"ricemath.com/astro-obs/internal/fixture"
 )
 
 func TestVersion(t *testing.T) {
-	data, err := os.ReadFile("../Cargo.toml")
-	if err != nil {
-		t.Fatal(err)
-	}
+	data := repoFile(t, "Cargo.toml")
 	if !strings.Contains(string(data), "\nversion = \""+Version+"\"\n") {
 		t.Fatalf("Version %q differs from Cargo.toml", Version)
 	}
@@ -55,7 +52,7 @@ func TestErrors(t *testing.T) {
 func TestFixtureTables(t *testing.T) {
 	columns := strings.Split("function variant a1 a2 a3 a4 a5 a6 a7 a8 error o scale k x", " ")
 	for name, count := range map[string]int{"values.tsv": 1821, "values_f32.tsv": 1812} {
-		table, err := fixture.Read("../tests/fixtures/" + name)
+		table, err := fixture.Read("testdata/fixtures/" + name)
 		if err != nil {
 			t.Fatal(err)
 		}

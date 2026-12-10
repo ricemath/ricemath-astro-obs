@@ -3,15 +3,14 @@ package astroobs
 import (
 	"errors"
 	"fmt"
-	"io"
+	"io/fs"
 	"math"
-	"os"
 	"regexp"
 	"strconv"
 	"strings"
 	"testing"
 
-	"github.com/ricemath/ricemath-astro-obs-rust/go/internal/fixture"
+	"ricemath.com/astro-obs/internal/fixture"
 )
 
 func snrCalls[T Float]() map[string]func([]T) (T, error) {
@@ -57,7 +56,7 @@ func ccdReplay[T Float](t *testing.T) {
 	if is32[T]() {
 		file, bits = "ccdeq_f32.tsv", 32
 	}
-	table, err := fixture.Read("../tests/data/" + file)
+	table, err := fixture.Parse(repoFile(t, "tests/data/"+file))
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -274,16 +273,7 @@ func TestEveryRustFunctionHasAGoFunction(t *testing.T) {
 
 func readSnrRustModule(t *testing.T, module string) string {
 	t.Helper()
-	f, err := os.OpenInRoot("../src", module+".rs")
-	if err != nil {
-		t.Fatal(err)
-	}
-	defer func() {
-		if closeErr := f.Close(); closeErr != nil {
-			t.Errorf("close Rust module: %v", closeErr)
-		}
-	}()
-	data, err := io.ReadAll(f)
+	data, err := fs.ReadFile(repoDir(t, "src"), module+".rs")
 	if err != nil {
 		t.Fatal(err)
 	}

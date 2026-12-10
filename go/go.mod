@@ -1,3 +1,3 @@
-module github.com/ricemath/ricemath-astro-obs-rust/go
+module ricemath.com/astro-obs
 
 go 1.24
