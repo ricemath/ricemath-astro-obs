@@ -42,7 +42,7 @@ func repoFile(t *testing.T, rel string) []byte {
 	if root == "" {
 		repoMissing(t, rel)
 	}
-	data, err := os.ReadFile(filepath.Join(root, filepath.FromSlash(rel)))
+	data, err := fs.ReadFile(os.DirFS(root), rel)
 	if err != nil {
 		repoMissing(t, rel)
 	}
