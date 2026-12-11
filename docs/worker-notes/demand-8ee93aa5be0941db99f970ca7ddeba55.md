@@ -2,3 +2,4 @@
 - Also remove any factory-progress block (and following blank line) from README.md.
 - Check existing file state first, then edit, then commit.
 - Created docs/factory-progress.md with block; README has no markers, so unchanged. Committing.
+- Gate run timed out at 60s (not verified). Stopping; work committed as 536f955b.
