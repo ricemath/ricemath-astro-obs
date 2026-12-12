@@ -11,3 +11,4 @@ Rust workspace tests, C-API Rust replay tests, wasm unit tests and 74 doctests p
 - 2026-12-12T20:28:16Z launcher: no commit for 60 s; 278 s elapsed. Files changed so far: docs/worker-notes/demand-509bf0f26cc74eb19ce3bf7e610c3ff1.md, go/docs_test.go, go/licence_test.go.
 The full gate continues through the cross-platform and language-binding checks; no patch changes are needed so far.
 The full gate continues through the cross-platform and language-binding checks; no patch changes are needed so far.
+The full gate continues through the cross-platform and language-binding checks; no patch changes are needed so far.
