@@ -1,3 +1,7 @@
 I will fix the three listed Go test lint sites without changing public APIs or arithmetic.
 I will inspect the repository plan and the two test files, then make the smallest code changes.
 I will run focused Go checks and the declared project gate to verify behavior.
+Changed the regex-result guard to check length before indexing and corrected the license-file comment. Go checks and the full gate are running.
+Retained site go/docs_test.go (TestGoReadmeHasSectionsInOrder): `## Licence` is the exact public heading in go/README.md. Changing that public documentation name requires changing another file, which the task excludes. Retain this exception explanation in the launcher commit message.
+No matching Go baseline entries or expect attributes exist, so the baseline cannot shrink for these sites and is unchanged.
+The first Go test command ran at the Rust workspace root and failed; reran from go/. An attempted notes append from go/ failed because that relative path was absent; this append records the findings at the correct path.
