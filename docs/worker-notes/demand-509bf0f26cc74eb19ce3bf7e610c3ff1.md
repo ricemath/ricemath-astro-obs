@@ -12,3 +12,4 @@ Rust workspace tests, C-API Rust replay tests, wasm unit tests and 74 doctests p
 The full gate continues through the cross-platform and language-binding checks; no patch changes are needed so far.
 The full gate continues through the cross-platform and language-binding checks; no patch changes are needed so far.
 The full gate continues through the cross-platform and language-binding checks; no patch changes are needed so far.
+The full gate continues through the cross-platform and language-binding checks; no patch changes are needed so far.
