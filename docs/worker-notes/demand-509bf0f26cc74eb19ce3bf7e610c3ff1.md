@@ -16,3 +16,5 @@ The full gate continues through the cross-platform and language-binding checks; 
 The full gate continues through the cross-platform and language-binding checks; no patch changes are needed so far.
 The full gate continues through the cross-platform and language-binding checks; no patch changes are needed so far.
 The full gate continues through the cross-platform and language-binding checks; no patch changes are needed so far.
+The gate passed Go race tests, benchmarks and cross builds, then stopped in the module-isolation step: tar rejected the archive stream. Investigating the environment and exact gate command; no code check has failed.
+The gate failure reproduces at `git archive --format=tar HEAD go | tar`: the archive stream is only 12288 bytes, although it begins with a pax tar header. This blocks later gate stages; gate and git configuration remain unchanged.
