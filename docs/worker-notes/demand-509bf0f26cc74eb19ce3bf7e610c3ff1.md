@@ -9,3 +9,4 @@ Focused Go tests passed (module tests 0.515 s); gofmt printed no paths, go vet w
 The gate passed C, JavaScript, Python and shell lint stages and is building the Rust test targets. Only the two intended Go lines and this required notes file have been edited; fixtures and public APIs are unchanged.
 Rust workspace tests, C-API Rust replay tests, wasm unit tests and 74 doctests passed. The gate is now checking the generated validation report and remaining bindings.
 - 2026-12-12T20:28:16Z launcher: no commit for 60 s; 278 s elapsed. Files changed so far: docs/worker-notes/demand-509bf0f26cc74eb19ce3bf7e610c3ff1.md, go/docs_test.go, go/licence_test.go.
+The full gate continues through the cross-platform and language-binding checks; no patch changes are needed so far.
