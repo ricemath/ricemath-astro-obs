@@ -5,3 +5,4 @@ Changed the regex-result guard to check length before indexing and corrected the
 Retained site go/docs_test.go (TestGoReadmeHasSectionsInOrder): `## Licence` is the exact public heading in go/README.md. Changing that public documentation name requires changing another file, which the task excludes. Retain this exception explanation in the launcher commit message.
 No matching Go baseline entries or expect attributes exist, so the baseline cannot shrink for these sites and is unchanged.
 The first Go test command ran at the Rust workspace root and failed; reran from go/. An attempted notes append from go/ failed because that relative path was absent; this append records the findings at the correct path.
+Focused Go tests passed (module tests 0.515 s); gofmt printed no paths, go vet was clean, and golangci-lint reported 0 issues despite nonfatal read-only cache warnings. The gate passed Rust clippy and lint-standard checks and is continuing.
