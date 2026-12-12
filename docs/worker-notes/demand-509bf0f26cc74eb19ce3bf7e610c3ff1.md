@@ -7,3 +7,4 @@ No matching Go baseline entries or expect attributes exist, so the baseline cann
 The first Go test command ran at the Rust workspace root and failed; reran from go/. An attempted notes append from go/ failed because that relative path was absent; this append records the findings at the correct path.
 Focused Go tests passed (module tests 0.515 s); gofmt printed no paths, go vet was clean, and golangci-lint reported 0 issues despite nonfatal read-only cache warnings. The gate passed Rust clippy and lint-standard checks and is continuing.
 The gate passed C, JavaScript, Python and shell lint stages and is building the Rust test targets. Only the two intended Go lines and this required notes file have been edited; fixtures and public APIs are unchanged.
+Rust workspace tests, C-API Rust replay tests, wasm unit tests and 74 doctests passed. The gate is now checking the generated validation report and remaining bindings.
