@@ -1,25 +1,44 @@
-# Changelog
+# Release notes
 
 ## Unreleased
 
-- Python package `python/ricemath_astro_obs` using ctypes, equal-bit replay and thread tests, a checked example and `docs/python.md` (not published; no wheel).
-- C library `capi/` (static and shared, 39 functions in f64 and f32, stateless status codes and caller-owned error details; generated header `capi/include/ricemath_astroobs.h`; not published).
-- WebAssembly module `wasm/` with a JavaScript wrapper, types, a Node example and `docs/wasm.md` (not published).
+- No change for users yet.
 
-## 0.1.0 (not yet published)
+## Python package `pyrmathastroobs` 0.1.1 (2026-12-11)
 
-- All 39 functions below support `f32` and `f64`, with `no_std`, no allocation and math through `libm`.
-- Shared API: sealed `Float` trait, `Error` input checks and `LineFit`.
-- `airmass`: `airmass_plane_parallel`, `airmass_spherical`.
-- `chapman`: `airmass_exponential`.
-- `extinction`: `observed_magnitude`, `extra_atmospheric_magnitude`, `transmission`, `extinction_from_optical_depth`, `optical_depth_from_extinction`, `langley_fit`.
-- `fluxdensity`: `ab_magnitude`, `flux_density_from_ab`, `st_magnitude`, `flux_density_from_st`, `flux_nu_from_lambda`, `flux_lambda_from_nu`.
-- `horizon`: `zenith_distance`, `parallactic_angle`, `hour_angle_at_zenith_distance`.
-- `magnitude`: `magnitude_from_flux_ratio`, `flux_ratio_from_magnitude`, `magnitude_sum`, `distance_modulus`, `distance_from_modulus`, `absolute_magnitude`, `magnitude_per_pixel`, `count_rate`.
-- `platescale`: `plate_scale`, `angular_size`, `size_from_angle`, `focal_plane_angle`, `focal_plane_offset`, `diffraction_limit`.
-- `refraction`: `refraction_from_apparent`, `refraction_from_true`, `differential_refraction`, `refraction_tan_series`.
-- `snr`: `signal_to_noise`, `exposure_time`, `limiting_source_rate`.
-- [Validation report](docs/validation-report.json): route O worst condition-scaled errors for every
-  function and both types, with fixture, error and route X row counts. The gate checks its output.
-- Validation includes independent mpmath routes, numpy/scipy checks and Rust property tests.
-- Release metadata, README function table and owner release checklist; publication remains disabled.
+- First release on PyPI: `pip install pyrmathastroobs`.
+- It calls the C library through `ctypes`. Results have the same bits as the Rust library.
+- It is safe to use from many threads.
+- A guide in `docs/python.md` has a checked example.
+
+## JavaScript package `@ricemath/astro-obs` 0.1.1 (2026-12-10)
+
+- First release on npm: `npm install @ricemath/astro-obs`. It needs Node 22 or later.
+- It wraps a WebAssembly module and has TypeScript types.
+- A guide in `docs/wasm.md` has an example for Node.
+
+## Rust crate `ricemath-astro-obs` 0.1.1 (2026-12-08)
+
+- A README for users, with install steps and a table of functions.
+
+## Rust crate `ricemath-astro-obs` 0.1.0 (2026-12-07)
+
+- First release on crates.io, with 39 functions. Each function works with `f32` and `f64`.
+- The crate has no `unsafe` code, no memory allocation, and a `no_std` mode. Math goes through `libm`, so results are the same on every platform.
+- Each function returns a `Result` with an `Error` that names the input that is wrong.
+- `LineFit` holds the result of `langley_fit`.
+- Airmass: `airmass_plane_parallel`, `airmass_spherical`, `airmass_exponential`.
+- Extinction: `observed_magnitude`, `extra_atmospheric_magnitude`, `transmission`, `extinction_from_optical_depth`, `optical_depth_from_extinction`, `langley_fit`.
+- Flux density: `ab_magnitude`, `flux_density_from_ab`, `st_magnitude`, `flux_density_from_st`, `flux_nu_from_lambda`, `flux_lambda_from_nu`.
+- Position in the sky: `zenith_distance`, `parallactic_angle`, `hour_angle_at_zenith_distance`.
+- Magnitudes: `magnitude_from_flux_ratio`, `flux_ratio_from_magnitude`, `magnitude_sum`, `distance_modulus`, `distance_from_modulus`, `absolute_magnitude`, `magnitude_per_pixel`, `count_rate`.
+- Telescope scale: `plate_scale`, `angular_size`, `size_from_angle`, `focal_plane_angle`, `focal_plane_offset`, `diffraction_limit`.
+- Refraction: `refraction_from_apparent`, `refraction_from_true`, `differential_refraction`, `refraction_tan_series`.
+- Signal and noise: `signal_to_noise`, `exposure_time`, `limiting_source_rate`.
+- A [validation report](docs/validation-report.json) lists the worst error of every function for both number types.
+
+## In this repository, not in a package registry
+
+- C library (`capi/`): the 39 functions in `f64` and `f32`, status codes, and a header in `capi/include/ricemath_astroobs.h`. See `docs/c-api.md`.
+- Perl, MATLAB and Octave, and Excel: build from a checkout. See `docs/perl.md`, `docs/matlab.md` and `docs/excel.md`.
+- Go: `go get` does not work yet. Build from a checkout. See `docs/go.md`.
