@@ -247,7 +247,7 @@ test("ci workflow runs the gate on push and pull request with pinned actions", (
   assert.match(ci, /bash \.github\/workflows\/gate-setup\.sh/);
   assert.match(ci, /node --test \.github\/workflows\/gate-prerequisites\.mjs/);
   assert.match(ci, /nice -n 10 tools\/gate\.sh/);
-  assert.match(ci, /node-version: 22/);
+  assert.match(ci, /node-version: 22\.22\.1/);
   assert.match(ci, /go-version: '1\.26\.11'/);
   assert.match(ci, /cache: false/);
   const uses = ci.split("\n").filter((line) => /^\s*(?:-\s*)?uses\s*:/.test(line));
@@ -518,7 +518,10 @@ const setupSource = readFileSync(join(repo, ".github/workflows/gate-setup.sh"), 
 test("setup covers all gate tools, modules, targets and lockfiles", () => {
   assert.deepEqual(setupErrors(setupSource), []);
   // These commands are in the Ubuntu runner image or its Rust, Node and Go setup steps.
-  const image = "cargo go node perl podchecker prove python3 rustup".split(" ");
+  const image = (
+    "awk basename bash cat chmod cmp cp cut diff dirname env find git grep id mkdir " +
+    "mktemp nice rmdir sed sort tail tar timeout cargo go node perl podchecker prove python3 rustup"
+  ).split(" ");
   const supplied = new Set([
     ...image,
     ...providers.flatMap(([, names]) => names),
@@ -544,8 +547,15 @@ test("setup covers all gate tools, modules, targets and lockfiles", () => {
   required.push(...[...gate.matchAll(/^require_tool (\S+)/gm)].map((match) => match[1]));
   required.push(...[...gate.matchAll(/command -v ([a-z][a-z0-9+-]*)/g)].map((match) => match[1]));
   for (const tool of required) assert.ok(supplied.has(tool), `unmapped gate tool ${tool}`);
-  for (const pin of ["setuptools", "wheel", "pytest"]) {
-    assert.match(gate, new RegExp(`\\b${pin}\\b`));
+  const gateTargets = gate.match(/for target in ([^;]+); do/)[1].split(/\s+/);
+  assert.deepEqual(gateTargets, targets, "each gate target must have setup coverage");
+  for (const match of gate.matchAll(/python3 -c 'import ([^']+)'/g)) {
+    for (const name of match[1].split(", ")) {
+      assert.ok(pythonPins.some((pin) => pin.startsWith(`${name}==`)), `unmapped Python module ${name}`);
+    }
+  }
+  for (const match of gate.matchAll(/--manifest-path ([a-z/]+Cargo\.toml)/g)) {
+    assert.ok(setupSource.includes(`cargo fetch --locked --manifest-path ${match[1]}`), `unfetched lockfile for ${match[1]}`);
   }
 });
 
