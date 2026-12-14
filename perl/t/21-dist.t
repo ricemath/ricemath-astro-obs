@@ -3,14 +3,16 @@ package main;
 use strict;
 use warnings;
 use Test2::V0;
-use Archive::Tar ();
-use Carp         qw(croak);
-use Cwd          qw(getcwd);
-use File::Copy   qw(copy);
-use File::Path   qw(make_path);
-use File::Spec   ();
-use File::Temp   qw(tempdir);
-use FindBin      ();
+use Archive::Tar          ();
+use CPAN::Meta            ();
+use CPAN::Meta::Validator ();
+use Carp                  qw(croak);
+use Cwd                   qw(getcwd);
+use File::Copy            qw(copy);
+use File::Path            qw(make_path);
+use File::Spec            ();
+use File::Temp            qw(tempdir);
+use FindBin               ();
 
 plan skip_all => 'repository checkout required'
     if !-e "$FindBin::Bin/../../.git";
@@ -26,7 +28,9 @@ my @files = <$manifest>;
 close $manifest or croak "MANIFEST: $!";
 chomp @files;
 my %listed = map { $_ => 1 } @files;
-for my $required (qw(examples/example.pl t/20-docs.t t/21-dist.t)) {
+for my $required (
+    qw(examples/example.pl t/01-smoke.t t/20-docs.t t/21-dist.t Changes LICENSE README.md))
+{
     ok( $listed{$required}, "$required is shipped" );
 }
 
@@ -53,9 +57,28 @@ sub run_command {
 
 run_command( $^X,   'Makefile.PL' );
 run_command( $make, 'distcheck' );
+run_command( $make, 'distmeta' );
+my $metadata  = CPAN::Meta->load_file('META.json')->as_struct;
+my $validator = CPAN::Meta::Validator->new($metadata);
+ok( $validator->is_valid, 'META.json validates against meta-spec 2' )
+    or diag $validator->errors;
+is( $metadata->{'meta-spec'}{version}, 2, 'metadata version is 2' );
+is( $metadata->{author},               ['Kevin J. Rice <info@ricemath.com>'], 'CPAN author' );
+is( $metadata->{license},              [qw(mit apache_2_0)],                  'dual license' );
+is( $metadata->{resources},
+    {   homepage   => 'https://github.com/ricemath/ricemath-astro-obs/blob/HEAD/docs/perl.md',
+        repository => {
+            type => 'git',
+            url  => 'https://github.com/ricemath/ricemath-astro-obs.git',
+            web  => 'https://github.com/ricemath/ricemath-astro-obs',
+        },
+        bugtracker => { web => 'https://github.com/ricemath/ricemath-astro-obs/issues' },
+    },
+    'CPAN resources'
+);
 run_command( $make, 'dist' );
 require Math::RiceMath::AstroObs;
-my $prefix  = 'Math-RiceMath-AstroObs-' . $Math::RiceMath::AstroObs::VERSION;
+my $prefix  = 'Math-RiceMath-AstroObs-v0.1.1';
 my $archive = "$prefix.tar.gz";
 ok( -s $archive, 'make dist creates a nonempty tarball' );
 my $tar = Archive::Tar->new;

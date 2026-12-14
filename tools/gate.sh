@@ -523,6 +523,39 @@ mkdir -p target/perl
 cargo run --offline --locked $J --quiet -p ricemath-astro-obs-wasm --example fixture_results > target/perl/fixture_results.tsv
 RICEMATH_ASTRO_OBS_LIB="$PWD/target/release/libricemath_astro_obs_capi.so" RICEMATH_ASTRO_OBS_RESULTS="$PWD/target/perl/fixture_results.tsv" prove -I perl/lib -r perl/t
 
+step "Perl: standalone CPAN tarball outside the repository"
+python3 -I - <<'PYTHON'
+import os
+from pathlib import Path
+import shutil
+import subprocess
+import tarfile
+import tempfile
+
+root = Path.cwd()
+library = next((root / "target/release" / name for name in (
+    "libricemath_astro_obs_capi.so", "libricemath_astro_obs_capi.dylib",
+    "ricemath_astro_obs_capi.dll", "libricemath_astro_obs_capi.dll",
+) if (root / "target/release" / name).is_file()), None)
+if library is None:
+    raise SystemExit("standalone Perl test requires the built C library")
+env = {key: value for key, value in os.environ.items()
+       if not (key.startswith("RICEMATH_") and key.endswith("_RESULTS"))}
+env["RICEMATH_ASTRO_OBS_LIB"] = str(library)
+with tempfile.TemporaryDirectory(prefix="astroobs-cpan-build-") as build:
+    source = Path(build) / "perl"
+    shutil.copytree(root / "perl", source)
+    for command in (["perl", "Makefile.PL"], ["make", "distcheck"], ["make", "dist"]):
+        subprocess.run(command, cwd=source, env=env, check=True)
+    archive = source / "Math-RiceMath-AstroObs-v0.1.1.tar.gz"
+    with tempfile.TemporaryDirectory(prefix="astroobs-cpan-test-") as unpack:
+        with tarfile.open(archive) as package:
+            package.extractall(unpack, filter="data")
+        distribution = Path(unpack) / "Math-RiceMath-AstroObs-v0.1.1"
+        subprocess.run(["perl", "Makefile.PL"], cwd=distribution, env=env, check=True)
+        subprocess.run(["make", "test"], cwd=distribution, env=env, check=True)
+PYTHON
+
 step "Python bindings: lint and format"
 ruff check --config tools/lint/ruff.toml python
 ruff format --config tools/lint/ruff.toml --check python
