@@ -1,0 +1,117 @@
+with AUnit.Assertions;
+with AUnit.Test_Cases;
+with Ada.Strings.Unbounded;
+with Fixture_Reader;
+with Ricemath_Astro_Obs_Libm;
+
+package body Reader_Tests is
+   use AUnit.Assertions;
+
+   type Case_Type is new AUnit.Test_Cases.Test_Case with null record;
+   overriding function Name (T : Case_Type) return AUnit.Message_String;
+   overriding procedure Register_Tests (T : in out Case_Type);
+
+   --  The data rows of the Go reader: the lines of the file without the
+   --  comment lines and without the column line.
+   Rows_F64 : constant := 1821;
+   Rows_F32 : constant := 1812;
+
+   function Count (File : String) return Natural is
+      R : constant Fixture_Reader.Read_Result :=
+        Fixture_Reader.Read ("../tests/fixtures/" & File);
+   begin
+      return (if R.Ok then Natural (R.Data.Rows.Length) else 0);
+   end Count;
+
+   procedure Test_Counts (T : in out AUnit.Test_Cases.Test_Case'Class) is
+      pragma Unreferenced (T);
+   begin
+      Assert (Count ("values.tsv") = Rows_F64, "values.tsv rows");
+      Assert (Count ("values_f32.tsv") = Rows_F32, "values_f32.tsv rows");
+   end Test_Counts;
+
+   procedure Test_Numbers (T : in out AUnit.Test_Cases.Test_Case'Class) is
+      pragma Unreferenced (T);
+      use Fixture_Reader;
+      P1 : constant Parsed := Number ("1e-08");
+      P2 : constant Parsed := Number ("nan");
+      P3 : constant Parsed := Number ("inf");
+      P4 : constant Parsed := Number ("-inf");
+   begin
+      Assert (P1.Ok and then P1.Value = 1.0E-8, "num");
+      Assert (P2.Ok and then P2.Value /= P2.Value, "nan");
+      Assert (P3.Ok and then P3.Value > Long_Float'Last, "inf");
+      Assert (P4.Ok and then P4.Value < -Long_Float'Last, "-inf");
+      Assert (not Number ("").Ok, "empty field");
+      Assert (not Number ("x1").Ok, "bad field");
+   end Test_Numbers;
+
+   procedure Test_Bad_Row (T : in out AUnit.Test_Cases.Test_Case'Class) is
+      pragma Unreferenced (T);
+      R : constant Fixture_Reader.Read_Result :=
+        Fixture_Reader.Read ("tests/data/bad_rows.tsv");
+   begin
+      Assert (not R.Ok, "bad row is an error");
+      Assert (R.Line = 3, "the error names line 3");
+   end Test_Bad_Row;
+
+   procedure Test_Libm (T : in out AUnit.Test_Cases.Test_Case'Class) is
+      pragma Unreferenced (T);
+      use Ricemath_Astro_Obs_Libm;
+      R : constant Fixture_Reader.Read_Result :=
+        Fixture_Reader.Read ("../tests/fixtures/values.tsv");
+      Col : constant Natural := Fixture_Reader.Column (R.Data, "a1");
+      Seen : Natural := 0;
+   begin
+      Assert (Col > 0, "column a1");
+      for Row of R.Data.Rows loop
+         P : constant Fixture_Reader.Parsed := Fixture_Reader.Number
+           (Ada.Strings.Unbounded.To_String (Row (Col)));
+         V : constant Long_Float := P.Value;
+      begin
+         if P.Ok and then V = V and then V >= 0.0
+           and then V <= Long_Float'Last
+         then
+            Seen := Seen + 1;
+            Assert (Fabs (-V) = V and then Fabs (V) = V, "fabs");
+            --  Correct rounding: Y is the nearest to the root of V.
+            declare
+               Y : constant Long_Float := Sqrt (V);
+            begin
+               Assert (Y >= 0.0 and then Y * Y <= V * (1.0 + 4.0E-16)
+                       and then Y * Y >= V * (1.0 - 4.0E-16), "sqrt");
+            end;
+         end if;
+      end loop;
+      Assert (Seen > 100, "enough values");
+      Assert (Fixture_Reader.Same_Bits (Sqrt (-1.0), Sqrt (-2.0)), "nan");
+      Assert (Fabs (Long_Float'(-0.0)) = 0.0, "fabs of -0.0");
+      Assert (Sqrt (Float'(4.0)) = 2.0, "sqrt Float");
+   end Test_Libm;
+
+   overriding function Name (T : Case_Type) return AUnit.Message_String is
+      pragma Unreferenced (T);
+   begin
+      return AUnit.Format ("Fixture reader and libm ports");
+   end Name;
+
+   overriding procedure Register_Tests (T : in out Case_Type) is
+   begin
+      AUnit.Test_Cases.Registration.Register_Routine
+        (T, Test_Counts'Access, "Row counts equal the Go reader");
+      AUnit.Test_Cases.Registration.Register_Routine
+        (T, Test_Numbers'Access, "Numbers, NaN, infinities, empty fields");
+      AUnit.Test_Cases.Registration.Register_Routine
+        (T, Test_Bad_Row'Access, "A bad row names its line");
+      AUnit.Test_Cases.Registration.Register_Routine
+        (T, Test_Libm'Access, "fabs and sqrt on the fixture values");
+   end Register_Tests;
+
+   function Suite return AUnit.Test_Suites.Access_Test_Suite is
+      Result : constant AUnit.Test_Suites.Access_Test_Suite :=
+        new AUnit.Test_Suites.Test_Suite;
+   begin
+      Result.Add_Test (new Case_Type);
+      return Result;
+   end Suite;
+end Reader_Tests;

@@ -77,24 +77,21 @@ package body Fixture_Reader is
       return 0;
    end Column;
 
-   function Number (Field : String; Value : out Long_Float) return Boolean is
+   function Number (Field : String) return Parsed is
    begin
-      Value := 0.0;
       if Field = "" or else Field = "-" then
-         return False;
+         return (False, 0.0);
       elsif Field = "NaN" or else Field = "nan" then
-         Value := Nan;
+         return (True, Nan);
       elsif Field = "inf" or else Field = "+inf" then
-         Value := Inf;
+         return (True, Inf);
       elsif Field = "-inf" then
-         Value := -Inf;
-      else
-         Value := Long_Float'Value (Field);
+         return (True, -Inf);
       end if;
-      return True;
+      return (True, Long_Float'Value (Field));
    exception
       when Constraint_Error =>
-         return False;
+         return (False, 0.0);
    end Number;
 
    function Same_Bits (A, B : Long_Float) return Boolean

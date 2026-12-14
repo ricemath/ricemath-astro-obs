@@ -34,9 +34,14 @@ package Fixture_Reader is
    function Column (T : Table; Name : String) return Natural;
    --  The index of a column, or 0.
 
-   function Number (Field : String; Value : out Long_Float) return Boolean;
-   --  Reads a number, also NaN, inf and -inf. False for an empty field or a
-   --  field that is not a number.
+   type Parsed is record
+      Ok    : Boolean;
+      Value : Long_Float;
+   end record;
+
+   function Number (Field : String) return Parsed;
+   --  Reads a number, also NaN, inf and -inf. Ok is False for an empty field
+   --  or a field that is not a number.
 
    function Same_Bits (A, B : Long_Float) return Boolean;
    --  The replay rule: equal bits, or both NaN.
