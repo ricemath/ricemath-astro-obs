@@ -1,6 +1,8 @@
 // Test of wasm/js/README.md (the npm page): `node --test wasm/tests/readme.mjs`. It runs the first
-// `## Example (Node)` code block against the package files, compares the output with the
-// `// prints:` comments, checks the section order, the links and the old repository name.
+// `## Quick start` code blocks against the package files and compares the output with the
+// `// prints:` comments. It also runs the example block of each function section and compares
+// its output with the text block after it. It checks the section order, the links and the old
+// repository name.
 // The module file is wasm/js/astro-obs.wasm (wasm/build-npm.sh) or target/wasm/ (tools/gate.sh).
 // Network: none.
 import assert from "node:assert/strict";
@@ -16,15 +18,16 @@ const js = join(root, "wasm/js");
 const readme = readFileSync(join(js, "README.md"), "utf8");
 const OLD_REPO = "ricemath-astro-obs-rust";
 const SECTIONS = [
-  "# @ricemath/astro-obs",
+  "# @ricemath/astro-obs, for JavaScript and TypeScript",
   "## Install",
-  "## Example (Node)",
-  "## Example (browser)",
+  "## Quick start",
   "## Functions",
   "## Errors",
-  "## Numbers and accuracy",
-  "## Documentation",
-  "## Licence",
+  "## Number types",
+  "## Accuracy",
+  "## Release notes",
+  "## Help",
+  "## Technical notes",
 ];
 
 /**
@@ -51,34 +54,51 @@ const oldRepoLines = (text) =>
   text.split("\n").flatMap((l, i) => (l.includes(OLD_REPO) ? [`line ${i + 1}: ${l}`] : []));
 
 /**
- * Returns the targets of the Markdown links that do not start with https://.
+ * Returns the targets of the Markdown links that do not start with https:// or #.
  * @param {string} text
  * @returns {string[]}
  */
 const badLinks = (text) =>
-  [...text.matchAll(/\]\(([^)]*)\)/g)].map((m) => m[1] ?? "").filter((t) => !t.startsWith("https://"));
+  [...text.matchAll(/\]\(([^)]*)\)/g)].map((m) => m[1] ?? "").filter((t) => !t.startsWith("https://") && !t.startsWith("#"));
 
 /**
- * Returns the first code block of the section `## Example (Node)`.
+ * Returns the js code blocks of the section `## Quick start` that have `// prints:` comments.
  * @param {string} text
- * @returns {string}
+ * @returns {string[]}
  */
-const nodeExample = (text) => {
-  const start = text.indexOf("\n## Example (Node)\n");
-  assert.ok(start >= 0, "no ## Example (Node)");
-  const open = text.indexOf("```js\n", start);
-  assert.ok(open >= 0, "no js code block in ## Example (Node)");
-  const close = text.indexOf("\n```", open + 6);
-  return text.slice(open + 6, close + 1);
+const quickStartBlocks = (text) => {
+  const start = text.indexOf("\n## Quick start\n");
+  assert.ok(start >= 0, "no ## Quick start");
+  const end = text.indexOf("\n## ", start + 4);
+  const part = text.slice(start, end);
+  return [...part.matchAll(/```js\n([\s\S]*?)\n```/g)].map((m) => `${m[1] ?? ""}\n`).filter((b) => b.includes("// prints: "));
 };
 
-test("the first Node example runs on the package and prints the expected output", () => {
-  const code = nodeExample(readme);
-  const expected = code.split("\n").flatMap((l) => {
-    const at = l.indexOf("// prints: ");
-    return at >= 0 ? [l.slice(at + "// prints: ".length)] : [];
-  });
-  assert.ok(expected.length >= 2, "the example needs expected output in comments");
+/**
+ * Returns the examples of the function sections: a js block and the text block after it.
+ * @param {string} text
+ * @returns {{ name: string, code: string, expected: string[] }[]}
+ */
+const functionExamples = (text) => {
+  const start = text.indexOf("\n## Functions\n");
+  const end = text.indexOf("\n## Errors\n");
+  assert.ok(start >= 0 && end > start, "no ## Functions section");
+  const found = [];
+  for (const sec of text.slice(start, end).split("\n### `").slice(1)) {
+    const name = sec.slice(0, sec.indexOf("`"));
+    const m = /- \*\*Example:\*\*\n\n```js\n([\s\S]*?)\n```\n\nPrinted result:\n\n```text\n([\s\S]*?)\n```/.exec(sec);
+    assert.ok(m, `no example in the section of ${name}`);
+    found.push({ name, code: m[1] ?? "", expected: (m[2] ?? "").split("\n") });
+  }
+  return found;
+};
+
+/**
+ * Runs `main` as a program in a copy of the package and returns its output lines.
+ * @param {string} main
+ * @returns {string[]}
+ */
+const runInPackage = (main) => {
   const wasm = [join(js, "astro-obs.wasm"), join(root, "target/wasm/astro-obs.wasm"), join(root, "target/wasm/ricemath_astro_obs_wasm.wasm")].find(existsSync);
   assert.ok(wasm, "no module file: run wasm/build-npm.sh first");
   const work = mkdtempSync(join(tmpdir(), "astro-obs-readme-"));
@@ -87,12 +107,40 @@ test("the first Node example runs on the package and prints the expected output"
     mkdirSync(pkg, { recursive: true });
     for (const f of ["astro-obs.js", "astro-obs.d.ts", "package.json"]) copyFileSync(join(js, f), join(pkg, f));
     copyFileSync(wasm, join(pkg, "astro-obs.wasm"));
-    writeFileSync(join(work, "example.mjs"), code);
-    const out = execFileSync("node", ["example.mjs"], { cwd: work, encoding: "utf8" });
-    assert.deepEqual(out.trimEnd().split("\n"), expected);
+    writeFileSync(join(work, "example.mjs"), main);
+    return execFileSync("node", ["example.mjs"], { cwd: work, encoding: "utf8" }).trimEnd().split("\n");
   } finally {
     rmSync(work, { recursive: true, force: true });
   }
+};
+
+test("the Quick start programs run on the package and print the expected output", () => {
+  const blocks = quickStartBlocks(readme);
+  assert.ok(blocks.length >= 2, "the quick start needs a result program and an error program");
+  for (const code of blocks) {
+    const expected = code.split("\n").flatMap((l) => {
+      const at = l.indexOf("// prints: ");
+      return at >= 0 ? [l.slice(at + "// prints: ".length)] : [];
+    });
+    assert.deepEqual(runInPackage(code), expected);
+  }
+});
+
+test("each function example prints the text block that follows it", () => {
+  const examples = functionExamples(readme);
+  const names = (/export interface Functions \{([\s\S]*?)\n\}/.exec(readFileSync(join(js, "astro-obs.d.ts"), "utf8"))?.[1] ?? "")
+    .split("\n").flatMap((l) => /^ {2}(\w+)\(/.exec(l)?.[1] ?? []);
+  assert.deepEqual(examples.map((e) => e.name), names);
+  const main = [
+    'import { load } from "@ricemath/astro-obs";',
+    'import { format } from "node:util";',
+    "const astro = await load();",
+    "const all = {};",
+    ...examples.map((e) => `{ const o = []; const console = { log: (...a) => o.push(format(...a)) }; ${e.code.replaceAll("\n", " ")} all[${JSON.stringify(e.name)}] = o; }`),
+    "console.log(JSON.stringify(all));",
+  ].join("\n");
+  const got = JSON.parse(runInPackage(main).join("\n"));
+  for (const e of examples) assert.deepEqual(got[e.name], e.expected, e.name);
 });
 
 test("the sections come in the order of the row", () => {
@@ -102,8 +150,8 @@ test("the sections come in the order of the row", () => {
 
 test("every link starts with https://", () => {
   assert.deepEqual(badLinks(readme), []);
-  assert.ok(readme.includes("https://github.com/ricemath/ricemath-astro-obs/blob/HEAD/docs/wasm.md"));
-  assert.deepEqual(badLinks("[a](docs/wasm.md) [b](https://x.y)"), ["docs/wasm.md"]);
+  assert.ok(readme.includes("https://github.com/ricemath/ricemath-astro-obs/blob/main/docs/wasm.md"));
+  assert.deepEqual(badLinks("[a](docs/wasm.md) [b](https://x.y) [c](#in-page)"), ["docs/wasm.md"]);
 });
 
 test("no line names the old repository, and a failing line is named", () => {

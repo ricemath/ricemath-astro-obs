@@ -38,3 +38,18 @@ GPL or LGPL code. Their existence may be named; their text and code may not be r
 
 Statement: the authors did not read, translate or run the source or tests of any LGPL or GPL library, of
 Numerical Recipes or of astropy while writing this repository. Nothing was downloaded.
+
+## Citation table
+
+The specs ([airmass](spec/airmass.yaml), [Chapman](spec/chapman.yaml), [refraction](spec/refraction.yaml), [extinction](spec/extinction.yaml), [magnitude](spec/magnitude.yaml), [flux density](spec/fluxdensity.yaml), [SNR](spec/snr.yaml), [plate scale](spec/platescale.yaml), [horizon](spec/horizon.yaml)) and [NOTICE](NOTICE) record these sources.
+
+| Source | Use | Read | Locator |
+|---|---|---|---|
+| Chapman, S. (1931), absorption of radiation by an exponential atmosphere at grazing incidence | Chapman integral | none | missing |
+| Oke, J. B. and Gunn, J. E. (1983), AB magnitude system | AB definition | none | missing |
+| Howell, S. B., *Handbook of CCD Astronomy* | CCD equation | none | missing |
+| Astropy (BSD-3-Clause), named by the plan | not installed or read; no code copied | none | missing |
+| Standard relations of spherical astronomy, photometry and geometrical optics | the formulas | none | missing |
+| mpmath 1.4.1, numpy 2.5.5 and scipy 1.18.1 (BSD-3-Clause) | reference values only; source code not read; specs record `read: none` for the cited numpy/scipy route X values | none | missing |
+
+Licence of the crate: `MIT OR Apache-2.0`, as declared in [Cargo.toml](Cargo.toml).

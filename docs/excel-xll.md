@@ -1,5 +1,9 @@
 # Excel XLL
 
+The main Excel page, with every function in plain words, is
+[docs/excel.md](https://github.com/ricemath/ricemath-astro-obs/blob/main/docs/excel.md).
+This page keeps the install and technical text of the native XLL.
+
 ## Status
 
 The XLL supports **64-bit Excel for Windows desktop only**. It is not signed
