@@ -75,7 +75,8 @@ def test_package_metadata_uses_the_readme_file() -> None:
     project = tomllib.loads(text)["project"]
     assert project["readme"] == "README.md"
     assert len(project["description"]) <= 120
-    assert {"Homepage", "Documentation", "Repository", "Issues", "Changelog"} <= set(project["urls"])
+    wanted = {"Homepage", "Documentation", "Repository", "Issues", "Changelog"}
+    assert wanted <= set(project["urls"])
 
 
 def test_guide_install_section() -> None:
