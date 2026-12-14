@@ -483,7 +483,7 @@ fi
 step "Ada: gnatformat --check"
 if ada_missing gnatformat; then echo "SKIPPED: gnatformat"
 else
-  (cd ada && gnatformat -P ricemath_astro_obs.gpr -XRICEMATH_ADA_OBJ="$ADA_OBJ")
+  (cd ada && gnatformat --check -P ricemath_astro_obs.gpr -XRICEMATH_ADA_OBJ="$ADA_OBJ")
 fi
 
 step "Ada: gnatcheck with ada/gnatcheck.rules"
@@ -495,7 +495,7 @@ fi
 step "Ada: gnatprove level 2, silver, on the SPARK units"
 if ada_missing gnatprove; then echo "SKIPPED: gnatprove"
 else
-  (cd ada && gnatprove -P ricemath_astro_obs.gpr -XRICEMATH_ADA_OBJ="$ADA_OBJ" --level=2 --mode=silver -j2 || echo "DEBUGRC=$?")
+  (cd ada && gnatprove -P ricemath_astro_obs.gpr -XRICEMATH_ADA_OBJ="$ADA_OBJ" --level=2 --mode=silver -j2)
 fi
 
 step "Ada: AUnit tests for Float and Long_Float"
