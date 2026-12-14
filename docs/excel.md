@@ -152,7 +152,9 @@ Ranges: `MAGNITUDE_TOTAL` reads one nonempty range. `LANGLEY_FIT` reads two rang
 ### `AIRMASS_PLANE_PARALLEL`
 
 - **In plain words:** Tells you how much air a star's light crosses when you treat the air as a flat sheet. Use it for stars that are not near the horizon.
+
 - **Call:** `=ASTROOBS.AIRMASS_PLANE_PARALLEL(zenith)`
+
 - **Inputs:**
 
   | Name | Type | Unit | Meaning | Limits |
@@ -160,7 +162,9 @@ Ranges: `MAGNITUDE_TOTAL` reads one nonempty range. `LANGLEY_FIT` reads two rang
   | `zenith` | number | radians | Zenith distance in radians | finite in [0, pi/2) |
 
 - **Result:** A number. The airmass. It has no unit. It is 1 straight overhead.
+
 - **Errors:** Fails with `#NUM!` (invalid input) when `zenith` is not a finite number, is below 0, or is pi/2 or more. Fails with `#NUM!` (no value) when the result is too large for the number type. The hover message names the input. Change that input to a value inside its limits.
+
 - **Example:**
 
   ```text
@@ -172,7 +176,9 @@ Ranges: `MAGNITUDE_TOTAL` reads one nonempty range. `LANGLEY_FIT` reads two rang
 ### `AIRMASS_SPHERICAL`
 
 - **In plain words:** Tells you how much air a star's light crosses when the air is a round shell of equal density around the planet. Use it when the star is close to the horizon.
+
 - **Call:** `=ASTROOBS.AIRMASS_SPHERICAL(zenith,radius_ratio)`
+
 - **Inputs:**
 
   | Name | Type | Unit | Meaning | Limits |
@@ -181,7 +187,9 @@ Ranges: `MAGNITUDE_TOTAL` reads one nonempty range. `LANGLEY_FIT` reads two rang
   | `radius_ratio` | number | none | Planet radius / atmosphere height, dimensionless | finite in (0, Number.MAX_VALUE/4] |
 
 - **Result:** A number. The airmass. It has no unit.
+
 - **Errors:** Fails with `#NUM!` (invalid input) when `zenith` or `radius_ratio` is outside its range. Fails with `#NUM!` (no value) when the result is not finite. The hover message names the input. Change that input to a value inside its limits.
+
 - **Example:**
 
   ```text
@@ -193,7 +201,9 @@ Ranges: `MAGNITUDE_TOTAL` reads one nonempty range. `LANGLEY_FIT` reads two rang
 ### `AIRMASS_EXPONENTIAL`
 
 - **In plain words:** Tells you how much air a star's light crosses when the air gets thinner with height, as real air does. Use it for the best airmass near the horizon.
+
 - **Call:** `=ASTROOBS.AIRMASS_EXPONENTIAL(zenith,radius_ratio)`
+
 - **Inputs:**
 
   | Name | Type | Unit | Meaning | Limits |
@@ -202,7 +212,9 @@ Ranges: `MAGNITUDE_TOTAL` reads one nonempty range. `LANGLEY_FIT` reads two rang
   | `radius_ratio` | number | none | Planet radius / scale height, dimensionless | finite in (0, Number.MAX_VALUE/4] |
 
 - **Result:** A number. The airmass. It has no unit. It is exactly 1 straight overhead.
+
 - **Errors:** Fails with `#NUM!` (invalid input) when `zenith` or `radius_ratio` is outside its range. Fails with `#NUM!` (no value) when the result is not finite. The hover message names the input. Change that input to a value inside its limits.
+
 - **Example:**
 
   ```text
@@ -214,7 +226,9 @@ Ranges: `MAGNITUDE_TOTAL` reads one nonempty range. `LANGLEY_FIT` reads two rang
 ### `OBSERVED_MAGNITUDE`
 
 - **In plain words:** Tells you how faint a star looks from the ground, when you know its brightness above the air. Use it to plan an observation.
+
 - **Call:** `=ASTROOBS.OBSERVED_MAGNITUDE(magnitude,coefficient,airmass)`
+
 - **Inputs:**
 
   | Name | Type | Unit | Meaning | Limits |
@@ -224,7 +238,9 @@ Ranges: `MAGNITUDE_TOTAL` reads one nonempty range. `LANGLEY_FIT` reads two rang
   | `airmass` | number | none | Dimensionless airmass | finite and at least zero |
 
 - **Result:** A number. The magnitude seen from the ground, in magnitudes.
+
 - **Errors:** Fails with `#NUM!` (invalid input) when an input is not finite, or `airmass` is below 0. Fails with `#NUM!` (no value) when the result is not finite. The hover message names the input. Change that input to a value inside its limits.
+
 - **Example:**
 
   ```text
@@ -236,7 +252,9 @@ Ranges: `MAGNITUDE_TOTAL` reads one nonempty range. `LANGLEY_FIT` reads two rang
 ### `EXTRA_ATMOSPHERIC_MAGNITUDE`
 
 - **In plain words:** Tells you how bright a star is above the air, when you measured it from the ground. Use it to remove the loss of light in the air.
+
 - **Call:** `=ASTROOBS.EXTRA_ATMOSPHERIC_MAGNITUDE(magnitude,coefficient,airmass)`
+
 - **Inputs:**
 
   | Name | Type | Unit | Meaning | Limits |
@@ -246,7 +264,9 @@ Ranges: `MAGNITUDE_TOTAL` reads one nonempty range. `LANGLEY_FIT` reads two rang
   | `airmass` | number | none | Dimensionless airmass | finite and at least zero |
 
 - **Result:** A number. The magnitude above the air, in magnitudes.
+
 - **Errors:** Fails with `#NUM!` (invalid input) when an input is not finite, or `airmass` is below 0. Fails with `#NUM!` (no value) when the result is not finite. The hover message names the input. Change that input to a value inside its limits.
+
 - **Example:**
 
   ```text
@@ -258,7 +278,9 @@ Ranges: `MAGNITUDE_TOTAL` reads one nonempty range. `LANGLEY_FIT` reads two rang
 ### `TRANSMISSION`
 
 - **In plain words:** Tells you what part of the light gets through the air. A result of 0.8 means that 80 percent of the light arrives.
+
 - **Call:** `=ASTROOBS.TRANSMISSION(optical_depth,airmass)`
+
 - **Inputs:**
 
   | Name | Type | Unit | Meaning | Limits |
@@ -267,7 +289,9 @@ Ranges: `MAGNITUDE_TOTAL` reads one nonempty range. `LANGLEY_FIT` reads two rang
   | `airmass` | number | none | Dimensionless airmass | finite and at least zero |
 
 - **Result:** A number. A number from 0 to 1. It has no unit.
+
 - **Errors:** Fails with `#NUM!` (invalid input) when `optical_depth` or `airmass` is not finite or is below 0. Fails with `#NUM!` (no value) when the result is not finite. The hover message names the input. Change that input to a value inside its limits.
+
 - **Example:**
 
   ```text
@@ -279,7 +303,9 @@ Ranges: `MAGNITUDE_TOTAL` reads one nonempty range. `LANGLEY_FIT` reads two rang
 ### `EXTINCTION_FROM_OPTICAL_DEPTH`
 
 - **In plain words:** Changes the opaqueness of the air into the extinction in magnitudes. Use it when a source gives you one and you need the other.
+
 - **Call:** `=ASTROOBS.EXTINCTION_FROM_OPTICAL_DEPTH(optical_depth)`
+
 - **Inputs:**
 
   | Name | Type | Unit | Meaning | Limits |
@@ -287,7 +313,9 @@ Ranges: `MAGNITUDE_TOTAL` reads one nonempty range. `LANGLEY_FIT` reads two rang
   | `optical_depth` | number | none | Dimensionless optical depth | finite, either sign |
 
 - **Result:** A number. The extinction coefficient, in magnitudes for each unit of airmass.
+
 - **Errors:** Fails with `#NUM!` (invalid input) when `optical_depth` is not finite. Fails with `#NUM!` (no value) when the result is not finite. The hover message names the input. Change that input to a value inside its limits.
+
 - **Example:**
 
   ```text
@@ -299,7 +327,9 @@ Ranges: `MAGNITUDE_TOTAL` reads one nonempty range. `LANGLEY_FIT` reads two rang
 ### `OPTICAL_DEPTH_FROM_EXTINCTION`
 
 - **In plain words:** Changes the extinction in magnitudes into the opaqueness of the air. It is the reverse of `extinction_from_optical_depth`.
+
 - **Call:** `=ASTROOBS.OPTICAL_DEPTH_FROM_EXTINCTION(coefficient)`
+
 - **Inputs:**
 
   | Name | Type | Unit | Meaning | Limits |
@@ -307,7 +337,9 @@ Ranges: `MAGNITUDE_TOTAL` reads one nonempty range. `LANGLEY_FIT` reads two rang
   | `coefficient` | number | mag per airmass | Extinction in mag per unit airmass | finite, either sign |
 
 - **Result:** A number. The optical depth. It has no unit.
+
 - **Errors:** Fails with `#NUM!` (invalid input) when `coefficient` is not finite. Fails with `#NUM!` (no value) when the result is not finite. The hover message names the input. Change that input to a value inside its limits.
+
 - **Example:**
 
   ```text
@@ -319,7 +351,9 @@ Ranges: `MAGNITUDE_TOTAL` reads one nonempty range. `LANGLEY_FIT` reads two rang
 ### `OPTICAL_DEPTH_POWER_LAW`
 
 - **In plain words:** Tells you the optical depth of the air at one colour, when you know it at another colour. It uses a power law.
+
 - **Call:** `=ASTROOBS.OPTICAL_DEPTH_POWER_LAW(tau_ref,wavelength,wavelength_ref,exponent)`
+
 - **Inputs:**
 
   | Name | Type | Unit | Meaning | Limits |
@@ -330,7 +364,9 @@ Ranges: `MAGNITUDE_TOTAL` reads one nonempty range. `LANGLEY_FIT` reads two rang
   | `exponent` | number | none | Dimensionless exponent | finite, either sign |
 
 - **Result:** A number. Scale optical depth by a wavelength power law.
+
 - **Errors:** Gives `#NUM!` when an input (`tau_ref`, `wavelength`, `wavelength_ref`, `exponent`) is outside its limits, or when the result is not finite. The hover message names the input. Change that input to a value inside its limits.
+
 - **Example:**
 
   ```text
@@ -342,7 +378,9 @@ Ranges: `MAGNITUDE_TOTAL` reads one nonempty range. `LANGLEY_FIT` reads two rang
 ### `ANGSTROM_EXPONENT`
 
 - **In plain words:** Tells you the exponent of the power law that links the optical depth at two colours.
+
 - **Call:** `=ASTROOBS.ANGSTROM_EXPONENT(tau_1,wavelength_1,tau_2,wavelength_2)`
+
 - **Inputs:**
 
   | Name | Type | Unit | Meaning | Limits |
@@ -353,7 +391,9 @@ Ranges: `MAGNITUDE_TOTAL` reads one nonempty range. `LANGLEY_FIT` reads two rang
   | `wavelength_2` | number | common wavelength unit | Second wavelength in a common wavelength unit | finite and above zero |
 
 - **Result:** A number. Find the power-law exponent from two optical depths.
+
 - **Errors:** Gives `#NUM!` when an input (`tau_1`, `wavelength_1`, `tau_2`, `wavelength_2`) is outside its limits, or when the result is not finite. The hover message names the input. Change that input to a value inside its limits.
+
 - **Example:**
 
   ```text
@@ -365,7 +405,9 @@ Ranges: `MAGNITUDE_TOTAL` reads one nonempty range. `LANGLEY_FIT` reads two rang
 ### `RAYLEIGH_OPTICAL_DEPTH`
 
 - **In plain words:** Tells you the optical depth that the gas of the air causes at one colour and one pressure, from a known value.
+
 - **Call:** `=ASTROOBS.RAYLEIGH_OPTICAL_DEPTH(tau_ref,wavelength,wavelength_ref,pressure,pressure_ref)`
+
 - **Inputs:**
 
   | Name | Type | Unit | Meaning | Limits |
@@ -377,7 +419,9 @@ Ranges: `MAGNITUDE_TOTAL` reads one nonempty range. `LANGLEY_FIT` reads two rang
   | `pressure_ref` | number | none | Reference pressure in the same unit | finite and above zero |
 
 - **Result:** A number. Scale Rayleigh optical depth by wavelength and pressure.
+
 - **Errors:** Gives `#NUM!` when an input (`tau_ref`, `wavelength`, `wavelength_ref`, `pressure`, `pressure_ref`) is outside its limits, or when the result is not finite. The hover message names the input. Change that input to a value inside its limits.
+
 - **Example:**
 
   ```text
@@ -389,7 +433,9 @@ Ranges: `MAGNITUDE_TOTAL` reads one nonempty range. `LANGLEY_FIT` reads two rang
 ### `AB_MAGNITUDE`
 
 - **In plain words:** Gives the AB magnitude of a source, when you know how much light it sends for each unit of frequency. Use it to compare brightness in the AB system.
+
 - **Call:** `=ASTROOBS.AB_MAGNITUDE(flux_density)`
+
 - **Inputs:**
 
   | Name | Type | Unit | Meaning | Limits |
@@ -397,7 +443,9 @@ Ranges: `MAGNITUDE_TOTAL` reads one nonempty range. `LANGLEY_FIT` reads two rang
   | `flux_density` | number | Jy | Flux density in Jy | finite and above zero |
 
 - **Result:** A number. The AB magnitude, in magnitudes.
+
 - **Errors:** Fails with `#NUM!` (invalid input) when `flux_density` is not finite or is 0 or below. Fails with `#NUM!` (no value) when the result is not finite. The hover message names the input. Change that input to a value inside its limits.
+
 - **Example:**
 
   ```text
@@ -409,7 +457,9 @@ Ranges: `MAGNITUDE_TOTAL` reads one nonempty range. `LANGLEY_FIT` reads two rang
 ### `FLUX_DENSITY_FROM_AB`
 
 - **In plain words:** Gives the flux density in jansky of a source, when you know its AB magnitude. It is the reverse of `ab_magnitude`.
+
 - **Call:** `=ASTROOBS.FLUX_DENSITY_FROM_AB(magnitude)`
+
 - **Inputs:**
 
   | Name | Type | Unit | Meaning | Limits |
@@ -417,7 +467,9 @@ Ranges: `MAGNITUDE_TOTAL` reads one nonempty range. `LANGLEY_FIT` reads two rang
   | `magnitude` | number | mag | AB magnitude in mag | finite |
 
 - **Result:** A number. The flux density per unit of frequency, in jansky.
+
 - **Errors:** Fails with `#NUM!` (invalid input) when `magnitude` is not finite. Fails with `#NUM!` (no value) when the result is too large or not finite. The hover message names the input. Change that input to a value inside its limits.
+
 - **Example:**
 
   ```text
@@ -429,7 +481,9 @@ Ranges: `MAGNITUDE_TOTAL` reads one nonempty range. `LANGLEY_FIT` reads two rang
 ### `ST_MAGNITUDE`
 
 - **In plain words:** Gives the ST magnitude of a source, when you know how much light it sends for each unit of wavelength. Use it to compare brightness in the ST system.
+
 - **Call:** `=ASTROOBS.ST_MAGNITUDE(flux_density)`
+
 - **Inputs:**
 
   | Name | Type | Unit | Meaning | Limits |
@@ -437,7 +491,9 @@ Ranges: `MAGNITUDE_TOTAL` reads one nonempty range. `LANGLEY_FIT` reads two rang
   | `flux_density` | number | erg s^-1 cm^-2 A^-1 | Flux density in erg s^-1 cm^-2 A^-1 | finite and above zero |
 
 - **Result:** A number. The ST magnitude, in magnitudes.
+
 - **Errors:** Fails with `#NUM!` (invalid input) when `flux_density` is not finite or is 0 or below. Fails with `#NUM!` (no value) when the result is not finite. The hover message names the input. Change that input to a value inside its limits.
+
 - **Example:**
 
   ```text
@@ -449,7 +505,9 @@ Ranges: `MAGNITUDE_TOTAL` reads one nonempty range. `LANGLEY_FIT` reads two rang
 ### `FLUX_DENSITY_FROM_ST`
 
 - **In plain words:** Gives the flux density per angstrom of a source, when you know its ST magnitude. It is the reverse of `st_magnitude`.
+
 - **Call:** `=ASTROOBS.FLUX_DENSITY_FROM_ST(magnitude)`
+
 - **Inputs:**
 
   | Name | Type | Unit | Meaning | Limits |
@@ -457,7 +515,9 @@ Ranges: `MAGNITUDE_TOTAL` reads one nonempty range. `LANGLEY_FIT` reads two rang
   | `magnitude` | number | mag | ST magnitude in mag | finite |
 
 - **Result:** A number. The flux density per unit of wavelength, in erg per second per square centimetre per angstrom.
+
 - **Errors:** Fails with `#NUM!` (invalid input) when `magnitude` is not finite. Fails with `#NUM!` (no value) when the result is too large or not finite. The hover message names the input. Change that input to a value inside its limits.
+
 - **Example:**
 
   ```text
@@ -469,7 +529,9 @@ Ranges: `MAGNITUDE_TOTAL` reads one nonempty range. `LANGLEY_FIT` reads two rang
 ### `FLUX_NU_FROM_LAMBDA`
 
 - **In plain words:** Changes a flux density for each unit of wavelength into a flux density for each unit of frequency. Use it when one catalogue gives wavelength and another gives frequency.
+
 - **Call:** `=ASTROOBS.FLUX_NU_FROM_LAMBDA(flux_density,wavelength)`
+
 - **Inputs:**
 
   | Name | Type | Unit | Meaning | Limits |
@@ -478,7 +540,9 @@ Ranges: `MAGNITUDE_TOTAL` reads one nonempty range. `LANGLEY_FIT` reads two rang
   | `wavelength` | number | angstrom | Wavelength in angstrom | finite and above zero |
 
 - **Result:** A number. The flux density per unit of frequency, in jansky.
+
 - **Errors:** Fails with `#NUM!` (invalid input) when `flux_density` is not finite, or `wavelength` is not finite or is 0 or below. Fails with `#NUM!` (no value) when the result is not finite. The hover message names the input. Change that input to a value inside its limits.
+
 - **Example:**
 
   ```text
@@ -490,7 +554,9 @@ Ranges: `MAGNITUDE_TOTAL` reads one nonempty range. `LANGLEY_FIT` reads two rang
 ### `FLUX_LAMBDA_FROM_NU`
 
 - **In plain words:** Changes a flux density for each unit of frequency into a flux density for each unit of wavelength. It is the reverse of `flux_nu_from_lambda`.
+
 - **Call:** `=ASTROOBS.FLUX_LAMBDA_FROM_NU(flux_density,wavelength)`
+
 - **Inputs:**
 
   | Name | Type | Unit | Meaning | Limits |
@@ -499,7 +565,9 @@ Ranges: `MAGNITUDE_TOTAL` reads one nonempty range. `LANGLEY_FIT` reads two rang
   | `wavelength` | number | angstrom | Wavelength in angstrom | finite and above zero |
 
 - **Result:** A number. The flux density per unit of wavelength, in erg per second per square centimetre per angstrom.
+
 - **Errors:** Fails with `#NUM!` (invalid input) when `flux_density` is not finite, or `wavelength` is not finite or is 0 or below. Fails with `#NUM!` (no value) when the result is not finite. The hover message names the input. Change that input to a value inside its limits.
+
 - **Example:**
 
   ```text
@@ -511,7 +579,9 @@ Ranges: `MAGNITUDE_TOTAL` reads one nonempty range. `LANGLEY_FIT` reads two rang
 ### `ZENITH_DISTANCE`
 
 - **In plain words:** Tells you how far an object is from straight overhead. Use it before you find the airmass.
+
 - **Call:** `=ASTROOBS.ZENITH_DISTANCE(hour_angle,declination,latitude)`
+
 - **Inputs:**
 
   | Name | Type | Unit | Meaning | Limits |
@@ -521,7 +591,9 @@ Ranges: `MAGNITUDE_TOTAL` reads one nonempty range. `LANGLEY_FIT` reads two rang
   | `latitude` | number | radians | Northward latitude in radians | finite in [-pi/2, pi/2] |
 
 - **Result:** A number. The zenith distance, in radians, from 0 to pi.
+
 - **Errors:** Fails with `#NUM!` (invalid input) when an input is not finite or is outside its range. Fails with `#NUM!` (no value) when the result is not finite. The hover message names the input. Change that input to a value inside its limits.
+
 - **Example:**
 
   ```text
@@ -533,7 +605,9 @@ Ranges: `MAGNITUDE_TOTAL` reads one nonempty range. `LANGLEY_FIT` reads two rang
 ### `PARALLACTIC_ANGLE`
 
 - **In plain words:** Tells you how the up direction of the sky tilts at an object. Use it to know how a picture turns, or how the air splits colours.
+
 - **Call:** `=ASTROOBS.PARALLACTIC_ANGLE(hour_angle,declination,latitude)`
+
 - **Inputs:**
 
   | Name | Type | Unit | Meaning | Limits |
@@ -543,7 +617,9 @@ Ranges: `MAGNITUDE_TOTAL` reads one nonempty range. `LANGLEY_FIT` reads two rang
   | `latitude` | number | radians | Northward latitude in radians | finite in [-pi/2, pi/2] |
 
 - **Result:** A number. The parallactic angle, in radians, from minus pi to pi.
+
 - **Errors:** Fails with `#NUM!` (invalid input) when an input is not finite or is outside its range. Fails with `#NUM!` (no value) when the object is at the zenith, where the angle has no value, or when the result is not finite. The hover message names the input. Change that input to a value inside its limits.
+
 - **Example:**
 
   ```text
@@ -555,7 +631,9 @@ Ranges: `MAGNITUDE_TOTAL` reads one nonempty range. `LANGLEY_FIT` reads two rang
 ### `HOUR_ANGLE_AT_ZENITH_DISTANCE`
 
 - **In plain words:** Tells you when an object reaches a zenith distance that you choose. Use it to find the time window in which an object is high enough.
+
 - **Call:** `=ASTROOBS.HOUR_ANGLE_AT_ZENITH_DISTANCE(zenith,declination,latitude)`
+
 - **Inputs:**
 
   | Name | Type | Unit | Meaning | Limits |
@@ -565,7 +643,9 @@ Ranges: `MAGNITUDE_TOTAL` reads one nonempty range. `LANGLEY_FIT` reads two rang
   | `latitude` | number | radians | Northward latitude in radians | finite in [-pi/2, pi/2] |
 
 - **Result:** A number. The hour angle, in radians, from 0 to pi. The object also reaches that distance at the same angle on the other side, with a minus sign.
+
 - **Errors:** Fails with `#NUM!` (invalid input) when an input is not finite or is outside its range. Fails with `#NUM!` (no value) when the object never reaches that zenith distance at this latitude. The hover message names the input. Change that input to a value inside its limits.
+
 - **Example:**
 
   ```text
@@ -577,7 +657,9 @@ Ranges: `MAGNITUDE_TOTAL` reads one nonempty range. `LANGLEY_FIT` reads two rang
 ### `ZENITH_DISTANCE_RATE`
 
 - **In plain words:** Tells you how fast the zenith distance of an object changes when the hour angle grows.
+
 - **Call:** `=ASTROOBS.ZENITH_DISTANCE_RATE(hour_angle,declination,latitude)`
+
 - **Inputs:**
 
   | Name | Type | Unit | Meaning | Limits |
@@ -587,7 +669,9 @@ Ranges: `MAGNITUDE_TOTAL` reads one nonempty range. `LANGLEY_FIT` reads two rang
   | `latitude` | number | radians | Northward latitude in radians | finite in [-pi/2, pi/2] |
 
 - **Result:** A number. Zenith distance derivative with respect to westward hour angle.
+
 - **Errors:** Gives `#NUM!` when an input (`hour_angle`, `declination`, `latitude`) is outside its limits, or when the result is not finite. The hover message names the input. Change that input to a value inside its limits.
+
 - **Example:**
 
   ```text
@@ -599,7 +683,9 @@ Ranges: `MAGNITUDE_TOTAL` reads one nonempty range. `LANGLEY_FIT` reads two rang
 ### `PARALLACTIC_ANGLE_RATE`
 
 - **In plain words:** Tells you how fast the parallactic angle of an object changes when the hour angle grows.
+
 - **Call:** `=ASTROOBS.PARALLACTIC_ANGLE_RATE(hour_angle,declination,latitude)`
+
 - **Inputs:**
 
   | Name | Type | Unit | Meaning | Limits |
@@ -609,7 +695,9 @@ Ranges: `MAGNITUDE_TOTAL` reads one nonempty range. `LANGLEY_FIT` reads two rang
   | `latitude` | number | radians | Northward latitude in radians | finite in [-pi/2, pi/2] |
 
 - **Result:** A number. Parallactic angle derivative with respect to westward hour angle.
+
 - **Errors:** Gives `#NUM!` when an input (`hour_angle`, `declination`, `latitude`) is outside its limits, or when the result is not finite. The hover message names the input. Change that input to a value inside its limits.
+
 - **Example:**
 
   ```text
@@ -621,7 +709,9 @@ Ranges: `MAGNITUDE_TOTAL` reads one nonempty range. `LANGLEY_FIT` reads two rang
 ### `MAGNITUDE_FROM_FLUX_RATIO`
 
 - **In plain words:** Tells you the difference in magnitude between two sources, when you know how many times one is brighter than the other.
+
 - **Call:** `=ASTROOBS.MAGNITUDE_FROM_FLUX_RATIO(ratio)`
+
 - **Inputs:**
 
   | Name | Type | Unit | Meaning | Limits |
@@ -629,7 +719,9 @@ Ranges: `MAGNITUDE_TOTAL` reads one nonempty range. `LANGLEY_FIT` reads two rang
   | `ratio` | number | none | Dimensionless flux ratio F1/F2 | finite and above zero |
 
 - **Result:** A number. The magnitude of the first source minus the magnitude of the second, in magnitudes.
+
 - **Errors:** Fails with `#NUM!` (invalid input) when `ratio` is not finite or is 0 or below. The hover message names the input. Change that input to a value inside its limits.
+
 - **Example:**
 
   ```text
@@ -641,7 +733,9 @@ Ranges: `MAGNITUDE_TOTAL` reads one nonempty range. `LANGLEY_FIT` reads two rang
 ### `FLUX_RATIO_FROM_MAGNITUDE`
 
 - **In plain words:** Tells you how many times brighter one source is than another, when you know the difference in their magnitudes.
+
 - **Call:** `=ASTROOBS.FLUX_RATIO_FROM_MAGNITUDE(magnitude_difference)`
+
 - **Inputs:**
 
   | Name | Type | Unit | Meaning | Limits |
@@ -649,7 +743,9 @@ Ranges: `MAGNITUDE_TOTAL` reads one nonempty range. `LANGLEY_FIT` reads two rang
   | `magnitude_difference` | number | mag | Magnitude difference m1-m2 in mag | finite |
 
 - **Result:** A number. The flux of the first source divided by the flux of the second. No unit.
+
 - **Errors:** Fails with `#NUM!` (invalid input) when `magnitude_difference` is not finite. Fails with `#NUM!` (no value) when the result is too large or not finite. The hover message names the input. Change that input to a value inside its limits.
+
 - **Example:**
 
   ```text
@@ -661,7 +757,9 @@ Ranges: `MAGNITUDE_TOTAL` reads one nonempty range. `LANGLEY_FIT` reads two rang
 ### `MAGNITUDE_SUM`
 
 - **In plain words:** Tells you the magnitude of two sources that you cannot see apart, for example a close pair of stars.
+
 - **Call:** `=ASTROOBS.MAGNITUDE_SUM(magnitude_1,magnitude_2)`
+
 - **Inputs:**
 
   | Name | Type | Unit | Meaning | Limits |
@@ -670,7 +768,9 @@ Ranges: `MAGNITUDE_TOTAL` reads one nonempty range. `LANGLEY_FIT` reads two rang
   | `magnitude_2` | number | mag | Second magnitude in the same system, in mag | finite |
 
 - **Result:** A number. The magnitude of both sources together, in magnitudes.
+
 - **Errors:** Fails with `#NUM!` (invalid input) when an input is not finite. Fails with `#NUM!` (no value) when the result is not finite. The hover message names the input. Change that input to a value inside its limits.
+
 - **Example:**
 
   ```text
@@ -682,7 +782,9 @@ Ranges: `MAGNITUDE_TOTAL` reads one nonempty range. `LANGLEY_FIT` reads two rang
 ### `DISTANCE_MODULUS`
 
 - **In plain words:** Tells you the difference between the apparent and the true brightness of a star, when you know its distance. It ignores dust.
+
 - **Call:** `=ASTROOBS.DISTANCE_MODULUS(distance_pc)`
+
 - **Inputs:**
 
   | Name | Type | Unit | Meaning | Limits |
@@ -690,7 +792,9 @@ Ranges: `MAGNITUDE_TOTAL` reads one nonempty range. `LANGLEY_FIT` reads two rang
   | `distance_pc` | number | parsecs | Distance in parsecs | finite and above zero |
 
 - **Result:** A number. The distance modulus, in magnitudes.
+
 - **Errors:** Fails with `#NUM!` (invalid input) when `distance_pc` is not finite or is 0 or below. Fails with `#NUM!` (no value) when the result is not finite. The hover message names the input. Change that input to a value inside its limits.
+
 - **Example:**
 
   ```text
@@ -702,7 +806,9 @@ Ranges: `MAGNITUDE_TOTAL` reads one nonempty range. `LANGLEY_FIT` reads two rang
 ### `DISTANCE_FROM_MODULUS`
 
 - **In plain words:** Tells you how far away a star is, when you know its distance modulus. It is the reverse of `distance_modulus`.
+
 - **Call:** `=ASTROOBS.DISTANCE_FROM_MODULUS(modulus)`
+
 - **Inputs:**
 
   | Name | Type | Unit | Meaning | Limits |
@@ -710,7 +816,9 @@ Ranges: `MAGNITUDE_TOTAL` reads one nonempty range. `LANGLEY_FIT` reads two rang
   | `modulus` | number | mag | Distance modulus in mag | finite |
 
 - **Result:** A number. The distance, in parsec.
+
 - **Errors:** Fails with `#NUM!` (invalid input) when `modulus` is not finite. Fails with `#NUM!` (no value) when the result is too large or not finite. The hover message names the input. Change that input to a value inside its limits.
+
 - **Example:**
 
   ```text
@@ -722,7 +830,9 @@ Ranges: `MAGNITUDE_TOTAL` reads one nonempty range. `LANGLEY_FIT` reads two rang
 ### `ABSOLUTE_MAGNITUDE`
 
 - **In plain words:** Tells you how bright a star would look from 10 parsec away. Use it to compare stars at one fair distance.
+
 - **Call:** `=ASTROOBS.ABSOLUTE_MAGNITUDE(magnitude,distance_pc)`
+
 - **Inputs:**
 
   | Name | Type | Unit | Meaning | Limits |
@@ -731,7 +841,9 @@ Ranges: `MAGNITUDE_TOTAL` reads one nonempty range. `LANGLEY_FIT` reads two rang
   | `distance_pc` | number | parsecs | Distance in parsecs | finite and above zero |
 
 - **Result:** A number. The absolute magnitude, in magnitudes.
+
 - **Errors:** Fails with `#NUM!` (invalid input) when `magnitude` is not finite, or `distance_pc` is not finite or is 0 or below. Fails with `#NUM!` (no value) when the result is not finite. The hover message names the input. Change that input to a value inside its limits.
+
 - **Example:**
 
   ```text
@@ -743,7 +855,9 @@ Ranges: `MAGNITUDE_TOTAL` reads one nonempty range. `LANGLEY_FIT` reads two rang
 ### `LANGLEY_FIT`
 
 - **In plain words:** Finds how much the air dims starlight, from a set of measurements of one star at different heights in the sky. Use it to find the extinction of a night.
+
 - **Call:** `=ASTROOBS.LANGLEY_FIT(airmass,magnitude)`
+
 - **Inputs:**
 
   | Name | Type | Unit | Meaning | Limits |
@@ -752,7 +866,9 @@ Ranges: `MAGNITUDE_TOTAL` reads one nonempty range. `LANGLEY_FIT` reads two rang
   | `magnitude` | range of numbers | mag | Range in mag, row by row | finite values, same count as airmass |
 
 - **Result:** A row of two cells (numbers): the slope in mag per airmass, then the intercept in mag.
+
 - **Errors:** Fails with `#NUM!` (invalid input) when the lists have different lengths, have fewer than 2 values, or hold a value that is not finite. Fails with `#NUM!` (no value) when all airmass values are equal or the result is not finite. The hover message names the input. Change that input to a value inside its limits.
+
 - **Example:**
 
   ```text
@@ -764,7 +880,9 @@ Ranges: `MAGNITUDE_TOTAL` reads one nonempty range. `LANGLEY_FIT` reads two rang
 ### `MAGNITUDE_PER_PIXEL`
 
 - **In plain words:** Tells you the magnitude in one pixel of a picture, when you know the brightness of the sky or of a nebula for each square arcsecond.
+
 - **Call:** `=ASTROOBS.MAGNITUDE_PER_PIXEL(surface_brightness,pixel_area)`
+
 - **Inputs:**
 
   | Name | Type | Unit | Meaning | Limits |
@@ -773,7 +891,9 @@ Ranges: `MAGNITUDE_TOTAL` reads one nonempty range. `LANGLEY_FIT` reads two rang
   | `pixel_area` | number | square arcseconds | Area in square arcseconds | finite and above zero |
 
 - **Result:** A number. The magnitude of one pixel, in magnitudes.
+
 - **Errors:** Fails with `#NUM!` (invalid input) when `surface_brightness` is not finite, or `pixel_area` is not finite or is 0 or below. Fails with `#NUM!` (no value) when the result is not finite. The hover message names the input. Change that input to a value inside its limits.
+
 - **Example:**
 
   ```text
@@ -785,7 +905,9 @@ Ranges: `MAGNITUDE_TOTAL` reads one nonempty range. `LANGLEY_FIT` reads two rang
 ### `COUNT_RATE`
 
 - **In plain words:** Tells you how many counts each second your camera records from a source, when you know its magnitude and the zero point of your camera.
+
 - **Call:** `=ASTROOBS.COUNT_RATE(magnitude,zero_point)`
+
 - **Inputs:**
 
   | Name | Type | Unit | Meaning | Limits |
@@ -794,7 +916,9 @@ Ranges: `MAGNITUDE_TOTAL` reads one nonempty range. `LANGLEY_FIT` reads two rang
   | `zero_point` | number | mag | Magnitude in mag giving one count per time unit | finite |
 
 - **Result:** A number. The count rate, in counts for each time unit of the zero point.
+
 - **Errors:** Fails with `#NUM!` (invalid input) when an input is not finite. Fails with `#NUM!` (no value) when the result is too large or not finite. The hover message names the input. Change that input to a value inside its limits.
+
 - **Example:**
 
   ```text
@@ -806,7 +930,9 @@ Ranges: `MAGNITUDE_TOTAL` reads one nonempty range. `LANGLEY_FIT` reads two rang
 ### `MAGNITUDE_TOTAL`
 
 - **In plain words:** Tells you the magnitude of the sum of the light of several stars. You give the magnitudes in a range of cells.
+
 - **Call:** `=ASTROOBS.MAGNITUDE_TOTAL(magnitudes)`
+
 - **Inputs:**
 
   | Name | Type | Unit | Meaning | Limits |
@@ -814,7 +940,9 @@ Ranges: `MAGNITUDE_TOTAL` reads one nonempty range. `LANGLEY_FIT` reads two rang
   | `magnitudes` | range of numbers | mag | Nonempty range of finite magnitudes in mag in one system, read row by row | finite |
 
 - **Result:** A number. Combined magnitude of a range of sources.
+
 - **Errors:** Gives `#NUM!` when an input (`magnitudes`) is outside its limits, or when the result is not finite. The hover message names the input. Change that input to a value inside its limits.
+
 - **Example:**
 
   ```text
@@ -826,7 +954,9 @@ Ranges: `MAGNITUDE_TOTAL` reads one nonempty range. `LANGLEY_FIT` reads two rang
 ### `SURFACE_BRIGHTNESS`
 
 - **In plain words:** Tells you the brightness of the sky in magnitudes for each square arcsecond, from the magnitude of one pixel and the area of that pixel.
+
 - **Call:** `=ASTROOBS.SURFACE_BRIGHTNESS(magnitude,pixel_area)`
+
 - **Inputs:**
 
   | Name | Type | Unit | Meaning | Limits |
@@ -835,7 +965,9 @@ Ranges: `MAGNITUDE_TOTAL` reads one nonempty range. `LANGLEY_FIT` reads two rang
   | `pixel_area` | number | square arcseconds | Area in square arcseconds | finite and above zero |
 
 - **Result:** A number. Surface brightness from pixel magnitude.
+
 - **Errors:** Gives `#NUM!` when an input (`magnitude`, `pixel_area`) is outside its limits, or when the result is not finite. The hover message names the input. Change that input to a value inside its limits.
+
 - **Example:**
 
   ```text
@@ -847,7 +979,9 @@ Ranges: `MAGNITUDE_TOTAL` reads one nonempty range. `LANGLEY_FIT` reads two rang
 ### `APPARENT_MAGNITUDE`
 
 - **In plain words:** Tells you how bright an object looks, from its absolute magnitude and its distance.
+
 - **Call:** `=ASTROOBS.APPARENT_MAGNITUDE(absolute,distance_pc)`
+
 - **Inputs:**
 
   | Name | Type | Unit | Meaning | Limits |
@@ -856,7 +990,9 @@ Ranges: `MAGNITUDE_TOTAL` reads one nonempty range. `LANGLEY_FIT` reads two rang
   | `distance_pc` | number | parsecs | Distance in parsecs | finite and above zero |
 
 - **Result:** A number. Apparent magnitude without extinction.
+
 - **Errors:** Gives `#NUM!` when an input (`absolute`, `distance_pc`) is outside its limits, or when the result is not finite. The hover message names the input. Change that input to a value inside its limits.
+
 - **Example:**
 
   ```text
@@ -868,7 +1004,9 @@ Ranges: `MAGNITUDE_TOTAL` reads one nonempty range. `LANGLEY_FIT` reads two rang
 ### `MAGNITUDE_ERROR_FROM_SNR`
 
 - **In plain words:** Tells you the size of the error of a magnitude, from the signal-to-noise ratio.
+
 - **Call:** `=ASTROOBS.MAGNITUDE_ERROR_FROM_SNR(snr)`
+
 - **Inputs:**
 
   | Name | Type | Unit | Meaning | Limits |
@@ -876,7 +1014,9 @@ Ranges: `MAGNITUDE_TOTAL` reads one nonempty range. `LANGLEY_FIT` reads two rang
   | `snr` | number | none | Signal-to-noise ratio, dimensionless | finite and above zero |
 
 - **Result:** A number. First-order magnitude error in the high-SNR approximation.
+
 - **Errors:** Gives `#NUM!` when an input (`snr`) is outside its limits, or when the result is not finite. The hover message names the input. Change that input to a value inside its limits.
+
 - **Example:**
 
   ```text
@@ -888,7 +1028,9 @@ Ranges: `MAGNITUDE_TOTAL` reads one nonempty range. `LANGLEY_FIT` reads two rang
 ### `PLATE_SCALE`
 
 - **In plain words:** Tells you how many radians of sky fit in one unit of length on the camera sensor. A longer telescope gives a smaller number.
+
 - **Call:** `=ASTROOBS.PLATE_SCALE(focal_length)`
+
 - **Inputs:**
 
   | Name | Type | Unit | Meaning | Limits |
@@ -896,7 +1038,9 @@ Ranges: `MAGNITUDE_TOTAL` reads one nonempty range. `LANGLEY_FIT` reads two rang
   | `focal_length` | number | common length unit | Length in the common length unit | finite and above zero |
 
 - **Result:** A number. Radians for each unit of length.
+
 - **Errors:** Fails with `#NUM!` (invalid input) when `focal_length` is not finite or is 0 or below. The hover message names the input. Change that input to a value inside its limits.
+
 - **Example:**
 
   ```text
@@ -908,7 +1052,9 @@ Ranges: `MAGNITUDE_TOTAL` reads one nonempty range. `LANGLEY_FIT` reads two rang
 ### `ANGULAR_SIZE`
 
 - **In plain words:** Tells you how much sky a pixel or a sensor covers, when you know its size and the focal length.
+
 - **Call:** `=ASTROOBS.ANGULAR_SIZE(size,focal_length)`
+
 - **Inputs:**
 
   | Name | Type | Unit | Meaning | Limits |
@@ -917,7 +1063,9 @@ Ranges: `MAGNITUDE_TOTAL` reads one nonempty range. `LANGLEY_FIT` reads two rang
   | `focal_length` | number | common length unit | Length in the common length unit | finite and above zero |
 
 - **Result:** A number. The angle, in radians.
+
 - **Errors:** Fails with `#NUM!` (invalid input) when `size` is not finite or is below 0, or `focal_length` is not finite or is 0 or below. The hover message names the input. Change that input to a value inside its limits.
+
 - **Example:**
 
   ```text
@@ -929,7 +1077,9 @@ Ranges: `MAGNITUDE_TOTAL` reads one nonempty range. `LANGLEY_FIT` reads two rang
 ### `SIZE_FROM_ANGLE`
 
 - **In plain words:** Tells you how long a patch of sky is on the sensor, when you know the angle.
+
 - **Call:** `=ASTROOBS.SIZE_FROM_ANGLE(angle,focal_length)`
+
 - **Inputs:**
 
   | Name | Type | Unit | Meaning | Limits |
@@ -938,7 +1088,9 @@ Ranges: `MAGNITUDE_TOTAL` reads one nonempty range. `LANGLEY_FIT` reads two rang
   | `focal_length` | number | common length unit | Length in the common length unit | finite and above zero |
 
 - **Result:** A number. The length on the sensor, in the unit of `focal_length`.
+
 - **Errors:** Fails with `#NUM!` (invalid input) when `angle` is not finite or is outside 0 to pi, or `focal_length` is not finite or is 0 or below. The hover message names the input. Change that input to a value inside its limits.
+
 - **Example:**
 
   ```text
@@ -950,7 +1102,9 @@ Ranges: `MAGNITUDE_TOTAL` reads one nonempty range. `LANGLEY_FIT` reads two rang
 ### `FOCAL_PLANE_ANGLE`
 
 - **In plain words:** Tells you the angle in the sky of a point on the sensor, when you know how far it is from the centre.
+
 - **Call:** `=ASTROOBS.FOCAL_PLANE_ANGLE(offset,focal_length)`
+
 - **Inputs:**
 
   | Name | Type | Unit | Meaning | Limits |
@@ -959,7 +1113,9 @@ Ranges: `MAGNITUDE_TOTAL` reads one nonempty range. `LANGLEY_FIT` reads two rang
   | `focal_length` | number | common length unit | Length in the common length unit | finite and above zero |
 
 - **Result:** A number. The angle from the axis, in radians.
+
 - **Errors:** Fails with `#NUM!` (invalid input) when `offset` is not finite, or `focal_length` is not finite or is 0 or below. The hover message names the input. Change that input to a value inside its limits.
+
 - **Example:**
 
   ```text
@@ -971,7 +1127,9 @@ Ranges: `MAGNITUDE_TOTAL` reads one nonempty range. `LANGLEY_FIT` reads two rang
 ### `FOCAL_PLANE_OFFSET`
 
 - **In plain words:** Tells you where on the sensor a point of the sky lands, when you know its angle from the centre.
+
 - **Call:** `=ASTROOBS.FOCAL_PLANE_OFFSET(angle,focal_length)`
+
 - **Inputs:**
 
   | Name | Type | Unit | Meaning | Limits |
@@ -980,7 +1138,9 @@ Ranges: `MAGNITUDE_TOTAL` reads one nonempty range. `LANGLEY_FIT` reads two rang
   | `focal_length` | number | common length unit | Length in the common length unit | finite and above zero |
 
 - **Result:** A number. The signed distance from the centre, in the unit of `focal_length`.
+
 - **Errors:** Fails with `#NUM!` (invalid input) when `angle` is not finite or is outside the range, or `focal_length` is not finite or is 0 or below. The hover message names the input. Change that input to a value inside its limits.
+
 - **Example:**
 
   ```text
@@ -992,7 +1152,9 @@ Ranges: `MAGNITUDE_TOTAL` reads one nonempty range. `LANGLEY_FIT` reads two rang
 ### `DIFFRACTION_LIMIT`
 
 - **In plain words:** Tells you the smallest detail that a telescope can show, set by the wave nature of light.
+
 - **Call:** `=ASTROOBS.DIFFRACTION_LIMIT(wavelength,aperture)`
+
 - **Inputs:**
 
   | Name | Type | Unit | Meaning | Limits |
@@ -1001,7 +1163,9 @@ Ranges: `MAGNITUDE_TOTAL` reads one nonempty range. `LANGLEY_FIT` reads two rang
   | `aperture` | number | common length unit | Length in the common length unit | finite and above zero |
 
 - **Result:** A number. The radius of the first dark ring of the blur of a point, in radians.
+
 - **Errors:** Fails with `#NUM!` (invalid input) when `wavelength` or `aperture` is not finite or is 0 or below. The hover message names the input. Change that input to a value inside its limits.
+
 - **Example:**
 
   ```text
@@ -1013,7 +1177,9 @@ Ranges: `MAGNITUDE_TOTAL` reads one nonempty range. `LANGLEY_FIT` reads two rang
 ### `REFRACTION_FROM_APPARENT`
 
 - **In plain words:** Tells you how much the air lifts a star, when you know where you see it.
+
 - **Call:** `=ASTROOBS.REFRACTION_FROM_APPARENT(apparent_zenith,index)`
+
 - **Inputs:**
 
   | Name | Type | Unit | Meaning | Limits |
@@ -1022,7 +1188,9 @@ Ranges: `MAGNITUDE_TOTAL` reads one nonempty range. `LANGLEY_FIT` reads two rang
   | `index` | number | none | Refractive index, dimensionless | finite and at least 1 |
 
 - **Result:** A number. The size of the bend, in radians.
+
 - **Errors:** Fails with `#NUM!` (invalid input) when `apparent_zenith` is outside 0 to pi/2, or `index` is below 1 or not finite. The hover message names the input. Change that input to a value inside its limits.
+
 - **Example:**
 
   ```text
@@ -1034,7 +1202,9 @@ Ranges: `MAGNITUDE_TOTAL` reads one nonempty range. `LANGLEY_FIT` reads two rang
 ### `REFRACTION_FROM_TRUE`
 
 - **In plain words:** Tells you how much the air lifts a star, when you know where the star truly is.
+
 - **Call:** `=ASTROOBS.REFRACTION_FROM_TRUE(true_zenith,index)`
+
 - **Inputs:**
 
   | Name | Type | Unit | Meaning | Limits |
@@ -1043,7 +1213,9 @@ Ranges: `MAGNITUDE_TOTAL` reads one nonempty range. `LANGLEY_FIT` reads two rang
   | `index` | number | none | Refractive index, dimensionless | finite and at least 1 |
 
 - **Result:** A number. The size of the bend, in radians.
+
 - **Errors:** Fails with `#NUM!` (invalid input) when `true_zenith` is outside 0 to pi/2, or `index` is below 1 or not finite. The hover message names the input. Change that input to a value inside its limits.
+
 - **Example:**
 
   ```text
@@ -1055,7 +1227,9 @@ Ranges: `MAGNITUDE_TOTAL` reads one nonempty range. `LANGLEY_FIT` reads two rang
 ### `DIFFERENTIAL_REFRACTION`
 
 - **In plain words:** Tells you how far apart the air puts two colours of one star. Use it to plan a corrector for a camera.
+
 - **Call:** `=ASTROOBS.DIFFERENTIAL_REFRACTION(true_zenith,index_1,index_2)`
+
 - **Inputs:**
 
   | Name | Type | Unit | Meaning | Limits |
@@ -1065,7 +1239,9 @@ Ranges: `MAGNITUDE_TOTAL` reads one nonempty range. `LANGLEY_FIT` reads two rang
   | `index_2` | number | none | Refractive index, dimensionless | finite and at least 1 |
 
 - **Result:** A number. The difference between the two bends, in radians. It changes sign when you swap the colours.
+
 - **Errors:** Fails with `#NUM!` (invalid input) when `true_zenith` is outside its range, or an index is below 1 or not finite. The hover message names the input. Change that input to a value inside its limits.
+
 - **Example:**
 
   ```text
@@ -1077,7 +1253,9 @@ Ranges: `MAGNITUDE_TOTAL` reads one nonempty range. `LANGLEY_FIT` reads two rang
 ### `REFRACTION_TAN_SERIES`
 
 - **In plain words:** Gives the bend of the air from a short formula with your own two coefficients. Use it when you already have coefficients for your site.
+
 - **Call:** `=ASTROOBS.REFRACTION_TAN_SERIES(apparent_zenith,a,b)`
+
 - **Inputs:**
 
   | Name | Type | Unit | Meaning | Limits |
@@ -1087,7 +1265,9 @@ Ranges: `MAGNITUDE_TOTAL` reads one nonempty range. `LANGLEY_FIT` reads two rang
   | `b` | number | radians | Cubic coefficient in radians | finite |
 
 - **Result:** A number. The size of the bend, in radians.
+
 - **Errors:** Fails with `#NUM!` (invalid input) when `apparent_zenith` is outside its range, or `a` or `b` is not finite. Fails with `#NUM!` (no value) when the result is not finite. The hover message names the input. Change that input to a value inside its limits.
+
 - **Example:**
 
   ```text
@@ -1099,7 +1279,9 @@ Ranges: `MAGNITUDE_TOTAL` reads one nonempty range. `LANGLEY_FIT` reads two rang
 ### `REFRACTION_SHELL_FROM_APPARENT`
 
 - **In plain words:** Tells you how much the air bends the light, from the apparent zenith distance. It treats the air as a thin round shell.
+
 - **Call:** `=ASTROOBS.REFRACTION_SHELL_FROM_APPARENT(apparent_zenith,index,radius_ratio)`
+
 - **Inputs:**
 
   | Name | Type | Unit | Meaning | Limits |
@@ -1109,7 +1291,9 @@ Ranges: `MAGNITUDE_TOTAL` reads one nonempty range. `LANGLEY_FIT` reads two rang
   | `radius_ratio` | number | none | Planet radius / shell height, dimensionless | finite in (0, Number.MAX_VALUE/4] |
 
 - **Result:** A number. Homogeneous shell refraction from apparent zenith distance.
+
 - **Errors:** Gives `#NUM!` when an input (`apparent_zenith`, `index`, `radius_ratio`) is outside its limits, or when the result is not finite. The hover message names the input. Change that input to a value inside its limits.
+
 - **Example:**
 
   ```text
@@ -1121,7 +1305,9 @@ Ranges: `MAGNITUDE_TOTAL` reads one nonempty range. `LANGLEY_FIT` reads two rang
 ### `REFRACTION_SHELL_FROM_TRUE`
 
 - **In plain words:** Tells you how much the air bends the light, from the true zenith distance. It treats the air as a thin round shell.
+
 - **Call:** `=ASTROOBS.REFRACTION_SHELL_FROM_TRUE(true_zenith,index,radius_ratio)`
+
 - **Inputs:**
 
   | Name | Type | Unit | Meaning | Limits |
@@ -1131,7 +1317,9 @@ Ranges: `MAGNITUDE_TOTAL` reads one nonempty range. `LANGLEY_FIT` reads two rang
   | `radius_ratio` | number | none | Planet radius / shell height, dimensionless | finite in (0, Number.MAX_VALUE/4] |
 
 - **Result:** A number. Homogeneous shell refraction from true zenith distance.
+
 - **Errors:** Gives `#NUM!` when an input (`true_zenith`, `index`, `radius_ratio`) is outside its limits, or when the result is not finite. The hover message names the input. Change that input to a value inside its limits.
+
 - **Example:**
 
   ```text
@@ -1143,7 +1331,9 @@ Ranges: `MAGNITUDE_TOTAL` reads one nonempty range. `LANGLEY_FIT` reads two rang
 ### `SIGNAL_TO_NOISE`
 
 - **In plain words:** Tells you how clean a measurement will be, when you know the source, the sky, the camera and the exposure time.
+
 - **Call:** `=ASTROOBS.SIGNAL_TO_NOISE(source_rate,sky_rate,dark_rate,read_noise,pixels,exposure)`
+
 - **Inputs:**
 
   | Name | Type | Unit | Meaning | Limits |
@@ -1156,7 +1346,9 @@ Ranges: `MAGNITUDE_TOTAL` reads one nonempty range. `LANGLEY_FIT` reads two rang
   | `exposure` | number | common time unit | Exposure in the rate time unit | finite and above zero |
 
 - **Result:** A number. The signal-to-noise ratio. It has no unit.
+
 - **Errors:** Fails with `#NUM!` (invalid input) when an input is not finite or is outside its range. Fails with `#NUM!` (no value) when all noise and the source are 0, or the result is not finite. The hover message names the input. Change that input to a value inside its limits.
+
 - **Example:**
 
   ```text
@@ -1168,7 +1360,9 @@ Ranges: `MAGNITUDE_TOTAL` reads one nonempty range. `LANGLEY_FIT` reads two rang
 ### `EXPOSURE_TIME`
 
 - **In plain words:** Tells you how long to expose to reach the signal-to-noise ratio that you want.
+
 - **Call:** `=ASTROOBS.EXPOSURE_TIME(snr,source_rate,sky_rate,dark_rate,read_noise,pixels)`
+
 - **Inputs:**
 
   | Name | Type | Unit | Meaning | Limits |
@@ -1181,7 +1375,9 @@ Ranges: `MAGNITUDE_TOTAL` reads one nonempty range. `LANGLEY_FIT` reads two rang
   | `pixels` | number | none | Aperture pixel count, may be fractional | finite and above zero |
 
 - **Result:** A number. The exposure time, in the time unit of the rates.
+
 - **Errors:** Fails with `#NUM!` (invalid input) when an input is not finite or is outside its range. Fails with `#NUM!` (no value) when the result is not finite. The hover message names the input. Change that input to a value inside its limits.
+
 - **Example:**
 
   ```text
@@ -1193,7 +1389,9 @@ Ranges: `MAGNITUDE_TOTAL` reads one nonempty range. `LANGLEY_FIT` reads two rang
 ### `LIMITING_SOURCE_RATE`
 
 - **In plain words:** Tells you the faintest source that you can measure at the wanted ratio in a fixed exposure time.
+
 - **Call:** `=ASTROOBS.LIMITING_SOURCE_RATE(snr,exposure,sky_rate,dark_rate,read_noise,pixels)`
+
 - **Inputs:**
 
   | Name | Type | Unit | Meaning | Limits |
@@ -1206,7 +1404,9 @@ Ranges: `MAGNITUDE_TOTAL` reads one nonempty range. `LANGLEY_FIT` reads two rang
   | `pixels` | number | none | Aperture pixel count, may be fractional | finite and above zero |
 
 - **Result:** A number. The source rate, in electrons for each time unit from the whole source.
+
 - **Errors:** Fails with `#NUM!` (invalid input) when an input is not finite or is outside its range. Fails with `#NUM!` (no value) when the result is not finite. The hover message names the input. Change that input to a value inside its limits.
+
 - **Example:**
 
   ```text
@@ -1218,7 +1418,9 @@ Ranges: `MAGNITUDE_TOTAL` reads one nonempty range. `LANGLEY_FIT` reads two rang
 ### `SIGNAL_TO_NOISE_CCD`
 
 - **In plain words:** Tells you the signal-to-noise ratio of a camera measurement. It counts the digitization noise and the noise of the sky estimate.
+
 - **Call:** `=ASTROOBS.SIGNAL_TO_NOISE_CCD(source_rate,sky_rate,dark_rate,read_noise,digitization_noise,pixels,sky_pixels,exposure)`
+
 - **Inputs:**
 
   | Name | Type | Unit | Meaning | Limits |
@@ -1233,7 +1435,9 @@ Ranges: `MAGNITUDE_TOTAL` reads one nonempty range. `LANGLEY_FIT` reads two rang
   | `exposure` | number | common time unit | Exposure in the rate time unit | finite and above zero |
 
 - **Result:** A number. Signal-to-noise ratio including digitization and sky-estimate noise.
+
 - **Errors:** Gives `#NUM!` when an input (`source_rate`, `sky_rate`, `dark_rate`, `read_noise`, `digitization_noise`, `pixels`, `sky_pixels`, `exposure`) is outside its limits, or when the result is not finite. The hover message names the input. Change that input to a value inside its limits.
+
 - **Example:**
 
   ```text
@@ -1245,7 +1449,9 @@ Ranges: `MAGNITUDE_TOTAL` reads one nonempty range. `LANGLEY_FIT` reads two rang
 ### `EXPOSURE_TIME_CCD`
 
 - **In plain words:** Tells you how long the camera must expose to reach a signal-to-noise ratio. It counts the digitization noise and the noise of the sky estimate.
+
 - **Call:** `=ASTROOBS.EXPOSURE_TIME_CCD(snr,source_rate,sky_rate,dark_rate,read_noise,digitization_noise,pixels,sky_pixels)`
+
 - **Inputs:**
 
   | Name | Type | Unit | Meaning | Limits |
@@ -1260,7 +1466,9 @@ Ranges: `MAGNITUDE_TOTAL` reads one nonempty range. `LANGLEY_FIT` reads two rang
   | `sky_pixels` | number | none | Sky-estimate pixel count | finite and above zero |
 
 - **Result:** A number. Exposure for a requested signal-to-noise ratio including digitization and sky-estimate noise.
+
 - **Errors:** Gives `#NUM!` when an input (`snr`, `source_rate`, `sky_rate`, `dark_rate`, `read_noise`, `digitization_noise`, `pixels`, `sky_pixels`) is outside its limits, or when the result is not finite. The hover message names the input. Change that input to a value inside its limits.
+
 - **Example:**
 
   ```text
@@ -1272,7 +1480,9 @@ Ranges: `MAGNITUDE_TOTAL` reads one nonempty range. `LANGLEY_FIT` reads two rang
 ### `LIMITING_SOURCE_RATE_CCD`
 
 - **In plain words:** Tells you the faintest source rate that gives a signal-to-noise ratio in one exposure. It counts the digitization noise and the noise of the sky estimate.
+
 - **Call:** `=ASTROOBS.LIMITING_SOURCE_RATE_CCD(snr,exposure,sky_rate,dark_rate,read_noise,digitization_noise,pixels,sky_pixels)`
+
 - **Inputs:**
 
   | Name | Type | Unit | Meaning | Limits |
@@ -1287,7 +1497,9 @@ Ranges: `MAGNITUDE_TOTAL` reads one nonempty range. `LANGLEY_FIT` reads two rang
   | `sky_pixels` | number | none | Sky-estimate pixel count | finite and above zero |
 
 - **Result:** A number. Faintest source rate for a requested signal-to-noise ratio including digitization and sky-estimate noise.
+
 - **Errors:** Gives `#NUM!` when an input (`snr`, `exposure`, `sky_rate`, `dark_rate`, `read_noise`, `digitization_noise`, `pixels`, `sky_pixels`) is outside its limits, or when the result is not finite. The hover message names the input. Change that input to a value inside its limits.
+
 - **Example:**
 
   ```text
