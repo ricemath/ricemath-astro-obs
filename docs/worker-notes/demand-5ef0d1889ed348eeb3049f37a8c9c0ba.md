@@ -11,3 +11,4 @@ Start: inspect docs/perl.md state vs task; check gate/check_pages.
 - 2026-12-14T10:08:55Z launcher: no commit for 60 s; 731 s elapsed. Files changed so far: docs/worker-notes/demand-5ef0d1889ed348eeb3049f37a8c9c0ba.md, perl/t/20-docs.t.
 Fixed 20-docs.t lint, regex; fixed array examples in perl.md; rerun gate
 - 2026-12-14T10:10:26Z launcher: no commit for 60 s; 822 s elapsed. Files changed so far: docs/perl.md, docs/worker-notes/demand-5ef0d1889ed348eeb3049f37a8c9c0ba.md, perl/t/20-docs.t.
+- 2026-12-14T10:11:27Z launcher: no commit for 60 s; 883 s elapsed. Files changed so far: docs/perl.md, docs/worker-notes/demand-5ef0d1889ed348eeb3049f37a8c9c0ba.md, perl/t/20-docs.t.
