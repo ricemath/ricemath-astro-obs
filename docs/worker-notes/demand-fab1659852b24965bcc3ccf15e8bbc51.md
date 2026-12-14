@@ -20,3 +20,4 @@ gate running in background after fmt; final commit pending result 09:21:06
 - 2026-12-14T09:36:57Z launcher: no commit for 60 s; 1271 s elapsed. Files changed so far: PROVENANCE.md, README.md, docs/worker-notes/demand-fab1659852b24965bcc3ccf15e8bbc51.md, excel/tests/docs.test.ts, tests/doc_examples.rs, tests/readme_for_users.rs.
 - 2026-12-14T09:37:58Z launcher: no commit for 60 s; 1332 s elapsed. Files changed so far: PROVENANCE.md, README.md, docs/worker-notes/demand-fab1659852b24965bcc3ccf15e8bbc51.md, excel/tests/docs.test.ts, tests/doc_examples.rs, tests/readme_for_users.rs.
 - 2026-12-14T09:39:00Z launcher: no commit for 60 s; 1393 s elapsed. Files changed so far: PROVENANCE.md, README.md, docs/worker-notes/demand-fab1659852b24965bcc3ccf15e8bbc51.md, excel/tests/docs.test.ts, tests/doc_examples.rs, tests/readme_for_users.rs.
+gate green; done 09:39:40
