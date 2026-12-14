@@ -69,6 +69,15 @@ function show(arg: Arg): string {
   return `{${arg.map((row: number[]): string => row.join(",")).join(";")}}`;
 }
 
+function cells(rows: number[][]): string {
+  const texts = rows.map((row: number[]): string => row.map(digits).join(", "));
+  return texts.join("; ");
+}
+
+function digits(n: number): string {
+  return n.toPrecision(12);
+}
+
 /** Return the formula text for one call, as a person types it in a cell. */
 export function formula(id: string, args: Arg[]): string {
   return `=ASTROOBS.${id}(${args.map(show).join(",")})`;
@@ -83,14 +92,7 @@ export async function functionExamples(module: string): Promise<Map<string, stri
     const fn = table[id.toLowerCase()];
     if (!fn) throw new Error(`no function ${id}`);
     const result = fn(...args);
-    const value =
-      typeof result === "number"
-        ? result.toPrecision(12)
-        : result
-            .map((row: number[]): string =>
-              row.map((n: number): string => n.toPrecision(12)).join(", "),
-            )
-            .join("; ");
+    const value = typeof result === "number" ? result.toPrecision(12) : cells(result);
     lines.set(id, `${formula(id, args)} | ${value}`);
   }
   return lines;
