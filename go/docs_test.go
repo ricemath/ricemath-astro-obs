@@ -9,8 +9,8 @@ import (
 	"os"
 	"os/exec"
 	"path/filepath"
-	"runtime"
 	"regexp"
+	"runtime"
 	"strings"
 	"testing"
 )
@@ -177,7 +177,7 @@ type pageExample struct {
 }
 
 func pageExamples(readme string) (pairs []pageExample) {
-	pattern := regexp.MustCompile("(?m)^[ ]*```go\n((?:.*\n)*?)[ ]*```\n\n[ ]*```text\n((?:.*\n)*?)[ ]*```$")
+	pattern := regexp.MustCompile("(?m)^[ ]*```go\n((?:(?:[^`\n]|`[^`\n]|``[^`\n])*\n)*?)[ ]*```\n\n[ ]*```text\n((?:.*\n)*?)[ ]*```$")
 	for _, at := range pattern.FindAllStringSubmatchIndex(readme, -1) {
 		unindent := func(text string) string {
 			lines := strings.Split(strings.TrimRight(text, "\n"), "\n")
@@ -257,39 +257,13 @@ func TestGoReadmeExamplesRun(t *testing.T) {
 	}
 }
 
-func firstMarkedExample(t *testing.T) (code, output string) {
-	t.Helper()
-	source := readGoDocFile(t, "go/example_test.go")
-	positions := token.NewFileSet()
-	file, err := parser.ParseFile(positions, "example_test.go", source, parser.ParseComments)
-	if err != nil {
-		t.Fatal(err)
-	}
-	for _, example := range doc.Examples(file) {
-		start := positions.Position(example.Code.Pos()).Offset
-		end := positions.Position(example.Code.End()).Offset
-		_, body, found := strings.Cut(source[start:end], "// docs:start\n")
-		if !found {
-			continue
-		}
-		body, _, _ = strings.Cut(body, "// docs:end")
-		var b strings.Builder
-		for _, line := range strings.Split(strings.TrimRight(body, "\n\t "), "\n") {
-			b.WriteString(strings.TrimPrefix(line, "\t") + "\n")
-		}
-		return b.String(), example.Output
-	}
-	t.Fatal("no marked example")
-	return "", ""
-}
-
 func TestGoDocLinksResolve(t *testing.T) {
-	// Given the Markdown files of go/, when their links are read, then each is a file in go/ or an https link.
+	// Given the Markdown files of go/, when their links are read, then each is a file in go/, an https link or a link inside the page.
 	link := regexp.MustCompile(`\]\(([^)\s]+)\)`)
 	for _, name := range []string{"README.md", "INSTALL.md", "CONTRIBUTING.md"} {
 		for _, match := range link.FindAllStringSubmatch(readGoDocFile(t, "go/"+name), -1) {
 			target := match[1]
-			if strings.HasPrefix(target, "https://") {
+			if strings.HasPrefix(target, "https://") || strings.HasPrefix(target, "#") {
 				continue
 			}
 			if _, err := os.Stat(target); err != nil {

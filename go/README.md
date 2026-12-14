@@ -92,7 +92,7 @@ error: invalid input zenith: must be finite, at least 0 and less than pi/2
 
 ## Functions
 
-Each name links to its section. Every function has the form `Name[T Float](...) (T, error)`. `LangleyFit` returns `(LineFit[T], error)`.
+Each name links to its section. Every function takes `float32` or `float64` values and returns the result and an error. `LangleyFit` returns a `LineFit[T]` and an error.
 
 | Function | Use |
 |---|---|
@@ -1743,7 +1743,7 @@ Each function returns a value and an error. A nil error means success. Check the
 ## Number types
 
 - The constraint `Float` is `~float32 | ~float64`. A type that you define with one of these base types also works.
-- Choose the precision with the type of the arguments, for example `float32(1.0)`. You can also write the type argument: `astroobs.AirmassPlaneParallel[float32](1.0)`.
+- Choose the precision with the type of the arguments, for example `float32(1.0)`. You can also give the type argument, as in `astroobs.AirmassPlaneParallel[float32]` followed by the call brackets.
 - All arguments of one call have the same type. The result has that type.
 - An untyped constant such as `1.0` makes a `float64`.
 - Go computes `float32` transcendental functions in `float64` and then rounds the result.
