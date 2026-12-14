@@ -12,10 +12,7 @@ cpanm Math::RiceMath::AstroObs
 export RICEMATH_ASTRO_OBS_LIB=/absolute/path/libricemath_astro_obs_capi.so
 ```
 
-Use `.so` on Linux, `.dylib` on macOS, or `.dll` on Windows.
-The loader fails if the explicit path is missing. Otherwise, it checks optional Alien::RiceMath,
-share directories, optional FFI::CheckLib, system library paths, and a checkout build.
-No native library is included in this archive.
+Use `.so` on Linux, `.dylib` on macOS, or `.dll` on Windows. No native library is bundled.
 
 ```perl
 use strict;

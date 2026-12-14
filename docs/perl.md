@@ -26,16 +26,9 @@ RICEMATH_ASTRO_OBS_LIB=/absolute/path/libricemath_astro_obs_capi.so perl -Iperl/
 ```
 
 An explicit path must exist. A missing path throws `LibraryNotFound`.
-With no explicit path, the loader checks these locations in order:
-
-1. Optional `Alien::RiceMath` dynamic libraries.
-2. `auto/share/dist/Math-RiceMath-AstroObs/` under each `@INC` directory.
-3. Optional `FFI::CheckLib` results.
-4. `LD_LIBRARY_PATH` and `DYLD_LIBRARY_PATH`, or `PATH` on Windows.
-5. `/usr/local/lib`, `/usr/lib`, and `/opt/homebrew/lib`.
-6. The checkout's `target/release/` directory.
-
-The two discovery modules are optional. They add no required dependencies.
+With no explicit path, discovery checks optional `Alien::RiceMath`, share directories under `@INC`,
+optional `FFI::CheckLib`, system library paths, standard directories, and `target/release/`, in order.
+The discovery modules add no required dependencies.
 `-Iperl/lib` tells Perl where the module is. Loading is lazy: the line that imports the module does not load the native library. The first call to a function loads it.
 
 To install the Perl module on your machine, run `perl Makefile.PL`, `make`, `make test` and `make install` in the `perl/` folder. These steps do not build the C library.

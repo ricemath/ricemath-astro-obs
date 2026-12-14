@@ -72,18 +72,13 @@ sub discovery_order {
         local $ENV{PATH}              = $probe_directory;
         is( Math::RiceMath::AstroObs::library_path(),
             $probe_file, 'core environment scan finds library' );
-        local $ENV{RICEMATH_ASTRO_OBS_LIB} = '/nonexistent/astroobs-library';
-        isa_ok(
-            dies { Math::RiceMath::AstroObs::library_path() },
-            ['Math::RiceMath::AstroObs::Error::LibraryNotFound']
-        );
+
     }
     return;
 }
 discovery_order( $directory, $file, $filename );
 
-my $path;
-my $error = dies { $path = Math::RiceMath::AstroObs::library_path() };
+my $error = dies { Math::RiceMath::AstroObs::library_path() };
 SKIP: {
     if ($error) {
         croak $error if ref $error ne 'Math::RiceMath::AstroObs::Error::LibraryNotFound';

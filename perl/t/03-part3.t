@@ -6,8 +6,10 @@ use FindBin                  ();
 use Carp                     qw(croak);
 use Math::RiceMath::AstroObs ();
 
-plan skip_all => 'repository checkout required'
-    if !-e "$FindBin::Bin/../../.git" && !$ENV{RICEMATH_ASTRO_OBS_RESULTS};
+sub repository_results_unavailable {
+    return !-e "$FindBin::Bin/../../.git" && !$ENV{RICEMATH_ASTRO_OBS_RESULTS};
+}
+plan skip_all => 'repository checkout required' if repository_results_unavailable();
 
 my %names = qw(
     15 magnitude_from_flux_ratio
