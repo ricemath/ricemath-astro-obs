@@ -1,0 +1,17 @@
+with "aunit";
+with "../ricemath_astro_obs.gpr";
+
+project Ricemath_Astro_Obs_Tests is
+   Obj_Dir := External ("RICEMATH_ADA_OBJ", "obj");
+
+   for Source_Dirs use (".");
+   for Object_Dir use Obj_Dir & "/tests";
+   for Exec_Dir use Obj_Dir & "/tests";
+   for Main use ("run_tests.adb");
+
+   package Compiler is
+      for Default_Switches ("Ada") use
+        ("-gnat2022", "-gnatwa", "-gnatwe", "-gnata", "-gnatVa", "-gnatVF",
+         "-ffp-contract=off", "-O1");
+   end Compiler;
+end Ricemath_Astro_Obs_Tests;

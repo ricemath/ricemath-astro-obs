@@ -1,0 +1,5 @@
+name = "ricemath_astro_obs"
+description = "Astronomical observation formulas: airmass, extinction, magnitudes"
+version = "0.1.1"
+licenses = "MIT OR Apache-2.0"
+project-files = ["ricemath_astro_obs.gpr"]
