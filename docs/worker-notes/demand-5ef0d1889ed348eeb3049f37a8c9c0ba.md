@@ -1,1 +1,2 @@
 Start: inspect docs/perl.md state vs task; check gate/check_pages.
+- 2026-12-14T09:58:14Z launcher: no commit for 60 s; 90 s elapsed. Files changed so far: docs/worker-notes/demand-5ef0d1889ed348eeb3049f37a8c9c0ba.md.
