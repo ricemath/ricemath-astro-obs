@@ -44,9 +44,9 @@ python3 -m pip install --user --break-system-packages \
   wheel==0.46.3
 
 gopath_bin="$(go env GOPATH)/bin"
-export PATH="${gopath_bin}:${HOME}/.local/bin:${PATH}"
+export PATH="${gopath_bin}:${HOME}/.local/bin:${HOME}/perl5/bin:${PATH}"
 if [ -n "${GITHUB_PATH:-}" ]; then
-  printf '%s\n' "${gopath_bin}" "${HOME}/.local/bin" >> "${GITHUB_PATH}"
+  printf '%s\n' "${gopath_bin}" "${HOME}/.local/bin" "${HOME}/perl5/bin" >> "${GITHUB_PATH}"
 fi
 go install mvdan.cc/gofumpt@v0.8.0
 go install golang.org/x/tools/cmd/goimports@v0.31.0

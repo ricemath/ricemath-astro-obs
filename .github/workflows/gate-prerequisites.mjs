@@ -489,6 +489,7 @@ test("setup covers all gate tools, modules, targets and lockfiles", () => {
   ]);
   const required = gate.match(/for tool in ([\s\S]*?); do/)[1].replace(/\\/g, "").trim().split(/\s+/);
   required.push(...[...gate.matchAll(/^require_tool (\S+)/gm)].map((match) => match[1]));
+  required.push(...[...gate.matchAll(/command -v ([a-z][a-z0-9+-]*)/g)].map((match) => match[1]));
   for (const tool of required) assert.ok(supplied.has(tool), `unmapped gate tool ${tool}`);
   for (const pin of ["setuptools", "wheel", "pytest"]) {
     assert.match(gate, new RegExp(`\\b${pin}\\b`));
@@ -503,7 +504,9 @@ for (const token of [
   test(`setup removal is diagnosed: ${token.trim()}`, () => {
     assert.ok(setupSource.includes(token), `setup is missing ${token.trim()}`);
     const changed = setupSource.replace(token, "removed-prerequisite");
-    assert.ok(setupErrors(changed).length > 0, `removing ${token.trim()} must fail`);
+    const errors = setupErrors(changed);
+    const name = token.includes("Cargo.toml") ? "Cargo.lock" : token.split(/==|@/).filter(Boolean)[0].trim();
+    assert.ok(errors.some((error) => error.includes(name)), `removing ${token.trim()} must name ${name}: ${errors}`);
   });
 }
 
