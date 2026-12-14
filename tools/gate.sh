@@ -512,7 +512,9 @@ if grep -nE '##[[:space:]]*no critic' $(perl_files) | grep -vE '## no critic \([
   exit 1
 fi
 
-step "Perl: perltidy -st shows no change"
+step "Perl: perltidy 20260826 -st shows no change"
+perl -MPerl::Tidy -e 'exit($Perl::Tidy::VERSION eq "20260826" ? 0 : 1)' \
+  || fail "required Perl::Tidy version is 20260826"
 for f in $(perl_files); do
   perltidy --profile=perl/.perltidyrc -st "$f" | diff -u "$f" -
 done
