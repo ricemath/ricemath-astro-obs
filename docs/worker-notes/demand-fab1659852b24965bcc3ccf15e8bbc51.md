@@ -1,3 +1,4 @@
 Plan: rewrite README.md per task order, using docs/pages/functions.md plain words; update tests. 09:15:52
 patched doc_examples.rs; next: run print test, generate README 09:17:04
 - 2026-12-14T09:18:17Z launcher: no commit for 60 s; 150 s elapsed. Files changed so far: docs/worker-notes/demand-fab1659852b24965bcc3ccf15e8bbc51.md, tests/doc_examples.rs.
+README generated, check_pages ok; PROVENANCE table added; next tests rewrite, gate 09:18:44
