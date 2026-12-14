@@ -1,5 +1,6 @@
 """Check the PyPI readme, the package metadata and the install text."""
 
+import os
 import re
 import subprocess
 import sys
@@ -10,20 +11,38 @@ ROOT = Path(__file__).resolve().parents[2]
 README = (ROOT / "python/README.md").read_text(encoding="utf-8")
 
 
-def test_example_output_matches_the_readme() -> None:
-    """Given the readme, when its first Python block runs, then it prints the next block."""
-    code, rest = README.split("```python\n", 1)[1].split("```", 1)
-    expected = rest.split("```text\n", 1)[1].split("```", 1)[0]
-    result = subprocess.run(  # The committed readme example, with no shell.
-        [sys.executable, "-"],
-        input=code,
-        capture_output=True,
-        text=True,
-        check=True,
-        timeout=10,
-    )
-    assert result.stdout == expected
-    assert not result.stderr
+PAIRS = re.findall(r"```python\n([^`]*)```\n\nOutput:\n\n```text\n([^`]*)```", README, re.DOTALL)
+
+
+def test_every_example_output_matches_the_readme() -> None:
+    """Given the readme, when each Python block runs, then it prints the block after it."""
+    assert len(PAIRS) >= 53 + 3
+    env = {**os.environ, "PYTHONPATH": str(ROOT / "python")}
+    for code, expected in PAIRS:
+        result = subprocess.run(  # The committed readme example, with no shell.
+            [sys.executable, "-"],
+            input=code,
+            capture_output=True,
+            text=True,
+            check=True,
+            timeout=30,
+            env=env,
+            cwd=ROOT,
+        )
+        assert result.stdout == expected, code
+        assert not result.stderr
+
+
+def test_every_public_function_has_a_section() -> None:
+    """Given the stubs, when compared with the readme, then each function has all its parts."""
+    stub = (ROOT / "python/pyrmathastroobs/__init__.pyi").read_text(encoding="utf-8")
+    names = [n for n in re.findall(r"^def (\w+)\(", stub, re.MULTILINE) if not n.endswith("_f32")]
+    assert len(names) == 53
+    for name in names:
+        section = README.split(f"### `{name}`\n", 1)[1].split("\n### ", 1)[0].split("\n## ", 1)[0]
+        for part in ("In plain words", "Call", "Inputs", "Result", "Errors", "Example", "Method"):
+            assert f"- **{part}:**" in section, (name, part)
+        assert f"`{name}_f32`" in section
 
 
 def test_readme_sections_and_text() -> None:
@@ -31,21 +50,22 @@ def test_readme_sections_and_text() -> None:
     assert README.splitlines()[0] == "# pyrmathastroobs"
     assert re.findall(r"^## (.+)$", README, re.MULTILINE) == [
         "Install",
-        "Example",
-        "What you can calculate",
-        "Errors and number types",
+        "Quick start",
+        "Functions",
+        "Errors",
+        "Number types",
         "Accuracy",
-        "Rust core",
-        "Licence",
+        "Release notes",
+        "Help",
     ]
     assert "pip install pyrmathastroobs" in README
     # Inline links, reference definitions, autolinks and bare addresses.
     links = re.findall(r"\]\(([^)]*)\)|^\[[^\]]+\]:\s*(\S+)|<(\w+:[^>]*)>", README, re.MULTILINE)
     targets = [target for groups in links for target in groups if target]
     assert targets
-    assert all(target.startswith("https://") for target in targets), targets
+    assert all(target.startswith(("https://", "#")) for target in targets), targets
     assert "http://" not in README
-    for word in ("factory-progress", "dev-0", "owner", "path/to/"):
+    for word in ("factory-progress", "dev-0", "owner", "path/to/", "ctypes", "pyo3"):
         assert word not in README, word
 
 
@@ -55,7 +75,7 @@ def test_package_metadata_uses_the_readme_file() -> None:
     project = tomllib.loads(text)["project"]
     assert project["readme"] == "README.md"
     assert len(project["description"]) <= 120
-    assert {"Homepage", "Documentation", "Repository", "Issues"} <= set(project["urls"])
+    assert {"Homepage", "Documentation", "Repository", "Issues", "Changelog"} <= set(project["urls"])
 
 
 def test_guide_install_section() -> None:

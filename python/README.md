@@ -167,7 +167,7 @@ All angles are in radians. Each function has a plain name that calculates in f64
 
 | Name | Type | Unit | Meaning | Limits |
 |---|---|---|---|---|
-| `zenith` | `float` | radians | angle from straight overhead, in radians. | At least 0 and less than pi/2 (about 1.5708). |
+| `zenith` | `float` | radians | Angle from straight overhead, in radians. | At least 0 and less than pi/2 (about 1.5708). |
 
 - **Result:** `float`. The airmass. It has no unit. It is 1 straight overhead.
 
@@ -203,8 +203,8 @@ Output:
 
 | Name | Type | Unit | Meaning | Limits |
 |---|---|---|---|---|
-| `zenith` | `float` | radians | angle from straight overhead, in radians. | From 0 to pi/2, including pi/2. |
-| `radius_ratio` | `float` | none | planet radius divided by the height of the air shell. | It has no unit. It must be above 0 and at most the largest number of the type divided by 4. Use one length unit for both lengths. |
+| `zenith` | `float` | radians | Angle from straight overhead, in radians. | From 0 to pi/2, including pi/2. |
+| `radius_ratio` | `float` | none | Planet radius divided by the height of the air shell. | It has no unit. It must be above 0 and at most the largest number of the type divided by 4. Use one length unit for both lengths. |
 
 - **Result:** `float`. The airmass. It has no unit.
 
@@ -240,8 +240,8 @@ Output:
 
 | Name | Type | Unit | Meaning | Limits |
 |---|---|---|---|---|
-| `zenith` | `float` | radians | angle from straight overhead, in radians. | From 0 to pi/2, including pi/2. |
-| `radius_ratio` | `float` | none | planet radius divided by the scale height (the height over which the air density falls by a factor of e). | It has no unit. It must be above 0 and at most the largest number of the type divided by 4. |
+| `zenith` | `float` | radians | Angle from straight overhead, in radians. | From 0 to pi/2, including pi/2. |
+| `radius_ratio` | `float` | none | Planet radius divided by the scale height (the height over which the air density falls by a factor of e). | It has no unit. It must be above 0 and at most the largest number of the type divided by 4. |
 
 - **Result:** `float`. The airmass. It has no unit. It is exactly 1 straight overhead.
 
@@ -277,9 +277,9 @@ Output:
 
 | Name | Type | Unit | Meaning | Limits |
 |---|---|---|---|---|
-| `magnitude` | `float` | magnitude | brightness above the air, in magnitudes. | Any finite number. |
-| `coefficient` | `float` | magnitude per airmass | extinction in magnitudes for each unit of airmass. | Any finite number. |
-| `airmass` | `float` | none | no unit. | Finite and at least 0. |
+| `magnitude` | `float` | magnitude | Brightness above the air, in magnitudes. | Any finite number. |
+| `coefficient` | `float` | magnitude per airmass | Extinction in magnitudes for each unit of airmass. | Any finite number. |
+| `airmass` | `float` | none | No unit. | Finite and at least 0. |
 
 - **Result:** `float`. The magnitude seen from the ground, in magnitudes.
 
@@ -315,9 +315,9 @@ Output:
 
 | Name | Type | Unit | Meaning | Limits |
 |---|---|---|---|---|
-| `magnitude` | `float` | magnitude | measured brightness, in magnitudes. | Any finite number. |
-| `coefficient` | `float` | magnitude per airmass | extinction in magnitudes for each unit of airmass. | Any finite number. |
-| `airmass` | `float` | none | no unit. | Finite and at least 0. |
+| `magnitude` | `float` | magnitude | Measured brightness, in magnitudes. | Any finite number. |
+| `coefficient` | `float` | magnitude per airmass | Extinction in magnitudes for each unit of airmass. | Any finite number. |
+| `airmass` | `float` | none | No unit. | Finite and at least 0. |
 
 - **Result:** `float`. The magnitude above the air, in magnitudes.
 
@@ -353,8 +353,8 @@ Output:
 
 | Name | Type | Unit | Meaning | Limits |
 |---|---|---|---|---|
-| `optical_depth` | `float` | none | how opaque the air is. | No unit. Finite and at least 0. |
-| `airmass` | `float` | none | no unit. | Finite and at least 0. |
+| `optical_depth` | `float` | none | How opaque the air is. | No unit. Finite and at least 0. |
+| `airmass` | `float` | none | No unit. | Finite and at least 0. |
 
 - **Result:** `float`. A number from 0 to 1. It has no unit.
 
@@ -390,7 +390,7 @@ Output:
 
 | Name | Type | Unit | Meaning | Limits |
 |---|---|---|---|---|
-| `optical_depth` | `float` | none | how opaque the air is. | No unit. Any finite number, also below 0. |
+| `optical_depth` | `float` | none | How opaque the air is. | No unit. Any finite number, also below 0. |
 
 - **Result:** `float`. The extinction coefficient, in magnitudes for each unit of airmass.
 
@@ -426,7 +426,7 @@ Output:
 
 | Name | Type | Unit | Meaning | Limits |
 |---|---|---|---|---|
-| `coefficient` | `float` | magnitude per airmass | extinction in magnitudes for each unit of airmass. | Any finite number. |
+| `coefficient` | `float` | magnitude per airmass | Extinction in magnitudes for each unit of airmass. | Any finite number. |
 
 - **Result:** `float`. The optical depth. It has no unit.
 
@@ -462,8 +462,8 @@ Output:
 
 | Name | Type | Unit | Meaning | Limits |
 |---|---|---|---|---|
-| `airmass` | `Sequence[float]` | none | a list of airmass values. | No unit. Finite. At least 2 values. They must not all be equal. |
-| `magnitude` | `Sequence[float]` | magnitude | a list of measured magnitudes, one for each airmass value. | Finite. It must have the same length as `airmass`. |
+| `airmass` | `Sequence[float]` | none | A list of airmass values. | No unit. Finite. At least 2 values. They must not all be equal. |
+| `magnitude` | `Sequence[float]` | magnitude | A list of measured magnitudes, one for each airmass value. | Finite. It must have the same length as `airmass`. |
 
 - **Result:** A `LineFit` with a `slope` (the extinction, in magnitudes for each unit of airmass) and an `intercept` (the magnitude above the air).
 
@@ -617,7 +617,7 @@ Output:
 
 | Name | Type | Unit | Meaning | Limits |
 |---|---|---|---|---|
-| `flux_density` | `float` | jansky | flux density per unit of frequency, in jansky. | Finite and above 0. |
+| `flux_density` | `float` | jansky | Flux density per unit of frequency, in jansky. | Finite and above 0. |
 
 - **Result:** `float`. The AB magnitude, in magnitudes.
 
@@ -689,7 +689,7 @@ Output:
 
 | Name | Type | Unit | Meaning | Limits |
 |---|---|---|---|---|
-| `flux_density` | `float` | erg s^-1 cm^-2 Å^-1 | flux density per unit of wavelength, in erg per second per square centimetre per angstrom. | Finite and above 0. |
+| `flux_density` | `float` | erg s^-1 cm^-2 Å^-1 | Flux density per unit of wavelength, in erg per second per square centimetre per angstrom. | Finite and above 0. |
 
 - **Result:** `float`. The ST magnitude, in magnitudes.
 
@@ -761,8 +761,8 @@ Output:
 
 | Name | Type | Unit | Meaning | Limits |
 |---|---|---|---|---|
-| `flux_density` | `float` | jansky | per unit of wavelength, in erg per second per square centimetre per angstrom. | Any finite number, also below 0. |
-| `wavelength` | `float` | angstrom | in angstrom. | Finite and above 0. |
+| `flux_density` | `float` | jansky | Per unit of wavelength, in erg per second per square centimetre per angstrom. | Any finite number, also below 0. |
+| `wavelength` | `float` | angstrom | In angstrom. | Finite and above 0. |
 
 - **Result:** `float`. The flux density per unit of frequency, in jansky.
 
@@ -798,8 +798,8 @@ Output:
 
 | Name | Type | Unit | Meaning | Limits |
 |---|---|---|---|---|
-| `flux_density` | `float` | erg s^-1 cm^-2 Å^-1 | per unit of frequency, in jansky. | Any finite number, also below 0. |
-| `wavelength` | `float` | angstrom | in angstrom. | Finite and above 0. |
+| `flux_density` | `float` | erg s^-1 cm^-2 Å^-1 | Per unit of frequency, in jansky. | Any finite number, also below 0. |
+| `wavelength` | `float` | angstrom | In angstrom. | Finite and above 0. |
 
 - **Result:** `float`. The flux density per unit of wavelength, in erg per second per square centimetre per angstrom.
 
@@ -835,9 +835,9 @@ Output:
 
 | Name | Type | Unit | Meaning | Limits |
 |---|---|---|---|---|
-| `hour_angle` | `float` | radians | how far the object is west of the north-south line in the sky, in radians. | Finite. West is positive. |
-| `declination` | `float` | radians | the angle of the object north of the sky equator, in radians. | From minus pi/2 to pi/2. |
-| `latitude` | `float` | radians | the angle of the observer north of the Earth equator, in radians. | From minus pi/2 to pi/2. |
+| `hour_angle` | `float` | radians | How far the object is west of the north-south line in the sky, in radians. | Finite. West is positive. |
+| `declination` | `float` | radians | The angle of the object north of the sky equator, in radians. | From minus pi/2 to pi/2. |
+| `latitude` | `float` | radians | The angle of the observer north of the Earth equator, in radians. | From minus pi/2 to pi/2. |
 
 - **Result:** `float`. The zenith distance, in radians, from 0 to pi.
 
@@ -873,9 +873,9 @@ Output:
 
 | Name | Type | Unit | Meaning | Limits |
 |---|---|---|---|---|
-| `hour_angle` | `float` | radians | how far the object is west of the north-south line in the sky, in radians. | Finite. West is positive. |
-| `declination` | `float` | radians | the angle of the object north of the sky equator, in radians. | From minus pi/2 to pi/2. |
-| `latitude` | `float` | radians | the angle of the observer north of the Earth equator, in radians. | From minus pi/2 to pi/2. |
+| `hour_angle` | `float` | radians | How far the object is west of the north-south line in the sky, in radians. | Finite. West is positive. |
+| `declination` | `float` | radians | The angle of the object north of the sky equator, in radians. | From minus pi/2 to pi/2. |
+| `latitude` | `float` | radians | The angle of the observer north of the Earth equator, in radians. | From minus pi/2 to pi/2. |
 
 - **Result:** `float`. The parallactic angle, in radians, from minus pi to pi.
 
@@ -911,9 +911,9 @@ Output:
 
 | Name | Type | Unit | Meaning | Limits |
 |---|---|---|---|---|
-| `zenith` | `float` | radians | wanted zenith distance, in radians. | From 0 to pi. |
-| `declination` | `float` | radians | the angle of the object north of the sky equator, in radians. | From minus pi/2 to pi/2. |
-| `latitude` | `float` | radians | the angle of the observer north of the Earth equator, in radians. | From minus pi/2 to pi/2. |
+| `zenith` | `float` | radians | Wanted zenith distance, in radians. | From 0 to pi. |
+| `declination` | `float` | radians | The angle of the object north of the sky equator, in radians. | From minus pi/2 to pi/2. |
+| `latitude` | `float` | radians | The angle of the observer north of the Earth equator, in radians. | From minus pi/2 to pi/2. |
 
 - **Result:** `float`. The hour angle, in radians, from 0 to pi. The object also reaches that distance at the same angle on the other side, with a minus sign.
 
@@ -1025,7 +1025,7 @@ Output:
 
 | Name | Type | Unit | Meaning | Limits |
 |---|---|---|---|---|
-| `ratio` | `float` | none | flux of the first source divided by flux of the second. | No unit. Finite and above 0. |
+| `ratio` | `float` | none | Flux of the first source divided by flux of the second. | No unit. Finite and above 0. |
 
 - **Result:** `float`. The magnitude of the first source minus the magnitude of the second, in magnitudes.
 
@@ -1060,7 +1060,7 @@ Output:
 
 | Name | Type | Unit | Meaning | Limits |
 |---|---|---|---|---|
-| `magnitude_difference` | `float` | magnitude | magnitude of the first source minus magnitude of the second, in magnitudes. | Any finite number. |
+| `magnitude_difference` | `float` | magnitude | Magnitude of the first source minus magnitude of the second, in magnitudes. | Any finite number. |
 
 - **Result:** `float`. The flux of the first source divided by the flux of the second. No unit.
 
@@ -1096,8 +1096,8 @@ Output:
 
 | Name | Type | Unit | Meaning | Limits |
 |---|---|---|---|---|
-| `magnitude_1` | `float` | magnitude | in magnitudes. | Finite. |
-| `magnitude_2` | `float` | magnitude | in magnitudes, in the same system. | Finite. |
+| `magnitude_1` | `float` | magnitude | In magnitudes. | Finite. |
+| `magnitude_2` | `float` | magnitude | In magnitudes, in the same system. | Finite. |
 
 - **Result:** `float`. The magnitude of both sources together, in magnitudes.
 
@@ -1133,7 +1133,7 @@ Output:
 
 | Name | Type | Unit | Meaning | Limits |
 |---|---|---|---|---|
-| `distance_pc` | `float` | parsec | distance in parsec (1 parsec is about 3.26 light years). | Finite and above 0. |
+| `distance_pc` | `float` | parsec | Distance in parsec (1 parsec is about 3.26 light years). | Finite and above 0. |
 
 - **Result:** `float`. The distance modulus, in magnitudes.
 
@@ -1169,7 +1169,7 @@ Output:
 
 | Name | Type | Unit | Meaning | Limits |
 |---|---|---|---|---|
-| `modulus` | `float` | magnitude | apparent magnitude minus absolute magnitude, in magnitudes. | Finite. |
+| `modulus` | `float` | magnitude | Apparent magnitude minus absolute magnitude, in magnitudes. | Finite. |
 
 - **Result:** `float`. The distance, in parsec.
 
@@ -1205,8 +1205,8 @@ Output:
 
 | Name | Type | Unit | Meaning | Limits |
 |---|---|---|---|---|
-| `magnitude` | `float` | magnitude | apparent magnitude, in magnitudes. | Finite. |
-| `distance_pc` | `float` | parsec | distance in parsec. | Finite and above 0. |
+| `magnitude` | `float` | magnitude | Apparent magnitude, in magnitudes. | Finite. |
+| `distance_pc` | `float` | parsec | Distance in parsec. | Finite and above 0. |
 
 - **Result:** `float`. The absolute magnitude, in magnitudes.
 
@@ -1242,8 +1242,8 @@ Output:
 
 | Name | Type | Unit | Meaning | Limits |
 |---|---|---|---|---|
-| `surface_brightness` | `float` | magnitude per square arcsecond | magnitudes for each square arcsecond. | Finite. |
-| `pixel_area` | `float` | square arcseconds | area of one pixel, in square arcseconds. | Finite and above 0. |
+| `surface_brightness` | `float` | magnitude per square arcsecond | Magnitudes for each square arcsecond. | Finite. |
+| `pixel_area` | `float` | square arcseconds | Area of one pixel, in square arcseconds. | Finite and above 0. |
 
 - **Result:** `float`. The magnitude of one pixel, in magnitudes.
 
@@ -1279,8 +1279,8 @@ Output:
 
 | Name | Type | Unit | Meaning | Limits |
 |---|---|---|---|---|
-| `magnitude` | `float` | magnitude | of the source, in magnitudes. | Finite. |
-| `zero_point` | `float` | magnitude | the magnitude that gives 1 count in one time unit. | Finite. |
+| `magnitude` | `float` | magnitude | Of the source, in magnitudes. | Finite. |
+| `zero_point` | `float` | magnitude | The magnitude that gives 1 count in one time unit. | Finite. |
 
 - **Result:** `float`. The count rate, in counts for each time unit of the zero point.
 
@@ -1462,7 +1462,7 @@ Output:
 
 | Name | Type | Unit | Meaning | Limits |
 |---|---|---|---|---|
-| `focal_length` | `float` | one length unit | length of the telescope focus. | Finite and above 0. The result uses the same unit. |
+| `focal_length` | `float` | one length unit | Length of the telescope focus. | Finite and above 0. The result uses the same unit. |
 
 - **Result:** `float`. Radians for each unit of length.
 
@@ -1497,8 +1497,8 @@ Output:
 
 | Name | Type | Unit | Meaning | Limits |
 |---|---|---|---|---|
-| `size` | `float` | same length unit as focal_length | length of the pixel or sensor, centred on the axis. | Finite and at least 0. |
-| `focal_length` | `float` | one length unit | in the same unit as `size`. | Finite and above 0. |
+| `size` | `float` | same length unit as focal_length | Length of the pixel or sensor, centred on the axis. | Finite and at least 0. |
+| `focal_length` | `float` | one length unit | In the same unit as `size`. | Finite and above 0. |
 
 - **Result:** `float`. The angle, in radians.
 
@@ -1533,8 +1533,8 @@ Output:
 
 | Name | Type | Unit | Meaning | Limits |
 |---|---|---|---|---|
-| `angle` | `float` | radians | in radians, at least 0 and less than pi. |  |
-| `focal_length` | `float` | one length unit | above 0. | The result uses its unit. |
+| `angle` | `float` | radians | In radians, at least 0 and less than pi. |  |
+| `focal_length` | `float` | one length unit | Above 0. | The result uses its unit. |
 
 - **Result:** `float`. The length on the sensor, in the unit of `focal_length`.
 
@@ -1569,8 +1569,8 @@ Output:
 
 | Name | Type | Unit | Meaning | Limits |
 |---|---|---|---|---|
-| `offset` | `float` | same length unit as focal_length | signed distance from the centre of the sensor. | Any finite number. |
-| `focal_length` | `float` | one length unit | in the same unit. | Finite and above 0. |
+| `offset` | `float` | same length unit as focal_length | Signed distance from the centre of the sensor. | Any finite number. |
+| `focal_length` | `float` | one length unit | In the same unit. | Finite and above 0. |
 
 - **Result:** `float`. The angle from the axis, in radians.
 
@@ -1605,8 +1605,8 @@ Output:
 
 | Name | Type | Unit | Meaning | Limits |
 |---|---|---|---|---|
-| `angle` | `float` | radians | in radians, between minus pi/2 and pi/2, not including the ends. |  |
-| `focal_length` | `float` | one length unit | above 0. | The result uses its unit. |
+| `angle` | `float` | radians | In radians, between minus pi/2 and pi/2, not including the ends. |  |
+| `focal_length` | `float` | one length unit | Above 0. | The result uses its unit. |
 
 - **Result:** `float`. The signed distance from the centre, in the unit of `focal_length`.
 
@@ -1641,8 +1641,8 @@ Output:
 
 | Name | Type | Unit | Meaning | Limits |
 |---|---|---|---|---|
-| `wavelength` | `float` | one length unit | of the light. | Finite and above 0. |
-| `aperture` | `float` | same length unit as wavelength | diameter of the telescope opening, in the same unit as the wavelength. | Finite and above 0. |
+| `wavelength` | `float` | one length unit | Of the light. | Finite and above 0. |
+| `aperture` | `float` | same length unit as wavelength | Diameter of the telescope opening, in the same unit as the wavelength. | Finite and above 0. |
 
 - **Result:** `float`. The radius of the first dark ring of the blur of a point, in radians.
 
@@ -1677,8 +1677,8 @@ Output:
 
 | Name | Type | Unit | Meaning | Limits |
 |---|---|---|---|---|
-| `apparent_zenith` | `float` | radians | seen zenith distance, in radians, from 0 to pi/2. |  |
-| `index` | `float` | none | refractive index of the air at the ground. | No unit. At least 1 (air is about 1.0003). |
+| `apparent_zenith` | `float` | radians | Seen zenith distance, in radians, from 0 to pi/2. |  |
+| `index` | `float` | none | Refractive index of the air at the ground. | No unit. At least 1 (air is about 1.0003). |
 
 - **Result:** `float`. The size of the bend, in radians.
 
@@ -1713,8 +1713,8 @@ Output:
 
 | Name | Type | Unit | Meaning | Limits |
 |---|---|---|---|---|
-| `true_zenith` | `float` | radians | true zenith distance, in radians, from 0 to pi/2. |  |
-| `index` | `float` | none | refractive index of the air at the ground. | At least 1. |
+| `true_zenith` | `float` | radians | True zenith distance, in radians, from 0 to pi/2. |  |
+| `index` | `float` | none | Refractive index of the air at the ground. | At least 1. |
 
 - **Result:** `float`. The size of the bend, in radians.
 
@@ -1749,9 +1749,9 @@ Output:
 
 | Name | Type | Unit | Meaning | Limits |
 |---|---|---|---|---|
-| `true_zenith` | `float` | radians | in radians, from 0 to pi/2. |  |
-| `index_1` | `float` | none | refractive index for the first colour. | At least 1. |
-| `index_2` | `float` | none | refractive index for the second colour. | At least 1. |
+| `true_zenith` | `float` | radians | In radians, from 0 to pi/2. |  |
+| `index_1` | `float` | none | Refractive index for the first colour. | At least 1. |
+| `index_2` | `float` | none | Refractive index for the second colour. | At least 1. |
 
 - **Result:** `float`. The difference between the two bends, in radians. It changes sign when you swap the colours.
 
@@ -1786,9 +1786,9 @@ Output:
 
 | Name | Type | Unit | Meaning | Limits |
 |---|---|---|---|---|
-| `apparent_zenith` | `float` | radians | in radians, at least 0 and less than pi/2. |  |
-| `a` | `float` | none | first coefficient, in radians. | Finite. |
-| `b` | `float` | none | second coefficient, in radians. | Finite. |
+| `apparent_zenith` | `float` | radians | In radians, at least 0 and less than pi/2. |  |
+| `a` | `float` | none | First coefficient, in radians. | Finite. |
+| `b` | `float` | none | Second coefficient, in radians. | Finite. |
 
 - **Result:** `float`. The size of the bend, in radians.
 
@@ -1900,12 +1900,12 @@ Output:
 
 | Name | Type | Unit | Meaning | Limits |
 |---|---|---|---|---|
-| `source_rate` | `float` | electrons per time unit | electrons for each time unit from the whole source. | Finite and at least 0. |
-| `sky_rate` | `float` | electrons per time unit per pixel | electrons for each pixel for each time unit from the sky. | Finite and at least 0. |
-| `dark_rate` | `float` | electrons per time unit per pixel | electrons for each pixel for each time unit from the camera heat. | Finite and at least 0. |
-| `read_noise` | `float` | electrons | electrons (rms) for each pixel from the camera read-out. | Finite and at least 0. |
-| `pixels` | `float` | pixels | number of pixels in the aperture. | A part of a pixel is allowed. Finite and above 0. |
-| `exposure` | `float` | time unit of the rates | time, in the time unit of the rates. | Finite and above 0. |
+| `source_rate` | `float` | electrons per time unit | Electrons for each time unit from the whole source. | Finite and at least 0. |
+| `sky_rate` | `float` | electrons per time unit per pixel | Electrons for each pixel for each time unit from the sky. | Finite and at least 0. |
+| `dark_rate` | `float` | electrons per time unit per pixel | Electrons for each pixel for each time unit from the camera heat. | Finite and at least 0. |
+| `read_noise` | `float` | electrons | Electrons (rms) for each pixel from the camera read-out. | Finite and at least 0. |
+| `pixels` | `float` | pixels | Number of pixels in the aperture. | A part of a pixel is allowed. Finite and above 0. |
+| `exposure` | `float` | time unit of the rates | Time, in the time unit of the rates. | Finite and above 0. |
 
 - **Result:** `float`. The signal-to-noise ratio. It has no unit.
 
@@ -1941,12 +1941,12 @@ Output:
 
 | Name | Type | Unit | Meaning | Limits |
 |---|---|---|---|---|
-| `snr` | `float` | none | wanted ratio. | Finite and above 0. |
-| `source_rate` | `float` | electrons per time unit | electrons for each time unit. | Finite and above 0. |
-| `sky_rate` | `float` | electrons per time unit per pixel | electrons for each pixel for each time unit from the sky. | Finite and at least 0. |
-| `dark_rate` | `float` | electrons per time unit per pixel | electrons for each pixel for each time unit from the camera heat. | Finite and at least 0. |
-| `read_noise` | `float` | electrons | electrons (rms) for each pixel from the camera read-out. | Finite and at least 0. |
-| `pixels` | `float` | pixels | number of pixels in the aperture. | A part of a pixel is allowed. Finite and above 0. |
+| `snr` | `float` | none | Wanted ratio. | Finite and above 0. |
+| `source_rate` | `float` | electrons per time unit | Electrons for each time unit. | Finite and above 0. |
+| `sky_rate` | `float` | electrons per time unit per pixel | Electrons for each pixel for each time unit from the sky. | Finite and at least 0. |
+| `dark_rate` | `float` | electrons per time unit per pixel | Electrons for each pixel for each time unit from the camera heat. | Finite and at least 0. |
+| `read_noise` | `float` | electrons | Electrons (rms) for each pixel from the camera read-out. | Finite and at least 0. |
+| `pixels` | `float` | pixels | Number of pixels in the aperture. | A part of a pixel is allowed. Finite and above 0. |
 
 - **Result:** `float`. The exposure time, in the time unit of the rates.
 
@@ -1982,12 +1982,12 @@ Output:
 
 | Name | Type | Unit | Meaning | Limits |
 |---|---|---|---|---|
-| `snr` | `float` | none | wanted ratio. | Finite and above 0. |
-| `exposure` | `float` | time unit of the rates | time, in the time unit of the rates. | Finite and above 0. |
-| `sky_rate` | `float` | electrons per time unit per pixel | electrons for each pixel for each time unit from the sky. | Finite and at least 0. |
-| `dark_rate` | `float` | electrons per time unit per pixel | electrons for each pixel for each time unit from the camera heat. | Finite and at least 0. |
-| `read_noise` | `float` | electrons | electrons (rms) for each pixel from the camera read-out. | Finite and at least 0. |
-| `pixels` | `float` | pixels | number of pixels in the aperture. | A part of a pixel is allowed. Finite and above 0. |
+| `snr` | `float` | none | Wanted ratio. | Finite and above 0. |
+| `exposure` | `float` | time unit of the rates | Time, in the time unit of the rates. | Finite and above 0. |
+| `sky_rate` | `float` | electrons per time unit per pixel | Electrons for each pixel for each time unit from the sky. | Finite and at least 0. |
+| `dark_rate` | `float` | electrons per time unit per pixel | Electrons for each pixel for each time unit from the camera heat. | Finite and at least 0. |
+| `read_noise` | `float` | electrons | Electrons (rms) for each pixel from the camera read-out. | Finite and at least 0. |
+| `pixels` | `float` | pixels | Number of pixels in the aperture. | A part of a pixel is allowed. Finite and above 0. |
 
 - **Result:** `float`. The source rate, in electrons for each time unit from the whole source.
 
