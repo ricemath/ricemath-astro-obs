@@ -104,6 +104,5 @@ if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) 
     throw new Error(
       "usage: node --experimental-strip-types excel/examples/function_examples.ts <module>",
     );
-  for (const [id, line] of await functionExamples(module))
-    process.stdout.write(`${id}\t${line}\n`);
+  for (const [id, line] of await functionExamples(module)) process.stdout.write(`${id}\t${line}\n`);
 }
