@@ -10,3 +10,4 @@ built lib; generator at /tmp/gen_c_page.py; next run it, write test capi/tests/p
 - 2026-12-14T09:27:21Z launcher: no commit for 60 s; 634 s elapsed. Files changed so far: capi/tests/page_examples.rs, docs/c-api.md, docs/worker-notes/demand-c69da2645ac74a2883f6f7fdebec137c.md.
 - 2026-12-14T09:28:21Z launcher: no commit for 60 s; 695 s elapsed. Files changed so far: capi/tests/page_examples.rs, docs/c-api.md, docs/worker-notes/demand-c69da2645ac74a2883f6f7fdebec137c.md.
 - 2026-12-14T09:29:22Z launcher: no commit for 60 s; 755 s elapsed. Files changed so far: capi/tests/page_examples.rs, docs/c-api.md, docs/worker-notes/demand-c69da2645ac74a2883f6f7fdebec137c.md.
+gate green; done
