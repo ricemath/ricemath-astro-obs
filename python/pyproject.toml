@@ -8,21 +8,27 @@ build-backend = "maturin"
 [project]
 name = "pyrmathastroobs"
 version = "0.1.1"
-description = "Airmass, refraction, extinction, magnitudes and CCD signal-to-noise for observational astronomy in Python."
+description = "Python functions for the sums of night-sky observing: airmass, star brightness, camera noise and telescope scale."
 license = "MIT OR Apache-2.0"
 requires-python = ">=3.11"
+keywords = ["astronomy", "airmass", "extinction", "refraction", "magnitude", "photometry", "ccd", "signal-to-noise", "plate-scale", "telescope"]
 readme = "README.md"
 dependencies = []
 classifiers = [
     "Development Status :: 3 - Alpha",
     "Intended Audience :: Science/Research",
+    "Intended Audience :: Education",
     "Operating System :: MacOS",
     "Operating System :: Microsoft :: Windows",
     "Operating System :: POSIX :: Linux",
     "Programming Language :: Python :: 3",
     "Programming Language :: Python :: 3 :: Only",
+    "Programming Language :: Python :: 3.11",
+    "Programming Language :: Python :: 3.12",
+    "Programming Language :: Python :: 3.13",
     "Programming Language :: Rust",
     "Topic :: Scientific/Engineering :: Astronomy",
+    "Topic :: Scientific/Engineering :: Physics",
     "Typing :: Typed",
 ]
 
@@ -30,7 +36,7 @@ classifiers = [
 Homepage = "https://github.com/ricemath/ricemath-astro-obs"
 Documentation = "https://github.com/ricemath/ricemath-astro-obs/blob/main/docs/python.md"
 Issues = "https://github.com/ricemath/ricemath-astro-obs/issues"
-Repository = "https://github.com/ricemath/ricemath-astro-obs-rust"
+Repository = "https://github.com/ricemath/ricemath-astro-obs"
 Install = "https://github.com/ricemath/ricemath-astro-obs/blob/main/docs/python-install.md"
 Wheels = "https://github.com/ricemath/ricemath-astro-obs/blob/main/docs/python-wheels.md"
 "Python notes" = "https://github.com/ricemath/ricemath-astro-obs/blob/main/docs/python-notes.md"
