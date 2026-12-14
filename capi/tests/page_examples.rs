@@ -90,7 +90,10 @@ mod tests {
         let (programs, fragments): (Vec<_>, Vec<_>) = all
             .into_iter()
             .partition(|(code, _)| code.starts_with("#include"));
-        assert!(programs.len() >= 2, "need a result program and an error program");
+        assert!(
+            programs.len() >= 2,
+            "need a result program and an error program"
+        );
         assert!(fragments.len() >= 53, "need one example for each function");
         for (index, (code, shown)) in programs.iter().enumerate() {
             let got = compile_and_run(code, &format!("page_program_{index}"));
