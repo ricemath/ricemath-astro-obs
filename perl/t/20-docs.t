@@ -26,10 +26,13 @@ my ( $user_part, $document ) = split /^\#\#\ Technical\ notes$/xms, $page, 2;
 ok( defined $document, 'the guide has a Technical notes section' );
 
 # Each user example is a Perl block, a blank line and a text block with its output.
-my @pairs = $user_part =~ m{^```perl\n(.*?)^```\n\n```text\n(.*?)^```$}gmsx;
+my @pairs      = $user_part =~ m{^```perl\n(.*?)^```\n\n```text\n(.*?)^```$}gmsx;
 my $pair_count = scalar(@pairs) / 2;
-cmp_ok( $pair_count, '>=', 2 + scalar( grep { !/_f32\z/xms } @Math::RiceMath::AstroObs::EXPORT_OK ),
-    'Quick start and one example for each function' );
+cmp_ok(
+    $pair_count, '>=',
+    2 + scalar( grep { !/_f32\z/xms } @Math::RiceMath::AstroObs::EXPORT_OK ),
+    'Quick start and one example for each function'
+);
 my @lib_args = ( '-I' . File::Spec->catdir( $root, 'perl', 'lib' ) );
 for my $index ( 0 .. $pair_count - 1 ) {
     my ( $code, $shown ) = @pairs[ 2 * $index, 2 * $index + 1 ];
