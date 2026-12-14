@@ -11,7 +11,10 @@ const TARGETS: [&str; 5] = [
 ];
 
 fn read(path: &str) -> String {
-    fs::read_to_string(format!("{}/../{path}", env!("CARGO_MANIFEST_DIR"))).expect("file readable")
+    match fs::read_to_string(format!("{}/../{path}", env!("CARGO_MANIFEST_DIR"))) {
+        Ok(text) => text,
+        Err(err) => panic!("cannot read {path}: {err}"),
+    }
 }
 
 /// Returns a list of problems found in the workflow text.
@@ -56,7 +59,7 @@ fn workflow_passes() {
 fn workflow_fails_when_release_gate_is_loosened() {
     let text =
         read(".github/workflows/c-release.yml").replace("github.event_name == 'push' && ", "");
-    assert!(!check_workflow(&text).is_empty());
+    assert_eq!(check_workflow(&text).is_empty(), false);
 }
 
 #[test]
@@ -66,7 +69,7 @@ fn workflow_fails_when_pin_removed() {
         "actions/checkout@v7",
         1,
     );
-    assert!(!check_workflow(&text).is_empty());
+    assert_eq!(check_workflow(&text).is_empty(), false);
 }
 
 #[test]
