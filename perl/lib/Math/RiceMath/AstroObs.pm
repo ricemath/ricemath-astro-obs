@@ -2,10 +2,83 @@ package Math::RiceMath::AstroObs;
 use strict;
 use warnings;
 use Exporter 'import';
-use Symbol qw(qualify_to_ref);
+use Symbol         qw(qualify_to_ref);
+use File::Basename qw(dirname);
+use File::Spec     ();
 use Math::RiceMath::AstroObs::FFI;
-our $VERSION = '0.1.1';
+our $VERSION = 'v0.1.1';
 our @EXPORT_OK;
+my $repository_root = dirname( File::Spec->rel2abs(__FILE__) );
+$repository_root = dirname($repository_root) for 1 .. 4;
+
+# Discovery does not load native code. Keep it usable on a bare CPAN tester.
+sub library_names {
+    my ($platform) = @_;
+    return qw(ricemath_astro_obs_capi.dll libricemath_astro_obs_capi.dll)
+        if $platform eq 'MSWin32';
+    return 'libricemath_astro_obs_capi.dylib' if $platform eq 'darwin';
+    return 'libricemath_astro_obs_capi.so';
+}
+
+sub _first_library {
+    my (@paths) = @_;
+    for my $path (@paths) {
+        return $path if defined $path && !ref $path && -f $path;
+    }
+    return;
+}
+
+sub library_path {
+    my @names    = library_names($^O);
+    my $override = $ENV{RICEMATH_ASTRO_OBS_LIB};
+    if ( defined $override && length $override ) {
+        return $override if -f $override;
+        _library_missing( $override, @names );
+    }
+    my $alien = eval { require Alien::RiceMath; _first_library( Alien::RiceMath->dynamic_libs ) };
+    return $alien if defined $alien;
+    for my $include (@INC) {
+        next if ref $include;
+        my $path = _first_library(
+            map {
+                File::Spec->catfile( $include, 'auto', 'share', 'dist',
+                    'Math-RiceMath-AstroObs', $_ )
+            } @names
+        );
+        return $path if defined $path;
+    }
+    my $checked = eval {
+        require FFI::CheckLib;
+        _first_library( FFI::CheckLib::find_lib( lib => 'ricemath_astro_obs_capi' ) );
+    };
+    return $checked if defined $checked;
+    my @variables   = $^O eq 'MSWin32' ? ('PATH') : qw(LD_LIBRARY_PATH DYLD_LIBRARY_PATH);
+    my $separator   = $^O eq 'MSWin32' ? ';'      : ':';
+    my @directories = map { split /\Q$separator\E/xms, $ENV{$_} // q{} } @variables;
+    push @directories, qw(/usr/local/lib /usr/lib /opt/homebrew/lib);
+    push @directories, File::Spec->catdir( $repository_root, 'target', 'release' );
+
+    for my $directory (@directories) {
+        next if !length $directory;
+        my $path = _first_library( map { File::Spec->catfile( $directory, $_ ) } @names );
+        return $path if defined $path;
+    }
+    _library_missing( undef, @names );
+    return;
+}
+
+sub _library_missing {
+    my ( $override, @names ) = @_;
+    Math::RiceMath::AstroObs::Error::LibraryNotFound->throw(
+              message => 'Library not found: RICEMATH_ASTRO_OBS_LIB='
+            . ( defined $override ? $override : '(unset)' )
+            . '; expected '
+            . join( ' or ', @names )
+            . '; install a prebuilt C archive from '
+            . 'https://github.com/ricemath/ricemath-astro-obs/releases' );
+    return;
+}
+
 my @functions = (
     [qw(airmass_plane_parallel rm_astroobs_airmass_plane_parallel zenith)],
     [qw(airmass_spherical rm_astroobs_airmass_spherical zenith radius_ratio)],
@@ -107,7 +180,14 @@ Math::RiceMath::AstroObs - observational astronomy formulas over the ricemath C 
 
 Functions are optional exports; angles are radians. C<_f32> twins use single
 precision; others use double precision. RICEMATH_ASTRO_OBS_LIB selects the shared
-library; otherwise the repository release library is used. See the C API input domains.
+library. A missing explicit path throws C<LibraryNotFound>.
+Otherwise discovery checks optional C<Alien::RiceMath>, installed share directories,
+optional C<FFI::CheckLib>, library search paths, standard library directories,
+and the repository release directory, in that order.
+Linux uses C<.so>, macOS uses C<.dylib>, and Windows uses C<.dll>.
+The optional discovery modules are not required dependencies.
+Prebuilt C archives: L<https://github.com/ricemath/ricemath-astro-obs/releases>.
+See the C API input domains.
 
 =head1 FUNCTIONS
 

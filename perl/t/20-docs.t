@@ -8,6 +8,9 @@ use File::Spec               ();
 use FindBin                  ();
 use Math::RiceMath::AstroObs ();
 
+plan skip_all => 'repository checkout required'
+    if !-e "$FindBin::Bin/../../.git";
+
 my $root   = File::Spec->rel2abs( File::Spec->catdir( $FindBin::Bin, '..', '..' ) );
 my $script = File::Spec->catfile( $root, 'perl', 'examples', 'example.pl' );
 my $guide  = File::Spec->catfile( $root, 'docs', 'perl.md' );
