@@ -12,6 +12,9 @@ use File::Spec   ();
 use File::Temp   qw(tempdir);
 use FindBin      ();
 
+plan skip_all => 'repository checkout required'
+    if !-e "$FindBin::Bin/../../.git";
+
 my ($make) = grep { -f $_ && -x _ }
     map { File::Spec->catfile( $_, 'make' ) } File::Spec->path;
 plan skip_all => 'make is not installed; cannot check the distribution' if !defined $make;

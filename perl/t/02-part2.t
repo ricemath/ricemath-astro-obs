@@ -2,13 +2,21 @@ package main;
 use strict;
 use warnings;
 use Test2::V0;
+use FindBin                  ();
 use Carp                     qw(croak);
 use Math::RiceMath::AstroObs qw(airmass_plane_parallel);
+plan skip_all => 'repository checkout required'
+    if !-e "$FindBin::Bin/../../.git" && !$ENV{RICEMATH_ASTRO_OBS_RESULTS};
+
 {
     local $ENV{RICEMATH_ASTRO_OBS_LIB} = '/nonexistent/astroobs-library';
     my $missing = dies { airmass_plane_parallel(0) };
     isa_ok( $missing, ['Math::RiceMath::AstroObs::Error::LibraryNotFound'] );
-    like( "$missing", qr/target.*release/xms,         'missing library names repository path' );
+    like(
+        "$missing",
+        qr{github.com/ricemath/ricemath-astro-obs/releases}xms,
+        'missing library names archive URL'
+    );
     like( "$missing", qr/RICEMATH_ASTRO_OBS_LIB=/xms, 'missing library names override' );
 }
 is( airmass_plane_parallel(0), 1, "zenith airmass" );
