@@ -203,8 +203,8 @@ func runPageProgram(t *testing.T, source string) string {
 	dir := t.TempDir()
 	gomod := "module example\n\ngo 1.24\n\nrequire ricemath.com/astro-obs v0.0.0\n\nreplace ricemath.com/astro-obs => " + module + "\n"
 	for name, text := range map[string]string{"go.mod": gomod, "main.go": source} {
-		if err := os.WriteFile(filepath.Join(dir, name), []byte(text), 0o600); err != nil {
-			t.Fatal(err)
+		if writeErr := os.WriteFile(filepath.Join(dir, name), []byte(text), 0o600); writeErr != nil {
+			t.Fatal(writeErr)
 		}
 	}
 	command := exec.Command("go", "run", ".")
