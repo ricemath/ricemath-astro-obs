@@ -24,7 +24,6 @@ sudo apt-get install -y \
 
 rustup target add thumbv7em-none-eabihf wasm32-unknown-unknown x86_64-pc-windows-gnu
 
-sudo npm install --global typescript@5.9.3
 JS_TOOLS="${RICEMATH_JS_TOOLS:-$HOME/.local/share/ricemath-js-tools}"
 npm install --prefix "$JS_TOOLS" --no-audit --no-fund --save-exact \
   typescript@5.9.3 \

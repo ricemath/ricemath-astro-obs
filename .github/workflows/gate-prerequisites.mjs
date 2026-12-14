@@ -307,7 +307,7 @@ test("gate-setup.sh installs the gate prerequisites", () => {
     setup,
     /rustup target add thumbv7em-none-eabihf wasm32-unknown-unknown x86_64-pc-windows-gnu/,
   );
-  assert.match(setup, /sudo npm install --global typescript@5\.9\.3/);
+  assert.match(setup, /typescript@5\.9\.3/);
   assert.match(setup, /ruff==0\.17\.6/);
   assert.match(setup, /pytest==9\.2\.0/);
   assert.match(setup, /miss_hit==0\.9\.44/);
