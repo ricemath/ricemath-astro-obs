@@ -35,7 +35,8 @@ The same library exists for other languages. Use the Languages line at the top o
 - Python: `pip install pyrmathastroobs` (0.1.1). See [docs/python.md](https://github.com/ricemath/ricemath-astro-obs/blob/main/docs/python.md).
 - JavaScript, Node 22 or later: `npm install @ricemath/astro-obs` (0.1.1). See [docs/wasm.md](https://github.com/ricemath/ricemath-astro-obs/blob/main/docs/wasm.md).
 - Go: not released. `go get` does not work yet. Build from a checkout, as [docs/go.md](https://github.com/ricemath/ricemath-astro-obs/blob/main/docs/go.md) shows.
-- C, Perl, MATLAB and Octave, Excel: in this repository, in no package registry. Build from a checkout. See [docs/c-api.md](https://github.com/ricemath/ricemath-astro-obs/blob/main/docs/c-api.md), [docs/perl.md](https://github.com/ricemath/ricemath-astro-obs/blob/main/docs/perl.md), [docs/matlab.md](https://github.com/ricemath/ricemath-astro-obs/blob/main/docs/matlab.md), [docs/excel.md](https://github.com/ricemath/ricemath-astro-obs/blob/main/docs/excel.md) and [docs/excel-xll.md](https://github.com/ricemath/ricemath-astro-obs/blob/main/docs/excel-xll.md).
+- Perl: `cpanm Math::RiceMath::AstroObs`. See [docs/perl.md](https://github.com/ricemath/ricemath-astro-obs/blob/main/docs/perl.md) for the native library setup.
+- C, MATLAB and Octave, Excel: in this repository, in no package registry. Build from a checkout. See [docs/c-api.md](https://github.com/ricemath/ricemath-astro-obs/blob/main/docs/c-api.md), [docs/perl.md](https://github.com/ricemath/ricemath-astro-obs/blob/main/docs/perl.md), [docs/matlab.md](https://github.com/ricemath/ricemath-astro-obs/blob/main/docs/matlab.md), [docs/excel.md](https://github.com/ricemath/ricemath-astro-obs/blob/main/docs/excel.md) and [docs/excel-xll.md](https://github.com/ricemath/ricemath-astro-obs/blob/main/docs/excel-xll.md).
 
 ## Quick start
 
