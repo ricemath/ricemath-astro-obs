@@ -109,6 +109,12 @@ fprintf('error: %.12g %s %s (empty result: %.12g)\n', ...
 ```
 
 ```text
+airmass: 2.74778658921
+observed magnitude: 12.5495573178
+Langley fit: slope 0.15 intercept 10
+exposure: 6.34651629718
+plate scale (single): 0.0010000000475
+error: 513 invalid_input radius_ratio (empty result: 1)
 ```
 
 The last lines of this program show an error. A call with two outputs does not throw. It gives an empty result and an error struct. The `status` 513 means an invalid input. The `field` names the input that is wrong.
