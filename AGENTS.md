@@ -127,3 +127,7 @@ or the lint tables.
 - Order: null checks, core call, output on success, `detail` (one `write`, never a read), return.
 - The code gives the C argument position; `field` gives the core name of the input.
 - The library stores no state between calls: no `thread_local`, `static mut` or lock.
+
+## Ada crate
+
+- Ada rows edit only `ada/` (sources, tests, `gnatcheck.rules`, the project files) and their own spec; `tools/gate.sh` already holds every Ada step. A lint exception is `pragma Annotate (Gnatcheck, Exempt_On, "<rule>", "<reason>")` on the smallest unit, with a one-line reason; never edit `gnatcheck.rules` to weaken a rule. A unit with float arithmetic uses `SPARK_Mode => Off` with a one-line reason.
