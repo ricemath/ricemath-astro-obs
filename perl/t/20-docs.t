@@ -62,7 +62,7 @@ for my $index ( 0 .. $#actual ) {
 }
 
 for my $name (@Math::RiceMath::AstroObs::EXPORT_OK) {
-    like( $document, qr/`\Q$name\E`/xms, "$name is documented" );
+    like( $page, qr/`\Q$name\E`/xms, "$name is documented" );
 }
 
 done_testing;
