@@ -100,7 +100,7 @@ mod tests {
             "#include <stdio.h>\n#include <stdint.h>\n#include \"ricemath_astroobs.h\"\nint main(void) {\n",
         );
         for (code, _) in &fragments {
-            source.push_str(&format!("{{\n{code}\n}}\nputs(\"@@\");\n"));
+            source.extend(["{\n", code, "\n}\nputs(\"@@\");\n"]);
         }
         source.push_str("return 0;\n}\n");
         let got = compile_and_run(&source, "page_fragments");
