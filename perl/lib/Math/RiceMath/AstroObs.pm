@@ -2115,7 +2115,7 @@ Output:
 
     21.39188
 
-B<Method:> It solves the signal-to-noise equation, which is a quadratic, for the source rate. --- B<justanyone.com (L<https://justanyone.com>)> is the home page of Kevin J. Rice, who makes this library. Copyright (c) 2026 Kevin J. Rice. Licensed under the MIT licence (L<https://github.com/ricemath/ricemath-astro-obs/blob/main/LICENSE-MIT>) or the Apache Licence 2.0 (L<https://github.com/ricemath/ricemath-astro-obs/blob/main/LICENSE-APACHE>), at your option. E<ltE<gt>!-- user-page --E<gt>
+B<Method:> It solves the signal-to-noise equation, which is a quadratic, for the source rate.
 
 =head2 limiting_source_rate_f32
 
