@@ -160,7 +160,7 @@ The type `LineFit[T]` holds the result of `LangleyFit`. The constraint `Float` i
 - **Result:** type `T`. The airmass. It has no unit.
 - **Errors:** each error is a pointer type that also matches a sentinel value.
 
-  - `*InvalidInputError` (matches `ErrInvalidInput`): the cause is that `zenith` or `radius_ratio` is outside its range. Correct the input that `Name` names, so that it is inside its limits.
+  - `*InvalidInputError` (matches `ErrInvalidInput`): the cause is that `zenith` or `radiusRatio` is outside its range. Correct the input that `Name` names, so that it is inside its limits.
   - `*NoValueError` (matches `ErrNoValue`): the cause is that the result is not finite. The inputs are valid, so change them to values for which a finite result exists.
 
 - **Example:**
@@ -190,7 +190,7 @@ The type `LineFit[T]` holds the result of `LangleyFit`. The constraint `Float` i
 - **Result:** type `T`. The airmass. It has no unit. It is exactly 1 straight overhead.
 - **Errors:** each error is a pointer type that also matches a sentinel value.
 
-  - `*InvalidInputError` (matches `ErrInvalidInput`): the cause is that `zenith` or `radius_ratio` is outside its range. Correct the input that `Name` names, so that it is inside its limits.
+  - `*InvalidInputError` (matches `ErrInvalidInput`): the cause is that `zenith` or `radiusRatio` is outside its range. Correct the input that `Name` names, so that it is inside its limits.
   - `*NoValueError` (matches `ErrNoValue`): the cause is that the result is not finite. The inputs are valid, so change them to values for which a finite result exists.
 
 - **Example:**
@@ -282,7 +282,7 @@ The type `LineFit[T]` holds the result of `LangleyFit`. The constraint `Float` i
 - **Result:** type `T`. A number from 0 to 1. It has no unit.
 - **Errors:** each error is a pointer type that also matches a sentinel value.
 
-  - `*InvalidInputError` (matches `ErrInvalidInput`): the cause is that `optical_depth` or `airmass` is not finite or is below 0. Correct the input that `Name` names, so that it is inside its limits.
+  - `*InvalidInputError` (matches `ErrInvalidInput`): the cause is that `opticalDepth` or `airmass` is not finite or is below 0. Correct the input that `Name` names, so that it is inside its limits.
   - `*NoValueError` (matches `ErrNoValue`): the cause is that the result is not finite. The inputs are valid, so change them to values for which a finite result exists.
 
 - **Example:**
@@ -311,7 +311,7 @@ The type `LineFit[T]` holds the result of `LangleyFit`. The constraint `Float` i
 - **Result:** type `T`. The extinction coefficient, in magnitudes for each unit of airmass.
 - **Errors:** each error is a pointer type that also matches a sentinel value.
 
-  - `*InvalidInputError` (matches `ErrInvalidInput`): the cause is that `optical_depth` is not finite. Correct the input that `Name` names, so that it is inside its limits.
+  - `*InvalidInputError` (matches `ErrInvalidInput`): the cause is that `opticalDepth` is not finite. Correct the input that `Name` names, so that it is inside its limits.
   - `*NoValueError` (matches `ErrNoValue`): the cause is that the result is not finite. The inputs are valid, so change them to values for which a finite result exists.
 
 - **Example:**
@@ -496,7 +496,7 @@ The type `LineFit[T]` holds the result of `LangleyFit`. The constraint `Float` i
 - **Result:** type `T`. The AB magnitude, in magnitudes.
 - **Errors:** each error is a pointer type that also matches a sentinel value.
 
-  - `*InvalidInputError` (matches `ErrInvalidInput`): the cause is that `flux_density` is not finite or is 0 or below. Correct the input that `Name` names, so that it is inside its limits.
+  - `*InvalidInputError` (matches `ErrInvalidInput`): the cause is that `fluxDensity` is not finite or is 0 or below. Correct the input that `Name` names, so that it is inside its limits.
   - `*NoValueError` (matches `ErrNoValue`): the cause is that the result is not finite. The inputs are valid, so change them to values for which a finite result exists.
 
 - **Example:**
@@ -554,7 +554,7 @@ The type `LineFit[T]` holds the result of `LangleyFit`. The constraint `Float` i
 - **Result:** type `T`. The ST magnitude, in magnitudes.
 - **Errors:** each error is a pointer type that also matches a sentinel value.
 
-  - `*InvalidInputError` (matches `ErrInvalidInput`): the cause is that `flux_density` is not finite or is 0 or below. Correct the input that `Name` names, so that it is inside its limits.
+  - `*InvalidInputError` (matches `ErrInvalidInput`): the cause is that `fluxDensity` is not finite or is 0 or below. Correct the input that `Name` names, so that it is inside its limits.
   - `*NoValueError` (matches `ErrNoValue`): the cause is that the result is not finite. The inputs are valid, so change them to values for which a finite result exists.
 
 - **Example:**
@@ -613,7 +613,7 @@ The type `LineFit[T]` holds the result of `LangleyFit`. The constraint `Float` i
 - **Result:** type `T`. The flux density per unit of frequency, in jansky.
 - **Errors:** each error is a pointer type that also matches a sentinel value.
 
-  - `*InvalidInputError` (matches `ErrInvalidInput`): the cause is that `flux_density` is not finite, or `wavelength` is not finite or is 0 or below. Correct the input that `Name` names, so that it is inside its limits.
+  - `*InvalidInputError` (matches `ErrInvalidInput`): the cause is that `fluxDensity` is not finite, or `wavelength` is not finite or is 0 or below. Correct the input that `Name` names, so that it is inside its limits.
   - `*NoValueError` (matches `ErrNoValue`): the cause is that the result is not finite. The inputs are valid, so change them to values for which a finite result exists.
 
 - **Example:**
@@ -643,7 +643,7 @@ The type `LineFit[T]` holds the result of `LangleyFit`. The constraint `Float` i
 - **Result:** type `T`. The flux density per unit of wavelength, in erg per second per square centimetre per angstrom.
 - **Errors:** each error is a pointer type that also matches a sentinel value.
 
-  - `*InvalidInputError` (matches `ErrInvalidInput`): the cause is that `flux_density` is not finite, or `wavelength` is not finite or is 0 or below. Correct the input that `Name` names, so that it is inside its limits.
+  - `*InvalidInputError` (matches `ErrInvalidInput`): the cause is that `fluxDensity` is not finite, or `wavelength` is not finite or is 0 or below. Correct the input that `Name` names, so that it is inside its limits.
   - `*NoValueError` (matches `ErrNoValue`): the cause is that the result is not finite. The inputs are valid, so change them to values for which a finite result exists.
 
 - **Example:**
@@ -855,7 +855,7 @@ The type `LineFit[T]` holds the result of `LangleyFit`. The constraint `Float` i
 - **Result:** type `T`. The flux of the first source divided by the flux of the second. No unit.
 - **Errors:** each error is a pointer type that also matches a sentinel value.
 
-  - `*InvalidInputError` (matches `ErrInvalidInput`): the cause is that `magnitude_difference` is not finite. Correct the input that `Name` names, so that it is inside its limits.
+  - `*InvalidInputError` (matches `ErrInvalidInput`): the cause is that `magnitudeDifference` is not finite. Correct the input that `Name` names, so that it is inside its limits.
   - `*NoValueError` (matches `ErrNoValue`): the cause is that the result is too large or not finite. The inputs are valid, so change them to values for which a finite result exists.
 
 - **Example:**
@@ -943,7 +943,7 @@ The type `LineFit[T]` holds the result of `LangleyFit`. The constraint `Float` i
 - **Result:** type `T`. The distance modulus, in magnitudes.
 - **Errors:** each error is a pointer type that also matches a sentinel value.
 
-  - `*InvalidInputError` (matches `ErrInvalidInput`): the cause is that `distance_pc` is not finite or is 0 or below. Correct the input that `Name` names, so that it is inside its limits.
+  - `*InvalidInputError` (matches `ErrInvalidInput`): the cause is that `distancePc` is not finite or is 0 or below. Correct the input that `Name` names, so that it is inside its limits.
   - `*NoValueError` (matches `ErrNoValue`): the cause is that the result is not finite. The inputs are valid, so change them to values for which a finite result exists.
 
 - **Example:**
@@ -1002,7 +1002,7 @@ The type `LineFit[T]` holds the result of `LangleyFit`. The constraint `Float` i
 - **Result:** type `T`. The absolute magnitude, in magnitudes.
 - **Errors:** each error is a pointer type that also matches a sentinel value.
 
-  - `*InvalidInputError` (matches `ErrInvalidInput`): the cause is that `magnitude` is not finite, or `distance_pc` is not finite or is 0 or below. Correct the input that `Name` names, so that it is inside its limits.
+  - `*InvalidInputError` (matches `ErrInvalidInput`): the cause is that `magnitude` is not finite, or `distancePc` is not finite or is 0 or below. Correct the input that `Name` names, so that it is inside its limits.
   - `*NoValueError` (matches `ErrNoValue`): the cause is that the result is not finite. The inputs are valid, so change them to values for which a finite result exists.
 
 - **Example:**
@@ -1062,7 +1062,7 @@ The type `LineFit[T]` holds the result of `LangleyFit`. The constraint `Float` i
 - **Result:** type `T`. The magnitude of one pixel, in magnitudes.
 - **Errors:** each error is a pointer type that also matches a sentinel value.
 
-  - `*InvalidInputError` (matches `ErrInvalidInput`): the cause is that `surface_brightness` is not finite, or `pixel_area` is not finite or is 0 or below. Correct the input that `Name` names, so that it is inside its limits.
+  - `*InvalidInputError` (matches `ErrInvalidInput`): the cause is that `surfaceBrightness` is not finite, or `pixelArea` is not finite or is 0 or below. Correct the input that `Name` names, so that it is inside its limits.
   - `*NoValueError` (matches `ErrNoValue`): the cause is that the result is not finite. The inputs are valid, so change them to values for which a finite result exists.
 
 - **Example:**
@@ -1180,7 +1180,7 @@ The type `LineFit[T]` holds the result of `LangleyFit`. The constraint `Float` i
 - **Result:** type `T`. Radians for each unit of length.
 - **Errors:** each error is a pointer type that also matches a sentinel value.
 
-  - `*InvalidInputError` (matches `ErrInvalidInput`): the cause is that `focal_length` is not finite or is 0 or below. Correct the input that `Name` names, so that it is inside its limits.
+  - `*InvalidInputError` (matches `ErrInvalidInput`): the cause is that `focalLength` is not finite or is 0 or below. Correct the input that `Name` names, so that it is inside its limits.
 
 - **Example:**
 
@@ -1209,7 +1209,7 @@ The type `LineFit[T]` holds the result of `LangleyFit`. The constraint `Float` i
 - **Result:** type `T`. The angle, in radians.
 - **Errors:** each error is a pointer type that also matches a sentinel value.
 
-  - `*InvalidInputError` (matches `ErrInvalidInput`): the cause is that `size` is not finite or is below 0, or `focal_length` is not finite or is 0 or below. Correct the input that `Name` names, so that it is inside its limits.
+  - `*InvalidInputError` (matches `ErrInvalidInput`): the cause is that `size` is not finite or is below 0, or `focalLength` is not finite or is 0 or below. Correct the input that `Name` names, so that it is inside its limits.
 
 - **Example:**
 
@@ -1238,7 +1238,7 @@ The type `LineFit[T]` holds the result of `LangleyFit`. The constraint `Float` i
 - **Result:** type `T`. The length on the sensor, in the unit of `focal_length`.
 - **Errors:** each error is a pointer type that also matches a sentinel value.
 
-  - `*InvalidInputError` (matches `ErrInvalidInput`): the cause is that `angle` is not finite or is outside 0 to pi, or `focal_length` is not finite or is 0 or below. Correct the input that `Name` names, so that it is inside its limits.
+  - `*InvalidInputError` (matches `ErrInvalidInput`): the cause is that `angle` is not finite or is outside 0 to pi, or `focalLength` is not finite or is 0 or below. Correct the input that `Name` names, so that it is inside its limits.
 
 - **Example:**
 
@@ -1267,7 +1267,7 @@ The type `LineFit[T]` holds the result of `LangleyFit`. The constraint `Float` i
 - **Result:** type `T`. The angle from the axis, in radians.
 - **Errors:** each error is a pointer type that also matches a sentinel value.
 
-  - `*InvalidInputError` (matches `ErrInvalidInput`): the cause is that `offset` is not finite, or `focal_length` is not finite or is 0 or below. Correct the input that `Name` names, so that it is inside its limits.
+  - `*InvalidInputError` (matches `ErrInvalidInput`): the cause is that `offset` is not finite, or `focalLength` is not finite or is 0 or below. Correct the input that `Name` names, so that it is inside its limits.
 
 - **Example:**
 
@@ -1296,7 +1296,7 @@ The type `LineFit[T]` holds the result of `LangleyFit`. The constraint `Float` i
 - **Result:** type `T`. The signed distance from the centre, in the unit of `focal_length`.
 - **Errors:** each error is a pointer type that also matches a sentinel value.
 
-  - `*InvalidInputError` (matches `ErrInvalidInput`): the cause is that `angle` is not finite or is outside the range, or `focal_length` is not finite or is 0 or below. Correct the input that `Name` names, so that it is inside its limits.
+  - `*InvalidInputError` (matches `ErrInvalidInput`): the cause is that `angle` is not finite or is outside the range, or `focalLength` is not finite or is 0 or below. Correct the input that `Name` names, so that it is inside its limits.
 
 - **Example:**
 
@@ -1354,7 +1354,7 @@ The type `LineFit[T]` holds the result of `LangleyFit`. The constraint `Float` i
 - **Result:** type `T`. The size of the bend, in radians.
 - **Errors:** each error is a pointer type that also matches a sentinel value.
 
-  - `*InvalidInputError` (matches `ErrInvalidInput`): the cause is that `apparent_zenith` is outside 0 to pi/2, or `index` is below 1 or not finite. Correct the input that `Name` names, so that it is inside its limits.
+  - `*InvalidInputError` (matches `ErrInvalidInput`): the cause is that `apparentZenith` is outside 0 to pi/2, or `index` is below 1 or not finite. Correct the input that `Name` names, so that it is inside its limits.
 
 - **Example:**
 
@@ -1383,7 +1383,7 @@ The type `LineFit[T]` holds the result of `LangleyFit`. The constraint `Float` i
 - **Result:** type `T`. The size of the bend, in radians.
 - **Errors:** each error is a pointer type that also matches a sentinel value.
 
-  - `*InvalidInputError` (matches `ErrInvalidInput`): the cause is that `true_zenith` is outside 0 to pi/2, or `index` is below 1 or not finite. Correct the input that `Name` names, so that it is inside its limits.
+  - `*InvalidInputError` (matches `ErrInvalidInput`): the cause is that `trueZenith` is outside 0 to pi/2, or `index` is below 1 or not finite. Correct the input that `Name` names, so that it is inside its limits.
 
 - **Example:**
 
@@ -1413,7 +1413,7 @@ The type `LineFit[T]` holds the result of `LangleyFit`. The constraint `Float` i
 - **Result:** type `T`. The difference between the two bends, in radians. It changes sign when you swap the colours.
 - **Errors:** each error is a pointer type that also matches a sentinel value.
 
-  - `*InvalidInputError` (matches `ErrInvalidInput`): the cause is that `true_zenith` is outside its range, or an index is below 1 or not finite. Correct the input that `Name` names, so that it is inside its limits.
+  - `*InvalidInputError` (matches `ErrInvalidInput`): the cause is that `trueZenith` is outside its range, or an index is below 1 or not finite. Correct the input that `Name` names, so that it is inside its limits.
 
 - **Example:**
 
@@ -1443,7 +1443,7 @@ The type `LineFit[T]` holds the result of `LangleyFit`. The constraint `Float` i
 - **Result:** type `T`. The size of the bend, in radians.
 - **Errors:** each error is a pointer type that also matches a sentinel value.
 
-  - `*InvalidInputError` (matches `ErrInvalidInput`): the cause is that `apparent_zenith` is outside its range, or `a` or `b` is not finite. Correct the input that `Name` names, so that it is inside its limits.
+  - `*InvalidInputError` (matches `ErrInvalidInput`): the cause is that `apparentZenith` is outside its range, or `a` or `b` is not finite. Correct the input that `Name` names, so that it is inside its limits.
   - `*NoValueError` (matches `ErrNoValue`): the cause is that the result is not finite. The inputs are valid, so change them to values for which a finite result exists.
 
 - **Example:**
