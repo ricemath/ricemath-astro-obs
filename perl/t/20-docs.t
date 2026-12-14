@@ -21,7 +21,25 @@ sub read_text {
     return $text;
 }
 
-my $document = read_text($guide);
+my $page = read_text($guide);
+my ( $user_part, $document ) = split /^\#\#\ Technical\ notes$/xms, $page, 2;
+ok( defined $document, 'the guide has a Technical notes section' );
+
+# Each user example is a Perl block, a blank line and a text block with its output.
+my @pairs = $user_part =~ m{^```perl\n(.*?)^```\n\n```text\n(.*?)^```$}gms;
+my $pair_count = scalar(@pairs) / 2;
+cmp_ok( $pair_count, '>=', 2 + scalar( grep { !/_f32\z/xms } @Math::RiceMath::AstroObs::EXPORT_OK ),
+    'Quick start and one example for each function' );
+my @lib_args = ( '-I' . File::Spec->catdir( $root, 'perl', 'lib' ) );
+for my $index ( 0 .. $pair_count - 1 ) {
+    my ( $code, $shown ) = @pairs[ 2 * $index, 2 * $index + 1 ];
+    open my $run, '-|', $^X, @lib_args, '-e', $code or croak "Cannot run page example: $!";
+    my $got = do { local $/ = undef; <$run> };
+    my $ok  = close $run;
+    ok( $ok, 'page example ' . ( $index + 1 ) . ' exits successfully' );
+    is( $got, $shown, 'page example ' . ( $index + 1 ) . ' prints the text on the page' );
+}
+
 my @examples = $document =~ m{^```perl\n(.*?)^```$}gxms;
 is( scalar @examples, 1,                  'one complete Perl example in the guide' );
 is( $examples[0],     read_text($script), 'documented Perl block equals example.pl' );
