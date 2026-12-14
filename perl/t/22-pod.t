@@ -40,22 +40,23 @@ for my $module (@modules) {
 
 my $source   = read_text($main);
 my @expected = (
-    'NAME',          'VERSION',                    'SYNOPSIS',     'DESCRIPTION',
-    'INSTALLATION',  'EXPORTS',                    'FUNCTIONS',    'ERRORS',
-    'NUMBER TYPES AND ACCURACY', 'SEE ALSO', 'SUPPORT', 'AUTHOR', 'COPYRIGHT AND LICENSE',
+    'NAME',                      'VERSION',  'SYNOPSIS',  'DESCRIPTION',
+    'INSTALLATION',              'EXPORTS',  'FUNCTIONS', 'ERRORS',
+    'NUMBER TYPES AND ACCURACY', 'SEE ALSO', 'SUPPORT',   'AUTHOR',
+    'COPYRIGHT AND LICENSE',
 );
 my @heads = $source =~ m/^=head1[ ]+(.+?)[ ]*$/gxms;
 is( \@heads, \@expected, 'all 13 =head1 sections exist in order' );
 like( $source, qr{https://justanyone\.com}xms, 'the POD names https://justanyone.com' );
 
-for my $name ( @Math::RiceMath::AstroObs::EXPORT_OK ) {
+for my $name (@Math::RiceMath::AstroObs::EXPORT_OK) {
     my ($body) = $source =~ m/^=head2[ ]+\Q$name\E[ ]*\n(.*?)(?=^=head[12]|^=cut|\z)/xms;
     ok( defined $body && $body =~ /\w/xms, "$name has a non-empty =head2 section" );
 }
 
-my ($synopsis) = $source =~ m/^=head1[ ]+SYNOPSIS\n(.*?)^=head1/xms;
-my ($snippet) = ( $synopsis // q{} ) =~ m/\A\s*((?:(?:[ ]{4}[^\n]*)?\n)+)/xms;
-$snippet = join q{}, map { s/\A[ ]{4}//xmsr } split /(?<=\n)/xms, $snippet // q{};
+my ($synopsis) = $source              =~ m/^=head1[ ]+SYNOPSIS\n(.*?)^=head1/xms;
+my ($snippet)  = ( $synopsis // q{} ) =~ m/\A\s*((?:(?:[ ]{4}[^\n]*)?\n)+)/xms;
+$snippet = join q{}, map {s/\A[ ]{4}//xmsr} split /(?<=\n)/xms, $snippet // q{};
 ok( length $snippet, 'the SYNOPSIS has a code block' );
 unlike( $snippet, qr/\A\s*print[^\n]*\$VERSION/xms, 'the SYNOPSIS does not only print $VERSION' );
 
@@ -66,7 +67,7 @@ SKIP: {
     open my $run, '-|', $^X, '-I' . $lib, '-e', $snippet or croak "Cannot run SYNOPSIS: $!";
     my $output = do { local $/ = undef; <$run> };
     my $ok     = close $run;
-    ok( $ok, 'the SYNOPSIS exits 0' );
+    ok( $ok,                      'the SYNOPSIS exits 0' );
     ok( length( $output // q{} ), 'the SYNOPSIS prints output' );
 }
 
