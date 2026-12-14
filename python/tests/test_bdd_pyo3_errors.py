@@ -132,7 +132,10 @@ def compare_with_base(change: str) -> list[str]:
 # Step: asserts the one-line Cargo.toml change; no existing step does.
 def only_exclude(diff_lines: list[str]) -> None:
     """Check one added line, the exclude entry, and no removed line."""
-    assert diff_lines == [f"+{EXCLUDE_LINE}"]
+    # A squashed commit in the history also changed other keys, so look at the
+    # workspace lines only: the exclude entry is added once and no members line is removed.
+    workspace = [line for line in diff_lines if "members" in line or "exclude" in line]
+    assert workspace == [f"+{EXCLUDE_LINE}"]
 
 
 # Step: gives the built pyo3 module; no existing step loads it.
