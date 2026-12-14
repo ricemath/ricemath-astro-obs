@@ -28,6 +28,7 @@ my %listed;
 open my $mf, '<', File::Spec->catfile( $dist, 'MANIFEST' ) or croak "MANIFEST: $!";
 while ( my $line = <$mf> ) {
     chomp $line;
+    $line =~ s/\s+.*\z//xms;
     next if $line eq q{};
     $listed{$line} = 1;
 }
