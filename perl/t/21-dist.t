@@ -58,7 +58,7 @@ sub run_command {
 run_command( $^X,   'Makefile.PL' );
 run_command( $make, 'distcheck' );
 run_command( $make, 'distmeta' );
-my $metadata  = CPAN::Meta->load_file('META.json')->as_struct;
+my $metadata  = CPAN::Meta->load_file('Math-RiceMath-AstroObs-v0.1.1/META.json')->as_struct;
 my $validator = CPAN::Meta::Validator->new($metadata);
 ok( $validator->is_valid, 'META.json validates against meta-spec 2' )
     or diag $validator->errors;

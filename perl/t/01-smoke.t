@@ -44,30 +44,32 @@ close $handle or croak "Cannot close library probe: $!";
 
 # Given all discovery routes, when candidates exist, then the earliest route wins.
 sub discovery_order {
-    my ( $directory, $file, $filename ) = @_;
+    my ( $probe_directory, $probe_file, $probe_filename ) = @_;
     local $ENV{RICEMATH_ASTRO_OBS_LIB} = q{};
-    local *{ qualify_to_ref( 'dynamic_libs', 'Alien::RiceMath' ) } = sub { return $file };
-    local *{ qualify_to_ref( 'find_lib', 'FFI::CheckLib' ) }       = sub { return $file };
+    local *{ qualify_to_ref( 'dynamic_libs', 'Alien::RiceMath' ) } = sub { return $probe_file };
+    local *{ qualify_to_ref( 'find_lib', 'FFI::CheckLib' ) }       = sub { return $probe_file };
     local $INC{'Alien/RiceMath.pm'} = __FILE__;
     local $INC{'FFI/CheckLib.pm'}   = __FILE__;
-    local @INC                      = ( $directory, @INC );
-    my $share = File::Spec->catdir( $directory, 'auto', 'share', 'dist', 'Math-RiceMath-AstroObs' );
+    local @INC                      = ( $probe_directory, @INC );
+    my $share
+        = File::Spec->catdir( $probe_directory, 'auto', 'share', 'dist', 'Math-RiceMath-AstroObs' );
     make_path($share);
-    my $shared = File::Spec->catfile( $share, $filename );
+    my $shared = File::Spec->catfile( $share, $probe_filename );
     open my $probe, '>', $shared or croak "Cannot create share probe: $!";
     close $probe or croak "Cannot close share probe: $!";
-    is( Math::RiceMath::AstroObs::library_path(), $file, 'Alien precedes share directory' );
+    is( Math::RiceMath::AstroObs::library_path(), $probe_file, 'Alien precedes share directory' );
     {
         local *{ qualify_to_ref( 'dynamic_libs', 'Alien::RiceMath' ) } = sub {return};
         is( Math::RiceMath::AstroObs::library_path(), $shared, 'share precedes CheckLib' );
         local @INC = ();
-        is( Math::RiceMath::AstroObs::library_path(), $file, 'CheckLib precedes system paths' );
+        is( Math::RiceMath::AstroObs::library_path(),
+            $probe_file, 'CheckLib precedes system paths' );
         local *{ qualify_to_ref( 'find_lib', 'FFI::CheckLib' ) } = sub {return};
-        local $ENV{LD_LIBRARY_PATH}   = $directory;
-        local $ENV{DYLD_LIBRARY_PATH} = $directory;
-        local $ENV{PATH}              = $directory;
-        is( Math::RiceMath::AstroObs::library_path(), $file,
-            'core environment scan finds library' );
+        local $ENV{LD_LIBRARY_PATH}   = $probe_directory;
+        local $ENV{DYLD_LIBRARY_PATH} = $probe_directory;
+        local $ENV{PATH}              = $probe_directory;
+        is( Math::RiceMath::AstroObs::library_path(),
+            $probe_file, 'core environment scan finds library' );
         local $ENV{RICEMATH_ASTRO_OBS_LIB} = '/nonexistent/astroobs-library';
         isa_ok(
             dies { Math::RiceMath::AstroObs::library_path() },

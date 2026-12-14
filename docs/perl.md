@@ -10,19 +10,32 @@ This library does the sums that an observer of the night sky needs. It answers q
 
 - **Perl:** 5.20 or newer.
 - **Perl modules:** FFI::Platypus 2.00 or newer. Install it from CPAN, for example with `cpanm FFI::Platypus`.
-- **Platforms:** Linux (the library file ends in `.so`) and macOS (the library file ends in `.dylib`).
+- **Platforms:** Linux (`.so`), macOS (`.dylib`), and Windows (`.dll`).
 - **Native library:** the binding calls a C library. It does not bundle one. Build it from the repository root:
 
 ```sh
 cargo build --release -p ricemath-astro-obs-capi
 ```
 
-The file is `target/release/libricemath_astro_obs_capi.so` on Linux, or `target/release/libricemath_astro_obs_capi.dylib` on macOS. The binding looks for it in the checkout. To use another file, set `RICEMATH_ASTRO_OBS_LIB` to its absolute path before the first call that computes:
+The file is `target/release/libricemath_astro_obs_capi.so` on Linux, or `target/release/libricemath_astro_obs_capi.dylib` on macOS. On Windows, use `ricemath_astro_obs_capi.dll` or `libricemath_astro_obs_capi.dll`.
+Download prebuilt C archives from the [release page](https://github.com/ricemath/ricemath-astro-obs/releases).
+To select a file, set `RICEMATH_ASTRO_OBS_LIB` to its absolute path before the first call that computes:
 
 ```sh
 RICEMATH_ASTRO_OBS_LIB=/absolute/path/libricemath_astro_obs_capi.so perl -Iperl/lib your_script.pl
 ```
 
+An explicit path must exist. A missing path throws `LibraryNotFound`.
+With no explicit path, the loader checks these locations in order:
+
+1. Optional `Alien::RiceMath` dynamic libraries.
+2. `auto/share/dist/Math-RiceMath-AstroObs/` under each `@INC` directory.
+3. Optional `FFI::CheckLib` results.
+4. `LD_LIBRARY_PATH` and `DYLD_LIBRARY_PATH`, or `PATH` on Windows.
+5. `/usr/local/lib`, `/usr/lib`, and `/opt/homebrew/lib`.
+6. The checkout's `target/release/` directory.
+
+The two discovery modules are optional. They add no required dependencies.
 `-Iperl/lib` tells Perl where the module is. Loading is lazy: the line that imports the module does not load the native library. The first call to a function loads it.
 
 To install the Perl module on your machine, run `perl Makefile.PL`, `make`, `make test` and `make install` in the `perl/` folder. These steps do not build the C library.

@@ -35,7 +35,8 @@ close $mf or croak "MANIFEST: $!";
 
 # Build output of a local make run is not part of the dist.
 my @missing = grep { !$listed{$_} }
-    grep { !m{\A(?:blib|pm_to_blib|Makefile(?:\.old)?|META\.(?:yml|json)|MYMETA|\.git)}xms }
+    grep { !m{\A(?:META\.(?:yml|json)|MYMETA)}xms }
+    grep { !m{\A(?:blib|pm_to_blib|Makefile(?:\.old)?|\.git)}xms }
     sort keys %on_disk;
 is( \@missing, [], 'every file of perl/ is in MANIFEST' );
 
