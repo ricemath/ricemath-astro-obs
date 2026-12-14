@@ -1,0 +1,91 @@
+name: CPAN
+
+on:
+  push:
+    tags: ["v*", "perl-v*"]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  test:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+      - name: Build the C library
+        run: cargo build --locked --release -p ricemath-astro-obs-capi
+      - name: Install Perl test modules
+        run: cpanm --notest FFI::Platypus Test2::V0
+      - name: Build and test the distribution archive
+        shell: bash
+        run: |
+          set -euo pipefail
+          cd perl
+          perl Makefile.PL
+          make distcheck
+          make dist
+          archive=$(find . -maxdepth 1 -name 'Math-RiceMath-AstroObs-*.tar.gz' -print -quit)
+          test -n "$archive"
+          temp_dir=$(mktemp -d)
+          tar -xzf "$archive" -C "$temp_dir"
+          unpacked=$(find "$temp_dir" -mindepth 1 -maxdepth 1 -type d -print -quit)
+          cd "$unpacked"
+          perl Makefile.PL
+          RICEMATH_ASTRO_OBS_LIB="$GITHUB_WORKSPACE/target/release/libricemath_astro_obs_capi.so" make test
+          mkdir -p "$GITHUB_WORKSPACE/dist"
+          cp "$GITHUB_WORKSPACE/perl/$archive" "$GITHUB_WORKSPACE/dist/"
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
+        with:
+          name: cpan-dist
+          path: dist/Math-RiceMath-AstroObs-*.tar.gz
+          if-no-files-found: error
+
+  publish:
+    needs: test
+    if: github.event_name == 'push' && (startsWith(github.ref, 'refs/tags/v') || startsWith(github.ref, 'refs/tags/perl-v'))
+    runs-on: ubuntu-24.04
+    environment: cpan
+    steps:
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333
+        with:
+          name: cpan-dist
+          path: dist
+      - name: Check tag and archive versions
+        shell: bash
+        run: |
+          set -euo pipefail
+          tag="${GITHUB_REF_NAME#perl-}"
+          expected="${tag#v}"
+          archive=$(find dist -maxdepth 1 -name 'Math-RiceMath-AstroObs-*.tar.gz' -print -quit)
+          test -n "$archive"
+          actual=$(basename "$archive" .tar.gz | sed 's/^Math-RiceMath-AstroObs-//')
+          if [ "$actual" != "$expected" ]; then
+            echo "tag version $expected does not match archive version $actual" >&2
+            exit 1
+          fi
+      - name: Skip an existing MetaCPAN release
+        shell: bash
+        run: |
+          set -euo pipefail
+          version="${GITHUB_REF_NAME#perl-}"
+          version="${version#v}"
+          status=$(curl --silent --output /dev/null --write-out '%{http_code}' \
+            "https://fastapi.metacpan.org/v1/release/Math-RiceMath-AstroObs-$version")
+          if [ "$status" = 200 ]; then
+            echo "Math::RiceMath::AstroObs $version already exists on MetaCPAN."
+            exit 0
+          fi
+          if [ "$status" != 404 ]; then
+            echo "MetaCPAN returned HTTP $status" >&2
+            exit 1
+          fi
+      - name: Upload to CPAN
+        shell: bash
+        env:
+          PAUSE_USER: ${{ secrets.PAUSE_USER }}
+          PAUSE_PASSWORD: ${{ secrets.PAUSE_PASSWORD }}
+        run: |
+          set -euo pipefail
+          cpanm --notest CPAN::Uploader
+          cpan-upload -u "$PAUSE_USER" -p "$PAUSE_PASSWORD" dist/Math-RiceMath-AstroObs-*.tar.gz
