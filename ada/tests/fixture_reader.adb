@@ -100,5 +100,5 @@ package body Fixture_Reader is
    is ((A /= A and then B /= B) or else To_Bits (A) = To_Bits (B));
 
    function Within (Y, O, Scale, Eps, K : Long_Float) return Boolean
-   is (abs (Y - O) <= K * Eps * Scale);
+   is (abs (Y - O) <= K * (Eps * Scale));
 end Fixture_Reader;

@@ -101,7 +101,7 @@ package body Reader_Tests is
       Tiny : constant Long_Float := From_Bits (1);
    begin
       --  Given an underflowed unit, when replay runs, then its bound is zero.
-      Assert (not Within (Tiny, 0.0, 1.0E-16, 1.0E-308, 4.0),
+      Assert (not Within (Tiny, 0.0, 1.0E-16, From_Bits (16#0007_30D6_7819_E8D2#), 4.0),
               "multiply epsilon by scale before k, as Rust does");
       Assert (Within (1.0, 1.0, 0.0, 1.0, 1.0), "exact zero bound");
       Assert (not Within (1.0, 0.0, 0.0, 1.0, 1.0), "wrong zero bound");
