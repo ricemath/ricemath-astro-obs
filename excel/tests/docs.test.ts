@@ -90,7 +90,15 @@ await test("Given metadata, when the document is read, then every function has a
     assert.ok(start >= 0, `missing section: ${fn.id}`);
     const next = document.indexOf("\n### ", start + 5);
     const section = document.slice(start, next < 0 ? undefined : next);
-    for (const label of ["In plain words", "Call", "Inputs", "Result", "Errors", "Example", "Method"]) {
+    for (const label of [
+      "In plain words",
+      "Call",
+      "Inputs",
+      "Result",
+      "Errors",
+      "Example",
+      "Method",
+    ]) {
       assert.ok(section.includes(`- **${label}:**`), `${fn.id}: ${label}`);
     }
     assert.ok(section.includes(`\x60=ASTROOBS.${fn.id}(`), `${fn.id}: call`);

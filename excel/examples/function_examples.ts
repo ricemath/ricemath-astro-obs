@@ -86,7 +86,11 @@ export async function functionExamples(module: string): Promise<Map<string, stri
     const value =
       typeof result === "number"
         ? result.toPrecision(12)
-        : result.map((row: number[]): string => row.map((n: number): string => n.toPrecision(12)).join(", ")).join("; ");
+        : result
+            .map((row: number[]): string =>
+              row.map((n: number): string => n.toPrecision(12)).join(", "),
+            )
+            .join("; ");
     lines.set(id, `${formula(id, args)} | ${value}`);
   }
   return lines;
