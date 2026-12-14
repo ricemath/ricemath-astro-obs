@@ -296,7 +296,8 @@ test("gate-setup.sh installs the gate prerequisites", () => {
     "libperl-critic-perl",
     "libtest2-suite-perl",
     "octave",
-    "perltidy",
+    "python3-venv",
+    "cpanminus",
     "wine",
     "wine64",
   ]) {
