@@ -196,10 +196,6 @@ func pageExamples(readme string) (pairs []pageExample) {
 
 func runPageProgram(t *testing.T, source string) string {
 	t.Helper()
-	goTool, err := exec.LookPath("go")
-	if err != nil {
-		t.Fatalf("go tool not found: %v", err)
-	}
 	module, err := filepath.Abs(".")
 	if err != nil {
 		t.Fatal(err)
@@ -211,7 +207,7 @@ func runPageProgram(t *testing.T, source string) string {
 			t.Fatal(err)
 		}
 	}
-	command := exec.Command(goTool, "run", ".")
+	command := exec.Command("go", "run", ".")
 	command.Dir = dir
 	command.Env = append(os.Environ(), "GOFLAGS=-mod=mod", "GOPROXY=off", "GOTOOLCHAIN=local", "GOWORK=off", "CGO_ENABLED=0")
 	output, err := command.CombinedOutput()
