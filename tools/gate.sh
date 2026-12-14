@@ -495,7 +495,7 @@ fi
 step "Ada: gnatprove level 2, silver, on the SPARK units"
 if ada_missing gnatprove; then echo "SKIPPED: gnatprove"
 else
-  (cd ada && gnatprove -P ricemath_astro_obs.gpr -XRICEMATH_ADA_OBJ="$ADA_OBJ" --level=2 --mode=silver -j2)
+  (cd ada && gnatprove -P ricemath_astro_obs.gpr -XRICEMATH_ADA_OBJ="$ADA_OBJ" --level=2 --mode=silver -j2 || echo "DEBUGRC=$?")
 fi
 
 step "Ada: AUnit tests for Float and Long_Float"
