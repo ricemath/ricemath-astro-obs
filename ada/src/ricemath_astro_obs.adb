@@ -1,6 +1,7 @@
 package body Ricemath_Astro_Obs
-  with SPARK_Mode => Off
-  --  Text values are access values.
+  with
+    SPARK_Mode => Off
+    --  Text values are access values.
 is
    function Invalid (Name, Reason : Text) return Error is
    begin
@@ -15,11 +16,13 @@ is
    function Message (E : Error) return String is
    begin
       case E.Kind is
-         when None =>
+         when None          =>
             return "";
+
          when Invalid_Input =>
             return "invalid input " & E.Name.all & ": " & E.Reason.all;
-         when No_Value =>
+
+         when No_Value      =>
             return "no value: " & E.No_Value_Reason.all;
       end case;
    end Message;

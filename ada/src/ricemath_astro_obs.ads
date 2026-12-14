@@ -2,8 +2,9 @@
 --  An error is a value, not an exception.
 
 package Ricemath_Astro_Obs
-  with SPARK_Mode => Off
-  --  The error texts use access values to static strings.
+  with
+    SPARK_Mode => Off
+    --  The error texts use access values to static strings.
 is
    Version : constant String := "0.1.1";
 
@@ -16,9 +17,11 @@ is
       case Kind is
          when None =>
             null;
+
          when Invalid_Input =>
             Name   : Text;
             Reason : Text;
+
          when No_Value =>
             No_Value_Reason : Text;
       end case;
