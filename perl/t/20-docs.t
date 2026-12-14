@@ -26,7 +26,7 @@ my ( $user_part, $document ) = split /^\#\#\ Technical\ notes$/xms, $page, 2;
 ok( defined $document, 'the guide has a Technical notes section' );
 
 # Each user example is a Perl block, a blank line and a text block with its output.
-my @pairs = $user_part =~ m{^```perl\n(.*?)^```\n\n```text\n(.*?)^```$}gms;
+my @pairs = $user_part =~ m{^```perl\n(.*?)^```\n\n```text\n(.*?)^```$}gmsx;
 my $pair_count = scalar(@pairs) / 2;
 cmp_ok( $pair_count, '>=', 2 + scalar( grep { !/_f32\z/xms } @Math::RiceMath::AstroObs::EXPORT_OK ),
     'Quick start and one example for each function' );
