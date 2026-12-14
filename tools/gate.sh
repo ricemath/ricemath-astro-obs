@@ -501,7 +501,7 @@ if ! command -v gprbuild >/dev/null 2>&1; then echo "SKIPPED: gprbuild (AUnit te
 elif ! gprls -P ada/tests/ricemath_astro_obs_tests.gpr -XRICEMATH_ADA_OBJ="$ADA_OBJ" >/dev/null 2>&1; then echo "SKIPPED: aunit"
 else
   gprbuild -P ada/tests/ricemath_astro_obs_tests.gpr -XRICEMATH_ADA_OBJ="$ADA_OBJ" -p -q
-  (cd ada && "$ADA_OBJ/tests/run_tests")
+  (cd ada && "$ADA_OBJ/tests/tests")
 fi
 
 step "WebAssembly: module builds; types check and fixture replay under Node, same bits as the native build"

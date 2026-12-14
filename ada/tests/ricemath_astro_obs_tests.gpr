@@ -7,7 +7,13 @@ project Ricemath_Astro_Obs_Tests is
    for Source_Dirs use (".");
    for Object_Dir use Obj_Dir & "/tests";
    for Exec_Dir use Obj_Dir & "/tests";
-   for Main use ("run_tests.adb");
+   for Main use ("tests.ada" at 3);
+
+   package Naming is
+      for Spec ("Version_Tests") use "tests.ada" at 1;
+      for Body ("Version_Tests") use "tests.ada" at 2;
+      for Body ("Run_Tests") use "tests.ada" at 3;
+   end Naming;
 
    package Compiler is
       for Default_Switches ("Ada") use
