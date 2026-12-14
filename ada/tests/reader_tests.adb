@@ -2,6 +2,8 @@ with AUnit.Assertions;
 with AUnit.Test_Cases;
 with Ada.Strings.Unbounded;
 with Fixture_Reader;
+with Interfaces;
+with Ada.Unchecked_Conversion;
 with Ricemath_Astro_Obs_Libm;
 
 package body Reader_Tests is
@@ -91,6 +93,22 @@ package body Reader_Tests is
       Assert (Sqrt (Float'(4.0)) = 2.0, "sqrt Float");
    end Test_Libm;
 
+   procedure Test_Replay (T : in out AUnit.Test_Cases.Test_Case'Class) is
+      pragma Unreferenced (T);
+      use Fixture_Reader;
+      function From_Bits is new Ada.Unchecked_Conversion
+        (Interfaces.Unsigned_64, Long_Float);
+      Tiny : constant Long_Float := From_Bits (1);
+   begin
+      --  Given an underflowed unit, when replay runs, then its bound is zero.
+      Assert (not Within (Tiny, 0.0, 1.0E-16, 1.0E-308, 4.0),
+              "multiply epsilon by scale before k, as Rust does");
+      Assert (Within (1.0, 1.0, 0.0, 1.0, 1.0), "exact zero bound");
+      Assert (not Within (1.0, 0.0, 0.0, 1.0, 1.0), "wrong zero bound");
+      Assert (not Within (Number ("nan").Value, 0.0, 1.0, 1.0, 1.0),
+              "NaN result fails replay");
+   end Test_Replay;
+
    overriding function Name (T : Case_Type) return AUnit.Message_String is
       pragma Unreferenced (T);
    begin
@@ -105,6 +123,8 @@ package body Reader_Tests is
         (T, Test_Numbers'Access, "Numbers, NaN, infinities, empty fields");
       AUnit.Test_Cases.Registration.Register_Routine
         (T, Test_Bad_Row'Access, "A bad row names its line");
+      AUnit.Test_Cases.Registration.Register_Routine
+        (T, Test_Replay'Access, "Replay uses the Rust order of operations");
       AUnit.Test_Cases.Registration.Register_Routine
         (T, Test_Libm'Access, "fabs and sqrt on the fixture values");
    end Register_Tests;
