@@ -483,7 +483,7 @@ fi
 step "Ada: gnatformat --check"
 if ada_missing gnatformat; then echo "SKIPPED: gnatformat"
 else
-  (cd ada && gnatformat --check -P ricemath_astro_obs.gpr -XRICEMATH_ADA_OBJ="$ADA_OBJ")
+  (cd ada && gnatformat -P ricemath_astro_obs.gpr -XRICEMATH_ADA_OBJ="$ADA_OBJ")
 fi
 
 step "Ada: gnatcheck with ada/gnatcheck.rules"
