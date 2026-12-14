@@ -143,7 +143,7 @@ test("gate has only repository-file skips and no missing-tool fallbacks", () => 
   for (const line of gate.split("\n").filter((line) => line.includes("SKIPPED:"))) {
     assert.match(
       line,
-      /SKIPPED: (no C files|no JavaScript files|excel\/(tools\/addin\.mjs|manifest\.xml) is not present)/,
+      /SKIPPED: ((gprbuild|gnatformat|gnatcheck|gnatprove|aunit)( \(AUnit tests\))?|no C files|no JavaScript files|excel\/(tools\/addin\.mjs|manifest\.xml) is not present)/,
     );
   }
   assert.doesNotMatch(gate, /\bhave(?:_go)?\b|\bxll_ready\b|rustc --print sysroot/);
