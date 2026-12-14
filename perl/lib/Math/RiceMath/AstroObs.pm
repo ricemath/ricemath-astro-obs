@@ -255,6 +255,222 @@ hash reference with C<slope> and C<intercept>. C<magnitude_total> takes one
 array reference that is not empty. Each function throws an error object when a
 call fails (see L</ERRORS>).
 
+=over 4
+
+=item C<airmass_plane_parallel>, C<airmass_plane_parallel_f32>
+
+See L</airmass_plane_parallel> and L</airmass_plane_parallel_f32>.
+
+=item C<airmass_spherical>, C<airmass_spherical_f32>
+
+See L</airmass_spherical> and L</airmass_spherical_f32>.
+
+=item C<airmass_exponential>, C<airmass_exponential_f32>
+
+See L</airmass_exponential> and L</airmass_exponential_f32>.
+
+=item C<observed_magnitude>, C<observed_magnitude_f32>
+
+See L</observed_magnitude> and L</observed_magnitude_f32>.
+
+=item C<extra_atmospheric_magnitude>, C<extra_atmospheric_magnitude_f32>
+
+See L</extra_atmospheric_magnitude> and L</extra_atmospheric_magnitude_f32>.
+
+=item C<transmission>, C<transmission_f32>
+
+See L</transmission> and L</transmission_f32>.
+
+=item C<extinction_from_optical_depth>, C<extinction_from_optical_depth_f32>
+
+See L</extinction_from_optical_depth> and L</extinction_from_optical_depth_f32>.
+
+=item C<optical_depth_from_extinction>, C<optical_depth_from_extinction_f32>
+
+See L</optical_depth_from_extinction> and L</optical_depth_from_extinction_f32>.
+
+=item C<langley_fit>, C<langley_fit_f32>
+
+See L</langley_fit> and L</langley_fit_f32>.
+
+=item C<optical_depth_power_law>, C<optical_depth_power_law_f32>
+
+See L</optical_depth_power_law> and L</optical_depth_power_law_f32>.
+
+=item C<angstrom_exponent>, C<angstrom_exponent_f32>
+
+See L</angstrom_exponent> and L</angstrom_exponent_f32>.
+
+=item C<rayleigh_optical_depth>, C<rayleigh_optical_depth_f32>
+
+See L</rayleigh_optical_depth> and L</rayleigh_optical_depth_f32>.
+
+=item C<ab_magnitude>, C<ab_magnitude_f32>
+
+See L</ab_magnitude> and L</ab_magnitude_f32>.
+
+=item C<flux_density_from_ab>, C<flux_density_from_ab_f32>
+
+See L</flux_density_from_ab> and L</flux_density_from_ab_f32>.
+
+=item C<st_magnitude>, C<st_magnitude_f32>
+
+See L</st_magnitude> and L</st_magnitude_f32>.
+
+=item C<flux_density_from_st>, C<flux_density_from_st_f32>
+
+See L</flux_density_from_st> and L</flux_density_from_st_f32>.
+
+=item C<flux_nu_from_lambda>, C<flux_nu_from_lambda_f32>
+
+See L</flux_nu_from_lambda> and L</flux_nu_from_lambda_f32>.
+
+=item C<flux_lambda_from_nu>, C<flux_lambda_from_nu_f32>
+
+See L</flux_lambda_from_nu> and L</flux_lambda_from_nu_f32>.
+
+=item C<zenith_distance>, C<zenith_distance_f32>
+
+See L</zenith_distance> and L</zenith_distance_f32>.
+
+=item C<parallactic_angle>, C<parallactic_angle_f32>
+
+See L</parallactic_angle> and L</parallactic_angle_f32>.
+
+=item C<hour_angle_at_zenith_distance>, C<hour_angle_at_zenith_distance_f32>
+
+See L</hour_angle_at_zenith_distance> and L</hour_angle_at_zenith_distance_f32>.
+
+=item C<zenith_distance_rate>, C<zenith_distance_rate_f32>
+
+See L</zenith_distance_rate> and L</zenith_distance_rate_f32>.
+
+=item C<parallactic_angle_rate>, C<parallactic_angle_rate_f32>
+
+See L</parallactic_angle_rate> and L</parallactic_angle_rate_f32>.
+
+=item C<magnitude_from_flux_ratio>, C<magnitude_from_flux_ratio_f32>
+
+See L</magnitude_from_flux_ratio> and L</magnitude_from_flux_ratio_f32>.
+
+=item C<flux_ratio_from_magnitude>, C<flux_ratio_from_magnitude_f32>
+
+See L</flux_ratio_from_magnitude> and L</flux_ratio_from_magnitude_f32>.
+
+=item C<magnitude_sum>, C<magnitude_sum_f32>
+
+See L</magnitude_sum> and L</magnitude_sum_f32>.
+
+=item C<distance_modulus>, C<distance_modulus_f32>
+
+See L</distance_modulus> and L</distance_modulus_f32>.
+
+=item C<distance_from_modulus>, C<distance_from_modulus_f32>
+
+See L</distance_from_modulus> and L</distance_from_modulus_f32>.
+
+=item C<absolute_magnitude>, C<absolute_magnitude_f32>
+
+See L</absolute_magnitude> and L</absolute_magnitude_f32>.
+
+=item C<magnitude_per_pixel>, C<magnitude_per_pixel_f32>
+
+See L</magnitude_per_pixel> and L</magnitude_per_pixel_f32>.
+
+=item C<count_rate>, C<count_rate_f32>
+
+See L</count_rate> and L</count_rate_f32>.
+
+=item C<magnitude_total>, C<magnitude_total_f32>
+
+See L</magnitude_total> and L</magnitude_total_f32>.
+
+=item C<surface_brightness>, C<surface_brightness_f32>
+
+See L</surface_brightness> and L</surface_brightness_f32>.
+
+=item C<apparent_magnitude>, C<apparent_magnitude_f32>
+
+See L</apparent_magnitude> and L</apparent_magnitude_f32>.
+
+=item C<magnitude_error_from_snr>, C<magnitude_error_from_snr_f32>
+
+See L</magnitude_error_from_snr> and L</magnitude_error_from_snr_f32>.
+
+=item C<plate_scale>, C<plate_scale_f32>
+
+See L</plate_scale> and L</plate_scale_f32>.
+
+=item C<angular_size>, C<angular_size_f32>
+
+See L</angular_size> and L</angular_size_f32>.
+
+=item C<size_from_angle>, C<size_from_angle_f32>
+
+See L</size_from_angle> and L</size_from_angle_f32>.
+
+=item C<focal_plane_angle>, C<focal_plane_angle_f32>
+
+See L</focal_plane_angle> and L</focal_plane_angle_f32>.
+
+=item C<focal_plane_offset>, C<focal_plane_offset_f32>
+
+See L</focal_plane_offset> and L</focal_plane_offset_f32>.
+
+=item C<diffraction_limit>, C<diffraction_limit_f32>
+
+See L</diffraction_limit> and L</diffraction_limit_f32>.
+
+=item C<refraction_from_apparent>, C<refraction_from_apparent_f32>
+
+See L</refraction_from_apparent> and L</refraction_from_apparent_f32>.
+
+=item C<refraction_from_true>, C<refraction_from_true_f32>
+
+See L</refraction_from_true> and L</refraction_from_true_f32>.
+
+=item C<differential_refraction>, C<differential_refraction_f32>
+
+See L</differential_refraction> and L</differential_refraction_f32>.
+
+=item C<refraction_tan_series>, C<refraction_tan_series_f32>
+
+See L</refraction_tan_series> and L</refraction_tan_series_f32>.
+
+=item C<refraction_shell_from_apparent>, C<refraction_shell_from_apparent_f32>
+
+See L</refraction_shell_from_apparent> and L</refraction_shell_from_apparent_f32>.
+
+=item C<refraction_shell_from_true>, C<refraction_shell_from_true_f32>
+
+See L</refraction_shell_from_true> and L</refraction_shell_from_true_f32>.
+
+=item C<signal_to_noise>, C<signal_to_noise_f32>
+
+See L</signal_to_noise> and L</signal_to_noise_f32>.
+
+=item C<exposure_time>, C<exposure_time_f32>
+
+See L</exposure_time> and L</exposure_time_f32>.
+
+=item C<limiting_source_rate>, C<limiting_source_rate_f32>
+
+See L</limiting_source_rate> and L</limiting_source_rate_f32>.
+
+=item C<signal_to_noise_ccd>, C<signal_to_noise_ccd_f32>
+
+See L</signal_to_noise_ccd> and L</signal_to_noise_ccd_f32>.
+
+=item C<exposure_time_ccd>, C<exposure_time_ccd_f32>
+
+See L</exposure_time_ccd> and L</exposure_time_ccd_f32>.
+
+=item C<limiting_source_rate_ccd>, C<limiting_source_rate_ccd_f32>
+
+See L</limiting_source_rate_ccd> and L</limiting_source_rate_ccd_f32>.
+
+=back
+
 =head2 airmass_plane_parallel
 
 B<In plain words:> Tells you how much air a star's light crosses when you treat the air as a flat sheet. Use it for stars that are not near the horizon.
