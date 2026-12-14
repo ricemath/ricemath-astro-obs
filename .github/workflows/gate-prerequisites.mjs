@@ -549,13 +549,19 @@ test("setup covers all gate tools, modules, targets and lockfiles", () => {
   for (const tool of required) assert.ok(supplied.has(tool), `unmapped gate tool ${tool}`);
   const gateTargets = gate.match(/for target in ([^;]+); do/)[1].split(/\s+/);
   assert.deepEqual(gateTargets, targets, "each gate target must have setup coverage");
-  for (const match of gate.matchAll(/python3 -c 'import ([^']+)'/g)) {
-    for (const name of match[1].split(", ")) {
-      assert.ok(pythonPins.some((pin) => pin.startsWith(`${name}==`)), `unmapped Python module ${name}`);
+  for (const match of gate.matchAll(/python3 -c 'import ([a-z_, ]+)/g)) {
+    for (const name of match[1].split(/,\s*/)) {
+      assert.ok(
+        ["os", "sys"].includes(name) || pythonPins.some((pin) => pin.startsWith(`${name}==`)),
+        `unmapped Python module ${name}`,
+      );
     }
   }
   for (const match of gate.matchAll(/--manifest-path ([a-z/]+Cargo\.toml)/g)) {
-    assert.ok(setupSource.includes(`cargo fetch --locked --manifest-path ${match[1]}`), `unfetched lockfile for ${match[1]}`);
+    assert.ok(
+      setupSource.includes(`cargo fetch --locked --manifest-path ${match[1]}`),
+      `unfetched lockfile for ${match[1]}`,
+    );
   }
 });
 
