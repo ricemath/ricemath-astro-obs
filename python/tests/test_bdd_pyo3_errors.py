@@ -88,7 +88,7 @@ def pyo3_outside_root(manifest: dict, members: list[str]) -> None:
 def exclude_change() -> str:
     """Return the current Cargo.toml lines as added lines, to find the exclude entry."""
     text = (ROOT / "Cargo.toml").read_text(encoding="utf-8")
-    return "\n".join(f"+{line}" for line in text.splitlines())
+    return "\n".join(f"+{line}" for line in text.splitlines() if line.startswith("exclude"))
 
 
 # Step: takes the changed Cargo.toml lines of that change; no existing step does.
