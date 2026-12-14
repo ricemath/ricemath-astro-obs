@@ -28,22 +28,6 @@ sub _first_library {
     return;
 }
 
-sub _optional_alien {
-    my @paths;
-    my $loaded = eval { require Alien::RiceMath; @paths = Alien::RiceMath->dynamic_libs; 1 };
-    return $loaded ? _first_library(@paths) : undef;
-}
-
-sub _optional_checklib {
-    my @paths;
-    my $loaded = eval {
-        require FFI::CheckLib;
-        @paths = FFI::CheckLib::find_lib( lib => 'ricemath_astro_obs_capi' );
-        1;
-    };
-    return $loaded ? _first_library(@paths) : undef;
-}
-
 sub library_path {
     my @names    = library_names($^O);
     my $override = $ENV{RICEMATH_ASTRO_OBS_LIB};
@@ -51,7 +35,7 @@ sub library_path {
         return $override if -f $override;
         _library_missing( $override, @names );
     }
-    my $alien = _optional_alien();
+    my $alien = eval { require Alien::RiceMath; _first_library( Alien::RiceMath->dynamic_libs ) };
     return $alien if defined $alien;
     for my $include (@INC) {
         next if ref $include;
@@ -63,7 +47,10 @@ sub library_path {
         );
         return $path if defined $path;
     }
-    my $checked = _optional_checklib();
+    my $checked = eval {
+        require FFI::CheckLib;
+        _first_library( FFI::CheckLib::find_lib( lib => 'ricemath_astro_obs_capi' ) );
+    };
     return $checked if defined $checked;
     my @variables   = $^O eq 'MSWin32' ? ('PATH') : qw(LD_LIBRARY_PATH DYLD_LIBRARY_PATH);
     my $separator   = $^O eq 'MSWin32' ? ';'      : ':';
