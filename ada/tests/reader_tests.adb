@@ -2,6 +2,7 @@ with AUnit.Assertions;
 with AUnit.Test_Cases;
 with Ada.Strings.Unbounded;
 with Fixture_Reader;
+with Fixture_Replay;
 with Interfaces;
 with Ada.Unchecked_Conversion;
 with Ricemath_Astro_Obs_Libm;
@@ -109,6 +110,48 @@ package body Reader_Tests is
               "NaN result fails replay");
    end Test_Replay;
 
+   procedure Test_Routes (T : in out AUnit.Test_Cases.Test_Case'Class) is
+      pragma Unreferenced (T);
+      package Replay_64 is new Fixture_Replay (Long_Float);
+      package Replay_32 is new Fixture_Replay (Float);
+      R : constant Fixture_Reader.Read_Result :=
+        Fixture_Reader.Read ("../tests/fixtures/values.tsv");
+      function Wrong_64
+        (Option, Field : String; Args : Replay_64.Arguments)
+         return Replay_64.Outcome;
+      function Wrong_32
+        (Option, Field : String; Args : Replay_32.Arguments)
+         return Replay_32.Outcome;
+      function Wrong_64
+        (Option, Field : String; Args : Replay_64.Arguments)
+         return Replay_64.Outcome
+      is
+         pragma Unreferenced (Option, Field, Args);
+      begin
+         return (Value => 0.0, Fault => <>);
+      end Wrong_64;
+      function Wrong_32
+        (Option, Field : String; Args : Replay_32.Arguments)
+         return Replay_32.Outcome
+      is
+         pragma Unreferenced (Option, Field, Args);
+      begin
+         return (Value => 0.0, Fault => <>);
+      end Wrong_32;
+      A : constant Replay_64.Report := Replay_64.Replay
+        (R.Data, "airmass_plane_parallel", Wrong_64'Access);
+      B : constant Replay_32.Report := Replay_32.Replay
+        (R.Data, "airmass_plane_parallel", Wrong_32'Access);
+      Missing : constant Replay_64.Report := Replay_64.Replay
+        (R.Data, "absent", Wrong_64'Access);
+   begin
+      Assert (A.Rows > 0 and then A.Error_Rows > 0 and then A.X_Rows > 0,
+              "route O, X and error rows checked");
+      Assert (A.Failures >= A.Rows, "wrong f64 results rejected");
+      Assert (B.Failures >= B.Rows, "wrong f32 results rejected");
+      Assert (Missing.Failures > 0, "missing function rejected");
+   end Test_Routes;
+
    overriding function Name (T : Case_Type) return AUnit.Message_String is
       pragma Unreferenced (T);
    begin
@@ -123,6 +166,8 @@ package body Reader_Tests is
         (T, Test_Numbers'Access, "Numbers, NaN, infinities, empty fields");
       AUnit.Test_Cases.Registration.Register_Routine
         (T, Test_Bad_Row'Access, "A bad row names its line");
+      AUnit.Test_Cases.Registration.Register_Routine
+        (T, Test_Routes'Access, "Replay rejects wrong results in both types");
       AUnit.Test_Cases.Registration.Register_Routine
         (T, Test_Replay'Access, "Replay uses the Rust order of operations");
       AUnit.Test_Cases.Registration.Register_Routine
