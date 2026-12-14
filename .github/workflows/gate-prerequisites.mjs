@@ -435,22 +435,33 @@ const providers = [
   ["wine", ["wine"]],
 ];
 const pythonPins = [
-  "ruff==0.17.6", "pytest==9.2.0", "miss_hit==0.9.44", "maturin==1.16.0",
-  "setuptools==78.1.1", "wheel==0.46.3",
+  "ruff==0.17.6",
+  "pytest==9.2.0",
+  "miss_hit==0.9.44",
+  "maturin==1.16.0",
+  "setuptools==78.1.1",
+  "wheel==0.46.3",
 ];
 const goPins = [
-  "mvdan.cc/gofumpt@v0.8.0", "golang.org/x/tools/cmd/goimports@v0.31.0",
+  "mvdan.cc/gofumpt@v0.8.0",
+  "golang.org/x/tools/cmd/goimports@v0.31.0",
   "honnef.co/go/tools/cmd/staticcheck@v0.8.2",
   "github.com/golangci/golangci-lint/v2/cmd/golangci-lint@v2.15.0",
 ];
 const jsPins = [
-  "typescript@5.9.3", "eslint@9.39.5", "typescript-eslint@8.74.0",
-  "prettier@3.10.1", "@types/node@22.20.7",
+  "typescript@5.9.3",
+  "eslint@9.39.5",
+  "typescript-eslint@8.74.0",
+  "prettier@3.10.1",
+  "@types/node@22.20.7",
 ];
 
 function setupErrors(source) {
-  const commands = source.replace(/\\\n/g, " ").split("\n")
-    .map((line) => line.trim()).filter((line) => !line.startsWith("#"));
+  const commands = source
+    .replace(/\\\n/g, " ")
+    .split("\n")
+    .map((line) => line.trim())
+    .filter((line) => !line.startsWith("#"));
   const errors = [];
   function needs(name, predicate) {
     if (!commands.some(predicate)) errors.push(name);
@@ -461,25 +472,42 @@ function setupErrors(source) {
   for (const [pkg] of providers) {
     needs(pkg, (line) => line.startsWith("sudo apt-get install ") && hasToken(line, pkg));
   }
-  needs("python3-venv", (line) => line.startsWith("sudo apt-get install ") && hasToken(line, "python3-venv"));
-  needs("cpanminus", (line) => line.startsWith("sudo apt-get install ") && hasToken(line, "cpanminus"));
+  needs(
+    "python3-venv",
+    (line) => line.startsWith("sudo apt-get install ") && hasToken(line, "python3-venv"),
+  );
+  needs(
+    "cpanminus",
+    (line) => line.startsWith("sudo apt-get install ") && hasToken(line, "cpanminus"),
+  );
   for (const pin of pythonPins) {
-    needs(pin.split("==")[0], (line) => line.startsWith("python3 -m pip install ") && hasToken(line, pin));
+    needs(
+      pin.split("==")[0],
+      (line) => line.startsWith("python3 -m pip install ") && hasToken(line, pin),
+    );
   }
   for (const pin of goPins) {
     const name = pin.split("@")[0].split("/").at(-1);
     needs(name, (line) => line === `go install ${pin}`);
   }
   for (const pin of jsPins) {
-    needs(pin.split("@").filter(Boolean)[0], (line) =>
-      line.startsWith('npm install --prefix "$JS_TOOLS" ') && hasToken(line, pin));
+    needs(
+      pin.split("@").filter(Boolean)[0],
+      (line) => line.startsWith('npm install --prefix "$JS_TOOLS" ') && hasToken(line, pin),
+    );
   }
-  needs("Perl::Tidy", (line) => line === 'cpanm --local-lib "$HOME/perl5" --notest Perl::Tidy@20260826');
+  needs(
+    "Perl::Tidy",
+    (line) => line === 'cpanm --local-lib "$HOME/perl5" --notest Perl::Tidy@20260826',
+  );
   for (const target of targets) {
     needs(target, (line) => line.startsWith("rustup target add ") && hasToken(line, target));
   }
   for (const manifest of ["Cargo.toml", "capi/Cargo.toml", "python/pyo3/Cargo.toml"]) {
-    const command = manifest === "Cargo.toml" ? "cargo fetch --locked" : `cargo fetch --locked --manifest-path ${manifest}`;
+    const command =
+      manifest === "Cargo.toml"
+        ? "cargo fetch --locked"
+        : `cargo fetch --locked --manifest-path ${manifest}`;
     needs(manifest.replace("Cargo.toml", "Cargo.lock"), (line) => line === command);
   }
   return errors;
@@ -492,11 +520,27 @@ test("setup covers all gate tools, modules, targets and lockfiles", () => {
   // These commands are in the Ubuntu runner image or its Rust, Node and Go setup steps.
   const image = "cargo go node perl podchecker prove python3 rustup".split(" ");
   const supplied = new Set([
-    ...image, ...providers.flatMap(([, names]) => names),
-    "gofumpt", "goimports", "golangci-lint", "staticcheck", "perltidy",
-    "mh_lint", "mh_metric", "mh_style", "ruff", "tsc", "maturin", "eslint", "prettier",
+    ...image,
+    ...providers.flatMap(([, names]) => names),
+    "gofumpt",
+    "goimports",
+    "golangci-lint",
+    "staticcheck",
+    "perltidy",
+    "mh_lint",
+    "mh_metric",
+    "mh_style",
+    "ruff",
+    "tsc",
+    "maturin",
+    "eslint",
+    "prettier",
   ]);
-  const required = gate.match(/for tool in ([\s\S]*?); do/)[1].replace(/\\/g, "").trim().split(/\s+/);
+  const required = gate
+    .match(/for tool in ([\s\S]*?); do/)[1]
+    .replace(/\\/g, "")
+    .trim()
+    .split(/\s+/);
   required.push(...[...gate.matchAll(/^require_tool (\S+)/gm)].map((match) => match[1]));
   required.push(...[...gate.matchAll(/command -v ([a-z][a-z0-9+-]*)/g)].map((match) => match[1]));
   for (const tool of required) assert.ok(supplied.has(tool), `unmapped gate tool ${tool}`);
@@ -506,18 +550,32 @@ test("setup covers all gate tools, modules, targets and lockfiles", () => {
 });
 
 for (const token of [
-  ...providers.map(([pkg]) => pkg), "python3-venv", "cpanminus",
-  ...pythonPins, ...jsPins, ...goPins, "Perl::Tidy@20260826", ...targets,
-  "cargo fetch --locked\n", "--manifest-path capi/Cargo.toml", "--manifest-path python/pyo3/Cargo.toml",
+  ...providers.map(([pkg]) => pkg),
+  "python3-venv",
+  "cpanminus",
+  ...pythonPins,
+  ...jsPins,
+  ...goPins,
+  "Perl::Tidy@20260826",
+  ...targets,
+  "cargo fetch --locked\n",
+  "--manifest-path capi/Cargo.toml",
+  "--manifest-path python/pyo3/Cargo.toml",
 ]) {
   test(`setup removal is diagnosed: ${token.trim()}`, () => {
     assert.ok(setupSource.includes(token), `setup is missing ${token.trim()}`);
     const changed = setupSource.replace(token, "removed-prerequisite");
     const errors = setupErrors(changed);
-    const name = token.includes("Cargo.toml") || token.startsWith("cargo fetch") ? "Cargo.lock"
-      : goPins.includes(token) ? token.split("@")[0].split("/").at(-1)
-      : token.split(/==|@/).filter(Boolean)[0].trim();
-    assert.ok(errors.some((error) => error.includes(name)), `removing ${token.trim()} must name ${name}: ${errors}`);
+    const name =
+      token.includes("Cargo.toml") || token.startsWith("cargo fetch")
+        ? "Cargo.lock"
+        : goPins.includes(token)
+          ? token.split("@")[0].split("/").at(-1)
+          : token.split(/==|@/).filter(Boolean)[0].trim();
+    assert.ok(
+      errors.some((error) => error.includes(name)),
+      `removing ${token.trim()} must name ${name}: ${errors}`,
+    );
   });
 }
 
