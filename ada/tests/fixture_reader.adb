@@ -1,9 +1,11 @@
+with Ada.Containers;
 with Ada.Text_IO;
 with Ada.Unchecked_Conversion;
 with Interfaces;
 
 package body Fixture_Reader is
    use type Interfaces.Unsigned_64;
+   use type Ada.Containers.Count_Type;
 
    function To_Bits is new Ada.Unchecked_Conversion
      (Long_Float, Interfaces.Unsigned_64);

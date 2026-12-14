@@ -65,6 +65,7 @@ package body Reader_Tests is
    begin
       Assert (Col > 0, "column a1");
       for Row of R.Data.Rows loop
+         declare
          P : constant Fixture_Reader.Parsed := Fixture_Reader.Number
            (Ada.Strings.Unbounded.To_String (Row (Col)));
          V : constant Long_Float := P.Value;
@@ -82,6 +83,7 @@ package body Reader_Tests is
                        and then Y * Y >= V * (1.0 - 4.0E-16), "sqrt");
             end;
          end if;
+         end;
       end loop;
       Assert (Seen > 100, "enough values");
       Assert (Fixture_Reader.Same_Bits (Sqrt (-1.0), Sqrt (-2.0)), "nan");
@@ -110,8 +112,9 @@ package body Reader_Tests is
    function Suite return AUnit.Test_Suites.Access_Test_Suite is
       Result : constant AUnit.Test_Suites.Access_Test_Suite :=
         new AUnit.Test_Suites.Test_Suite;
+      Item   : constant AUnit.Test_Cases.Test_Case_Access := new Case_Type;
    begin
-      Result.Add_Test (new Case_Type);
+      Result.Add_Test (Item);
       return Result;
    end Suite;
 end Reader_Tests;
