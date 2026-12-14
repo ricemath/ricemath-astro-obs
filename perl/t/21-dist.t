@@ -64,7 +64,8 @@ ok( $validator->is_valid, 'META.json validates against meta-spec 2' )
     or diag $validator->errors;
 is( $metadata->{'meta-spec'}{version}, 2, 'metadata version is 2' );
 is( $metadata->{author},               ['Kevin J. Rice <info@ricemath.com>'], 'CPAN author' );
-is( $metadata->{license},              [qw(mit apache_2_0)],                  'dual license' );
+my %licenses = map { $_ => 1 } @{ $metadata->{license} };
+is( [ sort keys %licenses ], [qw(apache_2_0 mit)], 'dual license' );
 is( $metadata->{resources},
     {   homepage   => 'https://github.com/ricemath/ricemath-astro-obs/blob/HEAD/docs/perl.md',
         repository => {
