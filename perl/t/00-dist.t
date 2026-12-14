@@ -61,6 +61,7 @@ if ( -f $cargo ) {
 }
 
 my $workflow = File::Spec->catfile( $dist, File::Spec->updir, '.github', 'workflows', 'cpan.yml' );
+
 # The workflow lives in the repository only. The standalone tarball test
 # runs without .github, so these checks run only when the file exists.
 if ( -f $workflow ) {
