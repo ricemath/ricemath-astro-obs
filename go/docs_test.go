@@ -10,7 +10,6 @@ import (
 	"os/exec"
 	"path/filepath"
 	"regexp"
-	"runtime"
 	"strings"
 	"testing"
 )
@@ -199,7 +198,7 @@ func runPageProgram(t *testing.T, source string) string {
 	t.Helper()
 	goTool, err := exec.LookPath("go")
 	if err != nil {
-		goTool = filepath.Join(runtime.GOROOT(), "bin", "go")
+		t.Fatalf("go tool not found: %v", err)
 	}
 	module, err := filepath.Abs(".")
 	if err != nil {
