@@ -6,3 +6,4 @@ README generated, check_pages ok; PROVENANCE table added; next tests rewrite, ga
 gate running in background after fmt; final commit pending result 09:21:06
 - 2026-12-14T09:22:18Z launcher: no commit for 60 s; 391 s elapsed. Files changed so far: PROVENANCE.md, README.md, docs/worker-notes/demand-fab1659852b24965bcc3ccf15e8bbc51.md, tests/doc_examples.rs, tests/readme_for_users.rs.
 - 2026-12-14T09:23:18Z launcher: no commit for 60 s; 452 s elapsed. Files changed so far: PROVENANCE.md, README.md, docs/worker-notes/demand-fab1659852b24965bcc3ccf15e8bbc51.md, tests/doc_examples.rs, tests/readme_for_users.rs.
+- 2026-12-14T09:24:19Z launcher: no commit for 60 s; 512 s elapsed. Files changed so far: PROVENANCE.md, README.md, docs/worker-notes/demand-fab1659852b24965bcc3ccf15e8bbc51.md, tests/doc_examples.rs, tests/readme_for_users.rs.
