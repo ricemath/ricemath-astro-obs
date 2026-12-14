@@ -34,7 +34,7 @@ for my $module (@modules) {
     open my $null, '>', File::Spec->devnull or croak "Cannot open null device: $!";
     $checker->parse_from_file( $module, $null );
     close $null or croak "Cannot close null device: $!";
-    is( $checker->num_errors, 0, "$module has no POD errors" );
+    is( $checker->num_errors,   0, "$module has no POD errors" );
     is( $checker->num_warnings, 0, "$module has no POD warnings" );
 }
 
