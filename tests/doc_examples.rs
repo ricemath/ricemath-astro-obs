@@ -12,7 +12,10 @@ fn readme_indexes_every_root_function_with_units() {
         for name in names.trim_matches(['{', '}', ' ', '\n']).split(',') {
             let name = name.trim();
             if name.starts_with(char::is_lowercase) {
-                assert!(readme.contains(&format!("| [`{name}`](#{name}) |")), "missing {name}");
+                assert!(
+                    readme.contains(&format!("| [`{name}`](#{name}) |")),
+                    "missing {name}"
+                );
             }
         }
     }
@@ -494,7 +497,10 @@ fn readme_function_examples() -> Vec<(&'static str, String)> {
         ex!(transmission(0.1_f64, 1.5)),
         ex!(extinction_from_optical_depth(0.1_f64)),
         ex!(optical_depth_from_extinction(0.108_f64)),
-        ex!(langley_fit(&[1.0_f64, 1.5, 2.0, 2.5], &[12.2, 12.31, 12.39, 12.52])),
+        ex!(langley_fit(
+            &[1.0_f64, 1.5, 2.0, 2.5],
+            &[12.2, 12.31, 12.39, 12.52]
+        )),
         ex!(magnitude_from_flux_ratio(100.0_f64)),
         ex!(flux_ratio_from_magnitude(5.0_f64)),
         ex!(magnitude_sum(10.0_f64, 10.0)),
@@ -593,11 +599,16 @@ fn readme_function_examples_run_and_give_the_printed_result() {
 fn readme_quick_start_programs_run_and_give_the_printed_result() {
     // Given the two Quick start programs, when they run, then each prints its output block.
     let readme = include_str!("../README.md");
-    let quick = readme.split("\n## Quick start\n").nth(1).unwrap_or_default();
+    let quick = readme
+        .split("\n## Quick start\n")
+        .nth(1)
+        .unwrap_or_default();
     let quick = quick.split("\n## ").next().unwrap_or_default();
     let first = block_after(quick, "", "rust").expect("no first program");
     assert!(first.contains("airmass_spherical(1.2_f64, 758.0)"));
-    let second_start = quick.find("airmass_plane_parallel").expect("no error program");
+    let second_start = quick
+        .find("airmass_plane_parallel")
+        .expect("no error program");
     let tail = quick.get(second_start..).unwrap_or_default();
     assert!(tail.contains("airmass_plane_parallel(1.7_f64)"));
     let first_out = block_after(quick, "", "text").expect("no first output");

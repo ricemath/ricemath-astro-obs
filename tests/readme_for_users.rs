@@ -40,9 +40,14 @@ fn readme_has_the_sections_in_the_user_order() {
         assert!(at > last, "{heading} is out of order");
         last = at;
     }
-    let languages = README.find("**Languages:**").expect("missing Languages line");
+    let languages = README
+        .find("**Languages:**")
+        .expect("missing Languages line");
     let install = heading_position("## Install").unwrap_or_default();
-    assert!(languages < install, "the Languages line comes before Install");
+    assert!(
+        languages < install,
+        "the Languages line comes before Install"
+    );
     assert!(README.contains("cargo add ricemath-astro-obs"));
     assert!(heading_position("## Other languages").is_none());
 }
@@ -50,7 +55,12 @@ fn readme_has_the_sections_in_the_user_order() {
 #[test]
 fn readme_has_dated_release_notes_and_the_footer() {
     // Given README.md, when it is searched, then it has dated release notes and the footer.
-    for text in ["(2026-12-08)", "(2026-12-07)", "justanyone.com", "Copyright (c) 2026"] {
+    for text in [
+        "(2026-12-08)",
+        "(2026-12-07)",
+        "justanyone.com",
+        "Copyright (c) 2026",
+    ] {
         assert!(README.contains(text), "README.md lacks {text:?}");
     }
     assert!(README.trim_end().ends_with("<!-- user-page -->"));
