@@ -60,6 +60,29 @@ if ( -f $cargo ) {
     is( $perl_version, $version, 'VERSION equals Cargo.toml' );
 }
 
+my $workflow = File::Spec->catfile( $dist, File::Spec->updir, '.github', 'workflows', 'cpan.yml' );
+
+# The workflow lives in the repository only. The standalone tarball test
+# runs without .github, so these checks run only when the file exists.
+if ( -f $workflow ) {
+    ok( 1, 'CPAN publish workflow exists in the repository' );
+    open my $wf, '<', $workflow or croak "CPAN workflow: $!";
+    local $/ = undef;
+    my $text = <$wf>;
+    close $wf or croak "CPAN workflow: $!";
+    like( $text, qr/\bv\*/xms,                  'workflow matches v tags' );
+    like( $text, qr/\bperl-v\*/xms,             'workflow matches perl-v tags' );
+    like( $text, qr/workflow_dispatch/xms,      'workflow supports manual test runs' );
+    like( $text, qr/environment:\s*cpan/xms,    'publishing uses the cpan environment' );
+    like( $text, qr/fastapi\.metacpan\.org/xms, 'workflow checks MetaCPAN duplicates' );
+    like(
+        $text,
+        qr/if:\s*github\.event_name\s*==\s*'push'.*?refs\/tags/xms,
+        'publish job is gated to tag pushes'
+    );
+    like( $text, qr/cpan-upload/xms, 'workflow uploads with cpan-upload' );
+}
+
 done_testing;
 
 1;
