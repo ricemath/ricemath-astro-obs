@@ -455,8 +455,8 @@ printf "%.8g\n", optical_depth_from_extinction( 0.2 );
 
 ```perl
 use Math::RiceMath::AstroObs qw(langley_fit);
-my @airmass = [1, 2, 3];
-my @magnitude = [10.15, 10.3, 10.45];
+my @airmass = (1, 2, 3);
+my @magnitude = (10.15, 10.3, 10.45);
 my $fit = langley_fit( \@airmass, \@magnitude );
 printf "slope %.8g intercept %.8g\n", $fit->{slope}, $fit->{intercept};
 ```
@@ -1242,7 +1242,7 @@ printf "%.8g\n", count_rate( 15, 25 );
 
 ```perl
 use Math::RiceMath::AstroObs qw(magnitude_total);
-my @magnitudes = [12, 12.5, 13];
+my @magnitudes = (12, 12.5, 13);
 printf "%.8g\n", magnitude_total( \@magnitudes );
 ```
 
