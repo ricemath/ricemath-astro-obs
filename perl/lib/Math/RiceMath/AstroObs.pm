@@ -8,6 +8,8 @@ use File::Spec     ();
 use Math::RiceMath::AstroObs::FFI;
 our $VERSION = 'v0.1.1';
 our @EXPORT_OK;
+my $repository_root = dirname( File::Spec->rel2abs(__FILE__) );
+$repository_root = dirname($repository_root) for 1 .. 4;
 
 # Discovery does not load native code. Keep it usable on a bare CPAN tester.
 sub library_names {
@@ -67,9 +69,7 @@ sub library_path {
     my $separator   = $^O eq 'MSWin32' ? ';'      : ':';
     my @directories = map { split /\Q$separator\E/xms, $ENV{$_} // q{} } @variables;
     push @directories, qw(/usr/local/lib /usr/lib /opt/homebrew/lib);
-    my $root = dirname( File::Spec->rel2abs(__FILE__) );
-    $root = dirname($root) for 1 .. 4;
-    push @directories, File::Spec->catdir( $root, 'target', 'release' );
+    push @directories, File::Spec->catdir( $repository_root, 'target', 'release' );
 
     for my $directory (@directories) {
         next if !length $directory;

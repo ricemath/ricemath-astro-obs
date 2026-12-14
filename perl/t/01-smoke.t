@@ -26,6 +26,8 @@ for my $case (
     my $error = dies { Math::RiceMath::AstroObs::library_path() };
     isa_ok( $error, ['Math::RiceMath::AstroObs::Error::LibraryNotFound'] );
     like( "$error", qr/RICEMATH_ASTRO_OBS_LIB/xms, 'missing override is named' );
+    my ($expected_name) = Math::RiceMath::AstroObs::library_names($^O);
+    like( "$error", qr/\Q$expected_name\E/xms, 'missing library names platform filename' );
     like(
         "$error",
         qr{https://github.com/ricemath/ricemath-astro-obs/releases}xms,
