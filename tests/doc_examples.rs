@@ -1,20 +1,6 @@
 //! README examples and checks for the documented public function index.
 
 #[test]
-fn readme_quick_start_block_1() -> Result<(), ricemath_astro_obs::Error> {
-    use ricemath_astro_obs::{airmass_plane_parallel, airmass_spherical, observed_magnitude};
-    let zenith = 1.2_f64; // radians
-    let radius_ratio = 6371.0 / 8.4; // planet radius / atmosphere height
-    let flat = airmass_plane_parallel(zenith)?;
-    let spherical = airmass_spherical(zenith, radius_ratio)?;
-    let outside = 12.0; // magnitude above the atmosphere
-    let coefficient = 0.2; // magnitudes per unit airmass
-    let observed = observed_magnitude(outside, coefficient, spherical)?;
-    assert!(spherical < flat && observed > outside);
-    Ok::<(), ricemath_astro_obs::Error>(())
-}
-
-#[test]
 fn readme_indexes_every_root_function_with_units() {
     // Given the root re-exports, when reading the index, then each function has a row.
     let root = include_str!("../src/lib.rs");
@@ -26,7 +12,10 @@ fn readme_indexes_every_root_function_with_units() {
         for name in names.trim_matches(['{', '}', ' ', '\n']).split(',') {
             let name = name.trim();
             if name.starts_with(char::is_lowercase) {
-                assert!(readme.contains(&format!("| `{name}` |")), "missing {name}");
+                assert!(
+                    readme.contains(&format!("| [`{name}`](#{name}) |")),
+                    "missing {name}"
+                );
             }
         }
     }
@@ -486,4 +475,144 @@ fn every_spec_function_is_a_documented_public_item() {
         assert!(doc.contains("/// # Errors"), "{name} has no Errors section");
     }
     assert_eq!(sources.matches("\npub fn ").count(), names.len());
+}
+
+// ---- README function examples: each call below is shown in README.md with its printed result.
+
+/// A README example: the call text and the `Debug` text of its result.
+macro_rules! ex {
+    ($call:expr) => {
+        (stringify!($call), format!("{:?}", $call))
+    };
+}
+
+fn readme_function_examples() -> Vec<(&'static str, String)> {
+    use ricemath_astro_obs::*;
+    vec![
+        ex!(airmass_plane_parallel(0.5_f64)),
+        ex!(airmass_spherical(1.2_f64, 758.0)),
+        ex!(airmass_exponential(1.2_f64, 758.0)),
+        ex!(observed_magnitude(12.0_f64, 0.2, 1.5)),
+        ex!(extra_atmospheric_magnitude(12.3_f64, 0.2, 1.5)),
+        ex!(transmission(0.1_f64, 1.5)),
+        ex!(extinction_from_optical_depth(0.1_f64)),
+        ex!(optical_depth_from_extinction(0.108_f64)),
+        ex!(langley_fit(
+            &[1.0_f64, 1.5, 2.0, 2.5],
+            &[12.2, 12.31, 12.39, 12.52]
+        )),
+        ex!(magnitude_from_flux_ratio(100.0_f64)),
+        ex!(flux_ratio_from_magnitude(5.0_f64)),
+        ex!(magnitude_sum(10.0_f64, 10.0)),
+        ex!(distance_modulus(100.0_f64)),
+        ex!(distance_from_modulus(5.0_f64)),
+        ex!(absolute_magnitude(8.0_f64, 100.0)),
+        ex!(magnitude_per_pixel(21.0_f64, 0.25)),
+        ex!(count_rate(15.0_f64, 25.0)),
+        ex!(ab_magnitude(3631.0_f64)),
+        ex!(flux_density_from_ab(8.9_f64)),
+        ex!(st_magnitude(3.63e-9_f64)),
+        ex!(flux_density_from_st(21.1_f64)),
+        ex!(flux_nu_from_lambda(1.0e-9_f64, 5000.0)),
+        ex!(flux_lambda_from_nu(1.0_f64, 5000.0)),
+        ex!(signal_to_noise(100.0_f64, 5.0, 0.1, 5.0, 25.0, 60.0)),
+        ex!(exposure_time(10.0_f64, 100.0, 5.0, 0.1, 5.0, 25.0)),
+        ex!(limiting_source_rate(10.0_f64, 60.0, 5.0, 0.1, 5.0, 25.0)),
+        ex!(plate_scale(2000.0_f64)),
+        ex!(angular_size(10.0_f64, 2000.0)),
+        ex!(size_from_angle(0.005_f64, 2000.0)),
+        ex!(focal_plane_angle(10.0_f64, 2000.0)),
+        ex!(focal_plane_offset(0.005_f64, 2000.0)),
+        ex!(diffraction_limit(550.0e-9_f64, 0.2)),
+        ex!(zenith_distance(0.5_f64, 0.3, 0.7)),
+        ex!(parallactic_angle(0.5_f64, 0.3, 0.7)),
+        ex!(hour_angle_at_zenith_distance(0.8_f64, 0.3, 0.7)),
+        ex!(refraction_from_apparent(1.0_f64, 1.0003)),
+        ex!(refraction_from_true(1.0_f64, 1.0003)),
+        ex!(differential_refraction(1.0_f64, 1.0003, 1.0004)),
+        ex!(refraction_tan_series(1.0_f64, 2.9e-4, -3.0e-7)),
+    ]
+}
+
+fn quick_start_result() -> String {
+    use ricemath_astro_obs::airmass_spherical;
+    match airmass_spherical(1.2_f64, 758.0) {
+        Ok(airmass) => format!("airmass = {airmass:.4}"),
+        Err(error) => format!("error: {error}"),
+    }
+}
+
+fn quick_start_error() -> String {
+    use ricemath_astro_obs::airmass_plane_parallel;
+    match airmass_plane_parallel(1.7_f64) {
+        Ok(airmass) => format!("airmass = {airmass:.4}"),
+        Err(error) => format!("error: {error}"),
+    }
+}
+
+/// The text of the first fenced block with `fence` that follows `anchor` in `text`.
+fn block_after<'a>(text: &'a str, anchor: &str, fence: &str) -> Option<&'a str> {
+    let start = text.find(anchor)?;
+    let rest = text.get(start..)?;
+    let open = rest.find(&format!("```{fence}\n"))? + fence.len() + 4;
+    let body = rest.get(open..)?;
+    body.split("\n```").next()
+}
+
+#[test]
+#[ignore = "prints the data that README.md shows; run by hand with --nocapture"]
+fn print_readme_example_outputs() {
+    for (call, output) in readme_function_examples() {
+        println!("EXAMPLE\t{call}\t{output}");
+    }
+    println!("EXAMPLE\tquick_start_result\t{}", quick_start_result());
+    println!("EXAMPLE\tquick_start_error\t{}", quick_start_error());
+}
+
+#[test]
+fn readme_function_examples_run_and_give_the_printed_result() {
+    // Given each README function example, when its call runs, then the printed result is
+    // the output block that follows the example in the function section.
+    let readme = include_str!("../README.md");
+    let examples = readme_function_examples();
+    assert_eq!(examples.len(), 39, "one example for each function");
+    for (call, output) in examples {
+        let name = call.split('(').next().unwrap_or_default();
+        let section = readme
+            .split(&format!("\n### `{name}`\n"))
+            .nth(1)
+            .unwrap_or_else(|| panic!("no section for {name}"));
+        let section = section.split("\n### ").next().unwrap_or_default();
+        let code = block_after(section, "**Example:**", "rust")
+            .unwrap_or_else(|| panic!("no example for {name}"));
+        assert!(
+            code.contains(&format!("let result = {call};")),
+            "example of {name} does not hold the tested call"
+        );
+        let shown = block_after(section, "**Example:**", "text")
+            .unwrap_or_else(|| panic!("no output for {name}"));
+        assert_eq!(shown, output, "printed result of {name}");
+    }
+}
+
+#[test]
+fn readme_quick_start_programs_run_and_give_the_printed_result() {
+    // Given the two Quick start programs, when they run, then each prints its output block.
+    let readme = include_str!("../README.md");
+    let quick = readme
+        .split("\n## Quick start\n")
+        .nth(1)
+        .unwrap_or_default();
+    let quick = quick.split("\n## ").next().unwrap_or_default();
+    let first = block_after(quick, "", "rust").expect("no first program");
+    assert!(first.contains("airmass_spherical(1.2_f64, 758.0)"));
+    let second_start = quick
+        .find("airmass_plane_parallel")
+        .expect("no error program");
+    let tail = quick.get(second_start..).unwrap_or_default();
+    assert!(tail.contains("airmass_plane_parallel(1.7_f64)"));
+    let first_out = block_after(quick, "", "text").expect("no first output");
+    assert_eq!(first_out, quick_start_result());
+    let second_out = block_after(tail, "", "text").expect("no second output");
+    assert_eq!(second_out, quick_start_error());
 }
