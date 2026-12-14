@@ -5,8 +5,11 @@ use Test2::V0;
 use FindBin                  ();
 use Carp                     qw(croak);
 use Math::RiceMath::AstroObs qw(airmass_plane_parallel);
-plan skip_all => 'repository checkout required'
-    if !-e "$FindBin::Bin/../../.git" && !$ENV{RICEMATH_ASTRO_OBS_RESULTS};
+
+sub repository_results_unavailable {
+    return !-e "$FindBin::Bin/../../.git" && !$ENV{RICEMATH_ASTRO_OBS_RESULTS};
+}
+plan skip_all => 'repository checkout required' if repository_results_unavailable();
 
 {
     local $ENV{RICEMATH_ASTRO_OBS_LIB} = '/nonexistent/astroobs-library';

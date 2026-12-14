@@ -37,7 +37,7 @@ sub _define_records {
 sub instance {
     return $ffi if $ffi;
     require Math::RiceMath::AstroObs;
-    my $path = Math::RiceMath::AstroObs::_library_path();
+    my $path = Math::RiceMath::AstroObs::library_path();
     _define_records();
     my $candidate = FFI::Platypus->new( api => 2 );
     $candidate->lib($path);

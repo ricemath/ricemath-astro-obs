@@ -5,13 +5,12 @@ use Exporter 'import';
 use Symbol         qw(qualify_to_ref);
 use File::Basename qw(dirname);
 use File::Spec     ();
-use Config         ();
 use Math::RiceMath::AstroObs::FFI;
 our $VERSION = 'v0.1.1';
 our @EXPORT_OK;
 
 # Discovery does not load native code. Keep it usable on a bare CPAN tester.
-sub _library_names {
+sub library_names {
     my ($platform) = @_;
     return qw(ricemath_astro_obs_capi.dll libricemath_astro_obs_capi.dll)
         if $platform eq 'MSWin32';
@@ -20,7 +19,8 @@ sub _library_names {
 }
 
 sub _first_library {
-    for my $path (@_) {
+    my (@paths) = @_;
+    for my $path (@paths) {
         return $path if defined $path && !ref $path && -f $path;
     }
     return;
@@ -42,8 +42,8 @@ sub _optional_checklib {
     return $loaded ? _first_library(@paths) : undef;
 }
 
-sub _library_path {
-    my @names    = _library_names($^O);
+sub library_path {
+    my @names    = library_names($^O);
     my $override = $ENV{RICEMATH_ASTRO_OBS_LIB};
     if ( defined $override && length $override ) {
         return $override if -f $override;
@@ -64,7 +64,7 @@ sub _library_path {
     my $checked = _optional_checklib();
     return $checked if defined $checked;
     my @variables   = $^O eq 'MSWin32' ? ('PATH') : qw(LD_LIBRARY_PATH DYLD_LIBRARY_PATH);
-    my $separator   = $Config::Config{path_sep};
+    my $separator   = $^O eq 'MSWin32' ? ';'      : ':';
     my @directories = map { split /\Q$separator\E/xms, $ENV{$_} // q{} } @variables;
     push @directories, qw(/usr/local/lib /usr/lib /opt/homebrew/lib);
     my $root = dirname( File::Spec->rel2abs(__FILE__) );
