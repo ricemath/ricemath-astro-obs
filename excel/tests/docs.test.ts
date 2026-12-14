@@ -112,5 +112,9 @@ await test("Given the document, when read, then all user sections and owner step
   assert.match(document, /Insert > Add-ins > Upload My Add-in/);
   assert.match(document, /office-addin-manifest validate/);
   assert.doesNotMatch(document, /TODO/);
-  assert.ok(read("README.md").includes("[docs/excel.md](https://github.com/ricemath/ricemath-astro-obs/blob/main/docs/excel.md)"));
+  assert.ok(
+    read("README.md").includes(
+      "[docs/excel.md](https://github.com/ricemath/ricemath-astro-obs/blob/main/docs/excel.md)",
+    ),
+  );
 });
