@@ -471,33 +471,35 @@ git archive --format=tar HEAD go | tar -xf - -C "$tmp"
 rm -rf "$tmp"
 
 ADA_OBJ="$PWD/target/ada"
+# Ada tools are optional: a missing tool prints SKIPPED. The name is a variable on purpose.
+ada_missing() { ! command -v "$1" >/dev/null 2>&1; }
 
 step "Ada: build with warnings as errors (ada/)"
-if ! command -v gprbuild >/dev/null 2>&1; then echo "SKIPPED: gprbuild"
+if ada_missing gprbuild; then echo "SKIPPED: gprbuild"
 else
   gprbuild -P ada/ricemath_astro_obs.gpr -XRICEMATH_ADA_OBJ="$ADA_OBJ" -p -q
 fi
 
 step "Ada: gnatformat --check"
-if ! command -v gnatformat >/dev/null 2>&1; then echo "SKIPPED: gnatformat"
+if ada_missing gnatformat; then echo "SKIPPED: gnatformat"
 else
   (cd ada && gnatformat --check -P ricemath_astro_obs.gpr -XRICEMATH_ADA_OBJ="$ADA_OBJ")
 fi
 
 step "Ada: gnatcheck with ada/gnatcheck.rules"
-if ! command -v gnatcheck >/dev/null 2>&1; then echo "SKIPPED: gnatcheck"
+if ada_missing gnatcheck; then echo "SKIPPED: gnatcheck"
 else
   (cd ada && gnatcheck -P ricemath_astro_obs.gpr -XRICEMATH_ADA_OBJ="$ADA_OBJ" -rules -from=gnatcheck.rules)
 fi
 
 step "Ada: gnatprove level 2, silver, on the SPARK units"
-if ! command -v gnatprove >/dev/null 2>&1; then echo "SKIPPED: gnatprove"
+if ada_missing gnatprove; then echo "SKIPPED: gnatprove"
 else
   (cd ada && gnatprove -P ricemath_astro_obs.gpr -XRICEMATH_ADA_OBJ="$ADA_OBJ" --level=2 --mode=silver -j2 --output-dir="$ADA_OBJ/gnatprove")
 fi
 
 step "Ada: AUnit tests for Float and Long_Float"
-if ! command -v gprbuild >/dev/null 2>&1; then echo "SKIPPED: gprbuild (AUnit tests)"
+if ada_missing gprbuild; then echo "SKIPPED: gprbuild (AUnit tests)"
 elif ! gprls -P ada/tests/ricemath_astro_obs_tests.gpr -XRICEMATH_ADA_OBJ="$ADA_OBJ" >/dev/null 2>&1; then echo "SKIPPED: aunit"
 else
   gprbuild -P ada/tests/ricemath_astro_obs_tests.gpr -XRICEMATH_ADA_OBJ="$ADA_OBJ" -p -q
