@@ -272,7 +272,7 @@ func TestGoChangelogTopVersionIsVersion(t *testing.T) {
 	// Given go/CHANGELOG.md, when its first release heading is read, then it equals Version.
 	changelog := readGoDocFile(t, "go/CHANGELOG.md")
 	top := regexp.MustCompile(`(?m)^## \[([^\]]+)\]`).FindStringSubmatch(changelog)
-	if top == nil || top[1] != Version {
+	if len(top) < 2 || top[1] != Version {
 		t.Fatalf("CHANGELOG.md top version: got %v, want %q", top, Version)
 	}
 	if !strings.Contains(changelog, "`go/v"+Version+"`") {

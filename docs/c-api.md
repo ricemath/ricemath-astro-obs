@@ -2572,6 +2572,27 @@ Newest first. Only changes that a C user can see are listed. The full list is in
 - **Rust crate `ricemath-astro-obs` 0.1.1 (2026-12-08):** No change to the C library.
 - **Rust crate `ricemath-astro-obs` 0.1.0 (2026-12-07):** First release on crates.io. The C library wraps this code. It is in this repository and in no package registry. It has the functions of this page, in `double` and `float`, status codes, and the header `capi/include/ricemath_astroobs.h`.
 
+## Prebuilt archives
+
+Prebuilt C archives are on the release page: https://github.com/ricemath/ricemath-astro-obs/releases
+
+Each archive is named `ricemath-astro-obs-capi-<version>-<target>.tar.gz`.
+On Windows, the archive is named `ricemath-astro-obs-capi-<version>-<target>.zip`.
+
+The supported targets are:
+
+- `x86_64-unknown-linux-gnu`
+- `aarch64-unknown-linux-gnu`
+- `x86_64-apple-darwin`
+- `aarch64-apple-darwin`
+- `x86_64-pc-windows-msvc`
+
+Each archive holds the C99 header in `include/`, the shared and static libraries in `lib/`, and the license files.
+
+Each release also has a file named `SHA256SUMS.txt`.
+Download it with the archives.
+Verify the archives with this command: `sha256sum -c SHA256SUMS.txt`
+
 ## Help
 
 If you find a fault or have a question, open an issue: [issues page](https://github.com/ricemath/ricemath-astro-obs/issues).
