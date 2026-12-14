@@ -151,5 +151,9 @@ await test("Given the document, when read, then all user sections and install st
   assert.match(document, /office-addin-manifest validate/);
   assert.doesNotMatch(document, /TODO/);
   assert.ok(document.trimEnd().endsWith("<!-- user-page -->"));
-  assert.equal(read("README.md").split("- [Excel add-in](docs/excel.md)").length, 2);
+  assert.ok(
+    read("README.md").includes(
+      "[docs/excel.md](https://github.com/ricemath/ricemath-astro-obs/blob/main/docs/excel.md)",
+    ),
+  );
 });
