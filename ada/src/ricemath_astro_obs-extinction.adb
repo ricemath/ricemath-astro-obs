@@ -16,7 +16,8 @@ is
    Not_Finite : aliased constant String :=
      "the result is not a finite value of the type";
    Finite_Text : aliased constant String := "must be finite";
-   Positive_Text : aliased constant String := "must be finite and greater than 0";
+   Positive_Text : aliased constant String :=
+     "must be finite and greater than 0";
    At_Least_0 : aliased constant String := "must be at least 0";
    Same_Length : aliased constant String :=
      "must have the same length as airmass";
