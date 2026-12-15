@@ -9,6 +9,7 @@ with AUnit.Assertions;
 with AUnit.Test_Cases;
 with Airmass_Tests;
 with Chapman_Extinction_Tests;
+with Flux_Horizon_Tests;
 with Ricemath_Astro_Obs;
 
 package body Version_Tests is
@@ -97,6 +98,7 @@ package body Version_Tests is
       Result.Add_Test (Item);
       Result.Add_Test (Airmass_Tests.Suite);
       Result.Add_Test (Chapman_Extinction_Tests.Suite);
+      Result.Add_Test (Flux_Horizon_Tests.Suite);
       return Result;
    end Suite;
 end Version_Tests;
