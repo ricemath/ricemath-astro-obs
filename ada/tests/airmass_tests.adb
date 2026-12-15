@@ -123,7 +123,16 @@ package body Airmass_Tests is
    begin
       Rows := 0;
       Ada.Text_IO.Open (Input, Ada.Text_IO.In_File, File);
-      Split (Ada.Text_IO.Get_Line (Input), Header, Fields);
+      loop
+         declare
+            Line : constant String := Ada.Text_IO.Get_Line (Input);
+         begin
+            if Line'Length > 0 and then Line (Line'First) /= '#' then
+               Split (Line, Header, Fields);
+               exit;
+            end if;
+         end;
+      end loop;
       while not Ada.Text_IO.End_Of_File (Input) loop
          Split (Ada.Text_IO.Get_Line (Input), Row, Count);
          if Count = Fields and then Cell ("function") in
@@ -157,7 +166,7 @@ package body Airmass_Tests is
       B32      : constant Natural :=
         Replay_32 (Fixture ("values_f32.tsv"), R32);
    begin
-      Assert (R64 > 0 and then R32 > 0, "no airmass rows in a fixture");
+      Assert (R64 = 176 and then R32 = 176, "missing airmass fixture rows");
       Assert (B64 = 0, "failed f64 airmass rows:" & B64'Image);
       Assert (B32 = 0, "failed f32 airmass rows:" & B32'Image);
    end Test_Replay;
