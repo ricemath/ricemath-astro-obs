@@ -26,21 +26,12 @@ package body Snr_Tests is
         (if V = "-" then 0.0 elsif V = "nan" then Z / Z elsif V = "inf" then 1.0 / Z
          elsif V = "-inf" then -1.0 / Z else Real'Value (V));
       function Call (N : String; A : Args) return S.Result is
-      begin
-         if N = "signal_to_noise" then
-            return S.Signal_To_Noise (A (1), A (2), A (3), A (4), A (5), A (6));
-         elsif N = "exposure_time" then
-            return S.Exposure_Time (A (1), A (2), A (3), A (4), A (5), A (6));
-         elsif N = "limiting_source_rate" then
-            return S.Limiting_Source_Rate (A (1), A (2), A (3), A (4), A (5), A (6));
-         elsif N = "signal_to_noise_ccd" then
-            return S.Signal_To_Noise_Ccd (A (1), A (2), A (3), A (4), A (5), A (6), A (7), A (8));
-         elsif N = "exposure_time_ccd" then
-            return S.Exposure_Time_Ccd (A (1), A (2), A (3), A (4), A (5), A (6), A (7), A (8));
-         else
-            return S.Limiting_Source_Rate_Ccd (A (1), A (2), A (3), A (4), A (5), A (6), A (7), A (8));
-         end if;
-      end Call;
+        (if N = "signal_to_noise" then S.Signal_To_Noise (A (1), A (2), A (3), A (4), A (5), A (6))
+         elsif N = "exposure_time" then S.Exposure_Time (A (1), A (2), A (3), A (4), A (5), A (6))
+         elsif N = "limiting_source_rate" then S.Limiting_Source_Rate (A (1), A (2), A (3), A (4), A (5), A (6))
+         elsif N = "signal_to_noise_ccd" then S.Signal_To_Noise_Ccd (A (1), A (2), A (3), A (4), A (5), A (6), A (7), A (8))
+         elsif N = "exposure_time_ccd" then S.Exposure_Time_Ccd (A (1), A (2), A (3), A (4), A (5), A (6), A (7), A (8))
+         else S.Limiting_Source_Rate_Ccd (A (1), A (2), A (3), A (4), A (5), A (6), A (7), A (8)));
       --  Given generated rows, when replayed, then O/X bounds and errors agree.
       procedure Replay (File : String; Expected : Natural) is
          Input : Ada.Text_IO.File_Type;
@@ -119,6 +110,8 @@ package body Snr_Tests is
       Replay ("fixtures/values" & (if Real'Digits = Float'Digits then "_f32" else "") & ".tsv", 82);
       Replay ("data/ccdeq" & (if Real'Digits = Float'Digits then "_f32" else "") & ".tsv", 110);
       --  Given either precision, when inverted, then Rust properties hold.
+      Assert (Message (S.Signal_To_Noise (0.0, 0.0, 0.0, 0.0, 4.0, 10.0).Failure) = "no value: the variance is zero", "zero variance text");
+      Assert (Message (S.Exposure_Time (10.0, 0.0, 20.0, 0.01, 5.0, 25.0).Failure) = "invalid input source_rate: must be finite and greater than 0", "positive text");
       for Wanted of Reals'[3.0, 10.0, 100.0] loop
          Time := S.Exposure_Time (Wanted, 100.0, 20.0, 0.01, 5.0, 25.0).Value;
          Rate := S.Limiting_Source_Rate (Wanted, 300.0, 20.0, 0.01, 5.0, 25.0).Value;
@@ -160,12 +153,9 @@ package body Snr_Tests is
    end Register_Tests;
    function Suite return AUnit.Test_Suites.Access_Test_Suite is
       R : constant AUnit.Test_Suites.Access_Test_Suite := new AUnit.Test_Suites.Test_Suite;
+      Item : constant AUnit.Test_Cases.Test_Case_Access := new Case_Type;
    begin
-      declare
-         Item : constant AUnit.Test_Cases.Test_Case_Access := new Case_Type;
-      begin
-         R.Add_Test (Item);
-      end;
+      R.Add_Test (Item);
       return R;
    end Suite;
 end Snr_Tests;
