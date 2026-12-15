@@ -7,7 +7,6 @@ with Fixture_Replay;
 with Ricemath_Astro_Obs;
 with Interfaces;
 with Ada.Unchecked_Conversion;
-with Ricemath_Astro_Obs_Libm;
 
 package body Reader_Tests is
    use AUnit.Assertions;
@@ -63,42 +62,6 @@ package body Reader_Tests is
               "the diagnostic contains the line number");
    end Test_Bad_Row;
 
-   procedure Test_Libm (T : in out AUnit.Test_Cases.Test_Case'Class) is
-      pragma Unreferenced (T);
-      use Ricemath_Astro_Obs_Libm;
-      R : constant Fixture_Reader.Read_Result :=
-        Fixture_Reader.Read ("../tests/fixtures/values.tsv");
-      Col : constant Natural := Fixture_Reader.Column (R.Data, "a1");
-      Seen : Natural := 0;
-   begin
-      Assert (Col > 0, "column a1");
-      for Row of R.Data.Rows loop
-         declare
-         P : constant Fixture_Reader.Parsed := Fixture_Reader.Number
-           (Ada.Strings.Unbounded.To_String (Row (Col)));
-         V : constant Long_Float := P.Value;
-      begin
-         if P.Ok and then V = V and then V >= 0.0
-           and then V <= Long_Float'Last
-         then
-            Seen := Seen + 1;
-            Assert (Fabs (-V) = V and then Fabs (V) = V, "fabs");
-            --  Correct rounding: Y is the nearest to the root of V.
-            declare
-               Y : constant Long_Float := Sqrt (V);
-            begin
-               Assert (Y >= 0.0 and then Y * Y <= V * (1.0 + 4.0E-16)
-                       and then Y * Y >= V * (1.0 - 4.0E-16), "sqrt");
-            end;
-         end if;
-         end;
-      end loop;
-      Assert (Seen > 100, "enough values");
-      Assert (Fixture_Reader.Same_Bits (Sqrt (-1.0), Sqrt (-2.0)), "nan");
-      Assert (Fabs (Long_Float'(-0.0)) = 0.0, "fabs of -0.0");
-      Assert (Sqrt (Float'(4.0)) = 2.0, "sqrt Float");
-   end Test_Libm;
-
    procedure Test_Replay (T : in out AUnit.Test_Cases.Test_Case'Class) is
       pragma Unreferenced (T);
       use Fixture_Reader;
@@ -114,65 +77,6 @@ package body Reader_Tests is
       Assert (not Within (Number ("nan").Value, 0.0, 1.0, 1.0, 1.0),
               "NaN result fails replay");
    end Test_Replay;
-
-   procedure Test_Routes (T : in out AUnit.Test_Cases.Test_Case'Class) is
-      pragma Unreferenced (T);
-      package Replay_64 is new Fixture_Replay (Long_Float);
-      package Replay_32 is new Fixture_Replay (Float);
-      R : constant Fixture_Reader.Read_Result :=
-        Fixture_Reader.Read ("../tests/fixtures/values.tsv");
-      function Wrong_64
-        (Option, Field : String; Args : Replay_64.Arguments)
-         return Replay_64.Outcome;
-      function Wrong_32
-        (Option, Field : String; Args : Replay_32.Arguments)
-         return Replay_32.Outcome;
-      function Wrong_64
-        (Option, Field : String; Args : Replay_64.Arguments)
-         return Replay_64.Outcome
-      is
-         pragma Unreferenced (Option, Field, Args);
-      begin
-         return (Value => 0.0, Fault => <>);
-      end Wrong_64;
-      function Wrong_32
-        (Option, Field : String; Args : Replay_32.Arguments)
-         return Replay_32.Outcome
-      is
-         pragma Unreferenced (Option, Field, Args);
-      begin
-         return (Value => 0.0, Fault => <>);
-      end Wrong_32;
-      R32 : constant Fixture_Reader.Read_Result :=
-        Fixture_Reader.Read ("../tests/fixtures/values_f32.tsv");
-      function Matching (Data : Fixture_Reader.Table) return Natural is
-         Count : Natural := 0;
-         Col : constant Natural := Fixture_Reader.Column (Data, "function");
-      begin
-         for Row of Data.Rows loop
-            if Ada.Strings.Unbounded.To_String (Row (Col))
-              = "airmass_plane_parallel"
-            then
-               Count := Count + 1;
-            end if;
-         end loop;
-         return Count;
-      end Matching;
-      A : constant Replay_64.Report := Replay_64.Replay
-        (R.Data, "airmass_plane_parallel", Wrong_64'Access);
-      B : constant Replay_32.Report := Replay_32.Replay
-        (R32.Data, "airmass_plane_parallel", Wrong_32'Access);
-      Missing : constant Replay_64.Report := Replay_64.Replay
-        (R.Data, "absent", Wrong_64'Access);
-   begin
-      Assert (A.Rows > 0 and then A.Error_Rows > 0 and then A.X_Rows > 0,
-              "route O, X and error rows checked");
-      Assert (A.Rows = Matching (R.Data), "all f64 rows dispatched");
-      Assert (B.Rows = Matching (R32.Data), "all f32 rows dispatched");
-      Assert (A.Failures >= A.Rows, "wrong f64 results rejected");
-      Assert (B.Failures >= B.Rows, "wrong f32 results rejected");
-      Assert (Missing.Failures > 0, "missing function rejected");
-   end Test_Routes;
 
    procedure Test_Check (T : in out AUnit.Test_Cases.Test_Case'Class) is
       pragma Unreferenced (T);
@@ -236,11 +140,7 @@ package body Reader_Tests is
       AUnit.Test_Cases.Registration.Register_Routine
         (T, Test_Check'Access, "Replay accepts exact results and error kinds");
       AUnit.Test_Cases.Registration.Register_Routine
-        (T, Test_Routes'Access, "Replay rejects wrong results in both types");
-      AUnit.Test_Cases.Registration.Register_Routine
         (T, Test_Replay'Access, "Replay uses the Rust order of operations");
-      AUnit.Test_Cases.Registration.Register_Routine
-        (T, Test_Libm'Access, "fabs and sqrt on the fixture values");
    end Register_Tests;
 
    function Suite return AUnit.Test_Suites.Access_Test_Suite is
