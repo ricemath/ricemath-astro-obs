@@ -1,7 +1,9 @@
-Ada part 7: platescale and refraction packages with fixture replay
+Ada part 7: platescale package with fixture replay (refraction left for a continuation row)
 
-Ports src/platescale.rs and src/refraction.rs (all public functions, shell
-functions included). Adds an AUnit replay of the f64 and f32 fixture rows and
-direct tests. The packages and tests build; the test run is not done yet.
+Cuts the row to the 400-line budget. Keeps src/platescale.rs as an Ada
+package with an AUnit f64 and f32 fixture replay and direct tests.
+Left for a continuation row: src/refraction.rs (spec, body, replay rows,
+shell tests); these were removed from this row to meet the size limit.
+The test build passes; the test binary was not run here.
 
 Co-Authored-By: Claude Sonnet 5.5 <noreply@anthropic.com>
