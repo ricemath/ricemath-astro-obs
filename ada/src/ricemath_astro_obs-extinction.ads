@@ -47,18 +47,15 @@ package Ricemath_Astro_Obs.Extinction with SPARK_Mode => Off is
    --  Errors, in order: Invalid_Input "optical_depth", "airmass" when not
    --  finite or outside [0, Real'Last]; No_Value when not finite.
 
-   function Extinction_From_Optical_Depth (Optical_Depth : Real)
-     return Result;
+   function Extinction_From_Optical_Depth (Optical_Depth : Real) return Result;
    --  Formula: 2.5 log10 (e) tau, in magnitudes per airmass.
    --  Errors: Invalid_Input "optical_depth" when not finite; No_Value.
 
-   function Optical_Depth_From_Extinction (Coefficient : Real)
-     return Result;
+   function Optical_Depth_From_Extinction (Coefficient : Real) return Result;
    --  Formula: 0.4 ln (10) k. Errors: Invalid_Input "coefficient" when
    --  not finite; No_Value when the result is not finite.
 
-   function Langley_Fit
-     (Airmass, Magnitude : Real_Array) return Fit_Result;
+   function Langley_Fit (Airmass, Magnitude : Real_Array) return Fit_Result;
    --  Least-squares line m = intercept + slope X. Units: airmass,
    --  magnitude. Errors, in order: Invalid_Input "magnitude" when the
    --  lengths differ; "airmass" when fewer than two points; "airmass" or

@@ -12,17 +12,18 @@ is
    Half_Pi : constant Real := Real (C64);
 
    Levels    : constant := 8;
-   Max_Terms : constant := 2 ** 13;
+   Max_Terms : constant := 2**13;
 
-   Zenith_Name : aliased constant String := "zenith";
-   Ratio_Name  : aliased constant String := "radius_ratio";
-   Finite_Text : aliased constant String := "must be finite";
-   Zenith_Text : aliased constant String := "must be finite and in [0, pi/2]";
+   Zenith_Name   : aliased constant String := "zenith";
+   Ratio_Name    : aliased constant String := "radius_ratio";
+   Finite_Text   : aliased constant String := "must be finite";
+   Zenith_Text   : aliased constant String :=
+     "must be finite and in [0, pi/2]";
    Positive_Text : aliased constant String :=
      "must be finite and greater than 0";
-   Quarter     : aliased constant String :=
+   Quarter       : aliased constant String :=
      "must be at most a quarter of the largest value";
-   Not_Finite  : aliased constant String :=
+   Not_Finite    : aliased constant String :=
      "the result is not a finite value of the type";
 
    type Ray is record
@@ -97,11 +98,8 @@ is
    --  Adds spacing * g (sign * k * spacing) until a term is below 1e-20
    --  of the running sum.
    function Extend_Side
-     (Sum_In  : Real;
-      Stride  : Positive;
-      Sign    : Real;
-      Spacing : Real;
-      Ry      : Ray) return Real
+     (Sum_In : Real; Stride : Positive; Sign : Real; Spacing : Real; Ry : Ray)
+      return Real
    is
       Ratio : constant Real := Tail_Ratio;
       Sum   : Real := Sum_In;
@@ -121,7 +119,10 @@ is
      (Sum : Real; Stride : Positive; Spacing : Real; Ry : Ray) return Real
    is (Extend_Side
          (Extend_Side (Sum, Stride, 1.0, Spacing, Ry),
-          Stride, -1.0, Spacing, Ry));
+          Stride,
+          -1.0,
+          Spacing,
+          Ry));
 
    function Quadrature (Ry : Ray) return Real is
       Spacing  : Real := 0.5;

@@ -13,31 +13,32 @@ is
    Log10_E   : constant Real := Real (C_Log10_E);
    Ln_10     : constant Real := Real (C_Ln_10);
 
-   Not_Finite : aliased constant String :=
+   Not_Finite    : aliased constant String :=
      "the result is not a finite value of the type";
-   Finite_Text : aliased constant String := "must be finite";
+   Finite_Text   : aliased constant String := "must be finite";
    Positive_Text : aliased constant String :=
      "must be finite and greater than 0";
-   At_Least_0 : aliased constant String := "must be at least 0";
-   Same_Length : aliased constant String :=
+   At_Least_0    : aliased constant String := "must be at least 0";
+   Same_Length   : aliased constant String :=
      "must have the same length as airmass";
-   Two_Points : aliased constant String := "must contain at least two points";
-   No_Variance : aliased constant String :=
+   Two_Points    : aliased constant String :=
+     "must contain at least two points";
+   No_Variance   : aliased constant String :=
      "airmass must have nonzero centered variance";
 
-   Magnitude_Name   : aliased constant String := "magnitude";
-   Coefficient_Name : aliased constant String := "coefficient";
-   Airmass_Name     : aliased constant String := "airmass";
-   Depth_Name       : aliased constant String := "optical_depth";
-   Tau_Ref_Name     : aliased constant String := "tau_ref";
-   Wave_Name        : aliased constant String := "wavelength";
-   Wave_Ref_Name    : aliased constant String := "wavelength_ref";
-   Exponent_Name    : aliased constant String := "exponent";
-   Tau_1_Name       : aliased constant String := "tau_1";
-   Wave_1_Name      : aliased constant String := "wavelength_1";
-   Tau_2_Name       : aliased constant String := "tau_2";
-   Wave_2_Name      : aliased constant String := "wavelength_2";
-   Pressure_Name    : aliased constant String := "pressure";
+   Magnitude_Name    : aliased constant String := "magnitude";
+   Coefficient_Name  : aliased constant String := "coefficient";
+   Airmass_Name      : aliased constant String := "airmass";
+   Depth_Name        : aliased constant String := "optical_depth";
+   Tau_Ref_Name      : aliased constant String := "tau_ref";
+   Wave_Name         : aliased constant String := "wavelength";
+   Wave_Ref_Name     : aliased constant String := "wavelength_ref";
+   Exponent_Name     : aliased constant String := "exponent";
+   Tau_1_Name        : aliased constant String := "tau_1";
+   Wave_1_Name       : aliased constant String := "wavelength_1";
+   Tau_2_Name        : aliased constant String := "tau_2";
+   Wave_2_Name       : aliased constant String := "wavelength_2";
+   Pressure_Name     : aliased constant String := "pressure";
    Pressure_Ref_Name : aliased constant String := "pressure_ref";
 
    function Is_Finite (V : Real) return Boolean
@@ -98,8 +99,8 @@ is
       return Value_Of (Fns.Exp (-(Optical_Depth * Airmass)));
    end Transmission;
 
-   function Extinction_From_Optical_Depth (Optical_Depth : Real)
-     return Result is
+   function Extinction_From_Optical_Depth (Optical_Depth : Real) return Result
+   is
    begin
       if Not_Ok_Finite (Optical_Depth) then
          return Bad (Depth_Name'Access, Finite_Text'Access);
@@ -107,8 +108,7 @@ is
       return Value_Of (5.0 * 0.5 * Log10_E * Optical_Depth);
    end Extinction_From_Optical_Depth;
 
-   function Optical_Depth_From_Extinction (Coefficient : Real)
-     return Result is
+   function Optical_Depth_From_Extinction (Coefficient : Real) return Result is
    begin
       if Not_Ok_Finite (Coefficient) then
          return Bad (Coefficient_Name'Access, Finite_Text'Access);
@@ -116,15 +116,13 @@ is
       return Value_Of (2.0 / 5.0 * Ln_10 * Coefficient);
    end Optical_Depth_From_Extinction;
 
-   function Langley_Fit
-     (Airmass, Magnitude : Real_Array) return Fit_Result
-   is
+   function Langley_Fit (Airmass, Magnitude : Real_Array) return Fit_Result is
       function Fail (Name, Reason : Text) return Fit_Result
       is (Ok => False, Failure => Invalid (Name, Reason));
 
       Sx, Sy, N, Mx, My, Sxx, Sxy, Dx, Slope, Intercept : Real;
-      Varying : Boolean := False;
-      Slope_R, Intercept_R : Result;
+      Varying                                           : Boolean := False;
+      Slope_R, Intercept_R                              : Result;
    begin
       if Airmass'Length /= Magnitude'Length then
          return Fail (Magnitude_Name'Access, Same_Length'Access);
@@ -149,8 +147,7 @@ is
          Sx := Sx + Airmass (Airmass'First + I);
          Sy := Sy + Magnitude (Magnitude'First + I);
          N := N + 1.0;
-         if abs (Airmass (Airmass'First + I) - Airmass (Airmass'First))
-           > 0.0
+         if abs (Airmass (Airmass'First + I) - Airmass (Airmass'First)) > 0.0
          then
             Varying := True;
          end if;
@@ -165,9 +162,7 @@ is
          Sxy := Sxy + Dx * (Magnitude (Magnitude'First + I) - My);
       end loop;
       if not Varying or else Sxx <= 0.0 then
-         return
-           (Ok      => False,
-            Failure => No_Value_Error (No_Variance'Access));
+         return (Ok => False, Failure => No_Value_Error (No_Variance'Access));
       end if;
       Slope_R := Value_Of (Sxy / Sxx);
       if not Slope_R.Ok then
