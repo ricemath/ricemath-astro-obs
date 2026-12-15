@@ -5,3 +5,4 @@ Reproduced gnatformat's horizon failure, applied its whitespace-only rewrite, an
 The formatter check passes and all 18 AUnit tests pass, including f64/f32 flux and horizon fixture replay, properties, errors, inverses, and rates. The full gate is running.
 Full gate has passed fixture checks, lint checks, and the Rust fluxdensity tests; it continues through the remaining project checks without a failure so far.
 - 2026-12-15T06:46:30Z launcher: no commit for 60 s; 182 s elapsed. Files changed so far: ada/src/ricemath_astro_obs-horizon.adb, docs/worker-notes/demand-478dd01faa5e4e24b4c5f7ec01d52e75.md.
+The full gate passed Rust tests in std and no_std modes, documentation, C smoke tests, and Go lint; Go race tests are now running.
