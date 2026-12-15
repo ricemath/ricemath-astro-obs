@@ -11,3 +11,4 @@ The gate stopped in the unrelated standalone Go archive check: tar rejected the 
 Confirmed the installed git shim corrupts binary archive output while /usr/bin/git archive is valid. Rerunning the unchanged gate with native Git for its read-only archive subcommand only.
 The unchanged full gate continues with the archive-tool workaround; waiting for its remaining checks and final exit status.
 The unchanged full gate continues with the archive-tool workaround; waiting for its remaining checks and final exit status.
+The unchanged full gate continues with the archive-tool workaround; waiting for its remaining checks and final exit status.
