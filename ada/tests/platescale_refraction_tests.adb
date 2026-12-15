@@ -18,7 +18,6 @@ package body Platescale_Refraction_Tests is
 
    package Ref32 is new Ricemath_Astro_Obs.Refraction (Float);
    package Ref64 is new Ricemath_Astro_Obs.Refraction (Long_Float);
-
    type Case_Type is new AUnit.Test_Cases.Test_Case with null record;
 
    overriding function Name (T : Case_Type) return AUnit.Message_String;
@@ -114,7 +113,6 @@ package body Platescale_Refraction_Tests is
       begin
          Check ((if R.Ok then (True, R.Value) else (False, R.Failure)));
       end Check_Ref;
-
       procedure Run_Row is
          Fn : constant String := Cell ("function");
          A1 : constant Real := Arg ("a1");
@@ -211,7 +209,6 @@ package body Platescale_Refraction_Tests is
       Assert (R64 = 91 and then R32 = 91, "shell row counts");
       Assert (B64 = 0 and then B32 = 0, "shell fixture failures");
    end Test_Shell_Replay;
-
    --  Direct values and error order of the platescale functions.
    procedure Test_Platescale (T : in out AUnit.Test_Cases.Test_Case'Class) is
       pragma Unreferenced (T);
@@ -306,7 +303,6 @@ package body Platescale_Refraction_Tests is
       Props32;
       Props64;
    end Test_Properties;
-
    overriding function Name (T : Case_Type) return AUnit.Message_String is
       pragma Unreferenced (T);
    begin

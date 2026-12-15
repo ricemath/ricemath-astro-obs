@@ -1,6 +1,5 @@
---  Snell refraction. Angles and series coefficients are radians.
---  Inputs are checked in argument order. Invalid_Input names the first
---  nonfinite or out-of-range input. No_Value means a nonfinite result.
+--  Snell refraction, radians. Check inputs in order. Invalid_Input names
+--  the first bad input. No_Value means a nonfinite result.
 
 generic
    type Real is digits <>;
@@ -28,7 +27,7 @@ package Ricemath_Astro_Obs.Refraction with SPARK_Mode => Off is
    --  t (a + b t t), t = tan z, radians; z in [0, pi/2), a,b finite.
    function Refraction_Tan_Series (Apparent_Zenith, A, B : Real) return Result;
    --  asin(n v) - asin(v), v = sin(z) r/(r+1), stable, radians.
-   --  z in [0, pi/2], n >= 1, 0 < r <= Real'Last/4, dimensionless.
+   --  z in [0, pi/2], n >= 1, 0 < r <= Real'Last/4 (dimensionless).
    --  No_Value if the outgoing sine exceeds 1.
    function Refraction_Shell_From_Apparent
      (Apparent_Zenith, Index, Radius_Ratio : Real) return Result;
