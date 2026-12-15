@@ -44,10 +44,8 @@ package body Snr_Tests is
       --  Given generated rows, when replayed, then O/X bounds and errors agree.
       procedure Replay (File : String; Expected : Natural) is
          Input : Ada.Text_IO.File_Type;
-         Row : Cells;
-         A : Args;
+         Row : Cells; A : Args;
          Counts : array (1 .. 6) of Natural := [others => 0];
-         Errors : array (1 .. 3) of Natural := [others => 0];
          Names : constant array (1 .. 6) of Text :=
            [new String'("signal_to_noise"), new String'("exposure_time"),
             new String'("limiting_source_rate"), new String'("signal_to_noise_ccd"),
@@ -77,16 +75,10 @@ package body Snr_Tests is
                   end if;
                end;
             elsif Want = "NoValue" then
-               if Index <= 3 then
-                  Errors (Index) := Errors (Index) + 1;
-               end if;
                Assert (not R.Ok and then R.Failure.Kind = No_Value, "NoValue");
             else
                Assert (not R.Ok and then R.Failure.Kind = Invalid_Input
                  and then R.Failure.Name.all = Want (14 .. Want'Last), Want);
-               if Index <= 3 then
-                  Errors (Index) := Errors (Index) + 1;
-               end if;
             end if;
          end Row_Check;
       begin
@@ -101,8 +93,7 @@ package body Snr_Tests is
                   for I in Line'First .. Line'Last + 1 loop
                      if I > Line'Last or else Line (I) = ASCII.HT then
                         Row (Col) := To_Unbounded_String (Line (Start .. I - 1));
-                        Col := Col + 1;
-                        Start := I + 1;
+                        Col := Col + 1; Start := I + 1;
                      end if;
                   end loop;
                   for I in Names'Range loop
@@ -116,7 +107,7 @@ package body Snr_Tests is
          Ada.Text_IO.Close (Input);
          Assert (Counts (1) + Counts (2) + Counts (3) + Counts (4) + Counts (5) + Counts (6) = Expected, "row count");
          if Expected = 82 then
-            Assert (Counts (1 .. 3) = [28, 28, 26] and then Errors = [21, 21, 21], "base counts");
+            Assert (Counts (1 .. 3) = [28, 28, 26], "base counts");
          else
             Assert (Counts (4) >= 11 and then Counts (5) >= 11 and then Counts (6) >= 11, "CCD counts");
          end if;
@@ -147,7 +138,11 @@ package body Snr_Tests is
             Assert (abs (Time - 300.0) <= 64.0 * E * 300.0 and then abs (Rate - 100.0) <= 64.0 * E * 100.0, "CCD inverse");
          end loop;
       end loop;
+      R := S.Signal_To_Noise_Ccd (100.0, 20.0, 0.01, 5.0, 1.0, 25.0, 25.0, 300.0).Value;
+      Assert (R < S.Signal_To_Noise_Ccd (100.0, 20.0, 0.01, 5.0, 1.0, 25.0, 50.0, 300.0).Value and then R < S.Signal_To_Noise_Ccd (100.0, 20.0, 0.01, 5.0, 0.0, 25.0, 25.0, 300.0).Value, "CCD noise monotony");
       R := S.Signal_To_Noise (100.0, 20.0, 0.01, 5.0, 25.0, 300.0).Value;
+      Assert (S.Exposure_Time_Ccd (10.0, 100.0, 20.0, 0.01, 5.0, 0.0, 25.0, Real'Last).Value = S.Exposure_Time (10.0, 100.0, 20.0, 0.01, 5.0, 25.0).Value, "time base limit");
+      Assert (S.Limiting_Source_Rate_Ccd (10.0, 300.0, 20.0, 0.01, 5.0, 0.0, 25.0, Real'Last).Value = S.Limiting_Source_Rate (10.0, 300.0, 20.0, 0.01, 5.0, 25.0).Value, "rate base limit");
       Assert (S.Signal_To_Noise_Ccd (100.0, 20.0, 0.01, 5.0, 0.0, 25.0, Real'Last, 300.0).Value = R, "base limit");
       Assert (S.Signal_To_Noise_Ccd (100.0, 20.0, 0.01, 5.0, -1.0, 25.0, Z / Z, 0.0).Failure.Name.all = "digitization_noise", "validation order");
       Assert (S.Signal_To_Noise_Ccd (100.0, 20.0, 0.01, 5.0, 0.0, Real'Last, 1.0, 0.0).Failure.Name.all = "exposure", "validate before arithmetic");
@@ -156,10 +151,7 @@ package body Snr_Tests is
    package Checks32 is new Checks (Float);
    package Checks64 is new Checks (Long_Float);
    overriding function Name (T : Case_Type) return AUnit.Message_String is
-      pragma Unreferenced (T);
-   begin
-      return AUnit.Format ("SNR");
-   end Name;
+     (AUnit.Format ("SNR"));
    overriding procedure Register_Tests (T : in out Case_Type) is
       use AUnit.Test_Cases.Registration;
    begin

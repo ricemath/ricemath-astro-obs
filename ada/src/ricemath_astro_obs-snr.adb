@@ -23,6 +23,7 @@ is
    Sky_Pixels_Id    : aliased constant String := "sky_pixels";
    type Args is array (Positive range <>) of Real;
    type Method is (Signal, Exposure, Limiting);
+   type Labels is array (Positive range <>) of Text;
    function Finite (V : Real) return Boolean
    is (V = V and then abs V <= Real'Last);
    function Value_Of (V : Real) return Result
@@ -62,17 +63,16 @@ is
            * (A (1) + Hypot (A (1), 2.0 * Math.Sqrt (N)))
            / (2.0 * A (2)));
    end Compute;
+   function Fail (Name, Reason : Text) return Result
+   is (Ok => False, Failure => Invalid (Name, Reason));
    function Solve (M : Method; A : Args) return Result is
       Ccd   : constant Boolean := A'Length = 8;
-      Names : array (1 .. 8) of Text :=
-        [Ratio_Id'Access,
-         Source_Id'Access,
-         Sky_Id'Access,
-         Dark_Id'Access,
-         Read_Id'Access,
-         Pixels_Id'Access,
-         Sky_Pixels_Id'Access,
-         Time_Id'Access];
+      Names : Labels :=
+        [Ratio_Id'Access, Source_Id'Access, Sky_Id'Access, Dark_Id'Access]
+        & [Read_Id'Access,
+           Pixels_Id'Access,
+           Sky_Pixels_Id'Access,
+           Time_Id'Access];
       Base  : Args (1 .. 6) := A (1 .. 6);
       N, R  : Result;
       Ri    : constant Positive := (if M = Signal then 4 else 5);
@@ -80,12 +80,8 @@ is
    begin
       if M = Signal then
          Names (1 .. 6) :=
-           [Source_Id'Access,
-            Sky_Id'Access,
-            Dark_Id'Access,
-            Read_Id'Access,
-            Pixels_Id'Access,
-            Time_Id'Access];
+           [Source_Id'Access, Sky_Id'Access, Dark_Id'Access]
+           & Labels'[Read_Id'Access, Pixels_Id'Access, Time_Id'Access];
       elsif M = Limiting then
          Names (2) := Time_Id'Access;
       end if;
@@ -109,17 +105,11 @@ is
             if Positive_Input
               and then not (Finite (A (I)) and then A (I) > 0.0)
             then
-               return
-                 (Ok      => False,
-                  Failure => Invalid (Names (I), Positive_Text'Access));
+               return Fail (Names (I), Positive_Text'Access);
             elsif not Finite (A (I)) then
-               return
-                 (Ok      => False,
-                  Failure => Invalid (Names (I), Finite_Text'Access));
+               return Fail (Names (I), Finite_Text'Access);
             elsif A (I) < 0.0 then
-               return
-                 (Ok      => False,
-                  Failure => Invalid (Names (I), Nonnegative_Text'Access));
+               return Fail (Names (I), Nonnegative_Text'Access);
             end if;
          end;
       end loop;
