@@ -4,9 +4,10 @@ with Ada.Text_IO;
 with AUnit.Assertions;
 with AUnit.Test_Cases;
 with Ricemath_Astro_Obs.Platescale;
+with Ricemath_Astro_Obs.Refraction;
 
---  Replay of the platescale fixture rows and direct tests. The refraction
---  functions are in a continuation row.
+--  Given generated fixtures, when replayed, then both precisions pass.
+--  Given the public API, when properties run, then inverses and errors agree.
 package body Platescale_Refraction_Tests is
    use AUnit.Assertions;
    use Ricemath_Astro_Obs;
@@ -14,6 +15,9 @@ package body Platescale_Refraction_Tests is
 
    package Plate32 is new Ricemath_Astro_Obs.Platescale (Float);
    package Plate64 is new Ricemath_Astro_Obs.Platescale (Long_Float);
+
+   package Ref32 is new Ricemath_Astro_Obs.Refraction (Float);
+   package Ref64 is new Ricemath_Astro_Obs.Refraction (Long_Float);
 
    type Case_Type is new AUnit.Test_Cases.Test_Case with null record;
 
@@ -47,6 +51,7 @@ package body Platescale_Refraction_Tests is
    generic
       type Real is digits <>;
       with package Plate is new Ricemath_Astro_Obs.Platescale (Real);
+      with package Ref is new Ricemath_Astro_Obs.Refraction (Real);
    function Replay (File : String; Rows : out Natural) return Natural;
 
    function Replay (File : String; Rows : out Natural) return Natural is
@@ -100,10 +105,16 @@ package body Platescale_Refraction_Tests is
          end if;
       end Check;
 
+      procedure Check_Ref (R : Ref.Result) is
+      begin
+         Check ((if R.Ok then (True, R.Value) else (False, R.Failure)));
+      end Check_Ref;
+
       procedure Run_Row is
          Fn : constant String := Cell ("function");
          A1 : constant Real := Arg ("a1");
          A2 : constant Real := Arg ("a2");
+         A3 : constant Real := Arg ("a3");
          use Plate;
       begin
          Rows := Rows + 1;
@@ -117,8 +128,20 @@ package body Platescale_Refraction_Tests is
             Check (Focal_Plane_Angle (A1, A2));
          elsif Fn = "focal_plane_offset" then
             Check (Focal_Plane_Offset (A1, A2));
-         else
+         elsif Fn = "diffraction_limit" then
             Check (Diffraction_Limit (A1, A2));
+         elsif Fn = "refraction_from_apparent" then
+            Check_Ref (Ref.Refraction_From_Apparent (A1, A2));
+         elsif Fn = "refraction_from_true" then
+            Check_Ref (Ref.Refraction_From_True (A1, A2));
+         elsif Fn = "differential_refraction" then
+            Check_Ref (Ref.Differential_Refraction (A1, A2, A3));
+         elsif Fn = "refraction_tan_series" then
+            Check_Ref (Ref.Refraction_Tan_Series (A1, A2, A3));
+         elsif Fn = "refraction_shell_from_apparent" then
+            Check_Ref (Ref.Refraction_Shell_From_Apparent (A1, A2, A3));
+         else
+            Check_Ref (Ref.Refraction_Shell_From_True (A1, A2, A3));
          end if;
       end Run_Row;
    begin
@@ -140,7 +163,10 @@ package body Platescale_Refraction_Tests is
            and then Cell ("function") in
              "plate_scale" | "angular_size" | "size_from_angle"
              | "focal_plane_angle" | "focal_plane_offset"
-             | "diffraction_limit"
+             | "diffraction_limit" | "refraction_from_apparent"
+             | "refraction_from_true" | "differential_refraction"
+             | "refraction_tan_series" | "refraction_shell_from_apparent"
+             | "refraction_shell_from_true"
          then
             Run_Row;
          end if;
@@ -154,8 +180,8 @@ package body Platescale_Refraction_Tests is
        then "../tests/fixtures/" & Name
        else "tests/fixtures/" & Name);
 
-   function Replay_32 is new Replay (Float, Plate32);
-   function Replay_64 is new Replay (Long_Float, Plate64);
+   function Replay_32 is new Replay (Float, Plate32, Ref32);
+   function Replay_64 is new Replay (Long_Float, Plate64, Ref64);
 
    procedure Test_Replay (T : in out AUnit.Test_Cases.Test_Case'Class) is
       pragma Unreferenced (T);
@@ -164,10 +190,22 @@ package body Platescale_Refraction_Tests is
       B32      : constant Natural :=
         Replay_32 (Fixture ("values_f32.tsv"), R32);
    begin
-      Assert (R64 > 0 and then R32 > 0, "missing fixture rows");
+      Assert (R64 = 691 and then R32 = 685, "missing fixture rows");
       Assert (B64 = 0, "failed f64 rows:" & B64'Image);
       Assert (B32 = 0, "failed f32 rows:" & B32'Image);
    end Test_Replay;
+
+   procedure Test_Shell_Replay (T : in out AUnit.Test_Cases.Test_Case'Class) is
+      pragma Unreferenced (T);
+      R64, R32 : Natural;
+      B64 : constant Natural := Replay_64
+        (Fixture ("../../tests/data/shellrefraction.tsv"), R64);
+      B32 : constant Natural := Replay_32
+        (Fixture ("../../tests/data/shellrefraction_f32.tsv"), R32);
+   begin
+      Assert (R64 = 91 and then R32 = 91, "shell row counts");
+      Assert (B64 = 0 and then B32 = 0, "shell fixture failures");
+   end Test_Shell_Replay;
 
    --  Direct values and error order of the platescale functions.
    procedure Test_Platescale (T : in out AUnit.Test_Cases.Test_Case'Class) is
@@ -200,6 +238,7 @@ package body Platescale_Refraction_Tests is
       use AUnit.Test_Cases.Registration;
    begin
       Register_Routine (T, Test_Replay'Access, "Replay f64 and f32 rows");
+      Register_Routine (T, Test_Shell_Replay'Access, "Shell replay");
       Register_Routine (T, Test_Platescale'Access, "Platescale values");
    end Register_Tests;
 
