@@ -27,9 +27,9 @@ package Ricemath_Astro_Obs.Magnitude with SPARK_Mode => Off is
      (Magnitude_1 : Real; Magnitude_2 : Real) return Result;
    --  min(m1,m2) - g log10(e) ln(1+exp(-c |m1-m2|)), in magnitudes.
    function Distance_Modulus (Distance_Pc : Real) return Result;
-   --  5 log10(d)-5 mag, d in pc. errors as above.
+   --  5 log10(d)-5 mag, d in pc. Errors as above.
    function Distance_From_Modulus (Modulus : Real) return Result;
-   --  10 exp(c/2 mu) pc, mu in mag. errors as above.
+   --  10 exp(c/2 mu) pc, mu in mag. Errors as above.
    function Absolute_Magnitude
      (Magnitude : Real; Distance_Pc : Real) return Result;
    --  m - (5 log10(d) - 5). Magnitudes and parsecs in, magnitudes out.
@@ -46,7 +46,7 @@ package Ricemath_Astro_Obs.Magnitude with SPARK_Mode => Off is
      (Absolute : Real; Distance_Pc : Real) return Result;
    --  M + (5 log10(d) - 5). Magnitudes and parsecs in, magnitudes out.
    function Magnitude_Error_From_Snr (Snr : Real) return Result;
-   --  2.5 log10(e)/snr mag. unitless snr; errors as above.
+   --  2.5 log10(e)/snr mag. Unitless snr; errors as above.
    function Magnitude_Total (Magnitudes : Real_Array) return Result;
    --  lo - g log10(e) ln(1+s), s sums exp(-c (m-lo)), skipping one lo.
    --  Inputs and result are magnitudes in the same system.
