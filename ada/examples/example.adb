@@ -2,10 +2,7 @@ with Ada.Text_IO;
 with Doc_Example;
 
 procedure Example is
-   procedure Put (Line : String) is
-   begin
-      Ada.Text_IO.Put_Line (Line);
-   end Put;
+   procedure Run is new Doc_Example.Run (Ada.Text_IO.Put_Line);
 begin
-   Doc_Example.Run (Put'Access);
+   Run;
 end Example;

@@ -1,7 +1,8 @@
---  The example of docs/ada.md. Run writes each output line to Write.
+--  The example of docs/ada.md. Run calls Write for each output line.
 
 package Doc_Example is
-   type Writer is access procedure (Line : String);
+   generic
+      with procedure Write (Line : String);
 
-   procedure Run (Write : Writer);
+   procedure Run;
 end Doc_Example;

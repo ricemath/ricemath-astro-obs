@@ -21,7 +21,7 @@ package body Doc_Example is
       return Buffer;
    end Image;
 
-   procedure Run (Write : Writer) is
+   procedure Run is
       Pi_Half : constant Long_Float := 1.5707963267948966;
       Zenith  : constant Long_Float := 1.0;
       Air_Res : constant Air.Result := Air.Airmass_Plane_Parallel (Zenith);
