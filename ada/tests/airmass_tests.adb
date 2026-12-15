@@ -1,3 +1,4 @@
+with Ada.Directories;
 with Ada.Strings.Unbounded;
 with Ada.Text_IO;
 with AUnit.Assertions;
@@ -156,6 +157,12 @@ package body Airmass_Tests is
       return Failures;
    end Replay;
 
+   --  The gate runs in ada/; a run from the repository root also works.
+   function Fixture (Name : String) return String
+   is (if Ada.Directories.Exists ("../tests/fixtures/" & Name)
+       then "../tests/fixtures/" & Name
+       else "tests/fixtures/" & Name);
+
    function Replay_32 is new Replay (Float, F32);
    function Replay_64 is new Replay (Long_Float, F64);
 
@@ -163,7 +170,7 @@ package body Airmass_Tests is
       pragma Unreferenced (T);
       Rows : Natural;
       Bad  : constant Natural :=
-        Replay_64 ("../tests/fixtures/values.tsv", Rows);
+        Replay_64 (Fixture ("values.tsv"), Rows);
    begin
       Assert (Rows > 0, "no airmass rows in values.tsv");
       Assert (Bad = 0, "failed f64 airmass rows:" & Bad'Image);
@@ -173,7 +180,7 @@ package body Airmass_Tests is
       pragma Unreferenced (T);
       Rows : Natural;
       Bad  : constant Natural :=
-        Replay_32 ("../tests/fixtures/values_f32.tsv", Rows);
+        Replay_32 (Fixture ("values_f32.tsv"), Rows);
    begin
       Assert (Rows > 0, "no airmass rows in values_f32.tsv");
       Assert (Bad = 0, "failed f32 airmass rows:" & Bad'Image);
