@@ -83,7 +83,9 @@ package body Platescale_Refraction_Tests is
            Want'Length > Pre'Length
            and then Want (Want'First .. Want'First + Pre'Length - 1) = Pre;
          Bound : constant Long_Float :=
-           To_Long (Cell ("k")) * (Eps * To_Long (Cell ("scale")));
+           (if Want = "-" then
+              To_Long (Cell ("k")) * (Eps * To_Long (Cell ("scale")))
+            else 0.0);
          Good  : Boolean;
       begin
          if Want = "-" then
