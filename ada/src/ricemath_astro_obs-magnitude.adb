@@ -30,28 +30,24 @@ is
    Snr_Name                  : aliased constant String := "snr";
    Surface_Brightness_Name   : aliased constant String := "surface_brightness";
    Zero_Point_Name           : aliased constant String := "zero_point";
-
    function Is_Finite (V : Real) return Boolean
    is (V = V and then abs V <= Real'Last);
-
    function Fail (Name, Reason : Text) return Result
    is (Ok => False, Failure => Invalid (Name, Reason));
-
+   function Fail (Name : Text; Positive : Boolean) return Result
+   is (Fail
+         (Name,
+          (if Positive then Positive_Text'Access else Finite_Text'Access)));
    function Value_Of (V : Real) return Result
    is (if Is_Finite (V)
        then (Ok => True, Value => V)
        else (Ok => False, Failure => No_Value_Error (Not_Finite'Access)));
-
    function Log_One_Plus (X : Real) return Real is
       U : constant Real := 1.0 + X;
    begin
       --  Correct for the rounding in 1 + X. The limit at U = 1 is X.
-      if U = 1.0 then
-         return X;
-      end if;
-      return Fns.Log (U) * (X / (U - 1.0));
+      return (if U = 1.0 then X else Fns.Log (U) * (X / (U - 1.0)));
    end Log_One_Plus;
-
    type Operation is
      (Ratio_Op,
       Flux_Op,
@@ -89,21 +85,11 @@ is
         Op in Absolute_Op | Apparent_Op | Pixel_Op | Surface_Op;
    begin
       if not Is_Finite (A) or else (Positive_A and then A <= 0.0) then
-         return
-           Fail
-             (Name_A,
-              (if Positive_A
-               then Positive_Text'Access
-               else Finite_Text'Access));
+         return Fail (Name_A, Positive_A);
       elsif Name_B /= null
         and then (not Is_Finite (B) or else (Positive_B and then B <= 0.0))
       then
-         return
-           Fail
-             (Name_B,
-              (if Positive_B
-               then Positive_Text'Access
-               else Finite_Text'Access));
+         return Fail (Name_B, Positive_B);
       end if;
       return
         Value_Of

@@ -16,7 +16,7 @@ package Ricemath_Astro_Obs.Magnitude with SPARK_Mode => Off is
       end case;
    end record;
    function Magnitude_From_Flux_Ratio (Ratio : Real) return Result;
-   --  -2.5 log10(ratio), in magnitudes. Invalid_Input: ratio not finite or <= 0.
+   --  -2.5 log10(ratio), in magnitudes. Invalid_Input: ratio nonfinite or <= 0.
    function Flux_Ratio_From_Magnitude
      (Magnitude_Difference : Real) return Result;
    --  exp(-c dm), unitless. Invalid_Input: nonfinite magnitude_difference.
@@ -25,7 +25,7 @@ package Ricemath_Astro_Obs.Magnitude with SPARK_Mode => Off is
    --  min(m1,m2) - g log10(e) ln(1+exp(-c |m1-m2|)), in magnitudes.
    --  Invalid_Input: "magnitude_1", then "magnitude_2", must be finite.
    function Distance_Modulus (Distance_Pc : Real) return Result;
-   --  5 log10(d)-5 mag, d in pc. Invalid_Input: distance_pc not finite or <= 0.
+   --  5 log10(d)-5 mag, d in pc. Invalid_Input: distance_pc nonfinite or <= 0.
    function Distance_From_Modulus (Modulus : Real) return Result;
    --  10 exp(c/2 mu) pc, mu in mag. Invalid_Input: nonfinite modulus.
    function Absolute_Magnitude

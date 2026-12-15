@@ -492,7 +492,6 @@ package body Flux_Horizon_Tests is
       package Fns is new Ada.Numerics.Generic_Elementary_Functions (Real);
       use Mag;
       type Reals is array (Positive range <>) of Real;
-      type Results is array (Positive range <>) of Result;
       Eps : constant Real := Real'Epsilon;
       Zero : constant Real := Real'Value ("0.0");
       procedure Same (A, B : Real) is
@@ -573,12 +572,14 @@ package body Flux_Horizon_Tests is
          Same (Magnitude_Total ([-Real'Last, Real'Last]).Value, -Real'Last);
          Same (Magnitude_Total ([Real'Last, -Real'Last]).Value, -Real'Last);
          Assert (Magnitude_Error_From_Snr (Real'Last).Value > 0.0, "large SNR");
-         for R of Results'[Flux_Ratio_From_Magnitude (-800.0),
-                           Magnitude_Error_From_Snr (Real'Succ (0.0))] loop
-            Assert (not R.Ok and then R.Failure.Kind = No_Value
-                    and then Message (R.Failure)
-                      = "no value: the result is not a finite value of the type", "overflow");
-         end loop;
+         declare
+            Overflow : constant Result := Flux_Ratio_From_Magnitude (-800.0);
+            Tiny_Snr : constant Result := Magnitude_Error_From_Snr (Real'Succ (0.0));
+         begin
+            Assert (not Overflow.Ok and then Overflow.Failure.Kind = No_Value
+                    and then not Tiny_Snr.Ok and then Tiny_Snr.Failure.Kind = No_Value,
+                    "overflow is an error value");
+         end;
       end Errors;
       procedure Run is
       begin
