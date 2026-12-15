@@ -3,7 +3,6 @@
 --  Invalid_Input: arguments must be finite; ratio, distance_pc, pixel_area
 --  and snr must also be positive. Names are the lower-case argument names.
 --  Magnitude_Total also rejects an empty array. These rules apply below.
-
 generic
    type Real is digits <>;
 package Ricemath_Astro_Obs.Magnitude with SPARK_Mode => Off is
