@@ -67,6 +67,25 @@ fn readme_has_dated_release_notes_and_the_footer() {
 }
 
 #[test]
+fn readme_has_no_table_with_four_or_more_columns() {
+    // Given README.md, when its table rows are read, then none has four or more columns.
+    for line in README.lines().filter(|line| line.starts_with('|')) {
+        assert!(line.matches('|').count() <= 4, "wide table row: {line}");
+    }
+}
+
+#[test]
+fn readme_rust_lines_fit_the_narrow_column() {
+    // Given each Rust block of README.md, when its lines are measured, then none is over 72.
+    for block in README.split("\n```rust\n").skip(1) {
+        let body = block.split("\n```").next().unwrap_or_default();
+        for line in body.lines() {
+            assert!(line.chars().count() <= 72, "long line: {line}");
+        }
+    }
+}
+
+#[test]
 fn readme_has_no_text_about_repository_work() {
     // Given README.md, when it is searched, then no text about the repository work occurs.
     for text in [
