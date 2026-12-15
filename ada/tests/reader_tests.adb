@@ -3,6 +3,7 @@ with AUnit.Test_Cases;
 with Ada.Strings.Unbounded;
 with Fixture_Reader;
 with Fixture_Replay;
+with Ricemath_Astro_Obs;
 with Interfaces;
 with Ada.Unchecked_Conversion;
 with Ricemath_Astro_Obs_Libm;
@@ -169,6 +170,51 @@ package body Reader_Tests is
       Assert (Missing.Failures > 0, "missing function rejected");
    end Test_Routes;
 
+   procedure Test_Check (T : in out AUnit.Test_Cases.Test_Case'Class) is
+      pragma Unreferenced (T);
+      use Ada.Strings.Unbounded;
+      use Ricemath_Astro_Obs;
+      package Replay_64 is new Fixture_Replay (Long_Float);
+      R : constant Fixture_Reader.Read_Result :=
+        Fixture_Reader.Read ("../tests/fixtures/values.tsv");
+      Errors : Replay_64.Report;
+      Good, Bad : Replay_64.Report;
+      Error_Col : constant Natural := Fixture_Reader.Column (R.Data, "error");
+      Fn_Col : constant Natural := Fixture_Reader.Column (R.Data, "function");
+      Arg_Col : constant Natural := Fixture_Reader.Column (R.Data, "a1");
+      Got : Replay_64.Outcome;
+   begin
+      for Row of R.Data.Rows loop
+         declare
+            Expected : constant String := To_String (Row (Error_Col));
+         begin
+            if Expected = "NoValue" then
+               Got.Fault := (Kind => No_Value, No_Value_Reason => null);
+               Replay_64.Check (Row, R.Data, Got, Errors);
+            elsif Expected'Length > 13
+              and then Expected (1 .. 13) = "InvalidInput:"
+            then
+               Got.Fault :=
+                 (Kind => Invalid_Input, Reason => null,
+                  Name => new String'(Expected (14 .. Expected'Last)));
+               Replay_64.Check (Row, R.Data, Got, Errors);
+            elsif To_String (Row (Fn_Col)) = "airmass_plane_parallel"
+              and then Fixture_Reader.Number
+                (To_String (Row (Arg_Col))).Value = 0.0
+            then
+               Replay_64.Check (Row, R.Data, (1.0, (Kind => None)), Good);
+               Replay_64.Check (Row, R.Data, (2.0, (Kind => None)), Bad);
+            end if;
+         end;
+      end loop;
+      Assert (Errors.Rows > 0 and then Errors.Failures = 0,
+              "expected error kinds and argument names accepted");
+      Assert (Good.Rows > 0 and then Good.Failures = 0,
+              "exact airmass at zenith passes routes O and X");
+      Assert (Bad.Rows = Good.Rows and then Bad.Failures > 0,
+              "wrong airmass at zenith fails replay");
+   end Test_Check;
+
    overriding function Name (T : Case_Type) return AUnit.Message_String is
       pragma Unreferenced (T);
    begin
@@ -183,6 +229,8 @@ package body Reader_Tests is
         (T, Test_Numbers'Access, "Numbers, NaN, infinities, empty fields");
       AUnit.Test_Cases.Registration.Register_Routine
         (T, Test_Bad_Row'Access, "A bad row names its line");
+      AUnit.Test_Cases.Registration.Register_Routine
+        (T, Test_Check'Access, "Replay accepts exact results and error kinds");
       AUnit.Test_Cases.Registration.Register_Routine
         (T, Test_Routes'Access, "Replay rejects wrong results in both types");
       AUnit.Test_Cases.Registration.Register_Routine
