@@ -9,3 +9,4 @@ The full gate passed Rust tests in std and no_std modes, documentation, C smoke 
 The full project gate is still running; monitoring its checks for the final result before handoff.
 The gate stopped in the unrelated standalone Go archive check: tar rejected the stream from git archive. Checking the archive route before rerunning; Ada formatting and all 18 AUnit tests already pass.
 Confirmed the installed git shim corrupts binary archive output while /usr/bin/git archive is valid. Rerunning the unchanged gate with native Git for its read-only archive subcommand only.
+The unchanged full gate continues with the archive-tool workaround; waiting for its remaining checks and final exit status.
