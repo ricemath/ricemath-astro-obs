@@ -18,7 +18,7 @@ is
    Ratio_Name  : aliased constant String := "radius_ratio";
    Finite_Text : aliased constant String := "must be finite";
    Zenith_Text : aliased constant String := "must be finite and in [0, pi/2]";
-   Positive    : aliased constant String :=
+   Positive_Text : aliased constant String :=
      "must be finite and greater than 0";
    Quarter     : aliased constant String :=
      "must be at most a quarter of the largest value";
@@ -152,7 +152,7 @@ is
          return Fail (Zenith_Name'Access, Zenith_Text'Access);
       end if;
       if not (Is_Finite (Radius_Ratio) and then Radius_Ratio > 0.0) then
-         return Fail (Ratio_Name'Access, Positive'Access);
+         return Fail (Ratio_Name'Access, Positive_Text'Access);
       end if;
       if not (Radius_Ratio <= Real'Last / 4.0) then
          return Fail (Ratio_Name'Access, Quarter'Access);

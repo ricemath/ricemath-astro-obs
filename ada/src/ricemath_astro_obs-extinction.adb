@@ -16,7 +16,7 @@ is
    Not_Finite : aliased constant String :=
      "the result is not a finite value of the type";
    Finite_Text : aliased constant String := "must be finite";
-   Positive : aliased constant String := "must be finite and greater than 0";
+   Positive_Text : aliased constant String := "must be finite and greater than 0";
    At_Least_0 : aliased constant String := "must be at least 0";
    Same_Length : aliased constant String :=
      "must have the same length as airmass";
@@ -188,10 +188,10 @@ is
          return Bad (Tau_Ref_Name'Access, At_Least_0'Access);
       end if;
       if Not_Ok_Positive (Wavelength) then
-         return Bad (Wave_Name'Access, Positive'Access);
+         return Bad (Wave_Name'Access, Positive_Text'Access);
       end if;
       if Not_Ok_Positive (Wavelength_Ref) then
-         return Bad (Wave_Ref_Name'Access, Positive'Access);
+         return Bad (Wave_Ref_Name'Access, Positive_Text'Access);
       end if;
       if Not_Ok_Finite (Exponent) then
          return Bad (Exponent_Name'Access, Finite_Text'Access);
@@ -206,16 +206,16 @@ is
      (Tau_1, Wavelength_1, Tau_2, Wavelength_2 : Real) return Result is
    begin
       if Not_Ok_Positive (Tau_1) then
-         return Bad (Tau_1_Name'Access, Positive'Access);
+         return Bad (Tau_1_Name'Access, Positive_Text'Access);
       end if;
       if Not_Ok_Positive (Wavelength_1) then
-         return Bad (Wave_1_Name'Access, Positive'Access);
+         return Bad (Wave_1_Name'Access, Positive_Text'Access);
       end if;
       if Not_Ok_Positive (Tau_2) then
-         return Bad (Tau_2_Name'Access, Positive'Access);
+         return Bad (Tau_2_Name'Access, Positive_Text'Access);
       end if;
       if Not_Ok_Positive (Wavelength_2) then
-         return Bad (Wave_2_Name'Access, Positive'Access);
+         return Bad (Wave_2_Name'Access, Positive_Text'Access);
       end if;
       return
         Value_Of
@@ -232,16 +232,16 @@ is
          return Bad (Tau_Ref_Name'Access, At_Least_0'Access);
       end if;
       if Not_Ok_Positive (Wavelength) then
-         return Bad (Wave_Name'Access, Positive'Access);
+         return Bad (Wave_Name'Access, Positive_Text'Access);
       end if;
       if Not_Ok_Positive (Wavelength_Ref) then
-         return Bad (Wave_Ref_Name'Access, Positive'Access);
+         return Bad (Wave_Ref_Name'Access, Positive_Text'Access);
       end if;
       if Not_Ok_Closed (Pressure) then
          return Bad (Pressure_Name'Access, At_Least_0'Access);
       end if;
       if Not_Ok_Positive (Pressure_Ref) then
-         return Bad (Pressure_Ref_Name'Access, Positive'Access);
+         return Bad (Pressure_Ref_Name'Access, Positive_Text'Access);
       end if;
       R := Wavelength_Ref / Wavelength;
       return
