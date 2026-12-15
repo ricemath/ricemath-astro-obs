@@ -1,6 +1,7 @@
 with AUnit.Assertions;
 with AUnit.Test_Cases;
 with Ada.Strings.Unbounded;
+with Ada.Strings.Fixed;
 with Fixture_Reader;
 with Fixture_Replay;
 with Ricemath_Astro_Obs;
@@ -57,6 +58,9 @@ package body Reader_Tests is
    begin
       Assert (not R.Ok, "bad row is an error");
       Assert (R.Line = 3, "the error names line 3");
+      Assert (Ada.Strings.Fixed.Index
+                (Ada.Strings.Unbounded.To_String (R.Message), "line 3") > 0,
+              "the diagnostic contains the line number");
    end Test_Bad_Row;
 
    procedure Test_Libm (T : in out AUnit.Test_Cases.Test_Case'Class) is

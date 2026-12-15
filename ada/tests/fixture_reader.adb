@@ -51,7 +51,7 @@ package body Fixture_Reader is
                   Ada.Text_IO.Close (File);
                   return (Ok => False, Line => Number,
                           Message => To_Unbounded_String
-                            ("bad row: wrong field count"));
+                            ("fixture line" & Number'Image & ": wrong field count"));
                end if;
                Result.Data.Rows.Append (Fields);
             end if;
