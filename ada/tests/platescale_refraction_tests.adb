@@ -196,19 +196,10 @@ package body Platescale_Refraction_Tests is
       Assert (R64 = 571 and then R32 = 565, "missing fixture rows");
       Assert (B64 = 0, "failed f64 rows:" & B64'Image);
       Assert (B32 = 0, "failed f32 rows:" & B32'Image);
+      Assert (Replay_64 (Fixture ("../../tests/data/shellrefraction.tsv"), R64) = 0 and then R64 = 91, "shell f64 replay");
+      Assert (Replay_32 (Fixture ("../../tests/data/shellrefraction_f32.tsv"), R32) = 0 and then R32 = 91, "shell f32 replay");
    end Test_Replay;
 
-   procedure Test_Shell_Replay (T : in out AUnit.Test_Cases.Test_Case'Class) is
-      pragma Unreferenced (T);
-      R64, R32 : Natural;
-      B64 : constant Natural := Replay_64
-        (Fixture ("../../tests/data/shellrefraction.tsv"), R64);
-      B32 : constant Natural := Replay_32
-        (Fixture ("../../tests/data/shellrefraction_f32.tsv"), R32);
-   begin
-      Assert (R64 = 91 and then R32 = 91, "shell row counts");
-      Assert (B64 = 0 and then B32 = 0, "shell fixture failures");
-   end Test_Shell_Replay;
    --  Direct values and error order of the platescale functions.
    procedure Test_Platescale (T : in out AUnit.Test_Cases.Test_Case'Class) is
       pragma Unreferenced (T);
@@ -314,7 +305,6 @@ package body Platescale_Refraction_Tests is
    begin
       Register_Routine (T, Test_Properties'Access, "Rust properties f32/f64");
       Register_Routine (T, Test_Replay'Access, "Replay f64 and f32 rows");
-      Register_Routine (T, Test_Shell_Replay'Access, "Shell replay");
       Register_Routine (T, Test_Platescale'Access, "Platescale values");
    end Register_Tests;
 
