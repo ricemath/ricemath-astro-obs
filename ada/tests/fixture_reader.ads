@@ -2,7 +2,10 @@ with Ada.Strings.Unbounded;
 with Ada.Containers.Vectors;
 
 --  Test code: the reader of the .tsv files of tests/fixtures/.
-package Fixture_Reader is
+package Fixture_Reader
+  with SPARK_Mode => Off
+  --  Numeric parsing and replay comparisons use float arithmetic.
+is
    use Ada.Strings.Unbounded;
 
    package Field_Vectors is new Ada.Containers.Vectors

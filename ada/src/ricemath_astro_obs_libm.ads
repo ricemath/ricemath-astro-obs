@@ -1,6 +1,5 @@
---  Ports of the libm functions of the Rust crate libm 0.2.16.
---  The Ada run time gives other bits for some of them.
---  Licence: libm (MIT). A port keeps the algorithm and the constants.
+--  Initial absolute-value and square-root helpers.
+--  Sqrt uses the Ada run time. The full libm ports are not present.
 
 package Ricemath_Astro_Obs_Libm
   with
@@ -13,6 +12,6 @@ is
 
    function Sqrt (X : Float) return Float;
    function Sqrt (X : Long_Float) return Long_Float;
-   --  The square root, correctly rounded as in libm.
+   --  The square root from the Ada run time.
    --  A NaN, or a value below -0.0, gives a NaN.
 end Ricemath_Astro_Obs_Libm;
