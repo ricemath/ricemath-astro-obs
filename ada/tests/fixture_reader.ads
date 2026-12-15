@@ -1,8 +1,7 @@
 with Ada.Strings.Unbounded;
 with Ada.Containers.Vectors;
-package Fixture_Reader
-  with SPARK_Mode => Off
-is
+--  Numeric parsing uses float arithmetic.
+package Fixture_Reader with SPARK_Mode => Off is
    use Ada.Strings.Unbounded;
    package Field_Vectors is new Ada.Containers.Vectors
      (Positive, Unbounded_String);
@@ -14,8 +13,7 @@ is
    end record;
    type Read_Result (Ok : Boolean := True) is record
       case Ok is
-         when True =>
-            Data : Table;
+         when True => Data : Table;
          when False =>
             Line    : Positive := 1;
             Message : Unbounded_String;

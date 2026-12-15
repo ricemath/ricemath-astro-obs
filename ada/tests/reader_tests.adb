@@ -19,12 +19,8 @@ package body Reader_Tests is
         (Interfaces.Unsigned_64, Long_Float);
       Bad : constant Read_Result := Read ("tests/data/bad_rows.tsv");
       Nan : constant Long_Float := Number ("nan").Value;
-      function Count (File : String) return Natural is
-         R : constant Read_Result := Read ("../tests/fixtures/" & File);
-      begin
-         Assert (R.Ok, "fixture read");
-         return Natural (R.Data.Rows.Length);
-      end Count;
+      function Count (File : String) return Natural
+      is (Natural (Read ("../tests/fixtures/" & File).Data.Rows.Length));
    begin
       Assert (Count ("values.tsv") = 1821, "Go f64 row count");
       Assert (Count ("values_f32.tsv") = 1812, "Go f32 row count");
@@ -48,15 +44,14 @@ package body Reader_Tests is
    procedure Test_Check;
    procedure Test_Check is
       use Ricemath_Astro_Obs;
-      package Replay_64 is new Fixture_Replay (Real);
+      package Engine is new Fixture_Replay (Real);
       R : constant Fixture_Reader.Read_Result :=
         Fixture_Reader.Read ("../tests/fixtures/" & File);
-      Errors : Replay_64.Report;
-      Good, Bad : Replay_64.Report;
+      Errors, Good, Bad : Engine.Report;
       Error_Col : constant Natural := Fixture_Reader.Column (R.Data, "error");
       Fn_Col : constant Natural := Fixture_Reader.Column (R.Data, "function");
       Arg_Col : constant Natural := Fixture_Reader.Column (R.Data, "a1");
-      Got : Replay_64.Outcome;
+      Got : Engine.Outcome;
    begin
       for Row of R.Data.Rows loop
          declare
@@ -64,20 +59,20 @@ package body Reader_Tests is
          begin
             if Expected = "NoValue" then
                Got.Fault := (Kind => No_Value, No_Value_Reason => null);
-               Replay_64.Check (Row, R.Data, Got, Errors);
+               Engine.Check (Row, R.Data, Got, Errors);
             elsif Expected'Length > 13
               and then Expected (1 .. 13) = "InvalidInput:"
             then
                Got.Fault :=
                  (Kind => Invalid_Input, Reason => null,
                   Name => new String'(Expected (14 .. Expected'Last)));
-               Replay_64.Check (Row, R.Data, Got, Errors);
+               Engine.Check (Row, R.Data, Got, Errors);
             elsif To_String (Row (Fn_Col)) = "airmass_plane_parallel"
               and then Fixture_Reader.Number
                 (To_String (Row (Arg_Col))).Value = 0.0
             then
-               Replay_64.Check (Row, R.Data, (1.0, (Kind => None)), Good);
-               Replay_64.Check (Row, R.Data, (2.0, (Kind => None)), Bad);
+               Engine.Check (Row, R.Data, (1.0, (Kind => None)), Good);
+               Engine.Check (Row, R.Data, (2.0, (Kind => None)), Bad);
             end if;
          end;
       end loop;

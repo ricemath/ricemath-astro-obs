@@ -3,9 +3,8 @@ with Fixture_Reader;
 with Ricemath_Astro_Obs;
 generic
    type Real is digits <>;
-package Fixture_Replay
-  with SPARK_Mode => Off
-is
+--  Replay checks use float arithmetic.
+package Fixture_Replay with SPARK_Mode => Off is
    type Arguments is array (Positive range <>) of Real;
    type Outcome is record
       Value : Real := 0.0;

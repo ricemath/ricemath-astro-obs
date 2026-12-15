@@ -86,9 +86,8 @@ package body Fixture_Replay is
          declare
             Name : constant String := "a" & Character'Val
               (Character'Pos ('0') + I);
-            Text : constant String := Cell (Row, Table, Name);
          begin
-            if Text /= "-" then
+            if Cell (Row, Table, Name) /= "-" then
                Count := Count + 1;
                Args (Count) := Real (Numeric (Row, Table, Name));
             end if;
