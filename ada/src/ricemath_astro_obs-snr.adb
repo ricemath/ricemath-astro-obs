@@ -12,38 +12,19 @@ is
    Result_Text      : aliased constant String :=
      "the result is not a finite value of the type";
    Variance_Text    : aliased constant String := "the variance is zero";
-   Source_Name      : aliased constant String := "source_rate";
-   Sky_Name         : aliased constant String := "sky_rate";
-   Dark_Name        : aliased constant String := "dark_rate";
-   Read_Name        : aliased constant String := "read_noise";
-   Pixels_Name      : aliased constant String := "pixels";
-   Exposure_Name    : aliased constant String := "exposure";
-   Snr_Name         : aliased constant String := "snr";
-   Digit_Name       : aliased constant String := "digitization_noise";
-   Sky_Pixels_Name  : aliased constant String := "sky_pixels";
-   type Input is record
-      V        : Real;
-      Name     : Text;
-      Positive : Boolean := False;
-   end record;
-   type Inputs is array (Positive range <>) of Input;
+   Source_Id        : aliased constant String := "source_rate";
+   Sky_Id           : aliased constant String := "sky_rate";
+   Dark_Id          : aliased constant String := "dark_rate";
+   Read_Id          : aliased constant String := "read_noise";
+   Pixels_Id        : aliased constant String := "pixels";
+   Time_Id          : aliased constant String := "exposure";
+   Ratio_Id         : aliased constant String := "snr";
+   Digit_Id         : aliased constant String := "digitization_noise";
+   Sky_Pixels_Id    : aliased constant String := "sky_pixels";
    type Args is array (Positive range <>) of Real;
    type Method is (Signal, Exposure, Limiting);
    function Finite (V : Real) return Boolean
    is (V = V and then abs V <= Real'Last);
-   function Checked (A : Inputs) return Error is
-   begin
-      for X of A loop
-         if X.Positive and then not (Finite (X.V) and then X.V > 0.0) then
-            return Invalid (X.Name, Positive_Text'Access);
-         elsif not Finite (X.V) then
-            return Invalid (X.Name, Finite_Text'Access);
-         elsif X.V < 0.0 then
-            return Invalid (X.Name, Nonnegative_Text'Access);
-         end if;
-      end loop;
-      return (Kind => None);
-   end Checked;
    function Value_Of (V : Real) return Result
    is (if Finite (V)
        then (Ok => True, Value => V)
@@ -82,57 +63,66 @@ is
            / (2.0 * A (2)));
    end Compute;
    function Solve (M : Method; A : Args) return Result is
-      Ccd    : constant Boolean := A'Length = 8;
-      Names  : array (1 .. 8) of Text :=
-        [Snr_Name'Access,
-         Source_Name'Access,
-         Sky_Name'Access,
-         Dark_Name'Access,
-         Read_Name'Access,
-         Pixels_Name'Access,
-         Sky_Pixels_Name'Access,
-         Exposure_Name'Access];
-      Checks : Inputs (A'Range);
-      Base   : Args (1 .. 6) := A (1 .. 6);
-      E      : Error;
-      N, R   : Result;
-      Ri     : constant Positive := (if M = Signal then 4 else 5);
-      Ni     : constant Positive := (if M = Signal then 5 else 6);
+      Ccd   : constant Boolean := A'Length = 8;
+      Names : array (1 .. 8) of Text :=
+        [Ratio_Id'Access,
+         Source_Id'Access,
+         Sky_Id'Access,
+         Dark_Id'Access,
+         Read_Id'Access,
+         Pixels_Id'Access,
+         Sky_Pixels_Id'Access,
+         Time_Id'Access];
+      Base  : Args (1 .. 6) := A (1 .. 6);
+      N, R  : Result;
+      Ri    : constant Positive := (if M = Signal then 4 else 5);
+      Ni    : constant Positive := (if M = Signal then 5 else 6);
    begin
       if M = Signal then
          Names (1 .. 6) :=
-           [Source_Name'Access,
-            Sky_Name'Access,
-            Dark_Name'Access,
-            Read_Name'Access,
-            Pixels_Name'Access,
-            Exposure_Name'Access];
+           [Source_Id'Access,
+            Sky_Id'Access,
+            Dark_Id'Access,
+            Read_Id'Access,
+            Pixels_Id'Access,
+            Time_Id'Access];
       elsif M = Limiting then
-         Names (2) := Exposure_Name'Access;
+         Names (2) := Time_Id'Access;
       end if;
       if Ccd then
          Names (Ri + 1 .. 8) :=
            (if M = Signal
             then
-              [Digit_Name'Access,
-               Pixels_Name'Access,
-               Sky_Pixels_Name'Access,
-               Exposure_Name'Access]
-            else
-              [Digit_Name'Access, Pixels_Name'Access, Sky_Pixels_Name'Access]);
+              [Digit_Id'Access,
+               Pixels_Id'Access,
+               Sky_Pixels_Id'Access,
+               Time_Id'Access]
+            else [Digit_Id'Access, Pixels_Id'Access, Sky_Pixels_Id'Access]);
       end if;
       for I in A'Range loop
-         Checks (I) :=
-           (A (I),
-            Names (I),
-            (if M = Signal
-             then I >= (if Ccd then 6 else 5)
-             else I <= 2 or else I >= (if Ccd then 7 else 6)));
+         declare
+            Positive_Input : constant Boolean :=
+              (if M = Signal
+               then I >= (if Ccd then 6 else 5)
+               else I <= 2 or else I >= (if Ccd then 7 else 6));
+         begin
+            if Positive_Input
+              and then not (Finite (A (I)) and then A (I) > 0.0)
+            then
+               return
+                 (Ok      => False,
+                  Failure => Invalid (Names (I), Positive_Text'Access));
+            elsif not Finite (A (I)) then
+               return
+                 (Ok      => False,
+                  Failure => Invalid (Names (I), Finite_Text'Access));
+            elsif A (I) < 0.0 then
+               return
+                 (Ok      => False,
+                  Failure => Invalid (Names (I), Nonnegative_Text'Access));
+            end if;
+         end;
       end loop;
-      E := Checked (Checks);
-      if E.Kind /= None then
-         return (Ok => False, Failure => E);
-      end if;
       if Ccd then
          N := Value_Of (A (Ni + 1) * (1.0 + A (Ni + 1) / A (Ni + 2)));
          if not N.Ok then
@@ -157,24 +147,12 @@ is
          (Signal,
           [Source_Rate, Sky_Rate, Dark_Rate, Read_Noise, Pixels, Exposure]));
    function Signal_To_Noise_Ccd
-     (Source_Rate,
-      Sky_Rate,
-      Dark_Rate,
-      Read_Noise,
-      Digitization_Noise,
-      Pixels,
-      Sky_Pixels,
-      Exposure : Real) return Result
+     (Source_Rate, Sky_Rate, Dark_Rate, Read_Noise     : Real;
+      Digitization_Noise, Pixels, Sky_Pixels, Exposure : Real) return Result
    is (Solve
          (Signal,
-          [Source_Rate,
-           Sky_Rate,
-           Dark_Rate,
-           Read_Noise,
-           Digitization_Noise,
-           Pixels,
-           Sky_Pixels,
-           Exposure]));
+          [Source_Rate, Sky_Rate, Dark_Rate, Read_Noise]
+          & [Digitization_Noise, Pixels, Sky_Pixels, Exposure]));
    function Exposure_Time
      (Snr, Source_Rate, Sky_Rate, Dark_Rate, Read_Noise, Pixels : Real)
       return Result
@@ -182,46 +160,22 @@ is
          (Exposure,
           [Snr, Source_Rate, Sky_Rate, Dark_Rate, Read_Noise, Pixels]));
    function Exposure_Time_Ccd
-     (Snr,
-      Source_Rate,
-      Sky_Rate,
-      Dark_Rate,
-      Read_Noise,
-      Digitization_Noise,
-      Pixels,
-      Sky_Pixels : Real) return Result
+     (Snr, Source_Rate, Sky_Rate, Dark_Rate              : Real;
+      Read_Noise, Digitization_Noise, Pixels, Sky_Pixels : Real) return Result
    is (Solve
          (Exposure,
-          [Snr,
-           Source_Rate,
-           Sky_Rate,
-           Dark_Rate,
-           Read_Noise,
-           Digitization_Noise,
-           Pixels,
-           Sky_Pixels]));
+          [Snr, Source_Rate, Sky_Rate, Dark_Rate]
+          & [Read_Noise, Digitization_Noise, Pixels, Sky_Pixels]));
    function Limiting_Source_Rate
      (Snr, Exposure, Sky_Rate, Dark_Rate, Read_Noise, Pixels : Real)
       return Result
    is (Solve
          (Limiting, [Snr, Exposure, Sky_Rate, Dark_Rate, Read_Noise, Pixels]));
    function Limiting_Source_Rate_Ccd
-     (Snr,
-      Exposure,
-      Sky_Rate,
-      Dark_Rate,
-      Read_Noise,
-      Digitization_Noise,
-      Pixels,
-      Sky_Pixels : Real) return Result
+     (Snr, Exposure, Sky_Rate, Dark_Rate                 : Real;
+      Read_Noise, Digitization_Noise, Pixels, Sky_Pixels : Real) return Result
    is (Solve
          (Limiting,
-          [Snr,
-           Exposure,
-           Sky_Rate,
-           Dark_Rate,
-           Read_Noise,
-           Digitization_Noise,
-           Pixels,
-           Sky_Pixels]));
+          [Snr, Exposure, Sky_Rate, Dark_Rate]
+          & [Read_Noise, Digitization_Noise, Pixels, Sky_Pixels]));
 end Ricemath_Astro_Obs.Snr;
