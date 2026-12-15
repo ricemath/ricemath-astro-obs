@@ -12,16 +12,17 @@ package body Magnitude_Tests is
    use AUnit.Assertions;
    use Ricemath_Astro_Obs;
    use Ada.Strings.Unbounded;
+   function Bits is new Ada.Unchecked_Conversion
+     (Long_Float, Interfaces.Unsigned_64);
+   use type Interfaces.Unsigned_64;
 
    package Mag32 is new Ricemath_Astro_Obs.Magnitude (Float);
    package Mag64 is new Ricemath_Astro_Obs.Magnitude (Long_Float);
 
    type Case_Type is new AUnit.Test_Cases.Test_Case with null record;
 
-   overriding
-   function Name (T : Case_Type) return AUnit.Message_String;
-   overriding
-   procedure Register_Tests (T : in out Case_Type);
+   overriding function Name (T : Case_Type) return AUnit.Message_String;
+   overriding procedure Register_Tests (T : in out Case_Type);
 
    Max_Cols : constant := 16;
    type Cells is array (1 .. Max_Cols) of Unbounded_String;
@@ -138,39 +139,17 @@ package body Magnitude_Tests is
             end;
          end loop;
          case Index is
-            when 1      =>
-               R := Mag.Magnitude_From_Flux_Ratio (Args (1));
-
-            when 2      =>
-               R := Mag.Flux_Ratio_From_Magnitude (Args (1));
-
-            when 3      =>
-               R := Mag.Magnitude_Sum (Args (1), Args (2));
-
-            when 4      =>
-               R := Mag.Distance_Modulus (Args (1));
-
-            when 5      =>
-               R := Mag.Distance_From_Modulus (Args (1));
-
-            when 6      =>
-               R := Mag.Absolute_Magnitude (Args (1), Args (2));
-
-            when 7      =>
-               R := Mag.Magnitude_Per_Pixel (Args (1), Args (2));
-
-            when 8      =>
-               R := Mag.Count_Rate (Args (1), Args (2));
-
-            when 9      =>
-               R := Mag.Magnitude_Total (Args (1 .. N));
-
-            when 10     =>
-               R := Mag.Surface_Brightness (Args (1), Args (2));
-
-            when 11     =>
-               R := Mag.Apparent_Magnitude (Args (1), Args (2));
-
+            when 1 => R := Mag.Magnitude_From_Flux_Ratio (Args (1));
+            when 2 => R := Mag.Flux_Ratio_From_Magnitude (Args (1));
+            when 3 => R := Mag.Magnitude_Sum (Args (1), Args (2));
+            when 4 => R := Mag.Distance_Modulus (Args (1));
+            when 5 => R := Mag.Distance_From_Modulus (Args (1));
+            when 6 => R := Mag.Absolute_Magnitude (Args (1), Args (2));
+            when 7 => R := Mag.Magnitude_Per_Pixel (Args (1), Args (2));
+            when 8 => R := Mag.Count_Rate (Args (1), Args (2));
+            when 9 => R := Mag.Magnitude_Total (Args (1 .. N));
+            when 10 => R := Mag.Surface_Brightness (Args (1), Args (2));
+            when 11 => R := Mag.Apparent_Magnitude (Args (1), Args (2));
             when others =>
                R := Mag.Magnitude_Error_From_Snr (Args (1));
          end case;
@@ -215,7 +194,10 @@ package body Magnitude_Tests is
               (Names (Index).all
                & ": unexpected error "
                & Message (R.Failure));
-         elsif not (abs (R.Value - O) <= Bound) then
+         elsif (To_Long (Cell ("scale")) = 0.0
+                and then Bits (R.Value) /= Bits (O))
+           or else not (abs (R.Value - O) <= Bound)
+         then
             Fail (Names (Index).all & ": route O: got" & R.Value'Image);
          elsif Cell ("x") /= "-"
            and then not (abs (R.Value - To_Long (Cell ("x")))
@@ -284,32 +266,12 @@ package body Magnitude_Tests is
       package Ext32 is new Replay (Float, Mag32, Data ("magsum_f32.tsv"), T32);
       B64      : constant Natural := Main64.Run + Ext64.Run;
       B32      : constant Natural := Main32.Run + Ext32.Run;
-      Want64   : constant Counts :=
-        [(14, 4),
-         (16, 4),
-         (17, 6),
-         (13, 4),
-         (13, 4),
-         (13, 7),
-         (12, 7),
-         (13, 6),
-         (11, 5),
-         (14, 8),
-         (14, 8),
-         (11, 5)];
-      Want32   : constant Counts :=
-        [(14, 5),
-         (14, 5),
-         (17, 6),
-         (13, 4),
-         (13, 5),
-         (13, 7),
-         (12, 7),
-         (13, 7),
-         (11, 5),
-         (14, 8),
-         (14, 8),
-         (11, 5)];
+      Want64 : constant Counts :=
+        [(14, 4), (16, 4), (17, 6), (13, 4), (13, 4), (13, 7),
+         (12, 7), (13, 6), (11, 5), (14, 8), (14, 8), (11, 5)];
+      Want32 : constant Counts :=
+        [(14, 5), (14, 5), (17, 6), (13, 4), (13, 5), (13, 7),
+         (12, 7), (13, 7), (11, 5), (14, 8), (14, 8), (11, 5)];
    begin
       Assert (T64 = Want64 and then T32 = Want32, "Rust replay counts");
       Assert (B64 = 0 and then B32 = 0, "fixture values and error names");
@@ -328,9 +290,6 @@ package body Magnitude_Tests is
       Eps : constant Real := Real'Epsilon;
       type Reals is array (Positive range <>) of Real;
       type Results is array (Positive range <>) of Result;
-      function Bits is new
-        Ada.Unchecked_Conversion (Long_Float, Interfaces.Unsigned_64);
-      use type Interfaces.Unsigned_64;
 
       procedure Same (A, B : Real) is
       begin
@@ -514,15 +473,13 @@ package body Magnitude_Tests is
       Props64.Run;
    end Test_Properties;
 
-   overriding
-   function Name (T : Case_Type) return AUnit.Message_String is
+   overriding function Name (T : Case_Type) return AUnit.Message_String is
       pragma Unreferenced (T);
    begin
       return AUnit.Format ("Magnitude");
    end Name;
 
-   overriding
-   procedure Register_Tests (T : in out Case_Type) is
+   overriding procedure Register_Tests (T : in out Case_Type) is
    begin
       AUnit.Test_Cases.Registration.Register_Routine
         (T,
