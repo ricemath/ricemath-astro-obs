@@ -15,6 +15,10 @@ package body Platescale_Tests is
    overriding function Name (T : Case_Type) return AUnit.Message_String;
    overriding procedure Register_Tests (T : in out Case_Type);
 
+   type Reals is array (Positive range <>) of Long_Float;
+   Zero : constant Long_Float := Long_Float'Value ("0.0");
+   Nan : constant Long_Float := Zero / Zero;
+   Inf : constant Long_Float := 1.0 / Zero;
    --  Direct values and error order of the platescale functions.
    procedure Test_Platescale (T : in out AUnit.Test_Cases.Test_Case'Class) is
       pragma Unreferenced (T);
@@ -34,6 +38,28 @@ package body Platescale_Tests is
               "sine above 1 has no value");
       Assert (not Off.Ok and then Off.Failure.Name.all = "angle",
               "angle at pi/2 is invalid");
+      for Angle of Reals'[-1.5707963267948966, 1.5707963267948966] loop
+         Assert (not Focal_Plane_Offset (Angle, 1.0).Ok,
+                 "both right angles are excluded");
+      end loop;
+      Assert (Size_From_Angle (Nan, 0.0).Failure.Name.all = "angle"
+              and then Focal_Plane_Angle (Inf, 0.0).Failure.Name.all = "offset"
+              and then Focal_Plane_Offset (Nan, 0.0).Failure.Name.all = "angle"
+              and then Diffraction_Limit (0.0, 0.0).Failure.Name.all = "wavelength",
+              "first argument errors precede second argument errors");
+      declare
+         C64 : constant Long_Float := 1.2196698912665045;
+         Expected : constant Long_Float := C64 * 5.5e-7 / 8.2;
+      begin
+         Assert (abs (Diffraction_Limit (5.5e-7, 8.2).Value - Expected)
+                 <= 1.0e-12 * Expected, "diffraction small angle");
+         Assert (not Diffraction_Limit (0.21, 0.1).Ok, "no ring");
+      end;
+      Assert (abs (Angular_Size (1.0e-6, 1.0).Value - 1.0e-6)
+              <= 1.0e-18, "Rust small angle");
+      for Focal of Reals'[1.0, 2000.0] loop
+         Assert (Plate_Scale (Focal).Value = 1.0 / Focal, "Rust axis scale");
+      end loop;
    end Test_Platescale;
 
    --  Given focal-plane lengths, their angles invert in both precisions.
