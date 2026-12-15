@@ -116,47 +116,45 @@ Guides with more detail: [airmass](https://github.com/ricemath/ricemath-astro-ob
 
 Here `f_lambda` means erg s^-1 cm^-2 Å^-1, and `f_nu` means Jy. For CCD inputs, choose one time unit.
 
-| Function | Returns (units) | Main inputs (units) | Note |
-|---|---|---|---|
-| [`airmass_plane_parallel`](#airmass_plane_parallel) | Airmass (ratio) | Zenith (rad) | Plane-parallel secant; excludes the horizon. |
-| [`airmass_spherical`](#airmass_spherical) | Airmass (ratio) | Zenith (rad), planet radius / shell height (ratio) | Homogeneous spherical shell; includes the horizon. |
-| [`airmass_exponential`](#airmass_exponential) | Airmass (ratio) | Zenith (rad), planet radius / scale height (ratio) | Chapman integral for an exponential spherical atmosphere. |
-| [`refraction_from_apparent`](#refraction_from_apparent) | True minus apparent zenith distance (rad) | Apparent zenith (rad), refractive index (ratio) | Snell's law; a ray may have no solution. |
-| [`refraction_from_true`](#refraction_from_true) | True minus apparent zenith distance (rad) | True zenith (rad), refractive index (ratio) | Snell's law in the reverse direction. |
-| [`differential_refraction`](#differential_refraction) | Apparent zenith 1 minus apparent zenith 2 (rad) | True zenith (rad), two indices (ratios) | Positive when index 2 is larger. |
-| [`refraction_tan_series`](#refraction_tan_series) | Refraction (rad) | Apparent zenith (rad), coefficients a and b (rad) | Caller supplies a tan(z) + b tan³(z). |
-| [`observed_magnitude`](#observed_magnitude) | Observed magnitude (mag) | Outside magnitude (mag), extinction (mag/airmass), airmass (ratio) | Bouguer's law: add extinction. |
-| [`extra_atmospheric_magnitude`](#extra_atmospheric_magnitude) | Outside-atmosphere magnitude (mag) | Observed magnitude (mag), extinction (mag/airmass), airmass (ratio) | Subtract extinction. |
-| [`transmission`](#transmission) | Transmitted fraction (ratio) | Optical depth per unit airmass (ratio), airmass (ratio) | Exponential attenuation. |
-| [`extinction_from_optical_depth`](#extinction_from_optical_depth) | Extinction coefficient (mag/airmass) | Optical depth per unit airmass (ratio) | Accepts either sign. |
-| [`optical_depth_from_extinction`](#optical_depth_from_extinction) | Optical depth per unit airmass (ratio) | Extinction coefficient (mag/airmass) | Accepts either sign. |
-| [`langley_fit`](#langley_fit) | Slope (mag/airmass), intercept (mag) | Airmass slice (ratios), magnitude slice (mag) | Two-pass least squares; returns `LineFit`. |
-| [`magnitude_from_flux_ratio`](#magnitude_from_flux_ratio) | Magnitude difference (mag) | Flux ratio (ratio) | Positive flux ratio required. |
-| [`flux_ratio_from_magnitude`](#flux_ratio_from_magnitude) | Flux ratio (ratio) | Magnitude difference (mag) | Inverse of magnitude difference. |
-| [`magnitude_sum`](#magnitude_sum) | Combined magnitude (mag) | Two magnitudes (mag) | Adds source fluxes using a stable logarithmic form. |
-| [`distance_modulus`](#distance_modulus) | Distance modulus (mag) | Distance (pc) | Positive distance required. |
-| [`distance_from_modulus`](#distance_from_modulus) | Distance (pc) | Distance modulus (mag) | Inverse of distance modulus. |
-| [`absolute_magnitude`](#absolute_magnitude) | Absolute magnitude (mag) | Apparent magnitude (mag), distance (pc) | Subtracts the distance modulus. |
-| [`magnitude_per_pixel`](#magnitude_per_pixel) | Magnitude in one pixel (mag) | Surface brightness (mag/arcsec²), pixel area (arcsec²) | Area and surface brightness must use matching solid-angle units. |
-| [`count_rate`](#count_rate) | Count rate (counts/time) | Magnitude, instrument zero point (mag) | Zero point is the magnitude giving one count per time unit. |
-| [`ab_magnitude`](#ab_magnitude) | AB magnitude (mag) | f_nu (Jy) | Oke and Gunn AB definition. |
-| [`flux_density_from_ab`](#flux_density_from_ab) | f_nu (Jy) | AB magnitude (mag) | Inverse AB conversion. |
-| [`st_magnitude`](#st_magnitude) | ST magnitude (mag) | f_lambda (erg s^-1 cm^-2 Å^-1) | ST definition. |
-| [`flux_density_from_st`](#flux_density_from_st) | f_lambda (erg s^-1 cm^-2 Å^-1) | ST magnitude (mag) | Inverse ST conversion. |
-| [`flux_nu_from_lambda`](#flux_nu_from_lambda) | f_nu (Jy) | f_lambda (erg s^-1 cm^-2 Å^-1), wavelength (Å) | Signed flux is allowed; wavelength must be positive. |
-| [`flux_lambda_from_nu`](#flux_lambda_from_nu) | f_lambda (erg s^-1 cm^-2 Å^-1) | f_nu (Jy), wavelength (Å) | Signed flux is allowed; wavelength must be positive. |
-| [`signal_to_noise`](#signal_to_noise) | CCD signal-to-noise ratio (dimensionless) | Source, sky, dark rates; read noise; pixels; exposure (time) | Uses the CCD units defined above; variance must be nonzero. |
-| [`exposure_time`](#exposure_time) | Exposure (chosen time unit) | Target SNR (ratio), source, sky, dark rates; read noise; pixels | Quadratic inverse; source rate must be positive. |
-| [`limiting_source_rate`](#limiting_source_rate) | Source rate (electrons/time) | Target SNR (ratio), exposure (time), sky, dark rates; read noise; pixels | Quadratic inverse of the CCD equation. |
-| [`plate_scale`](#plate_scale) | Central plate scale (rad/length unit) | Focal length (length) | Reciprocal focal length. |
-| [`angular_size`](#angular_size) | Full angular size (rad) | Full size, focal length (same length unit) | Exact centered focal-plane geometry. |
-| [`size_from_angle`](#size_from_angle) | Full size (length unit of focal length) | Full angle (rad), focal length (length) | Inverse of `angular_size`. |
-| [`focal_plane_angle`](#focal_plane_angle) | Signed field angle (rad) | Offset, focal length (same length unit) | Gnomonic projection. |
-| [`focal_plane_offset`](#focal_plane_offset) | Signed offset (length unit of focal length) | Field angle (rad), focal length (length) | Inverse gnomonic projection. |
-| [`diffraction_limit`](#diffraction_limit) | First dark-ring angle (rad) | Wavelength, aperture diameter (same length unit) | Airy pattern of a clear circular aperture. |
-| [`zenith_distance`](#zenith_distance) | Zenith distance (rad) | Hour angle, declination, latitude (rad) | Haversine form near the zenith. |
-| [`parallactic_angle`](#parallactic_angle) | Parallactic angle (rad) | Hour angle, declination, latitude (rad) | From north celestial pole toward zenith; west-positive. |
-| [`hour_angle_at_zenith_distance`](#hour_angle_at_zenith_distance) | Nonnegative hour angle (rad) | Zenith distance, declination, latitude (rad) | The two crossings have opposite hour angles. |
+- [`airmass_plane_parallel`](#airmass_plane_parallel): returns Airmass (ratio); inputs Zenith (rad). Plane-parallel secant; excludes the horizon.
+- [`airmass_spherical`](#airmass_spherical): returns Airmass (ratio); inputs Zenith (rad), planet radius / shell height (ratio). Homogeneous spherical shell; includes the horizon.
+- [`airmass_exponential`](#airmass_exponential): returns Airmass (ratio); inputs Zenith (rad), planet radius / scale height (ratio). Chapman integral for an exponential spherical atmosphere.
+- [`refraction_from_apparent`](#refraction_from_apparent): returns True minus apparent zenith distance (rad); inputs Apparent zenith (rad), refractive index (ratio). Snell's law; a ray may have no solution.
+- [`refraction_from_true`](#refraction_from_true): returns True minus apparent zenith distance (rad); inputs True zenith (rad), refractive index (ratio). Snell's law in the reverse direction.
+- [`differential_refraction`](#differential_refraction): returns Apparent zenith 1 minus apparent zenith 2 (rad); inputs True zenith (rad), two indices (ratios). Positive when index 2 is larger.
+- [`refraction_tan_series`](#refraction_tan_series): returns Refraction (rad); inputs Apparent zenith (rad), coefficients a and b (rad). Caller supplies a tan(z) + b tan³(z).
+- [`observed_magnitude`](#observed_magnitude): returns Observed magnitude (mag); inputs Outside magnitude (mag), extinction (mag/airmass), airmass (ratio). Bouguer's law: add extinction.
+- [`extra_atmospheric_magnitude`](#extra_atmospheric_magnitude): returns Outside-atmosphere magnitude (mag); inputs Observed magnitude (mag), extinction (mag/airmass), airmass (ratio). Subtract extinction.
+- [`transmission`](#transmission): returns Transmitted fraction (ratio); inputs Optical depth per unit airmass (ratio), airmass (ratio). Exponential attenuation.
+- [`extinction_from_optical_depth`](#extinction_from_optical_depth): returns Extinction coefficient (mag/airmass); inputs Optical depth per unit airmass (ratio). Accepts either sign.
+- [`optical_depth_from_extinction`](#optical_depth_from_extinction): returns Optical depth per unit airmass (ratio); inputs Extinction coefficient (mag/airmass). Accepts either sign.
+- [`langley_fit`](#langley_fit): returns Slope (mag/airmass), intercept (mag); inputs Airmass slice (ratios), magnitude slice (mag). Two-pass least squares; returns `LineFit`.
+- [`magnitude_from_flux_ratio`](#magnitude_from_flux_ratio): returns Magnitude difference (mag); inputs Flux ratio (ratio). Positive flux ratio required.
+- [`flux_ratio_from_magnitude`](#flux_ratio_from_magnitude): returns Flux ratio (ratio); inputs Magnitude difference (mag). Inverse of magnitude difference.
+- [`magnitude_sum`](#magnitude_sum): returns Combined magnitude (mag); inputs Two magnitudes (mag). Adds source fluxes using a stable logarithmic form.
+- [`distance_modulus`](#distance_modulus): returns Distance modulus (mag); inputs Distance (pc). Positive distance required.
+- [`distance_from_modulus`](#distance_from_modulus): returns Distance (pc); inputs Distance modulus (mag). Inverse of distance modulus.
+- [`absolute_magnitude`](#absolute_magnitude): returns Absolute magnitude (mag); inputs Apparent magnitude (mag), distance (pc). Subtracts the distance modulus.
+- [`magnitude_per_pixel`](#magnitude_per_pixel): returns Magnitude in one pixel (mag); inputs Surface brightness (mag/arcsec²), pixel area (arcsec²). Area and surface brightness must use matching solid-angle units.
+- [`count_rate`](#count_rate): returns Count rate (counts/time); inputs Magnitude, instrument zero point (mag). Zero point is the magnitude giving one count per time unit.
+- [`ab_magnitude`](#ab_magnitude): returns AB magnitude (mag); inputs f_nu (Jy). Oke and Gunn AB definition.
+- [`flux_density_from_ab`](#flux_density_from_ab): returns f_nu (Jy); inputs AB magnitude (mag). Inverse AB conversion.
+- [`st_magnitude`](#st_magnitude): returns ST magnitude (mag); inputs f_lambda (erg s^-1 cm^-2 Å^-1). ST definition.
+- [`flux_density_from_st`](#flux_density_from_st): returns f_lambda (erg s^-1 cm^-2 Å^-1); inputs ST magnitude (mag). Inverse ST conversion.
+- [`flux_nu_from_lambda`](#flux_nu_from_lambda): returns f_nu (Jy); inputs f_lambda (erg s^-1 cm^-2 Å^-1), wavelength (Å). Signed flux is allowed; wavelength must be positive.
+- [`flux_lambda_from_nu`](#flux_lambda_from_nu): returns f_lambda (erg s^-1 cm^-2 Å^-1); inputs f_nu (Jy), wavelength (Å). Signed flux is allowed; wavelength must be positive.
+- [`signal_to_noise`](#signal_to_noise): returns CCD signal-to-noise ratio (dimensionless); inputs Source, sky, dark rates; read noise; pixels; exposure (time). Uses the CCD units defined above; variance must be nonzero.
+- [`exposure_time`](#exposure_time): returns Exposure (chosen time unit); inputs Target SNR (ratio), source, sky, dark rates; read noise; pixels. Quadratic inverse; source rate must be positive.
+- [`limiting_source_rate`](#limiting_source_rate): returns Source rate (electrons/time); inputs Target SNR (ratio), exposure (time), sky, dark rates; read noise; pixels. Quadratic inverse of the CCD equation.
+- [`plate_scale`](#plate_scale): returns Central plate scale (rad/length unit); inputs Focal length (length). Reciprocal focal length.
+- [`angular_size`](#angular_size): returns Full angular size (rad); inputs Full size, focal length (same length unit). Exact centered focal-plane geometry.
+- [`size_from_angle`](#size_from_angle): returns Full size (length unit of focal length); inputs Full angle (rad), focal length (length). Inverse of `angular_size`.
+- [`focal_plane_angle`](#focal_plane_angle): returns Signed field angle (rad); inputs Offset, focal length (same length unit). Gnomonic projection.
+- [`focal_plane_offset`](#focal_plane_offset): returns Signed offset (length unit of focal length); inputs Field angle (rad), focal length (length). Inverse gnomonic projection.
+- [`diffraction_limit`](#diffraction_limit): returns First dark-ring angle (rad); inputs Wavelength, aperture diameter (same length unit). Airy pattern of a clear circular aperture.
+- [`zenith_distance`](#zenith_distance): returns Zenith distance (rad); inputs Hour angle, declination, latitude (rad). Haversine form near the zenith.
+- [`parallactic_angle`](#parallactic_angle): returns Parallactic angle (rad); inputs Hour angle, declination, latitude (rad). From north celestial pole toward zenith; west-positive.
+- [`hour_angle_at_zenith_distance`](#hour_angle_at_zenith_distance): returns Nonnegative hour angle (rad); inputs Zenith distance, declination, latitude (rad). The two crossings have opposite hour angles.
 
 ### Airmass
 
@@ -176,9 +174,7 @@ pub fn airmass_plane_parallel<T: Float>(zenith: T) -> Result<T, Error>
 
 - **Inputs:**
 
-| Name | Type | Unit | Meaning | Limits |
-|---|---|---|---|---|
-| `zenith` | `f32` or `f64` | radians | angle from straight overhead. | At least 0 and less than pi/2 (about 1.5708). |
+- `zenith` (`f32` or `f64`; unit: radians): angle from straight overhead. Limits: At least 0 and less than pi/2 (about 1.5708).
 
 - **Result:** `T`. The airmass. It has no unit. It is 1 straight overhead.
 - **Errors:**
@@ -209,17 +205,18 @@ Ok(1.139493927324549)
 - **Call:**
 
 ```rust
-pub fn airmass_spherical<T: Float>(zenith: T, radius_ratio: T) -> Result<T, Error>
+pub fn airmass_spherical<T: Float>(
+    zenith: T,
+    radius_ratio: T,
+) -> Result<T, Error>
 ```
 
 `T` is `f32` or `f64`.
 
 - **Inputs:**
 
-| Name | Type | Unit | Meaning | Limits |
-|---|---|---|---|---|
-| `zenith` | `f32` or `f64` | radians | angle from straight overhead. | From 0 to pi/2, including pi/2. |
-| `radius_ratio` | `f32` or `f64` | none | planet radius divided by the height of the air shell. | It has no unit. It must be above 0 and at most the largest number of the type divided by 4. Use one length unit for both lengths. |
+- `zenith` (`f32` or `f64`; unit: radians): angle from straight overhead. Limits: From 0 to pi/2, including pi/2.
+- `radius_ratio` (`f32` or `f64`; unit: none): planet radius divided by the height of the air shell. Limits: It has no unit. It must be above 0 and at most the largest number of the type divided by 4. Use one length unit for both lengths.
 
 - **Result:** `T`. The airmass. It has no unit.
 - **Errors:**
@@ -250,17 +247,18 @@ Ok(2.747779547479689)
 - **Call:**
 
 ```rust
-pub fn airmass_exponential<T: Float>(zenith: T, radius_ratio: T) -> Result<T, Error>
+pub fn airmass_exponential<T: Float>(
+    zenith: T,
+    radius_ratio: T,
+) -> Result<T, Error>
 ```
 
 `T` is `f32` or `f64`.
 
 - **Inputs:**
 
-| Name | Type | Unit | Meaning | Limits |
-|---|---|---|---|---|
-| `zenith` | `f32` or `f64` | radians | angle from straight overhead. | From 0 to pi/2, including pi/2. |
-| `radius_ratio` | `f32` or `f64` | none | planet radius divided by the scale height (the height over which the air density falls by a factor of e). | It has no unit. It must be above 0 and at most the largest number of the type divided by 4. |
+- `zenith` (`f32` or `f64`; unit: radians): angle from straight overhead. Limits: From 0 to pi/2, including pi/2.
+- `radius_ratio` (`f32` or `f64`; unit: none): planet radius divided by the scale height (the height over which the air density falls by a factor of e). Limits: It has no unit. It must be above 0 and at most the largest number of the type divided by 4.
 
 - **Result:** `T`. The airmass. It has no unit. It is exactly 1 straight overhead.
 - **Errors:**
@@ -295,18 +293,20 @@ Extinction is the loss of starlight in the air. It makes stars look fainter than
 - **Call:**
 
 ```rust
-pub fn observed_magnitude<T: Float>(magnitude: T, coefficient: T, airmass: T) -> Result<T, Error>
+pub fn observed_magnitude<T: Float>(
+    magnitude: T,
+    coefficient: T,
+    airmass: T,
+) -> Result<T, Error>
 ```
 
 `T` is `f32` or `f64`.
 
 - **Inputs:**
 
-| Name | Type | Unit | Meaning | Limits |
-|---|---|---|---|---|
-| `magnitude` | `f32` or `f64` | magnitudes | brightness above the air. | Any finite number. |
-| `coefficient` | `f32` or `f64` | magnitudes for each unit of airmass | extinction. | Any finite number. |
-| `airmass` | `f32` or `f64` | none | no unit. | Finite and at least 0. |
+- `magnitude` (`f32` or `f64`; unit: magnitudes): brightness above the air. Limits: Any finite number.
+- `coefficient` (`f32` or `f64`; unit: magnitudes for each unit of airmass): extinction. Limits: Any finite number.
+- `airmass` (`f32` or `f64`; unit: none): no unit. Limits: Finite and at least 0.
 
 - **Result:** `T`. The magnitude seen from the ground, in magnitudes.
 - **Errors:**
@@ -337,18 +337,20 @@ Ok(12.3)
 - **Call:**
 
 ```rust
-pub fn extra_atmospheric_magnitude<T: Float>(magnitude: T, coefficient: T, airmass: T) -> Result<T, Error>
+pub fn extra_atmospheric_magnitude<T: Float>(
+    magnitude: T,
+    coefficient: T,
+    airmass: T,
+) -> Result<T, Error>
 ```
 
 `T` is `f32` or `f64`.
 
 - **Inputs:**
 
-| Name | Type | Unit | Meaning | Limits |
-|---|---|---|---|---|
-| `magnitude` | `f32` or `f64` | magnitudes | measured brightness. | Any finite number. |
-| `coefficient` | `f32` or `f64` | magnitudes for each unit of airmass | extinction. | Any finite number. |
-| `airmass` | `f32` or `f64` | none | no unit. | Finite and at least 0. |
+- `magnitude` (`f32` or `f64`; unit: magnitudes): measured brightness. Limits: Any finite number.
+- `coefficient` (`f32` or `f64`; unit: magnitudes for each unit of airmass): extinction. Limits: Any finite number.
+- `airmass` (`f32` or `f64`; unit: none): no unit. Limits: Finite and at least 0.
 
 - **Result:** `T`. The magnitude above the air, in magnitudes.
 - **Errors:**
@@ -379,17 +381,18 @@ Ok(12.0)
 - **Call:**
 
 ```rust
-pub fn transmission<T: Float>(optical_depth: T, airmass: T) -> Result<T, Error>
+pub fn transmission<T: Float>(
+    optical_depth: T,
+    airmass: T,
+) -> Result<T, Error>
 ```
 
 `T` is `f32` or `f64`.
 
 - **Inputs:**
 
-| Name | Type | Unit | Meaning | Limits |
-|---|---|---|---|---|
-| `optical_depth` | `f32` or `f64` | none | how opaque the air is. | No unit. Finite and at least 0. |
-| `airmass` | `f32` or `f64` | none | no unit. | Finite and at least 0. |
+- `optical_depth` (`f32` or `f64`; unit: none): how opaque the air is. Limits: No unit. Finite and at least 0.
+- `airmass` (`f32` or `f64`; unit: none): no unit. Limits: Finite and at least 0.
 
 - **Result:** `T`. A number from 0 to 1. It has no unit.
 - **Errors:**
@@ -420,16 +423,16 @@ Ok(0.8607079764250578)
 - **Call:**
 
 ```rust
-pub fn extinction_from_optical_depth<T: Float>(optical_depth: T) -> Result<T, Error>
+pub fn extinction_from_optical_depth<T: Float>(
+    optical_depth: T,
+) -> Result<T, Error>
 ```
 
 `T` is `f32` or `f64`.
 
 - **Inputs:**
 
-| Name | Type | Unit | Meaning | Limits |
-|---|---|---|---|---|
-| `optical_depth` | `f32` or `f64` | none | how opaque the air is. | No unit. Any finite number, also below 0. |
+- `optical_depth` (`f32` or `f64`; unit: none): how opaque the air is. Limits: No unit. Any finite number, also below 0.
 
 - **Result:** `T`. The extinction coefficient, in magnitudes for each unit of airmass.
 - **Errors:**
@@ -460,16 +463,16 @@ Ok(0.10857362047581297)
 - **Call:**
 
 ```rust
-pub fn optical_depth_from_extinction<T: Float>(coefficient: T) -> Result<T, Error>
+pub fn optical_depth_from_extinction<T: Float>(
+    coefficient: T,
+) -> Result<T, Error>
 ```
 
 `T` is `f32` or `f64`.
 
 - **Inputs:**
 
-| Name | Type | Unit | Meaning | Limits |
-|---|---|---|---|---|
-| `coefficient` | `f32` or `f64` | magnitudes for each unit of airmass | extinction. | Any finite number. |
+- `coefficient` (`f32` or `f64`; unit: magnitudes for each unit of airmass): extinction. Limits: Any finite number.
 
 - **Result:** `T`. The optical depth. It has no unit.
 - **Errors:**
@@ -500,17 +503,18 @@ Ok(0.09947167601734279)
 - **Call:**
 
 ```rust
-pub fn langley_fit<T: Float>(airmass: &[T], magnitude: &[T]) -> Result<LineFit<T>, Error>
+pub fn langley_fit<T: Float>(
+    airmass: &[T],
+    magnitude: &[T],
+) -> Result<LineFit<T>, Error>
 ```
 
 `T` is `f32` or `f64`.
 
 - **Inputs:**
 
-| Name | Type | Unit | Meaning | Limits |
-|---|---|---|---|---|
-| `airmass` | slice of `f32` or `f64` | none | a list of airmass values. | No unit. Finite. At least 2 values. They must not all be equal. |
-| `magnitude` | slice of `f32` or `f64` | see meaning | a list of measured magnitudes, one for each airmass value. | Finite. It must have the same length as `airmass`. |
+- `airmass` (slice of `f32` or `f64`; unit: none): a list of airmass values. Limits: No unit. Finite. At least 2 values. They must not all be equal.
+- `magnitude` (slice of `f32` or `f64`; unit: see meaning): a list of measured magnitudes, one for each airmass value. Limits: Finite. It must have the same length as `airmass`.
 
 - **Result:** `LineFit<T>`. A `LineFit` with a `slope` (the extinction, in magnitudes for each unit of airmass) and an `intercept` (the magnitude above the air).
   - `LineFit<T>` is a public struct. It has two public fields: `slope: T` (the extinction, in mag per unit of airmass) and `intercept: T` (the magnitude above the air, in mag).
@@ -523,7 +527,10 @@ pub fn langley_fit<T: Float>(airmass: &[T], magnitude: &[T]) -> Result<LineFit<T
 
 ```rust
 use ricemath_astro_obs::langley_fit;
-let result = langley_fit(&[1.0_f64, 1.5, 2.0, 2.5], &[12.2, 12.31, 12.39, 12.52]);
+let result = langley_fit(
+    &[1.0_f64, 1.5, 2.0, 2.5],
+    &[12.2, 12.31, 12.39, 12.52],
+);
 println!("{result:?}");
 ```
 
@@ -553,9 +560,7 @@ pub fn ab_magnitude<T: Float>(flux_density: T) -> Result<T, Error>
 
 - **Inputs:**
 
-| Name | Type | Unit | Meaning | Limits |
-|---|---|---|---|---|
-| `flux_density` | `f32` or `f64` | jansky | flux density per unit of frequency. | Finite and above 0. |
+- `flux_density` (`f32` or `f64`; unit: jansky): flux density per unit of frequency. Limits: Finite and above 0.
 
 - **Result:** `T`. The AB magnitude, in magnitudes.
 - **Errors:**
@@ -593,9 +598,7 @@ pub fn flux_density_from_ab<T: Float>(magnitude: T) -> Result<T, Error>
 
 - **Inputs:**
 
-| Name | Type | Unit | Meaning | Limits |
-|---|---|---|---|---|
-| `magnitude` | `f32` or `f64` | see meaning | AB magnitude. | Any finite number. |
+- `magnitude` (`f32` or `f64`; unit: see meaning): AB magnitude. Limits: Any finite number.
 
 - **Result:** `T`. The flux density per unit of frequency, in jansky.
 - **Errors:**
@@ -633,9 +636,7 @@ pub fn st_magnitude<T: Float>(flux_density: T) -> Result<T, Error>
 
 - **Inputs:**
 
-| Name | Type | Unit | Meaning | Limits |
-|---|---|---|---|---|
-| `flux_density` | `f32` or `f64` | erg per second per square centimetre per angstrom | flux density per unit of wavelength. | Finite and above 0. |
+- `flux_density` (`f32` or `f64`; unit: erg per second per square centimetre per angstrom): flux density per unit of wavelength. Limits: Finite and above 0.
 
 - **Result:** `T`. The ST magnitude, in magnitudes.
 - **Errors:**
@@ -673,9 +674,7 @@ pub fn flux_density_from_st<T: Float>(magnitude: T) -> Result<T, Error>
 
 - **Inputs:**
 
-| Name | Type | Unit | Meaning | Limits |
-|---|---|---|---|---|
-| `magnitude` | `f32` or `f64` | see meaning | ST magnitude. | Any finite number. |
+- `magnitude` (`f32` or `f64`; unit: see meaning): ST magnitude. Limits: Any finite number.
 
 - **Result:** `T`. The flux density per unit of wavelength, in erg per second per square centimetre per angstrom.
 - **Errors:**
@@ -706,17 +705,18 @@ Ok(1.3182567385564043e-17)
 - **Call:**
 
 ```rust
-pub fn flux_nu_from_lambda<T: Float>(flux_density: T, wavelength: T) -> Result<T, Error>
+pub fn flux_nu_from_lambda<T: Float>(
+    flux_density: T,
+    wavelength: T,
+) -> Result<T, Error>
 ```
 
 `T` is `f32` or `f64`.
 
 - **Inputs:**
 
-| Name | Type | Unit | Meaning | Limits |
-|---|---|---|---|---|
-| `flux_density` | `f32` or `f64` | erg per second per square centimetre per angstrom | per unit of wavelength. | Any finite number, also below 0. |
-| `wavelength` | `f32` or `f64` | see meaning | in angstrom. | Finite and above 0. |
+- `flux_density` (`f32` or `f64`; unit: erg per second per square centimetre per angstrom): per unit of wavelength. Limits: Any finite number, also below 0.
+- `wavelength` (`f32` or `f64`; unit: see meaning): in angstrom. Limits: Finite and above 0.
 
 - **Result:** `T`. The flux density per unit of frequency, in jansky.
 - **Errors:**
@@ -747,17 +747,18 @@ Ok(833.9102379953802)
 - **Call:**
 
 ```rust
-pub fn flux_lambda_from_nu<T: Float>(flux_density: T, wavelength: T) -> Result<T, Error>
+pub fn flux_lambda_from_nu<T: Float>(
+    flux_density: T,
+    wavelength: T,
+) -> Result<T, Error>
 ```
 
 `T` is `f32` or `f64`.
 
 - **Inputs:**
 
-| Name | Type | Unit | Meaning | Limits |
-|---|---|---|---|---|
-| `flux_density` | `f32` or `f64` | jansky | per unit of frequency. | Any finite number, also below 0. |
-| `wavelength` | `f32` or `f64` | see meaning | in angstrom. | Finite and above 0. |
+- `flux_density` (`f32` or `f64`; unit: jansky): per unit of frequency. Limits: Any finite number, also below 0.
+- `wavelength` (`f32` or `f64`; unit: see meaning): in angstrom. Limits: Finite and above 0.
 
 - **Result:** `T`. The flux density per unit of wavelength, in erg per second per square centimetre per angstrom.
 - **Errors:**
@@ -792,18 +793,20 @@ These functions use the place of an object in the sky and the place of the obser
 - **Call:**
 
 ```rust
-pub fn zenith_distance<T: Float>(hour_angle: T, declination: T, latitude: T) -> Result<T, Error>
+pub fn zenith_distance<T: Float>(
+    hour_angle: T,
+    declination: T,
+    latitude: T,
+) -> Result<T, Error>
 ```
 
 `T` is `f32` or `f64`.
 
 - **Inputs:**
 
-| Name | Type | Unit | Meaning | Limits |
-|---|---|---|---|---|
-| `hour_angle` | `f32` or `f64` | the sky, in radians | how far the object is west of the north-south line. | Finite. West is positive. |
-| `declination` | `f32` or `f64` | radians | the angle of the object north of the sky equator. | From minus pi/2 to pi/2. |
-| `latitude` | `f32` or `f64` | radians | the angle of the observer north of the Earth equator. | From minus pi/2 to pi/2. |
+- `hour_angle` (`f32` or `f64`; unit: the sky, in radians): how far the object is west of the north-south line. Limits: Finite. West is positive.
+- `declination` (`f32` or `f64`; unit: radians): the angle of the object north of the sky equator. Limits: From minus pi/2 to pi/2.
+- `latitude` (`f32` or `f64`; unit: radians): the angle of the observer north of the Earth equator. Limits: From minus pi/2 to pi/2.
 
 - **Result:** `T`. The zenith distance, in radians, from 0 to pi.
 - **Errors:**
@@ -834,18 +837,20 @@ Ok(0.5887908087423126)
 - **Call:**
 
 ```rust
-pub fn parallactic_angle<T: Float>(hour_angle: T, declination: T, latitude: T) -> Result<T, Error>
+pub fn parallactic_angle<T: Float>(
+    hour_angle: T,
+    declination: T,
+    latitude: T,
+) -> Result<T, Error>
 ```
 
 `T` is `f32` or `f64`.
 
 - **Inputs:**
 
-| Name | Type | Unit | Meaning | Limits |
-|---|---|---|---|---|
-| `hour_angle` | `f32` or `f64` | the sky, in radians | how far the object is west of the north-south line. | Finite. West is positive. |
-| `declination` | `f32` or `f64` | radians | the angle of the object north of the sky equator. | From minus pi/2 to pi/2. |
-| `latitude` | `f32` or `f64` | radians | the angle of the observer north of the Earth equator. | From minus pi/2 to pi/2. |
+- `hour_angle` (`f32` or `f64`; unit: the sky, in radians): how far the object is west of the north-south line. Limits: Finite. West is positive.
+- `declination` (`f32` or `f64`; unit: radians): the angle of the object north of the sky equator. Limits: From minus pi/2 to pi/2.
+- `latitude` (`f32` or `f64`; unit: radians): the angle of the observer north of the Earth equator. Limits: From minus pi/2 to pi/2.
 
 - **Result:** `T`. The parallactic angle, in radians, from minus pi to pi.
 - **Errors:**
@@ -876,18 +881,20 @@ Ok(0.7211783798756318)
 - **Call:**
 
 ```rust
-pub fn hour_angle_at_zenith_distance<T: Float>(zenith: T, declination: T, latitude: T) -> Result<T, Error>
+pub fn hour_angle_at_zenith_distance<T: Float>(
+    zenith: T,
+    declination: T,
+    latitude: T,
+) -> Result<T, Error>
 ```
 
 `T` is `f32` or `f64`.
 
 - **Inputs:**
 
-| Name | Type | Unit | Meaning | Limits |
-|---|---|---|---|---|
-| `zenith` | `f32` or `f64` | radians | wanted zenith distance. | From 0 to pi. |
-| `declination` | `f32` or `f64` | radians | the angle of the object north of the sky equator. | From minus pi/2 to pi/2. |
-| `latitude` | `f32` or `f64` | radians | the angle of the observer north of the Earth equator. | From minus pi/2 to pi/2. |
+- `zenith` (`f32` or `f64`; unit: radians): wanted zenith distance. Limits: From 0 to pi.
+- `declination` (`f32` or `f64`; unit: radians): the angle of the object north of the sky equator. Limits: From minus pi/2 to pi/2.
+- `latitude` (`f32` or `f64`; unit: radians): the angle of the observer north of the Earth equator. Limits: From minus pi/2 to pi/2.
 
 - **Result:** `T`. The hour angle, in radians, from 0 to pi. The object also reaches that distance at the same angle on the other side, with a minus sign.
 - **Errors:**
@@ -929,9 +936,7 @@ pub fn magnitude_from_flux_ratio<T: Float>(ratio: T) -> Result<T, Error>
 
 - **Inputs:**
 
-| Name | Type | Unit | Meaning | Limits |
-|---|---|---|---|---|
-| `ratio` | `f32` or `f64` | none | flux of the first source divided by flux of the second. | No unit. Finite and above 0. |
+- `ratio` (`f32` or `f64`; unit: none): flux of the first source divided by flux of the second. Limits: No unit. Finite and above 0.
 
 - **Result:** `T`. The magnitude of the first source minus the magnitude of the second, in magnitudes.
 - **Errors:**
@@ -961,16 +966,16 @@ Ok(-5.0)
 - **Call:**
 
 ```rust
-pub fn flux_ratio_from_magnitude<T: Float>(magnitude_difference: T) -> Result<T, Error>
+pub fn flux_ratio_from_magnitude<T: Float>(
+    magnitude_difference: T,
+) -> Result<T, Error>
 ```
 
 `T` is `f32` or `f64`.
 
 - **Inputs:**
 
-| Name | Type | Unit | Meaning | Limits |
-|---|---|---|---|---|
-| `magnitude_difference` | `f32` or `f64` | magnitudes | magnitude of the first source minus magnitude of the second. | Any finite number. |
+- `magnitude_difference` (`f32` or `f64`; unit: magnitudes): magnitude of the first source minus magnitude of the second. Limits: Any finite number.
 
 - **Result:** `T`. The flux of the first source divided by the flux of the second. No unit.
 - **Errors:**
@@ -1001,17 +1006,18 @@ Ok(0.009999999999999995)
 - **Call:**
 
 ```rust
-pub fn magnitude_sum<T: Float>(magnitude_1: T, magnitude_2: T) -> Result<T, Error>
+pub fn magnitude_sum<T: Float>(
+    magnitude_1: T,
+    magnitude_2: T,
+) -> Result<T, Error>
 ```
 
 `T` is `f32` or `f64`.
 
 - **Inputs:**
 
-| Name | Type | Unit | Meaning | Limits |
-|---|---|---|---|---|
-| `magnitude_1` | `f32` or `f64` | see meaning | in magnitudes. | Finite. |
-| `magnitude_2` | `f32` or `f64` | the same system | in magnitudes. | Finite. |
+- `magnitude_1` (`f32` or `f64`; unit: see meaning): in magnitudes. Limits: Finite.
+- `magnitude_2` (`f32` or `f64`; unit: the same system): in magnitudes. Limits: Finite.
 
 - **Result:** `T`. The magnitude of both sources together, in magnitudes.
 - **Errors:**
@@ -1049,9 +1055,7 @@ pub fn distance_modulus<T: Float>(distance_pc: T) -> Result<T, Error>
 
 - **Inputs:**
 
-| Name | Type | Unit | Meaning | Limits |
-|---|---|---|---|---|
-| `distance_pc` | `f32` or `f64` | parsec (1 parsec is about 3 | distance.26 light years). | Finite and above 0. |
+- `distance_pc` (`f32` or `f64`; unit: parsec (1 parsec is about 3): distance.26 light years). Limits: Finite and above 0.
 
 - **Result:** `T`. The distance modulus, in magnitudes.
 - **Errors:**
@@ -1089,9 +1093,7 @@ pub fn distance_from_modulus<T: Float>(modulus: T) -> Result<T, Error>
 
 - **Inputs:**
 
-| Name | Type | Unit | Meaning | Limits |
-|---|---|---|---|---|
-| `modulus` | `f32` or `f64` | magnitudes | apparent magnitude minus absolute magnitude. | Finite. |
+- `modulus` (`f32` or `f64`; unit: magnitudes): apparent magnitude minus absolute magnitude. Limits: Finite.
 
 - **Result:** `T`. The distance, in parsec.
 - **Errors:**
@@ -1122,17 +1124,18 @@ Ok(100.00000000000001)
 - **Call:**
 
 ```rust
-pub fn absolute_magnitude<T: Float>(magnitude: T, distance_pc: T) -> Result<T, Error>
+pub fn absolute_magnitude<T: Float>(
+    magnitude: T,
+    distance_pc: T,
+) -> Result<T, Error>
 ```
 
 `T` is `f32` or `f64`.
 
 - **Inputs:**
 
-| Name | Type | Unit | Meaning | Limits |
-|---|---|---|---|---|
-| `magnitude` | `f32` or `f64` | magnitudes | apparent magnitude. | Finite. |
-| `distance_pc` | `f32` or `f64` | parsec | distance. | Finite and above 0. |
+- `magnitude` (`f32` or `f64`; unit: magnitudes): apparent magnitude. Limits: Finite.
+- `distance_pc` (`f32` or `f64`; unit: parsec): distance. Limits: Finite and above 0.
 
 - **Result:** `T`. The absolute magnitude, in magnitudes.
 - **Errors:**
@@ -1163,17 +1166,18 @@ Ok(3.0)
 - **Call:**
 
 ```rust
-pub fn magnitude_per_pixel<T: Float>(surface_brightness: T, pixel_area: T) -> Result<T, Error>
+pub fn magnitude_per_pixel<T: Float>(
+    surface_brightness: T,
+    pixel_area: T,
+) -> Result<T, Error>
 ```
 
 `T` is `f32` or `f64`.
 
 - **Inputs:**
 
-| Name | Type | Unit | Meaning | Limits |
-|---|---|---|---|---|
-| `surface_brightness` | `f32` or `f64` | see meaning | magnitudes for each square arcsecond. | Finite. |
-| `pixel_area` | `f32` or `f64` | square arcseconds | area of one pixel. | Finite and above 0. |
+- `surface_brightness` (`f32` or `f64`; unit: see meaning): magnitudes for each square arcsecond. Limits: Finite.
+- `pixel_area` (`f32` or `f64`; unit: square arcseconds): area of one pixel. Limits: Finite and above 0.
 
 - **Result:** `T`. The magnitude of one pixel, in magnitudes.
 - **Errors:**
@@ -1204,17 +1208,18 @@ Ok(22.505149978319906)
 - **Call:**
 
 ```rust
-pub fn count_rate<T: Float>(magnitude: T, zero_point: T) -> Result<T, Error>
+pub fn count_rate<T: Float>(
+    magnitude: T,
+    zero_point: T,
+) -> Result<T, Error>
 ```
 
 `T` is `f32` or `f64`.
 
 - **Inputs:**
 
-| Name | Type | Unit | Meaning | Limits |
-|---|---|---|---|---|
-| `magnitude` | `f32` or `f64` | magnitudes | of the source. | Finite. |
-| `zero_point` | `f32` or `f64` | one time unit | the magnitude that gives 1 count. | Finite. |
+- `magnitude` (`f32` or `f64`; unit: magnitudes): of the source. Limits: Finite.
+- `zero_point` (`f32` or `f64`; unit: one time unit): the magnitude that gives 1 count. Limits: Finite.
 
 - **Result:** `T`. The count rate, in counts for each time unit of the zero point.
 - **Errors:**
@@ -1256,9 +1261,7 @@ pub fn plate_scale<T: Float>(focal_length: T) -> Result<T, Error>
 
 - **Inputs:**
 
-| Name | Type | Unit | Meaning | Limits |
-|---|---|---|---|---|
-| `focal_length` | `f32` or `f64` | see meaning | length of the telescope focus. | Finite and above 0. The result uses the same unit. |
+- `focal_length` (`f32` or `f64`; unit: see meaning): length of the telescope focus. Limits: Finite and above 0. The result uses the same unit.
 
 - **Result:** `T`. Radians for each unit of length.
 - **Errors:**
@@ -1288,17 +1291,18 @@ Ok(0.0005)
 - **Call:**
 
 ```rust
-pub fn angular_size<T: Float>(size: T, focal_length: T) -> Result<T, Error>
+pub fn angular_size<T: Float>(
+    size: T,
+    focal_length: T,
+) -> Result<T, Error>
 ```
 
 `T` is `f32` or `f64`.
 
 - **Inputs:**
 
-| Name | Type | Unit | Meaning | Limits |
-|---|---|---|---|---|
-| `size` | `f32` or `f64` | see meaning | length of the pixel or sensor, centred on the axis. | Finite and at least 0. |
-| `focal_length` | `f32` or `f64` | see meaning | in the same unit as `size`. | Finite and above 0. |
+- `size` (`f32` or `f64`; unit: see meaning): length of the pixel or sensor, centred on the axis. Limits: Finite and at least 0.
+- `focal_length` (`f32` or `f64`; unit: see meaning): in the same unit as `size`. Limits: Finite and above 0.
 
 - **Result:** `T`. The angle, in radians.
 - **Errors:**
@@ -1328,17 +1332,18 @@ Ok(0.004999989583372395)
 - **Call:**
 
 ```rust
-pub fn size_from_angle<T: Float>(angle: T, focal_length: T) -> Result<T, Error>
+pub fn size_from_angle<T: Float>(
+    angle: T,
+    focal_length: T,
+) -> Result<T, Error>
 ```
 
 `T` is `f32` or `f64`.
 
 - **Inputs:**
 
-| Name | Type | Unit | Meaning | Limits |
-|---|---|---|---|---|
-| `angle` | `f32` or `f64` | see meaning | in radians, at least 0 and less than pi. | see meaning |
-| `focal_length` | `f32` or `f64` | see meaning | above 0. | The result uses its unit. |
+- `angle` (`f32` or `f64`; unit: see meaning): in radians, at least 0 and less than pi. Limits: see meaning
+- `focal_length` (`f32` or `f64`; unit: see meaning): above 0. Limits: The result uses its unit.
 
 - **Result:** `T`. The length on the sensor, in the unit of `focal_length`.
 - **Errors:**
@@ -1368,17 +1373,18 @@ Ok(10.000020833385417)
 - **Call:**
 
 ```rust
-pub fn focal_plane_angle<T: Float>(offset: T, focal_length: T) -> Result<T, Error>
+pub fn focal_plane_angle<T: Float>(
+    offset: T,
+    focal_length: T,
+) -> Result<T, Error>
 ```
 
 `T` is `f32` or `f64`.
 
 - **Inputs:**
 
-| Name | Type | Unit | Meaning | Limits |
-|---|---|---|---|---|
-| `offset` | `f32` or `f64` | see meaning | signed distance from the centre of the sensor. | Any finite number. |
-| `focal_length` | `f32` or `f64` | see meaning | in the same unit. | Finite and above 0. |
+- `offset` (`f32` or `f64`; unit: see meaning): signed distance from the centre of the sensor. Limits: Any finite number.
+- `focal_length` (`f32` or `f64`; unit: see meaning): in the same unit. Limits: Finite and above 0.
 
 - **Result:** `T`. The angle from the axis, in radians.
 - **Errors:**
@@ -1408,17 +1414,18 @@ Ok(0.0049999583339583225)
 - **Call:**
 
 ```rust
-pub fn focal_plane_offset<T: Float>(angle: T, focal_length: T) -> Result<T, Error>
+pub fn focal_plane_offset<T: Float>(
+    angle: T,
+    focal_length: T,
+) -> Result<T, Error>
 ```
 
 `T` is `f32` or `f64`.
 
 - **Inputs:**
 
-| Name | Type | Unit | Meaning | Limits |
-|---|---|---|---|---|
-| `angle` | `f32` or `f64` | see meaning | in radians, between minus pi/2 and pi/2, not including the ends. | see meaning |
-| `focal_length` | `f32` or `f64` | see meaning | above 0. | The result uses its unit. |
+- `angle` (`f32` or `f64`; unit: see meaning): in radians, between minus pi/2 and pi/2, not including the ends. Limits: see meaning
+- `focal_length` (`f32` or `f64`; unit: see meaning): above 0. Limits: The result uses its unit.
 
 - **Result:** `T`. The signed distance from the centre, in the unit of `focal_length`.
 - **Errors:**
@@ -1448,17 +1455,18 @@ Ok(10.000083334166675)
 - **Call:**
 
 ```rust
-pub fn diffraction_limit<T: Float>(wavelength: T, aperture: T) -> Result<T, Error>
+pub fn diffraction_limit<T: Float>(
+    wavelength: T,
+    aperture: T,
+) -> Result<T, Error>
 ```
 
 `T` is `f32` or `f64`.
 
 - **Inputs:**
 
-| Name | Type | Unit | Meaning | Limits |
-|---|---|---|---|---|
-| `wavelength` | `f32` or `f64` | see meaning | of the light. | Finite and above 0. |
-| `aperture` | `f32` or `f64` | the same unit as the wavelength | diameter of the telescope opening. | Finite and above 0. |
+- `wavelength` (`f32` or `f64`; unit: see meaning): of the light. Limits: Finite and above 0.
+- `aperture` (`f32` or `f64`; unit: the same unit as the wavelength): diameter of the telescope opening. Limits: Finite and above 0.
 
 - **Result:** `T`. The radius of the first dark ring of the blur of a point, in radians.
 - **Errors:**
@@ -1492,17 +1500,18 @@ Refraction bends light in the air. A star looks higher in the sky than it is.
 - **Call:**
 
 ```rust
-pub fn refraction_from_apparent<T: Float>(apparent_zenith: T, index: T) -> Result<T, Error>
+pub fn refraction_from_apparent<T: Float>(
+    apparent_zenith: T,
+    index: T,
+) -> Result<T, Error>
 ```
 
 `T` is `f32` or `f64`.
 
 - **Inputs:**
 
-| Name | Type | Unit | Meaning | Limits |
-|---|---|---|---|---|
-| `apparent_zenith` | `f32` or `f64` | radians, from 0 to pi/2 | seen zenith distance. | see meaning |
-| `index` | `f32` or `f64` | none | refractive index of the air at the ground. | No unit. At least 1 (air is about 1.0003). |
+- `apparent_zenith` (`f32` or `f64`; unit: radians, from 0 to pi/2): seen zenith distance. Limits: see meaning
+- `index` (`f32` or `f64`; unit: none): refractive index of the air at the ground. Limits: No unit. At least 1 (air is about 1.0003).
 
 - **Result:** `T`. The size of the bend, in radians.
 - **Errors:**
@@ -1532,17 +1541,18 @@ Ok(0.00046739244670749127)
 - **Call:**
 
 ```rust
-pub fn refraction_from_true<T: Float>(true_zenith: T, index: T) -> Result<T, Error>
+pub fn refraction_from_true<T: Float>(
+    true_zenith: T,
+    index: T,
+) -> Result<T, Error>
 ```
 
 `T` is `f32` or `f64`.
 
 - **Inputs:**
 
-| Name | Type | Unit | Meaning | Limits |
-|---|---|---|---|---|
-| `true_zenith` | `f32` or `f64` | radians, from 0 to pi/2 | true zenith distance. | see meaning |
-| `index` | `f32` or `f64` | see meaning | refractive index of the air at the ground. | At least 1. |
+- `true_zenith` (`f32` or `f64`; unit: radians, from 0 to pi/2): true zenith distance. Limits: see meaning
+- `index` (`f32` or `f64`; unit: see meaning): refractive index of the air at the ground. Limits: At least 1.
 
 - **Result:** `T`. The size of the bend, in radians.
 - **Errors:**
@@ -1572,18 +1582,20 @@ Ok(0.0004669124466325174)
 - **Call:**
 
 ```rust
-pub fn differential_refraction<T: Float>(true_zenith: T, index_1: T, index_2: T) -> Result<T, Error>
+pub fn differential_refraction<T: Float>(
+    true_zenith: T,
+    index_1: T,
+    index_2: T,
+) -> Result<T, Error>
 ```
 
 `T` is `f32` or `f64`.
 
 - **Inputs:**
 
-| Name | Type | Unit | Meaning | Limits |
-|---|---|---|---|---|
-| `true_zenith` | `f32` or `f64` | see meaning | in radians, from 0 to pi/2. | see meaning |
-| `index_1` | `f32` or `f64` | see meaning | refractive index for the first colour. | At least 1. |
-| `index_2` | `f32` or `f64` | see meaning | refractive index for the second colour. | At least 1. |
+- `true_zenith` (`f32` or `f64`; unit: see meaning): in radians, from 0 to pi/2. Limits: see meaning
+- `index_1` (`f32` or `f64`; unit: see meaning): refractive index for the first colour. Limits: At least 1.
+- `index_2` (`f32` or `f64`; unit: see meaning): refractive index for the second colour. Limits: At least 1.
 
 - **Result:** `T`. The difference between the two bends, in radians. It changes sign when you swap the colours.
 - **Errors:**
@@ -1613,18 +1625,20 @@ Ok(0.0001554999301541832)
 - **Call:**
 
 ```rust
-pub fn refraction_tan_series<T: Float>(apparent_zenith: T, a: T, b: T) -> Result<T, Error>
+pub fn refraction_tan_series<T: Float>(
+    apparent_zenith: T,
+    a: T,
+    b: T,
+) -> Result<T, Error>
 ```
 
 `T` is `f32` or `f64`.
 
 - **Inputs:**
 
-| Name | Type | Unit | Meaning | Limits |
-|---|---|---|---|---|
-| `apparent_zenith` | `f32` or `f64` | see meaning | in radians, at least 0 and less than pi/2. | see meaning |
-| `a` | `f32` or `f64` | radians | first coefficient. | Finite. |
-| `b` | `f32` or `f64` | radians | second coefficient. | Finite. |
+- `apparent_zenith` (`f32` or `f64`; unit: see meaning): in radians, at least 0 and less than pi/2. Limits: see meaning
+- `a` (`f32` or `f64`; unit: radians): first coefficient. Limits: Finite.
+- `b` (`f32` or `f64`; unit: radians): second coefficient. Limits: Finite.
 
 - **Result:** `T`. The size of the bend, in radians.
 - **Errors:**
@@ -1659,21 +1673,26 @@ Signal is the light of your target. Noise is the random change in your count. A 
 - **Call:**
 
 ```rust
-pub fn signal_to_noise<T: Float>(source_rate: T, sky_rate: T, dark_rate: T, read_noise: T, pixels: T, exposure: T) -> Result<T, Error>
+pub fn signal_to_noise<T: Float>(
+    source_rate: T,
+    sky_rate: T,
+    dark_rate: T,
+    read_noise: T,
+    pixels: T,
+    exposure: T,
+) -> Result<T, Error>
 ```
 
 `T` is `f32` or `f64`.
 
 - **Inputs:**
 
-| Name | Type | Unit | Meaning | Limits |
-|---|---|---|---|---|
-| `source_rate` | `f32` or `f64` | see meaning | electrons for each time unit from the whole source. | Finite and at least 0. |
-| `sky_rate` | `f32` or `f64` | see meaning | electrons for each pixel for each time unit from the sky. | Finite and at least 0. |
-| `dark_rate` | `f32` or `f64` | see meaning | electrons for each pixel for each time unit from the camera heat. | Finite and at least 0. |
-| `read_noise` | `f32` or `f64` | see meaning | electrons (rms) for each pixel from the camera read-out. | Finite and at least 0. |
-| `pixels` | `f32` or `f64` | the aperture | number of pixels. | A part of a pixel is allowed. Finite and above 0. |
-| `exposure` | `f32` or `f64` | the time unit of the rates | time. | Finite and above 0. |
+- `source_rate` (`f32` or `f64`; unit: see meaning): electrons for each time unit from the whole source. Limits: Finite and at least 0.
+- `sky_rate` (`f32` or `f64`; unit: see meaning): electrons for each pixel for each time unit from the sky. Limits: Finite and at least 0.
+- `dark_rate` (`f32` or `f64`; unit: see meaning): electrons for each pixel for each time unit from the camera heat. Limits: Finite and at least 0.
+- `read_noise` (`f32` or `f64`; unit: see meaning): electrons (rms) for each pixel from the camera read-out. Limits: Finite and at least 0.
+- `pixels` (`f32` or `f64`; unit: the aperture): number of pixels. Limits: A part of a pixel is allowed. Finite and above 0.
+- `exposure` (`f32` or `f64`; unit: the time unit of the rates): time. Limits: Finite and above 0.
 
 - **Result:** `T`. The signal-to-noise ratio. It has no unit.
 - **Errors:**
@@ -1704,21 +1723,26 @@ Ok(50.21843703824247)
 - **Call:**
 
 ```rust
-pub fn exposure_time<T: Float>(snr: T, source_rate: T, sky_rate: T, dark_rate: T, read_noise: T, pixels: T) -> Result<T, Error>
+pub fn exposure_time<T: Float>(
+    snr: T,
+    source_rate: T,
+    sky_rate: T,
+    dark_rate: T,
+    read_noise: T,
+    pixels: T,
+) -> Result<T, Error>
 ```
 
 `T` is `f32` or `f64`.
 
 - **Inputs:**
 
-| Name | Type | Unit | Meaning | Limits |
-|---|---|---|---|---|
-| `snr` | `f32` or `f64` | see meaning | wanted ratio. | Finite and above 0. |
-| `source_rate` | `f32` or `f64` | see meaning | electrons for each time unit. | Finite and above 0. |
-| `sky_rate` | `f32` or `f64` | see meaning | electrons for each pixel for each time unit from the sky. | Finite and at least 0. |
-| `dark_rate` | `f32` or `f64` | see meaning | electrons for each pixel for each time unit from the camera heat. | Finite and at least 0. |
-| `read_noise` | `f32` or `f64` | see meaning | electrons (rms) for each pixel from the camera read-out. | Finite and at least 0. |
-| `pixels` | `f32` or `f64` | the aperture | number of pixels. | A part of a pixel is allowed. Finite and above 0. |
+- `snr` (`f32` or `f64`; unit: see meaning): wanted ratio. Limits: Finite and above 0.
+- `source_rate` (`f32` or `f64`; unit: see meaning): electrons for each time unit. Limits: Finite and above 0.
+- `sky_rate` (`f32` or `f64`; unit: see meaning): electrons for each pixel for each time unit from the sky. Limits: Finite and at least 0.
+- `dark_rate` (`f32` or `f64`; unit: see meaning): electrons for each pixel for each time unit from the camera heat. Limits: Finite and at least 0.
+- `read_noise` (`f32` or `f64`; unit: see meaning): electrons (rms) for each pixel from the camera read-out. Limits: Finite and at least 0.
+- `pixels` (`f32` or `f64`; unit: the aperture): number of pixels. Limits: A part of a pixel is allowed. Finite and above 0.
 
 - **Result:** `T`. The exposure time, in the time unit of the rates.
 - **Errors:**
@@ -1749,21 +1773,26 @@ Ok(3.884117237621581)
 - **Call:**
 
 ```rust
-pub fn limiting_source_rate<T: Float>(snr: T, exposure: T, sky_rate: T, dark_rate: T, read_noise: T, pixels: T) -> Result<T, Error>
+pub fn limiting_source_rate<T: Float>(
+    snr: T,
+    exposure: T,
+    sky_rate: T,
+    dark_rate: T,
+    read_noise: T,
+    pixels: T,
+) -> Result<T, Error>
 ```
 
 `T` is `f32` or `f64`.
 
 - **Inputs:**
 
-| Name | Type | Unit | Meaning | Limits |
-|---|---|---|---|---|
-| `snr` | `f32` or `f64` | see meaning | wanted ratio. | Finite and above 0. |
-| `exposure` | `f32` or `f64` | the time unit of the rates | time. | Finite and above 0. |
-| `sky_rate` | `f32` or `f64` | see meaning | electrons for each pixel for each time unit from the sky. | Finite and at least 0. |
-| `dark_rate` | `f32` or `f64` | see meaning | electrons for each pixel for each time unit from the camera heat. | Finite and at least 0. |
-| `read_noise` | `f32` or `f64` | see meaning | electrons (rms) for each pixel from the camera read-out. | Finite and at least 0. |
-| `pixels` | `f32` or `f64` | the aperture | number of pixels. | A part of a pixel is allowed. Finite and above 0. |
+- `snr` (`f32` or `f64`; unit: see meaning): wanted ratio. Limits: Finite and above 0.
+- `exposure` (`f32` or `f64`; unit: the time unit of the rates): time. Limits: Finite and above 0.
+- `sky_rate` (`f32` or `f64`; unit: see meaning): electrons for each pixel for each time unit from the sky. Limits: Finite and at least 0.
+- `dark_rate` (`f32` or `f64`; unit: see meaning): electrons for each pixel for each time unit from the camera heat. Limits: Finite and at least 0.
+- `read_noise` (`f32` or `f64`; unit: see meaning): electrons (rms) for each pixel from the camera read-out. Limits: Finite and at least 0.
+- `pixels` (`f32` or `f64`; unit: the aperture): number of pixels. Limits: A part of a pixel is allowed. Finite and above 0.
 
 - **Result:** `T`. The source rate, in electrons for each time unit from the whole source.
 - **Errors:**

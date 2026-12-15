@@ -2,18 +2,22 @@
 
 #[test]
 fn readme_indexes_every_root_function_with_units() {
-    // Given the root re-exports, when reading the index, then each function has a row.
+    // Given the root re-exports, when reading the index, then each function has a list item
+    // with its return value and its inputs.
     let root = include_str!("../src/lib.rs");
     let readme = include_str!("../README.md");
-    assert!(readme.contains("| Function | Returns (units) | Main inputs (units) | Note |"));
+    let index = readme.split("\n### Index\n").nth(1).unwrap_or_default();
+    let index = index.split("\n### ").next().unwrap_or_default();
     for export in root.split("pub use ").skip(1) {
         let declaration = export.split(';').next().unwrap_or_default();
         let (_, names) = declaration.rsplit_once("::").unwrap_or_default();
         for name in names.trim_matches(['{', '}', ' ', '\n']).split(',') {
             let name = name.trim();
             if name.starts_with(char::is_lowercase) {
+                let start = format!("- [`{name}`](#{name}): returns ");
+                let item = index.lines().find(|line| line.starts_with(&start));
                 assert!(
-                    readme.contains(&format!("| [`{name}`](#{name}) |")),
+                    item.is_some_and(|line| line.contains("; inputs ")),
                     "missing {name}"
                 );
             }
@@ -585,8 +589,13 @@ fn readme_function_examples_run_and_give_the_printed_result() {
         let section = section.split("\n### ").next().unwrap_or_default();
         let code = block_after(section, "**Example:**", "rust")
             .unwrap_or_else(|| panic!("no example for {name}"));
+        // The README breaks long calls the rustfmt way, so compare without layout.
+        let flat = |text: &str| {
+            let joined: String = text.split_whitespace().collect();
+            joined.replace(",)", ")")
+        };
         assert!(
-            code.contains(&format!("let result = {call};")),
+            flat(code).contains(&flat(&format!("let result = {call};"))),
             "example of {name} does not hold the tested call"
         );
         let shown = block_after(section, "**Example:**", "text")
