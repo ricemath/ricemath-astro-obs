@@ -1,13 +1,17 @@
 --  CCD signal to noise and its quadratic inverses. Rates use electrons/time
 --  (sky and dark per pixel), noise electrons rms/pixel, exposure time units.
+
 generic
    type Real is digits <>;
 package Ricemath_Astro_Obs.Snr with SPARK_Mode => Off is
    --  Float arithmetic and elementary functions require SPARK Off.
    type Result (Ok : Boolean := True) is record
       case Ok is
-         when True => Value : Real := 0.0;
-         when False => Failure : Error;
+         when True =>
+            Value : Real := 0.0;
+
+         when False =>
+            Failure : Error;
       end case;
    end record;
    --  All functions check finite inputs in argument order. Rates and noises
@@ -29,15 +33,33 @@ package Ricemath_Astro_Obs.Snr with SPARK_Mode => Off is
    --  q*(q+hypot(q,2*sqrt(N)))/(2*t), N=n*((B+D)*t+R*R).
    --  Result in electrons/time; errors as above.
    function Signal_To_Noise_Ccd
-     (Source_Rate, Sky_Rate, Dark_Rate, Read_Noise, Digitization_Noise,
-      Pixels, Sky_Pixels, Exposure : Real) return Result;
+     (Source_Rate,
+      Sky_Rate,
+      Dark_Rate,
+      Read_Noise,
+      Digitization_Noise,
+      Pixels,
+      Sky_Pixels,
+      Exposure : Real) return Result;
    --  Forward ratio with n*(1+n/nB), hypot(R,G); dimensionless; errors above.
    function Exposure_Time_Ccd
-     (Snr, Source_Rate, Sky_Rate, Dark_Rate, Read_Noise, Digitization_Noise,
-      Pixels, Sky_Pixels : Real) return Result;
+     (Snr,
+      Source_Rate,
+      Sky_Rate,
+      Dark_Rate,
+      Read_Noise,
+      Digitization_Noise,
+      Pixels,
+      Sky_Pixels : Real) return Result;
    --  Exposure inverse with n*(1+n/nB), hypot(R,G); time units; errors above.
    function Limiting_Source_Rate_Ccd
-     (Snr, Exposure, Sky_Rate, Dark_Rate, Read_Noise, Digitization_Noise,
-      Pixels, Sky_Pixels : Real) return Result;
+     (Snr,
+      Exposure,
+      Sky_Rate,
+      Dark_Rate,
+      Read_Noise,
+      Digitization_Noise,
+      Pixels,
+      Sky_Pixels : Real) return Result;
    --  Rate inverse with n*(1+n/nB), hypot(R,G); electrons/time; errors above.
 end Ricemath_Astro_Obs.Snr;

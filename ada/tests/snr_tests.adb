@@ -23,7 +23,7 @@ package body Snr_Tests is
       Z : constant Real := Real'Value ("0.0");
       E : constant Real := Real'Epsilon;
       function Num (V : String) return Real is
-        (if V = "nan" then Z / Z elsif V = "inf" then 1.0 / Z
+        (if V = "-" then 0.0 elsif V = "nan" then Z / Z elsif V = "inf" then 1.0 / Z
          elsif V = "-inf" then -1.0 / Z else Real'Value (V));
       function Call (N : String; A : Args) return S.Result is
       begin
@@ -77,6 +77,9 @@ package body Snr_Tests is
                   end if;
                end;
             elsif Want = "NoValue" then
+               if Index <= 3 then
+                  Errors (Index) := Errors (Index) + 1;
+               end if;
                Assert (not R.Ok and then R.Failure.Kind = No_Value, "NoValue");
             else
                Assert (not R.Ok and then R.Failure.Kind = Invalid_Input
