@@ -52,20 +52,24 @@ package body Reader_Tests is
       Fn_Col : constant Natural := Fixture_Reader.Column (R.Data, "function");
       Arg_Col : constant Natural := Fixture_Reader.Column (R.Data, "a1");
       Got : Engine.Outcome;
+      function Wrong (Option, Field : String; Args : Engine.Arguments)
+        return Engine.Outcome is
+         pragma Unreferenced (Option, Field, Args);
+      begin
+         return (Value => 0.0, Fault => <>);
+      end Wrong;
    begin
+      Assert (Engine.Replay (R.Data, "airmass_plane_parallel", Wrong'Access).
+        Failures > 0, "dispatch rejects wrong results");
       for Row of R.Data.Rows loop
          declare
             Expected : constant String := To_String (Row (Error_Col));
          begin
-            if Expected = "NoValue" then
-               Got.Fault := (Kind => No_Value, No_Value_Reason => null);
-               Engine.Check (Row, R.Data, Got, Errors);
-            elsif Expected'Length > 13
-              and then Expected (1 .. 13) = "InvalidInput:"
-            then
-               Got.Fault :=
+            if Expected /= "-" then
+               Got.Fault := (if Expected = "NoValue" then
+                 (Kind => No_Value, No_Value_Reason => null) else
                  (Kind => Invalid_Input, Reason => null,
-                  Name => new String'(Expected (14 .. Expected'Last)));
+                  Name => new String'(Expected (14 .. Expected'Last))));
                Engine.Check (Row, R.Data, Got, Errors);
             elsif To_String (Row (Fn_Col)) = "airmass_plane_parallel"
               and then Fixture_Reader.Number
