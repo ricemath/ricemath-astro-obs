@@ -138,15 +138,32 @@ package body Reader_Tests is
       begin
          return (Value => 0.0, Fault => <>);
       end Wrong_32;
+      R32 : constant Fixture_Reader.Read_Result :=
+        Fixture_Reader.Read ("../tests/fixtures/values_f32.tsv");
+      function Matching (Data : Fixture_Reader.Table) return Natural is
+         Count : Natural := 0;
+         Col : constant Natural := Fixture_Reader.Column (Data, "function");
+      begin
+         for Row of Data.Rows loop
+            if Ada.Strings.Unbounded.To_String (Row (Col))
+              = "airmass_plane_parallel"
+            then
+               Count := Count + 1;
+            end if;
+         end loop;
+         return Count;
+      end Matching;
       A : constant Replay_64.Report := Replay_64.Replay
         (R.Data, "airmass_plane_parallel", Wrong_64'Access);
       B : constant Replay_32.Report := Replay_32.Replay
-        (R.Data, "airmass_plane_parallel", Wrong_32'Access);
+        (R32.Data, "airmass_plane_parallel", Wrong_32'Access);
       Missing : constant Replay_64.Report := Replay_64.Replay
         (R.Data, "absent", Wrong_64'Access);
    begin
       Assert (A.Rows > 0 and then A.Error_Rows > 0 and then A.X_Rows > 0,
               "route O, X and error rows checked");
+      Assert (A.Rows = Matching (R.Data), "all f64 rows dispatched");
+      Assert (B.Rows = Matching (R32.Data), "all f32 rows dispatched");
       Assert (A.Failures >= A.Rows, "wrong f64 results rejected");
       Assert (B.Failures >= B.Rows, "wrong f32 results rejected");
       Assert (Missing.Failures > 0, "missing function rejected");

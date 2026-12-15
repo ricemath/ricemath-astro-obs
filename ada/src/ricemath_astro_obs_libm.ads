@@ -3,8 +3,9 @@
 --  Licence: libm (MIT). A port keeps the algorithm and the constants.
 
 package Ricemath_Astro_Obs_Libm
-  with SPARK_Mode => Off
-  --  The functions use float arithmetic and bit views.
+  with
+    SPARK_Mode => Off
+    --  The functions use float arithmetic and bit views.
 is
    function Fabs (X : Float) return Float;
    function Fabs (X : Long_Float) return Long_Float;
