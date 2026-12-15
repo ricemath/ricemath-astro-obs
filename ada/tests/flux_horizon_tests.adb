@@ -350,12 +350,10 @@ package body Flux_Horizon_Tests is
             for N of Reals'[M - 40.0, M, M + 40.0] loop
                Same (Magnitude_Total ([M, N]).Value, Magnitude_Sum (M, N).Value);
             end loop;
-            for N in 1 .. 8 loop
-               if N in 1 | 2 | 4 | 8 then
-                  Near (Magnitude_Total (Real_Array'(1 .. N => M)).Value,
-                        M - 2.5 * Fns.Log (Real (N), 10.0),
-                        16.0 * Eps * (abs M + 2.5 * Fns.Log (Real (N), 10.0)));
-               end if;
+            for N of Reals'[1.0, 2.0, 4.0, 8.0] loop
+               Near (Magnitude_Total (Real_Array'(1 .. Natural (N) => M)).Value,
+                     M - 2.5 * Fns.Log (N, 10.0),
+                     16.0 * Eps * (abs M + 2.5 * Fns.Log (N, 10.0)));
             end loop;
             for A of Reals'[0.01, 1.0, 4.0, 100.0] loop
                Near (Magnitude_Per_Pixel (Surface_Brightness (M, A).Value, A).Value, M,
@@ -388,14 +386,9 @@ package body Flux_Horizon_Tests is
          Same (Magnitude_Total ([-Real'Last, Real'Last]).Value, -Real'Last);
          Same (Magnitude_Total ([Real'Last, -Real'Last]).Value, -Real'Last);
          Assert (Magnitude_Error_From_Snr (Real'Last).Value > 0.0, "large SNR");
-         declare
-            Overflow : constant Result := Flux_Ratio_From_Magnitude (-800.0);
-            Tiny_Snr : constant Result := Magnitude_Error_From_Snr (Real'Succ (0.0));
-         begin
-            Assert (not Overflow.Ok and then Overflow.Failure.Kind = No_Value
-                    and then not Tiny_Snr.Ok and then Tiny_Snr.Failure.Kind = No_Value,
-                    "overflow is an error value");
-         end;
+         Assert (Flux_Ratio_From_Magnitude (-800.0).Failure.Kind = No_Value
+                 and then Magnitude_Error_From_Snr (Real'Succ (0.0)).Failure.Kind = No_Value,
+                 "overflow is an error value");
       end Errors;
       procedure Run is
       begin
