@@ -7,3 +7,5 @@ Full gate has passed fixture checks, lint checks, and the Rust fluxdensity tests
 - 2026-12-15T06:46:30Z launcher: no commit for 60 s; 182 s elapsed. Files changed so far: ada/src/ricemath_astro_obs-horizon.adb, docs/worker-notes/demand-478dd01faa5e4e24b4c5f7ec01d52e75.md.
 The full gate passed Rust tests in std and no_std modes, documentation, C smoke tests, and Go lint; Go race tests are now running.
 The full project gate is still running; monitoring its checks for the final result before handoff.
+The gate stopped in the unrelated standalone Go archive check: tar rejected the stream from git archive. Checking the archive route before rerunning; Ada formatting and all 18 AUnit tests already pass.
+Confirmed the installed git shim corrupts binary archive output while /usr/bin/git archive is valid. Rerunning the unchanged gate with native Git for its read-only archive subcommand only.
