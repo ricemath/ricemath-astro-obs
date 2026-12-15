@@ -14,12 +14,6 @@ Under construction. The package for R will give you the same functions as the Ru
 
 Under construction. The package for Java will give you the same functions as the Rust library, with names and types that fit Java. Until then, use the C page if your tools can call C, or the Python page if you can run Python.
 
-<a id="ada"></a>
-
-## Ada
-
-Under construction. The package for Ada will give you the same functions as the Rust library, with names and types that fit Ada. Until then, use the C page if your tools can call C, or the Python page if you can run Python.
-
 <a id="kotlin"></a>
 
 ## Kotlin
