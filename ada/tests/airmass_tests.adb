@@ -94,21 +94,20 @@ package body Airmass_Tests is
 
       procedure Check_Error (R : Air.Result; Want : String) is
          Prefix : constant String := "InvalidInput:";
-      begin
-         if R.Ok then
-            Fail ("expected " & Want & ", got a value");
-         elsif Want'Length > Prefix'Length
+         Named  : constant Boolean :=
+           Want'Length > Prefix'Length
            and then Want (Want'First .. Want'First + Prefix'Length - 1)
-                    = Prefix
+                    = Prefix;
+      begin
+         if R.Ok
+           or else (Named
+                    and then (R.Failure.Kind /= Invalid_Input
+                              or else R.Failure.Name.all
+                                      /= Want (Want'First + Prefix'Length
+                                               .. Want'Last)))
+           or else (not Named and then R.Failure.Kind /= No_Value)
          then
-            if R.Failure.Kind /= Invalid_Input
-              or else R.Failure.Name.all
-                      /= Want (Want'First + Prefix'Length .. Want'Last)
-            then
-               Fail ("expected " & Want & ", got " & Message (R.Failure));
-            end if;
-         elsif R.Failure.Kind /= No_Value then
-            Fail ("expected " & Want & ", got " & Message (R.Failure));
+            Fail ("expected " & Want & ", got something else");
          end if;
       end Check_Error;
 
@@ -116,24 +115,16 @@ package body Airmass_Tests is
          O     : constant Long_Float := To_Long (Cell ("o"));
          Bound : constant Long_Float :=
            To_Long (Cell ("k")) * (Eps * To_Long (Cell ("scale")));
-         Y     : Long_Float;
       begin
          if not R.Ok then
             Fail ("unexpected error " & Message (R.Failure));
-            return;
-         end if;
-         Y := Long_Float (R.Value);
-         if not (abs (Y - O) <= Bound) then
-            Fail ("route O: got" & Y'Image & " oracle" & O'Image);
-         end if;
-         if Cell ("x") /= "-" then
-            declare
-               X : constant Long_Float := To_Long (Cell ("x"));
-            begin
-               if not (abs (Y - X) <= Bound + abs (X - O)) then
-                  Fail ("route X: got" & Y'Image & " x" & X'Image);
-               end if;
-            end;
+         elsif not (abs (Long_Float (R.Value) - O) <= Bound) then
+            Fail ("route O: got" & Long_Float (R.Value)'Image);
+         elsif Cell ("x") /= "-"
+           and then not (abs (Long_Float (R.Value) - To_Long (Cell ("x")))
+                         <= Bound + abs (To_Long (Cell ("x")) - O))
+         then
+            Fail ("route X: got" & Long_Float (R.Value)'Image);
          end if;
       end Check_Value;
    begin
@@ -166,25 +157,17 @@ package body Airmass_Tests is
    function Replay_32 is new Replay (Float, F32);
    function Replay_64 is new Replay (Long_Float, F64);
 
-   procedure Test_Replay_F64 (T : in out AUnit.Test_Cases.Test_Case'Class) is
+   procedure Test_Replay (T : in out AUnit.Test_Cases.Test_Case'Class) is
       pragma Unreferenced (T);
-      Rows : Natural;
-      Bad  : constant Natural :=
-        Replay_64 (Fixture ("values.tsv"), Rows);
+      R64, R32 : Natural;
+      B64      : constant Natural := Replay_64 (Fixture ("values.tsv"), R64);
+      B32      : constant Natural :=
+        Replay_32 (Fixture ("values_f32.tsv"), R32);
    begin
-      Assert (Rows > 0, "no airmass rows in values.tsv");
-      Assert (Bad = 0, "failed f64 airmass rows:" & Bad'Image);
-   end Test_Replay_F64;
-
-   procedure Test_Replay_F32 (T : in out AUnit.Test_Cases.Test_Case'Class) is
-      pragma Unreferenced (T);
-      Rows : Natural;
-      Bad  : constant Natural :=
-        Replay_32 (Fixture ("values_f32.tsv"), Rows);
-   begin
-      Assert (Rows > 0, "no airmass rows in values_f32.tsv");
-      Assert (Bad = 0, "failed f32 airmass rows:" & Bad'Image);
-   end Test_Replay_F32;
+      Assert (R64 > 0 and then R32 > 0, "no airmass rows in a fixture");
+      Assert (B64 = 0, "failed f64 airmass rows:" & B64'Image);
+      Assert (B32 = 0, "failed f32 airmass rows:" & B32'Image);
+   end Test_Replay;
 
    --  Port of the Rust test zenith_gives_one.
    procedure Test_Zenith_Gives_One
@@ -260,8 +243,7 @@ package body Airmass_Tests is
    overriding procedure Register_Tests (T : in out Case_Type) is
       use AUnit.Test_Cases.Registration;
    begin
-      Register_Routine (T, Test_Replay_F64'Access, "Replay f64 rows");
-      Register_Routine (T, Test_Replay_F32'Access, "Replay f32 rows");
+      Register_Routine (T, Test_Replay'Access, "Replay f64 and f32 rows");
       Register_Routine
         (T, Test_Zenith_Gives_One'Access, "Rust test zenith_gives_one");
       Register_Routine
