@@ -1,13 +1,20 @@
 # MATLAB and Octave functions
 
-## Status
+**Languages:** [Rust](https://github.com/ricemath/ricemath-astro-obs/blob/main/README.md) | [Go](https://github.com/ricemath/ricemath-astro-obs/blob/main/go/README.md) | [Python](https://github.com/ricemath/ricemath-astro-obs/blob/main/python/README.md) | [JavaScript and TypeScript](https://github.com/ricemath/ricemath-astro-obs/blob/main/wasm/js/README.md) | [C](https://github.com/ricemath/ricemath-astro-obs/blob/main/docs/c-api.md) | [R (under construction)](https://github.com/ricemath/ricemath-astro-obs/blob/main/docs/pages/under-construction.md#r) | [Perl](https://github.com/ricemath/ricemath-astro-obs/blob/main/docs/perl.md) | [Java (under construction)](https://github.com/ricemath/ricemath-astro-obs/blob/main/docs/pages/under-construction.md#java) | [Ada](https://github.com/ricemath/ricemath-astro-obs/blob/main/docs/ada.md) | [Kotlin (under construction)](https://github.com/ricemath/ricemath-astro-obs/blob/main/docs/pages/under-construction.md#kotlin) | [Fortran (under construction)](https://github.com/ricemath/ricemath-astro-obs/blob/main/docs/pages/under-construction.md#fortran) | [MATLAB and Octave](https://github.com/ricemath/ricemath-astro-obs/blob/main/docs/matlab.md) | [C# and .NET (under construction)](https://github.com/ricemath/ricemath-astro-obs/blob/main/docs/pages/under-construction.md#csharp) | [Excel](https://github.com/ricemath/ricemath-astro-obs/blob/main/docs/excel.md) | [PHP (under construction)](https://github.com/ricemath/ricemath-astro-obs/blob/main/docs/pages/under-construction.md#php) | [Swift (under construction)](https://github.com/ricemath/ricemath-astro-obs/blob/main/docs/pages/under-construction.md#swift) | [Visual Basic (under construction)](https://github.com/ricemath/ricemath-astro-obs/blob/main/docs/pages/under-construction.md#vb)
 
-The unpublished `ricemath.astroobs` namespace wraps the C library through one MEX gateway.
-The package targets its build Octave/platform/architecture and includes both MIT and Apache-2.0 licences.
+This library does the sums that an observer of the night sky needs. It answers questions like these: how much of a star's light does the air take away? How long must the camera expose to get a clean picture? How big is one pixel on the sky? Amateur astronomers, students, and people who write software for telescopes use it. For example, you plan to take a picture of a faint galaxy low in the sky. You give the library the angle of the galaxy and the numbers of your camera. It tells you how much light the air takes away and how long you must expose. You can then plan the night before you go outside. Each function takes plain numbers and gives back one number or an error.
 
-## Build with Octave
+In this page, `ricemath.astroobs` is the MATLAB package that holds every function. The page works for MATLAB and for Octave. It tells you where they differ.
 
-Requires Octave 8+, `mkoctfile`, Python 3, and offline Rust dependencies. From the root on Linux:
+## Install
+
+The package is in this repository. It is not in a package registry. You build it from a checkout of the repository. The gateway runs on Linux with Octave 8 or later. MATLAB needs R2017b or later and a C compiler that MATLAB supports. The package targets the Octave version, platform and architecture that built it.
+
+You need Octave 8 or later, `mkoctfile`, Python 3 and the Rust toolchain. Python is only for the build of the package archive.
+
+### Build with Octave
+
+From the root of the checkout on Linux:
 
 ```sh
 nice -n 10 cargo build --offline --locked -j 2 --release -p ricemath-astro-obs-capi
@@ -23,23 +30,18 @@ archive = build_pkg(tempname(), which('ricemath_astroobs_mex'));
 pkg('install', '-local', archive);
 ```
 
-`build_pkg` rejects checkout paths, including symlinks; staging is removed after archiving.
-The archive contains wrappers, generated namespace, MEX, DESCRIPTION, licences, COPYING,
-and INDEX from `gen_mex.py --list`. Python is needed only to build the archive.
+`build_pkg` rejects checkout paths, including symlinks. It removes its staging folder after it makes the archive. The archive holds the wrappers, the generated namespace, the MEX file, DESCRIPTION, both licences, COPYING and INDEX.
 
-In a fresh Octave session:
+The import line, in a fresh Octave session:
 
 ```matlab
 pkg load ricemath-astroobs
 ricemath.astroobs.airmass_plane_parallel(0)
 ```
 
-The package test isolates prefixes, lists, and XDG configuration in a temporary Octave process,
-removes checkout paths, calls installed wrappers, uninstalls, and removes temporary folders.
+### Build with MATLAB
 
-## Build with MATLAB
-
-Build Rust as above, then run MATLAB from the root with a configured C compiler (Linux):
+Build the Rust library as above. Then run MATLAB from the root of the checkout, with a C compiler set up (Linux):
 
 ```matlab
 mex('-R2017b', '-Icapi/include', '-Imatlab/src', '-Imatlab/generated', ...
@@ -49,109 +51,44 @@ mex('-R2017b', '-Icapi/include', '-Imatlab/src', '-Imatlab/generated', ...
 addpath('matlab/src', 'matlab/generated', 'target/matlab');
 ```
 
-Adapt library names/linker flags per platform; MATLAB needs its own gateway. Without a licence,
-the gate leaves MATLAB build, smoke test, and `checkcode` to the owner (D54).
+On other platforms, change the library names and the linker flags. MATLAB needs its own gateway file, built by this `mex` call. The import line for MATLAB is the `addpath` line.
 
-## API
+### What differs between MATLAB and Octave
 
-The table lists double C exports; append `_f32` for single precision except `version`.
-All `double` inputs select f64; any `single` input selects f32 for every argument and result.
-Only real, full double/single arrays are accepted; scalars broadcast against matching array sizes.
-`langley_fit` and `magnitude_total` accept row/column vectors without broadcasting and return
-scalars. Fit fields use the selected class; `version()` returns a character vector.
+- Octave loads the package with `pkg load ricemath-astroobs`. MATLAB uses `addpath` and has no `pkg`.
+- You build the MEX file with `mkoctfile --mex` for Octave and with `mex` for MATLAB. The two files do not work in the other program.
+- Octave 8 or later is tested. MATLAB R2017b or later is the target. The test gate has no MATLAB licence, so the owner runs the MATLAB build.
+- The functions, the results and the errors are the same in both.
 
-Angles are radians. Units and domains are those of the [C API](c-api.md#functions-and-units).
+## Quick start
 
-| C export (double) | MATLAB call | Arguments in order | Result / fields |
-|---|---|---|---|
-| `rm_astroobs_ab_magnitude` | `ricemath.astroobs.ab_magnitude(flux_density)` | `flux_density` | AB magnitude; mag (input Jy) |
-| `rm_astroobs_absolute_magnitude` | `ricemath.astroobs.absolute_magnitude(magnitude, distance_pc)` | `magnitude, distance_pc` | Absolute magnitude; mag |
-| `rm_astroobs_airmass_exponential` | `ricemath.astroobs.airmass_exponential(zenith, radius_ratio)` | `zenith, radius_ratio` | Airmass; dimensionless |
-| `rm_astroobs_airmass_plane_parallel` | `ricemath.astroobs.airmass_plane_parallel(zenith)` | `zenith` | Airmass; dimensionless |
-| `rm_astroobs_airmass_spherical` | `ricemath.astroobs.airmass_spherical(zenith, radius_ratio)` | `zenith, radius_ratio` | Airmass; dimensionless |
-| `rm_astroobs_angstrom_exponent` | `ricemath.astroobs.angstrom_exponent(tau_1, wavelength_1, tau_2, wavelength_2)` | `tau_1, wavelength_1, tau_2, wavelength_2` | Angstrom exponent; dimensionless |
-| `rm_astroobs_angular_size` | `ricemath.astroobs.angular_size(size, focal_length)` | `size, focal_length` | Full angular size; rad |
-| `rm_astroobs_apparent_magnitude` | `ricemath.astroobs.apparent_magnitude(absolute, distance_pc)` | `absolute, distance_pc` | magnitudes. |
-| `rm_astroobs_count_rate` | `ricemath.astroobs.count_rate(magnitude, zero_point)` | `magnitude, zero_point` | Counts per time unit of the zero point |
-| `rm_astroobs_differential_refraction` | `ricemath.astroobs.differential_refraction(true_zenith, index_1, index_2)` | `true_zenith, index_1, index_2` | Differential refraction; rad |
-| `rm_astroobs_diffraction_limit` | `ricemath.astroobs.diffraction_limit(wavelength, aperture)` | `wavelength, aperture` | First dark-ring angle; rad |
-| `rm_astroobs_distance_from_modulus` | `ricemath.astroobs.distance_from_modulus(modulus)` | `modulus` | Distance; pc |
-| `rm_astroobs_distance_modulus` | `ricemath.astroobs.distance_modulus(distance_pc)` | `distance_pc` | Distance modulus; mag |
-| `rm_astroobs_exposure_time` | `ricemath.astroobs.exposure_time(snr, source_rate, sky_rate, dark_rate, read_noise, pixels)` | `snr, source_rate, sky_rate, dark_rate, read_noise, pixels` | Exposure; rate time unit |
-| `rm_astroobs_exposure_time_ccd` | `ricemath.astroobs.exposure_time_ccd(snr, source_rate, sky_rate, dark_rate, read_noise, digitization_noise, pixels, sky_pixels)` | `snr, source_rate, sky_rate, dark_rate, read_noise, digitization_noise, pixels, sky_pixels` | the rate time unit. |
-| `rm_astroobs_extinction_from_optical_depth` | `ricemath.astroobs.extinction_from_optical_depth(optical_depth)` | `optical_depth` | Extinction coefficient; mag/airmass |
-| `rm_astroobs_extra_atmospheric_magnitude` | `ricemath.astroobs.extra_atmospheric_magnitude(magnitude, coefficient, airmass)` | `magnitude, coefficient, airmass` | Extra-atmospheric magnitude; mag |
-| `rm_astroobs_flux_density_from_ab` | `ricemath.astroobs.flux_density_from_ab(magnitude)` | `magnitude` | Flux density; Jy |
-| `rm_astroobs_flux_density_from_st` | `ricemath.astroobs.flux_density_from_st(magnitude)` | `magnitude` | Flux density; erg s^-1 cm^-2 A^-1 |
-| `rm_astroobs_flux_lambda_from_nu` | `ricemath.astroobs.flux_lambda_from_nu(flux_density, wavelength)` | `flux_density, wavelength` | Flux density; erg s^-1 cm^-2 A^-1 (input Jy, wavelength A) |
-| `rm_astroobs_flux_nu_from_lambda` | `ricemath.astroobs.flux_nu_from_lambda(flux_density, wavelength)` | `flux_density, wavelength` | Flux density; Jy (input erg s^-1 cm^-2 A^-1, wavelength A) |
-| `rm_astroobs_flux_ratio_from_magnitude` | `ricemath.astroobs.flux_ratio_from_magnitude(magnitude_difference)` | `magnitude_difference` | Flux ratio; dimensionless |
-| `rm_astroobs_focal_plane_angle` | `ricemath.astroobs.focal_plane_angle(offset, focal_length)` | `offset, focal_length` | Field angle; rad |
-| `rm_astroobs_focal_plane_offset` | `ricemath.astroobs.focal_plane_offset(angle, focal_length)` | `angle, focal_length` | Offset; focal length unit |
-| `rm_astroobs_hour_angle_at_zenith_distance` | `ricemath.astroobs.hour_angle_at_zenith_distance(zenith, declination, latitude)` | `zenith, declination, latitude` | Nonnegative hour angle; rad |
-| `rm_astroobs_langley_fit` | `ricemath.astroobs.langley_fit(airmass, magnitude)` | `airmass, magnitude` | Scalar struct: `slope` (mag/airmass), `intercept` (mag) |
-| `rm_astroobs_limiting_source_rate` | `ricemath.astroobs.limiting_source_rate(snr, exposure, sky_rate, dark_rate, read_noise, pixels)` | `snr, exposure, sky_rate, dark_rate, read_noise, pixels` | Source rate; electrons per exposure time unit |
-| `rm_astroobs_limiting_source_rate_ccd` | `ricemath.astroobs.limiting_source_rate_ccd(snr, exposure, sky_rate, dark_rate, read_noise, digitization_noise, pixels, sky_pixels)` | `snr, exposure, sky_rate, dark_rate, read_noise, digitization_noise, pixels, sky_pixels` | electrons per time unit. |
-| `rm_astroobs_magnitude_error_from_snr` | `ricemath.astroobs.magnitude_error_from_snr(snr)` | `snr` | magnitudes. |
-| `rm_astroobs_magnitude_from_flux_ratio` | `ricemath.astroobs.magnitude_from_flux_ratio(ratio)` | `ratio` | Magnitude difference; mag |
-| `rm_astroobs_magnitude_per_pixel` | `ricemath.astroobs.magnitude_per_pixel(surface_brightness, pixel_area)` | `surface_brightness, pixel_area` | Pixel magnitude; mag |
-| `rm_astroobs_magnitude_sum` | `ricemath.astroobs.magnitude_sum(magnitude_1, magnitude_2)` | `magnitude_1, magnitude_2` | Combined magnitude; mag |
-| `rm_astroobs_magnitude_total` | `ricemath.astroobs.magnitude_total(magnitudes)` | `magnitudes` | Combined magnitude; mag |
-| `rm_astroobs_observed_magnitude` | `ricemath.astroobs.observed_magnitude(magnitude, coefficient, airmass)` | `magnitude, coefficient, airmass` | Observed magnitude; mag |
-| `rm_astroobs_optical_depth_from_extinction` | `ricemath.astroobs.optical_depth_from_extinction(coefficient)` | `coefficient` | Optical depth; dimensionless |
-| `rm_astroobs_optical_depth_power_law` | `ricemath.astroobs.optical_depth_power_law(tau_ref, wavelength, wavelength_ref, exponent)` | `tau_ref, wavelength, wavelength_ref, exponent` | Optical depth; dimensionless |
-| `rm_astroobs_parallactic_angle` | `ricemath.astroobs.parallactic_angle(hour_angle, declination, latitude)` | `hour_angle, declination, latitude` | Parallactic angle; rad |
-| `rm_astroobs_parallactic_angle_rate` | `ricemath.astroobs.parallactic_angle_rate(hour_angle, declination, latitude)` | `hour_angle, declination, latitude` | Parallactic angle rate; rad per rad of hour angle |
-| `rm_astroobs_plate_scale` | `ricemath.astroobs.plate_scale(focal_length)` | `focal_length` | Plate scale; rad per length unit |
-| `rm_astroobs_rayleigh_optical_depth` | `ricemath.astroobs.rayleigh_optical_depth(tau_ref, wavelength, wavelength_ref, pressure, pressure_ref)` | `tau_ref, wavelength, wavelength_ref, pressure, pressure_ref` | Optical depth; dimensionless |
-| `rm_astroobs_refraction_from_apparent` | `ricemath.astroobs.refraction_from_apparent(apparent_zenith, index)` | `apparent_zenith, index` | Refraction; rad |
-| `rm_astroobs_refraction_from_true` | `ricemath.astroobs.refraction_from_true(true_zenith, index)` | `true_zenith, index` | Refraction; rad |
-| `rm_astroobs_refraction_shell_from_apparent` | `ricemath.astroobs.refraction_shell_from_apparent(apparent_zenith, index, radius_ratio)` | `apparent_zenith, index, radius_ratio` | radians. |
-| `rm_astroobs_refraction_shell_from_true` | `ricemath.astroobs.refraction_shell_from_true(true_zenith, index, radius_ratio)` | `true_zenith, index, radius_ratio` | radians. |
-| `rm_astroobs_refraction_tan_series` | `ricemath.astroobs.refraction_tan_series(apparent_zenith, a, b)` | `apparent_zenith, a, b` | Refraction; rad |
-| `rm_astroobs_signal_to_noise` | `ricemath.astroobs.signal_to_noise(source_rate, sky_rate, dark_rate, read_noise, pixels, exposure)` | `source_rate, sky_rate, dark_rate, read_noise, pixels, exposure` | Signal-to-noise ratio; dimensionless |
-| `rm_astroobs_signal_to_noise_ccd` | `ricemath.astroobs.signal_to_noise_ccd(source_rate, sky_rate, dark_rate, read_noise, digitization_noise, pixels, sky_pixels, exposure)` | `source_rate, sky_rate, dark_rate, read_noise, digitization_noise, pixels, sky_pixels, exposure` | dimensionless. |
-| `rm_astroobs_size_from_angle` | `ricemath.astroobs.size_from_angle(angle, focal_length)` | `angle, focal_length` | Full size; focal length unit |
-| `rm_astroobs_st_magnitude` | `ricemath.astroobs.st_magnitude(flux_density)` | `flux_density` | ST magnitude; mag (input erg s^-1 cm^-2 A^-1) |
-| `rm_astroobs_surface_brightness` | `ricemath.astroobs.surface_brightness(magnitude, pixel_area)` | `magnitude, pixel_area` | magnitudes. |
-| `rm_astroobs_transmission` | `ricemath.astroobs.transmission(optical_depth, airmass)` | `optical_depth, airmass` | Transmission; dimensionless |
-| `rm_astroobs_version` | `ricemath.astroobs.version()` | None | Library version; character vector |
-| `rm_astroobs_zenith_distance` | `ricemath.astroobs.zenith_distance(hour_angle, declination, latitude)` | `hour_angle, declination, latitude` | Zenith distance; rad |
-| `rm_astroobs_zenith_distance_rate` | `ricemath.astroobs.zenith_distance_rate(hour_angle, declination, latitude)` | `hour_angle, declination, latitude` | Zenith distance rate; rad per rad of hour angle |
+Words to know:
 
-### Results and errors
+- **Zenith:** The point in the sky straight above you.
+- **Zenith distance:** The angle between an object and the zenith.
+- **Airmass:** The amount of air that light crosses, compared with the amount straight overhead.
+- **Magnitude:** A number for the brightness of a star. A lower number means a brighter star.
+- **Extinction:** The loss of light in the air.
+- **Optical depth:** A number for how opaque the air is.
+- **Refraction:** The bend of light in the air.
+- **Flux density:** The power of light for each unit of area and each unit of colour.
+- **Jansky:** A unit of flux density. 1 jansky is 1e-23 erg per second per square centimetre per hertz.
+- **AB and ST magnitude:** Two systems that tie a magnitude to a flux density.
+- **Hour angle:** How far an object is west of the north-south line in the sky.
+- **Declination:** How far an object is north of the sky equator.
+- **Latitude:** How far the observer is north of the Earth equator.
+- **Parallactic angle:** The tilt of the up direction of the sky at an object.
+- **Plate scale:** The angle of sky for each unit of length on the sensor.
+- **Focal length:** The distance from the lens or mirror to the sensor.
+- **Signal-to-noise ratio:** The size of the signal divided by the size of the random noise.
+- **Read noise:** The random error that the camera adds when it reads a pixel.
+- **Dark rate:** The count that the camera makes with no light, from its own heat.
+- **Parsec:** A unit of distance. 1 parsec is about 3.26 light years.
+- **Radian:** A unit of angle. 1 radian is about 57.3 degrees.
+- **InvalidInput:** An error. An input is outside its allowed range.
+- **NoValue:** An error. The inputs are valid, but no finite result exists.
 
-With one output, `result = ricemath.astroobs.<function>(...)` throws on a C error.
-With two outputs, `[result, err] = ricemath.astroobs.<function>(...)` returns `err = []` on
-success or `result = []` plus an error struct on failure. Array failures return no partial result.
-
-The error struct contains `status` (complete C status), `kind_name`, `field`, `reason`, and
-`message`. Optional `expected`, `found`, `index`, `expected_value`, and `found_value` appear
-only for set C detail bits; current core errors set none. Counts are `uint64`, values `double`.
-Status identifies the C argument position; `field` identifies the core input.
-One-output C failures throw `ricemath:astroobs:` identifiers with suffixes `invalid_input`,
-`no_value`, `null_pointer`, `panic`, or `unknown_error`. Gateway errors always throw, including
-with two outputs: `type`, `size`, `nargin`, `nargout`, or `unknown` under the same prefix.
-
-## Bits
-
-The C gateway preserves core f64/f32 bits through `libm`; mixed inputs round to single first.
-Compare bits using `typecast`; the example's `%.12g` does not show every bit.
-
-## Lint and tests
-
-Run `nice -n 10 tools/gate.sh` from the root; it must end with `GATE GREEN`. Checks:
-
-- `python3 -I tools/matlab/gen_mex.py --check`: generated wrappers and adapters.
-- `mh_style matlab`, `mh_lint matlab`, `mh_metric --ci matlab`: miss_hit rules.
-- GCC, clang-tidy, cppcheck: gateway C lint when installed; `mkoctfile --mex`: build.
-- `matlab/tests/run_tests.m`: every `test_*.m`; fixture replay against Rust `fixture_results`
-  checks bits, codes, and detail fields in both precisions. `test_docs.m` checks code/output,
-  drift line diagnostics, and API coverage; `test_pkg.m` checks temporary build/install/load.
-
-Tests run in under one minute. Regenerate generated files; never edit them by hand.
-Lint exceptions: `%| pragma Justify(mh_metric, "<metric>", "<reason>");` or `% mh:ignore_style -- <reason>`.
-## Example
+A program that gets results:
 
 ```matlab
 % example  Typical calls through the MATLAB/Octave C gateway.
@@ -171,7 +108,6 @@ fprintf('error: %.12g %s %s (empty result: %.12g)\n', ...
         err.status, err.kind_name, err.field, isempty(result));
 ```
 
-<!-- expected output of matlab/examples/example.m -->
 ```text
 airmass: 2.74778658921
 observed magnitude: 12.5495573178
@@ -180,3 +116,1653 @@ exposure: 6.34651629718
 plate scale (single): 0.0010000000475
 error: 513 invalid_input radius_ratio (empty result: 1)
 ```
+
+The last lines of this program show an error. A call with two outputs does not throw. It gives an empty result and an error struct. The `status` 513 means an invalid input. The `field` names the input that is wrong.
+
+A program that catches an error from a call with one output:
+
+```matlab
+try
+    ricemath.astroobs.airmass_plane_parallel(2);
+catch caught
+    fprintf('%s\n', caught.identifier);
+end
+```
+
+```text
+ricemath:astroobs:invalid_input
+```
+
+## Functions
+
+The table lists each function. The name links to its section. All functions are in the package `ricemath.astroobs`. For each function, append `_f32` to the C name for single precision, but in MATLAB and Octave you call the same name. A `single` input selects single precision.
+
+| Function | Result |
+|---|---|
+| [`airmass_plane_parallel`](#airmass_plane_parallel) | Airmass; dimensionless |
+| [`airmass_spherical`](#airmass_spherical) | Airmass; dimensionless |
+| [`airmass_exponential`](#airmass_exponential) | Airmass; dimensionless |
+| [`refraction_from_apparent`](#refraction_from_apparent) | Refraction; rad |
+| [`refraction_from_true`](#refraction_from_true) | Refraction; rad |
+| [`differential_refraction`](#differential_refraction) | Differential refraction; rad |
+| [`refraction_tan_series`](#refraction_tan_series) | Refraction; rad |
+| [`zenith_distance`](#zenith_distance) | Zenith distance; rad |
+| [`parallactic_angle`](#parallactic_angle) | Parallactic angle; rad |
+| [`hour_angle_at_zenith_distance`](#hour_angle_at_zenith_distance) | Nonnegative hour angle; rad |
+| [`observed_magnitude`](#observed_magnitude) | Observed magnitude; mag |
+| [`extra_atmospheric_magnitude`](#extra_atmospheric_magnitude) | Extra-atmospheric magnitude; mag |
+| [`transmission`](#transmission) | Transmission; dimensionless |
+| [`extinction_from_optical_depth`](#extinction_from_optical_depth) | Extinction coefficient; mag/airmass |
+| [`optical_depth_from_extinction`](#optical_depth_from_extinction) | Optical depth; dimensionless |
+| [`magnitude_from_flux_ratio`](#magnitude_from_flux_ratio) | Magnitude difference; mag |
+| [`flux_ratio_from_magnitude`](#flux_ratio_from_magnitude) | Flux ratio; dimensionless |
+| [`magnitude_sum`](#magnitude_sum) | Combined magnitude; mag |
+| [`distance_modulus`](#distance_modulus) | Distance modulus; mag |
+| [`distance_from_modulus`](#distance_from_modulus) | Distance; pc |
+| [`absolute_magnitude`](#absolute_magnitude) | Absolute magnitude; mag |
+| [`magnitude_per_pixel`](#magnitude_per_pixel) | Pixel magnitude; mag |
+| [`count_rate`](#count_rate) | Counts per time unit of the zero point |
+| [`ab_magnitude`](#ab_magnitude) | AB magnitude; mag (input Jy) |
+| [`flux_density_from_ab`](#flux_density_from_ab) | Flux density; Jy |
+| [`st_magnitude`](#st_magnitude) | ST magnitude; mag (input erg s^-1 cm^-2 A^-1) |
+| [`flux_density_from_st`](#flux_density_from_st) | Flux density; erg s^-1 cm^-2 A^-1 |
+| [`flux_nu_from_lambda`](#flux_nu_from_lambda) | Flux density; Jy (input erg s^-1 cm^-2 A^-1, wavelength A) |
+| [`flux_lambda_from_nu`](#flux_lambda_from_nu) | Flux density; erg s^-1 cm^-2 A^-1 (input Jy, wavelength A) |
+| [`plate_scale`](#plate_scale) | Plate scale; rad per length unit |
+| [`angular_size`](#angular_size) | Full angular size; rad |
+| [`size_from_angle`](#size_from_angle) | Full size; focal length unit |
+| [`focal_plane_angle`](#focal_plane_angle) | Field angle; rad |
+| [`focal_plane_offset`](#focal_plane_offset) | Offset; focal length unit |
+| [`diffraction_limit`](#diffraction_limit) | First dark-ring angle; rad |
+| [`signal_to_noise`](#signal_to_noise) | Signal-to-noise ratio; dimensionless |
+| [`exposure_time`](#exposure_time) | Exposure; rate time unit |
+| [`limiting_source_rate`](#limiting_source_rate) | Source rate; electrons per exposure time unit |
+| [`langley_fit`](#langley_fit) | Scalar struct: `slope` (mag/airmass), `intercept` (mag) |
+| [`optical_depth_power_law`](#optical_depth_power_law) | Optical depth; dimensionless |
+| [`angstrom_exponent`](#angstrom_exponent) | Angstrom exponent; dimensionless |
+| [`rayleigh_optical_depth`](#rayleigh_optical_depth) | Optical depth; dimensionless |
+| [`zenith_distance_rate`](#zenith_distance_rate) | Zenith distance rate; rad per rad of hour angle |
+| [`parallactic_angle_rate`](#parallactic_angle_rate) | Parallactic angle rate; rad per rad of hour angle |
+| [`surface_brightness`](#surface_brightness) | magnitudes. |
+| [`apparent_magnitude`](#apparent_magnitude) | magnitudes. |
+| [`magnitude_error_from_snr`](#magnitude_error_from_snr) | magnitudes. |
+| [`refraction_shell_from_apparent`](#refraction_shell_from_apparent) | radians. |
+| [`refraction_shell_from_true`](#refraction_shell_from_true) | radians. |
+| [`signal_to_noise_ccd`](#signal_to_noise_ccd) | dimensionless. |
+| [`exposure_time_ccd`](#exposure_time_ccd) | the rate time unit. |
+| [`limiting_source_rate_ccd`](#limiting_source_rate_ccd) | electrons per time unit. |
+| [`magnitude_total`](#magnitude_total) | Combined magnitude; mag |
+| [`version`](#version) | Library version; character vector |
+
+### `airmass_plane_parallel`
+
+- **In plain words:** Tells you how much air a star's light crosses when you treat the air as a flat sheet. Use it for stars that are not near the horizon.
+
+- **Call:** `ricemath.astroobs.airmass_plane_parallel(zenith)`
+- **Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `zenith` | `double` or `single` array | radians | angle from straight overhead, in radians | At least 0 and less than pi/2 (about 1.5708) |
+
+- **Result:** The airmass. It has no unit. It is 1 straight overhead. The class is `double`, or `single` when any input is `single`.
+- **Errors:** Fails with `ricemath:astroobs:invalid_input` when `zenith` is not a finite number, is below 0, or is pi/2 or more. Fails with `ricemath:astroobs:no_value` when the result is too large for the number type. A call with one output throws these identifiers. A call with two outputs returns them in the error struct. Correct the input that `field` names.
+- **Example:**
+
+```matlab
+result = ricemath.astroobs.airmass_plane_parallel(1.0);
+fprintf('%.12g\n', result);
+```
+
+```text
+1.85081571768
+```
+
+- **Method:** It returns 1 divided by the cosine of the zenith angle.
+
+### `airmass_spherical`
+
+- **In plain words:** Tells you how much air a star's light crosses when the air is a round shell of equal density around the planet. Use it when the star is close to the horizon.
+
+- **Call:** `ricemath.astroobs.airmass_spherical(zenith, radius_ratio)`
+- **Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `zenith` | `double` or `single` array | radians | angle from straight overhead, in radians | From 0 to pi/2, including pi/2 |
+| `radius_ratio` | `double` or `single` array | none | planet radius divided by the height of the air shell | It has no unit. It must be above 0 and at most the largest number of the type divided by 4. Use one length unit for both lengths |
+
+- **Result:** The airmass. It has no unit. The class is `double`, or `single` when any input is `single`.
+- **Errors:** Fails with `ricemath:astroobs:invalid_input` when `zenith` or `radius_ratio` is outside its range. Fails with `ricemath:astroobs:no_value` when the result is not finite. A call with one output throws these identifiers. A call with two outputs returns them in the error struct. Correct the input that `field` names.
+- **Example:**
+
+```matlab
+result = ricemath.astroobs.airmass_spherical(1.2, 6371 / 8.4);
+fprintf('%.12g\n', result);
+```
+
+```text
+2.74778658921
+```
+
+- **Method:** It finds the length of a straight line through a round shell of air and divides it by the shell height.
+
+### `airmass_exponential`
+
+- **In plain words:** Tells you how much air a star's light crosses when the air gets thinner with height, as real air does. Use it for the best airmass near the horizon.
+
+- **Call:** `ricemath.astroobs.airmass_exponential(zenith, radius_ratio)`
+- **Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `zenith` | `double` or `single` array | radians | angle from straight overhead, in radians | From 0 to pi/2, including pi/2 |
+| `radius_ratio` | `double` or `single` array | none | planet radius divided by the scale height (the height over which the air density falls by a factor of e) | It has no unit. It must be above 0 and at most the largest number of the type divided by 4 |
+
+- **Result:** The airmass. It has no unit. It is exactly 1 straight overhead. The class is `double`, or `single` when any input is `single`.
+- **Errors:** Fails with `ricemath:astroobs:invalid_input` when `zenith` or `radius_ratio` is outside its range. Fails with `ricemath:astroobs:no_value` when the result is not finite. A call with one output throws these identifiers. A call with two outputs returns them in the error struct. Correct the input that `field` names.
+- **Example:**
+
+```matlab
+result = ricemath.astroobs.airmass_exponential(1.0, 6371 / 8.4);
+fprintf('%.12g\n', result);
+```
+
+```text
+1.84497537816
+```
+
+- **Method:** It adds up the air density along the ray with a numerical integral.
+
+### `refraction_from_apparent`
+
+- **In plain words:** Tells you how much the air lifts a star, when you know where you see it.
+
+- **Call:** `ricemath.astroobs.refraction_from_apparent(apparent_zenith, index)`
+- **Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `apparent_zenith` | `double` or `single` array | radians | seen zenith distance | in radians, from 0 to pi/2 |
+| `index` | `double` or `single` array | none | refractive index of the air at the ground | At least 1 (air is about 1.0003) |
+
+- **Result:** The size of the bend, in radians. The class is `double`, or `single` when any input is `single`.
+- **Errors:** Fails with `ricemath:astroobs:invalid_input` when `apparent_zenith` is outside 0 to pi/2, or `index` is below 1 or not finite. A call with one output throws these identifiers. A call with two outputs returns them in the error struct. Correct the input that `field` names.
+- **Example:**
+
+```matlab
+result = ricemath.astroobs.refraction_from_apparent(1.0, 1.000277);
+fprintf('%.12g\n', result);
+```
+
+```text
+0.000431546973315
+```
+
+- **Method:** It follows a ray through a flat layer of air with Snell's law.
+
+### `refraction_from_true`
+
+- **In plain words:** Tells you how much the air lifts a star, when you know where the star truly is.
+
+- **Call:** `ricemath.astroobs.refraction_from_true(true_zenith, index)`
+- **Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `true_zenith` | `double` or `single` array | radians | true zenith distance | in radians, from 0 to pi/2 |
+| `index` | `double` or `single` array | none | refractive index of the air at the ground | At least 1 |
+
+- **Result:** The size of the bend, in radians. The class is `double`, or `single` when any input is `single`.
+- **Errors:** Fails with `ricemath:astroobs:invalid_input` when `true_zenith` is outside 0 to pi/2, or `index` is below 1 or not finite. A call with one output throws these identifiers. A call with two outputs returns them in the error struct. Correct the input that `field` names.
+- **Example:**
+
+```matlab
+result = ricemath.astroobs.refraction_from_true(1.0, 1.000277);
+fprintf('%.12g\n', result);
+```
+
+```text
+0.000431137742561
+```
+
+- **Method:** It follows a ray through a flat layer of air with Snell's law.
+
+### `differential_refraction`
+
+- **In plain words:** Tells you how far apart the air puts two colours of one star. Use it to plan a corrector for a camera.
+
+- **Call:** `ricemath.astroobs.differential_refraction(true_zenith, index_1, index_2)`
+- **Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `true_zenith` | `double` or `single` array | radians | in radians | from 0 to pi/2 |
+| `index_1` | `double` or `single` array | none | refractive index for the first colour | At least 1 |
+| `index_2` | `double` or `single` array | none | refractive index for the second colour | At least 1 |
+
+- **Result:** The difference between the two bends, in radians. It changes sign when you swap the colours. The class is `double`, or `single` when any input is `single`.
+- **Errors:** Fails with `ricemath:astroobs:invalid_input` when `true_zenith` is outside its range, or an index is below 1 or not finite. A call with one output throws these identifiers. A call with two outputs returns them in the error struct. Correct the input that `field` names.
+- **Example:**
+
+```matlab
+result = ricemath.astroobs.differential_refraction(0.8, 1.000277, 1.000283);
+fprintf('%.12g\n', result);
+```
+
+```text
+6.17254197094e-06
+```
+
+- **Method:** It subtracts the two refraction values.
+
+### `refraction_tan_series`
+
+- **In plain words:** Gives the bend of the air from a short formula with your own two coefficients. Use it when you already have coefficients for your site.
+
+- **Call:** `ricemath.astroobs.refraction_tan_series(apparent_zenith, a, b)`
+- **Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `apparent_zenith` | `double` or `single` array | radians | in radians | at least 0 and less than pi/2 |
+| `a` | `double` or `single` array | none | first coefficient, in radians | Finite |
+| `b` | `double` or `single` array | none | second coefficient, in radians | Finite |
+
+- **Result:** The size of the bend, in radians. The class is `double`, or `single` when any input is `single`.
+- **Errors:** Fails with `ricemath:astroobs:invalid_input` when `apparent_zenith` is outside its range, or `a` or `b` is not finite. Fails with `ricemath:astroobs:no_value` when the result is not finite. A call with one output throws these identifiers. A call with two outputs returns them in the error struct. Correct the input that `field` names.
+- **Example:**
+
+```matlab
+result = ricemath.astroobs.refraction_tan_series(1.0, 2.9e-4, -3.2e-7);
+fprintf('%.12g\n', result);
+```
+
+```text
+0.000450439433191
+```
+
+- **Method:** It returns a times the tangent of the zenith angle plus b times its cube.
+
+### `zenith_distance`
+
+- **In plain words:** Tells you how far an object is from straight overhead. Use it before you find the airmass.
+
+- **Call:** `ricemath.astroobs.zenith_distance(hour_angle, declination, latitude)`
+- **Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `hour_angle` | `double` or `single` array | radians | how far the object is west of the north-south line in the sky, in radians | Finite. West is positive |
+| `declination` | `double` or `single` array | radians | the angle of the object north of the sky equator, in radians | From minus pi/2 to pi/2 |
+| `latitude` | `double` or `single` array | radians | the angle of the observer north of the Earth equator, in radians | From minus pi/2 to pi/2 |
+
+- **Result:** The zenith distance, in radians, from 0 to pi. The class is `double`, or `single` when any input is `single`.
+- **Errors:** Fails with `ricemath:astroobs:invalid_input` when an input is not finite or is outside its range. Fails with `ricemath:astroobs:no_value` when the result is not finite. A call with one output throws these identifiers. A call with two outputs returns them in the error struct. Correct the input that `field` names.
+- **Example:**
+
+```matlab
+result = ricemath.astroobs.zenith_distance(0.5, 0.2, 0.8);
+fprintf('%.12g\n', result);
+```
+
+```text
+0.735125383382
+```
+
+- **Method:** It uses the spherical law of cosines on the triangle of the pole, the zenith and the object.
+
+### `parallactic_angle`
+
+- **In plain words:** Tells you how the up direction of the sky tilts at an object. Use it to know how a picture turns, or how the air splits colours.
+
+- **Call:** `ricemath.astroobs.parallactic_angle(hour_angle, declination, latitude)`
+- **Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `hour_angle` | `double` or `single` array | radians | how far the object is west of the north-south line in the sky, in radians | Finite. West is positive |
+| `declination` | `double` or `single` array | radians | the angle of the object north of the sky equator, in radians | From minus pi/2 to pi/2 |
+| `latitude` | `double` or `single` array | radians | the angle of the observer north of the Earth equator, in radians | From minus pi/2 to pi/2 |
+
+- **Result:** The parallactic angle, in radians, from minus pi to pi. The class is `double`, or `single` when any input is `single`.
+- **Errors:** Fails with `ricemath:astroobs:invalid_input` when an input is not finite or is outside its range. Fails with `ricemath:astroobs:no_value` when the object is at the zenith, where the angle has no value, or when the result is not finite. A call with one output throws these identifiers. A call with two outputs returns them in the error struct. Correct the input that `field` names.
+- **Example:**
+
+```matlab
+result = ricemath.astroobs.parallactic_angle(0.5, 0.2, 0.8);
+fprintf('%.12g\n', result);
+```
+
+```text
+0.521325758986
+```
+
+- **Method:** It takes the arctangent of two parts of the direction of the zenith.
+
+### `hour_angle_at_zenith_distance`
+
+- **In plain words:** Tells you when an object reaches a zenith distance that you choose. Use it to find the time window in which an object is high enough.
+
+- **Call:** `ricemath.astroobs.hour_angle_at_zenith_distance(zenith, declination, latitude)`
+- **Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `zenith` | `double` or `single` array | radians | wanted zenith distance, in radians | From 0 to pi |
+| `declination` | `double` or `single` array | radians | the angle of the object north of the sky equator, in radians | From minus pi/2 to pi/2 |
+| `latitude` | `double` or `single` array | radians | the angle of the observer north of the Earth equator, in radians | From minus pi/2 to pi/2 |
+
+- **Result:** The hour angle, in radians, from 0 to pi. The object also reaches that distance at the same angle on the other side, with a minus sign. The class is `double`, or `single` when any input is `single`.
+- **Errors:** Fails with `ricemath:astroobs:invalid_input` when an input is not finite or is outside its range. Fails with `ricemath:astroobs:no_value` when the object never reaches that zenith distance at this latitude. A call with one output throws these identifiers. A call with two outputs returns them in the error struct. Correct the input that `field` names.
+- **Example:**
+
+```matlab
+result = ricemath.astroobs.hour_angle_at_zenith_distance(1.0, 0.2, 0.8);
+fprintf('%.12g\n', result);
+```
+
+```text
+0.948916771256
+```
+
+- **Method:** It solves the spherical law of cosines for the hour angle.
+
+### `observed_magnitude`
+
+- **In plain words:** Tells you how faint a star looks from the ground, when you know its brightness above the air. Use it to plan an observation.
+
+- **Call:** `ricemath.astroobs.observed_magnitude(magnitude, coefficient, airmass)`
+- **Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `magnitude` | `double` or `single` array | magnitudes | brightness above the air, in magnitudes | Any finite number |
+| `coefficient` | `double` or `single` array | magnitudes for each airmass | extinction in magnitudes for each unit of airmass | Any finite number |
+| `airmass` | `double` or `single` array | none | no unit | Finite and at least 0 |
+
+- **Result:** The magnitude seen from the ground, in magnitudes. The class is `double`, or `single` when any input is `single`.
+- **Errors:** Fails with `ricemath:astroobs:invalid_input` when an input is not finite, or `airmass` is below 0. Fails with `ricemath:astroobs:no_value` when the result is not finite. A call with one output throws these identifiers. A call with two outputs returns them in the error struct. Correct the input that `field` names.
+- **Example:**
+
+```matlab
+result = ricemath.astroobs.observed_magnitude(12, 0.2, 1.5);
+fprintf('%.12g\n', result);
+```
+
+```text
+12.3
+```
+
+- **Method:** It adds the coefficient times the airmass to the magnitude.
+
+### `extra_atmospheric_magnitude`
+
+- **In plain words:** Tells you how bright a star is above the air, when you measured it from the ground. Use it to remove the loss of light in the air.
+
+- **Call:** `ricemath.astroobs.extra_atmospheric_magnitude(magnitude, coefficient, airmass)`
+- **Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `magnitude` | `double` or `single` array | magnitudes | measured brightness, in magnitudes | Any finite number |
+| `coefficient` | `double` or `single` array | magnitudes for each airmass | extinction in magnitudes for each unit of airmass | Any finite number |
+| `airmass` | `double` or `single` array | none | no unit | Finite and at least 0 |
+
+- **Result:** The magnitude above the air, in magnitudes. The class is `double`, or `single` when any input is `single`.
+- **Errors:** Fails with `ricemath:astroobs:invalid_input` when an input is not finite, or `airmass` is below 0. Fails with `ricemath:astroobs:no_value` when the result is not finite. A call with one output throws these identifiers. A call with two outputs returns them in the error struct. Correct the input that `field` names.
+- **Example:**
+
+```matlab
+result = ricemath.astroobs.extra_atmospheric_magnitude(12.5, 0.2, 1.5);
+fprintf('%.12g\n', result);
+```
+
+```text
+12.2
+```
+
+- **Method:** It subtracts the coefficient times the airmass from the magnitude.
+
+### `transmission`
+
+- **In plain words:** Tells you what part of the light gets through the air. A result of 0.8 means that 80 percent of the light arrives.
+
+- **Call:** `ricemath.astroobs.transmission(optical_depth, airmass)`
+- **Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `optical_depth` | `double` or `single` array | none | how opaque the air is | Finite and at least 0 |
+| `airmass` | `double` or `single` array | none | no unit | Finite and at least 0 |
+
+- **Result:** A number from 0 to 1. It has no unit. The class is `double`, or `single` when any input is `single`.
+- **Errors:** Fails with `ricemath:astroobs:invalid_input` when `optical_depth` or `airmass` is not finite or is below 0. Fails with `ricemath:astroobs:no_value` when the result is not finite. A call with one output throws these identifiers. A call with two outputs returns them in the error struct. Correct the input that `field` names.
+- **Example:**
+
+```matlab
+result = ricemath.astroobs.transmission(0.2, 1.5);
+fprintf('%.12g\n', result);
+```
+
+```text
+0.740818220682
+```
+
+- **Method:** It returns e raised to minus the optical depth times the airmass.
+
+### `extinction_from_optical_depth`
+
+- **In plain words:** Changes the opaqueness of the air into the extinction in magnitudes. Use it when a source gives you one and you need the other.
+
+- **Call:** `ricemath.astroobs.extinction_from_optical_depth(optical_depth)`
+- **Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `optical_depth` | `double` or `single` array | none | how opaque the air is | Any finite number, also below 0 |
+
+- **Result:** The extinction coefficient, in magnitudes for each unit of airmass. The class is `double`, or `single` when any input is `single`.
+- **Errors:** Fails with `ricemath:astroobs:invalid_input` when `optical_depth` is not finite. Fails with `ricemath:astroobs:no_value` when the result is not finite. A call with one output throws these identifiers. A call with two outputs returns them in the error struct. Correct the input that `field` names.
+- **Example:**
+
+```matlab
+result = ricemath.astroobs.extinction_from_optical_depth(0.2);
+fprintf('%.12g\n', result);
+```
+
+```text
+0.217147240952
+```
+
+- **Method:** It multiplies the optical depth by 2.5 times the base-10 logarithm of e.
+
+### `optical_depth_from_extinction`
+
+- **In plain words:** Changes the extinction in magnitudes into the opaqueness of the air. It is the reverse of `extinction_from_optical_depth`.
+
+- **Call:** `ricemath.astroobs.optical_depth_from_extinction(coefficient)`
+- **Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `coefficient` | `double` or `single` array | magnitudes for each airmass | extinction in magnitudes for each unit of airmass | Any finite number |
+
+- **Result:** The optical depth. It has no unit. The class is `double`, or `single` when any input is `single`.
+- **Errors:** Fails with `ricemath:astroobs:invalid_input` when `coefficient` is not finite. Fails with `ricemath:astroobs:no_value` when the result is not finite. A call with one output throws these identifiers. A call with two outputs returns them in the error struct. Correct the input that `field` names.
+- **Example:**
+
+```matlab
+result = ricemath.astroobs.optical_depth_from_extinction(0.2);
+fprintf('%.12g\n', result);
+```
+
+```text
+0.18420680744
+```
+
+- **Method:** It multiplies the coefficient by 0.4 times the natural logarithm of 10.
+
+### `magnitude_from_flux_ratio`
+
+- **In plain words:** Tells you the difference in magnitude between two sources, when you know how many times one is brighter than the other.
+
+- **Call:** `ricemath.astroobs.magnitude_from_flux_ratio(ratio)`
+- **Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `ratio` | `double` or `single` array | none | flux of the first source divided by flux of the second | Finite and above 0 |
+
+- **Result:** The magnitude of the first source minus the magnitude of the second, in magnitudes. The class is `double`, or `single` when any input is `single`.
+- **Errors:** Fails with `ricemath:astroobs:invalid_input` when `ratio` is not finite or is 0 or below. A call with one output throws these identifiers. A call with two outputs returns them in the error struct. Correct the input that `field` names.
+- **Example:**
+
+```matlab
+result = ricemath.astroobs.magnitude_from_flux_ratio(100);
+fprintf('%.12g\n', result);
+```
+
+```text
+-5
+```
+
+- **Method:** It returns minus 2.5 times the base-10 logarithm of the ratio.
+
+### `flux_ratio_from_magnitude`
+
+- **In plain words:** Tells you how many times brighter one source is than another, when you know the difference in their magnitudes.
+
+- **Call:** `ricemath.astroobs.flux_ratio_from_magnitude(magnitude_difference)`
+- **Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `magnitude_difference` | `double` or `single` array | magnitudes | magnitude of the first source minus magnitude of the second, in magnitudes | Any finite number |
+
+- **Result:** The flux of the first source divided by the flux of the second. No unit. The class is `double`, or `single` when any input is `single`.
+- **Errors:** Fails with `ricemath:astroobs:invalid_input` when `magnitude_difference` is not finite. Fails with `ricemath:astroobs:no_value` when the result is too large or not finite. A call with one output throws these identifiers. A call with two outputs returns them in the error struct. Correct the input that `field` names.
+- **Example:**
+
+```matlab
+result = ricemath.astroobs.flux_ratio_from_magnitude(5);
+fprintf('%.12g\n', result);
+```
+
+```text
+0.01
+```
+
+- **Method:** It raises 10 to the power of minus 0.4 times the difference.
+
+### `magnitude_sum`
+
+- **In plain words:** Tells you the magnitude of two sources that you cannot see apart, for example a close pair of stars.
+
+- **Call:** `ricemath.astroobs.magnitude_sum(magnitude_1, magnitude_2)`
+- **Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `magnitude_1` | `double` or `single` array | magnitudes | in magnitudes | Finite |
+| `magnitude_2` | `double` or `single` array | magnitudes | in magnitudes, in the same system | Finite |
+
+- **Result:** The magnitude of both sources together, in magnitudes. The class is `double`, or `single` when any input is `single`.
+- **Errors:** Fails with `ricemath:astroobs:invalid_input` when an input is not finite. Fails with `ricemath:astroobs:no_value` when the result is not finite. A call with one output throws these identifiers. A call with two outputs returns them in the error struct. Correct the input that `field` names.
+- **Example:**
+
+```matlab
+result = ricemath.astroobs.magnitude_sum(10, 10);
+fprintf('%.12g\n', result);
+```
+
+```text
+9.24742501084
+```
+
+- **Method:** It adds the two fluxes and changes the sum back into a magnitude.
+
+### `distance_modulus`
+
+- **In plain words:** Tells you the difference between the apparent and the true brightness of a star, when you know its distance. It ignores dust.
+
+- **Call:** `ricemath.astroobs.distance_modulus(distance_pc)`
+- **Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `distance_pc` | `double` or `single` array | parsecs | distance in parsec (1 parsec is about 3.26 light years) | Finite and above 0 |
+
+- **Result:** The distance modulus, in magnitudes. The class is `double`, or `single` when any input is `single`.
+- **Errors:** Fails with `ricemath:astroobs:invalid_input` when `distance_pc` is not finite or is 0 or below. Fails with `ricemath:astroobs:no_value` when the result is not finite. A call with one output throws these identifiers. A call with two outputs returns them in the error struct. Correct the input that `field` names.
+- **Example:**
+
+```matlab
+result = ricemath.astroobs.distance_modulus(100);
+fprintf('%.12g\n', result);
+```
+
+```text
+5
+```
+
+- **Method:** It returns 5 times the base-10 logarithm of the distance, minus 5.
+
+### `distance_from_modulus`
+
+- **In plain words:** Tells you how far away a star is, when you know its distance modulus. It is the reverse of `distance_modulus`.
+
+- **Call:** `ricemath.astroobs.distance_from_modulus(modulus)`
+- **Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `modulus` | `double` or `single` array | magnitudes | apparent magnitude minus absolute magnitude, in magnitudes | Finite |
+
+- **Result:** The distance, in parsec. The class is `double`, or `single` when any input is `single`.
+- **Errors:** Fails with `ricemath:astroobs:invalid_input` when `modulus` is not finite. Fails with `ricemath:astroobs:no_value` when the result is too large or not finite. A call with one output throws these identifiers. A call with two outputs returns them in the error struct. Correct the input that `field` names.
+- **Example:**
+
+```matlab
+result = ricemath.astroobs.distance_from_modulus(5);
+fprintf('%.12g\n', result);
+```
+
+```text
+100
+```
+
+- **Method:** It returns 10 raised to the power of (modulus plus 5) divided by 5.
+
+### `absolute_magnitude`
+
+- **In plain words:** Tells you how bright a star would look from 10 parsec away. Use it to compare stars at one fair distance.
+
+- **Call:** `ricemath.astroobs.absolute_magnitude(magnitude, distance_pc)`
+- **Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `magnitude` | `double` or `single` array | magnitudes | apparent magnitude, in magnitudes | Finite |
+| `distance_pc` | `double` or `single` array | parsecs | distance in parsec | Finite and above 0 |
+
+- **Result:** The absolute magnitude, in magnitudes. The class is `double`, or `single` when any input is `single`.
+- **Errors:** Fails with `ricemath:astroobs:invalid_input` when `magnitude` is not finite, or `distance_pc` is not finite or is 0 or below. Fails with `ricemath:astroobs:no_value` when the result is not finite. A call with one output throws these identifiers. A call with two outputs returns them in the error struct. Correct the input that `field` names.
+- **Example:**
+
+```matlab
+result = ricemath.astroobs.absolute_magnitude(12, 100);
+fprintf('%.12g\n', result);
+```
+
+```text
+7
+```
+
+- **Method:** It subtracts the distance modulus from the apparent magnitude.
+
+### `magnitude_per_pixel`
+
+- **In plain words:** Tells you the magnitude in one pixel of a picture, when you know the brightness of the sky or of a nebula for each square arcsecond.
+
+- **Call:** `ricemath.astroobs.magnitude_per_pixel(surface_brightness, pixel_area)`
+- **Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `surface_brightness` | `double` or `single` array | magnitudes for each square arcsecond | magnitudes for each square arcsecond | Finite |
+| `pixel_area` | `double` or `single` array | square arcseconds | area of one pixel, in square arcseconds | Finite and above 0 |
+
+- **Result:** The magnitude of one pixel, in magnitudes. The class is `double`, or `single` when any input is `single`.
+- **Errors:** Fails with `ricemath:astroobs:invalid_input` when `surface_brightness` is not finite, or `pixel_area` is not finite or is 0 or below. Fails with `ricemath:astroobs:no_value` when the result is not finite. A call with one output throws these identifiers. A call with two outputs returns them in the error struct. Correct the input that `field` names.
+- **Example:**
+
+```matlab
+result = ricemath.astroobs.magnitude_per_pixel(21.5, 0.25);
+fprintf('%.12g\n', result);
+```
+
+```text
+23.0051499783
+```
+
+- **Method:** It adds 2.5 times the base-10 logarithm of the pixel area.
+
+### `count_rate`
+
+- **In plain words:** Tells you how many counts each second your camera records from a source, when you know its magnitude and the zero point of your camera.
+
+- **Call:** `ricemath.astroobs.count_rate(magnitude, zero_point)`
+- **Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `magnitude` | `double` or `single` array | magnitudes | of the source, in magnitudes | Finite |
+| `zero_point` | `double` or `single` array | magnitudes | the magnitude that gives 1 count in one time unit | Finite |
+
+- **Result:** The count rate, in counts for each time unit of the zero point. The class is `double`, or `single` when any input is `single`.
+- **Errors:** Fails with `ricemath:astroobs:invalid_input` when an input is not finite. Fails with `ricemath:astroobs:no_value` when the result is too large or not finite. A call with one output throws these identifiers. A call with two outputs returns them in the error struct. Correct the input that `field` names.
+- **Example:**
+
+```matlab
+result = ricemath.astroobs.count_rate(15, 25);
+fprintf('%.12g\n', result);
+```
+
+```text
+10000
+```
+
+- **Method:** It raises 10 to the power of 0.4 times (zero point minus magnitude).
+
+### `ab_magnitude`
+
+- **In plain words:** Gives the AB magnitude of a source, when you know how much light it sends for each unit of frequency. Use it to compare brightness in the AB system.
+
+- **Call:** `ricemath.astroobs.ab_magnitude(flux_density)`
+- **Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `flux_density` | `double` or `single` array | janskys (Jy) | flux density per unit of frequency, in jansky | Finite and above 0 |
+
+- **Result:** The AB magnitude, in magnitudes. The class is `double`, or `single` when any input is `single`.
+- **Errors:** Fails with `ricemath:astroobs:invalid_input` when `flux_density` is not finite or is 0 or below. Fails with `ricemath:astroobs:no_value` when the result is not finite. A call with one output throws these identifiers. A call with two outputs returns them in the error struct. Correct the input that `field` names.
+- **Example:**
+
+```matlab
+result = ricemath.astroobs.ab_magnitude(3631);
+fprintf('%.12g\n', result);
+```
+
+```text
+-6.56222822304e-05
+```
+
+- **Method:** It subtracts 2.5 times the base-10 logarithm of the flux density from 8.90.
+
+### `flux_density_from_ab`
+
+- **In plain words:** Gives the flux density in jansky of a source, when you know its AB magnitude. It is the reverse of `ab_magnitude`.
+
+- **Call:** `ricemath.astroobs.flux_density_from_ab(magnitude)`
+- **Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `magnitude` | `double` or `single` array | magnitudes | AB magnitude | Any finite number |
+
+- **Result:** The flux density per unit of frequency, in jansky. The class is `double`, or `single` when any input is `single`.
+- **Errors:** Fails with `ricemath:astroobs:invalid_input` when `magnitude` is not finite. Fails with `ricemath:astroobs:no_value` when the result is too large or not finite. A call with one output throws these identifiers. A call with two outputs returns them in the error struct. Correct the input that `field` names.
+- **Example:**
+
+```matlab
+result = ricemath.astroobs.flux_density_from_ab(20);
+fprintf('%.12g\n', result);
+```
+
+```text
+3.6307805477e-05
+```
+
+- **Method:** It raises 10 to the power of 0.4 times (8.90 minus the magnitude).
+
+### `st_magnitude`
+
+- **In plain words:** Gives the ST magnitude of a source, when you know how much light it sends for each unit of wavelength. Use it to compare brightness in the ST system.
+
+- **Call:** `ricemath.astroobs.st_magnitude(flux_density)`
+- **Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `flux_density` | `double` or `single` array | erg s^-1 cm^-2 A^-1 | flux density per unit of wavelength, in erg per second per square centimetre per angstrom | Finite and above 0 |
+
+- **Result:** The ST magnitude, in magnitudes. The class is `double`, or `single` when any input is `single`.
+- **Errors:** Fails with `ricemath:astroobs:invalid_input` when `flux_density` is not finite or is 0 or below. Fails with `ricemath:astroobs:no_value` when the result is not finite. A call with one output throws these identifiers. A call with two outputs returns them in the error struct. Correct the input that `field` names.
+- **Example:**
+
+```matlab
+result = ricemath.astroobs.st_magnitude(3.6e-9);
+fprintf('%.12g\n', result);
+```
+
+```text
+0.00924374808178
+```
+
+- **Method:** It returns minus 2.5 times the base-10 logarithm of the flux density, minus 21.10.
+
+### `flux_density_from_st`
+
+- **In plain words:** Gives the flux density per angstrom of a source, when you know its ST magnitude. It is the reverse of `st_magnitude`.
+
+- **Call:** `ricemath.astroobs.flux_density_from_st(magnitude)`
+- **Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `magnitude` | `double` or `single` array | magnitudes | ST magnitude | Any finite number |
+
+- **Result:** The flux density per unit of wavelength, in erg per second per square centimetre per angstrom. The class is `double`, or `single` when any input is `single`.
+- **Errors:** Fails with `ricemath:astroobs:invalid_input` when `magnitude` is not finite. Fails with `ricemath:astroobs:no_value` when the result is too large or not finite. A call with one output throws these identifiers. A call with two outputs returns them in the error struct. Correct the input that `field` names.
+- **Example:**
+
+```matlab
+result = ricemath.astroobs.flux_density_from_st(20);
+fprintf('%.12g\n', result);
+```
+
+```text
+3.6307805477e-17
+```
+
+- **Method:** It raises 10 to the power of minus 0.4 times (magnitude plus 21.10).
+
+### `flux_nu_from_lambda`
+
+- **In plain words:** Changes a flux density for each unit of wavelength into a flux density for each unit of frequency. Use it when one catalogue gives wavelength and another gives frequency.
+
+- **Call:** `ricemath.astroobs.flux_nu_from_lambda(flux_density, wavelength)`
+- **Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `flux_density` | `double` or `single` array | erg s^-1 cm^-2 A^-1 | per unit of wavelength, in erg per second per square centimetre per angstrom | Any finite number, also below 0 |
+| `wavelength` | `double` or `single` array | angstroms | in angstrom | Finite and above 0 |
+
+- **Result:** The flux density per unit of frequency, in jansky. The class is `double`, or `single` when any input is `single`.
+- **Errors:** Fails with `ricemath:astroobs:invalid_input` when `flux_density` is not finite, or `wavelength` is not finite or is 0 or below. Fails with `ricemath:astroobs:no_value` when the result is not finite. A call with one output throws these identifiers. A call with two outputs returns them in the error struct. Correct the input that `field` names.
+- **Example:**
+
+```matlab
+result = ricemath.astroobs.flux_nu_from_lambda(3.6e-9, 5500);
+fprintf('%.12g\n', result);
+```
+
+```text
+3632.51299671
+```
+
+- **Method:** It multiplies by the wavelength squared and a fixed unit factor.
+
+### `flux_lambda_from_nu`
+
+- **In plain words:** Changes a flux density for each unit of frequency into a flux density for each unit of wavelength. It is the reverse of `flux_nu_from_lambda`.
+
+- **Call:** `ricemath.astroobs.flux_lambda_from_nu(flux_density, wavelength)`
+- **Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `flux_density` | `double` or `single` array | janskys (Jy) | per unit of frequency, in jansky | Any finite number, also below 0 |
+| `wavelength` | `double` or `single` array | angstroms | in angstrom | Finite and above 0 |
+
+- **Result:** The flux density per unit of wavelength, in erg per second per square centimetre per angstrom. The class is `double`, or `single` when any input is `single`.
+- **Errors:** Fails with `ricemath:astroobs:invalid_input` when `flux_density` is not finite, or `wavelength` is not finite or is 0 or below. Fails with `ricemath:astroobs:no_value` when the result is not finite. A call with one output throws these identifiers. A call with two outputs returns them in the error struct. Correct the input that `field` names.
+- **Example:**
+
+```matlab
+result = ricemath.astroobs.flux_lambda_from_nu(3631, 5500);
+fprintf('%.12g\n', result);
+```
+
+```text
+3.59850054545e-09
+```
+
+- **Method:** It divides by the wavelength squared and a fixed unit factor.
+
+### `plate_scale`
+
+- **In plain words:** Tells you how many radians of sky fit in one unit of length on the camera sensor. A longer telescope gives a smaller number.
+
+- **Call:** `ricemath.astroobs.plate_scale(focal_length)`
+- **Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `focal_length` | `double` or `single` array | one length unit for all | length of the telescope focus | Finite and above 0. The result uses the same unit |
+
+- **Result:** Radians for each unit of length. The class is `double`, or `single` when any input is `single`.
+- **Errors:** Fails with `ricemath:astroobs:invalid_input` when `focal_length` is not finite or is 0 or below. A call with one output throws these identifiers. A call with two outputs returns them in the error struct. Correct the input that `field` names.
+- **Example:**
+
+```matlab
+result = ricemath.astroobs.plate_scale(1000);
+fprintf('%.12g\n', result);
+```
+
+```text
+0.001
+```
+
+- **Method:** It returns 1 divided by the focal length.
+
+### `angular_size`
+
+- **In plain words:** Tells you how much sky a pixel or a sensor covers, when you know its size and the focal length.
+
+- **Call:** `ricemath.astroobs.angular_size(size, focal_length)`
+- **Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `size` | `double` or `single` array | one length unit for all | length of the pixel or sensor, centred on the axis | Finite and at least 0 |
+| `focal_length` | `double` or `single` array | one length unit for all | in the same unit as `size` | Finite and above 0 |
+
+- **Result:** The angle, in radians. The class is `double`, or `single` when any input is `single`.
+- **Errors:** Fails with `ricemath:astroobs:invalid_input` when `size` is not finite or is below 0, or `focal_length` is not finite or is 0 or below. A call with one output throws these identifiers. A call with two outputs returns them in the error struct. Correct the input that `field` names.
+- **Example:**
+
+```matlab
+result = ricemath.astroobs.angular_size(0.01, 1000);
+fprintf('%.12g\n', result);
+```
+
+```text
+9.99999999992e-06
+```
+
+- **Method:** It returns 2 times the arctangent of the size divided by twice the focal length.
+
+### `size_from_angle`
+
+- **In plain words:** Tells you how long a patch of sky is on the sensor, when you know the angle.
+
+- **Call:** `ricemath.astroobs.size_from_angle(angle, focal_length)`
+- **Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `angle` | `double` or `single` array | radians | in radians | at least 0 and less than pi |
+| `focal_length` | `double` or `single` array | one length unit for all | above 0 | The result uses its unit |
+
+- **Result:** The length on the sensor, in the unit of `focal_length`. The class is `double`, or `single` when any input is `single`.
+- **Errors:** Fails with `ricemath:astroobs:invalid_input` when `angle` is not finite or is outside 0 to pi, or `focal_length` is not finite or is 0 or below. A call with one output throws these identifiers. A call with two outputs returns them in the error struct. Correct the input that `field` names.
+- **Example:**
+
+```matlab
+result = ricemath.astroobs.size_from_angle(1e-5, 1000);
+fprintf('%.12g\n', result);
+```
+
+```text
+0.0100000000001
+```
+
+- **Method:** It returns 2 times the focal length times the tangent of half the angle.
+
+### `focal_plane_angle`
+
+- **In plain words:** Tells you the angle in the sky of a point on the sensor, when you know how far it is from the centre.
+
+- **Call:** `ricemath.astroobs.focal_plane_angle(offset, focal_length)`
+- **Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `offset` | `double` or `single` array | one length unit for all | signed distance from the centre of the sensor | Any finite number |
+| `focal_length` | `double` or `single` array | one length unit for all | in the same unit | Finite and above 0 |
+
+- **Result:** The angle from the axis, in radians. The class is `double`, or `single` when any input is `single`.
+- **Errors:** Fails with `ricemath:astroobs:invalid_input` when `offset` is not finite, or `focal_length` is not finite or is 0 or below. A call with one output throws these identifiers. A call with two outputs returns them in the error struct. Correct the input that `field` names.
+- **Example:**
+
+```matlab
+result = ricemath.astroobs.focal_plane_angle(10, 1000);
+fprintf('%.12g\n', result);
+```
+
+```text
+0.00999966668667
+```
+
+- **Method:** It returns the arctangent of the offset divided by the focal length.
+
+### `focal_plane_offset`
+
+- **In plain words:** Tells you where on the sensor a point of the sky lands, when you know its angle from the centre.
+
+- **Call:** `ricemath.astroobs.focal_plane_offset(angle, focal_length)`
+- **Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `angle` | `double` or `single` array | radians | in radians | between minus pi/2 and pi/2, not including the ends |
+| `focal_length` | `double` or `single` array | one length unit for all | above 0 | The result uses its unit |
+
+- **Result:** The signed distance from the centre, in the unit of `focal_length`. The class is `double`, or `single` when any input is `single`.
+- **Errors:** Fails with `ricemath:astroobs:invalid_input` when `angle` is not finite or is outside the range, or `focal_length` is not finite or is 0 or below. A call with one output throws these identifiers. A call with two outputs returns them in the error struct. Correct the input that `field` names.
+- **Example:**
+
+```matlab
+result = ricemath.astroobs.focal_plane_offset(0.01, 1000);
+fprintf('%.12g\n', result);
+```
+
+```text
+10.0003333467
+```
+
+- **Method:** It returns the focal length times the tangent of the angle.
+
+### `diffraction_limit`
+
+- **In plain words:** Tells you the smallest detail that a telescope can show, set by the wave nature of light.
+
+- **Call:** `ricemath.astroobs.diffraction_limit(wavelength, aperture)`
+- **Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `wavelength` | `double` or `single` array | any length unit | of the light | Finite and above 0 |
+| `aperture` | `double` or `single` array | one length unit for all | diameter of the telescope opening, in the same unit as the wavelength | Finite and above 0 |
+
+- **Result:** The radius of the first dark ring of the blur of a point, in radians. The class is `double`, or `single` when any input is `single`.
+- **Errors:** Fails with `ricemath:astroobs:invalid_input` when `wavelength` or `aperture` is not finite or is 0 or below. A call with one output throws these identifiers. A call with two outputs returns them in the error struct. Correct the input that `field` names.
+- **Example:**
+
+```matlab
+result = ricemath.astroobs.diffraction_limit(5.5e-7, 0.2);
+fprintf('%.12g\n', result);
+```
+
+```text
+3.35409220099e-06
+```
+
+- **Method:** It returns 1.22 times the wavelength divided by the aperture.
+
+### `signal_to_noise`
+
+- **In plain words:** Tells you how clean a measurement will be, when you know the source, the sky, the camera and the exposure time.
+
+- **Call:** `ricemath.astroobs.signal_to_noise(source_rate, sky_rate, dark_rate, read_noise, pixels, exposure)`
+- **Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `source_rate` | `double` or `single` array | electrons for each time unit | electrons for each time unit from the whole source | Finite and at least 0 |
+| `sky_rate` | `double` or `single` array | electrons for each pixel for each time unit | electrons for each pixel for each time unit from the sky | Finite and at least 0 |
+| `dark_rate` | `double` or `single` array | electrons for each pixel for each time unit | electrons for each pixel for each time unit from the camera heat | Finite and at least 0 |
+| `read_noise` | `double` or `single` array | electrons (rms) for each pixel | electrons (rms) for each pixel from the camera read-out | Finite and at least 0 |
+| `pixels` | `double` or `single` array | pixels | number of pixels in the aperture | A part of a pixel is allowed. Finite and above 0 |
+| `exposure` | `double` or `single` array | time unit of the rates | time, in the time unit of the rates | Finite and above 0 |
+
+- **Result:** The signal-to-noise ratio. It has no unit. The class is `double`, or `single` when any input is `single`.
+- **Errors:** Fails with `ricemath:astroobs:invalid_input` when an input is not finite or is outside its range. Fails with `ricemath:astroobs:no_value` when all noise and the source are 0, or the result is not finite. A call with one output throws these identifiers. A call with two outputs returns them in the error struct. Correct the input that `field` names.
+- **Example:**
+
+```matlab
+result = ricemath.astroobs.signal_to_noise(100, 5, 0.1, 3, 9, 60);
+fprintf('%.12g\n', result);
+```
+
+```text
+63.8333994571
+```
+
+- **Method:** It divides the source count by the square root of the total variance of the counts.
+
+### `exposure_time`
+
+- **In plain words:** Tells you how long to expose to reach the signal-to-noise ratio that you want.
+
+- **Call:** `ricemath.astroobs.exposure_time(snr, source_rate, sky_rate, dark_rate, read_noise, pixels)`
+- **Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `snr` | `double` or `single` array | none | wanted ratio | Finite and above 0 |
+| `source_rate` | `double` or `single` array | electrons for each time unit | electrons for each time unit | Finite and above 0 |
+| `sky_rate` | `double` or `single` array | electrons for each pixel for each time unit | electrons for each pixel for each time unit from the sky | Finite and at least 0 |
+| `dark_rate` | `double` or `single` array | electrons for each pixel for each time unit | electrons for each pixel for each time unit from the camera heat | Finite and at least 0 |
+| `read_noise` | `double` or `single` array | electrons (rms) for each pixel | electrons (rms) for each pixel from the camera read-out | Finite and at least 0 |
+| `pixels` | `double` or `single` array | pixels | number of pixels in the aperture | A part of a pixel is allowed. Finite and above 0 |
+
+- **Result:** The exposure time, in the time unit of the rates. The class is `double`, or `single` when any input is `single`.
+- **Errors:** Fails with `ricemath:astroobs:invalid_input` when an input is not finite or is outside its range. Fails with `ricemath:astroobs:no_value` when the result is not finite. A call with one output throws these identifiers. A call with two outputs returns them in the error struct. Correct the input that `field` names.
+- **Example:**
+
+```matlab
+result = ricemath.astroobs.exposure_time(20, 100, 5, 0.1, 3, 9);
+fprintf('%.12g\n', result);
+```
+
+```text
+6.34651629718
+```
+
+- **Method:** It solves the signal-to-noise equation, which is a quadratic, for the time.
+
+### `limiting_source_rate`
+
+- **In plain words:** Tells you the faintest source that you can measure at the wanted ratio in a fixed exposure time.
+
+- **Call:** `ricemath.astroobs.limiting_source_rate(snr, exposure, sky_rate, dark_rate, read_noise, pixels)`
+- **Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `snr` | `double` or `single` array | none | wanted ratio | Finite and above 0 |
+| `exposure` | `double` or `single` array | time unit of the rates | time, in the time unit of the rates | Finite and above 0 |
+| `sky_rate` | `double` or `single` array | electrons for each pixel for each time unit | electrons for each pixel for each time unit from the sky | Finite and at least 0 |
+| `dark_rate` | `double` or `single` array | electrons for each pixel for each time unit | electrons for each pixel for each time unit from the camera heat | Finite and at least 0 |
+| `read_noise` | `double` or `single` array | electrons (rms) for each pixel | electrons (rms) for each pixel from the camera read-out | Finite and at least 0 |
+| `pixels` | `double` or `single` array | pixels | number of pixels in the aperture | A part of a pixel is allowed. Finite and above 0 |
+
+- **Result:** The source rate, in electrons for each time unit from the whole source. The class is `double`, or `single` when any input is `single`.
+- **Errors:** Fails with `ricemath:astroobs:invalid_input` when an input is not finite or is outside its range. Fails with `ricemath:astroobs:no_value` when the result is not finite. A call with one output throws these identifiers. A call with two outputs returns them in the error struct. Correct the input that `field` names.
+- **Example:**
+
+```matlab
+result = ricemath.astroobs.limiting_source_rate(10, 300, 5, 0.1, 3, 9);
+fprintf('%.12g\n', result);
+```
+
+```text
+4.09321448603
+```
+
+- **Method:** It solves the signal-to-noise equation, which is a quadratic, for the source rate.
+
+### `langley_fit`
+
+- **In plain words:** Finds how much the air dims starlight, from a set of measurements of one star at different heights in the sky. Use it to find the extinction of a night.
+
+- **Call:** `ricemath.astroobs.langley_fit(airmass, magnitude)`
+- **Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `airmass` | `double` or `single` vector | none | a list of airmass values | Finite. At least 2 values. They must not all be equal |
+| `magnitude` | `double` or `single` vector | magnitudes | a list of measured magnitudes, one for each airmass value | Finite. It must have the same length as `airmass` |
+
+- **Result:** A scalar struct with two fields. `slope` is the extinction, in magnitudes for each unit of airmass. `intercept` is the magnitude above the air, in magnitudes. Both fields have the class of the inputs. The class is `double`, or `single` when any input is `single`.
+- **Errors:** Fails with `ricemath:astroobs:invalid_input` when the lists have different lengths, have fewer than 2 values, or hold a value that is not finite. Fails with `ricemath:astroobs:no_value` when all airmass values are equal or the result is not finite. A call with one output throws these identifiers. A call with two outputs returns them in the error struct. Correct the input that `field` names.
+- **Example:**
+
+```matlab
+fit = ricemath.astroobs.langley_fit([1, 2, 3], [10.15, 10.3, 10.45]);
+fprintf('slope %.12g intercept %.12g\n', fit.slope, fit.intercept);
+```
+
+```text
+slope 0.15 intercept 10
+```
+
+- **Method:** It fits a straight line to the points with least squares.
+
+### `optical_depth_power_law`
+
+- **In plain words:** Tells you the optical depth of the air at one wavelength, from the optical depth at a reference wavelength, with a power law.
+
+- **Call:** `ricemath.astroobs.optical_depth_power_law(tau_ref, wavelength, wavelength_ref, exponent)`
+- **Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `tau_ref` | `double` or `single` array | none | optical depth at the reference wavelength | finite, at least 0 |
+| `wavelength` | `double` or `single` array | same as the reference | wavelength to find | finite, above 0 |
+| `wavelength_ref` | `double` or `single` array | same as the wavelength | reference wavelength | finite, above 0 |
+| `exponent` | `double` or `single` array | none | Angstrom exponent | finite |
+
+- **Result:** The optical depth at `wavelength`. It has no unit. The class is `double`, or `single` when any input is `single`.
+- **Errors:** Fails with `ricemath:astroobs:invalid_input` when an input is not finite or is outside the limits above. Fails with `ricemath:astroobs:no_value` when the result is not finite. A call with one output throws these identifiers. A call with two outputs returns them in the error struct. Correct the input that `field` names.
+- **Example:**
+
+```matlab
+result = ricemath.astroobs.optical_depth_power_law(0.2, 400, 550, 1.3);
+fprintf('%.12g\n', result);
+```
+
+```text
+0.30256835443
+```
+
+- **Method:** It scales the reference optical depth by the ratio of the wavelengths, raised to minus the exponent.
+
+### `angstrom_exponent`
+
+- **In plain words:** Tells you the Angstrom exponent, which says how fast the optical depth of the air changes with wavelength. You give two measurements.
+
+- **Call:** `ricemath.astroobs.angstrom_exponent(tau_1, wavelength_1, tau_2, wavelength_2)`
+- **Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `tau_1` | `double` or `single` array | none | optical depth at the first wavelength | finite, above 0 |
+| `wavelength_1` | `double` or `single` array | any length unit | first wavelength | finite, above 0 |
+| `tau_2` | `double` or `single` array | none | optical depth at the second wavelength | finite, above 0 |
+| `wavelength_2` | `double` or `single` array | same as the first | second wavelength | finite, above 0 |
+
+- **Result:** The Angstrom exponent. It has no unit. The class is `double`, or `single` when any input is `single`.
+- **Errors:** Fails with `ricemath:astroobs:invalid_input` when an input is not finite or is outside the limits above. Fails with `ricemath:astroobs:no_value` when the result is not finite. A call with one output throws these identifiers. A call with two outputs returns them in the error struct. Correct the input that `field` names.
+- **Example:**
+
+```matlab
+result = ricemath.astroobs.angstrom_exponent(0.2, 400, 0.1, 800);
+fprintf('%.12g\n', result);
+```
+
+```text
+1
+```
+
+- **Method:** It divides the logarithm of the ratio of the optical depths by minus the logarithm of the ratio of the wavelengths.
+
+### `rayleigh_optical_depth`
+
+- **In plain words:** Tells you the optical depth that the gas of the air causes (Rayleigh scattering) at one wavelength and one air pressure.
+
+- **Call:** `ricemath.astroobs.rayleigh_optical_depth(tau_ref, wavelength, wavelength_ref, pressure, pressure_ref)`
+- **Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `tau_ref` | `double` or `single` array | none | optical depth at the reference wavelength and pressure | finite, at least 0 |
+| `wavelength` | `double` or `single` array | any length unit | wavelength to find | finite, above 0 |
+| `wavelength_ref` | `double` or `single` array | same as the wavelength | reference wavelength | finite, above 0 |
+| `pressure` | `double` or `single` array | any pressure unit | air pressure of the site | finite, at least 0 |
+| `pressure_ref` | `double` or `single` array | same as the pressure | reference air pressure | finite, above 0 |
+
+- **Result:** The optical depth. It has no unit. The class is `double`, or `single` when any input is `single`.
+- **Errors:** Fails with `ricemath:astroobs:invalid_input` when an input is not finite or is outside the limits above. Fails with `ricemath:astroobs:no_value` when the result is not finite. A call with one output throws these identifiers. A call with two outputs returns them in the error struct. Correct the input that `field` names.
+- **Example:**
+
+```matlab
+result = ricemath.astroobs.rayleigh_optical_depth(0.1, 400, 550, 900, 1013.25);
+fprintf('%.12g\n', result);
+```
+
+```text
+0.317494853349
+```
+
+- **Method:** It scales the reference optical depth by the pressure ratio and by the wavelength ratio to the power minus 4.
+
+### `zenith_distance_rate`
+
+- **In plain words:** Tells you how fast the zenith distance of an object changes as the hour angle grows.
+
+- **Call:** `ricemath.astroobs.zenith_distance_rate(hour_angle, declination, latitude)`
+- **Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `hour_angle` | `double` or `single` array | radians | hour angle of the object | finite, from -pi to pi |
+| `declination` | `double` or `single` array | radians | declination of the object | from -pi/2 to pi/2 |
+| `latitude` | `double` or `single` array | radians | latitude of the observer | from -pi/2 to pi/2 |
+
+- **Result:** The rate, in radians of zenith distance for each radian of hour angle. The class is `double`, or `single` when any input is `single`.
+- **Errors:** Fails with `ricemath:astroobs:invalid_input` when an input is not finite or is outside the limits above. Fails with `ricemath:astroobs:no_value` when the result is not finite. A call with one output throws these identifiers. A call with two outputs returns them in the error struct. Correct the input that `field` names.
+- **Example:**
+
+```matlab
+result = ricemath.astroobs.zenith_distance_rate(0.5, 0.2, 0.8);
+fprintf('%.12g\n', result);
+```
+
+```text
+0.488102773294
+```
+
+- **Method:** It differentiates the spherical-triangle formula of the zenith distance with respect to the hour angle.
+
+### `parallactic_angle_rate`
+
+- **In plain words:** Tells you how fast the parallactic angle of an object changes as the hour angle grows.
+
+- **Call:** `ricemath.astroobs.parallactic_angle_rate(hour_angle, declination, latitude)`
+- **Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `hour_angle` | `double` or `single` array | radians | hour angle of the object | finite, from -pi to pi |
+| `declination` | `double` or `single` array | radians | declination of the object | from -pi/2 to pi/2 |
+| `latitude` | `double` or `single` array | radians | latitude of the observer | from -pi/2 to pi/2 |
+
+- **Result:** The rate, in radians of parallactic angle for each radian of hour angle. The class is `double`, or `single` when any input is `single`.
+- **Errors:** Fails with `ricemath:astroobs:invalid_input` when an input is not finite or is outside the limits above. Fails with `ricemath:astroobs:no_value` when the result is not finite. A call with one output throws these identifiers. A call with two outputs returns them in the error struct. Correct the input that `field` names.
+- **Example:**
+
+```matlab
+result = ricemath.astroobs.parallactic_angle_rate(0.5, 0.2, 0.8);
+fprintf('%.12g\n', result);
+```
+
+```text
+0.741259117834
+```
+
+- **Method:** It differentiates the parallactic angle formula with respect to the hour angle.
+
+### `surface_brightness`
+
+- **In plain words:** Tells you the surface brightness in magnitudes for each unit of area, from the magnitude of one pixel and the area of the pixel.
+
+- **Call:** `ricemath.astroobs.surface_brightness(magnitude, pixel_area)`
+- **Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `magnitude` | `double` or `single` array | magnitudes | magnitude of one pixel | finite |
+| `pixel_area` | `double` or `single` array | any area unit | area of one pixel | finite, above 0 |
+
+- **Result:** The surface brightness, in magnitudes for each unit of the area. The class is `double`, or `single` when any input is `single`.
+- **Errors:** Fails with `ricemath:astroobs:invalid_input` when an input is not finite or is outside the limits above. Fails with `ricemath:astroobs:no_value` when the result is not finite. A call with one output throws these identifiers. A call with two outputs returns them in the error struct. Correct the input that `field` names.
+- **Example:**
+
+```matlab
+result = ricemath.astroobs.surface_brightness(15, 0.25);
+fprintf('%.12g\n', result);
+```
+
+```text
+13.4948500217
+```
+
+- **Method:** It adds 2.5 times the base-10 logarithm of the pixel area to the magnitude.
+
+### `apparent_magnitude`
+
+- **In plain words:** Tells you how bright an object looks from its distance, when you know its absolute magnitude.
+
+- **Call:** `ricemath.astroobs.apparent_magnitude(absolute, distance_pc)`
+- **Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `absolute` | `double` or `single` array | magnitudes | absolute magnitude | finite |
+| `distance_pc` | `double` or `single` array | parsecs | distance | finite, above 0 |
+
+- **Result:** The apparent magnitude, in magnitudes. The class is `double`, or `single` when any input is `single`.
+- **Errors:** Fails with `ricemath:astroobs:invalid_input` when an input is not finite or is outside the limits above. Fails with `ricemath:astroobs:no_value` when the result is not finite. A call with one output throws these identifiers. A call with two outputs returns them in the error struct. Correct the input that `field` names.
+- **Example:**
+
+```matlab
+result = ricemath.astroobs.apparent_magnitude(4.8, 10);
+fprintf('%.12g\n', result);
+```
+
+```text
+4.8
+```
+
+- **Method:** It adds the distance modulus to the absolute magnitude.
+
+### `magnitude_error_from_snr`
+
+- **In plain words:** Tells you the error of a magnitude when you know the signal-to-noise ratio of the measurement.
+
+- **Call:** `ricemath.astroobs.magnitude_error_from_snr(snr)`
+- **Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `snr` | `double` or `single` array | none | signal-to-noise ratio | finite, above 0 |
+
+- **Result:** The magnitude error, in magnitudes. The class is `double`, or `single` when any input is `single`.
+- **Errors:** Fails with `ricemath:astroobs:invalid_input` when `snr` is not finite or is 0 or below. Fails with `ricemath:astroobs:no_value` when the result is not finite. A call with one output throws these identifiers. A call with two outputs returns them in the error struct. Correct the input that `field` names.
+- **Example:**
+
+```matlab
+result = ricemath.astroobs.magnitude_error_from_snr(20);
+fprintf('%.12g\n', result);
+```
+
+```text
+0.0542868102379
+```
+
+- **Method:** It uses the first-order formula 2.5 log10(e) divided by the ratio. It is good for a high ratio.
+
+### `refraction_shell_from_apparent`
+
+- **In plain words:** Tells you how much the air bends the light of a star, from the apparent zenith distance, when you treat the air as a round shell.
+
+- **Call:** `ricemath.astroobs.refraction_shell_from_apparent(apparent_zenith, index, radius_ratio)`
+- **Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `apparent_zenith` | `double` or `single` array | radians | angle from straight overhead, as you see the star | from 0 to pi/2 |
+| `index` | `double` or `single` array | none | refractive index of the air at the ground | finite, at least 1 |
+| `radius_ratio` | `double` or `single` array | none | planet radius divided by the height of the air shell (one length unit for both) | finite, above 0 |
+
+- **Result:** The refraction, in radians. The class is `double`, or `single` when any input is `single`.
+- **Errors:** Fails with `ricemath:astroobs:invalid_input` when an input is not finite or is outside the limits above. Fails with `ricemath:astroobs:no_value` when the result is not finite. A call with one output throws these identifiers. A call with two outputs returns them in the error struct. Correct the input that `field` names.
+- **Example:**
+
+```matlab
+result = ricemath.astroobs.refraction_shell_from_apparent(1.0, 1.000277, 6371 / 8.4);
+fprintf('%.12g\n', result);
+```
+
+```text
+0.000429608453036
+```
+
+- **Method:** It traces a ray through a spherical shell of air with Snell's law.
+
+### `refraction_shell_from_true`
+
+- **In plain words:** Tells you how much the air bends the light of a star, from the true zenith distance, when you treat the air as a round shell.
+
+- **Call:** `ricemath.astroobs.refraction_shell_from_true(true_zenith, index, radius_ratio)`
+- **Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `true_zenith` | `double` or `single` array | radians | angle from straight overhead, without the bend | from 0 to pi/2 |
+| `index` | `double` or `single` array | none | refractive index of the air at the ground | finite, at least 1 |
+| `radius_ratio` | `double` or `single` array | none | planet radius divided by the height of the air shell (one length unit for both) | finite, above 0 |
+
+- **Result:** The refraction, in radians. The class is `double`, or `single` when any input is `single`.
+- **Errors:** Fails with `ricemath:astroobs:invalid_input` when an input is not finite or is outside the limits above. Fails with `ricemath:astroobs:no_value` when the result is not finite. A call with one output throws these identifiers. A call with two outputs returns them in the error struct. Correct the input that `field` names.
+- **Example:**
+
+```matlab
+result = ricemath.astroobs.refraction_shell_from_true(1.0, 1.000277, 6371 / 8.4);
+fprintf('%.12g\n', result);
+```
+
+```text
+0.000429205456464
+```
+
+- **Method:** It traces a ray through a spherical shell of air with Snell's law.
+
+### `signal_to_noise_ccd`
+
+- **In plain words:** Tells you the signal-to-noise ratio of a CCD measurement. It counts the noise of the sky estimate and of the digitization.
+
+- **Call:** `ricemath.astroobs.signal_to_noise_ccd(source_rate, sky_rate, dark_rate, read_noise, digitization_noise, pixels, sky_pixels, exposure)`
+- **Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `source_rate` | `double` or `single` array | electrons for each time unit | rate of the source | finite, above 0 |
+| `sky_rate` | `double` or `single` array | electrons for each pixel for each time unit | rate of the sky | finite, at least 0 |
+| `dark_rate` | `double` or `single` array | electrons for each pixel for each time unit | dark rate of the camera | finite, at least 0 |
+| `read_noise` | `double` or `single` array | electrons (rms) for each pixel | read-out noise of the camera | finite, at least 0 |
+| `digitization_noise` | `double` or `single` array | electrons (rms) for each pixel | noise from the conversion to a number | finite, at least 0 |
+| `pixels` | `double` or `single` array | pixels | number of pixels in the aperture | finite, above 0 |
+| `sky_pixels` | `double` or `single` array | pixels | number of pixels used to measure the sky | finite, above 0 |
+| `exposure` | `double` or `single` array | time unit of the rates | exposure time | finite, above 0 |
+
+- **Result:** The signal-to-noise ratio. It has no unit. The class is `double`, or `single` when any input is `single`.
+- **Errors:** Fails with `ricemath:astroobs:invalid_input` when an input is not finite or is outside the limits above. Fails with `ricemath:astroobs:no_value` when the result is not finite. A call with one output throws these identifiers. A call with two outputs returns them in the error struct. Correct the input that `field` names.
+- **Example:**
+
+```matlab
+result = ricemath.astroobs.signal_to_noise_ccd(100, 5, 0.1, 3, 0.5, 9, 100, 60);
+fprintf('%.12g\n', result);
+```
+
+```text
+62.9226707029
+```
+
+- **Method:** It divides the signal by the root of the sum of all noise variances of the CCD equation.
+
+### `exposure_time_ccd`
+
+- **In plain words:** Tells you how long to expose a CCD to reach the signal-to-noise ratio that you want. It counts the noise of the sky estimate and of the digitization.
+
+- **Call:** `ricemath.astroobs.exposure_time_ccd(snr, source_rate, sky_rate, dark_rate, read_noise, digitization_noise, pixels, sky_pixels)`
+- **Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `snr` | `double` or `single` array | none | wanted ratio | finite, above 0 |
+| `source_rate` | `double` or `single` array | electrons for each time unit | rate of the source | finite, above 0 |
+| `sky_rate` | `double` or `single` array | electrons for each pixel for each time unit | rate of the sky | finite, at least 0 |
+| `dark_rate` | `double` or `single` array | electrons for each pixel for each time unit | dark rate of the camera | finite, at least 0 |
+| `read_noise` | `double` or `single` array | electrons (rms) for each pixel | read-out noise of the camera | finite, at least 0 |
+| `digitization_noise` | `double` or `single` array | electrons (rms) for each pixel | noise from the conversion to a number | finite, at least 0 |
+| `pixels` | `double` or `single` array | pixels | number of pixels in the aperture | finite, above 0 |
+| `sky_pixels` | `double` or `single` array | pixels | number of pixels used to measure the sky | finite, above 0 |
+
+- **Result:** The exposure time, in the time unit of the rates. The class is `double`, or `single` when any input is `single`.
+- **Errors:** Fails with `ricemath:astroobs:invalid_input` when an input is not finite or is outside the limits above. Fails with `ricemath:astroobs:no_value` when the result is not finite. A call with one output throws these identifiers. A call with two outputs returns them in the error struct. Correct the input that `field` names.
+- **Example:**
+
+```matlab
+result = ricemath.astroobs.exposure_time_ccd(20, 100, 5, 0.1, 3, 0.5, 9, 100);
+fprintf('%.12g\n', result);
+```
+
+```text
+6.55497231574
+```
+
+- **Method:** It solves the CCD signal-to-noise equation, which is a quadratic, for the time.
+
+### `limiting_source_rate_ccd`
+
+- **In plain words:** Tells you the faintest source that a CCD can measure at the wanted ratio in a fixed exposure time. It counts the noise of the sky estimate and of the digitization.
+
+- **Call:** `ricemath.astroobs.limiting_source_rate_ccd(snr, exposure, sky_rate, dark_rate, read_noise, digitization_noise, pixels, sky_pixels)`
+- **Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `snr` | `double` or `single` array | none | wanted ratio | finite, above 0 |
+| `exposure` | `double` or `single` array | time unit of the rates | exposure time | finite, above 0 |
+| `sky_rate` | `double` or `single` array | electrons for each pixel for each time unit | rate of the sky | finite, at least 0 |
+| `dark_rate` | `double` or `single` array | electrons for each pixel for each time unit | dark rate of the camera | finite, at least 0 |
+| `read_noise` | `double` or `single` array | electrons (rms) for each pixel | read-out noise of the camera | finite, at least 0 |
+| `digitization_noise` | `double` or `single` array | electrons (rms) for each pixel | noise from the conversion to a number | finite, at least 0 |
+| `pixels` | `double` or `single` array | pixels | number of pixels in the aperture | finite, above 0 |
+| `sky_pixels` | `double` or `single` array | pixels | number of pixels used to measure the sky | finite, above 0 |
+
+- **Result:** The source rate, in electrons for each time unit. The class is `double`, or `single` when any input is `single`.
+- **Errors:** Fails with `ricemath:astroobs:invalid_input` when an input is not finite or is outside the limits above. Fails with `ricemath:astroobs:no_value` when the result is not finite. A call with one output throws these identifiers. A call with two outputs returns them in the error struct. Correct the input that `field` names.
+- **Example:**
+
+```matlab
+result = ricemath.astroobs.limiting_source_rate_ccd(10, 300, 5, 0.1, 3, 0.5, 9, 100);
+fprintf('%.12g\n', result);
+```
+
+```text
+4.26613038498
+```
+
+- **Method:** It solves the CCD signal-to-noise equation, which is a quadratic, for the source rate.
+
+### `magnitude_total`
+
+- **In plain words:** Tells you the magnitude of many sources of light that you see as one.
+
+- **Call:** `ricemath.astroobs.magnitude_total(magnitudes)`
+- **Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `magnitudes` | `double` or `single` vector | magnitudes | a row or column vector of magnitudes | finite values, at least 1 value; no broadcasting |
+
+- **Result:** The combined magnitude, as a scalar, in magnitudes. The class is `double`, or `single` when any input is `single`.
+- **Errors:** Fails with `ricemath:astroobs:invalid_input` when the vector is empty or holds a value that is not finite. Fails with `ricemath:astroobs:no_value` when the result is not finite. A call with one output throws these identifiers. A call with two outputs returns them in the error struct. Correct the input that `field` names.
+- **Example:**
+
+```matlab
+result = ricemath.astroobs.magnitude_total([10, 11, 12]);
+fprintf('%.12g\n', result);
+```
+
+```text
+9.5195598831
+```
+
+- **Method:** It adds the fluxes of all sources and converts the sum back to a magnitude.
+
+### `version`
+
+- **In plain words:** Tells you the version of the library.
+
+- **Call:** `ricemath.astroobs.version()`
+- **Inputs:**
+
+This function takes no input.
+
+- **Result:** A character vector, for example `0.1.1`.
+- **Errors:** This function gives no error.
+- **Example:**
+
+```matlab
+fprintf('%s\n', ricemath.astroobs.version());
+```
+
+```text
+0.1.1
+```
+
+- **Method:** It returns the version text of the C library.
+
+## Errors
+
+A call with one output throws an error when the C library reports one. The identifiers are:
+
+- `ricemath:astroobs:invalid_input`: an input is outside its range. Check the limits in the section of the function.
+- `ricemath:astroobs:no_value`: the inputs are valid, but no finite result exists.
+- `ricemath:astroobs:null_pointer`, `ricemath:astroobs:panic` and `ricemath:astroobs:unknown_error`: an internal fault. Report it on the issues page.
+
+The gateway also throws, with the same prefix, for a wrong call: `type` (a class that is not `double` or `single`, or a value that is not real and full), `size` (array sizes that do not match), `nargin`, `nargout`, and `unknown`. A gateway error always throws, also with two outputs.
+
+To catch an error, use `try` and `catch`, and read `caught.identifier`. The quick start shows this.
+
+With two outputs, `[result, err] = ricemath.astroobs.<function>(...)` gives `err = []` on success. On failure, it gives `result = []` and an error struct. An array call gives no partial result. The struct has these fields:
+
+- `status`: the complete C status code. It names the position of the argument.
+- `kind_name`: the kind of error, for example `invalid_input`.
+- `field`: the name of the core input that is wrong.
+- `reason` and `message`: the cause, in words.
+- `expected`, `found`, `index`, `expected_value` and `found_value`: they appear only when the C library sets detail bits. The core library sets none today. Counts are `uint64`. Values are `double`.
+
+## Number types
+
+- Use real, full `double` or `single` arrays. Other classes throw a `type` error.
+- If all inputs are `double`, the call uses double precision (f64).
+- If any input is `single`, the call uses single precision (f32) for every argument and for the result.
+- A scalar broadcasts against an array. The arrays must have the same size.
+- `langley_fit` and `magnitude_total` take row or column vectors, do not broadcast, and return scalars. The fields of the Langley fit have the class of the call.
+- `version()` returns a character vector.
+- Angles are in radians. The units and domains are the same as in the [C API](https://github.com/ricemath/ricemath-astro-obs/blob/main/docs/c-api.md#functions-and-units).
+- The gateway keeps the bits of the core results through `libm`. Mixed inputs round to single first. To compare bits, use `typecast`, because `%.12g` does not show every bit.
+
+## Accuracy
+
+The test suite replays reference cases through the MATLAB and Octave gateway. It checks that every result has the same bits, the same status code and the same detail fields as the Rust library, in double and in single precision. The largest error of each function against the independent reference is in the [validation report](https://github.com/ricemath/ricemath-astro-obs/blob/main/docs/validation-report.json). The gateway adds no error of its own.
+
+## Release notes
+
+Newest first. This list shows only what a user of MATLAB and Octave can see.
+
+- Unreleased: no change for users yet.
+- The MATLAB and Octave package is in this repository and in no package registry. You build it from a checkout, as the Install section shows. It has 55 functions in `ricemath.astroobs`, in double and single precision, and a package archive for Octave.
+- The library `ricemath-astro-obs` 0.1.0 (2026-12-07) and 0.1.1 (2026-12-08) on crates.io hold the 39 core functions that this package wraps.
+
+The full list of changes is in the [CHANGELOG.md](https://github.com/ricemath/ricemath-astro-obs/blob/main/CHANGELOG.md).
+
+## Help
+
+Report a fault or ask a question on the [issues page](https://github.com/ricemath/ricemath-astro-obs/issues).
+
+## Technical notes
+
+The notes below are for maintainers.
+
+### Layers
+
+One MEX gateway, `matlab/src/mex_core.c`, wraps the C library. `tools/matlab/gen_mex.py` generates the wrappers, the namespace and the adapters in `matlab/generated`. Never edit generated files by hand. Run `python3 -I tools/matlab/gen_mex.py --check` to see drift.
+
+### C export names
+
+Each MATLAB function calls the C export `rm_astroobs_<name>`. The single precision export adds `_f32`, except `version`. The index of the package archive comes from `gen_mex.py --list`.
+
+### Package test
+
+The package test isolates the prefixes, the lists and the XDG configuration in a temporary Octave process. It removes the checkout paths, calls the installed wrappers, uninstalls, and removes the temporary folders.
+
+### Lint and tests
+
+Run `nice -n 10 tools/gate.sh` from the root. It must end with `GATE GREEN`. The checks are:
+
+- `python3 -I tools/matlab/gen_mex.py --check`: generated wrappers and adapters.
+- `mh_style matlab`, `mh_lint matlab`, `mh_metric --ci matlab`: miss_hit rules.
+- GCC, clang-tidy and cppcheck: lint of the gateway C file, when installed. `mkoctfile --mex`: the build.
+- `matlab/tests/run_tests.m`: every `test_*.m`. The replay of the fixtures against the Rust `fixture_results` checks bits, codes and detail fields in both precisions. `test_docs.m` runs each `matlab` block of this page that a `text` block follows, and compares its output with that block. It also checks the API coverage and the drift line diagnostics. `test_pkg.m` checks a temporary build, install and load.
+
+Tests run in under one minute. Without a MATLAB licence, the gate leaves the MATLAB build, the smoke test and `checkcode` to the owner (D54).
+
+Lint exceptions: `%| pragma Justify(mh_metric, "<metric>", "<reason>");` or `% mh:ignore_style -- <reason>`.
+
+---
+**[justanyone.com](https://justanyone.com)** is the home page of Kevin J. Rice, who makes this library.
+
+Copyright (c) 2026 Kevin J. Rice. Licensed under the [MIT licence](https://github.com/ricemath/ricemath-astro-obs/blob/main/LICENSE-MIT) or the [Apache Licence 2.0](https://github.com/ricemath/ricemath-astro-obs/blob/main/LICENSE-APACHE), at your option.
+
+<!-- user-page -->

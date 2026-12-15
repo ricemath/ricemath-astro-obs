@@ -1,9 +1,7 @@
 package Math::RiceMath::AstroObs::FFI;
 use strict;
 use warnings;
-use Carp           qw(croak);
-use File::Basename qw(dirname);
-use File::Spec     ();
+use Carp qw(croak);
 use Math::RiceMath::AstroObs::Error;
 my $ffi;
 my $records_ready;
@@ -35,22 +33,11 @@ sub _define_records {
     $records_ready = 1;
     return;
 }
-my $root = dirname( File::Spec->rel2abs(__FILE__) );
-$root = dirname($root) for 1 .. 5;
 
 sub instance {
     return $ffi if $ffi;
-    my $suffix = $^O eq 'darwin' ? 'dylib' : 'so';
-    my $fallback
-        = File::Spec->catfile( $root, 'target', 'release', "libricemath_astro_obs_capi.$suffix" );
-    my $override = $ENV{RICEMATH_ASTRO_OBS_LIB};
-    my $path     = defined $override ? $override : $fallback;
-    if ( !-f $path ) {
-        Math::RiceMath::AstroObs::Error::LibraryNotFound->throw(
-                  message => 'Library not found: RICEMATH_ASTRO_OBS_LIB='
-                . ( defined $override ? $override : '(unset)' )
-                . "; repository path $fallback" );
-    }
+    require Math::RiceMath::AstroObs;
+    my $path = Math::RiceMath::AstroObs::library_path();
     _define_records();
     my $candidate = FFI::Platypus->new( api => 2 );
     $candidate->lib($path);
@@ -93,7 +80,7 @@ __END__
 
 Math::RiceMath::AstroObs::FFI - internal C library loader and records
 
-Loads RICEMATH_ASTRO_OBS_LIB or the repository release library. Each call owns
+Uses the main module to find the native library. Each call owns
 its output and error detail records. This module has no public interface.
 
 =cut

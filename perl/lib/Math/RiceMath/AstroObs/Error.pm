@@ -58,6 +58,6 @@ Errors stringify to a message. Accessors expose C status, kind, kind_name, field
 reason, position (zero-based or undef), set, expected, found, index, expected_value
 and found_value. Numeric details are undef unless set. Subclasses are InvalidInput,
 NoValue, NullPointer, Panic, UnknownError and LibraryNotFound. C<throw> dies with
-an error object. LibraryNotFound names the override and repository paths.
+an error object. LibraryNotFound names the override, platform filenames and prebuilt archive URL.
 
 =cut

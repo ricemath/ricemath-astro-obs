@@ -1,0 +1,35 @@
+--  Plate scale and diffraction limit. Port of src/platescale.rs.
+--  Angles in radians; lengths in one common unit. Invalid_Input: a
+--  nonfinite or out-of-range argument, checked in argument order.
+--  No_Value: a nonfinite result, or a sine above 1.
+
+generic
+   type Real is digits <>;
+package Ricemath_Astro_Obs.Platescale with SPARK_Mode => Off is
+   --  Float arithmetic and elementary math functions require SPARK Off.
+   type Result (Ok : Boolean := True) is record
+      case Ok is
+         when True =>
+            Value : Real := 0.0;
+
+         when False =>
+            Failure : Error;
+      end case;
+   end record;
+   function Plate_Scale (Focal_Length : Real) return Result;
+   --  1 / f, in rad per length unit. f > 0.
+   function Angular_Size (Size : Real; Focal_Length : Real) return Result;
+   --  2 atan (size / (f + f)), in rad. size >= 0, f > 0.
+   function Size_From_Angle (Angle : Real; Focal_Length : Real) return Result;
+   --  2 f tan (angle / 2), in length units. angle in [0, pi), f > 0.
+   function Focal_Plane_Angle
+     (Offset : Real; Focal_Length : Real) return Result;
+   --  atan2 (offset, f), in rad. offset finite, f > 0.
+   function Focal_Plane_Offset
+     (Angle : Real; Focal_Length : Real) return Result;
+   --  f tan (angle), in length units. |angle| < pi/2, f > 0.
+   function Diffraction_Limit
+     (Wavelength : Real; Aperture : Real) return Result;
+   --  asin (u), u = 1.2196698912665045 wavelength / aperture, in rad.
+   --  Wavelength and aperture > 0, same unit. u > 1 gives No_Value.
+end Ricemath_Astro_Obs.Platescale;

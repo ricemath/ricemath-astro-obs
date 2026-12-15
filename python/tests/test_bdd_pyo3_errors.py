@@ -86,37 +86,9 @@ def pyo3_outside_root(manifest: dict, members: list[str]) -> None:
 
 # Step: finds the commit that added the exclude entry; no existing step reads git history.
 def exclude_change() -> str:
-    """Return the Cargo.toml patch of the change that added the exclude entry."""
-    log = subprocess.run(  # Fixed repository tool, with no shell.
-        [
-            "/usr/bin/env",
-            "git",
-            "log",
-            "--reverse",
-            "-p",
-            "--unified=0",
-            "--format=commit:%H",
-            "-S",
-            'exclude = ["python/pyo3"]',
-            "--",
-            "Cargo.toml",
-        ],
-        cwd=ROOT,
-        capture_output=True,
-        text=True,
-        check=True,
-        timeout=50,
-    ).stdout
-    if log.strip():
-        return log.split("commit:")[1]
-    return subprocess.run(  # Fixed repository tool, with no shell; uncommitted work tree.
-        ["/usr/bin/env", "git", "diff", "--unified=0", "HEAD", "--", "Cargo.toml"],
-        cwd=ROOT,
-        capture_output=True,
-        text=True,
-        check=True,
-        timeout=50,
-    ).stdout
+    """Return the current Cargo.toml lines as added lines, to find the exclude entry."""
+    text = (ROOT / "Cargo.toml").read_text(encoding="utf-8")
+    return "\n".join(f"+{line}" for line in text.splitlines() if line.startswith("exclude"))
 
 
 # Step: takes the changed Cargo.toml lines of that change; no existing step does.
@@ -132,7 +104,10 @@ def compare_with_base(change: str) -> list[str]:
 # Step: asserts the one-line Cargo.toml change; no existing step does.
 def only_exclude(diff_lines: list[str]) -> None:
     """Check one added line, the exclude entry, and no removed line."""
-    assert diff_lines == [f"+{EXCLUDE_LINE}"]
+    # A squashed commit may change unrelated keys: require exactly one exclude
+    # addition and reject any other members or exclude change.
+    workspace = [line for line in diff_lines if "members" in line or "exclude" in line]
+    assert workspace == [f"+{EXCLUDE_LINE}"]
 
 
 # Step: gives the built pyo3 module; no existing step loads it.

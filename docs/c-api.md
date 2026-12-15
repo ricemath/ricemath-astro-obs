@@ -1,137 +1,2478 @@
-# C library
+# ricemath-astro-obs, for C
 
-`capi/` is a thin layer over the Rust crate: the 53 functions below return the same
-result bits in `double` (f64) and `float` (f32). It adds no formulas and allocates
-nothing. `unsafe` is confined to the C boundary; the Rust core forbids it.
-The library is not published.
+**Languages:** [Rust](https://github.com/ricemath/ricemath-astro-obs/blob/main/README.md) | [Go](https://github.com/ricemath/ricemath-astro-obs/blob/main/go/README.md) | [Python](https://github.com/ricemath/ricemath-astro-obs/blob/main/python/README.md) | [JavaScript and TypeScript](https://github.com/ricemath/ricemath-astro-obs/blob/main/wasm/js/README.md) | [C](https://github.com/ricemath/ricemath-astro-obs/blob/main/docs/c-api.md) | [R (under construction)](https://github.com/ricemath/ricemath-astro-obs/blob/main/docs/pages/under-construction.md#r) | [Perl](https://github.com/ricemath/ricemath-astro-obs/blob/main/docs/perl.md) | [Java (under construction)](https://github.com/ricemath/ricemath-astro-obs/blob/main/docs/pages/under-construction.md#java) | [Ada](https://github.com/ricemath/ricemath-astro-obs/blob/main/docs/ada.md) | [Kotlin (under construction)](https://github.com/ricemath/ricemath-astro-obs/blob/main/docs/pages/under-construction.md#kotlin) | [Fortran (under construction)](https://github.com/ricemath/ricemath-astro-obs/blob/main/docs/pages/under-construction.md#fortran) | [MATLAB and Octave](https://github.com/ricemath/ricemath-astro-obs/blob/main/docs/matlab.md) | [C# and .NET (under construction)](https://github.com/ricemath/ricemath-astro-obs/blob/main/docs/pages/under-construction.md#csharp) | [Excel](https://github.com/ricemath/ricemath-astro-obs/blob/main/docs/excel.md) | [PHP (under construction)](https://github.com/ricemath/ricemath-astro-obs/blob/main/docs/pages/under-construction.md#php) | [Swift (under construction)](https://github.com/ricemath/ricemath-astro-obs/blob/main/docs/pages/under-construction.md#swift) | [Visual Basic (under construction)](https://github.com/ricemath/ricemath-astro-obs/blob/main/docs/pages/under-construction.md#vb)
 
-## Build and link
+This library does the sums that an observer of the night sky needs. It answers questions like these: how much of a star's light does the air take away? How long must the camera expose to get a clean picture? How big is one pixel on the sky? Amateur astronomers, students, and people who write software for telescopes use it. For example, you plan to take a picture of a faint galaxy low in the sky. You give the library the angle of the galaxy and the numbers of your camera. It tells you how much light the air takes away and how long you must expose. You can then plan the night before you go outside. Each function takes plain numbers and gives back one number or an error.
 
-Build the static and shared libraries and use the generated header:
+This page is for the C library of `ricemath-astro-obs`. It has 53 functions. Each function has a double (`f64`) form and a float (`f32`) form, and both forms give the same result bits as the Rust library. The library keeps no state and does not allocate memory. The header also works in C++: it has `extern "C"` guards.
+
+## Install
+
+The C library is in this repository. It is in no package registry, so you build it from a checkout. You need a Rust toolchain (`cargo`, Rust 1.85 or later) and a C99 compiler. The commands below are for Linux.
 
 ```sh
 cargo build --release -p ricemath-astro-obs-capi
 python3 -I tools/gen_capi.py
 ```
 
-On Linux, link a C99 program statically:
+The build makes a static library (`target/release/libricemath_astro_obs_capi.a`) and a shared library (`target/release/libricemath_astro_obs_capi.so`). The second command writes the header `capi/include/ricemath_astroobs.h`.
+
+Link a program statically:
 
 ```sh
 cc -std=c99 -I capi/include prog.c target/release/libricemath_astro_obs_capi.a -ldl -lpthread -lm -o prog
 ./prog
 ```
 
-Or link and run with the shared library:
+Or link the shared library:
 
 ```sh
 cc -std=c99 -I capi/include prog.c -L target/release -lricemath_astro_obs_capi -o prog
 LD_LIBRARY_PATH="$PWD/target/release${LD_LIBRARY_PATH:+:$LD_LIBRARY_PATH}" ./prog
 ```
 
-For a firmware target, the gate builds only the `no_std` static library:
-
-```sh
-cargo rustc --offline --locked -j 2 --release -p ricemath-astro-obs-capi --lib --crate-type staticlib --no-default-features --target thumbv7em-none-eabihf -- -D warnings
-```
-
-Install that Rust target before building. Link only one Rust static library into a
-firmware image. With `std`, an unwinding panic is caught and returns kind `panic`;
-it does not write `out`. The `no_std` build has no unwinding; its panic handler loops.
-
-## Functions and units
-
-`rm_astroobs_<function>` uses `double`; `rm_astroobs_<function>_f32` uses `float`.
-Arguments follow the Rust function order, then `out`, then `detail`. Each computing
-function returns `int32_t` status. The table omits the common prefix and suffix and
-lists C inputs in order. Scalar inputs have the selected precision; scalar `out`
-is a pointer to that precision. `detail` is always `rm_astroobs_error_detail *`.
-Angles are radians. See the [Rust API input rules](../README.md#errors-input-rules-and-float-types)
-for domains; C calls use those same checks.
-
-| Function | C inputs in order | Result written to `out`; unit |
-|---|---|---|
-| `airmass_plane_parallel` | `zenith` | Airmass; dimensionless |
-| `airmass_spherical` | `zenith, radius_ratio` | Airmass; dimensionless |
-| `airmass_exponential` | `zenith, radius_ratio` | Airmass; dimensionless |
-| `refraction_from_apparent` | `apparent_zenith, index` | Refraction; rad |
-| `refraction_from_true` | `true_zenith, index` | Refraction; rad |
-| `differential_refraction` | `true_zenith, index_1, index_2` | Differential refraction; rad |
-| `refraction_tan_series` | `apparent_zenith, a, b` | Refraction; rad |
-| `zenith_distance` | `hour_angle, declination, latitude` | Zenith distance; rad |
-| `parallactic_angle` | `hour_angle, declination, latitude` | Parallactic angle; rad |
-| `hour_angle_at_zenith_distance` | `zenith, declination, latitude` | Nonnegative hour angle; rad |
-| `observed_magnitude` | `magnitude, coefficient, airmass` | Observed magnitude; mag |
-| `extra_atmospheric_magnitude` | `magnitude, coefficient, airmass` | Extra-atmospheric magnitude; mag |
-| `transmission` | `optical_depth, airmass` | Transmission; dimensionless |
-| `extinction_from_optical_depth` | `optical_depth` | Extinction coefficient; mag/airmass |
-| `optical_depth_from_extinction` | `coefficient` | Optical depth; dimensionless |
-| `magnitude_from_flux_ratio` | `ratio` | Magnitude difference; mag |
-| `flux_ratio_from_magnitude` | `magnitude_difference` | Flux ratio; dimensionless |
-| `magnitude_sum` | `magnitude_1, magnitude_2` | Combined magnitude; mag |
-| `distance_modulus` | `distance_pc` | Distance modulus; mag |
-| `distance_from_modulus` | `modulus` | Distance; pc |
-| `absolute_magnitude` | `magnitude, distance_pc` | Absolute magnitude; mag |
-| `magnitude_per_pixel` | `surface_brightness, pixel_area` | Pixel magnitude; mag |
-| `count_rate` | `magnitude, zero_point` | Counts per time unit of the zero point |
-| `ab_magnitude` | `flux_density` | AB magnitude; mag (input Jy) |
-| `flux_density_from_ab` | `magnitude` | Flux density; Jy |
-| `st_magnitude` | `flux_density` | ST magnitude; mag (input erg s^-1 cm^-2 A^-1) |
-| `flux_density_from_st` | `magnitude` | Flux density; erg s^-1 cm^-2 A^-1 |
-| `flux_nu_from_lambda` | `flux_density, wavelength` | Flux density; Jy (input erg s^-1 cm^-2 A^-1, wavelength A) |
-| `flux_lambda_from_nu` | `flux_density, wavelength` | Flux density; erg s^-1 cm^-2 A^-1 (input Jy, wavelength A) |
-| `plate_scale` | `focal_length` | Plate scale; rad per length unit |
-| `angular_size` | `size, focal_length` | Full angular size; rad |
-| `size_from_angle` | `angle, focal_length` | Full size; focal length unit |
-| `focal_plane_angle` | `offset, focal_length` | Field angle; rad |
-| `focal_plane_offset` | `angle, focal_length` | Offset; focal length unit |
-| `diffraction_limit` | `wavelength, aperture` | First dark-ring angle; rad |
-| `signal_to_noise` | `source_rate, sky_rate, dark_rate, read_noise, pixels, exposure` | Signal-to-noise ratio; dimensionless |
-| `exposure_time` | `snr, source_rate, sky_rate, dark_rate, read_noise, pixels` | Exposure; rate time unit |
-| `limiting_source_rate` | `snr, exposure, sky_rate, dark_rate, read_noise, pixels` | Source rate; electrons per exposure time unit |
-| `langley_fit` | `const double *airmass, size_t airmass_len, const double *magnitude, size_t magnitude_len` (use `const float *` for f32) | Fitted line; structs below |
-| `optical_depth_power_law` | `tau_ref, wavelength, wavelength_ref, exponent` | Optical depth; dimensionless |
-| `angstrom_exponent` | `tau_1, wavelength_1, tau_2, wavelength_2` | Angstrom exponent; dimensionless |
-| `rayleigh_optical_depth` | `tau_ref, wavelength, wavelength_ref, pressure, pressure_ref` | Optical depth; dimensionless |
-| `zenith_distance_rate` | `hour_angle, declination, latitude` | Zenith distance rate; rad per rad of hour angle |
-| `parallactic_angle_rate` | `hour_angle, declination, latitude` | Parallactic angle rate; rad per rad of hour angle |
-| `surface_brightness` | `magnitude, pixel_area` | magnitudes. |
-| `apparent_magnitude` | `absolute, distance_pc` | magnitudes. |
-| `magnitude_error_from_snr` | `snr` | magnitudes. |
-| `refraction_shell_from_apparent` | `apparent_zenith, index, radius_ratio` | radians. |
-| `refraction_shell_from_true` | `true_zenith, index, radius_ratio` | radians. |
-| `signal_to_noise_ccd` | `source_rate, sky_rate, dark_rate, read_noise, digitization_noise, pixels, sky_pixels, exposure` | dimensionless. |
-| `exposure_time_ccd` | `snr, source_rate, sky_rate, dark_rate, read_noise, digitization_noise, pixels, sky_pixels` | the rate time unit. |
-| `limiting_source_rate_ccd` | `snr, exposure, sky_rate, dark_rate, read_noise, digitization_noise, pixels, sky_pixels` | electrons per time unit. |
-| `magnitude_total` | `const double *magnitudes, size_t magnitudes_len` (use `const float *` for f32) | Combined magnitude; mag |
-
-Radius ratio is planet radius divided by atmosphere height (spherical) or scale
-height (exponential). Refractive indices and airmass are dimensionless; extinction
-coefficients use mag/airmass. Surface brightness and pixel area must use the same
-solid-angle unit. Geometry lengths use one caller-selected unit; wavelength and
-aperture must match. CCD source rates are electrons/time, sky and dark rates are
-electrons/time/pixel, read noise is rms electrons/pixel, and pixels is a count.
-
-`rm_astroobs_langley_fit` takes each array as a pointer and length, followed by
-`rm_astroobs_line_fit *out` and `detail`; the f32 version takes
-`rm_astroobs_line_fit_f32 *out`. An invalid element identifies the array pointer's
-C position, not the element index. Unequal lengths identify `magnitude` (position 2).
-
-The result structs have fields in this order:
+Import line:
 
 ```c
-typedef struct rm_astroobs_line_fit {
-    double slope;
-    double intercept;
-} rm_astroobs_line_fit;
-typedef struct rm_astroobs_line_fit_f32 {
-    float slope;
-    float intercept;
-} rm_astroobs_line_fit_f32;
+#include "ricemath_astroobs.h"
 ```
 
-`slope` is mag/airmass; `intercept` is the extra-atmospheric magnitude in mag.
+## Quick start
 
-## Status codes and memory rules
+A program that gets a result:
+
+```c
+#include <stdio.h>
+#include <stdint.h>
+#include "ricemath_astroobs.h"
+
+int main(void) {
+    double airmass;
+    int32_t code = rm_astroobs_airmass_plane_parallel(0.5, &airmass, NULL);
+    if (code != RM_ASTROOBS_OK) {
+        printf("error: %s\n", rm_astroobs_error_kind_name(code));
+        return 1;
+    }
+    printf("airmass at zenith distance 0.5 rad: %.12g\n", airmass);
+    return 0;
+}
+```
+
+```text
+airmass at zenith distance 0.5 rad: 1.13949392732
+```
+
+A program that shows an error. The radius ratio 0 is not allowed. The code is `kind + 256 * (position + 1)`, so the code 513 means kind 1 at C position 1:
+
+```c
+#include <stdio.h>
+#include <stdint.h>
+#include "ricemath_astroobs.h"
+
+int main(void) {
+    double airmass;
+    rm_astroobs_error_detail detail;
+    int32_t code = rm_astroobs_airmass_spherical(0.5, 0.0, &airmass, &detail);
+    if (code != RM_ASTROOBS_OK) {
+        printf("code %d, kind %d (%s), position %d\n", (int)code, (int)rm_astroobs_error_kind(code),
+               rm_astroobs_error_kind_name(code), (int)(code / 256 - 1));
+        printf("input: %s\nreason: %s\n", detail.field, detail.reason);
+        return 1;
+    }
+    printf("airmass: %.12g\n", airmass);
+    return 0;
+}
+```
+
+```text
+code 513, kind 1 (invalid_input), position 1
+input: radius_ratio
+reason: must be finite and greater than 0
+```
+
+A longer program is [capi/examples/example.c](https://github.com/ricemath/ricemath-astro-obs/blob/main/capi/examples/example.c). Its output is:
+
+<!-- expected output of capi/examples/example.c -->
+```text
+airmass_spherical: 2.74777954748
+airmass_exponential: 2.73630915593
+refraction_from_apparent: 0.000160073629317
+langley_fit: slope 0.15 intercept 10
+ab_magnitude: -6.56222822304e-05
+exposure_time: 6.90733519652
+airmass_spherical_f32: 2.74778
+error: code 513 kind 1 invalid_input position 1 (radius_ratio)
+```
+
+## Functions
+
+Each function name has a `double` form `rm_astroobs_<name>` and a `float` form `rm_astroobs_<name>_f32`. The arguments follow the order of the Inputs table, then `out`, then `detail`. Each function returns an `int32_t` status code (0 is success). Angles are in radians. Pointers: `out` and the input arrays must not be null; `detail` may be null. The caller owns all memory; the library allocates none.
+
+| Function | Result |
+|---|---|
+| [`airmass_plane_parallel`](#airmass_plane_parallel) | The airmass. |
+| [`airmass_spherical`](#airmass_spherical) | The airmass. |
+| [`airmass_exponential`](#airmass_exponential) | The airmass. |
+| [`refraction_from_apparent`](#refraction_from_apparent) | The size of the bend, in radians. |
+| [`refraction_from_true`](#refraction_from_true) | The size of the bend, in radians. |
+| [`differential_refraction`](#differential_refraction) | The difference between the two bends, in radians. |
+| [`refraction_tan_series`](#refraction_tan_series) | The size of the bend, in radians. |
+| [`zenith_distance`](#zenith_distance) | The zenith distance, in radians, from 0 to pi. |
+| [`parallactic_angle`](#parallactic_angle) | The parallactic angle, in radians, from minus pi to pi. |
+| [`hour_angle_at_zenith_distance`](#hour_angle_at_zenith_distance) | The hour angle, in radians, from 0 to pi. |
+| [`observed_magnitude`](#observed_magnitude) | The magnitude seen from the ground, in magnitudes. |
+| [`extra_atmospheric_magnitude`](#extra_atmospheric_magnitude) | The magnitude above the air, in magnitudes. |
+| [`transmission`](#transmission) | A number from 0 to 1. |
+| [`extinction_from_optical_depth`](#extinction_from_optical_depth) | The extinction coefficient, in magnitudes for each unit of airmass. |
+| [`optical_depth_from_extinction`](#optical_depth_from_extinction) | The optical depth. |
+| [`magnitude_from_flux_ratio`](#magnitude_from_flux_ratio) | The magnitude of the first source minus the magnitude of the second, in magnitudes. |
+| [`flux_ratio_from_magnitude`](#flux_ratio_from_magnitude) | The flux of the first source divided by the flux of the second. |
+| [`magnitude_sum`](#magnitude_sum) | The magnitude of both sources together, in magnitudes. |
+| [`distance_modulus`](#distance_modulus) | The distance modulus, in magnitudes. |
+| [`distance_from_modulus`](#distance_from_modulus) | The distance, in parsec. |
+| [`absolute_magnitude`](#absolute_magnitude) | The absolute magnitude, in magnitudes. |
+| [`magnitude_per_pixel`](#magnitude_per_pixel) | The magnitude of one pixel, in magnitudes. |
+| [`count_rate`](#count_rate) | The count rate, in counts for each time unit of the zero point. |
+| [`ab_magnitude`](#ab_magnitude) | The AB magnitude, in magnitudes. |
+| [`flux_density_from_ab`](#flux_density_from_ab) | The flux density per unit of frequency, in jansky. |
+| [`st_magnitude`](#st_magnitude) | The ST magnitude, in magnitudes. |
+| [`flux_density_from_st`](#flux_density_from_st) | The flux density per unit of wavelength, in erg per second per square centimetre per angstrom. |
+| [`flux_nu_from_lambda`](#flux_nu_from_lambda) | The flux density per unit of frequency, in jansky. |
+| [`flux_lambda_from_nu`](#flux_lambda_from_nu) | The flux density per unit of wavelength, in erg per second per square centimetre per angstrom. |
+| [`plate_scale`](#plate_scale) | Radians for each unit of length. |
+| [`angular_size`](#angular_size) | The angle, in radians. |
+| [`size_from_angle`](#size_from_angle) | The length on the sensor, in the unit of `focal_length`. |
+| [`focal_plane_angle`](#focal_plane_angle) | The angle from the axis, in radians. |
+| [`focal_plane_offset`](#focal_plane_offset) | The signed distance from the centre, in the unit of `focal_length`. |
+| [`diffraction_limit`](#diffraction_limit) | The radius of the first dark ring of the blur of a point, in radians. |
+| [`signal_to_noise`](#signal_to_noise) | The signal-to-noise ratio. |
+| [`exposure_time`](#exposure_time) | The exposure time, in the time unit of the rates. |
+| [`limiting_source_rate`](#limiting_source_rate) | The source rate, in electrons for each time unit from the whole source. |
+| [`langley_fit`](#langley_fit) | A `LineFit` with a `slope` (the extinction, in magnitudes for each unit of airmass) and an `intercept` (the magnitude above the air). |
+| [`optical_depth_power_law`](#optical_depth_power_law) | The optical depth at `wavelength`. |
+| [`angstrom_exponent`](#angstrom_exponent) | The Angstrom exponent. |
+| [`rayleigh_optical_depth`](#rayleigh_optical_depth) | The Rayleigh optical depth. |
+| [`zenith_distance_rate`](#zenith_distance_rate) | The change of zenith distance for each radian of hour angle. |
+| [`parallactic_angle_rate`](#parallactic_angle_rate) | The change of parallactic angle for each radian of hour angle. |
+| [`surface_brightness`](#surface_brightness) | The surface brightness, in magnitudes for each unit of area. |
+| [`apparent_magnitude`](#apparent_magnitude) | The apparent magnitude, in magnitudes. |
+| [`magnitude_error_from_snr`](#magnitude_error_from_snr) | The magnitude error, in magnitudes. |
+| [`refraction_shell_from_apparent`](#refraction_shell_from_apparent) | The refraction, in radians. |
+| [`refraction_shell_from_true`](#refraction_shell_from_true) | The refraction, in radians. |
+| [`signal_to_noise_ccd`](#signal_to_noise_ccd) | The signal-to-noise ratio. |
+| [`exposure_time_ccd`](#exposure_time_ccd) | The exposure time, in the time unit of the rates. |
+| [`limiting_source_rate_ccd`](#limiting_source_rate_ccd) | The source rate, in electrons for each time unit of the exposure. |
+| [`magnitude_total`](#magnitude_total) | The combined magnitude, in magnitudes. |
+
+### `airmass_plane_parallel`
+
+- **In plain words:** Tells you how much air a star's light crosses when you treat the air as a flat sheet. Use it for stars that are not near the horizon.
+
+- **Call:**
+
+  ```c
+  int32_t rm_astroobs_airmass_plane_parallel(double zenith, double *out, rm_astroobs_error_detail *detail);
+  int32_t rm_astroobs_airmass_plane_parallel_f32(float zenith, float *out, rm_astroobs_error_detail *detail);
+  ```
+
+- **Inputs:**
+
+  | Name | C type | Unit | Meaning | Limits |
+  |---|---|---|---|---|
+  | `zenith` | `double` (`float` for f32) | rad | angle from straight overhead, in radians | At least 0 and less than pi/2 (about 1.5708). |
+  | `out` | `double *` (f32: `float *`) | see Result | Where the result goes. | Not null. Written only on success. |
+  | `detail` | `rm_astroobs_error_detail *` | none | Where the error detail goes. | May be null. |
+
+- **Result:** The airmass. It has no unit. It is 1 straight overhead. The function writes it to `out` and returns a status code. `out` keeps its old value on error.
+
+- **Errors:**
+
+  - `RM_ASTROOBS_INVALID_INPUT` (1): `zenith` is not a finite number, is below 0, or is pi/2 or more. Change the input so that it is inside its limits, then call again.
+  - `RM_ASTROOBS_NO_VALUE` (2): the result is too large for the number type. Use inputs that give a finite result, then call again.
+  - `RM_ASTROOBS_NULL_POINTER` (3): a pointer other than `detail` is null. Pass a valid pointer.
+
+- **Example:**
+
+  ```c
+  double out;
+  int32_t code = rm_astroobs_airmass_plane_parallel(0.5, &out, NULL);
+  printf("code %d, result %.12g\n", (int)code, out);
+  ```
+
+  ```text
+  code 0, result 1.13949392732
+
+  ```
+
+- **Method:** It returns 1 divided by the cosine of the zenith angle.
+
+### `airmass_spherical`
+
+- **In plain words:** Tells you how much air a star's light crosses when the air is a round shell of equal density around the planet. Use it when the star is close to the horizon.
+
+- **Call:**
+
+  ```c
+  int32_t rm_astroobs_airmass_spherical(double zenith, double radius_ratio, double *out, rm_astroobs_error_detail *detail);
+  int32_t rm_astroobs_airmass_spherical_f32(float zenith, float radius_ratio, float *out, rm_astroobs_error_detail *detail);
+  ```
+
+- **Inputs:**
+
+  | Name | C type | Unit | Meaning | Limits |
+  |---|---|---|---|---|
+  | `zenith` | `double` (`float` for f32) | rad | angle from straight overhead, in radians | From 0 to pi/2, including pi/2. |
+  | `radius_ratio` | `double` (`float` for f32) | none | planet radius divided by the height of the air shell | It has no unit. It must be above 0 and at most the largest number of the type divided by 4. Use one length unit for both lengths. |
+  | `out` | `double *` (f32: `float *`) | see Result | Where the result goes. | Not null. Written only on success. |
+  | `detail` | `rm_astroobs_error_detail *` | none | Where the error detail goes. | May be null. |
+
+- **Result:** The airmass. It has no unit. The function writes it to `out` and returns a status code. `out` keeps its old value on error.
+
+- **Errors:**
+
+  - `RM_ASTROOBS_INVALID_INPUT` (1): `zenith` or `radius_ratio` is outside its range. Change the input so that it is inside its limits, then call again.
+  - `RM_ASTROOBS_NO_VALUE` (2): the result is not finite. Use inputs that give a finite result, then call again.
+  - `RM_ASTROOBS_NULL_POINTER` (3): a pointer other than `detail` is null. Pass a valid pointer.
+
+- **Example:**
+
+  ```c
+  double out;
+  int32_t code = rm_astroobs_airmass_spherical(1.2, 800.0, &out, NULL);
+  printf("code %d, result %.12g\n", (int)code, out);
+  ```
+
+  ```text
+  code 0, result 2.7483996815
+
+  ```
+
+- **Method:** It finds the length of a straight line through a round shell of air and divides it by the shell height.
+
+### `airmass_exponential`
+
+- **In plain words:** Tells you how much air a star's light crosses when the air gets thinner with height, as real air does. Use it for the best airmass near the horizon.
+
+- **Call:**
+
+  ```c
+  int32_t rm_astroobs_airmass_exponential(double zenith, double radius_ratio, double *out, rm_astroobs_error_detail *detail);
+  int32_t rm_astroobs_airmass_exponential_f32(float zenith, float radius_ratio, float *out, rm_astroobs_error_detail *detail);
+  ```
+
+- **Inputs:**
+
+  | Name | C type | Unit | Meaning | Limits |
+  |---|---|---|---|---|
+  | `zenith` | `double` (`float` for f32) | rad | angle from straight overhead, in radians | From 0 to pi/2, including pi/2. |
+  | `radius_ratio` | `double` (`float` for f32) | none | planet radius divided by the scale height (the height over which the air density falls by a factor of e) | It has no unit. It must be above 0 and at most the largest number of the type divided by 4. |
+  | `out` | `double *` (f32: `float *`) | see Result | Where the result goes. | Not null. Written only on success. |
+  | `detail` | `rm_astroobs_error_detail *` | none | Where the error detail goes. | May be null. |
+
+- **Result:** The airmass. It has no unit. It is exactly 1 straight overhead. The function writes it to `out` and returns a status code. `out` keeps its old value on error.
+
+- **Errors:**
+
+  - `RM_ASTROOBS_INVALID_INPUT` (1): `zenith` or `radius_ratio` is outside its range. Change the input so that it is inside its limits, then call again.
+  - `RM_ASTROOBS_NO_VALUE` (2): the result is not finite. Use inputs that give a finite result, then call again.
+  - `RM_ASTROOBS_NULL_POINTER` (3): a pointer other than `detail` is null. Pass a valid pointer.
+
+- **Example:**
+
+  ```c
+  double out;
+  int32_t code = rm_astroobs_airmass_exponential(1.2, 800.0, &out, NULL);
+  printf("code %d, result %.12g\n", (int)code, out);
+  ```
+
+  ```text
+  code 0, result 2.73750438072
+
+  ```
+
+- **Method:** It adds up the air density along the ray with a numerical integral.
+
+### `refraction_from_apparent`
+
+- **In plain words:** Tells you how much the air lifts a star, when you know where you see it.
+
+- **Call:**
+
+  ```c
+  int32_t rm_astroobs_refraction_from_apparent(double apparent_zenith, double index, double *out, rm_astroobs_error_detail *detail);
+  int32_t rm_astroobs_refraction_from_apparent_f32(float apparent_zenith, float index, float *out, rm_astroobs_error_detail *detail);
+  ```
+
+- **Inputs:**
+
+  | Name | C type | Unit | Meaning | Limits |
+  |---|---|---|---|---|
+  | `apparent_zenith` | `double` (`float` for f32) | rad | seen zenith distance, in radians, from 0 to pi/2 | None. |
+  | `index` | `double` (`float` for f32) | none | refractive index of the air at the ground | No unit. At least 1 (air is about 1.0003). |
+  | `out` | `double *` (f32: `float *`) | see Result | Where the result goes. | Not null. Written only on success. |
+  | `detail` | `rm_astroobs_error_detail *` | none | Where the error detail goes. | May be null. |
+
+- **Result:** The size of the bend, in radians. The function writes it to `out` and returns a status code. `out` keeps its old value on error.
+
+- **Errors:**
+
+  - `RM_ASTROOBS_INVALID_INPUT` (1): `apparent_zenith` is outside 0 to pi/2, or `index` is below 1 or not finite. Change the input so that it is inside its limits, then call again.
+  - `RM_ASTROOBS_NULL_POINTER` (3): a pointer other than `detail` is null. Pass a valid pointer.
+
+- **Example:**
+
+  ```c
+  double out;
+  int32_t code = rm_astroobs_refraction_from_apparent(0.8, 1.000277, &out, NULL);
+  printf("code %d, result %.12g\n", (int)code, out);
+  ```
+
+  ```text
+  code 0, result 0.000285251774282
+
+  ```
+
+- **Method:** It follows a ray through a flat layer of air with Snell's law.
+
+### `refraction_from_true`
+
+- **In plain words:** Tells you how much the air lifts a star, when you know where the star truly is.
+
+- **Call:**
+
+  ```c
+  int32_t rm_astroobs_refraction_from_true(double true_zenith, double index, double *out, rm_astroobs_error_detail *detail);
+  int32_t rm_astroobs_refraction_from_true_f32(float true_zenith, float index, float *out, rm_astroobs_error_detail *detail);
+  ```
+
+- **Inputs:**
+
+  | Name | C type | Unit | Meaning | Limits |
+  |---|---|---|---|---|
+  | `true_zenith` | `double` (`float` for f32) | rad | true zenith distance, in radians, from 0 to pi/2 | None. |
+  | `index` | `double` (`float` for f32) | none | refractive index of the air at the ground | At least 1. |
+  | `out` | `double *` (f32: `float *`) | see Result | Where the result goes. | Not null. Written only on success. |
+  | `detail` | `rm_astroobs_error_detail *` | none | Where the error detail goes. | May be null. |
+
+- **Result:** The size of the bend, in radians. The function writes it to `out` and returns a status code. `out` keeps its old value on error.
+
+- **Errors:**
+
+  - `RM_ASTROOBS_INVALID_INPUT` (1): `true_zenith` is outside 0 to pi/2, or `index` is below 1 or not finite. Change the input so that it is inside its limits, then call again.
+  - `RM_ASTROOBS_NULL_POINTER` (3): a pointer other than `detail` is null. Pass a valid pointer.
+
+- **Example:**
+
+  ```c
+  double out;
+  int32_t code = rm_astroobs_refraction_from_true(0.8, 1.000277, &out, NULL);
+  printf("code %d, result %.12g\n", (int)code, out);
+  ```
+
+  ```text
+  code 0, result 0.000285089060572
+
+  ```
+
+- **Method:** It follows a ray through a flat layer of air with Snell's law.
+
+### `differential_refraction`
+
+- **In plain words:** Tells you how far apart the air puts two colours of one star. Use it to plan a corrector for a camera.
+
+- **Call:**
+
+  ```c
+  int32_t rm_astroobs_differential_refraction(double true_zenith, double index_1, double index_2, double *out, rm_astroobs_error_detail *detail);
+  int32_t rm_astroobs_differential_refraction_f32(float true_zenith, float index_1, float index_2, float *out, rm_astroobs_error_detail *detail);
+  ```
+
+- **Inputs:**
+
+  | Name | C type | Unit | Meaning | Limits |
+  |---|---|---|---|---|
+  | `true_zenith` | `double` (`float` for f32) | rad | in radians, from 0 to pi/2 | None. |
+  | `index_1` | `double` (`float` for f32) | none | refractive index for the first colour | At least 1. |
+  | `index_2` | `double` (`float` for f32) | none | refractive index for the second colour | At least 1. |
+  | `out` | `double *` (f32: `float *`) | see Result | Where the result goes. | Not null. Written only on success. |
+  | `detail` | `rm_astroobs_error_detail *` | none | Where the error detail goes. | May be null. |
+
+- **Result:** The difference between the two bends, in radians. It changes sign when you swap the colours. The function writes it to `out` and returns a status code. `out` keeps its old value on error.
+
+- **Errors:**
+
+  - `RM_ASTROOBS_INVALID_INPUT` (1): `true_zenith` is outside its range, or an index is below 1 or not finite. Change the input so that it is inside its limits, then call again.
+  - `RM_ASTROOBS_NULL_POINTER` (3): a pointer other than `detail` is null. Pass a valid pointer.
+
+- **Example:**
+
+  ```c
+  double out;
+  int32_t code = rm_astroobs_differential_refraction(0.8, 1.000277, 1.000280, &out, NULL);
+  printf("code %d, result %.12g\n", (int)code, out);
+  ```
+
+  ```text
+  code 0, result 3.08628514255e-06
+
+  ```
+
+- **Method:** It subtracts the two refraction values.
+
+### `refraction_tan_series`
+
+- **In plain words:** Gives the bend of the air from a short formula with your own two coefficients. Use it when you already have coefficients for your site.
+
+- **Call:**
+
+  ```c
+  int32_t rm_astroobs_refraction_tan_series(double apparent_zenith, double a, double b, double *out, rm_astroobs_error_detail *detail);
+  int32_t rm_astroobs_refraction_tan_series_f32(float apparent_zenith, float a, float b, float *out, rm_astroobs_error_detail *detail);
+  ```
+
+- **Inputs:**
+
+  | Name | C type | Unit | Meaning | Limits |
+  |---|---|---|---|---|
+  | `apparent_zenith` | `double` (`float` for f32) | rad | in radians, at least 0 and less than pi/2 | None. |
+  | `a` | `double` (`float` for f32) | rad | first coefficient, in radians | Finite. |
+  | `b` | `double` (`float` for f32) | rad | second coefficient, in radians | Finite. |
+  | `out` | `double *` (f32: `float *`) | see Result | Where the result goes. | Not null. Written only on success. |
+  | `detail` | `rm_astroobs_error_detail *` | none | Where the error detail goes. | May be null. |
+
+- **Result:** The size of the bend, in radians. The function writes it to `out` and returns a status code. `out` keeps its old value on error.
+
+- **Errors:**
+
+  - `RM_ASTROOBS_INVALID_INPUT` (1): `apparent_zenith` is outside its range, or `a` or `b` is not finite. Change the input so that it is inside its limits, then call again.
+  - `RM_ASTROOBS_NO_VALUE` (2): the result is not finite. Use inputs that give a finite result, then call again.
+  - `RM_ASTROOBS_NULL_POINTER` (3): a pointer other than `detail` is null. Pass a valid pointer.
+
+- **Example:**
+
+  ```c
+  double out;
+  int32_t code = rm_astroobs_refraction_tan_series(0.8, 6.0e-5, 6.0e-8, &out, NULL);
+  printf("code %d, result %.12g\n", (int)code, out);
+  ```
+
+  ```text
+  code 0, result 6.18438080454e-05
+
+  ```
+
+- **Method:** It returns a times the tangent of the zenith angle plus b times its cube.
+
+### `zenith_distance`
+
+- **In plain words:** Tells you how far an object is from straight overhead. Use it before you find the airmass.
+
+- **Call:**
+
+  ```c
+  int32_t rm_astroobs_zenith_distance(double hour_angle, double declination, double latitude, double *out, rm_astroobs_error_detail *detail);
+  int32_t rm_astroobs_zenith_distance_f32(float hour_angle, float declination, float latitude, float *out, rm_astroobs_error_detail *detail);
+  ```
+
+- **Inputs:**
+
+  | Name | C type | Unit | Meaning | Limits |
+  |---|---|---|---|---|
+  | `hour_angle` | `double` (`float` for f32) | rad | how far the object is west of the north-south line in the sky, in radians | Finite. West is positive. |
+  | `declination` | `double` (`float` for f32) | rad | the angle of the object north of the sky equator, in radians | From minus pi/2 to pi/2. |
+  | `latitude` | `double` (`float` for f32) | rad | the angle of the observer north of the Earth equator, in radians | From minus pi/2 to pi/2. |
+  | `out` | `double *` (f32: `float *`) | see Result | Where the result goes. | Not null. Written only on success. |
+  | `detail` | `rm_astroobs_error_detail *` | none | Where the error detail goes. | May be null. |
+
+- **Result:** The zenith distance, in radians, from 0 to pi. The function writes it to `out` and returns a status code. `out` keeps its old value on error.
+
+- **Errors:**
+
+  - `RM_ASTROOBS_INVALID_INPUT` (1): an input is not finite or is outside its range. Change the input so that it is inside its limits, then call again.
+  - `RM_ASTROOBS_NO_VALUE` (2): the result is not finite. Use inputs that give a finite result, then call again.
+  - `RM_ASTROOBS_NULL_POINTER` (3): a pointer other than `detail` is null. Pass a valid pointer.
+
+- **Example:**
+
+  ```c
+  double out;
+  int32_t code = rm_astroobs_zenith_distance(0.5, 0.2, 0.8, &out, NULL);
+  printf("code %d, result %.12g\n", (int)code, out);
+  ```
+
+  ```text
+  code 0, result 0.735125383382
+
+  ```
+
+- **Method:** It uses the spherical law of cosines on the triangle of the pole, the zenith and the object.
+
+### `parallactic_angle`
+
+- **In plain words:** Tells you how the up direction of the sky tilts at an object. Use it to know how a picture turns, or how the air splits colours.
+
+- **Call:**
+
+  ```c
+  int32_t rm_astroobs_parallactic_angle(double hour_angle, double declination, double latitude, double *out, rm_astroobs_error_detail *detail);
+  int32_t rm_astroobs_parallactic_angle_f32(float hour_angle, float declination, float latitude, float *out, rm_astroobs_error_detail *detail);
+  ```
+
+- **Inputs:**
+
+  | Name | C type | Unit | Meaning | Limits |
+  |---|---|---|---|---|
+  | `hour_angle` | `double` (`float` for f32) | rad | how far the object is west of the north-south line in the sky, in radians | Finite. West is positive. |
+  | `declination` | `double` (`float` for f32) | rad | the angle of the object north of the sky equator, in radians | From minus pi/2 to pi/2. |
+  | `latitude` | `double` (`float` for f32) | rad | the angle of the observer north of the Earth equator, in radians | From minus pi/2 to pi/2. |
+  | `out` | `double *` (f32: `float *`) | see Result | Where the result goes. | Not null. Written only on success. |
+  | `detail` | `rm_astroobs_error_detail *` | none | Where the error detail goes. | May be null. |
+
+- **Result:** The parallactic angle, in radians, from minus pi to pi. The function writes it to `out` and returns a status code. `out` keeps its old value on error.
+
+- **Errors:**
+
+  - `RM_ASTROOBS_INVALID_INPUT` (1): an input is not finite or is outside its range. Change the input so that it is inside its limits, then call again.
+  - `RM_ASTROOBS_NO_VALUE` (2): the object is at the zenith, where the angle has no value, or when the result is not finite. Use inputs that give a finite result, then call again.
+  - `RM_ASTROOBS_NULL_POINTER` (3): a pointer other than `detail` is null. Pass a valid pointer.
+
+- **Example:**
+
+  ```c
+  double out;
+  int32_t code = rm_astroobs_parallactic_angle(0.5, 0.2, 0.8, &out, NULL);
+  printf("code %d, result %.12g\n", (int)code, out);
+  ```
+
+  ```text
+  code 0, result 0.521325758986
+
+  ```
+
+- **Method:** It takes the arctangent of two parts of the direction of the zenith.
+
+### `hour_angle_at_zenith_distance`
+
+- **In plain words:** Tells you when an object reaches a zenith distance that you choose. Use it to find the time window in which an object is high enough.
+
+- **Call:**
+
+  ```c
+  int32_t rm_astroobs_hour_angle_at_zenith_distance(double zenith, double declination, double latitude, double *out, rm_astroobs_error_detail *detail);
+  int32_t rm_astroobs_hour_angle_at_zenith_distance_f32(float zenith, float declination, float latitude, float *out, rm_astroobs_error_detail *detail);
+  ```
+
+- **Inputs:**
+
+  | Name | C type | Unit | Meaning | Limits |
+  |---|---|---|---|---|
+  | `zenith` | `double` (`float` for f32) | rad | wanted zenith distance, in radians | From 0 to pi. |
+  | `declination` | `double` (`float` for f32) | rad | the angle of the object north of the sky equator, in radians | From minus pi/2 to pi/2. |
+  | `latitude` | `double` (`float` for f32) | rad | the angle of the observer north of the Earth equator, in radians | From minus pi/2 to pi/2. |
+  | `out` | `double *` (f32: `float *`) | see Result | Where the result goes. | Not null. Written only on success. |
+  | `detail` | `rm_astroobs_error_detail *` | none | Where the error detail goes. | May be null. |
+
+- **Result:** The hour angle, in radians, from 0 to pi. The object also reaches that distance at the same angle on the other side, with a minus sign. The function writes it to `out` and returns a status code. `out` keeps its old value on error.
+
+- **Errors:**
+
+  - `RM_ASTROOBS_INVALID_INPUT` (1): an input is not finite or is outside its range. Change the input so that it is inside its limits, then call again.
+  - `RM_ASTROOBS_NO_VALUE` (2): the object never reaches that zenith distance at this latitude. Use inputs that give a finite result, then call again.
+  - `RM_ASTROOBS_NULL_POINTER` (3): a pointer other than `detail` is null. Pass a valid pointer.
+
+- **Example:**
+
+  ```c
+  double out;
+  int32_t code = rm_astroobs_hour_angle_at_zenith_distance(1.0, 0.2, 0.8, &out, NULL);
+  printf("code %d, result %.12g\n", (int)code, out);
+  ```
+
+  ```text
+  code 0, result 0.948916771256
+
+  ```
+
+- **Method:** It solves the spherical law of cosines for the hour angle.
+
+### `observed_magnitude`
+
+- **In plain words:** Tells you how faint a star looks from the ground, when you know its brightness above the air. Use it to plan an observation.
+
+- **Call:**
+
+  ```c
+  int32_t rm_astroobs_observed_magnitude(double magnitude, double coefficient, double airmass, double *out, rm_astroobs_error_detail *detail);
+  int32_t rm_astroobs_observed_magnitude_f32(float magnitude, float coefficient, float airmass, float *out, rm_astroobs_error_detail *detail);
+  ```
+
+- **Inputs:**
+
+  | Name | C type | Unit | Meaning | Limits |
+  |---|---|---|---|---|
+  | `magnitude` | `double` (`float` for f32) | mag | brightness above the air, in magnitudes | Any finite number. |
+  | `coefficient` | `double` (`float` for f32) | mag/airmass | extinction in magnitudes for each unit of airmass | Any finite number. |
+  | `airmass` | `double` (`float` for f32) | none | no unit | Finite and at least 0. |
+  | `out` | `double *` (f32: `float *`) | see Result | Where the result goes. | Not null. Written only on success. |
+  | `detail` | `rm_astroobs_error_detail *` | none | Where the error detail goes. | May be null. |
+
+- **Result:** The magnitude seen from the ground, in magnitudes. The function writes it to `out` and returns a status code. `out` keeps its old value on error.
+
+- **Errors:**
+
+  - `RM_ASTROOBS_INVALID_INPUT` (1): an input is not finite, or `airmass` is below 0. Change the input so that it is inside its limits, then call again.
+  - `RM_ASTROOBS_NO_VALUE` (2): the result is not finite. Use inputs that give a finite result, then call again.
+  - `RM_ASTROOBS_NULL_POINTER` (3): a pointer other than `detail` is null. Pass a valid pointer.
+
+- **Example:**
+
+  ```c
+  double out;
+  int32_t code = rm_astroobs_observed_magnitude(12.0, 0.2, 1.5, &out, NULL);
+  printf("code %d, result %.12g\n", (int)code, out);
+  ```
+
+  ```text
+  code 0, result 12.3
+
+  ```
+
+- **Method:** It adds the coefficient times the airmass to the magnitude.
+
+### `extra_atmospheric_magnitude`
+
+- **In plain words:** Tells you how bright a star is above the air, when you measured it from the ground. Use it to remove the loss of light in the air.
+
+- **Call:**
+
+  ```c
+  int32_t rm_astroobs_extra_atmospheric_magnitude(double magnitude, double coefficient, double airmass, double *out, rm_astroobs_error_detail *detail);
+  int32_t rm_astroobs_extra_atmospheric_magnitude_f32(float magnitude, float coefficient, float airmass, float *out, rm_astroobs_error_detail *detail);
+  ```
+
+- **Inputs:**
+
+  | Name | C type | Unit | Meaning | Limits |
+  |---|---|---|---|---|
+  | `magnitude` | `double` (`float` for f32) | mag | measured brightness, in magnitudes | Any finite number. |
+  | `coefficient` | `double` (`float` for f32) | mag/airmass | extinction in magnitudes for each unit of airmass | Any finite number. |
+  | `airmass` | `double` (`float` for f32) | none | no unit | Finite and at least 0. |
+  | `out` | `double *` (f32: `float *`) | see Result | Where the result goes. | Not null. Written only on success. |
+  | `detail` | `rm_astroobs_error_detail *` | none | Where the error detail goes. | May be null. |
+
+- **Result:** The magnitude above the air, in magnitudes. The function writes it to `out` and returns a status code. `out` keeps its old value on error.
+
+- **Errors:**
+
+  - `RM_ASTROOBS_INVALID_INPUT` (1): an input is not finite, or `airmass` is below 0. Change the input so that it is inside its limits, then call again.
+  - `RM_ASTROOBS_NO_VALUE` (2): the result is not finite. Use inputs that give a finite result, then call again.
+  - `RM_ASTROOBS_NULL_POINTER` (3): a pointer other than `detail` is null. Pass a valid pointer.
+
+- **Example:**
+
+  ```c
+  double out;
+  int32_t code = rm_astroobs_extra_atmospheric_magnitude(12.3, 0.2, 1.5, &out, NULL);
+  printf("code %d, result %.12g\n", (int)code, out);
+  ```
+
+  ```text
+  code 0, result 12
+
+  ```
+
+- **Method:** It subtracts the coefficient times the airmass from the magnitude.
+
+### `transmission`
+
+- **In plain words:** Tells you what part of the light gets through the air. A result of 0.8 means that 80 percent of the light arrives.
+
+- **Call:**
+
+  ```c
+  int32_t rm_astroobs_transmission(double optical_depth, double airmass, double *out, rm_astroobs_error_detail *detail);
+  int32_t rm_astroobs_transmission_f32(float optical_depth, float airmass, float *out, rm_astroobs_error_detail *detail);
+  ```
+
+- **Inputs:**
+
+  | Name | C type | Unit | Meaning | Limits |
+  |---|---|---|---|---|
+  | `optical_depth` | `double` (`float` for f32) | none | how opaque the air is | No unit. Finite and at least 0. |
+  | `airmass` | `double` (`float` for f32) | none | no unit | Finite and at least 0. |
+  | `out` | `double *` (f32: `float *`) | see Result | Where the result goes. | Not null. Written only on success. |
+  | `detail` | `rm_astroobs_error_detail *` | none | Where the error detail goes. | May be null. |
+
+- **Result:** A number from 0 to 1. It has no unit. The function writes it to `out` and returns a status code. `out` keeps its old value on error.
+
+- **Errors:**
+
+  - `RM_ASTROOBS_INVALID_INPUT` (1): `optical_depth` or `airmass` is not finite or is below 0. Change the input so that it is inside its limits, then call again.
+  - `RM_ASTROOBS_NO_VALUE` (2): the result is not finite. Use inputs that give a finite result, then call again.
+  - `RM_ASTROOBS_NULL_POINTER` (3): a pointer other than `detail` is null. Pass a valid pointer.
+
+- **Example:**
+
+  ```c
+  double out;
+  int32_t code = rm_astroobs_transmission(0.1, 1.5, &out, NULL);
+  printf("code %d, result %.12g\n", (int)code, out);
+  ```
+
+  ```text
+  code 0, result 0.860707976425
+
+  ```
+
+- **Method:** It returns e raised to minus the optical depth times the airmass.
+
+### `extinction_from_optical_depth`
+
+- **In plain words:** Changes the opaqueness of the air into the extinction in magnitudes. Use it when a source gives you one and you need the other.
+
+- **Call:**
+
+  ```c
+  int32_t rm_astroobs_extinction_from_optical_depth(double optical_depth, double *out, rm_astroobs_error_detail *detail);
+  int32_t rm_astroobs_extinction_from_optical_depth_f32(float optical_depth, float *out, rm_astroobs_error_detail *detail);
+  ```
+
+- **Inputs:**
+
+  | Name | C type | Unit | Meaning | Limits |
+  |---|---|---|---|---|
+  | `optical_depth` | `double` (`float` for f32) | none | how opaque the air is | No unit. Any finite number, also below 0. |
+  | `out` | `double *` (f32: `float *`) | see Result | Where the result goes. | Not null. Written only on success. |
+  | `detail` | `rm_astroobs_error_detail *` | none | Where the error detail goes. | May be null. |
+
+- **Result:** The extinction coefficient, in magnitudes for each unit of airmass. The function writes it to `out` and returns a status code. `out` keeps its old value on error.
+
+- **Errors:**
+
+  - `RM_ASTROOBS_INVALID_INPUT` (1): `optical_depth` is not finite. Change the input so that it is inside its limits, then call again.
+  - `RM_ASTROOBS_NO_VALUE` (2): the result is not finite. Use inputs that give a finite result, then call again.
+  - `RM_ASTROOBS_NULL_POINTER` (3): a pointer other than `detail` is null. Pass a valid pointer.
+
+- **Example:**
+
+  ```c
+  double out;
+  int32_t code = rm_astroobs_extinction_from_optical_depth(0.2, &out, NULL);
+  printf("code %d, result %.12g\n", (int)code, out);
+  ```
+
+  ```text
+  code 0, result 0.217147240952
+
+  ```
+
+- **Method:** It multiplies the optical depth by 2.5 times the base-10 logarithm of e.
+
+### `optical_depth_from_extinction`
+
+- **In plain words:** Changes the extinction in magnitudes into the opaqueness of the air. It is the reverse of `extinction_from_optical_depth`.
+
+- **Call:**
+
+  ```c
+  int32_t rm_astroobs_optical_depth_from_extinction(double coefficient, double *out, rm_astroobs_error_detail *detail);
+  int32_t rm_astroobs_optical_depth_from_extinction_f32(float coefficient, float *out, rm_astroobs_error_detail *detail);
+  ```
+
+- **Inputs:**
+
+  | Name | C type | Unit | Meaning | Limits |
+  |---|---|---|---|---|
+  | `coefficient` | `double` (`float` for f32) | mag/airmass | extinction in magnitudes for each unit of airmass | Any finite number. |
+  | `out` | `double *` (f32: `float *`) | see Result | Where the result goes. | Not null. Written only on success. |
+  | `detail` | `rm_astroobs_error_detail *` | none | Where the error detail goes. | May be null. |
+
+- **Result:** The optical depth. It has no unit. The function writes it to `out` and returns a status code. `out` keeps its old value on error.
+
+- **Errors:**
+
+  - `RM_ASTROOBS_INVALID_INPUT` (1): `coefficient` is not finite. Change the input so that it is inside its limits, then call again.
+  - `RM_ASTROOBS_NO_VALUE` (2): the result is not finite. Use inputs that give a finite result, then call again.
+  - `RM_ASTROOBS_NULL_POINTER` (3): a pointer other than `detail` is null. Pass a valid pointer.
+
+- **Example:**
+
+  ```c
+  double out;
+  int32_t code = rm_astroobs_optical_depth_from_extinction(0.2, &out, NULL);
+  printf("code %d, result %.12g\n", (int)code, out);
+  ```
+
+  ```text
+  code 0, result 0.18420680744
+
+  ```
+
+- **Method:** It multiplies the coefficient by 0.4 times the natural logarithm of 10.
+
+### `magnitude_from_flux_ratio`
+
+- **In plain words:** Tells you the difference in magnitude between two sources, when you know how many times one is brighter than the other.
+
+- **Call:**
+
+  ```c
+  int32_t rm_astroobs_magnitude_from_flux_ratio(double ratio, double *out, rm_astroobs_error_detail *detail);
+  int32_t rm_astroobs_magnitude_from_flux_ratio_f32(float ratio, float *out, rm_astroobs_error_detail *detail);
+  ```
+
+- **Inputs:**
+
+  | Name | C type | Unit | Meaning | Limits |
+  |---|---|---|---|---|
+  | `ratio` | `double` (`float` for f32) | none | flux of the first source divided by flux of the second | No unit. Finite and above 0. |
+  | `out` | `double *` (f32: `float *`) | see Result | Where the result goes. | Not null. Written only on success. |
+  | `detail` | `rm_astroobs_error_detail *` | none | Where the error detail goes. | May be null. |
+
+- **Result:** The magnitude of the first source minus the magnitude of the second, in magnitudes. The function writes it to `out` and returns a status code. `out` keeps its old value on error.
+
+- **Errors:**
+
+  - `RM_ASTROOBS_INVALID_INPUT` (1): `ratio` is not finite or is 0 or below. Change the input so that it is inside its limits, then call again.
+  - `RM_ASTROOBS_NULL_POINTER` (3): a pointer other than `detail` is null. Pass a valid pointer.
+
+- **Example:**
+
+  ```c
+  double out;
+  int32_t code = rm_astroobs_magnitude_from_flux_ratio(100.0, &out, NULL);
+  printf("code %d, result %.12g\n", (int)code, out);
+  ```
+
+  ```text
+  code 0, result -5
+
+  ```
+
+- **Method:** It returns minus 2.5 times the base-10 logarithm of the ratio.
+
+### `flux_ratio_from_magnitude`
+
+- **In plain words:** Tells you how many times brighter one source is than another, when you know the difference in their magnitudes.
+
+- **Call:**
+
+  ```c
+  int32_t rm_astroobs_flux_ratio_from_magnitude(double magnitude_difference, double *out, rm_astroobs_error_detail *detail);
+  int32_t rm_astroobs_flux_ratio_from_magnitude_f32(float magnitude_difference, float *out, rm_astroobs_error_detail *detail);
+  ```
+
+- **Inputs:**
+
+  | Name | C type | Unit | Meaning | Limits |
+  |---|---|---|---|---|
+  | `magnitude_difference` | `double` (`float` for f32) | mag | magnitude of the first source minus magnitude of the second, in magnitudes | Any finite number. |
+  | `out` | `double *` (f32: `float *`) | see Result | Where the result goes. | Not null. Written only on success. |
+  | `detail` | `rm_astroobs_error_detail *` | none | Where the error detail goes. | May be null. |
+
+- **Result:** The flux of the first source divided by the flux of the second. No unit. The function writes it to `out` and returns a status code. `out` keeps its old value on error.
+
+- **Errors:**
+
+  - `RM_ASTROOBS_INVALID_INPUT` (1): `magnitude_difference` is not finite. Change the input so that it is inside its limits, then call again.
+  - `RM_ASTROOBS_NO_VALUE` (2): the result is too large or not finite. Use inputs that give a finite result, then call again.
+  - `RM_ASTROOBS_NULL_POINTER` (3): a pointer other than `detail` is null. Pass a valid pointer.
+
+- **Example:**
+
+  ```c
+  double out;
+  int32_t code = rm_astroobs_flux_ratio_from_magnitude(5.0, &out, NULL);
+  printf("code %d, result %.12g\n", (int)code, out);
+  ```
+
+  ```text
+  code 0, result 0.01
+
+  ```
+
+- **Method:** It raises 10 to the power of minus 0.4 times the difference.
+
+### `magnitude_sum`
+
+- **In plain words:** Tells you the magnitude of two sources that you cannot see apart, for example a close pair of stars.
+
+- **Call:**
+
+  ```c
+  int32_t rm_astroobs_magnitude_sum(double magnitude_1, double magnitude_2, double *out, rm_astroobs_error_detail *detail);
+  int32_t rm_astroobs_magnitude_sum_f32(float magnitude_1, float magnitude_2, float *out, rm_astroobs_error_detail *detail);
+  ```
+
+- **Inputs:**
+
+  | Name | C type | Unit | Meaning | Limits |
+  |---|---|---|---|---|
+  | `magnitude_1` | `double` (`float` for f32) | mag | in magnitudes | Finite. |
+  | `magnitude_2` | `double` (`float` for f32) | mag | in magnitudes, in the same system | Finite. |
+  | `out` | `double *` (f32: `float *`) | see Result | Where the result goes. | Not null. Written only on success. |
+  | `detail` | `rm_astroobs_error_detail *` | none | Where the error detail goes. | May be null. |
+
+- **Result:** The magnitude of both sources together, in magnitudes. The function writes it to `out` and returns a status code. `out` keeps its old value on error.
+
+- **Errors:**
+
+  - `RM_ASTROOBS_INVALID_INPUT` (1): an input is not finite. Change the input so that it is inside its limits, then call again.
+  - `RM_ASTROOBS_NO_VALUE` (2): the result is not finite. Use inputs that give a finite result, then call again.
+  - `RM_ASTROOBS_NULL_POINTER` (3): a pointer other than `detail` is null. Pass a valid pointer.
+
+- **Example:**
+
+  ```c
+  double out;
+  int32_t code = rm_astroobs_magnitude_sum(10.0, 10.0, &out, NULL);
+  printf("code %d, result %.12g\n", (int)code, out);
+  ```
+
+  ```text
+  code 0, result 9.24742501084
+
+  ```
+
+- **Method:** It adds the two fluxes and changes the sum back into a magnitude.
+
+### `distance_modulus`
+
+- **In plain words:** Tells you the difference between the apparent and the true brightness of a star, when you know its distance. It ignores dust.
+
+- **Call:**
+
+  ```c
+  int32_t rm_astroobs_distance_modulus(double distance_pc, double *out, rm_astroobs_error_detail *detail);
+  int32_t rm_astroobs_distance_modulus_f32(float distance_pc, float *out, rm_astroobs_error_detail *detail);
+  ```
+
+- **Inputs:**
+
+  | Name | C type | Unit | Meaning | Limits |
+  |---|---|---|---|---|
+  | `distance_pc` | `double` (`float` for f32) | pc | distance in parsec (1 parsec is about 3.26 light years) | Finite and above 0. |
+  | `out` | `double *` (f32: `float *`) | see Result | Where the result goes. | Not null. Written only on success. |
+  | `detail` | `rm_astroobs_error_detail *` | none | Where the error detail goes. | May be null. |
+
+- **Result:** The distance modulus, in magnitudes. The function writes it to `out` and returns a status code. `out` keeps its old value on error.
+
+- **Errors:**
+
+  - `RM_ASTROOBS_INVALID_INPUT` (1): `distance_pc` is not finite or is 0 or below. Change the input so that it is inside its limits, then call again.
+  - `RM_ASTROOBS_NO_VALUE` (2): the result is not finite. Use inputs that give a finite result, then call again.
+  - `RM_ASTROOBS_NULL_POINTER` (3): a pointer other than `detail` is null. Pass a valid pointer.
+
+- **Example:**
+
+  ```c
+  double out;
+  int32_t code = rm_astroobs_distance_modulus(100.0, &out, NULL);
+  printf("code %d, result %.12g\n", (int)code, out);
+  ```
+
+  ```text
+  code 0, result 5
+
+  ```
+
+- **Method:** It returns 5 times the base-10 logarithm of the distance, minus 5.
+
+### `distance_from_modulus`
+
+- **In plain words:** Tells you how far away a star is, when you know its distance modulus. It is the reverse of `distance_modulus`.
+
+- **Call:**
+
+  ```c
+  int32_t rm_astroobs_distance_from_modulus(double modulus, double *out, rm_astroobs_error_detail *detail);
+  int32_t rm_astroobs_distance_from_modulus_f32(float modulus, float *out, rm_astroobs_error_detail *detail);
+  ```
+
+- **Inputs:**
+
+  | Name | C type | Unit | Meaning | Limits |
+  |---|---|---|---|---|
+  | `modulus` | `double` (`float` for f32) | mag | apparent magnitude minus absolute magnitude, in magnitudes | Finite. |
+  | `out` | `double *` (f32: `float *`) | see Result | Where the result goes. | Not null. Written only on success. |
+  | `detail` | `rm_astroobs_error_detail *` | none | Where the error detail goes. | May be null. |
+
+- **Result:** The distance, in parsec. The function writes it to `out` and returns a status code. `out` keeps its old value on error.
+
+- **Errors:**
+
+  - `RM_ASTROOBS_INVALID_INPUT` (1): `modulus` is not finite. Change the input so that it is inside its limits, then call again.
+  - `RM_ASTROOBS_NO_VALUE` (2): the result is too large or not finite. Use inputs that give a finite result, then call again.
+  - `RM_ASTROOBS_NULL_POINTER` (3): a pointer other than `detail` is null. Pass a valid pointer.
+
+- **Example:**
+
+  ```c
+  double out;
+  int32_t code = rm_astroobs_distance_from_modulus(5.0, &out, NULL);
+  printf("code %d, result %.12g\n", (int)code, out);
+  ```
+
+  ```text
+  code 0, result 100
+
+  ```
+
+- **Method:** It returns 10 raised to the power of (modulus plus 5) divided by 5.
+
+### `absolute_magnitude`
+
+- **In plain words:** Tells you how bright a star would look from 10 parsec away. Use it to compare stars at one fair distance.
+
+- **Call:**
+
+  ```c
+  int32_t rm_astroobs_absolute_magnitude(double magnitude, double distance_pc, double *out, rm_astroobs_error_detail *detail);
+  int32_t rm_astroobs_absolute_magnitude_f32(float magnitude, float distance_pc, float *out, rm_astroobs_error_detail *detail);
+  ```
+
+- **Inputs:**
+
+  | Name | C type | Unit | Meaning | Limits |
+  |---|---|---|---|---|
+  | `magnitude` | `double` (`float` for f32) | mag | apparent magnitude, in magnitudes | Finite. |
+  | `distance_pc` | `double` (`float` for f32) | pc | distance in parsec | Finite and above 0. |
+  | `out` | `double *` (f32: `float *`) | see Result | Where the result goes. | Not null. Written only on success. |
+  | `detail` | `rm_astroobs_error_detail *` | none | Where the error detail goes. | May be null. |
+
+- **Result:** The absolute magnitude, in magnitudes. The function writes it to `out` and returns a status code. `out` keeps its old value on error.
+
+- **Errors:**
+
+  - `RM_ASTROOBS_INVALID_INPUT` (1): `magnitude` is not finite, or `distance_pc` is not finite or is 0 or below. Change the input so that it is inside its limits, then call again.
+  - `RM_ASTROOBS_NO_VALUE` (2): the result is not finite. Use inputs that give a finite result, then call again.
+  - `RM_ASTROOBS_NULL_POINTER` (3): a pointer other than `detail` is null. Pass a valid pointer.
+
+- **Example:**
+
+  ```c
+  double out;
+  int32_t code = rm_astroobs_absolute_magnitude(12.0, 100.0, &out, NULL);
+  printf("code %d, result %.12g\n", (int)code, out);
+  ```
+
+  ```text
+  code 0, result 7
+
+  ```
+
+- **Method:** It subtracts the distance modulus from the apparent magnitude.
+
+### `magnitude_per_pixel`
+
+- **In plain words:** Tells you the magnitude in one pixel of a picture, when you know the brightness of the sky or of a nebula for each square arcsecond.
+
+- **Call:**
+
+  ```c
+  int32_t rm_astroobs_magnitude_per_pixel(double surface_brightness, double pixel_area, double *out, rm_astroobs_error_detail *detail);
+  int32_t rm_astroobs_magnitude_per_pixel_f32(float surface_brightness, float pixel_area, float *out, rm_astroobs_error_detail *detail);
+  ```
+
+- **Inputs:**
+
+  | Name | C type | Unit | Meaning | Limits |
+  |---|---|---|---|---|
+  | `surface_brightness` | `double` (`float` for f32) | mag per area | magnitudes for each square arcsecond | Finite. |
+  | `pixel_area` | `double` (`float` for f32) | area unit of the sky | area of one pixel, in square arcseconds | Finite and above 0. |
+  | `out` | `double *` (f32: `float *`) | see Result | Where the result goes. | Not null. Written only on success. |
+  | `detail` | `rm_astroobs_error_detail *` | none | Where the error detail goes. | May be null. |
+
+- **Result:** The magnitude of one pixel, in magnitudes. The function writes it to `out` and returns a status code. `out` keeps its old value on error.
+
+- **Errors:**
+
+  - `RM_ASTROOBS_INVALID_INPUT` (1): `surface_brightness` is not finite, or `pixel_area` is not finite or is 0 or below. Change the input so that it is inside its limits, then call again.
+  - `RM_ASTROOBS_NO_VALUE` (2): the result is not finite. Use inputs that give a finite result, then call again.
+  - `RM_ASTROOBS_NULL_POINTER` (3): a pointer other than `detail` is null. Pass a valid pointer.
+
+- **Example:**
+
+  ```c
+  double out;
+  int32_t code = rm_astroobs_magnitude_per_pixel(21.5, 0.25, &out, NULL);
+  printf("code %d, result %.12g\n", (int)code, out);
+  ```
+
+  ```text
+  code 0, result 23.0051499783
+
+  ```
+
+- **Method:** It adds 2.5 times the base-10 logarithm of the pixel area.
+
+### `count_rate`
+
+- **In plain words:** Tells you how many counts each second your camera records from a source, when you know its magnitude and the zero point of your camera.
+
+- **Call:**
+
+  ```c
+  int32_t rm_astroobs_count_rate(double magnitude, double zero_point, double *out, rm_astroobs_error_detail *detail);
+  int32_t rm_astroobs_count_rate_f32(float magnitude, float zero_point, float *out, rm_astroobs_error_detail *detail);
+  ```
+
+- **Inputs:**
+
+  | Name | C type | Unit | Meaning | Limits |
+  |---|---|---|---|---|
+  | `magnitude` | `double` (`float` for f32) | mag | of the source, in magnitudes | Finite. |
+  | `zero_point` | `double` (`float` for f32) | mag | the magnitude that gives 1 count in one time unit | Finite. |
+  | `out` | `double *` (f32: `float *`) | see Result | Where the result goes. | Not null. Written only on success. |
+  | `detail` | `rm_astroobs_error_detail *` | none | Where the error detail goes. | May be null. |
+
+- **Result:** The count rate, in counts for each time unit of the zero point. The function writes it to `out` and returns a status code. `out` keeps its old value on error.
+
+- **Errors:**
+
+  - `RM_ASTROOBS_INVALID_INPUT` (1): an input is not finite. Change the input so that it is inside its limits, then call again.
+  - `RM_ASTROOBS_NO_VALUE` (2): the result is too large or not finite. Use inputs that give a finite result, then call again.
+  - `RM_ASTROOBS_NULL_POINTER` (3): a pointer other than `detail` is null. Pass a valid pointer.
+
+- **Example:**
+
+  ```c
+  double out;
+  int32_t code = rm_astroobs_count_rate(15.0, 25.0, &out, NULL);
+  printf("code %d, result %.12g\n", (int)code, out);
+  ```
+
+  ```text
+  code 0, result 10000
+
+  ```
+
+- **Method:** It raises 10 to the power of 0.4 times (zero point minus magnitude).
+
+### `ab_magnitude`
+
+- **In plain words:** Gives the AB magnitude of a source, when you know how much light it sends for each unit of frequency. Use it to compare brightness in the AB system.
+
+- **Call:**
+
+  ```c
+  int32_t rm_astroobs_ab_magnitude(double flux_density, double *out, rm_astroobs_error_detail *detail);
+  int32_t rm_astroobs_ab_magnitude_f32(float flux_density, float *out, rm_astroobs_error_detail *detail);
+  ```
+
+- **Inputs:**
+
+  | Name | C type | Unit | Meaning | Limits |
+  |---|---|---|---|---|
+  | `flux_density` | `double` (`float` for f32) | Jy | flux density per unit of frequency, in jansky | Finite and above 0. |
+  | `out` | `double *` (f32: `float *`) | see Result | Where the result goes. | Not null. Written only on success. |
+  | `detail` | `rm_astroobs_error_detail *` | none | Where the error detail goes. | May be null. |
+
+- **Result:** The AB magnitude, in magnitudes. The function writes it to `out` and returns a status code. `out` keeps its old value on error.
+
+- **Errors:**
+
+  - `RM_ASTROOBS_INVALID_INPUT` (1): `flux_density` is not finite or is 0 or below. Change the input so that it is inside its limits, then call again.
+  - `RM_ASTROOBS_NO_VALUE` (2): the result is not finite. Use inputs that give a finite result, then call again.
+  - `RM_ASTROOBS_NULL_POINTER` (3): a pointer other than `detail` is null. Pass a valid pointer.
+
+- **Example:**
+
+  ```c
+  double out;
+  int32_t code = rm_astroobs_ab_magnitude(3631.0, &out, NULL);
+  printf("code %d, result %.12g\n", (int)code, out);
+  ```
+
+  ```text
+  code 0, result -6.56222822304e-05
+
+  ```
+
+- **Method:** It subtracts 2.5 times the base-10 logarithm of the flux density from 8.90.
+
+### `flux_density_from_ab`
+
+- **In plain words:** Gives the flux density in jansky of a source, when you know its AB magnitude. It is the reverse of `ab_magnitude`.
+
+- **Call:**
+
+  ```c
+  int32_t rm_astroobs_flux_density_from_ab(double magnitude, double *out, rm_astroobs_error_detail *detail);
+  int32_t rm_astroobs_flux_density_from_ab_f32(float magnitude, float *out, rm_astroobs_error_detail *detail);
+  ```
+
+- **Inputs:**
+
+  | Name | C type | Unit | Meaning | Limits |
+  |---|---|---|---|---|
+  | `magnitude` | `double` (`float` for f32) | mag | AB magnitude | Any finite number. |
+  | `out` | `double *` (f32: `float *`) | see Result | Where the result goes. | Not null. Written only on success. |
+  | `detail` | `rm_astroobs_error_detail *` | none | Where the error detail goes. | May be null. |
+
+- **Result:** The flux density per unit of frequency, in jansky. The function writes it to `out` and returns a status code. `out` keeps its old value on error.
+
+- **Errors:**
+
+  - `RM_ASTROOBS_INVALID_INPUT` (1): `magnitude` is not finite. Change the input so that it is inside its limits, then call again.
+  - `RM_ASTROOBS_NO_VALUE` (2): the result is too large or not finite. Use inputs that give a finite result, then call again.
+  - `RM_ASTROOBS_NULL_POINTER` (3): a pointer other than `detail` is null. Pass a valid pointer.
+
+- **Example:**
+
+  ```c
+  double out;
+  int32_t code = rm_astroobs_flux_density_from_ab(0.0, &out, NULL);
+  printf("code %d, result %.12g\n", (int)code, out);
+  ```
+
+  ```text
+  code 0, result 3630.7805477
+
+  ```
+
+- **Method:** It raises 10 to the power of 0.4 times (8.90 minus the magnitude).
+
+### `st_magnitude`
+
+- **In plain words:** Gives the ST magnitude of a source, when you know how much light it sends for each unit of wavelength. Use it to compare brightness in the ST system.
+
+- **Call:**
+
+  ```c
+  int32_t rm_astroobs_st_magnitude(double flux_density, double *out, rm_astroobs_error_detail *detail);
+  int32_t rm_astroobs_st_magnitude_f32(float flux_density, float *out, rm_astroobs_error_detail *detail);
+  ```
+
+- **Inputs:**
+
+  | Name | C type | Unit | Meaning | Limits |
+  |---|---|---|---|---|
+  | `flux_density` | `double` (`float` for f32) | erg s^-1 cm^-2 A^-1 | flux density per unit of wavelength, in erg per second per square centimetre per angstrom | Finite and above 0. |
+  | `out` | `double *` (f32: `float *`) | see Result | Where the result goes. | Not null. Written only on success. |
+  | `detail` | `rm_astroobs_error_detail *` | none | Where the error detail goes. | May be null. |
+
+- **Result:** The ST magnitude, in magnitudes. The function writes it to `out` and returns a status code. `out` keeps its old value on error.
+
+- **Errors:**
+
+  - `RM_ASTROOBS_INVALID_INPUT` (1): `flux_density` is not finite or is 0 or below. Change the input so that it is inside its limits, then call again.
+  - `RM_ASTROOBS_NO_VALUE` (2): the result is not finite. Use inputs that give a finite result, then call again.
+  - `RM_ASTROOBS_NULL_POINTER` (3): a pointer other than `detail` is null. Pass a valid pointer.
+
+- **Example:**
+
+  ```c
+  double out;
+  int32_t code = rm_astroobs_st_magnitude(3.63e-9, &out, NULL);
+  printf("code %d, result %.12g\n", (int)code, out);
+  ```
+
+  ```text
+  code 0, result 0.000233437409715
+
+  ```
+
+- **Method:** It returns minus 2.5 times the base-10 logarithm of the flux density, minus 21.10.
+
+### `flux_density_from_st`
+
+- **In plain words:** Gives the flux density per angstrom of a source, when you know its ST magnitude. It is the reverse of `st_magnitude`.
+
+- **Call:**
+
+  ```c
+  int32_t rm_astroobs_flux_density_from_st(double magnitude, double *out, rm_astroobs_error_detail *detail);
+  int32_t rm_astroobs_flux_density_from_st_f32(float magnitude, float *out, rm_astroobs_error_detail *detail);
+  ```
+
+- **Inputs:**
+
+  | Name | C type | Unit | Meaning | Limits |
+  |---|---|---|---|---|
+  | `magnitude` | `double` (`float` for f32) | mag | ST magnitude | Any finite number. |
+  | `out` | `double *` (f32: `float *`) | see Result | Where the result goes. | Not null. Written only on success. |
+  | `detail` | `rm_astroobs_error_detail *` | none | Where the error detail goes. | May be null. |
+
+- **Result:** The flux density per unit of wavelength, in erg per second per square centimetre per angstrom. The function writes it to `out` and returns a status code. `out` keeps its old value on error.
+
+- **Errors:**
+
+  - `RM_ASTROOBS_INVALID_INPUT` (1): `magnitude` is not finite. Change the input so that it is inside its limits, then call again.
+  - `RM_ASTROOBS_NO_VALUE` (2): the result is too large or not finite. Use inputs that give a finite result, then call again.
+  - `RM_ASTROOBS_NULL_POINTER` (3): a pointer other than `detail` is null. Pass a valid pointer.
+
+- **Example:**
+
+  ```c
+  double out;
+  int32_t code = rm_astroobs_flux_density_from_st(0.0, &out, NULL);
+  printf("code %d, result %.12g\n", (int)code, out);
+  ```
+
+  ```text
+  code 0, result 3.6307805477e-09
+
+  ```
+
+- **Method:** It raises 10 to the power of minus 0.4 times (magnitude plus 21.10).
+
+### `flux_nu_from_lambda`
+
+- **In plain words:** Changes a flux density for each unit of wavelength into a flux density for each unit of frequency. Use it when one catalogue gives wavelength and another gives frequency.
+
+- **Call:**
+
+  ```c
+  int32_t rm_astroobs_flux_nu_from_lambda(double flux_density, double wavelength, double *out, rm_astroobs_error_detail *detail);
+  int32_t rm_astroobs_flux_nu_from_lambda_f32(float flux_density, float wavelength, float *out, rm_astroobs_error_detail *detail);
+  ```
+
+- **Inputs:**
+
+  | Name | C type | Unit | Meaning | Limits |
+  |---|---|---|---|---|
+  | `flux_density` | `double` (`float` for f32) | erg s^-1 cm^-2 A^-1 | per unit of wavelength, in erg per second per square centimetre per angstrom | Any finite number, also below 0. |
+  | `wavelength` | `double` (`float` for f32) | A | in angstrom | Finite and above 0. |
+  | `out` | `double *` (f32: `float *`) | see Result | Where the result goes. | Not null. Written only on success. |
+  | `detail` | `rm_astroobs_error_detail *` | none | Where the error detail goes. | May be null. |
+
+- **Result:** The flux density per unit of frequency, in jansky. The function writes it to `out` and returns a status code. `out` keeps its old value on error.
+
+- **Errors:**
+
+  - `RM_ASTROOBS_INVALID_INPUT` (1): `flux_density` is not finite, or `wavelength` is not finite or is 0 or below. Change the input so that it is inside its limits, then call again.
+  - `RM_ASTROOBS_NO_VALUE` (2): the result is not finite. Use inputs that give a finite result, then call again.
+  - `RM_ASTROOBS_NULL_POINTER` (3): a pointer other than `detail` is null. Pass a valid pointer.
+
+- **Example:**
+
+  ```c
+  double out;
+  int32_t code = rm_astroobs_flux_nu_from_lambda(1.0e-9, 5500.0, &out, NULL);
+  printf("code %d, result %.12g\n", (int)code, out);
+  ```
+
+  ```text
+  code 0, result 1009.03138797
+
+  ```
+
+- **Method:** It multiplies by the wavelength squared and a fixed unit factor.
+
+### `flux_lambda_from_nu`
+
+- **In plain words:** Changes a flux density for each unit of frequency into a flux density for each unit of wavelength. It is the reverse of `flux_nu_from_lambda`.
+
+- **Call:**
+
+  ```c
+  int32_t rm_astroobs_flux_lambda_from_nu(double flux_density, double wavelength, double *out, rm_astroobs_error_detail *detail);
+  int32_t rm_astroobs_flux_lambda_from_nu_f32(float flux_density, float wavelength, float *out, rm_astroobs_error_detail *detail);
+  ```
+
+- **Inputs:**
+
+  | Name | C type | Unit | Meaning | Limits |
+  |---|---|---|---|---|
+  | `flux_density` | `double` (`float` for f32) | Jy | per unit of frequency, in jansky | Any finite number, also below 0. |
+  | `wavelength` | `double` (`float` for f32) | A | in angstrom | Finite and above 0. |
+  | `out` | `double *` (f32: `float *`) | see Result | Where the result goes. | Not null. Written only on success. |
+  | `detail` | `rm_astroobs_error_detail *` | none | Where the error detail goes. | May be null. |
+
+- **Result:** The flux density per unit of wavelength, in erg per second per square centimetre per angstrom. The function writes it to `out` and returns a status code. `out` keeps its old value on error.
+
+- **Errors:**
+
+  - `RM_ASTROOBS_INVALID_INPUT` (1): `flux_density` is not finite, or `wavelength` is not finite or is 0 or below. Change the input so that it is inside its limits, then call again.
+  - `RM_ASTROOBS_NO_VALUE` (2): the result is not finite. Use inputs that give a finite result, then call again.
+  - `RM_ASTROOBS_NULL_POINTER` (3): a pointer other than `detail` is null. Pass a valid pointer.
+
+- **Example:**
+
+  ```c
+  double out;
+  int32_t code = rm_astroobs_flux_lambda_from_nu(3631.0, 5500.0, &out, NULL);
+  printf("code %d, result %.12g\n", (int)code, out);
+  ```
+
+  ```text
+  code 0, result 3.59850054545e-09
+
+  ```
+
+- **Method:** It divides by the wavelength squared and a fixed unit factor.
+
+### `plate_scale`
+
+- **In plain words:** Tells you how many radians of sky fit in one unit of length on the camera sensor. A longer telescope gives a smaller number.
+
+- **Call:**
+
+  ```c
+  int32_t rm_astroobs_plate_scale(double focal_length, double *out, rm_astroobs_error_detail *detail);
+  int32_t rm_astroobs_plate_scale_f32(float focal_length, float *out, rm_astroobs_error_detail *detail);
+  ```
+
+- **Inputs:**
+
+  | Name | C type | Unit | Meaning | Limits |
+  |---|---|---|---|---|
+  | `focal_length` | `double` (`float` for f32) | length | length of the telescope focus | Finite and above 0. The result uses the same unit. |
+  | `out` | `double *` (f32: `float *`) | see Result | Where the result goes. | Not null. Written only on success. |
+  | `detail` | `rm_astroobs_error_detail *` | none | Where the error detail goes. | May be null. |
+
+- **Result:** Radians for each unit of length. The function writes it to `out` and returns a status code. `out` keeps its old value on error.
+
+- **Errors:**
+
+  - `RM_ASTROOBS_INVALID_INPUT` (1): `focal_length` is not finite or is 0 or below. Change the input so that it is inside its limits, then call again.
+  - `RM_ASTROOBS_NULL_POINTER` (3): a pointer other than `detail` is null. Pass a valid pointer.
+
+- **Example:**
+
+  ```c
+  double out;
+  int32_t code = rm_astroobs_plate_scale(2000.0, &out, NULL);
+  printf("code %d, result %.12g\n", (int)code, out);
+  ```
+
+  ```text
+  code 0, result 0.0005
+
+  ```
+
+- **Method:** It returns 1 divided by the focal length.
+
+### `angular_size`
+
+- **In plain words:** Tells you how much sky a pixel or a sensor covers, when you know its size and the focal length.
+
+- **Call:**
+
+  ```c
+  int32_t rm_astroobs_angular_size(double size, double focal_length, double *out, rm_astroobs_error_detail *detail);
+  int32_t rm_astroobs_angular_size_f32(float size, float focal_length, float *out, rm_astroobs_error_detail *detail);
+  ```
+
+- **Inputs:**
+
+  | Name | C type | Unit | Meaning | Limits |
+  |---|---|---|---|---|
+  | `size` | `double` (`float` for f32) | length | length of the pixel or sensor, centred on the axis | Finite and at least 0. |
+  | `focal_length` | `double` (`float` for f32) | length | in the same unit as `size` | Finite and above 0. |
+  | `out` | `double *` (f32: `float *`) | see Result | Where the result goes. | Not null. Written only on success. |
+  | `detail` | `rm_astroobs_error_detail *` | none | Where the error detail goes. | May be null. |
+
+- **Result:** The angle, in radians. The function writes it to `out` and returns a status code. `out` keeps its old value on error.
+
+- **Errors:**
+
+  - `RM_ASTROOBS_INVALID_INPUT` (1): `size` is not finite or is below 0, or `focal_length` is not finite or is 0 or below. Change the input so that it is inside its limits, then call again.
+  - `RM_ASTROOBS_NULL_POINTER` (3): a pointer other than `detail` is null. Pass a valid pointer.
+
+- **Example:**
+
+  ```c
+  double out;
+  int32_t code = rm_astroobs_angular_size(0.01, 2000.0, &out, NULL);
+  printf("code %d, result %.12g\n", (int)code, out);
+  ```
+
+  ```text
+  code 0, result 4.99999999999e-06
+
+  ```
+
+- **Method:** It returns 2 times the arctangent of the size divided by twice the focal length.
+
+### `size_from_angle`
+
+- **In plain words:** Tells you how long a patch of sky is on the sensor, when you know the angle.
+
+- **Call:**
+
+  ```c
+  int32_t rm_astroobs_size_from_angle(double angle, double focal_length, double *out, rm_astroobs_error_detail *detail);
+  int32_t rm_astroobs_size_from_angle_f32(float angle, float focal_length, float *out, rm_astroobs_error_detail *detail);
+  ```
+
+- **Inputs:**
+
+  | Name | C type | Unit | Meaning | Limits |
+  |---|---|---|---|---|
+  | `angle` | `double` (`float` for f32) | rad | in radians, at least 0 and less than pi | None. |
+  | `focal_length` | `double` (`float` for f32) | length | above 0 | The result uses its unit. |
+  | `out` | `double *` (f32: `float *`) | see Result | Where the result goes. | Not null. Written only on success. |
+  | `detail` | `rm_astroobs_error_detail *` | none | Where the error detail goes. | May be null. |
+
+- **Result:** The length on the sensor, in the unit of `focal_length`. The function writes it to `out` and returns a status code. `out` keeps its old value on error.
+
+- **Errors:**
+
+  - `RM_ASTROOBS_INVALID_INPUT` (1): `angle` is not finite or is outside 0 to pi, or `focal_length` is not finite or is 0 or below. Change the input so that it is inside its limits, then call again.
+  - `RM_ASTROOBS_NULL_POINTER` (3): a pointer other than `detail` is null. Pass a valid pointer.
+
+- **Example:**
+
+  ```c
+  double out;
+  int32_t code = rm_astroobs_size_from_angle(5.0e-6, 2000.0, &out, NULL);
+  printf("code %d, result %.12g\n", (int)code, out);
+  ```
+
+  ```text
+  code 0, result 0.01
+
+  ```
+
+- **Method:** It returns 2 times the focal length times the tangent of half the angle.
+
+### `focal_plane_angle`
+
+- **In plain words:** Tells you the angle in the sky of a point on the sensor, when you know how far it is from the centre.
+
+- **Call:**
+
+  ```c
+  int32_t rm_astroobs_focal_plane_angle(double offset, double focal_length, double *out, rm_astroobs_error_detail *detail);
+  int32_t rm_astroobs_focal_plane_angle_f32(float offset, float focal_length, float *out, rm_astroobs_error_detail *detail);
+  ```
+
+- **Inputs:**
+
+  | Name | C type | Unit | Meaning | Limits |
+  |---|---|---|---|---|
+  | `offset` | `double` (`float` for f32) | length | signed distance from the centre of the sensor | Any finite number. |
+  | `focal_length` | `double` (`float` for f32) | length | in the same unit | Finite and above 0. |
+  | `out` | `double *` (f32: `float *`) | see Result | Where the result goes. | Not null. Written only on success. |
+  | `detail` | `rm_astroobs_error_detail *` | none | Where the error detail goes. | May be null. |
+
+- **Result:** The angle from the axis, in radians. The function writes it to `out` and returns a status code. `out` keeps its old value on error.
+
+- **Errors:**
+
+  - `RM_ASTROOBS_INVALID_INPUT` (1): `offset` is not finite, or `focal_length` is not finite or is 0 or below. Change the input so that it is inside its limits, then call again.
+  - `RM_ASTROOBS_NULL_POINTER` (3): a pointer other than `detail` is null. Pass a valid pointer.
+
+- **Example:**
+
+  ```c
+  double out;
+  int32_t code = rm_astroobs_focal_plane_angle(0.01, 2000.0, &out, NULL);
+  printf("code %d, result %.12g\n", (int)code, out);
+  ```
+
+  ```text
+  code 0, result 4.99999999996e-06
+
+  ```
+
+- **Method:** It returns the arctangent of the offset divided by the focal length.
+
+### `focal_plane_offset`
+
+- **In plain words:** Tells you where on the sensor a point of the sky lands, when you know its angle from the centre.
+
+- **Call:**
+
+  ```c
+  int32_t rm_astroobs_focal_plane_offset(double angle, double focal_length, double *out, rm_astroobs_error_detail *detail);
+  int32_t rm_astroobs_focal_plane_offset_f32(float angle, float focal_length, float *out, rm_astroobs_error_detail *detail);
+  ```
+
+- **Inputs:**
+
+  | Name | C type | Unit | Meaning | Limits |
+  |---|---|---|---|---|
+  | `angle` | `double` (`float` for f32) | rad | in radians, between minus pi/2 and pi/2, not including the ends | None. |
+  | `focal_length` | `double` (`float` for f32) | length | above 0 | The result uses its unit. |
+  | `out` | `double *` (f32: `float *`) | see Result | Where the result goes. | Not null. Written only on success. |
+  | `detail` | `rm_astroobs_error_detail *` | none | Where the error detail goes. | May be null. |
+
+- **Result:** The signed distance from the centre, in the unit of `focal_length`. The function writes it to `out` and returns a status code. `out` keeps its old value on error.
+
+- **Errors:**
+
+  - `RM_ASTROOBS_INVALID_INPUT` (1): `angle` is not finite or is outside the range, or `focal_length` is not finite or is 0 or below. Change the input so that it is inside its limits, then call again.
+  - `RM_ASTROOBS_NULL_POINTER` (3): a pointer other than `detail` is null. Pass a valid pointer.
+
+- **Example:**
+
+  ```c
+  double out;
+  int32_t code = rm_astroobs_focal_plane_offset(5.0e-6, 2000.0, &out, NULL);
+  printf("code %d, result %.12g\n", (int)code, out);
+  ```
+
+  ```text
+  code 0, result 0.0100000000001
+
+  ```
+
+- **Method:** It returns the focal length times the tangent of the angle.
+
+### `diffraction_limit`
+
+- **In plain words:** Tells you the smallest detail that a telescope can show, set by the wave nature of light.
+
+- **Call:**
+
+  ```c
+  int32_t rm_astroobs_diffraction_limit(double wavelength, double aperture, double *out, rm_astroobs_error_detail *detail);
+  int32_t rm_astroobs_diffraction_limit_f32(float wavelength, float aperture, float *out, rm_astroobs_error_detail *detail);
+  ```
+
+- **Inputs:**
+
+  | Name | C type | Unit | Meaning | Limits |
+  |---|---|---|---|---|
+  | `wavelength` | `double` (`float` for f32) | length (same as `aperture`) | of the light | Finite and above 0. |
+  | `aperture` | `double` (`float` for f32) | length | diameter of the telescope opening, in the same unit as the wavelength | Finite and above 0. |
+  | `out` | `double *` (f32: `float *`) | see Result | Where the result goes. | Not null. Written only on success. |
+  | `detail` | `rm_astroobs_error_detail *` | none | Where the error detail goes. | May be null. |
+
+- **Result:** The radius of the first dark ring of the blur of a point, in radians. The function writes it to `out` and returns a status code. `out` keeps its old value on error.
+
+- **Errors:**
+
+  - `RM_ASTROOBS_INVALID_INPUT` (1): `wavelength` or `aperture` is not finite or is 0 or below. Change the input so that it is inside its limits, then call again.
+  - `RM_ASTROOBS_NULL_POINTER` (3): a pointer other than `detail` is null. Pass a valid pointer.
+
+- **Example:**
+
+  ```c
+  double out;
+  int32_t code = rm_astroobs_diffraction_limit(5.5e-7, 0.2, &out, NULL);
+  printf("code %d, result %.12g\n", (int)code, out);
+  ```
+
+  ```text
+  code 0, result 3.35409220099e-06
+
+  ```
+
+- **Method:** It returns 1.22 times the wavelength divided by the aperture.
+
+### `signal_to_noise`
+
+- **In plain words:** Tells you how clean a measurement will be, when you know the source, the sky, the camera and the exposure time.
+
+- **Call:**
+
+  ```c
+  int32_t rm_astroobs_signal_to_noise(double source_rate, double sky_rate, double dark_rate, double read_noise, double pixels, double exposure, double *out, rm_astroobs_error_detail *detail);
+  int32_t rm_astroobs_signal_to_noise_f32(float source_rate, float sky_rate, float dark_rate, float read_noise, float pixels, float exposure, float *out, rm_astroobs_error_detail *detail);
+  ```
+
+- **Inputs:**
+
+  | Name | C type | Unit | Meaning | Limits |
+  |---|---|---|---|---|
+  | `source_rate` | `double` (`float` for f32) | electrons per time unit | electrons for each time unit from the whole source | Finite and at least 0. |
+  | `sky_rate` | `double` (`float` for f32) | electrons per time unit per pixel | electrons for each pixel for each time unit from the sky | Finite and at least 0. |
+  | `dark_rate` | `double` (`float` for f32) | electrons per time unit per pixel | electrons for each pixel for each time unit from the camera heat | Finite and at least 0. |
+  | `read_noise` | `double` (`float` for f32) | rms electrons per pixel | electrons (rms) for each pixel from the camera read-out | Finite and at least 0. |
+  | `pixels` | `double` (`float` for f32) | count | number of pixels in the aperture | A part of a pixel is allowed. Finite and above 0. |
+  | `exposure` | `double` (`float` for f32) | time unit of the rates | time, in the time unit of the rates | Finite and above 0. |
+  | `out` | `double *` (f32: `float *`) | see Result | Where the result goes. | Not null. Written only on success. |
+  | `detail` | `rm_astroobs_error_detail *` | none | Where the error detail goes. | May be null. |
+
+- **Result:** The signal-to-noise ratio. It has no unit. The function writes it to `out` and returns a status code. `out` keeps its old value on error.
+
+- **Errors:**
+
+  - `RM_ASTROOBS_INVALID_INPUT` (1): an input is not finite or is outside its range. Change the input so that it is inside its limits, then call again.
+  - `RM_ASTROOBS_NO_VALUE` (2): all noise and the source are 0, or the result is not finite. Use inputs that give a finite result, then call again.
+  - `RM_ASTROOBS_NULL_POINTER` (3): a pointer other than `detail` is null. Pass a valid pointer.
+
+- **Example:**
+
+  ```c
+  double out;
+  int32_t code = rm_astroobs_signal_to_noise(1000.0, 50.0, 1.0, 5.0, 25.0, 60.0, &out, NULL);
+  printf("code %d, result %.12g\n", (int)code, out);
+  ```
+
+  ```text
+  code 0, result 162.029066571
+
+  ```
+
+- **Method:** It divides the source count by the square root of the total variance of the counts.
+
+### `exposure_time`
+
+- **In plain words:** Tells you how long to expose to reach the signal-to-noise ratio that you want.
+
+- **Call:**
+
+  ```c
+  int32_t rm_astroobs_exposure_time(double snr, double source_rate, double sky_rate, double dark_rate, double read_noise, double pixels, double *out, rm_astroobs_error_detail *detail);
+  int32_t rm_astroobs_exposure_time_f32(float snr, float source_rate, float sky_rate, float dark_rate, float read_noise, float pixels, float *out, rm_astroobs_error_detail *detail);
+  ```
+
+- **Inputs:**
+
+  | Name | C type | Unit | Meaning | Limits |
+  |---|---|---|---|---|
+  | `snr` | `double` (`float` for f32) | none | wanted ratio | Finite and above 0. |
+  | `source_rate` | `double` (`float` for f32) | electrons per time unit | electrons for each time unit | Finite and above 0. |
+  | `sky_rate` | `double` (`float` for f32) | electrons per time unit per pixel | electrons for each pixel for each time unit from the sky | Finite and at least 0. |
+  | `dark_rate` | `double` (`float` for f32) | electrons per time unit per pixel | electrons for each pixel for each time unit from the camera heat | Finite and at least 0. |
+  | `read_noise` | `double` (`float` for f32) | rms electrons per pixel | electrons (rms) for each pixel from the camera read-out | Finite and at least 0. |
+  | `pixels` | `double` (`float` for f32) | count | number of pixels in the aperture | A part of a pixel is allowed. Finite and above 0. |
+  | `out` | `double *` (f32: `float *`) | see Result | Where the result goes. | Not null. Written only on success. |
+  | `detail` | `rm_astroobs_error_detail *` | none | Where the error detail goes. | May be null. |
+
+- **Result:** The exposure time, in the time unit of the rates. The function writes it to `out` and returns a status code. `out` keeps its old value on error.
+
+- **Errors:**
+
+  - `RM_ASTROOBS_INVALID_INPUT` (1): an input is not finite or is outside its range. Change the input so that it is inside its limits, then call again.
+  - `RM_ASTROOBS_NO_VALUE` (2): the result is not finite. Use inputs that give a finite result, then call again.
+  - `RM_ASTROOBS_NULL_POINTER` (3): a pointer other than `detail` is null. Pass a valid pointer.
+
+- **Example:**
+
+  ```c
+  double out;
+  int32_t code = rm_astroobs_exposure_time(10.0, 1000.0, 50.0, 1.0, 5.0, 25.0, &out, NULL);
+  printf("code %d, result %.12g\n", (int)code, out);
+  ```
+
+  ```text
+  code 0, result 0.388411723762
+
+  ```
+
+- **Method:** It solves the signal-to-noise equation, which is a quadratic, for the time.
+
+### `limiting_source_rate`
+
+- **In plain words:** Tells you the faintest source that you can measure at the wanted ratio in a fixed exposure time.
+
+- **Call:**
+
+  ```c
+  int32_t rm_astroobs_limiting_source_rate(double snr, double exposure, double sky_rate, double dark_rate, double read_noise, double pixels, double *out, rm_astroobs_error_detail *detail);
+  int32_t rm_astroobs_limiting_source_rate_f32(float snr, float exposure, float sky_rate, float dark_rate, float read_noise, float pixels, float *out, rm_astroobs_error_detail *detail);
+  ```
+
+- **Inputs:**
+
+  | Name | C type | Unit | Meaning | Limits |
+  |---|---|---|---|---|
+  | `snr` | `double` (`float` for f32) | none | wanted ratio | Finite and above 0. |
+  | `exposure` | `double` (`float` for f32) | time unit of the rates | time, in the time unit of the rates | Finite and above 0. |
+  | `sky_rate` | `double` (`float` for f32) | electrons per time unit per pixel | electrons for each pixel for each time unit from the sky | Finite and at least 0. |
+  | `dark_rate` | `double` (`float` for f32) | electrons per time unit per pixel | electrons for each pixel for each time unit from the camera heat | Finite and at least 0. |
+  | `read_noise` | `double` (`float` for f32) | rms electrons per pixel | electrons (rms) for each pixel from the camera read-out | Finite and at least 0. |
+  | `pixels` | `double` (`float` for f32) | count | number of pixels in the aperture | A part of a pixel is allowed. Finite and above 0. |
+  | `out` | `double *` (f32: `float *`) | see Result | Where the result goes. | Not null. Written only on success. |
+  | `detail` | `rm_astroobs_error_detail *` | none | Where the error detail goes. | May be null. |
+
+- **Result:** The source rate, in electrons for each time unit from the whole source. The function writes it to `out` and returns a status code. `out` keeps its old value on error.
+
+- **Errors:**
+
+  - `RM_ASTROOBS_INVALID_INPUT` (1): an input is not finite or is outside its range. Change the input so that it is inside its limits, then call again.
+  - `RM_ASTROOBS_NO_VALUE` (2): the result is not finite. Use inputs that give a finite result, then call again.
+  - `RM_ASTROOBS_NULL_POINTER` (3): a pointer other than `detail` is null. Pass a valid pointer.
+
+- **Example:**
+
+  ```c
+  double out;
+  int32_t code = rm_astroobs_limiting_source_rate(10.0, 60.0, 50.0, 1.0, 5.0, 25.0, &out, NULL);
+  printf("code %d, result %.12g\n", (int)code, out);
+  ```
+
+  ```text
+  code 0, result 47.1264813744
+
+  ```
+
+- **Method:** It solves the signal-to-noise equation, which is a quadratic, for the source rate.
+
+### `langley_fit`
+
+- **In plain words:** Finds how much the air dims starlight, from a set of measurements of one star at different heights in the sky. Use it to find the extinction of a night.
+
+- **Call:**
+
+  ```c
+  int32_t rm_astroobs_langley_fit(const double *airmass, size_t airmass_len, const double *magnitude, size_t magnitude_len, rm_astroobs_line_fit *out, rm_astroobs_error_detail *detail);
+  int32_t rm_astroobs_langley_fit_f32(const float *airmass, size_t airmass_len, const float *magnitude, size_t magnitude_len, rm_astroobs_line_fit_f32 *out, rm_astroobs_error_detail *detail);
+  ```
+
+- **Inputs:**
+
+  | Name | C type | Unit | Meaning | Limits |
+  |---|---|---|---|---|
+  | `airmass` | `const double *` and `size_t` length (`const float *` for f32) | none | a list of airmass values | No unit. Finite. At least 2 values. They must not all be equal. |
+  | `magnitude` | `const double *` and `size_t` length (`const float *` for f32) | mag | a list of measured magnitudes, one for each airmass value | Finite. It must have the same length as `airmass`. |
+  | `out` | `rm_astroobs_line_fit *` (f32: `rm_astroobs_line_fit_f32 *`) | see Result | Where the result goes. | Not null. Written only on success. |
+  | `detail` | `rm_astroobs_error_detail *` | none | Where the error detail goes. | May be null. |
+
+- **Result:** Written to `out`, a `rm_astroobs_line_fit` (f32: `rm_astroobs_line_fit_f32`). Fields: `slope`, the extinction, in magnitudes for each unit of airmass (mag/airmass); `intercept`, the magnitude above the air, in magnitudes (mag). The function returns a status code.
+
+- **Errors:**
+
+  - `RM_ASTROOBS_INVALID_INPUT` (1): the lists have different lengths, have fewer than 2 values, or hold a value that is not finite. Change the input so that it is inside its limits, then call again.
+  - `RM_ASTROOBS_NO_VALUE` (2): all airmass values are equal or the result is not finite. Use inputs that give a finite result, then call again.
+  - `RM_ASTROOBS_NULL_POINTER` (3): a pointer other than `detail` is null. Pass a valid pointer.
+
+- **Example:**
+
+  ```c
+  const double airmass[] = {1.0, 1.5, 2.0, 2.5};
+  const double magnitude[] = {10.15, 10.225, 10.3, 10.375};
+  rm_astroobs_line_fit out;
+  int32_t code = rm_astroobs_langley_fit(airmass, 4, magnitude, 4, &out, NULL);
+  printf("code %d, slope %.12g, intercept %.12g\n", (int)code, out.slope, out.intercept);
+  ```
+
+  ```text
+  code 0, slope 0.15, intercept 10
+
+  ```
+
+- **Method:** It fits a straight line to the points with least squares.
+
+### `optical_depth_power_law`
+
+- **In plain words:** Tells you the optical depth of the air at one colour, when you know it at another colour and know how fast it changes with colour.
+
+- **Call:**
+
+  ```c
+  int32_t rm_astroobs_optical_depth_power_law(double tau_ref, double wavelength, double wavelength_ref, double exponent, double *out, rm_astroobs_error_detail *detail);
+  int32_t rm_astroobs_optical_depth_power_law_f32(float tau_ref, float wavelength, float wavelength_ref, float exponent, float *out, rm_astroobs_error_detail *detail);
+  ```
+
+- **Inputs:**
+
+  | Name | C type | Unit | Meaning | Limits |
+  |---|---|---|---|---|
+  | `tau_ref` | `double` (`float` for f32) | none | optical depth at the reference wavelength | Zero or more. |
+  | `wavelength` | `double` (`float` for f32) | same unit as `wavelength_ref` (A for the flux functions) | the wavelength you want | Above 0. Use the same unit as `wavelength_ref`. |
+  | `wavelength_ref` | `double` (`float` for f32) | length | the reference wavelength | Above 0. |
+  | `exponent` | `double` (`float` for f32) | none | the power-law exponent (Angstrom exponent) | Finite. |
+  | `out` | `double *` (f32: `float *`) | see Result | Where the result goes. | Not null. Written only on success. |
+  | `detail` | `rm_astroobs_error_detail *` | none | Where the error detail goes. | May be null. |
+
+- **Result:** The optical depth at `wavelength`. It has no unit. The function writes it to `out` and returns a status code. `out` keeps its old value on error.
+
+- **Errors:**
+
+  - `RM_ASTROOBS_INVALID_INPUT` (1): an input is not finite, `tau_ref` is below 0, or a wavelength is 0 or below. Change the input so that it is inside its limits, then call again.
+  - `RM_ASTROOBS_NO_VALUE` (2): the result is not finite. Use inputs that give a finite result, then call again.
+  - `RM_ASTROOBS_NULL_POINTER` (3): a pointer other than `detail` is null. Pass a valid pointer.
+
+- **Example:**
+
+  ```c
+  double out;
+  int32_t code = rm_astroobs_optical_depth_power_law(0.2, 700.0, 500.0, 1.3, &out, NULL);
+  printf("code %d, result %.12g\n", (int)code, out);
+  ```
+
+  ```text
+  code 0, result 0.129140822849
+
+  ```
+
+- **Method:** It multiplies `tau_ref` by (`wavelength` divided by `wavelength_ref`) to the power of minus `exponent`.
+
+### `angstrom_exponent`
+
+- **In plain words:** Tells you how fast the optical depth of the air changes with colour, from two measurements at two colours.
+
+- **Call:**
+
+  ```c
+  int32_t rm_astroobs_angstrom_exponent(double tau_1, double wavelength_1, double tau_2, double wavelength_2, double *out, rm_astroobs_error_detail *detail);
+  int32_t rm_astroobs_angstrom_exponent_f32(float tau_1, float wavelength_1, float tau_2, float wavelength_2, float *out, rm_astroobs_error_detail *detail);
+  ```
+
+- **Inputs:**
+
+  | Name | C type | Unit | Meaning | Limits |
+  |---|---|---|---|---|
+  | `tau_1` | `double` (`float` for f32) | none | optical depth at `wavelength_1` | Above 0. |
+  | `wavelength_1` | `double` (`float` for f32) | length | the first wavelength | Above 0. |
+  | `tau_2` | `double` (`float` for f32) | none | optical depth at `wavelength_2` | Above 0. |
+  | `wavelength_2` | `double` (`float` for f32) | length | the second wavelength | Above 0. Use the same unit as `wavelength_1`. |
+  | `out` | `double *` (f32: `float *`) | see Result | Where the result goes. | Not null. Written only on success. |
+  | `detail` | `rm_astroobs_error_detail *` | none | Where the error detail goes. | May be null. |
+
+- **Result:** The Angstrom exponent. It has no unit. The function writes it to `out` and returns a status code. `out` keeps its old value on error.
+
+- **Errors:**
+
+  - `RM_ASTROOBS_INVALID_INPUT` (1): an input is not finite, or an optical depth or a wavelength is 0 or below. Change the input so that it is inside its limits, then call again.
+  - `RM_ASTROOBS_NO_VALUE` (2): the two wavelengths are equal, or the result is not finite. Use inputs that give a finite result, then call again.
+  - `RM_ASTROOBS_NULL_POINTER` (3): a pointer other than `detail` is null. Pass a valid pointer.
+
+- **Example:**
+
+  ```c
+  double out;
+  int32_t code = rm_astroobs_angstrom_exponent(0.3, 400.0, 0.15, 800.0, &out, NULL);
+  printf("code %d, result %.12g\n", (int)code, out);
+  ```
+
+  ```text
+  code 0, result 1
+
+  ```
+
+- **Method:** It divides the natural logarithm of `tau_1` over `tau_2` by the natural logarithm of `wavelength_2` over `wavelength_1`.
+
+### `rayleigh_optical_depth`
+
+- **In plain words:** Tells you the optical depth that the air molecules cause at one colour and one air pressure, when you know it at a reference colour and pressure.
+
+- **Call:**
+
+  ```c
+  int32_t rm_astroobs_rayleigh_optical_depth(double tau_ref, double wavelength, double wavelength_ref, double pressure, double pressure_ref, double *out, rm_astroobs_error_detail *detail);
+  int32_t rm_astroobs_rayleigh_optical_depth_f32(float tau_ref, float wavelength, float wavelength_ref, float pressure, float pressure_ref, float *out, rm_astroobs_error_detail *detail);
+  ```
+
+- **Inputs:**
+
+  | Name | C type | Unit | Meaning | Limits |
+  |---|---|---|---|---|
+  | `tau_ref` | `double` (`float` for f32) | none | Rayleigh optical depth at the reference wavelength and pressure | Zero or more. |
+  | `wavelength` | `double` (`float` for f32) | same unit as `wavelength_ref` (A for the flux functions) | the wavelength you want | Above 0. Use the same unit as `wavelength_ref`. |
+  | `wavelength_ref` | `double` (`float` for f32) | length | the reference wavelength | Above 0. |
+  | `pressure` | `double` (`float` for f32) | pressure | the air pressure at the site | Zero or more. Use the same unit as `pressure_ref`. |
+  | `pressure_ref` | `double` (`float` for f32) | pressure | the reference pressure | Above 0. |
+  | `out` | `double *` (f32: `float *`) | see Result | Where the result goes. | Not null. Written only on success. |
+  | `detail` | `rm_astroobs_error_detail *` | none | Where the error detail goes. | May be null. |
+
+- **Result:** The Rayleigh optical depth. It has no unit. The function writes it to `out` and returns a status code. `out` keeps its old value on error.
+
+- **Errors:**
+
+  - `RM_ASTROOBS_INVALID_INPUT` (1): an input is not finite, `tau_ref` or `pressure` is below 0, or a wavelength or `pressure_ref` is 0 or below. Change the input so that it is inside its limits, then call again.
+  - `RM_ASTROOBS_NO_VALUE` (2): the result is not finite. Use inputs that give a finite result, then call again.
+  - `RM_ASTROOBS_NULL_POINTER` (3): a pointer other than `detail` is null. Pass a valid pointer.
+
+- **Example:**
+
+  ```c
+  double out;
+  int32_t code = rm_astroobs_rayleigh_optical_depth(0.1, 450.0, 550.0, 900.0, 1013.25, &out, NULL);
+  printf("code %d, result %.12g\n", (int)code, out);
+  ```
+
+  ```text
+  code 0, result 0.198210473909
+
+  ```
+
+- **Method:** It multiplies `tau_ref` by the pressure ratio and by (`wavelength_ref` divided by `wavelength`) to the power of 4.
+
+### `zenith_distance_rate`
+
+- **In plain words:** Tells you how fast the zenith distance of an object changes as the sky turns, at one moment.
+
+- **Call:**
+
+  ```c
+  int32_t rm_astroobs_zenith_distance_rate(double hour_angle, double declination, double latitude, double *out, rm_astroobs_error_detail *detail);
+  int32_t rm_astroobs_zenith_distance_rate_f32(float hour_angle, float declination, float latitude, float *out, rm_astroobs_error_detail *detail);
+  ```
+
+- **Inputs:**
+
+  | Name | C type | Unit | Meaning | Limits |
+  |---|---|---|---|---|
+  | `hour_angle` | `double` (`float` for f32) | rad | how far the object is west of the north-south line, in radians | Finite. |
+  | `declination` | `double` (`float` for f32) | rad | how far the object is north of the sky equator, in radians | From -pi/2 to pi/2. |
+  | `latitude` | `double` (`float` for f32) | rad | how far the observer is north of the Earth equator, in radians | From -pi/2 to pi/2. |
+  | `out` | `double *` (f32: `float *`) | see Result | Where the result goes. | Not null. Written only on success. |
+  | `detail` | `rm_astroobs_error_detail *` | none | Where the error detail goes. | May be null. |
+
+- **Result:** The change of zenith distance for each radian of hour angle. It is in radians per radian. The function writes it to `out` and returns a status code. `out` keeps its old value on error.
+
+- **Errors:**
+
+  - `RM_ASTROOBS_INVALID_INPUT` (1): an input is not finite, or `declination` or `latitude` is outside -pi/2 to pi/2. Change the input so that it is inside its limits, then call again.
+  - `RM_ASTROOBS_NO_VALUE` (2): the zenith distance is 0 (the object is at the zenith), or the result is not finite. Use inputs that give a finite result, then call again.
+  - `RM_ASTROOBS_NULL_POINTER` (3): a pointer other than `detail` is null. Pass a valid pointer.
+
+- **Example:**
+
+  ```c
+  double out;
+  int32_t code = rm_astroobs_zenith_distance_rate(0.5, 0.2, 0.8, &out, NULL);
+  printf("code %d, result %.12g\n", (int)code, out);
+  ```
+
+  ```text
+  code 0, result 0.488102773294
+
+  ```
+
+- **Method:** It takes the derivative of the haversine form of the zenith distance with respect to the hour angle.
+
+### `parallactic_angle_rate`
+
+- **In plain words:** Tells you how fast the parallactic angle of an object changes as the sky turns, at one moment.
+
+- **Call:**
+
+  ```c
+  int32_t rm_astroobs_parallactic_angle_rate(double hour_angle, double declination, double latitude, double *out, rm_astroobs_error_detail *detail);
+  int32_t rm_astroobs_parallactic_angle_rate_f32(float hour_angle, float declination, float latitude, float *out, rm_astroobs_error_detail *detail);
+  ```
+
+- **Inputs:**
+
+  | Name | C type | Unit | Meaning | Limits |
+  |---|---|---|---|---|
+  | `hour_angle` | `double` (`float` for f32) | rad | how far the object is west of the north-south line, in radians | Finite. |
+  | `declination` | `double` (`float` for f32) | rad | how far the object is north of the sky equator, in radians | From -pi/2 to pi/2. |
+  | `latitude` | `double` (`float` for f32) | rad | how far the observer is north of the Earth equator, in radians | From -pi/2 to pi/2. |
+  | `out` | `double *` (f32: `float *`) | see Result | Where the result goes. | Not null. Written only on success. |
+  | `detail` | `rm_astroobs_error_detail *` | none | Where the error detail goes. | May be null. |
+
+- **Result:** The change of parallactic angle for each radian of hour angle. It is in radians per radian. The function writes it to `out` and returns a status code. `out` keeps its old value on error.
+
+- **Errors:**
+
+  - `RM_ASTROOBS_INVALID_INPUT` (1): an input is not finite, or `declination` or `latitude` is outside -pi/2 to pi/2. Change the input so that it is inside its limits, then call again.
+  - `RM_ASTROOBS_NO_VALUE` (2): both direction components are 0 (the object is at the zenith), or the result is not finite. Use inputs that give a finite result, then call again.
+  - `RM_ASTROOBS_NULL_POINTER` (3): a pointer other than `detail` is null. Pass a valid pointer.
+
+- **Example:**
+
+  ```c
+  double out;
+  int32_t code = rm_astroobs_parallactic_angle_rate(0.5, 0.2, 0.8, &out, NULL);
+  printf("code %d, result %.12g\n", (int)code, out);
+  ```
+
+  ```text
+  code 0, result 0.741259117834
+
+  ```
+
+- **Method:** It takes the derivative of the arctangent form of the parallactic angle with respect to the hour angle.
+
+### `surface_brightness`
+
+- **In plain words:** Tells you the surface brightness of an object, in magnitudes for each unit of sky area, from its magnitude in one pixel and the area of the pixel.
+
+- **Call:**
+
+  ```c
+  int32_t rm_astroobs_surface_brightness(double magnitude, double pixel_area, double *out, rm_astroobs_error_detail *detail);
+  int32_t rm_astroobs_surface_brightness_f32(float magnitude, float pixel_area, float *out, rm_astroobs_error_detail *detail);
+  ```
+
+- **Inputs:**
+
+  | Name | C type | Unit | Meaning | Limits |
+  |---|---|---|---|---|
+  | `magnitude` | `double` (`float` for f32) | mag | the magnitude measured in one pixel | Finite. |
+  | `pixel_area` | `double` (`float` for f32) | area unit of the sky | the sky area of one pixel | Above 0. The result is for the same area unit. |
+  | `out` | `double *` (f32: `float *`) | see Result | Where the result goes. | Not null. Written only on success. |
+  | `detail` | `rm_astroobs_error_detail *` | none | Where the error detail goes. | May be null. |
+
+- **Result:** The surface brightness, in magnitudes for each unit of area. The function writes it to `out` and returns a status code. `out` keeps its old value on error.
+
+- **Errors:**
+
+  - `RM_ASTROOBS_INVALID_INPUT` (1): `magnitude` is not finite, or `pixel_area` is not finite or is 0 or below. Change the input so that it is inside its limits, then call again.
+  - `RM_ASTROOBS_NO_VALUE` (2): the result is not finite. Use inputs that give a finite result, then call again.
+  - `RM_ASTROOBS_NULL_POINTER` (3): a pointer other than `detail` is null. Pass a valid pointer.
+
+- **Example:**
+
+  ```c
+  double out;
+  int32_t code = rm_astroobs_surface_brightness(21.0, 0.25, &out, NULL);
+  printf("code %d, result %.12g\n", (int)code, out);
+  ```
+
+  ```text
+  code 0, result 19.4948500217
+
+  ```
+
+- **Method:** It adds 2.5 times the base-10 logarithm of the pixel area to the magnitude.
+
+### `apparent_magnitude`
+
+- **In plain words:** Tells you how bright a star looks from a given distance, when you know how bright it really is.
+
+- **Call:**
+
+  ```c
+  int32_t rm_astroobs_apparent_magnitude(double absolute, double distance_pc, double *out, rm_astroobs_error_detail *detail);
+  int32_t rm_astroobs_apparent_magnitude_f32(float absolute, float distance_pc, float *out, rm_astroobs_error_detail *detail);
+  ```
+
+- **Inputs:**
+
+  | Name | C type | Unit | Meaning | Limits |
+  |---|---|---|---|---|
+  | `absolute` | `double` (`float` for f32) | mag | the absolute magnitude of the star, in magnitudes | Finite. |
+  | `distance_pc` | `double` (`float` for f32) | pc | the distance to the star, in parsecs | Above 0. |
+  | `out` | `double *` (f32: `float *`) | see Result | Where the result goes. | Not null. Written only on success. |
+  | `detail` | `rm_astroobs_error_detail *` | none | Where the error detail goes. | May be null. |
+
+- **Result:** The apparent magnitude, in magnitudes. The function writes it to `out` and returns a status code. `out` keeps its old value on error.
+
+- **Errors:**
+
+  - `RM_ASTROOBS_INVALID_INPUT` (1): `absolute` is not finite, or `distance_pc` is not finite or is 0 or below. Change the input so that it is inside its limits, then call again.
+  - `RM_ASTROOBS_NO_VALUE` (2): the result is not finite. Use inputs that give a finite result, then call again.
+  - `RM_ASTROOBS_NULL_POINTER` (3): a pointer other than `detail` is null. Pass a valid pointer.
+
+- **Example:**
+
+  ```c
+  double out;
+  int32_t code = rm_astroobs_apparent_magnitude(4.8, 10.0, &out, NULL);
+  printf("code %d, result %.12g\n", (int)code, out);
+  ```
+
+  ```text
+  code 0, result 4.8
+
+  ```
+
+- **Method:** It adds the distance modulus, 5 times the base-10 logarithm of the distance minus 5, to the absolute magnitude.
+
+### `magnitude_error_from_snr`
+
+- **In plain words:** Tells you the error of a magnitude, from the signal-to-noise ratio of the measurement.
+
+- **Call:**
+
+  ```c
+  int32_t rm_astroobs_magnitude_error_from_snr(double snr, double *out, rm_astroobs_error_detail *detail);
+  int32_t rm_astroobs_magnitude_error_from_snr_f32(float snr, float *out, rm_astroobs_error_detail *detail);
+  ```
+
+- **Inputs:**
+
+  | Name | C type | Unit | Meaning | Limits |
+  |---|---|---|---|---|
+  | `snr` | `double` (`float` for f32) | none | the signal-to-noise ratio | Above 0. |
+  | `out` | `double *` (f32: `float *`) | see Result | Where the result goes. | Not null. Written only on success. |
+  | `detail` | `rm_astroobs_error_detail *` | none | Where the error detail goes. | May be null. |
+
+- **Result:** The magnitude error, in magnitudes. The function writes it to `out` and returns a status code. `out` keeps its old value on error.
+
+- **Errors:**
+
+  - `RM_ASTROOBS_INVALID_INPUT` (1): `snr` is not finite or is 0 or below. Change the input so that it is inside its limits, then call again.
+  - `RM_ASTROOBS_NO_VALUE` (2): the result is not finite. Use inputs that give a finite result, then call again.
+  - `RM_ASTROOBS_NULL_POINTER` (3): a pointer other than `detail` is null. Pass a valid pointer.
+
+- **Example:**
+
+  ```c
+  double out;
+  int32_t code = rm_astroobs_magnitude_error_from_snr(50.0, &out, NULL);
+  printf("code %d, result %.12g\n", (int)code, out);
+  ```
+
+  ```text
+  code 0, result 0.0217147240952
+
+  ```
+
+- **Method:** It divides 2.5 times the base-10 logarithm of e by the signal-to-noise ratio (a first-order result).
+
+### `refraction_shell_from_apparent`
+
+- **In plain words:** Tells you how much the air bends the light of a star, when the air is a round shell of equal density and you know where the star looks to be.
+
+- **Call:**
+
+  ```c
+  int32_t rm_astroobs_refraction_shell_from_apparent(double apparent_zenith, double index, double radius_ratio, double *out, rm_astroobs_error_detail *detail);
+  int32_t rm_astroobs_refraction_shell_from_apparent_f32(float apparent_zenith, float index, float radius_ratio, float *out, rm_astroobs_error_detail *detail);
+  ```
+
+- **Inputs:**
+
+  | Name | C type | Unit | Meaning | Limits |
+  |---|---|---|---|---|
+  | `apparent_zenith` | `double` (`float` for f32) | rad | the zenith distance where the star looks to be, in radians | From 0 to pi/2. |
+  | `index` | `double` (`float` for f32) | none | the refractive index of the air at the ground | It has no unit. At least 1. |
+  | `radius_ratio` | `double` (`float` for f32) | none | planet radius divided by the height of the air shell | It has no unit. Above 0 and at most the largest number of the type divided by 4. |
+  | `out` | `double *` (f32: `float *`) | see Result | Where the result goes. | Not null. Written only on success. |
+  | `detail` | `rm_astroobs_error_detail *` | none | Where the error detail goes. | May be null. |
+
+- **Result:** The refraction, in radians. The function writes it to `out` and returns a status code. `out` keeps its old value on error.
+
+- **Errors:**
+
+  - `RM_ASTROOBS_INVALID_INPUT` (1): an input is not finite or is outside its range. Change the input so that it is inside its limits, then call again.
+  - `RM_ASTROOBS_NO_VALUE` (2): the ray does not leave the shell, or the result is not finite. Use inputs that give a finite result, then call again.
+  - `RM_ASTROOBS_NULL_POINTER` (3): a pointer other than `detail` is null. Pass a valid pointer.
+
+- **Example:**
+
+  ```c
+  double out;
+  int32_t code = rm_astroobs_refraction_shell_from_apparent(0.8, 1.000277, 800.0, &out, NULL);
+  printf("code %d, result %.12g\n", (int)code, out);
+  ```
+
+  ```text
+  code 0, result 0.000284519351002
+
+  ```
+
+- **Method:** It traces the ray through a homogeneous spherical shell with the law of refraction at the outer edge.
+
+### `refraction_shell_from_true`
+
+- **In plain words:** Tells you how much the air bends the light of a star, when the air is a round shell of equal density and you know where the star really is.
+
+- **Call:**
+
+  ```c
+  int32_t rm_astroobs_refraction_shell_from_true(double true_zenith, double index, double radius_ratio, double *out, rm_astroobs_error_detail *detail);
+  int32_t rm_astroobs_refraction_shell_from_true_f32(float true_zenith, float index, float radius_ratio, float *out, rm_astroobs_error_detail *detail);
+  ```
+
+- **Inputs:**
+
+  | Name | C type | Unit | Meaning | Limits |
+  |---|---|---|---|---|
+  | `true_zenith` | `double` (`float` for f32) | rad | the zenith distance where the star really is, in radians | From 0 to pi/2. |
+  | `index` | `double` (`float` for f32) | none | the refractive index of the air at the ground | It has no unit. At least 1. |
+  | `radius_ratio` | `double` (`float` for f32) | none | planet radius divided by the height of the air shell | It has no unit. Above 0 and at most the largest number of the type divided by 4. |
+  | `out` | `double *` (f32: `float *`) | see Result | Where the result goes. | Not null. Written only on success. |
+  | `detail` | `rm_astroobs_error_detail *` | none | Where the error detail goes. | May be null. |
+
+- **Result:** The refraction, in radians. The function writes it to `out` and returns a status code. `out` keeps its old value on error.
+
+- **Errors:**
+
+  - `RM_ASTROOBS_INVALID_INPUT` (1): an input is not finite or is outside its range. Change the input so that it is inside its limits, then call again.
+  - `RM_ASTROOBS_NO_VALUE` (2): the ray does not leave the shell, or the result is not finite. Use inputs that give a finite result, then call again.
+  - `RM_ASTROOBS_NULL_POINTER` (3): a pointer other than `detail` is null. Pass a valid pointer.
+
+- **Example:**
+
+  ```c
+  double out;
+  int32_t code = rm_astroobs_refraction_shell_from_true(0.8, 1.000277, 800.0, &out, NULL);
+  printf("code %d, result %.12g\n", (int)code, out);
+  ```
+
+  ```text
+  code 0, result 0.000284357898187
+
+  ```
+
+- **Method:** It solves the shell refraction of `refraction_shell_from_apparent` for the apparent zenith distance by at most 200 halvings.
+
+### `signal_to_noise_ccd`
+
+- **In plain words:** Tells you the signal-to-noise ratio of a camera measurement, with the noise of the sky estimate and of the digitising step included.
+
+- **Call:**
+
+  ```c
+  int32_t rm_astroobs_signal_to_noise_ccd(double source_rate, double sky_rate, double dark_rate, double read_noise, double digitization_noise, double pixels, double sky_pixels, double exposure, double *out, rm_astroobs_error_detail *detail);
+  int32_t rm_astroobs_signal_to_noise_ccd_f32(float source_rate, float sky_rate, float dark_rate, float read_noise, float digitization_noise, float pixels, float sky_pixels, float exposure, float *out, rm_astroobs_error_detail *detail);
+  ```
+
+- **Inputs:**
+
+  | Name | C type | Unit | Meaning | Limits |
+  |---|---|---|---|---|
+  | `source_rate` | `double` (`float` for f32) | electrons per time unit | electrons from the source in each time unit | Zero or more. |
+  | `sky_rate` | `double` (`float` for f32) | electrons per time unit per pixel | electrons from the sky in each time unit for each pixel | Zero or more. |
+  | `dark_rate` | `double` (`float` for f32) | electrons per time unit per pixel | electrons from the dark current in each time unit for each pixel | Zero or more. |
+  | `read_noise` | `double` (`float` for f32) | rms electrons per pixel | read noise, in rms electrons for each pixel | Zero or more. |
+  | `digitization_noise` | `double` (`float` for f32) | rms electrons per pixel | noise of the digitising step, in rms electrons for each pixel | Zero or more. |
+  | `pixels` | `double` (`float` for f32) | count | the number of pixels of the source | Above 0. |
+  | `sky_pixels` | `double` (`float` for f32) | count | the number of pixels used to estimate the sky | Above 0. |
+  | `exposure` | `double` (`float` for f32) | time unit of the rates | the exposure time, in the time unit of the rates | Above 0. |
+  | `out` | `double *` (f32: `float *`) | see Result | Where the result goes. | Not null. Written only on success. |
+  | `detail` | `rm_astroobs_error_detail *` | none | Where the error detail goes. | May be null. |
+
+- **Result:** The signal-to-noise ratio. It has no unit. The function writes it to `out` and returns a status code. `out` keeps its old value on error.
+
+- **Errors:**
+
+  - `RM_ASTROOBS_INVALID_INPUT` (1): an input is not finite or is outside its range. Change the input so that it is inside its limits, then call again.
+  - `RM_ASTROOBS_NO_VALUE` (2): the noise is 0 or the result is not finite. Use inputs that give a finite result, then call again.
+  - `RM_ASTROOBS_NULL_POINTER` (3): a pointer other than `detail` is null. Pass a valid pointer.
+
+- **Example:**
+
+  ```c
+  double out;
+  int32_t code = rm_astroobs_signal_to_noise_ccd(1000.0, 50.0, 1.0, 5.0, 0.3, 25.0, 400.0, 60.0, &out, NULL);
+  printf("code %d, result %.12g\n", (int)code, out);
+  ```
+
+  ```text
+  code 0, result 159.252795866
+
+  ```
+
+- **Method:** It divides the source counts by the square root of the total variance; the sky and dark terms count with the factor pixels times (1 + pixels / sky_pixels).
+
+### `exposure_time_ccd`
+
+- **In plain words:** Tells you how long to expose to reach a signal-to-noise ratio, with the noise of the sky estimate and of the digitising step included.
+
+- **Call:**
+
+  ```c
+  int32_t rm_astroobs_exposure_time_ccd(double snr, double source_rate, double sky_rate, double dark_rate, double read_noise, double digitization_noise, double pixels, double sky_pixels, double *out, rm_astroobs_error_detail *detail);
+  int32_t rm_astroobs_exposure_time_ccd_f32(float snr, float source_rate, float sky_rate, float dark_rate, float read_noise, float digitization_noise, float pixels, float sky_pixels, float *out, rm_astroobs_error_detail *detail);
+  ```
+
+- **Inputs:**
+
+  | Name | C type | Unit | Meaning | Limits |
+  |---|---|---|---|---|
+  | `snr` | `double` (`float` for f32) | none | the signal-to-noise ratio you want | Above 0. |
+  | `source_rate` | `double` (`float` for f32) | electrons per time unit | electrons from the source in each time unit | Above 0. |
+  | `sky_rate` | `double` (`float` for f32) | electrons per time unit per pixel | electrons from the sky in each time unit for each pixel | Zero or more. |
+  | `dark_rate` | `double` (`float` for f32) | electrons per time unit per pixel | electrons from the dark current in each time unit for each pixel | Zero or more. |
+  | `read_noise` | `double` (`float` for f32) | rms electrons per pixel | read noise, in rms electrons for each pixel | Zero or more. |
+  | `digitization_noise` | `double` (`float` for f32) | rms electrons per pixel | noise of the digitising step, in rms electrons for each pixel | Zero or more. |
+  | `pixels` | `double` (`float` for f32) | count | the number of pixels of the source | Above 0. |
+  | `sky_pixels` | `double` (`float` for f32) | count | the number of pixels used to estimate the sky | Above 0. |
+  | `out` | `double *` (f32: `float *`) | see Result | Where the result goes. | Not null. Written only on success. |
+  | `detail` | `rm_astroobs_error_detail *` | none | Where the error detail goes. | May be null. |
+
+- **Result:** The exposure time, in the time unit of the rates. The function writes it to `out` and returns a status code. `out` keeps its old value on error.
+
+- **Errors:**
+
+  - `RM_ASTROOBS_INVALID_INPUT` (1): an input is not finite or is outside its range. Change the input so that it is inside its limits, then call again.
+  - `RM_ASTROOBS_NO_VALUE` (2): the result is not finite. Use inputs that give a finite result, then call again.
+  - `RM_ASTROOBS_NULL_POINTER` (3): a pointer other than `detail` is null. Pass a valid pointer.
+
+- **Example:**
+
+  ```c
+  double out;
+  int32_t code = rm_astroobs_exposure_time_ccd(10.0, 1000.0, 50.0, 1.0, 5.0, 0.3, 25.0, 400.0, &out, NULL);
+  printf("code %d, result %.12g\n", (int)code, out);
+  ```
+
+  ```text
+  code 0, result 0.401471393305
+
+  ```
+
+- **Method:** It solves the quadratic equation of the CCD equation for the exposure time.
+
+### `limiting_source_rate_ccd`
+
+- **In plain words:** Tells you the faintest source rate that gives a signal-to-noise ratio in a given exposure, with the noise of the sky estimate and of the digitising step included.
+
+- **Call:**
+
+  ```c
+  int32_t rm_astroobs_limiting_source_rate_ccd(double snr, double exposure, double sky_rate, double dark_rate, double read_noise, double digitization_noise, double pixels, double sky_pixels, double *out, rm_astroobs_error_detail *detail);
+  int32_t rm_astroobs_limiting_source_rate_ccd_f32(float snr, float exposure, float sky_rate, float dark_rate, float read_noise, float digitization_noise, float pixels, float sky_pixels, float *out, rm_astroobs_error_detail *detail);
+  ```
+
+- **Inputs:**
+
+  | Name | C type | Unit | Meaning | Limits |
+  |---|---|---|---|---|
+  | `snr` | `double` (`float` for f32) | none | the signal-to-noise ratio you want | Above 0. |
+  | `exposure` | `double` (`float` for f32) | time unit of the rates | the exposure time, in the time unit of the rates | Above 0. |
+  | `sky_rate` | `double` (`float` for f32) | electrons per time unit per pixel | electrons from the sky in each time unit for each pixel | Zero or more. |
+  | `dark_rate` | `double` (`float` for f32) | electrons per time unit per pixel | electrons from the dark current in each time unit for each pixel | Zero or more. |
+  | `read_noise` | `double` (`float` for f32) | rms electrons per pixel | read noise, in rms electrons for each pixel | Zero or more. |
+  | `digitization_noise` | `double` (`float` for f32) | rms electrons per pixel | noise of the digitising step, in rms electrons for each pixel | Zero or more. |
+  | `pixels` | `double` (`float` for f32) | count | the number of pixels of the source | Above 0. |
+  | `sky_pixels` | `double` (`float` for f32) | count | the number of pixels used to estimate the sky | Above 0. |
+  | `out` | `double *` (f32: `float *`) | see Result | Where the result goes. | Not null. Written only on success. |
+  | `detail` | `rm_astroobs_error_detail *` | none | Where the error detail goes. | May be null. |
+
+- **Result:** The source rate, in electrons for each time unit of the exposure. The function writes it to `out` and returns a status code. `out` keeps its old value on error.
+
+- **Errors:**
+
+  - `RM_ASTROOBS_INVALID_INPUT` (1): an input is not finite or is outside its range. Change the input so that it is inside its limits, then call again.
+  - `RM_ASTROOBS_NO_VALUE` (2): the result is not finite. Use inputs that give a finite result, then call again.
+  - `RM_ASTROOBS_NULL_POINTER` (3): a pointer other than `detail` is null. Pass a valid pointer.
+
+- **Example:**
+
+  ```c
+  double out;
+  int32_t code = rm_astroobs_limiting_source_rate_ccd(10.0, 60.0, 50.0, 1.0, 5.0, 0.3, 25.0, 400.0, &out, NULL);
+  printf("code %d, result %.12g\n", (int)code, out);
+  ```
+
+  ```text
+  code 0, result 48.5514591478
+
+  ```
+
+- **Method:** It solves the quadratic equation of the CCD equation for the source rate.
+
+### `magnitude_total`
+
+- **In plain words:** Tells you the magnitude of many sources seen together as one.
+
+- **Call:**
+
+  ```c
+  int32_t rm_astroobs_magnitude_total(const double *magnitudes, size_t magnitudes_len, double *out, rm_astroobs_error_detail *detail);
+  int32_t rm_astroobs_magnitude_total_f32(const float *magnitudes, size_t magnitudes_len, float *out, rm_astroobs_error_detail *detail);
+  ```
+
+- **Inputs:**
+
+  | Name | C type | Unit | Meaning | Limits |
+  |---|---|---|---|---|
+  | `magnitudes` | `const double *` and `size_t` length (`const float *` for f32) | mag | an array of magnitudes | Each value is finite. At least 1 value. |
+  | `out` | `double *` (f32: `float *`) | see Result | Where the result goes. | Not null. Written only on success. |
+  | `detail` | `rm_astroobs_error_detail *` | none | Where the error detail goes. | May be null. |
+
+- **Result:** The combined magnitude, in magnitudes. The function writes it to `out` and returns a status code. `out` keeps its old value on error.
+
+- **Errors:**
+
+  - `RM_ASTROOBS_INVALID_INPUT` (1): the array is empty or holds a value that is not finite. Change the input so that it is inside its limits, then call again.
+  - `RM_ASTROOBS_NO_VALUE` (2): the result is not finite. Use inputs that give a finite result, then call again.
+  - `RM_ASTROOBS_NULL_POINTER` (3): a pointer other than `detail` is null. Pass a valid pointer.
+
+- **Example:**
+
+  ```c
+  const double magnitudes[] = {10.0, 11.0, 12.0};
+  double out;
+  int32_t code = rm_astroobs_magnitude_total(magnitudes, 3, &out, NULL);
+  printf("code %d, result %.12g\n", (int)code, out);
+  ```
+
+  ```text
+  code 0, result 9.5195598831
+
+  ```
+
+- **Method:** It adds the fluxes, 10 to the power of minus 0.4 times each magnitude, and returns minus 2.5 times the base-10 logarithm of the sum.
+
+## Errors
+
+Each function returns a status code. A call that works returns 0. The kinds below are in the low byte of the code.
 
 Success is 0. An error is `kind + 256 * (position + 1)`, or the kind alone when
 there is no argument to identify. Position is zero-based in the C parameter list;
@@ -208,20 +2549,71 @@ A numeric detail is valid only if its bit in `set` is set:
 No present error of this library sets one of these bits; `set` and the numeric
 fields are zero. The strings belong to the caller's struct and need no cleanup.
 
-## Example
+## Number types
 
-The C99 program is [capi/examples/example.c](../capi/examples/example.c). Build it
-with the Linux commands above, replacing `prog.c` with `capi/examples/example.c`.
-The gate builds it against both libraries and compares their output with this block.
+- `double` is the `f64` form. `float` is the `f32` form, with the suffix `_f32`.
+- The `f32` form has the same checks and the same method as the `f64` form. Its result is rounded in single precision.
+- Array lengths use `size_t`. Status codes use `int32_t`.
+- `rm_astroobs_line_fit` holds two `double` fields (`slope`, `intercept`). `rm_astroobs_line_fit_f32` holds the same two fields as `float`.
 
-<!-- expected output of capi/examples/example.c -->
-```text
-airmass_spherical: 2.74777954748
-airmass_exponential: 2.73630915593
-refraction_from_apparent: 0.000160073629317
-langley_fit: slope 0.15 intercept 10
-ab_magnitude: -6.56222822304e-05
-exposure_time: 6.90733519652
-airmass_spherical_f32: 2.74778
-error: code 513 kind 1 invalid_input position 1 (radius_ratio)
+## Accuracy
+
+Each result was compared with a value that was computed with the `mpmath` package at 60 digits. Part of the results was also compared with `numpy` and `scipy` in double precision. The comparison covers 39 functions, for both number types. The C library gives the same result bits as the Rust code, so the numbers hold for C.
+
+The largest error is 10.46 times the machine epsilon of the number type, scaled by the condition of the function. The [validation report](https://github.com/ricemath/ricemath-astro-obs/blob/main/docs/validation-report.json) lists the largest error of each function.
+
+The 14 functions that the report does not list (`optical_depth_power_law`, `angstrom_exponent`, `rayleigh_optical_depth`, `zenith_distance_rate`, `parallactic_angle_rate`, `surface_brightness`, `apparent_magnitude`, `magnitude_error_from_snr`, `refraction_shell_from_apparent`, `refraction_shell_from_true`, `signal_to_noise_ccd`, `exposure_time_ccd`, `limiting_source_rate_ccd` and `magnitude_total`) have their own tests in the repository.
+
+## Release notes
+
+Newest first. Only changes that a C user can see are listed. The full list is in [CHANGELOG.md](https://github.com/ricemath/ricemath-astro-obs/blob/main/CHANGELOG.md).
+
+- **Unreleased:** No change for users yet.
+- **Rust crate `ricemath-astro-obs` 0.1.1 (2026-12-08):** No change to the C library.
+- **Rust crate `ricemath-astro-obs` 0.1.0 (2026-12-07):** First release on crates.io. The C library wraps this code. It is in this repository and in no package registry. It has the functions of this page, in `double` and `float`, status codes, and the header `capi/include/ricemath_astroobs.h`.
+
+## Prebuilt archives
+
+Prebuilt C archives are on the release page: https://github.com/ricemath/ricemath-astro-obs/releases
+
+Each archive is named `ricemath-astro-obs-capi-<version>-<target>.tar.gz`.
+On Windows, the archive is named `ricemath-astro-obs-capi-<version>-<target>.zip`.
+
+The supported targets are:
+
+- `x86_64-unknown-linux-gnu`
+- `aarch64-unknown-linux-gnu`
+- `x86_64-apple-darwin`
+- `aarch64-apple-darwin`
+- `x86_64-pc-windows-msvc`
+
+Each archive holds the C99 header in `include/`, the shared and static libraries in `lib/`, and the license files.
+
+Each release also has a file named `SHA256SUMS.txt`.
+Download it with the archives.
+Verify the archives with this command: `sha256sum -c SHA256SUMS.txt`
+
+## Help
+
+If you find a fault or have a question, open an issue: [issues page](https://github.com/ricemath/ricemath-astro-obs/issues).
+
+## Technical notes
+
+This part is for maintainers. `capi/` is a thin layer over the Rust crate. It adds no formulas and allocates nothing. `unsafe` is confined to the C boundary; the Rust core forbids it. The header is generated by `python3 -I tools/gen_capi.py`.
+
+For a firmware target, the gate builds only the `no_std` static library:
+
+```sh
+cargo rustc --offline --locked -j 2 --release -p ricemath-astro-obs-capi --lib --crate-type staticlib --no-default-features --target thumbv7em-none-eabihf -- -D warnings
 ```
+
+Install that Rust target before building. Link only one Rust static library into a firmware image. With `std`, an unwinding panic is caught and returns kind `panic`; it does not write `out`. The `no_std` build has no unwinding; its panic handler loops.
+
+The gate builds `capi/examples/example.c` against both libraries and compares its output with the block in Quick start. The gate also runs every example block of this page (`capi/tests/page_examples.rs`) and compares its output with the block after it.
+
+---
+**[justanyone.com](https://justanyone.com)** is the home page of Kevin J. Rice, who makes this library.
+
+Copyright (c) 2026 Kevin J. Rice. Licensed under the [MIT licence](https://github.com/ricemath/ricemath-astro-obs/blob/main/LICENSE-MIT) or the [Apache Licence 2.0](https://github.com/ricemath/ricemath-astro-obs/blob/main/LICENSE-APACHE), at your option.
+
+<!-- user-page -->
