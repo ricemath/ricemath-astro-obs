@@ -11,9 +11,10 @@ package body Snr_Tests is
    overriding procedure Register_Tests (T : in out Case_Type);
    generic
       type Real is digits <>;
-   procedure Check (T : in out AUnit.Test_Cases.Test_Case'Class);
-   procedure Check (T : in out AUnit.Test_Cases.Test_Case'Class) is
-      pragma Unreferenced (T);
+   package Checks is
+      procedure Check (T : in out AUnit.Test_Cases.Test_Case'Class);
+   end Checks;
+   package body Checks is
       package S is new Ricemath_Astro_Obs.Snr (Real);
       package Math is new Ada.Numerics.Generic_Elementary_Functions (Real);
       type Cells is array (1 .. 15) of Unbounded_String;
@@ -117,8 +118,10 @@ package body Snr_Tests is
             Assert (Counts (4) >= 11 and then Counts (5) >= 11 and then Counts (6) >= 11, "CCD counts");
          end if;
       end Replay;
-      R, Q, Time, Rate : Real;
-   begin
+      procedure Check (T : in out AUnit.Test_Cases.Test_Case'Class) is
+         pragma Unreferenced (T);
+         R, Q, Time, Rate : Real;
+      begin
       Replay ("fixtures/values" & (if Real'Digits = Float'Digits then "_f32" else "") & ".tsv", 82);
       Replay ("data/ccdeq" & (if Real'Digits = Float'Digits then "_f32" else "") & ".tsv", 110);
       --  Given either precision, when inverted, then Rust properties hold.
@@ -141,12 +144,14 @@ package body Snr_Tests is
             Assert (abs (Time - 300.0) <= 64.0 * E * 300.0 and then abs (Rate - 100.0) <= 64.0 * E * 100.0, "CCD inverse");
          end loop;
       end loop;
+      R := S.Signal_To_Noise (100.0, 20.0, 0.01, 5.0, 25.0, 300.0).Value;
       Assert (S.Signal_To_Noise_Ccd (100.0, 20.0, 0.01, 5.0, 0.0, 25.0, Real'Last, 300.0).Value = R, "base limit");
       Assert (S.Signal_To_Noise_Ccd (100.0, 20.0, 0.01, 5.0, -1.0, 25.0, Z / Z, 0.0).Failure.Name.all = "digitization_noise", "validation order");
       Assert (S.Signal_To_Noise_Ccd (100.0, 20.0, 0.01, 5.0, 0.0, Real'Last, 1.0, 0.0).Failure.Name.all = "exposure", "validate before arithmetic");
    end Check;
-   procedure Check32 is new Check (Float);
-   procedure Check64 is new Check (Long_Float);
+   end Checks;
+   package Checks32 is new Checks (Float);
+   package Checks64 is new Checks (Long_Float);
    overriding function Name (T : Case_Type) return AUnit.Message_String is
       pragma Unreferenced (T);
    begin
@@ -155,13 +160,17 @@ package body Snr_Tests is
    overriding procedure Register_Tests (T : in out Case_Type) is
       use AUnit.Test_Cases.Registration;
    begin
-      Register_Routine (T, Check32'Access, "SNR f32 fixtures and Rust properties");
-      Register_Routine (T, Check64'Access, "SNR f64 fixtures and Rust properties");
+      Register_Routine (T, Checks32.Check'Access, "SNR f32 fixtures and Rust properties");
+      Register_Routine (T, Checks64.Check'Access, "SNR f64 fixtures and Rust properties");
    end Register_Tests;
    function Suite return AUnit.Test_Suites.Access_Test_Suite is
       R : constant AUnit.Test_Suites.Access_Test_Suite := new AUnit.Test_Suites.Test_Suite;
    begin
-      R.Add_Test (new Case_Type);
+      declare
+         Item : constant AUnit.Test_Cases.Test_Case_Access := new Case_Type;
+      begin
+         R.Add_Test (Item);
+      end;
       return R;
    end Suite;
 end Snr_Tests;
