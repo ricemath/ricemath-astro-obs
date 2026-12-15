@@ -34,28 +34,21 @@ package body Airmass_Tests is
       end loop;
    end Split;
 
-   --  The fixture float syntax: "nan", "inf", "-inf" or a decimal number.
+   --  Fixture floats: "nan", "inf", "-inf" or a decimal number.
+   --  Zero is a run-time value: the compiler must not fold the division.
    Zero : constant Long_Float := Long_Float'Value ("0.0");
-   --  A run-time value: the compiler must not fold the division by zero.
 
-   function To_Long (S : String) return Long_Float is
-   begin
-      if S = "nan" then
-         return Zero / Zero;
-      elsif S = "inf" then
-         return 1.0 / Zero;
-      elsif S = "-inf" then
-         return -1.0 / Zero;
-      end if;
-      return Long_Float'Value (S);
-   end To_Long;
+   function To_Long (S : String) return Long_Float
+   is (if S = "nan" then Zero / Zero
+       elsif S = "inf" then 1.0 / Zero
+       elsif S = "-inf" then -1.0 / Zero
+       else Long_Float'Value (S));
 
-   --  The replay is generic: one instance for each float type.
+   --  One replay instance for each float type; it counts failed rows.
    generic
       type Real is digits <>;
       with package Air is new Ricemath_Astro_Obs.Airmass (Real);
    function Replay (File : String; Rows : out Natural) return Natural;
-   --  The count of failed rows of the airmass rows of File.
 
    function Replay (File : String; Rows : out Natural) return Natural is
       Eps      : constant Long_Float := Long_Float (Real'Epsilon);
@@ -177,18 +170,14 @@ package body Airmass_Tests is
       Radii : constant array (1 .. 5) of Long_Float :=
         [1.0e-3, 1.0, 758.0, 1.0e6, 1.0e300];
    begin
-      Assert
-        (F64.Airmass_Plane_Parallel (0.0).Value = 1.0, "f64 plane parallel");
-      Assert
-        (F32.Airmass_Plane_Parallel (0.0).Value = 1.0, "f32 plane parallel");
+      Assert (F64.Airmass_Plane_Parallel (0.0).Value = 1.0, "f64 plane");
+      Assert (F32.Airmass_Plane_Parallel (0.0).Value = 1.0, "f32 plane");
       for R of Radii loop
-         declare
-            X : constant F64.Result := F64.Airmass_Spherical (0.0, R);
-         begin
-            Assert
-              (X.Ok and then abs (X.Value - 1.0) <= 2.0 * Long_Float'Epsilon,
-               "spherical at the zenith, r =" & R'Image);
-         end;
+         Assert
+           (F64.Airmass_Spherical (0.0, R).Ok
+            and then abs (F64.Airmass_Spherical (0.0, R).Value - 1.0)
+                     <= 2.0 * Long_Float'Epsilon,
+            "spherical at the zenith, r =" & R'Image);
       end loop;
    end Test_Zenith_Gives_One;
 
