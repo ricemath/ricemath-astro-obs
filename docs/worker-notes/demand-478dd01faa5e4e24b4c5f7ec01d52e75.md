@@ -12,3 +12,4 @@ Confirmed the installed git shim corrupts binary archive output while /usr/bin/g
 The unchanged full gate continues with the archive-tool workaround; waiting for its remaining checks and final exit status.
 The unchanged full gate continues with the archive-tool workaround; waiting for its remaining checks and final exit status.
 The unchanged full gate continues with the archive-tool workaround; waiting for its remaining checks and final exit status.
+The unchanged full gate continues with the archive-tool workaround; waiting for its remaining checks and final exit status.
