@@ -19,10 +19,7 @@ package body Fixture_Replay is
    is
       P : constant Parsed := Number (Cell (Row, Table, Name));
    begin
-      if not P.Ok then
-         raise Constraint_Error with "bad numeric field " & Name;
-      end if;
-      return P.Value;
+      return (if P.Ok then P.Value else raise Constraint_Error);
    end Numeric;
    procedure Check
      (Row : Field_Vectors.Vector; Table : Fixture_Reader.Table;
@@ -33,16 +30,11 @@ package body Fixture_Replay is
       Into.Rows := Into.Rows + 1;
       if Expected /= "-" then
          Into.Error_Rows := Into.Error_Rows + 1;
-         if Expected'Length > 13
-           and then Expected (1 .. 13) = "InvalidInput:"
+         if Expected /= (case Got.Fault.Kind is
+           when None => "-", when No_Value => "NoValue",
+           when Invalid_Input => "InvalidInput:" &
+             (if Got.Fault.Name = null then "" else Got.Fault.Name.all))
          then
-            if Got.Fault.Kind /= Invalid_Input
-              or else Got.Fault.Name = null
-              or else Got.Fault.Name.all /= Expected (14 .. Expected'Last)
-            then
-               Fail (Into, "expected " & Expected);
-            end if;
-         elsif Expected /= "NoValue" or else Got.Fault.Kind /= No_Value then
             Fail (Into, "expected " & Expected);
          end if;
          return;

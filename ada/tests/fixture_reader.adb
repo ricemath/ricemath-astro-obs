@@ -63,30 +63,18 @@ package body Fixture_Reader is
          return (Ok => False, Line => 1,
                  Message => To_Unbounded_String ("cannot open " & Path));
    end Read;
-   function Column (T : Table; Name : String) return Natural is
-   begin
-      for I in 1 .. Natural (T.Columns.Length) loop
-         if To_String (T.Columns (I)) = Name then
-            return I;
-         end if;
-      end loop;
-      return 0;
-   end Column;
+   function Column (T : Table; Name : String) return Natural
+   is (T.Columns.Find_Index (To_Unbounded_String (Name)));
    function Number (Field : String) return Parsed is
    begin
-      if Field = "" or else Field = "-" then
-         return (False, 0.0);
-      elsif Field = "NaN" or else Field = "nan" then
-         return (True, Nan);
-      elsif Field = "inf" or else Field = "+inf" then
-         return (True, Inf);
-      elsif Field = "-inf" then
-         return (True, -Inf);
-      end if;
-      return (True, Long_Float'Value (Field));
+      return (case Field is
+        when "" | "-" => (False, 0.0),
+        when "NaN" | "nan" => (True, Nan),
+        when "inf" | "+inf" => (True, Inf),
+        when "-inf" => (True, -Inf),
+        when others => (True, Long_Float'Value (Field)));
    exception
-      when Constraint_Error =>
-         return (False, 0.0);
+      when Constraint_Error => return (False, 0.0);
    end Number;
    function Same_Bits (A, B : Long_Float) return Boolean
    is ((A /= A and then B /= B) or else To_Bits (A) = To_Bits (B));
