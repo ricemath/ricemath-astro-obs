@@ -1,6 +1,4 @@
-with AUnit.Test_Suites;
-
+with AUnit.Test_Cases;
 package Magnitude_Tests is
-   function Suite return AUnit.Test_Suites.Access_Test_Suite;
-   --  Given the magnitude fixtures, replay all rows in Float and Long_Float.
+   procedure Run (T : in out AUnit.Test_Cases.Test_Case'Class);
 end Magnitude_Tests;

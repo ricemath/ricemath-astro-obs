@@ -5,6 +5,10 @@ with AUnit.Assertions;
 with AUnit.Test_Cases;
 with Ricemath_Astro_Obs.Flux_Density;
 with Ricemath_Astro_Obs.Horizon;
+with Ricemath_Astro_Obs.Magnitude;
+with Magnitude_Tests;
+with Ada.Unchecked_Conversion;
+with Interfaces;
 
 package body Flux_Horizon_Tests is
    use AUnit.Assertions;
@@ -15,6 +19,11 @@ package body Flux_Horizon_Tests is
    package Flux64 is new Ricemath_Astro_Obs.Flux_Density (Long_Float);
    package Hor32 is new Ricemath_Astro_Obs.Horizon (Float);
    package Hor64 is new Ricemath_Astro_Obs.Horizon (Long_Float);
+
+   package Mag32 is new Ricemath_Astro_Obs.Magnitude (Float);
+   package Mag64 is new Ricemath_Astro_Obs.Magnitude (Long_Float);
+   function Bits is new Ada.Unchecked_Conversion (Long_Float, Interfaces.Unsigned_64);
+   use type Interfaces.Unsigned_64;
 
    type Case_Type is new AUnit.Test_Cases.Test_Case with null record;
 
@@ -58,14 +67,20 @@ package body Flux_Horizon_Tests is
       end case;
    end record;
 
-   Names : constant array (1 .. 11) of access constant String :=
+   Names : constant array (1 .. 23) of access constant String :=
      [new String'("ab_magnitude"), new String'("flux_density_from_ab"),
       new String'("st_magnitude"), new String'("flux_density_from_st"),
       new String'("flux_nu_from_lambda"), new String'("flux_lambda_from_nu"),
       new String'("zenith_distance"), new String'("parallactic_angle"),
       new String'("hour_angle_at_zenith_distance"),
       new String'("zenith_distance_rate"),
-      new String'("parallactic_angle_rate")];
+      new String'("parallactic_angle_rate"),
+      new String'("magnitude_from_flux_ratio"), new String'("flux_ratio_from_magnitude"),
+      new String'("magnitude_sum"), new String'("distance_modulus"),
+      new String'("distance_from_modulus"), new String'("absolute_magnitude"),
+      new String'("magnitude_per_pixel"), new String'("count_rate"),
+      new String'("magnitude_total"), new String'("surface_brightness"),
+      new String'("apparent_magnitude"), new String'("magnitude_error_from_snr")];
 
    type Count_Pair is record
       Rows   : Natural := 0;
@@ -77,6 +92,7 @@ package body Flux_Horizon_Tests is
       type Real is digits <>;
       with package Flux is new Ricemath_Astro_Obs.Flux_Density (Real);
       with package Hor is new Ricemath_Astro_Obs.Horizon (Real);
+      with package Mag is new Ricemath_Astro_Obs.Magnitude (Real);
    function Replay
      (File : String; Tally : in out Counts) return Natural;
 
@@ -119,8 +135,40 @@ package body Flux_Horizon_Tests is
       is (if R.Ok then (True, Long_Float (R.Value))
           else (False, 0.0, R.Failure));
 
+      function Magnitude_Row return Outcome is
+         A : Mag.Real_Array (1 .. 8);
+         N : Natural := 0;
+         R : Mag.Result;
+      begin
+         for I in A'Range loop
+            declare
+               Key : constant String := "a" & Character'Val (Character'Pos ('0') + I);
+            begin
+               if Cell (Key) /= "-" then
+                  N := N + 1;
+                  A (N) := Arg (Key);
+               end if;
+            end;
+         end loop;
+         case Index is
+            when 12 => R := Mag.Magnitude_From_Flux_Ratio (A (1));
+            when 13 => R := Mag.Flux_Ratio_From_Magnitude (A (1));
+            when 14 => R := Mag.Magnitude_Sum (A (1), A (2));
+            when 15 => R := Mag.Distance_Modulus (A (1));
+            when 16 => R := Mag.Distance_From_Modulus (A (1));
+            when 17 => R := Mag.Absolute_Magnitude (A (1), A (2));
+            when 18 => R := Mag.Magnitude_Per_Pixel (A (1), A (2));
+            when 19 => R := Mag.Count_Rate (A (1), A (2));
+            when 20 => R := Mag.Magnitude_Total (A (1 .. N));
+            when 21 => R := Mag.Surface_Brightness (A (1), A (2));
+            when 22 => R := Mag.Apparent_Magnitude (A (1), A (2));
+            when others => R := Mag.Magnitude_Error_From_Snr (A (1));
+         end case;
+         return (if R.Ok then (True, Long_Float (R.Value)) else (False, 0.0, R.Failure));
+      end Magnitude_Row;
+
       function Run_Row return Outcome is
-         A1 : constant Real := Arg ("a1");
+         A1 : constant Real := (if Index <= 11 then Arg ("a1") else 0.0);
       begin
          case Index is
             when 1 => return Flux_Out (Flux.AB_Magnitude (A1));
@@ -144,9 +192,10 @@ package body Flux_Horizon_Tests is
             when 10 =>
                return Hor_Out
                  (Hor.Zenith_Distance_Rate (A1, Arg ("a2"), Arg ("a3")));
-            when others =>
+            when 11 =>
                return Hor_Out
                  (Hor.Parallactic_Angle_Rate (A1, Arg ("a2"), Arg ("a3")));
+            when others => return Magnitude_Row;
          end case;
       end Run_Row;
 
@@ -178,7 +227,8 @@ package body Flux_Horizon_Tests is
          if not R.Ok then
             Fail (Names (Index).all & ": unexpected error "
                   & Message (R.Failure));
-         elsif not (abs (R.Value - O) <= Bound) then
+         elsif (To_Long (Cell ("scale")) = 0.0 and then Bits (R.Value) /= Bits (O))
+           or else not (abs (R.Value - O) <= Bound) then
             Fail (Names (Index).all & ": route O: got" & R.Value'Image);
          elsif Cell ("x") /= "-"
            and then not (abs (R.Value - To_Long (Cell ("x")))
@@ -233,8 +283,8 @@ package body Flux_Horizon_Tests is
        then "../tests/data/" & Name
        else "tests/data/" & Name);
 
-   function Replay_32 is new Replay (Float, Flux32, Hor32);
-   function Replay_64 is new Replay (Long_Float, Flux64, Hor64);
+   function Replay_32 is new Replay (Float, Flux32, Hor32, Mag32);
+   function Replay_64 is new Replay (Long_Float, Flux64, Hor64, Mag64);
 
    --  The row counts of the Rust replay tests: (rows, error rows).
    function Main_Counts_Ok (T : Counts) return Boolean
@@ -253,11 +303,17 @@ package body Flux_Horizon_Tests is
       T64, T32 : Counts;
       B64      : constant Natural :=
         Replay_64 (Fixture ("values.tsv"), T64)
-        + Replay_64 (Data ("horizonrate.tsv"), T64);
+        + Replay_64 (Data ("horizonrate.tsv"), T64)
+        + Replay_64 (Data ("magsum.tsv"), T64);
       B32      : constant Natural :=
         Replay_32 (Fixture ("values_f32.tsv"), T32)
-        + Replay_32 (Data ("horizonrate_f32.tsv"), T32);
+        + Replay_32 (Data ("horizonrate_f32.tsv"), T32)
+        + Replay_32 (Data ("magsum_f32.tsv"), T32);
    begin
+      Assert (T64 (12 .. 23) = Counts'[(14, 4), (16, 4), (17, 6), (13, 4), (13, 4),
+              (13, 7), (12, 7), (13, 6), (11, 5), (14, 8), (14, 8), (11, 5)], "magnitude f64 counts");
+      Assert (T32 (12 .. 23) = Counts'[(14, 5), (14, 5), (17, 6), (13, 4), (13, 5),
+              (13, 7), (12, 7), (13, 7), (11, 5), (14, 8), (14, 8), (11, 5)], "magnitude f32 counts");
       Assert (Main_Counts_Ok (T64), "f64 row counts differ from Rust");
       Assert (Main_Counts_Ok (T32), "f32 row counts differ from Rust");
       Assert (Rate_Counts_Ok (T64), "f64 rate row counts");
@@ -436,6 +492,7 @@ package body Flux_Horizon_Tests is
       use AUnit.Test_Cases.Registration;
    begin
       Register_Routine (T, Test_Replay'Access, "Replay f64 and f32 rows");
+      Register_Routine (T, Magnitude_Tests.Run'Access, "Magnitude properties and errors");
       Register_Routine (T, Test_Flux'Access, "Flux density properties");
       Register_Routine (T, Test_Flux_Errors'Access, "Flux density errors");
       Register_Routine (T, Test_Horizon'Access, "Horizon inverse and errors");
