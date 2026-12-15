@@ -265,8 +265,9 @@ package body Magnitude_Tests is
    function Suite return AUnit.Test_Suites.Access_Test_Suite is
       Result : constant AUnit.Test_Suites.Access_Test_Suite :=
         new AUnit.Test_Suites.Test_Suite;
+      Item : constant AUnit.Test_Cases.Test_Case_Access := new Case_Type;
    begin
-      Result.Add_Test (new Case_Type);
+      Result.Add_Test (Item);
       return Result;
    end Suite;
 end Magnitude_Tests;
