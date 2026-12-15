@@ -20,7 +20,7 @@ _L = [
     ("R (under construction)", U + "r"),
     ("Perl", B + "docs/perl.md"),
     ("Java (under construction)", U + "java"),
-    ("Ada (under construction)", U + "ada"),
+    ("Ada", B + "docs/ada.md"),
     ("Kotlin (under construction)", U + "kotlin"),
     ("Fortran (under construction)", U + "fortran"),
     ("MATLAB and Octave", B + "docs/matlab.md"),
