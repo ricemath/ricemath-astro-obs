@@ -104,6 +104,10 @@ error: invalid input zenith: must be finite, at least 0 and less than pi/2
 
 ## Functions
 
+The Ada package has no refraction functions yet.
+
+Not in this language: differential_refraction, refraction_from_apparent, refraction_from_true, refraction_tan_series
+
 ### `Airmass_Plane_Parallel`
 
 **In plain words:** Tells you how much air a star's light crosses when you treat the air as a flat sheet. Use it for stars that are not near the horizon.
