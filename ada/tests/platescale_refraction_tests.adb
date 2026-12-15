@@ -225,8 +225,9 @@ package body Platescale_Refraction_Tests is
       type Real is digits <>;
       with package Plate is new Ricemath_Astro_Obs.Platescale (Real);
       with package Ref is new Ricemath_Astro_Obs.Refraction (Real);
-   procedure Properties;
-   procedure Properties is
+   procedure Properties (T : in out AUnit.Test_Cases.Test_Case'Class);
+   procedure Properties (T : in out AUnit.Test_Cases.Test_Case'Class) is
+      pragma Unreferenced (T);
       use Ref;
       type Reals is array (Positive range <>) of Real;
       E : constant Real := Real'Epsilon;
@@ -288,12 +289,6 @@ package body Platescale_Refraction_Tests is
    end Properties;
    procedure Props32 is new Properties (Float, Plate32, Ref32);
    procedure Props64 is new Properties (Long_Float, Plate64, Ref64);
-   procedure Test_Properties (T : in out AUnit.Test_Cases.Test_Case'Class) is
-      pragma Unreferenced (T);
-   begin
-      Props32;
-      Props64;
-   end Test_Properties;
    overriding function Name (T : Case_Type) return AUnit.Message_String is
       pragma Unreferenced (T);
    begin
@@ -303,7 +298,8 @@ package body Platescale_Refraction_Tests is
    overriding procedure Register_Tests (T : in out Case_Type) is
       use AUnit.Test_Cases.Registration;
    begin
-      Register_Routine (T, Test_Properties'Access, "Rust properties f32/f64");
+      Register_Routine (T, Props32'Access, "Rust properties f32");
+      Register_Routine (T, Props64'Access, "Rust properties f64");
       Register_Routine (T, Test_Replay'Access, "Replay f64 and f32 rows");
       Register_Routine (T, Test_Platescale'Access, "Platescale values");
    end Register_Tests;
