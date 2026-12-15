@@ -13,7 +13,6 @@ package Ricemath_Astro_Obs.Airmass
   with SPARK_Mode => Off
 is
    --  SPARK_Mode is Off: the units use float arithmetic and math functions.
-
    type Result (Ok : Boolean := True) is record
       case Ok is
          when True =>
@@ -23,6 +22,7 @@ is
             Failure : Error;
       end case;
    end record;
+   --  The value of a call, or its error.
 
    function Airmass_Plane_Parallel (Zenith : Real) return Result;
    --  The airmass sec z of a plane-parallel atmosphere.
