@@ -10,10 +10,10 @@
 generic
    type Real is digits <>;
 package Ricemath_Astro_Obs.Airmass
-  with
-    SPARK_Mode => Off
-    --  The units use float arithmetic and float math functions.
+  with SPARK_Mode => Off
 is
+   --  SPARK_Mode is Off: the units use float arithmetic and math functions.
+
    type Result (Ok : Boolean := True) is record
       case Ok is
          when True =>
