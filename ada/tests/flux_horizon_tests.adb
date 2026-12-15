@@ -7,6 +7,7 @@ with AUnit.Test_Cases;
 with Ricemath_Astro_Obs.Flux_Density;
 with Ricemath_Astro_Obs.Horizon;
 with Ricemath_Astro_Obs.Magnitude;
+with Ricemath_Astro_Obs.Platescale;
 with Ada.Unchecked_Conversion;
 with Interfaces;
 
@@ -22,6 +23,8 @@ package body Flux_Horizon_Tests is
 
    package Mag32 is new Ricemath_Astro_Obs.Magnitude (Float);
    package Mag64 is new Ricemath_Astro_Obs.Magnitude (Long_Float);
+   package Plate32 is new Ricemath_Astro_Obs.Platescale (Float);
+   package Plate64 is new Ricemath_Astro_Obs.Platescale (Long_Float);
    function Bits is new Ada.Unchecked_Conversion (Long_Float, Interfaces.Unsigned_64);
    use type Interfaces.Unsigned_64;
 
@@ -67,7 +70,7 @@ package body Flux_Horizon_Tests is
       end case;
    end record;
 
-   Names : constant array (1 .. 23) of access constant String :=
+   Names : constant array (1 .. 29) of access constant String :=
      [new String'("ab_magnitude"), new String'("flux_density_from_ab"),
       new String'("st_magnitude"), new String'("flux_density_from_st"),
       new String'("flux_nu_from_lambda"), new String'("flux_lambda_from_nu"),
@@ -80,7 +83,13 @@ package body Flux_Horizon_Tests is
       new String'("distance_from_modulus"), new String'("absolute_magnitude"),
       new String'("magnitude_per_pixel"), new String'("count_rate"),
       new String'("magnitude_total"), new String'("surface_brightness"),
-      new String'("apparent_magnitude"), new String'("magnitude_error_from_snr")];
+      new String'("apparent_magnitude"), new String'("magnitude_error_from_snr"),
+      new String'("plate_scale"),
+      new String'("angular_size"),
+      new String'("size_from_angle"),
+      new String'("focal_plane_angle"),
+      new String'("focal_plane_offset"),
+      new String'("diffraction_limit")];
 
    type Count_Pair is record
       Rows   : Natural := 0;
@@ -93,6 +102,7 @@ package body Flux_Horizon_Tests is
       with package Flux is new Ricemath_Astro_Obs.Flux_Density (Real);
       with package Hor is new Ricemath_Astro_Obs.Horizon (Real);
       with package Mag is new Ricemath_Astro_Obs.Magnitude (Real);
+      with package Plate is new Ricemath_Astro_Obs.Platescale (Real);
    function Replay
      (File : String; Tally : in out Counts) return Natural;
 
@@ -167,6 +177,22 @@ package body Flux_Horizon_Tests is
          return (if R.Ok then (True, Long_Float (R.Value)) else (False, 0.0, R.Failure));
       end Magnitude_Row;
 
+      function Optics_Row return Outcome is
+         A : constant Real := Arg ("a1");
+         B : constant Real := (if Cell ("a2") = "-" then 0.0 else Arg ("a2"));
+         P : Plate.Result;
+      begin
+         case Index is
+            when 24 => P := Plate.Plate_Scale (A);
+            when 25 => P := Plate.Angular_Size (A, B);
+            when 26 => P := Plate.Size_From_Angle (A, B);
+            when 27 => P := Plate.Focal_Plane_Angle (A, B);
+            when 28 => P := Plate.Focal_Plane_Offset (A, B);
+            when others => P := Plate.Diffraction_Limit (A, B);
+         end case;
+         return (if P.Ok then (True, Long_Float (P.Value)) else (False, 0.0, P.Failure));
+      end Optics_Row;
+
       function Run_Row return Outcome is
          A1 : constant Real := (if Index <= 11 then Arg ("a1") else 0.0);
       begin
@@ -195,7 +221,8 @@ package body Flux_Horizon_Tests is
             when 11 =>
                return Hor_Out
                  (Hor.Parallactic_Angle_Rate (A1, Arg ("a2"), Arg ("a3")));
-            when others => return Magnitude_Row;
+            when 12 .. 23 => return Magnitude_Row;
+            when others => return Optics_Row;
          end case;
       end Run_Row;
 
@@ -283,8 +310,8 @@ package body Flux_Horizon_Tests is
        then "../tests/data/" & Name
        else "tests/data/" & Name);
 
-   function Replay_32 is new Replay (Float, Flux32, Hor32, Mag32);
-   function Replay_64 is new Replay (Long_Float, Flux64, Hor64, Mag64);
+   function Replay_32 is new Replay (Float, Flux32, Hor32, Mag32, Plate32);
+   function Replay_64 is new Replay (Long_Float, Flux64, Hor64, Mag64, Plate64);
 
    --  The row counts of the Rust replay tests: (rows, error rows).
    function Main_Counts_Ok (T : Counts) return Boolean
@@ -411,6 +438,8 @@ package body Flux_Horizon_Tests is
       Assert (Main_Counts_Ok (T32), "f32 row counts differ from Rust");
       Assert (Rate_Counts_Ok (T64), "f64 rate row counts");
       Assert (Rate_Counts_Ok (T32), "f32 rate row counts");
+      Assert (T64 (24 .. 29) = Counts'[(8, 4), (22, 7), (21, 7), (17, 7), (21, 7), (20, 10)], "platescale f64 counts");
+      Assert (T32 (24 .. 29) = Counts'[(8, 4), (22, 7), (21, 7), (17, 7), (21, 7), (20, 10)], "platescale f32 counts");
       Assert (B64 = 0, "failed f64 rows:" & B64'Image);
       Assert (B32 = 0, "failed f32 rows:" & B32'Image);
       Props32.Run;
