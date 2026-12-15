@@ -1,7 +1,6 @@
---  Magnitudes: c = (2/5) ln 10; g = 5/2. Checks follow argument order.
---  No_Value: nonfinite result. Invalid_Input: nonfinite input, or
---  nonpositive ratio/distance_pc/pixel_area/snr, or empty magnitudes.
---  Error names are lower-case arguments. These rules apply below.
+--  c=(2/5) ln 10; g=5/2. Invalid_Input: nonfinite arguments (in order),
+--  ratio/distance_pc/pixel_area/snr <= 0, or empty magnitudes.
+--  Error names are lower-case arguments. No_Value: nonfinite result.
 
 generic
    type Real is digits <>;
