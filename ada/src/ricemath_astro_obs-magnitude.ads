@@ -22,7 +22,7 @@ package Ricemath_Astro_Obs.Magnitude with SPARK_Mode => Off is
    --  -2.5 log10(ratio), in magnitudes. Unitless ratio; errors as above.
    function Flux_Ratio_From_Magnitude
      (Magnitude_Difference : Real) return Result;
-   --  exp(-c dm), unitless. errors as above.
+   --  exp(-c dm), dm in mag, ratio unitless; errors as above.
    function Magnitude_Sum
      (Magnitude_1 : Real; Magnitude_2 : Real) return Result;
    --  min(m1,m2) - g log10(e) ln(1+exp(-c |m1-m2|)), in magnitudes.
