@@ -69,18 +69,17 @@ is
        else Fail (Name, Reason));
 
    function Check_Sky (H, D, P : Real) return Result is
-      R : Result := (if Is_Finite (H) then (Ok => True, Value => 0.0)
-                     else Fail (Hour_Name'Access, Finite_Text'Access));
+      Dec : constant Result :=
+        In_Range (Dec_Name'Access, D, -Half_Pi, Half_Pi, Like_Text'Access);
+      Lat : constant Result :=
+        In_Range (Lat_Name'Access, P, -Half_Pi, Half_Pi, Like_Text'Access);
    begin
-      if R.Ok then
-         R := In_Range (Dec_Name'Access, D, -Half_Pi, Half_Pi,
-                        Like_Text'Access);
+      if not Is_Finite (H) then
+         return Fail (Hour_Name'Access, Finite_Text'Access);
+      elsif not Dec.Ok then
+         return Dec;
       end if;
-      if R.Ok then
-         R := In_Range (Lat_Name'Access, P, -Half_Pi, Half_Pi,
-                        Like_Text'Access);
-      end if;
-      return R;
+      return Lat;
    end Check_Sky;
 
    function Zenith_Distance
@@ -126,11 +125,12 @@ is
       Zen                   : constant Result :=
         In_Range (Zen_Name'Access, Zenith, 0.0, Pi, Zenith_Text'Access);
       Dec                   : constant Result :=
-        In_Range (Dec_Name'Access, Declination, -Half_Pi, Half_Pi,
-                  Like_Text'Access);
+        In_Range
+          (Dec_Name'Access, Declination, -Half_Pi, Half_Pi,
+           Like_Text'Access);
       Lat                   : constant Result :=
-        In_Range (Lat_Name'Access, Latitude, -Half_Pi, Half_Pi,
-                  Like_Text'Access);
+        In_Range
+          (Lat_Name'Access, Latitude, -Half_Pi, Half_Pi, Like_Text'Access);
       D, Denominator, Hav_H : Real;
    begin
       if not Zen.Ok then
