@@ -206,7 +206,8 @@ package body Airmass_Tests is
    procedure Test_Horizon (T : in out AUnit.Test_Cases.Test_Case'Class) is
       pragma Unreferenced (T);
       Half32 : constant Float := Float (1.5707963267948966);
-      Half64 : constant Long_Float := Long_Float'Value ("1.5707963267948966");
+      Half64 : constant Long_Float :=
+        Long_Float'Value ("1.5707963267948966");
       X      : constant F32.Result := F32.Airmass_Spherical (Half32, 1.0e30);
       H      : constant F64.Result := F64.Airmass_Spherical (Half64, 4.0);
    begin
