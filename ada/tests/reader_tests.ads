@@ -1,5 +1,4 @@
 with AUnit.Test_Suites;
-
 package Reader_Tests
   with SPARK_Mode => Off
   --  The tests compare floating-point results.

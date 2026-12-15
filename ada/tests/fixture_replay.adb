@@ -1,27 +1,18 @@
 with Ada.Strings.Fixed;
-
 package body Fixture_Replay is
    use Ada.Strings.Unbounded;
    use Fixture_Reader;
    use Ricemath_Astro_Obs;
-
    Eps : constant Long_Float := Long_Float (Real'Model_Epsilon);
-
    procedure Fail (Into : in out Report; Message : String) is
    begin
       Into.Failures := Into.Failures + 1;
       Into.Message := To_Unbounded_String (Message);
    end Fail;
-
    function Cell
      (Row : Field_Vectors.Vector; Table : Fixture_Reader.Table;
       Name : String) return String
-   is
-      Index : constant Natural := Column (Table, Name);
-   begin
-      return To_String (Row.Element (Index));
-   end Cell;
-
+   is (To_String (Row.Element (Column (Table, Name))));
    function Numeric
      (Row : Field_Vectors.Vector; Table : Fixture_Reader.Table;
       Name : String) return Long_Float
@@ -33,7 +24,6 @@ package body Fixture_Replay is
       end if;
       return P.Value;
    end Numeric;
-
    procedure Check
      (Row : Field_Vectors.Vector; Table : Fixture_Reader.Table;
       Got : Outcome; Into : in out Report)
@@ -63,7 +53,6 @@ package body Fixture_Replay is
       declare
          O : constant Long_Float := Numeric (Row, Table, "o");
          Unit : constant Long_Float := Eps * Numeric (Row, Table, "scale");
-         Bound : constant Long_Float := Numeric (Row, Table, "k") * Unit;
          Y : constant Long_Float := Long_Float (Got.Value);
          Err : constant Long_Float := abs (Y - O);
          X_Text : constant String := Cell (Row, Table, "x");
@@ -71,7 +60,8 @@ package body Fixture_Replay is
          if Unit > 0.0 then
             Into.Worst := Long_Float'Max (Into.Worst, Err / Unit);
          end if;
-         if Err /= Err or else Err > Bound then
+         if not Within (Y, O, Numeric (Row, Table, "scale"), Eps,
+                        Numeric (Row, Table, "k")) then
             Fail (Into, "route O");
          end if;
          if X_Text /= "-" then
@@ -80,7 +70,7 @@ package body Fixture_Replay is
                X : constant Long_Float := Numeric (Row, Table, "x");
                Dx : constant Long_Float := abs (Y - X);
             begin
-               if Dx /= Dx or else Dx > Bound + abs (X - O) then
+               if Dx /= Dx or else Dx > Numeric (Row, Table, "k") * Unit + abs (X - O) then
                   Fail (Into, "route X");
                end if;
             end;
@@ -90,7 +80,6 @@ package body Fixture_Replay is
       when Constraint_Error =>
          Fail (Into, "missing column or bad numeric field");
    end Check;
-
    function Invoke
      (Row : Field_Vectors.Vector; Table : Fixture_Reader.Table;
       Evaluate : Evaluator) return Outcome
@@ -120,7 +109,6 @@ package body Fixture_Replay is
         (Variant (Variant'First .. Slash - 1),
          Variant (Slash + 1 .. Variant'Last), Args (1 .. Count));
    end Invoke;
-
    function Replay
      (Table : Fixture_Reader.Table; Name : String; Evaluate : Evaluator)
       return Report

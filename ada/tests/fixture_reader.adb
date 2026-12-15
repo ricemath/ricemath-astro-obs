@@ -2,19 +2,15 @@ with Ada.Containers;
 with Ada.Text_IO;
 with Ada.Unchecked_Conversion;
 with Interfaces;
-
 package body Fixture_Reader is
    use type Interfaces.Unsigned_64;
    use type Ada.Containers.Count_Type;
-
    function To_Bits is new Ada.Unchecked_Conversion
      (Long_Float, Interfaces.Unsigned_64);
    function From_Bits is new Ada.Unchecked_Conversion
      (Interfaces.Unsigned_64, Long_Float);
-
    Nan : constant Long_Float := From_Bits (16#7FF8_0000_0000_0000#);
    Inf : constant Long_Float := From_Bits (16#7FF0_0000_0000_0000#);
-
    procedure Split (Line : String; Into : in out Field_Vectors.Vector) is
       Start : Positive := Line'First;
    begin
@@ -26,7 +22,6 @@ package body Fixture_Reader is
       end loop;
       Into.Append (To_Unbounded_String (Line (Start .. Line'Last)));
    end Split;
-
    function Read (Path : String) return Read_Result is
       File    : Ada.Text_IO.File_Type;
       Result  : Read_Result := (Ok => True, Data => <>);
@@ -68,7 +63,6 @@ package body Fixture_Reader is
          return (Ok => False, Line => 1,
                  Message => To_Unbounded_String ("cannot open " & Path));
    end Read;
-
    function Column (T : Table; Name : String) return Natural is
    begin
       for I in 1 .. Natural (T.Columns.Length) loop
@@ -78,7 +72,6 @@ package body Fixture_Reader is
       end loop;
       return 0;
    end Column;
-
    function Number (Field : String) return Parsed is
    begin
       if Field = "" or else Field = "-" then
@@ -95,10 +88,8 @@ package body Fixture_Reader is
       when Constraint_Error =>
          return (False, 0.0);
    end Number;
-
    function Same_Bits (A, B : Long_Float) return Boolean
    is ((A /= A and then B /= B) or else To_Bits (A) = To_Bits (B));
-
    function Within (Y, O, Scale, Eps, K : Long_Float) return Boolean
    is (abs (Y - O) <= K * (Eps * Scale));
 end Fixture_Reader;
