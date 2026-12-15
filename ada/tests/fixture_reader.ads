@@ -26,6 +26,5 @@ package Fixture_Reader with SPARK_Mode => Off is
       Value : Long_Float;
    end record;
    function Number (Field : String) return Parsed;
-   function Same_Bits (A, B : Long_Float) return Boolean;
    function Within (Y, O, Scale, Eps, K : Long_Float) return Boolean;
 end Fixture_Reader;

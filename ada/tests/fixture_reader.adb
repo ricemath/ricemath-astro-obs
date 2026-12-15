@@ -3,10 +3,7 @@ with Ada.Text_IO;
 with Ada.Unchecked_Conversion;
 with Interfaces;
 package body Fixture_Reader is
-   use type Interfaces.Unsigned_64;
    use type Ada.Containers.Count_Type;
-   function To_Bits is new Ada.Unchecked_Conversion
-     (Long_Float, Interfaces.Unsigned_64);
    function From_Bits is new Ada.Unchecked_Conversion
      (Interfaces.Unsigned_64, Long_Float);
    Nan : constant Long_Float := From_Bits (16#7FF8_0000_0000_0000#);
@@ -75,8 +72,6 @@ package body Fixture_Reader is
    exception
       when Constraint_Error => return (False, 0.0);
    end Number;
-   function Same_Bits (A, B : Long_Float) return Boolean
-   is ((A /= A and then B /= B) or else To_Bits (A) = To_Bits (B));
    function Within (Y, O, Scale, Eps, K : Long_Float) return Boolean
    is (abs (Y - O) <= K * (Eps * Scale));
 end Fixture_Reader;
