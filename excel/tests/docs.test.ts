@@ -5,6 +5,7 @@ import path from "node:path";
 import { test } from "node:test";
 
 import { example } from "../examples/example.ts";
+import { CALLS, functionExamples } from "../examples/function_examples.ts";
 
 const root = path.resolve(import.meta.dirname, "../..");
 const read = (file: string): string => readFileSync(path.join(root, file), "utf8");
@@ -75,42 +76,84 @@ await test("Given the example source, when read, then the ts block is identical"
   assert.equal(block(read("docs/excel.md"), "ts").text, read("excel/examples/example.ts"));
 });
 
-await test("Given metadata, when the document is read, then every id and argument is listed", (): void => {
+await test("Given metadata, when the document is read, then every function has a full section", (): void => {
   const document = read("docs/excel.md");
   const data = JSON.parse(read("excel/generated/functions.json")) as {
     functions: { id: string; parameters: { name: string; description: string }[] }[];
   };
   for (const fn of data.functions) {
-    const row = document
-      .split("\n")
-      .find((line: string): boolean => line.startsWith(`| \x60ASTROOBS.${fn.id}\x60 |`));
-    assert.ok(row, `missing function table row: ${fn.id}`);
-    assert.ok(row.includes(`\x60${fn.id.toLowerCase()}\x60`), `${fn.id}: Rust function`);
+    assert.ok(
+      document.includes(`| [\x60ASTROOBS.${fn.id}\x60](#${fn.id.toLowerCase()}) |`),
+      `missing index row: ${fn.id}`,
+    );
+    const start = document.indexOf(`\n### \x60${fn.id}\x60\n`);
+    assert.ok(start >= 0, `missing section: ${fn.id}`);
+    const next = document.indexOf("\n### ", start + 5);
+    const section = document.slice(start, next < 0 ? undefined : next);
+    for (const label of [
+      "In plain words",
+      "Call",
+      "Inputs",
+      "Result",
+      "Errors",
+      "Example",
+      "Method",
+    ]) {
+      assert.ok(section.includes(`- **${label}:**`), `${fn.id}: ${label}`);
+    }
+    assert.ok(section.includes(`\x60=ASTROOBS.${fn.id}(`), `${fn.id}: call`);
     for (const param of fn.parameters) {
-      assert.ok(
-        row.includes(`\x60${param.name}\x60: ${param.description}`),
-        `${fn.id}: ${param.name}`,
-      );
+      assert.ok(section.includes(`| \x60${param.name}\x60 |`), `${fn.id}: ${param.name}`);
     }
   }
 });
 
-await test("Given the document, when read, then all user sections and owner steps exist", (): void => {
+await test("Given the document, when each function example runs, then it matches the page", async (): Promise<void> => {
+  const document = read("docs/excel.md");
+  const module = process.env.RICEMATH_ASTRO_OBS_WASM;
+  assert.ok(module, "RICEMATH_ASTRO_OBS_WASM must name the wasm module");
+  const lines = await functionExamples(module);
+  assert.equal(lines.size, CALLS.length);
+  for (const [id, line] of lines) {
+    const start = document.indexOf(`\n### \x60${id}\x60\n`);
+    assert.ok(start >= 0, `missing section: ${id}`);
+    const shown = block(document.slice(start), "text").text.trim();
+    assert.equal(shown, line, `docs/excel.md example of ${id}`);
+    assert.throws(
+      (): void => {
+        assert.equal(`${shown} changed`, line, `docs/excel.md example of ${id}`);
+      },
+      new RegExp(`example of ${id}`),
+    );
+  }
+});
+
+await test("Given the document, when read, then all user sections and install steps exist", (): void => {
   const document = read("docs/excel.md");
   for (const heading of [
-    "Status",
+    "Install",
+    "Quick start",
     "Functions",
     "Errors",
-    "How it works",
-    "Build and sideload",
-    "Lint and tests",
-    "Example",
+    "Number types",
+    "Accuracy",
+    "Release notes",
+    "Help",
+    "Technical notes",
   ]) {
     assert.ok(document.includes(`## ${heading}\n`), heading);
   }
-  assert.match(document, /Owner steps.*not run by the gate/);
+  for (const heading of ["Status", "How it works", "Lint and tests", "Example"]) {
+    assert.ok(document.includes(`### ${heading}\n`), heading);
+  }
+  assert.match(document, /not run by the gate/);
   assert.match(document, /Insert > Add-ins > Upload My Add-in/);
   assert.match(document, /office-addin-manifest validate/);
   assert.doesNotMatch(document, /TODO/);
-  assert.equal(read("README.md").split("- [Excel add-in](docs/excel.md)").length, 2);
+  assert.ok(document.trimEnd().endsWith("<!-- user-page -->"));
+  assert.ok(
+    read("README.md").includes(
+      "[docs/excel.md](https://github.com/ricemath/ricemath-astro-obs/blob/main/docs/excel.md)",
+    ),
+  );
 });

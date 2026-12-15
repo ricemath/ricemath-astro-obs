@@ -6,6 +6,9 @@ use FindBin ();
 use lib "$FindBin::Bin/lib";
 use Replay qw(ENV_NAME NAMES read_rows compare_row);
 
+plan skip_all => 'repository checkout required'
+    if !-e "$FindBin::Bin/../../.git" && !$ENV{RICEMATH_ASTRO_OBS_RESULTS};
+
 # Given RICEMATH_ASTRO_OBS_RESULTS unset, when rows are read, then it fails naming the variable.
 {
     local $ENV{ +ENV_NAME } = undef;

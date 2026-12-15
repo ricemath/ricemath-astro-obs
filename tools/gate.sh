@@ -319,6 +319,10 @@ python3 -I tools/check_fixtures.py
 step "each public function is in a spec, each spec names a function module (standard-library check)"
 python3 -I tools/check_specs.py
 
+step "user pages match docs/pages/functions.md (standard-library check)"
+python3 -I tools/check_pages.py --self-test
+python3 -I tools/check_pages.py
+
 step "public function rustdoc sections (standard-library check)"
 python3 -I tools/lint/check_fn_docs.py
 
@@ -466,6 +470,42 @@ git archive --format=tar HEAD go | tar -xf - -C "$tmp"
 )
 rm -rf "$tmp"
 
+ADA_OBJ="$PWD/target/ada"
+# Ada tools are optional: a missing tool prints SKIPPED. The name is a variable on purpose.
+ada_missing() { ! command -v "$1" >/dev/null 2>&1; }
+
+step "Ada: build with warnings as errors (ada/)"
+if ada_missing gprbuild; then echo "SKIPPED: gprbuild"
+else
+  gprbuild -P ada/ricemath_astro_obs.gpr -XRICEMATH_ADA_OBJ="$ADA_OBJ" -p -q
+fi
+
+step "Ada: gnatformat --check"
+if ada_missing gnatformat; then echo "SKIPPED: gnatformat"
+else
+  (cd ada && gnatformat --check -P ricemath_astro_obs.gpr -XRICEMATH_ADA_OBJ="$ADA_OBJ")
+fi
+
+step "Ada: gnatcheck with ada/gnatcheck.rules"
+if ada_missing gnatcheck; then echo "SKIPPED: gnatcheck"
+else
+  (cd ada && gnatcheck -P ricemath_astro_obs.gpr -XRICEMATH_ADA_OBJ="$ADA_OBJ" -rules -from=gnatcheck.rules)
+fi
+
+step "Ada: gnatprove level 2, silver, on the SPARK units"
+if ada_missing gnatprove; then echo "SKIPPED: gnatprove"
+else
+  (cd ada && gnatprove -P ricemath_astro_obs.gpr -XRICEMATH_ADA_OBJ="$ADA_OBJ" --level=2 --mode=silver -j2)
+fi
+
+step "Ada: AUnit tests for Float and Long_Float"
+if ada_missing gprbuild; then echo "SKIPPED: gprbuild (AUnit tests)"
+elif ! gprls -P ada/tests/ricemath_astro_obs_tests.gpr -XRICEMATH_ADA_OBJ="$ADA_OBJ" >/dev/null 2>&1; then echo "SKIPPED: aunit"
+else
+  gprbuild -P ada/tests/ricemath_astro_obs_tests.gpr -XRICEMATH_ADA_OBJ="$ADA_OBJ" -p -q
+  (cd ada && "$ADA_OBJ/tests/tests")
+fi
+
 step "WebAssembly: module builds; types check and fixture replay under Node, same bits as the native build"
 cargo build --offline --locked $J --release --target wasm32-unknown-unknown -p ricemath-astro-obs-wasm
 mkdir -p target/wasm
@@ -508,7 +548,9 @@ if grep -nE '##[[:space:]]*no critic' $(perl_files) | grep -vE '## no critic \([
   exit 1
 fi
 
-step "Perl: perltidy -st shows no change"
+step "Perl: perltidy 20260826 -st shows no change"
+perl -MPerl::Tidy -e 'exit($Perl::Tidy::VERSION eq "20260826" ? 0 : 1)' \
+  || fail "required Perl::Tidy version is 20260826"
 for f in $(perl_files); do
   perltidy --profile=perl/.perltidyrc -st "$f" | diff -u "$f" -
 done
@@ -518,6 +560,39 @@ cargo build --offline --locked $J --release -p ricemath-astro-obs-capi
 mkdir -p target/perl
 cargo run --offline --locked $J --quiet -p ricemath-astro-obs-wasm --example fixture_results > target/perl/fixture_results.tsv
 RICEMATH_ASTRO_OBS_LIB="$PWD/target/release/libricemath_astro_obs_capi.so" RICEMATH_ASTRO_OBS_RESULTS="$PWD/target/perl/fixture_results.tsv" prove -I perl/lib -r perl/t
+
+step "Perl: standalone CPAN tarball outside the repository"
+python3 -I - <<'PYTHON'
+import os
+from pathlib import Path
+import shutil
+import subprocess
+import tarfile
+import tempfile
+
+root = Path.cwd()
+library = next((root / "target/release" / name for name in (
+    "libricemath_astro_obs_capi.so", "libricemath_astro_obs_capi.dylib",
+    "ricemath_astro_obs_capi.dll", "libricemath_astro_obs_capi.dll",
+) if (root / "target/release" / name).is_file()), None)
+if library is None:
+    raise SystemExit("standalone Perl test requires the built C library")
+env = {key: value for key, value in os.environ.items()
+       if not (key.startswith("RICEMATH_") and key.endswith("_RESULTS"))}
+env["RICEMATH_ASTRO_OBS_LIB"] = str(library)
+with tempfile.TemporaryDirectory(prefix="astroobs-cpan-build-") as build:
+    source = Path(build) / "perl"
+    shutil.copytree(root / "perl", source)
+    for command in (["perl", "Makefile.PL"], ["make", "distcheck"], ["make", "dist"]):
+        subprocess.run(command, cwd=source, env=env, check=True)
+    archive = source / "Math-RiceMath-AstroObs-v0.1.2.tar.gz"
+    with tempfile.TemporaryDirectory(prefix="astroobs-cpan-test-") as unpack:
+        with tarfile.open(archive) as package:
+            package.extractall(unpack, filter="data")
+        distribution = Path(unpack) / "Math-RiceMath-AstroObs-v0.1.2"
+        subprocess.run(["perl", "Makefile.PL"], cwd=distribution, env=env, check=True)
+        subprocess.run(["make", "test"], cwd=distribution, env=env, check=True)
+PYTHON
 
 step "Python bindings: lint and format"
 ruff check --config tools/lint/ruff.toml python
@@ -542,8 +617,8 @@ wheels = sorted(Path("target/wheels").glob("pyrmathastroobs-*.whl"))
 if len(wheels) != 1:
     sys.exit(f"gate: ERROR: expected one pyrmathastroobs wheel, found {[w.name for w in wheels]}")
 name = wheels[0].name
-if not name.startswith("pyrmathastroobs-0.1.1-cp311-abi3-"):
-    sys.exit(f"gate: ERROR: wheel {name} is not pyrmathastroobs-0.1.1-cp311-abi3-<platform>")
+if not name.startswith("pyrmathastroobs-0.1.2-cp311-abi3-"):
+    sys.exit(f"gate: ERROR: wheel {name} is not pyrmathastroobs-0.1.2-cp311-abi3-<platform>")
 members = zipfile.ZipFile(wheels[0]).namelist()
 if "pyrmathastroobs/_native_pyo3.abi3.so" not in members or "pyrmathastroobs/_native.py" not in members:
     sys.exit(f"gate: ERROR: wheel {name} lacks the pyo3 module or the ctypes layer")

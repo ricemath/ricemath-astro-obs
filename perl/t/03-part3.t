@@ -2,8 +2,14 @@ package main;
 use strict;
 use warnings;
 use Test2::V0;
+use FindBin                  ();
 use Carp                     qw(croak);
 use Math::RiceMath::AstroObs ();
+
+sub repository_results_unavailable {
+    return !-e "$FindBin::Bin/../../.git" && !$ENV{RICEMATH_ASTRO_OBS_RESULTS};
+}
+plan skip_all => 'repository checkout required' if repository_results_unavailable();
 
 my %names = qw(
     15 magnitude_from_flux_ratio
@@ -102,7 +108,7 @@ for my $suffix ( q{}, '_f32' ) {
 }
 
 # Given optional exports, when their POD is checked, then every name is documented.
-open my $pod, '<', 'perl/lib/Math/RiceMath/AstroObs.pm' or croak 'Cannot read POD';
+open my $pod, '<', "$FindBin::Bin/../lib/Math/RiceMath/AstroObs.pm" or croak 'Cannot read POD';
 my $text = do { local $/ = undef; <$pod> };
 close $pod or croak 'Cannot close POD';
 for my $name (@Math::RiceMath::AstroObs::EXPORT_OK) {

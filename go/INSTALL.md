@@ -11,7 +11,7 @@
 go get ricemath.com/astro-obs@latest
 ```
 
-For a fixed version, use `@v<version>`, for example `@v0.1.1`.
+For a fixed version, use `@v<version>`, for example `@v0.1.2`.
 
 ## Import
 

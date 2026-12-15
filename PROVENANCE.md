@@ -7,6 +7,7 @@ Sources an agent may read for this repository. Add a row here first, after a lic
 | mpmath | 1.4.1 | BSD-3-Clause | documentation | the oracle (routes O and S, including `mpmath.quad`, `mpmath.diff`, `mpmath.besseljzero`, `mpmath.findroot`, `mpmath.lu_solve`), imported by `tools/oracle/formulas.py` |
 | numpy | 2.5.5 | BSD-3-Clause | documentation | route X values (float64 of the textbook forms, `numpy.polyfit`) |
 | scipy (`scipy.integrate.quad`) | 1.18.1 | BSD-3-Clause | documentation | route X values of the exponential-atmosphere airmass; source not read |
+| Rust `libm` crate | 0.2.16 (locked in `Cargo.lock`) | MIT (`Cargo.toml` and `LICENSE.txt` checked) | source and licence notices | source for the native Ada float helpers in a dependent task; keep each ported function's licence notice; implementation source not read for this prerequisite |
 | astropy | as published | BSD-3-Clause | documentation and code after a check | named by the plan row ASTRO-5 as a source; not installed, not read, no code copied |
 | Chapman, S. (1931), the absorption of radiation by an exponential atmosphere at grazing incidence | as published | paper (cite, no text copied) | text | the usual source of the Chapman integral; not read (`read: none`) |
 | Oke, J. B. and Gunn, J. E. (1983), the AB magnitude system | as published | paper (cite, no text copied) | text | the usual source of the AB definition (zero point 48.60); not read |
@@ -38,3 +39,18 @@ GPL or LGPL code. Their existence may be named; their text and code may not be r
 
 Statement: the authors did not read, translate or run the source or tests of any LGPL or GPL library, of
 Numerical Recipes or of astropy while writing this repository. Nothing was downloaded.
+
+## Citation table
+
+The specs ([airmass](spec/airmass.yaml), [Chapman](spec/chapman.yaml), [refraction](spec/refraction.yaml), [extinction](spec/extinction.yaml), [magnitude](spec/magnitude.yaml), [flux density](spec/fluxdensity.yaml), [SNR](spec/snr.yaml), [plate scale](spec/platescale.yaml), [horizon](spec/horizon.yaml)) and [NOTICE](NOTICE) record these sources.
+
+| Source | Use | Read | Locator |
+|---|---|---|---|
+| Chapman, S. (1931), absorption of radiation by an exponential atmosphere at grazing incidence | Chapman integral | none | missing |
+| Oke, J. B. and Gunn, J. E. (1983), AB magnitude system | AB definition | none | missing |
+| Howell, S. B., *Handbook of CCD Astronomy* | CCD equation | none | missing |
+| Astropy (BSD-3-Clause), named by the plan | not installed or read; no code copied | none | missing |
+| Standard relations of spherical astronomy, photometry and geometrical optics | the formulas | none | missing |
+| mpmath 1.4.1, numpy 2.5.5 and scipy 1.18.1 (BSD-3-Clause) | reference values only; source code not read; specs record `read: none` for the cited numpy/scipy route X values | none | missing |
+
+Licence of the crate: `MIT OR Apache-2.0`, as declared in [Cargo.toml](Cargo.toml).
