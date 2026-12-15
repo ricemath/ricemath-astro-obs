@@ -1,9 +1,0 @@
-README: wide tables as lists, Rust lines at most 72 characters
-
-The summary table and the per-function input tables had four or more
-columns; each row is now a list item. Long Rust signatures and calls are
-broken the rustfmt way. No code line was unbreakable.
-
-The README tests check the list layout and ignore line breaks in calls.
-
-Co-Authored-By: Claude Sonnet 5.5 <noreply@anthropic.com>
