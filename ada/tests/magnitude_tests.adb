@@ -8,11 +8,13 @@ package body Magnitude_Tests is
    use Ricemath_Astro_Obs;
    function Bits is new Ada.Unchecked_Conversion (Long_Float, Interfaces.Unsigned_64);
    use type Interfaces.Unsigned_64;
+   package Mag32 is new Ricemath_Astro_Obs.Magnitude (Float);
+   package Mag64 is new Ricemath_Astro_Obs.Magnitude (Long_Float);
    generic
       type Real is digits <>;
+      with package Mag is new Ricemath_Astro_Obs.Magnitude (Real);
    procedure Properties;
    procedure Properties is
-      package Mag is new Ricemath_Astro_Obs.Magnitude (Real);
       package Fns is new Ada.Numerics.Generic_Elementary_Functions (Real);
       use Mag;
       type Reals is array (Positive range <>) of Real;
@@ -109,8 +111,8 @@ package body Magnitude_Tests is
       Extensions;
       Errors;
    end Properties;
-   procedure Props32 is new Properties (Float);
-   procedure Props64 is new Properties (Long_Float);
+   procedure Props32 is new Properties (Float, Mag32);
+   procedure Props64 is new Properties (Long_Float, Mag64);
    procedure Run (T : in out AUnit.Test_Cases.Test_Case'Class) is
       pragma Unreferenced (T);
    begin

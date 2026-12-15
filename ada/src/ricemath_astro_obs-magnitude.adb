@@ -34,9 +34,6 @@ is
    function Is_Finite (V : Real) return Boolean
    is (V = V and then abs V <= Real'Last);
 
-   function Positive_Ok (V : Real) return Boolean
-   is (Is_Finite (V) and then V > 0.0);
-
    function Fail (Name, Reason : Text) return Result
    is (Ok => False, Failure => Invalid (Name, Reason));
 
@@ -55,119 +52,104 @@ is
       return Fns.Log (U) * (X / (U - 1.0));
    end Log_One_Plus;
 
-   function Magnitude_From_Flux_Ratio (Ratio : Real) return Result is
+   type Operation is
+     (Ratio_Op,
+      Flux_Op,
+      Sum_Op,
+      Modulus_Op,
+      Distance_Op,
+      Absolute_Op,
+      Pixel_Op,
+      Rate_Op,
+      Surface_Op,
+      Apparent_Op,
+      Snr_Op);
+   function Evaluate (Op : Operation; A : Real; B : Real := 0.0) return Result
+   is
+      Name_A     : constant Text :=
+        (case Op is
+           when Ratio_Op    => Ratio_Name'Access,
+           when Flux_Op     => Magnitude_Difference_Name'Access,
+           when Sum_Op      => Magnitude_1_Name'Access,
+           when Modulus_Op  => Distance_Pc_Name'Access,
+           when Distance_Op => Modulus_Name'Access,
+           when Pixel_Op    => Surface_Brightness_Name'Access,
+           when Apparent_Op => Absolute_Name'Access,
+           when Snr_Op      => Snr_Name'Access,
+           when others      => Magnitude_Name'Access);
+      Name_B     : constant Text :=
+        (case Op is
+           when Sum_Op                    => Magnitude_2_Name'Access,
+           when Absolute_Op | Apparent_Op => Distance_Pc_Name'Access,
+           when Pixel_Op | Surface_Op     => Pixel_Area_Name'Access,
+           when Rate_Op                   => Zero_Point_Name'Access,
+           when others                    => null);
+      Positive_A : constant Boolean := Op in Ratio_Op | Modulus_Op | Snr_Op;
+      Positive_B : constant Boolean :=
+        Op in Absolute_Op | Apparent_Op | Pixel_Op | Surface_Op;
    begin
-      if not Positive_Ok (Ratio) then
-         return Fail (Ratio_Name'Access, Positive_Text'Access);
-      end if;
-      return Value_Of (-(5.0 * 0.5 * Fns.Log (Ratio, 10.0)));
-   end Magnitude_From_Flux_Ratio;
-
-   function Flux_Ratio_From_Magnitude
-     (Magnitude_Difference : Real) return Result is
-   begin
-      if not Is_Finite (Magnitude_Difference) then
-         return Fail (Magnitude_Difference_Name'Access, Finite_Text'Access);
-      end if;
-      return Value_Of (Fns.Exp (-(C * Magnitude_Difference)));
-   end Flux_Ratio_From_Magnitude;
-
-   function Magnitude_Sum
-     (Magnitude_1 : Real; Magnitude_2 : Real) return Result is
-   begin
-      if not Is_Finite (Magnitude_1) then
-         return Fail (Magnitude_1_Name'Access, Finite_Text'Access);
-      elsif not Is_Finite (Magnitude_2) then
-         return Fail (Magnitude_2_Name'Access, Finite_Text'Access);
+      if not Is_Finite (A) or else (Positive_A and then A <= 0.0) then
+         return
+           Fail
+             (Name_A,
+              (if Positive_A
+               then Positive_Text'Access
+               else Finite_Text'Access));
+      elsif Name_B /= null
+        and then (not Is_Finite (B) or else (Positive_B and then B <= 0.0))
+      then
+         return
+           Fail
+             (Name_B,
+              (if Positive_B
+               then Positive_Text'Access
+               else Finite_Text'Access));
       end if;
       return
         Value_Of
-          (Real'Min (Magnitude_1, Magnitude_2)
-           - G
-             * Log10_E
-             * Log_One_Plus
-                 (Fns.Exp (-(C * abs (Magnitude_1 - Magnitude_2)))));
-   end Magnitude_Sum;
-
-   function Distance_Modulus (Distance_Pc : Real) return Result is
-   begin
-      if not Positive_Ok (Distance_Pc) then
-         return Fail (Distance_Pc_Name'Access, Positive_Text'Access);
-      end if;
-      return Value_Of (5.0 * Fns.Log (Distance_Pc, 10.0) - 5.0);
-   end Distance_Modulus;
-
-   function Distance_From_Modulus (Modulus : Real) return Result is
-   begin
-      if not Is_Finite (Modulus) then
-         return Fail (Modulus_Name'Access, Finite_Text'Access);
-      end if;
-      return Value_Of (10.0 * Fns.Exp (C * 0.5 * Modulus));
-   end Distance_From_Modulus;
-
+          ((case Op is
+              when Ratio_Op    => -(G * Fns.Log (A, 10.0)),
+              when Flux_Op     => Fns.Exp (-(C * A)),
+              when Sum_Op      =>
+                Real'Min (A, B)
+                - G * Log10_E * Log_One_Plus (Fns.Exp (-(C * abs (A - B)))),
+              when Modulus_Op  => 5.0 * Fns.Log (A, 10.0) - 5.0,
+              when Distance_Op => 10.0 * Fns.Exp (C * 0.5 * A),
+              when Absolute_Op => A - (5.0 * Fns.Log (B, 10.0) - 5.0),
+              when Pixel_Op    => A - G * Fns.Log (B, 10.0),
+              when Rate_Op     => Fns.Exp (-(C * (A - B))),
+              when Surface_Op  => A + G * Fns.Log (B, 10.0),
+              when Apparent_Op => A + (5.0 * Fns.Log (B, 10.0) - 5.0),
+              when Snr_Op      => G * Log10_E / A));
+   end Evaluate;
+   function Magnitude_From_Flux_Ratio (Ratio : Real) return Result
+   is (Evaluate (Ratio_Op, Ratio));
+   function Flux_Ratio_From_Magnitude
+     (Magnitude_Difference : Real) return Result
+   is (Evaluate (Flux_Op, Magnitude_Difference));
+   function Magnitude_Sum
+     (Magnitude_1 : Real; Magnitude_2 : Real) return Result
+   is (Evaluate (Sum_Op, Magnitude_1, Magnitude_2));
+   function Distance_Modulus (Distance_Pc : Real) return Result
+   is (Evaluate (Modulus_Op, Distance_Pc));
+   function Distance_From_Modulus (Modulus : Real) return Result
+   is (Evaluate (Distance_Op, Modulus));
    function Absolute_Magnitude
-     (Magnitude : Real; Distance_Pc : Real) return Result is
-   begin
-      if not Is_Finite (Magnitude) then
-         return Fail (Magnitude_Name'Access, Finite_Text'Access);
-      elsif not Positive_Ok (Distance_Pc) then
-         return Fail (Distance_Pc_Name'Access, Positive_Text'Access);
-      end if;
-      return Value_Of (Magnitude - (5.0 * Fns.Log (Distance_Pc, 10.0) - 5.0));
-   end Absolute_Magnitude;
-
+     (Magnitude : Real; Distance_Pc : Real) return Result
+   is (Evaluate (Absolute_Op, Magnitude, Distance_Pc));
    function Magnitude_Per_Pixel
-     (Surface_Brightness : Real; Pixel_Area : Real) return Result is
-   begin
-      if not Is_Finite (Surface_Brightness) then
-         return Fail (Surface_Brightness_Name'Access, Finite_Text'Access);
-      elsif not Positive_Ok (Pixel_Area) then
-         return Fail (Pixel_Area_Name'Access, Positive_Text'Access);
-      end if;
-      return
-        Value_Of (Surface_Brightness - 5.0 * 0.5 * Fns.Log (Pixel_Area, 10.0));
-   end Magnitude_Per_Pixel;
-
-   function Count_Rate (Magnitude : Real; Zero_Point : Real) return Result is
-   begin
-      if not Is_Finite (Magnitude) then
-         return Fail (Magnitude_Name'Access, Finite_Text'Access);
-      elsif not Is_Finite (Zero_Point) then
-         return Fail (Zero_Point_Name'Access, Finite_Text'Access);
-      end if;
-      return Value_Of (Fns.Exp (-(C * (Magnitude - Zero_Point))));
-   end Count_Rate;
-
+     (Surface_Brightness : Real; Pixel_Area : Real) return Result
+   is (Evaluate (Pixel_Op, Surface_Brightness, Pixel_Area));
+   function Count_Rate (Magnitude : Real; Zero_Point : Real) return Result
+   is (Evaluate (Rate_Op, Magnitude, Zero_Point));
    function Surface_Brightness
-     (Magnitude : Real; Pixel_Area : Real) return Result is
-   begin
-      if not Is_Finite (Magnitude) then
-         return Fail (Magnitude_Name'Access, Finite_Text'Access);
-      elsif not Positive_Ok (Pixel_Area) then
-         return Fail (Pixel_Area_Name'Access, Positive_Text'Access);
-      end if;
-      return Value_Of (Magnitude + 5.0 * 0.5 * Fns.Log (Pixel_Area, 10.0));
-   end Surface_Brightness;
-
+     (Magnitude : Real; Pixel_Area : Real) return Result
+   is (Evaluate (Surface_Op, Magnitude, Pixel_Area));
    function Apparent_Magnitude
-     (Absolute : Real; Distance_Pc : Real) return Result is
-   begin
-      if not Is_Finite (Absolute) then
-         return Fail (Absolute_Name'Access, Finite_Text'Access);
-      elsif not Positive_Ok (Distance_Pc) then
-         return Fail (Distance_Pc_Name'Access, Positive_Text'Access);
-      end if;
-      return Value_Of (Absolute + (5.0 * Fns.Log (Distance_Pc, 10.0) - 5.0));
-   end Apparent_Magnitude;
-
-   function Magnitude_Error_From_Snr (Snr : Real) return Result is
-   begin
-      if not Positive_Ok (Snr) then
-         return Fail (Snr_Name'Access, Positive_Text'Access);
-      end if;
-      return Value_Of (5.0 * 0.5 * Log10_E / Snr);
-   end Magnitude_Error_From_Snr;
-
+     (Absolute : Real; Distance_Pc : Real) return Result
+   is (Evaluate (Apparent_Op, Absolute, Distance_Pc));
+   function Magnitude_Error_From_Snr (Snr : Real) return Result
+   is (Evaluate (Snr_Op, Snr));
    function Magnitude_Total (Magnitudes : Real_Array) return Result is
       Lo      : Real;
       Sum     : Real := 0.0;
