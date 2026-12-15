@@ -3,8 +3,8 @@
 --
 --  For a shell of height H over a sphere of radius R, r = R / H and
 --  c = cos z, the chord from the surface to the top of the shell is
---     X = sqrt ((r c)**2 + 2 r + 1) - r c
---       = (2 r + 1) / (sqrt ((r c)**2 + 2 r + 1) + r c)   (c >= 0, used)
+--  X = sqrt ((r c)**2 + 2 r + 1) - r c
+--  = (2 r + 1) / (sqrt ((r c)**2 + 2 r + 1) + r c)   (c >= 0, used)
 --  For c < 0 the first form is a sum of two positive terms and is used.
 
 generic
