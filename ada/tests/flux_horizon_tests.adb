@@ -324,25 +324,6 @@ package body Flux_Horizon_Tests is
                  and then R.Failure.Name.all = Name and then R.Failure.Reason.all = Reason,
                  "input error text and order");
       end Bad;
-      procedure Pairs is
-      begin
-         for X of Reals'[1.0e-6, 0.5, 2.0, 1.0e6] loop
-            Near (Flux_Ratio_From_Magnitude (Magnitude_From_Flux_Ratio (X).Value).Value,
-                  X, 16.0 * Eps * X);
-         end loop;
-         for D of Reals'[0.1, 1.0, 10.0, 1000.0] loop
-            Near (Distance_From_Modulus (Distance_Modulus (D).Value).Value, D, 16.0 * Eps * D);
-         end loop;
-         for M of Reals'[-5.0, 0.0, 12.0] loop
-            Near (Magnitude_Sum (M, M).Value, M - 2.5 * Fns.Log (2.0, 10.0),
-                  8.0 * Eps * Real'Max (abs M, 1.0));
-            Near (Absolute_Magnitude (M, 10.0).Value, M, 4.0 * Eps * Real'Max (abs M, 1.0));
-            for N of Reals'[M - 1.0, M, M + 1.0] loop
-               Same (Magnitude_Sum (M, N).Value, Magnitude_Sum (N, M).Value);
-               Assert (Magnitude_Sum (M, N).Value < Real'Min (M, N), "sum is brighter");
-            end loop;
-         end loop;
-      end Pairs;
       procedure Extensions is
       begin
          for M of Reals'[-300.0, -12.0, -5.0, -0.0, 0.0, 5.0, 12.0, 300.0] loop
@@ -369,9 +350,26 @@ package body Flux_Horizon_Tests is
             end loop;
          end loop;
       end Extensions;
-      procedure Errors is
+      procedure Run is
          Finite : constant String := "must be finite";
       begin
+         for X of Reals'[1.0e-6, 0.5, 2.0, 1.0e6] loop
+            Near (Flux_Ratio_From_Magnitude (Magnitude_From_Flux_Ratio (X).Value).Value,
+                  X, 16.0 * Eps * X);
+         end loop;
+         for D of Reals'[0.1, 1.0, 10.0, 1000.0] loop
+            Near (Distance_From_Modulus (Distance_Modulus (D).Value).Value, D, 16.0 * Eps * D);
+         end loop;
+         for M of Reals'[-5.0, 0.0, 12.0] loop
+            Near (Magnitude_Sum (M, M).Value, M - 2.5 * Fns.Log (2.0, 10.0),
+                  8.0 * Eps * Real'Max (abs M, 1.0));
+            Near (Absolute_Magnitude (M, 10.0).Value, M, 4.0 * Eps * Real'Max (abs M, 1.0));
+            for N of Reals'[M - 1.0, M, M + 1.0] loop
+               Same (Magnitude_Sum (M, N).Value, Magnitude_Sum (N, M).Value);
+               Assert (Magnitude_Sum (M, N).Value < Real'Min (M, N), "sum is brighter");
+            end loop;
+         end loop;
+         Extensions;
          Bad (Magnitude_From_Flux_Ratio (0.0), "ratio", "must be finite and greater than 0");
          Bad (Magnitude_Total ([]), "magnitudes", "must not be empty");
          for V of Reals'[Zero / Zero, 1.0 / Zero, -1.0 / Zero] loop
@@ -389,12 +387,6 @@ package body Flux_Horizon_Tests is
          Assert (Flux_Ratio_From_Magnitude (-800.0).Failure.Kind = No_Value
                  and then Magnitude_Error_From_Snr (Real'Succ (0.0)).Failure.Kind = No_Value,
                  "overflow is an error value");
-      end Errors;
-      procedure Run is
-      begin
-         Pairs;
-         Extensions;
-         Errors;
       end Run;
    end Properties;
    procedure Test_Replay (T : in out AUnit.Test_Cases.Test_Case'Class) is
