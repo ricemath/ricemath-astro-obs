@@ -86,7 +86,7 @@ package body Flux_Horizon_Tests is
       Rows   : Natural := 0;
       Errors : Natural := 0;
    end record;
-   type Counts is array (Names'Range) of Count_Pair;
+   type Counts is array (Positive range <>) of Count_Pair;
 
    generic
       type Real is digits <>;
@@ -300,7 +300,7 @@ package body Flux_Horizon_Tests is
 
    procedure Test_Replay (T : in out AUnit.Test_Cases.Test_Case'Class) is
       pragma Unreferenced (T);
-      T64, T32 : Counts;
+      T64, T32 : Counts (Names'Range);
       B64      : constant Natural :=
         Replay_64 (Fixture ("values.tsv"), T64)
         + Replay_64 (Data ("horizonrate.tsv"), T64)
