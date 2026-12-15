@@ -43,6 +43,7 @@ package body Snr_Tests is
             new String'("exposure_time_ccd"), new String'("limiting_source_rate_ccd")];
          procedure Row_Check (Index : Positive) is
             R : S.Result;
+            O, B, X : Long_Float;
             Want : constant String := To_String (Row (11));
          begin
             for I in A'Range loop
@@ -51,20 +52,14 @@ package body Snr_Tests is
             R := Call (Names (Index).all, A);
             Counts (Index) := Counts (Index) + 1;
             if Want = "-" then
-               declare
-                  O : constant Long_Float := Long_Float'Value (To_String (Row (12)));
-                  B : constant Long_Float := Long_Float'Value (To_String (Row (14)))
-                    * Long_Float (E) * Long_Float'Value (To_String (Row (13)));
-               begin
-                  Assert (R.Ok and then abs (Long_Float (R.Value) - O) <= B, File & Names (Index).all & " O");
-                  if To_String (Row (15)) /= "-" then
-                     declare
-                        X : constant Long_Float := Long_Float'Value (To_String (Row (15)));
-                     begin
-                        Assert (abs (Long_Float (R.Value) - X) <= B + abs (X - O), "route X");
-                     end;
-                  end if;
-               end;
+               O := Long_Float'Value (To_String (Row (12)));
+               B := Long_Float'Value (To_String (Row (14))) * Long_Float (E)
+                 * Long_Float'Value (To_String (Row (13)));
+               Assert (R.Ok and then abs (Long_Float (R.Value) - O) <= B, File & Names (Index).all & " O");
+               if To_String (Row (15)) /= "-" then
+                  X := Long_Float'Value (To_String (Row (15)));
+                  Assert (abs (Long_Float (R.Value) - X) <= B + abs (X - O), "route X");
+               end if;
             elsif Want = "NoValue" then
                Assert (not R.Ok and then R.Failure.Kind = No_Value, "NoValue");
             else
