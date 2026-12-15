@@ -81,12 +81,13 @@ package body Magnitude_Tests is
    generic
       type Real is digits <>;
       with package Mag is new Ricemath_Astro_Obs.Magnitude (Real);
-   function Replay
-     (File : String; Tally : in out Counts) return Natural;
+      File : String;
+      Tally : in out Counts;
+   package Replay is
+      function Run return Natural;
+   end Replay;
 
-   function Replay
-     (File : String; Tally : in out Counts) return Natural
-   is
+   package body Replay is
       Eps      : constant Long_Float := Long_Float (Real'Epsilon);
       Input    : Ada.Text_IO.File_Type;
       Row      : Cells;
@@ -186,8 +187,9 @@ package body Magnitude_Tests is
             Fail (Names (Index).all & ": route X: got" & R.Value'Image);
          end if;
       end Check_Value;
-   begin
-      Ada.Text_IO.Open (Input, Ada.Text_IO.In_File, File);
+      function Run return Natural is
+      begin
+         Ada.Text_IO.Open (Input, Ada.Text_IO.In_File, File);
       loop
          declare
             Line : constant String := Ada.Text_IO.Get_Line (Input);
@@ -219,7 +221,8 @@ package body Magnitude_Tests is
          end if;
       end loop;
       Ada.Text_IO.Close (Input);
-      return Failures;
+         return Failures;
+      end Run;
    end Replay;
 
    function Fixture (Name : String) return String
@@ -232,16 +235,19 @@ package body Magnitude_Tests is
        then "../tests/data/" & Name
        else "tests/data/" & Name);
 
-   function Replay_32 is new Replay (Float, Mag32);
-   function Replay_64 is new Replay (Long_Float, Mag64);
-
    procedure Test_Replay (T : in out AUnit.Test_Cases.Test_Case'Class) is
       pragma Unreferenced (T);
       T64, T32 : Counts;
-      B64 : constant Natural := Replay_64 (Fixture ("values.tsv"), T64)
-        + Replay_64 (Data ("magsum.tsv"), T64);
-      B32 : constant Natural := Replay_32 (Fixture ("values_f32.tsv"), T32)
-        + Replay_32 (Data ("magsum_f32.tsv"), T32);
+      package Main64 is new Replay
+        (Long_Float, Mag64, Fixture ("values.tsv"), T64);
+      package Ext64 is new Replay
+        (Long_Float, Mag64, Data ("magsum.tsv"), T64);
+      package Main32 is new Replay
+        (Float, Mag32, Fixture ("values_f32.tsv"), T32);
+      package Ext32 is new Replay
+        (Float, Mag32, Data ("magsum_f32.tsv"), T32);
+      B64 : constant Natural := Main64.Run + Ext64.Run;
+      B32 : constant Natural := Main32.Run + Ext32.Run;
       Want64 : constant Counts :=
         [(14, 4), (16, 4), (17, 6), (13, 4), (13, 4), (13, 7),
          (12, 7), (13, 6), (11, 5), (14, 8), (14, 8), (11, 5)];
