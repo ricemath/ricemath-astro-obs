@@ -90,7 +90,8 @@ is
    function Refraction_From_Apparent
      (Apparent_Zenith : Real; Index : Real) return Result
    is
-      Z : constant Result := Check_Zenith (Apparent_Name'Access, Apparent_Zenith);
+      Z : constant Result :=
+        Check_Zenith (Apparent_Name'Access, Apparent_Zenith);
       N : constant Result := Check_Index (Index_Name'Access, Index);
       S, C, U : Real;
    begin
@@ -191,7 +192,8 @@ is
      (Apparent_Zenith : Real; Index : Real; Radius_Ratio : Real)
       return Result
    is
-      Z : constant Result := Check_Zenith (Apparent_Name'Access, Apparent_Zenith);
+      Z : constant Result :=
+        Check_Zenith (Apparent_Name'Access, Apparent_Zenith);
       N : constant Result := Check_Index (Index_Name'Access, Index);
       R : constant Result := Check_Ratio (Radius_Ratio);
       S, Ratio, V, U, Numer, Denom : Real;
