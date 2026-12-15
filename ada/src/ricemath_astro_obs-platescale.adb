@@ -60,8 +60,8 @@ is
         Value_Of (2.0 * Fns.Arctan (Size / (Focal_Length + Focal_Length)));
    end Angular_Size;
 
-   function Size_From_Angle
-     (Angle : Real; Focal_Length : Real) return Result is
+   function Size_From_Angle (Angle : Real; Focal_Length : Real) return Result
+   is
    begin
       if not Is_Finite (Angle) then
          return Fail (Angle_Name'Access, Finite_Text'Access);

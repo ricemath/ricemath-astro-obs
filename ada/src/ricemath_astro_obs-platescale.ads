@@ -20,8 +20,7 @@ package Ricemath_Astro_Obs.Platescale with SPARK_Mode => Off is
    --  1 / f, in rad per length unit. f > 0.
    function Angular_Size (Size : Real; Focal_Length : Real) return Result;
    --  2 atan (size / (f + f)), in rad. size >= 0, f > 0.
-   function Size_From_Angle
-     (Angle : Real; Focal_Length : Real) return Result;
+   function Size_From_Angle (Angle : Real; Focal_Length : Real) return Result;
    --  2 f tan (angle / 2), in length units. angle in [0, pi), f > 0.
    function Focal_Plane_Angle
      (Offset : Real; Focal_Length : Real) return Result;
