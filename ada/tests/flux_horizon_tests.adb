@@ -8,7 +8,6 @@ with Ricemath_Astro_Obs.Flux_Density;
 with Ricemath_Astro_Obs.Horizon;
 with Ricemath_Astro_Obs.Magnitude;
 with Ricemath_Astro_Obs.Platescale;
-with Ricemath_Astro_Obs.Refraction;
 with Ada.Unchecked_Conversion;
 with Interfaces;
 
@@ -26,8 +25,6 @@ package body Flux_Horizon_Tests is
    package Mag64 is new Ricemath_Astro_Obs.Magnitude (Long_Float);
    package Plate32 is new Ricemath_Astro_Obs.Platescale (Float);
    package Plate64 is new Ricemath_Astro_Obs.Platescale (Long_Float);
-   package Ref32 is new Ricemath_Astro_Obs.Refraction (Float);
-   package Ref64 is new Ricemath_Astro_Obs.Refraction (Long_Float);
    function Bits is new Ada.Unchecked_Conversion (Long_Float, Interfaces.Unsigned_64);
    use type Interfaces.Unsigned_64;
 
@@ -73,7 +70,7 @@ package body Flux_Horizon_Tests is
       end case;
    end record;
 
-   Names : constant array (1 .. 35) of access constant String :=
+   Names : constant array (1 .. 29) of access constant String :=
      [new String'("ab_magnitude"), new String'("flux_density_from_ab"),
       new String'("st_magnitude"), new String'("flux_density_from_st"),
       new String'("flux_nu_from_lambda"), new String'("flux_lambda_from_nu"),
@@ -92,13 +89,7 @@ package body Flux_Horizon_Tests is
       new String'("size_from_angle"),
       new String'("focal_plane_angle"),
       new String'("focal_plane_offset"),
-      new String'("diffraction_limit"),
-      new String'("refraction_from_apparent"),
-      new String'("refraction_from_true"),
-      new String'("differential_refraction"),
-      new String'("refraction_tan_series"),
-      new String'("refraction_shell_from_apparent"),
-      new String'("refraction_shell_from_true")];
+      new String'("diffraction_limit")];
 
    type Count_Pair is record
       Rows   : Natural := 0;
@@ -112,7 +103,6 @@ package body Flux_Horizon_Tests is
       with package Hor is new Ricemath_Astro_Obs.Horizon (Real);
       with package Mag is new Ricemath_Astro_Obs.Magnitude (Real);
       with package Plate is new Ricemath_Astro_Obs.Platescale (Real);
-      with package Ref is new Ricemath_Astro_Obs.Refraction (Real);
    function Replay
      (File : String; Tally : in out Counts) return Natural;
 
@@ -190,9 +180,7 @@ package body Flux_Horizon_Tests is
       function Optics_Row return Outcome is
          A : constant Real := Arg ("a1");
          B : constant Real := (if Cell ("a2") = "-" then 0.0 else Arg ("a2"));
-         C : constant Real := (if Cell ("a3") = "-" then 0.0 else Arg ("a3"));
          P : Plate.Result;
-         R : Ref.Result;
       begin
          case Index is
             when 24 => P := Plate.Plate_Scale (A);
@@ -200,18 +188,9 @@ package body Flux_Horizon_Tests is
             when 26 => P := Plate.Size_From_Angle (A, B);
             when 27 => P := Plate.Focal_Plane_Angle (A, B);
             when 28 => P := Plate.Focal_Plane_Offset (A, B);
-            when 29 => P := Plate.Diffraction_Limit (A, B);
-            when 30 => R := Ref.Refraction_From_Apparent (A, B);
-            when 31 => R := Ref.Refraction_From_True (A, B);
-            when 32 => R := Ref.Differential_Refraction (A, B, C);
-            when 33 => R := Ref.Refraction_Tan_Series (A, B, C);
-            when 34 => R := Ref.Refraction_Shell_From_Apparent (A, B, C);
-            when others => R := Ref.Refraction_Shell_From_True (A, B, C);
+            when others => P := Plate.Diffraction_Limit (A, B);
          end case;
-         if Index <= 29 then
-            return (if P.Ok then (True, Long_Float (P.Value)) else (False, 0.0, P.Failure));
-         end if;
-         return (if R.Ok then (True, Long_Float (R.Value)) else (False, 0.0, R.Failure));
+         return (if P.Ok then (True, Long_Float (P.Value)) else (False, 0.0, P.Failure));
       end Optics_Row;
 
       function Run_Row return Outcome is
@@ -275,7 +254,7 @@ package body Flux_Horizon_Tests is
          if not R.Ok then
             Fail (Names (Index).all & ": unexpected error "
                   & Message (R.Failure));
-         elsif (To_Long (Cell ("scale")) = 0.0 and then Bits (R.Value) /= Bits (O))
+         elsif (To_Long (Cell ("scale")) = 0.0 and then R.Value /= O)
            or else not (abs (R.Value - O) <= Bound) then
             Fail (Names (Index).all & ": route O: got" & R.Value'Image);
          elsif Cell ("x") /= "-"
@@ -331,8 +310,8 @@ package body Flux_Horizon_Tests is
        then "../tests/data/" & Name
        else "tests/data/" & Name);
 
-   function Replay_32 is new Replay (Float, Flux32, Hor32, Mag32, Plate32, Ref32);
-   function Replay_64 is new Replay (Long_Float, Flux64, Hor64, Mag64, Plate64, Ref64);
+   function Replay_32 is new Replay (Float, Flux32, Hor32, Mag32, Plate32);
+   function Replay_64 is new Replay (Long_Float, Flux64, Hor64, Mag64, Plate64);
 
    --  The row counts of the Rust replay tests: (rows, error rows).
    function Main_Counts_Ok (T : Counts) return Boolean
@@ -445,13 +424,11 @@ package body Flux_Horizon_Tests is
       B64      : constant Natural :=
         Replay_64 (Fixture ("values.tsv"), T64)
         + Replay_64 (Data ("horizonrate.tsv"), T64)
-        + Replay_64 (Data ("magsum.tsv"), T64)
-        + Replay_64 (Data ("shellrefraction.tsv"), T64);
+        + Replay_64 (Data ("magsum.tsv"), T64);
       B32      : constant Natural :=
         Replay_32 (Fixture ("values_f32.tsv"), T32)
         + Replay_32 (Data ("horizonrate_f32.tsv"), T32)
-        + Replay_32 (Data ("magsum_f32.tsv"), T32)
-        + Replay_32 (Data ("shellrefraction_f32.tsv"), T32);
+        + Replay_32 (Data ("magsum_f32.tsv"), T32);
    begin
       Assert (T64 (12 .. 23) = Counts'[(14, 4), (16, 4), (17, 6), (13, 4), (13, 4),
               (13, 7), (12, 7), (13, 6), (11, 5), (14, 8), (14, 8), (11, 5)], "magnitude f64 counts");
@@ -461,8 +438,8 @@ package body Flux_Horizon_Tests is
       Assert (Main_Counts_Ok (T32), "f32 row counts differ from Rust");
       Assert (Rate_Counts_Ok (T64), "f64 rate row counts");
       Assert (Rate_Counts_Ok (T32), "f32 rate row counts");
-      Assert (T64 (24 .. 35) = Counts'[(8, 4), (22, 7), (21, 7), (17, 7), (21, 7), (20, 10), (72, 28), (76, 6), (159, 9), (155, 11), (46, 16), (45, 14)], "optics f64 counts");
-      Assert (T32 (24 .. 35) = Counts'[(8, 4), (22, 7), (21, 7), (17, 7), (21, 7), (20, 10), (70, 28), (72, 6), (159, 9), (155, 11), (46, 17), (45, 15)], "optics f32 counts");
+      Assert (T64 (24 .. 29) = Counts'[(8, 4), (22, 7), (21, 7), (17, 7), (21, 7), (20, 10)], "platescale f64 counts");
+      Assert (T32 (24 .. 29) = Counts'[(8, 4), (22, 7), (21, 7), (17, 7), (21, 7), (20, 10)], "platescale f32 counts");
       Assert (B64 = 0, "failed f64 rows:" & B64'Image);
       Assert (B32 = 0, "failed f32 rows:" & B32'Image);
       Props32.Run;

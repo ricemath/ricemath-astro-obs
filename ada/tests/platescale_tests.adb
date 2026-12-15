@@ -1,0 +1,88 @@
+with AUnit.Assertions;
+with AUnit.Test_Cases;
+with Ricemath_Astro_Obs.Platescale;
+
+--  Given the public API, when properties run, then inverses and errors agree.
+package body Platescale_Tests is
+   use AUnit.Assertions;
+   use Ricemath_Astro_Obs;
+
+   package Plate32 is new Ricemath_Astro_Obs.Platescale (Float);
+   package Plate64 is new Ricemath_Astro_Obs.Platescale (Long_Float);
+
+   type Case_Type is new AUnit.Test_Cases.Test_Case with null record;
+
+   overriding function Name (T : Case_Type) return AUnit.Message_String;
+   overriding procedure Register_Tests (T : in out Case_Type);
+
+   --  Direct values and error order of the platescale functions.
+   procedure Test_Platescale (T : in out AUnit.Test_Cases.Test_Case'Class) is
+      pragma Unreferenced (T);
+      use Plate64;
+      P    : constant Result := Plate_Scale (2.0);
+      A    : constant Result := Angular_Size (2.0, 1.0);
+      Bad  : constant Result := Angular_Size (-1.0, -1.0);
+      Wide : constant Result := Diffraction_Limit (1.0, 1.0);
+      Off  : constant Result := Focal_Plane_Offset (1.5707963267948966, 1.0);
+   begin
+      Assert (P.Ok and then P.Value = 0.5, "plate scale is exact");
+      Assert (A.Ok and then abs (A.Value - 1.5707963267948966) < 1.0e-15,
+              "angular size of 2 at f 1");
+      Assert (not Bad.Ok and then Bad.Failure.Name.all = "size",
+              "size is checked first");
+      Assert (not Wide.Ok and then Wide.Failure.Kind = No_Value,
+              "sine above 1 has no value");
+      Assert (not Off.Ok and then Off.Failure.Name.all = "angle",
+              "angle at pi/2 is invalid");
+   end Test_Platescale;
+
+   --  Given focal-plane lengths, their angles invert in both precisions.
+   generic
+      type Real is digits <>;
+      with package Plate is new Ricemath_Astro_Obs.Platescale (Real);
+   procedure Properties (T : in out AUnit.Test_Cases.Test_Case'Class);
+   procedure Properties (T : in out AUnit.Test_Cases.Test_Case'Class) is
+      pragma Unreferenced (T);
+      type Reals is array (Positive range <>) of Real;
+      E : constant Real := Real'Epsilon;
+      R : Real;
+   begin
+      for Size of Reals'[0.0, 1.0e-6, 36.0, 2000.0] loop
+         R := Plate.Angular_Size (Size, 2000.0).Value;
+         Assert (abs (Plate.Size_From_Angle (R, 2000.0).Value - Size)
+                 <= 16.0 * E * Size, "size inverse");
+      end loop;
+      for Offset of Reals'[-50.0, 0.0, 10.0] loop
+         R := Plate.Focal_Plane_Angle (Offset, 2000.0).Value;
+         Assert (abs (Plate.Focal_Plane_Offset (R, 2000.0).Value - Offset)
+                 <= 16.0 * E * abs Offset, "offset inverse");
+      end loop;
+      R := Plate.Angular_Size (1.0e-5, 1000.0).Value;
+      Assert (abs (R - 1.0e-8) <= 4.0 * E * 1.0e-8, "small angle");
+      Assert (Plate.Plate_Scale (1000.0).Value = 1.0 / 1000.0, "axis scale");
+   end Properties;
+   procedure Props32 is new Properties (Float, Plate32);
+   procedure Props64 is new Properties (Long_Float, Plate64);
+   overriding function Name (T : Case_Type) return AUnit.Message_String is
+      pragma Unreferenced (T);
+   begin
+      return AUnit.Format ("Platescale");
+   end Name;
+
+   overriding procedure Register_Tests (T : in out Case_Type) is
+      use AUnit.Test_Cases.Registration;
+   begin
+      Register_Routine (T, Props32'Access, "Rust properties f32");
+      Register_Routine (T, Props64'Access, "Rust properties f64");
+      Register_Routine (T, Test_Platescale'Access, "Platescale values");
+   end Register_Tests;
+
+   function Suite return AUnit.Test_Suites.Access_Test_Suite is
+      Result : constant AUnit.Test_Suites.Access_Test_Suite :=
+        new AUnit.Test_Suites.Test_Suite;
+      Item   : constant AUnit.Test_Cases.Test_Case_Access := new Case_Type;
+   begin
+      Result.Add_Test (Item);
+      return Result;
+   end Suite;
+end Platescale_Tests;
