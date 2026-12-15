@@ -1,0 +1,15 @@
+with "../ricemath_astro_obs.gpr";
+
+project Example is
+   Obj_Dir := External ("RICEMATH_ADA_OBJ", "obj");
+
+   for Source_Dirs use (".");
+   for Object_Dir use Obj_Dir & "/example";
+   for Exec_Dir use Obj_Dir & "/example";
+   for Main use ("example.adb");
+
+   package Compiler is
+      for Default_Switches ("Ada") use
+        ("-gnat2022", "-gnatwa", "-gnatwe", "-gnata");
+   end Compiler;
+end Example;
