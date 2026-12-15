@@ -99,13 +99,17 @@ package body Version_Tests is
    end Suite;
 end Version_Tests;
 
+with Ada.Command_Line;
 with AUnit.Reporter.Text;
 with AUnit.Run;
 with Version_Tests;
 
 procedure Run_Tests is
-   procedure Run is new AUnit.Run.Test_Runner (Version_Tests.Suite);
+   use type AUnit.Status;
+   function Run is new AUnit.Run.Test_Runner_With_Status (Version_Tests.Suite);
    Reporter : AUnit.Reporter.Text.Text_Reporter;
 begin
-   Run (Reporter);
+   Ada.Command_Line.Set_Exit_Status
+     (if Run (Reporter) = AUnit.Success then Ada.Command_Line.Success
+      else Ada.Command_Line.Failure);
 end Run_Tests;

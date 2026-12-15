@@ -1,4 +1,5 @@
 with Ada.Directories;
+with Ada.Numerics.Generic_Elementary_Functions;
 with Ada.Strings.Unbounded;
 with Ada.Text_IO;
 with AUnit.Assertions;
@@ -12,6 +13,7 @@ package body Airmass_Tests is
 
    package F32 is new Ricemath_Astro_Obs.Airmass (Float);
    package F64 is new Ricemath_Astro_Obs.Airmass (Long_Float);
+   package Math is new Ada.Numerics.Generic_Elementary_Functions (Long_Float);
 
    type Case_Type is new AUnit.Test_Cases.Test_Case with null record;
 
@@ -207,6 +209,72 @@ package body Airmass_Tests is
         (H.Ok and then abs (H.Value - 3.0) < 1.0e-14, "horizon, r = 4");
    end Test_Horizon;
 
+   --  Port of rising_and_below_the_plane_parallel_airmass.
+   procedure Test_Rising (T : in out AUnit.Test_Cases.Test_Case'Class) is
+      pragma Unreferenced (T);
+      Last_P, Last_S : Long_Float := 0.0;
+      Angles : constant array (1 .. 3) of Long_Float := [0.3, 1.0, 1.5];
+   begin
+      for J in 0 .. 156 loop
+         declare
+            Z : constant Long_Float := Long_Float (J) * 0.01;
+            P : constant Long_Float := F64.Airmass_Plane_Parallel (Z).Value;
+            S : constant Long_Float := F64.Airmass_Spherical (Z, 758.0).Value;
+         begin
+            Assert (P >= Last_P and then S >= Last_S, "rising airmass");
+            Assert
+              (S <= P * (1.0 + 4.0 * Long_Float'Epsilon),
+               "spherical below plane parallel");
+            Last_P := P;
+            Last_S := S;
+         end;
+      end loop;
+      for Z of Angles loop
+         declare
+            P : constant Long_Float := F64.Airmass_Plane_Parallel (Z).Value;
+            S : constant Long_Float := F64.Airmass_Spherical (Z, 1.0e12).Value;
+         begin
+            Assert (abs (S - P) <= 1.0e-9 * P, "large radius limit");
+         end;
+      end loop;
+   end Test_Rising;
+
+   --  Port of horizon_and_f32_agrees.
+   procedure Test_Precision (T : in out AUnit.Test_Cases.Test_Case'Class) is
+      pragma Unreferenced (T);
+      Half_Pi : constant Long_Float := 1.5707963267948966;
+      Radii : constant array (1 .. 4) of Long_Float := [1.0, 4.0, 758.0, 1.0e6];
+      Angles : constant array (1 .. 5) of Float := [0.0, 0.2, 0.9, 1.4, 1.57];
+      Ratios : constant array (1 .. 2) of Float := [10.0, 758.0];
+   begin
+      for R of Radii loop
+         declare
+            X : constant Long_Float :=
+              F64.Airmass_Spherical (Half_Pi, R).Value;
+            Want : constant Long_Float := Math.Sqrt (2.0 * R + 1.0);
+         begin
+            Assert
+              (abs (X - Want)
+               <= 1.0e-15 * R + 4.0 * Long_Float'Epsilon * Want,
+               "horizon chord");
+         end;
+      end loop;
+      for Z of Angles loop
+         for R of Ratios loop
+            declare
+               A : constant Long_Float :=
+                 Long_Float (F32.Airmass_Spherical (Z, R).Value);
+               B : constant Long_Float :=
+                 F64.Airmass_Spherical (Long_Float (Z), Long_Float (R)).Value;
+            begin
+               Assert
+                 (abs (A - B) <= 8.0 * Long_Float (Float'Epsilon) * B,
+                  "f32 agrees with f64");
+            end;
+         end loop;
+      end loop;
+   end Test_Precision;
+
    --  Error order and texts, as in the Rust checks.
    procedure Test_Errors (T : in out AUnit.Test_Cases.Test_Case'Class) is
       pragma Unreferenced (T);
@@ -247,6 +315,8 @@ package body Airmass_Tests is
       Register_Routine
         (T, Test_Horizon'Access, "Rust test horizon_and_the_branch");
       Register_Routine (T, Test_Errors'Access, "Error order and texts");
+      Register_Routine (T, Test_Rising'Access, "Rust test rising airmass");
+      Register_Routine (T, Test_Precision'Access, "Rust test horizon and f32");
    end Register_Tests;
 
    function Suite return AUnit.Test_Suites.Access_Test_Suite is
