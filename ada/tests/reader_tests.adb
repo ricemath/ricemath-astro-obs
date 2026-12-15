@@ -9,10 +9,7 @@ with Interfaces;
 with Ada.Unchecked_Conversion;
 with Ricemath_Astro_Obs_Libm;
 
-package body Reader_Tests
-  with SPARK_Mode => Off
-  --  The tests compare floating-point results.
-is
+package body Reader_Tests is
    use AUnit.Assertions;
 
    type Case_Type is new AUnit.Test_Cases.Test_Case with null record;
