@@ -7,7 +7,6 @@ with Ada.Text_IO;
 with AUnit.Assertions;
 with AUnit.Test_Cases;
 with Ricemath_Astro_Obs.Magnitude;
-
 package body Magnitude_Tests is
    use AUnit.Assertions;
    use Ricemath_Astro_Obs;
@@ -15,18 +14,13 @@ package body Magnitude_Tests is
    function Bits is new Ada.Unchecked_Conversion
      (Long_Float, Interfaces.Unsigned_64);
    use type Interfaces.Unsigned_64;
-
    package Mag32 is new Ricemath_Astro_Obs.Magnitude (Float);
    package Mag64 is new Ricemath_Astro_Obs.Magnitude (Long_Float);
-
    type Case_Type is new AUnit.Test_Cases.Test_Case with null record;
-
    overriding function Name (T : Case_Type) return AUnit.Message_String;
    overriding procedure Register_Tests (T : in out Case_Type);
-
    Max_Cols : constant := 16;
    type Cells is array (1 .. Max_Cols) of Unbounded_String;
-
    procedure Split (Line : String; Row : out Cells; Count : out Natural) is
       Start : Positive := Line'First;
    begin
@@ -42,7 +36,6 @@ package body Magnitude_Tests is
 
    --  Zero is a run-time value: the compiler must not fold the division.
    Zero : constant Long_Float := Long_Float'Value ("0.0");
-
    function To_Long (S : String) return Long_Float
    is (if S = "nan"
        then Zero / Zero
@@ -51,14 +44,12 @@ package body Magnitude_Tests is
        elsif S = "-inf"
        then -1.0 / Zero
        else Long_Float'Value (S));
-
    --  A value or an error, with the float type removed.
    type Outcome (Ok : Boolean := True) is record
       Value : Long_Float := 0.0;
       case Ok is
          when True =>
             null;
-
          when False =>
             Failure : Error;
       end case;
@@ -77,13 +68,11 @@ package body Magnitude_Tests is
       new String'("surface_brightness"),
       new String'("apparent_magnitude"),
       new String'("magnitude_error_from_snr")];
-
    type Count_Pair is record
       Rows   : Natural := 0;
       Errors : Natural := 0;
    end record;
    type Counts is array (Names'Range) of Count_Pair;
-
    generic
       type Real is digits <>;
       with package Mag is new Ricemath_Astro_Obs.Magnitude (Real);
@@ -102,7 +91,6 @@ package body Magnitude_Tests is
       Fields   : Natural;
       Failures : Natural := 0;
       Index    : Natural;
-
       function Cell (Name : String) return String is
       begin
          for I in 1 .. Fields loop
@@ -115,7 +103,6 @@ package body Magnitude_Tests is
 
       function Arg (Name : String) return Real
       is (Real (To_Long (Cell (Name))));
-
       procedure Fail (Why : String) is
       begin
          Failures := Failures + 1;
@@ -248,12 +235,10 @@ package body Magnitude_Tests is
    is (if Ada.Directories.Exists ("../tests/fixtures/" & Name)
        then "../tests/fixtures/" & Name
        else "tests/fixtures/" & Name);
-
    function Data (Name : String) return String
    is (if Ada.Directories.Exists ("../tests/data/" & Name)
        then "../tests/data/" & Name
        else "tests/data/" & Name);
-
    procedure Test_Replay (T : in out AUnit.Test_Cases.Test_Case'Class) is
       pragma Unreferenced (T);
       T64, T32 : Counts;
@@ -290,7 +275,6 @@ package body Magnitude_Tests is
       Eps : constant Real := Real'Epsilon;
       type Reals is array (Positive range <>) of Real;
       type Results is array (Positive range <>) of Result;
-
       procedure Same (A, B : Real) is
       begin
          Assert (Bits (Long_Float (A)) = Bits (Long_Float (B)), "same bits");
@@ -465,7 +449,6 @@ package body Magnitude_Tests is
 
    package Props32 is new Properties (Float, Mag32);
    package Props64 is new Properties (Long_Float, Mag64);
-
    procedure Test_Properties (T : in out AUnit.Test_Cases.Test_Case'Class) is
       pragma Unreferenced (T);
    begin
