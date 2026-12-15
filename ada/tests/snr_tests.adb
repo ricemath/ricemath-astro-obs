@@ -36,7 +36,7 @@ package body Snr_Tests is
       procedure Replay (File : String; Expected : Natural) is
          Input : Ada.Text_IO.File_Type;
          Row : Cells; A : Args;
-         Rows : Natural := 0;
+         Counts, Errors : array (1 .. 6) of Natural := [others => 0];
          Names : constant array (1 .. 6) of Text :=
            [new String'("signal_to_noise"), new String'("exposure_time"),
             new String'("limiting_source_rate"), new String'("signal_to_noise_ccd"),
@@ -50,7 +50,10 @@ package body Snr_Tests is
                A (I) := Num (To_String (Row (I + 2)));
             end loop;
             R := Call (Names (Index).all, A);
-            Rows := Rows + 1;
+            Counts (Index) := Counts (Index) + 1;
+            if Want /= "-" then
+               Errors (Index) := Errors (Index) + 1;
+            end if;
             if Want = "-" then
                O := Long_Float'Value (To_String (Row (12)));
                B := Long_Float'Value (To_String (Row (14))) * Long_Float (E)
@@ -91,7 +94,15 @@ package body Snr_Tests is
             end;
          end loop;
          Ada.Text_IO.Close (Input);
-         Assert (Rows = Expected, "row count");
+         if Expected = 82 then
+            Assert (Counts = [28, 28, 26, 0, 0, 0], "base row counts");
+            Assert (Errors = [21, 21, 21, 0, 0, 0], "base error counts");
+         else
+            Assert (Counts (1 .. 3) = [0, 0, 0]
+              and then Counts (4) + Counts (5) + Counts (6) = Expected
+              and then (for all I in 4 .. 6 => Counts (I) >= 11),
+              "CCD row counts");
+         end if;
       end Replay;
       procedure Check (T : in out AUnit.Test_Cases.Test_Case'Class) is
          pragma Unreferenced (T);
