@@ -8,6 +8,7 @@ with Ada.Text_IO;
 with AUnit.Assertions;
 with AUnit.Test_Cases;
 with Ricemath_Astro_Obs;
+with Reader_Tests;
 
 package body Version_Tests is
    use AUnit.Assertions;
@@ -93,6 +94,7 @@ package body Version_Tests is
       Item   : constant AUnit.Test_Cases.Test_Case_Access := new Case_Type;
    begin
       Result.Add_Test (Item);
+      Result.Add_Test (Reader_Tests.Suite);
       return Result;
    end Suite;
 end Version_Tests;
@@ -101,22 +103,11 @@ with Ada.Command_Line;
 with AUnit;
 with AUnit.Reporter.Text;
 with AUnit.Run;
-with AUnit.Test_Suites;
-with Reader_Tests;
 with Version_Tests;
 
 procedure Run_Tests is
-   function All_Tests return AUnit.Test_Suites.Access_Test_Suite is
-      Result : constant AUnit.Test_Suites.Access_Test_Suite :=
-        AUnit.Test_Suites.New_Suite;
-   begin
-      Result.Add_Test (Version_Tests.Suite);
-      Result.Add_Test (Reader_Tests.Suite);
-      return Result;
-   end All_Tests;
-
    use type AUnit.Status;
-   function Run is new AUnit.Run.Test_Runner_With_Status (All_Tests);
+   function Run is new AUnit.Run.Test_Runner_With_Status (Version_Tests.Suite);
    Reporter : AUnit.Reporter.Text.Text_Reporter;
 begin
    if Run (Reporter) /= AUnit.Success then

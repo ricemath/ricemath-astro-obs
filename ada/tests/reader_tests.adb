@@ -42,11 +42,15 @@ package body Reader_Tests is
       Assert (not Within (1.0, 0.0, 0.0, 1.0, 1.0), "wrong zero bound");
       Assert (not Within (Nan, 0.0, 1.0, 1.0, 1.0), "NaN fails replay");
    end Test_Reader;
+   generic
+      type Real is digits <>;
+      File : String;
+   procedure Test_Check;
    procedure Test_Check is
       use Ricemath_Astro_Obs;
-      package Replay_64 is new Fixture_Replay (Long_Float);
+      package Replay_64 is new Fixture_Replay (Real);
       R : constant Fixture_Reader.Read_Result :=
-        Fixture_Reader.Read ("../tests/fixtures/values.tsv");
+        Fixture_Reader.Read ("../tests/fixtures/" & File);
       Errors : Replay_64.Report;
       Good, Bad : Replay_64.Report;
       Error_Col : constant Natural := Fixture_Reader.Column (R.Data, "error");
@@ -84,6 +88,8 @@ package body Reader_Tests is
       Assert (Bad.Rows = Good.Rows and then Bad.Failures > 0,
               "wrong airmass at zenith fails replay");
    end Test_Check;
+   procedure Check_64 is new Test_Check (Long_Float, "values.tsv");
+   procedure Check_32 is new Test_Check (Float, "values_f32.tsv");
    overriding function Name (T : Case_Type) return AUnit.Message_String is
       pragma Unreferenced (T);
    begin
@@ -93,7 +99,8 @@ package body Reader_Tests is
       pragma Unreferenced (T);
    begin
       Test_Reader;
-      Test_Check;
+      Check_64;
+      Check_32;
    end Run_Test;
    function Suite return AUnit.Test_Suites.Access_Test_Suite is
       Result : constant AUnit.Test_Suites.Access_Test_Suite :=

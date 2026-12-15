@@ -67,12 +67,11 @@ package body Fixture_Reader is
    is (T.Columns.Find_Index (To_Unbounded_String (Name)));
    function Number (Field : String) return Parsed is
    begin
-      return (case Field is
-        when "" | "-" => (False, 0.0),
-        when "NaN" | "nan" => (True, Nan),
-        when "inf" | "+inf" => (True, Inf),
-        when "-inf" => (True, -Inf),
-        when others => (True, Long_Float'Value (Field)));
+      return (if Field = "" or Field = "-" then (False, 0.0)
+        elsif Field = "NaN" or Field = "nan" then (True, Nan)
+        elsif Field = "inf" or Field = "+inf" then (True, Inf)
+        elsif Field = "-inf" then (True, -Inf)
+        else (True, Long_Float'Value (Field)));
    exception
       when Constraint_Error => return (False, 0.0);
    end Number;
