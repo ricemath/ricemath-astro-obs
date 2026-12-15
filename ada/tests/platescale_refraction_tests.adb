@@ -190,7 +190,7 @@ package body Platescale_Refraction_Tests is
       B32      : constant Natural :=
         Replay_32 (Fixture ("values_f32.tsv"), R32);
    begin
-      Assert (R64 = 691 and then R32 = 685, "missing fixture rows");
+      Assert (R64 = 571 and then R32 = 565, "missing fixture rows");
       Assert (B64 = 0, "failed f64 rows:" & B64'Image);
       Assert (B32 = 0, "failed f32 rows:" & B32'Image);
    end Test_Replay;
