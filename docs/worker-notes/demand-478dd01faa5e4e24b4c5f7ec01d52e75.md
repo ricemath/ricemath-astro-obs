@@ -15,3 +15,4 @@ The unchanged full gate continues with the archive-tool workaround; waiting for 
 The unchanged full gate continues with the archive-tool workaround; waiting for its remaining checks and final exit status.
 The unchanged full gate continues with the archive-tool workaround; waiting for its remaining checks and final exit status.
 The unchanged full gate continues with the archive-tool workaround; waiting for its remaining checks and final exit status.
+Completed: the unchanged tools/gate.sh exited 0 with final line GATE GREEN, using native Git only for binary archive output. Ada formatting, build, SPARK proof (7 checks), and all 18 AUnit tests passed; gnatcheck was unavailable and skipped by the gate. Only horizon whitespace was changed.
