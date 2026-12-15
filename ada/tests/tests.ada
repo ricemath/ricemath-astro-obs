@@ -7,6 +7,7 @@ end Version_Tests;
 with Ada.Text_IO;
 with AUnit.Assertions;
 with AUnit.Test_Cases;
+with Airmass_Tests;
 with Ricemath_Astro_Obs;
 
 package body Version_Tests is
@@ -93,6 +94,7 @@ package body Version_Tests is
       Item   : constant AUnit.Test_Cases.Test_Case_Access := new Case_Type;
    begin
       Result.Add_Test (Item);
+      Result.Add_Test (Airmass_Tests.Suite);
       return Result;
    end Suite;
 end Version_Tests;
