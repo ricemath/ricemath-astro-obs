@@ -1,8 +1,8 @@
---  Magnitudes. c = (2/5) ln 10; g = 5/2. Checks follow argument order.
---  Each function returns No_Value if its result is not finite.
---  Invalid_Input: arguments must be finite; ratio, distance_pc, pixel_area
---  and snr must also be positive. Names are the lower-case argument names.
---  Magnitude_Total also rejects an empty array. These rules apply below.
+--  Magnitudes: c = (2/5) ln 10; g = 5/2. Checks follow argument order.
+--  No_Value: nonfinite result. Invalid_Input: nonfinite input, or
+--  nonpositive ratio/distance_pc/pixel_area/snr, or empty magnitudes.
+--  Error names are lower-case arguments. These rules apply below.
+
 generic
    type Real is digits <>;
 package Ricemath_Astro_Obs.Magnitude with SPARK_Mode => Off is
