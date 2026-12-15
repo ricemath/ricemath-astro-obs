@@ -13,13 +13,13 @@ is
    Ln_10   : constant Real := Real (Ln10_64);
    Jy_Per  : constant Real := Real (Jy_64);
 
-   Flux_Name  : aliased constant String := "flux_density";
-   Mag_Name   : aliased constant String := "magnitude";
-   Wave_Name  : aliased constant String := "wavelength";
-   Finite_Text : aliased constant String := "must be finite";
+   Flux_Name     : aliased constant String := "flux_density";
+   Mag_Name      : aliased constant String := "magnitude";
+   Wave_Name     : aliased constant String := "wavelength";
+   Finite_Text   : aliased constant String := "must be finite";
    Positive_Text : aliased constant String :=
      "must be finite and greater than 0";
-   Not_Finite : aliased constant String :=
+   Not_Finite    : aliased constant String :=
      "the result is not a finite value of the type";
 
    function Is_Finite (V : Real) return Boolean

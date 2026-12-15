@@ -23,12 +23,12 @@ is
      "must be finite and in [-pi/2, pi/2]";
    Zenith_Text : aliased constant String := "must be finite and in [0, pi]";
 
-   Not_Finite : aliased constant String :=
+   Not_Finite       : aliased constant String :=
      "the result is not a finite value of the type";
-   Pole_Text  : aliased constant String :=
+   Pole_Text        : aliased constant String :=
      "the object is at the zenith or at a pole, so the parallactic angle"
      & " has no direction";
-   Never_Text : aliased constant String :=
+   Never_Text       : aliased constant String :=
      "the object never reaches this zenith distance, or is always beyond it";
    Rate_Zenith_Text : aliased constant String :=
      "the zenith distance rate is undefined at the zenith";
@@ -105,7 +105,7 @@ is
    is
       Check : constant Result :=
         Check_Sky (Hour_Angle, Declination, Latitude);
-      X, Y  : Real;
+      X, Y : Real;
    begin
       if not Check.Ok then
          return Check;
@@ -123,12 +123,12 @@ is
    function Hour_Angle_At_Zenith_Distance
      (Zenith : Real; Declination : Real; Latitude : Real) return Result
    is
-      Zen : constant Result :=
+      Zen                   : constant Result :=
         In_Range (Zen_Name'Access, Zenith, 0.0, Pi, Zenith_Text'Access);
-      Dec : constant Result :=
+      Dec                   : constant Result :=
         In_Range (Dec_Name'Access, Declination, -Half_Pi, Half_Pi,
                   Like_Text'Access);
-      Lat : constant Result :=
+      Lat                   : constant Result :=
         In_Range (Lat_Name'Access, Latitude, -Half_Pi, Half_Pi,
                   Like_Text'Access);
       D, Denominator, Hav_H : Real;
@@ -153,7 +153,7 @@ is
    function Zenith_Distance_Rate
      (Hour_Angle : Real; Declination : Real; Latitude : Real) return Result
    is
-      Check : constant Result :=
+      Check                                  : constant Result :=
         Check_Sky (Hour_Angle, Declination, Latitude);
       Cosine_Product, Half_Hour, Sine, Hav_Z : Real;
    begin
@@ -177,7 +177,7 @@ is
    function Parallactic_Angle_Rate
      (Hour_Angle : Real; Declination : Real; Latitude : Real) return Result
    is
-      Check : constant Result :=
+      Check                                          : constant Result :=
         Check_Sky (Hour_Angle, Declination, Latitude);
       Cos_Lat, Half_Hour, Sine, Factor, X, Y, Dy, Dx : Real;
    begin
