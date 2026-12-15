@@ -254,7 +254,7 @@ package body Flux_Horizon_Tests is
          if not R.Ok then
             Fail (Names (Index).all & ": unexpected error "
                   & Message (R.Failure));
-         elsif (To_Long (Cell ("scale")) = 0.0 and then R.Value /= O)
+         elsif (To_Long (Cell ("scale")) = 0.0 and then Bits (R.Value) /= Bits (O))
            or else not (abs (R.Value - O) <= Bound) then
             Fail (Names (Index).all & ": route O: got" & R.Value'Image);
          elsif Cell ("x") /= "-"
