@@ -289,6 +289,13 @@ package body Platescale_Refraction_Tests is
       R := Refraction_Shell_From_True (H, 1.3, 800.0).Value;
       Assert (abs (Refraction_Shell_From_Apparent (H - R, 1.3, 800.0).Value - R) <= 64.0*E*(1.0 + H), "shell horizon");
       Assert (abs (Refraction_Shell_From_Apparent (H, 2.0, 1.0).Value - H/1.5) <= 4.0*E, "grazing ray");
+      S := Real'Succ (0.0);
+      R := Refraction_Shell_From_Apparent (0.5, Real'Last, S).Value;
+      Assert (R > 0.0 and then R <= Real'Last*S, "subnormal shell");
+      R := Refraction_Shell_From_True (4.0*Real'Model_Small, Real'Succ (1.0), 1.0).Value;
+      Assert (R = 2.0*S, "last midpoint rounds to upper bound");
+      R := Refraction_Shell_From_Apparent (-0.0, 2.0, 1.0).Value;
+      Assert (R = 0.0 and then Real'Copy_Sign (1.0, R) = 1.0, "positive zero");
       Assert (not Refraction_From_Apparent (1.5, 1.5).Ok and then Refraction_From_Apparent (1.5, 0.99).Failure.Name.all = "index", "no ray and low index");
    end Properties;
    procedure Props32 is new Properties (Float, Plate32, Ref32);
