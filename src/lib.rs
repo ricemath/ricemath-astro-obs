@@ -65,6 +65,7 @@ pub mod horizon;
 pub mod magnitude;
 pub mod platescale;
 pub mod refraction;
+pub mod seeing;
 pub mod snr;
 
 pub use error::Error;
