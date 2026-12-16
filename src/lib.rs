@@ -94,6 +94,7 @@ pub use platescale::{
 pub use refraction::{
     differential_refraction, refraction_from_apparent, refraction_from_true, refraction_tan_series,
 };
+pub use seeing::{dawes_limit, seeing_fwhm_fried, seeing_fwhm_power};
 pub use snr::{exposure_time, limiting_source_rate, signal_to_noise};
 
 /// The crate version, from `Cargo.toml`.
