@@ -1,0 +1,8 @@
+ASTROOBS-X14-OZONE-EXTINCTION-BY-WAVELENG-PY: record Python status in the x14 doc
+
+The three built functions (rayleigh_optical_depth, optical_depth_power_law,
+angstrom_exponent) already have Python support in python/ (pyo3 and ctypes).
+Ozone extinction is not built, so no Python function exists for it. The doc
+now says so. No code changed: python/ is outside the task scope.
+
+Co-Authored-By: Claude Haiku 5.5 <noreply@anthropic.com>
