@@ -32,3 +32,5 @@ Status of the functions named by the task (checked on the head of this branch wi
   spec in `spec/`, and tests in `tests/`.
 
 No public function was added in this task, so there are no new signatures to list.
+
+For the C ABI (capi/) and wasm/TypeScript part of this item: nothing is built for ozone extinction by wavelength, so no C or wasm export was added.

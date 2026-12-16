@@ -1,2 +1,3 @@
 - Plan: read x14 expansion doc; it lists built functions or not.
 - If the doc lists nothing built for C/wasm, add one line saying so and stop.
+- Added one line to x14 doc: nothing built for ozone, so no C/wasm export. Running gate next.
