@@ -681,6 +681,8 @@ Signal is the light of your target. Noise is the random change in your count. A 
 
 **Method:** It solves the signal-to-noise equation, which is a quadratic, for the source rate.
 
+Not in this language: dawes_limit, seeing_fwhm_fried, seeing_fwhm_power
+
 ## Release notes
 
 The newest release is first. The list shows what a user of R can see.

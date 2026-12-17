@@ -152,6 +152,9 @@ Here `f_lambda` means erg s^-1 cm^-2 Å^-1, and `f_nu` means Jy. For CCD inputs,
 - [`focal_plane_angle`](#focal_plane_angle): returns Signed field angle (rad); inputs Offset, focal length (same length unit). Gnomonic projection.
 - [`focal_plane_offset`](#focal_plane_offset): returns Signed offset (length unit of focal length); inputs Field angle (rad), focal length (length). Inverse gnomonic projection.
 - [`diffraction_limit`](#diffraction_limit): returns First dark-ring angle (rad); inputs Wavelength, aperture diameter (same length unit). Airy pattern of a clear circular aperture.
+- [`dawes_limit`](#dawes_limit): returns Dawes limit (rad); inputs Aperture diameter (mm). Empirical resolving limit 116/D arcsec.
+- [`seeing_fwhm_fried`](#seeing_fwhm_fried): returns Long-exposure seeing FWHM (rad); inputs Wavelength, Fried parameter r0 (same length unit). Fried 0.98 lambda/r0.
+- [`seeing_fwhm_power`](#seeing_fwhm_power): returns Seeing FWHM scaled to another wavelength (rad); inputs Seeing FWHM at the reference wavelength (rad), wavelength, reference wavelength. Kolmogorov scaling lambda^(-1/5).
 - [`dawes_limit`](#dawes_limit): returns Dawes limit (rad); inputs Aperture diameter (mm). Empirical resolving limit 116 / D arcsec.
 - [`seeing_fwhm_fried`](#seeing_fwhm_fried): returns Seeing FWHM (rad); inputs Wavelength, Fried parameter r0 (same length unit). Long-exposure FWHM 0.98 lambda / r0.
 - [`seeing_fwhm_power`](#seeing_fwhm_power): returns Seeing FWHM at wavelength (rad); inputs Reference FWHM (rad), wavelength, reference wavelength (same length unit). Scales as lambda^(-1/5).
