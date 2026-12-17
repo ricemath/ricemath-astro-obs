@@ -1659,6 +1659,30 @@ fprintf('%.12g\n', result);
 
 - **Method:** It adds the fluxes of all sources and converts the sum back to a magnitude.
 
+### `dawes_limit`
+
+- **In plain words:** The smallest angle a telescope of a given aperture can separate (Dawes empirical rule).
+
+- **Call:** `ricemath.astroobs.dawes_limit(aperture)`
+- **Inputs:** `aperture` is the diameter in millimetres, finite and greater than 0. `double` or `single`; a scalar or an array of the same size.
+- **Output:** the limit in radians, `116 / D` arcseconds converted to radians.
+
+### `seeing_fwhm_fried`
+
+- **In plain words:** The long-exposure seeing width at the observing wavelength, from the Fried parameter r0.
+
+- **Call:** `ricemath.astroobs.seeing_fwhm_fried(wavelength, r0)`
+- **Inputs:** `wavelength` and `r0` in one length unit, finite and greater than 0. `double` or `single`; a scalar broadcasts against an array of the same size.
+- **Output:** the FWHM in radians, `0.98 * wavelength / r0`.
+
+### `seeing_fwhm_power`
+
+- **In plain words:** Moves a seeing width measured at one wavelength to another wavelength.
+
+- **Call:** `ricemath.astroobs.seeing_fwhm_power(fwhm_ref, wavelength, reference_wavelength)`
+- **Inputs:** `fwhm_ref` in radians; the two wavelengths in one unit; all finite and greater than 0. `double` or `single`; a scalar broadcasts against an array of the same size.
+- **Output:** the FWHM in radians, `fwhm_ref * (wavelength / reference_wavelength)^(-1/5)`.
+
 ### `version`
 
 - **In plain words:** Tells you the version of the library.
@@ -1717,7 +1741,7 @@ With two outputs, `[result, err] = ricemath.astroobs.<function>(...)` gives `err
 
 The test suite replays reference cases through the MATLAB and Octave gateway. It checks that every result has the same bits, the same status code and the same detail fields as the Rust library, in double and in single precision. The largest error of each function against the independent reference is in the [validation report](https://github.com/ricemath/ricemath-astro-obs/blob/main/docs/validation-report.json). The gateway adds no error of its own.
 
-Not in this language: dawes_limit, seeing_fwhm_fried, seeing_fwhm_power
+The seeing and Dawes limit functions (`dawes_limit`, `seeing_fwhm_fried`, `seeing_fwhm_power`) are built in MATLAB and Octave, with the same bits as the Rust library.
 
 ## Release notes
 
