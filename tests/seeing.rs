@@ -14,7 +14,7 @@ fn close(got: f64, want: f64, tol: f64) -> bool {
 #[test]
 fn dawes_limit_matches_mpmath_reference() {
     let got = dawes_limit(100.0_f64).unwrap();
-    assert!(close(got, 5.623_838_700_870_617_5e-6, 1e-18));
+    assert!(close(got, 5.623_838_700_870_617e-6, 1e-18));
 }
 
 // Route O: 116 / 50 arcsec in radians = 1.12476774017412350512860071747e-5.
@@ -52,7 +52,7 @@ fn dawes_limit_halves_when_aperture_doubles() {
 #[test]
 fn dawes_limit_f32_matches_f64() {
     let got = f64::from(dawes_limit(100.0_f32).unwrap());
-    assert!(close(got, 5.623_838_700_870_617_5e-6, 1e-12));
+    assert!(close(got, 5.623_838_700_870_617e-6, 1e-12));
 }
 
 #[test]
