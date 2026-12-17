@@ -148,6 +148,15 @@ int32_t rm_astroobs_focal_plane_offset_f32(float angle, float focal_length, floa
 /* Result: radians (wavelength and aperture in the same unit). */
 int32_t rm_astroobs_diffraction_limit(double wavelength, double aperture, double *out, rm_astroobs_error_detail *detail);
 int32_t rm_astroobs_diffraction_limit_f32(float wavelength, float aperture, float *out, rm_astroobs_error_detail *detail);
+/* Result: radians (aperture in millimetres). */
+int32_t rm_astroobs_dawes_limit(double aperture, double *out, rm_astroobs_error_detail *detail);
+int32_t rm_astroobs_dawes_limit_f32(float aperture, float *out, rm_astroobs_error_detail *detail);
+/* Result: radians (wavelength and r0 in the same length unit). */
+int32_t rm_astroobs_seeing_fwhm_fried(double wavelength, double r0, double *out, rm_astroobs_error_detail *detail);
+int32_t rm_astroobs_seeing_fwhm_fried_f32(float wavelength, float r0, float *out, rm_astroobs_error_detail *detail);
+/* Result: radians (reference FWHM in radians; the two wavelengths in the same length unit). */
+int32_t rm_astroobs_seeing_fwhm_power(double fwhm_ref, double wavelength, double reference_wavelength, double *out, rm_astroobs_error_detail *detail);
+int32_t rm_astroobs_seeing_fwhm_power_f32(float fwhm_ref, float wavelength, float reference_wavelength, float *out, rm_astroobs_error_detail *detail);
 /* Result: dimensionless (source rate in electrons per time unit, sky and dark rates per pixel, read noise in electrons rms per pixel, exposure in that time unit). */
 int32_t rm_astroobs_signal_to_noise(double source_rate, double sky_rate, double dark_rate, double read_noise, double pixels, double exposure, double *out, rm_astroobs_error_detail *detail);
 int32_t rm_astroobs_signal_to_noise_f32(float source_rate, float sky_rate, float dark_rate, float read_noise, float pixels, float exposure, float *out, rm_astroobs_error_detail *detail);

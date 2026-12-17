@@ -21,7 +21,7 @@ pub const MAX_VALUES: usize = 16_777_216;
 /// Names of the functions. The index is the function number: the C export lines of the C library
 /// first, then the functions that have no C export, in module order.
 #[rustfmt::skip]
-pub const FUNCTION_NAMES: [&CStr; 53] = [
+pub const FUNCTION_NAMES: [&CStr; 56] = [
     c"airmass_plane_parallel", c"airmass_spherical", c"airmass_exponential",
     c"refraction_from_apparent", c"refraction_from_true", c"differential_refraction",
     c"refraction_tan_series", c"zenith_distance", c"parallactic_angle",
@@ -40,6 +40,8 @@ pub const FUNCTION_NAMES: [&CStr; 53] = [
     c"surface_brightness", c"apparent_magnitude", c"magnitude_error_from_snr",
     c"refraction_shell_from_apparent", c"refraction_shell_from_true", c"signal_to_noise_ccd",
     c"exposure_time_ccd", c"limiting_source_rate_ccd",
+    // Numbers 53 to 55: the seeing and Dawes-limit functions (C exports of the same names).
+    c"dawes_limit", c"seeing_fwhm_fried", c"seeing_fwhm_power",
 ];
 
 /// Why a call failed.
@@ -233,6 +235,9 @@ pub fn call<T: Lane>(function: u32, args: &[f64], out: &mut Vec<f64>) -> Result<
         50 => scalar::<T, 8>(args, out, &["source_rate", "sky_rate", "dark_rate", "read_noise", "digitization_noise", "pixels", "sky_pixels", "exposure", "out"], |[source_rate, sky_rate, dark_rate, read_noise, digitization_noise, pixels, sky_pixels, exposure]| snr::signal_to_noise_ccd(source_rate, sky_rate, dark_rate, read_noise, digitization_noise, pixels, sky_pixels, exposure)),
         51 => scalar::<T, 8>(args, out, &["snr", "source_rate", "sky_rate", "dark_rate", "read_noise", "digitization_noise", "pixels", "sky_pixels", "out"], |[snr, source_rate, sky_rate, dark_rate, read_noise, digitization_noise, pixels, sky_pixels]| snr::exposure_time_ccd(snr, source_rate, sky_rate, dark_rate, read_noise, digitization_noise, pixels, sky_pixels)),
         52 => scalar::<T, 8>(args, out, &["snr", "exposure", "sky_rate", "dark_rate", "read_noise", "digitization_noise", "pixels", "sky_pixels", "out"], |[snr, exposure, sky_rate, dark_rate, read_noise, digitization_noise, pixels, sky_pixels]| snr::limiting_source_rate_ccd(snr, exposure, sky_rate, dark_rate, read_noise, digitization_noise, pixels, sky_pixels)),
+        53 => scalar::<T, 1>(args, out, &["aperture", "out"], |[aperture]| seeing::dawes_limit(aperture)),
+        54 => scalar::<T, 2>(args, out, &["wavelength", "r0", "out"], |[wavelength, r0]| seeing::seeing_fwhm_fried(wavelength, r0)),
+        55 => scalar::<T, 3>(args, out, &["fwhm_ref", "wavelength", "reference_wavelength", "out"], |[fwhm_ref, wavelength, reference_wavelength]| seeing::seeing_fwhm_power(fwhm_ref, wavelength, reference_wavelength)),
         _ => Err(Fault::BadCall("unknown or not yet added function number")),
     }
 }
@@ -510,7 +515,7 @@ mod tests {
     #[test]
     fn new_calls_reject_wrong_counts_and_unknown_numbers() {
         for run in [run::<f64>, run::<f32>] {
-            for function in [3, 4, 5, 6, 15, 16, 17, 18, 19, 20, 21, 22, 29, 30, 31, 32, 33, 34, 35, 36, 37, 45, 46, 47, 48, 49, 50, 51, 52, 53, u32::MAX] {
+            for function in [3, 4, 5, 6, 15, 16, 17, 18, 19, 20, 21, 22, 29, 30, 31, 32, 33, 34, 35, 36, 37, 45, 46, 47, 48, 49, 50, 51, 52, 53, 54, 55, u32::MAX] {
                 STATE.with(|cell| {
                     let mut state = cell.borrow_mut();
                     state.args = vec![0.0];
@@ -622,6 +627,6 @@ mod tests {
         let source = include_str!("../../capi/src/lib.rs");
         let c_exports = source.lines().filter(|l| l.starts_with("scalar! {") || l.starts_with("fit! {")).count();
         // The C library has 5 exports added for the Python binding that this module does not wrap.
-        assert_eq!((c_exports, c_exports + 1), (52, FUNCTION_NAMES.len()));
+        assert_eq!((c_exports, c_exports + 1), (55, FUNCTION_NAMES.len()));
     }
 }

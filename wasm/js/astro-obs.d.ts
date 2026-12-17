@@ -56,6 +56,9 @@ export interface Functions {
   focalPlaneAngle(offset: number, focalLength: number): number;
   focalPlaneOffset(angle: number, focalLength: number): number;
   diffractionLimit(wavelength: number, aperture: number): number;
+  dawesLimit(aperture: number): number;
+  seeingFwhmFried(wavelength: number, r0: number): number;
+  seeingFwhmPower(fwhmRef: number, wavelength: number, referenceWavelength: number): number;
   signalToNoise(sourceRate: number, skyRate: number, darkRate: number, readNoise: number, pixels: number, exposure: number): number;
   exposureTime(snr: number, sourceRate: number, skyRate: number, darkRate: number, readNoise: number, pixels: number): number;
   limitingSourceRate(snr: number, exposure: number, skyRate: number, darkRate: number, readNoise: number, pixels: number): number;
