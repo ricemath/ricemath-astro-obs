@@ -26,19 +26,32 @@ mod tests {
         // SAFETY: `out` and `d` are valid, live, caller-owned values for the duration of each call.
         let code = unsafe { c::rm_astroobs_dawes_limit(200.0, &raw mut out, &raw mut d) };
         assert_eq!(code, 0);
-        assert_eq!(out.to_bits(), seeing::dawes_limit(200.0_f64).unwrap().to_bits());
+        assert_eq!(
+            out.to_bits(),
+            seeing::dawes_limit(200.0_f64).unwrap().to_bits()
+        );
 
         // SAFETY: as above.
-        let code = unsafe { c::rm_astroobs_seeing_fwhm_fried(5.0e-7, 0.1, &raw mut out, &raw mut d) };
-        assert_eq!(code, 0);
-        assert_eq!(out.to_bits(), seeing::seeing_fwhm_fried(5.0e-7_f64, 0.1).unwrap().to_bits());
-
-        // SAFETY: as above.
-        let code = unsafe { c::rm_astroobs_seeing_fwhm_power(1.0e-5, 5.0e-7, 5.5e-7, &raw mut out, &raw mut d) };
+        let code =
+            unsafe { c::rm_astroobs_seeing_fwhm_fried(5.0e-7, 0.1, &raw mut out, &raw mut d) };
         assert_eq!(code, 0);
         assert_eq!(
             out.to_bits(),
-            seeing::seeing_fwhm_power(1.0e-5_f64, 5.0e-7, 5.5e-7).unwrap().to_bits()
+            seeing::seeing_fwhm_fried(5.0e-7_f64, 0.1)
+                .unwrap()
+                .to_bits()
+        );
+
+        // SAFETY: as above.
+        let code = unsafe {
+            c::rm_astroobs_seeing_fwhm_power(1.0e-5, 5.0e-7, 5.5e-7, &raw mut out, &raw mut d)
+        };
+        assert_eq!(code, 0);
+        assert_eq!(
+            out.to_bits(),
+            seeing::seeing_fwhm_power(1.0e-5_f64, 5.0e-7, 5.5e-7)
+                .unwrap()
+                .to_bits()
         );
     }
 
@@ -57,7 +70,9 @@ mod tests {
     fn null_output_is_reported() {
         let mut d = blank();
         // SAFETY: `d` is a valid caller-owned value; the output is null by design of this test.
-        let code = unsafe { c::rm_astroobs_seeing_fwhm_fried(5.0e-7, 0.1, core::ptr::null_mut(), &raw mut d) };
+        let code = unsafe {
+            c::rm_astroobs_seeing_fwhm_fried(5.0e-7, 0.1, core::ptr::null_mut(), &raw mut d)
+        };
         assert_eq!(code, 3 + 256 * 3);
     }
 }
