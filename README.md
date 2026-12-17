@@ -1858,7 +1858,7 @@ We compared each function with an independent calculation at high precision (60 
 
 ### `dawes_limit`
 
-- **In plain words:** Tells you the smallest detail that a telescope of a given diameter can resolve, from an old empirical rule.
+- **In plain words:** Tells you the smallest pair of stars a telescope can just split, from the size of its opening (Dawes' empirical rule).
 
 - **Call:**
 
