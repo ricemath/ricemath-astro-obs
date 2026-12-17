@@ -1,0 +1,21 @@
+test_that("input the C library rejects gives an R error and the session goes on", {
+  err <- tryCatch(airmass_plane_parallel(NaN), ricemath_error = function(e) e)
+  expect_s3_class(err, "ricemath_error")
+  expect_true(err$status != 0L)
+  expect_true(nzchar(conditionMessage(err)))
+  expect_error(airmass_plane_parallel(NaN), class = "ricemath_error")
+  expect_error(airmass_plane_parallel(NaN, single = TRUE), class = "ricemath_error")
+  expect_error(airmass_plane_parallel(c(1, 2)), "one numeric value")
+  expect_error(airmass_plane_parallel("a"), "one numeric value")
+  expect_error(langley_fit(c(1, 2, 3), c(1, 2)), class = "ricemath_error")
+  expect_error(langley_fit(numeric(), numeric()), class = "ricemath_error")
+  expect_error(magnitude_total(numeric()), class = "ricemath_error")
+  expect_true(is.numeric(airmass_plane_parallel(0)))
+})
+
+test_that("both precisions agree to single precision", {
+  expect_equal(airmass_plane_parallel(0.5, single = TRUE), airmass_plane_parallel(0.5), tolerance = 1e-6)
+  fit <- langley_fit(c(1, 2, 3), c(2, 4, 6))
+  expect_named(fit, c("slope", "intercept"))
+  expect_equal(unname(fit), c(2, 0), tolerance = 1e-9)
+})

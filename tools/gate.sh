@@ -564,6 +564,23 @@ mkdir -p target/perl
 cargo run --offline --locked $J --quiet -p ricemath-astro-obs-wasm --example fixture_results > target/perl/fixture_results.tsv
 RICEMATH_ASTRO_OBS_LIB="$PWD/target/release/libricemath_astro_obs_capi.so" RICEMATH_ASTRO_OBS_RESULTS="$PWD/target/perl/fixture_results.tsv" prove -I perl/lib -r perl/t
 
+step "R: generated files are current, package installs, testthat passes (r/)"
+Rscript -e 'library(testthat)' >/dev/null 2>&1 || fail "required R package testthat is missing"
+python3 -I r/tools/gen_wrappers.py
+git diff --exit-code -- r/src/wrappers.c r/R/functions.R r/NAMESPACE r/man/ricemathastroobs.Rd \
+  || fail "r/ generated files differ from the output of r/tools/gen_wrappers.py"
+cargo build --offline --locked $J --release -p ricemath-astro-obs-capi
+r_work=$(mktemp -d "$PWD/target/r-XXXXXX")
+mkdir -p "$r_work/lib" "$r_work/tree" target/perl
+cargo run --offline --locked $J --quiet -p ricemath-astro-obs-wasm --example fixture_results > target/perl/fixture_results.tsv
+# The copy keeps r/ and capi/ side by side, so ../../capi/include in r/src/Makevars resolves.
+cp -R r "$r_work/tree/r"
+cp -R capi "$r_work/tree/capi"
+RICEMATH_ASTRO_OBS_LIBDIR="$PWD/target/release" R CMD INSTALL --library="$r_work/lib" "$r_work/tree/r"
+LD_LIBRARY_PATH="$PWD/target/release${LD_LIBRARY_PATH:+:$LD_LIBRARY_PATH}" R_LIBS="$r_work/lib" \
+  RICEMATH_ASTRO_OBS_RESULTS="$PWD/target/perl/fixture_results.tsv" \
+  Rscript -e 'library(testthat); library(ricemathastroobs); test_dir("r/tests/testthat", reporter = "summary", stop_on_failure = TRUE)'
+
 step "Perl: standalone CPAN tarball outside the repository"
 python3 -I - <<'PYTHON'
 import os
