@@ -78,12 +78,31 @@ def dispatcher(funcs, bits):
         f"       01 LS-ARGS.\n          05 LS-A {usage} OCCURS 8.\n",
         f"       01 LS-SPLIT REDEFINES LS-ARGS.\n          05 LS-AIR {usage} OCCURS 4.\n"
         f"          05 LS-MAG {usage} OCCURS 4.\n",
+        "       01 LS-ARGB REDEFINES LS-ARGS.\n          05 LS-B BINARY-LONG UNSIGNED OCCURS 8.\n"
+        if bits == 32
+        else "",
         f"       01 LS-OUTS.\n          05 LS-OUT {usage} OCCURS 2.\n",
         "       01 LS-DETAIL PIC X(208).\n",
         "       01 LS-RC BINARY-LONG.\n",
         "       PROCEDURE DIVISION USING LS-NAME LS-N LS-ARGS LS-OUTS",
         " LS-DETAIL LS-RC.\n",
         "           MOVE -1 TO LS-RC\n",
+        *(
+            [
+                "      *> cobc declares the C function without a prototype, so it widens a\n",
+                "      *> COMP-1 BY VALUE to a double. The C side reads the low 32 bits of the\n",
+                "      *> argument register as a float: put the float bits there.\n",
+                "           PERFORM VARYING WS-I FROM 1 BY 1 UNTIL WS-I > 8\n",
+                "              MOVE LS-B(WS-I) TO WS-PAD-BITS(WS-I)\n",
+                "           END-PERFORM\n",
+            ]
+            if bits == 32
+            else [
+                "           PERFORM VARYING WS-I FROM 1 BY 1 UNTIL WS-I > 8\n",
+                "              MOVE LS-A(WS-I) TO WS-P(WS-I)\n",
+                "           END-PERFORM\n",
+            ]
+        ),
         "           EVALUATE LS-NAME\n",
     ]
     for name, n, arrays in funcs:
@@ -91,19 +110,21 @@ def dispatcher(funcs, bits):
         lines.append(f'             WHEN "{short}"\n')
         sym = f'"{name}{suffix}"'
         if short == "langley_fit":
+            lines.append("               MOVE 4 TO WS-LEN\n")
             lines.append(
                 f"               CALL STATIC {sym} USING BY REFERENCE LS-AIR(1)\n"
-                "                 BY VALUE 4 BY REFERENCE LS-MAG(1) BY VALUE 4\n"
+                "                 BY VALUE WS-LEN BY REFERENCE LS-MAG(1) BY VALUE WS-LEN\n"
                 "                 BY REFERENCE LS-OUT(1) LS-DETAIL RETURNING LS-RC\n"
             )
         elif short == "magnitude_total":
+            lines.append("               MOVE LS-N TO WS-LEN\n")
             lines.append(
                 f"               CALL STATIC {sym} USING BY REFERENCE LS-A(1)\n"
-                "                 BY VALUE LS-N BY REFERENCE LS-OUT(1) LS-DETAIL\n"
+                "                 BY VALUE WS-LEN BY REFERENCE LS-OUT(1) LS-DETAIL\n"
                 "                 RETURNING LS-RC\n"
             )
         else:
-            vals = " ".join(f"LS-A({i})" for i in range(1, n + 1))
+            vals = " ".join(f"WS-P({i})" for i in range(1, n + 1))
             lines.append(
                 f"               CALL STATIC {sym} USING BY VALUE {vals}\n"
                 "                 BY REFERENCE LS-OUT(1) LS-DETAIL RETURNING LS-RC\n"
