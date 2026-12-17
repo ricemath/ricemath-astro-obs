@@ -1977,3 +1977,14 @@ bad line: R	f64	53	seeing:1	4039666666666666	3ef737749e0183b7	0	- at perl/t/10-r
 perl/t/10-replay.t .. 
 Dubious, test returned 255 (wstat 65280, 0xff00)
 All 1 subtests passed 
+perl/t/20-docs.t .... ok
+perl/t/21-dist.t .... ok
+perl/t/22-pod.t ..... ok
+
+Test Summary Report
+-------------------
+perl/t/10-replay.t (Wstat: 65280 (exited 255) Tests: 1 Failed: 0)
+  Non-zero exit status: 255
+  Parse errors: No plan found in TAP output
+Files=8, Tests=5371,  7 wallclock secs ( 0.49 usr  0.05 sys +  5.54 cusr  1.13 csys =  7.21 CPU)
+Result: FAIL
