@@ -1895,7 +1895,7 @@ Ok(5.623838700870617e-6)
 
 ### `seeing_fwhm_fried`
 
-- **In plain words:** Tells you how wide a star's blur is from the air turbulence, for a long exposure.
+- **In plain words:** Tells you how wide a star looks in a long exposure through turbulent air, from the air's coherence length (Fried's form).
 
 - **Call:**
 
@@ -1936,7 +1936,7 @@ Ok(5.39e-6)
 
 ### `seeing_fwhm_power`
 
-- **In plain words:** Moves a seeing width measured at one wavelength to another wavelength.
+- **In plain words:** Tells you how a measured star width at one wavelength changes at another wavelength.
 
 - **Call:**
 
