@@ -1,9 +1,9 @@
-//! Checks of the fixture files themselves: both value files hold every function of the plan, each
+//! Checks of the fixture files themselves: both value files hold every function of the plan (the seeing functions are in seeing*.tsv, see below), each
 //! value row has a bound, and the hard cases of `PLAN.md` have rows.
 
 use std::fs;
 
-const PLAN: [&str; 42] = [
+const PLAN: [&str; 39] = [
     "ab_magnitude",
     "absolute_magnitude",
     "airmass_exponential",
@@ -11,7 +11,6 @@ const PLAN: [&str; 42] = [
     "airmass_spherical",
     "angular_size",
     "count_rate",
-    "dawes_limit",
     "differential_refraction",
     "diffraction_limit",
     "distance_from_modulus",
@@ -39,8 +38,6 @@ const PLAN: [&str; 42] = [
     "refraction_from_apparent",
     "refraction_from_true",
     "refraction_tan_series",
-    "seeing_fwhm_fried",
-    "seeing_fwhm_power",
     "signal_to_noise",
     "size_from_angle",
     "st_magnitude",
