@@ -4,7 +4,7 @@
 # "GATE GREEN".
 set -euo pipefail
 JS_TOOLS="${RICEMATH_JS_TOOLS:-$HOME/.local/share/ricemath-js-tools}"
-export PATH="$JS_TOOLS/node_modules/.bin:$HOME/.local/bin:$HOME/.cargo/bin:$PATH:$HOME/.local/go/bin:$HOME/go/bin:$HOME/perl5/bin"
+export PATH="$HOME/.local/rlang/bin:$JS_TOOLS/node_modules/.bin:$HOME/.local/bin:$HOME/.cargo/bin:$PATH:$HOME/.local/go/bin:$HOME/go/bin:$HOME/perl5/bin"
 export PERL5LIB="$HOME/perl5/lib/perl5${PERL5LIB:+:$PERL5LIB}"
 cd "$(dirname "$0")/.."
 export CARGO_NET_OFFLINE=true
@@ -27,7 +27,8 @@ require_target() {
 
 for tool in c++ cargo cc clang-tidy cppcheck g++ gcc go gofumpt goimports golangci-lint \
   mh_lint mh_metric mh_style mkoctfile nm node octave perl perlcritic perltidy \
-  podchecker prove python3 ruff rustup staticcheck tsc wine x86_64-w64-mingw32-gcc; do
+  podchecker prove python3 ruff rustup staticcheck tsc wine x86_64-w64-mingw32-gcc \
+  R Rscript; do
   require_tool "$tool"
 done
 for target in thumbv7em-none-eabihf wasm32-unknown-unknown x86_64-pc-windows-gnu; do
@@ -37,6 +38,8 @@ perl -MFFI::Platypus -e1 >/dev/null 2>&1 || fail "required Perl module FFI::Plat
 perl -MTest2::V0 -e1 >/dev/null 2>&1 || fail "required Perl module Test2::V0 is missing"
 python3 -c 'import pytest' >/dev/null 2>&1 || fail "required Python module pytest is missing"
 python3 -c 'import setuptools, wheel' >/dev/null 2>&1 || fail "required Python modules setuptools and wheel are missing"
+Rscript -e 'quit(status = if (requireNamespace("testthat", quietly = TRUE)) 0L else 1L)' \
+  >/dev/null 2>&1 || fail "required R package testthat is missing"
 cargo fmt --version >/dev/null 2>&1 || fail "required Rust component rustfmt is not installed"
 cargo clippy --version >/dev/null 2>&1 || fail "required Rust component clippy is not installed"
 

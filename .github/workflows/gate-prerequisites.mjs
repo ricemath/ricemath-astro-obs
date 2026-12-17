@@ -10,7 +10,8 @@ const gate = readFileSync(new URL("../../tools/gate.sh", import.meta.url), "utf8
 const tools = (
   "c++ cargo cc clang-tidy cppcheck g++ gcc go gofumpt goimports golangci-lint " +
   "mh_lint mh_metric mh_style mkoctfile nm node octave perl perlcritic perltidy " +
-  "podchecker prove python3 ruff rustup staticcheck tsc wine x86_64-w64-mingw32-gcc"
+  "podchecker prove python3 ruff rustup staticcheck tsc wine x86_64-w64-mingw32-gcc " +
+  "R Rscript"
 ).split(" ");
 const targets = "thumbv7em-none-eabihf wasm32-unknown-unknown x86_64-pc-windows-gnu".split(" ");
 
@@ -67,6 +68,7 @@ fi`,
     stub("perl", `[[ "$1" != "-M${module}" ]]`);
   }
   if (module === "pytest") stub("python3", "exit 1");
+  if (module === "testthat") stub("Rscript", "exit 1");
   return spawnSync("/bin/bash", ["tools/gate.sh"], {
     cwd: root,
     env: {
@@ -126,10 +128,11 @@ test("target installed only in another toolchain fails before cargo", (t) => {
 test("rustup failure is diagnosed", (t) => {
   rejected(runGate(t, { rustupFails: true }), "cannot list installed Rust targets");
 });
-for (const module of ["FFI::Platypus", "Test2::V0", "pytest"]) {
+for (const module of ["FFI::Platypus", "Test2::V0", "pytest", "testthat"]) {
   test(`missing module ${module} fails before builds`, (t) => {
-    const language = module === "pytest" ? "Python" : "Perl";
-    rejected(runGate(t, { module }), `required ${language} module ${module} is missing`);
+    const language = module === "pytest" ? "Python" : module === "testthat" ? "R" : "Perl";
+    const noun = module === "testthat" ? "package" : "module";
+    rejected(runGate(t, { module }), `required ${language} ${noun} ${module} is missing`);
   });
 }
 for (const component of ["fmt", "clippy"]) {
@@ -541,7 +544,8 @@ test("setup covers all gate tools, modules, targets and lockfiles", () => {
   // These commands are in the Ubuntu runner image or its Rust, Node and Go setup steps.
   const image = (
     "awk basename bash cat chmod cmp cp cut diff dirname env find git grep id mkdir " +
-    "mktemp nice rmdir sed sort tail tar timeout cargo go node perl podchecker prove python3 rustup"
+    "mktemp nice rmdir sed sort tail tar timeout cargo go node perl podchecker prove python3 rustup " +
+    "R Rscript"
   ).split(" ");
   const supplied = new Set([
     ...image,
