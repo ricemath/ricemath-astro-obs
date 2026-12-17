@@ -4,15 +4,14 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[2]
 ref = (ROOT / "docs/pages/functions.md").read_text()
-langs = re.search(r"^\*\*Languages:\*\*.*$", ref, re.M).group(0)
+langs = re.findall(r"^\*\*Languages:\*\*.*$", ref, re.MULTILINE)[0]
 footer = ref[ref.index("---\n**[justanyone.com]"):]
-words = ref[ref.index("**Words to know**") if "**Words to know**" in ref else ref.index("## Words to know"):]
 start = ref.index("## Airmass")
 end = ref.index("\n---\n**[justanyone.com]")
 functions = ref[start:end].rstrip() + "\n"
 words_start = ref.index("## Words to know")
 words_text = ref[words_start:start].replace("## Words to know", "**Words to know**", 1).rstrip() + "\n"
-intro = re.search(r"## In plain words\n\n(.*?)\n\n", ref, re.S).group(1)
+intro = re.findall(r"## In plain words\n\n(.*?)\n\n", ref, re.DOTALL)[0]
 
 page = f"""# ricemathastroobs
 
