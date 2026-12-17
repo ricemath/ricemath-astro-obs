@@ -5,6 +5,8 @@ Will add an R package under r/ that calls capi via .Call, with tests that replay
 Why: owner request is R support laid out like python/ and go/, tested against the C library, no GPL, gate ends GATE GREEN.
 
 First: read AGENTS.md, PLAN.md, the C header, an existing language binding, tools/gate.sh, and the user-page pattern.
+Read the C header (all rm_astroobs_* exports), python replay layout, check_pages Languages line, and the checked C example output in docs/c-api.md.
+Next: generate the R package under r/ (DESCRIPTION, NAMESPACE, R/, src/.Call, tests/testthat, man/, README), then point the gate and the user pages at it.
 - 2026-12-17T05:20:44Z launcher: no commit for 60 s; 91 s elapsed. Files changed so far: docs/worker-notes/demand-ceeb1e94fdd64c97aa7c31f5622cec7c.md.
 - 2026-12-17T05:21:46Z launcher: no commit for 61 s; 154 s elapsed. Files changed so far: docs/worker-notes/demand-ceeb1e94fdd64c97aa7c31f5622cec7c.md.
 - 2026-12-17T05:22:51Z launcher: no commit for 61 s; 218 s elapsed. Files changed so far: docs/worker-notes/demand-ceeb1e94fdd64c97aa7c31f5622cec7c.md.
