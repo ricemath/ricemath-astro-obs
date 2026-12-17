@@ -7,6 +7,10 @@ __pycache__/
 .DS_Store
 *.swp
 .codegraph/
+# R package compile products (R CMD INSTALL --clean also removes them).
+r/src/*.o
+r/src/*.so
+r/src/*.dll
 # Made by wasm/build-npm.sh; never committed.
 /wasm/js/astro-obs.wasm
 /wasm/js/LICENSE-MIT
