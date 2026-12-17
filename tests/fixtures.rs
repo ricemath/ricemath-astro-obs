@@ -1,4 +1,4 @@
-//! Checks of the fixture files themselves: both files hold every function of the plan, each
+//! Checks of the fixture files themselves: both value files hold every function of the plan, each
 //! value row has a bound, and the hard cases of `PLAN.md` have rows.
 
 use std::fs;
@@ -69,6 +69,23 @@ fn both_files_hold_the_plan() {
         names.sort_unstable();
         names.dedup();
         assert_eq!(names, PLAN, "{name}");
+    }
+}
+
+/// The seeing functions have their own fixture files (`seeing.tsv`, `seeing_f32.tsv`), so the
+/// cross-language replays, which read only `values*.tsv`, do not need the seeing names.
+#[test]
+fn seeing_files_hold_the_seeing_functions() {
+    for name in ["seeing.tsv", "seeing_f32.tsv"] {
+        let t = rows(name).unwrap();
+        let mut names: Vec<&str> = t[1..].iter().map(|r| r[0].as_str()).collect();
+        names.sort_unstable();
+        names.dedup();
+        assert_eq!(
+            names,
+            ["dawes_limit", "seeing_fwhm_fried", "seeing_fwhm_power"],
+            "{name}"
+        );
     }
 }
 
