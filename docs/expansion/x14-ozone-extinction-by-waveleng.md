@@ -32,3 +32,11 @@ Status of the functions named by the task (checked on the head of this branch wi
   spec in `spec/`, and tests in `tests/`.
 
 No public function was added in this task, so there are no new signatures to list.
+
+For the C ABI (capi/) and wasm/TypeScript part of this item: nothing is built for ozone extinction by wavelength, so no C or wasm export was added.
+
+Python part: the three built functions (`rayleigh_optical_depth`, `optical_depth_power_law`, `angstrom_exponent`) already have Python support in `python/` (pyo3 in `python/pyo3/src/functions.rs`, ctypes in `python/pyrmathastroobs/_native.py`, with their `_f32` forms). No Python code was added by this task, because `python/` is outside its scope. Ozone extinction has no Python function, for the reasons above.
+
+Ada and Perl part: the three built functions already have Ada bindings (`ada/src/ricemath_astro_obs-extinction.ads`: `Optical_Depth_Power_Law`, `Angstrom_Exponent`, `Rayleigh_Optical_Depth`) and Perl bindings (`perl/lib/Math/RiceMath/AstroObs.pm`, with their `_f32` forms). No Ada or Perl code was added by this task. Ozone extinction has no Ada or Perl function, for the reasons above.
+
+Go part (go/): the three built functions are already ported as `OpticalDepthPowerLaw`, `AngstromExponent` and `RayleighOpticalDepth` in `go/extinction.go`, and `go test ./...` passes. Ozone extinction has no Go function, for the same reasons as above.
