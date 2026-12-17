@@ -1,0 +1,73 @@
+# generator: tools/oracle/gen_fixtures.py 1.0; python 3.14.4, mpmath 1.3.0, numpy 2.3.5, scipy 1.16.3; date 2026-12-16
+# type: f32; eps = 2^-23; route O at 60 digits; inputs rounded to the type (shortest round-trip text)
+# route O: |y - o| <= k * eps * scale; scale = |o| + sum_i |a_i do/da_i| (central differences of route O, relative step 1e-25); a row with scale 0 must give o exactly
+# route X: |y - x| <= k * eps * scale + |x - o| where x is given (x farther than 1e-6 scale from o is dropped: 15 values dropped)
+# route S (f64 inputs only): 0 cases, largest |o - s| / scale = 0.0
+# cases left out (a NoValue edge within 1e-6, an angle within 1e-6 of the wrap at pi, a result below the smallest normal value of the type, or a scale above the largest float64): 54
+# error: InvalidInput:<name> (the first argument that fails its rule) or NoValue
+function	variant	a1	a2	a3	a4	a5	a6	a7	a8	error	o	scale	k	x
+dawes_limit	-	25.399999618530273	-	-	-	-	-	-	-	-	2.214109758004804e-05	4.428219516009608e-05	32	2.214109758004804e-05
+dawes_limit	-	50.0	-	-	-	-	-	-	-	-	1.1247677401741235e-05	2.249535480348247e-05	32	1.1247677401741235e-05
+dawes_limit	-	100.0	-	-	-	-	-	-	-	-	5.623838700870617e-06	1.1247677401741235e-05	32	5.623838700870617e-06
+dawes_limit	-	200.0	-	-	-	-	-	-	-	-	2.8119193504353087e-06	5.623838700870617e-06	32	2.8119193504353087e-06
+dawes_limit	-	1000.0	-	-	-	-	-	-	-	-	5.623838700870618e-07	1.1247677401741236e-06	32	5.623838700870618e-07
+dawes_limit	-	0.0	-	-	-	-	-	-	-	InvalidInput:aperture	-	-	-	-
+dawes_limit	-	-1.0	-	-	-	-	-	-	-	InvalidInput:aperture	-	-	-	-
+dawes_limit	-	nan	-	-	-	-	-	-	-	InvalidInput:aperture	-	-	-	-
+dawes_limit	-	inf	-	-	-	-	-	-	-	InvalidInput:aperture	-	-	-	-
+seeing_fwhm_fried	-	300.0	0.05000000074505806	-	-	-	-	-	-	-	5879.999912381173	17639.99973714352	32	5879.999912381173
+seeing_fwhm_fried	-	300.0	0.10000000149011612	-	-	-	-	-	-	-	2939.9999561905865	8819.99986857176	32	2939.9999561905865
+seeing_fwhm_fried	-	300.0	0.20000000298023224	-	-	-	-	-	-	-	1469.9999780952933	4409.99993428588	32	1469.9999780952933
+seeing_fwhm_fried	-	500.0	0.05000000074505806	-	-	-	-	-	-	-	9799.999853968622	29399.999561905868	32	9799.999853968622
+seeing_fwhm_fried	-	500.0	0.10000000149011612	-	-	-	-	-	-	-	4899.999926984311	14699.999780952934	32	4899.999926984311
+seeing_fwhm_fried	-	500.0	0.20000000298023224	-	-	-	-	-	-	-	2449.9999634921555	7349.999890476467	32	2449.9999634921555
+seeing_fwhm_fried	-	800.0	0.05000000074505806	-	-	-	-	-	-	-	15679.999766349796	47039.999299049385	32	15679.999766349796
+seeing_fwhm_fried	-	800.0	0.10000000149011612	-	-	-	-	-	-	-	7839.999883174898	23519.999649524692	32	7839.999883174898
+seeing_fwhm_fried	-	800.0	0.20000000298023224	-	-	-	-	-	-	-	3919.999941587449	11759.999824762346	32	3919.999941587449
+seeing_fwhm_fried	-	2200.0	0.05000000074505806	-	-	-	-	-	-	-	43119.99935746194	129359.99807238582	32	43119.99935746194
+seeing_fwhm_fried	-	2200.0	0.10000000149011612	-	-	-	-	-	-	-	21559.99967873097	64679.99903619291	32	21559.99967873097
+seeing_fwhm_fried	-	2200.0	0.20000000298023224	-	-	-	-	-	-	-	10779.999839365484	32339.999518096454	32	10779.999839365484
+seeing_fwhm_fried	-	0.0	0.10000000149011612	-	-	-	-	-	-	InvalidInput:wavelength	-	-	-	-
+seeing_fwhm_fried	-	-1.0	0.10000000149011612	-	-	-	-	-	-	InvalidInput:wavelength	-	-	-	-
+seeing_fwhm_fried	-	nan	0.10000000149011612	-	-	-	-	-	-	InvalidInput:wavelength	-	-	-	-
+seeing_fwhm_fried	-	inf	0.10000000149011612	-	-	-	-	-	-	InvalidInput:wavelength	-	-	-	-
+seeing_fwhm_fried	-	500.0	0.0	-	-	-	-	-	-	InvalidInput:r0	-	-	-	-
+seeing_fwhm_fried	-	500.0	-1.0	-	-	-	-	-	-	InvalidInput:r0	-	-	-	-
+seeing_fwhm_fried	-	500.0	nan	-	-	-	-	-	-	InvalidInput:r0	-	-	-	-
+seeing_fwhm_fried	-	500.0	inf	-	-	-	-	-	-	InvalidInput:r0	-	-	-	-
+seeing_fwhm_power	-	9.999999974752427e-07	300.0	550.0	-	-	-	-	-	-	1.1288813178800463e-06	2.7093151629121107e-06	32	1.1288813178800463e-06
+seeing_fwhm_power	-	9.999999974752427e-07	300.0	1000.0	-	-	-	-	-	-	1.2722596333272453e-06	3.0534231199853885e-06	32	1.2722596333272453e-06
+seeing_fwhm_power	-	9.999999974752427e-07	500.0	550.0	-	-	-	-	-	-	1.0192448739181106e-06	2.4461876974034656e-06	32	1.0192448739181106e-06
+seeing_fwhm_power	-	9.999999974752427e-07	500.0	1000.0	-	-	-	-	-	-	1.1486983520968504e-06	2.756876045032441e-06	32	1.1486983520968504e-06
+seeing_fwhm_power	-	9.999999974752427e-07	800.0	550.0	-	-	-	-	-	-	9.278003657865714e-07	2.2267208778877714e-06	32	9.278003657865715e-07
+seeing_fwhm_power	-	9.999999974752427e-07	800.0	1000.0	-	-	-	-	-	-	1.0456395499512872e-06	2.509534919883089e-06	32	1.045639549951287e-06
+seeing_fwhm_power	-	9.999999974752427e-07	2200.0	550.0	-	-	-	-	-	-	7.578582813417909e-07	1.818859875220298e-06	32	7.578582813417908e-07
+seeing_fwhm_power	-	9.999999974752427e-07	2200.0	1000.0	-	-	-	-	-	-	8.541132569583167e-07	2.04987181669996e-06	32	8.541132569583167e-07
+seeing_fwhm_power	-	9.999999747378752e-06	300.0	550.0	-	-	-	-	-	-	1.1288812922122568e-05	2.709315101309416e-05	32	1.1288812922122568e-05
+seeing_fwhm_power	-	9.999999747378752e-06	300.0	1000.0	-	-	-	-	-	-	1.2722596043994103e-05	3.053423050558585e-05	32	1.2722596043994103e-05
+seeing_fwhm_power	-	9.999999747378752e-06	500.0	550.0	-	-	-	-	-	-	1.0192448507431654e-05	2.4461876417835967e-05	32	1.0192448507431652e-05
+seeing_fwhm_power	-	9.999999747378752e-06	500.0	1000.0	-	-	-	-	-	-	1.1486983259784738e-05	2.7568759823483372e-05	32	1.1486983259784738e-05
+seeing_fwhm_power	-	9.999999747378752e-06	800.0	550.0	-	-	-	-	-	-	9.278003446908335e-06	2.226720827258e-05	32	9.278003446908335e-06
+seeing_fwhm_power	-	9.999999747378752e-06	800.0	1000.0	-	-	-	-	-	-	1.0456395261761963e-05	2.5095348628228712e-05	32	1.0456395261761963e-05
+seeing_fwhm_power	-	9.999999747378752e-06	2200.0	550.0	-	-	-	-	-	-	7.578582641100885e-06	1.8188598338642124e-05	32	7.578582641100884e-06
+seeing_fwhm_power	-	9.999999747378752e-06	2200.0	1000.0	-	-	-	-	-	-	8.541132375380295e-06	2.049871770091271e-05	32	8.541132375380295e-06
+seeing_fwhm_power	-	4.800000169780105e-06	300.0	550.0	-	-	-	-	-	-	5.418630531166538e-06	1.300471327479969e-05	32	5.418630531166538e-06
+seeing_fwhm_power	-	4.800000169780105e-06	300.0	1000.0	-	-	-	-	-	-	6.106846471393457e-06	1.4656431531344297e-05	32	6.106846471393457e-06
+seeing_fwhm_power	-	4.800000169780105e-06	500.0	550.0	-	-	-	-	-	-	4.892375580206495e-06	1.1741701392495587e-05	32	4.892375580206494e-06
+seeing_fwhm_power	-	4.800000169780105e-06	500.0	1000.0	-	-	-	-	-	-	5.513752299011896e-06	1.323300551762855e-05	32	5.513752299011896e-06
+seeing_fwhm_power	-	4.800000169780105e-06	800.0	550.0	-	-	-	-	-	-	4.453441924541447e-06	1.0688260618899473e-05	32	4.453441924541447e-06
+seeing_fwhm_power	-	4.800000169780105e-06	800.0	1000.0	-	-	-	-	-	-	5.019070029966905e-06	1.2045768071920571e-05	32	5.019070029966905e-06
+seeing_fwhm_power	-	4.800000169780105e-06	2200.0	550.0	-	-	-	-	-	-	3.6377198882942144e-06	8.730527731906116e-06	32	3.6377198882942144e-06
+seeing_fwhm_power	-	4.800000169780105e-06	2200.0	1000.0	-	-	-	-	-	-	4.099743788762217e-06	9.83938509302932e-06	32	4.099743788762217e-06
+seeing_fwhm_power	-	0.0	500.0	550.0	-	-	-	-	-	InvalidInput:fwhm_ref	-	-	-	-
+seeing_fwhm_power	-	-1.0	500.0	550.0	-	-	-	-	-	InvalidInput:fwhm_ref	-	-	-	-
+seeing_fwhm_power	-	nan	500.0	550.0	-	-	-	-	-	InvalidInput:fwhm_ref	-	-	-	-
+seeing_fwhm_power	-	inf	500.0	550.0	-	-	-	-	-	InvalidInput:fwhm_ref	-	-	-	-
+seeing_fwhm_power	-	9.999999747378752e-06	0.0	550.0	-	-	-	-	-	InvalidInput:wavelength	-	-	-	-
+seeing_fwhm_power	-	9.999999747378752e-06	-1.0	550.0	-	-	-	-	-	InvalidInput:wavelength	-	-	-	-
+seeing_fwhm_power	-	9.999999747378752e-06	nan	550.0	-	-	-	-	-	InvalidInput:wavelength	-	-	-	-
+seeing_fwhm_power	-	9.999999747378752e-06	inf	550.0	-	-	-	-	-	InvalidInput:wavelength	-	-	-	-
+seeing_fwhm_power	-	9.999999747378752e-06	500.0	0.0	-	-	-	-	-	InvalidInput:reference_wavelength	-	-	-	-
+seeing_fwhm_power	-	9.999999747378752e-06	500.0	-1.0	-	-	-	-	-	InvalidInput:reference_wavelength	-	-	-	-
+seeing_fwhm_power	-	9.999999747378752e-06	500.0	nan	-	-	-	-	-	InvalidInput:reference_wavelength	-	-	-	-
+seeing_fwhm_power	-	9.999999747378752e-06	500.0	inf	-	-	-	-	-	InvalidInput:reference_wavelength	-	-	-	-
