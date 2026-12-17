@@ -13,8 +13,11 @@ fn parse(field: &str) -> f64 {
 
 #[test]
 fn seeing_functions_agree_with_route_x_fixture_rows() {
-    let text = fs::read_to_string(concat!(env!("CARGO_MANIFEST_DIR"), "/tests/fixtures/values.tsv"))
-        .expect("values.tsv is readable");
+    let text = fs::read_to_string(concat!(
+        env!("CARGO_MANIFEST_DIR"),
+        "/tests/fixtures/values.tsv"
+    ))
+    .expect("values.tsv is readable");
     let mut checked = [0usize; 3];
     for line in text.lines() {
         if line.starts_with('#') || line.trim().is_empty() {
