@@ -7,6 +7,11 @@ end Version_Tests;
 with Ada.Text_IO;
 with AUnit.Assertions;
 with AUnit.Test_Cases;
+with Airmass_Tests;
+with Chapman_Extinction_Tests;
+with Flux_Horizon_Tests;
+with Platescale_Tests;
+with Snr_Tests;
 with Ricemath_Astro_Obs;
 
 package body Version_Tests is
@@ -93,17 +98,26 @@ package body Version_Tests is
       Item   : constant AUnit.Test_Cases.Test_Case_Access := new Case_Type;
    begin
       Result.Add_Test (Item);
+      Result.Add_Test (Airmass_Tests.Suite);
+      Result.Add_Test (Chapman_Extinction_Tests.Suite);
+      Result.Add_Test (Flux_Horizon_Tests.Suite);
+      Result.Add_Test (Platescale_Tests.Suite);
+      Result.Add_Test (Snr_Tests.Suite);
       return Result;
    end Suite;
 end Version_Tests;
 
+with Ada.Command_Line;
 with AUnit.Reporter.Text;
 with AUnit.Run;
 with Version_Tests;
 
 procedure Run_Tests is
-   procedure Run is new AUnit.Run.Test_Runner (Version_Tests.Suite);
+   use type AUnit.Status;
+   function Run is new AUnit.Run.Test_Runner_With_Status (Version_Tests.Suite);
    Reporter : AUnit.Reporter.Text.Text_Reporter;
 begin
-   Run (Reporter);
+   Ada.Command_Line.Set_Exit_Status
+     (if Run (Reporter) = AUnit.Success then Ada.Command_Line.Success
+      else Ada.Command_Line.Failure);
 end Run_Tests;
