@@ -4,3 +4,4 @@ Doc says three functions built in Rust, so no NEEDS line.
 Added go/seeing.go and go/seeing_test.go, copied seeing.tsv to go/testdata/fixtures; go test Seeing passes. Next: gate.
 - 2026-12-17T14:15:26Z launcher: no commit for 60 s; 150 s elapsed. Files changed so far: docs/worker-notes/demand-c8698a43cc8c45bc954bcf23db45e00f.md, go/seeing.go, go/seeing_test.go, go/testdata/fixtures/seeing.tsv.
 Refactored test for funlen; rerunning gate.
+- 2026-12-17T14:17:28Z launcher: no commit for 61 s; 272 s elapsed. Files changed so far: docs/worker-notes/demand-c8698a43cc8c45bc954bcf23db45e00f.md, go/seeing.go, go/seeing_test.go, go/testdata/fixtures/seeing.tsv.
