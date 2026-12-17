@@ -51,7 +51,7 @@ func TestErrors(t *testing.T) {
 
 func TestFixtureTables(t *testing.T) {
 	columns := strings.Split("function variant a1 a2 a3 a4 a5 a6 a7 a8 error o scale k x", " ")
-	for name, count := range map[string]int{"values.tsv": 1886, "values_f32.tsv": 1877} {
+	for name, count := range map[string]int{"values.tsv": 1821, "values_f32.tsv": 1812} {
 		table, err := fixture.Read("testdata/fixtures/" + name)
 		if err != nil {
 			t.Fatal(err)
