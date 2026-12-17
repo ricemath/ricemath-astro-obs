@@ -1119,7 +1119,7 @@ Printed result:
 
 ### `dawesLimit`
 
-- **In plain words:** Tells you the smallest gap between two stars that a telescope can separate, from its aperture alone.
+- **In plain words:** Tells you the smallest pair of stars a telescope can just split, from the size of its opening (Dawes' empirical rule).
 
 - **Call:** `astro.f64.dawesLimit(aperture)` (returns `number`). The same call on `astro.f32` rounds each argument and each step to single precision: `astro.f32.dawesLimit(...)`. It returns a `number`.
 - **Inputs:**
@@ -1146,7 +1146,7 @@ Printed result:
 
 ### `seeingFwhmFried`
 
-- **In plain words:** Tells you how wide a star looks through the air, when you know the Fried length of the air at the observing wavelength.
+- **In plain words:** Tells you how wide a star looks in a long exposure through turbulent air, from the air's coherence length (Fried's form).
 
 - **Call:** `astro.f64.seeingFwhmFried(wavelength, r0)` (returns `number`). The same call on `astro.f32` rounds each argument and each step to single precision: `astro.f32.seeingFwhmFried(...)`. It returns a `number`.
 - **Inputs:**
@@ -1174,7 +1174,7 @@ Printed result:
 
 ### `seeingFwhmPower`
 
-- **In plain words:** Moves a measured star width from one wavelength to another, using the rule that the air blurs bluer light more.
+- **In plain words:** Tells you how a measured star width at one wavelength changes at another wavelength.
 
 - **Call:** `astro.f64.seeingFwhmPower(fwhmRef, wavelength, referenceWavelength)` (returns `number`). The same call on `astro.f32` rounds each argument and each step to single precision: `astro.f32.seeingFwhmPower(...)`. It returns a `number`.
 - **Inputs:**
