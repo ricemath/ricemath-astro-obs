@@ -1281,24 +1281,6 @@ static SEXP rmr_magnitude_total_f32(SEXP magnitudes) {
     return result(st, vals, 1, &detail);
 }
 
-static SEXP rmr_error_kind() {
-    rm_astroobs_error_detail detail;
-    memset(&detail, 0, sizeof detail);
-    double out = 0;
-    int32_t st = rm_astroobs_error_kind(, &out, &detail);
-    double vals[1] = {(double)out};
-    return result(st, vals, 1, &detail);
-}
-
-static SEXP rmr_error_kind_f32() {
-    rm_astroobs_error_detail detail;
-    memset(&detail, 0, sizeof detail);
-    float out = 0;
-    int32_t st = rm_astroobs_error_kind_f32(, &out, &detail);
-    double vals[1] = {(double)out};
-    return result(st, vals, 1, &detail);
-}
-
 static const R_CallMethodDef call_methods[] = {
     {"rmr_airmass_plane_parallel", (DL_FUNC)&rmr_airmass_plane_parallel, 1},
     {"rmr_airmass_plane_parallel_f32", (DL_FUNC)&rmr_airmass_plane_parallel_f32, 1},
@@ -1406,8 +1388,6 @@ static const R_CallMethodDef call_methods[] = {
     {"rmr_limiting_source_rate_ccd_f32", (DL_FUNC)&rmr_limiting_source_rate_ccd_f32, 8},
     {"rmr_magnitude_total", (DL_FUNC)&rmr_magnitude_total, 1},
     {"rmr_magnitude_total_f32", (DL_FUNC)&rmr_magnitude_total_f32, 1},
-    {"rmr_error_kind", (DL_FUNC)&rmr_error_kind, 0},
-    {"rmr_error_kind_f32", (DL_FUNC)&rmr_error_kind_f32, 0},
     {NULL, NULL, 0}
 };
 

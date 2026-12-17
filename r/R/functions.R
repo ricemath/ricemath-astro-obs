@@ -211,7 +211,3 @@ limiting_source_rate_ccd <- function(snr, exposure, sky_rate, dark_rate, read_no
 magnitude_total <- function(magnitudes, single = FALSE) {
   .rm_call(if (isTRUE(single)) "rmr_magnitude_total_f32" else "rmr_magnitude_total", list(magnitudes), FALSE)
 }
-
-error_kind <- function(single = FALSE) {
-  .rm_call(if (isTRUE(single)) "rmr_error_kind_f32" else "rmr_error_kind", list(), FALSE)
-}

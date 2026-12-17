@@ -54,7 +54,6 @@
 \alias{exposure_time_ccd}
 \alias{limiting_source_rate_ccd}
 \alias{magnitude_total}
-\alias{error_kind}
 \title{Sums for observers of the night sky}
 \description{Each function takes numbers (angles in radians) and returns a number. Pass \code{single = TRUE} for the single-precision version. A bad input stops the call with an error of class \code{ricemath_error}; the R session goes on.}
 \usage{
@@ -111,7 +110,6 @@ signal_to_noise_ccd(source_rate, sky_rate, dark_rate, read_noise, digitization_n
 exposure_time_ccd(snr, source_rate, sky_rate, dark_rate, read_noise, digitization_noise, pixels, sky_pixels, single = FALSE)
 limiting_source_rate_ccd(snr, exposure, sky_rate, dark_rate, read_noise, digitization_noise, pixels, sky_pixels, single = FALSE)
 magnitude_total(magnitudes, single = FALSE)
-error_kind(single = FALSE)
 }
 \arguments{
 \item{...}{Numbers or numeric vectors; the README gives the unit of each.}
