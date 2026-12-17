@@ -16,6 +16,12 @@ jobs:
   wheels:
     name: wheels
     uses: ricemath/ricemath-beams/.github/workflows/platform-wheels.yml@6cf2475ec82d46cb8d273a26d73ce2a2e5d3d3cb # platform wheels
+    with:
+      python-package: pyrmathastroobs
+      c-library-package: ricemath-astro-obs-capi
+      replay-package: ricemath-astro-obs-wasm
+      replay-results-variable: RICEMATH_ASTRO_OBS_RESULTS
+      library-stem: ricemath_astro_obs_capi
 
   # Runs only for a py-v* tag. It needs every build job, so no wheel is published unless all of them
   # built and passed the replay test. PyPI trusted publishing: the id-token is the only credential.
