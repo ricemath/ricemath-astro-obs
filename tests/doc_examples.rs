@@ -535,6 +535,9 @@ fn readme_function_examples() -> Vec<(&'static str, String)> {
         ex!(refraction_from_true(1.0_f64, 1.0003)),
         ex!(differential_refraction(1.0_f64, 1.0003, 1.0004)),
         ex!(refraction_tan_series(1.0_f64, 2.9e-4, -3.0e-7)),
+        ex!(dawes_limit(100.0_f64)),
+        ex!(seeing_fwhm_fried(5.5e-7_f64, 0.1)),
+        ex!(seeing_fwhm_power(1.0e-5_f64, 5.5e-7, 5.0e-7)),
     ]
 }
 
@@ -579,7 +582,7 @@ fn readme_function_examples_run_and_give_the_printed_result() {
     // the output block that follows the example in the function section.
     let readme = include_str!("../README.md");
     let examples = readme_function_examples();
-    assert_eq!(examples.len(), 39, "one example for each function");
+    assert_eq!(examples.len(), 42, "one example for each function");
     for (call, output) in examples {
         let name = call.split('(').next().unwrap_or_default();
         let section = readme

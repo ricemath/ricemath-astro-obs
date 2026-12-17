@@ -2199,6 +2199,8 @@ The report gives one number for each function and each number type: the largest 
 
 The report does not cover the other 14 functions.
 
+Not in this language: dawes_limit, seeing_fwhm_fried, seeing_fwhm_power
+
 ## Release notes
 
 The newest release is first. The list shows what a user of Python can see.

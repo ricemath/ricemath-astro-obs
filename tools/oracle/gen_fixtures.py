@@ -284,6 +284,11 @@ INDEX = [1.0, 1.0 + 1e-8, 1.000293, 1.0003, 1.01, 1.33, 1.5]
 MAG = [-1.5, 0.0, 10.3, 25.0]
 KEXT = [0.0, 0.15, 0.3, 1.2]
 AIRMASS = [1.0, 1.5, 3.0, 38.0]
+DIAM = [25.4, 50.0, 100.0, 200.0, 1000.0]
+WAVE = [300.0, 500.0, 800.0, 2200.0]
+R0 = [0.05, 0.1, 0.2]
+SEEING = [1e-6, 1e-5, 4.8e-6]
+WAVE_REF = [550.0, 1000.0]
 TAU = [-1.0, 0.0, 1e-8, 0.1, 1.0, 1e3, 1e30]
 HOUR = [0.0, 1e-9, 0.3, -1.2, 3.1, 7.0, -40.0]
 DEC = [-1.2, -0.3, 0.0, 0.5, 0.6981, 1.57]
@@ -708,9 +713,25 @@ def build_snr_and_sky() -> list[Fn]:
     ]
 
 
+def build_seeing() -> list[Fn]:
+    """Return the Dawes limit and the two seeing methods (src/seeing.rs)."""
+    pos = ("wavelength", "gt0")
+    return [
+        scalar("dawes_limit", [("aperture", "gt0")], 32, [[d] for d in DIAM], [100.0]),
+        scalar("seeing_fwhm_fried", [pos, ("r0", "gt0")], 32, grid(WAVE, R0), [500.0, 0.1]),
+        scalar(
+            "seeing_fwhm_power",
+            [("fwhm_ref", "gt0"), pos, ("reference_wavelength", "gt0")],
+            32,
+            grid(SEEING, WAVE, WAVE_REF),
+            [1e-5, 500.0, 550.0],
+        ),
+    ]
+
+
 def build() -> list[Fn]:
     """Every public function with its arguments, routes and cases."""
-    return build_seed_and_optics() + build_photometry() + build_snr_and_sky()
+    return build_seed_and_optics() + build_photometry() + build_snr_and_sky() + build_seeing()
 
 
 def generate(typ: Typ, fns: list[Fn]) -> Gen:
@@ -758,6 +779,9 @@ def header(typ: Typ, g: Gen, date: str) -> list[str]:
     ]
 
 
+SEEING_FNS = {"dawes_limit", "seeing_fwhm_fried", "seeing_fwhm_power"}
+
+
 def main() -> None:
     """Write both fixture files and the MANIFEST."""
     ap = argparse.ArgumentParser()
@@ -768,12 +792,20 @@ def main() -> None:
     FIX.mkdir(parents=True, exist_ok=True)
     manifest = ["# sha256 rows path (written by tools/oracle/gen_fixtures.py)"]
     summary = []
-    for typ, name in ((Typ(np.float64), "values.tsv"), (Typ(np.float32), "values_f32.tsv")):
+    # Seeing rows go to their own files: the other language replays read only values*.tsv.
+    for typ, name, seeing_name in (
+        (Typ(np.float64), "values.tsv", "seeing.tsv"),
+        (Typ(np.float32), "values_f32.tsv", "seeing_f32.tsv"),
+    ):
         g = generate(typ, fns)
-        lines = [*header(typ, g, date), "\t".join(COLUMNS)] + ["\t".join(r) for r in g.rows]
-        data = ("\n".join(lines) + "\n").encode()
-        (FIX / name).write_bytes(data)
-        manifest.append(f"{hashlib.sha256(data).hexdigest()} {len(g.rows)} tests/fixtures/{name}")
+        for out, rows in (
+            (name, [r for r in g.rows if r[0] not in SEEING_FNS]),
+            (seeing_name, [r for r in g.rows if r[0] in SEEING_FNS]),
+        ):
+            lines = [*header(typ, g, date), "\t".join(COLUMNS)] + ["\t".join(r) for r in rows]
+            data = ("\n".join(lines) + "\n").encode()
+            (FIX / out).write_bytes(data)
+            manifest.append(f"{hashlib.sha256(data).hexdigest()} {len(rows)} tests/fixtures/{out}")
         summary.append((name, g))
     for rel in ("tools/oracle/formulas.py", "tools/oracle/gen_fixtures.py"):
         data = (ROOT / rel).read_bytes()

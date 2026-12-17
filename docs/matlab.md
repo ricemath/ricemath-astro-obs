@@ -1717,6 +1717,8 @@ With two outputs, `[result, err] = ricemath.astroobs.<function>(...)` gives `err
 
 The test suite replays reference cases through the MATLAB and Octave gateway. It checks that every result has the same bits, the same status code and the same detail fields as the Rust library, in double and in single precision. The largest error of each function against the independent reference is in the [validation report](https://github.com/ricemath/ricemath-astro-obs/blob/main/docs/validation-report.json). The gateway adds no error of its own.
 
+Not in this language: dawes_limit, seeing_fwhm_fried, seeing_fwhm_power
+
 ## Release notes
 
 Newest first. This list shows only what a user of MATLAB and Octave can see.
