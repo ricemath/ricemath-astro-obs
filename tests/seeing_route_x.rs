@@ -1,5 +1,5 @@
 //! Route X for the seeing functions: each generated fixture row of `dawes_limit`,
-//! `seeing_fwhm_fried` and `seeing_fwhm_power` (tests/fixtures/values.tsv, column `x`, written by
+//! `seeing_fwhm_fried` and `seeing_fwhm_power` (tests/fixtures/seeing.tsv, column `x`, written by
 //! `tools/oracle/gen_fixtures.py` from numpy float64 forms) is compared with the crate result.
 
 use ricemath_astro_obs::{dawes_limit, seeing_fwhm_fried, seeing_fwhm_power};
@@ -15,7 +15,7 @@ fn parse(field: &str) -> f64 {
 fn seeing_functions_agree_with_route_x_fixture_rows() {
     let text = fs::read_to_string(concat!(
         env!("CARGO_MANIFEST_DIR"),
-        "/tests/fixtures/values.tsv"
+        "/tests/fixtures/seeing.tsv"
     ))
     .expect("values.tsv is readable");
     let mut checked = [0usize; 3];

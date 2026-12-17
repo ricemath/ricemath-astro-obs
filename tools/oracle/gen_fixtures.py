@@ -779,6 +779,9 @@ def header(typ: Typ, g: Gen, date: str) -> list[str]:
     ]
 
 
+SEEING_FNS = {"dawes_limit", "seeing_fwhm_fried", "seeing_fwhm_power"}
+
+
 def main() -> None:
     """Write both fixture files and the MANIFEST."""
     ap = argparse.ArgumentParser()
@@ -789,12 +792,20 @@ def main() -> None:
     FIX.mkdir(parents=True, exist_ok=True)
     manifest = ["# sha256 rows path (written by tools/oracle/gen_fixtures.py)"]
     summary = []
-    for typ, name in ((Typ(np.float64), "values.tsv"), (Typ(np.float32), "values_f32.tsv")):
+    # Seeing rows go to their own files: the other language replays read only values*.tsv.
+    for typ, name, seeing_name in (
+        (Typ(np.float64), "values.tsv", "seeing.tsv"),
+        (Typ(np.float32), "values_f32.tsv", "seeing_f32.tsv"),
+    ):
         g = generate(typ, fns)
-        lines = [*header(typ, g, date), "\t".join(COLUMNS)] + ["\t".join(r) for r in g.rows]
-        data = ("\n".join(lines) + "\n").encode()
-        (FIX / name).write_bytes(data)
-        manifest.append(f"{hashlib.sha256(data).hexdigest()} {len(g.rows)} tests/fixtures/{name}")
+        for out, rows in (
+            (name, [r for r in g.rows if r[0] not in SEEING_FNS]),
+            (seeing_name, [r for r in g.rows if r[0] in SEEING_FNS]),
+        ):
+            lines = [*header(typ, g, date), "\t".join(COLUMNS)] + ["\t".join(r) for r in rows]
+            data = ("\n".join(lines) + "\n").encode()
+            (FIX / out).write_bytes(data)
+            manifest.append(f"{hashlib.sha256(data).hexdigest()} {len(rows)} tests/fixtures/{out}")
         summary.append((name, g))
     for rel in ("tools/oracle/formulas.py", "tools/oracle/gen_fixtures.py"):
         data = (ROOT / rel).read_bytes()
