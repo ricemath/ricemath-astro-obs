@@ -1,5 +1,7 @@
 # Worker notes: ASTROOBS-X15-SEEING-DAWES-LIMIT-RS (revision 15)
 
 - Plan: fix the retained review findings in order: doc backticks in the route X test, README/functions.md "In plain words" mismatch, r/README.md undocumented functions, Go values_f32 fixture mismatch, values unknown function dawes_limit.
-- Check the gate after each group; commit at each step.
-- 2026-12-17T07:00:24Z launcher: no commit for 60 s; 91 s elapsed. Files changed so far: docs/worker-notes/demand-93a0533dcb5b4fa1b8e08d0b71caa9ca.md.
+- tools/gate.sh cannot run here (permission prompt refused). Checked the parts by hand instead.
+- Verified: cargo test for ricemath-astro-obs passes (273 passed, 1 ignored). seeing_route_x passes. check_specs.py reports all consistent. formulas.py and gen_fixtures.py sha256 match MANIFEST. go values_f32.tsv identical to tests/fixtures copy. README/functions.md "In plain words" text matches. r/README.md lists the three seeing functions as not in this language.
+- Fixed: docs/expansion fixture key said values.tsv; spec says seeing.tsv. Changed to seeing.tsv.
+- Not done: full tools/gate.sh run; GATE GREEN not confirmed.
