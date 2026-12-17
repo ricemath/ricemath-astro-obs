@@ -187,7 +187,9 @@ def compare_row(row: Row) -> str | None:
 def test_fixture_rows_replay() -> None:
     """Given native rows, when replayed, then all statuses, bits and fields match."""
     rows, _ = read_rows()
-    differences = [difference for row in built(rows) if (difference := compare_row(row)) is not None]
+    differences = [
+        difference for row in built(rows) if (difference := compare_row(row)) is not None
+    ]
     assert not differences, f"{len(differences)} differences:\n" + "\n".join(differences[:10])
 
 
