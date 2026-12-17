@@ -136,7 +136,7 @@ sub compare_row {
     my ($row) = @_;
     my @args  = @{ $row->{args} };
     my $name  = $row->{name};
-    return undef if $not_built_in_perl{$name};
+    return if $not_built_in_perl{$name};
     my $function
         = Math::RiceMath::AstroObs->can( $name . ( $row->{lane} eq 'f32' ? '_f32' : q{} ) );
     return "$row->{case} $row->{lane} $name: no public sub" if !$function;
