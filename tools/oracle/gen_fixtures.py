@@ -284,6 +284,11 @@ INDEX = [1.0, 1.0 + 1e-8, 1.000293, 1.0003, 1.01, 1.33, 1.5]
 MAG = [-1.5, 0.0, 10.3, 25.0]
 KEXT = [0.0, 0.15, 0.3, 1.2]
 AIRMASS = [1.0, 1.5, 3.0, 38.0]
+DIAM = [25.4, 50.0, 100.0, 200.0, 1000.0]
+WAVE = [300.0, 500.0, 800.0, 2200.0]
+R0 = [0.05, 0.1, 0.2]
+SEEING = [1e-6, 1e-5, 4.8e-6]
+WAVE_REF = [550.0, 1000.0]
 TAU = [-1.0, 0.0, 1e-8, 0.1, 1.0, 1e3, 1e30]
 HOUR = [0.0, 1e-9, 0.3, -1.2, 3.1, 7.0, -40.0]
 DEC = [-1.2, -0.3, 0.0, 0.5, 0.6981, 1.57]
@@ -708,9 +713,25 @@ def build_snr_and_sky() -> list[Fn]:
     ]
 
 
+def build_seeing() -> list[Fn]:
+    """Return the Dawes limit and the two seeing methods (src/seeing.rs)."""
+    pos = ("wavelength", "gt0")
+    return [
+        scalar("dawes_limit", [("aperture", "gt0")], 32, [[d] for d in DIAM], [100.0]),
+        scalar("seeing_fwhm_fried", [pos, ("r0", "gt0")], 32, grid(WAVE, R0), [500.0, 0.1]),
+        scalar(
+            "seeing_fwhm_power",
+            [("fwhm_ref", "gt0"), pos, ("reference_wavelength", "gt0")],
+            32,
+            grid(SEEING, WAVE, WAVE_REF),
+            [1e-5, 500.0, 550.0],
+        ),
+    ]
+
+
 def build() -> list[Fn]:
     """Every public function with its arguments, routes and cases."""
-    return build_seed_and_optics() + build_photometry() + build_snr_and_sky()
+    return build_seed_and_optics() + build_photometry() + build_snr_and_sky() + build_seeing()
 
 
 def generate(typ: Typ, fns: list[Fn]) -> Gen:

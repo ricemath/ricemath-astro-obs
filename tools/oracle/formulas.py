@@ -752,3 +752,60 @@ def x_value(name: str, args: Sequence[float]) -> object:
             return None
         v = float(form(*a))
     return v if math.isfinite(v) else None
+
+
+# Section: seeing and the Dawes limit (src/seeing.rs).
+
+
+def o_dawes_limit(d: mpf) -> mpf:
+    """Route O: 116 / D arcsec with D in mm, in radians (pi / 648000 rad per arcsec)."""
+    return 116 / d * mp.pi / 648000
+
+
+def s_dawes_limit(d: mpf) -> mpf:
+    """Route S: 116 / (3600 D) degrees, converted with mp.radians."""
+    return mp.radians(mp.mpf(116) / (3600 * d))
+
+
+def o_seeing_fwhm_fried(lam: mpf, r0: mpf) -> mpf:
+    """Route O: 0.98 lambda / r0 (long-exposure FWHM, Fried 1966)."""
+    return mp.mpf("0.98") * lam / r0
+
+
+def s_seeing_fwhm_fried(lam: mpf, r0: mpf) -> mpf:
+    """Route S: 98 lambda / (100 r0), in integer arithmetic on the factor."""
+    return mp.mpf(98) * lam / (100 * r0)
+
+
+def o_seeing_fwhm_power(fwhm_ref: mpf, lam: mpf, lam_ref: mpf) -> mpf:
+    """Route O: fwhm_ref exp(-ln(lam / lam_ref) / 5)."""
+    return fwhm_ref * mp.exp(-mp.log(lam / lam_ref) / 5)
+
+
+def s_seeing_fwhm_power(fwhm_ref: mpf, lam: mpf, lam_ref: mpf) -> mpf:
+    """Route S: fwhm_ref (lam / lam_ref)^(-1/5) with mp.power."""
+    return fwhm_ref * mp.power(lam / lam_ref, -mp.mpf(1) / 5)
+
+
+def x_dawes_limit(d: float) -> float:
+    """Route X: 116 / D arcsec in radians, numpy float64."""
+    return 116.0 / d * np.pi / 648000.0
+
+
+def x_seeing_fwhm_fried(lam: float, r0: float) -> float:
+    """Route X: 0.98 lambda / r0, numpy float64."""
+    return 0.98 * lam / r0
+
+
+def x_seeing_fwhm_power(fwhm_ref: float, lam: float, lam_ref: float) -> float:
+    """Route X: fwhm_ref (lam / lam_ref)^(-1/5), numpy float64."""
+    return fwhm_ref * np.power(lam / lam_ref, -0.2)
+
+
+X_FORMS.update(
+    dict(
+        dawes_limit=x_dawes_limit,
+        seeing_fwhm_fried=x_seeing_fwhm_fried,
+        seeing_fwhm_power=x_seeing_fwhm_power,
+    )
+)
