@@ -1,0 +1,4 @@
+## RICEMATH_ASTRO_OBS_LIBDIR: absolute folder with libricemath_astro_obs_capi.so (cargo build --release -p ricemath-astro-obs-capi).
+RICEMATH_ASTRO_OBS_LIBDIR ?= $(CURDIR)/../../target/release
+PKG_CPPFLAGS = -I../../capi/include
+PKG_LIBS = -L$(RICEMATH_ASTRO_OBS_LIBDIR) -Wl,-rpath,$(RICEMATH_ASTRO_OBS_LIBDIR) -lricemath_astro_obs_capi

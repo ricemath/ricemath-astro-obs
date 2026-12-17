@@ -40,3 +40,7 @@ Python part: the three built functions (`rayleigh_optical_depth`, `optical_depth
 Ada and Perl part: the three built functions already have Ada bindings (`ada/src/ricemath_astro_obs-extinction.ads`: `Optical_Depth_Power_Law`, `Angstrom_Exponent`, `Rayleigh_Optical_Depth`) and Perl bindings (`perl/lib/Math/RiceMath/AstroObs.pm`, with their `_f32` forms). No Ada or Perl code was added by this task. Ozone extinction has no Ada or Perl function, for the reasons above.
 
 Go part (go/): the three built functions are already ported as `OpticalDepthPowerLaw`, `AngstromExponent` and `RayleighOpticalDepth` in `go/extinction.go`, and `go test ./...` passes. Ozone extinction has no Go function, for the same reasons as above.
+
+## MATLAB/Octave and Excel status
+
+The three built functions already have MATLAB/Octave support (`matlab/generated/+ricemath/+astroobs/`: `rayleigh_optical_depth.m`, `optical_depth_power_law.m`, `angstrom_exponent.m`) and Excel support (`excel/src/functions.ts`, `excel/generated/functions.json`, and the XLL list `excel-xll/src/udf_list.h`). This task added no code for them, because they are already present. Ozone extinction has no MATLAB, Excel or XLL function, for the reasons above.
