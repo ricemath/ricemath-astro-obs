@@ -1,6 +1,6 @@
 //! Route X for the seeing functions: each generated fixture row of `dawes_limit`,
 //! `seeing_fwhm_fried` and `seeing_fwhm_power` (tests/fixtures/values.tsv, column `x`, written by
-//! tools/oracle/gen_fixtures.py from numpy float64 forms) is compared with the crate result.
+//! `tools/oracle/gen_fixtures.py` from numpy float64 forms) is compared with the crate result.
 
 use ricemath_astro_obs::{dawes_limit, seeing_fwhm_fried, seeing_fwhm_power};
 use std::fs;
