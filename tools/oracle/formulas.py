@@ -803,9 +803,9 @@ def x_seeing_fwhm_power(fwhm_ref: float, lam: float, lam_ref: float) -> float:
 
 
 X_FORMS.update(
-    dict(
-        dawes_limit=x_dawes_limit,
-        seeing_fwhm_fried=x_seeing_fwhm_fried,
-        seeing_fwhm_power=x_seeing_fwhm_power,
-    )
+    {
+        "dawes_limit": x_dawes_limit,
+        "seeing_fwhm_fried": x_seeing_fwhm_fried,
+        "seeing_fwhm_power": x_seeing_fwhm_power,
+    }
 )
