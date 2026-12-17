@@ -130,7 +130,7 @@ then links `excel-xll/src/xll.c` with
 `x86_64-w64-mingw32-gcc -static-libgcc -shared` and the flags below. Output is
 `target/xll/ricemath_astroobs.xll`. It builds `target/xll/harness.exe` from
 `excel-xll/tests/harness.c` with `-Wl,--export-all-symbols` and the same static
-library and native link libraries. The included `replay.c` and `docs.c` are
+library and native link libraries. The included `replay.h` and `docs.h` are
 compiled and linted as part of that translation unit. No SDK or signing tool
 is needed. A successful gate exits zero and ends with `GATE GREEN`; check for
 skipped XLL steps if a prerequisite is absent.
@@ -202,7 +202,7 @@ and the mingw system include directory. It runs cppcheck with
 `--platform=win64 --enable=warning,style,performance,portability --error-exitcode=1
 --inline-suppr --std=c11 --quiet` and both include directories. Each checks
 `excel-xll/src/xll.c` and `excel-xll/tests/harness.c`, including their headers and
-included test C files. A justified exception uses only
+included test headers. A justified exception uses only
 `// NOLINT(<check>): <reason>` or `// cppcheck-suppress <id> ; <reason>`.
 Do not weaken lint settings.
 
@@ -219,7 +219,7 @@ WINEPREFIX="$PWD/target/xll/wine" WINEDEBUG=-all WINEDLLOVERRIDES="mscoree,mshtm
 The private wine prefix is `target/xll/wine`; the DLL overrides disable Mono and
 HTML engine loading. No Excel installation is needed for this harness. This is
 an ABI and calculation test; the owner still performs the Excel installation.
-`excel-xll/tests/docs.c` checks that each registered name occurs exactly once in
+`excel-xll/tests/docs.h` checks that each registered name occurs exactly once in
 the function table and compares the example below line by line. Missing, extra
 or changed example lines fail with the first differing document line. Missing
 documentation fails. It also checks the unsigned-install wording and absence of
