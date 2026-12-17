@@ -150,6 +150,18 @@ static int32_t call_diffraction_limit_f64(const double *const *a, const size_t *
 { (void)n; return rm_astroobs_diffraction_limit(a[0][0], a[1][0], out, detail); }
 static int32_t call_diffraction_limit_f32(const float *const *a, const size_t *n, float *out, rm_astroobs_error_detail *detail)
 { (void)n; return rm_astroobs_diffraction_limit_f32(a[0][0], a[1][0], out, detail); }
+static int32_t call_dawes_limit_f64(const double *const *a, const size_t *n, double *out, rm_astroobs_error_detail *detail)
+{ (void)n; return rm_astroobs_dawes_limit(a[0][0], out, detail); }
+static int32_t call_dawes_limit_f32(const float *const *a, const size_t *n, float *out, rm_astroobs_error_detail *detail)
+{ (void)n; return rm_astroobs_dawes_limit_f32(a[0][0], out, detail); }
+static int32_t call_seeing_fwhm_fried_f64(const double *const *a, const size_t *n, double *out, rm_astroobs_error_detail *detail)
+{ (void)n; return rm_astroobs_seeing_fwhm_fried(a[0][0], a[1][0], out, detail); }
+static int32_t call_seeing_fwhm_fried_f32(const float *const *a, const size_t *n, float *out, rm_astroobs_error_detail *detail)
+{ (void)n; return rm_astroobs_seeing_fwhm_fried_f32(a[0][0], a[1][0], out, detail); }
+static int32_t call_seeing_fwhm_power_f64(const double *const *a, const size_t *n, double *out, rm_astroobs_error_detail *detail)
+{ (void)n; return rm_astroobs_seeing_fwhm_power(a[0][0], a[1][0], a[2][0], out, detail); }
+static int32_t call_seeing_fwhm_power_f32(const float *const *a, const size_t *n, float *out, rm_astroobs_error_detail *detail)
+{ (void)n; return rm_astroobs_seeing_fwhm_power_f32(a[0][0], a[1][0], a[2][0], out, detail); }
 static int32_t call_signal_to_noise_f64(const double *const *a, const size_t *n, double *out, rm_astroobs_error_detail *detail)
 { (void)n; return rm_astroobs_signal_to_noise(a[0][0], a[1][0], a[2][0], a[3][0], a[4][0], a[5][0], out, detail); }
 static int32_t call_signal_to_noise_f32(const float *const *a, const size_t *n, float *out, rm_astroobs_error_detail *detail)
@@ -258,6 +270,9 @@ static const rm_mex_entry rm_mex_table[] = {
     {"focal_plane_angle", 2, 0, 0, call_focal_plane_angle_f64, call_focal_plane_angle_f32},
     {"focal_plane_offset", 2, 0, 0, call_focal_plane_offset_f64, call_focal_plane_offset_f32},
     {"diffraction_limit", 2, 0, 0, call_diffraction_limit_f64, call_diffraction_limit_f32},
+    {"dawes_limit", 1, 0, 0, call_dawes_limit_f64, call_dawes_limit_f32},
+    {"seeing_fwhm_fried", 2, 0, 0, call_seeing_fwhm_fried_f64, call_seeing_fwhm_fried_f32},
+    {"seeing_fwhm_power", 3, 0, 0, call_seeing_fwhm_power_f64, call_seeing_fwhm_power_f32},
     {"signal_to_noise", 6, 0, 0, call_signal_to_noise_f64, call_signal_to_noise_f32},
     {"exposure_time", 6, 0, 0, call_exposure_time_f64, call_exposure_time_f32},
     {"limiting_source_rate", 6, 0, 0, call_limiting_source_rate_f64, call_limiting_source_rate_f32},
