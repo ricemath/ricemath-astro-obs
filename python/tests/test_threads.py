@@ -4,7 +4,7 @@ from concurrent.futures import ThreadPoolExecutor
 from time import monotonic
 
 import pyrmathastroobs as package
-from test_replay import FUNCTIONS, NAMES, Row, bits_of, read_rows
+from test_replay import FUNCTIONS, Row, bits_of, built, read_rows
 
 
 def outcome(row: Row) -> tuple[object, ...]:
@@ -32,10 +32,11 @@ def outcome(row: Row) -> tuple[object, ...]:
 def test_threads_equal_serial_bits_and_errors() -> None:
     """Given eight threads, when every row runs four times, then serial outcomes match."""
     started = monotonic()
-    rows, count = read_rows()
-    assert len(rows) == count > 0
+    all_rows, count = read_rows()
+    assert len(all_rows) == count > 0
+    rows = built(all_rows)
     assert {(row.name, row.lane) for row in rows} == {
-        (name, lane) for name in NAMES for lane in ("f64", "f32")
+        (name, lane) for name in FUNCTIONS for lane in ("f64", "f32")
     }
     serial = [outcome(row) for row in rows]
     assert any(row.status == 0 for row in rows)

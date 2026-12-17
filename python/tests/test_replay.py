@@ -75,6 +75,10 @@ _LAYOUT = (
     ("signal_to_noise_ccd", ()),
     ("exposure_time_ccd", ()),
     ("limiting_source_rate_ccd", ()),
+    # Numbers 53 to 55: the Python binding does not build these yet (see NOT_BUILT_IN_PYTHON).
+    ("dawes_limit", ()),
+    ("seeing_fwhm_fried", ()),
+    ("seeing_fwhm_power", ()),
 )
 NAMES = tuple(name for name, _ in _LAYOUT)
 
@@ -87,9 +91,14 @@ class Function(NamedTuple):
     integers: tuple[int, ...]
 
 
+# Seeing rows the Python binding does not build yet (docs/expansion/x15-seeing-dawes-limit.md).
+# The reader skips them, as the Perl reader does; the rows stay in the stream and in the count.
+NOT_BUILT_IN_PYTHON = frozenset({"dawes_limit", "seeing_fwhm_fried", "seeing_fwhm_power"})
+
 FUNCTIONS = {
     name: Function(getattr(package, name), getattr(package, name + "_f32"), integers)
     for name, integers in _LAYOUT
+    if name not in NOT_BUILT_IN_PYTHON
 }
 
 
@@ -125,6 +134,11 @@ def decode_line(line: str) -> Row:
     patterns = () if results == "-" else tuple(int(h, 16) for h in results.split(","))
     assert results == "-" or all(re.fullmatch(r"[0-9a-f]{16}", h) for h in results.split(","))
     return Row(lane, NAMES[index], case, arguments, patterns, int(status), field)
+
+
+def built(rows: list[Row]) -> list[Row]:
+    """Keep the rows of functions that the Python binding builds."""
+    return [row for row in rows if row.name in FUNCTIONS]
 
 
 def read_rows(path: Path | None = None) -> tuple[list[Row], int]:
@@ -173,7 +187,7 @@ def compare_row(row: Row) -> str | None:
 def test_fixture_rows_replay() -> None:
     """Given native rows, when replayed, then all statuses, bits and fields match."""
     rows, _ = read_rows()
-    differences = [difference for row in rows if (difference := compare_row(row)) is not None]
+    differences = [difference for row in built(rows) if (difference := compare_row(row)) is not None]
     assert not differences, f"{len(differences)} differences:\n" + "\n".join(differences[:10])
 
 
@@ -200,7 +214,7 @@ def test_every_function_covered() -> None:
     native_names = re.findall(r'c"(\w+)"', registry)
     assert tuple(native_names) == NAMES, "replay table must match the native function registry"
     assert len(rows) == count > 0, f"{len(rows)} R lines, END says {count}"
-    assert {(row.name, row.lane) for row in rows} == {
+    assert {(row.name, row.lane) for row in built(rows)} == {
         (name, lane) for name in FUNCTIONS for lane in ("f64", "f32")
     }
 
@@ -216,6 +230,7 @@ def test_missing_results_environment_fails(monkeypatch: pytest.MonkeyPatch) -> N
 def test_comparison_detects_changed_bits_status_and_field(lane: str) -> None:
     """Given altered native outcomes, when compared, then detect each kind of difference."""
     rows, _ = read_rows()
+    rows = built(rows)
     success = next(row for row in rows if row.lane == lane and row.status == 0)
     error = next(row for row in rows if row.lane == lane and row.status != 0)
     assert compare_row(success) is None
