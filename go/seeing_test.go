@@ -33,17 +33,7 @@ func TestSeeingRoutesOAndX(t *testing.T) {
 				a[i] = num(s)
 			}
 		}
-		var got float64
-		switch function {
-		case "dawes_limit":
-			got, err = DawesLimit(a[0])
-		case "seeing_fwhm_fried":
-			got, err = SeeingFWHMFried(a[0], a[1])
-		case "seeing_fwhm_power":
-			got, err = SeeingFWHMPower(a[0], a[1], a[2])
-		default:
-			t.Fatalf("unknown function %q", function)
-		}
+		got, err := seeingRowValue(t, function, a)
 		if e := cell(row, "error"); e != "-" {
 			switch {
 			case strings.HasPrefix(e, "InvalidInput:"):
@@ -64,6 +54,21 @@ func TestSeeingRoutesOAndX(t *testing.T) {
 			reject(t, math.Abs(got-xv) > tol+math.Abs(xv-o), "%s route X: got %g want %g", function, got, xv)
 		}
 	}
+}
+
+// seeingRowValue calls the seeing function named by a fixture row.
+func seeingRowValue(t *testing.T, function string, a [3]float64) (float64, error) {
+	t.Helper()
+	switch function {
+	case "dawes_limit":
+		return DawesLimit(a[0])
+	case "seeing_fwhm_fried":
+		return SeeingFWHMFried(a[0], a[1])
+	case "seeing_fwhm_power":
+		return SeeingFWHMPower(a[0], a[1], a[2])
+	}
+	t.Fatalf("unknown function %q", function)
+	return 0, nil
 }
 
 func TestSeeingRejectsBadInputsAndUsesFloat32(t *testing.T) {
