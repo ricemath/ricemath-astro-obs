@@ -6,6 +6,8 @@ import re
 from pathlib import Path
 
 root = Path(__file__).resolve().parents[2]
+for sub in ("src", "R", "man", "tests/testthat"):
+    (root / "r" / sub).mkdir(parents=True, exist_ok=True)
 text = (root / "capi/include/ricemath_astroobs.h").read_text(encoding="utf-8")
 fns = []
 for m in re.finditer(r"int32_t rm_astroobs_(\w+)\(([^)]*)\);", text):
