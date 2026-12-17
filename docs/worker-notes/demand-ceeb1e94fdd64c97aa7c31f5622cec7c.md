@@ -5,3 +5,4 @@ Will add an R package under r/ that calls capi via .Call, with tests that replay
 Why: owner request is R support laid out like python/ and go/, tested against the C library, no GPL, gate ends GATE GREEN.
 
 First: read AGENTS.md, PLAN.md, the C header, an existing language binding, tools/gate.sh, and the user-page pattern.
+- 2026-12-17T05:20:44Z launcher: no commit for 60 s; 91 s elapsed. Files changed so far: docs/worker-notes/demand-ceeb1e94fdd64c97aa7c31f5622cec7c.md.
