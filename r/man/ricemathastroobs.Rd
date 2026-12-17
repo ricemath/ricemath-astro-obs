@@ -36,6 +36,9 @@
 \alias{focal_plane_angle}
 \alias{focal_plane_offset}
 \alias{diffraction_limit}
+\alias{dawes_limit}
+\alias{seeing_fwhm_fried}
+\alias{seeing_fwhm_power}
 \alias{signal_to_noise}
 \alias{exposure_time}
 \alias{limiting_source_rate}
@@ -92,6 +95,9 @@ size_from_angle(angle, focal_length, single = FALSE)
 focal_plane_angle(offset, focal_length, single = FALSE)
 focal_plane_offset(angle, focal_length, single = FALSE)
 diffraction_limit(wavelength, aperture, single = FALSE)
+dawes_limit(aperture, single = FALSE)
+seeing_fwhm_fried(wavelength, r0, single = FALSE)
+seeing_fwhm_power(fwhm_ref, wavelength, reference_wavelength, single = FALSE)
 signal_to_noise(source_rate, sky_rate, dark_rate, read_noise, pixels, exposure, single = FALSE)
 exposure_time(snr, source_rate, sky_rate, dark_rate, read_noise, pixels, single = FALSE)
 limiting_source_rate(snr, exposure, sky_rate, dark_rate, read_noise, pixels, single = FALSE)
