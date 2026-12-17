@@ -1861,6 +1861,8 @@ We compared each function with an independent calculation at high precision (60 
 - Chapman (1931), Oke and Gunn (1983), and Howell (a book on CCDs) are the usual sources of three methods. We did not read them for this library.
 - For the full list and the table of what was read, see [PROVENANCE.md](https://github.com/ricemath/ricemath-astro-obs/blob/main/PROVENANCE.md).
 
+Not in this language: dawes_limit, seeing_fwhm_fried, seeing_fwhm_power
+
 ## Release notes
 
 Newest first. Only what a user of the Rust crate can see. The full list is in [CHANGELOG.md](https://github.com/ricemath/ricemath-astro-obs/blob/main/CHANGELOG.md).

@@ -106,7 +106,7 @@ error: invalid input zenith: must be finite, at least 0 and less than pi/2
 
 The Ada package has no refraction functions yet.
 
-Not in this language: differential_refraction, refraction_from_apparent, refraction_from_true, refraction_tan_series
+Not in this language: differential_refraction, refraction_from_apparent, refraction_from_true, refraction_tan_series, dawes_limit, seeing_fwhm_fried, seeing_fwhm_power
 
 ### `Airmass_Plane_Parallel`
 

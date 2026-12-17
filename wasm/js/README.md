@@ -1700,6 +1700,8 @@ This value is the error divided by the machine epsilon and a scale for how much 
 The other 15 functions are not in that comparison.
 The WebAssembly module gives the same bits as the native Rust library in both precisions.
 
+Not in this language: dawes_limit, seeing_fwhm_fried, seeing_fwhm_power
+
 ## Release notes
 
 Newest first. The full list is in [CHANGELOG.md](https://github.com/ricemath/ricemath-astro-obs/blob/main/CHANGELOG.md).

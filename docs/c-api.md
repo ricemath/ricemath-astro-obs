@@ -2564,6 +2564,8 @@ The largest error is 10.46 times the machine epsilon of the number type, scaled 
 
 The 14 functions that the report does not list (`optical_depth_power_law`, `angstrom_exponent`, `rayleigh_optical_depth`, `zenith_distance_rate`, `parallactic_angle_rate`, `surface_brightness`, `apparent_magnitude`, `magnitude_error_from_snr`, `refraction_shell_from_apparent`, `refraction_shell_from_true`, `signal_to_noise_ccd`, `exposure_time_ccd`, `limiting_source_rate_ccd` and `magnitude_total`) have their own tests in the repository.
 
+Not in this language: dawes_limit, seeing_fwhm_fried, seeing_fwhm_power
+
 ## Release notes
 
 Newest first. Only changes that a C user can see are listed. The full list is in [CHANGELOG.md](https://github.com/ricemath/ricemath-astro-obs/blob/main/CHANGELOG.md).
