@@ -12,7 +12,7 @@ use std::process::ExitCode;
 use ricemath_astro_obs_wasm::{FUNCTION_NAMES, Fault, Lane, call};
 
 /// The fixture files: name, text and whether the rows are f32.
-const FILES: [(&str, &str, bool); 12] = [
+const FILES: [(&str, &str, bool); 14] = [
     (
         "values",
         include_str!("../../tests/fixtures/values.tsv"),
@@ -21,6 +21,16 @@ const FILES: [(&str, &str, bool); 12] = [
     (
         "values_f32",
         include_str!("../../tests/fixtures/values_f32.tsv"),
+        true,
+    ),
+    (
+        "seeing",
+        include_str!("../../tests/fixtures/seeing.tsv"),
+        false,
+    ),
+    (
+        "seeing_f32",
+        include_str!("../../tests/fixtures/seeing_f32.tsv"),
         true,
     ),
     ("ccdeq", include_str!("../../tests/data/ccdeq.tsv"), false),
