@@ -21,6 +21,8 @@
        01 WS-I BINARY-LONG.
        01 WS-ARGS.
           05 WS-A COMP-2 OCCURS 8.
+       01 WS-BITS REDEFINES WS-ARGS.
+          05 WS-B BINARY-DOUBLE UNSIGNED OCCURS 8.
        01 WS-OUTS.
           05 WS-OUT COMP-2 OCCURS 2.
        01 WS-RC BINARY-LONG.
@@ -71,8 +73,15 @@
            PERFORM VARYING WS-I FROM 1 BY 1 UNTIL WS-I > 8
               MOVE 0 TO WS-A(WS-I)
               IF WS-F(WS-I + 2) NOT = "-"
-                 COMPUTE WS-A(WS-I) = FUNCTION NUMVAL-F(WS-F(WS-I + 2))
                  ADD 1 TO WS-N
+                 EVALUATE WS-F(WS-I + 2)
+                    WHEN "nan" MOVE 9221120237041090560 TO WS-B(WS-I)
+                    WHEN "inf" MOVE 9218868437227405312 TO WS-B(WS-I)
+                    WHEN "-inf" MOVE 18442240474082181120 TO WS-B(WS-I)
+                    WHEN OTHER
+                       COMPUTE WS-A(WS-I) =
+                          FUNCTION NUMVAL-F(WS-F(WS-I + 2))
+                 END-EVALUATE
               END-IF
            END-PERFORM
            MOVE LOW-VALUES TO RM-ASTROOBS-ERROR-DETAIL
@@ -110,7 +119,7 @@
            COMPUTE WS-D = FUNCTION ABS(WS-Y - WS-O)
            COMPUTE WS-TOL = WS-K * WS-EPS * WS-SCALE
            IF WS-SCALE = 0
-              IF WS-D NOT = 0
+              IF WS-D > 0
                  MOVE "N" TO WS-OK
               END-IF
            ELSE

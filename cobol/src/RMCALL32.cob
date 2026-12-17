@@ -9,6 +9,9 @@
        01 LS-N BINARY-LONG.
        01 LS-ARGS.
           05 LS-A COMP-1 OCCURS 8.
+       01 LS-SPLIT REDEFINES LS-ARGS.
+          05 LS-AIR COMP-1 OCCURS 4.
+          05 LS-MAG COMP-1 OCCURS 4.
        01 LS-OUTS.
           05 LS-OUT COMP-1 OCCURS 2.
        01 LS-DETAIL PIC X(208).
@@ -131,8 +134,8 @@
                CALL STATIC "rm_astroobs_limiting_source_rate_f32" USING BY VALUE LS-A(1) LS-A(2) LS-A(3) LS-A(4) LS-A(5) LS-A(6)
                  BY REFERENCE LS-OUT(1) LS-DETAIL RETURNING LS-RC
              WHEN "langley_fit"
-               CALL STATIC "rm_astroobs_langley_fit_f32" USING BY REFERENCE LS-A(1)
-                 BY VALUE 4 BY REFERENCE LS-A(5) BY VALUE 4
+               CALL STATIC "rm_astroobs_langley_fit_f32" USING BY REFERENCE LS-AIR(1)
+                 BY VALUE 4 BY REFERENCE LS-MAG(1) BY VALUE 4
                  BY REFERENCE LS-OUT(1) LS-DETAIL RETURNING LS-RC
              WHEN "optical_depth_power_law"
                CALL STATIC "rm_astroobs_optical_depth_power_law_f32" USING BY VALUE LS-A(1) LS-A(2) LS-A(3) LS-A(4)

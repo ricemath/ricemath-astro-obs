@@ -69,6 +69,8 @@ def dispatcher(funcs, bits):
         "       01 LS-NAME PIC X(40).\n",
         "       01 LS-N BINARY-LONG.\n",
         f"       01 LS-ARGS.\n          05 LS-A {usage} OCCURS 8.\n",
+        f"       01 LS-SPLIT REDEFINES LS-ARGS.\n          05 LS-AIR {usage} OCCURS 4.\n"
+        f"          05 LS-MAG {usage} OCCURS 4.\n",
         f"       01 LS-OUTS.\n          05 LS-OUT {usage} OCCURS 2.\n",
         "       01 LS-DETAIL PIC X(208).\n",
         "       01 LS-RC BINARY-LONG.\n",
@@ -83,8 +85,8 @@ def dispatcher(funcs, bits):
         sym = f'"{name}{suffix}"'
         if short == "langley_fit":
             lines.append(
-                f"               CALL STATIC {sym} USING BY REFERENCE LS-A(1)\n"
-                "                 BY VALUE 4 BY REFERENCE LS-A(5) BY VALUE 4\n"
+                f"               CALL STATIC {sym} USING BY REFERENCE LS-AIR(1)\n"
+                "                 BY VALUE 4 BY REFERENCE LS-MAG(1) BY VALUE 4\n"
                 "                 BY REFERENCE LS-OUT(1) LS-DETAIL RETURNING LS-RC\n"
             )
         elif short == "magnitude_total":
@@ -111,8 +113,14 @@ def main():
         ROOT / "cobol/src/RMCALL32.cob": dispatcher(funcs, 32),
     }
     tmpl = (ROOT / "cobol/tests/replay_template.cob").read_text(encoding="utf-8")
+    specials = {
+        64: ("BINARY-DOUBLE UNSIGNED", "9221120237041090560", "9218868437227405312", "18442240474082181120"),
+        32: ("BINARY-LONG UNSIGNED", "2143289344", "2139095040", "4286578688"),
+    }
     for bits, usage, mant in ((64, "COMP-2", 52), (32, "COMP-1", 23)):
-        body = tmpl.replace("@BITS@", str(bits)).replace("@USAGE@", usage).replace("@MANT@", str(mant))
+        bt, nan, inf, ninf = specials[bits]
+        tmpl2 = tmpl.replace("@BITTYPE@", bt).replace("@NAN@", nan).replace("@INF@", inf).replace("@NINF@", ninf)
+        body = tmpl2.replace("@BITS@", str(bits)).replace("@USAGE@", usage).replace("@MANT@", str(mant))
         files[ROOT / f"cobol/tests/replay{bits}.cob"] = NOTE + body
     check = "--check" in sys.argv
     bad = 0
