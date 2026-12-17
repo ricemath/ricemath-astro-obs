@@ -110,6 +110,10 @@ def main():
         ROOT / "cobol/src/RMCALL64.cob": dispatcher(funcs, 64),
         ROOT / "cobol/src/RMCALL32.cob": dispatcher(funcs, 32),
     }
+    tmpl = (ROOT / "cobol/tests/replay_template.cob").read_text(encoding="utf-8")
+    for bits, usage, mant in ((64, "COMP-2", 52), (32, "COMP-1", 23)):
+        body = tmpl.replace("@BITS@", str(bits)).replace("@USAGE@", usage).replace("@MANT@", str(mant))
+        files[ROOT / f"cobol/tests/replay{bits}.cob"] = NOTE + body
     check = "--check" in sys.argv
     bad = 0
     for path, text in files.items():
