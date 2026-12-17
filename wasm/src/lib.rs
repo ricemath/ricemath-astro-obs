@@ -7,7 +7,7 @@ use core::ffi::{CStr, c_char};
 
 use ricemath_astro_obs::{
     Error, Float, airmass, chapman, extinction, fluxdensity, horizon, magnitude, platescale,
-    refraction, snr,
+    refraction, seeing, snr,
 };
 use ricemath_astro_obs_capi::{RmAstroobsErrorDetail, fault_of};
 
