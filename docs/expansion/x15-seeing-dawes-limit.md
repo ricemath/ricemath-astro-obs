@@ -70,3 +70,10 @@ question arises.
 - Other languages: the three functions are listed as not built in this language; a later task must build them and remove the entry.
 - No other language binding (C, Python, Go, Perl, MATLAB, Excel, WASM, Ada) was changed; later tasks
   read this file for the names and signatures above.
+
+## Go status (ASTROOBS-X15-SEEING-DAWES-LIMIT-GO)
+
+Built in Go (`go/seeing.go`): `DawesLimit`, `SeeingFWHMFried`, `SeeingFWHMPower`, with the same
+formulas and input rules as the Rust functions. `go/seeing_test.go` checks every seeing row of
+`tests/fixtures/seeing.tsv` (route O, and route X where the row has an `x` value) and the input rules.
+The gate is green (`GATE GREEN`). The C, Python, Perl, MATLAB, Excel, WASM and Ada entries remain open.
