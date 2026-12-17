@@ -25,6 +25,7 @@ MODULES = [
     "platescale",
     "snr",
     "horizon",
+    "seeing",
 ]
 KEYS = [
     "name",

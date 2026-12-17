@@ -10,7 +10,8 @@ const gate = readFileSync(new URL("../../tools/gate.sh", import.meta.url), "utf8
 const tools = (
   "c++ cargo cc clang-tidy cppcheck g++ gcc go gofumpt goimports golangci-lint " +
   "mh_lint mh_metric mh_style mkoctfile nm node octave perl perlcritic perltidy " +
-  "podchecker prove python3 ruff rustup staticcheck tsc wine x86_64-w64-mingw32-gcc"
+  "podchecker prove python3 ruff rustup staticcheck tsc wine x86_64-w64-mingw32-gcc " +
+  "R Rscript"
 ).split(" ");
 const targets = "thumbv7em-none-eabihf wasm32-unknown-unknown x86_64-pc-windows-gnu".split(" ");
 
@@ -67,6 +68,7 @@ fi`,
     stub("perl", `[[ "$1" != "-M${module}" ]]`);
   }
   if (module === "pytest") stub("python3", "exit 1");
+  if (module === "testthat") stub("Rscript", "exit 1");
   return spawnSync("/bin/bash", ["tools/gate.sh"], {
     cwd: root,
     env: {
@@ -126,10 +128,11 @@ test("target installed only in another toolchain fails before cargo", (t) => {
 test("rustup failure is diagnosed", (t) => {
   rejected(runGate(t, { rustupFails: true }), "cannot list installed Rust targets");
 });
-for (const module of ["FFI::Platypus", "Test2::V0", "pytest"]) {
+for (const module of ["FFI::Platypus", "Test2::V0", "pytest", "testthat"]) {
   test(`missing module ${module} fails before builds`, (t) => {
-    const language = module === "pytest" ? "Python" : "Perl";
-    rejected(runGate(t, { module }), `required ${language} module ${module} is missing`);
+    const language = module === "pytest" ? "Python" : module === "testthat" ? "R" : "Perl";
+    const noun = module === "testthat" ? "package" : "module";
+    rejected(runGate(t, { module }), `required ${language} ${noun} ${module} is missing`);
   });
 }
 for (const component of ["fmt", "clippy"]) {
@@ -387,35 +390,59 @@ test("crates.io package: a failing cargo fails", (t) => {
   assert.match(result.stderr, /gate: ERROR: cargo package --list failed \(exit 1\)/);
 });
 
-test("release workflow: tag trigger, organization token in the publish job only, pinned actions", () => {
-  const release = readFileSync(join(repo, ".github/workflows/release.yml"), "utf8");
+function checkReleaseWorkflow(release) {
   assert.match(release, /^name: release$/m);
   assert.match(release, /^on:\n {2}push:\n {4}tags: \["v\*"\]\npermissions:\n {2}contents: read$/m);
   assert.doesNotMatch(release, /pull_request|workflow_dispatch|schedule|branches/);
-  assert.deepEqual(release.match(/secrets\.\w+/g), ["secrets.CARGO_REGISTRY_TOKEN"]);
+  assert.doesNotMatch(release, /id-token|crates-io-auth-action/);
+  assert.equal(release.match(/secrets\./g)?.length, 1, "exactly one secret reference");
   const [, check, publish] = release.split(/^ {2}(?:check|publish-crate):$/m);
   assert.ok(check !== undefined && publish !== undefined, "jobs check and publish-crate");
-  assert.doesNotMatch(check, /secrets\./);
-  assert.doesNotMatch(release, /id-token/);
   assert.match(publish, /^ {4}needs: check$/m);
   assert.match(publish, /^ {4}environment: crates-io$/m);
-  assert.match(publish, /^ {4}permissions:\n {6}contents: read\n {4}steps:$/m);
+  assert.match(publish, /^ {4}permissions:\n {6}contents: read$/m);
   assert.match(check, /nice -n 10 tools\/gate\.sh/);
   assert.match(check, /test "\$\{GITHUB_REF_NAME\}" = "v\$\{v\}"/);
   assert.match(check, /cargo publish --dry-run --locked/);
   assert.match(publish, /id: exists/);
   assert.match(publish, /index\.crates\.io\/ri\/ce\/ricemath-astro-obs/);
-  assert.doesNotMatch(release, /crates-io-auth-action/);
+  const publishSteps = publish.split(/^ {6}- /m).filter((step) =>
+    /^ {8}run: cargo publish --locked$/m.test(step),
+  );
+  assert.equal(publishSteps.length, 1, "exactly one cargo publish step");
+  const [publishStep] = publishSteps;
+  assert.match(publishStep, /^ {8}if: steps\.exists\.outputs\.found == 'false'$/m);
   assert.match(
-    publish,
-    /if: steps\.exists\.outputs\.found == 'false'\n {8}run: cargo publish --locked\n {8}env:\n {10}CARGO_REGISTRY_TOKEN: \$\{\{ secrets\.CARGO_REGISTRY_TOKEN \}\}/,
+    publishStep,
+    /^ {8}env:\n {10}CARGO_REGISTRY_TOKEN: \$\{\{ secrets\.CARGO_REGISTRY_TOKEN \}\}$(?!\n {10}\S)/m,
+    "publish step must hold the organisation token in its env",
   );
   const uses = release.split("\n").filter((line) => /^\s*(?:-\s*)?uses\s*:/.test(line));
   assert.equal(uses.length, 4);
   for (const line of uses) {
     assert.match(line, /^\s*(?:-\s*)?uses: [A-Za-z0-9_.\/-]+@[a-f0-9]{40} # v\S+$/);
   }
+}
+
+test("release workflow: tag trigger, organisation token in publish step, pinned actions", () => {
+  checkReleaseWorkflow(readFileSync(join(repo, ".github/workflows/release.yml"), "utf8"));
 });
+
+for (const location of ["job", "second step"]) {
+  test(`release workflow: token at ${location} scope fails`, () => {
+    const release = readFileSync(join(repo, ".github/workflows/release.yml"), "utf8");
+    const tokenEnv = "        env:\n          CARGO_REGISTRY_TOKEN: ${{ secrets.CARGO_REGISTRY_TOKEN }}\n";
+    assert.ok(release.includes(tokenEnv), "workflow must have the publish step token env");
+    const withoutToken = release.replace(tokenEnv, "");
+    const misplaced = location === "job"
+      ? withoutToken.replace(
+          "  publish-crate:\n",
+          "  publish-crate:\n    env:\n      CARGO_REGISTRY_TOKEN: ${{ secrets.CARGO_REGISTRY_TOKEN }}\n",
+        )
+      : `${withoutToken}      - name: another step\n        run: true\n${tokenEnv}`;
+    assert.throws(() => checkReleaseWorkflow(misplaced), /publish step must hold/);
+  });
+}
 
 // Each entry maps gate commands to the install command that provides them.
 const providers = [
@@ -517,7 +544,8 @@ test("setup covers all gate tools, modules, targets and lockfiles", () => {
   // These commands are in the Ubuntu runner image or its Rust, Node and Go setup steps.
   const image = (
     "awk basename bash cat chmod cmp cp cut diff dirname env find git grep id mkdir " +
-    "mktemp nice rmdir sed sort tail tar timeout cargo go node perl podchecker prove python3 rustup"
+    "mktemp nice rmdir sed sort tail tar timeout cargo go node perl podchecker prove python3 rustup " +
+    "R Rscript"
   ).split(" ");
   const supplied = new Set([
     ...image,

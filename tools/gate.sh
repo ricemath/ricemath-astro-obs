@@ -4,7 +4,7 @@
 # "GATE GREEN".
 set -euo pipefail
 JS_TOOLS="${RICEMATH_JS_TOOLS:-$HOME/.local/share/ricemath-js-tools}"
-export PATH="$JS_TOOLS/node_modules/.bin:$HOME/.local/bin:$HOME/.cargo/bin:$PATH:$HOME/.local/go/bin:$HOME/go/bin:$HOME/perl5/bin"
+export PATH="$HOME/.local/rlang/bin:$JS_TOOLS/node_modules/.bin:$HOME/.local/bin:$HOME/.cargo/bin:$PATH:$HOME/.local/go/bin:$HOME/go/bin:$HOME/perl5/bin"
 export PERL5LIB="$HOME/perl5/lib/perl5${PERL5LIB:+:$PERL5LIB}"
 cd "$(dirname "$0")/.."
 export CARGO_NET_OFFLINE=true
@@ -27,7 +27,8 @@ require_target() {
 
 for tool in c++ cargo cc clang-tidy cppcheck g++ gcc go gofumpt goimports golangci-lint \
   mh_lint mh_metric mh_style mkoctfile nm node octave perl perlcritic perltidy \
-  podchecker prove python3 ruff rustup staticcheck tsc wine x86_64-w64-mingw32-gcc; do
+  podchecker prove python3 ruff rustup staticcheck tsc wine x86_64-w64-mingw32-gcc \
+  R Rscript; do
   require_tool "$tool"
 done
 for target in thumbv7em-none-eabihf wasm32-unknown-unknown x86_64-pc-windows-gnu; do
@@ -37,6 +38,8 @@ perl -MFFI::Platypus -e1 >/dev/null 2>&1 || fail "required Perl module FFI::Plat
 perl -MTest2::V0 -e1 >/dev/null 2>&1 || fail "required Perl module Test2::V0 is missing"
 python3 -c 'import pytest' >/dev/null 2>&1 || fail "required Python module pytest is missing"
 python3 -c 'import setuptools, wheel' >/dev/null 2>&1 || fail "required Python modules setuptools and wheel are missing"
+Rscript -e 'quit(status = if (requireNamespace("testthat", quietly = TRUE)) 0L else 1L)' \
+  >/dev/null 2>&1 || fail "required R package testthat is missing"
 cargo fmt --version >/dev/null 2>&1 || fail "required Rust component rustfmt is not installed"
 cargo clippy --version >/dev/null 2>&1 || fail "required Rust component clippy is not installed"
 
@@ -561,6 +564,23 @@ mkdir -p target/perl
 cargo run --offline --locked $J --quiet -p ricemath-astro-obs-wasm --example fixture_results > target/perl/fixture_results.tsv
 RICEMATH_ASTRO_OBS_LIB="$PWD/target/release/libricemath_astro_obs_capi.so" RICEMATH_ASTRO_OBS_RESULTS="$PWD/target/perl/fixture_results.tsv" prove -I perl/lib -r perl/t
 
+step "R: generated files are current, package installs, testthat passes (r/)"
+Rscript -e 'library(testthat)' >/dev/null 2>&1 || fail "required R package testthat is missing"
+python3 -I r/tools/gen_wrappers.py
+git diff --exit-code -- r/src/wrappers.c r/R/functions.R r/NAMESPACE r/man/ricemathastroobs.Rd \
+  || fail "r/ generated files differ from the output of r/tools/gen_wrappers.py"
+cargo build --offline --locked $J --release -p ricemath-astro-obs-capi
+r_work=$(mktemp -d "$PWD/target/r-XXXXXX")
+mkdir -p "$r_work/lib" "$r_work/tree" target/perl
+cargo run --offline --locked $J --quiet -p ricemath-astro-obs-wasm --example fixture_results > target/perl/fixture_results.tsv
+# The copy keeps r/ and capi/ side by side, so ../../capi/include in r/src/Makevars resolves.
+cp -R r "$r_work/tree/r"
+cp -R capi "$r_work/tree/capi"
+RICEMATH_ASTRO_OBS_LIBDIR="$PWD/target/release" R CMD INSTALL --library="$r_work/lib" "$r_work/tree/r"
+LD_LIBRARY_PATH="$PWD/target/release${LD_LIBRARY_PATH:+:$LD_LIBRARY_PATH}" R_LIBS="$r_work/lib" \
+  RICEMATH_ASTRO_OBS_RESULTS="$PWD/target/perl/fixture_results.tsv" \
+  Rscript -e 'library(testthat); library(ricemathastroobs); test_dir("r/tests/testthat", reporter = "summary", stop_on_failure = TRUE)'
+
 step "Perl: standalone CPAN tarball outside the repository"
 python3 -I - <<'PYTHON'
 import os
@@ -669,7 +689,7 @@ cppcheck --enable=warning,style,performance,portability --error-exitcode=1 --inl
 step "MATLAB: mkoctfile --mex build and Octave tests"
 cargo build --offline --locked $J --release -p ricemath-astro-obs-capi
 mkdir -p target/matlab
-CFLAGS="-std=c99 -Wall -Wextra -Werror" mkoctfile --mex -Icapi/include -Imatlab/src -Imatlab/generated matlab/src/mex_core.c target/release/libricemath_astro_obs_capi.a -ldl -lpthread -lm -o target/matlab/ricemath_astroobs_mex.mex
+CFLAGS="-std=c99 -O2 -Wall -Wextra -Werror" mkoctfile --mex -Icapi/include -Imatlab/src -Imatlab/generated matlab/src/mex_core.c target/release/libricemath_astro_obs_capi.a -ldl -lpthread -lm -o target/matlab/ricemath_astroobs_mex.mex
 cargo run --offline --locked $J --quiet -p ricemath-astro-obs-wasm --example fixture_results > target/matlab/fixture_results.tsv
 RICEMATH_ASTRO_OBS_RESULTS="$PWD/target/matlab/fixture_results.tsv" octave --no-gui --no-window-system --norc --quiet --eval "addpath('matlab/src', 'matlab/generated', 'target/matlab', 'matlab/tests'); exit(run_tests())"
 
