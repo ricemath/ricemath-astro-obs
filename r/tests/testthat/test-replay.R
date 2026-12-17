@@ -18,7 +18,7 @@ native_names <- c(
   "magnitude_total", "surface_brightness", "apparent_magnitude",
   "magnitude_error_from_snr", "refraction_shell_from_apparent",
   "refraction_shell_from_true", "signal_to_noise_ccd", "exposure_time_ccd",
-  "limiting_source_rate_ccd"
+  "limiting_source_rate_ccd", "dawes_limit", "seeing_fwhm_fried", "seeing_fwhm_power"
 )
 
 hex_of <- function(x) paste(format(as.hexmode(as.integer(writeBin(x, raw(), size = 8, endian = "big"))), width = 2), collapse = "")
