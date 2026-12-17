@@ -17,14 +17,6 @@ import pytest
 
 ROOT = Path(__file__).resolve().parents[2]
 WHEEL = os.environ.get("RICEMATH_ASTRO_OBS_WHEEL", "")
-# The platforms of the cibuildwheel workflow that this maturin workflow replaced.
-BASE_PLATFORMS = {
-    ("ubuntu-24.04", "x86_64"),
-    ("ubuntu-24.04-arm", "aarch64"),
-    ("macos-15-intel", "x86_64"),
-    ("macos-15", "arm64"),
-    ("windows-2022", "AMD64"),
-}
 needs_wheel = pytest.mark.skipif(not WHEEL, reason="RICEMATH_ASTRO_OBS_WHEEL is not set")
 
 
@@ -103,10 +95,10 @@ def test_wheel_holds_the_pyo3_module_and_the_ctypes_layer() -> None:
 def test_wheels_workflow_builds_with_maturin_and_publishes_on_py_tag() -> None:
     """Scenario: wheels workflow builds with maturin and publishes on a py-v tag."""
     text = (ROOT / ".github/workflows/wheels.yml").read_text(encoding="utf-8")
-    assert re.search(r"uses: PyO3/maturin-action@[0-9a-f]{40} ", text)
+    # The build job calls the shared wheel workflow (maturin, every platform) at a full commit id.
+    shared = r"ricemath/ricemath-beams/\.github/workflows/platform-wheels\.yml"
+    assert re.search(rf"uses: {shared}@[0-9a-f]{{40}} ", text)
     assert "cibuildwheel" not in text
-    pairs = set(re.findall(r"- os: (\S+)\n\s+arch: (\S+)", text))
-    assert pairs >= BASE_PLATFORMS, f"missing platforms: {BASE_PLATFORMS - pairs}"
     assert "secrets" not in text
     uses = re.findall(r"uses: (\S+)", text)
     assert any(use.startswith("pypa/gh-action-pypi-publish@") for use in uses)
