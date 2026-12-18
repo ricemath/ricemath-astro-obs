@@ -6,6 +6,14 @@ use std::process::Command;
 
 static NEXT_CASE: AtomicUsize = AtomicUsize::new(0);
 
+fn python_missing() -> bool {
+    let missing = Command::new("python3").arg("-V").output().is_err();
+    if missing {
+        eprintln!("SKIPPED: python3 is not installed; this test checks a repository tool");
+    }
+    missing
+}
+
 fn check(source: &str) -> std::process::Output {
     let root = Path::new(env!("CARGO_MANIFEST_DIR"));
     let case = NEXT_CASE.fetch_add(1, Ordering::Relaxed);
@@ -27,6 +35,9 @@ const SECTIONS: &str = "/// # Usage\n/// Call it.\n/// # Examples\n/// An exampl
 
 #[test]
 fn given_missing_sections_when_checked_then_reports_each_section_and_location() {
+    if python_missing() {
+        return;
+    }
     for section in ["Usage", "Examples", "See also"] {
         let docs = SECTIONS.replace(&format!("/// # {section}\n"), "");
         let output = check(&format!("{docs}pub fn sample() {{}}\n"));
@@ -45,6 +56,9 @@ fn given_missing_sections_when_checked_then_reports_each_section_and_location() 
 
 #[test]
 fn given_multiline_result_when_errors_missing_then_fails() {
+    if python_missing() {
+        return;
+    }
     let function = "#[must_use]\npub fn sample<T>(\n value: T,\n) -> core::result::Result<T, ()>\nwhere T: Copy\n{ Ok(value) }\n";
     let output = check(&format!("{SECTIONS}{function}"));
     assert_eq!(output.status.code(), Some(1));
@@ -61,6 +75,9 @@ fn given_multiline_result_when_errors_missing_then_fails() {
 
 #[test]
 fn given_private_items_and_rust_text_when_checked_then_ignores_them() {
+    if python_missing() {
+        return;
+    }
     let source = format!(
         "// pub fn comment() {{}}\n/* pub fn block() {{}} */\nconst TEXT: &str = r###\"pub fn raw() {{}}\"###;\nfn private() {{}}\npub(crate) fn internal() {{}}\n{SECTIONS}#[must_use]\npub const fn public() -> u32 {{ 1 }}\n"
     );
@@ -70,6 +87,9 @@ fn given_private_items_and_rust_text_when_checked_then_ignores_them() {
 
 #[test]
 fn given_headings_in_code_fence_when_checked_then_does_not_count_them() {
+    if python_missing() {
+        return;
+    }
     let output = check(
         "/// ```text\n/// # Usage\n/// # Examples\n/// # See also\n/// ```\npub fn sample() {}\n",
     );
@@ -78,6 +98,9 @@ fn given_headings_in_code_fence_when_checked_then_does_not_count_them() {
 
 #[test]
 fn given_headings_inside_literals_or_comments_when_checked_then_fails() {
+    if python_missing() {
+        return;
+    }
     for source in [
         format!("/* outer /* nested */\n{SECTIONS}*/\npub fn sample() {{}}\n"),
         format!("const TEXT: &str = r###\"\n{SECTIONS}\"###;\npub fn sample() {{}}\n"),
@@ -89,6 +112,9 @@ fn given_headings_inside_literals_or_comments_when_checked_then_fails() {
 
 #[test]
 fn given_result_callback_when_function_returns_unit_then_errors_not_required() {
+    if python_missing() {
+        return;
+    }
     let output = check(&format!(
         "{SECTIONS}pub fn callback(f: impl Fn() -> Result<(), ()>) {{}}\n"
     ));
@@ -97,6 +123,9 @@ fn given_result_callback_when_function_returns_unit_then_errors_not_required() {
 
 #[test]
 fn given_current_crate_when_checked_then_passes() {
+    if python_missing() {
+        return;
+    }
     let root = Path::new(env!("CARGO_MANIFEST_DIR"));
     let output = Command::new("python3")
         .arg("-I")

@@ -139,7 +139,7 @@ def c_interface(f: dict) -> str:
         del out
         return "\n".join(
             [
-                fill(f'    function {fname}(', names, f') bind(C, name="{cname}") result(r)'),
+                fill(f"    function {fname}(", names, f') bind(C, name="{cname}") result(r)'),
                 "      import :: c_ptr, c_size_t, c_int32_t",
                 *decl,
                 "      integer(c_int32_t) :: r",
@@ -368,11 +368,15 @@ def dispatch_text(funcs: list[dict]) -> str:
             a64 = [f"a({i + 1})" for i in range(k)]
             a32 = [f"real(a({i + 1}), c_float)" for i in range(k)]
             out.append("      if (lane == 64) then")
-            out.append(fill(f"        call {b}(", [*a64, "r64", "status", "detail"], ")", "          "))
+            args64 = [*a64, "r64", "status", "detail"]
+            out.append(fill(f"        call {b}(", args64, ")", "          "))
             out.append("        res(1) = r64")
             out.append("      else")
-            out.append(fill(f"        call {b}(", [*a32, "r32", "status", "detail"], ")", "          "))
-            out.append("        res(1) = real(r32, c_double)")
+            args32 = [*a32, "r32", "status", "detail"]
+            out.extend((
+                fill(f"        call {b}(", args32, ")", "          "),
+                "        res(1) = real(r32, c_double)",
+            ))
             out.append("      end if")
         elif f64["shape"] == "fit":
             out.append("      if (n < 2 .or. mod(n, 2) /= 0) return")
@@ -381,7 +385,9 @@ def dispatch_text(funcs: list[dict]) -> str:
                 "        call langley_fit(a(1:n/2), a(n/2+1:n), res(1), res(2), status, detail)"
             )
             out.append("      else")
-            out.append("        call langley_fit(real(a(1:n/2), c_float), real(a(n/2+1:n), c_float), &")
+            out.append(
+                "        call langley_fit(real(a(1:n/2), c_float), real(a(n/2+1:n), c_float), &"
+            )
             out.append("          r32, s32, status, detail)")
             out.append("        res(1) = real(r32, c_double)")
             out.append("        res(2) = real(s32, c_double)")
