@@ -33,16 +33,17 @@ await test("every f64 member has exactly one documented custom function", async 
   coverage(bound, expectedNames);
   assert.deepEqual(
     Object.keys(wrapper.f64)
-      .filter((name): boolean => name !== "call" && !notBuiltInExcel.has(name.replace(/[A-Z]/g, (c): string => `_${c.toLowerCase()}`)))
+      .filter(
+        (name): boolean =>
+          name !== "call" &&
+          !notBuiltInExcel.has(name.replace(/[A-Z]/g, (c): string => `_${c.toLowerCase()}`)),
+      )
       .sort(),
     expectedCamel,
   );
   const text = await readFile(new URL("../src/functions.ts", import.meta.url), "utf8");
   const ids = [...text.matchAll(/@customfunction\s+(\w+)/g)].map((match): string => match[1] ?? "");
-  assert.deepEqual(
-    ids.sort(),
-    expectedNames.map((name): string => name.toUpperCase()).sort(),
-  );
+  assert.deepEqual(ids.sort(), expectedNames.map((name): string => name.toUpperCase()).sort());
   const { plate_scale: omitted, ...missing } = bound;
   assert.equal(typeof omitted, "function");
   assert.throws((): void => {
