@@ -681,8 +681,6 @@ Signal is the light of your target. Noise is the random change in your count. A 
 
 **Method:** It solves the signal-to-noise equation, which is a quadratic, for the source rate.
 
-Not in this language: dawes_limit, seeing_fwhm_fried, seeing_fwhm_power
-
 ## Release notes
 
 The newest release is first. The list shows what a user of R can see.
@@ -705,3 +703,41 @@ Ask a question or report a fault on the [issues page](https://github.com/ricemat
 Copyright (c) 2026 Kevin J. Rice. Licensed under the [MIT licence](https://github.com/ricemath/ricemath-astro-obs/blob/main/LICENSE-MIT) or the [Apache Licence 2.0](https://github.com/ricemath/ricemath-astro-obs/blob/main/LICENSE-APACHE), at your option.
 
 <!-- user-page -->
+
+## Seeing and the Dawes limit
+
+### dawes_limit
+
+**In plain words:** Tells you the smallest pair of stars a telescope can just split, from the size of its opening (Dawes' empirical rule).
+
+**Inputs:**
+- `aperture`: diameter of the telescope opening, in millimetres. Finite and above 0.
+
+**Result:** The Dawes limit, the smallest angle between two stars that can just be told apart, in radians. It is 116 divided by the aperture in millimetres, in arcseconds.
+
+**It fails when:** Fails with `InvalidInput` when `aperture` is not finite or is 0 or below.
+
+### seeing_fwhm_fried
+
+**In plain words:** Tells you how wide a star looks in a long exposure through turbulent air, from the air's coherence length (Fried's form).
+
+**Inputs:**
+- `wavelength`: of the light. Finite and above 0. Same length unit as `r0`.
+- `r0`: the Fried coherence length of the air at the wavelength. Finite and above 0.
+
+**Result:** The full width at half maximum of the star image, in radians. It is 0.98 times `wavelength` divided by `r0`.
+
+**It fails when:** Fails with `InvalidInput` when `wavelength` or `r0` is not finite or is 0 or below.
+
+### seeing_fwhm_power
+
+**In plain words:** Tells you how a measured star width at one wavelength changes at another wavelength.
+
+**Inputs:**
+- `fwhm_ref`: star width measured at the reference wavelength, in radians. Finite and above 0.
+- `wavelength`: the wavelength you want. Finite and above 0. Same unit as `reference_wavelength`.
+- `reference_wavelength`: the wavelength of the measurement. Finite and above 0.
+
+**Result:** The star width at `wavelength`, in radians. It scales as the wavelength to the power minus one fifth.
+
+**It fails when:** Fails with `InvalidInput` when an input is not finite or is 0 or below.
