@@ -26,24 +26,27 @@ function coverage(bindings: Record<string, unknown>, names: readonly string[]): 
   for (const name of names)
     assert.equal(typeof bindings[name], "function", `missing custom function: ${name}`);
 }
+const notBuiltInExcel = new Set(["dawes_limit", "seeing_fwhm_fried", "seeing_fwhm_power"]);
+const expectedNames = wrapper.functionNames.filter((name): boolean => !notBuiltInExcel.has(name));
+const expectedCamel = expectedNames.map(camel).sort();
 await test("every f64 member has exactly one documented custom function", async (): Promise<void> => {
-  coverage(bound, wrapper.functionNames);
+  coverage(bound, expectedNames);
   assert.deepEqual(
     Object.keys(wrapper.f64)
-      .filter((name): boolean => name !== "call")
+      .filter((name): boolean => name !== "call" && !notBuiltInExcel.has(name.replace(/[A-Z]/g, (c): string => `_${c.toLowerCase()}`)))
       .sort(),
-    wrapper.functionNames.map(camel).sort(),
+    expectedCamel,
   );
   const text = await readFile(new URL("../src/functions.ts", import.meta.url), "utf8");
   const ids = [...text.matchAll(/@customfunction\s+(\w+)/g)].map((match): string => match[1] ?? "");
   assert.deepEqual(
     ids.sort(),
-    wrapper.functionNames.map((name): string => name.toUpperCase()).sort(),
+    expectedNames.map((name): string => name.toUpperCase()).sort(),
   );
   const { plate_scale: omitted, ...missing } = bound;
   assert.equal(typeof omitted, "function");
   assert.throws((): void => {
-    coverage(missing, wrapper.functionNames);
+    coverage(missing, expectedNames);
   }, /missing custom function: plate_scale/);
 });
 function invoke(name: string, args: number[]): number[] {
@@ -64,6 +67,7 @@ await test("every bound f64 fixture preserves native bits or mapped Excel errors
   const files = new Map<string, string[]>();
   const seen = new Set<string>();
   let replayed = 0;
+  let skipped = 0;
   const members = new Set<string>();
   for (const [tag, lane, id, row, args, output, status, field] of await results(source)) {
     assert.equal(tag, "R");
@@ -78,6 +82,10 @@ await test("every bound f64 fixture preserves native bits or mapped Excel errors
     const name = wrapper.functionNames[Number(id)];
     assert.equal(name, fixture, row);
     assert.ok(name);
+    if (notBuiltInExcel.has(name)) {
+      skipped += 1;
+      continue;
+    }
     assert.equal(typeof bound[name], "function", `missing custom function: ${name}`);
     members.add(name);
     if (Number(status) === 0) {
@@ -95,10 +103,10 @@ await test("every bound f64 fixture preserves native bits or mapped Excel errors
     }
     replayed += 1;
   }
-  assert.equal(files.size, 6);
+  assert.equal(files.size, 7);
   assert.equal(seen.size, [...files.values()].flat().length);
-  assert.equal(replayed, seen.size);
-  assert.deepEqual([...members].sort(), [...wrapper.functionNames].sort());
+  assert.equal(replayed + skipped, seen.size);
+  assert.deepEqual([...members].sort(), [...expectedNames].sort());
   console.log(
     `Excel replay: ${String(replayed)} f64 fixture rows with equal bits or mapped errors`,
   );
