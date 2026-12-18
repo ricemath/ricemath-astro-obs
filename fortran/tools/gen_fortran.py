@@ -373,8 +373,10 @@ def dispatch_text(funcs: list[dict]) -> str:
             out.append("        res(1) = r64")
             out.append("      else")
             args32 = [*a32, "r32", "status", "detail"]
-            out.append(fill(f"        call {b}(", args32, ")", "          "))
-            out.append("        res(1) = real(r32, c_double)")
+            out.extend((
+                fill(f"        call {b}(", args32, ")", "          "),
+                "        res(1) = real(r32, c_double)",
+            ))
             out.append("      end if")
         elif f64["shape"] == "fit":
             out.append("      if (n < 2 .or. mod(n, 2) /= 0) return")

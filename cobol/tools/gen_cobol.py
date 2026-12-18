@@ -33,8 +33,8 @@ def copybook(consts: list[tuple[str, str]]) -> str:
     for name, value in consts:
         cob = name.replace("_", "-")
         out.append(f"       78 {cob} VALUE {value}.\n")
-    out.append("      *> struct rm_astroobs_error_detail (208 bytes).\n")
-    out.append(
+    out.extend((
+        "      *> struct rm_astroobs_error_detail (208 bytes).\n",
         """       01 RM-ASTROOBS-ERROR-DETAIL.
           05 RM-DETAIL-CODE            BINARY-LONG.
           05 RM-DETAIL-SET             BINARY-LONG UNSIGNED.
@@ -52,8 +52,8 @@ def copybook(consts: list[tuple[str, str]]) -> str:
        01 RM-ASTROOBS-LINE-FIT-F32.
           05 RM-LINE-FIT-F32-SLOPE     COMP-1.
           05 RM-LINE-FIT-F32-INTERCEPT COMP-1.
-"""
-    )
+""",
+    ))
     return "".join(out)
 
 
@@ -114,19 +114,23 @@ def dispatcher(funcs: list[tuple[str, int, list[str]]], bits: int) -> str:
         lines.append(f'             WHEN "{short}"\n')
         sym = f'"{name}{suffix}"'
         if short == "langley_fit":
-            lines.append("               MOVE 4 TO WS-LEN\n")
-            lines.append(
-                f"               CALL STATIC {sym} USING BY REFERENCE LS-AIR(1)\n"
-                "                 BY VALUE WS-LEN BY REFERENCE LS-MAG(1) BY VALUE WS-LEN\n"
-                "                 BY REFERENCE LS-OUT(1) LS-DETAIL RETURNING LS-RC\n"
-            )
+            lines.extend((
+                "               MOVE 4 TO WS-LEN\n",
+                (
+                    f"               CALL STATIC {sym} USING BY REFERENCE LS-AIR(1)\n"
+                    "                 BY VALUE WS-LEN BY REFERENCE LS-MAG(1) BY VALUE WS-LEN\n"
+                    "                 BY REFERENCE LS-OUT(1) LS-DETAIL RETURNING LS-RC\n"
+                ),
+            ))
         elif short == "magnitude_total":
-            lines.append("               MOVE LS-N TO WS-LEN\n")
-            lines.append(
-                f"               CALL STATIC {sym} USING BY REFERENCE LS-A(1)\n"
-                "                 BY VALUE WS-LEN BY REFERENCE LS-OUT(1) LS-DETAIL\n"
-                "                 RETURNING LS-RC\n"
-            )
+            lines.extend((
+                "               MOVE LS-N TO WS-LEN\n",
+                (
+                    f"               CALL STATIC {sym} USING BY REFERENCE LS-A(1)\n"
+                    "                 BY VALUE WS-LEN BY REFERENCE LS-OUT(1) LS-DETAIL\n"
+                    "                 RETURNING LS-RC\n"
+                ),
+            ))
         else:
             vals = " ".join(f"WS-P({i})" for i in range(1, n + 1))
             lines.append(
