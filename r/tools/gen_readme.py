@@ -1,4 +1,7 @@
-"""Write r/README.md: the user page, with the function sections copied from docs/pages/functions.md."""
+"""Write r/README.md: the user page.
+
+The function sections are copied from docs/pages/functions.md.
+"""
 import re
 from pathlib import Path
 
@@ -10,8 +13,27 @@ start = ref.index("## Airmass")
 end = ref.index("\n---\n**[justanyone.com]")
 functions = ref[start:end].rstrip() + "\n"
 words_start = ref.index("## Words to know")
-words_text = ref[words_start:start].replace("## Words to know", "**Words to know**", 1).rstrip() + "\n"
+words_text = ref[words_start:start].replace("## Words to know", "**Words to know**", 1)
+words_text = words_text.rstrip() + "\n"
 intro = re.findall(r"## In plain words\n\n(.*?)\n\n", ref, re.DOTALL)[0]
+
+PROSE_1 = (
+    "`ricemathastroobs` is the R package of this library. It gives you each "
+    "function as a plain R function. You need no knowledge of Rust or C."
+)
+PROSE_2 = (
+    "A function that gets an input it refuses stops with an R error of class `ricemath_error`. "
+    "Your program goes on if you catch it. The message names the "
+    "input and the reason. The error also holds `status`, `field` and `reason`."
+)
+PROSE_3 = (
+    "`InvalidInput` means an input is outside its allowed range. `NoValue` "
+    "means the inputs are valid, but no finite result exists."
+)
+PROSE_4 = (
+    "All angles are in radians. Each function takes numbers and gives back "
+    "a number. Add `single = TRUE` to calculate in single precision."
+)
 
 page = f"""# ricemathastroobs
 
@@ -19,7 +41,7 @@ page = f"""# ricemathastroobs
 
 {intro}
 
-`ricemathastroobs` is the R package of this library. It gives you each function as a plain R function. You need no knowledge of Rust or C.
+{PROSE_1}
 
 ## Install
 
@@ -61,7 +83,7 @@ The numbers show how to call the functions. They are not data for a real night.
 
 ## How to read an error
 
-A function that gets an input it refuses stops with an R error of class `ricemath_error`. Your program goes on if you catch it. The message names the input and the reason. The error also holds `status`, `field` and `reason`.
+{PROSE_2}
 
 ```r
 library(ricemathastroobs)
@@ -79,11 +101,11 @@ Output:
 message: zenith: must be finite, at least 0 and less than pi/2
 ```
 
-`InvalidInput` means an input is outside its allowed range. `NoValue` means the inputs are valid, but no finite result exists.
+{PROSE_3}
 
 ## Functions
 
-All angles are in radians. Each function takes numbers and gives back a number. Add `single = TRUE` to calculate in single precision.
+{PROSE_4}
 
 {words_text}
 {functions}
