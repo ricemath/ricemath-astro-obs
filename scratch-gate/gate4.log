@@ -2183,3 +2183,290 @@ All matched files use Prettier code style!
 
 == Excel: custom functions under Node over the wasm module
 TAP version 13
+# Subtest: Given JSDoc, when checked, then metadata has all 53 ids and range shapes
+ok 1 - Given JSDoc, when checked, then metadata has all 53 ids and range shapes
+  ---
+  duration_ms: 70.522687
+  type: 'test'
+  ...
+# Subtest: Given changed or empty param text, when checked, then the function is named
+ok 2 - Given changed or empty param text, when checked, then the function is named
+  ---
+  duration_ms: 267.538215
+  type: 'test'
+  ...
+# Subtest: Given invalid manifest variants, when checked, then validation fails
+ok 3 - Given invalid manifest variants, when checked, then validation fails
+  ---
+  duration_ms: 325.587388
+  type: 'test'
+  ...
+# Subtest: Given the runtime map, when compared, then it binds exactly the metadata ids
+ok 4 - Given the runtime map, when compared, then it binds exactly the metadata ids
+  ---
+  duration_ms: 4.60495
+  type: 'test'
+  ...
+# Subtest: Given tsc, when built, then browser assets preserve relative imports
+ok 5 - Given tsc, when built, then browser assets preserve relative imports
+  ---
+  duration_ms: 3120.627046
+  type: 'test'
+  ...
+# Subtest: engine requires initialization
+ok 6 - engine requires initialization
+  ---
+  duration_ms: 2.07074
+  type: 'test'
+  ...
+# Subtest: four custom functions preserve the wrapper's f64 bits
+ok 7 - four custom functions preserve the wrapper's f64 bits
+  ---
+  duration_ms: 7.328518
+  type: 'test'
+  ...
+# Subtest: invalid inputs become \#NUM! and name the input
+ok 8 - invalid inputs become \#NUM! and name the input
+  ---
+  duration_ms: 1.805502
+  type: 'test'
+  ...
+# Subtest: error factory receives numeric and other wrapper failures; other exceptions pass
+ok 9 - error factory receives numeric and other wrapper failures; other exceptions pass
+  ---
+  duration_ms: 1.101089
+  type: 'test'
+  ...
+# Subtest: Excel gate rejects missing tools and malformed lint exceptions, and writes nothing
+ok 10 - Excel gate rejects missing tools and malformed lint exceptions, and writes nothing
+  ---
+  duration_ms: 148.043827
+  type: 'test'
+  ...
+# Subtest: Given the document, when the example runs, then output matches each line
+ok 11 - Given the document, when the example runs, then output matches each line
+  ---
+  duration_ms: 217.061319
+  type: 'test'
+  ...
+# Subtest: Given the example source, when read, then the ts block is identical
+ok 12 - Given the example source, when read, then the ts block is identical
+  ---
+  duration_ms: 1.283055
+  type: 'test'
+  ...
+# Subtest: Given metadata, when the document is read, then every function has a full section
+ok 13 - Given metadata, when the document is read, then every function has a full section
+  ---
+  duration_ms: 3.815545
+  type: 'test'
+  ...
+# Subtest: Given the document, when each function example runs, then it matches the page
+ok 14 - Given the document, when each function example runs, then it matches the page
+  ---
+  duration_ms: 27.082468
+  type: 'test'
+  ...
+# Subtest: Given the document, when read, then all user sections and install steps exist
+ok 15 - Given the document, when read, then all user sections and install steps exist
+  ---
+  duration_ms: 2.462947
+  type: 'test'
+  ...
+# Subtest: part 3 exposes all 24 functions before loading wasm
+ok 16 - part 3 exposes all 24 functions before loading wasm
+  ---
+  duration_ms: 2.135977
+  type: 'test'
+  ...
+# Subtest: magnitude_per_pixel: two valid inputs preserve wrapper bits
+ok 17 - magnitude_per_pixel: two valid inputs preserve wrapper bits
+  ---
+  duration_ms: 2.160527
+  type: 'test'
+  ...
+# Subtest: count_rate: two valid inputs preserve wrapper bits
+ok 18 - count_rate: two valid inputs preserve wrapper bits
+  ---
+  duration_ms: 0.771151
+  type: 'test'
+  ...
+# Subtest: magnitude_total: two valid inputs preserve wrapper bits
+ok 19 - magnitude_total: two valid inputs preserve wrapper bits
+  ---
+  duration_ms: 0.938945
+  type: 'test'
+  ...
+# Subtest: surface_brightness: two valid inputs preserve wrapper bits
+ok 20 - surface_brightness: two valid inputs preserve wrapper bits
+  ---
+  duration_ms: 1.047367
+  type: 'test'
+  ...
+# Subtest: apparent_magnitude: two valid inputs preserve wrapper bits
+ok 21 - apparent_magnitude: two valid inputs preserve wrapper bits
+  ---
+  duration_ms: 0.765734
+  type: 'test'
+  ...
+# Subtest: magnitude_error_from_snr: two valid inputs preserve wrapper bits
+ok 22 - magnitude_error_from_snr: two valid inputs preserve wrapper bits
+  ---
+  duration_ms: 0.473948
+  type: 'test'
+  ...
+# Subtest: plate_scale: two valid inputs preserve wrapper bits
+ok 23 - plate_scale: two valid inputs preserve wrapper bits
+  ---
+  duration_ms: 0.428899
+  type: 'test'
+  ...
+# Subtest: angular_size: two valid inputs preserve wrapper bits
+ok 24 - angular_size: two valid inputs preserve wrapper bits
+  ---
+  duration_ms: 0.814903
+  type: 'test'
+  ...
+# Subtest: size_from_angle: two valid inputs preserve wrapper bits
+ok 25 - size_from_angle: two valid inputs preserve wrapper bits
+  ---
+  duration_ms: 0.615207
+  type: 'test'
+  ...
+# Subtest: focal_plane_angle: two valid inputs preserve wrapper bits
+ok 26 - focal_plane_angle: two valid inputs preserve wrapper bits
+  ---
+  duration_ms: 0.511267
+  type: 'test'
+  ...
+# Subtest: focal_plane_offset: two valid inputs preserve wrapper bits
+ok 27 - focal_plane_offset: two valid inputs preserve wrapper bits
+  ---
+  duration_ms: 0.456572
+  type: 'test'
+  ...
+# Subtest: diffraction_limit: two valid inputs preserve wrapper bits
+ok 28 - diffraction_limit: two valid inputs preserve wrapper bits
+  ---
+  duration_ms: 0.618313
+  type: 'test'
+  ...
+# Subtest: refraction_from_apparent: two valid inputs preserve wrapper bits
+ok 29 - refraction_from_apparent: two valid inputs preserve wrapper bits
+  ---
+  duration_ms: 0.612693
+  type: 'test'
+  ...
+# Subtest: refraction_from_true: two valid inputs preserve wrapper bits
+ok 30 - refraction_from_true: two valid inputs preserve wrapper bits
+  ---
+  duration_ms: 0.615525
+  type: 'test'
+  ...
+# Subtest: differential_refraction: two valid inputs preserve wrapper bits
+ok 31 - differential_refraction: two valid inputs preserve wrapper bits
+  ---
+  duration_ms: 0.477973
+  type: 'test'
+  ...
+# Subtest: refraction_tan_series: two valid inputs preserve wrapper bits
+ok 32 - refraction_tan_series: two valid inputs preserve wrapper bits
+  ---
+  duration_ms: 0.493758
+  type: 'test'
+  ...
+# Subtest: refraction_shell_from_apparent: two valid inputs preserve wrapper bits
+ok 33 - refraction_shell_from_apparent: two valid inputs preserve wrapper bits
+  ---
+  duration_ms: 0.502044
+  type: 'test'
+  ...
+# Subtest: refraction_shell_from_true: two valid inputs preserve wrapper bits
+ok 34 - refraction_shell_from_true: two valid inputs preserve wrapper bits
+  ---
+  duration_ms: 0.495452
+  type: 'test'
+  ...
+# Subtest: signal_to_noise: two valid inputs preserve wrapper bits
+ok 35 - signal_to_noise: two valid inputs preserve wrapper bits
+  ---
+  duration_ms: 0.662604
+  type: 'test'
+  ...
+# Subtest: exposure_time: two valid inputs preserve wrapper bits
+ok 36 - exposure_time: two valid inputs preserve wrapper bits
+  ---
+  duration_ms: 0.556372
+  type: 'test'
+  ...
+# Subtest: limiting_source_rate: two valid inputs preserve wrapper bits
+ok 37 - limiting_source_rate: two valid inputs preserve wrapper bits
+  ---
+  duration_ms: 0.500184
+  type: 'test'
+  ...
+# Subtest: signal_to_noise_ccd: two valid inputs preserve wrapper bits
+ok 38 - signal_to_noise_ccd: two valid inputs preserve wrapper bits
+  ---
+  duration_ms: 0.552485
+  type: 'test'
+  ...
+# Subtest: exposure_time_ccd: two valid inputs preserve wrapper bits
+ok 39 - exposure_time_ccd: two valid inputs preserve wrapper bits
+  ---
+  duration_ms: 0.557879
+  type: 'test'
+  ...
+# Subtest: limiting_source_rate_ccd: two valid inputs preserve wrapper bits
+ok 40 - limiting_source_rate_ccd: two valid inputs preserve wrapper bits
+  ---
+  duration_ms: 0.527292
+  type: 'test'
+  ...
+# Subtest: each module maps invalid inputs to Excel \#NUM!
+ok 41 - each module maps invalid inputs to Excel \#NUM!
+  ---
+  duration_ms: 2.191616
+  type: 'test'
+  ...
+# Subtest: missing result fields decode as no values
+ok 42 - missing result fields decode as no values
+  ---
+  duration_ms: 3.999023
+  type: 'test'
+  ...
+# Subtest: every f64 member has exactly one documented custom function
+ok 43 - every f64 member has exactly one documented custom function
+  ---
+  duration_ms: 4.186563
+  type: 'test'
+  ...
+# Excel replay: 2238 f64 fixture rows with equal bits or mapped errors
+# Subtest: every bound f64 fixture preserves native bits or mapped Excel errors
+ok 44 - every bound f64 fixture preserves native bits or mapped Excel errors
+  ---
+  duration_ms: 245.083788
+  type: 'test'
+  ...
+1..44
+# tests 44
+# suites 0
+# pass 44
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 4133.883267
+
+== Excel: add-in build
+
+== XLL: capi static library (windows-gnu)
+   Compiling libm v0.2.16
+   Compiling ricemath-astro-obs v0.1.1 (/home/kevin/.cache/skybuild-keeper-runs/run-141202-c4e03758550f4c12a2f8d337a641ab21/demand-1919a61aa7164d96844d306915b8720a-20261220-111104/work)
+   Compiling ricemath-astro-obs-capi v0.1.1 (/home/kevin/.cache/skybuild-keeper-runs/run-141202-c4e03758550f4c12a2f8d337a641ab21/demand-1919a61aa7164d96844d306915b8720a-20261220-111104/work/capi)
+    Finished `release` profile [optimized] target(s) in 6.55s
+
+== XLL: cross build with -Werror
+
+== XLL: clang-tidy and cppcheck
+[1/2] Processing file /home/kevin/.cache/skybuild-keeper-runs/run-141202-c4e03758550f4c12a2f8d337a641ab21/demand-1919a61aa7164d96844d306915b8720a-20261220-111104/work/excel-xll/src/xll.c.
