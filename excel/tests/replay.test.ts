@@ -22,7 +22,8 @@ setEngine(wrapper);
 setErrorFactory((code: string, message: string): Error => new Error(`${code}: ${message}`));
 // Seeing and Dawes-limit functions are not built in the Excel binding yet
 // (docs/expansion/x15-seeing-dawes-limit.md); their rows are skipped, as in Perl and Python.
-const builtInExcel = (name: string): boolean => name !== "dawes_limit" && !name.startsWith("seeing_");
+const builtInExcel = (name: string): boolean =>
+  name !== "dawes_limit" && !name.startsWith("seeing_");
 const excelNames = wrapper.functionNames.filter(builtInExcel);
 const camel = (name: string): string =>
   name.replace(/_([a-z])/g, (_, c: string): string => c.toUpperCase());
@@ -40,10 +41,7 @@ await test("every f64 member has exactly one documented custom function", async 
   );
   const text = await readFile(new URL("../src/functions.ts", import.meta.url), "utf8");
   const ids = [...text.matchAll(/@customfunction\s+(\w+)/g)].map((match): string => match[1] ?? "");
-  assert.deepEqual(
-    ids.sort(),
-    excelNames.map((name): string => name.toUpperCase()).sort(),
-  );
+  assert.deepEqual(ids.sort(), excelNames.map((name): string => name.toUpperCase()).sort());
   const { plate_scale: omitted, ...missing } = bound;
   assert.equal(typeof omitted, "function");
   assert.throws((): void => {
