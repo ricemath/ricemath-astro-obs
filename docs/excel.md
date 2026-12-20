@@ -4,7 +4,7 @@
 
 This library does the sums that an observer of the night sky needs. It answers questions like these: how much of a star's light does the air take away? How long must the camera expose to get a clean picture? How big is one pixel on the sky? Amateur astronomers, students, and people who write software for telescopes use it. For example, you plan to take a picture of a faint galaxy low in the sky. You give the library the angle of the galaxy and the numbers of your camera. It tells you how much light the air takes away and how long you must expose. You can then plan the night before you go outside. Each function takes plain numbers and gives back one number or an error.
 
-In Excel, you type a formula such as `=ASTROOBS.PLATE_SCALE(1000)` in a cell. The library adds 53 functions with the prefix `ASTROOBS.`. You can use them in any workbook, like the built-in functions.
+In Excel, you type a formula such as `=ASTROOBS.PLATE_SCALE(1000)` in a cell. The library adds 56 functions with the prefix `ASTROOBS.`. You can use them in any workbook, like the built-in functions.
 
 ## Install
 
@@ -15,7 +15,7 @@ There are two ways to add the functions. Choose one. Do not load both in one Exc
 | **Office add-in** (Office.js and WebAssembly) | You use Excel on the web, on a Mac, or on Windows. | An Excel with `CustomFunctionsRuntime 1.1` and `SharedRuntime 1.1`, and a local HTTPS web server. |
 | **XLL** (a native file) | You use 64-bit Excel for Windows desktop and want no web server. | 64-bit Excel for Windows. It does not work in Excel on the web, on a Mac or in 32-bit Excel. |
 
-Both ways give the same 53 names and the same results. The steps for the XLL are in [the XLL guide](https://github.com/ricemath/ricemath-astro-obs/blob/main/docs/excel-xll.md). Neither way is in a package registry or in an app store: you build from a checkout of [the repository](https://github.com/ricemath/ricemath-astro-obs/blob/main/README.md). The steps below are for the Office add-in.
+Both ways give the same 56 names and the same results. The steps for the XLL are in [the XLL guide](https://github.com/ricemath/ricemath-astro-obs/blob/main/docs/excel-xll.md). Neither way is in a package registry or in an app store: you build from a checkout of [the repository](https://github.com/ricemath/ricemath-astro-obs/blob/main/README.md). The steps below are for the Office add-in.
 
 There is no import line. When the add-in is loaded, the names `ASTROOBS.<NAME>` work in every cell.
 
@@ -136,6 +136,9 @@ Ranges: `MAGNITUDE_TOTAL` reads one nonempty range. `LANGLEY_FIT` reads two rang
 | [`ASTROOBS.FOCAL_PLANE_ANGLE`](#focal_plane_angle) | Field angle of a focal-plane offset. | `focal_plane_angle` in the core library |
 | [`ASTROOBS.FOCAL_PLANE_OFFSET`](#focal_plane_offset) | Focal-plane offset from field angle. | `focal_plane_offset` in the core library |
 | [`ASTROOBS.DIFFRACTION_LIMIT`](#diffraction_limit) | Angular radius of the first dark Airy ring. | `diffraction_limit` in the core library |
+| [`ASTROOBS.DAWES_LIMIT`](#dawes_limit) | Empirical double-star angular limit from aperture diameter. | `dawes_limit` in the core library |
+| [`ASTROOBS.SEEING_FWHM_FRIED`](#seeing_fwhm_fried) | Long-exposure seeing FWHM from the Fried parameter. | `seeing_fwhm_fried` in the core library |
+| [`ASTROOBS.SEEING_FWHM_POWER`](#seeing_fwhm_power) | Seeing FWHM scaled with wavelength. | `seeing_fwhm_power` in the core library |
 | [`ASTROOBS.REFRACTION_FROM_APPARENT`](#refraction_from_apparent) | Plane-parallel refraction from apparent zenith distance. | `refraction_from_apparent` in the core library |
 | [`ASTROOBS.REFRACTION_FROM_TRUE`](#refraction_from_true) | Plane-parallel refraction from true zenith distance. | `refraction_from_true` in the core library |
 | [`ASTROOBS.DIFFERENTIAL_REFRACTION`](#differential_refraction) | Differential refraction at two refractive indices. | `differential_refraction` in the core library |
@@ -1174,6 +1177,72 @@ Ranges: `MAGNITUDE_TOTAL` reads one nonempty range. `LANGLEY_FIT` reads two rang
 
 - **Method:** It returns 1.22 times the wavelength divided by the aperture.
 
+### `DAWES_LIMIT`
+
+- **In plain words:** Tells you the smallest pair of stars a telescope can just split, from the size of its opening (Dawes' empirical rule).
+
+- **Call:** `=ASTROOBS.DAWES_LIMIT(aperture)`
+- **Inputs:**
+
+  | Name | Type | Unit | Meaning | Limits |
+  |---|---|---|---|---|
+  | `aperture` | number | millimetres | Aperture diameter | finite and above zero |
+
+- **Result:** Angular separation in radians.
+- **Errors:** Fails with `#NUM!` when aperture is not finite or is 0 or below. The hover message names the input.
+- **Example:**
+
+  ```text
+  =ASTROOBS.DAWES_LIMIT(200) | 0.00000281191935044
+  ```
+
+- **Method:** Returns 116 divided by aperture in arcseconds, converted to radians.
+
+### `SEEING_FWHM_FRIED`
+
+- **In plain words:** Tells you how wide a star looks in a long exposure through turbulent air, from the air's coherence length (Fried's form).
+
+- **Call:** `=ASTROOBS.SEEING_FWHM_FRIED(wavelength,r0)`
+- **Inputs:**
+
+  | Name | Type | Unit | Meaning | Limits |
+  |---|---|---|---|---|
+  | `wavelength` | number | common length unit | Observing wavelength | finite and above zero |
+  | `r0` | number | common length unit | Fried parameter at the observing wavelength | finite and above zero |
+
+- **Result:** Seeing FWHM in radians.
+- **Errors:** Fails with `#NUM!` when either input is not finite or is 0 or below. The hover message names the input.
+- **Example:**
+
+  ```text
+  =ASTROOBS.SEEING_FWHM_FRIED(0.00055,0.1) | 0.00539000000000
+  ```
+
+- **Method:** Returns 0.98 times wavelength divided by the Fried parameter.
+
+### `SEEING_FWHM_POWER`
+
+- **In plain words:** Tells you how a measured star width at one wavelength changes at another wavelength.
+
+- **Call:** `=ASTROOBS.SEEING_FWHM_POWER(fwhm_ref,wavelength,reference_wavelength)`
+- **Inputs:**
+
+  | Name | Type | Unit | Meaning | Limits |
+  |---|---|---|---|---|
+  | `fwhm_ref` | number | radians | Reference FWHM | finite and above zero |
+  | `wavelength` | number | common length unit | Target wavelength | finite and above zero |
+  | `reference_wavelength` | number | common length unit | Reference wavelength | finite and above zero |
+
+- **Result:** Scaled seeing FWHM in radians.
+- **Errors:** Fails with `#NUM!` when an input is not finite or is 0 or below. The hover message names the input.
+- **Example:**
+
+  ```text
+  =ASTROOBS.SEEING_FWHM_POWER(0.000001,0.00055,0.0005) | 9.81118495726e-7
+  ```
+
+- **Method:** Multiplies the reference FWHM by the wavelength ratio to the power -1/5.
+
 ### `REFRACTION_FROM_APPARENT`
 
 - **In plain words:** Tells you how much the air lifts a star, when you know where you see it.
@@ -1617,7 +1686,7 @@ module and native reference results:
 RICEMATH_ASTRO_OBS_WASM="$PWD/target/wasm/ricemath_astro_obs_wasm.wasm" RICEMATH_ASTRO_OBS_RESULTS="$PWD/target/wasm/fixture_results.tsv" node --experimental-strip-types --test excel/tests/*.test.ts
 ```
 
-The existing tests cover dispatch, errors, range shapes, all 53 registrations,
+The existing tests cover dispatch, errors, range shapes, all 56 registrations,
 metadata and manifest validation, the build layout, and f64 fixture replay with
 equal result bits. `excel/tests/docs.test.ts` runs the example, compares every
 output line with the block below, checks the source block and all function IDs,

@@ -412,6 +412,34 @@ export function focal_plane_offset(angle: number, focal_length: number): number 
 export function diffraction_limit(wavelength: number, aperture: number): number {
   return call(() => engine().f64.diffractionLimit(wavelength, aperture));
 }
+/** Dawes empirical double-star limit for an aperture diameter in millimetres.
+ * @customfunction DAWES_LIMIT
+ * @param aperture Aperture diameter in millimetres, finite and above zero.
+ * @returns Angular separation in radians. */
+export function dawes_limit(aperture: number): number {
+  return call(() => engine().f64.dawesLimit(aperture));
+}
+/** Long-exposure seeing FWHM from the Fried parameter.
+ * @customfunction SEEING_FWHM_FRIED
+ * @param wavelength Wavelength in a common length unit, finite and above zero.
+ * @param r0 Fried parameter in the same length unit, finite and above zero.
+ * @returns FWHM in radians. */
+export function seeing_fwhm_fried(wavelength: number, r0: number): number {
+  return call(() => engine().f64.seeingFwhmFried(wavelength, r0));
+}
+/** Scale measured seeing with the wavelength power law.
+ * @customfunction SEEING_FWHM_POWER
+ * @param fwhm_ref Reference FWHM in radians, finite and above zero.
+ * @param wavelength Target wavelength in a common length unit, finite and above zero.
+ * @param reference_wavelength Reference wavelength in the same unit, finite and above zero.
+ * @returns Scaled FWHM in radians. */
+export function seeing_fwhm_power(
+  fwhm_ref: number,
+  wavelength: number,
+  reference_wavelength: number,
+): number {
+  return call(() => engine().f64.seeingFwhmPower(fwhm_ref, wavelength, reference_wavelength));
+}
 /** Plane-parallel refraction from apparent zenith distance.
  * @customfunction REFRACTION_FROM_APPARENT
  * @param apparent_zenith Zenith distance in radians, finite in [0, pi/2].

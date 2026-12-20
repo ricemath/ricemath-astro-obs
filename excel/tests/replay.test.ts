@@ -20,11 +20,7 @@ assert.ok(wasm, "RICEMATH_ASTRO_OBS_WASM must name the wasm module");
 const wrapper = await load(await readFile(wasm));
 setEngine(wrapper);
 setErrorFactory((code: string, message: string): Error => new Error(`${code}: ${message}`));
-// Seeing and Dawes-limit functions are not built in the Excel binding yet
-// (docs/expansion/x15-seeing-dawes-limit.md); their rows are skipped, as in Perl and Python.
-const builtInExcel = (name: string): boolean =>
-  name !== "dawes_limit" && !name.startsWith("seeing_");
-const excelNames = wrapper.functionNames.filter(builtInExcel);
+const excelNames = wrapper.functionNames;
 const camel = (name: string): string =>
   name.replace(/_([a-z])/g, (_, c: string): string => c.toUpperCase());
 function coverage(bindings: Record<string, unknown>, names: readonly string[]): void {
@@ -35,7 +31,7 @@ await test("every f64 member has exactly one documented custom function", async 
   coverage(bound, excelNames);
   assert.deepEqual(
     Object.keys(wrapper.f64)
-      .filter((name): boolean => name !== "call" && !/^(dawes|seeing)/.test(name))
+      .filter((name): boolean => name !== "call")
       .sort(),
     excelNames.map(camel).sort(),
   );
@@ -72,7 +68,6 @@ await test("every bound f64 fixture preserves native bits or mapped Excel errors
     if (lane !== "f64") continue;
     assert.ok(row && args && output && status && field);
     const [file = "", index = ""] = row.split(":");
-    if (file.startsWith("seeing")) continue;
     if (!files.has(file)) files.set(file, await fixtures(file));
     const fixture = files.get(file)?.[Number(index) - 1];
     assert.ok(fixture, row);
@@ -98,7 +93,7 @@ await test("every bound f64 fixture preserves native bits or mapped Excel errors
     }
     replayed += 1;
   }
-  assert.equal(files.size, 6);
+  assert.equal(files.size, 7);
   assert.equal(seen.size, [...files.values()].flat().length);
   assert.equal(replayed, seen.size);
   assert.deepEqual([...members].sort(), [...excelNames].sort());

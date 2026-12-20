@@ -12,7 +12,7 @@
 #include "xll_abi.h"
 #include "ricemath_astroobs.h" // IWYU pragma: keep
 
-static unsigned registrations[53];
+static unsigned registrations[56];
 static unsigned failures;
 static unsigned frees;
 static int reject_registration;
@@ -49,7 +49,7 @@ static int text_equal(const XLOPER12 *value, const char *text) {
     if (value == NULL || value->xltype != xltypeStr || value->val.str == NULL ||
         length != value->val.str[0]) { return 0; }
     for (uint64_t i = 0; i < length; ++i) {
-        if (value->val.str[i + 1] != (unsigned char)text[i]) { return 0; }
+        if (value->val.str[i + 1] != (XCHAR)(unsigned char)text[i]) { return 0; }
     }
     return 1;
 }
@@ -179,6 +179,6 @@ int main(int argc, char **argv) {
         check(close() == 1, "xlAutoClose");
     }
     check(FreeLibrary(module) != 0, "FreeLibrary");
-    printf("XLL: 53 registrations, C-bit checks for every UDF, 4 invalid inputs; %u failures\n", failures);
+    printf("XLL: 56 registrations, C-bit checks for every UDF, 4 invalid inputs; %u failures\n", failures);
     return failures == 0 ? 0 : 1;
 }

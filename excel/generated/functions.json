@@ -944,6 +944,75 @@
       }
     },
     {
+      "id": "DAWES_LIMIT",
+      "name": "DAWES_LIMIT",
+      "description": "Dawes empirical double-star limit for an aperture diameter in millimetres.",
+      "parameters": [
+        {
+          "name": "aperture",
+          "description": "Aperture diameter in millimetres, finite and above zero.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "scalar"
+      }
+    },
+    {
+      "id": "SEEING_FWHM_FRIED",
+      "name": "SEEING_FWHM_FRIED",
+      "description": "Long-exposure seeing FWHM from the Fried parameter.",
+      "parameters": [
+        {
+          "name": "wavelength",
+          "description": "Wavelength in a common length unit, finite and above zero.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "r0",
+          "description": "Fried parameter in the same length unit, finite and above zero.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "scalar"
+      }
+    },
+    {
+      "id": "SEEING_FWHM_POWER",
+      "name": "SEEING_FWHM_POWER",
+      "description": "Scale measured seeing with the wavelength power law.",
+      "parameters": [
+        {
+          "name": "fwhm_ref",
+          "description": "Reference FWHM in radians, finite and above zero.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "wavelength",
+          "description": "Target wavelength in a common length unit, finite and above zero.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "reference_wavelength",
+          "description": "Reference wavelength in the same unit, finite and above zero.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "scalar"
+      }
+    },
+    {
       "id": "REFRACTION_FROM_APPARENT",
       "name": "REFRACTION_FROM_APPARENT",
       "description": "Plane-parallel refraction from apparent zenith distance.",

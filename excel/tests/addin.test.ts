@@ -13,14 +13,14 @@ function sandbox(): string {
   cpSync(path.join(root, "excel"), path.join(dir, "excel"), { recursive: true });
   return dir;
 }
-await test("Given JSDoc, when checked, then metadata has all 53 ids and range shapes", (): void => {
+await test("Given JSDoc, when checked, then metadata has all 56 ids and range shapes", (): void => {
   assert.equal(run(root, "functions-json", "--check").status, 0);
   const data = JSON.parse(
     readFileSync(path.join(root, "excel/generated/functions.json"), "utf8"),
   ) as {
     functions: { id: string; result: { dimensionality: string } }[];
   };
-  assert.equal(data.functions.length, 53);
+  assert.equal(data.functions.length, 56);
   assert.equal(
     data.functions.find((f): boolean => f.id === "LANGLEY_FIT")?.result.dimensionality,
     "matrix",
