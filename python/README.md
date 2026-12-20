@@ -2145,6 +2145,7 @@ Output:
 ### `dawes_limit`
 
 - **In plain words:** Tells you the smallest pair of stars a telescope can just split, from the size of its opening (Dawes' empirical rule).
+
 - **Call:** `astro.dawes_limit(aperture)` or `astro.dawes_limit_f32(aperture)`.
 - **Inputs:** Aperture diameter in millimetres, finite and above 0.
 - **Result:** Dawes limit in radians: 116 divided by aperture in millimetres, in arcseconds.
@@ -2152,7 +2153,7 @@ Output:
 - **Example:** `astro.dawes_limit(100.0)`.
 - **Method:** Dawes' empirical relation.
 
-### dawes_limit
+### `dawes_limit`
 
 - **In plain words:** Tells you the smallest pair of stars a telescope can just split, from the size of its opening (Dawes' empirical rule).
 
@@ -2166,6 +2167,7 @@ Output:
 ### `seeing_fwhm_fried`
 
 - **In plain words:** Tells you how wide a star looks in a long exposure through turbulent air, from the air's coherence length (Fried's form).
+
 - **Call:** `astro.seeing_fwhm_fried(wavelength, r0)` or its `_f32` form.
 
 - **Inputs:**
@@ -2182,6 +2184,7 @@ Output:
 ### `seeing_fwhm_power`
 
 - **In plain words:** Tells you how a measured star width at one wavelength changes at another wavelength.
+
 - **Call:** `astro.seeing_fwhm_power(fwhm_ref, wavelength, reference_wavelength)` or its `_f32` form.
 
 - **Inputs:**
