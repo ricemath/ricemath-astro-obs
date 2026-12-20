@@ -1,0 +1,664 @@
+
+== gate prerequisite regression tests
+TAP version 13
+# Subtest: gate parses as a complete shell script
+ok 1 - gate parses as a complete shell script
+  ---
+  duration_ms: 46.504351
+  type: 'test'
+  ...
+# Subtest: installed prerequisites reach the normal cargo checks
+ok 2 - installed prerequisites reach the normal cargo checks
+  ---
+  duration_ms: 73.965137
+  type: 'test'
+  ...
+# Subtest: missing tool c++ fails before cargo
+ok 3 - missing tool c++ fails before cargo
+  ---
+  duration_ms: 21.657961
+  type: 'test'
+  ...
+# Subtest: missing tool cargo fails before cargo
+ok 4 - missing tool cargo fails before cargo
+  ---
+  duration_ms: 18.782811
+  type: 'test'
+  ...
+# Subtest: missing tool cc fails before cargo
+ok 5 - missing tool cc fails before cargo
+  ---
+  duration_ms: 17.021413
+  type: 'test'
+  ...
+# Subtest: missing tool clang-tidy fails before cargo
+ok 6 - missing tool clang-tidy fails before cargo
+  ---
+  duration_ms: 14.955941
+  type: 'test'
+  ...
+# Subtest: missing tool cppcheck fails before cargo
+ok 7 - missing tool cppcheck fails before cargo
+  ---
+  duration_ms: 16.054178
+  type: 'test'
+  ...
+# Subtest: missing tool g++ fails before cargo
+ok 8 - missing tool g++ fails before cargo
+  ---
+  duration_ms: 12.530449
+  type: 'test'
+  ...
+# Subtest: missing tool gcc fails before cargo
+ok 9 - missing tool gcc fails before cargo
+  ---
+  duration_ms: 12.970732
+  type: 'test'
+  ...
+# Subtest: missing tool go fails before cargo
+ok 10 - missing tool go fails before cargo
+  ---
+  duration_ms: 15.371513
+  type: 'test'
+  ...
+# Subtest: missing tool gofumpt fails before cargo
+ok 11 - missing tool gofumpt fails before cargo
+  ---
+  duration_ms: 19.904713
+  type: 'test'
+  ...
+# Subtest: missing tool goimports fails before cargo
+ok 12 - missing tool goimports fails before cargo
+  ---
+  duration_ms: 20.225119
+  type: 'test'
+  ...
+# Subtest: missing tool golangci-lint fails before cargo
+ok 13 - missing tool golangci-lint fails before cargo
+  ---
+  duration_ms: 16.792451
+  type: 'test'
+  ...
+# Subtest: missing tool mh_lint fails before cargo
+ok 14 - missing tool mh_lint fails before cargo
+  ---
+  duration_ms: 17.350762
+  type: 'test'
+  ...
+# Subtest: missing tool mh_metric fails before cargo
+ok 15 - missing tool mh_metric fails before cargo
+  ---
+  duration_ms: 15.59909
+  type: 'test'
+  ...
+# Subtest: missing tool mh_style fails before cargo
+ok 16 - missing tool mh_style fails before cargo
+  ---
+  duration_ms: 15.269872
+  type: 'test'
+  ...
+# Subtest: missing tool mkoctfile fails before cargo
+ok 17 - missing tool mkoctfile fails before cargo
+  ---
+  duration_ms: 15.207588
+  type: 'test'
+  ...
+# Subtest: missing tool nm fails before cargo
+ok 18 - missing tool nm fails before cargo
+  ---
+  duration_ms: 16.031889
+  type: 'test'
+  ...
+# Subtest: missing tool node fails before cargo
+ok 19 - missing tool node fails before cargo
+  ---
+  duration_ms: 20.299277
+  type: 'test'
+  ...
+# Subtest: missing tool octave fails before cargo
+ok 20 - missing tool octave fails before cargo
+  ---
+  duration_ms: 20.355534
+  type: 'test'
+  ...
+# Subtest: missing tool perl fails before cargo
+ok 21 - missing tool perl fails before cargo
+  ---
+  duration_ms: 16.858502
+  type: 'test'
+  ...
+# Subtest: missing tool perlcritic fails before cargo
+ok 22 - missing tool perlcritic fails before cargo
+  ---
+  duration_ms: 18.56062
+  type: 'test'
+  ...
+# Subtest: missing tool perltidy fails before cargo
+ok 23 - missing tool perltidy fails before cargo
+  ---
+  duration_ms: 19.175179
+  type: 'test'
+  ...
+# Subtest: missing tool podchecker fails before cargo
+ok 24 - missing tool podchecker fails before cargo
+  ---
+  duration_ms: 19.532708
+  type: 'test'
+  ...
+# Subtest: missing tool prove fails before cargo
+ok 25 - missing tool prove fails before cargo
+  ---
+  duration_ms: 17.62497
+  type: 'test'
+  ...
+# Subtest: missing tool python3 fails before cargo
+ok 26 - missing tool python3 fails before cargo
+  ---
+  duration_ms: 21.601103
+  type: 'test'
+  ...
+# Subtest: missing tool ruff fails before cargo
+ok 27 - missing tool ruff fails before cargo
+  ---
+  duration_ms: 19.110489
+  type: 'test'
+  ...
+# Subtest: missing tool rustup fails before cargo
+ok 28 - missing tool rustup fails before cargo
+  ---
+  duration_ms: 17.225236
+  type: 'test'
+  ...
+# Subtest: missing tool staticcheck fails before cargo
+ok 29 - missing tool staticcheck fails before cargo
+  ---
+  duration_ms: 17.088094
+  type: 'test'
+  ...
+# Subtest: missing tool tsc fails before cargo
+ok 30 - missing tool tsc fails before cargo
+  ---
+  duration_ms: 16.004015
+  type: 'test'
+  ...
+# Subtest: missing tool wine fails before cargo
+ok 31 - missing tool wine fails before cargo
+  ---
+  duration_ms: 19.057312
+  type: 'test'
+  ...
+# Subtest: missing tool x86_64-w64-mingw32-gcc fails before cargo
+ok 32 - missing tool x86_64-w64-mingw32-gcc fails before cargo
+  ---
+  duration_ms: 20.617209
+  type: 'test'
+  ...
+# Subtest: missing tool R fails before cargo
+ok 33 - missing tool R fails before cargo
+  ---
+  duration_ms: 17.361276
+  type: 'test'
+  ...
+# Subtest: missing tool Rscript fails before cargo
+ok 34 - missing tool Rscript fails before cargo
+  ---
+  duration_ms: 18.307675
+  type: 'test'
+  ...
+# Subtest: missing target thumbv7em-none-eabihf fails before cargo
+ok 35 - missing target thumbv7em-none-eabihf fails before cargo
+  ---
+  duration_ms: 17.214008
+  type: 'test'
+  ...
+# Subtest: missing target wasm32-unknown-unknown fails before cargo
+ok 36 - missing target wasm32-unknown-unknown fails before cargo
+  ---
+  duration_ms: 20.390724
+  type: 'test'
+  ...
+# Subtest: missing target x86_64-pc-windows-gnu fails before cargo
+ok 37 - missing target x86_64-pc-windows-gnu fails before cargo
+  ---
+  duration_ms: 26.376852
+  type: 'test'
+  ...
+# Subtest: target installed only in another toolchain fails before cargo
+ok 38 - target installed only in another toolchain fails before cargo
+  ---
+  duration_ms: 25.871591
+  type: 'test'
+  ...
+# Subtest: rustup failure is diagnosed
+ok 39 - rustup failure is diagnosed
+  ---
+  duration_ms: 24.368878
+  type: 'test'
+  ...
+# Subtest: missing module FFI::Platypus fails before builds
+ok 40 - missing module FFI::Platypus fails before builds
+  ---
+  duration_ms: 27.361627
+  type: 'test'
+  ...
+# Subtest: missing module Test2::V0 fails before builds
+ok 41 - missing module Test2::V0 fails before builds
+  ---
+  duration_ms: 30.539536
+  type: 'test'
+  ...
+# Subtest: missing module pytest fails before builds
+ok 42 - missing module pytest fails before builds
+  ---
+  duration_ms: 40.822473
+  type: 'test'
+  ...
+# Subtest: missing module testthat fails before builds
+ok 43 - missing module testthat fails before builds
+  ---
+  duration_ms: 38.733907
+  type: 'test'
+  ...
+# Subtest: missing cargo fmt component fails before builds
+ok 44 - missing cargo fmt component fails before builds
+  ---
+  duration_ms: 37.745648
+  type: 'test'
+  ...
+# Subtest: missing cargo clippy component fails before builds
+ok 45 - missing cargo clippy component fails before builds
+  ---
+  duration_ms: 46.065367
+  type: 'test'
+  ...
+# Subtest: gate has only repository-file skips and no missing-tool fallbacks
+ok 46 - gate has only repository-file skips and no missing-tool fallbacks
+  ---
+  duration_ms: 1.054867
+  type: 'test'
+  ...
+# Subtest: workflow pins: no workflow directory
+ok 47 - workflow pins: no workflow directory
+  ---
+  duration_ms: 57.517556
+  type: 'test'
+  ...
+# Subtest: workflow pins: empty workflow directory
+ok 48 - workflow pins: empty workflow directory
+  ---
+  duration_ms: 91.42215
+  type: 'test'
+  ...
+# Subtest: workflow pins: unpinned action
+ok 49 - workflow pins: unpinned action
+  ---
+  duration_ms: 66.53123
+  type: 'test'
+  ...
+# Subtest: workflow pins: pinned action
+ok 50 - workflow pins: pinned action
+  ---
+  duration_ms: 74.211074
+  type: 'test'
+  ...
+# Subtest: workflow pins: nested action path
+ok 51 - workflow pins: nested action path
+  ---
+  duration_ms: 57.651813
+  type: 'test'
+  ...
+# Subtest: workflow pins: missing tag comment
+ok 52 - workflow pins: missing tag comment
+  ---
+  duration_ms: 105.293746
+  type: 'test'
+  ...
+# Subtest: workflow pins: job action
+ok 53 - workflow pins: job action
+  ---
+  duration_ms: 72.936911
+  type: 'test'
+  ...
+# Subtest: release files: real CITATION.cff and .zenodo.json pass
+ok 54 - release files: real CITATION.cff and .zenodo.json pass
+  ---
+  duration_ms: 49.898876
+  type: 'test'
+  ...
+# Subtest: release files: a filled doi in .zenodo.json fails
+ok 55 - release files: a filled doi in .zenodo.json fails
+  ---
+  duration_ms: 72.27212
+  type: 'test'
+  ...
+# Subtest: release files: a filled doi in CITATION.cff fails
+ok 56 - release files: a filled doi in CITATION.cff fails
+  ---
+  duration_ms: 52.118914
+  type: 'test'
+  ...
+# Subtest: ci workflow runs the gate on push and pull request with pinned actions
+ok 57 - ci workflow runs the gate on push and pull request with pinned actions
+  ---
+  duration_ms: 1.160278
+  type: 'test'
+  ...
+# Subtest: committed workflow actions are pinned by full commit hash
+ok 58 - committed workflow actions are pinned by full commit hash
+  ---
+  duration_ms: 63.774856
+  type: 'test'
+  ...
+# Subtest: gate-setup.sh installs the gate prerequisites
+ok 59 - gate-setup.sh installs the gate prerequisites
+  ---
+  duration_ms: 6.823527
+  type: 'test'
+  ...
+# Subtest: crates.io package: the list of this repository passes
+ok 60 - crates.io package: the list of this repository passes
+  ---
+  duration_ms: 209.982954
+  type: 'test'
+  ...
+# Subtest: crates.io package: an extra path fails and the message names it
+ok 61 - crates.io package: an extra path fails and the message names it
+  ---
+  duration_ms: 84.677469
+  type: 'test'
+  ...
+# Subtest: crates.io package: a list without LICENSE-MIT fails
+ok 62 - crates.io package: a list without LICENSE-MIT fails
+  ---
+  duration_ms: 130.724889
+  type: 'test'
+  ...
+# Subtest: crates.io package: a failing cargo fails
+ok 63 - crates.io package: a failing cargo fails
+  ---
+  duration_ms: 90.601508
+  type: 'test'
+  ...
+# Subtest: release workflow: tag trigger, organisation token in publish step, pinned actions
+ok 64 - release workflow: tag trigger, organisation token in publish step, pinned actions
+  ---
+  duration_ms: 1.96578
+  type: 'test'
+  ...
+# Subtest: release workflow: token at job scope fails
+ok 65 - release workflow: token at job scope fails
+  ---
+  duration_ms: 2.239184
+  type: 'test'
+  ...
+# Subtest: release workflow: token at second step scope fails
+ok 66 - release workflow: token at second step scope fails
+  ---
+  duration_ms: 0.418023
+  type: 'test'
+  ...
+# Subtest: setup covers all gate tools, modules, targets and lockfiles
+ok 67 - setup covers all gate tools, modules, targets and lockfiles
+  ---
+  duration_ms: 3.976105
+  type: 'test'
+  ...
+# Subtest: setup removal is diagnosed: binutils
+ok 68 - setup removal is diagnosed: binutils
+  ---
+  duration_ms: 0.758108
+  type: 'test'
+  ...
+# Subtest: setup removal is diagnosed: build-essential
+ok 69 - setup removal is diagnosed: build-essential
+  ---
+  duration_ms: 0.429868
+  type: 'test'
+  ...
+# Subtest: setup removal is diagnosed: clang-tidy
+ok 70 - setup removal is diagnosed: clang-tidy
+  ---
+  duration_ms: 0.336874
+  type: 'test'
+  ...
+# Subtest: setup removal is diagnosed: cppcheck
+ok 71 - setup removal is diagnosed: cppcheck
+  ---
+  duration_ms: 0.443822
+  type: 'test'
+  ...
+# Subtest: setup removal is diagnosed: gcc-mingw-w64-x86-64
+ok 72 - setup removal is diagnosed: gcc-mingw-w64-x86-64
+  ---
+  duration_ms: 0.330566
+  type: 'test'
+  ...
+# Subtest: setup removal is diagnosed: libffi-platypus-perl
+ok 73 - setup removal is diagnosed: libffi-platypus-perl
+  ---
+  duration_ms: 0.316933
+  type: 'test'
+  ...
+# Subtest: setup removal is diagnosed: libperl-critic-perl
+ok 74 - setup removal is diagnosed: libperl-critic-perl
+  ---
+  duration_ms: 0.296417
+  type: 'test'
+  ...
+# Subtest: setup removal is diagnosed: libtest2-suite-perl
+ok 75 - setup removal is diagnosed: libtest2-suite-perl
+  ---
+  duration_ms: 0.308738
+  type: 'test'
+  ...
+# Subtest: setup removal is diagnosed: octave
+ok 76 - setup removal is diagnosed: octave
+  ---
+  duration_ms: 0.32728
+  type: 'test'
+  ...
+# Subtest: setup removal is diagnosed: octave-dev
+ok 77 - setup removal is diagnosed: octave-dev
+  ---
+  duration_ms: 0.334211
+  type: 'test'
+  ...
+# Subtest: setup removal is diagnosed: wine
+ok 78 - setup removal is diagnosed: wine
+  ---
+  duration_ms: 0.384913
+  type: 'test'
+  ...
+# Subtest: setup removal is diagnosed: python3-venv
+ok 79 - setup removal is diagnosed: python3-venv
+  ---
+  duration_ms: 1.943618
+  type: 'test'
+  ...
+# Subtest: setup removal is diagnosed: cpanminus
+ok 80 - setup removal is diagnosed: cpanminus
+  ---
+  duration_ms: 0.321556
+  type: 'test'
+  ...
+# Subtest: setup removal is diagnosed: ruff==0.17.6
+ok 81 - setup removal is diagnosed: ruff==0.17.6
+  ---
+  duration_ms: 0.319576
+  type: 'test'
+  ...
+# Subtest: setup removal is diagnosed: pytest==9.2.0
+ok 82 - setup removal is diagnosed: pytest==9.2.0
+  ---
+  duration_ms: 0.315988
+  type: 'test'
+  ...
+# Subtest: setup removal is diagnosed: miss_hit==0.9.44
+ok 83 - setup removal is diagnosed: miss_hit==0.9.44
+  ---
+  duration_ms: 0.310892
+  type: 'test'
+  ...
+# Subtest: setup removal is diagnosed: maturin==1.16.0
+ok 84 - setup removal is diagnosed: maturin==1.16.0
+  ---
+  duration_ms: 0.31906
+  type: 'test'
+  ...
+# Subtest: setup removal is diagnosed: setuptools==78.1.1
+ok 85 - setup removal is diagnosed: setuptools==78.1.1
+  ---
+  duration_ms: 0.312963
+  type: 'test'
+  ...
+# Subtest: setup removal is diagnosed: wheel==0.46.3
+ok 86 - setup removal is diagnosed: wheel==0.46.3
+  ---
+  duration_ms: 0.395148
+  type: 'test'
+  ...
+# Subtest: setup removal is diagnosed: typescript@5.9.3
+ok 87 - setup removal is diagnosed: typescript@5.9.3
+  ---
+  duration_ms: 0.344785
+  type: 'test'
+  ...
+# Subtest: setup removal is diagnosed: eslint@9.39.5
+ok 88 - setup removal is diagnosed: eslint@9.39.5
+  ---
+  duration_ms: 0.30814
+  type: 'test'
+  ...
+# Subtest: setup removal is diagnosed: typescript-eslint@8.74.0
+ok 89 - setup removal is diagnosed: typescript-eslint@8.74.0
+  ---
+  duration_ms: 0.310179
+  type: 'test'
+  ...
+# Subtest: setup removal is diagnosed: prettier@3.10.1
+ok 90 - setup removal is diagnosed: prettier@3.10.1
+  ---
+  duration_ms: 0.30653
+  type: 'test'
+  ...
+# Subtest: setup removal is diagnosed: @types/node@22.20.7
+ok 91 - setup removal is diagnosed: @types/node@22.20.7
+  ---
+  duration_ms: 0.294699
+  type: 'test'
+  ...
+# Subtest: setup removal is diagnosed: mvdan.cc/gofumpt@v0.8.0
+ok 92 - setup removal is diagnosed: mvdan.cc/gofumpt@v0.8.0
+  ---
+  duration_ms: 0.337964
+  type: 'test'
+  ...
+# Subtest: setup removal is diagnosed: golang.org/x/tools/cmd/goimports@v0.31.0
+ok 93 - setup removal is diagnosed: golang.org/x/tools/cmd/goimports@v0.31.0
+  ---
+  duration_ms: 0.31459
+  type: 'test'
+  ...
+# Subtest: setup removal is diagnosed: honnef.co/go/tools/cmd/staticcheck@v0.8.2
+ok 94 - setup removal is diagnosed: honnef.co/go/tools/cmd/staticcheck@v0.8.2
+  ---
+  duration_ms: 0.306437
+  type: 'test'
+  ...
+# Subtest: setup removal is diagnosed: github.com/golangci/golangci-lint/v2/cmd/golangci-lint@v2.15.0
+ok 95 - setup removal is diagnosed: github.com/golangci/golangci-lint/v2/cmd/golangci-lint@v2.15.0
+  ---
+  duration_ms: 0.337225
+  type: 'test'
+  ...
+# Subtest: setup removal is diagnosed: Perl::Tidy@20260826
+ok 96 - setup removal is diagnosed: Perl::Tidy@20260826
+  ---
+  duration_ms: 0.301265
+  type: 'test'
+  ...
+# Subtest: setup removal is diagnosed: thumbv7em-none-eabihf
+ok 97 - setup removal is diagnosed: thumbv7em-none-eabihf
+  ---
+  duration_ms: 0.304855
+  type: 'test'
+  ...
+# Subtest: setup removal is diagnosed: wasm32-unknown-unknown
+ok 98 - setup removal is diagnosed: wasm32-unknown-unknown
+  ---
+  duration_ms: 0.627808
+  type: 'test'
+  ...
+# Subtest: setup removal is diagnosed: x86_64-pc-windows-gnu
+ok 99 - setup removal is diagnosed: x86_64-pc-windows-gnu
+  ---
+  duration_ms: 0.397416
+  type: 'test'
+  ...
+# Subtest: setup removal is diagnosed: cargo fetch --locked
+ok 100 - setup removal is diagnosed: cargo fetch --locked
+  ---
+  duration_ms: 0.31759
+  type: 'test'
+  ...
+# Subtest: setup removal is diagnosed: --manifest-path capi/Cargo.toml
+ok 101 - setup removal is diagnosed: --manifest-path capi/Cargo.toml
+  ---
+  duration_ms: 0.30611
+  type: 'test'
+  ...
+# Subtest: setup removal is diagnosed: --manifest-path python/pyo3/Cargo.toml
+ok 102 - setup removal is diagnosed: --manifest-path python/pyo3/Cargo.toml
+  ---
+  duration_ms: 0.361254
+  type: 'test'
+  ...
+# Subtest: Perl formatter setup and gate use the same fixed version
+ok 103 - Perl formatter setup and gate use the same fixed version
+  ---
+  duration_ms: 0.511001
+  type: 'test'
+  ...
+1..103
+# tests 103
+# suites 0
+# pass 103
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 2534.603623
+
+== workflow actions are pinned by full commit hash
+
+== versions: python/pyproject.toml matches Cargo.toml
+
+== release workflow: py-v* trigger, publish job, pinned actions, id-token only in publish
+
+== workflows: no retired macOS runner (macos-13, macos-14)
+
+== release files: CITATION.cff and .zenodo.json
+
+== crates.io package: file list and size
+crates.io package: 98 files, archive 256212 bytes
+
+== fixtures match tests/fixtures/MANIFEST (standard-library check)
+check_fixtures: 6 files match tests/fixtures/MANIFEST
+
+== each public function is in a spec, each spec names a function module (standard-library check)
+check_specs: 15 specs, 56 functions, 56 implemented, all consistent
+
+== user pages match docs/pages/functions.md (standard-library check)
+check_pages self-test: ok
+check_pages: 42 functions, 0 faults
+
+== public function rustdoc sections (standard-library check)
+public function rustdoc sections: ok
+
+== cargo fmt --check
+
+== cargo clippy -D warnings
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 0.11s
+
+== lint standard v1
+lint standard v1: ok, 0 baseline exceptions

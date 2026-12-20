@@ -2002,6 +2002,105 @@ printf "%.8g\n", limiting_source_rate_ccd( 20, 60, 5, 0.1, 3, 0.5, 9, 100 );
 
 - **Method:** It solves the `signal_to_noise_ccd` equation for the source rate.
 
+### `dawes_limit`
+
+**In plain words:** Tells you the smallest pair of stars a telescope can just split, from the size of its opening (Dawes' empirical rule).
+
+- **Call:** `my $result = dawes_limit( $aperture );`
+  Single precision: `dawes_limit_f32` takes the same input. It rounds the input to a C float. It gives the f32 result as a Perl number.
+
+- **Inputs:**
+
+  | Name | Type | Unit | Meaning | Limits |
+  |---|---|---|---|---|
+  | `aperture` | Number | millimetres | Diameter of the telescope opening. | Finite and above 0. |
+
+- **Result:** Type: Perl number. The limit, in radians.
+
+- **Errors:** The call throws an error object (see [Errors](#errors)). These errors can happen:
+
+  - `InvalidInput`: `aperture` is not finite or is 0 or below. To correct it: Give the input that `field` names a value inside its limits.
+
+- **Example:** The inputs are examples. They are not calibration data.
+
+```perl
+use Math::RiceMath::AstroObs qw(dawes_limit);
+printf "%.8g\n", dawes_limit( 200 );
+```
+
+```text
+DAWES_EXAMPLE_OUTPUT
+```
+
+- **Method:** It returns 116 arcseconds divided by the aperture in millimetres, converted to radians.
+
+### `seeing_fwhm_fried`
+
+**In plain words:** Tells you how wide a star looks in a long exposure through turbulent air, from the air's coherence length (Fried's form).
+
+- **Call:** `my $result = seeing_fwhm_fried( $wavelength, $r0 );`
+  Single precision: `seeing_fwhm_fried_f32` takes the same inputs. It rounds each input to a C float. It gives the f32 result as a Perl number.
+
+- **Inputs:**
+
+  | Name | Type | Unit | Meaning | Limits |
+  |---|---|---|---|---|
+  | `wavelength` | Number | same unit as `r0` | The wavelength of the light. | Finite and above 0. |
+  | `r0` | Number | same unit as `wavelength` | The Fried parameter at the observing wavelength. | Finite and above 0. |
+
+- **Result:** Type: Perl number. The long-exposure blur, in radians.
+
+- **Errors:** The call throws an error object (see [Errors](#errors)). These errors can happen:
+
+  - `InvalidInput`: `wavelength` or `r0` is not finite or is 0 or below. To correct it: Give the input that `field` names a value inside its limits.
+
+- **Example:** The inputs are examples. They are not calibration data.
+
+```perl
+use Math::RiceMath::AstroObs qw(seeing_fwhm_fried);
+printf "%.8g\n", seeing_fwhm_fried( 5.5e-07, 0.1 );
+```
+
+```text
+FRIED_EXAMPLE_OUTPUT
+```
+
+- **Method:** It returns 0.98 times the wavelength divided by `r0`.
+
+### `seeing_fwhm_power`
+
+**In plain words:** Tells you how a measured star width at one wavelength changes at another wavelength.
+
+- **Call:** `my $result = seeing_fwhm_power( $fwhm_ref, $wavelength, $reference_wavelength );`
+  Single precision: `seeing_fwhm_power_f32` takes the same inputs. It rounds each input to a C float. It gives the f32 result as a Perl number.
+
+- **Inputs:**
+
+  | Name | Type | Unit | Meaning | Limits |
+  |---|---|---|---|---|
+  | `fwhm_ref` | Number | radians | The seeing blur at the reference wavelength. | Finite and above 0. |
+  | `wavelength` | Number | same unit as `reference_wavelength` | The wanted wavelength. | Finite and above 0. |
+  | `reference_wavelength` | Number | same unit as `wavelength` | The wavelength of the measured blur. | Finite and above 0. |
+
+- **Result:** Type: Perl number. The blur at `wavelength`, in radians.
+
+- **Errors:** The call throws an error object (see [Errors](#errors)). These errors can happen:
+
+  - `InvalidInput`: an input is not finite or is 0 or below. To correct it: Give the input that `field` names a value inside its limits.
+
+- **Example:** The inputs are examples. They are not calibration data.
+
+```perl
+use Math::RiceMath::AstroObs qw(seeing_fwhm_power);
+printf "%.8g\n", seeing_fwhm_power( 2e-05, 5.5e-07, 1.0e-06 );
+```
+
+```text
+POWER_EXAMPLE_OUTPUT
+```
+
+- **Method:** It multiplies `fwhm_ref` by the wavelength ratio to the power -1/5.
+
 ## Errors
 
 A call that fails throws an error object. Catch it with `eval`. Save `$@` at once, then check `ref` and `->isa` before you use the accessors, as the second Quick start program shows.
