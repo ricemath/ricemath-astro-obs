@@ -7,7 +7,7 @@ build-backend = "maturin"
 
 [project]
 name = "pyrmathastroobs"
-version = "0.1.1"
+version = "0.1.2"
 description = "Python functions for the sums of night-sky observing: airmass, star brightness, camera noise and telescope scale."
 license = "MIT OR Apache-2.0"
 requires-python = ">=3.11"

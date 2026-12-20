@@ -18,7 +18,7 @@ Or add this line to the `[dependencies]` section of `Cargo.toml`:
 ricemath-astro-obs = "0.1"
 ```
 
-- Current release: 0.1.1 (2026-12-08). The first release, 0.1.0, came on 2026-12-07.
+- Current release: 0.1.2 (2026-12-14). The first release, 0.1.0, came on 2026-12-07.
 - The crate needs Rust 1.85 or later (edition 2024).
 - It works on every platform that Rust supports. It needs no operating system in `no_std` mode.
 - For `no_std`, set `default-features = false` on the dependency. The `std` feature is on by default.
@@ -1993,6 +1993,11 @@ Not in this language: dawes_limit, seeing_fwhm_fried, seeing_fwhm_power
 ## Release notes
 
 Newest first. Only what a user of the Rust crate can see. The full list is in [CHANGELOG.md](https://github.com/ricemath/ricemath-astro-obs/blob/main/CHANGELOG.md).
+
+### 0.1.2 (2026-12-14)
+
+- New pages. Each function has a section in plain words with its inputs, its result, its errors and an example.
+- No change to the functions or their results.
 
 ### 0.1.1 (2026-12-08)
 
