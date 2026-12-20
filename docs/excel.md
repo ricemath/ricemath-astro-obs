@@ -1213,7 +1213,7 @@ Ranges: `MAGNITUDE_TOTAL` reads one nonempty range. `LANGLEY_FIT` reads two rang
 - **Example:**
 
   ```text
-  =ASTROOBS.SEEING_FWHM_FRIED(0.00055,0.1) | 0.00539
+  =ASTROOBS.SEEING_FWHM_FRIED(0.00055,0.1) | 0.00539000000000
   ```
 
 - **Method:** Returns 0.98 times wavelength divided by the Fried parameter.
@@ -1235,7 +1235,7 @@ Ranges: `MAGNITUDE_TOTAL` reads one nonempty range. `LANGLEY_FIT` reads two rang
 - **Example:**
 
   ```text
-  =ASTROOBS.SEEING_FWHM_POWER(0.000001,0.00055,0.0005) | 9.81212371143e-7
+  =ASTROOBS.SEEING_FWHM_POWER(0.000001,0.00055,0.0005) | 9.81118495726e-7
   ```
 
 - **Method:** Multiplies the reference FWHM by the wavelength ratio to the power -1/5.

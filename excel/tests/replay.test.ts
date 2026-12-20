@@ -93,7 +93,7 @@ await test("every bound f64 fixture preserves native bits or mapped Excel errors
     }
     replayed += 1;
   }
-  assert.equal(files.size, 6);
+  assert.equal(files.size, 7);
   assert.equal(seen.size, [...files.values()].flat().length);
   assert.equal(replayed, seen.size);
   assert.deepEqual([...members].sort(), [...excelNames].sort());
