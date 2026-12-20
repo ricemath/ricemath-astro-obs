@@ -2189,7 +2189,7 @@ Output:
   - `wavelength`: the wavelength you want. Finite and above 0. Same unit as `reference_wavelength`.
   - `reference_wavelength`: the wavelength of the measurement. Finite and above 0.
 
-- **Result:** The star width at `wavelength`, in radians. It is `fwhm_ref` times `wavelength` divided by `reference_wavelength`, raised to the power -1/5.
+- **Result:** The star width at `wavelength`, in radians. It scales as the wavelength to the power minus one fifth.
 - **Errors:** `InvalidInputError` when any input is non-finite or non-positive.
 - **Example:** `astro.seeing_fwhm_power(1e-6, 5e-7, 6e-7)`.
 - **Method:** Kolmogorov wavelength scaling.

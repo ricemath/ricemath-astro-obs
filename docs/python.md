@@ -159,6 +159,9 @@ The parameter list applies to both versions in a row. Each scalar result is a
 | `focal_plane_angle`, `focal_plane_angle_f32` | `rm_astroobs_focal_plane_angle`, `rm_astroobs_focal_plane_angle_f32` | `offset, focal_length` | `float` |
 | `focal_plane_offset`, `focal_plane_offset_f32` | `rm_astroobs_focal_plane_offset`, `rm_astroobs_focal_plane_offset_f32` | `angle, focal_length` | `float` |
 | `diffraction_limit`, `diffraction_limit_f32` | `rm_astroobs_diffraction_limit`, `rm_astroobs_diffraction_limit_f32` | `wavelength, aperture` | `float` |
+| `dawes_limit`, `dawes_limit_f32` | `rm_astroobs_dawes_limit`, `rm_astroobs_dawes_limit_f32` | `aperture` | `float` |
+| `seeing_fwhm_fried`, `seeing_fwhm_fried_f32` | `rm_astroobs_seeing_fwhm_fried`, `rm_astroobs_seeing_fwhm_fried_f32` | `wavelength, r0` | `float` |
+| `seeing_fwhm_power`, `seeing_fwhm_power_f32` | `rm_astroobs_seeing_fwhm_power`, `rm_astroobs_seeing_fwhm_power_f32` | `fwhm_ref, wavelength, reference_wavelength` | `float` |
 | `refraction_from_apparent`, `refraction_from_apparent_f32` | `rm_astroobs_refraction_from_apparent`, `rm_astroobs_refraction_from_apparent_f32` | `apparent_zenith, index` | `float` |
 | `refraction_from_true`, `refraction_from_true_f32` | `rm_astroobs_refraction_from_true`, `rm_astroobs_refraction_from_true_f32` | `true_zenith, index` | `float` |
 | `differential_refraction`, `differential_refraction_f32` | `rm_astroobs_differential_refraction`, `rm_astroobs_differential_refraction_f32` | `true_zenith, index_1, index_2` | `float` |
