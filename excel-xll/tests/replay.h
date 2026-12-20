@@ -48,7 +48,7 @@ static void coverage(void) {
         int xll_row = row_index(name);
         check(xll_row >= 0, exported);
     }
-    check(count == 59, "59 computing C exports"); check(fclose(header) == 0, "close C header");
+    check(count == 56, "56 computing C exports"); check(fclose(header) == 0, "close C header");
 }
 #define RP_1 double
 #define RP_2 double, double
