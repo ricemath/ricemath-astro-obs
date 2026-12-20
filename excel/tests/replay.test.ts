@@ -34,7 +34,7 @@ await test("every f64 member has exactly one documented custom function", async 
   coverage(bound, excelNames);
   assert.deepEqual(
     Object.keys(wrapper.f64)
-      .filter((name): boolean => name !== "call" && builtInExcel(camel(name)))
+      .filter((name): boolean => name !== "call" && !/^(dawes|seeing)/.test(name))
       .sort(),
     excelNames.map(camel).sort(),
   );
