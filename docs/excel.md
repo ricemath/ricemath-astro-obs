@@ -1179,7 +1179,7 @@ Ranges: `MAGNITUDE_TOTAL` reads one nonempty range. `LANGLEY_FIT` reads two rang
 
 ### `DAWES_LIMIT`
 
-**In plain words:** Tells you the smallest pair of stars a telescope can just split, from the size of its opening (Dawes' empirical rule).
+- **In plain words:** Tells you the smallest pair of stars a telescope can just split, from the size of its opening (Dawes' empirical rule).
 
 - **Call:** `=ASTROOBS.DAWES_LIMIT(aperture)`
 - **Inputs:**
@@ -1200,7 +1200,7 @@ Ranges: `MAGNITUDE_TOTAL` reads one nonempty range. `LANGLEY_FIT` reads two rang
 
 ### `SEEING_FWHM_FRIED`
 
-**In plain words:** Tells you how wide a star looks in a long exposure through turbulent air, from the air's coherence length (Fried's form).
+- **In plain words:** Tells you how wide a star looks in a long exposure through turbulent air, from the air's coherence length (Fried's form).
 
 - **Call:** `=ASTROOBS.SEEING_FWHM_FRIED(wavelength,r0)`
 - **Inputs:**
@@ -1222,7 +1222,7 @@ Ranges: `MAGNITUDE_TOTAL` reads one nonempty range. `LANGLEY_FIT` reads two rang
 
 ### `SEEING_FWHM_POWER`
 
-**In plain words:** Tells you how a measured star width at one wavelength changes at another wavelength.
+- **In plain words:** Tells you how a measured star width at one wavelength changes at another wavelength.
 
 - **Call:** `=ASTROOBS.SEEING_FWHM_POWER(fwhm_ref,wavelength,reference_wavelength)`
 - **Inputs:**
