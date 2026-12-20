@@ -51,6 +51,9 @@ size_from_angle: angle focal_length
 focal_plane_angle: offset focal_length
 focal_plane_offset: angle focal_length
 diffraction_limit: wavelength aperture
+dawes_limit: aperture
+seeing_fwhm_fried: wavelength r0
+seeing_fwhm_power: fwhm_ref wavelength reference_wavelength
 refraction_from_apparent: apparent_zenith index
 refraction_from_true: true_zenith index
 differential_refraction: true_zenith index_1 index_2

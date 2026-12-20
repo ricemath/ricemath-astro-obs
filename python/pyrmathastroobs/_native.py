@@ -33,6 +33,7 @@ exposure_time:6 limiting_source_rate:6
 """
 _LATER = "optical_depth_power_law:4 angstrom_exponent:4 rayleigh_optical_depth:5"
 _RATES = "zenith_distance_rate:3 parallactic_angle_rate:3"
+_SEEING = "dawes_limit:1 seeing_fwhm_fried:2 seeing_fwhm_power:3"
 
 
 def _scalars(text: str) -> dict[str, str]:
@@ -51,6 +52,7 @@ PROTOTYPES: dict[str, str] = {
     ),
     **_scalars(_LATER),
     **_scalars(_RATES),
+    **_scalars(_SEEING),
 }
 
 
