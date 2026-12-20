@@ -1999,3 +1999,13 @@ perl/t/10-replay.t .. ok
 perl/t/20-docs.t .... 
 Dubious, test returned 3 (wstat 768, 0x300)
 Failed 3/242 subtests 
+perl/t/21-dist.t .... ok
+perl/t/22-pod.t ..... ok
+
+Test Summary Report
+-------------------
+perl/t/20-docs.t  (Wstat: 768 (exited 3) Tests: 242 Failed: 3)
+  Failed tests:  114, 116, 118
+  Non-zero exit status: 3
+Files=8, Tests=5405,  8 wallclock secs ( 0.65 usr  0.05 sys +  6.64 cusr  1.17 csys =  8.51 CPU)
+Result: FAIL

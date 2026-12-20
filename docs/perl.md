@@ -2029,7 +2029,7 @@ printf "%.8g\n", dawes_limit( 200 );
 ```
 
 ```text
-DAWES_EXAMPLE_OUTPUT
+2.8119194e-06
 ```
 
 - **Method:** It returns 116 arcseconds divided by the aperture in millimetres, converted to radians.
@@ -2062,7 +2062,7 @@ printf "%.8g\n", seeing_fwhm_fried( 5.5e-07, 0.1 );
 ```
 
 ```text
-FRIED_EXAMPLE_OUTPUT
+5.39e-06
 ```
 
 - **Method:** It returns 0.98 times the wavelength divided by `r0`.
@@ -2096,7 +2096,7 @@ printf "%.8g\n", seeing_fwhm_power( 2e-05, 5.5e-07, 1.0e-06 );
 ```
 
 ```text
-POWER_EXAMPLE_OUTPUT
+2.2540184e-05
 ```
 
 - **Method:** It multiplies `fwhm_ref` by the wavelength ratio to the power -1/5.
