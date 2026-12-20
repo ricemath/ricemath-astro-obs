@@ -152,7 +152,7 @@ static void replay_row(HMODULE module, char *line, ReplayCounts *counts) {
     check(strcmp(field[0], "R") == 0, "R tag"); ++counts->rows;
     if (strcmp(field[1], "f32") == 0) { return; }
     check(strcmp(field[1], "f64") == 0, "f64 lane");
-    /* Seeing and Dawes rows have native ids past the table (not built in the XLL yet; skipped as in Perl and Python). */
+    /* Native fixture ids remain stable across binding registration order. */
     unsigned number = (unsigned)integer(field[2], 10, UINT_MAX);
     if (number >= sizeof(native_names) / sizeof(*native_names)) { ++counts->skipped; return; }
     const char *name = native_names[number];
