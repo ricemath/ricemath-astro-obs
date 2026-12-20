@@ -2126,3 +2126,44 @@ All checks passed!
     Checking once_cell v1.21.4
     Checking ricemath-astro-obs v0.1.1 (/home/kevin/.cache/skybuild-keeper-runs/run-141202-c4e03758550f4c12a2f8d337a641ab21/demand-1919a61aa7164d96844d306915b8720a-20261220-111104/work)
    Compiling pyo3-macros v0.30.1
+    Checking pyrmathastroobs-pyo3 v0.1.1 (/home/kevin/.cache/skybuild-keeper-runs/run-141202-c4e03758550f4c12a2f8d337a641ab21/demand-1919a61aa7164d96844d306915b8720a-20261220-111104/work/python/pyo3)
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 20.32s
+..............                                                           [100%]
+============================== slowest durations ===============================
+0.30s call     tests/test_bdd_pyo3_parity.py::test_package_imports_pyo3_when_present_else_ctypes
+0.07s call     tests/test_bdd_pyo3_errors.py::test_pyo3_package_builds_outside_the_root_workspace
+0.04s call     tests/test_bdd_pyo3_parity.py::test_every_public_function_raises_the_same_error_classes
+0.03s call     tests/test_bdd_pyo3_parity.py::test_stubs_match_the_pyo3_module
+0.02s call     tests/test_bdd_pyo3_parity.py::test_every_public_name_has_the_same_signature
+
+(37 durations < 0.005s hidden.  Use -vv to show these durations.)
+14 passed in 0.56s
+
+== MATLAB: generated files match the C header
+
+== MATLAB: miss_hit mh_style, mh_lint, mh_metric --ci (matlab/)
+MISS_HIT Style Summary: 10 file(s) analysed, everything seems fine; 57 file(s) excluded from analysis
+MISS_HIT Lint Summary: 10 file(s) analysed, everything seems fine; 57 file(s) excluded from analysis
+MISS_HIT Metric Summary: 10 file(s) analysed, everything seems fine; 57 file(s) excluded from analysis
+
+== MATLAB: MEX gateway C lint
+2020 warnings generated.
+
+== MATLAB: mkoctfile --mex build and Octave tests
+    Finished `release` profile [optimized] target(s) in 0.02s
+test_docs.m: 2 of 2 passed
+test_errors.m: 3 of 3 passed
+test_part1.m: 6 of 6 passed
+warning: doc_cache_create: unusable help text found in file 'ricemath_astroobs_mex'
+warning: called from
+    doc_cache_create>handle_function at line 98 column 5
+    doc_cache_create>create_cache at line 118 column 6
+    gen_doc_cache_in_dir>@<anonymous> at line 150 column 20
+    doc_cache_create>gen_doc_cache_in_dir at line 151 column 3
+    doc_cache_create at line 62 column 6
+    install>generate_lookfor_cache at line 846 column 5
+    install at line 241 column 7
+    pkg at line 692 column 9
+    test_pkg at line 43 column 5
+
+test_pkg.m: 3 of 3 passed
