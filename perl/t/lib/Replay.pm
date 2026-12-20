@@ -69,7 +69,7 @@ my @layout = (
 );
 
 my %not_built_in_perl;
-my @names             = map { $_->[0] } @layout;
+my @names = map { $_->[0] } @layout;
 
 sub NAMES { return @names }
 
