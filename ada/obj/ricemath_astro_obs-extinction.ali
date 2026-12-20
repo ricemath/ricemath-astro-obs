@@ -1,0 +1,222 @@
+V "GNAT Lib v14"
+A -O1
+A -gnatA
+A -gnat2022
+A -gnatwa
+A -gnatwe
+A -gnata
+A -gnatVa
+A -gnatVF
+A -ffp-contract=off
+A -gnaty3
+A -gnatya
+A -gnatyb
+A -gnatyc
+A -gnatye
+A -gnatyf
+A -gnatyh
+A -gnatyi
+A -gnatyk
+A -gnatyl
+A -gnatym
+A -gnatyn
+A -gnatyp
+A -gnatyr
+A -gnatyt
+A -gnatyx
+A -mtune=generic
+A -march=x86-64
+P SS ZX
+
+RN
+RV NO_DIRECT_BOOLEAN_OPERATORS
+RV NO_EXCEPTION_HANDLERS
+RV NO_EXCEPTIONS
+RV NO_FLOATING_POINT
+RV NO_DYNAMIC_SIZED_OBJECTS
+RV NO_IMPLEMENTATION_ASPECT_SPECIFICATIONS
+RV NO_IMPLEMENTATION_PRAGMAS
+
+U ricemath_astro_obs.extinction%b  ricemath_astro_obs-extinction.adb  4d76a9a0 NE OO PK GE
+W ada%s			ada.ads			ada.ali
+W ada.numerics%s	a-numeri.ads		a-numeri.ali
+Z ada.numerics.aux_float%s  a-nuaufl.ads	a-nuaufl.ali
+Z ada.numerics.aux_generic_float%s
+Z ada.numerics.aux_long_float%s  a-nalofl.ads	a-nalofl.ali
+Z ada.numerics.aux_long_long_float%s  a-nallfl.ads  a-nallfl.ali
+Z ada.numerics.aux_short_float%s  a-nashfl.ads	a-nashfl.ali
+W ada.numerics.generic_elementary_functions%s
+W ricemath_astro_obs%s	ricemath_astro_obs.adb	ricemath_astro_obs.ali
+
+U ricemath_astro_obs.extinction%s  ricemath_astro_obs-extinction.ads  4669db51 BN EE NE OO PK GE
+W ricemath_astro_obs%s	ricemath_astro_obs.adb	ricemath_astro_obs.ali
+
+D ada.ads		20250523110204 76789da1 ada%s
+D a-numeri.ads		20250523110204 84bea7a3 ada.numerics%s
+D a-nuaufl.ads		20250523110204 d3e63031 ada.numerics.aux_float%s
+D a-nagefl.ads		20250523110204 53f456a7 ada.numerics.aux_generic_float%s
+D a-naliop.ads		20250523110204 6b421e5f ada.numerics.aux_linker_options%s
+D a-nalofl.ads		20250523110204 d6c95180 ada.numerics.aux_long_float%s
+D a-nallfl.ads		20250523110204 6ccf65a3 ada.numerics.aux_long_long_float%s
+D a-nashfl.ads		20250523110204 b54ed4fb ada.numerics.aux_short_float%s
+D a-ngelfu.ads		20250523110204 5506716e ada.numerics.generic_elementary_functions%s
+D a-ngelfu.adb		20250523110204 2940142d ada.numerics.generic_elementary_functions%b
+D a-unccon.ads		20250523110204 0e9b276f ada.unchecked_conversion%s
+D ricemath_astro_obs.ads  20261220165032 1245d75c ricemath_astro_obs%s
+D ricemath_astro_obs.adb  20261220165032 4ffbafb6 ricemath_astro_obs%b
+D ricemath_astro_obs-extinction.ads  20261220165032 542c0c0d ricemath_astro_obs.extinction%s
+D ricemath_astro_obs-extinction.adb  20261220165032 4c5cd4c3 ricemath_astro_obs.extinction%b
+D system.ads		20250523110204 14286b0f system%s
+D s-exctab.ads		20250523110204 91bef6ef system.exception_table%s
+D s-parame.ads		20261209135821 a1aeab5c system.parameters%s
+D s-secsta.ads		20250523110204 578279f5 system.secondary_stack%s
+D s-stalib.ads		20250523110204 1c9580f6 system.standard_library%s
+D s-stoele.ads		20250523110204 ccded4e8 system.storage_elements%s
+G a e
+G c Z s b [extinction ricemath_astro_obs 6 28 none]
+X 1 ada.ads
+16K9*Ada 20e8 15|1r6 8r23
+X 2 a-numeri.ads
+16K13*Numerics 35e17 15|1r10 8r27
+X 9 a-ngelfu.ads
+39k22*Generic_Elementary_Functions 208e46 15|1w19 8r36
+76V13 Log 15|198s40[8] 218s16[8] 218s42[8]
+84V13 Exp 15|99s28[8] 198s18[8]
+X 12 ricemath_astro_obs.ads
+4K9*Ricemath_Astro_Obs 47e23 14|6r9 84r5 15|3r14 246r5
+11P9*Text(string) 15|47r33 120r37
+16R9*Error 28e14 14|18r23 29r23
+30V13*Invalid{16R9} 15|48s32 121s35
+33V13*No_Value_Error{16R9} 15|55s39 165s42
+41k12*Line_Fits 46e17 14|8r24
+42R12 Line_Fit 14|26r24[8]
+43*10 Slope{14|5F9} 14|26m37[8] 15|177m35[14|8]
+44*10 Intercept{14|5F9} 14|26m51[8] 15|177m51[14|8]
+X 14 ricemath_astro_obs-extinction.ads
+5F9 Real 8r35 10r51 15r21 35r41 42r41 45r52 50r60 54r58 66r55 72r50 78r69
+. 15|8r66 13r25 13r33 14r25 14r33 44r28 45r32 50r27 59r32 62r34 65r32 66r62
+. 69r41 69r54 84r41 88r41 91r52 102r60 111r58 123r59 181r55 202r50 222r69
+. 225r11
+6k28*Extinction 12|4k9 14|5z9 84l24 84e34 15|3b33 246l24 246t34
+8K12*Fits[12|41] 26r19
+10A9*Real_Array(5F9)<integer> 58r47 15|119r47
+12R9*Result 12d17 20e14 35r54 42r54 45r65 50r73 54r71 66r68 72r63 79r14 15|47r46
+. 50r40 69r67 84r54 88r54 91r65 102r73 111r71 125r59 181r68 202r63 223r14
+12b17 Ok{boolean} 13r12 15|48m8 53m18 55m15 168r22 173r26
+15*13 Value{5F9} 15|53m30 171r24 176r32
+18r13 Failure{12|16R9} 15|48m21 55m28 169r50 174r54
+23R9*Fit_Result 23d21 31e14 58r66 15|119r66 120r50
+23b21 Ok{boolean} 24r12 15|121m11 165m18 169m18 174m18 177m15
+26r13 Fit{12|42R12[8]} 15|177m27
+29r13 Failure{12|16R9} 15|121m24 165m31 169m31 174m31
+34V13*Observed_Magnitude{12R9} 35>7 35>18 35>31 15|83b13
+35*7 Magnitude{5F9} 15|85r26
+35*18 Coefficient{5F9} 15|85r37
+35*31 Airmass{5F9} 15|85r50
+41V13*Extra_Atmospheric_Magnitude{12R9} 42>7 42>18 42>31 15|87b13
+42*7 Magnitude{5F9} 15|89r26
+42*18 Coefficient{5F9} 15|89r37
+42*31 Airmass{5F9} 15|89r50
+45V13*Transmission{12R9} 45>27 45>42 15|91b13 100l8 100t20
+45*27 Optical_Depth{5F9} 15|91b27 93r25 99r35
+45*42 Airmass{5F9} 15|91b42 96r25 99r51
+50V13*Extinction_From_Optical_Depth{12R9} 50>44 15|102b13 109l8 109t37
+50*44 Optical_Depth{5F9} 15|102b44 105r25 108r46
+54V13*Optical_Depth_From_Extinction{12R9} 54>44 15|111b13 117l8 117t37
+54*44 Coefficient{5F9} 15|111b44 113r25 116r44
+58V13*Langley_Fit{23R9} 58>26 58>35 15|119b13 178l8 178t19
+58a26 Airmass{10A9} 15|119b26 127r10 130r10 133r16 146r21 147r21 147r30 150r18
+. 150r27 150r48 150r57 159r21 160r16 160r25
+58a35 Magnitude{10A9} 15|119b35 127r28 138r16 148r21 148r32 162r29 162r40
+65V13*Optical_Depth_Power_Law{12R9} 66>7 66>16 66>28 66>44 15|180b13 199l8
+. 199t31
+66*7 Tau_Ref{5F9} 15|181b7 183r25 197r12
+66*16 Wavelength{5F9} 15|181b16 186r27 198r45
+66*28 Wavelength_Ref{5F9} 15|181b28 189r27 198r58
+66*44 Exponent{5F9} 15|181b44 192r25 198r25
+71V13*Angstrom_Exponent{12R9} 72>7 72>14 72>28 72>35 15|201b13 219l8 219t25
+72*7 Tau_1{5F9} 15|202b7 204r27 218r21
+72*14 Wavelength_1{5F9} 15|202b14 207r27 218r62
+72*28 Tau_2{5F9} 15|202b28 210r27 218r29
+72*35 Wavelength_2{5F9} 15|202b35 213r27 218r47
+77V13*Rayleigh_Optical_Depth{12R9} 78>7 78>16 78>28 78>44 78>54 15|221b13
+. 245l8 245t30
+78*7 Tau_Ref{5F9} 15|222b7 227r25 244r20
+78*16 Wavelength{5F9} 15|222b16 230r27 242r29
+78*28 Wavelength_Ref{5F9} 15|222b28 233r27 242r12
+78*44 Pressure{5F9} 15|222b44 236r25 244r31
+78*54 Pressure_Ref{5F9} 15|222b54 239r27 244r42
+X 15 ricemath_astro_obs-extinction.adb
+8K12 Fns[9|39] 99r24 198r14 198r36 218r12 218r38
+11f4 C_Log10_E{long_float} 13r39
+12f4 C_Ln_10{long_float} 14r39
+13*4 Log10_E{14|5F9} 108r36
+14*4 Ln_10{14|5F9} 116r36
+16a4 Not_Finite{string} 55r55
+18a4 Finite_Text{string} 72r45 75r47 106r41 114r47 135r47 140r49 193r44
+19a4 Positive_Text{string} 187r40 190r44 205r41 208r42 211r41 214r42 231r40
+. 234r44 240r48
+21a4 At_Least_0{string} 78r43 94r41 97r43 184r43 228r43 237r44
+22a4 Same_Length{string} 128r46
+24a4 Two_Points{string} 131r44
+26a4 No_Variance{string} 165r58
+29a4 Magnitude_Name{string} 72r22 128r23 140r26
+30a4 Coefficient_Name{string} 75r22 114r22
+31a4 Airmass_Name{string} 78r22 97r22 131r23 135r26
+32a4 Depth_Name{string} 94r22 106r22
+33a4 Tau_Ref_Name{string} 184r22 228r22
+34a4 Wave_Name{string} 187r22 231r22
+35a4 Wave_Ref_Name{string} 190r22 234r22
+36a4 Exponent_Name{string} 193r22
+37a4 Tau_1_Name{string} 205r22
+38a4 Wave_1_Name{string} 208r22
+39a4 Tau_2_Name{string} 211r22
+40a4 Wave_2_Name{string} 214r22
+41a4 Pressure_Name{string} 237r22
+42a4 Pressure_Ref_Name{string} 240r22
+44V13 Is_Finite{boolean} 44>24 52s10 60s12 63s13 66s12
+44*24 V{14|5F9} 45r8 45r12 45r27
+47V13 Bad{14|12R9} 47>18 47>24 72s17 75s17 78s17 94s17 97s17 106s17 114s17
+. 184s17 187s17 190s17 193s17 205s17 208s17 211s17 214s17 228s17 231s17 234s17
+. 237s17 240s17
+47p18 Name{12|11P9} 48r41
+47p24 Reason{12|11P9} 48r47
+50V13 Value_Of{14|12R9} 50b13 50>23 56l8 56t16 80s14 99s14 108s14 116s14
+. 167s18 172s22 196s9 217s9 244s9
+50*23 V{14|5F9} 52r21 53r39
+59V13 Not_Ok_Finite{boolean} 59>28 71s10 74s10 105s10 113s10 134s13 139s13
+. 192s10
+59*28 V{14|5F9} 60r23
+62V13 Not_Ok_Positive{boolean} 62>30 186s10 189s10 204s10 207s10 210s10 213s10
+. 230s10 233s10 239s10
+62*30 V{14|5F9} 63r24 63r36
+65V13 Not_Ok_Closed{boolean} 65>28 77s10 93s10 96s10 183s10 227s10 236s10
+65*28 V{14|5F9} 66r23 66r39 66r57
+68V13 Magnitude_Result{14|12R9} 68b13 69>7 69>18 69>31 69>47 81l8 81t24 85s8
+. 89s8
+69*7 Magnitude{14|5F9} 71r25 80r24
+69*18 Coefficient{14|5F9} 74r25 80r44
+69*31 Airmass{14|5F9} 77r25 80r58
+69*47 Sign{14|5F9} 80r36
+120V16 Fail{14|23R9} 120>22 120>28 128s17 131s17 135s20 140s20
+120p22 Name{12|11P9} 121r44
+120p28 Reason{12|11P9} 121r50
+123*7 Sx{14|5F9} 143m7 147m10 147r16 155r13
+123*11 Sy{14|5F9} 144m7 148m10 148r16 156r13
+123*15 N{14|5F9} 145m7 149m10 149r15 155r18 156r18
+123*18 Mx{14|5F9} 155m7 160r46 172r45
+123*22 My{14|5F9} 156m7 162r63 172r32
+123*26 Sxx{14|5F9} 157m7 161m10 161r17 164r30 167r34
+123*31 Sxy{14|5F9} 158m7 162m10 162r17 167r28
+123*36 Dx{14|5F9} 160m10 161r23 161r28 162r23
+123*40 Slope{14|5F9} 171m7 172r37 177r44
+123*47 Intercept{14|5F9} 176m7 177r64
+124b7 Varying{boolean} 152m13 164r14
+125r7 Slope_R{14|12R9} 167m7 168r14 169r42 171r16
+125r16 Intercept_R{14|12R9} 172m7 173r14 174r42 176r20
+133*11 X{14|5F9} 134r28
+138*11 Y{14|5F9} 139r28
+146i11 I{integer} 147r46 148r50 150r43
+159i11 I{integer} 160r41 162r58
+225*7 R{14|5F9} 242m7 244r61 244r65 244r71 244r75
+
