@@ -68,9 +68,7 @@ my @layout = (
     [ seeing_fwhm_power              => [] ],
 );
 
-# Seeing rows the Perl dist does not build yet (docs/expansion/x15-seeing-dawes-limit.md);
-# they are read and counted, but not replayed through a Perl sub.
-my %not_built_in_perl = map { $_ => 1 } qw(dawes_limit seeing_fwhm_fried seeing_fwhm_power);
+my %not_built_in_perl;
 my @names             = map { $_->[0] } @layout;
 
 sub NAMES { return @names }

@@ -91,3 +91,15 @@ Built in WASM/JavaScript (`wasm/src/lib.rs` entries 53 to 55, `wasm/js/astro-obs
 
 Not verified in this run: `tools/gate.sh` could not be run in this session (the command was refused), so
 its result is not recorded here. The Perl entry in `perl/t/lib/Replay.pm` is still listed as not built.
+
+## Ada and Perl status (ASTROOBS-X15-SEEING-DAWES-LIMIT-ADAPL)
+
+Built in Ada (`ada/src/ricemath_astro_obs-seeing.*`) and exposed by the Perl FFI
+(`perl/lib/Math/RiceMath/AstroObs.pm`): `dawes_limit`, `seeing_fwhm_fried`, and
+`seeing_fwhm_power`. Perl fixture replay now runs these rows instead of skipping them.
+
+## Ada and Perl status (ASTROOBS-X15-SEEING-DAWES-LIMIT-ADAPL)
+
+Built in Ada (`ada/src/ricemath_astro_obs-seeing.*`) and exposed by the Perl FFI
+(`perl/lib/Math/RiceMath/AstroObs.pm`): `dawes_limit`, `seeing_fwhm_fried`, and
+`seeing_fwhm_power`. Perl fixture replay now runs these rows instead of skipping them.
