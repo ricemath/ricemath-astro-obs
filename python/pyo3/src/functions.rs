@@ -15,6 +15,7 @@ use ricemath_astro_obs::{
     snr,
 };
 
+use ricemath_astro_obs::seeing;
 use crate::{PANIC, status_error, to_py_err};
 
 /// Run `f` with the GIL released; a core error or a panic becomes the exception of its status.
@@ -324,6 +325,11 @@ scalar!(platescale, focal_plane_angle, focal_plane_angle_f32, offset, focal_leng
 scalar!(platescale, focal_plane_offset, focal_plane_offset_f32, angle, focal_length);
 scalar!(platescale, diffraction_limit, diffraction_limit_f32, wavelength, aperture);
 
+// seeing and the Dawes limit (docs/expansion/x15-seeing-dawes-limit.md)
+scalar!(seeing, dawes_limit, dawes_limit_f32, aperture);
+scalar!(seeing, seeing_fwhm_fried, seeing_fwhm_fried_f32, wavelength, r0);
+scalar!(seeing, seeing_fwhm_power, seeing_fwhm_power_f32, fwhm_ref, wavelength, reference_wavelength);
+
 // refraction
 scalar!(
     refraction,
@@ -467,6 +473,8 @@ pub(crate) fn add(m: &Bound<'_, PyModule>) -> PyResult<()> {
         signal_to_noise_f32, exposure_time, exposure_time_f32, limiting_source_rate,
         limiting_source_rate_f32, signal_to_noise_ccd, signal_to_noise_ccd_f32, exposure_time_ccd,
         exposure_time_ccd_f32, limiting_source_rate_ccd, limiting_source_rate_ccd_f32,
+        dawes_limit, dawes_limit_f32, seeing_fwhm_fried, seeing_fwhm_fried_f32, seeing_fwhm_power,
+        seeing_fwhm_power_f32,
     );
     Ok(())
 }
