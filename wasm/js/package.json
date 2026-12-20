@@ -1,6 +1,6 @@
 {
   "name": "@ricemath/astro-obs",
-  "version": "0.1.1",
+  "version": "0.1.2",
   "type": "module",
   "description": "JavaScript wrapper of the astro-obs WebAssembly module",
   "keywords": ["astronomy", "airmass", "photometry", "magnitude", "no-std", "webassembly", "wasm"],

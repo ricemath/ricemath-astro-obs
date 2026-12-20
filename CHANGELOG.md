@@ -4,6 +4,11 @@
 
 - No change for users yet.
 
+## Rust crate `ricemath-astro-obs` 0.1.2 and Python package `pyrmathastroobs` 0.1.2 (2026-12-14)
+
+- New pages. Each function has a section in plain words with its inputs, its result, its errors and an example.
+- No change to the functions or their results.
+
 ## Python package `pyrmathastroobs` 0.1.1 (2026-12-11)
 
 - First release on PyPI: `pip install pyrmathastroobs`.

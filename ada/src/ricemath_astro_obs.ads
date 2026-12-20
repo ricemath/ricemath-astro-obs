@@ -6,7 +6,7 @@ package Ricemath_Astro_Obs
     SPARK_Mode => Off
     --  The error texts use access values to static strings.
 is
-   Version : constant String := "0.1.1";
+   Version : constant String := "0.1.2";
 
    type Text is access constant String;
 

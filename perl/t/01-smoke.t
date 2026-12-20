@@ -11,7 +11,7 @@ use version                  ();
 use Math::RiceMath::AstroObs qw(airmass_plane_parallel distance_modulus flux_ratio_from_magnitude);
 
 ok( version::is_strict($Math::RiceMath::AstroObs::VERSION), 'strict CPAN version' );
-is( $Math::RiceMath::AstroObs::VERSION, 'v0.1.1', 'release version' );
+is( $Math::RiceMath::AstroObs::VERSION, 'v0.1.2', 'release version' );
 for my $case (
     [ linux   => ['libricemath_astro_obs_capi.so'] ],
     [ darwin  => ['libricemath_astro_obs_capi.dylib'] ],
