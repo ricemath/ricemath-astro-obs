@@ -17,6 +17,7 @@ static const char *const native_names[] = {
     "flux_nu_from_lambda", "flux_lambda_from_nu", "plate_scale",
     "angular_size", "size_from_angle", "focal_plane_angle",
     "focal_plane_offset", "diffraction_limit", "signal_to_noise",
+    "dawes_limit", "seeing_fwhm_fried", "seeing_fwhm_power",
     "exposure_time", "limiting_source_rate", "langley_fit",
     "optical_depth_power_law", "angstrom_exponent", "rayleigh_optical_depth",
     "zenith_distance_rate", "parallactic_angle_rate", "magnitude_total",
@@ -45,11 +46,9 @@ static void coverage(void) {
             strstr(name, "_f32") != NULL || strcmp(name, "error_kind") == 0) { continue; }
         ++count; char exported[160]; (void)snprintf(exported, sizeof(exported), "rm_astroobs_%s", name);
         int xll_row = row_index(name);
-        int seeing_not_built = strcmp(name, "dawes_limit") == 0 ||
-            strcmp(name, "seeing_fwhm_fried") == 0 || strcmp(name, "seeing_fwhm_power") == 0;
-        check(xll_row >= 0 || seeing_not_built, exported);
+        check(xll_row >= 0, exported);
     }
-    check(count == 56, "56 computing C exports"); check(fclose(header) == 0, "close C header");
+    check(count == 59, "59 computing C exports"); check(fclose(header) == 0, "close C header");
 }
 #define RP_1 double
 #define RP_2 double, double
@@ -145,7 +144,7 @@ static int same_result(const XLOPER12 *got, const double *expected, int count, i
     return cells[0].xltype == xltypeNum && cells[1].xltype == xltypeNum &&
         bits(cells[0].val.num) == bits(expected[0]) && bits(cells[1].val.num) == bits(expected[1]);
 }
-typedef struct { unsigned rows, replayed, skipped, differences, valid[53]; } ReplayCounts;
+typedef struct { unsigned rows, replayed, skipped, differences, valid[56]; } ReplayCounts;
 static void replay_row(HMODULE module, char *line, ReplayCounts *counts) {
     char *field[8] = {0}; char *context = NULL; line[strcspn(line, "\r\n")] = '\0';
     for (size_t i = 0; i < 8; ++i) { field[i] = strtok_r(i == 0 ? line : NULL, "\t", &context); }
@@ -176,6 +175,6 @@ static void replay(HMODULE module, const char *path) {
     }
     check(!ferror(file), "read results"); check(fclose(file) == 0, "close results");
     check(counts.rows != 0 && end == counts.rows, "END result count"); check(counts.differences == 0, "replay differences");
-    for (size_t i = 0; i < 53; ++i) { if (row_index(native_names[i]) >= 0) { check(counts.valid[i] != 0, native_names[i]); } }
+    for (size_t i = 0; i < 56; ++i) { if (row_index(native_names[i]) >= 0) { check(counts.valid[i] != 0, native_names[i]); } }
     printf("XLL replay: %u f64 rows, %u unregistered, %u differences (%u total rows)\n", counts.replayed, counts.skipped, counts.differences, counts.rows);
 }
