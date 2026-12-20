@@ -1181,30 +1181,63 @@ Ranges: `MAGNITUDE_TOTAL` reads one nonempty range. `LANGLEY_FIT` reads two rang
 
 - **In plain words:** Estimates the smallest angular separation of two stars that an aperture can resolve with the empirical Dawes rule.
 - **Call:** `=ASTROOBS.DAWES_LIMIT(aperture)`
-- **Inputs:** `aperture` is the diameter in millimetres, finite and above zero.
+- **Inputs:**
+
+  | Name | Type | Unit | Meaning | Limits |
+  |---|---|---|---|---|
+  | `aperture` | number | millimetres | Aperture diameter | finite and above zero |
+
 - **Result:** Angular separation in radians.
 - **Errors:** Fails with `#NUM!` when aperture is not finite or is 0 or below. The hover message names the input.
-- **Example:** `=ASTROOBS.DAWES_LIMIT(200)`
+- **Example:**
+
+  ```text
+  =ASTROOBS.DAWES_LIMIT(200) | 0.00000281191935044
+  ```
+
 - **Method:** Returns 116 divided by aperture in arcseconds, converted to radians.
 
 ### `SEEING_FWHM_FRIED`
 
 - **In plain words:** Estimates long-exposure image blur from wavelength and the Fried parameter.
 - **Call:** `=ASTROOBS.SEEING_FWHM_FRIED(wavelength,r0)`
-- **Inputs:** `wavelength` and `r0` are finite, above zero, and use one length unit.
+- **Inputs:**
+
+  | Name | Type | Unit | Meaning | Limits |
+  |---|---|---|---|---|
+  | `wavelength` | number | common length unit | Observing wavelength | finite and above zero |
+  | `r0` | number | common length unit | Fried parameter at the observing wavelength | finite and above zero |
+
 - **Result:** Seeing FWHM in radians.
 - **Errors:** Fails with `#NUM!` when either input is not finite or is 0 or below. The hover message names the input.
-- **Example:** `=ASTROOBS.SEEING_FWHM_FRIED(0.00055,0.1)`
+- **Example:**
+
+  ```text
+  =ASTROOBS.SEEING_FWHM_FRIED(0.00055,0.1) | 0.00539
+  ```
+
 - **Method:** Returns 0.98 times wavelength divided by the Fried parameter.
 
 ### `SEEING_FWHM_POWER`
 
 - **In plain words:** Scales a measured seeing width to another wavelength.
 - **Call:** `=ASTROOBS.SEEING_FWHM_POWER(fwhm_ref,wavelength,reference_wavelength)`
-- **Inputs:** `fwhm_ref` is finite and above zero in radians. Both wavelengths are finite, above zero, and use one length unit.
+- **Inputs:**
+
+  | Name | Type | Unit | Meaning | Limits |
+  |---|---|---|---|---|
+  | `fwhm_ref` | number | radians | Reference FWHM | finite and above zero |
+  | `wavelength` | number | common length unit | Target wavelength | finite and above zero |
+  | `reference_wavelength` | number | common length unit | Reference wavelength | finite and above zero |
+
 - **Result:** Scaled seeing FWHM in radians.
 - **Errors:** Fails with `#NUM!` when an input is not finite or is 0 or below. The hover message names the input.
-- **Example:** `=ASTROOBS.SEEING_FWHM_POWER(0.000001,0.00055,0.0005)`
+- **Example:**
+
+  ```text
+  =ASTROOBS.SEEING_FWHM_POWER(0.000001,0.00055,0.0005) | 9.81212371143e-7
+  ```
+
 - **Method:** Multiplies the reference FWHM by the wavelength ratio to the power -1/5.
 
 ### `REFRACTION_FROM_APPARENT`
