@@ -35,7 +35,7 @@ package body Platescale_Tests is
       Off  : constant Result := Focal_Plane_Offset (1.5707963267948966, 1.0);
    begin
       Assert (P.Ok and then P.Value = 0.5, "plate scale is exact");
-      Assert (D.Ok and then abs (D.Value - 5.624e-6) < 1.0e-12, "Dawes limit");
+      Assert (D.Ok and then abs (D.Value - 5.623839e-6) < 1.0e-12, "Dawes limit");
       Assert (F.Ok and then abs (F.Value - 4.9e-5) < 1.0e-15, "Fried seeing");
       Assert (S.Ok and then S.Value < 1.0e-6, "seeing wavelength scaling");
       Assert (not See64.Dawes_Limit (0.0).Ok, "Dawes rejects zero aperture");
