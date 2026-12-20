@@ -21,7 +21,7 @@ The XLL cannot run in Excel web or on Mac, or in 32-bit Excel.
 
 ## Functions
 
-All 53 registered Excel names are below. Arguments appear in formula order;
+All 56 registered Excel names are below. Arguments appear in formula order;
 the last column gives the double-precision C function. The common C output and
 error-detail pointers are handled by the XLL; do not pass them in a formula.
 There are no enum-valued worksheet inputs. All scalar inputs must be finite.
@@ -84,6 +84,9 @@ Excel locale's argument separators and decimal separator.
 | `ASTROOBS.FOCAL_PLANE_ANGLE` | `offset`: Offset in the common length unit, finite, either sign.; `focal_length`: Length in the common length unit, finite and above zero. | `rm_astroobs_focal_plane_angle` |
 | `ASTROOBS.FOCAL_PLANE_OFFSET` | `angle`: Field angle in radians, finite with absolute value below pi/2.; `focal_length`: Length in the common length unit, finite and above zero. | `rm_astroobs_focal_plane_offset` |
 | `ASTROOBS.DIFFRACTION_LIMIT` | `wavelength`: Length in the common length unit, finite and above zero.; `aperture`: Length in the common length unit, finite and above zero. | `rm_astroobs_diffraction_limit` |
+| `ASTROOBS.DAWES_LIMIT` | `aperture`: Aperture diameter in millimetres, finite and above zero. | `rm_astroobs_dawes_limit` |
+| `ASTROOBS.SEEING_FWHM_FRIED` | `wavelength`: Wavelength in a common length unit, finite and above zero.; `r0`: Fried parameter in the same length unit, finite and above zero. | `rm_astroobs_seeing_fwhm_fried` |
+| `ASTROOBS.SEEING_FWHM_POWER` | `fwhm_ref`: Reference FWHM in radians, finite and above zero.; `wavelength`: Target wavelength in a common length unit, finite and above zero.; `reference_wavelength`: Reference wavelength in the same unit, finite and above zero. | `rm_astroobs_seeing_fwhm_power` |
 | `ASTROOBS.REFRACTION_FROM_APPARENT` | `apparent_zenith`: Zenith distance in radians, finite in [0, pi/2].; `index`: Refractive index, dimensionless, finite and at least 1. | `rm_astroobs_refraction_from_apparent` |
 | `ASTROOBS.REFRACTION_FROM_TRUE` | `true_zenith`: Zenith distance in radians, finite in [0, pi/2].; `index`: Refractive index, dimensionless, finite and at least 1. | `rm_astroobs_refraction_from_true` |
 | `ASTROOBS.DIFFERENTIAL_REFRACTION` | `true_zenith`: Zenith distance in radians, finite in [0, pi/2].; `index_1`: Refractive index, dimensionless, finite and at least 1.; `index_2`: Refractive index, dimensionless, finite and at least 1. | `rm_astroobs_differential_refraction` |

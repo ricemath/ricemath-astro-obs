@@ -1686,7 +1686,7 @@ module and native reference results:
 RICEMATH_ASTRO_OBS_WASM="$PWD/target/wasm/ricemath_astro_obs_wasm.wasm" RICEMATH_ASTRO_OBS_RESULTS="$PWD/target/wasm/fixture_results.tsv" node --experimental-strip-types --test excel/tests/*.test.ts
 ```
 
-The existing tests cover dispatch, errors, range shapes, all 53 registrations,
+The existing tests cover dispatch, errors, range shapes, all 56 registrations,
 metadata and manifest validation, the build layout, and f64 fixture replay with
 equal result bits. `excel/tests/docs.test.ts` runs the example, compares every
 output line with the block below, checks the source block and all function IDs,
