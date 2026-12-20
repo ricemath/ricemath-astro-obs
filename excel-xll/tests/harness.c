@@ -49,7 +49,7 @@ static int text_equal(const XLOPER12 *value, const char *text) {
     if (value == NULL || value->xltype != xltypeStr || value->val.str == NULL ||
         length != value->val.str[0]) { return 0; }
     for (uint64_t i = 0; i < length; ++i) {
-        if (value->val.str[i + 1] != (unsigned char)text[i]) { return 0; }
+        if (value->val.str[i + 1] != (XCHAR)(unsigned char)text[i]) { return 0; }
     }
     return 1;
 }
