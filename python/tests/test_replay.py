@@ -75,7 +75,7 @@ _LAYOUT = (
     ("signal_to_noise_ccd", ()),
     ("exposure_time_ccd", ()),
     ("limiting_source_rate_ccd", ()),
-    # Numbers 53 to 55: the Python binding does not build these yet (see NOT_BUILT_IN_PYTHON).
+    # Numbers 53 to 55: seeing and the Dawes limit (docs/expansion/x15-seeing-dawes-limit.md).
     ("dawes_limit", ()),
     ("seeing_fwhm_fried", ()),
     ("seeing_fwhm_power", ()),
@@ -91,14 +91,9 @@ class Function(NamedTuple):
     integers: tuple[int, ...]
 
 
-# Seeing rows the Python binding does not build yet (docs/expansion/x15-seeing-dawes-limit.md).
-# The reader skips them, as the Perl reader does; the rows stay in the stream and in the count.
-NOT_BUILT_IN_PYTHON = frozenset({"dawes_limit", "seeing_fwhm_fried", "seeing_fwhm_power"})
-
 FUNCTIONS = {
     name: Function(getattr(package, name), getattr(package, name + "_f32"), integers)
     for name, integers in _LAYOUT
-    if name not in NOT_BUILT_IN_PYTHON
 }
 
 

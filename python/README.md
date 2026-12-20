@@ -4,7 +4,7 @@
 
 This library does the sums that an observer of the night sky needs. It answers questions like these: how much of a star's light does the air take away? How long must the camera expose to get a clean picture? How big is one pixel on the sky? Amateur astronomers, students, and people who write software for telescopes use it. For example, you plan to take a picture of a faint galaxy low in the sky. You give the library the angle of the galaxy and the numbers of your camera. It tells you how much light the air takes away and how long you must expose. You can then plan the night before you go outside. Each function takes plain numbers and gives back one number or an error.
 
-`pyrmathastroobs` is the Python package of this library. It gives you 53 functions in plain Python. You need no knowledge of Rust.
+`pyrmathastroobs` is the Python package of this library. It gives you 56 functions in plain Python. You need no knowledge of Rust.
 
 ## Install
 
@@ -2142,6 +2142,66 @@ Output:
 
 - **Method:** It solves the CCD equation for the source rate with the positive root of a quadratic equation.
 
+### `dawes_limit`
+
+- **In plain words:** Tells you the smallest pair of stars a telescope can just split, from the size of its opening (Dawes' empirical rule).
+
+- **Call:** `astro.dawes_limit(aperture)` or `astro.dawes_limit_f32(aperture)`.
+- **F32 name:** `dawes_limit_f32`.
+- **Inputs:** Aperture diameter in millimetres, finite and above 0.
+- **Result:** Dawes limit in radians: 116 divided by aperture in millimetres, in arcseconds.
+- **Errors:** `InvalidInputError` for non-finite or non-positive aperture.
+- **Example:** `astro.dawes_limit(100.0)`.
+- **Method:** Dawes' empirical relation.
+
+### `dawes_limit`
+
+- **In plain words:** Tells you the smallest pair of stars a telescope can just split, from the size of its opening (Dawes' empirical rule).
+
+- **Inputs:**
+  - `aperture`: diameter of the telescope opening, in millimetres. Finite and above 0.
+
+- **Result:** The Dawes limit, the smallest angle between two stars that can just be told apart, in radians. It is 116 divided by the aperture in millimetres, in arcseconds.
+
+- **It fails when:** Fails with `InvalidInput` when `aperture` is not finite or is 0 or below.
+
+### `seeing_fwhm_fried`
+
+- **In plain words:** Tells you how wide a star looks in a long exposure through turbulent air, from the air's coherence length (Fried's form).
+
+- **Call:** `astro.seeing_fwhm_fried(wavelength, r0)` or its `_f32` form.
+- **F32 name:** `seeing_fwhm_fried_f32`.
+
+- **Inputs:**
+  - `wavelength`: of the light. Finite and above 0. Same length unit as `r0`.
+  - `r0`: the Fried coherence length of the air at the wavelength. Finite and above 0.
+
+- **Result:** The full width at half maximum of the star image, in radians. It is 0.98 times `wavelength` divided by `r0`.
+- **Errors:** `InvalidInputError` when either input is non-finite or non-positive.
+- **Example:** `astro.seeing_fwhm_fried(5e-7, 0.1)`.
+- **Method:** Fried's long-exposure seeing relation.
+
+- **It fails when:** Fails with `InvalidInput` when `wavelength` or `r0` is not finite or is 0 or below.
+
+### `seeing_fwhm_power`
+
+- **In plain words:** Tells you how a measured star width at one wavelength changes at another wavelength.
+
+- **Call:** `astro.seeing_fwhm_power(fwhm_ref, wavelength, reference_wavelength)` or its `_f32` form.
+- **F32 name:** `seeing_fwhm_power_f32`.
+
+- **Inputs:**
+  - `fwhm_ref`: star width measured at the reference wavelength, in radians. Finite and above 0.
+  - `wavelength`: the wavelength you want. Finite and above 0. Same unit as `reference_wavelength`.
+  - `reference_wavelength`: the wavelength of the measurement. Finite and above 0.
+
+- **Result:** The star width at `wavelength`, in radians. It scales as the wavelength to the power minus one fifth.
+- **Errors:** `InvalidInputError` when any input is non-finite or non-positive.
+- **Example:** `astro.seeing_fwhm_power(1e-6, 5e-7, 6e-7)`.
+- **Method:** Kolmogorov wavelength scaling.
+
+- **It fails when:** Fails with `InvalidInput` when any input is not finite or is 0 or below.
+
 ## Errors
 
 A function raises an exception when it cannot give a result. Catch the exception that you can handle:
@@ -2198,8 +2258,6 @@ The [validation report](https://github.com/ricemath/ricemath-astro-obs/blob/main
 The report gives one number for each function and each number type: the largest error. The error is the distance between the result and the reference, divided by the machine epsilon (the smallest step of the number type) and by a scale for how much the function can amplify a small input error. A value of 1 means one step of the number type. The largest value in the report is 10.460, for `st_magnitude` in f64.
 
 The report does not cover the other 14 functions.
-
-Not in this language: dawes_limit, seeing_fwhm_fried, seeing_fwhm_power
 
 ## Release notes
 

@@ -137,7 +137,7 @@ jobs:
   build:
     runs-on: ubuntu-24.04
     steps:
-      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683 # v4.2.2
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
       - name: tag check
         if: github.ref_type == 'tag'
         run: |
@@ -183,7 +183,7 @@ def self_test() -> int:
             "tag/version check missing",
         ),
         "action not pinned by sha": (
-            GOOD.replace("@11bd71901bbe5b1630ceea73d27597364c9af683 # v4.2.2", "@v4"),
+            GOOD.replace("@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1", "@v4"),
             "must be pinned by a 40-character sha",
         ),
     }

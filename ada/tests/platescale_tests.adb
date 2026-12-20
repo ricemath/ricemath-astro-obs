@@ -1,6 +1,7 @@
 with AUnit.Assertions;
 with AUnit.Test_Cases;
 with Ricemath_Astro_Obs.Platescale;
+with Ricemath_Astro_Obs.Seeing;
 
 --  Given the public API, when properties run, then inverses and errors agree.
 package body Platescale_Tests is
@@ -9,6 +10,7 @@ package body Platescale_Tests is
 
    package Plate32 is new Ricemath_Astro_Obs.Platescale (Float);
    package Plate64 is new Ricemath_Astro_Obs.Platescale (Long_Float);
+   package See64 is new Ricemath_Astro_Obs.Seeing (Long_Float);
 
    type Case_Type is new AUnit.Test_Cases.Test_Case with null record;
 
@@ -26,10 +28,17 @@ package body Platescale_Tests is
       P    : constant Result := Plate_Scale (2.0);
       A    : constant Result := Angular_Size (2.0, 1.0);
       Bad  : constant Result := Angular_Size (-1.0, -1.0);
+      D : constant See64.Result := See64.Dawes_Limit (100.0);
+      F : constant See64.Result := See64.Seeing_Fwhm_Fried (5.0e-7, 1.0e-2);
+      S : constant See64.Result := See64.Seeing_Fwhm_Power (1.0e-6, 2.0, 1.0);
       Wide : constant Result := Diffraction_Limit (1.0, 1.0);
       Off  : constant Result := Focal_Plane_Offset (1.5707963267948966, 1.0);
    begin
       Assert (P.Ok and then P.Value = 0.5, "plate scale is exact");
+      Assert (D.Ok and then abs (D.Value - 5.623839e-6) < 1.0e-12, "Dawes limit");
+      Assert (F.Ok and then abs (F.Value - 4.9e-5) < 1.0e-15, "Fried seeing");
+      Assert (S.Ok and then S.Value < 1.0e-6, "seeing wavelength scaling");
+      Assert (not See64.Dawes_Limit (0.0).Ok, "Dawes rejects zero aperture");
       Assert (A.Ok and then abs (A.Value - 1.5707963267948966) < 1.0e-15,
               "angular size of 2 at f 1");
       Assert (not Bad.Ok and then Bad.Failure.Name.all = "size",

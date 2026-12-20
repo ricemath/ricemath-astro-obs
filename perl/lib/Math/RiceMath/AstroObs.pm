@@ -125,6 +125,9 @@ my @functions = (
     [qw(focal_plane_angle rm_astroobs_focal_plane_angle offset focal_length)],
     [qw(focal_plane_offset rm_astroobs_focal_plane_offset angle focal_length)],
     [qw(diffraction_limit rm_astroobs_diffraction_limit wavelength aperture)],
+    [qw(dawes_limit rm_astroobs_dawes_limit aperture)],
+    [qw(seeing_fwhm_fried rm_astroobs_seeing_fwhm_fried wavelength r0)],
+    [qw(seeing_fwhm_power rm_astroobs_seeing_fwhm_power fwhm_ref wavelength reference_wavelength)],
     [qw(refraction_from_apparent rm_astroobs_refraction_from_apparent apparent_zenith index)],
     [qw(refraction_from_true rm_astroobs_refraction_from_true true_zenith index)],
     [qw(differential_refraction rm_astroobs_differential_refraction true_zenith index_1 index_2)],
@@ -420,6 +423,18 @@ See L</focal_plane_offset> and L</focal_plane_offset_f32>.
 =item C<diffraction_limit>, C<diffraction_limit_f32>
 
 See L</diffraction_limit> and L</diffraction_limit_f32>.
+
+=item C<dawes_limit>, C<dawes_limit_f32>
+
+See L</dawes_limit> and L</dawes_limit_f32>.
+
+=item C<seeing_fwhm_fried>, C<seeing_fwhm_fried_f32>
+
+See L</seeing_fwhm_fried> and L</seeing_fwhm_fried_f32>.
+
+=item C<seeing_fwhm_power>, C<seeing_fwhm_power_f32>
+
+See L</seeing_fwhm_power> and L</seeing_fwhm_power_f32>.
 
 =item C<refraction_from_apparent>, C<refraction_from_apparent_f32>
 
@@ -2588,6 +2603,30 @@ report is at
 L<https://github.com/ricemath/ricemath-astro-obs/blob/main/docs/validation-report.json>.
 Its measure is the error divided by machine epsilon times a scale set by the
 condition of the case. A value of 1 means about one rounding step.
+
+=head2 dawes_limit
+
+Returns the Dawes double-star resolution limit in radians for an aperture diameter in millimetres. The rule is 116 arcseconds divided by the diameter.
+
+=head2 dawes_limit_f32
+
+Single-precision twin of L</dawes_limit>.
+
+=head2 seeing_fwhm_fried
+
+Returns long-exposure seeing FWHM in radians as 0.98 times wavelength divided by the Fried parameter. Lengths use one common unit.
+
+=head2 seeing_fwhm_fried_f32
+
+Single-precision twin of L</seeing_fwhm_fried>.
+
+=head2 seeing_fwhm_power
+
+Scales a reference seeing FWHM in radians by the wavelength ratio to power -1/5. Wavelengths use one common unit.
+
+=head2 seeing_fwhm_power_f32
+
+Single-precision twin of L</seeing_fwhm_power>.
 
 =head1 SEE ALSO
 

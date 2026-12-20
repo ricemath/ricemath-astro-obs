@@ -1,0 +1,757 @@
+V "GNAT Lib v14"
+A -O1
+A -gnatA
+A -gnat2022
+A -gnatwa
+A -gnatwe
+A -gnata
+A -gnatVa
+A -gnatVF
+A -ffp-contract=off
+A -mtune=generic
+A -march=x86-64
+P SS ZX
+
+RN
+RV NO_ALLOCATORS
+RV NO_DIRECT_BOOLEAN_OPERATORS
+RV NO_DISPATCH
+RV NO_DISPATCHING_CALLS
+RV NO_EXCEPTION_HANDLERS
+RV NO_EXCEPTION_PROPAGATION
+RV NO_EXCEPTIONS
+RV NO_FLOATING_POINT
+RV NO_IO
+RV NO_IMPLICIT_CONDITIONALS
+RV NO_LOCAL_ALLOCATORS
+RV NO_NESTED_FINALIZATION
+RV NO_SECONDARY_STACK
+RV NO_STANDARD_STORAGE_POOLS
+RV NO_DEFAULT_INITIALIZATION
+RV NO_DYNAMIC_SIZED_OBJECTS
+RV NO_IMPLEMENTATION_ASPECT_SPECIFICATIONS
+RV NO_IMPLEMENTATION_PRAGMAS
+RV NO_IMPLICIT_LOOPS
+RV NO_ELABORATION_CODE
+RV NO_OBSOLESCENT_FEATURES
+
+U chapman_extinction_tests%b  chapman_extinction_tests.adb  ce496591 OO PF PK
+W ada%s			ada.ads			ada.ali
+W ada.directories%s	a-direct.adb		a-direct.ali
+Z ada.exceptions%s	a-except.adb		a-except.ali
+W ada.numerics%s	a-numeri.ads		a-numeri.ali
+Z ada.numerics.aux_float%s  a-nuaufl.ads	a-nuaufl.ali
+Z ada.numerics.aux_generic_float%s
+Z ada.numerics.aux_long_float%s  a-nalofl.ads	a-nalofl.ali
+Z ada.numerics.aux_long_long_float%s  a-nallfl.ads  a-nallfl.ali
+Z ada.numerics.aux_short_float%s  a-nashfl.ads	a-nashfl.ali
+Z ada.numerics.generic_elementary_functions%s
+W ada.strings%s		a-string.ads		a-string.ali
+Z ada.strings.text_buffers%s  a-sttebu.adb	a-sttebu.ali
+W ada.strings.unbounded%s  a-strunb.adb		a-strunb.ali
+Z ada.tags%s		a-tags.adb		a-tags.ali
+W ada.text_io%s		a-textio.adb		a-textio.ali
+W aunit%s		aunit.adb		aunit.ali
+W aunit.assertions%s	aunit-assertions.adb	aunit-assertions.ali
+W aunit.test_cases%s	aunit-test_cases.adb	aunit-test_cases.ali
+W ricemath_astro_obs%s	ricemath_astro_obs.adb	ricemath_astro_obs.ali
+W ricemath_astro_obs.chapman%s  ricemath_astro_obs-chapman.adb  ricemath_astro_obs-chapman.ali  ED
+W ricemath_astro_obs.extinction%s  ricemath_astro_obs-extinction.adb  ricemath_astro_obs-extinction.ali  ED
+Z system%s		system.ads		system.ali
+Z system.assertions%s	s-assert.adb		s-assert.ali
+Z system.exn_flt%s	s-exnflt.ads		s-exnflt.ali
+Z system.exn_lflt%s	s-exnlfl.ads		s-exnlfl.ali
+Z system.fat_flt%s	s-fatflt.ads		s-fatflt.ali
+Z system.fat_lflt%s	s-fatlfl.ads		s-fatlfl.ali
+Z system.img_int%s	s-imgint.ads		s-imgint.ali
+Z system.img_lflt%s	s-imglfl.ads		s-imglfl.ali
+Z system.secondary_stack%s  s-secsta.adb	s-secsta.ali
+Z system.soft_links%s	s-soflin.adb		s-soflin.ali
+Z system.standard_library%s  s-stalib.adb	s-stalib.ali
+Z system.storage_elements%s  s-stoele.ads	s-stoele.ali
+Z system.storage_pools%s  s-stopoo.adb		s-stopoo.ali
+Z system.storage_pools.subpools%s  s-stposu.adb	s-stposu.ali
+Z system.val_lflt%s	s-vallfl.ads		s-vallfl.ali
+
+U chapman_extinction_tests%s  chapman_extinction_tests.ads  6764569d EE NE OO PK
+Z ada.strings.text_buffers%s  a-sttebu.adb	a-sttebu.ali
+W aunit%s		aunit.adb		aunit.ali
+W aunit.test_suites%s	aunit-test_suites.adb	aunit-test_suites.ali
+
+D ada.ads		20250523110204 76789da1 ada%s
+D a-assert.ads		20250523110204 ba465f5c ada.assertions%s
+D a-calend.ads		20261209135821 478f26d5 ada.calendar%s
+D a-charac.ads		20250523110204 2d3ec45b ada.characters%s
+D a-chlat1.ads		20250523110204 e0d72e76 ada.characters.latin_1%s
+D a-direct.ads		20250523110204 467e87a1 ada.directories%s
+D a-except.ads		20250523110204 e7970cd9 ada.exceptions%s
+D a-finali.ads		20250523110204 bf4f806b ada.finalization%s
+D a-inteio.ads		20250523110204 f64b89a4 ada.integer_text_io%s
+D a-ioexce.ads		20250523110204 40018c65 ada.io_exceptions%s
+D a-numeri.ads		20250523110204 84bea7a3 ada.numerics%s
+D a-nuaufl.ads		20250523110204 d3e63031 ada.numerics.aux_float%s
+D a-nagefl.ads		20250523110204 53f456a7 ada.numerics.aux_generic_float%s
+D a-naliop.ads		20250523110204 6b421e5f ada.numerics.aux_linker_options%s
+D a-nalofl.ads		20250523110204 d6c95180 ada.numerics.aux_long_float%s
+D a-nallfl.ads		20250523110204 6ccf65a3 ada.numerics.aux_long_long_float%s
+D a-nashfl.ads		20250523110204 b54ed4fb ada.numerics.aux_short_float%s
+D a-ngelfu.ads		20250523110204 5506716e ada.numerics.generic_elementary_functions%s
+D a-ngelfu.adb		20250523110204 2940142d ada.numerics.generic_elementary_functions%b
+D a-stream.ads		20250523110204 119b8fb3 ada.streams%s
+D a-string.ads		20250523110204 90ac6797 ada.strings%s
+D a-strmap.ads		20250523110204 1f91ebb6 ada.strings.maps%s
+D a-sttebu.ads		20250523110204 f1ad67a2 ada.strings.text_buffers%s
+D a-strunb.ads		20250523110204 98c60381 ada.strings.unbounded%s
+D a-stuten.ads		20250523110204 c6ced0ae ada.strings.utf_encoding%s
+D a-tags.ads		20250523110204 9eaa38c6 ada.tags%s
+D a-textio.ads		20250523110204 34ef47de ada.text_io%s
+D a-tiinio.ads		20250523110204 76699c8f ada.text_io.integer_io%s
+D a-unccon.ads		20250523110204 0e9b276f ada.unchecked_conversion%s
+D ada_containers.ads	20240312145141 11329e00 ada_containers%s
+D ada_containers-aunit_lists.ads  20240312145141 d9ebc89a ada_containers.aunit_lists%s
+D aunit.ads		20240312145141 76cdf7c6 aunit%s
+D aunit-assertions.ads	20240312145141 b7f9ecd6 aunit.assertions%s
+D aunit-io.ads		20240312145141 fb5ed18b aunit.io%s
+D aunit-options.ads	20240312145141 6e5a02a6 aunit.options%s
+D aunit-simple_test_cases.ads  20240312145141 4111c32f aunit.simple_test_cases%s
+D aunit-test_cases.ads	20240312145141 3fb77584 aunit.test_cases%s
+D aunit-test_filters.ads  20240312145141 f10b2127 aunit.test_filters%s
+D aunit-test_results.ads  20240312145141 b44de7dc aunit.test_results%s
+D aunit-test_suites.ads	20240312145141 6821dc24 aunit.test_suites%s
+D aunit-tests.ads	20240312145141 1da11d49 aunit.tests%s
+D aunit-time_measure.ads  20240312145141 d9c247b0 aunit.time_measure%s
+D chapman_extinction_tests.ads  20261220165032 0f458ab9 chapman_extinction_tests%s
+D chapman_extinction_tests.adb  20261220165032 a81cb277 chapman_extinction_tests%b
+D gnat.ads		20250523110204 b5988c27 gnat%s
+D g-souinf.ads		20250523110204 470146ee gnat.source_info%s
+D interfac.ads		20250523110204 9111f9c1 interfaces%s
+D i-cstrea.ads		20250523110204 ffd01b9d interfaces.c_streams%s
+D ricemath_astro_obs.ads  20261220165032 1245d75c ricemath_astro_obs%s
+D ricemath_astro_obs.adb  20261220165032 4ffbafb6 ricemath_astro_obs%b
+D ricemath_astro_obs-chapman.ads  20261220165032 5f250bfe ricemath_astro_obs.chapman%s
+D ricemath_astro_obs-chapman.adb  20261220165032 ee2f54dd ricemath_astro_obs.chapman%b
+D ricemath_astro_obs-extinction.ads  20261220165032 542c0c0d ricemath_astro_obs.extinction%s
+D ricemath_astro_obs-extinction.adb  20261220165032 4c5cd4c3 ricemath_astro_obs.extinction%b
+D system.ads		20250523110204 14286b0f system%s
+D s-assert.ads		20250523110204 9c4520c7 system.assertions%s
+D s-atocou.ads		20250523110204 dc18efc3 system.atomic_counters%s
+D s-crtl.ads		20250523110204 beb39b9e system.crtl%s
+D s-exctab.ads		20250523110204 91bef6ef system.exception_table%s
+D s-exnflt.ads		20250523110204 84371ff2 system.exn_flt%s
+D s-exnlfl.ads		20250523110204 3a76fe2b system.exn_lflt%s
+D s-exponr.ads		20250523110204 2127300b system.exponr%s
+D s-fatflt.ads		20250523110204 11beb392 system.fat_flt%s
+D s-fatgen.ads		20250523110204 d28c6cfe system.fat_gen%s
+D s-fatlfl.ads		20250523110204 378cba9f system.fat_lflt%s
+D s-ficobl.ads		20250523110204 dc5161d4 system.file_control_block%s
+D s-finmas.ads		20250523110204 28987ac5 system.finalization_masters%s
+D s-finroo.ads		20250523110204 4ff27390 system.finalization_root%s
+D s-imagei.ads		20250523110204 5e131ce0 system.image_i%s
+D s-imager.ads		20250523110204 45c7157d system.image_r%s
+D s-imageu.ads		20250523110204 b0b50650 system.image_u%s
+D s-imgint.ads		20250523110204 67e4edfb system.img_int%s
+D s-imglfl.ads		20250523110204 941be202 system.img_lflt%s
+D s-imgllu.ads		20250523110204 55ba53d8 system.img_llu%s
+D s-memory.ads		20250523110204 18949c1a system.memory%s
+D s-parame.ads		20261209135821 a1aeab5c system.parameters%s
+D s-pooglo.ads		20250523110204 91708d21 system.pool_global%s
+D s-powlfl.ads		20250523110204 ac0852c8 system.powten_lflt%s
+D s-putima.ads		20250523110204 17291fe4 system.put_images%s
+D s-retsta.ads		20250523110204 0f6b06cb system.return_stack%s
+D s-secsta.ads		20250523110204 578279f5 system.secondary_stack%s
+D s-soflin.ads		20250523110204 df77073e system.soft_links%s
+D s-stache.ads		20250523110204 0b81c1fe system.stack_checking%s
+D s-stalib.ads		20250523110204 1c9580f6 system.standard_library%s
+D s-stalib.adb		20250523110204 eb464a47 system.standard_library%b
+D s-stoele.ads		20250523110204 ccded4e8 system.storage_elements%s
+D s-stopoo.ads		20250523110204 e9fa2dd8 system.storage_pools%s
+D s-stposu.ads		20250523110204 e251976f system.storage_pools.subpools%s
+D s-stratt.ads		20250523110204 a1861007 system.stream_attributes%s
+D s-traent.ads		20250523110204 c81cbf8c system.traceback_entries%s
+D s-unstyp.ads		20250523110204 fa2a7f59 system.unsigned_types%s
+D s-vallfl.ads		20250523110204 944236a7 system.val_lflt%s
+D s-valrea.ads		20250523110204 f0598c00 system.val_real%s
+D s-valspe.ads		20250523110204 b0fcd073 system.val_spec%s
+D s-vaispe.ads		20250523110204 8280550e system.value_i_spec%s
+D s-vauspe.ads		20250523110204 89269ba5 system.value_u_spec%s
+D s-vs_int.ads		20250523110204 06b6b724 system.vs_int%s
+D s-vs_llu.ads		20250523110204 8f3536c5 system.vs_llu%s
+D s-vs_uns.ads		20250523110204 e7f47a27 system.vs_uns%s
+D s-wchcon.ads		20250523110204 d9032363 system.wch_con%s
+G a e
+G c b b b [b chapman_extinction_tests 9 1 none]
+G c Z s b [suite chapman_extinction_tests 4 13 none]
+G c Z b b [airmass_exponential chapman_extinction_tests__chap32 26 13 14_4]
+G c Z b b [resultIP chapman_extinction_tests__chap32 15 9 14_4]
+G c Z b b [sqrt chapman_extinction_tests__chap32__fns 53 13 8_4_14_4]
+G c Z b b [log chapman_extinction_tests__chap32__fns 76 13 8_4_14_4]
+G c Z b b [log chapman_extinction_tests__chap32__fns 80 13 8_4_14_4]
+G c Z b b [exp chapman_extinction_tests__chap32__fns 84 13 8_4_14_4]
+G c Z b b [Oexpon chapman_extinction_tests__chap32__fns 87 13 8_4_14_4]
+G c Z b b [sin chapman_extinction_tests__chap32__fns 95 13 8_4_14_4]
+G c Z b b [sin chapman_extinction_tests__chap32__fns 100 13 8_4_14_4]
+G c Z b b [cos chapman_extinction_tests__chap32__fns 105 13 8_4_14_4]
+G c Z b b [cos chapman_extinction_tests__chap32__fns 110 13 8_4_14_4]
+G c Z b b [tan chapman_extinction_tests__chap32__fns 115 13 8_4_14_4]
+G c Z b b [tan chapman_extinction_tests__chap32__fns 118 13 8_4_14_4]
+G c Z b b [cot chapman_extinction_tests__chap32__fns 123 13 8_4_14_4]
+G c Z b b [cot chapman_extinction_tests__chap32__fns 126 13 8_4_14_4]
+G c Z b b [arcsin chapman_extinction_tests__chap32__fns 132 13 8_4_14_4]
+G c Z b b [arcsin chapman_extinction_tests__chap32__fns 136 13 8_4_14_4]
+G c Z b b [arccos chapman_extinction_tests__chap32__fns 140 13 8_4_14_4]
+G c Z b b [arccos chapman_extinction_tests__chap32__fns 144 13 8_4_14_4]
+G c Z b b [arctan chapman_extinction_tests__chap32__fns 148 13 8_4_14_4]
+G c Z b b [arctan chapman_extinction_tests__chap32__fns 155 13 8_4_14_4]
+G c Z b b [arccot chapman_extinction_tests__chap32__fns 163 13 8_4_14_4]
+G c Z b b [arccot chapman_extinction_tests__chap32__fns 170 13 8_4_14_4]
+G c Z b b [sinh chapman_extinction_tests__chap32__fns 178 13 8_4_14_4]
+G c Z b b [cosh chapman_extinction_tests__chap32__fns 181 13 8_4_14_4]
+G c Z b b [tanh chapman_extinction_tests__chap32__fns 185 13 8_4_14_4]
+G c Z b b [coth chapman_extinction_tests__chap32__fns 189 13 8_4_14_4]
+G c Z b b [arcsinh chapman_extinction_tests__chap32__fns 193 13 8_4_14_4]
+G c Z b b [arccosh chapman_extinction_tests__chap32__fns 196 13 8_4_14_4]
+G c Z b b [arctanh chapman_extinction_tests__chap32__fns 201 13 8_4_14_4]
+G c Z b b [arccoth chapman_extinction_tests__chap32__fns 205 13 8_4_14_4]
+G c Z b b [sin chapman_extinction_tests__chap32__fns__aux 54 13 45_4_8_4_14_4]
+G c Z b b [cos chapman_extinction_tests__chap32__fns__aux 63 13 45_4_8_4_14_4]
+G c Z b b [tan chapman_extinction_tests__chap32__fns__aux 72 13 45_4_8_4_14_4]
+G c Z b b [exp chapman_extinction_tests__chap32__fns__aux 81 13 45_4_8_4_14_4]
+G c Z b b [sqrt chapman_extinction_tests__chap32__fns__aux 90 13 45_4_8_4_14_4]
+G c Z b b [log chapman_extinction_tests__chap32__fns__aux 99 13 45_4_8_4_14_4]
+G c Z b b [acos chapman_extinction_tests__chap32__fns__aux 108 13 45_4_8_4_14_4]
+G c Z b b [asin chapman_extinction_tests__chap32__fns__aux 117 13 45_4_8_4_14_4]
+G c Z b b [atan chapman_extinction_tests__chap32__fns__aux 126 13 45_4_8_4_14_4]
+G c Z b b [sinh chapman_extinction_tests__chap32__fns__aux 135 13 45_4_8_4_14_4]
+G c Z b b [cosh chapman_extinction_tests__chap32__fns__aux 144 13 45_4_8_4_14_4]
+G c Z b b [tanh chapman_extinction_tests__chap32__fns__aux 153 13 45_4_8_4_14_4]
+G c Z b b [pow chapman_extinction_tests__chap32__fns__aux 162 13 45_4_8_4_14_4]
+G c Z b b [exp_strict chapman_extinction_tests__chap32__fns 65 13 8_4_14_4]
+G c Z b b [local_atan chapman_extinction_tests__chap32__fns 69 13 8_4_14_4]
+G c Z b b [is_finite chapman_extinction_tests__chap32 35 13 14_4]
+G c Z b b [fail chapman_extinction_tests__chap32 38 13 14_4]
+G c Z b b [rayIP chapman_extinction_tests__chap32 29 9 14_4]
+G c Z b b [value_of chapman_extinction_tests__chap32 41 13 14_4]
+G c Z b b [hypot chapman_extinction_tests__chap32 50 13 14_4]
+G c Z b b [tail_ratio chapman_extinction_tests__chap32 65 13 14_4]
+G c Z b b [height chapman_extinction_tests__chap32 75 13 14_4]
+G c Z b b [integrand chapman_extinction_tests__chap32 82 13 14_4]
+G c Z b b [extend_side chapman_extinction_tests__chap32 100 13 14_4]
+G c Z b b [both_sides chapman_extinction_tests__chap32 118 13 14_4]
+G c Z b b [quadrature chapman_extinction_tests__chap32 127 13 14_4]
+G c Z b b [airmass_exponential chapman_extinction_tests__chap64 26 13 15_4]
+G c Z b b [resultIP chapman_extinction_tests__chap64 15 9 15_4]
+G c Z b b [sqrt chapman_extinction_tests__chap64__fns 53 13 8_4_15_4]
+G c Z b b [log chapman_extinction_tests__chap64__fns 76 13 8_4_15_4]
+G c Z b b [log chapman_extinction_tests__chap64__fns 80 13 8_4_15_4]
+G c Z b b [exp chapman_extinction_tests__chap64__fns 84 13 8_4_15_4]
+G c Z b b [Oexpon chapman_extinction_tests__chap64__fns 87 13 8_4_15_4]
+G c Z b b [sin chapman_extinction_tests__chap64__fns 95 13 8_4_15_4]
+G c Z b b [sin chapman_extinction_tests__chap64__fns 100 13 8_4_15_4]
+G c Z b b [cos chapman_extinction_tests__chap64__fns 105 13 8_4_15_4]
+G c Z b b [cos chapman_extinction_tests__chap64__fns 110 13 8_4_15_4]
+G c Z b b [tan chapman_extinction_tests__chap64__fns 115 13 8_4_15_4]
+G c Z b b [tan chapman_extinction_tests__chap64__fns 118 13 8_4_15_4]
+G c Z b b [cot chapman_extinction_tests__chap64__fns 123 13 8_4_15_4]
+G c Z b b [cot chapman_extinction_tests__chap64__fns 126 13 8_4_15_4]
+G c Z b b [arcsin chapman_extinction_tests__chap64__fns 132 13 8_4_15_4]
+G c Z b b [arcsin chapman_extinction_tests__chap64__fns 136 13 8_4_15_4]
+G c Z b b [arccos chapman_extinction_tests__chap64__fns 140 13 8_4_15_4]
+G c Z b b [arccos chapman_extinction_tests__chap64__fns 144 13 8_4_15_4]
+G c Z b b [arctan chapman_extinction_tests__chap64__fns 148 13 8_4_15_4]
+G c Z b b [arctan chapman_extinction_tests__chap64__fns 155 13 8_4_15_4]
+G c Z b b [arccot chapman_extinction_tests__chap64__fns 163 13 8_4_15_4]
+G c Z b b [arccot chapman_extinction_tests__chap64__fns 170 13 8_4_15_4]
+G c Z b b [sinh chapman_extinction_tests__chap64__fns 178 13 8_4_15_4]
+G c Z b b [cosh chapman_extinction_tests__chap64__fns 181 13 8_4_15_4]
+G c Z b b [tanh chapman_extinction_tests__chap64__fns 185 13 8_4_15_4]
+G c Z b b [coth chapman_extinction_tests__chap64__fns 189 13 8_4_15_4]
+G c Z b b [arcsinh chapman_extinction_tests__chap64__fns 193 13 8_4_15_4]
+G c Z b b [arccosh chapman_extinction_tests__chap64__fns 196 13 8_4_15_4]
+G c Z b b [arctanh chapman_extinction_tests__chap64__fns 201 13 8_4_15_4]
+G c Z b b [arccoth chapman_extinction_tests__chap64__fns 205 13 8_4_15_4]
+G c Z b b [sin chapman_extinction_tests__chap64__fns__aux 54 13 45_4_8_4_15_4]
+G c Z b b [cos chapman_extinction_tests__chap64__fns__aux 63 13 45_4_8_4_15_4]
+G c Z b b [tan chapman_extinction_tests__chap64__fns__aux 72 13 45_4_8_4_15_4]
+G c Z b b [exp chapman_extinction_tests__chap64__fns__aux 81 13 45_4_8_4_15_4]
+G c Z b b [sqrt chapman_extinction_tests__chap64__fns__aux 90 13 45_4_8_4_15_4]
+G c Z b b [log chapman_extinction_tests__chap64__fns__aux 99 13 45_4_8_4_15_4]
+G c Z b b [acos chapman_extinction_tests__chap64__fns__aux 108 13 45_4_8_4_15_4]
+G c Z b b [asin chapman_extinction_tests__chap64__fns__aux 117 13 45_4_8_4_15_4]
+G c Z b b [atan chapman_extinction_tests__chap64__fns__aux 126 13 45_4_8_4_15_4]
+G c Z b b [sinh chapman_extinction_tests__chap64__fns__aux 135 13 45_4_8_4_15_4]
+G c Z b b [cosh chapman_extinction_tests__chap64__fns__aux 144 13 45_4_8_4_15_4]
+G c Z b b [tanh chapman_extinction_tests__chap64__fns__aux 153 13 45_4_8_4_15_4]
+G c Z b b [pow chapman_extinction_tests__chap64__fns__aux 162 13 45_4_8_4_15_4]
+G c Z b b [exp_strict chapman_extinction_tests__chap64__fns 65 13 8_4_15_4]
+G c Z b b [local_atan chapman_extinction_tests__chap64__fns 69 13 8_4_15_4]
+G c Z b b [is_finite chapman_extinction_tests__chap64 35 13 15_4]
+G c Z b b [fail chapman_extinction_tests__chap64 38 13 15_4]
+G c Z b b [rayIP chapman_extinction_tests__chap64 29 9 15_4]
+G c Z b b [value_of chapman_extinction_tests__chap64 41 13 15_4]
+G c Z b b [hypot chapman_extinction_tests__chap64 50 13 15_4]
+G c Z b b [tail_ratio chapman_extinction_tests__chap64 65 13 15_4]
+G c Z b b [height chapman_extinction_tests__chap64 75 13 15_4]
+G c Z b b [integrand chapman_extinction_tests__chap64 82 13 15_4]
+G c Z b b [extend_side chapman_extinction_tests__chap64 100 13 15_4]
+G c Z b b [both_sides chapman_extinction_tests__chap64 118 13 15_4]
+G c Z b b [quadrature chapman_extinction_tests__chap64 127 13 15_4]
+G c Z b b [line_fitIP chapman_extinction_tests__ext32__fits 42 12 8_4_16_4]
+G c Z b b [observed_magnitude chapman_extinction_tests__ext32 34 13 16_4]
+G c Z b b [extra_atmospheric_magnitude chapman_extinction_tests__ext32 41 13 16_4]
+G c Z b b [transmission chapman_extinction_tests__ext32 45 13 16_4]
+G c Z b b [extinction_from_optical_depth chapman_extinction_tests__ext32 50 13 16_4]
+G c Z b b [optical_depth_from_extinction chapman_extinction_tests__ext32 54 13 16_4]
+G c Z b b [langley_fit chapman_extinction_tests__ext32 58 13 16_4]
+G c Z b b [optical_depth_power_law chapman_extinction_tests__ext32 65 13 16_4]
+G c Z b b [angstrom_exponent chapman_extinction_tests__ext32 71 13 16_4]
+G c Z b b [rayleigh_optical_depth chapman_extinction_tests__ext32 77 13 16_4]
+G c Z b b [real_arrayIP chapman_extinction_tests__ext32 10 9 16_4]
+G c Z b b [resultIP chapman_extinction_tests__ext32 12 9 16_4]
+G c Z b b [fit_resultIP chapman_extinction_tests__ext32 23 9 16_4]
+G c Z b b [sqrt chapman_extinction_tests__ext32__fns 53 13 8_4_16_4]
+G c Z b b [log chapman_extinction_tests__ext32__fns 76 13 8_4_16_4]
+G c Z b b [log chapman_extinction_tests__ext32__fns 80 13 8_4_16_4]
+G c Z b b [exp chapman_extinction_tests__ext32__fns 84 13 8_4_16_4]
+G c Z b b [Oexpon chapman_extinction_tests__ext32__fns 87 13 8_4_16_4]
+G c Z b b [sin chapman_extinction_tests__ext32__fns 95 13 8_4_16_4]
+G c Z b b [sin chapman_extinction_tests__ext32__fns 100 13 8_4_16_4]
+G c Z b b [cos chapman_extinction_tests__ext32__fns 105 13 8_4_16_4]
+G c Z b b [cos chapman_extinction_tests__ext32__fns 110 13 8_4_16_4]
+G c Z b b [tan chapman_extinction_tests__ext32__fns 115 13 8_4_16_4]
+G c Z b b [tan chapman_extinction_tests__ext32__fns 118 13 8_4_16_4]
+G c Z b b [cot chapman_extinction_tests__ext32__fns 123 13 8_4_16_4]
+G c Z b b [cot chapman_extinction_tests__ext32__fns 126 13 8_4_16_4]
+G c Z b b [arcsin chapman_extinction_tests__ext32__fns 132 13 8_4_16_4]
+G c Z b b [arcsin chapman_extinction_tests__ext32__fns 136 13 8_4_16_4]
+G c Z b b [arccos chapman_extinction_tests__ext32__fns 140 13 8_4_16_4]
+G c Z b b [arccos chapman_extinction_tests__ext32__fns 144 13 8_4_16_4]
+G c Z b b [arctan chapman_extinction_tests__ext32__fns 148 13 8_4_16_4]
+G c Z b b [arctan chapman_extinction_tests__ext32__fns 155 13 8_4_16_4]
+G c Z b b [arccot chapman_extinction_tests__ext32__fns 163 13 8_4_16_4]
+G c Z b b [arccot chapman_extinction_tests__ext32__fns 170 13 8_4_16_4]
+G c Z b b [sinh chapman_extinction_tests__ext32__fns 178 13 8_4_16_4]
+G c Z b b [cosh chapman_extinction_tests__ext32__fns 181 13 8_4_16_4]
+G c Z b b [tanh chapman_extinction_tests__ext32__fns 185 13 8_4_16_4]
+G c Z b b [coth chapman_extinction_tests__ext32__fns 189 13 8_4_16_4]
+G c Z b b [arcsinh chapman_extinction_tests__ext32__fns 193 13 8_4_16_4]
+G c Z b b [arccosh chapman_extinction_tests__ext32__fns 196 13 8_4_16_4]
+G c Z b b [arctanh chapman_extinction_tests__ext32__fns 201 13 8_4_16_4]
+G c Z b b [arccoth chapman_extinction_tests__ext32__fns 205 13 8_4_16_4]
+G c Z b b [sin chapman_extinction_tests__ext32__fns__aux 54 13 45_4_8_4_16_4]
+G c Z b b [cos chapman_extinction_tests__ext32__fns__aux 63 13 45_4_8_4_16_4]
+G c Z b b [tan chapman_extinction_tests__ext32__fns__aux 72 13 45_4_8_4_16_4]
+G c Z b b [exp chapman_extinction_tests__ext32__fns__aux 81 13 45_4_8_4_16_4]
+G c Z b b [sqrt chapman_extinction_tests__ext32__fns__aux 90 13 45_4_8_4_16_4]
+G c Z b b [log chapman_extinction_tests__ext32__fns__aux 99 13 45_4_8_4_16_4]
+G c Z b b [acos chapman_extinction_tests__ext32__fns__aux 108 13 45_4_8_4_16_4]
+G c Z b b [asin chapman_extinction_tests__ext32__fns__aux 117 13 45_4_8_4_16_4]
+G c Z b b [atan chapman_extinction_tests__ext32__fns__aux 126 13 45_4_8_4_16_4]
+G c Z b b [sinh chapman_extinction_tests__ext32__fns__aux 135 13 45_4_8_4_16_4]
+G c Z b b [cosh chapman_extinction_tests__ext32__fns__aux 144 13 45_4_8_4_16_4]
+G c Z b b [tanh chapman_extinction_tests__ext32__fns__aux 153 13 45_4_8_4_16_4]
+G c Z b b [pow chapman_extinction_tests__ext32__fns__aux 162 13 45_4_8_4_16_4]
+G c Z b b [exp_strict chapman_extinction_tests__ext32__fns 65 13 8_4_16_4]
+G c Z b b [local_atan chapman_extinction_tests__ext32__fns 69 13 8_4_16_4]
+G c Z b b [is_finite chapman_extinction_tests__ext32 44 13 16_4]
+G c Z b b [bad chapman_extinction_tests__ext32 47 13 16_4]
+G c Z b b [value_of chapman_extinction_tests__ext32 50 13 16_4]
+G c Z b b [not_ok_finite chapman_extinction_tests__ext32 59 13 16_4]
+G c Z b b [not_ok_positive chapman_extinction_tests__ext32 62 13 16_4]
+G c Z b b [not_ok_closed chapman_extinction_tests__ext32 65 13 16_4]
+G c Z b b [magnitude_result chapman_extinction_tests__ext32 68 13 16_4]
+G c Z b b [line_fitIP chapman_extinction_tests__ext64__fits 42 12 8_4_17_4]
+G c Z b b [observed_magnitude chapman_extinction_tests__ext64 34 13 17_4]
+G c Z b b [extra_atmospheric_magnitude chapman_extinction_tests__ext64 41 13 17_4]
+G c Z b b [transmission chapman_extinction_tests__ext64 45 13 17_4]
+G c Z b b [extinction_from_optical_depth chapman_extinction_tests__ext64 50 13 17_4]
+G c Z b b [optical_depth_from_extinction chapman_extinction_tests__ext64 54 13 17_4]
+G c Z b b [langley_fit chapman_extinction_tests__ext64 58 13 17_4]
+G c Z b b [optical_depth_power_law chapman_extinction_tests__ext64 65 13 17_4]
+G c Z b b [angstrom_exponent chapman_extinction_tests__ext64 71 13 17_4]
+G c Z b b [rayleigh_optical_depth chapman_extinction_tests__ext64 77 13 17_4]
+G c Z b b [real_arrayIP chapman_extinction_tests__ext64 10 9 17_4]
+G c Z b b [resultIP chapman_extinction_tests__ext64 12 9 17_4]
+G c Z b b [fit_resultIP chapman_extinction_tests__ext64 23 9 17_4]
+G c Z b b [sqrt chapman_extinction_tests__ext64__fns 53 13 8_4_17_4]
+G c Z b b [log chapman_extinction_tests__ext64__fns 76 13 8_4_17_4]
+G c Z b b [log chapman_extinction_tests__ext64__fns 80 13 8_4_17_4]
+G c Z b b [exp chapman_extinction_tests__ext64__fns 84 13 8_4_17_4]
+G c Z b b [Oexpon chapman_extinction_tests__ext64__fns 87 13 8_4_17_4]
+G c Z b b [sin chapman_extinction_tests__ext64__fns 95 13 8_4_17_4]
+G c Z b b [sin chapman_extinction_tests__ext64__fns 100 13 8_4_17_4]
+G c Z b b [cos chapman_extinction_tests__ext64__fns 105 13 8_4_17_4]
+G c Z b b [cos chapman_extinction_tests__ext64__fns 110 13 8_4_17_4]
+G c Z b b [tan chapman_extinction_tests__ext64__fns 115 13 8_4_17_4]
+G c Z b b [tan chapman_extinction_tests__ext64__fns 118 13 8_4_17_4]
+G c Z b b [cot chapman_extinction_tests__ext64__fns 123 13 8_4_17_4]
+G c Z b b [cot chapman_extinction_tests__ext64__fns 126 13 8_4_17_4]
+G c Z b b [arcsin chapman_extinction_tests__ext64__fns 132 13 8_4_17_4]
+G c Z b b [arcsin chapman_extinction_tests__ext64__fns 136 13 8_4_17_4]
+G c Z b b [arccos chapman_extinction_tests__ext64__fns 140 13 8_4_17_4]
+G c Z b b [arccos chapman_extinction_tests__ext64__fns 144 13 8_4_17_4]
+G c Z b b [arctan chapman_extinction_tests__ext64__fns 148 13 8_4_17_4]
+G c Z b b [arctan chapman_extinction_tests__ext64__fns 155 13 8_4_17_4]
+G c Z b b [arccot chapman_extinction_tests__ext64__fns 163 13 8_4_17_4]
+G c Z b b [arccot chapman_extinction_tests__ext64__fns 170 13 8_4_17_4]
+G c Z b b [sinh chapman_extinction_tests__ext64__fns 178 13 8_4_17_4]
+G c Z b b [cosh chapman_extinction_tests__ext64__fns 181 13 8_4_17_4]
+G c Z b b [tanh chapman_extinction_tests__ext64__fns 185 13 8_4_17_4]
+G c Z b b [coth chapman_extinction_tests__ext64__fns 189 13 8_4_17_4]
+G c Z b b [arcsinh chapman_extinction_tests__ext64__fns 193 13 8_4_17_4]
+G c Z b b [arccosh chapman_extinction_tests__ext64__fns 196 13 8_4_17_4]
+G c Z b b [arctanh chapman_extinction_tests__ext64__fns 201 13 8_4_17_4]
+G c Z b b [arccoth chapman_extinction_tests__ext64__fns 205 13 8_4_17_4]
+G c Z b b [sin chapman_extinction_tests__ext64__fns__aux 54 13 45_4_8_4_17_4]
+G c Z b b [cos chapman_extinction_tests__ext64__fns__aux 63 13 45_4_8_4_17_4]
+G c Z b b [tan chapman_extinction_tests__ext64__fns__aux 72 13 45_4_8_4_17_4]
+G c Z b b [exp chapman_extinction_tests__ext64__fns__aux 81 13 45_4_8_4_17_4]
+G c Z b b [sqrt chapman_extinction_tests__ext64__fns__aux 90 13 45_4_8_4_17_4]
+G c Z b b [log chapman_extinction_tests__ext64__fns__aux 99 13 45_4_8_4_17_4]
+G c Z b b [acos chapman_extinction_tests__ext64__fns__aux 108 13 45_4_8_4_17_4]
+G c Z b b [asin chapman_extinction_tests__ext64__fns__aux 117 13 45_4_8_4_17_4]
+G c Z b b [atan chapman_extinction_tests__ext64__fns__aux 126 13 45_4_8_4_17_4]
+G c Z b b [sinh chapman_extinction_tests__ext64__fns__aux 135 13 45_4_8_4_17_4]
+G c Z b b [cosh chapman_extinction_tests__ext64__fns__aux 144 13 45_4_8_4_17_4]
+G c Z b b [tanh chapman_extinction_tests__ext64__fns__aux 153 13 45_4_8_4_17_4]
+G c Z b b [pow chapman_extinction_tests__ext64__fns__aux 162 13 45_4_8_4_17_4]
+G c Z b b [exp_strict chapman_extinction_tests__ext64__fns 65 13 8_4_17_4]
+G c Z b b [local_atan chapman_extinction_tests__ext64__fns 69 13 8_4_17_4]
+G c Z b b [is_finite chapman_extinction_tests__ext64 44 13 17_4]
+G c Z b b [bad chapman_extinction_tests__ext64 47 13 17_4]
+G c Z b b [value_of chapman_extinction_tests__ext64 50 13 17_4]
+G c Z b b [not_ok_finite chapman_extinction_tests__ext64 59 13 17_4]
+G c Z b b [not_ok_positive chapman_extinction_tests__ext64 62 13 17_4]
+G c Z b b [not_ok_closed chapman_extinction_tests__ext64 65 13 17_4]
+G c Z b b [magnitude_result chapman_extinction_tests__ext64 68 13 17_4]
+G c Z b b [name chapman_extinction_tests 21 24 none]
+G c Z b b [register_tests chapman_extinction_tests 22 25 none]
+G c Z b b [case_typeDF chapman_extinction_tests 19 9 none]
+G c Z b b [case_typeIP chapman_extinction_tests 19 9 none]
+G c Z b b [TcellsBIP chapman_extinction_tests 25 4 none]
+G c Z b b [TcellsBDI chapman_extinction_tests 25 4 none]
+G c Z b b [TcellsBDA chapman_extinction_tests 25 4 none]
+G c Z b b [TcellsBDF chapman_extinction_tests 25 4 none]
+G c Z b b [split chapman_extinction_tests 27 14 none]
+G c Z b b [to_long chapman_extinction_tests 43 13 none]
+G c Z b b [outcomeIP chapman_extinction_tests 50 9 none]
+G c Z b b [fixture chapman_extinction_tests 187 13 none]
+G c Z b b [replay_32R chapman_extinction_tests__replay_32GP6700 192 13 none]
+G c Z b b [replay_32 chapman_extinction_tests 192 13 none]
+G c Z b b [replay_64R chapman_extinction_tests__replay_64GP6760 193 13 none]
+G c Z b b [replay_64 chapman_extinction_tests 193 13 none]
+G c Z b b [test_replay chapman_extinction_tests 195 14 none]
+G c Z b b [test_chapman chapman_extinction_tests 209 14 none]
+G c Z b b [near chapman_extinction_tests 233 13 none]
+G c Z b b [test_extinction chapman_extinction_tests 237 14 none]
+G c Z b b [test_langley chapman_extinction_tests 261 14 none]
+G r i none [b chapman_extinction_tests 9 1 none] [line_fits ricemath_astro_obs 41 12 none]
+G r i none [b chapman_extinction_tests 9 1 none] [chapman ricemath_astro_obs 13 28 none]
+G r i none [b chapman_extinction_tests 9 1 none] [extinction ricemath_astro_obs 6 28 none]
+G r s test_suite [suite chapman_extinction_tests 4 13 none] [test_suiteIP aunit__test_suites 82 9 none]
+G r s test_case [suite chapman_extinction_tests 4 13 none] [test_caseIP aunit__test_cases 116 9 none]
+G r c none [suite chapman_extinction_tests 4 13 none] [add_test aunit__test_suites 48 14 none]
+G r c none [airmass_exponential chapman_extinction_tests__chap32 26 13 14_4] [invalid ricemath_astro_obs 30 13 none]
+G r c none [airmass_exponential chapman_extinction_tests__chap32 26 13 14_4] [no_value_error ricemath_astro_obs 33 13 none]
+G r s error [resultIP chapman_extinction_tests__chap32 15 9 14_4] [errorIP ricemath_astro_obs 16 9 none]
+G r c none [fail chapman_extinction_tests__chap32 38 13 14_4] [invalid ricemath_astro_obs 30 13 none]
+G r c none [value_of chapman_extinction_tests__chap32 41 13 14_4] [no_value_error ricemath_astro_obs 33 13 none]
+G r c none [airmass_exponential chapman_extinction_tests__chap64 26 13 15_4] [invalid ricemath_astro_obs 30 13 none]
+G r c none [airmass_exponential chapman_extinction_tests__chap64 26 13 15_4] [no_value_error ricemath_astro_obs 33 13 none]
+G r s error [resultIP chapman_extinction_tests__chap64 15 9 15_4] [errorIP ricemath_astro_obs 16 9 none]
+G r c none [fail chapman_extinction_tests__chap64 38 13 15_4] [invalid ricemath_astro_obs 30 13 none]
+G r c none [value_of chapman_extinction_tests__chap64 41 13 15_4] [no_value_error ricemath_astro_obs 33 13 none]
+G r c none [observed_magnitude chapman_extinction_tests__ext32 34 13 16_4] [invalid ricemath_astro_obs 30 13 none]
+G r c none [observed_magnitude chapman_extinction_tests__ext32 34 13 16_4] [no_value_error ricemath_astro_obs 33 13 none]
+G r c none [extra_atmospheric_magnitude chapman_extinction_tests__ext32 41 13 16_4] [invalid ricemath_astro_obs 30 13 none]
+G r c none [extra_atmospheric_magnitude chapman_extinction_tests__ext32 41 13 16_4] [no_value_error ricemath_astro_obs 33 13 none]
+G r c none [transmission chapman_extinction_tests__ext32 45 13 16_4] [invalid ricemath_astro_obs 30 13 none]
+G r c none [transmission chapman_extinction_tests__ext32 45 13 16_4] [no_value_error ricemath_astro_obs 33 13 none]
+G r c none [extinction_from_optical_depth chapman_extinction_tests__ext32 50 13 16_4] [invalid ricemath_astro_obs 30 13 none]
+G r c none [extinction_from_optical_depth chapman_extinction_tests__ext32 50 13 16_4] [no_value_error ricemath_astro_obs 33 13 none]
+G r c none [optical_depth_from_extinction chapman_extinction_tests__ext32 54 13 16_4] [invalid ricemath_astro_obs 30 13 none]
+G r c none [optical_depth_from_extinction chapman_extinction_tests__ext32 54 13 16_4] [no_value_error ricemath_astro_obs 33 13 none]
+G r s error [langley_fit chapman_extinction_tests__ext32 58 13 16_4] [errorIP ricemath_astro_obs 16 9 none]
+G r c none [langley_fit chapman_extinction_tests__ext32 58 13 16_4] [invalid ricemath_astro_obs 30 13 none]
+G r c none [langley_fit chapman_extinction_tests__ext32 58 13 16_4] [no_value_error ricemath_astro_obs 33 13 none]
+G r c none [optical_depth_power_law chapman_extinction_tests__ext32 65 13 16_4] [invalid ricemath_astro_obs 30 13 none]
+G r c none [optical_depth_power_law chapman_extinction_tests__ext32 65 13 16_4] [no_value_error ricemath_astro_obs 33 13 none]
+G r c none [angstrom_exponent chapman_extinction_tests__ext32 71 13 16_4] [invalid ricemath_astro_obs 30 13 none]
+G r c none [angstrom_exponent chapman_extinction_tests__ext32 71 13 16_4] [no_value_error ricemath_astro_obs 33 13 none]
+G r c none [rayleigh_optical_depth chapman_extinction_tests__ext32 77 13 16_4] [invalid ricemath_astro_obs 30 13 none]
+G r c none [rayleigh_optical_depth chapman_extinction_tests__ext32 77 13 16_4] [no_value_error ricemath_astro_obs 33 13 none]
+G r s error [resultIP chapman_extinction_tests__ext32 12 9 16_4] [errorIP ricemath_astro_obs 16 9 none]
+G r s error [fit_resultIP chapman_extinction_tests__ext32 23 9 16_4] [errorIP ricemath_astro_obs 16 9 none]
+G r c none [bad chapman_extinction_tests__ext32 47 13 16_4] [invalid ricemath_astro_obs 30 13 none]
+G r c none [value_of chapman_extinction_tests__ext32 50 13 16_4] [no_value_error ricemath_astro_obs 33 13 none]
+G r c none [magnitude_result chapman_extinction_tests__ext32 68 13 16_4] [invalid ricemath_astro_obs 30 13 none]
+G r c none [magnitude_result chapman_extinction_tests__ext32 68 13 16_4] [no_value_error ricemath_astro_obs 33 13 none]
+G r c none [observed_magnitude chapman_extinction_tests__ext64 34 13 17_4] [invalid ricemath_astro_obs 30 13 none]
+G r c none [observed_magnitude chapman_extinction_tests__ext64 34 13 17_4] [no_value_error ricemath_astro_obs 33 13 none]
+G r c none [extra_atmospheric_magnitude chapman_extinction_tests__ext64 41 13 17_4] [invalid ricemath_astro_obs 30 13 none]
+G r c none [extra_atmospheric_magnitude chapman_extinction_tests__ext64 41 13 17_4] [no_value_error ricemath_astro_obs 33 13 none]
+G r c none [transmission chapman_extinction_tests__ext64 45 13 17_4] [invalid ricemath_astro_obs 30 13 none]
+G r c none [transmission chapman_extinction_tests__ext64 45 13 17_4] [no_value_error ricemath_astro_obs 33 13 none]
+G r c none [extinction_from_optical_depth chapman_extinction_tests__ext64 50 13 17_4] [invalid ricemath_astro_obs 30 13 none]
+G r c none [extinction_from_optical_depth chapman_extinction_tests__ext64 50 13 17_4] [no_value_error ricemath_astro_obs 33 13 none]
+G r c none [optical_depth_from_extinction chapman_extinction_tests__ext64 54 13 17_4] [invalid ricemath_astro_obs 30 13 none]
+G r c none [optical_depth_from_extinction chapman_extinction_tests__ext64 54 13 17_4] [no_value_error ricemath_astro_obs 33 13 none]
+G r s error [langley_fit chapman_extinction_tests__ext64 58 13 17_4] [errorIP ricemath_astro_obs 16 9 none]
+G r c none [langley_fit chapman_extinction_tests__ext64 58 13 17_4] [invalid ricemath_astro_obs 30 13 none]
+G r c none [langley_fit chapman_extinction_tests__ext64 58 13 17_4] [no_value_error ricemath_astro_obs 33 13 none]
+G r c none [optical_depth_power_law chapman_extinction_tests__ext64 65 13 17_4] [invalid ricemath_astro_obs 30 13 none]
+G r c none [optical_depth_power_law chapman_extinction_tests__ext64 65 13 17_4] [no_value_error ricemath_astro_obs 33 13 none]
+G r c none [angstrom_exponent chapman_extinction_tests__ext64 71 13 17_4] [invalid ricemath_astro_obs 30 13 none]
+G r c none [angstrom_exponent chapman_extinction_tests__ext64 71 13 17_4] [no_value_error ricemath_astro_obs 33 13 none]
+G r c none [rayleigh_optical_depth chapman_extinction_tests__ext64 77 13 17_4] [invalid ricemath_astro_obs 30 13 none]
+G r c none [rayleigh_optical_depth chapman_extinction_tests__ext64 77 13 17_4] [no_value_error ricemath_astro_obs 33 13 none]
+G r s error [resultIP chapman_extinction_tests__ext64 12 9 17_4] [errorIP ricemath_astro_obs 16 9 none]
+G r s error [fit_resultIP chapman_extinction_tests__ext64 23 9 17_4] [errorIP ricemath_astro_obs 16 9 none]
+G r c none [bad chapman_extinction_tests__ext64 47 13 17_4] [invalid ricemath_astro_obs 30 13 none]
+G r c none [value_of chapman_extinction_tests__ext64 50 13 17_4] [no_value_error ricemath_astro_obs 33 13 none]
+G r c none [magnitude_result chapman_extinction_tests__ext64 68 13 17_4] [invalid ricemath_astro_obs 30 13 none]
+G r c none [magnitude_result chapman_extinction_tests__ext64 68 13 17_4] [no_value_error ricemath_astro_obs 33 13 none]
+G r c none [name chapman_extinction_tests 21 24 none] [format aunit 44 13 none]
+G r c none [register_tests chapman_extinction_tests 22 25 none] [register_routine aunit__test_cases__registration 65 17 none]
+G r s test_case [case_typeIP chapman_extinction_tests 19 9 none] [test_caseIP aunit__test_cases 116 9 none]
+G r s error [outcomeIP chapman_extinction_tests 50 9 none] [errorIP ricemath_astro_obs 16 9 none]
+G r c none [replay_32R chapman_extinction_tests__replay_32GP6700 192 13 none] [invalid ricemath_astro_obs 30 13 none]
+G r c none [replay_32R chapman_extinction_tests__replay_32GP6700 192 13 none] [no_value_error ricemath_astro_obs 33 13 none]
+G r c none [replay_32R chapman_extinction_tests__replay_32GP6700 192 13 none] [message ricemath_astro_obs 36 13 none]
+G r c none [replay_64R chapman_extinction_tests__replay_64GP6760 193 13 none] [invalid ricemath_astro_obs 30 13 none]
+G r c none [replay_64R chapman_extinction_tests__replay_64GP6760 193 13 none] [no_value_error ricemath_astro_obs 33 13 none]
+G r c none [replay_64R chapman_extinction_tests__replay_64GP6760 193 13 none] [message ricemath_astro_obs 36 13 none]
+G r c none [test_replay chapman_extinction_tests 195 14 none] [invalid ricemath_astro_obs 30 13 none]
+G r c none [test_replay chapman_extinction_tests 195 14 none] [no_value_error ricemath_astro_obs 33 13 none]
+G r c none [test_replay chapman_extinction_tests 195 14 none] [message ricemath_astro_obs 36 13 none]
+G r c none [test_replay chapman_extinction_tests 195 14 none] [assert aunit__assertions 48 14 none]
+G r c none [test_chapman chapman_extinction_tests 209 14 none] [invalid ricemath_astro_obs 30 13 none]
+G r c none [test_chapman chapman_extinction_tests 209 14 none] [no_value_error ricemath_astro_obs 33 13 none]
+G r c none [test_chapman chapman_extinction_tests 209 14 none] [assert aunit__assertions 48 14 none]
+G r c none [test_chapman chapman_extinction_tests 209 14 none] [message ricemath_astro_obs 36 13 none]
+G r c none [test_extinction chapman_extinction_tests 237 14 none] [invalid ricemath_astro_obs 30 13 none]
+G r c none [test_extinction chapman_extinction_tests 237 14 none] [no_value_error ricemath_astro_obs 33 13 none]
+G r c none [test_extinction chapman_extinction_tests 237 14 none] [assert aunit__assertions 48 14 none]
+G r s error [test_langley chapman_extinction_tests 261 14 none] [errorIP ricemath_astro_obs 16 9 none]
+G r c none [test_langley chapman_extinction_tests 261 14 none] [invalid ricemath_astro_obs 30 13 none]
+G r c none [test_langley chapman_extinction_tests 261 14 none] [no_value_error ricemath_astro_obs 33 13 none]
+G r c none [test_langley chapman_extinction_tests 261 14 none] [assert aunit__assertions 48 14 none]
+X 1 ada.ads
+16K9*Ada 20e8 44|1r6 2r6 3r6 12r8 68r18 88r10 158r7 158r32 161r39 169r17
+. 170r17 183r7 188r11
+X 6 a-direct.ads
+76K13*Directories 524e20 44|1w10 188r15
+310V13*Exists{boolean} 44|188s27
+X 21 a-string.ads
+16K13*Strings 35e16 44|2r10 12r12
+X 24 a-strunb.ads
+85K21*Unbounded 772e26 44|2w18 12r20
+91R9*Unbounded_String<8|43R9> 751e15 44|25r43
+108V13*To_Unbounded_String{91R9} 44|34s28
+120V13*To_String{string} 44|78s16 79s23
+X 27 a-textio.ads
+58K13*Text_IO 785e16 44|3w10 68r22 88r14 158r11 158r36 161r43 169r21 170r21
+. 183r11
+67P9*File_Type 44|68r30
+69n23*In_File{69E9} 44|158r44
+115U14*Open 44|158s19
+131U14*Close 44|183s19
+341V13*End_Of_File{boolean} 44|169s29
+549V13*Get_Line{string} 44|161s51 170s29
+565U14*Put_Line 44|88s22
+X 31 ada_containers-aunit_lists.ads
+53R9*Cursor
+X 32 aunit.ads
+34K9*AUnit 48e10 43|1r6 4r26 44|4r6 5r6 10r8 19r26 21r52 195r38 209r39 237r42
+. 261r39 284r52 287r14 291r11 299r26 300r25 301r13 302r25
+36P9*Message_String(string) 44|21r58 284r58
+44V13*Format{36P9} 44|287s20
+X 33 aunit-assertions.ads
+44K15*Assertions 155e21 44|4w12 10r14
+48U14*Assert 44|202s7 203s7 204s7 218s7 219s7 220s7 222s7 225s7 249s7 250s7
+. 251s7 253s7 254s7 255s7 257s7 272s7 274s7 276s7 278s7 280s7
+101U14*Init_Test
+104U14*Clear_Failures
+107V13*Has_Failures{boolean}
+110R9*Failure_Iter<31|53R9[145]>
+113V13*First_Failure{110R9}
+X 36 aunit-simple_test_cases.ads
+57U14*Set_Up
+60U14*Tear_Down
+X 37 aunit-test_cases.ads
+39K15*Test_Cases 121e21 44|5w12 19r32 195r44 209r45 237r48 261r45 291r17
+. 302r31
+41H9*Test_Case<36|44R9> 119e14 44|19r43 195r55 209r56 237r59 261r56
+43P9*Test_Case_Access(41R9) 44|302r42
+57U14*Set_Up_Case
+60U14*Tear_Down_Case
+63K12*Registration 74e20 44|291r28
+65U17*Register_Routine 44|293s7 294s7 295s7 296s7
+91U14*Run<36|67p14>
+98U14*Run_Test<36|53p14>
+101V13*Routine_Name{32|36P9}<36|50p13>
+X 40 aunit-test_suites.ads
+41K15*Test_Suites 86e22 43|1w12 4r32 44|299r32 300r31 301r19
+43R9*Test_Suite<41|38R9> 84e14 44|301r31
+44P9*Access_Test_Suite(43R9) 43|4r44 44|299r44 300r43
+48U14*Add_Test 44|304s14
+X 43 chapman_extinction_tests.ads
+3K9*Chapman_Extinction_Tests 7l5 7e29 44|9b14 307l5 307t29
+4V13*Suite{40|44P9} 44|299b13 306l8 306t13
+X 44 chapman_extinction_tests.adb
+14K12 Chap32[51|13] 192r45 213r20 213r37
+15K12 Chap64[51|13] 193r50 211r20 211r37 212r20 212r37 214r20 214r37 215r20
+. 216r9
+16K12 Ext32[53|6] 192r53
+17K12 Ext64[53|6] 193r58 239r11 263r11
+19R9 Case_Type<37|41R9> 33|101p14 104p14 107p13 113p13 36|57p14 60p14 37|57p14
+. 60p14 91P14 98P14 101P13 44|19e69 21P24 21r34 22P25 22r52 284r34 290r52
+. 302r66
+21V24 Name{32|36P9}<36|47p13> 21>30 284b24 288l8 288t12
+21r30 T{19R9} 284b30 285r28
+22U25 Register_Tests<37|54p14> 22=41 290b25 297l8 297t22
+22r41 T{19R9} 290b41 293m25 294m25 295m25 296m25
+24N4 Max_Cols 25r30
+25A9 Cells(24|91R9)<integer> 27r46 69r18 70r18
+27U14 Split 27b14 27>21 27<36 27<53 38l8 38t13 164s16 170s10
+27a21 Line{string} 28r27 31r16 31r30 32r17 32r35 34r49
+27a36 Row{25A9} 34m13
+27i53 Count{natural} 30m7 33m13 33r22 34r18
+28i7 Start{positive} 34r55 35m13
+31i11 I{integer} 32r13 32r41 34r64 35r22
+41f4 Zero{long_float} 44r26 44r33 45r35 46r37 270r56 270r63
+43V13 To_Long{long_float} 43>22 92s38 99s31 141s41 143s12 143s42 150s41 151s42
+43a22 S{string} 44r11 45r14 46r14 47r31
+50R9 Outcome 50d18 58e14 91r31 121r34 140r34
+50b18*Ok{boolean} 51r12 128r15 145r19
+53f13*Value{long_float} 147r28 148r38 150r33 153r38
+56r13*Failure{49|16R9} 130r33 131r41 134r42 146r52
+61F12 Real 62r60 63r62 67r53 92r24 92r32 99r25
+62K20 Chap[51|13] 97r29 98r18
+63K20 Ext[53|6] 106r29 107r18 114r26 114r40
+64v13 Replay 64>21 64<36 66b13 185l8 185t14 192r30 193r30
+64a21 File{string} 66b21 88r32 158r53
+64i36 Rows{natural} 66b36 157m7 175m13 175r21
+67f7 Eps{long_float} 143r36
+68p7 Input{27|67P9} 158m25 158r25 161r61 169r42 170r39 183m26 183r26
+69a7 Row{25A9} 79r34 170m47
+70a7 Header{25A9} 78r27 164m29
+71i7 Count{natural} 170m52 171r13
+72i7 Fields{natural} 77r24 164m37 171r21
+73i7 Failures{natural} 87m10 87r22 184r14
+75V16 Cell{string} 75b16 75>22 83l11 83t15 92s47 93s34 99s40 141s50 143s21
+. 143s51 149s16 150s50 151s51 171s37 176s16 179s38
+75a22 Name{string} 78r41 82r50
+77i14 I{integer} 78r35 79r39
+85U17 Fail 85b17 85>23 89l11 89t15 136s13 146s13 148s13 153s13
+85a23 Why{string} 88r46
+91V16 Run_Row{50R9} 91b16 119l11 119t18 177s29 179s29
+92*10 A1{61F12} 99r21 107r53 114r75
+93a10 Fn{string} 95r13 104r16
+97r16 R{51|15R9[62]} 101r27 101r56 102r37
+106r16 R{53|12R9[63]} 109r27 109r56 110r37
+114r13 R{53|12R9[63]} 116r24 116r53 117r34
+121U17 Check_Error 121b17 121>30 121>43 138l11 138t22 179s16
+121r30 R{50R9} 128r13 130r31 131r39 134r40
+121a43 Want{string} 124r12 125r21 125r27 125r41 132r42 132r48 133r51 136r33
+122a10 Prefix{string} 124r26 125r54 126r23 132r61
+123b10 Named{boolean} 129r21 134r25
+140U17 Check_Value 140b17 140>30 155l11 155t22 177s16
+140r30 R{50R9} 145r17 146r50 147r26 148r36 150r31 153r36
+141f10 O{long_float} 147r36 151r65
+142f10 Bound{long_float} 147r42 151r29
+161a13 Line{string} 163r16 163r41 163r47 164r23
+187V13 Fixture{string} 187>22 198s49 200s20
+187a22 Name{string} 188r58 189r36 190r33
+192V13 Replay_32[64]{natural} 66b13 200s9
+193V13 Replay_64[64]{natural} 66b13 198s38
+195U14 Test_Replay 195b14 195=27 205l8 205t19 293r28
+195c27 T<37|41R9> 196r28
+197i7 R64{natural} 198m73 198r73 202r15
+197i12 R32{natural} 200m48 200r48 202r34
+198i7 B64{natural} 203r15 203r45
+199i7 B32{natural} 204r15 204r45
+209U14 Test_Chapman 209b14 209=28 231l8 231t20 294r28
+209c28 T<37|41R9> 210r28
+211r7 Z{51|15R9[15]} 218r15 218r29
+212r7 N{51|15R9[15]} 221r10 221r29
+213r7 F{51|15R9[14]} 219r15 219r29
+214r7 E{51|15R9[15]} 223r14 223r28
+215r7 Q{51|15R9[15]} 226r14 227r28
+233V13 Near{boolean} 233>19 233>22 251s30 253s30 254s30 255s30 272s29 273s24
+233f19 A{long_float} 234r13
+233f22 B{long_float} 234r17 234r54
+237U14 Test_Extinction 237b14 237=31 259l8 259t23 295r28
+237c31 T<37|41R9> 238r28
+240r7 O{53|12R9[17]} 249r15 249r29
+241r7 X{53|12R9[17]} 250r15 250r29
+242r7 Tr{53|12R9[17]} 251r15 251r36
+243r7 Pw{53|12R9[17]} 253r15 253r36
+244r7 An{53|12R9[17]} 254r15 254r36
+245r7 Ry{53|12R9[17]} 255r15 255r36
+247r7 Bad_Tau{53|12R9[17]} 257r19 257r39
+261U14 Test_Langley 261b14 261=28 282l8 282t20 296r28
+261c28 T<37|41R9> 262r28
+264a7 X{53|10A9[17]} 266r47
+265a7 Y{53|10A9[17]} 266r50
+266r7 F{53|23R9[17]} 272r15 272r35 273r30
+267r7 Same{53|23R9[17]} 274r19 274r36
+268r7 Len{53|23R9[17]} 276r19 276r35
+269r7 One{53|23R9[17]} 278r19 278r35
+270r7 Nan{53|23R9[17]} 280r19 280r35
+300p7 Result{40|44P9} 304r7 305r14
+302p7 Item{37|43P9} 304r24
+X 49 ricemath_astro_obs.ads
+4K9*Ricemath_Astro_Obs 44|6r6 7r6 11r8 14r26 15r26 16r25 17r25 62r32 63r31
+. 49|47e23
+11P9*Text(string)
+13n30*Invalid_Input{13E9} 44|130r49
+13n45*No_Value{13E9} 44|134r58 274r56
+16R9*Error 44|56r23 49|28e14
+16e16*Kind{13E9} 44|130r41 134r50 274r49
+22p13*Name{11P9} 44|131r49 223r38 257r55 276r47 278r47 280r47
+36V13*Message{string} 44|146s41 227s19
+42R12*Line_Fit
+43f10*Slope{long_float} 44|272r41[53|8[44|17]]
+44f10*Intercept{long_float} 44|273r36[53|8[44|17]]
+X 51 ricemath_astro_obs-chapman.ads
+13k28*Chapman 44|6w25 14r45 15r45 62r51 51|35e31
+15R9 Result 44|97r34[62] 211r27[15] 212r27[15] 213r27[14] 214r27[15] 215r27[15]
+15b17 Ok{boolean} 44|101r29[62] 218r17[15] 219r17[14] 221r12[15] 223r16[15]
+. 226r16[15]
+18*13 Value{44|61F12} 44|101r58[62] 218r31[15] 219r31[14] 221r31[15]
+21r13 Failure{49|16R9} 44|102r39[62] 223r30[15] 227r30[15]
+26V13 Airmass_Exponential{15R9[44|62]} 44|98s23[62] 211s44[15] 212s44[15]
+. 213s44[14] 214s44[15] 216s16[15]
+X 53 ricemath_astro_obs-extinction.ads
+6k28*Extinction 44|7w25 16r44 17r44 63r50 53|84e34
+10A9*Real_Array(long_float)<integer> 44|264r20[17] 265r20[17]
+12R9 Result 44|106r33[63] 114r30[63] 240r20[17] 241r20[17] 242r21[17] 243r21[17]
+. 244r21[17] 245r21[17] 247r26[17]
+12b17 Ok{boolean} 44|109r29[63] 116r26[63] 249r17[17] 250r17[17] 251r18[17]
+. 253r18[17] 254r18[17] 255r18[17] 257r27[17]
+15*13 Value{44|61F12} 44|109r58[63] 116r55[63] 249r31[17] 250r31[17] 251r39[17]
+. 253r39[17] 254r39[17] 255r39[17]
+18r13 Failure{49|16R9} 44|110r39[63] 117r36[63] 257r47[17]
+23R9*Fit_Result 44|266r20[17] 267r23[17] 268r23[17] 269r23[17] 270r23[17]
+23b21*Ok{boolean} 44|272r17[17] 274r24[17] 276r23[17] 278r23[17] 280r23[17]
+26r13*Fit{49|42R12[8[44|17]]} 44|272r37[17] 273r32[17]
+29r13*Failure{49|16R9} 44|274r41[17] 276r39[17] 278r39[17] 280r39[17]
+34V13*Observed_Magnitude{12R9[44|17]} 44|240s30[17]
+41V13*Extra_Atmospheric_Magnitude{12R9[44|17]} 44|241s30[17]
+45V13*Transmission{12R9[44|17]} 44|242s31[17] 247s36[17]
+50V13 Extinction_From_Optical_Depth{12R9[44|63]} 44|107s22[63]
+54V13 Optical_Depth_From_Extinction{12R9[44|63]} 44|114s44[63]
+58V13*Langley_Fit{23R9[44|17]} 44|266s34[17] 267s37[17] 268s37[17] 269s37[17]
+. 270s37[17]
+65V13*Optical_Depth_Power_Law{12R9[44|17]} 44|243s31[17]
+71V13*Angstrom_Exponent{12R9[44|17]} 44|244s31[17]
+77V13*Rayleigh_Optical_Depth{12R9[44|17]} 44|246s9[17]
+X 55 system.ads
+67M9*Address
+X 75 s-memory.ads
+51V13*Alloc{55|67M9} 101i<c,__gnat_malloc>22
+66U14*Free 102i<c,__gnat_free>22
+74V13*Realloc{55|67M9} 103i<c,__gnat_realloc>22
+X 85 s-stalib.adb
+87U14 Break_Start 88i<c,__gnat_break_start>22
+

@@ -1,0 +1,1273 @@
+V "GNAT Lib v14"
+A -O1
+A -gnatA
+A -gnat2022
+A -gnatwa
+A -gnatwe
+A -gnata
+A -gnatVa
+A -gnatVF
+A -ffp-contract=off
+A -mtune=generic
+A -march=x86-64
+P SS ZX
+
+RN
+RV NO_ALLOCATORS
+RV NO_ANONYMOUS_ALLOCATORS
+RV NO_DIRECT_BOOLEAN_OPERATORS
+RV NO_DISPATCH
+RV NO_DISPATCHING_CALLS
+RV NO_EXCEPTION_HANDLERS
+RV NO_EXCEPTION_PROPAGATION
+RV NO_EXCEPTIONS
+RV NO_FLOATING_POINT
+RV NO_IO
+RV NO_IMPLICIT_CONDITIONALS
+RV NO_LOCAL_ALLOCATORS
+RV NO_NESTED_FINALIZATION
+RV NO_SECONDARY_STACK
+RV NO_STANDARD_STORAGE_POOLS
+RV NO_UNCHECKED_CONVERSION
+RV NO_DEFAULT_INITIALIZATION
+RV NO_DYNAMIC_SIZED_OBJECTS
+RV NO_IMPLEMENTATION_ASPECT_SPECIFICATIONS
+RV NO_IMPLEMENTATION_PRAGMAS
+RV NO_IMPLICIT_LOOPS
+RV NO_ELABORATION_CODE
+RV NO_OBSOLESCENT_FEATURES
+
+U flux_horizon_tests%b	flux_horizon_tests.adb	0ff2c0fc OO PF PK
+W ada%s			ada.ads			ada.ali
+W ada.directories%s	a-direct.adb		a-direct.ali
+Z ada.exceptions%s	a-except.adb		a-except.ali
+W ada.numerics%s	a-numeri.ads		a-numeri.ali
+Z ada.numerics.aux_float%s  a-nuaufl.ads	a-nuaufl.ali
+Z ada.numerics.aux_generic_float%s
+Z ada.numerics.aux_long_float%s  a-nalofl.ads	a-nalofl.ali
+Z ada.numerics.aux_long_long_float%s  a-nallfl.ads  a-nallfl.ali
+Z ada.numerics.aux_short_float%s  a-nashfl.ads	a-nashfl.ali
+W ada.numerics.generic_elementary_functions%s
+W ada.strings%s		a-string.ads		a-string.ali
+Z ada.strings.text_buffers%s  a-sttebu.adb	a-sttebu.ali
+W ada.strings.unbounded%s  a-strunb.adb		a-strunb.ali
+Z ada.tags%s		a-tags.adb		a-tags.ali
+W ada.text_io%s		a-textio.adb		a-textio.ali
+W ada.unchecked_conversion%s
+W aunit%s		aunit.adb		aunit.ali
+W aunit.assertions%s	aunit-assertions.adb	aunit-assertions.ali
+W aunit.test_cases%s	aunit-test_cases.adb	aunit-test_cases.ali
+W interfaces%s		interfac.ads		interfac.ali
+W ricemath_astro_obs%s	ricemath_astro_obs.adb	ricemath_astro_obs.ali
+W ricemath_astro_obs.flux_density%s  ricemath_astro_obs-flux_density.adb  ricemath_astro_obs-flux_density.ali  ED
+W ricemath_astro_obs.horizon%s  ricemath_astro_obs-horizon.adb  ricemath_astro_obs-horizon.ali  ED
+W ricemath_astro_obs.magnitude%s  ricemath_astro_obs-magnitude.adb  ricemath_astro_obs-magnitude.ali  ED
+W ricemath_astro_obs.platescale%s  ricemath_astro_obs-platescale.adb  ricemath_astro_obs-platescale.ali  ED
+Z system%s		system.ads		system.ali
+Z system.assertions%s	s-assert.adb		s-assert.ali
+Z system.exn_flt%s	s-exnflt.ads		s-exnflt.ali
+Z system.exn_lflt%s	s-exnlfl.ads		s-exnlfl.ali
+Z system.fat_flt%s	s-fatflt.ads		s-fatflt.ali
+Z system.fat_lflt%s	s-fatlfl.ads		s-fatlfl.ali
+Z system.img_int%s	s-imgint.ads		s-imgint.ali
+Z system.img_lflt%s	s-imglfl.ads		s-imglfl.ali
+Z system.secondary_stack%s  s-secsta.adb	s-secsta.ali
+Z system.soft_links%s	s-soflin.adb		s-soflin.ali
+Z system.standard_library%s  s-stalib.adb	s-stalib.ali
+Z system.storage_elements%s  s-stoele.ads	s-stoele.ali
+Z system.storage_pools%s  s-stopoo.adb		s-stopoo.ali
+Z system.storage_pools.subpools%s  s-stposu.adb	s-stposu.ali
+Z system.val_flt%s	s-valflt.ads		s-valflt.ali
+Z system.val_lflt%s	s-vallfl.ads		s-vallfl.ali
+
+U flux_horizon_tests%s	flux_horizon_tests.ads	0f535bb0 EE NE OO PK
+Z ada.strings.text_buffers%s  a-sttebu.adb	a-sttebu.ali
+W aunit%s		aunit.adb		aunit.ali
+W aunit.test_suites%s	aunit-test_suites.adb	aunit-test_suites.ali
+
+D ada.ads		20250523110204 76789da1 ada%s
+D a-assert.ads		20250523110204 ba465f5c ada.assertions%s
+D a-calend.ads		20261209135821 478f26d5 ada.calendar%s
+D a-charac.ads		20250523110204 2d3ec45b ada.characters%s
+D a-chlat1.ads		20250523110204 e0d72e76 ada.characters.latin_1%s
+D a-direct.ads		20250523110204 467e87a1 ada.directories%s
+D a-except.ads		20250523110204 e7970cd9 ada.exceptions%s
+D a-finali.ads		20250523110204 bf4f806b ada.finalization%s
+D a-inteio.ads		20250523110204 f64b89a4 ada.integer_text_io%s
+D a-ioexce.ads		20250523110204 40018c65 ada.io_exceptions%s
+D a-numeri.ads		20250523110204 84bea7a3 ada.numerics%s
+D a-nuaufl.ads		20250523110204 d3e63031 ada.numerics.aux_float%s
+D a-nagefl.ads		20250523110204 53f456a7 ada.numerics.aux_generic_float%s
+D a-naliop.ads		20250523110204 6b421e5f ada.numerics.aux_linker_options%s
+D a-nalofl.ads		20250523110204 d6c95180 ada.numerics.aux_long_float%s
+D a-nallfl.ads		20250523110204 6ccf65a3 ada.numerics.aux_long_long_float%s
+D a-nashfl.ads		20250523110204 b54ed4fb ada.numerics.aux_short_float%s
+D a-ngelfu.ads		20250523110204 5506716e ada.numerics.generic_elementary_functions%s
+D a-ngelfu.adb		20250523110204 2940142d ada.numerics.generic_elementary_functions%b
+D a-stream.ads		20250523110204 119b8fb3 ada.streams%s
+D a-string.ads		20250523110204 90ac6797 ada.strings%s
+D a-strmap.ads		20250523110204 1f91ebb6 ada.strings.maps%s
+D a-sttebu.ads		20250523110204 f1ad67a2 ada.strings.text_buffers%s
+D a-strunb.ads		20250523110204 98c60381 ada.strings.unbounded%s
+D a-stuten.ads		20250523110204 c6ced0ae ada.strings.utf_encoding%s
+D a-tags.ads		20250523110204 9eaa38c6 ada.tags%s
+D a-textio.ads		20250523110204 34ef47de ada.text_io%s
+D a-tiinio.ads		20250523110204 76699c8f ada.text_io.integer_io%s
+D a-unccon.ads		20250523110204 0e9b276f ada.unchecked_conversion%s
+D ada_containers.ads	20240312145141 11329e00 ada_containers%s
+D ada_containers-aunit_lists.ads  20240312145141 d9ebc89a ada_containers.aunit_lists%s
+D aunit.ads		20240312145141 76cdf7c6 aunit%s
+D aunit-assertions.ads	20240312145141 b7f9ecd6 aunit.assertions%s
+D aunit-io.ads		20240312145141 fb5ed18b aunit.io%s
+D aunit-options.ads	20240312145141 6e5a02a6 aunit.options%s
+D aunit-simple_test_cases.ads  20240312145141 4111c32f aunit.simple_test_cases%s
+D aunit-test_cases.ads	20240312145141 3fb77584 aunit.test_cases%s
+D aunit-test_filters.ads  20240312145141 f10b2127 aunit.test_filters%s
+D aunit-test_results.ads  20240312145141 b44de7dc aunit.test_results%s
+D aunit-test_suites.ads	20240312145141 6821dc24 aunit.test_suites%s
+D aunit-tests.ads	20240312145141 1da11d49 aunit.tests%s
+D aunit-time_measure.ads  20240312145141 d9c247b0 aunit.time_measure%s
+D flux_horizon_tests.ads  20261220165032 67728794 flux_horizon_tests%s
+D flux_horizon_tests.adb  20261220165032 a398604e flux_horizon_tests%b
+D gnat.ads		20250523110204 b5988c27 gnat%s
+D g-souinf.ads		20250523110204 470146ee gnat.source_info%s
+D interfac.ads		20250523110204 9111f9c1 interfaces%s
+D i-cstrea.ads		20250523110204 ffd01b9d interfaces.c_streams%s
+D ricemath_astro_obs.ads  20261220165032 1245d75c ricemath_astro_obs%s
+D ricemath_astro_obs-flux_density.ads  20261220165032 33dd02a7 ricemath_astro_obs.flux_density%s
+D ricemath_astro_obs-flux_density.adb  20261220165032 e86973e8 ricemath_astro_obs.flux_density%b
+D ricemath_astro_obs-horizon.ads  20261220165032 e2347cfb ricemath_astro_obs.horizon%s
+D ricemath_astro_obs-horizon.adb  20261220165032 1f8bf5a6 ricemath_astro_obs.horizon%b
+D ricemath_astro_obs-magnitude.ads  20261220165032 455725ec ricemath_astro_obs.magnitude%s
+D ricemath_astro_obs-magnitude.adb  20261220165032 8d28eac9 ricemath_astro_obs.magnitude%b
+D ricemath_astro_obs-platescale.ads  20261220165032 f73389fa ricemath_astro_obs.platescale%s
+D ricemath_astro_obs-platescale.adb  20261220165032 78d80364 ricemath_astro_obs.platescale%b
+D system.ads		20250523110204 14286b0f system%s
+D s-assert.ads		20250523110204 9c4520c7 system.assertions%s
+D s-atocou.ads		20250523110204 dc18efc3 system.atomic_counters%s
+D s-crtl.ads		20250523110204 beb39b9e system.crtl%s
+D s-exctab.ads		20250523110204 91bef6ef system.exception_table%s
+D s-exnflt.ads		20250523110204 84371ff2 system.exn_flt%s
+D s-exnlfl.ads		20250523110204 3a76fe2b system.exn_lflt%s
+D s-exponr.ads		20250523110204 2127300b system.exponr%s
+D s-fatflt.ads		20250523110204 11beb392 system.fat_flt%s
+D s-fatgen.ads		20250523110204 d28c6cfe system.fat_gen%s
+D s-fatlfl.ads		20250523110204 378cba9f system.fat_lflt%s
+D s-ficobl.ads		20250523110204 dc5161d4 system.file_control_block%s
+D s-finmas.ads		20250523110204 28987ac5 system.finalization_masters%s
+D s-finroo.ads		20250523110204 4ff27390 system.finalization_root%s
+D s-imagei.ads		20250523110204 5e131ce0 system.image_i%s
+D s-imager.ads		20250523110204 45c7157d system.image_r%s
+D s-imageu.ads		20250523110204 b0b50650 system.image_u%s
+D s-imgint.ads		20250523110204 67e4edfb system.img_int%s
+D s-imglfl.ads		20250523110204 941be202 system.img_lflt%s
+D s-imgllu.ads		20250523110204 55ba53d8 system.img_llu%s
+D s-memory.ads		20250523110204 18949c1a system.memory%s
+D s-parame.ads		20261209135821 a1aeab5c system.parameters%s
+D s-pooglo.ads		20250523110204 91708d21 system.pool_global%s
+D s-powflt.ads		20250523110204 a51ab9b8 system.powten_flt%s
+D s-powlfl.ads		20250523110204 ac0852c8 system.powten_lflt%s
+D s-putima.ads		20250523110204 17291fe4 system.put_images%s
+D s-retsta.ads		20250523110204 0f6b06cb system.return_stack%s
+D s-secsta.ads		20250523110204 578279f5 system.secondary_stack%s
+D s-soflin.ads		20250523110204 df77073e system.soft_links%s
+D s-stache.ads		20250523110204 0b81c1fe system.stack_checking%s
+D s-stalib.ads		20250523110204 1c9580f6 system.standard_library%s
+D s-stalib.adb		20250523110204 eb464a47 system.standard_library%b
+D s-stoele.ads		20250523110204 ccded4e8 system.storage_elements%s
+D s-stopoo.ads		20250523110204 e9fa2dd8 system.storage_pools%s
+D s-stposu.ads		20250523110204 e251976f system.storage_pools.subpools%s
+D s-stratt.ads		20250523110204 a1861007 system.stream_attributes%s
+D s-traent.ads		20250523110204 c81cbf8c system.traceback_entries%s
+D s-unstyp.ads		20250523110204 fa2a7f59 system.unsigned_types%s
+D s-valflt.ads		20250523110204 78fc9326 system.val_flt%s
+D s-vallfl.ads		20250523110204 944236a7 system.val_lflt%s
+D s-valrea.ads		20250523110204 f0598c00 system.val_real%s
+D s-valspe.ads		20250523110204 b0fcd073 system.val_spec%s
+D s-vaispe.ads		20250523110204 8280550e system.value_i_spec%s
+D s-vauspe.ads		20250523110204 89269ba5 system.value_u_spec%s
+D s-vs_int.ads		20250523110204 06b6b724 system.vs_int%s
+D s-vs_llu.ads		20250523110204 8f3536c5 system.vs_llu%s
+D s-vs_uns.ads		20250523110204 e7f47a27 system.vs_uns%s
+D s-wchcon.ads		20250523110204 d9032363 system.wch_con%s
+G a e
+G c b b b [b flux_horizon_tests 14 1 none]
+G c Z s b [suite flux_horizon_tests 4 13 none]
+G c Z b b [ab_magnitude flux_horizon_tests__flux32 27 13 19_4]
+G c Z b b [flux_density_from_ab flux_horizon_tests__flux32 32 13 19_4]
+G c Z b b [st_magnitude flux_horizon_tests__flux32 37 13 19_4]
+G c Z b b [flux_density_from_st flux_horizon_tests__flux32 41 13 19_4]
+G c Z b b [flux_nu_from_lambda flux_horizon_tests__flux32 45 13 19_4]
+G c Z b b [flux_lambda_from_nu flux_horizon_tests__flux32 52 13 19_4]
+G c Z b b [resultIP flux_horizon_tests__flux32 16 9 19_4]
+G c Z b b [sqrt flux_horizon_tests__flux32__fns 53 13 8_4_19_4]
+G c Z b b [log flux_horizon_tests__flux32__fns 76 13 8_4_19_4]
+G c Z b b [log flux_horizon_tests__flux32__fns 80 13 8_4_19_4]
+G c Z b b [exp flux_horizon_tests__flux32__fns 84 13 8_4_19_4]
+G c Z b b [Oexpon flux_horizon_tests__flux32__fns 87 13 8_4_19_4]
+G c Z b b [sin flux_horizon_tests__flux32__fns 95 13 8_4_19_4]
+G c Z b b [sin flux_horizon_tests__flux32__fns 100 13 8_4_19_4]
+G c Z b b [cos flux_horizon_tests__flux32__fns 105 13 8_4_19_4]
+G c Z b b [cos flux_horizon_tests__flux32__fns 110 13 8_4_19_4]
+G c Z b b [tan flux_horizon_tests__flux32__fns 115 13 8_4_19_4]
+G c Z b b [tan flux_horizon_tests__flux32__fns 118 13 8_4_19_4]
+G c Z b b [cot flux_horizon_tests__flux32__fns 123 13 8_4_19_4]
+G c Z b b [cot flux_horizon_tests__flux32__fns 126 13 8_4_19_4]
+G c Z b b [arcsin flux_horizon_tests__flux32__fns 132 13 8_4_19_4]
+G c Z b b [arcsin flux_horizon_tests__flux32__fns 136 13 8_4_19_4]
+G c Z b b [arccos flux_horizon_tests__flux32__fns 140 13 8_4_19_4]
+G c Z b b [arccos flux_horizon_tests__flux32__fns 144 13 8_4_19_4]
+G c Z b b [arctan flux_horizon_tests__flux32__fns 148 13 8_4_19_4]
+G c Z b b [arctan flux_horizon_tests__flux32__fns 155 13 8_4_19_4]
+G c Z b b [arccot flux_horizon_tests__flux32__fns 163 13 8_4_19_4]
+G c Z b b [arccot flux_horizon_tests__flux32__fns 170 13 8_4_19_4]
+G c Z b b [sinh flux_horizon_tests__flux32__fns 178 13 8_4_19_4]
+G c Z b b [cosh flux_horizon_tests__flux32__fns 181 13 8_4_19_4]
+G c Z b b [tanh flux_horizon_tests__flux32__fns 185 13 8_4_19_4]
+G c Z b b [coth flux_horizon_tests__flux32__fns 189 13 8_4_19_4]
+G c Z b b [arcsinh flux_horizon_tests__flux32__fns 193 13 8_4_19_4]
+G c Z b b [arccosh flux_horizon_tests__flux32__fns 196 13 8_4_19_4]
+G c Z b b [arctanh flux_horizon_tests__flux32__fns 201 13 8_4_19_4]
+G c Z b b [arccoth flux_horizon_tests__flux32__fns 205 13 8_4_19_4]
+G c Z b b [sin flux_horizon_tests__flux32__fns__aux 54 13 45_4_8_4_19_4]
+G c Z b b [cos flux_horizon_tests__flux32__fns__aux 63 13 45_4_8_4_19_4]
+G c Z b b [tan flux_horizon_tests__flux32__fns__aux 72 13 45_4_8_4_19_4]
+G c Z b b [exp flux_horizon_tests__flux32__fns__aux 81 13 45_4_8_4_19_4]
+G c Z b b [sqrt flux_horizon_tests__flux32__fns__aux 90 13 45_4_8_4_19_4]
+G c Z b b [log flux_horizon_tests__flux32__fns__aux 99 13 45_4_8_4_19_4]
+G c Z b b [acos flux_horizon_tests__flux32__fns__aux 108 13 45_4_8_4_19_4]
+G c Z b b [asin flux_horizon_tests__flux32__fns__aux 117 13 45_4_8_4_19_4]
+G c Z b b [atan flux_horizon_tests__flux32__fns__aux 126 13 45_4_8_4_19_4]
+G c Z b b [sinh flux_horizon_tests__flux32__fns__aux 135 13 45_4_8_4_19_4]
+G c Z b b [cosh flux_horizon_tests__flux32__fns__aux 144 13 45_4_8_4_19_4]
+G c Z b b [tanh flux_horizon_tests__flux32__fns__aux 153 13 45_4_8_4_19_4]
+G c Z b b [pow flux_horizon_tests__flux32__fns__aux 162 13 45_4_8_4_19_4]
+G c Z b b [exp_strict flux_horizon_tests__flux32__fns 65 13 8_4_19_4]
+G c Z b b [local_atan flux_horizon_tests__flux32__fns 69 13 8_4_19_4]
+G c Z b b [is_finite flux_horizon_tests__flux32 25 13 19_4]
+G c Z b b [fail flux_horizon_tests__flux32 28 13 19_4]
+G c Z b b [value_of flux_horizon_tests__flux32 31 13 19_4]
+G c Z b b [positive_ok flux_horizon_tests__flux32 40 13 19_4]
+G c Z b b [ab_magnitude flux_horizon_tests__flux64 27 13 20_4]
+G c Z b b [flux_density_from_ab flux_horizon_tests__flux64 32 13 20_4]
+G c Z b b [st_magnitude flux_horizon_tests__flux64 37 13 20_4]
+G c Z b b [flux_density_from_st flux_horizon_tests__flux64 41 13 20_4]
+G c Z b b [flux_nu_from_lambda flux_horizon_tests__flux64 45 13 20_4]
+G c Z b b [flux_lambda_from_nu flux_horizon_tests__flux64 52 13 20_4]
+G c Z b b [resultIP flux_horizon_tests__flux64 16 9 20_4]
+G c Z b b [sqrt flux_horizon_tests__flux64__fns 53 13 8_4_20_4]
+G c Z b b [log flux_horizon_tests__flux64__fns 76 13 8_4_20_4]
+G c Z b b [log flux_horizon_tests__flux64__fns 80 13 8_4_20_4]
+G c Z b b [exp flux_horizon_tests__flux64__fns 84 13 8_4_20_4]
+G c Z b b [Oexpon flux_horizon_tests__flux64__fns 87 13 8_4_20_4]
+G c Z b b [sin flux_horizon_tests__flux64__fns 95 13 8_4_20_4]
+G c Z b b [sin flux_horizon_tests__flux64__fns 100 13 8_4_20_4]
+G c Z b b [cos flux_horizon_tests__flux64__fns 105 13 8_4_20_4]
+G c Z b b [cos flux_horizon_tests__flux64__fns 110 13 8_4_20_4]
+G c Z b b [tan flux_horizon_tests__flux64__fns 115 13 8_4_20_4]
+G c Z b b [tan flux_horizon_tests__flux64__fns 118 13 8_4_20_4]
+G c Z b b [cot flux_horizon_tests__flux64__fns 123 13 8_4_20_4]
+G c Z b b [cot flux_horizon_tests__flux64__fns 126 13 8_4_20_4]
+G c Z b b [arcsin flux_horizon_tests__flux64__fns 132 13 8_4_20_4]
+G c Z b b [arcsin flux_horizon_tests__flux64__fns 136 13 8_4_20_4]
+G c Z b b [arccos flux_horizon_tests__flux64__fns 140 13 8_4_20_4]
+G c Z b b [arccos flux_horizon_tests__flux64__fns 144 13 8_4_20_4]
+G c Z b b [arctan flux_horizon_tests__flux64__fns 148 13 8_4_20_4]
+G c Z b b [arctan flux_horizon_tests__flux64__fns 155 13 8_4_20_4]
+G c Z b b [arccot flux_horizon_tests__flux64__fns 163 13 8_4_20_4]
+G c Z b b [arccot flux_horizon_tests__flux64__fns 170 13 8_4_20_4]
+G c Z b b [sinh flux_horizon_tests__flux64__fns 178 13 8_4_20_4]
+G c Z b b [cosh flux_horizon_tests__flux64__fns 181 13 8_4_20_4]
+G c Z b b [tanh flux_horizon_tests__flux64__fns 185 13 8_4_20_4]
+G c Z b b [coth flux_horizon_tests__flux64__fns 189 13 8_4_20_4]
+G c Z b b [arcsinh flux_horizon_tests__flux64__fns 193 13 8_4_20_4]
+G c Z b b [arccosh flux_horizon_tests__flux64__fns 196 13 8_4_20_4]
+G c Z b b [arctanh flux_horizon_tests__flux64__fns 201 13 8_4_20_4]
+G c Z b b [arccoth flux_horizon_tests__flux64__fns 205 13 8_4_20_4]
+G c Z b b [sin flux_horizon_tests__flux64__fns__aux 54 13 45_4_8_4_20_4]
+G c Z b b [cos flux_horizon_tests__flux64__fns__aux 63 13 45_4_8_4_20_4]
+G c Z b b [tan flux_horizon_tests__flux64__fns__aux 72 13 45_4_8_4_20_4]
+G c Z b b [exp flux_horizon_tests__flux64__fns__aux 81 13 45_4_8_4_20_4]
+G c Z b b [sqrt flux_horizon_tests__flux64__fns__aux 90 13 45_4_8_4_20_4]
+G c Z b b [log flux_horizon_tests__flux64__fns__aux 99 13 45_4_8_4_20_4]
+G c Z b b [acos flux_horizon_tests__flux64__fns__aux 108 13 45_4_8_4_20_4]
+G c Z b b [asin flux_horizon_tests__flux64__fns__aux 117 13 45_4_8_4_20_4]
+G c Z b b [atan flux_horizon_tests__flux64__fns__aux 126 13 45_4_8_4_20_4]
+G c Z b b [sinh flux_horizon_tests__flux64__fns__aux 135 13 45_4_8_4_20_4]
+G c Z b b [cosh flux_horizon_tests__flux64__fns__aux 144 13 45_4_8_4_20_4]
+G c Z b b [tanh flux_horizon_tests__flux64__fns__aux 153 13 45_4_8_4_20_4]
+G c Z b b [pow flux_horizon_tests__flux64__fns__aux 162 13 45_4_8_4_20_4]
+G c Z b b [exp_strict flux_horizon_tests__flux64__fns 65 13 8_4_20_4]
+G c Z b b [local_atan flux_horizon_tests__flux64__fns 69 13 8_4_20_4]
+G c Z b b [is_finite flux_horizon_tests__flux64 25 13 20_4]
+G c Z b b [fail flux_horizon_tests__flux64 28 13 20_4]
+G c Z b b [value_of flux_horizon_tests__flux64 31 13 20_4]
+G c Z b b [positive_ok flux_horizon_tests__flux64 40 13 20_4]
+G c Z b b [zenith_distance flux_horizon_tests__hor32 26 13 21_4]
+G c Z b b [parallactic_angle flux_horizon_tests__hor32 31 13 21_4]
+G c Z b b [hour_angle_at_zenith_distance flux_horizon_tests__hor32 38 13 21_4]
+G c Z b b [zenith_distance_rate flux_horizon_tests__hor32 47 13 21_4]
+G c Z b b [parallactic_angle_rate flux_horizon_tests__hor32 53 13 21_4]
+G c Z b b [resultIP flux_horizon_tests__hor32 15 9 21_4]
+G c Z b b [sqrt flux_horizon_tests__hor32__fns 53 13 8_4_21_4]
+G c Z b b [log flux_horizon_tests__hor32__fns 76 13 8_4_21_4]
+G c Z b b [log flux_horizon_tests__hor32__fns 80 13 8_4_21_4]
+G c Z b b [exp flux_horizon_tests__hor32__fns 84 13 8_4_21_4]
+G c Z b b [Oexpon flux_horizon_tests__hor32__fns 87 13 8_4_21_4]
+G c Z b b [sin flux_horizon_tests__hor32__fns 95 13 8_4_21_4]
+G c Z b b [sin flux_horizon_tests__hor32__fns 100 13 8_4_21_4]
+G c Z b b [cos flux_horizon_tests__hor32__fns 105 13 8_4_21_4]
+G c Z b b [cos flux_horizon_tests__hor32__fns 110 13 8_4_21_4]
+G c Z b b [tan flux_horizon_tests__hor32__fns 115 13 8_4_21_4]
+G c Z b b [tan flux_horizon_tests__hor32__fns 118 13 8_4_21_4]
+G c Z b b [cot flux_horizon_tests__hor32__fns 123 13 8_4_21_4]
+G c Z b b [cot flux_horizon_tests__hor32__fns 126 13 8_4_21_4]
+G c Z b b [arcsin flux_horizon_tests__hor32__fns 132 13 8_4_21_4]
+G c Z b b [arcsin flux_horizon_tests__hor32__fns 136 13 8_4_21_4]
+G c Z b b [arccos flux_horizon_tests__hor32__fns 140 13 8_4_21_4]
+G c Z b b [arccos flux_horizon_tests__hor32__fns 144 13 8_4_21_4]
+G c Z b b [arctan flux_horizon_tests__hor32__fns 148 13 8_4_21_4]
+G c Z b b [arctan flux_horizon_tests__hor32__fns 155 13 8_4_21_4]
+G c Z b b [arccot flux_horizon_tests__hor32__fns 163 13 8_4_21_4]
+G c Z b b [arccot flux_horizon_tests__hor32__fns 170 13 8_4_21_4]
+G c Z b b [sinh flux_horizon_tests__hor32__fns 178 13 8_4_21_4]
+G c Z b b [cosh flux_horizon_tests__hor32__fns 181 13 8_4_21_4]
+G c Z b b [tanh flux_horizon_tests__hor32__fns 185 13 8_4_21_4]
+G c Z b b [coth flux_horizon_tests__hor32__fns 189 13 8_4_21_4]
+G c Z b b [arcsinh flux_horizon_tests__hor32__fns 193 13 8_4_21_4]
+G c Z b b [arccosh flux_horizon_tests__hor32__fns 196 13 8_4_21_4]
+G c Z b b [arctanh flux_horizon_tests__hor32__fns 201 13 8_4_21_4]
+G c Z b b [arccoth flux_horizon_tests__hor32__fns 205 13 8_4_21_4]
+G c Z b b [sin flux_horizon_tests__hor32__fns__aux 54 13 45_4_8_4_21_4]
+G c Z b b [cos flux_horizon_tests__hor32__fns__aux 63 13 45_4_8_4_21_4]
+G c Z b b [tan flux_horizon_tests__hor32__fns__aux 72 13 45_4_8_4_21_4]
+G c Z b b [exp flux_horizon_tests__hor32__fns__aux 81 13 45_4_8_4_21_4]
+G c Z b b [sqrt flux_horizon_tests__hor32__fns__aux 90 13 45_4_8_4_21_4]
+G c Z b b [log flux_horizon_tests__hor32__fns__aux 99 13 45_4_8_4_21_4]
+G c Z b b [acos flux_horizon_tests__hor32__fns__aux 108 13 45_4_8_4_21_4]
+G c Z b b [asin flux_horizon_tests__hor32__fns__aux 117 13 45_4_8_4_21_4]
+G c Z b b [atan flux_horizon_tests__hor32__fns__aux 126 13 45_4_8_4_21_4]
+G c Z b b [sinh flux_horizon_tests__hor32__fns__aux 135 13 45_4_8_4_21_4]
+G c Z b b [cosh flux_horizon_tests__hor32__fns__aux 144 13 45_4_8_4_21_4]
+G c Z b b [tanh flux_horizon_tests__hor32__fns__aux 153 13 45_4_8_4_21_4]
+G c Z b b [pow flux_horizon_tests__hor32__fns__aux 162 13 45_4_8_4_21_4]
+G c Z b b [exp_strict flux_horizon_tests__hor32__fns 65 13 8_4_21_4]
+G c Z b b [local_atan flux_horizon_tests__hor32__fns 69 13 8_4_21_4]
+G c Z b b [is_finite flux_horizon_tests__hor32 38 13 21_4]
+G c Z b b [fail flux_horizon_tests__hor32 41 13 21_4]
+G c Z b b [no_value_result flux_horizon_tests__hor32 44 13 21_4]
+G c Z b b [value_of flux_horizon_tests__hor32 47 13 21_4]
+G c Z b b [haversine flux_horizon_tests__hor32 55 13 21_4]
+G c Z b b [is_zero flux_horizon_tests__hor32 61 13 21_4]
+G c Z b b [in_range flux_horizon_tests__hor32 65 13 21_4]
+G c Z b b [check_sky flux_horizon_tests__hor32 73 13 21_4]
+G c Z b b [zenith_distance flux_horizon_tests__hor64 26 13 22_4]
+G c Z b b [parallactic_angle flux_horizon_tests__hor64 31 13 22_4]
+G c Z b b [hour_angle_at_zenith_distance flux_horizon_tests__hor64 38 13 22_4]
+G c Z b b [zenith_distance_rate flux_horizon_tests__hor64 47 13 22_4]
+G c Z b b [parallactic_angle_rate flux_horizon_tests__hor64 53 13 22_4]
+G c Z b b [resultIP flux_horizon_tests__hor64 15 9 22_4]
+G c Z b b [sqrt flux_horizon_tests__hor64__fns 53 13 8_4_22_4]
+G c Z b b [log flux_horizon_tests__hor64__fns 76 13 8_4_22_4]
+G c Z b b [log flux_horizon_tests__hor64__fns 80 13 8_4_22_4]
+G c Z b b [exp flux_horizon_tests__hor64__fns 84 13 8_4_22_4]
+G c Z b b [Oexpon flux_horizon_tests__hor64__fns 87 13 8_4_22_4]
+G c Z b b [sin flux_horizon_tests__hor64__fns 95 13 8_4_22_4]
+G c Z b b [sin flux_horizon_tests__hor64__fns 100 13 8_4_22_4]
+G c Z b b [cos flux_horizon_tests__hor64__fns 105 13 8_4_22_4]
+G c Z b b [cos flux_horizon_tests__hor64__fns 110 13 8_4_22_4]
+G c Z b b [tan flux_horizon_tests__hor64__fns 115 13 8_4_22_4]
+G c Z b b [tan flux_horizon_tests__hor64__fns 118 13 8_4_22_4]
+G c Z b b [cot flux_horizon_tests__hor64__fns 123 13 8_4_22_4]
+G c Z b b [cot flux_horizon_tests__hor64__fns 126 13 8_4_22_4]
+G c Z b b [arcsin flux_horizon_tests__hor64__fns 132 13 8_4_22_4]
+G c Z b b [arcsin flux_horizon_tests__hor64__fns 136 13 8_4_22_4]
+G c Z b b [arccos flux_horizon_tests__hor64__fns 140 13 8_4_22_4]
+G c Z b b [arccos flux_horizon_tests__hor64__fns 144 13 8_4_22_4]
+G c Z b b [arctan flux_horizon_tests__hor64__fns 148 13 8_4_22_4]
+G c Z b b [arctan flux_horizon_tests__hor64__fns 155 13 8_4_22_4]
+G c Z b b [arccot flux_horizon_tests__hor64__fns 163 13 8_4_22_4]
+G c Z b b [arccot flux_horizon_tests__hor64__fns 170 13 8_4_22_4]
+G c Z b b [sinh flux_horizon_tests__hor64__fns 178 13 8_4_22_4]
+G c Z b b [cosh flux_horizon_tests__hor64__fns 181 13 8_4_22_4]
+G c Z b b [tanh flux_horizon_tests__hor64__fns 185 13 8_4_22_4]
+G c Z b b [coth flux_horizon_tests__hor64__fns 189 13 8_4_22_4]
+G c Z b b [arcsinh flux_horizon_tests__hor64__fns 193 13 8_4_22_4]
+G c Z b b [arccosh flux_horizon_tests__hor64__fns 196 13 8_4_22_4]
+G c Z b b [arctanh flux_horizon_tests__hor64__fns 201 13 8_4_22_4]
+G c Z b b [arccoth flux_horizon_tests__hor64__fns 205 13 8_4_22_4]
+G c Z b b [sin flux_horizon_tests__hor64__fns__aux 54 13 45_4_8_4_22_4]
+G c Z b b [cos flux_horizon_tests__hor64__fns__aux 63 13 45_4_8_4_22_4]
+G c Z b b [tan flux_horizon_tests__hor64__fns__aux 72 13 45_4_8_4_22_4]
+G c Z b b [exp flux_horizon_tests__hor64__fns__aux 81 13 45_4_8_4_22_4]
+G c Z b b [sqrt flux_horizon_tests__hor64__fns__aux 90 13 45_4_8_4_22_4]
+G c Z b b [log flux_horizon_tests__hor64__fns__aux 99 13 45_4_8_4_22_4]
+G c Z b b [acos flux_horizon_tests__hor64__fns__aux 108 13 45_4_8_4_22_4]
+G c Z b b [asin flux_horizon_tests__hor64__fns__aux 117 13 45_4_8_4_22_4]
+G c Z b b [atan flux_horizon_tests__hor64__fns__aux 126 13 45_4_8_4_22_4]
+G c Z b b [sinh flux_horizon_tests__hor64__fns__aux 135 13 45_4_8_4_22_4]
+G c Z b b [cosh flux_horizon_tests__hor64__fns__aux 144 13 45_4_8_4_22_4]
+G c Z b b [tanh flux_horizon_tests__hor64__fns__aux 153 13 45_4_8_4_22_4]
+G c Z b b [pow flux_horizon_tests__hor64__fns__aux 162 13 45_4_8_4_22_4]
+G c Z b b [exp_strict flux_horizon_tests__hor64__fns 65 13 8_4_22_4]
+G c Z b b [local_atan flux_horizon_tests__hor64__fns 69 13 8_4_22_4]
+G c Z b b [is_finite flux_horizon_tests__hor64 38 13 22_4]
+G c Z b b [fail flux_horizon_tests__hor64 41 13 22_4]
+G c Z b b [no_value_result flux_horizon_tests__hor64 44 13 22_4]
+G c Z b b [value_of flux_horizon_tests__hor64 47 13 22_4]
+G c Z b b [haversine flux_horizon_tests__hor64 55 13 22_4]
+G c Z b b [is_zero flux_horizon_tests__hor64 61 13 22_4]
+G c Z b b [in_range flux_horizon_tests__hor64 65 13 22_4]
+G c Z b b [check_sky flux_horizon_tests__hor64 73 13 22_4]
+G c Z b b [magnitude_from_flux_ratio flux_horizon_tests__mag32 19 13 24_4]
+G c Z b b [flux_ratio_from_magnitude flux_horizon_tests__mag32 21 13 24_4]
+G c Z b b [magnitude_sum flux_horizon_tests__mag32 24 13 24_4]
+G c Z b b [distance_modulus flux_horizon_tests__mag32 27 13 24_4]
+G c Z b b [distance_from_modulus flux_horizon_tests__mag32 29 13 24_4]
+G c Z b b [absolute_magnitude flux_horizon_tests__mag32 31 13 24_4]
+G c Z b b [magnitude_per_pixel flux_horizon_tests__mag32 34 13 24_4]
+G c Z b b [count_rate flux_horizon_tests__mag32 38 13 24_4]
+G c Z b b [surface_brightness flux_horizon_tests__mag32 40 13 24_4]
+G c Z b b [apparent_magnitude flux_horizon_tests__mag32 43 13 24_4]
+G c Z b b [magnitude_error_from_snr flux_horizon_tests__mag32 46 13 24_4]
+G c Z b b [magnitude_total flux_horizon_tests__mag32 48 13 24_4]
+G c Z b b [real_arrayIP flux_horizon_tests__mag32 9 9 24_4]
+G c Z b b [resultIP flux_horizon_tests__mag32 10 9 24_4]
+G c Z b b [sqrt flux_horizon_tests__mag32__fns 53 13 7_4_24_4]
+G c Z b b [log flux_horizon_tests__mag32__fns 76 13 7_4_24_4]
+G c Z b b [log flux_horizon_tests__mag32__fns 80 13 7_4_24_4]
+G c Z b b [exp flux_horizon_tests__mag32__fns 84 13 7_4_24_4]
+G c Z b b [Oexpon flux_horizon_tests__mag32__fns 87 13 7_4_24_4]
+G c Z b b [sin flux_horizon_tests__mag32__fns 95 13 7_4_24_4]
+G c Z b b [sin flux_horizon_tests__mag32__fns 100 13 7_4_24_4]
+G c Z b b [cos flux_horizon_tests__mag32__fns 105 13 7_4_24_4]
+G c Z b b [cos flux_horizon_tests__mag32__fns 110 13 7_4_24_4]
+G c Z b b [tan flux_horizon_tests__mag32__fns 115 13 7_4_24_4]
+G c Z b b [tan flux_horizon_tests__mag32__fns 118 13 7_4_24_4]
+G c Z b b [cot flux_horizon_tests__mag32__fns 123 13 7_4_24_4]
+G c Z b b [cot flux_horizon_tests__mag32__fns 126 13 7_4_24_4]
+G c Z b b [arcsin flux_horizon_tests__mag32__fns 132 13 7_4_24_4]
+G c Z b b [arcsin flux_horizon_tests__mag32__fns 136 13 7_4_24_4]
+G c Z b b [arccos flux_horizon_tests__mag32__fns 140 13 7_4_24_4]
+G c Z b b [arccos flux_horizon_tests__mag32__fns 144 13 7_4_24_4]
+G c Z b b [arctan flux_horizon_tests__mag32__fns 148 13 7_4_24_4]
+G c Z b b [arctan flux_horizon_tests__mag32__fns 155 13 7_4_24_4]
+G c Z b b [arccot flux_horizon_tests__mag32__fns 163 13 7_4_24_4]
+G c Z b b [arccot flux_horizon_tests__mag32__fns 170 13 7_4_24_4]
+G c Z b b [sinh flux_horizon_tests__mag32__fns 178 13 7_4_24_4]
+G c Z b b [cosh flux_horizon_tests__mag32__fns 181 13 7_4_24_4]
+G c Z b b [tanh flux_horizon_tests__mag32__fns 185 13 7_4_24_4]
+G c Z b b [coth flux_horizon_tests__mag32__fns 189 13 7_4_24_4]
+G c Z b b [arcsinh flux_horizon_tests__mag32__fns 193 13 7_4_24_4]
+G c Z b b [arccosh flux_horizon_tests__mag32__fns 196 13 7_4_24_4]
+G c Z b b [arctanh flux_horizon_tests__mag32__fns 201 13 7_4_24_4]
+G c Z b b [arccoth flux_horizon_tests__mag32__fns 205 13 7_4_24_4]
+G c Z b b [sin flux_horizon_tests__mag32__fns__aux 54 13 45_4_7_4_24_4]
+G c Z b b [cos flux_horizon_tests__mag32__fns__aux 63 13 45_4_7_4_24_4]
+G c Z b b [tan flux_horizon_tests__mag32__fns__aux 72 13 45_4_7_4_24_4]
+G c Z b b [exp flux_horizon_tests__mag32__fns__aux 81 13 45_4_7_4_24_4]
+G c Z b b [sqrt flux_horizon_tests__mag32__fns__aux 90 13 45_4_7_4_24_4]
+G c Z b b [log flux_horizon_tests__mag32__fns__aux 99 13 45_4_7_4_24_4]
+G c Z b b [acos flux_horizon_tests__mag32__fns__aux 108 13 45_4_7_4_24_4]
+G c Z b b [asin flux_horizon_tests__mag32__fns__aux 117 13 45_4_7_4_24_4]
+G c Z b b [atan flux_horizon_tests__mag32__fns__aux 126 13 45_4_7_4_24_4]
+G c Z b b [sinh flux_horizon_tests__mag32__fns__aux 135 13 45_4_7_4_24_4]
+G c Z b b [cosh flux_horizon_tests__mag32__fns__aux 144 13 45_4_7_4_24_4]
+G c Z b b [tanh flux_horizon_tests__mag32__fns__aux 153 13 45_4_7_4_24_4]
+G c Z b b [pow flux_horizon_tests__mag32__fns__aux 162 13 45_4_7_4_24_4]
+G c Z b b [exp_strict flux_horizon_tests__mag32__fns 65 13 7_4_24_4]
+G c Z b b [local_atan flux_horizon_tests__mag32__fns 69 13 7_4_24_4]
+G c Z b b [is_finite flux_horizon_tests__mag32 33 13 24_4]
+G c Z b b [fail flux_horizon_tests__mag32 35 13 24_4]
+G c Z b b [fail flux_horizon_tests__mag32 37 13 24_4]
+G c Z b b [value_of flux_horizon_tests__mag32 41 13 24_4]
+G c Z b b [log_one_plus flux_horizon_tests__mag32 45 13 24_4]
+G c Z b b [evaluate flux_horizon_tests__mag32 63 13 24_4]
+G c Z b b [magnitude_from_flux_ratio flux_horizon_tests__mag64 19 13 25_4]
+G c Z b b [flux_ratio_from_magnitude flux_horizon_tests__mag64 21 13 25_4]
+G c Z b b [magnitude_sum flux_horizon_tests__mag64 24 13 25_4]
+G c Z b b [distance_modulus flux_horizon_tests__mag64 27 13 25_4]
+G c Z b b [distance_from_modulus flux_horizon_tests__mag64 29 13 25_4]
+G c Z b b [absolute_magnitude flux_horizon_tests__mag64 31 13 25_4]
+G c Z b b [magnitude_per_pixel flux_horizon_tests__mag64 34 13 25_4]
+G c Z b b [count_rate flux_horizon_tests__mag64 38 13 25_4]
+G c Z b b [surface_brightness flux_horizon_tests__mag64 40 13 25_4]
+G c Z b b [apparent_magnitude flux_horizon_tests__mag64 43 13 25_4]
+G c Z b b [magnitude_error_from_snr flux_horizon_tests__mag64 46 13 25_4]
+G c Z b b [magnitude_total flux_horizon_tests__mag64 48 13 25_4]
+G c Z b b [real_arrayIP flux_horizon_tests__mag64 9 9 25_4]
+G c Z b b [resultIP flux_horizon_tests__mag64 10 9 25_4]
+G c Z b b [sqrt flux_horizon_tests__mag64__fns 53 13 7_4_25_4]
+G c Z b b [log flux_horizon_tests__mag64__fns 76 13 7_4_25_4]
+G c Z b b [log flux_horizon_tests__mag64__fns 80 13 7_4_25_4]
+G c Z b b [exp flux_horizon_tests__mag64__fns 84 13 7_4_25_4]
+G c Z b b [Oexpon flux_horizon_tests__mag64__fns 87 13 7_4_25_4]
+G c Z b b [sin flux_horizon_tests__mag64__fns 95 13 7_4_25_4]
+G c Z b b [sin flux_horizon_tests__mag64__fns 100 13 7_4_25_4]
+G c Z b b [cos flux_horizon_tests__mag64__fns 105 13 7_4_25_4]
+G c Z b b [cos flux_horizon_tests__mag64__fns 110 13 7_4_25_4]
+G c Z b b [tan flux_horizon_tests__mag64__fns 115 13 7_4_25_4]
+G c Z b b [tan flux_horizon_tests__mag64__fns 118 13 7_4_25_4]
+G c Z b b [cot flux_horizon_tests__mag64__fns 123 13 7_4_25_4]
+G c Z b b [cot flux_horizon_tests__mag64__fns 126 13 7_4_25_4]
+G c Z b b [arcsin flux_horizon_tests__mag64__fns 132 13 7_4_25_4]
+G c Z b b [arcsin flux_horizon_tests__mag64__fns 136 13 7_4_25_4]
+G c Z b b [arccos flux_horizon_tests__mag64__fns 140 13 7_4_25_4]
+G c Z b b [arccos flux_horizon_tests__mag64__fns 144 13 7_4_25_4]
+G c Z b b [arctan flux_horizon_tests__mag64__fns 148 13 7_4_25_4]
+G c Z b b [arctan flux_horizon_tests__mag64__fns 155 13 7_4_25_4]
+G c Z b b [arccot flux_horizon_tests__mag64__fns 163 13 7_4_25_4]
+G c Z b b [arccot flux_horizon_tests__mag64__fns 170 13 7_4_25_4]
+G c Z b b [sinh flux_horizon_tests__mag64__fns 178 13 7_4_25_4]
+G c Z b b [cosh flux_horizon_tests__mag64__fns 181 13 7_4_25_4]
+G c Z b b [tanh flux_horizon_tests__mag64__fns 185 13 7_4_25_4]
+G c Z b b [coth flux_horizon_tests__mag64__fns 189 13 7_4_25_4]
+G c Z b b [arcsinh flux_horizon_tests__mag64__fns 193 13 7_4_25_4]
+G c Z b b [arccosh flux_horizon_tests__mag64__fns 196 13 7_4_25_4]
+G c Z b b [arctanh flux_horizon_tests__mag64__fns 201 13 7_4_25_4]
+G c Z b b [arccoth flux_horizon_tests__mag64__fns 205 13 7_4_25_4]
+G c Z b b [sin flux_horizon_tests__mag64__fns__aux 54 13 45_4_7_4_25_4]
+G c Z b b [cos flux_horizon_tests__mag64__fns__aux 63 13 45_4_7_4_25_4]
+G c Z b b [tan flux_horizon_tests__mag64__fns__aux 72 13 45_4_7_4_25_4]
+G c Z b b [exp flux_horizon_tests__mag64__fns__aux 81 13 45_4_7_4_25_4]
+G c Z b b [sqrt flux_horizon_tests__mag64__fns__aux 90 13 45_4_7_4_25_4]
+G c Z b b [log flux_horizon_tests__mag64__fns__aux 99 13 45_4_7_4_25_4]
+G c Z b b [acos flux_horizon_tests__mag64__fns__aux 108 13 45_4_7_4_25_4]
+G c Z b b [asin flux_horizon_tests__mag64__fns__aux 117 13 45_4_7_4_25_4]
+G c Z b b [atan flux_horizon_tests__mag64__fns__aux 126 13 45_4_7_4_25_4]
+G c Z b b [sinh flux_horizon_tests__mag64__fns__aux 135 13 45_4_7_4_25_4]
+G c Z b b [cosh flux_horizon_tests__mag64__fns__aux 144 13 45_4_7_4_25_4]
+G c Z b b [tanh flux_horizon_tests__mag64__fns__aux 153 13 45_4_7_4_25_4]
+G c Z b b [pow flux_horizon_tests__mag64__fns__aux 162 13 45_4_7_4_25_4]
+G c Z b b [exp_strict flux_horizon_tests__mag64__fns 65 13 7_4_25_4]
+G c Z b b [local_atan flux_horizon_tests__mag64__fns 69 13 7_4_25_4]
+G c Z b b [is_finite flux_horizon_tests__mag64 33 13 25_4]
+G c Z b b [fail flux_horizon_tests__mag64 35 13 25_4]
+G c Z b b [fail flux_horizon_tests__mag64 37 13 25_4]
+G c Z b b [value_of flux_horizon_tests__mag64 41 13 25_4]
+G c Z b b [log_one_plus flux_horizon_tests__mag64 45 13 25_4]
+G c Z b b [evaluate flux_horizon_tests__mag64 63 13 25_4]
+G c Z b b [plate_scale flux_horizon_tests__plate32 19 13 26_4]
+G c Z b b [angular_size flux_horizon_tests__plate32 21 13 26_4]
+G c Z b b [size_from_angle flux_horizon_tests__plate32 23 13 26_4]
+G c Z b b [focal_plane_angle flux_horizon_tests__plate32 25 13 26_4]
+G c Z b b [focal_plane_offset flux_horizon_tests__plate32 28 13 26_4]
+G c Z b b [diffraction_limit flux_horizon_tests__plate32 31 13 26_4]
+G c Z b b [resultIP flux_horizon_tests__plate32 10 9 26_4]
+G c Z b b [sqrt flux_horizon_tests__plate32__fns 53 13 7_4_26_4]
+G c Z b b [log flux_horizon_tests__plate32__fns 76 13 7_4_26_4]
+G c Z b b [log flux_horizon_tests__plate32__fns 80 13 7_4_26_4]
+G c Z b b [exp flux_horizon_tests__plate32__fns 84 13 7_4_26_4]
+G c Z b b [Oexpon flux_horizon_tests__plate32__fns 87 13 7_4_26_4]
+G c Z b b [sin flux_horizon_tests__plate32__fns 95 13 7_4_26_4]
+G c Z b b [sin flux_horizon_tests__plate32__fns 100 13 7_4_26_4]
+G c Z b b [cos flux_horizon_tests__plate32__fns 105 13 7_4_26_4]
+G c Z b b [cos flux_horizon_tests__plate32__fns 110 13 7_4_26_4]
+G c Z b b [tan flux_horizon_tests__plate32__fns 115 13 7_4_26_4]
+G c Z b b [tan flux_horizon_tests__plate32__fns 118 13 7_4_26_4]
+G c Z b b [cot flux_horizon_tests__plate32__fns 123 13 7_4_26_4]
+G c Z b b [cot flux_horizon_tests__plate32__fns 126 13 7_4_26_4]
+G c Z b b [arcsin flux_horizon_tests__plate32__fns 132 13 7_4_26_4]
+G c Z b b [arcsin flux_horizon_tests__plate32__fns 136 13 7_4_26_4]
+G c Z b b [arccos flux_horizon_tests__plate32__fns 140 13 7_4_26_4]
+G c Z b b [arccos flux_horizon_tests__plate32__fns 144 13 7_4_26_4]
+G c Z b b [arctan flux_horizon_tests__plate32__fns 148 13 7_4_26_4]
+G c Z b b [arctan flux_horizon_tests__plate32__fns 155 13 7_4_26_4]
+G c Z b b [arccot flux_horizon_tests__plate32__fns 163 13 7_4_26_4]
+G c Z b b [arccot flux_horizon_tests__plate32__fns 170 13 7_4_26_4]
+G c Z b b [sinh flux_horizon_tests__plate32__fns 178 13 7_4_26_4]
+G c Z b b [cosh flux_horizon_tests__plate32__fns 181 13 7_4_26_4]
+G c Z b b [tanh flux_horizon_tests__plate32__fns 185 13 7_4_26_4]
+G c Z b b [coth flux_horizon_tests__plate32__fns 189 13 7_4_26_4]
+G c Z b b [arcsinh flux_horizon_tests__plate32__fns 193 13 7_4_26_4]
+G c Z b b [arccosh flux_horizon_tests__plate32__fns 196 13 7_4_26_4]
+G c Z b b [arctanh flux_horizon_tests__plate32__fns 201 13 7_4_26_4]
+G c Z b b [arccoth flux_horizon_tests__plate32__fns 205 13 7_4_26_4]
+G c Z b b [sin flux_horizon_tests__plate32__fns__aux 54 13 45_4_7_4_26_4]
+G c Z b b [cos flux_horizon_tests__plate32__fns__aux 63 13 45_4_7_4_26_4]
+G c Z b b [tan flux_horizon_tests__plate32__fns__aux 72 13 45_4_7_4_26_4]
+G c Z b b [exp flux_horizon_tests__plate32__fns__aux 81 13 45_4_7_4_26_4]
+G c Z b b [sqrt flux_horizon_tests__plate32__fns__aux 90 13 45_4_7_4_26_4]
+G c Z b b [log flux_horizon_tests__plate32__fns__aux 99 13 45_4_7_4_26_4]
+G c Z b b [acos flux_horizon_tests__plate32__fns__aux 108 13 45_4_7_4_26_4]
+G c Z b b [asin flux_horizon_tests__plate32__fns__aux 117 13 45_4_7_4_26_4]
+G c Z b b [atan flux_horizon_tests__plate32__fns__aux 126 13 45_4_7_4_26_4]
+G c Z b b [sinh flux_horizon_tests__plate32__fns__aux 135 13 45_4_7_4_26_4]
+G c Z b b [cosh flux_horizon_tests__plate32__fns__aux 144 13 45_4_7_4_26_4]
+G c Z b b [tanh flux_horizon_tests__plate32__fns__aux 153 13 45_4_7_4_26_4]
+G c Z b b [pow flux_horizon_tests__plate32__fns__aux 162 13 45_4_7_4_26_4]
+G c Z b b [exp_strict flux_horizon_tests__plate32__fns 65 13 7_4_26_4]
+G c Z b b [local_atan flux_horizon_tests__plate32__fns 69 13 7_4_26_4]
+G c Z b b [is_finite flux_horizon_tests__plate32 31 13 26_4]
+G c Z b b [fail flux_horizon_tests__plate32 34 13 26_4]
+G c Z b b [value_of flux_horizon_tests__plate32 37 13 26_4]
+G c Z b b [positive flux_horizon_tests__plate32 42 13 26_4]
+G c Z b b [plate_scale flux_horizon_tests__plate64 19 13 27_4]
+G c Z b b [angular_size flux_horizon_tests__plate64 21 13 27_4]
+G c Z b b [size_from_angle flux_horizon_tests__plate64 23 13 27_4]
+G c Z b b [focal_plane_angle flux_horizon_tests__plate64 25 13 27_4]
+G c Z b b [focal_plane_offset flux_horizon_tests__plate64 28 13 27_4]
+G c Z b b [diffraction_limit flux_horizon_tests__plate64 31 13 27_4]
+G c Z b b [resultIP flux_horizon_tests__plate64 10 9 27_4]
+G c Z b b [sqrt flux_horizon_tests__plate64__fns 53 13 7_4_27_4]
+G c Z b b [log flux_horizon_tests__plate64__fns 76 13 7_4_27_4]
+G c Z b b [log flux_horizon_tests__plate64__fns 80 13 7_4_27_4]
+G c Z b b [exp flux_horizon_tests__plate64__fns 84 13 7_4_27_4]
+G c Z b b [Oexpon flux_horizon_tests__plate64__fns 87 13 7_4_27_4]
+G c Z b b [sin flux_horizon_tests__plate64__fns 95 13 7_4_27_4]
+G c Z b b [sin flux_horizon_tests__plate64__fns 100 13 7_4_27_4]
+G c Z b b [cos flux_horizon_tests__plate64__fns 105 13 7_4_27_4]
+G c Z b b [cos flux_horizon_tests__plate64__fns 110 13 7_4_27_4]
+G c Z b b [tan flux_horizon_tests__plate64__fns 115 13 7_4_27_4]
+G c Z b b [tan flux_horizon_tests__plate64__fns 118 13 7_4_27_4]
+G c Z b b [cot flux_horizon_tests__plate64__fns 123 13 7_4_27_4]
+G c Z b b [cot flux_horizon_tests__plate64__fns 126 13 7_4_27_4]
+G c Z b b [arcsin flux_horizon_tests__plate64__fns 132 13 7_4_27_4]
+G c Z b b [arcsin flux_horizon_tests__plate64__fns 136 13 7_4_27_4]
+G c Z b b [arccos flux_horizon_tests__plate64__fns 140 13 7_4_27_4]
+G c Z b b [arccos flux_horizon_tests__plate64__fns 144 13 7_4_27_4]
+G c Z b b [arctan flux_horizon_tests__plate64__fns 148 13 7_4_27_4]
+G c Z b b [arctan flux_horizon_tests__plate64__fns 155 13 7_4_27_4]
+G c Z b b [arccot flux_horizon_tests__plate64__fns 163 13 7_4_27_4]
+G c Z b b [arccot flux_horizon_tests__plate64__fns 170 13 7_4_27_4]
+G c Z b b [sinh flux_horizon_tests__plate64__fns 178 13 7_4_27_4]
+G c Z b b [cosh flux_horizon_tests__plate64__fns 181 13 7_4_27_4]
+G c Z b b [tanh flux_horizon_tests__plate64__fns 185 13 7_4_27_4]
+G c Z b b [coth flux_horizon_tests__plate64__fns 189 13 7_4_27_4]
+G c Z b b [arcsinh flux_horizon_tests__plate64__fns 193 13 7_4_27_4]
+G c Z b b [arccosh flux_horizon_tests__plate64__fns 196 13 7_4_27_4]
+G c Z b b [arctanh flux_horizon_tests__plate64__fns 201 13 7_4_27_4]
+G c Z b b [arccoth flux_horizon_tests__plate64__fns 205 13 7_4_27_4]
+G c Z b b [sin flux_horizon_tests__plate64__fns__aux 54 13 45_4_7_4_27_4]
+G c Z b b [cos flux_horizon_tests__plate64__fns__aux 63 13 45_4_7_4_27_4]
+G c Z b b [tan flux_horizon_tests__plate64__fns__aux 72 13 45_4_7_4_27_4]
+G c Z b b [exp flux_horizon_tests__plate64__fns__aux 81 13 45_4_7_4_27_4]
+G c Z b b [sqrt flux_horizon_tests__plate64__fns__aux 90 13 45_4_7_4_27_4]
+G c Z b b [log flux_horizon_tests__plate64__fns__aux 99 13 45_4_7_4_27_4]
+G c Z b b [acos flux_horizon_tests__plate64__fns__aux 108 13 45_4_7_4_27_4]
+G c Z b b [asin flux_horizon_tests__plate64__fns__aux 117 13 45_4_7_4_27_4]
+G c Z b b [atan flux_horizon_tests__plate64__fns__aux 126 13 45_4_7_4_27_4]
+G c Z b b [sinh flux_horizon_tests__plate64__fns__aux 135 13 45_4_7_4_27_4]
+G c Z b b [cosh flux_horizon_tests__plate64__fns__aux 144 13 45_4_7_4_27_4]
+G c Z b b [tanh flux_horizon_tests__plate64__fns__aux 153 13 45_4_7_4_27_4]
+G c Z b b [pow flux_horizon_tests__plate64__fns__aux 162 13 45_4_7_4_27_4]
+G c Z b b [exp_strict flux_horizon_tests__plate64__fns 65 13 7_4_27_4]
+G c Z b b [local_atan flux_horizon_tests__plate64__fns 69 13 7_4_27_4]
+G c Z b b [is_finite flux_horizon_tests__plate64 31 13 27_4]
+G c Z b b [fail flux_horizon_tests__plate64 34 13 27_4]
+G c Z b b [value_of flux_horizon_tests__plate64 37 13 27_4]
+G c Z b b [positive flux_horizon_tests__plate64 42 13 27_4]
+G c Z b b [bits flux_horizon_tests 28 13 none]
+G c Z b b [name flux_horizon_tests 33 24 none]
+G c Z b b [register_tests flux_horizon_tests 34 25 none]
+G c Z b b [case_typeDF flux_horizon_tests 31 9 none]
+G c Z b b [case_typeIP flux_horizon_tests 31 9 none]
+G c Z b b [TcellsBIP flux_horizon_tests 37 4 none]
+G c Z b b [TcellsBDI flux_horizon_tests 37 4 none]
+G c Z b b [TcellsBDA flux_horizon_tests 37 4 none]
+G c Z b b [TcellsBDF flux_horizon_tests 37 4 none]
+G c Z b b [split flux_horizon_tests 39 14 none]
+G c Z b b [to_long flux_horizon_tests 55 13 none]
+G c Z b b [outcomeIP flux_horizon_tests 62 9 none]
+G c Z b b [count_pairIP flux_horizon_tests 94 9 none]
+G c Z b b [countsIP flux_horizon_tests 98 9 none]
+G c Z b b [fixture flux_horizon_tests 303 13 none]
+G c Z b b [data flux_horizon_tests 308 13 none]
+G c Z b b [replay_32R flux_horizon_tests__replay_32GP12151 313 13 none]
+G c Z b b [replay_32 flux_horizon_tests 313 13 none]
+G c Z b b [replay_64R flux_horizon_tests__replay_64GP12227 314 13 none]
+G c Z b b [replay_64 flux_horizon_tests 314 13 none]
+G c Z b b [main_counts_ok flux_horizon_tests 317 13 none]
+G c Z b b [rate_counts_ok flux_horizon_tests 323 13 none]
+G c Z b b [test_replay flux_horizon_tests 419 14 none]
+G c Z b b [test_flux flux_horizon_tests 451 14 none]
+G c Z b b [test_flux_errors flux_horizon_tests 505 14 none]
+G c Z b b [test_horizon flux_horizon_tests 530 14 none]
+G c Z b b [test_rates flux_horizon_tests 563 14 none]
+G r i none [b flux_horizon_tests 14 1 none] [flux_density ricemath_astro_obs 14 28 none]
+G r i none [b flux_horizon_tests 14 1 none] [horizon ricemath_astro_obs 13 28 none]
+G r i none [b flux_horizon_tests 14 1 none] [magnitude ricemath_astro_obs 7 28 none]
+G r i none [b flux_horizon_tests 14 1 none] [platescale ricemath_astro_obs 8 28 none]
+G r s test_suite [suite flux_horizon_tests 4 13 none] [test_suiteIP aunit__test_suites 82 9 none]
+G r s test_case [suite flux_horizon_tests 4 13 none] [test_caseIP aunit__test_cases 116 9 none]
+G r c none [suite flux_horizon_tests 4 13 none] [add_test aunit__test_suites 48 14 none]
+G r c none [ab_magnitude flux_horizon_tests__flux32 27 13 19_4] [invalid ricemath_astro_obs 30 13 none]
+G r c none [ab_magnitude flux_horizon_tests__flux32 27 13 19_4] [no_value_error ricemath_astro_obs 33 13 none]
+G r c none [flux_density_from_ab flux_horizon_tests__flux32 32 13 19_4] [invalid ricemath_astro_obs 30 13 none]
+G r c none [flux_density_from_ab flux_horizon_tests__flux32 32 13 19_4] [no_value_error ricemath_astro_obs 33 13 none]
+G r c none [st_magnitude flux_horizon_tests__flux32 37 13 19_4] [invalid ricemath_astro_obs 30 13 none]
+G r c none [st_magnitude flux_horizon_tests__flux32 37 13 19_4] [no_value_error ricemath_astro_obs 33 13 none]
+G r c none [flux_density_from_st flux_horizon_tests__flux32 41 13 19_4] [invalid ricemath_astro_obs 30 13 none]
+G r c none [flux_density_from_st flux_horizon_tests__flux32 41 13 19_4] [no_value_error ricemath_astro_obs 33 13 none]
+G r c none [flux_nu_from_lambda flux_horizon_tests__flux32 45 13 19_4] [invalid ricemath_astro_obs 30 13 none]
+G r c none [flux_nu_from_lambda flux_horizon_tests__flux32 45 13 19_4] [no_value_error ricemath_astro_obs 33 13 none]
+G r c none [flux_lambda_from_nu flux_horizon_tests__flux32 52 13 19_4] [invalid ricemath_astro_obs 30 13 none]
+G r c none [flux_lambda_from_nu flux_horizon_tests__flux32 52 13 19_4] [no_value_error ricemath_astro_obs 33 13 none]
+G r s error [resultIP flux_horizon_tests__flux32 16 9 19_4] [errorIP ricemath_astro_obs 16 9 none]
+G r c none [fail flux_horizon_tests__flux32 28 13 19_4] [invalid ricemath_astro_obs 30 13 none]
+G r c none [value_of flux_horizon_tests__flux32 31 13 19_4] [no_value_error ricemath_astro_obs 33 13 none]
+G r c none [ab_magnitude flux_horizon_tests__flux64 27 13 20_4] [invalid ricemath_astro_obs 30 13 none]
+G r c none [ab_magnitude flux_horizon_tests__flux64 27 13 20_4] [no_value_error ricemath_astro_obs 33 13 none]
+G r c none [flux_density_from_ab flux_horizon_tests__flux64 32 13 20_4] [invalid ricemath_astro_obs 30 13 none]
+G r c none [flux_density_from_ab flux_horizon_tests__flux64 32 13 20_4] [no_value_error ricemath_astro_obs 33 13 none]
+G r c none [st_magnitude flux_horizon_tests__flux64 37 13 20_4] [invalid ricemath_astro_obs 30 13 none]
+G r c none [st_magnitude flux_horizon_tests__flux64 37 13 20_4] [no_value_error ricemath_astro_obs 33 13 none]
+G r c none [flux_density_from_st flux_horizon_tests__flux64 41 13 20_4] [invalid ricemath_astro_obs 30 13 none]
+G r c none [flux_density_from_st flux_horizon_tests__flux64 41 13 20_4] [no_value_error ricemath_astro_obs 33 13 none]
+G r c none [flux_nu_from_lambda flux_horizon_tests__flux64 45 13 20_4] [invalid ricemath_astro_obs 30 13 none]
+G r c none [flux_nu_from_lambda flux_horizon_tests__flux64 45 13 20_4] [no_value_error ricemath_astro_obs 33 13 none]
+G r c none [flux_lambda_from_nu flux_horizon_tests__flux64 52 13 20_4] [invalid ricemath_astro_obs 30 13 none]
+G r c none [flux_lambda_from_nu flux_horizon_tests__flux64 52 13 20_4] [no_value_error ricemath_astro_obs 33 13 none]
+G r s error [resultIP flux_horizon_tests__flux64 16 9 20_4] [errorIP ricemath_astro_obs 16 9 none]
+G r c none [fail flux_horizon_tests__flux64 28 13 20_4] [invalid ricemath_astro_obs 30 13 none]
+G r c none [value_of flux_horizon_tests__flux64 31 13 20_4] [no_value_error ricemath_astro_obs 33 13 none]
+G r c none [zenith_distance flux_horizon_tests__hor32 26 13 21_4] [invalid ricemath_astro_obs 30 13 none]
+G r c none [zenith_distance flux_horizon_tests__hor32 26 13 21_4] [no_value_error ricemath_astro_obs 33 13 none]
+G r c none [parallactic_angle flux_horizon_tests__hor32 31 13 21_4] [invalid ricemath_astro_obs 30 13 none]
+G r c none [parallactic_angle flux_horizon_tests__hor32 31 13 21_4] [no_value_error ricemath_astro_obs 33 13 none]
+G r c none [hour_angle_at_zenith_distance flux_horizon_tests__hor32 38 13 21_4] [invalid ricemath_astro_obs 30 13 none]
+G r c none [hour_angle_at_zenith_distance flux_horizon_tests__hor32 38 13 21_4] [no_value_error ricemath_astro_obs 33 13 none]
+G r c none [zenith_distance_rate flux_horizon_tests__hor32 47 13 21_4] [invalid ricemath_astro_obs 30 13 none]
+G r c none [zenith_distance_rate flux_horizon_tests__hor32 47 13 21_4] [no_value_error ricemath_astro_obs 33 13 none]
+G r c none [parallactic_angle_rate flux_horizon_tests__hor32 53 13 21_4] [invalid ricemath_astro_obs 30 13 none]
+G r c none [parallactic_angle_rate flux_horizon_tests__hor32 53 13 21_4] [no_value_error ricemath_astro_obs 33 13 none]
+G r s error [resultIP flux_horizon_tests__hor32 15 9 21_4] [errorIP ricemath_astro_obs 16 9 none]
+G r c none [fail flux_horizon_tests__hor32 41 13 21_4] [invalid ricemath_astro_obs 30 13 none]
+G r c none [no_value_result flux_horizon_tests__hor32 44 13 21_4] [no_value_error ricemath_astro_obs 33 13 none]
+G r c none [value_of flux_horizon_tests__hor32 47 13 21_4] [no_value_error ricemath_astro_obs 33 13 none]
+G r c none [in_range flux_horizon_tests__hor32 65 13 21_4] [invalid ricemath_astro_obs 30 13 none]
+G r c none [check_sky flux_horizon_tests__hor32 73 13 21_4] [invalid ricemath_astro_obs 30 13 none]
+G r c none [zenith_distance flux_horizon_tests__hor64 26 13 22_4] [invalid ricemath_astro_obs 30 13 none]
+G r c none [zenith_distance flux_horizon_tests__hor64 26 13 22_4] [no_value_error ricemath_astro_obs 33 13 none]
+G r c none [parallactic_angle flux_horizon_tests__hor64 31 13 22_4] [invalid ricemath_astro_obs 30 13 none]
+G r c none [parallactic_angle flux_horizon_tests__hor64 31 13 22_4] [no_value_error ricemath_astro_obs 33 13 none]
+G r c none [hour_angle_at_zenith_distance flux_horizon_tests__hor64 38 13 22_4] [invalid ricemath_astro_obs 30 13 none]
+G r c none [hour_angle_at_zenith_distance flux_horizon_tests__hor64 38 13 22_4] [no_value_error ricemath_astro_obs 33 13 none]
+G r c none [zenith_distance_rate flux_horizon_tests__hor64 47 13 22_4] [invalid ricemath_astro_obs 30 13 none]
+G r c none [zenith_distance_rate flux_horizon_tests__hor64 47 13 22_4] [no_value_error ricemath_astro_obs 33 13 none]
+G r c none [parallactic_angle_rate flux_horizon_tests__hor64 53 13 22_4] [invalid ricemath_astro_obs 30 13 none]
+G r c none [parallactic_angle_rate flux_horizon_tests__hor64 53 13 22_4] [no_value_error ricemath_astro_obs 33 13 none]
+G r s error [resultIP flux_horizon_tests__hor64 15 9 22_4] [errorIP ricemath_astro_obs 16 9 none]
+G r c none [fail flux_horizon_tests__hor64 41 13 22_4] [invalid ricemath_astro_obs 30 13 none]
+G r c none [no_value_result flux_horizon_tests__hor64 44 13 22_4] [no_value_error ricemath_astro_obs 33 13 none]
+G r c none [value_of flux_horizon_tests__hor64 47 13 22_4] [no_value_error ricemath_astro_obs 33 13 none]
+G r c none [in_range flux_horizon_tests__hor64 65 13 22_4] [invalid ricemath_astro_obs 30 13 none]
+G r c none [check_sky flux_horizon_tests__hor64 73 13 22_4] [invalid ricemath_astro_obs 30 13 none]
+G r c none [magnitude_from_flux_ratio flux_horizon_tests__mag32 19 13 24_4] [invalid ricemath_astro_obs 30 13 none]
+G r c none [magnitude_from_flux_ratio flux_horizon_tests__mag32 19 13 24_4] [no_value_error ricemath_astro_obs 33 13 none]
+G r c none [flux_ratio_from_magnitude flux_horizon_tests__mag32 21 13 24_4] [invalid ricemath_astro_obs 30 13 none]
+G r c none [flux_ratio_from_magnitude flux_horizon_tests__mag32 21 13 24_4] [no_value_error ricemath_astro_obs 33 13 none]
+G r c none [magnitude_sum flux_horizon_tests__mag32 24 13 24_4] [invalid ricemath_astro_obs 30 13 none]
+G r c none [magnitude_sum flux_horizon_tests__mag32 24 13 24_4] [no_value_error ricemath_astro_obs 33 13 none]
+G r c none [distance_modulus flux_horizon_tests__mag32 27 13 24_4] [invalid ricemath_astro_obs 30 13 none]
+G r c none [distance_modulus flux_horizon_tests__mag32 27 13 24_4] [no_value_error ricemath_astro_obs 33 13 none]
+G r c none [distance_from_modulus flux_horizon_tests__mag32 29 13 24_4] [invalid ricemath_astro_obs 30 13 none]
+G r c none [distance_from_modulus flux_horizon_tests__mag32 29 13 24_4] [no_value_error ricemath_astro_obs 33 13 none]
+G r c none [absolute_magnitude flux_horizon_tests__mag32 31 13 24_4] [invalid ricemath_astro_obs 30 13 none]
+G r c none [absolute_magnitude flux_horizon_tests__mag32 31 13 24_4] [no_value_error ricemath_astro_obs 33 13 none]
+G r c none [magnitude_per_pixel flux_horizon_tests__mag32 34 13 24_4] [invalid ricemath_astro_obs 30 13 none]
+G r c none [magnitude_per_pixel flux_horizon_tests__mag32 34 13 24_4] [no_value_error ricemath_astro_obs 33 13 none]
+G r c none [count_rate flux_horizon_tests__mag32 38 13 24_4] [invalid ricemath_astro_obs 30 13 none]
+G r c none [count_rate flux_horizon_tests__mag32 38 13 24_4] [no_value_error ricemath_astro_obs 33 13 none]
+G r c none [surface_brightness flux_horizon_tests__mag32 40 13 24_4] [invalid ricemath_astro_obs 30 13 none]
+G r c none [surface_brightness flux_horizon_tests__mag32 40 13 24_4] [no_value_error ricemath_astro_obs 33 13 none]
+G r c none [apparent_magnitude flux_horizon_tests__mag32 43 13 24_4] [invalid ricemath_astro_obs 30 13 none]
+G r c none [apparent_magnitude flux_horizon_tests__mag32 43 13 24_4] [no_value_error ricemath_astro_obs 33 13 none]
+G r c none [magnitude_error_from_snr flux_horizon_tests__mag32 46 13 24_4] [invalid ricemath_astro_obs 30 13 none]
+G r c none [magnitude_error_from_snr flux_horizon_tests__mag32 46 13 24_4] [no_value_error ricemath_astro_obs 33 13 none]
+G r c none [magnitude_total flux_horizon_tests__mag32 48 13 24_4] [invalid ricemath_astro_obs 30 13 none]
+G r c none [magnitude_total flux_horizon_tests__mag32 48 13 24_4] [no_value_error ricemath_astro_obs 33 13 none]
+G r s error [resultIP flux_horizon_tests__mag32 10 9 24_4] [errorIP ricemath_astro_obs 16 9 none]
+G r c none [fail flux_horizon_tests__mag32 35 13 24_4] [invalid ricemath_astro_obs 30 13 none]
+G r c none [fail flux_horizon_tests__mag32 37 13 24_4] [invalid ricemath_astro_obs 30 13 none]
+G r c none [value_of flux_horizon_tests__mag32 41 13 24_4] [no_value_error ricemath_astro_obs 33 13 none]
+G r c none [evaluate flux_horizon_tests__mag32 63 13 24_4] [invalid ricemath_astro_obs 30 13 none]
+G r c none [evaluate flux_horizon_tests__mag32 63 13 24_4] [no_value_error ricemath_astro_obs 33 13 none]
+G r c none [magnitude_from_flux_ratio flux_horizon_tests__mag64 19 13 25_4] [invalid ricemath_astro_obs 30 13 none]
+G r c none [magnitude_from_flux_ratio flux_horizon_tests__mag64 19 13 25_4] [no_value_error ricemath_astro_obs 33 13 none]
+G r c none [flux_ratio_from_magnitude flux_horizon_tests__mag64 21 13 25_4] [invalid ricemath_astro_obs 30 13 none]
+G r c none [flux_ratio_from_magnitude flux_horizon_tests__mag64 21 13 25_4] [no_value_error ricemath_astro_obs 33 13 none]
+G r c none [magnitude_sum flux_horizon_tests__mag64 24 13 25_4] [invalid ricemath_astro_obs 30 13 none]
+G r c none [magnitude_sum flux_horizon_tests__mag64 24 13 25_4] [no_value_error ricemath_astro_obs 33 13 none]
+G r c none [distance_modulus flux_horizon_tests__mag64 27 13 25_4] [invalid ricemath_astro_obs 30 13 none]
+G r c none [distance_modulus flux_horizon_tests__mag64 27 13 25_4] [no_value_error ricemath_astro_obs 33 13 none]
+G r c none [distance_from_modulus flux_horizon_tests__mag64 29 13 25_4] [invalid ricemath_astro_obs 30 13 none]
+G r c none [distance_from_modulus flux_horizon_tests__mag64 29 13 25_4] [no_value_error ricemath_astro_obs 33 13 none]
+G r c none [absolute_magnitude flux_horizon_tests__mag64 31 13 25_4] [invalid ricemath_astro_obs 30 13 none]
+G r c none [absolute_magnitude flux_horizon_tests__mag64 31 13 25_4] [no_value_error ricemath_astro_obs 33 13 none]
+G r c none [magnitude_per_pixel flux_horizon_tests__mag64 34 13 25_4] [invalid ricemath_astro_obs 30 13 none]
+G r c none [magnitude_per_pixel flux_horizon_tests__mag64 34 13 25_4] [no_value_error ricemath_astro_obs 33 13 none]
+G r c none [count_rate flux_horizon_tests__mag64 38 13 25_4] [invalid ricemath_astro_obs 30 13 none]
+G r c none [count_rate flux_horizon_tests__mag64 38 13 25_4] [no_value_error ricemath_astro_obs 33 13 none]
+G r c none [surface_brightness flux_horizon_tests__mag64 40 13 25_4] [invalid ricemath_astro_obs 30 13 none]
+G r c none [surface_brightness flux_horizon_tests__mag64 40 13 25_4] [no_value_error ricemath_astro_obs 33 13 none]
+G r c none [apparent_magnitude flux_horizon_tests__mag64 43 13 25_4] [invalid ricemath_astro_obs 30 13 none]
+G r c none [apparent_magnitude flux_horizon_tests__mag64 43 13 25_4] [no_value_error ricemath_astro_obs 33 13 none]
+G r c none [magnitude_error_from_snr flux_horizon_tests__mag64 46 13 25_4] [invalid ricemath_astro_obs 30 13 none]
+G r c none [magnitude_error_from_snr flux_horizon_tests__mag64 46 13 25_4] [no_value_error ricemath_astro_obs 33 13 none]
+G r c none [magnitude_total flux_horizon_tests__mag64 48 13 25_4] [invalid ricemath_astro_obs 30 13 none]
+G r c none [magnitude_total flux_horizon_tests__mag64 48 13 25_4] [no_value_error ricemath_astro_obs 33 13 none]
+G r s error [resultIP flux_horizon_tests__mag64 10 9 25_4] [errorIP ricemath_astro_obs 16 9 none]
+G r c none [fail flux_horizon_tests__mag64 35 13 25_4] [invalid ricemath_astro_obs 30 13 none]
+G r c none [fail flux_horizon_tests__mag64 37 13 25_4] [invalid ricemath_astro_obs 30 13 none]
+G r c none [value_of flux_horizon_tests__mag64 41 13 25_4] [no_value_error ricemath_astro_obs 33 13 none]
+G r c none [evaluate flux_horizon_tests__mag64 63 13 25_4] [invalid ricemath_astro_obs 30 13 none]
+G r c none [evaluate flux_horizon_tests__mag64 63 13 25_4] [no_value_error ricemath_astro_obs 33 13 none]
+G r c none [plate_scale flux_horizon_tests__plate32 19 13 26_4] [invalid ricemath_astro_obs 30 13 none]
+G r c none [plate_scale flux_horizon_tests__plate32 19 13 26_4] [no_value_error ricemath_astro_obs 33 13 none]
+G r c none [angular_size flux_horizon_tests__plate32 21 13 26_4] [invalid ricemath_astro_obs 30 13 none]
+G r c none [angular_size flux_horizon_tests__plate32 21 13 26_4] [no_value_error ricemath_astro_obs 33 13 none]
+G r c none [size_from_angle flux_horizon_tests__plate32 23 13 26_4] [invalid ricemath_astro_obs 30 13 none]
+G r c none [size_from_angle flux_horizon_tests__plate32 23 13 26_4] [no_value_error ricemath_astro_obs 33 13 none]
+G r c none [focal_plane_angle flux_horizon_tests__plate32 25 13 26_4] [invalid ricemath_astro_obs 30 13 none]
+G r c none [focal_plane_angle flux_horizon_tests__plate32 25 13 26_4] [no_value_error ricemath_astro_obs 33 13 none]
+G r c none [focal_plane_offset flux_horizon_tests__plate32 28 13 26_4] [invalid ricemath_astro_obs 30 13 none]
+G r c none [focal_plane_offset flux_horizon_tests__plate32 28 13 26_4] [no_value_error ricemath_astro_obs 33 13 none]
+G r c none [diffraction_limit flux_horizon_tests__plate32 31 13 26_4] [invalid ricemath_astro_obs 30 13 none]
+G r c none [diffraction_limit flux_horizon_tests__plate32 31 13 26_4] [no_value_error ricemath_astro_obs 33 13 none]
+G r s error [resultIP flux_horizon_tests__plate32 10 9 26_4] [errorIP ricemath_astro_obs 16 9 none]
+G r c none [fail flux_horizon_tests__plate32 34 13 26_4] [invalid ricemath_astro_obs 30 13 none]
+G r c none [value_of flux_horizon_tests__plate32 37 13 26_4] [no_value_error ricemath_astro_obs 33 13 none]
+G r c none [plate_scale flux_horizon_tests__plate64 19 13 27_4] [invalid ricemath_astro_obs 30 13 none]
+G r c none [plate_scale flux_horizon_tests__plate64 19 13 27_4] [no_value_error ricemath_astro_obs 33 13 none]
+G r c none [angular_size flux_horizon_tests__plate64 21 13 27_4] [invalid ricemath_astro_obs 30 13 none]
+G r c none [angular_size flux_horizon_tests__plate64 21 13 27_4] [no_value_error ricemath_astro_obs 33 13 none]
+G r c none [size_from_angle flux_horizon_tests__plate64 23 13 27_4] [invalid ricemath_astro_obs 30 13 none]
+G r c none [size_from_angle flux_horizon_tests__plate64 23 13 27_4] [no_value_error ricemath_astro_obs 33 13 none]
+G r c none [focal_plane_angle flux_horizon_tests__plate64 25 13 27_4] [invalid ricemath_astro_obs 30 13 none]
+G r c none [focal_plane_angle flux_horizon_tests__plate64 25 13 27_4] [no_value_error ricemath_astro_obs 33 13 none]
+G r c none [focal_plane_offset flux_horizon_tests__plate64 28 13 27_4] [invalid ricemath_astro_obs 30 13 none]
+G r c none [focal_plane_offset flux_horizon_tests__plate64 28 13 27_4] [no_value_error ricemath_astro_obs 33 13 none]
+G r c none [diffraction_limit flux_horizon_tests__plate64 31 13 27_4] [invalid ricemath_astro_obs 30 13 none]
+G r c none [diffraction_limit flux_horizon_tests__plate64 31 13 27_4] [no_value_error ricemath_astro_obs 33 13 none]
+G r s error [resultIP flux_horizon_tests__plate64 10 9 27_4] [errorIP ricemath_astro_obs 16 9 none]
+G r c none [fail flux_horizon_tests__plate64 34 13 27_4] [invalid ricemath_astro_obs 30 13 none]
+G r c none [value_of flux_horizon_tests__plate64 37 13 27_4] [no_value_error ricemath_astro_obs 33 13 none]
+G r c none [name flux_horizon_tests 33 24 none] [format aunit 44 13 none]
+G r c none [register_tests flux_horizon_tests 34 25 none] [register_routine aunit__test_cases__registration 65 17 none]
+G r s test_case [case_typeIP flux_horizon_tests 31 9 none] [test_caseIP aunit__test_cases 116 9 none]
+G r s error [outcomeIP flux_horizon_tests 62 9 none] [errorIP ricemath_astro_obs 16 9 none]
+G r c none [replay_32R flux_horizon_tests__replay_32GP12151 313 13 none] [invalid ricemath_astro_obs 30 13 none]
+G r c none [replay_32R flux_horizon_tests__replay_32GP12151 313 13 none] [no_value_error ricemath_astro_obs 33 13 none]
+G r s error [replay_32R flux_horizon_tests__replay_32GP12151 313 13 none] [errorIP ricemath_astro_obs 16 9 none]
+G r c none [replay_32R flux_horizon_tests__replay_32GP12151 313 13 none] [message ricemath_astro_obs 36 13 none]
+G r c none [replay_64R flux_horizon_tests__replay_64GP12227 314 13 none] [invalid ricemath_astro_obs 30 13 none]
+G r c none [replay_64R flux_horizon_tests__replay_64GP12227 314 13 none] [no_value_error ricemath_astro_obs 33 13 none]
+G r s error [replay_64R flux_horizon_tests__replay_64GP12227 314 13 none] [errorIP ricemath_astro_obs 16 9 none]
+G r c none [replay_64R flux_horizon_tests__replay_64GP12227 314 13 none] [message ricemath_astro_obs 36 13 none]
+G r c none [test_replay flux_horizon_tests 419 14 none] [invalid ricemath_astro_obs 30 13 none]
+G r c none [test_replay flux_horizon_tests 419 14 none] [no_value_error ricemath_astro_obs 33 13 none]
+G r s error [test_replay flux_horizon_tests 419 14 none] [errorIP ricemath_astro_obs 16 9 none]
+G r c none [test_replay flux_horizon_tests 419 14 none] [message ricemath_astro_obs 36 13 none]
+G r c none [test_replay flux_horizon_tests 419 14 none] [assert aunit__assertions 48 14 none]
+G r c none [test_flux flux_horizon_tests 451 14 none] [invalid ricemath_astro_obs 30 13 none]
+G r c none [test_flux flux_horizon_tests 451 14 none] [no_value_error ricemath_astro_obs 33 13 none]
+G r c none [test_flux flux_horizon_tests 451 14 none] [assert aunit__assertions 48 14 none]
+G r c none [test_flux_errors flux_horizon_tests 505 14 none] [invalid ricemath_astro_obs 30 13 none]
+G r c none [test_flux_errors flux_horizon_tests 505 14 none] [no_value_error ricemath_astro_obs 33 13 none]
+G r c none [test_flux_errors flux_horizon_tests 505 14 none] [assert aunit__assertions 48 14 none]
+G r c none [test_horizon flux_horizon_tests 530 14 none] [invalid ricemath_astro_obs 30 13 none]
+G r c none [test_horizon flux_horizon_tests 530 14 none] [no_value_error ricemath_astro_obs 33 13 none]
+G r c none [test_horizon flux_horizon_tests 530 14 none] [assert aunit__assertions 48 14 none]
+G r c none [test_rates flux_horizon_tests 563 14 none] [invalid ricemath_astro_obs 30 13 none]
+G r c none [test_rates flux_horizon_tests 563 14 none] [no_value_error ricemath_astro_obs 33 13 none]
+G r c none [test_rates flux_horizon_tests 563 14 none] [assert aunit__assertions 48 14 none]
+X 1 ada.ads
+16K9*Ada 20e8 44|1r6 2r6 3r6 4r6 11r6 17r8 28r25 113r18 137r10 268r7 268r32
+. 271r39 279r17 280r17 299r7 304r11 309r11 335r26
+X 6 a-direct.ads
+76K13*Directories 524e20 44|1w10 304r15 309r15
+310V13*Exists{boolean} 44|304s27 309s27
+X 11 a-numeri.ads
+16K13*Numerics 35e17 44|2r10 335r30
+X 18 a-ngelfu.ads
+39k22*Generic_Elementary_Functions 208e46 44|2w19 335r39
+80V13 Log 44|363s36[335] 364s54[335] 368s58[335] 370s58[335] 391s61[335]
+X 21 a-string.ads
+16K13*Strings 35e16 44|3r10 17r12
+X 24 a-strunb.ads
+85K21*Unbounded 772e26 44|3w18 17r20
+91R9*Unbounded_String<8|43R9> 751e15 44|37r43
+108V13*To_Unbounded_String{91R9} 44|46s28
+120V13*To_String{string} 44|124s16 125s23
+X 27 a-textio.ads
+58K13*Text_IO 785e16 44|4w10 113r22 137r14 268r11 268r36 271r43 279r21 280r21
+. 299r11
+67P9*File_Type 44|113r30
+69n23*In_File{69E9} 44|268r44
+115U14*Open 44|268s19
+131U14*Close 44|299s19
+341V13*End_Of_File{boolean} 44|279s29
+549V13*Get_Line{string} 44|271s51 280s29
+565U14*Put_Line 44|137s22
+X 29 a-unccon.ads
+20v14*Unchecked_Conversion 44|11w10 28r29
+X 31 ada_containers-aunit_lists.ads
+53R9*Cursor
+X 32 aunit.ads
+34K9*AUnit 48e10 43|1r6 4r26 44|5r6 6r6 15r8 31r26 33r52 419r38 451r36 506r18
+. 530r39 563r37 609r52 612r14 616r11 625r26 626r25 627r13 628r25
+36P9*Message_String(string) 44|33r58 609r58
+44V13*Format{36P9} 44|612s20
+X 33 aunit-assertions.ads
+44K15*Assertions 155e21 44|5w12 15r14
+48U14*Assert 44|342s10 346s10 350s10 396s16 413s10 414s10 433s7 435s7 437s7
+. 438s7 439s7 440s7 441s7 442s7 443s7 444s7 470s13 471s13 481s13 482s13 492s16
+. 498s7 500s7 516s7 518s7 520s7 522s7 524s7 547s13 552s7 554s7 556s7 558s7
+. 580s13 592s19 593s19 598s7 600s7 602s7 604s7
+101U14*Init_Test
+104U14*Clear_Failures
+107V13*Has_Failures{boolean}
+110R9*Failure_Iter<31|53R9[145]>
+113V13*First_Failure{110R9}
+X 36 aunit-simple_test_cases.ads
+57U14*Set_Up
+60U14*Tear_Down
+X 37 aunit-test_cases.ads
+39K15*Test_Cases 121e21 44|6w12 31r32 419r44 451r42 506r24 530r45 563r43
+. 616r17 628r31
+41H9*Test_Case<36|44R9> 119e14 44|31r43 419r55 451r53 506r35 530r56 563r54
+43P9*Test_Case_Access(41R9) 44|628r42
+57U14*Set_Up_Case
+60U14*Tear_Down_Case
+63K12*Registration 74e20 44|616r28
+65U17*Register_Routine 44|618s7 619s7 620s7 621s7 622s7
+91U14*Run<36|67p14>
+98U14*Run_Test<36|53p14>
+101V13*Routine_Name{32|36P9}<36|50p13>
+X 40 aunit-test_suites.ads
+41K15*Test_Suites 86e22 43|1w12 4r32 44|625r32 626r31 627r19
+43R9*Test_Suite<41|38R9> 84e14 44|627r31
+44P9*Access_Test_Suite(43R9) 43|4r44 44|625r44 626r43
+48U14*Add_Test 44|630s14
+X 43 flux_horizon_tests.ads
+3K9*Flux_Horizon_Tests 7l5 7e23 44|14b14 633l5 633t23
+4V13*Suite{40|44P9} 44|625b13 632l8 632t13
+X 44 flux_horizon_tests.adb
+19K12 Flux32[50|14] 313r45
+20K12 Flux64[50|14] 314r50 453r11 509r11
+21K12 Hor32[52|13] 313r53
+22K12 Hor64[52|13] 314r58 532r11 565r11
+24K12 Mag32[54|7] 313r60 421r49
+25K12 Mag64[54|7] 314r65 422r54
+26K12 Plate32[56|8] 313r67
+27K12 Plate64[56|8] 314r72
+28V13 Bits[29|20]{47|84M9} 257s57 257s75 342s18 342s42
+31R9 Case_Type<37|41R9> 33|101p14 104p14 107p13 113p13 36|57p14 60p14 37|57p14
+. 60p14 91P14 98P14 101P13 44|31e69 33P24 33r34 34P25 34r52 609r34 615r52
+. 628r66
+33V24 Name{32|36P9}<36|47p13> 33>30 609b24 613l8 613t12
+33r30 T{31R9} 609b30 610r28
+34U25 Register_Tests<37|54p14> 34=41 615b25 623l8 623t22
+34r41 T{31R9} 615b41 618m25 619m25 620m25 621m25 622m25
+36N4 Max_Cols 37r30
+37A9 Cells(24|91R9)<integer> 39r46 114r18 115r18
+39U14 Split 39b14 39>21 39<36 39<53 50l8 50t13 274s16 280s10
+39a21 Line{string} 40r27 43r16 43r30 44r17 44r35 46r49
+39a36 Row{37A9} 46m13
+39i53 Count{natural} 42m7 45m13 45r22 46r18
+40i7 Start{positive} 46r55 47m13
+43i11 I{integer} 44r13 44r41 46r64 47r22
+53f4 Zero{long_float} 56r26 56r33 57r35 58r37 512r51 512r58 513r58 569r37
+. 569r44 570r43
+55V13 To_Long{long_float} 55>22 132s17 250s41 252s12 252s42 257s17 261s41
+. 262s42
+55a22 S{string} 56r11 57r14 58r14 59r31
+62R9 Outcome 62d18 71e14 140r50 144r48 148r37 180r34 196r31 229r34 249r34
+62b18*Ok{boolean} 64r12 236r15 254r19
+63f7*Value{long_float} 257r65 258r32 259r60 261r33 264r60
+69r13*Failure{49|16R9} 238r33 239r41 242r42 256r32
+73a4 Names(string) 244r19 255r19 259r19 264r19 283r22 284r39 423r26
+94R9 Count_Pair 97e14 98r48
+95i7*Rows{natural} 290m27 290r49 324r15 325r24
+96i7*Errors{natural} 294m30 294r54 324r29 324r58 325r38 326r24
+98A9 Counts(94R9)<integer> 107r37 110r37 317r33 323r33 423r18 433r32 435r32
+. 441r32 442r32
+101F12 Real 102r65 103r59 104r61 105r64 112r53 131r43 132r11 181r23 182r23
+. 197r24
+102K20 Flux[50|14] 140r30 200r40 201r40 202r40 203r40 205r33 207r33
+103K20 Hor[52|13] 144r29 210r19 213r19 216r19 220r19 223r19
+104K20 Mag[54|7] 149r14 151r14 164r29 165r29 166r29 167r29 168r29 169r29
+. 170r29 171r29 172r29 173r29 174r29 175r33
+105K20 Plate[56|8] 183r14 186r29 187r29 188r29 189r29 190r29 191r33
+106v13 Replay 107>7 107=22 109b13 301l8 301t14 313r30 314r30
+107a7 File{string} 110b7 137r32 268r53
+107a22 Tally{98A9} 110b22 290m13 290r35 294m16 294r40
+112f7 Eps{long_float} 252r36
+113p7 Input{27|67P9} 268m25 268r25 271r61 279r42 280r39 299m26 299r26
+114a7 Row{37A9} 125r34 280m47
+115a7 Header{37A9} 124r27 274m29
+116i7 Count{natural} 280m52 282r13
+117i7 Fields{natural} 123r24 274m37 282r21
+118i7 Failures{natural} 136m10 136r22 300r14
+119i7 Index{natural} 163r15 185r15 197r36 199r15 244r26 255r26 259r26 264r26
+. 281m10 285m19 289r13 290r20 290r42 294r23 294r47
+121V16 Cell{string} 121b16 121>22 129l11 129t15 132s26 157s19 182s35 250s50
+. 252s21 252s51 257s26 260s16 261s50 262s51 284s19 291s16 295s38
+121a22 Name{string} 124r41 128r50
+123i14 I{integer} 124r35 125r39
+131V16 Arg{101F12} 131>21 159s28 181s31 182s67 197s53 205s63 207s63 210s44
+. 210s56 213s46 213s58 217s26 217s38 220s49 220s61 223s51 223s63
+131a21 Name{string} 132r32
+134U17 Fail 134b17 134>23 138l11 138t15 244s13 255s13 259s13 264s13
+134a23 Why{string} 137r46
+140V16 Flux_Out{62R9} 140>26 200s30 201s30 202s30 203s30 205s23 207s23
+140r26 R{50|16R9[102]} 141r14 141r43 142r29
+144V16 Hor_Out{62R9} 144>25 209s23 212s23 215s23 219s23 222s23
+144r25 R{52|15R9[103]} 145r14 145r43 146r29
+148V16 Magnitude_Row{62R9} 148b16 178l11 178t24 224s37
+149a10 A{54|9A9[104]} 153r19 159m19 164r60 165r60 166r48 166r55 167r51 168r56
+. 169r53 169r60 170r54 170r61 171r45 171r52 172r50 173r53 173r60 174r53 174r60
+. 175r63
+150i10 N{natural} 158m19 158r24 159r22 172r58
+151r10 R{54|10R9[104]} 164m24 165m24 166m24 167m24 168m24 169m24 170m24 171m24
+. 172m24 173m24 174m24 175m28 177r21 177r50 177r78
+153i14 I{integer} 155r84
+155a16 Key{string} 157r25 159r33
+180V16 Optics_Row{62R9} 180b16 194l11 194t21 225s35
+181*10 A{101F12} 186r48 187r49 188r52 189r54 190r55 191r58
+182*10 B{101F12} 187r52 188r55 189r57 190r58 191r61
+183r10 P{56|10R9[105]} 186m24 187m24 188m24 189m24 190m24 191m28 193r21 193r50
+. 193r78
+196V16 Run_Row{62R9} 196b16 227l11 227t18 292s29 295s29
+197*10 A1{101F12} 200r59 201r67 202r59 203r67 205r59 207r59 210r40 213r42
+. 217r22 220r45 223r47
+229U17 Check_Error 229b17 229>30 229>43 247l11 247t22 295s16
+229r30 R{62R9} 236r13 238r31 239r39 242r40
+229a43 Want{string} 232r12 233r21 233r27 233r41 240r42 240r48 241r51 244r55
+230a10 Prefix{string} 232r26 233r54 234r23 240r61
+231b10 Named{boolean} 237r21 242r25
+249U17 Check_Value 249b17 249>30 266l11 266t22 292s16
+249r30 R{62R9} 254r17 256r30 257r63 258r30 259r58 261r31 264r58
+250f10 O{long_float} 257r81 258r40 262r65
+251f10 Bound{long_float} 258r46 262r29
+271a13 Line{string} 273r16 273r41 273r47 274r23
+283i17 I{integer} 284r46 285r28
+303V13 Fixture{string} 303>22 425s20 429s20
+303a22 Name{string} 304r58 305r36 306r33
+308V13 Data{string} 308>19 426s22 427s22 430s22 431s22
+308a19 Name{string} 309r54 310r32 311r29
+313V13 Replay_32[106]{natural} 109b13 429s9 430s11 431s11
+314V13 Replay_64[106]{natural} 109b13 425s9 426s11 427s11
+317V13 Main_Counts_Ok{boolean} 317>29 437s15 438s15
+317a29 T{98A9} 318r8 318r33 318r58 319r17 319r41 320r17 320r42 321r17 321r43
+323V13 Rate_Counts_Ok{boolean} 323>29 439s15 440s15
+323a29 T{98A9} 324r8 324r22 324r51 325r17 325r31 326r17
+329F12 Real 330r61 335r69 337r50 338r22 338r30 339r23 339r31 340r30 344r37
+. 392r31 393r70 396r53 411r35 411r46 411r66 412r34 412r46 412r66 413r44 415r53
+330K20 Mag[54|7] 336r11
+331k12 Properties 329z12 330z20 333l8 333e18 334b17 418l8 418t18 421r30 422r30
+332U17*Run 380b17 417l11 417t14 445s15[421] 446s15[422]
+335K15 Fns[18|39] 363r32 364r50 368r54 370r54 391r57
+337A12 Reals(329F12)<integer> 356r19 358r22 361r22 366r22 372r22 383r19 387r19
+. 390r19 394r22 402r19
+338*7 Eps{329F12} 364r29 368r28 370r28 374r28 376r28 385r29 388r87 392r25
+. 393r64
+339*7 Zero{329F12} 402r26 402r33 402r45 402r58
+340U17 Same 340b17 340>23 340>26 343l11 343t15 357s13 359s16 395s16 411s10
+. 412s10
+340*23 A{329F12} 342r36
+340*26 B{329F12} 342r60
+344U17 Near 344b17 344>23 344>26 344>29 347l11 347t15 362s16 367s16 369s16
+. 373s16 375s16 384s13 388s13 391s13 393s13
+344*23 A{329F12} 346r23
+344*26 B{329F12} 346r27
+344*29 Bound{329F12} 346r33
+348U17 Bad 348b17 348>22 348>34 348>40 353l11 353t14 400s10 401s10 403s13
+. 404s13 405s13 406s13 407s13 408s13 409s13
+348r22 R{54|10R9[330]} 350r22 350r36 351r27 351r62
+348a34 Name{string} 351r48
+348a40 Reason{string} 351r85
+354U17 Extensions 354b17 379l11 379t21 399s10
+356*14 M{329F12} 357r37 357r48 358r29 358r39 358r42 359r40 359r69 362r71
+. 363r22 364r40 367r63 367r86 368r39 369r63 369r86 370r39 373r62 373r85 374r39
+. 375r62 375r85 376r39
+358*17 N{329F12} 359r43 359r72
+361*17 N{329F12} 362r65 363r41 364r59
+366*17 A{329F12} 367r66 367r76 368r63 369r66 369r76 370r63
+372*17 D{329F12} 373r65 373r75 374r66 375r65 375r75 376r66
+381a10 Finite{string} 403r61 404r55 405r71 406r50 407r60 408r60 409r59
+383*14 X{329F12} 384r73 385r19 385r35
+387*14 D{329F12} 388r60 388r77 388r93
+390*14 M{329F12} 391r34 391r37 391r47 392r45 393r39 393r55 393r84 394r29
+. 394r38 394r41 395r37 395r68 396r39 396r63
+394*17 N{329F12} 395r40 395r65 396r42 396r66
+402*14 V{329F12} 403r38 404r33 404r36 405r39 406r30 406r33 407r41 408r38
+. 409r38
+419U14 Test_Replay 419b14 419=27 447l8 447t19 618r28
+419c27 T<37|41R9> 420r28
+421K15 Props32[331] 445r7
+422K15 Props64[331] 446r7
+423a7 T64{98A9} 425m44 425r44 426m48 426r48 427m43 427r43 433r15 437r31 439r31
+. 441r15
+423a12 T32{98A9} 429m48 429r48 430m52 430r52 431m47 431r47 435r15 438r31
+. 440r31 442r15
+424i7 B64{natural} 443r15 443r45
+428i7 B32{natural} 444r15 444r45
+451U14 Test_Flux 451b14 451=25 503l8 503t17 619r28
+451c25 T<37|41R9> 452r28
+454f7 Eps{long_float} 470r52 471r63 481r52 482r63 493r63
+455a7 Ab_Fluxes(long_float) 464r16
+457a7 St_Fluxes(long_float) 475r16
+458a7 Lambdas(long_float) 487r19
+460a7 Flat(long_float) 486r16
+462r7 Near_Zero{50|16R9[20]} 498r15 498r41
+464f11 F=464:16{long_float} 466r53 467r53 470r39 470r58
+466r13 M{50|16R9[20]} 468r61 471r26
+467r13 M10{50|16R9[20]} 471r36
+468r13 Back{50|16R9[20]} 470r26
+475f11 F=475:16{long_float} 477r53 478r53 481r39 481r58
+477r13 M{50|16R9[20]} 479r61 482r26
+478r13 M10{50|16R9[20]} 482r36
+479r13 Back{50|16R9[20]} 481r26
+486f11 F=486:16{long_float} 489r63 493r51 493r73
+487f14 L=487:19{long_float} 489r66 490r73
+489r16 Nu{50|16R9[20]} 490r63 492r24
+490r16 Back{50|16R9[20]} 492r39 493r38
+505U14 Test_Flux_Errors 505b14 506=7 526l8 526t24 620r28
+506c7 T<37|41R9> 508r28
+510r7 A{50|16R9[20]} 516r19 516r33
+511r7 W{50|16R9[20]} 518r19 518r33
+512r7 F{50|16R9[20]} 520r19 520r33
+513r7 M{50|16R9[20]} 522r19 522r33
+514r7 O{50|16R9[20]} 524r19 524r33
+530U14 Test_Horizon 530b14 530=28 560l8 560t20 621r28
+530c28 T<37|41R9> 531r28
+533a7 Zeniths(long_float) 541r21
+534r7 Never{52|15R9[22]} 552r19 552r37
+536r7 Z{52|15R9[22]} 554r19 554r33
+537r7 P{52|15R9[22]} 556r19 556r33
+538r7 H{52|15R9[22]} 558r19 558r33
+541f11 Zenith=541:21{long_float} 544r46 548r48
+543r13 Hour{52|15R9[22]} 545r56 547r21
+545r13 Back{52|15R9[22]} 547r38 548r35
+563U14 Test_Rates 563b14 563=26 607l8 607t18 622r28
+563c26 T<37|41R9> 564r28
+566a7 Lats(long_float) 578r18
+567a7 Decs(long_float) 579r21
+568a7 Hours(long_float) 582r22
+569f7 Nan{long_float} 571r55 571r65 572r62 573r65
+570f7 Inf{long_float} 571r60 572r67
+571r7 E1{52|15R9[22]} 598r19 598r34
+572r7 E2{52|15R9[22]} 600r19 600r34
+573r7 E3{52|15R9[22]} 602r19 602r34
+574r7 N1{52|15R9[22]} 604r19 604r34
+575r7 N2{52|15R9[22]} 605r28 605r43
+578f11 Lat=578:18{long_float} 580r53 584r73 586r53 588r52 590r54
+579f14 Dec=579:21{long_float} 580r48 584r68 586r48 588r47 590r49
+582f17 H=582:22{long_float} 584r65 586r45 588r44 590r46
+584r19 Z{52|15R9[22]} 592r39
+585r19 Q{52|15R9[22]} 593r38
+587r19 Zn{52|15R9[22]} 592r27
+589r19 Qn{52|15R9[22]} 593r27
+626p7 Result{40|44P9} 630r7 631r14
+628p7 Item{37|43P9} 630r24
+X 47 interfac.ads
+38K9*Interfaces 44|12w6 28r63 29r13 47|233e15
+84M9*Unsigned_64 44|28r74 29r24
+X 49 ricemath_astro_obs.ads
+4K9*Ricemath_Astro_Obs 44|7r6 8r6 9r6 10r6 16r8 19r26 20r26 21r25 22r25 24r25
+. 25r25 26r27 27r27 102r32 103r31 104r31 105r33 330r31 49|47e23
+11P9*Text(string)
+13n30*Invalid_Input{13E9} 44|238r49 350r53
+13n45*No_Value{13E9} 44|242r58 414r68 415r85 524r50 552r58 604r52 605r61
+16R9*Error 44|69r23 49|28e14
+16e16*Kind{13E9} 44|238r41 242r50 350r46 414r61 415r78 524r43 552r51 604r45
+. 605r54
+22p13*Name{11P9} 44|239r49 351r37 516r43 518r43 520r43 522r43 554r43 556r43
+. 558r43 598r45 600r45 602r45
+23p13*Reason{11P9} 44|351r72
+36V13*Message{string} 44|256s21
+X 50 ricemath_astro_obs-flux_density.ads
+14k28*Flux_Density 44|7w25 19r45 20r45 102r51 50|56e36
+16R9 Result 44|140r35[102] 462r28[20] 466r29[20] 467r29[20] 468r29[20] 477r29[20]
+. 478r29[20] 479r29[20] 489r32[20] 490r32[20] 510r20[20] 511r20[20] 512r20[20]
+. 513r20[20] 514r20[20]
+16b17 Ok{boolean} 44|141r16[102] 492r27[20] 492r44[20] 498r25[20] 516r21[20]
+. 518r21[20] 520r21[20] 522r21[20] 524r21[20]
+19*13 Value{44|101F12} 44|141r45[102] 468r63[20] 470r31[20] 471r28[20] 471r40[20]
+. 479r63[20] 481r31[20] 482r28[20] 482r40[20] 490r66[20] 493r43[20] 498r51[20]
+. 500r55[20] 501r60[20]
+22r13 Failure{49|16R9} 44|142r31[102] 516r35[20] 518r35[20] 520r35[20] 522r35[20]
+. 524r35[20]
+27V13 AB_Magnitude{16R9[44|102]} 44|200s45[102] 462s38[20] 466s39[20] 467s39[20]
+. 510s30[20]
+32V13 Flux_Density_From_AB{16R9[44|102]} 44|201s45[102] 468s39[20] 514s30[20]
+37V13 ST_Magnitude{16R9[44|102]} 44|202s45[102] 477s39[20] 478s39[20]
+41V13 Flux_Density_From_ST{16R9[44|102]} 44|203s45[102] 479s39[20] 513s30[20]
+45V13 Flux_Nu_From_Lambda{16R9[44|102]} 44|205s38[102] 489s42[20] 500s15[20]
+. 511s30[20] 512s30[20]
+52V13 Flux_Lambda_From_Nu{16R9[44|102]} 44|207s38[102] 490s42[20] 501s24[20]
+X 52 ricemath_astro_obs-horizon.ads
+13k28*Horizon 44|8w25 21r44 22r44 103r50 52|58e31
+15R9 Result 44|144r33[103] 534r26[22] 536r26[22] 537r26[22] 538r26[22] 543r29[22]
+. 545r29[22] 571r23[22] 572r23[22] 573r23[22] 574r23[22] 575r23[22] 584r33[22]
+. 585r33[22] 587r33[22] 589r33[22]
+15b17 Ok{boolean} 44|145r16[103] 547r26[22] 547r43[22] 552r25[22] 554r21[22]
+. 556r21[22] 558r21[22] 598r22[22] 600r22[22] 602r22[22] 604r22[22] 605r31[22]
+18*13 Value{44|101F12} 44|145r45[103] 545r61[22] 548r40[22] 580r58[22] 592r30[22]
+. 592r41[22] 593r30[22] 593r40[22]
+21r13 Failure{49|16R9} 44|146r31[103] 552r43[22] 554r35[22] 556r35[22] 558r35[22]
+. 598r37[22] 600r37[22] 602r37[22] 604r37[22] 605r46[22]
+26V13 Zenith_Distance{15R9[44|103]} 44|210s23[103] 536s36[22] 545s39[22]
+31V13 Parallactic_Angle{15R9[44|103]} 44|213s23[103] 537s36[22]
+38V13 Hour_Angle_At_Zenith_Distance{15R9[44|103]} 44|216s23[103] 535s9[22]
+. 539s9[22] 544s15[22]
+47V13 Zenith_Distance_Rate{15R9[44|103]} 44|220s23[103] 571s33[22] 573s33[22]
+. 574s33[22] 580s21[22] 584s43[22] 588s21[22]
+53V13 Parallactic_Angle_Rate{15R9[44|103]} 44|223s23[103] 572s33[22] 576s9[22]
+. 586s21[22] 590s21[22]
+X 54 ricemath_astro_obs-magnitude.ads
+7k28*Magnitude 44|9w25 24r44 25r44 104r50 330r50 54|51e33
+9A9 Real_Array(44|101F12)<integer> 44|149r18[104] 362r39[330]
+10R9 Result 44|151r18[104] 348r26[330]
+10b17 Ok{boolean} 44|177r23[104] 350r24[330]
+13*13 Value{44|101F12} 44|177r52[104] 357r41[330] 359r47[330] 359r75[330]
+. 362r75[330] 367r69[330] 367r79[330] 369r69[330] 369r79[330] 373r68[330]
+. 373r78[330] 374r69[330] 375r68[330] 375r78[330] 376r69[330] 384r76[330]
+. 384r83[330] 388r63[330] 388r70[330] 391r40[330] 393r48[330] 395r43[330]
+. 395r71[330] 396r45[330] 411r58[330] 412r58[330] 413r55[330]
+16r13 Failure{49|16R9} 44|177r80[104] 350r38[330] 351r29[330] 351r64[330]
+. 414r53[330] 415r70[330]
+19V13 Magnitude_From_Flux_Ratio{10R9[44|104]} 44|164s33[104] 384s46[330]
+. 400s15[330]
+21V13 Flux_Ratio_From_Magnitude{10R9[44|104]} 44|165s33[104] 384s19[330]
+. 414s18[330]
+24V13 Magnitude_Sum{10R9[44|104]} 44|166s33[104] 359s54[330] 391s19[330]
+. 395s22[330] 395s50[330] 396s24[330] 404s18[330]
+27V13 Distance_Modulus{10R9[44|104]} 44|167s33[104] 374s48[330] 376s48[330]
+. 388s42[330]
+29V13 Distance_From_Modulus{10R9[44|104]} 44|168s33[104] 388s19[330]
+31V13 Absolute_Magnitude{10R9[44|104]} 44|169s33[104] 373s22[330] 375s42[330]
+. 393s19[330] 403s18[330]
+34V13 Magnitude_Per_Pixel{10R9[44|104]} 44|170s33[104] 367s22[330] 369s42[330]
+. 405s18[330]
+38V13 Count_Rate{10R9[44|104]} 44|171s33[104] 406s18[330]
+40V13 Surface_Brightness{10R9[44|104]} 44|173s33[104] 367s43[330] 369s22[330]
+. 408s18[330]
+43V13 Apparent_Magnitude{10R9[44|104]} 44|174s33[104] 373s42[330] 375s22[330]
+. 409s18[330]
+46V13 Magnitude_Error_From_Snr{10R9[44|104]} 44|175s37[104] 413s18[330] 415s27[330]
+48V13 Magnitude_Total{10R9[44|104]} 44|172s33[104] 357s19[330] 359s22[330]
+. 362s22[330] 401s15[330] 407s18[330] 411s16[330] 412s16[330]
+X 56 ricemath_astro_obs-platescale.ads
+8k28*Platescale 44|10w25 26r46 27r46 105r52 56|35e34
+10R9 Result 44|183r20[105]
+10b17 Ok{boolean} 44|193r23[105]
+13*13 Value{44|101F12} 44|193r52[105]
+16r13 Failure{49|16R9} 44|193r80[105]
+19V13 Plate_Scale{10R9[44|105]} 44|186s35[105]
+21V13 Angular_Size{10R9[44|105]} 44|187s35[105]
+23V13 Size_From_Angle{10R9[44|105]} 44|188s35[105]
+25V13 Focal_Plane_Angle{10R9[44|105]} 44|189s35[105]
+28V13 Focal_Plane_Offset{10R9[44|105]} 44|190s35[105]
+31V13 Diffraction_Limit{10R9[44|105]} 44|191s39[105]
+X 58 system.ads
+67M9*Address
+X 78 s-memory.ads
+51V13*Alloc{58|67M9} 101i<c,__gnat_malloc>22
+66U14*Free 102i<c,__gnat_free>22
+74V13*Realloc{58|67M9} 103i<c,__gnat_realloc>22
+X 89 s-stalib.adb
+87U14 Break_Start 88i<c,__gnat_break_start>22
+

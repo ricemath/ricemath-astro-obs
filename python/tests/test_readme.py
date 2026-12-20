@@ -37,7 +37,7 @@ def test_every_public_function_has_a_section() -> None:
     """Given the stubs, when compared with the readme, then each function has all its parts."""
     stub = (ROOT / "python/pyrmathastroobs/__init__.pyi").read_text(encoding="utf-8")
     names = [n for n in re.findall(r"^def (\w+)\(", stub, re.MULTILINE) if not n.endswith("_f32")]
-    assert len(names) == 53
+    assert len(names) == 56
     for name in names:
         section = README.split(f"### `{name}`\n", 1)[1].split("\n### ", 1)[0].split("\n## ", 1)[0]
         for part in ("In plain words", "Call", "Inputs", "Result", "Errors", "Example", "Method"):
