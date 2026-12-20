@@ -20,6 +20,10 @@ assert.ok(wasm, "RICEMATH_ASTRO_OBS_WASM must name the wasm module");
 const wrapper = await load(await readFile(wasm));
 setEngine(wrapper);
 setErrorFactory((code: string, message: string): Error => new Error(`${code}: ${message}`));
+// Seeing and Dawes-limit functions are not built in the Excel binding yet
+// (docs/expansion/x15-seeing-dawes-limit.md); their rows are skipped, as in Perl and Python.
+const builtInExcel = (name: string): boolean => name !== "dawes_limit" && !name.startsWith("seeing_");
+const excelNames = wrapper.functionNames.filter(builtInExcel);
 const camel = (name: string): string =>
   name.replace(/_([a-z])/g, (_, c: string): string => c.toUpperCase());
 function coverage(bindings: Record<string, unknown>, names: readonly string[]): void {
@@ -27,23 +31,23 @@ function coverage(bindings: Record<string, unknown>, names: readonly string[]): 
     assert.equal(typeof bindings[name], "function", `missing custom function: ${name}`);
 }
 await test("every f64 member has exactly one documented custom function", async (): Promise<void> => {
-  coverage(bound, wrapper.functionNames);
+  coverage(bound, excelNames);
   assert.deepEqual(
     Object.keys(wrapper.f64)
-      .filter((name): boolean => name !== "call")
+      .filter((name): boolean => name !== "call" && builtInExcel(camel(name)))
       .sort(),
-    wrapper.functionNames.map(camel).sort(),
+    excelNames.map(camel).sort(),
   );
   const text = await readFile(new URL("../src/functions.ts", import.meta.url), "utf8");
   const ids = [...text.matchAll(/@customfunction\s+(\w+)/g)].map((match): string => match[1] ?? "");
   assert.deepEqual(
     ids.sort(),
-    wrapper.functionNames.map((name): string => name.toUpperCase()).sort(),
+    excelNames.map((name): string => name.toUpperCase()).sort(),
   );
   const { plate_scale: omitted, ...missing } = bound;
   assert.equal(typeof omitted, "function");
   assert.throws((): void => {
-    coverage(missing, wrapper.functionNames);
+    coverage(missing, excelNames);
   }, /missing custom function: plate_scale/);
 });
 function invoke(name: string, args: number[]): number[] {
@@ -70,6 +74,7 @@ await test("every bound f64 fixture preserves native bits or mapped Excel errors
     if (lane !== "f64") continue;
     assert.ok(row && args && output && status && field);
     const [file = "", index = ""] = row.split(":");
+    if (file.startsWith("seeing")) continue;
     if (!files.has(file)) files.set(file, await fixtures(file));
     const fixture = files.get(file)?.[Number(index) - 1];
     assert.ok(fixture, row);
@@ -98,7 +103,7 @@ await test("every bound f64 fixture preserves native bits or mapped Excel errors
   assert.equal(files.size, 6);
   assert.equal(seen.size, [...files.values()].flat().length);
   assert.equal(replayed, seen.size);
-  assert.deepEqual([...members].sort(), [...wrapper.functionNames].sort());
+  assert.deepEqual([...members].sort(), [...excelNames].sort());
   console.log(
     `Excel replay: ${String(replayed)} f64 fixture rows with equal bits or mapped errors`,
   );
