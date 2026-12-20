@@ -58,7 +58,7 @@ sub run_command {
 run_command( $^X,   'Makefile.PL' );
 run_command( $make, 'distcheck' );
 run_command( $make, 'distmeta' );
-my $metadata  = CPAN::Meta->load_file('Math-RiceMath-AstroObs-v0.1.1/META.json')->as_struct;
+my $metadata  = CPAN::Meta->load_file('Math-RiceMath-AstroObs-v0.1.2/META.json')->as_struct;
 my $validator = CPAN::Meta::Validator->new($metadata);
 ok( $validator->is_valid, 'META.json validates against meta-spec 2' )
     or diag $validator->errors;
@@ -79,7 +79,7 @@ is( $metadata->{resources},
 );
 run_command( $make, 'dist' );
 require Math::RiceMath::AstroObs;
-my $prefix  = 'Math-RiceMath-AstroObs-v0.1.1';
+my $prefix  = 'Math-RiceMath-AstroObs-v0.1.2';
 my $archive = "$prefix.tar.gz";
 ok( -s $archive, 'make dist creates a nonempty tarball' );
 my $tar = Archive::Tar->new;

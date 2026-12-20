@@ -2263,6 +2263,9 @@ The report does not cover the other 14 functions.
 
 The newest release is first. The list shows what a user of Python can see.
 
+- **0.1.2 (2026-12-14)**:
+  - New pages. Each function has a section in plain words with its inputs, its result, its errors and an example.
+  - No change to the functions or their results.
 - **0.1.1 (2026-12-11)**: first release on PyPI. Install it with `pip install pyrmathastroobs`.
   - Results have the same bits as the Rust library.
   - It is safe to use from many threads.

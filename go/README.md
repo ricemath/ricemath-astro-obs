@@ -1774,7 +1774,7 @@ Not in this language: dawes_limit, seeing_fwhm_fried, seeing_fwhm_power
 Newest first. The full list is in [CHANGELOG.md](https://github.com/ricemath/ricemath-astro-obs/blob/main/CHANGELOG.md), and the Go list is in [go/CHANGELOG.md](https://github.com/ricemath/ricemath-astro-obs/blob/main/go/CHANGELOG.md).
 
 - **Unreleased:** no change for users yet.
-- **Go module 0.1.1 (not released today):** the first Go version. The tag will be `go/v0.1.1`. It has all 53 functions of the Rust crate for airmass, refraction, extinction, the Langley fit, magnitudes, flux densities, horizon geometry, plate scale, diffraction limit, and signal-to-noise ratio with CCD inverses. It uses the standard library only.
+- **Go module 0.1.2 (not released today):** the first Go version. The tag will be `go/v0.1.2`. It has all 53 functions of the Rust crate for airmass, refraction, extinction, the Langley fit, magnitudes, flux densities, horizon geometry, plate scale, diffraction limit, and signal-to-noise ratio with CCD inverses. It uses the standard library only.
 - **Rust crate 0.1.1 (2026-12-08) and 0.1.0 (2026-12-07):** the library that this package ports. The Go version number follows the Rust version number.
 
 ## Help

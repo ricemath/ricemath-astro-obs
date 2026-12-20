@@ -1692,7 +1692,7 @@ fprintf('%.12g\n', result);
 
 This function takes no input.
 
-- **Result:** A character vector, for example `0.1.1`.
+- **Result:** A character vector, for example `0.1.2`.
 - **Errors:** This function gives no error.
 - **Example:**
 
@@ -1701,7 +1701,7 @@ fprintf('%s\n', ricemath.astroobs.version());
 ```
 
 ```text
-0.1.1
+0.1.2
 ```
 
 - **Method:** It returns the version text of the C library.

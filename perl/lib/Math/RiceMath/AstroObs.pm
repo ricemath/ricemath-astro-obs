@@ -6,7 +6,7 @@ use Symbol         qw(qualify_to_ref);
 use File::Basename qw(dirname);
 use File::Spec     ();
 use Math::RiceMath::AstroObs::FFI;
-our $VERSION = 'v0.1.1';
+our $VERSION = 'v0.1.2';
 our @EXPORT_OK;
 my $repository_root = dirname( File::Spec->rel2abs(__FILE__) );
 $repository_root = dirname($repository_root) for 1 .. 4;
@@ -179,7 +179,7 @@ Math::RiceMath::AstroObs - observational astronomy formulas (airmass, extinction
 
 =head1 VERSION
 
-This document describes version v0.1.1 of Math::RiceMath::AstroObs.
+This document describes version v0.1.2 of Math::RiceMath::AstroObs.
 
 =head1 SYNOPSIS
 

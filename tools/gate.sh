@@ -606,11 +606,11 @@ with tempfile.TemporaryDirectory(prefix="astroobs-cpan-build-") as build:
     shutil.copytree(root / "perl", source)
     for command in (["perl", "Makefile.PL"], ["make", "distcheck"], ["make", "dist"]):
         subprocess.run(command, cwd=source, env=env, check=True)
-    archive = source / "Math-RiceMath-AstroObs-v0.1.1.tar.gz"
+    archive = source / "Math-RiceMath-AstroObs-v0.1.2.tar.gz"
     with tempfile.TemporaryDirectory(prefix="astroobs-cpan-test-") as unpack:
         with tarfile.open(archive) as package:
             package.extractall(unpack, filter="data")
-        distribution = Path(unpack) / "Math-RiceMath-AstroObs-v0.1.1"
+        distribution = Path(unpack) / "Math-RiceMath-AstroObs-v0.1.2"
         subprocess.run(["perl", "Makefile.PL"], cwd=distribution, env=env, check=True)
         subprocess.run(["make", "test"], cwd=distribution, env=env, check=True)
 PYTHON
@@ -638,8 +638,8 @@ wheels = sorted(Path("target/wheels").glob("pyrmathastroobs-*.whl"))
 if len(wheels) != 1:
     sys.exit(f"gate: ERROR: expected one pyrmathastroobs wheel, found {[w.name for w in wheels]}")
 name = wheels[0].name
-if not name.startswith("pyrmathastroobs-0.1.1-cp311-abi3-"):
-    sys.exit(f"gate: ERROR: wheel {name} is not pyrmathastroobs-0.1.1-cp311-abi3-<platform>")
+if not name.startswith("pyrmathastroobs-0.1.2-cp311-abi3-"):
+    sys.exit(f"gate: ERROR: wheel {name} is not pyrmathastroobs-0.1.2-cp311-abi3-<platform>")
 members = zipfile.ZipFile(wheels[0]).namelist()
 if "pyrmathastroobs/_native_pyo3.abi3.so" not in members or "pyrmathastroobs/_native.py" not in members:
     sys.exit(f"gate: ERROR: wheel {name} lacks the pyo3 module or the ctypes layer")
