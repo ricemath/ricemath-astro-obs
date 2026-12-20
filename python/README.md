@@ -2199,14 +2199,6 @@ The report gives one number for each function and each number type: the largest 
 
 The report does not cover the other 14 functions.
 
-### Seeing and the Dawes limit
-
-- `dawes_limit(aperture)`: the Dawes limit in radians for an aperture diameter in millimetres (`116 / D` arcsec).
-- `seeing_fwhm_fried(wavelength, r0)`: the long-exposure seeing FWHM in radians, `0.98 * wavelength / r0`.
-- `seeing_fwhm_power(fwhm_ref, wavelength, reference_wavelength)`: the seeing FWHM moved to another wavelength, `fwhm_ref * (wavelength / reference_wavelength)^(-1/5)`.
-
-Each has an `_f32` form. The results agree with the Rust library under the same rules.
-
 ## Release notes
 
 The newest release is first. The list shows what a user of Python can see.
