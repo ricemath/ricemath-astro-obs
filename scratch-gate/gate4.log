@@ -2470,3 +2470,17 @@ ok 44 - every bound f64 fixture preserves native bits or mapped Excel errors
 
 == XLL: clang-tidy and cppcheck
 [1/2] Processing file /home/kevin/.cache/skybuild-keeper-runs/run-141202-c4e03758550f4c12a2f8d337a641ab21/demand-1919a61aa7164d96844d306915b8720a-20261220-111104/work/excel-xll/src/xll.c.
+77884 warnings generated.
+[2/2] Processing file /home/kevin/.cache/skybuild-keeper-runs/run-141202-c4e03758550f4c12a2f8d337a641ab21/demand-1919a61aa7164d96844d306915b8720a-20261220-111104/work/excel-xll/tests/harness.c.
+158770 warnings generated.
+
+== XLL: UDF harness under wine
+wine: created the configuration directory '/home/kevin/.cache/skybuild-keeper-runs/run-141202-c4e03758550f4c12a2f8d337a641ab21/demand-1919a61aa7164d96844d306915b8720a-20261220-111104/work/target/xll/wine'
+XLL replay: 2238 f64 rows, 65 unregistered, 0 differences (4597 total rows)
+airmass_spherical: 1.13926998512
+ab_magnitude: -6.56222822304e-05
+exposure_time: 1.88802071626
+airmass_plane_parallel: #NUM!
+XLL: 53 registrations, C-bit checks for every UDF, 4 invalid inputs; 0 failures
+
+GATE GREEN
