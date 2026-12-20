@@ -1661,7 +1661,7 @@ fprintf('%.12g\n', result);
 
 ### `dawes_limit`
 
-- **In plain words:** The smallest angle a telescope of a given aperture can separate (Dawes empirical rule).
+- **In plain words:** Tells you the smallest pair of stars a telescope can just split, from the size of its opening (Dawes' empirical rule).
 
 - **Call:** `ricemath.astroobs.dawes_limit(aperture)`
 - **Inputs:** `aperture` is the diameter in millimetres, finite and greater than 0. `double` or `single`; a scalar or an array of the same size.
@@ -1669,7 +1669,7 @@ fprintf('%.12g\n', result);
 
 ### `seeing_fwhm_fried`
 
-- **In plain words:** The long-exposure seeing width at the observing wavelength, from the Fried parameter r0.
+- **In plain words:** Tells you how wide a star looks in a long exposure through turbulent air, from the air's coherence length (Fried's form).
 
 - **Call:** `ricemath.astroobs.seeing_fwhm_fried(wavelength, r0)`
 - **Inputs:** `wavelength` and `r0` in one length unit, finite and greater than 0. `double` or `single`; a scalar broadcasts against an array of the same size.
@@ -1677,7 +1677,7 @@ fprintf('%.12g\n', result);
 
 ### `seeing_fwhm_power`
 
-- **In plain words:** Moves a seeing width measured at one wavelength to another wavelength.
+- **In plain words:** Tells you how a measured star width at one wavelength changes at another wavelength.
 
 - **Call:** `ricemath.astroobs.seeing_fwhm_power(fwhm_ref, wavelength, reference_wavelength)`
 - **Inputs:** `fwhm_ref` in radians; the two wavelengths in one unit; all finite and greater than 0. `double` or `single`; a scalar broadcasts against an array of the same size.
