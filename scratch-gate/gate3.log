@@ -1862,3 +1862,140 @@ ok  	ricemath.com/astro-obs	1.751s
 == Ada: build with warnings as errors (ada/)
 
 == Ada: gnatformat --check
+
+== Ada: gnatcheck with ada/gnatcheck.rules
+SKIPPED: gnatcheck
+
+== Ada: gnatprove level 2, silver, on the SPARK units
+Phase 1 of 3: generation of data representation information ...
+Phase 2 of 3: generation of Global contracts ...
+Phase 3 of 3: flow analysis and proof ...
+Success: all checks proved (7 checks).
+Summary logged in /home/kevin/.cache/skybuild-keeper-runs/run-141202-c4e03758550f4c12a2f8d337a641ab21/demand-1919a61aa7164d96844d306915b8720a-20261220-111104/work/target/ada/gnatprove/gnatprove.out
+
+== Ada: AUnit tests for Float and Long_Float
+SKIPPED: aunit
+
+== WebAssembly: module builds; types check and fixture replay under Node, same bits as the native build
+    Finished `release` profile [optimized] target(s) in 0.04s
+types check: 3 value exports, 56 functions, package public
+wasm fresh: 564 route O checks in 53 functions
+wasm replay: 4597 fixture rows with equal bits
+TAP version 13
+# Subtest: the Quick start programs run on the package and print the expected output
+ok 1 - the Quick start programs run on the package and print the expected output
+  ---
+  duration_ms: 183.839492
+  type: 'test'
+  ...
+# Subtest: each function example prints the text block that follows it
+ok 2 - each function example prints the text block that follows it
+  ---
+  duration_ms: 116.139044
+  type: 'test'
+  ...
+# Subtest: the sections come in the order of the row
+ok 3 - the sections come in the order of the row
+  ---
+  duration_ms: 1.523935
+  type: 'test'
+  ...
+# Subtest: every link starts with https://
+ok 4 - every link starts with https://
+  ---
+  duration_ms: 0.863919
+  type: 'test'
+  ...
+# Subtest: no line names the old repository, and a failing line is named
+ok 5 - no line names the old repository, and a failing line is named
+  ---
+  duration_ms: 0.917551
+  type: 'test'
+  ...
+1..5
+# tests 5
+# suites 0
+# pass 5
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 418.116879
+
+== WebAssembly: example of docs/wasm.md, output as in the document
+
+== Perl: perl -c and podchecker (perl/)
+perl/blib/lib/Math/RiceMath/AstroObs/Error.pm syntax OK
+perl/blib/lib/Math/RiceMath/AstroObs/FFI.pm syntax OK
+perl/blib/lib/Math/RiceMath/AstroObs.pm syntax OK
+perl/examples/example.pl syntax OK
+perl/lib/Math/RiceMath/AstroObs/Error.pm syntax OK
+perl/lib/Math/RiceMath/AstroObs/FFI.pm syntax OK
+perl/lib/Math/RiceMath/AstroObs.pm syntax OK
+perl/Makefile.PL syntax OK
+perl/t/00-dist.t syntax OK
+perl/t/01-smoke.t syntax OK
+perl/t/02-part2.t syntax OK
+perl/t/03-part3.t syntax OK
+perl/t/10-replay.t syntax OK
+perl/t/20-docs.t syntax OK
+perl/t/21-dist.t syntax OK
+perl/t/22-pod.t syntax OK
+perl/t/lib/Replay.pm syntax OK
+
+== Perl: perlcritic severity 3 with perl/.perlcriticrc
+perl/blib/lib/Math/RiceMath/AstroObs/Error.pm source OK
+perl/blib/lib/Math/RiceMath/AstroObs/FFI.pm source OK
+perl/blib/lib/Math/RiceMath/AstroObs.pm source OK
+perl/examples/example.pl source OK
+perl/lib/Math/RiceMath/AstroObs/Error.pm source OK
+perl/lib/Math/RiceMath/AstroObs/FFI.pm source OK
+perl/lib/Math/RiceMath/AstroObs.pm source OK
+perl/Makefile.PL source OK
+perl/t/00-dist.t source OK
+perl/t/01-smoke.t source OK
+perl/t/02-part2.t source OK
+perl/t/03-part3.t source OK
+perl/t/10-replay.t source OK
+perl/t/20-docs.t source OK
+perl/t/21-dist.t source OK
+perl/t/22-pod.t source OK
+perl/t/lib/Replay.pm source OK
+
+== Perl: perltidy 20260826 -st shows no change
+
+== Perl: tests under prove
+    Finished `release` profile [optimized] target(s) in 0.02s
+perl/t/00-dist.t .... ok
+perl/t/01-smoke.t ... ok
+perl/t/02-part2.t ... ok
+perl/t/03-part3.t ... ok
+perl/t/10-replay.t .. ok
+
+# Failed test 'page example 56 prints the text on the page'
+# at perl/t/20-docs.t line 46.
+# +-----------------+----+------------------------+
+# | GOT             | OP | CHECK                  |
+# +-----------------+----+------------------------+
+# | 2.8119194e-06\n | eq | DAWES_EXAMPLE_OUTPUT\n |
+# +-----------------+----+------------------------+
+
+# Failed test 'page example 57 prints the text on the page'
+# at perl/t/20-docs.t line 46.
+# +------------+----+------------------------+
+# | GOT        | OP | CHECK                  |
+# +------------+----+------------------------+
+# | 5.39e-06\n | eq | FRIED_EXAMPLE_OUTPUT\n |
+# +------------+----+------------------------+
+
+# Failed test 'page example 58 prints the text on the page'
+# at perl/t/20-docs.t line 46.
+# +-----------------+----+------------------------+
+# | GOT             | OP | CHECK                  |
+# +-----------------+----+------------------------+
+# | 2.2540184e-05\n | eq | POWER_EXAMPLE_OUTPUT\n |
+# +-----------------+----+------------------------+
+# Seeded srand with seed '20261220' from local date.
+perl/t/20-docs.t .... 
+Dubious, test returned 3 (wstat 768, 0x300)
+Failed 3/242 subtests 
