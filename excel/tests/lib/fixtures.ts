@@ -21,7 +21,7 @@ export async function results(file: string): Promise<string[][]> {
   return rows.map((line: string): string[] => line.split("\t"));
 }
 export async function fixtures(name: string): Promise<string[]> {
-  assert.match(name, /^(values|ccdeq|horizonrate|magsum|shellrefraction|wavelaw)(_f32)?$/);
+  assert.match(name, /^(values|ccdeq|horizonrate|magsum|shellrefraction|wavelaw|seeing)(_f32)?$/);
   const folder = name.startsWith("values") ? "fixtures" : "data";
   const text = await readFile(
     new URL(`../../../tests/${folder}/${name}.tsv`, import.meta.url),
