@@ -2,6 +2,14 @@
 
 use std::process::Command;
 
+fn python_missing() -> bool {
+    let missing = Command::new("python3").arg("-V").output().is_err();
+    if missing {
+        eprintln!("SKIPPED: python3 is not installed; this test checks a repository tool");
+    }
+    missing
+}
+
 fn version_gate(name: &str, python_version: &str) -> std::process::Output {
     let gate = include_str!("../tools/gate.sh");
     let (_, tail) = gate
@@ -25,6 +33,9 @@ fn version_gate(name: &str, python_version: &str) -> std::process::Output {
 
 #[test]
 fn version_gate_accepts_equal_versions() {
+    if python_missing() {
+        return;
+    }
     // Given equal versions, when the version check runs, then it passes.
     let output = version_gate("version-equal", "1.2.3");
     assert!(
@@ -36,6 +47,9 @@ fn version_gate_accepts_equal_versions() {
 
 #[test]
 fn version_gate_rejects_a_different_python_version() {
+    if python_missing() {
+        return;
+    }
     // Given a Python version that differs from the crate, when the check runs, then it fails.
     for (name, python) in [("version-older", "1.2.2"), ("version-newer", "1.2.4")] {
         let output = version_gate(name, python);
@@ -120,6 +134,9 @@ fn javascript_gate_rejects_invalid_syntax() {
 
 #[test]
 fn python_lint_checks_ignored_sources_and_preserves_scope() {
+    if python_missing() {
+        return;
+    }
     // Given ignored sources and excluded paths, when Ruff runs, then only source findings count.
     let script = r#"
 import runpy

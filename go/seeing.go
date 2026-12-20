@@ -2,7 +2,7 @@ package astroobs
 
 import "math"
 
-// DawesLimit returns the Dawes limit 116/aperture arcseconds converted to radians; aperture is the diameter in millimetres.
+// DawesLimit returns the Dawes limit 116/aperture arcseconds converted to radians; aperture is the diameter in millimeters.
 // InvalidInputError means aperture is not finite and positive; NoValueError means a nonfinite result.
 func DawesLimit[T Float](aperture T) (T, error) {
 	return opticsValue(checkPositive("aperture", aperture), func() T {
