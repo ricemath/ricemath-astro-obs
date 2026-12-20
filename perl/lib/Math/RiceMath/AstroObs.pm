@@ -424,6 +424,18 @@ See L</focal_plane_offset> and L</focal_plane_offset_f32>.
 
 See L</diffraction_limit> and L</diffraction_limit_f32>.
 
+=item C<dawes_limit>, C<dawes_limit_f32>
+
+See L</dawes_limit> and L</dawes_limit_f32>.
+
+=item C<seeing_fwhm_fried>, C<seeing_fwhm_fried_f32>
+
+See L</seeing_fwhm_fried> and L</seeing_fwhm_fried_f32>.
+
+=item C<seeing_fwhm_power>, C<seeing_fwhm_power_f32>
+
+See L</seeing_fwhm_power> and L</seeing_fwhm_power_f32>.
+
 =item C<refraction_from_apparent>, C<refraction_from_apparent_f32>
 
 See L</refraction_from_apparent> and L</refraction_from_apparent_f32>.
