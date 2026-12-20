@@ -1932,3 +1932,65 @@ perl/examples/example.pl syntax OK
 perl/lib/Math/RiceMath/AstroObs/Error.pm syntax OK
 perl/lib/Math/RiceMath/AstroObs/FFI.pm syntax OK
 perl/lib/Math/RiceMath/AstroObs.pm syntax OK
+perl/Makefile.PL syntax OK
+perl/t/00-dist.t syntax OK
+perl/t/01-smoke.t syntax OK
+perl/t/02-part2.t syntax OK
+perl/t/03-part3.t syntax OK
+perl/t/10-replay.t syntax OK
+perl/t/20-docs.t syntax OK
+perl/t/21-dist.t syntax OK
+perl/t/22-pod.t syntax OK
+perl/t/lib/Replay.pm syntax OK
+
+== Perl: perlcritic severity 3 with perl/.perlcriticrc
+perl/blib/lib/Math/RiceMath/AstroObs/Error.pm source OK
+perl/blib/lib/Math/RiceMath/AstroObs/FFI.pm source OK
+perl/blib/lib/Math/RiceMath/AstroObs.pm source OK
+perl/examples/example.pl source OK
+perl/lib/Math/RiceMath/AstroObs/Error.pm source OK
+perl/lib/Math/RiceMath/AstroObs/FFI.pm source OK
+perl/lib/Math/RiceMath/AstroObs.pm source OK
+perl/Makefile.PL source OK
+perl/t/00-dist.t source OK
+perl/t/01-smoke.t source OK
+perl/t/02-part2.t source OK
+perl/t/03-part3.t source OK
+perl/t/10-replay.t source OK
+perl/t/20-docs.t source OK
+perl/t/21-dist.t source OK
+perl/t/22-pod.t source OK
+perl/t/lib/Replay.pm source OK
+
+== Perl: perltidy 20260826 -st shows no change
+
+== Perl: tests under prove
+    Finished `release` profile [optimized] target(s) in 0.01s
+perl/t/00-dist.t .... ok
+perl/t/01-smoke.t ... ok
+perl/t/02-part2.t ... ok
+perl/t/03-part3.t ... ok
+perl/t/10-replay.t .. ok
+perl/t/20-docs.t .... ok
+perl/t/21-dist.t .... ok
+perl/t/22-pod.t ..... ok
+All tests successful.
+Files=8, Tests=5405,  7 wallclock secs ( 0.55 usr  0.05 sys +  6.46 cusr  1.12 csys =  8.18 CPU)
+Result: PASS
+
+== R: generated files are current, package installs, testthat passes (r/)
+56 functions
+    Finished `release` profile [optimized] target(s) in 0.02s
+* installing *source* package ‘ricemathastroobs’ ...
+** this is package ‘ricemathastroobs’ version ‘0.1.0’
+** using staged installation
+** libs
+using C compiler: ‘x86_64-conda-linux-gnu-cc (conda-forge gcc 15.3.0-8) 15.3.0’
+x86_64-conda-linux-gnu-cc -I"/home/kevin/.local/rlang/lib/R/include" -DNDEBUG -I../../capi/include  -DNDEBUG -D_FORTIFY_SOURCE=2 -O2 -isystem /home/kevin/.local/rlang/include -I/home/kevin/.local/rlang/include -Wl,-rpath-link,/home/kevin/.local/rlang/lib    -fpic  -march=nocona -mtune=haswell -ftree-vectorize -fPIC -fstack-protector-strong -fno-plt -O2 -ffunction-sections -pipe -fno-merge-constants -isystem /home/kevin/.local/rlang/include -fdebug-prefix-map=/home/conda/feedstock_root/build_artifacts/r-base-split_1796332145915/work=/usr/local/src/conda/r-base-4.6.2 -fdebug-prefix-map=/home/kevin/.local/rlang=/usr/local/src/conda-prefix  -c wrappers.c -o wrappers.o
+x86_64-conda-linux-gnu-cc -shared -L/home/kevin/.local/rlang/lib/R/lib -Wl,-O2 -Wl,--sort-common -Wl,--as-needed -Wl,-z,relro -Wl,-z,now -Wl,--disable-new-dtags -Wl,--gc-sections -Wl,--allow-shlib-undefined -Wl,-rpath,/home/kevin/.local/rlang/lib -Wl,-rpath-link,/home/kevin/.local/rlang/lib -L/home/kevin/.local/rlang/lib -o ricemathastroobs.so wrappers.o -L/home/kevin/.cache/skybuild-keeper-runs/run-141202-c4e03758550f4c12a2f8d337a641ab21/demand-1919a61aa7164d96844d306915b8720a-20261220-111104/work/target/release -Wl,-rpath,/home/kevin/.cache/skybuild-keeper-runs/run-141202-c4e03758550f4c12a2f8d337a641ab21/demand-1919a61aa7164d96844d306915b8720a-20261220-111104/work/target/release -lricemath_astro_obs_capi -L/home/kevin/.local/rlang/lib/R/lib -lR
+installing to /home/kevin/.cache/skybuild-keeper-runs/run-141202-c4e03758550f4c12a2f8d337a641ab21/demand-1919a61aa7164d96844d306915b8720a-20261220-111104/work/target/r-EHOMXv/lib/00LOCK-r/00new/ricemathastroobs/libs
+** R
+** byte-compile and prepare package for lazy loading
+** help
+*** installing help indices
+** building package indices
