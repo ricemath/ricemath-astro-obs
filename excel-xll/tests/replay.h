@@ -17,13 +17,13 @@ static const char *const native_names[] = {
     "flux_nu_from_lambda", "flux_lambda_from_nu", "plate_scale",
     "angular_size", "size_from_angle", "focal_plane_angle",
     "focal_plane_offset", "diffraction_limit", "signal_to_noise",
-    "dawes_limit", "seeing_fwhm_fried", "seeing_fwhm_power",
     "exposure_time", "limiting_source_rate", "langley_fit",
     "optical_depth_power_law", "angstrom_exponent", "rayleigh_optical_depth",
     "zenith_distance_rate", "parallactic_angle_rate", "magnitude_total",
     "surface_brightness", "apparent_magnitude", "magnitude_error_from_snr",
     "refraction_shell_from_apparent", "refraction_shell_from_true", "signal_to_noise_ccd",
     "exposure_time_ccd", "limiting_source_rate_ccd",
+    "dawes_limit", "seeing_fwhm_fried", "seeing_fwhm_power",
 };
 static const char *const row_names[] = {
 #define UDF(fn, id, shape, help, args) #fn,
