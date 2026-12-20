@@ -98,8 +98,3 @@ Built in Ada (`ada/src/ricemath_astro_obs-seeing.*`) and exposed by the Perl FFI
 (`perl/lib/Math/RiceMath/AstroObs.pm`): `dawes_limit`, `seeing_fwhm_fried`, and
 `seeing_fwhm_power`. Perl fixture replay now runs these rows instead of skipping them.
 
-## Ada and Perl status (ASTROOBS-X15-SEEING-DAWES-LIMIT-ADAPL)
-
-Built in Ada (`ada/src/ricemath_astro_obs-seeing.*`) and exposed by the Perl FFI
-(`perl/lib/Math/RiceMath/AstroObs.pm`): `dawes_limit`, `seeing_fwhm_fried`, and
-`seeing_fwhm_power`. Perl fixture replay now runs these rows instead of skipping them.
