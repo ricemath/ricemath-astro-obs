@@ -2142,6 +2142,46 @@ Output:
 
 - **Method:** It solves the CCD equation for the source rate with the positive root of a quadratic equation.
 
+## Seeing and the Dawes limit
+
+Each of the three functions below has an `_f32` form. The results agree with the Rust library under the same rules.
+
+### dawes_limit
+
+- **In plain words:** Tells you the smallest pair of stars a telescope can just split, from the size of its opening (Dawes' empirical rule).
+
+- **Inputs:**
+  - `aperture`: diameter of the telescope opening, in millimetres. Finite and above 0.
+
+- **Result:** The Dawes limit, the smallest angle between two stars that can just be told apart, in radians. It is 116 divided by the aperture in millimetres, in arcseconds.
+
+- **It fails when:** Fails with `InvalidInput` when `aperture` is not finite or is 0 or below.
+
+### seeing_fwhm_fried
+
+- **In plain words:** Tells you how wide a star looks in a long exposure through turbulent air, from the air's coherence length (Fried's form).
+
+- **Inputs:**
+  - `wavelength`: of the light. Finite and above 0. Same length unit as `r0`.
+  - `r0`: the Fried coherence length of the air at the wavelength. Finite and above 0.
+
+- **Result:** The full width at half maximum of the star image, in radians. It is 0.98 times `wavelength` divided by `r0`.
+
+- **It fails when:** Fails with `InvalidInput` when `wavelength` or `r0` is not finite or is 0 or below.
+
+### seeing_fwhm_power
+
+- **In plain words:** Tells you how a measured star width at one wavelength changes at another wavelength.
+
+- **Inputs:**
+  - `fwhm_ref`: star width measured at the reference wavelength, in radians. Finite and above 0.
+  - `wavelength`: the wavelength you want. Finite and above 0. Same unit as `reference_wavelength`.
+  - `reference_wavelength`: the wavelength of the measurement. Finite and above 0.
+
+- **Result:** The star width at `wavelength`, in radians. It is `fwhm_ref` times `wavelength` divided by `reference_wavelength`, raised to the power -1/5.
+
+- **It fails when:** Fails with `InvalidInput` when any input is not finite or is 0 or below.
+
 ## Errors
 
 A function raises an exception when it cannot give a result. Catch the exception that you can handle:
