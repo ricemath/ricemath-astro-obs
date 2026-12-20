@@ -793,6 +793,72 @@ static SEXP rmr_diffraction_limit_f32(SEXP wavelength, SEXP aperture) {
     return result(st, vals, 1, &detail);
 }
 
+static SEXP rmr_dawes_limit(SEXP aperture) {
+    double aperture_v = (double)arg_num(aperture);
+    rm_astroobs_error_detail detail;
+    memset(&detail, 0, sizeof detail);
+    double out = 0;
+    int32_t st = rm_astroobs_dawes_limit(aperture_v, &out, &detail);
+    double vals[1] = {(double)out};
+    return result(st, vals, 1, &detail);
+}
+
+static SEXP rmr_dawes_limit_f32(SEXP aperture) {
+    float aperture_v = (float)arg_num(aperture);
+    rm_astroobs_error_detail detail;
+    memset(&detail, 0, sizeof detail);
+    float out = 0;
+    int32_t st = rm_astroobs_dawes_limit_f32(aperture_v, &out, &detail);
+    double vals[1] = {(double)out};
+    return result(st, vals, 1, &detail);
+}
+
+static SEXP rmr_seeing_fwhm_fried(SEXP wavelength, SEXP r0) {
+    double wavelength_v = (double)arg_num(wavelength);
+    double r0_v = (double)arg_num(r0);
+    rm_astroobs_error_detail detail;
+    memset(&detail, 0, sizeof detail);
+    double out = 0;
+    int32_t st = rm_astroobs_seeing_fwhm_fried(wavelength_v, r0_v, &out, &detail);
+    double vals[1] = {(double)out};
+    return result(st, vals, 1, &detail);
+}
+
+static SEXP rmr_seeing_fwhm_fried_f32(SEXP wavelength, SEXP r0) {
+    float wavelength_v = (float)arg_num(wavelength);
+    float r0_v = (float)arg_num(r0);
+    rm_astroobs_error_detail detail;
+    memset(&detail, 0, sizeof detail);
+    float out = 0;
+    int32_t st = rm_astroobs_seeing_fwhm_fried_f32(wavelength_v, r0_v, &out, &detail);
+    double vals[1] = {(double)out};
+    return result(st, vals, 1, &detail);
+}
+
+static SEXP rmr_seeing_fwhm_power(SEXP fwhm_ref, SEXP wavelength, SEXP reference_wavelength) {
+    double fwhm_ref_v = (double)arg_num(fwhm_ref);
+    double wavelength_v = (double)arg_num(wavelength);
+    double reference_wavelength_v = (double)arg_num(reference_wavelength);
+    rm_astroobs_error_detail detail;
+    memset(&detail, 0, sizeof detail);
+    double out = 0;
+    int32_t st = rm_astroobs_seeing_fwhm_power(fwhm_ref_v, wavelength_v, reference_wavelength_v, &out, &detail);
+    double vals[1] = {(double)out};
+    return result(st, vals, 1, &detail);
+}
+
+static SEXP rmr_seeing_fwhm_power_f32(SEXP fwhm_ref, SEXP wavelength, SEXP reference_wavelength) {
+    float fwhm_ref_v = (float)arg_num(fwhm_ref);
+    float wavelength_v = (float)arg_num(wavelength);
+    float reference_wavelength_v = (float)arg_num(reference_wavelength);
+    rm_astroobs_error_detail detail;
+    memset(&detail, 0, sizeof detail);
+    float out = 0;
+    int32_t st = rm_astroobs_seeing_fwhm_power_f32(fwhm_ref_v, wavelength_v, reference_wavelength_v, &out, &detail);
+    double vals[1] = {(double)out};
+    return result(st, vals, 1, &detail);
+}
+
 static SEXP rmr_signal_to_noise(SEXP source_rate, SEXP sky_rate, SEXP dark_rate, SEXP read_noise, SEXP pixels, SEXP exposure) {
     double source_rate_v = (double)arg_num(source_rate);
     double sky_rate_v = (double)arg_num(sky_rate);
@@ -1352,6 +1418,12 @@ static const R_CallMethodDef call_methods[] = {
     {"rmr_focal_plane_offset_f32", (DL_FUNC)&rmr_focal_plane_offset_f32, 2},
     {"rmr_diffraction_limit", (DL_FUNC)&rmr_diffraction_limit, 2},
     {"rmr_diffraction_limit_f32", (DL_FUNC)&rmr_diffraction_limit_f32, 2},
+    {"rmr_dawes_limit", (DL_FUNC)&rmr_dawes_limit, 1},
+    {"rmr_dawes_limit_f32", (DL_FUNC)&rmr_dawes_limit_f32, 1},
+    {"rmr_seeing_fwhm_fried", (DL_FUNC)&rmr_seeing_fwhm_fried, 2},
+    {"rmr_seeing_fwhm_fried_f32", (DL_FUNC)&rmr_seeing_fwhm_fried_f32, 2},
+    {"rmr_seeing_fwhm_power", (DL_FUNC)&rmr_seeing_fwhm_power, 3},
+    {"rmr_seeing_fwhm_power_f32", (DL_FUNC)&rmr_seeing_fwhm_power_f32, 3},
     {"rmr_signal_to_noise", (DL_FUNC)&rmr_signal_to_noise, 6},
     {"rmr_signal_to_noise_f32", (DL_FUNC)&rmr_signal_to_noise_f32, 6},
     {"rmr_exposure_time", (DL_FUNC)&rmr_exposure_time, 6},

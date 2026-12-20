@@ -77,3 +77,17 @@ Built in Go (`go/seeing.go`): `DawesLimit`, `SeeingFWHMFried`, `SeeingFWHMPower`
 formulas and input rules as the Rust functions. `go/seeing_test.go` checks every seeing row of
 `tests/fixtures/seeing.tsv` (route O, and route X where the row has an `x` value) and the input rules.
 The gate is green (`GATE GREEN`). The C, Python, Perl, MATLAB, Excel, WASM and Ada entries remain open.
+
+## C and WASM/JavaScript status (ASTROOBS-X15-SEEING-DAWES-LIMIT-C)
+
+Built in C (`capi/src/lib.rs`, header `capi/include/ricemath_astroobs.h`): `rm_astroobs_dawes_limit`,
+`rm_astroobs_seeing_fwhm_fried`, `rm_astroobs_seeing_fwhm_power`, each with an `_f32` form. Tests in
+`capi/tests/seeing.rs` check the C results against the Rust results bit for bit.
+
+Built in WASM/JavaScript (`wasm/src/lib.rs` entries 53 to 55, `wasm/js/astro-obs.js`,
+`wasm/js/astro-obs.d.ts`): `dawesLimit`, `seeingFwhmFried`, `seeingFwhmPower`, through `astro.f64` and
+`astro.f32`. The WASM replay reads the seeing rows of `tests/fixtures/seeing.tsv` and
+`tests/fixtures/seeing_f32.tsv`.
+
+Not verified in this run: `tools/gate.sh` could not be run in this session (the command was refused), so
+its result is not recorded here. The Perl entry in `perl/t/lib/Replay.pm` is still listed as not built.

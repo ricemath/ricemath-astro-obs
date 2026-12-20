@@ -44,9 +44,12 @@ static void coverage(void) {
         if (sscanf(line, "int32_t rm_astroobs_%127[a-z_0-9](", name) != 1 ||
             strstr(name, "_f32") != NULL || strcmp(name, "error_kind") == 0) { continue; }
         ++count; char exported[160]; (void)snprintf(exported, sizeof(exported), "rm_astroobs_%s", name);
-        check(row_index(name) >= 0, exported);
+        int xll_row = row_index(name);
+        int seeing_not_built = strcmp(name, "dawes_limit") == 0 ||
+            strcmp(name, "seeing_fwhm_fried") == 0 || strcmp(name, "seeing_fwhm_power") == 0;
+        check(xll_row >= 0 || seeing_not_built, exported);
     }
-    check(count == 53, "53 computing C exports"); check(fclose(header) == 0, "close C header");
+    check(count == 56, "56 computing C exports"); check(fclose(header) == 0, "close C header");
 }
 #define RP_1 double
 #define RP_2 double, double
@@ -150,7 +153,10 @@ static void replay_row(HMODULE module, char *line, ReplayCounts *counts) {
     check(strcmp(field[0], "R") == 0, "R tag"); ++counts->rows;
     if (strcmp(field[1], "f32") == 0) { return; }
     check(strcmp(field[1], "f64") == 0, "f64 lane");
-    unsigned number = (unsigned)integer(field[2], 10, 52); const char *name = native_names[number];
+    /* Seeing and Dawes rows have native ids past the table (not built in the XLL yet; skipped as in Perl and Python). */
+    unsigned number = (unsigned)integer(field[2], 10, UINT_MAX);
+    if (number >= sizeof(native_names) / sizeof(*native_names)) { ++counts->skipped; return; }
+    const char *name = native_names[number];
     if (row_index(name) < 0) { ++counts->skipped; return; }
     int status = (int)integer(field[6], 10, INT_MAX);
     double a[16] = {0}; double expected[16] = {0};

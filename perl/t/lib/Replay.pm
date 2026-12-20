@@ -63,8 +63,15 @@ my @layout = (
     [ signal_to_noise_ccd            => [] ],
     [ exposure_time_ccd              => [] ],
     [ limiting_source_rate_ccd       => [] ],
+    [ dawes_limit                    => [] ],
+    [ seeing_fwhm_fried              => [] ],
+    [ seeing_fwhm_power              => [] ],
 );
-my @names = map { $_->[0] } @layout;
+
+# Seeing rows the Perl dist does not build yet (docs/expansion/x15-seeing-dawes-limit.md);
+# they are read and counted, but not replayed through a Perl sub.
+my %not_built_in_perl = map { $_ => 1 } qw(dawes_limit seeing_fwhm_fried seeing_fwhm_power);
+my @names             = map { $_->[0] } @layout;
 
 sub NAMES { return @names }
 
@@ -130,6 +137,7 @@ sub compare_row {
     my ($row) = @_;
     my @args  = @{ $row->{args} };
     my $name  = $row->{name};
+    return if $not_built_in_perl{$name};
     my $function
         = Math::RiceMath::AstroObs->can( $name . ( $row->{lane} eq 'f32' ? '_f32' : q{} ) );
     return "$row->{case} $row->{lane} $name: no public sub" if !$function;

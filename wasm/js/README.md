@@ -120,6 +120,9 @@ Each section below shows the `f64` call.
 | [`focalPlaneAngle`](#focalplaneangle) | Tells you the angle in the sky of a point on the sensor, when you know how far it is from the centre. |
 | [`focalPlaneOffset`](#focalplaneoffset) | Tells you where on the sensor a point of the sky lands, when you know its angle from the centre. |
 | [`diffractionLimit`](#diffractionlimit) | Tells you the smallest detail that a telescope can show, set by the wave nature of light. |
+| [`dawesLimit`](#daweslimit) | Tells you the smallest gap between two stars that a telescope can separate, from its aperture alone. |
+| [`seeingFwhmFried`](#seeingfwhmfried) | Tells you how wide a star looks through the air, when you know the Fried length of the air at the observing wavelength. |
+| [`seeingFwhmPower`](#seeingfwhmpower) | Moves a measured star width from one wavelength to another, using the rule that the air blurs bluer light more. |
 | [`signalToNoise`](#signaltonoise) | Tells you how clean a measurement will be, when you know the source, the sky, the camera and the exposure time. |
 | [`exposureTime`](#exposuretime) | Tells you how long to expose to reach the signal-to-noise ratio that you want. |
 | [`limitingSourceRate`](#limitingsourcerate) | Tells you the faintest source that you can measure at the wanted ratio in a fixed exposure time. |
@@ -1114,6 +1117,90 @@ Printed result:
 
 - **Method:** It returns 1.22 times the wavelength divided by the aperture.
 
+### `dawesLimit`
+
+- **In plain words:** Tells you the smallest pair of stars a telescope can just split, from the size of its opening (Dawes' empirical rule).
+
+- **Call:** `astro.f64.dawesLimit(aperture)` (returns `number`). The same call on `astro.f32` rounds each argument and each step to single precision: `astro.f32.dawesLimit(...)`. It returns a `number`.
+- **Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `aperture` | `number` | millimetres | diameter of the telescope opening. | Finite and above 0. |
+
+- **Result:** `number`. The smallest separable angle, in radians.
+- **Errors:** Throws `AstroObsError` with code `invalid_input` when `aperture` is not finite or is 0 or below. The error is an `AstroObsError`. Correct the argument that `e.input` names.
+- **Example:**
+
+```js
+console.log(astro.f64.dawesLimit(200));
+```
+
+Printed result:
+
+```text
+0.0000028119193504353087
+```
+
+- **Method:** It returns 116 divided by the aperture in millimetres, in arcseconds, converted to radians (Dawes, 1867).
+
+### `seeingFwhmFried`
+
+- **In plain words:** Tells you how wide a star looks in a long exposure through turbulent air, from the air's coherence length (Fried's form).
+
+- **Call:** `astro.f64.seeingFwhmFried(wavelength, r0)` (returns `number`). The same call on `astro.f32` rounds each argument and each step to single precision: `astro.f32.seeingFwhmFried(...)`. It returns a `number`.
+- **Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `wavelength` | `number` | see meaning | of the light. | Finite and above 0. |
+| `r0` | `number` | same as wavelength | Fried length of the air at the observing wavelength. | Finite and above 0. |
+
+- **Result:** `number`. The long-exposure width of a star, in radians.
+- **Errors:** Throws `AstroObsError` with code `invalid_input` when `wavelength` or `r0` is not finite or is 0 or below. The error is an `AstroObsError`. Correct the argument that `e.input` names.
+- **Example:**
+
+```js
+console.log(astro.f64.seeingFwhmFried(5.0e-7, 0.1));
+```
+
+Printed result:
+
+```text
+0.0000049
+```
+
+- **Method:** It returns 0.98 times the wavelength divided by r0 (Fried, 1966).
+
+### `seeingFwhmPower`
+
+- **In plain words:** Tells you how a measured star width at one wavelength changes at another wavelength.
+
+- **Call:** `astro.f64.seeingFwhmPower(fwhmRef, wavelength, referenceWavelength)` (returns `number`). The same call on `astro.f32` rounds each argument and each step to single precision: `astro.f32.seeingFwhmPower(...)`. It returns a `number`.
+- **Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `fwhmRef` | `number` | radians | star width measured at the reference wavelength. | Finite and above 0. |
+| `wavelength` | `number` | see meaning | wavelength for the new width. | Finite and above 0. |
+| `referenceWavelength` | `number` | same as wavelength | wavelength at which `fwhmRef` was measured. | Finite and above 0. |
+
+- **Result:** `number`. The star width at `wavelength`, in radians.
+- **Errors:** Throws `AstroObsError` with code `invalid_input` when an argument is not finite or is 0 or below. The error is an `AstroObsError`. Correct the argument that `e.input` names.
+- **Example:**
+
+```js
+console.log(astro.f64.seeingFwhmPower(1.0e-5, 5.0e-7, 5.5e-7));
+```
+
+Printed result:
+
+```text
+0.000010192448764914567
+```
+
+- **Method:** It returns `fwhmRef` times the ratio of the wavelengths to the power -1/5 (Kolmogorov scaling).
+
 ### `signalToNoise`
 
 - **In plain words:** Tells you how clean a measurement will be, when you know the source, the sky, the camera and the exposure time.
@@ -1699,8 +1786,6 @@ The largest measured value is 10.46, for `stMagnitude` in `f64`.
 This value is the error divided by the machine epsilon and a scale for how much the function amplifies input errors. It is not a relative error.
 The other 15 functions are not in that comparison.
 The WebAssembly module gives the same bits as the native Rust library in both precisions.
-
-Not in this language: dawes_limit, seeing_fwhm_fried, seeing_fwhm_power
 
 ## Release notes
 

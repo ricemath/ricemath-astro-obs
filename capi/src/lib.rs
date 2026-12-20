@@ -9,7 +9,7 @@ use core::ffi::c_char;
 
 use ricemath_astro_obs::{
     Error, LineFit, airmass, chapman, extinction, fluxdensity, horizon, magnitude, platescale,
-    refraction, snr,
+    refraction, seeing, snr,
 };
 
 #[cfg(all(not(feature = "std"), target_os = "none"))]
@@ -275,6 +275,9 @@ scalar! { "the focal length unit (angle in radians).", rm_astroobs_size_from_ang
 scalar! { "radians (offset and focal length in the same unit).", rm_astroobs_focal_plane_angle, rm_astroobs_focal_plane_angle_f32, platescale::focal_plane_angle, offset, focal_length }
 scalar! { "the focal length unit (angle in radians).", rm_astroobs_focal_plane_offset, rm_astroobs_focal_plane_offset_f32, platescale::focal_plane_offset, angle, focal_length }
 scalar! { "radians (wavelength and aperture in the same unit).", rm_astroobs_diffraction_limit, rm_astroobs_diffraction_limit_f32, platescale::diffraction_limit, wavelength, aperture }
+scalar! { "radians (aperture in millimetres).", rm_astroobs_dawes_limit, rm_astroobs_dawes_limit_f32, seeing::dawes_limit, aperture }
+scalar! { "radians (wavelength and r0 in the same length unit).", rm_astroobs_seeing_fwhm_fried, rm_astroobs_seeing_fwhm_fried_f32, seeing::seeing_fwhm_fried, wavelength, r0 }
+scalar! { "radians (reference FWHM in radians; the two wavelengths in the same length unit).", rm_astroobs_seeing_fwhm_power, rm_astroobs_seeing_fwhm_power_f32, seeing::seeing_fwhm_power, fwhm_ref, wavelength, reference_wavelength }
 scalar! { "dimensionless (source rate in electrons per time unit, sky and dark rates per pixel, read noise in electrons rms per pixel, exposure in that time unit).", rm_astroobs_signal_to_noise, rm_astroobs_signal_to_noise_f32, snr::signal_to_noise, source_rate, sky_rate, dark_rate, read_noise, pixels, exposure }
 scalar! { "the rate time unit (source rate in electrons per time unit, sky and dark rates per pixel, read noise in electrons rms per pixel).", rm_astroobs_exposure_time, rm_astroobs_exposure_time_f32, snr::exposure_time, snr, source_rate, sky_rate, dark_rate, read_noise, pixels }
 scalar! { "electrons per exposure time unit (sky and dark rates per pixel, noise in electrons per pixel).", rm_astroobs_limiting_source_rate, rm_astroobs_limiting_source_rate_f32, snr::limiting_source_rate, snr, exposure, sky_rate, dark_rate, read_noise, pixels }

@@ -140,6 +140,18 @@ diffraction_limit <- function(wavelength, aperture, single = FALSE) {
   .rm_call(if (isTRUE(single)) "rmr_diffraction_limit_f32" else "rmr_diffraction_limit", list(wavelength, aperture), FALSE)
 }
 
+dawes_limit <- function(aperture, single = FALSE) {
+  .rm_call(if (isTRUE(single)) "rmr_dawes_limit_f32" else "rmr_dawes_limit", list(aperture), FALSE)
+}
+
+seeing_fwhm_fried <- function(wavelength, r0, single = FALSE) {
+  .rm_call(if (isTRUE(single)) "rmr_seeing_fwhm_fried_f32" else "rmr_seeing_fwhm_fried", list(wavelength, r0), FALSE)
+}
+
+seeing_fwhm_power <- function(fwhm_ref, wavelength, reference_wavelength, single = FALSE) {
+  .rm_call(if (isTRUE(single)) "rmr_seeing_fwhm_power_f32" else "rmr_seeing_fwhm_power", list(fwhm_ref, wavelength, reference_wavelength), FALSE)
+}
+
 signal_to_noise <- function(source_rate, sky_rate, dark_rate, read_noise, pixels, exposure, single = FALSE) {
   .rm_call(if (isTRUE(single)) "rmr_signal_to_noise_f32" else "rmr_signal_to_noise", list(source_rate, sky_rate, dark_rate, read_noise, pixels, exposure), FALSE)
 }
