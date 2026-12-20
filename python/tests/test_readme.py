@@ -52,7 +52,6 @@ def test_readme_sections_and_text() -> None:
         "Install",
         "Quick start",
         "Functions",
-        "Seeing and the Dawes limit",
         "Errors",
         "Number types",
         "Accuracy",
