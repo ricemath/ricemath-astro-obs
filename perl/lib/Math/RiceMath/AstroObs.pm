@@ -2592,6 +2592,30 @@ L<https://github.com/ricemath/ricemath-astro-obs/blob/main/docs/validation-repor
 Its measure is the error divided by machine epsilon times a scale set by the
 condition of the case. A value of 1 means about one rounding step.
 
+=head2 dawes_limit
+
+Returns the Dawes double-star resolution limit in radians for an aperture diameter in millimetres. The rule is 116 arcseconds divided by the diameter.
+
+=head2 dawes_limit_f32
+
+Single-precision twin of L</dawes_limit>.
+
+=head2 seeing_fwhm_fried
+
+Returns long-exposure seeing FWHM in radians as 0.98 times wavelength divided by the Fried parameter. Lengths use one common unit.
+
+=head2 seeing_fwhm_fried_f32
+
+Single-precision twin of L</seeing_fwhm_fried>.
+
+=head2 seeing_fwhm_power
+
+Scales a reference seeing FWHM in radians by the wavelength ratio to power -1/5. Wavelengths use one common unit.
+
+=head2 seeing_fwhm_power_f32
+
+Single-precision twin of L</seeing_fwhm_power>.
+
 =head1 SEE ALSO
 
 L<Math::RiceMath::AstroObs::Error>, L<Math::RiceMath::AstroObs::FFI>,
