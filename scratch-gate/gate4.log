@@ -2094,3 +2094,18 @@ All checks passed!
 🐍 Found CPython 3.14 at /usr/bin/python3
 🔗 Found pyo3 bindings with abi3-py3.11 support
 📡 Using build options features, bindings from pyproject.toml
+📦 Built wheel for abi3 Python ≥ 3.11 to ../target/wheels/pyrmathastroobs-0.1.1-cp311-abi3-linux_x86_64.whl
+.............                                                            [100%]
+============================== slowest durations ===============================
+0.06s call     ::test_fixture_rows_replay
+0.04s call     ::test_comparison_detects_changed_bits_status_and_field[f64]
+0.03s call     ::test_every_function_covered
+0.03s call     ::test_comparison_detects_changed_bits_status_and_field[f32]
+0.01s call     ::test_wheel_name_check_rejects_wrong_names
+
+(34 durations < 0.005s hidden.  Use -vv to show these durations.)
+13 passed in 0.34s
+
+== Python: pyo3 module and error parity
+   Compiling pyo3-ffi v0.30.1
+   Compiling pyo3 v0.30.1
