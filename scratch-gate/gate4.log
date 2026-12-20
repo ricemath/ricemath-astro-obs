@@ -1994,3 +1994,103 @@ installing to /home/kevin/.cache/skybuild-keeper-runs/run-141202-c4e03758550f4c1
 ** help
 *** installing help indices
 ** building package indices
+** testing if installed package can be loaded from temporary location
+** checking absolute paths in shared objects and dynamic libraries
+** testing if installed package can be loaded from final location
+** testing if installed package keeps a record of temporary installation path
+* DONE (ricemathastroobs)
+errors: ..............
+replay: .....
+
+══ DONE ════════════════════════════════════════════════════════════════════════
+
+== Perl: standalone CPAN tarball outside the repository
+Generating a Unix-style Makefile
+Writing Makefile for Math::RiceMath::AstroObs
+Writing MYMETA.yml and MYMETA.json
+"/usr/bin/perl" "-MExtUtils::Manifest=fullcheck" -e fullcheck
+rm -rf Math-RiceMath-AstroObs-v0.1.1
+"/usr/bin/perl" "-MExtUtils::Manifest=manicopy,maniread" \
+	-e "manicopy(maniread(),'Math-RiceMath-AstroObs-v0.1.1', 'best');"
+mkdir Math-RiceMath-AstroObs-v0.1.1
+mkdir Math-RiceMath-AstroObs-v0.1.1/t
+mkdir Math-RiceMath-AstroObs-v0.1.1/lib
+mkdir Math-RiceMath-AstroObs-v0.1.1/lib/Math
+mkdir Math-RiceMath-AstroObs-v0.1.1/lib/Math/RiceMath
+mkdir Math-RiceMath-AstroObs-v0.1.1/lib/Math/RiceMath/AstroObs
+mkdir Math-RiceMath-AstroObs-v0.1.1/examples
+mkdir Math-RiceMath-AstroObs-v0.1.1/t/lib
+Generating META.yml
+Generating META.json
+tar cvf Math-RiceMath-AstroObs-v0.1.1.tar Math-RiceMath-AstroObs-v0.1.1
+Math-RiceMath-AstroObs-v0.1.1/
+Math-RiceMath-AstroObs-v0.1.1/META.json
+Math-RiceMath-AstroObs-v0.1.1/META.yml
+Math-RiceMath-AstroObs-v0.1.1/Changes
+Math-RiceMath-AstroObs-v0.1.1/LICENSE
+Math-RiceMath-AstroObs-v0.1.1/Makefile.PL
+Math-RiceMath-AstroObs-v0.1.1/examples/
+Math-RiceMath-AstroObs-v0.1.1/examples/example.pl
+Math-RiceMath-AstroObs-v0.1.1/lib/
+Math-RiceMath-AstroObs-v0.1.1/lib/Math/
+Math-RiceMath-AstroObs-v0.1.1/lib/Math/RiceMath/
+Math-RiceMath-AstroObs-v0.1.1/lib/Math/RiceMath/AstroObs.pm
+Math-RiceMath-AstroObs-v0.1.1/lib/Math/RiceMath/AstroObs/
+Math-RiceMath-AstroObs-v0.1.1/lib/Math/RiceMath/AstroObs/Error.pm
+Math-RiceMath-AstroObs-v0.1.1/lib/Math/RiceMath/AstroObs/FFI.pm
+Math-RiceMath-AstroObs-v0.1.1/README.md
+Math-RiceMath-AstroObs-v0.1.1/t/
+Math-RiceMath-AstroObs-v0.1.1/t/01-smoke.t
+Math-RiceMath-AstroObs-v0.1.1/t/02-part2.t
+Math-RiceMath-AstroObs-v0.1.1/t/10-replay.t
+Math-RiceMath-AstroObs-v0.1.1/t/21-dist.t
+Math-RiceMath-AstroObs-v0.1.1/t/03-part3.t
+Math-RiceMath-AstroObs-v0.1.1/t/lib/
+Math-RiceMath-AstroObs-v0.1.1/t/lib/Replay.pm
+Math-RiceMath-AstroObs-v0.1.1/t/00-dist.t
+Math-RiceMath-AstroObs-v0.1.1/t/22-pod.t
+Math-RiceMath-AstroObs-v0.1.1/t/20-docs.t
+Math-RiceMath-AstroObs-v0.1.1/MANIFEST
+Math-RiceMath-AstroObs-v0.1.1/.perltidyrc
+Math-RiceMath-AstroObs-v0.1.1/.perlcriticrc
+rm -rf Math-RiceMath-AstroObs-v0.1.1
+gzip --best Math-RiceMath-AstroObs-v0.1.1.tar
+Created Math-RiceMath-AstroObs-v0.1.1.tar.gz
+Checking if your kit is complete...
+Looks good
+Generating a Unix-style Makefile
+Writing Makefile for Math::RiceMath::AstroObs
+Writing MYMETA.yml and MYMETA.json
+cp lib/Math/RiceMath/AstroObs.pm blib/lib/Math/RiceMath/AstroObs.pm
+cp lib/Math/RiceMath/AstroObs/Error.pm blib/lib/Math/RiceMath/AstroObs/Error.pm
+cp lib/Math/RiceMath/AstroObs/FFI.pm blib/lib/Math/RiceMath/AstroObs/FFI.pm
+PERL_DL_NONLAZY=1 "/usr/bin/perl" "-MExtUtils::Command::MM" "-MTest::Harness" "-e" "undef *Test::Harness::Switches; test_harness(0, 'blib/lib', 'blib/arch')" t/*.t
+t/00-dist.t .... ok
+t/01-smoke.t ... ok
+t/02-part2.t ... skipped: repository checkout required
+t/03-part3.t ... skipped: repository checkout required
+t/10-replay.t .. skipped: repository checkout required
+t/20-docs.t .... skipped: repository checkout required
+t/21-dist.t .... skipped: repository checkout required
+t/22-pod.t ..... ok
+All tests successful.
+Files=8, Tests=147,  2 wallclock secs ( 0.08 usr  0.01 sys +  1.98 cusr  0.27 csys =  2.34 CPU)
+Result: PASS
+
+== Python bindings: lint and format
+All checks passed!
+21 files already formatted
+
+== Python bindings: pytest against Rust core bits
+........................................................................ [ 22%]
+........................................................................ [ 45%]
+........................................................................ [ 67%]
+......................................................................s. [ 90%]
+.s........................s.....                                         [100%]
+317 passed, 5 skipped in 11.69s
+
+== Python: wheel build (maturin, pyo3 abi3), install and replay
+🍹 Building a mixed python/rust project
+🐍 Found CPython 3.14 at /usr/bin/python3
+🔗 Found pyo3 bindings with abi3-py3.11 support
+📡 Using build options features, bindings from pyproject.toml
