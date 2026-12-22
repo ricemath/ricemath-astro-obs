@@ -1,0 +1,1 @@
+- plan: C export first (capi/src/lib.rs, header), then Java, then others as turns allow; commit after each. Why: task order C, Java first.

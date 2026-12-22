@@ -216,6 +216,21 @@ int32_t rm_astroobs_exposure_time_ccd_f32(float snr, float source_rate, float sk
 /* Result: electrons per time unit. */
 int32_t rm_astroobs_limiting_source_rate_ccd(double snr, double exposure, double sky_rate, double dark_rate, double read_noise, double digitization_noise, double pixels, double sky_pixels, double *out, rm_astroobs_error_detail *detail);
 int32_t rm_astroobs_limiting_source_rate_ccd_f32(float snr, float exposure, float sky_rate, float dark_rate, float read_noise, float digitization_noise, float pixels, float sky_pixels, float *out, rm_astroobs_error_detail *detail);
+/* Result: dimensionless (cross sections in cm^2 per molecule, ozone column in Dobson units). */
+int32_t rm_astroobs_ozone_optical_depth_from_table(const double *wavelengths, size_t wavelengths_len, const double *cross_sections, size_t cross_sections_len, double wavelength, double dobson, double *out, rm_astroobs_error_detail *detail);
+int32_t rm_astroobs_ozone_optical_depth_from_table_f32(const float *wavelengths, size_t wavelengths_len, const float *cross_sections, size_t cross_sections_len, float wavelength, float dobson, float *out, rm_astroobs_error_detail *detail);
+/* Result: cm^2 per molecule (wavelengths in any one unit, the same as the query). */
+int32_t rm_astroobs_ozone_cross_section_interpolated(const double *wavelengths, size_t wavelengths_len, const double *cross_sections, size_t cross_sections_len, double wavelength, double *out, rm_astroobs_error_detail *detail);
+int32_t rm_astroobs_ozone_cross_section_interpolated_f32(const float *wavelengths, size_t wavelengths_len, const float *cross_sections, size_t cross_sections_len, float wavelength, float *out, rm_astroobs_error_detail *detail);
+/* Result: molecules per cm^2 (column in Dobson units). */
+int32_t rm_astroobs_ozone_column_from_dobson(double dobson, double *out, rm_astroobs_error_detail *detail);
+int32_t rm_astroobs_ozone_column_from_dobson_f32(float dobson, float *out, rm_astroobs_error_detail *detail);
+/* Result: dimensionless (cross section in cm^2 per molecule, column in Dobson units). */
+int32_t rm_astroobs_ozone_optical_depth(double cross_section, double dobson, double *out, rm_astroobs_error_detail *detail);
+int32_t rm_astroobs_ozone_optical_depth_f32(float cross_section, float dobson, float *out, rm_astroobs_error_detail *detail);
+/* Result: magnitudes. */
+int32_t rm_astroobs_ozone_extinction_magnitude(double optical_depth, double airmass, double *out, rm_astroobs_error_detail *detail);
+int32_t rm_astroobs_ozone_extinction_magnitude_f32(float optical_depth, float airmass, float *out, rm_astroobs_error_detail *detail);
 /* Result: Combined magnitude in magnitudes. */
 int32_t rm_astroobs_magnitude_total(const double *magnitudes, size_t magnitudes_len, double *out, rm_astroobs_error_detail *detail);
 int32_t rm_astroobs_magnitude_total_f32(const float *magnitudes, size_t magnitudes_len, float *out, rm_astroobs_error_detail *detail);

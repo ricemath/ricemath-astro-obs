@@ -8,7 +8,7 @@
 use core::ffi::c_char;
 
 use ricemath_astro_obs::{
-    Error, LineFit, airmass, chapman, extinction, fluxdensity, horizon, magnitude, platescale,
+    Error, LineFit, airmass, chapman, extinction, fluxdensity, horizon, magnitude, ozone, platescale,
     refraction, seeing, snr,
 };
 
@@ -358,6 +358,52 @@ scalar! { "radians.", rm_astroobs_refraction_shell_from_true, rm_astroobs_refrac
 scalar! { "dimensionless.", rm_astroobs_signal_to_noise_ccd, rm_astroobs_signal_to_noise_ccd_f32, snr::signal_to_noise_ccd, source_rate, sky_rate, dark_rate, read_noise, digitization_noise, pixels, sky_pixels, exposure }
 scalar! { "the rate time unit.", rm_astroobs_exposure_time_ccd, rm_astroobs_exposure_time_ccd_f32, snr::exposure_time_ccd, snr, source_rate, sky_rate, dark_rate, read_noise, digitization_noise, pixels, sky_pixels }
 scalar! { "electrons per time unit.", rm_astroobs_limiting_source_rate_ccd, rm_astroobs_limiting_source_rate_ccd_f32, snr::limiting_source_rate_ccd, snr, exposure, sky_rate, dark_rate, read_noise, digitization_noise, pixels, sky_pixels }
+
+macro_rules! table {
+    { $doc:literal, $name:ident, $name32:ident, $path:path, $w:ident, $wl:ident, $c:ident, $cl:ident, $($s:ident),+ } => {
+        table!(f64, $doc, $name, $path, $w, $wl, $c, $cl, $($s),+);
+        table!(f32, $doc, $name32, $path, $w, $wl, $c, $cl, $($s),+);
+    };
+    ($ty:ty, $doc:literal, $name:ident, $path:path, $w:ident, $wl:ident, $c:ident, $cl:ident, $($s:ident),+) => {
+        #[doc = concat!("Table function with result in ", $doc)]
+        ///
+        /// Returns 0 or an error code. Only success writes `out`; optional `detail` receives
+        /// the call details. Null array pointers are errors even when their length is zero.
+        ///
+        /// # Safety
+        ///
+        /// Each array is null or aligned and valid for its length, at most `isize::MAX` bytes,
+        /// and remains readable for this call. `out` is null or valid for one write.
+        /// `detail` is null or aligned and valid for one write, and does not overlap another
+        /// argument.
+        #[unsafe(no_mangle)]
+        pub unsafe extern "C" fn $name(
+            $w: *const $ty, $wl: usize, $c: *const $ty, $cl: usize, $($s: $ty,)+
+            out: *mut $ty, detail: *mut RmAstroobsErrorDetail,
+        ) -> i32 {
+            let params = &[stringify!($w), stringify!($wl), stringify!($c), stringify!($cl), $(stringify!($s),)+ "out"];
+            let first_null = [(stringify!($w), $w.is_null()), (stringify!($c), $c.is_null()), ("out", out.is_null())]
+                .into_iter().find(|(_, null)| *null);
+            let result = if let Some((field, _)) = first_null {
+                Err(Fault { code: at(RM_ASTROOBS_NULL_POINTER, field, params), field, reason: "the pointer is null" })
+            } else {
+                // SAFETY: the caller guarantees the non-null array is valid for its length.
+                let w = unsafe { core::slice::from_raw_parts($w, $wl) };
+                // SAFETY: the caller guarantees the non-null array is valid for its length.
+                let c = unsafe { core::slice::from_raw_parts($c, $cl) };
+                // SAFETY: the caller guarantees `out` is valid for one write.
+                unsafe { call(params, out, || $path(w, c, $($s),+)) }
+            };
+            // SAFETY: the caller guarantees optional `detail` is valid for one write.
+            unsafe { finish(result, detail) }
+        }
+    };
+}
+table! { "dimensionless (cross sections in cm^2 per molecule, ozone column in Dobson units).", rm_astroobs_ozone_optical_depth_from_table, rm_astroobs_ozone_optical_depth_from_table_f32, ozone::ozone_optical_depth_from_table, wavelengths, wavelengths_len, cross_sections, cross_sections_len, wavelength, dobson }
+table! { "cm^2 per molecule (wavelengths in any one unit, the same as the query).", rm_astroobs_ozone_cross_section_interpolated, rm_astroobs_ozone_cross_section_interpolated_f32, ozone::ozone_cross_section_interpolated, wavelengths, wavelengths_len, cross_sections, cross_sections_len, wavelength }
+scalar! { "molecules per cm^2 (column in Dobson units).", rm_astroobs_ozone_column_from_dobson, rm_astroobs_ozone_column_from_dobson_f32, ozone::ozone_column_from_dobson, dobson }
+scalar! { "dimensionless (cross section in cm^2 per molecule, column in Dobson units).", rm_astroobs_ozone_optical_depth, rm_astroobs_ozone_optical_depth_f32, ozone::ozone_optical_depth, cross_section, dobson }
+scalar! { "magnitudes.", rm_astroobs_ozone_extinction_magnitude, rm_astroobs_ozone_extinction_magnitude_f32, ozone::ozone_extinction_magnitude, optical_depth, airmass }
 
 macro_rules! array {
     { $doc:literal, $name:ident, $name32:ident, $path:path, $a:ident, $al:ident } => {
