@@ -184,7 +184,8 @@ pub fn ozone_cross_section_interpolated<T: Float>(
     }
     check_finite("wavelength", wavelength)?;
     for (w, s) in wavelengths.windows(2).zip(cross_sections.windows(2)) {
-        if let ([x0, x1], [s0, s1]) = (*w, *s) {
+        if let ([x0, x1], [s0, s1]) = (w, s) {
+            let (x0, x1, s0, s1) = (*x0, *x1, *s0, *s1);
             if wavelength < x0 {
                 break;
             }

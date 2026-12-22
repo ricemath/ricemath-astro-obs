@@ -148,6 +148,10 @@ class Gen:
             self.add(fn, a, f"InvalidInput:{name}", None, None, None)
         self.add("ozone_optical_depth_from_table", [wl, sl, mid, "-1.0"], "InvalidInput:dobson",
                  None, None, None)  # fmt: skip
+        self.add("ozone_optical_depth_from_table", [wl, sl, mid, "nan"], "InvalidInput:dobson",
+                 None, None, None)  # fmt: skip
+        self.add("ozone_optical_depth_from_table", [fmt_list(w[:1]), fmt_list(s[:1]), mid, "1.0"],
+                 "InvalidInput:wavelengths", None, None, None)  # fmt: skip
         self.add("ozone_optical_depth_from_table", [wl, sl, repr(self.r(299.0)), "300.0"],
                  "InvalidInput:wavelength", None, None, None)  # fmt: skip
 

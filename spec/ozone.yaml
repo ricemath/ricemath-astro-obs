@@ -1,0 +1,31 @@
+# Spec of public functions; checked by tools/check_specs.py.
+name: ozone
+module: ozone
+status: implemented
+row: ASTROOBS-OZONE-RS
+functions: [ozone_column_from_dobson, ozone_optical_depth, ozone_cross_section_interpolated, ozone_optical_depth_from_table, ozone_extinction_magnitude]
+signatures: |
+  pub fn ozone_column_from_dobson<T: Float>(dobson: T) -> Result<T, Error>
+  pub fn ozone_optical_depth<T: Float>(cross_section: T, dobson: T) -> Result<T, Error>
+  pub fn ozone_cross_section_interpolated<T: Float>(wavelengths: &[T], cross_sections: &[T], wavelength: T) -> Result<T, Error>
+  pub fn ozone_optical_depth_from_table<T: Float>(wavelengths: &[T], cross_sections: &[T], wavelength: T, dobson: T) -> Result<T, Error>
+  pub fn ozone_extinction_magnitude<T: Float>(optical_depth: T, airmass: T) -> Result<T, Error>
+summary: "Ozone optical depth tau = sigma N from a caller cross section (cm^2 per molecule) or table, the column in Dobson units, and the extinction in magnitudes"
+fixture: ../data/ozone.tsv ozone_column_from_dobson
+formula: "1 DU = 101325e22 / (1380649 * 27315) cm^-2; tau = sigma N; sigma = s0 + (s1 - s0) (x - x0) / (x1 - x0); dm = 2.5 log10(e) tau X"
+range_note: "dobson, cross_section, optical_depth finite >= 0; airmass finite >= 1; table of at least 2 strictly increasing finite wavelengths with equal-length cross sections >= 0; the query wavelength inside the table (no extrapolation); NoValue for a non-finite result"
+citations:
+  - source: "Method of the Dobson unit (a layer of pure gas 0.01 mm thick at 273.15 K and 101325 Pa, from the ideal gas law with the exact SI Boltzmann constant), Bouguer's law for one absorber and linear interpolation; derived in the module doc"
+    locator: "missing"
+    read: none
+validation:
+  - route: O
+    what: "mpmath at 60 digits of the definitions with the exact SI constants; k = 16; the error rows (one invalid input for each argument with a limit)"
+    test: tests/ozone.rs
+  - route: X
+    what: "numpy float64 of the same relations (np.interp for the table); the x column, check as in the data file header"
+    test: tests/ozone.rs
+  - route: P
+    what: "column 0 gives 0; the depth is linear in sigma and in the column; a table node returns the node; the middle of two nodes gives the mean; tau 1 at airmass 1 is 2.5 log10(e)"
+    test: tests/ozone.rs
+types: [f32, f64]
