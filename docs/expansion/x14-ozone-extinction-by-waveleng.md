@@ -65,3 +65,10 @@ The other language bindings listed above remain continuation work.
 |---|---|---|
 | Rayleigh extinction by wavelength | present | `rayleigh_optical_depth` in `src/extinction.rs` |
 | Power-law extinction by wavelength | present | `optical_depth_power_law`, `angstrom_exponent` in `src/extinction.rs` |
+
+## Remaining user-page work
+
+The C user page still needs the five ozone sections. R has generated wrappers but
+still needs ozone reference replay and checked examples on its user page. The Perl,
+Fortran, COBOL, Go and Ada ports listed above need their wrappers or native ports,
+reference tests, invalid-input checks and user-page sections.
