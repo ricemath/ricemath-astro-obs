@@ -11,7 +11,11 @@ mod tests {
     /// Returns a list of problems found in the workflow text.
     fn check_workflow(text: &str) -> Vec<String> {
         let mut bad = Vec::new();
-        for want in ["tags: ['v*']", "workflow_dispatch:", "environment: maven-central"] {
+        for want in [
+            "tags: ['v*']",
+            "workflow_dispatch:",
+            "environment: maven-central",
+        ] {
             if !text.contains(want) {
                 bad.push(format!("missing {want}"));
             }
@@ -28,11 +32,15 @@ mod tests {
             }
         }
         let publish = text.split("\n  publish:").nth(1).unwrap_or("");
-        if !publish.contains("if: github.event_name == 'push' && startsWith(github.ref, 'refs/tags/v')")
+        if !publish
+            .contains("if: github.event_name == 'push' && startsWith(github.ref, 'refs/tags/v')")
         {
             bad.push("publish job not gated on a v tag".into());
         }
-        for line in text.lines().filter(|l| l.trim_start().trim_start_matches("- ").starts_with("uses:")) {
+        for line in text
+            .lines()
+            .filter(|l| l.trim_start().trim_start_matches("- ").starts_with("uses:"))
+        {
             let spec = line.split("uses:").nth(1).unwrap_or("").trim();
             let sha = spec.split('@').nth(1).unwrap_or("");
             let sha = sha.split_whitespace().next().unwrap_or("");
@@ -54,8 +62,10 @@ mod tests {
 
     #[test]
     fn workflow_fails_when_publish_gate_is_loosened() {
-        let text = read(".github/workflows/maven.yml")
-            .replace("github.event_name == 'push' && startsWith(github.ref, 'refs/tags/v')", "true");
+        let text = read(".github/workflows/maven.yml").replace(
+            "github.event_name == 'push' && startsWith(github.ref, 'refs/tags/v')",
+            "true",
+        );
         assert_ne!(check_workflow(&text), Vec::<String>::new());
     }
 
