@@ -54,3 +54,4 @@ The specs ([airmass](spec/airmass.yaml), [Chapman](spec/chapman.yaml), [refracti
 | mpmath 1.4.1, numpy 2.5.5 and scipy 1.18.1 (BSD-3-Clause) | reference values only; source code not read; specs record `read: none` for the cited numpy/scipy route X values | none | missing |
 
 Licence of the crate: `MIT OR Apache-2.0`, as declared in [Cargo.toml](Cargo.toml).
+| https://raw.githubusercontent.com/ricemath/ricemath-roots/15fc77b485c44db343662499f8178473234f911f/docs/ci-template.md | 2026-12-22 | fd27fba2d1f377fa133f9e04ce338f3efc3375f7e29fa2ee2d6e354e838ae625 | docs/sources/ci-template/ci-template.md |
