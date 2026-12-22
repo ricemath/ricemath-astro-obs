@@ -43,7 +43,7 @@ No cross-section data and no fitted constant are in the crate.
   without a source; the caller can use `airmass_exponential` or `airmass_spherical` for the airmass.
 - Aerosol models: a later item.
 - Perl, Fortran, COBOL, Excel XLL, Go,
-  Ada and the Excel add-in still need the five functions and their reference replay tests.
+  Ada still need the five functions and their reference replay tests.
 
 ## Language binding status
 
@@ -54,6 +54,7 @@ MATLAB/Octave has all five wrappers, with native replay and executable examples.
 Its independent ozone reference tolerance checks pass in both precisions.
 Their Node replay checks the ozone reference files in place with the Rust tolerance,
 including invalid inputs. Existing WebAssembly function numbers remain unchanged.
+The Excel add-in exposes all five functions, with native replay and checked page examples.
 The other language bindings listed above remain continuation work.
 
 ## Earlier status (kept)
