@@ -222,6 +222,8 @@ Extinction is the loss of starlight in the air. It makes stars look fainter than
 
 `double transmission(double opticalDepth, double airmass)`
 
+`double transmission(double opticalDepth, double airmass)`
+
 **In plain words:** Tells you what part of the light gets through the air. A result of 0.8 means that 80 percent of the light arrives.
 
 **Inputs:**
@@ -793,6 +795,167 @@ Signal is the light of your target. Noise is the random change in your count. A 
 **Method:** It solves the signal-to-noise equation, which is a quadratic, for the source rate.
 
 
+## Seeing and the Dawes limit
+
+### dawesLimit
+
+`double dawesLimit(double aperture)`
+
+**In plain words:** Tells you the smallest pair of stars a telescope can just split, from the size of its opening (Dawes' empirical rule).
+
+**Inputs:**
+- `aperture`: diameter of the telescope opening, in millimetres. Finite and above 0.
+
+**Result:** The Dawes limit, the smallest angle between two stars that can just be told apart, in radians. It is 116 divided by the aperture in millimetres, in arcseconds.
+
+**It fails when:** Fails with `InvalidInput` when `aperture` is not finite or is 0 or below.
+
+### seeingFwhmFried
+
+`double seeingFwhmFried(double wavelength, double r0)`
+
+**In plain words:** Tells you how wide a star looks in a long exposure through turbulent air, from the air's coherence length (Fried's form).
+
+**Inputs:**
+- `wavelength`: of the light. Finite and above 0. Same length unit as `r0`.
+- `r0`: the Fried coherence length of the air at the wavelength. Finite and above 0.
+
+**Result:** The full width at half maximum of the star image, in radians. It is 0.98 times `wavelength` divided by `r0`.
+
+**It fails when:** Fails with `InvalidInput` when `wavelength` or `r0` is not finite or is 0 or below.
+
+### seeingFwhmPower
+
+`double seeingFwhmPower(double fwhmRef, double wavelength, double referenceWavelength)`
+
+**In plain words:** Tells you how a measured star width at one wavelength changes at another wavelength.
+
+**Inputs:**
+- `fwhm_ref`: star width measured at the reference wavelength, in radians. Finite and above 0.
+- `wavelength`: the wavelength you want. Finite and above 0. Same unit as `reference_wavelength`.
+- `reference_wavelength`: the wavelength of the measurement. Finite and above 0.
+
+**Result:** The star width at `wavelength`, in radians. It scales as the wavelength to the power minus one fifth.
+
+**It fails when:** Fails with `InvalidInput` when an input is not finite or is 0 or below.
+
+## Further observing calculations
+
+All numeric inputs below must be finite.
+
+### opticalDepthPowerLaw
+
+`double opticalDepthPowerLaw(double tauRef, double wavelength, double wavelengthRef, double exponent)`
+
+**In plain words:** Scales an optical depth to another wavelength with a chosen exponent.
+
+**Inputs and result:** `tauRef`: dimensionless reference optical depth, at least zero. `wavelength` and `wavelengthRef`: positive wavelengths in one unit. `exponent`: finite dimensionless power. Result: dimensionless optical depth.
+
+### angstromExponent
+
+`double angstromExponent(double tau1, double wavelength1, double tau2, double wavelength2)`
+
+**In plain words:** Finds the wavelength exponent from two measured optical depths.
+
+**Inputs and result:** `tau1` and `tau2`: positive dimensionless optical depths. `wavelength1` and `wavelength2`: positive wavelengths in one unit. Result: dimensionless exponent. Equal wavelengths have no result.
+
+### rayleighOpticalDepth
+
+`double rayleighOpticalDepth(double tauRef, double wavelength, double wavelengthRef, double pressure, double pressureRef)`
+
+**In plain words:** Scales molecular scattering with wavelength and air pressure.
+
+**Inputs and result:** `tauRef`: dimensionless reference depth, at least zero. `wavelength` and `wavelengthRef`: positive wavelengths in one unit. `pressure`: pressure, at least zero. `pressureRef`: positive reference pressure in the same unit. Result: dimensionless optical depth.
+
+### zenithDistanceRate
+
+`double zenithDistanceRate(double hourAngle, double declination, double latitude)`
+
+**In plain words:** Finds how fast zenith distance changes as hour angle increases.
+
+**Inputs and result:** `hourAngle`: finite westward hour angle in radians. `declination` and `latitude`: radians from -pi/2 to pi/2. Result: radians per radian of hour angle. Multiply by the hour angle rate for a rate per unit time. There is no result at the zenith or nadir.
+
+### parallacticAngleRate
+
+`double parallacticAngleRate(double hourAngle, double declination, double latitude)`
+
+**In plain words:** Finds the field rotation rate as hour angle increases.
+
+**Inputs and result:** `hourAngle`: finite westward hour angle in radians. `declination` and `latitude`: radians from -pi/2 to pi/2. Result: radians per radian of hour angle. Multiply by the hour angle rate for a rate per unit time. There is no result when the angle has no direction.
+
+### magnitudeTotal
+
+`double magnitudeTotal(double[] magnitudes)`
+
+**In plain words:** Combines the light of a list of sources into one magnitude.
+
+**Inputs and result:** `magnitudes`: a nonempty array of finite magnitudes. Result: combined magnitude in the same system.
+
+### surfaceBrightness
+
+`double surfaceBrightness(double magnitude, double pixelArea)`
+
+**In plain words:** Converts a pixel magnitude to brightness per unit area on the sky.
+
+**Inputs and result:** `magnitude`: finite pixel magnitude. `pixelArea`: positive area in your chosen solid-angle unit, such as square arcseconds. Result: magnitudes per that area unit.
+
+### apparentMagnitude
+
+`double apparentMagnitude(double absolute, double distancePc)`
+
+**In plain words:** Finds how bright a source looks at a given distance, without extinction.
+
+**Inputs and result:** `absolute`: finite absolute magnitude. `distancePc`: positive distance in parsecs. Result: apparent magnitude.
+
+### magnitudeErrorFromSnr
+
+`double magnitudeErrorFromSnr(double snr)`
+
+**In plain words:** Estimates the magnitude uncertainty from a signal-to-noise ratio.
+
+**Inputs and result:** `snr`: positive dimensionless signal-to-noise ratio. Result: uncertainty in magnitudes. This first-order estimate is for high ratios; low-ratio errors can be asymmetric.
+
+### refractionShellFromApparent
+
+`double refractionShellFromApparent(double apparentZenith, double index, double radiusRatio)`
+
+**In plain words:** Finds atmospheric bending through a spherical shell from the apparent position.
+
+**Inputs and result:** `apparentZenith`: angle in radians from 0 to pi/2. `index`: refractive index, at least 1. `radiusRatio`: planet radius divided by shell height, positive and no larger than one quarter of the floating type maximum. Result: true minus apparent zenith distance in radians. Some inputs give no outgoing ray.
+
+### refractionShellFromTrue
+
+`double refractionShellFromTrue(double trueZenith, double index, double radiusRatio)`
+
+**In plain words:** Finds atmospheric bending through a spherical shell from the true position.
+
+**Inputs and result:** `trueZenith`: angle in radians from 0 to pi/2. `index`: refractive index, at least 1. `radiusRatio`: planet radius divided by shell height, positive and no larger than one quarter of the floating type maximum. Result: true minus apparent zenith distance in radians.
+
+### signalToNoiseCcd
+
+`double signalToNoiseCcd(double sourceRate, double skyRate, double darkRate, double readNoise, double digitizationNoise, double pixels, double skyPixels, double exposure)`
+
+**In plain words:** Predicts camera signal quality including digitization and sky-estimate noise.
+
+**Inputs and result:** `sourceRate`: electrons per time unit, at least zero. `skyRate` and `darkRate`: electrons per pixel per time unit, at least zero. `readNoise` and `digitizationNoise`: electrons rms per pixel, at least zero. `pixels`: positive source aperture pixel count. `skyPixels`: positive sky-estimate pixel count. `exposure`: positive time in the rate time unit. Result: dimensionless signal-to-noise ratio.
+
+### exposureTimeCcd
+
+`double exposureTimeCcd(double snr, double sourceRate, double skyRate, double darkRate, double readNoise, double digitizationNoise, double pixels, double skyPixels)`
+
+**In plain words:** Finds an exposure for a chosen signal quality including digitization and sky-estimate noise.
+
+**Inputs and result:** `snr`: positive dimensionless target ratio. `sourceRate`: positive electrons per time unit. `skyRate` and `darkRate`: electrons per pixel per time unit, at least zero. `readNoise` and `digitizationNoise`: electrons rms per pixel, at least zero. `pixels` and `skyPixels`: positive source and sky-estimate pixel counts. Result: exposure in the rate time unit.
+
+### limitingSourceRateCcd
+
+`double limitingSourceRateCcd(double snr, double exposure, double skyRate, double darkRate, double readNoise, double digitizationNoise, double pixels, double skyPixels)`
+
+**In plain words:** Finds the faintest source rate that reaches a chosen camera signal quality.
+
+**Inputs and result:** `snr`: positive dimensionless target ratio. `exposure`: positive time in the rate time unit. `skyRate` and `darkRate`: electrons per pixel per time unit, at least zero. `readNoise` and `digitizationNoise`: electrons rms per pixel, at least zero. `pixels` and `skyPixels`: positive source and sky-estimate pixel counts. Result: electrons per time unit.
+
+
 ## Release notes
 
 The Java binding provides the C observing functions in double and single precision,
@@ -806,41 +969,3 @@ array inputs, line-fit records and detailed exceptions through Java's Foreign Fu
 Copyright (c) 2026 Kevin J. Rice. Licensed under the [MIT licence](https://github.com/ricemath/ricemath-astro-obs/blob/main/LICENSE-MIT) or the [Apache Licence 2.0](https://github.com/ricemath/ricemath-astro-obs/blob/main/LICENSE-APACHE), at your option.
 
 <!-- user-page -->
-
-## Seeing and the Dawes limit
-
-### dawes_limit
-
-**In plain words:** Tells you the smallest pair of stars a telescope can just split, from the size of its opening (Dawes' empirical rule).
-
-**Inputs:**
-- `aperture`: diameter of the telescope opening, in millimetres. Finite and above 0.
-
-**Result:** The Dawes limit, the smallest angle between two stars that can just be told apart, in radians. It is 116 divided by the aperture in millimetres, in arcseconds.
-
-**It fails when:** Fails with `InvalidInput` when `aperture` is not finite or is 0 or below.
-
-### seeing_fwhm_fried
-
-**In plain words:** Tells you how wide a star looks in a long exposure through turbulent air, from the air's coherence length (Fried's form).
-
-**Inputs:**
-- `wavelength`: of the light. Finite and above 0. Same length unit as `r0`.
-- `r0`: the Fried coherence length of the air at the wavelength. Finite and above 0.
-
-**Result:** The full width at half maximum of the star image, in radians. It is 0.98 times `wavelength` divided by `r0`.
-
-**It fails when:** Fails with `InvalidInput` when `wavelength` or `r0` is not finite or is 0 or below.
-
-### seeing_fwhm_power
-
-**In plain words:** Tells you how a measured star width at one wavelength changes at another wavelength.
-
-**Inputs:**
-- `fwhm_ref`: star width measured at the reference wavelength, in radians. Finite and above 0.
-- `wavelength`: the wavelength you want. Finite and above 0. Same unit as `reference_wavelength`.
-- `reference_wavelength`: the wavelength of the measurement. Finite and above 0.
-
-**Result:** The star width at `wavelength`, in radians. It scales as the wavelength to the power minus one fifth.
-
-**It fails when:** Fails with `InvalidInput` when an input is not finite or is 0 or below.
