@@ -256,6 +256,7 @@ def test_ozone_oracle_rows() -> None:
         for line in lines:
             name, *cells = line.split("\t")
             values = [cell for cell in cells[:4] if cell != "-"]
+            args: list[float | list[float]]
             if name in {"ozone_cross_section_interpolated", "ozone_optical_depth_from_table"}:
                 args = [[float(v) for v in cell.split(",")] for cell in values[:2]]
                 args.extend(float(v) for v in values[2:])
