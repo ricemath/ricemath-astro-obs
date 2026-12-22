@@ -131,3 +131,7 @@ or the lint tables.
 ## Ada crate
 
 - Ada rows edit only `ada/` (sources, tests, `gnatcheck.rules`, the project files) and their own spec; `tools/gate.sh` already holds every Ada step. A lint exception is `pragma Annotate (Gnatcheck, Exempt_On, "<rule>", "<reason>")` on the smallest unit, with a one-line reason; never edit `gnatcheck.rules` to weaken a rule. A unit with float arithmetic uses `SPARK_Mode => Off` with a one-line reason.
+
+## Java binding
+
+- Java rows edit `java/`, the Java steps of `tools/gate.sh`, and the shared user-page navigation and checks when requested. The binding uses Java 22 FFM over the C header, no JNI and no third-party dependencies. Test programs under `java/src/test/java/` have a `main`; compile with `--release 22 -Xlint:all -Werror` and run with `--enable-native-access=ALL-UNNAMED`. Keep `javadoc -Xdoclint:all` warning-free.

@@ -1,0 +1,127 @@
+package com.ricemath.astroobs;
+
+import java.io.IOException;
+import java.lang.foreign.Arena;
+import java.lang.foreign.FunctionDescriptor;
+import java.lang.foreign.Linker;
+import java.lang.foreign.MemoryLayout;
+import java.lang.foreign.MemorySegment;
+import java.lang.foreign.SymbolLookup;
+import java.lang.foreign.ValueLayout;
+import java.lang.invoke.MethodHandle;
+import java.nio.file.Files;
+import java.nio.file.Path;
+import java.nio.file.StandardCopyOption;
+import java.util.ArrayList;
+import java.util.Map;
+import java.util.concurrent.ConcurrentHashMap;
+
+/** C ABI implementation; only native library handles live beyond a call. */
+final class Native {
+    private Native() {}
+    static final Linker LINKER = Linker.nativeLinker();
+    static final MemoryLayout SIZE_T = LINKER.canonicalLayouts().get("size_t");
+    static final MemoryLayout DETAIL = MemoryLayout.structLayout(
+        ValueLayout.JAVA_INT, ValueLayout.JAVA_INT,
+        ValueLayout.JAVA_LONG, ValueLayout.JAVA_LONG, ValueLayout.JAVA_LONG,
+        ValueLayout.JAVA_DOUBLE, ValueLayout.JAVA_DOUBLE,
+        MemoryLayout.sequenceLayout(32, ValueLayout.JAVA_BYTE),
+        MemoryLayout.sequenceLayout(128, ValueLayout.JAVA_BYTE));
+    private static final SymbolLookup LIBRARY = load();
+    private static final Map<String, MethodHandle> HANDLES = new ConcurrentHashMap<>();
+
+    // Loading native code requires the explicit native-access flag at runtime.
+    @SuppressWarnings("restricted")
+    private static SymbolLookup load() {
+        String filename = System.mapLibraryName("ricemath_astro_obs_capi");
+        var failure = new UnsatisfiedLinkError("Cannot load " + filename
+            + "; set -Dricemath.astro-obs.lib=/absolute/path/" + filename
+            + " or RICEMATH_ASTRO_OBS_LIB");
+        String property = System.getProperty("ricemath.astro-obs.lib");
+        String environment = System.getenv("RICEMATH_ASTRO_OBS_LIB");
+        for (String candidate : new String[]{property, environment}) {
+            if (candidate == null || candidate.isBlank()) continue;
+            try { return SymbolLookup.libraryLookup(Path.of(candidate), Arena.global()); }
+            catch (IllegalArgumentException | UnsatisfiedLinkError e) { failure.addSuppressed(e); }
+        }
+        String platform = System.getProperty("os.name").toLowerCase(java.util.Locale.ROOT)
+            .replaceAll("[^a-z0-9]", "") + "-" + System.getProperty("os.arch");
+        for (String resource : new String[]{"/native/" + platform + "/" + filename, "/" + filename}) {
+            try (var input = Native.class.getResourceAsStream(resource)) {
+                if (input == null) continue;
+                Path extracted = Files.createTempFile("ricemath-astroobs-", "-" + filename);
+                extracted.toFile().deleteOnExit();
+                Files.copy(input, extracted, StandardCopyOption.REPLACE_EXISTING);
+                return SymbolLookup.libraryLookup(extracted, Arena.global());
+            } catch (IOException | IllegalArgumentException | UnsatisfiedLinkError e) { failure.addSuppressed(e); }
+        }
+        for (String folder : System.getProperty("java.library.path", "").split(java.io.File.pathSeparator)) {
+            if (folder.isBlank()) continue;
+            try { return SymbolLookup.libraryLookup(Path.of(folder, filename), Arena.global()); }
+            catch (IllegalArgumentException | UnsatisfiedLinkError e) { failure.addSuppressed(e); }
+        }
+        try { return SymbolLookup.libraryLookup(filename, Arena.global()); }
+        catch (IllegalArgumentException | UnsatisfiedLinkError e) { failure.addSuppressed(e); }
+        throw failure;
+    }
+
+    // Descriptors are derived from the checked C ABI.
+    @SuppressWarnings("restricted")
+    static Object invoke(String name, FunctionDescriptor descriptor, Object... args) {
+        MethodHandle handle = HANDLES.computeIfAbsent(name, n -> LINKER.downcallHandle(
+            LIBRARY.find("rm_astroobs_" + n).orElseThrow(() -> new UnsatisfiedLinkError(n)), descriptor));
+        try { return handle.invokeWithArguments(args); }
+        catch (RuntimeException | Error e) { throw e; }
+        catch (Throwable e) { throw new IllegalStateException("C invocation failed: " + name, e); }
+    }
+
+    static Object call(String name, boolean single, boolean fit, Object... inputs) {
+        try (Arena arena = Arena.ofConfined()) {
+            ValueLayout lane = single ? ValueLayout.JAVA_FLOAT : ValueLayout.JAVA_DOUBLE;
+            var layouts = new ArrayList<MemoryLayout>();
+            var args = new ArrayList<Object>();
+            for (Object input : inputs) {
+                java.util.Objects.requireNonNull(input, "array input");
+                if (input instanceof double[] values) {
+                    MemorySegment data = arena.allocate(Math.max(1, values.length) * 8L, 8);
+                    MemorySegment.copy(values, 0, data, ValueLayout.JAVA_DOUBLE, 0, values.length);
+                    layouts.add(ValueLayout.ADDRESS); args.add(data);
+                    layouts.add(SIZE_T); args.add(size(values.length));
+                } else if (input instanceof float[] values) {
+                    MemorySegment data = arena.allocate(Math.max(1, values.length) * 4L, 4);
+                    MemorySegment.copy(values, 0, data, ValueLayout.JAVA_FLOAT, 0, values.length);
+                    layouts.add(ValueLayout.ADDRESS); args.add(data);
+                    layouts.add(SIZE_T); args.add(size(values.length));
+                } else { layouts.add(lane); args.add(input); }
+            }
+            MemorySegment out = arena.allocate(lane.byteSize() * (fit ? 2 : 1), lane.byteAlignment());
+            MemorySegment detail = arena.allocate(DETAIL);
+            layouts.add(ValueLayout.ADDRESS); args.add(out);
+            layouts.add(ValueLayout.ADDRESS); args.add(detail);
+            int status = (Integer) invoke(name, FunctionDescriptor.of(ValueLayout.JAVA_INT,
+                layouts.toArray(MemoryLayout[]::new)), args.toArray());
+            if (status != 0) throw new AstroObsException(detail);
+            if (single) {
+                float first = out.get(ValueLayout.JAVA_FLOAT, 0);
+                if (fit) return new AstroObs.LineFitF32(first, out.get(ValueLayout.JAVA_FLOAT, 4));
+                return first;
+            }
+            double first = out.get(ValueLayout.JAVA_DOUBLE, 0);
+            if (fit) return new AstroObs.LineFit(first, out.get(ValueLayout.JAVA_DOUBLE, 8));
+            return first;
+        }
+    }
+
+    private static Object size(int count) {
+        if (SIZE_T.byteSize() == 8) return Long.valueOf(count);
+        return Integer.valueOf(count);
+    }
+
+    // C returns static NUL-terminated strings; copy before returning to callers.
+    @SuppressWarnings("restricted")
+    static String string(String name, Object... args) {
+        var descriptor = args.length == 0 ? FunctionDescriptor.of(ValueLayout.ADDRESS)
+            : FunctionDescriptor.of(ValueLayout.ADDRESS, ValueLayout.JAVA_INT);
+        return ((MemorySegment) invoke(name, descriptor, args)).reinterpret(128).getString(0);
+    }
+}

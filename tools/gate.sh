@@ -405,6 +405,31 @@ diff -u target/capi/header-names target/capi/export-names
 step "C library: C99 smoke test"
 cc -std=c99 -Wall -Wextra -Werror -pedantic -I capi/include capi/tests/smoke.c target/release/libricemath_astro_obs_capi.a -ldl -lpthread -lm -o target/capi/smoke
 target/capi/smoke
+step "Java: required JDK tools, release 22, strict lint and documentation"
+for tool in javac java javadoc; do
+  require_tool "$tool"
+done
+mkdir -p target/java/classes target/java/javadoc
+javac --release 22 -Xlint:all -Werror -d target/java/classes \
+  java/src/main/java/com/ricemath/astroobs/*.java java/src/test/java/com/ricemath/astroobs/*.java
+javadoc --release 22 -Xdoclint:all -Werror -quiet -d target/java/javadoc \
+  java/src/main/java/com/ricemath/astroobs/*.java
+step "Java: fixture bounds, native replay, header coverage, error details and four threads"
+cargo run --offline --locked $J --quiet -p ricemath-astro-obs-wasm --example fixture_results > target/java/fixture_results.tsv
+java --enable-native-access=ALL-UNNAMED \
+  -Dricemath.astro-obs.lib="$PWD/target/release/libricemath_astro_obs_capi.so" \
+  -cp target/java/classes com.ricemath.astroobs.BindingTest target/java/fixture_results.tsv
+step "Java: user page example and its output"
+awk '/^```java$/ { block = 1; next } block && /^```$/ { exit } block { print }' \
+  java/README.md > target/java/Example.java
+awk '/^```text$/ { block = 1; next } block && /^```$/ { exit } block { print }' \
+  java/README.md > target/java/example.expected
+javac --release 22 -Xlint:all -Werror -cp target/java/classes -d target/java/classes target/java/Example.java
+java --enable-native-access=ALL-UNNAMED \
+  -Dricemath.astro-obs.lib="$PWD/target/release/libricemath_astro_obs_capi.so" \
+  -cp target/java/classes Example > target/java/example.actual
+diff -u target/java/example.expected target/java/example.actual
+
 step "C library: no_std static library for thumbv7em-none-eabihf"
 cargo rustc --offline --locked $J --release -p ricemath-astro-obs-capi --lib --crate-type staticlib --no-default-features --target thumbv7em-none-eabihf -- -D warnings
 
