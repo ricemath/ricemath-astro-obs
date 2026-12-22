@@ -1,46 +1,54 @@
 # X14: ozone extinction by wavelength
 
-Status of the functions named by the task (checked on the head of this branch with a search of `src/`):
+Status: built in Rust (task ASTROOBS-OZONE-RS, 2026-12-22). The earlier task of this item built nothing,
+because it could not change the generator, the specs or `src/lib.rs`; this task could.
 
-| Function | Status | Where / reason |
+## New Rust functions
+
+Module `ricemath_astro_obs::ozone` (`src/ozone.rs`), spec `spec/ozone.yaml`, reference values
+`tests/data/ozone.tsv` and `tests/data/ozone_f32.tsv` from `tools/oracle/gen_ozone.py`
+(mpmath at 60 digits, numpy float64 as second route), tests `tests/ozone.rs`. The functions are
+not re-exported at the crate root yet: the language bindings and the user pages key on the
+root re-exports, and the next tasks add them with the bindings.
+
+```rust
+pub fn ozone_column_from_dobson<T: Float>(dobson: T) -> Result<T, Error>
+pub fn ozone_optical_depth<T: Float>(cross_section: T, dobson: T) -> Result<T, Error>
+pub fn ozone_cross_section_interpolated<T: Float>(wavelengths: &[T], cross_sections: &[T], wavelength: T) -> Result<T, Error>
+pub fn ozone_optical_depth_from_table<T: Float>(wavelengths: &[T], cross_sections: &[T], wavelength: T, dobson: T) -> Result<T, Error>
+pub fn ozone_extinction_magnitude<T: Float>(optical_depth: T, airmass: T) -> Result<T, Error>
+```
+
+Units: cross section in cm^2 per molecule; column in Dobson units (the first function gives
+molecules per cm^2); wavelengths in any one unit, the same for the table and the query; optical depth
+has no unit; the extinction is in magnitudes. Errors: `InvalidInput` with the name of the argument
+(`dobson`, `cross_section`, `wavelengths`, `cross_sections`, `wavelength`, `optical_depth`, `airmass`),
+`NoValue` for a result that is not finite. The table slices need no allocation. No extrapolation.
+
+## Derivations (no paper read; `read: none`, `locator: missing`)
+
+- 1 DU = 0.01 mm of pure gas at 273.15 K and 101325 Pa = `101325e22 / (1380649 * 27315)` cm^-2, from the
+  ideal gas law with the exact SI Boltzmann constant.
+- `tau = sigma N` (Bouguer's law for one absorber with a height-independent cross section).
+- `dm = 2.5 log10(e) tau X`.
+- Linear interpolation of the table.
+
+No cross-section data and no fitted constant are in the crate.
+
+## Left out, with the reason
+
+- Cross-section tables (Chappuis, Huggins, Hartley bands): data with no source recorded in
+  `PROVENANCE.md`; the caller gives the values.
+- Temperature dependence of the cross section and the ozone layer height in the airmass: no derivation
+  without a source; the caller can use `airmass_exponential` or `airmass_spherical` for the airmass.
+- Aerosol models: a later item.
+- C ABI, wasm, Python, Go, Ada, Perl, MATLAB, Excel, XLL and Java: the next tasks, so that the check of
+  the C header against the Java methods stays green. Until then the user pages list only the
+  functions that the crate root re-exports; `docs/pages/functions.md` describes the five functions.
+
+## Earlier status (kept)
+
+| Function | Status | Where |
 |---|---|---|
-| Rayleigh extinction by wavelength | already present | `rayleigh_optical_depth` in `src/extinction.rs` (line 429) |
-| Power-law extinction by wavelength | already present | `optical_depth_power_law` in `src/extinction.rs` (line 345); `angstrom_exponent` in `src/extinction.rs` (line 387) |
-| Ozone extinction by wavelength | left out (not built in this task) | no function in `src/`; see below |
-
-## Why ozone extinction is left out
-
-1. `PLAN.md` (line 70) lists "extinction models by wavelength (Rayleigh, aerosol, ozone)" under
-   "Later, not in 0.1". It is a later item, not a recorded decision that forbids it.
-2. An ozone model needs absorption cross sections of O3 against wavelength (the Chappuis band, and
-   the Huggins and Hartley bands at short wavelengths). These are tabulated data. The task requires
-   "no data table whose licence is not clear", and `PROVENANCE.md` has no row for any such source.
-3. `AGENTS.md` section 5 forbids writing a citation locator (equation, table, page) that was not read.
-   This run is offline and no ozone paper or table was read, so any locator would be `missing` and
-   every citation would be `read: none`.
-4. The tests need independent reference values. `tools/oracle/` (the only generator of fixtures) has
-   no ozone route, `tools/` and `tests/fixtures/` are outside this task's scope, and the fixture
-   rule forbids typing a value by hand.
-
-## What a later task needs
-
-- A published ozone cross-section source (paper or table) whose licence is clear, added as a row in
-  `PROVENANCE.md` first, and fetched into `docs/sources/`.
-- An oracle route in `tools/oracle/formulas.py` and `gen_wavelaw.py` for the ozone optical depth
-  (`tau = sigma(lambda) * column`), so the reference values come from the generator.
-- Then a function `optical_depth_ozone<T: Float>(...) -> Result<T, Error>` in its own module, with a
-  spec in `spec/`, and tests in `tests/`.
-
-No public function was added in this task, so there are no new signatures to list.
-
-For the C ABI (capi/) and wasm/TypeScript part of this item: nothing is built for ozone extinction by wavelength, so no C or wasm export was added.
-
-Python part: the three built functions (`rayleigh_optical_depth`, `optical_depth_power_law`, `angstrom_exponent`) already have Python support in `python/` (pyo3 in `python/pyo3/src/functions.rs`, ctypes in `python/pyrmathastroobs/_native.py`, with their `_f32` forms). No Python code was added by this task, because `python/` is outside its scope. Ozone extinction has no Python function, for the reasons above.
-
-Ada and Perl part: the three built functions already have Ada bindings (`ada/src/ricemath_astro_obs-extinction.ads`: `Optical_Depth_Power_Law`, `Angstrom_Exponent`, `Rayleigh_Optical_Depth`) and Perl bindings (`perl/lib/Math/RiceMath/AstroObs.pm`, with their `_f32` forms). No Ada or Perl code was added by this task. Ozone extinction has no Ada or Perl function, for the reasons above.
-
-Go part (go/): the three built functions are already ported as `OpticalDepthPowerLaw`, `AngstromExponent` and `RayleighOpticalDepth` in `go/extinction.go`, and `go test ./...` passes. Ozone extinction has no Go function, for the same reasons as above.
-
-## MATLAB/Octave and Excel status
-
-The three built functions already have MATLAB/Octave support (`matlab/generated/+ricemath/+astroobs/`: `rayleigh_optical_depth.m`, `optical_depth_power_law.m`, `angstrom_exponent.m`) and Excel support (`excel/src/functions.ts`, `excel/generated/functions.json`, and the XLL list `excel-xll/src/udf_list.h`). This task added no code for them, because they are already present. Ozone extinction has no MATLAB, Excel or XLL function, for the reasons above.
+| Rayleigh extinction by wavelength | present | `rayleigh_optical_depth` in `src/extinction.rs` |
+| Power-law extinction by wavelength | present | `optical_depth_power_law`, `angstrom_exponent` in `src/extinction.rs` |
