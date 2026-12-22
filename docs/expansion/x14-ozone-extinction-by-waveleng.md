@@ -42,13 +42,15 @@ No cross-section data and no fitted constant are in the crate.
 - Temperature dependence of the cross section and the ozone layer height in the airmass: no derivation
   without a source; the caller can use `airmass_exponential` or `airmass_spherical` for the airmass.
 - Aerosol models: a later item.
-- Python (ctypes and pyo3), Perl, MATLAB/Octave, R, Fortran, COBOL, Excel XLL, Go,
+- Perl, MATLAB/Octave table calls, Fortran, COBOL, Excel XLL, Go,
   Ada and the Excel add-in still need the five functions and their reference replay tests.
 
 ## Language binding status
 
 All five functions are available in the C ABI and Java, in double and single precision.
-WebAssembly and JavaScript now expose the same five functions in both precisions.
+Python (ctypes and pyo3), WebAssembly and JavaScript expose the same five functions
+in both precisions. R has header-generated wrappers; its ozone tests and examples remain.
+MATLAB has generated scalar wrappers; its two table wrappers remain.
 Their Node replay checks the ozone reference files in place with the Rust tolerance,
 including invalid inputs. Existing WebAssembly function numbers remain unchanged.
 The other language bindings listed above remain continuation work.
