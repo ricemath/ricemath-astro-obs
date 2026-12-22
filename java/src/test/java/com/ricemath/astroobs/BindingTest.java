@@ -39,6 +39,15 @@ public final class BindingTest {
             .findFirst().orElseThrow(() -> new AssertionError("missing overload: " + name + " " + single));
     }
 
+    private static double parse(String value) {
+        return switch (value) {
+            case "nan" -> Double.NaN;
+            case "inf" -> Double.POSITIVE_INFINITY;
+            case "-inf" -> Double.NEGATIVE_INFINITY;
+            default -> Double.parseDouble(value);
+        };
+    }
+
     private static Object array(double[] values, boolean single) {
         if (!single) return values;
         var result = new float[values.length];
@@ -104,7 +113,7 @@ public final class BindingTest {
                 if (line.startsWith("#") || line.startsWith("function") || line.isBlank()) continue;
                 String[] c = line.split("\t");
                 var args = new ArrayList<Double>();
-                for (int i = 2; i < 10; i++) if (!c[i].equals("-")) args.add(Double.parseDouble(c[i]));
+                for (int i = 2; i < 10; i++) if (!c[i].equals("-")) args.add(parse(c[i]));
                 double[] a = args.stream().mapToDouble(Double::doubleValue).toArray();
                 try {
                     double[] values = result(invoke(c[0], a, single, false));
