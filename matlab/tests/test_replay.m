@@ -50,6 +50,12 @@ function check_row(row, name)
     if strcmp(name, 'langley_fit')
         n = double(args(1));
         inputs = {args(2:n + 1), args(n + 2:end)};
+    elseif strcmp(name, 'ozone_cross_section_interpolated') || ...
+           strcmp(name, 'ozone_optical_depth_from_table')
+        nx = double(args(1));
+        ny = double(args(2));
+        inputs = [{args(3:2 + nx), args(3 + nx:2 + nx + ny)}, ...
+                  num2cell(args(3 + nx + ny:end))];
     elseif strcmp(name, 'magnitude_total')
         inputs = {args};
     else

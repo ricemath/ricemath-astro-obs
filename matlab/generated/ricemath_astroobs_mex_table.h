@@ -230,6 +230,14 @@ static int32_t call_limiting_source_rate_ccd_f64(const double *const *a, const s
 { (void)n; return rm_astroobs_limiting_source_rate_ccd(a[0][0], a[1][0], a[2][0], a[3][0], a[4][0], a[5][0], a[6][0], a[7][0], out, detail); }
 static int32_t call_limiting_source_rate_ccd_f32(const float *const *a, const size_t *n, float *out, rm_astroobs_error_detail *detail)
 { (void)n; return rm_astroobs_limiting_source_rate_ccd_f32(a[0][0], a[1][0], a[2][0], a[3][0], a[4][0], a[5][0], a[6][0], a[7][0], out, detail); }
+static int32_t call_ozone_optical_depth_from_table_f64(const double *const *a, const size_t *n, double *out, rm_astroobs_error_detail *detail)
+{ return rm_astroobs_ozone_optical_depth_from_table(a[0], n[0], a[1], n[1], a[2][0], a[3][0], out, detail); }
+static int32_t call_ozone_optical_depth_from_table_f32(const float *const *a, const size_t *n, float *out, rm_astroobs_error_detail *detail)
+{ return rm_astroobs_ozone_optical_depth_from_table_f32(a[0], n[0], a[1], n[1], a[2][0], a[3][0], out, detail); }
+static int32_t call_ozone_cross_section_interpolated_f64(const double *const *a, const size_t *n, double *out, rm_astroobs_error_detail *detail)
+{ return rm_astroobs_ozone_cross_section_interpolated(a[0], n[0], a[1], n[1], a[2][0], out, detail); }
+static int32_t call_ozone_cross_section_interpolated_f32(const float *const *a, const size_t *n, float *out, rm_astroobs_error_detail *detail)
+{ return rm_astroobs_ozone_cross_section_interpolated_f32(a[0], n[0], a[1], n[1], a[2][0], out, detail); }
 static int32_t call_ozone_column_from_dobson_f64(const double *const *a, const size_t *n, double *out, rm_astroobs_error_detail *detail)
 { (void)n; return rm_astroobs_ozone_column_from_dobson(a[0][0], out, detail); }
 static int32_t call_ozone_column_from_dobson_f32(const float *const *a, const size_t *n, float *out, rm_astroobs_error_detail *detail)
@@ -302,6 +310,8 @@ static const rm_mex_entry rm_mex_table[] = {
     {"signal_to_noise_ccd", 8, 0, 0, call_signal_to_noise_ccd_f64, call_signal_to_noise_ccd_f32},
     {"exposure_time_ccd", 8, 0, 0, call_exposure_time_ccd_f64, call_exposure_time_ccd_f32},
     {"limiting_source_rate_ccd", 8, 0, 0, call_limiting_source_rate_ccd_f64, call_limiting_source_rate_ccd_f32},
+    {"ozone_optical_depth_from_table", 4, 2, 0, call_ozone_optical_depth_from_table_f64, call_ozone_optical_depth_from_table_f32},
+    {"ozone_cross_section_interpolated", 3, 2, 0, call_ozone_cross_section_interpolated_f64, call_ozone_cross_section_interpolated_f32},
     {"ozone_column_from_dobson", 1, 0, 0, call_ozone_column_from_dobson_f64, call_ozone_column_from_dobson_f32},
     {"ozone_optical_depth", 2, 0, 0, call_ozone_optical_depth_f64, call_ozone_optical_depth_f32},
     {"ozone_extinction_magnitude", 2, 0, 0, call_ozone_extinction_magnitude_f64, call_ozone_extinction_magnitude_f32},
