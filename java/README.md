@@ -22,7 +22,7 @@ Maven:
 
 Gradle (Kotlin or Groovy, `implementation`):
 
-```text
+```groovy
 implementation("com.ricemath:ricemath-astro-obs:0.1.2")
 ```
 
