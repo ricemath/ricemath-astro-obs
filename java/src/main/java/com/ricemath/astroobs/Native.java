@@ -35,7 +35,7 @@ final class Native {
     private static SymbolLookup load() {
         String filename = System.mapLibraryName("ricemath_astro_obs_capi");
         var failure = new UnsatisfiedLinkError("Cannot load " + filename
-            + " for platform " + platform() + "; set -Dricemath.astro-obs.lib=/absolute/path/" + filename
+            + " for platform " + platform() + " (property ricemath.astro-obs.platform); set -Dricemath.astro-obs.lib=/absolute/path/" + filename
             + " or RICEMATH_ASTRO_OBS_LIB");
         String property = System.getProperty("ricemath.astro-obs.lib");
         String environment = System.getenv("RICEMATH_ASTRO_OBS_LIB");
