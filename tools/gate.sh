@@ -822,7 +822,7 @@ XLL_INCLUDE=$(dirname "$($XLL_CC -print-file-name=libmingw32.a)")/../include
 clang-tidy --config-file=excel-xll/.clang-tidy --quiet excel-xll/src/xll.c excel-xll/tests/harness.c -- --target=x86_64-w64-mingw32 -std=c11 -Icapi/include -Iexcel-xll/src -isystem "$XLL_INCLUDE"
 cppcheck --platform=win64 --enable=warning,style,performance,portability --error-exitcode=1 --inline-suppr --std=c11 --quiet -Icapi/include -Iexcel-xll/src excel-xll/src/xll.c excel-xll/tests/harness.c
 step "XLL: UDF harness under wine"
-cargo run --offline --locked $J --quiet -p ricemath-astro-obs-wasm --example fixture_results > target/xll/fixture_results.tsv
+cargo run --offline --locked $J --quiet -p ricemath-astro-obs-wasm --example fixture_results -- --ozone > target/xll/fixture_results.tsv
 # wineserver stores its socket in /run/user/$uid/wine. When that directory cannot
 # be created, map it into the build tree. A writable host uses the system directory.
 wine_parent="/run/user/$(id -u)/wine"

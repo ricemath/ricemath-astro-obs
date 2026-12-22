@@ -24,6 +24,8 @@ static const char *const native_names[] = {
     "refraction_shell_from_apparent", "refraction_shell_from_true", "signal_to_noise_ccd",
     "exposure_time_ccd", "limiting_source_rate_ccd",
     "dawes_limit", "seeing_fwhm_fried", "seeing_fwhm_power",
+    "ozone_column_from_dobson", "ozone_optical_depth", "ozone_extinction_magnitude",
+    "ozone_cross_section_interpolated", "ozone_optical_depth_from_table",
 };
 static const char *const row_names[] = {
 #define UDF(fn, id, shape, help, args) #fn,
@@ -48,7 +50,7 @@ static void coverage(void) {
         int xll_row = row_index(name);
         check(xll_row >= 0, exported);
     }
-    check(count == 56, "56 computing C exports"); check(fclose(header) == 0, "close C header");
+    check(count == sizeof(row_names) / sizeof(*row_names), "computing C exports match UDFs"); check(fclose(header) == 0, "close C header");
 }
 #define RP_1 double
 #define RP_2 double, double
@@ -102,6 +104,22 @@ static XLOPER12 input_array(XLOPER12 *cells, const double *a, size_t length) {
     if (code == 0) { check(got->xltype == xltypeMulti && got->val.array.rows == 1 && got->val.array.columns == 2, #fn " shape"); \
         check(bits(got->val.array.lparray[0].val.num) == bits(expected.slope) && bits(got->val.array.lparray[1].val.num) == bits(expected.intercept), #fn " C bits"); } \
     return got;
+#define RP_I XLOPER12 *, XLOPER12 *, double
+#define RP_D RP_I, double
+#define TAIL_I a[2 + nx + ny]
+#define TAIL_D TAIL_I, a[3 + nx + ny]
+#define INVOKE_TABLE(fn, shape) \
+    typedef XLOPER12 *(__stdcall *Function)(RP_##shape); Function call = NULL; \
+    memcpy((void *)&call, (const void *)&address, sizeof(call)); \
+    size_t nx = (size_t)a[0]; size_t ny = (size_t)a[1]; \
+    static XLOPER12 cells[256]; static XLOPER12 other[256]; \
+    XLOPER12 x = input_array(cells, a + 2, nx); XLOPER12 y = input_array(other, a + 2 + nx, ny); \
+    double expected = 0; int32_t code = rm_astroobs_##fn(a + 2, nx, a + 2 + nx, ny, TAIL_##shape, &expected, NULL); \
+    const XLOPER12 *got = call(&x, &y, TAIL_##shape); \
+    if (code == 0) { check(got->xltype == xltypeNum && bits(got->val.num) == bits(expected), #fn " C bits"); } \
+    return got;
+#define INVOKE_I(fn) INVOKE_TABLE(fn, I)
+#define INVOKE_D(fn) INVOKE_TABLE(fn, D)
 #define UDF(fn, id, shape, help, args) \
     static const XLOPER12 *invoke_##fn(HMODULE module, const double *a, size_t length) { \
         (void)length; FARPROC address = symbol(module, "xll_" #fn); \
@@ -125,7 +143,7 @@ static int parse_values(char *field, double *values) {
     if (strcmp(field, "-") == 0) { return 0; }
     int count = 0; char *context = NULL;
     for (const char *word = strtok_r(field, ",", &context); word != NULL; word = strtok_r(NULL, ",", &context)) {
-        if (count == 16 || strlen(word) != 16) { return -1; }
+        if (count == 256 || strlen(word) != 16) { return -1; }
         uint64_t value = integer(word, 16, UINT64_MAX);
         memcpy(&values[count], &value, sizeof(value)); ++count;
     }
@@ -144,7 +162,7 @@ static int same_result(const XLOPER12 *got, const double *expected, int count, i
     return cells[0].xltype == xltypeNum && cells[1].xltype == xltypeNum &&
         bits(cells[0].val.num) == bits(expected[0]) && bits(cells[1].val.num) == bits(expected[1]);
 }
-typedef struct { unsigned rows, replayed, skipped, differences, valid[56]; } ReplayCounts;
+typedef struct { unsigned rows, replayed, skipped, differences, valid[61]; } ReplayCounts;
 static void replay_row(HMODULE module, char *line, ReplayCounts *counts) {
     char *field[8] = {0}; char *context = NULL; line[strcspn(line, "\r\n")] = '\0';
     for (size_t i = 0; i < 8; ++i) { field[i] = strtok_r(i == 0 ? line : NULL, "\t", &context); }
@@ -158,7 +176,7 @@ static void replay_row(HMODULE module, char *line, ReplayCounts *counts) {
     const char *name = native_names[number];
     if (row_index(name) < 0) { ++counts->skipped; return; }
     int status = (int)integer(field[6], 10, INT_MAX);
-    double a[16] = {0}; double expected[16] = {0};
+    double a[256] = {0}; double expected[256] = {0};
     int length = parse_values(field[4], a); int count = parse_values(field[5], expected);
     check(length >= 0 && count >= 0, "hexadecimal result values"); if (length < 0 || count < 0) { return; }
     const XLOPER12 *got = invoke(module, name, a, (size_t)length); ++counts->replayed;
@@ -175,6 +193,6 @@ static void replay(HMODULE module, const char *path) {
     }
     check(!ferror(file), "read results"); check(fclose(file) == 0, "close results");
     check(counts.rows != 0 && end == counts.rows, "END result count"); check(counts.differences == 0, "replay differences");
-    for (size_t i = 0; i < 56; ++i) { if (row_index(native_names[i]) >= 0) { check(counts.valid[i] != 0, native_names[i]); } }
+    for (size_t i = 0; i < sizeof(native_names) / sizeof(*native_names); ++i) { if (row_index(native_names[i]) >= 0) { check(counts.valid[i] != 0, native_names[i]); } }
     printf("XLL replay: %u f64 rows, %u unregistered, %u differences (%u total rows)\n", counts.replayed, counts.skipped, counts.differences, counts.rows);
 }

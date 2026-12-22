@@ -12,7 +12,7 @@
 #include "xll_abi.h"
 #include "ricemath_astroobs.h" // IWYU pragma: keep
 
-static unsigned registrations[56];
+static unsigned registrations[61];
 static unsigned failures;
 static unsigned frees;
 static int reject_registration;
@@ -31,6 +31,8 @@ static const char *const names[] = {
 #define RT_8 "QBBBBBBBB$"
 #define RT_L "QQQ$"
 #define RT_T "QQ$"
+#define RT_I "QQQB$"
+#define RT_D "QQQBB$"
 static const char *const types[] = {
 #define UDF(fn, id, shape, help, args) RT_##shape,
 #include "udf_list.h"
@@ -179,6 +181,6 @@ int main(int argc, char **argv) {
         check(close() == 1, "xlAutoClose");
     }
     check(FreeLibrary(module) != 0, "FreeLibrary");
-    printf("XLL: 56 registrations, C-bit checks for every UDF, 4 invalid inputs; %u failures\n", failures);
+    printf("XLL: 61 registrations, C-bit checks for every UDF, 4 invalid inputs; %u failures\n", failures);
     return failures == 0 ? 0 : 1;
 }
