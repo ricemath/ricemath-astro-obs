@@ -183,7 +183,10 @@ def main() -> int:
         print("check_pages: docs/pages/functions.md is missing")
         return 1
     ref_text = ref_path.read_text()
-    top = ("README.md", "python/README.md", "wasm/js/README.md", "go/README.md", "r/README.md", "java/README.md")
+    top = (
+        "README.md", "python/README.md", "wasm/js/README.md", "go/README.md", "r/README.md",
+        "java/README.md",
+    )
     files = [root / p for p in top]
     files += sorted(root.glob("docs/*.md")) + sorted(root.glob("docs/pages/*.md"))
     faults = [] if names else ["no public function found in src/lib.rs"]

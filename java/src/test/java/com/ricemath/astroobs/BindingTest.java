@@ -189,7 +189,9 @@ public final class BindingTest {
             AstroObs.langleyFit(new double[]{1, 2}, new double[]{3});
             throw new AssertionError("accepted length mismatch");
         } catch (AstroObsException e) {
-            check(e.set() != 0 && e.expected() == 2 && e.found() == 1, e.toString());
+            check(e.field().equals("magnitude") && e.argument() == 2, e.toString());
+            check(e.set() == 0 && e.expected() == 0 && e.found() == 0 && e.index() == 0
+                && e.expectedValue() == 0.0 && e.foundValue() == 0.0, e.toString());
         }
         try {
             AstroObs.magnitudeTotal((float[]) null);
