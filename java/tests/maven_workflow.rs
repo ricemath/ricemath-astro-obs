@@ -2,10 +2,8 @@
 
 #[cfg(test)]
 mod tests {
-    use std::fs;
-
-    fn read(path: &str) -> String {
-        fs::read_to_string(format!("{}/../{path}", env!("CARGO_MANIFEST_DIR"))).unwrap()
+    fn workflow() -> String {
+        include_str!("../../.github/workflows/maven.yml").to_owned()
     }
 
     /// Returns a list of problems found in the workflow text.
@@ -56,13 +54,13 @@ mod tests {
 
     #[test]
     fn workflow_passes() {
-        let bad = check_workflow(&read(".github/workflows/maven.yml"));
+        let bad = check_workflow(&workflow());
         assert!(bad.is_empty(), "{bad:?}");
     }
 
     #[test]
     fn workflow_fails_when_publish_gate_is_loosened() {
-        let text = read(".github/workflows/maven.yml").replace(
+        let text = workflow().replace(
             "github.event_name == 'push' && startsWith(github.ref, 'refs/tags/v')",
             "true",
         );
@@ -71,7 +69,7 @@ mod tests {
 
     #[test]
     fn workflow_fails_when_pin_removed() {
-        let text = read(".github/workflows/maven.yml").replacen(
+        let text = workflow().replacen(
             "actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1",
             "actions/checkout@v7",
             1,
@@ -83,7 +81,7 @@ mod tests {
     fn workflow_fails_with_foreign_workflow() {
         let text = format!(
             "{}\n      - uses: ricemath/other/.github/workflows/x.yml@{}\n",
-            read(".github/workflows/maven.yml"),
+            workflow(),
             "0".repeat(40)
         );
         assert_ne!(check_workflow(&text), Vec::<String>::new());

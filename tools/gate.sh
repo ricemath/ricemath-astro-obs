@@ -406,10 +406,13 @@ step "C library: C99 smoke test"
 cc -std=c99 -Wall -Wextra -Werror -pedantic -I capi/include capi/tests/smoke.c target/release/libricemath_astro_obs_capi.a -ldl -lpthread -lm -o target/capi/smoke
 target/capi/smoke
 step "Java: required JDK tools, release 22, strict lint and documentation"
-for tool in javac java javadoc; do
+for tool in javac java javadoc jar; do
   require_tool "$tool"
 done
 mkdir -p target/java/classes target/java/javadoc
+step "Java: Maven workflow tag guard, action pins and no foreign workflow"
+rustc --edition 2024 -D warnings --test java/tests/maven_workflow.rs -o target/java/maven-workflow-test
+target/java/maven-workflow-test
 javac --release 22 -Xlint:all -Werror -d target/java/classes \
   java/src/main/java/com/ricemath/astroobs/*.java java/src/test/java/com/ricemath/astroobs/*.java
 javadoc --release 22 -Xdoclint:all -Werror -quiet -d target/java/javadoc \
