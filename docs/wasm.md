@@ -225,7 +225,7 @@ and runs two Node scripts (standard library only):
   It prints `wasm replay: <n> fixture rows with equal bits`.
 
 The results file `target/wasm/fixture_results.tsv` comes from the native example
-`wasm/examples/fixture_results.rs`. It runs every row of the fixture files (`values`, `ccdeq`,
+`wasm/examples/fixture_results.rs`, run with `--ozone` for Java and WebAssembly. It runs every row of the fixture files (`values`, `ccdeq`,
 `horizonrate`, `magsum`, `shellrefraction`, `wavelaw`, `ozone`, each in f64 and f32) through the same `call`,
 checks that a row with an error gives the error of its column, and prints one `R` line per row
 (type, function number, case, arguments and results as 16 hex digits of `to_bits`, status, detail

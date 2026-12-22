@@ -251,7 +251,12 @@ fn main() -> ExitCode {
     let mut out = BufWriter::new(io::stdout().lock());
     let mut failures = Vec::new();
     let mut total = 0;
+    // Existing consumers retain their result stream until their ozone binding is added.
+    let ozone = std::env::args().any(|a| a == "--ozone");
     for file in FILES {
+        if file.0.starts_with("ozone") && !ozone {
+            continue;
+        }
         match replay(file, &mut out, &mut failures) {
             Ok(rows) => total += rows,
             Err(e) => failures.push(format!("{}: {e}", file.0)),

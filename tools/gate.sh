@@ -418,7 +418,7 @@ javac --release 22 -Xlint:all -Werror -d target/java/classes \
 javadoc --release 22 -Xdoclint:all -Werror -quiet -d target/java/javadoc \
   java/src/main/java/com/ricemath/astroobs/*.java
 step "Java: fixture bounds, native replay, header coverage, error details and four threads"
-cargo run --offline --locked $J --quiet -p ricemath-astro-obs-wasm --example fixture_results > target/java/fixture_results.tsv
+cargo run --offline --locked $J --quiet -p ricemath-astro-obs-wasm --example fixture_results -- --ozone > target/java/fixture_results.tsv
 java --enable-native-access=ALL-UNNAMED \
   -Dricemath.astro-obs.lib="$PWD/target/release/libricemath_astro_obs_capi.so" \
   -cp target/java/classes com.ricemath.astroobs.BindingTest target/java/fixture_results.tsv
@@ -595,7 +595,7 @@ cargo build --offline --locked $J --release --target wasm32-unknown-unknown -p r
 mkdir -p target/wasm
 cp target/wasm32-unknown-unknown/release/ricemath_astro_obs_wasm.wasm target/wasm/
 node wasm/tests/check-types.mjs target/wasm/ricemath_astro_obs_wasm.wasm
-cargo run --offline --locked $J --quiet -p ricemath-astro-obs-wasm --example fixture_results > target/wasm/fixture_results.tsv
+cargo run --offline --locked $J --quiet -p ricemath-astro-obs-wasm --example fixture_results -- --ozone > target/wasm/fixture_results.tsv
 node wasm/tests/replay.mjs target/wasm/ricemath_astro_obs_wasm.wasm target/wasm/fixture_results.tsv
 node --test wasm/tests/readme.mjs
 
