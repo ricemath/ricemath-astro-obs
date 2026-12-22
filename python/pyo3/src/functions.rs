@@ -754,7 +754,7 @@ macro_rules! add_all {
 }
 
 /// Add the public functions to the module `m`.
-pub(crate) fn add(m: &Bound<'_, PyModule>) -> PyResult<()> {
+fn add_group_0(m: &Bound<'_, PyModule>) -> PyResult<()> {
     add_all!(
         m,
         ozone_column_from_dobson,
@@ -817,7 +817,14 @@ pub(crate) fn add(m: &Bound<'_, PyModule>) -> PyResult<()> {
         magnitude_from_flux_ratio_f32,
         flux_ratio_from_magnitude,
         flux_ratio_from_magnitude_f32,
-        magnitude_sum,
+        magnitude_sum
+    );
+    Ok(())
+}
+
+fn add_group_1(m: &Bound<'_, PyModule>) -> PyResult<()> {
+    add_all!(
+        m,
         magnitude_sum_f32,
         distance_modulus,
         distance_modulus_f32,
@@ -878,7 +885,12 @@ pub(crate) fn add(m: &Bound<'_, PyModule>) -> PyResult<()> {
         seeing_fwhm_fried,
         seeing_fwhm_fried_f32,
         seeing_fwhm_power,
-        seeing_fwhm_power_f32,
+        seeing_fwhm_power_f32
     );
     Ok(())
+}
+
+pub(crate) fn add(m: &Bound<'_, PyModule>) -> PyResult<()> {
+    add_group_0(m)?;
+    add_group_1(m)
 }
