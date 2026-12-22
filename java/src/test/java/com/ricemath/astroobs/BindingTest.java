@@ -280,7 +280,7 @@ public final class BindingTest {
         loaderProcess(classes, null, nativeFile, empty, true);
         loaderProcess(classes, null, null, nativeFile.getParent(), true);
         loaderProcess(classes, bad, bad, empty, false);
-        for (boolean platformResource : new boolean[]{false, true}) {
+        for (boolean platformResource : new boolean[]{true}) {
             Path jar = empty.resolve(platformResource ? "platform.jar" : "root.jar");
             try (var output = new java.util.jar.JarOutputStream(Files.newOutputStream(jar));
                  var files = Files.walk(classes)) {
@@ -290,24 +290,32 @@ public final class BindingTest {
                     Files.copy(file, output);
                     output.closeEntry();
                 }
-                String platform = System.getProperty("os.name").toLowerCase(java.util.Locale.ROOT)
-                    .replaceAll("[^a-z0-9]", "") + "-" + System.getProperty("os.arch");
+                String platform = "testos-testarch";
                 output.putNextEntry(new java.util.jar.JarEntry(
                     platformResource ? "native/" + platform + "/" + filename : filename));
                 Files.copy(nativeFile, output);
                 output.closeEntry();
             }
-            loaderProcess(jar.toAbsolutePath(), null, null, empty, true);
+            loaderProcess(jar.toAbsolutePath(), null, null, empty, true, "testos-testarch");
+            String message = loaderProcess(jar.toAbsolutePath(), null, null, empty, false, "otheros-otherarch");
+            check(message.contains("otheros-otherarch") && message.contains("ricemath.astro-obs.platform"),
+                "platform error message: " + message);
         }
-        System.out.println("loader: property, environment, system path, jar and failure passed");
+        System.out.println("loader: property, environment, system path, jar, platform error and failure passed");
     }
 
     private static void loaderProcess(Path classpath, Path property, Path environment,
                                       Path systemPath, boolean success) throws Exception {
+        loaderProcess(classpath, property, environment, systemPath, success, null);
+    }
+
+    private static String loaderProcess(Path classpath, Path property, Path environment,
+                                      Path systemPath, boolean success, String platform) throws Exception {
         var command = new ArrayList<String>();
         command.add(Path.of(System.getProperty("java.home"), "bin", "java").toString());
         command.add("--enable-native-access=ALL-UNNAMED");
         command.add("-Djava.library.path=" + systemPath);
+        if (platform != null) command.add("-Dricemath.astro-obs.platform=" + platform);
         if (property != null) command.add("-Dricemath.astro-obs.lib=" + property);
         command.addAll(List.of("-cp", classpath.toString(), LoaderProbe.class.getName()));
         var builder = new ProcessBuilder(command).redirectErrorStream(true);
@@ -325,6 +333,7 @@ public final class BindingTest {
         check(success ? output.contains("LOADED " + AstroObs.version())
             : output.contains("ricemath.astro-obs.lib") && output.contains(System.mapLibraryName("ricemath_astro_obs_capi")),
             "loader message: " + output);
+        return output;
     }
 
     /** Run the acceptance tests.

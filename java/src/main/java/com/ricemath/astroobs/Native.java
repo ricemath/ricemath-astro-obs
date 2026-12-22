@@ -35,7 +35,7 @@ final class Native {
     private static SymbolLookup load() {
         String filename = System.mapLibraryName("ricemath_astro_obs_capi");
         var failure = new UnsatisfiedLinkError("Cannot load " + filename
-            + "; set -Dricemath.astro-obs.lib=/absolute/path/" + filename
+            + " for platform " + platform() + "; set -Dricemath.astro-obs.lib=/absolute/path/" + filename
             + " or RICEMATH_ASTRO_OBS_LIB");
         String property = System.getProperty("ricemath.astro-obs.lib");
         String environment = System.getenv("RICEMATH_ASTRO_OBS_LIB");
@@ -44,17 +44,20 @@ final class Native {
             try { return SymbolLookup.libraryLookup(Path.of(candidate), Arena.global()); }
             catch (IllegalArgumentException | UnsatisfiedLinkError e) { failure.addSuppressed(e); }
         }
-        String platform = System.getProperty("os.name").toLowerCase(java.util.Locale.ROOT)
-            .replaceAll("[^a-z0-9]", "") + "-" + System.getProperty("os.arch");
-        for (String resource : new String[]{"/native/" + platform + "/" + filename, "/" + filename}) {
-            try (var input = Native.class.getResourceAsStream(resource)) {
-                if (input == null) continue;
-                Path extracted = Files.createTempFile("ricemath-astroobs-", "-" + filename);
+        String platform = platform();
+        String resource = "/native/" + platform + "/" + filename;
+        try (var input = Native.class.getResourceAsStream(resource)) {
+            if (input != null) {
+                Path folder = Files.createTempDirectory("ricemath-astroobs-");
+                Path extracted = folder.resolve(filename);
+                folder.toFile().deleteOnExit();
                 extracted.toFile().deleteOnExit();
                 Files.copy(input, extracted, StandardCopyOption.REPLACE_EXISTING);
                 return SymbolLookup.libraryLookup(extracted, Arena.global());
-            } catch (IOException | IllegalArgumentException | UnsatisfiedLinkError e) { failure.addSuppressed(e); }
-        }
+            }
+            failure.addSuppressed(new UnsatisfiedLinkError("The jar holds no library for platform "
+                + platform + " (property ricemath.astro-obs.platform) at " + resource));
+        } catch (IOException | IllegalArgumentException | UnsatisfiedLinkError e) { failure.addSuppressed(e); }
         for (String folder : System.getProperty("java.library.path", "").split(java.io.File.pathSeparator)) {
             if (folder.isBlank()) continue;
             try { return SymbolLookup.libraryLookup(Path.of(folder, filename), Arena.global()); }
@@ -63,6 +66,20 @@ final class Native {
         try { return SymbolLookup.libraryLookup(filename, Arena.global()); }
         catch (IllegalArgumentException | UnsatisfiedLinkError e) { failure.addSuppressed(e); }
         throw failure;
+    }
+
+    /** The platform name of the jar folder; the property ricemath.astro-obs.platform sets it. */
+    private static String platform() {
+        String given = System.getProperty("ricemath.astro-obs.platform");
+        if (given != null && !given.isBlank()) return given;
+        String os = System.getProperty("os.name").toLowerCase(java.util.Locale.ROOT);
+        String arch = System.getProperty("os.arch").toLowerCase(java.util.Locale.ROOT);
+        if (os.startsWith("mac") || os.startsWith("darwin")) os = "macos";
+        else if (os.startsWith("win")) os = "windows";
+        else if (os.startsWith("linux")) os = "linux";
+        if (arch.equals("amd64") || arch.equals("x86_64")) arch = "x86_64";
+        else if (arch.equals("arm64") || arch.equals("aarch64")) arch = "aarch64";
+        return os + "-" + arch;
     }
 
     // Descriptors are derived from the checked C ABI.
