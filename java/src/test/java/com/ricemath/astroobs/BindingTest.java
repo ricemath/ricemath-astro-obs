@@ -219,6 +219,30 @@ public final class BindingTest {
         check(!AstroObs.errorKindName(257).isBlank(), "kind name helper");
     }
 
+    // Given populated detail fields, when the arena closes, then the exception owns every value.
+    private static void copiedDetails() {
+        AstroObsException error;
+        try (var arena = java.lang.foreign.Arena.ofConfined()) {
+            var detail = arena.allocate(Native.DETAIL);
+            detail.set(java.lang.foreign.ValueLayout.JAVA_INT, 0, 513);
+            detail.set(java.lang.foreign.ValueLayout.JAVA_INT, 4, 31);
+            detail.set(java.lang.foreign.ValueLayout.JAVA_LONG, 8, 17L);
+            detail.set(java.lang.foreign.ValueLayout.JAVA_LONG, 16, 9L);
+            detail.set(java.lang.foreign.ValueLayout.JAVA_LONG, 24, 3L);
+            detail.set(java.lang.foreign.ValueLayout.JAVA_DOUBLE, 32, 1.25);
+            detail.set(java.lang.foreign.ValueLayout.JAVA_DOUBLE, 40, 2.5);
+            detail.setString(48, "magnitudes");
+            detail.setString(80, "test detail");
+            error = new AstroObsException(detail);
+        }
+        check(error.kind() == AstroObsException.Kind.INVALID_INPUT && error.argument() == 1, "detail code");
+        check(error.set() == 31 && error.expected() == 17 && error.found() == 9 && error.index() == 3,
+            "detail integer fields");
+        check(error.expectedValue() == 1.25 && error.foundValue() == 2.5, "detail number fields");
+        check(error.field().equals("magnitudes") && error.reason().equals("test detail"), "detail text");
+        System.out.println("errors: populated details survive arena closure");
+    }
+
     // Given four callers, when they overlap, then independent outputs and errors remain correct.
     private static void threads() throws Exception {
         try (var pool = Executors.newFixedThreadPool(4)) {
@@ -312,6 +336,7 @@ public final class BindingTest {
         fixtures();
         nativeReplay(Path.of(args[0]));
         errors();
+        copiedDetails();
         threads();
         loaders();
         System.out.println("Java binding: PASS");
