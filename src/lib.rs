@@ -63,6 +63,7 @@ pub mod extinction;
 pub mod fluxdensity;
 pub mod horizon;
 pub mod magnitude;
+pub mod ozone;
 pub mod platescale;
 pub mod refraction;
 pub mod seeing;

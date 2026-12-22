@@ -66,8 +66,8 @@ Adjustments to the plan row ASTRO-5 (2026-12-01, the seed's recommendation; the 
    `ricemath-sky`.
 
 Later, not in 0.1: the empirical airmass formulas, refractivity of air and refraction through a
-spherical atmosphere, Vega zero points and filter tables, extinction models by wavelength (Rayleigh,
-aerosol, ozone), the CCD equation with gain and sky-estimate terms, seeing, a comparison with astropy
+spherical atmosphere, Vega zero points and filter tables, extinction models by wavelength (Rayleigh
+and ozone from a caller cross section are built; aerosol models are later), the CCD equation with gain and sky-estimate terms, seeing, a comparison with astropy
 or another package, the Python package (its own repository), other languages, wasm
 calculators, the platform matrix of the owner decision of 2026-11-28.
 

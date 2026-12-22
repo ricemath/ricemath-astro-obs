@@ -127,21 +127,11 @@ fn fresh_inputs_are_absent_from_existing_tables() {
             if path.extension().is_none_or(|v| v != "tsv") {
                 continue;
             }
-            for line in std::fs::read_to_string(path)
-                .unwrap()
-                .lines()
-                .filter(|l| !l.starts_with('#'))
-                .skip(1)
-            {
-                old.insert(input_key(line));
-            }
+            old.extend(input_keys(&std::fs::read_to_string(path).unwrap()));
         }
     }
-    for line in include_str!("sverif/generated/fresh_points.tsv")
-        .lines()
-        .skip(2)
-    {
-        assert!(!old.contains(&input_key(line)), "duplicate {line}");
+    for key in input_keys(include_str!("sverif/generated/fresh_points.tsv")) {
+        assert!(!old.contains(&key), "duplicate {key:?}");
     }
 }
 #[test]
@@ -202,16 +192,46 @@ fn crosswalk_names_every_function_type_and_route() {
     assert_eq!(table, rows);
     assert_eq!(table.len(), 2 * 54);
 }
-fn input_key(line: &str) -> (String, Vec<u32>) {
-    let c: Vec<_> = line.split('\t').collect();
-    (
-        c[0].to_owned(),
-        c[2..10]
+fn input_keys(table: &str) -> impl Iterator<Item = (String, Vec<Vec<u32>>)> + '_ {
+    let mut lines = table.lines().filter(|line| !line.starts_with('#'));
+    let header: Vec<_> = lines.next().unwrap().split('\t').collect();
+    lines.map(move |line| {
+        let cells: Vec<_> = line.split('\t').collect();
+        assert_eq!(cells.len(), header.len(), "bad row {line:?}");
+        let args = header
             .iter()
-            .filter(|v| **v != "-")
-            .map(|v| v.parse::<f32>().unwrap().to_bits())
-            .collect(),
-    )
+            .zip(&cells)
+            .filter(|(name, value)| {
+                name.strip_prefix('a')
+                    .is_some_and(|n| n.parse::<usize>().is_ok())
+                    && **value != "-"
+            })
+            .map(|(_, value)| {
+                value
+                    .split(',')
+                    .map(|v| v.parse::<f32>().unwrap().to_bits())
+                    .collect()
+            })
+            .collect();
+        (cells[0].to_owned(), args)
+    })
+}
+
+#[test]
+fn input_keys_follow_headers_and_preserve_slice_arguments() {
+    let scalar = "# comment\nfunction\tvariant\ta1\ta2\ta3\ta4\ta5\ta6\ta7\ta8\terror\to\tscale\tk\tx\nf\t-\t1\t2\t-\t-\t-\t-\t-\t-\t-\t3\t3\t16\t3\n";
+    let compact = "function\ta1\ta2\ta3\ta4\terror\to\tscale\tx\nf\t1.0\t2.0\t-\t-\t-\t3\t3\t3\n";
+    assert_eq!(input_keys(scalar).next(), input_keys(compact).next());
+    let slices = "function\ta1\ta2\ta3\ta4\terror\to\tscale\tx\nf\t1,2\t3\t-\t-\t-\t4\t4\t4\nf\t1\t2,3\t-\t-\t-\t4\t4\t4\n";
+    let keys: Vec<_> = input_keys(slices).collect();
+    assert_eq!(
+        keys[0].1,
+        vec![
+            vec![1.0_f32.to_bits(), 2.0_f32.to_bits()],
+            vec![3.0_f32.to_bits()]
+        ]
+    );
+    assert_ne!(keys[0], keys[1]);
 }
 
 fn invalid_name<T: core::fmt::Debug>(r: Result<T, Error>) -> &'static str {

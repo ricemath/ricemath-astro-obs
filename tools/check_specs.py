@@ -26,6 +26,7 @@ MODULES = [
     "snr",
     "horizon",
     "seeing",
+    "ozone",
 ]
 KEYS = [
     "name",

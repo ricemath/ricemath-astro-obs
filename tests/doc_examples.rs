@@ -441,6 +441,7 @@ fn every_spec_function_is_a_documented_public_item() {
         include_str!("../spec/horizonrate.yaml"),
         include_str!("../spec/magnitude.yaml"),
         include_str!("../spec/magsum.yaml"),
+        include_str!("../spec/ozone.yaml"),
         include_str!("../spec/platescale.yaml"),
         include_str!("../spec/refraction.yaml"),
         include_str!("../spec/shellrefraction.yaml"),
@@ -454,6 +455,7 @@ fn every_spec_function_is_a_documented_public_item() {
         include_str!("../src/fluxdensity.rs"),
         include_str!("../src/horizon.rs"),
         include_str!("../src/magnitude.rs"),
+        include_str!("../src/ozone.rs"),
         include_str!("../src/platescale.rs"),
         include_str!("../src/refraction.rs"),
         include_str!("../src/snr.rs"),
@@ -470,7 +472,7 @@ fn every_spec_function_is_a_documented_public_item() {
             .trim_end_matches(']');
         names.extend(list.split(',').map(str::trim));
     }
-    assert_eq!(names.len(), 53);
+    assert_eq!(names.len(), 58);
     for name in &names {
         let at = sources.find(&format!("pub fn {name}<"));
         assert!(at.is_some(), "spec function {name} is not public in src/");
