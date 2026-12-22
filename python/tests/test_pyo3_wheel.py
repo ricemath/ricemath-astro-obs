@@ -95,7 +95,7 @@ def test_wheel_holds_the_pyo3_module_and_the_ctypes_layer() -> None:
 def test_wheels_workflow_builds_with_maturin_and_publishes_on_py_tag() -> None:
     """Scenario: wheels workflow builds with maturin and publishes on a py-v tag."""
     text = (ROOT / ".github/workflows/wheels.yml").read_text(encoding="utf-8")
-    # The workflow holds its own build job (maturin, every platform); it calls no workflow of another repository.
+    # Each platform uses this repository's maturin job.
     assert "maturin build" in text
     assert not re.search(r"uses: [\w.-]+/[\w.-]+/\.github/workflows/", text)
     assert "cibuildwheel" not in text
