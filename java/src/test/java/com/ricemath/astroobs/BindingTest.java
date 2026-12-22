@@ -190,7 +190,6 @@ public final class BindingTest {
         check(!AstroObs.version().isBlank(), "empty version");
         check(AstroObs.errorKind(257) == AstroObsException.Kind.INVALID_INPUT, "kind helper");
         check(!AstroObs.errorKindName(257).isBlank(), "kind name helper");
-        System.out.println("errors: detail and recovery passed");
     }
 
     // Given four callers, when they overlap, then independent outputs and errors remain correct.

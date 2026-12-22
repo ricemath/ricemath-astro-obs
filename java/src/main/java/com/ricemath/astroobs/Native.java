@@ -30,6 +30,8 @@ final class Native {
     private static final SymbolLookup LIBRARY = load();
     private static final Map<String, MethodHandle> HANDLES = new ConcurrentHashMap<>();
 
+    // Loading native code requires the explicit native-access flag at runtime.
+    @SuppressWarnings("restricted")
     private static SymbolLookup load() {
         String filename = System.mapLibraryName("ricemath_astro_obs_capi");
         var failure = new UnsatisfiedLinkError("Cannot load " + filename
@@ -63,6 +65,8 @@ final class Native {
         throw failure;
     }
 
+    // Descriptors are derived from the checked C ABI.
+    @SuppressWarnings("restricted")
     static Object invoke(String name, FunctionDescriptor descriptor, Object... args) {
         MethodHandle handle = HANDLES.computeIfAbsent(name, n -> LINKER.downcallHandle(
             LIBRARY.find("rm_astroobs_" + n).orElseThrow(() -> new UnsatisfiedLinkError(n)), descriptor));
@@ -113,6 +117,8 @@ final class Native {
         return Integer.valueOf(count);
     }
 
+    // C returns static NUL-terminated strings; copy before returning to callers.
+    @SuppressWarnings("restricted")
     static String string(String name, Object... args) {
         var descriptor = args.length == 0 ? FunctionDescriptor.of(ValueLayout.ADDRESS)
             : FunctionDescriptor.of(ValueLayout.ADDRESS, ValueLayout.JAVA_INT);
