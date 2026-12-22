@@ -113,7 +113,7 @@ static XLOPER12 input_array(XLOPER12 *cells, const double *a, size_t length) {
     memcpy((void *)&call, (const void *)&address, sizeof(call)); \
     size_t nx = (size_t)a[0]; size_t ny = (size_t)a[1]; \
     static XLOPER12 cells[256]; static XLOPER12 other[256]; \
-    XLOPER12 x = input_array(cells, a + 2, nx); XLOPER12 y = input_array(other, a + 2 + nx, ny); \
+    static XLOPER12 x; static XLOPER12 y; x = input_array(cells, a + 2, nx); y = input_array(other, a + 2 + nx, ny); \
     double expected = 0; int32_t code = rm_astroobs_##fn(a + 2, nx, a + 2 + nx, ny, TAIL_##shape, &expected, NULL); \
     const XLOPER12 *got = call(&x, &y, TAIL_##shape); \
     if (code == 0) { check(got->xltype == xltypeNum && bits(got->val.num) == bits(expected), #fn " C bits"); } \
