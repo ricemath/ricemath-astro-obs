@@ -51,7 +51,7 @@ All five functions are available in the C ABI and Java, in double and single pre
 Python (ctypes and pyo3), WebAssembly and JavaScript expose the same five functions
 in both precisions. R has header-generated wrappers; its ozone tests and examples remain.
 MATLAB/Octave has all five wrappers, with native replay and executable examples.
-Its independent ozone reference tolerance checks remain continuation work.
+Its independent ozone reference tolerance checks pass in both precisions.
 Their Node replay checks the ozone reference files in place with the Rust tolerance,
 including invalid inputs. Existing WebAssembly function numbers remain unchanged.
 The other language bindings listed above remain continuation work.
