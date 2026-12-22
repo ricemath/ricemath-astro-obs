@@ -99,3 +99,39 @@ end
 %! restore = onCleanup(@() setenv('RICEMATH_ASTRO_OBS_RESULTS', saved));
 %! setenv('RICEMATH_ASTRO_OBS_RESULTS', '');
 %! fail('test_replay()', 'RICEMATH_ASTRO_OBS_RESULTS');
+
+%!test
+%! % Given independent ozone rows, when both lanes run, then oracle bounds and errors agree.
+%! for lane = {'', '_f32'}
+%!     path = fullfile('tests', 'data', ['ozone' lane{1} '.tsv']);
+%!     lines = strsplit(strtrim(fileread(path)), '\n');
+%!     for line = lines
+%!         if line{1}(1) == '#' || strncmp(line{1}, 'function', 8)
+%!             continue;
+%!         end
+%!         cells = strsplit(line{1}, '\t');
+%!         args = {};
+%!         for k = 2:5
+%!             if strcmp(cells{k}, '-')
+%!                 continue;
+%!             end
+%!             value = str2double(strsplit(cells{k}, ','));
+%!             if ~isempty(lane{1})
+%!                 value = single(value);
+%!             end
+%!             args{end + 1} = value;
+%!         end
+%!         [got, err] = feval(['ricemath.astroobs.' cells{1}], args{:});
+%!         if strcmp(cells{6}, '-')
+%!             assert(isempty(err));
+%!             epsilon = eps('double');
+%!             if ~isempty(lane{1})
+%!                 epsilon = double(eps('single'));
+%!             end
+%!             assert(abs(double(got) - str2double(cells{7})) <= ...
+%!                    16 * epsilon * str2double(cells{8}));
+%!         else
+%!             assert(~isempty(err) && isempty(got));
+%!         end
+%!     end
+%! end
