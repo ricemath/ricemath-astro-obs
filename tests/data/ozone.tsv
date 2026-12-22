@@ -1,6 +1,6 @@
 # generator: gen_ozone.py 1; date 2026-12-22; precision 60 digits; k 16
 # python 3.14.4; mpmath 1.3.0; numpy 2.3.5
-# o: mpmath definitions; x: numpy float64; tolerance k * eps * scale; inputs rounded to the type (ozone.tsv)
+# o: mpmath definitions; x: numpy float64; tolerance k * eps * scale; file ozone.tsv
 # units: cross section cm^2 per molecule, column in Dobson units, wavelength one unit
 function	a1	a2	a3	a4	error	o	scale	x
 ozone_column_from_dobson	0.0	-	-	-	-	0.0	0.0	0.0

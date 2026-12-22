@@ -88,16 +88,17 @@ class Gen:
         du = float(du_cm2())
         for s, d in [(3e-21, 300.0), (0.0, 300.0), (3e-21, 0.0), (1e-19, 500.0), (1.5e-24, 100.0),
                      (2.2e-21, 1e-3), (1e-17, 1e3), (1e30, 1e30)]:  # fmt: skip
-            s, d = self.r(s), self.r(d)
-            o = mp.mpf(s) * mp.mpf(d) * du_cm2()
-            self.finish(o, [repr(s), repr(d)], fn, abs(o), float(np.float64(s) * np.float64(d) * du))
+            sg, dd = self.r(s), self.r(d)
+            o = mp.mpf(sg) * mp.mpf(dd) * du_cm2()
+            x = float(np.float64(sg) * np.float64(dd) * du)
+            self.finish(o, [repr(sg), repr(dd)], fn, abs(o), x)
         for a in [["-1e-21", "300.0"], ["nan", "300.0"], ["inf", "300.0"]]:
             self.add(fn, a, "InvalidInput:cross_section", None, None, None)
         for a in [["3e-21", "-1.0"], ["3e-21", "nan"], ["3e-21", "inf"]]:
             self.add(fn, a, "InvalidInput:dobson", None, None, None)
 
     def table(self) -> tuple[list[float], list[float]]:
-        """A table made by a rule: 24 wavelengths 300 + 7 k and sigma = 1e-19 / (1 + k^2 / 9)."""
+        """Return a table made by a rule: wavelengths 300 + 7 k, sigma = 1e-19 / (1 + k^2 / 9)."""
         w = [self.r(300.0 + 7.0 * k) for k in range(24)]
         s = [self.r(float(mp.mpf("1e-19") / (1 + mp.mpf(k * k) / 9))) for k in range(24)]
         return w, s
@@ -108,8 +109,8 @@ class Gen:
         wl, sl = fmt_list(w), fmt_list(s)
         queries = [w[0], w[-1], w[5], 300.0 + 3.5, 300.0 + 7.0 * 11 + 2.0, 300.0 + 7.0 * 22 + 6.9,
                    457.0, 399.9]  # fmt: skip
-        for q in queries:
-            q = self.r(q)
+        for raw in queries:
+            q = self.r(raw)
             wm, sm = [mp.mpf(v) for v in w], [mp.mpf(v) for v in s]
             i = max(j for j in range(len(w) - 1) if wm[j] <= q or j == 0)
             i = min(i, len(w) - 2)
@@ -155,10 +156,10 @@ class Gen:
         c = mp.mpf(5) / 2 / mp.log(10)
         for t, x in [(0.0, 1.5), (0.1, 2.0), (0.024, 1.0), (0.5, 3.7), (1e-5, 1.0001), (2.0, 40.0),
                      (1e30, 1e30)]:  # fmt: skip
-            t, x = self.r(t), self.r(x)
-            o = c * mp.mpf(t) * mp.mpf(x)
-            xv = float(np.float64(2.5) * np.log10(np.e) * np.float64(t) * np.float64(x))
-            self.finish(o, [repr(t), repr(x)], fn, abs(o), xv)
+            tr, xr = self.r(t), self.r(x)
+            o = c * mp.mpf(tr) * mp.mpf(xr)
+            xv = float(np.float64(2.5) * np.log10(np.e) * np.float64(tr) * np.float64(xr))
+            self.finish(o, [repr(tr), repr(xr)], fn, abs(o), xv)
         for a in [["-0.1", "1.5"], ["nan", "1.5"], ["inf", "1.5"]]:
             self.add(fn, a, "InvalidInput:optical_depth", None, None, None)
         for a in [["0.1", "0.99"], ["0.1", "0.0"], ["0.1", "nan"], ["0.1", "inf"]]:
@@ -170,8 +171,7 @@ def header(name: str, date: str) -> list[str]:
     return [
         f"# generator: gen_ozone.py 1; date {date}; precision {DPS} digits; k {K}",
         f"# python {platform.python_version()}; mpmath {mp.__version__}; numpy {np.__version__}",
-        "# o: mpmath definitions; x: numpy float64; tolerance k * eps * scale; inputs rounded to "
-        f"the type ({name})",
+        f"# o: mpmath definitions; x: numpy float64; tolerance k * eps * scale; file {name}",
         "# units: cross section cm^2 per molecule, column in Dobson units, wavelength one unit",
     ]
 
