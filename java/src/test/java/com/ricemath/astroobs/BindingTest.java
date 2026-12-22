@@ -1,0 +1,227 @@
+package com.ricemath.astroobs;
+
+import java.lang.reflect.InvocationTargetException;
+import java.lang.reflect.Method;
+import java.nio.file.Files;
+import java.nio.file.Path;
+import java.util.ArrayList;
+import java.util.Arrays;
+import java.util.HashSet;
+import java.util.List;
+import java.util.Set;
+import java.util.concurrent.Executors;
+import java.util.regex.Pattern;
+
+/** Plain Java acceptance tests; no test framework or downloads. */
+public final class BindingTest {
+    private BindingTest() {}
+
+    private static void check(boolean condition, String message) {
+        if (!condition) throw new AssertionError(message);
+    }
+
+    static String camel(String name) {
+        var result = new StringBuilder();
+        boolean upper = false;
+        for (char c : name.toCharArray()) {
+            if (c == '_') upper = true;
+            else { result.append(upper ? Character.toUpperCase(c) : c); upper = false; }
+        }
+        return result.toString();
+    }
+
+    private static Method method(String name, boolean single) {
+        return Arrays.stream(AstroObs.class.getDeclaredMethods())
+            .filter(m -> m.getName().equals(camel(name)))
+            .filter(m -> m.getParameterCount() > 0)
+            .filter(m -> m.getParameterTypes()[0] == (single ? float.class : double.class)
+                || m.getParameterTypes()[0] == (single ? float[].class : double[].class))
+            .findFirst().orElseThrow(() -> new AssertionError("missing overload: " + name + " " + single));
+    }
+
+    private static Object array(double[] values, boolean single) {
+        if (!single) return values;
+        var result = new float[values.length];
+        for (int i = 0; i < values.length; i++) result[i] = (float) values[i];
+        return result;
+    }
+
+    static Object invoke(String name, double[] values, boolean single, boolean wire) throws Exception {
+        Method m = method(name, single);
+        Object[] args;
+        if (name.equals("langley_fit")) {
+            int length = wire ? (int) values[0] : values.length / 2;
+            int start = wire ? 1 : 0;
+            args = new Object[]{array(Arrays.copyOfRange(values, start, start + length), single),
+                array(Arrays.copyOfRange(values, start + length, values.length), single)};
+        } else if (name.equals("magnitude_total")) {
+            args = new Object[]{array(values, single)};
+        } else {
+            args = new Object[values.length];
+            for (int i = 0; i < values.length; i++) {
+                if (single) args[i] = Float.valueOf((float) values[i]);
+                else args[i] = Double.valueOf(values[i]);
+            }
+        }
+        try { return m.invoke(null, args); }
+        catch (InvocationTargetException e) {
+            if (e.getCause() instanceof Exception cause) throw cause;
+            throw e;
+        }
+    }
+
+    private static double[] result(Object value) {
+        if (value instanceof AstroObs.LineFit fit) return new double[]{fit.slope(), fit.intercept()};
+        if (value instanceof AstroObs.LineFitF32 fit) return new double[]{fit.slope(), fit.intercept()};
+        return new double[]{((Number) value).doubleValue()};
+    }
+
+    // Given the header, when coverage runs, then every C function has its typed method.
+    private static void coverage() throws Exception {
+        String header = Files.readString(Path.of("capi/include/ricemath_astroobs.h"));
+        var matcher = Pattern.compile("rm_astroobs_(\\w+)\\(([^;]*)\\);").matcher(header);
+        int count = 0;
+        while (matcher.find()) {
+            String name = matcher.group(1);
+            if (Set.of("version", "error_kind", "error_kind_name").contains(name)) {
+                AstroObs.class.getMethod(camel(name), name.equals("version") ? new Class<?>[0] : new Class<?>[]{int.class});
+            } else {
+                boolean single = name.endsWith("_f32");
+                method(single ? name.substring(0, name.length() - 4) : name, single);
+            }
+            count++;
+        }
+        check(count > 100, "empty or incomplete header");
+        System.out.println("coverage: " + count + " C functions");
+    }
+
+    // Given generated fixtures, when both lanes replay, then O and X bounds and errors match.
+    private static void fixtures() throws Exception {
+        int count = 0;
+        for (String file : List.of("values.tsv", "values_f32.tsv", "seeing.tsv", "seeing_f32.tsv")) {
+            boolean single = file.contains("f32");
+            for (String line : Files.readAllLines(Path.of("tests/fixtures", file))) {
+                if (line.startsWith("#") || line.startsWith("function") || line.isBlank()) continue;
+                String[] c = line.split("\t");
+                var args = new ArrayList<Double>();
+                for (int i = 2; i < 10; i++) if (!c[i].equals("-")) args.add(Double.parseDouble(c[i]));
+                double[] a = args.stream().mapToDouble(Double::doubleValue).toArray();
+                try {
+                    double[] values = result(invoke(c[0], a, single, false));
+                    check(c[10].equals("-"), "expected error: " + line);
+                    double got = values[c[1].equals("intercept") ? 1 : 0];
+                    double expected = Double.parseDouble(c[11]);
+                    double bound = Double.parseDouble(c[13]) * Math.scalb(1.0, single ? -23 : -52)
+                        * Double.parseDouble(c[12]);
+                    check(Math.abs(got - expected) <= bound, "O bound: " + line + " got " + got);
+                    if (!c[14].equals("-")) {
+                        double x = Double.parseDouble(c[14]);
+                        check(Math.abs(got - x) <= bound + Math.abs(x - expected), "X bound: " + line);
+                    }
+                } catch (AstroObsException e) {
+                    check(!c[10].equals("-"), "unexpected error: " + line + ": " + e);
+                    String[] error = c[10].split(":");
+                    check(e.kind() == (error[0].equals("InvalidInput")
+                        ? AstroObsException.Kind.INVALID_INPUT : AstroObsException.Kind.NO_VALUE), line);
+                    if (error.length == 2) check(e.field().equals(error[1]), line);
+                }
+                count++;
+            }
+        }
+        check(count > 3000, "missing fixtures");
+        System.out.println("fixture replay: " + count + " rows");
+    }
+
+    // Given native outcomes, when replayed, then status kind, argument, field and bits agree.
+    private static void nativeReplay(Path path) throws Exception {
+        String source = Files.readString(Path.of("wasm/src/lib.rs"));
+        String registry = source.split("pub const FUNCTION_NAMES:", 2)[1].split("\\];", 2)[0];
+        List<String> names = Pattern.compile("\"([a-z_0-9]+)\"").matcher(registry).results()
+            .map(m -> m.group(1)).toList();
+        List<String> lines = Files.readAllLines(path);
+        check(lines.getLast().equals("END " + (lines.size() - 1)), "native stream incomplete");
+        Set<String> covered = new HashSet<>();
+        for (String line : lines.subList(0, lines.size() - 1)) {
+            String[] c = line.split("\t");
+            String name = names.get(Integer.parseInt(c[2]));
+            boolean single = c[1].equals("f32");
+            double[] args = c[4].equals("-") ? new double[0] : Arrays.stream(c[4].split(","))
+                .mapToDouble(h -> Double.longBitsToDouble(Long.parseUnsignedLong(h, 16))).toArray();
+            int status = Integer.parseInt(c[6]);
+            try {
+                double[] values = result(invoke(name, args, single, true));
+                check(status == 0, "expected native error: " + line);
+                String[] bits = c[5].split(",");
+                check(values.length == bits.length, line);
+                for (int i = 0; i < values.length; i++) check(Double.doubleToLongBits(values[i])
+                    == Long.parseUnsignedLong(bits[i], 16), "native bits: " + line);
+            } catch (AstroObsException e) {
+                check(status != 0 && e.kind() == AstroObs.errorKind(status), "native kind: " + line);
+                check(e.argument() == (status / 256 - 1), "native argument: " + line);
+                check((e.field().isEmpty() ? "-" : e.field()).equals(c[7]), "native field: " + line);
+            }
+            covered.add(name + c[1]);
+        }
+        check(covered.size() == names.size() * 2, "native coverage incomplete");
+        System.out.println("native replay: " + (lines.size() - 1) + " rows, equal bits");
+    }
+
+    // Given rejected inputs, when Java calls C, then errors retain all detail fields and recover.
+    private static void errors() {
+        try {
+            AstroObs.airmassPlaneParallel(-1.0);
+            throw new AssertionError("accepted negative zenith");
+        } catch (AstroObsException e) {
+            check(e.kind() == AstroObsException.Kind.INVALID_INPUT && e.argument() == 0, e.toString());
+            check(e.field().equals("zenith") && !e.reason().isBlank(), e.toString());
+            check(e.getMessage().contains("INVALID_INPUT") && e.getMessage().contains("zenith"), e.toString());
+        }
+        try {
+            AstroObs.langleyFit(new double[]{1, 2}, new double[]{3});
+            throw new AssertionError("accepted length mismatch");
+        } catch (AstroObsException e) {
+            check(e.set() != 0 && e.expected() == 2 && e.found() == 1, e.toString());
+        }
+        try {
+            AstroObs.magnitudeTotal((float[]) null);
+            throw new AssertionError("accepted null");
+        } catch (NullPointerException expected) { /* Java rejects null before entering C. */ }
+        check(AstroObs.airmassPlaneParallel(0.0) == 1.0, "cannot recover after error");
+        check(!AstroObs.version().isBlank(), "empty version");
+        check(AstroObs.errorKind(257) == AstroObsException.Kind.INVALID_INPUT, "kind helper");
+        check(!AstroObs.errorKindName(257).isBlank(), "kind name helper");
+        System.out.println("errors: detail and recovery passed");
+    }
+
+    // Given four callers, when they overlap, then independent outputs and errors remain correct.
+    private static void threads() throws Exception {
+        try (var pool = Executors.newFixedThreadPool(4)) {
+            var tasks = new ArrayList<java.util.concurrent.Callable<Boolean>>();
+            for (int t = 0; t < 4; t++) tasks.add(() -> {
+                for (int i = 0; i < 100; i++) {
+                    check(AstroObs.airmassSpherical(0.5, 758.0)
+                        == AstroObs.airmassSpherical(0.5, 758.0), "thread result");
+                    check(AstroObs.magnitudeTotal(new float[]{1, 2})
+                        == AstroObs.magnitudeSum(1f, 2f), "thread slice result");
+                    errors();
+                }
+                return true;
+            });
+            for (var future : pool.invokeAll(tasks)) check(future.get(), "thread failed");
+        }
+        System.out.println("threads: four concurrent callers passed");
+    }
+
+    /** Run the acceptance tests.
+     * @param args native result stream path
+     * @throws Exception when a test fails
+     */
+    public static void main(String[] args) throws Exception {
+        coverage();
+        fixtures();
+        nativeReplay(Path.of(args[0]));
+        errors();
+        threads();
+        System.out.println("Java binding: PASS");
+    }
+}
