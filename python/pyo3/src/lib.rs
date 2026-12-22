@@ -202,8 +202,9 @@ fn native_pyo3(m: &Bound<'_, PyModule>) -> PyResult<()> {
     }
     let sys_modules = py.import("sys")?.getattr("modules")?;
     let sys_modules = sys_modules.cast::<PyDict>()?;
-    sys_modules.del_item("pyrmathastroobs._native_pyo3_errors").ok();
+    sys_modules
+        .del_item("pyrmathastroobs._native_pyo3_errors")
+        .ok();
     m.add_function(wrap_pyfunction!(raise_status, m)?)?;
     functions::add(m)
-
 }

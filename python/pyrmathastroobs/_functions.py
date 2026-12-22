@@ -10,6 +10,11 @@ from ._types import LineFit
 
 # Public function: parameter names in C order.
 _TABLE = """
+ozone_column_from_dobson: dobson
+ozone_optical_depth: cross_section dobson
+ozone_extinction_magnitude: optical_depth airmass
+ozone_cross_section_interpolated: wavelengths cross_sections wavelength
+ozone_optical_depth_from_table: wavelengths cross_sections wavelength dobson
 airmass_plane_parallel: zenith
 airmass_spherical: zenith radius_ratio
 airmass_exponential: zenith radius_ratio
@@ -80,7 +85,11 @@ def _make(name: str, params: Sequence[str], lane: int) -> Callable[..., float | 
     kinds = Sequence[float] if array else float
     signature = inspect.Signature(
         [
-            inspect.Parameter(p, inspect.Parameter.POSITIONAL_OR_KEYWORD, annotation=kinds)
+            inspect.Parameter(
+                p,
+                inspect.Parameter.POSITIONAL_OR_KEYWORD,
+                annotation=Sequence[float] if p in {"wavelengths", "cross_sections"} else kinds,
+            )
             for p in params
         ],
         return_annotation=LineFit if fit else float,
@@ -89,12 +98,30 @@ def _make(name: str, params: Sequence[str], lane: int) -> Callable[..., float | 
     def call(*args: object, **kwargs: object) -> float | LineFit:
         values = signature.bind(*args, **kwargs).arguments.values()
         detail = Detail()
+        if name in {
+            "ozone_cross_section_interpolated",
+            "ozone_optical_depth_from_table",
+        }:
+            x, y, *tail = values
+            x = (scalar * len(x))(*x)
+            y = (scalar * len(y))(*y)
+            out = scalar()
+            check(
+                function(x, len(x), y, len(y), *tail, ctypes.byref(out), ctypes.byref(detail)),
+                detail,
+            )
+            return out.value
         if array:
             arrays = [(scalar * len(v))(*v) for v in values]  # type: ignore[call-overload]
             if not fit:
                 out = scalar()
                 check(
-                    function(arrays[0], len(arrays[0]), ctypes.byref(out), ctypes.byref(detail)),
+                    function(
+                        arrays[0],
+                        len(arrays[0]),
+                        ctypes.byref(out),
+                        ctypes.byref(detail),
+                    ),
                     detail,
                 )
                 return out.value

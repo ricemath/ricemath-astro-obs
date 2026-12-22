@@ -72,10 +72,18 @@ def angstrom_exponent_f32(
     tau_1: float, wavelength_1: float, tau_2: float, wavelength_2: float
 ) -> float: ...
 def rayleigh_optical_depth(
-    tau_ref: float, wavelength: float, wavelength_ref: float, pressure: float, pressure_ref: float
+    tau_ref: float,
+    wavelength: float,
+    wavelength_ref: float,
+    pressure: float,
+    pressure_ref: float,
 ) -> float: ...
 def rayleigh_optical_depth_f32(
-    tau_ref: float, wavelength: float, wavelength_ref: float, pressure: float, pressure_ref: float
+    tau_ref: float,
+    wavelength: float,
+    wavelength_ref: float,
+    pressure: float,
+    pressure_ref: float,
 ) -> float: ...
 def ab_magnitude(flux_density: float) -> float: ...
 def ab_magnitude_f32(flux_density: float) -> float: ...
@@ -196,10 +204,20 @@ def exposure_time_f32(
     pixels: float,
 ) -> float: ...
 def limiting_source_rate(
-    snr: float, exposure: float, sky_rate: float, dark_rate: float, read_noise: float, pixels: float
+    snr: float,
+    exposure: float,
+    sky_rate: float,
+    dark_rate: float,
+    read_noise: float,
+    pixels: float,
 ) -> float: ...
 def limiting_source_rate_f32(
-    snr: float, exposure: float, sky_rate: float, dark_rate: float, read_noise: float, pixels: float
+    snr: float,
+    exposure: float,
+    sky_rate: float,
+    dark_rate: float,
+    read_noise: float,
+    pixels: float,
 ) -> float: ...
 def signal_to_noise_ccd(
     source_rate: float,
@@ -260,4 +278,28 @@ def limiting_source_rate_ccd_f32(
     digitization_noise: float,
     pixels: float,
     sky_pixels: float,
+) -> float: ...
+def ozone_column_from_dobson(dobson: float) -> float: ...
+def ozone_column_from_dobson_f32(dobson: float) -> float: ...
+def ozone_optical_depth(cross_section: float, dobson: float) -> float: ...
+def ozone_optical_depth_f32(cross_section: float, dobson: float) -> float: ...
+def ozone_extinction_magnitude(optical_depth: float, airmass: float) -> float: ...
+def ozone_extinction_magnitude_f32(optical_depth: float, airmass: float) -> float: ...
+def ozone_cross_section_interpolated(
+    wavelengths: Sequence[float], cross_sections: Sequence[float], wavelength: float
+) -> float: ...
+def ozone_cross_section_interpolated_f32(
+    wavelengths: Sequence[float], cross_sections: Sequence[float], wavelength: float
+) -> float: ...
+def ozone_optical_depth_from_table(
+    wavelengths: Sequence[float],
+    cross_sections: Sequence[float],
+    wavelength: float,
+    dobson: float,
+) -> float: ...
+def ozone_optical_depth_from_table_f32(
+    wavelengths: Sequence[float],
+    cross_sections: Sequence[float],
+    wavelength: float,
+    dobson: float,
 ) -> float: ...

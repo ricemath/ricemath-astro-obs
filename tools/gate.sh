@@ -700,7 +700,7 @@ ruff check --config tools/lint/ruff.toml python
 ruff format --config tools/lint/ruff.toml --check python
 step "Python bindings: pytest against Rust core bits"
 mkdir -p target/python
-cargo run --offline --locked $J --quiet -p ricemath-astro-obs-wasm --example fixture_results > target/python/fixture_results.tsv
+cargo run --offline --locked $J --quiet -p ricemath-astro-obs-wasm --example fixture_results -- --ozone > target/python/fixture_results.tsv
 PYTHONPATH="$PWD/python" RICEMATH_ASTRO_OBS_RESULTS="$PWD/target/python/fixture_results.tsv" python3 -m pytest -q python/tests
 
 step "Python: wheel build (maturin, pyo3 abi3), install and replay"
