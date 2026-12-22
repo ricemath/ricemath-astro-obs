@@ -30,15 +30,25 @@ public final class AstroObsException extends RuntimeException {
         }
     }
 
+    /** @serial kind copied from the C detail. */
     private final Kind kind;
+    /** @serial argument copied from the C detail. */
     private final int argument;
+    /** @serial set copied from the C detail. */
     private final int set;
+    /** @serial expected copied from the C detail. */
     private final long expected;
+    /** @serial found copied from the C detail. */
     private final long found;
+    /** @serial index copied from the C detail. */
     private final long index;
+    /** @serial expectedValue copied from the C detail. */
     private final double expectedValue;
+    /** @serial foundValue copied from the C detail. */
     private final double foundValue;
+    /** @serial field copied from the C detail. */
     private final String field;
+    /** @serial reason copied from the C detail. */
     private final String reason;
 
     AstroObsException(MemorySegment detail) {
