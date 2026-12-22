@@ -80,7 +80,10 @@ fn replay<T: Float + FromStr>(data: &str) -> Vec<(usize, usize, usize)> {
 
 fn has_rows_and_errors(counts: &[(usize, usize, usize)]) {
     for (rows, errors, x_rows) in counts {
-        assert!(*rows >= 8 && *errors >= 3 && *errors < *rows && *x_rows >= 4, "{counts:?}");
+        assert!(
+            *rows >= 8 && *errors >= 3 && *errors < *rows && *x_rows >= 4,
+            "{counts:?}"
+        );
     }
 }
 
@@ -101,7 +104,10 @@ fn c<T: Float>(n: u16, d: u16) -> T {
 fn properties<T: Float>() {
     // Column 0 gives 0, in every function that takes a column.
     assert_eq!(ozone_column_from_dobson(T::ZERO).unwrap().to_f64(), 0.0);
-    assert_eq!(ozone_optical_depth(c(3, 10), T::ZERO).unwrap().to_f64(), 0.0);
+    assert_eq!(
+        ozone_optical_depth(c(3, 10), T::ZERO).unwrap().to_f64(),
+        0.0
+    );
     let (w, s) = ([T::from(500), T::from(600)], [c(1, 10), c(3, 10)]);
     let tau0 = ozone_optical_depth_from_table(&w, &s, T::from(550), T::ZERO).unwrap();
     assert_eq!(tau0.to_f64(), 0.0);
@@ -123,17 +129,32 @@ fn properties<T: Float>() {
     assert!((m - T::from(5) * T::HALF * T::LOG10_E).abs() <= T::EPSILON);
     // Each argument with a limit has an invalid row.
     let bad = |e: Result<T, Error>, want: &str| {
-        assert!(matches!(e, Err(Error::InvalidInput { name, .. }) if name == want), "{want}");
+        assert!(
+            matches!(e, Err(Error::InvalidInput { name, .. }) if name == want),
+            "{want}"
+        );
     };
     bad(ozone_column_from_dobson(-T::ONE), "dobson");
     bad(ozone_optical_depth(-T::ONE, T::ONE), "cross_section");
     bad(ozone_optical_depth(T::ONE, T::NAN), "dobson");
     bad(ozone_extinction_magnitude(-T::ONE, T::ONE), "optical_depth");
     bad(ozone_extinction_magnitude(T::ONE, c(1, 2)), "airmass");
-    bad(ozone_cross_section_interpolated(&w, &s, T::from(700)), "wavelength");
-    bad(ozone_cross_section_interpolated(&[T::ONE], &[T::ONE], T::ONE), "wavelengths");
-    bad(ozone_cross_section_interpolated(&[w[1], w[0]], &s, T::from(550)), "wavelengths");
-    bad(ozone_cross_section_interpolated(&w, &s[..1], T::from(550)), "cross_sections");
+    bad(
+        ozone_cross_section_interpolated(&w, &s, T::from(700)),
+        "wavelength",
+    );
+    bad(
+        ozone_cross_section_interpolated(&[T::ONE], &[T::ONE], T::ONE),
+        "wavelengths",
+    );
+    bad(
+        ozone_cross_section_interpolated(&[w[1], w[0]], &s, T::from(550)),
+        "wavelengths",
+    );
+    bad(
+        ozone_cross_section_interpolated(&w, &s[..1], T::from(550)),
+        "cross_sections",
+    );
 }
 
 #[test]
