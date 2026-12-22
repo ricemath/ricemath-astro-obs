@@ -63,6 +63,7 @@ pub mod extinction;
 pub mod fluxdensity;
 pub mod horizon;
 pub mod magnitude;
+pub mod ozone;
 pub mod platescale;
 pub mod refraction;
 pub mod seeing;
@@ -74,6 +75,10 @@ pub use types::LineFit;
 
 pub use airmass::{airmass_plane_parallel, airmass_spherical};
 pub use chapman::airmass_exponential;
+pub use ozone::{
+    ozone_column_from_dobson, ozone_cross_section_interpolated, ozone_extinction_magnitude,
+    ozone_optical_depth, ozone_optical_depth_from_table,
+};
 pub use extinction::{
     extinction_from_optical_depth, extra_atmospheric_magnitude, langley_fit, observed_magnitude,
     optical_depth_from_extinction, transmission,
