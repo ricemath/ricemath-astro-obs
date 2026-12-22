@@ -1006,7 +1006,7 @@ All numeric inputs below must be finite.
 
 **It fails when:** Fails with `AstroObsException` of kind `InvalidInput`, with the name of the bad argument, when an input is outside the range above. Fails with kind `NoValue` when the result is not finite. A null array is an error too.
 
-**Example:** `ozoneCrossSectionInterpolated(new double[]{500, 600}, new double[]{2e-21, 4e-21}, 550)` gives `3e-21`.
+**Example:** `ozoneCrossSectionInterpolated(new double[]{500, 600}, new double[]{2e-21, 4e-21}, 550)` gives about `3e-21`.
 
 ### ozoneOpticalDepthFromTable
 
@@ -1030,7 +1030,7 @@ All numeric inputs below must be finite.
 
 **It fails when:** Fails with `AstroObsException` of kind `InvalidInput`, with the name of the bad argument, when an input is outside the range above. Fails with kind `NoValue` when the result is not finite. A null array is an error too.
 
-**Example:** `ozoneExtinctionMagnitude(0.1, 2.0)` gives `0.2171472409516259`.
+**Example:** `ozoneExtinctionMagnitude(0.1, 2.0)` gives about `0.2171472409516259`.
 
 ## Release notes
 

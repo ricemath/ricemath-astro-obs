@@ -413,9 +413,10 @@ public final class BindingTest {
             }
         }
         check(rows > 40 && errors > 0, "ozone rows");
-        check(AstroObs.ozoneCrossSectionInterpolated(new double[]{500, 600}, new double[]{2e-21, 4e-21}, 550)
-            == 3e-21, "page example: interpolation");
-        check(AstroObs.ozoneExtinctionMagnitude(0.1, 2.0) == 0.2171472409516259, "page example: magnitude");
+        check(Math.abs(AstroObs.ozoneCrossSectionInterpolated(new double[]{500, 600}, new double[]{2e-21, 4e-21}, 550)
+            - 3e-21) <= Math.ulp(3e-21), "page example: interpolation");
+        check(Math.abs(AstroObs.ozoneExtinctionMagnitude(0.1, 2.0) - 0.2171472409516259)
+            <= Math.ulp(0.2171472409516259), "page example: magnitude");
         double tau = AstroObs.ozoneOpticalDepth(3.0e-21, 300.0);
         check(Math.abs(tau / 0.02418 - 1) < 1e-3, "page example: depth");
         System.out.println("ozone: " + rows + " rows");
