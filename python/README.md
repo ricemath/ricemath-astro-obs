@@ -75,9 +75,9 @@ is a ValueError: True
 
 ### `ozone_column_from_dobson`
 
-- **Method:** Uses the caller’s cross section and the ozone column, with linear interpolation for a table. The single-precision name is `ozone_column_from_dobson_f32`.
+- **Method:** Multiplies the Dobson column by the reference number of molecules per square centimetre. The single-precision name is `ozone_column_from_dobson_f32`.
 
-- **In plain words:** Gives the ozone_column_from_dobson result from your inputs.
+- **In plain words:** Changes Dobson units to molecules per square centimetre.
 
 - **Call:** `ozone_column_from_dobson(dobson)`
 
@@ -91,9 +91,9 @@ is a ValueError: True
 
 ### `ozone_optical_depth`
 
-- **Method:** Uses the caller’s cross section and the ozone column, with linear interpolation for a table. The single-precision name is `ozone_optical_depth_f32`.
+- **Method:** Multiplies the cross section by the molecular column. The single-precision name is `ozone_optical_depth_f32`.
 
-- **In plain words:** Gives the ozone_optical_depth result from your inputs.
+- **In plain words:** Gives ozone optical depth from your cross section and column.
 
 - **Call:** `ozone_optical_depth(cross_section, dobson)`
 
@@ -107,9 +107,9 @@ is a ValueError: True
 
 ### `ozone_extinction_magnitude`
 
-- **Method:** Uses the caller’s cross section and the ozone column, with linear interpolation for a table. The single-precision name is `ozone_extinction_magnitude_f32`.
+- **Method:** Multiplies optical depth and airmass by 2.5 times log10(e). The single-precision name is `ozone_extinction_magnitude_f32`.
 
-- **In plain words:** Gives the ozone_extinction_magnitude result from your inputs.
+- **In plain words:** Gives ozone extinction in magnitudes at an airmass.
 
 - **Call:** `ozone_extinction_magnitude(optical_depth, airmass)`
 
@@ -123,9 +123,9 @@ is a ValueError: True
 
 ### `ozone_cross_section_interpolated`
 
-- **Method:** Uses the caller’s cross section and the ozone column, with linear interpolation for a table. The single-precision name is `ozone_cross_section_interpolated_f32`.
+- **Method:** Uses linear interpolation between adjacent table entries. The single-precision name is `ozone_cross_section_interpolated_f32`.
 
-- **In plain words:** Gives the ozone_cross_section_interpolated result from your inputs.
+- **In plain words:** Gives a cross section at a wavelength inside your table.
 
 - **Call:** `ozone_cross_section_interpolated(wavelengths, cross_sections, wavelength)`
 
@@ -139,9 +139,9 @@ is a ValueError: True
 
 ### `ozone_optical_depth_from_table`
 
-- **Method:** Uses the caller’s cross section and the ozone column, with linear interpolation for a table. The single-precision name is `ozone_optical_depth_from_table_f32`.
+- **Method:** Interpolates the cross section, then multiplies it by the molecular column. The single-precision name is `ozone_optical_depth_from_table_f32`.
 
-- **In plain words:** Gives the ozone_optical_depth_from_table result from your inputs.
+- **In plain words:** Gives ozone optical depth at a wavelength inside your table.
 
 - **Call:** `ozone_optical_depth_from_table(wavelengths, cross_sections, wavelength, dobson)`
 
