@@ -71,6 +71,31 @@ if (!end || Number(end[1]) !== rows) {
   console.error(`wasm replay: ${rows} lines, the END line says ${end ? end[1] : "nothing"}`);
   process.exit(1);
 }
+// Given ozone oracle rows, when each named wrapper is called, then its value meets
+// the Rust tolerance and every invalid row raises a binding error.
+for (const lane of ["f64", "f32"]) {
+  const file = lane === "f64" ? "ozone.tsv" : "ozone_f32.tsv";
+  const data = await readFile(new URL(`../../tests/data/${file}`, import.meta.url), "utf8");
+  const rows = data.trim().split("\n").filter((l) => !l.startsWith("#")).slice(1);
+  for (const row of rows) {
+    const [name, ...cells] = row.split("\t");
+    const args = cells.slice(0, 4).filter((a) => a !== "-").map((a) => a.includes(",") ? a.split(",").map(Number) : Number(a));
+    if (name === "ozone_cross_section_interpolated" || name === "ozone_optical_depth_from_table") {
+      args[0] = Array.isArray(args[0]) ? args[0] : [args[0]];
+      args[1] = Array.isArray(args[1]) ? args[1] : [args[1]];
+    }
+    const member = name.replace(/_([a-z])/g, (_, c) => c.toUpperCase());
+    let value;
+    try { value = m[lane][member](...args); }
+    catch (error) {
+      if (!(error instanceof AstroObsError) || cells[4] === "-") throw error;
+      continue;
+    }
+    if (cells[4] !== "-") throw new Error(`ozone invalid input accepted: ${row}`);
+    const tolerance = 16 * (lane === "f64" ? 2 ** -52 : 2 ** -23) * Number(cells[6]);
+    if (Math.abs(value - Number(cells[5])) > tolerance) throw new Error(`ozone tolerance: ${row}`);
+  }
+}
 const missing = m.functionNames.filter((_, i) => !seen.has(i));
 if (missing.length > 0) {
   console.error(`wasm replay: no line for ${missing.join(", ")}`);
