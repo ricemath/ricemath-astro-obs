@@ -1782,3 +1782,111 @@ if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) 
 Copyright (c) 2026 Kevin J. Rice. Licensed under the [MIT licence](https://github.com/ricemath/ricemath-astro-obs/blob/main/LICENSE-MIT) or the [Apache Licence 2.0](https://github.com/ricemath/ricemath-astro-obs/blob/main/LICENSE-APACHE), at your option.
 
 <!-- user-page -->
+
+### `OZONE_COLUMN_FROM_DOBSON`
+
+- **Call:** `=ASTROOBS.OZONE_COLUMN_FROM_DOBSON(dobson)`
+- **In plain words:** Ozone: Molecules per square centimetre.
+- **Inputs:**
+
+| Name | Meaning |
+|---|---|
+| `dobson` | Ozone column in Dobson units, finite and nonnegative. |
+
+- **Result:** Ozone: Molecules per square centimetre.
+- **Errors:** `#NUM!` for an input outside its range or a result that is not finite. Table calls do not extrapolate. The error names the input.
+- **Example:**
+
+```text
+=ASTROOBS.OZONE_COLUMN_FROM_DOBSON(1) | 2.68678011180e+16
+```
+
+- **Method:** Uses the caller's cross section and column, with linear interpolation for tables.
+
+### `OZONE_OPTICAL_DEPTH`
+
+- **Call:** `=ASTROOBS.OZONE_OPTICAL_DEPTH(cross_section,dobson)`
+- **In plain words:** Ozone: Dimensionless optical depth.
+- **Inputs:**
+
+| Name | Meaning |
+|---|---|
+| `cross_section` | Cross section in cm squared per molecule, finite and nonnegative. |
+| `dobson` | Ozone column in Dobson units, finite and nonnegative. |
+
+- **Result:** Ozone: Dimensionless optical depth.
+- **Errors:** `#NUM!` for an input outside its range or a result that is not finite. Table calls do not extrapolate. The error names the input.
+- **Example:**
+
+```text
+=ASTROOBS.OZONE_OPTICAL_DEPTH(3e-21,300) | 0.0241810210062
+```
+
+- **Method:** Uses the caller's cross section and column, with linear interpolation for tables.
+
+### `OZONE_EXTINCTION_MAGNITUDE`
+
+- **Call:** `=ASTROOBS.OZONE_EXTINCTION_MAGNITUDE(optical_depth,airmass)`
+- **In plain words:** Ozone: Extinction in magnitudes.
+- **Inputs:**
+
+| Name | Meaning |
+|---|---|
+| `optical_depth` | Dimensionless optical depth, finite and nonnegative. |
+| `airmass` | Dimensionless airmass, finite and nonnegative. |
+
+- **Result:** Ozone: Extinction in magnitudes.
+- **Errors:** `#NUM!` for an input outside its range or a result that is not finite. Table calls do not extrapolate. The error names the input.
+- **Example:**
+
+```text
+=ASTROOBS.OZONE_EXTINCTION_MAGNITUDE(0.1,2) | 0.217147240952
+```
+
+- **Method:** Uses the caller's cross section and column, with linear interpolation for tables.
+
+### `OZONE_CROSS_SECTION_INTERPOLATED`
+
+- **Call:** `=ASTROOBS.OZONE_CROSS_SECTION_INTERPOLATED(wavelengths,cross_sections,wavelength)`
+- **In plain words:** Ozone: Cross section in cm squared per molecule.
+- **Inputs:**
+
+| Name | Meaning |
+|---|---|
+| `wavelengths` | Wavelength range, at least two finite positive values, strictly increasing row by row. |
+| `cross_sections` | Cross section range in cm squared per molecule, finite and nonnegative, same count as wavelengths. |
+| `wavelength` | Query wavelength in the table unit, finite and inside the table. |
+
+- **Result:** Ozone: Cross section in cm squared per molecule.
+- **Errors:** `#NUM!` for an input outside its range or a result that is not finite. Table calls do not extrapolate. The error names the input.
+- **Example:**
+
+```text
+=ASTROOBS.OZONE_CROSS_SECTION_INTERPOLATED({500,600},{2e-21,4e-21},550) | 3.00000000000e-21
+```
+
+- **Method:** Uses the caller's cross section and column, with linear interpolation for tables.
+
+### `OZONE_OPTICAL_DEPTH_FROM_TABLE`
+
+- **Call:** `=ASTROOBS.OZONE_OPTICAL_DEPTH_FROM_TABLE(wavelengths,cross_sections,wavelength,dobson)`
+- **In plain words:** Ozone: Dimensionless optical depth.
+- **Inputs:**
+
+| Name | Meaning |
+|---|---|
+| `wavelengths` | Wavelength range, at least two finite positive values, strictly increasing row by row. |
+| `cross_sections` | Cross section range in cm squared per molecule, finite and nonnegative, same count as wavelengths. |
+| `wavelength` | Query wavelength in the table unit, finite and inside the table. |
+| `dobson` | Ozone column in Dobson units, finite and nonnegative. |
+
+- **Result:** Ozone: Dimensionless optical depth.
+- **Errors:** `#NUM!` for an input outside its range or a result that is not finite. Table calls do not extrapolate. The error names the input.
+- **Example:**
+
+```text
+=ASTROOBS.OZONE_OPTICAL_DEPTH_FROM_TABLE({500,600},{2e-21,4e-21},550,300) | 0.0241810210062
+```
+
+- **Method:** Uses the caller's cross section and column, with linear interpolation for tables.
+

@@ -8,6 +8,12 @@ declare const CustomFunctions: {
   ErrorCode: { invalidNumber: string; notAvailable: string; invalidValue: string };
 };
 export const registrations = {
+  OZONE_COLUMN_FROM_DOBSON: functions.ozone_column_from_dobson,
+  OZONE_OPTICAL_DEPTH: functions.ozone_optical_depth,
+  OZONE_EXTINCTION_MAGNITUDE: functions.ozone_extinction_magnitude,
+  OZONE_CROSS_SECTION_INTERPOLATED: functions.ozone_cross_section_interpolated,
+  OZONE_OPTICAL_DEPTH_FROM_TABLE: functions.ozone_optical_depth_from_table,
+
   AIRMASS_PLANE_PARALLEL: functions.airmass_plane_parallel,
   AIRMASS_SPHERICAL: functions.airmass_spherical,
   AIRMASS_EXPONENTIAL: functions.airmass_exponential,

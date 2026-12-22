@@ -669,3 +669,77 @@ export function limiting_source_rate_ccd(
     ),
   );
 }
+
+/** Ozone: Molecules per square centimetre.
+ * @customfunction OZONE_COLUMN_FROM_DOBSON
+ * @param dobson Ozone column in Dobson units, finite and nonnegative.
+ * @returns Molecules per square centimetre.
+ */
+export function ozone_column_from_dobson(dobson: number): number {
+  return call(() => engine().f64.ozoneColumnFromDobson(dobson));
+}
+
+/** Ozone: Dimensionless optical depth.
+ * @customfunction OZONE_OPTICAL_DEPTH
+ * @param cross_section Cross section in cm squared per molecule, finite and nonnegative.
+ * @param dobson Ozone column in Dobson units, finite and nonnegative.
+ * @returns Dimensionless optical depth.
+ */
+export function ozone_optical_depth(cross_section: number, dobson: number): number {
+  return call(() => engine().f64.ozoneOpticalDepth(cross_section, dobson));
+}
+
+/** Ozone: Extinction in magnitudes.
+ * @customfunction OZONE_EXTINCTION_MAGNITUDE
+ * @param optical_depth Dimensionless optical depth, finite and nonnegative.
+ * @param airmass Dimensionless airmass, finite and nonnegative.
+ * @returns Extinction in magnitudes.
+ */
+export function ozone_extinction_magnitude(optical_depth: number, airmass: number): number {
+  return call(() => engine().f64.ozoneExtinctionMagnitude(optical_depth, airmass));
+}
+
+/** Ozone: Cross section in cm squared per molecule.
+ * @customfunction OZONE_CROSS_SECTION_INTERPOLATED
+ * @param wavelengths Wavelength range, at least two finite positive values, strictly increasing row by row.
+ * @param cross_sections Cross section range in cm squared per molecule, finite and nonnegative, same count as wavelengths.
+ * @param wavelength Query wavelength in the table unit, finite and inside the table.
+ * @returns Cross section in cm squared per molecule.
+ */
+export function ozone_cross_section_interpolated(
+  wavelengths: number[][],
+  cross_sections: number[][],
+  wavelength: number,
+): number {
+  return call(() =>
+    engine().f64.ozoneCrossSectionInterpolated(
+      wavelengths.flat(),
+      cross_sections.flat(),
+      wavelength,
+    ),
+  );
+}
+
+/** Ozone: Dimensionless optical depth.
+ * @customfunction OZONE_OPTICAL_DEPTH_FROM_TABLE
+ * @param wavelengths Wavelength range, at least two finite positive values, strictly increasing row by row.
+ * @param cross_sections Cross section range in cm squared per molecule, finite and nonnegative, same count as wavelengths.
+ * @param wavelength Query wavelength in the table unit, finite and inside the table.
+ * @param dobson Ozone column in Dobson units, finite and nonnegative.
+ * @returns Dimensionless optical depth.
+ */
+export function ozone_optical_depth_from_table(
+  wavelengths: number[][],
+  cross_sections: number[][],
+  wavelength: number,
+  dobson: number,
+): number {
+  return call(() =>
+    engine().f64.ozoneOpticalDepthFromTable(
+      wavelengths.flat(),
+      cross_sections.flat(),
+      wavelength,
+      dobson,
+    ),
+  );
+}
