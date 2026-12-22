@@ -406,10 +406,13 @@ step "C library: C99 smoke test"
 cc -std=c99 -Wall -Wextra -Werror -pedantic -I capi/include capi/tests/smoke.c target/release/libricemath_astro_obs_capi.a -ldl -lpthread -lm -o target/capi/smoke
 target/capi/smoke
 step "Java: required JDK tools, release 22, strict lint and documentation"
-for tool in javac java javadoc; do
+for tool in javac java javadoc jar; do
   require_tool "$tool"
 done
 mkdir -p target/java/classes target/java/javadoc
+step "Java: Maven workflow tag guard, action pins and no foreign workflow"
+rustc --edition 2024 -D warnings --test java/tests/maven_workflow.rs -o target/java/maven-workflow-test
+target/java/maven-workflow-test
 javac --release 22 -Xlint:all -Werror -d target/java/classes \
   java/src/main/java/com/ricemath/astroobs/*.java java/src/test/java/com/ricemath/astroobs/*.java
 javadoc --release 22 -Xdoclint:all -Werror -quiet -d target/java/javadoc \
@@ -429,6 +432,58 @@ java --enable-native-access=ALL-UNNAMED \
   -Dricemath.astro-obs.lib="$PWD/target/release/libricemath_astro_obs_capi.so" \
   -cp target/java/classes Example > target/java/example.actual
 diff -u target/java/example.expected target/java/example.actual
+step "Java: jar with the library for this platform, replay from the jar, pom.xml"
+case "$(uname -s)-$(uname -m)" in
+  Linux-x86_64) java_platform=linux-x86_64; java_file=libricemath_astro_obs_capi.so ;;
+  Linux-aarch64|Linux-arm64) java_platform=linux-aarch64; java_file=libricemath_astro_obs_capi.so ;;
+  *) fail "Java jar check: unsupported build platform $(uname -s)-$(uname -m)" ;;
+esac
+rm -rf target/java/jar target/java/jar-test
+mkdir -p "target/java/jar/native/$java_platform" target/java/jar-test
+javac --release 22 -Xlint:all -Werror -d target/java/jar \
+  java/src/main/java/com/ricemath/astroobs/*.java
+cp "target/release/$java_file" "target/java/jar/native/$java_platform/$java_file"
+jar --create --file target/java/ricemath-astro-obs.jar -C target/java/jar .
+javac --release 22 -Xlint:all -Werror -cp target/java/ricemath-astro-obs.jar -d target/java/jar-test \
+  java/src/test/java/com/ricemath/astroobs/*.java
+env -u RICEMATH_ASTRO_OBS_LIB -u LD_LIBRARY_PATH java --enable-native-access=ALL-UNNAMED \
+  -Djava.library.path=/nonexistent \
+  -cp "target/java/ricemath-astro-obs.jar:target/java/jar-test" \
+  com.ricemath.astroobs.BindingTest target/java/fixture_results.tsv
+python3 -I - <<'PY'
+import sys
+import tomllib
+import xml.etree.ElementTree as ET
+from pathlib import Path
+
+ns = {"m": "http://maven.apache.org/POM/4.0.0"}
+root = ET.parse("java/pom.xml").getroot()
+crate = tomllib.loads(Path("Cargo.toml").read_text(encoding="utf-8"))["package"]["version"]
+def text(path):
+    node = root.find(path, ns)
+    return (node.text or "").strip() if node is not None else ""
+errors = []
+for path in ("m:groupId", "m:artifactId", "m:version", "m:name", "m:description", "m:url",
+             "m:scm/m:url", "m:scm/m:connection", "m:developers/m:developer/m:name"):
+    if not text(path):
+        errors.append(f"pom.xml: missing {path}")
+if text("m:groupId") != "com.ricemath" or text("m:artifactId") != "ricemath-astro-obs":
+    errors.append("pom.xml: wrong coordinates")
+if text("m:version") != crate:
+    errors.append(f"pom.xml: version {text('m:version')} differs from Cargo.toml {crate}")
+names = [(n.text or "") for n in root.findall("m:licenses/m:license/m:name", ns)]
+if len(names) != 2 or not any("MIT" in n for n in names) or not any("Apache" in n for n in names):
+    errors.append("pom.xml: licences must be MIT and Apache-2.0")
+if root.find("m:dependencies", ns) is not None:
+    errors.append("pom.xml: no dependency allowed")
+plugins = {(n.text or "") for n in root.findall(".//m:plugin/m:artifactId", ns)}
+for plugin in ("maven-source-plugin", "maven-javadoc-plugin"):
+    if plugin not in plugins:
+        errors.append(f"pom.xml: missing {plugin}")
+for error in errors:
+    print(f"gate: ERROR: {error}", file=sys.stderr)
+sys.exit(1 if errors else 0)
+PY
 
 step "C library: no_std static library for thumbv7em-none-eabihf"
 cargo rustc --offline --locked $J --release -p ricemath-astro-obs-capi --lib --crate-type staticlib --no-default-features --target thumbv7em-none-eabihf -- -D warnings
