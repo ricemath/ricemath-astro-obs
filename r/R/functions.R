@@ -220,6 +220,26 @@ limiting_source_rate_ccd <- function(snr, exposure, sky_rate, dark_rate, read_no
   .rm_call(if (isTRUE(single)) "rmr_limiting_source_rate_ccd_f32" else "rmr_limiting_source_rate_ccd", list(snr, exposure, sky_rate, dark_rate, read_noise, digitization_noise, pixels, sky_pixels), FALSE)
 }
 
+ozone_optical_depth_from_table <- function(wavelengths, cross_sections, wavelength, dobson, single = FALSE) {
+  .rm_call(if (isTRUE(single)) "rmr_ozone_optical_depth_from_table_f32" else "rmr_ozone_optical_depth_from_table", list(wavelengths, cross_sections, wavelength, dobson), FALSE)
+}
+
+ozone_cross_section_interpolated <- function(wavelengths, cross_sections, wavelength, single = FALSE) {
+  .rm_call(if (isTRUE(single)) "rmr_ozone_cross_section_interpolated_f32" else "rmr_ozone_cross_section_interpolated", list(wavelengths, cross_sections, wavelength), FALSE)
+}
+
+ozone_column_from_dobson <- function(dobson, single = FALSE) {
+  .rm_call(if (isTRUE(single)) "rmr_ozone_column_from_dobson_f32" else "rmr_ozone_column_from_dobson", list(dobson), FALSE)
+}
+
+ozone_optical_depth <- function(cross_section, dobson, single = FALSE) {
+  .rm_call(if (isTRUE(single)) "rmr_ozone_optical_depth_f32" else "rmr_ozone_optical_depth", list(cross_section, dobson), FALSE)
+}
+
+ozone_extinction_magnitude <- function(optical_depth, airmass, single = FALSE) {
+  .rm_call(if (isTRUE(single)) "rmr_ozone_extinction_magnitude_f32" else "rmr_ozone_extinction_magnitude", list(optical_depth, airmass), FALSE)
+}
+
 magnitude_total <- function(magnitudes, single = FALSE) {
   .rm_call(if (isTRUE(single)) "rmr_magnitude_total_f32" else "rmr_magnitude_total", list(magnitudes), FALSE)
 }

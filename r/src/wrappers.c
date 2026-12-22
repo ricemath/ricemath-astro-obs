@@ -1323,6 +1323,136 @@ static SEXP rmr_limiting_source_rate_ccd_f32(SEXP snr, SEXP exposure, SEXP sky_r
     return result(st, vals, 1, &detail);
 }
 
+static SEXP rmr_ozone_optical_depth_from_table(SEXP wavelengths, SEXP cross_sections, SEXP wavelength, SEXP dobson) {
+    size_t wavelengths_n = 0;
+    const double *wavelengths_d = arg_arr(wavelengths, &wavelengths_n);
+    size_t cross_sections_n = 0;
+    const double *cross_sections_d = arg_arr(cross_sections, &cross_sections_n);
+    double wavelength_v = (double)arg_num(wavelength);
+    double dobson_v = (double)arg_num(dobson);
+    rm_astroobs_error_detail detail;
+    memset(&detail, 0, sizeof detail);
+    double out = 0;
+    int32_t st = rm_astroobs_ozone_optical_depth_from_table(wavelengths_d, wavelengths_n, cross_sections_d, cross_sections_n, wavelength_v, dobson_v, &out, &detail);
+    double vals[1] = {(double)out};
+    return result(st, vals, 1, &detail);
+}
+
+static SEXP rmr_ozone_optical_depth_from_table_f32(SEXP wavelengths, SEXP cross_sections, SEXP wavelength, SEXP dobson) {
+    size_t wavelengths_n = 0;
+    const double *wavelengths_d = arg_arr(wavelengths, &wavelengths_n);
+    float *wavelengths_f = (float *)R_alloc(wavelengths_n ? wavelengths_n : 1, sizeof(float));
+    for (size_t i = 0; i < wavelengths_n; i++) wavelengths_f[i] = (float)wavelengths_d[i];
+    size_t cross_sections_n = 0;
+    const double *cross_sections_d = arg_arr(cross_sections, &cross_sections_n);
+    float *cross_sections_f = (float *)R_alloc(cross_sections_n ? cross_sections_n : 1, sizeof(float));
+    for (size_t i = 0; i < cross_sections_n; i++) cross_sections_f[i] = (float)cross_sections_d[i];
+    float wavelength_v = (float)arg_num(wavelength);
+    float dobson_v = (float)arg_num(dobson);
+    rm_astroobs_error_detail detail;
+    memset(&detail, 0, sizeof detail);
+    float out = 0;
+    int32_t st = rm_astroobs_ozone_optical_depth_from_table_f32(wavelengths_f, wavelengths_n, cross_sections_f, cross_sections_n, wavelength_v, dobson_v, &out, &detail);
+    double vals[1] = {(double)out};
+    return result(st, vals, 1, &detail);
+}
+
+static SEXP rmr_ozone_cross_section_interpolated(SEXP wavelengths, SEXP cross_sections, SEXP wavelength) {
+    size_t wavelengths_n = 0;
+    const double *wavelengths_d = arg_arr(wavelengths, &wavelengths_n);
+    size_t cross_sections_n = 0;
+    const double *cross_sections_d = arg_arr(cross_sections, &cross_sections_n);
+    double wavelength_v = (double)arg_num(wavelength);
+    rm_astroobs_error_detail detail;
+    memset(&detail, 0, sizeof detail);
+    double out = 0;
+    int32_t st = rm_astroobs_ozone_cross_section_interpolated(wavelengths_d, wavelengths_n, cross_sections_d, cross_sections_n, wavelength_v, &out, &detail);
+    double vals[1] = {(double)out};
+    return result(st, vals, 1, &detail);
+}
+
+static SEXP rmr_ozone_cross_section_interpolated_f32(SEXP wavelengths, SEXP cross_sections, SEXP wavelength) {
+    size_t wavelengths_n = 0;
+    const double *wavelengths_d = arg_arr(wavelengths, &wavelengths_n);
+    float *wavelengths_f = (float *)R_alloc(wavelengths_n ? wavelengths_n : 1, sizeof(float));
+    for (size_t i = 0; i < wavelengths_n; i++) wavelengths_f[i] = (float)wavelengths_d[i];
+    size_t cross_sections_n = 0;
+    const double *cross_sections_d = arg_arr(cross_sections, &cross_sections_n);
+    float *cross_sections_f = (float *)R_alloc(cross_sections_n ? cross_sections_n : 1, sizeof(float));
+    for (size_t i = 0; i < cross_sections_n; i++) cross_sections_f[i] = (float)cross_sections_d[i];
+    float wavelength_v = (float)arg_num(wavelength);
+    rm_astroobs_error_detail detail;
+    memset(&detail, 0, sizeof detail);
+    float out = 0;
+    int32_t st = rm_astroobs_ozone_cross_section_interpolated_f32(wavelengths_f, wavelengths_n, cross_sections_f, cross_sections_n, wavelength_v, &out, &detail);
+    double vals[1] = {(double)out};
+    return result(st, vals, 1, &detail);
+}
+
+static SEXP rmr_ozone_column_from_dobson(SEXP dobson) {
+    double dobson_v = (double)arg_num(dobson);
+    rm_astroobs_error_detail detail;
+    memset(&detail, 0, sizeof detail);
+    double out = 0;
+    int32_t st = rm_astroobs_ozone_column_from_dobson(dobson_v, &out, &detail);
+    double vals[1] = {(double)out};
+    return result(st, vals, 1, &detail);
+}
+
+static SEXP rmr_ozone_column_from_dobson_f32(SEXP dobson) {
+    float dobson_v = (float)arg_num(dobson);
+    rm_astroobs_error_detail detail;
+    memset(&detail, 0, sizeof detail);
+    float out = 0;
+    int32_t st = rm_astroobs_ozone_column_from_dobson_f32(dobson_v, &out, &detail);
+    double vals[1] = {(double)out};
+    return result(st, vals, 1, &detail);
+}
+
+static SEXP rmr_ozone_optical_depth(SEXP cross_section, SEXP dobson) {
+    double cross_section_v = (double)arg_num(cross_section);
+    double dobson_v = (double)arg_num(dobson);
+    rm_astroobs_error_detail detail;
+    memset(&detail, 0, sizeof detail);
+    double out = 0;
+    int32_t st = rm_astroobs_ozone_optical_depth(cross_section_v, dobson_v, &out, &detail);
+    double vals[1] = {(double)out};
+    return result(st, vals, 1, &detail);
+}
+
+static SEXP rmr_ozone_optical_depth_f32(SEXP cross_section, SEXP dobson) {
+    float cross_section_v = (float)arg_num(cross_section);
+    float dobson_v = (float)arg_num(dobson);
+    rm_astroobs_error_detail detail;
+    memset(&detail, 0, sizeof detail);
+    float out = 0;
+    int32_t st = rm_astroobs_ozone_optical_depth_f32(cross_section_v, dobson_v, &out, &detail);
+    double vals[1] = {(double)out};
+    return result(st, vals, 1, &detail);
+}
+
+static SEXP rmr_ozone_extinction_magnitude(SEXP optical_depth, SEXP airmass) {
+    double optical_depth_v = (double)arg_num(optical_depth);
+    double airmass_v = (double)arg_num(airmass);
+    rm_astroobs_error_detail detail;
+    memset(&detail, 0, sizeof detail);
+    double out = 0;
+    int32_t st = rm_astroobs_ozone_extinction_magnitude(optical_depth_v, airmass_v, &out, &detail);
+    double vals[1] = {(double)out};
+    return result(st, vals, 1, &detail);
+}
+
+static SEXP rmr_ozone_extinction_magnitude_f32(SEXP optical_depth, SEXP airmass) {
+    float optical_depth_v = (float)arg_num(optical_depth);
+    float airmass_v = (float)arg_num(airmass);
+    rm_astroobs_error_detail detail;
+    memset(&detail, 0, sizeof detail);
+    float out = 0;
+    int32_t st = rm_astroobs_ozone_extinction_magnitude_f32(optical_depth_v, airmass_v, &out, &detail);
+    double vals[1] = {(double)out};
+    return result(st, vals, 1, &detail);
+}
+
 static SEXP rmr_magnitude_total(SEXP magnitudes) {
     size_t magnitudes_n = 0;
     const double *magnitudes_d = arg_arr(magnitudes, &magnitudes_n);
@@ -1458,6 +1588,16 @@ static const R_CallMethodDef call_methods[] = {
     {"rmr_exposure_time_ccd_f32", (DL_FUNC)&rmr_exposure_time_ccd_f32, 8},
     {"rmr_limiting_source_rate_ccd", (DL_FUNC)&rmr_limiting_source_rate_ccd, 8},
     {"rmr_limiting_source_rate_ccd_f32", (DL_FUNC)&rmr_limiting_source_rate_ccd_f32, 8},
+    {"rmr_ozone_optical_depth_from_table", (DL_FUNC)&rmr_ozone_optical_depth_from_table, 4},
+    {"rmr_ozone_optical_depth_from_table_f32", (DL_FUNC)&rmr_ozone_optical_depth_from_table_f32, 4},
+    {"rmr_ozone_cross_section_interpolated", (DL_FUNC)&rmr_ozone_cross_section_interpolated, 3},
+    {"rmr_ozone_cross_section_interpolated_f32", (DL_FUNC)&rmr_ozone_cross_section_interpolated_f32, 3},
+    {"rmr_ozone_column_from_dobson", (DL_FUNC)&rmr_ozone_column_from_dobson, 1},
+    {"rmr_ozone_column_from_dobson_f32", (DL_FUNC)&rmr_ozone_column_from_dobson_f32, 1},
+    {"rmr_ozone_optical_depth", (DL_FUNC)&rmr_ozone_optical_depth, 2},
+    {"rmr_ozone_optical_depth_f32", (DL_FUNC)&rmr_ozone_optical_depth_f32, 2},
+    {"rmr_ozone_extinction_magnitude", (DL_FUNC)&rmr_ozone_extinction_magnitude, 2},
+    {"rmr_ozone_extinction_magnitude_f32", (DL_FUNC)&rmr_ozone_extinction_magnitude_f32, 2},
     {"rmr_magnitude_total", (DL_FUNC)&rmr_magnitude_total, 1},
     {"rmr_magnitude_total_f32", (DL_FUNC)&rmr_magnitude_total_f32, 1},
     {NULL, NULL, 0}
