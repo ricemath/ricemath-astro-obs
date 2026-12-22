@@ -10,9 +10,10 @@ from ._types import LibraryNotFoundError
 ENV = "RICEMATH_ASTRO_OBS_LIB"
 ROOT = Path(__file__).resolve().parents[2]
 SUFFIX = {"darwin": ".dylib", "win32": ".dll"}.get(sys.platform, ".so")
-NAME = {"darwin": "libricemath_astro_obs_capi.dylib", "win32": "ricemath_astro_obs_capi.dll"}.get(
-    sys.platform, f"libricemath_astro_obs_capi{SUFFIX}"
-)
+NAME = {
+    "darwin": "libricemath_astro_obs_capi.dylib",
+    "win32": "ricemath_astro_obs_capi.dll",
+}.get(sys.platform, f"libricemath_astro_obs_capi{SUFFIX}")
 BUNDLED = Path(__file__).resolve().parent / "_lib" / NAME
 DEFAULT = ROOT / "target" / "release" / NAME
 
@@ -42,6 +43,9 @@ def _scalars(text: str) -> dict[str, str]:
 
 
 PROTOTYPES: dict[str, str] = {
+    **_scalars("ozone_column_from_dobson:1 ozone_optical_depth:2 ozone_extinction_magnitude:2"),
+    "ozone_cross_section_interpolated": "pnpndoe",
+    "ozone_optical_depth_from_table": "pnpnddoe",
     **_scalars(_COUNTS),
     "langley_fit": "pnpnle",
     "magnitude_total": "pnoe",

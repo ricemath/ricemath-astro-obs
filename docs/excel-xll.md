@@ -43,6 +43,11 @@ Excel locale's argument separators and decimal separator.
 
 | Excel name | Arguments and units | C function |
 |---|---|---|
+| `ASTROOBS.OZONE_COLUMN_FROM_DOBSON` | Column in Dobson units; result molecules per cm squared. Inputs must be finite and nonnegative; table wavelengths are positive and strictly increasing, with no extrapolation. | `rm_astroobs_ozone_column_from_dobson` |
+| `ASTROOBS.OZONE_OPTICAL_DEPTH` | Cross section in cm squared per molecule; column in Dobson units; result dimensionless. Inputs must be finite and nonnegative; table wavelengths are positive and strictly increasing, with no extrapolation. | `rm_astroobs_ozone_optical_depth` |
+| `ASTROOBS.OZONE_EXTINCTION_MAGNITUDE` | Optical depth and airmass dimensionless; result magnitudes. Inputs must be finite and nonnegative; table wavelengths are positive and strictly increasing, with no extrapolation. | `rm_astroobs_ozone_extinction_magnitude` |
+| `ASTROOBS.OZONE_CROSS_SECTION_INTERPOLATED` | Positive increasing wavelengths, nonnegative cross sections in cm squared per molecule; scalar query in table unit. Inputs must be finite and nonnegative; table wavelengths are positive and strictly increasing, with no extrapolation. | `rm_astroobs_ozone_cross_section_interpolated` |
+| `ASTROOBS.OZONE_OPTICAL_DEPTH_FROM_TABLE` | Positive increasing wavelengths, nonnegative cross sections, query in table unit, column in Dobson units; result dimensionless. Inputs must be finite and nonnegative; table wavelengths are positive and strictly increasing, with no extrapolation. | `rm_astroobs_ozone_optical_depth_from_table` |
 | `ASTROOBS.AIRMASS_PLANE_PARALLEL` | `zenith`: Zenith distance in radians, finite in [0, pi/2). | `rm_astroobs_airmass_plane_parallel` |
 | `ASTROOBS.AIRMASS_SPHERICAL` | `zenith`: Zenith distance in radians, finite in [0, pi/2].; `radius_ratio`: Planet radius / atmosphere height, dimensionless, finite in (0, Number.MAX_VALUE/4]. | `rm_astroobs_airmass_spherical` |
 | `ASTROOBS.AIRMASS_EXPONENTIAL` | `zenith`: Zenith distance in radians, finite in [0, pi/2].; `radius_ratio`: Planet radius / scale height, dimensionless, finite in (0, Number.MAX_VALUE/4]. | `rm_astroobs_airmass_exponential` |
@@ -99,6 +104,120 @@ Excel locale's argument separators and decimal separator.
 | `ASTROOBS.SIGNAL_TO_NOISE_CCD` | `source_rate`: Whole-source electrons per time unit, finite and at least zero.; `sky_rate`: Sky electrons per pixel per time unit, finite and at least zero.; `dark_rate`: Dark electrons per pixel per time unit, finite and at least zero.; `read_noise`: Read noise in electrons rms per pixel, finite and at least zero.; `digitization_noise`: Digitization noise in electrons rms per pixel, finite and at least zero.; `pixels`: Aperture pixel count, may be fractional, finite and above zero.; `sky_pixels`: Sky-estimate pixel count, finite and above zero.; `exposure`: Exposure in the rate time unit, finite and above zero. | `rm_astroobs_signal_to_noise_ccd` |
 | `ASTROOBS.EXPOSURE_TIME_CCD` | `snr`: Signal-to-noise ratio, dimensionless, finite and above zero.; `source_rate`: Whole-source electrons per time unit, finite and above zero.; `sky_rate`: Sky electrons per pixel per time unit, finite and at least zero.; `dark_rate`: Dark electrons per pixel per time unit, finite and at least zero.; `read_noise`: Read noise in electrons rms per pixel, finite and at least zero.; `digitization_noise`: Digitization noise in electrons rms per pixel, finite and at least zero.; `pixels`: Aperture pixel count, may be fractional, finite and above zero.; `sky_pixels`: Sky-estimate pixel count, finite and above zero. | `rm_astroobs_exposure_time_ccd` |
 | `ASTROOBS.LIMITING_SOURCE_RATE_CCD` | `snr`: Signal-to-noise ratio, dimensionless, finite and above zero.; `exposure`: Exposure in the rate time unit, finite and above zero.; `sky_rate`: Sky electrons per pixel per time unit, finite and at least zero.; `dark_rate`: Dark electrons per pixel per time unit, finite and at least zero.; `read_noise`: Read noise in electrons rms per pixel, finite and at least zero.; `digitization_noise`: Digitization noise in electrons rms per pixel, finite and at least zero.; `pixels`: Aperture pixel count, may be fractional, finite and above zero.; `sky_pixels`: Sky-estimate pixel count, finite and above zero. | `rm_astroobs_limiting_source_rate_ccd` |
+
+
+### `OZONE_COLUMN_FROM_DOBSON`
+
+- **Call:** `=ASTROOBS.OZONE_COLUMN_FROM_DOBSON(dobson)`
+- **In plain words:** Ozone: Molecules per square centimetre.
+- **Inputs:**
+
+| Name | Meaning |
+|---|---|
+| `dobson` | Ozone column in Dobson units, finite and nonnegative. |
+
+- **Result:** Ozone: Molecules per square centimetre.
+- **Errors:** `#NUM!` for an input outside its range or a result that is not finite. Table calls do not extrapolate. The error names the input.
+- **Example:**
+
+```text
+=ASTROOBS.OZONE_COLUMN_FROM_DOBSON(1) | 2.68678011180e+16
+```
+
+- **Method:** Uses the caller's cross section and column, with linear interpolation for tables.
+
+
+### `OZONE_OPTICAL_DEPTH`
+
+- **Call:** `=ASTROOBS.OZONE_OPTICAL_DEPTH(cross_section,dobson)`
+- **In plain words:** Ozone: Dimensionless optical depth.
+- **Inputs:**
+
+| Name | Meaning |
+|---|---|
+| `cross_section` | Cross section in cm squared per molecule, finite and nonnegative. |
+| `dobson` | Ozone column in Dobson units, finite and nonnegative. |
+
+- **Result:** Ozone: Dimensionless optical depth.
+- **Errors:** `#NUM!` for an input outside its range or a result that is not finite. Table calls do not extrapolate. The error names the input.
+- **Example:**
+
+```text
+=ASTROOBS.OZONE_OPTICAL_DEPTH(3e-21,300) | 0.0241810210062
+```
+
+- **Method:** Uses the caller's cross section and column, with linear interpolation for tables.
+
+
+### `OZONE_EXTINCTION_MAGNITUDE`
+
+- **Call:** `=ASTROOBS.OZONE_EXTINCTION_MAGNITUDE(optical_depth,airmass)`
+- **In plain words:** Ozone: Extinction in magnitudes.
+- **Inputs:**
+
+| Name | Meaning |
+|---|---|
+| `optical_depth` | Dimensionless optical depth, finite and nonnegative. |
+| `airmass` | Dimensionless airmass, finite and nonnegative. |
+
+- **Result:** Ozone: Extinction in magnitudes.
+- **Errors:** `#NUM!` for an input outside its range or a result that is not finite. Table calls do not extrapolate. The error names the input.
+- **Example:**
+
+```text
+=ASTROOBS.OZONE_EXTINCTION_MAGNITUDE(0.1,2) | 0.217147240952
+```
+
+- **Method:** Uses the caller's cross section and column, with linear interpolation for tables.
+
+
+### `OZONE_CROSS_SECTION_INTERPOLATED`
+
+- **Call:** `=ASTROOBS.OZONE_CROSS_SECTION_INTERPOLATED(wavelengths,cross_sections,wavelength)`
+- **In plain words:** Ozone: Cross section in cm squared per molecule.
+- **Inputs:**
+
+| Name | Meaning |
+|---|---|
+| `wavelengths` | Wavelength range, at least two finite positive values, strictly increasing row by row. |
+| `cross_sections` | Cross section range in cm squared per molecule, finite and nonnegative, same count as wavelengths. |
+| `wavelength` | Query wavelength in the table unit, finite and inside the table. |
+
+- **Result:** Ozone: Cross section in cm squared per molecule.
+- **Errors:** `#NUM!` for an input outside its range or a result that is not finite. Table calls do not extrapolate. The error names the input.
+- **Example:**
+
+```text
+=ASTROOBS.OZONE_CROSS_SECTION_INTERPOLATED({500,600},{2e-21,4e-21},550) | 3.00000000000e-21
+```
+
+- **Method:** Uses the caller's cross section and column, with linear interpolation for tables.
+
+
+### `OZONE_OPTICAL_DEPTH_FROM_TABLE`
+
+- **Call:** `=ASTROOBS.OZONE_OPTICAL_DEPTH_FROM_TABLE(wavelengths,cross_sections,wavelength,dobson)`
+- **In plain words:** Ozone: Dimensionless optical depth.
+- **Inputs:**
+
+| Name | Meaning |
+|---|---|
+| `wavelengths` | Wavelength range, at least two finite positive values, strictly increasing row by row. |
+| `cross_sections` | Cross section range in cm squared per molecule, finite and nonnegative, same count as wavelengths. |
+| `wavelength` | Query wavelength in the table unit, finite and inside the table. |
+| `dobson` | Ozone column in Dobson units, finite and nonnegative. |
+
+- **Result:** Ozone: Dimensionless optical depth.
+- **Errors:** `#NUM!` for an input outside its range or a result that is not finite. Table calls do not extrapolate. The error names the input.
+- **Example:**
+
+```text
+=ASTROOBS.OZONE_OPTICAL_DEPTH_FROM_TABLE({500,600},{2e-21,4e-21},550,300) | 0.0241810210062
+```
+
+- **Method:** Uses the caller's cross section and column, with linear interpolation for tables.
+
+
 
 ## Errors
 

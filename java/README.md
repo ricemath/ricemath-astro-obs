@@ -972,6 +972,65 @@ All numeric inputs below must be finite.
 
 **Inputs and result:** `snr`: positive dimensionless target ratio. `exposure`: positive time in the rate time unit. `skyRate` and `darkRate`: electrons per pixel per time unit, at least zero. `readNoise` and `digitizationNoise`: electrons rms per pixel, at least zero. `pixels` and `skyPixels`: positive source and sky-estimate pixel counts. Result: electrons per time unit.
 
+### ozoneColumnFromDobson
+
+`double ozoneColumnFromDobson(double dobson)`
+
+**In plain words:** Changes an ozone column from Dobson units to molecules per square centimetre.
+
+**Inputs and result:** `dobson`: column in Dobson units. Finite, at least 0. Result: molecules per cm^2. There is also a `float` form of each method.
+
+**It fails when:** Fails with `AstroObsException` of kind `InvalidInput`, with the name of the bad argument, when an input is outside the range above. Fails with kind `NoValue` when the result is not finite. A null array is an error too.
+
+**Example:** `ozoneColumnFromDobson(1.0)` gives about `2.6867801e16`.
+
+### ozoneOpticalDepth
+
+`double ozoneOpticalDepth(double crossSection, double dobson)`
+
+**In plain words:** Gives the optical depth of ozone for one cross section and one column.
+
+**Inputs and result:** `crossSection`: cm^2 per molecule, finite, at least 0. `dobson`: column in Dobson units, finite, at least 0. Result: dimensionless. There is also a `float` form of each method.
+
+**It fails when:** Fails with `AstroObsException` of kind `InvalidInput`, with the name of the bad argument, when an input is outside the range above. Fails with kind `NoValue` when the result is not finite. A null array is an error too.
+
+**Example:** `ozoneOpticalDepth(3.0e-21, 300.0)` gives about `0.02418`.
+
+### ozoneCrossSectionInterpolated
+
+`double ozoneCrossSectionInterpolated(double[] wavelengths, double[] crossSections, double wavelength)`
+
+**In plain words:** Reads a cross section from your table by linear interpolation. It does not extrapolate.
+
+**Inputs and result:** `wavelengths`: at least 2 finite, strictly increasing values in one unit. `crossSections`: cm^2 per molecule, same length, finite, at least 0. `wavelength`: in the unit of the table, from the first to the last value. Result: cm^2 per molecule. There is also a `float` form of each method.
+
+**It fails when:** Fails with `AstroObsException` of kind `InvalidInput`, with the name of the bad argument, when an input is outside the range above. Fails with kind `NoValue` when the result is not finite. A null array is an error too.
+
+**Example:** `ozoneCrossSectionInterpolated(new double[]{500, 600}, new double[]{2e-21, 4e-21}, 550)` gives about `3e-21`.
+
+### ozoneOpticalDepthFromTable
+
+`double ozoneOpticalDepthFromTable(double[] wavelengths, double[] crossSections, double wavelength, double dobson)`
+
+**In plain words:** Gives the ozone optical depth at a wavelength from your cross-section table.
+
+**Inputs and result:** The table and `wavelength` as for `ozoneCrossSectionInterpolated`. `dobson`: column in Dobson units, finite, at least 0. Result: dimensionless. There is also a `float` form of each method.
+
+**It fails when:** Fails with `AstroObsException` of kind `InvalidInput`, with the name of the bad argument, when an input is outside the range above. Fails with kind `NoValue` when the result is not finite. A null array is an error too.
+
+**Example:** `ozoneOpticalDepthFromTable(new double[]{500, 600}, new double[]{2e-21, 4e-21}, 550, 300)` gives about `0.02418`.
+
+### ozoneExtinctionMagnitude
+
+`double ozoneExtinctionMagnitude(double opticalDepth, double airmass)`
+
+**In plain words:** Gives the ozone extinction in magnitudes for an optical depth and an airmass.
+
+**Inputs and result:** `opticalDepth`: dimensionless, finite, at least 0. `airmass`: finite, at least 1. Result: magnitudes. There is also a `float` form of each method.
+
+**It fails when:** Fails with `AstroObsException` of kind `InvalidInput`, with the name of the bad argument, when an input is outside the range above. Fails with kind `NoValue` when the result is not finite. A null array is an error too.
+
+**Example:** `ozoneExtinctionMagnitude(0.1, 2.0)` gives about `0.2171472409516259`.
 
 ## Release notes
 

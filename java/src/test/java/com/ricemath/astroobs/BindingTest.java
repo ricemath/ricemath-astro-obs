@@ -63,6 +63,17 @@ public final class BindingTest {
             int start = wire ? 1 : 0;
             args = new Object[]{array(Arrays.copyOfRange(values, start, start + length), single),
                 array(Arrays.copyOfRange(values, start + length, values.length), single)};
+        } else if (name.equals("ozone_cross_section_interpolated") || name.equals("ozone_optical_depth_from_table")) {
+            int nx = (int) values[0];
+            int ny = (int) values[1];
+            args = new Object[m.getParameterCount()];
+            args[0] = array(Arrays.copyOfRange(values, 2, 2 + nx), single);
+            args[1] = array(Arrays.copyOfRange(values, 2 + nx, 2 + nx + ny), single);
+            for (int i = 2; i < args.length; i++) {
+                double v = values[nx + ny + i];
+                if (single) args[i] = Float.valueOf((float) v);
+                else args[i] = Double.valueOf(v);
+            }
         } else if (name.equals("magnitude_total")) {
             args = new Object[]{array(values, single)};
         } else {
@@ -340,6 +351,77 @@ public final class BindingTest {
         return output;
     }
 
+
+    private static double[] numbers(String list) {
+        return Arrays.stream(list.split(",")).mapToDouble(BindingTest::parse).toArray();
+    }
+
+    private static float[] floats(double[] values) {
+        var result = new float[values.length];
+        for (int i = 0; i < values.length; i++) result[i] = (float) values[i];
+        return result;
+    }
+
+    // Given the ozone reference files, when each row runs, then the value is inside k * eps * scale
+    // or the error is InvalidInput; the examples of the user page give their printed values.
+    private static void ozone() throws Exception {
+        int rows = 0;
+        int errors = 0;
+        for (String file : List.of("ozone.tsv", "ozone_f32.tsv")) {
+            boolean single = file.contains("f32");
+            double eps = single ? Math.ulp(1.0f) : Math.ulp(1.0);
+            for (String line : Files.readAllLines(Path.of("tests/data", file))) {
+                if (line.startsWith("#") || line.startsWith("function") || line.isBlank()) continue;
+                String[] c = line.split("\t");
+                var a = new ArrayList<String>();
+                for (int i = 1; i < 5; i++) if (!c[i].equals("-")) a.add(c[i]);
+                double got;
+                try {
+                    got = switch (c[0]) {
+                        case "ozone_column_from_dobson" -> single
+                            ? AstroObs.ozoneColumnFromDobson((float) parse(a.get(0)))
+                            : AstroObs.ozoneColumnFromDobson(parse(a.get(0)));
+                        case "ozone_optical_depth" -> single
+                            ? AstroObs.ozoneOpticalDepth((float) parse(a.get(0)), (float) parse(a.get(1)))
+                            : AstroObs.ozoneOpticalDepth(parse(a.get(0)), parse(a.get(1)));
+                        case "ozone_extinction_magnitude" -> single
+                            ? AstroObs.ozoneExtinctionMagnitude((float) parse(a.get(0)), (float) parse(a.get(1)))
+                            : AstroObs.ozoneExtinctionMagnitude(parse(a.get(0)), parse(a.get(1)));
+                        case "ozone_cross_section_interpolated" -> single
+                            ? AstroObs.ozoneCrossSectionInterpolated(floats(numbers(a.get(0))),
+                                floats(numbers(a.get(1))), (float) parse(a.get(2)))
+                            : AstroObs.ozoneCrossSectionInterpolated(numbers(a.get(0)), numbers(a.get(1)),
+                                parse(a.get(2)));
+                        default -> single
+                            ? AstroObs.ozoneOpticalDepthFromTable(floats(numbers(a.get(0))),
+                                floats(numbers(a.get(1))), (float) parse(a.get(2)), (float) parse(a.get(3)))
+                            : AstroObs.ozoneOpticalDepthFromTable(numbers(a.get(0)), numbers(a.get(1)),
+                                parse(a.get(2)), parse(a.get(3)));
+                    };
+                } catch (AstroObsException e) {
+                    check(!c[5].equals("-"), "unexpected error: " + line);
+                    errors++;
+                    rows++;
+                    continue;
+                }
+                check(c[5].equals("-"), "missing error: " + line);
+                double want = parse(c[6]);
+                double scale = parse(c[7]);
+                check(Math.abs(got - want) <= 16 * eps * Math.max(scale, Math.abs(want)) + Double.MIN_NORMAL,
+                    "ozone mismatch: " + line);
+                rows++;
+            }
+        }
+        check(rows > 40 && errors > 0, "ozone rows");
+        check(Math.abs(AstroObs.ozoneCrossSectionInterpolated(new double[]{500, 600}, new double[]{2e-21, 4e-21}, 550)
+            - 3e-21) <= Math.ulp(3e-21), "page example: interpolation");
+        check(Math.abs(AstroObs.ozoneExtinctionMagnitude(0.1, 2.0) - 0.2171472409516259)
+            <= Math.ulp(0.2171472409516259), "page example: magnitude");
+        double tau = AstroObs.ozoneOpticalDepth(3.0e-21, 300.0);
+        check(Math.abs(tau / 0.02418 - 1) < 1e-3, "page example: depth");
+        System.out.println("ozone: " + rows + " rows");
+    }
+
     /** Run the acceptance tests.
      * @param args native result stream path
      * @throws Exception when a test fails
@@ -347,6 +429,7 @@ public final class BindingTest {
     public static void main(String[] args) throws Exception {
         coverage();
         fixtures();
+        ozone();
         nativeReplay(Path.of(args[0]));
         errors();
         copiedDetails();

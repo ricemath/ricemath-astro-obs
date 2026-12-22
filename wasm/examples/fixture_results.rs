@@ -12,7 +12,13 @@ use std::process::ExitCode;
 use ricemath_astro_obs_wasm::{FUNCTION_NAMES, Fault, Lane, call};
 
 /// The fixture files: name, text and whether the rows are f32.
-const FILES: [(&str, &str, bool); 14] = [
+const FILES: [(&str, &str, bool); 16] = [
+    ("ozone", include_str!("../../tests/data/ozone.tsv"), false),
+    (
+        "ozone_f32",
+        include_str!("../../tests/data/ozone_f32.tsv"),
+        true,
+    ),
     (
         "values",
         include_str!("../../tests/fixtures/values.tsv"),
@@ -147,6 +153,33 @@ fn column(columns: &[&str], name: &str) -> Result<usize, String> {
         .ok_or_else(|| format!("no column {name}"))
 }
 
+/// Packs scalar inputs and the two ozone table slices into the module protocol.
+fn arguments(name: &str, cells: &[&str]) -> Result<Vec<f64>, String> {
+    let table = matches!(
+        name,
+        "ozone_cross_section_interpolated" | "ozone_optical_depth_from_table"
+    );
+    let mut args = Vec::new();
+    let mut lengths = Vec::new();
+    for (i, text) in cells.iter().enumerate() {
+        if *text == "-" {
+            continue;
+        }
+        let values = text
+            .split(',')
+            .map(|v| v.parse::<f64>().map_err(|e| e.to_string()))
+            .collect::<Result<Vec<_>, _>>()?;
+        if table && i < 2 {
+            lengths.push(f64::from(
+                u32::try_from(values.len()).map_err(|e| e.to_string())?,
+            ));
+        }
+        args.extend(values);
+    }
+    lengths.extend(args);
+    Ok(lengths)
+}
+
 /// Writes the `R` lines of one file; returns the number of rows.
 fn replay(
     (file, text, f32_rows): (&str, &str, bool),
@@ -156,12 +189,11 @@ fn replay(
     let mut lines = text.lines().filter(|l| !l.starts_with('#'));
     let head: Vec<&str> = lines.next().ok_or("no column line")?.split('\t').collect();
     let function = column(&head, "function")?;
-    let variant = column(&head, "variant")?;
     let error = column(&head, "error")?;
     let arg_cols = ["a1", "a2", "a3", "a4", "a5", "a6", "a7", "a8"]
         .iter()
-        .map(|c| column(&head, c))
-        .collect::<Result<Vec<usize>, String>>()?;
+        .filter_map(|c| column(&head, c).ok())
+        .collect::<Vec<usize>>();
     let mut rows = 0;
     for (n, line) in lines.enumerate() {
         let f: Vec<&str> = line.split('\t').collect();
@@ -177,16 +209,11 @@ fn replay(
             .position(|c| c.to_str() == Ok(name))
             .and_then(|p| u32::try_from(p).ok())
             .ok_or_else(|| format!("{case}: unknown function {name}"))?;
-        let mut args = Vec::new();
-        for i in &arg_cols {
-            let text = cell(*i)?;
-            if text != "-" {
-                args.push(
-                    text.parse::<f64>()
-                        .map_err(|e| format!("{case}: {text}: {e}"))?,
-                );
-            }
-        }
+        let cells = arg_cols
+            .iter()
+            .map(|i| cell(*i))
+            .collect::<Result<Vec<_>, _>>()?;
+        let mut args = arguments(name, &cells)?;
         if name == "langley_fit" {
             let half = u32::try_from(args.len() / 2).map_err(|e| e.to_string())?;
             args.insert(0, f64::from(half));
@@ -207,7 +234,6 @@ fn replay(
         }
         let detail = if o.field.is_empty() { "-" } else { &o.field };
         let kind = if f32_rows { "f32" } else { "f64" };
-        let _ = cell(variant)?;
         writeln!(
             out,
             "R\t{kind}\t{number}\t{case}\t{}\t{}\t{}\t{detail}",
@@ -225,7 +251,12 @@ fn main() -> ExitCode {
     let mut out = BufWriter::new(io::stdout().lock());
     let mut failures = Vec::new();
     let mut total = 0;
+    // Existing consumers retain their result stream until their ozone binding is added.
+    let ozone = std::env::args().any(|a| a == "--ozone");
     for file in FILES {
+        if file.0.starts_with("ozone") && !ozone {
+            continue;
+        }
         match replay(file, &mut out, &mut failures) {
             Ok(rows) => total += rows,
             Err(e) => failures.push(format!("{}: {e}", file.0)),

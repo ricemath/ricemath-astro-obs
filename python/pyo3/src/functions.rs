@@ -11,12 +11,12 @@ use pyo3::exceptions::PyTypeError;
 use pyo3::prelude::*;
 use pyo3::types::{PyDict, PyTuple};
 use ricemath_astro_obs::{
-    Error, airmass, chapman, extinction, fluxdensity, horizon, magnitude, platescale, refraction,
-    snr,
+    Error, airmass, chapman, extinction, fluxdensity, horizon, magnitude, ozone, platescale,
+    refraction, snr,
 };
 
-use ricemath_astro_obs::seeing;
 use crate::{PANIC, status_error, to_py_err};
+use ricemath_astro_obs::seeing;
 
 /// Run `f` with the GIL released; a core error or a panic becomes the exception of its status.
 fn run<T: Send>(
@@ -158,12 +158,36 @@ macro_rules! scalar_wide {
 }
 
 // airmass and chapman
-scalar!(airmass, airmass_plane_parallel, airmass_plane_parallel_f32, zenith);
-scalar!(airmass, airmass_spherical, airmass_spherical_f32, zenith, radius_ratio);
-scalar!(chapman, airmass_exponential, airmass_exponential_f32, zenith, radius_ratio);
+scalar!(
+    airmass,
+    airmass_plane_parallel,
+    airmass_plane_parallel_f32,
+    zenith
+);
+scalar!(
+    airmass,
+    airmass_spherical,
+    airmass_spherical_f32,
+    zenith,
+    radius_ratio
+);
+scalar!(
+    chapman,
+    airmass_exponential,
+    airmass_exponential_f32,
+    zenith,
+    radius_ratio
+);
 
 // extinction
-scalar!(extinction, observed_magnitude, observed_magnitude_f32, magnitude, coefficient, airmass);
+scalar!(
+    extinction,
+    observed_magnitude,
+    observed_magnitude_f32,
+    magnitude,
+    coefficient,
+    airmass
+);
 scalar!(
     extinction,
     extra_atmospheric_magnitude,
@@ -172,7 +196,13 @@ scalar!(
     coefficient,
     airmass
 );
-scalar!(extinction, transmission, transmission_f32, optical_depth, airmass);
+scalar!(
+    extinction,
+    transmission,
+    transmission_f32,
+    optical_depth,
+    airmass
+);
 scalar!(
     extinction,
     extinction_from_optical_depth,
@@ -214,8 +244,139 @@ scalar!(
     pressure_ref
 );
 
+scalar!(
+    ozone,
+    ozone_column_from_dobson,
+    ozone_column_from_dobson_f32,
+    dobson
+);
+scalar!(
+    ozone,
+    ozone_optical_depth,
+    ozone_optical_depth_f32,
+    cross_section,
+    dobson
+);
+scalar!(
+    ozone,
+    ozone_extinction_magnitude,
+    ozone_extinction_magnitude_f32,
+    optical_depth,
+    airmass
+);
+
+/// Calls the ozone table function in f64 with owned copies of both slices.
+#[pyfunction]
+#[pyo3(signature = (wavelengths, cross_sections, wavelength))]
+pub(crate) fn ozone_cross_section_interpolated(
+    py: Python<'_>,
+    wavelengths: &Bound<'_, PyAny>,
+    cross_sections: &Bound<'_, PyAny>,
+    wavelength: f64,
+) -> PyResult<f64> {
+    let x = values_f64(wavelengths)?;
+    let y = values_f64(cross_sections)?;
+    run(
+        py,
+        &[
+            "wavelengths",
+            "wavelengths_len",
+            "cross_sections",
+            "cross_sections_len",
+            "wavelength",
+            "out",
+        ],
+        move || ozone::ozone_cross_section_interpolated(&x, &y, wavelength),
+    )
+}
+
+/// Calls the ozone table function in f32 with owned copies of both slices.
+#[pyfunction]
+#[pyo3(signature = (wavelengths, cross_sections, wavelength))]
+pub(crate) fn ozone_cross_section_interpolated_f32(
+    py: Python<'_>,
+    wavelengths: &Bound<'_, PyAny>,
+    cross_sections: &Bound<'_, PyAny>,
+    wavelength: f32,
+) -> PyResult<f32> {
+    let x = values_f32(wavelengths)?;
+    let y = values_f32(cross_sections)?;
+    run(
+        py,
+        &[
+            "wavelengths",
+            "wavelengths_len",
+            "cross_sections",
+            "cross_sections_len",
+            "wavelength",
+            "out",
+        ],
+        move || ozone::ozone_cross_section_interpolated(&x, &y, wavelength),
+    )
+}
+
+/// Calls the ozone table function in f64 with owned copies of both slices.
+#[pyfunction]
+#[pyo3(signature = (wavelengths, cross_sections, wavelength, dobson))]
+pub(crate) fn ozone_optical_depth_from_table(
+    py: Python<'_>,
+    wavelengths: &Bound<'_, PyAny>,
+    cross_sections: &Bound<'_, PyAny>,
+    wavelength: f64,
+    dobson: f64,
+) -> PyResult<f64> {
+    let x = values_f64(wavelengths)?;
+    let y = values_f64(cross_sections)?;
+    run(
+        py,
+        &[
+            "wavelengths",
+            "wavelengths_len",
+            "cross_sections",
+            "cross_sections_len",
+            "wavelength",
+            "dobson",
+            "out",
+        ],
+        move || ozone::ozone_optical_depth_from_table(&x, &y, wavelength, dobson),
+    )
+}
+
+/// Calls the ozone table function in f32 with owned copies of both slices.
+#[pyfunction]
+#[pyo3(signature = (wavelengths, cross_sections, wavelength, dobson))]
+pub(crate) fn ozone_optical_depth_from_table_f32(
+    py: Python<'_>,
+    wavelengths: &Bound<'_, PyAny>,
+    cross_sections: &Bound<'_, PyAny>,
+    wavelength: f32,
+    dobson: f32,
+) -> PyResult<f32> {
+    let x = values_f32(wavelengths)?;
+    let y = values_f32(cross_sections)?;
+    run(
+        py,
+        &[
+            "wavelengths",
+            "wavelengths_len",
+            "cross_sections",
+            "cross_sections_len",
+            "wavelength",
+            "dobson",
+            "out",
+        ],
+        move || ozone::ozone_optical_depth_from_table(&x, &y, wavelength, dobson),
+    )
+}
+
 /// C parameter names of `langley_fit`.
-const LANGLEY_PARAMS: [&str; 5] = ["airmass", "airmass_len", "magnitude", "magnitude_len", "out"];
+const LANGLEY_PARAMS: [&str; 5] = [
+    "airmass",
+    "airmass_len",
+    "magnitude",
+    "magnitude_len",
+    "out",
+];
 
 /// `extinction::langley_fit` in f64.
 #[pyfunction]
@@ -247,15 +408,51 @@ pub(crate) fn langley_fit_f32(
 
 // fluxdensity
 scalar!(fluxdensity, ab_magnitude, ab_magnitude_f32, flux_density);
-scalar!(fluxdensity, flux_density_from_ab, flux_density_from_ab_f32, magnitude);
+scalar!(
+    fluxdensity,
+    flux_density_from_ab,
+    flux_density_from_ab_f32,
+    magnitude
+);
 scalar!(fluxdensity, st_magnitude, st_magnitude_f32, flux_density);
-scalar!(fluxdensity, flux_density_from_st, flux_density_from_st_f32, magnitude);
-scalar!(fluxdensity, flux_nu_from_lambda, flux_nu_from_lambda_f32, flux_density, wavelength);
-scalar!(fluxdensity, flux_lambda_from_nu, flux_lambda_from_nu_f32, flux_density, wavelength);
+scalar!(
+    fluxdensity,
+    flux_density_from_st,
+    flux_density_from_st_f32,
+    magnitude
+);
+scalar!(
+    fluxdensity,
+    flux_nu_from_lambda,
+    flux_nu_from_lambda_f32,
+    flux_density,
+    wavelength
+);
+scalar!(
+    fluxdensity,
+    flux_lambda_from_nu,
+    flux_lambda_from_nu_f32,
+    flux_density,
+    wavelength
+);
 
 // horizon
-scalar!(horizon, zenith_distance, zenith_distance_f32, hour_angle, declination, latitude);
-scalar!(horizon, parallactic_angle, parallactic_angle_f32, hour_angle, declination, latitude);
+scalar!(
+    horizon,
+    zenith_distance,
+    zenith_distance_f32,
+    hour_angle,
+    declination,
+    latitude
+);
+scalar!(
+    horizon,
+    parallactic_angle,
+    parallactic_angle_f32,
+    hour_angle,
+    declination,
+    latitude
+);
 scalar!(
     horizon,
     hour_angle_at_zenith_distance,
@@ -264,7 +461,14 @@ scalar!(
     declination,
     latitude
 );
-scalar!(horizon, zenith_distance_rate, zenith_distance_rate_f32, hour_angle, declination, latitude);
+scalar!(
+    horizon,
+    zenith_distance_rate,
+    zenith_distance_rate_f32,
+    hour_angle,
+    declination,
+    latitude
+);
 scalar!(
     horizon,
     parallactic_angle_rate,
@@ -275,17 +479,44 @@ scalar!(
 );
 
 // magnitude
-scalar!(magnitude, magnitude_from_flux_ratio, magnitude_from_flux_ratio_f32, ratio);
+scalar!(
+    magnitude,
+    magnitude_from_flux_ratio,
+    magnitude_from_flux_ratio_f32,
+    ratio
+);
 scalar!(
     magnitude,
     flux_ratio_from_magnitude,
     flux_ratio_from_magnitude_f32,
     magnitude_difference
 );
-scalar!(magnitude, magnitude_sum, magnitude_sum_f32, magnitude_1, magnitude_2);
-scalar!(magnitude, distance_modulus, distance_modulus_f32, distance_pc);
-scalar!(magnitude, distance_from_modulus, distance_from_modulus_f32, modulus);
-scalar!(magnitude, absolute_magnitude, absolute_magnitude_f32, magnitude, distance_pc);
+scalar!(
+    magnitude,
+    magnitude_sum,
+    magnitude_sum_f32,
+    magnitude_1,
+    magnitude_2
+);
+scalar!(
+    magnitude,
+    distance_modulus,
+    distance_modulus_f32,
+    distance_pc
+);
+scalar!(
+    magnitude,
+    distance_from_modulus,
+    distance_from_modulus_f32,
+    modulus
+);
+scalar!(
+    magnitude,
+    absolute_magnitude,
+    absolute_magnitude_f32,
+    magnitude,
+    distance_pc
+);
 scalar!(
     magnitude,
     magnitude_per_pixel,
@@ -294,9 +525,26 @@ scalar!(
     pixel_area
 );
 scalar!(magnitude, count_rate, count_rate_f32, magnitude, zero_point);
-scalar!(magnitude, surface_brightness, surface_brightness_f32, magnitude, pixel_area);
-scalar!(magnitude, apparent_magnitude, apparent_magnitude_f32, absolute, distance_pc);
-scalar!(magnitude, magnitude_error_from_snr, magnitude_error_from_snr_f32, snr);
+scalar!(
+    magnitude,
+    surface_brightness,
+    surface_brightness_f32,
+    magnitude,
+    pixel_area
+);
+scalar!(
+    magnitude,
+    apparent_magnitude,
+    apparent_magnitude_f32,
+    absolute,
+    distance_pc
+);
+scalar!(
+    magnitude,
+    magnitude_error_from_snr,
+    magnitude_error_from_snr_f32,
+    snr
+);
 
 /// C parameter names of `magnitude_total`.
 const TOTAL_PARAMS: [&str; 3] = ["magnitudes", "magnitudes_len", "out"];
@@ -319,16 +567,59 @@ pub(crate) fn magnitude_total_f32(py: Python<'_>, magnitudes: &Bound<'_, PyAny>)
 
 // platescale
 scalar!(platescale, plate_scale, plate_scale_f32, focal_length);
-scalar!(platescale, angular_size, angular_size_f32, size, focal_length);
-scalar!(platescale, size_from_angle, size_from_angle_f32, angle, focal_length);
-scalar!(platescale, focal_plane_angle, focal_plane_angle_f32, offset, focal_length);
-scalar!(platescale, focal_plane_offset, focal_plane_offset_f32, angle, focal_length);
-scalar!(platescale, diffraction_limit, diffraction_limit_f32, wavelength, aperture);
+scalar!(
+    platescale,
+    angular_size,
+    angular_size_f32,
+    size,
+    focal_length
+);
+scalar!(
+    platescale,
+    size_from_angle,
+    size_from_angle_f32,
+    angle,
+    focal_length
+);
+scalar!(
+    platescale,
+    focal_plane_angle,
+    focal_plane_angle_f32,
+    offset,
+    focal_length
+);
+scalar!(
+    platescale,
+    focal_plane_offset,
+    focal_plane_offset_f32,
+    angle,
+    focal_length
+);
+scalar!(
+    platescale,
+    diffraction_limit,
+    diffraction_limit_f32,
+    wavelength,
+    aperture
+);
 
 // seeing and the Dawes limit (docs/expansion/x15-seeing-dawes-limit.md)
 scalar!(seeing, dawes_limit, dawes_limit_f32, aperture);
-scalar!(seeing, seeing_fwhm_fried, seeing_fwhm_fried_f32, wavelength, r0);
-scalar!(seeing, seeing_fwhm_power, seeing_fwhm_power_f32, fwhm_ref, wavelength, reference_wavelength);
+scalar!(
+    seeing,
+    seeing_fwhm_fried,
+    seeing_fwhm_fried_f32,
+    wavelength,
+    r0
+);
+scalar!(
+    seeing,
+    seeing_fwhm_power,
+    seeing_fwhm_power_f32,
+    fwhm_ref,
+    wavelength,
+    reference_wavelength
+);
 
 // refraction
 scalar!(
@@ -338,7 +629,13 @@ scalar!(
     apparent_zenith,
     index
 );
-scalar!(refraction, refraction_from_true, refraction_from_true_f32, true_zenith, index);
+scalar!(
+    refraction,
+    refraction_from_true,
+    refraction_from_true_f32,
+    true_zenith,
+    index
+);
 scalar!(
     refraction,
     differential_refraction,
@@ -347,7 +644,14 @@ scalar!(
     index_1,
     index_2
 );
-scalar!(refraction, refraction_tan_series, refraction_tan_series_f32, apparent_zenith, a, b);
+scalar!(
+    refraction,
+    refraction_tan_series,
+    refraction_tan_series_f32,
+    apparent_zenith,
+    a,
+    b
+);
 scalar!(
     refraction,
     refraction_shell_from_apparent,
@@ -377,7 +681,17 @@ scalar!(
     pixels,
     exposure
 );
-scalar!(snr, exposure_time, exposure_time_f32, snr, source_rate, sky_rate, dark_rate, read_noise, pixels);
+scalar!(
+    snr,
+    exposure_time,
+    exposure_time_f32,
+    snr,
+    source_rate,
+    sky_rate,
+    dark_rate,
+    read_noise,
+    pixels
+);
 scalar!(
     snr,
     limiting_source_rate,
@@ -440,41 +754,143 @@ macro_rules! add_all {
 }
 
 /// Add the public functions to the module `m`.
-pub(crate) fn add(m: &Bound<'_, PyModule>) -> PyResult<()> {
+fn add_group_0(m: &Bound<'_, PyModule>) -> PyResult<()> {
     add_all!(
         m,
-        airmass_plane_parallel, airmass_plane_parallel_f32, airmass_spherical, airmass_spherical_f32,
-        airmass_exponential, airmass_exponential_f32, observed_magnitude, observed_magnitude_f32,
-        extra_atmospheric_magnitude, extra_atmospheric_magnitude_f32, transmission, transmission_f32,
-        extinction_from_optical_depth, extinction_from_optical_depth_f32,
-        optical_depth_from_extinction, optical_depth_from_extinction_f32, langley_fit,
-        langley_fit_f32, optical_depth_power_law, optical_depth_power_law_f32, angstrom_exponent,
-        angstrom_exponent_f32, rayleigh_optical_depth, rayleigh_optical_depth_f32, ab_magnitude,
-        ab_magnitude_f32, flux_density_from_ab, flux_density_from_ab_f32, st_magnitude,
-        st_magnitude_f32, flux_density_from_st, flux_density_from_st_f32, flux_nu_from_lambda,
-        flux_nu_from_lambda_f32, flux_lambda_from_nu, flux_lambda_from_nu_f32, zenith_distance,
-        zenith_distance_f32, parallactic_angle, parallactic_angle_f32,
-        hour_angle_at_zenith_distance, hour_angle_at_zenith_distance_f32, zenith_distance_rate,
-        zenith_distance_rate_f32, parallactic_angle_rate, parallactic_angle_rate_f32,
-        magnitude_from_flux_ratio, magnitude_from_flux_ratio_f32, flux_ratio_from_magnitude,
-        flux_ratio_from_magnitude_f32, magnitude_sum, magnitude_sum_f32, distance_modulus,
-        distance_modulus_f32, distance_from_modulus, distance_from_modulus_f32, absolute_magnitude,
-        absolute_magnitude_f32, magnitude_per_pixel, magnitude_per_pixel_f32, count_rate,
-        count_rate_f32, magnitude_total, magnitude_total_f32, surface_brightness,
-        surface_brightness_f32, apparent_magnitude, apparent_magnitude_f32,
-        magnitude_error_from_snr, magnitude_error_from_snr_f32, plate_scale, plate_scale_f32,
-        angular_size, angular_size_f32, size_from_angle, size_from_angle_f32, focal_plane_angle,
-        focal_plane_angle_f32, focal_plane_offset, focal_plane_offset_f32, diffraction_limit,
-        diffraction_limit_f32, refraction_from_apparent, refraction_from_apparent_f32,
-        refraction_from_true, refraction_from_true_f32, differential_refraction,
-        differential_refraction_f32, refraction_tan_series, refraction_tan_series_f32,
-        refraction_shell_from_apparent, refraction_shell_from_apparent_f32,
-        refraction_shell_from_true, refraction_shell_from_true_f32, signal_to_noise,
-        signal_to_noise_f32, exposure_time, exposure_time_f32, limiting_source_rate,
-        limiting_source_rate_f32, signal_to_noise_ccd, signal_to_noise_ccd_f32, exposure_time_ccd,
-        exposure_time_ccd_f32, limiting_source_rate_ccd, limiting_source_rate_ccd_f32,
-        dawes_limit, dawes_limit_f32, seeing_fwhm_fried, seeing_fwhm_fried_f32, seeing_fwhm_power,
-        seeing_fwhm_power_f32,
+        ozone_column_from_dobson,
+        ozone_column_from_dobson_f32,
+        ozone_optical_depth,
+        ozone_optical_depth_f32,
+        ozone_extinction_magnitude,
+        ozone_extinction_magnitude_f32,
+        ozone_cross_section_interpolated,
+        ozone_cross_section_interpolated_f32,
+        ozone_optical_depth_from_table,
+        ozone_optical_depth_from_table_f32,
+        airmass_plane_parallel,
+        airmass_plane_parallel_f32,
+        airmass_spherical,
+        airmass_spherical_f32,
+        airmass_exponential,
+        airmass_exponential_f32,
+        observed_magnitude,
+        observed_magnitude_f32,
+        extra_atmospheric_magnitude,
+        extra_atmospheric_magnitude_f32,
+        transmission,
+        transmission_f32,
+        extinction_from_optical_depth,
+        extinction_from_optical_depth_f32,
+        optical_depth_from_extinction,
+        optical_depth_from_extinction_f32,
+        langley_fit,
+        langley_fit_f32,
+        optical_depth_power_law,
+        optical_depth_power_law_f32,
+        angstrom_exponent,
+        angstrom_exponent_f32,
+        rayleigh_optical_depth,
+        rayleigh_optical_depth_f32,
+        ab_magnitude,
+        ab_magnitude_f32,
+        flux_density_from_ab,
+        flux_density_from_ab_f32,
+        st_magnitude,
+        st_magnitude_f32,
+        flux_density_from_st,
+        flux_density_from_st_f32,
+        flux_nu_from_lambda,
+        flux_nu_from_lambda_f32,
+        flux_lambda_from_nu,
+        flux_lambda_from_nu_f32,
+        zenith_distance,
+        zenith_distance_f32,
+        parallactic_angle,
+        parallactic_angle_f32,
+        hour_angle_at_zenith_distance,
+        hour_angle_at_zenith_distance_f32,
+        zenith_distance_rate,
+        zenith_distance_rate_f32,
+        parallactic_angle_rate,
+        parallactic_angle_rate_f32,
+        magnitude_from_flux_ratio,
+        magnitude_from_flux_ratio_f32,
+        flux_ratio_from_magnitude,
+        flux_ratio_from_magnitude_f32,
+        magnitude_sum
     );
     Ok(())
+}
+
+fn add_group_1(m: &Bound<'_, PyModule>) -> PyResult<()> {
+    add_all!(
+        m,
+        magnitude_sum_f32,
+        distance_modulus,
+        distance_modulus_f32,
+        distance_from_modulus,
+        distance_from_modulus_f32,
+        absolute_magnitude,
+        absolute_magnitude_f32,
+        magnitude_per_pixel,
+        magnitude_per_pixel_f32,
+        count_rate,
+        count_rate_f32,
+        magnitude_total,
+        magnitude_total_f32,
+        surface_brightness,
+        surface_brightness_f32,
+        apparent_magnitude,
+        apparent_magnitude_f32,
+        magnitude_error_from_snr,
+        magnitude_error_from_snr_f32,
+        plate_scale,
+        plate_scale_f32,
+        angular_size,
+        angular_size_f32,
+        size_from_angle,
+        size_from_angle_f32,
+        focal_plane_angle,
+        focal_plane_angle_f32,
+        focal_plane_offset,
+        focal_plane_offset_f32,
+        diffraction_limit,
+        diffraction_limit_f32,
+        refraction_from_apparent,
+        refraction_from_apparent_f32,
+        refraction_from_true,
+        refraction_from_true_f32,
+        differential_refraction,
+        differential_refraction_f32,
+        refraction_tan_series,
+        refraction_tan_series_f32,
+        refraction_shell_from_apparent,
+        refraction_shell_from_apparent_f32,
+        refraction_shell_from_true,
+        refraction_shell_from_true_f32,
+        signal_to_noise,
+        signal_to_noise_f32,
+        exposure_time,
+        exposure_time_f32,
+        limiting_source_rate,
+        limiting_source_rate_f32,
+        signal_to_noise_ccd,
+        signal_to_noise_ccd_f32,
+        exposure_time_ccd,
+        exposure_time_ccd_f32,
+        limiting_source_rate_ccd,
+        limiting_source_rate_ccd_f32,
+        dawes_limit,
+        dawes_limit_f32,
+        seeing_fwhm_fried,
+        seeing_fwhm_fried_f32,
+        seeing_fwhm_power,
+        seeing_fwhm_power_f32
+    );
+    Ok(())
+}
+
+pub(crate) fn add(m: &Bound<'_, PyModule>) -> PyResult<()> {
+    add_group_0(m)?;
+    add_group_1(m)
 }

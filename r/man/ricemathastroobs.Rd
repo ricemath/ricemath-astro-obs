@@ -56,6 +56,11 @@
 \alias{signal_to_noise_ccd}
 \alias{exposure_time_ccd}
 \alias{limiting_source_rate_ccd}
+\alias{ozone_optical_depth_from_table}
+\alias{ozone_cross_section_interpolated}
+\alias{ozone_column_from_dobson}
+\alias{ozone_optical_depth}
+\alias{ozone_extinction_magnitude}
 \alias{magnitude_total}
 \title{Sums for observers of the night sky}
 \description{Each function takes numbers (angles in radians) and returns a number. Pass \code{single = TRUE} for the single-precision version. A bad input stops the call with an error of class \code{ricemath_error}; the R session goes on.}
@@ -115,6 +120,11 @@ refraction_shell_from_true(true_zenith, index, radius_ratio, single = FALSE)
 signal_to_noise_ccd(source_rate, sky_rate, dark_rate, read_noise, digitization_noise, pixels, sky_pixels, exposure, single = FALSE)
 exposure_time_ccd(snr, source_rate, sky_rate, dark_rate, read_noise, digitization_noise, pixels, sky_pixels, single = FALSE)
 limiting_source_rate_ccd(snr, exposure, sky_rate, dark_rate, read_noise, digitization_noise, pixels, sky_pixels, single = FALSE)
+ozone_optical_depth_from_table(wavelengths, cross_sections, wavelength, dobson, single = FALSE)
+ozone_cross_section_interpolated(wavelengths, cross_sections, wavelength, single = FALSE)
+ozone_column_from_dobson(dobson, single = FALSE)
+ozone_optical_depth(cross_section, dobson, single = FALSE)
+ozone_extinction_magnitude(optical_depth, airmass, single = FALSE)
 magnitude_total(magnitudes, single = FALSE)
 }
 \arguments{

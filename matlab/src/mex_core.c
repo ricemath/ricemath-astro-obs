@@ -106,6 +106,10 @@ static void run_slices(const rm_mex_entry *entry, const mxArray *const *args, in
     const float *narrow[RM_MEX_MAX_ARGS];
     size_t lengths[RM_MEX_MAX_ARGS];
     for (size_t k = 0; k < entry->nargs; k++) {
+        if (entry->slices == 2 && k >= 2 && mxGetNumberOfElements(args[k]) != 1) {
+            mexErrMsgIdAndTxt("ricemath:astroobs:size", "table query and column must be scalar");
+            return;
+        }
         if (mxGetNumberOfDimensions(args[k]) != 2 ||
             (mxGetM(args[k]) != 1 && mxGetN(args[k]) != 1 &&
              !(mxGetM(args[k]) == 0 && mxGetN(args[k]) == 0))) {

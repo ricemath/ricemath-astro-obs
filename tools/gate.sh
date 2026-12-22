@@ -418,7 +418,7 @@ javac --release 22 -Xlint:all -Werror -d target/java/classes \
 javadoc --release 22 -Xdoclint:all -Werror -quiet -d target/java/javadoc \
   java/src/main/java/com/ricemath/astroobs/*.java
 step "Java: fixture bounds, native replay, header coverage, error details and four threads"
-cargo run --offline --locked $J --quiet -p ricemath-astro-obs-wasm --example fixture_results > target/java/fixture_results.tsv
+cargo run --offline --locked $J --quiet -p ricemath-astro-obs-wasm --example fixture_results -- --ozone > target/java/fixture_results.tsv
 java --enable-native-access=ALL-UNNAMED \
   -Dricemath.astro-obs.lib="$PWD/target/release/libricemath_astro_obs_capi.so" \
   -cp target/java/classes com.ricemath.astroobs.BindingTest target/java/fixture_results.tsv
@@ -595,7 +595,7 @@ cargo build --offline --locked $J --release --target wasm32-unknown-unknown -p r
 mkdir -p target/wasm
 cp target/wasm32-unknown-unknown/release/ricemath_astro_obs_wasm.wasm target/wasm/
 node wasm/tests/check-types.mjs target/wasm/ricemath_astro_obs_wasm.wasm
-cargo run --offline --locked $J --quiet -p ricemath-astro-obs-wasm --example fixture_results > target/wasm/fixture_results.tsv
+cargo run --offline --locked $J --quiet -p ricemath-astro-obs-wasm --example fixture_results -- --ozone > target/wasm/fixture_results.tsv
 node wasm/tests/replay.mjs target/wasm/ricemath_astro_obs_wasm.wasm target/wasm/fixture_results.tsv
 node --test wasm/tests/readme.mjs
 
@@ -700,7 +700,7 @@ ruff check --config tools/lint/ruff.toml python
 ruff format --config tools/lint/ruff.toml --check python
 step "Python bindings: pytest against Rust core bits"
 mkdir -p target/python
-cargo run --offline --locked $J --quiet -p ricemath-astro-obs-wasm --example fixture_results > target/python/fixture_results.tsv
+cargo run --offline --locked $J --quiet -p ricemath-astro-obs-wasm --example fixture_results -- --ozone > target/python/fixture_results.tsv
 PYTHONPATH="$PWD/python" RICEMATH_ASTRO_OBS_RESULTS="$PWD/target/python/fixture_results.tsv" python3 -m pytest -q python/tests
 
 step "Python: wheel build (maturin, pyo3 abi3), install and replay"
@@ -771,7 +771,7 @@ step "MATLAB: mkoctfile --mex build and Octave tests"
 cargo build --offline --locked $J --release -p ricemath-astro-obs-capi
 mkdir -p target/matlab
 CFLAGS="-std=c99 -O2 -Wall -Wextra -Werror" mkoctfile --mex -Icapi/include -Imatlab/src -Imatlab/generated matlab/src/mex_core.c target/release/libricemath_astro_obs_capi.a -ldl -lpthread -lm -o target/matlab/ricemath_astroobs_mex.mex
-cargo run --offline --locked $J --quiet -p ricemath-astro-obs-wasm --example fixture_results > target/matlab/fixture_results.tsv
+cargo run --offline --locked $J --quiet -p ricemath-astro-obs-wasm --example fixture_results -- --ozone > target/matlab/fixture_results.tsv
 RICEMATH_ASTRO_OBS_RESULTS="$PWD/target/matlab/fixture_results.tsv" octave --no-gui --no-window-system --norc --quiet --eval "addpath('matlab/src', 'matlab/generated', 'target/matlab', 'matlab/tests'); exit(run_tests())"
 
 step "Excel: functions.json matches the JSDoc"
@@ -822,7 +822,7 @@ XLL_INCLUDE=$(dirname "$($XLL_CC -print-file-name=libmingw32.a)")/../include
 clang-tidy --config-file=excel-xll/.clang-tidy --quiet excel-xll/src/xll.c excel-xll/tests/harness.c -- --target=x86_64-w64-mingw32 -std=c11 -Icapi/include -Iexcel-xll/src -isystem "$XLL_INCLUDE"
 cppcheck --platform=win64 --enable=warning,style,performance,portability --error-exitcode=1 --inline-suppr --std=c11 --quiet -Icapi/include -Iexcel-xll/src excel-xll/src/xll.c excel-xll/tests/harness.c
 step "XLL: UDF harness under wine"
-cargo run --offline --locked $J --quiet -p ricemath-astro-obs-wasm --example fixture_results > target/xll/fixture_results.tsv
+cargo run --offline --locked $J --quiet -p ricemath-astro-obs-wasm --example fixture_results -- --ozone > target/xll/fixture_results.tsv
 # wineserver stores its socket in /run/user/$uid/wine. When that directory cannot
 # be created, map it into the build tree. A writable host uses the system directory.
 wine_parent="/run/user/$(id -u)/wine"

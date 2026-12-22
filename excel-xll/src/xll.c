@@ -26,6 +26,8 @@ static XLOPER12 *finish(int32_t status, double value) {
 #define PARAM_8 PARAM_6, double g, double h
 #define PARAM_L XLOPER12 *a, XLOPER12 *b
 #define PARAM_T XLOPER12 *a
+#define PARAM_I XLOPER12 *a, XLOPER12 *b, double c
+#define PARAM_D PARAM_I, double d
 #define CALL_1 a
 #define CALL_2 a, b
 #define CALL_3 a, b, c
@@ -81,6 +83,15 @@ static int slice(XLOPER12 *input, double **data, size_t *length) {
     static _Thread_local XLOPER12 cells[2]; cells[0].xltype = xltypeNum; cells[0].val.num = fit.slope; \
     cells[1].xltype = xltypeNum; cells[1].val.num = fit.intercept; \
     result.xltype = xltypeMulti; result.val.array.lparray = cells; result.val.array.rows = 1; result.val.array.columns = 2; return &result;
+#define TABLE_I c
+#define TABLE_D c, d
+#define BODY_TABLE(fn, shape) \
+    double *x = NULL; double *y = NULL; size_t nx = 0; size_t ny = 0; \
+    double value = 0; int32_t status = RM_ASTROOBS_UNKNOWN_ERROR; \
+    if (slice(a, &x, &nx) && slice(b, &y, &ny)) { status = rm_astroobs_##fn(x, nx, y, ny, TABLE_##shape, &value, NULL); } \
+    free(x); free(y); return finish(status, value);
+#define BODY_I(fn) BODY_TABLE(fn, I)
+#define BODY_D(fn) BODY_TABLE(fn, D)
 #define UDF(fn, id, shape, help, args) \
     XLL_EXPORT XLOPER12 *__stdcall xll_##fn(PARAM_##shape); \
     XLL_EXPORT XLOPER12 *__stdcall xll_##fn(PARAM_##shape) { \
@@ -127,6 +138,8 @@ XLL_EXPORT int __stdcall xlAutoOpen(void) {
 #define TYPE_8 "QBBBBBBBB$"
 #define TYPE_L "QQQ$"
 #define TYPE_T "QQ$"
+#define TYPE_I "QQQB$"
+#define TYPE_D "QQQBB$"
     static const struct { const char *procedure, *type, *name, *help, *arguments; } rows[] = {
 #define UDF(fn, id, shape, help, args) {"xll_" #fn, TYPE_##shape, "ASTROOBS." #id, help, args},
 #include "udf_list.h"

@@ -56,6 +56,11 @@ function invoke(name: string, args: number[]): number[] {
     assert.equal(result.length, 1, "Langley result is one row");
     return result.flat();
   }
+  if (name === "ozone_cross_section_interpolated" || name === "ozone_optical_depth_from_table") {
+    const [nx = 0, ny = 0, ...values] = args;
+    const fn = bound[name] as (x: number[][], y: number[][], ...tail: number[]) => number;
+    return [fn([values.slice(0, nx)], [values.slice(nx, nx + ny)], ...values.slice(nx + ny))];
+  }
   return [(bound[name] as Binding)(...args)];
 }
 await test("every bound f64 fixture preserves native bits or mapped Excel errors", async (): Promise<void> => {
@@ -93,7 +98,7 @@ await test("every bound f64 fixture preserves native bits or mapped Excel errors
     }
     replayed += 1;
   }
-  assert.equal(files.size, 7);
+  assert.equal(files.size, 8);
   assert.equal(seen.size, [...files.values()].flat().length);
   assert.equal(replayed, seen.size);
   assert.deepEqual([...members].sort(), [...excelNames].sort());

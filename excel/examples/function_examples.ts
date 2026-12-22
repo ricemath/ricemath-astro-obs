@@ -9,6 +9,11 @@ type Fn = (...args: Arg[]) => number | number[][];
 
 /** One realistic call for each Excel function: the id and its arguments in formula order. */
 export const CALLS: [string, Arg[]][] = [
+  ["OZONE_COLUMN_FROM_DOBSON", [1]],
+  ["OZONE_OPTICAL_DEPTH", [3e-21, 300]],
+  ["OZONE_EXTINCTION_MAGNITUDE", [0.1, 2]],
+  ["OZONE_CROSS_SECTION_INTERPOLATED", [[[500, 600]], [[2e-21, 4e-21]], 550]],
+  ["OZONE_OPTICAL_DEPTH_FROM_TABLE", [[[500, 600]], [[2e-21, 4e-21]], 550, 300]],
   ["AIRMASS_PLANE_PARALLEL", [0.5]],
   ["AIRMASS_SPHERICAL", [0.5, 800]],
   ["AIRMASS_EXPONENTIAL", [0.5, 800]],

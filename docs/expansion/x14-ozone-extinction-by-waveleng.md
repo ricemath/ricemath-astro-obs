@@ -42,9 +42,22 @@ No cross-section data and no fitted constant are in the crate.
 - Temperature dependence of the cross section and the ozone layer height in the airmass: no derivation
   without a source; the caller can use `airmass_exponential` or `airmass_spherical` for the airmass.
 - Aerosol models: a later item.
-- C ABI, wasm, Python, Go, Ada, Perl, MATLAB, Excel, XLL and Java: the next tasks, so that the check of
-  the C header against the Java methods stays green. Until then the user pages list only the
-  functions that the crate root re-exports; `docs/pages/functions.md` describes the five functions.
+- Perl, Fortran, COBOL, Go,
+  Ada still need the five functions and their reference replay tests.
+
+## Language binding status
+
+All five functions are available in the C ABI and Java, in double and single precision.
+Python (ctypes and pyo3), WebAssembly and JavaScript expose the same five functions
+in both precisions. R has header-generated wrappers; its ozone tests and examples remain.
+MATLAB/Octave has all five wrappers, with native replay and executable examples.
+Its independent ozone reference tolerance checks pass in both precisions.
+Their Node replay checks the ozone reference files in place with the Rust tolerance,
+including invalid inputs. Existing WebAssembly function numbers remain unchanged.
+The Excel add-in exposes all five functions, with native replay and checked page examples.
+The XLL exposes all five functions; its Wine harness covers all 61 C functions and
+replays 2381 double-precision rows with no differences.
+The other language bindings listed above remain continuation work.
 
 ## Earlier status (kept)
 
@@ -52,3 +65,10 @@ No cross-section data and no fitted constant are in the crate.
 |---|---|---|
 | Rayleigh extinction by wavelength | present | `rayleigh_optical_depth` in `src/extinction.rs` |
 | Power-law extinction by wavelength | present | `optical_depth_power_law`, `angstrom_exponent` in `src/extinction.rs` |
+
+## Remaining user-page work
+
+The C user page still needs the five ozone sections. R has generated wrappers but
+still needs ozone reference replay and checked examples on its user page. The Perl,
+Fortran, COBOL, Go and Ada ports listed above need their wrappers or native ports,
+reference tests, invalid-input checks and user-page sections.

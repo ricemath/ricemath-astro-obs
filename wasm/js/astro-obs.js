@@ -38,6 +38,11 @@ export class AstroObsError extends Error {
  * @type {ReadonlyArray<readonly [string, string, string]>}
  */
 const TABLE = [
+  ["ozoneColumnFromDobson", "ozone_column_from_dobson", "dobson"],
+  ["ozoneOpticalDepth", "ozone_optical_depth", "cross_section dobson"],
+  ["ozoneExtinctionMagnitude", "ozone_extinction_magnitude", "optical_depth airmass"],
+  ["ozoneCrossSectionInterpolated", "ozone_cross_section_interpolated", "wavelengths[] cross_sections[] wavelength"],
+  ["ozoneOpticalDepthFromTable", "ozone_optical_depth_from_table", "wavelengths[] cross_sections[] wavelength dobson"],
   ["airmassPlaneParallel", "airmass_plane_parallel", "zenith"],
   ["airmassSpherical", "airmass_spherical", "zenith radius_ratio"],
   ["airmassExponential", "airmass_exponential", "zenith radius_ratio"],
@@ -209,6 +214,9 @@ export async function load(source) {
         name === "langley_fit"
           ? (/** @type {readonly number[]} */ x, /** @type {readonly number[]} */ y) =>
               run(callName, name, [x.length, ...x, ...y])
+          : name === "ozone_cross_section_interpolated" || name === "ozone_optical_depth_from_table"
+            ? (/** @type {readonly number[]} */ x, /** @type {readonly number[]} */ y, /** @type {number[]} */ ...tail) =>
+                run(callName, name, [x.length, y.length, ...x, ...y, ...tail])
           : lists > 0
             ? (/** @type {readonly number[]} */ list) => run(callName, name, [...list])
             : (/** @type {number[]} */ ...args) => run(callName, name, args);

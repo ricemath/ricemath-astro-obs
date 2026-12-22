@@ -55,3 +55,8 @@ UDF(signal_to_noise_ccd, SIGNAL_TO_NOISE_CCD, 8, "Result: dimensionless. Rates i
 UDF(exposure_time_ccd, EXPOSURE_TIME_CCD, 8, "Result: the rate time unit. Rates in electrons/time (sky and dark per pixel); noise in electrons/pixel; pixels are counts.", "snr,source_rate,sky_rate,dark_rate,read_noise,digitization_noise,pixels,sky_pixels")
 UDF(limiting_source_rate_ccd, LIMITING_SOURCE_RATE_CCD, 8, "Result: electrons per time unit. Rates in electrons/time (sky and dark per pixel); noise in electrons/pixel; pixels are counts.", "snr,exposure,sky_rate,dark_rate,read_noise,digitization_noise,pixels,sky_pixels")
 UDF(magnitude_total, MAGNITUDE_TOTAL, T, "Input and result in mag.", "magnitudes")
+UDF(ozone_column_from_dobson, OZONE_COLUMN_FROM_DOBSON, 1, "Column in Dobson units; result molecules per cm squared.", "dobson")
+UDF(ozone_optical_depth, OZONE_OPTICAL_DEPTH, 2, "Cross section in cm squared per molecule; column in Dobson units; result dimensionless.", "cross_section,dobson")
+UDF(ozone_extinction_magnitude, OZONE_EXTINCTION_MAGNITUDE, 2, "Optical depth and airmass dimensionless; result magnitudes.", "optical_depth,airmass")
+UDF(ozone_cross_section_interpolated, OZONE_CROSS_SECTION_INTERPOLATED, I, "Positive increasing wavelengths, nonnegative cross sections in cm squared per molecule; scalar query in table unit.", "wavelengths,cross_sections,wavelength")
+UDF(ozone_optical_depth_from_table, OZONE_OPTICAL_DEPTH_FROM_TABLE, D, "Positive increasing wavelengths, nonnegative cross sections, query in table unit, column in Dobson units; result dimensionless.", "wavelengths,cross_sections,wavelength,dobson")

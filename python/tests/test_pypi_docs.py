@@ -67,8 +67,18 @@ def test_notes_claim_on_nan_and_infinity(bad: float) -> None:
             continue
         count = len(inspect.signature(function).parameters)
         for position in range(count):
-            arguments = [0.5] * count
-            arguments[position] = bad
+            arguments: list[float | list[float]] = [0.5] * count
+            if name.startswith(
+                ("ozone_cross_section_interpolated", "ozone_optical_depth_from_table")
+            ):
+                tables = [[0.1, 1.0], [0.5, 0.6]]
+                arguments[:2] = tables
+                if position < 2:
+                    tables[position][0] = bad
+                else:
+                    arguments[position] = bad
+            else:
+                arguments[position] = bad
             with pytest.raises(package.InvalidInputError):
                 function(*arguments)
 

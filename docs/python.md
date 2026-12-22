@@ -201,6 +201,16 @@ Every `AstroObsError` copies the detail of its own call and has these fields:
 | position | int or None | Zero-based C argument position encoded in status, when present. |
 | expected, found, index | int or None | Numeric details, present only when the corresponding C `set` bit is set. |
 | expected_value, found_value | float or None | Floating details, present only when their C `set` bits are set. |
+| `ozone_column_from_dobson` | `rm_astroobs_ozone_column_from_dobson` |
+| `ozone_column_from_dobson_f32` | `rm_astroobs_ozone_column_from_dobson_f32` |
+| `ozone_optical_depth` | `rm_astroobs_ozone_optical_depth` |
+| `ozone_optical_depth_f32` | `rm_astroobs_ozone_optical_depth_f32` |
+| `ozone_extinction_magnitude` | `rm_astroobs_ozone_extinction_magnitude` |
+| `ozone_extinction_magnitude_f32` | `rm_astroobs_ozone_extinction_magnitude_f32` |
+| `ozone_cross_section_interpolated` | `rm_astroobs_ozone_cross_section_interpolated` |
+| `ozone_cross_section_interpolated_f32` | `rm_astroobs_ozone_cross_section_interpolated_f32` |
+| `ozone_optical_depth_from_table` | `rm_astroobs_ozone_optical_depth_from_table` |
+| `ozone_optical_depth_from_table_f32` | `rm_astroobs_ozone_optical_depth_from_table_f32` |
 
 Argument binding can also raise Python `TypeError`, for example for a missing
 required argument. See [C error details](c-api.md) for status and detail layout.
@@ -256,3 +266,66 @@ exposure_time: 6.90733519652
 airmass_spherical_f32: 2.74778
 error: code 513 kind 1 invalid_input position 1 (radius_ratio)
 ```
+
+## Ozone
+
+### ozone_column_from_dobson
+
+`ozone_column_from_dobson(dobson)`
+
+**Inputs:** Dobson units, finite and nonnegative.
+
+**Result:** Molecules per square centimetre.
+
+**Errors:** `InvalidInputError` for inputs outside the domain; `NoValueError` for a result that is not finite. Table calls do not extrapolate.
+
+**Example:** `a.ozone_column_from_dobson(1.0)` gives `2.686780111798444e+16`. Add `_f32` to the function name for single precision.
+
+### ozone_optical_depth
+
+`ozone_optical_depth(cross_section, dobson)`
+
+**Inputs:** Cross section in cm² per molecule and column in Dobson units; finite and nonnegative.
+
+**Result:** Dimensionless optical depth.
+
+**Errors:** `InvalidInputError` for inputs outside the domain; `NoValueError` for a result that is not finite. Table calls do not extrapolate.
+
+**Example:** `a.ozone_optical_depth(3e-21, 300.0)` gives `0.024181021006185997`. Add `_f32` to the function name for single precision.
+
+### ozone_extinction_magnitude
+
+`ozone_extinction_magnitude(optical_depth, airmass)`
+
+**Inputs:** Dimensionless optical depth and airmass, finite and nonnegative.
+
+**Result:** Extinction in magnitudes.
+
+**Errors:** `InvalidInputError` for inputs outside the domain; `NoValueError` for a result that is not finite. Table calls do not extrapolate.
+
+**Example:** `a.ozone_extinction_magnitude(0.1, 2.0)` gives `0.21714724095162594`. Add `_f32` to the function name for single precision.
+
+### ozone_cross_section_interpolated
+
+`ozone_cross_section_interpolated(wavelengths, cross_sections, wavelength)`
+
+**Inputs:** Two arrays with at least two entries and equal lengths. Wavelengths are finite, positive and strictly increasing. Cross sections are finite and nonnegative in cm² per molecule. The query uses the same wavelength unit and lies inside the table.
+
+**Result:** Cross section in cm² per molecule.
+
+**Errors:** `InvalidInputError` for inputs outside the domain; `NoValueError` for a result that is not finite. Table calls do not extrapolate.
+
+**Example:** `a.ozone_cross_section_interpolated([500, 600], [2e-21, 4e-21], 550)` gives `2.9999999999999995e-21`. Add `_f32` to the function name for single precision.
+
+### ozone_optical_depth_from_table
+
+`ozone_optical_depth_from_table(wavelengths, cross_sections, wavelength, dobson)`
+
+**Inputs:** The same table and query as ozone_cross_section_interpolated, with a finite nonnegative column in Dobson units.
+
+**Result:** Dimensionless optical depth.
+
+**Errors:** `InvalidInputError` for inputs outside the domain; `NoValueError` for a result that is not finite. Table calls do not extrapolate.
+
+**Example:** `a.ozone_optical_depth_from_table([500, 600], [2e-21, 4e-21], 550, 300)` gives `0.024181021006185993`. Add `_f32` to the function name for single precision.
+

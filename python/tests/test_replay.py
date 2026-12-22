@@ -79,6 +79,11 @@ _LAYOUT = (
     ("dawes_limit", ()),
     ("seeing_fwhm_fried", ()),
     ("seeing_fwhm_power", ()),
+    ("ozone_column_from_dobson", ()),
+    ("ozone_optical_depth", ()),
+    ("ozone_extinction_magnitude", ()),
+    ("ozone_cross_section_interpolated", (0, 1)),
+    ("ozone_optical_depth_from_table", (0, 1)),
 )
 NAMES = tuple(name for name, _ in _LAYOUT)
 
@@ -159,6 +164,12 @@ def compare_row(row: Row) -> str | None:
     if row.name == "langley_fit":
         length = int(args[0])
         arguments = (args[1 : 1 + length], args[1 + length :])
+    elif row.name in {
+        "ozone_cross_section_interpolated",
+        "ozone_optical_depth_from_table",
+    }:
+        nx, ny = int(args[0]), int(args[1])
+        arguments = (args[2 : 2 + nx], args[2 + nx : 2 + nx + ny], *args[2 + nx + ny :])
     elif row.name == "magnitude_total":
         arguments = (args,)
     else:
@@ -235,3 +246,26 @@ def test_comparison_detects_changed_bits_status_and_field(lane: str) -> None:
     assert compare_row(success._replace(bits=(success.bits[0] ^ 1,))) is not None
     assert compare_row(error._replace(status=0)) is not None
     assert compare_row(error._replace(field=error.field + "_changed")) is not None
+
+
+def test_ozone_oracle_rows() -> None:
+    """Given ozone reference rows, when each lane runs, then bounds and errors agree."""
+    for lane, filename, eps in (("", "ozone.tsv", 2**-52), ("_f32", "ozone_f32.tsv", 2**-23)):
+        text = (ROOT / "tests/data" / filename).read_text(encoding="utf-8")
+        lines = [line for line in text.splitlines() if not line.startswith("#")][1:]
+        for line in lines:
+            name, *cells = line.split("\t")
+            values = [cell for cell in cells[:4] if cell != "-"]
+            args: list[float | list[float]]
+            if name in {"ozone_cross_section_interpolated", "ozone_optical_depth_from_table"}:
+                args = [[float(v) for v in cell.split(",")] for cell in values[:2]]
+                args.extend(float(v) for v in values[2:])
+            else:
+                args = [float(v) for v in values]
+            function = getattr(package, name + lane)
+            if cells[4] != "-":
+                with pytest.raises(package.AstroObsError):
+                    function(*args)
+            else:
+                got = function(*args)
+                assert abs(got - float(cells[5])) <= 16 * eps * float(cells[6]), line

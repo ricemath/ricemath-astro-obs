@@ -1491,6 +1491,133 @@
         "type": "number",
         "dimensionality": "scalar"
       }
+    },
+    {
+      "id": "OZONE_COLUMN_FROM_DOBSON",
+      "name": "OZONE_COLUMN_FROM_DOBSON",
+      "description": "Ozone: Molecules per square centimetre.",
+      "parameters": [
+        {
+          "name": "dobson",
+          "description": "Ozone column in Dobson units, finite and nonnegative.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "scalar"
+      }
+    },
+    {
+      "id": "OZONE_OPTICAL_DEPTH",
+      "name": "OZONE_OPTICAL_DEPTH",
+      "description": "Ozone: Dimensionless optical depth.",
+      "parameters": [
+        {
+          "name": "cross_section",
+          "description": "Cross section in cm squared per molecule, finite and nonnegative.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "dobson",
+          "description": "Ozone column in Dobson units, finite and nonnegative.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "scalar"
+      }
+    },
+    {
+      "id": "OZONE_EXTINCTION_MAGNITUDE",
+      "name": "OZONE_EXTINCTION_MAGNITUDE",
+      "description": "Ozone: Extinction in magnitudes.",
+      "parameters": [
+        {
+          "name": "optical_depth",
+          "description": "Dimensionless optical depth, finite and nonnegative.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "airmass",
+          "description": "Dimensionless airmass, finite and nonnegative.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "scalar"
+      }
+    },
+    {
+      "id": "OZONE_CROSS_SECTION_INTERPOLATED",
+      "name": "OZONE_CROSS_SECTION_INTERPOLATED",
+      "description": "Ozone: Cross section in cm squared per molecule.",
+      "parameters": [
+        {
+          "name": "wavelengths",
+          "description": "Wavelength range, at least two finite positive values, strictly increasing row by row.",
+          "type": "number",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "cross_sections",
+          "description": "Cross section range in cm squared per molecule, finite and nonnegative, same count as wavelengths.",
+          "type": "number",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "wavelength",
+          "description": "Query wavelength in the table unit, finite and inside the table.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "scalar"
+      }
+    },
+    {
+      "id": "OZONE_OPTICAL_DEPTH_FROM_TABLE",
+      "name": "OZONE_OPTICAL_DEPTH_FROM_TABLE",
+      "description": "Ozone: Dimensionless optical depth.",
+      "parameters": [
+        {
+          "name": "wavelengths",
+          "description": "Wavelength range, at least two finite positive values, strictly increasing row by row.",
+          "type": "number",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "cross_sections",
+          "description": "Cross section range in cm squared per molecule, finite and nonnegative, same count as wavelengths.",
+          "type": "number",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "wavelength",
+          "description": "Query wavelength in the table unit, finite and inside the table.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "dobson",
+          "description": "Ozone column in Dobson units, finite and nonnegative.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "scalar"
+      }
     }
   ]
 }

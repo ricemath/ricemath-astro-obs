@@ -73,6 +73,88 @@ is a ValueError: True
 
 ## Functions
 
+### `ozone_column_from_dobson`
+
+- **Method:** Multiplies the Dobson column by the reference number of molecules per square centimetre. The single-precision name is `ozone_column_from_dobson_f32`.
+
+- **In plain words:** Changes Dobson units to molecules per square centimetre.
+
+- **Call:** `ozone_column_from_dobson(dobson)`
+
+- **Inputs:** Dobson units, finite and nonnegative.
+
+- **Result:** Molecules per square centimetre.
+
+- **Errors:** `InvalidInputError` for inputs outside the domain; `NoValueError` for a result that is not finite. Table calls do not extrapolate.
+
+- **Example:** `a.ozone_column_from_dobson(1.0)` gives `2.686780111798444e+16`. Use the single-precision form of this function for single precision.
+
+### `ozone_optical_depth`
+
+- **Method:** Multiplies the cross section by the molecular column. The single-precision name is `ozone_optical_depth_f32`.
+
+- **In plain words:** Gives ozone optical depth from your cross section and column.
+
+- **Call:** `ozone_optical_depth(cross_section, dobson)`
+
+- **Inputs:** Cross section in cm² per molecule and column in Dobson units; finite and nonnegative.
+
+- **Result:** Dimensionless optical depth.
+
+- **Errors:** `InvalidInputError` for inputs outside the domain; `NoValueError` for a result that is not finite. Table calls do not extrapolate.
+
+- **Example:** `a.ozone_optical_depth(3e-21, 300.0)` gives `0.024181021006185997`. Use the single-precision form of this function for single precision.
+
+### `ozone_extinction_magnitude`
+
+- **Method:** Multiplies optical depth and airmass by 2.5 times log10(e). The single-precision name is `ozone_extinction_magnitude_f32`.
+
+- **In plain words:** Gives ozone extinction in magnitudes at an airmass.
+
+- **Call:** `ozone_extinction_magnitude(optical_depth, airmass)`
+
+- **Inputs:** Dimensionless optical depth and airmass, finite and nonnegative.
+
+- **Result:** Extinction in magnitudes.
+
+- **Errors:** `InvalidInputError` for inputs outside the domain; `NoValueError` for a result that is not finite. Table calls do not extrapolate.
+
+- **Example:** `a.ozone_extinction_magnitude(0.1, 2.0)` gives `0.21714724095162594`. Use the single-precision form of this function for single precision.
+
+### `ozone_cross_section_interpolated`
+
+- **Method:** Uses linear interpolation between adjacent table entries. The single-precision name is `ozone_cross_section_interpolated_f32`.
+
+- **In plain words:** Gives a cross section at a wavelength inside your table.
+
+- **Call:** `ozone_cross_section_interpolated(wavelengths, cross_sections, wavelength)`
+
+- **Inputs:** Two arrays with at least two entries and equal lengths. Wavelengths are finite, positive and strictly increasing. Cross sections are finite and nonnegative in cm² per molecule. The query uses the same wavelength unit and lies inside the table.
+
+- **Result:** Cross section in cm² per molecule.
+
+- **Errors:** `InvalidInputError` for inputs outside the domain; `NoValueError` for a result that is not finite. Table calls do not extrapolate.
+
+- **Example:** `a.ozone_cross_section_interpolated([500, 600], [2e-21, 4e-21], 550)` gives `2.9999999999999995e-21`. Use the single-precision form of this function for single precision.
+
+### `ozone_optical_depth_from_table`
+
+- **Method:** Interpolates the cross section, then multiplies it by the molecular column. The single-precision name is `ozone_optical_depth_from_table_f32`.
+
+- **In plain words:** Gives ozone optical depth at a wavelength inside your table.
+
+- **Call:** `ozone_optical_depth_from_table(wavelengths, cross_sections, wavelength, dobson)`
+
+- **Inputs:** The same table and query as ozone_cross_section_interpolated, with a finite nonnegative column in Dobson units.
+
+- **Result:** Dimensionless optical depth.
+
+- **Errors:** `InvalidInputError` for inputs outside the domain; `NoValueError` for a result that is not finite. Table calls do not extrapolate.
+
+- **Example:** `a.ozone_optical_depth_from_table([500, 600], [2e-21, 4e-21], 550, 300)` gives `0.024181021006185993`. Use the single-precision form of this function for single precision.
+
+
+
 All angles are in radians. Each function has a plain name that calculates in f64, and an `_f32` name that calculates in f32. Each section below names its `_f32` form.
 
 **Words to know**

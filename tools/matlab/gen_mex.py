@@ -13,6 +13,7 @@ HEADER = ROOT / "capi" / "include" / "ricemath_astroobs.h"
 OUT_DIR = ROOT / "matlab" / "generated"
 PREFIX = "rm_astroobs_"
 COPYRIGHT = "Copyright (c) 2026 Kevin J. Rice"
+TABLES = ("ozone_cross_section_interpolated", "ozone_optical_depth_from_table")
 
 
 def parse_header(text: str) -> tuple[list[tuple[str, list[str], str]], list[str]]:
@@ -26,6 +27,11 @@ def parse_header(text: str) -> tuple[list[tuple[str, list[str], str]], list[str]
             bound.append((name, [p.split()[1] for p in params[:-2]], note))
         elif name in ("langley_fit", "magnitude_total"):
             bound.append((name, [p.split("*")[1] for p in params[:-2:2]], note))
+        elif name in TABLES:
+            args = ["wavelengths", "cross_sections", "wavelength"]
+            if name == "ozone_optical_depth_from_table":
+                args.append("dobson")
+            bound.append((name, args, note))
         else:
             skipped.append(name)
     return bound, skipped
@@ -47,8 +53,9 @@ typedef struct rm_mex_entry {{
 #define RM_MEX_MAX_ARGS {max(len(b[1]) for b in bound)}""".split("\n")
     for name, args, _note in bound:
         for lane, ctype in (("f64", "double"), ("f32", "float")):
-            slices = name in ("langley_fit", "magnitude_total")
-            call = ", ".join(f"a[{i}], n[{i}]" if slices else f"a[{i}][0]"
+            slices = name in ("langley_fit", "magnitude_total", *TABLES)
+            call = ", ".join(f"a[{i}], n[{i}]" if slices and (name not in TABLES or i < 2)
+                             else f"a[{i}][0]"
                              for i in range(len(args)))
             suffix = "_f32" if lane == "f32" else ""
             body = "" if slices else "(void)n; "
@@ -65,7 +72,7 @@ typedef struct rm_mex_entry {{
                          f"{{ {body} }}")
     lines.append("static const rm_mex_entry rm_mex_table[] = {")
     for name, args, _note in bound:
-        slices = int(name in ("langley_fit", "magnitude_total"))
+        slices = 2 if name in TABLES else int(name in ("langley_fit", "magnitude_total"))
         line = int(name == "langley_fit")
         lines.append(f'    {{"{name}", {len(args)}, {slices}, {line}, '
                      f'call_{name}_f64, call_{name}_f32}},')
@@ -80,6 +87,8 @@ def wrapper_text(name: str, args: list[str], note: str) -> str:
     inputs = "real double/single arrays; scalars broadcast, keeping shape" if args else "none"
     if name in ("langley_fit", "magnitude_total"):
         inputs = "real full double/single row or column vectors; no scalar broadcast"
+    if name in TABLES:
+        inputs = "two real row or column vectors, then real scalar query and optional column"
     if name == "langley_fit":
         note = "scalar struct with slope (mag/airmass) and intercept (mag)"
     return (f"function varargout = {name}({arglist})\n"
