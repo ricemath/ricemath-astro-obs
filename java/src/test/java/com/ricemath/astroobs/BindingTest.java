@@ -90,13 +90,29 @@ public final class BindingTest {
         String header = Files.readString(Path.of("capi/include/ricemath_astroobs.h"));
         var matcher = Pattern.compile("rm_astroobs_(\\w+)\\(([^;]*)\\);").matcher(header);
         int count = 0;
+        String page = Files.readString(Path.of("java/README.md"));
         while (matcher.find()) {
             String name = matcher.group(1);
             if (Set.of("version", "error_kind", "error_kind_name").contains(name)) {
                 AstroObs.class.getMethod(camel(name), name.equals("version") ? new Class<?>[0] : new Class<?>[]{int.class});
             } else {
                 boolean single = name.endsWith("_f32");
-                method(single ? name.substring(0, name.length() - 4) : name, single);
+                String base = single ? name.substring(0, name.length() - 4) : name;
+                Method bound = method(base, single);
+                String[] params = matcher.group(2).split(", ");
+                var types = new ArrayList<Class<?>>();
+                for (String param : Arrays.copyOf(params, params.length - 2)) {
+                    if (param.startsWith("size_t ")) continue;
+                    types.add(param.contains("*") ? (single ? float[].class : double[].class)
+                        : (single ? float.class : double.class));
+                }
+                check(Arrays.equals(bound.getParameterTypes(), types.toArray(Class<?>[]::new)),
+                    "signature mismatch: " + name);
+                Class<?> result = base.equals("langley_fit")
+                    ? (single ? AstroObs.LineFitF32.class : AstroObs.LineFit.class)
+                    : (single ? float.class : double.class);
+                check(bound.getReturnType() == result, "result mismatch: " + name);
+                check(page.contains("### " + camel(base) + "\n"), "undocumented: " + name);
             }
             count++;
         }
@@ -207,19 +223,84 @@ public final class BindingTest {
     private static void threads() throws Exception {
         try (var pool = Executors.newFixedThreadPool(4)) {
             var tasks = new ArrayList<java.util.concurrent.Callable<Boolean>>();
-            for (int t = 0; t < 4; t++) tasks.add(() -> {
+            var barrier = new java.util.concurrent.CyclicBarrier(4);
+            for (int t = 0; t < 4; t++) {
+                double zenith = (t + 1) * 0.2;
+                long expected = Double.doubleToLongBits(AstroObs.airmassSpherical(zenith, 758.0));
+                tasks.add(() -> {
+                barrier.await(5, java.util.concurrent.TimeUnit.SECONDS);
                 for (int i = 0; i < 100; i++) {
-                    check(AstroObs.airmassSpherical(0.5, 758.0)
-                        == AstroObs.airmassSpherical(0.5, 758.0), "thread result");
+                    check(Double.doubleToLongBits(AstroObs.airmassSpherical(zenith, 758.0))
+                        == expected, "thread result");
                     check(AstroObs.magnitudeTotal(new float[]{1, 2})
                         == AstroObs.magnitudeSum(1f, 2f), "thread slice result");
                     errors();
                 }
                 return true;
-            });
+                });
+            }
             for (var future : pool.invokeAll(tasks)) check(future.get(), "thread failed");
         }
         System.out.println("threads: four concurrent callers passed");
+    }
+
+    // Given loader locations, when fresh JVMs start, then precedence, fallbacks and errors work.
+    private static void loaders() throws Exception {
+        Path nativeFile = Path.of(System.getProperty("ricemath.astro-obs.lib")).toAbsolutePath();
+        String filename = System.mapLibraryName("ricemath_astro_obs_capi");
+        Path empty = Files.createTempDirectory(Path.of("target/java"), "empty-");
+        Path classes = Path.of("target/java/classes").toAbsolutePath();
+        Path bad = empty.resolve("missing-library");
+        loaderProcess(classes, nativeFile, bad, empty, true);
+        loaderProcess(classes, bad, nativeFile, empty, true);
+        loaderProcess(classes, null, nativeFile, empty, true);
+        loaderProcess(classes, null, null, nativeFile.getParent(), true);
+        loaderProcess(classes, bad, bad, empty, false);
+        for (boolean platformResource : new boolean[]{false, true}) {
+            Path jar = empty.resolve(platformResource ? "platform.jar" : "root.jar");
+            try (var output = new java.util.jar.JarOutputStream(Files.newOutputStream(jar));
+                 var files = Files.walk(classes)) {
+                for (Path file : files.filter(Files::isRegularFile).toList()) {
+                    output.putNextEntry(new java.util.jar.JarEntry(classes.relativize(file)
+                        .toString().replace(java.io.File.separatorChar, '/')));
+                    Files.copy(file, output);
+                    output.closeEntry();
+                }
+                String platform = System.getProperty("os.name").toLowerCase(java.util.Locale.ROOT)
+                    .replaceAll("[^a-z0-9]", "") + "-" + System.getProperty("os.arch");
+                output.putNextEntry(new java.util.jar.JarEntry(
+                    platformResource ? "native/" + platform + "/" + filename : filename));
+                Files.copy(nativeFile, output);
+                output.closeEntry();
+            }
+            loaderProcess(jar.toAbsolutePath(), null, null, empty, true);
+        }
+        System.out.println("loader: property, environment, system path, jar and failure passed");
+    }
+
+    private static void loaderProcess(Path classpath, Path property, Path environment,
+                                      Path systemPath, boolean success) throws Exception {
+        var command = new ArrayList<String>();
+        command.add(Path.of(System.getProperty("java.home"), "bin", "java").toString());
+        command.add("--enable-native-access=ALL-UNNAMED");
+        command.add("-Djava.library.path=" + systemPath);
+        if (property != null) command.add("-Dricemath.astro-obs.lib=" + property);
+        command.addAll(List.of("-cp", classpath.toString(), LoaderProbe.class.getName()));
+        var builder = new ProcessBuilder(command).redirectErrorStream(true);
+        builder.environment().remove("RICEMATH_ASTRO_OBS_LIB");
+        builder.environment().remove("LD_LIBRARY_PATH");
+        builder.environment().remove("JAVA_TOOL_OPTIONS");
+        builder.environment().remove("JDK_JAVA_OPTIONS");
+        if (environment != null) builder.environment().put("RICEMATH_ASTRO_OBS_LIB", environment.toString());
+        Process process = builder.start();
+        boolean finished = process.waitFor(10, java.util.concurrent.TimeUnit.SECONDS);
+        if (!finished) process.destroyForcibly();
+        check(finished, "loader child timed out");
+        String output = new String(process.getInputStream().readAllBytes(), java.nio.charset.StandardCharsets.UTF_8);
+        check(process.exitValue() == (success ? 0 : 7), "loader process: " + output);
+        check(success ? output.contains("LOADED " + AstroObs.version())
+            : output.contains("ricemath.astro-obs.lib") && output.contains(System.mapLibraryName("ricemath_astro_obs_capi")),
+            "loader message: " + output);
     }
 
     /** Run the acceptance tests.
@@ -232,6 +313,7 @@ public final class BindingTest {
         nativeReplay(Path.of(args[0]));
         errors();
         threads();
+        loaders();
         System.out.println("Java binding: PASS");
     }
 }
