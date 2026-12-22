@@ -43,6 +43,7 @@ class Gen:
     """Rows of one float type."""
 
     def __init__(self, dtype: type) -> None:
+        """Take the numpy type of the rows."""
         self.dtype = dtype
         self.info = np.finfo(dtype)
         self.rows: list[list[str]] = []
@@ -51,17 +52,10 @@ class Gen:
         """Round a Python float to the type and back."""
         return float(self.dtype(v))
 
-    def add(
-        self,
-        fn: str,
-        args: list[str],
-        error: str,
-        o: mp.mpf | None,
-        scale: mp.mpf | None,
-        x: float | None,
-    ) -> None:
-        """Append one row; an error row has no values."""
+    def add(self, fn: str, args: list[str], error: str, *res: mp.mpf | float | None) -> None:
+        """Append one row; res is (o, scale, x); an error row has no values."""
         args = [*args, *["-"] * (4 - len(args))]
+        o, scale, x = res
         if error != "-" or o is None or scale is None:
             vals = ["-", "-", "-"]
         else:
@@ -80,8 +74,8 @@ class Gen:
     def column(self) -> None:
         """Rows of ozone_column_from_dobson."""
         fn = "ozone_column_from_dobson"
-        for d in [0.0, 1.0, 300.0, 1e-3, 250.5, 1e3, 1e30]:
-            d = self.r(d)
+        for raw in [0.0, 1.0, 300.0, 1e-3, 250.5, 1e3, 1e30]:
+            d = self.r(raw)
             o = mp.mpf(d) * du_cm2()
             x = float(np.float64(d) * np.float64(1e-6 * 1e-3 * 101325 / (1.380649e-23 * 273.15)))
             self.finish(o, [repr(d)], fn, abs(o), x)
