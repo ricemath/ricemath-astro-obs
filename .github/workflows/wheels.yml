@@ -110,8 +110,9 @@ jobs:
           name: wheels-${{ matrix.name }}
           path: wheelhouse/*.whl
 
+  # Runs only for a py-v* tag. It needs every build job, so no wheel is published unless all of them
+  # built and passed the replay test. PyPI trusted publishing: the id-token is the only credential.
   publish:
-    name: publish to PyPI
     needs: wheels
     if: startsWith(github.ref, 'refs/tags/py-v')
     runs-on: ubuntu-24.04
@@ -128,26 +129,28 @@ jobs:
           pattern: wheels-*
           merge-multiple: true
           path: dist
-      - name: Check the version against the tag
+      - name: check the version against the tag
         shell: bash
         run: |
-          version=$(python3 -c 'import tomllib; print(tomllib.load(open("python/pyproject.toml", "rb"))["project"]["version"])')
-          tag="${GITHUB_REF_NAME#py-v}"
-          if [ "$version" != "$tag" ]; then
-            echo "ERROR: python/pyproject.toml version $version does not match tag py-v$tag" >&2
+          expected="${GITHUB_REF_NAME#py-v}"
+          version=$(sed -n 's/^version = "\(.*\)"$/\1/p' python/pyproject.toml | head -n 1)
+          if [ "$version" != "$expected" ]; then
+            echo "python/pyproject.toml version $version does not match tag $GITHUB_REF_NAME" >&2
             exit 1
           fi
-      - name: Check the file names
+      - name: check the file names
         shell: bash
         run: |
-          count=0
-          for f in dist/*; do
-            case "$(basename "$f")" in
-              pyrmathastroobs-*) count=$((count + 1)) ;;
-              *) echo "ERROR: unexpected file in dist: $f" >&2; exit 1 ;;
+          if [ -z "$(ls -A dist)" ]; then
+            echo "no files to publish in dist" >&2
+            exit 1
+          fi
+          for file in dist/*; do
+            case "$(basename "$file")" in
+              pyrmathastroobs-*) ;;
+              *) echo "unexpected file to publish: $file" >&2; exit 1 ;;
             esac
           done
-          [ "$count" -gt 0 ] || { echo "ERROR: no wheels in dist" >&2; exit 1; }
       - uses: pypa/gh-action-pypi-publish@7245906fb61fa33a13554f9d5fb856fe61758086 # v1.14.3
         with:
           packages-dir: dist

@@ -95,9 +95,9 @@ def test_wheel_holds_the_pyo3_module_and_the_ctypes_layer() -> None:
 def test_wheels_workflow_builds_with_maturin_and_publishes_on_py_tag() -> None:
     """Scenario: wheels workflow builds with maturin and publishes on a py-v tag."""
     text = (ROOT / ".github/workflows/wheels.yml").read_text(encoding="utf-8")
-    # The build job calls the shared wheel workflow (maturin, every platform) at a full commit id.
-    shared = r"ricemath/ricemath-beams/\.github/workflows/platform-wheels\.yml"
-    assert re.search(rf"uses: {shared}@[0-9a-f]{{40}} ", text)
+    # The workflow holds its own build job (maturin, every platform); it calls no workflow of another repository.
+    assert "maturin build" in text
+    assert not re.search(r"uses: [\w.-]+/[\w.-]+/\.github/workflows/", text)
     assert "cibuildwheel" not in text
     assert "secrets" not in text
     uses = re.findall(r"uses: (\S+)", text)
