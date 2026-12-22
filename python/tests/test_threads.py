@@ -16,6 +16,9 @@ def outcome(row: Row) -> tuple[object, ...]:
     if row.name == "langley_fit":
         length = int(args[0])
         arguments = (args[1 : 1 + length], args[1 + length :])
+    elif row.name in {"ozone_cross_section_interpolated", "ozone_optical_depth_from_table"}:
+        nx, ny = int(args[0]), int(args[1])
+        arguments = (args[2 : 2 + nx], args[2 + nx : 2 + nx + ny], *args[2 + nx + ny :])
     elif row.name == "magnitude_total":
         arguments = (args,)
     else:

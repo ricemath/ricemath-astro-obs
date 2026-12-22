@@ -201,6 +201,16 @@ Every `AstroObsError` copies the detail of its own call and has these fields:
 | position | int or None | Zero-based C argument position encoded in status, when present. |
 | expected, found, index | int or None | Numeric details, present only when the corresponding C `set` bit is set. |
 | expected_value, found_value | float or None | Floating details, present only when their C `set` bits are set. |
+| `ozone_column_from_dobson` | `rm_astroobs_ozone_column_from_dobson` |
+| `ozone_column_from_dobson_f32` | `rm_astroobs_ozone_column_from_dobson_f32` |
+| `ozone_optical_depth` | `rm_astroobs_ozone_optical_depth` |
+| `ozone_optical_depth_f32` | `rm_astroobs_ozone_optical_depth_f32` |
+| `ozone_extinction_magnitude` | `rm_astroobs_ozone_extinction_magnitude` |
+| `ozone_extinction_magnitude_f32` | `rm_astroobs_ozone_extinction_magnitude_f32` |
+| `ozone_cross_section_interpolated` | `rm_astroobs_ozone_cross_section_interpolated` |
+| `ozone_cross_section_interpolated_f32` | `rm_astroobs_ozone_cross_section_interpolated_f32` |
+| `ozone_optical_depth_from_table` | `rm_astroobs_ozone_optical_depth_from_table` |
+| `ozone_optical_depth_from_table_f32` | `rm_astroobs_ozone_optical_depth_from_table_f32` |
 
 Argument binding can also raise Python `TypeError`, for example for a missing
 required argument. See [C error details](c-api.md) for status and detail layout.
