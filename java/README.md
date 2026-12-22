@@ -8,29 +8,46 @@ It needs Java 22 or later and has no third-party Java dependency.
 
 ## Install
 
-Use a JDK 22 or later. Obtain the C library for your operating system and processor,
-or build it from this repository with `cargo build --release -p ricemath-astro-obs-capi`.
-Compile the Java sources and put the resulting classes on your class path:
+Use a JDK 22 or later. The jar holds the C library for each platform, so you install no C library.
 
-```sh
-mkdir -p classes
-javac --release 22 -d classes java/src/main/java/com/ricemath/astroobs/*.java
-jar --create --file ricemath-astro-obs.jar -C classes .
+Maven:
+
+```xml
+<dependency>
+  <groupId>com.ricemath</groupId>
+  <artifactId>ricemath-astro-obs</artifactId>
+  <version>0.1.2</version>
+</dependency>
 ```
+
+Gradle (Kotlin or Groovy, `implementation`):
+
+```text
+implementation("com.ricemath:ricemath-astro-obs:0.1.2")
+```
+
+Start the JVM with `--enable-native-access=ALL-UNNAMED`.
+
+Platforms in the jar: Linux x86_64, Linux aarch64, macOS x86_64 (Intel), macOS aarch64 (Apple silicon)
+and Windows x86_64. Each library is at `native/<os>-<arch>/<file>` in the jar, with os `linux`, `macos`
+or `windows` and arch `x86_64` or `aarch64`.
+
+To build the jar from this repository, build the C library with
+`cargo build --release -p ricemath-astro-obs-capi`, copy it to `native/<os>-<arch>/` and run
+`jar --create --file ricemath-astro-obs.jar -C classes .` over your compiled classes.
 
 The loader tries these locations in order:
 
 1. The file set by `-Dricemath.astro-obs.lib=/absolute/path/to/library`.
 2. The file set by `RICEMATH_ASTRO_OBS_LIB`.
-3. A library in the jar at `/native/<platform>/<filename>`, then `/<filename>`.
+3. The library in the jar at `/native/<os>-<arch>/<file>`. The loader writes it to a private temporary
+   folder of the process, loads it, and removes it when the JVM ends.
 4. `java.library.path`, then the operating system library path.
 
-The platform is the lowercase operating system name with punctuation and spaces removed,
-a hyphen, and `os.arch`; for example, `linux-amd64`.
 The filename is `libricemath_astro_obs_capi.so` on Linux,
 `libricemath_astro_obs_capi.dylib` on macOS, or `ricemath_astro_obs_capi.dll` on Windows.
-A jar does not need to contain a native library when you supply one separately.
-An unavailable library raises `UnsatisfiedLinkError` with the property and filename.
+A platform that the jar does not hold gives an `UnsatisfiedLinkError` that names the platform
+and the property `ricemath.astro-obs.lib`; the property `ricemath.astro-obs.platform` sets the platform name.
 
 ## Example
 
