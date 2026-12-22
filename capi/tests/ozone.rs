@@ -10,6 +10,20 @@ mod tests {
         s.split(',').map(|v| v.parse().ok().unwrap()).collect()
     }
 
+    fn detail() -> RmAstroobsErrorDetail {
+        RmAstroobsErrorDetail {
+            code: 0,
+            set: 0,
+            expected: 0,
+            found: 0,
+            index: 0,
+            expected_value: 0.0,
+            found_value: 0.0,
+            field: [0; 32],
+            reason: [0; 128],
+        }
+    }
+
     macro_rules! replay {
         ($name:ident, $ty:ty, $file:literal, $suffix:ident) => {
             // Given the reference rows, when each runs through C, then C equals Rust bits or errs like Rust.
@@ -24,30 +38,21 @@ mod tests {
                     let a: Vec<&str> = r[1..5].iter().copied().filter(|s| *s != "-").collect();
                     let one = |i: usize| -> $ty { a[i].parse().ok().unwrap() };
                     let mut out: $ty = 0.0;
-                    let mut d = RmAstroobsErrorDetail {
-                        code: 0,
-                        set: 0,
-                        expected: 0,
-                        found: 0,
-                        index: 0,
-                        expected_value: 0.0,
-                        found_value: 0.0,
-                        field: [0; 32],
-                        reason: [0; 128],
-                    };
+                    let mut d = detail();
                     let (po, pd) = (&raw mut out, &raw mut d);
-                    // SAFETY (all calls below): `out` and `d` are live caller-owned values and the
-                    // arrays outlive the call.
                     let (want, code) = match r[0] {
                         "ozone_column_from_dobson" => {
+                            // SAFETY: the output and detail pointers refer to live caller-owned values.
                             (o::ozone_column_from_dobson(one(0)), unsafe {
                                 $suffix::column(one(0), po, pd)
                             })
                         }
+                        // SAFETY: the output and detail pointers refer to live caller-owned values.
                         "ozone_optical_depth" => (o::ozone_optical_depth(one(0), one(1)), unsafe {
                             $suffix::depth(one(0), one(1), po, pd)
                         }),
                         "ozone_extinction_magnitude" => {
+                            // SAFETY: the output and detail pointers refer to live caller-owned values.
                             (o::ozone_extinction_magnitude(one(0), one(1)), unsafe {
                                 $suffix::mag(one(0), one(1), po, pd)
                             })
@@ -57,6 +62,7 @@ mod tests {
                             if f == "ozone_cross_section_interpolated" {
                                 (
                                     o::ozone_cross_section_interpolated(&w, &x, one(2)),
+                                    // SAFETY: both slices and the caller-owned outputs outlive the call.
                                     unsafe {
                                         $suffix::interp(
                                             w.as_ptr(),
@@ -72,6 +78,7 @@ mod tests {
                             } else {
                                 (
                                     o::ozone_optical_depth_from_table(&w, &x, one(2), one(3)),
+                                    // SAFETY: both slices and the caller-owned outputs outlive the call.
                                     unsafe {
                                         $suffix::table(
                                             w.as_ptr(),
