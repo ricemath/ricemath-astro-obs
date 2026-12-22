@@ -8,8 +8,8 @@
 use core::ffi::c_char;
 
 use ricemath_astro_obs::{
-    Error, LineFit, airmass, chapman, extinction, fluxdensity, horizon, magnitude, ozone, platescale,
-    refraction, seeing, snr,
+    Error, LineFit, airmass, chapman, extinction, fluxdensity, horizon, magnitude, ozone,
+    platescale, refraction, seeing, snr,
 };
 
 #[cfg(all(not(feature = "std"), target_os = "none"))]

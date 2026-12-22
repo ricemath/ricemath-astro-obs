@@ -39,9 +39,11 @@ mod tests {
                     // SAFETY (all calls below): `out` and `d` are live caller-owned values and the
                     // arrays outlive the call.
                     let (want, code) = match r[0] {
-                        "ozone_column_from_dobson" => (o::ozone_column_from_dobson(one(0)), unsafe {
-                            $suffix::column(one(0), po, pd)
-                        }),
+                        "ozone_column_from_dobson" => {
+                            (o::ozone_column_from_dobson(one(0)), unsafe {
+                                $suffix::column(one(0), po, pd)
+                            })
+                        }
                         "ozone_optical_depth" => (o::ozone_optical_depth(one(0), one(1)), unsafe {
                             $suffix::depth(one(0), one(1), po, pd)
                         }),
@@ -53,30 +55,36 @@ mod tests {
                         f => {
                             let (w, x) = (list::<$ty>(a[0]), list::<$ty>(a[1]));
                             if f == "ozone_cross_section_interpolated" {
-                                (o::ozone_cross_section_interpolated(&w, &x, one(2)), unsafe {
-                                    $suffix::interp(
-                                        w.as_ptr(),
-                                        w.len(),
-                                        x.as_ptr(),
-                                        x.len(),
-                                        one(2),
-                                        po,
-                                        pd,
-                                    )
-                                })
+                                (
+                                    o::ozone_cross_section_interpolated(&w, &x, one(2)),
+                                    unsafe {
+                                        $suffix::interp(
+                                            w.as_ptr(),
+                                            w.len(),
+                                            x.as_ptr(),
+                                            x.len(),
+                                            one(2),
+                                            po,
+                                            pd,
+                                        )
+                                    },
+                                )
                             } else {
-                                (o::ozone_optical_depth_from_table(&w, &x, one(2), one(3)), unsafe {
-                                    $suffix::table(
-                                        w.as_ptr(),
-                                        w.len(),
-                                        x.as_ptr(),
-                                        x.len(),
-                                        one(2),
-                                        one(3),
-                                        po,
-                                        pd,
-                                    )
-                                })
+                                (
+                                    o::ozone_optical_depth_from_table(&w, &x, one(2), one(3)),
+                                    unsafe {
+                                        $suffix::table(
+                                            w.as_ptr(),
+                                            w.len(),
+                                            x.as_ptr(),
+                                            x.len(),
+                                            one(2),
+                                            one(3),
+                                            po,
+                                            pd,
+                                        )
+                                    },
+                                )
                             }
                         }
                     };
@@ -102,7 +110,8 @@ mod tests {
         pub(super) use ricemath_astro_obs_capi::{
             rm_astroobs_ozone_column_from_dobson as column,
             rm_astroobs_ozone_cross_section_interpolated as interp,
-            rm_astroobs_ozone_extinction_magnitude as mag, rm_astroobs_ozone_optical_depth as depth,
+            rm_astroobs_ozone_extinction_magnitude as mag,
+            rm_astroobs_ozone_optical_depth as depth,
             rm_astroobs_ozone_optical_depth_from_table as table,
         };
     }
@@ -116,7 +125,12 @@ mod tests {
         };
     }
     replay!(c_matches_rust_f64, f64, "../../tests/data/ozone.tsv", f64s);
-    replay!(c_matches_rust_f32, f32, "../../tests/data/ozone_f32.tsv", f32s);
+    replay!(
+        c_matches_rust_f32,
+        f32,
+        "../../tests/data/ozone_f32.tsv",
+        f32s
+    );
 
     // Given a null table pointer, when called, then the code is a null-pointer error and no output.
     #[test]
