@@ -1227,4 +1227,108 @@ public final class AstroObs {
      * @return error kind text
      */
     public static String errorKindName(int code) { return Native.string("error_kind_name", code); }
+
+    /** Ozone column from Dobson units. See the user page for units and input ranges.
+     * @param dobson dobson input
+     * @return the calculated value
+     * @throws AstroObsException if the C library rejects the input or has no result
+     */
+    public static double ozoneColumnFromDobson(double dobson) {
+        return (double) Native.call("ozone_column_from_dobson", false, false, dobson);
+    }
+
+    /** Ozone column from Dobson units. See the user page for units and input ranges.
+     * @param dobson dobson input
+     * @return the calculated value
+     * @throws AstroObsException if the C library rejects the input or has no result
+     */
+    public static float ozoneColumnFromDobson(float dobson) {
+        return (float) Native.call("ozone_column_from_dobson_f32", true, false, dobson);
+    }
+
+    /** Ozone optical depth. See the user page for units and input ranges.
+     * @param crossSection crossSection input
+     * @param dobson dobson input
+     * @return the calculated value
+     * @throws AstroObsException if the C library rejects the input or has no result
+     */
+    public static double ozoneOpticalDepth(double crossSection, double dobson) {
+        return (double) Native.call("ozone_optical_depth", false, false, crossSection, dobson);
+    }
+
+    /** Ozone optical depth. See the user page for units and input ranges.
+     * @param crossSection crossSection input
+     * @param dobson dobson input
+     * @return the calculated value
+     * @throws AstroObsException if the C library rejects the input or has no result
+     */
+    public static float ozoneOpticalDepth(float crossSection, float dobson) {
+        return (float) Native.call("ozone_optical_depth_f32", true, false, crossSection, dobson);
+    }
+
+    /** Cross section from a table. See the user page for units and input ranges.
+     * @param wavelengths wavelengths input
+     * @param crossSections crossSections input
+     * @param wavelength wavelength input
+     * @return the calculated value
+     * @throws AstroObsException if the C library rejects the input or has no result
+     */
+    public static double ozoneCrossSectionInterpolated(double[] wavelengths, double[] crossSections, double wavelength) {
+        return (double) Native.call("ozone_cross_section_interpolated", false, false, wavelengths, crossSections, wavelength);
+    }
+
+    /** Cross section from a table. See the user page for units and input ranges.
+     * @param wavelengths wavelengths input
+     * @param crossSections crossSections input
+     * @param wavelength wavelength input
+     * @return the calculated value
+     * @throws AstroObsException if the C library rejects the input or has no result
+     */
+    public static float ozoneCrossSectionInterpolated(float[] wavelengths, float[] crossSections, float wavelength) {
+        return (float) Native.call("ozone_cross_section_interpolated_f32", true, false, wavelengths, crossSections, wavelength);
+    }
+
+    /** Ozone optical depth from a table. See the user page for units and input ranges.
+     * @param wavelengths wavelengths input
+     * @param crossSections crossSections input
+     * @param wavelength wavelength input
+     * @param dobson dobson input
+     * @return the calculated value
+     * @throws AstroObsException if the C library rejects the input or has no result
+     */
+    public static double ozoneOpticalDepthFromTable(double[] wavelengths, double[] crossSections, double wavelength, double dobson) {
+        return (double) Native.call("ozone_optical_depth_from_table", false, false, wavelengths, crossSections, wavelength, dobson);
+    }
+
+    /** Ozone optical depth from a table. See the user page for units and input ranges.
+     * @param wavelengths wavelengths input
+     * @param crossSections crossSections input
+     * @param wavelength wavelength input
+     * @param dobson dobson input
+     * @return the calculated value
+     * @throws AstroObsException if the C library rejects the input or has no result
+     */
+    public static float ozoneOpticalDepthFromTable(float[] wavelengths, float[] crossSections, float wavelength, float dobson) {
+        return (float) Native.call("ozone_optical_depth_from_table_f32", true, false, wavelengths, crossSections, wavelength, dobson);
+    }
+
+    /** Ozone extinction. See the user page for units and input ranges.
+     * @param opticalDepth opticalDepth input
+     * @param airmass airmass input
+     * @return the calculated value
+     * @throws AstroObsException if the C library rejects the input or has no result
+     */
+    public static double ozoneExtinctionMagnitude(double opticalDepth, double airmass) {
+        return (double) Native.call("ozone_extinction_magnitude", false, false, opticalDepth, airmass);
+    }
+
+    /** Ozone extinction. See the user page for units and input ranges.
+     * @param opticalDepth opticalDepth input
+     * @param airmass airmass input
+     * @return the calculated value
+     * @throws AstroObsException if the C library rejects the input or has no result
+     */
+    public static float ozoneExtinctionMagnitude(float opticalDepth, float airmass) {
+        return (float) Native.call("ozone_extinction_magnitude_f32", true, false, opticalDepth, airmass);
+    }
 }
