@@ -42,7 +42,7 @@ No cross-section data and no fitted constant are in the crate.
 - Temperature dependence of the cross section and the ozone layer height in the airmass: no derivation
   without a source; the caller can use `airmass_exponential` or `airmass_spherical` for the airmass.
 - Aerosol models: a later item.
-- Perl, Fortran, COBOL, Excel XLL, Go,
+- Perl, Fortran, COBOL, Go,
   Ada still need the five functions and their reference replay tests.
 
 ## Language binding status
@@ -55,6 +55,8 @@ Its independent ozone reference tolerance checks pass in both precisions.
 Their Node replay checks the ozone reference files in place with the Rust tolerance,
 including invalid inputs. Existing WebAssembly function numbers remain unchanged.
 The Excel add-in exposes all five functions, with native replay and checked page examples.
+The XLL exposes all five functions; its Wine harness covers all 61 C functions and
+replays 2381 double-precision rows with no differences.
 The other language bindings listed above remain continuation work.
 
 ## Earlier status (kept)
