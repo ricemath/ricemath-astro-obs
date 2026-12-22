@@ -681,8 +681,8 @@ mod tests {
         let source = include_str!("../../capi/src/lib.rs");
         let exported: Vec<&str> = source.lines()
             .filter(|l| ["scalar! {", "fit! {", "array! {", "table! {"].iter().any(|p| l.starts_with(p)))
-            .filter_map(|l| l.split(", ").nth(1))
-            .filter_map(|n| n.strip_prefix("rm_astroobs_"))
+            .filter_map(|l| l.split("rm_astroobs_").nth(1))
+            .filter_map(|n| n.split(',').next())
             .collect();
         let names: Vec<&str> = FUNCTION_NAMES.iter().map(|n| n.to_str().unwrap()).collect();
         assert_eq!(exported.len(), names.len());
