@@ -13,7 +13,7 @@ It tells you how much light the air takes away and how long you must expose.
 You can then plan the night before you go outside.
 Each function takes plain numbers and gives back one number or an error.
 
-The package has 53 functions, with types for TypeScript.
+The package has 61 functions, with types for TypeScript.
 Every number comes from the packaged `astro-obs.wasm` file (WebAssembly, a compiled form of the Rust library).
 The JavaScript wrapper computes nothing.
 
@@ -76,6 +76,102 @@ console.log(astro.f64.plateScale(1000));
 ```
 
 ## Functions
+
+### `ozoneColumnFromDobson`
+
+- **Call:** `astro.f64.ozoneColumnFromDobson(dobson)`. Use `astro.f32.ozoneColumnFromDobson(...)` for single precision.
+- **In plain words:** Changes Dobson units to molecules per square centimetre.
+- **Inputs:** Column in Dobson units, finite and nonnegative.
+- **Result:** Molecules per square centimetre.
+- **Errors:** Throws `AstroObsError` with `invalid_input` for an input outside its range, or `no_value` for a result that is not finite. Table calls do not extrapolate.
+- **Example:**
+
+```js
+console.log(astro.f64.ozoneColumnFromDobson(1));
+```
+
+Printed result:
+
+```text
+26867801117984440
+```
+
+### `ozoneOpticalDepth`
+
+- **Call:** `astro.f64.ozoneOpticalDepth(crossSection, dobson)`. Use `astro.f32.ozoneOpticalDepth(...)` for single precision.
+- **In plain words:** Gives the ozone optical depth for your cross section and column.
+- **Inputs:** Cross section in cm² per molecule and column in Dobson units; both finite and nonnegative.
+- **Result:** Dimensionless optical depth.
+- **Errors:** Throws `AstroObsError` with `invalid_input` for an input outside its range, or `no_value` for a result that is not finite. Table calls do not extrapolate.
+- **Example:**
+
+```js
+console.log(astro.f64.ozoneOpticalDepth(3e-21, 300));
+```
+
+Printed result:
+
+```text
+0.024181021006185997
+```
+
+### `ozoneExtinctionMagnitude`
+
+- **Call:** `astro.f64.ozoneExtinctionMagnitude(opticalDepth, airmass)`. Use `astro.f32.ozoneExtinctionMagnitude(...)` for single precision.
+- **In plain words:** Gives the ozone extinction for an optical depth and airmass.
+- **Inputs:** Dimensionless optical depth and airmass, finite and nonnegative.
+- **Result:** Extinction in magnitudes.
+- **Errors:** Throws `AstroObsError` with `invalid_input` for an input outside its range, or `no_value` for a result that is not finite. Table calls do not extrapolate.
+- **Example:**
+
+```js
+console.log(astro.f64.ozoneExtinctionMagnitude(0.1, 2));
+```
+
+Printed result:
+
+```text
+0.21714724095162594
+```
+
+### `ozoneCrossSectionInterpolated`
+
+- **Call:** `astro.f64.ozoneCrossSectionInterpolated(wavelengths, crossSections, wavelength)`. Use `astro.f32.ozoneCrossSectionInterpolated(...)` for single precision.
+- **In plain words:** Interpolates your cross-section table at a wavelength.
+- **Inputs:** Two arrays of equal length, at least two entries. Wavelengths are finite, positive and strictly increasing; cross sections are finite and nonnegative, in cm² per molecule. The finite query uses the same wavelength unit and lies inside the table.
+- **Result:** Cross section in cm² per molecule.
+- **Errors:** Throws `AstroObsError` with `invalid_input` for an input outside its range, or `no_value` for a result that is not finite. Table calls do not extrapolate.
+- **Example:**
+
+```js
+console.log(astro.f64.ozoneCrossSectionInterpolated([500, 600], [2e-21, 4e-21], 550));
+```
+
+Printed result:
+
+```text
+2.9999999999999995e-21
+```
+
+### `ozoneOpticalDepthFromTable`
+
+- **Call:** `astro.f64.ozoneOpticalDepthFromTable(wavelengths, crossSections, wavelength, dobson)`. Use `astro.f32.ozoneOpticalDepthFromTable(...)` for single precision.
+- **In plain words:** Gives ozone optical depth from your cross-section table.
+- **Inputs:** The same table and query as ozoneCrossSectionInterpolated; dobson is finite, nonnegative and in Dobson units.
+- **Result:** Dimensionless optical depth.
+- **Errors:** Throws `AstroObsError` with `invalid_input` for an input outside its range, or `no_value` for a result that is not finite. Table calls do not extrapolate.
+- **Example:**
+
+```js
+console.log(astro.f64.ozoneOpticalDepthFromTable([500, 600], [2e-21, 4e-21], 550, 300));
+```
+
+Printed result:
+
+```text
+0.024181021006185993
+```
+
 
 `load(source?)` returns a promise of an object with `version`, `exports`, `functionNames`, `f64` and `f32`.
 The objects `f64` and `f32` have the same members.

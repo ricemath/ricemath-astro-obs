@@ -63,6 +63,17 @@ public final class BindingTest {
             int start = wire ? 1 : 0;
             args = new Object[]{array(Arrays.copyOfRange(values, start, start + length), single),
                 array(Arrays.copyOfRange(values, start + length, values.length), single)};
+        } else if (name.equals("ozone_cross_section_interpolated") || name.equals("ozone_optical_depth_from_table")) {
+            int nx = (int) values[0];
+            int ny = (int) values[1];
+            args = new Object[m.getParameterCount()];
+            args[0] = array(Arrays.copyOfRange(values, 2, 2 + nx), single);
+            args[1] = array(Arrays.copyOfRange(values, 2 + nx, 2 + nx + ny), single);
+            for (int i = 2; i < args.length; i++) {
+                double v = values[nx + ny + i];
+                if (single) args[i] = Float.valueOf((float) v);
+                else args[i] = Double.valueOf(v);
+            }
         } else if (name.equals("magnitude_total")) {
             args = new Object[]{array(values, single)};
         } else {
@@ -342,7 +353,7 @@ public final class BindingTest {
 
 
     private static double[] numbers(String list) {
-        return Arrays.stream(list.split(",")).mapToDouble(Double::parseDouble).toArray();
+        return Arrays.stream(list.split(",")).mapToDouble(BindingTest::parse).toArray();
     }
 
     private static float[] floats(double[] values) {
@@ -368,24 +379,24 @@ public final class BindingTest {
                 try {
                     got = switch (c[0]) {
                         case "ozone_column_from_dobson" -> single
-                            ? AstroObs.ozoneColumnFromDobson(Float.parseFloat(a.get(0)))
-                            : AstroObs.ozoneColumnFromDobson(Double.parseDouble(a.get(0)));
+                            ? AstroObs.ozoneColumnFromDobson((float) parse(a.get(0)))
+                            : AstroObs.ozoneColumnFromDobson(parse(a.get(0)));
                         case "ozone_optical_depth" -> single
-                            ? AstroObs.ozoneOpticalDepth(Float.parseFloat(a.get(0)), Float.parseFloat(a.get(1)))
-                            : AstroObs.ozoneOpticalDepth(Double.parseDouble(a.get(0)), Double.parseDouble(a.get(1)));
+                            ? AstroObs.ozoneOpticalDepth((float) parse(a.get(0)), (float) parse(a.get(1)))
+                            : AstroObs.ozoneOpticalDepth(parse(a.get(0)), parse(a.get(1)));
                         case "ozone_extinction_magnitude" -> single
-                            ? AstroObs.ozoneExtinctionMagnitude(Float.parseFloat(a.get(0)), Float.parseFloat(a.get(1)))
-                            : AstroObs.ozoneExtinctionMagnitude(Double.parseDouble(a.get(0)), Double.parseDouble(a.get(1)));
+                            ? AstroObs.ozoneExtinctionMagnitude((float) parse(a.get(0)), (float) parse(a.get(1)))
+                            : AstroObs.ozoneExtinctionMagnitude(parse(a.get(0)), parse(a.get(1)));
                         case "ozone_cross_section_interpolated" -> single
                             ? AstroObs.ozoneCrossSectionInterpolated(floats(numbers(a.get(0))),
-                                floats(numbers(a.get(1))), Float.parseFloat(a.get(2)))
+                                floats(numbers(a.get(1))), (float) parse(a.get(2)))
                             : AstroObs.ozoneCrossSectionInterpolated(numbers(a.get(0)), numbers(a.get(1)),
-                                Double.parseDouble(a.get(2)));
+                                parse(a.get(2)));
                         default -> single
                             ? AstroObs.ozoneOpticalDepthFromTable(floats(numbers(a.get(0))),
-                                floats(numbers(a.get(1))), Float.parseFloat(a.get(2)), Float.parseFloat(a.get(3)))
+                                floats(numbers(a.get(1))), (float) parse(a.get(2)), (float) parse(a.get(3)))
                             : AstroObs.ozoneOpticalDepthFromTable(numbers(a.get(0)), numbers(a.get(1)),
-                                Double.parseDouble(a.get(2)), Double.parseDouble(a.get(3)));
+                                parse(a.get(2)), parse(a.get(3)));
                     };
                 } catch (AstroObsException e) {
                     check(!c[5].equals("-"), "unexpected error: " + line);
@@ -394,8 +405,8 @@ public final class BindingTest {
                     continue;
                 }
                 check(c[5].equals("-"), "missing error: " + line);
-                double want = Double.parseDouble(c[6]);
-                double scale = Double.parseDouble(c[7]);
+                double want = parse(c[6]);
+                double scale = parse(c[7]);
                 check(Math.abs(got - want) <= 16 * eps * Math.max(scale, Math.abs(want)) + Double.MIN_NORMAL,
                     "ozone mismatch: " + line);
                 rows++;
