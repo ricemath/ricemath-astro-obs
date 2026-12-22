@@ -661,3 +661,75 @@ Copyright (c) 2026 Kevin J. Rice. Licensed under the [MIT licence](https://githu
 **Result:** The star width at `wavelength`, in radians. It scales as the wavelength to the power minus one fifth.
 
 **It fails when:** Fails with `InvalidInput` when an input is not finite or is 0 or below.
+
+### ozone_column_from_dobson
+
+**In plain words:** Changes an ozone column in Dobson units into molecules for each square centimetre. This function is in the Rust crate module `ricemath_astro_obs::ozone`.
+
+**Inputs:**
+- `dobson`: the ozone column, in Dobson units. Finite and 0 or above.
+
+**Result:** The column, in molecules per square centimetre. One Dobson unit is about 2.6868e16 molecules per square centimetre.
+
+**It fails when:** Fails with `InvalidInput` when `dobson` is not finite or is below 0. Fails with `NoValue` when the result is not finite.
+
+**Method:** It multiplies by 101325e22 divided by (1380649 times 27315), the number of molecules in a layer of gas 0.01 mm thick at 273.15 K and 101325 Pa.
+
+### ozone_optical_depth
+
+**In plain words:** Gives the optical depth of ozone for one wavelength, when you give the cross section of the molecule and the column. The crate has no cross-section data: you give it.
+
+**Inputs:**
+- `cross_section`: cross section of one ozone molecule, in square centimetres. Finite and 0 or above.
+- `dobson`: the ozone column, in Dobson units. Finite and 0 or above.
+
+**Result:** The optical depth, with no unit. A column of 0 gives 0.
+
+**It fails when:** Fails with `InvalidInput` when `cross_section` or `dobson` is not finite or is below 0. Fails with `NoValue` when the result is not finite.
+
+**Method:** It multiplies the cross section by the column in molecules per square centimetre.
+
+### ozone_cross_section_interpolated
+
+**In plain words:** Reads the cross section of ozone at a wavelength from your table, with a straight line between two table points.
+
+**Inputs:**
+- `wavelengths`: the table wavelengths, in one unit of your choice. At least 2 values, finite, each above the one before.
+- `cross_sections`: the cross sections of the table, in square centimetres. Same length as `wavelengths`. Finite and 0 or above.
+- `wavelength`: the wavelength you want, in the unit of the table. Finite, from the first to the last table wavelength.
+
+**Result:** The cross section at `wavelength`, in square centimetres. At a table point it is the table value.
+
+**It fails when:** Fails with `InvalidInput` when a table rule is broken or `wavelength` is outside the table. Fails with `NoValue` when the result is not finite.
+
+**Method:** It takes the table interval that holds the wavelength and mixes its two cross sections in proportion to the distance.
+
+### ozone_optical_depth_from_table
+
+**In plain words:** Gives the optical depth of ozone at a wavelength, when you give a table of cross sections and the column.
+
+**Inputs:**
+- `wavelengths`: the table wavelengths, as in `ozone_cross_section_interpolated`.
+- `cross_sections`: the table cross sections, in square centimetres.
+- `wavelength`: the wavelength you want, in the unit of the table.
+- `dobson`: the ozone column, in Dobson units. Finite and 0 or above.
+
+**Result:** The optical depth, with no unit.
+
+**It fails when:** Fails with `InvalidInput` for the reasons of `ozone_cross_section_interpolated`, or when `dobson` is not finite or is below 0. Fails with `NoValue` when the result is not finite.
+
+**Method:** It reads the cross section from the table, then multiplies it by the column.
+
+### ozone_extinction_magnitude
+
+**In plain words:** Gives the dimming in magnitudes that an optical depth causes at an airmass.
+
+**Inputs:**
+- `optical_depth`: the optical depth, with no unit. Finite and 0 or above.
+- `airmass`: the airmass of the observation. Finite and 1 or above.
+
+**Result:** The extinction, in magnitudes. An optical depth of 0 gives 0.
+
+**It fails when:** Fails with `InvalidInput` when `optical_depth` is not finite or is below 0, or `airmass` is not finite or is below 1. Fails with `NoValue` when the result is not finite.
+
+**Method:** It multiplies 2.5 times the base-10 logarithm of e by the optical depth and the airmass.

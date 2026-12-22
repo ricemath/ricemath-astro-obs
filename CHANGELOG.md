@@ -2,7 +2,7 @@
 
 ## Unreleased
 
-- No change for users yet.
+- Rust: new module `ozone` with the ozone optical depth from a cross section you give (or a table), the column in Dobson units and the extinction in magnitudes. Other languages follow later.
 
 ## Rust crate `ricemath-astro-obs` 0.1.2 and Python package `pyrmathastroobs` 0.1.2 (2026-12-14)
 
