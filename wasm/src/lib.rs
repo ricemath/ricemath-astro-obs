@@ -6,7 +6,7 @@ use core::cell::RefCell;
 use core::ffi::{CStr, c_char};
 
 use ricemath_astro_obs::{
-    Error, Float, airmass, chapman, extinction, fluxdensity, horizon, magnitude, platescale,
+    Error, Float, airmass, chapman, extinction, fluxdensity, horizon, magnitude, ozone, platescale,
     refraction, seeing, snr,
 };
 use ricemath_astro_obs_capi::{RmAstroobsErrorDetail, fault_of};
@@ -21,7 +21,7 @@ pub const MAX_VALUES: usize = 16_777_216;
 /// Names of the functions. The index is the function number: the C export lines of the C library
 /// first, then the functions that have no C export, in module order.
 #[rustfmt::skip]
-pub const FUNCTION_NAMES: [&CStr; 56] = [
+pub const FUNCTION_NAMES: [&CStr; 61] = [
     c"airmass_plane_parallel", c"airmass_spherical", c"airmass_exponential",
     c"refraction_from_apparent", c"refraction_from_true", c"differential_refraction",
     c"refraction_tan_series", c"zenith_distance", c"parallactic_angle",
@@ -42,6 +42,8 @@ pub const FUNCTION_NAMES: [&CStr; 56] = [
     c"exposure_time_ccd", c"limiting_source_rate_ccd",
     // Numbers 53 to 55: the seeing and Dawes-limit functions (C exports of the same names).
     c"dawes_limit", c"seeing_fwhm_fried", c"seeing_fwhm_power",
+    c"ozone_column_from_dobson", c"ozone_optical_depth", c"ozone_extinction_magnitude",
+    c"ozone_cross_section_interpolated", c"ozone_optical_depth_from_table",
 ];
 
 /// Why a call failed.
@@ -160,6 +162,53 @@ fn langley<T: Lane>(args: &[f64], out: &mut Vec<f64>) -> Result<(), Fault> {
     Ok(())
 }
 
+/// Ozone tables are encoded as two lengths, both slices, then scalar arguments.
+fn ozone_table<T: Lane>(args: &[f64], out: &mut Vec<f64>, depth: bool) -> Result<(), Fault> {
+    let bad = Fault::BadCall("wrong argument count");
+    let (&nx, rest) = args.split_first().ok_or(bad)?;
+    let (&ny, rest) = rest.split_first().ok_or(bad)?;
+    let length = |value: f64| -> Result<usize, Fault> {
+        let mut n = 0_usize;
+        let mut count = 0.0_f64;
+        while count < value && n <= rest.len() {
+            n += 1;
+            count += 1.0;
+        }
+        if count.to_bits() != value.to_bits() || n > rest.len() {
+            return Err(bad);
+        }
+        Ok(n)
+    };
+    let (nx, ny) = (length(nx)?, length(ny)?);
+    let (x, rest) = rest.split_at_checked(nx).ok_or(bad)?;
+    let (y, tail) = rest.split_at_checked(ny).ok_or(bad)?;
+    let x: Vec<T> = x.iter().copied().map(T::from_f64).collect();
+    let y: Vec<T> = y.iter().copied().map(T::from_f64).collect();
+    let names = [
+        "wavelengths",
+        "wavelengths_len",
+        "cross_sections",
+        "cross_sections_len",
+        "wavelength",
+        "dobson",
+        "out",
+    ];
+    let value = if depth {
+        let &[w, d] = tail else {
+            return Err(bad);
+        };
+        ozone::ozone_optical_depth_from_table(&x, &y, T::from_f64(w), T::from_f64(d))
+    } else {
+        let &[w] = tail else {
+            return Err(bad);
+        };
+        ozone::ozone_cross_section_interpolated(&x, &y, T::from_f64(w))
+    }
+    .map_err(|e| Fault::Core(fault_of(&e, &names)))?;
+    out.push(value.to_f64());
+    Ok(())
+}
+
 /// Calls the function `function` on `args` and appends the result values to `out`.
 ///
 /// The argument order is that of the core function; a result struct gives its fields in field
@@ -176,6 +225,11 @@ pub fn call<T: Lane>(function: u32, args: &[f64], out: &mut Vec<f64>) -> Result<
         return Err(Fault::BadCall("the argument list is too long"));
     }
     match function {
+        56 => scalar::<T, 1>(args, out, &["dobson", "out"], |[d]| ozone::ozone_column_from_dobson(d)),
+        57 => scalar::<T, 2>(args, out, &["cross_section", "dobson", "out"], |[s, d]| ozone::ozone_optical_depth(s, d)),
+        58 => scalar::<T, 2>(args, out, &["optical_depth", "airmass", "out"], |[t, a]| ozone::ozone_extinction_magnitude(t, a)),
+        59 => ozone_table::<T>(args, out, false),
+        60 => ozone_table::<T>(args, out, true),
         0 => scalar::<T, 1>(args, out, &["zenith", "out"], |[z]| airmass::airmass_plane_parallel(z)),
         1 => scalar::<T, 2>(args, out, &["zenith", "radius_ratio", "out"], |[z, r]| airmass::airmass_spherical(z, r)),
         2 => scalar::<T, 2>(args, out, &["zenith", "radius_ratio", "out"], |[z, r]| chapman::airmass_exponential(z, r)),
@@ -625,8 +679,13 @@ mod tests {
     #[test]
     fn function_names_count_matches_the_c_exports() {
         let source = include_str!("../../capi/src/lib.rs");
-        let c_exports = source.lines().filter(|l| l.starts_with("scalar! {") || l.starts_with("fit! {")).count();
-        // The C library has 5 exports added for the Python binding that this module does not wrap.
-        assert_eq!((c_exports, c_exports + 1), (55, FUNCTION_NAMES.len()));
+        let exported: Vec<&str> = source.lines()
+            .filter(|l| ["scalar! {", "fit! {", "array! {", "table! {"].iter().any(|p| l.starts_with(p)))
+            .filter_map(|l| l.split(", ").nth(1))
+            .filter_map(|n| n.strip_prefix("rm_astroobs_"))
+            .collect();
+        let names: Vec<&str> = FUNCTION_NAMES.iter().map(|n| n.to_str().unwrap()).collect();
+        assert_eq!(exported.len(), names.len());
+        for name in exported { assert!(names.contains(&name), "missing {name}"); }
     }
 }

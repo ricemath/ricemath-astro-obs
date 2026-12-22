@@ -21,6 +21,11 @@ export class AstroObsError extends Error {
 export type LineFit = Readonly<{ slope: number; intercept: number }>;
 
 export interface Functions {
+  ozoneColumnFromDobson(dobson: number): number;
+  ozoneOpticalDepth(crossSection: number, dobson: number): number;
+  ozoneExtinctionMagnitude(opticalDepth: number, airmass: number): number;
+  ozoneCrossSectionInterpolated(wavelengths: readonly number[], crossSections: readonly number[], wavelength: number): number;
+  ozoneOpticalDepthFromTable(wavelengths: readonly number[], crossSections: readonly number[], wavelength: number, dobson: number): number;
   airmassPlaneParallel(zenith: number): number;
   airmassSpherical(zenith: number, radiusRatio: number): number;
   airmassExponential(zenith: number, radiusRatio: number): number;
