@@ -79,20 +79,20 @@ internal static class Program
         switch (name)
         {
             case "langley_fit":
-            {
-                int length = wire ? (int)v[0] : v.Length / 2;
-                int start = wire ? 1 : 0;
-                double[] x = v[start..(start + length)];
-                double[] y = v[(start + length)..];
-                if (single)
                 {
-                    LineFitF32 fit = AstroObsLib.LangleyFit(Cast(x, d => (float)d), Cast(y, d => (float)d));
-                    return [fit.Slope, fit.Intercept];
-                }
+                    int length = wire ? (int)v[0] : v.Length / 2;
+                    int start = wire ? 1 : 0;
+                    double[] x = v[start..(start + length)];
+                    double[] y = v[(start + length)..];
+                    if (single)
+                    {
+                        LineFitF32 fit = AstroObsLib.LangleyFit(Cast(x, d => (float)d), Cast(y, d => (float)d));
+                        return [fit.Slope, fit.Intercept];
+                    }
 
-                LineFit fit64 = AstroObsLib.LangleyFit(x, y);
-                return [fit64.Slope, fit64.Intercept];
-            }
+                    LineFit fit64 = AstroObsLib.LangleyFit(x, y);
+                    return [fit64.Slope, fit64.Intercept];
+                }
 
             case "magnitude_total":
                 return single
@@ -100,26 +100,26 @@ internal static class Program
                     : [AstroObsLib.MagnitudeTotal(v)];
             case "ozone_cross_section_interpolated":
             case "ozone_optical_depth_from_table":
-            {
-                int nx = (int)v[0];
-                int ny = (int)v[1];
-                double[] x = v[2..(2 + nx)];
-                double[] y = v[(2 + nx)..(2 + nx + ny)];
-                double[] s = v[(2 + nx + ny)..];
-                bool table = name == "ozone_optical_depth_from_table";
-                if (single)
                 {
-                    float[] fx = Cast(x, d => (float)d);
-                    float[] fy = Cast(y, d => (float)d);
-                    return table
-                        ? [AstroObsLib.OzoneOpticalDepthFromTable(fx, fy, (float)s[0], (float)s[1])]
-                        : [AstroObsLib.OzoneCrossSectionInterpolated(fx, fy, (float)s[0])];
-                }
+                    int nx = (int)v[0];
+                    int ny = (int)v[1];
+                    double[] x = v[2..(2 + nx)];
+                    double[] y = v[(2 + nx)..(2 + nx + ny)];
+                    double[] s = v[(2 + nx + ny)..];
+                    bool table = name == "ozone_optical_depth_from_table";
+                    if (single)
+                    {
+                        float[] fx = Cast(x, d => (float)d);
+                        float[] fy = Cast(y, d => (float)d);
+                        return table
+                            ? [AstroObsLib.OzoneOpticalDepthFromTable(fx, fy, (float)s[0], (float)s[1])]
+                            : [AstroObsLib.OzoneCrossSectionInterpolated(fx, fy, (float)s[0])];
+                    }
 
-                return table
-                    ? [AstroObsLib.OzoneOpticalDepthFromTable(x, y, s[0], s[1])]
-                    : [AstroObsLib.OzoneCrossSectionInterpolated(x, y, s[0])];
-            }
+                    return table
+                        ? [AstroObsLib.OzoneOpticalDepthFromTable(x, y, s[0], s[1])]
+                        : [AstroObsLib.OzoneCrossSectionInterpolated(x, y, s[0])];
+                }
 
             default:
                 return Dispatch.Scalar(name, single, v);
