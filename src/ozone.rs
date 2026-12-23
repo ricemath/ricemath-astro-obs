@@ -46,6 +46,8 @@ fn check_nonneg<T: Float>(name: &'static str, v: T) -> Result<(), Error> {
     check_closed(name, v, T::ZERO, T::MAX, "must be finite and at least 0")
 }
 
+/// Changes an ozone column in Dobson units into molecules for each square centimetre.
+///
 /// The ozone column in molecules per cm^2 from a column in Dobson units.
 ///
 /// `column = dobson * 101325e22 / (1380649 * 27315)`; see the module doc for the derivation of
@@ -75,6 +77,13 @@ fn check_nonneg<T: Float>(name: &'static str, v: T) -> Result<(), Error> {
 /// assert!((n / 2.6867811e16 - 1.0).abs() < 1e-6);
 /// ```
 ///
+/// # How it fits
+///
+/// [`ozone_optical_depth`](crate::ozone::ozone_optical_depth) combines this unit conversion with a
+/// cross section. Use
+/// [`ozone_optical_depth_from_table`](crate::ozone::ozone_optical_depth_from_table) when you have a
+/// table of cross sections. Read about [Dobson unit](https://en.wikipedia.org/wiki/Dobson_unit).
+///
 /// # See also
 ///
 /// [`ozone_optical_depth`]: the optical depth of a column.
@@ -83,6 +92,9 @@ pub fn ozone_column_from_dobson<T: Float>(dobson: T) -> Result<T, Error> {
     value(dobson * dobson_unit::<T>())
 }
 
+/// Returns the optical depth of ozone for one wavelength, when you give the cross section of the
+/// molecule and the column.
+///
 /// The vertical optical depth of ozone `tau = sigma N` for a cross section in cm^2 per molecule
 /// and a column in Dobson units.
 ///
@@ -111,6 +123,13 @@ pub fn ozone_column_from_dobson<T: Float>(dobson: T) -> Result<T, Error> {
 /// assert!((tau / 0.024 - 1.0).abs() < 0.01);
 /// ```
 ///
+/// # How it fits
+///
+/// Use [`ozone_column_from_dobson`](crate::ozone::ozone_column_from_dobson) for the unit step. Pass
+/// the optical depth to [`ozone_extinction_magnitude`](crate::ozone::ozone_extinction_magnitude) or
+/// [`transmission`](crate::extinction::transmission). Read about [optical
+/// depth](https://en.wikipedia.org/wiki/Optical_depth).
+///
 /// # See also
 ///
 /// [`ozone_optical_depth_from_table`]: the cross section from a table;
@@ -121,6 +140,9 @@ pub fn ozone_optical_depth<T: Float>(cross_section: T, dobson: T) -> Result<T, E
     value(cross_section * (dobson * dobson_unit::<T>()))
 }
 
+/// Reads the cross section of ozone at a wavelength from your table, with a straight line between
+/// two table points.
+///
 /// The cross section at `wavelength` by linear interpolation of a caller table.
 ///
 /// # Usage
@@ -152,6 +174,13 @@ pub fn ozone_optical_depth<T: Float>(cross_section: T, dobson: T) -> Result<T, E
 /// let mid = ozone_cross_section_interpolated(&w, &s, 550.0).unwrap();
 /// assert!((mid - 3.0e-21).abs() < 1e-33);
 /// ```
+///
+/// # How it fits
+///
+/// Pass the result to [`ozone_optical_depth`](crate::ozone::ozone_optical_depth).
+/// [`ozone_optical_depth_from_table`](crate::ozone::ozone_optical_depth_from_table) does both steps
+/// in one call. Read about [linear
+/// interpolation](https://en.wikipedia.org/wiki/Linear_interpolation).
 ///
 /// # See also
 ///
@@ -203,6 +232,9 @@ pub fn ozone_cross_section_interpolated<T: Float>(
     Err(invalid("wavelength", "must be inside the table"))
 }
 
+/// Returns the optical depth of ozone at a wavelength, when you give a table of cross sections and
+/// the column.
+///
 /// The ozone optical depth at `wavelength` from a caller table of cross sections and a column in
 /// Dobson units.
 ///
@@ -232,6 +264,14 @@ pub fn ozone_cross_section_interpolated<T: Float>(
 /// assert_eq!(ozone_optical_depth_from_table(&w, &s, 550.0, 0.0).unwrap(), 0.0);
 /// ```
 ///
+/// # How it fits
+///
+/// It is the same as
+/// [`ozone_cross_section_interpolated`](crate::ozone::ozone_cross_section_interpolated) followed by
+/// [`ozone_optical_depth`](crate::ozone::ozone_optical_depth). Pass the result to
+/// [`ozone_extinction_magnitude`](crate::ozone::ozone_extinction_magnitude) to get magnitudes. Read
+/// about [linear interpolation](https://en.wikipedia.org/wiki/Linear_interpolation).
+///
 /// # See also
 ///
 /// [`ozone_optical_depth`]: one cross section.
@@ -245,6 +285,8 @@ pub fn ozone_optical_depth_from_table<T: Float>(
     ozone_optical_depth(sigma, dobson)
 }
 
+/// Returns the dimming in magnitudes that an optical depth causes at an airmass.
+///
 /// The extinction in magnitudes `2.5 log10(e) tau X` of an optical depth `tau` at an airmass `X`.
 ///
 /// # Usage
@@ -269,6 +311,14 @@ pub fn ozone_optical_depth_from_table<T: Float>(
 /// let m = ozone_extinction_magnitude(0.1_f64, 2.0).unwrap();
 /// assert!((m - 0.2171472409516259).abs() < 1e-15);
 /// ```
+///
+/// # How it fits
+///
+/// Get tau from [`ozone_optical_depth`](crate::ozone::ozone_optical_depth) or
+/// [`ozone_optical_depth_from_table`](crate::ozone::ozone_optical_depth_from_table). For the whole
+/// extinction of the air, add this to the other losses with
+/// [`extinction_from_optical_depth`](crate::extinction::extinction_from_optical_depth). Read about
+/// [extinction](https://en.wikipedia.org/wiki/Extinction_(astronomy)).
 ///
 /// # See also
 ///

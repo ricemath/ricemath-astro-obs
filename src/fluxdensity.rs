@@ -35,6 +35,9 @@
 use crate::error::{Error, check_finite, check_positive, value};
 use crate::float::Float;
 
+/// Returns the AB magnitude of a source, when you know how much light it sends for each unit of
+/// frequency.
+///
 /// The AB magnitude of the flux density `flux_density` in jansky.
 ///
 /// `m_AB = 8.90 - 2.5 log10(f_nu)`, with `8.90 = 89/10` and `2.5 = 5/2`. `flux_density` is
@@ -65,6 +68,13 @@ use crate::float::Float;
 /// assert_eq!(m.to_bits(), (89.0_f64 / 10.0).to_bits());
 /// ```
 ///
+/// # How it fits
+///
+/// The reverse step is [`flux_density_from_ab`](crate::fluxdensity::flux_density_from_ab). For a
+/// flux density per unit of wavelength, use [`st_magnitude`](crate::fluxdensity::st_magnitude), or
+/// change it first with [`flux_nu_from_lambda`](crate::fluxdensity::flux_nu_from_lambda). Read
+/// about [AB magnitude](https://en.wikipedia.org/wiki/AB_magnitude).
+///
 /// # See also
 ///
 /// [`flux_density_from_ab`]: inverse in Jy; [`st_magnitude`]: wavelength-based magnitude;
@@ -76,6 +86,8 @@ pub fn ab_magnitude<T: Float>(flux_density: T) -> Result<T, Error> {
     value(ab - g * flux_density.log10())
 }
 
+/// Returns the flux density in jansky of a source, when you know its AB magnitude.
+///
 /// The flux density in jansky of the AB magnitude `magnitude`.
 ///
 /// `f_nu = exp(c (8.90 - m))` with `c = 0.4 ln 10`, as one product. `magnitude` is finite.
@@ -105,6 +117,13 @@ pub fn ab_magnitude<T: Float>(flux_density: T) -> Result<T, Error> {
 /// assert_eq!(f.to_bits(), 1.0_f64.to_bits());
 /// ```
 ///
+/// # How it fits
+///
+/// Use [`ab_magnitude`](crate::fluxdensity::ab_magnitude) to go the other way. To get the flux
+/// density per unit of wavelength, pass the result and the wavelength to
+/// [`flux_lambda_from_nu`](crate::fluxdensity::flux_lambda_from_nu). Read about
+/// [jansky](https://en.wikipedia.org/wiki/Jansky).
+///
 /// # See also
 ///
 /// [`ab_magnitude`]: inverse conversion; [`flux_density_from_st`]: ST-system density;
@@ -116,6 +135,9 @@ pub fn flux_density_from_ab<T: Float>(magnitude: T) -> Result<T, Error> {
     value((c * (ab - magnitude)).exp())
 }
 
+/// Returns the ST magnitude of a source, when you know how much light it sends for each unit of
+/// wavelength.
+///
 /// The ST magnitude of the flux density `flux_density` in erg s^-1 cm^-2 A^-1.
 ///
 /// `m_ST = -(2.5 log10(f_lambda) + 21.10)`, with `21.10 = 211/10` and `2.5 = 5/2`.
@@ -147,6 +169,13 @@ pub fn flux_density_from_ab<T: Float>(magnitude: T) -> Result<T, Error> {
 /// assert!((m - expected).abs() <= 32.0 * f64::EPSILON * expected.abs());
 /// ```
 ///
+/// # How it fits
+///
+/// The reverse step is [`flux_density_from_st`](crate::fluxdensity::flux_density_from_st). For a
+/// flux density per unit of frequency, use [`ab_magnitude`](crate::fluxdensity::ab_magnitude), or
+/// change it first with [`flux_lambda_from_nu`](crate::fluxdensity::flux_lambda_from_nu). Read
+/// about [flux density](https://en.wikipedia.org/wiki/Spectral_flux_density).
+///
 /// # See also
 ///
 /// [`flux_density_from_st`]: inverse wavelength density; [`ab_magnitude`]: frequency-based magnitude;
@@ -158,6 +187,8 @@ pub fn st_magnitude<T: Float>(flux_density: T) -> Result<T, Error> {
     value(-(g * flux_density.log10() + st))
 }
 
+/// Returns the flux density per angstrom of a source, when you know its ST magnitude.
+///
 /// The flux density in erg s^-1 cm^-2 A^-1 of the ST magnitude `magnitude`.
 ///
 /// `f_lambda = exp(-(((m + 21.10) ln 10) * 2) / 5)`. The sum `m + 21.10` is one sum, so a
@@ -188,6 +219,13 @@ pub fn st_magnitude<T: Float>(flux_density: T) -> Result<T, Error> {
 /// assert!((f - 1e-17).abs() <= 32.0 * f64::EPSILON * 1e-17);
 /// ```
 ///
+/// # How it fits
+///
+/// Use [`st_magnitude`](crate::fluxdensity::st_magnitude) to go the other way. To get the flux
+/// density per unit of frequency, pass the result and the wavelength to
+/// [`flux_nu_from_lambda`](crate::fluxdensity::flux_nu_from_lambda). Read about [spectral flux
+/// density](https://en.wikipedia.org/wiki/Spectral_flux_density).
+///
 /// # See also
 ///
 /// [`st_magnitude`]: inverse conversion; [`flux_density_from_ab`]: AB-system density;
@@ -201,6 +239,9 @@ pub fn flux_density_from_st<T: Float>(magnitude: T) -> Result<T, Error> {
     value((-(sum * T::LN_10 * T::from(2) / T::from(5))).exp())
 }
 
+/// Changes a flux density for each unit of wavelength into a flux density for each unit of
+/// frequency.
+///
 /// The flux density per unit frequency, in jansky, of `flux_density` per unit wavelength.
 ///
 /// `flux_density` is `f_lambda` in erg s^-1 cm^-2 A^-1 and `wavelength` is in angstrom.
@@ -236,6 +277,12 @@ pub fn flux_density_from_st<T: Float>(magnitude: T) -> Result<T, Error> {
 /// assert!((jy - expected).abs() <= 32.0 * f64::EPSILON * expected.abs());
 /// ```
 ///
+/// # How it fits
+///
+/// The reverse step is [`flux_lambda_from_nu`](crate::fluxdensity::flux_lambda_from_nu). Pass the
+/// result to [`ab_magnitude`](crate::fluxdensity::ab_magnitude). Read about
+/// [spectrum](https://en.wikipedia.org/wiki/Spectral_flux_density).
+///
 /// # See also
 ///
 /// [`flux_lambda_from_nu`]: inverse conversion; [`ab_magnitude`]: magnitude of a positive Jy density.
@@ -245,6 +292,9 @@ pub fn flux_nu_from_lambda<T: Float>(flux_density: T, wavelength: T) -> Result<T
     value(flux_density * wavelength * wavelength * T::JY_PER_FLAMBDA_A2)
 }
 
+/// Changes a flux density for each unit of frequency into a flux density for each unit of
+/// wavelength.
+///
 /// The flux density per unit wavelength, in erg s^-1 cm^-2 A^-1, of `flux_density` per unit
 /// frequency.
 ///
@@ -280,6 +330,12 @@ pub fn flux_nu_from_lambda<T: Float>(flux_density: T, wavelength: T) -> Result<T
 /// let expected = jy / (wavelength.powi(2) * k);
 /// assert!((f - expected).abs() <= 32.0 * f64::EPSILON * expected.abs());
 /// ```
+///
+/// # How it fits
+///
+/// Use [`flux_nu_from_lambda`](crate::fluxdensity::flux_nu_from_lambda) to go the other way. Pass
+/// the result to [`st_magnitude`](crate::fluxdensity::st_magnitude). Read about [spectral flux
+/// density](https://en.wikipedia.org/wiki/Spectral_flux_density).
 ///
 /// # See also
 ///

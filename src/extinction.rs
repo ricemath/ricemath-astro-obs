@@ -35,6 +35,8 @@
 use crate::error::{check_closed, check_finite, check_positive, invalid, no_value, value};
 use crate::{Error, Float, LineFit};
 
+/// Returns how faint a star looks from the ground, when you know its brightness above the air.
+///
 /// Observed magnitude `m + k X` for a finite magnitude and coefficient, and finite
 /// nonnegative airmass. The coefficient may have either sign.
 ///
@@ -62,6 +64,14 @@ use crate::{Error, Float, LineFit};
 /// assert_eq!(observed_magnitude(12.0_f64, 0.5, 2.0), Ok(13.0));
 /// ```
 ///
+/// # How it fits
+///
+/// Find the airmass with [`airmass_plane_parallel`](crate::airmass::airmass_plane_parallel),
+/// [`airmass_spherical`](crate::airmass::airmass_spherical) or
+/// [`airmass_exponential`](crate::chapman::airmass_exponential). Find k with
+/// [`langley_fit`](crate::extinction::langley_fit). Read about
+/// [Extinction](https://en.wikipedia.org/wiki/Extinction_(astronomy)).
+///
 /// # See also
 ///
 /// [`extra_atmospheric_magnitude`]: inverse correction; [`langley_fit`]: estimate the coefficient;
@@ -73,6 +83,8 @@ pub fn observed_magnitude<T: Float>(magnitude: T, coefficient: T, airmass: T) ->
     value(magnitude + coefficient * airmass)
 }
 
+/// Returns how bright a star is above the air, when you measured it from the ground.
+///
 /// Extra-atmospheric magnitude `m - k X` for a finite magnitude and coefficient,
 /// and finite nonnegative airmass. The coefficient may have either sign.
 ///
@@ -100,6 +112,12 @@ pub fn observed_magnitude<T: Float>(magnitude: T, coefficient: T, airmass: T) ->
 /// assert_eq!(extra_atmospheric_magnitude(13.0_f64, 0.5, 2.0), Ok(12.0));
 /// ```
 ///
+/// # How it fits
+///
+/// Find k with [`langley_fit`](crate::extinction::langley_fit). Find the airmass with
+/// [`airmass_exponential`](crate::chapman::airmass_exponential) or the other airmass functions.
+/// Read about [magnitude](https://en.wikipedia.org/wiki/Apparent_magnitude).
+///
 /// # See also
 ///
 /// [`observed_magnitude`]: inverse correction; [`langley_fit`]: fit the extra-atmospheric intercept.
@@ -114,6 +132,8 @@ pub fn extra_atmospheric_magnitude<T: Float>(
     value(magnitude - coefficient * airmass)
 }
 
+/// Returns what part of the light gets through the air.
+///
 /// Transmission `exp(-tau X)` for finite nonnegative optical depth and airmass.
 /// Underflow at large optical depth times airmass gives zero transmission.
 ///
@@ -139,6 +159,14 @@ pub fn extra_atmospheric_magnitude<T: Float>(
 /// assert_eq!(transmission(0.0_f64, 2.0), Ok(1.0));
 /// ```
 ///
+/// # How it fits
+///
+/// Get the airmass from [`airmass_exponential`](crate::chapman::airmass_exponential) or the other
+/// airmass functions. Get tau from
+/// [`optical_depth_from_extinction`](crate::extinction::optical_depth_from_extinction) or
+/// [`ozone_optical_depth`](crate::ozone::ozone_optical_depth). Read about [Beer–Lambert
+/// law](https://en.wikipedia.org/wiki/Beer–Lambert_law).
+///
 /// # See also
 ///
 /// [`optical_depth_from_extinction`]: convert a magnitude coefficient to optical depth;
@@ -155,6 +183,8 @@ pub fn transmission<T: Float>(optical_depth: T, airmass: T) -> Result<T, Error> 
     value((-(optical_depth * airmass)).exp())
 }
 
+/// Changes the opaqueness of the air into the extinction in magnitudes.
+///
 /// Extinction coefficient `2.5 log10(e) tau` from a finite optical depth of either sign.
 ///
 /// # Usage
@@ -180,6 +210,13 @@ pub fn transmission<T: Float>(optical_depth: T, airmass: T) -> Result<T, Error> 
 /// assert!((k - 2.5 / core::f64::consts::LN_10).abs() <= 4.0 * f64::EPSILON);
 /// ```
 ///
+/// # How it fits
+///
+/// Use it with [`observed_magnitude`](crate::extinction::observed_magnitude) or
+/// [`extra_atmospheric_magnitude`](crate::extinction::extra_atmospheric_magnitude). The reverse
+/// step is [`optical_depth_from_extinction`](crate::extinction::optical_depth_from_extinction).
+/// Read about [extinction](https://en.wikipedia.org/wiki/Extinction_(astronomy)).
+///
 /// # See also
 ///
 /// [`optical_depth_from_extinction`]: inverse conversion; [`observed_magnitude`]: apply the coefficient.
@@ -188,6 +225,8 @@ pub fn extinction_from_optical_depth<T: Float>(optical_depth: T) -> Result<T, Er
     value(T::from(5) * T::HALF * T::LOG10_E * optical_depth)
 }
 
+/// Changes the extinction in magnitudes into the opaqueness of the air.
+///
 /// Optical depth `0.4 ln(10) k` from a finite extinction coefficient of either sign.
 ///
 /// # Usage
@@ -213,6 +252,12 @@ pub fn extinction_from_optical_depth<T: Float>(optical_depth: T) -> Result<T, Er
 /// assert!((tau - core::f64::consts::LN_10).abs() <= 4.0 * f64::EPSILON);
 /// ```
 ///
+/// # How it fits
+///
+/// Use the result with [`transmission`](crate::extinction::transmission) to find the part of the
+/// light that arrives. Get k from [`langley_fit`](crate::extinction::langley_fit). Read about
+/// [optical depth](https://en.wikipedia.org/wiki/Optical_depth).
+///
 /// # See also
 ///
 /// [`extinction_from_optical_depth`]: inverse conversion; [`transmission`]: apply optical depth.
@@ -221,6 +266,9 @@ pub fn optical_depth_from_extinction<T: Float>(coefficient: T) -> Result<T, Erro
     value(T::from(2) / T::from(5) * T::LN_10 * coefficient)
 }
 
+/// Finds how much the air dims starlight, from a set of measurements of one star at different
+/// heights in the sky.
+///
 /// Least-squares line `m = intercept + slope X`, using two-pass centered sums:
 /// `slope = sum((X - mx)(m - my)) / sum((X - mx)^2)` and
 /// `intercept = my - slope mx`. No allocation is needed.
@@ -256,6 +304,15 @@ pub fn optical_depth_from_extinction<T: Float>(coefficient: T) -> Result<T, Erro
 /// assert_eq!(line.slope, 0.5);
 /// assert_eq!(line.intercept, 12.0);
 /// ```
+///
+/// # How it fits
+///
+/// Get the airmass values from [`airmass_plane_parallel`](crate::airmass::airmass_plane_parallel)
+/// or [`airmass_exponential`](crate::chapman::airmass_exponential), with zenith distances from
+/// [`zenith_distance`](crate::horizon::zenith_distance). Pass the slope to
+/// [`observed_magnitude`](crate::extinction::observed_magnitude) or
+/// [`extra_atmospheric_magnitude`](crate::extinction::extra_atmospheric_magnitude). Read about
+/// [Langley extrapolation](https://en.wikipedia.org/wiki/Langley_extrapolation).
 ///
 /// # See also
 ///
@@ -311,6 +368,9 @@ fn check_tau<T: Float>(name: &'static str, tau: T) -> Result<(), Error> {
     check_closed(name, tau, T::ZERO, T::MAX, "must be at least 0")
 }
 
+/// Returns how thick the haze is at one color of light, when you know how thick it is at another
+/// color.
+///
 /// Optical depth by wavelength, `tau = tau_ref (lambda / lambda_ref)^(-alpha)`, for a power-law
 /// (aerosol) extinction.
 ///
@@ -338,6 +398,12 @@ fn check_tau<T: Float>(name: &'static str, tau: T) -> Result<(), Error> {
 /// assert_eq!(optical_depth_power_law(0.25_f64, 0.55, 0.55, 1.3), Ok(0.25));
 /// ```
 ///
+/// # How it fits
+///
+/// [`angstrom_exponent`](crate::extinction::angstrom_exponent) gives the exponent from two measured
+/// depths. [`rayleigh_optical_depth`](crate::extinction::rayleigh_optical_depth) covers the air
+/// itself.
+///
 /// # See also
 ///
 /// [`angstrom_exponent`]: the inverse, find the exponent from two depths;
@@ -355,6 +421,8 @@ pub fn optical_depth_power_law<T: Float>(
     value(tau_ref * (-(exponent * (wavelength / wavelength_ref).ln())).exp())
 }
 
+/// Returns how fast the haze changes with color, from two optical depths measured at two colors.
+///
 /// Angstrom exponent `alpha = ln(tau_1 / tau_2) / ln(lambda_2 / lambda_1)` from two optical
 /// depths at two wavelengths.
 ///
@@ -381,6 +449,11 @@ pub fn optical_depth_power_law<T: Float>(
 /// assert_eq!(angstrom_exponent(1.0_f64, 1.0, 0.5, 2.0), Ok(1.0));
 /// ```
 ///
+/// # How it fits
+///
+/// It is the inverse of [`optical_depth_power_law`](crate::extinction::optical_depth_power_law). A
+/// fit of the exponent from two colors lets you predict a third color.
+///
 /// # See also
 ///
 /// [`optical_depth_power_law`]: the forward relation; [`rayleigh_optical_depth`]: exponent 4.
@@ -397,6 +470,9 @@ pub fn angstrom_exponent<T: Float>(
     value((tau_1 / tau_2).ln() / (wavelength_2 / wavelength_1).ln())
 }
 
+/// Returns how much the air molecules themselves dim the light at one color, scaled from a known
+/// value for a given air pressure.
+///
 /// Rayleigh optical depth `tau_ref (p / p_ref) (lambda_ref / lambda)^4`.
 ///
 /// # Usage
@@ -421,6 +497,12 @@ pub fn angstrom_exponent<T: Float>(
 /// use ricemath_astro_obs::extinction::rayleigh_optical_depth;
 /// assert_eq!(rayleigh_optical_depth(0.1_f64, 0.5, 1.0, 900.0, 900.0), Ok(1.6));
 /// ```
+///
+/// # How it fits
+///
+/// [`optical_depth_power_law`](crate::extinction::optical_depth_power_law) is the same law with a
+/// free exponent, used for dust. [`transmission`](crate::extinction::transmission) turns a depth
+/// into a light fraction.
 ///
 /// # See also
 ///
