@@ -134,6 +134,15 @@
              WHEN "diffraction_limit"
                CALL STATIC "rm_astroobs_diffraction_limit" USING BY VALUE WS-P(1) WS-P(2)
                  BY REFERENCE LS-OUT(1) LS-DETAIL RETURNING LS-RC
+             WHEN "dawes_limit"
+               CALL STATIC "rm_astroobs_dawes_limit" USING BY VALUE WS-P(1)
+                 BY REFERENCE LS-OUT(1) LS-DETAIL RETURNING LS-RC
+             WHEN "seeing_fwhm_fried"
+               CALL STATIC "rm_astroobs_seeing_fwhm_fried" USING BY VALUE WS-P(1) WS-P(2)
+                 BY REFERENCE LS-OUT(1) LS-DETAIL RETURNING LS-RC
+             WHEN "seeing_fwhm_power"
+               CALL STATIC "rm_astroobs_seeing_fwhm_power" USING BY VALUE WS-P(1) WS-P(2) WS-P(3)
+                 BY REFERENCE LS-OUT(1) LS-DETAIL RETURNING LS-RC
              WHEN "signal_to_noise"
                CALL STATIC "rm_astroobs_signal_to_noise" USING BY VALUE WS-P(1) WS-P(2) WS-P(3) WS-P(4) WS-P(5) WS-P(6)
                  BY REFERENCE LS-OUT(1) LS-DETAIL RETURNING LS-RC
@@ -186,6 +195,21 @@
                  BY REFERENCE LS-OUT(1) LS-DETAIL RETURNING LS-RC
              WHEN "limiting_source_rate_ccd"
                CALL STATIC "rm_astroobs_limiting_source_rate_ccd" USING BY VALUE WS-P(1) WS-P(2) WS-P(3) WS-P(4) WS-P(5) WS-P(6) WS-P(7) WS-P(8)
+                 BY REFERENCE LS-OUT(1) LS-DETAIL RETURNING LS-RC
+             WHEN "ozone_optical_depth_from_table"
+               CALL STATIC "rm_astroobs_ozone_optical_depth_from_table" USING BY VALUE WS-P(1) WS-P(2)
+                 BY REFERENCE LS-OUT(1) LS-DETAIL RETURNING LS-RC
+             WHEN "ozone_cross_section_interpolated"
+               CALL STATIC "rm_astroobs_ozone_cross_section_interpolated" USING BY VALUE WS-P(1)
+                 BY REFERENCE LS-OUT(1) LS-DETAIL RETURNING LS-RC
+             WHEN "ozone_column_from_dobson"
+               CALL STATIC "rm_astroobs_ozone_column_from_dobson" USING BY VALUE WS-P(1)
+                 BY REFERENCE LS-OUT(1) LS-DETAIL RETURNING LS-RC
+             WHEN "ozone_optical_depth"
+               CALL STATIC "rm_astroobs_ozone_optical_depth" USING BY VALUE WS-P(1) WS-P(2)
+                 BY REFERENCE LS-OUT(1) LS-DETAIL RETURNING LS-RC
+             WHEN "ozone_extinction_magnitude"
+               CALL STATIC "rm_astroobs_ozone_extinction_magnitude" USING BY VALUE WS-P(1) WS-P(2)
                  BY REFERENCE LS-OUT(1) LS-DETAIL RETURNING LS-RC
              WHEN "magnitude_total"
                MOVE LS-N TO WS-LEN
