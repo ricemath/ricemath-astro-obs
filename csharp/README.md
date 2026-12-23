@@ -8,14 +8,33 @@ It needs .NET 10 or later and has no third-party package.
 
 ## Install
 
-Add the assembly `RiceMath.AstroObs` to your project, with a reference to the project or to the built
-`RiceMath.AstroObs.dll`:
+Add the NuGet package. It holds the C library for each platform, so you install no other library:
+
+```sh
+dotnet add package RiceMath.AstroObs
+```
+
+The package has no package dependency. It holds the C library at `runtimes/<rid>/native/` for these platforms:
+
+| Platform | Runtime id | File |
+| --- | --- | --- |
+| Linux, x64 | `linux-x64` | `libricemath_astro_obs_capi.so` |
+| Linux, ARM64 | `linux-arm64` | `libricemath_astro_obs_capi.so` |
+| macOS, Intel | `osx-x64` | `libricemath_astro_obs_capi.dylib` |
+| macOS, Apple silicon | `osx-arm64` | `libricemath_astro_obs_capi.dylib` |
+| Windows, x64 | `win-x64` | `ricemath_astro_obs_capi.dll` |
+
+Not built: Windows on ARM64 (`win-arm64`). The release workflows build no C library for it, so the package
+has no file for it. On that platform, build the C library yourself and set `RICEMATH_ASTRO_OBS_LIB`.
+
+To use the source instead of the package, add a reference to the project and build the C library with
+`cargo build --release -p ricemath-astro-obs-capi`:
 
 ```sh
 dotnet add reference csharp/src/RiceMath.AstroObs.csproj
 ```
 
-The assembly does not hold the C library. Build it with `cargo build --release -p ricemath-astro-obs-capi`.
+The workflow `.github/workflows/nuget.yml` builds the package. A `v*` tag publishes it.
 The loader tries these places in order:
 
 1. The file set by the environment variable `RICEMATH_ASTRO_OBS_LIB` (a full path).
@@ -28,7 +47,7 @@ The file name is `libricemath_astro_obs_capi.so` on Linux, `libricemath_astro_ob
 
 ## Example
 
-Save this as `Program.cs` in a project that references the assembly:
+Save this as `Program.cs` in a project that references the package:
 
 ```csharp
 using RiceMath.AstroObs;
@@ -44,7 +63,7 @@ catch (AstroObsException error)
 }
 ```
 
-Run it with the path to your C library:
+Run it. With the package, no library variable is needed. With a source build, give the path to your C library:
 
 ```sh
 RICEMATH_ASTRO_OBS_LIB=/absolute/path/libricemath_astro_obs_capi.so dotnet run

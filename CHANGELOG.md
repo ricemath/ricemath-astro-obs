@@ -2,6 +2,7 @@
 
 ## Unreleased
 
+- C#: NuGet package `RiceMath.AstroObs` with the C library for linux-x64, linux-arm64, osx-x64, osx-arm64 and win-x64 (none for win-arm64), and the workflow `.github/workflows/nuget.yml`. No change to the functions or their results.
 - Fortran and COBOL: the five ozone functions, with tests on `tests/data/ozone.tsv`. No change to other results.
 - Tests and docs only, no change to the functions or their results: `tests/plain_api_unchanged.rs` pins the plain signatures, the C header and the result bits; `docs/uncertainty-scope.md` lists the scope and the seams for numbers with an uncertainty; `benches/plain_calls.rs` and `docs/benchmarks.md` give the time per call.
 - Rust: new module `ozone` with the ozone optical depth from a cross section you give (or a table), the column in Dobson units and the extinction in magnitudes. C, Java, Python, MATLAB/Octave, Excel, XLL and WebAssembly/JavaScript bindings are available in both precisions; other language bindings follow later.
