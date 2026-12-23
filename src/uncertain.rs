@@ -216,7 +216,7 @@ pub enum UncertainError {
 impl fmt::Display for UncertainError {
     fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
         match self {
-            Self::BadStdDev { input } if input.is_empty() => {
+            Self::BadStdDev { input: "" } => {
                 write!(f, "std_dev is negative, infinite or NaN")
             }
             Self::BadStdDev { input } => {
@@ -256,7 +256,9 @@ const TOL: f64 = 1e-12;
 
 #[expect(
     clippy::indexing_slicing,
-    reason = "every index is below the const generic size N of the arrays"
+    clippy::float_cmp,
+    clippy::needless_range_loop,
+    reason = "every index is below the const generic size N; the diagonal and symmetry must be exact"
 )]
 fn check_correlation<const N: usize>(r: &[[f64; N]; N]) -> Result<(), UncertainError> {
     let bad = |reason| Err(UncertainError::BadCorrelation { reason });
@@ -370,6 +372,10 @@ pub(crate) fn propagate<const N: usize>(
 }
 
 /// Rounds an `f64` standard deviation once to `f32`; the value is the plain `f32` result.
+#[expect(
+    clippy::cast_possible_truncation,
+    reason = "the one rounding of an f64 result to f32 is the intent"
+)]
 pub(crate) fn narrow(x: f32, p: Uncertain<f64>) -> Result<Uncertain<f32>, UncertainError> {
     let std_dev = p.std_dev as f32;
     if !std_dev.is_finite() {

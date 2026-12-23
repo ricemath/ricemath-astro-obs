@@ -150,6 +150,10 @@ fn bad_std_dev_and_correlation() {
 struct Rng(u64);
 
 impl Rng {
+    #[expect(
+        clippy::cast_precision_loss,
+        reason = "53 random bits are the f64 mantissa, so the conversion is exact"
+    )]
     fn uniform(&mut self) -> f64 {
         self.0 ^= self.0 << 13;
         self.0 ^= self.0 >> 7;
@@ -158,14 +162,14 @@ impl Rng {
     }
     fn normal(&mut self) -> f64 {
         let (a, b) = (self.uniform(), self.uniform());
-        (-2.0 * a.ln()).sqrt() * (2.0 * std::f64::consts::PI * b).cos()
+        (-2.0 * a.ln()).sqrt() * (2.0 * core::f64::consts::PI * b).cos()
     }
 }
 
 /// Fixed-seed Monte Carlo through the plain function. With `rho != 0`, inputs 1 and 2 are correlated.
 fn monte_carlo(f: impl Fn(&[f64]) -> f64, v: &[f64], s: &[f64], rho: f64) -> f64 {
     let mut rng = Rng(0x9E37_79B9_7F4A_7C15);
-    let n = 200_000;
+    let n: i32 = 200_000;
     let (mut sum, mut sq) = (0.0, 0.0);
     for _ in 0..n {
         let z: Vec<f64> = v.iter().map(|_| rng.normal()).collect();
@@ -178,8 +182,8 @@ fn monte_carlo(f: impl Fn(&[f64]) -> f64, v: &[f64], s: &[f64], rho: f64) -> f64
         sum += y;
         sq += y * y;
     }
-    let mean = sum / n as f64;
-    (sq / n as f64 - mean * mean).sqrt()
+    let mean = sum / f64::from(n);
+    (sq / f64::from(n) - mean * mean).sqrt()
 }
 
 fn check(name: &str, u: f64, mc: f64) {
