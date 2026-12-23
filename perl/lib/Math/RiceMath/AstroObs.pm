@@ -155,6 +155,8 @@ my @functions = (
     [qw(ozone_optical_depth_from_table rm_astroobs_ozone_optical_depth_from_table wavelengths cross_sections wavelength dobson)],
 );
 
+my %TWO_TABLE = map { $_ => 1 } qw(ozone_cross_section_interpolated ozone_optical_depth_from_table);
+
 for my $row (@functions) {
     my ( $name, $cname, @arguments ) = @{$row};
     for my $suffix ( q{}, '_f32' ) {
@@ -165,10 +167,12 @@ for my $row (@functions) {
             $bound ||= Math::RiceMath::AstroObs::FFI::bind_function(
                 $cname . $suffix,
                 scalar @arguments,
-                $suffix ne q{},
-                $name eq 'langley_fit',
-                $name eq 'magnitude_total',
-                ( $name =~ /^ozone_(?:cross_section_interpolated|optical_depth_from_table)$/xms ? 2 : 0 )
+                {
+                    single  => $suffix ne q{},
+                    fit     => $name eq 'langley_fit',
+                    array   => $name eq 'magnitude_total',
+                    leading => ( $TWO_TABLE{$name} ? 2 : 0 ),
+                }
             );
             return $bound->(@_);
         };

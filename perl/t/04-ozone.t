@@ -22,7 +22,9 @@ sub list_or_number {
 for my $suffix ( q{}, '_f32' ) {
     my $file = "$data/ozone" . ( $suffix ? '_f32' : q{} ) . '.tsv';
     open my $in, '<', $file or croak "Cannot read $file";
-    my @rows = grep { !/^\#|^function\t/xms } map { chomp; $_ } <$in>;
+    my @lines = <$in>;
+    chomp @lines;
+    my @rows = grep { !/^\#|^function\t/xms } @lines;
     close $in or croak "Cannot close $file";
     my ( %valid, %invalid );
     for my $row (@rows) {

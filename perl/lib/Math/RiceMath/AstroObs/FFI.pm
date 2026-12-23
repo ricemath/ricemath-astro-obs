@@ -49,8 +49,11 @@ sub instance {
 }
 
 sub bind_function {
-    my ( $cname, $arity, $single, $fit, $array, $leading ) = @_;
-    $leading ||= 0;
+    my ( $cname, $arity, $kind ) = @_;
+    my $single  = $kind->{single};
+    my $fit     = $kind->{fit};
+    my $array   = $kind->{array};
+    my $leading = $kind->{leading} || 0;
     my $api  = instance();
     my $type = $single ? 'float' : 'double';
     my $result_class
