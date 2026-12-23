@@ -120,7 +120,8 @@ is
                elsif Wavelength = X1 then
                   return (Ok => True, Value => S1);
                end if;
-               return Value_Of (S0 + (S1 - S0) * ((Wavelength - X0) / (X1 - X0)));
+               return Value_Of
+                 (S0 + (S1 - S0) * ((Wavelength - X0) / (X1 - X0)));
             end if;
          end;
       end loop;

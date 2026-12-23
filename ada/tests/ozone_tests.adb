@@ -43,22 +43,6 @@ package body Ozone_Tests is
    function Text (Row : Fields; I : Positive) return String
    is (Ada.Strings.Unbounded.To_String (Row (I)));
 
-   function Number (S : String) return Long_Float is
-   begin
-      if S = "inf" then
-         return Long_Float'Last * 2.0;
-      elsif S = "-inf" then
-         return -(Long_Float'Last * 2.0);
-      elsif S = "nan" then
-         declare
-            Zero : constant Long_Float := Long_Float'Value ("0.0");
-         begin
-            return Zero / Zero;
-         end;
-      end if;
-      return Long_Float'Value (S);
-   end Number;
-
    generic
       type Real is digits <>;
       with package Oz is new Ricemath_Astro_Obs.Ozone (Real);
@@ -72,7 +56,16 @@ package body Ozone_Tests is
       Rows  : Natural := 0;
       Head  : Boolean := True;
 
-      function One (S : String) return Real is (Real (Number (S)));
+      Zero : constant Real := Real'Value ("0.0");
+
+      function One (S : String) return Real
+      is (if S = "inf" then 1.0 / Zero
+          elsif S = "-inf" then -1.0 / Zero
+          elsif S = "nan" then Zero / Zero
+          else Real'Value (S));
+
+      function Number (S : String) return Long_Float
+      is (Long_Float'Value (S));
 
       function List (S : String) return Oz.Real_Array is
          N : Natural := 1;

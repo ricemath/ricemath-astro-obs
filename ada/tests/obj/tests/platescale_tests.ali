@@ -29,7 +29,7 @@ RV NO_IMPLEMENTATION_ASPECT_SPECIFICATIONS
 RV NO_IMPLEMENTATION_PRAGMAS
 RV NO_ELABORATION_CODE
 
-U platescale_tests%b	platescale_tests.adb	291b60c0 OO PF PK
+U platescale_tests%b	platescale_tests.adb	216ad31e OO PF PK
 W ada%s			ada.ads			ada.ali
 Z ada.exceptions%s	a-except.adb		a-except.ali
 W ada.numerics%s	a-numeri.ads		a-numeri.ali
@@ -105,13 +105,13 @@ D gnat.ads		20250523110204 b5988c27 gnat%s
 D g-souinf.ads		20250523110204 470146ee gnat.source_info%s
 D interfac.ads		20250523110204 9111f9c1 interfaces%s
 D i-cstrea.ads		20250523110204 ffd01b9d interfaces.c_streams%s
-D platescale_tests.ads	20261220165032 bb216bfb platescale_tests%s
-D platescale_tests.adb	20261220165219 14eb57fe platescale_tests%b
-D ricemath_astro_obs.ads  20261220165032 1245d75c ricemath_astro_obs%s
-D ricemath_astro_obs-platescale.ads  20261220165032 f73389fa ricemath_astro_obs.platescale%s
-D ricemath_astro_obs-platescale.adb  20261220165032 78d80364 ricemath_astro_obs.platescale%b
-D ricemath_astro_obs-seeing.ads  20261220165134 f9ac4c6d ricemath_astro_obs.seeing%s
-D ricemath_astro_obs-seeing.adb  20261220165330 ec414df7 ricemath_astro_obs.seeing%b
+D platescale_tests.ads	20261223120028 bb216bfb platescale_tests%s
+D platescale_tests.adb	20261223120028 1c9ae420 platescale_tests%b
+D ricemath_astro_obs.ads  20261223120028 4ef08b03 ricemath_astro_obs%s
+D ricemath_astro_obs-platescale.ads  20261223120028 f73389fa ricemath_astro_obs.platescale%s
+D ricemath_astro_obs-platescale.adb  20261223120028 78d80364 ricemath_astro_obs.platescale%b
+D ricemath_astro_obs-seeing.ads  20261223120028 f9ac4c6d ricemath_astro_obs.seeing%s
+D ricemath_astro_obs-seeing.adb  20261223120028 ec414df7 ricemath_astro_obs.seeing%b
 D system.ads		20250523110204 14286b0f system%s
 D s-assert.ads		20250523110204 9c4520c7 system.assertions%s
 D s-crtl.ads		20250523110204 beb39b9e system.crtl%s
@@ -254,10 +254,10 @@ G c Z b b [is_finite platescale_tests__plate64 31 13 12_4]
 G c Z b b [fail platescale_tests__plate64 34 13 12_4]
 G c Z b b [value_of platescale_tests__plate64 37 13 12_4]
 G c Z b b [positive platescale_tests__plate64 42 13 12_4]
-G c Z b b [dawes_limit platescale_tests__see64 11 13 13_4]
-G c Z b b [seeing_fwhm_fried platescale_tests__see64 13 13 13_4]
-G c Z b b [seeing_fwhm_power platescale_tests__see64 15 13 13_4]
-G c Z b b [resultIP platescale_tests__see64 5 9 13_4]
+G c Z b b [dawes_limit platescale_tests__see64 15 13 13_4]
+G c Z b b [seeing_fwhm_fried platescale_tests__see64 17 13 13_4]
+G c Z b b [seeing_fwhm_power platescale_tests__see64 19 13 13_4]
+G c Z b b [resultIP platescale_tests__see64 6 9 13_4]
 G c Z b b [sqrt platescale_tests__see64__fns 53 13 6_4_13_4]
 G c Z b b [log platescale_tests__see64__fns 76 13 6_4_13_4]
 G c Z b b [log platescale_tests__see64__fns 80 13 6_4_13_4]
@@ -310,12 +310,12 @@ G c Z b b [case_typeDF platescale_tests 15 9 none]
 G c Z b b [case_typeIP platescale_tests 15 9 none]
 G c Z b b [realsIP platescale_tests 20 9 none]
 G c Z b b [test_platescale platescale_tests 25 14 none]
-G c Z b b [props32R platescale_tests__props32GP4891 99 14 none]
+G c Z b b [props32R platescale_tests__props32GP4894 99 14 none]
 G c Z b b [props32 platescale_tests 99 14 none]
-G c Z b b [props64R platescale_tests__props64GP4948 100 14 none]
+G c Z b b [props64R platescale_tests__props64GP4951 100 14 none]
 G c Z b b [props64 platescale_tests 100 14 none]
 G r i none [b platescale_tests 7 1 none] [platescale ricemath_astro_obs 8 28 none]
-G r i none [b platescale_tests 7 1 none] [seeing ricemath_astro_obs 4 28 none]
+G r i none [b platescale_tests 7 1 none] [seeing ricemath_astro_obs 5 28 none]
 G r s test_suite [suite platescale_tests 4 13 none] [test_suiteIP aunit__test_suites 82 9 none]
 G r s test_case [suite platescale_tests 4 13 none] [test_caseIP aunit__test_cases 116 9 none]
 G r c none [suite platescale_tests 4 13 none] [add_test aunit__test_suites 48 14 none]
@@ -349,13 +349,13 @@ G r c none [diffraction_limit platescale_tests__plate64 31 13 12_4] [no_value_er
 G r s error [resultIP platescale_tests__plate64 10 9 12_4] [errorIP ricemath_astro_obs 16 9 none]
 G r c none [fail platescale_tests__plate64 34 13 12_4] [invalid ricemath_astro_obs 30 13 none]
 G r c none [value_of platescale_tests__plate64 37 13 12_4] [no_value_error ricemath_astro_obs 33 13 none]
-G r c none [dawes_limit platescale_tests__see64 11 13 13_4] [invalid ricemath_astro_obs 30 13 none]
-G r c none [dawes_limit platescale_tests__see64 11 13 13_4] [no_value_error ricemath_astro_obs 33 13 none]
-G r c none [seeing_fwhm_fried platescale_tests__see64 13 13 13_4] [invalid ricemath_astro_obs 30 13 none]
-G r c none [seeing_fwhm_fried platescale_tests__see64 13 13 13_4] [no_value_error ricemath_astro_obs 33 13 none]
-G r c none [seeing_fwhm_power platescale_tests__see64 15 13 13_4] [invalid ricemath_astro_obs 30 13 none]
-G r c none [seeing_fwhm_power platescale_tests__see64 15 13 13_4] [no_value_error ricemath_astro_obs 33 13 none]
-G r s error [resultIP platescale_tests__see64 5 9 13_4] [errorIP ricemath_astro_obs 16 9 none]
+G r c none [dawes_limit platescale_tests__see64 15 13 13_4] [invalid ricemath_astro_obs 30 13 none]
+G r c none [dawes_limit platescale_tests__see64 15 13 13_4] [no_value_error ricemath_astro_obs 33 13 none]
+G r c none [seeing_fwhm_fried platescale_tests__see64 17 13 13_4] [invalid ricemath_astro_obs 30 13 none]
+G r c none [seeing_fwhm_fried platescale_tests__see64 17 13 13_4] [no_value_error ricemath_astro_obs 33 13 none]
+G r c none [seeing_fwhm_power platescale_tests__see64 19 13 13_4] [invalid ricemath_astro_obs 30 13 none]
+G r c none [seeing_fwhm_power platescale_tests__see64 19 13 13_4] [no_value_error ricemath_astro_obs 33 13 none]
+G r s error [resultIP platescale_tests__see64 6 9 13_4] [errorIP ricemath_astro_obs 16 9 none]
 G r c none [make platescale_tests__see64 22 13 13_4] [no_value_error ricemath_astro_obs 33 13 none]
 G r c none [name platescale_tests 17 24 none] [format aunit 44 13 none]
 G r c none [register_tests platescale_tests 18 25 none] [register_routine aunit__test_cases__registration 65 17 none]
@@ -363,12 +363,12 @@ G r s test_case [case_typeIP platescale_tests 15 9 none] [test_caseIP aunit__tes
 G r c none [test_platescale platescale_tests 25 14 none] [invalid ricemath_astro_obs 30 13 none]
 G r c none [test_platescale platescale_tests 25 14 none] [no_value_error ricemath_astro_obs 33 13 none]
 G r c none [test_platescale platescale_tests 25 14 none] [assert aunit__assertions 48 14 none]
-G r c none [props32R platescale_tests__props32GP4891 99 14 none] [invalid ricemath_astro_obs 30 13 none]
-G r c none [props32R platescale_tests__props32GP4891 99 14 none] [no_value_error ricemath_astro_obs 33 13 none]
-G r c none [props32R platescale_tests__props32GP4891 99 14 none] [assert aunit__assertions 48 14 none]
-G r c none [props64R platescale_tests__props64GP4948 100 14 none] [invalid ricemath_astro_obs 30 13 none]
-G r c none [props64R platescale_tests__props64GP4948 100 14 none] [no_value_error ricemath_astro_obs 33 13 none]
-G r c none [props64R platescale_tests__props64GP4948 100 14 none] [assert aunit__assertions 48 14 none]
+G r c none [props32R platescale_tests__props32GP4894 99 14 none] [invalid ricemath_astro_obs 30 13 none]
+G r c none [props32R platescale_tests__props32GP4894 99 14 none] [no_value_error ricemath_astro_obs 33 13 none]
+G r c none [props32R platescale_tests__props32GP4894 99 14 none] [assert aunit__assertions 48 14 none]
+G r c none [props64R platescale_tests__props64GP4951 100 14 none] [invalid ricemath_astro_obs 30 13 none]
+G r c none [props64R platescale_tests__props64GP4951 100 14 none] [no_value_error ricemath_astro_obs 33 13 none]
+G r c none [props64R platescale_tests__props64GP4951 100 14 none] [assert aunit__assertions 48 14 none]
 X 26 ada_containers-aunit_lists.ads
 53R9*Cursor
 X 27 aunit.ads
@@ -410,7 +410,7 @@ X 42 platescale_tests.ads
 X 43 platescale_tests.adb
 11K12 Plate32[45|8] 99r48
 12K12 Plate64[45|8] 27r11 100r53
-13K12 See64[47|4] 31r20 31r36 32r20 32r36 33r20 33r36 41r19
+13K12 See64[47|5] 31r20 31r36 32r20 32r36 33r20 33r36 41r19
 15R9 Case_Type<32|41R9> 28|101p14 104p14 107p13 113p13 31|57p14 60p14 32|57p14
 . 60p14 91P14 98P14 101P13 43|15e69 17P24 17r34 18P25 18r52 101r34 107r52
 . 118r66
@@ -427,9 +427,9 @@ X 43 platescale_tests.adb
 28r7 P{45|10R9[12]} 37r15 37r29
 29r7 A{45|10R9[12]} 42r15 42r34
 30r7 Bad{45|10R9[12]} 44r19 44r35
-31r7 D{47|5R9[13]} 38r15 38r34
-32r7 F{47|5R9[13]} 39r15 39r34
-33r7 S{47|5R9[13]} 40r15 40r29
+31r7 D{47|6R9[13]} 38r15 38r34
+32r7 F{47|6R9[13]} 39r15 39r34
+33r7 S{47|6R9[13]} 40r15 40r29
 34r7 Wide{45|10R9[12]} 46r19 46r36
 35r7 Off{45|10R9[12]} 48r19 48r35
 50f11 Angle=50:11{long_float} 51r42
@@ -472,11 +472,11 @@ X 45 ricemath_astro_obs-platescale.ads
 28V13*Focal_Plane_Offset{10R9[43|12]} 43|35s33[12] 51s22[12] 56s24[12] 92s29[77]
 31V13*Diffraction_Limit{10R9[43|12]} 43|34s33[12] 57s24[12] 63s23[12] 65s22[12]
 X 47 ricemath_astro_obs-seeing.ads
-4k28*Seeing 43|4w25 13r44 47|18e30
-5R9*Result 43|31r26[13] 32r26[13] 33r26[13]
-5b17*Ok{boolean} 43|38r17[13] 39r17[13] 40r17[13] 41r43[13]
-7f23*Value{long_float} 43|38r36[13] 39r36[13] 40r31[13]
-11V13*Dawes_Limit{5R9[43|13]} 43|31s42[13] 41s25[13]
-13V13*Seeing_Fwhm_Fried{5R9[43|13]} 43|32s42[13]
-15V13*Seeing_Fwhm_Power{5R9[43|13]} 43|33s42[13]
+5k28*Seeing 43|4w25 13r44 47|22e30
+6R9*Result 43|31r26[13] 32r26[13] 33r26[13]
+6b17*Ok{boolean} 43|38r17[13] 39r17[13] 40r17[13] 41r43[13]
+9f13*Value{long_float} 43|38r36[13] 39r36[13] 40r31[13]
+15V13*Dawes_Limit{6R9[43|13]} 43|31s42[13] 41s25[13]
+17V13*Seeing_Fwhm_Fried{6R9[43|13]} 43|32s42[13]
+19V13*Seeing_Fwhm_Power{6R9[43|13]} 43|33s42[13]
 
