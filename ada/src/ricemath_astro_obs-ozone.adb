@@ -6,24 +6,24 @@ is
    C_Log10_E : constant Long_Float := 0.4342944819032518;
    Log10_E   : constant Real := Real (C_Log10_E);
 
-   Not_Finite   : aliased constant String :=
+   Not_Finite  : aliased constant String :=
      "the result is not a finite value of the type";
-   At_Least_0   : aliased constant String := "must be finite and at least 0";
-   At_Least_1   : aliased constant String := "must be finite and at least 1";
-   Finite_Text  : aliased constant String := "must be finite";
-   Need_Two     : aliased constant String := "needs at least 2 values";
-   Same_Length  : aliased constant String :=
+   At_Least_0  : aliased constant String := "must be finite and at least 0";
+   At_Least_1  : aliased constant String := "must be finite and at least 1";
+   Finite_Text : aliased constant String := "must be finite";
+   Need_Two    : aliased constant String := "needs at least 2 values";
+   Same_Length : aliased constant String :=
      "must have the length of wavelengths";
-   Increasing   : aliased constant String := "must be strictly increasing";
-   In_Table     : aliased constant String := "must be inside the table";
+   Increasing  : aliased constant String := "must be strictly increasing";
+   In_Table    : aliased constant String := "must be inside the table";
 
-   Dobson_Name   : aliased constant String := "dobson";
-   Sigma_Name    : aliased constant String := "cross_section";
-   Sigmas_Name   : aliased constant String := "cross_sections";
-   Waves_Name    : aliased constant String := "wavelengths";
-   Wave_Name     : aliased constant String := "wavelength";
-   Depth_Name    : aliased constant String := "optical_depth";
-   Airmass_Name  : aliased constant String := "airmass";
+   Dobson_Name  : aliased constant String := "dobson";
+   Sigma_Name   : aliased constant String := "cross_section";
+   Sigmas_Name  : aliased constant String := "cross_sections";
+   Waves_Name   : aliased constant String := "wavelengths";
+   Wave_Name    : aliased constant String := "wavelength";
+   Depth_Name   : aliased constant String := "optical_depth";
+   Airmass_Name : aliased constant String := "airmass";
 
    function Is_Finite (V : Real) return Boolean
    is (V = V and then abs V <= Real'Last);
@@ -59,8 +59,7 @@ is
       return Value_Of (Dobson * Dobson_Unit);
    end Ozone_Column_From_Dobson;
 
-   function Ozone_Optical_Depth (Cross_Section, Dobson : Real) return Result
-   is
+   function Ozone_Optical_Depth (Cross_Section, Dobson : Real) return Result is
    begin
       if Not_Nonneg (Cross_Section) then
          return Bad (Sigma_Name'Access, At_Least_0'Access);
@@ -120,8 +119,8 @@ is
                elsif Wavelength = X1 then
                   return (Ok => True, Value => S1);
                end if;
-               return Value_Of
-                 (S0 + (S1 - S0) * ((Wavelength - X0) / (X1 - X0)));
+               return
+                 Value_Of (S0 + (S1 - S0) * ((Wavelength - X0) / (X1 - X0)));
             end if;
          end;
       end loop;
