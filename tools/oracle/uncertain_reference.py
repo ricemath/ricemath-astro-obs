@@ -122,7 +122,7 @@ def main():
             print("\t".join(row))
     for z, r in [[0.0, 758.0], [0.5, 758.0], [1.3, 5.0], [1.5707963267948966, 758.0], [1.0, 0.01]]:
         g = airmass_exponential_grad(mp.mpf(z), mp.mpf(r))
-        row = ["airmass_exponential", "2", repr(z), repr(r), "", "", "", fmt(g[1]), fmt(g[0]), "", "", ""]
+        row = ["airmass_exponential", "2", repr(z), repr(r), "", "", "", fmt(g[0]), fmt(g[1]), "", "", ""]
         print("\t".join(row))
 
 
