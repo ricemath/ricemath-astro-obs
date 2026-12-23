@@ -480,7 +480,14 @@ fn every_spec_function_is_a_documented_public_item() {
         let doc = before.rsplit("\n}\n").next().unwrap_or_default();
         assert!(doc.contains("/// # Errors"), "{name} has no Errors section");
     }
-    assert_eq!(sources.matches("\npub fn ").count(), names.len());
+    // The uncertain forms (`_u`, `_u_f32`, `_propagate`) are tested in tests/uncertain.rs.
+    let plain = sources
+        .lines()
+        .filter_map(|l| l.strip_prefix("pub fn "))
+        .map(|l| l.split(['<', '(']).next().unwrap_or_default())
+        .filter(|n| !(n.ends_with("_u") || n.ends_with("_u_f32") || n.ends_with("_propagate")))
+        .count();
+    assert_eq!(plain, names.len());
 }
 
 // ---- README function examples: each call below is shown in README.md with its printed result.

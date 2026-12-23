@@ -147,6 +147,293 @@ pub fn airmass_spherical<T: Float>(zenith: T, radius_ratio: T) -> Result<T, Erro
     value(x)
 }
 
+use crate::uncertain::{Limit, Measured, Propagated, Uncertain, UncertainError, narrow, propagate};
+
+/// The plane-parallel airmass 1 / cos(zenith) with the gradient (low-level form).
+///
+/// # Usage
+///
+/// Arrays of value and standard deviation and an optional correlation matrix (symmetric, diagonal 1,
+/// positive semidefinite). The gradient holds every partial derivative, also of an exact input.
+/// The value has the bits of the plain [`airmass_plane_parallel`]; the standard deviation comes from the exact
+/// partial derivatives. An input within 2 standard deviations of its limit gives a `near_limit`
+/// warning.
+///
+/// # Errors
+///
+/// The error of the plain call, a negative, infinite or NaN standard deviation, or a derivative
+/// that is not finite.
+///
+/// # Examples
+///
+/// ```
+/// use ricemath_astro_obs::uncertain::Measured;
+/// use ricemath_astro_obs::airmass::airmass_plane_parallel_propagate;
+/// let p = airmass_plane_parallel_propagate([0.5], [0.01; 1], None).unwrap();
+/// assert!(p.output.std_dev > 0.0);
+/// assert_eq!(p.gradient.len(), 1);
+/// ```
+///
+/// # How it fits
+///
+/// This form of [`airmass_plane_parallel`] carries a standard deviation with each number.
+///
+/// # See also
+///
+/// [`airmass_plane_parallel`], the plain call; [`Measured`] and [`Uncertain`].
+pub fn airmass_plane_parallel_propagate(
+    value: [f64; 1],
+    std_dev: [f64; 1],
+    correlation: Option<&[[f64; 1]; 1]>,
+) -> Result<Propagated<f64, 1>, UncertainError> {
+    const LIMITS: [Limit; 1] = [Limit {
+        name: "zenith",
+        lo: 0.0,
+        hi: core::f64::consts::FRAC_PI_2,
+    }];
+    let v = value;
+    let x = airmass_plane_parallel(v[0])?;
+    let gradient = {
+        let c = libm::cos(v[0]);
+        [libm::sin(v[0]) / (c * c)]
+    };
+    propagate(&LIMITS, x, gradient, value, std_dev, correlation)
+}
+
+/// The plane-parallel airmass 1 / cos(zenith) with its standard deviation.
+///
+/// # Usage
+///
+/// One `Measured` for each input, in the order of the plain function.
+/// The value has the bits of the plain [`airmass_plane_parallel`]; the standard deviation comes from the exact
+/// partial derivatives. An input within 2 standard deviations of its limit gives a `near_limit`
+/// warning.
+///
+/// # Errors
+///
+/// The error of the plain call, a negative, infinite or NaN standard deviation, or a derivative
+/// that is not finite.
+///
+/// # Examples
+///
+/// ```
+/// use ricemath_astro_obs::uncertain::Measured;
+/// use ricemath_astro_obs::airmass::airmass_plane_parallel_u;
+/// let y = airmass_plane_parallel_u(Measured::new(0.5, 0.01).unwrap()).unwrap();
+/// assert!(y.std_dev > 0.0);
+/// ```
+///
+/// # How it fits
+///
+/// This form of [`airmass_plane_parallel`] carries a standard deviation with each number.
+///
+/// # See also
+///
+/// [`airmass_plane_parallel`], the plain call; [`Measured`] and [`Uncertain`].
+pub fn airmass_plane_parallel_u(zenith: Measured<f64>) -> Result<Uncertain<f64>, UncertainError> {
+    airmass_plane_parallel_propagate([zenith.value()], [zenith.std_dev()], None).map(|p| p.output)
+}
+
+/// The plane-parallel airmass 1 / cos(zenith) with its standard deviation, for `f32`.
+///
+/// # Usage
+///
+/// The derivatives are calculated in `f64`; the value is the plain `f32` result and the standard
+/// deviation is rounded once at the end.
+/// The value has the bits of the plain [`airmass_plane_parallel`]; the standard deviation comes from the exact
+/// partial derivatives. An input within 2 standard deviations of its limit gives a `near_limit`
+/// warning.
+///
+/// # Errors
+///
+/// The error of the plain call, a negative, infinite or NaN standard deviation, or a derivative
+/// that is not finite.
+///
+/// # Examples
+///
+/// ```
+/// use ricemath_astro_obs::uncertain::Measured;
+/// use ricemath_astro_obs::airmass::airmass_plane_parallel_u_f32;
+/// let y = airmass_plane_parallel_u_f32(Measured::new(0.5_f32, 0.01).unwrap()).unwrap();
+/// assert!(y.std_dev > 0.0);
+/// ```
+///
+/// # How it fits
+///
+/// This form of [`airmass_plane_parallel`] carries a standard deviation with each number.
+///
+/// # See also
+///
+/// [`airmass_plane_parallel`], the plain call; [`Measured`] and [`Uncertain`].
+pub fn airmass_plane_parallel_u_f32(
+    zenith: Measured<f32>,
+) -> Result<Uncertain<f32>, UncertainError> {
+    let x = airmass_plane_parallel(zenith.value())?;
+    let p = airmass_plane_parallel_propagate(
+        [f64::from(zenith.value()).min(core::f64::consts::FRAC_PI_2)],
+        [f64::from(zenith.std_dev())],
+        None,
+    )?;
+    narrow(x, p.output)
+}
+
+/// The airmass of a homogeneous spherical atmosphere with the gradient (low-level form).
+///
+/// # Usage
+///
+/// Arrays of value and standard deviation and an optional correlation matrix (symmetric, diagonal 1,
+/// positive semidefinite). The gradient holds every partial derivative, also of an exact input.
+/// The value has the bits of the plain [`airmass_spherical`]; the standard deviation comes from the exact
+/// partial derivatives. An input within 2 standard deviations of its limit gives a `near_limit`
+/// warning.
+///
+/// # Errors
+///
+/// The error of the plain call, a negative, infinite or NaN standard deviation, or a derivative
+/// that is not finite.
+///
+/// # Examples
+///
+/// ```
+/// use ricemath_astro_obs::uncertain::Measured;
+/// use ricemath_astro_obs::airmass::airmass_spherical_propagate;
+/// let p = airmass_spherical_propagate([0.5, 758.0], [0.01; 2], None).unwrap();
+/// assert!(p.output.std_dev > 0.0);
+/// assert_eq!(p.gradient.len(), 2);
+/// ```
+///
+/// # How it fits
+///
+/// This form of [`airmass_spherical`] carries a standard deviation with each number.
+///
+/// # See also
+///
+/// [`airmass_spherical`], the plain call; [`Measured`] and [`Uncertain`].
+pub fn airmass_spherical_propagate(
+    value: [f64; 2],
+    std_dev: [f64; 2],
+    correlation: Option<&[[f64; 2]; 2]>,
+) -> Result<Propagated<f64, 2>, UncertainError> {
+    const LIMITS: [Limit; 2] = [
+        Limit {
+            name: "zenith",
+            lo: 0.0,
+            hi: core::f64::consts::FRAC_PI_2,
+        },
+        Limit {
+            name: "radius_ratio",
+            lo: 0.0,
+            hi: f64::INFINITY,
+        },
+    ];
+    let v = value;
+    let x = airmass_spherical(v[0], v[1])?;
+    let gradient = {
+        let (s, c, r) = (libm::sin(v[0]), libm::cos(v[0]), v[1]);
+        let root = libm::hypot(r * c, libm::sqrt(2.0 * r + 1.0));
+        let w = r * c * c + 1.0;
+        let dr = if c >= 0.0 {
+            s * s / (root * (w + c * root))
+        } else {
+            w / root - c
+        };
+        [r * x * s / root, dr]
+    };
+    propagate(&LIMITS, x, gradient, value, std_dev, correlation)
+}
+
+/// The airmass of a homogeneous spherical atmosphere with its standard deviation.
+///
+/// # Usage
+///
+/// One `Measured` for each input, in the order of the plain function.
+/// The value has the bits of the plain [`airmass_spherical`]; the standard deviation comes from the exact
+/// partial derivatives. An input within 2 standard deviations of its limit gives a `near_limit`
+/// warning.
+///
+/// # Errors
+///
+/// The error of the plain call, a negative, infinite or NaN standard deviation, or a derivative
+/// that is not finite.
+///
+/// # Examples
+///
+/// ```
+/// use ricemath_astro_obs::uncertain::Measured;
+/// use ricemath_astro_obs::airmass::airmass_spherical_u;
+/// let y = airmass_spherical_u(Measured::new(0.5, 0.01).unwrap(), Measured::new(758.0, 0.01).unwrap()).unwrap();
+/// assert!(y.std_dev > 0.0);
+/// ```
+///
+/// # How it fits
+///
+/// This form of [`airmass_spherical`] carries a standard deviation with each number.
+///
+/// # See also
+///
+/// [`airmass_spherical`], the plain call; [`Measured`] and [`Uncertain`].
+pub fn airmass_spherical_u(
+    zenith: Measured<f64>,
+    radius_ratio: Measured<f64>,
+) -> Result<Uncertain<f64>, UncertainError> {
+    airmass_spherical_propagate(
+        [zenith.value(), radius_ratio.value()],
+        [zenith.std_dev(), radius_ratio.std_dev()],
+        None,
+    )
+    .map(|p| p.output)
+}
+
+/// The airmass of a homogeneous spherical atmosphere with its standard deviation, for `f32`.
+///
+/// # Usage
+///
+/// The derivatives are calculated in `f64`; the value is the plain `f32` result and the standard
+/// deviation is rounded once at the end.
+/// The value has the bits of the plain [`airmass_spherical`]; the standard deviation comes from the exact
+/// partial derivatives. An input within 2 standard deviations of its limit gives a `near_limit`
+/// warning.
+///
+/// # Errors
+///
+/// The error of the plain call, a negative, infinite or NaN standard deviation, or a derivative
+/// that is not finite.
+///
+/// # Examples
+///
+/// ```
+/// use ricemath_astro_obs::uncertain::Measured;
+/// use ricemath_astro_obs::airmass::airmass_spherical_u_f32;
+/// let y = airmass_spherical_u_f32(Measured::new(0.5_f32, 0.01).unwrap(), Measured::new(758.0_f32, 0.01).unwrap()).unwrap();
+/// assert!(y.std_dev > 0.0);
+/// ```
+///
+/// # How it fits
+///
+/// This form of [`airmass_spherical`] carries a standard deviation with each number.
+///
+/// # See also
+///
+/// [`airmass_spherical`], the plain call; [`Measured`] and [`Uncertain`].
+pub fn airmass_spherical_u_f32(
+    zenith: Measured<f32>,
+    radius_ratio: Measured<f32>,
+) -> Result<Uncertain<f32>, UncertainError> {
+    let x = airmass_spherical(zenith.value(), radius_ratio.value())?;
+    let p = airmass_spherical_propagate(
+        [
+            f64::from(zenith.value()).min(core::f64::consts::FRAC_PI_2),
+            f64::from(radius_ratio.value()),
+        ],
+        [
+            f64::from(zenith.std_dev()),
+            f64::from(radius_ratio.std_dev()),
+        ],
+        None,
+    )?;
+    narrow(x, p.output)
+}
+
 #[cfg(test)]
 mod tests {
     use super::{airmass_plane_parallel, airmass_spherical};

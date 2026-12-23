@@ -125,6 +125,11 @@ fn scope_table_lists_every_public_function() {
     let doc = fs::read_to_string(root().join("docs/uncertainty-scope.md")).unwrap();
     let mut missing = Vec::new();
     for (name, _) in rust_signatures() {
+        // An uncertain form is listed under the row of its plain function.
+        let name = ["_u_f32", "_u", "_propagate"]
+            .iter()
+            .find_map(|s| name.strip_suffix(s))
+            .map_or(name.clone(), str::to_string);
         let prefix = format!("| `{name}` |");
         let ok = doc
             .lines()
