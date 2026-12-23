@@ -90,11 +90,8 @@ func zenithGuard(v, s []float64) error {
 	if !(pos > 0 && finite64(pos)) {
 		return nil
 	}
-	z, err := ZenithDistance(v[0], v[1], v[2])
-	if err != nil {
-		return nil
-	}
-	if z <= 2*pos || math.Pi-z <= 2*pos {
+	// a point without a plain zenith distance has no guard; the plain call reports its own error
+	if z, err := ZenithDistance(v[0], v[1], v[2]); err == nil && (z <= 2*pos || math.Pi-z <= 2*pos) {
 		return &UnavailableError{Reason: "no single slope for hour_angle, declination, latitude within 2 standard deviations of the zenith or of its opposite point"}
 	}
 	return nil
