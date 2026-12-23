@@ -549,21 +549,26 @@ contains
         res(1) = real(r32, c_double)
       end if
     case ("ozone_optical_depth_from_table")
-      if (n < 0) return
+      if (n < 4 .or. mod(n - 2, 2) /= 0) return
       if (lane == 64) then
-        call magnitude_total(a(1:n), r64, status, detail)
+        call ozone_optical_depth_from_table(a(1:(n-2)/2), a((n-2)/2+1:n-2), a(n-1), a(n), r64, &
+          status, detail)
         res(1) = r64
       else
-        call magnitude_total(real(a(1:n), c_float), r32, status, detail)
+        call ozone_optical_depth_from_table(real(a(1:(n-2)/2), c_float), &
+          real(a((n-2)/2+1:n-2), c_float), real(a(n-1), c_float), real(a(n), c_float), r32, &
+          status, detail)
         res(1) = real(r32, c_double)
       end if
     case ("ozone_cross_section_interpolated")
-      if (n < 0) return
+      if (n < 3 .or. mod(n - 1, 2) /= 0) return
       if (lane == 64) then
-        call magnitude_total(a(1:n), r64, status, detail)
+        call ozone_cross_section_interpolated(a(1:(n-1)/2), a((n-1)/2+1:n-1), a(n), r64, status, &
+          detail)
         res(1) = r64
       else
-        call magnitude_total(real(a(1:n), c_float), r32, status, detail)
+        call ozone_cross_section_interpolated(real(a(1:(n-1)/2), c_float), &
+          real(a((n-1)/2+1:n-1), c_float), real(a(n), c_float), r32, status, detail)
         res(1) = real(r32, c_double)
       end if
     case ("ozone_column_from_dobson")

@@ -1125,38 +1125,56 @@ module ricemath_astro_obs
       type(c_ptr), value :: detail
       integer(c_int32_t) :: r
     end function c_limiting_source_rate_ccd_f32
-    function c_ozone_optical_depth_from_table_f64(magnitudes, magnitudes_len, out, &
+    function c_ozone_optical_depth_from_table_f64(wavelengths, wavelengths_len, cross_sections, &
+      cross_sections_len, wavelength, dobson, out, &
       detail) bind(C, name="rm_astroobs_ozone_optical_depth_from_table") result(r)
-      import :: c_ptr, c_size_t, c_int32_t
-      type(c_ptr), value :: magnitudes
-      integer(c_size_t), value :: magnitudes_len
+      import :: c_double, c_ptr, c_size_t, c_int32_t
+      type(c_ptr), value :: wavelengths
+      integer(c_size_t), value :: wavelengths_len
+      type(c_ptr), value :: cross_sections
+      integer(c_size_t), value :: cross_sections_len
+      real(c_double), value :: wavelength
+      real(c_double), value :: dobson
       type(c_ptr), value :: out
       type(c_ptr), value :: detail
       integer(c_int32_t) :: r
     end function c_ozone_optical_depth_from_table_f64
-    function c_ozone_optical_depth_from_table_f32(magnitudes, magnitudes_len, out, &
+    function c_ozone_optical_depth_from_table_f32(wavelengths, wavelengths_len, cross_sections, &
+      cross_sections_len, wavelength, dobson, out, &
       detail) bind(C, name="rm_astroobs_ozone_optical_depth_from_table_f32") result(r)
-      import :: c_ptr, c_size_t, c_int32_t
-      type(c_ptr), value :: magnitudes
-      integer(c_size_t), value :: magnitudes_len
+      import :: c_float, c_ptr, c_size_t, c_int32_t
+      type(c_ptr), value :: wavelengths
+      integer(c_size_t), value :: wavelengths_len
+      type(c_ptr), value :: cross_sections
+      integer(c_size_t), value :: cross_sections_len
+      real(c_float), value :: wavelength
+      real(c_float), value :: dobson
       type(c_ptr), value :: out
       type(c_ptr), value :: detail
       integer(c_int32_t) :: r
     end function c_ozone_optical_depth_from_table_f32
-    function c_ozone_cross_section_interpolated_f64(magnitudes, magnitudes_len, out, &
+    function c_ozone_cross_section_interpolated_f64(wavelengths, wavelengths_len, cross_sections, &
+      cross_sections_len, wavelength, out, &
       detail) bind(C, name="rm_astroobs_ozone_cross_section_interpolated") result(r)
-      import :: c_ptr, c_size_t, c_int32_t
-      type(c_ptr), value :: magnitudes
-      integer(c_size_t), value :: magnitudes_len
+      import :: c_double, c_ptr, c_size_t, c_int32_t
+      type(c_ptr), value :: wavelengths
+      integer(c_size_t), value :: wavelengths_len
+      type(c_ptr), value :: cross_sections
+      integer(c_size_t), value :: cross_sections_len
+      real(c_double), value :: wavelength
       type(c_ptr), value :: out
       type(c_ptr), value :: detail
       integer(c_int32_t) :: r
     end function c_ozone_cross_section_interpolated_f64
-    function c_ozone_cross_section_interpolated_f32(magnitudes, magnitudes_len, out, &
+    function c_ozone_cross_section_interpolated_f32(wavelengths, wavelengths_len, cross_sections, &
+      cross_sections_len, wavelength, out, &
       detail) bind(C, name="rm_astroobs_ozone_cross_section_interpolated_f32") result(r)
-      import :: c_ptr, c_size_t, c_int32_t
-      type(c_ptr), value :: magnitudes
-      integer(c_size_t), value :: magnitudes_len
+      import :: c_float, c_ptr, c_size_t, c_int32_t
+      type(c_ptr), value :: wavelengths
+      integer(c_size_t), value :: wavelengths_len
+      type(c_ptr), value :: cross_sections
+      integer(c_size_t), value :: cross_sections_len
+      real(c_float), value :: wavelength
       type(c_ptr), value :: out
       type(c_ptr), value :: detail
       integer(c_int32_t) :: r
@@ -3217,68 +3235,90 @@ contains
     end if
   end subroutine limiting_source_rate_ccd_f32
 
-  subroutine ozone_optical_depth_from_table_f64(magnitudes, out, status, detail)
-    real(c_double), intent(in), contiguous, target :: magnitudes(:)
+  subroutine ozone_optical_depth_from_table_f64(wavelengths, cross_sections, wavelength, dobson, &
+      out, status, detail)
+    real(c_double), intent(in), contiguous, target :: wavelengths(:)
+    real(c_double), intent(in), contiguous, target :: cross_sections(:)
+    real(c_double), intent(in) :: wavelength
+    real(c_double), intent(in) :: dobson
     real(c_double), intent(out), target :: out
     integer(c_int32_t), intent(out) :: status
     type(astroobs_error_detail), intent(inout), optional, target :: detail
     real(c_double), target :: empty(1)
-    type(c_ptr) :: pm, pd
+    type(c_ptr) :: p1, p2, pd
     empty = 0
-    pm = c_loc(empty)
+    p1 = c_loc(empty)
+    p2 = c_loc(empty)
     pd = c_null_ptr
-    if (size(magnitudes) > 0) pm = c_loc(magnitudes)
+    if (size(wavelengths) > 0) p1 = c_loc(wavelengths)
+    if (size(cross_sections) > 0) p2 = c_loc(cross_sections)
     if (present(detail)) pd = c_loc(detail)
-    status = c_ozone_optical_depth_from_table_f64(pm, int(size(magnitudes), c_size_t), &
-      c_loc(out), pd)
+    status = c_ozone_optical_depth_from_table_f64(p1, int(size(wavelengths), c_size_t), p2, &
+      int(size(cross_sections), c_size_t), wavelength, dobson, c_loc(out), pd)
   end subroutine ozone_optical_depth_from_table_f64
 
-  subroutine ozone_optical_depth_from_table_f32(magnitudes, out, status, detail)
-    real(c_float), intent(in), contiguous, target :: magnitudes(:)
+  subroutine ozone_optical_depth_from_table_f32(wavelengths, cross_sections, wavelength, dobson, &
+      out, status, detail)
+    real(c_float), intent(in), contiguous, target :: wavelengths(:)
+    real(c_float), intent(in), contiguous, target :: cross_sections(:)
+    real(c_float), intent(in) :: wavelength
+    real(c_float), intent(in) :: dobson
     real(c_float), intent(out), target :: out
     integer(c_int32_t), intent(out) :: status
     type(astroobs_error_detail), intent(inout), optional, target :: detail
     real(c_float), target :: empty(1)
-    type(c_ptr) :: pm, pd
+    type(c_ptr) :: p1, p2, pd
     empty = 0
-    pm = c_loc(empty)
+    p1 = c_loc(empty)
+    p2 = c_loc(empty)
     pd = c_null_ptr
-    if (size(magnitudes) > 0) pm = c_loc(magnitudes)
+    if (size(wavelengths) > 0) p1 = c_loc(wavelengths)
+    if (size(cross_sections) > 0) p2 = c_loc(cross_sections)
     if (present(detail)) pd = c_loc(detail)
-    status = c_ozone_optical_depth_from_table_f32(pm, int(size(magnitudes), c_size_t), &
-      c_loc(out), pd)
+    status = c_ozone_optical_depth_from_table_f32(p1, int(size(wavelengths), c_size_t), p2, &
+      int(size(cross_sections), c_size_t), wavelength, dobson, c_loc(out), pd)
   end subroutine ozone_optical_depth_from_table_f32
 
-  subroutine ozone_cross_section_interpolated_f64(magnitudes, out, status, detail)
-    real(c_double), intent(in), contiguous, target :: magnitudes(:)
+  subroutine ozone_cross_section_interpolated_f64(wavelengths, cross_sections, wavelength, out, &
+      status, detail)
+    real(c_double), intent(in), contiguous, target :: wavelengths(:)
+    real(c_double), intent(in), contiguous, target :: cross_sections(:)
+    real(c_double), intent(in) :: wavelength
     real(c_double), intent(out), target :: out
     integer(c_int32_t), intent(out) :: status
     type(astroobs_error_detail), intent(inout), optional, target :: detail
     real(c_double), target :: empty(1)
-    type(c_ptr) :: pm, pd
+    type(c_ptr) :: p1, p2, pd
     empty = 0
-    pm = c_loc(empty)
+    p1 = c_loc(empty)
+    p2 = c_loc(empty)
     pd = c_null_ptr
-    if (size(magnitudes) > 0) pm = c_loc(magnitudes)
+    if (size(wavelengths) > 0) p1 = c_loc(wavelengths)
+    if (size(cross_sections) > 0) p2 = c_loc(cross_sections)
     if (present(detail)) pd = c_loc(detail)
-    status = c_ozone_cross_section_interpolated_f64(pm, int(size(magnitudes), c_size_t), &
-      c_loc(out), pd)
+    status = c_ozone_cross_section_interpolated_f64(p1, int(size(wavelengths), c_size_t), p2, &
+      int(size(cross_sections), c_size_t), wavelength, c_loc(out), pd)
   end subroutine ozone_cross_section_interpolated_f64
 
-  subroutine ozone_cross_section_interpolated_f32(magnitudes, out, status, detail)
-    real(c_float), intent(in), contiguous, target :: magnitudes(:)
+  subroutine ozone_cross_section_interpolated_f32(wavelengths, cross_sections, wavelength, out, &
+      status, detail)
+    real(c_float), intent(in), contiguous, target :: wavelengths(:)
+    real(c_float), intent(in), contiguous, target :: cross_sections(:)
+    real(c_float), intent(in) :: wavelength
     real(c_float), intent(out), target :: out
     integer(c_int32_t), intent(out) :: status
     type(astroobs_error_detail), intent(inout), optional, target :: detail
     real(c_float), target :: empty(1)
-    type(c_ptr) :: pm, pd
+    type(c_ptr) :: p1, p2, pd
     empty = 0
-    pm = c_loc(empty)
+    p1 = c_loc(empty)
+    p2 = c_loc(empty)
     pd = c_null_ptr
-    if (size(magnitudes) > 0) pm = c_loc(magnitudes)
+    if (size(wavelengths) > 0) p1 = c_loc(wavelengths)
+    if (size(cross_sections) > 0) p2 = c_loc(cross_sections)
     if (present(detail)) pd = c_loc(detail)
-    status = c_ozone_cross_section_interpolated_f32(pm, int(size(magnitudes), c_size_t), &
-      c_loc(out), pd)
+    status = c_ozone_cross_section_interpolated_f32(p1, int(size(wavelengths), c_size_t), p2, &
+      int(size(cross_sections), c_size_t), wavelength, c_loc(out), pd)
   end subroutine ozone_cross_section_interpolated_f32
 
   subroutine ozone_column_from_dobson_f64(dobson, out, status, detail)

@@ -39,7 +39,12 @@ def parse() -> list[dict]:
                 inputs.append(p.split()[-1])
         if shape == "arrays":
             shape = "fit" if base == "langley_fit" else "total"
+            if shape == "total" and sum(p.startswith("size_t") for p in params) > 1:
+                shape = "table"
         funcs.append({"base": base, "lane": lane, "kind": kind, "args": inputs, "shape": shape})
+        if shape == "table":
+            funcs[-1]["arrs"] = inputs[:2]
+            funcs[-1]["scalars"] = inputs[2:]
     return funcs
 
 
@@ -123,6 +128,27 @@ def c_interface(f: dict) -> str:
     n, kind, lane = f["base"], f["kind"], f["lane"]
     cname = f"rm_astroobs_{n}" + ("_f32" if lane == "f32" else "")
     fname = f"c_{n}_{lane}"
+    if f["shape"] == "table":
+        arrs, scal = f["arrs"], f["scalars"]
+        names = []
+        for a in arrs:
+            names += [a, a + "_len"]
+        names += [*scal, "out", "detail"]
+        decl = []
+        for a in arrs:
+            decl.append(f"      type(c_ptr), value :: {a}")
+            decl.append(f"      integer(c_size_t), value :: {a}_len")
+        decl += [f"      real({kind}), value :: {a}" for a in scal]
+        decl += ["      type(c_ptr), value :: out", "      type(c_ptr), value :: detail"]
+        return "\n".join(
+            [
+                fill(f"    function {fname}(", names, f') bind(C, name="{cname}") result(r)'),
+                f"      import :: {kind}, c_ptr, c_size_t, c_int32_t",
+                *decl,
+                "      integer(c_int32_t) :: r",
+                f"    end function {fname}",
+            ]
+        )
     if f["shape"] in ("fit", "total"):
         arrs = ["airmass", "magnitude"] if f["shape"] == "fit" else ["magnitudes"]
         out = f"line_fit_{lane}" if f["shape"] == "fit" else None
@@ -178,6 +204,34 @@ def wrapper(f: dict) -> str:
             "    else",
             fill(f"      status = {cfn}(", [*f["args"], "c_loc(out)", "c_null_ptr"], ")"),
             "    end if",
+        ]
+    elif f["shape"] == "table":
+        arrs, scal = f["arrs"], f["scalars"]
+        names = [*arrs, *scal, "out", "status", "detail"]
+        body = [fill(f"  subroutine {sub}(", names, ")")]
+        body += [f"    real({kind}), intent(in), contiguous, target :: {a}(:)" for a in arrs]
+        body += [f"    real({kind}), intent(in) :: {a}" for a in scal]
+        body += [
+            f"    real({kind}), intent(out), target :: out",
+            "    integer(c_int32_t), intent(out) :: status",
+            "    type(astroobs_error_detail), intent(inout), optional, target :: detail",
+            f"    real({kind}), target :: empty(1)",
+            "    type(c_ptr) :: p1, p2, pd",
+            "    empty = 0",
+            "    p1 = c_loc(empty)",
+            "    p2 = c_loc(empty)",
+            "    pd = c_null_ptr",
+            f"    if (size({arrs[0]}) > 0) p1 = c_loc({arrs[0]})",
+            f"    if (size({arrs[1]}) > 0) p2 = c_loc({arrs[1]})",
+            "    if (present(detail)) pd = c_loc(detail)",
+            fill(
+                f"    status = {cfn}(",
+                [
+                    "p1", f"int(size({arrs[0]}), c_size_t)", "p2",
+                    f"int(size({arrs[1]}), c_size_t)", *scal, "c_loc(out)", "pd",
+                ],
+                ")",
+            ),
         ]
     elif f["shape"] == "fit":
         names = ["airmass", "magnitude", "slope", "intercept", "status", "detail"]
@@ -377,6 +431,24 @@ def dispatch_text(funcs: list[dict]) -> str:
                 fill(f"        call {b}(", args32, ")", "          "),
                 "        res(1) = real(r32, c_double)",
             ))
+            out.append("      end if")
+        elif f64["shape"] == "table":
+            ns = len(f64["scalars"])
+            out.append(f"      if (n < {ns + 2} .or. mod(n - {ns}, 2) /= 0) return")
+            m = f"(n-{ns})/2"
+            sc = [f"a(n-{ns - 1 - i})" if i < ns - 1 else "a(n)" for i in range(ns)]
+            out.append("      if (lane == 64) then")
+            out.append(fill(
+                f"        call {b}(", [f"a(1:{m})", f"a({m}+1:n-{ns})", *sc, "r64", "status", "detail"],
+                ")", "          "))
+            out.append("        res(1) = r64")
+            out.append("      else")
+            out.append(fill(
+                f"        call {b}(",
+                [f"real(a(1:{m}), c_float)", f"real(a({m}+1:n-{ns}), c_float)",
+                 *[f"real({x}, c_float)" for x in sc], "r32", "status", "detail"],
+                ")", "          "))
+            out.append("        res(1) = real(r32, c_double)")
             out.append("      end if")
         elif f64["shape"] == "fit":
             out.append("      if (n < 2 .or. mod(n, 2) /= 0) return")
