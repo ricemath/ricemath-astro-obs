@@ -194,8 +194,8 @@ func parallacticAngleRateGrad(v []float64, _ float64) []float64 {
 	sd, cd := math.Sin(v[1]), math.Cos(v[1])
 	yp := ch * cl
 	xp := cl * sd * sh
-	ypt := [3]float64{-sh * cl, -ch * sl, 0}
-	xpt := [3]float64{cl * sd * ch, -sl * sd * sh, cl * cd * sh}
+	ypt := [3]float64{-sh * cl, 0, -ch * sl}
+	xpt := [3]float64{cl * sd * ch, cl * cd * sh, -sl * sd * sh}
 	n := x*yp - y*xp
 	r2 := x*x + y*y
 	out := make([]float64, 3)
