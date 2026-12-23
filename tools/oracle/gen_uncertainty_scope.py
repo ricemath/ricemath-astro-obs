@@ -1,14 +1,18 @@
-"""Writes docs/uncertainty-scope.md: every public function of src/, in scope or not for numbers with an
-uncertainty, the input limits (read from the doc comments of src/) and the seams (steps and slopes at 50
+"""Write docs/uncertainty-scope.md.
+
+Every public function of src/, in scope or not for numbers with an
+uncertainty, the input limits (read from the doc comments of src/) and the seams (steps and
+slopes at 50
 digits with mpmath; the formulas here are written from the mathematics, they do not call the crate).
 
 Run from the repository root: python3 -I tools/oracle/gen_uncertainty_scope.py
-Scope rule: a function that takes real numbers (f64 or f32) and returns a number or a small record of
-numbers is in scope. Seam rule: a seam is a corner when its step is at most 1 % of the std_dev that the
+Scope rule: a function that takes real numbers (f64 or f32) and returns a number or a small
+record of
+numbers is in scope. Seam rule: a seam is a corner when its step is at most 1 % of the std_dev
+that the
 caller can expect (stated per seam), otherwise a jump.
 """
 
-import glob
 import re
 from pathlib import Path
 
@@ -19,10 +23,11 @@ ROOT = Path(__file__).resolve().parents[2]
 SIGMA = mp.mpf("1e-3")  # typical std_dev of an angle in radian or of a magnitude
 
 
-def functions():
+def functions() -> list:
+    """List the public generic functions of src/."""
     out = []
-    for path in sorted(glob.glob(str(ROOT / "src" / "*.rs"))):
-        text = Path(path).read_text()
+    for path in sorted((ROOT / "src").glob("*.rs")):
+        text = path.read_text()
         lines = text.splitlines()
         for m in re.finditer(
             r"^pub fn (\w+)<T: Float>\((.*?)\)\s*->\s*([^{]*)\{", text, re.DOTALL | re.MULTILINE
@@ -35,11 +40,12 @@ def functions():
                 i -= 1
             doc.reverse()
             params = " ".join(m.group(2).split()).rstrip(",")
-            out.append((m.group(1), Path(path).stem, params, m.group(3).strip(), doc))
+            out.append((m.group(1), path.stem, params, m.group(3).strip(), doc))
     return sorted(out)
 
 
-def limits(doc):
+def limits(doc: list) -> str:
+    """Return the input limits from the doc lines."""
     keep = [
         d
         for d in doc
@@ -50,15 +56,16 @@ def limits(doc):
 
 
 # Seams: formula pieces written from the mathematics, evaluated at the switch point.
-def seam_airmass_spherical():
+def seam_airmass_spherical() -> tuple:
+    """Return seam place, step and the two slopes."""
     r = mp.mpf(758)
     top = 2 * r + 1
 
-    def a(z):
+    def a(z: mp.mpf) -> mp.mpf:
         rc = r * mp.cos(z)
         return top / (mp.hypot(rc, mp.sqrt(top)) + rc)
 
-    def b(z):
+    def b(z: mp.mpf) -> mp.mpf:
         rc = r * mp.cos(z)
         return mp.hypot(rc, mp.sqrt(top)) - rc
 
@@ -71,10 +78,11 @@ def seam_airmass_spherical():
     )
 
 
-def seam_airmass_exponential():
+def seam_airmass_exponential() -> tuple:
+    """Return seam place, step and the two slopes."""
     r = mp.mpf(758)
 
-    def x(z):
+    def x(z: mp.mpf) -> mp.mpf:
         s = r * mp.sin(z)
         return mp.mpf(
             mp.quad(lambda u: mp.exp(-u) / mp.sqrt(1 - (s / (r + u)) ** 2), [0, 1, 10, 100, mp.inf])
@@ -84,15 +92,16 @@ def seam_airmass_exponential():
     return "zenith = 0 (returns 1), radius_ratio 758", x(h * h) - 1, mp.mpf(0), (x(h) - 1) / h
 
 
-def seam_refraction_from_true():
+def seam_refraction_from_true() -> tuple:
+    """Return seam place, step and the two slopes."""
     z = mp.mpf(1)
 
-    def r_a(n):
+    def r_a(n: mp.mpf) -> mp.mpf:
         c, s = mp.cos(z), mp.sin(z)
         root = mp.sqrt((n - 1) * (n + 1) + c * c)
         return mp.asin(s / n * (n - 1) * (n + 1) / (root + c))
 
-    def r_b(n):
+    def r_b(n: mp.mpf) -> mp.mpf:
         c, s = mp.cos(z), mp.sin(z)
         root = n * mp.sqrt(1 - (s / n) ** 2)
         return mp.asin(s / n * (n - 1) * (n + 1) / (root + c))
@@ -106,12 +115,14 @@ def seam_refraction_from_true():
     )
 
 
-def seam_magnitude_sum():
-    def f_low(m1):  # magnitude_1 below magnitude_2 (lo = m1), magnitude_2 = 10
+def seam_magnitude_sum() -> tuple:
+    """Return seam place, step and the two slopes."""
+
+    def f_low(m1: mp.mpf) -> mp.mpf:  # magnitude_1 below magnitude_2 (lo = m1), magnitude_2 = 10
         d = 10 - m1
         return m1 - mp.mpf(5) / 2 * mp.log10(1 + 10 ** (-mp.mpf(2) / 5 * d))
 
-    def f_high(m1):  # magnitude_1 above magnitude_2 (lo = m2)
+    def f_high(m1: mp.mpf) -> mp.mpf:  # magnitude_1 above magnitude_2 (lo = m2)
         d = m1 - 10
         return 10 - mp.mpf(5) / 2 * mp.log10(1 + 10 ** (-mp.mpf(2) / 5 * d))
 
@@ -124,7 +135,8 @@ def seam_magnitude_sum():
     )
 
 
-def guard_bound():
+def guard_bound() -> mp.mpf:
+    """Return the largest jump of the rounding guard at 1 ulp, in radian."""
     eps = mp.mpf(2) ** -52
     return 2 * (mp.pi / 2 - mp.asin(mp.sqrt(1 - eps)))
 
@@ -137,7 +149,8 @@ SEAMS = {
 }
 GUARDS = {
     "zenith_distance": "hav_z clamped to 1 (rounding guard)",
-    "zenith_distance_rate": "hav_z clamped to 1 (rounding guard); error at the zenith (domain edge)",
+    "zenith_distance_rate": "hav_z clamped to 1 (rounding guard); error at the "
+    "zenith (domain edge)",
     "refraction_shell_from_apparent": "ratio clamped to 1 before asin (rounding guard)",
 }
 EDGES = {
@@ -145,15 +158,18 @@ EDGES = {
     "diffraction_limit": "error when 1.22 lambda / D exceeds 1 (domain edge, no value)",
     "signal_to_noise": "error when the variance is zero (domain edge, no value)",
     "refraction_from_apparent": "returns 0 at index 1 and at zenith 0 (domain edge)",
-    "refraction_shell_from_true": "bisection on refraction_shell_from_apparent; returns 0 at zenith 0 or index 1",
+    "refraction_shell_from_true": "bisection on refraction_shell_from_apparent; "
+    "returns 0 at zenith 0 or index 1",
 }
 
 
-def fmt(x):
+def fmt(x: mp.mpf) -> str:
+    """Format a number with 8 digits."""
     return mp.nstr(x, 8)
 
 
-def verdict(step, slope_l, slope_r):
+def verdict(step: mp.mpf, slope_l: mp.mpf, slope_r: mp.mpf) -> str:
+    """Return corner or jump by the 1 % rule."""
     corner = abs(step) <= SIGMA * max(abs(slope_l), abs(slope_r), mp.mpf(1)) / 100
     kind = "corner" if corner else "jump"
     if corner and abs(slope_l - slope_r) <= mp.mpf("1e-30"):
@@ -162,6 +178,7 @@ def verdict(step, slope_l, slope_r):
 
 
 def main() -> None:
+    """Write the table."""
     rows = []
     seam_notes = []
     for name, mod, params, ret, doc in functions():
@@ -177,25 +194,39 @@ def main() -> None:
         seam = "none: one formula over the whole limit range"
         if name in SEAMS:
             where, step, sl, sr = SEAMS[name]()
-            seam = f"{where}; step {fmt(step)}, slope left {fmt(sl)}, slope right {fmt(sr)}: {verdict(step, sl, sr)}"
+            seam = (
+                f"{where}; step {fmt(step)}, slope left {fmt(sl)}, "
+                f"slope right {fmt(sr)}: {verdict(step, sl, sr)}"
+            )
             seam_notes.append(name)
         elif name in GUARDS:
-            seam = f"{GUARDS[name]}; jump at most {fmt(guard_bound())} rad at 1 ulp: corner for std_dev 1e-3"
+            seam = (
+                f"{GUARDS[name]}; jump at most {fmt(guard_bound())} rad at 1 ulp: "
+                "corner for std_dev 1e-3"
+            )
         elif name in EDGES:
             seam = EDGES[name]
         rows.append(f"| `{name}` | `{mod}` | in scope | {limits(doc)} | {seam} | |")
     head = (
         "# Uncertainty scope of the plain functions\n\n"
-        "Generated by `python3 -I tools/oracle/gen_uncertainty_scope.py`; do not edit by hand. The test\n"
+        "Generated by `python3 -I tools/oracle/gen_uncertainty_scope.py`; do not edit by "
+        "hand. The test\n"
         "`tests/plain_api_unchanged.rs` checks that each public function of `src/` has a row.\n\n"
-        "In scope: a function that takes real numbers (f64 or f32) and returns a number. Not in scope: functions\n"
-        "that take arrays (here `langley_fit`, `magnitude_total`, `ozone_cross_section_interpolated`,\n"
-        "`ozone_optical_depth_from_table`). This crate has no public exact or integer function, callback\n"
+        "In scope: a function that takes real numbers (f64 or f32) and returns a number. "
+        "Not in scope: functions\n"
+        "that take arrays (here `langley_fit`, `magnitude_total`, "
+        "`ozone_cross_section_interpolated`,\n"
+        "`ozone_optical_depth_from_table`). This crate has no public exact or integer "
+        "function, callback\n"
         "function, batch or SIMD function, or helper in `src/`.\n\n"
-        "A seam is a place where the formula, a table row, a clamp or a regime changes. Step and slopes are\n"
-        "calculated with mpmath at 50 digits from the mathematics (not from the crate). Rule: corner when the\n"
-        "step is at most 1 % of the std_dev that the caller can expect; the typical std_dev here is 1e-3 (radian\n"
-        "or magnitude), so a step up to 1e-5 is a corner. Otherwise jump. A domain edge (an error, no value on\n"
+        "A seam is a place where the formula, a table row, a clamp or a regime changes. "
+        "Step and slopes are\n"
+        "calculated with mpmath at 50 digits from the mathematics (not from the crate). "
+        "Rule: corner when the\n"
+        "step is at most 1 % of the std_dev that the caller can expect; the typical "
+        "std_dev here is 1e-3 (radian\n"
+        "or magnitude), so a step up to 1e-5 is a corner. Otherwise jump. A domain edge "
+        "(an error, no value on\n"
         "the other side) is not a seam.\n\n"
         "| function | module | scope | input limits (from the doc in src/) | seams | |\n"
         "|---|---|---|---|---|---|\n"
