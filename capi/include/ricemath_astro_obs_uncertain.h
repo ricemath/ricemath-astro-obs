@@ -68,6 +68,67 @@ typedef struct rm_measured_out_f32 {
 /* Static text of the kind of a note: "no report", "near_limit", "unavailable" or "unknown". */
 const char *rm_astro_obs_note_text(int32_t note);
 
+/* Lower-level _propagate calls. value and std_dev hold the inputs in the plain order; corr is a
+ * row-major n by n matrix or NULL (independent). out_grad may be NULL; it receives the n partial
+ * derivatives. Outputs are written only when the return value is 0. */
+int32_t rm_astroobs_airmass_plane_parallel_propagate(const double *value, const double *std_dev, const double *corr, double *out_value, double *out_std_dev, int32_t *out_note, double *out_grad, rm_astroobs_error_detail *detail);
+int32_t rm_astroobs_airmass_spherical_propagate(const double *value, const double *std_dev, const double *corr, double *out_value, double *out_std_dev, int32_t *out_note, double *out_grad, rm_astroobs_error_detail *detail);
+int32_t rm_astroobs_airmass_exponential_propagate(const double *value, const double *std_dev, const double *corr, double *out_value, double *out_std_dev, int32_t *out_note, double *out_grad, rm_astroobs_error_detail *detail);
+int32_t rm_astroobs_observed_magnitude_propagate(const double *value, const double *std_dev, const double *corr, double *out_value, double *out_std_dev, int32_t *out_note, double *out_grad, rm_astroobs_error_detail *detail);
+int32_t rm_astroobs_extra_atmospheric_magnitude_propagate(const double *value, const double *std_dev, const double *corr, double *out_value, double *out_std_dev, int32_t *out_note, double *out_grad, rm_astroobs_error_detail *detail);
+int32_t rm_astroobs_transmission_propagate(const double *value, const double *std_dev, const double *corr, double *out_value, double *out_std_dev, int32_t *out_note, double *out_grad, rm_astroobs_error_detail *detail);
+int32_t rm_astroobs_extinction_from_optical_depth_propagate(const double *value, const double *std_dev, const double *corr, double *out_value, double *out_std_dev, int32_t *out_note, double *out_grad, rm_astroobs_error_detail *detail);
+int32_t rm_astroobs_optical_depth_from_extinction_propagate(const double *value, const double *std_dev, const double *corr, double *out_value, double *out_std_dev, int32_t *out_note, double *out_grad, rm_astroobs_error_detail *detail);
+int32_t rm_astroobs_optical_depth_power_law_propagate(const double *value, const double *std_dev, const double *corr, double *out_value, double *out_std_dev, int32_t *out_note, double *out_grad, rm_astroobs_error_detail *detail);
+int32_t rm_astroobs_angstrom_exponent_propagate(const double *value, const double *std_dev, const double *corr, double *out_value, double *out_std_dev, int32_t *out_note, double *out_grad, rm_astroobs_error_detail *detail);
+int32_t rm_astroobs_rayleigh_optical_depth_propagate(const double *value, const double *std_dev, const double *corr, double *out_value, double *out_std_dev, int32_t *out_note, double *out_grad, rm_astroobs_error_detail *detail);
+int32_t rm_astroobs_ab_magnitude_propagate(const double *value, const double *std_dev, const double *corr, double *out_value, double *out_std_dev, int32_t *out_note, double *out_grad, rm_astroobs_error_detail *detail);
+int32_t rm_astroobs_flux_density_from_ab_propagate(const double *value, const double *std_dev, const double *corr, double *out_value, double *out_std_dev, int32_t *out_note, double *out_grad, rm_astroobs_error_detail *detail);
+int32_t rm_astroobs_st_magnitude_propagate(const double *value, const double *std_dev, const double *corr, double *out_value, double *out_std_dev, int32_t *out_note, double *out_grad, rm_astroobs_error_detail *detail);
+int32_t rm_astroobs_flux_density_from_st_propagate(const double *value, const double *std_dev, const double *corr, double *out_value, double *out_std_dev, int32_t *out_note, double *out_grad, rm_astroobs_error_detail *detail);
+int32_t rm_astroobs_flux_nu_from_lambda_propagate(const double *value, const double *std_dev, const double *corr, double *out_value, double *out_std_dev, int32_t *out_note, double *out_grad, rm_astroobs_error_detail *detail);
+int32_t rm_astroobs_flux_lambda_from_nu_propagate(const double *value, const double *std_dev, const double *corr, double *out_value, double *out_std_dev, int32_t *out_note, double *out_grad, rm_astroobs_error_detail *detail);
+int32_t rm_astroobs_zenith_distance_propagate(const double *value, const double *std_dev, const double *corr, double *out_value, double *out_std_dev, int32_t *out_note, double *out_grad, rm_astroobs_error_detail *detail);
+int32_t rm_astroobs_parallactic_angle_propagate(const double *value, const double *std_dev, const double *corr, double *out_value, double *out_std_dev, int32_t *out_note, double *out_grad, rm_astroobs_error_detail *detail);
+int32_t rm_astroobs_hour_angle_at_zenith_distance_propagate(const double *value, const double *std_dev, const double *corr, double *out_value, double *out_std_dev, int32_t *out_note, double *out_grad, rm_astroobs_error_detail *detail);
+int32_t rm_astroobs_zenith_distance_rate_propagate(const double *value, const double *std_dev, const double *corr, double *out_value, double *out_std_dev, int32_t *out_note, double *out_grad, rm_astroobs_error_detail *detail);
+int32_t rm_astroobs_parallactic_angle_rate_propagate(const double *value, const double *std_dev, const double *corr, double *out_value, double *out_std_dev, int32_t *out_note, double *out_grad, rm_astroobs_error_detail *detail);
+int32_t rm_astroobs_magnitude_from_flux_ratio_propagate(const double *value, const double *std_dev, const double *corr, double *out_value, double *out_std_dev, int32_t *out_note, double *out_grad, rm_astroobs_error_detail *detail);
+int32_t rm_astroobs_flux_ratio_from_magnitude_propagate(const double *value, const double *std_dev, const double *corr, double *out_value, double *out_std_dev, int32_t *out_note, double *out_grad, rm_astroobs_error_detail *detail);
+int32_t rm_astroobs_magnitude_sum_propagate(const double *value, const double *std_dev, const double *corr, double *out_value, double *out_std_dev, int32_t *out_note, double *out_grad, rm_astroobs_error_detail *detail);
+int32_t rm_astroobs_distance_modulus_propagate(const double *value, const double *std_dev, const double *corr, double *out_value, double *out_std_dev, int32_t *out_note, double *out_grad, rm_astroobs_error_detail *detail);
+int32_t rm_astroobs_distance_from_modulus_propagate(const double *value, const double *std_dev, const double *corr, double *out_value, double *out_std_dev, int32_t *out_note, double *out_grad, rm_astroobs_error_detail *detail);
+int32_t rm_astroobs_absolute_magnitude_propagate(const double *value, const double *std_dev, const double *corr, double *out_value, double *out_std_dev, int32_t *out_note, double *out_grad, rm_astroobs_error_detail *detail);
+int32_t rm_astroobs_magnitude_per_pixel_propagate(const double *value, const double *std_dev, const double *corr, double *out_value, double *out_std_dev, int32_t *out_note, double *out_grad, rm_astroobs_error_detail *detail);
+int32_t rm_astroobs_count_rate_propagate(const double *value, const double *std_dev, const double *corr, double *out_value, double *out_std_dev, int32_t *out_note, double *out_grad, rm_astroobs_error_detail *detail);
+int32_t rm_astroobs_surface_brightness_propagate(const double *value, const double *std_dev, const double *corr, double *out_value, double *out_std_dev, int32_t *out_note, double *out_grad, rm_astroobs_error_detail *detail);
+int32_t rm_astroobs_apparent_magnitude_propagate(const double *value, const double *std_dev, const double *corr, double *out_value, double *out_std_dev, int32_t *out_note, double *out_grad, rm_astroobs_error_detail *detail);
+int32_t rm_astroobs_magnitude_error_from_snr_propagate(const double *value, const double *std_dev, const double *corr, double *out_value, double *out_std_dev, int32_t *out_note, double *out_grad, rm_astroobs_error_detail *detail);
+int32_t rm_astroobs_ozone_column_from_dobson_propagate(const double *value, const double *std_dev, const double *corr, double *out_value, double *out_std_dev, int32_t *out_note, double *out_grad, rm_astroobs_error_detail *detail);
+int32_t rm_astroobs_ozone_optical_depth_propagate(const double *value, const double *std_dev, const double *corr, double *out_value, double *out_std_dev, int32_t *out_note, double *out_grad, rm_astroobs_error_detail *detail);
+int32_t rm_astroobs_ozone_extinction_magnitude_propagate(const double *value, const double *std_dev, const double *corr, double *out_value, double *out_std_dev, int32_t *out_note, double *out_grad, rm_astroobs_error_detail *detail);
+int32_t rm_astroobs_plate_scale_propagate(const double *value, const double *std_dev, const double *corr, double *out_value, double *out_std_dev, int32_t *out_note, double *out_grad, rm_astroobs_error_detail *detail);
+int32_t rm_astroobs_angular_size_propagate(const double *value, const double *std_dev, const double *corr, double *out_value, double *out_std_dev, int32_t *out_note, double *out_grad, rm_astroobs_error_detail *detail);
+int32_t rm_astroobs_size_from_angle_propagate(const double *value, const double *std_dev, const double *corr, double *out_value, double *out_std_dev, int32_t *out_note, double *out_grad, rm_astroobs_error_detail *detail);
+int32_t rm_astroobs_focal_plane_angle_propagate(const double *value, const double *std_dev, const double *corr, double *out_value, double *out_std_dev, int32_t *out_note, double *out_grad, rm_astroobs_error_detail *detail);
+int32_t rm_astroobs_focal_plane_offset_propagate(const double *value, const double *std_dev, const double *corr, double *out_value, double *out_std_dev, int32_t *out_note, double *out_grad, rm_astroobs_error_detail *detail);
+int32_t rm_astroobs_diffraction_limit_propagate(const double *value, const double *std_dev, const double *corr, double *out_value, double *out_std_dev, int32_t *out_note, double *out_grad, rm_astroobs_error_detail *detail);
+int32_t rm_astroobs_refraction_from_apparent_propagate(const double *value, const double *std_dev, const double *corr, double *out_value, double *out_std_dev, int32_t *out_note, double *out_grad, rm_astroobs_error_detail *detail);
+int32_t rm_astroobs_refraction_from_true_propagate(const double *value, const double *std_dev, const double *corr, double *out_value, double *out_std_dev, int32_t *out_note, double *out_grad, rm_astroobs_error_detail *detail);
+int32_t rm_astroobs_differential_refraction_propagate(const double *value, const double *std_dev, const double *corr, double *out_value, double *out_std_dev, int32_t *out_note, double *out_grad, rm_astroobs_error_detail *detail);
+int32_t rm_astroobs_refraction_tan_series_propagate(const double *value, const double *std_dev, const double *corr, double *out_value, double *out_std_dev, int32_t *out_note, double *out_grad, rm_astroobs_error_detail *detail);
+int32_t rm_astroobs_refraction_shell_from_apparent_propagate(const double *value, const double *std_dev, const double *corr, double *out_value, double *out_std_dev, int32_t *out_note, double *out_grad, rm_astroobs_error_detail *detail);
+int32_t rm_astroobs_refraction_shell_from_true_propagate(const double *value, const double *std_dev, const double *corr, double *out_value, double *out_std_dev, int32_t *out_note, double *out_grad, rm_astroobs_error_detail *detail);
+int32_t rm_astroobs_dawes_limit_propagate(const double *value, const double *std_dev, const double *corr, double *out_value, double *out_std_dev, int32_t *out_note, double *out_grad, rm_astroobs_error_detail *detail);
+int32_t rm_astroobs_seeing_fwhm_fried_propagate(const double *value, const double *std_dev, const double *corr, double *out_value, double *out_std_dev, int32_t *out_note, double *out_grad, rm_astroobs_error_detail *detail);
+int32_t rm_astroobs_seeing_fwhm_power_propagate(const double *value, const double *std_dev, const double *corr, double *out_value, double *out_std_dev, int32_t *out_note, double *out_grad, rm_astroobs_error_detail *detail);
+int32_t rm_astroobs_signal_to_noise_propagate(const double *value, const double *std_dev, const double *corr, double *out_value, double *out_std_dev, int32_t *out_note, double *out_grad, rm_astroobs_error_detail *detail);
+int32_t rm_astroobs_exposure_time_propagate(const double *value, const double *std_dev, const double *corr, double *out_value, double *out_std_dev, int32_t *out_note, double *out_grad, rm_astroobs_error_detail *detail);
+int32_t rm_astroobs_limiting_source_rate_propagate(const double *value, const double *std_dev, const double *corr, double *out_value, double *out_std_dev, int32_t *out_note, double *out_grad, rm_astroobs_error_detail *detail);
+int32_t rm_astroobs_signal_to_noise_ccd_propagate(const double *value, const double *std_dev, const double *corr, double *out_value, double *out_std_dev, int32_t *out_note, double *out_grad, rm_astroobs_error_detail *detail);
+int32_t rm_astroobs_exposure_time_ccd_propagate(const double *value, const double *std_dev, const double *corr, double *out_value, double *out_std_dev, int32_t *out_note, double *out_grad, rm_astroobs_error_detail *detail);
+int32_t rm_astroobs_limiting_source_rate_ccd_propagate(const double *value, const double *std_dev, const double *corr, double *out_value, double *out_std_dev, int32_t *out_note, double *out_grad, rm_astroobs_error_detail *detail);
+
 #ifdef __cplusplus
 }
 #endif
