@@ -363,3 +363,492 @@ pub fn flux_lambda_from_nu<T: Float>(flux_density: T, wavelength: T) -> Result<T
     check_positive("wavelength", wavelength)?;
     value(flux_density / wavelength / wavelength / T::JY_PER_FLAMBDA_A2)
 }
+
+use crate::uncertain::{
+    Limit, Measured, Propagated, Uncertain, UncertainError, narrow, propagate,
+};
+
+/// The AB magnitude of a flux density with the gradient (low-level form).
+///
+/// # Usage
+///
+/// Arrays of value and standard deviation and an optional correlation matrix (symmetric, diagonal 1,
+/// positive semidefinite). The gradient holds every partial derivative, also of an exact input.
+/// The value has the bits of the plain [`ab_magnitude`]; the standard deviation comes from the exact
+/// partial derivatives. An input within 2 standard deviations of its limit gives a `near_limit`
+/// warning.
+///
+/// # Errors
+///
+/// The error of the plain call, a negative, infinite or NaN standard deviation, or a derivative
+/// that is not finite.
+///
+/// # Examples
+///
+/// ```
+/// use ricemath_astro_obs::uncertain::Measured;
+/// use ricemath_astro_obs::fluxdensity::ab_magnitude_propagate;
+/// let p = ab_magnitude_propagate([3631.0], [0.01; 1], None).unwrap();
+/// assert!(p.output.std_dev > 0.0);
+/// assert_eq!(p.gradient.len(), 1);
+/// ```
+///
+/// # See also
+///
+/// [`ab_magnitude`], the plain call; [`Measured`] and [`Uncertain`].
+
+pub fn ab_magnitude_propagate(
+    value: [f64; 1],
+    std_dev: [f64; 1],
+    correlation: Option<&[[f64; 1]; 1]>,
+) -> Result<Propagated<f64, 1>, UncertainError> {
+    const LIMITS: [Limit; 1] = [
+        Limit {
+            name: "flux_density",
+            lo: 0.0,
+            hi: f64::INFINITY,
+        },
+    ];
+    let v = value;
+    let x = ab_magnitude(v[0])?;
+    let gradient = [-2.5 / (v[0] * core::f64::consts::LN_10)];
+    propagate(&LIMITS, x, gradient, value, std_dev, correlation)
+}
+
+/// The AB magnitude of a flux density with its standard deviation.
+///
+/// # Usage
+///
+/// One `Measured` for each input, in the order of the plain function.
+/// The value has the bits of the plain [`ab_magnitude`]; the standard deviation comes from the exact
+/// partial derivatives. An input within 2 standard deviations of its limit gives a `near_limit`
+/// warning.
+///
+/// # Errors
+///
+/// The error of the plain call, a negative, infinite or NaN standard deviation, or a derivative
+/// that is not finite.
+///
+/// # Examples
+///
+/// ```
+/// use ricemath_astro_obs::uncertain::Measured;
+/// use ricemath_astro_obs::fluxdensity::ab_magnitude_u;
+/// let y = ab_magnitude_u(Measured::new(3631.0, 0.01).unwrap()).unwrap();
+/// assert!(y.std_dev > 0.0);
+/// ```
+///
+/// # See also
+///
+/// [`ab_magnitude`], the plain call; [`Measured`] and [`Uncertain`].
+
+pub fn ab_magnitude_u(flux_density: Measured<f64>) -> Result<Uncertain<f64>, UncertainError> {
+    ab_magnitude_propagate(
+        [flux_density.value()],
+        [flux_density.std_dev()],
+        None,
+    )
+    .map(|p| p.output)
+}
+
+/// The AB magnitude of a flux density with its standard deviation, for `f32`.
+///
+/// # Usage
+///
+/// The derivatives are calculated in `f64`; the value is the plain `f32` result and the standard
+/// deviation is rounded once at the end.
+/// The value has the bits of the plain [`ab_magnitude`]; the standard deviation comes from the exact
+/// partial derivatives. An input within 2 standard deviations of its limit gives a `near_limit`
+/// warning.
+///
+/// # Errors
+///
+/// The error of the plain call, a negative, infinite or NaN standard deviation, or a derivative
+/// that is not finite.
+///
+/// # Examples
+///
+/// ```
+/// use ricemath_astro_obs::uncertain::Measured;
+/// use ricemath_astro_obs::fluxdensity::ab_magnitude_u_f32;
+/// let y = ab_magnitude_u_f32(Measured::new(3631.0_f32, 0.01).unwrap()).unwrap();
+/// assert!(y.std_dev > 0.0);
+/// ```
+///
+/// # See also
+///
+/// [`ab_magnitude`], the plain call; [`Measured`] and [`Uncertain`].
+
+pub fn ab_magnitude_u_f32(flux_density: Measured<f32>) -> Result<Uncertain<f32>, UncertainError> {
+    let x = ab_magnitude(flux_density.value())?;
+    let p = ab_magnitude_propagate(
+        [f64::from(flux_density.value())],
+        [f64::from(flux_density.std_dev())],
+        None,
+    )?;
+    narrow(x, p.output)
+}
+
+/// The flux density of an AB magnitude with the gradient (low-level form).
+///
+/// # Usage
+///
+/// Arrays of value and standard deviation and an optional correlation matrix (symmetric, diagonal 1,
+/// positive semidefinite). The gradient holds every partial derivative, also of an exact input.
+/// The value has the bits of the plain [`flux_density_from_ab`]; the standard deviation comes from the exact
+/// partial derivatives. An input within 2 standard deviations of its limit gives a `near_limit`
+/// warning.
+///
+/// # Errors
+///
+/// The error of the plain call, a negative, infinite or NaN standard deviation, or a derivative
+/// that is not finite.
+///
+/// # Examples
+///
+/// ```
+/// use ricemath_astro_obs::uncertain::Measured;
+/// use ricemath_astro_obs::fluxdensity::flux_density_from_ab_propagate;
+/// let p = flux_density_from_ab_propagate([20.0], [0.01; 1], None).unwrap();
+/// assert!(p.output.std_dev > 0.0);
+/// assert_eq!(p.gradient.len(), 1);
+/// ```
+///
+/// # See also
+///
+/// [`flux_density_from_ab`], the plain call; [`Measured`] and [`Uncertain`].
+
+pub fn flux_density_from_ab_propagate(
+    value: [f64; 1],
+    std_dev: [f64; 1],
+    correlation: Option<&[[f64; 1]; 1]>,
+) -> Result<Propagated<f64, 1>, UncertainError> {
+    const LIMITS: [Limit; 1] = [
+        Limit {
+            name: "magnitude",
+            lo: f64::NEG_INFINITY,
+            hi: f64::INFINITY,
+        },
+    ];
+    let v = value;
+    let x = flux_density_from_ab(v[0])?;
+    let gradient = [-0.4 * core::f64::consts::LN_10 * x];
+    propagate(&LIMITS, x, gradient, value, std_dev, correlation)
+}
+
+/// The flux density of an AB magnitude with its standard deviation.
+///
+/// # Usage
+///
+/// One `Measured` for each input, in the order of the plain function.
+/// The value has the bits of the plain [`flux_density_from_ab`]; the standard deviation comes from the exact
+/// partial derivatives. An input within 2 standard deviations of its limit gives a `near_limit`
+/// warning.
+///
+/// # Errors
+///
+/// The error of the plain call, a negative, infinite or NaN standard deviation, or a derivative
+/// that is not finite.
+///
+/// # Examples
+///
+/// ```
+/// use ricemath_astro_obs::uncertain::Measured;
+/// use ricemath_astro_obs::fluxdensity::flux_density_from_ab_u;
+/// let y = flux_density_from_ab_u(Measured::new(20.0, 0.01).unwrap()).unwrap();
+/// assert!(y.std_dev > 0.0);
+/// ```
+///
+/// # See also
+///
+/// [`flux_density_from_ab`], the plain call; [`Measured`] and [`Uncertain`].
+
+pub fn flux_density_from_ab_u(magnitude: Measured<f64>) -> Result<Uncertain<f64>, UncertainError> {
+    flux_density_from_ab_propagate(
+        [magnitude.value()],
+        [magnitude.std_dev()],
+        None,
+    )
+    .map(|p| p.output)
+}
+
+/// The flux density of an AB magnitude with its standard deviation, for `f32`.
+///
+/// # Usage
+///
+/// The derivatives are calculated in `f64`; the value is the plain `f32` result and the standard
+/// deviation is rounded once at the end.
+/// The value has the bits of the plain [`flux_density_from_ab`]; the standard deviation comes from the exact
+/// partial derivatives. An input within 2 standard deviations of its limit gives a `near_limit`
+/// warning.
+///
+/// # Errors
+///
+/// The error of the plain call, a negative, infinite or NaN standard deviation, or a derivative
+/// that is not finite.
+///
+/// # Examples
+///
+/// ```
+/// use ricemath_astro_obs::uncertain::Measured;
+/// use ricemath_astro_obs::fluxdensity::flux_density_from_ab_u_f32;
+/// let y = flux_density_from_ab_u_f32(Measured::new(20.0_f32, 0.01).unwrap()).unwrap();
+/// assert!(y.std_dev > 0.0);
+/// ```
+///
+/// # See also
+///
+/// [`flux_density_from_ab`], the plain call; [`Measured`] and [`Uncertain`].
+
+pub fn flux_density_from_ab_u_f32(magnitude: Measured<f32>) -> Result<Uncertain<f32>, UncertainError> {
+    let x = flux_density_from_ab(magnitude.value())?;
+    let p = flux_density_from_ab_propagate(
+        [f64::from(magnitude.value())],
+        [f64::from(magnitude.std_dev())],
+        None,
+    )?;
+    narrow(x, p.output)
+}
+
+/// The ST magnitude of a flux density with the gradient (low-level form).
+///
+/// # Usage
+///
+/// Arrays of value and standard deviation and an optional correlation matrix (symmetric, diagonal 1,
+/// positive semidefinite). The gradient holds every partial derivative, also of an exact input.
+/// The value has the bits of the plain [`st_magnitude`]; the standard deviation comes from the exact
+/// partial derivatives. An input within 2 standard deviations of its limit gives a `near_limit`
+/// warning.
+///
+/// # Errors
+///
+/// The error of the plain call, a negative, infinite or NaN standard deviation, or a derivative
+/// that is not finite.
+///
+/// # Examples
+///
+/// ```
+/// use ricemath_astro_obs::uncertain::Measured;
+/// use ricemath_astro_obs::fluxdensity::st_magnitude_propagate;
+/// let p = st_magnitude_propagate([3.6e-09], [0.01; 1], None).unwrap();
+/// assert!(p.output.std_dev > 0.0);
+/// assert_eq!(p.gradient.len(), 1);
+/// ```
+///
+/// # See also
+///
+/// [`st_magnitude`], the plain call; [`Measured`] and [`Uncertain`].
+
+pub fn st_magnitude_propagate(
+    value: [f64; 1],
+    std_dev: [f64; 1],
+    correlation: Option<&[[f64; 1]; 1]>,
+) -> Result<Propagated<f64, 1>, UncertainError> {
+    const LIMITS: [Limit; 1] = [
+        Limit {
+            name: "flux_density",
+            lo: 0.0,
+            hi: f64::INFINITY,
+        },
+    ];
+    let v = value;
+    let x = st_magnitude(v[0])?;
+    let gradient = [-2.5 / (v[0] * core::f64::consts::LN_10)];
+    propagate(&LIMITS, x, gradient, value, std_dev, correlation)
+}
+
+/// The ST magnitude of a flux density with its standard deviation.
+///
+/// # Usage
+///
+/// One `Measured` for each input, in the order of the plain function.
+/// The value has the bits of the plain [`st_magnitude`]; the standard deviation comes from the exact
+/// partial derivatives. An input within 2 standard deviations of its limit gives a `near_limit`
+/// warning.
+///
+/// # Errors
+///
+/// The error of the plain call, a negative, infinite or NaN standard deviation, or a derivative
+/// that is not finite.
+///
+/// # Examples
+///
+/// ```
+/// use ricemath_astro_obs::uncertain::Measured;
+/// use ricemath_astro_obs::fluxdensity::st_magnitude_u;
+/// let y = st_magnitude_u(Measured::new(3.6e-09, 0.01).unwrap()).unwrap();
+/// assert!(y.std_dev > 0.0);
+/// ```
+///
+/// # See also
+///
+/// [`st_magnitude`], the plain call; [`Measured`] and [`Uncertain`].
+
+pub fn st_magnitude_u(flux_density: Measured<f64>) -> Result<Uncertain<f64>, UncertainError> {
+    st_magnitude_propagate(
+        [flux_density.value()],
+        [flux_density.std_dev()],
+        None,
+    )
+    .map(|p| p.output)
+}
+
+/// The ST magnitude of a flux density with its standard deviation, for `f32`.
+///
+/// # Usage
+///
+/// The derivatives are calculated in `f64`; the value is the plain `f32` result and the standard
+/// deviation is rounded once at the end.
+/// The value has the bits of the plain [`st_magnitude`]; the standard deviation comes from the exact
+/// partial derivatives. An input within 2 standard deviations of its limit gives a `near_limit`
+/// warning.
+///
+/// # Errors
+///
+/// The error of the plain call, a negative, infinite or NaN standard deviation, or a derivative
+/// that is not finite.
+///
+/// # Examples
+///
+/// ```
+/// use ricemath_astro_obs::uncertain::Measured;
+/// use ricemath_astro_obs::fluxdensity::st_magnitude_u_f32;
+/// let y = st_magnitude_u_f32(Measured::new(3.6e-09_f32, 0.01).unwrap()).unwrap();
+/// assert!(y.std_dev > 0.0);
+/// ```
+///
+/// # See also
+///
+/// [`st_magnitude`], the plain call; [`Measured`] and [`Uncertain`].
+
+pub fn st_magnitude_u_f32(flux_density: Measured<f32>) -> Result<Uncertain<f32>, UncertainError> {
+    let x = st_magnitude(flux_density.value())?;
+    let p = st_magnitude_propagate(
+        [f64::from(flux_density.value())],
+        [f64::from(flux_density.std_dev())],
+        None,
+    )?;
+    narrow(x, p.output)
+}
+
+/// The flux density of an ST magnitude with the gradient (low-level form).
+///
+/// # Usage
+///
+/// Arrays of value and standard deviation and an optional correlation matrix (symmetric, diagonal 1,
+/// positive semidefinite). The gradient holds every partial derivative, also of an exact input.
+/// The value has the bits of the plain [`flux_density_from_st`]; the standard deviation comes from the exact
+/// partial derivatives. An input within 2 standard deviations of its limit gives a `near_limit`
+/// warning.
+///
+/// # Errors
+///
+/// The error of the plain call, a negative, infinite or NaN standard deviation, or a derivative
+/// that is not finite.
+///
+/// # Examples
+///
+/// ```
+/// use ricemath_astro_obs::uncertain::Measured;
+/// use ricemath_astro_obs::fluxdensity::flux_density_from_st_propagate;
+/// let p = flux_density_from_st_propagate([20.0], [0.01; 1], None).unwrap();
+/// assert!(p.output.std_dev > 0.0);
+/// assert_eq!(p.gradient.len(), 1);
+/// ```
+///
+/// # See also
+///
+/// [`flux_density_from_st`], the plain call; [`Measured`] and [`Uncertain`].
+
+pub fn flux_density_from_st_propagate(
+    value: [f64; 1],
+    std_dev: [f64; 1],
+    correlation: Option<&[[f64; 1]; 1]>,
+) -> Result<Propagated<f64, 1>, UncertainError> {
+    const LIMITS: [Limit; 1] = [
+        Limit {
+            name: "magnitude",
+            lo: f64::NEG_INFINITY,
+            hi: f64::INFINITY,
+        },
+    ];
+    let v = value;
+    let x = flux_density_from_st(v[0])?;
+    let gradient = [-0.4 * core::f64::consts::LN_10 * x];
+    propagate(&LIMITS, x, gradient, value, std_dev, correlation)
+}
+
+/// The flux density of an ST magnitude with its standard deviation.
+///
+/// # Usage
+///
+/// One `Measured` for each input, in the order of the plain function.
+/// The value has the bits of the plain [`flux_density_from_st`]; the standard deviation comes from the exact
+/// partial derivatives. An input within 2 standard deviations of its limit gives a `near_limit`
+/// warning.
+///
+/// # Errors
+///
+/// The error of the plain call, a negative, infinite or NaN standard deviation, or a derivative
+/// that is not finite.
+///
+/// # Examples
+///
+/// ```
+/// use ricemath_astro_obs::uncertain::Measured;
+/// use ricemath_astro_obs::fluxdensity::flux_density_from_st_u;
+/// let y = flux_density_from_st_u(Measured::new(20.0, 0.01).unwrap()).unwrap();
+/// assert!(y.std_dev > 0.0);
+/// ```
+///
+/// # See also
+///
+/// [`flux_density_from_st`], the plain call; [`Measured`] and [`Uncertain`].
+
+pub fn flux_density_from_st_u(magnitude: Measured<f64>) -> Result<Uncertain<f64>, UncertainError> {
+    flux_density_from_st_propagate(
+        [magnitude.value()],
+        [magnitude.std_dev()],
+        None,
+    )
+    .map(|p| p.output)
+}
+
+/// The flux density of an ST magnitude with its standard deviation, for `f32`.
+///
+/// # Usage
+///
+/// The derivatives are calculated in `f64`; the value is the plain `f32` result and the standard
+/// deviation is rounded once at the end.
+/// The value has the bits of the plain [`flux_density_from_st`]; the standard deviation comes from the exact
+/// partial derivatives. An input within 2 standard deviations of its limit gives a `near_limit`
+/// warning.
+///
+/// # Errors
+///
+/// The error of the plain call, a negative, infinite or NaN standard deviation, or a derivative
+/// that is not finite.
+///
+/// # Examples
+///
+/// ```
+/// use ricemath_astro_obs::uncertain::Measured;
+/// use ricemath_astro_obs::fluxdensity::flux_density_from_st_u_f32;
+/// let y = flux_density_from_st_u_f32(Measured::new(20.0_f32, 0.01).unwrap()).unwrap();
+/// assert!(y.std_dev > 0.0);
+/// ```
+///
+/// # See also
+///
+/// [`flux_density_from_st`], the plain call; [`Measured`] and [`Uncertain`].
+
+pub fn flux_density_from_st_u_f32(magnitude: Measured<f32>) -> Result<Uncertain<f32>, UncertainError> {
+    let x = flux_density_from_st(magnitude.value())?;
+    let p = flux_density_from_st_propagate(
+        [f64::from(magnitude.value())],
+        [f64::from(magnitude.std_dev())],
+        None,
+    )?;
+    narrow(x, p.output)
+}
+

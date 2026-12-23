@@ -68,6 +68,7 @@ pub mod platescale;
 pub mod refraction;
 pub mod seeing;
 pub mod snr;
+pub mod uncertain;
 
 pub use error::Error;
 pub use float::Float;

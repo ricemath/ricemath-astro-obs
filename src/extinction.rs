@@ -541,3 +541,1067 @@ pub fn rayleigh_optical_depth<T: Float>(
     let r = wavelength_ref / wavelength;
     value((tau_ref * (pressure / pressure_ref)) * ((r * r) * (r * r)))
 }
+
+use crate::uncertain::{
+    Limit, Measured, Propagated, Uncertain, UncertainError, narrow, propagate,
+};
+
+/// The observed magnitude: magnitude + coefficient * airmass with the gradient (low-level form).
+///
+/// # Usage
+///
+/// Arrays of value and standard deviation and an optional correlation matrix (symmetric, diagonal 1,
+/// positive semidefinite). The gradient holds every partial derivative, also of an exact input.
+/// The value has the bits of the plain [`observed_magnitude`]; the standard deviation comes from the exact
+/// partial derivatives. An input within 2 standard deviations of its limit gives a `near_limit`
+/// warning.
+///
+/// # Errors
+///
+/// The error of the plain call, a negative, infinite or NaN standard deviation, or a derivative
+/// that is not finite.
+///
+/// # Examples
+///
+/// ```
+/// use ricemath_astro_obs::uncertain::Measured;
+/// use ricemath_astro_obs::extinction::observed_magnitude_propagate;
+/// let p = observed_magnitude_propagate([10.0, 0.2, 1.5], [0.01; 3], None).unwrap();
+/// assert!(p.output.std_dev > 0.0);
+/// assert_eq!(p.gradient.len(), 3);
+/// ```
+///
+/// # See also
+///
+/// [`observed_magnitude`], the plain call; [`Measured`] and [`Uncertain`].
+
+pub fn observed_magnitude_propagate(
+    value: [f64; 3],
+    std_dev: [f64; 3],
+    correlation: Option<&[[f64; 3]; 3]>,
+) -> Result<Propagated<f64, 3>, UncertainError> {
+    const LIMITS: [Limit; 3] = [
+        Limit {
+            name: "magnitude",
+            lo: f64::NEG_INFINITY,
+            hi: f64::INFINITY,
+        },
+        Limit {
+            name: "coefficient",
+            lo: f64::NEG_INFINITY,
+            hi: f64::INFINITY,
+        },
+        Limit {
+            name: "airmass",
+            lo: 0.0,
+            hi: f64::INFINITY,
+        },
+    ];
+    let v = value;
+    let x = observed_magnitude(v[0], v[1], v[2])?;
+    let gradient = [1.0, v[2], v[1]];
+    propagate(&LIMITS, x, gradient, value, std_dev, correlation)
+}
+
+/// The observed magnitude: magnitude + coefficient * airmass with its standard deviation.
+///
+/// # Usage
+///
+/// One `Measured` for each input, in the order of the plain function.
+/// The value has the bits of the plain [`observed_magnitude`]; the standard deviation comes from the exact
+/// partial derivatives. An input within 2 standard deviations of its limit gives a `near_limit`
+/// warning.
+///
+/// # Errors
+///
+/// The error of the plain call, a negative, infinite or NaN standard deviation, or a derivative
+/// that is not finite.
+///
+/// # Examples
+///
+/// ```
+/// use ricemath_astro_obs::uncertain::Measured;
+/// use ricemath_astro_obs::extinction::observed_magnitude_u;
+/// let y = observed_magnitude_u(Measured::new(10.0, 0.01).unwrap(), Measured::new(0.2, 0.01).unwrap(), Measured::new(1.5, 0.01).unwrap()).unwrap();
+/// assert!(y.std_dev > 0.0);
+/// ```
+///
+/// # See also
+///
+/// [`observed_magnitude`], the plain call; [`Measured`] and [`Uncertain`].
+
+pub fn observed_magnitude_u(magnitude: Measured<f64>, coefficient: Measured<f64>, airmass: Measured<f64>) -> Result<Uncertain<f64>, UncertainError> {
+    observed_magnitude_propagate(
+        [magnitude.value(), coefficient.value(), airmass.value()],
+        [magnitude.std_dev(), coefficient.std_dev(), airmass.std_dev()],
+        None,
+    )
+    .map(|p| p.output)
+}
+
+/// The observed magnitude: magnitude + coefficient * airmass with its standard deviation, for `f32`.
+///
+/// # Usage
+///
+/// The derivatives are calculated in `f64`; the value is the plain `f32` result and the standard
+/// deviation is rounded once at the end.
+/// The value has the bits of the plain [`observed_magnitude`]; the standard deviation comes from the exact
+/// partial derivatives. An input within 2 standard deviations of its limit gives a `near_limit`
+/// warning.
+///
+/// # Errors
+///
+/// The error of the plain call, a negative, infinite or NaN standard deviation, or a derivative
+/// that is not finite.
+///
+/// # Examples
+///
+/// ```
+/// use ricemath_astro_obs::uncertain::Measured;
+/// use ricemath_astro_obs::extinction::observed_magnitude_u_f32;
+/// let y = observed_magnitude_u_f32(Measured::new(10.0_f32, 0.01).unwrap(), Measured::new(0.2_f32, 0.01).unwrap(), Measured::new(1.5_f32, 0.01).unwrap()).unwrap();
+/// assert!(y.std_dev > 0.0);
+/// ```
+///
+/// # See also
+///
+/// [`observed_magnitude`], the plain call; [`Measured`] and [`Uncertain`].
+
+pub fn observed_magnitude_u_f32(magnitude: Measured<f32>, coefficient: Measured<f32>, airmass: Measured<f32>) -> Result<Uncertain<f32>, UncertainError> {
+    let x = observed_magnitude(magnitude.value(), coefficient.value(), airmass.value())?;
+    let p = observed_magnitude_propagate(
+        [f64::from(magnitude.value()), f64::from(coefficient.value()), f64::from(airmass.value())],
+        [f64::from(magnitude.std_dev()), f64::from(coefficient.std_dev()), f64::from(airmass.std_dev())],
+        None,
+    )?;
+    narrow(x, p.output)
+}
+
+/// The magnitude above the air: magnitude - coefficient * airmass with the gradient (low-level form).
+///
+/// # Usage
+///
+/// Arrays of value and standard deviation and an optional correlation matrix (symmetric, diagonal 1,
+/// positive semidefinite). The gradient holds every partial derivative, also of an exact input.
+/// The value has the bits of the plain [`extra_atmospheric_magnitude`]; the standard deviation comes from the exact
+/// partial derivatives. An input within 2 standard deviations of its limit gives a `near_limit`
+/// warning.
+///
+/// # Errors
+///
+/// The error of the plain call, a negative, infinite or NaN standard deviation, or a derivative
+/// that is not finite.
+///
+/// # Examples
+///
+/// ```
+/// use ricemath_astro_obs::uncertain::Measured;
+/// use ricemath_astro_obs::extinction::extra_atmospheric_magnitude_propagate;
+/// let p = extra_atmospheric_magnitude_propagate([10.0, 0.2, 1.5], [0.01; 3], None).unwrap();
+/// assert!(p.output.std_dev > 0.0);
+/// assert_eq!(p.gradient.len(), 3);
+/// ```
+///
+/// # See also
+///
+/// [`extra_atmospheric_magnitude`], the plain call; [`Measured`] and [`Uncertain`].
+
+pub fn extra_atmospheric_magnitude_propagate(
+    value: [f64; 3],
+    std_dev: [f64; 3],
+    correlation: Option<&[[f64; 3]; 3]>,
+) -> Result<Propagated<f64, 3>, UncertainError> {
+    const LIMITS: [Limit; 3] = [
+        Limit {
+            name: "magnitude",
+            lo: f64::NEG_INFINITY,
+            hi: f64::INFINITY,
+        },
+        Limit {
+            name: "coefficient",
+            lo: f64::NEG_INFINITY,
+            hi: f64::INFINITY,
+        },
+        Limit {
+            name: "airmass",
+            lo: 0.0,
+            hi: f64::INFINITY,
+        },
+    ];
+    let v = value;
+    let x = extra_atmospheric_magnitude(v[0], v[1], v[2])?;
+    let gradient = [1.0, -v[2], -v[1]];
+    propagate(&LIMITS, x, gradient, value, std_dev, correlation)
+}
+
+/// The magnitude above the air: magnitude - coefficient * airmass with its standard deviation.
+///
+/// # Usage
+///
+/// One `Measured` for each input, in the order of the plain function.
+/// The value has the bits of the plain [`extra_atmospheric_magnitude`]; the standard deviation comes from the exact
+/// partial derivatives. An input within 2 standard deviations of its limit gives a `near_limit`
+/// warning.
+///
+/// # Errors
+///
+/// The error of the plain call, a negative, infinite or NaN standard deviation, or a derivative
+/// that is not finite.
+///
+/// # Examples
+///
+/// ```
+/// use ricemath_astro_obs::uncertain::Measured;
+/// use ricemath_astro_obs::extinction::extra_atmospheric_magnitude_u;
+/// let y = extra_atmospheric_magnitude_u(Measured::new(10.0, 0.01).unwrap(), Measured::new(0.2, 0.01).unwrap(), Measured::new(1.5, 0.01).unwrap()).unwrap();
+/// assert!(y.std_dev > 0.0);
+/// ```
+///
+/// # See also
+///
+/// [`extra_atmospheric_magnitude`], the plain call; [`Measured`] and [`Uncertain`].
+
+pub fn extra_atmospheric_magnitude_u(magnitude: Measured<f64>, coefficient: Measured<f64>, airmass: Measured<f64>) -> Result<Uncertain<f64>, UncertainError> {
+    extra_atmospheric_magnitude_propagate(
+        [magnitude.value(), coefficient.value(), airmass.value()],
+        [magnitude.std_dev(), coefficient.std_dev(), airmass.std_dev()],
+        None,
+    )
+    .map(|p| p.output)
+}
+
+/// The magnitude above the air: magnitude - coefficient * airmass with its standard deviation, for `f32`.
+///
+/// # Usage
+///
+/// The derivatives are calculated in `f64`; the value is the plain `f32` result and the standard
+/// deviation is rounded once at the end.
+/// The value has the bits of the plain [`extra_atmospheric_magnitude`]; the standard deviation comes from the exact
+/// partial derivatives. An input within 2 standard deviations of its limit gives a `near_limit`
+/// warning.
+///
+/// # Errors
+///
+/// The error of the plain call, a negative, infinite or NaN standard deviation, or a derivative
+/// that is not finite.
+///
+/// # Examples
+///
+/// ```
+/// use ricemath_astro_obs::uncertain::Measured;
+/// use ricemath_astro_obs::extinction::extra_atmospheric_magnitude_u_f32;
+/// let y = extra_atmospheric_magnitude_u_f32(Measured::new(10.0_f32, 0.01).unwrap(), Measured::new(0.2_f32, 0.01).unwrap(), Measured::new(1.5_f32, 0.01).unwrap()).unwrap();
+/// assert!(y.std_dev > 0.0);
+/// ```
+///
+/// # See also
+///
+/// [`extra_atmospheric_magnitude`], the plain call; [`Measured`] and [`Uncertain`].
+
+pub fn extra_atmospheric_magnitude_u_f32(magnitude: Measured<f32>, coefficient: Measured<f32>, airmass: Measured<f32>) -> Result<Uncertain<f32>, UncertainError> {
+    let x = extra_atmospheric_magnitude(magnitude.value(), coefficient.value(), airmass.value())?;
+    let p = extra_atmospheric_magnitude_propagate(
+        [f64::from(magnitude.value()), f64::from(coefficient.value()), f64::from(airmass.value())],
+        [f64::from(magnitude.std_dev()), f64::from(coefficient.std_dev()), f64::from(airmass.std_dev())],
+        None,
+    )?;
+    narrow(x, p.output)
+}
+
+/// The transmission exp(-optical_depth * airmass) with the gradient (low-level form).
+///
+/// # Usage
+///
+/// Arrays of value and standard deviation and an optional correlation matrix (symmetric, diagonal 1,
+/// positive semidefinite). The gradient holds every partial derivative, also of an exact input.
+/// The value has the bits of the plain [`transmission`]; the standard deviation comes from the exact
+/// partial derivatives. An input within 2 standard deviations of its limit gives a `near_limit`
+/// warning.
+///
+/// # Errors
+///
+/// The error of the plain call, a negative, infinite or NaN standard deviation, or a derivative
+/// that is not finite.
+///
+/// # Examples
+///
+/// ```
+/// use ricemath_astro_obs::uncertain::Measured;
+/// use ricemath_astro_obs::extinction::transmission_propagate;
+/// let p = transmission_propagate([0.2, 1.5], [0.01; 2], None).unwrap();
+/// assert!(p.output.std_dev > 0.0);
+/// assert_eq!(p.gradient.len(), 2);
+/// ```
+///
+/// # See also
+///
+/// [`transmission`], the plain call; [`Measured`] and [`Uncertain`].
+
+pub fn transmission_propagate(
+    value: [f64; 2],
+    std_dev: [f64; 2],
+    correlation: Option<&[[f64; 2]; 2]>,
+) -> Result<Propagated<f64, 2>, UncertainError> {
+    const LIMITS: [Limit; 2] = [
+        Limit {
+            name: "optical_depth",
+            lo: 0.0,
+            hi: f64::INFINITY,
+        },
+        Limit {
+            name: "airmass",
+            lo: 0.0,
+            hi: f64::INFINITY,
+        },
+    ];
+    let v = value;
+    let x = transmission(v[0], v[1])?;
+    let gradient = [-v[1] * x, -v[0] * x];
+    propagate(&LIMITS, x, gradient, value, std_dev, correlation)
+}
+
+/// The transmission exp(-optical_depth * airmass) with its standard deviation.
+///
+/// # Usage
+///
+/// One `Measured` for each input, in the order of the plain function.
+/// The value has the bits of the plain [`transmission`]; the standard deviation comes from the exact
+/// partial derivatives. An input within 2 standard deviations of its limit gives a `near_limit`
+/// warning.
+///
+/// # Errors
+///
+/// The error of the plain call, a negative, infinite or NaN standard deviation, or a derivative
+/// that is not finite.
+///
+/// # Examples
+///
+/// ```
+/// use ricemath_astro_obs::uncertain::Measured;
+/// use ricemath_astro_obs::extinction::transmission_u;
+/// let y = transmission_u(Measured::new(0.2, 0.01).unwrap(), Measured::new(1.5, 0.01).unwrap()).unwrap();
+/// assert!(y.std_dev > 0.0);
+/// ```
+///
+/// # See also
+///
+/// [`transmission`], the plain call; [`Measured`] and [`Uncertain`].
+
+pub fn transmission_u(optical_depth: Measured<f64>, airmass: Measured<f64>) -> Result<Uncertain<f64>, UncertainError> {
+    transmission_propagate(
+        [optical_depth.value(), airmass.value()],
+        [optical_depth.std_dev(), airmass.std_dev()],
+        None,
+    )
+    .map(|p| p.output)
+}
+
+/// The transmission exp(-optical_depth * airmass) with its standard deviation, for `f32`.
+///
+/// # Usage
+///
+/// The derivatives are calculated in `f64`; the value is the plain `f32` result and the standard
+/// deviation is rounded once at the end.
+/// The value has the bits of the plain [`transmission`]; the standard deviation comes from the exact
+/// partial derivatives. An input within 2 standard deviations of its limit gives a `near_limit`
+/// warning.
+///
+/// # Errors
+///
+/// The error of the plain call, a negative, infinite or NaN standard deviation, or a derivative
+/// that is not finite.
+///
+/// # Examples
+///
+/// ```
+/// use ricemath_astro_obs::uncertain::Measured;
+/// use ricemath_astro_obs::extinction::transmission_u_f32;
+/// let y = transmission_u_f32(Measured::new(0.2_f32, 0.01).unwrap(), Measured::new(1.5_f32, 0.01).unwrap()).unwrap();
+/// assert!(y.std_dev > 0.0);
+/// ```
+///
+/// # See also
+///
+/// [`transmission`], the plain call; [`Measured`] and [`Uncertain`].
+
+pub fn transmission_u_f32(optical_depth: Measured<f32>, airmass: Measured<f32>) -> Result<Uncertain<f32>, UncertainError> {
+    let x = transmission(optical_depth.value(), airmass.value())?;
+    let p = transmission_propagate(
+        [f64::from(optical_depth.value()), f64::from(airmass.value())],
+        [f64::from(optical_depth.std_dev()), f64::from(airmass.std_dev())],
+        None,
+    )?;
+    narrow(x, p.output)
+}
+
+/// The extinction coefficient in magnitudes with the gradient (low-level form).
+///
+/// # Usage
+///
+/// Arrays of value and standard deviation and an optional correlation matrix (symmetric, diagonal 1,
+/// positive semidefinite). The gradient holds every partial derivative, also of an exact input.
+/// The value has the bits of the plain [`extinction_from_optical_depth`]; the standard deviation comes from the exact
+/// partial derivatives. An input within 2 standard deviations of its limit gives a `near_limit`
+/// warning.
+///
+/// # Errors
+///
+/// The error of the plain call, a negative, infinite or NaN standard deviation, or a derivative
+/// that is not finite.
+///
+/// # Examples
+///
+/// ```
+/// use ricemath_astro_obs::uncertain::Measured;
+/// use ricemath_astro_obs::extinction::extinction_from_optical_depth_propagate;
+/// let p = extinction_from_optical_depth_propagate([0.2], [0.01; 1], None).unwrap();
+/// assert!(p.output.std_dev > 0.0);
+/// assert_eq!(p.gradient.len(), 1);
+/// ```
+///
+/// # See also
+///
+/// [`extinction_from_optical_depth`], the plain call; [`Measured`] and [`Uncertain`].
+
+pub fn extinction_from_optical_depth_propagate(
+    value: [f64; 1],
+    std_dev: [f64; 1],
+    correlation: Option<&[[f64; 1]; 1]>,
+) -> Result<Propagated<f64, 1>, UncertainError> {
+    const LIMITS: [Limit; 1] = [
+        Limit {
+            name: "optical_depth",
+            lo: f64::NEG_INFINITY,
+            hi: f64::INFINITY,
+        },
+    ];
+    let v = value;
+    let x = extinction_from_optical_depth(v[0])?;
+    let gradient = [2.5 * core::f64::consts::LOG10_E];
+    propagate(&LIMITS, x, gradient, value, std_dev, correlation)
+}
+
+/// The extinction coefficient in magnitudes with its standard deviation.
+///
+/// # Usage
+///
+/// One `Measured` for each input, in the order of the plain function.
+/// The value has the bits of the plain [`extinction_from_optical_depth`]; the standard deviation comes from the exact
+/// partial derivatives. An input within 2 standard deviations of its limit gives a `near_limit`
+/// warning.
+///
+/// # Errors
+///
+/// The error of the plain call, a negative, infinite or NaN standard deviation, or a derivative
+/// that is not finite.
+///
+/// # Examples
+///
+/// ```
+/// use ricemath_astro_obs::uncertain::Measured;
+/// use ricemath_astro_obs::extinction::extinction_from_optical_depth_u;
+/// let y = extinction_from_optical_depth_u(Measured::new(0.2, 0.01).unwrap()).unwrap();
+/// assert!(y.std_dev > 0.0);
+/// ```
+///
+/// # See also
+///
+/// [`extinction_from_optical_depth`], the plain call; [`Measured`] and [`Uncertain`].
+
+pub fn extinction_from_optical_depth_u(optical_depth: Measured<f64>) -> Result<Uncertain<f64>, UncertainError> {
+    extinction_from_optical_depth_propagate(
+        [optical_depth.value()],
+        [optical_depth.std_dev()],
+        None,
+    )
+    .map(|p| p.output)
+}
+
+/// The extinction coefficient in magnitudes with its standard deviation, for `f32`.
+///
+/// # Usage
+///
+/// The derivatives are calculated in `f64`; the value is the plain `f32` result and the standard
+/// deviation is rounded once at the end.
+/// The value has the bits of the plain [`extinction_from_optical_depth`]; the standard deviation comes from the exact
+/// partial derivatives. An input within 2 standard deviations of its limit gives a `near_limit`
+/// warning.
+///
+/// # Errors
+///
+/// The error of the plain call, a negative, infinite or NaN standard deviation, or a derivative
+/// that is not finite.
+///
+/// # Examples
+///
+/// ```
+/// use ricemath_astro_obs::uncertain::Measured;
+/// use ricemath_astro_obs::extinction::extinction_from_optical_depth_u_f32;
+/// let y = extinction_from_optical_depth_u_f32(Measured::new(0.2_f32, 0.01).unwrap()).unwrap();
+/// assert!(y.std_dev > 0.0);
+/// ```
+///
+/// # See also
+///
+/// [`extinction_from_optical_depth`], the plain call; [`Measured`] and [`Uncertain`].
+
+pub fn extinction_from_optical_depth_u_f32(optical_depth: Measured<f32>) -> Result<Uncertain<f32>, UncertainError> {
+    let x = extinction_from_optical_depth(optical_depth.value())?;
+    let p = extinction_from_optical_depth_propagate(
+        [f64::from(optical_depth.value())],
+        [f64::from(optical_depth.std_dev())],
+        None,
+    )?;
+    narrow(x, p.output)
+}
+
+/// The optical depth of an extinction coefficient with the gradient (low-level form).
+///
+/// # Usage
+///
+/// Arrays of value and standard deviation and an optional correlation matrix (symmetric, diagonal 1,
+/// positive semidefinite). The gradient holds every partial derivative, also of an exact input.
+/// The value has the bits of the plain [`optical_depth_from_extinction`]; the standard deviation comes from the exact
+/// partial derivatives. An input within 2 standard deviations of its limit gives a `near_limit`
+/// warning.
+///
+/// # Errors
+///
+/// The error of the plain call, a negative, infinite or NaN standard deviation, or a derivative
+/// that is not finite.
+///
+/// # Examples
+///
+/// ```
+/// use ricemath_astro_obs::uncertain::Measured;
+/// use ricemath_astro_obs::extinction::optical_depth_from_extinction_propagate;
+/// let p = optical_depth_from_extinction_propagate([0.2], [0.01; 1], None).unwrap();
+/// assert!(p.output.std_dev > 0.0);
+/// assert_eq!(p.gradient.len(), 1);
+/// ```
+///
+/// # See also
+///
+/// [`optical_depth_from_extinction`], the plain call; [`Measured`] and [`Uncertain`].
+
+pub fn optical_depth_from_extinction_propagate(
+    value: [f64; 1],
+    std_dev: [f64; 1],
+    correlation: Option<&[[f64; 1]; 1]>,
+) -> Result<Propagated<f64, 1>, UncertainError> {
+    const LIMITS: [Limit; 1] = [
+        Limit {
+            name: "coefficient",
+            lo: f64::NEG_INFINITY,
+            hi: f64::INFINITY,
+        },
+    ];
+    let v = value;
+    let x = optical_depth_from_extinction(v[0])?;
+    let gradient = [0.4 * core::f64::consts::LN_10];
+    propagate(&LIMITS, x, gradient, value, std_dev, correlation)
+}
+
+/// The optical depth of an extinction coefficient with its standard deviation.
+///
+/// # Usage
+///
+/// One `Measured` for each input, in the order of the plain function.
+/// The value has the bits of the plain [`optical_depth_from_extinction`]; the standard deviation comes from the exact
+/// partial derivatives. An input within 2 standard deviations of its limit gives a `near_limit`
+/// warning.
+///
+/// # Errors
+///
+/// The error of the plain call, a negative, infinite or NaN standard deviation, or a derivative
+/// that is not finite.
+///
+/// # Examples
+///
+/// ```
+/// use ricemath_astro_obs::uncertain::Measured;
+/// use ricemath_astro_obs::extinction::optical_depth_from_extinction_u;
+/// let y = optical_depth_from_extinction_u(Measured::new(0.2, 0.01).unwrap()).unwrap();
+/// assert!(y.std_dev > 0.0);
+/// ```
+///
+/// # See also
+///
+/// [`optical_depth_from_extinction`], the plain call; [`Measured`] and [`Uncertain`].
+
+pub fn optical_depth_from_extinction_u(coefficient: Measured<f64>) -> Result<Uncertain<f64>, UncertainError> {
+    optical_depth_from_extinction_propagate(
+        [coefficient.value()],
+        [coefficient.std_dev()],
+        None,
+    )
+    .map(|p| p.output)
+}
+
+/// The optical depth of an extinction coefficient with its standard deviation, for `f32`.
+///
+/// # Usage
+///
+/// The derivatives are calculated in `f64`; the value is the plain `f32` result and the standard
+/// deviation is rounded once at the end.
+/// The value has the bits of the plain [`optical_depth_from_extinction`]; the standard deviation comes from the exact
+/// partial derivatives. An input within 2 standard deviations of its limit gives a `near_limit`
+/// warning.
+///
+/// # Errors
+///
+/// The error of the plain call, a negative, infinite or NaN standard deviation, or a derivative
+/// that is not finite.
+///
+/// # Examples
+///
+/// ```
+/// use ricemath_astro_obs::uncertain::Measured;
+/// use ricemath_astro_obs::extinction::optical_depth_from_extinction_u_f32;
+/// let y = optical_depth_from_extinction_u_f32(Measured::new(0.2_f32, 0.01).unwrap()).unwrap();
+/// assert!(y.std_dev > 0.0);
+/// ```
+///
+/// # See also
+///
+/// [`optical_depth_from_extinction`], the plain call; [`Measured`] and [`Uncertain`].
+
+pub fn optical_depth_from_extinction_u_f32(coefficient: Measured<f32>) -> Result<Uncertain<f32>, UncertainError> {
+    let x = optical_depth_from_extinction(coefficient.value())?;
+    let p = optical_depth_from_extinction_propagate(
+        [f64::from(coefficient.value())],
+        [f64::from(coefficient.std_dev())],
+        None,
+    )?;
+    narrow(x, p.output)
+}
+
+/// The optical depth of a power law in wavelength with the gradient (low-level form).
+///
+/// # Usage
+///
+/// Arrays of value and standard deviation and an optional correlation matrix (symmetric, diagonal 1,
+/// positive semidefinite). The gradient holds every partial derivative, also of an exact input.
+/// The value has the bits of the plain [`optical_depth_power_law`]; the standard deviation comes from the exact
+/// partial derivatives. An input within 2 standard deviations of its limit gives a `near_limit`
+/// warning.
+///
+/// # Errors
+///
+/// The error of the plain call, a negative, infinite or NaN standard deviation, or a derivative
+/// that is not finite.
+///
+/// # Examples
+///
+/// ```
+/// use ricemath_astro_obs::uncertain::Measured;
+/// use ricemath_astro_obs::extinction::optical_depth_power_law_propagate;
+/// let p = optical_depth_power_law_propagate([0.2, 450.0, 550.0, 1.3], [0.01; 4], None).unwrap();
+/// assert!(p.output.std_dev > 0.0);
+/// assert_eq!(p.gradient.len(), 4);
+/// ```
+///
+/// # See also
+///
+/// [`optical_depth_power_law`], the plain call; [`Measured`] and [`Uncertain`].
+
+pub fn optical_depth_power_law_propagate(
+    value: [f64; 4],
+    std_dev: [f64; 4],
+    correlation: Option<&[[f64; 4]; 4]>,
+) -> Result<Propagated<f64, 4>, UncertainError> {
+    const LIMITS: [Limit; 4] = [
+        Limit {
+            name: "tau_ref",
+            lo: 0.0,
+            hi: f64::INFINITY,
+        },
+        Limit {
+            name: "wavelength",
+            lo: 0.0,
+            hi: f64::INFINITY,
+        },
+        Limit {
+            name: "wavelength_ref",
+            lo: 0.0,
+            hi: f64::INFINITY,
+        },
+        Limit {
+            name: "exponent",
+            lo: f64::NEG_INFINITY,
+            hi: f64::INFINITY,
+        },
+    ];
+    let v = value;
+    let x = optical_depth_power_law(v[0], v[1], v[2], v[3])?;
+    let gradient = let l = libm::log(v[1] / v[2]);
+    let e = libm::exp(-(v[3] * l));
+    [e, -v[3] * x / v[1], v[3] * x / v[2], -l * x];
+    propagate(&LIMITS, x, gradient, value, std_dev, correlation)
+}
+
+/// The optical depth of a power law in wavelength with its standard deviation.
+///
+/// # Usage
+///
+/// One `Measured` for each input, in the order of the plain function.
+/// The value has the bits of the plain [`optical_depth_power_law`]; the standard deviation comes from the exact
+/// partial derivatives. An input within 2 standard deviations of its limit gives a `near_limit`
+/// warning.
+///
+/// # Errors
+///
+/// The error of the plain call, a negative, infinite or NaN standard deviation, or a derivative
+/// that is not finite.
+///
+/// # Examples
+///
+/// ```
+/// use ricemath_astro_obs::uncertain::Measured;
+/// use ricemath_astro_obs::extinction::optical_depth_power_law_u;
+/// let y = optical_depth_power_law_u(Measured::new(0.2, 0.01).unwrap(), Measured::new(450.0, 0.01).unwrap(), Measured::new(550.0, 0.01).unwrap(), Measured::new(1.3, 0.01).unwrap()).unwrap();
+/// assert!(y.std_dev > 0.0);
+/// ```
+///
+/// # See also
+///
+/// [`optical_depth_power_law`], the plain call; [`Measured`] and [`Uncertain`].
+
+pub fn optical_depth_power_law_u(tau_ref: Measured<f64>, wavelength: Measured<f64>, wavelength_ref: Measured<f64>, exponent: Measured<f64>) -> Result<Uncertain<f64>, UncertainError> {
+    optical_depth_power_law_propagate(
+        [tau_ref.value(), wavelength.value(), wavelength_ref.value(), exponent.value()],
+        [tau_ref.std_dev(), wavelength.std_dev(), wavelength_ref.std_dev(), exponent.std_dev()],
+        None,
+    )
+    .map(|p| p.output)
+}
+
+/// The optical depth of a power law in wavelength with its standard deviation, for `f32`.
+///
+/// # Usage
+///
+/// The derivatives are calculated in `f64`; the value is the plain `f32` result and the standard
+/// deviation is rounded once at the end.
+/// The value has the bits of the plain [`optical_depth_power_law`]; the standard deviation comes from the exact
+/// partial derivatives. An input within 2 standard deviations of its limit gives a `near_limit`
+/// warning.
+///
+/// # Errors
+///
+/// The error of the plain call, a negative, infinite or NaN standard deviation, or a derivative
+/// that is not finite.
+///
+/// # Examples
+///
+/// ```
+/// use ricemath_astro_obs::uncertain::Measured;
+/// use ricemath_astro_obs::extinction::optical_depth_power_law_u_f32;
+/// let y = optical_depth_power_law_u_f32(Measured::new(0.2_f32, 0.01).unwrap(), Measured::new(450.0_f32, 0.01).unwrap(), Measured::new(550.0_f32, 0.01).unwrap(), Measured::new(1.3_f32, 0.01).unwrap()).unwrap();
+/// assert!(y.std_dev > 0.0);
+/// ```
+///
+/// # See also
+///
+/// [`optical_depth_power_law`], the plain call; [`Measured`] and [`Uncertain`].
+
+pub fn optical_depth_power_law_u_f32(tau_ref: Measured<f32>, wavelength: Measured<f32>, wavelength_ref: Measured<f32>, exponent: Measured<f32>) -> Result<Uncertain<f32>, UncertainError> {
+    let x = optical_depth_power_law(tau_ref.value(), wavelength.value(), wavelength_ref.value(), exponent.value())?;
+    let p = optical_depth_power_law_propagate(
+        [f64::from(tau_ref.value()), f64::from(wavelength.value()), f64::from(wavelength_ref.value()), f64::from(exponent.value())],
+        [f64::from(tau_ref.std_dev()), f64::from(wavelength.std_dev()), f64::from(wavelength_ref.std_dev()), f64::from(exponent.std_dev())],
+        None,
+    )?;
+    narrow(x, p.output)
+}
+
+/// The Angstrom exponent of two optical depths with the gradient (low-level form).
+///
+/// # Usage
+///
+/// Arrays of value and standard deviation and an optional correlation matrix (symmetric, diagonal 1,
+/// positive semidefinite). The gradient holds every partial derivative, also of an exact input.
+/// The value has the bits of the plain [`angstrom_exponent`]; the standard deviation comes from the exact
+/// partial derivatives. An input within 2 standard deviations of its limit gives a `near_limit`
+/// warning.
+///
+/// # Errors
+///
+/// The error of the plain call, a negative, infinite or NaN standard deviation, or a derivative
+/// that is not finite.
+///
+/// # Examples
+///
+/// ```
+/// use ricemath_astro_obs::uncertain::Measured;
+/// use ricemath_astro_obs::extinction::angstrom_exponent_propagate;
+/// let p = angstrom_exponent_propagate([0.3, 450.0, 0.2, 550.0], [0.01; 4], None).unwrap();
+/// assert!(p.output.std_dev > 0.0);
+/// assert_eq!(p.gradient.len(), 4);
+/// ```
+///
+/// # See also
+///
+/// [`angstrom_exponent`], the plain call; [`Measured`] and [`Uncertain`].
+
+pub fn angstrom_exponent_propagate(
+    value: [f64; 4],
+    std_dev: [f64; 4],
+    correlation: Option<&[[f64; 4]; 4]>,
+) -> Result<Propagated<f64, 4>, UncertainError> {
+    const LIMITS: [Limit; 4] = [
+        Limit {
+            name: "tau_1",
+            lo: 0.0,
+            hi: f64::INFINITY,
+        },
+        Limit {
+            name: "wavelength_1",
+            lo: 0.0,
+            hi: f64::INFINITY,
+        },
+        Limit {
+            name: "tau_2",
+            lo: 0.0,
+            hi: f64::INFINITY,
+        },
+        Limit {
+            name: "wavelength_2",
+            lo: 0.0,
+            hi: f64::INFINITY,
+        },
+    ];
+    let v = value;
+    let x = angstrom_exponent(v[0], v[1], v[2], v[3])?;
+    let gradient = let l = libm::log(v[3] / v[1]);
+    [
+        1.0 / (v[0] * l),
+        x / (l * v[1]),
+        -1.0 / (v[2] * l),
+        -x / (l * v[3]),
+    ];
+    propagate(&LIMITS, x, gradient, value, std_dev, correlation)
+}
+
+/// The Angstrom exponent of two optical depths with its standard deviation.
+///
+/// # Usage
+///
+/// One `Measured` for each input, in the order of the plain function.
+/// The value has the bits of the plain [`angstrom_exponent`]; the standard deviation comes from the exact
+/// partial derivatives. An input within 2 standard deviations of its limit gives a `near_limit`
+/// warning.
+///
+/// # Errors
+///
+/// The error of the plain call, a negative, infinite or NaN standard deviation, or a derivative
+/// that is not finite.
+///
+/// # Examples
+///
+/// ```
+/// use ricemath_astro_obs::uncertain::Measured;
+/// use ricemath_astro_obs::extinction::angstrom_exponent_u;
+/// let y = angstrom_exponent_u(Measured::new(0.3, 0.01).unwrap(), Measured::new(450.0, 0.01).unwrap(), Measured::new(0.2, 0.01).unwrap(), Measured::new(550.0, 0.01).unwrap()).unwrap();
+/// assert!(y.std_dev > 0.0);
+/// ```
+///
+/// # See also
+///
+/// [`angstrom_exponent`], the plain call; [`Measured`] and [`Uncertain`].
+
+pub fn angstrom_exponent_u(tau_1: Measured<f64>, wavelength_1: Measured<f64>, tau_2: Measured<f64>, wavelength_2: Measured<f64>) -> Result<Uncertain<f64>, UncertainError> {
+    angstrom_exponent_propagate(
+        [tau_1.value(), wavelength_1.value(), tau_2.value(), wavelength_2.value()],
+        [tau_1.std_dev(), wavelength_1.std_dev(), tau_2.std_dev(), wavelength_2.std_dev()],
+        None,
+    )
+    .map(|p| p.output)
+}
+
+/// The Angstrom exponent of two optical depths with its standard deviation, for `f32`.
+///
+/// # Usage
+///
+/// The derivatives are calculated in `f64`; the value is the plain `f32` result and the standard
+/// deviation is rounded once at the end.
+/// The value has the bits of the plain [`angstrom_exponent`]; the standard deviation comes from the exact
+/// partial derivatives. An input within 2 standard deviations of its limit gives a `near_limit`
+/// warning.
+///
+/// # Errors
+///
+/// The error of the plain call, a negative, infinite or NaN standard deviation, or a derivative
+/// that is not finite.
+///
+/// # Examples
+///
+/// ```
+/// use ricemath_astro_obs::uncertain::Measured;
+/// use ricemath_astro_obs::extinction::angstrom_exponent_u_f32;
+/// let y = angstrom_exponent_u_f32(Measured::new(0.3_f32, 0.01).unwrap(), Measured::new(450.0_f32, 0.01).unwrap(), Measured::new(0.2_f32, 0.01).unwrap(), Measured::new(550.0_f32, 0.01).unwrap()).unwrap();
+/// assert!(y.std_dev > 0.0);
+/// ```
+///
+/// # See also
+///
+/// [`angstrom_exponent`], the plain call; [`Measured`] and [`Uncertain`].
+
+pub fn angstrom_exponent_u_f32(tau_1: Measured<f32>, wavelength_1: Measured<f32>, tau_2: Measured<f32>, wavelength_2: Measured<f32>) -> Result<Uncertain<f32>, UncertainError> {
+    let x = angstrom_exponent(tau_1.value(), wavelength_1.value(), tau_2.value(), wavelength_2.value())?;
+    let p = angstrom_exponent_propagate(
+        [f64::from(tau_1.value()), f64::from(wavelength_1.value()), f64::from(tau_2.value()), f64::from(wavelength_2.value())],
+        [f64::from(tau_1.std_dev()), f64::from(wavelength_1.std_dev()), f64::from(tau_2.std_dev()), f64::from(wavelength_2.std_dev())],
+        None,
+    )?;
+    narrow(x, p.output)
+}
+
+/// The Rayleigh optical depth with the gradient (low-level form).
+///
+/// # Usage
+///
+/// Arrays of value and standard deviation and an optional correlation matrix (symmetric, diagonal 1,
+/// positive semidefinite). The gradient holds every partial derivative, also of an exact input.
+/// The value has the bits of the plain [`rayleigh_optical_depth`]; the standard deviation comes from the exact
+/// partial derivatives. An input within 2 standard deviations of its limit gives a `near_limit`
+/// warning.
+///
+/// # Errors
+///
+/// The error of the plain call, a negative, infinite or NaN standard deviation, or a derivative
+/// that is not finite.
+///
+/// # Examples
+///
+/// ```
+/// use ricemath_astro_obs::uncertain::Measured;
+/// use ricemath_astro_obs::extinction::rayleigh_optical_depth_propagate;
+/// let p = rayleigh_optical_depth_propagate([0.1, 450.0, 550.0, 900.0, 1013.0], [0.01; 5], None).unwrap();
+/// assert!(p.output.std_dev > 0.0);
+/// assert_eq!(p.gradient.len(), 5);
+/// ```
+///
+/// # See also
+///
+/// [`rayleigh_optical_depth`], the plain call; [`Measured`] and [`Uncertain`].
+
+pub fn rayleigh_optical_depth_propagate(
+    value: [f64; 5],
+    std_dev: [f64; 5],
+    correlation: Option<&[[f64; 5]; 5]>,
+) -> Result<Propagated<f64, 5>, UncertainError> {
+    const LIMITS: [Limit; 5] = [
+        Limit {
+            name: "tau_ref",
+            lo: 0.0,
+            hi: f64::INFINITY,
+        },
+        Limit {
+            name: "wavelength",
+            lo: 0.0,
+            hi: f64::INFINITY,
+        },
+        Limit {
+            name: "wavelength_ref",
+            lo: 0.0,
+            hi: f64::INFINITY,
+        },
+        Limit {
+            name: "pressure",
+            lo: 0.0,
+            hi: f64::INFINITY,
+        },
+        Limit {
+            name: "pressure_ref",
+            lo: 0.0,
+            hi: f64::INFINITY,
+        },
+    ];
+    let v = value;
+    let x = rayleigh_optical_depth(v[0], v[1], v[2], v[3], v[4])?;
+    let gradient = let r = v[2] / v[1];
+    let r4 = (r * r) * (r * r);
+    [
+        (v[3] / v[4]) * r4,
+        -4.0 * x / v[1],
+        4.0 * x / v[2],
+        v[0] * r4 / v[4],
+        -x / v[4],
+    ];
+    propagate(&LIMITS, x, gradient, value, std_dev, correlation)
+}
+
+/// The Rayleigh optical depth with its standard deviation.
+///
+/// # Usage
+///
+/// One `Measured` for each input, in the order of the plain function.
+/// The value has the bits of the plain [`rayleigh_optical_depth`]; the standard deviation comes from the exact
+/// partial derivatives. An input within 2 standard deviations of its limit gives a `near_limit`
+/// warning.
+///
+/// # Errors
+///
+/// The error of the plain call, a negative, infinite or NaN standard deviation, or a derivative
+/// that is not finite.
+///
+/// # Examples
+///
+/// ```
+/// use ricemath_astro_obs::uncertain::Measured;
+/// use ricemath_astro_obs::extinction::rayleigh_optical_depth_u;
+/// let y = rayleigh_optical_depth_u(Measured::new(0.1, 0.01).unwrap(), Measured::new(450.0, 0.01).unwrap(), Measured::new(550.0, 0.01).unwrap(), Measured::new(900.0, 0.01).unwrap(), Measured::new(1013.0, 0.01).unwrap()).unwrap();
+/// assert!(y.std_dev > 0.0);
+/// ```
+///
+/// # See also
+///
+/// [`rayleigh_optical_depth`], the plain call; [`Measured`] and [`Uncertain`].
+
+pub fn rayleigh_optical_depth_u(tau_ref: Measured<f64>, wavelength: Measured<f64>, wavelength_ref: Measured<f64>, pressure: Measured<f64>, pressure_ref: Measured<f64>) -> Result<Uncertain<f64>, UncertainError> {
+    rayleigh_optical_depth_propagate(
+        [tau_ref.value(), wavelength.value(), wavelength_ref.value(), pressure.value(), pressure_ref.value()],
+        [tau_ref.std_dev(), wavelength.std_dev(), wavelength_ref.std_dev(), pressure.std_dev(), pressure_ref.std_dev()],
+        None,
+    )
+    .map(|p| p.output)
+}
+
+/// The Rayleigh optical depth with its standard deviation, for `f32`.
+///
+/// # Usage
+///
+/// The derivatives are calculated in `f64`; the value is the plain `f32` result and the standard
+/// deviation is rounded once at the end.
+/// The value has the bits of the plain [`rayleigh_optical_depth`]; the standard deviation comes from the exact
+/// partial derivatives. An input within 2 standard deviations of its limit gives a `near_limit`
+/// warning.
+///
+/// # Errors
+///
+/// The error of the plain call, a negative, infinite or NaN standard deviation, or a derivative
+/// that is not finite.
+///
+/// # Examples
+///
+/// ```
+/// use ricemath_astro_obs::uncertain::Measured;
+/// use ricemath_astro_obs::extinction::rayleigh_optical_depth_u_f32;
+/// let y = rayleigh_optical_depth_u_f32(Measured::new(0.1_f32, 0.01).unwrap(), Measured::new(450.0_f32, 0.01).unwrap(), Measured::new(550.0_f32, 0.01).unwrap(), Measured::new(900.0_f32, 0.01).unwrap(), Measured::new(1013.0_f32, 0.01).unwrap()).unwrap();
+/// assert!(y.std_dev > 0.0);
+/// ```
+///
+/// # See also
+///
+/// [`rayleigh_optical_depth`], the plain call; [`Measured`] and [`Uncertain`].
+
+pub fn rayleigh_optical_depth_u_f32(tau_ref: Measured<f32>, wavelength: Measured<f32>, wavelength_ref: Measured<f32>, pressure: Measured<f32>, pressure_ref: Measured<f32>) -> Result<Uncertain<f32>, UncertainError> {
+    let x = rayleigh_optical_depth(tau_ref.value(), wavelength.value(), wavelength_ref.value(), pressure.value(), pressure_ref.value())?;
+    let p = rayleigh_optical_depth_propagate(
+        [f64::from(tau_ref.value()), f64::from(wavelength.value()), f64::from(wavelength_ref.value()), f64::from(pressure.value()), f64::from(pressure_ref.value())],
+        [f64::from(tau_ref.std_dev()), f64::from(wavelength.std_dev()), f64::from(wavelength_ref.std_dev()), f64::from(pressure.std_dev()), f64::from(pressure_ref.std_dev())],
+        None,
+    )?;
+    narrow(x, p.output)
+}
+

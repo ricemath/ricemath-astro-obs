@@ -208,6 +208,161 @@ fn height<T: Float>(s: T, ray: &Ray<T>) -> T {
     s * (s + T::TWO * ray.r * ray.c) / (root + ray.r)
 }
 
+use crate::uncertain::{
+    Limit, Measured, Propagated, Uncertain, UncertainError, narrow, propagate,
+};
+
+/// The airmass of an exponential atmosphere with the gradient (low-level form).
+///
+/// # Usage
+///
+/// Arrays of value and standard deviation and an optional correlation matrix (symmetric, diagonal 1,
+/// positive semidefinite). The gradient holds every partial derivative, also of an exact input.
+/// The value has the bits of the plain [`airmass_exponential`]; the standard deviation comes from the exact
+/// partial derivatives. An input within 2 standard deviations of its limit gives a `near_limit`
+/// warning.
+///
+/// # Errors
+///
+/// The error of the plain call, a negative, infinite or NaN standard deviation, or a derivative
+/// that is not finite.
+///
+/// # Examples
+///
+/// ```
+/// use ricemath_astro_obs::uncertain::Measured;
+/// use ricemath_astro_obs::chapman::airmass_exponential_propagate;
+/// let p = airmass_exponential_propagate([0.5, 758.0], [0.01; 2], None).unwrap();
+/// assert!(p.output.std_dev > 0.0);
+/// assert_eq!(p.gradient.len(), 2);
+/// ```
+///
+/// # See also
+///
+/// [`airmass_exponential`], the plain call; [`Measured`] and [`Uncertain`].
+
+pub fn airmass_exponential_propagate(
+    value: [f64; 2],
+    std_dev: [f64; 2],
+    correlation: Option<&[[f64; 2]; 2]>,
+) -> Result<Propagated<f64, 2>, UncertainError> {
+    const LIMITS: [Limit; 2] = [
+        Limit {
+            name: "zenith",
+            lo: 0.0,
+            hi: core::f64::consts::FRAC_PI_2,
+        },
+        Limit {
+            name: "radius_ratio",
+            lo: 0.0,
+            hi: f64::INFINITY,
+        },
+    ];
+    let v = value;
+    let x = airmass_exponential(v[0], v[1])?;
+    let gradient = gradient(v[0], v[1]);
+    propagate(&LIMITS, x, gradient, value, std_dev, correlation)
+}
+
+/// The airmass of an exponential atmosphere with its standard deviation.
+///
+/// # Usage
+///
+/// One `Measured` for each input, in the order of the plain function.
+/// The value has the bits of the plain [`airmass_exponential`]; the standard deviation comes from the exact
+/// partial derivatives. An input within 2 standard deviations of its limit gives a `near_limit`
+/// warning.
+///
+/// # Errors
+///
+/// The error of the plain call, a negative, infinite or NaN standard deviation, or a derivative
+/// that is not finite.
+///
+/// # Examples
+///
+/// ```
+/// use ricemath_astro_obs::uncertain::Measured;
+/// use ricemath_astro_obs::chapman::airmass_exponential_u;
+/// let y = airmass_exponential_u(Measured::new(0.5, 0.01).unwrap(), Measured::new(758.0, 0.01).unwrap()).unwrap();
+/// assert!(y.std_dev > 0.0);
+/// ```
+///
+/// # See also
+///
+/// [`airmass_exponential`], the plain call; [`Measured`] and [`Uncertain`].
+
+pub fn airmass_exponential_u(zenith: Measured<f64>, radius_ratio: Measured<f64>) -> Result<Uncertain<f64>, UncertainError> {
+    airmass_exponential_propagate(
+        [zenith.value(), radius_ratio.value()],
+        [zenith.std_dev(), radius_ratio.std_dev()],
+        None,
+    )
+    .map(|p| p.output)
+}
+
+/// The airmass of an exponential atmosphere with its standard deviation, for `f32`.
+///
+/// # Usage
+///
+/// The derivatives are calculated in `f64`; the value is the plain `f32` result and the standard
+/// deviation is rounded once at the end.
+/// The value has the bits of the plain [`airmass_exponential`]; the standard deviation comes from the exact
+/// partial derivatives. An input within 2 standard deviations of its limit gives a `near_limit`
+/// warning.
+///
+/// # Errors
+///
+/// The error of the plain call, a negative, infinite or NaN standard deviation, or a derivative
+/// that is not finite.
+///
+/// # Examples
+///
+/// ```
+/// use ricemath_astro_obs::uncertain::Measured;
+/// use ricemath_astro_obs::chapman::airmass_exponential_u_f32;
+/// let y = airmass_exponential_u_f32(Measured::new(0.5_f32, 0.01).unwrap(), Measured::new(758.0_f32, 0.01).unwrap()).unwrap();
+/// assert!(y.std_dev > 0.0);
+/// ```
+///
+/// # See also
+///
+/// [`airmass_exponential`], the plain call; [`Measured`] and [`Uncertain`].
+
+pub fn airmass_exponential_u_f32(zenith: Measured<f32>, radius_ratio: Measured<f32>) -> Result<Uncertain<f32>, UncertainError> {
+    let x = airmass_exponential(zenith.value(), radius_ratio.value())?;
+    let p = airmass_exponential_propagate(
+        [f64::from(zenith.value()).min(core::f64::consts::FRAC_PI_2), f64::from(radius_ratio.value())],
+        [f64::from(zenith.std_dev()), f64::from(radius_ratio.std_dev())],
+        None,
+    )?;
+    narrow(x, p.output)
+}
+
+/// The exp-sinh rule on `[-6, 6]` with step 1/32 for the integrals of `dX/dr` and `dX/dc`, with
+/// `h = sqrt(r^2 + s^2 + 2 r s c) - r`, `dh/dr = -s^2 (1 - c^2) / (rho (r + s c + rho))` and
+/// `dh/dc = r s / rho`. The derivative of the integral is the integral of the derivative.
+fn gradient(zenith: f64, r: f64) -> [f64; 2] {
+    let (c, sin) = (libm::cos(zenith), libm::sin(zenith));
+    let half_pi = core::f64::consts::FRAC_PI_2;
+    let (mut dr, mut dc) = (0.0_f64, 0.0_f64);
+    let step = 1.0 / 32.0;
+    for k in -192_i32..=192 {
+        let u = f64::from(k) * step;
+        let s = libm::exp(half_pi * libm::sinh(u));
+        let w = s * half_pi * libm::cosh(u) * step;
+        let rho = libm::hypot(r + s * c, s * sin);
+        let h = s * (s + 2.0 * r * c) / (rho + r);
+        let e = libm::exp(-h) * w;
+        if !e.is_finite() {
+            continue;
+        }
+        let dh_dr = -s * s * sin * sin / (rho * (r + s * c + rho));
+        dr -= e * dh_dr;
+        dc -= e * (r * s / rho);
+    }
+    [dr, -dc * sin]
+}
+
 #[cfg(test)]
 mod tests {
     use super::{Ray, extend_side, integrand, quadrature, tail_ratio};
