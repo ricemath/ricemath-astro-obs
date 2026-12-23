@@ -36,7 +36,9 @@ mod tests {
 
     fn text(note: i32) -> &'static str {
         // SAFETY: the function returns a static NUL-terminated string.
-        unsafe { CStr::from_ptr(rm_astro_obs_note_text(note)) }.to_str().unwrap()
+        unsafe { CStr::from_ptr(rm_astro_obs_note_text(note)) }
+            .to_str()
+            .unwrap()
     }
 
     #[test]
