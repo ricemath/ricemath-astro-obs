@@ -963,6 +963,32 @@ dotnet build target/csharp/example/Example.csproj --artifacts-path target/csharp
 RICEMATH_ASTRO_OBS_LIB="$PWD/target/release/libricemath_astro_obs_capi.so" \
   dotnet target/csharp/example-out/bin/Example/debug/Example.dll > target/csharp/example.actual
 diff -u target/csharp/example.expected target/csharp/example.actual
+step "C#: nuget.yml publishes only on a v tag, pins each action, names no workflow of another repository"
+python3 -I - <<'PY'
+import re
+import sys
+from pathlib import Path
+
+text = Path(".github/workflows/nuget.yml").read_text(encoding="utf-8")
+bad = []
+for want in ("tags: ['v*']", "workflow_dispatch:", "environment: nuget", "NUGET_API_KEY is not set", "--skip-duplicate"):
+    if want not in text:
+        bad.append(f"missing {want}")
+publish = text.split("\n  publish:")[1] if "\n  publish:" in text else ""
+if "if: github.event_name == 'push' && startsWith(github.ref, 'refs/tags/v')" not in publish:
+    bad.append("publish job is not gated on a v tag")
+if text.count("environment:") != 1 or text.count("nuget push") != 1:
+    bad.append("only the publish job may use the environment and push")
+for line in text.splitlines():
+    if re.match(r"\s*(-\s*)?uses\s*:", line):
+        spec = line.split("uses:", 1)[1].strip()
+        if not re.match(r"[\w.-]+/[\w./-]+@[0-9a-f]{40}( #.*)?$", spec):
+            bad.append(f"action without a full commit id: {line.strip()}")
+        if spec.startswith("ricemath/") or ".github/workflows" in spec:
+            bad.append(f"workflow of another repository: {line.strip()}")
+if bad:
+    sys.exit("gate: ERROR: nuget.yml: " + "; ".join(bad))
+PY
 step "C#: NuGet package for this platform, version check, replay against the package only"
 version=$(sed -n 's/^version = "\([^"]*\)"/\1/p' Cargo.toml | head -n 1)
 csproj_version=$(sed -n 's|^ *<Version>\(.*\)</Version>|\1|p' csharp/src/RiceMath.AstroObs.csproj | head -n 1)
