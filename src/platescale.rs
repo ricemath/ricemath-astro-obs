@@ -344,16 +344,12 @@ fn plate_scale_core(
     correlation: Option<&[[f64; 1]; 1]>,
     tolerant: bool,
 ) -> Result<Propagated<f64, 1>, UncertainError> {
-    const LIMITS: [Limit; 1] = [
-        Limit {
-            name: "focal_length",
-            lo: 0.0,
-            hi: f64::INFINITY,
-        },
-    ];
-    const REASONS: [&str; 1] = [
-        "no single finite slope with respect to focal_length",
-    ];
+    const LIMITS: [Limit; 1] = [Limit {
+        name: "focal_length",
+        lo: 0.0,
+        hi: f64::INFINITY,
+    }];
+    const REASONS: [&str; 1] = ["no single finite slope with respect to focal_length"];
     let v = value;
     let x = plate_scale(v[0])?;
     propagate_with(
@@ -479,11 +475,14 @@ pub fn plate_scale_u(focal_length: Measured<f64>) -> Result<Uncertain<f64>, Unce
 /// # See also
 ///
 /// [`plate_scale`], the plain call; [`Measured`] and [`Uncertain`].
-pub fn plate_scale_u_f32(
-    focal_length: Measured<f32>,
-) -> Result<Uncertain<f32>, UncertainError> {
+pub fn plate_scale_u_f32(focal_length: Measured<f32>) -> Result<Uncertain<f32>, UncertainError> {
     let x = plate_scale(focal_length.value())?;
-    let p = plate_scale_core([f64::from(focal_length.value())], [f64::from(focal_length.std_dev())], None, true)?;
+    let p = plate_scale_core(
+        [f64::from(focal_length.value())],
+        [f64::from(focal_length.std_dev())],
+        None,
+        true,
+    )?;
     narrow(x, p.output)
 }
 
@@ -602,8 +601,17 @@ pub fn angular_size_propagate(
 /// # See also
 ///
 /// [`angular_size`], the plain call; [`Measured`] and [`Uncertain`].
-pub fn angular_size_u(size: Measured<f64>, focal_length: Measured<f64>) -> Result<Uncertain<f64>, UncertainError> {
-    angular_size_core([size.value(), focal_length.value()], [size.std_dev(), focal_length.std_dev()], None, true).map(|p| p.output)
+pub fn angular_size_u(
+    size: Measured<f64>,
+    focal_length: Measured<f64>,
+) -> Result<Uncertain<f64>, UncertainError> {
+    angular_size_core(
+        [size.value(), focal_length.value()],
+        [size.std_dev(), focal_length.std_dev()],
+        None,
+        true,
+    )
+    .map(|p| p.output)
 }
 
 /// The angle that a size at the focal plane covers with its standard deviation, for `f32`.
@@ -643,7 +651,12 @@ pub fn angular_size_u_f32(
     focal_length: Measured<f32>,
 ) -> Result<Uncertain<f32>, UncertainError> {
     let x = angular_size(size.value(), focal_length.value())?;
-    let p = angular_size_core([f64::from(size.value()), f64::from(focal_length.value())], [f64::from(size.std_dev()), f64::from(focal_length.std_dev())], None, true)?;
+    let p = angular_size_core(
+        [f64::from(size.value()), f64::from(focal_length.value())],
+        [f64::from(size.std_dev()), f64::from(focal_length.std_dev())],
+        None,
+        true,
+    )?;
     narrow(x, p.output)
 }
 
@@ -761,8 +774,17 @@ pub fn size_from_angle_propagate(
 /// # See also
 ///
 /// [`size_from_angle`], the plain call; [`Measured`] and [`Uncertain`].
-pub fn size_from_angle_u(angle: Measured<f64>, focal_length: Measured<f64>) -> Result<Uncertain<f64>, UncertainError> {
-    size_from_angle_core([angle.value(), focal_length.value()], [angle.std_dev(), focal_length.std_dev()], None, true).map(|p| p.output)
+pub fn size_from_angle_u(
+    angle: Measured<f64>,
+    focal_length: Measured<f64>,
+) -> Result<Uncertain<f64>, UncertainError> {
+    size_from_angle_core(
+        [angle.value(), focal_length.value()],
+        [angle.std_dev(), focal_length.std_dev()],
+        None,
+        true,
+    )
+    .map(|p| p.output)
 }
 
 /// The size at the focal plane that an angle covers with its standard deviation, for `f32`.
@@ -802,7 +824,15 @@ pub fn size_from_angle_u_f32(
     focal_length: Measured<f32>,
 ) -> Result<Uncertain<f32>, UncertainError> {
     let x = size_from_angle(angle.value(), focal_length.value())?;
-    let p = size_from_angle_core([f64::from(angle.value()), f64::from(focal_length.value())], [f64::from(angle.std_dev()), f64::from(focal_length.std_dev())], None, true)?;
+    let p = size_from_angle_core(
+        [f64::from(angle.value()), f64::from(focal_length.value())],
+        [
+            f64::from(angle.std_dev()),
+            f64::from(focal_length.std_dev()),
+        ],
+        None,
+        true,
+    )?;
     narrow(x, p.output)
 }
 
@@ -920,8 +950,17 @@ pub fn focal_plane_angle_propagate(
 /// # See also
 ///
 /// [`focal_plane_angle`], the plain call; [`Measured`] and [`Uncertain`].
-pub fn focal_plane_angle_u(offset: Measured<f64>, focal_length: Measured<f64>) -> Result<Uncertain<f64>, UncertainError> {
-    focal_plane_angle_core([offset.value(), focal_length.value()], [offset.std_dev(), focal_length.std_dev()], None, true).map(|p| p.output)
+pub fn focal_plane_angle_u(
+    offset: Measured<f64>,
+    focal_length: Measured<f64>,
+) -> Result<Uncertain<f64>, UncertainError> {
+    focal_plane_angle_core(
+        [offset.value(), focal_length.value()],
+        [offset.std_dev(), focal_length.std_dev()],
+        None,
+        true,
+    )
+    .map(|p| p.output)
 }
 
 /// The angle of an offset in the focal plane with its standard deviation, for `f32`.
@@ -961,7 +1000,15 @@ pub fn focal_plane_angle_u_f32(
     focal_length: Measured<f32>,
 ) -> Result<Uncertain<f32>, UncertainError> {
     let x = focal_plane_angle(offset.value(), focal_length.value())?;
-    let p = focal_plane_angle_core([f64::from(offset.value()), f64::from(focal_length.value())], [f64::from(offset.std_dev()), f64::from(focal_length.std_dev())], None, true)?;
+    let p = focal_plane_angle_core(
+        [f64::from(offset.value()), f64::from(focal_length.value())],
+        [
+            f64::from(offset.std_dev()),
+            f64::from(focal_length.std_dev()),
+        ],
+        None,
+        true,
+    )?;
     narrow(x, p.output)
 }
 
@@ -1079,8 +1126,17 @@ pub fn focal_plane_offset_propagate(
 /// # See also
 ///
 /// [`focal_plane_offset`], the plain call; [`Measured`] and [`Uncertain`].
-pub fn focal_plane_offset_u(angle: Measured<f64>, focal_length: Measured<f64>) -> Result<Uncertain<f64>, UncertainError> {
-    focal_plane_offset_core([angle.value(), focal_length.value()], [angle.std_dev(), focal_length.std_dev()], None, true).map(|p| p.output)
+pub fn focal_plane_offset_u(
+    angle: Measured<f64>,
+    focal_length: Measured<f64>,
+) -> Result<Uncertain<f64>, UncertainError> {
+    focal_plane_offset_core(
+        [angle.value(), focal_length.value()],
+        [angle.std_dev(), focal_length.std_dev()],
+        None,
+        true,
+    )
+    .map(|p| p.output)
 }
 
 /// The offset in the focal plane of an angle with its standard deviation, for `f32`.
@@ -1120,7 +1176,15 @@ pub fn focal_plane_offset_u_f32(
     focal_length: Measured<f32>,
 ) -> Result<Uncertain<f32>, UncertainError> {
     let x = focal_plane_offset(angle.value(), focal_length.value())?;
-    let p = focal_plane_offset_core([f64::from(angle.value()), f64::from(focal_length.value())], [f64::from(angle.std_dev()), f64::from(focal_length.std_dev())], None, true)?;
+    let p = focal_plane_offset_core(
+        [f64::from(angle.value()), f64::from(focal_length.value())],
+        [
+            f64::from(angle.std_dev()),
+            f64::from(focal_length.std_dev()),
+        ],
+        None,
+        true,
+    )?;
     narrow(x, p.output)
 }
 
@@ -1152,7 +1216,10 @@ fn diffraction_limit_core(
         let v = value;
         let sd = std_dev;
         let k = <f64 as Float>::AIRY_FIRST_ZERO;
-        (k * (v[0] / v[1]), (k / v[1]).abs() * sd[0] + (k * v[0] / (v[1] * v[1])).abs() * sd[1])
+        (
+            k * (v[0] / v[1]),
+            (k / v[1]).abs() * sd[0] + (k * v[0] / (v[1] * v[1])).abs() * sd[1],
+        )
     };
     let extra = (edge.0 + 2.0 * edge.1 > 1.0).then_some("wavelength");
     propagate_with(
@@ -1246,8 +1313,17 @@ pub fn diffraction_limit_propagate(
 /// # See also
 ///
 /// [`diffraction_limit`], the plain call; [`Measured`] and [`Uncertain`].
-pub fn diffraction_limit_u(wavelength: Measured<f64>, aperture: Measured<f64>) -> Result<Uncertain<f64>, UncertainError> {
-    diffraction_limit_core([wavelength.value(), aperture.value()], [wavelength.std_dev(), aperture.std_dev()], None, true).map(|p| p.output)
+pub fn diffraction_limit_u(
+    wavelength: Measured<f64>,
+    aperture: Measured<f64>,
+) -> Result<Uncertain<f64>, UncertainError> {
+    diffraction_limit_core(
+        [wavelength.value(), aperture.value()],
+        [wavelength.std_dev(), aperture.std_dev()],
+        None,
+        true,
+    )
+    .map(|p| p.output)
 }
 
 /// The diffraction limit angle of a wavelength and an aperture with its standard deviation, for `f32`.
@@ -1287,6 +1363,14 @@ pub fn diffraction_limit_u_f32(
     aperture: Measured<f32>,
 ) -> Result<Uncertain<f32>, UncertainError> {
     let x = diffraction_limit(wavelength.value(), aperture.value())?;
-    let p = diffraction_limit_core([f64::from(wavelength.value()), f64::from(aperture.value())], [f64::from(wavelength.std_dev()), f64::from(aperture.std_dev())], None, true)?;
+    let p = diffraction_limit_core(
+        [f64::from(wavelength.value()), f64::from(aperture.value())],
+        [
+            f64::from(wavelength.std_dev()),
+            f64::from(aperture.std_dev()),
+        ],
+        None,
+        true,
+    )?;
     narrow(x, p.output)
 }

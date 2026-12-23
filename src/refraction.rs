@@ -592,8 +592,17 @@ pub fn refraction_from_apparent_propagate(
 /// # See also
 ///
 /// [`refraction_from_apparent`], the plain call; [`Measured`] and [`Uncertain`].
-pub fn refraction_from_apparent_u(apparent_zenith: Measured<f64>, index: Measured<f64>) -> Result<Uncertain<f64>, UncertainError> {
-    refraction_from_apparent_core([apparent_zenith.value(), index.value()], [apparent_zenith.std_dev(), index.std_dev()], None, true).map(|p| p.output)
+pub fn refraction_from_apparent_u(
+    apparent_zenith: Measured<f64>,
+    index: Measured<f64>,
+) -> Result<Uncertain<f64>, UncertainError> {
+    refraction_from_apparent_core(
+        [apparent_zenith.value(), index.value()],
+        [apparent_zenith.std_dev(), index.std_dev()],
+        None,
+        true,
+    )
+    .map(|p| p.output)
 }
 
 /// The refraction of a ray from the apparent zenith distance and the index with its standard deviation, for `f32`.
@@ -633,7 +642,15 @@ pub fn refraction_from_apparent_u_f32(
     index: Measured<f32>,
 ) -> Result<Uncertain<f32>, UncertainError> {
     let x = refraction_from_apparent(apparent_zenith.value(), index.value())?;
-    let p = refraction_from_apparent_core([f64::from(apparent_zenith.value()), f64::from(index.value())], [f64::from(apparent_zenith.std_dev()), f64::from(index.std_dev())], None, true)?;
+    let p = refraction_from_apparent_core(
+        [f64::from(apparent_zenith.value()), f64::from(index.value())],
+        [
+            f64::from(apparent_zenith.std_dev()),
+            f64::from(index.std_dev()),
+        ],
+        None,
+        true,
+    )?;
     narrow(x, p.output)
 }
 
@@ -752,8 +769,17 @@ pub fn refraction_from_true_propagate(
 /// # See also
 ///
 /// [`refraction_from_true`], the plain call; [`Measured`] and [`Uncertain`].
-pub fn refraction_from_true_u(true_zenith: Measured<f64>, index: Measured<f64>) -> Result<Uncertain<f64>, UncertainError> {
-    refraction_from_true_core([true_zenith.value(), index.value()], [true_zenith.std_dev(), index.std_dev()], None, true).map(|p| p.output)
+pub fn refraction_from_true_u(
+    true_zenith: Measured<f64>,
+    index: Measured<f64>,
+) -> Result<Uncertain<f64>, UncertainError> {
+    refraction_from_true_core(
+        [true_zenith.value(), index.value()],
+        [true_zenith.std_dev(), index.std_dev()],
+        None,
+        true,
+    )
+    .map(|p| p.output)
 }
 
 /// The refraction of a ray from the true zenith distance and the index with its standard deviation, for `f32`.
@@ -793,7 +819,12 @@ pub fn refraction_from_true_u_f32(
     index: Measured<f32>,
 ) -> Result<Uncertain<f32>, UncertainError> {
     let x = refraction_from_true(true_zenith.value(), index.value())?;
-    let p = refraction_from_true_core([f64::from(true_zenith.value()), f64::from(index.value())], [f64::from(true_zenith.std_dev()), f64::from(index.std_dev())], None, true)?;
+    let p = refraction_from_true_core(
+        [f64::from(true_zenith.value()), f64::from(index.value())],
+        [f64::from(true_zenith.std_dev()), f64::from(index.std_dev())],
+        None,
+        true,
+    )?;
     narrow(x, p.output)
 }
 
@@ -923,8 +954,18 @@ pub fn differential_refraction_propagate(
 /// # See also
 ///
 /// [`differential_refraction`], the plain call; [`Measured`] and [`Uncertain`].
-pub fn differential_refraction_u(true_zenith: Measured<f64>, index_1: Measured<f64>, index_2: Measured<f64>) -> Result<Uncertain<f64>, UncertainError> {
-    differential_refraction_core([true_zenith.value(), index_1.value(), index_2.value()], [true_zenith.std_dev(), index_1.std_dev(), index_2.std_dev()], None, true).map(|p| p.output)
+pub fn differential_refraction_u(
+    true_zenith: Measured<f64>,
+    index_1: Measured<f64>,
+    index_2: Measured<f64>,
+) -> Result<Uncertain<f64>, UncertainError> {
+    differential_refraction_core(
+        [true_zenith.value(), index_1.value(), index_2.value()],
+        [true_zenith.std_dev(), index_1.std_dev(), index_2.std_dev()],
+        None,
+        true,
+    )
+    .map(|p| p.output)
 }
 
 /// The difference of the refraction at two indices, from the true zenith distance with its standard deviation, for `f32`.
@@ -965,6 +1006,19 @@ pub fn differential_refraction_u_f32(
     index_2: Measured<f32>,
 ) -> Result<Uncertain<f32>, UncertainError> {
     let x = differential_refraction(true_zenith.value(), index_1.value(), index_2.value())?;
-    let p = differential_refraction_core([f64::from(true_zenith.value()), f64::from(index_1.value()), f64::from(index_2.value())], [f64::from(true_zenith.std_dev()), f64::from(index_1.std_dev()), f64::from(index_2.std_dev())], None, true)?;
+    let p = differential_refraction_core(
+        [
+            f64::from(true_zenith.value()),
+            f64::from(index_1.value()),
+            f64::from(index_2.value()),
+        ],
+        [
+            f64::from(true_zenith.std_dev()),
+            f64::from(index_1.std_dev()),
+            f64::from(index_2.std_dev()),
+        ],
+        None,
+        true,
+    )?;
     narrow(x, p.output)
 }

@@ -358,16 +358,12 @@ fn ozone_column_from_dobson_core(
     correlation: Option<&[[f64; 1]; 1]>,
     tolerant: bool,
 ) -> Result<Propagated<f64, 1>, UncertainError> {
-    const LIMITS: [Limit; 1] = [
-        Limit {
-            name: "dobson",
-            lo: 0.0,
-            hi: f64::INFINITY,
-        },
-    ];
-    const REASONS: [&str; 1] = [
-        "no single finite slope with respect to dobson",
-    ];
+    const LIMITS: [Limit; 1] = [Limit {
+        name: "dobson",
+        lo: 0.0,
+        hi: f64::INFINITY,
+    }];
+    const REASONS: [&str; 1] = ["no single finite slope with respect to dobson"];
     let v = value;
     let x = ozone_column_from_dobson(v[0])?;
     propagate_with(
@@ -458,7 +454,8 @@ pub fn ozone_column_from_dobson_propagate(
 ///
 /// [`ozone_column_from_dobson`], the plain call; [`Measured`] and [`Uncertain`].
 pub fn ozone_column_from_dobson_u(dobson: Measured<f64>) -> Result<Uncertain<f64>, UncertainError> {
-    ozone_column_from_dobson_core([dobson.value()], [dobson.std_dev()], None, true).map(|p| p.output)
+    ozone_column_from_dobson_core([dobson.value()], [dobson.std_dev()], None, true)
+        .map(|p| p.output)
 }
 
 /// The ozone column of a number of Dobson units with its standard deviation, for `f32`.
@@ -497,7 +494,12 @@ pub fn ozone_column_from_dobson_u_f32(
     dobson: Measured<f32>,
 ) -> Result<Uncertain<f32>, UncertainError> {
     let x = ozone_column_from_dobson(dobson.value())?;
-    let p = ozone_column_from_dobson_core([f64::from(dobson.value())], [f64::from(dobson.std_dev())], None, true)?;
+    let p = ozone_column_from_dobson_core(
+        [f64::from(dobson.value())],
+        [f64::from(dobson.std_dev())],
+        None,
+        true,
+    )?;
     narrow(x, p.output)
 }
 
@@ -615,8 +617,17 @@ pub fn ozone_optical_depth_propagate(
 /// # See also
 ///
 /// [`ozone_optical_depth`], the plain call; [`Measured`] and [`Uncertain`].
-pub fn ozone_optical_depth_u(cross_section: Measured<f64>, dobson: Measured<f64>) -> Result<Uncertain<f64>, UncertainError> {
-    ozone_optical_depth_core([cross_section.value(), dobson.value()], [cross_section.std_dev(), dobson.std_dev()], None, true).map(|p| p.output)
+pub fn ozone_optical_depth_u(
+    cross_section: Measured<f64>,
+    dobson: Measured<f64>,
+) -> Result<Uncertain<f64>, UncertainError> {
+    ozone_optical_depth_core(
+        [cross_section.value(), dobson.value()],
+        [cross_section.std_dev(), dobson.std_dev()],
+        None,
+        true,
+    )
+    .map(|p| p.output)
 }
 
 /// The ozone optical depth of a cross section and a column in Dobson units with its standard deviation, for `f32`.
@@ -656,7 +667,15 @@ pub fn ozone_optical_depth_u_f32(
     dobson: Measured<f32>,
 ) -> Result<Uncertain<f32>, UncertainError> {
     let x = ozone_optical_depth(cross_section.value(), dobson.value())?;
-    let p = ozone_optical_depth_core([f64::from(cross_section.value()), f64::from(dobson.value())], [f64::from(cross_section.std_dev()), f64::from(dobson.std_dev())], None, true)?;
+    let p = ozone_optical_depth_core(
+        [f64::from(cross_section.value()), f64::from(dobson.value())],
+        [
+            f64::from(cross_section.std_dev()),
+            f64::from(dobson.std_dev()),
+        ],
+        None,
+        true,
+    )?;
     narrow(x, p.output)
 }
 
@@ -774,8 +793,17 @@ pub fn ozone_extinction_magnitude_propagate(
 /// # See also
 ///
 /// [`ozone_extinction_magnitude`], the plain call; [`Measured`] and [`Uncertain`].
-pub fn ozone_extinction_magnitude_u(optical_depth: Measured<f64>, airmass: Measured<f64>) -> Result<Uncertain<f64>, UncertainError> {
-    ozone_extinction_magnitude_core([optical_depth.value(), airmass.value()], [optical_depth.std_dev(), airmass.std_dev()], None, true).map(|p| p.output)
+pub fn ozone_extinction_magnitude_u(
+    optical_depth: Measured<f64>,
+    airmass: Measured<f64>,
+) -> Result<Uncertain<f64>, UncertainError> {
+    ozone_extinction_magnitude_core(
+        [optical_depth.value(), airmass.value()],
+        [optical_depth.std_dev(), airmass.std_dev()],
+        None,
+        true,
+    )
+    .map(|p| p.output)
 }
 
 /// The ozone extinction in magnitudes of an optical depth at an airmass with its standard deviation, for `f32`.
@@ -815,6 +843,14 @@ pub fn ozone_extinction_magnitude_u_f32(
     airmass: Measured<f32>,
 ) -> Result<Uncertain<f32>, UncertainError> {
     let x = ozone_extinction_magnitude(optical_depth.value(), airmass.value())?;
-    let p = ozone_extinction_magnitude_core([f64::from(optical_depth.value()), f64::from(airmass.value())], [f64::from(optical_depth.std_dev()), f64::from(airmass.std_dev())], None, true)?;
+    let p = ozone_extinction_magnitude_core(
+        [f64::from(optical_depth.value()), f64::from(airmass.value())],
+        [
+            f64::from(optical_depth.std_dev()),
+            f64::from(airmass.std_dev()),
+        ],
+        None,
+        true,
+    )?;
     narrow(x, p.output)
 }

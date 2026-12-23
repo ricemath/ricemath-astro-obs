@@ -2009,8 +2009,17 @@ pub fn surface_brightness_propagate(
 /// # See also
 ///
 /// [`surface_brightness`], the plain call; [`Measured`] and [`Uncertain`].
-pub fn surface_brightness_u(magnitude: Measured<f64>, pixel_area: Measured<f64>) -> Result<Uncertain<f64>, UncertainError> {
-    surface_brightness_core([magnitude.value(), pixel_area.value()], [magnitude.std_dev(), pixel_area.std_dev()], None, true).map(|p| p.output)
+pub fn surface_brightness_u(
+    magnitude: Measured<f64>,
+    pixel_area: Measured<f64>,
+) -> Result<Uncertain<f64>, UncertainError> {
+    surface_brightness_core(
+        [magnitude.value(), pixel_area.value()],
+        [magnitude.std_dev(), pixel_area.std_dev()],
+        None,
+        true,
+    )
+    .map(|p| p.output)
 }
 
 /// The surface brightness of a magnitude spread over a pixel area with its standard deviation, for `f32`.
@@ -2050,7 +2059,15 @@ pub fn surface_brightness_u_f32(
     pixel_area: Measured<f32>,
 ) -> Result<Uncertain<f32>, UncertainError> {
     let x = surface_brightness(magnitude.value(), pixel_area.value())?;
-    let p = surface_brightness_core([f64::from(magnitude.value()), f64::from(pixel_area.value())], [f64::from(magnitude.std_dev()), f64::from(pixel_area.std_dev())], None, true)?;
+    let p = surface_brightness_core(
+        [f64::from(magnitude.value()), f64::from(pixel_area.value())],
+        [
+            f64::from(magnitude.std_dev()),
+            f64::from(pixel_area.std_dev()),
+        ],
+        None,
+        true,
+    )?;
     narrow(x, p.output)
 }
 
@@ -2165,8 +2182,17 @@ pub fn apparent_magnitude_propagate(
 /// # See also
 ///
 /// [`apparent_magnitude`], the plain call; [`Measured`] and [`Uncertain`].
-pub fn apparent_magnitude_u(absolute: Measured<f64>, distance_pc: Measured<f64>) -> Result<Uncertain<f64>, UncertainError> {
-    apparent_magnitude_core([absolute.value(), distance_pc.value()], [absolute.std_dev(), distance_pc.std_dev()], None, true).map(|p| p.output)
+pub fn apparent_magnitude_u(
+    absolute: Measured<f64>,
+    distance_pc: Measured<f64>,
+) -> Result<Uncertain<f64>, UncertainError> {
+    apparent_magnitude_core(
+        [absolute.value(), distance_pc.value()],
+        [absolute.std_dev(), distance_pc.std_dev()],
+        None,
+        true,
+    )
+    .map(|p| p.output)
 }
 
 /// The apparent magnitude of a star from its absolute magnitude and distance with its standard deviation, for `f32`.
@@ -2206,7 +2232,15 @@ pub fn apparent_magnitude_u_f32(
     distance_pc: Measured<f32>,
 ) -> Result<Uncertain<f32>, UncertainError> {
     let x = apparent_magnitude(absolute.value(), distance_pc.value())?;
-    let p = apparent_magnitude_core([f64::from(absolute.value()), f64::from(distance_pc.value())], [f64::from(absolute.std_dev()), f64::from(distance_pc.std_dev())], None, true)?;
+    let p = apparent_magnitude_core(
+        [f64::from(absolute.value()), f64::from(distance_pc.value())],
+        [
+            f64::from(absolute.std_dev()),
+            f64::from(distance_pc.std_dev()),
+        ],
+        None,
+        true,
+    )?;
     narrow(x, p.output)
 }
 
@@ -2216,16 +2250,12 @@ fn magnitude_error_from_snr_core(
     correlation: Option<&[[f64; 1]; 1]>,
     tolerant: bool,
 ) -> Result<Propagated<f64, 1>, UncertainError> {
-    const LIMITS: [Limit; 1] = [
-        Limit {
-            name: "snr",
-            lo: 0.0,
-            hi: f64::INFINITY,
-        },
-    ];
-    const REASONS: [&str; 1] = [
-        "no single finite slope with respect to snr",
-    ];
+    const LIMITS: [Limit; 1] = [Limit {
+        name: "snr",
+        lo: 0.0,
+        hi: f64::INFINITY,
+    }];
+    const REASONS: [&str; 1] = ["no single finite slope with respect to snr"];
     let v = value;
     let x = magnitude_error_from_snr(v[0])?;
     propagate_with(
@@ -2355,6 +2385,11 @@ pub fn magnitude_error_from_snr_u_f32(
     snr: Measured<f32>,
 ) -> Result<Uncertain<f32>, UncertainError> {
     let x = magnitude_error_from_snr(snr.value())?;
-    let p = magnitude_error_from_snr_core([f64::from(snr.value())], [f64::from(snr.std_dev())], None, true)?;
+    let p = magnitude_error_from_snr_core(
+        [f64::from(snr.value())],
+        [f64::from(snr.std_dev())],
+        None,
+        true,
+    )?;
     narrow(x, p.output)
 }
