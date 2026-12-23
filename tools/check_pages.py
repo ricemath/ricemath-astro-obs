@@ -7,8 +7,8 @@ from __future__ import annotations
 
 import re
 import sys
-from pathlib import Path
 from collections.abc import Sequence
+from pathlib import Path
 
 B = "https://github.com/ricemath/ricemath-astro-obs/blob/main/"
 U = B + "docs/pages/under-construction.md#"
