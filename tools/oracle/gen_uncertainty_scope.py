@@ -14,7 +14,7 @@ from pathlib import Path
 
 import mpmath as mp
 
-setattr(mp.mp, "dps", 50)
+mp.mp.dps = 50
 ROOT = Path(__file__).resolve().parents[2]
 SIGMA = mp.mpf("1e-3")  # typical std_dev of an angle in radian or of a magnitude
 
