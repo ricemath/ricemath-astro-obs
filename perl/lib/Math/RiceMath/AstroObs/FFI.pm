@@ -54,18 +54,20 @@ sub bind_function {
     my $fit     = $kind->{fit};
     my $array   = $kind->{array};
     my $leading = $kind->{leading} || 0;
-    my $api  = instance();
-    my $type = $single ? 'float' : 'double';
+    my $api     = instance();
+    my $type    = $single ? 'float' : 'double';
     my $result_class
         = $single
         ? 'Math::RiceMath::AstroObs::FFI::Line32'
         : 'Math::RiceMath::AstroObs::FFI::Line64';
-    my $arrays   = $fit || $array;
-    my @inputs   = $arrays ? ( ( $type . '[]', 'size_t' ) x $arity ) : ( ($type) x $arity );
+    my $arrays = $fit || $array;
+    my @inputs = $arrays ? ( ( $type . '[]', 'size_t' ) x $arity ) : ( ($type) x $arity );
+
     if ($leading) {
-        @inputs = ( ( ( $type . '[]', 'size_t' ) x $leading ), ( ($type) x ( $arity - $leading ) ) );
+        @inputs
+            = ( ( ( $type . '[]', 'size_t' ) x $leading ), ( ($type) x ( $arity - $leading ) ) );
     }
-    my $out_type = $fit    ? ( $single ? 'line32' : 'line64' )       : "$type*";
+    my $out_type = $fit ? ( $single ? 'line32' : 'line64' ) : "$type*";
     my $function = $api->function( $cname, [ @inputs, $out_type, 'detail' ], 'sint32' );
     return sub {
         croak "Expected $arity arguments" if @_ != $arity;

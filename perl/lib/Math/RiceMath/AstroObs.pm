@@ -151,8 +151,10 @@ my @functions = (
     [qw(ozone_column_from_dobson rm_astroobs_ozone_column_from_dobson dobson)],
     [qw(ozone_optical_depth rm_astroobs_ozone_optical_depth cross_section dobson)],
     [qw(ozone_extinction_magnitude rm_astroobs_ozone_extinction_magnitude optical_depth airmass)],
-    [qw(ozone_cross_section_interpolated rm_astroobs_ozone_cross_section_interpolated wavelengths cross_sections wavelength)],
-    [qw(ozone_optical_depth_from_table rm_astroobs_ozone_optical_depth_from_table wavelengths cross_sections wavelength dobson)],
+    [   qw(ozone_cross_section_interpolated rm_astroobs_ozone_cross_section_interpolated wavelengths cross_sections wavelength)
+    ],
+    [   qw(ozone_optical_depth_from_table rm_astroobs_ozone_optical_depth_from_table wavelengths cross_sections wavelength dobson)
+    ],
 );
 
 my %TWO_TABLE = map { $_ => 1 } qw(ozone_cross_section_interpolated ozone_optical_depth_from_table);
@@ -167,8 +169,7 @@ for my $row (@functions) {
             $bound ||= Math::RiceMath::AstroObs::FFI::bind_function(
                 $cname . $suffix,
                 scalar @arguments,
-                {
-                    single  => $suffix ne q{},
+                {   single  => $suffix ne q{},
                     fit     => $name eq 'langley_fit',
                     array   => $name eq 'magnitude_total',
                     leading => ( $TWO_TABLE{$name} ? 2 : 0 ),

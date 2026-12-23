@@ -8,10 +8,9 @@ use Math::RiceMath::AstroObs ();
 
 plan skip_all => 'repository checkout required' if !-e "$FindBin::Bin/../../.git";
 
-my $data = "$FindBin::Bin/../../tests/data";
-my $eps  = { q{}      => 2**-52, '_f32' => 2**-23 };
-my @ozone
-    = qw(ozone_column_from_dobson ozone_optical_depth ozone_cross_section_interpolated
+my $data  = "$FindBin::Bin/../../tests/data";
+my $eps   = { q{} => 2**-52, '_f32' => 2**-23 };
+my @ozone = qw(ozone_column_from_dobson ozone_optical_depth ozone_cross_section_interpolated
     ozone_optical_depth_from_table ozone_extinction_magnitude);
 
 sub list_or_number {
@@ -40,7 +39,8 @@ for my $suffix ( q{}, '_f32' ) {
             my ($field) = $error =~ /^InvalidInput:(\w+)/xms;
             my $got = dies { $code->(@args) };
             if ( defined $field ) {
-                isa_ok( $got, ['Math::RiceMath::AstroObs::Error::InvalidInput'], "$function$suffix" );
+                isa_ok( $got, ['Math::RiceMath::AstroObs::Error::InvalidInput'],
+                    "$function$suffix" );
                 is( $got->field, $field, "$function$suffix field $field" );
             }
             else {
