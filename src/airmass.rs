@@ -147,9 +147,7 @@ pub fn airmass_spherical<T: Float>(zenith: T, radius_ratio: T) -> Result<T, Erro
     value(x)
 }
 
-use crate::uncertain::{
-    Limit, Measured, Propagated, Uncertain, UncertainError, narrow, propagate,
-};
+use crate::uncertain::{Limit, Measured, Propagated, Uncertain, UncertainError, narrow, propagate};
 
 /// The plane-parallel airmass 1 / cos(zenith) with the gradient (low-level form).
 ///
@@ -185,17 +183,17 @@ pub fn airmass_plane_parallel_propagate(
     std_dev: [f64; 1],
     correlation: Option<&[[f64; 1]; 1]>,
 ) -> Result<Propagated<f64, 1>, UncertainError> {
-    const LIMITS: [Limit; 1] = [
-        Limit {
-            name: "zenith",
-            lo: 0.0,
-            hi: core::f64::consts::FRAC_PI_2,
-        },
-    ];
+    const LIMITS: [Limit; 1] = [Limit {
+        name: "zenith",
+        lo: 0.0,
+        hi: core::f64::consts::FRAC_PI_2,
+    }];
     let v = value;
     let x = airmass_plane_parallel(v[0])?;
-    let gradient = let c = libm::cos(v[0]);
-    [libm::sin(v[0]) / (c * c)];
+    let gradient = {
+        let c = libm::cos(v[0]);
+        [libm::sin(v[0]) / (c * c)]
+    };
     propagate(&LIMITS, x, gradient, value, std_dev, correlation)
 }
 
@@ -227,12 +225,7 @@ pub fn airmass_plane_parallel_propagate(
 /// [`airmass_plane_parallel`], the plain call; [`Measured`] and [`Uncertain`].
 
 pub fn airmass_plane_parallel_u(zenith: Measured<f64>) -> Result<Uncertain<f64>, UncertainError> {
-    airmass_plane_parallel_propagate(
-        [zenith.value()],
-        [zenith.std_dev()],
-        None,
-    )
-    .map(|p| p.output)
+    airmass_plane_parallel_propagate([zenith.value()], [zenith.std_dev()], None).map(|p| p.output)
 }
 
 /// The plane-parallel airmass 1 / cos(zenith) with its standard deviation, for `f32`.
@@ -263,7 +256,9 @@ pub fn airmass_plane_parallel_u(zenith: Measured<f64>) -> Result<Uncertain<f64>,
 ///
 /// [`airmass_plane_parallel`], the plain call; [`Measured`] and [`Uncertain`].
 
-pub fn airmass_plane_parallel_u_f32(zenith: Measured<f32>) -> Result<Uncertain<f32>, UncertainError> {
+pub fn airmass_plane_parallel_u_f32(
+    zenith: Measured<f32>,
+) -> Result<Uncertain<f32>, UncertainError> {
     let x = airmass_plane_parallel(zenith.value())?;
     let p = airmass_plane_parallel_propagate(
         [f64::from(zenith.value()).min(core::f64::consts::FRAC_PI_2)],
@@ -321,15 +316,17 @@ pub fn airmass_spherical_propagate(
     ];
     let v = value;
     let x = airmass_spherical(v[0], v[1])?;
-    let gradient = let (s, c, r) = (libm::sin(v[0]), libm::cos(v[0]), v[1]);
-    let root = libm::hypot(r * c, libm::sqrt(2.0 * r + 1.0));
-    let w = r * c * c + 1.0;
-    let dr = if c >= 0.0 {
-        s * s / (root * (w + c * root))
-    } else {
-        w / root - c
+    let gradient = {
+        let (s, c, r) = (libm::sin(v[0]), libm::cos(v[0]), v[1]);
+        let root = libm::hypot(r * c, libm::sqrt(2.0 * r + 1.0));
+        let w = r * c * c + 1.0;
+        let dr = if c >= 0.0 {
+            s * s / (root * (w + c * root))
+        } else {
+            w / root - c
+        };
+        [r * x * s / root, dr]
     };
-    [r * x * s / root, dr];
     propagate(&LIMITS, x, gradient, value, std_dev, correlation)
 }
 
@@ -360,7 +357,10 @@ pub fn airmass_spherical_propagate(
 ///
 /// [`airmass_spherical`], the plain call; [`Measured`] and [`Uncertain`].
 
-pub fn airmass_spherical_u(zenith: Measured<f64>, radius_ratio: Measured<f64>) -> Result<Uncertain<f64>, UncertainError> {
+pub fn airmass_spherical_u(
+    zenith: Measured<f64>,
+    radius_ratio: Measured<f64>,
+) -> Result<Uncertain<f64>, UncertainError> {
     airmass_spherical_propagate(
         [zenith.value(), radius_ratio.value()],
         [zenith.std_dev(), radius_ratio.std_dev()],
@@ -397,11 +397,20 @@ pub fn airmass_spherical_u(zenith: Measured<f64>, radius_ratio: Measured<f64>) -
 ///
 /// [`airmass_spherical`], the plain call; [`Measured`] and [`Uncertain`].
 
-pub fn airmass_spherical_u_f32(zenith: Measured<f32>, radius_ratio: Measured<f32>) -> Result<Uncertain<f32>, UncertainError> {
+pub fn airmass_spherical_u_f32(
+    zenith: Measured<f32>,
+    radius_ratio: Measured<f32>,
+) -> Result<Uncertain<f32>, UncertainError> {
     let x = airmass_spherical(zenith.value(), radius_ratio.value())?;
     let p = airmass_spherical_propagate(
-        [f64::from(zenith.value()).min(core::f64::consts::FRAC_PI_2), f64::from(radius_ratio.value())],
-        [f64::from(zenith.std_dev()), f64::from(radius_ratio.std_dev())],
+        [
+            f64::from(zenith.value()).min(core::f64::consts::FRAC_PI_2),
+            f64::from(radius_ratio.value()),
+        ],
+        [
+            f64::from(zenith.std_dev()),
+            f64::from(radius_ratio.std_dev()),
+        ],
         None,
     )?;
     narrow(x, p.output)

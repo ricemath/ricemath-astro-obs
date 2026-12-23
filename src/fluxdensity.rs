@@ -364,9 +364,7 @@ pub fn flux_lambda_from_nu<T: Float>(flux_density: T, wavelength: T) -> Result<T
     value(flux_density / wavelength / wavelength / T::JY_PER_FLAMBDA_A2)
 }
 
-use crate::uncertain::{
-    Limit, Measured, Propagated, Uncertain, UncertainError, narrow, propagate,
-};
+use crate::uncertain::{Limit, Measured, Propagated, Uncertain, UncertainError, narrow, propagate};
 
 /// The AB magnitude of a flux density with the gradient (low-level form).
 ///
@@ -402,16 +400,14 @@ pub fn ab_magnitude_propagate(
     std_dev: [f64; 1],
     correlation: Option<&[[f64; 1]; 1]>,
 ) -> Result<Propagated<f64, 1>, UncertainError> {
-    const LIMITS: [Limit; 1] = [
-        Limit {
-            name: "flux_density",
-            lo: 0.0,
-            hi: f64::INFINITY,
-        },
-    ];
+    const LIMITS: [Limit; 1] = [Limit {
+        name: "flux_density",
+        lo: 0.0,
+        hi: f64::INFINITY,
+    }];
     let v = value;
     let x = ab_magnitude(v[0])?;
-    let gradient = [-2.5 / (v[0] * core::f64::consts::LN_10)];
+    let gradient = { [-2.5 / (v[0] * core::f64::consts::LN_10)] };
     propagate(&LIMITS, x, gradient, value, std_dev, correlation)
 }
 
@@ -443,12 +439,7 @@ pub fn ab_magnitude_propagate(
 /// [`ab_magnitude`], the plain call; [`Measured`] and [`Uncertain`].
 
 pub fn ab_magnitude_u(flux_density: Measured<f64>) -> Result<Uncertain<f64>, UncertainError> {
-    ab_magnitude_propagate(
-        [flux_density.value()],
-        [flux_density.std_dev()],
-        None,
-    )
-    .map(|p| p.output)
+    ab_magnitude_propagate([flux_density.value()], [flux_density.std_dev()], None).map(|p| p.output)
 }
 
 /// The AB magnitude of a flux density with its standard deviation, for `f32`.
@@ -523,16 +514,14 @@ pub fn flux_density_from_ab_propagate(
     std_dev: [f64; 1],
     correlation: Option<&[[f64; 1]; 1]>,
 ) -> Result<Propagated<f64, 1>, UncertainError> {
-    const LIMITS: [Limit; 1] = [
-        Limit {
-            name: "magnitude",
-            lo: f64::NEG_INFINITY,
-            hi: f64::INFINITY,
-        },
-    ];
+    const LIMITS: [Limit; 1] = [Limit {
+        name: "magnitude",
+        lo: f64::NEG_INFINITY,
+        hi: f64::INFINITY,
+    }];
     let v = value;
     let x = flux_density_from_ab(v[0])?;
-    let gradient = [-0.4 * core::f64::consts::LN_10 * x];
+    let gradient = { [-0.4 * core::f64::consts::LN_10 * x] };
     propagate(&LIMITS, x, gradient, value, std_dev, correlation)
 }
 
@@ -564,12 +553,8 @@ pub fn flux_density_from_ab_propagate(
 /// [`flux_density_from_ab`], the plain call; [`Measured`] and [`Uncertain`].
 
 pub fn flux_density_from_ab_u(magnitude: Measured<f64>) -> Result<Uncertain<f64>, UncertainError> {
-    flux_density_from_ab_propagate(
-        [magnitude.value()],
-        [magnitude.std_dev()],
-        None,
-    )
-    .map(|p| p.output)
+    flux_density_from_ab_propagate([magnitude.value()], [magnitude.std_dev()], None)
+        .map(|p| p.output)
 }
 
 /// The flux density of an AB magnitude with its standard deviation, for `f32`.
@@ -600,7 +585,9 @@ pub fn flux_density_from_ab_u(magnitude: Measured<f64>) -> Result<Uncertain<f64>
 ///
 /// [`flux_density_from_ab`], the plain call; [`Measured`] and [`Uncertain`].
 
-pub fn flux_density_from_ab_u_f32(magnitude: Measured<f32>) -> Result<Uncertain<f32>, UncertainError> {
+pub fn flux_density_from_ab_u_f32(
+    magnitude: Measured<f32>,
+) -> Result<Uncertain<f32>, UncertainError> {
     let x = flux_density_from_ab(magnitude.value())?;
     let p = flux_density_from_ab_propagate(
         [f64::from(magnitude.value())],
@@ -644,16 +631,14 @@ pub fn st_magnitude_propagate(
     std_dev: [f64; 1],
     correlation: Option<&[[f64; 1]; 1]>,
 ) -> Result<Propagated<f64, 1>, UncertainError> {
-    const LIMITS: [Limit; 1] = [
-        Limit {
-            name: "flux_density",
-            lo: 0.0,
-            hi: f64::INFINITY,
-        },
-    ];
+    const LIMITS: [Limit; 1] = [Limit {
+        name: "flux_density",
+        lo: 0.0,
+        hi: f64::INFINITY,
+    }];
     let v = value;
     let x = st_magnitude(v[0])?;
-    let gradient = [-2.5 / (v[0] * core::f64::consts::LN_10)];
+    let gradient = { [-2.5 / (v[0] * core::f64::consts::LN_10)] };
     propagate(&LIMITS, x, gradient, value, std_dev, correlation)
 }
 
@@ -685,12 +670,7 @@ pub fn st_magnitude_propagate(
 /// [`st_magnitude`], the plain call; [`Measured`] and [`Uncertain`].
 
 pub fn st_magnitude_u(flux_density: Measured<f64>) -> Result<Uncertain<f64>, UncertainError> {
-    st_magnitude_propagate(
-        [flux_density.value()],
-        [flux_density.std_dev()],
-        None,
-    )
-    .map(|p| p.output)
+    st_magnitude_propagate([flux_density.value()], [flux_density.std_dev()], None).map(|p| p.output)
 }
 
 /// The ST magnitude of a flux density with its standard deviation, for `f32`.
@@ -765,16 +745,14 @@ pub fn flux_density_from_st_propagate(
     std_dev: [f64; 1],
     correlation: Option<&[[f64; 1]; 1]>,
 ) -> Result<Propagated<f64, 1>, UncertainError> {
-    const LIMITS: [Limit; 1] = [
-        Limit {
-            name: "magnitude",
-            lo: f64::NEG_INFINITY,
-            hi: f64::INFINITY,
-        },
-    ];
+    const LIMITS: [Limit; 1] = [Limit {
+        name: "magnitude",
+        lo: f64::NEG_INFINITY,
+        hi: f64::INFINITY,
+    }];
     let v = value;
     let x = flux_density_from_st(v[0])?;
-    let gradient = [-0.4 * core::f64::consts::LN_10 * x];
+    let gradient = { [-0.4 * core::f64::consts::LN_10 * x] };
     propagate(&LIMITS, x, gradient, value, std_dev, correlation)
 }
 
@@ -806,12 +784,8 @@ pub fn flux_density_from_st_propagate(
 /// [`flux_density_from_st`], the plain call; [`Measured`] and [`Uncertain`].
 
 pub fn flux_density_from_st_u(magnitude: Measured<f64>) -> Result<Uncertain<f64>, UncertainError> {
-    flux_density_from_st_propagate(
-        [magnitude.value()],
-        [magnitude.std_dev()],
-        None,
-    )
-    .map(|p| p.output)
+    flux_density_from_st_propagate([magnitude.value()], [magnitude.std_dev()], None)
+        .map(|p| p.output)
 }
 
 /// The flux density of an ST magnitude with its standard deviation, for `f32`.
@@ -842,7 +816,9 @@ pub fn flux_density_from_st_u(magnitude: Measured<f64>) -> Result<Uncertain<f64>
 ///
 /// [`flux_density_from_st`], the plain call; [`Measured`] and [`Uncertain`].
 
-pub fn flux_density_from_st_u_f32(magnitude: Measured<f32>) -> Result<Uncertain<f32>, UncertainError> {
+pub fn flux_density_from_st_u_f32(
+    magnitude: Measured<f32>,
+) -> Result<Uncertain<f32>, UncertainError> {
     let x = flux_density_from_st(magnitude.value())?;
     let p = flux_density_from_st_propagate(
         [f64::from(magnitude.value())],
@@ -851,4 +827,3 @@ pub fn flux_density_from_st_u_f32(magnitude: Measured<f32>) -> Result<Uncertain<
     )?;
     narrow(x, p.output)
 }
-

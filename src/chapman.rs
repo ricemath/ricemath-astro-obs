@@ -208,9 +208,7 @@ fn height<T: Float>(s: T, ray: &Ray<T>) -> T {
     s * (s + T::TWO * ray.r * ray.c) / (root + ray.r)
 }
 
-use crate::uncertain::{
-    Limit, Measured, Propagated, Uncertain, UncertainError, narrow, propagate,
-};
+use crate::uncertain::{Limit, Measured, Propagated, Uncertain, UncertainError, narrow, propagate};
 
 /// The airmass of an exponential atmosphere with the gradient (low-level form).
 ///
@@ -260,7 +258,7 @@ pub fn airmass_exponential_propagate(
     ];
     let v = value;
     let x = airmass_exponential(v[0], v[1])?;
-    let gradient = gradient(v[0], v[1]);
+    let gradient = { gradient(v[0], v[1]) };
     propagate(&LIMITS, x, gradient, value, std_dev, correlation)
 }
 
@@ -291,7 +289,10 @@ pub fn airmass_exponential_propagate(
 ///
 /// [`airmass_exponential`], the plain call; [`Measured`] and [`Uncertain`].
 
-pub fn airmass_exponential_u(zenith: Measured<f64>, radius_ratio: Measured<f64>) -> Result<Uncertain<f64>, UncertainError> {
+pub fn airmass_exponential_u(
+    zenith: Measured<f64>,
+    radius_ratio: Measured<f64>,
+) -> Result<Uncertain<f64>, UncertainError> {
     airmass_exponential_propagate(
         [zenith.value(), radius_ratio.value()],
         [zenith.std_dev(), radius_ratio.std_dev()],
@@ -328,11 +329,20 @@ pub fn airmass_exponential_u(zenith: Measured<f64>, radius_ratio: Measured<f64>)
 ///
 /// [`airmass_exponential`], the plain call; [`Measured`] and [`Uncertain`].
 
-pub fn airmass_exponential_u_f32(zenith: Measured<f32>, radius_ratio: Measured<f32>) -> Result<Uncertain<f32>, UncertainError> {
+pub fn airmass_exponential_u_f32(
+    zenith: Measured<f32>,
+    radius_ratio: Measured<f32>,
+) -> Result<Uncertain<f32>, UncertainError> {
     let x = airmass_exponential(zenith.value(), radius_ratio.value())?;
     let p = airmass_exponential_propagate(
-        [f64::from(zenith.value()).min(core::f64::consts::FRAC_PI_2), f64::from(radius_ratio.value())],
-        [f64::from(zenith.std_dev()), f64::from(radius_ratio.std_dev())],
+        [
+            f64::from(zenith.value()).min(core::f64::consts::FRAC_PI_2),
+            f64::from(radius_ratio.value()),
+        ],
+        [
+            f64::from(zenith.std_dev()),
+            f64::from(radius_ratio.std_dev()),
+        ],
         None,
     )?;
     narrow(x, p.output)

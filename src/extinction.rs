@@ -542,9 +542,7 @@ pub fn rayleigh_optical_depth<T: Float>(
     value((tau_ref * (pressure / pressure_ref)) * ((r * r) * (r * r)))
 }
 
-use crate::uncertain::{
-    Limit, Measured, Propagated, Uncertain, UncertainError, narrow, propagate,
-};
+use crate::uncertain::{Limit, Measured, Propagated, Uncertain, UncertainError, narrow, propagate};
 
 /// The observed magnitude: magnitude + coefficient * airmass with the gradient (low-level form).
 ///
@@ -599,7 +597,7 @@ pub fn observed_magnitude_propagate(
     ];
     let v = value;
     let x = observed_magnitude(v[0], v[1], v[2])?;
-    let gradient = [1.0, v[2], v[1]];
+    let gradient = { [1.0, v[2], v[1]] };
     propagate(&LIMITS, x, gradient, value, std_dev, correlation)
 }
 
@@ -630,10 +628,18 @@ pub fn observed_magnitude_propagate(
 ///
 /// [`observed_magnitude`], the plain call; [`Measured`] and [`Uncertain`].
 
-pub fn observed_magnitude_u(magnitude: Measured<f64>, coefficient: Measured<f64>, airmass: Measured<f64>) -> Result<Uncertain<f64>, UncertainError> {
+pub fn observed_magnitude_u(
+    magnitude: Measured<f64>,
+    coefficient: Measured<f64>,
+    airmass: Measured<f64>,
+) -> Result<Uncertain<f64>, UncertainError> {
     observed_magnitude_propagate(
         [magnitude.value(), coefficient.value(), airmass.value()],
-        [magnitude.std_dev(), coefficient.std_dev(), airmass.std_dev()],
+        [
+            magnitude.std_dev(),
+            coefficient.std_dev(),
+            airmass.std_dev(),
+        ],
         None,
     )
     .map(|p| p.output)
@@ -667,11 +673,23 @@ pub fn observed_magnitude_u(magnitude: Measured<f64>, coefficient: Measured<f64>
 ///
 /// [`observed_magnitude`], the plain call; [`Measured`] and [`Uncertain`].
 
-pub fn observed_magnitude_u_f32(magnitude: Measured<f32>, coefficient: Measured<f32>, airmass: Measured<f32>) -> Result<Uncertain<f32>, UncertainError> {
+pub fn observed_magnitude_u_f32(
+    magnitude: Measured<f32>,
+    coefficient: Measured<f32>,
+    airmass: Measured<f32>,
+) -> Result<Uncertain<f32>, UncertainError> {
     let x = observed_magnitude(magnitude.value(), coefficient.value(), airmass.value())?;
     let p = observed_magnitude_propagate(
-        [f64::from(magnitude.value()), f64::from(coefficient.value()), f64::from(airmass.value())],
-        [f64::from(magnitude.std_dev()), f64::from(coefficient.std_dev()), f64::from(airmass.std_dev())],
+        [
+            f64::from(magnitude.value()),
+            f64::from(coefficient.value()),
+            f64::from(airmass.value()),
+        ],
+        [
+            f64::from(magnitude.std_dev()),
+            f64::from(coefficient.std_dev()),
+            f64::from(airmass.std_dev()),
+        ],
         None,
     )?;
     narrow(x, p.output)
@@ -730,7 +748,7 @@ pub fn extra_atmospheric_magnitude_propagate(
     ];
     let v = value;
     let x = extra_atmospheric_magnitude(v[0], v[1], v[2])?;
-    let gradient = [1.0, -v[2], -v[1]];
+    let gradient = { [1.0, -v[2], -v[1]] };
     propagate(&LIMITS, x, gradient, value, std_dev, correlation)
 }
 
@@ -761,10 +779,18 @@ pub fn extra_atmospheric_magnitude_propagate(
 ///
 /// [`extra_atmospheric_magnitude`], the plain call; [`Measured`] and [`Uncertain`].
 
-pub fn extra_atmospheric_magnitude_u(magnitude: Measured<f64>, coefficient: Measured<f64>, airmass: Measured<f64>) -> Result<Uncertain<f64>, UncertainError> {
+pub fn extra_atmospheric_magnitude_u(
+    magnitude: Measured<f64>,
+    coefficient: Measured<f64>,
+    airmass: Measured<f64>,
+) -> Result<Uncertain<f64>, UncertainError> {
     extra_atmospheric_magnitude_propagate(
         [magnitude.value(), coefficient.value(), airmass.value()],
-        [magnitude.std_dev(), coefficient.std_dev(), airmass.std_dev()],
+        [
+            magnitude.std_dev(),
+            coefficient.std_dev(),
+            airmass.std_dev(),
+        ],
         None,
     )
     .map(|p| p.output)
@@ -798,11 +824,23 @@ pub fn extra_atmospheric_magnitude_u(magnitude: Measured<f64>, coefficient: Meas
 ///
 /// [`extra_atmospheric_magnitude`], the plain call; [`Measured`] and [`Uncertain`].
 
-pub fn extra_atmospheric_magnitude_u_f32(magnitude: Measured<f32>, coefficient: Measured<f32>, airmass: Measured<f32>) -> Result<Uncertain<f32>, UncertainError> {
+pub fn extra_atmospheric_magnitude_u_f32(
+    magnitude: Measured<f32>,
+    coefficient: Measured<f32>,
+    airmass: Measured<f32>,
+) -> Result<Uncertain<f32>, UncertainError> {
     let x = extra_atmospheric_magnitude(magnitude.value(), coefficient.value(), airmass.value())?;
     let p = extra_atmospheric_magnitude_propagate(
-        [f64::from(magnitude.value()), f64::from(coefficient.value()), f64::from(airmass.value())],
-        [f64::from(magnitude.std_dev()), f64::from(coefficient.std_dev()), f64::from(airmass.std_dev())],
+        [
+            f64::from(magnitude.value()),
+            f64::from(coefficient.value()),
+            f64::from(airmass.value()),
+        ],
+        [
+            f64::from(magnitude.std_dev()),
+            f64::from(coefficient.std_dev()),
+            f64::from(airmass.std_dev()),
+        ],
         None,
     )?;
     narrow(x, p.output)
@@ -856,7 +894,7 @@ pub fn transmission_propagate(
     ];
     let v = value;
     let x = transmission(v[0], v[1])?;
-    let gradient = [-v[1] * x, -v[0] * x];
+    let gradient = { [-v[1] * x, -v[0] * x] };
     propagate(&LIMITS, x, gradient, value, std_dev, correlation)
 }
 
@@ -887,7 +925,10 @@ pub fn transmission_propagate(
 ///
 /// [`transmission`], the plain call; [`Measured`] and [`Uncertain`].
 
-pub fn transmission_u(optical_depth: Measured<f64>, airmass: Measured<f64>) -> Result<Uncertain<f64>, UncertainError> {
+pub fn transmission_u(
+    optical_depth: Measured<f64>,
+    airmass: Measured<f64>,
+) -> Result<Uncertain<f64>, UncertainError> {
     transmission_propagate(
         [optical_depth.value(), airmass.value()],
         [optical_depth.std_dev(), airmass.std_dev()],
@@ -924,11 +965,17 @@ pub fn transmission_u(optical_depth: Measured<f64>, airmass: Measured<f64>) -> R
 ///
 /// [`transmission`], the plain call; [`Measured`] and [`Uncertain`].
 
-pub fn transmission_u_f32(optical_depth: Measured<f32>, airmass: Measured<f32>) -> Result<Uncertain<f32>, UncertainError> {
+pub fn transmission_u_f32(
+    optical_depth: Measured<f32>,
+    airmass: Measured<f32>,
+) -> Result<Uncertain<f32>, UncertainError> {
     let x = transmission(optical_depth.value(), airmass.value())?;
     let p = transmission_propagate(
         [f64::from(optical_depth.value()), f64::from(airmass.value())],
-        [f64::from(optical_depth.std_dev()), f64::from(airmass.std_dev())],
+        [
+            f64::from(optical_depth.std_dev()),
+            f64::from(airmass.std_dev()),
+        ],
         None,
     )?;
     narrow(x, p.output)
@@ -968,16 +1015,14 @@ pub fn extinction_from_optical_depth_propagate(
     std_dev: [f64; 1],
     correlation: Option<&[[f64; 1]; 1]>,
 ) -> Result<Propagated<f64, 1>, UncertainError> {
-    const LIMITS: [Limit; 1] = [
-        Limit {
-            name: "optical_depth",
-            lo: f64::NEG_INFINITY,
-            hi: f64::INFINITY,
-        },
-    ];
+    const LIMITS: [Limit; 1] = [Limit {
+        name: "optical_depth",
+        lo: f64::NEG_INFINITY,
+        hi: f64::INFINITY,
+    }];
     let v = value;
     let x = extinction_from_optical_depth(v[0])?;
-    let gradient = [2.5 * core::f64::consts::LOG10_E];
+    let gradient = { [2.5 * core::f64::consts::LOG10_E] };
     propagate(&LIMITS, x, gradient, value, std_dev, correlation)
 }
 
@@ -1008,7 +1053,9 @@ pub fn extinction_from_optical_depth_propagate(
 ///
 /// [`extinction_from_optical_depth`], the plain call; [`Measured`] and [`Uncertain`].
 
-pub fn extinction_from_optical_depth_u(optical_depth: Measured<f64>) -> Result<Uncertain<f64>, UncertainError> {
+pub fn extinction_from_optical_depth_u(
+    optical_depth: Measured<f64>,
+) -> Result<Uncertain<f64>, UncertainError> {
     extinction_from_optical_depth_propagate(
         [optical_depth.value()],
         [optical_depth.std_dev()],
@@ -1045,7 +1092,9 @@ pub fn extinction_from_optical_depth_u(optical_depth: Measured<f64>) -> Result<U
 ///
 /// [`extinction_from_optical_depth`], the plain call; [`Measured`] and [`Uncertain`].
 
-pub fn extinction_from_optical_depth_u_f32(optical_depth: Measured<f32>) -> Result<Uncertain<f32>, UncertainError> {
+pub fn extinction_from_optical_depth_u_f32(
+    optical_depth: Measured<f32>,
+) -> Result<Uncertain<f32>, UncertainError> {
     let x = extinction_from_optical_depth(optical_depth.value())?;
     let p = extinction_from_optical_depth_propagate(
         [f64::from(optical_depth.value())],
@@ -1089,16 +1138,14 @@ pub fn optical_depth_from_extinction_propagate(
     std_dev: [f64; 1],
     correlation: Option<&[[f64; 1]; 1]>,
 ) -> Result<Propagated<f64, 1>, UncertainError> {
-    const LIMITS: [Limit; 1] = [
-        Limit {
-            name: "coefficient",
-            lo: f64::NEG_INFINITY,
-            hi: f64::INFINITY,
-        },
-    ];
+    const LIMITS: [Limit; 1] = [Limit {
+        name: "coefficient",
+        lo: f64::NEG_INFINITY,
+        hi: f64::INFINITY,
+    }];
     let v = value;
     let x = optical_depth_from_extinction(v[0])?;
-    let gradient = [0.4 * core::f64::consts::LN_10];
+    let gradient = { [0.4 * core::f64::consts::LN_10] };
     propagate(&LIMITS, x, gradient, value, std_dev, correlation)
 }
 
@@ -1129,13 +1176,11 @@ pub fn optical_depth_from_extinction_propagate(
 ///
 /// [`optical_depth_from_extinction`], the plain call; [`Measured`] and [`Uncertain`].
 
-pub fn optical_depth_from_extinction_u(coefficient: Measured<f64>) -> Result<Uncertain<f64>, UncertainError> {
-    optical_depth_from_extinction_propagate(
-        [coefficient.value()],
-        [coefficient.std_dev()],
-        None,
-    )
-    .map(|p| p.output)
+pub fn optical_depth_from_extinction_u(
+    coefficient: Measured<f64>,
+) -> Result<Uncertain<f64>, UncertainError> {
+    optical_depth_from_extinction_propagate([coefficient.value()], [coefficient.std_dev()], None)
+        .map(|p| p.output)
 }
 
 /// The optical depth of an extinction coefficient with its standard deviation, for `f32`.
@@ -1166,7 +1211,9 @@ pub fn optical_depth_from_extinction_u(coefficient: Measured<f64>) -> Result<Unc
 ///
 /// [`optical_depth_from_extinction`], the plain call; [`Measured`] and [`Uncertain`].
 
-pub fn optical_depth_from_extinction_u_f32(coefficient: Measured<f32>) -> Result<Uncertain<f32>, UncertainError> {
+pub fn optical_depth_from_extinction_u_f32(
+    coefficient: Measured<f32>,
+) -> Result<Uncertain<f32>, UncertainError> {
     let x = optical_depth_from_extinction(coefficient.value())?;
     let p = optical_depth_from_extinction_propagate(
         [f64::from(coefficient.value())],
@@ -1234,9 +1281,11 @@ pub fn optical_depth_power_law_propagate(
     ];
     let v = value;
     let x = optical_depth_power_law(v[0], v[1], v[2], v[3])?;
-    let gradient = let l = libm::log(v[1] / v[2]);
-    let e = libm::exp(-(v[3] * l));
-    [e, -v[3] * x / v[1], v[3] * x / v[2], -l * x];
+    let gradient = {
+        let l = libm::log(v[1] / v[2]);
+        let e = libm::exp(-(v[3] * l));
+        [e, -v[3] * x / v[1], v[3] * x / v[2], -l * x]
+    };
     propagate(&LIMITS, x, gradient, value, std_dev, correlation)
 }
 
@@ -1267,10 +1316,25 @@ pub fn optical_depth_power_law_propagate(
 ///
 /// [`optical_depth_power_law`], the plain call; [`Measured`] and [`Uncertain`].
 
-pub fn optical_depth_power_law_u(tau_ref: Measured<f64>, wavelength: Measured<f64>, wavelength_ref: Measured<f64>, exponent: Measured<f64>) -> Result<Uncertain<f64>, UncertainError> {
+pub fn optical_depth_power_law_u(
+    tau_ref: Measured<f64>,
+    wavelength: Measured<f64>,
+    wavelength_ref: Measured<f64>,
+    exponent: Measured<f64>,
+) -> Result<Uncertain<f64>, UncertainError> {
     optical_depth_power_law_propagate(
-        [tau_ref.value(), wavelength.value(), wavelength_ref.value(), exponent.value()],
-        [tau_ref.std_dev(), wavelength.std_dev(), wavelength_ref.std_dev(), exponent.std_dev()],
+        [
+            tau_ref.value(),
+            wavelength.value(),
+            wavelength_ref.value(),
+            exponent.value(),
+        ],
+        [
+            tau_ref.std_dev(),
+            wavelength.std_dev(),
+            wavelength_ref.std_dev(),
+            exponent.std_dev(),
+        ],
         None,
     )
     .map(|p| p.output)
@@ -1304,11 +1368,31 @@ pub fn optical_depth_power_law_u(tau_ref: Measured<f64>, wavelength: Measured<f6
 ///
 /// [`optical_depth_power_law`], the plain call; [`Measured`] and [`Uncertain`].
 
-pub fn optical_depth_power_law_u_f32(tau_ref: Measured<f32>, wavelength: Measured<f32>, wavelength_ref: Measured<f32>, exponent: Measured<f32>) -> Result<Uncertain<f32>, UncertainError> {
-    let x = optical_depth_power_law(tau_ref.value(), wavelength.value(), wavelength_ref.value(), exponent.value())?;
+pub fn optical_depth_power_law_u_f32(
+    tau_ref: Measured<f32>,
+    wavelength: Measured<f32>,
+    wavelength_ref: Measured<f32>,
+    exponent: Measured<f32>,
+) -> Result<Uncertain<f32>, UncertainError> {
+    let x = optical_depth_power_law(
+        tau_ref.value(),
+        wavelength.value(),
+        wavelength_ref.value(),
+        exponent.value(),
+    )?;
     let p = optical_depth_power_law_propagate(
-        [f64::from(tau_ref.value()), f64::from(wavelength.value()), f64::from(wavelength_ref.value()), f64::from(exponent.value())],
-        [f64::from(tau_ref.std_dev()), f64::from(wavelength.std_dev()), f64::from(wavelength_ref.std_dev()), f64::from(exponent.std_dev())],
+        [
+            f64::from(tau_ref.value()),
+            f64::from(wavelength.value()),
+            f64::from(wavelength_ref.value()),
+            f64::from(exponent.value()),
+        ],
+        [
+            f64::from(tau_ref.std_dev()),
+            f64::from(wavelength.std_dev()),
+            f64::from(wavelength_ref.std_dev()),
+            f64::from(exponent.std_dev()),
+        ],
         None,
     )?;
     narrow(x, p.output)
@@ -1372,13 +1456,15 @@ pub fn angstrom_exponent_propagate(
     ];
     let v = value;
     let x = angstrom_exponent(v[0], v[1], v[2], v[3])?;
-    let gradient = let l = libm::log(v[3] / v[1]);
-    [
-        1.0 / (v[0] * l),
-        x / (l * v[1]),
-        -1.0 / (v[2] * l),
-        -x / (l * v[3]),
-    ];
+    let gradient = {
+        let l = libm::log(v[3] / v[1]);
+        [
+            1.0 / (v[0] * l),
+            x / (l * v[1]),
+            -1.0 / (v[2] * l),
+            -x / (l * v[3]),
+        ]
+    };
     propagate(&LIMITS, x, gradient, value, std_dev, correlation)
 }
 
@@ -1409,10 +1495,25 @@ pub fn angstrom_exponent_propagate(
 ///
 /// [`angstrom_exponent`], the plain call; [`Measured`] and [`Uncertain`].
 
-pub fn angstrom_exponent_u(tau_1: Measured<f64>, wavelength_1: Measured<f64>, tau_2: Measured<f64>, wavelength_2: Measured<f64>) -> Result<Uncertain<f64>, UncertainError> {
+pub fn angstrom_exponent_u(
+    tau_1: Measured<f64>,
+    wavelength_1: Measured<f64>,
+    tau_2: Measured<f64>,
+    wavelength_2: Measured<f64>,
+) -> Result<Uncertain<f64>, UncertainError> {
     angstrom_exponent_propagate(
-        [tau_1.value(), wavelength_1.value(), tau_2.value(), wavelength_2.value()],
-        [tau_1.std_dev(), wavelength_1.std_dev(), tau_2.std_dev(), wavelength_2.std_dev()],
+        [
+            tau_1.value(),
+            wavelength_1.value(),
+            tau_2.value(),
+            wavelength_2.value(),
+        ],
+        [
+            tau_1.std_dev(),
+            wavelength_1.std_dev(),
+            tau_2.std_dev(),
+            wavelength_2.std_dev(),
+        ],
         None,
     )
     .map(|p| p.output)
@@ -1446,11 +1547,31 @@ pub fn angstrom_exponent_u(tau_1: Measured<f64>, wavelength_1: Measured<f64>, ta
 ///
 /// [`angstrom_exponent`], the plain call; [`Measured`] and [`Uncertain`].
 
-pub fn angstrom_exponent_u_f32(tau_1: Measured<f32>, wavelength_1: Measured<f32>, tau_2: Measured<f32>, wavelength_2: Measured<f32>) -> Result<Uncertain<f32>, UncertainError> {
-    let x = angstrom_exponent(tau_1.value(), wavelength_1.value(), tau_2.value(), wavelength_2.value())?;
+pub fn angstrom_exponent_u_f32(
+    tau_1: Measured<f32>,
+    wavelength_1: Measured<f32>,
+    tau_2: Measured<f32>,
+    wavelength_2: Measured<f32>,
+) -> Result<Uncertain<f32>, UncertainError> {
+    let x = angstrom_exponent(
+        tau_1.value(),
+        wavelength_1.value(),
+        tau_2.value(),
+        wavelength_2.value(),
+    )?;
     let p = angstrom_exponent_propagate(
-        [f64::from(tau_1.value()), f64::from(wavelength_1.value()), f64::from(tau_2.value()), f64::from(wavelength_2.value())],
-        [f64::from(tau_1.std_dev()), f64::from(wavelength_1.std_dev()), f64::from(tau_2.std_dev()), f64::from(wavelength_2.std_dev())],
+        [
+            f64::from(tau_1.value()),
+            f64::from(wavelength_1.value()),
+            f64::from(tau_2.value()),
+            f64::from(wavelength_2.value()),
+        ],
+        [
+            f64::from(tau_1.std_dev()),
+            f64::from(wavelength_1.std_dev()),
+            f64::from(tau_2.std_dev()),
+            f64::from(wavelength_2.std_dev()),
+        ],
         None,
     )?;
     narrow(x, p.output)
@@ -1519,15 +1640,17 @@ pub fn rayleigh_optical_depth_propagate(
     ];
     let v = value;
     let x = rayleigh_optical_depth(v[0], v[1], v[2], v[3], v[4])?;
-    let gradient = let r = v[2] / v[1];
-    let r4 = (r * r) * (r * r);
-    [
-        (v[3] / v[4]) * r4,
-        -4.0 * x / v[1],
-        4.0 * x / v[2],
-        v[0] * r4 / v[4],
-        -x / v[4],
-    ];
+    let gradient = {
+        let r = v[2] / v[1];
+        let r4 = (r * r) * (r * r);
+        [
+            (v[3] / v[4]) * r4,
+            -4.0 * x / v[1],
+            4.0 * x / v[2],
+            v[0] * r4 / v[4],
+            -x / v[4],
+        ]
+    };
     propagate(&LIMITS, x, gradient, value, std_dev, correlation)
 }
 
@@ -1558,10 +1681,28 @@ pub fn rayleigh_optical_depth_propagate(
 ///
 /// [`rayleigh_optical_depth`], the plain call; [`Measured`] and [`Uncertain`].
 
-pub fn rayleigh_optical_depth_u(tau_ref: Measured<f64>, wavelength: Measured<f64>, wavelength_ref: Measured<f64>, pressure: Measured<f64>, pressure_ref: Measured<f64>) -> Result<Uncertain<f64>, UncertainError> {
+pub fn rayleigh_optical_depth_u(
+    tau_ref: Measured<f64>,
+    wavelength: Measured<f64>,
+    wavelength_ref: Measured<f64>,
+    pressure: Measured<f64>,
+    pressure_ref: Measured<f64>,
+) -> Result<Uncertain<f64>, UncertainError> {
     rayleigh_optical_depth_propagate(
-        [tau_ref.value(), wavelength.value(), wavelength_ref.value(), pressure.value(), pressure_ref.value()],
-        [tau_ref.std_dev(), wavelength.std_dev(), wavelength_ref.std_dev(), pressure.std_dev(), pressure_ref.std_dev()],
+        [
+            tau_ref.value(),
+            wavelength.value(),
+            wavelength_ref.value(),
+            pressure.value(),
+            pressure_ref.value(),
+        ],
+        [
+            tau_ref.std_dev(),
+            wavelength.std_dev(),
+            wavelength_ref.std_dev(),
+            pressure.std_dev(),
+            pressure_ref.std_dev(),
+        ],
         None,
     )
     .map(|p| p.output)
@@ -1595,13 +1736,36 @@ pub fn rayleigh_optical_depth_u(tau_ref: Measured<f64>, wavelength: Measured<f64
 ///
 /// [`rayleigh_optical_depth`], the plain call; [`Measured`] and [`Uncertain`].
 
-pub fn rayleigh_optical_depth_u_f32(tau_ref: Measured<f32>, wavelength: Measured<f32>, wavelength_ref: Measured<f32>, pressure: Measured<f32>, pressure_ref: Measured<f32>) -> Result<Uncertain<f32>, UncertainError> {
-    let x = rayleigh_optical_depth(tau_ref.value(), wavelength.value(), wavelength_ref.value(), pressure.value(), pressure_ref.value())?;
+pub fn rayleigh_optical_depth_u_f32(
+    tau_ref: Measured<f32>,
+    wavelength: Measured<f32>,
+    wavelength_ref: Measured<f32>,
+    pressure: Measured<f32>,
+    pressure_ref: Measured<f32>,
+) -> Result<Uncertain<f32>, UncertainError> {
+    let x = rayleigh_optical_depth(
+        tau_ref.value(),
+        wavelength.value(),
+        wavelength_ref.value(),
+        pressure.value(),
+        pressure_ref.value(),
+    )?;
     let p = rayleigh_optical_depth_propagate(
-        [f64::from(tau_ref.value()), f64::from(wavelength.value()), f64::from(wavelength_ref.value()), f64::from(pressure.value()), f64::from(pressure_ref.value())],
-        [f64::from(tau_ref.std_dev()), f64::from(wavelength.std_dev()), f64::from(wavelength_ref.std_dev()), f64::from(pressure.std_dev()), f64::from(pressure_ref.std_dev())],
+        [
+            f64::from(tau_ref.value()),
+            f64::from(wavelength.value()),
+            f64::from(wavelength_ref.value()),
+            f64::from(pressure.value()),
+            f64::from(pressure_ref.value()),
+        ],
+        [
+            f64::from(tau_ref.std_dev()),
+            f64::from(wavelength.std_dev()),
+            f64::from(wavelength_ref.std_dev()),
+            f64::from(pressure.std_dev()),
+            f64::from(pressure_ref.std_dev()),
+        ],
         None,
     )?;
     narrow(x, p.output)
 }
-
