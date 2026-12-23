@@ -370,7 +370,7 @@ fn gradient(zenith: f64, r: f64) -> [f64; 2] {
         dr -= e * dh_dr;
         dc -= e * (r * s / rho);
     }
-    [dr, -dc * sin]
+    [-dc * sin, dr]
 }
 
 #[cfg(test)]
