@@ -8,6 +8,10 @@ from __future__ import annotations
 import re
 import sys
 from pathlib import Path
+from typing import TYPE_CHECKING
+
+if TYPE_CHECKING:
+    from collections.abc import Sequence
 
 B = "https://github.com/ricemath/ricemath-astro-obs/blob/main/"
 U = B + "docs/pages/under-construction.md#"
@@ -57,6 +61,14 @@ def public_names(lib_text: str) -> list[str]:
     for block in re.findall(r"^pub use \w+::(?:\{([^}]*)\}|(\w+));", lib_text, MULTI):
         names += [w.strip() for w in (block[0] or block[1]).split(",") if w.strip()]
     return [n for n in names if n.islower() or "_" in n]
+
+
+def source_names(src_dir: Path) -> list[str]:
+    """Return every public function name declared in the src/ modules, sorted."""
+    found: set[str] = set()
+    for f in sorted(src_dir.glob("*.rs")):
+        found.update(re.findall(r"^pub fn (\w+)", f.read_text(), MULTI))
+    return sorted(found)
 
 
 def sections(text: str) -> dict[str, str]:
@@ -111,7 +123,9 @@ def check_functions(text: str, ref_text: str, names: list[str]) -> list[str]:
     return faults
 
 
-def check_page(label: str, text: str, ref_text: str, names: list[str]) -> list[str]:
+def check_page(
+    label: str, text: str, ref_text: str, names: list[str], extra_names: Sequence[str] = (),
+) -> list[str]:
     """Return the faults of one page; a page without the user-page line has none."""
     if MARK not in text:
         return []
@@ -126,7 +140,7 @@ def check_page(label: str, text: str, ref_text: str, names: list[str]) -> list[s
     visible = text.split(TECH, maxsplit=1)[0]
     faults += [f"banned text: {w}" for w in BANNED if w in visible]
     if name == "functions.md":
-        faults += check_reference(text, names)
+        faults += check_reference(text, sorted(set(names) | set(extra_names)))
     elif name not in REF_PAGES:
         faults += check_functions(text, ref_text, names)
     return [f"{label}: {f}" for f in faults]
@@ -189,10 +203,12 @@ def main() -> int:
     )
     files = [root / p for p in top]
     files += sorted(root.glob("docs/*.md")) + sorted(root.glob("docs/pages/*.md"))
+    src_names = source_names(root / "src")
     faults = [] if names else ["no public function found in src/lib.rs"]
     for p in dict.fromkeys(files):
         if p.exists():
-            faults += check_page(str(p.relative_to(root)), p.read_text(), ref_text, names)
+            label = str(p.relative_to(root))
+            faults += check_page(label, p.read_text(), ref_text, names, src_names)
     for f in faults:
         print("check_pages: " + f)
     print(f"check_pages: {len(names)} functions, {len(faults)} faults")

@@ -260,6 +260,67 @@ The star looks one magnitude fainter than it is. Each function takes plain numbe
 
 **Method:** It multiplies the coefficient by 0.4 times the natural logarithm of 10.
 
+### optical_depth_power_law
+
+**In plain words:** Tells you how thick the haze is at one color of light, when you know how thick it is at another color. Use it for dust and smoke in the air.
+
+**Inputs:**
+- `tau_ref`: optical depth at the reference color. Finite and at least 0.
+- `wavelength`: the color you want, in any length unit. Finite and above 0.
+- `wavelength_ref`: the reference color, in the same unit. Finite and above 0.
+- `exponent`: the Angstrom exponent. It has no unit. Finite, and it may be negative.
+
+**Result:** The optical depth at `wavelength`. It has no unit.
+
+**It fails when:** Fails with `InvalidInput` when `tau_ref` is not finite or is below 0, when a wavelength is not finite or is not above 0, or when `exponent` is not finite. The inputs are checked in that order. Fails with `NoValue` when the result is not finite.
+
+**Method:** It returns `tau_ref` times the exponential of minus the exponent times the natural log of `wavelength` over `wavelength_ref`.
+
+**More detail:** At the same color the result is `tau_ref`. For a positive exponent the haze is thinner at longer wavelengths.
+
+**How it fits:** `angstrom_exponent` gives the exponent from two measured depths. `rayleigh_optical_depth` covers the air itself. `transmission` turns the result into a light fraction.
+
+### angstrom_exponent
+
+**In plain words:** Tells you how fast the haze changes with color, from two optical depths measured at two colors.
+
+**Inputs:**
+- `tau_1`: optical depth at the first color. Finite and above 0.
+- `wavelength_1`: the first color, in any length unit. Finite and above 0.
+- `tau_2`: optical depth at the second color. Finite and above 0.
+- `wavelength_2`: the second color, in the same unit. Finite and above 0.
+
+**Result:** The Angstrom exponent. It has no unit and it may be negative.
+
+**It fails when:** Fails with `InvalidInput` when a depth or a wavelength is not finite or is not above 0. The inputs are checked in argument order. Fails with `NoValue` when the two wavelengths are equal, or when the result is not finite.
+
+**Method:** It returns minus the natural log of `tau_1` over `tau_2`, divided by the natural log of `wavelength_1` over `wavelength_2`.
+
+**More detail:** Equal wavelengths have no exponent, so the call fails. Swapping the two pairs gives the same result.
+
+**How it fits:** It is the inverse of `optical_depth_power_law`. A fit of the exponent from two colors lets you predict a third color.
+
+### rayleigh_optical_depth
+
+**In plain words:** Tells you how much the air molecules themselves dim the light at one color, scaled from a known value for a given air pressure.
+
+**Inputs:**
+- `tau_ref`: optical depth at the reference color and pressure. Finite and at least 0.
+- `wavelength`: the color you want, in any length unit. Finite and above 0.
+- `wavelength_ref`: the reference color, in the same unit. Finite and above 0.
+- `pressure`: the air pressure at your site, in any pressure unit. Finite and at least 0.
+- `pressure_ref`: the reference pressure, in the same unit. Finite and above 0.
+
+**Result:** The optical depth at `wavelength` and `pressure`. It has no unit.
+
+**It fails when:** Fails with `InvalidInput` when an input is not finite or is outside its range. Fails with `NoValue` when the result is not finite.
+
+**Method:** It returns `tau_ref` times (`wavelength_ref` over `wavelength`) to the power 4, times `pressure` over `pressure_ref`.
+
+**More detail:** Zero pressure gives zero depth. Blue light is dimmed much more than red light.
+
+**How it fits:** `optical_depth_power_law` is the same law with a free exponent, used for dust. `transmission` turns a depth into a light fraction.
+
 ### langley_fit
 
 **In plain words:** Finds how much the air dims starlight, from a set of measurements of one star at different heights in the sky. Use it to find the extinction of a night.
@@ -447,6 +508,44 @@ These functions use the place of an object in the sky and the place of the obser
 
 **Method:** It solves the spherical law of cosines for the hour angle.
 
+### zenith_distance_rate
+
+**In plain words:** Tells you how fast the angle from straight overhead changes as the sky turns, for an object at a given place.
+
+**Inputs:**
+- `hour_angle`: in radians. Finite.
+- `declination`: in radians, from -pi/2 to pi/2.
+- `latitude`: in radians, from -pi/2 to pi/2.
+
+**Result:** The change of the zenith angle for each radian of hour angle. Multiply by the rate of the hour angle to get a change for each time unit. A positive value means the angle grows.
+
+**It fails when:** Fails with `InvalidInput` when an input is outside its range, checked in argument order. Fails with `NoValue` when the object is at the zenith, when the denominator vanishes at the nadir, or when the result is not finite.
+
+**Method:** It takes the derivative of the zenith angle formula with respect to the hour angle.
+
+**More detail:** At the zenith the rate is not defined, so the call fails.
+
+**How it fits:** It is the rate form of `zenith_distance`. `parallactic_angle_rate` is the matching rate of the turn of the field.
+
+### parallactic_angle_rate
+
+**In plain words:** Tells you how fast the picture turns on a telescope with an altitude and azimuth mount, as the sky moves.
+
+**Inputs:**
+- `hour_angle`: in radians. Finite.
+- `declination`: in radians, from -pi/2 to pi/2.
+- `latitude`: in radians, from -pi/2 to pi/2.
+
+**Result:** The change of the parallactic angle for each radian of hour angle. Multiply by the rate of the hour angle to get the field turn for each time unit.
+
+**It fails when:** Fails with `InvalidInput` when an input is outside its range, checked in argument order. Fails with `NoValue` when both direction parts are zero, or when the result is not finite.
+
+**Method:** It takes the derivative of the parallactic angle formula with respect to the hour angle. It stays smooth where the angle itself jumps.
+
+**More detail:** Near the zenith the turn is very fast, and exactly at the zenith it is not defined.
+
+**How it fits:** It is the rate form of `parallactic_angle`. `zenith_distance_rate` is the matching change of the zenith angle.
+
 ## Magnitudes and brightness
 
 A [magnitude](https://en.wikipedia.org/wiki/Apparent_magnitude) is a number for brightness. A star that is 5 magnitudes lower is 100 times brighter.
@@ -503,6 +602,23 @@ A [magnitude](https://en.wikipedia.org/wiki/Apparent_magnitude) is a number for 
 
 **Method:** It adds the two fluxes and changes the sum back into a magnitude.
 
+### magnitude_total
+
+**In plain words:** Tells you the magnitude of several sources that you cannot tell apart, when they share one magnitude system.
+
+**Inputs:**
+- `magnitudes`: a list of magnitudes. It must not be empty. Each one is finite.
+
+**Result:** The magnitude of the sum of all the light.
+
+**It fails when:** Fails with `InvalidInput` when the list is empty or when a magnitude is not finite. Fails with `NoValue` when the result is not finite.
+
+**Method:** It adds the fluxes of the sources, each relative to the first source, with a log step that avoids overflow, and turns the sum back into a magnitude.
+
+**More detail:** The total is brighter than the brightest source, so it is a smaller number. Four equal sources give a result 1.5 magnitudes brighter than one.
+
+**How it fits:** It is the many-source form of `magnitude_sum`, which takes two.
+
 ### distance_modulus
 
 **In plain words:** Tells you the difference between the apparent and the true brightness of a star, when you know its distance. It ignores dust.
@@ -555,6 +671,24 @@ A [magnitude](https://en.wikipedia.org/wiki/Apparent_magnitude) is a number for 
 
 **Method:** It subtracts the distance modulus from the apparent magnitude.
 
+### apparent_magnitude
+
+**In plain words:** Tells you how bright a star looks from Earth, when you know its true brightness and its distance.
+
+**Inputs:**
+- `absolute`: the absolute magnitude. Finite.
+- `distance_pc`: the distance in parsecs. Finite and above 0.
+
+**Result:** The apparent magnitude, with no extinction from the air.
+
+**It fails when:** Fails with `InvalidInput` when `absolute` is not finite, or when `distance_pc` is not finite or is not above 0. Fails with `NoValue` when the result overflows.
+
+**Method:** It returns `absolute` plus 5 times the base 10 log of `distance_pc`, minus 5.
+
+**More detail:** At 10 parsecs the apparent magnitude equals the absolute magnitude. Farther stars look fainter, so the number is larger.
+
+**How it fits:** It is the inverse of `absolute_magnitude` at the same distance. `distance_modulus` gives the added term alone.
+
 ### magnitude_per_pixel
 
 **In plain words:** Tells you the magnitude in one pixel of a picture, when you know the brightness of the sky or of a nebula for each square arcsecond.
@@ -572,6 +706,41 @@ A [magnitude](https://en.wikipedia.org/wiki/Apparent_magnitude) is a number for 
 **It fails when:** Fails with `InvalidInput` when `surface_brightness` is not finite, or `pixel_area` is not finite or is 0 or below. Fails with `NoValue` when the result is not finite.
 
 **Method:** It subtracts 2.5 times the base-10 logarithm of the pixel area.
+
+### surface_brightness
+
+**In plain words:** Tells you how bright a patch of sky or a faint extended object is for each square arcsecond, from the magnitude in one pixel.
+
+**Inputs:**
+- `magnitude`: the magnitude of the light in one pixel. Finite.
+- `pixel_area`: the area of one pixel, in square arcseconds. Finite and above 0.
+
+**Result:** The magnitude for each square arcsecond.
+
+**It fails when:** Fails with `InvalidInput` when `magnitude` is not finite, or when `pixel_area` is not finite or is not above 0. Fails with `NoValue` when the result overflows.
+
+**Method:** It returns `magnitude` plus 2.5 times the base 10 log of `pixel_area`.
+
+**More detail:** A pixel of 1 square arcsecond leaves the magnitude unchanged. A larger pixel gives a larger number.
+
+**How it fits:** It is the inverse of `magnitude_per_pixel`.
+
+### magnitude_error_from_snr
+
+**In plain words:** Tells you how much error a magnitude has, from the signal-to-noise ratio of the measurement. Use it for a bright source.
+
+**Inputs:**
+- `snr`: the signal-to-noise ratio. Finite and above 0.
+
+**Result:** The size of the error in magnitudes.
+
+**It fails when:** Fails with `InvalidInput` when `snr` is not finite or is not above 0. Fails with `NoValue` when the result overflows.
+
+**Method:** It returns 2.5 times the base 10 log of e, divided by `snr`.
+
+**More detail:** This is a first-order rule for a high ratio. It leaves out the uneven error at a low ratio, so do not trust it below a ratio of about 5.
+
+**How it fits:** Use `signal_to_noise` or `signal_to_noise_ccd` to get the ratio. `magnitude_from_flux_ratio` is the exact relation between flux and magnitude.
 
 ### count_rate
 
@@ -780,6 +949,44 @@ These functions link the length of your telescope to the angles in the picture.
 
 **Method:** It returns a times the tangent of the zenith angle plus b times its cube.
 
+### refraction_shell_from_apparent
+
+**In plain words:** Tells you how much the air bends the light, when the air is a round shell of equal density, from the angle that you see.
+
+**Inputs:**
+- `apparent_zenith`: the angle you see, in radians, from 0 to pi/2.
+- `index`: the refractive index of the air. At least 1, and finite.
+- `radius_ratio`: the radius of the planet divided by the height of the air shell. Above 0, and finite.
+
+**Result:** The bend, in radians: the true zenith angle minus the apparent one.
+
+**It fails when:** Fails with `InvalidInput` when an input is outside its range, checked in argument order. Fails with `NoValue` when no ray can reach you at that angle, or when the result is not finite.
+
+**Method:** It finds the sine of the angle where the ray enters the shell top, and returns the arcsine of the index times that sine, minus the arcsine of that sine.
+
+**More detail:** At the zenith, or with an index of 1, the bend is 0. The round shell gives a smaller bend than the flat sheet of `refraction_from_apparent`.
+
+**How it fits:** `refraction_shell_from_true` starts from the true angle instead.
+
+### refraction_shell_from_true
+
+**In plain words:** Tells you how much the air bends the light, when the air is a round shell of equal density, from the true angle of the object.
+
+**Inputs:**
+- `true_zenith`: the true angle, in radians, from 0 to pi/2.
+- `index`: the refractive index of the air. At least 1, and finite.
+- `radius_ratio`: the radius of the planet divided by the height of the air shell. Above 0, and finite.
+
+**Result:** The bend, in radians: the true zenith angle minus the apparent one.
+
+**It fails when:** Fails with `InvalidInput` when an input is outside its range, checked in argument order. Fails with `NoValue` when the final bend is not finite.
+
+**Method:** It halves a search range, at most 200 times, until the true angle minus the bend matches the apparent angle of `refraction_shell_from_apparent`.
+
+**More detail:** A try that has no ray counts as too large, so the search stays valid near the horizon.
+
+**How it fits:** It is the inverse of `refraction_shell_from_apparent`. `refraction_from_true` is the flat sheet form.
+
 ## Signal and noise
 
 [Signal](https://en.wikipedia.org/wiki/Signal-to-noise_ratio) is the light of your target. Noise is the random change in your count. A higher ratio of the two gives a cleaner picture.
@@ -849,6 +1056,78 @@ These functions link the length of your telescope to the angles in the picture.
 **It fails when:** Fails with `InvalidInput` when an input is not finite or is outside its range. Fails with `NoValue` when the result is not finite.
 
 **Method:** It solves the signal-to-noise equation, which is a quadratic, for the source rate.
+
+### signal_to_noise_ccd
+
+**In plain words:** Tells you how clean a measurement is on a camera, when the sky level is itself measured with noise and the count is rounded to whole numbers.
+
+**Inputs:**
+- `source_rate`: electrons for each time unit from the whole source. Finite and at least 0.
+- `sky_rate`: electrons for each pixel for each time unit from the sky. Finite and at least 0.
+- `dark_rate`: electrons for each pixel for each time unit from the camera heat. Finite and at least 0.
+- `read_noise`: electrons (rms) for each pixel from the camera read-out. Finite and at least 0.
+- `digitization_noise`: electrons (rms) for each pixel from rounding to whole counts. Finite and at least 0.
+- `pixels`: number of pixels in the aperture. Above 0.
+- `sky_pixels`: number of pixels used to measure the sky level. Above 0.
+- `exposure`: time, in the time unit of the rates. Above 0.
+
+**Result:** The signal-to-noise ratio. It has no unit.
+
+**It fails when:** Fails with `InvalidInput` when an input is not finite or is outside its range, checked in argument order. Fails with `NoValue` when the variance is zero or when the result is not finite.
+
+**Method:** It calls `signal_to_noise` with the effective pixel count n times (1 plus n over `sky_pixels`) and the read noise and digitization noise combined as the square root of the sum of squares.
+
+**More detail:** With many sky pixels the sky term fades and the result matches `signal_to_noise`.
+
+**How it fits:** `exposure_time_ccd` and `limiting_source_rate_ccd` solve this equation for the time and for the rate.
+
+### exposure_time_ccd
+
+**In plain words:** Tells you how long to expose a camera to reach a wanted ratio, when the sky level is measured with noise and the count is rounded.
+
+**Inputs:**
+- `snr`: wanted ratio. Above 0.
+- `source_rate`: electrons for each time unit from the whole source. Above 0.
+- `sky_rate`: electrons for each pixel for each time unit from the sky. Finite and at least 0.
+- `dark_rate`: electrons for each pixel for each time unit from the camera heat. Finite and at least 0.
+- `read_noise`: electrons (rms) for each pixel from the camera read-out. Finite and at least 0.
+- `digitization_noise`: electrons (rms) for each pixel from rounding to whole counts. Finite and at least 0.
+- `pixels`: number of pixels in the aperture. Above 0.
+- `sky_pixels`: number of pixels used to measure the sky level. Above 0.
+
+**Result:** The exposure time, in the time unit of the rates.
+
+**It fails when:** Fails with `InvalidInput` when an input is not finite or is outside its range, checked in argument order. Fails with `NoValue` when the effective noise is not finite or when the result is not finite.
+
+**Method:** It calls `exposure_time` with the effective pixel count n times (1 plus n over `sky_pixels`) and the combined read and digitization noise.
+
+**More detail:** The sky pixel count raises the time a little when it is small.
+
+**How it fits:** It is the inverse of `signal_to_noise_ccd` for the time.
+
+### limiting_source_rate_ccd
+
+**In plain words:** Tells you the faintest source that you can measure at the wanted ratio in a fixed time, when the sky level is measured with noise and the count is rounded.
+
+**Inputs:**
+- `snr`: wanted ratio. Above 0.
+- `exposure`: time, in the time unit of the rates. Above 0.
+- `sky_rate`: electrons for each pixel for each time unit from the sky. Finite and at least 0.
+- `dark_rate`: electrons for each pixel for each time unit from the camera heat. Finite and at least 0.
+- `read_noise`: electrons (rms) for each pixel from the camera read-out. Finite and at least 0.
+- `digitization_noise`: electrons (rms) for each pixel from rounding to whole counts. Finite and at least 0.
+- `pixels`: number of pixels in the aperture. Above 0.
+- `sky_pixels`: number of pixels used to measure the sky level. Above 0.
+
+**Result:** The source rate, in electrons for each time unit from the whole source.
+
+**It fails when:** Fails with `InvalidInput` when an input is not finite or is outside its range, checked in argument order. Fails with `NoValue` when the effective noise is not finite or when the result is not finite.
+
+**Method:** It calls `limiting_source_rate` with the effective pixel count n times (1 plus n over `sky_pixels`) and the combined read and digitization noise.
+
+**More detail:** With no sky, dark or read noise, a ratio of 2 in 1 time unit needs a rate of 4.
+
+**How it fits:** It is the inverse of `signal_to_noise_ccd` for the rate.
 
 ---
 **[justanyone.com](https://justanyone.com)** is the home page of Kevin J. Rice, who makes this library.
