@@ -1,0 +1,21 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <!-- The same replay as ../RiceMath.AstroObs.Tests.csproj, but it uses the built NuGet package, not the project.
+       Pass -p:PackageVersion=<version> and restore with only the folder of the package as a source. -->
+  <PropertyGroup>
+    <OutputType>Exe</OutputType>
+    <TargetFramework>net10.0</TargetFramework>
+    <Nullable>enable</Nullable>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <LangVersion>latest</LangVersion>
+    <TreatWarningsAsErrors>true</TreatWarningsAsErrors>
+    <RootNamespace>RiceMath.AstroObs.Tests</RootNamespace>
+    <EnableDefaultCompileItems>false</EnableDefaultCompileItems>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <Compile Include="../*.cs" />
+    <PackageReference Include="RiceMath.AstroObs" Version="$(PackageVersion)" />
+  </ItemGroup>
+
+</Project>

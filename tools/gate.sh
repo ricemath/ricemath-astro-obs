@@ -963,5 +963,21 @@ dotnet build target/csharp/example/Example.csproj --artifacts-path target/csharp
 RICEMATH_ASTRO_OBS_LIB="$PWD/target/release/libricemath_astro_obs_capi.so" \
   dotnet target/csharp/example-out/bin/Example/debug/Example.dll > target/csharp/example.actual
 diff -u target/csharp/example.expected target/csharp/example.actual
+step "C#: NuGet package for this platform, version check, replay against the package only"
+version=$(sed -n 's/^version = "\([^"]*\)"/\1/p' Cargo.toml | head -n 1)
+csproj_version=$(sed -n 's|^ *<Version>\(.*\)</Version>|\1|p' csharp/src/RiceMath.AstroObs.csproj | head -n 1)
+[ "$csproj_version" = "$version" ] || fail "csharp/src/RiceMath.AstroObs.csproj version $csproj_version differs from Cargo.toml version $version"
+rm -rf target/csharp/native-stage target/csharp/package target/csharp/package-cache target/csharp/package-replay target/csharp/pack-out
+mkdir -p target/csharp/native-stage/linux-x64/native target/csharp/package
+cp target/release/libricemath_astro_obs_capi.so target/csharp/native-stage/linux-x64/native/
+dotnet pack csharp/src/RiceMath.AstroObs.csproj -c Release --artifacts-path target/csharp/pack-out \
+  -p:NativeStage="$PWD/target/csharp/native-stage" -o target/csharp/package
+python3 -I csharp/check_package.py "target/csharp/package/RiceMath.AstroObs.$version.nupkg" "$version" linux-x64
+dotnet restore csharp/tests/package/RiceMath.AstroObs.PackageReplay.csproj --artifacts-path target/csharp/package-replay \
+  --packages target/csharp/package-cache -p:PackageVersion="$version" -p:RestoreSources="$PWD/target/csharp/package"
+dotnet build csharp/tests/package/RiceMath.AstroObs.PackageReplay.csproj --no-restore --artifacts-path target/csharp/package-replay \
+  -p:PackageVersion="$version" -warnaserror
+env -u RICEMATH_ASTRO_OBS_LIB dotnet target/csharp/package-replay/bin/RiceMath.AstroObs.PackageReplay/debug/RiceMath.AstroObs.PackageReplay.dll \
+  target/csharp/fixture_results.tsv
 
 printf '\nGATE GREEN\n'
