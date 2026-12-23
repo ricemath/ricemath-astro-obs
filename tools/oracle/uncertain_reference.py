@@ -59,12 +59,12 @@ F["st_magnitude"] = lambda f: -(mp.mpf(5) / 2 * mp.log10(f) + mp.mpf("21.1"))
 F["flux_density_from_st"] = lambda m: 10 ** (-mp.mpf(2) / 5 * (m + mp.mpf("21.1")))
 
 
-def airmass_exponential_grad(z, r):
+def airmass_exponential_grad(z: mp.mpf, r: mp.mpf) -> list[mp.mpf]:
     """Partial derivatives of airmass_exponential with respect to z and r."""
     c = mp.cos(z)
     cuts = [0, 1, 10, 100, mp.inf]
 
-    def rho(s):
+    def rho(s: mp.mpf) -> mp.mpf:
         return mp.sqrt(r * r + s * s + 2 * r * s * c)
 
     dr = mp.quad(lambda s: -mp.exp(-(rho(s) - r)) * ((r + s * c) / rho(s) - 1), cuts)
