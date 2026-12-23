@@ -447,15 +447,13 @@ def dispatch_text(funcs: list[dict]) -> str:
                     f"        call {b}(", [f"a(1:{m})", f"a({m}+1:n-{ns})", *sc, "r64", "status", "detail"],
                     ")", "          "),
             ))
-            out.append("        res(1) = r64")
-            out.append("      else")
+            out.extend(("        res(1) = r64", "      else"))
             out.append(fill(
                 f"        call {b}(",
                 [f"real(a(1:{m}), c_float)", f"real(a({m}+1:n-{ns}), c_float)",
                  *[f"real({x}, c_float)" for x in sc], "r32", "status", "detail"],
                 ")", "          "))
-            out.append("        res(1) = real(r32, c_double)")
-            out.append("      end if")
+            out.extend(("        res(1) = real(r32, c_double)", "      end if"))
         elif f64["shape"] == "fit":
             out.append("      if (n < 2 .or. mod(n, 2) /= 0) return")
             out.append("      if (lane == 64) then")
