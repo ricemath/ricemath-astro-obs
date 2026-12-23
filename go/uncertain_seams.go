@@ -208,16 +208,26 @@ func parallacticAngleRateGrad(v []float64, _ float64) []float64 {
 }
 
 var (
-	seamZenithDistance = &seamSpec{&uSpec{hourLimits(), false,
-		func(v []float64) (float64, error) { return ZenithDistance(v[0], v[1], v[2]) }, zenithDistanceGrad}, zenithGuard, nil}
-	seamParallacticAngle = &seamSpec{&uSpec{hourLimits(), false,
-		func(v []float64) (float64, error) { return ParallacticAngle(v[0], v[1], v[2]) }, parallacticAngleGrad}, zenithGuard, nil}
-	seamHourAngle = &seamSpec{&uSpec{skyLimits(limit{"zenith", 0, math.Pi}), false,
-		func(v []float64) (float64, error) { return HourAngleAtZenithDistance(v[0], v[1], v[2]) }, hourAngleGrad}, nil, hourEdge}
-	seamZenithDistanceRate = &seamSpec{&uSpec{hourLimits(), false,
-		func(v []float64) (float64, error) { return ZenithDistanceRate(v[0], v[1], v[2]) }, zenithDistanceRateGrad}, zenithGuard, nil}
-	seamParallacticAngleRate = &seamSpec{&uSpec{hourLimits(), false,
-		func(v []float64) (float64, error) { return ParallacticAngleRate(v[0], v[1], v[2]) }, parallacticAngleRateGrad}, zenithGuard, nil}
+	seamZenithDistance = &seamSpec{&uSpec{
+		hourLimits(), false,
+		func(v []float64) (float64, error) { return ZenithDistance(v[0], v[1], v[2]) }, zenithDistanceGrad,
+	}, zenithGuard, nil}
+	seamParallacticAngle = &seamSpec{&uSpec{
+		hourLimits(), false,
+		func(v []float64) (float64, error) { return ParallacticAngle(v[0], v[1], v[2]) }, parallacticAngleGrad,
+	}, zenithGuard, nil}
+	seamHourAngle = &seamSpec{&uSpec{
+		skyLimits(limit{"zenith", 0, math.Pi}), false,
+		func(v []float64) (float64, error) { return HourAngleAtZenithDistance(v[0], v[1], v[2]) }, hourAngleGrad,
+	}, nil, hourEdge}
+	seamZenithDistanceRate = &seamSpec{&uSpec{
+		hourLimits(), false,
+		func(v []float64) (float64, error) { return ZenithDistanceRate(v[0], v[1], v[2]) }, zenithDistanceRateGrad,
+	}, zenithGuard, nil}
+	seamParallacticAngleRate = &seamSpec{&uSpec{
+		hourLimits(), false,
+		func(v []float64) (float64, error) { return ParallacticAngleRate(v[0], v[1], v[2]) }, parallacticAngleRateGrad,
+	}, zenithGuard, nil}
 
 	tolZenithDistance       = seamZenithDistance.tolerant()
 	tolParallacticAngle     = seamParallacticAngle.tolerant()
@@ -383,18 +393,36 @@ func shellTrueEdge(v, sd []float64, x float64, g []float64) string {
 var (
 	zLimit = func(name string) limit { return limit{name, 0, math.Pi / 2} }
 
-	seamRefractionApparent = &seamSpec{&uSpec{[]limit{zLimit("apparent_zenith"), indexLimit("index")}, false,
-		func(v []float64) (float64, error) { return RefractionFromApparent(v[0], v[1]) }, refractionApparentGrad}, nil, refractionApparentEdge}
-	seamRefractionTrue = &seamSpec{&uSpec{[]limit{zLimit("true_zenith"), indexLimit("index")}, false,
-		func(v []float64) (float64, error) { return RefractionFromTrue(v[0], v[1]) }, refractionTrueGrad}, nil, nil}
-	seamDifferential = &seamSpec{&uSpec{[]limit{zLimit("true_zenith"), indexLimit("index_1"), indexLimit("index_2")}, false,
-		func(v []float64) (float64, error) { return DifferentialRefraction(v[0], v[1], v[2]) }, differentialRefractionGrad}, nil, nil}
-	seamTanSeries = &seamSpec{&uSpec{[]limit{zLimit("apparent_zenith"), anyLimit("a"), anyLimit("b")}, false,
-		func(v []float64) (float64, error) { return RefractionTanSeries(v[0], v[1], v[2]) }, tanSeriesGrad}, nil, nil}
-	seamShellApparent = &seamSpec{&uSpec{[]limit{zLimit("apparent_zenith"), indexLimit("index"), positiveLimit("radius_ratio")}, false,
-		func(v []float64) (float64, error) { return RefractionShellFromApparent(v[0], v[1], v[2]) }, shellApparentGrad}, nil, shellApparentEdge}
-	seamShellTrue = &seamSpec{&uSpec{[]limit{zLimit("true_zenith"), indexLimit("index"), positiveLimit("radius_ratio")}, false,
-		func(v []float64) (float64, error) { return RefractionShellFromTrue(v[0], v[1], v[2]) }, shellTrueGrad}, nil, shellTrueEdge}
+	seamRefractionApparent = &seamSpec{&uSpec{
+		[]limit{zLimit("apparent_zenith"), indexLimit("index")},
+		false,
+		func(v []float64) (float64, error) { return RefractionFromApparent(v[0], v[1]) }, refractionApparentGrad,
+	}, nil, refractionApparentEdge}
+	seamRefractionTrue = &seamSpec{&uSpec{
+		[]limit{zLimit("true_zenith"), indexLimit("index")},
+		false,
+		func(v []float64) (float64, error) { return RefractionFromTrue(v[0], v[1]) }, refractionTrueGrad,
+	}, nil, nil}
+	seamDifferential = &seamSpec{&uSpec{
+		[]limit{zLimit("true_zenith"), indexLimit("index_1"), indexLimit("index_2")},
+		false,
+		func(v []float64) (float64, error) { return DifferentialRefraction(v[0], v[1], v[2]) }, differentialRefractionGrad,
+	}, nil, nil}
+	seamTanSeries = &seamSpec{&uSpec{
+		[]limit{zLimit("apparent_zenith"), anyLimit("a"), anyLimit("b")},
+		false,
+		func(v []float64) (float64, error) { return RefractionTanSeries(v[0], v[1], v[2]) }, tanSeriesGrad,
+	}, nil, nil}
+	seamShellApparent = &seamSpec{&uSpec{
+		[]limit{zLimit("apparent_zenith"), indexLimit("index"), positiveLimit("radius_ratio")},
+		false,
+		func(v []float64) (float64, error) { return RefractionShellFromApparent(v[0], v[1], v[2]) }, shellApparentGrad,
+	}, nil, shellApparentEdge}
+	seamShellTrue = &seamSpec{&uSpec{
+		[]limit{zLimit("true_zenith"), indexLimit("index"), positiveLimit("radius_ratio")},
+		false,
+		func(v []float64) (float64, error) { return RefractionShellFromTrue(v[0], v[1], v[2]) }, shellTrueGrad,
+	}, nil, shellTrueEdge}
 
 	tolRefractionApparent = seamRefractionApparent.tolerant()
 	tolRefractionTrue     = seamRefractionTrue.tolerant()
