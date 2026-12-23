@@ -4,7 +4,7 @@
 //! A measured number is a value and a standard deviation (`Measured`). A `_u` function takes one
 //! `Measured` for each real input, in the order of the plain function, and returns the plain value
 //! with its standard deviation. The standard deviation comes from the exact partial derivatives:
-//! variance = sum over i and j of g[i] g[j] u[i] u[j] r[i][j], with r the identity when no
+//! variance = sum over i and j of `g[i] g[j] u[i] u[j] r[i][j]`, with r the identity when no
 //! correlation matrix is given.
 //!
 //! A nominal value within 2 standard deviations of a limit of an input gives the full result and a
