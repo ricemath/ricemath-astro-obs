@@ -14,11 +14,11 @@ caller can expect (stated per seam), otherwise a jump.
 """
 
 import re
-from typing import Any
 from pathlib import Path
 
 import mpmath as mp
 
+Num = float  # mpmath numbers are used as real numbers
 mp.mp.dps = 50
 ROOT = Path(__file__).resolve().parents[2]
 SIGMA = mp.mpf("1e-3")  # typical std_dev of an angle in radian or of a magnitude
@@ -31,7 +31,9 @@ def functions() -> list:
         text = path.read_text()
         lines = text.splitlines()
         for m in re.finditer(
-            r"^pub fn (\w+)<T: Float>\((.*?)\)\s*->\s*([^{]*)\{", text, re.DOTALL | re.MULTILINE
+            r"^pub fn (\w+)<T: Float>\((.*?)\)\s*->\s*([^{]*)\{",
+            text,
+            re.DOTALL | re.MULTILINE,
         ):
             line_no = text[: m.start()].count("\n")
             doc = []
@@ -50,7 +52,8 @@ def limits(doc: list) -> str:
     keep = [
         d
         for d in doc
-        if re.search(r"must be|must lie|is finite|in \[", d) and not d.startswith("[`Error")
+        if re.search(r"must be|must lie|is finite|in \[", d)
+        and not d.startswith("[`Error")
     ]
     text = " ".join(keep).replace("|", "/").replace("`", "")
     return text[:300] if text else "see the doc of the function"
@@ -62,11 +65,11 @@ def seam_airmass_spherical() -> tuple:
     r = mp.mpf(758)
     top = 2 * r + 1
 
-    def a(z: Any) -> Any:
+    def a(z: Num) -> Num:
         rc = r * mp.cos(z)
         return top / (mp.hypot(rc, mp.sqrt(top)) + rc)
 
-    def b(z: Any) -> Any:
+    def b(z: Num) -> Num:
         rc = r * mp.cos(z)
         return mp.hypot(rc, mp.sqrt(top)) - rc
 
@@ -83,26 +86,34 @@ def seam_airmass_exponential() -> tuple:
     """Return seam place, step and the two slopes."""
     r = mp.mpf(758)
 
-    def x(z: Any) -> Any:
+    def x(z: Num) -> Num:
         s = r * mp.sin(z)
         return mp.mpf(
-            mp.quad(lambda u: mp.exp(-u) / mp.sqrt(1 - (s / (r + u)) ** 2), [0, 1, 10, 100, mp.inf])
+            mp.quad(
+                lambda u: mp.exp(-u) / mp.sqrt(1 - (s / (r + u)) ** 2),
+                [0, 1, 10, 100, mp.inf],
+            )
         )
 
     h = mp.mpf("1e-25")
-    return "zenith = 0 (returns 1), radius_ratio 758", x(h * h) - 1, mp.mpf(0), (x(h) - 1) / h
+    return (
+        "zenith = 0 (returns 1), radius_ratio 758",
+        x(h * h) - 1,
+        mp.mpf(0),
+        (x(h) - 1) / h,
+    )
 
 
 def seam_refraction_from_true() -> tuple:
     """Return seam place, step and the two slopes."""
     z = mp.mpf(1)
 
-    def r_a(n: Any) -> Any:
+    def r_a(n: Num) -> Num:
         c, s = mp.cos(z), mp.sin(z)
         root = mp.sqrt((n - 1) * (n + 1) + c * c)
         return mp.asin(s / n * (n - 1) * (n + 1) / (root + c))
 
-    def r_b(n: Any) -> Any:
+    def r_b(n: Num) -> Num:
         c, s = mp.cos(z), mp.sin(z)
         root = n * mp.sqrt(1 - (s / n) ** 2)
         return mp.asin(s / n * (n - 1) * (n + 1) / (root + c))
@@ -119,11 +130,13 @@ def seam_refraction_from_true() -> tuple:
 def seam_magnitude_sum() -> tuple:
     """Return seam place, step and the two slopes."""
 
-    def f_low(m1: Any) -> Any:  # magnitude_1 below magnitude_2 (lo = m1), magnitude_2 = 10
+    def f_low(
+        m1: Num,
+    ) -> Num:  # magnitude_1 below magnitude_2 (lo = m1), magnitude_2 = 10
         d = 10 - m1
         return m1 - mp.mpf(5) / 2 * mp.log10(1 + 10 ** (-mp.mpf(2) / 5 * d))
 
-    def f_high(m1: Any) -> Any:  # magnitude_1 above magnitude_2 (lo = m2)
+    def f_high(m1: Num) -> Num:  # magnitude_1 above magnitude_2 (lo = m2)
         d = m1 - 10
         return 10 - mp.mpf(5) / 2 * mp.log10(1 + 10 ** (-mp.mpf(2) / 5 * d))
 
@@ -136,7 +149,7 @@ def seam_magnitude_sum() -> tuple:
     )
 
 
-def guard_bound() -> Any:
+def guard_bound() -> Num:
     """Return the largest jump of the rounding guard at 1 ulp, in radian."""
     eps = mp.mpf(2) ** -52
     return 2 * (mp.pi / 2 - mp.asin(mp.sqrt(1 - eps)))
@@ -164,12 +177,12 @@ EDGES = {
 }
 
 
-def fmt(x: Any) -> str:
+def fmt(x: Num) -> str:
     """Format a number with 8 digits."""
-    return mp.nstr(x, 8)
+    return str(mp.nstr(x, 8))
 
 
-def verdict(step: Any, slope_l: Any, slope_r: Any) -> str:
+def verdict(step: Num, slope_l: Num, slope_r: Num) -> str:
     """Return corner or jump by the 1 % rule."""
     corner = abs(step) <= SIGMA * max(abs(slope_l), abs(slope_r), mp.mpf(1)) / 100
     kind: str = "corner" if corner else "jump"
