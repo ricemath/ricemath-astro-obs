@@ -174,38 +174,43 @@ func checkCorrelation(r [][]float64, n int) error {
 
 func finite64(x float64) bool { return !math.IsNaN(x) && !math.IsInf(x, 0) }
 
-// propagateCore is the shared end of every Propagate form: x is the plain result, gradient the partial derivatives.
-// With tolerant, a derivative that is not finite is not used when its input is exact; reasons name the input otherwise.
-func propagateCore(limits []limit, reasons []string, x float64, gradient, value, stdDev []float64, corr [][]float64, tolerant bool) (Propagated[float64], error) {
-	n := len(limits)
-	if len(gradient) != n || len(value) != n || len(stdDev) != n {
-		return Propagated[float64]{}, &InvalidInputError{Name: "value", Reason: "the slices must have one element per input"}
-	}
+// checkStdDev finds the first standard deviation that is negative, infinite or NaN and names its input.
+func checkStdDev(limits []limit, stdDev []float64) error {
 	for i, s := range stdDev {
 		if !(finite64(s) && s >= 0) {
-			return Propagated[float64]{}, &BadStdDevError{Input: limits[i].name}
+			name := ""
+			if i < len(limits) {
+				name = limits[i].name
+			}
+			return &BadStdDevError{Input: name}
 		}
 	}
-	if corr != nil {
-		if err := checkCorrelation(corr, n); err != nil {
-			return Propagated[float64]{}, err
-		}
-	}
+	return nil
+}
+
+// usableGradient copies the gradient. With tolerant, a derivative that is not finite is set to 0 for an exact input
+// and gives UnavailableError with the reason of its input otherwise.
+func usableGradient(gradient, stdDev []float64, reasons []string, tolerant bool) ([]float64, error) {
 	g := append([]float64(nil), gradient...)
-	for i := range g {
-		if tolerant && !finite64(g[i]) {
+	for i, d := range g {
+		if tolerant && !finite64(d) && i < len(stdDev) && i < len(reasons) {
 			if stdDev[i] > 0 {
-				return Propagated[float64]{}, &UnavailableError{Reason: reasons[i]}
+				return nil, &UnavailableError{Reason: reasons[i]}
 			}
 			g[i] = 0
 		}
 		if !finite64(g[i]) {
-			return Propagated[float64]{}, &UnavailableError{Reason: "a derivative is not finite"}
+			return nil, &UnavailableError{Reason: "a derivative is not finite"}
 		}
 	}
-	variance := 0.0
-	for i := range n {
-		for j := range n {
+	return g, nil
+}
+
+// variance sums g[i] g[j] u[i] u[j] r[i][j] over all pairs; r is the identity when corr is nil.
+func variance(g, stdDev []float64, corr [][]float64) float64 {
+	sum := 0.0
+	for i := range g {
+		for j := range g {
 			r := 0.0
 			switch {
 			case corr != nil:
@@ -213,21 +218,47 @@ func propagateCore(limits []limit, reasons []string, x float64, gradient, value,
 			case i == j:
 				r = 1
 			}
-			variance += g[i] * g[j] * stdDev[i] * stdDev[j] * r
+			sum += g[i] * g[j] * stdDev[i] * stdDev[j] * r
 		}
 	}
-	sd := math.Sqrt(math.Max(variance, 0))
+	return sum
+}
+
+// nearLimit returns a warning for the first input whose two-standard-deviation interval leaves its range.
+func nearLimit(limits []limit, value, stdDev []float64) *Warning {
+	for i, lim := range limits {
+		if value[i]-2*stdDev[i] < lim.lo || value[i]+2*stdDev[i] > lim.hi {
+			return &Warning{Kind: WarningNearLimit, Input: lim.name}
+		}
+	}
+	return nil
+}
+
+// propagateCore is the shared end of every Propagate form: x is the plain result, gradient the partial derivatives.
+// With tolerant, a derivative that is not finite is not used when its input is exact; reasons name the input otherwise.
+func propagateCore(limits []limit, reasons []string, x float64, gradient, value, stdDev []float64, corr [][]float64, tolerant bool) (Propagated[float64], error) {
+	n := len(limits)
+	if len(gradient) != n || len(value) != n || len(stdDev) != n {
+		return Propagated[float64]{}, &InvalidInputError{Name: "value", Reason: "the slices must have one element per input"}
+	}
+	if err := checkStdDev(limits, stdDev); err != nil {
+		return Propagated[float64]{}, err
+	}
+	if corr != nil {
+		if err := checkCorrelation(corr, n); err != nil {
+			return Propagated[float64]{}, err
+		}
+	}
+	g, err := usableGradient(gradient, stdDev, reasons, tolerant)
+	if err != nil {
+		return Propagated[float64]{}, err
+	}
+	sd := math.Sqrt(math.Max(variance(g, stdDev, corr), 0))
 	if !finite64(sd) {
 		return Propagated[float64]{}, &UnavailableError{Reason: "the standard deviation is not finite"}
 	}
-	var warning *Warning
-	for i, lim := range limits {
-		if value[i]-2*stdDev[i] < lim.lo || value[i]+2*stdDev[i] > lim.hi {
-			warning = &Warning{Kind: WarningNearLimit, Input: lim.name}
-			break
-		}
-	}
-	return Propagated[float64]{Output: Uncertain[float64]{Value: x, StdDev: sd, Warning: warning}, Gradient: g}, nil
+	out := Uncertain[float64]{Value: x, StdDev: sd, Warning: nearLimit(limits, value, stdDev)}
+	return Propagated[float64]{Output: out, Gradient: g}, nil
 }
 
 // narrowUncertain keeps the plain result x and rounds the float64 standard deviation once to T.
