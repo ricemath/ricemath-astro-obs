@@ -1,0 +1,3 @@
+# Build output from the Ada compiler is not tracked
+obj/
+tests/obj/
