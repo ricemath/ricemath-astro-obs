@@ -124,15 +124,17 @@ unsafe fn propagate_call<const N: usize>(
         Err(null_fault(name))
     } else {
         // SAFETY: not null; the caller guarantees `N` readable elements.
-        let v: [f64; N] = core::array::from_fn(|i| unsafe { value.add(i).read() });
+        let v: [f64; N] =
+            core::array::from_fn(|i| unsafe { core::ptr::read(value.wrapping_add(i)) });
         // SAFETY: as above.
-        let s: [f64; N] = core::array::from_fn(|i| unsafe { std_dev.add(i).read() });
+        let s: [f64; N] =
+            core::array::from_fn(|i| unsafe { core::ptr::read(std_dev.wrapping_add(i)) });
         let r: Option<[[f64; N]; N]> = if corr.is_null() {
             None
         } else {
             Some(core::array::from_fn(|i| {
                 // SAFETY: not null; the caller guarantees `N * N` readable elements.
-                core::array::from_fn(|j| unsafe { corr.add(i * N + j).read() })
+                core::array::from_fn(|j| unsafe { core::ptr::read(corr.wrapping_add(i * N + j)) })
             }))
         };
         match guarded(|| core_fn(v, s, r.as_ref())) {
@@ -143,16 +145,16 @@ unsafe fn propagate_call<const N: usize>(
             }),
             Ok(Err(e)) => Err(fault_of_uncertain(&e)),
             Ok(Ok(p)) => {
-                // SAFETY: every required pointer is not null and valid for one write; the
-                // gradient pointer is written only when not null and valid for `N` writes.
-                unsafe {
-                    out_value.write(p.output.value);
-                    out_std_dev.write(p.output.std_dev);
-                    out_note.write(note_of(&p, names));
-                    if !out_grad.is_null() {
-                        for (i, g) in p.gradient.iter().enumerate() {
-                            out_grad.add(i).write(*g);
-                        }
+                // SAFETY: every required pointer is not null and valid for one write.
+                unsafe { core::ptr::write(out_value, p.output.value) };
+                // SAFETY: as above.
+                unsafe { core::ptr::write(out_std_dev, p.output.std_dev) };
+                // SAFETY: as above.
+                unsafe { core::ptr::write(out_note, note_of(&p, names)) };
+                if !out_grad.is_null() {
+                    for (i, g) in p.gradient.iter().enumerate() {
+                        // SAFETY: not null; the caller guarantees `N` writable elements.
+                        unsafe { core::ptr::write(out_grad.wrapping_add(i), *g) };
                     }
                 }
                 Ok(())
