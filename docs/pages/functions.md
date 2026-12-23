@@ -1283,3 +1283,187 @@ Copyright (c) 2026 Kevin J. Rice. Licensed under the [MIT licence](https://githu
 **It fails when:** Fails with `InvalidInput` when `optical_depth` is not finite or is below 0, or `airmass` is not finite or is below 1. Fails with `NoValue` when the result is not finite.
 
 **Method:** It multiplies 2.5 times the base-10 logarithm of e by the optical depth and the airmass.
+
+## Numbers with an uncertainty
+
+This part is for readers who want a result with a standard deviation. The plain functions above do not change.
+
+### ab_magnitude_propagate
+
+**In plain words:** Takes arrays of values and standard deviations and an optional correlation matrix for [ab_magnitude](#ab_magnitude). It gives the result, its standard deviation and the full gradient.
+
+### ab_magnitude_u
+
+**In plain words:** Gives the result of [ab_magnitude](#ab_magnitude) and its standard deviation, from inputs that each carry a standard deviation. It gives a warning when an input is within 2 standard deviations of its limit, and an error when an input is out of range.
+
+### ab_magnitude_u_f32
+
+**In plain words:** The `f32` form of [ab_magnitude_u](#ab_magnitude_u). It calculates in `f64` and rounds once at the end.
+
+### airmass_exponential_propagate
+
+**In plain words:** Takes arrays of values and standard deviations and an optional correlation matrix for [airmass_exponential](#airmass_exponential). It gives the result, its standard deviation and the full gradient.
+
+### airmass_exponential_u
+
+**In plain words:** Gives the result of [airmass_exponential](#airmass_exponential) and its standard deviation, from inputs that each carry a standard deviation. It gives a warning when an input is within 2 standard deviations of its limit, and an error when an input is out of range.
+
+### airmass_exponential_u_f32
+
+**In plain words:** The `f32` form of [airmass_exponential_u](#airmass_exponential_u). It calculates in `f64` and rounds once at the end.
+
+### airmass_plane_parallel_propagate
+
+**In plain words:** Takes arrays of values and standard deviations and an optional correlation matrix for [airmass_plane_parallel](#airmass_plane_parallel). It gives the result, its standard deviation and the full gradient.
+
+### airmass_plane_parallel_u
+
+**In plain words:** Gives the result of [airmass_plane_parallel](#airmass_plane_parallel) and its standard deviation, from inputs that each carry a standard deviation. It gives a warning when an input is within 2 standard deviations of its limit, and an error when an input is out of range.
+
+### airmass_plane_parallel_u_f32
+
+**In plain words:** The `f32` form of [airmass_plane_parallel_u](#airmass_plane_parallel_u). It calculates in `f64` and rounds once at the end.
+
+### airmass_spherical_propagate
+
+**In plain words:** Takes arrays of values and standard deviations and an optional correlation matrix for [airmass_spherical](#airmass_spherical). It gives the result, its standard deviation and the full gradient.
+
+### airmass_spherical_u
+
+**In plain words:** Gives the result of [airmass_spherical](#airmass_spherical) and its standard deviation, from inputs that each carry a standard deviation. It gives a warning when an input is within 2 standard deviations of its limit, and an error when an input is out of range.
+
+### airmass_spherical_u_f32
+
+**In plain words:** The `f32` form of [airmass_spherical_u](#airmass_spherical_u). It calculates in `f64` and rounds once at the end.
+
+### angstrom_exponent_propagate
+
+**In plain words:** Takes arrays of values and standard deviations and an optional correlation matrix for [angstrom_exponent](#angstrom_exponent). It gives the result, its standard deviation and the full gradient.
+
+### angstrom_exponent_u
+
+**In plain words:** Gives the result of [angstrom_exponent](#angstrom_exponent) and its standard deviation, from inputs that each carry a standard deviation. It gives a warning when an input is within 2 standard deviations of its limit, and an error when an input is out of range.
+
+### angstrom_exponent_u_f32
+
+**In plain words:** The `f32` form of [angstrom_exponent_u](#angstrom_exponent_u). It calculates in `f64` and rounds once at the end.
+
+### extinction_from_optical_depth_propagate
+
+**In plain words:** Takes arrays of values and standard deviations and an optional correlation matrix for [extinction_from_optical_depth](#extinction_from_optical_depth). It gives the result, its standard deviation and the full gradient.
+
+### extinction_from_optical_depth_u
+
+**In plain words:** Gives the result of [extinction_from_optical_depth](#extinction_from_optical_depth) and its standard deviation, from inputs that each carry a standard deviation. It gives a warning when an input is within 2 standard deviations of its limit, and an error when an input is out of range.
+
+### extinction_from_optical_depth_u_f32
+
+**In plain words:** The `f32` form of [extinction_from_optical_depth_u](#extinction_from_optical_depth_u). It calculates in `f64` and rounds once at the end.
+
+### extra_atmospheric_magnitude_propagate
+
+**In plain words:** Takes arrays of values and standard deviations and an optional correlation matrix for [extra_atmospheric_magnitude](#extra_atmospheric_magnitude). It gives the result, its standard deviation and the full gradient.
+
+### extra_atmospheric_magnitude_u
+
+**In plain words:** Gives the result of [extra_atmospheric_magnitude](#extra_atmospheric_magnitude) and its standard deviation, from inputs that each carry a standard deviation. It gives a warning when an input is within 2 standard deviations of its limit, and an error when an input is out of range.
+
+### extra_atmospheric_magnitude_u_f32
+
+**In plain words:** The `f32` form of [extra_atmospheric_magnitude_u](#extra_atmospheric_magnitude_u). It calculates in `f64` and rounds once at the end.
+
+### flux_density_from_ab_propagate
+
+**In plain words:** Takes arrays of values and standard deviations and an optional correlation matrix for [flux_density_from_ab](#flux_density_from_ab). It gives the result, its standard deviation and the full gradient.
+
+### flux_density_from_ab_u
+
+**In plain words:** Gives the result of [flux_density_from_ab](#flux_density_from_ab) and its standard deviation, from inputs that each carry a standard deviation. It gives a warning when an input is within 2 standard deviations of its limit, and an error when an input is out of range.
+
+### flux_density_from_ab_u_f32
+
+**In plain words:** The `f32` form of [flux_density_from_ab_u](#flux_density_from_ab_u). It calculates in `f64` and rounds once at the end.
+
+### flux_density_from_st_propagate
+
+**In plain words:** Takes arrays of values and standard deviations and an optional correlation matrix for [flux_density_from_st](#flux_density_from_st). It gives the result, its standard deviation and the full gradient.
+
+### flux_density_from_st_u
+
+**In plain words:** Gives the result of [flux_density_from_st](#flux_density_from_st) and its standard deviation, from inputs that each carry a standard deviation. It gives a warning when an input is within 2 standard deviations of its limit, and an error when an input is out of range.
+
+### flux_density_from_st_u_f32
+
+**In plain words:** The `f32` form of [flux_density_from_st_u](#flux_density_from_st_u). It calculates in `f64` and rounds once at the end.
+
+### observed_magnitude_propagate
+
+**In plain words:** Takes arrays of values and standard deviations and an optional correlation matrix for [observed_magnitude](#observed_magnitude). It gives the result, its standard deviation and the full gradient.
+
+### observed_magnitude_u
+
+**In plain words:** Gives the result of [observed_magnitude](#observed_magnitude) and its standard deviation, from inputs that each carry a standard deviation. It gives a warning when an input is within 2 standard deviations of its limit, and an error when an input is out of range.
+
+### observed_magnitude_u_f32
+
+**In plain words:** The `f32` form of [observed_magnitude_u](#observed_magnitude_u). It calculates in `f64` and rounds once at the end.
+
+### optical_depth_from_extinction_propagate
+
+**In plain words:** Takes arrays of values and standard deviations and an optional correlation matrix for [optical_depth_from_extinction](#optical_depth_from_extinction). It gives the result, its standard deviation and the full gradient.
+
+### optical_depth_from_extinction_u
+
+**In plain words:** Gives the result of [optical_depth_from_extinction](#optical_depth_from_extinction) and its standard deviation, from inputs that each carry a standard deviation. It gives a warning when an input is within 2 standard deviations of its limit, and an error when an input is out of range.
+
+### optical_depth_from_extinction_u_f32
+
+**In plain words:** The `f32` form of [optical_depth_from_extinction_u](#optical_depth_from_extinction_u). It calculates in `f64` and rounds once at the end.
+
+### optical_depth_power_law_propagate
+
+**In plain words:** Takes arrays of values and standard deviations and an optional correlation matrix for [optical_depth_power_law](#optical_depth_power_law). It gives the result, its standard deviation and the full gradient.
+
+### optical_depth_power_law_u
+
+**In plain words:** Gives the result of [optical_depth_power_law](#optical_depth_power_law) and its standard deviation, from inputs that each carry a standard deviation. It gives a warning when an input is within 2 standard deviations of its limit, and an error when an input is out of range.
+
+### optical_depth_power_law_u_f32
+
+**In plain words:** The `f32` form of [optical_depth_power_law_u](#optical_depth_power_law_u). It calculates in `f64` and rounds once at the end.
+
+### rayleigh_optical_depth_propagate
+
+**In plain words:** Takes arrays of values and standard deviations and an optional correlation matrix for [rayleigh_optical_depth](#rayleigh_optical_depth). It gives the result, its standard deviation and the full gradient.
+
+### rayleigh_optical_depth_u
+
+**In plain words:** Gives the result of [rayleigh_optical_depth](#rayleigh_optical_depth) and its standard deviation, from inputs that each carry a standard deviation. It gives a warning when an input is within 2 standard deviations of its limit, and an error when an input is out of range.
+
+### rayleigh_optical_depth_u_f32
+
+**In plain words:** The `f32` form of [rayleigh_optical_depth_u](#rayleigh_optical_depth_u). It calculates in `f64` and rounds once at the end.
+
+### st_magnitude_propagate
+
+**In plain words:** Takes arrays of values and standard deviations and an optional correlation matrix for [st_magnitude](#st_magnitude). It gives the result, its standard deviation and the full gradient.
+
+### st_magnitude_u
+
+**In plain words:** Gives the result of [st_magnitude](#st_magnitude) and its standard deviation, from inputs that each carry a standard deviation. It gives a warning when an input is within 2 standard deviations of its limit, and an error when an input is out of range.
+
+### st_magnitude_u_f32
+
+**In plain words:** The `f32` form of [st_magnitude_u](#st_magnitude_u). It calculates in `f64` and rounds once at the end.
+
+### transmission_propagate
+
+**In plain words:** Takes arrays of values and standard deviations and an optional correlation matrix for [transmission](#transmission). It gives the result, its standard deviation and the full gradient.
+
+### transmission_u
+
+**In plain words:** Gives the result of [transmission](#transmission) and its standard deviation, from inputs that each carry a standard deviation. It gives a warning when an input is within 2 standard deviations of its limit, and an error when an input is out of range.
+
+### transmission_u_f32
+
+**In plain words:** The `f32` form of [transmission_u](#transmission_u). It calculates in `f64` and rounds once at the end.
