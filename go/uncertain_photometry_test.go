@@ -71,110 +71,65 @@ func TestPhotometryReferenceReplay(t *testing.T) {
 	}
 }
 
-// Given every function, when U runs for float64 and float32, then the value has the bits of the plain call and the
-// standard deviation of U equals that of Propagate (float32 within rounding).
+type uCase struct {
+	spec *uSpec
+	in   []float64
+	u    func(m []Measured[float64]) (Uncertain[float64], error)
+}
+
+var photometryU = map[string]uCase{
+	"magnitude_from_flux_ratio": {specMagnitudeFromFluxRatio, []float64{0.5}, func(m []Measured[float64]) (Uncertain[float64], error) { return MagnitudeFromFluxRatioU(m[0]) }},
+	"flux_ratio_from_magnitude": {specFluxRatioFromMagnitude, []float64{1.5}, func(m []Measured[float64]) (Uncertain[float64], error) { return FluxRatioFromMagnitudeU(m[0]) }},
+	"magnitude_sum":             {specMagnitudeSum, []float64{10, 11}, func(m []Measured[float64]) (Uncertain[float64], error) { return MagnitudeSumU(m[0], m[1]) }},
+	"distance_modulus":          {specDistanceModulus, []float64{100}, func(m []Measured[float64]) (Uncertain[float64], error) { return DistanceModulusU(m[0]) }},
+	"distance_from_modulus":     {specDistanceFromModulus, []float64{5}, func(m []Measured[float64]) (Uncertain[float64], error) { return DistanceFromModulusU(m[0]) }},
+	"absolute_magnitude":        {specAbsoluteMagnitude, []float64{8, 100}, func(m []Measured[float64]) (Uncertain[float64], error) { return AbsoluteMagnitudeU(m[0], m[1]) }},
+	"magnitude_per_pixel":       {specMagnitudePerPixel, []float64{21, 0.25}, func(m []Measured[float64]) (Uncertain[float64], error) { return MagnitudePerPixelU(m[0], m[1]) }},
+	"count_rate":                {specCountRate, []float64{15, 25}, func(m []Measured[float64]) (Uncertain[float64], error) { return CountRateU(m[0], m[1]) }},
+	"surface_brightness":        {specSurfaceBrightness, []float64{15, 0.25}, func(m []Measured[float64]) (Uncertain[float64], error) { return SurfaceBrightnessU(m[0], m[1]) }},
+	"apparent_magnitude":        {specApparentMagnitude, []float64{4, 100}, func(m []Measured[float64]) (Uncertain[float64], error) { return ApparentMagnitudeU(m[0], m[1]) }},
+	"magnitude_error_from_snr":  {specMagnitudeErrorFromSnr, []float64{50}, func(m []Measured[float64]) (Uncertain[float64], error) { return MagnitudeErrorFromSnrU(m[0]) }},
+	"observed_magnitude":        {specObservedMagnitude, []float64{12, 0.2, 1.5}, func(m []Measured[float64]) (Uncertain[float64], error) { return ObservedMagnitudeU(m[0], m[1], m[2]) }},
+	"extra_atmospheric_magnitude": {specExtraAtmosphericMagnitude, []float64{12, 0.2, 1.5}, func(m []Measured[float64]) (Uncertain[float64], error) {
+		return ExtraAtmosphericMagnitudeU(m[0], m[1], m[2])
+	}},
+	"transmission":                  {specTransmission, []float64{0.2, 1.5}, func(m []Measured[float64]) (Uncertain[float64], error) { return TransmissionU(m[0], m[1]) }},
+	"extinction_from_optical_depth": {specExtinctionFromOpticalDepth, []float64{0.2}, func(m []Measured[float64]) (Uncertain[float64], error) { return ExtinctionFromOpticalDepthU(m[0]) }},
+	"optical_depth_from_extinction": {specOpticalDepthFromExtinction, []float64{0.2}, func(m []Measured[float64]) (Uncertain[float64], error) { return OpticalDepthFromExtinctionU(m[0]) }},
+	"optical_depth_power_law": {specOpticalDepthPowerLaw, []float64{0.1, 450, 550, 1.3}, func(m []Measured[float64]) (Uncertain[float64], error) {
+		return OpticalDepthPowerLawU(m[0], m[1], m[2], m[3])
+	}},
+	"angstrom_exponent": {specAngstromExponent, []float64{0.2, 450, 0.1, 550}, func(m []Measured[float64]) (Uncertain[float64], error) {
+		return AngstromExponentU(m[0], m[1], m[2], m[3])
+	}},
+	"rayleigh_optical_depth": {specRayleighOpticalDepth, []float64{0.1, 450, 550, 900, 1013}, func(m []Measured[float64]) (Uncertain[float64], error) {
+		return RayleighOpticalDepthU(m[0], m[1], m[2], m[3], m[4])
+	}},
+	"ozone_column_from_dobson":   {specOzoneColumnFromDobson, []float64{300}, func(m []Measured[float64]) (Uncertain[float64], error) { return OzoneColumnFromDobsonU(m[0]) }},
+	"ozone_optical_depth":        {specOzoneOpticalDepth, []float64{1e-21, 300}, func(m []Measured[float64]) (Uncertain[float64], error) { return OzoneOpticalDepthU(m[0], m[1]) }},
+	"ozone_extinction_magnitude": {specOzoneExtinctionMagnitude, []float64{0.03, 1.5}, func(m []Measured[float64]) (Uncertain[float64], error) { return OzoneExtinctionMagnitudeU(m[0], m[1]) }},
+}
+
+// Given every function, when U runs, then the value has the bits of the plain call and the standard deviation
+// equals that of Propagate; the float32 form keeps the plain float32 bits.
 func TestPhotometryUValueBitsAndStdDev(t *testing.T) {
-	m := func(v, s float64) Measured[float64] { return mustM(t, v, s) }
-	cases := []struct {
-		name  string
-		plain float64
-		u     Uncertain[float64]
-		prop  Propagated[float64]
-	}{}
-	add := func(name string, plain float64, u Uncertain[float64], err error, in []float64) {
+	if len(photometryU) != len(photometryProp) {
+		t.Fatal(len(photometryU), len(photometryProp))
+	}
+	for name, c := range photometryU {
+		m, sd := make([]Measured[float64], len(c.in)), make([]float64, len(c.in))
+		for i, v := range c.in {
+			sd[i] = 0.01 * math.Abs(v)
+			m[i] = mustM(t, v, sd[i])
+		}
+		plain, err := c.spec.plain(c.in)
 		if err != nil {
 			t.Fatal(name, err)
 		}
-		sd := make([]float64, len(in))
-		for i := range sd {
-			sd[i] = 0.01 * math.Abs(in[i])
-		}
-		p, err := photometryProp[name](in, sd, nil)
-		if err != nil {
-			t.Fatal(name, err)
-		}
-		cases = append(cases, struct {
-			name  string
-			plain float64
-			u     Uncertain[float64]
-			prop  Propagated[float64]
-		}{name, plain, u, p})
-	}
-	s := func(v float64) float64 { return 0.01 * math.Abs(v) }
-	{
-		x, _ := MagnitudeFromFluxRatio(0.5)
-		u, err := MagnitudeFromFluxRatioU(m(0.5, s(0.5)))
-		add("magnitude_from_flux_ratio", x, u, err, []float64{0.5})
-		x, _ = FluxRatioFromMagnitude(1.5)
-		u, err = FluxRatioFromMagnitudeU(m(1.5, s(1.5)))
-		add("flux_ratio_from_magnitude", x, u, err, []float64{1.5})
-		x, _ = MagnitudeSum(10.0, 11.0)
-		u, err = MagnitudeSumU(m(10, s(10)), m(11, s(11)))
-		add("magnitude_sum", x, u, err, []float64{10, 11})
-		x, _ = DistanceModulus(100.0)
-		u, err = DistanceModulusU(m(100, s(100)))
-		add("distance_modulus", x, u, err, []float64{100})
-		x, _ = DistanceFromModulus(5.0)
-		u, err = DistanceFromModulusU(m(5, s(5)))
-		add("distance_from_modulus", x, u, err, []float64{5})
-		x, _ = AbsoluteMagnitude(8.0, 100.0)
-		u, err = AbsoluteMagnitudeU(m(8, s(8)), m(100, s(100)))
-		add("absolute_magnitude", x, u, err, []float64{8, 100})
-		x, _ = MagnitudePerPixel(21.0, 0.25)
-		u, err = MagnitudePerPixelU(m(21, s(21)), m(0.25, s(0.25)))
-		add("magnitude_per_pixel", x, u, err, []float64{21, 0.25})
-		x, _ = CountRate(15.0, 25.0)
-		u, err = CountRateU(m(15, s(15)), m(25, s(25)))
-		add("count_rate", x, u, err, []float64{15, 25})
-		x, _ = SurfaceBrightness(15.0, 0.25)
-		u, err = SurfaceBrightnessU(m(15, s(15)), m(0.25, s(0.25)))
-		add("surface_brightness", x, u, err, []float64{15, 0.25})
-		x, _ = ApparentMagnitude(4.0, 100.0)
-		u, err = ApparentMagnitudeU(m(4, s(4)), m(100, s(100)))
-		add("apparent_magnitude", x, u, err, []float64{4, 100})
-		x, _ = MagnitudeErrorFromSnr(50.0)
-		u, err = MagnitudeErrorFromSnrU(m(50, s(50)))
-		add("magnitude_error_from_snr", x, u, err, []float64{50})
-		x, _ = ObservedMagnitude(12.0, 0.2, 1.5)
-		u, err = ObservedMagnitudeU(m(12, s(12)), m(0.2, s(0.2)), m(1.5, s(1.5)))
-		add("observed_magnitude", x, u, err, []float64{12, 0.2, 1.5})
-		x, _ = ExtraAtmosphericMagnitude(12.0, 0.2, 1.5)
-		u, err = ExtraAtmosphericMagnitudeU(m(12, s(12)), m(0.2, s(0.2)), m(1.5, s(1.5)))
-		add("extra_atmospheric_magnitude", x, u, err, []float64{12, 0.2, 1.5})
-		x, _ = Transmission(0.2, 1.5)
-		u, err = TransmissionU(m(0.2, s(0.2)), m(1.5, s(1.5)))
-		add("transmission", x, u, err, []float64{0.2, 1.5})
-		x, _ = ExtinctionFromOpticalDepth(0.2)
-		u, err = ExtinctionFromOpticalDepthU(m(0.2, s(0.2)))
-		add("extinction_from_optical_depth", x, u, err, []float64{0.2})
-		x, _ = OpticalDepthFromExtinction(0.2)
-		u, err = OpticalDepthFromExtinctionU(m(0.2, s(0.2)))
-		add("optical_depth_from_extinction", x, u, err, []float64{0.2})
-		x, _ = OpticalDepthPowerLaw(0.1, 450.0, 550.0, 1.3)
-		u, err = OpticalDepthPowerLawU(m(0.1, s(0.1)), m(450, s(450)), m(550, s(550)), m(1.3, s(1.3)))
-		add("optical_depth_power_law", x, u, err, []float64{0.1, 450, 550, 1.3})
-		x, _ = AngstromExponent(0.2, 450.0, 0.1, 550.0)
-		u, err = AngstromExponentU(m(0.2, s(0.2)), m(450, s(450)), m(0.1, s(0.1)), m(550, s(550)))
-		add("angstrom_exponent", x, u, err, []float64{0.2, 450, 0.1, 550})
-		x, _ = RayleighOpticalDepth(0.1, 450.0, 550.0, 900.0, 1013.0)
-		u, err = RayleighOpticalDepthU(m(0.1, s(0.1)), m(450, s(450)), m(550, s(550)), m(900, s(900)), m(1013, s(1013)))
-		add("rayleigh_optical_depth", x, u, err, []float64{0.1, 450, 550, 900, 1013})
-		x, _ = OzoneColumnFromDobson(300.0)
-		u, err = OzoneColumnFromDobsonU(m(300, s(300)))
-		add("ozone_column_from_dobson", x, u, err, []float64{300})
-		x, _ = OzoneOpticalDepth(1e-21, 300.0)
-		u, err = OzoneOpticalDepthU(m(1e-21, s(1e-21)), m(300, s(300)))
-		add("ozone_optical_depth", x, u, err, []float64{1e-21, 300})
-		x, _ = OzoneExtinctionMagnitude(0.03, 1.5)
-		u, err = OzoneExtinctionMagnitudeU(m(0.03, s(0.03)), m(1.5, s(1.5)))
-		add("ozone_extinction_magnitude", x, u, err, []float64{0.03, 1.5})
-	}
-	if len(cases) != len(photometryProp) {
-		t.Fatal(len(cases), len(photometryProp))
-	}
-	for _, c := range cases {
-		if math.Float64bits(c.u.Value) != math.Float64bits(c.plain) || c.u.StdDev != c.prop.Output.StdDev || len(c.prop.Gradient) == 0 {
-			t.Fatal(c.name, c.u, c.plain, c.prop.Output.StdDev)
+		u, err := c.u(m)
+		p, err2 := photometryProp[name](c.in, sd, nil)
+		if err != nil || err2 != nil || math.Float64bits(u.Value) != math.Float64bits(plain) || u.StdDev != p.Output.StdDev || !(u.StdDev > 0) || len(p.Gradient) != len(c.in) {
+			t.Fatal(name, u, plain, p, err, err2)
 		}
 	}
 	f32, err := MagnitudeSumU(Measured[float32]{10, 0.1}, Measured[float32]{11, 0.1})
