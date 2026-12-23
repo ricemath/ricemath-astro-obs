@@ -40,6 +40,25 @@ pub struct Measured<T> {
 impl<T: Float> Measured<T> {
     /// Checks that `std_dev` is not negative, infinite or NaN. The value is not checked here: the
     /// function that receives it checks the range, as the plain call does.
+    ///
+    /// # Usage
+    ///
+    /// Use to make one measured input of a `_u` function. `std_dev` has the unit of `value`.
+    ///
+    /// # Errors
+    ///
+    /// Returns [`UncertainError::BadStdDev`] when `std_dev` is negative, infinite or NaN.
+    ///
+    /// # Examples
+    ///
+    /// ```
+    /// use ricemath_astro_obs::uncertain::Measured;
+    /// assert!(Measured::new(1.5_f64, 0.1).is_ok());
+    /// ```
+    ///
+    /// # See also
+    ///
+    /// [`Measured::exact`].
     pub fn new(value: T, std_dev: T) -> Result<Self, UncertainError> {
         if std_dev.is_finite() && std_dev >= T::ZERO {
             Ok(Self { value, std_dev })
@@ -49,6 +68,21 @@ impl<T: Float> Measured<T> {
     }
 
     /// An exact number: the standard deviation is 0.
+    ///
+    /// # Usage
+    ///
+    /// Use for an input that has no uncertainty.
+    ///
+    /// # Examples
+    ///
+    /// ```
+    /// use ricemath_astro_obs::uncertain::Measured;
+    /// assert_eq!(Measured::exact(2.0_f64).std_dev(), 0.0);
+    /// ```
+    ///
+    /// # See also
+    ///
+    /// [`Measured::new`].
     pub fn exact(value: T) -> Self {
         Self {
             value,
@@ -57,11 +91,41 @@ impl<T: Float> Measured<T> {
     }
 
     /// The nominal value.
+    ///
+    /// # Usage
+    ///
+    /// Reads the value that was given to the constructor.
+    ///
+    /// # Examples
+    ///
+    /// ```
+    /// use ricemath_astro_obs::uncertain::Measured;
+    /// assert_eq!(Measured::exact(2.0_f64).value(), 2.0);
+    /// ```
+    ///
+    /// # See also
+    ///
+    /// [`Measured::std_dev`].
     pub fn value(&self) -> T {
         self.value
     }
 
     /// The standard deviation.
+    ///
+    /// # Usage
+    ///
+    /// Reads the standard deviation that was given to the constructor.
+    ///
+    /// # Examples
+    ///
+    /// ```
+    /// use ricemath_astro_obs::uncertain::Measured;
+    /// assert_eq!(Measured::new(1.0_f64, 0.5).unwrap().std_dev(), 0.5);
+    /// ```
+    ///
+    /// # See also
+    ///
+    /// [`Measured::value`].
     pub fn std_dev(&self) -> T {
         self.std_dev
     }
