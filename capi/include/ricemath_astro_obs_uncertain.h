@@ -27,12 +27,16 @@
 extern "C" {
 #endif
 
-#ifndef RICEMATH_MEASURED_F64_TYPES
-#define RICEMATH_MEASURED_F64_TYPES
+#ifndef RM_MEASURED_DEFINED
+#define RM_MEASURED_DEFINED
 typedef struct rm_measured {
     double value;
     double std_dev;
 } rm_measured;
+#endif
+
+#ifndef RM_MEASURED_OUT_DEFINED
+#define RM_MEASURED_OUT_DEFINED
 typedef struct rm_measured_out {
     double value;
     double std_dev;
@@ -40,12 +44,16 @@ typedef struct rm_measured_out {
 } rm_measured_out;
 #endif
 
-#ifndef RICEMATH_MEASURED_F32_TYPES
-#define RICEMATH_MEASURED_F32_TYPES
+#ifndef RM_MEASURED_F32_DEFINED
+#define RM_MEASURED_F32_DEFINED
 typedef struct rm_measured_f32 {
     float value;
     float std_dev;
 } rm_measured_f32;
+#endif
+
+#ifndef RM_MEASURED_OUT_F32_DEFINED
+#define RM_MEASURED_OUT_F32_DEFINED
 typedef struct rm_measured_out_f32 {
     float value;
     float std_dev;
