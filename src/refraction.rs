@@ -1074,7 +1074,6 @@ fn refraction_tan_series_core(
     )
 }
 
-
 /// The tangent-series refraction of an apparent zenith distance, with the gradient (low-level form).
 ///
 /// # Usage
@@ -1148,8 +1147,18 @@ pub fn refraction_tan_series_propagate(
 /// # See also
 ///
 /// [`refraction_tan_series`], the plain call; [`Measured`] and [`Uncertain`].
-pub fn refraction_tan_series_u(apparent_zenith: Measured<f64>, a: Measured<f64>, b: Measured<f64>) -> Result<Uncertain<f64>, UncertainError> {
-    refraction_tan_series_core([apparent_zenith.value(), a.value(), b.value()], [apparent_zenith.std_dev(), a.std_dev(), b.std_dev()], None, true).map(|p| p.output)
+pub fn refraction_tan_series_u(
+    apparent_zenith: Measured<f64>,
+    a: Measured<f64>,
+    b: Measured<f64>,
+) -> Result<Uncertain<f64>, UncertainError> {
+    refraction_tan_series_core(
+        [apparent_zenith.value(), a.value(), b.value()],
+        [apparent_zenith.std_dev(), a.std_dev(), b.std_dev()],
+        None,
+        true,
+    )
+    .map(|p| p.output)
 }
 
 /// The tangent-series refraction of an apparent zenith distance, with its standard deviation (`f32` form: the derivatives run in `f64`, the value is the
@@ -1187,9 +1196,26 @@ pub fn refraction_tan_series_u(apparent_zenith: Measured<f64>, a: Measured<f64>,
 /// # See also
 ///
 /// [`refraction_tan_series`], the plain call; [`Measured`] and [`Uncertain`].
-pub fn refraction_tan_series_u_f32(apparent_zenith: Measured<f32>, a: Measured<f32>, b: Measured<f32>) -> Result<Uncertain<f32>, UncertainError> {
+pub fn refraction_tan_series_u_f32(
+    apparent_zenith: Measured<f32>,
+    a: Measured<f32>,
+    b: Measured<f32>,
+) -> Result<Uncertain<f32>, UncertainError> {
     let x = refraction_tan_series(apparent_zenith.value(), a.value(), b.value())?;
-    let p = refraction_tan_series_core([f64::from(apparent_zenith.value()), f64::from(a.value()), f64::from(b.value())], [f64::from(apparent_zenith.std_dev()), f64::from(a.std_dev()), f64::from(b.std_dev())], None, true)?;
+    let p = refraction_tan_series_core(
+        [
+            f64::from(apparent_zenith.value()),
+            f64::from(a.value()),
+            f64::from(b.value()),
+        ],
+        [
+            f64::from(apparent_zenith.std_dev()),
+            f64::from(a.std_dev()),
+            f64::from(b.std_dev()),
+        ],
+        None,
+        true,
+    )?;
     narrow(x, p.output)
 }
 
@@ -1207,7 +1233,12 @@ fn refraction_shell_from_apparent_gradient(v: [f64; 3], _x: f64) -> [f64; 3] {
     [rho * c * br, vv / a, s / ((k + 1.0) * (k + 1.0)) * br]
 }
 
-fn refraction_shell_from_apparent_edge(v: [f64; 3], sd: [f64; 3], _x: f64, _g: [f64; 3]) -> Option<&'static str> {
+fn refraction_shell_from_apparent_edge(
+    v: [f64; 3],
+    sd: [f64; 3],
+    _x: f64,
+    _g: [f64; 3],
+) -> Option<&'static str> {
     let [z, n, k] = v;
     let [d0, d1, d2] = sd;
     let rho = k / (k + 1.0);
@@ -1261,7 +1292,6 @@ fn refraction_shell_from_apparent_core(
         extra,
     )
 }
-
 
 /// The refraction of a thin air shell, from the apparent zenith distance, with the gradient (low-level form).
 ///
@@ -1336,8 +1366,22 @@ pub fn refraction_shell_from_apparent_propagate(
 /// # See also
 ///
 /// [`refraction_shell_from_apparent`], the plain call; [`Measured`] and [`Uncertain`].
-pub fn refraction_shell_from_apparent_u(apparent_zenith: Measured<f64>, index: Measured<f64>, radius_ratio: Measured<f64>) -> Result<Uncertain<f64>, UncertainError> {
-    refraction_shell_from_apparent_core([apparent_zenith.value(), index.value(), radius_ratio.value()], [apparent_zenith.std_dev(), index.std_dev(), radius_ratio.std_dev()], None, true).map(|p| p.output)
+pub fn refraction_shell_from_apparent_u(
+    apparent_zenith: Measured<f64>,
+    index: Measured<f64>,
+    radius_ratio: Measured<f64>,
+) -> Result<Uncertain<f64>, UncertainError> {
+    refraction_shell_from_apparent_core(
+        [apparent_zenith.value(), index.value(), radius_ratio.value()],
+        [
+            apparent_zenith.std_dev(),
+            index.std_dev(),
+            radius_ratio.std_dev(),
+        ],
+        None,
+        true,
+    )
+    .map(|p| p.output)
 }
 
 /// The refraction of a thin air shell, from the apparent zenith distance, with its standard deviation (`f32` form: the derivatives run in `f64`, the value is the
@@ -1375,9 +1419,30 @@ pub fn refraction_shell_from_apparent_u(apparent_zenith: Measured<f64>, index: M
 /// # See also
 ///
 /// [`refraction_shell_from_apparent`], the plain call; [`Measured`] and [`Uncertain`].
-pub fn refraction_shell_from_apparent_u_f32(apparent_zenith: Measured<f32>, index: Measured<f32>, radius_ratio: Measured<f32>) -> Result<Uncertain<f32>, UncertainError> {
-    let x = refraction_shell_from_apparent(apparent_zenith.value(), index.value(), radius_ratio.value())?;
-    let p = refraction_shell_from_apparent_core([f64::from(apparent_zenith.value()), f64::from(index.value()), f64::from(radius_ratio.value())], [f64::from(apparent_zenith.std_dev()), f64::from(index.std_dev()), f64::from(radius_ratio.std_dev())], None, true)?;
+pub fn refraction_shell_from_apparent_u_f32(
+    apparent_zenith: Measured<f32>,
+    index: Measured<f32>,
+    radius_ratio: Measured<f32>,
+) -> Result<Uncertain<f32>, UncertainError> {
+    let x = refraction_shell_from_apparent(
+        apparent_zenith.value(),
+        index.value(),
+        radius_ratio.value(),
+    )?;
+    let p = refraction_shell_from_apparent_core(
+        [
+            f64::from(apparent_zenith.value()),
+            f64::from(index.value()),
+            f64::from(radius_ratio.value()),
+        ],
+        [
+            f64::from(apparent_zenith.std_dev()),
+            f64::from(index.std_dev()),
+            f64::from(radius_ratio.std_dev()),
+        ],
+        None,
+        true,
+    )?;
     narrow(x, p.output)
 }
 
@@ -1395,10 +1460,19 @@ fn refraction_shell_from_true_gradient(v: [f64; 3], x: f64) -> [f64; 3] {
     let nb = n * b + a;
     let w = rho * c * cb / (b * nb);
     let den = a + w;
-    [w / den, vv / den, s / ((k + 1.0) * (k + 1.0)) * cb / (b * nb) / den]
+    [
+        w / den,
+        vv / den,
+        s / ((k + 1.0) * (k + 1.0)) * cb / (b * nb) / den,
+    ]
 }
 
-fn refraction_shell_from_true_edge(v: [f64; 3], sd: [f64; 3], x: f64, g: [f64; 3]) -> Option<&'static str> {
+fn refraction_shell_from_true_edge(
+    v: [f64; 3],
+    sd: [f64; 3],
+    x: f64,
+    g: [f64; 3],
+) -> Option<&'static str> {
     let [zt, n, k] = v;
     let za = zt - x;
     let rho = k / (k + 1.0);
@@ -1459,7 +1533,6 @@ fn refraction_shell_from_true_core(
         extra,
     )
 }
-
 
 /// The refraction of a thin air shell, from the true zenith distance, with the gradient (low-level form).
 ///
@@ -1534,8 +1607,22 @@ pub fn refraction_shell_from_true_propagate(
 /// # See also
 ///
 /// [`refraction_shell_from_true`], the plain call; [`Measured`] and [`Uncertain`].
-pub fn refraction_shell_from_true_u(true_zenith: Measured<f64>, index: Measured<f64>, radius_ratio: Measured<f64>) -> Result<Uncertain<f64>, UncertainError> {
-    refraction_shell_from_true_core([true_zenith.value(), index.value(), radius_ratio.value()], [true_zenith.std_dev(), index.std_dev(), radius_ratio.std_dev()], None, true).map(|p| p.output)
+pub fn refraction_shell_from_true_u(
+    true_zenith: Measured<f64>,
+    index: Measured<f64>,
+    radius_ratio: Measured<f64>,
+) -> Result<Uncertain<f64>, UncertainError> {
+    refraction_shell_from_true_core(
+        [true_zenith.value(), index.value(), radius_ratio.value()],
+        [
+            true_zenith.std_dev(),
+            index.std_dev(),
+            radius_ratio.std_dev(),
+        ],
+        None,
+        true,
+    )
+    .map(|p| p.output)
 }
 
 /// The refraction of a thin air shell, from the true zenith distance, with its standard deviation (`f32` form: the derivatives run in `f64`, the value is the
@@ -1573,8 +1660,25 @@ pub fn refraction_shell_from_true_u(true_zenith: Measured<f64>, index: Measured<
 /// # See also
 ///
 /// [`refraction_shell_from_true`], the plain call; [`Measured`] and [`Uncertain`].
-pub fn refraction_shell_from_true_u_f32(true_zenith: Measured<f32>, index: Measured<f32>, radius_ratio: Measured<f32>) -> Result<Uncertain<f32>, UncertainError> {
+pub fn refraction_shell_from_true_u_f32(
+    true_zenith: Measured<f32>,
+    index: Measured<f32>,
+    radius_ratio: Measured<f32>,
+) -> Result<Uncertain<f32>, UncertainError> {
     let x = refraction_shell_from_true(true_zenith.value(), index.value(), radius_ratio.value())?;
-    let p = refraction_shell_from_true_core([f64::from(true_zenith.value()), f64::from(index.value()), f64::from(radius_ratio.value())], [f64::from(true_zenith.std_dev()), f64::from(index.std_dev()), f64::from(radius_ratio.std_dev())], None, true)?;
+    let p = refraction_shell_from_true_core(
+        [
+            f64::from(true_zenith.value()),
+            f64::from(index.value()),
+            f64::from(radius_ratio.value()),
+        ],
+        [
+            f64::from(true_zenith.std_dev()),
+            f64::from(index.std_dev()),
+            f64::from(radius_ratio.std_dev()),
+        ],
+        None,
+        true,
+    )?;
     narrow(x, p.output)
 }

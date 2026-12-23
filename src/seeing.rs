@@ -195,16 +195,12 @@ fn dawes_limit_core(
     correlation: Option<&[[f64; 1]; 1]>,
     tolerant: bool,
 ) -> Result<Propagated<f64, 1>, UncertainError> {
-    const LIMITS: [Limit; 1] = [
-        Limit {
-            name: "aperture",
-            lo: 0.0,
-            hi: f64::INFINITY,
-        },
-    ];
-    const REASONS: [&str; 1] = [
-        "no single finite slope with respect to aperture",
-    ];
+    const LIMITS: [Limit; 1] = [Limit {
+        name: "aperture",
+        lo: 0.0,
+        hi: f64::INFINITY,
+    }];
+    const REASONS: [&str; 1] = ["no single finite slope with respect to aperture"];
     let v = value;
     let x = dawes_limit(v[0])?;
     let g = dawes_limit_gradient(v, x);
@@ -221,7 +217,6 @@ fn dawes_limit_core(
         extra,
     )
 }
-
 
 /// The Dawes limit of an aperture, with the gradient (low-level form).
 ///
@@ -333,7 +328,12 @@ pub fn dawes_limit_u(aperture: Measured<f64>) -> Result<Uncertain<f64>, Uncertai
 /// [`dawes_limit`], the plain call; [`Measured`] and [`Uncertain`].
 pub fn dawes_limit_u_f32(aperture: Measured<f32>) -> Result<Uncertain<f32>, UncertainError> {
     let x = dawes_limit(aperture.value())?;
-    let p = dawes_limit_core([f64::from(aperture.value())], [f64::from(aperture.std_dev())], None, true)?;
+    let p = dawes_limit_core(
+        [f64::from(aperture.value())],
+        [f64::from(aperture.std_dev())],
+        None,
+        true,
+    )?;
     narrow(x, p.output)
 }
 
@@ -380,7 +380,6 @@ fn seeing_fwhm_fried_core(
         extra,
     )
 }
-
 
 /// The Fried-form seeing FWHM, with the gradient (low-level form).
 ///
@@ -454,8 +453,17 @@ pub fn seeing_fwhm_fried_propagate(
 /// # See also
 ///
 /// [`seeing_fwhm_fried`], the plain call; [`Measured`] and [`Uncertain`].
-pub fn seeing_fwhm_fried_u(wavelength: Measured<f64>, r0: Measured<f64>) -> Result<Uncertain<f64>, UncertainError> {
-    seeing_fwhm_fried_core([wavelength.value(), r0.value()], [wavelength.std_dev(), r0.std_dev()], None, true).map(|p| p.output)
+pub fn seeing_fwhm_fried_u(
+    wavelength: Measured<f64>,
+    r0: Measured<f64>,
+) -> Result<Uncertain<f64>, UncertainError> {
+    seeing_fwhm_fried_core(
+        [wavelength.value(), r0.value()],
+        [wavelength.std_dev(), r0.std_dev()],
+        None,
+        true,
+    )
+    .map(|p| p.output)
 }
 
 /// The Fried-form seeing FWHM, with its standard deviation (`f32` form: the derivatives run in `f64`, the value is the
@@ -492,9 +500,17 @@ pub fn seeing_fwhm_fried_u(wavelength: Measured<f64>, r0: Measured<f64>) -> Resu
 /// # See also
 ///
 /// [`seeing_fwhm_fried`], the plain call; [`Measured`] and [`Uncertain`].
-pub fn seeing_fwhm_fried_u_f32(wavelength: Measured<f32>, r0: Measured<f32>) -> Result<Uncertain<f32>, UncertainError> {
+pub fn seeing_fwhm_fried_u_f32(
+    wavelength: Measured<f32>,
+    r0: Measured<f32>,
+) -> Result<Uncertain<f32>, UncertainError> {
     let x = seeing_fwhm_fried(wavelength.value(), r0.value())?;
-    let p = seeing_fwhm_fried_core([f64::from(wavelength.value()), f64::from(r0.value())], [f64::from(wavelength.std_dev()), f64::from(r0.std_dev())], None, true)?;
+    let p = seeing_fwhm_fried_core(
+        [f64::from(wavelength.value()), f64::from(r0.value())],
+        [f64::from(wavelength.std_dev()), f64::from(r0.std_dev())],
+        None,
+        true,
+    )?;
     narrow(x, p.output)
 }
 
@@ -547,7 +563,6 @@ fn seeing_fwhm_power_core(
         extra,
     )
 }
-
 
 /// The seeing FWHM scaled to another wavelength, with the gradient (low-level form).
 ///
@@ -622,8 +637,26 @@ pub fn seeing_fwhm_power_propagate(
 /// # See also
 ///
 /// [`seeing_fwhm_power`], the plain call; [`Measured`] and [`Uncertain`].
-pub fn seeing_fwhm_power_u(fwhm_ref: Measured<f64>, wavelength: Measured<f64>, reference_wavelength: Measured<f64>) -> Result<Uncertain<f64>, UncertainError> {
-    seeing_fwhm_power_core([fwhm_ref.value(), wavelength.value(), reference_wavelength.value()], [fwhm_ref.std_dev(), wavelength.std_dev(), reference_wavelength.std_dev()], None, true).map(|p| p.output)
+pub fn seeing_fwhm_power_u(
+    fwhm_ref: Measured<f64>,
+    wavelength: Measured<f64>,
+    reference_wavelength: Measured<f64>,
+) -> Result<Uncertain<f64>, UncertainError> {
+    seeing_fwhm_power_core(
+        [
+            fwhm_ref.value(),
+            wavelength.value(),
+            reference_wavelength.value(),
+        ],
+        [
+            fwhm_ref.std_dev(),
+            wavelength.std_dev(),
+            reference_wavelength.std_dev(),
+        ],
+        None,
+        true,
+    )
+    .map(|p| p.output)
 }
 
 /// The seeing FWHM scaled to another wavelength, with its standard deviation (`f32` form: the derivatives run in `f64`, the value is the
@@ -661,8 +694,29 @@ pub fn seeing_fwhm_power_u(fwhm_ref: Measured<f64>, wavelength: Measured<f64>, r
 /// # See also
 ///
 /// [`seeing_fwhm_power`], the plain call; [`Measured`] and [`Uncertain`].
-pub fn seeing_fwhm_power_u_f32(fwhm_ref: Measured<f32>, wavelength: Measured<f32>, reference_wavelength: Measured<f32>) -> Result<Uncertain<f32>, UncertainError> {
-    let x = seeing_fwhm_power(fwhm_ref.value(), wavelength.value(), reference_wavelength.value())?;
-    let p = seeing_fwhm_power_core([f64::from(fwhm_ref.value()), f64::from(wavelength.value()), f64::from(reference_wavelength.value())], [f64::from(fwhm_ref.std_dev()), f64::from(wavelength.std_dev()), f64::from(reference_wavelength.std_dev())], None, true)?;
+pub fn seeing_fwhm_power_u_f32(
+    fwhm_ref: Measured<f32>,
+    wavelength: Measured<f32>,
+    reference_wavelength: Measured<f32>,
+) -> Result<Uncertain<f32>, UncertainError> {
+    let x = seeing_fwhm_power(
+        fwhm_ref.value(),
+        wavelength.value(),
+        reference_wavelength.value(),
+    )?;
+    let p = seeing_fwhm_power_core(
+        [
+            f64::from(fwhm_ref.value()),
+            f64::from(wavelength.value()),
+            f64::from(reference_wavelength.value()),
+        ],
+        [
+            f64::from(fwhm_ref.std_dev()),
+            f64::from(wavelength.std_dev()),
+            f64::from(reference_wavelength.std_dev()),
+        ],
+        None,
+        true,
+    )?;
     narrow(x, p.output)
 }

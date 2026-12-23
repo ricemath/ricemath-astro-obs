@@ -522,7 +522,6 @@ fn signal_to_noise_core(
     )
 }
 
-
 /// The signal to noise of a source, with the gradient (low-level form).
 ///
 /// # Usage
@@ -599,8 +598,35 @@ pub fn signal_to_noise_propagate(
 /// # See also
 ///
 /// [`signal_to_noise`], the plain call; [`Measured`] and [`Uncertain`].
-pub fn signal_to_noise_u(source_rate: Measured<f64>, sky_rate: Measured<f64>, dark_rate: Measured<f64>, read_noise: Measured<f64>, pixels: Measured<f64>, exposure: Measured<f64>) -> Result<Uncertain<f64>, UncertainError> {
-    signal_to_noise_core([source_rate.value(), sky_rate.value(), dark_rate.value(), read_noise.value(), pixels.value(), exposure.value()], [source_rate.std_dev(), sky_rate.std_dev(), dark_rate.std_dev(), read_noise.std_dev(), pixels.std_dev(), exposure.std_dev()], None, true).map(|p| p.output)
+pub fn signal_to_noise_u(
+    source_rate: Measured<f64>,
+    sky_rate: Measured<f64>,
+    dark_rate: Measured<f64>,
+    read_noise: Measured<f64>,
+    pixels: Measured<f64>,
+    exposure: Measured<f64>,
+) -> Result<Uncertain<f64>, UncertainError> {
+    signal_to_noise_core(
+        [
+            source_rate.value(),
+            sky_rate.value(),
+            dark_rate.value(),
+            read_noise.value(),
+            pixels.value(),
+            exposure.value(),
+        ],
+        [
+            source_rate.std_dev(),
+            sky_rate.std_dev(),
+            dark_rate.std_dev(),
+            read_noise.std_dev(),
+            pixels.std_dev(),
+            exposure.std_dev(),
+        ],
+        None,
+        true,
+    )
+    .map(|p| p.output)
 }
 
 /// The signal to noise of a source, with its standard deviation (`f32` form: the derivatives run in `f64`, the value is the
@@ -641,9 +667,42 @@ pub fn signal_to_noise_u(source_rate: Measured<f64>, sky_rate: Measured<f64>, da
 /// # See also
 ///
 /// [`signal_to_noise`], the plain call; [`Measured`] and [`Uncertain`].
-pub fn signal_to_noise_u_f32(source_rate: Measured<f32>, sky_rate: Measured<f32>, dark_rate: Measured<f32>, read_noise: Measured<f32>, pixels: Measured<f32>, exposure: Measured<f32>) -> Result<Uncertain<f32>, UncertainError> {
-    let x = signal_to_noise(source_rate.value(), sky_rate.value(), dark_rate.value(), read_noise.value(), pixels.value(), exposure.value())?;
-    let p = signal_to_noise_core([f64::from(source_rate.value()), f64::from(sky_rate.value()), f64::from(dark_rate.value()), f64::from(read_noise.value()), f64::from(pixels.value()), f64::from(exposure.value())], [f64::from(source_rate.std_dev()), f64::from(sky_rate.std_dev()), f64::from(dark_rate.std_dev()), f64::from(read_noise.std_dev()), f64::from(pixels.std_dev()), f64::from(exposure.std_dev())], None, true)?;
+pub fn signal_to_noise_u_f32(
+    source_rate: Measured<f32>,
+    sky_rate: Measured<f32>,
+    dark_rate: Measured<f32>,
+    read_noise: Measured<f32>,
+    pixels: Measured<f32>,
+    exposure: Measured<f32>,
+) -> Result<Uncertain<f32>, UncertainError> {
+    let x = signal_to_noise(
+        source_rate.value(),
+        sky_rate.value(),
+        dark_rate.value(),
+        read_noise.value(),
+        pixels.value(),
+        exposure.value(),
+    )?;
+    let p = signal_to_noise_core(
+        [
+            f64::from(source_rate.value()),
+            f64::from(sky_rate.value()),
+            f64::from(dark_rate.value()),
+            f64::from(read_noise.value()),
+            f64::from(pixels.value()),
+            f64::from(exposure.value()),
+        ],
+        [
+            f64::from(source_rate.std_dev()),
+            f64::from(sky_rate.std_dev()),
+            f64::from(dark_rate.std_dev()),
+            f64::from(read_noise.std_dev()),
+            f64::from(pixels.std_dev()),
+            f64::from(exposure.std_dev()),
+        ],
+        None,
+        true,
+    )?;
     narrow(x, p.output)
 }
 
@@ -715,7 +774,6 @@ fn exposure_time_core(
         extra,
     )
 }
-
 
 /// The exposure time for a signal to noise, with the gradient (low-level form).
 ///
@@ -793,8 +851,35 @@ pub fn exposure_time_propagate(
 /// # See also
 ///
 /// [`exposure_time`], the plain call; [`Measured`] and [`Uncertain`].
-pub fn exposure_time_u(snr: Measured<f64>, source_rate: Measured<f64>, sky_rate: Measured<f64>, dark_rate: Measured<f64>, read_noise: Measured<f64>, pixels: Measured<f64>) -> Result<Uncertain<f64>, UncertainError> {
-    exposure_time_core([snr.value(), source_rate.value(), sky_rate.value(), dark_rate.value(), read_noise.value(), pixels.value()], [snr.std_dev(), source_rate.std_dev(), sky_rate.std_dev(), dark_rate.std_dev(), read_noise.std_dev(), pixels.std_dev()], None, true).map(|p| p.output)
+pub fn exposure_time_u(
+    snr: Measured<f64>,
+    source_rate: Measured<f64>,
+    sky_rate: Measured<f64>,
+    dark_rate: Measured<f64>,
+    read_noise: Measured<f64>,
+    pixels: Measured<f64>,
+) -> Result<Uncertain<f64>, UncertainError> {
+    exposure_time_core(
+        [
+            snr.value(),
+            source_rate.value(),
+            sky_rate.value(),
+            dark_rate.value(),
+            read_noise.value(),
+            pixels.value(),
+        ],
+        [
+            snr.std_dev(),
+            source_rate.std_dev(),
+            sky_rate.std_dev(),
+            dark_rate.std_dev(),
+            read_noise.std_dev(),
+            pixels.std_dev(),
+        ],
+        None,
+        true,
+    )
+    .map(|p| p.output)
 }
 
 /// The exposure time for a signal to noise, with its standard deviation (`f32` form: the derivatives run in `f64`, the value is the
@@ -835,9 +920,42 @@ pub fn exposure_time_u(snr: Measured<f64>, source_rate: Measured<f64>, sky_rate:
 /// # See also
 ///
 /// [`exposure_time`], the plain call; [`Measured`] and [`Uncertain`].
-pub fn exposure_time_u_f32(snr: Measured<f32>, source_rate: Measured<f32>, sky_rate: Measured<f32>, dark_rate: Measured<f32>, read_noise: Measured<f32>, pixels: Measured<f32>) -> Result<Uncertain<f32>, UncertainError> {
-    let x = exposure_time(snr.value(), source_rate.value(), sky_rate.value(), dark_rate.value(), read_noise.value(), pixels.value())?;
-    let p = exposure_time_core([f64::from(snr.value()), f64::from(source_rate.value()), f64::from(sky_rate.value()), f64::from(dark_rate.value()), f64::from(read_noise.value()), f64::from(pixels.value())], [f64::from(snr.std_dev()), f64::from(source_rate.std_dev()), f64::from(sky_rate.std_dev()), f64::from(dark_rate.std_dev()), f64::from(read_noise.std_dev()), f64::from(pixels.std_dev())], None, true)?;
+pub fn exposure_time_u_f32(
+    snr: Measured<f32>,
+    source_rate: Measured<f32>,
+    sky_rate: Measured<f32>,
+    dark_rate: Measured<f32>,
+    read_noise: Measured<f32>,
+    pixels: Measured<f32>,
+) -> Result<Uncertain<f32>, UncertainError> {
+    let x = exposure_time(
+        snr.value(),
+        source_rate.value(),
+        sky_rate.value(),
+        dark_rate.value(),
+        read_noise.value(),
+        pixels.value(),
+    )?;
+    let p = exposure_time_core(
+        [
+            f64::from(snr.value()),
+            f64::from(source_rate.value()),
+            f64::from(sky_rate.value()),
+            f64::from(dark_rate.value()),
+            f64::from(read_noise.value()),
+            f64::from(pixels.value()),
+        ],
+        [
+            f64::from(snr.std_dev()),
+            f64::from(source_rate.std_dev()),
+            f64::from(sky_rate.std_dev()),
+            f64::from(dark_rate.std_dev()),
+            f64::from(read_noise.std_dev()),
+            f64::from(pixels.std_dev()),
+        ],
+        None,
+        true,
+    )?;
     narrow(x, p.output)
 }
 
@@ -909,7 +1027,6 @@ fn limiting_source_rate_core(
         extra,
     )
 }
-
 
 /// The faintest source rate for a signal to noise, with the gradient (low-level form).
 ///
@@ -987,8 +1104,35 @@ pub fn limiting_source_rate_propagate(
 /// # See also
 ///
 /// [`limiting_source_rate`], the plain call; [`Measured`] and [`Uncertain`].
-pub fn limiting_source_rate_u(snr: Measured<f64>, exposure: Measured<f64>, sky_rate: Measured<f64>, dark_rate: Measured<f64>, read_noise: Measured<f64>, pixels: Measured<f64>) -> Result<Uncertain<f64>, UncertainError> {
-    limiting_source_rate_core([snr.value(), exposure.value(), sky_rate.value(), dark_rate.value(), read_noise.value(), pixels.value()], [snr.std_dev(), exposure.std_dev(), sky_rate.std_dev(), dark_rate.std_dev(), read_noise.std_dev(), pixels.std_dev()], None, true).map(|p| p.output)
+pub fn limiting_source_rate_u(
+    snr: Measured<f64>,
+    exposure: Measured<f64>,
+    sky_rate: Measured<f64>,
+    dark_rate: Measured<f64>,
+    read_noise: Measured<f64>,
+    pixels: Measured<f64>,
+) -> Result<Uncertain<f64>, UncertainError> {
+    limiting_source_rate_core(
+        [
+            snr.value(),
+            exposure.value(),
+            sky_rate.value(),
+            dark_rate.value(),
+            read_noise.value(),
+            pixels.value(),
+        ],
+        [
+            snr.std_dev(),
+            exposure.std_dev(),
+            sky_rate.std_dev(),
+            dark_rate.std_dev(),
+            read_noise.std_dev(),
+            pixels.std_dev(),
+        ],
+        None,
+        true,
+    )
+    .map(|p| p.output)
 }
 
 /// The faintest source rate for a signal to noise, with its standard deviation (`f32` form: the derivatives run in `f64`, the value is the
@@ -1029,9 +1173,42 @@ pub fn limiting_source_rate_u(snr: Measured<f64>, exposure: Measured<f64>, sky_r
 /// # See also
 ///
 /// [`limiting_source_rate`], the plain call; [`Measured`] and [`Uncertain`].
-pub fn limiting_source_rate_u_f32(snr: Measured<f32>, exposure: Measured<f32>, sky_rate: Measured<f32>, dark_rate: Measured<f32>, read_noise: Measured<f32>, pixels: Measured<f32>) -> Result<Uncertain<f32>, UncertainError> {
-    let x = limiting_source_rate(snr.value(), exposure.value(), sky_rate.value(), dark_rate.value(), read_noise.value(), pixels.value())?;
-    let p = limiting_source_rate_core([f64::from(snr.value()), f64::from(exposure.value()), f64::from(sky_rate.value()), f64::from(dark_rate.value()), f64::from(read_noise.value()), f64::from(pixels.value())], [f64::from(snr.std_dev()), f64::from(exposure.std_dev()), f64::from(sky_rate.std_dev()), f64::from(dark_rate.std_dev()), f64::from(read_noise.std_dev()), f64::from(pixels.std_dev())], None, true)?;
+pub fn limiting_source_rate_u_f32(
+    snr: Measured<f32>,
+    exposure: Measured<f32>,
+    sky_rate: Measured<f32>,
+    dark_rate: Measured<f32>,
+    read_noise: Measured<f32>,
+    pixels: Measured<f32>,
+) -> Result<Uncertain<f32>, UncertainError> {
+    let x = limiting_source_rate(
+        snr.value(),
+        exposure.value(),
+        sky_rate.value(),
+        dark_rate.value(),
+        read_noise.value(),
+        pixels.value(),
+    )?;
+    let p = limiting_source_rate_core(
+        [
+            f64::from(snr.value()),
+            f64::from(exposure.value()),
+            f64::from(sky_rate.value()),
+            f64::from(dark_rate.value()),
+            f64::from(read_noise.value()),
+            f64::from(pixels.value()),
+        ],
+        [
+            f64::from(snr.std_dev()),
+            f64::from(exposure.std_dev()),
+            f64::from(sky_rate.std_dev()),
+            f64::from(dark_rate.std_dev()),
+            f64::from(read_noise.std_dev()),
+            f64::from(pixels.std_dev()),
+        ],
+        None,
+        true,
+    )?;
     narrow(x, p.output)
 }
 
@@ -1041,7 +1218,16 @@ fn signal_to_noise_ccd_gradient(v: [f64; 8], _x: f64) -> [f64; 8] {
     let [g0, g1, g2, g3, g4, g5] = snr_derivatives(s, sky, dark, rd * rd + dg * dg, n, t);
     let m = 1.0 + 2.0 * p / sp;
     let m2 = -p * p / (sp * sp);
-    [g0, g1, g2, 2.0 * rd * g3, 2.0 * dg * g3, g4 * m, g4 * m2, g5]
+    [
+        g0,
+        g1,
+        g2,
+        2.0 * rd * g3,
+        2.0 * dg * g3,
+        g4 * m,
+        g4 * m2,
+        g5,
+    ]
 }
 
 fn signal_to_noise_ccd_core(
@@ -1118,7 +1304,6 @@ fn signal_to_noise_ccd_core(
         extra,
     )
 }
-
 
 /// The signal to noise of a source on a CCD, with the gradient (low-level form).
 ///
@@ -1198,8 +1383,41 @@ pub fn signal_to_noise_ccd_propagate(
 /// # See also
 ///
 /// [`signal_to_noise_ccd`], the plain call; [`Measured`] and [`Uncertain`].
-pub fn signal_to_noise_ccd_u(source_rate: Measured<f64>, sky_rate: Measured<f64>, dark_rate: Measured<f64>, read_noise: Measured<f64>, digitization_noise: Measured<f64>, pixels: Measured<f64>, sky_pixels: Measured<f64>, exposure: Measured<f64>) -> Result<Uncertain<f64>, UncertainError> {
-    signal_to_noise_ccd_core([source_rate.value(), sky_rate.value(), dark_rate.value(), read_noise.value(), digitization_noise.value(), pixels.value(), sky_pixels.value(), exposure.value()], [source_rate.std_dev(), sky_rate.std_dev(), dark_rate.std_dev(), read_noise.std_dev(), digitization_noise.std_dev(), pixels.std_dev(), sky_pixels.std_dev(), exposure.std_dev()], None, true).map(|p| p.output)
+pub fn signal_to_noise_ccd_u(
+    source_rate: Measured<f64>,
+    sky_rate: Measured<f64>,
+    dark_rate: Measured<f64>,
+    read_noise: Measured<f64>,
+    digitization_noise: Measured<f64>,
+    pixels: Measured<f64>,
+    sky_pixels: Measured<f64>,
+    exposure: Measured<f64>,
+) -> Result<Uncertain<f64>, UncertainError> {
+    signal_to_noise_ccd_core(
+        [
+            source_rate.value(),
+            sky_rate.value(),
+            dark_rate.value(),
+            read_noise.value(),
+            digitization_noise.value(),
+            pixels.value(),
+            sky_pixels.value(),
+            exposure.value(),
+        ],
+        [
+            source_rate.std_dev(),
+            sky_rate.std_dev(),
+            dark_rate.std_dev(),
+            read_noise.std_dev(),
+            digitization_noise.std_dev(),
+            pixels.std_dev(),
+            sky_pixels.std_dev(),
+            exposure.std_dev(),
+        ],
+        None,
+        true,
+    )
+    .map(|p| p.output)
 }
 
 /// The signal to noise of a source on a CCD, with its standard deviation (`f32` form: the derivatives run in `f64`, the value is the
@@ -1242,9 +1460,50 @@ pub fn signal_to_noise_ccd_u(source_rate: Measured<f64>, sky_rate: Measured<f64>
 /// # See also
 ///
 /// [`signal_to_noise_ccd`], the plain call; [`Measured`] and [`Uncertain`].
-pub fn signal_to_noise_ccd_u_f32(source_rate: Measured<f32>, sky_rate: Measured<f32>, dark_rate: Measured<f32>, read_noise: Measured<f32>, digitization_noise: Measured<f32>, pixels: Measured<f32>, sky_pixels: Measured<f32>, exposure: Measured<f32>) -> Result<Uncertain<f32>, UncertainError> {
-    let x = signal_to_noise_ccd(source_rate.value(), sky_rate.value(), dark_rate.value(), read_noise.value(), digitization_noise.value(), pixels.value(), sky_pixels.value(), exposure.value())?;
-    let p = signal_to_noise_ccd_core([f64::from(source_rate.value()), f64::from(sky_rate.value()), f64::from(dark_rate.value()), f64::from(read_noise.value()), f64::from(digitization_noise.value()), f64::from(pixels.value()), f64::from(sky_pixels.value()), f64::from(exposure.value())], [f64::from(source_rate.std_dev()), f64::from(sky_rate.std_dev()), f64::from(dark_rate.std_dev()), f64::from(read_noise.std_dev()), f64::from(digitization_noise.std_dev()), f64::from(pixels.std_dev()), f64::from(sky_pixels.std_dev()), f64::from(exposure.std_dev())], None, true)?;
+pub fn signal_to_noise_ccd_u_f32(
+    source_rate: Measured<f32>,
+    sky_rate: Measured<f32>,
+    dark_rate: Measured<f32>,
+    read_noise: Measured<f32>,
+    digitization_noise: Measured<f32>,
+    pixels: Measured<f32>,
+    sky_pixels: Measured<f32>,
+    exposure: Measured<f32>,
+) -> Result<Uncertain<f32>, UncertainError> {
+    let x = signal_to_noise_ccd(
+        source_rate.value(),
+        sky_rate.value(),
+        dark_rate.value(),
+        read_noise.value(),
+        digitization_noise.value(),
+        pixels.value(),
+        sky_pixels.value(),
+        exposure.value(),
+    )?;
+    let p = signal_to_noise_ccd_core(
+        [
+            f64::from(source_rate.value()),
+            f64::from(sky_rate.value()),
+            f64::from(dark_rate.value()),
+            f64::from(read_noise.value()),
+            f64::from(digitization_noise.value()),
+            f64::from(pixels.value()),
+            f64::from(sky_pixels.value()),
+            f64::from(exposure.value()),
+        ],
+        [
+            f64::from(source_rate.std_dev()),
+            f64::from(sky_rate.std_dev()),
+            f64::from(dark_rate.std_dev()),
+            f64::from(read_noise.std_dev()),
+            f64::from(digitization_noise.std_dev()),
+            f64::from(pixels.std_dev()),
+            f64::from(sky_pixels.std_dev()),
+            f64::from(exposure.std_dev()),
+        ],
+        None,
+        true,
+    )?;
     narrow(x, p.output)
 }
 
@@ -1254,7 +1513,16 @@ fn exposure_time_ccd_gradient(v: [f64; 8], x: f64) -> [f64; 8] {
     let [g0, g1, g2, g3, g4, g5] = exposure_derivatives(r, s, sky, dark, rd * rd + dg * dg, n, x);
     let m = 1.0 + 2.0 * p / sp;
     let m2 = -p * p / (sp * sp);
-    [g0, g1, g2, g3, 2.0 * rd * g4, 2.0 * dg * g4, g5 * m, g5 * m2]
+    [
+        g0,
+        g1,
+        g2,
+        g3,
+        2.0 * rd * g4,
+        2.0 * dg * g4,
+        g5 * m,
+        g5 * m2,
+    ]
 }
 
 fn exposure_time_ccd_core(
@@ -1331,7 +1599,6 @@ fn exposure_time_ccd_core(
         extra,
     )
 }
-
 
 /// The exposure time for a signal to noise on a CCD, with the gradient (low-level form).
 ///
@@ -1411,8 +1678,41 @@ pub fn exposure_time_ccd_propagate(
 /// # See also
 ///
 /// [`exposure_time_ccd`], the plain call; [`Measured`] and [`Uncertain`].
-pub fn exposure_time_ccd_u(snr: Measured<f64>, source_rate: Measured<f64>, sky_rate: Measured<f64>, dark_rate: Measured<f64>, read_noise: Measured<f64>, digitization_noise: Measured<f64>, pixels: Measured<f64>, sky_pixels: Measured<f64>) -> Result<Uncertain<f64>, UncertainError> {
-    exposure_time_ccd_core([snr.value(), source_rate.value(), sky_rate.value(), dark_rate.value(), read_noise.value(), digitization_noise.value(), pixels.value(), sky_pixels.value()], [snr.std_dev(), source_rate.std_dev(), sky_rate.std_dev(), dark_rate.std_dev(), read_noise.std_dev(), digitization_noise.std_dev(), pixels.std_dev(), sky_pixels.std_dev()], None, true).map(|p| p.output)
+pub fn exposure_time_ccd_u(
+    snr: Measured<f64>,
+    source_rate: Measured<f64>,
+    sky_rate: Measured<f64>,
+    dark_rate: Measured<f64>,
+    read_noise: Measured<f64>,
+    digitization_noise: Measured<f64>,
+    pixels: Measured<f64>,
+    sky_pixels: Measured<f64>,
+) -> Result<Uncertain<f64>, UncertainError> {
+    exposure_time_ccd_core(
+        [
+            snr.value(),
+            source_rate.value(),
+            sky_rate.value(),
+            dark_rate.value(),
+            read_noise.value(),
+            digitization_noise.value(),
+            pixels.value(),
+            sky_pixels.value(),
+        ],
+        [
+            snr.std_dev(),
+            source_rate.std_dev(),
+            sky_rate.std_dev(),
+            dark_rate.std_dev(),
+            read_noise.std_dev(),
+            digitization_noise.std_dev(),
+            pixels.std_dev(),
+            sky_pixels.std_dev(),
+        ],
+        None,
+        true,
+    )
+    .map(|p| p.output)
 }
 
 /// The exposure time for a signal to noise on a CCD, with its standard deviation (`f32` form: the derivatives run in `f64`, the value is the
@@ -1455,9 +1755,50 @@ pub fn exposure_time_ccd_u(snr: Measured<f64>, source_rate: Measured<f64>, sky_r
 /// # See also
 ///
 /// [`exposure_time_ccd`], the plain call; [`Measured`] and [`Uncertain`].
-pub fn exposure_time_ccd_u_f32(snr: Measured<f32>, source_rate: Measured<f32>, sky_rate: Measured<f32>, dark_rate: Measured<f32>, read_noise: Measured<f32>, digitization_noise: Measured<f32>, pixels: Measured<f32>, sky_pixels: Measured<f32>) -> Result<Uncertain<f32>, UncertainError> {
-    let x = exposure_time_ccd(snr.value(), source_rate.value(), sky_rate.value(), dark_rate.value(), read_noise.value(), digitization_noise.value(), pixels.value(), sky_pixels.value())?;
-    let p = exposure_time_ccd_core([f64::from(snr.value()), f64::from(source_rate.value()), f64::from(sky_rate.value()), f64::from(dark_rate.value()), f64::from(read_noise.value()), f64::from(digitization_noise.value()), f64::from(pixels.value()), f64::from(sky_pixels.value())], [f64::from(snr.std_dev()), f64::from(source_rate.std_dev()), f64::from(sky_rate.std_dev()), f64::from(dark_rate.std_dev()), f64::from(read_noise.std_dev()), f64::from(digitization_noise.std_dev()), f64::from(pixels.std_dev()), f64::from(sky_pixels.std_dev())], None, true)?;
+pub fn exposure_time_ccd_u_f32(
+    snr: Measured<f32>,
+    source_rate: Measured<f32>,
+    sky_rate: Measured<f32>,
+    dark_rate: Measured<f32>,
+    read_noise: Measured<f32>,
+    digitization_noise: Measured<f32>,
+    pixels: Measured<f32>,
+    sky_pixels: Measured<f32>,
+) -> Result<Uncertain<f32>, UncertainError> {
+    let x = exposure_time_ccd(
+        snr.value(),
+        source_rate.value(),
+        sky_rate.value(),
+        dark_rate.value(),
+        read_noise.value(),
+        digitization_noise.value(),
+        pixels.value(),
+        sky_pixels.value(),
+    )?;
+    let p = exposure_time_ccd_core(
+        [
+            f64::from(snr.value()),
+            f64::from(source_rate.value()),
+            f64::from(sky_rate.value()),
+            f64::from(dark_rate.value()),
+            f64::from(read_noise.value()),
+            f64::from(digitization_noise.value()),
+            f64::from(pixels.value()),
+            f64::from(sky_pixels.value()),
+        ],
+        [
+            f64::from(snr.std_dev()),
+            f64::from(source_rate.std_dev()),
+            f64::from(sky_rate.std_dev()),
+            f64::from(dark_rate.std_dev()),
+            f64::from(read_noise.std_dev()),
+            f64::from(digitization_noise.std_dev()),
+            f64::from(pixels.std_dev()),
+            f64::from(sky_pixels.std_dev()),
+        ],
+        None,
+        true,
+    )?;
     narrow(x, p.output)
 }
 
@@ -1467,7 +1808,16 @@ fn limiting_source_rate_ccd_gradient(v: [f64; 8], x: f64) -> [f64; 8] {
     let [g0, g1, g2, g3, g4, g5] = limiting_derivatives(r, t, sky, dark, rd * rd + dg * dg, n, x);
     let m = 1.0 + 2.0 * p / sp;
     let m2 = -p * p / (sp * sp);
-    [g0, g1, g2, g3, 2.0 * rd * g4, 2.0 * dg * g4, g5 * m, g5 * m2]
+    [
+        g0,
+        g1,
+        g2,
+        g3,
+        2.0 * rd * g4,
+        2.0 * dg * g4,
+        g5 * m,
+        g5 * m2,
+    ]
 }
 
 fn limiting_source_rate_ccd_core(
@@ -1544,7 +1894,6 @@ fn limiting_source_rate_ccd_core(
         extra,
     )
 }
-
 
 /// The faintest source rate for a signal to noise on a CCD, with the gradient (low-level form).
 ///
@@ -1624,8 +1973,41 @@ pub fn limiting_source_rate_ccd_propagate(
 /// # See also
 ///
 /// [`limiting_source_rate_ccd`], the plain call; [`Measured`] and [`Uncertain`].
-pub fn limiting_source_rate_ccd_u(snr: Measured<f64>, exposure: Measured<f64>, sky_rate: Measured<f64>, dark_rate: Measured<f64>, read_noise: Measured<f64>, digitization_noise: Measured<f64>, pixels: Measured<f64>, sky_pixels: Measured<f64>) -> Result<Uncertain<f64>, UncertainError> {
-    limiting_source_rate_ccd_core([snr.value(), exposure.value(), sky_rate.value(), dark_rate.value(), read_noise.value(), digitization_noise.value(), pixels.value(), sky_pixels.value()], [snr.std_dev(), exposure.std_dev(), sky_rate.std_dev(), dark_rate.std_dev(), read_noise.std_dev(), digitization_noise.std_dev(), pixels.std_dev(), sky_pixels.std_dev()], None, true).map(|p| p.output)
+pub fn limiting_source_rate_ccd_u(
+    snr: Measured<f64>,
+    exposure: Measured<f64>,
+    sky_rate: Measured<f64>,
+    dark_rate: Measured<f64>,
+    read_noise: Measured<f64>,
+    digitization_noise: Measured<f64>,
+    pixels: Measured<f64>,
+    sky_pixels: Measured<f64>,
+) -> Result<Uncertain<f64>, UncertainError> {
+    limiting_source_rate_ccd_core(
+        [
+            snr.value(),
+            exposure.value(),
+            sky_rate.value(),
+            dark_rate.value(),
+            read_noise.value(),
+            digitization_noise.value(),
+            pixels.value(),
+            sky_pixels.value(),
+        ],
+        [
+            snr.std_dev(),
+            exposure.std_dev(),
+            sky_rate.std_dev(),
+            dark_rate.std_dev(),
+            read_noise.std_dev(),
+            digitization_noise.std_dev(),
+            pixels.std_dev(),
+            sky_pixels.std_dev(),
+        ],
+        None,
+        true,
+    )
+    .map(|p| p.output)
 }
 
 /// The faintest source rate for a signal to noise on a CCD, with its standard deviation (`f32` form: the derivatives run in `f64`, the value is the
@@ -1668,8 +2050,49 @@ pub fn limiting_source_rate_ccd_u(snr: Measured<f64>, exposure: Measured<f64>, s
 /// # See also
 ///
 /// [`limiting_source_rate_ccd`], the plain call; [`Measured`] and [`Uncertain`].
-pub fn limiting_source_rate_ccd_u_f32(snr: Measured<f32>, exposure: Measured<f32>, sky_rate: Measured<f32>, dark_rate: Measured<f32>, read_noise: Measured<f32>, digitization_noise: Measured<f32>, pixels: Measured<f32>, sky_pixels: Measured<f32>) -> Result<Uncertain<f32>, UncertainError> {
-    let x = limiting_source_rate_ccd(snr.value(), exposure.value(), sky_rate.value(), dark_rate.value(), read_noise.value(), digitization_noise.value(), pixels.value(), sky_pixels.value())?;
-    let p = limiting_source_rate_ccd_core([f64::from(snr.value()), f64::from(exposure.value()), f64::from(sky_rate.value()), f64::from(dark_rate.value()), f64::from(read_noise.value()), f64::from(digitization_noise.value()), f64::from(pixels.value()), f64::from(sky_pixels.value())], [f64::from(snr.std_dev()), f64::from(exposure.std_dev()), f64::from(sky_rate.std_dev()), f64::from(dark_rate.std_dev()), f64::from(read_noise.std_dev()), f64::from(digitization_noise.std_dev()), f64::from(pixels.std_dev()), f64::from(sky_pixels.std_dev())], None, true)?;
+pub fn limiting_source_rate_ccd_u_f32(
+    snr: Measured<f32>,
+    exposure: Measured<f32>,
+    sky_rate: Measured<f32>,
+    dark_rate: Measured<f32>,
+    read_noise: Measured<f32>,
+    digitization_noise: Measured<f32>,
+    pixels: Measured<f32>,
+    sky_pixels: Measured<f32>,
+) -> Result<Uncertain<f32>, UncertainError> {
+    let x = limiting_source_rate_ccd(
+        snr.value(),
+        exposure.value(),
+        sky_rate.value(),
+        dark_rate.value(),
+        read_noise.value(),
+        digitization_noise.value(),
+        pixels.value(),
+        sky_pixels.value(),
+    )?;
+    let p = limiting_source_rate_ccd_core(
+        [
+            f64::from(snr.value()),
+            f64::from(exposure.value()),
+            f64::from(sky_rate.value()),
+            f64::from(dark_rate.value()),
+            f64::from(read_noise.value()),
+            f64::from(digitization_noise.value()),
+            f64::from(pixels.value()),
+            f64::from(sky_pixels.value()),
+        ],
+        [
+            f64::from(snr.std_dev()),
+            f64::from(exposure.std_dev()),
+            f64::from(sky_rate.std_dev()),
+            f64::from(dark_rate.std_dev()),
+            f64::from(read_noise.std_dev()),
+            f64::from(digitization_noise.std_dev()),
+            f64::from(pixels.std_dev()),
+            f64::from(sky_pixels.std_dev()),
+        ],
+        None,
+        true,
+    )?;
     narrow(x, p.output)
 }

@@ -669,21 +669,27 @@ fn part4_bits_snr() {
         signal_to_noise_ccd_u(e(a), e(b), e(c), e(d), e(g), e(h), e(i), e(j)),
         signal_to_noise_ccd_u_f32(f(a), f(b), f(c), f(d), f(g), f(h), f(i), f(j)),
         signal_to_noise_ccd(a, b, c, d, g, h, i, j),
-        signal_to_noise_ccd(a as f32, b as f32, c as f32, d as f32, g as f32, h as f32, i as f32, j as f32)
+        signal_to_noise_ccd(
+            a as f32, b as f32, c as f32, d as f32, g as f32, h as f32, i as f32, j as f32
+        )
     );
     let [a, b, c, d, g, h, i, j] = [10.0, 100.0, 5.0, 0.1, 10.0, 0.3, 25.0, 400.0];
     same!(
         exposure_time_ccd_u(e(a), e(b), e(c), e(d), e(g), e(h), e(i), e(j)),
         exposure_time_ccd_u_f32(f(a), f(b), f(c), f(d), f(g), f(h), f(i), f(j)),
         exposure_time_ccd(a, b, c, d, g, h, i, j),
-        exposure_time_ccd(a as f32, b as f32, c as f32, d as f32, g as f32, h as f32, i as f32, j as f32)
+        exposure_time_ccd(
+            a as f32, b as f32, c as f32, d as f32, g as f32, h as f32, i as f32, j as f32
+        )
     );
     let [a, b, c, d, g, h, i, j] = [10.0, 60.0, 5.0, 0.1, 10.0, 0.3, 25.0, 400.0];
     same!(
         limiting_source_rate_ccd_u(e(a), e(b), e(c), e(d), e(g), e(h), e(i), e(j)),
         limiting_source_rate_ccd_u_f32(f(a), f(b), f(c), f(d), f(g), f(h), f(i), f(j)),
         limiting_source_rate_ccd(a, b, c, d, g, h, i, j),
-        limiting_source_rate_ccd(a as f32, b as f32, c as f32, d as f32, g as f32, h as f32, i as f32, j as f32)
+        limiting_source_rate_ccd(
+            a as f32, b as f32, c as f32, d as f32, g as f32, h as f32, i as f32, j as f32
+        )
     );
 }
 
@@ -717,19 +723,75 @@ fn part4_near_limit_names_each_input() {
         &[1, 2],
     );
     let shell = ["apparent_zenith", "index", "radius_ratio"];
-    near_each(refraction_shell_from_apparent_propagate, shell, [0.8, 1.000277, 800.0], &[]);
+    near_each(
+        refraction_shell_from_apparent_propagate,
+        shell,
+        [0.8, 1.000277, 800.0],
+        &[],
+    );
     let shell = ["true_zenith", "index", "radius_ratio"];
-    near_each(refraction_shell_from_true_propagate, shell, [0.8, 1.000277, 800.0], &[]);
+    near_each(
+        refraction_shell_from_true_propagate,
+        shell,
+        [0.8, 1.000277, 800.0],
+        &[],
+    );
     near_each(dawes_limit_propagate, ["aperture"], [100.0], &[]);
-    near_each(seeing_fwhm_fried_propagate, ["wavelength", "r0"], [5.5e-7, 0.1], &[]);
+    near_each(
+        seeing_fwhm_fried_propagate,
+        ["wavelength", "r0"],
+        [5.5e-7, 0.1],
+        &[],
+    );
     let power = ["fwhm_ref", "wavelength", "reference_wavelength"];
-    near_each(seeing_fwhm_power_propagate, power, [4.8e-6, 700.0, 500.0], &[]);
-    let n6 = ["source_rate", "sky_rate", "dark_rate", "read_noise", "pixels", "exposure"];
-    near_each(signal_to_noise_propagate, n6, [100.0, 5.0, 0.1, 10.0, 25.0, 60.0], &[]);
-    let e6 = ["snr", "source_rate", "sky_rate", "dark_rate", "read_noise", "pixels"];
-    near_each(exposure_time_propagate, e6, [10.0, 100.0, 5.0, 0.1, 10.0, 25.0], &[]);
-    let l6 = ["snr", "exposure", "sky_rate", "dark_rate", "read_noise", "pixels"];
-    near_each(limiting_source_rate_propagate, l6, [10.0, 60.0, 5.0, 0.1, 10.0, 25.0], &[]);
+    near_each(
+        seeing_fwhm_power_propagate,
+        power,
+        [4.8e-6, 700.0, 500.0],
+        &[],
+    );
+    let n6 = [
+        "source_rate",
+        "sky_rate",
+        "dark_rate",
+        "read_noise",
+        "pixels",
+        "exposure",
+    ];
+    near_each(
+        signal_to_noise_propagate,
+        n6,
+        [100.0, 5.0, 0.1, 10.0, 25.0, 60.0],
+        &[],
+    );
+    let e6 = [
+        "snr",
+        "source_rate",
+        "sky_rate",
+        "dark_rate",
+        "read_noise",
+        "pixels",
+    ];
+    near_each(
+        exposure_time_propagate,
+        e6,
+        [10.0, 100.0, 5.0, 0.1, 10.0, 25.0],
+        &[],
+    );
+    let l6 = [
+        "snr",
+        "exposure",
+        "sky_rate",
+        "dark_rate",
+        "read_noise",
+        "pixels",
+    ];
+    near_each(
+        limiting_source_rate_propagate,
+        l6,
+        [10.0, 60.0, 5.0, 0.1, 10.0, 25.0],
+        &[],
+    );
     let n8 = [
         "source_rate",
         "sky_rate",
@@ -740,7 +802,12 @@ fn part4_near_limit_names_each_input() {
         "sky_pixels",
         "exposure",
     ];
-    near_each(signal_to_noise_ccd_propagate, n8, [100.0, 5.0, 0.1, 10.0, 0.3, 25.0, 400.0, 60.0], &[]);
+    near_each(
+        signal_to_noise_ccd_propagate,
+        n8,
+        [100.0, 5.0, 0.1, 10.0, 0.3, 25.0, 400.0, 60.0],
+        &[],
+    );
     let e8 = [
         "snr",
         "source_rate",
@@ -751,7 +818,12 @@ fn part4_near_limit_names_each_input() {
         "pixels",
         "sky_pixels",
     ];
-    near_each(exposure_time_ccd_propagate, e8, [10.0, 100.0, 5.0, 0.1, 10.0, 0.3, 25.0, 400.0], &[]);
+    near_each(
+        exposure_time_ccd_propagate,
+        e8,
+        [10.0, 100.0, 5.0, 0.1, 10.0, 0.3, 25.0, 400.0],
+        &[],
+    );
     let l8 = [
         "snr",
         "exposure",
@@ -762,7 +834,12 @@ fn part4_near_limit_names_each_input() {
         "pixels",
         "sky_pixels",
     ];
-    near_each(limiting_source_rate_ccd_propagate, l8, [10.0, 60.0, 5.0, 0.1, 10.0, 0.3, 25.0, 400.0], &[]);
+    near_each(
+        limiting_source_rate_ccd_propagate,
+        l8,
+        [10.0, 60.0, 5.0, 0.1, 10.0, 0.3, 25.0, 400.0],
+        &[],
+    );
 }
 
 #[test]
@@ -771,7 +848,10 @@ fn part4_shell_edge_and_errors() {
     let y = refraction_shell_from_apparent_u(m(1.2, 0.001), m(1.07, 0.01), m(1000.0, 1.0)).unwrap();
     assert_eq!(y.warning.map(|w| w.input), Some("apparent_zenith"));
     // Range errors are the plain errors; a bad standard deviation names the input.
-    assert!(matches!(dawes_limit_u(m(-1.0, 0.1)), Err(UncertainError::Plain(_))));
+    assert!(matches!(
+        dawes_limit_u(m(-1.0, 0.1)),
+        Err(UncertainError::Plain(_))
+    ));
     let zero = m(0.0, 0.0);
     assert!(matches!(
         signal_to_noise_u(zero, zero, zero, zero, m(1.0, 0.0), m(1.0, 0.0)),
@@ -790,9 +870,15 @@ fn part4_shell_edge_and_errors() {
 
 #[test]
 fn part4_monte_carlo_agrees() {
-    let (v, s) = ([100.0, 5.0, 0.1, 10.0, 25.0, 60.0], [1.0, 0.05, 0.001, 0.1, 0.25, 0.6]);
+    let (v, s) = (
+        [100.0, 5.0, 0.1, 10.0, 25.0, 60.0],
+        [1.0, 0.05, 0.001, 0.1, 0.25, 0.6],
+    );
     let f = |x: &[f64]| signal_to_noise(x[0], x[1], x[2], x[3], x[4], x[5]).unwrap();
-    let u = signal_to_noise_propagate(v, s, None).unwrap().output.std_dev;
+    let u = signal_to_noise_propagate(v, s, None)
+        .unwrap()
+        .output
+        .std_dev;
     check("signal_to_noise", u, monte_carlo(f, &v, &s, 0.0));
     // Correlated sky and dark rates (r = 0.9).
     let mut r = [[0.0; 6]; 6];
@@ -803,26 +889,48 @@ fn part4_monte_carlo_agrees() {
     r[2][1] = 0.9;
     let v = [100.0, 5.0, 5.0, 10.0, 25.0, 60.0];
     let s2 = [1.0, 0.1, 0.1, 0.1, 0.25, 0.6];
-    let u = signal_to_noise_propagate(v, s2, Some(&r)).unwrap().output.std_dev;
-    check("signal_to_noise (correlated)", u, monte_carlo(f, &v, &s2, 0.9));
+    let u = signal_to_noise_propagate(v, s2, Some(&r))
+        .unwrap()
+        .output
+        .std_dev;
+    check(
+        "signal_to_noise (correlated)",
+        u,
+        monte_carlo(f, &v, &s2, 0.9),
+    );
 
-    let (v, s) = ([10.0, 100.0, 5.0, 0.1, 10.0, 25.0], [0.1, 1.0, 0.05, 0.001, 0.1, 0.25]);
+    let (v, s) = (
+        [10.0, 100.0, 5.0, 0.1, 10.0, 25.0],
+        [0.1, 1.0, 0.05, 0.001, 0.1, 0.25],
+    );
     let f = |x: &[f64]| exposure_time(x[0], x[1], x[2], x[3], x[4], x[5]).unwrap();
     let u = exposure_time_propagate(v, s, None).unwrap().output.std_dev;
     check("exposure_time", u, monte_carlo(f, &v, &s, 0.0));
 
-    let (v, s) = ([10.0, 60.0, 5.0, 0.1, 10.0, 25.0], [0.1, 0.6, 0.05, 0.001, 0.1, 0.25]);
+    let (v, s) = (
+        [10.0, 60.0, 5.0, 0.1, 10.0, 25.0],
+        [0.1, 0.6, 0.05, 0.001, 0.1, 0.25],
+    );
     let f = |x: &[f64]| limiting_source_rate(x[0], x[1], x[2], x[3], x[4], x[5]).unwrap();
-    let u = limiting_source_rate_propagate(v, s, None).unwrap().output.std_dev;
+    let u = limiting_source_rate_propagate(v, s, None)
+        .unwrap()
+        .output
+        .std_dev;
     check("limiting_source_rate", u, monte_carlo(f, &v, &s, 0.0));
 
     let (v, s) = ([4.8e-6, 700.0, 500.0], [1e-7, 7.0, 5.0]);
     let f = |x: &[f64]| seeing_fwhm_power(x[0], x[1], x[2]).unwrap();
-    let u = seeing_fwhm_power_propagate(v, s, None).unwrap().output.std_dev;
+    let u = seeing_fwhm_power_propagate(v, s, None)
+        .unwrap()
+        .output
+        .std_dev;
     check("seeing_fwhm_power", u, monte_carlo(f, &v, &s, 0.0));
 
     let (v, s) = ([0.5, 1.5, 800.0], [0.01, 0.001, 8.0]);
     let f = |x: &[f64]| refraction_shell_from_true(x[0], x[1], x[2]).unwrap();
-    let u = refraction_shell_from_true_propagate(v, s, None).unwrap().output.std_dev;
+    let u = refraction_shell_from_true_propagate(v, s, None)
+        .unwrap()
+        .output
+        .std_dev;
     check("refraction_shell_from_true", u, monte_carlo(f, &v, &s, 0.0));
 }
