@@ -78,9 +78,7 @@ fn check_sky<T: Float>(hour_angle: T, declination: T, latitude: T) -> Result<(),
     check_latitude_like("latitude", latitude)
 }
 
-/// Tells you how far an object is from straight overhead. Use it before you find the airmass.
-/// Give the hour angle, the declination and the latitude, all in radians. The result is the
-/// zenith distance in radians.
+/// The zenith distance of an object at `hour_angle` and `declination`, from `latitude`.
 ///
 /// Radians. The hour angle is positive to the west. With `hav(x) = sin^2(x / 2)`,
 ///
@@ -109,14 +107,6 @@ fn check_sky<T: Float>(hour_angle: T, declination: T, latitude: T) -> Result<(),
 /// [`Error::InvalidInput`] `"hour_angle"`, `"declination"` or `"latitude"` when an input is
 /// outside its range; [`Error::NoValue`] when the result is not finite.
 ///
-/// # How it fits
-///
-/// Pass the result to [`airmass_plane_parallel`](crate::airmass_plane_parallel),
-/// [`airmass_spherical`](crate::airmass_spherical) or
-/// [`airmass_exponential`](crate::airmass_exponential). To go the other way, from a wanted
-/// zenith distance to a time, use [`hour_angle_at_zenith_distance`]. Background: [Spherical law
-/// of cosines](https://en.wikipedia.org/wiki/Spherical_law_of_cosines).
-///
 /// # Examples
 ///
 /// ```
@@ -138,9 +128,7 @@ pub fn zenith_distance<T: Float>(hour_angle: T, declination: T, latitude: T) -> 
     value(T::TWO * hav_z.min(T::ONE).sqrt().asin())
 }
 
-/// Tells you how the up direction of the sky tilts at an object. Use it to know how a picture
-/// turns, or in which direction the air splits colours. Give the hour angle, the declination
-/// and the latitude, all in radians.
+/// The parallactic angle of an object at `hour_angle` and `declination`, from `latitude`.
 ///
 /// Radians, in `(-pi, pi]`: the angle at the object from the direction of the north celestial
 /// pole to the direction of the zenith, positive when the object is west of the meridian.
@@ -172,12 +160,6 @@ pub fn zenith_distance<T: Float>(hour_angle: T, declination: T, latitude: T) -> 
 /// outside its range; [`Error::NoValue`] when both `atan2` arguments are 0 (the object is at
 /// the zenith or at a pole, so the angle has no direction) or the result is not finite.
 ///
-/// # How it fits
-///
-/// Use it with [`differential_refraction`](crate::differential_refraction): the air splits
-/// colours along the line to the zenith. Find how high the object is with [`zenith_distance`].
-/// Background: [Parallactic angle](https://en.wikipedia.org/wiki/Parallactic_angle).
-///
 /// # Examples
 ///
 /// ```
@@ -205,9 +187,7 @@ pub fn parallactic_angle<T: Float>(hour_angle: T, declination: T, latitude: T) -
     value(y.atan2(x))
 }
 
-/// Tells you when an object reaches a zenith distance that you choose. Use it to find the time
-/// window in which an object is high enough. Give the zenith distance, the declination and the
-/// latitude in radians. The result is the hour angle in radians, from 0 to pi.
+/// The hour angle in `[0, pi]` at which an object reaches the zenith distance `zenith`.
 ///
 /// Radians. The object is at that zenith distance at `+h` and at `-h`. With `d` the latitude
 /// minus the declination,
@@ -238,13 +218,6 @@ pub fn parallactic_angle<T: Float>(hour_angle: T, declination: T, latitude: T) -
 /// its range; [`Error::NoValue`] when the haversine of the hour angle is below 0 or above 1
 /// (the object never reaches this zenith distance, or is always beyond it) or the result is not
 /// finite.
-///
-/// # How it fits
-///
-/// Find the zenith distance for a chosen airmass limit first. For the flat-sheet model of
-/// [`airmass_plane_parallel`](crate::airmass_plane_parallel) it is `acos(1 / airmass)`. Check
-/// the result with [`zenith_distance`]. Background: [Hour
-/// angle](https://en.wikipedia.org/wiki/Hour_angle).
 ///
 /// # Examples
 ///

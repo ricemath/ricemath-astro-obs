@@ -48,9 +48,8 @@ struct Ray<T: Float> {
     sin_factor: T,
 }
 
-/// Tells you how much air a star's light crosses when the air gets thinner with height, as real
-/// air does. Use it for the best airmass near the horizon. `zenith` is in radians.
-/// `radius_ratio` is the planet radius divided by the scale height.
+/// The airmass of an exponential (isothermal) spherical atmosphere at the zenith distance
+/// `zenith` (radians), for the ratio `radius_ratio` of the planet radius to the scale height.
 ///
 /// Lengths are in scale heights. With `r = radius_ratio` and `c = cos(zenith)` the density
 /// falls as `exp(-h)` and
@@ -81,14 +80,6 @@ struct Ray<T: Float> {
 ///
 /// [`Error::InvalidInput`] `"zenith"` or `"radius_ratio"` when an input is outside its range;
 /// [`Error::NoValue`] when the result is not finite.
-///
-/// # How it fits
-///
-/// This is the most realistic of the three airmass functions. Compare it with
-/// [`airmass_spherical`](crate::airmass_spherical) and
-/// [`airmass_plane_parallel`](crate::airmass_plane_parallel). Pass the result to
-/// [`observed_magnitude`](crate::observed_magnitude) or [`transmission`](crate::transmission).
-/// Background: [Chapman function](https://en.wikipedia.org/wiki/Chapman_function).
 ///
 /// # Examples
 ///

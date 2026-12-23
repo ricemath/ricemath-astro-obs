@@ -43,8 +43,7 @@
 use crate::error::{Error, check_finite, check_positive, invalid, value};
 use crate::float::Float;
 
-/// Tells you the difference in magnitude between two sources, when you know how many times one
-/// is brighter than the other. The result is `-2.5 log10(ratio)` in magnitudes.
+/// The magnitude difference `-2.5 log10(ratio)` for a flux ratio.
 ///
 /// `ratio` must be finite and greater than zero.
 ///
@@ -61,12 +60,6 @@ use crate::float::Float;
 ///
 /// Returns [`Error::InvalidInput`] for an invalid `ratio`, or [`Error::NoValue`]
 /// if the result is not finite.
-///
-/// # How it fits
-///
-/// The reverse step is [`flux_ratio_from_magnitude`]. To add two sources, use
-/// [`magnitude_sum`]. Background: [Magnitude
-/// (astronomy)](https://en.wikipedia.org/wiki/Magnitude_(astronomy)).
 ///
 /// # Examples
 ///
@@ -85,8 +78,7 @@ pub fn magnitude_from_flux_ratio<T: Float>(ratio: T) -> Result<T, Error> {
     value(-(T::from(5) * T::HALF * ratio.log10()))
 }
 
-/// Tells you how many times brighter one source is than another, when you know the difference
-/// in their magnitudes. It is the reverse of [`magnitude_from_flux_ratio`].
+/// The flux ratio `10^(-0.4 magnitude_difference)`.
 ///
 /// `magnitude_difference` must be finite. Underflow may give zero.
 ///
@@ -103,12 +95,6 @@ pub fn magnitude_from_flux_ratio<T: Float>(ratio: T) -> Result<T, Error> {
 ///
 /// Returns [`Error::InvalidInput`] for a nonfinite `magnitude_difference`, or
 /// [`Error::NoValue`] if the result overflows.
-///
-/// # How it fits
-///
-/// Use [`magnitude_from_flux_ratio`] to go the other way. Use the ratio with [`count_rate`]
-/// when you compare counts. Background: [Magnitude
-/// (astronomy)](https://en.wikipedia.org/wiki/Magnitude_(astronomy)).
 ///
 /// # Examples
 ///
@@ -128,8 +114,7 @@ pub fn flux_ratio_from_magnitude<T: Float>(magnitude_difference: T) -> Result<T,
     value((-(c * magnitude_difference)).exp())
 }
 
-/// Tells you the magnitude of two sources that you cannot see apart, for example a close pair
-/// of stars. The two magnitudes must be in the same system.
+/// The combined magnitude `min(m1, m2) - 2.5 log10(1 + 10^(-0.4 |m1 - m2|))`.
 ///
 /// Both magnitudes must be finite. The method in the module doc avoids a flux-sum overflow.
 ///
@@ -146,12 +131,6 @@ pub fn flux_ratio_from_magnitude<T: Float>(magnitude_difference: T) -> Result<T,
 ///
 /// Returns [`Error::InvalidInput`] for a nonfinite `magnitude_1` or `magnitude_2`,
 /// checked in that order, or [`Error::NoValue`] if the result is not finite.
-///
-/// # How it fits
-///
-/// To compare two sources, use [`magnitude_from_flux_ratio`]. To go from a magnitude to a flux
-/// ratio, use [`flux_ratio_from_magnitude`]. Both magnitudes must be in the same system.
-/// Background: [Magnitude (astronomy)](https://en.wikipedia.org/wiki/Magnitude_(astronomy)).
 ///
 /// # Examples
 ///
@@ -175,8 +154,7 @@ pub fn magnitude_sum<T: Float>(magnitude_1: T, magnitude_2: T) -> Result<T, Erro
     value(lo - g * T::LOG10_E * (-(c * d)).exp().ln_1p())
 }
 
-/// Tells you the difference between the apparent and the true brightness of a star, when you
-/// know its distance. It ignores dust. The result is `5 log10(distance_pc) - 5` in magnitudes.
+/// The distance modulus `5 log10(distance_pc) - 5` for a distance in parsecs.
 ///
 /// `distance_pc` must be finite and greater than zero.
 ///
@@ -193,13 +171,6 @@ pub fn magnitude_sum<T: Float>(magnitude_1: T, magnitude_2: T) -> Result<T, Erro
 ///
 /// Returns [`Error::InvalidInput`] for an invalid `distance_pc`, or
 /// [`Error::NoValue`] if the result is not finite.
-///
-/// # How it fits
-///
-/// The reverse step is [`distance_from_modulus`]. Use it with [`absolute_magnitude`]. To
-/// correct for dust or air, use
-/// [`extra_atmospheric_magnitude`](crate::extra_atmospheric_magnitude). Background: [Distance
-/// modulus](https://en.wikipedia.org/wiki/Distance_modulus).
 ///
 /// # Examples
 ///
@@ -218,8 +189,7 @@ pub fn distance_modulus<T: Float>(distance_pc: T) -> Result<T, Error> {
     value(T::from(5) * distance_pc.log10() - T::from(5))
 }
 
-/// Tells you how far away a star is, when you know its distance modulus. It is the reverse of
-/// [`distance_modulus`]. The result is in parsec.
+/// The distance in parsecs `10 exp((0.2 ln 10) modulus)`.
 ///
 /// `modulus` must be finite. Underflow may give zero.
 ///
@@ -236,12 +206,6 @@ pub fn distance_modulus<T: Float>(distance_pc: T) -> Result<T, Error> {
 ///
 /// Returns [`Error::InvalidInput`] for a nonfinite `modulus`, or
 /// [`Error::NoValue`] if the result overflows.
-///
-/// # How it fits
-///
-/// Use [`distance_modulus`] to go the other way. Find the modulus as the apparent magnitude
-/// minus the absolute magnitude. Compare with [`absolute_magnitude`]. Background: [Distance
-/// modulus](https://en.wikipedia.org/wiki/Distance_modulus).
 ///
 /// # Examples
 ///
@@ -261,8 +225,7 @@ pub fn distance_from_modulus<T: Float>(modulus: T) -> Result<T, Error> {
     value(T::from(10) * (c * T::HALF * modulus).exp())
 }
 
-/// Tells you how bright a star would look from 10 parsec away. Use it to compare stars at one
-/// fair distance. The result is `magnitude - (5 log10(distance_pc) - 5)`.
+/// The absolute magnitude `magnitude - (5 log10(distance_pc) - 5)`.
 ///
 /// `magnitude` must be finite; `distance_pc` must be finite and greater than zero.
 /// The distance is in parsecs.
@@ -280,14 +243,6 @@ pub fn distance_from_modulus<T: Float>(modulus: T) -> Result<T, Error> {
 ///
 /// Returns [`Error::InvalidInput`] for an invalid argument, checked in signature
 /// order, or [`Error::NoValue`] if the result is not finite.
-///
-/// # How it fits
-///
-/// Correct a ground measurement first with
-/// [`extra_atmospheric_magnitude`](crate::extra_atmospheric_magnitude). The step uses
-/// [`distance_modulus`]. To go the other way, from an absolute magnitude to what you see, use
-/// `apparent_magnitude` in the module `ricemath_astro_obs::magnitude`. Background: [Absolute
-/// magnitude](https://en.wikipedia.org/wiki/Absolute_magnitude).
 ///
 /// # Examples
 ///
@@ -307,9 +262,7 @@ pub fn absolute_magnitude<T: Float>(magnitude: T, distance_pc: T) -> Result<T, E
     value(magnitude - (T::from(5) * distance_pc.log10() - T::from(5)))
 }
 
-/// Tells you the magnitude in one pixel of a picture, when you know the brightness of the sky
-/// or of a nebula for each square arcsecond. The result is `surface_brightness - 2.5
-/// log10(pixel_area)`.
+/// The pixel magnitude `surface_brightness - 2.5 log10(pixel_area)`.
 ///
 /// `surface_brightness` must be finite; `pixel_area` must be finite and greater
 /// than zero. Use the same solid-angle unit for the brightness and area.
@@ -327,13 +280,6 @@ pub fn absolute_magnitude<T: Float>(magnitude: T, distance_pc: T) -> Result<T, E
 ///
 /// Returns [`Error::InvalidInput`] for an invalid argument, checked in signature
 /// order, or [`Error::NoValue`] if the result is not finite.
-///
-/// # How it fits
-///
-/// Use the result as the magnitude of the sky in one pixel. Pass it to [`count_rate`] to find
-/// the sky count in one pixel. For the pixel area, take the pixel angle from
-/// [`angular_size`](crate::angular_size) and square it in arcseconds. Background: [Surface
-/// brightness](https://en.wikipedia.org/wiki/Surface_brightness).
 ///
 /// # Examples
 ///
@@ -353,9 +299,7 @@ pub fn magnitude_per_pixel<T: Float>(surface_brightness: T, pixel_area: T) -> Re
     value(surface_brightness - T::from(5) * T::HALF * pixel_area.log10())
 }
 
-/// Tells you how many counts each time unit your camera records from a source, when you know
-/// its magnitude and the zero point of your camera. The result is `10^(-0.4 (magnitude -
-/// zero_point))`.
+/// The count rate `10^(-0.4 (magnitude - zero_point))`.
 ///
 /// Both arguments must be finite. `zero_point` is the magnitude giving one count
 /// per time unit. Underflow may give zero.
@@ -373,13 +317,6 @@ pub fn magnitude_per_pixel<T: Float>(surface_brightness: T, pixel_area: T) -> Re
 ///
 /// Returns [`Error::InvalidInput`] for a nonfinite argument, checked in signature
 /// order, or [`Error::NoValue`] if the result overflows.
-///
-/// # How it fits
-///
-/// Pass the count rate as `source_rate` to [`signal_to_noise`](crate::signal_to_noise) or
-/// [`exposure_time`](crate::exposure_time). Get a sky magnitude for one pixel from
-/// [`magnitude_per_pixel`]. Background: [Zero point
-/// (photometry)](https://en.wikipedia.org/wiki/Zero_point_(photometry)).
 ///
 /// # Examples
 ///

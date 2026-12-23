@@ -23,9 +23,7 @@
 use crate::error::{Error, check_closed, check_half_open, check_radius_ratio, value};
 use crate::float::Float;
 
-/// Tells you how much air a star's light crosses when you treat the air as a flat sheet. Use it
-/// for stars away from the horizon. The result is the airmass `sec z` for the zenith distance
-/// `zenith` (radians).
+/// The airmass `sec z` of a plane-parallel atmosphere at the zenith distance `zenith` (radians).
 ///
 /// `zenith` is finite, at least 0 and less than `T::FRAC_PI_2`. Method in the module doc.
 ///
@@ -43,14 +41,6 @@ use crate::float::Float;
 ///
 /// [`Error::InvalidInput`] `"zenith"` when `zenith` is outside its range; [`Error::NoValue`]
 /// when the result is above the largest value of the type.
-///
-/// # How it fits
-///
-/// Near the horizon, use [`airmass_spherical`] or
-/// [`airmass_exponential`](crate::airmass_exponential) instead. Get the zenith distance from
-/// [`zenith_distance`](crate::zenith_distance). Pass the airmass to
-/// [`observed_magnitude`](crate::observed_magnitude) or [`transmission`](crate::transmission).
-/// Background: [Air mass (astronomy)](https://en.wikipedia.org/wiki/Air_mass_(astronomy)).
 ///
 /// # Examples
 ///
@@ -77,9 +67,9 @@ pub fn airmass_plane_parallel<T: Float>(zenith: T) -> Result<T, Error> {
     value(T::ONE / zenith.cos())
 }
 
-/// Tells you how much air a star's light crosses when the air is a round shell of equal density
-/// around the planet. Use it when the star is close to the horizon. `zenith` is in radians.
-/// `radius_ratio` is the planet radius divided by the height of the shell.
+/// The airmass of a homogeneous spherical atmosphere at the zenith distance `zenith`
+/// (radians), for the ratio `radius_ratio` of the planet radius to the height of the
+/// atmosphere.
 ///
 /// `zenith` is finite and in `[0, T::FRAC_PI_2]`; `radius_ratio` is finite, greater than 0 and at
 /// most `T::MAX / 4`. Method in the module doc.
@@ -100,13 +90,6 @@ pub fn airmass_plane_parallel<T: Float>(zenith: T) -> Result<T, Error> {
 ///
 /// [`Error::InvalidInput`] `"zenith"` or `"radius_ratio"` when an input is outside its range;
 /// [`Error::NoValue`] when the result is not finite.
-///
-/// # How it fits
-///
-/// For air that thins with height, use [`airmass_exponential`](crate::airmass_exponential). For
-/// a flat sheet, use [`airmass_plane_parallel`]. Pass the result to
-/// [`observed_magnitude`](crate::observed_magnitude) or [`transmission`](crate::transmission).
-/// Background: [Air mass (astronomy)](https://en.wikipedia.org/wiki/Air_mass_(astronomy)).
 ///
 /// # Examples
 ///

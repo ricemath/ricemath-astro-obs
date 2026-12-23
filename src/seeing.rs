@@ -22,9 +22,7 @@
 use crate::error::{Error, check_positive, value};
 use crate::float::Float;
 
-/// Tells you the smallest pair of stars a telescope can just split, from the size of its
-/// opening. It uses the empirical rule `116 / aperture` arcseconds (aperture in millimetres).
-/// The result is in radians.
+/// Returns the Dawes limit `116 / aperture` arcseconds, converted to radians.
 ///
 /// The aperture (diameter) must be finite and greater than zero, in millimetres.
 ///
@@ -41,12 +39,6 @@ use crate::float::Float;
 /// # Errors
 ///
 /// Returns [`Error::InvalidInput`] if `aperture` is not finite or not above zero.
-///
-/// # How it fits
-///
-/// Compare it with [`diffraction_limit`](crate::diffraction_limit), which comes from wave
-/// theory, and with [`seeing_fwhm_fried`], which gives the blur of the air. Background: [Dawes'
-/// limit](https://en.wikipedia.org/wiki/Dawes'_limit).
 ///
 /// # Examples
 ///
@@ -66,8 +58,7 @@ pub fn dawes_limit<T: Float>(aperture: T) -> Result<T, Error> {
     value(arcsec * T::PI / (T::from(180_u16) * T::from(3600_u16)))
 }
 
-/// Tells you how wide a star looks in a long exposure through turbulent air, from the coherence
-/// length r0 of the air (Fried's form). The result is `0.98 wavelength / r0` in radians.
+/// Returns the long-exposure seeing FWHM `0.98 wavelength / r0` in radians.
 ///
 /// The wavelength and the Fried parameter `r0` must be finite and greater than zero, in the
 /// same unit.
@@ -88,12 +79,6 @@ pub fn dawes_limit<T: Float>(aperture: T) -> Result<T, Error> {
 ///
 /// Returns [`Error::InvalidInput`] if `wavelength` or `r0` is not finite or not above zero.
 ///
-/// # How it fits
-///
-/// Compare the result with [`diffraction_limit`](crate::diffraction_limit). To move a measured
-/// width to another wavelength, use [`seeing_fwhm_power`]. Background: [Astronomical
-/// seeing](https://en.wikipedia.org/wiki/Astronomical_seeing).
-///
 /// # Examples
 ///
 /// ```
@@ -112,8 +97,8 @@ pub fn seeing_fwhm_fried<T: Float>(wavelength: T, r0: T) -> Result<T, Error> {
     value(T::from(49_u16) / T::from(50_u16) * (wavelength / r0))
 }
 
-/// Tells you how a measured star width at one wavelength changes at another wavelength. The
-/// width scales as the wavelength to the power minus one fifth. The result is in radians.
+/// Returns the seeing FWHM at `wavelength`, scaled from `fwhm_ref` at `reference_wavelength`,
+/// as `fwhm_ref (wavelength / reference_wavelength)^(-1/5)`.
 ///
 /// All three inputs must be finite and greater than zero; `wavelength` and
 /// `reference_wavelength` are in one unit.
@@ -135,12 +120,6 @@ pub fn seeing_fwhm_fried<T: Float>(wavelength: T, r0: T) -> Result<T, Error> {
 ///
 /// Returns [`Error::InvalidInput`] if an input is not finite or not above zero, or
 /// [`Error::NoValue`] if the result is not finite.
-///
-/// # How it fits
-///
-/// Use [`seeing_fwhm_fried`] when you know r0 instead of a width. Compare the result with
-/// [`diffraction_limit`](crate::diffraction_limit). Background: [Astronomical
-/// seeing](https://en.wikipedia.org/wiki/Astronomical_seeing).
 ///
 /// # Examples
 ///
