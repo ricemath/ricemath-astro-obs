@@ -347,6 +347,34 @@ contains
         call diffraction_limit(real(a(1), c_float), real(a(2), c_float), r32, status, detail)
         res(1) = real(r32, c_double)
       end if
+    case ("dawes_limit")
+      if (n /= 1) return
+      if (lane == 64) then
+        call dawes_limit(a(1), r64, status, detail)
+        res(1) = r64
+      else
+        call dawes_limit(real(a(1), c_float), r32, status, detail)
+        res(1) = real(r32, c_double)
+      end if
+    case ("seeing_fwhm_fried")
+      if (n /= 2) return
+      if (lane == 64) then
+        call seeing_fwhm_fried(a(1), a(2), r64, status, detail)
+        res(1) = r64
+      else
+        call seeing_fwhm_fried(real(a(1), c_float), real(a(2), c_float), r32, status, detail)
+        res(1) = real(r32, c_double)
+      end if
+    case ("seeing_fwhm_power")
+      if (n /= 3) return
+      if (lane == 64) then
+        call seeing_fwhm_power(a(1), a(2), a(3), r64, status, detail)
+        res(1) = r64
+      else
+        call seeing_fwhm_power(real(a(1), c_float), real(a(2), c_float), real(a(3), c_float), &
+          r32, status, detail)
+        res(1) = real(r32, c_double)
+      end if
     case ("signal_to_noise")
       if (n /= 6) return
       if (lane == 64) then
@@ -518,6 +546,57 @@ contains
         call limiting_source_rate_ccd(real(a(1), c_float), real(a(2), c_float), &
           real(a(3), c_float), real(a(4), c_float), real(a(5), c_float), real(a(6), c_float), &
           real(a(7), c_float), real(a(8), c_float), r32, status, detail)
+        res(1) = real(r32, c_double)
+      end if
+    case ("ozone_optical_depth_from_table")
+      if (n < 4 .or. mod(n - 2, 2) /= 0) return
+      if (lane == 64) then
+        call ozone_optical_depth_from_table(a(1:(n-2)/2), a((n-2)/2+1:n-2), a(n-1), a(n), r64, &
+          status, detail)
+        res(1) = r64
+      else
+        call ozone_optical_depth_from_table(real(a(1:(n-2)/2), c_float), &
+          real(a((n-2)/2+1:n-2), c_float), real(a(n-1), c_float), real(a(n), c_float), r32, &
+          status, detail)
+        res(1) = real(r32, c_double)
+      end if
+    case ("ozone_cross_section_interpolated")
+      if (n < 3 .or. mod(n - 1, 2) /= 0) return
+      if (lane == 64) then
+        call ozone_cross_section_interpolated(a(1:(n-1)/2), a((n-1)/2+1:n-1), a(n), r64, status, &
+          detail)
+        res(1) = r64
+      else
+        call ozone_cross_section_interpolated(real(a(1:(n-1)/2), c_float), &
+          real(a((n-1)/2+1:n-1), c_float), real(a(n), c_float), r32, status, detail)
+        res(1) = real(r32, c_double)
+      end if
+    case ("ozone_column_from_dobson")
+      if (n /= 1) return
+      if (lane == 64) then
+        call ozone_column_from_dobson(a(1), r64, status, detail)
+        res(1) = r64
+      else
+        call ozone_column_from_dobson(real(a(1), c_float), r32, status, detail)
+        res(1) = real(r32, c_double)
+      end if
+    case ("ozone_optical_depth")
+      if (n /= 2) return
+      if (lane == 64) then
+        call ozone_optical_depth(a(1), a(2), r64, status, detail)
+        res(1) = r64
+      else
+        call ozone_optical_depth(real(a(1), c_float), real(a(2), c_float), r32, status, detail)
+        res(1) = real(r32, c_double)
+      end if
+    case ("ozone_extinction_magnitude")
+      if (n /= 2) return
+      if (lane == 64) then
+        call ozone_extinction_magnitude(a(1), a(2), r64, status, detail)
+        res(1) = r64
+      else
+        call ozone_extinction_magnitude(real(a(1), c_float), real(a(2), c_float), r32, status, &
+          detail)
         res(1) = real(r32, c_double)
       end if
     case ("magnitude_total")

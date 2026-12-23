@@ -72,3 +72,6 @@ The C user page still needs the five ozone sections. R has generated wrappers bu
 still needs ozone reference replay and checked examples on its user page. The Perl,
 Fortran, COBOL, Go and Ada ports listed above need their wrappers or native ports,
 reference tests, invalid-input checks and user-page sections.
+
+Languages: the five ozone functions are now also in Fortran and COBOL (generated from the C header;
+tests `fortran/test/ozone_replay.f90` and `cobol/tests/ozone_template.cob`).

@@ -19,9 +19,9 @@
        01 WS-N BINARY-LONG.
        01 WS-I BINARY-LONG.
        01 WS-ARGS.
-          05 WS-A @USAGE@ OCCURS 8.
+          05 WS-A @USAGE@ OCCURS 64.
        01 WS-BITS REDEFINES WS-ARGS.
-          05 WS-B @BITTYPE@ OCCURS 8.
+          05 WS-B @BITTYPE@ OCCURS 64.
        01 WS-OUTS.
           05 WS-OUT @USAGE@ OCCURS 2.
        01 WS-RC BINARY-LONG.
