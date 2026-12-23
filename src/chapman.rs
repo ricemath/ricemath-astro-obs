@@ -235,6 +235,10 @@ use crate::uncertain::{Limit, Measured, Propagated, Uncertain, UncertainError, n
 /// assert_eq!(p.gradient.len(), 2);
 /// ```
 ///
+/// # How it fits
+///
+/// This form of [`airmass_exponential`] carries a standard deviation with each number.
+///
 /// # See also
 ///
 /// [`airmass_exponential`], the plain call; [`Measured`] and [`Uncertain`].
@@ -284,6 +288,10 @@ pub fn airmass_exponential_propagate(
 /// assert!(y.std_dev > 0.0);
 /// ```
 ///
+/// # How it fits
+///
+/// This form of [`airmass_exponential`] carries a standard deviation with each number.
+///
 /// # See also
 ///
 /// [`airmass_exponential`], the plain call; [`Measured`] and [`Uncertain`].
@@ -322,6 +330,10 @@ pub fn airmass_exponential_u(
 /// let y = airmass_exponential_u_f32(Measured::new(0.5_f32, 0.01).unwrap(), Measured::new(758.0_f32, 0.01).unwrap()).unwrap();
 /// assert!(y.std_dev > 0.0);
 /// ```
+///
+/// # How it fits
+///
+/// This form of [`airmass_exponential`] carries a standard deviation with each number.
 ///
 /// # See also
 ///

@@ -174,6 +174,10 @@ use crate::uncertain::{Limit, Measured, Propagated, Uncertain, UncertainError, n
 /// assert_eq!(p.gradient.len(), 1);
 /// ```
 ///
+/// # How it fits
+///
+/// This form of [`airmass_plane_parallel`] carries a standard deviation with each number.
+///
 /// # See also
 ///
 /// [`airmass_plane_parallel`], the plain call; [`Measured`] and [`Uncertain`].
@@ -219,6 +223,10 @@ pub fn airmass_plane_parallel_propagate(
 /// assert!(y.std_dev > 0.0);
 /// ```
 ///
+/// # How it fits
+///
+/// This form of [`airmass_plane_parallel`] carries a standard deviation with each number.
+///
 /// # See also
 ///
 /// [`airmass_plane_parallel`], the plain call; [`Measured`] and [`Uncertain`].
@@ -249,6 +257,10 @@ pub fn airmass_plane_parallel_u(zenith: Measured<f64>) -> Result<Uncertain<f64>,
 /// let y = airmass_plane_parallel_u_f32(Measured::new(0.5_f32, 0.01).unwrap()).unwrap();
 /// assert!(y.std_dev > 0.0);
 /// ```
+///
+/// # How it fits
+///
+/// This form of [`airmass_plane_parallel`] carries a standard deviation with each number.
 ///
 /// # See also
 ///
@@ -289,6 +301,10 @@ pub fn airmass_plane_parallel_u_f32(
 /// assert!(p.output.std_dev > 0.0);
 /// assert_eq!(p.gradient.len(), 2);
 /// ```
+///
+/// # How it fits
+///
+/// This form of [`airmass_spherical`] carries a standard deviation with each number.
 ///
 /// # See also
 ///
@@ -349,6 +365,10 @@ pub fn airmass_spherical_propagate(
 /// assert!(y.std_dev > 0.0);
 /// ```
 ///
+/// # How it fits
+///
+/// This form of [`airmass_spherical`] carries a standard deviation with each number.
+///
 /// # See also
 ///
 /// [`airmass_spherical`], the plain call; [`Measured`] and [`Uncertain`].
@@ -387,6 +407,10 @@ pub fn airmass_spherical_u(
 /// let y = airmass_spherical_u_f32(Measured::new(0.5_f32, 0.01).unwrap(), Measured::new(758.0_f32, 0.01).unwrap()).unwrap();
 /// assert!(y.std_dev > 0.0);
 /// ```
+///
+/// # How it fits
+///
+/// This form of [`airmass_spherical`] carries a standard deviation with each number.
 ///
 /// # See also
 ///

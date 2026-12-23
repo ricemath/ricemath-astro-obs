@@ -569,6 +569,10 @@ use crate::uncertain::{Limit, Measured, Propagated, Uncertain, UncertainError, n
 /// assert_eq!(p.gradient.len(), 3);
 /// ```
 ///
+/// # How it fits
+///
+/// This form of [`observed_magnitude`] carries a standard deviation with each number.
+///
 /// # See also
 ///
 /// [`observed_magnitude`], the plain call; [`Measured`] and [`Uncertain`].
@@ -623,6 +627,10 @@ pub fn observed_magnitude_propagate(
 /// assert!(y.std_dev > 0.0);
 /// ```
 ///
+/// # How it fits
+///
+/// This form of [`observed_magnitude`] carries a standard deviation with each number.
+///
 /// # See also
 ///
 /// [`observed_magnitude`], the plain call; [`Measured`] and [`Uncertain`].
@@ -666,6 +674,10 @@ pub fn observed_magnitude_u(
 /// let y = observed_magnitude_u_f32(Measured::new(10.0_f32, 0.01).unwrap(), Measured::new(0.2_f32, 0.01).unwrap(), Measured::new(1.5_f32, 0.01).unwrap()).unwrap();
 /// assert!(y.std_dev > 0.0);
 /// ```
+///
+/// # How it fits
+///
+/// This form of [`observed_magnitude`] carries a standard deviation with each number.
 ///
 /// # See also
 ///
@@ -716,6 +728,10 @@ pub fn observed_magnitude_u_f32(
 /// assert!(p.output.std_dev > 0.0);
 /// assert_eq!(p.gradient.len(), 3);
 /// ```
+///
+/// # How it fits
+///
+/// This form of [`extra_atmospheric_magnitude`] carries a standard deviation with each number.
 ///
 /// # See also
 ///
@@ -771,6 +787,10 @@ pub fn extra_atmospheric_magnitude_propagate(
 /// assert!(y.std_dev > 0.0);
 /// ```
 ///
+/// # How it fits
+///
+/// This form of [`extra_atmospheric_magnitude`] carries a standard deviation with each number.
+///
 /// # See also
 ///
 /// [`extra_atmospheric_magnitude`], the plain call; [`Measured`] and [`Uncertain`].
@@ -814,6 +834,10 @@ pub fn extra_atmospheric_magnitude_u(
 /// let y = extra_atmospheric_magnitude_u_f32(Measured::new(10.0_f32, 0.01).unwrap(), Measured::new(0.2_f32, 0.01).unwrap(), Measured::new(1.5_f32, 0.01).unwrap()).unwrap();
 /// assert!(y.std_dev > 0.0);
 /// ```
+///
+/// # How it fits
+///
+/// This form of [`extra_atmospheric_magnitude`] carries a standard deviation with each number.
 ///
 /// # See also
 ///
@@ -865,6 +889,10 @@ pub fn extra_atmospheric_magnitude_u_f32(
 /// assert_eq!(p.gradient.len(), 2);
 /// ```
 ///
+/// # How it fits
+///
+/// This form of [`transmission`] carries a standard deviation with each number.
+///
 /// # See also
 ///
 /// [`transmission`], the plain call; [`Measured`] and [`Uncertain`].
@@ -914,6 +942,10 @@ pub fn transmission_propagate(
 /// assert!(y.std_dev > 0.0);
 /// ```
 ///
+/// # How it fits
+///
+/// This form of [`transmission`] carries a standard deviation with each number.
+///
 /// # See also
 ///
 /// [`transmission`], the plain call; [`Measured`] and [`Uncertain`].
@@ -952,6 +984,10 @@ pub fn transmission_u(
 /// let y = transmission_u_f32(Measured::new(0.2_f32, 0.01).unwrap(), Measured::new(1.5_f32, 0.01).unwrap()).unwrap();
 /// assert!(y.std_dev > 0.0);
 /// ```
+///
+/// # How it fits
+///
+/// This form of [`transmission`] carries a standard deviation with each number.
 ///
 /// # See also
 ///
@@ -997,6 +1033,10 @@ pub fn transmission_u_f32(
 /// assert_eq!(p.gradient.len(), 1);
 /// ```
 ///
+/// # How it fits
+///
+/// This form of [`extinction_from_optical_depth`] carries a standard deviation with each number.
+///
 /// # See also
 ///
 /// [`extinction_from_optical_depth`], the plain call; [`Measured`] and [`Uncertain`].
@@ -1039,6 +1079,10 @@ pub fn extinction_from_optical_depth_propagate(
 /// assert!(y.std_dev > 0.0);
 /// ```
 ///
+/// # How it fits
+///
+/// This form of [`extinction_from_optical_depth`] carries a standard deviation with each number.
+///
 /// # See also
 ///
 /// [`extinction_from_optical_depth`], the plain call; [`Measured`] and [`Uncertain`].
@@ -1076,6 +1120,10 @@ pub fn extinction_from_optical_depth_u(
 /// let y = extinction_from_optical_depth_u_f32(Measured::new(0.2_f32, 0.01).unwrap()).unwrap();
 /// assert!(y.std_dev > 0.0);
 /// ```
+///
+/// # How it fits
+///
+/// This form of [`extinction_from_optical_depth`] carries a standard deviation with each number.
 ///
 /// # See also
 ///
@@ -1116,6 +1164,10 @@ pub fn extinction_from_optical_depth_u_f32(
 /// assert!(p.output.std_dev > 0.0);
 /// assert_eq!(p.gradient.len(), 1);
 /// ```
+///
+/// # How it fits
+///
+/// This form of [`optical_depth_from_extinction`] carries a standard deviation with each number.
 ///
 /// # See also
 ///
@@ -1159,6 +1211,10 @@ pub fn optical_depth_from_extinction_propagate(
 /// assert!(y.std_dev > 0.0);
 /// ```
 ///
+/// # How it fits
+///
+/// This form of [`optical_depth_from_extinction`] carries a standard deviation with each number.
+///
 /// # See also
 ///
 /// [`optical_depth_from_extinction`], the plain call; [`Measured`] and [`Uncertain`].
@@ -1192,6 +1248,10 @@ pub fn optical_depth_from_extinction_u(
 /// let y = optical_depth_from_extinction_u_f32(Measured::new(0.2_f32, 0.01).unwrap()).unwrap();
 /// assert!(y.std_dev > 0.0);
 /// ```
+///
+/// # How it fits
+///
+/// This form of [`optical_depth_from_extinction`] carries a standard deviation with each number.
 ///
 /// # See also
 ///
@@ -1232,6 +1292,10 @@ pub fn optical_depth_from_extinction_u_f32(
 /// assert!(p.output.std_dev > 0.0);
 /// assert_eq!(p.gradient.len(), 4);
 /// ```
+///
+/// # How it fits
+///
+/// This form of [`optical_depth_power_law`] carries a standard deviation with each number.
 ///
 /// # See also
 ///
@@ -1296,6 +1360,10 @@ pub fn optical_depth_power_law_propagate(
 /// assert!(y.std_dev > 0.0);
 /// ```
 ///
+/// # How it fits
+///
+/// This form of [`optical_depth_power_law`] carries a standard deviation with each number.
+///
 /// # See also
 ///
 /// [`optical_depth_power_law`], the plain call; [`Measured`] and [`Uncertain`].
@@ -1346,6 +1414,10 @@ pub fn optical_depth_power_law_u(
 /// let y = optical_depth_power_law_u_f32(Measured::new(0.2_f32, 0.01).unwrap(), Measured::new(450.0_f32, 0.01).unwrap(), Measured::new(550.0_f32, 0.01).unwrap(), Measured::new(1.3_f32, 0.01).unwrap()).unwrap();
 /// assert!(y.std_dev > 0.0);
 /// ```
+///
+/// # How it fits
+///
+/// This form of [`optical_depth_power_law`] carries a standard deviation with each number.
 ///
 /// # See also
 ///
@@ -1404,6 +1476,10 @@ pub fn optical_depth_power_law_u_f32(
 /// assert!(p.output.std_dev > 0.0);
 /// assert_eq!(p.gradient.len(), 4);
 /// ```
+///
+/// # How it fits
+///
+/// This form of [`angstrom_exponent`] carries a standard deviation with each number.
 ///
 /// # See also
 ///
@@ -1472,6 +1548,10 @@ pub fn angstrom_exponent_propagate(
 /// assert!(y.std_dev > 0.0);
 /// ```
 ///
+/// # How it fits
+///
+/// This form of [`angstrom_exponent`] carries a standard deviation with each number.
+///
 /// # See also
 ///
 /// [`angstrom_exponent`], the plain call; [`Measured`] and [`Uncertain`].
@@ -1522,6 +1602,10 @@ pub fn angstrom_exponent_u(
 /// let y = angstrom_exponent_u_f32(Measured::new(0.3_f32, 0.01).unwrap(), Measured::new(450.0_f32, 0.01).unwrap(), Measured::new(0.2_f32, 0.01).unwrap(), Measured::new(550.0_f32, 0.01).unwrap()).unwrap();
 /// assert!(y.std_dev > 0.0);
 /// ```
+///
+/// # How it fits
+///
+/// This form of [`angstrom_exponent`] carries a standard deviation with each number.
 ///
 /// # See also
 ///
@@ -1580,6 +1664,10 @@ pub fn angstrom_exponent_u_f32(
 /// assert!(p.output.std_dev > 0.0);
 /// assert_eq!(p.gradient.len(), 5);
 /// ```
+///
+/// # How it fits
+///
+/// This form of [`rayleigh_optical_depth`] carries a standard deviation with each number.
 ///
 /// # See also
 ///
@@ -1655,6 +1743,10 @@ pub fn rayleigh_optical_depth_propagate(
 /// assert!(y.std_dev > 0.0);
 /// ```
 ///
+/// # How it fits
+///
+/// This form of [`rayleigh_optical_depth`] carries a standard deviation with each number.
+///
 /// # See also
 ///
 /// [`rayleigh_optical_depth`], the plain call; [`Measured`] and [`Uncertain`].
@@ -1708,6 +1800,10 @@ pub fn rayleigh_optical_depth_u(
 /// let y = rayleigh_optical_depth_u_f32(Measured::new(0.1_f32, 0.01).unwrap(), Measured::new(450.0_f32, 0.01).unwrap(), Measured::new(550.0_f32, 0.01).unwrap(), Measured::new(900.0_f32, 0.01).unwrap(), Measured::new(1013.0_f32, 0.01).unwrap()).unwrap();
 /// assert!(y.std_dev > 0.0);
 /// ```
+///
+/// # How it fits
+///
+/// This form of [`rayleigh_optical_depth`] carries a standard deviation with each number.
 ///
 /// # See also
 ///

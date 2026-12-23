@@ -391,6 +391,10 @@ use crate::uncertain::{Limit, Measured, Propagated, Uncertain, UncertainError, n
 /// assert_eq!(p.gradient.len(), 1);
 /// ```
 ///
+/// # How it fits
+///
+/// This form of [`ab_magnitude`] carries a standard deviation with each number.
+///
 /// # See also
 ///
 /// [`ab_magnitude`], the plain call; [`Measured`] and [`Uncertain`].
@@ -433,6 +437,10 @@ pub fn ab_magnitude_propagate(
 /// assert!(y.std_dev > 0.0);
 /// ```
 ///
+/// # How it fits
+///
+/// This form of [`ab_magnitude`] carries a standard deviation with each number.
+///
 /// # See also
 ///
 /// [`ab_magnitude`], the plain call; [`Measured`] and [`Uncertain`].
@@ -463,6 +471,10 @@ pub fn ab_magnitude_u(flux_density: Measured<f64>) -> Result<Uncertain<f64>, Unc
 /// let y = ab_magnitude_u_f32(Measured::new(3631.0_f32, 0.01).unwrap()).unwrap();
 /// assert!(y.std_dev > 0.0);
 /// ```
+///
+/// # How it fits
+///
+/// This form of [`ab_magnitude`] carries a standard deviation with each number.
 ///
 /// # See also
 ///
@@ -501,6 +513,10 @@ pub fn ab_magnitude_u_f32(flux_density: Measured<f32>) -> Result<Uncertain<f32>,
 /// assert!(p.output.std_dev > 0.0);
 /// assert_eq!(p.gradient.len(), 1);
 /// ```
+///
+/// # How it fits
+///
+/// This form of [`flux_density_from_ab`] carries a standard deviation with each number.
 ///
 /// # See also
 ///
@@ -544,6 +560,10 @@ pub fn flux_density_from_ab_propagate(
 /// assert!(y.std_dev > 0.0);
 /// ```
 ///
+/// # How it fits
+///
+/// This form of [`flux_density_from_ab`] carries a standard deviation with each number.
+///
 /// # See also
 ///
 /// [`flux_density_from_ab`], the plain call; [`Measured`] and [`Uncertain`].
@@ -575,6 +595,10 @@ pub fn flux_density_from_ab_u(magnitude: Measured<f64>) -> Result<Uncertain<f64>
 /// let y = flux_density_from_ab_u_f32(Measured::new(20.0_f32, 0.01).unwrap()).unwrap();
 /// assert!(y.std_dev > 0.0);
 /// ```
+///
+/// # How it fits
+///
+/// This form of [`flux_density_from_ab`] carries a standard deviation with each number.
 ///
 /// # See also
 ///
@@ -615,6 +639,10 @@ pub fn flux_density_from_ab_u_f32(
 /// assert!(p.output.std_dev > 0.0);
 /// assert_eq!(p.gradient.len(), 1);
 /// ```
+///
+/// # How it fits
+///
+/// This form of [`st_magnitude`] carries a standard deviation with each number.
 ///
 /// # See also
 ///
@@ -658,6 +686,10 @@ pub fn st_magnitude_propagate(
 /// assert!(y.std_dev > 0.0);
 /// ```
 ///
+/// # How it fits
+///
+/// This form of [`st_magnitude`] carries a standard deviation with each number.
+///
 /// # See also
 ///
 /// [`st_magnitude`], the plain call; [`Measured`] and [`Uncertain`].
@@ -688,6 +720,10 @@ pub fn st_magnitude_u(flux_density: Measured<f64>) -> Result<Uncertain<f64>, Unc
 /// let y = st_magnitude_u_f32(Measured::new(3.6e-09_f32, 0.01).unwrap()).unwrap();
 /// assert!(y.std_dev > 0.0);
 /// ```
+///
+/// # How it fits
+///
+/// This form of [`st_magnitude`] carries a standard deviation with each number.
 ///
 /// # See also
 ///
@@ -726,6 +762,10 @@ pub fn st_magnitude_u_f32(flux_density: Measured<f32>) -> Result<Uncertain<f32>,
 /// assert!(p.output.std_dev > 0.0);
 /// assert_eq!(p.gradient.len(), 1);
 /// ```
+///
+/// # How it fits
+///
+/// This form of [`flux_density_from_st`] carries a standard deviation with each number.
 ///
 /// # See also
 ///
@@ -769,6 +809,10 @@ pub fn flux_density_from_st_propagate(
 /// assert!(y.std_dev > 0.0);
 /// ```
 ///
+/// # How it fits
+///
+/// This form of [`flux_density_from_st`] carries a standard deviation with each number.
+///
 /// # See also
 ///
 /// [`flux_density_from_st`], the plain call; [`Measured`] and [`Uncertain`].
@@ -800,6 +844,10 @@ pub fn flux_density_from_st_u(magnitude: Measured<f64>) -> Result<Uncertain<f64>
 /// let y = flux_density_from_st_u_f32(Measured::new(20.0_f32, 0.01).unwrap()).unwrap();
 /// assert!(y.std_dev > 0.0);
 /// ```
+///
+/// # How it fits
+///
+/// This form of [`flux_density_from_st`] carries a standard deviation with each number.
 ///
 /// # See also
 ///
