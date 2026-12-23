@@ -28,7 +28,8 @@ wlaw = importlib.import_module("gen_wavelaw")
 
 WAVE = ("optical_depth_power_law", "angstrom_exponent", "rayleigh_optical_depth")
 FILES = [ROOT / "tests" / "fixtures" / n for n in ("values.tsv", "values_f32.tsv")]
-FILES += sorted((ROOT / "tests" / "data").glob("*.tsv"))
+# tests/uncertain.rs replays uncertain_reference.tsv (derivatives, not plain results): leave it out here.
+FILES += sorted(p for p in (ROOT / "tests" / "data").glob("*.tsv") if p.name != "uncertain_reference.tsv")
 
 
 def f32(v: float) -> float:

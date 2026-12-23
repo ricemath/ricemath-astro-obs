@@ -255,18 +255,118 @@ func TestEveryRustFunctionHasAGoFunction(t *testing.T) {
 		"limiting_source_rate_ccd":       LimitingSourceRateCcd[float64],
 	}
 	pattern := regexp.MustCompile(`(?m)^pub fn ([a-z][a-z0-9_]*)`)
+	// pendingGo lists each Rust uncertain form (the _u, _u_f32 and _propagate functions) that Go does not
+	// have yet. The Go row for uncertain numbers empties this list.
+	pendingGo := map[string]bool{
+		"ab_magnitude_propagate":                  true,
+		"ab_magnitude_u":                          true,
+		"ab_magnitude_u_f32":                      true,
+		"absolute_magnitude_propagate":            true,
+		"absolute_magnitude_u":                    true,
+		"absolute_magnitude_u_f32":                true,
+		"airmass_exponential_propagate":           true,
+		"airmass_exponential_u":                   true,
+		"airmass_exponential_u_f32":               true,
+		"airmass_plane_parallel_propagate":        true,
+		"airmass_plane_parallel_u":                true,
+		"airmass_plane_parallel_u_f32":            true,
+		"airmass_spherical_propagate":             true,
+		"airmass_spherical_u":                     true,
+		"airmass_spherical_u_f32":                 true,
+		"angstrom_exponent_propagate":             true,
+		"angstrom_exponent_u":                     true,
+		"angstrom_exponent_u_f32":                 true,
+		"count_rate_propagate":                    true,
+		"count_rate_u":                            true,
+		"count_rate_u_f32":                        true,
+		"distance_from_modulus_propagate":         true,
+		"distance_from_modulus_u":                 true,
+		"distance_from_modulus_u_f32":             true,
+		"distance_modulus_propagate":              true,
+		"distance_modulus_u":                      true,
+		"distance_modulus_u_f32":                  true,
+		"extinction_from_optical_depth_propagate": true,
+		"extinction_from_optical_depth_u":         true,
+		"extinction_from_optical_depth_u_f32":     true,
+		"extra_atmospheric_magnitude_propagate":   true,
+		"extra_atmospheric_magnitude_u":           true,
+		"extra_atmospheric_magnitude_u_f32":       true,
+		"flux_density_from_ab_propagate":          true,
+		"flux_density_from_ab_u":                  true,
+		"flux_density_from_ab_u_f32":              true,
+		"flux_density_from_st_propagate":          true,
+		"flux_density_from_st_u":                  true,
+		"flux_density_from_st_u_f32":              true,
+		"flux_lambda_from_nu_propagate":           true,
+		"flux_lambda_from_nu_u":                   true,
+		"flux_lambda_from_nu_u_f32":               true,
+		"flux_nu_from_lambda_propagate":           true,
+		"flux_nu_from_lambda_u":                   true,
+		"flux_nu_from_lambda_u_f32":               true,
+		"flux_ratio_from_magnitude_propagate":     true,
+		"flux_ratio_from_magnitude_u":             true,
+		"flux_ratio_from_magnitude_u_f32":         true,
+		"hour_angle_at_zenith_distance_propagate": true,
+		"hour_angle_at_zenith_distance_u":         true,
+		"hour_angle_at_zenith_distance_u_f32":     true,
+		"magnitude_from_flux_ratio_propagate":     true,
+		"magnitude_from_flux_ratio_u":             true,
+		"magnitude_from_flux_ratio_u_f32":         true,
+		"magnitude_per_pixel_propagate":           true,
+		"magnitude_per_pixel_u":                   true,
+		"magnitude_per_pixel_u_f32":               true,
+		"magnitude_sum_propagate":                 true,
+		"magnitude_sum_u":                         true,
+		"magnitude_sum_u_f32":                     true,
+		"observed_magnitude_propagate":            true,
+		"observed_magnitude_u":                    true,
+		"observed_magnitude_u_f32":                true,
+		"optical_depth_from_extinction_propagate": true,
+		"optical_depth_from_extinction_u":         true,
+		"optical_depth_from_extinction_u_f32":     true,
+		"optical_depth_power_law_propagate":       true,
+		"optical_depth_power_law_u":               true,
+		"optical_depth_power_law_u_f32":           true,
+		"parallactic_angle_propagate":             true,
+		"parallactic_angle_rate_propagate":        true,
+		"parallactic_angle_rate_u":                true,
+		"parallactic_angle_rate_u_f32":            true,
+		"parallactic_angle_u":                     true,
+		"parallactic_angle_u_f32":                 true,
+		"rayleigh_optical_depth_propagate":        true,
+		"rayleigh_optical_depth_u":                true,
+		"rayleigh_optical_depth_u_f32":            true,
+		"st_magnitude_propagate":                  true,
+		"st_magnitude_u":                          true,
+		"st_magnitude_u_f32":                      true,
+		"transmission_propagate":                  true,
+		"transmission_u":                          true,
+		"transmission_u_f32":                      true,
+		"zenith_distance_propagate":               true,
+		"zenith_distance_rate_propagate":          true,
+		"zenith_distance_rate_u":                  true,
+		"zenith_distance_rate_u_f32":              true,
+		"zenith_distance_u":                       true,
+		"zenith_distance_u_f32":                   true,
+	}
 	seen := make(map[string]bool)
+	seenPending := make(map[string]bool)
 	for _, module := range []string{"airmass", "chapman", "extinction", "fluxdensity", "horizon", "magnitude", "platescale", "refraction", "snr"} {
 		source, _, _ := strings.Cut(readSnrRustModule(t, module), "#[cfg(test)]")
 		for _, match := range pattern.FindAllStringSubmatch(source, -1) {
 			name := match[1]
-			if strings.HasSuffix(name, "_u") || strings.HasSuffix(name, "_u_f32") || strings.HasSuffix(name, "_propagate") {
-				continue // uncertain forms: the Go row of this series ports them later
+			if pendingGo[name] {
+				reject(t, ports[name] != nil, "pendingGo name %s has a Go function", name)
+				seenPending[name] = true
+				continue
 			}
 			reject(t, seen[name], "duplicate Rust function %s", name)
 			seen[name] = true
 			reject(t, ports[name] == nil, "Rust function %s has no Go port", name)
 		}
+	}
+	for name := range pendingGo {
+		reject(t, !seenPending[name], "pendingGo name %s is absent from Rust", name)
 	}
 	for name := range ports {
 		reject(t, !seen[name], "Go inventory function %s absent from Rust", name)
