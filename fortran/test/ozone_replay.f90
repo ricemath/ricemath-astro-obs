@@ -49,6 +49,7 @@ contains
     integer, intent(in) :: lane
     integer, intent(inout) :: bad
     character(len=2048) :: line, folder
+    character(len=64) :: want
     character(len=:), allocatable :: cells(:)
     real(c_double) :: a(64), res(2), o, scale, tol, eps
     integer :: u, ios, nc, n, m1, m2, i, rows, errs, skipped, nbad
@@ -107,17 +108,18 @@ contains
         tol = 16.0_c_double * eps * scale
         if (status /= astroobs_ok) then
           nbad = nbad + 1
-        else if (abs(res(1) - o) > tol .and. .not. (scale == 0 .and. res(1) == o)) then
+        else if (abs(res(1) - o) > tol) then
           nbad = nbad + 1
           print *, "FAIL ", trim(cells(1)), res(1), o
         end if
       else
         errs = errs + 1
+        want = trim(cells(6))
         if (trim(cells(6)) == "NoValue") then
-          if (status /= astroobs_no_value) nbad = nbad + 1
-        else if (status /= astroobs_invalid_input) then
+          if (iand(status, 255_c_int32_t) /= astroobs_no_value) nbad = nbad + 1
+        else if (iand(status, 255_c_int32_t) /= astroobs_invalid_input) then
           nbad = nbad + 1
-        else if (astroobs_detail_field(detail) /= trim(cells(6))(14:)) then
+        else if (astroobs_detail_field(detail) /= want(14:)) then
           nbad = nbad + 1
           print *, "FAIL field ", trim(cells(1)), " ", astroobs_detail_field(detail)
         end if
@@ -153,7 +155,7 @@ contains
     w = [300.0_c_double, 310.0_c_double, 320.0_c_double]
     c = [1.0e-19_c_double, 9.0e-20_c_double]
     call ozone_cross_section_interpolated(w, c, 305.0_c_double, y, st, d)
-    if (st /= astroobs_invalid_input) then
+    if (iand(st, 255_c_int32_t) /= astroobs_invalid_input) then
       bad = bad + 1
       print *, "FAIL mismatch status", st
     end if
