@@ -628,7 +628,7 @@ mod tests {
     fn seam_near_limit_keeps_full_result() {
         let t = table();
         let e = find(&t, "refraction_shell_from_apparent");
-        let v = [1.5, 1.000277, 800.0];
+        let v = [1.5, 1.000_277, 800.0];
         let o = call(e, &v, &[0.05, 0.0, 0.0], None, true);
         assert_eq!((o.code, o.note & 255), (0, 1));
         assert!(o.value.is_finite() && o.sd.is_finite() && o.sd > 0.0);
