@@ -417,3 +417,1094 @@ pub fn parallactic_angle_rate<T: Float>(
     let dx = factor * sine * half_hour.cos();
     value((x * dy - y * dx) / (x * x + y * y))
 }
+
+use crate::uncertain::{
+    Limit, Measured, Propagated, Unavailable, Uncertain, UncertainError, narrow, propagate_with,
+};
+
+fn hav(x: f64) -> f64 {
+    let s = libm::sin(x * 0.5);
+    s * s
+}
+
+fn pick(a: &[f64; 3], i: usize) -> f64 {
+    a.get(i).copied().unwrap_or(0.0)
+}
+
+/// The two terms of the parallactic angle, `(y, x)`, in `f64`.
+fn para_xy(v: [f64; 3]) -> (f64, f64) {
+    let y = libm::sin(v[0]) * libm::cos(v[2]);
+    let x = libm::sin(v[2] - v[1]) + 2.0 * libm::cos(v[2]) * libm::sin(v[1]) * hav(v[0]);
+    (y, x)
+}
+
+/// The partial derivatives of `x` and `y` of [`para_xy`] with respect to the three inputs.
+fn para_xy_partials(v: [f64; 3]) -> ([f64; 3], [f64; 3]) {
+    let (sh, ch) = (libm::sin(v[0]), libm::cos(v[0]));
+    let (sd, cd) = (libm::sin(v[1]), libm::cos(v[1]));
+    let (sl, cl) = (libm::sin(v[2]), libm::cos(v[2]));
+    let cdiff = libm::cos(v[2] - v[1]);
+    let hh = hav(v[0]);
+    let yt = [ch * cl, 0.0, -sh * sl];
+    let xt = [
+        cl * sd * sh,
+        -cdiff + 2.0 * cl * cd * hh,
+        cdiff - 2.0 * sl * sd * hh,
+    ];
+    (xt, yt)
+}
+
+/// The haversine of the hour angle at a zenith distance, and its partial derivatives.
+fn hh_parts(v: [f64; 3]) -> (f64, [f64; 3]) {
+    let d = v[2] - v[1];
+    let big_d = libm::cos(v[2]) * libm::cos(v[1]);
+    let hh = libm::sin((v[0] + d) * 0.5) * libm::sin((v[0] - d) * 0.5) / big_d;
+    let dh = [
+        libm::sin(v[0]) / (2.0 * big_d),
+        libm::sin(d) / (2.0 * big_d) + hh * libm::cos(v[2]) * libm::sin(v[1]) / big_d,
+        -libm::sin(d) / (2.0 * big_d) + hh * libm::sin(v[2]) * libm::cos(v[1]) / big_d,
+    ];
+    (hh, dh)
+}
+
+/// The slope of the zenith distance, the parallactic angle and their rates depends on the
+/// direction at the zenith and at its opposite point: no single slope within 2 standard
+/// deviations of the position of either.
+fn zenith_guard(v: [f64; 3], s: [f64; 3]) -> Result<(), UncertainError> {
+    let pos =
+        libm::cos(v[2]) * libm::cos(v[1]) * libm::fabs(s[0]) + libm::fabs(s[1]) + libm::fabs(s[2]);
+    if !(pos > 0.0 && pos.is_finite()) {
+        return Ok(());
+    }
+    let Ok(z) = zenith_distance::<f64>(v[0], v[1], v[2]) else {
+        return Ok(());
+    };
+    if z <= 2.0 * pos || core::f64::consts::PI - z <= 2.0 * pos {
+        return Err(UncertainError::Unavailable(Unavailable {
+            reason: "no single slope for hour_angle, declination, latitude within 2 standard deviations of the zenith or of its opposite point",
+        }));
+    }
+    Ok(())
+}
+
+/// The slope of the hour angle is infinite where the haversine reaches 0 or 1, at the edge of its
+/// range: a nominal point within 2 standard deviations of that edge gives the result with a
+/// `near_limit` warning.
+fn hh_edge(v: [f64; 3], s: [f64; 3]) -> Option<&'static str> {
+    let (hh, dh) = hh_parts(v);
+    let sig = libm::fabs(dh[0] * s[0]) + libm::fabs(dh[1] * s[1]) + libm::fabs(dh[2] * s[2]);
+    if sig > 0.0 && (hh - 2.0 * sig < 0.0 || hh + 2.0 * sig > 1.0) {
+        Some("zenith")
+    } else {
+        None
+    }
+}
+
+fn zenith_distance_core(
+    value: [f64; 3],
+    std_dev: [f64; 3],
+    correlation: Option<&[[f64; 3]; 3]>,
+    tolerant: bool,
+) -> Result<Propagated<f64, 3>, UncertainError> {
+    const LIMITS: [Limit; 3] = [
+        Limit {
+            name: "hour_angle",
+            lo: f64::NEG_INFINITY,
+            hi: f64::INFINITY,
+        },
+        Limit {
+            name: "declination",
+            lo: -core::f64::consts::FRAC_PI_2,
+            hi: core::f64::consts::FRAC_PI_2,
+        },
+        Limit {
+            name: "latitude",
+            lo: -core::f64::consts::FRAC_PI_2,
+            hi: core::f64::consts::FRAC_PI_2,
+        },
+    ];
+    const REASONS: [&str; 3] = [
+        "no single finite slope with respect to hour_angle",
+        "no single finite slope with respect to declination",
+        "no single finite slope with respect to latitude",
+    ];
+    let v = value;
+    let x = zenith_distance(v[0], v[1], v[2])?;
+    zenith_guard(value, std_dev)?;
+    propagate_with(
+        &LIMITS,
+        &REASONS,
+        x,
+        zenith_distance_gradient(v),
+        value,
+        std_dev,
+        correlation,
+        tolerant,
+        None,
+    )
+}
+
+fn zenith_distance_gradient(v: [f64; 3]) -> [f64; 3] {
+    let d = v[2] - v[1];
+    let cc = libm::cos(v[2]) * libm::cos(v[1]);
+    let hh = hav(v[0]);
+    let h = hav(d) + cc * hh;
+    let q = 1.0 / libm::sqrt(h * (1.0 - h));
+    [
+        q * cc * libm::sin(v[0]) * 0.5,
+        q * (-libm::sin(d) * 0.5 - libm::cos(v[2]) * libm::sin(v[1]) * hh),
+        q * (libm::sin(d) * 0.5 - libm::sin(v[2]) * libm::cos(v[1]) * hh),
+    ]
+}
+
+/// The zenith distance of an object with the gradient (low-level form).
+///
+/// # Usage
+///
+/// Arrays of value and standard deviation and an optional correlation matrix (symmetric, diagonal 1,
+/// positive semidefinite). The gradient holds every partial derivative, also of an exact input.
+/// One `Measured` for each input, in the order of the plain function.
+/// The value has the bits of the plain [`zenith_distance`]; the standard deviation comes from the exact
+/// partial derivatives. An input within 2 standard deviations of its limit gives a `near_limit`
+/// warning.
+///
+/// # Errors
+///
+/// The error of the plain call, a negative, infinite or NaN standard deviation, or an output that
+/// is unavailable because an input has no single finite slope.
+///
+/// # Examples
+///
+/// ```
+/// use ricemath_astro_obs::uncertain::Measured;
+/// use ricemath_astro_obs::horizon::zenith_distance_propagate;
+/// let p = zenith_distance_propagate([0.3, 0.2, 0.5], [0.001; 3], None).unwrap();
+/// assert!(p.output.std_dev > 0.0);
+/// assert_eq!(p.gradient.len(), 3);
+/// ```
+///
+/// # How it fits
+///
+/// This form of [`zenith_distance`] carries a standard deviation with each number.
+///
+/// # See also
+///
+/// [`zenith_distance`], the plain call; [`Measured`] and [`Uncertain`].
+pub fn zenith_distance_propagate(
+    value: [f64; 3],
+    std_dev: [f64; 3],
+    correlation: Option<&[[f64; 3]; 3]>,
+) -> Result<Propagated<f64, 3>, UncertainError> {
+    zenith_distance_core(value, std_dev, correlation, false)
+}
+
+/// The zenith distance of an object with its standard deviation.
+///
+/// # Usage
+///
+/// One `Measured` for each input, in the order of the plain function.
+/// The value has the bits of the plain [`zenith_distance`]; the standard deviation comes from the exact
+/// partial derivatives. An input within 2 standard deviations of its limit gives a `near_limit`
+/// warning.
+///
+/// # Errors
+///
+/// The error of the plain call, a negative, infinite or NaN standard deviation, or an output that
+/// is unavailable because an input has no single finite slope.
+///
+/// # Examples
+///
+/// ```
+/// use ricemath_astro_obs::uncertain::Measured;
+/// use ricemath_astro_obs::horizon::zenith_distance_u;
+/// let y = zenith_distance_u(Measured::new(0.3, 0.001).unwrap(), Measured::new(0.2, 0.001).unwrap(), Measured::new(0.5, 0.001).unwrap()).unwrap();
+/// assert!(y.std_dev > 0.0);
+/// ```
+///
+/// # How it fits
+///
+/// This form of [`zenith_distance`] carries a standard deviation with each number.
+///
+/// # See also
+///
+/// [`zenith_distance`], the plain call; [`Measured`] and [`Uncertain`].
+pub fn zenith_distance_u(
+    hour_angle: Measured<f64>,
+    declination: Measured<f64>,
+    latitude: Measured<f64>,
+) -> Result<Uncertain<f64>, UncertainError> {
+    zenith_distance_core(
+        [hour_angle.value(), declination.value(), latitude.value()],
+        [
+            hour_angle.std_dev(),
+            declination.std_dev(),
+            latitude.std_dev(),
+        ],
+        None,
+        true,
+    )
+    .map(|p| p.output)
+}
+
+/// The zenith distance of an object with its standard deviation, for `f32`.
+///
+/// # Usage
+///
+/// The derivatives are calculated in `f64`; the value is the plain `f32` result and the standard
+/// deviation is rounded once at the end.
+/// One `Measured` for each input, in the order of the plain function.
+/// The value has the bits of the plain [`zenith_distance`]; the standard deviation comes from the exact
+/// partial derivatives. An input within 2 standard deviations of its limit gives a `near_limit`
+/// warning.
+///
+/// # Errors
+///
+/// The error of the plain call, a negative, infinite or NaN standard deviation, or an output that
+/// is unavailable because an input has no single finite slope.
+///
+/// # Examples
+///
+/// ```
+/// use ricemath_astro_obs::uncertain::Measured;
+/// use ricemath_astro_obs::horizon::zenith_distance_u_f32;
+/// let y = zenith_distance_u_f32(Measured::new(0.3, 0.001).unwrap(), Measured::new(0.2, 0.001).unwrap(), Measured::new(0.5, 0.001).unwrap()).unwrap();
+/// assert!(y.std_dev > 0.0);
+/// ```
+///
+/// # How it fits
+///
+/// This form of [`zenith_distance`] carries a standard deviation with each number.
+///
+/// # See also
+///
+/// [`zenith_distance`], the plain call; [`Measured`] and [`Uncertain`].
+pub fn zenith_distance_u_f32(
+    hour_angle: Measured<f32>,
+    declination: Measured<f32>,
+    latitude: Measured<f32>,
+) -> Result<Uncertain<f32>, UncertainError> {
+    let x = zenith_distance(hour_angle.value(), declination.value(), latitude.value())?;
+    let p = zenith_distance_core(
+        [
+            f64::from(hour_angle.value()),
+            f64::from(declination.value()),
+            f64::from(latitude.value()),
+        ],
+        [
+            f64::from(hour_angle.std_dev()),
+            f64::from(declination.std_dev()),
+            f64::from(latitude.std_dev()),
+        ],
+        None,
+        true,
+    )?;
+    narrow(x, p.output)
+}
+
+fn parallactic_angle_core(
+    value: [f64; 3],
+    std_dev: [f64; 3],
+    correlation: Option<&[[f64; 3]; 3]>,
+    tolerant: bool,
+) -> Result<Propagated<f64, 3>, UncertainError> {
+    const LIMITS: [Limit; 3] = [
+        Limit {
+            name: "hour_angle",
+            lo: f64::NEG_INFINITY,
+            hi: f64::INFINITY,
+        },
+        Limit {
+            name: "declination",
+            lo: -core::f64::consts::FRAC_PI_2,
+            hi: core::f64::consts::FRAC_PI_2,
+        },
+        Limit {
+            name: "latitude",
+            lo: -core::f64::consts::FRAC_PI_2,
+            hi: core::f64::consts::FRAC_PI_2,
+        },
+    ];
+    const REASONS: [&str; 3] = [
+        "no single finite slope with respect to hour_angle",
+        "no single finite slope with respect to declination",
+        "no single finite slope with respect to latitude",
+    ];
+    let v = value;
+    let x = parallactic_angle(v[0], v[1], v[2])?;
+    zenith_guard(value, std_dev)?;
+    propagate_with(
+        &LIMITS,
+        &REASONS,
+        x,
+        parallactic_angle_gradient(v),
+        value,
+        std_dev,
+        correlation,
+        tolerant,
+        None,
+    )
+}
+
+fn parallactic_angle_gradient(v: [f64; 3]) -> [f64; 3] {
+    let (y, x) = para_xy(v);
+    let r2 = x * x + y * y;
+    let (xt, yt) = para_xy_partials(v);
+    let part = |a: usize| (x * pick(&yt, a) - y * pick(&xt, a)) / r2;
+    [part(0), part(1), part(2)]
+}
+
+/// The parallactic angle of an object with the gradient (low-level form).
+///
+/// # Usage
+///
+/// Arrays of value and standard deviation and an optional correlation matrix (symmetric, diagonal 1,
+/// positive semidefinite). The gradient holds every partial derivative, also of an exact input.
+/// One `Measured` for each input, in the order of the plain function.
+/// The value has the bits of the plain [`parallactic_angle`]; the standard deviation comes from the exact
+/// partial derivatives. An input within 2 standard deviations of its limit gives a `near_limit`
+/// warning.
+///
+/// # Errors
+///
+/// The error of the plain call, a negative, infinite or NaN standard deviation, or an output that
+/// is unavailable because an input has no single finite slope.
+///
+/// # Examples
+///
+/// ```
+/// use ricemath_astro_obs::uncertain::Measured;
+/// use ricemath_astro_obs::horizon::parallactic_angle_propagate;
+/// let p = parallactic_angle_propagate([0.3, 0.2, 0.5], [0.001; 3], None).unwrap();
+/// assert!(p.output.std_dev > 0.0);
+/// assert_eq!(p.gradient.len(), 3);
+/// ```
+///
+/// # How it fits
+///
+/// This form of [`parallactic_angle`] carries a standard deviation with each number.
+///
+/// # See also
+///
+/// [`parallactic_angle`], the plain call; [`Measured`] and [`Uncertain`].
+pub fn parallactic_angle_propagate(
+    value: [f64; 3],
+    std_dev: [f64; 3],
+    correlation: Option<&[[f64; 3]; 3]>,
+) -> Result<Propagated<f64, 3>, UncertainError> {
+    parallactic_angle_core(value, std_dev, correlation, false)
+}
+
+/// The parallactic angle of an object with its standard deviation.
+///
+/// # Usage
+///
+/// One `Measured` for each input, in the order of the plain function.
+/// The value has the bits of the plain [`parallactic_angle`]; the standard deviation comes from the exact
+/// partial derivatives. An input within 2 standard deviations of its limit gives a `near_limit`
+/// warning.
+///
+/// # Errors
+///
+/// The error of the plain call, a negative, infinite or NaN standard deviation, or an output that
+/// is unavailable because an input has no single finite slope.
+///
+/// # Examples
+///
+/// ```
+/// use ricemath_astro_obs::uncertain::Measured;
+/// use ricemath_astro_obs::horizon::parallactic_angle_u;
+/// let y = parallactic_angle_u(Measured::new(0.3, 0.001).unwrap(), Measured::new(0.2, 0.001).unwrap(), Measured::new(0.5, 0.001).unwrap()).unwrap();
+/// assert!(y.std_dev > 0.0);
+/// ```
+///
+/// # How it fits
+///
+/// This form of [`parallactic_angle`] carries a standard deviation with each number.
+///
+/// # See also
+///
+/// [`parallactic_angle`], the plain call; [`Measured`] and [`Uncertain`].
+pub fn parallactic_angle_u(
+    hour_angle: Measured<f64>,
+    declination: Measured<f64>,
+    latitude: Measured<f64>,
+) -> Result<Uncertain<f64>, UncertainError> {
+    parallactic_angle_core(
+        [hour_angle.value(), declination.value(), latitude.value()],
+        [
+            hour_angle.std_dev(),
+            declination.std_dev(),
+            latitude.std_dev(),
+        ],
+        None,
+        true,
+    )
+    .map(|p| p.output)
+}
+
+/// The parallactic angle of an object with its standard deviation, for `f32`.
+///
+/// # Usage
+///
+/// The derivatives are calculated in `f64`; the value is the plain `f32` result and the standard
+/// deviation is rounded once at the end.
+/// One `Measured` for each input, in the order of the plain function.
+/// The value has the bits of the plain [`parallactic_angle`]; the standard deviation comes from the exact
+/// partial derivatives. An input within 2 standard deviations of its limit gives a `near_limit`
+/// warning.
+///
+/// # Errors
+///
+/// The error of the plain call, a negative, infinite or NaN standard deviation, or an output that
+/// is unavailable because an input has no single finite slope.
+///
+/// # Examples
+///
+/// ```
+/// use ricemath_astro_obs::uncertain::Measured;
+/// use ricemath_astro_obs::horizon::parallactic_angle_u_f32;
+/// let y = parallactic_angle_u_f32(Measured::new(0.3, 0.001).unwrap(), Measured::new(0.2, 0.001).unwrap(), Measured::new(0.5, 0.001).unwrap()).unwrap();
+/// assert!(y.std_dev > 0.0);
+/// ```
+///
+/// # How it fits
+///
+/// This form of [`parallactic_angle`] carries a standard deviation with each number.
+///
+/// # See also
+///
+/// [`parallactic_angle`], the plain call; [`Measured`] and [`Uncertain`].
+pub fn parallactic_angle_u_f32(
+    hour_angle: Measured<f32>,
+    declination: Measured<f32>,
+    latitude: Measured<f32>,
+) -> Result<Uncertain<f32>, UncertainError> {
+    let x = parallactic_angle(hour_angle.value(), declination.value(), latitude.value())?;
+    let p = parallactic_angle_core(
+        [
+            f64::from(hour_angle.value()),
+            f64::from(declination.value()),
+            f64::from(latitude.value()),
+        ],
+        [
+            f64::from(hour_angle.std_dev()),
+            f64::from(declination.std_dev()),
+            f64::from(latitude.std_dev()),
+        ],
+        None,
+        true,
+    )?;
+    narrow(x, p.output)
+}
+
+fn hour_angle_at_zenith_distance_core(
+    value: [f64; 3],
+    std_dev: [f64; 3],
+    correlation: Option<&[[f64; 3]; 3]>,
+    tolerant: bool,
+) -> Result<Propagated<f64, 3>, UncertainError> {
+    const LIMITS: [Limit; 3] = [
+        Limit {
+            name: "zenith",
+            lo: 0.0,
+            hi: core::f64::consts::PI,
+        },
+        Limit {
+            name: "declination",
+            lo: -core::f64::consts::FRAC_PI_2,
+            hi: core::f64::consts::FRAC_PI_2,
+        },
+        Limit {
+            name: "latitude",
+            lo: -core::f64::consts::FRAC_PI_2,
+            hi: core::f64::consts::FRAC_PI_2,
+        },
+    ];
+    const REASONS: [&str; 3] = [
+        "no single finite slope with respect to zenith",
+        "no single finite slope with respect to declination",
+        "no single finite slope with respect to latitude",
+    ];
+    let v = value;
+    let x = hour_angle_at_zenith_distance(v[0], v[1], v[2])?;
+    propagate_with(
+        &LIMITS,
+        &REASONS,
+        x,
+        hour_angle_at_zenith_distance_gradient(v),
+        value,
+        std_dev,
+        correlation,
+        tolerant,
+        hh_edge(value, std_dev),
+    )
+}
+
+fn hour_angle_at_zenith_distance_gradient(v: [f64; 3]) -> [f64; 3] {
+    let (hh, dh) = hh_parts(v);
+    let q = 1.0 / libm::sqrt(hh * (1.0 - hh));
+    [q * pick(&dh, 0), q * pick(&dh, 1), q * pick(&dh, 2)]
+}
+
+/// The hour angle at which an object has a given zenith distance with the gradient (low-level form).
+///
+/// # Usage
+///
+/// Arrays of value and standard deviation and an optional correlation matrix (symmetric, diagonal 1,
+/// positive semidefinite). The gradient holds every partial derivative, also of an exact input.
+/// One `Measured` for each input, in the order of the plain function.
+/// The value has the bits of the plain [`hour_angle_at_zenith_distance`]; the standard deviation comes from the exact
+/// partial derivatives. An input within 2 standard deviations of its limit gives a `near_limit`
+/// warning.
+///
+/// # Errors
+///
+/// The error of the plain call, a negative, infinite or NaN standard deviation, or an output that
+/// is unavailable because an input has no single finite slope.
+///
+/// # Examples
+///
+/// ```
+/// use ricemath_astro_obs::uncertain::Measured;
+/// use ricemath_astro_obs::horizon::hour_angle_at_zenith_distance_propagate;
+/// let p = hour_angle_at_zenith_distance_propagate([1.0, 0.2, 0.5], [0.001; 3], None).unwrap();
+/// assert!(p.output.std_dev > 0.0);
+/// assert_eq!(p.gradient.len(), 3);
+/// ```
+///
+/// # How it fits
+///
+/// This form of [`hour_angle_at_zenith_distance`] carries a standard deviation with each number.
+///
+/// # See also
+///
+/// [`hour_angle_at_zenith_distance`], the plain call; [`Measured`] and [`Uncertain`].
+pub fn hour_angle_at_zenith_distance_propagate(
+    value: [f64; 3],
+    std_dev: [f64; 3],
+    correlation: Option<&[[f64; 3]; 3]>,
+) -> Result<Propagated<f64, 3>, UncertainError> {
+    hour_angle_at_zenith_distance_core(value, std_dev, correlation, false)
+}
+
+/// The hour angle at which an object has a given zenith distance with its standard deviation.
+///
+/// # Usage
+///
+/// One `Measured` for each input, in the order of the plain function.
+/// The value has the bits of the plain [`hour_angle_at_zenith_distance`]; the standard deviation comes from the exact
+/// partial derivatives. An input within 2 standard deviations of its limit gives a `near_limit`
+/// warning.
+///
+/// # Errors
+///
+/// The error of the plain call, a negative, infinite or NaN standard deviation, or an output that
+/// is unavailable because an input has no single finite slope.
+///
+/// # Examples
+///
+/// ```
+/// use ricemath_astro_obs::uncertain::Measured;
+/// use ricemath_astro_obs::horizon::hour_angle_at_zenith_distance_u;
+/// let y = hour_angle_at_zenith_distance_u(Measured::new(1.0, 0.001).unwrap(), Measured::new(0.2, 0.001).unwrap(), Measured::new(0.5, 0.001).unwrap()).unwrap();
+/// assert!(y.std_dev > 0.0);
+/// ```
+///
+/// # How it fits
+///
+/// This form of [`hour_angle_at_zenith_distance`] carries a standard deviation with each number.
+///
+/// # See also
+///
+/// [`hour_angle_at_zenith_distance`], the plain call; [`Measured`] and [`Uncertain`].
+pub fn hour_angle_at_zenith_distance_u(
+    zenith: Measured<f64>,
+    declination: Measured<f64>,
+    latitude: Measured<f64>,
+) -> Result<Uncertain<f64>, UncertainError> {
+    hour_angle_at_zenith_distance_core(
+        [zenith.value(), declination.value(), latitude.value()],
+        [zenith.std_dev(), declination.std_dev(), latitude.std_dev()],
+        None,
+        true,
+    )
+    .map(|p| p.output)
+}
+
+/// The hour angle at which an object has a given zenith distance with its standard deviation, for `f32`.
+///
+/// # Usage
+///
+/// The derivatives are calculated in `f64`; the value is the plain `f32` result and the standard
+/// deviation is rounded once at the end.
+/// One `Measured` for each input, in the order of the plain function.
+/// The value has the bits of the plain [`hour_angle_at_zenith_distance`]; the standard deviation comes from the exact
+/// partial derivatives. An input within 2 standard deviations of its limit gives a `near_limit`
+/// warning.
+///
+/// # Errors
+///
+/// The error of the plain call, a negative, infinite or NaN standard deviation, or an output that
+/// is unavailable because an input has no single finite slope.
+///
+/// # Examples
+///
+/// ```
+/// use ricemath_astro_obs::uncertain::Measured;
+/// use ricemath_astro_obs::horizon::hour_angle_at_zenith_distance_u_f32;
+/// let y = hour_angle_at_zenith_distance_u_f32(Measured::new(1.0, 0.001).unwrap(), Measured::new(0.2, 0.001).unwrap(), Measured::new(0.5, 0.001).unwrap()).unwrap();
+/// assert!(y.std_dev > 0.0);
+/// ```
+///
+/// # How it fits
+///
+/// This form of [`hour_angle_at_zenith_distance`] carries a standard deviation with each number.
+///
+/// # See also
+///
+/// [`hour_angle_at_zenith_distance`], the plain call; [`Measured`] and [`Uncertain`].
+pub fn hour_angle_at_zenith_distance_u_f32(
+    zenith: Measured<f32>,
+    declination: Measured<f32>,
+    latitude: Measured<f32>,
+) -> Result<Uncertain<f32>, UncertainError> {
+    let x = hour_angle_at_zenith_distance(zenith.value(), declination.value(), latitude.value())?;
+    let p = hour_angle_at_zenith_distance_core(
+        [
+            f64::from(zenith.value()),
+            f64::from(declination.value()),
+            f64::from(latitude.value()),
+        ],
+        [
+            f64::from(zenith.std_dev()),
+            f64::from(declination.std_dev()),
+            f64::from(latitude.std_dev()),
+        ],
+        None,
+        true,
+    )?;
+    narrow(x, p.output)
+}
+
+fn zenith_distance_rate_core(
+    value: [f64; 3],
+    std_dev: [f64; 3],
+    correlation: Option<&[[f64; 3]; 3]>,
+    tolerant: bool,
+) -> Result<Propagated<f64, 3>, UncertainError> {
+    const LIMITS: [Limit; 3] = [
+        Limit {
+            name: "hour_angle",
+            lo: f64::NEG_INFINITY,
+            hi: f64::INFINITY,
+        },
+        Limit {
+            name: "declination",
+            lo: -core::f64::consts::FRAC_PI_2,
+            hi: core::f64::consts::FRAC_PI_2,
+        },
+        Limit {
+            name: "latitude",
+            lo: -core::f64::consts::FRAC_PI_2,
+            hi: core::f64::consts::FRAC_PI_2,
+        },
+    ];
+    const REASONS: [&str; 3] = [
+        "no single finite slope with respect to hour_angle",
+        "no single finite slope with respect to declination",
+        "no single finite slope with respect to latitude",
+    ];
+    let v = value;
+    let x = zenith_distance_rate(v[0], v[1], v[2])?;
+    zenith_guard(value, std_dev)?;
+    propagate_with(
+        &LIMITS,
+        &REASONS,
+        x,
+        zenith_distance_rate_gradient(v),
+        value,
+        std_dev,
+        correlation,
+        tolerant,
+        None,
+    )
+}
+
+fn zenith_distance_rate_gradient(v: [f64; 3]) -> [f64; 3] {
+    let cc = libm::cos(v[2]) * libm::cos(v[1]);
+    let d = v[2] - v[1];
+    let hh = hav(v[0]);
+    let h = (hav(d) + cc * hh).min(1.0);
+    let q = libm::sqrt(h * (1.0 - h));
+    let (sh, ch) = (libm::sin(v[0]), libm::cos(v[0]));
+    let dh = [
+        cc * sh * 0.5,
+        -libm::sin(d) * 0.5 - libm::cos(v[2]) * libm::sin(v[1]) * hh,
+        libm::sin(d) * 0.5 - libm::sin(v[2]) * libm::cos(v[1]) * hh,
+    ];
+    let dc = [
+        0.0,
+        -libm::cos(v[2]) * libm::sin(v[1]),
+        -libm::sin(v[2]) * libm::cos(v[1]),
+    ];
+    let dsc = [ch * 0.5, 0.0, 0.0];
+    let r = cc * sh * 0.5 / q;
+    let part = |a: usize| {
+        (pick(&dc, a) * sh * 0.5 + cc * pick(&dsc, a)) / q
+            - r * (1.0 - 2.0 * h) / (2.0 * q * q) * pick(&dh, a)
+    };
+    [part(0), part(1), part(2)]
+}
+
+/// The rate of change of the zenith distance with the hour angle with the gradient (low-level form).
+///
+/// # Usage
+///
+/// Arrays of value and standard deviation and an optional correlation matrix (symmetric, diagonal 1,
+/// positive semidefinite). The gradient holds every partial derivative, also of an exact input.
+/// One `Measured` for each input, in the order of the plain function.
+/// The value has the bits of the plain [`zenith_distance_rate`]; the standard deviation comes from the exact
+/// partial derivatives. An input within 2 standard deviations of its limit gives a `near_limit`
+/// warning.
+///
+/// # Errors
+///
+/// The error of the plain call, a negative, infinite or NaN standard deviation, or an output that
+/// is unavailable because an input has no single finite slope.
+///
+/// # Examples
+///
+/// ```
+/// use ricemath_astro_obs::uncertain::Measured;
+/// use ricemath_astro_obs::horizon::zenith_distance_rate_propagate;
+/// let p = zenith_distance_rate_propagate([0.3, 0.2, 0.5], [0.001; 3], None).unwrap();
+/// assert!(p.output.std_dev > 0.0);
+/// assert_eq!(p.gradient.len(), 3);
+/// ```
+///
+/// # How it fits
+///
+/// This form of [`zenith_distance_rate`] carries a standard deviation with each number.
+///
+/// # See also
+///
+/// [`zenith_distance_rate`], the plain call; [`Measured`] and [`Uncertain`].
+pub fn zenith_distance_rate_propagate(
+    value: [f64; 3],
+    std_dev: [f64; 3],
+    correlation: Option<&[[f64; 3]; 3]>,
+) -> Result<Propagated<f64, 3>, UncertainError> {
+    zenith_distance_rate_core(value, std_dev, correlation, false)
+}
+
+/// The rate of change of the zenith distance with the hour angle with its standard deviation.
+///
+/// # Usage
+///
+/// One `Measured` for each input, in the order of the plain function.
+/// The value has the bits of the plain [`zenith_distance_rate`]; the standard deviation comes from the exact
+/// partial derivatives. An input within 2 standard deviations of its limit gives a `near_limit`
+/// warning.
+///
+/// # Errors
+///
+/// The error of the plain call, a negative, infinite or NaN standard deviation, or an output that
+/// is unavailable because an input has no single finite slope.
+///
+/// # Examples
+///
+/// ```
+/// use ricemath_astro_obs::uncertain::Measured;
+/// use ricemath_astro_obs::horizon::zenith_distance_rate_u;
+/// let y = zenith_distance_rate_u(Measured::new(0.3, 0.001).unwrap(), Measured::new(0.2, 0.001).unwrap(), Measured::new(0.5, 0.001).unwrap()).unwrap();
+/// assert!(y.std_dev > 0.0);
+/// ```
+///
+/// # How it fits
+///
+/// This form of [`zenith_distance_rate`] carries a standard deviation with each number.
+///
+/// # See also
+///
+/// [`zenith_distance_rate`], the plain call; [`Measured`] and [`Uncertain`].
+pub fn zenith_distance_rate_u(
+    hour_angle: Measured<f64>,
+    declination: Measured<f64>,
+    latitude: Measured<f64>,
+) -> Result<Uncertain<f64>, UncertainError> {
+    zenith_distance_rate_core(
+        [hour_angle.value(), declination.value(), latitude.value()],
+        [
+            hour_angle.std_dev(),
+            declination.std_dev(),
+            latitude.std_dev(),
+        ],
+        None,
+        true,
+    )
+    .map(|p| p.output)
+}
+
+/// The rate of change of the zenith distance with the hour angle with its standard deviation, for `f32`.
+///
+/// # Usage
+///
+/// The derivatives are calculated in `f64`; the value is the plain `f32` result and the standard
+/// deviation is rounded once at the end.
+/// One `Measured` for each input, in the order of the plain function.
+/// The value has the bits of the plain [`zenith_distance_rate`]; the standard deviation comes from the exact
+/// partial derivatives. An input within 2 standard deviations of its limit gives a `near_limit`
+/// warning.
+///
+/// # Errors
+///
+/// The error of the plain call, a negative, infinite or NaN standard deviation, or an output that
+/// is unavailable because an input has no single finite slope.
+///
+/// # Examples
+///
+/// ```
+/// use ricemath_astro_obs::uncertain::Measured;
+/// use ricemath_astro_obs::horizon::zenith_distance_rate_u_f32;
+/// let y = zenith_distance_rate_u_f32(Measured::new(0.3, 0.001).unwrap(), Measured::new(0.2, 0.001).unwrap(), Measured::new(0.5, 0.001).unwrap()).unwrap();
+/// assert!(y.std_dev > 0.0);
+/// ```
+///
+/// # How it fits
+///
+/// This form of [`zenith_distance_rate`] carries a standard deviation with each number.
+///
+/// # See also
+///
+/// [`zenith_distance_rate`], the plain call; [`Measured`] and [`Uncertain`].
+pub fn zenith_distance_rate_u_f32(
+    hour_angle: Measured<f32>,
+    declination: Measured<f32>,
+    latitude: Measured<f32>,
+) -> Result<Uncertain<f32>, UncertainError> {
+    let x = zenith_distance_rate(hour_angle.value(), declination.value(), latitude.value())?;
+    let p = zenith_distance_rate_core(
+        [
+            f64::from(hour_angle.value()),
+            f64::from(declination.value()),
+            f64::from(latitude.value()),
+        ],
+        [
+            f64::from(hour_angle.std_dev()),
+            f64::from(declination.std_dev()),
+            f64::from(latitude.std_dev()),
+        ],
+        None,
+        true,
+    )?;
+    narrow(x, p.output)
+}
+
+fn parallactic_angle_rate_core(
+    value: [f64; 3],
+    std_dev: [f64; 3],
+    correlation: Option<&[[f64; 3]; 3]>,
+    tolerant: bool,
+) -> Result<Propagated<f64, 3>, UncertainError> {
+    const LIMITS: [Limit; 3] = [
+        Limit {
+            name: "hour_angle",
+            lo: f64::NEG_INFINITY,
+            hi: f64::INFINITY,
+        },
+        Limit {
+            name: "declination",
+            lo: -core::f64::consts::FRAC_PI_2,
+            hi: core::f64::consts::FRAC_PI_2,
+        },
+        Limit {
+            name: "latitude",
+            lo: -core::f64::consts::FRAC_PI_2,
+            hi: core::f64::consts::FRAC_PI_2,
+        },
+    ];
+    const REASONS: [&str; 3] = [
+        "no single finite slope with respect to hour_angle",
+        "no single finite slope with respect to declination",
+        "no single finite slope with respect to latitude",
+    ];
+    let v = value;
+    let x = parallactic_angle_rate(v[0], v[1], v[2])?;
+    zenith_guard(value, std_dev)?;
+    propagate_with(
+        &LIMITS,
+        &REASONS,
+        x,
+        parallactic_angle_rate_gradient(v),
+        value,
+        std_dev,
+        correlation,
+        tolerant,
+        None,
+    )
+}
+
+fn parallactic_angle_rate_gradient(v: [f64; 3]) -> [f64; 3] {
+    let (y, x) = para_xy(v);
+    let (xt, yt) = para_xy_partials(v);
+    let cl = libm::cos(v[2]);
+    let (sh, ch) = (libm::sin(v[0]), libm::cos(v[0]));
+    let (sd, cd) = (libm::sin(v[1]), libm::cos(v[1]));
+    let sl = libm::sin(v[2]);
+    let yp = ch * cl;
+    let xp = cl * sd * sh;
+    let ypt = [-sh * cl, -ch * sl, 0.0];
+    let xpt = [cl * sd * ch, -sl * sd * sh, cl * cd * sh];
+    let n = x * yp - y * xp;
+    let r2 = x * x + y * y;
+    let part = |i: usize| {
+        let nt = pick(&xt, i) * yp + x * pick(&ypt, i) - pick(&yt, i) * xp - y * pick(&xpt, i);
+        let dt = 2.0 * (x * pick(&xt, i) + y * pick(&yt, i));
+        nt / r2 - n * dt / (r2 * r2)
+    };
+    [part(0), part(1), part(2)]
+}
+
+/// The rate of change of the parallactic angle with the hour angle with the gradient (low-level form).
+///
+/// # Usage
+///
+/// Arrays of value and standard deviation and an optional correlation matrix (symmetric, diagonal 1,
+/// positive semidefinite). The gradient holds every partial derivative, also of an exact input.
+/// One `Measured` for each input, in the order of the plain function.
+/// The value has the bits of the plain [`parallactic_angle_rate`]; the standard deviation comes from the exact
+/// partial derivatives. An input within 2 standard deviations of its limit gives a `near_limit`
+/// warning.
+///
+/// # Errors
+///
+/// The error of the plain call, a negative, infinite or NaN standard deviation, or an output that
+/// is unavailable because an input has no single finite slope.
+///
+/// # Examples
+///
+/// ```
+/// use ricemath_astro_obs::uncertain::Measured;
+/// use ricemath_astro_obs::horizon::parallactic_angle_rate_propagate;
+/// let p = parallactic_angle_rate_propagate([0.3, 0.2, 0.5], [0.001; 3], None).unwrap();
+/// assert!(p.output.std_dev > 0.0);
+/// assert_eq!(p.gradient.len(), 3);
+/// ```
+///
+/// # How it fits
+///
+/// This form of [`parallactic_angle_rate`] carries a standard deviation with each number.
+///
+/// # See also
+///
+/// [`parallactic_angle_rate`], the plain call; [`Measured`] and [`Uncertain`].
+pub fn parallactic_angle_rate_propagate(
+    value: [f64; 3],
+    std_dev: [f64; 3],
+    correlation: Option<&[[f64; 3]; 3]>,
+) -> Result<Propagated<f64, 3>, UncertainError> {
+    parallactic_angle_rate_core(value, std_dev, correlation, false)
+}
+
+/// The rate of change of the parallactic angle with the hour angle with its standard deviation.
+///
+/// # Usage
+///
+/// One `Measured` for each input, in the order of the plain function.
+/// The value has the bits of the plain [`parallactic_angle_rate`]; the standard deviation comes from the exact
+/// partial derivatives. An input within 2 standard deviations of its limit gives a `near_limit`
+/// warning.
+///
+/// # Errors
+///
+/// The error of the plain call, a negative, infinite or NaN standard deviation, or an output that
+/// is unavailable because an input has no single finite slope.
+///
+/// # Examples
+///
+/// ```
+/// use ricemath_astro_obs::uncertain::Measured;
+/// use ricemath_astro_obs::horizon::parallactic_angle_rate_u;
+/// let y = parallactic_angle_rate_u(Measured::new(0.3, 0.001).unwrap(), Measured::new(0.2, 0.001).unwrap(), Measured::new(0.5, 0.001).unwrap()).unwrap();
+/// assert!(y.std_dev > 0.0);
+/// ```
+///
+/// # How it fits
+///
+/// This form of [`parallactic_angle_rate`] carries a standard deviation with each number.
+///
+/// # See also
+///
+/// [`parallactic_angle_rate`], the plain call; [`Measured`] and [`Uncertain`].
+pub fn parallactic_angle_rate_u(
+    hour_angle: Measured<f64>,
+    declination: Measured<f64>,
+    latitude: Measured<f64>,
+) -> Result<Uncertain<f64>, UncertainError> {
+    parallactic_angle_rate_core(
+        [hour_angle.value(), declination.value(), latitude.value()],
+        [
+            hour_angle.std_dev(),
+            declination.std_dev(),
+            latitude.std_dev(),
+        ],
+        None,
+        true,
+    )
+    .map(|p| p.output)
+}
+
+/// The rate of change of the parallactic angle with the hour angle with its standard deviation, for `f32`.
+///
+/// # Usage
+///
+/// The derivatives are calculated in `f64`; the value is the plain `f32` result and the standard
+/// deviation is rounded once at the end.
+/// One `Measured` for each input, in the order of the plain function.
+/// The value has the bits of the plain [`parallactic_angle_rate`]; the standard deviation comes from the exact
+/// partial derivatives. An input within 2 standard deviations of its limit gives a `near_limit`
+/// warning.
+///
+/// # Errors
+///
+/// The error of the plain call, a negative, infinite or NaN standard deviation, or an output that
+/// is unavailable because an input has no single finite slope.
+///
+/// # Examples
+///
+/// ```
+/// use ricemath_astro_obs::uncertain::Measured;
+/// use ricemath_astro_obs::horizon::parallactic_angle_rate_u_f32;
+/// let y = parallactic_angle_rate_u_f32(Measured::new(0.3, 0.001).unwrap(), Measured::new(0.2, 0.001).unwrap(), Measured::new(0.5, 0.001).unwrap()).unwrap();
+/// assert!(y.std_dev > 0.0);
+/// ```
+///
+/// # How it fits
+///
+/// This form of [`parallactic_angle_rate`] carries a standard deviation with each number.
+///
+/// # See also
+///
+/// [`parallactic_angle_rate`], the plain call; [`Measured`] and [`Uncertain`].
+pub fn parallactic_angle_rate_u_f32(
+    hour_angle: Measured<f32>,
+    declination: Measured<f32>,
+    latitude: Measured<f32>,
+) -> Result<Uncertain<f32>, UncertainError> {
+    let x = parallactic_angle_rate(hour_angle.value(), declination.value(), latitude.value())?;
+    let p = parallactic_angle_rate_core(
+        [
+            f64::from(hour_angle.value()),
+            f64::from(declination.value()),
+            f64::from(latitude.value()),
+        ],
+        [
+            f64::from(hour_angle.std_dev()),
+            f64::from(declination.std_dev()),
+            f64::from(latitude.std_dev()),
+        ],
+        None,
+        true,
+    )?;
+    narrow(x, p.output)
+}
