@@ -1,7 +1,7 @@
 //! Measured `_u` and `_f32_u` C exports: bits of the value, warnings, errors, threads and the
 //! header inventory. Each test names its Given / When / Then in a comment.
 
-use std::ptr::{null, null_mut};
+use core::ptr::{null, null_mut};
 
 use ricemath_astro_obs_capi::measured::{RmMeasured, RmMeasuredOut};
 use ricemath_astro_obs_capi::measured::{
@@ -46,7 +46,7 @@ fn field_of(code_args: (RmMeasured<f64>, RmMeasured<f64>)) -> (i32, String) {
         .take_while(|c| **c != 0)
         .map(|c| c.to_ne_bytes()[0])
         .collect();
-    (code, String::from_utf8(field).unwrap())
+    (code, String::from_utf8_lossy(&field).into_owned())
 }
 
 /// Given a reference input, When the measured call and the plain call run, Then the value has
@@ -57,10 +57,8 @@ fn value_bits_and_std_dev_agree_with_plain_and_propagate() {
     assert_eq!(code, 0);
     let mut plain = 0.0;
     // SAFETY: valid pointers.
-    assert_eq!(
-        unsafe { rm_astroobs_airmass_spherical(0.5, 758.0, &raw mut plain, null_mut()) },
-        0
-    );
+    let code = unsafe { rm_astroobs_airmass_spherical(0.5, 758.0, &raw mut plain, null_mut()) };
+    assert_eq!(code, 0);
     assert_eq!(out.value.to_bits(), plain.to_bits());
     let (v, s) = ([0.5, 758.0], [0.01, 0.5]);
     let (mut pv, mut ps, mut note, mut g) = (0.0, 0.0, 0, [0.0; 2]);
@@ -90,7 +88,7 @@ fn exact_inputs_give_zero_deviation() {
 }
 
 /// Given a zenith within 2 standard deviations of pi/2, When the call runs, Then the status is 0
-/// and the note is near_limit for input 0.
+/// and the note is `near_limit` for input 0.
 #[test]
 fn warning_has_status_zero_and_a_note() {
     let (code, out, _) = spherical(m(core::f64::consts::FRAC_PI_2 - 0.001, 0.01), m(758.0, 0.0));
@@ -99,7 +97,7 @@ fn warning_has_status_zero_and_a_note() {
 }
 
 /// Given a bad deviation, a range error or a null out, When the call runs, Then the status names
-/// the input, the field is std_dev for a deviation and the output is unchanged.
+/// the input, the field is `std_dev` for a deviation and the output is unchanged.
 #[test]
 fn errors_name_the_reason_and_keep_the_output() {
     for bad in [-1.0, f64::INFINITY, f64::NAN] {
@@ -132,30 +130,23 @@ fn f32_value_bits_match_plain() {
         note: -1,
     };
     // SAFETY: valid pointers.
-    assert_eq!(
-        unsafe { rm_astroobs_airmass_plane_parallel_f32_u(z, &raw mut out, null_mut()) },
-        0
-    );
+    let code = unsafe { rm_astroobs_airmass_plane_parallel_f32_u(z, &raw mut out, null_mut()) };
+    assert_eq!(code, 0);
     let mut plain = 0.0_f32;
     // SAFETY: valid pointers.
-    assert_eq!(
-        unsafe { rm_astroobs_airmass_plane_parallel_f32(0.5, &raw mut plain, null_mut()) },
-        0
-    );
+    let code = unsafe { rm_astroobs_airmass_plane_parallel_f32(0.5, &raw mut plain, null_mut()) };
+    assert_eq!(code, 0);
     assert_eq!(out.value.to_bits(), plain.to_bits());
     assert!(out.std_dev > 0.0 && out.note == 0);
     let mut o64 = SENTINEL;
     // SAFETY: valid pointers.
-    assert_eq!(
-        unsafe { rm_astroobs_airmass_plane_parallel_u(m(0.5, 0.01), &raw mut o64, null_mut()) },
-        0
-    );
+    let code =
+        unsafe { rm_astroobs_airmass_plane_parallel_u(m(0.5, 0.01), &raw mut o64, null_mut()) };
+    assert_eq!(code, 0);
     let mut p64 = 0.0;
     // SAFETY: valid pointers.
-    assert_eq!(
-        unsafe { rm_astroobs_airmass_plane_parallel(0.5, &raw mut p64, null_mut()) },
-        0
-    );
+    let code = unsafe { rm_astroobs_airmass_plane_parallel(0.5, &raw mut p64, null_mut()) };
+    assert_eq!(code, 0);
     assert_eq!(o64.value.to_bits(), p64.to_bits());
     let r = RmMeasured {
         value: 758.0_f32,
@@ -167,10 +158,8 @@ fn f32_value_bits_match_plain() {
         note: -1,
     };
     // SAFETY: valid pointers.
-    assert_eq!(
-        unsafe { rm_astroobs_airmass_spherical_f32_u(z, r, &raw mut o2, null_mut()) },
-        0
-    );
+    let code = unsafe { rm_astroobs_airmass_spherical_f32_u(z, r, &raw mut o2, null_mut()) };
+    assert_eq!(code, 0);
 }
 
 /// Given four threads, When each repeats success, warning and error cases, Then the results
