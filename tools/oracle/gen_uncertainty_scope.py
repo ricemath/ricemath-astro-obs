@@ -24,7 +24,9 @@ def functions():
     for path in sorted(glob.glob(str(ROOT / "src" / "*.rs"))):
         text = Path(path).read_text()
         lines = text.splitlines()
-        for m in re.finditer(r"^pub fn (\w+)<T: Float>\((.*?)\)\s*->\s*([^{]*)\{", text, re.S | re.M):
+        for m in re.finditer(
+            r"^pub fn (\w+)<T: Float>\((.*?)\)\s*->\s*([^{]*)\{", text, re.DOTALL | re.MULTILINE
+        ):
             line_no = text[: m.start()].count("\n")
             doc = []
             i = line_no - 1
@@ -38,7 +40,11 @@ def functions():
 
 
 def limits(doc):
-    keep = [d for d in doc if re.search(r"must be|must lie|is finite|in \[", d) and not d.startswith("[`Error")]
+    keep = [
+        d
+        for d in doc
+        if re.search(r"must be|must lie|is finite|in \[", d) and not d.startswith("[`Error")
+    ]
     text = " ".join(keep).replace("|", "/").replace("`", "")
     return text[:300] if text else "see the doc of the function"
 
@@ -57,7 +63,12 @@ def seam_airmass_spherical():
         return mp.hypot(rc, mp.sqrt(top)) - rc
 
     z0 = mp.pi / 2
-    return "zenith = pi/2 (cos = 0), radius_ratio 758", a(z0) - b(z0), mp.diff(b, z0), mp.diff(a, z0)
+    return (
+        "zenith = pi/2 (cos = 0), radius_ratio 758",
+        a(z0) - b(z0),
+        mp.diff(b, z0),
+        mp.diff(a, z0),
+    )
 
 
 def seam_airmass_exponential():
@@ -65,7 +76,9 @@ def seam_airmass_exponential():
 
     def x(z):
         s = r * mp.sin(z)
-        return mp.quad(lambda u: mp.exp(-u) / mp.sqrt(1 - (s / (r + u)) ** 2), [0, 1, 10, 100, mp.inf])
+        return mp.quad(
+            lambda u: mp.exp(-u) / mp.sqrt(1 - (s / (r + u)) ** 2), [0, 1, 10, 100, mp.inf]
+        )
 
     h = mp.mpf("1e-25")
     return "zenith = 0 (returns 1), radius_ratio 758", x(h * h) - 1, mp.mpf(0), (x(h) - 1) / h
@@ -85,7 +98,12 @@ def seam_refraction_from_true():
         return mp.asin(s / n * (n - 1) * (n + 1) / (root + c))
 
     n0 = mp.mpf(2)
-    return "index = 2 (root formula changes), true_zenith 1 rad", r_a(n0) - r_b(n0), mp.diff(r_a, n0), mp.diff(r_b, n0)
+    return (
+        "index = 2 (root formula changes), true_zenith 1 rad",
+        r_a(n0) - r_b(n0),
+        mp.diff(r_a, n0),
+        mp.diff(r_b, n0),
+    )
 
 
 def seam_magnitude_sum():
@@ -98,7 +116,12 @@ def seam_magnitude_sum():
         return 10 - mp.mpf(5) / 2 * mp.log10(1 + 10 ** (-mp.mpf(2) / 5 * d))
 
     m0 = mp.mpf(10)
-    return "magnitude_1 = magnitude_2 (min and abs switch)", f_low(m0) - f_high(m0), mp.diff(f_low, m0), mp.diff(f_high, m0)
+    return (
+        "magnitude_1 = magnitude_2 (min and abs switch)",
+        f_low(m0) - f_high(m0),
+        mp.diff(f_low, m0),
+        mp.diff(f_high, m0),
+    )
 
 
 def guard_bound():
@@ -138,13 +161,17 @@ def verdict(step, slope_l, slope_r):
     return kind
 
 
-def main():
+def main() -> None:
     rows = []
     seam_notes = []
     for name, mod, params, ret, doc in functions():
         in_scope = "&[" not in params and ret.startswith("Result<T, Error>")
         if not in_scope:
-            reason = "takes arrays (slices); not a real-number function" if "&[" in params else "returns a record of arrays"
+            reason = (
+                "takes arrays (slices); not a real-number function"
+                if "&[" in params
+                else "returns a record of arrays"
+            )
             rows.append(f"| `{name}` | `{mod}` | not in scope | {reason} | | |")
             continue
         seam = "none: one formula over the whole limit range"
