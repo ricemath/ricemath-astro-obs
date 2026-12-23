@@ -255,18 +255,25 @@ func TestEveryRustFunctionHasAGoFunction(t *testing.T) {
 		"limiting_source_rate_ccd":       LimitingSourceRateCcd[float64],
 	}
 	pattern := regexp.MustCompile(`(?m)^pub fn ([a-z][a-z0-9_]*)`)
+	pendingGo := pendingGoNames()
 	seen := make(map[string]bool)
+	seenPending := make(map[string]bool)
 	for _, module := range []string{"airmass", "chapman", "extinction", "fluxdensity", "horizon", "magnitude", "platescale", "refraction", "snr"} {
 		source, _, _ := strings.Cut(readSnrRustModule(t, module), "#[cfg(test)]")
 		for _, match := range pattern.FindAllStringSubmatch(source, -1) {
 			name := match[1]
-			if strings.HasSuffix(name, "_u") || strings.HasSuffix(name, "_u_f32") || strings.HasSuffix(name, "_propagate") {
-				continue // uncertain forms: the Go row of this series ports them later
+			if pendingGo[name] {
+				reject(t, ports[name] != nil, "pendingGo name %s has a Go function", name)
+				seenPending[name] = true
+				continue
 			}
 			reject(t, seen[name], "duplicate Rust function %s", name)
 			seen[name] = true
 			reject(t, ports[name] == nil, "Rust function %s has no Go port", name)
 		}
+	}
+	for name := range pendingGo {
+		reject(t, !seenPending[name], "pendingGo name %s is absent from Rust", name)
 	}
 	for name := range ports {
 		reject(t, !seen[name], "Go inventory function %s absent from Rust", name)
@@ -281,4 +288,108 @@ func readSnrRustModule(t *testing.T, module string) string {
 		t.Fatal(err)
 	}
 	return string(data)
+}
+
+// pendingGoText holds the exact pendingGo names, one for each Rust uncertain form.
+const pendingGoText = `
+	ab_magnitude_propagate
+	ab_magnitude_u
+	ab_magnitude_u_f32
+	absolute_magnitude_propagate
+	absolute_magnitude_u
+	absolute_magnitude_u_f32
+	airmass_exponential_propagate
+	airmass_exponential_u
+	airmass_exponential_u_f32
+	airmass_plane_parallel_propagate
+	airmass_plane_parallel_u
+	airmass_plane_parallel_u_f32
+	airmass_spherical_propagate
+	airmass_spherical_u
+	airmass_spherical_u_f32
+	angstrom_exponent_propagate
+	angstrom_exponent_u
+	angstrom_exponent_u_f32
+	count_rate_propagate
+	count_rate_u
+	count_rate_u_f32
+	distance_from_modulus_propagate
+	distance_from_modulus_u
+	distance_from_modulus_u_f32
+	distance_modulus_propagate
+	distance_modulus_u
+	distance_modulus_u_f32
+	extinction_from_optical_depth_propagate
+	extinction_from_optical_depth_u
+	extinction_from_optical_depth_u_f32
+	extra_atmospheric_magnitude_propagate
+	extra_atmospheric_magnitude_u
+	extra_atmospheric_magnitude_u_f32
+	flux_density_from_ab_propagate
+	flux_density_from_ab_u
+	flux_density_from_ab_u_f32
+	flux_density_from_st_propagate
+	flux_density_from_st_u
+	flux_density_from_st_u_f32
+	flux_lambda_from_nu_propagate
+	flux_lambda_from_nu_u
+	flux_lambda_from_nu_u_f32
+	flux_nu_from_lambda_propagate
+	flux_nu_from_lambda_u
+	flux_nu_from_lambda_u_f32
+	flux_ratio_from_magnitude_propagate
+	flux_ratio_from_magnitude_u
+	flux_ratio_from_magnitude_u_f32
+	hour_angle_at_zenith_distance_propagate
+	hour_angle_at_zenith_distance_u
+	hour_angle_at_zenith_distance_u_f32
+	magnitude_from_flux_ratio_propagate
+	magnitude_from_flux_ratio_u
+	magnitude_from_flux_ratio_u_f32
+	magnitude_per_pixel_propagate
+	magnitude_per_pixel_u
+	magnitude_per_pixel_u_f32
+	magnitude_sum_propagate
+	magnitude_sum_u
+	magnitude_sum_u_f32
+	observed_magnitude_propagate
+	observed_magnitude_u
+	observed_magnitude_u_f32
+	optical_depth_from_extinction_propagate
+	optical_depth_from_extinction_u
+	optical_depth_from_extinction_u_f32
+	optical_depth_power_law_propagate
+	optical_depth_power_law_u
+	optical_depth_power_law_u_f32
+	parallactic_angle_propagate
+	parallactic_angle_rate_propagate
+	parallactic_angle_rate_u
+	parallactic_angle_rate_u_f32
+	parallactic_angle_u
+	parallactic_angle_u_f32
+	rayleigh_optical_depth_propagate
+	rayleigh_optical_depth_u
+	rayleigh_optical_depth_u_f32
+	st_magnitude_propagate
+	st_magnitude_u
+	st_magnitude_u_f32
+	transmission_propagate
+	transmission_u
+	transmission_u_f32
+	zenith_distance_propagate
+	zenith_distance_rate_propagate
+	zenith_distance_rate_u
+	zenith_distance_rate_u_f32
+	zenith_distance_u
+	zenith_distance_u_f32
+`
+
+// pendingGoNames lists each Rust uncertain form (the _u, _u_f32 and _propagate functions) that Go does
+// not have yet. The Go row for uncertain numbers empties this list.
+func pendingGoNames() map[string]bool {
+	pending := make(map[string]bool)
+	for _, name := range strings.Fields(pendingGoText) {
+		pending[name] = true
+	}
+	return pending
 }

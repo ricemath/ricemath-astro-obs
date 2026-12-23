@@ -364,7 +364,9 @@ pub fn flux_lambda_from_nu<T: Float>(flux_density: T, wavelength: T) -> Result<T
     value(flux_density / wavelength / wavelength / T::JY_PER_FLAMBDA_A2)
 }
 
-use crate::uncertain::{Limit, Measured, Propagated, Uncertain, UncertainError, narrow, propagate};
+use crate::uncertain::{
+    Limit, Measured, Propagated, Uncertain, UncertainError, narrow, propagate, propagate_with,
+};
 
 /// The AB magnitude of a flux density with the gradient (low-level form).
 ///
@@ -860,6 +862,365 @@ pub fn flux_density_from_st_u_f32(
         [f64::from(magnitude.value())],
         [f64::from(magnitude.std_dev())],
         None,
+    )?;
+    narrow(x, p.output)
+}
+
+fn flux_nu_from_lambda_core(
+    value: [f64; 2],
+    std_dev: [f64; 2],
+    correlation: Option<&[[f64; 2]; 2]>,
+    tolerant: bool,
+) -> Result<Propagated<f64, 2>, UncertainError> {
+    const LIMITS: [Limit; 2] = [
+        Limit {
+            name: "flux_density",
+            lo: f64::NEG_INFINITY,
+            hi: f64::INFINITY,
+        },
+        Limit {
+            name: "wavelength",
+            lo: 0.0,
+            hi: f64::INFINITY,
+        },
+    ];
+    const REASONS: [&str; 2] = [
+        "no single finite slope with respect to flux_density",
+        "no single finite slope with respect to wavelength",
+    ];
+    let v = value;
+    let x = flux_nu_from_lambda(v[0], v[1])?;
+    propagate_with(
+        &LIMITS,
+        &REASONS,
+        x,
+        flux_nu_from_lambda_gradient(v),
+        value,
+        std_dev,
+        correlation,
+        tolerant,
+        None,
+    )
+}
+
+fn flux_nu_from_lambda_gradient(v: [f64; 2]) -> [f64; 2] {
+    let k = <f64 as Float>::JY_PER_FLAMBDA_A2;
+    [v[1] * v[1] * k, 2.0 * v[0] * v[1] * k]
+}
+
+/// The flux density per unit frequency of a flux density per unit wavelength with the gradient (low-level form).
+///
+/// # Usage
+///
+/// Arrays of value and standard deviation and an optional correlation matrix (symmetric, diagonal 1,
+/// positive semidefinite). The gradient holds every partial derivative, also of an exact input.
+/// One `Measured` for each input, in the order of the plain function.
+/// The value has the bits of the plain [`flux_nu_from_lambda`]; the standard deviation comes from the exact
+/// partial derivatives. An input within 2 standard deviations of its limit gives a `near_limit`
+/// warning.
+///
+/// # Errors
+///
+/// The error of the plain call, a negative, infinite or NaN standard deviation, or an output that
+/// is unavailable because an input has no single finite slope.
+///
+/// # Examples
+///
+/// ```
+/// use ricemath_astro_obs::uncertain::Measured;
+/// use ricemath_astro_obs::fluxdensity::flux_nu_from_lambda_propagate;
+/// let p = flux_nu_from_lambda_propagate([1.0e-17, 5500.0], [0.001; 2], None).unwrap();
+/// assert!(p.output.std_dev > 0.0);
+/// assert_eq!(p.gradient.len(), 2);
+/// ```
+///
+/// # How it fits
+///
+/// This form of [`flux_nu_from_lambda`] carries a standard deviation with each number.
+///
+/// # See also
+///
+/// [`flux_nu_from_lambda`], the plain call; [`Measured`] and [`Uncertain`].
+pub fn flux_nu_from_lambda_propagate(
+    value: [f64; 2],
+    std_dev: [f64; 2],
+    correlation: Option<&[[f64; 2]; 2]>,
+) -> Result<Propagated<f64, 2>, UncertainError> {
+    flux_nu_from_lambda_core(value, std_dev, correlation, false)
+}
+
+/// The flux density per unit frequency of a flux density per unit wavelength with its standard deviation.
+///
+/// # Usage
+///
+/// One `Measured` for each input, in the order of the plain function.
+/// The value has the bits of the plain [`flux_nu_from_lambda`]; the standard deviation comes from the exact
+/// partial derivatives. An input within 2 standard deviations of its limit gives a `near_limit`
+/// warning.
+///
+/// # Errors
+///
+/// The error of the plain call, a negative, infinite or NaN standard deviation, or an output that
+/// is unavailable because an input has no single finite slope.
+///
+/// # Examples
+///
+/// ```
+/// use ricemath_astro_obs::uncertain::Measured;
+/// use ricemath_astro_obs::fluxdensity::flux_nu_from_lambda_u;
+/// let y = flux_nu_from_lambda_u(Measured::new(1.0e-17, 0.001).unwrap(), Measured::new(5500.0, 0.001).unwrap()).unwrap();
+/// assert!(y.std_dev > 0.0);
+/// ```
+///
+/// # How it fits
+///
+/// This form of [`flux_nu_from_lambda`] carries a standard deviation with each number.
+///
+/// # See also
+///
+/// [`flux_nu_from_lambda`], the plain call; [`Measured`] and [`Uncertain`].
+pub fn flux_nu_from_lambda_u(
+    flux_density: Measured<f64>,
+    wavelength: Measured<f64>,
+) -> Result<Uncertain<f64>, UncertainError> {
+    flux_nu_from_lambda_core(
+        [flux_density.value(), wavelength.value()],
+        [flux_density.std_dev(), wavelength.std_dev()],
+        None,
+        true,
+    )
+    .map(|p| p.output)
+}
+
+/// The flux density per unit frequency of a flux density per unit wavelength with its standard deviation, for `f32`.
+///
+/// # Usage
+///
+/// The derivatives are calculated in `f64`; the value is the plain `f32` result and the standard
+/// deviation is rounded once at the end.
+/// One `Measured` for each input, in the order of the plain function.
+/// The value has the bits of the plain [`flux_nu_from_lambda`]; the standard deviation comes from the exact
+/// partial derivatives. An input within 2 standard deviations of its limit gives a `near_limit`
+/// warning.
+///
+/// # Errors
+///
+/// The error of the plain call, a negative, infinite or NaN standard deviation, or an output that
+/// is unavailable because an input has no single finite slope.
+///
+/// # Examples
+///
+/// ```
+/// use ricemath_astro_obs::uncertain::Measured;
+/// use ricemath_astro_obs::fluxdensity::flux_nu_from_lambda_u_f32;
+/// let y = flux_nu_from_lambda_u_f32(Measured::new(1.0e-17, 0.001).unwrap(), Measured::new(5500.0, 0.001).unwrap()).unwrap();
+/// assert!(y.std_dev > 0.0);
+/// ```
+///
+/// # How it fits
+///
+/// This form of [`flux_nu_from_lambda`] carries a standard deviation with each number.
+///
+/// # See also
+///
+/// [`flux_nu_from_lambda`], the plain call; [`Measured`] and [`Uncertain`].
+pub fn flux_nu_from_lambda_u_f32(
+    flux_density: Measured<f32>,
+    wavelength: Measured<f32>,
+) -> Result<Uncertain<f32>, UncertainError> {
+    let x = flux_nu_from_lambda(flux_density.value(), wavelength.value())?;
+    let p = flux_nu_from_lambda_core(
+        [
+            f64::from(flux_density.value()),
+            f64::from(wavelength.value()),
+        ],
+        [
+            f64::from(flux_density.std_dev()),
+            f64::from(wavelength.std_dev()),
+        ],
+        None,
+        true,
+    )?;
+    narrow(x, p.output)
+}
+
+fn flux_lambda_from_nu_core(
+    value: [f64; 2],
+    std_dev: [f64; 2],
+    correlation: Option<&[[f64; 2]; 2]>,
+    tolerant: bool,
+) -> Result<Propagated<f64, 2>, UncertainError> {
+    const LIMITS: [Limit; 2] = [
+        Limit {
+            name: "flux_density",
+            lo: f64::NEG_INFINITY,
+            hi: f64::INFINITY,
+        },
+        Limit {
+            name: "wavelength",
+            lo: 0.0,
+            hi: f64::INFINITY,
+        },
+    ];
+    const REASONS: [&str; 2] = [
+        "no single finite slope with respect to flux_density",
+        "no single finite slope with respect to wavelength",
+    ];
+    let v = value;
+    let x = flux_lambda_from_nu(v[0], v[1])?;
+    propagate_with(
+        &LIMITS,
+        &REASONS,
+        x,
+        flux_lambda_from_nu_gradient(v),
+        value,
+        std_dev,
+        correlation,
+        tolerant,
+        None,
+    )
+}
+
+fn flux_lambda_from_nu_gradient(v: [f64; 2]) -> [f64; 2] {
+    let k = <f64 as Float>::JY_PER_FLAMBDA_A2;
+    [
+        1.0 / (v[1] * v[1] * k),
+        -2.0 * v[0] / (v[1] * v[1] * v[1] * k),
+    ]
+}
+
+/// The flux density per unit wavelength of a flux density per unit frequency with the gradient (low-level form).
+///
+/// # Usage
+///
+/// Arrays of value and standard deviation and an optional correlation matrix (symmetric, diagonal 1,
+/// positive semidefinite). The gradient holds every partial derivative, also of an exact input.
+/// One `Measured` for each input, in the order of the plain function.
+/// The value has the bits of the plain [`flux_lambda_from_nu`]; the standard deviation comes from the exact
+/// partial derivatives. An input within 2 standard deviations of its limit gives a `near_limit`
+/// warning.
+///
+/// # Errors
+///
+/// The error of the plain call, a negative, infinite or NaN standard deviation, or an output that
+/// is unavailable because an input has no single finite slope.
+///
+/// # Examples
+///
+/// ```
+/// use ricemath_astro_obs::uncertain::Measured;
+/// use ricemath_astro_obs::fluxdensity::flux_lambda_from_nu_propagate;
+/// let p = flux_lambda_from_nu_propagate([3631.0, 5500.0], [0.001; 2], None).unwrap();
+/// assert!(p.output.std_dev > 0.0);
+/// assert_eq!(p.gradient.len(), 2);
+/// ```
+///
+/// # How it fits
+///
+/// This form of [`flux_lambda_from_nu`] carries a standard deviation with each number.
+///
+/// # See also
+///
+/// [`flux_lambda_from_nu`], the plain call; [`Measured`] and [`Uncertain`].
+pub fn flux_lambda_from_nu_propagate(
+    value: [f64; 2],
+    std_dev: [f64; 2],
+    correlation: Option<&[[f64; 2]; 2]>,
+) -> Result<Propagated<f64, 2>, UncertainError> {
+    flux_lambda_from_nu_core(value, std_dev, correlation, false)
+}
+
+/// The flux density per unit wavelength of a flux density per unit frequency with its standard deviation.
+///
+/// # Usage
+///
+/// One `Measured` for each input, in the order of the plain function.
+/// The value has the bits of the plain [`flux_lambda_from_nu`]; the standard deviation comes from the exact
+/// partial derivatives. An input within 2 standard deviations of its limit gives a `near_limit`
+/// warning.
+///
+/// # Errors
+///
+/// The error of the plain call, a negative, infinite or NaN standard deviation, or an output that
+/// is unavailable because an input has no single finite slope.
+///
+/// # Examples
+///
+/// ```
+/// use ricemath_astro_obs::uncertain::Measured;
+/// use ricemath_astro_obs::fluxdensity::flux_lambda_from_nu_u;
+/// let y = flux_lambda_from_nu_u(Measured::new(3631.0, 0.001).unwrap(), Measured::new(5500.0, 0.001).unwrap()).unwrap();
+/// assert!(y.std_dev > 0.0);
+/// ```
+///
+/// # How it fits
+///
+/// This form of [`flux_lambda_from_nu`] carries a standard deviation with each number.
+///
+/// # See also
+///
+/// [`flux_lambda_from_nu`], the plain call; [`Measured`] and [`Uncertain`].
+pub fn flux_lambda_from_nu_u(
+    flux_density: Measured<f64>,
+    wavelength: Measured<f64>,
+) -> Result<Uncertain<f64>, UncertainError> {
+    flux_lambda_from_nu_core(
+        [flux_density.value(), wavelength.value()],
+        [flux_density.std_dev(), wavelength.std_dev()],
+        None,
+        true,
+    )
+    .map(|p| p.output)
+}
+
+/// The flux density per unit wavelength of a flux density per unit frequency with its standard deviation, for `f32`.
+///
+/// # Usage
+///
+/// The derivatives are calculated in `f64`; the value is the plain `f32` result and the standard
+/// deviation is rounded once at the end.
+/// One `Measured` for each input, in the order of the plain function.
+/// The value has the bits of the plain [`flux_lambda_from_nu`]; the standard deviation comes from the exact
+/// partial derivatives. An input within 2 standard deviations of its limit gives a `near_limit`
+/// warning.
+///
+/// # Errors
+///
+/// The error of the plain call, a negative, infinite or NaN standard deviation, or an output that
+/// is unavailable because an input has no single finite slope.
+///
+/// # Examples
+///
+/// ```
+/// use ricemath_astro_obs::uncertain::Measured;
+/// use ricemath_astro_obs::fluxdensity::flux_lambda_from_nu_u_f32;
+/// let y = flux_lambda_from_nu_u_f32(Measured::new(3631.0, 0.001).unwrap(), Measured::new(5500.0, 0.001).unwrap()).unwrap();
+/// assert!(y.std_dev > 0.0);
+/// ```
+///
+/// # How it fits
+///
+/// This form of [`flux_lambda_from_nu`] carries a standard deviation with each number.
+///
+/// # See also
+///
+/// [`flux_lambda_from_nu`], the plain call; [`Measured`] and [`Uncertain`].
+pub fn flux_lambda_from_nu_u_f32(
+    flux_density: Measured<f32>,
+    wavelength: Measured<f32>,
+) -> Result<Uncertain<f32>, UncertainError> {
+    let x = flux_lambda_from_nu(flux_density.value(), wavelength.value())?;
+    let p = flux_lambda_from_nu_core(
+        [
+            f64::from(flux_density.value()),
+            f64::from(wavelength.value()),
+        ],
+        [
+            f64::from(flux_density.std_dev()),
+            f64::from(wavelength.std_dev()),
+        ],
+        None,
+        true,
     )?;
     narrow(x, p.output)
 }
