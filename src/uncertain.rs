@@ -24,7 +24,7 @@ use crate::float::Float;
 /// # Examples
 ///
 /// ```
-/// use ricemath_astroobs::uncertain::Measured;
+/// use ricemath_astro_obs::uncertain::Measured;
 /// let m = Measured::new(1.5_f64, 0.1).unwrap();
 /// assert_eq!(m.value(), 1.5);
 /// assert!(Measured::new(1.5_f64, -0.1).is_err());
