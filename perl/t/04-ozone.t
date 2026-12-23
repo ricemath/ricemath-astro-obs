@@ -31,6 +31,9 @@ for my $suffix ( q{}, '_f32' ) {
         my ( $error, $want, $scale ) = @a[ 4, 5, 6 ];
         my $code = Math::RiceMath::AstroObs->can( $function . $suffix ) or croak $function;
         my @args = map { list_or_number($_) } grep { $_ ne q{-} } @a[ 0 .. 3 ];
+        if ( $function =~ /cross_section_interpolated|from_table/xms ) {
+            @args[ 0, 1 ] = map { ref $_ ? $_ : [ split /,/xms, $_ ] } @args[ 0, 1 ];
+        }
         if ( $error ne q{-} ) {
             my ($field) = $error =~ /^InvalidInput:(\w+)/xms;
             my $got = dies { $code->(@args) };
