@@ -27,25 +27,6 @@ func tolerantForm(s *uSpec) *uSpec {
 	return &c
 }
 
-// uInputs splits measured inputs into the value and standard deviation slices of the shared core.
-func uInputs[T Float](in ...Measured[T]) (value, stdDev []float64) {
-	value, stdDev = make([]float64, len(in)), make([]float64, len(in))
-	for i, m := range in {
-		value[i], stdDev[i] = float64(m.value), float64(m.stdDev)
-	}
-	return value, stdDev
-}
-
-// diffractionEdge gives the near_limit warning of the wavelength when 1.22 lambda / D + 2 sigma leaves the domain.
-func diffractionEdge(value, stdDev []float64) *Warning {
-	sine := airyFirstZero * (value[0] / value[1])
-	spread := math.Abs(airyFirstZero/value[1])*stdDev[0] + math.Abs(airyFirstZero*value[0]/(value[1]*value[1]))*stdDev[1]
-	if sine+2*spread > 1 {
-		return &Warning{Kind: WarningNearLimit, Input: "wavelength"}
-	}
-	return nil
-}
-
 // snrDerivatives: d(signal to noise) by source rate, sky rate, dark rate, squared read noise, pixels, exposure.
 func snrDerivatives(s, sky, dark, q, p, t float64) [6]float64 {
 	variance := float64(s*t) + float64(p*(float64((sky+dark)*t)+q))
@@ -380,10 +361,15 @@ func FocalPlaneOffsetU[T Float](angle, focalLength Measured[T]) (Uncertain[T], e
 // within two standard deviations (the wavelength is named when no other input has a warning).
 func diffractionPropagate(s *uSpec, value, stdDev []float64, corr [][]float64) (Propagated[float64], error) {
 	p, err := s.run(value, stdDev, corr)
-	if err == nil && p.Output.Warning == nil {
-		p.Output.Warning = diffractionEdge(value, stdDev)
+	if err != nil || p.Output.Warning != nil {
+		return p, err
 	}
-	return p, err
+	sine := airyFirstZero * (value[0] / value[1])
+	spread := math.Abs(airyFirstZero/value[1])*stdDev[0] + math.Abs(airyFirstZero*value[0]/(value[1]*value[1]))*stdDev[1]
+	if sine+2*spread > 1 {
+		p.Output.Warning = &Warning{Kind: WarningNearLimit, Input: "wavelength"}
+	}
+	return p, nil
 }
 
 // DiffractionLimitPropagate returns the diffraction limit angle with its gradient; inputs are wavelength, aperture.
@@ -399,7 +385,8 @@ func DiffractionLimitU[T Float](wavelength, aperture Measured[T]) (Uncertain[T],
 	if err != nil {
 		return Uncertain[T]{}, err
 	}
-	value, stdDev := uInputs(wavelength, aperture)
+	value := []float64{float64(wavelength.value), float64(aperture.value)}
+	stdDev := []float64{float64(wavelength.stdDev), float64(aperture.stdDev)}
 	p, err := diffractionPropagate(tolDiffractionLimit, value, stdDev, nil)
 	return finish(x, p, err)
 }

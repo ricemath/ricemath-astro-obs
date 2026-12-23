@@ -135,22 +135,11 @@ func TestOpticsReferenceReplay(t *testing.T) {
 	}
 }
 
-// Given every function and a 1 % standard deviation, when U runs, then the value has the bits of the plain call and
-// the standard deviation equals that of Propagate; the float32 form keeps the plain float32 bits.
-func TestOpticsUValueBitsAndStdDev(t *testing.T) {
-	if len(opticsU) != len(opticsProp) || len(opticsSpec) != len(opticsProp) {
-		t.Fatal(len(opticsU), len(opticsSpec), len(opticsProp))
-	}
-	first := map[string][]float64{}
-	opticsRows(t, func(name string, v, _ []float64) {
-		if _, ok := first[name]; !ok {
-			first[name] = v
-		}
-	})
-	// The shared reference data has no rows for the two flux conversions: their gradient is checked by a central difference.
+// Given the two flux conversions, which have no rows in the shared reference data, when the Propagate form runs
+// with exact inputs, then the gradient agrees with a central difference of the plain call.
+func TestOpticsFluxConversionGradient(t *testing.T) {
 	for _, name := range []string{"flux_nu_from_lambda", "flux_lambda_from_nu"} {
 		in := []float64{2.5, 5500}
-		first[name] = in
 		p, err := opticsProp[name](in, make([]float64, 2), nil)
 		if err != nil {
 			t.Fatal(name, err)
@@ -167,6 +156,21 @@ func TestOpticsUValueBitsAndStdDev(t *testing.T) {
 			}
 		}
 	}
+}
+
+// Given every function and a 1 % standard deviation, when U runs, then the value has the bits of the plain call and
+// the standard deviation equals that of Propagate; the float32 form keeps the plain float32 bits.
+func TestOpticsUValueBitsAndStdDev(t *testing.T) {
+	if len(opticsU) != len(opticsProp) || len(opticsSpec) != len(opticsProp) {
+		t.Fatal(len(opticsU), len(opticsSpec), len(opticsProp))
+	}
+	first := map[string][]float64{}
+	opticsRows(t, func(name string, v, _ []float64) {
+		if _, ok := first[name]; !ok {
+			first[name] = v
+		}
+	})
+	first["flux_nu_from_lambda"], first["flux_lambda_from_nu"] = []float64{2.5, 5500}, []float64{2.5, 5500}
 	for name, in := range first {
 		m, sd := make([]Measured[float64], len(in)), make([]float64, len(in))
 		for i, v := range in {
@@ -292,35 +296,35 @@ func TestOpticsRefusals(t *testing.T) {
 // Given an input whose two-sigma interval leaves its range, when U runs, then a near_limit warning names it;
 // the diffraction limit also warns on the wavelength when 1.22 lambda / D is within two sigma of 1.
 func TestOpticsNearLimit(t *testing.T) {
-	u, err := SignalToNoiseU(mustM(t, 100, 1), mustM(t, 5, 3), mustM(t, 0.1, 0.01), mustM(t, 10, 0.5), mustM(t, 25, 0), mustM(t, 60, 0))
-	if err != nil || u.Warning == nil || u.Warning.Input != "sky_rate" || u.Warning.Kind != WarningNearLimit {
-		t.Fatal(u, err)
+	m := func(v, s float64) Measured[float64] { return mustM(t, v, s) }
+	cases := []struct {
+		name string
+		want string
+		u    func() (Uncertain[float64], error)
+	}{
+		{"signal_to_noise", "sky_rate", func() (Uncertain[float64], error) {
+			return SignalToNoiseU(m(100, 1), m(5, 3), m(0.1, 0.01), m(10, 0.5), m(25, 0), m(60, 0))
+		}},
+		{"focal_plane_offset", "angle", func() (Uncertain[float64], error) { return FocalPlaneOffsetU(m(1.5, 0.05), m(1000, 1)) }},
+		{"size_from_angle", "angle", func() (Uncertain[float64], error) { return SizeFromAngleU(m(3, 0.1), m(1000, 1)) }},
+		{"flux_nu_from_lambda", "wavelength", func() (Uncertain[float64], error) { return FluxNuFromLambdaU(m(1e-17, 1e-19), m(5500, 3000)) }},
+		{"diffraction_limit", "wavelength", func() (Uncertain[float64], error) { return DiffractionLimitU(m(8e-7, 2e-8), m(1e-6, 1e-9)) }},
+		{"diffraction_limit_far", "", func() (Uncertain[float64], error) { return DiffractionLimitU(m(5.5e-7, 1e-9), m(0.1, 0.001)) }},
+		{"ab_magnitude", "", func() (Uncertain[float64], error) { return AbMagnitudeU(m(3631, 1)) }},
 	}
-	o, err := FocalPlaneOffsetU(mustM(t, 1.5, 0.05), mustM(t, 1000, 1))
-	if err != nil || o.Warning == nil || o.Warning.Input != "angle" {
-		t.Fatal(o, err)
+	for _, c := range cases {
+		u, err := c.u()
+		switch {
+		case err != nil:
+			t.Fatal(c.name, err)
+		case c.want == "" && u.Warning != nil:
+			t.Fatal(c.name, u)
+		case c.want != "" && (u.Warning == nil || u.Warning.Input != c.want || u.Warning.Kind != WarningNearLimit):
+			t.Fatal(c.name, u)
+		}
 	}
-	a, err := SizeFromAngleU(mustM(t, 3, 0.1), mustM(t, 1000, 1))
-	if err != nil || a.Warning == nil || a.Warning.Input != "angle" {
-		t.Fatal(a, err)
-	}
-	f, err := FluxNuFromLambdaU(mustM(t, 1e-17, 1e-19), mustM(t, 5500, 3000))
-	if err != nil || f.Warning == nil || f.Warning.Input != "wavelength" {
-		t.Fatal(f, err)
-	}
-	d, err := DiffractionLimitU(mustM(t, 8e-7, 2e-8), mustM(t, 1e-6, 1e-9))
-	if err != nil || d.Warning == nil || d.Warning.Input != "wavelength" {
-		t.Fatal(d, err)
-	}
+	d, _ := cases[4].u()
 	if s := d.String(); !strings.HasSuffix(s, "(warning: near_limit: wavelength)") {
 		t.Fatal(s)
-	}
-	ok, err := DiffractionLimitU(mustM(t, 5.5e-7, 1e-9), mustM(t, 0.1, 0.001))
-	if err != nil || ok.Warning != nil {
-		t.Fatal(ok, err)
-	}
-	ab, err := AbMagnitudeU(mustM(t, 3631, 1))
-	if err != nil || ab.Warning != nil {
-		t.Fatal(ab, err)
 	}
 }
