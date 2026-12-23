@@ -571,3 +571,1329 @@ pub fn magnitude_error_from_snr<T: Float>(snr: T) -> Result<T, Error> {
     check_positive("snr", snr)?;
     value(T::from(5) * T::HALF * T::LOG10_E / snr)
 }
+
+use crate::uncertain::{
+    Limit, Measured, Propagated, Uncertain, UncertainError, narrow, propagate_with,
+};
+
+fn magnitude_from_flux_ratio_core(
+    value: [f64; 1],
+    std_dev: [f64; 1],
+    correlation: Option<&[[f64; 1]; 1]>,
+    tolerant: bool,
+) -> Result<Propagated<f64, 1>, UncertainError> {
+    const LIMITS: [Limit; 1] = [Limit {
+        name: "ratio",
+        lo: 0.0,
+        hi: f64::INFINITY,
+    }];
+    const REASONS: [&str; 1] = ["no single finite slope with respect to ratio"];
+    let v = value;
+    let x = magnitude_from_flux_ratio(v[0])?;
+    propagate_with(
+        &LIMITS,
+        &REASONS,
+        x,
+        magnitude_from_flux_ratio_gradient(v),
+        value,
+        std_dev,
+        correlation,
+        tolerant,
+        None,
+    )
+}
+
+fn magnitude_from_flux_ratio_gradient(v: [f64; 1]) -> [f64; 1] {
+    [-2.5 / (v[0] * core::f64::consts::LN_10)]
+}
+
+/// The magnitude difference of a flux ratio with the gradient (low-level form).
+///
+/// # Usage
+///
+/// Arrays of value and standard deviation and an optional correlation matrix (symmetric, diagonal 1,
+/// positive semidefinite). The gradient holds every partial derivative, also of an exact input.
+/// One `Measured` for each input, in the order of the plain function.
+/// The value has the bits of the plain [`magnitude_from_flux_ratio`]; the standard deviation comes from the exact
+/// partial derivatives. An input within 2 standard deviations of its limit gives a `near_limit`
+/// warning.
+///
+/// # Errors
+///
+/// The error of the plain call, a negative, infinite or NaN standard deviation, or an output that
+/// is unavailable because an input has no single finite slope.
+///
+/// # Examples
+///
+/// ```
+/// use ricemath_astro_obs::uncertain::Measured;
+/// use ricemath_astro_obs::magnitude::magnitude_from_flux_ratio_propagate;
+/// let p = magnitude_from_flux_ratio_propagate([2.0], [0.001; 1], None).unwrap();
+/// assert!(p.output.std_dev > 0.0);
+/// assert_eq!(p.gradient.len(), 1);
+/// ```
+///
+/// # How it fits
+///
+/// This form of [`magnitude_from_flux_ratio`] carries a standard deviation with each number.
+///
+/// # See also
+///
+/// [`magnitude_from_flux_ratio`], the plain call; [`Measured`] and [`Uncertain`].
+pub fn magnitude_from_flux_ratio_propagate(
+    value: [f64; 1],
+    std_dev: [f64; 1],
+    correlation: Option<&[[f64; 1]; 1]>,
+) -> Result<Propagated<f64, 1>, UncertainError> {
+    magnitude_from_flux_ratio_core(value, std_dev, correlation, false)
+}
+
+/// The magnitude difference of a flux ratio with its standard deviation.
+///
+/// # Usage
+///
+/// One `Measured` for each input, in the order of the plain function.
+/// The value has the bits of the plain [`magnitude_from_flux_ratio`]; the standard deviation comes from the exact
+/// partial derivatives. An input within 2 standard deviations of its limit gives a `near_limit`
+/// warning.
+///
+/// # Errors
+///
+/// The error of the plain call, a negative, infinite or NaN standard deviation, or an output that
+/// is unavailable because an input has no single finite slope.
+///
+/// # Examples
+///
+/// ```
+/// use ricemath_astro_obs::uncertain::Measured;
+/// use ricemath_astro_obs::magnitude::magnitude_from_flux_ratio_u;
+/// let y = magnitude_from_flux_ratio_u(Measured::new(2.0, 0.001).unwrap()).unwrap();
+/// assert!(y.std_dev > 0.0);
+/// ```
+///
+/// # How it fits
+///
+/// This form of [`magnitude_from_flux_ratio`] carries a standard deviation with each number.
+///
+/// # See also
+///
+/// [`magnitude_from_flux_ratio`], the plain call; [`Measured`] and [`Uncertain`].
+pub fn magnitude_from_flux_ratio_u(ratio: Measured<f64>) -> Result<Uncertain<f64>, UncertainError> {
+    magnitude_from_flux_ratio_core([ratio.value()], [ratio.std_dev()], None, true).map(|p| p.output)
+}
+
+/// The magnitude difference of a flux ratio with its standard deviation, for `f32`.
+///
+/// # Usage
+///
+/// The derivatives are calculated in `f64`; the value is the plain `f32` result and the standard
+/// deviation is rounded once at the end.
+/// One `Measured` for each input, in the order of the plain function.
+/// The value has the bits of the plain [`magnitude_from_flux_ratio`]; the standard deviation comes from the exact
+/// partial derivatives. An input within 2 standard deviations of its limit gives a `near_limit`
+/// warning.
+///
+/// # Errors
+///
+/// The error of the plain call, a negative, infinite or NaN standard deviation, or an output that
+/// is unavailable because an input has no single finite slope.
+///
+/// # Examples
+///
+/// ```
+/// use ricemath_astro_obs::uncertain::Measured;
+/// use ricemath_astro_obs::magnitude::magnitude_from_flux_ratio_u_f32;
+/// let y = magnitude_from_flux_ratio_u_f32(Measured::new(2.0, 0.001).unwrap()).unwrap();
+/// assert!(y.std_dev > 0.0);
+/// ```
+///
+/// # How it fits
+///
+/// This form of [`magnitude_from_flux_ratio`] carries a standard deviation with each number.
+///
+/// # See also
+///
+/// [`magnitude_from_flux_ratio`], the plain call; [`Measured`] and [`Uncertain`].
+pub fn magnitude_from_flux_ratio_u_f32(
+    ratio: Measured<f32>,
+) -> Result<Uncertain<f32>, UncertainError> {
+    let x = magnitude_from_flux_ratio(ratio.value())?;
+    let p = magnitude_from_flux_ratio_core(
+        [f64::from(ratio.value())],
+        [f64::from(ratio.std_dev())],
+        None,
+        true,
+    )?;
+    narrow(x, p.output)
+}
+
+fn flux_ratio_from_magnitude_core(
+    value: [f64; 1],
+    std_dev: [f64; 1],
+    correlation: Option<&[[f64; 1]; 1]>,
+    tolerant: bool,
+) -> Result<Propagated<f64, 1>, UncertainError> {
+    const LIMITS: [Limit; 1] = [Limit {
+        name: "magnitude_difference",
+        lo: f64::NEG_INFINITY,
+        hi: f64::INFINITY,
+    }];
+    const REASONS: [&str; 1] = ["no single finite slope with respect to magnitude_difference"];
+    let v = value;
+    let x = flux_ratio_from_magnitude(v[0])?;
+    propagate_with(
+        &LIMITS,
+        &REASONS,
+        x,
+        flux_ratio_from_magnitude_gradient(v),
+        value,
+        std_dev,
+        correlation,
+        tolerant,
+        None,
+    )
+}
+
+fn flux_ratio_from_magnitude_gradient(v: [f64; 1]) -> [f64; 1] {
+    let y = flux_ratio_from_magnitude::<f64>(v[0]).unwrap_or(0.0);
+    [-0.4 * core::f64::consts::LN_10 * y]
+}
+
+/// The flux ratio of a magnitude difference with the gradient (low-level form).
+///
+/// # Usage
+///
+/// Arrays of value and standard deviation and an optional correlation matrix (symmetric, diagonal 1,
+/// positive semidefinite). The gradient holds every partial derivative, also of an exact input.
+/// One `Measured` for each input, in the order of the plain function.
+/// The value has the bits of the plain [`flux_ratio_from_magnitude`]; the standard deviation comes from the exact
+/// partial derivatives. An input within 2 standard deviations of its limit gives a `near_limit`
+/// warning.
+///
+/// # Errors
+///
+/// The error of the plain call, a negative, infinite or NaN standard deviation, or an output that
+/// is unavailable because an input has no single finite slope.
+///
+/// # Examples
+///
+/// ```
+/// use ricemath_astro_obs::uncertain::Measured;
+/// use ricemath_astro_obs::magnitude::flux_ratio_from_magnitude_propagate;
+/// let p = flux_ratio_from_magnitude_propagate([1.5], [0.001; 1], None).unwrap();
+/// assert!(p.output.std_dev > 0.0);
+/// assert_eq!(p.gradient.len(), 1);
+/// ```
+///
+/// # How it fits
+///
+/// This form of [`flux_ratio_from_magnitude`] carries a standard deviation with each number.
+///
+/// # See also
+///
+/// [`flux_ratio_from_magnitude`], the plain call; [`Measured`] and [`Uncertain`].
+pub fn flux_ratio_from_magnitude_propagate(
+    value: [f64; 1],
+    std_dev: [f64; 1],
+    correlation: Option<&[[f64; 1]; 1]>,
+) -> Result<Propagated<f64, 1>, UncertainError> {
+    flux_ratio_from_magnitude_core(value, std_dev, correlation, false)
+}
+
+/// The flux ratio of a magnitude difference with its standard deviation.
+///
+/// # Usage
+///
+/// One `Measured` for each input, in the order of the plain function.
+/// The value has the bits of the plain [`flux_ratio_from_magnitude`]; the standard deviation comes from the exact
+/// partial derivatives. An input within 2 standard deviations of its limit gives a `near_limit`
+/// warning.
+///
+/// # Errors
+///
+/// The error of the plain call, a negative, infinite or NaN standard deviation, or an output that
+/// is unavailable because an input has no single finite slope.
+///
+/// # Examples
+///
+/// ```
+/// use ricemath_astro_obs::uncertain::Measured;
+/// use ricemath_astro_obs::magnitude::flux_ratio_from_magnitude_u;
+/// let y = flux_ratio_from_magnitude_u(Measured::new(1.5, 0.001).unwrap()).unwrap();
+/// assert!(y.std_dev > 0.0);
+/// ```
+///
+/// # How it fits
+///
+/// This form of [`flux_ratio_from_magnitude`] carries a standard deviation with each number.
+///
+/// # See also
+///
+/// [`flux_ratio_from_magnitude`], the plain call; [`Measured`] and [`Uncertain`].
+pub fn flux_ratio_from_magnitude_u(
+    magnitude_difference: Measured<f64>,
+) -> Result<Uncertain<f64>, UncertainError> {
+    flux_ratio_from_magnitude_core(
+        [magnitude_difference.value()],
+        [magnitude_difference.std_dev()],
+        None,
+        true,
+    )
+    .map(|p| p.output)
+}
+
+/// The flux ratio of a magnitude difference with its standard deviation, for `f32`.
+///
+/// # Usage
+///
+/// The derivatives are calculated in `f64`; the value is the plain `f32` result and the standard
+/// deviation is rounded once at the end.
+/// One `Measured` for each input, in the order of the plain function.
+/// The value has the bits of the plain [`flux_ratio_from_magnitude`]; the standard deviation comes from the exact
+/// partial derivatives. An input within 2 standard deviations of its limit gives a `near_limit`
+/// warning.
+///
+/// # Errors
+///
+/// The error of the plain call, a negative, infinite or NaN standard deviation, or an output that
+/// is unavailable because an input has no single finite slope.
+///
+/// # Examples
+///
+/// ```
+/// use ricemath_astro_obs::uncertain::Measured;
+/// use ricemath_astro_obs::magnitude::flux_ratio_from_magnitude_u_f32;
+/// let y = flux_ratio_from_magnitude_u_f32(Measured::new(1.5, 0.001).unwrap()).unwrap();
+/// assert!(y.std_dev > 0.0);
+/// ```
+///
+/// # How it fits
+///
+/// This form of [`flux_ratio_from_magnitude`] carries a standard deviation with each number.
+///
+/// # See also
+///
+/// [`flux_ratio_from_magnitude`], the plain call; [`Measured`] and [`Uncertain`].
+pub fn flux_ratio_from_magnitude_u_f32(
+    magnitude_difference: Measured<f32>,
+) -> Result<Uncertain<f32>, UncertainError> {
+    let x = flux_ratio_from_magnitude(magnitude_difference.value())?;
+    let p = flux_ratio_from_magnitude_core(
+        [f64::from(magnitude_difference.value())],
+        [f64::from(magnitude_difference.std_dev())],
+        None,
+        true,
+    )?;
+    narrow(x, p.output)
+}
+
+fn magnitude_sum_core(
+    value: [f64; 2],
+    std_dev: [f64; 2],
+    correlation: Option<&[[f64; 2]; 2]>,
+    tolerant: bool,
+) -> Result<Propagated<f64, 2>, UncertainError> {
+    const LIMITS: [Limit; 2] = [
+        Limit {
+            name: "magnitude_1",
+            lo: f64::NEG_INFINITY,
+            hi: f64::INFINITY,
+        },
+        Limit {
+            name: "magnitude_2",
+            lo: f64::NEG_INFINITY,
+            hi: f64::INFINITY,
+        },
+    ];
+    const REASONS: [&str; 2] = [
+        "no single finite slope with respect to magnitude_1",
+        "no single finite slope with respect to magnitude_2",
+    ];
+    let v = value;
+    let x = magnitude_sum(v[0], v[1])?;
+    propagate_with(
+        &LIMITS,
+        &REASONS,
+        x,
+        magnitude_sum_gradient(v),
+        value,
+        std_dev,
+        correlation,
+        tolerant,
+        None,
+    )
+}
+
+fn magnitude_sum_gradient(v: [f64; 2]) -> [f64; 2] {
+    let c = 0.4 * core::f64::consts::LN_10;
+    let w1 = 1.0 / (1.0 + libm::exp(c * (v[0] - v[1])));
+    let w2 = 1.0 / (1.0 + libm::exp(c * (v[1] - v[0])));
+    [w1, w2]
+}
+
+/// The magnitude of two summed fluxes with the gradient (low-level form).
+///
+/// # Usage
+///
+/// Arrays of value and standard deviation and an optional correlation matrix (symmetric, diagonal 1,
+/// positive semidefinite). The gradient holds every partial derivative, also of an exact input.
+/// One `Measured` for each input, in the order of the plain function.
+/// The value has the bits of the plain [`magnitude_sum`]; the standard deviation comes from the exact
+/// partial derivatives. An input within 2 standard deviations of its limit gives a `near_limit`
+/// warning.
+///
+/// # Errors
+///
+/// The error of the plain call, a negative, infinite or NaN standard deviation, or an output that
+/// is unavailable because an input has no single finite slope.
+///
+/// # Examples
+///
+/// ```
+/// use ricemath_astro_obs::uncertain::Measured;
+/// use ricemath_astro_obs::magnitude::magnitude_sum_propagate;
+/// let p = magnitude_sum_propagate([10.0, 11.0], [0.001; 2], None).unwrap();
+/// assert!(p.output.std_dev > 0.0);
+/// assert_eq!(p.gradient.len(), 2);
+/// ```
+///
+/// # How it fits
+///
+/// This form of [`magnitude_sum`] carries a standard deviation with each number.
+///
+/// # See also
+///
+/// [`magnitude_sum`], the plain call; [`Measured`] and [`Uncertain`].
+pub fn magnitude_sum_propagate(
+    value: [f64; 2],
+    std_dev: [f64; 2],
+    correlation: Option<&[[f64; 2]; 2]>,
+) -> Result<Propagated<f64, 2>, UncertainError> {
+    magnitude_sum_core(value, std_dev, correlation, false)
+}
+
+/// The magnitude of two summed fluxes with its standard deviation.
+///
+/// # Usage
+///
+/// One `Measured` for each input, in the order of the plain function.
+/// The value has the bits of the plain [`magnitude_sum`]; the standard deviation comes from the exact
+/// partial derivatives. An input within 2 standard deviations of its limit gives a `near_limit`
+/// warning.
+///
+/// # Errors
+///
+/// The error of the plain call, a negative, infinite or NaN standard deviation, or an output that
+/// is unavailable because an input has no single finite slope.
+///
+/// # Examples
+///
+/// ```
+/// use ricemath_astro_obs::uncertain::Measured;
+/// use ricemath_astro_obs::magnitude::magnitude_sum_u;
+/// let y = magnitude_sum_u(Measured::new(10.0, 0.001).unwrap(), Measured::new(11.0, 0.001).unwrap()).unwrap();
+/// assert!(y.std_dev > 0.0);
+/// ```
+///
+/// # How it fits
+///
+/// This form of [`magnitude_sum`] carries a standard deviation with each number.
+///
+/// # See also
+///
+/// [`magnitude_sum`], the plain call; [`Measured`] and [`Uncertain`].
+pub fn magnitude_sum_u(
+    magnitude_1: Measured<f64>,
+    magnitude_2: Measured<f64>,
+) -> Result<Uncertain<f64>, UncertainError> {
+    magnitude_sum_core(
+        [magnitude_1.value(), magnitude_2.value()],
+        [magnitude_1.std_dev(), magnitude_2.std_dev()],
+        None,
+        true,
+    )
+    .map(|p| p.output)
+}
+
+/// The magnitude of two summed fluxes with its standard deviation, for `f32`.
+///
+/// # Usage
+///
+/// The derivatives are calculated in `f64`; the value is the plain `f32` result and the standard
+/// deviation is rounded once at the end.
+/// One `Measured` for each input, in the order of the plain function.
+/// The value has the bits of the plain [`magnitude_sum`]; the standard deviation comes from the exact
+/// partial derivatives. An input within 2 standard deviations of its limit gives a `near_limit`
+/// warning.
+///
+/// # Errors
+///
+/// The error of the plain call, a negative, infinite or NaN standard deviation, or an output that
+/// is unavailable because an input has no single finite slope.
+///
+/// # Examples
+///
+/// ```
+/// use ricemath_astro_obs::uncertain::Measured;
+/// use ricemath_astro_obs::magnitude::magnitude_sum_u_f32;
+/// let y = magnitude_sum_u_f32(Measured::new(10.0, 0.001).unwrap(), Measured::new(11.0, 0.001).unwrap()).unwrap();
+/// assert!(y.std_dev > 0.0);
+/// ```
+///
+/// # How it fits
+///
+/// This form of [`magnitude_sum`] carries a standard deviation with each number.
+///
+/// # See also
+///
+/// [`magnitude_sum`], the plain call; [`Measured`] and [`Uncertain`].
+pub fn magnitude_sum_u_f32(
+    magnitude_1: Measured<f32>,
+    magnitude_2: Measured<f32>,
+) -> Result<Uncertain<f32>, UncertainError> {
+    let x = magnitude_sum(magnitude_1.value(), magnitude_2.value())?;
+    let p = magnitude_sum_core(
+        [
+            f64::from(magnitude_1.value()),
+            f64::from(magnitude_2.value()),
+        ],
+        [
+            f64::from(magnitude_1.std_dev()),
+            f64::from(magnitude_2.std_dev()),
+        ],
+        None,
+        true,
+    )?;
+    narrow(x, p.output)
+}
+
+fn distance_modulus_core(
+    value: [f64; 1],
+    std_dev: [f64; 1],
+    correlation: Option<&[[f64; 1]; 1]>,
+    tolerant: bool,
+) -> Result<Propagated<f64, 1>, UncertainError> {
+    const LIMITS: [Limit; 1] = [Limit {
+        name: "distance_pc",
+        lo: 0.0,
+        hi: f64::INFINITY,
+    }];
+    const REASONS: [&str; 1] = ["no single finite slope with respect to distance_pc"];
+    let v = value;
+    let x = distance_modulus(v[0])?;
+    propagate_with(
+        &LIMITS,
+        &REASONS,
+        x,
+        distance_modulus_gradient(v),
+        value,
+        std_dev,
+        correlation,
+        tolerant,
+        None,
+    )
+}
+
+fn distance_modulus_gradient(v: [f64; 1]) -> [f64; 1] {
+    [5.0 / (v[0] * core::f64::consts::LN_10)]
+}
+
+/// The distance modulus of a distance with the gradient (low-level form).
+///
+/// # Usage
+///
+/// Arrays of value and standard deviation and an optional correlation matrix (symmetric, diagonal 1,
+/// positive semidefinite). The gradient holds every partial derivative, also of an exact input.
+/// One `Measured` for each input, in the order of the plain function.
+/// The value has the bits of the plain [`distance_modulus`]; the standard deviation comes from the exact
+/// partial derivatives. An input within 2 standard deviations of its limit gives a `near_limit`
+/// warning.
+///
+/// # Errors
+///
+/// The error of the plain call, a negative, infinite or NaN standard deviation, or an output that
+/// is unavailable because an input has no single finite slope.
+///
+/// # Examples
+///
+/// ```
+/// use ricemath_astro_obs::uncertain::Measured;
+/// use ricemath_astro_obs::magnitude::distance_modulus_propagate;
+/// let p = distance_modulus_propagate([100.0], [0.001; 1], None).unwrap();
+/// assert!(p.output.std_dev > 0.0);
+/// assert_eq!(p.gradient.len(), 1);
+/// ```
+///
+/// # How it fits
+///
+/// This form of [`distance_modulus`] carries a standard deviation with each number.
+///
+/// # See also
+///
+/// [`distance_modulus`], the plain call; [`Measured`] and [`Uncertain`].
+pub fn distance_modulus_propagate(
+    value: [f64; 1],
+    std_dev: [f64; 1],
+    correlation: Option<&[[f64; 1]; 1]>,
+) -> Result<Propagated<f64, 1>, UncertainError> {
+    distance_modulus_core(value, std_dev, correlation, false)
+}
+
+/// The distance modulus of a distance with its standard deviation.
+///
+/// # Usage
+///
+/// One `Measured` for each input, in the order of the plain function.
+/// The value has the bits of the plain [`distance_modulus`]; the standard deviation comes from the exact
+/// partial derivatives. An input within 2 standard deviations of its limit gives a `near_limit`
+/// warning.
+///
+/// # Errors
+///
+/// The error of the plain call, a negative, infinite or NaN standard deviation, or an output that
+/// is unavailable because an input has no single finite slope.
+///
+/// # Examples
+///
+/// ```
+/// use ricemath_astro_obs::uncertain::Measured;
+/// use ricemath_astro_obs::magnitude::distance_modulus_u;
+/// let y = distance_modulus_u(Measured::new(100.0, 0.001).unwrap()).unwrap();
+/// assert!(y.std_dev > 0.0);
+/// ```
+///
+/// # How it fits
+///
+/// This form of [`distance_modulus`] carries a standard deviation with each number.
+///
+/// # See also
+///
+/// [`distance_modulus`], the plain call; [`Measured`] and [`Uncertain`].
+pub fn distance_modulus_u(distance_pc: Measured<f64>) -> Result<Uncertain<f64>, UncertainError> {
+    distance_modulus_core([distance_pc.value()], [distance_pc.std_dev()], None, true)
+        .map(|p| p.output)
+}
+
+/// The distance modulus of a distance with its standard deviation, for `f32`.
+///
+/// # Usage
+///
+/// The derivatives are calculated in `f64`; the value is the plain `f32` result and the standard
+/// deviation is rounded once at the end.
+/// One `Measured` for each input, in the order of the plain function.
+/// The value has the bits of the plain [`distance_modulus`]; the standard deviation comes from the exact
+/// partial derivatives. An input within 2 standard deviations of its limit gives a `near_limit`
+/// warning.
+///
+/// # Errors
+///
+/// The error of the plain call, a negative, infinite or NaN standard deviation, or an output that
+/// is unavailable because an input has no single finite slope.
+///
+/// # Examples
+///
+/// ```
+/// use ricemath_astro_obs::uncertain::Measured;
+/// use ricemath_astro_obs::magnitude::distance_modulus_u_f32;
+/// let y = distance_modulus_u_f32(Measured::new(100.0, 0.001).unwrap()).unwrap();
+/// assert!(y.std_dev > 0.0);
+/// ```
+///
+/// # How it fits
+///
+/// This form of [`distance_modulus`] carries a standard deviation with each number.
+///
+/// # See also
+///
+/// [`distance_modulus`], the plain call; [`Measured`] and [`Uncertain`].
+pub fn distance_modulus_u_f32(
+    distance_pc: Measured<f32>,
+) -> Result<Uncertain<f32>, UncertainError> {
+    let x = distance_modulus(distance_pc.value())?;
+    let p = distance_modulus_core(
+        [f64::from(distance_pc.value())],
+        [f64::from(distance_pc.std_dev())],
+        None,
+        true,
+    )?;
+    narrow(x, p.output)
+}
+
+fn distance_from_modulus_core(
+    value: [f64; 1],
+    std_dev: [f64; 1],
+    correlation: Option<&[[f64; 1]; 1]>,
+    tolerant: bool,
+) -> Result<Propagated<f64, 1>, UncertainError> {
+    const LIMITS: [Limit; 1] = [Limit {
+        name: "modulus",
+        lo: f64::NEG_INFINITY,
+        hi: f64::INFINITY,
+    }];
+    const REASONS: [&str; 1] = ["no single finite slope with respect to modulus"];
+    let v = value;
+    let x = distance_from_modulus(v[0])?;
+    propagate_with(
+        &LIMITS,
+        &REASONS,
+        x,
+        distance_from_modulus_gradient(v),
+        value,
+        std_dev,
+        correlation,
+        tolerant,
+        None,
+    )
+}
+
+fn distance_from_modulus_gradient(v: [f64; 1]) -> [f64; 1] {
+    let y = distance_from_modulus::<f64>(v[0]).unwrap_or(0.0);
+    [0.2 * core::f64::consts::LN_10 * y]
+}
+
+/// The distance of a distance modulus with the gradient (low-level form).
+///
+/// # Usage
+///
+/// Arrays of value and standard deviation and an optional correlation matrix (symmetric, diagonal 1,
+/// positive semidefinite). The gradient holds every partial derivative, also of an exact input.
+/// One `Measured` for each input, in the order of the plain function.
+/// The value has the bits of the plain [`distance_from_modulus`]; the standard deviation comes from the exact
+/// partial derivatives. An input within 2 standard deviations of its limit gives a `near_limit`
+/// warning.
+///
+/// # Errors
+///
+/// The error of the plain call, a negative, infinite or NaN standard deviation, or an output that
+/// is unavailable because an input has no single finite slope.
+///
+/// # Examples
+///
+/// ```
+/// use ricemath_astro_obs::uncertain::Measured;
+/// use ricemath_astro_obs::magnitude::distance_from_modulus_propagate;
+/// let p = distance_from_modulus_propagate([5.0], [0.001; 1], None).unwrap();
+/// assert!(p.output.std_dev > 0.0);
+/// assert_eq!(p.gradient.len(), 1);
+/// ```
+///
+/// # How it fits
+///
+/// This form of [`distance_from_modulus`] carries a standard deviation with each number.
+///
+/// # See also
+///
+/// [`distance_from_modulus`], the plain call; [`Measured`] and [`Uncertain`].
+pub fn distance_from_modulus_propagate(
+    value: [f64; 1],
+    std_dev: [f64; 1],
+    correlation: Option<&[[f64; 1]; 1]>,
+) -> Result<Propagated<f64, 1>, UncertainError> {
+    distance_from_modulus_core(value, std_dev, correlation, false)
+}
+
+/// The distance of a distance modulus with its standard deviation.
+///
+/// # Usage
+///
+/// One `Measured` for each input, in the order of the plain function.
+/// The value has the bits of the plain [`distance_from_modulus`]; the standard deviation comes from the exact
+/// partial derivatives. An input within 2 standard deviations of its limit gives a `near_limit`
+/// warning.
+///
+/// # Errors
+///
+/// The error of the plain call, a negative, infinite or NaN standard deviation, or an output that
+/// is unavailable because an input has no single finite slope.
+///
+/// # Examples
+///
+/// ```
+/// use ricemath_astro_obs::uncertain::Measured;
+/// use ricemath_astro_obs::magnitude::distance_from_modulus_u;
+/// let y = distance_from_modulus_u(Measured::new(5.0, 0.001).unwrap()).unwrap();
+/// assert!(y.std_dev > 0.0);
+/// ```
+///
+/// # How it fits
+///
+/// This form of [`distance_from_modulus`] carries a standard deviation with each number.
+///
+/// # See also
+///
+/// [`distance_from_modulus`], the plain call; [`Measured`] and [`Uncertain`].
+pub fn distance_from_modulus_u(modulus: Measured<f64>) -> Result<Uncertain<f64>, UncertainError> {
+    distance_from_modulus_core([modulus.value()], [modulus.std_dev()], None, true).map(|p| p.output)
+}
+
+/// The distance of a distance modulus with its standard deviation, for `f32`.
+///
+/// # Usage
+///
+/// The derivatives are calculated in `f64`; the value is the plain `f32` result and the standard
+/// deviation is rounded once at the end.
+/// One `Measured` for each input, in the order of the plain function.
+/// The value has the bits of the plain [`distance_from_modulus`]; the standard deviation comes from the exact
+/// partial derivatives. An input within 2 standard deviations of its limit gives a `near_limit`
+/// warning.
+///
+/// # Errors
+///
+/// The error of the plain call, a negative, infinite or NaN standard deviation, or an output that
+/// is unavailable because an input has no single finite slope.
+///
+/// # Examples
+///
+/// ```
+/// use ricemath_astro_obs::uncertain::Measured;
+/// use ricemath_astro_obs::magnitude::distance_from_modulus_u_f32;
+/// let y = distance_from_modulus_u_f32(Measured::new(5.0, 0.001).unwrap()).unwrap();
+/// assert!(y.std_dev > 0.0);
+/// ```
+///
+/// # How it fits
+///
+/// This form of [`distance_from_modulus`] carries a standard deviation with each number.
+///
+/// # See also
+///
+/// [`distance_from_modulus`], the plain call; [`Measured`] and [`Uncertain`].
+pub fn distance_from_modulus_u_f32(
+    modulus: Measured<f32>,
+) -> Result<Uncertain<f32>, UncertainError> {
+    let x = distance_from_modulus(modulus.value())?;
+    let p = distance_from_modulus_core(
+        [f64::from(modulus.value())],
+        [f64::from(modulus.std_dev())],
+        None,
+        true,
+    )?;
+    narrow(x, p.output)
+}
+
+fn absolute_magnitude_core(
+    value: [f64; 2],
+    std_dev: [f64; 2],
+    correlation: Option<&[[f64; 2]; 2]>,
+    tolerant: bool,
+) -> Result<Propagated<f64, 2>, UncertainError> {
+    const LIMITS: [Limit; 2] = [
+        Limit {
+            name: "magnitude",
+            lo: f64::NEG_INFINITY,
+            hi: f64::INFINITY,
+        },
+        Limit {
+            name: "distance_pc",
+            lo: 0.0,
+            hi: f64::INFINITY,
+        },
+    ];
+    const REASONS: [&str; 2] = [
+        "no single finite slope with respect to magnitude",
+        "no single finite slope with respect to distance_pc",
+    ];
+    let v = value;
+    let x = absolute_magnitude(v[0], v[1])?;
+    propagate_with(
+        &LIMITS,
+        &REASONS,
+        x,
+        absolute_magnitude_gradient(v),
+        value,
+        std_dev,
+        correlation,
+        tolerant,
+        None,
+    )
+}
+
+fn absolute_magnitude_gradient(v: [f64; 2]) -> [f64; 2] {
+    [1.0, -5.0 / (v[1] * core::f64::consts::LN_10)]
+}
+
+/// The absolute magnitude of an apparent magnitude and a distance with the gradient (low-level form).
+///
+/// # Usage
+///
+/// Arrays of value and standard deviation and an optional correlation matrix (symmetric, diagonal 1,
+/// positive semidefinite). The gradient holds every partial derivative, also of an exact input.
+/// One `Measured` for each input, in the order of the plain function.
+/// The value has the bits of the plain [`absolute_magnitude`]; the standard deviation comes from the exact
+/// partial derivatives. An input within 2 standard deviations of its limit gives a `near_limit`
+/// warning.
+///
+/// # Errors
+///
+/// The error of the plain call, a negative, infinite or NaN standard deviation, or an output that
+/// is unavailable because an input has no single finite slope.
+///
+/// # Examples
+///
+/// ```
+/// use ricemath_astro_obs::uncertain::Measured;
+/// use ricemath_astro_obs::magnitude::absolute_magnitude_propagate;
+/// let p = absolute_magnitude_propagate([15.0, 100.0], [0.001; 2], None).unwrap();
+/// assert!(p.output.std_dev > 0.0);
+/// assert_eq!(p.gradient.len(), 2);
+/// ```
+///
+/// # How it fits
+///
+/// This form of [`absolute_magnitude`] carries a standard deviation with each number.
+///
+/// # See also
+///
+/// [`absolute_magnitude`], the plain call; [`Measured`] and [`Uncertain`].
+pub fn absolute_magnitude_propagate(
+    value: [f64; 2],
+    std_dev: [f64; 2],
+    correlation: Option<&[[f64; 2]; 2]>,
+) -> Result<Propagated<f64, 2>, UncertainError> {
+    absolute_magnitude_core(value, std_dev, correlation, false)
+}
+
+/// The absolute magnitude of an apparent magnitude and a distance with its standard deviation.
+///
+/// # Usage
+///
+/// One `Measured` for each input, in the order of the plain function.
+/// The value has the bits of the plain [`absolute_magnitude`]; the standard deviation comes from the exact
+/// partial derivatives. An input within 2 standard deviations of its limit gives a `near_limit`
+/// warning.
+///
+/// # Errors
+///
+/// The error of the plain call, a negative, infinite or NaN standard deviation, or an output that
+/// is unavailable because an input has no single finite slope.
+///
+/// # Examples
+///
+/// ```
+/// use ricemath_astro_obs::uncertain::Measured;
+/// use ricemath_astro_obs::magnitude::absolute_magnitude_u;
+/// let y = absolute_magnitude_u(Measured::new(15.0, 0.001).unwrap(), Measured::new(100.0, 0.001).unwrap()).unwrap();
+/// assert!(y.std_dev > 0.0);
+/// ```
+///
+/// # How it fits
+///
+/// This form of [`absolute_magnitude`] carries a standard deviation with each number.
+///
+/// # See also
+///
+/// [`absolute_magnitude`], the plain call; [`Measured`] and [`Uncertain`].
+pub fn absolute_magnitude_u(
+    magnitude: Measured<f64>,
+    distance_pc: Measured<f64>,
+) -> Result<Uncertain<f64>, UncertainError> {
+    absolute_magnitude_core(
+        [magnitude.value(), distance_pc.value()],
+        [magnitude.std_dev(), distance_pc.std_dev()],
+        None,
+        true,
+    )
+    .map(|p| p.output)
+}
+
+/// The absolute magnitude of an apparent magnitude and a distance with its standard deviation, for `f32`.
+///
+/// # Usage
+///
+/// The derivatives are calculated in `f64`; the value is the plain `f32` result and the standard
+/// deviation is rounded once at the end.
+/// One `Measured` for each input, in the order of the plain function.
+/// The value has the bits of the plain [`absolute_magnitude`]; the standard deviation comes from the exact
+/// partial derivatives. An input within 2 standard deviations of its limit gives a `near_limit`
+/// warning.
+///
+/// # Errors
+///
+/// The error of the plain call, a negative, infinite or NaN standard deviation, or an output that
+/// is unavailable because an input has no single finite slope.
+///
+/// # Examples
+///
+/// ```
+/// use ricemath_astro_obs::uncertain::Measured;
+/// use ricemath_astro_obs::magnitude::absolute_magnitude_u_f32;
+/// let y = absolute_magnitude_u_f32(Measured::new(15.0, 0.001).unwrap(), Measured::new(100.0, 0.001).unwrap()).unwrap();
+/// assert!(y.std_dev > 0.0);
+/// ```
+///
+/// # How it fits
+///
+/// This form of [`absolute_magnitude`] carries a standard deviation with each number.
+///
+/// # See also
+///
+/// [`absolute_magnitude`], the plain call; [`Measured`] and [`Uncertain`].
+pub fn absolute_magnitude_u_f32(
+    magnitude: Measured<f32>,
+    distance_pc: Measured<f32>,
+) -> Result<Uncertain<f32>, UncertainError> {
+    let x = absolute_magnitude(magnitude.value(), distance_pc.value())?;
+    let p = absolute_magnitude_core(
+        [f64::from(magnitude.value()), f64::from(distance_pc.value())],
+        [
+            f64::from(magnitude.std_dev()),
+            f64::from(distance_pc.std_dev()),
+        ],
+        None,
+        true,
+    )?;
+    narrow(x, p.output)
+}
+
+fn magnitude_per_pixel_core(
+    value: [f64; 2],
+    std_dev: [f64; 2],
+    correlation: Option<&[[f64; 2]; 2]>,
+    tolerant: bool,
+) -> Result<Propagated<f64, 2>, UncertainError> {
+    const LIMITS: [Limit; 2] = [
+        Limit {
+            name: "surface_brightness",
+            lo: f64::NEG_INFINITY,
+            hi: f64::INFINITY,
+        },
+        Limit {
+            name: "pixel_area",
+            lo: 0.0,
+            hi: f64::INFINITY,
+        },
+    ];
+    const REASONS: [&str; 2] = [
+        "no single finite slope with respect to surface_brightness",
+        "no single finite slope with respect to pixel_area",
+    ];
+    let v = value;
+    let x = magnitude_per_pixel(v[0], v[1])?;
+    propagate_with(
+        &LIMITS,
+        &REASONS,
+        x,
+        magnitude_per_pixel_gradient(v),
+        value,
+        std_dev,
+        correlation,
+        tolerant,
+        None,
+    )
+}
+
+fn magnitude_per_pixel_gradient(v: [f64; 2]) -> [f64; 2] {
+    [1.0, -2.5 / (v[1] * core::f64::consts::LN_10)]
+}
+
+/// The magnitude per pixel of a surface brightness with the gradient (low-level form).
+///
+/// # Usage
+///
+/// Arrays of value and standard deviation and an optional correlation matrix (symmetric, diagonal 1,
+/// positive semidefinite). The gradient holds every partial derivative, also of an exact input.
+/// One `Measured` for each input, in the order of the plain function.
+/// The value has the bits of the plain [`magnitude_per_pixel`]; the standard deviation comes from the exact
+/// partial derivatives. An input within 2 standard deviations of its limit gives a `near_limit`
+/// warning.
+///
+/// # Errors
+///
+/// The error of the plain call, a negative, infinite or NaN standard deviation, or an output that
+/// is unavailable because an input has no single finite slope.
+///
+/// # Examples
+///
+/// ```
+/// use ricemath_astro_obs::uncertain::Measured;
+/// use ricemath_astro_obs::magnitude::magnitude_per_pixel_propagate;
+/// let p = magnitude_per_pixel_propagate([21.0, 0.25], [0.001; 2], None).unwrap();
+/// assert!(p.output.std_dev > 0.0);
+/// assert_eq!(p.gradient.len(), 2);
+/// ```
+///
+/// # How it fits
+///
+/// This form of [`magnitude_per_pixel`] carries a standard deviation with each number.
+///
+/// # See also
+///
+/// [`magnitude_per_pixel`], the plain call; [`Measured`] and [`Uncertain`].
+pub fn magnitude_per_pixel_propagate(
+    value: [f64; 2],
+    std_dev: [f64; 2],
+    correlation: Option<&[[f64; 2]; 2]>,
+) -> Result<Propagated<f64, 2>, UncertainError> {
+    magnitude_per_pixel_core(value, std_dev, correlation, false)
+}
+
+/// The magnitude per pixel of a surface brightness with its standard deviation.
+///
+/// # Usage
+///
+/// One `Measured` for each input, in the order of the plain function.
+/// The value has the bits of the plain [`magnitude_per_pixel`]; the standard deviation comes from the exact
+/// partial derivatives. An input within 2 standard deviations of its limit gives a `near_limit`
+/// warning.
+///
+/// # Errors
+///
+/// The error of the plain call, a negative, infinite or NaN standard deviation, or an output that
+/// is unavailable because an input has no single finite slope.
+///
+/// # Examples
+///
+/// ```
+/// use ricemath_astro_obs::uncertain::Measured;
+/// use ricemath_astro_obs::magnitude::magnitude_per_pixel_u;
+/// let y = magnitude_per_pixel_u(Measured::new(21.0, 0.001).unwrap(), Measured::new(0.25, 0.001).unwrap()).unwrap();
+/// assert!(y.std_dev > 0.0);
+/// ```
+///
+/// # How it fits
+///
+/// This form of [`magnitude_per_pixel`] carries a standard deviation with each number.
+///
+/// # See also
+///
+/// [`magnitude_per_pixel`], the plain call; [`Measured`] and [`Uncertain`].
+pub fn magnitude_per_pixel_u(
+    surface_brightness: Measured<f64>,
+    pixel_area: Measured<f64>,
+) -> Result<Uncertain<f64>, UncertainError> {
+    magnitude_per_pixel_core(
+        [surface_brightness.value(), pixel_area.value()],
+        [surface_brightness.std_dev(), pixel_area.std_dev()],
+        None,
+        true,
+    )
+    .map(|p| p.output)
+}
+
+/// The magnitude per pixel of a surface brightness with its standard deviation, for `f32`.
+///
+/// # Usage
+///
+/// The derivatives are calculated in `f64`; the value is the plain `f32` result and the standard
+/// deviation is rounded once at the end.
+/// One `Measured` for each input, in the order of the plain function.
+/// The value has the bits of the plain [`magnitude_per_pixel`]; the standard deviation comes from the exact
+/// partial derivatives. An input within 2 standard deviations of its limit gives a `near_limit`
+/// warning.
+///
+/// # Errors
+///
+/// The error of the plain call, a negative, infinite or NaN standard deviation, or an output that
+/// is unavailable because an input has no single finite slope.
+///
+/// # Examples
+///
+/// ```
+/// use ricemath_astro_obs::uncertain::Measured;
+/// use ricemath_astro_obs::magnitude::magnitude_per_pixel_u_f32;
+/// let y = magnitude_per_pixel_u_f32(Measured::new(21.0, 0.001).unwrap(), Measured::new(0.25, 0.001).unwrap()).unwrap();
+/// assert!(y.std_dev > 0.0);
+/// ```
+///
+/// # How it fits
+///
+/// This form of [`magnitude_per_pixel`] carries a standard deviation with each number.
+///
+/// # See also
+///
+/// [`magnitude_per_pixel`], the plain call; [`Measured`] and [`Uncertain`].
+pub fn magnitude_per_pixel_u_f32(
+    surface_brightness: Measured<f32>,
+    pixel_area: Measured<f32>,
+) -> Result<Uncertain<f32>, UncertainError> {
+    let x = magnitude_per_pixel(surface_brightness.value(), pixel_area.value())?;
+    let p = magnitude_per_pixel_core(
+        [
+            f64::from(surface_brightness.value()),
+            f64::from(pixel_area.value()),
+        ],
+        [
+            f64::from(surface_brightness.std_dev()),
+            f64::from(pixel_area.std_dev()),
+        ],
+        None,
+        true,
+    )?;
+    narrow(x, p.output)
+}
+
+fn count_rate_core(
+    value: [f64; 2],
+    std_dev: [f64; 2],
+    correlation: Option<&[[f64; 2]; 2]>,
+    tolerant: bool,
+) -> Result<Propagated<f64, 2>, UncertainError> {
+    const LIMITS: [Limit; 2] = [
+        Limit {
+            name: "magnitude",
+            lo: f64::NEG_INFINITY,
+            hi: f64::INFINITY,
+        },
+        Limit {
+            name: "zero_point",
+            lo: f64::NEG_INFINITY,
+            hi: f64::INFINITY,
+        },
+    ];
+    const REASONS: [&str; 2] = [
+        "no single finite slope with respect to magnitude",
+        "no single finite slope with respect to zero_point",
+    ];
+    let v = value;
+    let x = count_rate(v[0], v[1])?;
+    propagate_with(
+        &LIMITS,
+        &REASONS,
+        x,
+        count_rate_gradient(v),
+        value,
+        std_dev,
+        correlation,
+        tolerant,
+        None,
+    )
+}
+
+fn count_rate_gradient(v: [f64; 2]) -> [f64; 2] {
+    let y = count_rate::<f64>(v[0], v[1]).unwrap_or(0.0);
+    let c = 0.4 * core::f64::consts::LN_10;
+    [-c * y, c * y]
+}
+
+/// The count rate of a magnitude and a zero point with the gradient (low-level form).
+///
+/// # Usage
+///
+/// Arrays of value and standard deviation and an optional correlation matrix (symmetric, diagonal 1,
+/// positive semidefinite). The gradient holds every partial derivative, also of an exact input.
+/// One `Measured` for each input, in the order of the plain function.
+/// The value has the bits of the plain [`count_rate`]; the standard deviation comes from the exact
+/// partial derivatives. An input within 2 standard deviations of its limit gives a `near_limit`
+/// warning.
+///
+/// # Errors
+///
+/// The error of the plain call, a negative, infinite or NaN standard deviation, or an output that
+/// is unavailable because an input has no single finite slope.
+///
+/// # Examples
+///
+/// ```
+/// use ricemath_astro_obs::uncertain::Measured;
+/// use ricemath_astro_obs::magnitude::count_rate_propagate;
+/// let p = count_rate_propagate([18.0, 25.0], [0.001; 2], None).unwrap();
+/// assert!(p.output.std_dev > 0.0);
+/// assert_eq!(p.gradient.len(), 2);
+/// ```
+///
+/// # How it fits
+///
+/// This form of [`count_rate`] carries a standard deviation with each number.
+///
+/// # See also
+///
+/// [`count_rate`], the plain call; [`Measured`] and [`Uncertain`].
+pub fn count_rate_propagate(
+    value: [f64; 2],
+    std_dev: [f64; 2],
+    correlation: Option<&[[f64; 2]; 2]>,
+) -> Result<Propagated<f64, 2>, UncertainError> {
+    count_rate_core(value, std_dev, correlation, false)
+}
+
+/// The count rate of a magnitude and a zero point with its standard deviation.
+///
+/// # Usage
+///
+/// One `Measured` for each input, in the order of the plain function.
+/// The value has the bits of the plain [`count_rate`]; the standard deviation comes from the exact
+/// partial derivatives. An input within 2 standard deviations of its limit gives a `near_limit`
+/// warning.
+///
+/// # Errors
+///
+/// The error of the plain call, a negative, infinite or NaN standard deviation, or an output that
+/// is unavailable because an input has no single finite slope.
+///
+/// # Examples
+///
+/// ```
+/// use ricemath_astro_obs::uncertain::Measured;
+/// use ricemath_astro_obs::magnitude::count_rate_u;
+/// let y = count_rate_u(Measured::new(18.0, 0.001).unwrap(), Measured::new(25.0, 0.001).unwrap()).unwrap();
+/// assert!(y.std_dev > 0.0);
+/// ```
+///
+/// # How it fits
+///
+/// This form of [`count_rate`] carries a standard deviation with each number.
+///
+/// # See also
+///
+/// [`count_rate`], the plain call; [`Measured`] and [`Uncertain`].
+pub fn count_rate_u(
+    magnitude: Measured<f64>,
+    zero_point: Measured<f64>,
+) -> Result<Uncertain<f64>, UncertainError> {
+    count_rate_core(
+        [magnitude.value(), zero_point.value()],
+        [magnitude.std_dev(), zero_point.std_dev()],
+        None,
+        true,
+    )
+    .map(|p| p.output)
+}
+
+/// The count rate of a magnitude and a zero point with its standard deviation, for `f32`.
+///
+/// # Usage
+///
+/// The derivatives are calculated in `f64`; the value is the plain `f32` result and the standard
+/// deviation is rounded once at the end.
+/// One `Measured` for each input, in the order of the plain function.
+/// The value has the bits of the plain [`count_rate`]; the standard deviation comes from the exact
+/// partial derivatives. An input within 2 standard deviations of its limit gives a `near_limit`
+/// warning.
+///
+/// # Errors
+///
+/// The error of the plain call, a negative, infinite or NaN standard deviation, or an output that
+/// is unavailable because an input has no single finite slope.
+///
+/// # Examples
+///
+/// ```
+/// use ricemath_astro_obs::uncertain::Measured;
+/// use ricemath_astro_obs::magnitude::count_rate_u_f32;
+/// let y = count_rate_u_f32(Measured::new(18.0, 0.001).unwrap(), Measured::new(25.0, 0.001).unwrap()).unwrap();
+/// assert!(y.std_dev > 0.0);
+/// ```
+///
+/// # How it fits
+///
+/// This form of [`count_rate`] carries a standard deviation with each number.
+///
+/// # See also
+///
+/// [`count_rate`], the plain call; [`Measured`] and [`Uncertain`].
+pub fn count_rate_u_f32(
+    magnitude: Measured<f32>,
+    zero_point: Measured<f32>,
+) -> Result<Uncertain<f32>, UncertainError> {
+    let x = count_rate(magnitude.value(), zero_point.value())?;
+    let p = count_rate_core(
+        [f64::from(magnitude.value()), f64::from(zero_point.value())],
+        [
+            f64::from(magnitude.std_dev()),
+            f64::from(zero_point.std_dev()),
+        ],
+        None,
+        true,
+    )?;
+    narrow(x, p.output)
+}
