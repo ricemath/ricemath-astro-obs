@@ -68,7 +68,7 @@ fn reference_replay() {
         let c: Vec<&str> = line.split('\t').collect();
         let n: usize = c[1].parse().unwrap();
         let v: Vec<f64> = c[2..2 + n].iter().map(|x| x.parse().unwrap()).collect();
-        let want: Vec<f64> = c[7..7 + n].iter().map(|x| x.parse().unwrap()).collect();
+        let want: Vec<f64> = c[10..10 + n].iter().map(|x| x.parse().unwrap()).collect();
         let got = gradient(c[0], &v);
         // Relative 1e-9 (the quadrature of airmass_exponential is the weakest); a derivative that
         // is 0 in the reference may carry a rounding error of 1e-14 of the largest one of its row.
