@@ -185,6 +185,11 @@ def main() -> int:
         body = tmpl2.replace("@BITS@", str(bits)).replace("@USAGE@", usage)
         body = body.replace("@MANT@", str(mant))
         files[ROOT / f"cobol/tests/replay{bits}.cob"] = NOTE + body
+        oz = (ROOT / "cobol/tests/ozone_template.cob").read_text(encoding="utf-8")
+        oz = oz.replace("@BITTYPE@", bt).replace("@NAN@", nan).replace("@INF@", inf)
+        oz = oz.replace("@NINF@", ninf).replace("@BITS@", str(bits))
+        oz = oz.replace("@USAGE@", usage).replace("@MANT@", str(mant))
+        files[ROOT / f"cobol/tests/ozone{bits}.cob"] = NOTE + oz
     check = "--check" in sys.argv
     bad = 0
     for path, text in files.items():

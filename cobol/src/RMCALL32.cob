@@ -7,20 +7,22 @@
        WORKING-STORAGE SECTION.
        01 WS-LEN BINARY-DOUBLE UNSIGNED.
        01 WS-I BINARY-LONG.
+       01 WS-J BINARY-LONG.
+       01 WS-S BINARY-LONG.
        01 WS-PADDED.
-          05 WS-PAD OCCURS 8.
+          05 WS-PAD OCCURS 64.
              10 WS-PAD-BITS BINARY-DOUBLE UNSIGNED.
              10 WS-P REDEFINES WS-PAD-BITS COMP-2.
        LINKAGE SECTION.
        01 LS-NAME PIC X(40).
        01 LS-N BINARY-LONG.
        01 LS-ARGS.
-          05 LS-A COMP-1 OCCURS 8.
+          05 LS-A COMP-1 OCCURS 64.
        01 LS-SPLIT REDEFINES LS-ARGS.
           05 LS-AIR COMP-1 OCCURS 4.
           05 LS-MAG COMP-1 OCCURS 4.
        01 LS-ARGB REDEFINES LS-ARGS.
-          05 LS-B BINARY-LONG UNSIGNED OCCURS 8.
+          05 LS-B BINARY-LONG UNSIGNED OCCURS 64.
        01 LS-OUTS.
           05 LS-OUT COMP-1 OCCURS 2.
        01 LS-DETAIL PIC X(208).
@@ -30,7 +32,7 @@
       *> cobc declares the C function without a prototype, so it widens a
       *> COMP-1 BY VALUE to a double. The C side reads the low 32 bits of the
       *> argument register as a float: put the float bits there.
-           PERFORM VARYING WS-I FROM 1 BY 1 UNTIL WS-I > 8
+           PERFORM VARYING WS-I FROM 1 BY 1 UNTIL WS-I > 64
               MOVE LS-B(WS-I) TO WS-PAD-BITS(WS-I)
            END-PERFORM
            EVALUATE LS-NAME
@@ -202,10 +204,20 @@
                CALL STATIC "rm_astroobs_limiting_source_rate_ccd_f32" USING BY VALUE WS-P(1) WS-P(2) WS-P(3) WS-P(4) WS-P(5) WS-P(6) WS-P(7) WS-P(8)
                  BY REFERENCE LS-OUT(1) LS-DETAIL RETURNING LS-RC
              WHEN "ozone_optical_depth_from_table"
-               CALL STATIC "rm_astroobs_ozone_optical_depth_from_table_f32" USING BY VALUE WS-P(1) WS-P(2)
+               COMPUTE WS-LEN = (LS-N - 2) / 2
+               COMPUTE WS-J = WS-LEN + 1
+               COMPUTE WS-S = LS-N - 1
+               CALL STATIC "rm_astroobs_ozone_optical_depth_from_table_f32" USING BY REFERENCE LS-A(1)
+                 BY VALUE WS-LEN BY REFERENCE LS-A(WS-J) BY VALUE WS-LEN
+                 BY VALUE WS-P(WS-S) WS-P(LS-N)
                  BY REFERENCE LS-OUT(1) LS-DETAIL RETURNING LS-RC
              WHEN "ozone_cross_section_interpolated"
-               CALL STATIC "rm_astroobs_ozone_cross_section_interpolated_f32" USING BY VALUE WS-P(1)
+               COMPUTE WS-LEN = (LS-N - 1) / 2
+               COMPUTE WS-J = WS-LEN + 1
+               COMPUTE WS-S = LS-N - 0
+               CALL STATIC "rm_astroobs_ozone_cross_section_interpolated_f32" USING BY REFERENCE LS-A(1)
+                 BY VALUE WS-LEN BY REFERENCE LS-A(WS-J) BY VALUE WS-LEN
+                 BY VALUE WS-P(WS-S)
                  BY REFERENCE LS-OUT(1) LS-DETAIL RETURNING LS-RC
              WHEN "ozone_column_from_dobson"
                CALL STATIC "rm_astroobs_ozone_column_from_dobson_f32" USING BY VALUE WS-P(1)

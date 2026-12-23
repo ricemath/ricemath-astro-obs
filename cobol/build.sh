@@ -8,3 +8,7 @@ for bits in 64 32; do
   cobc -x -free -I cobol/copy -o "$out/replay$bits" "cobol/tests/replay$bits.cob" "cobol/src/RMCALL$bits.cob" \
     -L target/release -l ricemath_astro_obs_capi
 done
+for bits in 64 32; do
+  cobc -x -free -I cobol/copy -o "$out/ozone$bits" "cobol/tests/ozone$bits.cob" "cobol/src/RMCALL$bits.cob" \
+    -L target/release -l ricemath_astro_obs_capi
+done
