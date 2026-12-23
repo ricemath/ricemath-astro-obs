@@ -1,7 +1,7 @@
 //! Time per call of the three most used scalar functions (plain f64 calls, no uncertainty).
 //! Run: `cargo bench --bench plain_calls`. No dependency: `std::time::Instant` and `black_box`.
 
-use std::hint::black_box;
+use core::hint::black_box;
 use std::io::Write;
 use std::time::Instant;
 

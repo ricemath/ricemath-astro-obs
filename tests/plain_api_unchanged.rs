@@ -91,6 +91,27 @@ fn f64_results_are_unchanged() {
 }
 
 #[test]
+fn scope_table_lists_every_public_function() {
+    let doc = fs::read_to_string(root().join("docs/uncertainty-scope.md")).unwrap();
+    let mut missing = Vec::new();
+    for (name, _) in rust_signatures() {
+        let prefix = format!("| `{name}` |");
+        let ok = doc.lines().find(|l| l.starts_with(&prefix)).is_some_and(|r| {
+            let cells: Vec<&str> = r.split('|').map(str::trim).collect();
+            match cells.get(3) {
+                Some(&"in scope") => true,
+                Some(&"not in scope") => cells.get(4).is_some_and(|reason| !reason.is_empty()),
+                _ => false,
+            }
+        });
+        if !ok {
+            missing.push(name);
+        }
+    }
+    assert!(missing.is_empty(), "docs/uncertainty-scope.md has no valid row for: {missing:?}");
+}
+
+#[test]
 fn f32_results_are_unchanged() {
     let points = replay::<true>();
     assert!(points.len() >= 50 && points.values().all(|n| *n >= 3), "too few pinned points");

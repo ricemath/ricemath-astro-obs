@@ -6,6 +6,8 @@
 
 mod plain_api_support;
 
+use core::fmt::Write as _;
+
 use plain_api_support::{c_signatures, call, rust_signatures};
 
 const HEADER: &str = "# Pinned plain API of ricemath-astro-obs: signatures and result bits.\n\
@@ -112,10 +114,10 @@ fn bits32(x: f32) -> String {
 fn write_plain_api_pins() {
     let mut out = String::from(HEADER);
     for (_, sig) in rust_signatures() {
-        out.push_str(&format!("rust {sig}\n"));
+        writeln!(out, "rust {sig}").unwrap();
     }
     for (_, sig) in c_signatures() {
-        out.push_str(&format!("c {sig}\n"));
+        writeln!(out, "c {sig}").unwrap();
     }
     for (name, points) in SAMPLES {
         assert!(points.len() >= 3, "{name}: fewer than 3 points");
@@ -129,8 +131,8 @@ fn write_plain_api_pins() {
             assert!(r64.is_ok() && r32.is_ok(), "{name} at {point}: not a normal point");
             let v64 = r64.map_or_else(|_| "err".to_string(), bits64);
             let v32 = r32.map_or_else(|_| "err".to_string(), bits32);
-            out.push_str(&format!("val f64 {name} {} = {v64}\n", args64.join(" ")));
-            out.push_str(&format!("val f32 {name} {} = {v32}\n", args32.join(" ")));
+            writeln!(out, "val f64 {name} {} = {v64}", args64.join(" ")).unwrap();
+            writeln!(out, "val f32 {name} {} = {v32}", args32.join(" ")).unwrap();
         }
     }
     let path = "tests/data/plain_api.txt";
