@@ -10,6 +10,30 @@
     <AssemblyName>RiceMath.AstroObs</AssemblyName>
     <RootNamespace>RiceMath.AstroObs</RootNamespace>
     <Version>0.1.2</Version>
+    <GenerateDocumentationFile>true</GenerateDocumentationFile>
+    <NoWarn>$(NoWarn);CS1591</NoWarn>
   </PropertyGroup>
+
+  <PropertyGroup>
+    <PackageId>RiceMath.AstroObs</PackageId>
+    <Authors>RiceMath</Authors>
+    <Description>Observational astronomy for .NET: airmass, refraction, extinction, magnitudes, camera signal-to-noise, plate scale and horizon geometry. The package holds the C library for each platform.</Description>
+    <PackageProjectUrl>https://ricemath.com</PackageProjectUrl>
+    <PackageLicenseExpression>MIT OR Apache-2.0</PackageLicenseExpression>
+    <RepositoryUrl>https://github.com/ricemath/ricemath-astro-obs</RepositoryUrl>
+    <RepositoryType>git</RepositoryType>
+    <PackageReadmeFile>README.md</PackageReadmeFile>
+    <PackageTags>astronomy;airmass;refraction;photometry;observing</PackageTags>
+    <IncludeSymbols>false</IncludeSymbols>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <None Include="../README.md" Pack="true" PackagePath="/" />
+  </ItemGroup>
+
+  <!-- NativeStage: a folder with <rid>/native/<file> for each platform. Set it only when packing. -->
+  <ItemGroup Condition="'$(NativeStage)' != ''">
+    <None Include="$(NativeStage)/**/*" Pack="true" PackagePath="runtimes/%(RecursiveDir)%(Filename)%(Extension)" Visible="false" />
+  </ItemGroup>
 
 </Project>
