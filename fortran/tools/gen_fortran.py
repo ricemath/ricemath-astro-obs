@@ -136,8 +136,10 @@ def c_interface(f: dict) -> str:
         names += [*scal, "out", "detail"]
         decl = []
         for a in arrs:
-            decl.append(f"      type(c_ptr), value :: {a}")
-            decl.append(f"      integer(c_size_t), value :: {a}_len")
+            decl.extend((
+                f"      type(c_ptr), value :: {a}",
+                f"      integer(c_size_t), value :: {a}_len",
+            ))
         decl += [f"      real({kind}), value :: {a}" for a in scal]
         decl += ["      type(c_ptr), value :: out", "      type(c_ptr), value :: detail"]
         return "\n".join(
@@ -158,8 +160,10 @@ def c_interface(f: dict) -> str:
         names += ["out", "detail"]
         decl = []
         for a in arrs:
-            decl.append(f"      type(c_ptr), value :: {a}")
-            decl.append(f"      integer(c_size_t), value :: {a}_len")
+            decl.extend((
+                f"      type(c_ptr), value :: {a}",
+                f"      integer(c_size_t), value :: {a}_len",
+            ))
         decl.append("      type(c_ptr), value :: out")
         decl.append("      type(c_ptr), value :: detail")
         del out
@@ -437,10 +441,12 @@ def dispatch_text(funcs: list[dict]) -> str:
             out.append(f"      if (n < {ns + 2} .or. mod(n - {ns}, 2) /= 0) return")
             m = f"(n-{ns})/2"
             sc = [f"a(n-{ns - 1 - i})" if i < ns - 1 else "a(n)" for i in range(ns)]
-            out.append("      if (lane == 64) then")
-            out.append(fill(
-                f"        call {b}(", [f"a(1:{m})", f"a({m}+1:n-{ns})", *sc, "r64", "status", "detail"],
-                ")", "          "))
+            out.extend((
+                "      if (lane == 64) then",
+                fill(
+                    f"        call {b}(", [f"a(1:{m})", f"a({m}+1:n-{ns})", *sc, "r64", "status", "detail"],
+                    ")", "          "),
+            ))
             out.append("        res(1) = r64")
             out.append("      else")
             out.append(fill(
