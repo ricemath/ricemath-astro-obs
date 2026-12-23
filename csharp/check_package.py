@@ -1,4 +1,7 @@
-"""Checks the metadata and the files of the built NuGet package. Usage: check_package.py <nupkg> <version> <rid>..."""
+"""Checks the metadata and files of the built NuGet package.
+
+Usage: check_package.py <nupkg> <version> <rid>...
+"""
 
 import sys
 import xml.etree.ElementTree as ET
@@ -33,13 +36,19 @@ def _metadata_problems(names, meta, ns, version: str) -> list[str]:
     repo = meta.find("n:repository", ns)
     checks = [
         ("id", field("id") == "RiceMath.AstroObs"),
-        (f"version {field('version')} differs from Cargo.toml version {version}", field("version") == version),
+        (
+            f"version {field('version')} differs from Cargo.toml {version}",
+            field("version") == version,
+        ),
         ("license expression", field("license") == "MIT OR Apache-2.0"),
         ("readme", field("readme") == "README.md" and "README.md" in names),
         ("repository url", repo is not None and bool(repo.get("url"))),
         ("project url", bool(field("projectUrl"))),
         ("description", bool(field("description"))),
-        ("package dependency", meta.find("n:dependencies/n:group/n:dependency", ns) is None),
+        (
+            "package dependency",
+            meta.find("n:dependencies/n:group/n:dependency", ns) is None,
+        ),
         ("XML documentation", "lib/net10.0/RiceMath.AstroObs.xml" in names),
     ]
     return [name for name, ok in checks if not ok]
