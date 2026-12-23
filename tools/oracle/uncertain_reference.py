@@ -189,7 +189,11 @@ F["refraction_shell_from_apparent"] = _shell
 def _shell_true(zt: mp.mpf, n: mp.mpf, k: mp.mpf) -> mp.mpf:
     """Refraction at a true zenith distance: solve za + R(za) = zt, return zt - za."""
     za = mp.findroot(
-        lambda t: t + _shell(t, n, k) - zt, zt * mp.mpf("0.99") + mp.mpf("1e-3")
+        lambda t: t + _shell(t, n, k) - zt,
+        (mp.mpf(0), zt),
+        solver="illinois",
+        tol=mp.mpf(10) ** -60,
+        maxsteps=500,
     )
     return zt - za
 
