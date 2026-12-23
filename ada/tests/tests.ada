@@ -10,6 +10,7 @@ with AUnit.Test_Cases;
 with Airmass_Tests;
 with Chapman_Extinction_Tests;
 with Flux_Horizon_Tests;
+with Ozone_Tests;
 with Platescale_Tests;
 with Snr_Tests;
 with Ricemath_Astro_Obs;
@@ -102,6 +103,7 @@ package body Version_Tests is
       Result.Add_Test (Chapman_Extinction_Tests.Suite);
       Result.Add_Test (Flux_Horizon_Tests.Suite);
       Result.Add_Test (Platescale_Tests.Suite);
+      Result.Add_Test (Ozone_Tests.Suite);
       Result.Add_Test (Snr_Tests.Suite);
       return Result;
    end Suite;
