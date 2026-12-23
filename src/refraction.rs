@@ -1093,7 +1093,7 @@ fn refraction_tan_series_core(
 ///
 /// ```
 /// use ricemath_astro_obs::refraction::refraction_tan_series_propagate;
-/// let p = refraction_tan_series_propagate([0.5, 0.00029, -2.6e-07], [0.005, 2.9e-06, -2.6e-09], None).unwrap();
+/// let p = refraction_tan_series_propagate([0.5, 0.00029, -2.6e-07], [0.005, 2.9e-06, 2.6e-09], None).unwrap();
 /// assert!(p.output.std_dev > 0.0);
 /// assert_eq!(p.gradient.len(), 3);
 /// ```
@@ -1135,7 +1135,7 @@ pub fn refraction_tan_series_propagate(
 /// let y = refraction_tan_series_u(
 /// Measured::new(0.5, 0.005).unwrap(),
 /// Measured::new(0.00029, 2.9e-06).unwrap(),
-/// Measured::new(-2.6e-07, -2.6e-09).unwrap(),
+/// Measured::new(-2.6e-07, 2.6e-09).unwrap(),
 /// ).unwrap();
 /// assert!(y.std_dev > 0.0);
 /// ```
@@ -1184,7 +1184,7 @@ pub fn refraction_tan_series_u(
 /// let y = refraction_tan_series_u_f32(
 /// Measured::new(0.5, 0.005).unwrap(),
 /// Measured::new(0.00029, 2.9e-06).unwrap(),
-/// Measured::new(-2.6e-07, -2.6e-09).unwrap(),
+/// Measured::new(-2.6e-07, 2.6e-09).unwrap(),
 /// ).unwrap();
 /// assert!(y.std_dev > 0.0);
 /// ```
