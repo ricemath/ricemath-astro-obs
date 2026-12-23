@@ -39,7 +39,9 @@ use crate::error::{
 };
 use crate::float::Float;
 
-/// Returns the on-axis plate scale `1 / focal_length` in radians per length unit.
+/// Tells you how many radians of sky fit in one unit of length on the camera sensor. A longer
+/// telescope gives a smaller number. The result is `1 / focal_length`, in radians for each
+/// length unit.
 ///
 /// The focal length must be finite and greater than zero.
 ///
@@ -56,6 +58,13 @@ use crate::float::Float;
 ///
 /// Returns [`Error::InvalidInput`] if `focal_length` is not finite or not above zero,
 /// or [`Error::NoValue`] if the reciprocal is not finite.
+///
+/// # How it fits
+///
+/// For a pixel or a whole sensor, use [`angular_size`] (exact for a length centred on the
+/// axis). Pass the result with the pixel area to
+/// [`magnitude_per_pixel`](crate::magnitude_per_pixel). The reverse is [`size_from_angle`].
+/// Background: [Plate scale](https://en.wikipedia.org/wiki/Plate_scale).
 ///
 /// # Examples
 ///
@@ -74,7 +83,8 @@ pub fn plate_scale<T: Float>(focal_length: T) -> Result<T, Error> {
     value(T::ONE / focal_length)
 }
 
-/// Returns the centred angular size `2 atan(size / (focal_length + focal_length))`.
+/// Tells you how much sky a pixel or a sensor covers, when you know its size and the focal
+/// length. The result is `2 atan(size / (2 focal_length))` in radians.
 ///
 /// The size must be finite and nonnegative; the focal length must be finite and positive.
 ///
@@ -91,6 +101,12 @@ pub fn plate_scale<T: Float>(focal_length: T) -> Result<T, Error> {
 ///
 /// Returns [`Error::InvalidInput`] if `size` is negative or not finite, or `focal_length`
 /// is not finite or not above zero, or [`Error::NoValue`] if the result is not finite.
+///
+/// # How it fits
+///
+/// The reverse step is [`size_from_angle`]. For a first estimate, use [`plate_scale`]. For a
+/// point off the axis, use [`focal_plane_angle`]. Background: [Plate
+/// scale](https://en.wikipedia.org/wiki/Plate_scale).
 ///
 /// # Examples
 ///
@@ -111,7 +127,8 @@ pub fn angular_size<T: Float>(size: T, focal_length: T) -> Result<T, Error> {
     value(T::TWO * (size / (focal_length + focal_length)).atan())
 }
 
-/// Returns the centred focal-plane size `2 focal_length tan(angle / 2)`.
+/// Tells you how long a patch of sky is on the sensor, when you know the angle. It is the
+/// reverse of [`angular_size`]. The result is `2 focal_length tan(angle / 2)`.
 ///
 /// The angle must be finite in `[0, T::PI)`; the focal length must be finite and positive.
 ///
@@ -128,6 +145,12 @@ pub fn angular_size<T: Float>(size: T, focal_length: T) -> Result<T, Error> {
 ///
 /// Returns [`Error::InvalidInput`] if `angle` is not in `[0, pi)`, or `focal_length` is
 /// not finite or not above zero, or [`Error::NoValue`] if the result is not finite.
+///
+/// # How it fits
+///
+/// Use [`angular_size`] to go the other way. For one point, not a centred patch, use
+/// [`focal_plane_offset`]. Background: [Focal
+/// length](https://en.wikipedia.org/wiki/Focal_length).
 ///
 /// # Examples
 ///
@@ -147,7 +170,8 @@ pub fn size_from_angle<T: Float>(angle: T, focal_length: T) -> Result<T, Error> 
     value(T::TWO * focal_length * (angle * T::HALF).tan())
 }
 
-/// Returns the field angle `atan2(offset, focal_length)` in radians.
+/// Tells you the angle in the sky of a point on the sensor, when you know how far it is from
+/// the centre. The result is `atan2(offset, focal_length)` in radians.
 ///
 /// The offset must be finite; the focal length must be finite and greater than zero.
 ///
@@ -164,6 +188,12 @@ pub fn size_from_angle<T: Float>(angle: T, focal_length: T) -> Result<T, Error> 
 ///
 /// Returns [`Error::InvalidInput`] if `offset` is not finite, or `focal_length` is not
 /// finite or not above zero, or [`Error::NoValue`] if the result is not finite.
+///
+/// # How it fits
+///
+/// The reverse step is [`focal_plane_offset`]. For the full size of a centred patch, use
+/// [`angular_size`]. Background: [Gnomonic
+/// projection](https://en.wikipedia.org/wiki/Gnomonic_projection).
 ///
 /// # Examples
 ///
@@ -183,7 +213,8 @@ pub fn focal_plane_angle<T: Float>(offset: T, focal_length: T) -> Result<T, Erro
     value(offset.atan2(focal_length))
 }
 
-/// Returns the signed focal-plane offset `focal_length tan(angle)`.
+/// Tells you where on the sensor a point of the sky lands, when you know its angle from the
+/// centre. It is the reverse of [`focal_plane_angle`]. The result is `focal_length tan(angle)`.
 ///
 /// The angle must be finite with `|angle| < T::FRAC_PI_2`; the focal length must be
 /// finite and greater than zero.
@@ -202,6 +233,12 @@ pub fn focal_plane_angle<T: Float>(offset: T, focal_length: T) -> Result<T, Erro
 /// Returns [`Error::InvalidInput`] if `angle` is not finite with `|angle| < pi/2`, or
 /// `focal_length` is not finite or not above zero, or [`Error::NoValue`] if the result is
 /// not finite.
+///
+/// # How it fits
+///
+/// Use [`focal_plane_angle`] to go the other way. For a patch centred on the axis, use
+/// [`size_from_angle`]. Background: [Gnomonic
+/// projection](https://en.wikipedia.org/wiki/Gnomonic_projection).
 ///
 /// # Examples
 ///
@@ -226,7 +263,9 @@ pub fn focal_plane_offset<T: Float>(angle: T, focal_length: T) -> Result<T, Erro
     value(focal_length * angle.tan())
 }
 
-/// Returns the Airy first-dark-ring radius `asin(T::AIRY_FIRST_ZERO * wavelength / aperture)`.
+/// Tells you the smallest detail that a telescope can show, set by the wave nature of light.
+/// Use it to find the best resolution of a perfect telescope. The result is the radius of the
+/// first dark ring of the Airy pattern, in radians.
 ///
 /// The wavelength and aperture must both be finite and greater than zero, in the same unit.
 /// The wavelength-to-aperture ratio is evaluated before multiplication by the Airy constant.
@@ -244,6 +283,13 @@ pub fn focal_plane_offset<T: Float>(angle: T, focal_length: T) -> Result<T, Erro
 ///
 /// Returns [`Error::InvalidInput`] if `wavelength` or `aperture` is not finite or not above
 /// zero, or [`Error::NoValue`] if the sine of the radius is above one or not finite.
+///
+/// # How it fits
+///
+/// Compare the result with the blur of the air from
+/// [`seeing_fwhm_fried`](crate::seeing_fwhm_fried). For a simple rule of thumb for double
+/// stars, use [`dawes_limit`](crate::dawes_limit). Compare it with the pixel angle from
+/// [`angular_size`]. Background: [Airy disk](https://en.wikipedia.org/wiki/Airy_disk).
 ///
 /// # Examples
 ///

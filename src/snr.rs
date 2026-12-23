@@ -51,7 +51,8 @@ fn check_noise<T: Float>(sky_rate: T, dark_rate: T, read_noise: T) -> Result<(),
     nonnegative("read_noise", read_noise)
 }
 
-/// Returns `S t / sqrt(S t + n ((B + D) t + R^2))` for the CCD noise model.
+/// Tells you how clean a measurement will be, when you know the source, the sky, the camera and
+/// the exposure time. The result is `S t / sqrt(S t + n ((B + D) t + R^2))`.
 ///
 /// All inputs must be finite. Source, sky and dark rates and read noise must be
 /// at least zero; pixels and exposure must be greater than zero. Units are
@@ -73,6 +74,13 @@ fn check_noise<T: Float>(sky_rate: T, dark_rate: T, read_noise: T) -> Result<(),
 ///
 /// Returns [`Error::InvalidInput`] for the first invalid argument, or
 /// [`Error::NoValue`] for zero variance or a nonfinite result.
+///
+/// # How it fits
+///
+/// Get the source rate from [`count_rate`](crate::count_rate). To find the exposure for a
+/// wanted ratio, use [`exposure_time`]. To find the faintest source, use
+/// [`limiting_source_rate`]. Background: [Signal-to-noise
+/// ratio](https://en.wikipedia.org/wiki/Signal-to-noise_ratio).
 ///
 /// # Examples
 ///
@@ -109,7 +117,8 @@ pub fn signal_to_noise<T: Float>(
     value(signal / variance.sqrt())
 }
 
-/// Returns the exposure time that reaches the requested signal-to-noise ratio.
+/// Tells you how long to expose to reach the signal-to-noise ratio that you want. It solves the
+/// equation of [`signal_to_noise`] for the time.
 ///
 /// Computes `(a + hypot(a, b)) / (2 S^2)`, where
 /// `a = snr^2 (S + n (B + D))` and `b = 2 S snr R sqrt(n)`.
@@ -131,6 +140,12 @@ pub fn signal_to_noise<T: Float>(
 ///
 /// Returns [`Error::InvalidInput`] for the first invalid argument, or
 /// [`Error::NoValue`] for a nonfinite result.
+///
+/// # How it fits
+///
+/// This inverts [`signal_to_noise`] for t. To solve for the source rate instead, use
+/// [`limiting_source_rate`]. Get the source rate from [`count_rate`](crate::count_rate).
+/// Background: [Signal-to-noise ratio](https://en.wikipedia.org/wiki/Signal-to-noise_ratio).
 ///
 /// # Examples
 ///
@@ -163,7 +178,8 @@ pub fn exposure_time<T: Float>(
     value((a + a.hypot(b)) / (T::TWO * source_rate * source_rate))
 }
 
-/// Returns the faintest source rate that reaches the requested ratio in an exposure.
+/// Tells you the faintest source that you can measure at the wanted ratio in a fixed exposure
+/// time. It solves the equation of [`signal_to_noise`] for the source rate.
 ///
 /// Computes `snr (snr + hypot(snr, 2 sqrt(N))) / (2 t)`, where
 /// `N = n ((B + D) t + R^2)`. All inputs must be finite. The ratio,
@@ -185,6 +201,13 @@ pub fn exposure_time<T: Float>(
 ///
 /// Returns [`Error::InvalidInput`] for the first invalid argument, or
 /// [`Error::NoValue`] for a nonfinite result.
+///
+/// # How it fits
+///
+/// This inverts [`signal_to_noise`] for the source rate. To solve for the time instead, use
+/// [`exposure_time`]. To turn the rate into a magnitude, use the zero point of your camera:
+/// [`count_rate`](crate::count_rate) does the opposite step. Background: [Signal-to-noise
+/// ratio](https://en.wikipedia.org/wiki/Signal-to-noise_ratio).
 ///
 /// # Examples
 ///

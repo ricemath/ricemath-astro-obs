@@ -35,8 +35,8 @@
 use crate::error::{check_closed, check_finite, check_positive, invalid, no_value, value};
 use crate::{Error, Float, LineFit};
 
-/// Observed magnitude `m + k X` for a finite magnitude and coefficient, and finite
-/// nonnegative airmass. The coefficient may have either sign.
+/// Tells you how faint a star looks from the ground, when you know its magnitude above the air.
+/// Use it to plan an observation. The result is `m + k X` in magnitudes.
 ///
 /// # Usage
 ///
@@ -54,6 +54,14 @@ use crate::{Error, Float, LineFit};
 /// Returns [`Error::InvalidInput`] for non-finite `magnitude` or `coefficient`,
 /// or non-finite or negative `airmass`, checked in argument order.
 /// Returns [`Error::NoValue`] if the magnitude calculation overflows or is not finite.
+///
+/// # How it fits
+///
+/// Find the airmass with [`airmass_plane_parallel`](crate::airmass_plane_parallel),
+/// [`airmass_spherical`](crate::airmass_spherical) or
+/// [`airmass_exponential`](crate::airmass_exponential). Find k with [`langley_fit`]. The
+/// reverse step is [`extra_atmospheric_magnitude`]. Background: [Extinction
+/// (astronomy)](https://en.wikipedia.org/wiki/Extinction_(astronomy)).
 ///
 /// # Examples
 ///
@@ -73,8 +81,8 @@ pub fn observed_magnitude<T: Float>(magnitude: T, coefficient: T, airmass: T) ->
     value(magnitude + coefficient * airmass)
 }
 
-/// Extra-atmospheric magnitude `m - k X` for a finite magnitude and coefficient,
-/// and finite nonnegative airmass. The coefficient may have either sign.
+/// Tells you how bright a star is above the air, when you measured it from the ground. Use it
+/// to remove the loss of light in the air. The result is `m - k X` in magnitudes.
 ///
 /// # Usage
 ///
@@ -92,6 +100,13 @@ pub fn observed_magnitude<T: Float>(magnitude: T, coefficient: T, airmass: T) ->
 /// Returns [`Error::InvalidInput`] for non-finite `magnitude` or `coefficient`,
 /// or non-finite or negative `airmass`, checked in argument order.
 /// Returns [`Error::NoValue`] if the magnitude calculation overflows or is not finite.
+///
+/// # How it fits
+///
+/// Find k with [`langley_fit`] or [`optical_depth_from_extinction`]. Find the airmass with
+/// [`airmass_exponential`](crate::airmass_exponential) or the other airmass functions. The
+/// reverse step is [`observed_magnitude`]. Background: [Extinction
+/// (astronomy)](https://en.wikipedia.org/wiki/Extinction_(astronomy)).
 ///
 /// # Examples
 ///
@@ -114,8 +129,8 @@ pub fn extra_atmospheric_magnitude<T: Float>(
     value(magnitude - coefficient * airmass)
 }
 
-/// Transmission `exp(-tau X)` for finite nonnegative optical depth and airmass.
-/// Underflow at large optical depth times airmass gives zero transmission.
+/// Tells you what part of the light gets through the air. A result of 0.8 means that 80 percent
+/// of the light arrives. The result is `exp(-tau X)`, from the optical depth and the airmass.
 ///
 /// # Usage
 ///
@@ -131,6 +146,14 @@ pub fn extra_atmospheric_magnitude<T: Float>(
 ///
 /// Returns [`Error::InvalidInput`] for non-finite or negative `optical_depth` or
 /// `airmass`, checked in that order, or [`Error::NoValue`] if the result is not finite.
+///
+/// # How it fits
+///
+/// Get the airmass from [`airmass_exponential`](crate::airmass_exponential) or the other
+/// airmass functions. Get tau from [`optical_depth_from_extinction`] or
+/// [`ozone_optical_depth`](crate::ozone::ozone_optical_depth). To state the same loss in
+/// magnitudes, use [`extinction_from_optical_depth`]. Background: [Beer–Lambert
+/// law](https://en.wikipedia.org/wiki/Beer–Lambert_law).
 ///
 /// # Examples
 ///
@@ -155,7 +178,9 @@ pub fn transmission<T: Float>(optical_depth: T, airmass: T) -> Result<T, Error> 
     value((-(optical_depth * airmass)).exp())
 }
 
-/// Extinction coefficient `2.5 log10(e) tau` from a finite optical depth of either sign.
+/// Changes the opaqueness of the air (optical depth) into the extinction in magnitudes for each
+/// airmass. Use it when a source gives you one and you need the other. The result is `2.5
+/// log10(e) tau`.
 ///
 /// # Usage
 ///
@@ -171,6 +196,12 @@ pub fn transmission<T: Float>(optical_depth: T, airmass: T) -> Result<T, Error> 
 ///
 /// Returns [`Error::InvalidInput`] for non-finite optical depth, or [`Error::NoValue`]
 /// if the result is not finite.
+///
+/// # How it fits
+///
+/// Use it with [`observed_magnitude`] or [`extra_atmospheric_magnitude`]. The reverse step is
+/// [`optical_depth_from_extinction`]. For the light fraction, use [`transmission`]. Background:
+/// [Extinction (astronomy)](https://en.wikipedia.org/wiki/Extinction_(astronomy)).
 ///
 /// # Examples
 ///
@@ -188,7 +219,9 @@ pub fn extinction_from_optical_depth<T: Float>(optical_depth: T) -> Result<T, Er
     value(T::from(5) * T::HALF * T::LOG10_E * optical_depth)
 }
 
-/// Optical depth `0.4 ln(10) k` from a finite extinction coefficient of either sign.
+/// Changes the extinction in magnitudes for each airmass into the opaqueness of the air
+/// (optical depth). It is the reverse of [`extinction_from_optical_depth`]. The result is `0.4
+/// ln(10) k`.
 ///
 /// # Usage
 ///
@@ -204,6 +237,11 @@ pub fn extinction_from_optical_depth<T: Float>(optical_depth: T) -> Result<T, Er
 ///
 /// Returns [`Error::InvalidInput`] for a non-finite coefficient, or [`Error::NoValue`]
 /// if the result is not finite.
+///
+/// # How it fits
+///
+/// Use the result with [`transmission`] to find the part of the light that arrives. Get k from
+/// [`langley_fit`]. Background: [Optical depth](https://en.wikipedia.org/wiki/Optical_depth).
 ///
 /// # Examples
 ///
@@ -221,9 +259,9 @@ pub fn optical_depth_from_extinction<T: Float>(coefficient: T) -> Result<T, Erro
     value(T::from(2) / T::from(5) * T::LN_10 * coefficient)
 }
 
-/// Least-squares line `m = intercept + slope X`, using two-pass centered sums:
-/// `slope = sum((X - mx)(m - my)) / sum((X - mx)^2)` and
-/// `intercept = my - slope mx`. No allocation is needed.
+/// Finds how much the air dims starlight, from measurements of one star at different heights in
+/// the sky. Use it to find the extinction of a night. It fits a line of magnitude against
+/// airmass and returns a `LineFit` with the `slope` and the `intercept`.
 ///
 /// Both slices must have the same length and at least two finite points. Airmass
 /// values in this fit may have either sign. All airmass values are validated before
@@ -247,6 +285,14 @@ pub fn optical_depth_from_extinction<T: Float>(coefficient: T) -> Result<T, Erro
 /// `"airmass"` for fewer than two points, or the slice name for a non-finite value.
 /// Returns [`Error::NoValue`] for equal airmass values, zero centered variance,
 /// or a non-finite result.
+///
+/// # How it fits
+///
+/// Get the airmass values from [`airmass_plane_parallel`](crate::airmass_plane_parallel) or
+/// [`airmass_exponential`](crate::airmass_exponential), with zenith distances from
+/// [`zenith_distance`](crate::zenith_distance). Pass the slope to [`observed_magnitude`] or
+/// [`extra_atmospheric_magnitude`]. Background: [Langley
+/// extrapolation](https://en.wikipedia.org/wiki/Langley_extrapolation).
 ///
 /// # Examples
 ///

@@ -59,8 +59,9 @@ fn check_index<T: Float>(name: &'static str, index: T) -> Result<(), Error> {
     check_closed(name, index, T::ONE, T::MAX, "must be finite and at least 1")
 }
 
-/// The refraction `R = z_true - z_apparent` (radians) at the apparent zenith distance
-/// `apparent_zenith`, for the refractive index `index` at the observer.
+/// Tells you how much the air lifts a star, when you know where you see it. The result is the
+/// refraction `z_true - z_apparent` in radians. Give the refractive index of the air at the
+/// ground.
 ///
 /// Snell's law is `index * sin(apparent_zenith) = sin(z_true)`. With `s = sin(apparent_zenith)`,
 /// `c = cos(apparent_zenith)` and `u = index * s`,
@@ -86,6 +87,12 @@ fn check_index<T: Float>(name: &'static str, index: T) -> Result<(), Error> {
 /// [`Error::InvalidInput`] `"apparent_zenith"` or `"index"` when an input is outside its range.
 /// [`Error::NoValue`] when `index * sin(apparent_zenith)` is above 1 (no ray leaves the
 /// atmosphere) or the result is not finite.
+///
+/// # How it fits
+///
+/// Use it when you know where you see the star. If you know where the star truly is, use
+/// [`refraction_from_true`]. For two colours, use [`differential_refraction`]. Background:
+/// [Atmospheric refraction](https://en.wikipedia.org/wiki/Atmospheric_refraction).
 ///
 /// # Examples
 ///
@@ -121,8 +128,9 @@ pub fn refraction_from_apparent<T: Float>(apparent_zenith: T, index: T) -> Resul
     value((numer / denom).asin())
 }
 
-/// The refraction `R = z_true - z_apparent` (radians) at the true zenith distance
-/// `true_zenith`, for the refractive index `index` at the observer.
+/// Tells you how much the air lifts a star, when you know where the star truly is. The result
+/// is the refraction `z_true - z_apparent` in radians. Give the refractive index of the air at
+/// the ground.
 ///
 /// Snell's law is `sin(true_zenith) = index * sin(z_apparent)`. With `s = sin(true_zenith)`
 /// and `v = s / index`,
@@ -147,6 +155,12 @@ pub fn refraction_from_apparent<T: Float>(apparent_zenith: T, index: T) -> Resul
 ///
 /// [`Error::InvalidInput`] `"true_zenith"` or `"index"` when an input is outside its range.
 /// [`Error::NoValue`] when the result is not finite.
+///
+/// # How it fits
+///
+/// Use it when you know where the star truly is. If you know where you see it, use
+/// [`refraction_from_apparent`]. For two colours, use [`differential_refraction`]. Background:
+/// [Atmospheric refraction](https://en.wikipedia.org/wiki/Atmospheric_refraction).
 ///
 /// # Examples
 ///
@@ -182,8 +196,8 @@ pub fn refraction_from_true<T: Float>(true_zenith: T, index: T) -> Result<T, Err
     value((numer / denom).asin())
 }
 
-/// The differential refraction `z_apparent(index_1) - z_apparent(index_2)` (radians) at the
-/// true zenith distance `true_zenith`.
+/// Tells you how far apart the air puts two colours of one star. Use it to plan a corrector for
+/// a camera. The result is `z_apparent(index_1) - z_apparent(index_2)` in radians.
 ///
 /// Positive when `index_2 > index_1`. With `s = sin(true_zenith)`, `v1 = s / index_1` and
 /// `v2 = s / index_2`,
@@ -209,6 +223,13 @@ pub fn refraction_from_true<T: Float>(true_zenith: T, index: T) -> Result<T, Err
 ///
 /// [`Error::InvalidInput`] `"true_zenith"`, `"index_1"` or `"index_2"` when an input is outside
 /// its range. [`Error::NoValue`] when the result is not finite.
+///
+/// # How it fits
+///
+/// The smear lies along the line to the zenith, so combine it with
+/// [`parallactic_angle`](crate::parallactic_angle). For one colour, use
+/// [`refraction_from_true`]. Background: [Atmospheric
+/// refraction](https://en.wikipedia.org/wiki/Atmospheric_refraction).
 ///
 /// # Examples
 ///
@@ -244,8 +265,8 @@ pub fn differential_refraction<T: Float>(
     value((numer / denom).asin())
 }
 
-/// The two-term refraction series `a tan z + b tan^3 z` (radians) at the apparent zenith
-/// distance `apparent_zenith`, with the caller's coefficients `a` and `b`.
+/// Gives the bend of the air from a short formula with your own two coefficients. Use it when
+/// you already have coefficients for your site. The result is `a tan z + b tan^3 z` in radians.
 ///
 /// With `t = tan(apparent_zenith)`, the value is `t * (a + b * t * t)`. `apparent_zenith` is
 /// finite and in `[0, T::FRAC_PI_2)`. `a` and `b` are finite.
@@ -263,6 +284,12 @@ pub fn differential_refraction<T: Float>(
 ///
 /// [`Error::InvalidInput`] `"apparent_zenith"`, `"a"` or `"b"` when an input is outside its
 /// range. [`Error::NoValue`] when the result is not finite.
+///
+/// # How it fits
+///
+/// For a result from the refractive index, use [`refraction_from_apparent`]. For two colours,
+/// use [`differential_refraction`]. Background: [Atmospheric
+/// refraction](https://en.wikipedia.org/wiki/Atmospheric_refraction).
 ///
 /// # Examples
 ///
