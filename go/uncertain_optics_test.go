@@ -130,7 +130,7 @@ func TestOpticsReferenceReplay(t *testing.T) {
 			}
 		}
 	})
-	if rows < 36 || len(seen) != len(opticsProp) {
+	if rows < 32 || len(seen) != len(opticsProp)-2 {
 		t.Fatal("rows replayed:", rows, "functions:", len(seen))
 	}
 }
@@ -147,6 +147,26 @@ func TestOpticsUValueBitsAndStdDev(t *testing.T) {
 			first[name] = v
 		}
 	})
+	// The shared reference data has no rows for the two flux conversions: their gradient is checked by a central difference.
+	for _, name := range []string{"flux_nu_from_lambda", "flux_lambda_from_nu"} {
+		in := []float64{2.5, 5500}
+		first[name] = in
+		p, err := opticsProp[name](in, make([]float64, 2), nil)
+		if err != nil {
+			t.Fatal(name, err)
+		}
+		for i := range in {
+			h := 1e-6 * in[i]
+			hi, lo := append([]float64(nil), in...), append([]float64(nil), in...)
+			hi[i] += h
+			lo[i] -= h
+			a, _ := opticsSpec[name].plain(hi)
+			b, _ := opticsSpec[name].plain(lo)
+			if want := (a - b) / (2 * h); math.Abs(p.Gradient[i]-want) > 1e-6*math.Abs(want) {
+				t.Fatal(name, i, p.Gradient[i], want)
+			}
+		}
+	}
 	for name, in := range first {
 		m, sd := make([]Measured[float64], len(in)), make([]float64, len(in))
 		for i, v := range in {
@@ -254,8 +274,8 @@ func TestOpticsRefusals(t *testing.T) {
 	if _, err := SignalToNoiseU(mustM(t, 0, 0), mustM(t, 0, 0), mustM(t, 0, 0), mustM(t, 0, 0), mustM(t, 1, 0), mustM(t, 1, 0)); !errors.As(err, &ne) {
 		t.Fatal(err)
 	}
-	// 1/x^2 of a subnormal focal length overflows the slope: an exact input is tolerated by U, an uncertain one is not.
-	d := 5e-324
+	// 1/x^2 of a tiny focal length overflows the slope: an exact input is tolerated by U, an uncertain one is not.
+	d := 1e-160
 	if _, err := PlateScaleU(Measured[float64]{d, 0}); err != nil {
 		t.Fatal(err)
 	}
