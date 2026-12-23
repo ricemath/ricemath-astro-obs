@@ -1,0 +1,51 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 560" width="760" height="560" role="img" font-family="sans-serif">
+  <title>Map of the function groups of ricemath-astro-obs</title>
+  <desc>Boxes show the function groups and arrows show the usual order of calls. Position in the sky feeds the airmass functions. Airmass and extinction or ozone give the loss of light and the magnitude seen from the ground. Magnitudes and flux densities feed the signal-to-noise functions. Telescope scale, refraction and seeing are separate groups that use the position or the optics.</desc>
+  <defs><marker id="a" markerWidth="10" markerHeight="8" refX="9" refY="4" orient="auto"><path d="M0,0 L10,4 L0,8 z" fill="#2b3a4a"/></marker></defs>
+  <rect width="760" height="560" rx="10" fill="#f4f6fa"/>
+  <g font-size="14" fill="#1f2933" stroke="#2b3a4a" stroke-width="1.5">
+    <rect x="30" y="30" width="330" height="86" rx="8" fill="#cfe3f7"/>
+    <rect x="400" y="30" width="330" height="86" rx="8" fill="#d7efd2"/>
+    <rect x="30" y="170" width="330" height="86" rx="8" fill="#d7efd2"/>
+    <rect x="400" y="170" width="330" height="86" rx="8" fill="#fbe3bd"/>
+    <rect x="30" y="310" width="330" height="86" rx="8" fill="#fbe3bd"/>
+    <rect x="400" y="310" width="330" height="86" rx="8" fill="#e6d7f3"/>
+    <rect x="215" y="450" width="330" height="86" rx="8" fill="#f6d2d2"/>
+  </g>
+  <g font-size="14" fill="#1f2933">
+    <text x="44" y="54" font-weight="bold">1. Where is the object?</text>
+    <text x="44" y="76">zenith_distance</text>
+    <text x="44" y="94">hour_angle_at_zenith_distance</text>
+    <text x="44" y="112">parallactic_angle</text>
+    <text x="414" y="54" font-weight="bold">2. How much air?</text>
+    <text x="414" y="76">airmass_plane_parallel</text>
+    <text x="414" y="94">airmass_spherical</text>
+    <text x="414" y="112">airmass_exponential</text>
+    <text x="44" y="194" font-weight="bold">3. How much light is lost?</text>
+    <text x="44" y="216">transmission, observed_magnitude</text>
+    <text x="44" y="234">extra_atmospheric_magnitude, langley_fit</text>
+    <text x="44" y="252">ozone_* (optical depth, magnitudes)</text>
+    <text x="414" y="194" font-weight="bold">Bend of the light</text>
+    <text x="414" y="216">refraction_from_apparent / _from_true</text>
+    <text x="414" y="234">differential_refraction</text>
+    <text x="414" y="252">refraction_tan_series</text>
+    <text x="44" y="334" font-weight="bold">4. How bright is it?</text>
+    <text x="44" y="356">magnitude_* , distance_*, count_rate</text>
+    <text x="44" y="374">ab_/st_magnitude, flux_nu/lambda</text>
+    <text x="414" y="334" font-weight="bold">Telescope and blur</text>
+    <text x="414" y="356">plate_scale, angular_size, focal_plane_*</text>
+    <text x="414" y="374">diffraction_limit, dawes_limit, seeing_*</text>
+    <text x="229" y="474" font-weight="bold">5. Can I measure it?</text>
+    <text x="229" y="496">signal_to_noise</text>
+    <text x="229" y="514">exposure_time, limiting_source_rate</text>
+  </g>
+  <g stroke="#2b3a4a" stroke-width="2.5" fill="none" marker-end="url(#a)">
+    <path d="M360 73 L396 73"/>
+    <path d="M565 116 L565 140 L195 140 L195 166"/>
+    <path d="M195 256 L195 306"/>
+    <path d="M195 396 L195 424 L300 424 L300 446"/>
+  </g>
+  <text x="408" y="136" font-size="13" fill="#3b4752">airmass X</text>
+  <text x="205" y="288" font-size="13" fill="#3b4752">magnitude, flux, count rate</text>
+  <text x="452" y="430" font-size="13" fill="#3b4752">arrows show the usual order of calls</text>
+</svg>

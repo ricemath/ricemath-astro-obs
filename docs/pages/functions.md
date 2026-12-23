@@ -7,36 +7,57 @@
 This library does the sums that a person who watches the night sky needs. It tells you how much light the air takes from a star. It tells you how long a camera must look at a faint object. It tells you how much sky one pixel covers. Each function takes plain numbers and gives back one number or an error.
 
 **What you can do with it:**
-- Find how much air a star's light crosses with [`airmass_plane_parallel`](#airmass_plane_parallel) or [`airmass_spherical`](#airmass_spherical).
-- Find how faint a star looks from the ground with [`observed_magnitude`](#observed_magnitude).
-- Measure how much light your site loses with [`langley_fit`](#langley_fit).
-- Find how much sky one pixel covers with [`plate_scale`](#plate_scale).
-- Find how long to expose for a clean picture with [`exposure_time`](#exposure_time).
-- Find how far a star seems to move because the air bends its light with [`refraction_from_true`](#refraction_from_true).
+- Find how far an object is from straight overhead, and when it is high enough to observe: [zenith_distance](#zenith_distance), [hour_angle_at_zenith_distance](#hour_angle_at_zenith_distance).
+- Find how much air the light of a star crosses: [airmass_plane_parallel](#airmass_plane_parallel), [airmass_spherical](#airmass_spherical), [airmass_exponential](#airmass_exponential).
+- Predict or remove the loss of starlight in the air, and measure it from one night of data: [observed_magnitude](#observed_magnitude), [extra_atmospheric_magnitude](#extra_atmospheric_magnitude), [langley_fit](#langley_fit).
+- Find how far the air bends starlight, and how far it spreads two colours: [refraction_from_true](#refraction_from_true), [differential_refraction](#differential_refraction).
+- Change between brightness scales and distances: [magnitude_sum](#magnitude_sum), [distance_modulus](#distance_modulus), [ab_magnitude](#ab_magnitude), [flux_nu_from_lambda](#flux_nu_from_lambda).
+- Link the length of a telescope to the angles in a picture: [plate_scale](#plate_scale), [angular_size](#angular_size), [diffraction_limit](#diffraction_limit).
+- Plan an exposure: [signal_to_noise](#signal_to_noise), [exposure_time](#exposure_time), [limiting_source_rate](#limiting_source_rate).
+- Add the loss of light by ozone: [ozone_column_from_dobson](#ozone_column_from_dobson), [ozone_optical_depth_from_table](#ozone_optical_depth_from_table), [ozone_extinction_magnitude](#ozone_extinction_magnitude).
 
 **Who uses it:**
-- An amateur astronomer plans a night. The galaxy is low in the sky, so the air hides much of its light. The astronomer needs the airmass and the exposure time.
-- A student of astronomy reduces a night of measures. The student needs to remove the loss of light in the air and to compare stars on one scale.
-- A person who writes software for a telescope turns angles on the sky into positions on the sensor. The person needs the plate scale and the focal plane functions.
-- An optics engineer checks if a telescope can split a close pair of stars. The engineer needs the Dawes limit and the diffraction limit.
+- Amateur astronomers, who must decide how long to expose a picture of a faint galaxy.
+- Observatory staff, who must find the time window in which a target is below an airmass limit.
+- Students in an astronomy laboratory, who calibrate star brightness with a [Langley plot](https://en.wikipedia.org/wiki/Langley_extrapolation).
+- Optics engineers, who check whether a telescope can split a close pair of stars with the [Dawes limit](https://en.wikipedia.org/wiki/Dawes%27_limit).
+- Instrument designers, who choose a focal length and a pixel size and compare them with the [diffraction limit](https://en.wikipedia.org/wiki/Angular_resolution) and the blur of the air.
+- Programmers of telescope control software, who need these formulas in a small library with no dependency but `libm`.
 
 **Main topics:**
-- [Airmass](https://en.wikipedia.org/wiki/Air_mass_(astronomy)): how much air light crosses on its way to you.
-- [Extinction](https://en.wikipedia.org/wiki/Extinction_(astronomy)): how much light the air takes away.
-- [Magnitude systems and flux density](https://en.wikipedia.org/wiki/Apparent_magnitude): how to write brightness as a number and convert it to power.
-- [Position in the sky](https://en.wikipedia.org/wiki/Horizontal_coordinate_system): how high an object is and how its view tilts.
-- [Telescope scale and optics](https://en.wikipedia.org/wiki/Plate_scale): how sky angles become lengths on the sensor.
-- [Refraction](https://en.wikipedia.org/wiki/Atmospheric_refraction): how the air bends light and moves the star.
-- [Signal and noise](https://en.wikipedia.org/wiki/Signal-to-noise_ratio): how long to expose for a clean picture.
-- [Seeing and the Dawes limit](https://en.wikipedia.org/wiki/Astronomical_seeing): how sharp a star can look and how close two stars can be.
-- [Ozone](https://en.wikipedia.org/wiki/Ozone): how the ozone layer takes light of some colours.
+- [Air mass](https://en.wikipedia.org/wiki/Air_mass_(astronomy)): how much air a ray crosses. The library has a flat model, a round model and a model with air that thins with height.
+- [Extinction](https://en.wikipedia.org/wiki/Extinction_(astronomy)) and [optical depth](https://en.wikipedia.org/wiki/Optical_depth): the loss of light in the air, in magnitudes or as a fraction.
+- [Magnitude](https://en.wikipedia.org/wiki/Apparent_magnitude) and [absolute magnitude](https://en.wikipedia.org/wiki/Absolute_magnitude): the number scale for brightness and the way to compare stars at one distance.
+- [Spectral flux density](https://en.wikipedia.org/wiki/Spectral_flux_density) and the [AB magnitude](https://en.wikipedia.org/wiki/AB_magnitude) system: brightness as power for each area and each unit of colour.
+- [Hour angle](https://en.wikipedia.org/wiki/Hour_angle) and [parallactic angle](https://en.wikipedia.org/wiki/Parallactic_angle): where an object is in the sky for an observer at one latitude.
+- [Atmospheric refraction](https://en.wikipedia.org/wiki/Atmospheric_refraction): the bend of light in the air, from [Snell's law](https://en.wikipedia.org/wiki/Snell's_law).
+- [Plate scale](https://en.wikipedia.org/wiki/Plate_scale) and [angular resolution](https://en.wikipedia.org/wiki/Angular_resolution): how many arcseconds one pixel covers, and the smallest detail a telescope can show.
+- [Astronomical seeing](https://en.wikipedia.org/wiki/Astronomical_seeing): the blur that moving air gives to a star.
+- [Signal-to-noise ratio](https://en.wikipedia.org/wiki/Signal-to-noise_ratio): how clean a measurement with a [CCD](https://en.wikipedia.org/wiki/Charge-coupled_device) is, and the exposure that you need.
+- [Ozone](https://en.wikipedia.org/wiki/Ozone) and the [Dobson unit](https://en.wikipedia.org/wiki/Dobson_unit): the loss of light by the ozone layer.
 
 **A short worked example:** A star has a magnitude of 10 above the air. It stands 60 degrees from the <abbr title="The point in the sky straight above you.">zenith</abbr>. That angle is pi/3 radians. The function `airmass_plane_parallel` gives an airmass of about 2, because 1 divided by the cosine of 60 degrees is 2. The extinction at your site is 0.2 magnitudes for each unit of airmass. The function `observed_magnitude` adds 0.2 times 2 to 10. The star looks like magnitude 10.4 from the ground. It is 0.4 magnitudes fainter, so a camera needs more exposure.
+
+**A small example** (the numbers come from the doc tests of the library):
+
+```rust
+use ricemath_astro_obs::{airmass_plane_parallel, observed_magnitude, exposure_time};
+// A star 60 degrees (pi/3 radians) from straight overhead, in a flat sheet of air.
+let x = airmass_plane_parallel(core::f64::consts::FRAC_PI_3)?;   // 2.0, to within 1e-15
+// A star of magnitude 12 above the air. The air takes 0.5 magnitude for each unit of airmass. The airmass is 2.
+let seen = observed_magnitude(12.0_f64, 0.5, 2.0)?;               // 13.0
+// A source of 4 electrons per time unit, no other noise, signal-to-noise ratio of 2.
+let t = exposure_time(2.0_f64, 4.0, 0.0, 0.0, 0.0, 1.0)?;         // 1.0 time unit
+```
+
+The star looks one magnitude fainter than it is. Each function takes plain numbers and gives back one number or an error.
+
+![Flat sheet of air: the slanted ray crosses 1 / cos z times as much air as the vertical ray](../images/airmass-geometry.svg)
 
 ## Words to know
 
 - **[Zenith](https://en.wikipedia.org/wiki/Zenith):** The point in the sky straight above you.
-- **Zenith distance:** The angle between an object and the [zenith](https://en.wikipedia.org/wiki/Zenith).
+- **[Zenith distance](https://en.wikipedia.org/wiki/Zenith):** The angle between an object and the zenith.
 - **[Airmass](https://en.wikipedia.org/wiki/Air_mass_(astronomy)):** The amount of air that light crosses, compared with the amount straight overhead.
 - **[Magnitude](https://en.wikipedia.org/wiki/Apparent_magnitude):** A number for the brightness of a star. A lower number means a brighter star.
 - **[Extinction](https://en.wikipedia.org/wiki/Extinction_(astronomy)):** The loss of light in the air.
@@ -56,9 +77,16 @@ This library does the sums that a person who watches the night sky needs. It tel
 - **[Dark rate](https://en.wikipedia.org/wiki/Dark_current_(physics)):** The count that the camera makes with no light, from its own heat.
 - **[Parsec](https://en.wikipedia.org/wiki/Parsec):** A unit of distance. 1 parsec is about 3.26 light years.
 - **[Radian](https://en.wikipedia.org/wiki/Radian):** A unit of angle. 1 radian is about 57.3 degrees.
-- **[Dawes limit](https://en.wikipedia.org/wiki/Dawes%27_limit):** The smallest angle between two stars that a telescope can just tell apart.
-- **[Seeing](https://en.wikipedia.org/wiki/Astronomical_seeing):** The blur that moving air adds to a star image.
-- **[Dobson unit](https://en.wikipedia.org/wiki/Dobson_unit):** A unit for the amount of ozone in a column of air.
+- **[Scale height](https://en.wikipedia.org/wiki/Scale_height):** The height over which the air density falls by a factor of e.
+- **[Cross section](https://en.wikipedia.org/wiki/Cross_section_(physics)):** The effective area of a molecule for absorbing light.
+- **[Dobson unit](https://en.wikipedia.org/wiki/Dobson_unit):** A unit for the amount of ozone above you. 1 Dobson unit is about 2.6868e16 molecules above each square centimetre.
+- **[Seeing](https://en.wikipedia.org/wiki/Astronomical_seeing):** The blur that moving air gives to a star.
+- **[Fried length (r0)](https://en.wikipedia.org/wiki/Fried_parameter):** The width of a patch of air over which the light wave stays nearly flat.
+- **[FWHM](https://en.wikipedia.org/wiki/Full_width_at_half_maximum):** The full width of a star image at half of its peak height.
+- **[Airy pattern](https://en.wikipedia.org/wiki/Airy_disk):** The bright disc and dark rings that a perfect telescope makes from a star.
+- **[Dawes limit](https://en.wikipedia.org/wiki/Dawes'_limit):** A rule of thumb for the closest pair of stars that a telescope can split.
+- **[Zero point](https://en.wikipedia.org/wiki/Zero_point_(photometry)):** The magnitude that gives 1 count in one time unit on your camera.
+- **<abbr title="root mean square: the typical size of a random error">rms</abbr>:** The root mean square, a typical size of a random error.
 - **InvalidInput:** An error. An input is outside its allowed range.
 - **NoValue:** An error. The inputs are valid, but no finite result exists.
 
@@ -66,24 +94,32 @@ This library does the sums that a person who watches the night sky needs. It tel
 
 - **Groups:** The page has groups for airmass, extinction, flux and magnitude systems, position in the sky, magnitudes and brightness, telescope scale and optics, refraction, signal and noise, and seeing with ozone.
 - **Usual order:** Find the angle of the object from the zenith first. Turn it into an airmass. Use the airmass with an extinction coefficient to correct a magnitude. Then plan the exposure with the signal and noise functions.
-- **Position feeds airmass:** [`zenith_distance`](#zenith_distance) gives a zenith angle in radians. [`airmass_plane_parallel`](#airmass_plane_parallel), [`airmass_spherical`](#airmass_spherical) and [`airmass_exponential`](#airmass_exponential) take that angle.
-- **Airmass feeds extinction:** The airmass goes into [`observed_magnitude`](#observed_magnitude), [`extra_atmospheric_magnitude`](#extra_atmospheric_magnitude) and [`transmission`](#transmission).
-- **Extinction forms:** [`extinction_from_optical_depth`](#extinction_from_optical_depth) and [`optical_depth_from_extinction`](#optical_depth_from_extinction) convert one into the other. [`langley_fit`](#langley_fit) measures the coefficient from many readings.
-- **Ozone:** [`ozone_column_from_dobson`](#ozone_column_from_dobson) gives a column for [`ozone_optical_depth`](#ozone_optical_depth). [`ozone_extinction_magnitude`](#ozone_extinction_magnitude) turns the optical depth into magnitudes.
-- **Alternatives for airmass:** Use the plane-parallel form away from the horizon. Use the spherical or exponential form near the horizon.
-- **Alternatives for refraction:** [`refraction_from_apparent`](#refraction_from_apparent) starts from the seen angle. [`refraction_from_true`](#refraction_from_true) starts from the true angle. [`refraction_tan_series`](#refraction_tan_series) is a short series form.
-- **Alternatives for seeing:** [`seeing_fwhm_fried`](#seeing_fwhm_fried) and [`seeing_fwhm_power`](#seeing_fwhm_power) give the star width in two ways.
-- **Flux and magnitude:** The AB and ST functions convert between magnitudes and flux density. [`flux_nu_from_lambda`](#flux_nu_from_lambda) and [`flux_lambda_from_nu`](#flux_lambda_from_nu) switch between the two flux forms.
-- **Optics:** [`plate_scale`](#plate_scale) feeds [`angular_size`](#angular_size) and [`size_from_angle`](#size_from_angle). Both take lengths and angles in radians.
-- **Signal and noise:** [`signal_to_noise`](#signal_to_noise) and [`exposure_time`](#exposure_time) answer the same question from two sides. [`count_rate`](#count_rate) and [`magnitude_per_pixel`](#magnitude_per_pixel) can supply the rates.
+
+![Map of the function groups and the usual order of calls](../images/calls-map.svg)
+
+- **Position.** Start with [zenith_distance](#zenith_distance) when you know the hour angle, the declination and the latitude. Use [hour_angle_at_zenith_distance](#hour_angle_at_zenith_distance) the other way round, to find the time window. [parallactic_angle](#parallactic_angle) gives the tilt of the sky at the object.
+- **Airmass.** Pass the zenith distance to one airmass function. Use [airmass_plane_parallel](#airmass_plane_parallel) away from the horizon. Use [airmass_spherical](#airmass_spherical) or [airmass_exponential](#airmass_exponential) near the horizon. The last one is the most realistic.
+- **Loss of light.** Pass the airmass to [observed_magnitude](#observed_magnitude), [extra_atmospheric_magnitude](#extra_atmospheric_magnitude) or [transmission](#transmission). Find the coefficient from a night of data with [langley_fit](#langley_fit). Change between the coefficient and the optical depth with [extinction_from_optical_depth](#extinction_from_optical_depth) and [optical_depth_from_extinction](#optical_depth_from_extinction). Ozone has its own group: [ozone_column_from_dobson](#ozone_column_from_dobson), [ozone_optical_depth](#ozone_optical_depth), [ozone_cross_section_interpolated](#ozone_cross_section_interpolated), [ozone_optical_depth_from_table](#ozone_optical_depth_from_table) and [ozone_extinction_magnitude](#ozone_extinction_magnitude).
+- **Bend of the light.** [refraction_from_apparent](#refraction_from_apparent) and [refraction_from_true](#refraction_from_true) are the same step from two starting points. [differential_refraction](#differential_refraction) compares two colours. [refraction_tan_series](#refraction_tan_series) uses coefficients that you give.
+- **Brightness.** [magnitude_from_flux_ratio](#magnitude_from_flux_ratio) and [flux_ratio_from_magnitude](#flux_ratio_from_magnitude) are a pair. So are [distance_modulus](#distance_modulus) and [distance_from_modulus](#distance_from_modulus), [ab_magnitude](#ab_magnitude) and [flux_density_from_ab](#flux_density_from_ab), [st_magnitude](#st_magnitude) and [flux_density_from_st](#flux_density_from_st), [flux_nu_from_lambda](#flux_nu_from_lambda) and [flux_lambda_from_nu](#flux_lambda_from_nu). Use [magnitude_sum](#magnitude_sum), [absolute_magnitude](#absolute_magnitude), [magnitude_per_pixel](#magnitude_per_pixel) and [count_rate](#count_rate) for the rest.
+- **Telescope scale and blur.** [plate_scale](#plate_scale) and [angular_size](#angular_size) turn a length on the sensor into an angle. [size_from_angle](#size_from_angle), [focal_plane_angle](#focal_plane_angle) and [focal_plane_offset](#focal_plane_offset) go the other way. [diffraction_limit](#diffraction_limit), [dawes_limit](#dawes_limit), [seeing_fwhm_fried](#seeing_fwhm_fried) and [seeing_fwhm_power](#seeing_fwhm_power) give the smallest detail that you can see.
+- **Signal and noise.** The count rate from [count_rate](#count_rate) feeds [signal_to_noise](#signal_to_noise). Use [exposure_time](#exposure_time) or [limiting_source_rate](#limiting_source_rate) when you want the time or the faintest source.
+
+- **Seeing alternatives.** [seeing_fwhm_fried](#seeing_fwhm_fried) and [seeing_fwhm_power](#seeing_fwhm_power) give the star width in two ways.
+
+![Flat focal plane: the offset on the sensor is f times tan of the angle in the sky](../images/focal-plane.svg)
 
 ## Airmass
 
-Airmass tells you how much air the light of a star crosses, compared with the air above you.
+[Airmass](https://en.wikipedia.org/wiki/Air_mass_(astronomy)) tells you how much air the light of a star crosses, compared with the air above you.
 
 ### airmass_plane_parallel
 
 **In plain words:** Tells you how much air a star's light crosses when you treat the air as a flat sheet. Use it for stars that are not near the horizon.
+
+**More detail:** [Airmass](https://en.wikipedia.org/wiki/Air_mass_(astronomy)) compares the length of air that light crosses with the length straight overhead. If the air is a flat sheet, a ray at zenith distance z crosses `1 / cos z` times as much air as a ray from the [zenith](https://en.wikipedia.org/wiki/Zenith). At 60 degrees (pi/3 radians) the result is 2. The value grows without limit as z nears pi/2, so the function rejects pi/2 and above. Real air is curved, so this simple model gives too large a value near the horizon.
+
+**How it fits:** Near the horizon, use [airmass_spherical](#airmass_spherical) or [airmass_exponential](#airmass_exponential) instead. Get the zenith distance from [zenith_distance](#zenith_distance). Pass the airmass to [observed_magnitude](#observed_magnitude) or [transmission](#transmission).
 
 **Inputs:**
 - `zenith`: angle from straight overhead, in radians. At least 0 and less than pi/2 (about 1.5708).
@@ -97,6 +133,10 @@ Airmass tells you how much air the light of a star crosses, compared with the ai
 ### airmass_spherical
 
 **In plain words:** Tells you how much air a star's light crosses when the air is a round shell of equal density around the planet. Use it when the star is close to the horizon.
+
+**More detail:** The air is a shell of equal density around the planet. Its height is H and the planet radius is R. With r = R / H and c = cos z, the straight ray crosses a chord of the shell: `sqrt((r c)^2 + 2 r + 1) - r c`. At the horizon the result is `sqrt(2 r + 1)`. For a large r it tends to the flat-sheet value `1 / cos z`. With r = 758, the value used in the doc tests, the horizon airmass is about 38.9.
+
+**How it fits:** For air that thins with height, use [airmass_exponential](#airmass_exponential). For a flat sheet, use [airmass_plane_parallel](#airmass_plane_parallel). Pass the result to [observed_magnitude](#observed_magnitude) or [transmission](#transmission).
 
 **Inputs:**
 - `zenith`: angle from straight overhead, in radians. From 0 to pi/2, including pi/2.
@@ -112,6 +152,10 @@ Airmass tells you how much air the light of a star crosses, compared with the ai
 
 **In plain words:** Tells you how much air a star's light crosses when the air gets thinner with height, as real air does. Use it for the best airmass near the horizon.
 
+**More detail:** Real air gets thinner with height. Here the density falls as `exp(-h)`, with h in [scale heights](https://en.wikipedia.org/wiki/Scale_height). The airmass is the integral of that density along the straight ray, compared with the vertical value 1 (the [Chapman function](https://en.wikipedia.org/wiki/Chapman_function)). The code sums it with a double-exponential rule (the family of [tanh-sinh quadrature](https://en.wikipedia.org/wiki/Tanh-sinh_quadrature)), and halves the step until two levels agree. The result at z = 0 is exactly 1. At the horizon with a large ratio r the result is near `sqrt(pi r / 2)`.
+
+**How it fits:** This is the most realistic of the three airmass functions. Compare it with [airmass_spherical](#airmass_spherical) and [airmass_plane_parallel](#airmass_plane_parallel). Pass the result to [observed_magnitude](#observed_magnitude) or [transmission](#transmission).
+
 **Inputs:**
 - `zenith`: angle from straight overhead, in radians. From 0 to pi/2, including pi/2.
 - `radius_ratio`: planet radius divided by the scale height (the height over which the air density falls by a factor of e). It has no unit. It must be above 0 and at most the largest number of the type divided by 4.
@@ -124,11 +168,15 @@ Airmass tells you how much air the light of a star crosses, compared with the ai
 
 ## Extinction
 
-Extinction is the loss of starlight in the air. It makes stars look fainter than they are.
+[Extinction](https://en.wikipedia.org/wiki/Extinction_(astronomy)) is the loss of starlight in the air. It makes stars look fainter than they are.
 
 ### observed_magnitude
 
 **In plain words:** Tells you how faint a star looks from the ground, when you know its brightness above the air. Use it to plan an observation.
+
+**More detail:** A star looks fainter through air, so its [magnitude](https://en.wikipedia.org/wiki/Apparent_magnitude) number grows. [Extinction](https://en.wikipedia.org/wiki/Extinction_(astronomy)) adds `k X` magnitudes, where k is the coefficient for one airmass and X is the airmass. For a star of magnitude 12, k = 0.5 and X = 2, the result is 13. The coefficient may be negative.
+
+**How it fits:** Find the airmass with [airmass_plane_parallel](#airmass_plane_parallel), [airmass_spherical](#airmass_spherical) or [airmass_exponential](#airmass_exponential). Find k with [langley_fit](#langley_fit). The reverse step is [extra_atmospheric_magnitude](#extra_atmospheric_magnitude).
 
 **Inputs:**
 - `magnitude`: brightness above the air, in magnitudes. Any finite number.
@@ -145,6 +193,10 @@ Extinction is the loss of starlight in the air. It makes stars look fainter than
 
 **In plain words:** Tells you how bright a star is above the air, when you measured it from the ground. Use it to remove the loss of light in the air.
 
+**More detail:** This step removes the loss of light in the air. It subtracts `k X` from the measured [magnitude](https://en.wikipedia.org/wiki/Apparent_magnitude). For a measured magnitude of 13, k = 0.5 and X = 2, the result is 12. This is the usual way to put measurements from different nights on one scale. The coefficient may be negative.
+
+**How it fits:** Find k with [langley_fit](#langley_fit) or [optical_depth_from_extinction](#optical_depth_from_extinction). Find the airmass with [airmass_exponential](#airmass_exponential) or the other airmass functions. The reverse step is [observed_magnitude](#observed_magnitude).
+
 **Inputs:**
 - `magnitude`: measured brightness, in magnitudes. Any finite number.
 - `coefficient`: extinction in magnitudes for each unit of airmass. Any finite number.
@@ -160,6 +212,10 @@ Extinction is the loss of starlight in the air. It makes stars look fainter than
 
 **In plain words:** Tells you what part of the light gets through the air. A result of 0.8 means that 80 percent of the light arrives.
 
+**More detail:** The result is the part of the light that arrives. It follows the [Beer–Lambert law](https://en.wikipedia.org/wiki/Beer–Lambert_law): `exp(-tau X)`, with tau the [optical depth](https://en.wikipedia.org/wiki/Optical_depth) and X the airmass. An optical depth of 0 gives 1, that is, no loss. A very large `tau X` gives 0, because the number underflows.
+
+**How it fits:** Get the airmass from [airmass_exponential](#airmass_exponential) or the other airmass functions. Get tau from [optical_depth_from_extinction](#optical_depth_from_extinction) or [ozone_optical_depth](#ozone_optical_depth). To state the same loss in magnitudes, use [extinction_from_optical_depth](#extinction_from_optical_depth).
+
 **Inputs:**
 - `optical_depth`: how opaque the air is. No unit. Finite and at least 0.
 - `airmass`: no unit. Finite and at least 0.
@@ -174,6 +230,10 @@ Extinction is the loss of starlight in the air. It makes stars look fainter than
 
 **In plain words:** Changes the opaqueness of the air into the extinction in magnitudes. Use it when a source gives you one and you need the other.
 
+**More detail:** The loss of light in magnitudes is `-2.5 log10(exp(-tau X))`, which is `2.5 log10(e) tau X`. So one airmass costs `2.5 log10(e) tau`, about 1.0857 tau, magnitudes. For tau = 1 the result is `2.5 / ln 10`. The input may be negative. See [extinction](https://en.wikipedia.org/wiki/Extinction_(astronomy)) and [optical depth](https://en.wikipedia.org/wiki/Optical_depth).
+
+**How it fits:** Use it with [observed_magnitude](#observed_magnitude) or [extra_atmospheric_magnitude](#extra_atmospheric_magnitude). The reverse step is [optical_depth_from_extinction](#optical_depth_from_extinction). For the light fraction, use [transmission](#transmission).
+
 **Inputs:**
 - `optical_depth`: how opaque the air is. No unit. Any finite number, also below 0.
 
@@ -186,6 +246,10 @@ Extinction is the loss of starlight in the air. It makes stars look fainter than
 ### optical_depth_from_extinction
 
 **In plain words:** Changes the extinction in magnitudes into the opaqueness of the air. It is the reverse of `extinction_from_optical_depth`.
+
+**More detail:** This is the reverse of [extinction_from_optical_depth](#extinction_from_optical_depth). The result is `0.4 ln(10) k`, about 0.9210 k. A coefficient of 1 magnitude for each airmass gives an [optical depth](https://en.wikipedia.org/wiki/Optical_depth) of about 0.92. The input may be negative.
+
+**How it fits:** Use the result with [transmission](#transmission) to find the part of the light that arrives. Get k from [langley_fit](#langley_fit).
 
 **Inputs:**
 - `coefficient`: extinction in magnitudes for each unit of airmass. Any finite number.
@@ -261,6 +325,10 @@ Extinction is the loss of starlight in the air. It makes stars look fainter than
 
 **In plain words:** Finds how much the air dims starlight, from a set of measurements of one star at different heights in the sky. Use it to find the extinction of a night.
 
+**More detail:** Measure one steady star at several heights in the sky and plot its magnitude against the airmass. The points lie near a line `m = intercept + slope X`: the slope is the extinction coefficient and the intercept is the magnitude above the air. This is a [Langley extrapolation](https://en.wikipedia.org/wiki/Langley_extrapolation). The code fits the line by [least squares](https://en.wikipedia.org/wiki/Linear_least_squares): `slope = sum((X - mx)(m - my)) / sum((X - mx)^2)` and `intercept = my - slope mx`. For airmass 1 and 2 with magnitudes 12.5 and 13 the slope is 0.5 and the intercept is 12.
+
+**How it fits:** Get the airmass values from [airmass_plane_parallel](#airmass_plane_parallel) or [airmass_exponential](#airmass_exponential), with zenith distances from [zenith_distance](#zenith_distance). Pass the slope to [observed_magnitude](#observed_magnitude) or [extra_atmospheric_magnitude](#extra_atmospheric_magnitude).
+
 **Inputs:**
 - `airmass`: a list of airmass values. No unit. Finite. At least 2 values. They must not all be equal.
 - `magnitude`: a list of measured magnitudes, one for each airmass value. Finite. It must have the same length as `airmass`.
@@ -273,11 +341,15 @@ Extinction is the loss of starlight in the air. It makes stars look fainter than
 
 ## Flux density and magnitude systems
 
-Flux density is the power of light that reaches you for each unit of area and each unit of colour. These functions change it into a magnitude and back.
+[Flux density](https://en.wikipedia.org/wiki/Spectral_flux_density) is the power of light that reaches you for each unit of area and each unit of colour. These functions change it into a magnitude and back.
 
 ### ab_magnitude
 
 **In plain words:** Gives the AB magnitude of a source, when you know how much light it sends for each unit of frequency. Use it to compare brightness in the AB system.
+
+**More detail:** The [AB magnitude](https://en.wikipedia.org/wiki/AB_magnitude) ties a magnitude to a [flux density](https://en.wikipedia.org/wiki/Spectral_flux_density) per unit of frequency. The definition is `m_AB = -2.5 log10(f_nu / (erg s^-1 cm^-2 Hz^-1)) - 48.60`. With the flux density in [jansky](https://en.wikipedia.org/wiki/Jansky) this becomes `8.90 - 2.5 log10(f_nu / Jy)`. A source of 3631 jansky has an AB magnitude of about 0. The flux density must be above 0.
+
+**How it fits:** The reverse step is [flux_density_from_ab](#flux_density_from_ab). For a flux density per unit of wavelength, use [st_magnitude](#st_magnitude), or change it first with [flux_nu_from_lambda](#flux_nu_from_lambda).
 
 **Inputs:**
 - `flux_density`: flux density per unit of frequency, in jansky. Finite and above 0.
@@ -292,6 +364,10 @@ Flux density is the power of light that reaches you for each unit of area and ea
 
 **In plain words:** Gives the flux density in jansky of a source, when you know its AB magnitude. It is the reverse of `ab_magnitude`.
 
+**More detail:** This is the reverse of [ab_magnitude](#ab_magnitude). The result is `10^(0.4 (8.90 - m))` in [jansky](https://en.wikipedia.org/wiki/Jansky). An AB magnitude of 8.90 gives 1 jansky. Each 5 magnitudes fainter divides the flux density by 100. A very small magnitude can make the result too large for the number type, and then the error is `NoValue`.
+
+**How it fits:** Use [ab_magnitude](#ab_magnitude) to go the other way. To get the flux density per unit of wavelength, pass the result and the wavelength to [flux_lambda_from_nu](#flux_lambda_from_nu).
+
 **Inputs:**
 - `magnitude`: AB magnitude. Any finite number.
 
@@ -304,6 +380,10 @@ Flux density is the power of light that reaches you for each unit of area and ea
 ### st_magnitude
 
 **In plain words:** Gives the ST magnitude of a source, when you know how much light it sends for each unit of wavelength. Use it to compare brightness in the ST system.
+
+**More detail:** The ST magnitude ties a magnitude to a [flux density](https://en.wikipedia.org/wiki/Spectral_flux_density) per unit of wavelength. The definition is `m_ST = -2.5 log10(f_lambda / (erg s^-1 cm^-2 A^-1)) - 21.10`. Here A is the [angstrom](https://en.wikipedia.org/wiki/Ångström). In the AB system the flux density is per unit of frequency instead. The flux density must be above 0.
+
+**How it fits:** The reverse step is [flux_density_from_st](#flux_density_from_st). For a flux density per unit of frequency, use [ab_magnitude](#ab_magnitude), or change it first with [flux_lambda_from_nu](#flux_lambda_from_nu).
 
 **Inputs:**
 - `flux_density`: flux density per unit of wavelength, in erg per second per square centimetre per angstrom. Finite and above 0.
@@ -318,6 +398,10 @@ Flux density is the power of light that reaches you for each unit of area and ea
 
 **In plain words:** Gives the flux density per angstrom of a source, when you know its ST magnitude. It is the reverse of `st_magnitude`.
 
+**More detail:** This is the reverse of [st_magnitude](#st_magnitude). The result is `10^(-0.4 (m + 21.10))` per angstrom. An ST magnitude of -21.10 gives a flux density of 1. A very small magnitude can make the result too large for the number type, and then the error is `NoValue`. See [spectral flux density](https://en.wikipedia.org/wiki/Spectral_flux_density).
+
+**How it fits:** Use [st_magnitude](#st_magnitude) to go the other way. To get the flux density per unit of frequency, pass the result and the wavelength to [flux_nu_from_lambda](#flux_nu_from_lambda).
+
 **Inputs:**
 - `magnitude`: ST magnitude. Any finite number.
 
@@ -330,6 +414,10 @@ Flux density is the power of light that reaches you for each unit of area and ea
 ### flux_nu_from_lambda
 
 **In plain words:** Changes a flux density for each unit of wavelength into a flux density for each unit of frequency. Use it when one catalogue gives wavelength and another gives frequency.
+
+**More detail:** A [spectrum](https://en.wikipedia.org/wiki/Spectral_flux_density) can be given per unit of wavelength or per unit of frequency. The two are linked by `f_nu = f_lambda lambda^2 / c`. The code multiplies by the wavelength (in angstrom) twice and by the fixed factor 33356.4, which also changes the unit to jansky. The flux density may be negative, because a measured flux can be.
+
+**How it fits:** The reverse step is [flux_lambda_from_nu](#flux_lambda_from_nu). Pass the result to [ab_magnitude](#ab_magnitude). For the per-wavelength system use [st_magnitude](#st_magnitude) directly.
 
 **Inputs:**
 - `flux_density`: per unit of wavelength, in erg per second per square centimetre per angstrom. Any finite number, also below 0.
@@ -344,6 +432,10 @@ Flux density is the power of light that reaches you for each unit of area and ea
 ### flux_lambda_from_nu
 
 **In plain words:** Changes a flux density for each unit of frequency into a flux density for each unit of wavelength. It is the reverse of `flux_nu_from_lambda`.
+
+**More detail:** This is the reverse of [flux_nu_from_lambda](#flux_nu_from_lambda). The code divides by the wavelength twice and by the same fixed factor, about 33356.4. The flux density may be negative. See [spectral flux density](https://en.wikipedia.org/wiki/Spectral_flux_density).
+
+**How it fits:** Use [flux_nu_from_lambda](#flux_nu_from_lambda) to go the other way. Pass the result to [st_magnitude](#st_magnitude).
 
 **Inputs:**
 - `flux_density`: per unit of frequency, in jansky. Any finite number, also below 0.
@@ -363,6 +455,10 @@ These functions use the place of an object in the sky and the place of the obser
 
 **In plain words:** Tells you how far an object is from straight overhead. Use it before you find the airmass.
 
+**More detail:** Picture the triangle of the celestial pole, the [zenith](https://en.wikipedia.org/wiki/Zenith) and the object. Its sides are 90 degrees minus the latitude, the zenith distance and 90 degrees minus the declination. The [spherical law of cosines](https://en.wikipedia.org/wiki/Spherical_law_of_cosines) gives `cos z = sin(lat) sin(dec) + cos(lat) cos(dec) cos(h)`. The code uses the equivalent [haversine](https://en.wikipedia.org/wiki/Haversine_formula) form, because the cosine form loses digits near the zenith. The result is from 0 to pi radians. An object at hour angle 0 and declination 0, seen from latitude 0, gives 0.
+
+**How it fits:** Pass the result to [airmass_plane_parallel](#airmass_plane_parallel), [airmass_spherical](#airmass_spherical) or [airmass_exponential](#airmass_exponential). To go the other way, from a wanted zenith distance to a time, use [hour_angle_at_zenith_distance](#hour_angle_at_zenith_distance).
+
 **Inputs:**
 - `hour_angle`: how far the object is west of the north-south line in the sky, in radians. Finite. West is positive.
 - `declination`: the angle of the object north of the sky equator, in radians. From minus pi/2 to pi/2.
@@ -378,6 +474,10 @@ These functions use the place of an object in the sky and the place of the obser
 
 **In plain words:** Tells you how the up direction of the sky tilts at an object. Use it to know how a picture turns, or how the air splits colours.
 
+**More detail:** The [parallactic angle](https://en.wikipedia.org/wiki/Parallactic_angle) is the angle at the object between the direction to the celestial pole and the direction to the zenith. It is positive when the object is west of the meridian, and it lies in the range -pi to pi. The code takes the arctangent of two parts, `y = sin h cos lat` and `x = sin(lat - dec) + 2 cos lat sin dec sin^2(h/2)`. On the meridian, with the object south of the zenith, the angle is 0. At the zenith or at the pole the angle has no value.
+
+**How it fits:** Use it with [differential_refraction](#differential_refraction): the air splits colours along the line to the zenith. Find how high the object is with [zenith_distance](#zenith_distance).
+
 **Inputs:**
 - `hour_angle`: how far the object is west of the north-south line in the sky, in radians. Finite. West is positive.
 - `declination`: the angle of the object north of the sky equator, in radians. From minus pi/2 to pi/2.
@@ -392,6 +492,10 @@ These functions use the place of an object in the sky and the place of the obser
 ### hour_angle_at_zenith_distance
 
 **In plain words:** Tells you when an object reaches a zenith distance that you choose. Use it to find the time window in which an object is high enough.
+
+**More detail:** This function inverts [zenith_distance](#zenith_distance). It solves the [spherical law of cosines](https://en.wikipedia.org/wiki/Spherical_law_of_cosines) for the [hour angle](https://en.wikipedia.org/wiki/Hour_angle) with the [haversine](https://en.wikipedia.org/wiki/Haversine_formula) form. The result is from 0 to pi. The object stands at that zenith distance at the hour angle `+h` and at `-h`, so the window in which it is high enough is the span from `-h` to `+h`. A full turn of 2 pi radians is 24 hours of hour angle. If the object never reaches that zenith distance at this latitude, there is no value.
+
+**How it fits:** Find the zenith distance for a chosen airmass limit first. For the flat-sheet model of [airmass_plane_parallel](#airmass_plane_parallel) it is `acos(1 / airmass)`. Check the result with [zenith_distance](#zenith_distance).
 
 **Inputs:**
 - `zenith`: wanted zenith distance, in radians. From 0 to pi.
@@ -444,11 +548,15 @@ These functions use the place of an object in the sky and the place of the obser
 
 ## Magnitudes and brightness
 
-A magnitude is a number for brightness. A star that is 5 magnitudes lower is 100 times brighter.
+A [magnitude](https://en.wikipedia.org/wiki/Apparent_magnitude) is a number for brightness. A star that is 5 magnitudes lower is 100 times brighter.
 
 ### magnitude_from_flux_ratio
 
 **In plain words:** Tells you the difference in magnitude between two sources, when you know how many times one is brighter than the other.
+
+**More detail:** The [magnitude scale](https://en.wikipedia.org/wiki/Apparent_magnitude) is logarithmic. A flux ratio of 100 is 5 magnitudes, and the brighter source has the lower number. The result is `-2.5 log10(ratio)`. A ratio of 100 gives -5. A ratio of 1 gives 0.
+
+**How it fits:** The reverse step is [flux_ratio_from_magnitude](#flux_ratio_from_magnitude). To add two sources, use [magnitude_sum](#magnitude_sum).
 
 **Inputs:**
 - `ratio`: flux of the first source divided by flux of the second. No unit. Finite and above 0.
@@ -463,6 +571,10 @@ A magnitude is a number for brightness. A star that is 5 magnitudes lower is 100
 
 **In plain words:** Tells you how many times brighter one source is than another, when you know the difference in their magnitudes.
 
+**More detail:** This is the reverse of [magnitude_from_flux_ratio](#magnitude_from_flux_ratio). The result is `10^(-0.4 dm)`. A difference of 2.5 magnitudes gives a ratio of 0.1. A difference of -5 gives 100. A very large difference can make the result too large for the number type. See [magnitude](https://en.wikipedia.org/wiki/Apparent_magnitude).
+
+**How it fits:** Use [magnitude_from_flux_ratio](#magnitude_from_flux_ratio) to go the other way. Use the ratio with [count_rate](#count_rate) when you compare counts.
+
 **Inputs:**
 - `magnitude_difference`: magnitude of the first source minus magnitude of the second, in magnitudes. Any finite number.
 
@@ -475,6 +587,10 @@ A magnitude is a number for brightness. A star that is 5 magnitudes lower is 100
 ### magnitude_sum
 
 **In plain words:** Tells you the magnitude of two sources that you cannot see apart, for example a close pair of stars.
+
+**More detail:** Two sources that you cannot see apart add their fluxes. The code works out the fainter flux relative to the brighter one and returns `lo - 2.5 log10(e) ln(1 + exp(-0.4 d))`. Here `lo` is the smaller magnitude and `d` is the difference. This form does not overflow for large negative magnitudes. Two stars of magnitude 10 give `10 - 2.5 log10(2)`, about 9.25, so the pair is brighter than each star. See [magnitude](https://en.wikipedia.org/wiki/Apparent_magnitude).
+
+**How it fits:** To compare two sources, use [magnitude_from_flux_ratio](#magnitude_from_flux_ratio). To go from a magnitude to a flux ratio, use [flux_ratio_from_magnitude](#flux_ratio_from_magnitude). Both magnitudes must be in the same system.
 
 **Inputs:**
 - `magnitude_1`: in magnitudes. Finite.
@@ -507,6 +623,10 @@ A magnitude is a number for brightness. A star that is 5 magnitudes lower is 100
 
 **In plain words:** Tells you the difference between the apparent and the true brightness of a star, when you know its distance. It ignores dust.
 
+**More detail:** The [distance modulus](https://en.wikipedia.org/wiki/Distance_modulus) is the apparent magnitude minus the absolute magnitude of a star. It equals `5 log10(d) - 5`, with d in [parsec](https://en.wikipedia.org/wiki/Parsec). At 10 parsec it is 0. At 100 parsec it is 5. The model has no dust, so it ignores extinction.
+
+**How it fits:** The reverse step is [distance_from_modulus](#distance_from_modulus). Use it with [absolute_magnitude](#absolute_magnitude). To correct for dust or air, use [extra_atmospheric_magnitude](#extra_atmospheric_magnitude).
+
 **Inputs:**
 - `distance_pc`: distance in parsec (1 parsec is about 3.26 light years). Finite and above 0.
 
@@ -520,6 +640,10 @@ A magnitude is a number for brightness. A star that is 5 magnitudes lower is 100
 
 **In plain words:** Tells you how far away a star is, when you know its distance modulus. It is the reverse of `distance_modulus`.
 
+**More detail:** This is the reverse of [distance_modulus](#distance_modulus). The result is `10^((mu + 5) / 5)` parsec. A modulus of 5 gives 100 parsec. A modulus of 0 gives 10 parsec. A very large modulus can make the result too large for the number type. See [distance modulus](https://en.wikipedia.org/wiki/Distance_modulus).
+
+**How it fits:** Use [distance_modulus](#distance_modulus) to go the other way. Find the modulus as the apparent magnitude minus the absolute magnitude. Compare with [absolute_magnitude](#absolute_magnitude).
+
 **Inputs:**
 - `modulus`: apparent magnitude minus absolute magnitude, in magnitudes. Finite.
 
@@ -532,6 +656,10 @@ A magnitude is a number for brightness. A star that is 5 magnitudes lower is 100
 ### absolute_magnitude
 
 **In plain words:** Tells you how bright a star would look from 10 parsec away. Use it to compare stars at one fair distance.
+
+**More detail:** The [absolute magnitude](https://en.wikipedia.org/wiki/Absolute_magnitude) is the magnitude that the star would have at 10 parsec. The code subtracts the distance modulus from the apparent magnitude: `m - (5 log10(d) - 5)`. A star of apparent magnitude 12 at 100 parsec has an absolute magnitude of 7. Use a magnitude that is already corrected for extinction.
+
+**How it fits:** Correct a ground measurement first with [extra_atmospheric_magnitude](#extra_atmospheric_magnitude). The step uses [distance_modulus](#distance_modulus). To go the other way, from an absolute magnitude to what you see, use `apparent_magnitude` in the module `ricemath_astro_obs::magnitude`.
 
 **Inputs:**
 - `magnitude`: apparent magnitude, in magnitudes. Finite.
@@ -565,6 +693,10 @@ A magnitude is a number for brightness. A star that is 5 magnitudes lower is 100
 
 **In plain words:** Tells you the magnitude in one pixel of a picture, when you know the brightness of the sky or of a nebula for each square arcsecond.
 
+**More detail:** [Surface brightness](https://en.wikipedia.org/wiki/Surface_brightness) is a magnitude for each square arcsecond. A pixel covers some area of sky, so it collects more light than one square arcsecond when the area is above 1. The code returns `mu - 2.5 log10(area)`. For 21 magnitudes per square arcsecond and a pixel of 4 square arcseconds the result is about 19.5. Use any unit of solid angle, but use the same unit in both inputs.
+
+**How it fits:** Use the result as the magnitude of the sky in one pixel. Pass it to [count_rate](#count_rate) to find the sky count in one pixel. For the pixel area, take the pixel angle from [angular_size](#angular_size) and square it in arcseconds.
+
 **Inputs:**
 - `surface_brightness`: magnitudes for each square arcsecond. Finite.
 - `pixel_area`: area of one pixel, in square arcseconds. Finite and above 0.
@@ -573,7 +705,7 @@ A magnitude is a number for brightness. A star that is 5 magnitudes lower is 100
 
 **It fails when:** Fails with `InvalidInput` when `surface_brightness` is not finite, or `pixel_area` is not finite or is 0 or below. Fails with `NoValue` when the result is not finite.
 
-**Method:** It adds 2.5 times the base-10 logarithm of the pixel area.
+**Method:** It subtracts 2.5 times the base-10 logarithm of the pixel area.
 
 ### surface_brightness
 
@@ -614,6 +746,10 @@ A magnitude is a number for brightness. A star that is 5 magnitudes lower is 100
 
 **In plain words:** Tells you how many counts each second your camera records from a source, when you know its magnitude and the zero point of your camera.
 
+**More detail:** The [zero point](https://en.wikipedia.org/wiki/Zero_point_(photometry)) of a camera is the magnitude that gives 1 count in one time unit. A source that is brighter by dm magnitudes gives `10^(0.4 dm)` times as many counts. The code returns `10^(-0.4 (m - zp))`. A source of magnitude 20 with a zero point of 25 gives 100 counts for each time unit. Very faint sources can underflow to 0.
+
+**How it fits:** Pass the count rate as `source_rate` to [signal_to_noise](#signal_to_noise) or [exposure_time](#exposure_time). Get a sky magnitude for one pixel from [magnitude_per_pixel](#magnitude_per_pixel).
+
 **Inputs:**
 - `magnitude`: of the source, in magnitudes. Finite.
 - `zero_point`: the magnitude that gives 1 count in one time unit. Finite.
@@ -632,6 +768,10 @@ These functions link the length of your telescope to the angles in the picture.
 
 **In plain words:** Tells you how many radians of sky fit in one unit of length on the camera sensor. A longer telescope gives a smaller number.
 
+**More detail:** The [plate scale](https://en.wikipedia.org/wiki/Plate_scale) tells you how much sky one unit of length on the sensor covers. Near the axis it is `1 / f`, with f the [focal length](https://en.wikipedia.org/wiki/Focal_length). A focal length of 1000 mm gives 0.001 radian for each millimetre, which is about 206 arcseconds for each millimetre. A longer telescope gives a smaller number and a more magnified picture.
+
+**How it fits:** For a pixel or a whole sensor, use [angular_size](#angular_size) (exact for a length centred on the axis). Pass the result with the pixel area to [magnitude_per_pixel](#magnitude_per_pixel). The reverse is [size_from_angle](#size_from_angle).
+
 **Inputs:**
 - `focal_length`: length of the telescope focus. Finite and above 0. The result uses the same unit.
 
@@ -644,6 +784,10 @@ These functions link the length of your telescope to the angles in the picture.
 ### angular_size
 
 **In plain words:** Tells you how much sky a pixel or a sensor covers, when you know its size and the focal length.
+
+**More detail:** A length on the sensor, centred on the axis, covers an angle of `2 atan(size / (2 f))`, with f the [focal length](https://en.wikipedia.org/wiki/Focal_length). For small sizes this is close to the size times the [plate scale](https://en.wikipedia.org/wiki/Plate_scale). The size may be 0. The angle is in radians.
+
+**How it fits:** The reverse step is [size_from_angle](#size_from_angle). For a first estimate, use [plate_scale](#plate_scale). For a point off the axis, use [focal_plane_angle](#focal_plane_angle).
 
 **Inputs:**
 - `size`: length of the pixel or sensor, centred on the axis. Finite and at least 0.
@@ -659,6 +803,10 @@ These functions link the length of your telescope to the angles in the picture.
 
 **In plain words:** Tells you how long a patch of sky is on the sensor, when you know the angle.
 
+**More detail:** This is the reverse of [angular_size](#angular_size). A patch of sky of angle a, centred on the axis, spans `2 f tan(a / 2)` on the sensor, with f the [focal length](https://en.wikipedia.org/wiki/Focal_length). The angle must be at least 0 and below pi radians. The result has the length unit of the focal length.
+
+**How it fits:** Use [angular_size](#angular_size) to go the other way. For one point, not a centred patch, use [focal_plane_offset](#focal_plane_offset).
+
 **Inputs:**
 - `angle`: in radians, at least 0 and less than pi.
 - `focal_length`: above 0. The result uses its unit.
@@ -672,6 +820,10 @@ These functions link the length of your telescope to the angles in the picture.
 ### focal_plane_angle
 
 **In plain words:** Tells you the angle in the sky of a point on the sensor, when you know how far it is from the centre.
+
+**More detail:** A flat sensor is a [gnomonic](https://en.wikipedia.org/wiki/Gnomonic_projection) map of the sky: a point at distance `offset` from the centre looks in the direction `atan(offset / f)` from the axis. The code uses `atan2`, so the sign follows the offset. The angle is in radians.
+
+**How it fits:** The reverse step is [focal_plane_offset](#focal_plane_offset). For the full size of a centred patch, use [angular_size](#angular_size).
 
 **Inputs:**
 - `offset`: signed distance from the centre of the sensor. Any finite number.
@@ -687,6 +839,10 @@ These functions link the length of your telescope to the angles in the picture.
 
 **In plain words:** Tells you where on the sensor a point of the sky lands, when you know its angle from the centre.
 
+**More detail:** This is the reverse of [focal_plane_angle](#focal_plane_angle). A point at angle a from the axis lands at `f tan(a)` from the centre of a flat sensor (a [gnomonic projection](https://en.wikipedia.org/wiki/Gnomonic_projection)). The offset grows without limit as the angle nears pi/2, so the function accepts only angles inside minus pi/2 and pi/2. The sign of the angle gives the sign of the offset.
+
+**How it fits:** Use [focal_plane_angle](#focal_plane_angle) to go the other way. For a patch centred on the axis, use [size_from_angle](#size_from_angle).
+
 **Inputs:**
 - `angle`: in radians, between minus pi/2 and pi/2, not including the ends.
 - `focal_length`: above 0. The result uses its unit.
@@ -701,6 +857,10 @@ These functions link the length of your telescope to the angles in the picture.
 
 **In plain words:** Tells you the smallest detail that a telescope can show, set by the wave nature of light.
 
+**More detail:** Light is a wave, so a telescope cannot focus a star to a point. It makes an [Airy pattern](https://en.wikipedia.org/wiki/Airy_disk): a bright disc inside dark rings. The result is the angular radius of the first dark ring, which sets the [angular resolution](https://en.wikipedia.org/wiki/Angular_resolution) of a perfect telescope. For a small ratio of wavelength to aperture it is about `1.22 wavelength / aperture`. The code uses the first zero of the Airy pattern, 1.21967, and then `asin`. If `1.21967 wavelength / aperture` is above 1, no angle exists and the error is `NoValue`.
+
+**How it fits:** Compare the result with the blur of the air from [seeing_fwhm_fried](#seeing_fwhm_fried). For a simple rule of thumb for double stars, use [dawes_limit](#dawes_limit). Compare it with the pixel angle from [angular_size](#angular_size).
+
 **Inputs:**
 - `wavelength`: of the light. Finite and above 0.
 - `aperture`: diameter of the telescope opening, in the same unit as the wavelength. Finite and above 0.
@@ -713,11 +873,15 @@ These functions link the length of your telescope to the angles in the picture.
 
 ## Refraction
 
-Refraction bends light in the air. A star looks higher in the sky than it is.
+[Refraction](https://en.wikipedia.org/wiki/Atmospheric_refraction) bends light in the air. A star looks higher in the sky than it is.
 
 ### refraction_from_apparent
 
 **In plain words:** Tells you how much the air lifts a star, when you know where you see it.
+
+**More detail:** The air bends the light of a star, so you see the star higher than it is. Treat the air as flat layers. [Snell's law](https://en.wikipedia.org/wiki/Snell's_law) at the ground gives `n sin(z_apparent) = sin(z_true)`, and the refraction is `z_true - z_apparent`. For small bends it is close to `(n - 1) tan z`: with n = 1.000293 and z = 0.5 radian the result is about 1.6e-4 radian. If `n sin z` is above 1, no ray exists and the error is `NoValue`. See [atmospheric refraction](https://en.wikipedia.org/wiki/Atmospheric_refraction).
+
+**How it fits:** Use it when you know where you see the star. If you know where the star truly is, use [refraction_from_true](#refraction_from_true). For two colours, use [differential_refraction](#differential_refraction).
 
 **Inputs:**
 - `apparent_zenith`: seen zenith distance, in radians, from 0 to pi/2.
@@ -733,6 +897,10 @@ Refraction bends light in the air. A star looks higher in the sky than it is.
 
 **In plain words:** Tells you how much the air lifts a star, when you know where the star truly is.
 
+**More detail:** Here you know the true zenith distance. [Snell's law](https://en.wikipedia.org/wiki/Snell's_law) gives `sin(z_apparent) = sin(z_true) / n`, and the refraction is `z_true - z_apparent`. The result is never below 0. For n = 1.000293 and z = 0.5 radian it is close to `(n - 1) tan z`, about 1.6e-4 radian. The code writes the formula so that `n - 1` does not lose digits. See [atmospheric refraction](https://en.wikipedia.org/wiki/Atmospheric_refraction).
+
+**How it fits:** Use it when you know where the star truly is. If you know where you see it, use [refraction_from_apparent](#refraction_from_apparent). For two colours, use [differential_refraction](#differential_refraction).
+
 **Inputs:**
 - `true_zenith`: true zenith distance, in radians, from 0 to pi/2.
 - `index`: refractive index of the air at the ground. At least 1.
@@ -746,6 +914,10 @@ Refraction bends light in the air. A star looks higher in the sky than it is.
 ### differential_refraction
 
 **In plain words:** Tells you how far apart the air puts two colours of one star. Use it to plan a corrector for a camera.
+
+**More detail:** The index of air is a little different for each colour, so each colour is bent by a different amount. Near the horizon this makes a star look like a short rainbow. See [atmospheric refraction](https://en.wikipedia.org/wiki/Atmospheric_refraction). The function returns `z_apparent(index_1) - z_apparent(index_2)` at one true zenith distance. It is 0 at the zenith, positive when `index_2` is larger than `index_1`, and it changes sign when you swap the colours. For small values it is close to `(index_2 - index_1) tan z`.
+
+**How it fits:** The smear lies along the line to the zenith, so combine it with [parallactic_angle](#parallactic_angle). For one colour, use [refraction_from_true](#refraction_from_true).
 
 **Inputs:**
 - `true_zenith`: in radians, from 0 to pi/2.
@@ -761,6 +933,10 @@ Refraction bends light in the air. A star looks higher in the sky than it is.
 ### refraction_tan_series
 
 **In plain words:** Gives the bend of the air from a short formula with your own two coefficients. Use it when you already have coefficients for your site.
+
+**More detail:** Many tables of [atmospheric refraction](https://en.wikipedia.org/wiki/Atmospheric_refraction) use a short series in `tan z`. This function evaluates `a tan z + b tan^3 z` with the coefficients that you give. For z = pi/4 the tangent is 1 and the result is `a + b`. The code has no built-in coefficients, so the accuracy depends only on your values. The apparent zenith distance must be below pi/2.
+
+**How it fits:** For a result from the refractive index, use [refraction_from_apparent](#refraction_from_apparent). For two colours, use [differential_refraction](#differential_refraction).
 
 **Inputs:**
 - `apparent_zenith`: in radians, at least 0 and less than pi/2.
@@ -813,11 +989,15 @@ Refraction bends light in the air. A star looks higher in the sky than it is.
 
 ## Signal and noise
 
-Signal is the light of your target. Noise is the random change in your count. A higher ratio of the two gives a cleaner picture.
+[Signal](https://en.wikipedia.org/wiki/Signal-to-noise_ratio) is the light of your target. Noise is the random change in your count. A higher ratio of the two gives a cleaner picture.
 
 ### signal_to_noise
 
 **In plain words:** Tells you how clean a measurement will be, when you know the source, the sky, the camera and the exposure time.
+
+**More detail:** The [signal-to-noise ratio](https://en.wikipedia.org/wiki/Signal-to-noise_ratio) compares the counts of the source with the random spread of all counts. The model is for a [CCD](https://en.wikipedia.org/wiki/Charge-coupled_device): [Poisson](https://en.wikipedia.org/wiki/Poisson_distribution) (shot) noise of the source, the sky and the dark current, and Gaussian read noise. With S the source rate, B the sky rate, D the dark rate, R the read noise, n the pixels and t the exposure, the ratio is `S t / sqrt(S t + n ((B + D) t + R^2))`. The model leaves out digitization noise and the noise of the sky estimate. Four electrons with no other noise give a ratio of exactly 2.
+
+**How it fits:** Get the source rate from [count_rate](#count_rate). To find the exposure for a wanted ratio, use [exposure_time](#exposure_time). To find the faintest source, use [limiting_source_rate](#limiting_source_rate).
 
 **Inputs:**
 - `source_rate`: electrons for each time unit from the whole source. Finite and at least 0.
@@ -837,6 +1017,10 @@ Signal is the light of your target. Noise is the random change in your count. A 
 
 **In plain words:** Tells you how long to expose to reach the signal-to-noise ratio that you want.
 
+**More detail:** Set the [signal-to-noise](https://en.wikipedia.org/wiki/Signal-to-noise_ratio) equation equal to the ratio that you want. It becomes a [quadratic equation](https://en.wikipedia.org/wiki/Quadratic_equation) in the time t. The code solves it with sums of positive terms, so no digits cancel. A source of 4 electrons for each time unit with no other noise reaches a ratio of 2 in exactly 1 time unit. The source rate must be above 0.
+
+**How it fits:** This inverts [signal_to_noise](#signal_to_noise) for t. To solve for the source rate instead, use [limiting_source_rate](#limiting_source_rate). Get the source rate from [count_rate](#count_rate).
+
 **Inputs:**
 - `snr`: wanted ratio. Finite and above 0.
 - `source_rate`: electrons for each time unit. Finite and above 0.
@@ -854,6 +1038,10 @@ Signal is the light of your target. Noise is the random change in your count. A 
 ### limiting_source_rate
 
 **In plain words:** Tells you the faintest source that you can measure at the wanted ratio in a fixed exposure time.
+
+**More detail:** Fix the exposure and the ratio. The signal-to-noise equation is then a [quadratic equation](https://en.wikipedia.org/wiki/Quadratic_equation) in the source rate S. The code solves it as `S = snr (snr + hypot(snr, 2 sqrt(N))) / (2 t)`, with `N = n ((B + D) t + R^2)` the noise from sky, dark and read-out. With no other noise, a ratio of 2 in 1 time unit needs 4 electrons for each time unit. Convert the result to a magnitude with the zero point of your camera.
+
+**How it fits:** This inverts [signal_to_noise](#signal_to_noise) for the source rate. To solve for the time instead, use [exposure_time](#exposure_time). To turn the rate into a magnitude, use the zero point of your camera: [count_rate](#count_rate) does the opposite step.
 
 **Inputs:**
 - `snr`: wanted ratio. Finite and above 0.
@@ -954,6 +1142,10 @@ Copyright (c) 2026 Kevin J. Rice. Licensed under the [MIT licence](https://githu
 
 **In plain words:** Tells you the smallest pair of stars a telescope can just split, from the size of its opening (Dawes' empirical rule).
 
+**More detail:** The [Dawes limit](https://en.wikipedia.org/wiki/Dawes'_limit) is a rule that comes from observers, not from theory. It says that a telescope of aperture D millimetres just splits two equal stars that are `116 / D` arcseconds apart. For a 100 mm aperture that is 1.16 arcseconds, which is 5.62383870087e-6 radian. The code converts arcseconds to radians. The limit does not include the blur of the air.
+
+**How it fits:** Compare it with [diffraction_limit](#diffraction_limit), which comes from wave theory, and with [seeing_fwhm_fried](#seeing_fwhm_fried), which gives the blur of the air.
+
 **Inputs:**
 - `aperture`: diameter of the telescope opening, in millimetres. Finite and above 0.
 
@@ -961,9 +1153,15 @@ Copyright (c) 2026 Kevin J. Rice. Licensed under the [MIT licence](https://githu
 
 **It fails when:** Fails with `InvalidInput` when `aperture` is not finite or is 0 or below.
 
+**Method:** It divides 116 by the aperture in millimetres to give the angle in arcseconds, then converts the angle to radians.
+
 ### seeing_fwhm_fried
 
 **In plain words:** Tells you how wide a star looks in a long exposure through turbulent air, from the air's coherence length (Fried's form).
+
+**More detail:** [Seeing](https://en.wikipedia.org/wiki/Astronomical_seeing) is the blur that moving air gives to a star. The [Fried parameter](https://en.wikipedia.org/wiki/Fried_parameter) r0 is the width of a patch of air over which the light wave stays nearly flat. The [full width at half maximum](https://en.wikipedia.org/wiki/Full_width_at_half_maximum) of a long exposure is `0.98 wavelength / r0`. Use the same length unit for the wavelength and for r0. The result is in radians.
+
+**How it fits:** Compare the result with [diffraction_limit](#diffraction_limit). To move a measured width to another wavelength, use [seeing_fwhm_power](#seeing_fwhm_power).
 
 **Inputs:**
 - `wavelength`: of the light. Finite and above 0. Same length unit as `r0`.
@@ -973,9 +1171,15 @@ Copyright (c) 2026 Kevin J. Rice. Licensed under the [MIT licence](https://githu
 
 **It fails when:** Fails with `InvalidInput` when `wavelength` or `r0` is not finite or is 0 or below.
 
+**Method:** It multiplies the wavelength by 0.98 and divides by the Fried length r0.
+
 ### seeing_fwhm_power
 
 **In plain words:** Tells you how a measured star width at one wavelength changes at another wavelength.
+
+**More detail:** Seeing depends on the wavelength. The width scales as the wavelength to the power minus one fifth, so the star looks a little sharper at longer wavelengths. The code returns `fwhm_ref (wavelength / reference_wavelength)^(-1/5)`. The module says that this form and [seeing_fwhm_fried](#seeing_fwhm_fried) are two published forms, and they differ for a wavelength far from the one at which the seeing is known. See [astronomical seeing](https://en.wikipedia.org/wiki/Astronomical_seeing).
+
+**How it fits:** Use [seeing_fwhm_fried](#seeing_fwhm_fried) when you know r0 instead of a width. Compare the result with [diffraction_limit](#diffraction_limit).
 
 **Inputs:**
 - `fwhm_ref`: star width measured at the reference wavelength, in radians. Finite and above 0.
@@ -986,9 +1190,15 @@ Copyright (c) 2026 Kevin J. Rice. Licensed under the [MIT licence](https://githu
 
 **It fails when:** Fails with `InvalidInput` when an input is not finite or is 0 or below.
 
+**Method:** It multiplies the reference width by the wavelength ratio raised to the power minus one fifth.
+
 ### ozone_column_from_dobson
 
 **In plain words:** Changes an ozone column in Dobson units into molecules for each square centimetre. This function is in the Rust crate module `ricemath_astro_obs::ozone`.
+
+**More detail:** One [Dobson unit](https://en.wikipedia.org/wiki/Dobson_unit) is the thickness of a layer of pure [ozone](https://en.wikipedia.org/wiki/Ozone) of 0.01 mm at 273.15 K and 101325 Pa. The number of molecules in that layer is `101325e22 / (1380649 * 27315)` for each square centimetre, which is about 2.6868e16. The code builds the factor from exact integers. The result is the column density, a count of molecules above one square centimetre.
+
+**How it fits:** Pass the result, with a cross section, to [ozone_optical_depth](#ozone_optical_depth). If you have a table of cross sections, use [ozone_optical_depth_from_table](#ozone_optical_depth_from_table).
 
 **Inputs:**
 - `dobson`: the ozone column, in Dobson units. Finite and 0 or above.
@@ -1003,6 +1213,10 @@ Copyright (c) 2026 Kevin J. Rice. Licensed under the [MIT licence](https://githu
 
 **In plain words:** Gives the optical depth of ozone for one wavelength, when you give the cross section of the molecule and the column. The crate has no cross-section data: you give it.
 
+**More detail:** The [optical depth](https://en.wikipedia.org/wiki/Optical_depth) of an absorber is the cross section times the column: `tau = sigma N`. This holds when the [cross section](https://en.wikipedia.org/wiki/Cross_section_(physics)) sigma does not change with height. The library holds no cross-section data, so you give sigma in square centimetres for each molecule. The column is first changed from Dobson units. A column of 0 gives 0.
+
+**How it fits:** Use [ozone_column_from_dobson](#ozone_column_from_dobson) for the unit step. Pass the optical depth to [ozone_extinction_magnitude](#ozone_extinction_magnitude) or [transmission](#transmission). To read sigma from a table at one wavelength, use [ozone_optical_depth_from_table](#ozone_optical_depth_from_table).
+
 **Inputs:**
 - `cross_section`: cross section of one ozone molecule, in square centimetres. Finite and 0 or above.
 - `dobson`: the ozone column, in Dobson units. Finite and 0 or above.
@@ -1016,6 +1230,10 @@ Copyright (c) 2026 Kevin J. Rice. Licensed under the [MIT licence](https://githu
 ### ozone_cross_section_interpolated
 
 **In plain words:** Reads the cross section of ozone at a wavelength from your table, with a straight line between two table points.
+
+**More detail:** Cross sections are usually printed as a table with one value for each wavelength. This function finds the table interval that holds your wavelength. It then mixes the two values in proportion to the distance, by [linear interpolation](https://en.wikipedia.org/wiki/Linear_interpolation): `s0 + (s1 - s0)(x - x0) / (x1 - x0)`. It does not extrapolate, so a wavelength outside the table is an error. At a table point the result is the table value.
+
+**How it fits:** Pass the result to [ozone_optical_depth](#ozone_optical_depth). [ozone_optical_depth_from_table](#ozone_optical_depth_from_table) does both steps in one call.
 
 **Inputs:**
 - `wavelengths`: the table wavelengths, in one unit of your choice. At least 2 values, finite, each above the one before.
@@ -1032,6 +1250,10 @@ Copyright (c) 2026 Kevin J. Rice. Licensed under the [MIT licence](https://githu
 
 **In plain words:** Gives the optical depth of ozone at a wavelength, when you give a table of cross sections and the column.
 
+**More detail:** This function joins two steps. It reads the cross section at your wavelength by [linear interpolation](https://en.wikipedia.org/wiki/Linear_interpolation) and then multiplies it by the column in molecules for each square centimetre. The table needs at least 2 wavelengths, each above the one before. The result is the [optical depth](https://en.wikipedia.org/wiki/Optical_depth) of ozone at that wavelength.
+
+**How it fits:** It is the same as [ozone_cross_section_interpolated](#ozone_cross_section_interpolated) followed by [ozone_optical_depth](#ozone_optical_depth). Pass the result to [ozone_extinction_magnitude](#ozone_extinction_magnitude) to get magnitudes.
+
 **Inputs:**
 - `wavelengths`: the table wavelengths, as in `ozone_cross_section_interpolated`.
 - `cross_sections`: the table cross sections, in square centimetres.
@@ -1047,6 +1269,10 @@ Copyright (c) 2026 Kevin J. Rice. Licensed under the [MIT licence](https://githu
 ### ozone_extinction_magnitude
 
 **In plain words:** Gives the dimming in magnitudes that an optical depth causes at an airmass.
+
+**More detail:** The light of a star through an airmass X is dimmed by `exp(-tau X)`. In magnitudes this is `2.5 log10(e) tau X`, about 1.0857 tau X. An optical depth of 0 gives 0. The airmass must be at least 1. See [extinction](https://en.wikipedia.org/wiki/Extinction_(astronomy)).
+
+**How it fits:** Get tau from [ozone_optical_depth](#ozone_optical_depth) or [ozone_optical_depth_from_table](#ozone_optical_depth_from_table). For the whole extinction of the air, add this to the other losses with [extinction_from_optical_depth](#extinction_from_optical_depth).
 
 **Inputs:**
 - `optical_depth`: the optical depth, with no unit. Finite and 0 or above.
