@@ -148,6 +148,11 @@ my @functions = (
     ],
     [   qw(limiting_source_rate_ccd rm_astroobs_limiting_source_rate_ccd snr exposure sky_rate dark_rate read_noise digitization_noise pixels sky_pixels)
     ],
+    [qw(ozone_column_from_dobson rm_astroobs_ozone_column_from_dobson dobson)],
+    [qw(ozone_optical_depth rm_astroobs_ozone_optical_depth cross_section dobson)],
+    [qw(ozone_extinction_magnitude rm_astroobs_ozone_extinction_magnitude optical_depth airmass)],
+    [qw(ozone_cross_section_interpolated rm_astroobs_ozone_cross_section_interpolated wavelengths cross_sections wavelength)],
+    [qw(ozone_optical_depth_from_table rm_astroobs_ozone_optical_depth_from_table wavelengths cross_sections wavelength dobson)],
 );
 
 for my $row (@functions) {
@@ -162,7 +167,8 @@ for my $row (@functions) {
                 scalar @arguments,
                 $suffix ne q{},
                 $name eq 'langley_fit',
-                $name eq 'magnitude_total'
+                $name eq 'magnitude_total',
+                ( $name =~ /^ozone_(?:cross_section_interpolated|optical_depth_from_table)$/xms ? 2 : 0 )
             );
             return $bound->(@_);
         };
