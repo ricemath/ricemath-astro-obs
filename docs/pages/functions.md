@@ -874,6 +874,8 @@ Copyright (c) 2026 Kevin J. Rice. Licensed under the [MIT licence](https://githu
 
 **It fails when:** Fails with `InvalidInput` when `aperture` is not finite or is 0 or below.
 
+**Method:** It divides 116 by the aperture in millimetres to give the angle in arcseconds, then converts the angle to radians.
+
 ### seeing_fwhm_fried
 
 **In plain words:** Tells you how wide a star looks in a long exposure through turbulent air, from the air's coherence length (Fried's form).
@@ -889,6 +891,8 @@ Copyright (c) 2026 Kevin J. Rice. Licensed under the [MIT licence](https://githu
 **Result:** The full width at half maximum of the star image, in radians. It is 0.98 times `wavelength` divided by `r0`.
 
 **It fails when:** Fails with `InvalidInput` when `wavelength` or `r0` is not finite or is 0 or below.
+
+**Method:** It multiplies the wavelength by 0.98 and divides by the Fried length r0.
 
 ### seeing_fwhm_power
 
@@ -906,6 +910,8 @@ Copyright (c) 2026 Kevin J. Rice. Licensed under the [MIT licence](https://githu
 **Result:** The star width at `wavelength`, in radians. It scales as the wavelength to the power minus one fifth.
 
 **It fails when:** Fails with `InvalidInput` when an input is not finite or is 0 or below.
+
+**Method:** It multiplies the reference width by the wavelength ratio raised to the power minus one fifth.
 
 ### ozone_column_from_dobson
 
