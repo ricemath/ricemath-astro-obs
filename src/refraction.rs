@@ -452,3 +452,519 @@ pub fn refraction_shell_from_true<T: Float>(
     }
     value(true_zenith - lo)
 }
+
+use crate::uncertain::{
+    Limit, Measured, Propagated, Uncertain, UncertainError, narrow, propagate_with,
+};
+
+fn sqrt_complement_f64(v: f64) -> f64 {
+    libm::sqrt((1.0 - v) * (1.0 + v))
+}
+
+/// `sqrt(index^2 - sin^2 z)`, by the stable form of the plain call.
+fn root_q_f64(index: f64, s: f64, c: f64) -> f64 {
+    if index < 2.0 {
+        libm::sqrt((index - 1.0) * (index + 1.0) + c * c)
+    } else {
+        index * sqrt_complement_f64(s / index)
+    }
+}
+
+fn refraction_from_apparent_core(
+    value: [f64; 2],
+    std_dev: [f64; 2],
+    correlation: Option<&[[f64; 2]; 2]>,
+    tolerant: bool,
+) -> Result<Propagated<f64, 2>, UncertainError> {
+    const LIMITS: [Limit; 2] = [
+        Limit {
+            name: "apparent_zenith",
+            lo: 0.0,
+            hi: core::f64::consts::FRAC_PI_2,
+        },
+        Limit {
+            name: "index",
+            lo: 1.0,
+            hi: f64::INFINITY,
+        },
+    ];
+    const REASONS: [&str; 2] = [
+        "no single finite slope with respect to apparent_zenith",
+        "no single finite slope with respect to index",
+    ];
+    let v = value;
+    let x = refraction_from_apparent(v[0], v[1])?;
+    let edge = {
+        let v = value;
+        let sd = std_dev;
+        let (s, c) = (v[0].sin(), v[0].cos());
+        (v[1] * s, (v[1] * c).abs() * sd[0] + s.abs() * sd[1])
+    };
+    let extra = (edge.0 + 2.0 * edge.1 > 1.0).then_some("apparent_zenith");
+    propagate_with(
+        &LIMITS,
+        &REASONS,
+        x,
+        refraction_from_apparent_gradient(v),
+        value,
+        std_dev,
+        correlation,
+        tolerant,
+        extra,
+    )
+}
+
+fn refraction_from_apparent_gradient(v: [f64; 2]) -> [f64; 2] {
+    {
+        let (s, c) = (v[0].sin(), v[0].cos());
+        let r = sqrt_complement_f64(v[1] * s);
+        [(v[1] - 1.0) * (v[1] + 1.0) / (r * (v[1] * c + r)), s / r]
+    }
+}
+
+/// The refraction of a ray from the apparent zenith distance and the index with the gradient (low-level form).
+///
+/// # Usage
+///
+/// Arrays of value and standard deviation and an optional correlation matrix (symmetric, diagonal 1,
+/// positive semidefinite). The gradient holds every partial derivative, also of an exact input.
+/// One `Measured` for each input, in the order of the plain function.
+/// The value has the bits of the plain [`refraction_from_apparent`]; the standard deviation comes from the exact
+/// partial derivatives. An input within 2 standard deviations of its limit gives a `near_limit`
+/// warning.
+///
+/// # Errors
+///
+/// The error of the plain call, a negative, infinite or NaN standard deviation, or an output that
+/// is unavailable because an input has no single finite slope.
+///
+/// # Examples
+///
+/// ```
+/// use ricemath_astro_obs::refraction::refraction_from_apparent_propagate;
+/// let p = refraction_from_apparent_propagate([0.8, 1.0003], [0.001; 2], None).unwrap();
+/// assert!(p.output.std_dev > 0.0);
+/// assert_eq!(p.gradient.len(), 2);
+/// ```
+///
+/// # How it fits
+///
+/// This form of [`refraction_from_apparent`] carries a standard deviation with each number.
+///
+/// # See also
+///
+/// [`refraction_from_apparent`], the plain call; [`Measured`] and [`Uncertain`].
+pub fn refraction_from_apparent_propagate(
+    value: [f64; 2],
+    std_dev: [f64; 2],
+    correlation: Option<&[[f64; 2]; 2]>,
+) -> Result<Propagated<f64, 2>, UncertainError> {
+    refraction_from_apparent_core(value, std_dev, correlation, false)
+}
+
+/// The refraction of a ray from the apparent zenith distance and the index with its standard deviation.
+///
+/// # Usage
+///
+/// One `Measured` for each input, in the order of the plain function.
+/// The value has the bits of the plain [`refraction_from_apparent`]; the standard deviation comes from the exact
+/// partial derivatives. An input within 2 standard deviations of its limit gives a `near_limit`
+/// warning.
+///
+/// # Errors
+///
+/// The error of the plain call, a negative, infinite or NaN standard deviation, or an output that
+/// is unavailable because an input has no single finite slope.
+///
+/// # Examples
+///
+/// ```
+/// use ricemath_astro_obs::uncertain::Measured;
+/// use ricemath_astro_obs::refraction::refraction_from_apparent_u;
+/// let y = refraction_from_apparent_u(Measured::new(0.8, 0.001).unwrap(), Measured::new(1.0003, 0.001).unwrap()).unwrap();
+/// assert!(y.std_dev > 0.0);
+/// ```
+///
+/// # How it fits
+///
+/// This form of [`refraction_from_apparent`] carries a standard deviation with each number.
+///
+/// # See also
+///
+/// [`refraction_from_apparent`], the plain call; [`Measured`] and [`Uncertain`].
+pub fn refraction_from_apparent_u(apparent_zenith: Measured<f64>, index: Measured<f64>) -> Result<Uncertain<f64>, UncertainError> {
+    refraction_from_apparent_core([apparent_zenith.value(), index.value()], [apparent_zenith.std_dev(), index.std_dev()], None, true).map(|p| p.output)
+}
+
+/// The refraction of a ray from the apparent zenith distance and the index with its standard deviation, for `f32`.
+///
+/// # Usage
+///
+/// The derivatives are calculated in `f64`; the value is the plain `f32` result and the standard
+/// deviation is rounded once at the end.
+/// One `Measured` for each input, in the order of the plain function.
+/// The value has the bits of the plain [`refraction_from_apparent`]; the standard deviation comes from the exact
+/// partial derivatives. An input within 2 standard deviations of its limit gives a `near_limit`
+/// warning.
+///
+/// # Errors
+///
+/// The error of the plain call, a negative, infinite or NaN standard deviation, or an output that
+/// is unavailable because an input has no single finite slope.
+///
+/// # Examples
+///
+/// ```
+/// use ricemath_astro_obs::uncertain::Measured;
+/// use ricemath_astro_obs::refraction::refraction_from_apparent_u_f32;
+/// let y = refraction_from_apparent_u_f32(Measured::new(0.8, 0.001).unwrap(), Measured::new(1.0003, 0.001).unwrap()).unwrap();
+/// assert!(y.std_dev > 0.0);
+/// ```
+///
+/// # How it fits
+///
+/// This form of [`refraction_from_apparent`] carries a standard deviation with each number.
+///
+/// # See also
+///
+/// [`refraction_from_apparent`], the plain call; [`Measured`] and [`Uncertain`].
+pub fn refraction_from_apparent_u_f32(
+    apparent_zenith: Measured<f32>,
+    index: Measured<f32>,
+) -> Result<Uncertain<f32>, UncertainError> {
+    let x = refraction_from_apparent(apparent_zenith.value(), index.value())?;
+    let p = refraction_from_apparent_core([f64::from(apparent_zenith.value()), f64::from(index.value())], [f64::from(apparent_zenith.std_dev()), f64::from(index.std_dev())], None, true)?;
+    narrow(x, p.output)
+}
+
+fn refraction_from_true_core(
+    value: [f64; 2],
+    std_dev: [f64; 2],
+    correlation: Option<&[[f64; 2]; 2]>,
+    tolerant: bool,
+) -> Result<Propagated<f64, 2>, UncertainError> {
+    const LIMITS: [Limit; 2] = [
+        Limit {
+            name: "true_zenith",
+            lo: 0.0,
+            hi: core::f64::consts::FRAC_PI_2,
+        },
+        Limit {
+            name: "index",
+            lo: 1.0,
+            hi: f64::INFINITY,
+        },
+    ];
+    const REASONS: [&str; 2] = [
+        "no single finite slope with respect to true_zenith",
+        "no single finite slope with respect to index",
+    ];
+    let v = value;
+    let x = refraction_from_true(v[0], v[1])?;
+    propagate_with(
+        &LIMITS,
+        &REASONS,
+        x,
+        refraction_from_true_gradient(v),
+        value,
+        std_dev,
+        correlation,
+        tolerant,
+        None,
+    )
+}
+
+fn refraction_from_true_gradient(v: [f64; 2]) -> [f64; 2] {
+    {
+        let (s, c) = (v[0].sin(), v[0].cos());
+        let q = root_q_f64(v[1], s, c);
+        [(v[1] - 1.0) * (v[1] + 1.0) / (q * (q + c)), s / (v[1] * q)]
+    }
+}
+
+/// The refraction of a ray from the true zenith distance and the index with the gradient (low-level form).
+///
+/// # Usage
+///
+/// Arrays of value and standard deviation and an optional correlation matrix (symmetric, diagonal 1,
+/// positive semidefinite). The gradient holds every partial derivative, also of an exact input.
+/// One `Measured` for each input, in the order of the plain function.
+/// The value has the bits of the plain [`refraction_from_true`]; the standard deviation comes from the exact
+/// partial derivatives. An input within 2 standard deviations of its limit gives a `near_limit`
+/// warning.
+///
+/// # Errors
+///
+/// The error of the plain call, a negative, infinite or NaN standard deviation, or an output that
+/// is unavailable because an input has no single finite slope.
+///
+/// # Examples
+///
+/// ```
+/// use ricemath_astro_obs::refraction::refraction_from_true_propagate;
+/// let p = refraction_from_true_propagate([0.8, 1.0003], [0.001; 2], None).unwrap();
+/// assert!(p.output.std_dev > 0.0);
+/// assert_eq!(p.gradient.len(), 2);
+/// ```
+///
+/// # How it fits
+///
+/// This form of [`refraction_from_true`] carries a standard deviation with each number.
+///
+/// # See also
+///
+/// [`refraction_from_true`], the plain call; [`Measured`] and [`Uncertain`].
+pub fn refraction_from_true_propagate(
+    value: [f64; 2],
+    std_dev: [f64; 2],
+    correlation: Option<&[[f64; 2]; 2]>,
+) -> Result<Propagated<f64, 2>, UncertainError> {
+    refraction_from_true_core(value, std_dev, correlation, false)
+}
+
+/// The refraction of a ray from the true zenith distance and the index with its standard deviation.
+///
+/// # Usage
+///
+/// One `Measured` for each input, in the order of the plain function.
+/// The value has the bits of the plain [`refraction_from_true`]; the standard deviation comes from the exact
+/// partial derivatives. An input within 2 standard deviations of its limit gives a `near_limit`
+/// warning.
+///
+/// # Errors
+///
+/// The error of the plain call, a negative, infinite or NaN standard deviation, or an output that
+/// is unavailable because an input has no single finite slope.
+///
+/// # Examples
+///
+/// ```
+/// use ricemath_astro_obs::uncertain::Measured;
+/// use ricemath_astro_obs::refraction::refraction_from_true_u;
+/// let y = refraction_from_true_u(Measured::new(0.8, 0.001).unwrap(), Measured::new(1.0003, 0.001).unwrap()).unwrap();
+/// assert!(y.std_dev > 0.0);
+/// ```
+///
+/// # How it fits
+///
+/// This form of [`refraction_from_true`] carries a standard deviation with each number.
+///
+/// # See also
+///
+/// [`refraction_from_true`], the plain call; [`Measured`] and [`Uncertain`].
+pub fn refraction_from_true_u(true_zenith: Measured<f64>, index: Measured<f64>) -> Result<Uncertain<f64>, UncertainError> {
+    refraction_from_true_core([true_zenith.value(), index.value()], [true_zenith.std_dev(), index.std_dev()], None, true).map(|p| p.output)
+}
+
+/// The refraction of a ray from the true zenith distance and the index with its standard deviation, for `f32`.
+///
+/// # Usage
+///
+/// The derivatives are calculated in `f64`; the value is the plain `f32` result and the standard
+/// deviation is rounded once at the end.
+/// One `Measured` for each input, in the order of the plain function.
+/// The value has the bits of the plain [`refraction_from_true`]; the standard deviation comes from the exact
+/// partial derivatives. An input within 2 standard deviations of its limit gives a `near_limit`
+/// warning.
+///
+/// # Errors
+///
+/// The error of the plain call, a negative, infinite or NaN standard deviation, or an output that
+/// is unavailable because an input has no single finite slope.
+///
+/// # Examples
+///
+/// ```
+/// use ricemath_astro_obs::uncertain::Measured;
+/// use ricemath_astro_obs::refraction::refraction_from_true_u_f32;
+/// let y = refraction_from_true_u_f32(Measured::new(0.8, 0.001).unwrap(), Measured::new(1.0003, 0.001).unwrap()).unwrap();
+/// assert!(y.std_dev > 0.0);
+/// ```
+///
+/// # How it fits
+///
+/// This form of [`refraction_from_true`] carries a standard deviation with each number.
+///
+/// # See also
+///
+/// [`refraction_from_true`], the plain call; [`Measured`] and [`Uncertain`].
+pub fn refraction_from_true_u_f32(
+    true_zenith: Measured<f32>,
+    index: Measured<f32>,
+) -> Result<Uncertain<f32>, UncertainError> {
+    let x = refraction_from_true(true_zenith.value(), index.value())?;
+    let p = refraction_from_true_core([f64::from(true_zenith.value()), f64::from(index.value())], [f64::from(true_zenith.std_dev()), f64::from(index.std_dev())], None, true)?;
+    narrow(x, p.output)
+}
+
+fn differential_refraction_core(
+    value: [f64; 3],
+    std_dev: [f64; 3],
+    correlation: Option<&[[f64; 3]; 3]>,
+    tolerant: bool,
+) -> Result<Propagated<f64, 3>, UncertainError> {
+    const LIMITS: [Limit; 3] = [
+        Limit {
+            name: "true_zenith",
+            lo: 0.0,
+            hi: core::f64::consts::FRAC_PI_2,
+        },
+        Limit {
+            name: "index_1",
+            lo: 1.0,
+            hi: f64::INFINITY,
+        },
+        Limit {
+            name: "index_2",
+            lo: 1.0,
+            hi: f64::INFINITY,
+        },
+    ];
+    const REASONS: [&str; 3] = [
+        "no single finite slope with respect to true_zenith",
+        "no single finite slope with respect to index_1",
+        "no single finite slope with respect to index_2",
+    ];
+    let v = value;
+    let x = differential_refraction(v[0], v[1], v[2])?;
+    propagate_with(
+        &LIMITS,
+        &REASONS,
+        x,
+        differential_refraction_gradient(v),
+        value,
+        std_dev,
+        correlation,
+        tolerant,
+        None,
+    )
+}
+
+fn differential_refraction_gradient(v: [f64; 3]) -> [f64; 3] {
+    {
+        let (s, c) = (v[0].sin(), v[0].cos());
+        let q1 = root_q_f64(v[1], s, c);
+        let q2 = root_q_f64(v[2], s, c);
+        [
+            c * (v[2] - v[1]) * (v[1] + v[2]) / ((q1 + q2) * q1 * q2),
+            -s / (v[1] * q1),
+            s / (v[2] * q2),
+        ]
+    }
+}
+
+/// The difference of the refraction at two indices, from the true zenith distance with the gradient (low-level form).
+///
+/// # Usage
+///
+/// Arrays of value and standard deviation and an optional correlation matrix (symmetric, diagonal 1,
+/// positive semidefinite). The gradient holds every partial derivative, also of an exact input.
+/// One `Measured` for each input, in the order of the plain function.
+/// The value has the bits of the plain [`differential_refraction`]; the standard deviation comes from the exact
+/// partial derivatives. An input within 2 standard deviations of its limit gives a `near_limit`
+/// warning.
+///
+/// # Errors
+///
+/// The error of the plain call, a negative, infinite or NaN standard deviation, or an output that
+/// is unavailable because an input has no single finite slope.
+///
+/// # Examples
+///
+/// ```
+/// use ricemath_astro_obs::refraction::differential_refraction_propagate;
+/// let p = differential_refraction_propagate([0.8, 1.0003, 1.0004], [0.001; 3], None).unwrap();
+/// assert!(p.output.std_dev > 0.0);
+/// assert_eq!(p.gradient.len(), 3);
+/// ```
+///
+/// # How it fits
+///
+/// This form of [`differential_refraction`] carries a standard deviation with each number.
+///
+/// # See also
+///
+/// [`differential_refraction`], the plain call; [`Measured`] and [`Uncertain`].
+pub fn differential_refraction_propagate(
+    value: [f64; 3],
+    std_dev: [f64; 3],
+    correlation: Option<&[[f64; 3]; 3]>,
+) -> Result<Propagated<f64, 3>, UncertainError> {
+    differential_refraction_core(value, std_dev, correlation, false)
+}
+
+/// The difference of the refraction at two indices, from the true zenith distance with its standard deviation.
+///
+/// # Usage
+///
+/// One `Measured` for each input, in the order of the plain function.
+/// The value has the bits of the plain [`differential_refraction`]; the standard deviation comes from the exact
+/// partial derivatives. An input within 2 standard deviations of its limit gives a `near_limit`
+/// warning.
+///
+/// # Errors
+///
+/// The error of the plain call, a negative, infinite or NaN standard deviation, or an output that
+/// is unavailable because an input has no single finite slope.
+///
+/// # Examples
+///
+/// ```
+/// use ricemath_astro_obs::uncertain::Measured;
+/// use ricemath_astro_obs::refraction::differential_refraction_u;
+/// let y = differential_refraction_u(Measured::new(0.8, 0.001).unwrap(), Measured::new(1.0003, 0.001).unwrap(), Measured::new(1.0004, 0.001).unwrap()).unwrap();
+/// assert!(y.std_dev > 0.0);
+/// ```
+///
+/// # How it fits
+///
+/// This form of [`differential_refraction`] carries a standard deviation with each number.
+///
+/// # See also
+///
+/// [`differential_refraction`], the plain call; [`Measured`] and [`Uncertain`].
+pub fn differential_refraction_u(true_zenith: Measured<f64>, index_1: Measured<f64>, index_2: Measured<f64>) -> Result<Uncertain<f64>, UncertainError> {
+    differential_refraction_core([true_zenith.value(), index_1.value(), index_2.value()], [true_zenith.std_dev(), index_1.std_dev(), index_2.std_dev()], None, true).map(|p| p.output)
+}
+
+/// The difference of the refraction at two indices, from the true zenith distance with its standard deviation, for `f32`.
+///
+/// # Usage
+///
+/// The derivatives are calculated in `f64`; the value is the plain `f32` result and the standard
+/// deviation is rounded once at the end.
+/// One `Measured` for each input, in the order of the plain function.
+/// The value has the bits of the plain [`differential_refraction`]; the standard deviation comes from the exact
+/// partial derivatives. An input within 2 standard deviations of its limit gives a `near_limit`
+/// warning.
+///
+/// # Errors
+///
+/// The error of the plain call, a negative, infinite or NaN standard deviation, or an output that
+/// is unavailable because an input has no single finite slope.
+///
+/// # Examples
+///
+/// ```
+/// use ricemath_astro_obs::uncertain::Measured;
+/// use ricemath_astro_obs::refraction::differential_refraction_u_f32;
+/// let y = differential_refraction_u_f32(Measured::new(0.8, 0.001).unwrap(), Measured::new(1.0003, 0.001).unwrap(), Measured::new(1.0004, 0.001).unwrap()).unwrap();
+/// assert!(y.std_dev > 0.0);
+/// ```
+///
+/// # How it fits
+///
+/// This form of [`differential_refraction`] carries a standard deviation with each number.
+///
+/// # See also
+///
+/// [`differential_refraction`], the plain call; [`Measured`] and [`Uncertain`].
+pub fn differential_refraction_u_f32(
+    true_zenith: Measured<f32>,
+    index_1: Measured<f32>,
+    index_2: Measured<f32>,
+) -> Result<Uncertain<f32>, UncertainError> {
+    let x = differential_refraction(true_zenith.value(), index_1.value(), index_2.value())?;
+    let p = differential_refraction_core([f64::from(true_zenith.value()), f64::from(index_1.value()), f64::from(index_2.value())], [f64::from(true_zenith.std_dev()), f64::from(index_1.std_dev()), f64::from(index_2.std_dev())], None, true)?;
+    narrow(x, p.output)
+}

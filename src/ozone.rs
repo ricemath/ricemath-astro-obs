@@ -347,3 +347,474 @@ pub fn ozone_extinction_magnitude<T: Float>(optical_depth: T, airmass: T) -> Res
     )?;
     value(T::from(5) * T::HALF * T::LOG10_E * (optical_depth * airmass))
 }
+
+use crate::uncertain::{
+    Limit, Measured, Propagated, Uncertain, UncertainError, narrow, propagate_with,
+};
+
+fn ozone_column_from_dobson_core(
+    value: [f64; 1],
+    std_dev: [f64; 1],
+    correlation: Option<&[[f64; 1]; 1]>,
+    tolerant: bool,
+) -> Result<Propagated<f64, 1>, UncertainError> {
+    const LIMITS: [Limit; 1] = [
+        Limit {
+            name: "dobson",
+            lo: 0.0,
+            hi: f64::INFINITY,
+        },
+    ];
+    const REASONS: [&str; 1] = [
+        "no single finite slope with respect to dobson",
+    ];
+    let v = value;
+    let x = ozone_column_from_dobson(v[0])?;
+    propagate_with(
+        &LIMITS,
+        &REASONS,
+        x,
+        ozone_column_from_dobson_gradient(v),
+        value,
+        std_dev,
+        correlation,
+        tolerant,
+        None,
+    )
+}
+
+fn ozone_column_from_dobson_gradient(_v: [f64; 1]) -> [f64; 1] {
+    [dobson_unit::<f64>()]
+}
+
+/// The ozone column of a number of Dobson units with the gradient (low-level form).
+///
+/// # Usage
+///
+/// Arrays of value and standard deviation and an optional correlation matrix (symmetric, diagonal 1,
+/// positive semidefinite). The gradient holds every partial derivative, also of an exact input.
+/// One `Measured` for each input, in the order of the plain function.
+/// The value has the bits of the plain [`ozone_column_from_dobson`]; the standard deviation comes from the exact
+/// partial derivatives. An input within 2 standard deviations of its limit gives a `near_limit`
+/// warning.
+///
+/// # Errors
+///
+/// The error of the plain call, a negative, infinite or NaN standard deviation, or an output that
+/// is unavailable because an input has no single finite slope.
+///
+/// # Examples
+///
+/// ```
+/// use ricemath_astro_obs::ozone::ozone_column_from_dobson_propagate;
+/// let p = ozone_column_from_dobson_propagate([300.0], [0.001; 1], None).unwrap();
+/// assert!(p.output.std_dev > 0.0);
+/// assert_eq!(p.gradient.len(), 1);
+/// ```
+///
+/// # How it fits
+///
+/// This form of [`ozone_column_from_dobson`] carries a standard deviation with each number.
+///
+/// # See also
+///
+/// [`ozone_column_from_dobson`], the plain call; [`Measured`] and [`Uncertain`].
+pub fn ozone_column_from_dobson_propagate(
+    value: [f64; 1],
+    std_dev: [f64; 1],
+    correlation: Option<&[[f64; 1]; 1]>,
+) -> Result<Propagated<f64, 1>, UncertainError> {
+    ozone_column_from_dobson_core(value, std_dev, correlation, false)
+}
+
+/// The ozone column of a number of Dobson units with its standard deviation.
+///
+/// # Usage
+///
+/// One `Measured` for each input, in the order of the plain function.
+/// The value has the bits of the plain [`ozone_column_from_dobson`]; the standard deviation comes from the exact
+/// partial derivatives. An input within 2 standard deviations of its limit gives a `near_limit`
+/// warning.
+///
+/// # Errors
+///
+/// The error of the plain call, a negative, infinite or NaN standard deviation, or an output that
+/// is unavailable because an input has no single finite slope.
+///
+/// # Examples
+///
+/// ```
+/// use ricemath_astro_obs::uncertain::Measured;
+/// use ricemath_astro_obs::ozone::ozone_column_from_dobson_u;
+/// let y = ozone_column_from_dobson_u(Measured::new(300.0, 0.001).unwrap()).unwrap();
+/// assert!(y.std_dev > 0.0);
+/// ```
+///
+/// # How it fits
+///
+/// This form of [`ozone_column_from_dobson`] carries a standard deviation with each number.
+///
+/// # See also
+///
+/// [`ozone_column_from_dobson`], the plain call; [`Measured`] and [`Uncertain`].
+pub fn ozone_column_from_dobson_u(dobson: Measured<f64>) -> Result<Uncertain<f64>, UncertainError> {
+    ozone_column_from_dobson_core([dobson.value()], [dobson.std_dev()], None, true).map(|p| p.output)
+}
+
+/// The ozone column of a number of Dobson units with its standard deviation, for `f32`.
+///
+/// # Usage
+///
+/// The derivatives are calculated in `f64`; the value is the plain `f32` result and the standard
+/// deviation is rounded once at the end.
+/// One `Measured` for each input, in the order of the plain function.
+/// The value has the bits of the plain [`ozone_column_from_dobson`]; the standard deviation comes from the exact
+/// partial derivatives. An input within 2 standard deviations of its limit gives a `near_limit`
+/// warning.
+///
+/// # Errors
+///
+/// The error of the plain call, a negative, infinite or NaN standard deviation, or an output that
+/// is unavailable because an input has no single finite slope.
+///
+/// # Examples
+///
+/// ```
+/// use ricemath_astro_obs::uncertain::Measured;
+/// use ricemath_astro_obs::ozone::ozone_column_from_dobson_u_f32;
+/// let y = ozone_column_from_dobson_u_f32(Measured::new(300.0, 0.001).unwrap()).unwrap();
+/// assert!(y.std_dev > 0.0);
+/// ```
+///
+/// # How it fits
+///
+/// This form of [`ozone_column_from_dobson`] carries a standard deviation with each number.
+///
+/// # See also
+///
+/// [`ozone_column_from_dobson`], the plain call; [`Measured`] and [`Uncertain`].
+pub fn ozone_column_from_dobson_u_f32(
+    dobson: Measured<f32>,
+) -> Result<Uncertain<f32>, UncertainError> {
+    let x = ozone_column_from_dobson(dobson.value())?;
+    let p = ozone_column_from_dobson_core([f64::from(dobson.value())], [f64::from(dobson.std_dev())], None, true)?;
+    narrow(x, p.output)
+}
+
+fn ozone_optical_depth_core(
+    value: [f64; 2],
+    std_dev: [f64; 2],
+    correlation: Option<&[[f64; 2]; 2]>,
+    tolerant: bool,
+) -> Result<Propagated<f64, 2>, UncertainError> {
+    const LIMITS: [Limit; 2] = [
+        Limit {
+            name: "cross_section",
+            lo: 0.0,
+            hi: f64::INFINITY,
+        },
+        Limit {
+            name: "dobson",
+            lo: 0.0,
+            hi: f64::INFINITY,
+        },
+    ];
+    const REASONS: [&str; 2] = [
+        "no single finite slope with respect to cross_section",
+        "no single finite slope with respect to dobson",
+    ];
+    let v = value;
+    let x = ozone_optical_depth(v[0], v[1])?;
+    propagate_with(
+        &LIMITS,
+        &REASONS,
+        x,
+        ozone_optical_depth_gradient(v),
+        value,
+        std_dev,
+        correlation,
+        tolerant,
+        None,
+    )
+}
+
+fn ozone_optical_depth_gradient(v: [f64; 2]) -> [f64; 2] {
+    {
+        let du = dobson_unit::<f64>();
+        [v[1] * du, v[0] * du]
+    }
+}
+
+/// The ozone optical depth of a cross section and a column in Dobson units with the gradient (low-level form).
+///
+/// # Usage
+///
+/// Arrays of value and standard deviation and an optional correlation matrix (symmetric, diagonal 1,
+/// positive semidefinite). The gradient holds every partial derivative, also of an exact input.
+/// One `Measured` for each input, in the order of the plain function.
+/// The value has the bits of the plain [`ozone_optical_depth`]; the standard deviation comes from the exact
+/// partial derivatives. An input within 2 standard deviations of its limit gives a `near_limit`
+/// warning.
+///
+/// # Errors
+///
+/// The error of the plain call, a negative, infinite or NaN standard deviation, or an output that
+/// is unavailable because an input has no single finite slope.
+///
+/// # Examples
+///
+/// ```
+/// use ricemath_astro_obs::ozone::ozone_optical_depth_propagate;
+/// let p = ozone_optical_depth_propagate([1.0e-21, 300.0], [0.001; 2], None).unwrap();
+/// assert!(p.output.std_dev > 0.0);
+/// assert_eq!(p.gradient.len(), 2);
+/// ```
+///
+/// # How it fits
+///
+/// This form of [`ozone_optical_depth`] carries a standard deviation with each number.
+///
+/// # See also
+///
+/// [`ozone_optical_depth`], the plain call; [`Measured`] and [`Uncertain`].
+pub fn ozone_optical_depth_propagate(
+    value: [f64; 2],
+    std_dev: [f64; 2],
+    correlation: Option<&[[f64; 2]; 2]>,
+) -> Result<Propagated<f64, 2>, UncertainError> {
+    ozone_optical_depth_core(value, std_dev, correlation, false)
+}
+
+/// The ozone optical depth of a cross section and a column in Dobson units with its standard deviation.
+///
+/// # Usage
+///
+/// One `Measured` for each input, in the order of the plain function.
+/// The value has the bits of the plain [`ozone_optical_depth`]; the standard deviation comes from the exact
+/// partial derivatives. An input within 2 standard deviations of its limit gives a `near_limit`
+/// warning.
+///
+/// # Errors
+///
+/// The error of the plain call, a negative, infinite or NaN standard deviation, or an output that
+/// is unavailable because an input has no single finite slope.
+///
+/// # Examples
+///
+/// ```
+/// use ricemath_astro_obs::uncertain::Measured;
+/// use ricemath_astro_obs::ozone::ozone_optical_depth_u;
+/// let y = ozone_optical_depth_u(Measured::new(1.0e-21, 0.001).unwrap(), Measured::new(300.0, 0.001).unwrap()).unwrap();
+/// assert!(y.std_dev > 0.0);
+/// ```
+///
+/// # How it fits
+///
+/// This form of [`ozone_optical_depth`] carries a standard deviation with each number.
+///
+/// # See also
+///
+/// [`ozone_optical_depth`], the plain call; [`Measured`] and [`Uncertain`].
+pub fn ozone_optical_depth_u(cross_section: Measured<f64>, dobson: Measured<f64>) -> Result<Uncertain<f64>, UncertainError> {
+    ozone_optical_depth_core([cross_section.value(), dobson.value()], [cross_section.std_dev(), dobson.std_dev()], None, true).map(|p| p.output)
+}
+
+/// The ozone optical depth of a cross section and a column in Dobson units with its standard deviation, for `f32`.
+///
+/// # Usage
+///
+/// The derivatives are calculated in `f64`; the value is the plain `f32` result and the standard
+/// deviation is rounded once at the end.
+/// One `Measured` for each input, in the order of the plain function.
+/// The value has the bits of the plain [`ozone_optical_depth`]; the standard deviation comes from the exact
+/// partial derivatives. An input within 2 standard deviations of its limit gives a `near_limit`
+/// warning.
+///
+/// # Errors
+///
+/// The error of the plain call, a negative, infinite or NaN standard deviation, or an output that
+/// is unavailable because an input has no single finite slope.
+///
+/// # Examples
+///
+/// ```
+/// use ricemath_astro_obs::uncertain::Measured;
+/// use ricemath_astro_obs::ozone::ozone_optical_depth_u_f32;
+/// let y = ozone_optical_depth_u_f32(Measured::new(1.0e-21, 0.001).unwrap(), Measured::new(300.0, 0.001).unwrap()).unwrap();
+/// assert!(y.std_dev > 0.0);
+/// ```
+///
+/// # How it fits
+///
+/// This form of [`ozone_optical_depth`] carries a standard deviation with each number.
+///
+/// # See also
+///
+/// [`ozone_optical_depth`], the plain call; [`Measured`] and [`Uncertain`].
+pub fn ozone_optical_depth_u_f32(
+    cross_section: Measured<f32>,
+    dobson: Measured<f32>,
+) -> Result<Uncertain<f32>, UncertainError> {
+    let x = ozone_optical_depth(cross_section.value(), dobson.value())?;
+    let p = ozone_optical_depth_core([f64::from(cross_section.value()), f64::from(dobson.value())], [f64::from(cross_section.std_dev()), f64::from(dobson.std_dev())], None, true)?;
+    narrow(x, p.output)
+}
+
+fn ozone_extinction_magnitude_core(
+    value: [f64; 2],
+    std_dev: [f64; 2],
+    correlation: Option<&[[f64; 2]; 2]>,
+    tolerant: bool,
+) -> Result<Propagated<f64, 2>, UncertainError> {
+    const LIMITS: [Limit; 2] = [
+        Limit {
+            name: "optical_depth",
+            lo: 0.0,
+            hi: f64::INFINITY,
+        },
+        Limit {
+            name: "airmass",
+            lo: 1.0,
+            hi: f64::INFINITY,
+        },
+    ];
+    const REASONS: [&str; 2] = [
+        "no single finite slope with respect to optical_depth",
+        "no single finite slope with respect to airmass",
+    ];
+    let v = value;
+    let x = ozone_extinction_magnitude(v[0], v[1])?;
+    propagate_with(
+        &LIMITS,
+        &REASONS,
+        x,
+        ozone_extinction_magnitude_gradient(v),
+        value,
+        std_dev,
+        correlation,
+        tolerant,
+        None,
+    )
+}
+
+fn ozone_extinction_magnitude_gradient(v: [f64; 2]) -> [f64; 2] {
+    {
+        let k = 2.5 * core::f64::consts::LOG10_E;
+        [k * v[1], k * v[0]]
+    }
+}
+
+/// The ozone extinction in magnitudes of an optical depth at an airmass with the gradient (low-level form).
+///
+/// # Usage
+///
+/// Arrays of value and standard deviation and an optional correlation matrix (symmetric, diagonal 1,
+/// positive semidefinite). The gradient holds every partial derivative, also of an exact input.
+/// One `Measured` for each input, in the order of the plain function.
+/// The value has the bits of the plain [`ozone_extinction_magnitude`]; the standard deviation comes from the exact
+/// partial derivatives. An input within 2 standard deviations of its limit gives a `near_limit`
+/// warning.
+///
+/// # Errors
+///
+/// The error of the plain call, a negative, infinite or NaN standard deviation, or an output that
+/// is unavailable because an input has no single finite slope.
+///
+/// # Examples
+///
+/// ```
+/// use ricemath_astro_obs::ozone::ozone_extinction_magnitude_propagate;
+/// let p = ozone_extinction_magnitude_propagate([0.02, 1.5], [0.001; 2], None).unwrap();
+/// assert!(p.output.std_dev > 0.0);
+/// assert_eq!(p.gradient.len(), 2);
+/// ```
+///
+/// # How it fits
+///
+/// This form of [`ozone_extinction_magnitude`] carries a standard deviation with each number.
+///
+/// # See also
+///
+/// [`ozone_extinction_magnitude`], the plain call; [`Measured`] and [`Uncertain`].
+pub fn ozone_extinction_magnitude_propagate(
+    value: [f64; 2],
+    std_dev: [f64; 2],
+    correlation: Option<&[[f64; 2]; 2]>,
+) -> Result<Propagated<f64, 2>, UncertainError> {
+    ozone_extinction_magnitude_core(value, std_dev, correlation, false)
+}
+
+/// The ozone extinction in magnitudes of an optical depth at an airmass with its standard deviation.
+///
+/// # Usage
+///
+/// One `Measured` for each input, in the order of the plain function.
+/// The value has the bits of the plain [`ozone_extinction_magnitude`]; the standard deviation comes from the exact
+/// partial derivatives. An input within 2 standard deviations of its limit gives a `near_limit`
+/// warning.
+///
+/// # Errors
+///
+/// The error of the plain call, a negative, infinite or NaN standard deviation, or an output that
+/// is unavailable because an input has no single finite slope.
+///
+/// # Examples
+///
+/// ```
+/// use ricemath_astro_obs::uncertain::Measured;
+/// use ricemath_astro_obs::ozone::ozone_extinction_magnitude_u;
+/// let y = ozone_extinction_magnitude_u(Measured::new(0.02, 0.001).unwrap(), Measured::new(1.5, 0.001).unwrap()).unwrap();
+/// assert!(y.std_dev > 0.0);
+/// ```
+///
+/// # How it fits
+///
+/// This form of [`ozone_extinction_magnitude`] carries a standard deviation with each number.
+///
+/// # See also
+///
+/// [`ozone_extinction_magnitude`], the plain call; [`Measured`] and [`Uncertain`].
+pub fn ozone_extinction_magnitude_u(optical_depth: Measured<f64>, airmass: Measured<f64>) -> Result<Uncertain<f64>, UncertainError> {
+    ozone_extinction_magnitude_core([optical_depth.value(), airmass.value()], [optical_depth.std_dev(), airmass.std_dev()], None, true).map(|p| p.output)
+}
+
+/// The ozone extinction in magnitudes of an optical depth at an airmass with its standard deviation, for `f32`.
+///
+/// # Usage
+///
+/// The derivatives are calculated in `f64`; the value is the plain `f32` result and the standard
+/// deviation is rounded once at the end.
+/// One `Measured` for each input, in the order of the plain function.
+/// The value has the bits of the plain [`ozone_extinction_magnitude`]; the standard deviation comes from the exact
+/// partial derivatives. An input within 2 standard deviations of its limit gives a `near_limit`
+/// warning.
+///
+/// # Errors
+///
+/// The error of the plain call, a negative, infinite or NaN standard deviation, or an output that
+/// is unavailable because an input has no single finite slope.
+///
+/// # Examples
+///
+/// ```
+/// use ricemath_astro_obs::uncertain::Measured;
+/// use ricemath_astro_obs::ozone::ozone_extinction_magnitude_u_f32;
+/// let y = ozone_extinction_magnitude_u_f32(Measured::new(0.02, 0.001).unwrap(), Measured::new(1.5, 0.001).unwrap()).unwrap();
+/// assert!(y.std_dev > 0.0);
+/// ```
+///
+/// # How it fits
+///
+/// This form of [`ozone_extinction_magnitude`] carries a standard deviation with each number.
+///
+/// # See also
+///
+/// [`ozone_extinction_magnitude`], the plain call; [`Measured`] and [`Uncertain`].
+pub fn ozone_extinction_magnitude_u_f32(
+    optical_depth: Measured<f32>,
+    airmass: Measured<f32>,
+) -> Result<Uncertain<f32>, UncertainError> {
+    let x = ozone_extinction_magnitude(optical_depth.value(), airmass.value())?;
+    let p = ozone_extinction_magnitude_core([f64::from(optical_depth.value()), f64::from(airmass.value())], [f64::from(optical_depth.std_dev()), f64::from(airmass.std_dev())], None, true)?;
+    narrow(x, p.output)
+}
