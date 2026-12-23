@@ -1,6 +1,6 @@
 //! Writes `tests/data/plain_api.txt`. Ignored by default; the check `plain_api_unchanged.rs` never
 //! writes. Command:
-//! `PLAIN_API_PIN_OUT=tests/data/plain_api.txt cargo test --test plain_api_pin_writer -- --ignored`
+//! `cargo test --test plain_api_pin_writer -- --ignored`
 //! The sample points below are inputs (normal points of each function), not results; the results
 //! are the bits that the current code returns.
 
@@ -9,7 +9,7 @@ mod plain_api_support;
 use plain_api_support::{c_signatures, call, rust_signatures};
 
 const HEADER: &str = "# Pinned plain API of ricemath-astro-obs: signatures and result bits.\n\
-# Written by: PLAIN_API_PIN_OUT=tests/data/plain_api.txt cargo test --test plain_api_pin_writer -- --ignored\n\
+# Written by: cargo test --test plain_api_pin_writer -- --ignored\n\
 # Read by tests/plain_api_unchanged.rs, which never writes it.\n\
 # rust <signature>; c <declaration>; val <type> <function> <argument bits...> = <result bits or err>\n";
 
@@ -133,6 +133,6 @@ fn write_plain_api_pins() {
             out.push_str(&format!("val f32 {name} {} = {v32}\n", args32.join(" ")));
         }
     }
-    let path = std::env::var("PLAIN_API_PIN_OUT").expect("set PLAIN_API_PIN_OUT");
+    let path = "tests/data/plain_api.txt";
     std::fs::write(plain_api_support::root().join(path), out).unwrap();
 }
