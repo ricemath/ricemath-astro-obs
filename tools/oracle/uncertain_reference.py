@@ -154,7 +154,7 @@ def focal_plane_angle(o: mp.mpf, f: mp.mpf) -> mp.mpf:
 
 
 def focal_plane_offset(a: mp.mpf, f: mp.mpf) -> mp.mpf:
-    """f tan a."""
+    """Return f tan a."""
     return f * mp.tan(a)
 
 
@@ -179,7 +179,7 @@ def refraction_from_true(z: mp.mpf, n: mp.mpf) -> mp.mpf:
 
 
 def differential_refraction(z: mp.mpf, n1: mp.mpf, n2: mp.mpf) -> mp.mpf:
-    """The difference of the two refraction angles asin(s / n1) - asin(s / n2)."""
+    """Return the difference of the two refraction angles asin(s / n1) - asin(s / n2)."""
     s = mp.sin(z)
     return mp.asin(s / n1) - mp.asin(s / n2)
 
