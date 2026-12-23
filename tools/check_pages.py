@@ -203,7 +203,8 @@ def main() -> int:
     faults = [] if names else ["no public function found in src/lib.rs"]
     for p in dict.fromkeys(files):
         if p.exists():
-            faults += check_page(str(p.relative_to(root)), p.read_text(), ref_text, names, src_names)
+            label = str(p.relative_to(root))
+            faults += check_page(label, p.read_text(), ref_text, names, src_names)
     for f in faults:
         print("check_pages: " + f)
     print(f"check_pages: {len(names)} functions, {len(faults)} faults")
