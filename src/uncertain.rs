@@ -372,6 +372,49 @@ pub(crate) fn propagate<const N: usize>(
 }
 
 /// Rounds an `f64` standard deviation once to `f32`; the value is the plain `f32` result.
+/// The shared end of a `_u` or `_propagate` call of the functions with a seam or a point without a
+/// single slope. With `tolerant` (the `_u` forms) a derivative that is not finite is not used when
+/// its input is exact; with a standard deviation above 0 it makes the output unavailable, with a
+/// reason that names the input. `extra` names an input for a `near_limit` warning that the limits
+/// of the inputs do not show.
+#[expect(
+    clippy::too_many_arguments,
+    reason = "one shared end for all the uncertain forms; each argument is a distinct part of the call"
+)]
+pub(crate) fn propagate_with<const N: usize>(
+    limits: &[Limit; N],
+    reasons: &[&'static str; N],
+    x: f64,
+    gradient: [f64; N],
+    value: [f64; N],
+    std_dev: [f64; N],
+    correlation: Option<&[[f64; N]; N]>,
+    tolerant: bool,
+    extra: Option<&'static str>,
+) -> Result<Propagated<f64, N>, UncertainError> {
+    let mut g = gradient;
+    if tolerant && std_dev.iter().all(|s| s.is_finite() && *s >= 0.0) {
+        for ((gi, s), reason) in g.iter_mut().zip(std_dev.iter()).zip(reasons.iter()) {
+            if !gi.is_finite() {
+                if *s > 0.0 {
+                    return Err(UncertainError::Unavailable(Unavailable { reason }));
+                }
+                *gi = 0.0;
+            }
+        }
+    }
+    let mut p = propagate(limits, x, g, value, std_dev, correlation)?;
+    if p.output.warning.is_none() {
+        if let Some(input) = extra {
+            p.output.warning = Some(Warning {
+                kind: WarningKind::NearLimit,
+                input,
+            });
+        }
+    }
+    Ok(p)
+}
+
 #[expect(
     clippy::cast_possible_truncation,
     reason = "the one rounding of an f64 result to f32 is the intent"

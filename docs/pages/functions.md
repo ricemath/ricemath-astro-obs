@@ -1467,3 +1467,183 @@ This part is for readers who want a result with a standard deviation. The plain 
 ### transmission_u_f32
 
 **In plain words:** The `f32` form of [transmission_u](#transmission_u). It calculates in `f64` and rounds once at the end.
+
+### flux_nu_from_lambda_propagate
+
+**In plain words:** Takes arrays of values and standard deviations and an optional correlation matrix for [flux_nu_from_lambda](#flux_nu_from_lambda). It gives the result, its standard deviation and the full gradient.
+
+### flux_nu_from_lambda_u
+
+**In plain words:** Gives the result of [flux_nu_from_lambda](#flux_nu_from_lambda) and its standard deviation, from inputs that each carry a standard deviation. It gives a warning when an input is within 2 standard deviations of its limit, and an error when an input is out of range.
+
+### flux_nu_from_lambda_u_f32
+
+**In plain words:** The `f32` form of [flux_nu_from_lambda_u](#flux_nu_from_lambda_u). It calculates in `f64` and rounds once at the end.
+
+### flux_lambda_from_nu_propagate
+
+**In plain words:** Takes arrays of values and standard deviations and an optional correlation matrix for [flux_lambda_from_nu](#flux_lambda_from_nu). It gives the result, its standard deviation and the full gradient.
+
+### flux_lambda_from_nu_u
+
+**In plain words:** Gives the result of [flux_lambda_from_nu](#flux_lambda_from_nu) and its standard deviation, from inputs that each carry a standard deviation. It gives a warning when an input is within 2 standard deviations of its limit, and an error when an input is out of range.
+
+### flux_lambda_from_nu_u_f32
+
+**In plain words:** The `f32` form of [flux_lambda_from_nu_u](#flux_lambda_from_nu_u). It calculates in `f64` and rounds once at the end.
+
+### zenith_distance_propagate
+
+**In plain words:** Takes arrays of values and standard deviations and an optional correlation matrix for [zenith_distance](#zenith_distance). It gives the result, its standard deviation and the full gradient.
+
+### zenith_distance_u
+
+**In plain words:** Gives the result of [zenith_distance](#zenith_distance) and its standard deviation, from inputs that each carry a standard deviation. It gives a warning when an input is within 2 standard deviations of its limit, and an error when an input is out of range.
+
+### zenith_distance_u_f32
+
+**In plain words:** The `f32` form of [zenith_distance_u](#zenith_distance_u). It calculates in `f64` and rounds once at the end.
+
+### parallactic_angle_propagate
+
+**In plain words:** Takes arrays of values and standard deviations and an optional correlation matrix for [parallactic_angle](#parallactic_angle). It gives the result, its standard deviation and the full gradient.
+
+### parallactic_angle_u
+
+**In plain words:** Gives the result of [parallactic_angle](#parallactic_angle) and its standard deviation, from inputs that each carry a standard deviation. It gives a warning when an input is within 2 standard deviations of its limit, and an error when an input is out of range.
+
+### parallactic_angle_u_f32
+
+**In plain words:** The `f32` form of [parallactic_angle_u](#parallactic_angle_u). It calculates in `f64` and rounds once at the end.
+
+### hour_angle_at_zenith_distance_propagate
+
+**In plain words:** Takes arrays of values and standard deviations and an optional correlation matrix for [hour_angle_at_zenith_distance](#hour_angle_at_zenith_distance). It gives the result, its standard deviation and the full gradient.
+
+### hour_angle_at_zenith_distance_u
+
+**In plain words:** Gives the result of [hour_angle_at_zenith_distance](#hour_angle_at_zenith_distance) and its standard deviation, from inputs that each carry a standard deviation. It gives a warning when an input is within 2 standard deviations of its limit, and an error when an input is out of range.
+
+### hour_angle_at_zenith_distance_u_f32
+
+**In plain words:** The `f32` form of [hour_angle_at_zenith_distance_u](#hour_angle_at_zenith_distance_u). It calculates in `f64` and rounds once at the end.
+
+### zenith_distance_rate_propagate
+
+**In plain words:** Takes arrays of values and standard deviations and an optional correlation matrix for [zenith_distance_rate](#zenith_distance_rate). It gives the result, its standard deviation and the full gradient.
+
+### zenith_distance_rate_u
+
+**In plain words:** Gives the result of [zenith_distance_rate](#zenith_distance_rate) and its standard deviation, from inputs that each carry a standard deviation. It gives a warning when an input is within 2 standard deviations of its limit, and an error when an input is out of range.
+
+### zenith_distance_rate_u_f32
+
+**In plain words:** The `f32` form of [zenith_distance_rate_u](#zenith_distance_rate_u). It calculates in `f64` and rounds once at the end.
+
+### parallactic_angle_rate_propagate
+
+**In plain words:** Takes arrays of values and standard deviations and an optional correlation matrix for [parallactic_angle_rate](#parallactic_angle_rate). It gives the result, its standard deviation and the full gradient.
+
+### parallactic_angle_rate_u
+
+**In plain words:** Gives the result of [parallactic_angle_rate](#parallactic_angle_rate) and its standard deviation, from inputs that each carry a standard deviation. It gives a warning when an input is within 2 standard deviations of its limit, and an error when an input is out of range.
+
+### parallactic_angle_rate_u_f32
+
+**In plain words:** The `f32` form of [parallactic_angle_rate_u](#parallactic_angle_rate_u). It calculates in `f64` and rounds once at the end.
+
+### magnitude_from_flux_ratio_propagate
+
+**In plain words:** Takes arrays of values and standard deviations and an optional correlation matrix for [magnitude_from_flux_ratio](#magnitude_from_flux_ratio). It gives the result, its standard deviation and the full gradient.
+
+### magnitude_from_flux_ratio_u
+
+**In plain words:** Gives the result of [magnitude_from_flux_ratio](#magnitude_from_flux_ratio) and its standard deviation, from inputs that each carry a standard deviation. It gives a warning when an input is within 2 standard deviations of its limit, and an error when an input is out of range.
+
+### magnitude_from_flux_ratio_u_f32
+
+**In plain words:** The `f32` form of [magnitude_from_flux_ratio_u](#magnitude_from_flux_ratio_u). It calculates in `f64` and rounds once at the end.
+
+### flux_ratio_from_magnitude_propagate
+
+**In plain words:** Takes arrays of values and standard deviations and an optional correlation matrix for [flux_ratio_from_magnitude](#flux_ratio_from_magnitude). It gives the result, its standard deviation and the full gradient.
+
+### flux_ratio_from_magnitude_u
+
+**In plain words:** Gives the result of [flux_ratio_from_magnitude](#flux_ratio_from_magnitude) and its standard deviation, from inputs that each carry a standard deviation. It gives a warning when an input is within 2 standard deviations of its limit, and an error when an input is out of range.
+
+### flux_ratio_from_magnitude_u_f32
+
+**In plain words:** The `f32` form of [flux_ratio_from_magnitude_u](#flux_ratio_from_magnitude_u). It calculates in `f64` and rounds once at the end.
+
+### magnitude_sum_propagate
+
+**In plain words:** Takes arrays of values and standard deviations and an optional correlation matrix for [magnitude_sum](#magnitude_sum). It gives the result, its standard deviation and the full gradient.
+
+### magnitude_sum_u
+
+**In plain words:** Gives the result of [magnitude_sum](#magnitude_sum) and its standard deviation, from inputs that each carry a standard deviation. It gives a warning when an input is within 2 standard deviations of its limit, and an error when an input is out of range.
+
+### magnitude_sum_u_f32
+
+**In plain words:** The `f32` form of [magnitude_sum_u](#magnitude_sum_u). It calculates in `f64` and rounds once at the end.
+
+### distance_modulus_propagate
+
+**In plain words:** Takes arrays of values and standard deviations and an optional correlation matrix for [distance_modulus](#distance_modulus). It gives the result, its standard deviation and the full gradient.
+
+### distance_modulus_u
+
+**In plain words:** Gives the result of [distance_modulus](#distance_modulus) and its standard deviation, from inputs that each carry a standard deviation. It gives a warning when an input is within 2 standard deviations of its limit, and an error when an input is out of range.
+
+### distance_modulus_u_f32
+
+**In plain words:** The `f32` form of [distance_modulus_u](#distance_modulus_u). It calculates in `f64` and rounds once at the end.
+
+### distance_from_modulus_propagate
+
+**In plain words:** Takes arrays of values and standard deviations and an optional correlation matrix for [distance_from_modulus](#distance_from_modulus). It gives the result, its standard deviation and the full gradient.
+
+### distance_from_modulus_u
+
+**In plain words:** Gives the result of [distance_from_modulus](#distance_from_modulus) and its standard deviation, from inputs that each carry a standard deviation. It gives a warning when an input is within 2 standard deviations of its limit, and an error when an input is out of range.
+
+### distance_from_modulus_u_f32
+
+**In plain words:** The `f32` form of [distance_from_modulus_u](#distance_from_modulus_u). It calculates in `f64` and rounds once at the end.
+
+### absolute_magnitude_propagate
+
+**In plain words:** Takes arrays of values and standard deviations and an optional correlation matrix for [absolute_magnitude](#absolute_magnitude). It gives the result, its standard deviation and the full gradient.
+
+### absolute_magnitude_u
+
+**In plain words:** Gives the result of [absolute_magnitude](#absolute_magnitude) and its standard deviation, from inputs that each carry a standard deviation. It gives a warning when an input is within 2 standard deviations of its limit, and an error when an input is out of range.
+
+### absolute_magnitude_u_f32
+
+**In plain words:** The `f32` form of [absolute_magnitude_u](#absolute_magnitude_u). It calculates in `f64` and rounds once at the end.
+
+### magnitude_per_pixel_propagate
+
+**In plain words:** Takes arrays of values and standard deviations and an optional correlation matrix for [magnitude_per_pixel](#magnitude_per_pixel). It gives the result, its standard deviation and the full gradient.
+
+### magnitude_per_pixel_u
+
+**In plain words:** Gives the result of [magnitude_per_pixel](#magnitude_per_pixel) and its standard deviation, from inputs that each carry a standard deviation. It gives a warning when an input is within 2 standard deviations of its limit, and an error when an input is out of range.
+
+### magnitude_per_pixel_u_f32
+
+**In plain words:** The `f32` form of [magnitude_per_pixel_u](#magnitude_per_pixel_u). It calculates in `f64` and rounds once at the end.
+
+### count_rate_propagate
+
+**In plain words:** Takes arrays of values and standard deviations and an optional correlation matrix for [count_rate](#count_rate). It gives the result, its standard deviation and the full gradient.
+
+### count_rate_u
+
+**In plain words:** Gives the result of [count_rate](#count_rate) and its standard deviation, from inputs that each carry a standard deviation. It gives a warning when an input is within 2 standard deviations of its limit, and an error when an input is out of range.
+
+### count_rate_u_f32
+
+**In plain words:** The `f32` form of [count_rate_u](#count_rate_u). It calculates in `f64` and rounds once at the end.
