@@ -2,6 +2,7 @@
 
 ## Unreleased
 
+- C: optional `_propagate` exports of the uncertainty header (`ricemath_astro_obs_uncertain.h`): arrays of value and std_dev in plain input order, an optional row-major correlation matrix (NULL means independent), `out_value`, `out_std_dev`, `out_note` and an optional row-major `out_grad` with every partial derivative, also of exact inputs. Nothing is written when the call fails. A near-limit input or seam gives the `near_limit` note; the status stays 0. No change to the plain functions or their results.
 - C#: NuGet package `RiceMath.AstroObs` with the C library for linux-x64, linux-arm64, osx-x64, osx-arm64 and win-x64 (none for win-arm64), and the workflow `.github/workflows/nuget.yml`. No change to the functions or their results.
 - Fortran and COBOL: the five ozone functions, with tests on `tests/data/ozone.tsv`. No change to other results.
 - Tests and docs only, no change to the functions or their results: `tests/plain_api_unchanged.rs` pins the plain signatures, the C header and the result bits; `docs/uncertainty-scope.md` lists the scope and the seams for numbers with an uncertainty; `benches/plain_calls.rs` and `docs/benchmarks.md` give the time per call.

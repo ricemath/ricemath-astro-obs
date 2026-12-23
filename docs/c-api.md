@@ -2470,6 +2470,10 @@ Each function name has a `double` form `rm_astroobs_<name>` and a `float` form `
 
 - **Method:** It adds the fluxes, 10 to the power of minus 0.4 times each magnitude, and returns minus 2.5 times the base-10 logarithm of the sum.
 
+## Propagation exports
+
+The optional header `ricemath_astro_obs_uncertain.h` has a `_propagate` export for each function in scope of `docs/uncertainty-scope.md`. Pass `value` and `std_dev` arrays in the plain input order (grouped inputs flattened in order), `corr` as a row-major n by n matrix or NULL for independent inputs, and the outputs `out_value`, `out_std_dev`, `out_note` and, if you want the gradient, `out_grad` (row-major, NULL to skip). The variance is the sum of g[i] g[j] u[i] u[j] r[i][j]. The gradient keeps the partial derivative of an exact input. A negative, infinite or NaN `std_dev` gives an invalid-input error that names `std_dev`; on any error no output memory changes. An input whose value plus or minus two standard deviations leaves its range gives status 0 and the `near_limit` note; an interval that only touches the boundary gives no note.
+
 ## Errors
 
 Each function returns a status code. A call that works returns 0. The kinds below are in the low byte of the code.
