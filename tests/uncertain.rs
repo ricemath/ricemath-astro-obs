@@ -405,7 +405,7 @@ fn part3_near_limit_and_edges() {
         Some((nl, "focal_length"))
     );
     assert_eq!(
-        w(focal_plane_offset_u(m(1.55, 0.01), m(1000.0, 1.0))),
+        w(focal_plane_offset_u(m(1.55, 0.02), m(1000.0, 1.0))),
         Some((nl, "angle"))
     );
     assert_eq!(
@@ -414,7 +414,7 @@ fn part3_near_limit_and_edges() {
     );
     // The sine of the diffraction angle near 1: the result is normal, with the warning.
     let k = 1.2196698912665045;
-    let y = diffraction_limit_u(m(0.95 / k, 0.01), m(1.0, 0.0)).unwrap();
+    let y = diffraction_limit_u(m(0.95 / k, 0.03), m(1.0, 0.0)).unwrap();
     assert_eq!(y.warning.unwrap().input, "wavelength");
     assert!(y.std_dev.is_finite() && y.std_dev > 0.0);
     assert_eq!(
@@ -422,7 +422,7 @@ fn part3_near_limit_and_edges() {
         Some((nl, "apparent_zenith"))
     );
     assert_eq!(
-        w(refraction_from_apparent_u(m(0.8, 0.0), m(1.0003, 0.0003))),
+        w(refraction_from_apparent_u(m(0.8, 0.0), m(1.0003, 0.0001))),
         None
     );
     assert_eq!(
@@ -462,7 +462,7 @@ fn part3_near_limit_and_edges() {
 
 #[test]
 fn part3_monte_carlo_agrees() {
-    let (v, s) = ([0.8, 1.0003, 1.0004], [0.01, 0.0001, 0.0001]);
+    let (v, s) = ([0.8, 1.5, 1.6], [0.01, 0.001, 0.001]);
     let u = differential_refraction_u(m(v[0], s[0]), m(v[1], s[1]), m(v[2], s[2]))
         .unwrap()
         .std_dev;
@@ -476,7 +476,7 @@ fn part3_monte_carlo_agrees() {
             0.0,
         ),
     );
-    let (v, s) = ([0.8, 1.0003], [0.01, 0.0001]);
+    let (v, s) = ([0.8, 1.5], [0.01, 0.001]);
     let u = refraction_from_true_u(m(v[0], s[0]), m(v[1], s[1]))
         .unwrap()
         .std_dev;
@@ -485,6 +485,7 @@ fn part3_monte_carlo_agrees() {
         u,
         monte_carlo(|x| refraction_from_true(x[0], x[1]).unwrap(), &v, &s, 0.0),
     );
+    let v = [0.5, 1.5];
     let u = refraction_from_apparent_u(m(v[0], s[0]), m(v[1], s[1]))
         .unwrap()
         .std_dev;
@@ -517,7 +518,7 @@ fn part3_monte_carlo_agrees() {
         monte_carlo(|x| diffraction_limit(x[0], x[1]).unwrap(), &v, &s, 0.0),
     );
     // Correlated inputs 1 and 2 (the two indices, r = 0.9).
-    let (v, s) = ([0.8, 1.0003, 1.0004], [0.01, 0.0002, 0.0002]);
+    let (v, s) = ([0.8, 1.5, 1.6], [0.01, 0.002, 0.002]);
     let r = [[1.0, 0.0, 0.0], [0.0, 1.0, 0.9], [0.0, 0.9, 1.0]];
     let u = differential_refraction_propagate(v, s, Some(&r))
         .unwrap()

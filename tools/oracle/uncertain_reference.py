@@ -197,7 +197,7 @@ POINTS = {
     focal_plane_angle: [[10.0, 1000.0], [-4.0, 2.0]],
     focal_plane_offset: [[0.01, 1000.0], [-1.2, 3.0]],
     diffraction_limit: [[5.5e-7, 0.1], [1e-6, 0.2]],
-    refraction_from_apparent: [[0.8, 1.0003], [1.2, 1.5], [0.3, 2.5]],
+    refraction_from_apparent: [[0.8, 1.0003], [0.5, 1.5], [0.3, 2.5]],
     refraction_from_true: [[0.8, 1.0003], [1.2, 1.5], [0.3, 2.5]],
     differential_refraction: [[0.8, 1.0003, 1.0004], [1.2, 1.5, 2.5]],
 }
