@@ -2,6 +2,7 @@
 
 ## Unreleased
 
+- Tests and docs only, no change to the functions or their results: `tests/plain_api_unchanged.rs` pins the plain signatures, the C header and the result bits; `docs/uncertainty-scope.md` lists the scope and the seams for numbers with an uncertainty; `benches/plain_calls.rs` and `docs/benchmarks.md` give the time per call.
 - Rust: new module `ozone` with the ozone optical depth from a cross section you give (or a table), the column in Dobson units and the extinction in magnitudes. C, Java, Python, MATLAB/Octave, Excel, XLL and WebAssembly/JavaScript bindings are available in both precisions; other language bindings follow later.
 
 ## Rust crate `ricemath-astro-obs` 0.1.2 and Python package `pyrmathastroobs` 0.1.2 (2026-12-14)

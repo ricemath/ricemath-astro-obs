@@ -1,0 +1,532 @@
+# Pinned plain API of ricemath-astro-obs: signatures and result bits.
+# Written by: cargo test --test plain_api_pin_writer -- --ignored
+# Read by tests/plain_api_unchanged.rs, which never writes it.
+# rust <signature>; c <declaration>; val <type> <function> <argument bits...> = <result bits or err>
+rust pub fn ab_magnitude<T: Float>(flux_density: T) -> Result<T, Error>
+rust pub fn absolute_magnitude<T: Float>(magnitude: T, distance_pc: T) -> Result<T, Error>
+rust pub fn airmass_exponential<T: Float>(zenith: T, radius_ratio: T) -> Result<T, Error>
+rust pub fn airmass_plane_parallel<T: Float>(zenith: T) -> Result<T, Error>
+rust pub fn airmass_spherical<T: Float>(zenith: T, radius_ratio: T) -> Result<T, Error>
+rust pub fn angstrom_exponent<T: Float>(tau_1: T, wavelength_1: T, tau_2: T, wavelength_2: T) -> Result<T, Error>
+rust pub fn angular_size<T: Float>(size: T, focal_length: T) -> Result<T, Error>
+rust pub fn apparent_magnitude<T: Float>(absolute: T, distance_pc: T) -> Result<T, Error>
+rust pub fn count_rate<T: Float>(magnitude: T, zero_point: T) -> Result<T, Error>
+rust pub fn dawes_limit<T: Float>(aperture: T) -> Result<T, Error>
+rust pub fn differential_refraction<T: Float>(true_zenith: T, index_1: T, index_2: T) -> Result<T, Error>
+rust pub fn diffraction_limit<T: Float>(wavelength: T, aperture: T) -> Result<T, Error>
+rust pub fn distance_from_modulus<T: Float>(modulus: T) -> Result<T, Error>
+rust pub fn distance_modulus<T: Float>(distance_pc: T) -> Result<T, Error>
+rust pub fn exposure_time<T: Float>(snr: T, source_rate: T, sky_rate: T, dark_rate: T, read_noise: T, pixels: T) -> Result<T, Error>
+rust pub fn exposure_time_ccd<T: Float>(snr: T, source_rate: T, sky_rate: T, dark_rate: T, read_noise: T, digitization_noise: T, pixels: T, sky_pixels: T) -> Result<T, Error>
+rust pub fn extinction_from_optical_depth<T: Float>(optical_depth: T) -> Result<T, Error>
+rust pub fn extra_atmospheric_magnitude<T: Float>(magnitude: T, coefficient: T, airmass: T) -> Result<T, Error>
+rust pub fn flux_density_from_ab<T: Float>(magnitude: T) -> Result<T, Error>
+rust pub fn flux_density_from_st<T: Float>(magnitude: T) -> Result<T, Error>
+rust pub fn flux_lambda_from_nu<T: Float>(flux_density: T, wavelength: T) -> Result<T, Error>
+rust pub fn flux_nu_from_lambda<T: Float>(flux_density: T, wavelength: T) -> Result<T, Error>
+rust pub fn flux_ratio_from_magnitude<T: Float>(magnitude_difference: T) -> Result<T, Error>
+rust pub fn focal_plane_angle<T: Float>(offset: T, focal_length: T) -> Result<T, Error>
+rust pub fn focal_plane_offset<T: Float>(angle: T, focal_length: T) -> Result<T, Error>
+rust pub fn hour_angle_at_zenith_distance<T: Float>(zenith: T, declination: T, latitude: T) -> Result<T, Error>
+rust pub fn langley_fit<T: Float>(airmass: &[T], magnitude: &[T]) -> Result<LineFit<T>, Error>
+rust pub fn limiting_source_rate<T: Float>(snr: T, exposure: T, sky_rate: T, dark_rate: T, read_noise: T, pixels: T) -> Result<T, Error>
+rust pub fn limiting_source_rate_ccd<T: Float>(snr: T, exposure: T, sky_rate: T, dark_rate: T, read_noise: T, digitization_noise: T, pixels: T, sky_pixels: T) -> Result<T, Error>
+rust pub fn magnitude_error_from_snr<T: Float>(snr: T) -> Result<T, Error>
+rust pub fn magnitude_from_flux_ratio<T: Float>(ratio: T) -> Result<T, Error>
+rust pub fn magnitude_per_pixel<T: Float>(surface_brightness: T, pixel_area: T) -> Result<T, Error>
+rust pub fn magnitude_sum<T: Float>(magnitude_1: T, magnitude_2: T) -> Result<T, Error>
+rust pub fn magnitude_total<T: Float>(magnitudes: &[T]) -> Result<T, Error>
+rust pub fn observed_magnitude<T: Float>(magnitude: T, coefficient: T, airmass: T) -> Result<T, Error>
+rust pub fn optical_depth_from_extinction<T: Float>(coefficient: T) -> Result<T, Error>
+rust pub fn optical_depth_power_law<T: Float>(tau_ref: T, wavelength: T, wavelength_ref: T, exponent: T) -> Result<T, Error>
+rust pub fn ozone_column_from_dobson<T: Float>(dobson: T) -> Result<T, Error>
+rust pub fn ozone_cross_section_interpolated<T: Float>(wavelengths: &[T], cross_sections: &[T], wavelength: T) -> Result<T, Error>
+rust pub fn ozone_extinction_magnitude<T: Float>(optical_depth: T, airmass: T) -> Result<T, Error>
+rust pub fn ozone_optical_depth<T: Float>(cross_section: T, dobson: T) -> Result<T, Error>
+rust pub fn ozone_optical_depth_from_table<T: Float>(wavelengths: &[T], cross_sections: &[T], wavelength: T, dobson: T) -> Result<T, Error>
+rust pub fn parallactic_angle<T: Float>(hour_angle: T, declination: T, latitude: T) -> Result<T, Error>
+rust pub fn parallactic_angle_rate<T: Float>(hour_angle: T, declination: T, latitude: T) -> Result<T, Error>
+rust pub fn plate_scale<T: Float>(focal_length: T) -> Result<T, Error>
+rust pub fn rayleigh_optical_depth<T: Float>(tau_ref: T, wavelength: T, wavelength_ref: T, pressure: T, pressure_ref: T) -> Result<T, Error>
+rust pub fn refraction_from_apparent<T: Float>(apparent_zenith: T, index: T) -> Result<T, Error>
+rust pub fn refraction_from_true<T: Float>(true_zenith: T, index: T) -> Result<T, Error>
+rust pub fn refraction_shell_from_apparent<T: Float>(apparent_zenith: T, index: T, radius_ratio: T) -> Result<T, Error>
+rust pub fn refraction_shell_from_true<T: Float>(true_zenith: T, index: T, radius_ratio: T) -> Result<T, Error>
+rust pub fn refraction_tan_series<T: Float>(apparent_zenith: T, a: T, b: T) -> Result<T, Error>
+rust pub fn seeing_fwhm_fried<T: Float>(wavelength: T, r0: T) -> Result<T, Error>
+rust pub fn seeing_fwhm_power<T: Float>(fwhm_ref: T, wavelength: T, reference_wavelength: T) -> Result<T, Error>
+rust pub fn signal_to_noise<T: Float>(source_rate: T, sky_rate: T, dark_rate: T, read_noise: T, pixels: T, exposure: T) -> Result<T, Error>
+rust pub fn signal_to_noise_ccd<T: Float>(source_rate: T, sky_rate: T, dark_rate: T, read_noise: T, digitization_noise: T, pixels: T, sky_pixels: T, exposure: T) -> Result<T, Error>
+rust pub fn size_from_angle<T: Float>(angle: T, focal_length: T) -> Result<T, Error>
+rust pub fn st_magnitude<T: Float>(flux_density: T) -> Result<T, Error>
+rust pub fn surface_brightness<T: Float>(magnitude: T, pixel_area: T) -> Result<T, Error>
+rust pub fn transmission<T: Float>(optical_depth: T, airmass: T) -> Result<T, Error>
+rust pub fn zenith_distance<T: Float>(hour_angle: T, declination: T, latitude: T) -> Result<T, Error>
+rust pub fn zenith_distance_rate<T: Float>(hour_angle: T, declination: T, latitude: T) -> Result<T, Error>
+c int32_t rm_astroobs_ab_magnitude(double flux_density, double *out, rm_astroobs_error_detail *detail);
+c int32_t rm_astroobs_ab_magnitude_f32(float flux_density, float *out, rm_astroobs_error_detail *detail);
+c int32_t rm_astroobs_absolute_magnitude(double magnitude, double distance_pc, double *out, rm_astroobs_error_detail *detail);
+c int32_t rm_astroobs_absolute_magnitude_f32(float magnitude, float distance_pc, float *out, rm_astroobs_error_detail *detail);
+c int32_t rm_astroobs_airmass_exponential(double zenith, double radius_ratio, double *out, rm_astroobs_error_detail *detail);
+c int32_t rm_astroobs_airmass_exponential_f32(float zenith, float radius_ratio, float *out, rm_astroobs_error_detail *detail);
+c int32_t rm_astroobs_airmass_plane_parallel(double zenith, double *out, rm_astroobs_error_detail *detail);
+c int32_t rm_astroobs_airmass_plane_parallel_f32(float zenith, float *out, rm_astroobs_error_detail *detail);
+c int32_t rm_astroobs_airmass_spherical(double zenith, double radius_ratio, double *out, rm_astroobs_error_detail *detail);
+c int32_t rm_astroobs_airmass_spherical_f32(float zenith, float radius_ratio, float *out, rm_astroobs_error_detail *detail);
+c int32_t rm_astroobs_angstrom_exponent(double tau_1, double wavelength_1, double tau_2, double wavelength_2, double *out, rm_astroobs_error_detail *detail);
+c int32_t rm_astroobs_angstrom_exponent_f32(float tau_1, float wavelength_1, float tau_2, float wavelength_2, float *out, rm_astroobs_error_detail *detail);
+c int32_t rm_astroobs_angular_size(double size, double focal_length, double *out, rm_astroobs_error_detail *detail);
+c int32_t rm_astroobs_angular_size_f32(float size, float focal_length, float *out, rm_astroobs_error_detail *detail);
+c int32_t rm_astroobs_apparent_magnitude(double absolute, double distance_pc, double *out, rm_astroobs_error_detail *detail);
+c int32_t rm_astroobs_apparent_magnitude_f32(float absolute, float distance_pc, float *out, rm_astroobs_error_detail *detail);
+c int32_t rm_astroobs_count_rate(double magnitude, double zero_point, double *out, rm_astroobs_error_detail *detail);
+c int32_t rm_astroobs_count_rate_f32(float magnitude, float zero_point, float *out, rm_astroobs_error_detail *detail);
+c int32_t rm_astroobs_dawes_limit(double aperture, double *out, rm_astroobs_error_detail *detail);
+c int32_t rm_astroobs_dawes_limit_f32(float aperture, float *out, rm_astroobs_error_detail *detail);
+c int32_t rm_astroobs_differential_refraction(double true_zenith, double index_1, double index_2, double *out, rm_astroobs_error_detail *detail);
+c int32_t rm_astroobs_differential_refraction_f32(float true_zenith, float index_1, float index_2, float *out, rm_astroobs_error_detail *detail);
+c int32_t rm_astroobs_diffraction_limit(double wavelength, double aperture, double *out, rm_astroobs_error_detail *detail);
+c int32_t rm_astroobs_diffraction_limit_f32(float wavelength, float aperture, float *out, rm_astroobs_error_detail *detail);
+c int32_t rm_astroobs_distance_from_modulus(double modulus, double *out, rm_astroobs_error_detail *detail);
+c int32_t rm_astroobs_distance_from_modulus_f32(float modulus, float *out, rm_astroobs_error_detail *detail);
+c int32_t rm_astroobs_distance_modulus(double distance_pc, double *out, rm_astroobs_error_detail *detail);
+c int32_t rm_astroobs_distance_modulus_f32(float distance_pc, float *out, rm_astroobs_error_detail *detail);
+c int32_t rm_astroobs_error_kind(int32_t code);
+c const char * rm_astroobs_error_kind_name(int32_t code);
+c int32_t rm_astroobs_exposure_time(double snr, double source_rate, double sky_rate, double dark_rate, double read_noise, double pixels, double *out, rm_astroobs_error_detail *detail);
+c int32_t rm_astroobs_exposure_time_ccd(double snr, double source_rate, double sky_rate, double dark_rate, double read_noise, double digitization_noise, double pixels, double sky_pixels, double *out, rm_astroobs_error_detail *detail);
+c int32_t rm_astroobs_exposure_time_ccd_f32(float snr, float source_rate, float sky_rate, float dark_rate, float read_noise, float digitization_noise, float pixels, float sky_pixels, float *out, rm_astroobs_error_detail *detail);
+c int32_t rm_astroobs_exposure_time_f32(float snr, float source_rate, float sky_rate, float dark_rate, float read_noise, float pixels, float *out, rm_astroobs_error_detail *detail);
+c int32_t rm_astroobs_extinction_from_optical_depth(double optical_depth, double *out, rm_astroobs_error_detail *detail);
+c int32_t rm_astroobs_extinction_from_optical_depth_f32(float optical_depth, float *out, rm_astroobs_error_detail *detail);
+c int32_t rm_astroobs_extra_atmospheric_magnitude(double magnitude, double coefficient, double airmass, double *out, rm_astroobs_error_detail *detail);
+c int32_t rm_astroobs_extra_atmospheric_magnitude_f32(float magnitude, float coefficient, float airmass, float *out, rm_astroobs_error_detail *detail);
+c int32_t rm_astroobs_flux_density_from_ab(double magnitude, double *out, rm_astroobs_error_detail *detail);
+c int32_t rm_astroobs_flux_density_from_ab_f32(float magnitude, float *out, rm_astroobs_error_detail *detail);
+c int32_t rm_astroobs_flux_density_from_st(double magnitude, double *out, rm_astroobs_error_detail *detail);
+c int32_t rm_astroobs_flux_density_from_st_f32(float magnitude, float *out, rm_astroobs_error_detail *detail);
+c int32_t rm_astroobs_flux_lambda_from_nu(double flux_density, double wavelength, double *out, rm_astroobs_error_detail *detail);
+c int32_t rm_astroobs_flux_lambda_from_nu_f32(float flux_density, float wavelength, float *out, rm_astroobs_error_detail *detail);
+c int32_t rm_astroobs_flux_nu_from_lambda(double flux_density, double wavelength, double *out, rm_astroobs_error_detail *detail);
+c int32_t rm_astroobs_flux_nu_from_lambda_f32(float flux_density, float wavelength, float *out, rm_astroobs_error_detail *detail);
+c int32_t rm_astroobs_flux_ratio_from_magnitude(double magnitude_difference, double *out, rm_astroobs_error_detail *detail);
+c int32_t rm_astroobs_flux_ratio_from_magnitude_f32(float magnitude_difference, float *out, rm_astroobs_error_detail *detail);
+c int32_t rm_astroobs_focal_plane_angle(double offset, double focal_length, double *out, rm_astroobs_error_detail *detail);
+c int32_t rm_astroobs_focal_plane_angle_f32(float offset, float focal_length, float *out, rm_astroobs_error_detail *detail);
+c int32_t rm_astroobs_focal_plane_offset(double angle, double focal_length, double *out, rm_astroobs_error_detail *detail);
+c int32_t rm_astroobs_focal_plane_offset_f32(float angle, float focal_length, float *out, rm_astroobs_error_detail *detail);
+c int32_t rm_astroobs_hour_angle_at_zenith_distance(double zenith, double declination, double latitude, double *out, rm_astroobs_error_detail *detail);
+c int32_t rm_astroobs_hour_angle_at_zenith_distance_f32(float zenith, float declination, float latitude, float *out, rm_astroobs_error_detail *detail);
+c int32_t rm_astroobs_langley_fit(const double *airmass, size_t airmass_len, const double *magnitude, size_t magnitude_len, rm_astroobs_line_fit *out, rm_astroobs_error_detail *detail);
+c int32_t rm_astroobs_langley_fit_f32(const float *airmass, size_t airmass_len, const float *magnitude, size_t magnitude_len, rm_astroobs_line_fit_f32 *out, rm_astroobs_error_detail *detail);
+c int32_t rm_astroobs_limiting_source_rate(double snr, double exposure, double sky_rate, double dark_rate, double read_noise, double pixels, double *out, rm_astroobs_error_detail *detail);
+c int32_t rm_astroobs_limiting_source_rate_ccd(double snr, double exposure, double sky_rate, double dark_rate, double read_noise, double digitization_noise, double pixels, double sky_pixels, double *out, rm_astroobs_error_detail *detail);
+c int32_t rm_astroobs_limiting_source_rate_ccd_f32(float snr, float exposure, float sky_rate, float dark_rate, float read_noise, float digitization_noise, float pixels, float sky_pixels, float *out, rm_astroobs_error_detail *detail);
+c int32_t rm_astroobs_limiting_source_rate_f32(float snr, float exposure, float sky_rate, float dark_rate, float read_noise, float pixels, float *out, rm_astroobs_error_detail *detail);
+c int32_t rm_astroobs_magnitude_error_from_snr(double snr, double *out, rm_astroobs_error_detail *detail);
+c int32_t rm_astroobs_magnitude_error_from_snr_f32(float snr, float *out, rm_astroobs_error_detail *detail);
+c int32_t rm_astroobs_magnitude_from_flux_ratio(double ratio, double *out, rm_astroobs_error_detail *detail);
+c int32_t rm_astroobs_magnitude_from_flux_ratio_f32(float ratio, float *out, rm_astroobs_error_detail *detail);
+c int32_t rm_astroobs_magnitude_per_pixel(double surface_brightness, double pixel_area, double *out, rm_astroobs_error_detail *detail);
+c int32_t rm_astroobs_magnitude_per_pixel_f32(float surface_brightness, float pixel_area, float *out, rm_astroobs_error_detail *detail);
+c int32_t rm_astroobs_magnitude_sum(double magnitude_1, double magnitude_2, double *out, rm_astroobs_error_detail *detail);
+c int32_t rm_astroobs_magnitude_sum_f32(float magnitude_1, float magnitude_2, float *out, rm_astroobs_error_detail *detail);
+c int32_t rm_astroobs_magnitude_total(const double *magnitudes, size_t magnitudes_len, double *out, rm_astroobs_error_detail *detail);
+c int32_t rm_astroobs_magnitude_total_f32(const float *magnitudes, size_t magnitudes_len, float *out, rm_astroobs_error_detail *detail);
+c int32_t rm_astroobs_observed_magnitude(double magnitude, double coefficient, double airmass, double *out, rm_astroobs_error_detail *detail);
+c int32_t rm_astroobs_observed_magnitude_f32(float magnitude, float coefficient, float airmass, float *out, rm_astroobs_error_detail *detail);
+c int32_t rm_astroobs_optical_depth_from_extinction(double coefficient, double *out, rm_astroobs_error_detail *detail);
+c int32_t rm_astroobs_optical_depth_from_extinction_f32(float coefficient, float *out, rm_astroobs_error_detail *detail);
+c int32_t rm_astroobs_optical_depth_power_law(double tau_ref, double wavelength, double wavelength_ref, double exponent, double *out, rm_astroobs_error_detail *detail);
+c int32_t rm_astroobs_optical_depth_power_law_f32(float tau_ref, float wavelength, float wavelength_ref, float exponent, float *out, rm_astroobs_error_detail *detail);
+c int32_t rm_astroobs_ozone_column_from_dobson(double dobson, double *out, rm_astroobs_error_detail *detail);
+c int32_t rm_astroobs_ozone_column_from_dobson_f32(float dobson, float *out, rm_astroobs_error_detail *detail);
+c int32_t rm_astroobs_ozone_cross_section_interpolated(const double *wavelengths, size_t wavelengths_len, const double *cross_sections, size_t cross_sections_len, double wavelength, double *out, rm_astroobs_error_detail *detail);
+c int32_t rm_astroobs_ozone_cross_section_interpolated_f32(const float *wavelengths, size_t wavelengths_len, const float *cross_sections, size_t cross_sections_len, float wavelength, float *out, rm_astroobs_error_detail *detail);
+c int32_t rm_astroobs_ozone_extinction_magnitude(double optical_depth, double airmass, double *out, rm_astroobs_error_detail *detail);
+c int32_t rm_astroobs_ozone_extinction_magnitude_f32(float optical_depth, float airmass, float *out, rm_astroobs_error_detail *detail);
+c int32_t rm_astroobs_ozone_optical_depth(double cross_section, double dobson, double *out, rm_astroobs_error_detail *detail);
+c int32_t rm_astroobs_ozone_optical_depth_f32(float cross_section, float dobson, float *out, rm_astroobs_error_detail *detail);
+c int32_t rm_astroobs_ozone_optical_depth_from_table(const double *wavelengths, size_t wavelengths_len, const double *cross_sections, size_t cross_sections_len, double wavelength, double dobson, double *out, rm_astroobs_error_detail *detail);
+c int32_t rm_astroobs_ozone_optical_depth_from_table_f32(const float *wavelengths, size_t wavelengths_len, const float *cross_sections, size_t cross_sections_len, float wavelength, float dobson, float *out, rm_astroobs_error_detail *detail);
+c int32_t rm_astroobs_parallactic_angle(double hour_angle, double declination, double latitude, double *out, rm_astroobs_error_detail *detail);
+c int32_t rm_astroobs_parallactic_angle_f32(float hour_angle, float declination, float latitude, float *out, rm_astroobs_error_detail *detail);
+c int32_t rm_astroobs_parallactic_angle_rate(double hour_angle, double declination, double latitude, double *out, rm_astroobs_error_detail *detail);
+c int32_t rm_astroobs_parallactic_angle_rate_f32(float hour_angle, float declination, float latitude, float *out, rm_astroobs_error_detail *detail);
+c int32_t rm_astroobs_plate_scale(double focal_length, double *out, rm_astroobs_error_detail *detail);
+c int32_t rm_astroobs_plate_scale_f32(float focal_length, float *out, rm_astroobs_error_detail *detail);
+c int32_t rm_astroobs_rayleigh_optical_depth(double tau_ref, double wavelength, double wavelength_ref, double pressure, double pressure_ref, double *out, rm_astroobs_error_detail *detail);
+c int32_t rm_astroobs_rayleigh_optical_depth_f32(float tau_ref, float wavelength, float wavelength_ref, float pressure, float pressure_ref, float *out, rm_astroobs_error_detail *detail);
+c int32_t rm_astroobs_refraction_from_apparent(double apparent_zenith, double index, double *out, rm_astroobs_error_detail *detail);
+c int32_t rm_astroobs_refraction_from_apparent_f32(float apparent_zenith, float index, float *out, rm_astroobs_error_detail *detail);
+c int32_t rm_astroobs_refraction_from_true(double true_zenith, double index, double *out, rm_astroobs_error_detail *detail);
+c int32_t rm_astroobs_refraction_from_true_f32(float true_zenith, float index, float *out, rm_astroobs_error_detail *detail);
+c int32_t rm_astroobs_refraction_shell_from_apparent(double apparent_zenith, double index, double radius_ratio, double *out, rm_astroobs_error_detail *detail);
+c int32_t rm_astroobs_refraction_shell_from_apparent_f32(float apparent_zenith, float index, float radius_ratio, float *out, rm_astroobs_error_detail *detail);
+c int32_t rm_astroobs_refraction_shell_from_true(double true_zenith, double index, double radius_ratio, double *out, rm_astroobs_error_detail *detail);
+c int32_t rm_astroobs_refraction_shell_from_true_f32(float true_zenith, float index, float radius_ratio, float *out, rm_astroobs_error_detail *detail);
+c int32_t rm_astroobs_refraction_tan_series(double apparent_zenith, double a, double b, double *out, rm_astroobs_error_detail *detail);
+c int32_t rm_astroobs_refraction_tan_series_f32(float apparent_zenith, float a, float b, float *out, rm_astroobs_error_detail *detail);
+c int32_t rm_astroobs_seeing_fwhm_fried(double wavelength, double r0, double *out, rm_astroobs_error_detail *detail);
+c int32_t rm_astroobs_seeing_fwhm_fried_f32(float wavelength, float r0, float *out, rm_astroobs_error_detail *detail);
+c int32_t rm_astroobs_seeing_fwhm_power(double fwhm_ref, double wavelength, double reference_wavelength, double *out, rm_astroobs_error_detail *detail);
+c int32_t rm_astroobs_seeing_fwhm_power_f32(float fwhm_ref, float wavelength, float reference_wavelength, float *out, rm_astroobs_error_detail *detail);
+c int32_t rm_astroobs_signal_to_noise(double source_rate, double sky_rate, double dark_rate, double read_noise, double pixels, double exposure, double *out, rm_astroobs_error_detail *detail);
+c int32_t rm_astroobs_signal_to_noise_ccd(double source_rate, double sky_rate, double dark_rate, double read_noise, double digitization_noise, double pixels, double sky_pixels, double exposure, double *out, rm_astroobs_error_detail *detail);
+c int32_t rm_astroobs_signal_to_noise_ccd_f32(float source_rate, float sky_rate, float dark_rate, float read_noise, float digitization_noise, float pixels, float sky_pixels, float exposure, float *out, rm_astroobs_error_detail *detail);
+c int32_t rm_astroobs_signal_to_noise_f32(float source_rate, float sky_rate, float dark_rate, float read_noise, float pixels, float exposure, float *out, rm_astroobs_error_detail *detail);
+c int32_t rm_astroobs_size_from_angle(double angle, double focal_length, double *out, rm_astroobs_error_detail *detail);
+c int32_t rm_astroobs_size_from_angle_f32(float angle, float focal_length, float *out, rm_astroobs_error_detail *detail);
+c int32_t rm_astroobs_st_magnitude(double flux_density, double *out, rm_astroobs_error_detail *detail);
+c int32_t rm_astroobs_st_magnitude_f32(float flux_density, float *out, rm_astroobs_error_detail *detail);
+c int32_t rm_astroobs_surface_brightness(double magnitude, double pixel_area, double *out, rm_astroobs_error_detail *detail);
+c int32_t rm_astroobs_surface_brightness_f32(float magnitude, float pixel_area, float *out, rm_astroobs_error_detail *detail);
+c int32_t rm_astroobs_transmission(double optical_depth, double airmass, double *out, rm_astroobs_error_detail *detail);
+c int32_t rm_astroobs_transmission_f32(float optical_depth, float airmass, float *out, rm_astroobs_error_detail *detail);
+c const char * rm_astroobs_version(void);
+c int32_t rm_astroobs_zenith_distance(double hour_angle, double declination, double latitude, double *out, rm_astroobs_error_detail *detail);
+c int32_t rm_astroobs_zenith_distance_f32(float hour_angle, float declination, float latitude, float *out, rm_astroobs_error_detail *detail);
+c int32_t rm_astroobs_zenith_distance_rate(double hour_angle, double declination, double latitude, double *out, rm_astroobs_error_detail *detail);
+c int32_t rm_astroobs_zenith_distance_rate_f32(float hour_angle, float declination, float latitude, float *out, rm_astroobs_error_detail *detail);
+val f64 airmass_plane_parallel 3fd3333333333333 = 3ff0bf7e9b7a4468
+val f32 airmass_plane_parallel 3e99999a = 3f85fbf5
+val f64 airmass_plane_parallel 3fe999999999999a = 3ff6f716820bfe8b
+val f32 airmass_plane_parallel 3f4ccccd = 3fb7b8b4
+val f64 airmass_plane_parallel 3ff3333333333333 = 400613df7b530244
+val f32 airmass_plane_parallel 3f99999a = 40309efd
+val f64 airmass_spherical 3fd3333333333333 4089000000000000 = 3ff0bf3d0dfa5245
+val f32 airmass_spherical 3e99999a 44480000 = 3f85f9e8
+val f64 airmass_spherical 3fe999999999999a 4089000000000000 = 3ff6f333d439893a
+val f32 airmass_spherical 3f4ccccd 44480000 = 3fb7999f
+val f64 airmass_spherical 3ff3333333333333 4082c00000000000 = 4005f51a1d1b6b8c
+val f32 airmass_spherical 3f99999a 44160000 = 402fa8d3
+val f64 airmass_exponential 3fd3333333333333 4089000000000000 = 3ff0befbdbd65315
+val f32 airmass_exponential 3e99999a 44480000 = 3f85f7dd
+val f64 airmass_exponential 3fe999999999999a 4089000000000000 = 3ff6ef5b42c89711
+val f32 airmass_exponential 3f4ccccd 44480000 = 3fb77ad9
+val f64 airmass_exponential 3ff3333333333333 4082c00000000000 = 4005d7ca370bbb5c
+val f32 airmass_exponential 3f99999a 44160000 = 402ebe54
+val f64 observed_magnitude 4029000000000000 3fc999999999999a 3ff4cccccccccccd = 4029851eb851eb85
+val f32 observed_magnitude 41480000 3e4ccccd 3fa66666 = 414c28f6
+val f64 observed_magnitude 402e000000000000 3fc3333333333333 4000000000000000 = 402e99999999999a
+val f32 observed_magnitude 41700000 3e19999a 40000000 = 4174cccd
+val f64 observed_magnitude 402399999999999a 3fd3333333333333 3ff0cccccccccccd = 40243ae147ae147b
+val f32 observed_magnitude 411ccccd 3e99999a 3f866666 = 4121d70a
+val f64 extra_atmospheric_magnitude 4029000000000000 3fc999999999999a 3ff4cccccccccccd = 40287ae147ae147b
+val f32 extra_atmospheric_magnitude 41480000 3e4ccccd 3fa66666 = 4143d70a
+val f64 extra_atmospheric_magnitude 402e000000000000 3fc3333333333333 4000000000000000 = 402d666666666666
+val f32 extra_atmospheric_magnitude 41700000 3e19999a 40000000 = 416b3333
+val f64 extra_atmospheric_magnitude 402399999999999a 3fd3333333333333 3ff0cccccccccccd = 4022f851eb851eb9
+val f32 extra_atmospheric_magnitude 411ccccd 3e99999a 3f866666 = 4117c290
+val f64 transmission 3fb999999999999a 3ff3333333333333 = 3fec61a6f7bb55d8
+val f32 transmission 3dcccccd 3f99999a = 3f630d38
+val f64 transmission 3fd0000000000000 4000000000000000 = 3fe368b2fc6f960a
+val f32 transmission 3e800000 40000000 = 3f1b4598
+val f64 transmission 3fa999999999999a 3ff8000000000000 = 3fedb0131b9b7607
+val f32 transmission 3d4ccccd 3fc00000 = 3f6d8099
+val f64 extinction_from_optical_depth 3fb999999999999a = 3fbbcb7b1526e50f
+val f32 extinction_from_optical_depth 3dcccccd = 3dde5bda
+val f64 extinction_from_optical_depth 3fd0000000000000 = 3fd15f2ced384f29
+val f32 extinction_from_optical_depth 3e800000 = 3e8af968
+val f64 extinction_from_optical_depth 3fe0000000000000 = 3fe15f2ced384f29
+val f32 extinction_from_optical_depth 3f000000 = 3f0af968
+val f64 optical_depth_from_extinction 3fb999999999999a = 3fb79416b2d3a01d
+val f32 optical_depth_from_extinction 3dcccccd = 3dbca0b6
+val f64 optical_depth_from_extinction 3fd3333333333333 = 3fd1af11061eb815
+val f32 optical_depth_from_extinction 3e99999a = 3e8d7889
+val f64 optical_depth_from_extinction 3fe0000000000000 = 3fdd791c5f888824
+val f32 optical_depth_from_extinction 3f000000 = 3eebc8e3
+val f64 optical_depth_power_law 3fc999999999999a 407c200000000000 4081300000000000 3ff4cccccccccccd = 3fd09d7cce6e4f85
+val f32 optical_depth_power_law 3e4ccccd 43e10000 44098000 3fa66666 = 3e84ebe7
+val f64 optical_depth_power_law 3fb999999999999a 4085e00000000000 4081300000000000 3ff0000000000000 = 3fb41d41d41d41d4
+val f32 optical_depth_power_law 3dcccccd 442f0000 44098000 3f800000 = 3da0ea0f
+val f64 optical_depth_power_law 3fd3333333333333 4079000000000000 407f400000000000 3ff8000000000000 = 3fdad5336963eefb
+val f32 optical_depth_power_law 3e99999a 43c80000 43fa0000 3fc00000 = 3ed6a99c
+val f64 angstrom_exponent 3fd3333333333333 4079000000000000 3fc999999999999a 4082c00000000000 = 3feffffffffffffc
+val f32 angstrom_exponent 3e99999a 43c80000 3e4ccccd 44160000 = 3f800000
+val f64 angstrom_exponent 3fd0000000000000 407c200000000000 3fb999999999999a 4085e00000000000 = 40009739c738fc31
+val f32 angstrom_exponent 3e800000 43e10000 3dcccccd 442f0000 = 4004b9ce
+val f64 angstrom_exponent 3fd999999999999a 407f400000000000 3fc3333333333333 4089000000000000 = 4000b1e0d8050a09
+val f32 angstrom_exponent 3ecccccd 43fa0000 3e19999a 44480000 = 40058f05
+val f64 rayleigh_optical_depth 3fb999999999999a 407c200000000000 4081300000000000 408c200000000000 408faa0000000000 = 3fc95ef5f795246e
+val f32 rayleigh_optical_depth 3dcccccd 43e10000 44098000 44610000 447d5000 = 3e4af7af
+val f64 rayleigh_optical_depth 3fa999999999999a 4082c00000000000 4081300000000000 408f400000000000 408faa0000000000 = 3fa1d6c4f214dd9a
+val f32 rayleigh_optical_depth 3d4ccccd 44160000 44098000 447a0000 447d5000 = 3d0eb628
+val f64 rayleigh_optical_depth 3fc999999999999a 4079000000000000 407f400000000000 4089000000000000 408faa0000000000 = 3fd8ac4f14872b45
+val f32 rayleigh_optical_depth 3e4ccccd 43c80000 43fa0000 44480000 447d5000 = 3ec56279
+val f64 ab_magnitude 40ac5e0000000000 = bf1133d6396a0000
+val f32 ab_magnitude 4562f000 = b88a0000
+val f64 ab_magnitude 3ff8000000000000 = 4020eb67375b059d
+val f32 ab_magnitude 3fc00000 = 41075b39
+val f64 ab_magnitude 3f50624dd2f1a9fc = 4030666666666666
+val f32 ab_magnitude 3a83126f = 41833333
+val f64 flux_density_from_ab 0000000000000000 = 40ac5d8fa3f2c1b0
+val f32 flux_density_from_ab 00000000 = 4562ec79
+val f64 flux_density_from_ab 4025000000000000 = 3fcd52b71267b435
+val f32 flux_density_from_ab 41280000 = 3e6a95b2
+val f64 flux_density_from_ab 4034000000000000 = 3f030926b2687394
+val f32 flux_density_from_ab 41a00000 = 38184930
+val f64 st_magnitude 3e2f2e7454b721a0 = 3f2e98dc14ae0000
+val f32 st_magnitude 317973a3 = 39740000
+val f64 st_magnitude 3ddb7cdfd9d7bdbb = 400f333333333330
+val f32 st_magnitude 2edbe6ff = 40799998
+val f64 st_magnitude 3d719799812dea11 = 4021cccccccccccc
+val f32 st_magnitude 2b8cbccc = 410e6666
+val f64 flux_density_from_st 0000000000000000 = 3e2f302bbd7e7cae
+val f32 flux_density_from_st 00000000 = 31798154
+val f64 flux_density_from_st 4024000000000000 = 3d598ca1fd20c1c4
+val f32 flux_density_from_st 41200000 = 2acc6506
+val f64 flux_density_from_st 4034000000000000 = 3c84ee161bf526dd
+val f32 flux_density_from_st 41a00000 = 242770a7
+val f64 flux_nu_from_lambda 3e2f2e7454b721a0 40b57c0000000000 = 40ac9d91605df5d2
+val f32 flux_nu_from_lambda 317973a3 45abe000 = 4564ec8b
+val f64 flux_nu_from_lambda 3ddb7cdfd9d7bdbb 40b1940000000000 = 4050e2fd9ccbcac9
+val f32 flux_nu_from_lambda 2edbe6ff 458ca000 = 428717ed
+val f64 flux_nu_from_lambda 3db5fd7fe1796495 40bb580000000000 = 4040583a5edfcc7e
+val f32 flux_nu_from_lambda 2dafebff 45dac000 = 4202c1d3
+val f64 flux_lambda_from_nu 40ac5e0000000000 40b57c0000000000 = 3e2ee92fb6e5f6eb
+val f32 flux_lambda_from_nu 4562f000 45abe000 = 3177497e
+val f64 flux_lambda_from_nu 3ff8000000000000 40b1940000000000 = 3d838889ac52be7a
+val f32 flux_lambda_from_nu 3fc00000 458ca000 = 2c1c444d
+val f64 flux_lambda_from_nu 3f847ae147ae147b 40bb580000000000 = 3cfb8dd1e07b6839
+val f32 flux_lambda_from_nu 3c23d70a 45dac000 = 27dc6e8e
+val f64 zenith_distance 3fe0000000000000 3fd3333333333333 3fe6666666666666 = 3fe2d75fd27779d8
+val f32 zenith_distance 3f000000 3e99999a 3f333333 = 3f16bafe
+val f64 zenith_distance 3ff0000000000000 bfc999999999999a 3fe3333333333333 = 3ff3d6be6c61c0c1
+val f32 zenith_distance 3f800000 be4ccccd 3f19999a = 3f9eb5f4
+val f64 zenith_distance bfe999999999999a 3fe0000000000000 3feccccccccccccd = 3fe6dad130e1d66b
+val f32 zenith_distance bf4ccccd 3f000000 3f666666 = 3f36d689
+val f64 parallactic_angle 3fe0000000000000 3fd3333333333333 3fe6666666666666 = 3fe713e4ae84bd43
+val f32 parallactic_angle 3f000000 3e99999a 3f333333 = 3f389f26
+val f64 parallactic_angle 3ff0000000000000 bfc999999999999a 3fe3333333333333 = 3fea63b73ebb2908
+val f32 parallactic_angle 3f800000 be4ccccd 3f19999a = 3f531dba
+val f64 parallactic_angle bfe999999999999a 3fe0000000000000 3feccccccccccccd = bfe7f638f6e1dfdb
+val f32 parallactic_angle bf4ccccd 3f000000 3f666666 = bf3fb1c7
+val f64 hour_angle_at_zenith_distance 3ff0000000000000 3fd3333333333333 3fe6666666666666 = 3ff1246ff30f45f1
+val f32 hour_angle_at_zenith_distance 3f800000 3e99999a 3f333333 = 3f892380
+val f64 hour_angle_at_zenith_distance 3ff3333333333333 3fb999999999999a 3fe3333333333333 = 3ff3061216a79470
+val f32 hour_angle_at_zenith_distance 3f99999a 3dcccccd 3f19999a = 3f983091
+val f64 hour_angle_at_zenith_distance 3feccccccccccccd 3fc999999999999a 3fe999999999999a = 3fe96111d853857e
+val f32 hour_angle_at_zenith_distance 3f666666 3e4ccccd 3f4ccccd = 3f4b088e
+val f64 zenith_distance_rate 3fe0000000000000 3fd3333333333333 3fe6666666666666 = 3fe42f59d7913fd8
+val f32 zenith_distance_rate 3f000000 3e99999a 3f333333 = 3f217ad0
+val f64 zenith_distance_rate 3ff0000000000000 bfc999999999999a 3fe3333333333333 = 3fe707aeaf021da0
+val f32 zenith_distance_rate 3f800000 be4ccccd 3f19999a = 3f383d76
+val f64 zenith_distance_rate bfe999999999999a 3fe0000000000000 3feccccccccccccd = bfe31e2036def3d9
+val f32 zenith_distance_rate bf4ccccd 3f000000 3f666666 = bf18f102
+val f64 parallactic_angle_rate 3fe0000000000000 3fd3333333333333 3fe6666666666666 = 3fe8ec82d2a97f15
+val f32 parallactic_angle_rate 3f000000 3e99999a 3f333333 = 3f476417
+val f64 parallactic_angle_rate 3ff0000000000000 bfc999999999999a 3fe3333333333333 = 3fdb570268b800f3
+val f32 parallactic_angle_rate 3f800000 be4ccccd 3f19999a = 3edab813
+val f64 parallactic_angle_rate bfe999999999999a 3fe0000000000000 3feccccccccccccd = 3fd0c69b885c5bef
+val f32 parallactic_angle_rate bf4ccccd 3f000000 3f666666 = 3e8634dd
+val f64 magnitude_from_flux_ratio 3fe0000000000000 = 3fe8151824c7587f
+val f32 magnitude_from_flux_ratio 3f000000 = 3f40a8c2
+val f64 magnitude_from_flux_ratio 4000000000000000 = bfe8151824c7587f
+val f32 magnitude_from_flux_ratio 40000000 = bf40a8c2
+val f64 magnitude_from_flux_ratio 4024000000000000 = c004000000000000
+val f32 magnitude_from_flux_ratio 41200000 = c0200000
+val f64 flux_ratio_from_magnitude 3fe0000000000000 = 3fe430cd74f6d478
+val f32 flux_ratio_from_magnitude 3f000000 = 3f21866c
+val f64 flux_ratio_from_magnitude 4004000000000000 = 3fb9999999999998
+val f32 flux_ratio_from_magnitude 40200000 = 3dcccccc
+val f64 flux_ratio_from_magnitude 4014000000000000 = 3f847ae147ae1478
+val f32 flux_ratio_from_magnitude 40a00000 = 3c23d70a
+val f64 magnitude_sum 4024000000000000 4026000000000000 = 402345b54d118123
+val f32 magnitude_sum 41200000 41300000 = 411a2daa
+val f64 magnitude_sum 402899999999999a 402899999999999a = 40271848174d2412
+val f32 magnitude_sum 4144cccd 4144cccd = 4138c241
+val f64 magnitude_sum 4021000000000000 402c000000000000 = 4020fc80e86b9442
+val f32 magnitude_sum 41080000 41600000 = 4107e407
+val f64 distance_modulus 4024000000000000 = 0000000000000000
+val f32 distance_modulus 41200000 = 00000000
+val f64 distance_modulus 4059000000000000 = 4014000000000000
+val f32 distance_modulus 42c80000 = 40a00000
+val f64 distance_modulus 4097700000000000 = 4025c2cb2ae38e60
+val f32 distance_modulus 44bb8000 = 412e1659
+val f64 distance_from_modulus 4014000000000000 = 4059000000000001
+val f32 distance_from_modulus 40a00000 = 42c80000
+val f64 distance_from_modulus 4024000000000000 = 408f400000000004
+val f32 distance_from_modulus 41200000 = 447a0001
+val f64 distance_from_modulus 402f000000000000 = 40c896a086efcc72
+val f32 distance_from_modulus 41780000 = 4644b506
+val f64 absolute_magnitude 4029000000000000 4059000000000000 = 401e000000000000
+val f32 absolute_magnitude 41480000 42c80000 = 40f00000
+val f64 absolute_magnitude 4020000000000000 4024000000000000 = 4020000000000000
+val f32 absolute_magnitude 41000000 41200000 = 41000000
+val f64 absolute_magnitude 402e000000000000 40a3880000000000 = 4008151824c75880
+val f32 absolute_magnitude 41700000 451c4000 = 4040a8c0
+val f64 apparent_magnitude 4013333333333333 4024000000000000 = 4013333333333333
+val f32 apparent_magnitude 4099999a 41200000 = 4099999a
+val f64 apparent_magnitude c000000000000000 4059000000000000 = 4008000000000000
+val f32 apparent_magnitude c0000000 42c80000 = 40400000
+val f64 apparent_magnitude 3ff8000000000000 4097700000000000 = 4028c2cb2ae38e60
+val f32 apparent_magnitude 3fc00000 44bb8000 = 41461659
+val f64 magnitude_per_pixel 4035800000000000 3fd0000000000000 = 40370151824c7588
+val f32 magnitude_per_pixel 41ac0000 3e800000 = 41b80a8c
+val f64 magnitude_per_pixel 4034000000000000 3ff0000000000000 = 4034000000000000
+val f32 magnitude_per_pixel 41a00000 3f800000 = 41a00000
+val f64 magnitude_per_pixel 4037000000000000 4010000000000000 = 40357eae7db38a78
+val f32 magnitude_per_pixel 41b80000 40800000 = 41abf574
+val f64 surface_brightness 402e000000000000 3fd0000000000000 = 402afd5cfb6714f0
+val f32 surface_brightness 41700000 3e800000 = 4157eae8
+val f64 surface_brightness 4028000000000000 3ff0000000000000 = 4028000000000000
+val f32 surface_brightness 41400000 3f800000 = 41400000
+val f64 surface_brightness 4032000000000000 4010000000000000 = 40338151824c7588
+val f32 surface_brightness 41900000 40800000 = 419c0a8c
+val f64 count_rate 402e000000000000 4039000000000000 = 40c3880000000005
+val f32 count_rate 41700000 41c80000 = 461c4001
+val f64 count_rate 4032000000000000 403a800000000000 = 40a39fc5da59cf9c
+val f32 count_rate 41900000 41d40000 = 451cfe2e
+val f64 count_rate 4028000000000000 4038000000000000 = 40eecef780992206
+val f32 count_rate 41400000 41c00000 = 477677b8
+val f64 magnitude_error_from_snr 4014000000000000 = 3fcbcb7b1526e50e
+val f32 magnitude_error_from_snr 40a00000 = 3e5e5bda
+val f64 magnitude_error_from_snr 4034000000000000 = 3fabcb7b1526e50e
+val f32 magnitude_error_from_snr 41a00000 = 3d5e5bda
+val f64 magnitude_error_from_snr 4059000000000000 = 3f863c62775250d8
+val f32 magnitude_error_from_snr 42c80000 = 3c31e314
+val f64 ozone_column_from_dobson 4072c00000000000 = 43dbf7053516ff78
+val f32 ozone_column_from_dobson 43960000 = 5edfb829
+val f64 ozone_column_from_dobson 406f400000000000 = 43d74dd9ac3dd4e4
+val f32 ozone_column_from_dobson 437a0000 = 5eba6ecd
+val f64 ozone_column_from_dobson 4079000000000000 = 43e2a4ae2364aa50
+val f32 ozone_column_from_dobson 43c80000 = 5f152570
+val f64 ozone_optical_depth 3b92e3b40a0e9b4f 4072c00000000000 = 3f8081f09114cae6
+val f32 ozone_optical_depth 1c971da0 43960000 = 3c040f84
+val f64 ozone_optical_depth 3bac558e0f15e8f7 4075e00000000000 = 3f9ce364fde46312
+val f32 ozone_optical_depth 1d62ac70 43af0000 = 3ce71b26
+val f64 ozone_optical_depth 3b82e3b40a0e9b4f 406f400000000000 = 3f6b833b9c77fcd4
+val f32 ozone_optical_depth 1c171da0 437a0000 = 3b5c19dc
+val f64 ozone_extinction_magnitude 3f9eb851eb851eb8 3ff3333333333333 = 3fa403256b63af29
+val f32 ozone_extinction_magnitude 3cf5c28f 3f99999a = 3d20192d
+val f64 ozone_extinction_magnitude 3fb999999999999a 4000000000000000 = 3fcbcb7b1526e50f
+val f32 ozone_extinction_magnitude 3dcccccd 40000000 = 3e5e5bda
+val f64 ozone_extinction_magnitude 3f847ae147ae147b 3ff8000000000000 = 3f90ad49d97dbca2
+val f32 ozone_extinction_magnitude 3c23d70a 3fc00000 = 3c856a4f
+val f64 plate_scale 409f400000000000 = 3f40624dd2f1a9fc
+val f32 plate_scale 44fa0000 = 3a03126f
+val f64 plate_scale 40ab580000000000 = 3f32b97d835d548e
+val f32 plate_scale 455ac000 = 3995cbec
+val f64 plate_scale 40c3880000000000 = 3f1a36e2eb1c432d
+val f32 plate_scale 461c4000 = 38d1b717
+val f64 angular_size 3f847ae147ae147b 409f400000000000 = 3ed4f8b588e338e7
+val f32 angular_size 3c23d70a 44fa0000 = 36a7c5ac
+val f64 angular_size 4014000000000000 40ab580000000000 = 3f5767dca16c4702
+val f32 angular_size 40a00000 455ac000 = 3abb3ee5
+val f64 angular_size 3fb999999999999a 40c3880000000000 = 3ee4f8b588e2a8ca
+val f32 angular_size 3dcccccd 461c4000 = 3727c5ac
+val f64 size_from_angle 3ee4f8b588e368f1 409f400000000000 = 3f947ae147aed021
+val f32 size_from_angle 3727c5ac 44fa0000 = 3ca3d70a
+val f64 size_from_angle 3ed0c6f7a0b5ed8d 40ab580000000000 = 3f8cac0831271380
+val f32 size_from_angle 368637bd 455ac000 = 3c656041
+val f64 size_from_angle 3f1a36e2eb1c432d 408f400000000000 = 3fb9999999f539da
+val f32 size_from_angle 38d1b717 447a0000 = 3dcccccc
+val f64 focal_plane_angle 3ff0000000000000 409f400000000000 = 3f40624dbc099a55
+val f32 focal_plane_angle 3f800000 44fa0000 = 3a03126e
+val f64 focal_plane_angle 3fe0000000000000 40ab580000000000 = 3f22b97d813a3eec
+val f32 focal_plane_angle 3f000000 455ac000 = 3915cbec
+val f64 focal_plane_angle 4024000000000000 408f400000000000 = 3f847ab48b1efb5d
+val f32 focal_plane_angle 41200000 447a0000 = 3c23d5a4
+val f64 focal_plane_offset 3f1a36e2eb1c432d 409f400000000000 = 3fc999999b081a98
+val f32 focal_plane_offset 38d1b717 44fa0000 = 3e4ccccc
+val f64 focal_plane_offset 3ef4f8b588e368f1 40ab580000000000 = 3fb1eb851ec29505
+val f32 focal_plane_offset 37a7c5ac 455ac000 = 3d8f5c29
+val f64 focal_plane_offset 3f50624dd2f1a9fc 408f400000000000 = 3ff00000597a805d
+val f32 focal_plane_offset 3a83126f 447a0000 = 3f800003
+val f64 diffraction_limit 3ea27476ca61b882 3fc999999999999a = 3ecc22dbb0145441
+val f32 diffraction_limit 3513a3b6 3e4ccccd = 366116dd
+val f64 diffraction_limit 3eb0c6f7a0b5ed8d 3ff8000000000000 = 3eab4896f851911f
+val f32 diffraction_limit 358637bd 3fc00000 = 355a44b8
+val f64 diffraction_limit 3e9ad7f29abcaf48 3fb999999999999a = 3ed476713a3d839d
+val f32 diffraction_limit 34d6bf95 3dcccccd = 36a3b38a
+val f64 refraction_from_apparent 3fe0000000000000 3ff00122749f0e4e = 3f23d5dc600a3ae4
+val f32 refraction_from_apparent 3f000000 3f800914 = 391eb51b
+val f64 refraction_from_apparent 3ff0000000000000 3ff00122749f0e4e = 3f3c4828231763f8
+val f32 refraction_from_apparent 3f800000 3f800914 = 39e24a1c
+val f64 refraction_from_apparent 3ff4cccccccccccd 3ff00130164840e1 = 3f5125af91d72e1a
+val f32 refraction_from_apparent 3fa66666 3f800981 = 3a8931e3
+val f64 refraction_from_true 3fe0000000000000 3ff00122749f0e4e = 3f23d408fa4b270f
+val f32 refraction_from_true 3f000000 3f800914 = 391ea67e
+val f64 refraction_from_true 3ff0000000000000 3ff00122749f0e4e = 3f3c414a811e89a9
+val f32 refraction_from_true 3f800000 3f800914 = 39e2132e
+val f64 refraction_from_true 3ff4cccccccccccd 3ff00130164840e1 = 3f5113ef065ff8aa
+val f32 refraction_from_true 3fa66666 3f800981 = 3a88a3d2
+val f64 differential_refraction 3fe999999999999a 3ff00122749f0e4e 3ff00130164840e1 = 3eec0bf30772d858
+val f32 differential_refraction 3f4ccccd 3f800914 3f800981 = 3760443e
+val f64 differential_refraction 3ff0000000000000 3ff0013a92a30553 3ff0012599ed7c70 = bf004f46b740c699
+val f32 differential_refraction 3f800000 3f8009d5 3f80092d = b802a790
+val f64 differential_refraction 3fe0000000000000 3ff0011b1d92b7fe 3ff001450efdc9c5 = 3ef6e5f871aa9949
+val f32 differential_refraction 3f000000 3f8008d9 3f800a28 = 37b6e3b0
+val f64 refraction_tan_series 3fe0000000000000 3f330164840e171a be95798ee2308c3a = 3f24c2339a80a406
+val f32 refraction_tan_series 3f000000 39980b24 b4abcc77 = 3926119d
+val f64 refraction_tan_series 3feccccccccccccd 3f330164840e171a be95798ee2308c3a = 3f37e86bc8e07147
+val f32 refraction_tan_series 3f666666 39980b24 b4abcc77 = 39bf435e
+val f64 refraction_tan_series 3ff199999999999a 3f32599ed7c6fbd2 be9421f5f40d8376 = 3f41f3c2b1b29740
+val f32 refraction_tan_series 3f8ccccd 3992ccf7 b4a10fb0 = 3a0f9e17
+val f64 refraction_shell_from_apparent 3fe0000000000000 3ff00122749f0e4e 4089000000000000 = 3f23cda2257421f7
+val f32 refraction_shell_from_apparent 3f000000 3f800914 44480000 = 391e7345
+val f64 refraction_shell_from_apparent 3ff0000000000000 3ff00122749f0e4e 4089000000000000 = 3f3c29502a746442
+val f32 refraction_shell_from_apparent 3f800000 3f800914 44480000 = 39e15352
+val f64 refraction_shell_from_apparent 3ff4cccccccccccd 3ff00130164840e1 408f400000000000 = 3f50e95803da1bf3
+val f32 refraction_shell_from_apparent 3fa66666 3f800981 447a0000 = 3a874f1c
+val f64 refraction_shell_from_true 3fe0000000000000 3ff00122749f0e4e 4089000000000000 = 3f23cbd09bc11800
+val f32 refraction_shell_from_true 3f000000 3f800914 44480000 = 391e6000
+val f64 refraction_shell_from_true 3ff0000000000000 3ff00122749f0e4e 4089000000000000 = 3f3c228bef195800
+val f32 refraction_shell_from_true 3f800000 3f800914 44480000 = 39e11800
+val f64 refraction_shell_from_true 3ff4cccccccccccd 3ff00130164840e1 408f400000000000 = 3f50d88219713400
+val f32 refraction_shell_from_true 3fa66666 3f800981 447a0000 = 3a86c800
+val f64 dawes_limit 3fb999999999999a = 3f770905b4c580b0
+val f32 dawes_limit 3dcccccd = 3bb8482e
+val f64 dawes_limit 3fc999999999999a = 3f670905b4c580b0
+val f32 dawes_limit 3e4ccccd = 3b38482e
+val f64 dawes_limit 3fe0000000000000 = 3f526d9e2a379a26
+val f32 dawes_limit 3f000000 = 3a936cf1
+val f64 seeing_fwhm_fried 3ea0c6f7a0b5ed8d 3fb999999999999a = 3ed48d55be787633
+val f32 seeing_fwhm_fried 350637bd 3dcccccd = 36a46aae
+val f64 seeing_fwhm_fried 3ea5cf751db94e6b 3fa999999999999a = 3eeab7bc44696675
+val f32 seeing_fwhm_fried 352e7ba9 3d4ccccd = 3755bde2
+val f64 seeing_fwhm_fried 3eb0c6f7a0b5ed8d 3fc999999999999a = 3ed48d55be787633
+val f32 seeing_fwhm_fried 358637bd 3e4ccccd = 36a46aae
+val f64 seeing_fwhm_power 3ff0000000000000 3e9e32f0ee144531 3ea27476ca61b882 = 3ff0a7bb9a7bdbdc
+val f32 seeing_fwhm_power 3f800000 34f19787 3513a3b6 = 3f853ddd
+val f64 seeing_fwhm_power 3ff8000000000000 3ea77cf44765195f 3ea27476ca61b882 = 3ff6deb17120f76b
+val f32 seeing_fwhm_power 3fc00000 353be7a2 3513a3b6 = 3fb6f58b
+val f64 seeing_fwhm_power 3fe999999999999a 3eb0c6f7a0b5ed8d 3ea0c6f7a0b5ed8d = 3fe6493d7be31a80
+val f32 seeing_fwhm_power 3f4ccccd 358637bd 350637bd = 3f3249ec
+val f64 signal_to_noise 4059000000000000 4024000000000000 3fb999999999999a 4014000000000000 4039000000000000 404e000000000000 = 40445489968af41a
+val f32 signal_to_noise 42c80000 41200000 3dcccccd 40a00000 41c80000 42700000 = 4222a44c
+val f64 signal_to_noise 4049000000000000 4034000000000000 3fe0000000000000 4008000000000000 4030000000000000 4072c00000000000 = 404641f4e102531e
+val f32 signal_to_noise 42480000 41a00000 3f000000 40400000 41800000 43960000 = 42320fa7
+val f64 signal_to_noise 408f400000000000 4014000000000000 3f847ae147ae147b 4024000000000000 4022000000000000 4024000000000000 = 40577719787fc007
+val f32 signal_to_noise 447a0000 40a00000 3c23d70a 41200000 41100000 41200000 = 42bbb8cc
+val f64 exposure_time 4034000000000000 4059000000000000 4024000000000000 3fb999999999999a 4014000000000000 4039000000000000 = 402f62d8dd8001ff
+val f32 exposure_time 41a00000 42c80000 41200000 3dcccccd 40a00000 41c80000 = 417b16c7
+val f64 exposure_time 4024000000000000 4049000000000000 4034000000000000 3fe0000000000000 4008000000000000 4030000000000000 = 402efbce704feadb
+val f32 exposure_time 41200000 42480000 41a00000 3f000000 40400000 41800000 = 4177de74
+val f64 exposure_time 4049000000000000 408f400000000000 4014000000000000 3f847ae147ae147b 4024000000000000 4022000000000000 = 400a5d23e67c257a
+val f32 exposure_time 42480000 447a0000 40a00000 3c23d70a 41200000 41100000 = 4052e91f
+val f64 limiting_source_rate 4024000000000000 404e000000000000 4024000000000000 3fb999999999999a 4014000000000000 4039000000000000 = 4035c8733e743d40
+val f32 limiting_source_rate 41200000 42700000 41200000 3dcccccd 40a00000 41c80000 = 41ae439a
+val f64 limiting_source_rate 4014000000000000 4072c00000000000 4034000000000000 3fe0000000000000 4008000000000000 4030000000000000 = 4015185b46719776
+val f32 limiting_source_rate 40a00000 43960000 41a00000 3f000000 40400000 41800000 = 40a8c2da
+val f64 limiting_source_rate 4034000000000000 4024000000000000 4014000000000000 3f847ae147ae147b 4024000000000000 4022000000000000 = 40580b9b71ab6bf4
+val f32 limiting_source_rate 41a00000 41200000 40a00000 3c23d70a 41200000 41100000 = 42c05cdc
+val f64 signal_to_noise_ccd 4059000000000000 4024000000000000 3fb999999999999a 4014000000000000 3fd3333333333333 4039000000000000 4079000000000000 404e000000000000 = 4043e24cafc58d76
+val f32 signal_to_noise_ccd 42c80000 41200000 3dcccccd 40a00000 3e99999a 41c80000 43c80000 42700000 = 421f1265
+val f64 signal_to_noise_ccd 4049000000000000 4034000000000000 3fe0000000000000 4008000000000000 3fd3333333333333 4030000000000000 4072c00000000000 4072c00000000000 = 4045c274f97fc939
+val f32 signal_to_noise_ccd 42480000 41a00000 3f000000 40400000 3e99999a 41800000 43960000 43960000 = 422e13a8
+val f64 signal_to_noise_ccd 408f400000000000 4014000000000000 3f847ae147ae147b 4024000000000000 3fe0000000000000 4022000000000000 4069000000000000 4024000000000000 = 40576676048bba7d
+val f32 signal_to_noise_ccd 447a0000 40a00000 3c23d70a 41200000 3f000000 41100000 43480000 41200000 = 42bb33b0
+val f64 exposure_time_ccd 4034000000000000 4059000000000000 4024000000000000 3fb999999999999a 4014000000000000 3fd3333333333333 4039000000000000 4079000000000000 = 40305c53db51d1d5
+val f32 exposure_time_ccd 41a00000 42c80000 41200000 3dcccccd 40a00000 3e99999a 41c80000 43c80000 = 4182e29e
+val f64 exposure_time_ccd 4024000000000000 4049000000000000 4034000000000000 3fe0000000000000 4008000000000000 3fd3333333333333 4030000000000000 4072c00000000000 = 403032b2ede38a6a
+val f32 exposure_time_ccd 41200000 42480000 41a00000 3f000000 40400000 3e99999a 41800000 43960000 = 41819597
+val f64 exposure_time_ccd 4049000000000000 408f400000000000 4014000000000000 3f847ae147ae147b 4024000000000000 3fe0000000000000 4022000000000000 4069000000000000 = 400a9c7bea413c6f
+val f32 exposure_time_ccd 42480000 447a0000 40a00000 3c23d70a 41200000 3f000000 41100000 43480000 = 4054e3de
+val f64 limiting_source_rate_ccd 4024000000000000 404e000000000000 4024000000000000 3fb999999999999a 4014000000000000 3fd3333333333333 4039000000000000 4079000000000000 = 40366da4dc3b8ab7
+val f32 limiting_source_rate_ccd 41200000 42700000 41200000 3dcccccd 40a00000 3e99999a 41c80000 43c80000 = 41b36d26
+val f64 limiting_source_rate_ccd 4014000000000000 4072c00000000000 4034000000000000 3fe0000000000000 4008000000000000 3fd3333333333333 4030000000000000 4072c00000000000 = 4015a56761480c15
+val f32 limiting_source_rate_ccd 40a00000 43960000 41a00000 3f000000 40400000 3e99999a 41800000 43960000 = 40ad2b3b
+val f64 limiting_source_rate_ccd 4034000000000000 4024000000000000 4014000000000000 3f847ae147ae147b 4024000000000000 3fe0000000000000 4022000000000000 4069000000000000 = 40587491786e6814
+val f32 limiting_source_rate_ccd 41a00000 41200000 40a00000 3c23d70a 41200000 3f000000 41100000 43480000 = 42c3a48c
