@@ -48,6 +48,12 @@ struct Ray<T: Float> {
     sin_factor: T,
 }
 
+/// Returns how much air a star's light crosses when the air gets thinner with height, as real air
+/// does.
+///
+/// Airmass compares the air along a ray with the air straight overhead. A scale height is the
+/// height over which air density falls by a factor of e.
+///
 /// The airmass of an exponential (isothermal) spherical atmosphere at the zenith distance
 /// `zenith` (radians), for the ratio `radius_ratio` of the planet radius to the scale height.
 ///
@@ -88,6 +94,13 @@ struct Ray<T: Float> {
 /// // At the zenith the integral is exactly 1.
 /// assert_eq!(airmass_exponential(0.0_f64, 758.0).unwrap(), 1.0);
 /// ```
+///
+/// # How it fits
+///
+/// This is the most realistic of the three airmass functions. Compare it with
+/// [`airmass_spherical`](crate::airmass::airmass_spherical) and
+/// [`airmass_plane_parallel`](crate::airmass::airmass_plane_parallel). Read about [Chapman
+/// function](https://en.wikipedia.org/wiki/Chapman_function).
 ///
 /// # See also
 ///

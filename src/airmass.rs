@@ -23,6 +23,10 @@
 use crate::error::{Error, check_closed, check_half_open, check_radius_ratio, value};
 use crate::float::Float;
 
+/// Returns how much air a star's light crosses when you treat the air as a flat sheet.
+///
+/// Airmass compares the air along a ray with the air straight overhead.
+///
 /// The airmass `sec z` of a plane-parallel atmosphere at the zenith distance `zenith` (radians).
 ///
 /// `zenith` is finite, at least 0 and less than `T::FRAC_PI_2`. Method in the module doc.
@@ -52,6 +56,13 @@ use crate::float::Float;
 /// assert!(matches!(e, ricemath_astro_obs::Error::InvalidInput { name: "zenith", .. }));
 /// ```
 ///
+/// # How it fits
+///
+/// Near the horizon, use [`airmass_spherical`] or
+/// [`airmass_exponential`](crate::chapman::airmass_exponential) instead. Get the zenith distance
+/// from [`zenith_distance`](crate::horizon::zenith_distance). Read about
+/// [Airmass](https://en.wikipedia.org/wiki/Air_mass_(astronomy)).
+///
 /// # See also
 ///
 /// [`airmass_spherical`]: uniform spherical shell;
@@ -67,6 +78,11 @@ pub fn airmass_plane_parallel<T: Float>(zenith: T) -> Result<T, Error> {
     value(T::ONE / zenith.cos())
 }
 
+/// Returns how much air a star's light crosses when the air is a round shell of equal density
+/// around the planet.
+///
+/// Airmass compares the air along a ray with the air straight overhead.
+///
 /// The airmass of a homogeneous spherical atmosphere at the zenith distance `zenith`
 /// (radians), for the ratio `radius_ratio` of the planet radius to the height of the
 /// atmosphere.
@@ -99,6 +115,12 @@ pub fn airmass_plane_parallel<T: Float>(zenith: T) -> Result<T, Error> {
 /// let x = airmass_spherical(0.0_f64, 6371.0 / 8.4).unwrap();
 /// assert!((x - 1.0).abs() <= 2.0 * f64::EPSILON);
 /// ```
+///
+/// # How it fits
+///
+/// For air that thins with height, use
+/// [`airmass_exponential`](crate::chapman::airmass_exponential). For a flat sheet, use
+/// [`airmass_plane_parallel`].
 ///
 /// # See also
 ///
