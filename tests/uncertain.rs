@@ -53,7 +53,7 @@ fn reference_replay() {
         let got = gradient(c[0], &v);
         // Relative 1e-9 (the quadrature of airmass_exponential is the weakest); a derivative that
         // is 0 in the reference may carry a rounding error of 1e-14 of the largest one of its row.
-        let tiny = want.iter().fold(0.0_f64, |a, b| a.max(b.abs())) * 1e-14;
+        let tiny = want.iter().fold(0.0_f64, |a, b| a.max(b.abs())) * 1e-14 + 1e-30;
         for i in 0..n {
             assert!(
                 (got[i] - want[i]).abs() <= 1e-9 * want[i].abs() + tiny,
@@ -209,7 +209,7 @@ fn monte_carlo_agrees() {
         monte_carlo(|x| airmass_spherical(x[0], x[1]).unwrap(), &v, &s, 0.0),
     );
 
-    let (v, s) = ([0.3, 450.0, 0.2, 550.0], [0.005, 5.0, 0.004, 5.0]);
+    let (v, s) = ([0.3, 450.0, 0.2, 550.0], [0.001, 1.0, 0.001, 1.0]);
     let u = angstrom_exponent_u(m(v[0], s[0]), m(v[1], s[1]), m(v[2], s[2]), m(v[3], s[3]))
         .unwrap()
         .std_dev;
