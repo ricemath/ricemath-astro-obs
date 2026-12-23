@@ -174,7 +174,9 @@ def main() -> int:
     for spec in specs:
         errors += check_spec(spec, fns, owner, fixture_functions)
     errors += [
-        f"src/{mod}.rs: pub fn {n} is in no spec" for n, mod in fns.items() if n not in owner and plain_of(n) not in owner
+        f"src/{mod}.rs: pub fn {n} is in no spec"
+        for n, mod in fns.items()
+        if n not in owner and plain_of(n) not in owner
     ]
     errors += [
         f"tests/fixtures: function {n} is in no spec"

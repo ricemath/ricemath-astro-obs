@@ -1,4 +1,4 @@
-# function	n	v0..v4	g0..g4; made by tools/oracle/uncertain_reference.py (mpmath, 50 digits)
+# function	n	v0..v4	g0..g4; made by uncertain_reference.py (mpmath, 50 digits)
 airmass_plane_parallel	1	0.0					0.0				
 airmass_plane_parallel	1	0.5					0.6225083696592804621108779				
 airmass_plane_parallel	1	1.2					7.098376094754991706002969				
