@@ -14,8 +14,7 @@ LIBRARY_FILES = {
 }
 
 
-def main() -> None:
-    path, version, *rids = sys.argv[1:]
+def _read(path: str):
     with zipfile.ZipFile(path) as package:
         names = package.namelist()
         nuspec = next(n for n in names if n.endswith(".nuspec"))
@@ -23,34 +22,38 @@ def main() -> None:
     ns = {"n": root.tag.split("}")[0].strip("{")}
     meta = root.find("n:metadata", ns)
     assert meta is not None
+    return names, meta, ns
 
+
+def _metadata_problems(names, meta, ns, version: str) -> list[str]:
     def field(name: str) -> str | None:
         node = meta.find(f"n:{name}", ns)
         return node.text if node is not None else None
 
-    problems = []
-    if field("id") != "RiceMath.AstroObs":
-        problems.append("id")
-    if field("version") != version:
-        problems.append(f"version {field('version')} differs from Cargo.toml version {version}")
-    if field("license") != "MIT OR Apache-2.0":
-        problems.append("license expression")
-    if field("readme") != "README.md" or "README.md" not in names:
-        problems.append("readme")
     repo = meta.find("n:repository", ns)
-    if repo is None or not repo.get("url"):
-        problems.append("repository url")
-    if not field("projectUrl"):
-        problems.append("project url")
-    if not field("description"):
-        problems.append("description")
-    if meta.find("n:dependencies/n:group/n:dependency", ns) is not None:
-        problems.append("package dependency")
-    if "lib/net10.0/RiceMath.AstroObs.xml" not in names:
-        problems.append("XML documentation")
-    for rid in rids:
-        if f"runtimes/{rid}/native/{LIBRARY_FILES[rid]}" not in names:
-            problems.append(f"native library of {rid}")
+    checks = [
+        ("id", field("id") == "RiceMath.AstroObs"),
+        (f"version {field('version')} differs from Cargo.toml version {version}", field("version") == version),
+        ("license expression", field("license") == "MIT OR Apache-2.0"),
+        ("readme", field("readme") == "README.md" and "README.md" in names),
+        ("repository url", repo is not None and bool(repo.get("url"))),
+        ("project url", bool(field("projectUrl"))),
+        ("description", bool(field("description"))),
+        ("package dependency", meta.find("n:dependencies/n:group/n:dependency", ns) is None),
+        ("XML documentation", "lib/net10.0/RiceMath.AstroObs.xml" in names),
+    ]
+    return [name for name, ok in checks if not ok]
+
+
+def main() -> None:
+    path, version, *rids = sys.argv[1:]
+    names, meta, ns = _read(path)
+    problems = _metadata_problems(names, meta, ns, version)
+    problems += [
+        f"native library of {rid}"
+        for rid in rids
+        if f"runtimes/{rid}/native/{LIBRARY_FILES[rid]}" not in names
+    ]
     if problems:
         sys.exit("gate: ERROR: package check failed: " + "; ".join(problems))
     print(f"package ok: {path} ({', '.join(rids)})")
