@@ -621,6 +621,25 @@ mod tests {
             .collect()
     }
 
+    /// Given a clamp seam near a deciding quantity, When propagation runs with a deviation that
+    /// reaches it, Then the status is 0, the full result is returned and the note names the input;
+    /// with exact inputs there is no note.
+    #[test]
+    fn seam_near_limit_keeps_full_result() {
+        let t = table();
+        let e = find(&t, "refraction_shell_from_apparent");
+        let v = [1.5, 1.000277, 800.0];
+        let o = call(e, &v, &[0.05, 0.0, 0.0], None, true);
+        assert_eq!((o.code, o.note & 255), (0, 1));
+        assert!(o.value.is_finite() && o.sd.is_finite() && o.sd > 0.0);
+        let (rv, rsd, rg) = (e.rust)(&v, &[0.05, 0.0, 0.0], None).unwrap();
+        assert_eq!(o.value.to_bits(), rv.to_bits());
+        assert_eq!(o.sd.to_bits(), rsd.to_bits());
+        assert_eq!(o.grad[0].to_bits(), rg[0].to_bits());
+        let x = call(e, &v, &[0.0; 3], None, true);
+        assert_eq!((x.code, x.note, x.sd.to_bits()), (0, 0, 0.0_f64.to_bits()));
+    }
+
     /// Given sentinel outputs and bad inputs, When propagation runs, Then the error is specific and
     /// no output buffer changes.
     #[test]
