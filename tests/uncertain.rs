@@ -579,117 +579,139 @@ fn part3_monte_carlo_agrees() {
 
 // ---- part 4: refraction (tan series, shell), seeing and snr ----
 
+#[expect(
+    clippy::cast_possible_truncation,
+    reason = "the f32 form of a test point is the intent"
+)]
+fn narrow(x: f64) -> f32 {
+    x as f32
+}
+
+type Plain<T> = Result<T, ricemath_astro_obs::Error>;
+type Out<T> = Result<ricemath_astro_obs::uncertain::Uncertain<T>, UncertainError>;
+
+/// The `_u` and `_u_f32` forms with exact inputs have the bits of the plain results and `std_dev` 0.
+fn same(u: Out<f64>, u32: Out<f32>, plain: Plain<f64>, plain32: Plain<f32>) {
+    let y = u.unwrap();
+    assert_eq!(y.value.to_bits(), plain.unwrap().to_bits());
+    assert_eq!(y.std_dev, 0.0);
+    let y = u32.unwrap();
+    assert_eq!(y.value.to_bits(), plain32.unwrap().to_bits());
+    assert_eq!(y.std_dev, 0.0);
+}
+
 #[test]
 fn part4_value_bits_and_exact_inputs() {
     let e = |x: f64| Measured::exact(x);
-    let f = |x: f64| Measured::exact(x as f32);
-    macro_rules! same {
-        ($u:expr, $u32:expr, $plain:expr, $plain32:expr) => {{
-            let y = $u.unwrap();
-            assert_eq!(y.value.to_bits(), $plain.unwrap().to_bits());
-            assert_eq!(y.std_dev, 0.0);
-            let y = $u32.unwrap();
-            assert_eq!(y.value.to_bits(), $plain32.unwrap().to_bits());
-            assert_eq!(y.std_dev, 0.0);
-        }};
-    }
-    same!(
+    let f = |x: f64| Measured::exact(narrow(x));
+    same(
         refraction_tan_series_u(e(0.5), e(2.9e-4), e(-2.6e-7)),
         refraction_tan_series_u_f32(f(0.5), f(2.9e-4), f(-2.6e-7)),
         refraction_tan_series(0.5_f64, 2.9e-4, -2.6e-7),
-        refraction_tan_series(0.5_f32, 2.9e-4, -2.6e-7)
+        refraction_tan_series(0.5_f32, 2.9e-4, -2.6e-7),
     );
-    same!(
-        refraction_shell_from_apparent_u(e(0.8), e(1.000277), e(800.0)),
-        refraction_shell_from_apparent_u_f32(f(0.8), f(1.000277), f(800.0)),
-        refraction_shell_from_apparent(0.8_f64, 1.000277, 800.0),
-        refraction_shell_from_apparent(0.8_f32, 1.000277, 800.0)
+    same(
+        refraction_shell_from_apparent_u(e(0.8), e(1.000_277), e(800.0)),
+        refraction_shell_from_apparent_u_f32(f(0.8), f(1.000_277), f(800.0)),
+        refraction_shell_from_apparent(0.8_f64, 1.000_277, 800.0),
+        refraction_shell_from_apparent(0.8_f32, 1.000_277, 800.0),
     );
-    same!(
-        refraction_shell_from_true_u(e(0.8), e(1.000277), e(800.0)),
-        refraction_shell_from_true_u_f32(f(0.8), f(1.000277), f(800.0)),
-        refraction_shell_from_true(0.8_f64, 1.000277, 800.0),
-        refraction_shell_from_true(0.8_f32, 1.000277, 800.0)
+    same(
+        refraction_shell_from_true_u(e(0.8), e(1.000_277), e(800.0)),
+        refraction_shell_from_true_u_f32(f(0.8), f(1.000_277), f(800.0)),
+        refraction_shell_from_true(0.8_f64, 1.000_277, 800.0),
+        refraction_shell_from_true(0.8_f32, 1.000_277, 800.0),
     );
-    same!(
+    same(
         dawes_limit_u(e(100.0)),
         dawes_limit_u_f32(f(100.0)),
         dawes_limit(100.0_f64),
-        dawes_limit(100.0_f32)
+        dawes_limit(100.0_f32),
     );
-    same!(
+    same(
         seeing_fwhm_fried_u(e(5.5e-7), e(0.1)),
         seeing_fwhm_fried_u_f32(f(5.5e-7), f(0.1)),
         seeing_fwhm_fried(5.5e-7_f64, 0.1),
-        seeing_fwhm_fried(5.5e-7_f32, 0.1)
+        seeing_fwhm_fried(5.5e-7_f32, 0.1),
     );
-    same!(
+    same(
         seeing_fwhm_power_u(e(4.8e-6), e(700.0), e(500.0)),
         seeing_fwhm_power_u_f32(f(4.8e-6), f(700.0), f(500.0)),
         seeing_fwhm_power(4.8e-6_f64, 700.0, 500.0),
-        seeing_fwhm_power(4.8e-6_f32, 700.0, 500.0)
+        seeing_fwhm_power(4.8e-6_f32, 700.0, 500.0),
     );
     part4_bits_snr();
 }
 
 fn part4_bits_snr() {
     let e = |x: f64| Measured::exact(x);
-    let f = |x: f64| Measured::exact(x as f32);
-    macro_rules! same {
-        ($u:expr, $u32:expr, $plain:expr, $plain32:expr) => {{
-            let y = $u.unwrap();
-            assert_eq!(y.value.to_bits(), $plain.unwrap().to_bits());
-            assert_eq!(y.std_dev, 0.0);
-            let y = $u32.unwrap();
-            assert_eq!(y.value.to_bits(), $plain32.unwrap().to_bits());
-            assert_eq!(y.std_dev, 0.0);
-        }};
-    }
-    same!(
+    let f = |x: f64| Measured::exact(narrow(x));
+    same(
         signal_to_noise_u(e(100.0), e(5.0), e(0.1), e(10.0), e(25.0), e(60.0)),
         signal_to_noise_u_f32(f(100.0), f(5.0), f(0.1), f(10.0), f(25.0), f(60.0)),
         signal_to_noise(100.0_f64, 5.0, 0.1, 10.0, 25.0, 60.0),
-        signal_to_noise(100.0_f32, 5.0, 0.1, 10.0, 25.0, 60.0)
+        signal_to_noise(100.0_f32, 5.0, 0.1, 10.0, 25.0, 60.0),
     );
-    same!(
+    same(
         exposure_time_u(e(10.0), e(100.0), e(5.0), e(0.1), e(10.0), e(25.0)),
         exposure_time_u_f32(f(10.0), f(100.0), f(5.0), f(0.1), f(10.0), f(25.0)),
         exposure_time(10.0_f64, 100.0, 5.0, 0.1, 10.0, 25.0),
-        exposure_time(10.0_f32, 100.0, 5.0, 0.1, 10.0, 25.0)
+        exposure_time(10.0_f32, 100.0, 5.0, 0.1, 10.0, 25.0),
     );
-    same!(
+    same(
         limiting_source_rate_u(e(10.0), e(60.0), e(5.0), e(0.1), e(10.0), e(25.0)),
         limiting_source_rate_u_f32(f(10.0), f(60.0), f(5.0), f(0.1), f(10.0), f(25.0)),
         limiting_source_rate(10.0_f64, 60.0, 5.0, 0.1, 10.0, 25.0),
-        limiting_source_rate(10.0_f32, 60.0, 5.0, 0.1, 10.0, 25.0)
+        limiting_source_rate(10.0_f32, 60.0, 5.0, 0.1, 10.0, 25.0),
     );
     let c8 = [100.0, 5.0, 0.1, 10.0, 0.3, 25.0, 400.0, 60.0];
     let [a, b, c, d, g, h, i, j] = c8;
-    same!(
+    same(
         signal_to_noise_ccd_u(e(a), e(b), e(c), e(d), e(g), e(h), e(i), e(j)),
         signal_to_noise_ccd_u_f32(f(a), f(b), f(c), f(d), f(g), f(h), f(i), f(j)),
         signal_to_noise_ccd(a, b, c, d, g, h, i, j),
         signal_to_noise_ccd(
-            a as f32, b as f32, c as f32, d as f32, g as f32, h as f32, i as f32, j as f32
-        )
+            narrow(a),
+            narrow(b),
+            narrow(c),
+            narrow(d),
+            narrow(g),
+            narrow(h),
+            narrow(i),
+            narrow(j),
+        ),
     );
     let [a, b, c, d, g, h, i, j] = [10.0, 100.0, 5.0, 0.1, 10.0, 0.3, 25.0, 400.0];
-    same!(
+    same(
         exposure_time_ccd_u(e(a), e(b), e(c), e(d), e(g), e(h), e(i), e(j)),
         exposure_time_ccd_u_f32(f(a), f(b), f(c), f(d), f(g), f(h), f(i), f(j)),
         exposure_time_ccd(a, b, c, d, g, h, i, j),
         exposure_time_ccd(
-            a as f32, b as f32, c as f32, d as f32, g as f32, h as f32, i as f32, j as f32
-        )
+            narrow(a),
+            narrow(b),
+            narrow(c),
+            narrow(d),
+            narrow(g),
+            narrow(h),
+            narrow(i),
+            narrow(j),
+        ),
     );
     let [a, b, c, d, g, h, i, j] = [10.0, 60.0, 5.0, 0.1, 10.0, 0.3, 25.0, 400.0];
-    same!(
+    same(
         limiting_source_rate_ccd_u(e(a), e(b), e(c), e(d), e(g), e(h), e(i), e(j)),
         limiting_source_rate_ccd_u_f32(f(a), f(b), f(c), f(d), f(g), f(h), f(i), f(j)),
         limiting_source_rate_ccd(a, b, c, d, g, h, i, j),
         limiting_source_rate_ccd(
-            a as f32, b as f32, c as f32, d as f32, g as f32, h as f32, i as f32, j as f32
-        )
+            narrow(a),
+            narrow(b),
+            narrow(c),
+            narrow(d),
+            narrow(g),
+            narrow(h),
+            narrow(i),
+            narrow(j),
+        ),
     );
 }
 
@@ -726,14 +748,14 @@ fn part4_near_limit_names_each_input() {
     near_each(
         refraction_shell_from_apparent_propagate,
         shell,
-        [0.8, 1.000277, 800.0],
+        [0.8, 1.000_277, 800.0],
         &[],
     );
     let shell = ["true_zenith", "index", "radius_ratio"];
     near_each(
         refraction_shell_from_true_propagate,
         shell,
-        [0.8, 1.000277, 800.0],
+        [0.8, 1.000_277, 800.0],
         &[],
     );
     near_each(dawes_limit_propagate, ["aperture"], [100.0], &[]);
@@ -750,6 +772,10 @@ fn part4_near_limit_names_each_input() {
         [4.8e-6, 700.0, 500.0],
         &[],
     );
+}
+
+#[test]
+fn part4_near_limit_names_each_input_snr() {
     let n6 = [
         "source_rate",
         "sky_rate",
@@ -792,6 +818,10 @@ fn part4_near_limit_names_each_input() {
         [10.0, 60.0, 5.0, 0.1, 10.0, 25.0],
         &[],
     );
+}
+
+#[test]
+fn part4_near_limit_names_each_input_ccd() {
     let n8 = [
         "source_rate",
         "sky_rate",
