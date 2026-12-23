@@ -102,7 +102,7 @@ F["angular_size"] = lambda s, f: 2 * mp.atan(s / (2 * f))
 F["size_from_angle"] = lambda a, f: 2 * f * mp.tan(a / 2)
 
 
-F["focal_plane_angle"] = lambda o, f: mp.atan2(o, f)
+F["focal_plane_angle"] = mp.atan2
 
 
 F["focal_plane_offset"] = lambda a, f: f * mp.tan(a)
