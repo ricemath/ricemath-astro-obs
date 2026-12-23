@@ -295,10 +295,8 @@ func snrGoPorts() map[string]any {
 	}
 }
 
-// pendingGoNames lists each Rust uncertain form (the _u, _u_f32 and _propagate functions) that Go does
-// not have yet. The Go row for uncertain numbers empties this list.
-func pendingGoNames() map[string]bool {
-	const names = `
+// pendingGoText holds the exact pendingGo names, one for each Rust uncertain form.
+const pendingGoText = `
 	ab_magnitude_propagate
 	ab_magnitude_u
 	ab_magnitude_u_f32
@@ -390,8 +388,12 @@ func pendingGoNames() map[string]bool {
 	zenith_distance_u
 	zenith_distance_u_f32
 `
+
+// pendingGoNames lists each Rust uncertain form (the _u, _u_f32 and _propagate functions) that Go does
+// not have yet. The Go row for uncertain numbers empties this list.
+func pendingGoNames() map[string]bool {
 	pending := make(map[string]bool)
-	for _, name := range strings.Fields(names) {
+	for _, name := range strings.Fields(pendingGoText) {
 		pending[name] = true
 	}
 	return pending
