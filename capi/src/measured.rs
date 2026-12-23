@@ -10,7 +10,7 @@
 
 use ricemath_astro_obs::uncertain::{Measured, Uncertain, UncertainError};
 use ricemath_astro_obs::{
-    Error, airmass, chapman, extinction, fluxdensity, horizon, magnitude, ozone, platescale,
+    airmass, chapman, extinction, fluxdensity, horizon, magnitude, ozone, platescale,
     refraction, seeing, snr,
 };
 
