@@ -50,8 +50,8 @@ macro_rules! row {
             rust: |v, s, r| {
                 let a: [f64; $n] = v.try_into().unwrap();
                 let b: [f64; $n] = s.try_into().unwrap();
-                let m: Option<[[f64; $n]; $n]> = r
-                    .map(|f| core::array::from_fn(|i| core::array::from_fn(|j| f[i * $n + j])));
+                let m: Option<[[f64; $n]; $n]> =
+                    r.map(|f| core::array::from_fn(|i| core::array::from_fn(|j| f[i * $n + j])));
                 let p: Propagated<f64, $n> = $r(a, b, m.as_ref())?;
                 Ok((p.output.value, p.output.std_dev, p.gradient.to_vec()))
             },
@@ -61,63 +61,405 @@ macro_rules! row {
 
 fn table() -> Vec<Entry> {
     let mut table = Vec::new();
-    row!(table, "airmass_plane_parallel", 1, rm_astroobs_airmass_plane_parallel_propagate, airmass_plane_parallel_propagate);
-    row!(table, "airmass_spherical", 2, rm_astroobs_airmass_spherical_propagate, airmass_spherical_propagate);
-    row!(table, "airmass_exponential", 2, rm_astroobs_airmass_exponential_propagate, airmass_exponential_propagate);
-    row!(table, "observed_magnitude", 3, rm_astroobs_observed_magnitude_propagate, observed_magnitude_propagate);
-    row!(table, "extra_atmospheric_magnitude", 3, rm_astroobs_extra_atmospheric_magnitude_propagate, extra_atmospheric_magnitude_propagate);
-    row!(table, "transmission", 2, rm_astroobs_transmission_propagate, transmission_propagate);
-    row!(table, "extinction_from_optical_depth", 1, rm_astroobs_extinction_from_optical_depth_propagate, extinction_from_optical_depth_propagate);
-    row!(table, "optical_depth_from_extinction", 1, rm_astroobs_optical_depth_from_extinction_propagate, optical_depth_from_extinction_propagate);
-    row!(table, "optical_depth_power_law", 4, rm_astroobs_optical_depth_power_law_propagate, optical_depth_power_law_propagate);
-    row!(table, "angstrom_exponent", 4, rm_astroobs_angstrom_exponent_propagate, angstrom_exponent_propagate);
-    row!(table, "rayleigh_optical_depth", 5, rm_astroobs_rayleigh_optical_depth_propagate, rayleigh_optical_depth_propagate);
-    row!(table, "ab_magnitude", 1, rm_astroobs_ab_magnitude_propagate, ab_magnitude_propagate);
-    row!(table, "flux_density_from_ab", 1, rm_astroobs_flux_density_from_ab_propagate, flux_density_from_ab_propagate);
-    row!(table, "st_magnitude", 1, rm_astroobs_st_magnitude_propagate, st_magnitude_propagate);
-    row!(table, "flux_density_from_st", 1, rm_astroobs_flux_density_from_st_propagate, flux_density_from_st_propagate);
-    row!(table, "flux_nu_from_lambda", 2, rm_astroobs_flux_nu_from_lambda_propagate, flux_nu_from_lambda_propagate);
-    row!(table, "flux_lambda_from_nu", 2, rm_astroobs_flux_lambda_from_nu_propagate, flux_lambda_from_nu_propagate);
-    row!(table, "zenith_distance", 3, rm_astroobs_zenith_distance_propagate, zenith_distance_propagate);
-    row!(table, "parallactic_angle", 3, rm_astroobs_parallactic_angle_propagate, parallactic_angle_propagate);
-    row!(table, "hour_angle_at_zenith_distance", 3, rm_astroobs_hour_angle_at_zenith_distance_propagate, hour_angle_at_zenith_distance_propagate);
-    row!(table, "zenith_distance_rate", 3, rm_astroobs_zenith_distance_rate_propagate, zenith_distance_rate_propagate);
-    row!(table, "parallactic_angle_rate", 3, rm_astroobs_parallactic_angle_rate_propagate, parallactic_angle_rate_propagate);
-    row!(table, "magnitude_from_flux_ratio", 1, rm_astroobs_magnitude_from_flux_ratio_propagate, magnitude_from_flux_ratio_propagate);
-    row!(table, "flux_ratio_from_magnitude", 1, rm_astroobs_flux_ratio_from_magnitude_propagate, flux_ratio_from_magnitude_propagate);
-    row!(table, "magnitude_sum", 2, rm_astroobs_magnitude_sum_propagate, magnitude_sum_propagate);
-    row!(table, "distance_modulus", 1, rm_astroobs_distance_modulus_propagate, distance_modulus_propagate);
-    row!(table, "distance_from_modulus", 1, rm_astroobs_distance_from_modulus_propagate, distance_from_modulus_propagate);
-    row!(table, "absolute_magnitude", 2, rm_astroobs_absolute_magnitude_propagate, absolute_magnitude_propagate);
-    row!(table, "magnitude_per_pixel", 2, rm_astroobs_magnitude_per_pixel_propagate, magnitude_per_pixel_propagate);
-    row!(table, "count_rate", 2, rm_astroobs_count_rate_propagate, count_rate_propagate);
-    row!(table, "surface_brightness", 2, rm_astroobs_surface_brightness_propagate, surface_brightness_propagate);
-    row!(table, "apparent_magnitude", 2, rm_astroobs_apparent_magnitude_propagate, apparent_magnitude_propagate);
-    row!(table, "magnitude_error_from_snr", 1, rm_astroobs_magnitude_error_from_snr_propagate, magnitude_error_from_snr_propagate);
-    row!(table, "ozone_column_from_dobson", 1, rm_astroobs_ozone_column_from_dobson_propagate, ozone_column_from_dobson_propagate);
-    row!(table, "ozone_optical_depth", 2, rm_astroobs_ozone_optical_depth_propagate, ozone_optical_depth_propagate);
-    row!(table, "ozone_extinction_magnitude", 2, rm_astroobs_ozone_extinction_magnitude_propagate, ozone_extinction_magnitude_propagate);
-    row!(table, "plate_scale", 1, rm_astroobs_plate_scale_propagate, plate_scale_propagate);
-    row!(table, "angular_size", 2, rm_astroobs_angular_size_propagate, angular_size_propagate);
-    row!(table, "size_from_angle", 2, rm_astroobs_size_from_angle_propagate, size_from_angle_propagate);
-    row!(table, "focal_plane_angle", 2, rm_astroobs_focal_plane_angle_propagate, focal_plane_angle_propagate);
-    row!(table, "focal_plane_offset", 2, rm_astroobs_focal_plane_offset_propagate, focal_plane_offset_propagate);
-    row!(table, "diffraction_limit", 2, rm_astroobs_diffraction_limit_propagate, diffraction_limit_propagate);
-    row!(table, "refraction_from_apparent", 2, rm_astroobs_refraction_from_apparent_propagate, refraction_from_apparent_propagate);
-    row!(table, "refraction_from_true", 2, rm_astroobs_refraction_from_true_propagate, refraction_from_true_propagate);
-    row!(table, "differential_refraction", 3, rm_astroobs_differential_refraction_propagate, differential_refraction_propagate);
-    row!(table, "refraction_tan_series", 3, rm_astroobs_refraction_tan_series_propagate, refraction_tan_series_propagate);
-    row!(table, "refraction_shell_from_apparent", 3, rm_astroobs_refraction_shell_from_apparent_propagate, refraction_shell_from_apparent_propagate);
-    row!(table, "refraction_shell_from_true", 3, rm_astroobs_refraction_shell_from_true_propagate, refraction_shell_from_true_propagate);
-    row!(table, "dawes_limit", 1, rm_astroobs_dawes_limit_propagate, dawes_limit_propagate);
-    row!(table, "seeing_fwhm_fried", 2, rm_astroobs_seeing_fwhm_fried_propagate, seeing_fwhm_fried_propagate);
-    row!(table, "seeing_fwhm_power", 3, rm_astroobs_seeing_fwhm_power_propagate, seeing_fwhm_power_propagate);
-    row!(table, "signal_to_noise", 6, rm_astroobs_signal_to_noise_propagate, signal_to_noise_propagate);
-    row!(table, "exposure_time", 6, rm_astroobs_exposure_time_propagate, exposure_time_propagate);
-    row!(table, "limiting_source_rate", 6, rm_astroobs_limiting_source_rate_propagate, limiting_source_rate_propagate);
-    row!(table, "signal_to_noise_ccd", 8, rm_astroobs_signal_to_noise_ccd_propagate, signal_to_noise_ccd_propagate);
-    row!(table, "exposure_time_ccd", 8, rm_astroobs_exposure_time_ccd_propagate, exposure_time_ccd_propagate);
-    row!(table, "limiting_source_rate_ccd", 8, rm_astroobs_limiting_source_rate_ccd_propagate, limiting_source_rate_ccd_propagate);
+    row!(
+        table,
+        "airmass_plane_parallel",
+        1,
+        rm_astroobs_airmass_plane_parallel_propagate,
+        airmass_plane_parallel_propagate
+    );
+    row!(
+        table,
+        "airmass_spherical",
+        2,
+        rm_astroobs_airmass_spherical_propagate,
+        airmass_spherical_propagate
+    );
+    row!(
+        table,
+        "airmass_exponential",
+        2,
+        rm_astroobs_airmass_exponential_propagate,
+        airmass_exponential_propagate
+    );
+    row!(
+        table,
+        "observed_magnitude",
+        3,
+        rm_astroobs_observed_magnitude_propagate,
+        observed_magnitude_propagate
+    );
+    row!(
+        table,
+        "extra_atmospheric_magnitude",
+        3,
+        rm_astroobs_extra_atmospheric_magnitude_propagate,
+        extra_atmospheric_magnitude_propagate
+    );
+    row!(
+        table,
+        "transmission",
+        2,
+        rm_astroobs_transmission_propagate,
+        transmission_propagate
+    );
+    row!(
+        table,
+        "extinction_from_optical_depth",
+        1,
+        rm_astroobs_extinction_from_optical_depth_propagate,
+        extinction_from_optical_depth_propagate
+    );
+    row!(
+        table,
+        "optical_depth_from_extinction",
+        1,
+        rm_astroobs_optical_depth_from_extinction_propagate,
+        optical_depth_from_extinction_propagate
+    );
+    row!(
+        table,
+        "optical_depth_power_law",
+        4,
+        rm_astroobs_optical_depth_power_law_propagate,
+        optical_depth_power_law_propagate
+    );
+    row!(
+        table,
+        "angstrom_exponent",
+        4,
+        rm_astroobs_angstrom_exponent_propagate,
+        angstrom_exponent_propagate
+    );
+    row!(
+        table,
+        "rayleigh_optical_depth",
+        5,
+        rm_astroobs_rayleigh_optical_depth_propagate,
+        rayleigh_optical_depth_propagate
+    );
+    row!(
+        table,
+        "ab_magnitude",
+        1,
+        rm_astroobs_ab_magnitude_propagate,
+        ab_magnitude_propagate
+    );
+    row!(
+        table,
+        "flux_density_from_ab",
+        1,
+        rm_astroobs_flux_density_from_ab_propagate,
+        flux_density_from_ab_propagate
+    );
+    row!(
+        table,
+        "st_magnitude",
+        1,
+        rm_astroobs_st_magnitude_propagate,
+        st_magnitude_propagate
+    );
+    row!(
+        table,
+        "flux_density_from_st",
+        1,
+        rm_astroobs_flux_density_from_st_propagate,
+        flux_density_from_st_propagate
+    );
+    row!(
+        table,
+        "flux_nu_from_lambda",
+        2,
+        rm_astroobs_flux_nu_from_lambda_propagate,
+        flux_nu_from_lambda_propagate
+    );
+    row!(
+        table,
+        "flux_lambda_from_nu",
+        2,
+        rm_astroobs_flux_lambda_from_nu_propagate,
+        flux_lambda_from_nu_propagate
+    );
+    row!(
+        table,
+        "zenith_distance",
+        3,
+        rm_astroobs_zenith_distance_propagate,
+        zenith_distance_propagate
+    );
+    row!(
+        table,
+        "parallactic_angle",
+        3,
+        rm_astroobs_parallactic_angle_propagate,
+        parallactic_angle_propagate
+    );
+    row!(
+        table,
+        "hour_angle_at_zenith_distance",
+        3,
+        rm_astroobs_hour_angle_at_zenith_distance_propagate,
+        hour_angle_at_zenith_distance_propagate
+    );
+    row!(
+        table,
+        "zenith_distance_rate",
+        3,
+        rm_astroobs_zenith_distance_rate_propagate,
+        zenith_distance_rate_propagate
+    );
+    row!(
+        table,
+        "parallactic_angle_rate",
+        3,
+        rm_astroobs_parallactic_angle_rate_propagate,
+        parallactic_angle_rate_propagate
+    );
+    row!(
+        table,
+        "magnitude_from_flux_ratio",
+        1,
+        rm_astroobs_magnitude_from_flux_ratio_propagate,
+        magnitude_from_flux_ratio_propagate
+    );
+    row!(
+        table,
+        "flux_ratio_from_magnitude",
+        1,
+        rm_astroobs_flux_ratio_from_magnitude_propagate,
+        flux_ratio_from_magnitude_propagate
+    );
+    row!(
+        table,
+        "magnitude_sum",
+        2,
+        rm_astroobs_magnitude_sum_propagate,
+        magnitude_sum_propagate
+    );
+    row!(
+        table,
+        "distance_modulus",
+        1,
+        rm_astroobs_distance_modulus_propagate,
+        distance_modulus_propagate
+    );
+    row!(
+        table,
+        "distance_from_modulus",
+        1,
+        rm_astroobs_distance_from_modulus_propagate,
+        distance_from_modulus_propagate
+    );
+    row!(
+        table,
+        "absolute_magnitude",
+        2,
+        rm_astroobs_absolute_magnitude_propagate,
+        absolute_magnitude_propagate
+    );
+    row!(
+        table,
+        "magnitude_per_pixel",
+        2,
+        rm_astroobs_magnitude_per_pixel_propagate,
+        magnitude_per_pixel_propagate
+    );
+    row!(
+        table,
+        "count_rate",
+        2,
+        rm_astroobs_count_rate_propagate,
+        count_rate_propagate
+    );
+    row!(
+        table,
+        "surface_brightness",
+        2,
+        rm_astroobs_surface_brightness_propagate,
+        surface_brightness_propagate
+    );
+    row!(
+        table,
+        "apparent_magnitude",
+        2,
+        rm_astroobs_apparent_magnitude_propagate,
+        apparent_magnitude_propagate
+    );
+    row!(
+        table,
+        "magnitude_error_from_snr",
+        1,
+        rm_astroobs_magnitude_error_from_snr_propagate,
+        magnitude_error_from_snr_propagate
+    );
+    row!(
+        table,
+        "ozone_column_from_dobson",
+        1,
+        rm_astroobs_ozone_column_from_dobson_propagate,
+        ozone_column_from_dobson_propagate
+    );
+    row!(
+        table,
+        "ozone_optical_depth",
+        2,
+        rm_astroobs_ozone_optical_depth_propagate,
+        ozone_optical_depth_propagate
+    );
+    row!(
+        table,
+        "ozone_extinction_magnitude",
+        2,
+        rm_astroobs_ozone_extinction_magnitude_propagate,
+        ozone_extinction_magnitude_propagate
+    );
+    row!(
+        table,
+        "plate_scale",
+        1,
+        rm_astroobs_plate_scale_propagate,
+        plate_scale_propagate
+    );
+    row!(
+        table,
+        "angular_size",
+        2,
+        rm_astroobs_angular_size_propagate,
+        angular_size_propagate
+    );
+    row!(
+        table,
+        "size_from_angle",
+        2,
+        rm_astroobs_size_from_angle_propagate,
+        size_from_angle_propagate
+    );
+    row!(
+        table,
+        "focal_plane_angle",
+        2,
+        rm_astroobs_focal_plane_angle_propagate,
+        focal_plane_angle_propagate
+    );
+    row!(
+        table,
+        "focal_plane_offset",
+        2,
+        rm_astroobs_focal_plane_offset_propagate,
+        focal_plane_offset_propagate
+    );
+    row!(
+        table,
+        "diffraction_limit",
+        2,
+        rm_astroobs_diffraction_limit_propagate,
+        diffraction_limit_propagate
+    );
+    row!(
+        table,
+        "refraction_from_apparent",
+        2,
+        rm_astroobs_refraction_from_apparent_propagate,
+        refraction_from_apparent_propagate
+    );
+    row!(
+        table,
+        "refraction_from_true",
+        2,
+        rm_astroobs_refraction_from_true_propagate,
+        refraction_from_true_propagate
+    );
+    row!(
+        table,
+        "differential_refraction",
+        3,
+        rm_astroobs_differential_refraction_propagate,
+        differential_refraction_propagate
+    );
+    row!(
+        table,
+        "refraction_tan_series",
+        3,
+        rm_astroobs_refraction_tan_series_propagate,
+        refraction_tan_series_propagate
+    );
+    row!(
+        table,
+        "refraction_shell_from_apparent",
+        3,
+        rm_astroobs_refraction_shell_from_apparent_propagate,
+        refraction_shell_from_apparent_propagate
+    );
+    row!(
+        table,
+        "refraction_shell_from_true",
+        3,
+        rm_astroobs_refraction_shell_from_true_propagate,
+        refraction_shell_from_true_propagate
+    );
+    row!(
+        table,
+        "dawes_limit",
+        1,
+        rm_astroobs_dawes_limit_propagate,
+        dawes_limit_propagate
+    );
+    row!(
+        table,
+        "seeing_fwhm_fried",
+        2,
+        rm_astroobs_seeing_fwhm_fried_propagate,
+        seeing_fwhm_fried_propagate
+    );
+    row!(
+        table,
+        "seeing_fwhm_power",
+        3,
+        rm_astroobs_seeing_fwhm_power_propagate,
+        seeing_fwhm_power_propagate
+    );
+    row!(
+        table,
+        "signal_to_noise",
+        6,
+        rm_astroobs_signal_to_noise_propagate,
+        signal_to_noise_propagate
+    );
+    row!(
+        table,
+        "exposure_time",
+        6,
+        rm_astroobs_exposure_time_propagate,
+        exposure_time_propagate
+    );
+    row!(
+        table,
+        "limiting_source_rate",
+        6,
+        rm_astroobs_limiting_source_rate_propagate,
+        limiting_source_rate_propagate
+    );
+    row!(
+        table,
+        "signal_to_noise_ccd",
+        8,
+        rm_astroobs_signal_to_noise_ccd_propagate,
+        signal_to_noise_ccd_propagate
+    );
+    row!(
+        table,
+        "exposure_time_ccd",
+        8,
+        rm_astroobs_exposure_time_ccd_propagate,
+        exposure_time_ccd_propagate
+    );
+    row!(
+        table,
+        "limiting_source_rate_ccd",
+        8,
+        rm_astroobs_limiting_source_rate_ccd_propagate,
+        limiting_source_rate_ccd_propagate
+    );
     table
 }
 
@@ -180,7 +522,10 @@ fn replay_reference_rows() {
         PathBuf::from(env!("CARGO_MANIFEST_DIR")).join("../tests/data/uncertain_reference.tsv");
     let text = fs::read_to_string(path).unwrap();
     let mut rows = 0;
-    for line in text.lines().filter(|l| !l.starts_with('#') && !l.is_empty()) {
+    for line in text
+        .lines()
+        .filter(|l| !l.starts_with('#') && !l.is_empty())
+    {
         let f: Vec<&str> = line.split('\t').collect();
         let Some(e) = t.iter().find(|e| e.name == f[0]) else {
             continue;
@@ -197,7 +542,13 @@ fn replay_reference_rows() {
         assert_eq!(o.value.to_bits(), rv.to_bits(), "{} value bits", e.name);
         for i in 0..n {
             assert_eq!(o.grad[i].to_bits(), rg[i].to_bits(), "{} bits", e.name);
-            assert!(close(o.grad[i], g[i]), "{} g{i}: {} vs {}", e.name, o.grad[i], g[i]);
+            assert!(
+                close(o.grad[i], g[i]),
+                "{} g{i}: {} vs {}",
+                e.name,
+                o.grad[i],
+                g[i]
+            );
         }
         rows += 1;
     }
@@ -228,7 +579,10 @@ fn linked_and_exact_inputs() {
     }
     assert!(close(lk.sd, var.sqrt()));
     assert_eq!(g[0], 1.0);
-    assert_eq!(g[1], 1.5, "plain order: the coefficient has the airmass as its partial");
+    assert_eq!(
+        g[1], 1.5,
+        "plain order: the coefficient has the airmass as its partial"
+    );
     let (_, sd, rg) = (e.rust)(&v, &s, Some(&r)).unwrap();
     assert_eq!(sd.to_bits(), lk.sd.to_bits());
     assert_eq!(rg[2].to_bits(), g[2].to_bits());
@@ -243,7 +597,11 @@ fn warn_at_input_limits() {
     let o = call(e, &[1.0], &[0.8], None, false);
     assert_eq!((o.code, o.note), (0, 1 + 256));
     let o2 = call(e, &[1.0], &[0.5], None, false);
-    assert_eq!((o2.code, o2.note), (0, 0), "touching the boundary is no warning");
+    assert_eq!(
+        (o2.code, o2.note),
+        (0, 0),
+        "touching the boundary is no warning"
+    );
 }
 
 fn field(d: &RmAstroobsErrorDetail) -> String {
@@ -302,7 +660,10 @@ fn four_threads() {
         ([10.0, 0.2, 1.5], [-1.0, 0.0, 0.0]),
         ([f64::NAN, 0.2, 1.5], [0.0; 3]),
     ];
-    let serial: Vec<_> = cases.iter().map(|(v, s)| call(e, v, s, None, true)).collect();
+    let serial: Vec<_> = cases
+        .iter()
+        .map(|(v, s)| call(e, v, s, None, true))
+        .collect();
     std::thread::scope(|sc| {
         let hs: Vec<_> = cases
             .iter()

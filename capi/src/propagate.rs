@@ -84,11 +84,9 @@ fn guarded<N>(f: impl FnOnce() -> N) -> Result<N, ()> {
 fn note_of<const N: usize>(p: &Propagated<f64, N>, names: &[&str]) -> i32 {
     match p.output.warning {
         None => 0,
-        Some(w) => {
-            match w.kind {
-                WarningKind::NearLimit | _ => at(RM_ASTRO_OBS_NOTE_NEAR_LIMIT, w.input, names),
-            }
-        }
+        Some(w) => match w.kind {
+            WarningKind::NearLimit | _ => at(RM_ASTRO_OBS_NOTE_NEAR_LIMIT, w.input, names),
+        },
     }
 }
 
