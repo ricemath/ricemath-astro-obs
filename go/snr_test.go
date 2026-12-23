@@ -199,7 +199,46 @@ func TestSignalToNoiseValidationOrder(t *testing.T) {
 
 // Given the public Rust modules, when inspected, then their functions equal the Go inventory.
 func TestEveryRustFunctionHasAGoFunction(t *testing.T) {
-	ports := map[string]any{
+	ports := snrGoPorts()
+	pattern := regexp.MustCompile(`(?m)^pub fn ([a-z][a-z0-9_]*)`)
+	pendingGo := pendingGoNames()
+	seen := make(map[string]bool)
+	seenPending := make(map[string]bool)
+	for _, module := range []string{"airmass", "chapman", "extinction", "fluxdensity", "horizon", "magnitude", "platescale", "refraction", "snr"} {
+		source, _, _ := strings.Cut(readSnrRustModule(t, module), "#[cfg(test)]")
+		for _, match := range pattern.FindAllStringSubmatch(source, -1) {
+			name := match[1]
+			if pendingGo[name] {
+				reject(t, ports[name] != nil, "pendingGo name %s has a Go function", name)
+				seenPending[name] = true
+				continue
+			}
+			reject(t, seen[name], "duplicate Rust function %s", name)
+			seen[name] = true
+			reject(t, ports[name] == nil, "Rust function %s has no Go port", name)
+		}
+	}
+	for name := range pendingGo {
+		reject(t, !seenPending[name], "pendingGo name %s is absent from Rust", name)
+	}
+	for name := range ports {
+		reject(t, !seen[name], "Go inventory function %s absent from Rust", name)
+	}
+	reject(t, len(ports) != 53 || len(seen) != 53, "inventory: Go %d, Rust %d", len(ports), len(seen))
+}
+
+func readSnrRustModule(t *testing.T, module string) string {
+	t.Helper()
+	data, err := fs.ReadFile(repoDir(t, "src"), module+".rs")
+	if err != nil {
+		t.Fatal(err)
+	}
+	return string(data)
+}
+
+// snrGoPorts returns the fixed table of Go functions or names for the inventory test.
+func snrGoPorts() map[string]any {
+	return map[string]any{
 		"airmass_plane_parallel":         AirmassPlaneParallel[float64],
 		"airmass_spherical":              AirmassSpherical[float64],
 		"airmass_exponential":            AirmassExponential[float64],
@@ -254,10 +293,13 @@ func TestEveryRustFunctionHasAGoFunction(t *testing.T) {
 		"exposure_time_ccd":              ExposureTimeCcd[float64],
 		"limiting_source_rate_ccd":       LimitingSourceRateCcd[float64],
 	}
-	pattern := regexp.MustCompile(`(?m)^pub fn ([a-z][a-z0-9_]*)`)
+}
+
+// pendingGoNames returns the fixed table of Go functions or names for the inventory test.
+func pendingGoNames() map[string]bool {
 	// pendingGo lists each Rust uncertain form (the _u, _u_f32 and _propagate functions) that Go does not
 	// have yet. The Go row for uncertain numbers empties this list.
-	pendingGo := map[string]bool{
+	return map[string]bool{
 		"ab_magnitude_propagate":                  true,
 		"ab_magnitude_u":                          true,
 		"ab_magnitude_u_f32":                      true,
@@ -349,36 +391,4 @@ func TestEveryRustFunctionHasAGoFunction(t *testing.T) {
 		"zenith_distance_u":                       true,
 		"zenith_distance_u_f32":                   true,
 	}
-	seen := make(map[string]bool)
-	seenPending := make(map[string]bool)
-	for _, module := range []string{"airmass", "chapman", "extinction", "fluxdensity", "horizon", "magnitude", "platescale", "refraction", "snr"} {
-		source, _, _ := strings.Cut(readSnrRustModule(t, module), "#[cfg(test)]")
-		for _, match := range pattern.FindAllStringSubmatch(source, -1) {
-			name := match[1]
-			if pendingGo[name] {
-				reject(t, ports[name] != nil, "pendingGo name %s has a Go function", name)
-				seenPending[name] = true
-				continue
-			}
-			reject(t, seen[name], "duplicate Rust function %s", name)
-			seen[name] = true
-			reject(t, ports[name] == nil, "Rust function %s has no Go port", name)
-		}
-	}
-	for name := range pendingGo {
-		reject(t, !seenPending[name], "pendingGo name %s is absent from Rust", name)
-	}
-	for name := range ports {
-		reject(t, !seen[name], "Go inventory function %s absent from Rust", name)
-	}
-	reject(t, len(ports) != 53 || len(seen) != 53, "inventory: Go %d, Rust %d", len(ports), len(seen))
-}
-
-func readSnrRustModule(t *testing.T, module string) string {
-	t.Helper()
-	data, err := fs.ReadFile(repoDir(t, "src"), module+".rs")
-	if err != nil {
-		t.Fatal(err)
-	}
-	return string(data)
 }
