@@ -382,15 +382,6 @@ const pendingGoText = `
 	optical_depth_power_law_propagate
 	optical_depth_power_law_u
 	optical_depth_power_law_u_f32
-	ozone_column_from_dobson_propagate
-	ozone_column_from_dobson_u
-	ozone_column_from_dobson_u_f32
-	ozone_extinction_magnitude_propagate
-	ozone_extinction_magnitude_u
-	ozone_extinction_magnitude_u_f32
-	ozone_optical_depth_propagate
-	ozone_optical_depth_u
-	ozone_optical_depth_u_f32
 	parallactic_angle_propagate
 	parallactic_angle_rate_propagate
 	parallactic_angle_rate_u
