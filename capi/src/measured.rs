@@ -10,8 +10,8 @@
 
 use ricemath_astro_obs::uncertain::{Measured, Uncertain, UncertainError};
 use ricemath_astro_obs::{
-    airmass, chapman, extinction, fluxdensity, horizon, magnitude, ozone, platescale,
-    refraction, seeing, snr,
+    airmass, chapman, extinction, fluxdensity, horizon, magnitude, ozone, platescale, refraction,
+    seeing, snr,
 };
 
 use crate::note::{RM_ASTRO_OBS_NOTE_NEAR_LIMIT, RM_ASTRO_OBS_NOTE_UNAVAILABLE};
@@ -59,7 +59,11 @@ fn guarded<N>(f: impl FnOnce() -> N) -> Result<N, ()> {
 fn bad_std_dev(params: &[&str], sds: &[f64]) -> Option<Fault> {
     let i = sds.iter().position(|s| !(s.is_finite() && *s >= 0.0))?;
     Some(Fault {
-        code: at(RM_ASTROOBS_INVALID_INPUT, params.get(i).copied().unwrap_or(""), params),
+        code: at(
+            RM_ASTROOBS_INVALID_INPUT,
+            params.get(i).copied().unwrap_or(""),
+            params,
+        ),
         field: "std_dev",
         reason: "std_dev is negative, infinite or NaN",
     })
