@@ -1,0 +1,25 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 720 420" width="720" height="420" role="img" font-family="sans-serif">
+  <title>Airmass of a flat sheet of air</title>
+  <desc>A flat layer of air sits on the ground. A ray straight up from the observer crosses the layer once. A ray at zenith distance z crosses it along a longer slanted path. The path is longer by the factor 1 divided by cos z. Illustration, not to scale.</desc>
+  <rect width="720" height="420" rx="10" fill="#f4f6fa"/>
+  <rect x="40" y="70" width="640" height="220" fill="#9ec5ee" fill-opacity="0.45"/>
+  <line x1="40" y1="70" x2="680" y2="70" stroke="#4a6b8a" stroke-width="2" stroke-dasharray="8 5"/>
+  <rect x="40" y="290" width="640" height="40" fill="#8a7a5a"/>
+  <text x="50" y="62" font-size="14" fill="#1f2933">top of the air (flat sheet)</text>
+  <text x="50" y="322" font-size="14" fill="#fff">ground</text>
+  <text x="400" y="190" font-size="14" fill="#1f2933" opacity="0.8">air</text>
+  <circle cx="200" cy="290" r="6" fill="#c0392b"/>
+  <text x="120" y="352" font-size="14" fill="#1f2933">observer</text>
+  <line x1="200" y1="290" x2="200" y2="40" stroke="#1f2933" stroke-width="2.5" stroke-dasharray="3 4"/>
+  <polygon points="200,34 194,46 206,46" fill="#1f2933"/>
+  <text x="208" y="32" font-size="14" fill="#1f2933">zenith (straight up)</text>
+  <line x1="200" y1="290" x2="200" y2="70" stroke="#1d6fb8" stroke-width="4"/>
+  <text x="70" y="186" font-size="14" fill="#1d6fb8">straight up:</text>
+  <text x="70" y="204" font-size="14" fill="#1d6fb8">airmass = 1</text>
+  <line x1="200" y1="290" x2="500" y2="70" stroke="#d2691e" stroke-width="4"/>
+  <text x="420" y="145" font-size="14" fill="#a24a0e" transform="rotate(-36.2 420 145)">slanted ray</text>
+  <path d="M 200 245 A 45 45 0 0 1 236 262" fill="none" stroke="#1f2933" stroke-width="2"/>
+  <text x="222" y="238" font-size="16" fill="#1f2933" font-style="italic">z</text>
+  <text x="300" y="385" font-size="15" fill="#1f2933">flat sheet: airmass = 1 / cos z (z = zenith distance)</text>
+  <text x="300" y="405" font-size="14" fill="#3b4752">Example: z = 60 degrees gives 2. Illustration, not to scale.</text>
+</svg>
