@@ -1022,3 +1022,559 @@ pub fn differential_refraction_u_f32(
     )?;
     narrow(x, p.output)
 }
+fn refraction_tan_series_gradient(v: [f64; 3], _x: f64) -> [f64; 3] {
+    let [z, a, b] = v;
+    let t = libm::tan(z);
+    let t2 = t * t;
+    [(1.0 + t2) * (a + 3.0 * b * t2), t, t * t2]
+}
+
+fn refraction_tan_series_core(
+    value: [f64; 3],
+    std_dev: [f64; 3],
+    correlation: Option<&[[f64; 3]; 3]>,
+    tolerant: bool,
+) -> Result<Propagated<f64, 3>, UncertainError> {
+    const LIMITS: [Limit; 3] = [
+        Limit {
+            name: "apparent_zenith",
+            lo: 0.0,
+            hi: core::f64::consts::FRAC_PI_2,
+        },
+        Limit {
+            name: "a",
+            lo: f64::NEG_INFINITY,
+            hi: f64::INFINITY,
+        },
+        Limit {
+            name: "b",
+            lo: f64::NEG_INFINITY,
+            hi: f64::INFINITY,
+        },
+    ];
+    const REASONS: [&str; 3] = [
+        "no single finite slope with respect to apparent_zenith",
+        "no single finite slope with respect to a",
+        "no single finite slope with respect to b",
+    ];
+    let v = value;
+    let x = refraction_tan_series(v[0], v[1], v[2])?;
+    let g = refraction_tan_series_gradient(v, x);
+    let extra = None;
+    propagate_with(
+        &LIMITS,
+        &REASONS,
+        x,
+        g,
+        value,
+        std_dev,
+        correlation,
+        tolerant,
+        extra,
+    )
+}
+
+
+/// The tangent-series refraction of an apparent zenith distance, with the gradient (low-level form).
+///
+/// # Usage
+///
+/// Arrays of value and standard deviation and an optional correlation matrix (symmetric, diagonal 1,
+/// positive semidefinite). The gradient holds every partial derivative, also of an exact input.
+/// The value has the bits of the plain [`refraction_tan_series`]; the standard deviation comes from the exact
+/// partial derivatives. An input within 2 standard deviations of its limit gives a `near_limit`
+/// warning.
+///
+/// # Errors
+///
+/// The error of the plain call, a negative, infinite or NaN standard deviation, or an output that
+/// is unavailable because an input has no single finite slope.
+///
+/// # Examples
+///
+/// ```
+/// use ricemath_astro_obs::refraction::refraction_tan_series_propagate;
+/// let p = refraction_tan_series_propagate([0.5, 0.00029, -2.6e-07], [0.005, 2.9e-06, -2.6e-09], None).unwrap();
+/// assert!(p.output.std_dev > 0.0);
+/// assert_eq!(p.gradient.len(), 3);
+/// ```
+///
+/// # How it fits
+///
+/// This form of [`refraction_tan_series`] carries a standard deviation with each number.
+///
+/// # See also
+///
+/// [`refraction_tan_series`], the plain call; [`Measured`] and [`Uncertain`].
+pub fn refraction_tan_series_propagate(
+    value: [f64; 3],
+    std_dev: [f64; 3],
+    correlation: Option<&[[f64; 3]; 3]>,
+) -> Result<Propagated<f64, 3>, UncertainError> {
+    refraction_tan_series_core(value, std_dev, correlation, false)
+}
+
+/// The tangent-series refraction of an apparent zenith distance, with its standard deviation.
+///
+/// # Usage
+///
+/// One `Measured` for each input, in the order of the plain function.
+/// The value has the bits of the plain [`refraction_tan_series`]; the standard deviation comes from the exact
+/// partial derivatives. An input within 2 standard deviations of its limit gives a `near_limit`
+/// warning.
+///
+/// # Errors
+///
+/// The error of the plain call, a negative, infinite or NaN standard deviation, or an output that
+/// is unavailable because an input has no single finite slope.
+///
+/// # Examples
+///
+/// ```
+/// use ricemath_astro_obs::uncertain::Measured;
+/// use ricemath_astro_obs::refraction::refraction_tan_series_u;
+/// let y = refraction_tan_series_u(
+/// Measured::new(0.5, 0.005).unwrap(),
+/// Measured::new(0.00029, 2.9e-06).unwrap(),
+/// Measured::new(-2.6e-07, -2.6e-09).unwrap(),
+/// ).unwrap();
+/// assert!(y.std_dev > 0.0);
+/// ```
+///
+/// # How it fits
+///
+/// This form of [`refraction_tan_series`] carries a standard deviation with each number.
+///
+/// # See also
+///
+/// [`refraction_tan_series`], the plain call; [`Measured`] and [`Uncertain`].
+pub fn refraction_tan_series_u(apparent_zenith: Measured<f64>, a: Measured<f64>, b: Measured<f64>) -> Result<Uncertain<f64>, UncertainError> {
+    refraction_tan_series_core([apparent_zenith.value(), a.value(), b.value()], [apparent_zenith.std_dev(), a.std_dev(), b.std_dev()], None, true).map(|p| p.output)
+}
+
+/// The tangent-series refraction of an apparent zenith distance, with its standard deviation (`f32` form: the derivatives run in `f64`, the value is the
+/// plain `f32` result).
+///
+/// # Usage
+///
+/// One `Measured` for each input, in the order of the plain function.
+/// The value has the bits of the plain [`refraction_tan_series`]; the standard deviation comes from the exact
+/// partial derivatives. An input within 2 standard deviations of its limit gives a `near_limit`
+/// warning.
+///
+/// # Errors
+///
+/// The error of the plain call, a negative, infinite or NaN standard deviation, or an output that
+/// is unavailable because an input has no single finite slope.
+///
+/// # Examples
+///
+/// ```
+/// use ricemath_astro_obs::uncertain::Measured;
+/// use ricemath_astro_obs::refraction::refraction_tan_series_u_f32;
+/// let y = refraction_tan_series_u_f32(
+/// Measured::new(0.5, 0.005).unwrap(),
+/// Measured::new(0.00029, 2.9e-06).unwrap(),
+/// Measured::new(-2.6e-07, -2.6e-09).unwrap(),
+/// ).unwrap();
+/// assert!(y.std_dev > 0.0);
+/// ```
+///
+/// # How it fits
+///
+/// This form of [`refraction_tan_series`] carries a standard deviation with each number.
+///
+/// # See also
+///
+/// [`refraction_tan_series`], the plain call; [`Measured`] and [`Uncertain`].
+pub fn refraction_tan_series_u_f32(apparent_zenith: Measured<f32>, a: Measured<f32>, b: Measured<f32>) -> Result<Uncertain<f32>, UncertainError> {
+    let x = refraction_tan_series(apparent_zenith.value(), a.value(), b.value())?;
+    let p = refraction_tan_series_core([f64::from(apparent_zenith.value()), f64::from(a.value()), f64::from(b.value())], [f64::from(apparent_zenith.std_dev()), f64::from(a.std_dev()), f64::from(b.std_dev())], None, true)?;
+    narrow(x, p.output)
+}
+
+fn refraction_shell_from_apparent_gradient(v: [f64; 3], _x: f64) -> [f64; 3] {
+    let [z, n, k] = v;
+    let s = libm::sin(z);
+    let c = libm::cos(z);
+    let rho = k / (k + 1.0);
+    let vv = s * rho;
+    let u = n * vv;
+    let a = libm::sqrt((1.0 - u) * (1.0 + u));
+    let b = libm::sqrt((1.0 - vv) * (1.0 + vv));
+    let cb = (n - 1.0) * (n + 1.0);
+    let br = cb / (a * b * (n * b + a));
+    [rho * c * br, vv / a, s / ((k + 1.0) * (k + 1.0)) * br]
+}
+
+fn refraction_shell_from_apparent_edge(v: [f64; 3], sd: [f64; 3], _x: f64, _g: [f64; 3]) -> Option<&'static str> {
+    let [z, n, k] = v;
+    let [d0, d1, d2] = sd;
+    let rho = k / (k + 1.0);
+    let (s, c) = (libm::sin(z), libm::cos(z));
+    let k1 = (k + 1.0) * (k + 1.0);
+    let sd_u = (n * rho * c).abs() * d0 + (rho * s).abs() * d1 + (n * s / k1).abs() * d2;
+    (n * rho * s + 2.0 * sd_u > 1.0).then_some("apparent_zenith")
+}
+
+fn refraction_shell_from_apparent_core(
+    value: [f64; 3],
+    std_dev: [f64; 3],
+    correlation: Option<&[[f64; 3]; 3]>,
+    tolerant: bool,
+) -> Result<Propagated<f64, 3>, UncertainError> {
+    const LIMITS: [Limit; 3] = [
+        Limit {
+            name: "apparent_zenith",
+            lo: 0.0,
+            hi: core::f64::consts::FRAC_PI_2,
+        },
+        Limit {
+            name: "index",
+            lo: 1.0,
+            hi: f64::INFINITY,
+        },
+        Limit {
+            name: "radius_ratio",
+            lo: 0.0,
+            hi: f64::INFINITY,
+        },
+    ];
+    const REASONS: [&str; 3] = [
+        "no single finite slope with respect to apparent_zenith",
+        "no single finite slope with respect to index",
+        "no single finite slope with respect to radius_ratio",
+    ];
+    let v = value;
+    let x = refraction_shell_from_apparent(v[0], v[1], v[2])?;
+    let g = refraction_shell_from_apparent_gradient(v, x);
+    let extra = refraction_shell_from_apparent_edge(v, std_dev, x, g);
+    propagate_with(
+        &LIMITS,
+        &REASONS,
+        x,
+        g,
+        value,
+        std_dev,
+        correlation,
+        tolerant,
+        extra,
+    )
+}
+
+
+/// The refraction of a thin air shell, from the apparent zenith distance, with the gradient (low-level form).
+///
+/// # Usage
+///
+/// Arrays of value and standard deviation and an optional correlation matrix (symmetric, diagonal 1,
+/// positive semidefinite). The gradient holds every partial derivative, also of an exact input.
+/// The value has the bits of the plain [`refraction_shell_from_apparent`]; the standard deviation comes from the exact
+/// partial derivatives. An input within 2 standard deviations of its limit gives a `near_limit`
+/// warning.
+///
+/// # Errors
+///
+/// The error of the plain call, a negative, infinite or NaN standard deviation, or an output that
+/// is unavailable because an input has no single finite slope.
+///
+/// # Examples
+///
+/// ```
+/// use ricemath_astro_obs::refraction::refraction_shell_from_apparent_propagate;
+/// let p = refraction_shell_from_apparent_propagate([0.8, 1.000277, 800.0], [0.008, 0.010002770000000001, 8.0], None).unwrap();
+/// assert!(p.output.std_dev > 0.0);
+/// assert_eq!(p.gradient.len(), 3);
+/// ```
+///
+/// # How it fits
+///
+/// This form of [`refraction_shell_from_apparent`] carries a standard deviation with each number.
+///
+/// # See also
+///
+/// [`refraction_shell_from_apparent`], the plain call; [`Measured`] and [`Uncertain`].
+pub fn refraction_shell_from_apparent_propagate(
+    value: [f64; 3],
+    std_dev: [f64; 3],
+    correlation: Option<&[[f64; 3]; 3]>,
+) -> Result<Propagated<f64, 3>, UncertainError> {
+    refraction_shell_from_apparent_core(value, std_dev, correlation, false)
+}
+
+/// The refraction of a thin air shell, from the apparent zenith distance, with its standard deviation.
+///
+/// # Usage
+///
+/// One `Measured` for each input, in the order of the plain function.
+/// The value has the bits of the plain [`refraction_shell_from_apparent`]; the standard deviation comes from the exact
+/// partial derivatives. An input within 2 standard deviations of its limit gives a `near_limit`
+/// warning.
+///
+/// # Errors
+///
+/// The error of the plain call, a negative, infinite or NaN standard deviation, or an output that
+/// is unavailable because an input has no single finite slope.
+///
+/// # Examples
+///
+/// ```
+/// use ricemath_astro_obs::uncertain::Measured;
+/// use ricemath_astro_obs::refraction::refraction_shell_from_apparent_u;
+/// let y = refraction_shell_from_apparent_u(
+/// Measured::new(0.8, 0.008).unwrap(),
+/// Measured::new(1.000277, 0.010002770000000001).unwrap(),
+/// Measured::new(800.0, 8.0).unwrap(),
+/// ).unwrap();
+/// assert!(y.std_dev > 0.0);
+/// ```
+///
+/// # How it fits
+///
+/// This form of [`refraction_shell_from_apparent`] carries a standard deviation with each number.
+///
+/// # See also
+///
+/// [`refraction_shell_from_apparent`], the plain call; [`Measured`] and [`Uncertain`].
+pub fn refraction_shell_from_apparent_u(apparent_zenith: Measured<f64>, index: Measured<f64>, radius_ratio: Measured<f64>) -> Result<Uncertain<f64>, UncertainError> {
+    refraction_shell_from_apparent_core([apparent_zenith.value(), index.value(), radius_ratio.value()], [apparent_zenith.std_dev(), index.std_dev(), radius_ratio.std_dev()], None, true).map(|p| p.output)
+}
+
+/// The refraction of a thin air shell, from the apparent zenith distance, with its standard deviation (`f32` form: the derivatives run in `f64`, the value is the
+/// plain `f32` result).
+///
+/// # Usage
+///
+/// One `Measured` for each input, in the order of the plain function.
+/// The value has the bits of the plain [`refraction_shell_from_apparent`]; the standard deviation comes from the exact
+/// partial derivatives. An input within 2 standard deviations of its limit gives a `near_limit`
+/// warning.
+///
+/// # Errors
+///
+/// The error of the plain call, a negative, infinite or NaN standard deviation, or an output that
+/// is unavailable because an input has no single finite slope.
+///
+/// # Examples
+///
+/// ```
+/// use ricemath_astro_obs::uncertain::Measured;
+/// use ricemath_astro_obs::refraction::refraction_shell_from_apparent_u_f32;
+/// let y = refraction_shell_from_apparent_u_f32(
+/// Measured::new(0.8, 0.008).unwrap(),
+/// Measured::new(1.000277, 0.010002770000000001).unwrap(),
+/// Measured::new(800.0, 8.0).unwrap(),
+/// ).unwrap();
+/// assert!(y.std_dev > 0.0);
+/// ```
+///
+/// # How it fits
+///
+/// This form of [`refraction_shell_from_apparent`] carries a standard deviation with each number.
+///
+/// # See also
+///
+/// [`refraction_shell_from_apparent`], the plain call; [`Measured`] and [`Uncertain`].
+pub fn refraction_shell_from_apparent_u_f32(apparent_zenith: Measured<f32>, index: Measured<f32>, radius_ratio: Measured<f32>) -> Result<Uncertain<f32>, UncertainError> {
+    let x = refraction_shell_from_apparent(apparent_zenith.value(), index.value(), radius_ratio.value())?;
+    let p = refraction_shell_from_apparent_core([f64::from(apparent_zenith.value()), f64::from(index.value()), f64::from(radius_ratio.value())], [f64::from(apparent_zenith.std_dev()), f64::from(index.std_dev()), f64::from(radius_ratio.std_dev())], None, true)?;
+    narrow(x, p.output)
+}
+
+fn refraction_shell_from_true_gradient(v: [f64; 3], x: f64) -> [f64; 3] {
+    let [zt, n, k] = v;
+    let za = zt - x;
+    let s = libm::sin(za);
+    let c = libm::cos(za);
+    let rho = k / (k + 1.0);
+    let vv = s * rho;
+    let u = n * vv;
+    let a = libm::sqrt((1.0 - u) * (1.0 + u));
+    let b = libm::sqrt((1.0 - vv) * (1.0 + vv));
+    let cb = (n - 1.0) * (n + 1.0);
+    let nb = n * b + a;
+    let w = rho * c * cb / (b * nb);
+    let den = a + w;
+    [w / den, vv / den, s / ((k + 1.0) * (k + 1.0)) * cb / (b * nb) / den]
+}
+
+fn refraction_shell_from_true_edge(v: [f64; 3], sd: [f64; 3], x: f64, g: [f64; 3]) -> Option<&'static str> {
+    let [zt, n, k] = v;
+    let za = zt - x;
+    let rho = k / (k + 1.0);
+    let (s, c) = (libm::sin(za), libm::cos(za));
+    let k1 = (k + 1.0) * (k + 1.0);
+    let [g0, g1, g2] = g;
+    let [e0, e1, e2] = [
+        n * rho * c * (1.0 - g0),
+        rho * s - n * rho * c * g1,
+        n * s / k1 - n * rho * c * g2,
+    ];
+    let [d0, d1, d2] = sd;
+    let sd_u = e0.abs() * d0 + e1.abs() * d1 + e2.abs() * d2;
+    (n * rho * s + 2.0 * sd_u > 1.0).then_some("true_zenith")
+}
+
+fn refraction_shell_from_true_core(
+    value: [f64; 3],
+    std_dev: [f64; 3],
+    correlation: Option<&[[f64; 3]; 3]>,
+    tolerant: bool,
+) -> Result<Propagated<f64, 3>, UncertainError> {
+    const LIMITS: [Limit; 3] = [
+        Limit {
+            name: "true_zenith",
+            lo: 0.0,
+            hi: core::f64::consts::FRAC_PI_2,
+        },
+        Limit {
+            name: "index",
+            lo: 1.0,
+            hi: f64::INFINITY,
+        },
+        Limit {
+            name: "radius_ratio",
+            lo: 0.0,
+            hi: f64::INFINITY,
+        },
+    ];
+    const REASONS: [&str; 3] = [
+        "no single finite slope with respect to true_zenith",
+        "no single finite slope with respect to index",
+        "no single finite slope with respect to radius_ratio",
+    ];
+    let v = value;
+    let x = refraction_shell_from_true(v[0], v[1], v[2])?;
+    let g = refraction_shell_from_true_gradient(v, x);
+    let extra = refraction_shell_from_true_edge(v, std_dev, x, g);
+    propagate_with(
+        &LIMITS,
+        &REASONS,
+        x,
+        g,
+        value,
+        std_dev,
+        correlation,
+        tolerant,
+        extra,
+    )
+}
+
+
+/// The refraction of a thin air shell, from the true zenith distance, with the gradient (low-level form).
+///
+/// # Usage
+///
+/// Arrays of value and standard deviation and an optional correlation matrix (symmetric, diagonal 1,
+/// positive semidefinite). The gradient holds every partial derivative, also of an exact input.
+/// The value has the bits of the plain [`refraction_shell_from_true`]; the standard deviation comes from the exact
+/// partial derivatives. An input within 2 standard deviations of its limit gives a `near_limit`
+/// warning.
+///
+/// # Errors
+///
+/// The error of the plain call, a negative, infinite or NaN standard deviation, or an output that
+/// is unavailable because an input has no single finite slope.
+///
+/// # Examples
+///
+/// ```
+/// use ricemath_astro_obs::refraction::refraction_shell_from_true_propagate;
+/// let p = refraction_shell_from_true_propagate([0.8, 1.000277, 800.0], [0.008, 0.010002770000000001, 8.0], None).unwrap();
+/// assert!(p.output.std_dev > 0.0);
+/// assert_eq!(p.gradient.len(), 3);
+/// ```
+///
+/// # How it fits
+///
+/// This form of [`refraction_shell_from_true`] carries a standard deviation with each number.
+///
+/// # See also
+///
+/// [`refraction_shell_from_true`], the plain call; [`Measured`] and [`Uncertain`].
+pub fn refraction_shell_from_true_propagate(
+    value: [f64; 3],
+    std_dev: [f64; 3],
+    correlation: Option<&[[f64; 3]; 3]>,
+) -> Result<Propagated<f64, 3>, UncertainError> {
+    refraction_shell_from_true_core(value, std_dev, correlation, false)
+}
+
+/// The refraction of a thin air shell, from the true zenith distance, with its standard deviation.
+///
+/// # Usage
+///
+/// One `Measured` for each input, in the order of the plain function.
+/// The value has the bits of the plain [`refraction_shell_from_true`]; the standard deviation comes from the exact
+/// partial derivatives. An input within 2 standard deviations of its limit gives a `near_limit`
+/// warning.
+///
+/// # Errors
+///
+/// The error of the plain call, a negative, infinite or NaN standard deviation, or an output that
+/// is unavailable because an input has no single finite slope.
+///
+/// # Examples
+///
+/// ```
+/// use ricemath_astro_obs::uncertain::Measured;
+/// use ricemath_astro_obs::refraction::refraction_shell_from_true_u;
+/// let y = refraction_shell_from_true_u(
+/// Measured::new(0.8, 0.008).unwrap(),
+/// Measured::new(1.000277, 0.010002770000000001).unwrap(),
+/// Measured::new(800.0, 8.0).unwrap(),
+/// ).unwrap();
+/// assert!(y.std_dev > 0.0);
+/// ```
+///
+/// # How it fits
+///
+/// This form of [`refraction_shell_from_true`] carries a standard deviation with each number.
+///
+/// # See also
+///
+/// [`refraction_shell_from_true`], the plain call; [`Measured`] and [`Uncertain`].
+pub fn refraction_shell_from_true_u(true_zenith: Measured<f64>, index: Measured<f64>, radius_ratio: Measured<f64>) -> Result<Uncertain<f64>, UncertainError> {
+    refraction_shell_from_true_core([true_zenith.value(), index.value(), radius_ratio.value()], [true_zenith.std_dev(), index.std_dev(), radius_ratio.std_dev()], None, true).map(|p| p.output)
+}
+
+/// The refraction of a thin air shell, from the true zenith distance, with its standard deviation (`f32` form: the derivatives run in `f64`, the value is the
+/// plain `f32` result).
+///
+/// # Usage
+///
+/// One `Measured` for each input, in the order of the plain function.
+/// The value has the bits of the plain [`refraction_shell_from_true`]; the standard deviation comes from the exact
+/// partial derivatives. An input within 2 standard deviations of its limit gives a `near_limit`
+/// warning.
+///
+/// # Errors
+///
+/// The error of the plain call, a negative, infinite or NaN standard deviation, or an output that
+/// is unavailable because an input has no single finite slope.
+///
+/// # Examples
+///
+/// ```
+/// use ricemath_astro_obs::uncertain::Measured;
+/// use ricemath_astro_obs::refraction::refraction_shell_from_true_u_f32;
+/// let y = refraction_shell_from_true_u_f32(
+/// Measured::new(0.8, 0.008).unwrap(),
+/// Measured::new(1.000277, 0.010002770000000001).unwrap(),
+/// Measured::new(800.0, 8.0).unwrap(),
+/// ).unwrap();
+/// assert!(y.std_dev > 0.0);
+/// ```
+///
+/// # How it fits
+///
+/// This form of [`refraction_shell_from_true`] carries a standard deviation with each number.
+///
+/// # See also
+///
+/// [`refraction_shell_from_true`], the plain call; [`Measured`] and [`Uncertain`].
+pub fn refraction_shell_from_true_u_f32(true_zenith: Measured<f32>, index: Measured<f32>, radius_ratio: Measured<f32>) -> Result<Uncertain<f32>, UncertainError> {
+    let x = refraction_shell_from_true(true_zenith.value(), index.value(), radius_ratio.value())?;
+    let p = refraction_shell_from_true_core([f64::from(true_zenith.value()), f64::from(index.value()), f64::from(radius_ratio.value())], [f64::from(true_zenith.std_dev()), f64::from(index.std_dev()), f64::from(radius_ratio.std_dev())], None, true)?;
+    narrow(x, p.output)
+}

@@ -180,3 +180,489 @@ pub fn seeing_fwhm_power<T: Float>(
     let exponent = -(wavelength / reference_wavelength).ln() / T::from(5_u16);
     value(fwhm_ref * exponent.exp())
 }
+
+use crate::uncertain::{
+    Limit, Measured, Propagated, Uncertain, UncertainError, narrow, propagate_with,
+};
+fn dawes_limit_gradient(v: [f64; 1], x: f64) -> [f64; 1] {
+    let [d] = v;
+    [-x / d]
+}
+
+fn dawes_limit_core(
+    value: [f64; 1],
+    std_dev: [f64; 1],
+    correlation: Option<&[[f64; 1]; 1]>,
+    tolerant: bool,
+) -> Result<Propagated<f64, 1>, UncertainError> {
+    const LIMITS: [Limit; 1] = [
+        Limit {
+            name: "aperture",
+            lo: 0.0,
+            hi: f64::INFINITY,
+        },
+    ];
+    const REASONS: [&str; 1] = [
+        "no single finite slope with respect to aperture",
+    ];
+    let v = value;
+    let x = dawes_limit(v[0])?;
+    let g = dawes_limit_gradient(v, x);
+    let extra = None;
+    propagate_with(
+        &LIMITS,
+        &REASONS,
+        x,
+        g,
+        value,
+        std_dev,
+        correlation,
+        tolerant,
+        extra,
+    )
+}
+
+
+/// The Dawes limit of an aperture, with the gradient (low-level form).
+///
+/// # Usage
+///
+/// Arrays of value and standard deviation and an optional correlation matrix (symmetric, diagonal 1,
+/// positive semidefinite). The gradient holds every partial derivative, also of an exact input.
+/// The value has the bits of the plain [`dawes_limit`]; the standard deviation comes from the exact
+/// partial derivatives. An input within 2 standard deviations of its limit gives a `near_limit`
+/// warning.
+///
+/// # Errors
+///
+/// The error of the plain call, a negative, infinite or NaN standard deviation, or an output that
+/// is unavailable because an input has no single finite slope.
+///
+/// # Examples
+///
+/// ```
+/// use ricemath_astro_obs::seeing::dawes_limit_propagate;
+/// let p = dawes_limit_propagate([100.0], [1.0], None).unwrap();
+/// assert!(p.output.std_dev > 0.0);
+/// assert_eq!(p.gradient.len(), 1);
+/// ```
+///
+/// # How it fits
+///
+/// This form of [`dawes_limit`] carries a standard deviation with each number.
+///
+/// # See also
+///
+/// [`dawes_limit`], the plain call; [`Measured`] and [`Uncertain`].
+pub fn dawes_limit_propagate(
+    value: [f64; 1],
+    std_dev: [f64; 1],
+    correlation: Option<&[[f64; 1]; 1]>,
+) -> Result<Propagated<f64, 1>, UncertainError> {
+    dawes_limit_core(value, std_dev, correlation, false)
+}
+
+/// The Dawes limit of an aperture, with its standard deviation.
+///
+/// # Usage
+///
+/// One `Measured` for each input, in the order of the plain function.
+/// The value has the bits of the plain [`dawes_limit`]; the standard deviation comes from the exact
+/// partial derivatives. An input within 2 standard deviations of its limit gives a `near_limit`
+/// warning.
+///
+/// # Errors
+///
+/// The error of the plain call, a negative, infinite or NaN standard deviation, or an output that
+/// is unavailable because an input has no single finite slope.
+///
+/// # Examples
+///
+/// ```
+/// use ricemath_astro_obs::uncertain::Measured;
+/// use ricemath_astro_obs::seeing::dawes_limit_u;
+/// let y = dawes_limit_u(
+/// Measured::new(100.0, 1.0).unwrap(),
+/// ).unwrap();
+/// assert!(y.std_dev > 0.0);
+/// ```
+///
+/// # How it fits
+///
+/// This form of [`dawes_limit`] carries a standard deviation with each number.
+///
+/// # See also
+///
+/// [`dawes_limit`], the plain call; [`Measured`] and [`Uncertain`].
+pub fn dawes_limit_u(aperture: Measured<f64>) -> Result<Uncertain<f64>, UncertainError> {
+    dawes_limit_core([aperture.value()], [aperture.std_dev()], None, true).map(|p| p.output)
+}
+
+/// The Dawes limit of an aperture, with its standard deviation (`f32` form: the derivatives run in `f64`, the value is the
+/// plain `f32` result).
+///
+/// # Usage
+///
+/// One `Measured` for each input, in the order of the plain function.
+/// The value has the bits of the plain [`dawes_limit`]; the standard deviation comes from the exact
+/// partial derivatives. An input within 2 standard deviations of its limit gives a `near_limit`
+/// warning.
+///
+/// # Errors
+///
+/// The error of the plain call, a negative, infinite or NaN standard deviation, or an output that
+/// is unavailable because an input has no single finite slope.
+///
+/// # Examples
+///
+/// ```
+/// use ricemath_astro_obs::uncertain::Measured;
+/// use ricemath_astro_obs::seeing::dawes_limit_u_f32;
+/// let y = dawes_limit_u_f32(
+/// Measured::new(100.0, 1.0).unwrap(),
+/// ).unwrap();
+/// assert!(y.std_dev > 0.0);
+/// ```
+///
+/// # How it fits
+///
+/// This form of [`dawes_limit`] carries a standard deviation with each number.
+///
+/// # See also
+///
+/// [`dawes_limit`], the plain call; [`Measured`] and [`Uncertain`].
+pub fn dawes_limit_u_f32(aperture: Measured<f32>) -> Result<Uncertain<f32>, UncertainError> {
+    let x = dawes_limit(aperture.value())?;
+    let p = dawes_limit_core([f64::from(aperture.value())], [f64::from(aperture.std_dev())], None, true)?;
+    narrow(x, p.output)
+}
+
+fn seeing_fwhm_fried_gradient(v: [f64; 2], _x: f64) -> [f64; 2] {
+    let [l, r0] = v;
+    [0.98 / r0, -0.98 * l / (r0 * r0)]
+}
+
+fn seeing_fwhm_fried_core(
+    value: [f64; 2],
+    std_dev: [f64; 2],
+    correlation: Option<&[[f64; 2]; 2]>,
+    tolerant: bool,
+) -> Result<Propagated<f64, 2>, UncertainError> {
+    const LIMITS: [Limit; 2] = [
+        Limit {
+            name: "wavelength",
+            lo: 0.0,
+            hi: f64::INFINITY,
+        },
+        Limit {
+            name: "r0",
+            lo: 0.0,
+            hi: f64::INFINITY,
+        },
+    ];
+    const REASONS: [&str; 2] = [
+        "no single finite slope with respect to wavelength",
+        "no single finite slope with respect to r0",
+    ];
+    let v = value;
+    let x = seeing_fwhm_fried(v[0], v[1])?;
+    let g = seeing_fwhm_fried_gradient(v, x);
+    let extra = None;
+    propagate_with(
+        &LIMITS,
+        &REASONS,
+        x,
+        g,
+        value,
+        std_dev,
+        correlation,
+        tolerant,
+        extra,
+    )
+}
+
+
+/// The Fried-form seeing FWHM, with the gradient (low-level form).
+///
+/// # Usage
+///
+/// Arrays of value and standard deviation and an optional correlation matrix (symmetric, diagonal 1,
+/// positive semidefinite). The gradient holds every partial derivative, also of an exact input.
+/// The value has the bits of the plain [`seeing_fwhm_fried`]; the standard deviation comes from the exact
+/// partial derivatives. An input within 2 standard deviations of its limit gives a `near_limit`
+/// warning.
+///
+/// # Errors
+///
+/// The error of the plain call, a negative, infinite or NaN standard deviation, or an output that
+/// is unavailable because an input has no single finite slope.
+///
+/// # Examples
+///
+/// ```
+/// use ricemath_astro_obs::seeing::seeing_fwhm_fried_propagate;
+/// let p = seeing_fwhm_fried_propagate([5.5e-07, 0.1], [5.5000000000000004e-09, 0.001], None).unwrap();
+/// assert!(p.output.std_dev > 0.0);
+/// assert_eq!(p.gradient.len(), 2);
+/// ```
+///
+/// # How it fits
+///
+/// This form of [`seeing_fwhm_fried`] carries a standard deviation with each number.
+///
+/// # See also
+///
+/// [`seeing_fwhm_fried`], the plain call; [`Measured`] and [`Uncertain`].
+pub fn seeing_fwhm_fried_propagate(
+    value: [f64; 2],
+    std_dev: [f64; 2],
+    correlation: Option<&[[f64; 2]; 2]>,
+) -> Result<Propagated<f64, 2>, UncertainError> {
+    seeing_fwhm_fried_core(value, std_dev, correlation, false)
+}
+
+/// The Fried-form seeing FWHM, with its standard deviation.
+///
+/// # Usage
+///
+/// One `Measured` for each input, in the order of the plain function.
+/// The value has the bits of the plain [`seeing_fwhm_fried`]; the standard deviation comes from the exact
+/// partial derivatives. An input within 2 standard deviations of its limit gives a `near_limit`
+/// warning.
+///
+/// # Errors
+///
+/// The error of the plain call, a negative, infinite or NaN standard deviation, or an output that
+/// is unavailable because an input has no single finite slope.
+///
+/// # Examples
+///
+/// ```
+/// use ricemath_astro_obs::uncertain::Measured;
+/// use ricemath_astro_obs::seeing::seeing_fwhm_fried_u;
+/// let y = seeing_fwhm_fried_u(
+/// Measured::new(5.5e-07, 5.5000000000000004e-09).unwrap(),
+/// Measured::new(0.1, 0.001).unwrap(),
+/// ).unwrap();
+/// assert!(y.std_dev > 0.0);
+/// ```
+///
+/// # How it fits
+///
+/// This form of [`seeing_fwhm_fried`] carries a standard deviation with each number.
+///
+/// # See also
+///
+/// [`seeing_fwhm_fried`], the plain call; [`Measured`] and [`Uncertain`].
+pub fn seeing_fwhm_fried_u(wavelength: Measured<f64>, r0: Measured<f64>) -> Result<Uncertain<f64>, UncertainError> {
+    seeing_fwhm_fried_core([wavelength.value(), r0.value()], [wavelength.std_dev(), r0.std_dev()], None, true).map(|p| p.output)
+}
+
+/// The Fried-form seeing FWHM, with its standard deviation (`f32` form: the derivatives run in `f64`, the value is the
+/// plain `f32` result).
+///
+/// # Usage
+///
+/// One `Measured` for each input, in the order of the plain function.
+/// The value has the bits of the plain [`seeing_fwhm_fried`]; the standard deviation comes from the exact
+/// partial derivatives. An input within 2 standard deviations of its limit gives a `near_limit`
+/// warning.
+///
+/// # Errors
+///
+/// The error of the plain call, a negative, infinite or NaN standard deviation, or an output that
+/// is unavailable because an input has no single finite slope.
+///
+/// # Examples
+///
+/// ```
+/// use ricemath_astro_obs::uncertain::Measured;
+/// use ricemath_astro_obs::seeing::seeing_fwhm_fried_u_f32;
+/// let y = seeing_fwhm_fried_u_f32(
+/// Measured::new(5.5e-07, 5.5000000000000004e-09).unwrap(),
+/// Measured::new(0.1, 0.001).unwrap(),
+/// ).unwrap();
+/// assert!(y.std_dev > 0.0);
+/// ```
+///
+/// # How it fits
+///
+/// This form of [`seeing_fwhm_fried`] carries a standard deviation with each number.
+///
+/// # See also
+///
+/// [`seeing_fwhm_fried`], the plain call; [`Measured`] and [`Uncertain`].
+pub fn seeing_fwhm_fried_u_f32(wavelength: Measured<f32>, r0: Measured<f32>) -> Result<Uncertain<f32>, UncertainError> {
+    let x = seeing_fwhm_fried(wavelength.value(), r0.value())?;
+    let p = seeing_fwhm_fried_core([f64::from(wavelength.value()), f64::from(r0.value())], [f64::from(wavelength.std_dev()), f64::from(r0.std_dev())], None, true)?;
+    narrow(x, p.output)
+}
+
+fn seeing_fwhm_power_gradient(v: [f64; 3], x: f64) -> [f64; 3] {
+    let [f, l, lr] = v;
+    [x / f, -x / (5.0 * l), x / (5.0 * lr)]
+}
+
+fn seeing_fwhm_power_core(
+    value: [f64; 3],
+    std_dev: [f64; 3],
+    correlation: Option<&[[f64; 3]; 3]>,
+    tolerant: bool,
+) -> Result<Propagated<f64, 3>, UncertainError> {
+    const LIMITS: [Limit; 3] = [
+        Limit {
+            name: "fwhm_ref",
+            lo: 0.0,
+            hi: f64::INFINITY,
+        },
+        Limit {
+            name: "wavelength",
+            lo: 0.0,
+            hi: f64::INFINITY,
+        },
+        Limit {
+            name: "reference_wavelength",
+            lo: 0.0,
+            hi: f64::INFINITY,
+        },
+    ];
+    const REASONS: [&str; 3] = [
+        "no single finite slope with respect to fwhm_ref",
+        "no single finite slope with respect to wavelength",
+        "no single finite slope with respect to reference_wavelength",
+    ];
+    let v = value;
+    let x = seeing_fwhm_power(v[0], v[1], v[2])?;
+    let g = seeing_fwhm_power_gradient(v, x);
+    let extra = None;
+    propagate_with(
+        &LIMITS,
+        &REASONS,
+        x,
+        g,
+        value,
+        std_dev,
+        correlation,
+        tolerant,
+        extra,
+    )
+}
+
+
+/// The seeing FWHM scaled to another wavelength, with the gradient (low-level form).
+///
+/// # Usage
+///
+/// Arrays of value and standard deviation and an optional correlation matrix (symmetric, diagonal 1,
+/// positive semidefinite). The gradient holds every partial derivative, also of an exact input.
+/// The value has the bits of the plain [`seeing_fwhm_power`]; the standard deviation comes from the exact
+/// partial derivatives. An input within 2 standard deviations of its limit gives a `near_limit`
+/// warning.
+///
+/// # Errors
+///
+/// The error of the plain call, a negative, infinite or NaN standard deviation, or an output that
+/// is unavailable because an input has no single finite slope.
+///
+/// # Examples
+///
+/// ```
+/// use ricemath_astro_obs::seeing::seeing_fwhm_power_propagate;
+/// let p = seeing_fwhm_power_propagate([4.8e-06, 700.0, 500.0], [4.8e-08, 7.0, 5.0], None).unwrap();
+/// assert!(p.output.std_dev > 0.0);
+/// assert_eq!(p.gradient.len(), 3);
+/// ```
+///
+/// # How it fits
+///
+/// This form of [`seeing_fwhm_power`] carries a standard deviation with each number.
+///
+/// # See also
+///
+/// [`seeing_fwhm_power`], the plain call; [`Measured`] and [`Uncertain`].
+pub fn seeing_fwhm_power_propagate(
+    value: [f64; 3],
+    std_dev: [f64; 3],
+    correlation: Option<&[[f64; 3]; 3]>,
+) -> Result<Propagated<f64, 3>, UncertainError> {
+    seeing_fwhm_power_core(value, std_dev, correlation, false)
+}
+
+/// The seeing FWHM scaled to another wavelength, with its standard deviation.
+///
+/// # Usage
+///
+/// One `Measured` for each input, in the order of the plain function.
+/// The value has the bits of the plain [`seeing_fwhm_power`]; the standard deviation comes from the exact
+/// partial derivatives. An input within 2 standard deviations of its limit gives a `near_limit`
+/// warning.
+///
+/// # Errors
+///
+/// The error of the plain call, a negative, infinite or NaN standard deviation, or an output that
+/// is unavailable because an input has no single finite slope.
+///
+/// # Examples
+///
+/// ```
+/// use ricemath_astro_obs::uncertain::Measured;
+/// use ricemath_astro_obs::seeing::seeing_fwhm_power_u;
+/// let y = seeing_fwhm_power_u(
+/// Measured::new(4.8e-06, 4.8e-08).unwrap(),
+/// Measured::new(700.0, 7.0).unwrap(),
+/// Measured::new(500.0, 5.0).unwrap(),
+/// ).unwrap();
+/// assert!(y.std_dev > 0.0);
+/// ```
+///
+/// # How it fits
+///
+/// This form of [`seeing_fwhm_power`] carries a standard deviation with each number.
+///
+/// # See also
+///
+/// [`seeing_fwhm_power`], the plain call; [`Measured`] and [`Uncertain`].
+pub fn seeing_fwhm_power_u(fwhm_ref: Measured<f64>, wavelength: Measured<f64>, reference_wavelength: Measured<f64>) -> Result<Uncertain<f64>, UncertainError> {
+    seeing_fwhm_power_core([fwhm_ref.value(), wavelength.value(), reference_wavelength.value()], [fwhm_ref.std_dev(), wavelength.std_dev(), reference_wavelength.std_dev()], None, true).map(|p| p.output)
+}
+
+/// The seeing FWHM scaled to another wavelength, with its standard deviation (`f32` form: the derivatives run in `f64`, the value is the
+/// plain `f32` result).
+///
+/// # Usage
+///
+/// One `Measured` for each input, in the order of the plain function.
+/// The value has the bits of the plain [`seeing_fwhm_power`]; the standard deviation comes from the exact
+/// partial derivatives. An input within 2 standard deviations of its limit gives a `near_limit`
+/// warning.
+///
+/// # Errors
+///
+/// The error of the plain call, a negative, infinite or NaN standard deviation, or an output that
+/// is unavailable because an input has no single finite slope.
+///
+/// # Examples
+///
+/// ```
+/// use ricemath_astro_obs::uncertain::Measured;
+/// use ricemath_astro_obs::seeing::seeing_fwhm_power_u_f32;
+/// let y = seeing_fwhm_power_u_f32(
+/// Measured::new(4.8e-06, 4.8e-08).unwrap(),
+/// Measured::new(700.0, 7.0).unwrap(),
+/// Measured::new(500.0, 5.0).unwrap(),
+/// ).unwrap();
+/// assert!(y.std_dev > 0.0);
+/// ```
+///
+/// # How it fits
+///
+/// This form of [`seeing_fwhm_power`] carries a standard deviation with each number.
+///
+/// # See also
+///
+/// [`seeing_fwhm_power`], the plain call; [`Measured`] and [`Uncertain`].
+pub fn seeing_fwhm_power_u_f32(fwhm_ref: Measured<f32>, wavelength: Measured<f32>, reference_wavelength: Measured<f32>) -> Result<Uncertain<f32>, UncertainError> {
+    let x = seeing_fwhm_power(fwhm_ref.value(), wavelength.value(), reference_wavelength.value())?;
+    let p = seeing_fwhm_power_core([f64::from(fwhm_ref.value()), f64::from(wavelength.value()), f64::from(reference_wavelength.value())], [f64::from(fwhm_ref.std_dev()), f64::from(wavelength.std_dev()), f64::from(reference_wavelength.std_dev())], None, true)?;
+    narrow(x, p.output)
+}
