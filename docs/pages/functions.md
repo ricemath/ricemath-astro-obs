@@ -1647,3 +1647,183 @@ This part is for readers who want a result with a standard deviation. The plain 
 ### count_rate_u_f32
 
 **In plain words:** The `f32` form of [count_rate_u](#count_rate_u). It calculates in `f64` and rounds once at the end.
+
+### surface_brightness_propagate
+
+**In plain words:** Takes arrays of values and standard deviations and an optional correlation matrix for [surface_brightness](#surface_brightness). It gives the result, its standard deviation and the full gradient.
+
+### surface_brightness_u
+
+**In plain words:** Gives the result of [surface_brightness](#surface_brightness) and its standard deviation, from inputs that each carry a standard deviation. It gives a warning when an input is within 2 standard deviations of its limit, and an error when an input is out of range.
+
+### surface_brightness_u_f32
+
+**In plain words:** The `f32` form of [surface_brightness_u](#surface_brightness_u). It calculates in `f64` and rounds once at the end.
+
+### apparent_magnitude_propagate
+
+**In plain words:** Takes arrays of values and standard deviations and an optional correlation matrix for [apparent_magnitude](#apparent_magnitude). It gives the result, its standard deviation and the full gradient.
+
+### apparent_magnitude_u
+
+**In plain words:** Gives the result of [apparent_magnitude](#apparent_magnitude) and its standard deviation, from inputs that each carry a standard deviation. It gives a warning when an input is within 2 standard deviations of its limit, and an error when an input is out of range.
+
+### apparent_magnitude_u_f32
+
+**In plain words:** The `f32` form of [apparent_magnitude_u](#apparent_magnitude_u). It calculates in `f64` and rounds once at the end.
+
+### magnitude_error_from_snr_propagate
+
+**In plain words:** Takes arrays of values and standard deviations and an optional correlation matrix for [magnitude_error_from_snr](#magnitude_error_from_snr). It gives the result, its standard deviation and the full gradient.
+
+### magnitude_error_from_snr_u
+
+**In plain words:** Gives the result of [magnitude_error_from_snr](#magnitude_error_from_snr) and its standard deviation, from inputs that each carry a standard deviation. It gives a warning when an input is within 2 standard deviations of its limit, and an error when an input is out of range.
+
+### magnitude_error_from_snr_u_f32
+
+**In plain words:** The `f32` form of [magnitude_error_from_snr_u](#magnitude_error_from_snr_u). It calculates in `f64` and rounds once at the end.
+
+### ozone_column_from_dobson_propagate
+
+**In plain words:** Takes arrays of values and standard deviations and an optional correlation matrix for [ozone_column_from_dobson](#ozone_column_from_dobson). It gives the result, its standard deviation and the full gradient.
+
+### ozone_column_from_dobson_u
+
+**In plain words:** Gives the result of [ozone_column_from_dobson](#ozone_column_from_dobson) and its standard deviation, from inputs that each carry a standard deviation. It gives a warning when an input is within 2 standard deviations of its limit, and an error when an input is out of range.
+
+### ozone_column_from_dobson_u_f32
+
+**In plain words:** The `f32` form of [ozone_column_from_dobson_u](#ozone_column_from_dobson_u). It calculates in `f64` and rounds once at the end.
+
+### ozone_optical_depth_propagate
+
+**In plain words:** Takes arrays of values and standard deviations and an optional correlation matrix for [ozone_optical_depth](#ozone_optical_depth). It gives the result, its standard deviation and the full gradient.
+
+### ozone_optical_depth_u
+
+**In plain words:** Gives the result of [ozone_optical_depth](#ozone_optical_depth) and its standard deviation, from inputs that each carry a standard deviation. It gives a warning when an input is within 2 standard deviations of its limit, and an error when an input is out of range.
+
+### ozone_optical_depth_u_f32
+
+**In plain words:** The `f32` form of [ozone_optical_depth_u](#ozone_optical_depth_u). It calculates in `f64` and rounds once at the end.
+
+### ozone_extinction_magnitude_propagate
+
+**In plain words:** Takes arrays of values and standard deviations and an optional correlation matrix for [ozone_extinction_magnitude](#ozone_extinction_magnitude). It gives the result, its standard deviation and the full gradient.
+
+### ozone_extinction_magnitude_u
+
+**In plain words:** Gives the result of [ozone_extinction_magnitude](#ozone_extinction_magnitude) and its standard deviation, from inputs that each carry a standard deviation. It gives a warning when an input is within 2 standard deviations of its limit, and an error when an input is out of range.
+
+### ozone_extinction_magnitude_u_f32
+
+**In plain words:** The `f32` form of [ozone_extinction_magnitude_u](#ozone_extinction_magnitude_u). It calculates in `f64` and rounds once at the end.
+
+### plate_scale_propagate
+
+**In plain words:** Takes arrays of values and standard deviations and an optional correlation matrix for [plate_scale](#plate_scale). It gives the result, its standard deviation and the full gradient.
+
+### plate_scale_u
+
+**In plain words:** Gives the result of [plate_scale](#plate_scale) and its standard deviation, from inputs that each carry a standard deviation. It gives a warning when an input is within 2 standard deviations of its limit, and an error when an input is out of range.
+
+### plate_scale_u_f32
+
+**In plain words:** The `f32` form of [plate_scale_u](#plate_scale_u). It calculates in `f64` and rounds once at the end.
+
+### angular_size_propagate
+
+**In plain words:** Takes arrays of values and standard deviations and an optional correlation matrix for [angular_size](#angular_size). It gives the result, its standard deviation and the full gradient.
+
+### angular_size_u
+
+**In plain words:** Gives the result of [angular_size](#angular_size) and its standard deviation, from inputs that each carry a standard deviation. It gives a warning when an input is within 2 standard deviations of its limit, and an error when an input is out of range.
+
+### angular_size_u_f32
+
+**In plain words:** The `f32` form of [angular_size_u](#angular_size_u). It calculates in `f64` and rounds once at the end.
+
+### size_from_angle_propagate
+
+**In plain words:** Takes arrays of values and standard deviations and an optional correlation matrix for [size_from_angle](#size_from_angle). It gives the result, its standard deviation and the full gradient.
+
+### size_from_angle_u
+
+**In plain words:** Gives the result of [size_from_angle](#size_from_angle) and its standard deviation, from inputs that each carry a standard deviation. It gives a warning when an input is within 2 standard deviations of its limit, and an error when an input is out of range.
+
+### size_from_angle_u_f32
+
+**In plain words:** The `f32` form of [size_from_angle_u](#size_from_angle_u). It calculates in `f64` and rounds once at the end.
+
+### focal_plane_angle_propagate
+
+**In plain words:** Takes arrays of values and standard deviations and an optional correlation matrix for [focal_plane_angle](#focal_plane_angle). It gives the result, its standard deviation and the full gradient.
+
+### focal_plane_angle_u
+
+**In plain words:** Gives the result of [focal_plane_angle](#focal_plane_angle) and its standard deviation, from inputs that each carry a standard deviation. It gives a warning when an input is within 2 standard deviations of its limit, and an error when an input is out of range.
+
+### focal_plane_angle_u_f32
+
+**In plain words:** The `f32` form of [focal_plane_angle_u](#focal_plane_angle_u). It calculates in `f64` and rounds once at the end.
+
+### focal_plane_offset_propagate
+
+**In plain words:** Takes arrays of values and standard deviations and an optional correlation matrix for [focal_plane_offset](#focal_plane_offset). It gives the result, its standard deviation and the full gradient.
+
+### focal_plane_offset_u
+
+**In plain words:** Gives the result of [focal_plane_offset](#focal_plane_offset) and its standard deviation, from inputs that each carry a standard deviation. It gives a warning when an input is within 2 standard deviations of its limit, and an error when an input is out of range.
+
+### focal_plane_offset_u_f32
+
+**In plain words:** The `f32` form of [focal_plane_offset_u](#focal_plane_offset_u). It calculates in `f64` and rounds once at the end.
+
+### diffraction_limit_propagate
+
+**In plain words:** Takes arrays of values and standard deviations and an optional correlation matrix for [diffraction_limit](#diffraction_limit). It gives the result, its standard deviation and the full gradient.
+
+### diffraction_limit_u
+
+**In plain words:** Gives the result of [diffraction_limit](#diffraction_limit) and its standard deviation, from inputs that each carry a standard deviation. It gives a warning when an input is within 2 standard deviations of its limit, and an error when an input is out of range.
+
+### diffraction_limit_u_f32
+
+**In plain words:** The `f32` form of [diffraction_limit_u](#diffraction_limit_u). It calculates in `f64` and rounds once at the end.
+
+### refraction_from_apparent_propagate
+
+**In plain words:** Takes arrays of values and standard deviations and an optional correlation matrix for [refraction_from_apparent](#refraction_from_apparent). It gives the result, its standard deviation and the full gradient.
+
+### refraction_from_apparent_u
+
+**In plain words:** Gives the result of [refraction_from_apparent](#refraction_from_apparent) and its standard deviation, from inputs that each carry a standard deviation. It gives a warning when an input is within 2 standard deviations of its limit, and an error when an input is out of range.
+
+### refraction_from_apparent_u_f32
+
+**In plain words:** The `f32` form of [refraction_from_apparent_u](#refraction_from_apparent_u). It calculates in `f64` and rounds once at the end.
+
+### refraction_from_true_propagate
+
+**In plain words:** Takes arrays of values and standard deviations and an optional correlation matrix for [refraction_from_true](#refraction_from_true). It gives the result, its standard deviation and the full gradient.
+
+### refraction_from_true_u
+
+**In plain words:** Gives the result of [refraction_from_true](#refraction_from_true) and its standard deviation, from inputs that each carry a standard deviation. It gives a warning when an input is within 2 standard deviations of its limit, and an error when an input is out of range.
+
+### refraction_from_true_u_f32
+
+**In plain words:** The `f32` form of [refraction_from_true_u](#refraction_from_true_u). It calculates in `f64` and rounds once at the end.
+
+### differential_refraction_propagate
+
+**In plain words:** Takes arrays of values and standard deviations and an optional correlation matrix for [differential_refraction](#differential_refraction). It gives the result, its standard deviation and the full gradient.
+
+### differential_refraction_u
+
+**In plain words:** Gives the result of [differential_refraction](#differential_refraction) and its standard deviation, from inputs that each carry a standard deviation. It gives a warning when an input is within 2 standard deviations of its limit, and an error when an input is out of range.
+
+### differential_refraction_u_f32
+
+**In plain words:** The `f32` form of [differential_refraction_u](#differential_refraction_u). It calculates in `f64` and rounds once at the end.
