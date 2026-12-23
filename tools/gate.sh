@@ -399,8 +399,8 @@ step "C library: release build"
 cargo build --offline --locked $J --release -p ricemath-astro-obs-capi
 mkdir -p target/capi
 step "C library: header names equal the exported symbols"
-sed -n 's/.*\b\(rm_astroobs_[a-z0-9_]*\)(.*/\1/p' capi/include/ricemath_astroobs.h | LC_ALL=C sort > target/capi/header-names
-nm -D --defined-only target/release/libricemath_astro_obs_capi.so | awk '$3 ~ /^rm_astroobs_/ {print $3}' | LC_ALL=C sort > target/capi/export-names
+sed -n 's/.*\b\(rm_astro_\?obs_[a-z0-9_]*\)(.*/\1/p' capi/include/ricemath_astroobs.h capi/include/ricemath_astro_obs_uncertain.h | LC_ALL=C sort > target/capi/header-names
+nm -D --defined-only target/release/libricemath_astro_obs_capi.so | awk '$3 ~ /^rm_astro_?obs_/ {print $3}' | LC_ALL=C sort > target/capi/export-names
 diff -u target/capi/header-names target/capi/export-names
 step "C library: C99 smoke test"
 cc -std=c99 -Wall -Wextra -Werror -pedantic -I capi/include capi/tests/smoke.c target/release/libricemath_astro_obs_capi.a -ldl -lpthread -lm -o target/capi/smoke
