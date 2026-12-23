@@ -6,6 +6,14 @@ namespace RiceMath.AstroObs;
 
 public static partial class AstroObsLib
 {
+    private static void Check(int code, in ErrorDetail detail)
+    {
+        if (code != 0)
+        {
+            throw new AstroObsException(code, in detail);
+        }
+    }
+
     /// <summary>The version text of the C library.</summary>
     /// <returns>The version.</returns>
     public static string Version()

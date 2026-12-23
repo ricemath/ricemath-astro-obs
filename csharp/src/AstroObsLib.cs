@@ -10,11 +10,7 @@ public static partial class AstroObsLib
     {
         var detail = default(ErrorDetail);
         int code = Native.rm_astroobs_airmass_plane_parallel(zenith, out var result, ref detail);
-        if (code != 0)
-        {
-            throw new AstroObsException(code, in detail);
-        }
-
+        Check(code, in detail);
         return result;
     }
 
@@ -22,11 +18,7 @@ public static partial class AstroObsLib
     {
         var detail = default(ErrorDetail);
         int code = Native.rm_astroobs_airmass_plane_parallel_f32(zenith, out var result, ref detail);
-        if (code != 0)
-        {
-            throw new AstroObsException(code, in detail);
-        }
-
+        Check(code, in detail);
         return result;
     }
 
@@ -35,11 +27,7 @@ public static partial class AstroObsLib
     {
         var detail = default(ErrorDetail);
         int code = Native.rm_astroobs_airmass_spherical(zenith, radiusRatio, out var result, ref detail);
-        if (code != 0)
-        {
-            throw new AstroObsException(code, in detail);
-        }
-
+        Check(code, in detail);
         return result;
     }
 
@@ -47,11 +35,7 @@ public static partial class AstroObsLib
     {
         var detail = default(ErrorDetail);
         int code = Native.rm_astroobs_airmass_spherical_f32(zenith, radiusRatio, out var result, ref detail);
-        if (code != 0)
-        {
-            throw new AstroObsException(code, in detail);
-        }
-
+        Check(code, in detail);
         return result;
     }
 
@@ -60,11 +44,7 @@ public static partial class AstroObsLib
     {
         var detail = default(ErrorDetail);
         int code = Native.rm_astroobs_airmass_exponential(zenith, radiusRatio, out var result, ref detail);
-        if (code != 0)
-        {
-            throw new AstroObsException(code, in detail);
-        }
-
+        Check(code, in detail);
         return result;
     }
 
@@ -72,11 +52,7 @@ public static partial class AstroObsLib
     {
         var detail = default(ErrorDetail);
         int code = Native.rm_astroobs_airmass_exponential_f32(zenith, radiusRatio, out var result, ref detail);
-        if (code != 0)
-        {
-            throw new AstroObsException(code, in detail);
-        }
-
+        Check(code, in detail);
         return result;
     }
 
@@ -85,11 +61,7 @@ public static partial class AstroObsLib
     {
         var detail = default(ErrorDetail);
         int code = Native.rm_astroobs_refraction_from_apparent(apparentZenith, index, out var result, ref detail);
-        if (code != 0)
-        {
-            throw new AstroObsException(code, in detail);
-        }
-
+        Check(code, in detail);
         return result;
     }
 
@@ -97,11 +69,7 @@ public static partial class AstroObsLib
     {
         var detail = default(ErrorDetail);
         int code = Native.rm_astroobs_refraction_from_apparent_f32(apparentZenith, index, out var result, ref detail);
-        if (code != 0)
-        {
-            throw new AstroObsException(code, in detail);
-        }
-
+        Check(code, in detail);
         return result;
     }
 
@@ -110,11 +78,7 @@ public static partial class AstroObsLib
     {
         var detail = default(ErrorDetail);
         int code = Native.rm_astroobs_refraction_from_true(trueZenith, index, out var result, ref detail);
-        if (code != 0)
-        {
-            throw new AstroObsException(code, in detail);
-        }
-
+        Check(code, in detail);
         return result;
     }
 
@@ -122,11 +86,7 @@ public static partial class AstroObsLib
     {
         var detail = default(ErrorDetail);
         int code = Native.rm_astroobs_refraction_from_true_f32(trueZenith, index, out var result, ref detail);
-        if (code != 0)
-        {
-            throw new AstroObsException(code, in detail);
-        }
-
+        Check(code, in detail);
         return result;
     }
 
@@ -135,11 +95,7 @@ public static partial class AstroObsLib
     {
         var detail = default(ErrorDetail);
         int code = Native.rm_astroobs_differential_refraction(trueZenith, index1, index2, out var result, ref detail);
-        if (code != 0)
-        {
-            throw new AstroObsException(code, in detail);
-        }
-
+        Check(code, in detail);
         return result;
     }
 
@@ -147,11 +103,7 @@ public static partial class AstroObsLib
     {
         var detail = default(ErrorDetail);
         int code = Native.rm_astroobs_differential_refraction_f32(trueZenith, index1, index2, out var result, ref detail);
-        if (code != 0)
-        {
-            throw new AstroObsException(code, in detail);
-        }
-
+        Check(code, in detail);
         return result;
     }
 
@@ -160,11 +112,7 @@ public static partial class AstroObsLib
     {
         var detail = default(ErrorDetail);
         int code = Native.rm_astroobs_refraction_tan_series(apparentZenith, a, b, out var result, ref detail);
-        if (code != 0)
-        {
-            throw new AstroObsException(code, in detail);
-        }
-
+        Check(code, in detail);
         return result;
     }
 
@@ -172,11 +120,7 @@ public static partial class AstroObsLib
     {
         var detail = default(ErrorDetail);
         int code = Native.rm_astroobs_refraction_tan_series_f32(apparentZenith, a, b, out var result, ref detail);
-        if (code != 0)
-        {
-            throw new AstroObsException(code, in detail);
-        }
-
+        Check(code, in detail);
         return result;
     }
 
@@ -185,11 +129,7 @@ public static partial class AstroObsLib
     {
         var detail = default(ErrorDetail);
         int code = Native.rm_astroobs_zenith_distance(hourAngle, declination, latitude, out var result, ref detail);
-        if (code != 0)
-        {
-            throw new AstroObsException(code, in detail);
-        }
-
+        Check(code, in detail);
         return result;
     }
 
@@ -197,11 +137,7 @@ public static partial class AstroObsLib
     {
         var detail = default(ErrorDetail);
         int code = Native.rm_astroobs_zenith_distance_f32(hourAngle, declination, latitude, out var result, ref detail);
-        if (code != 0)
-        {
-            throw new AstroObsException(code, in detail);
-        }
-
+        Check(code, in detail);
         return result;
     }
 
@@ -210,11 +146,7 @@ public static partial class AstroObsLib
     {
         var detail = default(ErrorDetail);
         int code = Native.rm_astroobs_parallactic_angle(hourAngle, declination, latitude, out var result, ref detail);
-        if (code != 0)
-        {
-            throw new AstroObsException(code, in detail);
-        }
-
+        Check(code, in detail);
         return result;
     }
 
@@ -222,11 +154,7 @@ public static partial class AstroObsLib
     {
         var detail = default(ErrorDetail);
         int code = Native.rm_astroobs_parallactic_angle_f32(hourAngle, declination, latitude, out var result, ref detail);
-        if (code != 0)
-        {
-            throw new AstroObsException(code, in detail);
-        }
-
+        Check(code, in detail);
         return result;
     }
 
@@ -235,11 +163,7 @@ public static partial class AstroObsLib
     {
         var detail = default(ErrorDetail);
         int code = Native.rm_astroobs_hour_angle_at_zenith_distance(zenith, declination, latitude, out var result, ref detail);
-        if (code != 0)
-        {
-            throw new AstroObsException(code, in detail);
-        }
-
+        Check(code, in detail);
         return result;
     }
 
@@ -247,11 +171,7 @@ public static partial class AstroObsLib
     {
         var detail = default(ErrorDetail);
         int code = Native.rm_astroobs_hour_angle_at_zenith_distance_f32(zenith, declination, latitude, out var result, ref detail);
-        if (code != 0)
-        {
-            throw new AstroObsException(code, in detail);
-        }
-
+        Check(code, in detail);
         return result;
     }
 
@@ -260,11 +180,7 @@ public static partial class AstroObsLib
     {
         var detail = default(ErrorDetail);
         int code = Native.rm_astroobs_observed_magnitude(magnitude, coefficient, airmass, out var result, ref detail);
-        if (code != 0)
-        {
-            throw new AstroObsException(code, in detail);
-        }
-
+        Check(code, in detail);
         return result;
     }
 
@@ -272,11 +188,7 @@ public static partial class AstroObsLib
     {
         var detail = default(ErrorDetail);
         int code = Native.rm_astroobs_observed_magnitude_f32(magnitude, coefficient, airmass, out var result, ref detail);
-        if (code != 0)
-        {
-            throw new AstroObsException(code, in detail);
-        }
-
+        Check(code, in detail);
         return result;
     }
 
@@ -285,11 +197,7 @@ public static partial class AstroObsLib
     {
         var detail = default(ErrorDetail);
         int code = Native.rm_astroobs_extra_atmospheric_magnitude(magnitude, coefficient, airmass, out var result, ref detail);
-        if (code != 0)
-        {
-            throw new AstroObsException(code, in detail);
-        }
-
+        Check(code, in detail);
         return result;
     }
 
@@ -297,11 +205,7 @@ public static partial class AstroObsLib
     {
         var detail = default(ErrorDetail);
         int code = Native.rm_astroobs_extra_atmospheric_magnitude_f32(magnitude, coefficient, airmass, out var result, ref detail);
-        if (code != 0)
-        {
-            throw new AstroObsException(code, in detail);
-        }
-
+        Check(code, in detail);
         return result;
     }
 
@@ -310,11 +214,7 @@ public static partial class AstroObsLib
     {
         var detail = default(ErrorDetail);
         int code = Native.rm_astroobs_transmission(opticalDepth, airmass, out var result, ref detail);
-        if (code != 0)
-        {
-            throw new AstroObsException(code, in detail);
-        }
-
+        Check(code, in detail);
         return result;
     }
 
@@ -322,11 +222,7 @@ public static partial class AstroObsLib
     {
         var detail = default(ErrorDetail);
         int code = Native.rm_astroobs_transmission_f32(opticalDepth, airmass, out var result, ref detail);
-        if (code != 0)
-        {
-            throw new AstroObsException(code, in detail);
-        }
-
+        Check(code, in detail);
         return result;
     }
 
@@ -335,11 +231,7 @@ public static partial class AstroObsLib
     {
         var detail = default(ErrorDetail);
         int code = Native.rm_astroobs_extinction_from_optical_depth(opticalDepth, out var result, ref detail);
-        if (code != 0)
-        {
-            throw new AstroObsException(code, in detail);
-        }
-
+        Check(code, in detail);
         return result;
     }
 
@@ -347,11 +239,7 @@ public static partial class AstroObsLib
     {
         var detail = default(ErrorDetail);
         int code = Native.rm_astroobs_extinction_from_optical_depth_f32(opticalDepth, out var result, ref detail);
-        if (code != 0)
-        {
-            throw new AstroObsException(code, in detail);
-        }
-
+        Check(code, in detail);
         return result;
     }
 
@@ -360,11 +248,7 @@ public static partial class AstroObsLib
     {
         var detail = default(ErrorDetail);
         int code = Native.rm_astroobs_optical_depth_from_extinction(coefficient, out var result, ref detail);
-        if (code != 0)
-        {
-            throw new AstroObsException(code, in detail);
-        }
-
+        Check(code, in detail);
         return result;
     }
 
@@ -372,11 +256,7 @@ public static partial class AstroObsLib
     {
         var detail = default(ErrorDetail);
         int code = Native.rm_astroobs_optical_depth_from_extinction_f32(coefficient, out var result, ref detail);
-        if (code != 0)
-        {
-            throw new AstroObsException(code, in detail);
-        }
-
+        Check(code, in detail);
         return result;
     }
 
@@ -385,11 +265,7 @@ public static partial class AstroObsLib
     {
         var detail = default(ErrorDetail);
         int code = Native.rm_astroobs_magnitude_from_flux_ratio(ratio, out var result, ref detail);
-        if (code != 0)
-        {
-            throw new AstroObsException(code, in detail);
-        }
-
+        Check(code, in detail);
         return result;
     }
 
@@ -397,11 +273,7 @@ public static partial class AstroObsLib
     {
         var detail = default(ErrorDetail);
         int code = Native.rm_astroobs_magnitude_from_flux_ratio_f32(ratio, out var result, ref detail);
-        if (code != 0)
-        {
-            throw new AstroObsException(code, in detail);
-        }
-
+        Check(code, in detail);
         return result;
     }
 
@@ -410,11 +282,7 @@ public static partial class AstroObsLib
     {
         var detail = default(ErrorDetail);
         int code = Native.rm_astroobs_flux_ratio_from_magnitude(magnitudeDifference, out var result, ref detail);
-        if (code != 0)
-        {
-            throw new AstroObsException(code, in detail);
-        }
-
+        Check(code, in detail);
         return result;
     }
 
@@ -422,11 +290,7 @@ public static partial class AstroObsLib
     {
         var detail = default(ErrorDetail);
         int code = Native.rm_astroobs_flux_ratio_from_magnitude_f32(magnitudeDifference, out var result, ref detail);
-        if (code != 0)
-        {
-            throw new AstroObsException(code, in detail);
-        }
-
+        Check(code, in detail);
         return result;
     }
 
@@ -435,11 +299,7 @@ public static partial class AstroObsLib
     {
         var detail = default(ErrorDetail);
         int code = Native.rm_astroobs_magnitude_sum(magnitude1, magnitude2, out var result, ref detail);
-        if (code != 0)
-        {
-            throw new AstroObsException(code, in detail);
-        }
-
+        Check(code, in detail);
         return result;
     }
 
@@ -447,11 +307,7 @@ public static partial class AstroObsLib
     {
         var detail = default(ErrorDetail);
         int code = Native.rm_astroobs_magnitude_sum_f32(magnitude1, magnitude2, out var result, ref detail);
-        if (code != 0)
-        {
-            throw new AstroObsException(code, in detail);
-        }
-
+        Check(code, in detail);
         return result;
     }
 
@@ -460,11 +316,7 @@ public static partial class AstroObsLib
     {
         var detail = default(ErrorDetail);
         int code = Native.rm_astroobs_distance_modulus(distancePc, out var result, ref detail);
-        if (code != 0)
-        {
-            throw new AstroObsException(code, in detail);
-        }
-
+        Check(code, in detail);
         return result;
     }
 
@@ -472,11 +324,7 @@ public static partial class AstroObsLib
     {
         var detail = default(ErrorDetail);
         int code = Native.rm_astroobs_distance_modulus_f32(distancePc, out var result, ref detail);
-        if (code != 0)
-        {
-            throw new AstroObsException(code, in detail);
-        }
-
+        Check(code, in detail);
         return result;
     }
 
@@ -485,11 +333,7 @@ public static partial class AstroObsLib
     {
         var detail = default(ErrorDetail);
         int code = Native.rm_astroobs_distance_from_modulus(modulus, out var result, ref detail);
-        if (code != 0)
-        {
-            throw new AstroObsException(code, in detail);
-        }
-
+        Check(code, in detail);
         return result;
     }
 
@@ -497,11 +341,7 @@ public static partial class AstroObsLib
     {
         var detail = default(ErrorDetail);
         int code = Native.rm_astroobs_distance_from_modulus_f32(modulus, out var result, ref detail);
-        if (code != 0)
-        {
-            throw new AstroObsException(code, in detail);
-        }
-
+        Check(code, in detail);
         return result;
     }
 
@@ -510,11 +350,7 @@ public static partial class AstroObsLib
     {
         var detail = default(ErrorDetail);
         int code = Native.rm_astroobs_absolute_magnitude(magnitude, distancePc, out var result, ref detail);
-        if (code != 0)
-        {
-            throw new AstroObsException(code, in detail);
-        }
-
+        Check(code, in detail);
         return result;
     }
 
@@ -522,11 +358,7 @@ public static partial class AstroObsLib
     {
         var detail = default(ErrorDetail);
         int code = Native.rm_astroobs_absolute_magnitude_f32(magnitude, distancePc, out var result, ref detail);
-        if (code != 0)
-        {
-            throw new AstroObsException(code, in detail);
-        }
-
+        Check(code, in detail);
         return result;
     }
 
@@ -535,11 +367,7 @@ public static partial class AstroObsLib
     {
         var detail = default(ErrorDetail);
         int code = Native.rm_astroobs_magnitude_per_pixel(surfaceBrightness, pixelArea, out var result, ref detail);
-        if (code != 0)
-        {
-            throw new AstroObsException(code, in detail);
-        }
-
+        Check(code, in detail);
         return result;
     }
 
@@ -547,11 +375,7 @@ public static partial class AstroObsLib
     {
         var detail = default(ErrorDetail);
         int code = Native.rm_astroobs_magnitude_per_pixel_f32(surfaceBrightness, pixelArea, out var result, ref detail);
-        if (code != 0)
-        {
-            throw new AstroObsException(code, in detail);
-        }
-
+        Check(code, in detail);
         return result;
     }
 
@@ -560,11 +384,7 @@ public static partial class AstroObsLib
     {
         var detail = default(ErrorDetail);
         int code = Native.rm_astroobs_count_rate(magnitude, zeroPoint, out var result, ref detail);
-        if (code != 0)
-        {
-            throw new AstroObsException(code, in detail);
-        }
-
+        Check(code, in detail);
         return result;
     }
 
@@ -572,11 +392,7 @@ public static partial class AstroObsLib
     {
         var detail = default(ErrorDetail);
         int code = Native.rm_astroobs_count_rate_f32(magnitude, zeroPoint, out var result, ref detail);
-        if (code != 0)
-        {
-            throw new AstroObsException(code, in detail);
-        }
-
+        Check(code, in detail);
         return result;
     }
 
@@ -585,11 +401,7 @@ public static partial class AstroObsLib
     {
         var detail = default(ErrorDetail);
         int code = Native.rm_astroobs_ab_magnitude(fluxDensity, out var result, ref detail);
-        if (code != 0)
-        {
-            throw new AstroObsException(code, in detail);
-        }
-
+        Check(code, in detail);
         return result;
     }
 
@@ -597,11 +409,7 @@ public static partial class AstroObsLib
     {
         var detail = default(ErrorDetail);
         int code = Native.rm_astroobs_ab_magnitude_f32(fluxDensity, out var result, ref detail);
-        if (code != 0)
-        {
-            throw new AstroObsException(code, in detail);
-        }
-
+        Check(code, in detail);
         return result;
     }
 
@@ -610,11 +418,7 @@ public static partial class AstroObsLib
     {
         var detail = default(ErrorDetail);
         int code = Native.rm_astroobs_flux_density_from_ab(magnitude, out var result, ref detail);
-        if (code != 0)
-        {
-            throw new AstroObsException(code, in detail);
-        }
-
+        Check(code, in detail);
         return result;
     }
 
@@ -622,11 +426,7 @@ public static partial class AstroObsLib
     {
         var detail = default(ErrorDetail);
         int code = Native.rm_astroobs_flux_density_from_ab_f32(magnitude, out var result, ref detail);
-        if (code != 0)
-        {
-            throw new AstroObsException(code, in detail);
-        }
-
+        Check(code, in detail);
         return result;
     }
 
@@ -635,11 +435,7 @@ public static partial class AstroObsLib
     {
         var detail = default(ErrorDetail);
         int code = Native.rm_astroobs_st_magnitude(fluxDensity, out var result, ref detail);
-        if (code != 0)
-        {
-            throw new AstroObsException(code, in detail);
-        }
-
+        Check(code, in detail);
         return result;
     }
 
@@ -647,11 +443,7 @@ public static partial class AstroObsLib
     {
         var detail = default(ErrorDetail);
         int code = Native.rm_astroobs_st_magnitude_f32(fluxDensity, out var result, ref detail);
-        if (code != 0)
-        {
-            throw new AstroObsException(code, in detail);
-        }
-
+        Check(code, in detail);
         return result;
     }
 
@@ -660,11 +452,7 @@ public static partial class AstroObsLib
     {
         var detail = default(ErrorDetail);
         int code = Native.rm_astroobs_flux_density_from_st(magnitude, out var result, ref detail);
-        if (code != 0)
-        {
-            throw new AstroObsException(code, in detail);
-        }
-
+        Check(code, in detail);
         return result;
     }
 
@@ -672,11 +460,7 @@ public static partial class AstroObsLib
     {
         var detail = default(ErrorDetail);
         int code = Native.rm_astroobs_flux_density_from_st_f32(magnitude, out var result, ref detail);
-        if (code != 0)
-        {
-            throw new AstroObsException(code, in detail);
-        }
-
+        Check(code, in detail);
         return result;
     }
 
@@ -685,11 +469,7 @@ public static partial class AstroObsLib
     {
         var detail = default(ErrorDetail);
         int code = Native.rm_astroobs_flux_nu_from_lambda(fluxDensity, wavelength, out var result, ref detail);
-        if (code != 0)
-        {
-            throw new AstroObsException(code, in detail);
-        }
-
+        Check(code, in detail);
         return result;
     }
 
@@ -697,11 +477,7 @@ public static partial class AstroObsLib
     {
         var detail = default(ErrorDetail);
         int code = Native.rm_astroobs_flux_nu_from_lambda_f32(fluxDensity, wavelength, out var result, ref detail);
-        if (code != 0)
-        {
-            throw new AstroObsException(code, in detail);
-        }
-
+        Check(code, in detail);
         return result;
     }
 
@@ -710,11 +486,7 @@ public static partial class AstroObsLib
     {
         var detail = default(ErrorDetail);
         int code = Native.rm_astroobs_flux_lambda_from_nu(fluxDensity, wavelength, out var result, ref detail);
-        if (code != 0)
-        {
-            throw new AstroObsException(code, in detail);
-        }
-
+        Check(code, in detail);
         return result;
     }
 
@@ -722,11 +494,7 @@ public static partial class AstroObsLib
     {
         var detail = default(ErrorDetail);
         int code = Native.rm_astroobs_flux_lambda_from_nu_f32(fluxDensity, wavelength, out var result, ref detail);
-        if (code != 0)
-        {
-            throw new AstroObsException(code, in detail);
-        }
-
+        Check(code, in detail);
         return result;
     }
 
@@ -735,11 +503,7 @@ public static partial class AstroObsLib
     {
         var detail = default(ErrorDetail);
         int code = Native.rm_astroobs_plate_scale(focalLength, out var result, ref detail);
-        if (code != 0)
-        {
-            throw new AstroObsException(code, in detail);
-        }
-
+        Check(code, in detail);
         return result;
     }
 
@@ -747,11 +511,7 @@ public static partial class AstroObsLib
     {
         var detail = default(ErrorDetail);
         int code = Native.rm_astroobs_plate_scale_f32(focalLength, out var result, ref detail);
-        if (code != 0)
-        {
-            throw new AstroObsException(code, in detail);
-        }
-
+        Check(code, in detail);
         return result;
     }
 
@@ -760,11 +520,7 @@ public static partial class AstroObsLib
     {
         var detail = default(ErrorDetail);
         int code = Native.rm_astroobs_angular_size(size, focalLength, out var result, ref detail);
-        if (code != 0)
-        {
-            throw new AstroObsException(code, in detail);
-        }
-
+        Check(code, in detail);
         return result;
     }
 
@@ -772,11 +528,7 @@ public static partial class AstroObsLib
     {
         var detail = default(ErrorDetail);
         int code = Native.rm_astroobs_angular_size_f32(size, focalLength, out var result, ref detail);
-        if (code != 0)
-        {
-            throw new AstroObsException(code, in detail);
-        }
-
+        Check(code, in detail);
         return result;
     }
 
@@ -785,11 +537,7 @@ public static partial class AstroObsLib
     {
         var detail = default(ErrorDetail);
         int code = Native.rm_astroobs_size_from_angle(angle, focalLength, out var result, ref detail);
-        if (code != 0)
-        {
-            throw new AstroObsException(code, in detail);
-        }
-
+        Check(code, in detail);
         return result;
     }
 
@@ -797,11 +545,7 @@ public static partial class AstroObsLib
     {
         var detail = default(ErrorDetail);
         int code = Native.rm_astroobs_size_from_angle_f32(angle, focalLength, out var result, ref detail);
-        if (code != 0)
-        {
-            throw new AstroObsException(code, in detail);
-        }
-
+        Check(code, in detail);
         return result;
     }
 
@@ -810,11 +554,7 @@ public static partial class AstroObsLib
     {
         var detail = default(ErrorDetail);
         int code = Native.rm_astroobs_focal_plane_angle(offset, focalLength, out var result, ref detail);
-        if (code != 0)
-        {
-            throw new AstroObsException(code, in detail);
-        }
-
+        Check(code, in detail);
         return result;
     }
 
@@ -822,11 +562,7 @@ public static partial class AstroObsLib
     {
         var detail = default(ErrorDetail);
         int code = Native.rm_astroobs_focal_plane_angle_f32(offset, focalLength, out var result, ref detail);
-        if (code != 0)
-        {
-            throw new AstroObsException(code, in detail);
-        }
-
+        Check(code, in detail);
         return result;
     }
 
@@ -835,11 +571,7 @@ public static partial class AstroObsLib
     {
         var detail = default(ErrorDetail);
         int code = Native.rm_astroobs_focal_plane_offset(angle, focalLength, out var result, ref detail);
-        if (code != 0)
-        {
-            throw new AstroObsException(code, in detail);
-        }
-
+        Check(code, in detail);
         return result;
     }
 
@@ -847,11 +579,7 @@ public static partial class AstroObsLib
     {
         var detail = default(ErrorDetail);
         int code = Native.rm_astroobs_focal_plane_offset_f32(angle, focalLength, out var result, ref detail);
-        if (code != 0)
-        {
-            throw new AstroObsException(code, in detail);
-        }
-
+        Check(code, in detail);
         return result;
     }
 
@@ -860,11 +588,7 @@ public static partial class AstroObsLib
     {
         var detail = default(ErrorDetail);
         int code = Native.rm_astroobs_diffraction_limit(wavelength, aperture, out var result, ref detail);
-        if (code != 0)
-        {
-            throw new AstroObsException(code, in detail);
-        }
-
+        Check(code, in detail);
         return result;
     }
 
@@ -872,11 +596,7 @@ public static partial class AstroObsLib
     {
         var detail = default(ErrorDetail);
         int code = Native.rm_astroobs_diffraction_limit_f32(wavelength, aperture, out var result, ref detail);
-        if (code != 0)
-        {
-            throw new AstroObsException(code, in detail);
-        }
-
+        Check(code, in detail);
         return result;
     }
 
@@ -885,11 +605,7 @@ public static partial class AstroObsLib
     {
         var detail = default(ErrorDetail);
         int code = Native.rm_astroobs_dawes_limit(aperture, out var result, ref detail);
-        if (code != 0)
-        {
-            throw new AstroObsException(code, in detail);
-        }
-
+        Check(code, in detail);
         return result;
     }
 
@@ -897,11 +613,7 @@ public static partial class AstroObsLib
     {
         var detail = default(ErrorDetail);
         int code = Native.rm_astroobs_dawes_limit_f32(aperture, out var result, ref detail);
-        if (code != 0)
-        {
-            throw new AstroObsException(code, in detail);
-        }
-
+        Check(code, in detail);
         return result;
     }
 
@@ -910,11 +622,7 @@ public static partial class AstroObsLib
     {
         var detail = default(ErrorDetail);
         int code = Native.rm_astroobs_seeing_fwhm_fried(wavelength, r0, out var result, ref detail);
-        if (code != 0)
-        {
-            throw new AstroObsException(code, in detail);
-        }
-
+        Check(code, in detail);
         return result;
     }
 
@@ -922,11 +630,7 @@ public static partial class AstroObsLib
     {
         var detail = default(ErrorDetail);
         int code = Native.rm_astroobs_seeing_fwhm_fried_f32(wavelength, r0, out var result, ref detail);
-        if (code != 0)
-        {
-            throw new AstroObsException(code, in detail);
-        }
-
+        Check(code, in detail);
         return result;
     }
 
@@ -935,11 +639,7 @@ public static partial class AstroObsLib
     {
         var detail = default(ErrorDetail);
         int code = Native.rm_astroobs_seeing_fwhm_power(fwhmRef, wavelength, referenceWavelength, out var result, ref detail);
-        if (code != 0)
-        {
-            throw new AstroObsException(code, in detail);
-        }
-
+        Check(code, in detail);
         return result;
     }
 
@@ -947,11 +647,7 @@ public static partial class AstroObsLib
     {
         var detail = default(ErrorDetail);
         int code = Native.rm_astroobs_seeing_fwhm_power_f32(fwhmRef, wavelength, referenceWavelength, out var result, ref detail);
-        if (code != 0)
-        {
-            throw new AstroObsException(code, in detail);
-        }
-
+        Check(code, in detail);
         return result;
     }
 
@@ -960,11 +656,7 @@ public static partial class AstroObsLib
     {
         var detail = default(ErrorDetail);
         int code = Native.rm_astroobs_signal_to_noise(sourceRate, skyRate, darkRate, readNoise, pixels, exposure, out var result, ref detail);
-        if (code != 0)
-        {
-            throw new AstroObsException(code, in detail);
-        }
-
+        Check(code, in detail);
         return result;
     }
 
@@ -972,11 +664,7 @@ public static partial class AstroObsLib
     {
         var detail = default(ErrorDetail);
         int code = Native.rm_astroobs_signal_to_noise_f32(sourceRate, skyRate, darkRate, readNoise, pixels, exposure, out var result, ref detail);
-        if (code != 0)
-        {
-            throw new AstroObsException(code, in detail);
-        }
-
+        Check(code, in detail);
         return result;
     }
 
@@ -985,11 +673,7 @@ public static partial class AstroObsLib
     {
         var detail = default(ErrorDetail);
         int code = Native.rm_astroobs_exposure_time(snr, sourceRate, skyRate, darkRate, readNoise, pixels, out var result, ref detail);
-        if (code != 0)
-        {
-            throw new AstroObsException(code, in detail);
-        }
-
+        Check(code, in detail);
         return result;
     }
 
@@ -997,11 +681,7 @@ public static partial class AstroObsLib
     {
         var detail = default(ErrorDetail);
         int code = Native.rm_astroobs_exposure_time_f32(snr, sourceRate, skyRate, darkRate, readNoise, pixels, out var result, ref detail);
-        if (code != 0)
-        {
-            throw new AstroObsException(code, in detail);
-        }
-
+        Check(code, in detail);
         return result;
     }
 
@@ -1010,11 +690,7 @@ public static partial class AstroObsLib
     {
         var detail = default(ErrorDetail);
         int code = Native.rm_astroobs_limiting_source_rate(snr, exposure, skyRate, darkRate, readNoise, pixels, out var result, ref detail);
-        if (code != 0)
-        {
-            throw new AstroObsException(code, in detail);
-        }
-
+        Check(code, in detail);
         return result;
     }
 
@@ -1022,11 +698,7 @@ public static partial class AstroObsLib
     {
         var detail = default(ErrorDetail);
         int code = Native.rm_astroobs_limiting_source_rate_f32(snr, exposure, skyRate, darkRate, readNoise, pixels, out var result, ref detail);
-        if (code != 0)
-        {
-            throw new AstroObsException(code, in detail);
-        }
-
+        Check(code, in detail);
         return result;
     }
 
@@ -1035,11 +707,7 @@ public static partial class AstroObsLib
     {
         var detail = default(ErrorDetail);
         int code = Native.rm_astroobs_langley_fit(in Native.First(airmass), (nuint)airmass.Length, in Native.First(magnitude), (nuint)magnitude.Length, out var result, ref detail);
-        if (code != 0)
-        {
-            throw new AstroObsException(code, in detail);
-        }
-
+        Check(code, in detail);
         return new LineFit(result.Slope, result.Intercept);
     }
 
@@ -1047,11 +715,7 @@ public static partial class AstroObsLib
     {
         var detail = default(ErrorDetail);
         int code = Native.rm_astroobs_langley_fit_f32(in Native.First(airmass), (nuint)airmass.Length, in Native.First(magnitude), (nuint)magnitude.Length, out var result, ref detail);
-        if (code != 0)
-        {
-            throw new AstroObsException(code, in detail);
-        }
-
+        Check(code, in detail);
         return new LineFitF32(result.Slope, result.Intercept);
     }
 
@@ -1060,11 +724,7 @@ public static partial class AstroObsLib
     {
         var detail = default(ErrorDetail);
         int code = Native.rm_astroobs_optical_depth_power_law(tauRef, wavelength, wavelengthRef, exponent, out var result, ref detail);
-        if (code != 0)
-        {
-            throw new AstroObsException(code, in detail);
-        }
-
+        Check(code, in detail);
         return result;
     }
 
@@ -1072,11 +732,7 @@ public static partial class AstroObsLib
     {
         var detail = default(ErrorDetail);
         int code = Native.rm_astroobs_optical_depth_power_law_f32(tauRef, wavelength, wavelengthRef, exponent, out var result, ref detail);
-        if (code != 0)
-        {
-            throw new AstroObsException(code, in detail);
-        }
-
+        Check(code, in detail);
         return result;
     }
 
@@ -1085,11 +741,7 @@ public static partial class AstroObsLib
     {
         var detail = default(ErrorDetail);
         int code = Native.rm_astroobs_angstrom_exponent(tau1, wavelength1, tau2, wavelength2, out var result, ref detail);
-        if (code != 0)
-        {
-            throw new AstroObsException(code, in detail);
-        }
-
+        Check(code, in detail);
         return result;
     }
 
@@ -1097,11 +749,7 @@ public static partial class AstroObsLib
     {
         var detail = default(ErrorDetail);
         int code = Native.rm_astroobs_angstrom_exponent_f32(tau1, wavelength1, tau2, wavelength2, out var result, ref detail);
-        if (code != 0)
-        {
-            throw new AstroObsException(code, in detail);
-        }
-
+        Check(code, in detail);
         return result;
     }
 
@@ -1110,11 +758,7 @@ public static partial class AstroObsLib
     {
         var detail = default(ErrorDetail);
         int code = Native.rm_astroobs_rayleigh_optical_depth(tauRef, wavelength, wavelengthRef, pressure, pressureRef, out var result, ref detail);
-        if (code != 0)
-        {
-            throw new AstroObsException(code, in detail);
-        }
-
+        Check(code, in detail);
         return result;
     }
 
@@ -1122,11 +766,7 @@ public static partial class AstroObsLib
     {
         var detail = default(ErrorDetail);
         int code = Native.rm_astroobs_rayleigh_optical_depth_f32(tauRef, wavelength, wavelengthRef, pressure, pressureRef, out var result, ref detail);
-        if (code != 0)
-        {
-            throw new AstroObsException(code, in detail);
-        }
-
+        Check(code, in detail);
         return result;
     }
 
@@ -1135,11 +775,7 @@ public static partial class AstroObsLib
     {
         var detail = default(ErrorDetail);
         int code = Native.rm_astroobs_zenith_distance_rate(hourAngle, declination, latitude, out var result, ref detail);
-        if (code != 0)
-        {
-            throw new AstroObsException(code, in detail);
-        }
-
+        Check(code, in detail);
         return result;
     }
 
@@ -1147,11 +783,7 @@ public static partial class AstroObsLib
     {
         var detail = default(ErrorDetail);
         int code = Native.rm_astroobs_zenith_distance_rate_f32(hourAngle, declination, latitude, out var result, ref detail);
-        if (code != 0)
-        {
-            throw new AstroObsException(code, in detail);
-        }
-
+        Check(code, in detail);
         return result;
     }
 
@@ -1160,11 +792,7 @@ public static partial class AstroObsLib
     {
         var detail = default(ErrorDetail);
         int code = Native.rm_astroobs_parallactic_angle_rate(hourAngle, declination, latitude, out var result, ref detail);
-        if (code != 0)
-        {
-            throw new AstroObsException(code, in detail);
-        }
-
+        Check(code, in detail);
         return result;
     }
 
@@ -1172,11 +800,7 @@ public static partial class AstroObsLib
     {
         var detail = default(ErrorDetail);
         int code = Native.rm_astroobs_parallactic_angle_rate_f32(hourAngle, declination, latitude, out var result, ref detail);
-        if (code != 0)
-        {
-            throw new AstroObsException(code, in detail);
-        }
-
+        Check(code, in detail);
         return result;
     }
 
@@ -1185,11 +809,7 @@ public static partial class AstroObsLib
     {
         var detail = default(ErrorDetail);
         int code = Native.rm_astroobs_surface_brightness(magnitude, pixelArea, out var result, ref detail);
-        if (code != 0)
-        {
-            throw new AstroObsException(code, in detail);
-        }
-
+        Check(code, in detail);
         return result;
     }
 
@@ -1197,11 +817,7 @@ public static partial class AstroObsLib
     {
         var detail = default(ErrorDetail);
         int code = Native.rm_astroobs_surface_brightness_f32(magnitude, pixelArea, out var result, ref detail);
-        if (code != 0)
-        {
-            throw new AstroObsException(code, in detail);
-        }
-
+        Check(code, in detail);
         return result;
     }
 
@@ -1210,11 +826,7 @@ public static partial class AstroObsLib
     {
         var detail = default(ErrorDetail);
         int code = Native.rm_astroobs_apparent_magnitude(absolute, distancePc, out var result, ref detail);
-        if (code != 0)
-        {
-            throw new AstroObsException(code, in detail);
-        }
-
+        Check(code, in detail);
         return result;
     }
 
@@ -1222,11 +834,7 @@ public static partial class AstroObsLib
     {
         var detail = default(ErrorDetail);
         int code = Native.rm_astroobs_apparent_magnitude_f32(absolute, distancePc, out var result, ref detail);
-        if (code != 0)
-        {
-            throw new AstroObsException(code, in detail);
-        }
-
+        Check(code, in detail);
         return result;
     }
 
@@ -1235,11 +843,7 @@ public static partial class AstroObsLib
     {
         var detail = default(ErrorDetail);
         int code = Native.rm_astroobs_magnitude_error_from_snr(snr, out var result, ref detail);
-        if (code != 0)
-        {
-            throw new AstroObsException(code, in detail);
-        }
-
+        Check(code, in detail);
         return result;
     }
 
@@ -1247,11 +851,7 @@ public static partial class AstroObsLib
     {
         var detail = default(ErrorDetail);
         int code = Native.rm_astroobs_magnitude_error_from_snr_f32(snr, out var result, ref detail);
-        if (code != 0)
-        {
-            throw new AstroObsException(code, in detail);
-        }
-
+        Check(code, in detail);
         return result;
     }
 
@@ -1260,11 +860,7 @@ public static partial class AstroObsLib
     {
         var detail = default(ErrorDetail);
         int code = Native.rm_astroobs_refraction_shell_from_apparent(apparentZenith, index, radiusRatio, out var result, ref detail);
-        if (code != 0)
-        {
-            throw new AstroObsException(code, in detail);
-        }
-
+        Check(code, in detail);
         return result;
     }
 
@@ -1272,11 +868,7 @@ public static partial class AstroObsLib
     {
         var detail = default(ErrorDetail);
         int code = Native.rm_astroobs_refraction_shell_from_apparent_f32(apparentZenith, index, radiusRatio, out var result, ref detail);
-        if (code != 0)
-        {
-            throw new AstroObsException(code, in detail);
-        }
-
+        Check(code, in detail);
         return result;
     }
 
@@ -1285,11 +877,7 @@ public static partial class AstroObsLib
     {
         var detail = default(ErrorDetail);
         int code = Native.rm_astroobs_refraction_shell_from_true(trueZenith, index, radiusRatio, out var result, ref detail);
-        if (code != 0)
-        {
-            throw new AstroObsException(code, in detail);
-        }
-
+        Check(code, in detail);
         return result;
     }
 
@@ -1297,11 +885,7 @@ public static partial class AstroObsLib
     {
         var detail = default(ErrorDetail);
         int code = Native.rm_astroobs_refraction_shell_from_true_f32(trueZenith, index, radiusRatio, out var result, ref detail);
-        if (code != 0)
-        {
-            throw new AstroObsException(code, in detail);
-        }
-
+        Check(code, in detail);
         return result;
     }
 
@@ -1310,11 +894,7 @@ public static partial class AstroObsLib
     {
         var detail = default(ErrorDetail);
         int code = Native.rm_astroobs_signal_to_noise_ccd(sourceRate, skyRate, darkRate, readNoise, digitizationNoise, pixels, skyPixels, exposure, out var result, ref detail);
-        if (code != 0)
-        {
-            throw new AstroObsException(code, in detail);
-        }
-
+        Check(code, in detail);
         return result;
     }
 
@@ -1322,11 +902,7 @@ public static partial class AstroObsLib
     {
         var detail = default(ErrorDetail);
         int code = Native.rm_astroobs_signal_to_noise_ccd_f32(sourceRate, skyRate, darkRate, readNoise, digitizationNoise, pixels, skyPixels, exposure, out var result, ref detail);
-        if (code != 0)
-        {
-            throw new AstroObsException(code, in detail);
-        }
-
+        Check(code, in detail);
         return result;
     }
 
@@ -1335,11 +911,7 @@ public static partial class AstroObsLib
     {
         var detail = default(ErrorDetail);
         int code = Native.rm_astroobs_exposure_time_ccd(snr, sourceRate, skyRate, darkRate, readNoise, digitizationNoise, pixels, skyPixels, out var result, ref detail);
-        if (code != 0)
-        {
-            throw new AstroObsException(code, in detail);
-        }
-
+        Check(code, in detail);
         return result;
     }
 
@@ -1347,11 +919,7 @@ public static partial class AstroObsLib
     {
         var detail = default(ErrorDetail);
         int code = Native.rm_astroobs_exposure_time_ccd_f32(snr, sourceRate, skyRate, darkRate, readNoise, digitizationNoise, pixels, skyPixels, out var result, ref detail);
-        if (code != 0)
-        {
-            throw new AstroObsException(code, in detail);
-        }
-
+        Check(code, in detail);
         return result;
     }
 
@@ -1360,11 +928,7 @@ public static partial class AstroObsLib
     {
         var detail = default(ErrorDetail);
         int code = Native.rm_astroobs_limiting_source_rate_ccd(snr, exposure, skyRate, darkRate, readNoise, digitizationNoise, pixels, skyPixels, out var result, ref detail);
-        if (code != 0)
-        {
-            throw new AstroObsException(code, in detail);
-        }
-
+        Check(code, in detail);
         return result;
     }
 
@@ -1372,11 +936,7 @@ public static partial class AstroObsLib
     {
         var detail = default(ErrorDetail);
         int code = Native.rm_astroobs_limiting_source_rate_ccd_f32(snr, exposure, skyRate, darkRate, readNoise, digitizationNoise, pixels, skyPixels, out var result, ref detail);
-        if (code != 0)
-        {
-            throw new AstroObsException(code, in detail);
-        }
-
+        Check(code, in detail);
         return result;
     }
 
@@ -1385,11 +945,7 @@ public static partial class AstroObsLib
     {
         var detail = default(ErrorDetail);
         int code = Native.rm_astroobs_ozone_optical_depth_from_table(in Native.First(wavelengths), (nuint)wavelengths.Length, in Native.First(crossSections), (nuint)crossSections.Length, wavelength, dobson, out var result, ref detail);
-        if (code != 0)
-        {
-            throw new AstroObsException(code, in detail);
-        }
-
+        Check(code, in detail);
         return result;
     }
 
@@ -1397,11 +953,7 @@ public static partial class AstroObsLib
     {
         var detail = default(ErrorDetail);
         int code = Native.rm_astroobs_ozone_optical_depth_from_table_f32(in Native.First(wavelengths), (nuint)wavelengths.Length, in Native.First(crossSections), (nuint)crossSections.Length, wavelength, dobson, out var result, ref detail);
-        if (code != 0)
-        {
-            throw new AstroObsException(code, in detail);
-        }
-
+        Check(code, in detail);
         return result;
     }
 
@@ -1410,11 +962,7 @@ public static partial class AstroObsLib
     {
         var detail = default(ErrorDetail);
         int code = Native.rm_astroobs_ozone_cross_section_interpolated(in Native.First(wavelengths), (nuint)wavelengths.Length, in Native.First(crossSections), (nuint)crossSections.Length, wavelength, out var result, ref detail);
-        if (code != 0)
-        {
-            throw new AstroObsException(code, in detail);
-        }
-
+        Check(code, in detail);
         return result;
     }
 
@@ -1422,11 +970,7 @@ public static partial class AstroObsLib
     {
         var detail = default(ErrorDetail);
         int code = Native.rm_astroobs_ozone_cross_section_interpolated_f32(in Native.First(wavelengths), (nuint)wavelengths.Length, in Native.First(crossSections), (nuint)crossSections.Length, wavelength, out var result, ref detail);
-        if (code != 0)
-        {
-            throw new AstroObsException(code, in detail);
-        }
-
+        Check(code, in detail);
         return result;
     }
 
@@ -1435,11 +979,7 @@ public static partial class AstroObsLib
     {
         var detail = default(ErrorDetail);
         int code = Native.rm_astroobs_ozone_column_from_dobson(dobson, out var result, ref detail);
-        if (code != 0)
-        {
-            throw new AstroObsException(code, in detail);
-        }
-
+        Check(code, in detail);
         return result;
     }
 
@@ -1447,11 +987,7 @@ public static partial class AstroObsLib
     {
         var detail = default(ErrorDetail);
         int code = Native.rm_astroobs_ozone_column_from_dobson_f32(dobson, out var result, ref detail);
-        if (code != 0)
-        {
-            throw new AstroObsException(code, in detail);
-        }
-
+        Check(code, in detail);
         return result;
     }
 
@@ -1460,11 +996,7 @@ public static partial class AstroObsLib
     {
         var detail = default(ErrorDetail);
         int code = Native.rm_astroobs_ozone_optical_depth(crossSection, dobson, out var result, ref detail);
-        if (code != 0)
-        {
-            throw new AstroObsException(code, in detail);
-        }
-
+        Check(code, in detail);
         return result;
     }
 
@@ -1472,11 +1004,7 @@ public static partial class AstroObsLib
     {
         var detail = default(ErrorDetail);
         int code = Native.rm_astroobs_ozone_optical_depth_f32(crossSection, dobson, out var result, ref detail);
-        if (code != 0)
-        {
-            throw new AstroObsException(code, in detail);
-        }
-
+        Check(code, in detail);
         return result;
     }
 
@@ -1485,11 +1013,7 @@ public static partial class AstroObsLib
     {
         var detail = default(ErrorDetail);
         int code = Native.rm_astroobs_ozone_extinction_magnitude(opticalDepth, airmass, out var result, ref detail);
-        if (code != 0)
-        {
-            throw new AstroObsException(code, in detail);
-        }
-
+        Check(code, in detail);
         return result;
     }
 
@@ -1497,11 +1021,7 @@ public static partial class AstroObsLib
     {
         var detail = default(ErrorDetail);
         int code = Native.rm_astroobs_ozone_extinction_magnitude_f32(opticalDepth, airmass, out var result, ref detail);
-        if (code != 0)
-        {
-            throw new AstroObsException(code, in detail);
-        }
-
+        Check(code, in detail);
         return result;
     }
 
@@ -1510,11 +1030,7 @@ public static partial class AstroObsLib
     {
         var detail = default(ErrorDetail);
         int code = Native.rm_astroobs_magnitude_total(in Native.First(magnitudes), (nuint)magnitudes.Length, out var result, ref detail);
-        if (code != 0)
-        {
-            throw new AstroObsException(code, in detail);
-        }
-
+        Check(code, in detail);
         return result;
     }
 
@@ -1522,11 +1038,7 @@ public static partial class AstroObsLib
     {
         var detail = default(ErrorDetail);
         int code = Native.rm_astroobs_magnitude_total_f32(in Native.First(magnitudes), (nuint)magnitudes.Length, out var result, ref detail);
-        if (code != 0)
-        {
-            throw new AstroObsException(code, in detail);
-        }
-
+        Check(code, in detail);
         return result;
     }
 
