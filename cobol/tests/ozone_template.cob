@@ -87,7 +87,7 @@
                  EXIT PARAGRAPH
               END-IF
               PERFORM VARYING WS-I FROM 4 BY 1 UNTIL WS-I > 5
-                 IF WS-F(WS-I)(1:1) NOT = "-" AND WS-F(WS-I) NOT = SPACES
+                 IF WS-F(WS-I)(1:2) NOT = "- " AND WS-F(WS-I) NOT = SPACES
                     ADD 1 TO WS-N
                     MOVE WS-F(WS-I)(1:64) TO WS-TOK
                     PERFORM STORE-TOKEN
@@ -95,7 +95,7 @@
               END-PERFORM
            ELSE
               PERFORM VARYING WS-I FROM 2 BY 1 UNTIL WS-I > 5
-                 IF WS-F(WS-I)(1:1) NOT = "-" AND WS-F(WS-I) NOT = SPACES
+                 IF WS-F(WS-I)(1:2) NOT = "- " AND WS-F(WS-I) NOT = SPACES
                     ADD 1 TO WS-N
                     MOVE WS-F(WS-I)(1:64) TO WS-TOK
                     PERFORM STORE-TOKEN
@@ -108,7 +108,7 @@
               RM-ASTROOBS-ERROR-DETAIL WS-RC
            ADD 1 TO WS-ROWS
            MOVE "Y" TO WS-OK
-           IF WS-F(6)(1:1) = "-"
+           IF WS-F(6)(1:2) = "- "
               PERFORM CHECK-VALUE
            ELSE
               ADD 1 TO WS-ERRS
@@ -117,7 +117,7 @@
            IF WS-OK = "N"
               ADD 1 TO WS-BAD
               IF WS-BAD <= 20
-                 DISPLAY "FAIL " FUNCTION TRIM(WS-NAME) " rc=" WS-RC
+                 DISPLAY "FAIL " FUNCTION TRIM(WS-NAME) " " WS-F(2)(1:20) " " WS-F(4)(1:20) " " WS-F(5)(1:12) " " WS-F(6)(1:30) " rc=" WS-RC
                     " y=" WS-Y " o=" WS-O
               END-IF
            END-IF.
@@ -166,6 +166,12 @@
            END-IF.
        CHECK-ERROR.
            COMPUTE WS-KIND = FUNCTION MOD(WS-RC, 256)
+           IF WS-F(6)(1:7) = "NoValue"
+              IF WS-KIND NOT = RM-ASTROOBS-NO-VALUE
+                 MOVE "N" TO WS-OK
+              END-IF
+              EXIT PARAGRAPH
+           END-IF
            IF WS-KIND NOT = RM-ASTROOBS-INVALID-INPUT
               MOVE "N" TO WS-OK
               EXIT PARAGRAPH
