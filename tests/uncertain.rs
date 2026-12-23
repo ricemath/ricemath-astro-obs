@@ -1,5 +1,5 @@
-//! Tests of the uncertain calls (`_u`, `_u_f32`, `_propagate`) of airmass, chapman, extinction and
-//! fluxdensity: the replay of `tests/data/uncertain_reference.tsv` (mpmath, 50 digits), the value
+//! Tests of the uncertain calls (`_u`, `_u_f32`, `_propagate`) of airmass, chapman, extinction,
+//! fluxdensity, magnitude, ozone, platescale and refraction: the replay of `tests/data/uncertain_reference.tsv` (mpmath, 50 digits), the value
 //! bits, exact inputs, `near_limit`, the correlation matrix checks and a fixed-seed Monte Carlo run.
 
 use std::fs;
@@ -8,6 +8,10 @@ use ricemath_astro_obs::airmass::*;
 use ricemath_astro_obs::chapman::*;
 use ricemath_astro_obs::extinction::*;
 use ricemath_astro_obs::fluxdensity::*;
+use ricemath_astro_obs::magnitude::*;
+use ricemath_astro_obs::ozone::*;
+use ricemath_astro_obs::platescale::*;
+use ricemath_astro_obs::refraction::*;
 use ricemath_astro_obs::uncertain::{Measured, UncertainError, WarningKind};
 
 fn m(v: f64, s: f64) -> Measured<f64> {
@@ -37,6 +41,21 @@ fn gradient(name: &str, v: &[f64]) -> Vec<f64> {
         "flux_density_from_ab" => g!(flux_density_from_ab_propagate, 1),
         "st_magnitude" => g!(st_magnitude_propagate, 1),
         "flux_density_from_st" => g!(flux_density_from_st_propagate, 1),
+        "surface_brightness" => g!(surface_brightness_propagate, 2),
+        "apparent_magnitude" => g!(apparent_magnitude_propagate, 2),
+        "magnitude_error_from_snr" => g!(magnitude_error_from_snr_propagate, 1),
+        "ozone_column_from_dobson" => g!(ozone_column_from_dobson_propagate, 1),
+        "ozone_optical_depth" => g!(ozone_optical_depth_propagate, 2),
+        "ozone_extinction_magnitude" => g!(ozone_extinction_magnitude_propagate, 2),
+        "plate_scale" => g!(plate_scale_propagate, 1),
+        "angular_size" => g!(angular_size_propagate, 2),
+        "size_from_angle" => g!(size_from_angle_propagate, 2),
+        "focal_plane_angle" => g!(focal_plane_angle_propagate, 2),
+        "focal_plane_offset" => g!(focal_plane_offset_propagate, 2),
+        "diffraction_limit" => g!(diffraction_limit_propagate, 2),
+        "refraction_from_apparent" => g!(refraction_from_apparent_propagate, 2),
+        "refraction_from_true" => g!(refraction_from_true_propagate, 2),
+        "differential_refraction" => g!(differential_refraction_propagate, 3),
         _ => panic!("unknown function {name}"),
     }
 }
@@ -65,7 +84,7 @@ fn reference_replay() {
         }
         rows += 1;
     }
-    assert!(rows >= 35, "{rows} rows");
+    assert!(rows >= 67, "{rows} rows");
 }
 
 #[test]
@@ -262,4 +281,284 @@ fn monte_carlo_agrees() {
         .output
         .std_dev;
     assert!(u > independent);
+}
+
+#[test]
+fn part3_value_bits_and_exact_inputs() {
+    let e = |x: f64| Measured::exact(x);
+    macro_rules! bits {
+        ($u:expr, $plain:expr) => {{
+            let y = $u.unwrap();
+            assert_eq!(y.value.to_bits(), $plain.unwrap().to_bits());
+            assert_eq!(y.std_dev, 0.0);
+        }};
+    }
+    bits!(
+        surface_brightness_u(e(21.0), e(0.25)),
+        surface_brightness(21.0_f64, 0.25)
+    );
+    bits!(
+        apparent_magnitude_u(e(5.0), e(100.0)),
+        apparent_magnitude(5.0_f64, 100.0)
+    );
+    bits!(
+        magnitude_error_from_snr_u(e(100.0)),
+        magnitude_error_from_snr(100.0_f64)
+    );
+    bits!(
+        ozone_column_from_dobson_u(e(300.0)),
+        ozone_column_from_dobson(300.0_f64)
+    );
+    bits!(
+        ozone_optical_depth_u(e(1e-21), e(300.0)),
+        ozone_optical_depth(1e-21_f64, 300.0)
+    );
+    bits!(
+        ozone_extinction_magnitude_u(e(0.02), e(1.5)),
+        ozone_extinction_magnitude(0.02_f64, 1.5)
+    );
+    part3_bits_c();
+}
+
+fn part3_bits_c() {
+    let e = |x: f64| Measured::exact(x);
+    macro_rules! bits {
+        ($u:expr, $plain:expr) => {{
+            let y = $u.unwrap();
+            assert_eq!(y.value.to_bits(), $plain.unwrap().to_bits());
+            assert_eq!(y.std_dev, 0.0);
+        }};
+    }
+    bits!(plate_scale_u(e(1000.0)), plate_scale(1000.0_f64));
+    bits!(
+        angular_size_u(e(10.0), e(1000.0)),
+        angular_size(10.0_f64, 1000.0)
+    );
+    bits!(
+        size_from_angle_u(e(0.01), e(1000.0)),
+        size_from_angle(0.01_f64, 1000.0)
+    );
+    bits!(
+        focal_plane_angle_u(e(10.0), e(1000.0)),
+        focal_plane_angle(10.0_f64, 1000.0)
+    );
+    bits!(
+        focal_plane_offset_u(e(0.01), e(1000.0)),
+        focal_plane_offset(0.01_f64, 1000.0)
+    );
+    bits!(
+        diffraction_limit_u(e(5.5e-7), e(0.1)),
+        diffraction_limit(5.5e-7_f64, 0.1)
+    );
+    part3_bits_b();
+}
+
+fn part3_bits_b() {
+    let e = |x: f64| Measured::exact(x);
+    macro_rules! bits {
+        ($u:expr, $plain:expr) => {{
+            let y = $u.unwrap();
+            assert_eq!(y.value.to_bits(), $plain.unwrap().to_bits());
+            assert_eq!(y.std_dev, 0.0);
+        }};
+    }
+    bits!(
+        refraction_from_apparent_u(e(0.8), e(1.0003)),
+        refraction_from_apparent(0.8_f64, 1.0003)
+    );
+    bits!(
+        refraction_from_true_u(e(0.8), e(1.0003)),
+        refraction_from_true(0.8_f64, 1.0003)
+    );
+    bits!(
+        differential_refraction_u(e(0.8), e(1.0003), e(1.0004)),
+        differential_refraction(0.8_f64, 1.0003, 1.0004)
+    );
+    let y = plate_scale_u_f32(Measured::new(1000.0_f32, 1.0).unwrap()).unwrap();
+    assert_eq!(
+        y.value.to_bits(),
+        plate_scale(1000.0_f32).unwrap().to_bits()
+    );
+    assert!(y.std_dev > 0.0);
+    // The gradient of an exact input is still the full partial derivative.
+    let p = angular_size_propagate([10.0, 1000.0], [0.0, 0.0], None).unwrap();
+    assert!(p.gradient[0] > 0.0 && p.gradient[1] < 0.0 && p.output.std_dev == 0.0);
+}
+
+#[test]
+fn part3_near_limit_and_edges() {
+    let w = |y: Result<ricemath_astro_obs::uncertain::Uncertain<f64>, UncertainError>| {
+        y.unwrap().warning.map(|w| (w.kind, w.input))
+    };
+    let nl = WarningKind::NearLimit;
+    assert_eq!(
+        w(magnitude_error_from_snr_u(m(1.0, 0.6))),
+        Some((nl, "snr"))
+    );
+    assert_eq!(
+        w(surface_brightness_u(m(21.0, 0.1), m(0.1, 0.06))),
+        Some((nl, "pixel_area"))
+    );
+    assert_eq!(
+        w(apparent_magnitude_u(m(5.0, 0.1), m(1.0, 0.6))),
+        Some((nl, "distance_pc"))
+    );
+    assert_eq!(
+        w(ozone_column_from_dobson_u(m(1.0, 0.6))),
+        Some((nl, "dobson"))
+    );
+    assert_eq!(
+        w(ozone_optical_depth_u(m(1e-21, 1e-21), m(300.0, 1.0))),
+        Some((nl, "cross_section"))
+    );
+    assert_eq!(
+        w(ozone_extinction_magnitude_u(m(0.02, 0.001), m(1.1, 0.06))),
+        Some((nl, "airmass"))
+    );
+    assert_eq!(w(plate_scale_u(m(1.0, 0.6))), Some((nl, "focal_length")));
+    assert_eq!(
+        w(angular_size_u(m(1.0, 0.6), m(1000.0, 1.0))),
+        Some((nl, "size"))
+    );
+    assert_eq!(
+        w(size_from_angle_u(m(3.1, 0.05), m(1000.0, 1.0))),
+        Some((nl, "angle"))
+    );
+    assert_eq!(
+        w(focal_plane_angle_u(m(1.0, 1.0), m(1.0, 0.6))),
+        Some((nl, "focal_length"))
+    );
+    assert_eq!(
+        w(focal_plane_offset_u(m(1.55, 0.02), m(1000.0, 1.0))),
+        Some((nl, "angle"))
+    );
+    assert_eq!(
+        w(diffraction_limit_u(m(5.5e-7, 1e-8), m(0.1, 0.06))),
+        Some((nl, "aperture"))
+    );
+    // The sine of the diffraction angle near 1: the result is normal, with the warning.
+    let k = 1.219_669_891_266_504_5;
+    let y = diffraction_limit_u(m(0.95 / k, 0.03), m(1.0, 0.0)).unwrap();
+    assert_eq!(y.warning.unwrap().input, "wavelength");
+    assert!(y.std_dev.is_finite() && y.std_dev > 0.0);
+    assert_eq!(
+        w(refraction_from_apparent_u(m(1.5, 0.05), m(1.0003, 0.0))),
+        Some((nl, "apparent_zenith"))
+    );
+    assert_eq!(
+        w(refraction_from_apparent_u(m(0.8, 0.0), m(1.0003, 0.0001))),
+        None
+    );
+    assert_eq!(
+        w(refraction_from_apparent_u(m(0.8, 0.0), m(1.0003, 0.001))),
+        Some((nl, "index"))
+    );
+    assert_eq!(
+        w(refraction_from_true_u(m(0.8, 0.0), m(1.001, 0.001))),
+        Some((nl, "index"))
+    );
+    assert_eq!(
+        w(differential_refraction_u(
+            m(0.8, 0.0),
+            m(1.0003, 0.0),
+            m(1.001, 0.001)
+        )),
+        Some((nl, "index_2"))
+    );
+}
+
+#[test]
+fn part3_range_errors_and_no_slope() {
+    let nl = WarningKind::NearLimit;
+    let _ = nl;
+    // A nominal value outside the range is an error, as in the plain call.
+    assert!(plate_scale_u(m(0.0, 0.0)).is_err());
+    assert!(refraction_from_apparent_u(m(1.6, 0.0), m(1.0003, 0.0)).is_err());
+    // No slope: the sine of the ray is exactly 1 (n sin z = 1); an exact input gives std_dev 0,
+    // an uncertain one makes the output unavailable.
+    let z = 0.5_f64;
+    let n = 1.0 / z.sin();
+    if refraction_from_apparent(z, n).is_ok() && (n * z.sin()).to_bits() == 1.0_f64.to_bits() {
+        assert_eq!(
+            refraction_from_apparent_u(m(z, 0.0), m(n, 0.0))
+                .unwrap()
+                .std_dev,
+            0.0
+        );
+        assert!(refraction_from_apparent_u(m(z, 0.01), m(n, 0.0)).is_err());
+    }
+    assert!(angular_size_propagate([1.0, 1.0], [0.1; 2], Some(&[[1.0, 0.5], [0.4, 1.0]])).is_err());
+}
+
+#[test]
+fn part3_monte_carlo_agrees() {
+    let (v, s) = ([0.8, 1.5, 1.6], [0.01, 0.001, 0.001]);
+    let u = differential_refraction_u(m(v[0], s[0]), m(v[1], s[1]), m(v[2], s[2]))
+        .unwrap()
+        .std_dev;
+    check(
+        "differential_refraction",
+        u,
+        monte_carlo(
+            |x| differential_refraction(x[0], x[1], x[2]).unwrap(),
+            &v,
+            &s,
+            0.0,
+        ),
+    );
+    let (v, s) = ([0.8, 1.5], [0.01, 0.001]);
+    let u = refraction_from_true_u(m(v[0], s[0]), m(v[1], s[1]))
+        .unwrap()
+        .std_dev;
+    check(
+        "refraction_from_true",
+        u,
+        monte_carlo(|x| refraction_from_true(x[0], x[1]).unwrap(), &v, &s, 0.0),
+    );
+    let v = [0.5, 1.5];
+    let u = refraction_from_apparent_u(m(v[0], s[0]), m(v[1], s[1]))
+        .unwrap()
+        .std_dev;
+    check(
+        "refraction_from_apparent",
+        u,
+        monte_carlo(
+            |x| refraction_from_apparent(x[0], x[1]).unwrap(),
+            &v,
+            &s,
+            0.0,
+        ),
+    );
+    let (v, s) = ([10.0, 1000.0], [0.1, 5.0]);
+    let u = angular_size_u(m(v[0], s[0]), m(v[1], s[1]))
+        .unwrap()
+        .std_dev;
+    check(
+        "angular_size",
+        u,
+        monte_carlo(|x| angular_size(x[0], x[1]).unwrap(), &v, &s, 0.0),
+    );
+    let (v, s) = ([5.5e-7, 0.1], [1e-8, 0.001]);
+    let u = diffraction_limit_u(m(v[0], s[0]), m(v[1], s[1]))
+        .unwrap()
+        .std_dev;
+    check(
+        "diffraction_limit",
+        u,
+        monte_carlo(|x| diffraction_limit(x[0], x[1]).unwrap(), &v, &s, 0.0),
+    );
+    // Correlated inputs 1 and 2 (the two indices, r = 0.9).
+    let (v, s) = ([0.8, 1.5, 1.6], [0.01, 0.002, 0.002]);
+    let r = [[1.0, 0.0, 0.0], [0.0, 1.0, 0.9], [0.0, 0.9, 1.0]];
+    let u = differential_refraction_propagate(v, s, Some(&r))
+        .unwrap()
+        .output
+        .std_dev;
+    let mc = monte_carlo(
+        |x| differential_refraction(x[0], x[1], x[2]).unwrap(),
+        &v,
+        &s,
+        0.9,
+    );
+    check("differential_refraction (correlated)", u, mc);
 }

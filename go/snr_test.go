@@ -310,9 +310,21 @@ const pendingGoText = `
 	angstrom_exponent_propagate
 	angstrom_exponent_u
 	angstrom_exponent_u_f32
+	angular_size_propagate
+	angular_size_u
+	angular_size_u_f32
+	apparent_magnitude_propagate
+	apparent_magnitude_u
+	apparent_magnitude_u_f32
 	count_rate_propagate
 	count_rate_u
 	count_rate_u_f32
+	differential_refraction_propagate
+	differential_refraction_u
+	differential_refraction_u_f32
+	diffraction_limit_propagate
+	diffraction_limit_u
+	diffraction_limit_u_f32
 	distance_from_modulus_propagate
 	distance_from_modulus_u
 	distance_from_modulus_u_f32
@@ -340,9 +352,18 @@ const pendingGoText = `
 	flux_ratio_from_magnitude_propagate
 	flux_ratio_from_magnitude_u
 	flux_ratio_from_magnitude_u_f32
+	focal_plane_angle_propagate
+	focal_plane_angle_u
+	focal_plane_angle_u_f32
+	focal_plane_offset_propagate
+	focal_plane_offset_u
+	focal_plane_offset_u_f32
 	hour_angle_at_zenith_distance_propagate
 	hour_angle_at_zenith_distance_u
 	hour_angle_at_zenith_distance_u_f32
+	magnitude_error_from_snr_propagate
+	magnitude_error_from_snr_u
+	magnitude_error_from_snr_u_f32
 	magnitude_from_flux_ratio_propagate
 	magnitude_from_flux_ratio_u
 	magnitude_from_flux_ratio_u_f32
@@ -367,12 +388,27 @@ const pendingGoText = `
 	parallactic_angle_rate_u_f32
 	parallactic_angle_u
 	parallactic_angle_u_f32
+	plate_scale_propagate
+	plate_scale_u
+	plate_scale_u_f32
 	rayleigh_optical_depth_propagate
 	rayleigh_optical_depth_u
 	rayleigh_optical_depth_u_f32
+	refraction_from_apparent_propagate
+	refraction_from_apparent_u
+	refraction_from_apparent_u_f32
+	refraction_from_true_propagate
+	refraction_from_true_u
+	refraction_from_true_u_f32
+	size_from_angle_propagate
+	size_from_angle_u
+	size_from_angle_u_f32
 	st_magnitude_propagate
 	st_magnitude_u
 	st_magnitude_u_f32
+	surface_brightness_propagate
+	surface_brightness_u
+	surface_brightness_u_f32
 	transmission_propagate
 	transmission_u
 	transmission_u_f32
