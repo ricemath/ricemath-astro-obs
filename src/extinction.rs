@@ -572,7 +572,6 @@ use crate::uncertain::{Limit, Measured, Propagated, Uncertain, UncertainError, n
 /// # See also
 ///
 /// [`observed_magnitude`], the plain call; [`Measured`] and [`Uncertain`].
-
 pub fn observed_magnitude_propagate(
     value: [f64; 3],
     std_dev: [f64; 3],
@@ -627,7 +626,6 @@ pub fn observed_magnitude_propagate(
 /// # See also
 ///
 /// [`observed_magnitude`], the plain call; [`Measured`] and [`Uncertain`].
-
 pub fn observed_magnitude_u(
     magnitude: Measured<f64>,
     coefficient: Measured<f64>,
@@ -672,7 +670,6 @@ pub fn observed_magnitude_u(
 /// # See also
 ///
 /// [`observed_magnitude`], the plain call; [`Measured`] and [`Uncertain`].
-
 pub fn observed_magnitude_u_f32(
     magnitude: Measured<f32>,
     coefficient: Measured<f32>,
@@ -723,7 +720,6 @@ pub fn observed_magnitude_u_f32(
 /// # See also
 ///
 /// [`extra_atmospheric_magnitude`], the plain call; [`Measured`] and [`Uncertain`].
-
 pub fn extra_atmospheric_magnitude_propagate(
     value: [f64; 3],
     std_dev: [f64; 3],
@@ -778,7 +774,6 @@ pub fn extra_atmospheric_magnitude_propagate(
 /// # See also
 ///
 /// [`extra_atmospheric_magnitude`], the plain call; [`Measured`] and [`Uncertain`].
-
 pub fn extra_atmospheric_magnitude_u(
     magnitude: Measured<f64>,
     coefficient: Measured<f64>,
@@ -823,7 +818,6 @@ pub fn extra_atmospheric_magnitude_u(
 /// # See also
 ///
 /// [`extra_atmospheric_magnitude`], the plain call; [`Measured`] and [`Uncertain`].
-
 pub fn extra_atmospheric_magnitude_u_f32(
     magnitude: Measured<f32>,
     coefficient: Measured<f32>,
@@ -874,7 +868,6 @@ pub fn extra_atmospheric_magnitude_u_f32(
 /// # See also
 ///
 /// [`transmission`], the plain call; [`Measured`] and [`Uncertain`].
-
 pub fn transmission_propagate(
     value: [f64; 2],
     std_dev: [f64; 2],
@@ -924,7 +917,6 @@ pub fn transmission_propagate(
 /// # See also
 ///
 /// [`transmission`], the plain call; [`Measured`] and [`Uncertain`].
-
 pub fn transmission_u(
     optical_depth: Measured<f64>,
     airmass: Measured<f64>,
@@ -964,7 +956,6 @@ pub fn transmission_u(
 /// # See also
 ///
 /// [`transmission`], the plain call; [`Measured`] and [`Uncertain`].
-
 pub fn transmission_u_f32(
     optical_depth: Measured<f32>,
     airmass: Measured<f32>,
@@ -1009,7 +1000,6 @@ pub fn transmission_u_f32(
 /// # See also
 ///
 /// [`extinction_from_optical_depth`], the plain call; [`Measured`] and [`Uncertain`].
-
 pub fn extinction_from_optical_depth_propagate(
     value: [f64; 1],
     std_dev: [f64; 1],
@@ -1052,7 +1042,6 @@ pub fn extinction_from_optical_depth_propagate(
 /// # See also
 ///
 /// [`extinction_from_optical_depth`], the plain call; [`Measured`] and [`Uncertain`].
-
 pub fn extinction_from_optical_depth_u(
     optical_depth: Measured<f64>,
 ) -> Result<Uncertain<f64>, UncertainError> {
@@ -1091,7 +1080,6 @@ pub fn extinction_from_optical_depth_u(
 /// # See also
 ///
 /// [`extinction_from_optical_depth`], the plain call; [`Measured`] and [`Uncertain`].
-
 pub fn extinction_from_optical_depth_u_f32(
     optical_depth: Measured<f32>,
 ) -> Result<Uncertain<f32>, UncertainError> {
@@ -1132,7 +1120,6 @@ pub fn extinction_from_optical_depth_u_f32(
 /// # See also
 ///
 /// [`optical_depth_from_extinction`], the plain call; [`Measured`] and [`Uncertain`].
-
 pub fn optical_depth_from_extinction_propagate(
     value: [f64; 1],
     std_dev: [f64; 1],
@@ -1175,7 +1162,6 @@ pub fn optical_depth_from_extinction_propagate(
 /// # See also
 ///
 /// [`optical_depth_from_extinction`], the plain call; [`Measured`] and [`Uncertain`].
-
 pub fn optical_depth_from_extinction_u(
     coefficient: Measured<f64>,
 ) -> Result<Uncertain<f64>, UncertainError> {
@@ -1210,7 +1196,6 @@ pub fn optical_depth_from_extinction_u(
 /// # See also
 ///
 /// [`optical_depth_from_extinction`], the plain call; [`Measured`] and [`Uncertain`].
-
 pub fn optical_depth_from_extinction_u_f32(
     coefficient: Measured<f32>,
 ) -> Result<Uncertain<f32>, UncertainError> {
@@ -1251,7 +1236,6 @@ pub fn optical_depth_from_extinction_u_f32(
 /// # See also
 ///
 /// [`optical_depth_power_law`], the plain call; [`Measured`] and [`Uncertain`].
-
 pub fn optical_depth_power_law_propagate(
     value: [f64; 4],
     std_dev: [f64; 4],
@@ -1315,7 +1299,6 @@ pub fn optical_depth_power_law_propagate(
 /// # See also
 ///
 /// [`optical_depth_power_law`], the plain call; [`Measured`] and [`Uncertain`].
-
 pub fn optical_depth_power_law_u(
     tau_ref: Measured<f64>,
     wavelength: Measured<f64>,
@@ -1367,7 +1350,6 @@ pub fn optical_depth_power_law_u(
 /// # See also
 ///
 /// [`optical_depth_power_law`], the plain call; [`Measured`] and [`Uncertain`].
-
 pub fn optical_depth_power_law_u_f32(
     tau_ref: Measured<f32>,
     wavelength: Measured<f32>,
@@ -1426,7 +1408,6 @@ pub fn optical_depth_power_law_u_f32(
 /// # See also
 ///
 /// [`angstrom_exponent`], the plain call; [`Measured`] and [`Uncertain`].
-
 pub fn angstrom_exponent_propagate(
     value: [f64; 4],
     std_dev: [f64; 4],
@@ -1494,7 +1475,6 @@ pub fn angstrom_exponent_propagate(
 /// # See also
 ///
 /// [`angstrom_exponent`], the plain call; [`Measured`] and [`Uncertain`].
-
 pub fn angstrom_exponent_u(
     tau_1: Measured<f64>,
     wavelength_1: Measured<f64>,
@@ -1546,7 +1526,6 @@ pub fn angstrom_exponent_u(
 /// # See also
 ///
 /// [`angstrom_exponent`], the plain call; [`Measured`] and [`Uncertain`].
-
 pub fn angstrom_exponent_u_f32(
     tau_1: Measured<f32>,
     wavelength_1: Measured<f32>,
@@ -1605,7 +1584,6 @@ pub fn angstrom_exponent_u_f32(
 /// # See also
 ///
 /// [`rayleigh_optical_depth`], the plain call; [`Measured`] and [`Uncertain`].
-
 pub fn rayleigh_optical_depth_propagate(
     value: [f64; 5],
     std_dev: [f64; 5],
@@ -1680,7 +1658,6 @@ pub fn rayleigh_optical_depth_propagate(
 /// # See also
 ///
 /// [`rayleigh_optical_depth`], the plain call; [`Measured`] and [`Uncertain`].
-
 pub fn rayleigh_optical_depth_u(
     tau_ref: Measured<f64>,
     wavelength: Measured<f64>,
@@ -1735,7 +1712,6 @@ pub fn rayleigh_optical_depth_u(
 /// # See also
 ///
 /// [`rayleigh_optical_depth`], the plain call; [`Measured`] and [`Uncertain`].
-
 pub fn rayleigh_optical_depth_u_f32(
     tau_ref: Measured<f32>,
     wavelength: Measured<f32>,

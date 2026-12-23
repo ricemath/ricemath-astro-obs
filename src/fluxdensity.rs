@@ -394,7 +394,6 @@ use crate::uncertain::{Limit, Measured, Propagated, Uncertain, UncertainError, n
 /// # See also
 ///
 /// [`ab_magnitude`], the plain call; [`Measured`] and [`Uncertain`].
-
 pub fn ab_magnitude_propagate(
     value: [f64; 1],
     std_dev: [f64; 1],
@@ -437,7 +436,6 @@ pub fn ab_magnitude_propagate(
 /// # See also
 ///
 /// [`ab_magnitude`], the plain call; [`Measured`] and [`Uncertain`].
-
 pub fn ab_magnitude_u(flux_density: Measured<f64>) -> Result<Uncertain<f64>, UncertainError> {
     ab_magnitude_propagate([flux_density.value()], [flux_density.std_dev()], None).map(|p| p.output)
 }
@@ -469,7 +467,6 @@ pub fn ab_magnitude_u(flux_density: Measured<f64>) -> Result<Uncertain<f64>, Unc
 /// # See also
 ///
 /// [`ab_magnitude`], the plain call; [`Measured`] and [`Uncertain`].
-
 pub fn ab_magnitude_u_f32(flux_density: Measured<f32>) -> Result<Uncertain<f32>, UncertainError> {
     let x = ab_magnitude(flux_density.value())?;
     let p = ab_magnitude_propagate(
@@ -508,7 +505,6 @@ pub fn ab_magnitude_u_f32(flux_density: Measured<f32>) -> Result<Uncertain<f32>,
 /// # See also
 ///
 /// [`flux_density_from_ab`], the plain call; [`Measured`] and [`Uncertain`].
-
 pub fn flux_density_from_ab_propagate(
     value: [f64; 1],
     std_dev: [f64; 1],
@@ -551,7 +547,6 @@ pub fn flux_density_from_ab_propagate(
 /// # See also
 ///
 /// [`flux_density_from_ab`], the plain call; [`Measured`] and [`Uncertain`].
-
 pub fn flux_density_from_ab_u(magnitude: Measured<f64>) -> Result<Uncertain<f64>, UncertainError> {
     flux_density_from_ab_propagate([magnitude.value()], [magnitude.std_dev()], None)
         .map(|p| p.output)
@@ -584,7 +579,6 @@ pub fn flux_density_from_ab_u(magnitude: Measured<f64>) -> Result<Uncertain<f64>
 /// # See also
 ///
 /// [`flux_density_from_ab`], the plain call; [`Measured`] and [`Uncertain`].
-
 pub fn flux_density_from_ab_u_f32(
     magnitude: Measured<f32>,
 ) -> Result<Uncertain<f32>, UncertainError> {
@@ -625,7 +619,6 @@ pub fn flux_density_from_ab_u_f32(
 /// # See also
 ///
 /// [`st_magnitude`], the plain call; [`Measured`] and [`Uncertain`].
-
 pub fn st_magnitude_propagate(
     value: [f64; 1],
     std_dev: [f64; 1],
@@ -668,7 +661,6 @@ pub fn st_magnitude_propagate(
 /// # See also
 ///
 /// [`st_magnitude`], the plain call; [`Measured`] and [`Uncertain`].
-
 pub fn st_magnitude_u(flux_density: Measured<f64>) -> Result<Uncertain<f64>, UncertainError> {
     st_magnitude_propagate([flux_density.value()], [flux_density.std_dev()], None).map(|p| p.output)
 }
@@ -700,7 +692,6 @@ pub fn st_magnitude_u(flux_density: Measured<f64>) -> Result<Uncertain<f64>, Unc
 /// # See also
 ///
 /// [`st_magnitude`], the plain call; [`Measured`] and [`Uncertain`].
-
 pub fn st_magnitude_u_f32(flux_density: Measured<f32>) -> Result<Uncertain<f32>, UncertainError> {
     let x = st_magnitude(flux_density.value())?;
     let p = st_magnitude_propagate(
@@ -739,7 +730,6 @@ pub fn st_magnitude_u_f32(flux_density: Measured<f32>) -> Result<Uncertain<f32>,
 /// # See also
 ///
 /// [`flux_density_from_st`], the plain call; [`Measured`] and [`Uncertain`].
-
 pub fn flux_density_from_st_propagate(
     value: [f64; 1],
     std_dev: [f64; 1],
@@ -782,7 +772,6 @@ pub fn flux_density_from_st_propagate(
 /// # See also
 ///
 /// [`flux_density_from_st`], the plain call; [`Measured`] and [`Uncertain`].
-
 pub fn flux_density_from_st_u(magnitude: Measured<f64>) -> Result<Uncertain<f64>, UncertainError> {
     flux_density_from_st_propagate([magnitude.value()], [magnitude.std_dev()], None)
         .map(|p| p.output)
@@ -815,7 +804,6 @@ pub fn flux_density_from_st_u(magnitude: Measured<f64>) -> Result<Uncertain<f64>
 /// # See also
 ///
 /// [`flux_density_from_st`], the plain call; [`Measured`] and [`Uncertain`].
-
 pub fn flux_density_from_st_u_f32(
     magnitude: Measured<f32>,
 ) -> Result<Uncertain<f32>, UncertainError> {

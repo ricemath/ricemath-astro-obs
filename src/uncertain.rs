@@ -254,6 +254,10 @@ pub(crate) struct Limit {
 
 const TOL: f64 = 1e-12;
 
+#[expect(
+    clippy::indexing_slicing,
+    reason = "every index is below the const generic size N of the arrays"
+)]
 fn check_correlation<const N: usize>(r: &[[f64; N]; N]) -> Result<(), UncertainError> {
     let bad = |reason| Err(UncertainError::BadCorrelation { reason });
     for i in 0..N {
@@ -299,6 +303,10 @@ fn check_correlation<const N: usize>(r: &[[f64; N]; N]) -> Result<(), UncertainE
 
 /// Builds the result of one output: checks the standard deviations and the correlation matrix,
 /// adds the `near_limit` warning and the standard deviation from the full gradient.
+#[expect(
+    clippy::indexing_slicing,
+    reason = "every index is below the const generic size N of the arrays"
+)]
 pub(crate) fn propagate<const N: usize>(
     limits: &[Limit; N],
     x: f64,

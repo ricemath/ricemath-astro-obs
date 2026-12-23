@@ -177,7 +177,6 @@ use crate::uncertain::{Limit, Measured, Propagated, Uncertain, UncertainError, n
 /// # See also
 ///
 /// [`airmass_plane_parallel`], the plain call; [`Measured`] and [`Uncertain`].
-
 pub fn airmass_plane_parallel_propagate(
     value: [f64; 1],
     std_dev: [f64; 1],
@@ -223,7 +222,6 @@ pub fn airmass_plane_parallel_propagate(
 /// # See also
 ///
 /// [`airmass_plane_parallel`], the plain call; [`Measured`] and [`Uncertain`].
-
 pub fn airmass_plane_parallel_u(zenith: Measured<f64>) -> Result<Uncertain<f64>, UncertainError> {
     airmass_plane_parallel_propagate([zenith.value()], [zenith.std_dev()], None).map(|p| p.output)
 }
@@ -255,7 +253,6 @@ pub fn airmass_plane_parallel_u(zenith: Measured<f64>) -> Result<Uncertain<f64>,
 /// # See also
 ///
 /// [`airmass_plane_parallel`], the plain call; [`Measured`] and [`Uncertain`].
-
 pub fn airmass_plane_parallel_u_f32(
     zenith: Measured<f32>,
 ) -> Result<Uncertain<f32>, UncertainError> {
@@ -296,7 +293,6 @@ pub fn airmass_plane_parallel_u_f32(
 /// # See also
 ///
 /// [`airmass_spherical`], the plain call; [`Measured`] and [`Uncertain`].
-
 pub fn airmass_spherical_propagate(
     value: [f64; 2],
     std_dev: [f64; 2],
@@ -356,7 +352,6 @@ pub fn airmass_spherical_propagate(
 /// # See also
 ///
 /// [`airmass_spherical`], the plain call; [`Measured`] and [`Uncertain`].
-
 pub fn airmass_spherical_u(
     zenith: Measured<f64>,
     radius_ratio: Measured<f64>,
@@ -396,7 +391,6 @@ pub fn airmass_spherical_u(
 /// # See also
 ///
 /// [`airmass_spherical`], the plain call; [`Measured`] and [`Uncertain`].
-
 pub fn airmass_spherical_u_f32(
     zenith: Measured<f32>,
     radius_ratio: Measured<f32>,

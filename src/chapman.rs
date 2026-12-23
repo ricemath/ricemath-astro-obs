@@ -238,7 +238,6 @@ use crate::uncertain::{Limit, Measured, Propagated, Uncertain, UncertainError, n
 /// # See also
 ///
 /// [`airmass_exponential`], the plain call; [`Measured`] and [`Uncertain`].
-
 pub fn airmass_exponential_propagate(
     value: [f64; 2],
     std_dev: [f64; 2],
@@ -288,7 +287,6 @@ pub fn airmass_exponential_propagate(
 /// # See also
 ///
 /// [`airmass_exponential`], the plain call; [`Measured`] and [`Uncertain`].
-
 pub fn airmass_exponential_u(
     zenith: Measured<f64>,
     radius_ratio: Measured<f64>,
@@ -328,7 +326,6 @@ pub fn airmass_exponential_u(
 /// # See also
 ///
 /// [`airmass_exponential`], the plain call; [`Measured`] and [`Uncertain`].
-
 pub fn airmass_exponential_u_f32(
     zenith: Measured<f32>,
     radius_ratio: Measured<f32>,
