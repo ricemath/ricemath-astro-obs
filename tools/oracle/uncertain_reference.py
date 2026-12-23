@@ -5,7 +5,7 @@ The formulas are written from the mathematics of the functions (spec/*.yaml and 
 not from the Rust derivatives. The derivative is taken by mpmath (numeric differentiation at 50
 digits) for the closed forms; the exp integral of airmass_exponential differentiates under the
 integral sign with its own closed-form partial derivatives of the height.
-Columns: function, n, v0..v4, g0..g4 (empty cells are unused).
+Columns: function, n, v0..v7, g0..g7 (empty cells are unused).
 """
 
 import mpmath as mp
@@ -174,11 +174,99 @@ POINTS = {
 }
 POINTS.update(PART3)
 
+F["refraction_tan_series"] = lambda z, a, b: mp.tan(z) * (a + b * mp.tan(z) ** 2)
+
+
+def _shell(z: mp.mpf, n: mp.mpf, k: mp.mpf) -> mp.mpf:
+    """Shell refraction from the two ray angles at the top and the bottom of the shell."""
+    v = mp.sin(z) * k / (k + 1)
+    return mp.asin(n * v) - mp.asin(v)
+
+
+F["refraction_shell_from_apparent"] = _shell
+
+
+def _shell_true(zt: mp.mpf, n: mp.mpf, k: mp.mpf) -> mp.mpf:
+    """Refraction at a true zenith distance: solve za + R(za) = zt, return zt - za."""
+    za = mp.findroot(
+        lambda t: t + _shell(t, n, k) - zt,
+        (mp.mpf(0), zt),
+        solver="illinois",
+        tol=mp.mpf(10) ** -60,
+        maxsteps=500,
+    )
+    return zt - za
+
+
+F["refraction_shell_from_true"] = _shell_true
+F["dawes_limit"] = lambda d: 116 / d * mp.pi / (180 * 3600)
+F["seeing_fwhm_fried"] = lambda w, r0: mp.mpf("0.98") * w / r0
+F["seeing_fwhm_power"] = lambda f, w, w0: f * (w / w0) ** (-mp.mpf(1) / 5)
+F["signal_to_noise"] = lambda s, b, d, r, p, t: s * t / mp.sqrt(
+    s * t + p * ((b + d) * t + r * r)
+)
+F["exposure_time"] = lambda q, s, b, d, r, p: (
+    q * q * (s + p * (b + d))
+    + mp.sqrt((q * q * (s + p * (b + d))) ** 2 + 4 * s * s * q * q * p * r * r)
+) / (2 * s * s)
+F["limiting_source_rate"] = lambda q, t, b, d, r, p: (
+    q * (q + mp.sqrt(q * q + 4 * p * ((b + d) * t + r * r))) / (2 * t)
+)
+F["signal_to_noise_ccd"] = lambda s, b, d, r, g, p, sp, t: F["signal_to_noise"](
+    s, b, d, mp.sqrt(r * r + g * g), p * (1 + p / sp), t
+)
+F["exposure_time_ccd"] = lambda q, s, b, d, r, g, p, sp: F["exposure_time"](
+    q, s, b, d, mp.sqrt(r * r + g * g), p * (1 + p / sp)
+)
+F["limiting_source_rate_ccd"] = lambda q, t, b, d, r, g, p, sp: F[
+    "limiting_source_rate"
+](q, t, b, d, mp.sqrt(r * r + g * g), p * (1 + p / sp))
+
+PART4 = {
+    "refraction_tan_series": [[0.5, 2.9e-4, -2.6e-7], [1.4, 1e-4, 0.0]],
+    "refraction_shell_from_apparent": [
+        [0.8, 1.000277, 800.0],
+        [0.0, 1.5, 50.0],
+        [1.2, 1.0, 800.0],
+    ],
+    "refraction_shell_from_true": [[0.8, 1.000277, 800.0], [1.0, 1.1, 50.0]],
+    "dawes_limit": [[100.0], [4.5]],
+    "seeing_fwhm_fried": [[5.5e-7, 0.1], [2.2e-6, 0.25]],
+    "seeing_fwhm_power": [[4.8e-6, 700.0, 500.0], [1.0, 400.0, 900.0]],
+    "signal_to_noise": [
+        [100.0, 5.0, 0.1, 10.0, 25.0, 60.0],
+        [0.0, 2.0, 0.5, 3.0, 9.0, 30.0],
+    ],
+    "exposure_time": [
+        [10.0, 100.0, 5.0, 0.1, 10.0, 25.0],
+        [5.0, 20.0, 1.0, 0.2, 4.0, 9.0],
+    ],
+    "limiting_source_rate": [
+        [10.0, 60.0, 5.0, 0.1, 10.0, 25.0],
+        [3.0, 300.0, 0.5, 0.05, 2.0, 16.0],
+    ],
+    "signal_to_noise_ccd": [
+        [100.0, 5.0, 0.1, 10.0, 0.3, 25.0, 400.0, 60.0],
+        [30.0, 2.0, 0.5, 3.0, 1.0, 9.0, 100.0, 30.0],
+    ],
+    "exposure_time_ccd": [
+        [10.0, 100.0, 5.0, 0.1, 10.0, 0.3, 25.0, 400.0],
+        [5.0, 20.0, 1.0, 0.2, 4.0, 1.0, 9.0, 100.0],
+    ],
+    "limiting_source_rate_ccd": [
+        [10.0, 60.0, 5.0, 0.1, 10.0, 0.3, 25.0, 400.0],
+        [3.0, 300.0, 0.5, 0.05, 2.0, 1.0, 16.0, 100.0],
+    ],
+}
+
+
+POINTS.update(PART4)
+
 
 def main() -> None:
     """Print the table."""
     print(
-        "# function\tn\tv0..v4\tg0..g4; made by uncertain_reference.py (mpmath, 50 digits)"
+        "# function\tn\tv0..v7\tg0..g7; made by uncertain_reference.py (mpmath, 50 digits)"
     )
     for name, pts in POINTS.items():
         for p in pts:
@@ -189,7 +277,7 @@ def main() -> None:
                 )
                 for i in range(len(p))
             ]
-            pad = [""] * (5 - len(p))
+            pad = [""] * (8 - len(p))
             row = [
                 name,
                 str(len(p)),
@@ -212,13 +300,12 @@ def main() -> None:
             "2",
             repr(z),
             repr(r),
-            "",
-            "",
-            "",
+            *[""] * 6,
             mp.nstr(g[0], 25),
             mp.nstr(g[1], 25),
+            *[""] * 6,
         ]
-        print("\t".join([*row, "", "", ""]))
+        print("\t".join(row))
 
 
 main()

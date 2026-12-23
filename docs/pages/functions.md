@@ -1827,3 +1827,147 @@ This part is for readers who want a result with a standard deviation. The plain 
 ### differential_refraction_u_f32
 
 **In plain words:** The `f32` form of [differential_refraction_u](#differential_refraction_u). It calculates in `f64` and rounds once at the end.
+
+### refraction_tan_series_propagate
+
+**In plain words:** Takes arrays of values and standard deviations and an optional correlation matrix for [refraction_tan_series](#refraction_tan_series). It gives the result, its standard deviation and the full gradient.
+
+### refraction_tan_series_u
+
+**In plain words:** Gives the result of [refraction_tan_series](#refraction_tan_series) and its standard deviation, from inputs that each carry a standard deviation. It gives a warning when an input is within 2 standard deviations of its limit, and an error when an input is out of range. This function has no jump: one formula holds over the whole range. Near an apparent zenith distance of pi/2 the tangent grows without limit; the warning names `apparent_zenith`.
+
+### refraction_tan_series_u_f32
+
+**In plain words:** The `f32` form of [refraction_tan_series_u](#refraction_tan_series_u). It calculates in `f64` and rounds once at the end.
+
+### refraction_shell_from_apparent_propagate
+
+**In plain words:** Takes arrays of values and standard deviations and an optional correlation matrix for [refraction_shell_from_apparent](#refraction_shell_from_apparent). It gives the result, its standard deviation and the full gradient.
+
+### refraction_shell_from_apparent_u
+
+**In plain words:** Gives the result of [refraction_shell_from_apparent](#refraction_shell_from_apparent) and its standard deviation, from inputs that each carry a standard deviation. It gives a warning when an input is within 2 standard deviations of its limit, and an error when an input is out of range. This function has no jump: one formula holds over the whole range. Near the grazing edge, where the outgoing sine at the top of the shell reaches 1, it gives the result with the warning; at the edge itself the slope is infinite and the output is unavailable when an input has a standard deviation above 0.
+
+### refraction_shell_from_apparent_u_f32
+
+**In plain words:** The `f32` form of [refraction_shell_from_apparent_u](#refraction_shell_from_apparent_u). It calculates in `f64` and rounds once at the end.
+
+### refraction_shell_from_true_propagate
+
+**In plain words:** Takes arrays of values and standard deviations and an optional correlation matrix for [refraction_shell_from_true](#refraction_shell_from_true). It gives the result, its standard deviation and the full gradient.
+
+### refraction_shell_from_true_u
+
+**In plain words:** Gives the result of [refraction_shell_from_true](#refraction_shell_from_true) and its standard deviation, from inputs that each carry a standard deviation. It gives a warning when an input is within 2 standard deviations of its limit, and an error when an input is out of range. This function has no jump: one formula holds over the whole range. Near the grazing edge, where the outgoing sine at the top of the shell reaches 1, it gives the result with the warning. The slope comes from the implicit derivative of the equation that the root search solves.
+
+### refraction_shell_from_true_u_f32
+
+**In plain words:** The `f32` form of [refraction_shell_from_true_u](#refraction_shell_from_true_u). It calculates in `f64` and rounds once at the end.
+
+### dawes_limit_propagate
+
+**In plain words:** Takes arrays of values and standard deviations and an optional correlation matrix for [dawes_limit](#dawes_limit). It gives the result, its standard deviation and the full gradient.
+
+### dawes_limit_u
+
+**In plain words:** Gives the result of [dawes_limit](#dawes_limit) and its standard deviation, from inputs that each carry a standard deviation. It gives a warning when an input is within 2 standard deviations of its limit, and an error when an input is out of range. This function has no jump: one formula holds over the whole range.
+
+### dawes_limit_u_f32
+
+**In plain words:** The `f32` form of [dawes_limit_u](#dawes_limit_u). It calculates in `f64` and rounds once at the end.
+
+### seeing_fwhm_fried_propagate
+
+**In plain words:** Takes arrays of values and standard deviations and an optional correlation matrix for [seeing_fwhm_fried](#seeing_fwhm_fried). It gives the result, its standard deviation and the full gradient.
+
+### seeing_fwhm_fried_u
+
+**In plain words:** Gives the result of [seeing_fwhm_fried](#seeing_fwhm_fried) and its standard deviation, from inputs that each carry a standard deviation. It gives a warning when an input is within 2 standard deviations of its limit, and an error when an input is out of range. This function has no jump: one formula holds over the whole range.
+
+### seeing_fwhm_fried_u_f32
+
+**In plain words:** The `f32` form of [seeing_fwhm_fried_u](#seeing_fwhm_fried_u). It calculates in `f64` and rounds once at the end.
+
+### seeing_fwhm_power_propagate
+
+**In plain words:** Takes arrays of values and standard deviations and an optional correlation matrix for [seeing_fwhm_power](#seeing_fwhm_power). It gives the result, its standard deviation and the full gradient.
+
+### seeing_fwhm_power_u
+
+**In plain words:** Gives the result of [seeing_fwhm_power](#seeing_fwhm_power) and its standard deviation, from inputs that each carry a standard deviation. It gives a warning when an input is within 2 standard deviations of its limit, and an error when an input is out of range. This function has no jump: one formula holds over the whole range.
+
+### seeing_fwhm_power_u_f32
+
+**In plain words:** The `f32` form of [seeing_fwhm_power_u](#seeing_fwhm_power_u). It calculates in `f64` and rounds once at the end.
+
+### signal_to_noise_propagate
+
+**In plain words:** Takes arrays of values and standard deviations and an optional correlation matrix for [signal_to_noise](#signal_to_noise). It gives the result, its standard deviation and the full gradient.
+
+### signal_to_noise_u
+
+**In plain words:** Gives the result of [signal_to_noise](#signal_to_noise) and its standard deviation, from inputs that each carry a standard deviation. It gives a warning when an input is within 2 standard deviations of its limit, and an error when an input is out of range. This function has no jump: one formula holds over the whole range.
+
+### signal_to_noise_u_f32
+
+**In plain words:** The `f32` form of [signal_to_noise_u](#signal_to_noise_u). It calculates in `f64` and rounds once at the end.
+
+### exposure_time_propagate
+
+**In plain words:** Takes arrays of values and standard deviations and an optional correlation matrix for [exposure_time](#exposure_time). It gives the result, its standard deviation and the full gradient.
+
+### exposure_time_u
+
+**In plain words:** Gives the result of [exposure_time](#exposure_time) and its standard deviation, from inputs that each carry a standard deviation. It gives a warning when an input is within 2 standard deviations of its limit, and an error when an input is out of range. This function has no jump: one formula holds over the whole range.
+
+### exposure_time_u_f32
+
+**In plain words:** The `f32` form of [exposure_time_u](#exposure_time_u). It calculates in `f64` and rounds once at the end.
+
+### limiting_source_rate_propagate
+
+**In plain words:** Takes arrays of values and standard deviations and an optional correlation matrix for [limiting_source_rate](#limiting_source_rate). It gives the result, its standard deviation and the full gradient.
+
+### limiting_source_rate_u
+
+**In plain words:** Gives the result of [limiting_source_rate](#limiting_source_rate) and its standard deviation, from inputs that each carry a standard deviation. It gives a warning when an input is within 2 standard deviations of its limit, and an error when an input is out of range. This function has no jump: one formula holds over the whole range.
+
+### limiting_source_rate_u_f32
+
+**In plain words:** The `f32` form of [limiting_source_rate_u](#limiting_source_rate_u). It calculates in `f64` and rounds once at the end.
+
+### signal_to_noise_ccd_propagate
+
+**In plain words:** Takes arrays of values and standard deviations and an optional correlation matrix for [signal_to_noise_ccd](#signal_to_noise_ccd). It gives the result, its standard deviation and the full gradient.
+
+### signal_to_noise_ccd_u
+
+**In plain words:** Gives the result of [signal_to_noise_ccd](#signal_to_noise_ccd) and its standard deviation, from inputs that each carry a standard deviation. It gives a warning when an input is within 2 standard deviations of its limit, and an error when an input is out of range. This function has no jump: one formula holds over the whole range.
+
+### signal_to_noise_ccd_u_f32
+
+**In plain words:** The `f32` form of [signal_to_noise_ccd_u](#signal_to_noise_ccd_u). It calculates in `f64` and rounds once at the end.
+
+### exposure_time_ccd_propagate
+
+**In plain words:** Takes arrays of values and standard deviations and an optional correlation matrix for [exposure_time_ccd](#exposure_time_ccd). It gives the result, its standard deviation and the full gradient.
+
+### exposure_time_ccd_u
+
+**In plain words:** Gives the result of [exposure_time_ccd](#exposure_time_ccd) and its standard deviation, from inputs that each carry a standard deviation. It gives a warning when an input is within 2 standard deviations of its limit, and an error when an input is out of range. This function has no jump: one formula holds over the whole range.
+
+### exposure_time_ccd_u_f32
+
+**In plain words:** The `f32` form of [exposure_time_ccd_u](#exposure_time_ccd_u). It calculates in `f64` and rounds once at the end.
+
+### limiting_source_rate_ccd_propagate
+
+**In plain words:** Takes arrays of values and standard deviations and an optional correlation matrix for [limiting_source_rate_ccd](#limiting_source_rate_ccd). It gives the result, its standard deviation and the full gradient.
+
+### limiting_source_rate_ccd_u
+
+**In plain words:** Gives the result of [limiting_source_rate_ccd](#limiting_source_rate_ccd) and its standard deviation, from inputs that each carry a standard deviation. It gives a warning when an input is within 2 standard deviations of its limit, and an error when an input is out of range. This function has no jump: one formula holds over the whole range.
+
+### limiting_source_rate_ccd_u_f32
+
+**In plain words:** The `f32` form of [limiting_source_rate_ccd_u](#limiting_source_rate_ccd_u). It calculates in `f64` and rounds once at the end.
