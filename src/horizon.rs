@@ -458,7 +458,7 @@ fn para_xy_partials(v: [f64; 3]) -> ([f64; 3], [f64; 3]) {
 fn hh_parts(v: [f64; 3]) -> (f64, [f64; 3]) {
     let d = v[2] - v[1];
     let big_d = libm::cos(v[2]) * libm::cos(v[1]);
-    let hh = libm::sin((v[0] + d) * 0.5) * libm::sin((v[0] - d) * 0.5) / big_d;
+    let hh = libm::sin(f64::midpoint(v[0], d)) * libm::sin(f64::midpoint(v[0], -d)) / big_d;
     let dh = [
         libm::sin(v[0]) / (2.0 * big_d),
         libm::sin(d) / (2.0 * big_d) + hh * libm::cos(v[2]) * libm::sin(v[1]) / big_d,
