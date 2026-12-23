@@ -28,7 +28,7 @@ _L = [
     ("Kotlin (under construction)", U + "kotlin"),
     ("Fortran (under construction)", U + "fortran"),
     ("MATLAB and Octave", B + "docs/matlab.md"),
-    ("C# and .NET (under construction)", U + "csharp"),
+    ("C# and .NET", B + "csharp/README.md"),
     ("Excel", B + "docs/excel.md"),
     ("PHP (under construction)", U + "php"),
     ("Swift (under construction)", U + "swift"),
@@ -199,7 +199,7 @@ def main() -> int:
     ref_text = ref_path.read_text()
     top = (
         "README.md", "python/README.md", "wasm/js/README.md", "go/README.md", "r/README.md",
-        "java/README.md",
+        "java/README.md", "csharp/README.md",
     )
     files = [root / p for p in top]
     files += sorted(root.glob("docs/*.md")) + sorted(root.glob("docs/pages/*.md"))

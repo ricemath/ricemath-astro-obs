@@ -11,7 +11,7 @@ const tools = (
   "c++ cargo cc clang-tidy cppcheck g++ gcc go gofumpt goimports golangci-lint " +
   "mh_lint mh_metric mh_style mkoctfile nm node octave perl perlcritic perltidy " +
   "podchecker prove python3 ruff rustup staticcheck tsc wine x86_64-w64-mingw32-gcc " +
-  "R Rscript"
+  "R Rscript dotnet"
 ).split(" ");
 const targets = "thumbv7em-none-eabihf wasm32-unknown-unknown x86_64-pc-windows-gnu".split(" ");
 
@@ -545,7 +545,7 @@ test("setup covers all gate tools, modules, targets and lockfiles", () => {
   const image = (
     "awk basename bash cat chmod cmp cp cut diff dirname env find git grep id mkdir " +
     "mktemp nice rmdir sed sort tail tar timeout cargo go node perl podchecker prove python3 rustup " +
-    "R Rscript"
+    "R Rscript dotnet"
   ).split(" ");
   const supplied = new Set([
     ...image,
