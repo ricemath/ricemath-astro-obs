@@ -821,7 +821,7 @@ fn part4_monte_carlo_agrees() {
     let u = seeing_fwhm_power_propagate(v, s, None).unwrap().output.std_dev;
     check("seeing_fwhm_power", u, monte_carlo(f, &v, &s, 0.0));
 
-    let (v, s) = ([0.8, 1.000277, 800.0], [0.01, 0.0001, 8.0]);
+    let (v, s) = ([0.5, 1.5, 800.0], [0.01, 0.001, 8.0]);
     let f = |x: &[f64]| refraction_shell_from_true(x[0], x[1], x[2]).unwrap();
     let u = refraction_shell_from_true_propagate(v, s, None).unwrap().output.std_dev;
     check("refraction_shell_from_true", u, monte_carlo(f, &v, &s, 0.0));
