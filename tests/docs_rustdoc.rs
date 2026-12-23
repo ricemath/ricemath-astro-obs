@@ -35,7 +35,7 @@ fn every_public_function_has_how_it_fits_with_related_function()
                 );
                 let paragraph = fits.ok_or("missing How it fits")?;
                 assert!(
-                    paragraph.contains("[`") && paragraph.contains("](crate::"),
+                    paragraph.contains("[`") && paragraph.contains("`]"),
                     "{}::{name}: missing related-function link",
                     path.display()
                 );

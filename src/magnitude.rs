@@ -46,6 +46,8 @@ use crate::float::Float;
 /// Returns the difference in magnitude between two sources, when you know how many times one is
 /// brighter than the other.
 ///
+/// A magnitude is a brightness number; a lower value means a brighter source.
+///
 /// The magnitude difference `-2.5 log10(ratio)` for a flux ratio.
 ///
 /// `ratio` must be finite and greater than zero.
@@ -74,8 +76,8 @@ use crate::float::Float;
 ///
 /// # How it fits
 ///
-/// The reverse step is [`flux_ratio_from_magnitude`](crate::magnitude::flux_ratio_from_magnitude).
-/// To add two sources, use [`magnitude_sum`](crate::magnitude::magnitude_sum). Read about
+/// The reverse step is [`flux_ratio_from_magnitude`].
+/// To add two sources, use [`magnitude_sum`]. Read about
 /// [magnitude scale](https://en.wikipedia.org/wiki/Apparent_magnitude).
 ///
 /// # See also
@@ -89,6 +91,8 @@ pub fn magnitude_from_flux_ratio<T: Float>(ratio: T) -> Result<T, Error> {
 
 /// Returns how many times brighter one source is than another, when you know the difference in
 /// their magnitudes.
+///
+/// A magnitude is a brightness number; a lower value means a brighter source.
 ///
 /// The flux ratio `10^(-0.4 magnitude_difference)`.
 ///
@@ -118,8 +122,8 @@ pub fn magnitude_from_flux_ratio<T: Float>(ratio: T) -> Result<T, Error> {
 ///
 /// # How it fits
 ///
-/// Use [`magnitude_from_flux_ratio`](crate::magnitude::magnitude_from_flux_ratio) to go the other
-/// way. Use the ratio with [`count_rate`](crate::magnitude::count_rate) when you compare counts.
+/// Use [`magnitude_from_flux_ratio`] to go the other
+/// way. Use the ratio with [`count_rate`] when you compare counts.
 /// Read about [magnitude](https://en.wikipedia.org/wiki/Apparent_magnitude).
 ///
 /// # See also
@@ -134,6 +138,8 @@ pub fn flux_ratio_from_magnitude<T: Float>(magnitude_difference: T) -> Result<T,
 
 /// Returns the magnitude of two sources that you cannot see apart, for example a close pair of
 /// stars.
+///
+/// A magnitude is a brightness number; a lower value means a brighter source.
 ///
 /// The combined magnitude `min(m1, m2) - 2.5 log10(1 + 10^(-0.4 |m1 - m2|))`.
 ///
@@ -164,9 +170,9 @@ pub fn flux_ratio_from_magnitude<T: Float>(magnitude_difference: T) -> Result<T,
 /// # How it fits
 ///
 /// To compare two sources, use
-/// [`magnitude_from_flux_ratio`](crate::magnitude::magnitude_from_flux_ratio). To go from a
+/// [`magnitude_from_flux_ratio`]. To go from a
 /// magnitude to a flux ratio, use
-/// [`flux_ratio_from_magnitude`](crate::magnitude::flux_ratio_from_magnitude). Read about
+/// [`flux_ratio_from_magnitude`]. Read about
 /// [magnitude](https://en.wikipedia.org/wiki/Apparent_magnitude).
 ///
 /// # See also
@@ -184,6 +190,9 @@ pub fn magnitude_sum<T: Float>(magnitude_1: T, magnitude_2: T) -> Result<T, Erro
 }
 
 /// Returns the apparent magnitude minus the absolute magnitude when you know the distance.
+///
+/// The apparent magnitude is the observed brightness number. The absolute magnitude is the
+/// brightness number at 10 parsecs.
 ///
 /// The distance modulus `5 log10(distance_pc) - 5` for a distance in parsecs.
 ///
@@ -213,8 +222,8 @@ pub fn magnitude_sum<T: Float>(magnitude_1: T, magnitude_2: T) -> Result<T, Erro
 ///
 /// # How it fits
 ///
-/// The reverse step is [`distance_from_modulus`](crate::magnitude::distance_from_modulus). Use it
-/// with [`absolute_magnitude`](crate::magnitude::absolute_magnitude). Read about [distance
+/// The reverse step is [`distance_from_modulus`]. Use it
+/// with [`absolute_magnitude`]. Read about [distance
 /// modulus](https://en.wikipedia.org/wiki/Distance_modulus).
 ///
 /// # See also
@@ -227,6 +236,8 @@ pub fn distance_modulus<T: Float>(distance_pc: T) -> Result<T, Error> {
 }
 
 /// Returns how far away a star is, when you know its distance modulus.
+///
+/// The distance modulus is the apparent magnitude minus the absolute magnitude.
 ///
 /// The distance in parsecs `10 exp((0.2 ln 10) modulus)`.
 ///
@@ -256,7 +267,7 @@ pub fn distance_modulus<T: Float>(distance_pc: T) -> Result<T, Error> {
 ///
 /// # How it fits
 ///
-/// Use [`distance_modulus`](crate::magnitude::distance_modulus) to go the other way. Find the
+/// Use [`distance_modulus`] to go the other way. Find the
 /// modulus as the apparent magnitude minus the absolute magnitude. Read about [distance
 /// modulus](https://en.wikipedia.org/wiki/Distance_modulus).
 ///
@@ -271,6 +282,9 @@ pub fn distance_from_modulus<T: Float>(modulus: T) -> Result<T, Error> {
 }
 
 /// Returns how bright a star would look from 10 parsec away.
+///
+/// A parsec is a unit of distance. A magnitude is a brightness number; lower values mean brighter
+/// light.
 ///
 /// The absolute magnitude `magnitude - (5 log10(distance_pc) - 5)`.
 ///
@@ -303,8 +317,8 @@ pub fn distance_from_modulus<T: Float>(modulus: T) -> Result<T, Error> {
 ///
 /// Correct a ground measurement first with
 /// [`extra_atmospheric_magnitude`](crate::extinction::extra_atmospheric_magnitude). Use
-/// [`distance_modulus`](crate::magnitude::distance_modulus) for the distance term or
-/// [`apparent_magnitude`](crate::magnitude::apparent_magnitude) to go the other way. Read about
+/// [`distance_modulus`] for the distance term or
+/// [`apparent_magnitude`] to go the other way. Read about
 /// [absolute magnitude](https://en.wikipedia.org/wiki/Absolute_magnitude).
 ///
 /// # See also
@@ -319,6 +333,8 @@ pub fn absolute_magnitude<T: Float>(magnitude: T, distance_pc: T) -> Result<T, E
 
 /// Returns the magnitude in one pixel of a picture, when you know the brightness of the sky or of a
 /// nebula for each square arcsecond.
+///
+/// A magnitude is a brightness number; a lower value means a brighter source.
 ///
 /// The pixel magnitude `surface_brightness - 2.5 log10(pixel_area)`.
 ///
@@ -350,7 +366,7 @@ pub fn absolute_magnitude<T: Float>(magnitude: T, distance_pc: T) -> Result<T, E
 /// # How it fits
 ///
 /// Use the result as the magnitude of the sky in one pixel. Pass it to
-/// [`count_rate`](crate::magnitude::count_rate) to find the sky count in one pixel. Read about
+/// [`count_rate`] to find the sky count in one pixel. Read about
 /// [Surface brightness](https://en.wikipedia.org/wiki/Surface_brightness).
 ///
 /// # See also
@@ -365,6 +381,9 @@ pub fn magnitude_per_pixel<T: Float>(surface_brightness: T, pixel_area: T) -> Re
 
 /// Returns how many counts per time unit your camera records from a source, when you know its
 /// magnitude and the zero point of your camera.
+///
+/// A magnitude is a brightness number; lower values mean brighter light. The zero point is the
+/// magnitude that gives one count per time unit.
 ///
 /// The count rate `10^(-0.4 (magnitude - zero_point))`.
 ///
@@ -397,7 +416,7 @@ pub fn magnitude_per_pixel<T: Float>(surface_brightness: T, pixel_area: T) -> Re
 ///
 /// Pass the count rate as `source_rate` to [`signal_to_noise`](crate::snr::signal_to_noise) or
 /// [`exposure_time`](crate::snr::exposure_time). Get a sky magnitude for one pixel from
-/// [`magnitude_per_pixel`](crate::magnitude::magnitude_per_pixel). Read about [zero
+/// [`magnitude_per_pixel`]. Read about [zero
 /// point](https://en.wikipedia.org/wiki/Zero_point_(photometry)).
 ///
 /// # See also
@@ -413,6 +432,8 @@ pub fn count_rate<T: Float>(magnitude: T, zero_point: T) -> Result<T, Error> {
 
 /// Returns the magnitude of several sources that you cannot tell apart, when they share one
 /// magnitude system.
+///
+/// A magnitude is a brightness number; a lower value means a brighter source.
 ///
 /// The total magnitude of a nonempty slice of sources in the same magnitude system.
 /// # Usage
@@ -430,7 +451,7 @@ pub fn count_rate<T: Float>(magnitude: T, zero_point: T) -> Result<T, Error> {
 /// ```
 /// # How it fits
 ///
-/// It is the many-source form of [`magnitude_sum`](crate::magnitude::magnitude_sum), which takes
+/// It is the many-source form of [`magnitude_sum`], which takes
 /// two.
 ///
 /// # See also
@@ -461,6 +482,8 @@ pub fn magnitude_total<T: Float>(magnitudes: &[T]) -> Result<T, Error> {
 /// Returns how bright a patch of sky or a faint extended object is for each square arcsecond, from
 /// the magnitude in one pixel.
 ///
+/// A magnitude is a brightness number; a lower value means a brighter source.
+///
 /// The surface brightness `magnitude + 2.5 log10(pixel_area)`.
 /// # Usage
 /// Use pixel magnitude and area in square arcseconds to get magnitudes per square arcsecond.
@@ -477,7 +500,7 @@ pub fn magnitude_total<T: Float>(magnitudes: &[T]) -> Result<T, Error> {
 /// ```
 /// # How it fits
 ///
-/// It is the inverse of [`magnitude_per_pixel`](crate::magnitude::magnitude_per_pixel).
+/// It is the inverse of [`magnitude_per_pixel`].
 ///
 /// # See also
 /// - [`magnitude_per_pixel`]: the inverse.
@@ -488,6 +511,8 @@ pub fn surface_brightness<T: Float>(magnitude: T, pixel_area: T) -> Result<T, Er
 }
 
 /// Returns how bright a star looks when you know its absolute magnitude and distance.
+///
+/// The absolute magnitude is the brightness number at 10 parsecs.
 ///
 /// The apparent magnitude `absolute + (5 log10(distance_pc) - 5)`.
 /// # Usage
@@ -505,8 +530,8 @@ pub fn surface_brightness<T: Float>(magnitude: T, pixel_area: T) -> Result<T, Er
 /// ```
 /// # How it fits
 ///
-/// It is the inverse of [`absolute_magnitude`](crate::magnitude::absolute_magnitude) at the same
-/// distance. [`distance_modulus`](crate::magnitude::distance_modulus) gives the added term alone.
+/// It is the inverse of [`absolute_magnitude`] at the same
+/// distance. [`distance_modulus`] gives the added term alone.
 ///
 /// # See also
 /// - [`absolute_magnitude`]: the inverse at the same distance.
@@ -516,6 +541,8 @@ pub fn apparent_magnitude<T: Float>(absolute: T, distance_pc: T) -> Result<T, Er
 }
 
 /// Returns how much error a magnitude has, from the signal-to-noise ratio of the measurement.
+///
+/// A magnitude is a brightness number; a lower value means a brighter source.
 ///
 /// The first-order magnitude error `2.5 log10(e) / snr`.
 /// # Usage
@@ -535,7 +562,7 @@ pub fn apparent_magnitude<T: Float>(absolute: T, distance_pc: T) -> Result<T, Er
 ///
 /// Use [`signal_to_noise`](crate::snr::signal_to_noise) or
 /// [`signal_to_noise_ccd`](crate::snr::signal_to_noise_ccd) to get the ratio.
-/// [`magnitude_from_flux_ratio`](crate::magnitude::magnitude_from_flux_ratio) is the exact relation
+/// [`magnitude_from_flux_ratio`] is the exact relation
 /// between flux and magnitude.
 ///
 /// # See also

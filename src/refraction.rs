@@ -61,6 +61,8 @@ fn check_index<T: Float>(name: &'static str, index: T) -> Result<(), Error> {
 
 /// Returns how much the air lifts a star, when you know where you see it.
 ///
+/// Refraction is the bend of light in the air. Zenith distance is the angle from straight overhead.
+///
 /// The refraction `R = z_true - z_apparent` (radians) at the apparent zenith distance
 /// `apparent_zenith`, for the refractive index `index` at the observer.
 ///
@@ -101,7 +103,7 @@ fn check_index<T: Float>(name: &'static str, index: T) -> Result<(), Error> {
 /// # How it fits
 ///
 /// Use it when you know where you see the star. If you know where the star truly is, use
-/// [`refraction_from_true`](crate::refraction::refraction_from_true). Read about [Snell's
+/// [`refraction_from_true`]. Read about [Snell's
 /// law](https://en.wikipedia.org/wiki/Snell's_law).
 ///
 /// # See also
@@ -130,6 +132,8 @@ pub fn refraction_from_apparent<T: Float>(apparent_zenith: T, index: T) -> Resul
 }
 
 /// Returns how much the air lifts a star, when you know where the star truly is.
+///
+/// Refraction is the bend of light in the air. Zenith distance is the angle from straight overhead.
 ///
 /// The refraction `R = z_true - z_apparent` (radians) at the true zenith distance
 /// `true_zenith`, for the refractive index `index` at the observer.
@@ -170,7 +174,7 @@ pub fn refraction_from_apparent<T: Float>(apparent_zenith: T, index: T) -> Resul
 /// # How it fits
 ///
 /// Use it when you know where the star truly is. If you know where you see it, use
-/// [`refraction_from_apparent`](crate::refraction::refraction_from_apparent). Read about [Snell's
+/// [`refraction_from_apparent`]. Read about [Snell's
 /// law](https://en.wikipedia.org/wiki/Snell's_law).
 ///
 /// # See also
@@ -199,6 +203,8 @@ pub fn refraction_from_true<T: Float>(true_zenith: T, index: T) -> Result<T, Err
 }
 
 /// Returns how far apart the air puts two colours of one star.
+///
+/// Refraction is the bend of light in the air. Zenith distance is the angle from straight overhead.
 ///
 /// The differential refraction `z_apparent(index_1) - z_apparent(index_2)` (radians) at the
 /// true zenith distance `true_zenith`.
@@ -240,7 +246,7 @@ pub fn refraction_from_true<T: Float>(true_zenith: T, index: T) -> Result<T, Err
 ///
 /// The smear lies along the line to the zenith, so combine it with
 /// [`parallactic_angle`](crate::horizon::parallactic_angle). For one colour, use
-/// [`refraction_from_true`](crate::refraction::refraction_from_true). Read about [atmospheric
+/// [`refraction_from_true`]. Read about [atmospheric
 /// refraction](https://en.wikipedia.org/wiki/Atmospheric_refraction).
 ///
 /// # See also
@@ -270,6 +276,8 @@ pub fn differential_refraction<T: Float>(
 }
 
 /// Returns the bend of the air from a short formula with your own two coefficients.
+///
+/// Refraction is the bend of light in the air. Zenith distance is the angle from straight overhead.
 ///
 /// The two-term refraction series `a tan z + b tan^3 z` (radians) at the apparent zenith
 /// distance `apparent_zenith`, with the caller's coefficients `a` and `b`.
@@ -303,8 +311,8 @@ pub fn differential_refraction<T: Float>(
 /// # How it fits
 ///
 /// For a result from the refractive index, use
-/// [`refraction_from_apparent`](crate::refraction::refraction_from_apparent). For two colours, use
-/// [`differential_refraction`](crate::refraction::differential_refraction). Read about [atmospheric
+/// [`refraction_from_apparent`]. For two colours, use
+/// [`differential_refraction`]. Read about [atmospheric
 /// refraction](https://en.wikipedia.org/wiki/Atmospheric_refraction).
 ///
 /// # See also
@@ -327,6 +335,8 @@ pub fn refraction_tan_series<T: Float>(apparent_zenith: T, a: T, b: T) -> Result
 
 /// Returns how much the air bends the light, when the air is a round shell of equal density, from
 /// the angle that you see.
+///
+/// Refraction is the bend of light in the air. Zenith distance is the angle from straight overhead.
 ///
 /// Refraction `z_true - z_apparent` in radians through a homogeneous spherical shell.
 ///
@@ -352,7 +362,7 @@ pub fn refraction_tan_series<T: Float>(apparent_zenith: T, a: T, b: T) -> Result
 ///
 /// # How it fits
 ///
-/// [`refraction_shell_from_true`](crate::refraction::refraction_shell_from_true) starts from the
+/// [`refraction_shell_from_true`] starts from the
 /// true angle instead.
 ///
 /// # See also
@@ -386,6 +396,8 @@ pub fn refraction_shell_from_apparent<T: Float>(
 /// Returns how much the air bends the light, when the air is a round shell of equal density, from
 /// the true angle of the object.
 ///
+/// Refraction is the bend of light in the air. Zenith distance is the angle from straight overhead.
+///
 /// Homogeneous shell refraction in radians, starting from the true zenith distance.
 ///
 /// Bisects `z + refraction_shell_from_apparent(z, n, r)` on `[0, true_zenith]`
@@ -410,8 +422,8 @@ pub fn refraction_shell_from_apparent<T: Float>(
 /// # How it fits
 ///
 /// It is the inverse of
-/// [`refraction_shell_from_apparent`](crate::refraction::refraction_shell_from_apparent).
-/// [`refraction_from_true`](crate::refraction::refraction_from_true) is the flat sheet form.
+/// [`refraction_shell_from_apparent`].
+/// [`refraction_from_true`] is the flat sheet form.
 ///
 /// # See also
 /// [`refraction_shell_from_apparent`]; [`refraction_from_true`] (plane-parallel).

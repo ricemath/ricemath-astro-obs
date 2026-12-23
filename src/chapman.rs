@@ -51,6 +51,9 @@ struct Ray<T: Float> {
 /// Returns how much air a star's light crosses when the air gets thinner with height, as real air
 /// does.
 ///
+/// Airmass compares the air along a ray with the air straight overhead. A scale height is the
+/// height over which air density falls by a factor of e.
+///
 /// The airmass of an exponential (isothermal) spherical atmosphere at the zenith distance
 /// `zenith` (radians), for the ratio `radius_ratio` of the planet radius to the scale height.
 ///

@@ -25,6 +25,8 @@ use crate::float::Float;
 /// Returns the smallest pair of stars a telescope can just split, from the size of its opening
 /// (Dawes' empirical rule).
 ///
+/// Seeing is the blur that moving air gives to a star.
+///
 /// Returns the Dawes limit `116 / aperture` arcseconds, converted to radians.
 ///
 /// The aperture (diameter) must be finite and greater than zero, in millimetres.
@@ -55,7 +57,7 @@ use crate::float::Float;
 /// # How it fits
 ///
 /// Compare it with [`diffraction_limit`](crate::platescale::diffraction_limit), which comes from
-/// wave theory, and with [`seeing_fwhm_fried`](crate::seeing::seeing_fwhm_fried), which gives the
+/// wave theory, and with [`seeing_fwhm_fried`], which gives the
 /// blur of the air. Read about [Dawes limit](https://en.wikipedia.org/wiki/Dawes'_limit).
 ///
 /// # See also
@@ -69,6 +71,10 @@ pub fn dawes_limit<T: Float>(aperture: T) -> Result<T, Error> {
 
 /// Returns how wide a star looks in a long exposure through turbulent air, from the air's coherence
 /// length (Fried's form).
+///
+/// Seeing is the blur that moving air gives to a star. The Fried length is the width of a patch of
+/// air over which the light wave stays nearly flat. FWHM means full width at half maximum of the
+/// star image.
 ///
 /// Returns the long-exposure seeing FWHM `0.98 wavelength / r0` in radians.
 ///
@@ -104,7 +110,7 @@ pub fn dawes_limit<T: Float>(aperture: T) -> Result<T, Error> {
 ///
 /// Compare the result with [`diffraction_limit`](crate::platescale::diffraction_limit). To move a
 /// measured width to another wavelength, use
-/// [`seeing_fwhm_power`](crate::seeing::seeing_fwhm_power). Read about [Fried
+/// [`seeing_fwhm_power`]. Read about [Fried
 /// parameter](https://en.wikipedia.org/wiki/Fried_parameter).
 ///
 /// # See also
@@ -117,6 +123,9 @@ pub fn seeing_fwhm_fried<T: Float>(wavelength: T, r0: T) -> Result<T, Error> {
 }
 
 /// Returns how a measured star width at one wavelength changes at another wavelength.
+///
+/// Seeing is the blur that moving air gives to a star. FWHM means full width at half maximum of the
+/// star image.
 ///
 /// Returns the seeing FWHM at `wavelength`, scaled from `fwhm_ref` at `reference_wavelength`,
 /// as `fwhm_ref (wavelength / reference_wavelength)^(-1/5)`.
@@ -153,7 +162,7 @@ pub fn seeing_fwhm_fried<T: Float>(wavelength: T, r0: T) -> Result<T, Error> {
 ///
 /// # How it fits
 ///
-/// Use [`seeing_fwhm_fried`](crate::seeing::seeing_fwhm_fried) when you know r0 instead of a width.
+/// Use [`seeing_fwhm_fried`] when you know r0 instead of a width.
 /// Compare the result with [`diffraction_limit`](crate::platescale::diffraction_limit). Read about
 /// [astronomical seeing](https://en.wikipedia.org/wiki/Astronomical_seeing).
 ///

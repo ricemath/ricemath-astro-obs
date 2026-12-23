@@ -54,6 +54,8 @@ fn check_noise<T: Float>(sky_rate: T, dark_rate: T, read_noise: T) -> Result<(),
 /// Returns how clean a measurement will be, when you know the source, the sky, the camera and the
 /// exposure time.
 ///
+/// The signal-to-noise ratio is the signal divided by the typical size of its random noise.
+///
 /// Returns `S t / sqrt(S t + n ((B + D) t + R^2))` for the CCD noise model.
 ///
 /// All inputs must be finite. Source, sky and dark rates and read noise must be
@@ -89,7 +91,7 @@ fn check_noise<T: Float>(sky_rate: T, dark_rate: T, read_noise: T) -> Result<(),
 /// # How it fits
 ///
 /// Get the source rate from [`count_rate`](crate::magnitude::count_rate). To find the exposure for
-/// a wanted ratio, use [`exposure_time`](crate::snr::exposure_time). Read about [signal-to-noise
+/// a wanted ratio, use [`exposure_time`]. Read about [signal-to-noise
 /// ratio](https://en.wikipedia.org/wiki/Signal-to-noise_ratio).
 ///
 /// # See also
@@ -119,6 +121,8 @@ pub fn signal_to_noise<T: Float>(
 }
 
 /// Returns the exposure time that reaches the requested signal-to-noise ratio.
+///
+/// The signal-to-noise ratio is the signal divided by the typical size of its random noise.
 ///
 /// Computes `(a + hypot(a, b)) / (2 S^2)`, where
 /// `a = snr^2 (S + n (B + D))` and `b = 2 S snr R sqrt(n)`.
@@ -152,8 +156,8 @@ pub fn signal_to_noise<T: Float>(
 ///
 /// # How it fits
 ///
-/// This inverts [`signal_to_noise`](crate::snr::signal_to_noise) for t. To solve for the source
-/// rate instead, use [`limiting_source_rate`](crate::snr::limiting_source_rate). Read about
+/// This inverts [`signal_to_noise`] for t. To solve for the source
+/// rate instead, use [`limiting_source_rate`]. Read about
 /// [signal-to-noise](https://en.wikipedia.org/wiki/Signal-to-noise_ratio).
 ///
 /// # See also
@@ -179,6 +183,8 @@ pub fn exposure_time<T: Float>(
 }
 
 /// Returns the faintest source rate that reaches the requested ratio in an exposure.
+///
+/// The signal-to-noise ratio is the signal divided by the typical size of its random noise.
 ///
 /// Computes `snr (snr + hypot(snr, 2 sqrt(N))) / (2 t)`, where
 /// `N = n ((B + D) t + R^2)`. All inputs must be finite. The ratio,
@@ -212,8 +218,8 @@ pub fn exposure_time<T: Float>(
 ///
 /// # How it fits
 ///
-/// This inverts [`signal_to_noise`](crate::snr::signal_to_noise) for the source rate. To solve for
-/// the time instead, use [`exposure_time`](crate::snr::exposure_time). Read about [quadratic
+/// This inverts [`signal_to_noise`] for the source rate. To solve for
+/// the time instead, use [`exposure_time`]. Read about [quadratic
 /// equation](https://en.wikipedia.org/wiki/Quadratic_equation).
 ///
 /// # See also
@@ -247,6 +253,9 @@ fn ccd_noise<T: Float>(read: T, digit: T, pixels: T, sky_pixels: T) -> Result<(T
 /// Returns how clean a measurement is on a camera, when the sky level is itself measured with noise
 /// and the count is rounded to whole numbers.
 ///
+/// CCD means charge-coupled device, a camera sensor. Signal-to-noise ratio compares the signal with
+/// the typical size of its random noise.
+///
 /// Returns the CCD ratio including sky-estimate and digitization noise.
 /// # Usage
 /// Uses [`signal_to_noise`] with the effective noise in the module model.
@@ -267,8 +276,8 @@ fn ccd_noise<T: Float>(read: T, digit: T, pixels: T, sky_pixels: T) -> Result<(T
 /// ```
 /// # How it fits
 ///
-/// [`exposure_time_ccd`](crate::snr::exposure_time_ccd) and
-/// [`limiting_source_rate_ccd`](crate::snr::limiting_source_rate_ccd) solve this equation for the
+/// [`exposure_time_ccd`] and
+/// [`limiting_source_rate_ccd`] solve this equation for the
 /// time and for the rate.
 ///
 /// # See also
@@ -296,6 +305,9 @@ pub fn signal_to_noise_ccd<T: Float>(
 /// Returns how long to expose a camera to reach a wanted ratio, when the sky level is measured with
 /// noise and the count is rounded.
 ///
+/// CCD means charge-coupled device, a camera sensor. Signal-to-noise ratio compares the signal with
+/// the typical size of its random noise.
+///
 /// Returns the exposure for a CCD ratio including sky and digitization errors.
 /// # Usage
 /// Uses [`exposure_time`] with `n (1 + n/n_B)` and `hypot(R, G)`.
@@ -316,7 +328,7 @@ pub fn signal_to_noise_ccd<T: Float>(
 /// ```
 /// # How it fits
 ///
-/// It is the inverse of [`signal_to_noise_ccd`](crate::snr::signal_to_noise_ccd) for the time.
+/// It is the inverse of [`signal_to_noise_ccd`] for the time.
 ///
 /// # See also
 /// [`signal_to_noise_ccd`] predicts the ratio; [`limiting_source_rate_ccd`] solves for rate.
@@ -343,6 +355,9 @@ pub fn exposure_time_ccd<T: Float>(
 /// Returns the faintest source that you can measure at the wanted ratio in a fixed time, when the
 /// sky level is measured with noise and the count is rounded.
 ///
+/// CCD means charge-coupled device, a camera sensor. Signal-to-noise ratio compares the signal with
+/// the typical size of its random noise.
+///
 /// Returns the faintest CCD source rate including sky and digitization errors.
 /// # Usage
 /// Uses [`limiting_source_rate`] with `n (1 + n/n_B)` and `hypot(R, G)`.
@@ -363,7 +378,7 @@ pub fn exposure_time_ccd<T: Float>(
 /// ```
 /// # How it fits
 ///
-/// It is the inverse of [`signal_to_noise_ccd`](crate::snr::signal_to_noise_ccd) for the rate.
+/// It is the inverse of [`signal_to_noise_ccd`] for the rate.
 ///
 /// # See also
 /// [`signal_to_noise_ccd`] predicts the ratio; [`exposure_time_ccd`] solves for time.

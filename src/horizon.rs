@@ -80,6 +80,8 @@ fn check_sky<T: Float>(hour_angle: T, declination: T, latitude: T) -> Result<(),
 
 /// Returns how far an object is from straight overhead.
 ///
+/// The zenith is the point straight overhead. Zenith distance is the angle from that point.
+///
 /// The zenith distance of an object at `hour_angle` and `declination`, from `latitude`.
 ///
 /// Radians. The hour angle is positive to the west. With `hav(x) = sin^2(x / 2)`,
@@ -125,7 +127,7 @@ fn check_sky<T: Float>(hour_angle: T, declination: T, latitude: T) -> Result<(),
 /// [`airmass_spherical`](crate::airmass::airmass_spherical) or
 /// [`airmass_exponential`](crate::chapman::airmass_exponential). To go the other way, from a wanted
 /// zenith distance to a time, use
-/// [`hour_angle_at_zenith_distance`](crate::horizon::hour_angle_at_zenith_distance). Read about
+/// [`hour_angle_at_zenith_distance`]. Read about
 /// [zenith](https://en.wikipedia.org/wiki/Zenith).
 ///
 /// # See also
@@ -140,6 +142,8 @@ pub fn zenith_distance<T: Float>(hour_angle: T, declination: T, latitude: T) -> 
 }
 
 /// Returns how the up direction of the sky tilts at an object.
+///
+/// The parallactic angle is the tilt of the sky’s up direction at the object.
 ///
 /// The parallactic angle of an object at `hour_angle` and `declination`, from `latitude`.
 ///
@@ -187,7 +191,7 @@ pub fn zenith_distance<T: Float>(hour_angle: T, declination: T, latitude: T) -> 
 ///
 /// Use it with [`differential_refraction`](crate::refraction::differential_refraction): the air
 /// splits colours along the line to the zenith. Find how high the object is with
-/// [`zenith_distance`](crate::horizon::zenith_distance). Read about [parallactic
+/// [`zenith_distance`]. Read about [parallactic
 /// angle](https://en.wikipedia.org/wiki/Parallactic_angle).
 ///
 /// # See also
@@ -208,6 +212,8 @@ pub fn parallactic_angle<T: Float>(hour_angle: T, declination: T, latitude: T) -
 }
 
 /// Returns when an object reaches a zenith distance that you choose.
+///
+/// The zenith is the point straight overhead. Zenith distance is the angle from that point.
 ///
 /// The hour angle in `[0, pi]` at which an object reaches the zenith distance `zenith`.
 ///
@@ -291,6 +297,8 @@ pub fn hour_angle_at_zenith_distance<T: Float>(
 /// Returns how fast the angle from straight overhead changes as the sky turns, for an object at a
 /// given place.
 ///
+/// The zenith is the point straight overhead. Zenith distance is the angle from that point.
+///
 /// Rate of zenith distance per radian of westward hour angle, `dz/dh`.
 ///
 /// Differentiates the module's haversine form: `hav_z' / sqrt(hav_z (1 - hav_z))`,
@@ -322,8 +330,8 @@ pub fn hour_angle_at_zenith_distance<T: Float>(
 ///
 /// # How it fits
 ///
-/// It is the rate form of [`zenith_distance`](crate::horizon::zenith_distance).
-/// [`parallactic_angle_rate`](crate::horizon::parallactic_angle_rate) is the matching rate of the
+/// It is the rate form of [`zenith_distance`].
+/// [`parallactic_angle_rate`] is the matching rate of the
 /// turn of the field.
 ///
 /// # See also
@@ -349,6 +357,8 @@ pub fn zenith_distance_rate<T: Float>(
 
 /// Returns how fast the picture turns on a telescope with an altitude and azimuth mount, as the sky
 /// moves.
+///
+/// The parallactic angle is the tilt of the sky’s up direction at the object.
 ///
 /// Rate of parallactic angle per radian of westward hour angle, `dq/dh`.
 ///
@@ -381,8 +391,8 @@ pub fn zenith_distance_rate<T: Float>(
 ///
 /// # How it fits
 ///
-/// It is the rate form of [`parallactic_angle`](crate::horizon::parallactic_angle).
-/// [`zenith_distance_rate`](crate::horizon::zenith_distance_rate) is the matching change of the
+/// It is the rate form of [`parallactic_angle`].
+/// [`zenith_distance_rate`] is the matching change of the
 /// zenith angle.
 ///
 /// # See also
