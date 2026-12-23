@@ -70,19 +70,21 @@ def dispatcher(funcs: list[tuple[str, int, list[str]]], bits: int) -> str:
         "       WORKING-STORAGE SECTION.\n",
         "       01 WS-LEN BINARY-DOUBLE UNSIGNED.\n",
         "       01 WS-I BINARY-LONG.\n",
+        "       01 WS-J BINARY-LONG.\n",
+        "       01 WS-S BINARY-LONG.\n",
         "       01 WS-PADDED.\n",
-        "          05 WS-PAD OCCURS 8.\n",
+        "          05 WS-PAD OCCURS 64.\n",
         "             10 WS-PAD-BITS BINARY-DOUBLE UNSIGNED.\n",
         "             10 WS-P REDEFINES WS-PAD-BITS COMP-2.\n",
         "       LINKAGE SECTION.\n",
         "       01 LS-NAME PIC X(40).\n",
         "       01 LS-N BINARY-LONG.\n",
-        f"       01 LS-ARGS.\n          05 LS-A {usage} OCCURS 8.\n",
+        f"       01 LS-ARGS.\n          05 LS-A {usage} OCCURS 64.\n",
         (
             f"       01 LS-SPLIT REDEFINES LS-ARGS.\n          05 LS-AIR {usage} OCCURS 4.\n"
             f"          05 LS-MAG {usage} OCCURS 4.\n"
         ),
-        "       01 LS-ARGB REDEFINES LS-ARGS.\n          05 LS-B BINARY-LONG UNSIGNED OCCURS 8.\n"
+        "       01 LS-ARGB REDEFINES LS-ARGS.\n          05 LS-B BINARY-LONG UNSIGNED OCCURS 64.\n"
         if bits == 32
         else "",
         f"       01 LS-OUTS.\n          05 LS-OUT {usage} OCCURS 2.\n",
@@ -96,13 +98,13 @@ def dispatcher(funcs: list[tuple[str, int, list[str]]], bits: int) -> str:
                 "      *> cobc declares the C function without a prototype, so it widens a\n",
                 "      *> COMP-1 BY VALUE to a double. The C side reads the low 32 bits of the\n",
                 "      *> argument register as a float: put the float bits there.\n",
-                "           PERFORM VARYING WS-I FROM 1 BY 1 UNTIL WS-I > 8\n",
+                "           PERFORM VARYING WS-I FROM 1 BY 1 UNTIL WS-I > 64\n",
                 "              MOVE LS-B(WS-I) TO WS-PAD-BITS(WS-I)\n",
                 "           END-PERFORM\n",
             ]
             if bits == 32
             else [
-                "           PERFORM VARYING WS-I FROM 1 BY 1 UNTIL WS-I > 8\n",
+                "           PERFORM VARYING WS-I FROM 1 BY 1 UNTIL WS-I > 64\n",
                 "              MOVE LS-A(WS-I) TO WS-P(WS-I)\n",
                 "           END-PERFORM\n",
             ]
@@ -129,6 +131,19 @@ def dispatcher(funcs: list[tuple[str, int, list[str]]], bits: int) -> str:
                     f"               CALL STATIC {sym} USING BY REFERENCE LS-A(1)\n"
                     "                 BY VALUE WS-LEN BY REFERENCE LS-OUT(1) LS-DETAIL\n"
                     "                 RETURNING LS-RC\n"
+                ),
+            ))
+        elif len(_arrays) == 2:
+            k = n
+            lines.extend((
+                f"               COMPUTE WS-LEN = (LS-N - {k}) / 2\n",
+                "               COMPUTE WS-J = WS-LEN + 1\n",
+                f"               COMPUTE WS-S = LS-N - {k - 1}\n",
+                (
+                    f"               CALL STATIC {sym} USING BY REFERENCE LS-A(1)\n"
+                    "                 BY VALUE WS-LEN BY REFERENCE LS-A(WS-J) BY VALUE WS-LEN\n"
+                    f"                 BY VALUE {'WS-P(WS-S)' if k == 1 else 'WS-P(WS-S) WS-P(LS-N)'}\n"
+                    "                 BY REFERENCE LS-OUT(1) LS-DETAIL RETURNING LS-RC\n"
                 ),
             ))
         else:
