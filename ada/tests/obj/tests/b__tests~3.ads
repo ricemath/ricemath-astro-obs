@@ -468,9 +468,9 @@ package ada_main is
    pragma Export (C, u00213, "aunit__test_suitesB");
    u00214 : constant Version_32 := 16#50924664#;
    pragma Export (C, u00214, "aunit__test_suitesS");
-   u00215 : constant Version_32 := 16#a3235754#;
+   u00215 : constant Version_32 := 16#cb2d5408#;
    pragma Export (C, u00215, "version_testsB");
-   u00216 : constant Version_32 := 16#486dabd6#;
+   u00216 : constant Version_32 := 16#f635bc69#;
    pragma Export (C, u00216, "version_testsS");
    u00217 : constant Version_32 := 16#9329f3e6#;
    pragma Export (C, u00217, "airmass_testsB");
@@ -528,13 +528,13 @@ package ada_main is
    pragma Export (C, u00243, "aunit__test_casesB");
    u00244 : constant Version_32 := 16#1aa5f28d#;
    pragma Export (C, u00244, "aunit__test_casesS");
-   u00245 : constant Version_32 := 16#5dbe78ea#;
+   u00245 : constant Version_32 := 16#010b24b5#;
    pragma Export (C, u00245, "ricemath_astro_obsB");
-   u00246 : constant Version_32 := 16#1245d75c#;
+   u00246 : constant Version_32 := 16#4ef08b03#;
    pragma Export (C, u00246, "ricemath_astro_obsS");
    u00247 : constant Version_32 := 16#8ed16755#;
    pragma Export (C, u00247, "ricemath_astro_obs__airmassB");
-   u00248 : constant Version_32 := 16#9e9e4d36#;
+   u00248 : constant Version_32 := 16#c22b1169#;
    pragma Export (C, u00248, "ricemath_astro_obs__airmassS");
    u00249 : constant Version_32 := 16#e259c480#;
    pragma Export (C, u00249, "system__assertionsB");
@@ -578,11 +578,11 @@ package ada_main is
    pragma Export (C, u00268, "chapman_extinction_testsS");
    u00269 : constant Version_32 := 16#e40c2e4d#;
    pragma Export (C, u00269, "ricemath_astro_obs__chapmanB");
-   u00270 : constant Version_32 := 16#4d60dca2#;
+   u00270 : constant Version_32 := 16#11d580fd#;
    pragma Export (C, u00270, "ricemath_astro_obs__chapmanS");
    u00271 : constant Version_32 := 16#4d76a9a0#;
    pragma Export (C, u00271, "ricemath_astro_obs__extinctionB");
-   u00272 : constant Version_32 := 16#4669db51#;
+   u00272 : constant Version_32 := 16#1adc870e#;
    pragma Export (C, u00272, "ricemath_astro_obs__extinctionS");
    u00273 : constant Version_32 := 16#0ff2c0fc#;
    pragma Export (C, u00273, "flux_horizon_testsB");
@@ -590,40 +590,48 @@ package ada_main is
    pragma Export (C, u00274, "flux_horizon_testsS");
    u00275 : constant Version_32 := 16#8eb20021#;
    pragma Export (C, u00275, "ricemath_astro_obs__flux_densityB");
-   u00276 : constant Version_32 := 16#2198d5fb#;
+   u00276 : constant Version_32 := 16#7d2d89a4#;
    pragma Export (C, u00276, "ricemath_astro_obs__flux_densityS");
    u00277 : constant Version_32 := 16#a8b9f833#;
    pragma Export (C, u00277, "ricemath_astro_obs__horizonB");
-   u00278 : constant Version_32 := 16#f071aba7#;
+   u00278 : constant Version_32 := 16#acc4f7f8#;
    pragma Export (C, u00278, "ricemath_astro_obs__horizonS");
    u00279 : constant Version_32 := 16#9d79be4b#;
    pragma Export (C, u00279, "ricemath_astro_obs__magnitudeB");
-   u00280 : constant Version_32 := 16#5712f2b0#;
+   u00280 : constant Version_32 := 16#0ba7aeef#;
    pragma Export (C, u00280, "ricemath_astro_obs__magnitudeS");
    u00281 : constant Version_32 := 16#daedfbf0#;
    pragma Export (C, u00281, "ricemath_astro_obs__platescaleB");
-   u00282 : constant Version_32 := 16#e5765ea6#;
+   u00282 : constant Version_32 := 16#b9c302f9#;
    pragma Export (C, u00282, "ricemath_astro_obs__platescaleS");
    u00283 : constant Version_32 := 16#c3bdb2c8#;
    pragma Export (C, u00283, "system__val_fltS");
    u00284 : constant Version_32 := 16#b132d2b7#;
    pragma Export (C, u00284, "system__powten_fltS");
-   u00285 : constant Version_32 := 16#291b60c0#;
-   pragma Export (C, u00285, "platescale_testsB");
-   u00286 : constant Version_32 := 16#d300b7df#;
-   pragma Export (C, u00286, "platescale_testsS");
-   u00287 : constant Version_32 := 16#40eb70f4#;
-   pragma Export (C, u00287, "ricemath_astro_obs__seeingB");
-   u00288 : constant Version_32 := 16#ebe99b31#;
-   pragma Export (C, u00288, "ricemath_astro_obs__seeingS");
-   u00289 : constant Version_32 := 16#8bc77c42#;
-   pragma Export (C, u00289, "snr_testsB");
-   u00290 : constant Version_32 := 16#50794e2c#;
-   pragma Export (C, u00290, "snr_testsS");
-   u00291 : constant Version_32 := 16#032b24d0#;
-   pragma Export (C, u00291, "ricemath_astro_obs__snrB");
-   u00292 : constant Version_32 := 16#61ed6fa8#;
-   pragma Export (C, u00292, "ricemath_astro_obs__snrS");
+   u00285 : constant Version_32 := 16#0a7603f5#;
+   pragma Export (C, u00285, "ozone_testsB");
+   u00286 : constant Version_32 := 16#5c9a8327#;
+   pragma Export (C, u00286, "ozone_testsS");
+   u00287 : constant Version_32 := 16#d5d6c7e7#;
+   pragma Export (C, u00287, "ricemath_astro_obs__ozoneB");
+   u00288 : constant Version_32 := 16#90bf3bcd#;
+   pragma Export (C, u00288, "ricemath_astro_obs__ozoneS");
+   u00289 : constant Version_32 := 16#216ad31e#;
+   pragma Export (C, u00289, "platescale_testsB");
+   u00290 : constant Version_32 := 16#d300b7df#;
+   pragma Export (C, u00290, "platescale_testsS");
+   u00291 : constant Version_32 := 16#40eb70f4#;
+   pragma Export (C, u00291, "ricemath_astro_obs__seeingB");
+   u00292 : constant Version_32 := 16#b75cc76e#;
+   pragma Export (C, u00292, "ricemath_astro_obs__seeingS");
+   u00293 : constant Version_32 := 16#8bc77c42#;
+   pragma Export (C, u00293, "snr_testsB");
+   u00294 : constant Version_32 := 16#50794e2c#;
+   pragma Export (C, u00294, "snr_testsS");
+   u00295 : constant Version_32 := 16#032b24d0#;
+   pragma Export (C, u00295, "ricemath_astro_obs__snrB");
+   u00296 : constant Version_32 := 16#3d5833f7#;
+   pragma Export (C, u00296, "ricemath_astro_obs__snrS");
 
    --  BEGIN ELABORATION ORDER
    --  ada%s
@@ -903,6 +911,10 @@ package ada_main is
    --  ricemath_astro_obs.horizon%b
    --  ricemath_astro_obs.magnitude%s
    --  ricemath_astro_obs.magnitude%b
+   --  ricemath_astro_obs.ozone%s
+   --  ricemath_astro_obs.ozone%b
+   --  ozone_tests%s
+   --  ozone_tests%b
    --  ricemath_astro_obs.platescale%s
    --  ricemath_astro_obs.platescale%b
    --  flux_horizon_tests%s

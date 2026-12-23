@@ -48,7 +48,7 @@ Z ada.numerics.aux_short_float%s  a-nashfl.ads	a-nashfl.ali
 W ada.numerics.generic_elementary_functions%s
 W ricemath_astro_obs%s	ricemath_astro_obs.adb	ricemath_astro_obs.ali
 
-U ricemath_astro_obs.snr%s  ricemath_astro_obs-snr.ads  61ed6fa8 BN EE NE OO PK GE
+U ricemath_astro_obs.snr%s  ricemath_astro_obs-snr.ads  3d5833f7 BN EE NE OO PK GE
 W ricemath_astro_obs%s	ricemath_astro_obs.adb	ricemath_astro_obs.ali
 
 D ada.ads		20250523110204 76789da1 ada%s
@@ -62,9 +62,9 @@ D a-nashfl.ads		20250523110204 b54ed4fb ada.numerics.aux_short_float%s
 D a-ngelfu.ads		20250523110204 5506716e ada.numerics.generic_elementary_functions%s
 D a-ngelfu.adb		20250523110204 2940142d ada.numerics.generic_elementary_functions%b
 D a-unccon.ads		20250523110204 0e9b276f ada.unchecked_conversion%s
-D ricemath_astro_obs.ads  20261220165032 1245d75c ricemath_astro_obs%s
-D ricemath_astro_obs-snr.ads  20261220165032 73a8b8f4 ricemath_astro_obs.snr%s
-D ricemath_astro_obs-snr.adb  20261220165032 2585ed4a ricemath_astro_obs.snr%b
+D ricemath_astro_obs.ads  20261223120028 4ef08b03 ricemath_astro_obs%s
+D ricemath_astro_obs-snr.ads  20261223120028 73a8b8f4 ricemath_astro_obs.snr%s
+D ricemath_astro_obs-snr.adb  20261223120028 2585ed4a ricemath_astro_obs.snr%b
 D system.ads		20250523110204 14286b0f system%s
 D s-exctab.ads		20250523110204 91bef6ef system.exception_table%s
 D s-stalib.ads		20250523110204 1c9580f6 system.standard_library%s
