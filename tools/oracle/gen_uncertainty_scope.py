@@ -14,7 +14,7 @@ from pathlib import Path
 
 import mpmath as mp
 
-mp.mp.dps = 50
+setattr(mp.mp, "dps", 50)
 ROOT = Path(__file__).resolve().parents[2]
 SIGMA = mp.mpf("1e-3")  # typical std_dev of an angle in radian or of a magnitude
 
@@ -76,8 +76,8 @@ def seam_airmass_exponential():
 
     def x(z):
         s = r * mp.sin(z)
-        return mp.quad(
-            lambda u: mp.exp(-u) / mp.sqrt(1 - (s / (r + u)) ** 2), [0, 1, 10, 100, mp.inf]
+        return mp.mpf(
+            mp.quad(lambda u: mp.exp(-u) / mp.sqrt(1 - (s / (r + u)) ** 2), [0, 1, 10, 100, mp.inf])
         )
 
     h = mp.mpf("1e-25")
