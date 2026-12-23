@@ -295,100 +295,104 @@ func snrGoPorts() map[string]any {
 	}
 }
 
-// pendingGoNames returns the fixed table of Go functions or names for the inventory test.
+// pendingGoNames lists each Rust uncertain form (the _u, _u_f32 and _propagate functions) that Go does
+// not have yet. The Go row for uncertain numbers empties this list.
 func pendingGoNames() map[string]bool {
-	// pendingGo lists each Rust uncertain form (the _u, _u_f32 and _propagate functions) that Go does not
-	// have yet. The Go row for uncertain numbers empties this list.
-	return map[string]bool{
-		"ab_magnitude_propagate":                  true,
-		"ab_magnitude_u":                          true,
-		"ab_magnitude_u_f32":                      true,
-		"absolute_magnitude_propagate":            true,
-		"absolute_magnitude_u":                    true,
-		"absolute_magnitude_u_f32":                true,
-		"airmass_exponential_propagate":           true,
-		"airmass_exponential_u":                   true,
-		"airmass_exponential_u_f32":               true,
-		"airmass_plane_parallel_propagate":        true,
-		"airmass_plane_parallel_u":                true,
-		"airmass_plane_parallel_u_f32":            true,
-		"airmass_spherical_propagate":             true,
-		"airmass_spherical_u":                     true,
-		"airmass_spherical_u_f32":                 true,
-		"angstrom_exponent_propagate":             true,
-		"angstrom_exponent_u":                     true,
-		"angstrom_exponent_u_f32":                 true,
-		"count_rate_propagate":                    true,
-		"count_rate_u":                            true,
-		"count_rate_u_f32":                        true,
-		"distance_from_modulus_propagate":         true,
-		"distance_from_modulus_u":                 true,
-		"distance_from_modulus_u_f32":             true,
-		"distance_modulus_propagate":              true,
-		"distance_modulus_u":                      true,
-		"distance_modulus_u_f32":                  true,
-		"extinction_from_optical_depth_propagate": true,
-		"extinction_from_optical_depth_u":         true,
-		"extinction_from_optical_depth_u_f32":     true,
-		"extra_atmospheric_magnitude_propagate":   true,
-		"extra_atmospheric_magnitude_u":           true,
-		"extra_atmospheric_magnitude_u_f32":       true,
-		"flux_density_from_ab_propagate":          true,
-		"flux_density_from_ab_u":                  true,
-		"flux_density_from_ab_u_f32":              true,
-		"flux_density_from_st_propagate":          true,
-		"flux_density_from_st_u":                  true,
-		"flux_density_from_st_u_f32":              true,
-		"flux_lambda_from_nu_propagate":           true,
-		"flux_lambda_from_nu_u":                   true,
-		"flux_lambda_from_nu_u_f32":               true,
-		"flux_nu_from_lambda_propagate":           true,
-		"flux_nu_from_lambda_u":                   true,
-		"flux_nu_from_lambda_u_f32":               true,
-		"flux_ratio_from_magnitude_propagate":     true,
-		"flux_ratio_from_magnitude_u":             true,
-		"flux_ratio_from_magnitude_u_f32":         true,
-		"hour_angle_at_zenith_distance_propagate": true,
-		"hour_angle_at_zenith_distance_u":         true,
-		"hour_angle_at_zenith_distance_u_f32":     true,
-		"magnitude_from_flux_ratio_propagate":     true,
-		"magnitude_from_flux_ratio_u":             true,
-		"magnitude_from_flux_ratio_u_f32":         true,
-		"magnitude_per_pixel_propagate":           true,
-		"magnitude_per_pixel_u":                   true,
-		"magnitude_per_pixel_u_f32":               true,
-		"magnitude_sum_propagate":                 true,
-		"magnitude_sum_u":                         true,
-		"magnitude_sum_u_f32":                     true,
-		"observed_magnitude_propagate":            true,
-		"observed_magnitude_u":                    true,
-		"observed_magnitude_u_f32":                true,
-		"optical_depth_from_extinction_propagate": true,
-		"optical_depth_from_extinction_u":         true,
-		"optical_depth_from_extinction_u_f32":     true,
-		"optical_depth_power_law_propagate":       true,
-		"optical_depth_power_law_u":               true,
-		"optical_depth_power_law_u_f32":           true,
-		"parallactic_angle_propagate":             true,
-		"parallactic_angle_rate_propagate":        true,
-		"parallactic_angle_rate_u":                true,
-		"parallactic_angle_rate_u_f32":            true,
-		"parallactic_angle_u":                     true,
-		"parallactic_angle_u_f32":                 true,
-		"rayleigh_optical_depth_propagate":        true,
-		"rayleigh_optical_depth_u":                true,
-		"rayleigh_optical_depth_u_f32":            true,
-		"st_magnitude_propagate":                  true,
-		"st_magnitude_u":                          true,
-		"st_magnitude_u_f32":                      true,
-		"transmission_propagate":                  true,
-		"transmission_u":                          true,
-		"transmission_u_f32":                      true,
-		"zenith_distance_propagate":               true,
-		"zenith_distance_rate_propagate":          true,
-		"zenith_distance_rate_u":                  true,
-		"zenith_distance_rate_u_f32":              true,
-		"zenith_distance_u":                       true,
-		"zenith_distance_u_f32":                   true,
+	const names = `
+	ab_magnitude_propagate
+	ab_magnitude_u
+	ab_magnitude_u_f32
+	absolute_magnitude_propagate
+	absolute_magnitude_u
+	absolute_magnitude_u_f32
+	airmass_exponential_propagate
+	airmass_exponential_u
+	airmass_exponential_u_f32
+	airmass_plane_parallel_propagate
+	airmass_plane_parallel_u
+	airmass_plane_parallel_u_f32
+	airmass_spherical_propagate
+	airmass_spherical_u
+	airmass_spherical_u_f32
+	angstrom_exponent_propagate
+	angstrom_exponent_u
+	angstrom_exponent_u_f32
+	count_rate_propagate
+	count_rate_u
+	count_rate_u_f32
+	distance_from_modulus_propagate
+	distance_from_modulus_u
+	distance_from_modulus_u_f32
+	distance_modulus_propagate
+	distance_modulus_u
+	distance_modulus_u_f32
+	extinction_from_optical_depth_propagate
+	extinction_from_optical_depth_u
+	extinction_from_optical_depth_u_f32
+	extra_atmospheric_magnitude_propagate
+	extra_atmospheric_magnitude_u
+	extra_atmospheric_magnitude_u_f32
+	flux_density_from_ab_propagate
+	flux_density_from_ab_u
+	flux_density_from_ab_u_f32
+	flux_density_from_st_propagate
+	flux_density_from_st_u
+	flux_density_from_st_u_f32
+	flux_lambda_from_nu_propagate
+	flux_lambda_from_nu_u
+	flux_lambda_from_nu_u_f32
+	flux_nu_from_lambda_propagate
+	flux_nu_from_lambda_u
+	flux_nu_from_lambda_u_f32
+	flux_ratio_from_magnitude_propagate
+	flux_ratio_from_magnitude_u
+	flux_ratio_from_magnitude_u_f32
+	hour_angle_at_zenith_distance_propagate
+	hour_angle_at_zenith_distance_u
+	hour_angle_at_zenith_distance_u_f32
+	magnitude_from_flux_ratio_propagate
+	magnitude_from_flux_ratio_u
+	magnitude_from_flux_ratio_u_f32
+	magnitude_per_pixel_propagate
+	magnitude_per_pixel_u
+	magnitude_per_pixel_u_f32
+	magnitude_sum_propagate
+	magnitude_sum_u
+	magnitude_sum_u_f32
+	observed_magnitude_propagate
+	observed_magnitude_u
+	observed_magnitude_u_f32
+	optical_depth_from_extinction_propagate
+	optical_depth_from_extinction_u
+	optical_depth_from_extinction_u_f32
+	optical_depth_power_law_propagate
+	optical_depth_power_law_u
+	optical_depth_power_law_u_f32
+	parallactic_angle_propagate
+	parallactic_angle_rate_propagate
+	parallactic_angle_rate_u
+	parallactic_angle_rate_u_f32
+	parallactic_angle_u
+	parallactic_angle_u_f32
+	rayleigh_optical_depth_propagate
+	rayleigh_optical_depth_u
+	rayleigh_optical_depth_u_f32
+	st_magnitude_propagate
+	st_magnitude_u
+	st_magnitude_u_f32
+	transmission_propagate
+	transmission_u
+	transmission_u_f32
+	zenith_distance_propagate
+	zenith_distance_rate_propagate
+	zenith_distance_rate_u
+	zenith_distance_rate_u_f32
+	zenith_distance_u
+	zenith_distance_u_f32
+`
+	pending := make(map[string]bool)
+	for _, name := range strings.Fields(names) {
+		pending[name] = true
 	}
+	return pending
 }
