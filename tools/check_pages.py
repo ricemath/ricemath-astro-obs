@@ -8,6 +8,7 @@ from __future__ import annotations
 import re
 import sys
 from pathlib import Path
+from collections.abc import Sequence
 
 B = "https://github.com/ricemath/ricemath-astro-obs/blob/main/"
 U = B + "docs/pages/under-construction.md#"
@@ -120,7 +121,7 @@ def check_functions(text: str, ref_text: str, names: list[str]) -> list[str]:
 
 
 def check_page(
-    label: str, text: str, ref_text: str, names: list[str], extra_names: list[str] = (),
+    label: str, text: str, ref_text: str, names: list[str], extra_names: Sequence[str] = (),
 ) -> list[str]:
     """Return the faults of one page; a page without the user-page line has none."""
     if MARK not in text:
