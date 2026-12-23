@@ -181,10 +181,8 @@ func propagateCore(limits []limit, reasons []string, x float64, gradient, value,
 	if len(gradient) != n || len(value) != n || len(stdDev) != n {
 		return Propagated[float64]{}, &InvalidInputError{Name: "value", Reason: "the slices must have one element per input"}
 	}
-	allValid := true
 	for i, s := range stdDev {
 		if !(finite64(s) && s >= 0) {
-			allValid = false
 			return Propagated[float64]{}, &BadStdDevError{Input: limits[i].name}
 		}
 	}
@@ -195,7 +193,7 @@ func propagateCore(limits []limit, reasons []string, x float64, gradient, value,
 	}
 	g := append([]float64(nil), gradient...)
 	for i := range g {
-		if tolerant && allValid && !finite64(g[i]) {
+		if tolerant &&!finite64(g[i]) {
 			if stdDev[i] > 0 {
 				return Propagated[float64]{}, &UnavailableError{Reason: reasons[i]}
 			}
