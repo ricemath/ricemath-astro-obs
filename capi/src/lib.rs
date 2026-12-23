@@ -8,6 +8,7 @@
 use core::ffi::c_char;
 
 pub mod note;
+pub mod propagate;
 
 use ricemath_astro_obs::{
     Error, LineFit, airmass, chapman, extinction, fluxdensity, horizon, magnitude, ozone,
