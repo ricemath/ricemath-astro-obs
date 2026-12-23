@@ -2,6 +2,8 @@ package astroobs
 
 import (
 	"errors"
+	"fmt"
+	"math"
 	"strconv"
 	"strings"
 	"testing"
@@ -60,7 +62,7 @@ func ozoneReplay[T Float](t *testing.T) {
 		default:
 			t.Fatalf("unknown function %s", name)
 		}
-		for _, failure := range checkReplayRow(table, row, float64(y), e, float64(epsilon[T]()), name, r) {
+		for _, failure := range ozoneCheckRow(table, row, float64(y), e, float64(epsilon[T]()), name, r) {
 			t.Error(failure)
 		}
 	}
@@ -85,4 +87,42 @@ func TestOzoneInvalidInput(t *testing.T) {
 	reject(t, !errors.As(err, &invalid) || invalid.Name != "airmass", "airmass: %v", err)
 	_, err = OzoneOpticalDepth(1e300, 1e300)
 	reject(t, !errors.Is(err, ErrNoValue), "overflow: %v", err)
+}
+
+// ozoneCheckRow applies the Rust tolerance: route O within 16 eps scale, route X within that plus |x-o|.
+func ozoneCheckRow(table *fixture.Table, row []string, y float64, got error, eps float64, at string, r *replayReport) []string {
+	cell := func(name string) string { return row[table.Col(name)] }
+	if cell("error") != "-" {
+		r.ErrorRows++
+		var invalid *InvalidInputError
+		ok := errors.Is(got, ErrNoValue)
+		if name, found := strings.CutPrefix(cell("error"), "InvalidInput:"); found {
+			ok = errors.As(got, &invalid) && invalid.Name == name
+		}
+		if !ok {
+			return []string{at + ": expected " + cell("error") + ", got " + fmt.Sprint(got)}
+		}
+		return nil
+	}
+	if got != nil {
+		return []string{at + ": unexpected error " + got.Error()}
+	}
+	o, _, e1 := fixture.Float(cell("o"))
+	scale, _, e2 := fixture.Float(cell("scale"))
+	if err := errors.Join(e1, e2); err != nil {
+		return []string{at + ": " + err.Error()}
+	}
+	bound := 16 * eps * scale
+	var failures []string
+	if math.IsNaN(y) || math.Abs(y-o) > bound {
+		failures = append(failures, fmt.Sprintf("%s: route O: got %g oracle %g", at, y, o))
+	}
+	if cell("x") != "-" {
+		r.XRows++
+		x, _, err := fixture.Float(cell("x"))
+		if err != nil || math.Abs(y-x) > bound+math.Abs(x-o) {
+			failures = append(failures, fmt.Sprintf("%s: route X: got %g numpy %g", at, y, x))
+		}
+	}
+	return failures
 }

@@ -12,10 +12,11 @@ func ozoneDobsonUnit[T Float]() T {
 }
 
 func maxFloat[T Float]() T {
+	limit := math.MaxFloat64
 	if is32[T]() {
-		return T(math.MaxFloat32)
+		limit = math.MaxFloat32
 	}
-	return T(float64(math.MaxFloat64))
+	return T(limit)
 }
 
 func checkOzoneNonNegative[T Float](name string, v T) error {
