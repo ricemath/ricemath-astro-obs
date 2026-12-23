@@ -66,12 +66,14 @@ package body ada_main is
    E276 : Short_Integer; pragma Import (Ada, E276, "ricemath_astro_obs__flux_density_E");
    E278 : Short_Integer; pragma Import (Ada, E278, "ricemath_astro_obs__horizon_E");
    E280 : Short_Integer; pragma Import (Ada, E280, "ricemath_astro_obs__magnitude_E");
+   E288 : Short_Integer; pragma Import (Ada, E288, "ricemath_astro_obs__ozone_E");
+   E286 : Short_Integer; pragma Import (Ada, E286, "ozone_tests_E");
    E282 : Short_Integer; pragma Import (Ada, E282, "ricemath_astro_obs__platescale_E");
    E274 : Short_Integer; pragma Import (Ada, E274, "flux_horizon_tests_E");
-   E288 : Short_Integer; pragma Import (Ada, E288, "ricemath_astro_obs__seeing_E");
-   E286 : Short_Integer; pragma Import (Ada, E286, "platescale_tests_E");
-   E292 : Short_Integer; pragma Import (Ada, E292, "ricemath_astro_obs__snr_E");
-   E290 : Short_Integer; pragma Import (Ada, E290, "snr_tests_E");
+   E292 : Short_Integer; pragma Import (Ada, E292, "ricemath_astro_obs__seeing_E");
+   E290 : Short_Integer; pragma Import (Ada, E290, "platescale_tests_E");
+   E296 : Short_Integer; pragma Import (Ada, E296, "ricemath_astro_obs__snr_E");
+   E294 : Short_Integer; pragma Import (Ada, E294, "snr_tests_E");
    E216 : Short_Integer; pragma Import (Ada, E216, "version_tests_E");
 
    Sec_Default_Sized_Stacks : array (1 .. 1) of aliased System.Secondary_Stack.SS_Stack (System.Parameters.Runtime_Default_Sec_Stack_Size);
@@ -94,14 +96,14 @@ package body ada_main is
          procedure F2;
          pragma Import (Ada, F2, "snr_tests__finalize_body");
       begin
-         E290 := E290 - 1;
+         E294 := E294 - 1;
          F2;
       end;
       declare
          procedure F3;
          pragma Import (Ada, F3, "platescale_tests__finalize_body");
       begin
-         E286 := E286 - 1;
+         E290 := E290 - 1;
          F3;
       end;
       declare
@@ -113,135 +115,142 @@ package body ada_main is
       end;
       declare
          procedure F5;
-         pragma Import (Ada, F5, "chapman_extinction_tests__finalize_body");
+         pragma Import (Ada, F5, "ozone_tests__finalize_body");
       begin
-         E268 := E268 - 1;
+         E286 := E286 - 1;
          F5;
       end;
       declare
          procedure F6;
-         pragma Import (Ada, F6, "airmass_tests__finalize_body");
+         pragma Import (Ada, F6, "chapman_extinction_tests__finalize_body");
+      begin
+         E268 := E268 - 1;
+         F6;
+      end;
+      declare
+         procedure F7;
+         pragma Import (Ada, F7, "airmass_tests__finalize_body");
       begin
          E218 := E218 - 1;
-         F6;
+         F7;
       end;
       E214 := E214 - 1;
       declare
-         procedure F7;
-         pragma Import (Ada, F7, "aunit__test_suites__finalize_spec");
-      begin
-         F7;
-      end;
-      E244 := E244 - 1;
-      declare
          procedure F8;
-         pragma Import (Ada, F8, "aunit__test_cases__finalize_spec");
+         pragma Import (Ada, F8, "aunit__test_suites__finalize_spec");
       begin
          F8;
       end;
-      E206 := E206 - 1;
+      E244 := E244 - 1;
       declare
          procedure F9;
-         pragma Import (Ada, F9, "aunit__reporter__text__finalize_spec");
+         pragma Import (Ada, F9, "aunit__test_cases__finalize_spec");
       begin
          F9;
+      end;
+      E206 := E206 - 1;
+      declare
+         procedure F10;
+         pragma Import (Ada, F10, "aunit__reporter__text__finalize_spec");
+      begin
+         F10;
       end;
       E159 := E159 - 1;
       E161 := E161 - 1;
       declare
-         procedure F10;
-         pragma Import (Ada, F10, "aunit__simple_test_cases__finalize_spec");
-      begin
-         F10;
-      end;
-      declare
          procedure F11;
-         pragma Import (Ada, F11, "aunit__test_filters__finalize_spec");
+         pragma Import (Ada, F11, "aunit__simple_test_cases__finalize_spec");
       begin
          F11;
       end;
-      E163 := E163 - 1;
       declare
          procedure F12;
-         pragma Import (Ada, F12, "aunit__assertions__finalize_spec");
+         pragma Import (Ada, F12, "aunit__test_filters__finalize_spec");
       begin
          F12;
       end;
-      E170 := E170 - 1;
+      E163 := E163 - 1;
       declare
          procedure F13;
-         pragma Import (Ada, F13, "aunit__test_results__finalize_spec");
+         pragma Import (Ada, F13, "aunit__assertions__finalize_spec");
       begin
          F13;
       end;
+      E170 := E170 - 1;
       declare
          procedure F14;
-         pragma Import (Ada, F14, "aunit__tests__finalize_spec");
+         pragma Import (Ada, F14, "aunit__test_results__finalize_spec");
       begin
-         E184 := E184 - 1;
          F14;
       end;
       declare
          procedure F15;
-         pragma Import (Ada, F15, "ada__directories__finalize_body");
+         pragma Import (Ada, F15, "aunit__tests__finalize_spec");
       begin
-         E220 := E220 - 1;
+         E184 := E184 - 1;
          F15;
       end;
       declare
          procedure F16;
-         pragma Import (Ada, F16, "ada__directories__finalize_spec");
+         pragma Import (Ada, F16, "ada__directories__finalize_body");
       begin
+         E220 := E220 - 1;
          F16;
       end;
-      E237 := E237 - 1;
       declare
          procedure F17;
-         pragma Import (Ada, F17, "system__regexp__finalize_spec");
+         pragma Import (Ada, F17, "ada__directories__finalize_spec");
       begin
          F17;
       end;
-      E190 := E190 - 1;
+      E237 := E237 - 1;
       declare
          procedure F18;
-         pragma Import (Ada, F18, "system__pool_global__finalize_spec");
+         pragma Import (Ada, F18, "system__regexp__finalize_spec");
       begin
          F18;
       end;
-      E134 := E134 - 1;
+      E190 := E190 - 1;
       declare
          procedure F19;
-         pragma Import (Ada, F19, "ada__text_io__finalize_spec");
+         pragma Import (Ada, F19, "system__pool_global__finalize_spec");
       begin
          F19;
       end;
-      E230 := E230 - 1;
+      E134 := E134 - 1;
       declare
          procedure F20;
-         pragma Import (Ada, F20, "ada__strings__unbounded__finalize_spec");
+         pragma Import (Ada, F20, "ada__text_io__finalize_spec");
       begin
          F20;
       end;
-      E263 := E263 - 1;
+      E230 := E230 - 1;
       declare
          procedure F21;
-         pragma Import (Ada, F21, "system__storage_pools__subpools__finalize_spec");
+         pragma Import (Ada, F21, "ada__strings__unbounded__finalize_spec");
       begin
          F21;
       end;
-      E186 := E186 - 1;
+      E263 := E263 - 1;
       declare
          procedure F22;
-         pragma Import (Ada, F22, "system__finalization_masters__finalize_spec");
+         pragma Import (Ada, F22, "system__storage_pools__subpools__finalize_spec");
       begin
          F22;
       end;
+      E186 := E186 - 1;
       declare
          procedure F23;
-         pragma Import (Ada, F23, "system__file_io__finalize_body");
+         pragma Import (Ada, F23, "system__finalization_masters__finalize_spec");
+      begin
+         F23;
+      end;
+      declare
+         procedure F24;
+         pragma Import (Ada, F24, "system__file_io__finalize_body");
       begin
          E138 := E138 - 1;
-         F23;
+         F24;
       end;
       declare
          procedure Reraise_Library_Exception_If_Any;
@@ -456,15 +465,18 @@ package body ada_main is
       E276 := E276 + 1;
       E278 := E278 + 1;
       E280 := E280 + 1;
+      E288 := E288 + 1;
+      Ozone_Tests'Elab_Body;
+      E286 := E286 + 1;
       E282 := E282 + 1;
       Flux_Horizon_Tests'Elab_Body;
       E274 := E274 + 1;
-      E288 := E288 + 1;
-      Platescale_Tests'Elab_Body;
-      E286 := E286 + 1;
       E292 := E292 + 1;
-      Snr_Tests'Elab_Body;
+      Platescale_Tests'Elab_Body;
       E290 := E290 + 1;
+      E296 := E296 + 1;
+      Snr_Tests'Elab_Body;
+      E294 := E294 + 1;
       Version_Tests'Elab_Body;
       E216 := E216 + 1;
    end adainit;
@@ -504,27 +516,29 @@ package body ada_main is
    end;
 
 --  BEGIN Object file/option list
-   --   /home/kevin/.cache/skybuild-keeper-runs/run-141105-69e47e655b204d2baa6374074a8f179e/demand-070d07b745984d7fa53a843792dff084-20261220-105032/work/ada/obj/ricemath_astro_obs.o
-   --   /home/kevin/.cache/skybuild-keeper-runs/run-141105-69e47e655b204d2baa6374074a8f179e/demand-070d07b745984d7fa53a843792dff084-20261220-105032/work/ada/obj/ricemath_astro_obs-airmass.o
-   --   /home/kevin/.cache/skybuild-keeper-runs/run-141105-69e47e655b204d2baa6374074a8f179e/demand-070d07b745984d7fa53a843792dff084-20261220-105032/work/ada/tests/obj/tests/airmass_tests.o
-   --   /home/kevin/.cache/skybuild-keeper-runs/run-141105-69e47e655b204d2baa6374074a8f179e/demand-070d07b745984d7fa53a843792dff084-20261220-105032/work/ada/obj/ricemath_astro_obs-chapman.o
-   --   /home/kevin/.cache/skybuild-keeper-runs/run-141105-69e47e655b204d2baa6374074a8f179e/demand-070d07b745984d7fa53a843792dff084-20261220-105032/work/ada/obj/ricemath_astro_obs-extinction.o
-   --   /home/kevin/.cache/skybuild-keeper-runs/run-141105-69e47e655b204d2baa6374074a8f179e/demand-070d07b745984d7fa53a843792dff084-20261220-105032/work/ada/tests/obj/tests/chapman_extinction_tests.o
-   --   /home/kevin/.cache/skybuild-keeper-runs/run-141105-69e47e655b204d2baa6374074a8f179e/demand-070d07b745984d7fa53a843792dff084-20261220-105032/work/ada/obj/ricemath_astro_obs-flux_density.o
-   --   /home/kevin/.cache/skybuild-keeper-runs/run-141105-69e47e655b204d2baa6374074a8f179e/demand-070d07b745984d7fa53a843792dff084-20261220-105032/work/ada/obj/ricemath_astro_obs-horizon.o
-   --   /home/kevin/.cache/skybuild-keeper-runs/run-141105-69e47e655b204d2baa6374074a8f179e/demand-070d07b745984d7fa53a843792dff084-20261220-105032/work/ada/obj/ricemath_astro_obs-magnitude.o
-   --   /home/kevin/.cache/skybuild-keeper-runs/run-141105-69e47e655b204d2baa6374074a8f179e/demand-070d07b745984d7fa53a843792dff084-20261220-105032/work/ada/obj/ricemath_astro_obs-platescale.o
-   --   /home/kevin/.cache/skybuild-keeper-runs/run-141105-69e47e655b204d2baa6374074a8f179e/demand-070d07b745984d7fa53a843792dff084-20261220-105032/work/ada/tests/obj/tests/flux_horizon_tests.o
-   --   /home/kevin/.cache/skybuild-keeper-runs/run-141105-69e47e655b204d2baa6374074a8f179e/demand-070d07b745984d7fa53a843792dff084-20261220-105032/work/ada/obj/ricemath_astro_obs-seeing.o
-   --   /home/kevin/.cache/skybuild-keeper-runs/run-141105-69e47e655b204d2baa6374074a8f179e/demand-070d07b745984d7fa53a843792dff084-20261220-105032/work/ada/tests/obj/tests/platescale_tests.o
-   --   /home/kevin/.cache/skybuild-keeper-runs/run-141105-69e47e655b204d2baa6374074a8f179e/demand-070d07b745984d7fa53a843792dff084-20261220-105032/work/ada/obj/ricemath_astro_obs-snr.o
-   --   /home/kevin/.cache/skybuild-keeper-runs/run-141105-69e47e655b204d2baa6374074a8f179e/demand-070d07b745984d7fa53a843792dff084-20261220-105032/work/ada/tests/obj/tests/snr_tests.o
-   --   /home/kevin/.cache/skybuild-keeper-runs/run-141105-69e47e655b204d2baa6374074a8f179e/demand-070d07b745984d7fa53a843792dff084-20261220-105032/work/ada/tests/obj/tests/tests~2.o
-   --   /home/kevin/.cache/skybuild-keeper-runs/run-141105-69e47e655b204d2baa6374074a8f179e/demand-070d07b745984d7fa53a843792dff084-20261220-105032/work/ada/tests/obj/tests/tests~3.o
-   --   -L/home/kevin/.cache/skybuild-keeper-runs/run-141105-69e47e655b204d2baa6374074a8f179e/demand-070d07b745984d7fa53a843792dff084-20261220-105032/work/ada/tests/obj/tests/
-   --   -L/home/kevin/.cache/skybuild-keeper-runs/run-141105-69e47e655b204d2baa6374074a8f179e/demand-070d07b745984d7fa53a843792dff084-20261220-105032/work/ada/tests/obj/tests/
+   --   /home/kevin/.cache/skybuild-keeper-runs/run-149909-4918e6e0122d48f48bb51546cb6a839a/demand-eb0ac9698a42402c8f85b82d36c784ab-20261223-060025/work/ada/obj/ricemath_astro_obs.o
+   --   /home/kevin/.cache/skybuild-keeper-runs/run-149909-4918e6e0122d48f48bb51546cb6a839a/demand-eb0ac9698a42402c8f85b82d36c784ab-20261223-060025/work/ada/obj/ricemath_astro_obs-airmass.o
+   --   /home/kevin/.cache/skybuild-keeper-runs/run-149909-4918e6e0122d48f48bb51546cb6a839a/demand-eb0ac9698a42402c8f85b82d36c784ab-20261223-060025/work/ada/tests/obj/tests/airmass_tests.o
+   --   /home/kevin/.cache/skybuild-keeper-runs/run-149909-4918e6e0122d48f48bb51546cb6a839a/demand-eb0ac9698a42402c8f85b82d36c784ab-20261223-060025/work/ada/obj/ricemath_astro_obs-chapman.o
+   --   /home/kevin/.cache/skybuild-keeper-runs/run-149909-4918e6e0122d48f48bb51546cb6a839a/demand-eb0ac9698a42402c8f85b82d36c784ab-20261223-060025/work/ada/obj/ricemath_astro_obs-extinction.o
+   --   /home/kevin/.cache/skybuild-keeper-runs/run-149909-4918e6e0122d48f48bb51546cb6a839a/demand-eb0ac9698a42402c8f85b82d36c784ab-20261223-060025/work/ada/tests/obj/tests/chapman_extinction_tests.o
+   --   /home/kevin/.cache/skybuild-keeper-runs/run-149909-4918e6e0122d48f48bb51546cb6a839a/demand-eb0ac9698a42402c8f85b82d36c784ab-20261223-060025/work/ada/obj/ricemath_astro_obs-flux_density.o
+   --   /home/kevin/.cache/skybuild-keeper-runs/run-149909-4918e6e0122d48f48bb51546cb6a839a/demand-eb0ac9698a42402c8f85b82d36c784ab-20261223-060025/work/ada/obj/ricemath_astro_obs-horizon.o
+   --   /home/kevin/.cache/skybuild-keeper-runs/run-149909-4918e6e0122d48f48bb51546cb6a839a/demand-eb0ac9698a42402c8f85b82d36c784ab-20261223-060025/work/ada/obj/ricemath_astro_obs-magnitude.o
+   --   /home/kevin/.cache/skybuild-keeper-runs/run-149909-4918e6e0122d48f48bb51546cb6a839a/demand-eb0ac9698a42402c8f85b82d36c784ab-20261223-060025/work/ada/obj/ricemath_astro_obs-ozone.o
+   --   /home/kevin/.cache/skybuild-keeper-runs/run-149909-4918e6e0122d48f48bb51546cb6a839a/demand-eb0ac9698a42402c8f85b82d36c784ab-20261223-060025/work/ada/tests/obj/tests/ozone_tests.o
+   --   /home/kevin/.cache/skybuild-keeper-runs/run-149909-4918e6e0122d48f48bb51546cb6a839a/demand-eb0ac9698a42402c8f85b82d36c784ab-20261223-060025/work/ada/obj/ricemath_astro_obs-platescale.o
+   --   /home/kevin/.cache/skybuild-keeper-runs/run-149909-4918e6e0122d48f48bb51546cb6a839a/demand-eb0ac9698a42402c8f85b82d36c784ab-20261223-060025/work/ada/tests/obj/tests/flux_horizon_tests.o
+   --   /home/kevin/.cache/skybuild-keeper-runs/run-149909-4918e6e0122d48f48bb51546cb6a839a/demand-eb0ac9698a42402c8f85b82d36c784ab-20261223-060025/work/ada/obj/ricemath_astro_obs-seeing.o
+   --   /home/kevin/.cache/skybuild-keeper-runs/run-149909-4918e6e0122d48f48bb51546cb6a839a/demand-eb0ac9698a42402c8f85b82d36c784ab-20261223-060025/work/ada/tests/obj/tests/platescale_tests.o
+   --   /home/kevin/.cache/skybuild-keeper-runs/run-149909-4918e6e0122d48f48bb51546cb6a839a/demand-eb0ac9698a42402c8f85b82d36c784ab-20261223-060025/work/ada/obj/ricemath_astro_obs-snr.o
+   --   /home/kevin/.cache/skybuild-keeper-runs/run-149909-4918e6e0122d48f48bb51546cb6a839a/demand-eb0ac9698a42402c8f85b82d36c784ab-20261223-060025/work/ada/tests/obj/tests/snr_tests.o
+   --   /home/kevin/.cache/skybuild-keeper-runs/run-149909-4918e6e0122d48f48bb51546cb6a839a/demand-eb0ac9698a42402c8f85b82d36c784ab-20261223-060025/work/ada/tests/obj/tests/tests~2.o
+   --   /home/kevin/.cache/skybuild-keeper-runs/run-149909-4918e6e0122d48f48bb51546cb6a839a/demand-eb0ac9698a42402c8f85b82d36c784ab-20261223-060025/work/ada/tests/obj/tests/tests~3.o
+   --   -L/home/kevin/.cache/skybuild-keeper-runs/run-149909-4918e6e0122d48f48bb51546cb6a839a/demand-eb0ac9698a42402c8f85b82d36c784ab-20261223-060025/work/ada/tests/obj/tests/
+   --   -L/home/kevin/.cache/skybuild-keeper-runs/run-149909-4918e6e0122d48f48bb51546cb6a839a/demand-eb0ac9698a42402c8f85b82d36c784ab-20261223-060025/work/ada/tests/obj/tests/
    --   -L/usr/lib/x86_64-linux-gnu/ada/adalib/aunit/
-   --   -L/home/kevin/.cache/skybuild-keeper-runs/run-141105-69e47e655b204d2baa6374074a8f179e/demand-070d07b745984d7fa53a843792dff084-20261220-105032/work/ada/obj/
+   --   -L/home/kevin/.cache/skybuild-keeper-runs/run-149909-4918e6e0122d48f48bb51546cb6a839a/demand-eb0ac9698a42402c8f85b82d36c784ab-20261223-060025/work/ada/obj/
    --   -L/usr/lib/gcc/x86_64-linux-gnu/14/adalib/
    --   -shared
    --   -lgnat-14

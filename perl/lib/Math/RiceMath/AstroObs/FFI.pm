@@ -49,21 +49,35 @@ sub instance {
 }
 
 sub bind_function {
-    my ( $cname, $arity, $single, $fit, $array ) = @_;
-    my $api  = instance();
-    my $type = $single ? 'float' : 'double';
+    my ( $cname, $arity, $kind ) = @_;
+    my $single  = $kind->{single};
+    my $fit     = $kind->{fit};
+    my $array   = $kind->{array};
+    my $leading = $kind->{leading} || 0;
+    my $api     = instance();
+    my $type    = $single ? 'float' : 'double';
     my $result_class
         = $single
         ? 'Math::RiceMath::AstroObs::FFI::Line32'
         : 'Math::RiceMath::AstroObs::FFI::Line64';
-    my $arrays   = $fit || $array;
-    my @inputs   = $arrays ? ( ( $type . '[]', 'size_t' ) x $arity ) : ( ($type) x $arity );
-    my $out_type = $fit    ? ( $single ? 'line32' : 'line64' )       : "$type*";
+    my $arrays = $fit || $array;
+    my @inputs = $arrays ? ( ( $type . '[]', 'size_t' ) x $arity ) : ( ($type) x $arity );
+
+    if ($leading) {
+        @inputs
+            = ( ( ( $type . '[]', 'size_t' ) x $leading ), ( ($type) x ( $arity - $leading ) ) );
+    }
+    my $out_type = $fit ? ( $single ? 'line32' : 'line64' ) : "$type*";
     my $function = $api->function( $cname, [ @inputs, $out_type, 'detail' ], 'sint32' );
     return sub {
         croak "Expected $arity arguments" if @_ != $arity;
         my @args = @_;
-        if ($arrays) {
+        if ($leading) {
+            my @lead = splice @args, 0, $leading;
+            croak 'Expected array references' if grep { ref $_ ne 'ARRAY' } @lead;
+            @args = ( ( map { ( [ @{$_}, ( @{$_} ? () : (0) ) ], scalar @{$_} ) } @lead ), @args );
+        }
+        elsif ($arrays) {
             croak 'Expected array references' if grep { ref $_ ne 'ARRAY' } @args;
             @args = map { ( [ @{$_}, ( @{$_} ? () : (0) ) ], scalar @{$_} ) } @args;
         }

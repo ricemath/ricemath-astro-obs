@@ -675,6 +675,60 @@ module ricemath_astro_obs
       type(c_ptr), value :: detail
       integer(c_int32_t) :: r
     end function c_diffraction_limit_f32
+    function c_dawes_limit_f64(aperture, out, &
+      detail) bind(C, name="rm_astroobs_dawes_limit") result(r)
+      import :: c_double, c_ptr, c_int32_t
+      real(c_double), value :: aperture
+      type(c_ptr), value :: out
+      type(c_ptr), value :: detail
+      integer(c_int32_t) :: r
+    end function c_dawes_limit_f64
+    function c_dawes_limit_f32(aperture, out, &
+      detail) bind(C, name="rm_astroobs_dawes_limit_f32") result(r)
+      import :: c_float, c_ptr, c_int32_t
+      real(c_float), value :: aperture
+      type(c_ptr), value :: out
+      type(c_ptr), value :: detail
+      integer(c_int32_t) :: r
+    end function c_dawes_limit_f32
+    function c_seeing_fwhm_fried_f64(wavelength, r0, out, &
+      detail) bind(C, name="rm_astroobs_seeing_fwhm_fried") result(r)
+      import :: c_double, c_ptr, c_int32_t
+      real(c_double), value :: wavelength
+      real(c_double), value :: r0
+      type(c_ptr), value :: out
+      type(c_ptr), value :: detail
+      integer(c_int32_t) :: r
+    end function c_seeing_fwhm_fried_f64
+    function c_seeing_fwhm_fried_f32(wavelength, r0, out, &
+      detail) bind(C, name="rm_astroobs_seeing_fwhm_fried_f32") result(r)
+      import :: c_float, c_ptr, c_int32_t
+      real(c_float), value :: wavelength
+      real(c_float), value :: r0
+      type(c_ptr), value :: out
+      type(c_ptr), value :: detail
+      integer(c_int32_t) :: r
+    end function c_seeing_fwhm_fried_f32
+    function c_seeing_fwhm_power_f64(fwhm_ref, wavelength, reference_wavelength, out, &
+      detail) bind(C, name="rm_astroobs_seeing_fwhm_power") result(r)
+      import :: c_double, c_ptr, c_int32_t
+      real(c_double), value :: fwhm_ref
+      real(c_double), value :: wavelength
+      real(c_double), value :: reference_wavelength
+      type(c_ptr), value :: out
+      type(c_ptr), value :: detail
+      integer(c_int32_t) :: r
+    end function c_seeing_fwhm_power_f64
+    function c_seeing_fwhm_power_f32(fwhm_ref, wavelength, reference_wavelength, out, &
+      detail) bind(C, name="rm_astroobs_seeing_fwhm_power_f32") result(r)
+      import :: c_float, c_ptr, c_int32_t
+      real(c_float), value :: fwhm_ref
+      real(c_float), value :: wavelength
+      real(c_float), value :: reference_wavelength
+      type(c_ptr), value :: out
+      type(c_ptr), value :: detail
+      integer(c_int32_t) :: r
+    end function c_seeing_fwhm_power_f32
     function c_signal_to_noise_f64(source_rate, sky_rate, dark_rate, read_noise, pixels, &
       exposure, out, detail) bind(C, name="rm_astroobs_signal_to_noise") result(r)
       import :: c_double, c_ptr, c_int32_t
@@ -1071,6 +1125,112 @@ module ricemath_astro_obs
       type(c_ptr), value :: detail
       integer(c_int32_t) :: r
     end function c_limiting_source_rate_ccd_f32
+    function c_ozone_optical_depth_from_table_f64(wavelengths, wavelengths_len, cross_sections, &
+      cross_sections_len, wavelength, dobson, out, &
+      detail) bind(C, name="rm_astroobs_ozone_optical_depth_from_table") result(r)
+      import :: c_double, c_ptr, c_size_t, c_int32_t
+      type(c_ptr), value :: wavelengths
+      integer(c_size_t), value :: wavelengths_len
+      type(c_ptr), value :: cross_sections
+      integer(c_size_t), value :: cross_sections_len
+      real(c_double), value :: wavelength
+      real(c_double), value :: dobson
+      type(c_ptr), value :: out
+      type(c_ptr), value :: detail
+      integer(c_int32_t) :: r
+    end function c_ozone_optical_depth_from_table_f64
+    function c_ozone_optical_depth_from_table_f32(wavelengths, wavelengths_len, cross_sections, &
+      cross_sections_len, wavelength, dobson, out, &
+      detail) bind(C, name="rm_astroobs_ozone_optical_depth_from_table_f32") result(r)
+      import :: c_float, c_ptr, c_size_t, c_int32_t
+      type(c_ptr), value :: wavelengths
+      integer(c_size_t), value :: wavelengths_len
+      type(c_ptr), value :: cross_sections
+      integer(c_size_t), value :: cross_sections_len
+      real(c_float), value :: wavelength
+      real(c_float), value :: dobson
+      type(c_ptr), value :: out
+      type(c_ptr), value :: detail
+      integer(c_int32_t) :: r
+    end function c_ozone_optical_depth_from_table_f32
+    function c_ozone_cross_section_interpolated_f64(wavelengths, wavelengths_len, cross_sections, &
+      cross_sections_len, wavelength, out, &
+      detail) bind(C, name="rm_astroobs_ozone_cross_section_interpolated") result(r)
+      import :: c_double, c_ptr, c_size_t, c_int32_t
+      type(c_ptr), value :: wavelengths
+      integer(c_size_t), value :: wavelengths_len
+      type(c_ptr), value :: cross_sections
+      integer(c_size_t), value :: cross_sections_len
+      real(c_double), value :: wavelength
+      type(c_ptr), value :: out
+      type(c_ptr), value :: detail
+      integer(c_int32_t) :: r
+    end function c_ozone_cross_section_interpolated_f64
+    function c_ozone_cross_section_interpolated_f32(wavelengths, wavelengths_len, cross_sections, &
+      cross_sections_len, wavelength, out, &
+      detail) bind(C, name="rm_astroobs_ozone_cross_section_interpolated_f32") result(r)
+      import :: c_float, c_ptr, c_size_t, c_int32_t
+      type(c_ptr), value :: wavelengths
+      integer(c_size_t), value :: wavelengths_len
+      type(c_ptr), value :: cross_sections
+      integer(c_size_t), value :: cross_sections_len
+      real(c_float), value :: wavelength
+      type(c_ptr), value :: out
+      type(c_ptr), value :: detail
+      integer(c_int32_t) :: r
+    end function c_ozone_cross_section_interpolated_f32
+    function c_ozone_column_from_dobson_f64(dobson, out, &
+      detail) bind(C, name="rm_astroobs_ozone_column_from_dobson") result(r)
+      import :: c_double, c_ptr, c_int32_t
+      real(c_double), value :: dobson
+      type(c_ptr), value :: out
+      type(c_ptr), value :: detail
+      integer(c_int32_t) :: r
+    end function c_ozone_column_from_dobson_f64
+    function c_ozone_column_from_dobson_f32(dobson, out, &
+      detail) bind(C, name="rm_astroobs_ozone_column_from_dobson_f32") result(r)
+      import :: c_float, c_ptr, c_int32_t
+      real(c_float), value :: dobson
+      type(c_ptr), value :: out
+      type(c_ptr), value :: detail
+      integer(c_int32_t) :: r
+    end function c_ozone_column_from_dobson_f32
+    function c_ozone_optical_depth_f64(cross_section, dobson, out, &
+      detail) bind(C, name="rm_astroobs_ozone_optical_depth") result(r)
+      import :: c_double, c_ptr, c_int32_t
+      real(c_double), value :: cross_section
+      real(c_double), value :: dobson
+      type(c_ptr), value :: out
+      type(c_ptr), value :: detail
+      integer(c_int32_t) :: r
+    end function c_ozone_optical_depth_f64
+    function c_ozone_optical_depth_f32(cross_section, dobson, out, &
+      detail) bind(C, name="rm_astroobs_ozone_optical_depth_f32") result(r)
+      import :: c_float, c_ptr, c_int32_t
+      real(c_float), value :: cross_section
+      real(c_float), value :: dobson
+      type(c_ptr), value :: out
+      type(c_ptr), value :: detail
+      integer(c_int32_t) :: r
+    end function c_ozone_optical_depth_f32
+    function c_ozone_extinction_magnitude_f64(optical_depth, airmass, out, &
+      detail) bind(C, name="rm_astroobs_ozone_extinction_magnitude") result(r)
+      import :: c_double, c_ptr, c_int32_t
+      real(c_double), value :: optical_depth
+      real(c_double), value :: airmass
+      type(c_ptr), value :: out
+      type(c_ptr), value :: detail
+      integer(c_int32_t) :: r
+    end function c_ozone_extinction_magnitude_f64
+    function c_ozone_extinction_magnitude_f32(optical_depth, airmass, out, &
+      detail) bind(C, name="rm_astroobs_ozone_extinction_magnitude_f32") result(r)
+      import :: c_float, c_ptr, c_int32_t
+      real(c_float), value :: optical_depth
+      real(c_float), value :: airmass
+      type(c_ptr), value :: out
+      type(c_ptr), value :: detail
+      integer(c_int32_t) :: r
+    end function c_ozone_extinction_magnitude_f32
     function c_magnitude_total_f64(magnitudes, magnitudes_len, out, &
       detail) bind(C, name="rm_astroobs_magnitude_total") result(r)
       import :: c_ptr, c_size_t, c_int32_t
@@ -1161,6 +1321,12 @@ module ricemath_astro_obs
   public :: focal_plane_offset_f32
   public :: diffraction_limit_f64
   public :: diffraction_limit_f32
+  public :: dawes_limit_f64
+  public :: dawes_limit_f32
+  public :: seeing_fwhm_fried_f64
+  public :: seeing_fwhm_fried_f32
+  public :: seeing_fwhm_power_f64
+  public :: seeing_fwhm_power_f32
   public :: signal_to_noise_f64
   public :: signal_to_noise_f32
   public :: exposure_time_f64
@@ -1195,6 +1361,16 @@ module ricemath_astro_obs
   public :: exposure_time_ccd_f32
   public :: limiting_source_rate_ccd_f64
   public :: limiting_source_rate_ccd_f32
+  public :: ozone_optical_depth_from_table_f64
+  public :: ozone_optical_depth_from_table_f32
+  public :: ozone_cross_section_interpolated_f64
+  public :: ozone_cross_section_interpolated_f32
+  public :: ozone_column_from_dobson_f64
+  public :: ozone_column_from_dobson_f32
+  public :: ozone_optical_depth_f64
+  public :: ozone_optical_depth_f32
+  public :: ozone_extinction_magnitude_f64
+  public :: ozone_extinction_magnitude_f32
   public :: magnitude_total_f64
   public :: magnitude_total_f32
 
@@ -1338,6 +1514,18 @@ module ricemath_astro_obs
   interface diffraction_limit
     module procedure diffraction_limit_f64, diffraction_limit_f32
   end interface diffraction_limit
+  public :: dawes_limit
+  interface dawes_limit
+    module procedure dawes_limit_f64, dawes_limit_f32
+  end interface dawes_limit
+  public :: seeing_fwhm_fried
+  interface seeing_fwhm_fried
+    module procedure seeing_fwhm_fried_f64, seeing_fwhm_fried_f32
+  end interface seeing_fwhm_fried
+  public :: seeing_fwhm_power
+  interface seeing_fwhm_power
+    module procedure seeing_fwhm_power_f64, seeing_fwhm_power_f32
+  end interface seeing_fwhm_power
   public :: signal_to_noise
   interface signal_to_noise
     module procedure signal_to_noise_f64, signal_to_noise_f32
@@ -1406,6 +1594,26 @@ module ricemath_astro_obs
   interface limiting_source_rate_ccd
     module procedure limiting_source_rate_ccd_f64, limiting_source_rate_ccd_f32
   end interface limiting_source_rate_ccd
+  public :: ozone_optical_depth_from_table
+  interface ozone_optical_depth_from_table
+    module procedure ozone_optical_depth_from_table_f64, ozone_optical_depth_from_table_f32
+  end interface ozone_optical_depth_from_table
+  public :: ozone_cross_section_interpolated
+  interface ozone_cross_section_interpolated
+    module procedure ozone_cross_section_interpolated_f64, ozone_cross_section_interpolated_f32
+  end interface ozone_cross_section_interpolated
+  public :: ozone_column_from_dobson
+  interface ozone_column_from_dobson
+    module procedure ozone_column_from_dobson_f64, ozone_column_from_dobson_f32
+  end interface ozone_column_from_dobson
+  public :: ozone_optical_depth
+  interface ozone_optical_depth
+    module procedure ozone_optical_depth_f64, ozone_optical_depth_f32
+  end interface ozone_optical_depth
+  public :: ozone_extinction_magnitude
+  interface ozone_extinction_magnitude
+    module procedure ozone_extinction_magnitude_f64, ozone_extinction_magnitude_f32
+  end interface ozone_extinction_magnitude
   public :: magnitude_total
   interface magnitude_total
     module procedure magnitude_total_f64, magnitude_total_f32
@@ -2331,6 +2539,90 @@ contains
     end if
   end subroutine diffraction_limit_f32
 
+  subroutine dawes_limit_f64(aperture, out, status, detail)
+    real(c_double), intent(in) :: aperture
+    real(c_double), intent(out), target :: out
+    integer(c_int32_t), intent(out) :: status
+    type(astroobs_error_detail), intent(inout), optional, target :: detail
+    if (present(detail)) then
+      status = c_dawes_limit_f64(aperture, c_loc(out), c_loc(detail))
+    else
+      status = c_dawes_limit_f64(aperture, c_loc(out), c_null_ptr)
+    end if
+  end subroutine dawes_limit_f64
+
+  subroutine dawes_limit_f32(aperture, out, status, detail)
+    real(c_float), intent(in) :: aperture
+    real(c_float), intent(out), target :: out
+    integer(c_int32_t), intent(out) :: status
+    type(astroobs_error_detail), intent(inout), optional, target :: detail
+    if (present(detail)) then
+      status = c_dawes_limit_f32(aperture, c_loc(out), c_loc(detail))
+    else
+      status = c_dawes_limit_f32(aperture, c_loc(out), c_null_ptr)
+    end if
+  end subroutine dawes_limit_f32
+
+  subroutine seeing_fwhm_fried_f64(wavelength, r0, out, status, detail)
+    real(c_double), intent(in) :: wavelength
+    real(c_double), intent(in) :: r0
+    real(c_double), intent(out), target :: out
+    integer(c_int32_t), intent(out) :: status
+    type(astroobs_error_detail), intent(inout), optional, target :: detail
+    if (present(detail)) then
+      status = c_seeing_fwhm_fried_f64(wavelength, r0, c_loc(out), c_loc(detail))
+    else
+      status = c_seeing_fwhm_fried_f64(wavelength, r0, c_loc(out), c_null_ptr)
+    end if
+  end subroutine seeing_fwhm_fried_f64
+
+  subroutine seeing_fwhm_fried_f32(wavelength, r0, out, status, detail)
+    real(c_float), intent(in) :: wavelength
+    real(c_float), intent(in) :: r0
+    real(c_float), intent(out), target :: out
+    integer(c_int32_t), intent(out) :: status
+    type(astroobs_error_detail), intent(inout), optional, target :: detail
+    if (present(detail)) then
+      status = c_seeing_fwhm_fried_f32(wavelength, r0, c_loc(out), c_loc(detail))
+    else
+      status = c_seeing_fwhm_fried_f32(wavelength, r0, c_loc(out), c_null_ptr)
+    end if
+  end subroutine seeing_fwhm_fried_f32
+
+  subroutine seeing_fwhm_power_f64(fwhm_ref, wavelength, reference_wavelength, out, status, &
+      detail)
+    real(c_double), intent(in) :: fwhm_ref
+    real(c_double), intent(in) :: wavelength
+    real(c_double), intent(in) :: reference_wavelength
+    real(c_double), intent(out), target :: out
+    integer(c_int32_t), intent(out) :: status
+    type(astroobs_error_detail), intent(inout), optional, target :: detail
+    if (present(detail)) then
+      status = c_seeing_fwhm_power_f64(fwhm_ref, wavelength, reference_wavelength, c_loc(out), &
+      c_loc(detail))
+    else
+      status = c_seeing_fwhm_power_f64(fwhm_ref, wavelength, reference_wavelength, c_loc(out), &
+      c_null_ptr)
+    end if
+  end subroutine seeing_fwhm_power_f64
+
+  subroutine seeing_fwhm_power_f32(fwhm_ref, wavelength, reference_wavelength, out, status, &
+      detail)
+    real(c_float), intent(in) :: fwhm_ref
+    real(c_float), intent(in) :: wavelength
+    real(c_float), intent(in) :: reference_wavelength
+    real(c_float), intent(out), target :: out
+    integer(c_int32_t), intent(out) :: status
+    type(astroobs_error_detail), intent(inout), optional, target :: detail
+    if (present(detail)) then
+      status = c_seeing_fwhm_power_f32(fwhm_ref, wavelength, reference_wavelength, c_loc(out), &
+      c_loc(detail))
+    else
+      status = c_seeing_fwhm_power_f32(fwhm_ref, wavelength, reference_wavelength, c_loc(out), &
+      c_null_ptr)
+    end if
+  end subroutine seeing_fwhm_power_f32
+
   subroutine signal_to_noise_f64(source_rate, sky_rate, dark_rate, read_noise, pixels, exposure, &
       out, status, detail)
     real(c_double), intent(in) :: source_rate
@@ -2942,6 +3234,168 @@ contains
       digitization_noise, pixels, sky_pixels, c_loc(out), c_null_ptr)
     end if
   end subroutine limiting_source_rate_ccd_f32
+
+  subroutine ozone_optical_depth_from_table_f64(wavelengths, cross_sections, wavelength, dobson, &
+      out, status, detail)
+    real(c_double), intent(in), contiguous, target :: wavelengths(:)
+    real(c_double), intent(in), contiguous, target :: cross_sections(:)
+    real(c_double), intent(in) :: wavelength
+    real(c_double), intent(in) :: dobson
+    real(c_double), intent(out), target :: out
+    integer(c_int32_t), intent(out) :: status
+    type(astroobs_error_detail), intent(inout), optional, target :: detail
+    real(c_double), target :: empty(1)
+    type(c_ptr) :: p1, p2, pd
+    empty = 0
+    p1 = c_loc(empty)
+    p2 = c_loc(empty)
+    pd = c_null_ptr
+    if (size(wavelengths) > 0) p1 = c_loc(wavelengths)
+    if (size(cross_sections) > 0) p2 = c_loc(cross_sections)
+    if (present(detail)) pd = c_loc(detail)
+    status = c_ozone_optical_depth_from_table_f64(p1, int(size(wavelengths), c_size_t), p2, &
+      int(size(cross_sections), c_size_t), wavelength, dobson, c_loc(out), pd)
+  end subroutine ozone_optical_depth_from_table_f64
+
+  subroutine ozone_optical_depth_from_table_f32(wavelengths, cross_sections, wavelength, dobson, &
+      out, status, detail)
+    real(c_float), intent(in), contiguous, target :: wavelengths(:)
+    real(c_float), intent(in), contiguous, target :: cross_sections(:)
+    real(c_float), intent(in) :: wavelength
+    real(c_float), intent(in) :: dobson
+    real(c_float), intent(out), target :: out
+    integer(c_int32_t), intent(out) :: status
+    type(astroobs_error_detail), intent(inout), optional, target :: detail
+    real(c_float), target :: empty(1)
+    type(c_ptr) :: p1, p2, pd
+    empty = 0
+    p1 = c_loc(empty)
+    p2 = c_loc(empty)
+    pd = c_null_ptr
+    if (size(wavelengths) > 0) p1 = c_loc(wavelengths)
+    if (size(cross_sections) > 0) p2 = c_loc(cross_sections)
+    if (present(detail)) pd = c_loc(detail)
+    status = c_ozone_optical_depth_from_table_f32(p1, int(size(wavelengths), c_size_t), p2, &
+      int(size(cross_sections), c_size_t), wavelength, dobson, c_loc(out), pd)
+  end subroutine ozone_optical_depth_from_table_f32
+
+  subroutine ozone_cross_section_interpolated_f64(wavelengths, cross_sections, wavelength, out, &
+      status, detail)
+    real(c_double), intent(in), contiguous, target :: wavelengths(:)
+    real(c_double), intent(in), contiguous, target :: cross_sections(:)
+    real(c_double), intent(in) :: wavelength
+    real(c_double), intent(out), target :: out
+    integer(c_int32_t), intent(out) :: status
+    type(astroobs_error_detail), intent(inout), optional, target :: detail
+    real(c_double), target :: empty(1)
+    type(c_ptr) :: p1, p2, pd
+    empty = 0
+    p1 = c_loc(empty)
+    p2 = c_loc(empty)
+    pd = c_null_ptr
+    if (size(wavelengths) > 0) p1 = c_loc(wavelengths)
+    if (size(cross_sections) > 0) p2 = c_loc(cross_sections)
+    if (present(detail)) pd = c_loc(detail)
+    status = c_ozone_cross_section_interpolated_f64(p1, int(size(wavelengths), c_size_t), p2, &
+      int(size(cross_sections), c_size_t), wavelength, c_loc(out), pd)
+  end subroutine ozone_cross_section_interpolated_f64
+
+  subroutine ozone_cross_section_interpolated_f32(wavelengths, cross_sections, wavelength, out, &
+      status, detail)
+    real(c_float), intent(in), contiguous, target :: wavelengths(:)
+    real(c_float), intent(in), contiguous, target :: cross_sections(:)
+    real(c_float), intent(in) :: wavelength
+    real(c_float), intent(out), target :: out
+    integer(c_int32_t), intent(out) :: status
+    type(astroobs_error_detail), intent(inout), optional, target :: detail
+    real(c_float), target :: empty(1)
+    type(c_ptr) :: p1, p2, pd
+    empty = 0
+    p1 = c_loc(empty)
+    p2 = c_loc(empty)
+    pd = c_null_ptr
+    if (size(wavelengths) > 0) p1 = c_loc(wavelengths)
+    if (size(cross_sections) > 0) p2 = c_loc(cross_sections)
+    if (present(detail)) pd = c_loc(detail)
+    status = c_ozone_cross_section_interpolated_f32(p1, int(size(wavelengths), c_size_t), p2, &
+      int(size(cross_sections), c_size_t), wavelength, c_loc(out), pd)
+  end subroutine ozone_cross_section_interpolated_f32
+
+  subroutine ozone_column_from_dobson_f64(dobson, out, status, detail)
+    real(c_double), intent(in) :: dobson
+    real(c_double), intent(out), target :: out
+    integer(c_int32_t), intent(out) :: status
+    type(astroobs_error_detail), intent(inout), optional, target :: detail
+    if (present(detail)) then
+      status = c_ozone_column_from_dobson_f64(dobson, c_loc(out), c_loc(detail))
+    else
+      status = c_ozone_column_from_dobson_f64(dobson, c_loc(out), c_null_ptr)
+    end if
+  end subroutine ozone_column_from_dobson_f64
+
+  subroutine ozone_column_from_dobson_f32(dobson, out, status, detail)
+    real(c_float), intent(in) :: dobson
+    real(c_float), intent(out), target :: out
+    integer(c_int32_t), intent(out) :: status
+    type(astroobs_error_detail), intent(inout), optional, target :: detail
+    if (present(detail)) then
+      status = c_ozone_column_from_dobson_f32(dobson, c_loc(out), c_loc(detail))
+    else
+      status = c_ozone_column_from_dobson_f32(dobson, c_loc(out), c_null_ptr)
+    end if
+  end subroutine ozone_column_from_dobson_f32
+
+  subroutine ozone_optical_depth_f64(cross_section, dobson, out, status, detail)
+    real(c_double), intent(in) :: cross_section
+    real(c_double), intent(in) :: dobson
+    real(c_double), intent(out), target :: out
+    integer(c_int32_t), intent(out) :: status
+    type(astroobs_error_detail), intent(inout), optional, target :: detail
+    if (present(detail)) then
+      status = c_ozone_optical_depth_f64(cross_section, dobson, c_loc(out), c_loc(detail))
+    else
+      status = c_ozone_optical_depth_f64(cross_section, dobson, c_loc(out), c_null_ptr)
+    end if
+  end subroutine ozone_optical_depth_f64
+
+  subroutine ozone_optical_depth_f32(cross_section, dobson, out, status, detail)
+    real(c_float), intent(in) :: cross_section
+    real(c_float), intent(in) :: dobson
+    real(c_float), intent(out), target :: out
+    integer(c_int32_t), intent(out) :: status
+    type(astroobs_error_detail), intent(inout), optional, target :: detail
+    if (present(detail)) then
+      status = c_ozone_optical_depth_f32(cross_section, dobson, c_loc(out), c_loc(detail))
+    else
+      status = c_ozone_optical_depth_f32(cross_section, dobson, c_loc(out), c_null_ptr)
+    end if
+  end subroutine ozone_optical_depth_f32
+
+  subroutine ozone_extinction_magnitude_f64(optical_depth, airmass, out, status, detail)
+    real(c_double), intent(in) :: optical_depth
+    real(c_double), intent(in) :: airmass
+    real(c_double), intent(out), target :: out
+    integer(c_int32_t), intent(out) :: status
+    type(astroobs_error_detail), intent(inout), optional, target :: detail
+    if (present(detail)) then
+      status = c_ozone_extinction_magnitude_f64(optical_depth, airmass, c_loc(out), c_loc(detail))
+    else
+      status = c_ozone_extinction_magnitude_f64(optical_depth, airmass, c_loc(out), c_null_ptr)
+    end if
+  end subroutine ozone_extinction_magnitude_f64
+
+  subroutine ozone_extinction_magnitude_f32(optical_depth, airmass, out, status, detail)
+    real(c_float), intent(in) :: optical_depth
+    real(c_float), intent(in) :: airmass
+    real(c_float), intent(out), target :: out
+    integer(c_int32_t), intent(out) :: status
+    type(astroobs_error_detail), intent(inout), optional, target :: detail
+    if (present(detail)) then
+      status = c_ozone_extinction_magnitude_f32(optical_depth, airmass, c_loc(out), c_loc(detail))
+    else
+      status = c_ozone_extinction_magnitude_f32(optical_depth, airmass, c_loc(out), c_null_ptr)
+    end if
+  end subroutine ozone_extinction_magnitude_f32
 
   subroutine magnitude_total_f64(magnitudes, out, status, detail)
     real(c_double), intent(in), contiguous, target :: magnitudes(:)
