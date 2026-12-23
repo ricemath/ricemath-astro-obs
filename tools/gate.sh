@@ -941,4 +941,28 @@ EOF
   LD_PRELOAD="$PWD/target/xll/winepath.so" WINE_PATH_FROM="$wine_parent" WINE_PATH_TO="$wine_to" WINEPREFIX="$PWD/target/xll/wine" WINEDEBUG=-all WINEDLLOVERRIDES="mscoree,mshtml=" wine target/xll/harness.exe target/xll/ricemath_astroobs.xll target/xll/fixture_results.tsv tests/fixtures
 fi
 
+step "C#: required tool dotnet"
+require_tool dotnet
+step "C#: restore with no package source, build with warnings as errors, format check"
+rm -rf target/csharp/no-packages
+mkdir -p target/csharp/no-packages target/csharp/example
+dotnet restore csharp/tests/RiceMath.AstroObs.Tests.csproj --artifacts-path target/csharp -p:RestoreSources="$PWD/target/csharp/no-packages"
+dotnet build csharp/tests/RiceMath.AstroObs.Tests.csproj --no-restore --artifacts-path target/csharp -warnaserror
+dotnet format csharp/tests/RiceMath.AstroObs.Tests.csproj --verify-no-changes --no-restore
+step "C#: fixture replay, native replay, header coverage, error details and four threads"
+cargo run --offline --locked $J --quiet -p ricemath-astro-obs-wasm --example fixture_results -- --ozone > target/csharp/fixture_results.tsv
+RICEMATH_ASTRO_OBS_LIB="$PWD/target/release/libricemath_astro_obs_capi.so" \
+  dotnet target/csharp/bin/RiceMath.AstroObs.Tests/debug/RiceMath.AstroObs.Tests.dll target/csharp/fixture_results.tsv
+step "C#: user page example and its output"
+awk '/^```csharp$/ { block = 1; next } block && /^```$/ { exit } block { print }' csharp/README.md > target/csharp/example/Program.cs
+awk '/^```text$/ { block = 1; next } block && /^```$/ { exit } block { print }' csharp/README.md > target/csharp/example.expected
+printf '%s\n' '<Project Sdk="Microsoft.NET.Sdk">' '  <PropertyGroup>' '    <OutputType>Exe</OutputType>' \
+  '    <TargetFramework>net10.0</TargetFramework>' '    <Nullable>enable</Nullable>' '    <ImplicitUsings>enable</ImplicitUsings>' \
+  '  </PropertyGroup>' '  <ItemGroup>' '    <ProjectReference Include="../../../csharp/src/RiceMath.AstroObs.csproj" />' \
+  '  </ItemGroup>' '</Project>' > target/csharp/example/Example.csproj
+dotnet build target/csharp/example/Example.csproj --artifacts-path target/csharp/example-out -p:RestoreSources="$PWD/target/csharp/no-packages" -warnaserror
+RICEMATH_ASTRO_OBS_LIB="$PWD/target/release/libricemath_astro_obs_capi.so" \
+  dotnet target/csharp/example-out/bin/Example/debug/Example.dll > target/csharp/example.actual
+diff -u target/csharp/example.expected target/csharp/example.actual
+
 printf '\nGATE GREEN\n'
