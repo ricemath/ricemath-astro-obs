@@ -490,6 +490,26 @@ See L</exposure_time_ccd> and L</exposure_time_ccd_f32>.
 
 See L</limiting_source_rate_ccd> and L</limiting_source_rate_ccd_f32>.
 
+=item C<ozone_column_from_dobson>, C<ozone_column_from_dobson_f32>
+
+See L</ozone_column_from_dobson> and L</ozone_column_from_dobson_f32>.
+
+=item C<ozone_optical_depth>, C<ozone_optical_depth_f32>
+
+See L</ozone_optical_depth> and L</ozone_optical_depth_f32>.
+
+=item C<ozone_extinction_magnitude>, C<ozone_extinction_magnitude_f32>
+
+See L</ozone_extinction_magnitude> and L</ozone_extinction_magnitude_f32>.
+
+=item C<ozone_cross_section_interpolated>, C<ozone_cross_section_interpolated_f32>
+
+See L</ozone_cross_section_interpolated> and L</ozone_cross_section_interpolated_f32>.
+
+=item C<ozone_optical_depth_from_table>, C<ozone_optical_depth_from_table_f32>
+
+See L</ozone_optical_depth_from_table> and L</ozone_optical_depth_from_table_f32>.
+
 =back
 
 =head2 airmass_plane_parallel
@@ -2505,6 +2525,195 @@ B<Method:> It solves the C<signal_to_noise_ccd> equation for the source rate.
 
 Single-precision twin of L</limiting_source_rate_ccd>. It takes the same inputs. It rounds each input to a C float, computes in single precision and returns the result as a Perl number. Its errors are the same as the errors of C<limiting_source_rate_ccd>.
 
+
+=head2 ozone_column_from_dobson
+
+B<In plain words:> Changes an ozone column in Dobson units into molecules for each square centimetre.
+
+B<Call:> C<my $result = ozone_column_from_dobson( $dobson );>
+
+Single precision: C<ozone_column_from_dobson_f32> takes the same inputs. It rounds each input to a C float. It gives the f32 result as a Perl number.
+
+B<Inputs:>
+
+Input C<dobson>. Type: Number. Unit: Dobson unit. ozone column. Limits: Finite and at least 0.
+
+B<Result:> Type: Perl number. The column in molecules per cm^2.
+
+B<Errors:> The call throws an error object (see Errors). These errors can happen:
+
+C<InvalidInput>: C<dobson> is not finite or is below 0. To correct it: Give the input that C<field> names a value inside its limits.
+
+C<NoValue>: the result is not finite. To correct it: Use inputs that give a finite result.
+
+B<Example:> The inputs are examples. They are not calibration data.
+
+    use Math::RiceMath::AstroObs qw(ozone_column_from_dobson);
+    printf "%.8g\n", ozone_column_from_dobson( 300 );
+
+Output:
+
+    8.0603403e+18
+
+B<Method:> It multiplies by 101325e22 divided by (1380649 times 27315).
+
+=head2 ozone_column_from_dobson_f32
+
+Single-precision twin of L</ozone_column_from_dobson>. It takes the same inputs. It rounds each input to a C float, computes in single precision and returns the result as a Perl number. Its errors are the same as the errors of C<ozone_column_from_dobson>.
+
+=head2 ozone_optical_depth
+
+B<In plain words:> Gives the optical depth of ozone for one wavelength from the cross section and the column.
+
+B<Call:> C<my $result = ozone_optical_depth( $cross_section, $dobson );>
+
+Single precision: C<ozone_optical_depth_f32> takes the same inputs. It rounds each input to a C float. It gives the f32 result as a Perl number.
+
+B<Inputs:>
+
+Input C<cross_section>. Type: Number. Unit: cm^2 per molecule. ozone cross section at the wavelength. Limits: Finite and at least 0.
+
+Input C<dobson>. Type: Number. Unit: Dobson unit. ozone column. Limits: Finite and at least 0.
+
+B<Result:> Type: Perl number. The optical depth. It has no unit.
+
+B<Errors:> The call throws an error object (see Errors). These errors can happen:
+
+C<InvalidInput>: C<cross_section> or C<dobson> is outside its limits. To correct it: Give the input that C<field> names a value inside its limits.
+
+C<NoValue>: the result is not finite. To correct it: Use inputs that give a finite result.
+
+B<Example:> The inputs are examples. They are not calibration data.
+
+    use Math::RiceMath::AstroObs qw(ozone_optical_depth);
+    printf "%.8g\n", ozone_optical_depth( 2e-19, 300 );
+
+Output:
+
+    1.6120681
+
+B<Method:> It multiplies the cross section by the column in molecules per cm^2.
+
+=head2 ozone_optical_depth_f32
+
+Single-precision twin of L</ozone_optical_depth>. It takes the same inputs. It rounds each input to a C float, computes in single precision and returns the result as a Perl number. Its errors are the same as the errors of C<ozone_optical_depth>.
+
+=head2 ozone_extinction_magnitude
+
+B<In plain words:> Gives the extinction by ozone in magnitudes, from its optical depth and the airmass.
+
+B<Call:> C<my $result = ozone_extinction_magnitude( $optical_depth, $airmass );>
+
+Single precision: C<ozone_extinction_magnitude_f32> takes the same inputs. It rounds each input to a C float. It gives the f32 result as a Perl number.
+
+B<Inputs:>
+
+Input C<optical_depth>. Type: Number. Unit: none. ozone optical depth. Limits: Finite and at least 0.
+
+Input C<airmass>. Type: Number. Unit: none. airmass of the line of sight. Limits: Finite and at least 0.
+
+B<Result:> Type: Perl number. The extinction in magnitudes.
+
+B<Errors:> The call throws an error object (see Errors). These errors can happen:
+
+C<InvalidInput>: C<optical_depth> or C<airmass> is outside its limits. To correct it: Give the input that C<field> names a value inside its limits.
+
+C<NoValue>: the result is not finite. To correct it: Use inputs that give a finite result.
+
+B<Example:> The inputs are examples. They are not calibration data.
+
+    use Math::RiceMath::AstroObs qw(ozone_extinction_magnitude);
+    printf "%.8g\n", ozone_extinction_magnitude( 0.02, 1.5 );
+
+Output:
+
+    0.032572086
+
+B<Method:> It multiplies 2.5 over the natural logarithm of 10 by the depth and the airmass.
+
+=head2 ozone_extinction_magnitude_f32
+
+Single-precision twin of L</ozone_extinction_magnitude>. It takes the same inputs. It rounds each input to a C float, computes in single precision and returns the result as a Perl number. Its errors are the same as the errors of C<ozone_extinction_magnitude>.
+
+=head2 ozone_cross_section_interpolated
+
+B<In plain words:> Reads the ozone cross section at one wavelength from a table, by linear interpolation.
+
+B<Call:> C<my $result = ozone_cross_section_interpolated( $wavelengths, $cross_sections, $wavelength );>
+
+Single precision: C<ozone_cross_section_interpolated_f32> takes the same inputs. It rounds each input to a C float. It gives the f32 result as a Perl number.
+
+B<Inputs:>
+
+Input C<wavelengths>. Type: Array reference of numbers. Unit: same unit as `wavelength`. table wavelengths. Limits: Finite, rising, at least two points.
+
+Input C<cross_sections>. Type: Array reference of numbers. Unit: cm^2 per molecule. table cross sections. Limits: Same length as `wavelengths`; finite and at least 0.
+
+Input C<wavelength>. Type: Number. Unit: same unit as `wavelengths`. wavelength to read. Limits: Inside the table range.
+
+B<Result:> Type: Perl number. The cross section in cm^2 per molecule.
+
+B<Errors:> The call throws an error object (see Errors). These errors can happen:
+
+C<InvalidInput>: an input is outside its limits; C<field> names it. To correct it: Give the input that C<field> names a value inside its limits.
+
+C<NoValue>: the result is not finite. To correct it: Use inputs that give a finite result.
+
+B<Example:> The inputs are examples. They are not calibration data.
+
+    use Math::RiceMath::AstroObs qw(ozone_cross_section_interpolated);
+    printf "%.8g\n", ozone_cross_section_interpolated( [ 300, 400, 500 ], [ 4e-19, 2e-19, 1e-19 ], 450 );
+
+Output:
+
+    1.5e-19
+
+B<Method:> It finds the two table points around the wavelength and interpolates in a straight line.
+
+=head2 ozone_cross_section_interpolated_f32
+
+Single-precision twin of L</ozone_cross_section_interpolated>. It takes the same inputs. It rounds each input to a C float, computes in single precision and returns the result as a Perl number. Its errors are the same as the errors of C<ozone_cross_section_interpolated>.
+
+=head2 ozone_optical_depth_from_table
+
+B<In plain words:> Gives the optical depth of ozone at one wavelength from a cross-section table and the column.
+
+B<Call:> C<my $result = ozone_optical_depth_from_table( $wavelengths, $cross_sections, $wavelength, $dobson );>
+
+Single precision: C<ozone_optical_depth_from_table_f32> takes the same inputs. It rounds each input to a C float. It gives the f32 result as a Perl number.
+
+B<Inputs:>
+
+Input C<wavelengths>. Type: Array reference of numbers. Unit: same unit as `wavelength`. table wavelengths. Limits: Finite, rising, at least two points.
+
+Input C<cross_sections>. Type: Array reference of numbers. Unit: cm^2 per molecule. table cross sections. Limits: Same length as `wavelengths`; finite and at least 0.
+
+Input C<wavelength>. Type: Number. Unit: same unit as `wavelengths`. wavelength to find the depth at. Limits: Inside the table range.
+
+Input C<dobson>. Type: Number. Unit: Dobson unit. ozone column. Limits: Finite and at least 0.
+
+B<Result:> Type: Perl number. The optical depth. It has no unit.
+
+B<Errors:> The call throws an error object (see Errors). These errors can happen:
+
+C<InvalidInput>: an input is outside its limits; C<field> names it. To correct it: Give the input that C<field> names a value inside its limits.
+
+C<NoValue>: the result is not finite. To correct it: Use inputs that give a finite result.
+
+B<Example:> The inputs are examples. They are not calibration data.
+
+    use Math::RiceMath::AstroObs qw(ozone_optical_depth_from_table);
+    printf "%.8g\n", ozone_optical_depth_from_table( [ 300, 400, 500 ], [ 4e-19, 2e-19, 1e-19 ], 450, 300 );
+
+Output:
+
+    1.2090511
+
+B<Method:> It interpolates the cross section, then multiplies it by the column in molecules per cm^2.
+
+=head2 ozone_optical_depth_from_table_f32
+
+Single-precision twin of L</ozone_optical_depth_from_table>. It takes the same inputs. It rounds each input to a C float, computes in single precision and returns the result as a Perl number. Its errors are the same as the errors of C<ozone_optical_depth_from_table>.
 
 =head1 ERRORS
 

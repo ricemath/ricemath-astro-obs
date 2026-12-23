@@ -143,6 +143,11 @@ Arguments are positional. Each name below has a plain version (f64, double preci
 | [`signal_to_noise_ccd`](#signal_to_noise_ccd), `signal_to_noise_ccd_f32` | `source_rate, sky_rate, dark_rate, read_noise, digitization_noise, pixels, sky_pixels, exposure` | Number |
 | [`exposure_time_ccd`](#exposure_time_ccd), `exposure_time_ccd_f32` | `snr, source_rate, sky_rate, dark_rate, read_noise, digitization_noise, pixels, sky_pixels` | Number |
 | [`limiting_source_rate_ccd`](#limiting_source_rate_ccd), `limiting_source_rate_ccd_f32` | `snr, exposure, sky_rate, dark_rate, read_noise, digitization_noise, pixels, sky_pixels` | Number |
+| [`ozone_column_from_dobson`](#ozone_column_from_dobson), `ozone_column_from_dobson_f32` | `dobson` | Number |
+| [`ozone_optical_depth`](#ozone_optical_depth), `ozone_optical_depth_f32` | `cross_section, dobson` | Number |
+| [`ozone_extinction_magnitude`](#ozone_extinction_magnitude), `ozone_extinction_magnitude_f32` | `optical_depth, airmass` | Number |
+| [`ozone_cross_section_interpolated`](#ozone_cross_section_interpolated), `ozone_cross_section_interpolated_f32` | `wavelengths, cross_sections, wavelength` | Number |
+| [`ozone_optical_depth_from_table`](#ozone_optical_depth_from_table), `ozone_optical_depth_from_table_f32` | `wavelengths, cross_sections, wavelength, dobson` | Number |
 
 Words to know:
 
@@ -2100,6 +2105,178 @@ printf "%.8g\n", seeing_fwhm_power( 2e-05, 5.5e-07, 1.0e-06 );
 ```
 
 - **Method:** It multiplies `fwhm_ref` by the wavelength ratio to the power -1/5.
+
+### `ozone_column_from_dobson`
+
+**In plain words:** Changes an ozone column in Dobson units into molecules for each square centimetre.
+
+- **Call:** `my $result = ozone_column_from_dobson( $dobson );`
+  Single precision: `ozone_column_from_dobson_f32` takes the same inputs. It rounds each input to a C float. It gives the f32 result as a Perl number.
+
+- **Inputs:**
+
+  | Name | Type | Unit | Meaning | Limits |
+  |---|---|---|---|---|
+  | `dobson` | Number | Dobson unit | ozone column | Finite and at least 0. |
+
+- **Result:** Type: Perl number. The column in molecules per cm^2.
+
+- **Errors:** The call throws an error object (see [Errors](#errors)). These errors can happen:
+
+  - `InvalidInput`: `dobson` is not finite or is below 0. To correct it: Give the input that `field` names a value inside its limits.
+  - `NoValue`: the result is not finite. To correct it: Use inputs that give a finite result.
+
+- **Example:** The inputs are examples. They are not calibration data.
+
+```perl
+use Math::RiceMath::AstroObs qw(ozone_column_from_dobson);
+printf "%.8g\n", ozone_column_from_dobson( 300 );
+```
+
+```text
+8.0603403e+18
+```
+
+- **Method:** It multiplies by 101325e22 divided by (1380649 times 27315).
+
+### `ozone_optical_depth`
+
+**In plain words:** Gives the optical depth of ozone for one wavelength from the cross section and the column.
+
+- **Call:** `my $result = ozone_optical_depth( $cross_section, $dobson );`
+  Single precision: `ozone_optical_depth_f32` takes the same inputs. It rounds each input to a C float. It gives the f32 result as a Perl number.
+
+- **Inputs:**
+
+  | Name | Type | Unit | Meaning | Limits |
+  |---|---|---|---|---|
+  | `cross_section` | Number | cm^2 per molecule | ozone cross section at the wavelength | Finite and at least 0. |
+  | `dobson` | Number | Dobson unit | ozone column | Finite and at least 0. |
+
+- **Result:** Type: Perl number. The optical depth. It has no unit.
+
+- **Errors:** The call throws an error object (see [Errors](#errors)). These errors can happen:
+
+  - `InvalidInput`: `cross_section` or `dobson` is outside its limits. To correct it: Give the input that `field` names a value inside its limits.
+  - `NoValue`: the result is not finite. To correct it: Use inputs that give a finite result.
+
+- **Example:** The inputs are examples. They are not calibration data.
+
+```perl
+use Math::RiceMath::AstroObs qw(ozone_optical_depth);
+printf "%.8g\n", ozone_optical_depth( 2e-19, 300 );
+```
+
+```text
+1.6120681
+```
+
+- **Method:** It multiplies the cross section by the column in molecules per cm^2.
+
+### `ozone_extinction_magnitude`
+
+**In plain words:** Gives the extinction by ozone in magnitudes, from its optical depth and the airmass.
+
+- **Call:** `my $result = ozone_extinction_magnitude( $optical_depth, $airmass );`
+  Single precision: `ozone_extinction_magnitude_f32` takes the same inputs. It rounds each input to a C float. It gives the f32 result as a Perl number.
+
+- **Inputs:**
+
+  | Name | Type | Unit | Meaning | Limits |
+  |---|---|---|---|---|
+  | `optical_depth` | Number | none | ozone optical depth | Finite and at least 0. |
+  | `airmass` | Number | none | airmass of the line of sight | Finite and at least 0. |
+
+- **Result:** Type: Perl number. The extinction in magnitudes.
+
+- **Errors:** The call throws an error object (see [Errors](#errors)). These errors can happen:
+
+  - `InvalidInput`: `optical_depth` or `airmass` is outside its limits. To correct it: Give the input that `field` names a value inside its limits.
+  - `NoValue`: the result is not finite. To correct it: Use inputs that give a finite result.
+
+- **Example:** The inputs are examples. They are not calibration data.
+
+```perl
+use Math::RiceMath::AstroObs qw(ozone_extinction_magnitude);
+printf "%.8g\n", ozone_extinction_magnitude( 0.02, 1.5 );
+```
+
+```text
+0.032572086
+```
+
+- **Method:** It multiplies 2.5 over the natural logarithm of 10 by the depth and the airmass.
+
+### `ozone_cross_section_interpolated`
+
+**In plain words:** Reads the ozone cross section at one wavelength from a table, by linear interpolation.
+
+- **Call:** `my $result = ozone_cross_section_interpolated( $wavelengths, $cross_sections, $wavelength );`
+  Single precision: `ozone_cross_section_interpolated_f32` takes the same inputs. It rounds each input to a C float. It gives the f32 result as a Perl number.
+
+- **Inputs:**
+
+  | Name | Type | Unit | Meaning | Limits |
+  |---|---|---|---|---|
+  | `wavelengths` | Array reference of numbers | same unit as `wavelength` | table wavelengths | Finite, rising, at least two points. |
+  | `cross_sections` | Array reference of numbers | cm^2 per molecule | table cross sections | Same length as `wavelengths`; finite and at least 0. |
+  | `wavelength` | Number | same unit as `wavelengths` | wavelength to read | Inside the table range. |
+
+- **Result:** Type: Perl number. The cross section in cm^2 per molecule.
+
+- **Errors:** The call throws an error object (see [Errors](#errors)). These errors can happen:
+
+  - `InvalidInput`: an input is outside its limits; `field` names it. To correct it: Give the input that `field` names a value inside its limits.
+  - `NoValue`: the result is not finite. To correct it: Use inputs that give a finite result.
+
+- **Example:** The inputs are examples. They are not calibration data.
+
+```perl
+use Math::RiceMath::AstroObs qw(ozone_cross_section_interpolated);
+printf "%.8g\n", ozone_cross_section_interpolated( [ 300, 400, 500 ], [ 4e-19, 2e-19, 1e-19 ], 450 );
+```
+
+```text
+1.5e-19
+```
+
+- **Method:** It finds the two table points around the wavelength and interpolates in a straight line.
+
+### `ozone_optical_depth_from_table`
+
+**In plain words:** Gives the optical depth of ozone at one wavelength from a cross-section table and the column.
+
+- **Call:** `my $result = ozone_optical_depth_from_table( $wavelengths, $cross_sections, $wavelength, $dobson );`
+  Single precision: `ozone_optical_depth_from_table_f32` takes the same inputs. It rounds each input to a C float. It gives the f32 result as a Perl number.
+
+- **Inputs:**
+
+  | Name | Type | Unit | Meaning | Limits |
+  |---|---|---|---|---|
+  | `wavelengths` | Array reference of numbers | same unit as `wavelength` | table wavelengths | Finite, rising, at least two points. |
+  | `cross_sections` | Array reference of numbers | cm^2 per molecule | table cross sections | Same length as `wavelengths`; finite and at least 0. |
+  | `wavelength` | Number | same unit as `wavelengths` | wavelength to find the depth at | Inside the table range. |
+  | `dobson` | Number | Dobson unit | ozone column | Finite and at least 0. |
+
+- **Result:** Type: Perl number. The optical depth. It has no unit.
+
+- **Errors:** The call throws an error object (see [Errors](#errors)). These errors can happen:
+
+  - `InvalidInput`: an input is outside its limits; `field` names it. To correct it: Give the input that `field` names a value inside its limits.
+  - `NoValue`: the result is not finite. To correct it: Use inputs that give a finite result.
+
+- **Example:** The inputs are examples. They are not calibration data.
+
+```perl
+use Math::RiceMath::AstroObs qw(ozone_optical_depth_from_table);
+printf "%.8g\n", ozone_optical_depth_from_table( [ 300, 400, 500 ], [ 4e-19, 2e-19, 1e-19 ], 450, 300 );
+```
+
+```text
+1.2090511
+```
+
+- **Method:** It interpolates the cross section, then multiplies it by the column in molecules per cm^2.
 
 ## Errors
 
