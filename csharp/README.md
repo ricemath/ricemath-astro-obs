@@ -47,7 +47,7 @@ The file name is `libricemath_astro_obs_capi.so` on Linux, `libricemath_astro_ob
 
 ## Example
 
-Save this as `Program.cs` in a project that references the assembly:
+Save this as `Program.cs` in a project that references the package:
 
 ```csharp
 using RiceMath.AstroObs;
@@ -63,7 +63,7 @@ catch (AstroObsException error)
 }
 ```
 
-Run it with the path to your C library:
+Run it. With the package, no library variable is needed. With a source build, give the path to your C library:
 
 ```sh
 RICEMATH_ASTRO_OBS_LIB=/absolute/path/libricemath_astro_obs_capi.so dotnet run
