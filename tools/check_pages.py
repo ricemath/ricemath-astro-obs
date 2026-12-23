@@ -7,8 +7,11 @@ from __future__ import annotations
 
 import re
 import sys
-from collections.abc import Sequence
 from pathlib import Path
+from typing import TYPE_CHECKING
+
+if TYPE_CHECKING:
+    from collections.abc import Sequence
 
 B = "https://github.com/ricemath/ricemath-astro-obs/blob/main/"
 U = B + "docs/pages/under-construction.md#"
