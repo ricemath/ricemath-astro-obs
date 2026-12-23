@@ -14,6 +14,7 @@ caller can expect (stated per seam), otherwise a jump.
 """
 
 import re
+from typing import Any
 from pathlib import Path
 
 import mpmath as mp
@@ -61,11 +62,11 @@ def seam_airmass_spherical() -> tuple:
     r = mp.mpf(758)
     top = 2 * r + 1
 
-    def a(z: mp.mpf) -> mp.mpf:
+    def a(z: Any) -> Any:
         rc = r * mp.cos(z)
         return top / (mp.hypot(rc, mp.sqrt(top)) + rc)
 
-    def b(z: mp.mpf) -> mp.mpf:
+    def b(z: Any) -> Any:
         rc = r * mp.cos(z)
         return mp.hypot(rc, mp.sqrt(top)) - rc
 
@@ -82,7 +83,7 @@ def seam_airmass_exponential() -> tuple:
     """Return seam place, step and the two slopes."""
     r = mp.mpf(758)
 
-    def x(z: mp.mpf) -> mp.mpf:
+    def x(z: Any) -> Any:
         s = r * mp.sin(z)
         return mp.mpf(
             mp.quad(lambda u: mp.exp(-u) / mp.sqrt(1 - (s / (r + u)) ** 2), [0, 1, 10, 100, mp.inf])
@@ -96,12 +97,12 @@ def seam_refraction_from_true() -> tuple:
     """Return seam place, step and the two slopes."""
     z = mp.mpf(1)
 
-    def r_a(n: mp.mpf) -> mp.mpf:
+    def r_a(n: Any) -> Any:
         c, s = mp.cos(z), mp.sin(z)
         root = mp.sqrt((n - 1) * (n + 1) + c * c)
         return mp.asin(s / n * (n - 1) * (n + 1) / (root + c))
 
-    def r_b(n: mp.mpf) -> mp.mpf:
+    def r_b(n: Any) -> Any:
         c, s = mp.cos(z), mp.sin(z)
         root = n * mp.sqrt(1 - (s / n) ** 2)
         return mp.asin(s / n * (n - 1) * (n + 1) / (root + c))
@@ -118,11 +119,11 @@ def seam_refraction_from_true() -> tuple:
 def seam_magnitude_sum() -> tuple:
     """Return seam place, step and the two slopes."""
 
-    def f_low(m1: mp.mpf) -> mp.mpf:  # magnitude_1 below magnitude_2 (lo = m1), magnitude_2 = 10
+    def f_low(m1: Any) -> Any:  # magnitude_1 below magnitude_2 (lo = m1), magnitude_2 = 10
         d = 10 - m1
         return m1 - mp.mpf(5) / 2 * mp.log10(1 + 10 ** (-mp.mpf(2) / 5 * d))
 
-    def f_high(m1: mp.mpf) -> mp.mpf:  # magnitude_1 above magnitude_2 (lo = m2)
+    def f_high(m1: Any) -> Any:  # magnitude_1 above magnitude_2 (lo = m2)
         d = m1 - 10
         return 10 - mp.mpf(5) / 2 * mp.log10(1 + 10 ** (-mp.mpf(2) / 5 * d))
 
@@ -135,7 +136,7 @@ def seam_magnitude_sum() -> tuple:
     )
 
 
-def guard_bound() -> mp.mpf:
+def guard_bound() -> Any:
     """Return the largest jump of the rounding guard at 1 ulp, in radian."""
     eps = mp.mpf(2) ** -52
     return 2 * (mp.pi / 2 - mp.asin(mp.sqrt(1 - eps)))
@@ -163,15 +164,15 @@ EDGES = {
 }
 
 
-def fmt(x: mp.mpf) -> str:
+def fmt(x: Any) -> str:
     """Format a number with 8 digits."""
     return mp.nstr(x, 8)
 
 
-def verdict(step: mp.mpf, slope_l: mp.mpf, slope_r: mp.mpf) -> str:
+def verdict(step: Any, slope_l: Any, slope_r: Any) -> str:
     """Return corner or jump by the 1 % rule."""
     corner = abs(step) <= SIGMA * max(abs(slope_l), abs(slope_r), mp.mpf(1)) / 100
-    kind = "corner" if corner else "jump"
+    kind: str = "corner" if corner else "jump"
     if corner and abs(slope_l - slope_r) <= mp.mpf("1e-30"):
         kind = "corner (slopes equal: no kink)"
     return kind
