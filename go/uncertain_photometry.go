@@ -54,89 +54,155 @@ const (
 )
 
 var (
-	specMagnitudeFromFluxRatio = &uSpec{[]limit{positiveLimit("ratio")}, true,
+	specMagnitudeFromFluxRatio = &uSpec{
+		[]limit{positiveLimit("ratio")},
+		true,
 		func(v []float64) (float64, error) { return MagnitudeFromFluxRatio(v[0]) },
-		func(v []float64, _ float64) []float64 { return []float64{-2.5 / (v[0] * magLn)} }}
-	specFluxRatioFromMagnitude = &uSpec{[]limit{anyLimit("magnitude_difference")}, true,
+		func(v []float64, _ float64) []float64 { return []float64{-2.5 / (v[0] * magLn)} },
+	}
+	specFluxRatioFromMagnitude = &uSpec{
+		[]limit{anyLimit("magnitude_difference")},
+		true,
 		func(v []float64) (float64, error) { return FluxRatioFromMagnitude(v[0]) },
-		func(_ []float64, x float64) []float64 { return []float64{-magC * x} }}
-	specMagnitudeSum = &uSpec{[]limit{anyLimit("magnitude_1"), anyLimit("magnitude_2")}, true,
+		func(_ []float64, x float64) []float64 { return []float64{-magC * x} },
+	}
+	specMagnitudeSum = &uSpec{
+		[]limit{anyLimit("magnitude_1"), anyLimit("magnitude_2")},
+		true,
 		func(v []float64) (float64, error) { return MagnitudeSum(v[0], v[1]) },
 		func(v []float64, _ float64) []float64 {
 			return []float64{1 / (1 + math.Exp(magC*(v[0]-v[1]))), 1 / (1 + math.Exp(magC*(v[1]-v[0])))}
-		}}
-	specDistanceModulus = &uSpec{[]limit{positiveLimit("distance_pc")}, true,
+		},
+	}
+	specDistanceModulus = &uSpec{
+		[]limit{positiveLimit("distance_pc")},
+		true,
 		func(v []float64) (float64, error) { return DistanceModulus(v[0]) },
-		func(v []float64, _ float64) []float64 { return []float64{5 / (v[0] * magLn)} }}
-	specDistanceFromModulus = &uSpec{[]limit{anyLimit("modulus")}, true,
+		func(v []float64, _ float64) []float64 { return []float64{5 / (v[0] * magLn)} },
+	}
+	specDistanceFromModulus = &uSpec{
+		[]limit{anyLimit("modulus")},
+		true,
 		func(v []float64) (float64, error) { return DistanceFromModulus(v[0]) },
-		func(_ []float64, x float64) []float64 { return []float64{0.2 * magLn * x} }}
-	specAbsoluteMagnitude = &uSpec{[]limit{anyLimit("magnitude"), positiveLimit("distance_pc")}, true,
+		func(_ []float64, x float64) []float64 { return []float64{0.2 * magLn * x} },
+	}
+	specAbsoluteMagnitude = &uSpec{
+		[]limit{anyLimit("magnitude"), positiveLimit("distance_pc")},
+		true,
 		func(v []float64) (float64, error) { return AbsoluteMagnitude(v[0], v[1]) },
-		func(v []float64, _ float64) []float64 { return []float64{1, -5 / (v[1] * magLn)} }}
-	specMagnitudePerPixel = &uSpec{[]limit{anyLimit("surface_brightness"), positiveLimit("pixel_area")}, true,
+		func(v []float64, _ float64) []float64 { return []float64{1, -5 / (v[1] * magLn)} },
+	}
+	specMagnitudePerPixel = &uSpec{
+		[]limit{anyLimit("surface_brightness"), positiveLimit("pixel_area")},
+		true,
 		func(v []float64) (float64, error) { return MagnitudePerPixel(v[0], v[1]) },
-		func(v []float64, _ float64) []float64 { return []float64{1, -2.5 / (v[1] * magLn)} }}
-	specCountRate = &uSpec{[]limit{anyLimit("magnitude"), anyLimit("zero_point")}, true,
+		func(v []float64, _ float64) []float64 { return []float64{1, -2.5 / (v[1] * magLn)} },
+	}
+	specCountRate = &uSpec{
+		[]limit{anyLimit("magnitude"), anyLimit("zero_point")},
+		true,
 		func(v []float64) (float64, error) { return CountRate(v[0], v[1]) },
-		func(_ []float64, x float64) []float64 { return []float64{-magC * x, magC * x} }}
-	specSurfaceBrightness = &uSpec{[]limit{anyLimit("magnitude"), positiveLimit("pixel_area")}, true,
+		func(_ []float64, x float64) []float64 { return []float64{-magC * x, magC * x} },
+	}
+	specSurfaceBrightness = &uSpec{
+		[]limit{anyLimit("magnitude"), positiveLimit("pixel_area")},
+		true,
 		func(v []float64) (float64, error) { return SurfaceBrightness(v[0], v[1]) },
-		func(v []float64, _ float64) []float64 { return []float64{1, 2.5 / (v[1] * magLn)} }}
-	specApparentMagnitude = &uSpec{[]limit{anyLimit("absolute"), positiveLimit("distance_pc")}, true,
+		func(v []float64, _ float64) []float64 { return []float64{1, 2.5 / (v[1] * magLn)} },
+	}
+	specApparentMagnitude = &uSpec{
+		[]limit{anyLimit("absolute"), positiveLimit("distance_pc")},
+		true,
 		func(v []float64) (float64, error) { return ApparentMagnitude(v[0], v[1]) },
-		func(v []float64, _ float64) []float64 { return []float64{1, 5 / (v[1] * magLn)} }}
-	specMagnitudeErrorFromSnr = &uSpec{[]limit{positiveLimit("snr")}, true,
+		func(v []float64, _ float64) []float64 { return []float64{1, 5 / (v[1] * magLn)} },
+	}
+	specMagnitudeErrorFromSnr = &uSpec{
+		[]limit{positiveLimit("snr")},
+		true,
 		func(v []float64) (float64, error) { return MagnitudeErrorFromSnr(v[0]) },
-		func(v []float64, _ float64) []float64 { return []float64{-magK / (v[0] * v[0])} }}
+		func(v []float64, _ float64) []float64 { return []float64{-magK / (v[0] * v[0])} },
+	}
 
-	specObservedMagnitude = &uSpec{[]limit{anyLimit("magnitude"), anyLimit("coefficient"), positiveLimit("airmass")}, false,
+	specObservedMagnitude = &uSpec{
+		[]limit{anyLimit("magnitude"), anyLimit("coefficient"), positiveLimit("airmass")},
+		false,
 		func(v []float64) (float64, error) { return ObservedMagnitude(v[0], v[1], v[2]) },
-		func(v []float64, _ float64) []float64 { return []float64{1, v[2], v[1]} }}
-	specExtraAtmosphericMagnitude = &uSpec{[]limit{anyLimit("magnitude"), anyLimit("coefficient"), positiveLimit("airmass")}, false,
+		func(v []float64, _ float64) []float64 { return []float64{1, v[2], v[1]} },
+	}
+	specExtraAtmosphericMagnitude = &uSpec{
+		[]limit{anyLimit("magnitude"), anyLimit("coefficient"), positiveLimit("airmass")},
+		false,
 		func(v []float64) (float64, error) { return ExtraAtmosphericMagnitude(v[0], v[1], v[2]) },
-		func(v []float64, _ float64) []float64 { return []float64{1, -v[2], -v[1]} }}
-	specTransmission = &uSpec{[]limit{positiveLimit("optical_depth"), positiveLimit("airmass")}, false,
+		func(v []float64, _ float64) []float64 { return []float64{1, -v[2], -v[1]} },
+	}
+	specTransmission = &uSpec{
+		[]limit{positiveLimit("optical_depth"), positiveLimit("airmass")},
+		false,
 		func(v []float64) (float64, error) { return Transmission(v[0], v[1]) },
-		func(v []float64, x float64) []float64 { return []float64{-v[1] * x, -v[0] * x} }}
-	specExtinctionFromOpticalDepth = &uSpec{[]limit{anyLimit("optical_depth")}, false,
+		func(v []float64, x float64) []float64 { return []float64{-v[1] * x, -v[0] * x} },
+	}
+	specExtinctionFromOpticalDepth = &uSpec{
+		[]limit{anyLimit("optical_depth")},
+		false,
 		func(v []float64) (float64, error) { return ExtinctionFromOpticalDepth(v[0]) },
-		func([]float64, float64) []float64 { return []float64{magK} }}
-	specOpticalDepthFromExtinction = &uSpec{[]limit{anyLimit("coefficient")}, false,
+		func([]float64, float64) []float64 { return []float64{magK} },
+	}
+	specOpticalDepthFromExtinction = &uSpec{
+		[]limit{anyLimit("coefficient")},
+		false,
 		func(v []float64) (float64, error) { return OpticalDepthFromExtinction(v[0]) },
-		func([]float64, float64) []float64 { return []float64{magC} }}
-	specOpticalDepthPowerLaw = &uSpec{[]limit{positiveLimit("tau_ref"), positiveLimit("wavelength"), positiveLimit("wavelength_ref"), anyLimit("exponent")}, false,
+		func([]float64, float64) []float64 { return []float64{magC} },
+	}
+	specOpticalDepthPowerLaw = &uSpec{
+		[]limit{positiveLimit("tau_ref"), positiveLimit("wavelength"), positiveLimit("wavelength_ref"), anyLimit("exponent")},
+		false,
 		func(v []float64) (float64, error) { return OpticalDepthPowerLaw(v[0], v[1], v[2], v[3]) },
 		func(v []float64, x float64) []float64 {
 			l := math.Log(v[1] / v[2])
 			return []float64{math.Exp(-(v[3] * l)), -v[3] * x / v[1], v[3] * x / v[2], -l * x}
-		}}
-	specAngstromExponent = &uSpec{[]limit{positiveLimit("tau_1"), positiveLimit("wavelength_1"), positiveLimit("tau_2"), positiveLimit("wavelength_2")}, false,
+		},
+	}
+	specAngstromExponent = &uSpec{
+		[]limit{positiveLimit("tau_1"), positiveLimit("wavelength_1"), positiveLimit("tau_2"), positiveLimit("wavelength_2")},
+		false,
 		func(v []float64) (float64, error) { return AngstromExponent(v[0], v[1], v[2], v[3]) },
 		func(v []float64, x float64) []float64 {
 			l := math.Log(v[3] / v[1])
 			return []float64{1 / (v[0] * l), x / (l * v[1]), -1 / (v[2] * l), -x / (l * v[3])}
-		}}
-	specRayleighOpticalDepth = &uSpec{[]limit{positiveLimit("tau_ref"), positiveLimit("wavelength"), positiveLimit("wavelength_ref"), positiveLimit("pressure"), positiveLimit("pressure_ref")}, false,
+		},
+	}
+	specRayleighOpticalDepth = &uSpec{
+		[]limit{positiveLimit("tau_ref"), positiveLimit("wavelength"), positiveLimit("wavelength_ref"), positiveLimit("pressure"), positiveLimit("pressure_ref")},
+		false,
 		func(v []float64) (float64, error) { return RayleighOpticalDepth(v[0], v[1], v[2], v[3], v[4]) },
 		func(v []float64, x float64) []float64 {
 			r := v[2] / v[1]
 			r4 := (r * r) * (r * r)
 			return []float64{(v[3] / v[4]) * r4, -4 * x / v[1], 4 * x / v[2], v[0] * r4 / v[4], -x / v[4]}
-		}}
+		},
+	}
 
-	specOzoneColumnFromDobson = &uSpec{[]limit{positiveLimit("dobson")}, true,
+	specOzoneColumnFromDobson = &uSpec{
+		[]limit{positiveLimit("dobson")},
+		true,
 		func(v []float64) (float64, error) { return OzoneColumnFromDobson(v[0]) },
-		func([]float64, float64) []float64 { return []float64{ozoneDobsonUnit[float64]()} }}
-	specOzoneOpticalDepth = &uSpec{[]limit{positiveLimit("cross_section"), positiveLimit("dobson")}, true,
+		func([]float64, float64) []float64 { return []float64{ozoneDobsonUnit[float64]()} },
+	}
+	specOzoneOpticalDepth = &uSpec{
+		[]limit{positiveLimit("cross_section"), positiveLimit("dobson")},
+		true,
 		func(v []float64) (float64, error) { return OzoneOpticalDepth(v[0], v[1]) },
 		func(v []float64, _ float64) []float64 {
 			du := ozoneDobsonUnit[float64]()
 			return []float64{v[1] * du, v[0] * du}
-		}}
-	specOzoneExtinctionMagnitude = &uSpec{[]limit{positiveLimit("optical_depth"), limit{name: "airmass", lo: 1, hi: math.Inf(1)}}, true,
+		},
+	}
+	specOzoneExtinctionMagnitude = &uSpec{
+		[]limit{positiveLimit("optical_depth"), {name: "airmass", lo: 1, hi: math.Inf(1)}},
+		true,
 		func(v []float64) (float64, error) { return OzoneExtinctionMagnitude(v[0], v[1]) },
-		func(v []float64, _ float64) []float64 { return []float64{magK * v[1], magK * v[0]} }}
+		func(v []float64, _ float64) []float64 { return []float64{magK * v[1], magK * v[0]} },
+	}
 )
 
 // MagnitudeFromFluxRatioPropagate returns -2.5 log10(ratio) with its gradient; the input is ratio.
