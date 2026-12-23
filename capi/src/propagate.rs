@@ -90,20 +90,8 @@ fn note_of<const N: usize>(p: &Propagated<f64, N>, names: &[&str]) -> i32 {
     }
 }
 
-/// Shared body of every `_propagate` export.
-///
-/// # Safety
-///
-/// `value` and `std_dev` are null or valid for `N` reads; `corr` is null or valid for `N * N`
-/// reads; each output pointer is null or valid for its writes (`out_grad` for `N`); `detail` is
-/// null or valid for one write.
-#[expect(
-    clippy::too_many_arguments,
-    reason = "the C signature of every export has these parts"
-)]
-unsafe fn propagate_call<const N: usize>(
-    names: &[&str],
-    core_fn: Core<N>,
+/// The pointer arguments of one export.
+struct Ptrs {
     value: *const f64,
     std_dev: *const f64,
     corr: *const f64,
@@ -112,7 +100,26 @@ unsafe fn propagate_call<const N: usize>(
     out_note: *mut i32,
     out_grad: *mut f64,
     detail: *mut RmAstroobsErrorDetail,
-) -> i32 {
+}
+
+/// Shared body of every `_propagate` export.
+///
+/// # Safety
+///
+/// `value` and `std_dev` are null or valid for `N` reads; `corr` is null or valid for `N * N`
+/// reads; each output pointer is null or valid for its writes (`out_grad` for `N`); `detail` is
+/// null or valid for one write.
+unsafe fn propagate_call<const N: usize>(names: &[&str], core_fn: Core<N>, ptrs: Ptrs) -> i32 {
+    let Ptrs {
+        value,
+        std_dev,
+        corr,
+        out_value,
+        out_std_dev,
+        out_note,
+        out_grad,
+        detail,
+    } = ptrs;
     let required = [
         ("value", value.is_null()),
         ("std_dev", std_dev.is_null()),
@@ -190,8 +197,8 @@ macro_rules! prop {
             // SAFETY: the caller guarantees the contract of the export.
             unsafe {
                 propagate_call::<$n>(
-                    &[$(stringify!($arg)),+], $path, value, std_dev, corr,
-                    out_value, out_std_dev, out_note, out_grad, detail,
+                    &[$(stringify!($arg)),+], $path,
+                    Ptrs { value, std_dev, corr, out_value, out_std_dev, out_note, out_grad, detail },
                 )
             }
         }
