@@ -91,6 +91,7 @@ fn note_of<const N: usize>(p: &Propagated<f64, N>, names: &[&str]) -> i32 {
 }
 
 /// The pointer arguments of one export.
+#[derive(Clone, Copy)]
 struct Ptrs {
     value: *const f64,
     std_dev: *const f64,
