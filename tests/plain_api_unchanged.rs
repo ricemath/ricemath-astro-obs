@@ -16,7 +16,11 @@ fn name_of(sig: &str, c: bool) -> String {
         let head = sig.split('(').next().unwrap_or("");
         head.rsplit("rm_astroobs_").next().unwrap_or("").to_string()
     } else {
-        sig.trim_start_matches("pub fn ").split(['<', '(']).next().unwrap_or("").to_string()
+        sig.trim_start_matches("pub fn ")
+            .split(['<', '('])
+            .next()
+            .unwrap_or("")
+            .to_string()
     }
 }
 
@@ -25,7 +29,10 @@ fn pinned() -> String {
 }
 
 fn check_signatures(prefix: &str, current: &[(String, String)], c: bool) {
-    let now: BTreeMap<&str, &str> = current.iter().map(|(n, s)| (n.as_str(), s.as_str())).collect();
+    let now: BTreeMap<&str, &str> = current
+        .iter()
+        .map(|(n, s)| (n.as_str(), s.as_str()))
+        .collect();
     let data = pinned();
     let mut failures = Vec::new();
     let mut count = 0_usize;
@@ -34,12 +41,18 @@ fn check_signatures(prefix: &str, current: &[(String, String)], c: bool) {
         let name = name_of(sig, c);
         match now.get(name.as_str()) {
             None => failures.push(format!("{name}: missing")),
-            Some(s) if *s != sig => failures.push(format!("{name}: signature changed\n  pinned:  {sig}\n  current: {s}")),
+            Some(s) if *s != sig => failures.push(format!(
+                "{name}: signature changed\n  pinned:  {sig}\n  current: {s}"
+            )),
             Some(_) => {}
         }
     }
     assert!(count >= 50, "{prefix}: only {count} pinned signatures");
-    assert!(failures.is_empty(), "plain API changed:\n{}", failures.join("\n"));
+    assert!(
+        failures.is_empty(),
+        "plain API changed:\n{}",
+        failures.join("\n")
+    );
 }
 
 #[test]
@@ -68,26 +81,43 @@ fn replay<const F32: bool>() -> BTreeMap<String, usize> {
         let args: Vec<u64> = words.map(|w| parse_bits(w).unwrap()).collect();
         *points.entry(name.clone()).or_insert(0) += 1;
         let got = if F32 {
-            let a: Vec<f32> = args.iter().map(|b| f32::from_bits(u32::try_from(*b).unwrap())).collect();
-            call::<f32>(&name, &a).map(|r| r.map_or_else(|_| "err".to_string(), |v| format!("{:08x}", v.to_bits())))
+            let a: Vec<f32> = args
+                .iter()
+                .map(|b| f32::from_bits(u32::try_from(*b).unwrap()))
+                .collect();
+            call::<f32>(&name, &a)
+                .map(|r| r.map_or_else(|_| "err".to_string(), |v| format!("{:08x}", v.to_bits())))
         } else {
             let a: Vec<f64> = args.iter().map(|b| f64::from_bits(*b)).collect();
-            call::<f64>(&name, &a).map(|r| r.map_or_else(|_| "err".to_string(), |v| format!("{:016x}", v.to_bits())))
+            call::<f64>(&name, &a)
+                .map(|r| r.map_or_else(|_| "err".to_string(), |v| format!("{:016x}", v.to_bits())))
         };
         match got {
-            None => failures.push(format!("{name}: cannot be called with {} arguments", args.len())),
-            Some(g) if g != want => failures.push(format!("{name}: result bits changed, pinned {want}, now {g}")),
+            None => failures.push(format!(
+                "{name}: cannot be called with {} arguments",
+                args.len()
+            )),
+            Some(g) if g != want => failures.push(format!(
+                "{name}: result bits changed, pinned {want}, now {g}"
+            )),
             Some(_) => {}
         }
     }
-    assert!(failures.is_empty(), "plain API changed:\n{}", failures.join("\n"));
+    assert!(
+        failures.is_empty(),
+        "plain API changed:\n{}",
+        failures.join("\n")
+    );
     points
 }
 
 #[test]
 fn f64_results_are_unchanged() {
     let points = replay::<false>();
-    assert!(points.len() >= 50 && points.values().all(|n| *n >= 3), "too few pinned points");
+    assert!(
+        points.len() >= 50 && points.values().all(|n| *n >= 3),
+        "too few pinned points"
+    );
 }
 
 #[test]
@@ -96,23 +126,32 @@ fn scope_table_lists_every_public_function() {
     let mut missing = Vec::new();
     for (name, _) in rust_signatures() {
         let prefix = format!("| `{name}` |");
-        let ok = doc.lines().find(|l| l.starts_with(&prefix)).is_some_and(|r| {
-            let cells: Vec<&str> = r.split('|').map(str::trim).collect();
-            match cells.get(3) {
-                Some(&"in scope") => true,
-                Some(&"not in scope") => cells.get(4).is_some_and(|reason| !reason.is_empty()),
-                _ => false,
-            }
-        });
+        let ok = doc
+            .lines()
+            .find(|l| l.starts_with(&prefix))
+            .is_some_and(|r| {
+                let cells: Vec<&str> = r.split('|').map(str::trim).collect();
+                match cells.get(3) {
+                    Some(&"in scope") => true,
+                    Some(&"not in scope") => cells.get(4).is_some_and(|reason| !reason.is_empty()),
+                    _ => false,
+                }
+            });
         if !ok {
             missing.push(name);
         }
     }
-    assert!(missing.is_empty(), "docs/uncertainty-scope.md has no valid row for: {missing:?}");
+    assert!(
+        missing.is_empty(),
+        "docs/uncertainty-scope.md has no valid row for: {missing:?}"
+    );
 }
 
 #[test]
 fn f32_results_are_unchanged() {
     let points = replay::<true>();
-    assert!(points.len() >= 50 && points.values().all(|n| *n >= 3), "too few pinned points");
+    assert!(
+        points.len() >= 50 && points.values().all(|n| *n >= 3),
+        "too few pinned points"
+    );
 }

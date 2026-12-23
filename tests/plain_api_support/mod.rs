@@ -103,16 +103,26 @@ macro_rules! arity {
         Some(ricemath_astro_obs::$m::$f::<$T>(*x1, *x2, *x3, *x4))
     }};
     ($T:ty, $m:ident, $f:ident, 5, $a:expr) => {{
-        let [x1, x2, x3, x4, x5] = $a else { return None };
+        let [x1, x2, x3, x4, x5] = $a else {
+            return None;
+        };
         Some(ricemath_astro_obs::$m::$f::<$T>(*x1, *x2, *x3, *x4, *x5))
     }};
     ($T:ty, $m:ident, $f:ident, 6, $a:expr) => {{
-        let [x1, x2, x3, x4, x5, x6] = $a else { return None };
-        Some(ricemath_astro_obs::$m::$f::<$T>(*x1, *x2, *x3, *x4, *x5, *x6))
+        let [x1, x2, x3, x4, x5, x6] = $a else {
+            return None;
+        };
+        Some(ricemath_astro_obs::$m::$f::<$T>(
+            *x1, *x2, *x3, *x4, *x5, *x6,
+        ))
     }};
     ($T:ty, $m:ident, $f:ident, 8, $a:expr) => {{
-        let [x1, x2, x3, x4, x5, x6, x7, x8] = $a else { return None };
-        Some(ricemath_astro_obs::$m::$f::<$T>(*x1, *x2, *x3, *x4, *x5, *x6, *x7, *x8))
+        let [x1, x2, x3, x4, x5, x6, x7, x8] = $a else {
+            return None;
+        };
+        Some(ricemath_astro_obs::$m::$f::<$T>(
+            *x1, *x2, *x3, *x4, *x5, *x6, *x7, *x8,
+        ))
     }};
 }
 

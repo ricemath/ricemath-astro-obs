@@ -38,7 +38,8 @@ fn main() {
         (
             "observed_magnitude",
             ns_per_call(|| {
-                observed_magnitude(black_box(12.5_f64), black_box(0.2), black_box(1.3)).unwrap_or(0.0)
+                observed_magnitude(black_box(12.5_f64), black_box(0.2), black_box(1.3))
+                    .unwrap_or(0.0)
             }),
         ),
         (
