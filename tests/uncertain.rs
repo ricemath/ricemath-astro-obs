@@ -317,6 +317,18 @@ fn part3_value_bits_and_exact_inputs() {
         ozone_extinction_magnitude_u(e(0.02), e(1.5)),
         ozone_extinction_magnitude(0.02_f64, 1.5)
     );
+    part3_bits_c();
+}
+
+fn part3_bits_c() {
+    let e = |x: f64| Measured::exact(x);
+    macro_rules! bits {
+        ($u:expr, $plain:expr) => {{
+            let y = $u.unwrap();
+            assert_eq!(y.value.to_bits(), $plain.unwrap().to_bits());
+            assert_eq!(y.std_dev, 0.0);
+        }};
+    }
     bits!(plate_scale_u(e(1000.0)), plate_scale(1000.0_f64));
     bits!(
         angular_size_u(e(10.0), e(1000.0)),
@@ -338,6 +350,18 @@ fn part3_value_bits_and_exact_inputs() {
         diffraction_limit_u(e(5.5e-7), e(0.1)),
         diffraction_limit(5.5e-7_f64, 0.1)
     );
+    part3_bits_b();
+}
+
+fn part3_bits_b() {
+    let e = |x: f64| Measured::exact(x);
+    macro_rules! bits {
+        ($u:expr, $plain:expr) => {{
+            let y = $u.unwrap();
+            assert_eq!(y.value.to_bits(), $plain.unwrap().to_bits());
+            assert_eq!(y.std_dev, 0.0);
+        }};
+    }
     bits!(
         refraction_from_apparent_u(e(0.8), e(1.0003)),
         refraction_from_apparent(0.8_f64, 1.0003)
@@ -413,7 +437,7 @@ fn part3_near_limit_and_edges() {
         Some((nl, "aperture"))
     );
     // The sine of the diffraction angle near 1: the result is normal, with the warning.
-    let k = 1.2196698912665045;
+    let k = 1.219_669_891_266_504_5;
     let y = diffraction_limit_u(m(0.95 / k, 0.03), m(1.0, 0.0)).unwrap();
     assert_eq!(y.warning.unwrap().input, "wavelength");
     assert!(y.std_dev.is_finite() && y.std_dev > 0.0);
@@ -441,6 +465,12 @@ fn part3_near_limit_and_edges() {
         )),
         Some((nl, "index_2"))
     );
+}
+
+#[test]
+fn part3_range_errors_and_no_slope() {
+    let nl = WarningKind::NearLimit;
+    let _ = nl;
     // A nominal value outside the range is an error, as in the plain call.
     assert!(plate_scale_u(m(0.0, 0.0)).is_err());
     assert!(refraction_from_apparent_u(m(1.6, 0.0), m(1.0003, 0.0)).is_err());
@@ -448,7 +478,7 @@ fn part3_near_limit_and_edges() {
     // an uncertain one makes the output unavailable.
     let z = 0.5_f64;
     let n = 1.0 / z.sin();
-    if refraction_from_apparent(z, n).is_ok() && (n * z.sin()) == 1.0 {
+    if refraction_from_apparent(z, n).is_ok() && (n * z.sin()).to_bits() == 1.0_f64.to_bits() {
         assert_eq!(
             refraction_from_apparent_u(m(z, 0.0), m(n, 0.0))
                 .unwrap()
