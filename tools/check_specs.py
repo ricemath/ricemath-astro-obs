@@ -156,6 +156,14 @@ def check_fixture(
     return [f"{where}: {f} has no rows in {parts[0]}" for f in listed if f not in ks]
 
 
+def plain_of(name: str) -> str:
+    """Return the plain function of a `_u`, `_u_f32` or `_propagate` name, else the name."""
+    for suffix in ("_u_f32", "_u", "_propagate"):
+        if name.endswith(suffix):
+            return name[: -len(suffix)]
+    return name
+
+
 def main() -> int:
     """Check every spec; print the faults or one line of success."""
     errors: list[str] = []
@@ -166,7 +174,7 @@ def main() -> int:
     for spec in specs:
         errors += check_spec(spec, fns, owner, fixture_functions)
     errors += [
-        f"src/{mod}.rs: pub fn {n} is in no spec" for n, mod in fns.items() if n not in owner
+        f"src/{mod}.rs: pub fn {n} is in no spec" for n, mod in fns.items() if n not in owner and plain_of(n) not in owner
     ]
     errors += [
         f"tests/fixtures: function {n} is in no spec"
