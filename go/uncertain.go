@@ -193,7 +193,7 @@ func propagateCore(limits []limit, reasons []string, x float64, gradient, value,
 	}
 	g := append([]float64(nil), gradient...)
 	for i := range g {
-		if tolerant &&!finite64(g[i]) {
+		if tolerant && !finite64(g[i]) {
 			if stdDev[i] > 0 {
 				return Propagated[float64]{}, &UnavailableError{Reason: reasons[i]}
 			}
