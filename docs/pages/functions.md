@@ -4,33 +4,78 @@
 
 ## In plain words
 
-This library does the sums that an observer of the night sky needs. It answers questions like these: how much of a star's light does the air take away? How long must the camera expose to get a clean picture? How big is one pixel on the sky? Amateur astronomers, students, and people who write software for telescopes use it. For example, you plan to take a picture of a faint galaxy low in the sky. You give the library the angle of the galaxy and the numbers of your camera. It tells you how much light the air takes away and how long you must expose. You can then plan the night before you go outside. Each function takes plain numbers and gives back one number or an error.
+This library does the sums that a person who watches the night sky needs. It tells you how much light the air takes from a star. It tells you how long a camera must look at a faint object. It tells you how much sky one pixel covers. Each function takes plain numbers and gives back one number or an error.
+
+**What you can do with it:**
+- Find how much air a star's light crosses with [`airmass_plane_parallel`](#airmass_plane_parallel) or [`airmass_spherical`](#airmass_spherical).
+- Find how faint a star looks from the ground with [`observed_magnitude`](#observed_magnitude).
+- Measure how much light your site loses with [`langley_fit`](#langley_fit).
+- Find how much sky one pixel covers with [`plate_scale`](#plate_scale).
+- Find how long to expose for a clean picture with [`exposure_time`](#exposure_time).
+- Find how far a star seems to move because the air bends its light with [`refraction_from_true`](#refraction_from_true).
+
+**Who uses it:**
+- An amateur astronomer plans a night. The galaxy is low in the sky, so the air hides much of its light. The astronomer needs the airmass and the exposure time.
+- A student of astronomy reduces a night of measures. The student needs to remove the loss of light in the air and to compare stars on one scale.
+- A person who writes software for a telescope turns angles on the sky into positions on the sensor. The person needs the plate scale and the focal plane functions.
+- An optics engineer checks if a telescope can split a close pair of stars. The engineer needs the Dawes limit and the diffraction limit.
+
+**Main topics:**
+- [Airmass](https://en.wikipedia.org/wiki/Air_mass_(astronomy)): how much air light crosses on its way to you.
+- [Extinction](https://en.wikipedia.org/wiki/Extinction_(astronomy)): how much light the air takes away.
+- [Magnitude systems and flux density](https://en.wikipedia.org/wiki/Apparent_magnitude): how to write brightness as a number and convert it to power.
+- [Position in the sky](https://en.wikipedia.org/wiki/Horizontal_coordinate_system): how high an object is and how its view tilts.
+- [Telescope scale and optics](https://en.wikipedia.org/wiki/Plate_scale): how sky angles become lengths on the sensor.
+- [Refraction](https://en.wikipedia.org/wiki/Atmospheric_refraction): how the air bends light and moves the star.
+- [Signal and noise](https://en.wikipedia.org/wiki/Signal-to-noise_ratio): how long to expose for a clean picture.
+- [Seeing and the Dawes limit](https://en.wikipedia.org/wiki/Astronomical_seeing): how sharp a star can look and how close two stars can be.
+- [Ozone](https://en.wikipedia.org/wiki/Ozone): how the ozone layer takes light of some colours.
+
+**A short worked example:** A star has a magnitude of 10 above the air. It stands 60 degrees from the <abbr title="The point in the sky straight above you.">zenith</abbr>. That angle is pi/3 radians. The function `airmass_plane_parallel` gives an airmass of about 2, because 1 divided by the cosine of 60 degrees is 2. The extinction at your site is 0.2 magnitudes for each unit of airmass. The function `observed_magnitude` adds 0.2 times 2 to 10. The star looks like magnitude 10.4 from the ground. It is 0.4 magnitudes fainter, so a camera needs more exposure.
 
 ## Words to know
 
-- **Zenith:** The point in the sky straight above you.
-- **Zenith distance:** The angle between an object and the zenith.
-- **Airmass:** The amount of air that light crosses, compared with the amount straight overhead.
-- **Magnitude:** A number for the brightness of a star. A lower number means a brighter star.
-- **Extinction:** The loss of light in the air.
-- **Optical depth:** A number for how opaque the air is.
-- **Refraction:** The bend of light in the air.
-- **Flux density:** The power of light for each unit of area and each unit of colour.
-- **Jansky:** A unit of flux density. 1 jansky is 1e-23 erg per second per square centimetre per hertz.
-- **AB and ST magnitude:** Two systems that tie a magnitude to a flux density.
-- **Hour angle:** How far an object is west of the north-south line in the sky.
-- **Declination:** How far an object is north of the sky equator.
-- **Latitude:** How far the observer is north of the Earth equator.
-- **Parallactic angle:** The tilt of the up direction of the sky at an object.
-- **Plate scale:** The angle of sky for each unit of length on the sensor.
-- **Focal length:** The distance from the lens or mirror to the sensor.
-- **Signal-to-noise ratio:** The size of the signal divided by the size of the random noise.
-- **Read noise:** The random error that the camera adds when it reads a pixel.
-- **Dark rate:** The count that the camera makes with no light, from its own heat.
-- **Parsec:** A unit of distance. 1 parsec is about 3.26 light years.
-- **Radian:** A unit of angle. 1 radian is about 57.3 degrees.
+- **[Zenith](https://en.wikipedia.org/wiki/Zenith):** The point in the sky straight above you.
+- **Zenith distance:** The angle between an object and the [zenith](https://en.wikipedia.org/wiki/Zenith).
+- **[Airmass](https://en.wikipedia.org/wiki/Air_mass_(astronomy)):** The amount of air that light crosses, compared with the amount straight overhead.
+- **[Magnitude](https://en.wikipedia.org/wiki/Apparent_magnitude):** A number for the brightness of a star. A lower number means a brighter star.
+- **[Extinction](https://en.wikipedia.org/wiki/Extinction_(astronomy)):** The loss of light in the air.
+- **[Optical depth](https://en.wikipedia.org/wiki/Optical_depth):** A number for how opaque the air is.
+- **[Refraction](https://en.wikipedia.org/wiki/Atmospheric_refraction):** The bend of light in the air.
+- **[Flux density](https://en.wikipedia.org/wiki/Spectral_flux_density):** The power of light for each unit of area and each unit of colour.
+- **[Jansky](https://en.wikipedia.org/wiki/Jansky):** A unit of flux density. 1 jansky is 1e-23 erg per second per square centimetre per hertz.
+- **[AB and ST magnitude](https://en.wikipedia.org/wiki/AB_magnitude):** Two systems that tie a magnitude to a flux density.
+- **[Hour angle](https://en.wikipedia.org/wiki/Hour_angle):** How far an object is west of the north-south line in the sky.
+- **[Declination](https://en.wikipedia.org/wiki/Declination):** How far an object is north of the sky equator.
+- **[Latitude](https://en.wikipedia.org/wiki/Latitude):** How far the observer is north of the Earth equator.
+- **[Parallactic angle](https://en.wikipedia.org/wiki/Parallactic_angle):** The tilt of the up direction of the sky at an object.
+- **[Plate scale](https://en.wikipedia.org/wiki/Plate_scale):** The angle of sky for each unit of length on the sensor.
+- **[Focal length](https://en.wikipedia.org/wiki/Focal_length):** The distance from the lens or mirror to the sensor.
+- **[Signal-to-noise ratio](https://en.wikipedia.org/wiki/Signal-to-noise_ratio):** The size of the signal divided by the size of the random noise.
+- **[Read noise](https://en.wikipedia.org/wiki/Signal-to-noise_ratio_(imaging)):** The random error that the camera adds when it reads a pixel.
+- **[Dark rate](https://en.wikipedia.org/wiki/Dark_current_(physics)):** The count that the camera makes with no light, from its own heat.
+- **[Parsec](https://en.wikipedia.org/wiki/Parsec):** A unit of distance. 1 parsec is about 3.26 light years.
+- **[Radian](https://en.wikipedia.org/wiki/Radian):** A unit of angle. 1 radian is about 57.3 degrees.
+- **[Dawes limit](https://en.wikipedia.org/wiki/Dawes%27_limit):** The smallest angle between two stars that a telescope can just tell apart.
+- **[Seeing](https://en.wikipedia.org/wiki/Astronomical_seeing):** The blur that moving air adds to a star image.
+- **[Dobson unit](https://en.wikipedia.org/wiki/Dobson_unit):** A unit for the amount of ozone in a column of air.
 - **InvalidInput:** An error. An input is outside its allowed range.
 - **NoValue:** An error. The inputs are valid, but no finite result exists.
+
+## How the parts fit together
+
+- **Groups:** The page has groups for airmass, extinction, flux and magnitude systems, position in the sky, magnitudes and brightness, telescope scale and optics, refraction, signal and noise, and seeing with ozone.
+- **Usual order:** Find the angle of the object from the zenith first. Turn it into an airmass. Use the airmass with an extinction coefficient to correct a magnitude. Then plan the exposure with the signal and noise functions.
+- **Position feeds airmass:** [`zenith_distance`](#zenith_distance) gives a zenith angle in radians. [`airmass_plane_parallel`](#airmass_plane_parallel), [`airmass_spherical`](#airmass_spherical) and [`airmass_exponential`](#airmass_exponential) take that angle.
+- **Airmass feeds extinction:** The airmass goes into [`observed_magnitude`](#observed_magnitude), [`extra_atmospheric_magnitude`](#extra_atmospheric_magnitude) and [`transmission`](#transmission).
+- **Extinction forms:** [`extinction_from_optical_depth`](#extinction_from_optical_depth) and [`optical_depth_from_extinction`](#optical_depth_from_extinction) convert one into the other. [`langley_fit`](#langley_fit) measures the coefficient from many readings.
+- **Ozone:** [`ozone_column_from_dobson`](#ozone_column_from_dobson) gives a column for [`ozone_optical_depth`](#ozone_optical_depth). [`ozone_extinction_magnitude`](#ozone_extinction_magnitude) turns the optical depth into magnitudes.
+- **Alternatives for airmass:** Use the plane-parallel form away from the horizon. Use the spherical or exponential form near the horizon.
+- **Alternatives for refraction:** [`refraction_from_apparent`](#refraction_from_apparent) starts from the seen angle. [`refraction_from_true`](#refraction_from_true) starts from the true angle. [`refraction_tan_series`](#refraction_tan_series) is a short series form.
+- **Alternatives for seeing:** [`seeing_fwhm_fried`](#seeing_fwhm_fried) and [`seeing_fwhm_power`](#seeing_fwhm_power) give the star width in two ways.
+- **Flux and magnitude:** The AB and ST functions convert between magnitudes and flux density. [`flux_nu_from_lambda`](#flux_nu_from_lambda) and [`flux_lambda_from_nu`](#flux_lambda_from_nu) switch between the two flux forms.
+- **Optics:** [`plate_scale`](#plate_scale) feeds [`angular_size`](#angular_size) and [`size_from_angle`](#size_from_angle). Both take lengths and angles in radians.
+- **Signal and noise:** [`signal_to_noise`](#signal_to_noise) and [`exposure_time`](#exposure_time) answer the same question from two sides. [`count_rate`](#count_rate) and [`magnitude_per_pixel`](#magnitude_per_pixel) can supply the rates.
 
 ## Airmass
 
