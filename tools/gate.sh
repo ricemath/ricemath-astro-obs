@@ -28,7 +28,7 @@ require_target() {
 for tool in c++ cargo cc clang-tidy cppcheck g++ gcc go gofumpt goimports golangci-lint \
   mh_lint mh_metric mh_style mkoctfile nm node octave perl perlcritic perltidy \
   podchecker prove python3 ruff rustup staticcheck tsc wine x86_64-w64-mingw32-gcc \
-  R Rscript; do
+  R Rscript dotnet; do
   require_tool "$tool"
 done
 for target in thumbv7em-none-eabihf wasm32-unknown-unknown x86_64-pc-windows-gnu; do
@@ -941,8 +941,7 @@ EOF
   LD_PRELOAD="$PWD/target/xll/winepath.so" WINE_PATH_FROM="$wine_parent" WINE_PATH_TO="$wine_to" WINEPREFIX="$PWD/target/xll/wine" WINEDEBUG=-all WINEDLLOVERRIDES="mscoree,mshtml=" wine target/xll/harness.exe target/xll/ricemath_astroobs.xll target/xll/fixture_results.tsv tests/fixtures
 fi
 
-step "C#: required tool dotnet"
-require_tool dotnet
+step "C#: tool dotnet checked at the start"
 step "C#: restore with no package source, build with warnings as errors, format check"
 rm -rf target/csharp/no-packages
 mkdir -p target/csharp/no-packages target/csharp/example
