@@ -331,6 +331,12 @@ const pendingGoText = `
 	distance_modulus_propagate
 	distance_modulus_u
 	distance_modulus_u_f32
+	exposure_time_ccd_propagate
+	exposure_time_ccd_u
+	exposure_time_ccd_u_f32
+	exposure_time_propagate
+	exposure_time_u
+	exposure_time_u_f32
 	extinction_from_optical_depth_propagate
 	extinction_from_optical_depth_u
 	extinction_from_optical_depth_u_f32
@@ -361,6 +367,12 @@ const pendingGoText = `
 	hour_angle_at_zenith_distance_propagate
 	hour_angle_at_zenith_distance_u
 	hour_angle_at_zenith_distance_u_f32
+	limiting_source_rate_ccd_propagate
+	limiting_source_rate_ccd_u
+	limiting_source_rate_ccd_u_f32
+	limiting_source_rate_propagate
+	limiting_source_rate_u
+	limiting_source_rate_u_f32
 	magnitude_error_from_snr_propagate
 	magnitude_error_from_snr_u
 	magnitude_error_from_snr_u_f32
@@ -400,6 +412,21 @@ const pendingGoText = `
 	refraction_from_true_propagate
 	refraction_from_true_u
 	refraction_from_true_u_f32
+	refraction_shell_from_apparent_propagate
+	refraction_shell_from_apparent_u
+	refraction_shell_from_apparent_u_f32
+	refraction_shell_from_true_propagate
+	refraction_shell_from_true_u
+	refraction_shell_from_true_u_f32
+	refraction_tan_series_propagate
+	refraction_tan_series_u
+	refraction_tan_series_u_f32
+	signal_to_noise_ccd_propagate
+	signal_to_noise_ccd_u
+	signal_to_noise_ccd_u_f32
+	signal_to_noise_propagate
+	signal_to_noise_u
+	signal_to_noise_u_f32
 	size_from_angle_propagate
 	size_from_angle_u
 	size_from_angle_u_f32
