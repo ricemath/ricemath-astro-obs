@@ -1226,6 +1226,8 @@ R : constant Inst.Result := Inst.Limiting_Source_Rate_Ccd (Snr => 50.0, Exposure
 
 ## Numbers with an uncertainty
 
+See the guide [Numbers with an uncertainty](https://github.com/ricemath/ricemath-astro-obs/blob/main/docs/guide/numbers-with-an-uncertainty.md): when to use it, warnings, and unavailable outputs.
+
 Plain calls come first and do not change: `Dawes_Limit (100.0)` returns the same `Result` as before.
 
 The same names also take `Measured` inputs (a `Value` and a `Std_Dev`) from the package `Unc` of the instance, in the plain argument order. The deviation has the unit of its input. The result is a `Propagated` record with `Value`, `Std_Dev`, the `Gradient` and a note. Inputs are uncorrelated unless you pass a `Correlation` matrix.

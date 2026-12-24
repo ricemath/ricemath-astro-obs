@@ -1719,6 +1719,8 @@ Not in this language: dawes_limit, seeing_fwhm_fried, seeing_fwhm_power
 
 ## Uncertainty
 
+See the guide [Numbers with an uncertainty](https://github.com/ricemath/ricemath-astro-obs/blob/main/docs/guide/numbers-with-an-uncertainty.md): when to use it, warnings, and unavailable outputs.
+
 Existing formulas do not change. A formula that you wrote before keeps its name, its arguments and its result. This section is only for readers who want a standard deviation with the result.
 
 A cell holds one number, so the same name cannot also return a standard deviation. For each function below there is a second function with `_U` at the end of the name. Its arguments are the inputs in the same order as the plain function, then one standard deviation for each input in the same order. A standard deviation has the unit of its input. An empty standard deviation cell counts as 0, which means that the input is exact.

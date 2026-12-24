@@ -2286,6 +2286,8 @@ Output:
 
 ## Same names with measured values
 
+See the guide [Numbers with an uncertainty](https://github.com/ricemath/ricemath-astro-obs/blob/main/docs/guide/numbers-with-an-uncertainty.md): when to use it, warnings, and unavailable outputs.
+
 Each function that takes real numbers also takes a measured value in place of a number. Use the same name and the same order of arguments. A measured value is an object with a number `nominal` and a number `std_dev` (the standard deviation), and with `-`, `+` and `*` that work with plain numbers. This program uses a small class for one measured value. In your own program you can use the type of your uncertainty package.
 
 ```python

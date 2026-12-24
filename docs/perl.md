@@ -2280,6 +2280,8 @@ printf "%.8g\n", ozone_optical_depth_from_table( [ 300, 400, 500 ], [ 4e-19, 2e-
 
 ## Calls with measured numbers
 
+See the guide [Numbers with an uncertainty](https://github.com/ricemath/ricemath-astro-obs/blob/main/docs/guide/numbers-with-an-uncertainty.md): when to use it, warnings, and unavailable outputs.
+
 Each function in the table above also takes a measured number in place of a plain number. A measured number is a hash reference `{ value => ..., std_dev => ... }`. The `std_dev` is the standard deviation of the measurement, in the unit of the value. A temperature `std_dev` is a difference. You can mix measured and plain arguments, in the original order. A plain argument counts as exact (a `std_dev` of 0). A call with measured arguments returns a hash reference with `value`, `std_dev`, `gradient`, `warnings` and `unavailable`.
 
 Plain calls do not change. A call with only plain numbers has the same arguments, result, errors and bits as before.

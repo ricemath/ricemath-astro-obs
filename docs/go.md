@@ -192,6 +192,8 @@ error: invalid input zenith: must be finite, at least 0 and less than pi/2
 
 ## Uncertainty
 
+See the guide [Numbers with an uncertainty](https://github.com/ricemath/ricemath-astro-obs/blob/main/docs/guide/numbers-with-an-uncertainty.md): when to use it, warnings, and unavailable outputs.
+
 Each function in the scope of [docs/uncertainty-scope.md](uncertainty-scope.md) has a second call with a standard deviation. The plain call is the same as before: its signature, its result and its error messages do not change, and it needs no extra argument. The `U` form takes `Measured` values from `NewMeasured(value, stdDev)` and returns `Uncertain` with `Value` and `StdDev`. The `Propagate` form takes slices and an optional correlation matrix, and also returns the gradient. The value of the `U` form has the bits of the plain call.
 
 The two calls side by side, with the plain call first:

@@ -96,3 +96,16 @@ fn page_has_plain_before_uncertain_and_the_second_section() {
     assert_eq!(heads.get(1), Some(&"## Without uncertainty nothing changes"));
     assert!(PAGE.contains("<!-- user-page -->"));
 }
+
+#[test]
+fn readme_shows_the_plain_call_before_a_later_uncertainty_section() {
+    // Given README.md, when a reader looks for the plain call, then it comes first.
+    let readme = include_str!("../README.md");
+    let plain_at = readme.find("## Quick start").unwrap_or(usize::MAX);
+    let later = readme.find("## Numbers with an uncertainty").unwrap_or(0);
+    assert!(plain_at < later);
+    assert!(readme[..later].matches("ncertain").count() == 0);
+    let section = readme[later..].split("\n## ").next().unwrap_or_default();
+    assert!(section.contains("nothing changes"));
+    assert!((5..=12).contains(&section.lines().filter(|l| !l.is_empty()).count()));
+}
