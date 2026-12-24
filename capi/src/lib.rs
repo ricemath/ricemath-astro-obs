@@ -444,9 +444,9 @@ array! { "Combined magnitude in magnitudes.", rm_astroobs_magnitude_total, rm_as
 
 /// Selectors of the dust and spectrum exports: an integer picks a curve, an air set or a convention.
 mod sel {
+    use ricemath_astro_obs::Error;
     use ricemath_astro_obs::dust::{self, DustCurve};
     use ricemath_astro_obs::spectrum::{self, AirIndexSet, VelocityConvention};
-    use ricemath_astro_obs::Error;
 
     fn bad(name: &'static str) -> Error {
         Error::InvalidInput {
@@ -511,7 +511,11 @@ mod sel {
     pub(crate) fn z_velocity(c: &VelocityConvention, v: f64) -> Result<f64, Error> {
         spectrum::redshift_from_velocity(*c, v)
     }
-    pub(crate) fn velocity_wavelength(c: &VelocityConvention, w: f64, r: f64) -> Result<f64, Error> {
+    pub(crate) fn velocity_wavelength(
+        c: &VelocityConvention,
+        w: f64,
+        r: f64,
+    ) -> Result<f64, Error> {
         spectrum::velocity_from_wavelength(*c, w, r)
     }
 }
