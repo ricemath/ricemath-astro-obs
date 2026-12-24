@@ -123,10 +123,10 @@ end
 %!     assert(err.identifier, 'ricemath:astroobs:type');
 %! end
 %!test
-%! % Given a seam with a zero step, then MATLAB warns near_limit and gives a full gradient.
+%! % Given an input near its limit, then MATLAB warns near_limit and gives a full gradient.
 %! lastwarn('');
 %! warning('on', 'ricemath:astroobs:near_limit');
-%! result = ricemath.astroobs.refraction_from_true(1, struct('value', 2, 'std_dev', 1e-3));
+%! result = ricemath.astroobs.refraction_from_true(1, struct('value', 1.0001, 'std_dev', 1e-3));
 %! [~, id] = lastwarn();
 %! assert(id, 'ricemath:astroobs:near_limit');
 %! assert(numel(result.gradient), 2);
