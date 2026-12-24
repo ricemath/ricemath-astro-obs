@@ -23,6 +23,15 @@ end
 %!        end
 %!    end
 %!endfunction
+%!function fail(code, text)
+%!    try
+%!        eval(code);
+%!    catch err
+%!        assert(~isempty(strfind(err.message, text)), err.message);
+%!        return
+%!    end
+%!    error('no error: %s', code);
+%!endfunction
 %!test
 %! % Given plain numbers and invalid plain inputs, when called, then types, bits and errors stay.
 %! plain = ricemath.astroobs.observed_magnitude(10, 0.2, 1.5);
@@ -36,7 +45,7 @@ end
 %!     assert(err.identifier, 'ricemath:astroobs:invalid_input');
 %! end
 %!test
-%! % Given the reference file and mixed measured arguments, then value bits, std_dev and gradient agree.
+%! % Given the reference file and mixed measured arguments, then bits, std_dev and gradient agree.
 %! rows = reference_rows();
 %! assert(numel(rows) > 50);
 %! warning('off', 'ricemath:astroobs:near_limit');
@@ -86,7 +95,8 @@ end
 %! assert(detail.field, 'radius_ratio');
 %! assert(detail.reason, 'must be finite and greater than 0');
 %! fail("ricemath.astroobs.observed_magnitude(struct('value', 1), 0.2, 1)", 'scalar struct');
-%! fail("ricemath.astroobs.observed_magnitude(struct('value', 1, 'std_dev', [1 2]), 0.2, 1)", 'std_dev');
+%! bad_dev = "struct('value', 1, 'std_dev', [1 2])";
+%! fail(['ricemath.astroobs.observed_magnitude(' bad_dev ', 0.2, 1)'], 'std_dev');
 %!test
 %! % Given an interval that leaves the input range, then the result is full and a warning is given.
 %! lastwarn('');
@@ -99,7 +109,8 @@ end
 %! assert(isempty(fieldnames(result.unavailable)));
 %!test
 %! % Given a single input, then value, std_dev and gradient are single.
-%! result = ricemath.astroobs.observed_magnitude(single(10), 0.2, struct('value', 1.5, 'std_dev', 0.1));
+%! third = struct('value', 1.5, 'std_dev', 0.1);
+%! result = ricemath.astroobs.observed_magnitude(single(10), 0.2, third);
 %! assert(class(result.value), 'single');
 %! assert(class(result.std_dev), 'single');
 %! assert(class(result.gradient), 'single');
