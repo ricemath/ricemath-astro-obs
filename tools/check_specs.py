@@ -162,9 +162,7 @@ def plain_of(name: str) -> str:
         if name.endswith(suffix):
             name = name[: -len(suffix)]
             break
-    if name.endswith("_with"):
-        name = name[: -len("_with")]
-    return name
+    return name.removesuffix("_with")
 
 
 def main() -> int:
