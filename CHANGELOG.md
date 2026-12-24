@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- Exact numbers (Rust): `tools/check_exact_numbers.py` (in the gate) refuses a rounded decimal literal in the files of `tools/exact_scope.txt`; the config text takes a fraction `p/q`; new `settings::fraction` and `Settings::set_fraction`; `Settings::yaml()` writes an exact value as a fraction. Two results can change in the last bit (`spectrum`: the angstrom to micrometre scale and the frequency of `log10_nu_l_nu`).
+
 - New modules `settings` and `config` (Rust): the record `Settings` with cited defaults, `.yml` and `.env` config text (`apply_yaml`, `apply_env_text`, `apply_env_var`, `from_yaml`, `yaml`, `fingerprint`) and the `_with` functions that use it. With `Settings::DEFAULT` each gives the bits of the plain function. See `docs/pages/settings.md` and `docs/expansion/settings-and-config-text-rs.md`.
 
 - New module `spectrum` (Rust): air and vacuum wavelengths for four named sets, the radio, optical and relativistic velocity conventions, line widths, a power-law K-correction and `log10_nu_l_nu`. See `docs/expansion/spectrum-conventions-rs.md`.

@@ -87,6 +87,23 @@ Rules for `.env` text: one `NAME=value` on a line; empty lines and lines that st
 
 `Settings::yaml()` writes the section `astroobs` with every numeric field (and its `_sd` line when it is not 0) and every set field as a nested block with `set:` (the key of the set) and all coefficients, in the order of the table of keys. Each line ends with a comment that holds the citation key. `Settings::from_yaml` of the written text gives a `Settings` that is equal to the first one. `Settings::fingerprint()` is FNV-1a (64 bit) of the bytes of that text: it identifies a set of settings in a paper or a log. It is not a security hash.
 
+## Fractions
+
+A number can be a fraction `p/q` of two integers, in the `.yml` form and in the `.env` form, for a value and for a `_sd` line. Write an exact number (1/3, 743/336) as a fraction, not as rounded decimal text: the value is the `f64` nearest to the fraction. The form is an optional sign, digits, `/`, digits, with no space, no decimal point and no exponent. `q` is 1 or more, and `p` and `q` are at most 2^53 in size. Quotes work as for each other number. Another text with a `/` in a numeric key is `BadNumber`, and the settings do not change.
+
+```yaml
+astroobs:
+  stellar_to_nebular: 1/3
+  stellar_to_nebular_sd: 1/8
+```
+
+```sh
+RICEMATH_ASTROOBS_STELLAR_TO_NEBULAR=1/3
+RICEMATH_ASTROOBS_STELLAR_TO_NEBULAR_SD=1/8
+```
+
+`Settings::set_fraction(key, num, den)` sets a key from two integers, and `settings::fraction(num, den)` gives the value. `Settings::yaml()` writes a value as `p/q` when it has no standard deviation (or 0), is not an integer, its shortest decimal text has more than 15 digits, and a fraction with `q` of at most 100000 gives the same `f64`; the text gives the same settings back, bit for bit.
+
 ## Errors
 
 `ConfigError { kind, line, start, end }`: the line number (first line 1; 0 for a call of `set`) and the byte range in the text of the key or value that is wrong. Display: `line {line}: {text of the kind}`.

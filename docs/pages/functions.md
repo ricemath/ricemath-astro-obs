@@ -2213,3 +2213,7 @@ The module `settings` holds the record `Settings`; see [the settings page](setti
 ### rayleigh_optical_depth_with
 
 **In plain words:** Gives the Rayleigh optical depth at a wavelength and pressure with the wavelength exponent of the settings (4 by default). Example: `rayleigh_optical_depth_with(&Settings::DEFAULT, 0.1, 0.5, 1.0, 900.0, 900.0)` gives 1.6.
+
+## Exact numbers
+
+An exact number of a formula (a fraction such as 1/3 or 743/336, a number that a standard defines, pi or ln 10) is never written as rounded decimal text in the source of the newer functions: a fraction is two integers and one division, so the result is rounded one time only. A number that a paper measured or fitted is written as the paper prints it and carries its citation. In the config text a number can be a fraction `p/q`; see the page on settings.
