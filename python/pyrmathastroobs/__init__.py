@@ -51,12 +51,17 @@ else:
     BACKEND = "ctypes"
     __version__ = version()
 
+from ._uncertain import NearLimitWarning, wrap_all
+
+FUNCTIONS = wrap_all(FUNCTIONS)
+
 __all__ = [
     "AstroObsError",
     "InvalidInputError",
     "Kind",
     "LibraryNotFoundError",
     "LineFit",
+    "NearLimitWarning",
     "NoValueError",
     "NullPointerError",
     "PanicError",
