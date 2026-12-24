@@ -991,6 +991,14 @@ dotnet build target/csharp/example/Example.csproj --artifacts-path target/csharp
 RICEMATH_ASTRO_OBS_LIB="$PWD/target/release/libricemath_astro_obs_capi.so" \
   dotnet target/csharp/example-out/bin/Example/debug/Example.dll > target/csharp/example.actual
 diff -u target/csharp/example.expected target/csharp/example.actual
+step "C#: measured example and its output; generated overloads are current"
+python3 -I tools/gen_csharp_propagate.py --check
+awk '/^```csharp uncertain$/ { block = 1; next } block && /^```$/ { exit } block { print }' csharp/README.md > target/csharp/example/Program.cs
+awk '/^```text uncertain$/ { block = 1; next } block && /^```$/ { exit } block { print }' csharp/README.md > target/csharp/example.expected
+dotnet build target/csharp/example/Example.csproj --artifacts-path target/csharp/example-out -p:RestoreSources="$PWD/target/csharp/no-packages" -warnaserror
+RICEMATH_ASTRO_OBS_LIB="$PWD/target/release/libricemath_astro_obs_capi.so" \
+  dotnet target/csharp/example-out/bin/Example/debug/Example.dll > target/csharp/example.actual
+diff -u target/csharp/example.expected target/csharp/example.actual
 step "C#: nuget.yml publishes only on a v tag, pins each action, names no workflow of another repository"
 python3 -I - <<'PY'
 import re

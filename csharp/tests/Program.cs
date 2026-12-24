@@ -30,6 +30,11 @@ internal static class Program
                 NativeReplay(args[0]);
             }
 
+            Uncertain.PlainCallsStayUnambiguous();
+            Uncertain.ReplayReference();
+            Uncertain.VarianceAndCorrelation();
+            Uncertain.NearLimitWarning();
+            Uncertain.Errors();
             Errors();
             Threads();
             Loader();

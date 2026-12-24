@@ -145,6 +145,56 @@ The current header declares no callbacks, so no method takes a delegate.
 
 Calls from different threads are safe. The library keeps no state.
 
+## Numbers with an uncertainty
+
+A plain call does not change: same name, same arguments, same result. To add an uncertainty, give one
+`Measured` (a value and its standard deviation, in the unit of the value) for each input, in the order of
+the plain method. The overload has the same name and returns a `MeasuredResult`. `Measured.Exact(x)` is an
+input with a standard deviation of 0. The value of the result has the same bits as the plain result.
+
+| Plain | Uncertain |
+| --- | --- |
+| `AstroObsLib.AirmassSpherical(1.2, 758.0)` | `AstroObsLib.AirmassSpherical(new Measured(1.2, 0.01), Measured.Exact(758.0))` |
+| Gives `2.7478` | Gives `2.7478 +/- 0.0700` |
+
+```csharp uncertain
+using RiceMath.AstroObs;
+
+double plain = AstroObsLib.AirmassSpherical(1.2, 758.0);
+Console.WriteLine($"plain = {plain:F4}");
+MeasuredResult result = AstroObsLib.AirmassSpherical(new Measured(1.2, 0.01), Measured.Exact(758.0));
+Console.WriteLine($"uncertain = {result.Value:F4} +/- {result.StdDev:F4}");
+Console.WriteLine($"gradient = {result.Gradient[0]:F4}, {result.Gradient[1]:F6}");
+Console.WriteLine($"warnings = {result.Warnings.Count}");
+MeasuredResult edge = AstroObsLib.AirmassPlaneParallel(new Measured(0.0, 0.01));
+Console.WriteLine(edge.Warnings[0]);
+```
+
+The output is:
+
+```text uncertain
+plain = 2.7478
+uncertain = 2.7478 +/- 0.0700
+gradient = 6.9977, 0.000016
+warnings = 0
+near_limit (zenith)
+```
+
+- `Value`, `StdDev`, `Gradient` (the partial derivatives in the order of the inputs) and `Warnings` are
+  properties of the result. `ToString` shows the value, the standard deviation and the warnings.
+- A `near_limit` warning means that the nominal value plus or minus 2 standard deviations leaves the range
+  of an input. You get the full result and a warning that names the input. A nominal value outside the range
+  throws, as in the plain call.
+- A `Measured` with a standard deviation that is negative, infinite or NaN throws `AstroObsException` of kind
+  `InvalidInput` with the field `std_dev`.
+- An output that is unavailable throws `AstroObsException` of kind `Unavailable` with the reason when you read
+  `Value` or `StdDev`; `IsAvailable` tests it. Every method here has one output, so the call throws at once.
+- For linked inputs, call the method with the ending `Propagate`, for example
+  `AirmassSphericalPropagate(values, stdDevs, correlation)`. The arguments are spans: values and standard
+  deviations in the plain order and a row-major correlation matrix (empty for independent inputs). A wrong
+  length throws kind `InvalidLength`.
+- The `float` methods have no measured form.
+
 ## Words to know
 
 - **Zenith:** The point in the sky straight above you.
