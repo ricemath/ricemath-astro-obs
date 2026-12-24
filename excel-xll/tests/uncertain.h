@@ -73,7 +73,7 @@ static double u_sd(int i, double x) {
 }
 /* Check one table row; returns 1 when the row was checked. */
 static unsigned u_row(HMODULE module, char **fields, int index) {
-    int n = u_arity[index]; double v[8] = {0}; double g[8] = {0}; double sd[8] = {0}; double zero[8] = {0};
+    int n = u_arity[index]; double v[8] = {0}; double g[8] = {0}; double sd[8] = {0}; const double zero[8] = {0};
     double variance = 0;
     for (int i = 0; i < n; ++i) {
         v[i] = strtod(fields[2 + i], NULL); g[i] = strtod(fields[10 + i], NULL);

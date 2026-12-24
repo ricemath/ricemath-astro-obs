@@ -131,7 +131,6 @@ static XLOPER12 *finish_u(int32_t status, const rm_measured_out *out, const rm_a
     static _Thread_local XLOPER12 cells[3];
     static _Thread_local XCHAR note[256];
     int32_t kind = out->note & 255;
-    int32_t position = out->note / 256;
     int refused = status != 0;
     int unavailable = !refused && kind == RM_ASTRO_OBS_NOTE_UNAVAILABLE;
     cells[2].xltype = xltypeStr; cells[2].val.str = note;
@@ -148,6 +147,7 @@ static XLOPER12 *finish_u(int32_t status, const rm_measured_out *out, const rm_a
         cells[0].xltype = xltypeNum; cells[0].val.num = out->value;
         cells[1].xltype = xltypeNum; cells[1].val.num = out->std_dev;
         if (kind == RM_ASTRO_OBS_NOTE_NEAR_LIMIT) {
+            int32_t position = out->note / 256;
             (void)snprintf(text, sizeof text,
                            "near_limit: the 2 standard deviation interval of input %d leaves its range",
                            (int)position);
