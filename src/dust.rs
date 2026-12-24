@@ -218,6 +218,10 @@ fn calzetti_ratio(c: &CalzettiCurve, wl: f64, r_v: f64) -> Result<f64, Error> {
 ///
 /// Pass a curve, the wavelength in micron and `R_V`. Build a curve with `CCM89.into()`.
 ///
+/// # How it fits
+///
+/// The dust chain is [`dust_extinction_ratio`], [`dust_extinction_coefficient`], [`dust_extinction_magnitude`] and [`flux_corrected_for_extinction`]; [`colour_excess_from_line_ratio`] finds the colour excess for them.
+///
 /// # See also
 ///
 /// [`dust_extinction_coefficient`]: `R_V` times this ratio.
@@ -254,6 +258,10 @@ pub fn dust_extinction_ratio(
 ///
 /// The arguments of [`dust_extinction_ratio`]; the result is in magnitude per magnitude of E(B-V).
 ///
+/// # How it fits
+///
+/// The dust chain is [`dust_extinction_ratio`], [`dust_extinction_coefficient`], [`dust_extinction_magnitude`] and [`flux_corrected_for_extinction`]; [`colour_excess_from_line_ratio`] finds the colour excess for them.
+///
 /// # See also
 ///
 /// [`dust_extinction_ratio`]: the ratio to A(V); [`dust_extinction_magnitude`]: times E(B-V).
@@ -282,6 +290,10 @@ pub fn dust_extinction_coefficient(
 /// # Usage
 ///
 /// The arguments of [`dust_extinction_coefficient`] and the colour excess E(B-V) in magnitudes.
+///
+/// # How it fits
+///
+/// The dust chain is [`dust_extinction_ratio`], [`dust_extinction_coefficient`], [`dust_extinction_magnitude`] and [`flux_corrected_for_extinction`]; [`colour_excess_from_line_ratio`] finds the colour excess for them.
 ///
 /// # See also
 ///
@@ -315,6 +327,10 @@ pub fn dust_extinction_magnitude(
 ///
 /// A flux in any unit and the extinction in magnitudes; the result has the unit of the flux.
 ///
+/// # How it fits
+///
+/// The dust chain is [`dust_extinction_ratio`], [`dust_extinction_coefficient`], [`dust_extinction_magnitude`] and [`flux_corrected_for_extinction`]; [`colour_excess_from_line_ratio`] finds the colour excess for them.
+///
 /// # See also
 ///
 /// [`dust_extinction_magnitude`]: gives the extinction.
@@ -345,6 +361,10 @@ pub fn flux_corrected_for_extinction(flux: f64, extinction_magnitude: f64) -> Re
 /// # Usage
 ///
 /// The observed and intrinsic ratio of two lines and the k values of the lines, from [`dust_extinction_coefficient`].
+///
+/// # How it fits
+///
+/// The dust chain is [`dust_extinction_ratio`], [`dust_extinction_coefficient`], [`dust_extinction_magnitude`] and [`flux_corrected_for_extinction`]; [`colour_excess_from_line_ratio`] finds the colour excess for them.
 ///
 /// # See also
 ///
@@ -383,6 +403,10 @@ pub fn colour_excess_from_line_ratio(
 /// # Usage
 ///
 /// The nebular E(B-V) in magnitudes and the factor, for example [`STELLAR_TO_NEBULAR_CALZETTI00`].
+///
+/// # How it fits
+///
+/// The dust chain is [`dust_extinction_ratio`], [`dust_extinction_coefficient`], [`dust_extinction_magnitude`] and [`flux_corrected_for_extinction`]; [`colour_excess_from_line_ratio`] finds the colour excess for them.
 ///
 /// # See also
 ///
