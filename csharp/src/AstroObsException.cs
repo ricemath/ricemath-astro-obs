@@ -24,6 +24,12 @@ public enum AstroObsErrorKind
 
     /// <summary>An error that this version does not know.</summary>
     UnknownError = 5,
+
+    /// <summary>An output of a call with measured inputs is unavailable: the step across a jump is too large.</summary>
+    Unavailable = 6,
+
+    /// <summary>An array of a call with measured inputs has the wrong length.</summary>
+    InvalidLength = 7,
 }
 
 /// <summary>Thrown when the C library rejects a call. It carries the fields of the C error detail.</summary>
@@ -43,6 +49,15 @@ public sealed class AstroObsException : Exception
         FoundValue = detail.FoundValue;
         Field = Text(detail.Field);
         Reason = Text(detail.Reason);
+    }
+
+    internal AstroObsException(AstroObsErrorKind kind, string field, string reason)
+        : base(kind + ": " + field + ": " + reason)
+    {
+        Kind = kind;
+        Argument = -1;
+        Field = field;
+        Reason = reason;
     }
 
     /// <summary>Gets the error kind.</summary>
