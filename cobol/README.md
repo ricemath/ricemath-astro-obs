@@ -8,3 +8,29 @@ the wavelength list, then the cross-section list (same length), then the scalars
 
 Test: `cobol/build.sh` builds `target/cobol/ozone64` and `ozone32`. Run each with `tests/data/ozone.tsv`
 or `ozone_f32.tsv`. One row (lists of different length) cannot go through the flat table and is skipped.
+
+## Measured calls
+
+The program `RMUNC64` (`cobol/src/RMUNC64.cob`, generated) is the `-U` entry of every in-scope function: it
+calls the `_propagate` export of the C library and passes the arrays by reference. The layout is in the
+copybook `cobol/copy/RMASTROU.cpy`. The plain calls do not change: `RMCALL64`, `RMCALL32` and their results are
+the same as before.
+
+Set `RMU-NAME` to the function name. Put each input as a pair in the plain argument order: `RMU-V(i)` is the
+value and `RMU-U(i)` is its standard deviation (0 for an exact input). Set `RMU-HAS-CORR` to 0 for independent
+inputs, or to 1 and fill `RMU-R` (row-major, n by n). Then:
+
+    CALL STATIC "RMUNC64" USING RMU-NAME RMU-PAIRS RMU-CORR RMU-HAS-CORR
+       RMU-VALUE RMU-STD-DEV RMU-NOTE RMU-GRAD RMU-NOTE-TEXT
+       RM-ASTROOBS-ERROR-DETAIL RMU-RC
+
+`RMU-RC` is 0 or the status code of the C library (kind `MOD(RMU-RC, 256)`, then 256 times the 1-based
+position of the argument in the `_propagate` call; a bad deviation gives position 2, field `std_dev`).
+Unknown names give -1. A failed call leaves the outputs unchanged. `RMU-GRAD(i)` is the gradient.
+
+`RMU-NOTE` is 0 or a kind (`RMU-NOTE-NEAR-LIMIT`, `RMU-NOTE-UNAVAILABLE`) plus 256 times the position of
+the input. `RMU-NOTE-TEXT` has the text, for example `near_limit: focal_length`. A status of 0 can come with
+a note: read it after every call. The example `cobol/tests/note_example.cob` does this.
+
+Test: `cobol/build.sh` builds `target/cobol/uncertain64` (run with `tests/data/uncertain_reference.tsv`) and
+`note_example`. The Rust test `tests/cobol_uncertain.rs` runs both.
