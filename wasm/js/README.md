@@ -1883,6 +1883,54 @@ This value is the error divided by the machine epsilon and a scale for how much 
 The other 15 functions are not in that comparison.
 The WebAssembly module gives the same bits as the native Rust library in both precisions.
 
+## Measured numbers
+
+This section is for a number that you measured and that has an uncertainty (a standard deviation).
+You do not need it for the calls above. A plain call with plain numbers does not change: same name, same
+arguments, same result, same errors.
+
+Pass `{ value, stdDev }` in place of a number. You can mix records and plain numbers in one call, in the
+usual argument order. A plain number counts as exact (`stdDev` 0). The call returns `value`, `stdDev`
+and `gradient` (the derivative of the result with respect to each argument).
+
+Side by side:
+
+```js
+import { load } from "@ricemath/astro-obs";
+
+const astro = await load();
+// Plain call: a number.
+console.log(astro.f64.absoluteMagnitude(12.5, 100)); // prints: 7.5
+// Measured call: a record for the magnitude, a plain number for the distance.
+const r = astro.f64.absoluteMagnitude({ value: 12.5, stdDev: 0.05 }, 100);
+console.log(r.value, r.stdDev, r.gradient); // prints: 7.5 0.05 [ 1, -0.02171472409516259 ]
+```
+
+`r.value` is the same number as the plain call, bit for bit. The inputs are independent: the call
+does not know that two measurements share an error. If your inputs are correlated, use the gradient
+`g` and your own covariance matrix: the variance is the sum over i and j of `g[i] * g[j] * cov[i][j]`.
+
+```js
+const a = { value: 10, stdDev: 0.1 };
+const b = { value: 11, stdDev: 0.2 };
+const r = astro.f64.magnitudeSum(a, b);
+console.log(r.stdDev); // independent inputs: about 0.0914
+const [g1, g2] = r.gradient;
+const rho = 0.5; // correlation of the two inputs
+const variance = (g1 * a.stdDev) ** 2 + (g2 * b.stdDev) ** 2 + 2 * rho * g1 * a.stdDev * g2 * b.stdDev;
+console.log(Math.sqrt(variance)); // correlated inputs: about 0.1115
+```
+
+Rules:
+
+- A negative, infinite or NaN `stdDev` throws `AstroObsError` with the reason `std_dev is negative, infinite or NaN`.
+- An object from a RiceMath Uncertain type throws `TypeError`: a record would lose its correlations.
+- A nominal value that the plain call rejects throws the same error as the plain call.
+- If the interval of two standard deviations leaves the range of an input, the result has a `near_limit` entry in `warnings`, and `console.warn` names the input.
+- If the standard deviation cannot be calculated near a jump, `stdDev` and `gradient` are `null` and `unavailable` has the reason. `value` stays normal.
+- Functions that take arrays (`langleyFit`, `magnitudeTotal`, the ozone table functions) have no measured form.
+- `f32` rounds each value to f32; the gradient is calculated in f64.
+
 ## Release notes
 
 Newest first. The full list is in [CHANGELOG.md](https://github.com/ricemath/ricemath-astro-obs/blob/main/CHANGELOG.md).

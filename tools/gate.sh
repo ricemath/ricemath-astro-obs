@@ -605,6 +605,7 @@ node wasm/tests/check-types.mjs target/wasm/ricemath_astro_obs_wasm.wasm
 cargo run --offline --locked $J --quiet -p ricemath-astro-obs-wasm --example fixture_results -- --ozone > target/wasm/fixture_results.tsv
 node wasm/tests/replay.mjs target/wasm/ricemath_astro_obs_wasm.wasm target/wasm/fixture_results.tsv
 node --test wasm/tests/readme.mjs
+node wasm/tests/measured.mjs target/wasm/ricemath_astro_obs_wasm.wasm tests/data/uncertain_reference.tsv
 
 step "WebAssembly: example of docs/wasm.md, output as in the document"
 awk '

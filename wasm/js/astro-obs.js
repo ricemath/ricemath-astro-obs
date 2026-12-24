@@ -202,6 +202,89 @@ export async function load(source) {
     return out[0];
   };
 
+  /**
+   * True for an object that a RiceMath Uncertain type makes: it carries correlations that a
+   * { value, stdDev } record cannot hold.
+   * @param {any} x
+   */
+  const isRiceMathUncertain = (x) =>
+    x !== null &&
+    typeof x === "object" &&
+    (x[Symbol.for("ricemath.uncertain")] === true || x.constructor?.name === "Uncertain");
+
+  /** @param {any} x */
+  const isRecord = (x) => x !== null && typeof x === "object" && "value" in x && "stdDev" in x;
+
+  /**
+   * Measured call: values, then standard deviations, through the module. Inputs are independent.
+   * @param {string} callName @param {string} name @param {string} argNames
+   * @param {readonly any[]} args @param {boolean} single The f32 lane: the value is the f32 result.
+   */
+  const measured = (callName, name, argNames, args, single) => {
+    const inputs = argNames.split(" ");
+    const values = [];
+    const deviations = [];
+    for (const [i, arg] of args.entries()) {
+      if (isRiceMathUncertain(arg)) {
+        throw new TypeError(
+          `argument ${i + 1} (${inputs[i] ?? i}) is a RiceMath Uncertain object: its correlations are lost in a { value, stdDev } record; pass { value, stdDev } records for independent inputs, or use the gradient`,
+        );
+      }
+      const record = isRecord(arg);
+      const sd = record ? arg.stdDev : 0;
+      if (typeof sd !== "number" || !(Number.isFinite(sd) && sd >= 0)) {
+        throw new AstroObsError(
+          STATUS.INVALID_INPUT,
+          "INVALID_INPUT",
+          inputs[i] ?? "",
+          "std_dev is negative, infinite or NaN",
+        );
+      }
+      const v = Number(record ? arg.value : arg);
+      values.push(single ? Math.fround(v) : v);
+      deviations.push(sd);
+    }
+    const plain = single ? run(callName, name, values) : undefined;
+    const all = [...values, ...deviations];
+    const address = ex.rm_astroobs_wasm_args(all.length);
+    if (address === 0 && all.length > 0) {
+      throw new AstroObsError(STATUS.BAD_CALL, "BAD_CALL", "", "too many arguments");
+    }
+    new Float64Array(memory.buffer, address, all.length).set(all);
+    const status = ex.rm_astroobs_wasm_call_u(numbers[name]);
+    if (status !== 0) throw fault(status);
+    const out = Array.from(
+      new Float64Array(memory.buffer, ex.rm_astroobs_wasm_result_ptr(), ex.rm_astroobs_wasm_result_len()),
+    );
+    const [kind, value, sd, warning] = out;
+    const gradient = out.slice(4);
+    const nominal = single ? /** @type {number} */ (plain) : /** @type {number} */ (value);
+    if (kind === 1) {
+      const base = ex.rm_astroobs_wasm_error_ptr();
+      const reason = text(base + DETAIL.reason, DETAIL.reasonLen);
+      return Object.freeze({
+        value: nominal,
+        stdDev: null,
+        gradient: null,
+        warnings: Object.freeze([]),
+        unavailable: Object.freeze({ stdDev: reason, gradient: reason }),
+      });
+    }
+    const warnings = [];
+    if (warning) {
+      const input = inputs[/** @type {number} */ (warning) - 1] ?? "";
+      warnings.push(Object.freeze({ kind: "near_limit", input }));
+      console.warn(`near_limit: the 2 standard deviation interval of input ${input} leaves its range`);
+    }
+    return Object.freeze({
+      value: nominal,
+      stdDev: sd,
+      gradient: Object.freeze(gradient),
+      warnings: Object.freeze(warnings),
+      unavailable: Object.freeze({}),
+    });
+  };
+
   /** @param {string} callName */
   const precision = (callName) => {
     /** @type {Record<string, any>} */
@@ -219,7 +302,16 @@ export async function load(source) {
                 run(callName, name, [x.length, y.length, ...x, ...y, ...tail])
           : lists > 0
             ? (/** @type {readonly number[]} */ list) => run(callName, name, [...list])
-            : (/** @type {number[]} */ ...args) => run(callName, name, args);
+            : (/** @type {any[]} */ ...args) => {
+                // The numeric path first; a record is looked for only at a non-number.
+                for (let i = 0; i < args.length; i += 1) {
+                  const arg = args[i];
+                  if (typeof arg !== "number" && (isRecord(arg) || isRiceMathUncertain(arg))) {
+                    return measured(callName, name, argNames, args, callName.endsWith("_f32"));
+                  }
+                }
+                return run(callName, name, args);
+              };
     }
     return Object.freeze(api);
   };
