@@ -37,11 +37,11 @@ use crate::spectrum::{
 use crate::uncertain::Measured;
 
 /// The present zero point of the AB system, for a flux density per frequency in erg/s/cm^2/Hz.
-pub(crate) const AB_ZERO_POINT: f64 = 48.60;
+pub(crate) const AB_ZERO_POINT: f64 = 243.0 / 5.0; // 48.60 = 243/5, the zero point of the AB system as the module fluxdensity gives it
 /// The present zero point of the ST system, for a flux density per wavelength in erg/s/cm^2/A.
-pub(crate) const ST_ZERO_POINT: f64 = 21.10;
+pub(crate) const ST_ZERO_POINT: f64 = 211.0 / 10.0; // 21.10 = 211/10, the zero point of the ST system as the module fluxdensity gives it
 /// The present number of `seeing_fwhm_power`: the exponent -1/5.
-pub(crate) const SEEING_EXPONENT: f64 = -0.2;
+pub(crate) const SEEING_EXPONENT: f64 = -1.0 / 5.0;
 
 /// The settings of the library. Change a field as an attribute, or with config text.
 ///
@@ -138,7 +138,7 @@ const KEYS: [KeyInfo; 11] = [
         unit: "magnitude per magnitude",
         citation: "the source of the selected curve",
         locator: "as in the module dust",
-        default: 3.1,
+        default: 3.1, // cited: the R_V of the CCM89 set, see module dust
         default_name: "",
         min: 0.0,
         max: f64::INFINITY,
@@ -210,7 +210,7 @@ const KEYS: [KeyInfo; 11] = [
         unit: "ratio",
         citation: NONE_READ,
         locator: "missing",
-        default: 0.98,
+        default: 0.98, // cited: the present constant of seeing_fwhm_power, see module seeing
         default_name: "",
         min: 0.0,
         max: 2.0,
@@ -449,7 +449,7 @@ impl Settings {
         velocity_convention: VelocityConvention::Optical,
         ab_zero_point: AB_ZERO_POINT,
         st_zero_point: ST_ZERO_POINT,
-        seeing_fried_factor: 0.98,
+        seeing_fried_factor: 0.98, // cited: the present constant of seeing_fwhm_power, see module seeing
         seeing_wavelength_exponent: SEEING_EXPONENT,
         dawes_coefficient: 116.0,
         rayleigh_exponent: 4.0,

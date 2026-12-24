@@ -200,7 +200,7 @@ fn check_air_wavelength(name: &'static str, w: f64) -> Result<(), Error> {
 
 /// n - 1 at a wavelength, checked to be finite and at least 0.
 fn checked_refractivity(set: &AirIndexSet, l_angstrom: f64) -> Result<f64, Error> {
-    let r = refractivity_at(&set.formula, l_angstrom * 1e-4);
+    let r = refractivity_at(&set.formula, l_angstrom / 1e4);
     if r.is_finite() && r >= 0.0 {
         Ok(r)
     } else {
@@ -688,7 +688,7 @@ pub fn log10_nu_l_nu(
     // 1 pc in cm = 648000 / pi * au in m * 100.
     let pc_cm = 648_000.0 / core::f64::consts::PI * AU_M * 100.0;
     // nu in Hz from the wavelength in angstrom (1 angstrom = 1e-10 m).
-    let nu_log = libm::log10(C_M_S / 1e-10) - libm::log10(wavelength);
+    let nu_log = libm::log10(C_M_S) + 10.0 - libm::log10(wavelength);
     value(
         libm::log10(4.0 * core::f64::consts::PI)
             + 2.0 * (libm::log10(luminosity_distance_pc) + libm::log10(pc_cm))
