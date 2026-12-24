@@ -45,7 +45,10 @@ fn uncertain() -> Result<String, UncertainError> {
     let zenith = Measured::new(1.2_f64, 0.01)?;
     let radius_ratio = Measured::exact(758.0_f64);
     let airmass = airmass_spherical_u(zenith, radius_ratio)?;
-    Ok(format!("airmass = {:.4} +/- {:.4}", airmass.value, airmass.std_dev))
+    Ok(format!(
+        "airmass = {:.4} +/- {:.4}",
+        airmass.value, airmass.std_dev
+    ))
 }
 
 fn warned() -> Result<String, UncertainError> {
@@ -93,7 +96,10 @@ fn plain_value_and_uncertain_value_have_the_same_bits() -> Result<(), UncertainE
 fn page_has_plain_before_uncertain_and_the_second_section() {
     // Given the page, then the second section is the one that says nothing changes.
     let heads: Vec<&str> = PAGE.lines().filter(|l| l.starts_with("## ")).collect();
-    assert_eq!(heads.get(1), Some(&"## Without uncertainty nothing changes"));
+    assert_eq!(
+        heads.get(1),
+        Some(&"## Without uncertainty nothing changes")
+    );
     assert!(PAGE.contains("<!-- user-page -->"));
 }
 
