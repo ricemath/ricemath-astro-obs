@@ -1,11 +1,12 @@
 --  Checks the Measured overloads of Seeing against the reference table.
 --  Usage: uncertain_conformance <path to uncertain_reference.tsv>
 with Ada.Command_Line;
+with Ada.Numerics.Long_Elementary_Functions;
 with Ada.Text_IO;
-with Ricemath_Astro_Obs.Seeing;
+with Uncertain_Seeing;
 
 procedure Uncertain_Conformance is
-   package S is new Ricemath_Astro_Obs.Seeing (Long_Float);
+   package S renames Uncertain_Seeing;
    use S.Unc;
 
    Failures : Natural := 0;
@@ -50,8 +51,8 @@ procedure Uncertain_Conformance is
       N  : constant Positive := (if Name = "seeing_fwhm_power" then 3
                                  elsif Name = "seeing_fwhm_fried" then 2
                                  else 1);
-      V  : constant Real_Array := F (1 .. N);
-      G  : constant Real_Array := F (9 .. 8 + N);
+      V  : constant Real_Array (1 .. N) := F (1 .. N);
+      G  : constant Real_Array (1 .. N) := F (9 .. 8 + N);
       P1 : Propagated (N);
       Sd : Long_Float := 0.0;
    begin
@@ -59,7 +60,7 @@ procedure Uncertain_Conformance is
       for I in 1 .. N loop
          Sd := Sd + G (I) * G (I);
       end loop;
-      Sd := Long_Float'Max (Sd, 0.0) ** 0.5;
+      Sd := Ada.Numerics.Long_Elementary_Functions.Sqrt (Sd);
       if Name = "dawes_limit" then
          P1 := (S.Dawes_Limit (Make (V (1), 1.0)));
       elsif Name = "seeing_fwhm_fried" then
@@ -132,7 +133,7 @@ begin
          Check (M.Value = 0.0, "unreachable");
       end;
    exception
-      when E : Bad_Std_Dev =>
+      when Bad_Std_Dev =>
          Check (True, "bad std_dev");
    end;
    declare
