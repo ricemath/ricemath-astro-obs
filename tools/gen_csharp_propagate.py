@@ -9,7 +9,11 @@ With --check no file is written; the exit status is 1 when a file differs.
 
 import re
 import sys
+from itertools import starmap
 from pathlib import Path
+
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+from gen_java_propagate import camel, inputs_of, words  # noqa: E402
 
 ROOT = Path(__file__).resolve().parents[1]
 HEADER = ROOT / "capi/include/ricemath_astro_obs_uncertain.h"
@@ -21,27 +25,6 @@ FUNCTION = re.compile(r"int32_t rm_astroobs_(\w+?)_u\(([^)]*)\);")
 def pascal(name: str) -> str:
     """Return the upper camel case form of a snake case name."""
     return "".join(part.capitalize() for part in name.split("_"))
-
-
-def camel(name: str) -> str:
-    """Return the lower camel case form of a snake case name."""
-    head, *tail = name.split("_")
-    return head + "".join(part.capitalize() for part in tail)
-
-
-def words(name: str) -> str:
-    """Return the name with spaces."""
-    return name.replace("_", " ")
-
-
-def inputs_of(arguments: str) -> list[str]:
-    """Return the names of the measured inputs of a _u declaration."""
-    names = []
-    for raw in arguments.split(","):
-        part = raw.strip()
-        if part.startswith("rm_measured ") and not part.startswith("rm_measured_out"):
-            names.append(part.split()[-1])
-    return names
 
 
 def functions() -> list[tuple[str, list[str]]]:
@@ -97,7 +80,7 @@ def build() -> tuple[str, str]:
     lib = (
         head
         + "namespace RiceMath.AstroObs;\n\npublic static partial class AstroObsLib\n{\n"
-        + "\n".join(method(n, i) for n, i in items)
+        + "\n".join(starmap(method, items))
         + "}\n"
     )
     native = (
