@@ -175,7 +175,7 @@ The output is:
 ```text uncertain
 plain = 2.7478
 uncertain = 2.7478 +/- 0.0700
-gradient = 7.0000, 0.000000
+gradient = 6.9977, 0.000016
 warnings = 0
 near_limit (zenith)
 ```
