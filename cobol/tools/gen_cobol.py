@@ -143,7 +143,8 @@ def dispatcher(funcs: list[tuple[str, int, list[str]]], bits: int) -> str:
                 (
                     f"               CALL STATIC {sym} USING BY REFERENCE LS-A(1)\n"
                     "                 BY VALUE WS-LEN BY REFERENCE LS-A(WS-J) BY VALUE WS-LEN\n"
-                    f"                 BY VALUE {'WS-P(WS-S)' if k == 1 else 'WS-P(WS-S) WS-P(LS-N)'}\n"
+                    "                 BY VALUE "
+                    f"{'WS-P(WS-S)' if k == 1 else 'WS-P(WS-S) WS-P(LS-N)'}\n"
                     "                 BY REFERENCE LS-OUT(1) LS-DETAIL RETURNING LS-RC\n"
                 ),
             ))
@@ -176,7 +177,7 @@ def uncertain_copybook(funcs: list[tuple[str, list[str]]]) -> str:
     """Return the copybook of the -U entries: note kinds, input counts and the call layout."""
     out = [
         NOTE,
-        "      *> Measured (-U) calls: CALL STATIC \"RMUNC64\" USING RMU-NAME RMU-PAIRS RMU-CORR\n",
+        '      *> Measured (-U) calls: CALL STATIC "RMUNC64" USING RMU-NAME RMU-PAIRS RMU-CORR\n',
         "      *> RMU-HAS-CORR RMU-VALUE RMU-STD-DEV RMU-NOTE RMU-GRAD RMU-NOTE-TEXT\n",
         "      *> RM-ASTROOBS-ERROR-DETAIL RMU-RC. Pairs are in the plain argument order.\n",
         "      *> RMU-CORR is row-major n by n; RMU-HAS-CORR 0 means independent inputs.\n",
