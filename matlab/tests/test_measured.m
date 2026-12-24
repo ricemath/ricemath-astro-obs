@@ -111,3 +111,36 @@ end
 %! catch err
 %!     assert(err.identifier, 'ricemath:astroobs:type');
 %! end
+%!test
+%! % Given a seam with a zero step, then MATLAB warns near_limit and gives a full gradient.
+%! lastwarn('');
+%! warning('on', 'ricemath:astroobs:near_limit');
+%! result = ricemath.astroobs.refraction_from_true(1, struct('value', 2, 'std_dev', 1e-3));
+%! [~, id] = lastwarn();
+%! assert(id, 'ricemath:astroobs:near_limit');
+%! assert(numel(result.gradient), 2);
+%! assert(all(isfinite(result.gradient)));
+%! assert(isfinite(result.std_dev));
+%! assert(result.std_dev >= 0);
+%! assert(isempty(fieldnames(result.unavailable)));
+%!test
+%! % Given a seam at a clamp, then the result is complete or the jump outputs are NaN with reasons.
+%! warning('off', 'ricemath:astroobs:near_limit');
+%! result = ricemath.astroobs.zenith_distance(struct('value', pi, 'std_dev', 1e-9), -0.3, 0.3);
+%! assert(isfinite(result.value));
+%! if isempty(fieldnames(result.unavailable))
+%!     assert(isfinite(result.std_dev));
+%! else
+%!     assert(isnan(result.std_dev));
+%!     assert(all(isnan(result.gradient)));
+%!     assert(ischar(result.unavailable.std_dev));
+%!     assert(ischar(result.unavailable.gradient));
+%! end
+%!test
+%! % Given the docs page, then plain usage comes first and the measured section explains the calls.
+%! text = fileread(fullfile(pwd, 'docs', 'matlab.md'));
+%! plain = strfind(text, '## Quick start');
+%! measured = strfind(text, '## Measured inputs');
+%! assert(~isempty(plain) && ~isempty(measured) && plain(1) < measured(1));
+%! assert(isempty(strfind(lower(text(1:plain(1))), 'uncertain')));
+%! assert(~isempty(strfind(text, 'cannot be recognized')));

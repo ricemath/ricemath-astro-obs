@@ -133,6 +133,30 @@ end
 ricemath:astroobs:invalid_input
 ```
 
+## Measured inputs
+
+A call with plain numbers does not change. An input that you measured can be a scalar struct with the fields `value` and `std_dev`. The `std_dev` is the size of the error of the measurement, in the units of the input. Plain numbers and structs can be mixed, in the original order of the inputs. The call then gives a struct with `value`, `std_dev` and `gradient`.
+
+Side by side:
+
+```matlab
+plain = ricemath.astroobs.observed_magnitude(10, 0.2, 1.5);
+measured = ricemath.astroobs.observed_magnitude(10, 0.2, struct('value', 1.5, 'std_dev', 0.05));
+fprintf('%.12g %.12g %.12g\n', plain, measured.value, measured.std_dev);
+```
+
+```text
+10.3 10.3 0.01
+```
+
+The `value` of the measured call has the same bits as the plain result. A plain number has a `std_dev` of exactly 0. The gateway treats each measured input as independent of the others. The `gradient` holds one slope for each input, in order: the change of the result for a small change of that input. The `std_dev` is the root of the sum of the squares of the slopes times the deviations.
+
+If a measured input is within two `std_dev` of the edge of its range, the call gives the full result and a warning with the identifier `ricemath:astroobs:near_limit`. Near a seam, where the formula changes, the call uses one full gradient of the worst case. If the result jumps at a seam, `std_dev` and `gradient` are NaN and `unavailable` names the reason; `value` stays normal.
+
+Errors: a struct array gives `ricemath:astroobs:type`. A negative, infinite or NaN `std_dev` gives an error that names `std_dev`. A nominal value outside the range gives the same error as the plain call.
+
+A MATLAB value of a RiceMath Uncertain handle that is held as a double cannot be recognized. Only a plain number or a scalar struct is accepted.
+
 ## Functions
 
 The table lists each function. The name links to its section. All functions are in the package `ricemath.astroobs`. For each function, append `_f32` to the C name for single precision, but in MATLAB and Octave you call the same name. A `single` input selects single precision.
