@@ -10,6 +10,7 @@ import inspect
 import math
 import sys
 import warnings
+from typing import Any
 from pathlib import Path
 
 import pytest
@@ -93,9 +94,9 @@ class Fake:
             value: ctypes.Array,
             std_dev: ctypes.Array,
             corr: ctypes.Array | None,
-            out_value: ctypes._CArgObject,
-            out_std: ctypes._CArgObject,
-            out_note: ctypes._CArgObject,
+            out_value: Any,
+            out_std: Any,
+            out_note: Any,
             out_grad: ctypes.Array,
             detail: object,
         ) -> int:
