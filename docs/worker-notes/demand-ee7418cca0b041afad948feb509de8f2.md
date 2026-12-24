@@ -1,0 +1,1 @@
+Plan: add Ada Refraction generic package (6 fns) mirroring Horizon, test against fixtures, docs. Skip uncertainty forms if ada has none.
