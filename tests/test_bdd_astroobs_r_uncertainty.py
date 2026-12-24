@@ -43,7 +43,8 @@ def outcomes(tmp_path_factory: pytest.TempPathFactory) -> dict[str, tuple[int, b
     """Step: install the package and run the R tests once; no existing step does."""
     lib = tmp_path_factory.mktemp("rlib")
     install = subprocess.run(
-        [str(R_CMD), "CMD", "INSTALL", f"--library={lib}", str(ROOT / "r")],
+        ["R", "CMD", "INSTALL", f"--library={lib}", str(ROOT / "r")],
+        executable=str(R_CMD),  # argv[0] is only a name; the program is the shutil.which path
         capture_output=True,
         text=True,
         check=False,
@@ -53,12 +54,13 @@ def outcomes(tmp_path_factory: pytest.TempPathFactory) -> dict[str, tuple[int, b
     started = time.monotonic()
     run = subprocess.run(
         [
-            str(R_BIN),
+            "Rscript",
             "-e",
             SCRIPT,
             str(lib),
             str(ROOT / "r/tests/testthat/test-uncertain.R"),
         ],
+        executable=str(R_BIN),  # argv[0] is only a name; the program is the shutil.which path
         capture_output=True,
         text=True,
         check=False,
