@@ -552,6 +552,10 @@ use crate::settings::Settings;
 /// the plain call is used, so the bits are the same; another exponent `e` gives
 /// `tau_ref (pressure / pressure_ref) (wavelength_ref / wavelength)^e`.
 ///
+/// # How it fits
+///
+/// The record `Settings` holds the numbers that the function [`rayleigh_optical_depth`] takes as arguments or fixes in its code; this function reads them from the record, so that one record serves all calls.
+///
 /// # See also
 ///
 /// [`rayleigh_optical_depth`]: the plain function.

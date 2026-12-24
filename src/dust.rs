@@ -513,6 +513,10 @@ use crate::uncertain::{Measured, Uncertain, UncertainError};
 /// Pass the settings and the wavelength in micron. With `Settings::DEFAULT` the result has the
 /// bits of the plain call with `CCM89_ODONNELL94` and its `R_V`.
 ///
+/// # How it fits
+///
+/// The record `Settings` holds the numbers that the function [`dust_extinction_ratio`] takes as arguments or fixes in its code; this function reads them from the record, so that one record serves all calls.
+///
 /// # See also
 ///
 /// [`dust_extinction_ratio`]: the plain function.
@@ -536,6 +540,10 @@ pub fn dust_extinction_ratio_with(settings: &Settings, wavelength_um: f64) -> Re
 /// # Usage
 ///
 /// As [`dust_extinction_ratio_with`]; the result is k(lambda) in magnitude per magnitude.
+///
+/// # How it fits
+///
+/// The record `Settings` holds the numbers that the function [`dust_extinction_coefficient`] takes as arguments or fixes in its code; this function reads them from the record, so that one record serves all calls.
 ///
 /// # See also
 ///
@@ -563,6 +571,10 @@ pub fn dust_extinction_coefficient_with(
 /// # Usage
 ///
 /// The settings, the wavelength in micron and the colour excess E(B-V) in magnitudes.
+///
+/// # How it fits
+///
+/// The record `Settings` holds the numbers that the function [`dust_extinction_magnitude`] takes as arguments or fixes in its code; this function reads them from the record, so that one record serves all calls.
 ///
 /// # See also
 ///
@@ -597,6 +609,10 @@ pub fn dust_extinction_magnitude_with(
 /// # Usage
 ///
 /// The settings and the nebular E(B-V) in magnitudes.
+///
+/// # How it fits
+///
+/// The record `Settings` holds the numbers that the function [`stellar_colour_excess`] takes as arguments or fixes in its code; this function reads them from the record, so that one record serves all calls.
 ///
 /// # See also
 ///
@@ -641,6 +657,10 @@ fn quadrature(a: f64, b: f64) -> Result<f64, UncertainError> {
 /// `k s_E` and `E (dk/dR_V) s_RV` add in quadrature. The wavelength has no standard deviation. The
 /// value has the bits of [`dust_extinction_magnitude_with`].
 ///
+/// # How it fits
+///
+/// The record `Settings` holds the numbers that the function [`dust_extinction_magnitude_with`] takes as arguments or fixes in its code; this function reads them from the record, so that one record serves all calls.
+///
 /// # See also
 ///
 /// [`dust_extinction_magnitude_with`]: the plain form.
@@ -684,6 +704,10 @@ pub fn dust_extinction_magnitude_with_u(
 ///
 /// First-order rule for `product = n f`: the standard deviation is
 /// `sqrt((f s_n)^2 + (n s_f)^2)`. The value has the bits of [`stellar_colour_excess_with`].
+///
+/// # How it fits
+///
+/// The record `Settings` holds the numbers that the function [`stellar_colour_excess_with`] takes as arguments or fixes in its code; this function reads them from the record, so that one record serves all calls.
 ///
 /// # See also
 ///

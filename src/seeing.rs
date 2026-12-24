@@ -189,6 +189,10 @@ use crate::settings::{SEEING_EXPONENT, Settings};
 ///
 /// The settings and the aperture in millimetres; the result is in radians.
 ///
+/// # How it fits
+///
+/// The record `Settings` holds the numbers that the function [`dawes_limit`] takes as arguments or fixes in its code; this function reads them from the record, so that one record serves all calls.
+///
 /// # See also
 ///
 /// [`dawes_limit`]: the plain function.
@@ -214,6 +218,10 @@ pub fn dawes_limit_with(settings: &Settings, aperture: f64) -> Result<f64, Error
 /// # Usage
 ///
 /// The settings, the wavelength and `r0` (the same length unit); the result is in radians.
+///
+/// # How it fits
+///
+/// The record `Settings` holds the numbers that the function [`seeing_fwhm_fried`] takes as arguments or fixes in its code; this function reads them from the record, so that one record serves all calls.
 ///
 /// # See also
 ///
@@ -242,6 +250,10 @@ pub fn seeing_fwhm_fried_with(settings: &Settings, wavelength: f64, r0: f64) -> 
 /// The settings and the arguments of the plain call. For the default exponent -1/5 the
 /// expression of the plain call is used, so the bits are the same; another exponent `e` gives
 /// `fwhm_ref exp(e ln(wavelength / reference_wavelength))`.
+///
+/// # How it fits
+///
+/// The record `Settings` holds the numbers that the function [`seeing_fwhm_power`] takes as arguments or fixes in its code; this function reads them from the record, so that one record serves all calls.
 ///
 /// # See also
 ///

@@ -699,6 +699,10 @@ use crate::settings::Settings;
 /// The settings and the vacuum wavelength in angstrom. With `Settings::DEFAULT` the result has the
 /// bits of the plain call with `AIR_CIDDOR_1996`.
 ///
+/// # How it fits
+///
+/// The record `Settings` holds the numbers that the function [`air_refractivity`] takes as arguments or fixes in its code; this function reads them from the record, so that one record serves all calls.
+///
 /// # See also
 ///
 /// [`air_refractivity`]: the plain function.
@@ -722,6 +726,10 @@ pub fn air_refractivity_with(settings: &Settings, vacuum_wavelength: f64) -> Res
 /// # Usage
 ///
 /// The settings and the vacuum wavelength in angstrom.
+///
+/// # How it fits
+///
+/// The record `Settings` holds the numbers that the function [`air_wavelength_from_vacuum`] takes as arguments or fixes in its code; this function reads them from the record, so that one record serves all calls.
 ///
 /// # See also
 ///
@@ -750,6 +758,10 @@ pub fn air_wavelength_from_vacuum_with(
 ///
 /// The settings and the air wavelength in angstrom.
 ///
+/// # How it fits
+///
+/// The record `Settings` holds the numbers that the function [`vacuum_wavelength_from_air`] takes as arguments or fixes in its code; this function reads them from the record, so that one record serves all calls.
+///
 /// # See also
 ///
 /// [`vacuum_wavelength_from_air`]: the plain function.
@@ -777,6 +789,10 @@ pub fn vacuum_wavelength_from_air_with(
 ///
 /// The settings and the redshift; the result is in km/s.
 ///
+/// # How it fits
+///
+/// The record `Settings` holds the numbers that the function [`velocity_from_redshift`] takes as arguments or fixes in its code; this function reads them from the record, so that one record serves all calls.
+///
 /// # See also
 ///
 /// [`velocity_from_redshift`]: the plain function.
@@ -801,6 +817,10 @@ pub fn velocity_from_redshift_with(settings: &Settings, redshift: f64) -> Result
 ///
 /// The settings and the velocity in km/s.
 ///
+/// # How it fits
+///
+/// The record `Settings` holds the numbers that the function [`redshift_from_velocity`] takes as arguments or fixes in its code; this function reads them from the record, so that one record serves all calls.
+///
 /// # See also
 ///
 /// [`redshift_from_velocity`]: the plain function.
@@ -824,6 +844,10 @@ pub fn redshift_from_velocity_with(settings: &Settings, velocity_km_s: f64) -> R
 /// # Usage
 ///
 /// The settings, the wavelength and the rest wavelength (the same unit); the result is in km/s.
+///
+/// # How it fits
+///
+/// The record `Settings` holds the numbers that the function [`velocity_from_wavelength`] takes as arguments or fixes in its code; this function reads them from the record, so that one record serves all calls.
 ///
 /// # See also
 ///

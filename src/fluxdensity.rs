@@ -373,6 +373,10 @@ use crate::settings::{AB_ZERO_POINT, Settings};
 /// The settings and `f_nu` in jansky. The zero point is for erg/s/cm^2/Hz; it is converted once
 /// (`8.9 + (48.60 - zero point)`), so `Settings::DEFAULT` gives the bits of the plain call.
 ///
+/// # How it fits
+///
+/// The record `Settings` holds the numbers that the function [`ab_magnitude`] takes as arguments or fixes in its code; this function reads them from the record, so that one record serves all calls.
+///
 /// # See also
 ///
 /// [`ab_magnitude`]: the plain function.
@@ -399,6 +403,10 @@ pub fn ab_magnitude_with(settings: &Settings, flux_density: f64) -> Result<f64, 
 /// # Usage
 ///
 /// The settings and an AB magnitude; the result is `f_nu` in jansky.
+///
+/// # How it fits
+///
+/// The record `Settings` holds the numbers that the function [`flux_density_from_ab`] takes as arguments or fixes in its code; this function reads them from the record, so that one record serves all calls.
 ///
 /// # See also
 ///
@@ -427,6 +435,10 @@ pub fn flux_density_from_ab_with(settings: &Settings, magnitude: f64) -> Result<
 ///
 /// The settings and `f_lambda` in erg/s/cm^2/A.
 ///
+/// # How it fits
+///
+/// The record `Settings` holds the numbers that the function [`st_magnitude`] takes as arguments or fixes in its code; this function reads them from the record, so that one record serves all calls.
+///
 /// # See also
 ///
 /// [`st_magnitude`]: the plain function.
@@ -452,6 +464,10 @@ pub fn st_magnitude_with(settings: &Settings, flux_density: f64) -> Result<f64, 
 /// # Usage
 ///
 /// The settings and an ST magnitude; the result is `f_lambda` in erg/s/cm^2/A.
+///
+/// # How it fits
+///
+/// The record `Settings` holds the numbers that the function [`flux_density_from_st`] takes as arguments or fixes in its code; this function reads them from the record, so that one record serves all calls.
 ///
 /// # See also
 ///
