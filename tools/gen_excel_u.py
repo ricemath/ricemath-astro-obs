@@ -12,6 +12,7 @@ import sys
 ROOT = pathlib.Path(__file__).resolve().parent.parent
 GROUP_1 = 25
 ROW = re.compile(r'^UDF\((\w+), (\w+), (\w+), "((?:[^"\\]|\\.)*)", "([^"]*)"\)$', re.MULTILINE)
+ONE_ROW = "one row: value, std_dev, note"
 Rows = list[tuple[str, ...]]
 
 
@@ -41,8 +42,7 @@ def typescript(rows: Rows) -> str:
         params = [f"{n}: number" for n in names] + [f"{n}_std_dev: number" for n in names]
         lines += [
             "/**",
-            f" * Same as {fid}, with a standard deviation for each input; one row: "
-            + "value, std_dev, note.",
+            f" * Same as {fid}, with a standard deviation for each input; {ONE_ROW}.",
             f" * @customfunction {fid}_U",
         ]
         for n in names:
