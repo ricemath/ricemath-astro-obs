@@ -64,7 +64,7 @@ package body Chapman_Extinction_Tests is
    function Replay (File : String; Rows : out Natural) return Natural;
 
    function Replay (File : String; Rows : out Natural) return Natural is
-      Eps      : constant Long_Float := Long_Float (Real'Epsilon);
+      Eps      : constant Long_Float := Long_Float (Real'Model_Epsilon);
       Input    : Ada.Text_IO.File_Type;
       Row      : Cells;
       Header   : Cells;
@@ -231,7 +231,7 @@ package body Chapman_Extinction_Tests is
    end Test_Chapman;
 
    function Near (A, B : Long_Float) return Boolean
-   is (abs (A - B) <= 8.0 * Long_Float'Epsilon * abs B);
+   is (abs (A - B) <= 8.0 * Long_Float'Model_Epsilon * abs B);
 
    --  Direct values of the other extinction functions.
    procedure Test_Extinction (T : in out AUnit.Test_Cases.Test_Case'Class) is

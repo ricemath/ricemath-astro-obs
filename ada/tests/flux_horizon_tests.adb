@@ -109,7 +109,7 @@ package body Flux_Horizon_Tests is
    function Replay
      (File : String; Tally : in out Counts) return Natural
    is
-      Eps      : constant Long_Float := Long_Float (Real'Epsilon);
+      Eps      : constant Long_Float := Long_Float (Real'Model_Epsilon);
       Input    : Ada.Text_IO.File_Type;
       Row      : Cells;
       Header   : Cells;
@@ -335,7 +335,7 @@ package body Flux_Horizon_Tests is
       package Fns is new Ada.Numerics.Generic_Elementary_Functions (Real);
       use Mag;
       type Reals is array (Positive range <>) of Real;
-      Eps : constant Real := Real'Epsilon;
+      Eps : constant Real := Real'Model_Epsilon;
       Zero : constant Real := Real'Value ("0.0");
       procedure Same (A, B : Real) is
       begin
@@ -451,7 +451,7 @@ package body Flux_Horizon_Tests is
    procedure Test_Flux (T : in out AUnit.Test_Cases.Test_Case'Class) is
       pragma Unreferenced (T);
       use Flux64;
-      Eps : constant Long_Float := Long_Float'Epsilon;
+      Eps : constant Long_Float := Long_Float'Model_Epsilon;
       Ab_Fluxes : constant array (1 .. 3) of Long_Float :=
         [1.0e-6, 1.0, 3631.0];
       St_Fluxes : constant array (1 .. 2) of Long_Float := [1.0e-17, 3.6e-9];
