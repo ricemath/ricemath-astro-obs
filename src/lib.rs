@@ -69,6 +69,7 @@ pub mod platescale;
 pub mod refraction;
 pub mod seeing;
 pub mod snr;
+pub mod spectrum;
 pub mod uncertain;
 
 pub use error::Error;
