@@ -179,7 +179,7 @@ static int register_udf(XLOPER12 *module, const char *procedure, const char *typ
     XLOPER12 values[40] = {0}; XLOPER12 *args[40]; XCHAR strings[39][256] = {{0}};
     const char *fields[] = {procedure, type, name, arguments, "", "ricemath astroobs", "", "", help, help, help, help};
     args[0] = module;
-    for (uint64_t i = 0; i < 17; ++i) {
+    for (uint64_t i = 0; i < 39; ++i) {
         XLOPER12 *operand = &values[i + 1];
         if (i == 4) { operand->xltype = xltypeNum; operand->val.num = 1; }
         else { text(operand, strings[i], i < 12 ? fields[i] : help); }
@@ -204,6 +204,13 @@ XLL_EXPORT int __stdcall xlAutoOpen(void) {
 #define TYPE_5 "QBBBBB$"
 #define TYPE_6 "QBBBBBB$"
 #define TYPE_8 "QBBBBBBBB$"
+#define TYPE_U1 "QBB$"
+#define TYPE_U2 "QBBBB$"
+#define TYPE_U3 "QBBBBBB$"
+#define TYPE_U4 "QBBBBBBBB$"
+#define TYPE_U5 "QBBBBBBBBBB$"
+#define TYPE_U6 "QBBBBBBBBBBBB$"
+#define TYPE_U8 "QBBBBBBBBBBBBBBBB$"
 #define TYPE_L "QQQ$"
 #define TYPE_T "QQ$"
 #define TYPE_I "QQQB$"
@@ -212,6 +219,9 @@ XLL_EXPORT int __stdcall xlAutoOpen(void) {
 #define UDF(fn, id, shape, help, args) {"xll_" #fn, TYPE_##shape, "ASTROOBS." #id, help, args},
 #include "udf_list.h"
 #undef UDF
+#define UDFU(fn, id, shape, help, args) {"xll_" #fn "_u", TYPE_U##shape, "ASTROOBS." #id, help, args},
+#include "udf_u_list.h"
+#undef UDFU
     };
     for (size_t i = 0; i < sizeof(rows) / sizeof(*rows); ++i) {
         if (!register_udf(&module, rows[i].procedure, rows[i].type, rows[i].name, rows[i].help,
