@@ -147,7 +147,7 @@ contains
     call check(near(q%std_dev, abs(g(2)) * u(2)), 'exact inputs contribute zero')
     call observed_magnitude(astroobs_exact(10.0_c_double), astroobs_exact(0.2_c_double), &
       astroobs_exact(1.5_c_double), q, st)
-    call check(q%std_dev == 0 .and. st == astroobs_ok, 'all exact gives zero deviation')
+    call check(abs(q%std_dev) <= 0 .and. st == astroobs_ok, 'all exact gives zero deviation')
     call observed_magnitude(m1, m2, m3, q, st, corr=r(1:2, 1:2))
     call check(st == astroobs_invalid_input, 'wrong matrix shape is invalid input')
   end subroutine covariance_rules
