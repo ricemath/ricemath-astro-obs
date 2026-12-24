@@ -1,2 +1,3 @@
 Plan: remove 8 expects in src/uncertain.rs and tests/uncertain.rs, fix code, update baseline.
 Removed 5 exceptions, kept 3 (too_many_args, 2 f64->f32 casts) with reasons; running gate.
+- 2026-12-24T13:33:06Z launcher: no commit for 61 s; 139 s elapsed. Files changed so far: docs/worker-notes/demand-08a0a4f2fdf845eca2ae9a0a6f3442cd.md, src/uncertain.rs, tests/uncertain.rs, tools/lint/baseline.txt.
