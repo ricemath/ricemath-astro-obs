@@ -226,6 +226,11 @@ fn iterate(start: f64, f: impl Fn(f64) -> Result<f64, Error>) -> Result<f64, Err
 /// the air wavelength is found first with [`air_wavelength_from_vacuum`]. A result outside
 /// `valid_min` to `valid_max` of the set is an extrapolation.
 ///
+/// # How it fits
+///
+/// Related functions of this module:
+/// [`air_wavelength_from_vacuum`], [`vacuum_wavelength_from_air`].
+///
 /// # See also
 ///
 /// [`air_wavelength_from_vacuum`], [`vacuum_wavelength_from_air`].
@@ -264,6 +269,11 @@ pub fn air_refractivity(set: &AirIndexSet, vacuum_wavelength: f64) -> Result<f64
 /// `NoValue`). The record puts the vacuum wavelength into n; that is an approximation, and
 /// this function does not. Convert a spectrum back with the set that converted it.
 ///
+/// # How it fits
+///
+/// Related functions of this module:
+/// [`vacuum_wavelength_from_air`], [`air_refractivity`].
+///
 /// # See also
 ///
 /// [`vacuum_wavelength_from_air`], [`air_refractivity`].
@@ -301,6 +311,11 @@ pub fn air_wavelength_from_vacuum(set: &AirIndexSet, vacuum_wavelength: f64) -> 
 /// vacuum = air * n(vacuum) is solved by iteration from the air wavelength (same stop rule
 /// as [`air_wavelength_from_vacuum`]). Use the set that made the air wavelength.
 ///
+/// # How it fits
+///
+/// Related functions of this module:
+/// [`air_wavelength_from_vacuum`], [`air_refractivity`].
+///
 /// # See also
 ///
 /// [`air_wavelength_from_vacuum`], [`air_refractivity`].
@@ -337,6 +352,11 @@ pub fn vacuum_wavelength_from_air(set: &AirIndexSet, air_wavelength: f64) -> Res
 /// frequency. Radio: C z/(1 + z). Optical: C z. Relativistic: C z (2 + z)/((1 + z)^2 + 1).
 /// These are the definitions of Greisen et al. 2006, Tables 3 and 4 (`read: direct`). A
 /// positive velocity is a receding source.
+///
+/// # How it fits
+///
+/// Related functions of this module:
+/// [`redshift_from_velocity`]; [`velocity_from_wavelength`].
 ///
 /// # See also
 ///
@@ -384,6 +404,11 @@ pub fn velocity_from_redshift(convention: VelocityConvention, redshift: f64) -> 
 /// `exp_m1((ln_1p(b) - ln_1p(-b))/2)`, b above -1 and below 1. To change one convention to
 /// another, call this function with the first and then [`velocity_from_redshift`] with the
 /// second.
+///
+/// # How it fits
+///
+/// Related functions of this module:
+/// [`velocity_from_redshift`].
 ///
 /// # See also
 ///
@@ -447,6 +472,11 @@ pub fn redshift_from_velocity(
 /// C (w - r)/r; Relativistic C (w - r)(w + r)/(w^2 + r^2), scaled so that no square
 /// overflows. The result equals [`velocity_from_redshift`] at z = w/r - 1.
 ///
+/// # How it fits
+///
+/// Related functions of this module:
+/// [`velocity_from_redshift`].
+///
 /// # See also
 ///
 /// [`velocity_from_redshift`].
@@ -492,6 +522,11 @@ pub fn velocity_from_wavelength(
 /// rule for a width much smaller than the wavelength; a FWHM gives a FWHM and a sigma gives a
 /// sigma. Derived from the definition of the optical velocity, `read: none`.
 ///
+/// # How it fits
+///
+/// Related functions of this module:
+/// [`line_width_intrinsic`].
+///
 /// # See also
 ///
 /// [`line_width_intrinsic`].
@@ -524,6 +559,11 @@ pub fn line_width_km_s(width: f64, wavelength: f64) -> Result<f64, Error> {
 /// sqrt((observed - instrumental) * (observed + instrumental)); exact for Gaussian profiles.
 /// Same unit and same kind of width (FWHM or sigma) for both. Equal widths give 0.
 /// Derived from the quadrature rule, `read: none`.
+///
+/// # How it fits
+///
+/// Related functions of this module:
+/// [`line_width_km_s`].
 ///
 /// # See also
 ///
@@ -565,6 +605,11 @@ pub fn line_width_intrinsic(observed_width: f64, instrumental_width: f64) -> Res
 /// alpha = 0 gives the band-pass term alone. Some papers write `nu^(-alpha)`. For `f_lambda`
 /// proportional to lambda^beta, alpha = -2 - beta. Derived, `read: none`.
 ///
+/// # How it fits
+///
+/// Related functions of this module:
+/// [`log10_nu_l_nu`]; `distance_modulus`.
+///
 /// # See also
 ///
 /// [`log10_nu_l_nu`]; `distance_modulus`.
@@ -601,6 +646,11 @@ pub fn k_correction_power_law(redshift: f64, spectral_index: f64) -> Result<f64,
 /// `nu_e L_nu(nu_e) = 4 pi D^2 nu_o f_nu(nu_o)`: z cancels and is no argument. The rest
 /// wavelength is wavelength / (1 + z). The logarithms are added, because the luminosity of a
 /// galaxy is above the largest `f32`. Each argument is above 0.
+///
+/// # How it fits
+///
+/// Related functions of this module:
+/// [`k_correction_power_law`]; `flux_nu_from_lambda`.
 ///
 /// # See also
 ///
