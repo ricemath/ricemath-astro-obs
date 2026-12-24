@@ -18,7 +18,13 @@ fn have_cobc() -> bool {
 fn build(program: &str, sources: &[&str]) -> std::path::PathBuf {
     let cargo = Command::new("cargo")
         .current_dir(root())
-        .args(["build", "--release", "-p", "ricemath-astro-obs-capi", "--offline"])
+        .args([
+            "build",
+            "--release",
+            "-p",
+            "ricemath-astro-obs-capi",
+            "--offline",
+        ])
         .output()
         .unwrap();
     assert!(cargo.status.success());
@@ -104,6 +110,25 @@ fn cobol_example_reads_the_input_warning() {
 }
 
 #[test]
+fn cobol_covers_every_in_scope_function() {
+    let scope = std::fs::read_to_string(root().join("docs/uncertainty-scope.md")).unwrap();
+    let cob = std::fs::read_to_string(root().join("cobol/src/RMUNC64.cob")).unwrap();
+    let mut count = 0;
+    for line in scope.lines().filter(|l| l.starts_with("| `")) {
+        let cells: Vec<&str> = line.split('|').map(str::trim).collect();
+        if cells.get(3) == Some(&"in scope") {
+            let name = cells[1].trim_matches('`');
+            assert!(
+                cob.contains(&format!("WHEN \"{name}\"")),
+                "{name} has no -U entry"
+            );
+            count += 1;
+        }
+    }
+    assert!(count > 40);
+}
+
+#[test]
 fn cobol_page_puts_plain_usage_first() {
     let page = std::fs::read_to_string(root().join("cobol/README.md")).unwrap();
     let plain = page.find("RMCALL64").unwrap();
@@ -111,7 +136,10 @@ fn cobol_page_puts_plain_usage_first() {
     assert!(plain < section, "plain usage comes first");
     let before = page[..section].to_lowercase();
     for word in ["uncertain", "std_dev", "near_limit", "-u "] {
-        assert!(!before.contains(word), "{word} before the uncertainty section");
+        assert!(
+            !before.contains(word),
+            "{word} before the uncertainty section"
+        );
     }
     let after = &page[section..];
     assert!(after.contains("plain calls do not change"));
