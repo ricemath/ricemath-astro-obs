@@ -74,7 +74,10 @@ fn line_ratio_returns_the_colour_excess() {
 fn stellar_excess_is_the_product() {
     let e = stellar_colour_excess(0.5, STELLAR_TO_NEBULAR_CALZETTI00).unwrap();
     assert_eq!(e.to_bits(), (0.5 * STELLAR_TO_NEBULAR_CALZETTI00).to_bits());
-    assert!(STELLAR_TO_NEBULAR_CALZETTI00_STD_DEV > 0.0);
+    assert_eq!(
+        STELLAR_TO_NEBULAR_CALZETTI00_STD_DEV.to_bits(),
+        0.03_f64.to_bits()
+    );
 }
 
 fn bad_name(e: Error) -> &'static str {
