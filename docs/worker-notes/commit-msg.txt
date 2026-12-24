@@ -1,0 +1,3 @@
+ASTROOBS-SETTINGS-AND-CONFIG-TEXT-RS: tests, lint fixes
+
+Co-Authored-By: Claude Sonnet 5.5 <noreply@anthropic.com>
