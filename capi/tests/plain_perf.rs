@@ -38,10 +38,16 @@ fn plain_c_call_costs_about_the_core_call_and_keeps_its_bits() {
         out
     });
     assert!(c < 5_000.0, "plain C call takes {c} ns");
-    assert!(c < 20.0 * core + 100.0, "plain C call {c} ns against core {core} ns");
+    assert!(
+        c < 20.0 * core + 100.0,
+        "plain C call {c} ns against core {core} ns"
+    );
     let mut out = 0.0_f64;
     // SAFETY: as above.
     let code = unsafe { rm_astroobs_airmass_plane_parallel(0.5, &raw mut out, null_mut()) };
     assert_eq!(code, 0);
-    assert_eq!(out.to_bits(), airmass_plane_parallel(0.5_f64).unwrap().to_bits());
+    assert_eq!(
+        out.to_bits(),
+        airmass_plane_parallel(0.5_f64).unwrap().to_bits()
+    );
 }
