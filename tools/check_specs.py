@@ -157,10 +157,13 @@ def check_fixture(
 
 
 def plain_of(name: str) -> str:
-    """Return the plain function of a `_u`, `_u_f32` or `_propagate` name, else the name."""
+    """Return the plain function of a `_u`, `_u_f32`, `_propagate` or `_with` name."""
     for suffix in ("_u_f32", "_u", "_propagate"):
         if name.endswith(suffix):
-            return name[: -len(suffix)]
+            name = name[: -len(suffix)]
+            break
+    if name.endswith("_with"):
+        name = name[: -len("_with")]
     return name
 
 
