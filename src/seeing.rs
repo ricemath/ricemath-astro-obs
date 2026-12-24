@@ -181,6 +181,105 @@ pub fn seeing_fwhm_power<T: Float>(
     value(fwhm_ref * exponent.exp())
 }
 
+use crate::settings::{SEEING_EXPONENT, Settings};
+
+/// [`dawes_limit`] with the coefficient of the settings.
+///
+/// # Usage
+///
+/// The settings and the aperture in millimetres; the result is in radians.
+///
+/// # See also
+///
+/// [`dawes_limit`]: the plain function.
+///
+/// # Errors
+///
+/// As [`dawes_limit`].
+///
+/// # Examples
+///
+/// ```
+/// use ricemath_astro_obs::{seeing::dawes_limit_with, settings::Settings};
+/// assert!(dawes_limit_with(&Settings::DEFAULT, 100.0).unwrap() > 0.0);
+/// ```
+pub fn dawes_limit_with(settings: &Settings, aperture: f64) -> Result<f64, Error> {
+    check_positive("aperture", aperture)?;
+    let arcsec = settings.dawes_coefficient / aperture;
+    value(arcsec * <f64 as Float>::PI / (f64::from(180_u16) * f64::from(3600_u16)))
+}
+
+/// [`seeing_fwhm_fried`] with the factor of the settings.
+///
+/// # Usage
+///
+/// The settings, the wavelength and `r0` (the same length unit); the result is in radians.
+///
+/// # See also
+///
+/// [`seeing_fwhm_fried`]: the plain function.
+///
+/// # Errors
+///
+/// As [`seeing_fwhm_fried`].
+///
+/// # Examples
+///
+/// ```
+/// use ricemath_astro_obs::{seeing::seeing_fwhm_fried_with, settings::Settings};
+/// assert!(seeing_fwhm_fried_with(&Settings::DEFAULT, 5.0e-7, 0.1).unwrap() > 0.0);
+/// ```
+pub fn seeing_fwhm_fried_with(
+    settings: &Settings,
+    wavelength: f64,
+    r0: f64,
+) -> Result<f64, Error> {
+    check_positive("wavelength", wavelength)?;
+    check_positive("r0", r0)?;
+    value(settings.seeing_fried_factor * (wavelength / r0))
+}
+
+/// [`seeing_fwhm_power`] with the wavelength exponent of the settings.
+///
+/// # Usage
+///
+/// The settings and the arguments of the plain call. For the default exponent -1/5 the
+/// expression of the plain call is used, so the bits are the same; another exponent `e` gives
+/// `fwhm_ref exp(e ln(wavelength / reference_wavelength))`.
+///
+/// # See also
+///
+/// [`seeing_fwhm_power`]: the plain function.
+///
+/// # Errors
+///
+/// As [`seeing_fwhm_power`].
+///
+/// # Examples
+///
+/// ```
+/// use ricemath_astro_obs::{seeing::seeing_fwhm_power_with, settings::Settings};
+/// assert!(seeing_fwhm_power_with(&Settings::DEFAULT, 1.0, 1.0, 1.0).unwrap() == 1.0);
+/// ```
+pub fn seeing_fwhm_power_with(
+    settings: &Settings,
+    fwhm_ref: f64,
+    wavelength: f64,
+    reference_wavelength: f64,
+) -> Result<f64, Error> {
+    check_positive("fwhm_ref", fwhm_ref)?;
+    check_positive("wavelength", wavelength)?;
+    check_positive("reference_wavelength", reference_wavelength)?;
+    let ln = Float::ln(wavelength / reference_wavelength);
+    let e = settings.seeing_wavelength_exponent;
+    let exponent = if e.to_bits() == SEEING_EXPONENT.to_bits() {
+        -ln / f64::from(5_u16)
+    } else {
+        e * ln
+    };
+    value(fwhm_ref * Float::exp(exponent))
+}
+
 use crate::uncertain::{
     Limit, Measured, Propagated, Uncertain, UncertainError, narrow, propagate_with,
 };

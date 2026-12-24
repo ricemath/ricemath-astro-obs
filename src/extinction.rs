@@ -542,6 +542,54 @@ pub fn rayleigh_optical_depth<T: Float>(
     value((tau_ref * (pressure / pressure_ref)) * ((r * r) * (r * r)))
 }
 
+use crate::settings::Settings;
+
+/// [`rayleigh_optical_depth`] with the wavelength exponent of the settings.
+///
+/// # Usage
+///
+/// The settings and the arguments of the plain call. For the default exponent 4 the expression of
+/// the plain call is used, so the bits are the same; another exponent `e` gives
+/// `tau_ref (pressure / pressure_ref) (wavelength_ref / wavelength)^e`.
+///
+/// # See also
+///
+/// [`rayleigh_optical_depth`]: the plain function.
+///
+/// # Errors
+///
+/// As [`rayleigh_optical_depth`].
+///
+/// # Examples
+///
+/// ```
+/// use ricemath_astro_obs::{extinction::rayleigh_optical_depth_with, settings::Settings};
+/// let t = rayleigh_optical_depth_with(&Settings::DEFAULT, 0.1, 0.5, 1.0, 900.0, 900.0);
+/// assert_eq!(t, Ok(1.6));
+/// ```
+pub fn rayleigh_optical_depth_with(
+    settings: &Settings,
+    tau_ref: f64,
+    wavelength: f64,
+    wavelength_ref: f64,
+    pressure: f64,
+    pressure_ref: f64,
+) -> Result<f64, Error> {
+    check_tau("tau_ref", tau_ref)?;
+    check_positive("wavelength", wavelength)?;
+    check_positive("wavelength_ref", wavelength_ref)?;
+    check_tau("pressure", pressure)?;
+    check_positive("pressure_ref", pressure_ref)?;
+    let r = wavelength_ref / wavelength;
+    let e = settings.rayleigh_exponent;
+    let shape = if e.to_bits() == 4.0_f64.to_bits() {
+        (r * r) * (r * r)
+    } else {
+        libm::pow(r, e)
+    };
+    value((tau_ref * (pressure / pressure_ref)) * shape)
+}
+
 use crate::uncertain::{Limit, Measured, Propagated, Uncertain, UncertainError, narrow, propagate};
 
 /// The observed magnitude: magnitude + coefficient * airmass with the gradient (low-level form).
