@@ -505,12 +505,24 @@ mod sel {
     pub(crate) fn vacuum_from_air(s: &AirIndexSet, w: f64) -> Result<f64, Error> {
         spectrum::vacuum_wavelength_from_air(s, w)
     }
+    #[expect(
+        clippy::trivially_copy_pass_by_ref,
+        reason = "kept: the export macro passes the chosen value by reference for every selector kind"
+    )]
     pub(crate) fn velocity_z(c: &VelocityConvention, z: f64) -> Result<f64, Error> {
         spectrum::velocity_from_redshift(*c, z)
     }
+    #[expect(
+        clippy::trivially_copy_pass_by_ref,
+        reason = "kept: the export macro passes the chosen value by reference for every selector kind"
+    )]
     pub(crate) fn z_velocity(c: &VelocityConvention, v: f64) -> Result<f64, Error> {
         spectrum::redshift_from_velocity(*c, v)
     }
+    #[expect(
+        clippy::trivially_copy_pass_by_ref,
+        reason = "kept: the export macro passes the chosen value by reference for every selector kind"
+    )]
     pub(crate) fn velocity_wavelength(
         c: &VelocityConvention,
         w: f64,
