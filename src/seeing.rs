@@ -229,11 +229,7 @@ pub fn dawes_limit_with(settings: &Settings, aperture: f64) -> Result<f64, Error
 /// use ricemath_astro_obs::{seeing::seeing_fwhm_fried_with, settings::Settings};
 /// assert!(seeing_fwhm_fried_with(&Settings::DEFAULT, 5.0e-7, 0.1).unwrap() > 0.0);
 /// ```
-pub fn seeing_fwhm_fried_with(
-    settings: &Settings,
-    wavelength: f64,
-    r0: f64,
-) -> Result<f64, Error> {
+pub fn seeing_fwhm_fried_with(settings: &Settings, wavelength: f64, r0: f64) -> Result<f64, Error> {
     check_positive("wavelength", wavelength)?;
     check_positive("r0", r0)?;
     value(settings.seeing_fried_factor * (wavelength / r0))

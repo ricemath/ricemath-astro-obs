@@ -144,7 +144,12 @@ fn named_sets_give_the_bits_of_their_consts() {
     }
     assert_eq!(s.r_v(), SMC_BAR_G03.r_v);
     assert_eq!(s.r_v_std_dev(), SMC_BAR_G03.r_v_std_dev);
-    for set in [AIR_CIDDOR_1996, AIR_PECK_REEDER, AIR_EDLEN_1953, AIR_IUGG_1999] {
+    for set in [
+        AIR_CIDDOR_1996,
+        AIR_PECK_REEDER,
+        AIR_EDLEN_1953,
+        AIR_IUGG_1999,
+    ] {
         s.set_named("air_index", set.key).unwrap();
         assert_eq!(s.air_index, set);
         assert_eq!(
@@ -203,7 +208,9 @@ fn changed_settings_change_results_the_same_way_by_attribute_yaml_and_env() {
         [
             ab_magnitude_with(s, 2.0).unwrap().to_bits(),
             velocity_from_redshift_with(s, 0.2).unwrap().to_bits(),
-            dust_extinction_magnitude_with(s, 0.5, 0.2).unwrap().to_bits(),
+            dust_extinction_magnitude_with(s, 0.5, 0.2)
+                .unwrap()
+                .to_bits(),
             rayleigh_optical_depth_with(s, 0.1, 450.0, 550.0, 900.0, 1013.0)
                 .unwrap()
                 .to_bits(),
@@ -220,25 +227,40 @@ fn changed_settings_change_results_the_same_way_by_attribute_yaml_and_env() {
 fn env_variable_one_by_one() {
     let mut s = Settings::DEFAULT;
     assert_eq!(s.apply_env_var("PATH", "/bin"), Ok(false));
-    assert_eq!(s.apply_env_var("RICEMATH_ASTROOBS_ST_ZERO_POINT", "21.0"), Ok(true));
+    assert_eq!(
+        s.apply_env_var("RICEMATH_ASTROOBS_ST_ZERO_POINT", "21.0"),
+        Ok(true)
+    );
     assert_eq!(s.st_zero_point, 21.0);
-    let e = s.apply_env_var("RICEMATH_ASTROOBS_NO_KEY", "1").unwrap_err();
+    let e = s
+        .apply_env_var("RICEMATH_ASTROOBS_NO_KEY", "1")
+        .unwrap_err();
     assert_eq!((e.kind, e.line), (ConfigErrorKind::UnknownKey, 0));
-    let e = s.apply_env_var("RICEMATH_ASTROOBS_ST_ZERO_POINT", "99").unwrap_err();
+    let e = s
+        .apply_env_var("RICEMATH_ASTROOBS_ST_ZERO_POINT", "99")
+        .unwrap_err();
     assert_eq!(e.kind, ConfigErrorKind::OutOfRange);
     assert_eq!(s.st_zero_point, 21.0);
-    let e = s.apply_env_var("RICEMATH_ASTROOBS_DUST_CURVE", "zz").unwrap_err();
+    let e = s
+        .apply_env_var("RICEMATH_ASTROOBS_DUST_CURVE", "zz")
+        .unwrap_err();
     assert_eq!(e.kind, ConfigErrorKind::UnknownSet);
     // An env text with an unknown key of this library is an error with its line and range.
     let t = "A=1\nRICEMATH_ASTROOBS_BAD=1\n";
     let e = s.apply_env_text(t).unwrap_err();
-    assert_eq!((e.kind, e.line, text_of(t, &e)), (ConfigErrorKind::UnknownKey, 2, "BAD"));
+    assert_eq!(
+        (e.kind, e.line, text_of(t, &e)),
+        (ConfigErrorKind::UnknownKey, 2, "BAD")
+    );
     let t = "RICEMATH_ASTROOBS_AB_ZERO_POINT=48.5\nRICEMATH_ASTROOBS_AB_ZERO_POINT=48.6\n";
     let e = s.apply_env_text(t).unwrap_err();
     assert_eq!((e.kind, e.line), (ConfigErrorKind::DuplicateKey, 2));
     let t = "RICEMATH_ASTROOBS_AB_ZERO_POINT=x y\n";
     let e = s.apply_env_text(t).unwrap_err();
-    assert_eq!((e.kind, text_of(t, &e)), (ConfigErrorKind::BadNumber, "x y"));
+    assert_eq!(
+        (e.kind, text_of(t, &e)),
+        (ConfigErrorKind::BadNumber, "x y")
+    );
     assert_eq!(s.ab_zero_point, 48.60);
 }
 
@@ -260,21 +282,41 @@ fn accepted_forms() {
         Settings::DEFAULT
             .clone()
             .apply_yaml("cosmo:\n  - a\n  [x]: 1\n\tbad\n"),
-        Err(ConfigError { kind: ConfigErrorKind::BadSyntax, line: 4, start: 20, end: 21 })
+        Err(ConfigError {
+            kind: ConfigErrorKind::BadSyntax,
+            line: 4,
+            start: 22,
+            end: 23
+        })
     );
-    assert_eq!(Settings::DEFAULT.clone().apply_yaml("cosmo:\n  list:\n    - a\n"), Ok(0));
+    assert_eq!(
+        Settings::DEFAULT
+            .clone()
+            .apply_yaml("cosmo:\n  list:\n    - a\n"),
+        Ok(0)
+    );
     // Rule 5: a number that the text sets has the standard deviation 0; `_sd` alone keeps the value.
     let mut u = Settings::DEFAULT;
-    u.apply_yaml("astroobs:\n  stellar_to_nebular: 0.5\n").unwrap();
-    assert_eq!((u.stellar_to_nebular.value(), u.stellar_to_nebular.std_dev()), (0.5, 0.0));
+    u.apply_yaml("astroobs:\n  stellar_to_nebular: 0.5\n")
+        .unwrap();
+    assert_eq!(
+        (u.stellar_to_nebular.value(), u.stellar_to_nebular.std_dev()),
+        (0.5, 0.0)
+    );
     let mut u = Settings::DEFAULT;
-    u.apply_yaml("astroobs:\n  stellar_to_nebular_sd: 0.1\n").unwrap();
-    assert_eq!((u.stellar_to_nebular.value(), u.stellar_to_nebular.std_dev()), (0.44, 0.1));
+    u.apply_yaml("astroobs:\n  stellar_to_nebular_sd: 0.1\n")
+        .unwrap();
+    assert_eq!(
+        (u.stellar_to_nebular.value(), u.stellar_to_nebular.std_dev()),
+        (0.44, 0.1)
+    );
     // Rule 6: a coefficient line applies after the selection, in any order of the lines.
     let mut a = Settings::DEFAULT;
-    a.apply_yaml("astroobs:\n  dust_curve.scale: 3\n  dust_curve: calzetti00\n").unwrap();
+    a.apply_yaml("astroobs:\n  dust_curve.scale: 3\n  dust_curve: calzetti00\n")
+        .unwrap();
     let mut b = Settings::DEFAULT;
-    b.apply_yaml("astroobs:\n  dust_curve: calzetti00\n  dust_curve.scale: 3\n").unwrap();
+    b.apply_yaml("astroobs:\n  dust_curve: calzetti00\n  dust_curve.scale: 3\n")
+        .unwrap();
     assert_eq!(a, b);
     assert_eq!(a.get("dust_curve.scale"), Ok(3.0));
     assert_eq!(a.get("dust_curve.blue_2"), Ok(CALZETTI00.blue[2]));
@@ -282,21 +324,44 @@ fn accepted_forms() {
     c.set_named("air_index", "iugg1999").unwrap();
     c.set("air_index.a2", 1.5e-6).unwrap();
     assert_eq!(c.get("air_index.a2"), Ok(1.5e-6));
-    assert_eq!(c.get("air_index.b1").unwrap_err().kind, ConfigErrorKind::UnknownKey);
+    assert_eq!(
+        c.get("air_index.b1").unwrap_err().kind,
+        ConfigErrorKind::UnknownKey
+    );
 }
 
 #[test]
 fn refused_forms_with_kind_line_and_range() {
     use ConfigErrorKind as K;
-    refused("astroobs:\n  no_such_key: 1\n", K::UnknownKey, 2, "no_such_key");
-    refused("astroobs:\n  ab_zero_point_sd: 1\n", K::UnknownKey, 2, "ab_zero_point_sd");
+    refused(
+        "astroobs:\n  no_such_key: 1\n",
+        K::UnknownKey,
+        2,
+        "no_such_key",
+    );
+    refused(
+        "astroobs:\n  ab_zero_point_sd: 1\n",
+        K::UnknownKey,
+        2,
+        "ab_zero_point_sd",
+    );
     refused("astroobs:\n  ab_zero_point: abc\n", K::BadNumber, 2, "abc");
     refused("astroobs:\n  ab_zero_point: inf\n", K::BadNumber, 2, "inf");
     refused("astroobs:\n  ab_zero_point: NaN\n", K::BadNumber, 2, "NaN");
-    refused("astroobs:\n  ab_zero_point: 1e999\n", K::BadNumber, 2, "1e999");
+    refused(
+        "astroobs:\n  ab_zero_point: 1e999\n",
+        K::BadNumber,
+        2,
+        "1e999",
+    );
     refused("astroobs:\n  ab_zero_point: 70\n", K::OutOfRange, 2, "70");
     refused("astroobs:\n  dust_curve.r_v: 0\n", K::OutOfRange, 2, "0");
-    refused("astroobs:\n  seeing_fried_factor: 2.5\n", K::OutOfRange, 2, "2.5");
+    refused(
+        "astroobs:\n  seeing_fried_factor: 2.5\n",
+        K::OutOfRange,
+        2,
+        "2.5",
+    );
     refused(
         "astroobs:\n  stellar_to_nebular: 0.4\n  stellar_to_nebular_sd: -0.1\n",
         K::NegativeStdDev,
@@ -304,7 +369,12 @@ fn refused_forms_with_kind_line_and_range() {
         "-0.1",
     );
     refused("astroobs:\n  dust_curve: foo\n", K::UnknownSet, 2, "foo");
-    refused("astroobs:\n  air_index:\n    set: \"foo\"\n", K::UnknownSet, 3, "foo");
+    refused(
+        "astroobs:\n  air_index:\n    set: \"foo\"\n",
+        K::UnknownSet,
+        3,
+        "foo",
+    );
     refused(
         "astroobs:\n  air_index:\n    set: ciddor1996\n    other:\n      a: 1\n",
         K::TooDeep,
@@ -318,15 +388,45 @@ fn refused_forms_with_kind_line_and_range() {
         "a",
     );
     refused("astroobs:\n\tab_zero_point: 48\n", K::BadSyntax, 2, "\t");
-    refused("astroobs:\n  ab_zero_point 48\n", K::BadSyntax, 2, "ab_zero_point 48");
+    refused(
+        "astroobs:\n  ab_zero_point 48\n",
+        K::BadSyntax,
+        2,
+        "ab_zero_point 48",
+    );
     refused("astroobs:\n  ab_zero_point: 4 8\n", K::BadSyntax, 2, "4 8");
-    refused("astroobs:\n  air_index:\nother: 1\n", K::BadSyntax, 2, "air_index");
+    refused(
+        "astroobs:\n  air_index:\nother: 1\n",
+        K::BadSyntax,
+        2,
+        "air_index",
+    );
     refused("astroobs:\n  - a\n", K::NotSupported, 2, "- a");
-    refused("astroobs:\n  ab_zero_point: [1, 2]\n", K::NotSupported, 2, "[1, 2]");
-    refused("astroobs:\n  ab_zero_point: {a: 1}\n", K::NotSupported, 2, "{a: 1}");
-    refused("astroobs:\n  ab_zero_point: &x 1\n", K::NotSupported, 2, "&x 1");
+    refused(
+        "astroobs:\n  ab_zero_point: [1, 2]\n",
+        K::NotSupported,
+        2,
+        "[1, 2]",
+    );
+    refused(
+        "astroobs:\n  ab_zero_point: {a: 1}\n",
+        K::NotSupported,
+        2,
+        "{a: 1}",
+    );
+    refused(
+        "astroobs:\n  ab_zero_point: &x 1\n",
+        K::NotSupported,
+        2,
+        "&x 1",
+    );
     refused("astroobs:\n  ab_zero_point: *x\n", K::NotSupported, 2, "*x");
-    refused("astroobs:\n  ab_zero_point: !t 1\n", K::NotSupported, 2, "!t 1");
+    refused(
+        "astroobs:\n  ab_zero_point: !t 1\n",
+        K::NotSupported,
+        2,
+        "!t 1",
+    );
     refused("astroobs:\n  ab_zero_point: |\n", K::NotSupported, 2, "|");
     refused(
         "astroobs:\n  ab_zero_point: 48\n  ab_zero_point: 49\n",
@@ -340,10 +440,20 @@ fn refused_forms_with_kind_line_and_range() {
         4,
         "set",
     );
-    refused("astroobs:\n  st_zero_point: 21\nastroobs:\n", K::DuplicateSection, 3, "astroobs");
+    refused(
+        "astroobs:\n  st_zero_point: 21\nastroobs:\n",
+        K::DuplicateSection,
+        3,
+        "astroobs",
+    );
     refused("---\nastroobs:\n---\n", K::BadSyntax, 3, "---");
     refused("astroobs: 5\n", K::BadSyntax, 1, "astroobs: 5");
-    refused("  ab_zero_point: 48\n", K::BadSyntax, 1, "ab_zero_point: 48");
+    refused(
+        "  ab_zero_point: 48\n",
+        K::BadSyntax,
+        1,
+        "ab_zero_point: 48",
+    );
 }
 
 #[test]
@@ -351,7 +461,8 @@ fn a_failing_apply_changes_nothing_even_after_valid_lines() {
     let mut s = Settings::DEFAULT;
     s.ab_zero_point = 48.55;
     let before = s;
-    let t = "astroobs:\n  st_zero_point: 21.2\n  velocity_convention: radio\n  dawes_coefficient: 1\n";
+    let t =
+        "astroobs:\n  st_zero_point: 21.2\n  velocity_convention: radio\n  dawes_coefficient: 1\n";
     let e = s.apply_yaml(t).unwrap_err();
     assert_eq!((e.kind, e.line), (ConfigErrorKind::OutOfRange, 4));
     assert_eq!(s, before);
@@ -434,9 +545,17 @@ fn forms_with_uncertainty() {
     let s = Settings::DEFAULT;
     let e = Measured::new(0.2, 0.02).unwrap();
     let a = dust_extinction_magnitude_with_u(&s, 0.55, e).unwrap();
-    assert_eq!(a.value.to_bits(), dust_extinction_magnitude_with(&s, 0.55, 0.2).unwrap().to_bits());
+    assert_eq!(
+        a.value.to_bits(),
+        dust_extinction_magnitude_with(&s, 0.55, 0.2)
+            .unwrap()
+            .to_bits()
+    );
     let k = dust_extinction_coefficient_with(&s, 0.55).unwrap();
-    assert!((a.std_dev - k * 0.02).abs() < 1e-15, "R_V of CCM has no standard deviation");
+    assert!(
+        (a.std_dev - k * 0.02).abs() < 1e-15,
+        "R_V of CCM has no standard deviation"
+    );
     let mut c = Settings::DEFAULT;
     c.set_named("dust_curve", "calzetti00").unwrap();
     let b = dust_extinction_magnitude_with_u(&c, 0.55, Measured::exact(0.2)).unwrap();

@@ -517,9 +517,7 @@ impl Settings {
     }
 
     pub(crate) fn get_kind(&self, key: &str) -> Result<f64, ConfigErrorKind> {
-        let (base, sd) = key
-            .strip_suffix("_sd")
-            .map_or((key, false), |b| (b, true));
+        let (base, sd) = key.strip_suffix("_sd").map_or((key, false), |b| (b, true));
         if base == "stellar_to_nebular" {
             return Ok(if sd {
                 self.stellar_to_nebular.std_dev()
@@ -534,9 +532,7 @@ impl Settings {
     }
 
     pub(crate) fn set_num_kind(&mut self, key: &str, v: f64) -> Result<(), ConfigErrorKind> {
-        let (base, sd) = key
-            .strip_suffix("_sd")
-            .map_or((key, false), |b| (b, true));
+        let (base, sd) = key.strip_suffix("_sd").map_or((key, false), |b| (b, true));
         let known = base == "stellar_to_nebular" || {
             let mut c = *self;
             c.slot_mut(base, sd).is_some()
@@ -660,8 +656,11 @@ impl Settings {
         let mut c = *self;
         for info in &KEYS {
             if info.kind == KeyKind::Number {
-                c.set_num_kind(info.key, self.get_kind(info.key).map_err(ConfigError::call)?)
-                    .map_err(ConfigError::call)?;
+                c.set_num_kind(
+                    info.key,
+                    self.get_kind(info.key).map_err(ConfigError::call)?,
+                )
+                .map_err(ConfigError::call)?;
             }
         }
         for sd in ["dust_curve.r_v_sd", "stellar_to_nebular_sd"] {
@@ -687,6 +686,7 @@ impl Settings {
     /// The section `astroobs` has every numeric field (and its `_sd` line when it is not 0) and
     /// every set field as a nested block with `set:` and all coefficients, in the order of the
     /// table of keys. Each line ends with a comment that holds the citation key.
+    #[must_use]
     pub fn yaml(&self) -> impl fmt::Display + '_ {
         YamlText(self)
     }

@@ -171,13 +171,12 @@ fn strip_comment(s: &str) -> &str {
     for (i, &b) in bytes.iter().enumerate() {
         match quote {
             Some(q) if b == q => quote = None,
-            Some(_) => {}
             None if (b == b'\'' || b == b'"') && (prev == b' ' || prev == b':') => quote = Some(b),
             None if b == b'#' && prev == b' ' => {
                 cut = i;
                 break;
             }
-            None => {}
+            _ => {}
         }
         prev = b;
     }
@@ -189,7 +188,11 @@ fn parse_value(v: &str) -> Result<&str, ConfigErrorKind> {
     let Some(first) = v.chars().next() else {
         return Err(ConfigErrorKind::BadSyntax);
     };
-    if matches!(first, '[' | '{' | '&' | '*' | '!' | '|' | '>' | '%' | '@' | '`') || v == "-" {
+    if matches!(
+        first,
+        '[' | '{' | '&' | '*' | '!' | '|' | '>' | '%' | '@' | '`'
+    ) || v == "-"
+    {
         return Err(ConfigErrorKind::NotSupported);
     }
     if v.starts_with("- ") {
@@ -206,8 +209,7 @@ fn parse_value(v: &str) -> Result<&str, ConfigErrorKind> {
             Ok(inner)
         };
     }
-    if v
-        .bytes()
+    if v.bytes()
         .all(|b| b.is_ascii_alphanumeric() || matches!(b, b'_' | b'.' | b'+' | b'-'))
     {
         Ok(v)
@@ -272,9 +274,9 @@ impl<'a> YamlIter<'a> {
         if rest.is_empty() {
             return None;
         }
-        let (line, adv) = rest
-            .find('\n')
-            .map_or((rest, rest.len()), |i| (rest.get(..i).unwrap_or(rest), i + 1));
+        let (line, adv) = rest.find('\n').map_or((rest, rest.len()), |i| {
+            (rest.get(..i).unwrap_or(rest), i + 1)
+        });
         let start = self.pos;
         self.pos += adv;
         self.line_no += 1;
@@ -287,9 +289,9 @@ impl<'a> YamlIter<'a> {
         (b.members == 0).then(|| err(ConfigErrorKind::BadSyntax, b.header_line, b.header_range))
     }
 
-    fn fail(&mut self, e: ConfigError) -> Option<Result<Entry<'a>, ConfigError>> {
+    fn fail(&mut self, e: ConfigError) -> Result<Entry<'a>, ConfigError> {
         self.done = true;
-        Some(Err(e))
+        Err(e)
     }
 
     #[expect(
@@ -306,7 +308,11 @@ impl<'a> YamlIter<'a> {
             let lead = raw.get(..indent).unwrap_or("");
             let body_full = raw.get(indent..).unwrap_or("");
             if lead.contains('\t') {
-                return self.fail(err(ConfigErrorKind::BadSyntax, no, (u(start), u(start + indent))));
+                return Some(self.fail(err(
+                    ConfigErrorKind::BadSyntax,
+                    no,
+                    (u(start), u(start + indent)),
+                )));
             }
             let body = strip_comment(body_full);
             if body.is_empty() {
@@ -314,7 +320,11 @@ impl<'a> YamlIter<'a> {
             }
             if indent == 0 && body == "---" {
                 if self.started {
-                    return self.fail(err(ConfigErrorKind::BadSyntax, no, (u(start), u(start + 3))));
+                    return Some(self.fail(err(
+                        ConfigErrorKind::BadSyntax,
+                        no,
+                        (u(start), u(start + 3)),
+                    )));
                 }
                 self.started = true;
                 continue;
@@ -328,22 +338,22 @@ impl<'a> YamlIter<'a> {
                 .or_else(|| body.strip_suffix(':').map(str::len));
             if indent == 0 {
                 if let Some(e) = self.close_block() {
-                    return self.fail(e);
+                    return Some(self.fail(e));
                 }
                 let Some(at) = split else {
-                    return self.fail(err(ConfigErrorKind::BadSyntax, no, line_range));
+                    return Some(self.fail(err(ConfigErrorKind::BadSyntax, no, line_range)));
                 };
                 let name = body.get(..at).unwrap_or("").trim_end();
                 if name == SECTION {
                     if self.seen_section {
-                        return self.fail(err(
+                        return Some(self.fail(err(
                             ConfigErrorKind::DuplicateSection,
                             no,
                             (u(body_start), u(body_start + name.len())),
-                        ));
+                        )));
                     }
                     if !body.get(at + 1..).unwrap_or("").trim().is_empty() {
-                        return self.fail(err(ConfigErrorKind::BadSyntax, no, line_range));
+                        return Some(self.fail(err(ConfigErrorKind::BadSyntax, no, line_range)));
                     }
                     self.seen_section = true;
                     self.part = Part::Mine;
@@ -355,16 +365,16 @@ impl<'a> YamlIter<'a> {
             }
             match self.part {
                 Part::Outside => {
-                    return self.fail(err(ConfigErrorKind::BadSyntax, no, line_range));
+                    return Some(self.fail(err(ConfigErrorKind::BadSyntax, no, line_range)));
                 }
                 Part::Other => continue,
                 Part::Mine => {}
             }
             if body == "-" || body.starts_with("- ") {
-                return self.fail(err(ConfigErrorKind::NotSupported, no, line_range));
+                return Some(self.fail(err(ConfigErrorKind::NotSupported, no, line_range)));
             }
             let Some(at) = split else {
-                return self.fail(err(ConfigErrorKind::BadSyntax, no, line_range));
+                return Some(self.fail(err(ConfigErrorKind::BadSyntax, no, line_range)));
             };
             let key = body.get(..at).unwrap_or("").trim_end();
             let value = body.get(at + 1..).unwrap_or("").trim_start();
@@ -375,32 +385,32 @@ impl<'a> YamlIter<'a> {
                 } else {
                     ConfigErrorKind::BadSyntax
                 };
-                return self.fail(err(kind, no, key_range));
+                return Some(self.fail(err(kind, no, key_range)));
             }
             let sec_indent = *self.sec_indent.get_or_insert(indent);
             // A line deeper than the header of a block member: the deeper level.
             if let Some(b) = self.block.as_mut() {
                 if let Some((hl, hr)) = b.deeper_from {
-                    return if indent > b.indent.unwrap_or(usize::MAX) {
+                    return Some(if indent > b.indent.unwrap_or(usize::MAX) {
                         self.fail(err(ConfigErrorKind::TooDeep, no, key_range))
                     } else {
                         self.fail(err(ConfigErrorKind::BadSyntax, hl, hr))
-                    };
+                    });
                 }
             }
             if indent < sec_indent {
-                return self.fail(err(ConfigErrorKind::BadSyntax, no, line_range));
+                return Some(self.fail(err(ConfigErrorKind::BadSyntax, no, line_range)));
             }
             let mut full = KeyBuf::new();
             let mut set_line = false;
             if indent == sec_indent {
                 if let Some(e) = self.close_block() {
-                    return self.fail(e);
+                    return Some(self.fail(e));
                 }
                 if value.is_empty() {
                     let mut name = KeyBuf::new();
                     if !name.push_str(key) {
-                        return self.fail(err(ConfigErrorKind::UnknownKey, no, key_range));
+                        return Some(self.fail(err(ConfigErrorKind::UnknownKey, no, key_range)));
                     }
                     self.block = Some(Block {
                         name,
@@ -413,18 +423,18 @@ impl<'a> YamlIter<'a> {
                     continue;
                 }
                 if !full.push_str(key) {
-                    return self.fail(err(ConfigErrorKind::UnknownKey, no, key_range));
+                    return Some(self.fail(err(ConfigErrorKind::UnknownKey, no, key_range)));
                 }
             } else {
                 let Some(b) = self.block.as_mut() else {
-                    return self.fail(err(ConfigErrorKind::BadSyntax, no, line_range));
+                    return Some(self.fail(err(ConfigErrorKind::BadSyntax, no, line_range)));
                 };
                 let b_indent = *b.indent.get_or_insert(indent);
                 if indent > b_indent {
-                    return self.fail(err(ConfigErrorKind::TooDeep, no, key_range));
+                    return Some(self.fail(err(ConfigErrorKind::TooDeep, no, key_range)));
                 }
                 if indent < b_indent {
-                    return self.fail(err(ConfigErrorKind::BadSyntax, no, line_range));
+                    return Some(self.fail(err(ConfigErrorKind::BadSyntax, no, line_range)));
                 }
                 if value.is_empty() {
                     b.deeper_from = Some((no, key_range));
@@ -439,7 +449,7 @@ impl<'a> YamlIter<'a> {
                     full.push_str(name.as_str()) && full.push_str(".") && full.push_str(key)
                 };
                 if !ok {
-                    return self.fail(err(ConfigErrorKind::UnknownKey, no, key_range));
+                    return Some(self.fail(err(ConfigErrorKind::UnknownKey, no, key_range)));
                 }
             }
             let value_off = off(body, value);
@@ -447,7 +457,11 @@ impl<'a> YamlIter<'a> {
             let unquoted = match parse_value(value) {
                 Ok(v) => v,
                 Err(kind) => {
-                    return self.fail(err(kind, no, (u(value_at), u(value_at + value.len()))));
+                    return Some(self.fail(err(
+                        kind,
+                        no,
+                        (u(value_at), u(value_at + value.len())),
+                    )));
                 }
             };
             let inner = off(value, unquoted);
@@ -519,11 +533,10 @@ fn env_entry<'a>(
         return Err(err(ConfigErrorKind::UnknownKey, line, key_range));
     };
     let (value, value_off) = match value.chars().next() {
-        Some(q @ ('"' | '\''))
-            if value.len() >= 2 && value.ends_with(q) =>
-        {
-            (value.get(1..value.len() - 1).unwrap_or(value), value_off + 1)
-        }
+        Some(q @ ('"' | '\'')) if value.len() >= 2 && value.ends_with(q) => (
+            value.get(1..value.len() - 1).unwrap_or(value),
+            value_off + 1,
+        ),
         _ => (value, value_off),
     };
     Ok(Entry {
@@ -542,9 +555,9 @@ impl<'a> Iterator for EnvIter<'a> {
     fn next(&mut self) -> Option<Self::Item> {
         while !self.done {
             let rest = self.text.get(self.pos..).filter(|r| !r.is_empty())?;
-            let (line, adv) = rest
-                .find('\n')
-                .map_or((rest, rest.len()), |i| (rest.get(..i).unwrap_or(rest), i + 1));
+            let (line, adv) = rest.find('\n').map_or((rest, rest.len()), |i| {
+                (rest.get(..i).unwrap_or(rest), i + 1)
+            });
             let start = self.pos;
             self.pos += adv;
             self.line_no += 1;
