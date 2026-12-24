@@ -6,6 +6,7 @@ cases). See docs/expansion/exact-numbers-rs.md for the rule and the marks.
 
 import re
 import sys
+from collections.abc import Iterator
 from fractions import Fraction
 from pathlib import Path
 
@@ -20,160 +21,157 @@ NUMBER = re.compile(
 )
 
 
-def scan(text):
-    """Return (code, comments): code has comments, strings and characters blanked, line by line."""
-    code = []
-    comments = {}
-    i, n, line = 0, len(text), 1
-    depth = 0
-    cur = []
+OPENERS = re.compile(
+    r"(?P<line>//[^\n]*)"
+    r"|(?P<block>/\*)"
+    r"|(?P<raw>(?<![A-Za-z0-9_])r#*\")"
+    r"|(?P<string>\"(?:\\.|[^\"\\])*\")"
+    r"|(?P<char>'(?:\\(?:x[0-9a-fA-F]{2}|u\{[0-9a-fA-F_]+\}|.)|[^\\'])')",
+    re.DOTALL,
+)
 
-    def newline():
-        nonlocal cur
-        code.append("".join(cur))
-        cur = []
 
-    while i < n:
-        c = text[i]
+def block_end(text: str, start: int) -> int:
+    """Return the index after the (nested) block comment that starts at `start`."""
+    depth, i = 0, start
+    while i < len(text):
         two = text[i : i + 2]
-        if depth:
-            if two == "/*":
-                depth += 1
-                i += 2
-            elif two == "*/":
-                depth -= 1
-                i += 2
-            else:
-                if c == "\n":
-                    newline()
-                    line += 1
-                i += 1
-            continue
-        if two == "//":
-            j = text.find("\n", i)
-            j = n if j < 0 else j
-            comments[line] = text[i:j]
-            i = j
-        elif two == "/*":
-            depth = 1
+        if two == "/*":
+            depth += 1
             i += 2
-        elif c == "r" and re.match(r'r#*"', text[i:]) and not (i and IDENT.match(text[i - 1])):
-            hashes = len(re.match(r"r(#*)", text[i:]).group(1))
-            end = text.find('"' + "#" * hashes, i + 2 + hashes)
-            end = n if end < 0 else end + 1 + hashes
-            for ch in text[i:end]:
-                if ch == "\n":
-                    newline()
-                    line += 1
-            cur.append(" ")
-            i = end
-        elif c == '"':
-            j = i + 1
-            while j < n and text[j] != '"':
-                j += 2 if text[j] == "\\" else 1
-            for ch in text[i : j + 1]:
-                if ch == "\n":
-                    newline()
-                    line += 1
-            cur.append(" ")
-            i = j + 1
-        elif c == "'":
-            m = re.match(r"'(?:\\(?:x[0-9a-fA-F]{2}|u\{[0-9a-fA-F_]+\}|.)|[^\\'])'", text[i:])
-            if m:
-                cur.append(" ")
-                i += m.end()
-            else:
-                cur.append(c)
-                i += 1
+        elif two == "*/":
+            depth -= 1
+            i += 2
+            if depth == 0:
+                return i
         else:
-            if c == "\n":
-                newline()
-                line += 1
-            else:
-                cur.append(c)
             i += 1
-    newline()
-    return code, comments
+    return len(text)
 
 
-def decimal_literals(code_line):
+def raw_end(text: str, start: int) -> int:
+    """Return the index after the raw string that starts at `start`."""
+    hashes = len(re.match(r"r(#*)", text[start:]).group(1))
+    end = text.find('"' + "#" * hashes, start + 2 + hashes)
+    return len(text) if end < 0 else end + 1 + hashes
+
+
+def blank(span: str) -> str:
+    """Return a blank of the same lines as `span`."""
+    return " " + "\n" * span.count("\n")
+
+
+def scan(text: str) -> tuple[list[str], dict[int, str]]:
+    """Return (code lines, line comments by line number); strings and comments are blanked."""
+    out: list[str] = []
+    comments: dict[int, str] = {}
+    pos = 0
+    while True:
+        m = OPENERS.search(text, pos)
+        if m is None:
+            out.append(text[pos:])
+            break
+        out.append(text[pos : m.start()])
+        kind = m.lastgroup
+        end = m.end()
+        if kind == "line":
+            comments[text.count("\n", 0, m.start()) + 1] = m.group()
+        elif kind == "block":
+            end = block_end(text, m.start())
+        elif kind == "raw":
+            end = raw_end(text, m.start())
+        out.append(blank(text[m.start() : end]) if kind != "line" else " ")
+        pos = end
+    return "".join(out).split("\n"), comments
+
+
+NUMBER_START = re.compile(r"(?<![A-Za-z0-9_])[0-9]")
+
+
+def literal_value(m: re.Match) -> Fraction | None:
+    """Return the value of a decimal literal, or None when the token is not one."""
+    suffix = m.group("suffix") or ""
+    decimal = bool(m.group("frac") or m.group("exp")) or suffix in ("f32", "f64")
+    if not decimal or re.match(r"0[xob]", m.group(0)):
+        return None
+    mant = (m.group("int") + (m.group("frac") or "")).replace("_", "").rstrip(".")
+    ex = (m.group("exp") or "e0")[1:].replace("_", "")
+    return Fraction(mant) * Fraction(10) ** int(ex)
+
+
+def decimal_literals(code_line: str) -> Iterator[tuple[str, Fraction]]:
     """Yield (text, value) for each decimal literal of one line of code."""
     pos = 0
-    while pos < len(code_line):
-        ch = code_line[pos]
-        if not ch.isdigit() or (pos and IDENT.match(code_line[pos - 1])):
-            pos += 1
-            continue
-        m = NUMBER.match(code_line, pos)
-        text = m.group(0)
-        prev = code_line[:pos].rstrip()
+    while True:
+        start = NUMBER_START.search(code_line, pos)
+        if start is None:
+            return
+        m = NUMBER.match(code_line, start.start())
         pos = m.end()
-        if prev.endswith(".") and not prev.endswith(".."):
-            continue  # tuple index
-        if re.match(r"0[xob]", text):
-            continue
-        suffix = m.group("suffix") or ""
-        if suffix and suffix not in ("f32", "f64"):
-            if not (m.group("exp") is None and suffix[0] in "eE"):
-                if not m.group("frac") and not m.group("exp"):
-                    continue
-        if suffix in ("f32", "f64") or m.group("frac") or m.group("exp"):
-            body = (m.group("int") + (m.group("frac") or "") + (m.group("exp") or "")).replace("_", "")
-            mant, _, ex = re.split(r"([eE])", body, maxsplit=1) if re.search("[eE]", body) else (body, "", "0")
-            value = Fraction(mant if not mant.endswith(".") else mant[:-1]) * Fraction(10) ** int(ex)
-            yield text, value
+        if code_line[: start.start()].rstrip().endswith(".") and not code_line[
+            : start.start()
+        ].rstrip().endswith(".."):
+            continue  # a tuple index
+        value = literal_value(m)
+        if value is not None:
+            yield m.group(0), value
 
 
-def is_binary_exact(value):
+def is_binary_exact(value: Fraction) -> bool:
+    """Tell whether the decimal text of a literal is exact in binary."""
     den = value.denominator
     return den & (den - 1) == 0
 
 
-def is_power_of_ten(value):
-    if value.denominator != 1 or value < 1:
-        return False
-    return set(str(value.numerator)[1:]) <= {"0"} and str(value.numerator)[0] == "1"
+def is_power_of_ten(value: Fraction) -> bool:
+    """Tell whether the value is 10 to a power of 0 or more."""
+    return value.denominator == 1 and re.fullmatch(r"10*", str(value.numerator)) is not None
 
 
-def check_text(text, name="<text>"):
+MARK = re.compile(
+    r"//\s*(cited-begin|cited-end|cited|exact-ok-begin|exact-ok-end|exact-ok)\b(:?)(.*)$"
+)
+NEEDS_TEXT = ("cited", "exact-ok", "cited-begin", "exact-ok-begin")
+
+
+def read_mark(comment: str, where: str) -> tuple[str | None, list[str]]:
+    """Return the kind of the mark of a comment and the errors of a mark without text."""
+    m = MARK.match(comment)
+    if m is None:
+        return None, []
+    kind, colon, rest = m.group(1), m.group(2), m.group(3).strip()
+    if kind in NEEDS_TEXT and not (colon and rest):
+        return None, [f"{where}: mark `{kind}` has no text after the colon"]
+    return kind, []
+
+
+def check_text(text: str, name: str = "<text>") -> list[str]:
     """Return a list of error messages."""
-    errors = []
+    errors: list[str] = []
     code, comments = scan(text)
-    cut = len(code)
-    for idx, line in enumerate(code):
-        if line.strip() == "#[cfg(test)]":
-            cut = idx
-            break
-    cited = exact = False
+    cut = next((i for i, line in enumerate(code) if line.strip() == "#[cfg(test)]"), len(code))
+    state = {"cited": False, "exact": False}
+    flips = {
+        "cited-begin": ("cited", True),
+        "cited-end": ("cited", False),
+        "exact-ok-begin": ("exact", True),
+        "exact-ok-end": ("exact", False),
+    }
     for idx in range(cut):
         no = idx + 1
-        mark = comments.get(no, "")
-        kind = None
-        m = re.match(r"//\s*(cited-begin|cited-end|cited|exact-ok-begin|exact-ok-end|exact-ok)\b(:?)(.*)$", mark)
-        if m:
-            kind, colon, rest = m.group(1), m.group(2), m.group(3).strip()
-            if kind in ("cited", "exact-ok", "cited-begin", "exact-ok-begin"):
-                if not colon or not rest:
-                    errors.append(f"{name}:{no}: mark `{kind}` has no text after the colon")
-                    kind = None
-        if kind == "cited-begin":
-            cited = True
-        elif kind == "cited-end":
-            cited = False
-        elif kind == "exact-ok-begin":
-            exact = True
-        elif kind == "exact-ok-end":
-            exact = False
+        kind, bad = read_mark(comments.get(no, ""), f"{name}:{no}")
+        errors += bad
+        if kind in flips:
+            state[flips[kind][0]] = flips[kind][1]
+        covered = state["cited"] or state["exact"] or kind in ("cited", "exact-ok")
         for text_lit, value in decimal_literals(code[idx]):
-            if is_binary_exact(value) or is_power_of_ten(value):
-                continue
-            if cited or exact or kind in ("cited", "exact-ok"):
-                continue
-            errors.append(f"{name}:{no}: decimal literal {text_lit} is not exact")
+            if not (is_binary_exact(value) or is_power_of_ten(value) or covered):
+                errors.append(f"{name}:{no}: decimal literal {text_lit} is not exact")
     return errors
 
 
-def run_check():
+def run_check() -> int:
+    """Check each file of the scope list; return the exit code."""
     errors = []
     for raw in SCOPE.read_text().splitlines():
         rel = raw.strip()
@@ -192,7 +190,8 @@ def run_check():
     return 0
 
 
-def self_test():
+def self_test() -> int:
+    """Run the cases of each form that passes, each form that fails and each token form."""
     cases = [
         ("fn f() { let a = 0.3333333333333333; }", 1),
         ("fn f() { let a = 1.0 / 3.0; }", 0),
@@ -227,7 +226,8 @@ def self_test():
     return 0
 
 
-def main(argv):
+def main(argv: list[str]) -> int:
+    """Run the self-test or the check."""
     if "--self-test" in argv:
         return self_test()
     return run_check()
