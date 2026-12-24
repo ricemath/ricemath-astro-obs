@@ -2,6 +2,7 @@
 
 ## Unreleased
 
+- New module `spectrum` (Rust): air and vacuum wavelengths for four named sets, the radio, optical and relativistic velocity conventions, line widths, a power-law K-correction and `log10_nu_l_nu`. See `docs/expansion/spectrum-conventions-rs.md`.
 - Documentation: new guide page `docs/guide/numbers-with-an-uncertainty.md` (plain and uncertain call side by side, warnings, unavailable outputs, correlated inputs), a later section in `README.md`, and a limits and corners line for each `_u` function in `docs/pages/functions.md`. Plain calls do not change.
 - Repository: the scratch folder `scratch-gate/` (logs and a helper script left by a task run) is removed; no tool, test or document used it. `tools/gate.sh` now fails when a tracked path at the repository root starts with `scratch-` or is `msg.tmp/`, and names each such path.
 - Java: tests only, no change to results: `PlainCompatTest` and `tests/java_plain_compat.rs` check that every in-scope plain `double` and `float` call compiles without a cast and keeps its return type, result bits and errors; `java/README.md` has a section that shows plain and measured calls side by side.

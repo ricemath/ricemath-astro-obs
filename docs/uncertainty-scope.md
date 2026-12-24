@@ -83,3 +83,13 @@ the other side) is not a seam.
 | `dust_extinction_ratio` | dust | not in scope | uncertain and f32 forms of the dust functions are not written yet (see docs/expansion/dust-extinction-curves-rs.md); row written by hand | | |
 | `flux_corrected_for_extinction` | dust | not in scope | uncertain and f32 forms of the dust functions are not written yet (see docs/expansion/dust-extinction-curves-rs.md); row written by hand | | |
 | `stellar_colour_excess` | dust | not in scope | uncertain and f32 forms of the dust functions are not written yet (see docs/expansion/dust-extinction-curves-rs.md); row written by hand | | |
+| `air_refractivity` | spectrum | not in scope | uncertain and f32 forms of the spectrum functions are not written yet (see docs/expansion/spectrum-conventions-rs.md); row written by hand | | |
+| `air_wavelength_from_vacuum` | spectrum | not in scope | uncertain and f32 forms of the spectrum functions are not written yet (see docs/expansion/spectrum-conventions-rs.md); row written by hand | | |
+| `vacuum_wavelength_from_air` | spectrum | not in scope | uncertain and f32 forms of the spectrum functions are not written yet (see docs/expansion/spectrum-conventions-rs.md); row written by hand | | |
+| `velocity_from_redshift` | spectrum | not in scope | uncertain and f32 forms of the spectrum functions are not written yet (see docs/expansion/spectrum-conventions-rs.md); row written by hand | | |
+| `velocity_from_wavelength` | spectrum | not in scope | uncertain and f32 forms of the spectrum functions are not written yet (see docs/expansion/spectrum-conventions-rs.md); row written by hand | | |
+| `redshift_from_velocity` | spectrum | not in scope | uncertain and f32 forms of the spectrum functions are not written yet (see docs/expansion/spectrum-conventions-rs.md); row written by hand | | |
+| `line_width_km_s` | spectrum | not in scope | uncertain and f32 forms of the spectrum functions are not written yet (see docs/expansion/spectrum-conventions-rs.md); row written by hand | | |
+| `line_width_intrinsic` | spectrum | not in scope | uncertain and f32 forms of the spectrum functions are not written yet (see docs/expansion/spectrum-conventions-rs.md); row written by hand | | |
+| `k_correction_power_law` | spectrum | not in scope | uncertain and f32 forms of the spectrum functions are not written yet (see docs/expansion/spectrum-conventions-rs.md); row written by hand | | |
+| `log10_nu_l_nu` | spectrum | not in scope | uncertain and f32 forms of the spectrum functions are not written yet (see docs/expansion/spectrum-conventions-rs.md); row written by hand | | |
