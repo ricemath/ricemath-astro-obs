@@ -193,9 +193,11 @@ def wrap(plain: Callable[..., object], name: str) -> Callable[..., object]:
     failures = _fail_types()
     signature = _signature(plain)
 
-    def fallback(args: tuple[object, ...], kwargs: dict[str, object]) -> object:
+    def fallback(
+        args: tuple[object, ...], kwargs: dict[str, object], error: BaseException
+    ) -> object:
         if signature is None:
-            raise
+            raise error
         try:
             bound = signature.bind(*args, **kwargs)
         except TypeError:
@@ -203,9 +205,9 @@ def wrap(plain: Callable[..., object], name: str) -> Callable[..., object]:
         items = list(bound.arguments.items())
         if batch:
             _reject_batch(name, items)
-            raise
+            raise error
         if name != base or not _can_propagate(base, items):
-            raise
+            raise error
         return propagate(base, [k for k, _ in items], [v for _, v in items])
 
     @functools.wraps(plain)
@@ -214,7 +216,7 @@ def wrap(plain: Callable[..., object], name: str) -> Callable[..., object]:
             return plain(*args, **kwargs)
         except failures as error:
             try:
-                return fallback(args, kwargs)
+                return fallback(args, kwargs, error)
             except _BindError:
                 raise error from None
 

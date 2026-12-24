@@ -10,8 +10,8 @@ import inspect
 import math
 import sys
 import warnings
-from typing import Any
 from pathlib import Path
+from typing import Any
 
 import pytest
 
