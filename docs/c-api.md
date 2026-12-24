@@ -2470,9 +2470,52 @@ Each function name has a `double` form `rm_astroobs_<name>` and a `float` form `
 
 - **Method:** It adds the fluxes, 10 to the power of minus 0.4 times each magnitude, and returns minus 2.5 times the base-10 logarithm of the sum.
 
-## Propagation exports
+## Numbers with an uncertainty
 
-The optional header `ricemath_astro_obs_uncertain.h` has a `_propagate` export for each function in scope of `docs/uncertainty-scope.md`. Pass `value` and `std_dev` arrays in the plain input order (grouped inputs flattened in order), `corr` as a row-major n by n matrix or NULL for independent inputs, and the outputs `out_value`, `out_std_dev`, `out_note` and, if you want the gradient, `out_grad` (row-major, NULL to skip). The variance is the sum of g[i] g[j] u[i] u[j] r[i][j]. The gradient keeps the partial derivative of an exact input. A negative, infinite or NaN `std_dev` gives an invalid-input error that names `std_dev`; on any error no output memory changes. An input whose value plus or minus two standard deviations leaves its range gives status 0 and the `near_limit` note; an interval that only touches the boundary gives no note.
+Plain calls stay as they are. If your inputs have a standard deviation, include the optional header `ricemath_astro_obs_uncertain.h` as well. For each function in scope of `docs/uncertainty-scope.md` it declares two calls: `rm_astroobs_<name>_u` for `double` and `rm_astroobs_<name>_f32_u` for `float`. Each real input of the plain call becomes a measured input (`rm_measured` or `rm_measured_f32`: the value, then the standard deviation in the unit of the value), in the plain order. The result is one measured output (`rm_measured_out` or `rm_measured_out_f32`: value, standard deviation, then `note`). The error detail stays last. A temperature deviation is a difference. The value has the bits of the plain result.
+
+Plain call and measured call side by side:
+
+```c
+double airmass;
+int32_t code = rm_astroobs_airmass_spherical(0.5, 758.0, &airmass, NULL);
+
+rm_measured_out y;
+rm_measured zenith = { 0.5, 0.01 };
+rm_measured radius_ratio = { 758.0, 0.0 };   /* exact: deviation 0 */
+int32_t code_u = rm_astroobs_airmass_spherical_u(zenith, radius_ratio, &y, NULL);
+```
+
+Read `note` after every call, also when the status is 0. A note of 0 means no report. Otherwise the note is `kind + 256 * (input position + 1)`: kind 1 is `near_limit` (an input is within two standard deviations of the edge of its range) and kind 2 is `unavailable`. `rm_astro_obs_note_text` gives the text of the kind; do not free it.
+
+```c
+#include <stdio.h>
+#include <stdint.h>
+#include "ricemath_astro_obs_uncertain.h"
+
+int main(void) {
+    rm_measured zenith = { 1.5707, 0.01 };      /* close to the limit */
+    rm_measured radius_ratio = { 758.0, 0.0 };
+    rm_measured_out y;
+    int32_t code = rm_astroobs_airmass_spherical_u(zenith, radius_ratio, &y, NULL);
+    if (code != RM_ASTROOBS_OK) {
+        printf("error: %s\n", rm_astroobs_error_kind_name(code));
+        return 1;
+    }
+    printf("status 0, note: %s\n", rm_astro_obs_note_text(y.note));
+    return 0;
+}
+```
+
+```text
+status 0, note: near_limit
+```
+
+A negative, infinite or NaN `std_dev` gives an invalid-input error that names the input and the field `std_dev`. On any error the output memory does not change.
+
+### Lower-level form
+
+The `_propagate` exports of the same header have the full gradient and a correlation matrix. Pass `value` and `std_dev` arrays in the plain input order (grouped inputs flattened in order), `corr` as a row-major n by n matrix or NULL for independent inputs, and the outputs `out_value`, `out_std_dev`, `out_note` and, if you want the gradient, `out_grad` (row-major, NULL to skip). The variance is the sum of g[i] g[j] u[i] u[j] r[i][j]. The gradient keeps the partial derivative of an exact input. A negative, infinite or NaN `std_dev` gives an invalid-input error that names `std_dev`; on any error no output memory changes. An input whose value plus or minus two standard deviations leaves its range gives status 0 and the `near_limit` note; an interval that only touches the boundary gives no note.
 
 ## Errors
 
