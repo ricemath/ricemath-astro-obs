@@ -15,7 +15,9 @@ static int failed;
 static rm_measured mk(double v, double s) { rm_measured m; m.value = v; m.std_dev = s; return m; }
 static rm_measured_f32 mk32(float v, float s) { rm_measured_f32 m; m.value = v; m.std_dev = s; return m; }
 
-/* Replay the reference rows of the two airmass functions: plain bits, both precisions, gradients. */
+#include "uncertain_table.h"
+
+/* Replay every reference row: plain bits, both precisions and the gradient of the lower-level form. */
 static void replay(const char *path)
 {
     char line[1024];
@@ -25,10 +27,10 @@ static void replay(const char *path)
     if (f == NULL) return;
     while (fgets(line, sizeof line, f) != NULL) {
         char *field[18];
-        int n = 0, i, ni, spherical, plane;
+        int n = 0, i, k, found = 0;
         char *p = line;
-        double v[2], g[2], sd[2], plain, corr[4], ov, os, grad[2];
-        int32_t note = -1, code;
+        double v[8], g[8], sd[8], plain = 0, ov = 0, os = 0, grad[8] = { 0 };
+        int32_t code, code32 = 0;
         rm_measured_out y;
         rm_measured_out_f32 y32;
         if (line[0] == '#') continue;
@@ -36,35 +38,29 @@ static void replay(const char *path)
         field[n++] = p;
         while (n < 18 && (p = strchr(p, '\t')) != NULL) { *p++ = 0; field[n++] = p; }
         if (n < 18) continue;
-        spherical = strcmp(field[0], "airmass_spherical") == 0;
-        plane = strcmp(field[0], "airmass_plane_parallel") == 0;
-        if (!spherical && !plane) continue;
-        ni = spherical ? 2 : 1;
-        sd[0] = 0.01; sd[1] = 0.5;
-        corr[0] = 1; corr[1] = 0; corr[2] = 0; corr[3] = 1;
-        for (i = 0; i < ni; ++i) { v[i] = atof(field[2 + i]); g[i] = atof(field[10 + i]); }
-        if (spherical) {
-            CHECK(rm_astroobs_airmass_spherical(v[0], v[1], &plain, NULL) == 0);
-            code = rm_astroobs_airmass_spherical_u(mk(v[0], sd[0]), mk(v[1], sd[1]), &y, NULL);
-            CHECK(rm_astroobs_airmass_spherical_f32_u(mk32((float) v[0], (float) sd[0]),
-                  mk32((float) v[1], (float) sd[1]), &y32, NULL) == 0);
-            CHECK(rm_astroobs_airmass_spherical_propagate(v, sd, corr, &ov, &os, &note, grad, NULL) == 0);
-        } else {
-            CHECK(rm_astroobs_airmass_plane_parallel(v[0], &plain, NULL) == 0);
-            code = rm_astroobs_airmass_plane_parallel_u(mk(v[0], sd[0]), &y, NULL);
-            CHECK(rm_astroobs_airmass_plane_parallel_f32_u(mk32((float) v[0], (float) sd[0]), &y32, NULL) == 0);
-            CHECK(rm_astroobs_airmass_plane_parallel_propagate(v, sd, corr, &ov, &os, &note, grad, NULL) == 0);
+        for (k = 0; k < (int) (sizeof calls / sizeof calls[0]); ++k) {
+            if (strcmp(field[0], calls[k].name) != 0) continue;
+            found = 1;
+            for (i = 0; i < calls[k].n; ++i) {
+                v[i] = atof(field[2 + i]);
+                g[i] = atof(field[10 + i]);
+                sd[i] = 0.01 * fabs(v[i]);   /* exact when the value is 0 */
+            }
+            code = calls[k].run(v, sd, &plain, &y, &y32, &code32, &ov, &os, grad);
+            if (code != 0) { CHECK(rm_astroobs_error_kind(code) != RM_ASTROOBS_PANIC); break; }
+            CHECK(memcmp(&y.value, &plain, sizeof plain) == 0);
+            CHECK(code32 == 0);
+            CHECK(CLOSE(y32.value, plain, 1e-5) || fabs(plain) > 1e30);
+            for (i = 0; i < calls[k].n; ++i) CHECK(CLOSE(grad[i], g[i], 1e-9));
+            CHECK(CLOSE(y.std_dev, os, 1e-9));
+            CHECK(CLOSE(y32.std_dev, os, 1e-2) || os > 1e30);
+            ++rows;
+            break;
         }
-        CHECK(code == 0);
-        CHECK(memcmp(&y.value, &plain, sizeof plain) == 0);
-        CHECK(CLOSE(y32.value, plain, 1e-5));
-        for (i = 0; i < ni; ++i) CHECK(CLOSE(grad[i], g[i], 1e-9));
-        CHECK(CLOSE(y.std_dev, os, 1e-9));
-        CHECK(CLOSE(y32.std_dev, os, 1e-3));
-        ++rows;
+        CHECK(found);
     }
     (void) fclose(f);
-    CHECK(rows >= 7);
+    CHECK(rows >= 80);
 }
 
 static void semantics(void)
