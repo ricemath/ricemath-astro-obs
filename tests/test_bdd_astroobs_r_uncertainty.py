@@ -18,7 +18,11 @@ LIBDIR = ROOT / "target" / "release"
 
 R_BIN = shutil.which("Rscript")
 R_CMD = shutil.which("R")
-if R_BIN is None or R_CMD is None or not (LIBDIR / "libricemath_astro_obs_capi.so").exists():
+if (
+    R_BIN is None
+    or R_CMD is None
+    or not (LIBDIR / "libricemath_astro_obs_capi.so").exists()
+):
     pytest.skip("R or the built C library is missing", allow_module_level=True)
 
 DETAILS: list[str] = []
@@ -52,7 +56,13 @@ def outcomes(tmp_path_factory: pytest.TempPathFactory) -> dict[str, tuple[int, b
     assert install.returncode == 0, install.stdout + install.stderr
     started = time.monotonic()
     run = subprocess.run(
-        [R_BIN, "-e", SCRIPT, str(lib), str(ROOT / "r/tests/testthat/test-uncertain.R")],
+        [
+            R_BIN,
+            "-e",
+            SCRIPT,
+            str(lib),
+            str(ROOT / "r/tests/testthat/test-uncertain.R"),
+        ],
         capture_output=True,
         text=True,
         check=False,
