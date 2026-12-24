@@ -63,3 +63,4 @@ like( dies { $call->( [], 1, 1 ) }, qr/expected\ a\ number/xms, 'array reference
     ok( exists $jump->{unavailable}{gradient}, 'gradient reason' );
 }
 done_testing;
+1;
