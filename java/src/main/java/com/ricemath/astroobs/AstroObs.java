@@ -1350,7 +1350,8 @@ public final class AstroObs {
      * @throws AstroObsException if an array size is wrong, the C library rejects an input
      *     or the output is unavailable
      */
-    public static MeasuredResult airmassPlaneParallelPropagate(double[] values, double[] stdDevs, double[][] correlation) {
+    public static MeasuredResult airmassPlaneParallelPropagate(
+            double[] values, double[] stdDevs, double[][] correlation) {
         return Native.callPropagate("airmass_plane_parallel_propagate", "airmass_plane_parallel",
             java.util.List.of("zenith"), values, stdDevs, correlation);
     }
@@ -1373,7 +1374,8 @@ public final class AstroObs {
      * @throws AstroObsException if an array size is wrong, the C library rejects an input
      *     or the output is unavailable
      */
-    public static MeasuredResult airmassSphericalPropagate(double[] values, double[] stdDevs, double[][] correlation) {
+    public static MeasuredResult airmassSphericalPropagate(
+            double[] values, double[] stdDevs, double[][] correlation) {
         return Native.callPropagate("airmass_spherical_propagate", "airmass_spherical",
             java.util.List.of("zenith", "radius_ratio"), values, stdDevs, correlation);
     }
@@ -1396,7 +1398,8 @@ public final class AstroObs {
      * @throws AstroObsException if an array size is wrong, the C library rejects an input
      *     or the output is unavailable
      */
-    public static MeasuredResult airmassExponentialPropagate(double[] values, double[] stdDevs, double[][] correlation) {
+    public static MeasuredResult airmassExponentialPropagate(
+            double[] values, double[] stdDevs, double[][] correlation) {
         return Native.callPropagate("airmass_exponential_propagate", "airmass_exponential",
             java.util.List.of("zenith", "radius_ratio"), values, stdDevs, correlation);
     }
@@ -1420,7 +1423,8 @@ public final class AstroObs {
      * @throws AstroObsException if an array size is wrong, the C library rejects an input
      *     or the output is unavailable
      */
-    public static MeasuredResult observedMagnitudePropagate(double[] values, double[] stdDevs, double[][] correlation) {
+    public static MeasuredResult observedMagnitudePropagate(
+            double[] values, double[] stdDevs, double[][] correlation) {
         return Native.callPropagate("observed_magnitude_propagate", "observed_magnitude",
             java.util.List.of("magnitude", "coefficient", "airmass"), values, stdDevs, correlation);
     }
@@ -1444,7 +1448,8 @@ public final class AstroObs {
      * @throws AstroObsException if an array size is wrong, the C library rejects an input
      *     or the output is unavailable
      */
-    public static MeasuredResult extraAtmosphericMagnitudePropagate(double[] values, double[] stdDevs, double[][] correlation) {
+    public static MeasuredResult extraAtmosphericMagnitudePropagate(
+            double[] values, double[] stdDevs, double[][] correlation) {
         return Native.callPropagate("extra_atmospheric_magnitude_propagate", "extra_atmospheric_magnitude",
             java.util.List.of("magnitude", "coefficient", "airmass"), values, stdDevs, correlation);
     }
@@ -1467,7 +1472,8 @@ public final class AstroObs {
      * @throws AstroObsException if an array size is wrong, the C library rejects an input
      *     or the output is unavailable
      */
-    public static MeasuredResult transmissionPropagate(double[] values, double[] stdDevs, double[][] correlation) {
+    public static MeasuredResult transmissionPropagate(
+            double[] values, double[] stdDevs, double[][] correlation) {
         return Native.callPropagate("transmission_propagate", "transmission",
             java.util.List.of("optical_depth", "airmass"), values, stdDevs, correlation);
     }
@@ -1489,7 +1495,8 @@ public final class AstroObs {
      * @throws AstroObsException if an array size is wrong, the C library rejects an input
      *     or the output is unavailable
      */
-    public static MeasuredResult extinctionFromOpticalDepthPropagate(double[] values, double[] stdDevs, double[][] correlation) {
+    public static MeasuredResult extinctionFromOpticalDepthPropagate(
+            double[] values, double[] stdDevs, double[][] correlation) {
         return Native.callPropagate("extinction_from_optical_depth_propagate", "extinction_from_optical_depth",
             java.util.List.of("optical_depth"), values, stdDevs, correlation);
     }
@@ -1511,7 +1518,8 @@ public final class AstroObs {
      * @throws AstroObsException if an array size is wrong, the C library rejects an input
      *     or the output is unavailable
      */
-    public static MeasuredResult opticalDepthFromExtinctionPropagate(double[] values, double[] stdDevs, double[][] correlation) {
+    public static MeasuredResult opticalDepthFromExtinctionPropagate(
+            double[] values, double[] stdDevs, double[][] correlation) {
         return Native.callPropagate("optical_depth_from_extinction_propagate", "optical_depth_from_extinction",
             java.util.List.of("coefficient"), values, stdDevs, correlation);
     }
@@ -1536,7 +1544,8 @@ public final class AstroObs {
      * @throws AstroObsException if an array size is wrong, the C library rejects an input
      *     or the output is unavailable
      */
-    public static MeasuredResult opticalDepthPowerLawPropagate(double[] values, double[] stdDevs, double[][] correlation) {
+    public static MeasuredResult opticalDepthPowerLawPropagate(
+            double[] values, double[] stdDevs, double[][] correlation) {
         return Native.callPropagate("optical_depth_power_law_propagate", "optical_depth_power_law",
             java.util.List.of("tau_ref", "wavelength", "wavelength_ref", "exponent"), values, stdDevs, correlation);
     }
@@ -1561,7 +1570,8 @@ public final class AstroObs {
      * @throws AstroObsException if an array size is wrong, the C library rejects an input
      *     or the output is unavailable
      */
-    public static MeasuredResult angstromExponentPropagate(double[] values, double[] stdDevs, double[][] correlation) {
+    public static MeasuredResult angstromExponentPropagate(
+            double[] values, double[] stdDevs, double[][] correlation) {
         return Native.callPropagate("angstrom_exponent_propagate", "angstrom_exponent",
             java.util.List.of("tau_1", "wavelength_1", "tau_2", "wavelength_2"), values, stdDevs, correlation);
     }
@@ -1587,7 +1597,8 @@ public final class AstroObs {
      * @throws AstroObsException if an array size is wrong, the C library rejects an input
      *     or the output is unavailable
      */
-    public static MeasuredResult rayleighOpticalDepthPropagate(double[] values, double[] stdDevs, double[][] correlation) {
+    public static MeasuredResult rayleighOpticalDepthPropagate(
+            double[] values, double[] stdDevs, double[][] correlation) {
         return Native.callPropagate("rayleigh_optical_depth_propagate", "rayleigh_optical_depth",
             java.util.List.of("tau_ref", "wavelength", "wavelength_ref", "pressure", "pressure_ref"), values, stdDevs, correlation);
     }
@@ -1609,7 +1620,8 @@ public final class AstroObs {
      * @throws AstroObsException if an array size is wrong, the C library rejects an input
      *     or the output is unavailable
      */
-    public static MeasuredResult abMagnitudePropagate(double[] values, double[] stdDevs, double[][] correlation) {
+    public static MeasuredResult abMagnitudePropagate(
+            double[] values, double[] stdDevs, double[][] correlation) {
         return Native.callPropagate("ab_magnitude_propagate", "ab_magnitude",
             java.util.List.of("flux_density"), values, stdDevs, correlation);
     }
@@ -1631,7 +1643,8 @@ public final class AstroObs {
      * @throws AstroObsException if an array size is wrong, the C library rejects an input
      *     or the output is unavailable
      */
-    public static MeasuredResult fluxDensityFromAbPropagate(double[] values, double[] stdDevs, double[][] correlation) {
+    public static MeasuredResult fluxDensityFromAbPropagate(
+            double[] values, double[] stdDevs, double[][] correlation) {
         return Native.callPropagate("flux_density_from_ab_propagate", "flux_density_from_ab",
             java.util.List.of("magnitude"), values, stdDevs, correlation);
     }
@@ -1653,7 +1666,8 @@ public final class AstroObs {
      * @throws AstroObsException if an array size is wrong, the C library rejects an input
      *     or the output is unavailable
      */
-    public static MeasuredResult stMagnitudePropagate(double[] values, double[] stdDevs, double[][] correlation) {
+    public static MeasuredResult stMagnitudePropagate(
+            double[] values, double[] stdDevs, double[][] correlation) {
         return Native.callPropagate("st_magnitude_propagate", "st_magnitude",
             java.util.List.of("flux_density"), values, stdDevs, correlation);
     }
@@ -1675,7 +1689,8 @@ public final class AstroObs {
      * @throws AstroObsException if an array size is wrong, the C library rejects an input
      *     or the output is unavailable
      */
-    public static MeasuredResult fluxDensityFromStPropagate(double[] values, double[] stdDevs, double[][] correlation) {
+    public static MeasuredResult fluxDensityFromStPropagate(
+            double[] values, double[] stdDevs, double[][] correlation) {
         return Native.callPropagate("flux_density_from_st_propagate", "flux_density_from_st",
             java.util.List.of("magnitude"), values, stdDevs, correlation);
     }
@@ -1698,7 +1713,8 @@ public final class AstroObs {
      * @throws AstroObsException if an array size is wrong, the C library rejects an input
      *     or the output is unavailable
      */
-    public static MeasuredResult fluxNuFromLambdaPropagate(double[] values, double[] stdDevs, double[][] correlation) {
+    public static MeasuredResult fluxNuFromLambdaPropagate(
+            double[] values, double[] stdDevs, double[][] correlation) {
         return Native.callPropagate("flux_nu_from_lambda_propagate", "flux_nu_from_lambda",
             java.util.List.of("flux_density", "wavelength"), values, stdDevs, correlation);
     }
@@ -1721,7 +1737,8 @@ public final class AstroObs {
      * @throws AstroObsException if an array size is wrong, the C library rejects an input
      *     or the output is unavailable
      */
-    public static MeasuredResult fluxLambdaFromNuPropagate(double[] values, double[] stdDevs, double[][] correlation) {
+    public static MeasuredResult fluxLambdaFromNuPropagate(
+            double[] values, double[] stdDevs, double[][] correlation) {
         return Native.callPropagate("flux_lambda_from_nu_propagate", "flux_lambda_from_nu",
             java.util.List.of("flux_density", "wavelength"), values, stdDevs, correlation);
     }
@@ -1745,7 +1762,8 @@ public final class AstroObs {
      * @throws AstroObsException if an array size is wrong, the C library rejects an input
      *     or the output is unavailable
      */
-    public static MeasuredResult zenithDistancePropagate(double[] values, double[] stdDevs, double[][] correlation) {
+    public static MeasuredResult zenithDistancePropagate(
+            double[] values, double[] stdDevs, double[][] correlation) {
         return Native.callPropagate("zenith_distance_propagate", "zenith_distance",
             java.util.List.of("hour_angle", "declination", "latitude"), values, stdDevs, correlation);
     }
@@ -1769,7 +1787,8 @@ public final class AstroObs {
      * @throws AstroObsException if an array size is wrong, the C library rejects an input
      *     or the output is unavailable
      */
-    public static MeasuredResult parallacticAnglePropagate(double[] values, double[] stdDevs, double[][] correlation) {
+    public static MeasuredResult parallacticAnglePropagate(
+            double[] values, double[] stdDevs, double[][] correlation) {
         return Native.callPropagate("parallactic_angle_propagate", "parallactic_angle",
             java.util.List.of("hour_angle", "declination", "latitude"), values, stdDevs, correlation);
     }
@@ -1793,7 +1812,8 @@ public final class AstroObs {
      * @throws AstroObsException if an array size is wrong, the C library rejects an input
      *     or the output is unavailable
      */
-    public static MeasuredResult hourAngleAtZenithDistancePropagate(double[] values, double[] stdDevs, double[][] correlation) {
+    public static MeasuredResult hourAngleAtZenithDistancePropagate(
+            double[] values, double[] stdDevs, double[][] correlation) {
         return Native.callPropagate("hour_angle_at_zenith_distance_propagate", "hour_angle_at_zenith_distance",
             java.util.List.of("zenith", "declination", "latitude"), values, stdDevs, correlation);
     }
@@ -1817,7 +1837,8 @@ public final class AstroObs {
      * @throws AstroObsException if an array size is wrong, the C library rejects an input
      *     or the output is unavailable
      */
-    public static MeasuredResult zenithDistanceRatePropagate(double[] values, double[] stdDevs, double[][] correlation) {
+    public static MeasuredResult zenithDistanceRatePropagate(
+            double[] values, double[] stdDevs, double[][] correlation) {
         return Native.callPropagate("zenith_distance_rate_propagate", "zenith_distance_rate",
             java.util.List.of("hour_angle", "declination", "latitude"), values, stdDevs, correlation);
     }
@@ -1841,7 +1862,8 @@ public final class AstroObs {
      * @throws AstroObsException if an array size is wrong, the C library rejects an input
      *     or the output is unavailable
      */
-    public static MeasuredResult parallacticAngleRatePropagate(double[] values, double[] stdDevs, double[][] correlation) {
+    public static MeasuredResult parallacticAngleRatePropagate(
+            double[] values, double[] stdDevs, double[][] correlation) {
         return Native.callPropagate("parallactic_angle_rate_propagate", "parallactic_angle_rate",
             java.util.List.of("hour_angle", "declination", "latitude"), values, stdDevs, correlation);
     }
@@ -1863,7 +1885,8 @@ public final class AstroObs {
      * @throws AstroObsException if an array size is wrong, the C library rejects an input
      *     or the output is unavailable
      */
-    public static MeasuredResult magnitudeFromFluxRatioPropagate(double[] values, double[] stdDevs, double[][] correlation) {
+    public static MeasuredResult magnitudeFromFluxRatioPropagate(
+            double[] values, double[] stdDevs, double[][] correlation) {
         return Native.callPropagate("magnitude_from_flux_ratio_propagate", "magnitude_from_flux_ratio",
             java.util.List.of("ratio"), values, stdDevs, correlation);
     }
@@ -1885,7 +1908,8 @@ public final class AstroObs {
      * @throws AstroObsException if an array size is wrong, the C library rejects an input
      *     or the output is unavailable
      */
-    public static MeasuredResult fluxRatioFromMagnitudePropagate(double[] values, double[] stdDevs, double[][] correlation) {
+    public static MeasuredResult fluxRatioFromMagnitudePropagate(
+            double[] values, double[] stdDevs, double[][] correlation) {
         return Native.callPropagate("flux_ratio_from_magnitude_propagate", "flux_ratio_from_magnitude",
             java.util.List.of("magnitude_difference"), values, stdDevs, correlation);
     }
@@ -1908,7 +1932,8 @@ public final class AstroObs {
      * @throws AstroObsException if an array size is wrong, the C library rejects an input
      *     or the output is unavailable
      */
-    public static MeasuredResult magnitudeSumPropagate(double[] values, double[] stdDevs, double[][] correlation) {
+    public static MeasuredResult magnitudeSumPropagate(
+            double[] values, double[] stdDevs, double[][] correlation) {
         return Native.callPropagate("magnitude_sum_propagate", "magnitude_sum",
             java.util.List.of("magnitude_1", "magnitude_2"), values, stdDevs, correlation);
     }
@@ -1930,7 +1955,8 @@ public final class AstroObs {
      * @throws AstroObsException if an array size is wrong, the C library rejects an input
      *     or the output is unavailable
      */
-    public static MeasuredResult distanceModulusPropagate(double[] values, double[] stdDevs, double[][] correlation) {
+    public static MeasuredResult distanceModulusPropagate(
+            double[] values, double[] stdDevs, double[][] correlation) {
         return Native.callPropagate("distance_modulus_propagate", "distance_modulus",
             java.util.List.of("distance_pc"), values, stdDevs, correlation);
     }
@@ -1952,7 +1978,8 @@ public final class AstroObs {
      * @throws AstroObsException if an array size is wrong, the C library rejects an input
      *     or the output is unavailable
      */
-    public static MeasuredResult distanceFromModulusPropagate(double[] values, double[] stdDevs, double[][] correlation) {
+    public static MeasuredResult distanceFromModulusPropagate(
+            double[] values, double[] stdDevs, double[][] correlation) {
         return Native.callPropagate("distance_from_modulus_propagate", "distance_from_modulus",
             java.util.List.of("modulus"), values, stdDevs, correlation);
     }
@@ -1975,7 +2002,8 @@ public final class AstroObs {
      * @throws AstroObsException if an array size is wrong, the C library rejects an input
      *     or the output is unavailable
      */
-    public static MeasuredResult absoluteMagnitudePropagate(double[] values, double[] stdDevs, double[][] correlation) {
+    public static MeasuredResult absoluteMagnitudePropagate(
+            double[] values, double[] stdDevs, double[][] correlation) {
         return Native.callPropagate("absolute_magnitude_propagate", "absolute_magnitude",
             java.util.List.of("magnitude", "distance_pc"), values, stdDevs, correlation);
     }
@@ -1998,7 +2026,8 @@ public final class AstroObs {
      * @throws AstroObsException if an array size is wrong, the C library rejects an input
      *     or the output is unavailable
      */
-    public static MeasuredResult magnitudePerPixelPropagate(double[] values, double[] stdDevs, double[][] correlation) {
+    public static MeasuredResult magnitudePerPixelPropagate(
+            double[] values, double[] stdDevs, double[][] correlation) {
         return Native.callPropagate("magnitude_per_pixel_propagate", "magnitude_per_pixel",
             java.util.List.of("surface_brightness", "pixel_area"), values, stdDevs, correlation);
     }
@@ -2021,7 +2050,8 @@ public final class AstroObs {
      * @throws AstroObsException if an array size is wrong, the C library rejects an input
      *     or the output is unavailable
      */
-    public static MeasuredResult countRatePropagate(double[] values, double[] stdDevs, double[][] correlation) {
+    public static MeasuredResult countRatePropagate(
+            double[] values, double[] stdDevs, double[][] correlation) {
         return Native.callPropagate("count_rate_propagate", "count_rate",
             java.util.List.of("magnitude", "zero_point"), values, stdDevs, correlation);
     }
@@ -2044,7 +2074,8 @@ public final class AstroObs {
      * @throws AstroObsException if an array size is wrong, the C library rejects an input
      *     or the output is unavailable
      */
-    public static MeasuredResult surfaceBrightnessPropagate(double[] values, double[] stdDevs, double[][] correlation) {
+    public static MeasuredResult surfaceBrightnessPropagate(
+            double[] values, double[] stdDevs, double[][] correlation) {
         return Native.callPropagate("surface_brightness_propagate", "surface_brightness",
             java.util.List.of("magnitude", "pixel_area"), values, stdDevs, correlation);
     }
@@ -2067,7 +2098,8 @@ public final class AstroObs {
      * @throws AstroObsException if an array size is wrong, the C library rejects an input
      *     or the output is unavailable
      */
-    public static MeasuredResult apparentMagnitudePropagate(double[] values, double[] stdDevs, double[][] correlation) {
+    public static MeasuredResult apparentMagnitudePropagate(
+            double[] values, double[] stdDevs, double[][] correlation) {
         return Native.callPropagate("apparent_magnitude_propagate", "apparent_magnitude",
             java.util.List.of("absolute", "distance_pc"), values, stdDevs, correlation);
     }
@@ -2089,7 +2121,8 @@ public final class AstroObs {
      * @throws AstroObsException if an array size is wrong, the C library rejects an input
      *     or the output is unavailable
      */
-    public static MeasuredResult magnitudeErrorFromSnrPropagate(double[] values, double[] stdDevs, double[][] correlation) {
+    public static MeasuredResult magnitudeErrorFromSnrPropagate(
+            double[] values, double[] stdDevs, double[][] correlation) {
         return Native.callPropagate("magnitude_error_from_snr_propagate", "magnitude_error_from_snr",
             java.util.List.of("snr"), values, stdDevs, correlation);
     }
@@ -2111,7 +2144,8 @@ public final class AstroObs {
      * @throws AstroObsException if an array size is wrong, the C library rejects an input
      *     or the output is unavailable
      */
-    public static MeasuredResult ozoneColumnFromDobsonPropagate(double[] values, double[] stdDevs, double[][] correlation) {
+    public static MeasuredResult ozoneColumnFromDobsonPropagate(
+            double[] values, double[] stdDevs, double[][] correlation) {
         return Native.callPropagate("ozone_column_from_dobson_propagate", "ozone_column_from_dobson",
             java.util.List.of("dobson"), values, stdDevs, correlation);
     }
@@ -2134,7 +2168,8 @@ public final class AstroObs {
      * @throws AstroObsException if an array size is wrong, the C library rejects an input
      *     or the output is unavailable
      */
-    public static MeasuredResult ozoneOpticalDepthPropagate(double[] values, double[] stdDevs, double[][] correlation) {
+    public static MeasuredResult ozoneOpticalDepthPropagate(
+            double[] values, double[] stdDevs, double[][] correlation) {
         return Native.callPropagate("ozone_optical_depth_propagate", "ozone_optical_depth",
             java.util.List.of("cross_section", "dobson"), values, stdDevs, correlation);
     }
@@ -2157,7 +2192,8 @@ public final class AstroObs {
      * @throws AstroObsException if an array size is wrong, the C library rejects an input
      *     or the output is unavailable
      */
-    public static MeasuredResult ozoneExtinctionMagnitudePropagate(double[] values, double[] stdDevs, double[][] correlation) {
+    public static MeasuredResult ozoneExtinctionMagnitudePropagate(
+            double[] values, double[] stdDevs, double[][] correlation) {
         return Native.callPropagate("ozone_extinction_magnitude_propagate", "ozone_extinction_magnitude",
             java.util.List.of("optical_depth", "airmass"), values, stdDevs, correlation);
     }
@@ -2179,7 +2215,8 @@ public final class AstroObs {
      * @throws AstroObsException if an array size is wrong, the C library rejects an input
      *     or the output is unavailable
      */
-    public static MeasuredResult plateScalePropagate(double[] values, double[] stdDevs, double[][] correlation) {
+    public static MeasuredResult plateScalePropagate(
+            double[] values, double[] stdDevs, double[][] correlation) {
         return Native.callPropagate("plate_scale_propagate", "plate_scale",
             java.util.List.of("focal_length"), values, stdDevs, correlation);
     }
@@ -2202,7 +2239,8 @@ public final class AstroObs {
      * @throws AstroObsException if an array size is wrong, the C library rejects an input
      *     or the output is unavailable
      */
-    public static MeasuredResult angularSizePropagate(double[] values, double[] stdDevs, double[][] correlation) {
+    public static MeasuredResult angularSizePropagate(
+            double[] values, double[] stdDevs, double[][] correlation) {
         return Native.callPropagate("angular_size_propagate", "angular_size",
             java.util.List.of("size", "focal_length"), values, stdDevs, correlation);
     }
@@ -2225,7 +2263,8 @@ public final class AstroObs {
      * @throws AstroObsException if an array size is wrong, the C library rejects an input
      *     or the output is unavailable
      */
-    public static MeasuredResult sizeFromAnglePropagate(double[] values, double[] stdDevs, double[][] correlation) {
+    public static MeasuredResult sizeFromAnglePropagate(
+            double[] values, double[] stdDevs, double[][] correlation) {
         return Native.callPropagate("size_from_angle_propagate", "size_from_angle",
             java.util.List.of("angle", "focal_length"), values, stdDevs, correlation);
     }
@@ -2248,7 +2287,8 @@ public final class AstroObs {
      * @throws AstroObsException if an array size is wrong, the C library rejects an input
      *     or the output is unavailable
      */
-    public static MeasuredResult focalPlaneAnglePropagate(double[] values, double[] stdDevs, double[][] correlation) {
+    public static MeasuredResult focalPlaneAnglePropagate(
+            double[] values, double[] stdDevs, double[][] correlation) {
         return Native.callPropagate("focal_plane_angle_propagate", "focal_plane_angle",
             java.util.List.of("offset", "focal_length"), values, stdDevs, correlation);
     }
@@ -2271,7 +2311,8 @@ public final class AstroObs {
      * @throws AstroObsException if an array size is wrong, the C library rejects an input
      *     or the output is unavailable
      */
-    public static MeasuredResult focalPlaneOffsetPropagate(double[] values, double[] stdDevs, double[][] correlation) {
+    public static MeasuredResult focalPlaneOffsetPropagate(
+            double[] values, double[] stdDevs, double[][] correlation) {
         return Native.callPropagate("focal_plane_offset_propagate", "focal_plane_offset",
             java.util.List.of("angle", "focal_length"), values, stdDevs, correlation);
     }
@@ -2294,7 +2335,8 @@ public final class AstroObs {
      * @throws AstroObsException if an array size is wrong, the C library rejects an input
      *     or the output is unavailable
      */
-    public static MeasuredResult diffractionLimitPropagate(double[] values, double[] stdDevs, double[][] correlation) {
+    public static MeasuredResult diffractionLimitPropagate(
+            double[] values, double[] stdDevs, double[][] correlation) {
         return Native.callPropagate("diffraction_limit_propagate", "diffraction_limit",
             java.util.List.of("wavelength", "aperture"), values, stdDevs, correlation);
     }
@@ -2317,7 +2359,8 @@ public final class AstroObs {
      * @throws AstroObsException if an array size is wrong, the C library rejects an input
      *     or the output is unavailable
      */
-    public static MeasuredResult refractionFromApparentPropagate(double[] values, double[] stdDevs, double[][] correlation) {
+    public static MeasuredResult refractionFromApparentPropagate(
+            double[] values, double[] stdDevs, double[][] correlation) {
         return Native.callPropagate("refraction_from_apparent_propagate", "refraction_from_apparent",
             java.util.List.of("apparent_zenith", "index"), values, stdDevs, correlation);
     }
@@ -2340,7 +2383,8 @@ public final class AstroObs {
      * @throws AstroObsException if an array size is wrong, the C library rejects an input
      *     or the output is unavailable
      */
-    public static MeasuredResult refractionFromTruePropagate(double[] values, double[] stdDevs, double[][] correlation) {
+    public static MeasuredResult refractionFromTruePropagate(
+            double[] values, double[] stdDevs, double[][] correlation) {
         return Native.callPropagate("refraction_from_true_propagate", "refraction_from_true",
             java.util.List.of("true_zenith", "index"), values, stdDevs, correlation);
     }
@@ -2364,7 +2408,8 @@ public final class AstroObs {
      * @throws AstroObsException if an array size is wrong, the C library rejects an input
      *     or the output is unavailable
      */
-    public static MeasuredResult differentialRefractionPropagate(double[] values, double[] stdDevs, double[][] correlation) {
+    public static MeasuredResult differentialRefractionPropagate(
+            double[] values, double[] stdDevs, double[][] correlation) {
         return Native.callPropagate("differential_refraction_propagate", "differential_refraction",
             java.util.List.of("true_zenith", "index_1", "index_2"), values, stdDevs, correlation);
     }
@@ -2388,7 +2433,8 @@ public final class AstroObs {
      * @throws AstroObsException if an array size is wrong, the C library rejects an input
      *     or the output is unavailable
      */
-    public static MeasuredResult refractionTanSeriesPropagate(double[] values, double[] stdDevs, double[][] correlation) {
+    public static MeasuredResult refractionTanSeriesPropagate(
+            double[] values, double[] stdDevs, double[][] correlation) {
         return Native.callPropagate("refraction_tan_series_propagate", "refraction_tan_series",
             java.util.List.of("apparent_zenith", "a", "b"), values, stdDevs, correlation);
     }
@@ -2412,7 +2458,8 @@ public final class AstroObs {
      * @throws AstroObsException if an array size is wrong, the C library rejects an input
      *     or the output is unavailable
      */
-    public static MeasuredResult refractionShellFromApparentPropagate(double[] values, double[] stdDevs, double[][] correlation) {
+    public static MeasuredResult refractionShellFromApparentPropagate(
+            double[] values, double[] stdDevs, double[][] correlation) {
         return Native.callPropagate("refraction_shell_from_apparent_propagate", "refraction_shell_from_apparent",
             java.util.List.of("apparent_zenith", "index", "radius_ratio"), values, stdDevs, correlation);
     }
@@ -2436,7 +2483,8 @@ public final class AstroObs {
      * @throws AstroObsException if an array size is wrong, the C library rejects an input
      *     or the output is unavailable
      */
-    public static MeasuredResult refractionShellFromTruePropagate(double[] values, double[] stdDevs, double[][] correlation) {
+    public static MeasuredResult refractionShellFromTruePropagate(
+            double[] values, double[] stdDevs, double[][] correlation) {
         return Native.callPropagate("refraction_shell_from_true_propagate", "refraction_shell_from_true",
             java.util.List.of("true_zenith", "index", "radius_ratio"), values, stdDevs, correlation);
     }
@@ -2458,7 +2506,8 @@ public final class AstroObs {
      * @throws AstroObsException if an array size is wrong, the C library rejects an input
      *     or the output is unavailable
      */
-    public static MeasuredResult dawesLimitPropagate(double[] values, double[] stdDevs, double[][] correlation) {
+    public static MeasuredResult dawesLimitPropagate(
+            double[] values, double[] stdDevs, double[][] correlation) {
         return Native.callPropagate("dawes_limit_propagate", "dawes_limit",
             java.util.List.of("aperture"), values, stdDevs, correlation);
     }
@@ -2481,7 +2530,8 @@ public final class AstroObs {
      * @throws AstroObsException if an array size is wrong, the C library rejects an input
      *     or the output is unavailable
      */
-    public static MeasuredResult seeingFwhmFriedPropagate(double[] values, double[] stdDevs, double[][] correlation) {
+    public static MeasuredResult seeingFwhmFriedPropagate(
+            double[] values, double[] stdDevs, double[][] correlation) {
         return Native.callPropagate("seeing_fwhm_fried_propagate", "seeing_fwhm_fried",
             java.util.List.of("wavelength", "r0"), values, stdDevs, correlation);
     }
@@ -2505,7 +2555,8 @@ public final class AstroObs {
      * @throws AstroObsException if an array size is wrong, the C library rejects an input
      *     or the output is unavailable
      */
-    public static MeasuredResult seeingFwhmPowerPropagate(double[] values, double[] stdDevs, double[][] correlation) {
+    public static MeasuredResult seeingFwhmPowerPropagate(
+            double[] values, double[] stdDevs, double[][] correlation) {
         return Native.callPropagate("seeing_fwhm_power_propagate", "seeing_fwhm_power",
             java.util.List.of("fwhm_ref", "wavelength", "reference_wavelength"), values, stdDevs, correlation);
     }
@@ -2532,7 +2583,8 @@ public final class AstroObs {
      * @throws AstroObsException if an array size is wrong, the C library rejects an input
      *     or the output is unavailable
      */
-    public static MeasuredResult signalToNoisePropagate(double[] values, double[] stdDevs, double[][] correlation) {
+    public static MeasuredResult signalToNoisePropagate(
+            double[] values, double[] stdDevs, double[][] correlation) {
         return Native.callPropagate("signal_to_noise_propagate", "signal_to_noise",
             java.util.List.of("source_rate", "sky_rate", "dark_rate", "read_noise", "pixels", "exposure"), values, stdDevs, correlation);
     }
@@ -2559,7 +2611,8 @@ public final class AstroObs {
      * @throws AstroObsException if an array size is wrong, the C library rejects an input
      *     or the output is unavailable
      */
-    public static MeasuredResult exposureTimePropagate(double[] values, double[] stdDevs, double[][] correlation) {
+    public static MeasuredResult exposureTimePropagate(
+            double[] values, double[] stdDevs, double[][] correlation) {
         return Native.callPropagate("exposure_time_propagate", "exposure_time",
             java.util.List.of("snr", "source_rate", "sky_rate", "dark_rate", "read_noise", "pixels"), values, stdDevs, correlation);
     }
@@ -2586,7 +2639,8 @@ public final class AstroObs {
      * @throws AstroObsException if an array size is wrong, the C library rejects an input
      *     or the output is unavailable
      */
-    public static MeasuredResult limitingSourceRatePropagate(double[] values, double[] stdDevs, double[][] correlation) {
+    public static MeasuredResult limitingSourceRatePropagate(
+            double[] values, double[] stdDevs, double[][] correlation) {
         return Native.callPropagate("limiting_source_rate_propagate", "limiting_source_rate",
             java.util.List.of("snr", "exposure", "sky_rate", "dark_rate", "read_noise", "pixels"), values, stdDevs, correlation);
     }
@@ -2615,7 +2669,8 @@ public final class AstroObs {
      * @throws AstroObsException if an array size is wrong, the C library rejects an input
      *     or the output is unavailable
      */
-    public static MeasuredResult signalToNoiseCcdPropagate(double[] values, double[] stdDevs, double[][] correlation) {
+    public static MeasuredResult signalToNoiseCcdPropagate(
+            double[] values, double[] stdDevs, double[][] correlation) {
         return Native.callPropagate("signal_to_noise_ccd_propagate", "signal_to_noise_ccd",
             java.util.List.of("source_rate", "sky_rate", "dark_rate", "read_noise", "digitization_noise", "pixels", "sky_pixels", "exposure"), values, stdDevs, correlation);
     }
@@ -2644,7 +2699,8 @@ public final class AstroObs {
      * @throws AstroObsException if an array size is wrong, the C library rejects an input
      *     or the output is unavailable
      */
-    public static MeasuredResult exposureTimeCcdPropagate(double[] values, double[] stdDevs, double[][] correlation) {
+    public static MeasuredResult exposureTimeCcdPropagate(
+            double[] values, double[] stdDevs, double[][] correlation) {
         return Native.callPropagate("exposure_time_ccd_propagate", "exposure_time_ccd",
             java.util.List.of("snr", "source_rate", "sky_rate", "dark_rate", "read_noise", "digitization_noise", "pixels", "sky_pixels"), values, stdDevs, correlation);
     }
@@ -2673,7 +2729,8 @@ public final class AstroObs {
      * @throws AstroObsException if an array size is wrong, the C library rejects an input
      *     or the output is unavailable
      */
-    public static MeasuredResult limitingSourceRateCcdPropagate(double[] values, double[] stdDevs, double[][] correlation) {
+    public static MeasuredResult limitingSourceRateCcdPropagate(
+            double[] values, double[] stdDevs, double[][] correlation) {
         return Native.callPropagate("limiting_source_rate_ccd_propagate", "limiting_source_rate_ccd",
             java.util.List.of("snr", "exposure", "sky_rate", "dark_rate", "read_noise", "digitization_noise", "pixels", "sky_pixels"), values, stdDevs, correlation);
     }
