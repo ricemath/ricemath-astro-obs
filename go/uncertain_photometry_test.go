@@ -45,11 +45,18 @@ func TestPhotometryReferenceReplay(t *testing.T) {
 		if strings.HasPrefix(line, "#") || !ok {
 			continue
 		}
-		n, _ := strconv.Atoi(c[1])
+		n, nerr := strconv.Atoi(c[1])
+		if nerr != nil {
+			t.Fatal(c[0], nerr)
+		}
 		v, want := make([]float64, n), make([]float64, n)
 		for i := range n {
-			v[i], _ = strconv.ParseFloat(c[2+i], 64)
-			want[i], _ = strconv.ParseFloat(c[10+i], 64)
+			var verr, werr error
+			v[i], verr = strconv.ParseFloat(c[2+i], 64)
+			want[i], werr = strconv.ParseFloat(c[10+i], 64)
+			if verr != nil || werr != nil {
+				t.Fatal(c[0], verr, werr)
+			}
 		}
 		p, err := f(v, make([]float64, n), nil)
 		if err != nil {
@@ -133,7 +140,7 @@ func TestPhotometryUValueBitsAndStdDev(t *testing.T) {
 		}
 	}
 	f32, err := MagnitudeSumU(Measured[float32]{10, 0.1}, Measured[float32]{11, 0.1})
-	pl, _ := MagnitudeSum(float32(10), float32(11))
+	pl := must(MagnitudeSum(float32(10), float32(11)))
 	if err != nil || f32.Value != pl || !(f32.StdDev > 0) {
 		t.Fatal(f32, err)
 	}

@@ -17,18 +17,22 @@ LIBRARY_FILES = {
 }
 
 
-def _read(path: str):
+def _read(path: str) -> tuple[list[str], ET.Element, dict[str, str]]:
     with zipfile.ZipFile(path) as package:
         names = package.namelist()
         nuspec = next(n for n in names if n.endswith(".nuspec"))
-        root = ET.fromstring(package.read(nuspec))
+        parser = ET.XMLPullParser(events=["end"])
+        parser.feed(package.read(nuspec))
+        root = [element for _, element in parser.read_events()][-1]
     ns = {"n": root.tag.split("}")[0].strip("{")}
     meta = root.find("n:metadata", ns)
     assert meta is not None
     return names, meta, ns
 
 
-def _metadata_problems(names, meta, ns, version: str) -> list[str]:
+def _metadata_problems(
+    names: list[str], meta: ET.Element, ns: dict[str, str], version: str
+) -> list[str]:
     def field(name: str) -> str | None:
         node = meta.find(f"n:{name}", ns)
         return node.text if node is not None else None
@@ -55,6 +59,7 @@ def _metadata_problems(names, meta, ns, version: str) -> list[str]:
 
 
 def main() -> None:
+    """Check the package named on the command line."""
     path, version, *rids = sys.argv[1:]
     names, meta, ns = _read(path)
     problems = _metadata_problems(names, meta, ns, version)
