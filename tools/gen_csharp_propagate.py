@@ -2,7 +2,8 @@
 
 Run: python3 -I tools/gen_csharp_propagate.py
 Reads capi/include/ricemath_astro_obs_uncertain.h (the _propagate list and the _u argument names)
-and writes csharp/src/AstroObsLib.Uncertain.Generated.cs and csharp/src/Native.Uncertain.Generated.cs.
+and writes csharp/src/AstroObsLib.Uncertain.Generated.cs and
+csharp/src/Native.Uncertain.Generated.cs.
 With --check no file is written; the exit status is 1 when a file differs.
 """
 
@@ -58,28 +59,35 @@ def method(name: str, names: list[str]) -> str:
     """Return the C# text of one overload and its Propagate method."""
     cs = pascal(name)
     params = ", ".join(f"Measured {camel(n)}" for n in names)
-    docs = "".join(f'    /// <param name="{camel(n)}">Measured {words(n)}.</param>\n' for n in names)
+    docs = "".join(
+        f'    /// <param name="{camel(n)}">Measured {words(n)}.</param>\n' for n in names
+    )
     values = ", ".join(f"{camel(n)}.Value" for n in names)
     deviations = ", ".join(f"{camel(n)}.StdDev" for n in names)
     listed = ", ".join(f'"{camel(n)}"' for n in names)
-    return f"""    /// <summary>{words(name).capitalize()} with measured inputs, independent.</summary>
-{docs}    /// <returns>The value, its standard deviation, the gradient and the warnings.</returns>
-    public static MeasuredResult {cs}({params})
-    {{
-        return {cs}Propagate([{values}], [{deviations}], default);
-    }}
-
-    /// <summary>{words(name).capitalize()} through the C propagation call.</summary>
-    /// <param name="values">Input values in the plain argument order.</param>
-    /// <param name="stdDevs">Input standard deviations in the same order.</param>
-    /// <param name="correlation">Row-major correlation matrix, or empty for independent inputs.</param>
-    /// <returns>The value, its standard deviation, the gradient and the warnings.</returns>
-    public static unsafe MeasuredResult {cs}Propagate(
-        ReadOnlySpan<double> values, ReadOnlySpan<double> stdDevs, ReadOnlySpan<double> correlation = default)
-    {{
-        return Propagate("{camel(name)}", [{listed}], values, stdDevs, correlation, &Native.rm_astroobs_{name}_propagate);
-    }}
-"""
+    title = words(name).capitalize()
+    pad = "    "
+    return (
+        f"{pad}/// <summary>{title} with measured inputs, independent.</summary>\n"
+        + docs
+        + f"{pad}/// <returns>The value, its standard deviation, the gradient and the "
+        + "warnings.</returns>\n"
+        + f"{pad}public static MeasuredResult {cs}({params})\n"
+        + f"{pad}{{\n{pad}{pad}return {cs}Propagate([{values}], [{deviations}], default);\n"
+        + f"{pad}}}\n\n"
+        + f"{pad}/// <summary>{title} through the C propagation call.</summary>\n"
+        + f'{pad}/// <param name="values">Input values in the plain argument order.</param>\n'
+        + f'{pad}/// <param name="stdDevs">Input standard deviations in the same order.</param>\n'
+        + f'{pad}/// <param name="correlation">Row-major correlation matrix, or empty for '
+        + "independent inputs.</param>\n"
+        + f"{pad}/// <returns>The value, its standard deviation, the gradient and the warnings."
+        + "</returns>\n"
+        + f"{pad}public static unsafe MeasuredResult {cs}Propagate(\n"
+        + f"{pad}{pad}ReadOnlySpan<double> values, ReadOnlySpan<double> stdDevs, "
+        + "ReadOnlySpan<double> correlation = default)\n"
+        + f'{pad}{{\n{pad}{pad}return Propagate("{camel(name)}", [{listed}], values, stdDevs, '
+        + f"correlation, &Native.rm_astroobs_{name}_propagate);\n{pad}}}\n"
+    )
 
 
 def build() -> tuple[str, str]:
@@ -98,7 +106,8 @@ def build() -> tuple[str, str]:
         + "internal static unsafe partial class Native\n{\n"
         + "".join(
             f'    [LibraryImport(Library, EntryPoint = "rm_astroobs_{n}_propagate")]\n'
-            f"    internal static partial int rm_astroobs_{n}_propagate(double* value, double* stdDev, "
+            f"    internal static partial int rm_astroobs_{n}_propagate("
+            "double* value, double* stdDev, "
             "double* corr, double* outValue, double* outStdDev, int* outNote, double* outGrad, "
             "ErrorDetail* detail);\n"
             for n, _ in items
@@ -112,8 +121,9 @@ def main() -> int:
     """Write or check the generated files."""
     lib, native = build()
     if "--check" in sys.argv:
-        same = LIB.exists() and NATIVE.exists() and LIB.read_text() == lib and NATIVE.read_text() == native
-        return 0 if same else 1
+        if not (LIB.exists() and NATIVE.exists()):
+            return 1
+        return 0 if (LIB.read_text(), NATIVE.read_text()) == (lib, native) else 1
     LIB.write_text(lib)
     NATIVE.write_text(native)
     return 0
