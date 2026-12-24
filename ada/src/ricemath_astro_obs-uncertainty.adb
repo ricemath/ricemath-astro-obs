@@ -20,7 +20,7 @@ is
 
    function Image (P : Propagated) return String
    is (case P.Note is
-         when No_Note => "",
+         when No_Note    => "",
          when Near_Limit =>
            (if P.Input = null
             then "near_limit"
@@ -36,10 +36,10 @@ is
    end Identity;
 
    procedure Check_Correlation (R : Matrix) is
-      N : constant Positive := R'Length (1);
-      L : Matrix (1 .. N, 1 .. N) := [others => [others => 0.0]];
-      D : Real;
-      S : Real;
+      N     : constant Positive := R'Length (1);
+      L     : Matrix (1 .. N, 1 .. N) := [others => [others => 0.0]];
+      D     : Real;
+      S     : Real;
       Pivot : Real;
    begin
       for I in 1 .. N loop
@@ -102,8 +102,10 @@ is
       for I in 1 .. N loop
          if not Good_Dev (Std_Dev (I)) then
             raise Bad_Std_Dev
-              with "std_dev of input `" & Limits (I).Name.all
-                   & "` is negative, infinite or NaN";
+              with
+                "std_dev of input `"
+                & Limits (I).Name.all
+                & "` is negative, infinite or NaN";
          end if;
       end loop;
       Check_Correlation (Correlation);
@@ -118,7 +120,10 @@ is
          for J in 1 .. N loop
             Var :=
               Var
-              + Gradient (I) * Gradient (J) * Std_Dev (I) * Std_Dev (J)
+              + Gradient (I)
+                * Gradient (J)
+                * Std_Dev (I)
+                * Std_Dev (J)
                 * Correlation (I, J);
          end loop;
       end loop;

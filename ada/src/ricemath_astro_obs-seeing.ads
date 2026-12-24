@@ -27,9 +27,10 @@ package Ricemath_Astro_Obs.Seeing with SPARK_Mode => Off is
    --  The value is the plain result. Failures raise the exceptions of Unc.
    function Dawes_Limit (Aperture : Unc.Measured) return Unc.Propagated;
    function Seeing_Fwhm_Fried
-     (Wavelength, R0 : Unc.Measured; Correlation : Unc.Matrix := Unc.Identity (2))
-      return Unc.Propagated;
+     (Wavelength, R0 : Unc.Measured;
+      Correlation    : Unc.Matrix := Unc.Identity (2)) return Unc.Propagated;
    function Seeing_Fwhm_Power
      (Fwhm_Ref, Wavelength, Reference_Wavelength : Unc.Measured;
-      Correlation : Unc.Matrix := Unc.Identity (3)) return Unc.Propagated;
+      Correlation                                : Unc.Matrix :=
+        Unc.Identity (3)) return Unc.Propagated;
 end Ricemath_Astro_Obs.Seeing;

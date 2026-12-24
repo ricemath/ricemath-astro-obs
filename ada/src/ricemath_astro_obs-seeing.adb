@@ -96,8 +96,8 @@ is
    end Dawes_Limit;
 
    function Seeing_Fwhm_Fried
-     (Wavelength, R0 : Unc.Measured; Correlation : Unc.Matrix := Unc.Identity (2))
-      return Unc.Propagated
+     (Wavelength, R0 : Unc.Measured;
+      Correlation    : Unc.Matrix := Unc.Identity (2)) return Unc.Propagated
    is
       X : constant Real :=
         Unwrap (Seeing_Fwhm_Fried (Wavelength.Value, R0.Value));
@@ -116,7 +116,8 @@ is
 
    function Seeing_Fwhm_Power
      (Fwhm_Ref, Wavelength, Reference_Wavelength : Unc.Measured;
-      Correlation : Unc.Matrix := Unc.Identity (3)) return Unc.Propagated
+      Correlation                                : Unc.Matrix :=
+        Unc.Identity (3)) return Unc.Propagated
    is
       X : constant Real :=
         Unwrap
