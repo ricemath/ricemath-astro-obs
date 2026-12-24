@@ -195,6 +195,35 @@ langley_fit slope = 0.10000000000000053, intercept = 9.999999999999998
 error: status 257, code invalid_input, input zenith, reason must be finite
 ```
 
+## Measured numbers
+
+Plain calls are as above and do not change. This section is for a number with a standard deviation.
+
+Module: `rm_astroobs_wasm_call_u(function)` is the f64 call for a measured number. The argument list is the
+values of the plain call, then the standard deviations in the same order (twice the count). The result list
+is `kind` (0, or 1 when the standard deviation is unavailable), `value`, `std_dev`, `warning` (0, or the
+1-based position of the input of a `near_limit` warning) and the gradient, one value for each input. When
+`kind` is 1, `value` is the plain value, the other numbers are NaN and the reason is in the detail record.
+A function with a list argument (`langley_fit`, `magnitude_total`, the ozone table functions) has no
+measured form. The inputs are independent. The module calls the `_propagate` functions of the core crate.
+
+JavaScript: pass `{ value, stdDev }` in place of a number. A plain number in the same call has `stdDev` 0.
+The wrapper checks plain numbers first and looks for a record only at an argument that is not a number.
+
+```js
+const plain = f64.absoluteMagnitude(12.5, 100); // 7.5
+const r = f64.absoluteMagnitude({ value: 12.5, stdDev: 0.05 }, 100);
+// r.value is 7.5, r.stdDev is 0.05, r.gradient is [1, -0.02171472409516259]
+```
+
+The inputs are independent. For correlated inputs, use the gradient `g` and your covariance matrix: the
+variance is the sum over i and j of `g[i] * g[j] * cov[i][j]`. A negative, infinite or NaN `stdDev` throws
+`AstroObsError` (input name, reason `std_dev is negative, infinite or NaN`). An object of a RiceMath
+Uncertain type throws `TypeError` because a record loses its correlations. A near-limit result has a
+`near_limit` entry in `warnings` and calls `console.warn`. An unavailable `stdDev` and `gradient` are `null`,
+with the reason in `unavailable`. `wasm/tests/measured.mjs` tests this against
+`tests/data/uncertain_reference.tsv`.
+
 ## Validation
 
 Native unit tests in `wasm/src/lib.rs` compare each numbered call with the direct core
