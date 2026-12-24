@@ -6,6 +6,8 @@
 #include <libloaderapi.h>
 #include "xll_abi.h"
 #include "ricemath_astroobs.h"
+#include "ricemath_astro_obs_uncertain.h"
+#include <stdio.h>
 #include <stddef.h>
 
 static XllCallback callback;
@@ -100,6 +102,72 @@ static int slice(XLOPER12 *input, double **data, size_t *length) {
 #include "udf_list.h"
 #undef UDF
 
+/* _U functions: n values then n standard deviations in; one row (value, std_dev, note) out. */
+#define PU_1 double a, double sa
+#define PU_2 PU_1, double b, double sb
+#define PU_3 PU_2, double c, double sc
+#define PU_4 PU_3, double d, double sd
+#define PU_5 PU_4, double e, double se
+#define PU_6 PU_5, double f, double sf
+#define PU_8 PU_6, double g, double sg, double h, double sh
+#define MU_1 mk(a, sa)
+#define MU_2 MU_1, mk(b, sb)
+#define MU_3 MU_2, mk(c, sc)
+#define MU_4 MU_3, mk(d, sd)
+#define MU_5 MU_4, mk(e, se)
+#define MU_6 MU_5, mk(f, sf)
+#define MU_8 MU_6, mk(g, sg), mk(h, sh)
+static rm_measured mk(double value, double std_dev) {
+    rm_measured m; m.value = value; m.std_dev = std_dev; return m;
+}
+/* Text of a note cell: ASCII, at most 255 characters, counted first as Excel wants it. */
+static void note_text(XCHAR *buffer, const char *ascii) {
+    size_t length = strlen(ascii);
+    if (length > 255) { length = 255; }
+    for (size_t i = 0; i < length; ++i) { buffer[i + 1] = (unsigned char)ascii[i]; }
+    buffer[0] = (XCHAR)length;
+}
+static XLOPER12 *finish_u(int32_t status, const rm_measured_out *out, const rm_astroobs_error_detail *detail) {
+    static _Thread_local XLOPER12 cells[3];
+    static _Thread_local XCHAR note[256];
+    int32_t kind = out->note & 255;
+    int32_t position = out->note / 256;
+    int refused = status != 0;
+    int unavailable = !refused && kind == RM_ASTRO_OBS_NOTE_UNAVAILABLE;
+    cells[2].xltype = xltypeStr; cells[2].val.str = note;
+    if (refused || unavailable) {
+        int32_t code = rm_astroobs_error_kind(status);
+        int number = refused && (code == RM_ASTROOBS_INVALID_INPUT || code == RM_ASTROOBS_NO_VALUE);
+        cells[0].xltype = xltypeErr; cells[1].xltype = xltypeErr;
+        cells[0].val.err = unavailable ? xlerrNA : (number ? xlerrNum : xlerrValue);
+        cells[1].val.err = cells[0].val.err;
+        note_text(note, detail->reason[0] != '\0' ? detail->reason : "unavailable");
+    } else {
+        char text[96];
+        cells[0].xltype = xltypeNum; cells[0].val.num = out->value;
+        cells[1].xltype = xltypeNum; cells[1].val.num = out->std_dev;
+        text[0] = '\0';
+        if (kind == RM_ASTRO_OBS_NOTE_NEAR_LIMIT) {
+            (void)snprintf(text, sizeof text,
+                           "near_limit: the 2 standard deviation interval of input %d leaves its range",
+                           (int)position);
+        }
+        note_text(note, text);
+    }
+    result.xltype = xltypeMulti; result.val.array.lparray = cells;
+    result.val.array.rows = 1; result.val.array.columns = 3;
+    return &result;
+}
+#define UDFU(fn, id, shape, help, args) \
+    XLL_EXPORT XLOPER12 *__stdcall xll_##fn##_u(PU_##shape); \
+    XLL_EXPORT XLOPER12 *__stdcall xll_##fn##_u(PU_##shape) { \
+        rm_measured_out out = {0, 0, 0}; rm_astroobs_error_detail detail; memset(&detail, 0, sizeof detail); \
+        int32_t status = rm_astroobs_##fn##_u(MU_##shape, &out, &detail); \
+        return finish_u(status, &out, &detail); \
+    }
+#include "udf_u_list.h"
+#undef UDFU
+
 static void text(XLOPER12 *operand, XCHAR buffer[256], const char *ascii) {
     uint64_t length = strlen(ascii);
     if (length > 255) { length = 255; }
@@ -108,7 +176,7 @@ static void text(XLOPER12 *operand, XCHAR buffer[256], const char *ascii) {
 }
 static int register_udf(XLOPER12 *module, const char *procedure, const char *type,
                         const char *name, const char *help, const char *arguments, int arity) {
-    XLOPER12 values[18] = {0}; XLOPER12 *args[18]; XCHAR strings[17][256] = {{0}};
+    XLOPER12 values[40] = {0}; XLOPER12 *args[40]; XCHAR strings[39][256] = {{0}};
     const char *fields[] = {procedure, type, name, arguments, "", "ricemath astroobs", "", "", help, help, help, help};
     args[0] = module;
     for (uint64_t i = 0; i < 17; ++i) {
