@@ -233,6 +233,15 @@ fn parse_value(v: &str) -> Result<&str, ConfigErrorKind> {
     }
 }
 
+/// A key with a character that a key cannot have: a flow, anchor or tag form, or bad syntax.
+fn bad_key_kind(key: &str) -> ConfigErrorKind {
+    if key.starts_with(['[', '{', '?', '&', '*', '!']) {
+        ConfigErrorKind::NotSupported
+    } else {
+        ConfigErrorKind::BadSyntax
+    }
+}
+
 fn valid_key(k: &str) -> bool {
     !k.is_empty()
         && k.bytes()
@@ -486,12 +495,7 @@ impl<'a> YamlIter<'a> {
             let value = body.get(at + 1..).unwrap_or("").trim_start();
             let key_range = (u(body_start), u(body_start + key.len()));
             if !valid_key(key) {
-                let kind = if key.starts_with(['[', '{', '?', '&', '*', '!']) {
-                    ConfigErrorKind::NotSupported
-                } else {
-                    ConfigErrorKind::BadSyntax
-                };
-                return Some(self.fail(err(kind, no, key_range)));
+                return Some(self.fail(err(bad_key_kind(key), no, key_range)));
             }
             let at_line = Where {
                 no,
@@ -504,29 +508,34 @@ impl<'a> YamlIter<'a> {
                 Ok(None) => continue,
                 Err(e) => return Some(self.fail(e)),
             };
-            let value_off = off(body, value);
-            let value_at = body_start + value_off;
-            let unquoted = match parse_value(value) {
-                Ok(v) => v,
-                Err(kind) => {
-                    return Some(self.fail(err(
-                        kind,
-                        no,
-                        (u(value_at), u(value_at + value.len())),
-                    )));
-                }
-            };
-            let inner = off(value, unquoted);
-            let vs = value_at + inner;
-            return Some(Ok(Entry {
-                key: full,
-                value: unquoted,
-                line: no,
-                key_range,
-                value_range: (u(vs), u(vs + unquoted.len())),
-                set_line,
-            }));
+            let value_at = body_start + off(body, value);
+            return Some(
+                match Self::make_entry(value, value_at, &at_line, full, set_line) {
+                    Ok(e) => Ok(e),
+                    Err(e) => self.fail(e),
+                },
+            );
         }
+    }
+
+    fn make_entry(
+        value: &'a str,
+        value_at: usize,
+        at: &Where,
+        key: KeyBuf,
+        set_line: bool,
+    ) -> Result<Entry<'a>, ConfigError> {
+        let unquoted = parse_value(value)
+            .map_err(|kind| err(kind, at.no, (u(value_at), u(value_at + value.len()))))?;
+        let vs = value_at + off(value, unquoted);
+        Ok(Entry {
+            key,
+            value: unquoted,
+            line: at.no,
+            key_range: at.key_range,
+            value_range: (u(vs), u(vs + unquoted.len())),
+            set_line,
+        })
     }
 }
 
