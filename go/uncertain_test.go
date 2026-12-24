@@ -97,10 +97,10 @@ func TestPropagateCorrelatedAndExact(t *testing.T) {
 		t.Fatal(zero, err)
 	}
 	for _, bad := range [][][]float64{{{1, 0.5}, {0.4, 1}}, {{1, 2}, {2, 1}}, {{2, 0}, {0, 1}}, {{1}}} {
-		_, err := SeeingFWHMFriedPropagate(v, s, bad)
+		_, berr := SeeingFWHMFriedPropagate(v, s, bad)
 		var ce *BadCorrelationError
-		if !errors.As(err, &ce) || !errors.Is(err, ErrBadCorrelation) {
-			t.Fatal(bad, err)
+		if !errors.As(berr, &ce) || !errors.Is(berr, ErrBadCorrelation) {
+			t.Fatal(bad, berr)
 		}
 	}
 }
