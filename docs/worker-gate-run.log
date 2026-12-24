@@ -2903,4 +2903,14 @@ All checks passed!
 ........................................................................ [ 44%]
 ........................................................................ [ 67%]
 ......................................................................s. [ 89%]
-.s..................
+.s........................s......                                        [100%]
+318 passed, 5 skipped in 12.14s
+
+== Python: wheel build (maturin, pyo3 abi3), install and replay
+    Blocking waiting for file lock on package cache
+    Blocking waiting for file lock on package cache
+🍹 Building a mixed python/rust project
+🐍 Found CPython 3.14 at /usr/bin/python3
+🔗 Found pyo3 bindings with abi3-py3.11 support
+📡 Using build options features, bindings from pyproject.toml
+📦 Built wheel for abi3 Python ≥ 3.11 to ../target/wheels/pyrmathastroobs-0.1.2-cp311-abi3-linux_x86_64.whl
