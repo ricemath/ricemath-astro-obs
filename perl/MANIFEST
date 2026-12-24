@@ -20,3 +20,4 @@ Changes
 LICENSE
 README.md
 t/22-pod.t
+t/30-measured.t
