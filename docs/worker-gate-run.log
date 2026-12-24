@@ -2914,3 +2914,30 @@ All checks passed!
 🔗 Found pyo3 bindings with abi3-py3.11 support
 📡 Using build options features, bindings from pyproject.toml
 📦 Built wheel for abi3 Python ≥ 3.11 to ../target/wheels/pyrmathastroobs-0.1.2-cp311-abi3-linux_x86_64.whl
+..............                                                           [100%]
+============================== slowest durations ===============================
+0.07s call     ::test_fixture_rows_replay
+0.07s call     ::test_comparison_detects_changed_bits_status_and_field[f32]
+0.06s call     ::test_comparison_detects_changed_bits_status_and_field[f64]
+0.04s call     ::test_every_function_covered
+0.01s call     ::test_ozone_oracle_rows
+0.01s call     ::test_wheel_name_check_rejects_wrong_names
+0.01s call     ::test_wheel_name_check_accepts_compound_and_plain_platform_tags
+
+(35 durations < 0.005s hidden.  Use -vv to show these durations.)
+14 passed in 0.36s
+
+== Python: pyo3 module and error parity
+   Compiling pyo3-ffi v0.30.1
+   Compiling pyo3 v0.30.1
+   Compiling pyrmathastroobs-pyo3 v0.1.2 (/home/kevin/.cache/skybuild-keeper-runs/run-157577-82e9e7aabba1443bbdd9626d8b21a09d/demand-35c03833f42b4d67b32f62a527811068-20261224-053124/work/python/pyo3)
+    Finished `release` profile [optimized] target(s) in 16.36s
+   Compiling target-lexicon v0.13.6
+   Compiling proc-macro2 v1.0.107
+   Compiling unicode-ident v1.0.27
+   Compiling quote v1.0.47
+   Compiling pyo3-build-config v0.30.1
+   Compiling libc v0.2.191
+   Compiling pyo3-ffi v0.30.1
+   Compiling pyo3-macros-backend v0.30.1
+   Compiling syn v3.0.10
