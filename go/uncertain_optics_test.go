@@ -94,11 +94,18 @@ func opticsRows(t *testing.T, each func(name string, v, want []float64)) int {
 		if _, ok := opticsProp[c[0]]; strings.HasPrefix(line, "#") || !ok {
 			continue
 		}
-		n, _ := strconv.Atoi(c[1])
+		n, err := strconv.Atoi(c[1])
+		if err != nil {
+			t.Fatal(err)
+		}
 		v, want := make([]float64, n), make([]float64, n)
 		for i := range n {
-			v[i], _ = strconv.ParseFloat(c[2+i], 64)
-			want[i], _ = strconv.ParseFloat(c[10+i], 64)
+			if v[i], err = strconv.ParseFloat(c[2+i], 64); err != nil {
+				t.Fatal(err)
+			}
+			if want[i], err = strconv.ParseFloat(c[10+i], 64); err != nil {
+				t.Fatal(err)
+			}
 		}
 		each(c[0], v, want)
 		rows++
@@ -149,8 +156,11 @@ func TestOpticsFluxConversionGradient(t *testing.T) {
 			hi, lo := append([]float64(nil), in...), append([]float64(nil), in...)
 			hi[i] += h
 			lo[i] -= h
-			a, _ := opticsSpec[name].plain(hi)
-			b, _ := opticsSpec[name].plain(lo)
+			a, errA := opticsSpec[name].plain(hi)
+			b, errB := opticsSpec[name].plain(lo)
+			if errA != nil || errB != nil {
+				t.Fatal(errA, errB)
+			}
 			if want := (a - b) / (2 * h); math.Abs(p.Gradient[i]-want) > 1e-6*math.Abs(want) {
 				t.Fatal(name, i, p.Gradient[i], want)
 			}
@@ -160,6 +170,27 @@ func TestOpticsFluxConversionGradient(t *testing.T) {
 
 // Given every function and a 1 % standard deviation, when U runs, then the value has the bits of the plain call and
 // the standard deviation equals that of Propagate; the float32 form keeps the plain float32 bits.
+// checkOpticsF32 checks the float32 forms of the plate scale and the signal to noise ratio.
+func checkOpticsF32(t *testing.T) {
+	t.Helper()
+	f32, err := PlateScaleU(Measured[float32]{1000, 1})
+	pl, errPl := PlateScale(float32(1000))
+	if errPl != nil {
+		t.Fatal(errPl)
+	}
+	if err != nil || f32.Value != pl || !(f32.StdDev > 0) {
+		t.Fatal(f32, err)
+	}
+	g32, err := SignalToNoiseU(Measured[float32]{100, 1}, Measured[float32]{5, 0.1}, Measured[float32]{0.1, 0.01}, Measured[float32]{10, 1}, Measured[float32]{25, 0}, Measured[float32]{60, 0})
+	gl, errGl := SignalToNoise(float32(100), 5, 0.1, 10, 25, 60)
+	if errGl != nil {
+		t.Fatal(errGl)
+	}
+	if err != nil || g32.Value != gl || !(g32.StdDev > 0) {
+		t.Fatal(g32, err)
+	}
+}
+
 func TestOpticsUValueBitsAndStdDev(t *testing.T) {
 	if len(opticsU) != len(opticsProp) || len(opticsSpec) != len(opticsProp) {
 		t.Fatal(len(opticsU), len(opticsSpec), len(opticsProp))
@@ -187,16 +218,7 @@ func TestOpticsUValueBitsAndStdDev(t *testing.T) {
 			t.Fatal(name, u, plain, p, err, err2)
 		}
 	}
-	f32, err := PlateScaleU(Measured[float32]{1000, 1})
-	pl, _ := PlateScale(float32(1000))
-	if err != nil || f32.Value != pl || !(f32.StdDev > 0) {
-		t.Fatal(f32, err)
-	}
-	g32, err := SignalToNoiseU(Measured[float32]{100, 1}, Measured[float32]{5, 0.1}, Measured[float32]{0.1, 0.01}, Measured[float32]{10, 1}, Measured[float32]{25, 0}, Measured[float32]{60, 0})
-	gl, _ := SignalToNoise(float32(100), 5, 0.1, 10, 25, 60)
-	if err != nil || g32.Value != gl || !(g32.StdDev > 0) {
-		t.Fatal(g32, err)
-	}
+	checkOpticsF32(t)
 }
 
 // Given correlated inputs, when propagated, then the variance holds the cross terms; given exact inputs, the
@@ -323,7 +345,10 @@ func TestOpticsNearLimit(t *testing.T) {
 			t.Fatal(c.name, u)
 		}
 	}
-	d, _ := cases[4].u()
+	d, errD := cases[4].u()
+	if errD != nil {
+		t.Fatal(errD)
+	}
 	if s := d.String(); !strings.HasSuffix(s, "(warning: near_limit: wavelength)") {
 		t.Fatal(s)
 	}

@@ -46,11 +46,18 @@ func parityRows(t *testing.T) []parityRow {
 		if line == "" || strings.HasPrefix(line, "#") {
 			continue
 		}
-		n, _ := strconv.Atoi(c[1])
+		n, err := strconv.Atoi(c[1])
+		if err != nil {
+			t.Fatal(err)
+		}
 		r := parityRow{c[0], make([]float64, n), make([]float64, n)}
 		for i := range n {
-			r.v[i], _ = strconv.ParseFloat(c[2+i], 64)
-			r.g[i], _ = strconv.ParseFloat(c[10+i], 64)
+			if r.v[i], err = strconv.ParseFloat(c[2+i], 64); err != nil {
+				t.Fatal(err)
+			}
+			if r.g[i], err = strconv.ParseFloat(c[10+i], 64); err != nil {
+				t.Fatal(err)
+			}
 		}
 		rows = append(rows, r)
 	}
@@ -166,7 +173,10 @@ func TestParityDiagnosticsEveryFunction(t *testing.T) {
 func TestParityScopeCoverage(t *testing.T) {
 	doc := string(repoFile(t, "docs/uncertainty-scope.md"))
 	var src strings.Builder
-	files, _ := os.ReadDir(".")
+	files, err := os.ReadDir(".")
+	if err != nil {
+		t.Fatal(err)
+	}
 	for _, e := range files {
 		if strings.HasPrefix(e.Name(), "uncertain") && !strings.HasSuffix(e.Name(), "_test.go") {
 			src.WriteString(mustRead(t, e.Name()))

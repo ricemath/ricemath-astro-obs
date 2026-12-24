@@ -42,7 +42,10 @@ func TestSeamGradientsMatchDifferences(t *testing.T) {
 		if err != nil {
 			t.Fatalf("%s: %v", c.name, err)
 		}
-		x, _ := c.plan(c.v)
+		x, err := c.plan(c.v)
+		if err != nil {
+			t.Fatalf("%s: %v", c.name, err)
+		}
 		if math.Float64bits(p.Output.Value) != math.Float64bits(x) {
 			t.Errorf("%s: value bits differ", c.name)
 		}
@@ -51,8 +54,11 @@ func TestSeamGradientsMatchDifferences(t *testing.T) {
 			hi, lo := append([]float64(nil), c.v...), append([]float64(nil), c.v...)
 			hi[i] += h
 			lo[i] -= h
-			a, _ := c.plan(hi)
-			b, _ := c.plan(lo)
+			a, errA := c.plan(hi)
+			b, errB := c.plan(lo)
+			if errA != nil || errB != nil {
+				t.Fatal(c.name, errA, errB)
+			}
 			d := (a - b) / (2 * h)
 			if math.Abs(d-p.Gradient[i]) > 1e-5*math.Max(math.Abs(d), 1e-3) {
 				t.Errorf("%s: gradient %d is %g, difference %g", c.name, i, p.Gradient[i], d)
@@ -100,7 +106,13 @@ func TestSeamZenithGuard(t *testing.T) {
 	if _, err := ZenithDistancePropagate([]float64{0.7, 0.3, 0.6}, []float64{0, 0, 0}, nil); err != nil {
 		t.Error(err)
 	}
-	m := func(x, s float64) Measured[float64] { r, _ := NewMeasured(x, s); return r }
+	m := func(x, s float64) Measured[float64] {
+		r, e := NewMeasured(x, s)
+		if e != nil {
+			t.Fatal(e)
+		}
+		return r
+	}
 	_, err := ZenithDistanceU(m(1e-4, 1e-3), m(0.3, 1e-3), m(0.3, 1e-3))
 	var u *UnavailableError
 	if !errors.As(err, &u) || u.Reason == "" {
@@ -131,16 +143,31 @@ func TestSeamEdgeWarning(t *testing.T) {
 
 // The U forms keep the plain value bits, and the plain error comes back unchanged.
 func TestSeamUForms(t *testing.T) {
-	m := func(x, s float64) Measured[float64] { r, _ := NewMeasured(x, s); return r }
+	m := func(x, s float64) Measured[float64] {
+		r, e := NewMeasured(x, s)
+		if e != nil {
+			t.Fatal(e)
+		}
+		return r
+	}
 	u, err := RefractionFromTrueU(m(0.8, 1e-3), m(1.0003, 1e-5))
-	x, _ := RefractionFromTrue(0.8, 1.0003)
+	x, errX := RefractionFromTrue(0.8, 1.0003)
+	if errX != nil {
+		t.Fatal(errX)
+	}
 	if err != nil || u.Value != x || !(u.StdDev > 0) {
 		t.Errorf("got %+v %v", u, err)
 	}
 	if _, err := RefractionFromTrueU(m(0.8, 1e-3), m(0.5, 1e-5)); err == nil {
 		t.Error("want an input error")
 	}
-	f := func(x, s float32) Measured[float32] { r, _ := NewMeasured(x, s); return r }
+	f := func(x, s float32) Measured[float32] {
+		r, e := NewMeasured(x, s)
+		if e != nil {
+			t.Fatal(e)
+		}
+		return r
+	}
 	u32, err := ParallacticAngleU(f(0.7, 1e-3), f(0.3, 1e-3), f(0.6, 1e-3))
 	if err != nil || !(u32.StdDev > 0) {
 		t.Errorf("f32: %+v %v", u32, err)

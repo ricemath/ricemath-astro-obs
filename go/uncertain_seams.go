@@ -30,8 +30,8 @@ func (s *seamSpec) run(value, stdDev []float64, corr [][]float64) (Propagated[fl
 		return Propagated[float64]{}, err
 	}
 	if s.guard != nil {
-		if err := s.guard(value, stdDev); err != nil {
-			return Propagated[float64]{}, err
+		if gerr := s.guard(value, stdDev); gerr != nil {
+			return Propagated[float64]{}, gerr
 		}
 	}
 	var reasons []string
@@ -112,7 +112,7 @@ func paraXY(v []float64) (y, x float64, yt, xt [3]float64) {
 }
 
 // hourHav returns the haversine of the hour angle at a zenith distance and its partial derivatives.
-func hourHav(v []float64) (float64, [3]float64) {
+func hourHav(v []float64) (hav float64, grad [3]float64) {
 	d := v[2] - v[1]
 	bigD := math.Cos(v[2]) * math.Cos(v[1])
 	hh := math.Sin((v[0]+d)/2) * math.Sin((v[0]-d)/2) / bigD
