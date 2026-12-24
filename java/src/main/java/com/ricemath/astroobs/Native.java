@@ -156,6 +156,59 @@ final class Native {
         }
     }
 
+    /** Call a C _propagate function: arrays in, value, deviation, note and gradient out.
+     * An unavailable output throws, as every function here has one output. */
+    static MeasuredResult callPropagate(String name, String output, java.util.List<String> inputNames,
+            double[] values, double[] stdDevs, double[][] correlation) {
+        int n = inputNames.size();
+        java.util.Objects.requireNonNull(values, "values");
+        java.util.Objects.requireNonNull(stdDevs, "stdDevs");
+        if (values.length != n) throw sizeError("values", n, values.length);
+        if (stdDevs.length != n) throw sizeError("std_devs", n, stdDevs.length);
+        if (correlation != null) {
+            if (correlation.length != n) throw sizeError("correlation", n, correlation.length);
+            for (double[] row : correlation) {
+                if (row == null || row.length != n) throw sizeError("correlation", n, row == null ? 0 : row.length);
+            }
+        }
+        try (Arena arena = Arena.ofConfined()) {
+            MemorySegment v = arena.allocate(8L * n, 8);
+            MemorySegment s = arena.allocate(8L * n, 8);
+            MemorySegment.copy(values, 0, v, ValueLayout.JAVA_DOUBLE, 0, n);
+            MemorySegment.copy(stdDevs, 0, s, ValueLayout.JAVA_DOUBLE, 0, n);
+            MemorySegment corr = MemorySegment.NULL;
+            if (correlation != null) {
+                corr = arena.allocate(8L * n * n, 8);
+                for (int i = 0; i < n; i++) {
+                    MemorySegment.copy(correlation[i], 0, corr, ValueLayout.JAVA_DOUBLE, 8L * n * i, n);
+                }
+            }
+            MemorySegment outValue = arena.allocate(8, 8);
+            MemorySegment outStd = arena.allocate(8, 8);
+            MemorySegment outNote = arena.allocate(4, 4);
+            MemorySegment grad = arena.allocate(8L * n, 8);
+            MemorySegment detail = arena.allocate(DETAIL);
+            MemoryLayout[] layouts = new MemoryLayout[8];
+            java.util.Arrays.fill(layouts, ValueLayout.ADDRESS);
+            int status = (Integer) invoke(name, FunctionDescriptor.of(ValueLayout.JAVA_INT, layouts),
+                v, s, corr, outValue, outStd, outNote, grad, detail);
+            if (status != 0) throw new AstroObsException(detail);
+            double[] gradient = new double[n];
+            MemorySegment.copy(grad, ValueLayout.JAVA_DOUBLE, 0, gradient, 0, n);
+            MeasuredResult result = MeasuredResult.fromNote(output, outValue.get(ValueLayout.JAVA_DOUBLE, 0),
+                outStd.get(ValueLayout.JAVA_DOUBLE, 0), gradient, outNote.get(ValueLayout.JAVA_INT, 0), inputNames);
+            if (!result.isAvailable()) {
+                throw new AstroObsException(AstroObsException.Kind.UNAVAILABLE, output, result.unavailableReason());
+            }
+            return result;
+        }
+    }
+
+    private static AstroObsException sizeError(String field, int expected, int found) {
+        return new AstroObsException(AstroObsException.Kind.INVALID_INPUT, field,
+            "expected " + expected + " elements, found " + found);
+    }
+
     private static Object size(int count) {
         if (SIZE_T.byteSize() == 8) return Long.valueOf(count);
         return Integer.valueOf(count);
