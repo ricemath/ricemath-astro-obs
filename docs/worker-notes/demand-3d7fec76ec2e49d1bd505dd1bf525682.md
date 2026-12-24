@@ -1,2 +1,3 @@
 Plan: fix refurb ValueError crash and python/tests readme/example section failures; commit often.
 - 2026-12-24T07:16:46Z launcher: no commit for 60 s; 91 s elapsed. Files changed so far: docs/worker-notes/demand-3d7fec76ec2e49d1bd505dd1bf525682.md, java/src/main/java/com/ricemath/astroobs/AstroObs.java, java/src/main/java/com/ricemath/astroobs/AstroObsException.java, java/src/main/java/com/ricemath/astroobs/Measured.java, java/src/main/java/com/ricemath/astroobs/MeasuredResult.java, java/src/main/java/com/ricemath/astroobs/Native.java, java/src/test/java/com/ricemath/astroobs/MeasuredTest.java, tests/java_measured.rs.
+Fixed refurb FURB113 in gen_python_stub; readme/example tests pass; done.
