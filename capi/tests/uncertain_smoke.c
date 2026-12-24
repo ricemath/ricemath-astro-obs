@@ -147,11 +147,9 @@ static void bad_deviations(void)
     bad[1] = INFINITY;
     bad[2] = NAN;
     for (k = 0; k < 3; ++k) {
-        int32_t code;
         y = sentinel;
         memset(&d, 0, sizeof d);
-        code = rm_astroobs_airmass_spherical_u(mk(0.5, bad[k]), mk(758.0, 0.0), &y, &d);
-        CHECK(rm_astroobs_error_kind(code) == RM_ASTROOBS_INVALID_INPUT);
+        CHECK(rm_astroobs_error_kind(rm_astroobs_airmass_spherical_u(mk(0.5, bad[k]), mk(758.0, 0.0), &y, &d)) == RM_ASTROOBS_INVALID_INPUT);
         CHECK(strcmp(d.field, "std_dev") == 0);
         CHECK(same_bits(y.value, sentinel.value) && same_bits(y.std_dev, sentinel.std_dev));
         CHECK(y.note == sentinel.note);
