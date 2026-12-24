@@ -138,3 +138,23 @@ fn invalid_inputs_are_errors() {
         "nebular_colour_excess"
     );
 }
+
+#[test]
+fn uv_curve_follows_its_own_form_and_limits() {
+    let c = DustCurve::from(SMC_BAR_G03);
+    // Identity: at x = 4.0 (below 5.9) F = 0, so E/E(B-V) = c1 + c2 x + c3 D, from the record fields.
+    let u = SMC_BAR_G03;
+    let x: f64 = 4.0;
+    let d = x * x / ((x * x - u.x0 * u.x0).powi(2) + x * x * u.gamma * u.gamma);
+    let want = 1.0 + (u.c1 + u.c2 * x + u.c3 * d) / u.r_v;
+    let got = dust_extinction_ratio(&c, 1.0 / x, u.r_v).unwrap();
+    assert!((got - want).abs() < 1e-12);
+    // The coefficient is r_v times the ratio.
+    let k = dust_extinction_coefficient(&c, 1.0 / x, u.r_v).unwrap();
+    assert!((k - u.r_v * got).abs() < 1e-12);
+    // Limits: below 3.3 and at or above 8.4 per micron are errors; 3.3 is allowed.
+    assert!(dust_extinction_ratio(&c, 1.0 / 3.2, u.r_v).is_err());
+    assert!(dust_extinction_ratio(&c, 1.0 / 8.4, u.r_v).is_err());
+    assert!(dust_extinction_ratio(&c, 1.0 / 3.3, u.r_v).is_ok());
+    assert!(dust_extinction_ratio(&c, 1.0 / x, 0.0).is_err());
+}

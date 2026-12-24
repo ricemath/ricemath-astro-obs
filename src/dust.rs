@@ -13,8 +13,9 @@
 //! - The derived functions follow from the definitions; the method is named, `read: none`,
 //!   `locator: missing`.
 //!
-//! The Gordon et al. 2003 curve (`UvCurve`, `SMC_BAR_G03`) is not here: its source is not yet
-//! fetched. See `docs/expansion/dust-extinction-curves-rs.md`.
+//! - Gordon, Clayton, Misselt, Landolt & Wolff 2003, `ApJ`, arXiv:astro-ph/0305257, Eq. 1 to 3 and
+//!   Table A3 (`read: direct`). The `UvCurve` form holds for 3.3 <= x < 8.4 per micron; the lower
+//!   limit 3.3 (from the CCM curve) is a choice of this library, the record gives none.
 //!
 //! # Examples
 //!
@@ -280,7 +281,8 @@ fn calzetti_ratio(c: &CalzettiCurve, wl: f64, r_v: f64) -> Result<f64, Error> {
 ///
 /// Units: `wavelength_um` in micron; `r_v` above 0 (pass `CCM89.r_v` for 3.1). Ratio, no unit.
 /// CCM: a(x) + b(x)/`R_V` for 0.3 <= x <= 10 (parts at x = 1.1, 3.3, 8). Calzetti: `k'`/`R_V` with the
-/// argument in the place of `R_V'`, for 0.12 to 2.20 micron.
+/// argument in the place of `R_V'`, for 0.12 to 2.20 micron. Uv: 1 + (E(x-V)/E(B-V))/`R_V` for
+/// 3.3 <= x < 8.4 (the lower limit is a choice of this library).
 ///
 /// # Usage
 ///
@@ -316,6 +318,7 @@ pub fn dust_extinction_ratio(
     let r = match curve {
         DustCurve::Ccm(c) => ccm_ratio(c, 1.0 / wavelength_um, r_v)?,
         DustCurve::Calzetti(c) => calzetti_ratio(c, wavelength_um, r_v)?,
+        DustCurve::Uv(c) => uv_ratio(c, 1.0 / wavelength_um, r_v)?,
     };
     value(r)
 }

@@ -10,8 +10,9 @@ Module `ricemath_astro_obs::dust` (`src/dust.rs`). All functions are `f64`, retu
 - `flux_corrected_for_extinction(flux: f64, extinction_magnitude: f64) -> Result<f64, Error>`
 - `colour_excess_from_line_ratio(observed_ratio: f64, intrinsic_ratio: f64, k_numerator: f64, k_denominator: f64) -> Result<f64, Error>`
 - `stellar_colour_excess(nebular_colour_excess: f64, stellar_to_nebular: f64) -> Result<f64, Error>`
+- `UvCurve` (c1, c2, c3, c4, x0, gamma, f_form, r_v, r_v_std_dev), const `SMC_BAR_G03`, variant `Uv`; valid 3.3 <= x < 8.4 per micron (lower limit is a choice of this library).
 - Records `CcmCurve`, `CalzettiCurve` (public `f64` fields); consts `CCM89`, `CCM89_ODONNELL94`, `CALZETTI00`,
-  `STELLAR_TO_NEBULAR_CALZETTI00`, `STELLAR_TO_NEBULAR_CALZETTI00_STD_DEV`; `#[non_exhaustive] enum DustCurve { Ccm, Calzetti }` with `From` for each record.
+  `STELLAR_TO_NEBULAR_CALZETTI00`, `STELLAR_TO_NEBULAR_CALZETTI00_STD_DEV`; `#[non_exhaustive] enum DustCurve { Ccm, Calzetti, Uv }` with `From` for each record.
 
 ## Reading of the Calzetti numbers
 
@@ -25,10 +26,14 @@ the two CCM consts agree bit for bit outside the optical part; Calzetti k at 550
 the CCM ratio rises with x from 0.3 to 3.3 (R_V = 3.1); a line-ratio round trip returns E(B-V) within 1e-12.
 The parts of a curve use the half-open ranges of the task text; the step at each join was not measured here.
 
+## Reading of the Gordon numbers
+
+Read directly in the fetched PDF astro-ph/0305257: Eq. 1 to 3 (0.5392; 0.05644; 5.9), Table A3 row SMC Bar average
+(-4.959; 2.264; 0.389; 0.461; 4.600; 1.000) and Section 3.3 (R_V = 2.74 +- 0.13). Each equals the planner reading.
+The paper states the fit limit as 8.4 (written with the unit micron there; the fit is in x, per micron).
+
 ## Left out, with the reason
 
-- `UvCurve`, `SMC_BAR_G03`, the `Uv` variant (Gordon et al. 2003): the PDF astro-ph/0305257 is not yet on the branch
-  (requested in `NEEDS_INPUT.json`). The numbers were not read, so they are not written.
 - `_f32`, `_u` and `_propagate` forms: not written in this run; the f32 form needs a rounding that adds a lint exception.
 - Reference values from `tools/oracle/` (mpmath), the spec file `spec/dust.yaml`, and the join step sizes: not written in this run.
 
