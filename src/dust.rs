@@ -83,6 +83,44 @@ pub struct CalzettiCurve {
     pub r_v_std_dev: f64,
 }
 
+/// Coefficients of the FM90 form of Gordon et al. 2003, Eq. 1 to 3:
+/// `E(x-V)/E(B-V) = c1 + c2 x + c3 D(x) + c4 F(x)`, with `x` in micron^-1.
+#[derive(Debug, Clone, Copy, PartialEq)]
+pub struct UvCurve {
+    /// Constant term C1.
+    pub c1: f64,
+    /// Linear term C2 (per micron^-1).
+    pub c2: f64,
+    /// Bump strength C3.
+    pub c3: f64,
+    /// Far-UV curvature strength C4.
+    pub c4: f64,
+    /// Bump centre x0 (micron^-1).
+    pub x0: f64,
+    /// Bump width gamma (micron^-1).
+    pub gamma: f64,
+    /// The three numbers of F(x): `[0.5392, 0.05644, 5.9]` (square term, cube term, start in micron^-1).
+    pub f_form: [f64; 3],
+    /// The `R_V` of the source.
+    pub r_v: f64,
+    /// Standard deviation of `r_v`.
+    pub r_v_std_dev: f64,
+}
+
+/// Gordon et al. 2003, `ApJ`, arXiv:astro-ph/0305257, Table A3 row "SMC Bar average"; F(x) from
+/// Eq. 3; `R_V` from Section 3.3 (`read: direct`).
+pub const SMC_BAR_G03: UvCurve = UvCurve {
+    c1: -4.959,
+    c2: 2.264,
+    c3: 0.389,
+    c4: 0.461,
+    x0: 4.600,
+    gamma: 1.000,
+    f_form: [0.5392, 0.05644, 5.9],
+    r_v: 2.74,
+    r_v_std_dev: 0.13,
+};
+
 /// Cardelli, Clayton & Mathis 1989, Eq. 1 to 5 (`read: via` the planner record, ADS scan).
 pub const CCM89: CcmCurve = CcmCurve {
     ir_a: 0.574,
@@ -142,6 +180,14 @@ pub enum DustCurve {
     Ccm(CcmCurve),
     /// The Calzetti et al. 2000 curve.
     Calzetti(CalzettiCurve),
+    /// An FM90-form curve (Gordon et al. 2003).
+    Uv(UvCurve),
+}
+
+impl From<UvCurve> for DustCurve {
+    fn from(c: UvCurve) -> Self {
+        Self::Uv(c)
+    }
 }
 
 impl From<CcmCurve> for DustCurve {
@@ -193,6 +239,28 @@ fn ccm_ratio(c: &CcmCurve, x: f64, r_v: f64) -> Result<f64, Error> {
         (horner(&c.fuv_a, u), horner(&c.fuv_b, u))
     };
     Ok(a + b / r_v)
+}
+
+/// Lower limit of the FM90 form: 3.3 per micron is a choice of this library (the record gives none;
+/// it is the start of the CCM ultraviolet part). Upper limit 8.4: Gordon et al. 2003, Section 3.3.
+fn uv_ratio(c: &UvCurve, x: f64, r_v: f64) -> Result<f64, Error> {
+    if !(3.3..8.4).contains(&x) {
+        return Err(invalid(
+            "wavelength_um",
+            "must give x = 1/wavelength in 3.3 to 8.4 per micron",
+        ));
+    }
+    let [f2, f3, start] = c.f_form;
+    let x2 = x * x;
+    let d = x2 / ((x2 - c.x0 * c.x0) * (x2 - c.x0 * c.x0) + x2 * c.gamma * c.gamma);
+    let f = if x >= start {
+        let u = x - start;
+        u * u * (f2 + f3 * u)
+    } else {
+        0.0
+    };
+    let e = c.c1 + c.c2 * x + c.c3 * d + c.c4 * f;
+    Ok(1.0 + e / r_v)
 }
 
 fn calzetti_ratio(c: &CalzettiCurve, wl: f64, r_v: f64) -> Result<f64, Error> {
