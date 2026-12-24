@@ -139,7 +139,6 @@ static void bad_deviations(void)
     rm_measured_out sentinel;
     rm_astroobs_error_detail d;
     double bad[3];
-    int32_t code;
     int k;
     sentinel.value = 123.5;
     sentinel.std_dev = 456.5;
@@ -148,6 +147,7 @@ static void bad_deviations(void)
     bad[1] = INFINITY;
     bad[2] = NAN;
     for (k = 0; k < 3; ++k) {
+        int32_t code;
         y = sentinel;
         memset(&d, 0, sizeof d);
         code = rm_astroobs_airmass_spherical_u(mk(0.5, bad[k]), mk(758.0, 0.0), &y, &d);
