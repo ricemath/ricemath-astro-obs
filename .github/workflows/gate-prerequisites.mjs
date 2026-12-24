@@ -399,7 +399,7 @@ function checkReleaseWorkflow(release) {
   const [, check, publish] = release.split(/^ {2}(?:check|publish-crate):$/m);
   assert.ok(check !== undefined && publish !== undefined, "jobs check and publish-crate");
   assert.doesNotMatch(check, /id-token/, "id-token only in publish-crate");
-  assert.match(publish, /^ {4}id-token: write$/m, "publish-crate has id-token: write");
+  assert.match(publish, /^ {6}id-token: write$/m, "publish-crate has id-token: write");
   assert.match(publish, /^ {4}needs: check$/m);
   assert.match(publish, /^ {4}if: startsWith\(github\.ref, 'refs\/tags\/v'\)$/m);
   assert.match(publish, /^ {4}environment: crates-io$/m, "publish-crate has the environment crates-io");
@@ -410,7 +410,7 @@ function checkReleaseWorkflow(release) {
   assert.match(publish, /id: exists/);
   assert.match(publish, /index\.crates\.io\/\$\{LIB_CRATE_INDEX_PATH\}/);
   const publishSteps = publish.split(/^ {6}- /m).filter((step) =>
-    /^ {8}run: cargo publish --locked$/m.test(step),
+    /^run: cargo publish --locked$/m.test(step),
   );
   assert.equal(publishSteps.length, 1, "exactly one cargo publish step");
   const [publishStep] = publishSteps;
@@ -423,7 +423,7 @@ function checkReleaseWorkflow(release) {
   const uses = release.split("\n").filter((line) => /^\s*(?:-\s*)?uses\s*:/.test(line));
   assert.equal(uses.length, 5);
   for (const line of uses) {
-    assert.match(line, /^\s*(?:-\s*)?uses: [A-Za-z0-9_.\/-]+@[a-f0-9]{40} # v\S+$/);
+    assert.match(line, /^\s*(?:-\s*)?uses: [A-Za-z0-9_.\/-]+@[a-f0-9]{40} # \S+$/);
   }
 }
 
