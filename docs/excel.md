@@ -1717,6 +1717,55 @@ The Excel results were compared with the results of the Rust library for the sam
 
 Not in this language: dawes_limit, seeing_fwhm_fried, seeing_fwhm_power
 
+## Uncertainty
+
+Existing formulas do not change. A formula that you wrote before keeps its name, its arguments and its result. This section is only for readers who want a standard deviation with the result.
+
+A cell holds one number, so the same name cannot also return a standard deviation. For each function below there is a second function with `_U` at the end of the name. Its arguments are the inputs in the same order as the plain function, then one standard deviation for each input in the same order. A standard deviation has the unit of its input. An empty standard deviation cell counts as 0, which means that the input is exact.
+
+The plain call and the uncertain call, side by side:
+
+```text
+=ASTROOBS.AIRMASS_SPHERICAL(0.5, 758)
+=ASTROOBS.AIRMASS_SPHERICAL_U(0.5, 758, 0.001, 0)
+```
+
+The `_U` function returns one row of three cells: the value (the same number as the plain function), the standard deviation, and a note. The note cell is empty, or it has the `near_limit` warning as text. That warning means that the input plus or minus 2 standard deviations leaves the range of the function; the result is still complete. When an output is unavailable, the first two cells show `#N/A` and the note cell gives the reason. A standard deviation that is negative or not finite gives the same error as a bad input, with the reason in the error text. Leave room for the three cells to spill, or use a three-cell array formula in older Excel.
+
+These functions have a `_U` version in this release:
+
+<!-- excel-u-table -->
+| Excel name | Arguments | Plain function |
+|---|---|---|
+| `ASTROOBS.AIRMASS_PLANE_PARALLEL_U` | `zenith`, `zenith_std_dev` | `AIRMASS_PLANE_PARALLEL` |
+| `ASTROOBS.AIRMASS_SPHERICAL_U` | `zenith`, `radius_ratio`, `zenith_std_dev`, `radius_ratio_std_dev` | `AIRMASS_SPHERICAL` |
+| `ASTROOBS.AIRMASS_EXPONENTIAL_U` | `zenith`, `radius_ratio`, `zenith_std_dev`, `radius_ratio_std_dev` | `AIRMASS_EXPONENTIAL` |
+| `ASTROOBS.OBSERVED_MAGNITUDE_U` | `magnitude`, `coefficient`, `airmass`, `magnitude_std_dev`, `coefficient_std_dev`, `airmass_std_dev` | `OBSERVED_MAGNITUDE` |
+| `ASTROOBS.REFRACTION_FROM_APPARENT_U` | `apparent_zenith`, `index`, `apparent_zenith_std_dev`, `index_std_dev` | `REFRACTION_FROM_APPARENT` |
+| `ASTROOBS.REFRACTION_FROM_TRUE_U` | `true_zenith`, `index`, `true_zenith_std_dev`, `index_std_dev` | `REFRACTION_FROM_TRUE` |
+| `ASTROOBS.DIFFERENTIAL_REFRACTION_U` | `true_zenith`, `index_1`, `index_2`, `true_zenith_std_dev`, `index_1_std_dev`, `index_2_std_dev` | `DIFFERENTIAL_REFRACTION` |
+| `ASTROOBS.REFRACTION_TAN_SERIES_U` | `apparent_zenith`, `a`, `b`, `apparent_zenith_std_dev`, `a_std_dev`, `b_std_dev` | `REFRACTION_TAN_SERIES` |
+| `ASTROOBS.ZENITH_DISTANCE_U` | `hour_angle`, `declination`, `latitude`, `hour_angle_std_dev`, `declination_std_dev`, `latitude_std_dev` | `ZENITH_DISTANCE` |
+| `ASTROOBS.PARALLACTIC_ANGLE_U` | `hour_angle`, `declination`, `latitude`, `hour_angle_std_dev`, `declination_std_dev`, `latitude_std_dev` | `PARALLACTIC_ANGLE` |
+| `ASTROOBS.HOUR_ANGLE_AT_ZENITH_DISTANCE_U` | `zenith`, `declination`, `latitude`, `zenith_std_dev`, `declination_std_dev`, `latitude_std_dev` | `HOUR_ANGLE_AT_ZENITH_DISTANCE` |
+| `ASTROOBS.EXTRA_ATMOSPHERIC_MAGNITUDE_U` | `magnitude`, `coefficient`, `airmass`, `magnitude_std_dev`, `coefficient_std_dev`, `airmass_std_dev` | `EXTRA_ATMOSPHERIC_MAGNITUDE` |
+| `ASTROOBS.TRANSMISSION_U` | `optical_depth`, `airmass`, `optical_depth_std_dev`, `airmass_std_dev` | `TRANSMISSION` |
+| `ASTROOBS.EXTINCTION_FROM_OPTICAL_DEPTH_U` | `optical_depth`, `optical_depth_std_dev` | `EXTINCTION_FROM_OPTICAL_DEPTH` |
+| `ASTROOBS.OPTICAL_DEPTH_FROM_EXTINCTION_U` | `coefficient`, `coefficient_std_dev` | `OPTICAL_DEPTH_FROM_EXTINCTION` |
+| `ASTROOBS.MAGNITUDE_FROM_FLUX_RATIO_U` | `ratio`, `ratio_std_dev` | `MAGNITUDE_FROM_FLUX_RATIO` |
+| `ASTROOBS.FLUX_RATIO_FROM_MAGNITUDE_U` | `magnitude_difference`, `magnitude_difference_std_dev` | `FLUX_RATIO_FROM_MAGNITUDE` |
+| `ASTROOBS.MAGNITUDE_SUM_U` | `magnitude_1`, `magnitude_2`, `magnitude_1_std_dev`, `magnitude_2_std_dev` | `MAGNITUDE_SUM` |
+| `ASTROOBS.DISTANCE_MODULUS_U` | `distance_pc`, `distance_pc_std_dev` | `DISTANCE_MODULUS` |
+| `ASTROOBS.DISTANCE_FROM_MODULUS_U` | `modulus`, `modulus_std_dev` | `DISTANCE_FROM_MODULUS` |
+| `ASTROOBS.ABSOLUTE_MAGNITUDE_U` | `magnitude`, `distance_pc`, `magnitude_std_dev`, `distance_pc_std_dev` | `ABSOLUTE_MAGNITUDE` |
+| `ASTROOBS.MAGNITUDE_PER_PIXEL_U` | `surface_brightness`, `pixel_area`, `surface_brightness_std_dev`, `pixel_area_std_dev` | `MAGNITUDE_PER_PIXEL` |
+| `ASTROOBS.COUNT_RATE_U` | `magnitude`, `zero_point`, `magnitude_std_dev`, `zero_point_std_dev` | `COUNT_RATE` |
+| `ASTROOBS.AB_MAGNITUDE_U` | `flux_density`, `flux_density_std_dev` | `AB_MAGNITUDE` |
+| `ASTROOBS.FLUX_DENSITY_FROM_AB_U` | `magnitude`, `magnitude_std_dev` | `FLUX_DENSITY_FROM_AB` |
+<!-- /excel-u-table -->
+
+The other functions of the library that take numbers (32 of them) have no `_U` version yet; they are the next group. Every function that has a number result is available in Excel, so no function is missing from the add-in. The functions with a range input (`LANGLEY_FIT`, `MAGNITUDE_TOTAL`, `OZONE_CROSS_SECTION_INTERPOLATED`, `OZONE_OPTICAL_DEPTH_FROM_TABLE`) are not in scope for uncertainty.
+
 ## Release notes
 
 The Excel add-in has no release of its own. It is in this repository and in no package registry. The Rust library under it has these releases, newest first:

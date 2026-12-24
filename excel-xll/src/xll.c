@@ -6,6 +6,8 @@
 #include <libloaderapi.h>
 #include "xll_abi.h"
 #include "ricemath_astroobs.h"
+#include "ricemath_astro_obs_uncertain.h"
+#include <stdio.h>
 #include <stddef.h>
 
 static XllCallback callback;
@@ -100,6 +102,72 @@ static int slice(XLOPER12 *input, double **data, size_t *length) {
 #include "udf_list.h"
 #undef UDF
 
+/* _U functions: n values then n standard deviations in; one row (value, std_dev, note) out. */
+#define PU_1 double a, double sa
+#define PU_2 double a, double b, double sa, double sb
+#define PU_3 double a, double b, double c, double sa, double sb, double sc
+#define PU_4 double a, double b, double c, double d, double sa, double sb, double sc, double sd
+#define PU_5 double a, double b, double c, double d, double e, double sa, double sb, double sc, double sd, double se
+#define PU_6 double a, double b, double c, double d, double e, double f, double sa, double sb, double sc, double sd, double se, double sf
+#define PU_8 double a, double b, double c, double d, double e, double f, double g, double h, double sa, double sb, double sc, double sd, double se, double sf, double sg, double sh
+#define MU_1 mk(a, sa)
+#define MU_2 MU_1, mk(b, sb)
+#define MU_3 MU_2, mk(c, sc)
+#define MU_4 MU_3, mk(d, sd)
+#define MU_5 MU_4, mk(e, se)
+#define MU_6 MU_5, mk(f, sf)
+#define MU_8 MU_6, mk(g, sg), mk(h, sh)
+static rm_measured mk(double value, double std_dev) {
+    rm_measured m; m.value = value; m.std_dev = std_dev; return m;
+}
+/* Text of a note cell: ASCII, at most 255 characters, counted first as Excel wants it. */
+static void note_text(XCHAR *buffer, const char *ascii) {
+    size_t length = strlen(ascii);
+    if (length > 255) { length = 255; }
+    for (size_t i = 0; i < length; ++i) { buffer[i + 1] = (unsigned char)ascii[i]; }
+    buffer[0] = (XCHAR)length;
+}
+static XLOPER12 *finish_u(int32_t status, const rm_measured_out *out, const rm_astroobs_error_detail *detail) {
+    static _Thread_local XLOPER12 cells[3];
+    static _Thread_local XCHAR note[256];
+    int32_t kind = out->note & 255;
+    int refused = status != 0;
+    int unavailable = !refused && kind == RM_ASTRO_OBS_NOTE_UNAVAILABLE;
+    cells[2].xltype = xltypeStr; cells[2].val.str = note;
+    if (refused || unavailable) {
+        int32_t code = rm_astroobs_error_kind(status);
+        int number = refused && (code == RM_ASTROOBS_INVALID_INPUT || code == RM_ASTROOBS_NO_VALUE);
+        cells[0].xltype = xltypeErr; cells[1].xltype = xltypeErr;
+        cells[0].val.err = number ? xlerrNum : xlerrValue;
+        if (unavailable) { cells[0].val.err = xlerrNA; }
+        cells[1].val.err = cells[0].val.err;
+        note_text(note, detail->reason[0] != '\0' ? detail->reason : "unavailable");
+    } else {
+        char text[96] = {0};
+        cells[0].xltype = xltypeNum; cells[0].val.num = out->value;
+        cells[1].xltype = xltypeNum; cells[1].val.num = out->std_dev;
+        if (kind == RM_ASTRO_OBS_NOTE_NEAR_LIMIT) {
+            int32_t position = out->note / 256;
+            (void)snprintf(text, sizeof text,
+                           "near_limit: the 2 standard deviation interval of input %d leaves its range",
+                           (int)position);
+        }
+        note_text(note, text);
+    }
+    result.xltype = xltypeMulti; result.val.array.lparray = cells;
+    result.val.array.rows = 1; result.val.array.columns = 3;
+    return &result;
+}
+#define UDFU(fn, id, shape, help, args) \
+    XLL_EXPORT XLOPER12 *__stdcall xll_##fn##_u(PU_##shape); \
+    XLL_EXPORT XLOPER12 *__stdcall xll_##fn##_u(PU_##shape) { \
+        rm_measured_out out = {0, 0, 0}; rm_astroobs_error_detail detail; memset(&detail, 0, sizeof detail); \
+        int32_t status = rm_astroobs_##fn##_u(MU_##shape, &out, &detail); \
+        return finish_u(status, &out, &detail); \
+    }
+#include "udf_u_list.h"
+#undef UDFU
+
 static void text(XLOPER12 *operand, XCHAR buffer[256], const char *ascii) {
     uint64_t length = strlen(ascii);
     if (length > 255) { length = 255; }
@@ -108,10 +176,10 @@ static void text(XLOPER12 *operand, XCHAR buffer[256], const char *ascii) {
 }
 static int register_udf(XLOPER12 *module, const char *procedure, const char *type,
                         const char *name, const char *help, const char *arguments, int arity) {
-    XLOPER12 values[18] = {0}; XLOPER12 *args[18]; XCHAR strings[17][256] = {{0}};
+    XLOPER12 values[40] = {0}; XLOPER12 *args[40]; XCHAR strings[39][256] = {{0}};
     const char *fields[] = {procedure, type, name, arguments, "", "ricemath astroobs", "", "", help, help, help, help};
     args[0] = module;
-    for (uint64_t i = 0; i < 17; ++i) {
+    for (uint64_t i = 0; i < 39; ++i) {
         XLOPER12 *operand = &values[i + 1];
         if (i == 4) { operand->xltype = xltypeNum; operand->val.num = 1; }
         else { text(operand, strings[i], i < 12 ? fields[i] : help); }
@@ -136,6 +204,13 @@ XLL_EXPORT int __stdcall xlAutoOpen(void) {
 #define TYPE_5 "QBBBBB$"
 #define TYPE_6 "QBBBBBB$"
 #define TYPE_8 "QBBBBBBBB$"
+#define TYPE_U1 "QBB$"
+#define TYPE_U2 "QBBBB$"
+#define TYPE_U3 "QBBBBBB$"
+#define TYPE_U4 "QBBBBBBBB$"
+#define TYPE_U5 "QBBBBBBBBBB$"
+#define TYPE_U6 "QBBBBBBBBBBBB$"
+#define TYPE_U8 "QBBBBBBBBBBBBBBBB$"
 #define TYPE_L "QQQ$"
 #define TYPE_T "QQ$"
 #define TYPE_I "QQQB$"
@@ -144,6 +219,9 @@ XLL_EXPORT int __stdcall xlAutoOpen(void) {
 #define UDF(fn, id, shape, help, args) {"xll_" #fn, TYPE_##shape, "ASTROOBS." #id, help, args},
 #include "udf_list.h"
 #undef UDF
+#define UDFU(fn, id, shape, help, args) {"xll_" #fn "_u", TYPE_U##shape, "ASTROOBS." #id, help, args},
+#include "udf_u_list.h"
+#undef UDFU
     };
     for (size_t i = 0; i < sizeof(rows) / sizeof(*rows); ++i) {
         if (!register_udf(&module, rows[i].procedure, rows[i].type, rows[i].name, rows[i].help,

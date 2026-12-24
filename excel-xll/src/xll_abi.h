@@ -31,7 +31,7 @@ _Static_assert(sizeof(XLOPER12) == 32, "Excel operand size");
 enum { xltypeNum = 0x0001, xltypeStr = 0x0002, xltypeBool = 0x0004,
        xltypeErr = 0x0010, xltypeMulti = 0x0040, xltypeMissing = 0x0080,
        xltypeNil = 0x0100, xltypeInt = 0x0800, xlbitXLFree = 0x1000,
-       xlbitDLLFree = 0x4000, xlerrValue = 15, xlerrNum = 36,
+       xlbitDLLFree = 0x4000, xlerrValue = 15, xlerrNum = 36, xlerrNA = 42,
        xlretSuccess = 0, xlSpecial = 0x4000, xlFree = xlSpecial,
        xlCoerce = xlSpecial | 2, xlGetName = xlSpecial | 9, xlfRegister = 149 };
 typedef int (WINAPI *XllCallback)(int, int, XLOPER12 **, XLOPER12 *);

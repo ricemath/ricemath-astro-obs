@@ -12,7 +12,7 @@
 #include "xll_abi.h"
 #include "ricemath_astroobs.h" // IWYU pragma: keep
 
-static unsigned registrations[61];
+static unsigned registrations[86];
 static unsigned failures;
 static unsigned frees;
 static int reject_registration;
@@ -21,7 +21,17 @@ static const char *const names[] = {
 #define UDF(fn, id, shape, help, args) "ASTROOBS." #id,
 #include "udf_list.h"
 #undef UDF
+#define UDFU(fn, id, shape, help, args) "ASTROOBS." #id,
+#include "udf_u_list.h"
+#undef UDFU
 };
+#define RT_U1 "QBB$"
+#define RT_U2 "QBBBB$"
+#define RT_U3 "QBBBBBB$"
+#define RT_U4 "QBBBBBBBB$"
+#define RT_U5 "QBBBBBBBBBB$"
+#define RT_U6 "QBBBBBBBBBBBB$"
+#define RT_U8 "QBBBBBBBBBBBBBBBB$"
 #define RT_1 "QB$"
 #define RT_2 "QBB$"
 #define RT_3 "QBBB$"
@@ -37,11 +47,17 @@ static const char *const types[] = {
 #define UDF(fn, id, shape, help, args) RT_##shape,
 #include "udf_list.h"
 #undef UDF
+#define UDFU(fn, id, shape, help, args) RT_U##shape,
+#include "udf_u_list.h"
+#undef UDFU
 };
 static const char *const procedures[] = {
 #define UDF(fn, id, shape, help, args) "xll_" #fn,
 #include "udf_list.h"
 #undef UDF
+#define UDFU(fn, id, shape, help, args) "xll_" #fn "_u",
+#include "udf_u_list.h"
+#undef UDFU
 };
 static void check(int condition, const char *message) {
     if (!condition) { ++failures; fprintf(stderr, "FAIL: %s\n", message); }
@@ -133,6 +149,7 @@ static void test_manager(HMODULE module) {
 /* The gate compiles these test fragments as one harness translation unit. */
 #include "replay.h"
 #include "docs.h"
+#include "uncertain.h"
 static void test_arrays(HMODULE module) {
     typedef XLOPER12 *(__stdcall *Total)(XLOPER12 *);
     typedef XLOPER12 *(__stdcall *Fit)(XLOPER12 *, XLOPER12 *);
@@ -177,10 +194,11 @@ int main(int argc, char **argv) {
         test_observed_magnitude(module);
         test_manager(module);
         coverage(); replay(module, argv[2]); test_arrays(module); test_docs(module);
+        test_uncertain(module, "tests/data/uncertain_reference.tsv");
         reject_registration = 1; check(open() == 0, "registration error rejected");
         check(close() == 1, "xlAutoClose");
     }
     check(FreeLibrary(module) != 0, "FreeLibrary");
-    printf("XLL: 61 registrations, C-bit checks for every UDF, 4 invalid inputs; %u failures\n", failures);
+    printf("XLL: 86 registrations, C-bit checks for every UDF, 4 invalid inputs; %u failures\n", failures);
     return failures == 0 ? 0 : 1;
 }

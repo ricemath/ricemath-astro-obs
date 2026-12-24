@@ -219,6 +219,53 @@ Excel locale's argument separators and decimal separator.
 
 
 
+## Uncertainty
+
+Existing formulas do not change. The functions in this section are new names with `_U` at the end;
+a cell holds one number, so the plain name cannot also return a standard deviation. The arguments are
+the inputs in the same order as the plain function, then one standard deviation for each input in the
+same order. An empty standard deviation cell counts as 0. Plain call and uncertain call:
+
+```text
+=ASTROOBS.AIRMASS_SPHERICAL(0.5, 758)
+=ASTROOBS.AIRMASS_SPHERICAL_U(0.5, 758, 0.001, 0)
+```
+
+The result is one row of three cells: value, std_dev, note. The note cell is empty, or holds the
+near_limit warning as text. An unavailable output has `#N/A` in the first two cells and the reason in
+the note cell. A refused call (for example a negative std_dev) returns `#NUM!` in the first two cells,
+with the reason in the note cell. Each row is the C function with `_u` at the end.
+
+<!-- excel-u-table -->
+| Excel name | Arguments | C function |
+|---|---|---|
+| `ASTROOBS.AIRMASS_PLANE_PARALLEL_U` | `zenith`, `zenith_std_dev` | `rm_astroobs_airmass_plane_parallel_u` |
+| `ASTROOBS.AIRMASS_SPHERICAL_U` | `zenith`, `radius_ratio`, `zenith_std_dev`, `radius_ratio_std_dev` | `rm_astroobs_airmass_spherical_u` |
+| `ASTROOBS.AIRMASS_EXPONENTIAL_U` | `zenith`, `radius_ratio`, `zenith_std_dev`, `radius_ratio_std_dev` | `rm_astroobs_airmass_exponential_u` |
+| `ASTROOBS.OBSERVED_MAGNITUDE_U` | `magnitude`, `coefficient`, `airmass`, `magnitude_std_dev`, `coefficient_std_dev`, `airmass_std_dev` | `rm_astroobs_observed_magnitude_u` |
+| `ASTROOBS.REFRACTION_FROM_APPARENT_U` | `apparent_zenith`, `index`, `apparent_zenith_std_dev`, `index_std_dev` | `rm_astroobs_refraction_from_apparent_u` |
+| `ASTROOBS.REFRACTION_FROM_TRUE_U` | `true_zenith`, `index`, `true_zenith_std_dev`, `index_std_dev` | `rm_astroobs_refraction_from_true_u` |
+| `ASTROOBS.DIFFERENTIAL_REFRACTION_U` | `true_zenith`, `index_1`, `index_2`, `true_zenith_std_dev`, `index_1_std_dev`, `index_2_std_dev` | `rm_astroobs_differential_refraction_u` |
+| `ASTROOBS.REFRACTION_TAN_SERIES_U` | `apparent_zenith`, `a`, `b`, `apparent_zenith_std_dev`, `a_std_dev`, `b_std_dev` | `rm_astroobs_refraction_tan_series_u` |
+| `ASTROOBS.ZENITH_DISTANCE_U` | `hour_angle`, `declination`, `latitude`, `hour_angle_std_dev`, `declination_std_dev`, `latitude_std_dev` | `rm_astroobs_zenith_distance_u` |
+| `ASTROOBS.PARALLACTIC_ANGLE_U` | `hour_angle`, `declination`, `latitude`, `hour_angle_std_dev`, `declination_std_dev`, `latitude_std_dev` | `rm_astroobs_parallactic_angle_u` |
+| `ASTROOBS.HOUR_ANGLE_AT_ZENITH_DISTANCE_U` | `zenith`, `declination`, `latitude`, `zenith_std_dev`, `declination_std_dev`, `latitude_std_dev` | `rm_astroobs_hour_angle_at_zenith_distance_u` |
+| `ASTROOBS.EXTRA_ATMOSPHERIC_MAGNITUDE_U` | `magnitude`, `coefficient`, `airmass`, `magnitude_std_dev`, `coefficient_std_dev`, `airmass_std_dev` | `rm_astroobs_extra_atmospheric_magnitude_u` |
+| `ASTROOBS.TRANSMISSION_U` | `optical_depth`, `airmass`, `optical_depth_std_dev`, `airmass_std_dev` | `rm_astroobs_transmission_u` |
+| `ASTROOBS.EXTINCTION_FROM_OPTICAL_DEPTH_U` | `optical_depth`, `optical_depth_std_dev` | `rm_astroobs_extinction_from_optical_depth_u` |
+| `ASTROOBS.OPTICAL_DEPTH_FROM_EXTINCTION_U` | `coefficient`, `coefficient_std_dev` | `rm_astroobs_optical_depth_from_extinction_u` |
+| `ASTROOBS.MAGNITUDE_FROM_FLUX_RATIO_U` | `ratio`, `ratio_std_dev` | `rm_astroobs_magnitude_from_flux_ratio_u` |
+| `ASTROOBS.FLUX_RATIO_FROM_MAGNITUDE_U` | `magnitude_difference`, `magnitude_difference_std_dev` | `rm_astroobs_flux_ratio_from_magnitude_u` |
+| `ASTROOBS.MAGNITUDE_SUM_U` | `magnitude_1`, `magnitude_2`, `magnitude_1_std_dev`, `magnitude_2_std_dev` | `rm_astroobs_magnitude_sum_u` |
+| `ASTROOBS.DISTANCE_MODULUS_U` | `distance_pc`, `distance_pc_std_dev` | `rm_astroobs_distance_modulus_u` |
+| `ASTROOBS.DISTANCE_FROM_MODULUS_U` | `modulus`, `modulus_std_dev` | `rm_astroobs_distance_from_modulus_u` |
+| `ASTROOBS.ABSOLUTE_MAGNITUDE_U` | `magnitude`, `distance_pc`, `magnitude_std_dev`, `distance_pc_std_dev` | `rm_astroobs_absolute_magnitude_u` |
+| `ASTROOBS.MAGNITUDE_PER_PIXEL_U` | `surface_brightness`, `pixel_area`, `surface_brightness_std_dev`, `pixel_area_std_dev` | `rm_astroobs_magnitude_per_pixel_u` |
+| `ASTROOBS.COUNT_RATE_U` | `magnitude`, `zero_point`, `magnitude_std_dev`, `zero_point_std_dev` | `rm_astroobs_count_rate_u` |
+| `ASTROOBS.AB_MAGNITUDE_U` | `flux_density`, `flux_density_std_dev` | `rm_astroobs_ab_magnitude_u` |
+| `ASTROOBS.FLUX_DENSITY_FROM_AB_U` | `magnitude`, `magnitude_std_dev` | `rm_astroobs_flux_density_from_ab_u` |
+<!-- /excel-u-table -->
+
 ## Errors
 
 Invalid numeric inputs and a relation with no value return `#NUM!` (Excel error

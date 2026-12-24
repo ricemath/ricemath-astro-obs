@@ -82,6 +82,11 @@ await test("Given metadata, when the document is read, then every function has a
     functions: { id: string; parameters: { name: string; description: string }[] }[];
   };
   for (const fn of data.functions) {
+    if (fn.id.endsWith("_U")) {
+      // A _U function has a row in the table of the Uncertainty section, not a section of its own.
+      assert.ok(document.includes(`| \x60ASTROOBS.${fn.id}\x60 |`), `missing _U row: ${fn.id}`);
+      continue;
+    }
     assert.ok(
       document.includes(`| [\x60ASTROOBS.${fn.id}\x60](#${fn.id.toLowerCase()}) |`),
       `missing index row: ${fn.id}`,
