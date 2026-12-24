@@ -2737,3 +2737,47 @@ perl/lib/Math/RiceMath/AstroObs/Measured.pm syntax OK
 perl/lib/Math/RiceMath/AstroObs.pm syntax OK
 perl/Makefile.PL syntax OK
 perl/t/00-dist.t syntax OK
+perl/t/01-smoke.t syntax OK
+perl/t/02-part2.t syntax OK
+perl/t/03-part3.t syntax OK
+perl/t/04-ozone.t syntax OK
+perl/t/10-replay.t syntax OK
+perl/t/20-docs.t syntax OK
+perl/t/21-dist.t syntax OK
+perl/t/22-pod.t syntax OK
+perl/t/30-measured.t syntax OK
+perl/t/lib/Replay.pm syntax OK
+
+== Perl: perlcritic severity 3 with perl/.perlcriticrc
+perl/blib/lib/Math/RiceMath/AstroObs/Error.pm source OK
+perl/blib/lib/Math/RiceMath/AstroObs/FFI.pm source OK
+perl/blib/lib/Math/RiceMath/AstroObs.pm source OK
+perl/examples/example.pl source OK
+perl/lib/Math/RiceMath/AstroObs/Error.pm source OK
+perl/lib/Math/RiceMath/AstroObs/FFI.pm source OK
+perl/lib/Math/RiceMath/AstroObs/Measured.pm source OK
+perl/lib/Math/RiceMath/AstroObs.pm source OK
+perl/Makefile.PL source OK
+perl/t/00-dist.t source OK
+perl/t/01-smoke.t source OK
+perl/t/02-part2.t source OK
+perl/t/03-part3.t source OK
+perl/t/04-ozone.t source OK
+perl/t/10-replay.t source OK
+perl/t/20-docs.t source OK
+perl/t/21-dist.t source OK
+perl/t/22-pod.t source OK
+perl/t/30-measured.t source OK
+perl/t/lib/Replay.pm source OK
+
+== Perl: perltidy 20260826 -st shows no change
+
+== Perl: tests under prove
+    Finished `release` profile [optimized] target(s) in 0.02s
+perl/t/00-dist.t ...... ok
+perl/t/01-smoke.t ..... ok
+perl/t/02-part2.t ..... ok
+perl/t/03-part3.t ..... ok
+perl/t/04-ozone.t ..... ok
+perl/t/10-replay.t .... ok
+perl/t/20-docs.t ...... ok
