@@ -253,7 +253,7 @@ package body Refraction_Tests is
       R : constant AUnit.Test_Suites.Access_Test_Suite :=
         new AUnit.Test_Suites.Test_Suite;
    begin
-      R.Add_Test (new Case_Type);
+      R.Add_Test (AUnit.Test_Cases.Test_Case_Access'(new Case_Type));
       return R;
    end Suite;
 end Refraction_Tests;
