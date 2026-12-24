@@ -19,6 +19,16 @@ public final class AstroObs {
      */
     public record LineFitF32(float slope, float intercept) {}
 
+    /** Airmass plane parallel with a measured input.
+     * @param zenith measured zenith
+     * @return the result with its uncertainty and warnings
+     * @throws AstroObsException if the C library rejects the input
+     */
+    public static MeasuredResult airmassPlaneParallel(Measured zenith) {
+        return Native.callMeasured("airmass_plane_parallel_u", "airmass_plane_parallel",
+            java.util.List.of("zenith"), zenith);
+    }
+
     /** Airmass plane parallel. See the user page for units and input ranges.
      * @param zenith zenith input
      * @return the calculated value
