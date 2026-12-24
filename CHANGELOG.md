@@ -2,6 +2,7 @@
 
 ## Unreleased
 
+- Fortran and COBOL: `tools/gate.sh` now builds and runs every test of `fortran/` and `cobol/` (`fortran/tools/run_tests.sh`, `cobol/tools/run_tests.sh`); a missing `gfortran` or `cobc` (GnuCOBOL 3 or later) is an error. COBOL binding fixes found by this: `langley_fit` took a fixed length of 4 per array and now splits the table in two equal halves, the double lane reads numbers with `sscanf` (a value such as pi was one step low), and a result of -0 equals 0. No change to the Rust results or the reference data.
 - New modules `settings` and `config` (Rust): the record `Settings` with cited defaults, `.yml` and `.env` config text (`apply_yaml`, `apply_env_text`, `apply_env_var`, `from_yaml`, `yaml`, `fingerprint`) and the `_with` functions that use it. With `Settings::DEFAULT` each gives the bits of the plain function. See `docs/pages/settings.md` and `docs/expansion/settings-and-config-text-rs.md`.
 
 - New module `spectrum` (Rust): air and vacuum wavelengths for four named sets, the radio, optical and relativistic velocity conventions, line widths, a power-law K-correction and `log10_nu_l_nu`. See `docs/expansion/spectrum-conventions-rs.md`.

@@ -17,6 +17,7 @@
        01 WS-EOF PIC X VALUE "N".
        01 WS-F OCCURS 15 PIC X(64).
        01 WS-NAME PIC X(40).
+       01 WS-TXT PIC X(80).
        01 WS-N BINARY-LONG.
        01 WS-I BINARY-LONG.
        01 WS-ARGS.
@@ -79,8 +80,10 @@
                     WHEN "inf" MOVE 9218868437227405312 TO WS-B(WS-I)
                     WHEN "-inf" MOVE 18442240474082181120 TO WS-B(WS-I)
                     WHEN OTHER
-                       COMPUTE WS-A(WS-I) =
-                          FUNCTION NUMVAL-F(WS-F(WS-I + 2))
+                       MOVE SPACES TO WS-TXT
+                       STRING FUNCTION TRIM(WS-F(WS-I + 2)) X"00"
+                          DELIMITED BY SIZE INTO WS-TXT
+                       CALL "sscanf" USING WS-TXT Z"%lf" WS-A(WS-I)
                  END-EVALUATE
               END-IF
            END-PERFORM
@@ -116,7 +119,11 @@
            COMPUTE WS-O = FUNCTION NUMVAL-F(WS-F(12))
            COMPUTE WS-SCALE = FUNCTION NUMVAL-F(WS-F(13))
            COMPUTE WS-K = FUNCTION NUMVAL-F(WS-F(14))
-           COMPUTE WS-D = FUNCTION ABS(WS-Y - WS-O)
+           IF WS-Y = WS-O
+              MOVE 0 TO WS-D
+           ELSE
+              COMPUTE WS-D = FUNCTION ABS(WS-Y - WS-O)
+           END-IF
            COMPUTE WS-TOL = WS-K * WS-EPS * WS-SCALE
            IF WS-SCALE = 0
               IF WS-D > 0

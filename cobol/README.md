@@ -34,3 +34,13 @@ a note: read it after every call. The example `cobol/tests/note_example.cob` doe
 
 Test: `cobol/build.sh` builds `target/cobol/uncertain64` (run with `tests/data/uncertain_reference.tsv`) and
 `note_example`. The Rust test `tests/cobol_uncertain.rs` runs both.
+
+## Tests in the gate
+
+`cobol/tools/run_tests.sh <library folder> <tests/data folder> <tests/fixtures folder>` compiles every
+test program with `cobc -x -free -Wall` (GnuCOBOL 3 or later) and runs it against the C library:
+the fixture replays (`replay64` on `values.tsv` and `seeing.tsv`, `replay32` on the `_f32` files),
+the ozone replays, the measured conformance test and the note example. `tools/gate.sh` runs it with
+`target/release`, `tests/data` and `tests/fixtures`; a missing `cobc` stops the gate. A green run ends
+with `CONFORMANCE OK` and `NOTE EXAMPLE OK`. `langley_fit` takes one table of numbers: the airmass
+list, then the magnitude list, of equal length. Numbers in the double lane are read with `sscanf`.

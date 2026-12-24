@@ -12,6 +12,8 @@ sudo apt-get install -y \
   clang-tidy \
   cppcheck \
   cpanminus \
+  gfortran \
+  gnucobol \
   gcc-mingw-w64-x86-64 \
   libffi-platypus-perl \
   octave-dev \

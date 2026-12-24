@@ -8,7 +8,7 @@ import { fileURLToPath } from "node:url";
 
 const gate = readFileSync(new URL("../../tools/gate.sh", import.meta.url), "utf8");
 const tools = (
-  "c++ cargo cc clang-tidy cppcheck g++ gcc go gofumpt goimports golangci-lint " +
+  "c++ cargo cc clang-tidy cobc cppcheck g++ gcc gfortran go gofumpt goimports golangci-lint " +
   "mh_lint mh_metric mh_style mkoctfile nm node octave perl perlcritic perltidy " +
   "podchecker prove python3 ruff rustup staticcheck tsc wine x86_64-w64-mingw32-gcc " +
   "R Rscript dotnet"
@@ -476,6 +476,8 @@ const providers = [
   ["build-essential", ["c++", "cc", "g++", "gcc"]],
   ["clang-tidy", ["clang-tidy"]],
   ["cppcheck", ["cppcheck"]],
+  ["gfortran", ["gfortran"]],
+  ["gnucobol", ["cobc"]],
   ["gcc-mingw-w64-x86-64", ["x86_64-w64-mingw32-gcc"]],
   ["libffi-platypus-perl", ["FFI::Platypus"]],
   ["libperl-critic-perl", ["perlcritic"]],
