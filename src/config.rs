@@ -224,9 +224,13 @@ fn parse_value(v: &str) -> Result<&str, ConfigErrorKind> {
             Ok(inner)
         };
     }
-    if v.bytes()
-        .all(|b| b.is_ascii_alphanumeric() || matches!(b, b'_' | b'.' | b'+' | b'-'))
-    {
+    // A text with a `/` may be a fraction `p/q`; the number parser refuses a bad one as BadNumber.
+    let fraction_text = v.contains('/');
+    if v.bytes().all(|b| {
+        b.is_ascii_alphanumeric()
+            || matches!(b, b'_' | b'.' | b'+' | b'-' | b'/')
+            || (fraction_text && matches!(b, b' ' | b'\t'))
+    }) {
         Ok(v)
     } else {
         Err(ConfigErrorKind::BadSyntax)

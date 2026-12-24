@@ -350,6 +350,10 @@ step "user pages match docs/pages/functions.md (standard-library check)"
 python3 -I tools/check_pages.py --self-test
 python3 -I tools/check_pages.py
 
+step "exact numbers: no rounded decimal literal in the files of tools/exact_scope.txt (standard-library check)"
+python3 -I tools/check_exact_numbers.py --self-test
+python3 -I tools/check_exact_numbers.py
+
 step "public function rustdoc sections (standard-library check)"
 python3 -I tools/lint/check_fn_docs.py
 
