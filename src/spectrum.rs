@@ -97,6 +97,7 @@ pub struct AirIndexSet {
 /// Ciddor 1996 as given by Shetrone et al. 2015, Table 10, for standard air; the document
 /// gives 0.23 to 1.7 micrometre as the valid range. The state of the air is that of the
 /// document's standard air; the sets do not all describe the same air.
+// cited-begin: Shetrone et al. 2015, Table 10 (Ciddor 1996), as the doc of the item gives
 pub const AIR_CIDDOR_1996: AirIndexSet = AirIndexSet {
     key: "ciddor1996",
     citation: "Shetrone et al. 2015, arXiv:1502.04080, Appendix A, Eq. A1, Table 10 (Ciddor 1996)",
@@ -110,9 +111,11 @@ pub const AIR_CIDDOR_1996: AirIndexSet = AirIndexSet {
         c2: 57.362,
     },
 };
+// cited-end
 
 /// Peck and Reeder 1972 as given by Shetrone et al. 2015, Table 10. The data reach 1.7
 /// micrometre; the lower limit 0.23 micrometre is that of the Ciddor set in the same document.
+// cited-begin: Shetrone et al. 2015, Table 10 (Peck & Reeder 1972), as the doc of the item gives
 pub const AIR_PECK_REEDER: AirIndexSet = AirIndexSet {
     key: "peck_reeder1972",
     citation: "Shetrone et al. 2015, arXiv:1502.04080, Appendix A, Eq. A1, Table 10 (Peck & Reeder 1972)",
@@ -126,9 +129,11 @@ pub const AIR_PECK_REEDER: AirIndexSet = AirIndexSet {
         c2: 57.362,
     },
 };
+// cited-end
 
 /// The IAU 1991 standard (Edlen 1953) vacuum to standard air, Shetrone et al. 2015, Table 10,
 /// first row. The document gives no limit of validity.
+// cited-begin: Shetrone et al. 2015, Table 10 (Edlen 1953), as the doc of the item gives
 pub const AIR_EDLEN_1953: AirIndexSet = AirIndexSet {
     key: "edlen1953",
     citation: "Shetrone et al. 2015, arXiv:1502.04080, Appendix A, Eq. A1, Table 10 (Edlen 1953)",
@@ -142,11 +147,13 @@ pub const AIR_EDLEN_1953: AirIndexSet = AirIndexSet {
         c2: 41.0,
     },
 };
+// cited-end
 
 /// The refractive index of dry air of IUGG 1999 as used by the FITS spectral coordinates
 /// (Greisen et al. 2006, Eq. 65), a function of the air wavelength. The air wavelengths are
 /// used above 200 nm; the accuracy is 0.25 parts per million. The function limit of this
 /// library is 2000 angstrom; there is no upper limit.
+// cited-begin: Greisen et al. 2006, Eq. 65 (IUGG 1999), as the doc of the item gives
 pub const AIR_IUGG_1999: AirIndexSet = AirIndexSet {
     key: "iugg1999",
     citation: "Greisen et al. 2006, arXiv:astro-ph/0507293, Eq. 65 (IUGG 1999)",
@@ -158,6 +165,7 @@ pub const AIR_IUGG_1999: AirIndexSet = AirIndexSet {
         a4: 0.01360e-6,
     },
 };
+// cited-end
 
 /// The velocity convention of a redshift. A positive velocity is a receding source.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]

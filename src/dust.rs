@@ -110,6 +110,7 @@ pub struct UvCurve {
 
 /// Gordon et al. 2003, `ApJ`, arXiv:astro-ph/0305257, Table A3 row "SMC Bar average"; F(x) from
 /// Eq. 3; `R_V` from Section 3.3 (`read: direct`).
+// cited-begin: Gordon et al. 2003, Table A3 row SMC Bar average, and Section 3.3
 pub const SMC_BAR_G03: UvCurve = UvCurve {
     c1: -4.959,
     c2: 2.264,
@@ -121,8 +122,10 @@ pub const SMC_BAR_G03: UvCurve = UvCurve {
     r_v: 2.74,
     r_v_std_dev: 0.13,
 };
+// cited-end
 
 /// Cardelli, Clayton & Mathis 1989, Eq. 1 to 5 (`read: via` the planner record, ADS scan).
+// cited-begin: Cardelli, Clayton & Mathis 1989, Eq. 1 to 5
 pub const CCM89: CcmCurve = CcmCurve {
     ir_a: 0.574,
     ir_b: -0.527,
@@ -140,8 +143,10 @@ pub const CCM89: CcmCurve = CcmCurve {
     r_v: 3.1,
     r_v_std_dev: 0.0,
 };
+// cited-end
 
 /// `CCM89` with the optical part of O'Donnell 1994, Section 2 (`read: via` the planner record).
+// cited-begin: O'Donnell 1994, Section 2, as the doc of the item gives
 pub const CCM89_ODONNELL94: CcmCurve = CcmCurve {
     opt_a: [
         1.0, 0.104, -0.609, 0.701, 1.137, -1.718, -0.827, 1.647, -0.505,
@@ -151,8 +156,10 @@ pub const CCM89_ODONNELL94: CcmCurve = CcmCurve {
     ],
     ..CCM89
 };
+// cited-end
 
 /// Calzetti et al. 2000, `ApJ`, arXiv:astro-ph/9911459, Eq. 4 and 5 (`read: direct`).
+// cited-begin: Calzetti et al. 2000, Eq. 4 and 5
 pub const CALZETTI00: CalzettiCurve = CalzettiCurve {
     scale: 2.659,
     red: [-1.857, 1.040],
@@ -163,11 +170,16 @@ pub const CALZETTI00: CalzettiCurve = CalzettiCurve {
     r_v: 4.05,
     r_v_std_dev: 0.80,
 };
+// cited-end
 
 /// Stellar to nebular colour excess, 0.44: Calzetti et al. 2000, Eq. 3 (`read: direct`).
+// cited-begin: Calzetti et al. 2000, Eq. 3
 pub const STELLAR_TO_NEBULAR_CALZETTI00: f64 = 0.44;
+// cited-end
 /// Standard deviation of [`STELLAR_TO_NEBULAR_CALZETTI00`], 0.03 (Eq. 3, `read: direct`).
+// cited-begin: Calzetti et al. 2000, Eq. 3
 pub const STELLAR_TO_NEBULAR_CALZETTI00_STD_DEV: f64 = 0.03;
+// cited-end
 
 /// One dust curve.
 #[derive(Debug, Clone, Copy, PartialEq)]
