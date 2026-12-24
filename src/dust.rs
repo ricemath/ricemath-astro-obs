@@ -210,6 +210,14 @@ fn calzetti_ratio(c: &CalzettiCurve, wl: f64, r_v: f64) -> Result<f64, Error> {
 /// CCM: a(x) + b(x)/R_V for 0.3 <= x <= 10 (parts at x = 1.1, 3.3, 8). Calzetti: k'/R_V with the
 /// argument in the place of R_V', for 0.12 to 2.20 micron.
 ///
+/// # Usage
+///
+/// Pass a curve, the wavelength in micron and R_V. Build a curve with `CCM89.into()`.
+///
+/// # See also
+///
+/// [`dust_extinction_coefficient`]: R_V times this ratio.
+///
 /// # Errors
 ///
 /// A wavelength or `r_v` not finite or not above 0, or a wavelength outside the range of the
@@ -238,6 +246,14 @@ pub fn dust_extinction_ratio(
 
 /// k(lambda) = A(lambda) / E(B-V) = `r_v` times [`dust_extinction_ratio`].
 ///
+/// # Usage
+///
+/// The arguments of [`dust_extinction_ratio`]; the result is in magnitude per magnitude of E(B-V).
+///
+/// # See also
+///
+/// [`dust_extinction_ratio`]: the ratio to A(V); [`dust_extinction_magnitude`]: times E(B-V).
+///
 /// # Errors
 ///
 /// As [`dust_extinction_ratio`].
@@ -258,6 +274,14 @@ pub fn dust_extinction_coefficient(
 }
 
 /// k(lambda) E(B-V) in magnitudes; `colour_excess` is any finite number.
+///
+/// # Usage
+///
+/// The arguments of [`dust_extinction_coefficient`] and the colour excess E(B-V) in magnitudes.
+///
+/// # See also
+///
+/// [`flux_corrected_for_extinction`]: use the result to correct a flux.
 ///
 /// # Errors
 ///
@@ -283,6 +307,14 @@ pub fn dust_extinction_magnitude(
 
 /// The flux times 10^(0.4 A): the flux before the dust. Any flux unit; flux and A finite.
 ///
+/// # Usage
+///
+/// A flux in any unit and the extinction in magnitudes; the result has the unit of the flux.
+///
+/// # See also
+///
+/// [`dust_extinction_magnitude`]: gives the extinction.
+///
 /// # Errors
 ///
 /// Input that is not finite, or a result that is not finite, is an error.
@@ -305,6 +337,14 @@ pub fn flux_corrected_for_extinction(flux: f64, extinction_magnitude: f64) -> Re
 /// From observed = intrinsic 10^(-0.4 E (k_num - k_den)). For the Balmer decrement the numerator
 /// is H-alpha and the denominator H-beta. A negative result is returned as it is. The intrinsic
 /// ratio has no default.
+///
+/// # Usage
+///
+/// The observed and intrinsic ratio of two lines and the k values of the lines, from [`dust_extinction_coefficient`].
+///
+/// # See also
+///
+/// [`dust_extinction_coefficient`]: gives the k values.
 ///
 /// # Errors
 ///
@@ -335,6 +375,14 @@ pub fn colour_excess_from_line_ratio(
 }
 
 /// The stellar colour excess: `nebular_colour_excess * stellar_to_nebular` (magnitudes).
+///
+/// # Usage
+///
+/// The nebular E(B-V) in magnitudes and the factor, for example [`STELLAR_TO_NEBULAR_CALZETTI00`].
+///
+/// # See also
+///
+/// [`colour_excess_from_line_ratio`]: gives the nebular E(B-V).
 ///
 /// # Errors
 ///
