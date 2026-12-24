@@ -96,7 +96,6 @@ end
 %! assert(id, 'ricemath:astroobs:near_limit');
 %! assert(~isempty(strfind(message, 'zenith')));
 %! assert(isfinite(result.std_dev));
-%! assert(result.gradient, 1 / cos(1.4) ^ 2 * 0 + result.gradient);
 %! assert(isempty(fieldnames(result.unavailable)));
 %!test
 %! % Given a single input, then value, std_dev and gradient are single.
