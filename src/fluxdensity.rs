@@ -364,6 +364,133 @@ pub fn flux_lambda_from_nu<T: Float>(flux_density: T, wavelength: T) -> Result<T
     value(flux_density / wavelength / wavelength / T::JY_PER_FLAMBDA_A2)
 }
 
+use crate::settings::{AB_ZERO_POINT, Settings};
+
+/// [`ab_magnitude`] with the AB zero point of the settings.
+///
+/// # Usage
+///
+/// The settings and `f_nu` in jansky. The zero point is for erg/s/cm^2/Hz; it is converted once
+/// (`8.9 + (48.60 - zero point)`), so `Settings::DEFAULT` gives the bits of the plain call.
+///
+/// # How it fits
+///
+/// The record `Settings` holds the numbers that the function [`ab_magnitude`] takes as arguments or fixes in its code; this function reads them from the record, so that one record serves all calls.
+///
+/// # See also
+///
+/// [`ab_magnitude`]: the plain function.
+///
+/// # Errors
+///
+/// As [`ab_magnitude`].
+///
+/// # Examples
+///
+/// ```
+/// use ricemath_astro_obs::{fluxdensity::ab_magnitude_with, settings::Settings};
+/// assert!(ab_magnitude_with(&Settings::DEFAULT, 3631.0).unwrap().abs() < 0.001);
+/// ```
+pub fn ab_magnitude_with(settings: &Settings, flux_density: f64) -> Result<f64, Error> {
+    check_positive("flux_density", flux_density)?;
+    let ab = f64::from(89_u8) / f64::from(10_u8) + (AB_ZERO_POINT - settings.ab_zero_point);
+    let g = f64::from(5_u8) * <f64 as Float>::HALF;
+    value(ab - g * Float::log10(flux_density))
+}
+
+/// [`flux_density_from_ab`] with the AB zero point of the settings.
+///
+/// # Usage
+///
+/// The settings and an AB magnitude; the result is `f_nu` in jansky.
+///
+/// # How it fits
+///
+/// The record `Settings` holds the numbers that the function [`flux_density_from_ab`] takes as arguments or fixes in its code; this function reads them from the record, so that one record serves all calls.
+///
+/// # See also
+///
+/// [`flux_density_from_ab`]: the plain function.
+///
+/// # Errors
+///
+/// As [`flux_density_from_ab`].
+///
+/// # Examples
+///
+/// ```
+/// use ricemath_astro_obs::{fluxdensity::flux_density_from_ab_with, settings::Settings};
+/// assert!((flux_density_from_ab_with(&Settings::DEFAULT, 8.9).unwrap() - 1.0).abs() < 1e-12);
+/// ```
+pub fn flux_density_from_ab_with(settings: &Settings, magnitude: f64) -> Result<f64, Error> {
+    check_finite("magnitude", magnitude)?;
+    let c = f64::from(2_u8) / f64::from(5_u8) * <f64 as Float>::LN_10;
+    let ab = f64::from(89_u8) / f64::from(10_u8) + (AB_ZERO_POINT - settings.ab_zero_point);
+    value(Float::exp(c * (ab - magnitude)))
+}
+
+/// [`st_magnitude`] with the ST zero point of the settings.
+///
+/// # Usage
+///
+/// The settings and `f_lambda` in erg/s/cm^2/A.
+///
+/// # How it fits
+///
+/// The record `Settings` holds the numbers that the function [`st_magnitude`] takes as arguments or fixes in its code; this function reads them from the record, so that one record serves all calls.
+///
+/// # See also
+///
+/// [`st_magnitude`]: the plain function.
+///
+/// # Errors
+///
+/// As [`st_magnitude`].
+///
+/// # Examples
+///
+/// ```
+/// use ricemath_astro_obs::{fluxdensity::st_magnitude_with, settings::Settings};
+/// assert!(st_magnitude_with(&Settings::DEFAULT, 3.63e-9).unwrap().abs() < 0.01);
+/// ```
+pub fn st_magnitude_with(settings: &Settings, flux_density: f64) -> Result<f64, Error> {
+    check_positive("flux_density", flux_density)?;
+    let g = f64::from(5_u8) * <f64 as Float>::HALF;
+    value(-(g * Float::log10(flux_density) + settings.st_zero_point))
+}
+
+/// [`flux_density_from_st`] with the ST zero point of the settings.
+///
+/// # Usage
+///
+/// The settings and an ST magnitude; the result is `f_lambda` in erg/s/cm^2/A.
+///
+/// # How it fits
+///
+/// The record `Settings` holds the numbers that the function [`flux_density_from_st`] takes as arguments or fixes in its code; this function reads them from the record, so that one record serves all calls.
+///
+/// # See also
+///
+/// [`flux_density_from_st`]: the plain function.
+///
+/// # Errors
+///
+/// As [`flux_density_from_st`].
+///
+/// # Examples
+///
+/// ```
+/// use ricemath_astro_obs::{fluxdensity::flux_density_from_st_with, settings::Settings};
+/// assert!(flux_density_from_st_with(&Settings::DEFAULT, 0.0).unwrap() > 0.0);
+/// ```
+pub fn flux_density_from_st_with(settings: &Settings, magnitude: f64) -> Result<f64, Error> {
+    check_finite("magnitude", magnitude)?;
+    let sum = magnitude + settings.st_zero_point;
+    value(Float::exp(
+        -(sum * <f64 as Float>::LN_10 * f64::from(2_u8) / f64::from(5_u8)),
+    ))
+}
+
 use crate::uncertain::{
     Limit, Measured, Propagated, Uncertain, UncertainError, narrow, propagate, propagate_with,
 };
