@@ -135,6 +135,8 @@ ricemath:astroobs:invalid_input
 
 ## Measured inputs
 
+See the guide [Numbers with an uncertainty](https://github.com/ricemath/ricemath-astro-obs/blob/main/docs/guide/numbers-with-an-uncertainty.md): when to use it, warnings, and unavailable outputs.
+
 A call with plain numbers does not change. An input that you measured can be a scalar struct with the fields `value` and `std_dev`. The `std_dev` is the size of the error of the measurement, in the units of the input. Plain numbers and structs can be mixed, in the original order of the inputs. The call then gives a struct with `value`, `std_dev` and `gradient`.
 
 Side by side:

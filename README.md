@@ -1990,6 +1990,17 @@ Ok(9.811184957262643e-6)
 
 Not in this language: dawes_limit, seeing_fwhm_fried, seeing_fwhm_power
 
+## Numbers with an uncertainty
+
+Read this part only if your inputs have a standard deviation. Every call above works without it, and nothing changes for you.
+
+| Plain call | Call with an uncertainty |
+|---|---|
+| `airmass_spherical(1.2, 758.0)` | `airmass_spherical_u(Measured::new(1.2, 0.01)?, Measured::exact(758.0))` |
+| `2.7478` | `2.7478 +/- 0.0700` |
+
+Each input becomes one `Measured` value and its `std_dev`, in the order of the plain function. The value is the same as the plain result. See the [guide](https://github.com/ricemath/ricemath-astro-obs/blob/main/docs/guide/numbers-with-an-uncertainty.md).
+
 ## Release notes
 
 Newest first. Only what a user of the Rust crate can see. The full list is in [CHANGELOG.md](https://github.com/ricemath/ricemath-astro-obs/blob/main/CHANGELOG.md).

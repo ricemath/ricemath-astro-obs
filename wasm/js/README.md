@@ -1885,6 +1885,8 @@ The WebAssembly module gives the same bits as the native Rust library in both pr
 
 ## Measured numbers
 
+See the guide [Numbers with an uncertainty](https://github.com/ricemath/ricemath-astro-obs/blob/main/docs/guide/numbers-with-an-uncertainty.md): when to use it, warnings, and unavailable outputs.
+
 This section is for a number that you measured and that has an uncertainty (a standard deviation).
 You do not need it for the calls above. A plain call with plain numbers does not change: same name, same
 arguments, same result, same errors.

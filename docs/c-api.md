@@ -2472,6 +2472,8 @@ Each function name has a `double` form `rm_astroobs_<name>` and a `float` form `
 
 ## Numbers with an uncertainty
 
+See the guide [Numbers with an uncertainty](https://github.com/ricemath/ricemath-astro-obs/blob/main/docs/guide/numbers-with-an-uncertainty.md): when to use it, warnings, and unavailable outputs.
+
 Plain calls stay as they are. If your inputs have a standard deviation, include the optional header `ricemath_astro_obs_uncertain.h` as well. For each function in scope of `docs/uncertainty-scope.md` it declares two calls: `rm_astroobs_<name>_u` for `double` and `rm_astroobs_<name>_f32_u` for `float`. Each real input of the plain call becomes a measured input (`rm_measured` or `rm_measured_f32`: the value, then the standard deviation in the unit of the value), in the plain order. The result is one measured output (`rm_measured_out` or `rm_measured_out_f32`: value, standard deviation, then `note`). The error detail stays last. A temperature deviation is a difference. The value has the bits of the plain result.
 
 Plain call and measured call side by side:

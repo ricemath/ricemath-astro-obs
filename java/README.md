@@ -1034,6 +1034,8 @@ All numeric inputs below must be finite.
 
 ## Uncertainty of a result
 
+See the guide [Numbers with an uncertainty](https://github.com/ricemath/ricemath-astro-obs/blob/main/docs/guide/numbers-with-an-uncertainty.md): when to use it, warnings, and unavailable outputs.
+
 Each in-scope method also has a form that takes `Measured` inputs, a value with its standard
 deviation, and returns a `MeasuredResult` with the value, its standard deviation, the gradient and
 any warnings. Plain calls do not change: the `double` and `float` methods keep their signatures,

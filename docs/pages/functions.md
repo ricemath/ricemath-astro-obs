@@ -1286,7 +1286,7 @@ Copyright (c) 2026 Kevin J. Rice. Licensed under the [MIT licence](https://githu
 
 ## Numbers with an uncertainty
 
-This part is for readers who want a result with a standard deviation. The plain functions above do not change.
+This part is for readers who want a result with a standard deviation. The plain functions above do not change. Each function in scope has a `_u` form, a `_u_f32` form and a `_propagate` form. The functions that take arrays (`langley_fit`, `magnitude_total`, `ozone_cross_section_interpolated` and `ozone_optical_depth_from_table`) take plain numbers only. The guide [Numbers with an uncertainty](../guide/numbers-with-an-uncertainty.md) shows the plain and the uncertain call side by side.
 
 ### ab_magnitude_propagate
 
@@ -1295,6 +1295,8 @@ This part is for readers who want a result with a standard deviation. The plain 
 ### ab_magnitude_u
 
 **In plain words:** Gives the result of [ab_magnitude](#ab_magnitude) and its standard deviation, from inputs that each carry a standard deviation. It gives a warning when an input is within 2 standard deviations of its limit, and an error when an input is out of range.
+
+**Limits and corners:** The limits that give a `near_limit` warning are the ones in *It fails when* of [ab_magnitude](#ab_magnitude). This function has no corner and no jump: one formula holds over the whole range. No output is unavailable.
 
 ### ab_magnitude_u_f32
 
@@ -1308,6 +1310,8 @@ This part is for readers who want a result with a standard deviation. The plain 
 
 **In plain words:** Gives the result of [airmass_exponential](#airmass_exponential) and its standard deviation, from inputs that each carry a standard deviation. It gives a warning when an input is within 2 standard deviations of its limit, and an error when an input is out of range.
 
+**Limits and corners:** The limits that give a `near_limit` warning are the ones in *It fails when* of [airmass_exponential](#airmass_exponential). Corner at zenith 0, where the result is 1: the step is 0, so you get the result with a `near_limit` warning and the larger standard deviation. No output is unavailable.
+
 ### airmass_exponential_u_f32
 
 **In plain words:** The `f32` form of [airmass_exponential_u](#airmass_exponential_u). It calculates in `f64` and rounds once at the end.
@@ -1319,6 +1323,8 @@ This part is for readers who want a result with a standard deviation. The plain 
 ### airmass_plane_parallel_u
 
 **In plain words:** Gives the result of [airmass_plane_parallel](#airmass_plane_parallel) and its standard deviation, from inputs that each carry a standard deviation. It gives a warning when an input is within 2 standard deviations of its limit, and an error when an input is out of range.
+
+**Limits and corners:** The limits that give a `near_limit` warning are the ones in *It fails when* of [airmass_plane_parallel](#airmass_plane_parallel). This function has no corner and no jump: one formula holds over the whole range. No output is unavailable.
 
 ### airmass_plane_parallel_u_f32
 
@@ -1332,6 +1338,8 @@ This part is for readers who want a result with a standard deviation. The plain 
 
 **In plain words:** Gives the result of [airmass_spherical](#airmass_spherical) and its standard deviation, from inputs that each carry a standard deviation. It gives a warning when an input is within 2 standard deviations of its limit, and an error when an input is out of range.
 
+**Limits and corners:** The limits that give a `near_limit` warning are the ones in *It fails when* of [airmass_spherical](#airmass_spherical). Corner at a zenith of pi/2: the step is 0, so you get the result with a `near_limit` warning and the larger standard deviation. No output is unavailable.
+
 ### airmass_spherical_u_f32
 
 **In plain words:** The `f32` form of [airmass_spherical_u](#airmass_spherical_u). It calculates in `f64` and rounds once at the end.
@@ -1343,6 +1351,8 @@ This part is for readers who want a result with a standard deviation. The plain 
 ### angstrom_exponent_u
 
 **In plain words:** Gives the result of [angstrom_exponent](#angstrom_exponent) and its standard deviation, from inputs that each carry a standard deviation. It gives a warning when an input is within 2 standard deviations of its limit, and an error when an input is out of range.
+
+**Limits and corners:** The limits that give a `near_limit` warning are the ones in *It fails when* of [angstrom_exponent](#angstrom_exponent). This function has no corner and no jump: one formula holds over the whole range. No output is unavailable.
 
 ### angstrom_exponent_u_f32
 
@@ -1356,6 +1366,8 @@ This part is for readers who want a result with a standard deviation. The plain 
 
 **In plain words:** Gives the result of [extinction_from_optical_depth](#extinction_from_optical_depth) and its standard deviation, from inputs that each carry a standard deviation. It gives a warning when an input is within 2 standard deviations of its limit, and an error when an input is out of range.
 
+**Limits and corners:** The limits that give a `near_limit` warning are the ones in *It fails when* of [extinction_from_optical_depth](#extinction_from_optical_depth). This function has no corner and no jump: one formula holds over the whole range. No output is unavailable.
+
 ### extinction_from_optical_depth_u_f32
 
 **In plain words:** The `f32` form of [extinction_from_optical_depth_u](#extinction_from_optical_depth_u). It calculates in `f64` and rounds once at the end.
@@ -1367,6 +1379,8 @@ This part is for readers who want a result with a standard deviation. The plain 
 ### extra_atmospheric_magnitude_u
 
 **In plain words:** Gives the result of [extra_atmospheric_magnitude](#extra_atmospheric_magnitude) and its standard deviation, from inputs that each carry a standard deviation. It gives a warning when an input is within 2 standard deviations of its limit, and an error when an input is out of range.
+
+**Limits and corners:** The limits that give a `near_limit` warning are the ones in *It fails when* of [extra_atmospheric_magnitude](#extra_atmospheric_magnitude). This function has no corner and no jump: one formula holds over the whole range. No output is unavailable.
 
 ### extra_atmospheric_magnitude_u_f32
 
@@ -1380,6 +1394,8 @@ This part is for readers who want a result with a standard deviation. The plain 
 
 **In plain words:** Gives the result of [flux_density_from_ab](#flux_density_from_ab) and its standard deviation, from inputs that each carry a standard deviation. It gives a warning when an input is within 2 standard deviations of its limit, and an error when an input is out of range.
 
+**Limits and corners:** The limits that give a `near_limit` warning are the ones in *It fails when* of [flux_density_from_ab](#flux_density_from_ab). This function has no corner and no jump: one formula holds over the whole range. No output is unavailable.
+
 ### flux_density_from_ab_u_f32
 
 **In plain words:** The `f32` form of [flux_density_from_ab_u](#flux_density_from_ab_u). It calculates in `f64` and rounds once at the end.
@@ -1391,6 +1407,8 @@ This part is for readers who want a result with a standard deviation. The plain 
 ### flux_density_from_st_u
 
 **In plain words:** Gives the result of [flux_density_from_st](#flux_density_from_st) and its standard deviation, from inputs that each carry a standard deviation. It gives a warning when an input is within 2 standard deviations of its limit, and an error when an input is out of range.
+
+**Limits and corners:** The limits that give a `near_limit` warning are the ones in *It fails when* of [flux_density_from_st](#flux_density_from_st). This function has no corner and no jump: one formula holds over the whole range. No output is unavailable.
 
 ### flux_density_from_st_u_f32
 
@@ -1404,6 +1422,8 @@ This part is for readers who want a result with a standard deviation. The plain 
 
 **In plain words:** Gives the result of [observed_magnitude](#observed_magnitude) and its standard deviation, from inputs that each carry a standard deviation. It gives a warning when an input is within 2 standard deviations of its limit, and an error when an input is out of range.
 
+**Limits and corners:** The limits that give a `near_limit` warning are the ones in *It fails when* of [observed_magnitude](#observed_magnitude). This function has no corner and no jump: one formula holds over the whole range. No output is unavailable.
+
 ### observed_magnitude_u_f32
 
 **In plain words:** The `f32` form of [observed_magnitude_u](#observed_magnitude_u). It calculates in `f64` and rounds once at the end.
@@ -1415,6 +1435,8 @@ This part is for readers who want a result with a standard deviation. The plain 
 ### optical_depth_from_extinction_u
 
 **In plain words:** Gives the result of [optical_depth_from_extinction](#optical_depth_from_extinction) and its standard deviation, from inputs that each carry a standard deviation. It gives a warning when an input is within 2 standard deviations of its limit, and an error when an input is out of range.
+
+**Limits and corners:** The limits that give a `near_limit` warning are the ones in *It fails when* of [optical_depth_from_extinction](#optical_depth_from_extinction). This function has no corner and no jump: one formula holds over the whole range. No output is unavailable.
 
 ### optical_depth_from_extinction_u_f32
 
@@ -1428,6 +1450,8 @@ This part is for readers who want a result with a standard deviation. The plain 
 
 **In plain words:** Gives the result of [optical_depth_power_law](#optical_depth_power_law) and its standard deviation, from inputs that each carry a standard deviation. It gives a warning when an input is within 2 standard deviations of its limit, and an error when an input is out of range.
 
+**Limits and corners:** The limits that give a `near_limit` warning are the ones in *It fails when* of [optical_depth_power_law](#optical_depth_power_law). This function has no corner and no jump: one formula holds over the whole range. No output is unavailable.
+
 ### optical_depth_power_law_u_f32
 
 **In plain words:** The `f32` form of [optical_depth_power_law_u](#optical_depth_power_law_u). It calculates in `f64` and rounds once at the end.
@@ -1439,6 +1463,8 @@ This part is for readers who want a result with a standard deviation. The plain 
 ### rayleigh_optical_depth_u
 
 **In plain words:** Gives the result of [rayleigh_optical_depth](#rayleigh_optical_depth) and its standard deviation, from inputs that each carry a standard deviation. It gives a warning when an input is within 2 standard deviations of its limit, and an error when an input is out of range.
+
+**Limits and corners:** The limits that give a `near_limit` warning are the ones in *It fails when* of [rayleigh_optical_depth](#rayleigh_optical_depth). This function has no corner and no jump: one formula holds over the whole range. No output is unavailable.
 
 ### rayleigh_optical_depth_u_f32
 
@@ -1452,6 +1478,8 @@ This part is for readers who want a result with a standard deviation. The plain 
 
 **In plain words:** Gives the result of [st_magnitude](#st_magnitude) and its standard deviation, from inputs that each carry a standard deviation. It gives a warning when an input is within 2 standard deviations of its limit, and an error when an input is out of range.
 
+**Limits and corners:** The limits that give a `near_limit` warning are the ones in *It fails when* of [st_magnitude](#st_magnitude). This function has no corner and no jump: one formula holds over the whole range. No output is unavailable.
+
 ### st_magnitude_u_f32
 
 **In plain words:** The `f32` form of [st_magnitude_u](#st_magnitude_u). It calculates in `f64` and rounds once at the end.
@@ -1463,6 +1491,8 @@ This part is for readers who want a result with a standard deviation. The plain 
 ### transmission_u
 
 **In plain words:** Gives the result of [transmission](#transmission) and its standard deviation, from inputs that each carry a standard deviation. It gives a warning when an input is within 2 standard deviations of its limit, and an error when an input is out of range.
+
+**Limits and corners:** The limits that give a `near_limit` warning are the ones in *It fails when* of [transmission](#transmission). This function has no corner and no jump: one formula holds over the whole range. No output is unavailable.
 
 ### transmission_u_f32
 
@@ -1476,6 +1506,8 @@ This part is for readers who want a result with a standard deviation. The plain 
 
 **In plain words:** Gives the result of [flux_nu_from_lambda](#flux_nu_from_lambda) and its standard deviation, from inputs that each carry a standard deviation. It gives a warning when an input is within 2 standard deviations of its limit, and an error when an input is out of range.
 
+**Limits and corners:** The limits that give a `near_limit` warning are the ones in *It fails when* of [flux_nu_from_lambda](#flux_nu_from_lambda). This function has no corner and no jump: one formula holds over the whole range. No output is unavailable.
+
 ### flux_nu_from_lambda_u_f32
 
 **In plain words:** The `f32` form of [flux_nu_from_lambda_u](#flux_nu_from_lambda_u). It calculates in `f64` and rounds once at the end.
@@ -1487,6 +1519,8 @@ This part is for readers who want a result with a standard deviation. The plain 
 ### flux_lambda_from_nu_u
 
 **In plain words:** Gives the result of [flux_lambda_from_nu](#flux_lambda_from_nu) and its standard deviation, from inputs that each carry a standard deviation. It gives a warning when an input is within 2 standard deviations of its limit, and an error when an input is out of range.
+
+**Limits and corners:** The limits that give a `near_limit` warning are the ones in *It fails when* of [flux_lambda_from_nu](#flux_lambda_from_nu). This function has no corner and no jump: one formula holds over the whole range. No output is unavailable.
 
 ### flux_lambda_from_nu_u_f32
 
@@ -1500,6 +1534,8 @@ This part is for readers who want a result with a standard deviation. The plain 
 
 **In plain words:** Gives the result of [zenith_distance](#zenith_distance) and its standard deviation, from inputs that each carry a standard deviation. It gives a warning when an input is within 2 standard deviations of its limit, and an error when an input is out of range.
 
+**Limits and corners:** The limits that give a `near_limit` warning are the ones in *It fails when* of [zenith_distance](#zenith_distance). Corner where the half-angle value is clamped to 1 (a rounding guard): the step is at most 3e-8 rad, so you get the result with a `near_limit` warning. It has no jump. No output is unavailable.
+
 ### zenith_distance_u_f32
 
 **In plain words:** The `f32` form of [zenith_distance_u](#zenith_distance_u). It calculates in `f64` and rounds once at the end.
@@ -1511,6 +1547,8 @@ This part is for readers who want a result with a standard deviation. The plain 
 ### parallactic_angle_u
 
 **In plain words:** Gives the result of [parallactic_angle](#parallactic_angle) and its standard deviation, from inputs that each carry a standard deviation. It gives a warning when an input is within 2 standard deviations of its limit, and an error when an input is out of range.
+
+**Limits and corners:** The limits that give a `near_limit` warning are the ones in *It fails when* of [parallactic_angle](#parallactic_angle). This function has no corner and no jump: one formula holds over the whole range. No output is unavailable.
 
 ### parallactic_angle_u_f32
 
@@ -1524,6 +1562,8 @@ This part is for readers who want a result with a standard deviation. The plain 
 
 **In plain words:** Gives the result of [hour_angle_at_zenith_distance](#hour_angle_at_zenith_distance) and its standard deviation, from inputs that each carry a standard deviation. It gives a warning when an input is within 2 standard deviations of its limit, and an error when an input is out of range.
 
+**Limits and corners:** The limits that give a `near_limit` warning are the ones in *It fails when* of [hour_angle_at_zenith_distance](#hour_angle_at_zenith_distance). The edge of the range of the haversine is a limit of the inputs, not a corner: it gives a `near_limit` warning and, outside it, an error. It has no jump. No output is unavailable.
+
 ### hour_angle_at_zenith_distance_u_f32
 
 **In plain words:** The `f32` form of [hour_angle_at_zenith_distance_u](#hour_angle_at_zenith_distance_u). It calculates in `f64` and rounds once at the end.
@@ -1535,6 +1575,8 @@ This part is for readers who want a result with a standard deviation. The plain 
 ### zenith_distance_rate_u
 
 **In plain words:** Gives the result of [zenith_distance_rate](#zenith_distance_rate) and its standard deviation, from inputs that each carry a standard deviation. It gives a warning when an input is within 2 standard deviations of its limit, and an error when an input is out of range.
+
+**Limits and corners:** The limits that give a `near_limit` warning are the ones in *It fails when* of [zenith_distance_rate](#zenith_distance_rate). Corner where the half-angle value is clamped to 1 (a rounding guard): the step is at most 3e-8 rad, so you get the result with a `near_limit` warning. At the zenith the plain call gives an error, and so does this call. It has no jump. No output is unavailable.
 
 ### zenith_distance_rate_u_f32
 
@@ -1548,6 +1590,8 @@ This part is for readers who want a result with a standard deviation. The plain 
 
 **In plain words:** Gives the result of [parallactic_angle_rate](#parallactic_angle_rate) and its standard deviation, from inputs that each carry a standard deviation. It gives a warning when an input is within 2 standard deviations of its limit, and an error when an input is out of range.
 
+**Limits and corners:** The limits that give a `near_limit` warning are the ones in *It fails when* of [parallactic_angle_rate](#parallactic_angle_rate). This function has no corner and no jump: one formula holds over the whole range. No output is unavailable.
+
 ### parallactic_angle_rate_u_f32
 
 **In plain words:** The `f32` form of [parallactic_angle_rate_u](#parallactic_angle_rate_u). It calculates in `f64` and rounds once at the end.
@@ -1559,6 +1603,8 @@ This part is for readers who want a result with a standard deviation. The plain 
 ### magnitude_from_flux_ratio_u
 
 **In plain words:** Gives the result of [magnitude_from_flux_ratio](#magnitude_from_flux_ratio) and its standard deviation, from inputs that each carry a standard deviation. It gives a warning when an input is within 2 standard deviations of its limit, and an error when an input is out of range.
+
+**Limits and corners:** The limits that give a `near_limit` warning are the ones in *It fails when* of [magnitude_from_flux_ratio](#magnitude_from_flux_ratio). This function has no corner and no jump: one formula holds over the whole range. No output is unavailable.
 
 ### magnitude_from_flux_ratio_u_f32
 
@@ -1572,6 +1618,8 @@ This part is for readers who want a result with a standard deviation. The plain 
 
 **In plain words:** Gives the result of [flux_ratio_from_magnitude](#flux_ratio_from_magnitude) and its standard deviation, from inputs that each carry a standard deviation. It gives a warning when an input is within 2 standard deviations of its limit, and an error when an input is out of range.
 
+**Limits and corners:** The limits that give a `near_limit` warning are the ones in *It fails when* of [flux_ratio_from_magnitude](#flux_ratio_from_magnitude). This function has no corner and no jump: one formula holds over the whole range. No output is unavailable.
+
 ### flux_ratio_from_magnitude_u_f32
 
 **In plain words:** The `f32` form of [flux_ratio_from_magnitude_u](#flux_ratio_from_magnitude_u). It calculates in `f64` and rounds once at the end.
@@ -1583,6 +1631,8 @@ This part is for readers who want a result with a standard deviation. The plain 
 ### magnitude_sum_u
 
 **In plain words:** Gives the result of [magnitude_sum](#magnitude_sum) and its standard deviation, from inputs that each carry a standard deviation. It gives a warning when an input is within 2 standard deviations of its limit, and an error when an input is out of range.
+
+**Limits and corners:** The limits that give a `near_limit` warning are the ones in *It fails when* of [magnitude_sum](#magnitude_sum). Corner where both magnitudes are equal: the two sides have the same slope and the step is 0, so you get the result with a `near_limit` warning. It has no jump. No output is unavailable.
 
 ### magnitude_sum_u_f32
 
@@ -1596,6 +1646,8 @@ This part is for readers who want a result with a standard deviation. The plain 
 
 **In plain words:** Gives the result of [distance_modulus](#distance_modulus) and its standard deviation, from inputs that each carry a standard deviation. It gives a warning when an input is within 2 standard deviations of its limit, and an error when an input is out of range.
 
+**Limits and corners:** The limits that give a `near_limit` warning are the ones in *It fails when* of [distance_modulus](#distance_modulus). This function has no corner and no jump: one formula holds over the whole range. No output is unavailable.
+
 ### distance_modulus_u_f32
 
 **In plain words:** The `f32` form of [distance_modulus_u](#distance_modulus_u). It calculates in `f64` and rounds once at the end.
@@ -1607,6 +1659,8 @@ This part is for readers who want a result with a standard deviation. The plain 
 ### distance_from_modulus_u
 
 **In plain words:** Gives the result of [distance_from_modulus](#distance_from_modulus) and its standard deviation, from inputs that each carry a standard deviation. It gives a warning when an input is within 2 standard deviations of its limit, and an error when an input is out of range.
+
+**Limits and corners:** The limits that give a `near_limit` warning are the ones in *It fails when* of [distance_from_modulus](#distance_from_modulus). This function has no corner and no jump: one formula holds over the whole range. No output is unavailable.
 
 ### distance_from_modulus_u_f32
 
@@ -1620,6 +1674,8 @@ This part is for readers who want a result with a standard deviation. The plain 
 
 **In plain words:** Gives the result of [absolute_magnitude](#absolute_magnitude) and its standard deviation, from inputs that each carry a standard deviation. It gives a warning when an input is within 2 standard deviations of its limit, and an error when an input is out of range.
 
+**Limits and corners:** The limits that give a `near_limit` warning are the ones in *It fails when* of [absolute_magnitude](#absolute_magnitude). This function has no corner and no jump: one formula holds over the whole range. No output is unavailable.
+
 ### absolute_magnitude_u_f32
 
 **In plain words:** The `f32` form of [absolute_magnitude_u](#absolute_magnitude_u). It calculates in `f64` and rounds once at the end.
@@ -1631,6 +1687,8 @@ This part is for readers who want a result with a standard deviation. The plain 
 ### magnitude_per_pixel_u
 
 **In plain words:** Gives the result of [magnitude_per_pixel](#magnitude_per_pixel) and its standard deviation, from inputs that each carry a standard deviation. It gives a warning when an input is within 2 standard deviations of its limit, and an error when an input is out of range.
+
+**Limits and corners:** The limits that give a `near_limit` warning are the ones in *It fails when* of [magnitude_per_pixel](#magnitude_per_pixel). This function has no corner and no jump: one formula holds over the whole range. No output is unavailable.
 
 ### magnitude_per_pixel_u_f32
 
@@ -1644,6 +1702,8 @@ This part is for readers who want a result with a standard deviation. The plain 
 
 **In plain words:** Gives the result of [count_rate](#count_rate) and its standard deviation, from inputs that each carry a standard deviation. It gives a warning when an input is within 2 standard deviations of its limit, and an error when an input is out of range.
 
+**Limits and corners:** The limits that give a `near_limit` warning are the ones in *It fails when* of [count_rate](#count_rate). This function has no corner and no jump: one formula holds over the whole range. No output is unavailable.
+
 ### count_rate_u_f32
 
 **In plain words:** The `f32` form of [count_rate_u](#count_rate_u). It calculates in `f64` and rounds once at the end.
@@ -1655,6 +1715,8 @@ This part is for readers who want a result with a standard deviation. The plain 
 ### surface_brightness_u
 
 **In plain words:** Gives the result of [surface_brightness](#surface_brightness) and its standard deviation, from inputs that each carry a standard deviation. It gives a warning when an input is within 2 standard deviations of its limit, and an error when an input is out of range.
+
+**Limits and corners:** The limits that give a `near_limit` warning are the ones in *It fails when* of [surface_brightness](#surface_brightness). This function has no corner and no jump: one formula holds over the whole range. No output is unavailable.
 
 ### surface_brightness_u_f32
 
@@ -1668,6 +1730,8 @@ This part is for readers who want a result with a standard deviation. The plain 
 
 **In plain words:** Gives the result of [apparent_magnitude](#apparent_magnitude) and its standard deviation, from inputs that each carry a standard deviation. It gives a warning when an input is within 2 standard deviations of its limit, and an error when an input is out of range.
 
+**Limits and corners:** The limits that give a `near_limit` warning are the ones in *It fails when* of [apparent_magnitude](#apparent_magnitude). This function has no corner and no jump: one formula holds over the whole range. No output is unavailable.
+
 ### apparent_magnitude_u_f32
 
 **In plain words:** The `f32` form of [apparent_magnitude_u](#apparent_magnitude_u). It calculates in `f64` and rounds once at the end.
@@ -1679,6 +1743,8 @@ This part is for readers who want a result with a standard deviation. The plain 
 ### magnitude_error_from_snr_u
 
 **In plain words:** Gives the result of [magnitude_error_from_snr](#magnitude_error_from_snr) and its standard deviation, from inputs that each carry a standard deviation. It gives a warning when an input is within 2 standard deviations of its limit, and an error when an input is out of range.
+
+**Limits and corners:** The limits that give a `near_limit` warning are the ones in *It fails when* of [magnitude_error_from_snr](#magnitude_error_from_snr). This function has no corner and no jump: one formula holds over the whole range. No output is unavailable.
 
 ### magnitude_error_from_snr_u_f32
 
@@ -1692,6 +1758,8 @@ This part is for readers who want a result with a standard deviation. The plain 
 
 **In plain words:** Gives the result of [ozone_column_from_dobson](#ozone_column_from_dobson) and its standard deviation, from inputs that each carry a standard deviation. It gives a warning when an input is within 2 standard deviations of its limit, and an error when an input is out of range.
 
+**Limits and corners:** The limits that give a `near_limit` warning are the ones in *It fails when* of [ozone_column_from_dobson](#ozone_column_from_dobson). This function has no corner and no jump: one formula holds over the whole range. No output is unavailable.
+
 ### ozone_column_from_dobson_u_f32
 
 **In plain words:** The `f32` form of [ozone_column_from_dobson_u](#ozone_column_from_dobson_u). It calculates in `f64` and rounds once at the end.
@@ -1703,6 +1771,8 @@ This part is for readers who want a result with a standard deviation. The plain 
 ### ozone_optical_depth_u
 
 **In plain words:** Gives the result of [ozone_optical_depth](#ozone_optical_depth) and its standard deviation, from inputs that each carry a standard deviation. It gives a warning when an input is within 2 standard deviations of its limit, and an error when an input is out of range.
+
+**Limits and corners:** The limits that give a `near_limit` warning are the ones in *It fails when* of [ozone_optical_depth](#ozone_optical_depth). This function has no corner and no jump: one formula holds over the whole range. No output is unavailable.
 
 ### ozone_optical_depth_u_f32
 
@@ -1716,6 +1786,8 @@ This part is for readers who want a result with a standard deviation. The plain 
 
 **In plain words:** Gives the result of [ozone_extinction_magnitude](#ozone_extinction_magnitude) and its standard deviation, from inputs that each carry a standard deviation. It gives a warning when an input is within 2 standard deviations of its limit, and an error when an input is out of range.
 
+**Limits and corners:** The limits that give a `near_limit` warning are the ones in *It fails when* of [ozone_extinction_magnitude](#ozone_extinction_magnitude). This function has no corner and no jump: one formula holds over the whole range. No output is unavailable.
+
 ### ozone_extinction_magnitude_u_f32
 
 **In plain words:** The `f32` form of [ozone_extinction_magnitude_u](#ozone_extinction_magnitude_u). It calculates in `f64` and rounds once at the end.
@@ -1727,6 +1799,8 @@ This part is for readers who want a result with a standard deviation. The plain 
 ### plate_scale_u
 
 **In plain words:** Gives the result of [plate_scale](#plate_scale) and its standard deviation, from inputs that each carry a standard deviation. It gives a warning when an input is within 2 standard deviations of its limit, and an error when an input is out of range.
+
+**Limits and corners:** The limits that give a `near_limit` warning are the ones in *It fails when* of [plate_scale](#plate_scale). This function has no corner and no jump: one formula holds over the whole range. No output is unavailable.
 
 ### plate_scale_u_f32
 
@@ -1740,6 +1814,8 @@ This part is for readers who want a result with a standard deviation. The plain 
 
 **In plain words:** Gives the result of [angular_size](#angular_size) and its standard deviation, from inputs that each carry a standard deviation. It gives a warning when an input is within 2 standard deviations of its limit, and an error when an input is out of range.
 
+**Limits and corners:** The limits that give a `near_limit` warning are the ones in *It fails when* of [angular_size](#angular_size). This function has no corner and no jump: one formula holds over the whole range. No output is unavailable.
+
 ### angular_size_u_f32
 
 **In plain words:** The `f32` form of [angular_size_u](#angular_size_u). It calculates in `f64` and rounds once at the end.
@@ -1751,6 +1827,8 @@ This part is for readers who want a result with a standard deviation. The plain 
 ### size_from_angle_u
 
 **In plain words:** Gives the result of [size_from_angle](#size_from_angle) and its standard deviation, from inputs that each carry a standard deviation. It gives a warning when an input is within 2 standard deviations of its limit, and an error when an input is out of range.
+
+**Limits and corners:** The limits that give a `near_limit` warning are the ones in *It fails when* of [size_from_angle](#size_from_angle). This function has no corner and no jump: one formula holds over the whole range. No output is unavailable.
 
 ### size_from_angle_u_f32
 
@@ -1764,6 +1842,8 @@ This part is for readers who want a result with a standard deviation. The plain 
 
 **In plain words:** Gives the result of [focal_plane_angle](#focal_plane_angle) and its standard deviation, from inputs that each carry a standard deviation. It gives a warning when an input is within 2 standard deviations of its limit, and an error when an input is out of range.
 
+**Limits and corners:** The limits that give a `near_limit` warning are the ones in *It fails when* of [focal_plane_angle](#focal_plane_angle). This function has no corner and no jump: one formula holds over the whole range. No output is unavailable.
+
 ### focal_plane_angle_u_f32
 
 **In plain words:** The `f32` form of [focal_plane_angle_u](#focal_plane_angle_u). It calculates in `f64` and rounds once at the end.
@@ -1775,6 +1855,8 @@ This part is for readers who want a result with a standard deviation. The plain 
 ### focal_plane_offset_u
 
 **In plain words:** Gives the result of [focal_plane_offset](#focal_plane_offset) and its standard deviation, from inputs that each carry a standard deviation. It gives a warning when an input is within 2 standard deviations of its limit, and an error when an input is out of range.
+
+**Limits and corners:** The limits that give a `near_limit` warning are the ones in *It fails when* of [focal_plane_offset](#focal_plane_offset). This function has no corner and no jump: one formula holds over the whole range. No output is unavailable.
 
 ### focal_plane_offset_u_f32
 
@@ -1788,6 +1870,8 @@ This part is for readers who want a result with a standard deviation. The plain 
 
 **In plain words:** Gives the result of [diffraction_limit](#diffraction_limit) and its standard deviation, from inputs that each carry a standard deviation. It gives a warning when an input is within 2 standard deviations of its limit, and an error when an input is out of range.
 
+**Limits and corners:** The limits that give a `near_limit` warning are the ones in *It fails when* of [diffraction_limit](#diffraction_limit). The place where 1.22 times the wavelength over the aperture reaches 1 is a limit: it gives a `near_limit` warning and, beyond it, an error as the plain call does. It has no jump. No output is unavailable.
+
 ### diffraction_limit_u_f32
 
 **In plain words:** The `f32` form of [diffraction_limit_u](#diffraction_limit_u). It calculates in `f64` and rounds once at the end.
@@ -1799,6 +1883,8 @@ This part is for readers who want a result with a standard deviation. The plain 
 ### refraction_from_apparent_u
 
 **In plain words:** Gives the result of [refraction_from_apparent](#refraction_from_apparent) and its standard deviation, from inputs that each carry a standard deviation. It gives a warning when an input is within 2 standard deviations of its limit, and an error when an input is out of range.
+
+**Limits and corners:** The limits that give a `near_limit` warning are the ones in *It fails when* of [refraction_from_apparent](#refraction_from_apparent). Index 1 and zenith 0 are limits of the inputs: they give a `near_limit` warning and, outside them, an error. It has no jump. No output is unavailable.
 
 ### refraction_from_apparent_u_f32
 
@@ -1812,6 +1898,8 @@ This part is for readers who want a result with a standard deviation. The plain 
 
 **In plain words:** Gives the result of [refraction_from_true](#refraction_from_true) and its standard deviation, from inputs that each carry a standard deviation. It gives a warning when an input is within 2 standard deviations of its limit, and an error when an input is out of range.
 
+**Limits and corners:** The limits that give a `near_limit` warning are the ones in *It fails when* of [refraction_from_true](#refraction_from_true). Corner where the root formula changes (index 2): the step is 0, so you get the result with a `near_limit` warning and the larger standard deviation. It has no jump. No output is unavailable.
+
 ### refraction_from_true_u_f32
 
 **In plain words:** The `f32` form of [refraction_from_true_u](#refraction_from_true_u). It calculates in `f64` and rounds once at the end.
@@ -1823,6 +1911,8 @@ This part is for readers who want a result with a standard deviation. The plain 
 ### differential_refraction_u
 
 **In plain words:** Gives the result of [differential_refraction](#differential_refraction) and its standard deviation, from inputs that each carry a standard deviation. It gives a warning when an input is within 2 standard deviations of its limit, and an error when an input is out of range.
+
+**Limits and corners:** The limits that give a `near_limit` warning are the ones in *It fails when* of [differential_refraction](#differential_refraction). This function has no corner and no jump: one formula holds over the whole range. No output is unavailable.
 
 ### differential_refraction_u_f32
 
