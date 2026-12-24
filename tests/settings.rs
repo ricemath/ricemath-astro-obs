@@ -57,6 +57,11 @@ fn default_gives_the_bits_of_the_plain_functions() {
             bits(stellar_colour_excess(e, STELLAR_TO_NEBULAR_CALZETTI00))
         );
     }
+}
+
+#[test]
+fn default_gives_the_bits_of_the_spectrum_functions() {
+    let s = Settings::DEFAULT;
     for wl in [2500.0, 5000.0, 6563.0, 12000.0] {
         let set = &AIR_CIDDOR_1996;
         assert_eq!(
@@ -89,6 +94,11 @@ fn default_gives_the_bits_of_the_plain_functions() {
         bits(velocity_from_wavelength_with(&s, 6570.0, 6562.8)),
         bits(velocity_from_wavelength(o, 6570.0, 6562.8))
     );
+}
+
+#[test]
+fn default_gives_the_bits_of_the_photometry_seeing_and_extinction_functions() {
+    let s = Settings::DEFAULT;
     for f in [1e-3, 0.7, 3631.0, 1e9] {
         assert_eq!(bits(ab_magnitude_with(&s, f)), bits(ab_magnitude(f)));
         assert_eq!(bits(st_magnitude_with(&s, f)), bits(st_magnitude(f)));
@@ -142,8 +152,8 @@ fn named_sets_give_the_bits_of_their_consts() {
             bits(dust_extinction_ratio(&c, 0.2, r_v))
         );
     }
-    assert_eq!(s.r_v(), SMC_BAR_G03.r_v);
-    assert_eq!(s.r_v_std_dev(), SMC_BAR_G03.r_v_std_dev);
+    assert_eq!(s.r_v().to_bits(), SMC_BAR_G03.r_v.to_bits());
+    assert_eq!(s.r_v_std_dev().to_bits(), SMC_BAR_G03.r_v_std_dev.to_bits());
     for set in [
         AIR_CIDDOR_1996,
         AIR_PECK_REEDER,
@@ -401,6 +411,11 @@ fn refused_forms_with_kind_line_and_range() {
         2,
         "air_index",
     );
+}
+
+#[test]
+fn refused_forms_outside_the_subset_and_duplicates() {
+    use ConfigErrorKind as K;
     refused("astroobs:\n  - a\n", K::NotSupported, 2, "- a");
     refused(
         "astroobs:\n  ab_zero_point: [1, 2]\n",
