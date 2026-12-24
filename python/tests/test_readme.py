@@ -54,6 +54,7 @@ def test_readme_sections_and_text() -> None:
         "Install",
         "Quick start",
         "Functions",
+        "Same names with measured values",
         "Errors",
         "Number types",
         "Accuracy",
