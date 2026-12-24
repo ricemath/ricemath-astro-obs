@@ -2603,3 +2603,137 @@ ok  	ricemath.com/astro-obs/cgo	0.021s
 ?   	ricemath.com/astro-obs/internal/fixture	[no test files]
 
 == Go: cross builds linux/arm64 darwin/arm64 windows/amd64 js/wasm, big-endian linux/s390x
+
+== Go: the module alone (a copy of go/ outside the repository)
+ok  	ricemath.com/astro-obs	1.992s
+?   	ricemath.com/astro-obs/cgo	[no test files]
+?   	ricemath.com/astro-obs/internal/fixture	[no test files]
+
+== Ada: build with warnings as errors (ada/)
+
+== Ada: gnatformat --check
+
+== Ada: gnatcheck with ada/gnatcheck.rules
+SKIPPED: gnatcheck
+
+== Ada: gnatprove level 2, silver, on the SPARK units
+Phase 1 of 3: generation of data representation information ...
+Phase 2 of 3: generation of Global contracts ...
+Phase 3 of 3: flow analysis and proof ...
+Success: all checks proved (7 checks).
+Summary logged in /home/kevin/.cache/skybuild-keeper-runs/run-157577-82e9e7aabba1443bbdd9626d8b21a09d/demand-35c03833f42b4d67b32f62a527811068-20261224-053124/work/target/ada/gnatprove/gnatprove.out
+
+== Ada: AUnit tests for Float and Long_Float
+SKIPPED: aunit
+
+== Ada: no 'Epsilon attribute in ada/ (use 'Model_Epsilon, the machine epsilon)
+
+== WebAssembly: module builds; types check and fixture replay under Node, same bits as the native build
+   Compiling libm v0.2.16
+   Compiling ricemath-astro-obs v0.1.2 (/home/kevin/.cache/skybuild-keeper-runs/run-157577-82e9e7aabba1443bbdd9626d8b21a09d/demand-35c03833f42b4d67b32f62a527811068-20261224-053124/work)
+   Compiling ricemath-astro-obs-capi v0.1.2 (/home/kevin/.cache/skybuild-keeper-runs/run-157577-82e9e7aabba1443bbdd9626d8b21a09d/demand-35c03833f42b4d67b32f62a527811068-20261224-053124/work/capi)
+   Compiling ricemath-astro-obs-wasm v0.1.2 (/home/kevin/.cache/skybuild-keeper-runs/run-157577-82e9e7aabba1443bbdd9626d8b21a09d/demand-35c03833f42b4d67b32f62a527811068-20261224-053124/work/wasm)
+    Finished `release` profile [optimized] target(s) in 12.05s
+types check: 3 value exports, 61 functions, package public
+wasm fresh: 564 route O checks in 53 functions
+wasm replay: 4753 fixture rows with equal bits
+TAP version 13
+# Subtest: the Quick start programs run on the package and print the expected output
+ok 1 - the Quick start programs run on the package and print the expected output
+  ---
+  duration_ms: 208.681908
+  type: 'test'
+  ...
+# Subtest: each function example prints the text block that follows it
+ok 2 - each function example prints the text block that follows it
+  ---
+  duration_ms: 88.1541
+  type: 'test'
+  ...
+# Subtest: the sections come in the order of the row
+ok 3 - the sections come in the order of the row
+  ---
+  duration_ms: 0.995685
+  type: 'test'
+  ...
+# Subtest: every link starts with https://
+ok 4 - every link starts with https://
+  ---
+  duration_ms: 0.641652
+  type: 'test'
+  ...
+# Subtest: no line names the old repository, and a failing line is named
+ok 5 - no line names the old repository, and a failing line is named
+  ---
+  duration_ms: 1.003311
+  type: 'test'
+  ...
+1..5
+# tests 5
+# suites 0
+# pass 5
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 451.812591
+TAP version 13
+# Subtest: Preserve plain JavaScript calls: bits equal the generic call, errors unchanged
+ok 1 - Preserve plain JavaScript calls: bits equal the generic call, errors unchanged
+  ---
+  duration_ms: 7.54946
+  type: 'test'
+  ...
+# Subtest: Match JavaScript uncertainty references: nominal bits, stdDev and gradient
+ok 2 - Match JavaScript uncertainty references: nominal bits, stdDev and gradient
+  ---
+  duration_ms: 34.967183
+  type: 'test'
+  ...
+# Subtest: Reject invalid JavaScript inputs
+ok 3 - Reject invalid JavaScript inputs
+  ---
+  duration_ms: 1.176963
+  type: 'test'
+  ...
+# Subtest: Warn at JavaScript input limits
+ok 4 - Warn at JavaScript input limits
+  ---
+  duration_ms: 1.761425
+  type: 'test'
+  ...
+# Subtest: Mixed arguments keep the plain order; f32 value is the plain f32 result
+ok 5 - Mixed arguments keep the plain order; f32 value is the plain f32 result
+  ---
+  duration_ms: 1.528312
+  type: 'test'
+  ...
+# Subtest: Explain JavaScript measured calls: correlated variance from the gradient
+ok 6 - Explain JavaScript measured calls: correlated variance from the gradient
+  ---
+  duration_ms: 0.483401
+  type: 'test'
+  ...
+1..6
+# tests 6
+# suites 0
+# pass 6
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 69.82223
+
+== WebAssembly: example of docs/wasm.md, output as in the document
+
+== Perl: perl -c and podchecker (perl/)
+perl/blib/lib/Math/RiceMath/AstroObs/Error.pm syntax OK
+perl/blib/lib/Math/RiceMath/AstroObs/FFI.pm syntax OK
+perl/blib/lib/Math/RiceMath/AstroObs.pm syntax OK
+perl/examples/example.pl syntax OK
+perl/lib/Math/RiceMath/AstroObs/Error.pm syntax OK
+perl/lib/Math/RiceMath/AstroObs/FFI.pm syntax OK
+perl/lib/Math/RiceMath/AstroObs/Measured.pm syntax OK
+perl/lib/Math/RiceMath/AstroObs.pm syntax OK
+perl/Makefile.PL syntax OK
+perl/t/00-dist.t syntax OK
