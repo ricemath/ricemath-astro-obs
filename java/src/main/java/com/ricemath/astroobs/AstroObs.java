@@ -19,16 +19,6 @@ public final class AstroObs {
      */
     public record LineFitF32(float slope, float intercept) {}
 
-    /** Airmass plane parallel with a measured input.
-     * @param zenith measured zenith
-     * @return the result with its uncertainty and warnings
-     * @throws AstroObsException if the C library rejects the input
-     */
-    public static MeasuredResult airmassPlaneParallel(Measured zenith) {
-        return Native.callMeasured("airmass_plane_parallel_u", "airmass_plane_parallel",
-            java.util.List.of("zenith"), zenith);
-    }
-
     /** Airmass plane parallel. See the user page for units and input ranges.
      * @param zenith zenith input
      * @return the calculated value
@@ -1341,4 +1331,1351 @@ public final class AstroObs {
     public static float ozoneExtinctionMagnitude(float opticalDepth, float airmass) {
         return (float) Native.call("ozone_extinction_magnitude_f32", true, false, opticalDepth, airmass);
     }
+
+    // BEGIN GENERATED PROPAGATE (python3 -I tools/gen_java_propagate.py)
+    /** Airmass plane parallel with measured inputs, independent.
+     * @param zenith measured zenith
+     * @return value, uncertainty, gradient and warnings
+     * @throws AstroObsException if the C library rejects an input or the output is unavailable
+     */
+    public static MeasuredResult airmassPlaneParallel(Measured zenith) {
+        return airmassPlaneParallelPropagate(new double[]{zenith.value()}, new double[]{zenith.stdDev()}, null);
+    }
+
+    /** Airmass plane parallel through the C propagation call.
+     * @param values input values in the plain argument order
+     * @param stdDevs input standard deviations in the same order
+     * @param correlation row-major correlation matrix as rows, or null for independent inputs
+     * @return value, uncertainty, gradient and warnings
+     * @throws AstroObsException if an array size is wrong, the C library rejects an input
+     *     or the output is unavailable
+     */
+    public static MeasuredResult airmassPlaneParallelPropagate(double[] values, double[] stdDevs, double[][] correlation) {
+        return Native.callPropagate("airmass_plane_parallel_propagate", "airmass_plane_parallel",
+            java.util.List.of("zenith"), values, stdDevs, correlation);
+    }
+
+    /** Airmass spherical with measured inputs, independent.
+     * @param zenith measured zenith
+     * @param radiusRatio measured radius ratio
+     * @return value, uncertainty, gradient and warnings
+     * @throws AstroObsException if the C library rejects an input or the output is unavailable
+     */
+    public static MeasuredResult airmassSpherical(Measured zenith, Measured radiusRatio) {
+        return airmassSphericalPropagate(new double[]{zenith.value(), radiusRatio.value()}, new double[]{zenith.stdDev(), radiusRatio.stdDev()}, null);
+    }
+
+    /** Airmass spherical through the C propagation call.
+     * @param values input values in the plain argument order
+     * @param stdDevs input standard deviations in the same order
+     * @param correlation row-major correlation matrix as rows, or null for independent inputs
+     * @return value, uncertainty, gradient and warnings
+     * @throws AstroObsException if an array size is wrong, the C library rejects an input
+     *     or the output is unavailable
+     */
+    public static MeasuredResult airmassSphericalPropagate(double[] values, double[] stdDevs, double[][] correlation) {
+        return Native.callPropagate("airmass_spherical_propagate", "airmass_spherical",
+            java.util.List.of("zenith", "radius_ratio"), values, stdDevs, correlation);
+    }
+
+    /** Airmass exponential with measured inputs, independent.
+     * @param zenith measured zenith
+     * @param radiusRatio measured radius ratio
+     * @return value, uncertainty, gradient and warnings
+     * @throws AstroObsException if the C library rejects an input or the output is unavailable
+     */
+    public static MeasuredResult airmassExponential(Measured zenith, Measured radiusRatio) {
+        return airmassExponentialPropagate(new double[]{zenith.value(), radiusRatio.value()}, new double[]{zenith.stdDev(), radiusRatio.stdDev()}, null);
+    }
+
+    /** Airmass exponential through the C propagation call.
+     * @param values input values in the plain argument order
+     * @param stdDevs input standard deviations in the same order
+     * @param correlation row-major correlation matrix as rows, or null for independent inputs
+     * @return value, uncertainty, gradient and warnings
+     * @throws AstroObsException if an array size is wrong, the C library rejects an input
+     *     or the output is unavailable
+     */
+    public static MeasuredResult airmassExponentialPropagate(double[] values, double[] stdDevs, double[][] correlation) {
+        return Native.callPropagate("airmass_exponential_propagate", "airmass_exponential",
+            java.util.List.of("zenith", "radius_ratio"), values, stdDevs, correlation);
+    }
+
+    /** Observed magnitude with measured inputs, independent.
+     * @param magnitude measured magnitude
+     * @param coefficient measured coefficient
+     * @param airmass measured airmass
+     * @return value, uncertainty, gradient and warnings
+     * @throws AstroObsException if the C library rejects an input or the output is unavailable
+     */
+    public static MeasuredResult observedMagnitude(Measured magnitude, Measured coefficient, Measured airmass) {
+        return observedMagnitudePropagate(new double[]{magnitude.value(), coefficient.value(), airmass.value()}, new double[]{magnitude.stdDev(), coefficient.stdDev(), airmass.stdDev()}, null);
+    }
+
+    /** Observed magnitude through the C propagation call.
+     * @param values input values in the plain argument order
+     * @param stdDevs input standard deviations in the same order
+     * @param correlation row-major correlation matrix as rows, or null for independent inputs
+     * @return value, uncertainty, gradient and warnings
+     * @throws AstroObsException if an array size is wrong, the C library rejects an input
+     *     or the output is unavailable
+     */
+    public static MeasuredResult observedMagnitudePropagate(double[] values, double[] stdDevs, double[][] correlation) {
+        return Native.callPropagate("observed_magnitude_propagate", "observed_magnitude",
+            java.util.List.of("magnitude", "coefficient", "airmass"), values, stdDevs, correlation);
+    }
+
+    /** Extra atmospheric magnitude with measured inputs, independent.
+     * @param magnitude measured magnitude
+     * @param coefficient measured coefficient
+     * @param airmass measured airmass
+     * @return value, uncertainty, gradient and warnings
+     * @throws AstroObsException if the C library rejects an input or the output is unavailable
+     */
+    public static MeasuredResult extraAtmosphericMagnitude(Measured magnitude, Measured coefficient, Measured airmass) {
+        return extraAtmosphericMagnitudePropagate(new double[]{magnitude.value(), coefficient.value(), airmass.value()}, new double[]{magnitude.stdDev(), coefficient.stdDev(), airmass.stdDev()}, null);
+    }
+
+    /** Extra atmospheric magnitude through the C propagation call.
+     * @param values input values in the plain argument order
+     * @param stdDevs input standard deviations in the same order
+     * @param correlation row-major correlation matrix as rows, or null for independent inputs
+     * @return value, uncertainty, gradient and warnings
+     * @throws AstroObsException if an array size is wrong, the C library rejects an input
+     *     or the output is unavailable
+     */
+    public static MeasuredResult extraAtmosphericMagnitudePropagate(double[] values, double[] stdDevs, double[][] correlation) {
+        return Native.callPropagate("extra_atmospheric_magnitude_propagate", "extra_atmospheric_magnitude",
+            java.util.List.of("magnitude", "coefficient", "airmass"), values, stdDevs, correlation);
+    }
+
+    /** Transmission with measured inputs, independent.
+     * @param opticalDepth measured optical depth
+     * @param airmass measured airmass
+     * @return value, uncertainty, gradient and warnings
+     * @throws AstroObsException if the C library rejects an input or the output is unavailable
+     */
+    public static MeasuredResult transmission(Measured opticalDepth, Measured airmass) {
+        return transmissionPropagate(new double[]{opticalDepth.value(), airmass.value()}, new double[]{opticalDepth.stdDev(), airmass.stdDev()}, null);
+    }
+
+    /** Transmission through the C propagation call.
+     * @param values input values in the plain argument order
+     * @param stdDevs input standard deviations in the same order
+     * @param correlation row-major correlation matrix as rows, or null for independent inputs
+     * @return value, uncertainty, gradient and warnings
+     * @throws AstroObsException if an array size is wrong, the C library rejects an input
+     *     or the output is unavailable
+     */
+    public static MeasuredResult transmissionPropagate(double[] values, double[] stdDevs, double[][] correlation) {
+        return Native.callPropagate("transmission_propagate", "transmission",
+            java.util.List.of("optical_depth", "airmass"), values, stdDevs, correlation);
+    }
+
+    /** Extinction from optical depth with measured inputs, independent.
+     * @param opticalDepth measured optical depth
+     * @return value, uncertainty, gradient and warnings
+     * @throws AstroObsException if the C library rejects an input or the output is unavailable
+     */
+    public static MeasuredResult extinctionFromOpticalDepth(Measured opticalDepth) {
+        return extinctionFromOpticalDepthPropagate(new double[]{opticalDepth.value()}, new double[]{opticalDepth.stdDev()}, null);
+    }
+
+    /** Extinction from optical depth through the C propagation call.
+     * @param values input values in the plain argument order
+     * @param stdDevs input standard deviations in the same order
+     * @param correlation row-major correlation matrix as rows, or null for independent inputs
+     * @return value, uncertainty, gradient and warnings
+     * @throws AstroObsException if an array size is wrong, the C library rejects an input
+     *     or the output is unavailable
+     */
+    public static MeasuredResult extinctionFromOpticalDepthPropagate(double[] values, double[] stdDevs, double[][] correlation) {
+        return Native.callPropagate("extinction_from_optical_depth_propagate", "extinction_from_optical_depth",
+            java.util.List.of("optical_depth"), values, stdDevs, correlation);
+    }
+
+    /** Optical depth from extinction with measured inputs, independent.
+     * @param coefficient measured coefficient
+     * @return value, uncertainty, gradient and warnings
+     * @throws AstroObsException if the C library rejects an input or the output is unavailable
+     */
+    public static MeasuredResult opticalDepthFromExtinction(Measured coefficient) {
+        return opticalDepthFromExtinctionPropagate(new double[]{coefficient.value()}, new double[]{coefficient.stdDev()}, null);
+    }
+
+    /** Optical depth from extinction through the C propagation call.
+     * @param values input values in the plain argument order
+     * @param stdDevs input standard deviations in the same order
+     * @param correlation row-major correlation matrix as rows, or null for independent inputs
+     * @return value, uncertainty, gradient and warnings
+     * @throws AstroObsException if an array size is wrong, the C library rejects an input
+     *     or the output is unavailable
+     */
+    public static MeasuredResult opticalDepthFromExtinctionPropagate(double[] values, double[] stdDevs, double[][] correlation) {
+        return Native.callPropagate("optical_depth_from_extinction_propagate", "optical_depth_from_extinction",
+            java.util.List.of("coefficient"), values, stdDevs, correlation);
+    }
+
+    /** Optical depth power law with measured inputs, independent.
+     * @param tauRef measured tau ref
+     * @param wavelength measured wavelength
+     * @param wavelengthRef measured wavelength ref
+     * @param exponent measured exponent
+     * @return value, uncertainty, gradient and warnings
+     * @throws AstroObsException if the C library rejects an input or the output is unavailable
+     */
+    public static MeasuredResult opticalDepthPowerLaw(Measured tauRef, Measured wavelength, Measured wavelengthRef, Measured exponent) {
+        return opticalDepthPowerLawPropagate(new double[]{tauRef.value(), wavelength.value(), wavelengthRef.value(), exponent.value()}, new double[]{tauRef.stdDev(), wavelength.stdDev(), wavelengthRef.stdDev(), exponent.stdDev()}, null);
+    }
+
+    /** Optical depth power law through the C propagation call.
+     * @param values input values in the plain argument order
+     * @param stdDevs input standard deviations in the same order
+     * @param correlation row-major correlation matrix as rows, or null for independent inputs
+     * @return value, uncertainty, gradient and warnings
+     * @throws AstroObsException if an array size is wrong, the C library rejects an input
+     *     or the output is unavailable
+     */
+    public static MeasuredResult opticalDepthPowerLawPropagate(double[] values, double[] stdDevs, double[][] correlation) {
+        return Native.callPropagate("optical_depth_power_law_propagate", "optical_depth_power_law",
+            java.util.List.of("tau_ref", "wavelength", "wavelength_ref", "exponent"), values, stdDevs, correlation);
+    }
+
+    /** Angstrom exponent with measured inputs, independent.
+     * @param tau1 measured tau 1
+     * @param wavelength1 measured wavelength 1
+     * @param tau2 measured tau 2
+     * @param wavelength2 measured wavelength 2
+     * @return value, uncertainty, gradient and warnings
+     * @throws AstroObsException if the C library rejects an input or the output is unavailable
+     */
+    public static MeasuredResult angstromExponent(Measured tau1, Measured wavelength1, Measured tau2, Measured wavelength2) {
+        return angstromExponentPropagate(new double[]{tau1.value(), wavelength1.value(), tau2.value(), wavelength2.value()}, new double[]{tau1.stdDev(), wavelength1.stdDev(), tau2.stdDev(), wavelength2.stdDev()}, null);
+    }
+
+    /** Angstrom exponent through the C propagation call.
+     * @param values input values in the plain argument order
+     * @param stdDevs input standard deviations in the same order
+     * @param correlation row-major correlation matrix as rows, or null for independent inputs
+     * @return value, uncertainty, gradient and warnings
+     * @throws AstroObsException if an array size is wrong, the C library rejects an input
+     *     or the output is unavailable
+     */
+    public static MeasuredResult angstromExponentPropagate(double[] values, double[] stdDevs, double[][] correlation) {
+        return Native.callPropagate("angstrom_exponent_propagate", "angstrom_exponent",
+            java.util.List.of("tau_1", "wavelength_1", "tau_2", "wavelength_2"), values, stdDevs, correlation);
+    }
+
+    /** Rayleigh optical depth with measured inputs, independent.
+     * @param tauRef measured tau ref
+     * @param wavelength measured wavelength
+     * @param wavelengthRef measured wavelength ref
+     * @param pressure measured pressure
+     * @param pressureRef measured pressure ref
+     * @return value, uncertainty, gradient and warnings
+     * @throws AstroObsException if the C library rejects an input or the output is unavailable
+     */
+    public static MeasuredResult rayleighOpticalDepth(Measured tauRef, Measured wavelength, Measured wavelengthRef, Measured pressure, Measured pressureRef) {
+        return rayleighOpticalDepthPropagate(new double[]{tauRef.value(), wavelength.value(), wavelengthRef.value(), pressure.value(), pressureRef.value()}, new double[]{tauRef.stdDev(), wavelength.stdDev(), wavelengthRef.stdDev(), pressure.stdDev(), pressureRef.stdDev()}, null);
+    }
+
+    /** Rayleigh optical depth through the C propagation call.
+     * @param values input values in the plain argument order
+     * @param stdDevs input standard deviations in the same order
+     * @param correlation row-major correlation matrix as rows, or null for independent inputs
+     * @return value, uncertainty, gradient and warnings
+     * @throws AstroObsException if an array size is wrong, the C library rejects an input
+     *     or the output is unavailable
+     */
+    public static MeasuredResult rayleighOpticalDepthPropagate(double[] values, double[] stdDevs, double[][] correlation) {
+        return Native.callPropagate("rayleigh_optical_depth_propagate", "rayleigh_optical_depth",
+            java.util.List.of("tau_ref", "wavelength", "wavelength_ref", "pressure", "pressure_ref"), values, stdDevs, correlation);
+    }
+
+    /** Ab magnitude with measured inputs, independent.
+     * @param fluxDensity measured flux density
+     * @return value, uncertainty, gradient and warnings
+     * @throws AstroObsException if the C library rejects an input or the output is unavailable
+     */
+    public static MeasuredResult abMagnitude(Measured fluxDensity) {
+        return abMagnitudePropagate(new double[]{fluxDensity.value()}, new double[]{fluxDensity.stdDev()}, null);
+    }
+
+    /** Ab magnitude through the C propagation call.
+     * @param values input values in the plain argument order
+     * @param stdDevs input standard deviations in the same order
+     * @param correlation row-major correlation matrix as rows, or null for independent inputs
+     * @return value, uncertainty, gradient and warnings
+     * @throws AstroObsException if an array size is wrong, the C library rejects an input
+     *     or the output is unavailable
+     */
+    public static MeasuredResult abMagnitudePropagate(double[] values, double[] stdDevs, double[][] correlation) {
+        return Native.callPropagate("ab_magnitude_propagate", "ab_magnitude",
+            java.util.List.of("flux_density"), values, stdDevs, correlation);
+    }
+
+    /** Flux density from ab with measured inputs, independent.
+     * @param magnitude measured magnitude
+     * @return value, uncertainty, gradient and warnings
+     * @throws AstroObsException if the C library rejects an input or the output is unavailable
+     */
+    public static MeasuredResult fluxDensityFromAb(Measured magnitude) {
+        return fluxDensityFromAbPropagate(new double[]{magnitude.value()}, new double[]{magnitude.stdDev()}, null);
+    }
+
+    /** Flux density from ab through the C propagation call.
+     * @param values input values in the plain argument order
+     * @param stdDevs input standard deviations in the same order
+     * @param correlation row-major correlation matrix as rows, or null for independent inputs
+     * @return value, uncertainty, gradient and warnings
+     * @throws AstroObsException if an array size is wrong, the C library rejects an input
+     *     or the output is unavailable
+     */
+    public static MeasuredResult fluxDensityFromAbPropagate(double[] values, double[] stdDevs, double[][] correlation) {
+        return Native.callPropagate("flux_density_from_ab_propagate", "flux_density_from_ab",
+            java.util.List.of("magnitude"), values, stdDevs, correlation);
+    }
+
+    /** St magnitude with measured inputs, independent.
+     * @param fluxDensity measured flux density
+     * @return value, uncertainty, gradient and warnings
+     * @throws AstroObsException if the C library rejects an input or the output is unavailable
+     */
+    public static MeasuredResult stMagnitude(Measured fluxDensity) {
+        return stMagnitudePropagate(new double[]{fluxDensity.value()}, new double[]{fluxDensity.stdDev()}, null);
+    }
+
+    /** St magnitude through the C propagation call.
+     * @param values input values in the plain argument order
+     * @param stdDevs input standard deviations in the same order
+     * @param correlation row-major correlation matrix as rows, or null for independent inputs
+     * @return value, uncertainty, gradient and warnings
+     * @throws AstroObsException if an array size is wrong, the C library rejects an input
+     *     or the output is unavailable
+     */
+    public static MeasuredResult stMagnitudePropagate(double[] values, double[] stdDevs, double[][] correlation) {
+        return Native.callPropagate("st_magnitude_propagate", "st_magnitude",
+            java.util.List.of("flux_density"), values, stdDevs, correlation);
+    }
+
+    /** Flux density from st with measured inputs, independent.
+     * @param magnitude measured magnitude
+     * @return value, uncertainty, gradient and warnings
+     * @throws AstroObsException if the C library rejects an input or the output is unavailable
+     */
+    public static MeasuredResult fluxDensityFromSt(Measured magnitude) {
+        return fluxDensityFromStPropagate(new double[]{magnitude.value()}, new double[]{magnitude.stdDev()}, null);
+    }
+
+    /** Flux density from st through the C propagation call.
+     * @param values input values in the plain argument order
+     * @param stdDevs input standard deviations in the same order
+     * @param correlation row-major correlation matrix as rows, or null for independent inputs
+     * @return value, uncertainty, gradient and warnings
+     * @throws AstroObsException if an array size is wrong, the C library rejects an input
+     *     or the output is unavailable
+     */
+    public static MeasuredResult fluxDensityFromStPropagate(double[] values, double[] stdDevs, double[][] correlation) {
+        return Native.callPropagate("flux_density_from_st_propagate", "flux_density_from_st",
+            java.util.List.of("magnitude"), values, stdDevs, correlation);
+    }
+
+    /** Flux nu from lambda with measured inputs, independent.
+     * @param fluxDensity measured flux density
+     * @param wavelength measured wavelength
+     * @return value, uncertainty, gradient and warnings
+     * @throws AstroObsException if the C library rejects an input or the output is unavailable
+     */
+    public static MeasuredResult fluxNuFromLambda(Measured fluxDensity, Measured wavelength) {
+        return fluxNuFromLambdaPropagate(new double[]{fluxDensity.value(), wavelength.value()}, new double[]{fluxDensity.stdDev(), wavelength.stdDev()}, null);
+    }
+
+    /** Flux nu from lambda through the C propagation call.
+     * @param values input values in the plain argument order
+     * @param stdDevs input standard deviations in the same order
+     * @param correlation row-major correlation matrix as rows, or null for independent inputs
+     * @return value, uncertainty, gradient and warnings
+     * @throws AstroObsException if an array size is wrong, the C library rejects an input
+     *     or the output is unavailable
+     */
+    public static MeasuredResult fluxNuFromLambdaPropagate(double[] values, double[] stdDevs, double[][] correlation) {
+        return Native.callPropagate("flux_nu_from_lambda_propagate", "flux_nu_from_lambda",
+            java.util.List.of("flux_density", "wavelength"), values, stdDevs, correlation);
+    }
+
+    /** Flux lambda from nu with measured inputs, independent.
+     * @param fluxDensity measured flux density
+     * @param wavelength measured wavelength
+     * @return value, uncertainty, gradient and warnings
+     * @throws AstroObsException if the C library rejects an input or the output is unavailable
+     */
+    public static MeasuredResult fluxLambdaFromNu(Measured fluxDensity, Measured wavelength) {
+        return fluxLambdaFromNuPropagate(new double[]{fluxDensity.value(), wavelength.value()}, new double[]{fluxDensity.stdDev(), wavelength.stdDev()}, null);
+    }
+
+    /** Flux lambda from nu through the C propagation call.
+     * @param values input values in the plain argument order
+     * @param stdDevs input standard deviations in the same order
+     * @param correlation row-major correlation matrix as rows, or null for independent inputs
+     * @return value, uncertainty, gradient and warnings
+     * @throws AstroObsException if an array size is wrong, the C library rejects an input
+     *     or the output is unavailable
+     */
+    public static MeasuredResult fluxLambdaFromNuPropagate(double[] values, double[] stdDevs, double[][] correlation) {
+        return Native.callPropagate("flux_lambda_from_nu_propagate", "flux_lambda_from_nu",
+            java.util.List.of("flux_density", "wavelength"), values, stdDevs, correlation);
+    }
+
+    /** Zenith distance with measured inputs, independent.
+     * @param hourAngle measured hour angle
+     * @param declination measured declination
+     * @param latitude measured latitude
+     * @return value, uncertainty, gradient and warnings
+     * @throws AstroObsException if the C library rejects an input or the output is unavailable
+     */
+    public static MeasuredResult zenithDistance(Measured hourAngle, Measured declination, Measured latitude) {
+        return zenithDistancePropagate(new double[]{hourAngle.value(), declination.value(), latitude.value()}, new double[]{hourAngle.stdDev(), declination.stdDev(), latitude.stdDev()}, null);
+    }
+
+    /** Zenith distance through the C propagation call.
+     * @param values input values in the plain argument order
+     * @param stdDevs input standard deviations in the same order
+     * @param correlation row-major correlation matrix as rows, or null for independent inputs
+     * @return value, uncertainty, gradient and warnings
+     * @throws AstroObsException if an array size is wrong, the C library rejects an input
+     *     or the output is unavailable
+     */
+    public static MeasuredResult zenithDistancePropagate(double[] values, double[] stdDevs, double[][] correlation) {
+        return Native.callPropagate("zenith_distance_propagate", "zenith_distance",
+            java.util.List.of("hour_angle", "declination", "latitude"), values, stdDevs, correlation);
+    }
+
+    /** Parallactic angle with measured inputs, independent.
+     * @param hourAngle measured hour angle
+     * @param declination measured declination
+     * @param latitude measured latitude
+     * @return value, uncertainty, gradient and warnings
+     * @throws AstroObsException if the C library rejects an input or the output is unavailable
+     */
+    public static MeasuredResult parallacticAngle(Measured hourAngle, Measured declination, Measured latitude) {
+        return parallacticAnglePropagate(new double[]{hourAngle.value(), declination.value(), latitude.value()}, new double[]{hourAngle.stdDev(), declination.stdDev(), latitude.stdDev()}, null);
+    }
+
+    /** Parallactic angle through the C propagation call.
+     * @param values input values in the plain argument order
+     * @param stdDevs input standard deviations in the same order
+     * @param correlation row-major correlation matrix as rows, or null for independent inputs
+     * @return value, uncertainty, gradient and warnings
+     * @throws AstroObsException if an array size is wrong, the C library rejects an input
+     *     or the output is unavailable
+     */
+    public static MeasuredResult parallacticAnglePropagate(double[] values, double[] stdDevs, double[][] correlation) {
+        return Native.callPropagate("parallactic_angle_propagate", "parallactic_angle",
+            java.util.List.of("hour_angle", "declination", "latitude"), values, stdDevs, correlation);
+    }
+
+    /** Hour angle at zenith distance with measured inputs, independent.
+     * @param zenith measured zenith
+     * @param declination measured declination
+     * @param latitude measured latitude
+     * @return value, uncertainty, gradient and warnings
+     * @throws AstroObsException if the C library rejects an input or the output is unavailable
+     */
+    public static MeasuredResult hourAngleAtZenithDistance(Measured zenith, Measured declination, Measured latitude) {
+        return hourAngleAtZenithDistancePropagate(new double[]{zenith.value(), declination.value(), latitude.value()}, new double[]{zenith.stdDev(), declination.stdDev(), latitude.stdDev()}, null);
+    }
+
+    /** Hour angle at zenith distance through the C propagation call.
+     * @param values input values in the plain argument order
+     * @param stdDevs input standard deviations in the same order
+     * @param correlation row-major correlation matrix as rows, or null for independent inputs
+     * @return value, uncertainty, gradient and warnings
+     * @throws AstroObsException if an array size is wrong, the C library rejects an input
+     *     or the output is unavailable
+     */
+    public static MeasuredResult hourAngleAtZenithDistancePropagate(double[] values, double[] stdDevs, double[][] correlation) {
+        return Native.callPropagate("hour_angle_at_zenith_distance_propagate", "hour_angle_at_zenith_distance",
+            java.util.List.of("zenith", "declination", "latitude"), values, stdDevs, correlation);
+    }
+
+    /** Zenith distance rate with measured inputs, independent.
+     * @param hourAngle measured hour angle
+     * @param declination measured declination
+     * @param latitude measured latitude
+     * @return value, uncertainty, gradient and warnings
+     * @throws AstroObsException if the C library rejects an input or the output is unavailable
+     */
+    public static MeasuredResult zenithDistanceRate(Measured hourAngle, Measured declination, Measured latitude) {
+        return zenithDistanceRatePropagate(new double[]{hourAngle.value(), declination.value(), latitude.value()}, new double[]{hourAngle.stdDev(), declination.stdDev(), latitude.stdDev()}, null);
+    }
+
+    /** Zenith distance rate through the C propagation call.
+     * @param values input values in the plain argument order
+     * @param stdDevs input standard deviations in the same order
+     * @param correlation row-major correlation matrix as rows, or null for independent inputs
+     * @return value, uncertainty, gradient and warnings
+     * @throws AstroObsException if an array size is wrong, the C library rejects an input
+     *     or the output is unavailable
+     */
+    public static MeasuredResult zenithDistanceRatePropagate(double[] values, double[] stdDevs, double[][] correlation) {
+        return Native.callPropagate("zenith_distance_rate_propagate", "zenith_distance_rate",
+            java.util.List.of("hour_angle", "declination", "latitude"), values, stdDevs, correlation);
+    }
+
+    /** Parallactic angle rate with measured inputs, independent.
+     * @param hourAngle measured hour angle
+     * @param declination measured declination
+     * @param latitude measured latitude
+     * @return value, uncertainty, gradient and warnings
+     * @throws AstroObsException if the C library rejects an input or the output is unavailable
+     */
+    public static MeasuredResult parallacticAngleRate(Measured hourAngle, Measured declination, Measured latitude) {
+        return parallacticAngleRatePropagate(new double[]{hourAngle.value(), declination.value(), latitude.value()}, new double[]{hourAngle.stdDev(), declination.stdDev(), latitude.stdDev()}, null);
+    }
+
+    /** Parallactic angle rate through the C propagation call.
+     * @param values input values in the plain argument order
+     * @param stdDevs input standard deviations in the same order
+     * @param correlation row-major correlation matrix as rows, or null for independent inputs
+     * @return value, uncertainty, gradient and warnings
+     * @throws AstroObsException if an array size is wrong, the C library rejects an input
+     *     or the output is unavailable
+     */
+    public static MeasuredResult parallacticAngleRatePropagate(double[] values, double[] stdDevs, double[][] correlation) {
+        return Native.callPropagate("parallactic_angle_rate_propagate", "parallactic_angle_rate",
+            java.util.List.of("hour_angle", "declination", "latitude"), values, stdDevs, correlation);
+    }
+
+    /** Magnitude from flux ratio with measured inputs, independent.
+     * @param ratio measured ratio
+     * @return value, uncertainty, gradient and warnings
+     * @throws AstroObsException if the C library rejects an input or the output is unavailable
+     */
+    public static MeasuredResult magnitudeFromFluxRatio(Measured ratio) {
+        return magnitudeFromFluxRatioPropagate(new double[]{ratio.value()}, new double[]{ratio.stdDev()}, null);
+    }
+
+    /** Magnitude from flux ratio through the C propagation call.
+     * @param values input values in the plain argument order
+     * @param stdDevs input standard deviations in the same order
+     * @param correlation row-major correlation matrix as rows, or null for independent inputs
+     * @return value, uncertainty, gradient and warnings
+     * @throws AstroObsException if an array size is wrong, the C library rejects an input
+     *     or the output is unavailable
+     */
+    public static MeasuredResult magnitudeFromFluxRatioPropagate(double[] values, double[] stdDevs, double[][] correlation) {
+        return Native.callPropagate("magnitude_from_flux_ratio_propagate", "magnitude_from_flux_ratio",
+            java.util.List.of("ratio"), values, stdDevs, correlation);
+    }
+
+    /** Flux ratio from magnitude with measured inputs, independent.
+     * @param magnitudeDifference measured magnitude difference
+     * @return value, uncertainty, gradient and warnings
+     * @throws AstroObsException if the C library rejects an input or the output is unavailable
+     */
+    public static MeasuredResult fluxRatioFromMagnitude(Measured magnitudeDifference) {
+        return fluxRatioFromMagnitudePropagate(new double[]{magnitudeDifference.value()}, new double[]{magnitudeDifference.stdDev()}, null);
+    }
+
+    /** Flux ratio from magnitude through the C propagation call.
+     * @param values input values in the plain argument order
+     * @param stdDevs input standard deviations in the same order
+     * @param correlation row-major correlation matrix as rows, or null for independent inputs
+     * @return value, uncertainty, gradient and warnings
+     * @throws AstroObsException if an array size is wrong, the C library rejects an input
+     *     or the output is unavailable
+     */
+    public static MeasuredResult fluxRatioFromMagnitudePropagate(double[] values, double[] stdDevs, double[][] correlation) {
+        return Native.callPropagate("flux_ratio_from_magnitude_propagate", "flux_ratio_from_magnitude",
+            java.util.List.of("magnitude_difference"), values, stdDevs, correlation);
+    }
+
+    /** Magnitude sum with measured inputs, independent.
+     * @param magnitude1 measured magnitude 1
+     * @param magnitude2 measured magnitude 2
+     * @return value, uncertainty, gradient and warnings
+     * @throws AstroObsException if the C library rejects an input or the output is unavailable
+     */
+    public static MeasuredResult magnitudeSum(Measured magnitude1, Measured magnitude2) {
+        return magnitudeSumPropagate(new double[]{magnitude1.value(), magnitude2.value()}, new double[]{magnitude1.stdDev(), magnitude2.stdDev()}, null);
+    }
+
+    /** Magnitude sum through the C propagation call.
+     * @param values input values in the plain argument order
+     * @param stdDevs input standard deviations in the same order
+     * @param correlation row-major correlation matrix as rows, or null for independent inputs
+     * @return value, uncertainty, gradient and warnings
+     * @throws AstroObsException if an array size is wrong, the C library rejects an input
+     *     or the output is unavailable
+     */
+    public static MeasuredResult magnitudeSumPropagate(double[] values, double[] stdDevs, double[][] correlation) {
+        return Native.callPropagate("magnitude_sum_propagate", "magnitude_sum",
+            java.util.List.of("magnitude_1", "magnitude_2"), values, stdDevs, correlation);
+    }
+
+    /** Distance modulus with measured inputs, independent.
+     * @param distancePc measured distance pc
+     * @return value, uncertainty, gradient and warnings
+     * @throws AstroObsException if the C library rejects an input or the output is unavailable
+     */
+    public static MeasuredResult distanceModulus(Measured distancePc) {
+        return distanceModulusPropagate(new double[]{distancePc.value()}, new double[]{distancePc.stdDev()}, null);
+    }
+
+    /** Distance modulus through the C propagation call.
+     * @param values input values in the plain argument order
+     * @param stdDevs input standard deviations in the same order
+     * @param correlation row-major correlation matrix as rows, or null for independent inputs
+     * @return value, uncertainty, gradient and warnings
+     * @throws AstroObsException if an array size is wrong, the C library rejects an input
+     *     or the output is unavailable
+     */
+    public static MeasuredResult distanceModulusPropagate(double[] values, double[] stdDevs, double[][] correlation) {
+        return Native.callPropagate("distance_modulus_propagate", "distance_modulus",
+            java.util.List.of("distance_pc"), values, stdDevs, correlation);
+    }
+
+    /** Distance from modulus with measured inputs, independent.
+     * @param modulus measured modulus
+     * @return value, uncertainty, gradient and warnings
+     * @throws AstroObsException if the C library rejects an input or the output is unavailable
+     */
+    public static MeasuredResult distanceFromModulus(Measured modulus) {
+        return distanceFromModulusPropagate(new double[]{modulus.value()}, new double[]{modulus.stdDev()}, null);
+    }
+
+    /** Distance from modulus through the C propagation call.
+     * @param values input values in the plain argument order
+     * @param stdDevs input standard deviations in the same order
+     * @param correlation row-major correlation matrix as rows, or null for independent inputs
+     * @return value, uncertainty, gradient and warnings
+     * @throws AstroObsException if an array size is wrong, the C library rejects an input
+     *     or the output is unavailable
+     */
+    public static MeasuredResult distanceFromModulusPropagate(double[] values, double[] stdDevs, double[][] correlation) {
+        return Native.callPropagate("distance_from_modulus_propagate", "distance_from_modulus",
+            java.util.List.of("modulus"), values, stdDevs, correlation);
+    }
+
+    /** Absolute magnitude with measured inputs, independent.
+     * @param magnitude measured magnitude
+     * @param distancePc measured distance pc
+     * @return value, uncertainty, gradient and warnings
+     * @throws AstroObsException if the C library rejects an input or the output is unavailable
+     */
+    public static MeasuredResult absoluteMagnitude(Measured magnitude, Measured distancePc) {
+        return absoluteMagnitudePropagate(new double[]{magnitude.value(), distancePc.value()}, new double[]{magnitude.stdDev(), distancePc.stdDev()}, null);
+    }
+
+    /** Absolute magnitude through the C propagation call.
+     * @param values input values in the plain argument order
+     * @param stdDevs input standard deviations in the same order
+     * @param correlation row-major correlation matrix as rows, or null for independent inputs
+     * @return value, uncertainty, gradient and warnings
+     * @throws AstroObsException if an array size is wrong, the C library rejects an input
+     *     or the output is unavailable
+     */
+    public static MeasuredResult absoluteMagnitudePropagate(double[] values, double[] stdDevs, double[][] correlation) {
+        return Native.callPropagate("absolute_magnitude_propagate", "absolute_magnitude",
+            java.util.List.of("magnitude", "distance_pc"), values, stdDevs, correlation);
+    }
+
+    /** Magnitude per pixel with measured inputs, independent.
+     * @param surfaceBrightness measured surface brightness
+     * @param pixelArea measured pixel area
+     * @return value, uncertainty, gradient and warnings
+     * @throws AstroObsException if the C library rejects an input or the output is unavailable
+     */
+    public static MeasuredResult magnitudePerPixel(Measured surfaceBrightness, Measured pixelArea) {
+        return magnitudePerPixelPropagate(new double[]{surfaceBrightness.value(), pixelArea.value()}, new double[]{surfaceBrightness.stdDev(), pixelArea.stdDev()}, null);
+    }
+
+    /** Magnitude per pixel through the C propagation call.
+     * @param values input values in the plain argument order
+     * @param stdDevs input standard deviations in the same order
+     * @param correlation row-major correlation matrix as rows, or null for independent inputs
+     * @return value, uncertainty, gradient and warnings
+     * @throws AstroObsException if an array size is wrong, the C library rejects an input
+     *     or the output is unavailable
+     */
+    public static MeasuredResult magnitudePerPixelPropagate(double[] values, double[] stdDevs, double[][] correlation) {
+        return Native.callPropagate("magnitude_per_pixel_propagate", "magnitude_per_pixel",
+            java.util.List.of("surface_brightness", "pixel_area"), values, stdDevs, correlation);
+    }
+
+    /** Count rate with measured inputs, independent.
+     * @param magnitude measured magnitude
+     * @param zeroPoint measured zero point
+     * @return value, uncertainty, gradient and warnings
+     * @throws AstroObsException if the C library rejects an input or the output is unavailable
+     */
+    public static MeasuredResult countRate(Measured magnitude, Measured zeroPoint) {
+        return countRatePropagate(new double[]{magnitude.value(), zeroPoint.value()}, new double[]{magnitude.stdDev(), zeroPoint.stdDev()}, null);
+    }
+
+    /** Count rate through the C propagation call.
+     * @param values input values in the plain argument order
+     * @param stdDevs input standard deviations in the same order
+     * @param correlation row-major correlation matrix as rows, or null for independent inputs
+     * @return value, uncertainty, gradient and warnings
+     * @throws AstroObsException if an array size is wrong, the C library rejects an input
+     *     or the output is unavailable
+     */
+    public static MeasuredResult countRatePropagate(double[] values, double[] stdDevs, double[][] correlation) {
+        return Native.callPropagate("count_rate_propagate", "count_rate",
+            java.util.List.of("magnitude", "zero_point"), values, stdDevs, correlation);
+    }
+
+    /** Surface brightness with measured inputs, independent.
+     * @param magnitude measured magnitude
+     * @param pixelArea measured pixel area
+     * @return value, uncertainty, gradient and warnings
+     * @throws AstroObsException if the C library rejects an input or the output is unavailable
+     */
+    public static MeasuredResult surfaceBrightness(Measured magnitude, Measured pixelArea) {
+        return surfaceBrightnessPropagate(new double[]{magnitude.value(), pixelArea.value()}, new double[]{magnitude.stdDev(), pixelArea.stdDev()}, null);
+    }
+
+    /** Surface brightness through the C propagation call.
+     * @param values input values in the plain argument order
+     * @param stdDevs input standard deviations in the same order
+     * @param correlation row-major correlation matrix as rows, or null for independent inputs
+     * @return value, uncertainty, gradient and warnings
+     * @throws AstroObsException if an array size is wrong, the C library rejects an input
+     *     or the output is unavailable
+     */
+    public static MeasuredResult surfaceBrightnessPropagate(double[] values, double[] stdDevs, double[][] correlation) {
+        return Native.callPropagate("surface_brightness_propagate", "surface_brightness",
+            java.util.List.of("magnitude", "pixel_area"), values, stdDevs, correlation);
+    }
+
+    /** Apparent magnitude with measured inputs, independent.
+     * @param absolute measured absolute
+     * @param distancePc measured distance pc
+     * @return value, uncertainty, gradient and warnings
+     * @throws AstroObsException if the C library rejects an input or the output is unavailable
+     */
+    public static MeasuredResult apparentMagnitude(Measured absolute, Measured distancePc) {
+        return apparentMagnitudePropagate(new double[]{absolute.value(), distancePc.value()}, new double[]{absolute.stdDev(), distancePc.stdDev()}, null);
+    }
+
+    /** Apparent magnitude through the C propagation call.
+     * @param values input values in the plain argument order
+     * @param stdDevs input standard deviations in the same order
+     * @param correlation row-major correlation matrix as rows, or null for independent inputs
+     * @return value, uncertainty, gradient and warnings
+     * @throws AstroObsException if an array size is wrong, the C library rejects an input
+     *     or the output is unavailable
+     */
+    public static MeasuredResult apparentMagnitudePropagate(double[] values, double[] stdDevs, double[][] correlation) {
+        return Native.callPropagate("apparent_magnitude_propagate", "apparent_magnitude",
+            java.util.List.of("absolute", "distance_pc"), values, stdDevs, correlation);
+    }
+
+    /** Magnitude error from snr with measured inputs, independent.
+     * @param snr measured snr
+     * @return value, uncertainty, gradient and warnings
+     * @throws AstroObsException if the C library rejects an input or the output is unavailable
+     */
+    public static MeasuredResult magnitudeErrorFromSnr(Measured snr) {
+        return magnitudeErrorFromSnrPropagate(new double[]{snr.value()}, new double[]{snr.stdDev()}, null);
+    }
+
+    /** Magnitude error from snr through the C propagation call.
+     * @param values input values in the plain argument order
+     * @param stdDevs input standard deviations in the same order
+     * @param correlation row-major correlation matrix as rows, or null for independent inputs
+     * @return value, uncertainty, gradient and warnings
+     * @throws AstroObsException if an array size is wrong, the C library rejects an input
+     *     or the output is unavailable
+     */
+    public static MeasuredResult magnitudeErrorFromSnrPropagate(double[] values, double[] stdDevs, double[][] correlation) {
+        return Native.callPropagate("magnitude_error_from_snr_propagate", "magnitude_error_from_snr",
+            java.util.List.of("snr"), values, stdDevs, correlation);
+    }
+
+    /** Ozone column from dobson with measured inputs, independent.
+     * @param dobson measured dobson
+     * @return value, uncertainty, gradient and warnings
+     * @throws AstroObsException if the C library rejects an input or the output is unavailable
+     */
+    public static MeasuredResult ozoneColumnFromDobson(Measured dobson) {
+        return ozoneColumnFromDobsonPropagate(new double[]{dobson.value()}, new double[]{dobson.stdDev()}, null);
+    }
+
+    /** Ozone column from dobson through the C propagation call.
+     * @param values input values in the plain argument order
+     * @param stdDevs input standard deviations in the same order
+     * @param correlation row-major correlation matrix as rows, or null for independent inputs
+     * @return value, uncertainty, gradient and warnings
+     * @throws AstroObsException if an array size is wrong, the C library rejects an input
+     *     or the output is unavailable
+     */
+    public static MeasuredResult ozoneColumnFromDobsonPropagate(double[] values, double[] stdDevs, double[][] correlation) {
+        return Native.callPropagate("ozone_column_from_dobson_propagate", "ozone_column_from_dobson",
+            java.util.List.of("dobson"), values, stdDevs, correlation);
+    }
+
+    /** Ozone optical depth with measured inputs, independent.
+     * @param crossSection measured cross section
+     * @param dobson measured dobson
+     * @return value, uncertainty, gradient and warnings
+     * @throws AstroObsException if the C library rejects an input or the output is unavailable
+     */
+    public static MeasuredResult ozoneOpticalDepth(Measured crossSection, Measured dobson) {
+        return ozoneOpticalDepthPropagate(new double[]{crossSection.value(), dobson.value()}, new double[]{crossSection.stdDev(), dobson.stdDev()}, null);
+    }
+
+    /** Ozone optical depth through the C propagation call.
+     * @param values input values in the plain argument order
+     * @param stdDevs input standard deviations in the same order
+     * @param correlation row-major correlation matrix as rows, or null for independent inputs
+     * @return value, uncertainty, gradient and warnings
+     * @throws AstroObsException if an array size is wrong, the C library rejects an input
+     *     or the output is unavailable
+     */
+    public static MeasuredResult ozoneOpticalDepthPropagate(double[] values, double[] stdDevs, double[][] correlation) {
+        return Native.callPropagate("ozone_optical_depth_propagate", "ozone_optical_depth",
+            java.util.List.of("cross_section", "dobson"), values, stdDevs, correlation);
+    }
+
+    /** Ozone extinction magnitude with measured inputs, independent.
+     * @param opticalDepth measured optical depth
+     * @param airmass measured airmass
+     * @return value, uncertainty, gradient and warnings
+     * @throws AstroObsException if the C library rejects an input or the output is unavailable
+     */
+    public static MeasuredResult ozoneExtinctionMagnitude(Measured opticalDepth, Measured airmass) {
+        return ozoneExtinctionMagnitudePropagate(new double[]{opticalDepth.value(), airmass.value()}, new double[]{opticalDepth.stdDev(), airmass.stdDev()}, null);
+    }
+
+    /** Ozone extinction magnitude through the C propagation call.
+     * @param values input values in the plain argument order
+     * @param stdDevs input standard deviations in the same order
+     * @param correlation row-major correlation matrix as rows, or null for independent inputs
+     * @return value, uncertainty, gradient and warnings
+     * @throws AstroObsException if an array size is wrong, the C library rejects an input
+     *     or the output is unavailable
+     */
+    public static MeasuredResult ozoneExtinctionMagnitudePropagate(double[] values, double[] stdDevs, double[][] correlation) {
+        return Native.callPropagate("ozone_extinction_magnitude_propagate", "ozone_extinction_magnitude",
+            java.util.List.of("optical_depth", "airmass"), values, stdDevs, correlation);
+    }
+
+    /** Plate scale with measured inputs, independent.
+     * @param focalLength measured focal length
+     * @return value, uncertainty, gradient and warnings
+     * @throws AstroObsException if the C library rejects an input or the output is unavailable
+     */
+    public static MeasuredResult plateScale(Measured focalLength) {
+        return plateScalePropagate(new double[]{focalLength.value()}, new double[]{focalLength.stdDev()}, null);
+    }
+
+    /** Plate scale through the C propagation call.
+     * @param values input values in the plain argument order
+     * @param stdDevs input standard deviations in the same order
+     * @param correlation row-major correlation matrix as rows, or null for independent inputs
+     * @return value, uncertainty, gradient and warnings
+     * @throws AstroObsException if an array size is wrong, the C library rejects an input
+     *     or the output is unavailable
+     */
+    public static MeasuredResult plateScalePropagate(double[] values, double[] stdDevs, double[][] correlation) {
+        return Native.callPropagate("plate_scale_propagate", "plate_scale",
+            java.util.List.of("focal_length"), values, stdDevs, correlation);
+    }
+
+    /** Angular size with measured inputs, independent.
+     * @param size measured size
+     * @param focalLength measured focal length
+     * @return value, uncertainty, gradient and warnings
+     * @throws AstroObsException if the C library rejects an input or the output is unavailable
+     */
+    public static MeasuredResult angularSize(Measured size, Measured focalLength) {
+        return angularSizePropagate(new double[]{size.value(), focalLength.value()}, new double[]{size.stdDev(), focalLength.stdDev()}, null);
+    }
+
+    /** Angular size through the C propagation call.
+     * @param values input values in the plain argument order
+     * @param stdDevs input standard deviations in the same order
+     * @param correlation row-major correlation matrix as rows, or null for independent inputs
+     * @return value, uncertainty, gradient and warnings
+     * @throws AstroObsException if an array size is wrong, the C library rejects an input
+     *     or the output is unavailable
+     */
+    public static MeasuredResult angularSizePropagate(double[] values, double[] stdDevs, double[][] correlation) {
+        return Native.callPropagate("angular_size_propagate", "angular_size",
+            java.util.List.of("size", "focal_length"), values, stdDevs, correlation);
+    }
+
+    /** Size from angle with measured inputs, independent.
+     * @param angle measured angle
+     * @param focalLength measured focal length
+     * @return value, uncertainty, gradient and warnings
+     * @throws AstroObsException if the C library rejects an input or the output is unavailable
+     */
+    public static MeasuredResult sizeFromAngle(Measured angle, Measured focalLength) {
+        return sizeFromAnglePropagate(new double[]{angle.value(), focalLength.value()}, new double[]{angle.stdDev(), focalLength.stdDev()}, null);
+    }
+
+    /** Size from angle through the C propagation call.
+     * @param values input values in the plain argument order
+     * @param stdDevs input standard deviations in the same order
+     * @param correlation row-major correlation matrix as rows, or null for independent inputs
+     * @return value, uncertainty, gradient and warnings
+     * @throws AstroObsException if an array size is wrong, the C library rejects an input
+     *     or the output is unavailable
+     */
+    public static MeasuredResult sizeFromAnglePropagate(double[] values, double[] stdDevs, double[][] correlation) {
+        return Native.callPropagate("size_from_angle_propagate", "size_from_angle",
+            java.util.List.of("angle", "focal_length"), values, stdDevs, correlation);
+    }
+
+    /** Focal plane angle with measured inputs, independent.
+     * @param offset measured offset
+     * @param focalLength measured focal length
+     * @return value, uncertainty, gradient and warnings
+     * @throws AstroObsException if the C library rejects an input or the output is unavailable
+     */
+    public static MeasuredResult focalPlaneAngle(Measured offset, Measured focalLength) {
+        return focalPlaneAnglePropagate(new double[]{offset.value(), focalLength.value()}, new double[]{offset.stdDev(), focalLength.stdDev()}, null);
+    }
+
+    /** Focal plane angle through the C propagation call.
+     * @param values input values in the plain argument order
+     * @param stdDevs input standard deviations in the same order
+     * @param correlation row-major correlation matrix as rows, or null for independent inputs
+     * @return value, uncertainty, gradient and warnings
+     * @throws AstroObsException if an array size is wrong, the C library rejects an input
+     *     or the output is unavailable
+     */
+    public static MeasuredResult focalPlaneAnglePropagate(double[] values, double[] stdDevs, double[][] correlation) {
+        return Native.callPropagate("focal_plane_angle_propagate", "focal_plane_angle",
+            java.util.List.of("offset", "focal_length"), values, stdDevs, correlation);
+    }
+
+    /** Focal plane offset with measured inputs, independent.
+     * @param angle measured angle
+     * @param focalLength measured focal length
+     * @return value, uncertainty, gradient and warnings
+     * @throws AstroObsException if the C library rejects an input or the output is unavailable
+     */
+    public static MeasuredResult focalPlaneOffset(Measured angle, Measured focalLength) {
+        return focalPlaneOffsetPropagate(new double[]{angle.value(), focalLength.value()}, new double[]{angle.stdDev(), focalLength.stdDev()}, null);
+    }
+
+    /** Focal plane offset through the C propagation call.
+     * @param values input values in the plain argument order
+     * @param stdDevs input standard deviations in the same order
+     * @param correlation row-major correlation matrix as rows, or null for independent inputs
+     * @return value, uncertainty, gradient and warnings
+     * @throws AstroObsException if an array size is wrong, the C library rejects an input
+     *     or the output is unavailable
+     */
+    public static MeasuredResult focalPlaneOffsetPropagate(double[] values, double[] stdDevs, double[][] correlation) {
+        return Native.callPropagate("focal_plane_offset_propagate", "focal_plane_offset",
+            java.util.List.of("angle", "focal_length"), values, stdDevs, correlation);
+    }
+
+    /** Diffraction limit with measured inputs, independent.
+     * @param wavelength measured wavelength
+     * @param aperture measured aperture
+     * @return value, uncertainty, gradient and warnings
+     * @throws AstroObsException if the C library rejects an input or the output is unavailable
+     */
+    public static MeasuredResult diffractionLimit(Measured wavelength, Measured aperture) {
+        return diffractionLimitPropagate(new double[]{wavelength.value(), aperture.value()}, new double[]{wavelength.stdDev(), aperture.stdDev()}, null);
+    }
+
+    /** Diffraction limit through the C propagation call.
+     * @param values input values in the plain argument order
+     * @param stdDevs input standard deviations in the same order
+     * @param correlation row-major correlation matrix as rows, or null for independent inputs
+     * @return value, uncertainty, gradient and warnings
+     * @throws AstroObsException if an array size is wrong, the C library rejects an input
+     *     or the output is unavailable
+     */
+    public static MeasuredResult diffractionLimitPropagate(double[] values, double[] stdDevs, double[][] correlation) {
+        return Native.callPropagate("diffraction_limit_propagate", "diffraction_limit",
+            java.util.List.of("wavelength", "aperture"), values, stdDevs, correlation);
+    }
+
+    /** Refraction from apparent with measured inputs, independent.
+     * @param apparentZenith measured apparent zenith
+     * @param index measured index
+     * @return value, uncertainty, gradient and warnings
+     * @throws AstroObsException if the C library rejects an input or the output is unavailable
+     */
+    public static MeasuredResult refractionFromApparent(Measured apparentZenith, Measured index) {
+        return refractionFromApparentPropagate(new double[]{apparentZenith.value(), index.value()}, new double[]{apparentZenith.stdDev(), index.stdDev()}, null);
+    }
+
+    /** Refraction from apparent through the C propagation call.
+     * @param values input values in the plain argument order
+     * @param stdDevs input standard deviations in the same order
+     * @param correlation row-major correlation matrix as rows, or null for independent inputs
+     * @return value, uncertainty, gradient and warnings
+     * @throws AstroObsException if an array size is wrong, the C library rejects an input
+     *     or the output is unavailable
+     */
+    public static MeasuredResult refractionFromApparentPropagate(double[] values, double[] stdDevs, double[][] correlation) {
+        return Native.callPropagate("refraction_from_apparent_propagate", "refraction_from_apparent",
+            java.util.List.of("apparent_zenith", "index"), values, stdDevs, correlation);
+    }
+
+    /** Refraction from true with measured inputs, independent.
+     * @param trueZenith measured true zenith
+     * @param index measured index
+     * @return value, uncertainty, gradient and warnings
+     * @throws AstroObsException if the C library rejects an input or the output is unavailable
+     */
+    public static MeasuredResult refractionFromTrue(Measured trueZenith, Measured index) {
+        return refractionFromTruePropagate(new double[]{trueZenith.value(), index.value()}, new double[]{trueZenith.stdDev(), index.stdDev()}, null);
+    }
+
+    /** Refraction from true through the C propagation call.
+     * @param values input values in the plain argument order
+     * @param stdDevs input standard deviations in the same order
+     * @param correlation row-major correlation matrix as rows, or null for independent inputs
+     * @return value, uncertainty, gradient and warnings
+     * @throws AstroObsException if an array size is wrong, the C library rejects an input
+     *     or the output is unavailable
+     */
+    public static MeasuredResult refractionFromTruePropagate(double[] values, double[] stdDevs, double[][] correlation) {
+        return Native.callPropagate("refraction_from_true_propagate", "refraction_from_true",
+            java.util.List.of("true_zenith", "index"), values, stdDevs, correlation);
+    }
+
+    /** Differential refraction with measured inputs, independent.
+     * @param trueZenith measured true zenith
+     * @param index1 measured index 1
+     * @param index2 measured index 2
+     * @return value, uncertainty, gradient and warnings
+     * @throws AstroObsException if the C library rejects an input or the output is unavailable
+     */
+    public static MeasuredResult differentialRefraction(Measured trueZenith, Measured index1, Measured index2) {
+        return differentialRefractionPropagate(new double[]{trueZenith.value(), index1.value(), index2.value()}, new double[]{trueZenith.stdDev(), index1.stdDev(), index2.stdDev()}, null);
+    }
+
+    /** Differential refraction through the C propagation call.
+     * @param values input values in the plain argument order
+     * @param stdDevs input standard deviations in the same order
+     * @param correlation row-major correlation matrix as rows, or null for independent inputs
+     * @return value, uncertainty, gradient and warnings
+     * @throws AstroObsException if an array size is wrong, the C library rejects an input
+     *     or the output is unavailable
+     */
+    public static MeasuredResult differentialRefractionPropagate(double[] values, double[] stdDevs, double[][] correlation) {
+        return Native.callPropagate("differential_refraction_propagate", "differential_refraction",
+            java.util.List.of("true_zenith", "index_1", "index_2"), values, stdDevs, correlation);
+    }
+
+    /** Refraction tan series with measured inputs, independent.
+     * @param apparentZenith measured apparent zenith
+     * @param a measured a
+     * @param b measured b
+     * @return value, uncertainty, gradient and warnings
+     * @throws AstroObsException if the C library rejects an input or the output is unavailable
+     */
+    public static MeasuredResult refractionTanSeries(Measured apparentZenith, Measured a, Measured b) {
+        return refractionTanSeriesPropagate(new double[]{apparentZenith.value(), a.value(), b.value()}, new double[]{apparentZenith.stdDev(), a.stdDev(), b.stdDev()}, null);
+    }
+
+    /** Refraction tan series through the C propagation call.
+     * @param values input values in the plain argument order
+     * @param stdDevs input standard deviations in the same order
+     * @param correlation row-major correlation matrix as rows, or null for independent inputs
+     * @return value, uncertainty, gradient and warnings
+     * @throws AstroObsException if an array size is wrong, the C library rejects an input
+     *     or the output is unavailable
+     */
+    public static MeasuredResult refractionTanSeriesPropagate(double[] values, double[] stdDevs, double[][] correlation) {
+        return Native.callPropagate("refraction_tan_series_propagate", "refraction_tan_series",
+            java.util.List.of("apparent_zenith", "a", "b"), values, stdDevs, correlation);
+    }
+
+    /** Refraction shell from apparent with measured inputs, independent.
+     * @param apparentZenith measured apparent zenith
+     * @param index measured index
+     * @param radiusRatio measured radius ratio
+     * @return value, uncertainty, gradient and warnings
+     * @throws AstroObsException if the C library rejects an input or the output is unavailable
+     */
+    public static MeasuredResult refractionShellFromApparent(Measured apparentZenith, Measured index, Measured radiusRatio) {
+        return refractionShellFromApparentPropagate(new double[]{apparentZenith.value(), index.value(), radiusRatio.value()}, new double[]{apparentZenith.stdDev(), index.stdDev(), radiusRatio.stdDev()}, null);
+    }
+
+    /** Refraction shell from apparent through the C propagation call.
+     * @param values input values in the plain argument order
+     * @param stdDevs input standard deviations in the same order
+     * @param correlation row-major correlation matrix as rows, or null for independent inputs
+     * @return value, uncertainty, gradient and warnings
+     * @throws AstroObsException if an array size is wrong, the C library rejects an input
+     *     or the output is unavailable
+     */
+    public static MeasuredResult refractionShellFromApparentPropagate(double[] values, double[] stdDevs, double[][] correlation) {
+        return Native.callPropagate("refraction_shell_from_apparent_propagate", "refraction_shell_from_apparent",
+            java.util.List.of("apparent_zenith", "index", "radius_ratio"), values, stdDevs, correlation);
+    }
+
+    /** Refraction shell from true with measured inputs, independent.
+     * @param trueZenith measured true zenith
+     * @param index measured index
+     * @param radiusRatio measured radius ratio
+     * @return value, uncertainty, gradient and warnings
+     * @throws AstroObsException if the C library rejects an input or the output is unavailable
+     */
+    public static MeasuredResult refractionShellFromTrue(Measured trueZenith, Measured index, Measured radiusRatio) {
+        return refractionShellFromTruePropagate(new double[]{trueZenith.value(), index.value(), radiusRatio.value()}, new double[]{trueZenith.stdDev(), index.stdDev(), radiusRatio.stdDev()}, null);
+    }
+
+    /** Refraction shell from true through the C propagation call.
+     * @param values input values in the plain argument order
+     * @param stdDevs input standard deviations in the same order
+     * @param correlation row-major correlation matrix as rows, or null for independent inputs
+     * @return value, uncertainty, gradient and warnings
+     * @throws AstroObsException if an array size is wrong, the C library rejects an input
+     *     or the output is unavailable
+     */
+    public static MeasuredResult refractionShellFromTruePropagate(double[] values, double[] stdDevs, double[][] correlation) {
+        return Native.callPropagate("refraction_shell_from_true_propagate", "refraction_shell_from_true",
+            java.util.List.of("true_zenith", "index", "radius_ratio"), values, stdDevs, correlation);
+    }
+
+    /** Dawes limit with measured inputs, independent.
+     * @param aperture measured aperture
+     * @return value, uncertainty, gradient and warnings
+     * @throws AstroObsException if the C library rejects an input or the output is unavailable
+     */
+    public static MeasuredResult dawesLimit(Measured aperture) {
+        return dawesLimitPropagate(new double[]{aperture.value()}, new double[]{aperture.stdDev()}, null);
+    }
+
+    /** Dawes limit through the C propagation call.
+     * @param values input values in the plain argument order
+     * @param stdDevs input standard deviations in the same order
+     * @param correlation row-major correlation matrix as rows, or null for independent inputs
+     * @return value, uncertainty, gradient and warnings
+     * @throws AstroObsException if an array size is wrong, the C library rejects an input
+     *     or the output is unavailable
+     */
+    public static MeasuredResult dawesLimitPropagate(double[] values, double[] stdDevs, double[][] correlation) {
+        return Native.callPropagate("dawes_limit_propagate", "dawes_limit",
+            java.util.List.of("aperture"), values, stdDevs, correlation);
+    }
+
+    /** Seeing fwhm fried with measured inputs, independent.
+     * @param wavelength measured wavelength
+     * @param r0 measured r0
+     * @return value, uncertainty, gradient and warnings
+     * @throws AstroObsException if the C library rejects an input or the output is unavailable
+     */
+    public static MeasuredResult seeingFwhmFried(Measured wavelength, Measured r0) {
+        return seeingFwhmFriedPropagate(new double[]{wavelength.value(), r0.value()}, new double[]{wavelength.stdDev(), r0.stdDev()}, null);
+    }
+
+    /** Seeing fwhm fried through the C propagation call.
+     * @param values input values in the plain argument order
+     * @param stdDevs input standard deviations in the same order
+     * @param correlation row-major correlation matrix as rows, or null for independent inputs
+     * @return value, uncertainty, gradient and warnings
+     * @throws AstroObsException if an array size is wrong, the C library rejects an input
+     *     or the output is unavailable
+     */
+    public static MeasuredResult seeingFwhmFriedPropagate(double[] values, double[] stdDevs, double[][] correlation) {
+        return Native.callPropagate("seeing_fwhm_fried_propagate", "seeing_fwhm_fried",
+            java.util.List.of("wavelength", "r0"), values, stdDevs, correlation);
+    }
+
+    /** Seeing fwhm power with measured inputs, independent.
+     * @param fwhmRef measured fwhm ref
+     * @param wavelength measured wavelength
+     * @param referenceWavelength measured reference wavelength
+     * @return value, uncertainty, gradient and warnings
+     * @throws AstroObsException if the C library rejects an input or the output is unavailable
+     */
+    public static MeasuredResult seeingFwhmPower(Measured fwhmRef, Measured wavelength, Measured referenceWavelength) {
+        return seeingFwhmPowerPropagate(new double[]{fwhmRef.value(), wavelength.value(), referenceWavelength.value()}, new double[]{fwhmRef.stdDev(), wavelength.stdDev(), referenceWavelength.stdDev()}, null);
+    }
+
+    /** Seeing fwhm power through the C propagation call.
+     * @param values input values in the plain argument order
+     * @param stdDevs input standard deviations in the same order
+     * @param correlation row-major correlation matrix as rows, or null for independent inputs
+     * @return value, uncertainty, gradient and warnings
+     * @throws AstroObsException if an array size is wrong, the C library rejects an input
+     *     or the output is unavailable
+     */
+    public static MeasuredResult seeingFwhmPowerPropagate(double[] values, double[] stdDevs, double[][] correlation) {
+        return Native.callPropagate("seeing_fwhm_power_propagate", "seeing_fwhm_power",
+            java.util.List.of("fwhm_ref", "wavelength", "reference_wavelength"), values, stdDevs, correlation);
+    }
+
+    /** Signal to noise with measured inputs, independent.
+     * @param sourceRate measured source rate
+     * @param skyRate measured sky rate
+     * @param darkRate measured dark rate
+     * @param readNoise measured read noise
+     * @param pixels measured pixels
+     * @param exposure measured exposure
+     * @return value, uncertainty, gradient and warnings
+     * @throws AstroObsException if the C library rejects an input or the output is unavailable
+     */
+    public static MeasuredResult signalToNoise(Measured sourceRate, Measured skyRate, Measured darkRate, Measured readNoise, Measured pixels, Measured exposure) {
+        return signalToNoisePropagate(new double[]{sourceRate.value(), skyRate.value(), darkRate.value(), readNoise.value(), pixels.value(), exposure.value()}, new double[]{sourceRate.stdDev(), skyRate.stdDev(), darkRate.stdDev(), readNoise.stdDev(), pixels.stdDev(), exposure.stdDev()}, null);
+    }
+
+    /** Signal to noise through the C propagation call.
+     * @param values input values in the plain argument order
+     * @param stdDevs input standard deviations in the same order
+     * @param correlation row-major correlation matrix as rows, or null for independent inputs
+     * @return value, uncertainty, gradient and warnings
+     * @throws AstroObsException if an array size is wrong, the C library rejects an input
+     *     or the output is unavailable
+     */
+    public static MeasuredResult signalToNoisePropagate(double[] values, double[] stdDevs, double[][] correlation) {
+        return Native.callPropagate("signal_to_noise_propagate", "signal_to_noise",
+            java.util.List.of("source_rate", "sky_rate", "dark_rate", "read_noise", "pixels", "exposure"), values, stdDevs, correlation);
+    }
+
+    /** Exposure time with measured inputs, independent.
+     * @param snr measured snr
+     * @param sourceRate measured source rate
+     * @param skyRate measured sky rate
+     * @param darkRate measured dark rate
+     * @param readNoise measured read noise
+     * @param pixels measured pixels
+     * @return value, uncertainty, gradient and warnings
+     * @throws AstroObsException if the C library rejects an input or the output is unavailable
+     */
+    public static MeasuredResult exposureTime(Measured snr, Measured sourceRate, Measured skyRate, Measured darkRate, Measured readNoise, Measured pixels) {
+        return exposureTimePropagate(new double[]{snr.value(), sourceRate.value(), skyRate.value(), darkRate.value(), readNoise.value(), pixels.value()}, new double[]{snr.stdDev(), sourceRate.stdDev(), skyRate.stdDev(), darkRate.stdDev(), readNoise.stdDev(), pixels.stdDev()}, null);
+    }
+
+    /** Exposure time through the C propagation call.
+     * @param values input values in the plain argument order
+     * @param stdDevs input standard deviations in the same order
+     * @param correlation row-major correlation matrix as rows, or null for independent inputs
+     * @return value, uncertainty, gradient and warnings
+     * @throws AstroObsException if an array size is wrong, the C library rejects an input
+     *     or the output is unavailable
+     */
+    public static MeasuredResult exposureTimePropagate(double[] values, double[] stdDevs, double[][] correlation) {
+        return Native.callPropagate("exposure_time_propagate", "exposure_time",
+            java.util.List.of("snr", "source_rate", "sky_rate", "dark_rate", "read_noise", "pixels"), values, stdDevs, correlation);
+    }
+
+    /** Limiting source rate with measured inputs, independent.
+     * @param snr measured snr
+     * @param exposure measured exposure
+     * @param skyRate measured sky rate
+     * @param darkRate measured dark rate
+     * @param readNoise measured read noise
+     * @param pixels measured pixels
+     * @return value, uncertainty, gradient and warnings
+     * @throws AstroObsException if the C library rejects an input or the output is unavailable
+     */
+    public static MeasuredResult limitingSourceRate(Measured snr, Measured exposure, Measured skyRate, Measured darkRate, Measured readNoise, Measured pixels) {
+        return limitingSourceRatePropagate(new double[]{snr.value(), exposure.value(), skyRate.value(), darkRate.value(), readNoise.value(), pixels.value()}, new double[]{snr.stdDev(), exposure.stdDev(), skyRate.stdDev(), darkRate.stdDev(), readNoise.stdDev(), pixels.stdDev()}, null);
+    }
+
+    /** Limiting source rate through the C propagation call.
+     * @param values input values in the plain argument order
+     * @param stdDevs input standard deviations in the same order
+     * @param correlation row-major correlation matrix as rows, or null for independent inputs
+     * @return value, uncertainty, gradient and warnings
+     * @throws AstroObsException if an array size is wrong, the C library rejects an input
+     *     or the output is unavailable
+     */
+    public static MeasuredResult limitingSourceRatePropagate(double[] values, double[] stdDevs, double[][] correlation) {
+        return Native.callPropagate("limiting_source_rate_propagate", "limiting_source_rate",
+            java.util.List.of("snr", "exposure", "sky_rate", "dark_rate", "read_noise", "pixels"), values, stdDevs, correlation);
+    }
+
+    /** Signal to noise ccd with measured inputs, independent.
+     * @param sourceRate measured source rate
+     * @param skyRate measured sky rate
+     * @param darkRate measured dark rate
+     * @param readNoise measured read noise
+     * @param digitizationNoise measured digitization noise
+     * @param pixels measured pixels
+     * @param skyPixels measured sky pixels
+     * @param exposure measured exposure
+     * @return value, uncertainty, gradient and warnings
+     * @throws AstroObsException if the C library rejects an input or the output is unavailable
+     */
+    public static MeasuredResult signalToNoiseCcd(Measured sourceRate, Measured skyRate, Measured darkRate, Measured readNoise, Measured digitizationNoise, Measured pixels, Measured skyPixels, Measured exposure) {
+        return signalToNoiseCcdPropagate(new double[]{sourceRate.value(), skyRate.value(), darkRate.value(), readNoise.value(), digitizationNoise.value(), pixels.value(), skyPixels.value(), exposure.value()}, new double[]{sourceRate.stdDev(), skyRate.stdDev(), darkRate.stdDev(), readNoise.stdDev(), digitizationNoise.stdDev(), pixels.stdDev(), skyPixels.stdDev(), exposure.stdDev()}, null);
+    }
+
+    /** Signal to noise ccd through the C propagation call.
+     * @param values input values in the plain argument order
+     * @param stdDevs input standard deviations in the same order
+     * @param correlation row-major correlation matrix as rows, or null for independent inputs
+     * @return value, uncertainty, gradient and warnings
+     * @throws AstroObsException if an array size is wrong, the C library rejects an input
+     *     or the output is unavailable
+     */
+    public static MeasuredResult signalToNoiseCcdPropagate(double[] values, double[] stdDevs, double[][] correlation) {
+        return Native.callPropagate("signal_to_noise_ccd_propagate", "signal_to_noise_ccd",
+            java.util.List.of("source_rate", "sky_rate", "dark_rate", "read_noise", "digitization_noise", "pixels", "sky_pixels", "exposure"), values, stdDevs, correlation);
+    }
+
+    /** Exposure time ccd with measured inputs, independent.
+     * @param snr measured snr
+     * @param sourceRate measured source rate
+     * @param skyRate measured sky rate
+     * @param darkRate measured dark rate
+     * @param readNoise measured read noise
+     * @param digitizationNoise measured digitization noise
+     * @param pixels measured pixels
+     * @param skyPixels measured sky pixels
+     * @return value, uncertainty, gradient and warnings
+     * @throws AstroObsException if the C library rejects an input or the output is unavailable
+     */
+    public static MeasuredResult exposureTimeCcd(Measured snr, Measured sourceRate, Measured skyRate, Measured darkRate, Measured readNoise, Measured digitizationNoise, Measured pixels, Measured skyPixels) {
+        return exposureTimeCcdPropagate(new double[]{snr.value(), sourceRate.value(), skyRate.value(), darkRate.value(), readNoise.value(), digitizationNoise.value(), pixels.value(), skyPixels.value()}, new double[]{snr.stdDev(), sourceRate.stdDev(), skyRate.stdDev(), darkRate.stdDev(), readNoise.stdDev(), digitizationNoise.stdDev(), pixels.stdDev(), skyPixels.stdDev()}, null);
+    }
+
+    /** Exposure time ccd through the C propagation call.
+     * @param values input values in the plain argument order
+     * @param stdDevs input standard deviations in the same order
+     * @param correlation row-major correlation matrix as rows, or null for independent inputs
+     * @return value, uncertainty, gradient and warnings
+     * @throws AstroObsException if an array size is wrong, the C library rejects an input
+     *     or the output is unavailable
+     */
+    public static MeasuredResult exposureTimeCcdPropagate(double[] values, double[] stdDevs, double[][] correlation) {
+        return Native.callPropagate("exposure_time_ccd_propagate", "exposure_time_ccd",
+            java.util.List.of("snr", "source_rate", "sky_rate", "dark_rate", "read_noise", "digitization_noise", "pixels", "sky_pixels"), values, stdDevs, correlation);
+    }
+
+    /** Limiting source rate ccd with measured inputs, independent.
+     * @param snr measured snr
+     * @param exposure measured exposure
+     * @param skyRate measured sky rate
+     * @param darkRate measured dark rate
+     * @param readNoise measured read noise
+     * @param digitizationNoise measured digitization noise
+     * @param pixels measured pixels
+     * @param skyPixels measured sky pixels
+     * @return value, uncertainty, gradient and warnings
+     * @throws AstroObsException if the C library rejects an input or the output is unavailable
+     */
+    public static MeasuredResult limitingSourceRateCcd(Measured snr, Measured exposure, Measured skyRate, Measured darkRate, Measured readNoise, Measured digitizationNoise, Measured pixels, Measured skyPixels) {
+        return limitingSourceRateCcdPropagate(new double[]{snr.value(), exposure.value(), skyRate.value(), darkRate.value(), readNoise.value(), digitizationNoise.value(), pixels.value(), skyPixels.value()}, new double[]{snr.stdDev(), exposure.stdDev(), skyRate.stdDev(), darkRate.stdDev(), readNoise.stdDev(), digitizationNoise.stdDev(), pixels.stdDev(), skyPixels.stdDev()}, null);
+    }
+
+    /** Limiting source rate ccd through the C propagation call.
+     * @param values input values in the plain argument order
+     * @param stdDevs input standard deviations in the same order
+     * @param correlation row-major correlation matrix as rows, or null for independent inputs
+     * @return value, uncertainty, gradient and warnings
+     * @throws AstroObsException if an array size is wrong, the C library rejects an input
+     *     or the output is unavailable
+     */
+    public static MeasuredResult limitingSourceRateCcdPropagate(double[] values, double[] stdDevs, double[][] correlation) {
+        return Native.callPropagate("limiting_source_rate_ccd_propagate", "limiting_source_rate_ccd",
+            java.util.List.of("snr", "exposure", "sky_rate", "dark_rate", "read_noise", "digitization_noise", "pixels", "sky_pixels"), values, stdDevs, correlation);
+    }
+    // END GENERATED PROPAGATE
 }
