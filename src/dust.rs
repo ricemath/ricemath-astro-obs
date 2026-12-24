@@ -224,7 +224,9 @@ fn uv_part(c: &[f64; 7], x: f64) -> f64 {
     let [c0, c1, amp, x0, w2, f2, f3] = *c;
     let d = x - x0;
     let base = c0 + c1 * x + amp / (d * d + w2);
-    if x >= 5.9 { // cited: Cardelli, Clayton & Mathis 1989, Eq. 1 to 5 (as the doc of CCM89)
+    // cited-begin: Cardelli, Clayton & Mathis 1989, Eq. 1 to 5 (as the doc of CCM89)
+    if x >= 5.9 {
+        // cited-end
         let u = x - 5.9; // cited: Cardelli, Clayton & Mathis 1989, Eq. 1 to 5 (as the doc of CCM89)
         base + u * u * (f2 + f3 * u)
     } else {
@@ -233,16 +235,22 @@ fn uv_part(c: &[f64; 7], x: f64) -> f64 {
 }
 
 fn ccm_ratio(c: &CcmCurve, x: f64, r_v: f64) -> Result<f64, Error> {
-    if !(0.3..=10.0).contains(&x) { // cited: Cardelli, Clayton & Mathis 1989, Eq. 1 to 5 (as the doc of CCM89)
+    // cited-begin: Cardelli, Clayton & Mathis 1989, Eq. 1 to 5 (as the doc of CCM89)
+    if !(0.3..=10.0).contains(&x) {
+        // cited-end
         return Err(invalid(
             "wavelength_um",
             "must give x = 1/wavelength in 0.3 to 10 per micron",
         ));
     }
-    let (a, b) = if x < 1.1 { // cited: Cardelli, Clayton & Mathis 1989, Eq. 1 to 5 (as the doc of CCM89)
+    // cited-begin: Cardelli, Clayton & Mathis 1989, Eq. 1 to 5 (as the doc of CCM89)
+    let (a, b) = if x < 1.1 {
+        // cited-end
         let p = libm::pow(x, c.ir_power);
         (c.ir_a * p, c.ir_b * p)
-    } else if x <= 3.3 { // cited: Cardelli, Clayton & Mathis 1989, Eq. 1 to 5 (as the doc of CCM89)
+        // cited-begin: Cardelli, Clayton & Mathis 1989, Eq. 1 to 5 (as the doc of CCM89)
+    } else if x <= 3.3 {
+        // cited-end
         let y = x - 1.82; // cited: Cardelli, Clayton & Mathis 1989, Eq. 1 to 5 (as the doc of CCM89)
         (horner(&c.opt_a, y), horner(&c.opt_b, y))
     } else if x <= 8.0 {
@@ -257,7 +265,9 @@ fn ccm_ratio(c: &CcmCurve, x: f64, r_v: f64) -> Result<f64, Error> {
 /// Lower limit of the FM90 form: 3.3 per micron is a choice of this library (the record gives none;
 /// it is the start of the CCM ultraviolet part). Upper limit 8.4: Gordon et al. 2003, Section 3.3.
 fn uv_ratio(c: &UvCurve, x: f64, r_v: f64) -> Result<f64, Error> {
-    if !(3.3..8.4).contains(&x) { // cited: lower limit 3.3 is a choice of this library (see the comment above); upper limit 8.4 Gordon et al. 2003, Section 3.3
+    // cited-begin: lower limit 3.3 is a choice of this library (see the comment above); upper limit 8.4 Gordon et al. 2003, Section 3.3
+    if !(3.3..8.4).contains(&x) {
+        // cited-end
         return Err(invalid(
             "wavelength_um",
             "must give x = 1/wavelength in 3.3 to 8.4 per micron",
