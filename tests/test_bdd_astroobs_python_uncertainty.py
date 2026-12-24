@@ -86,7 +86,16 @@ class Fake:
         if not name.endswith("_propagate"):
             raise AttributeError(name)
 
-        def call(value, std_dev, corr, out_value, out_std, out_note, out_grad, detail):  # noqa: ANN001
+        def call(
+            value: ctypes.Array,
+            std_dev: ctypes.Array,
+            corr: ctypes.Array | None,
+            out_value: ctypes._CArgObject,
+            out_std: ctypes._CArgObject,
+            out_note: ctypes._CArgObject,
+            out_grad: ctypes.Array,
+            detail: object,
+        ) -> int:
             self.seen_corr = None if corr is None else list(corr)
             out_value._obj.value = 10.0
             out_std._obj.value = self.std
