@@ -187,6 +187,7 @@ The remaining public names describe results and failures:
 | `NullPointerError` | Kind 3 | A required C pointer was null. |
 | `PanicError` | Kind 4 | The C boundary caught an unwinding panic. |
 | `UnknownError` | Other nonzero kinds | Unrecognized native status. |
+| `NearLimitWarning` | No C call | A `UserWarning` raised when an uncertain input lies within two deviations of a branch limit; the result is still returned. |
 | `LibraryNotFoundError` | No C call | An `OSError` raised when the selected shared library file is absent. |
 
 Every `AstroObsError` copies the detail of its own call and has these fields:

@@ -31,7 +31,8 @@ def test_installed_wheel_uses_the_pyo3_module() -> None:
     assert location.name.startswith("_native_pyo3.")
     assert location.suffix in {".so", ".pyd"}
     assert "site-packages" in location.parts, f"{location} is not the installed copy"
-    assert pyrmathastroobs.airmass_plane_parallel is native.airmass_plane_parallel
+    wrapped = getattr(pyrmathastroobs.airmass_plane_parallel, "__wrapped__", None)
+    assert wrapped is native.airmass_plane_parallel
     assert pyrmathastroobs.__version__ == "0.1.2"
 
 
