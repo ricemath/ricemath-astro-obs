@@ -43,6 +43,15 @@ Rscript -e 'quit(status = if (requireNamespace("testthat", quietly = TRUE)) 0L e
 cargo fmt --version >/dev/null 2>&1 || fail "required Rust component rustfmt is not installed"
 cargo clippy --version >/dev/null 2>&1 || fail "required Rust component clippy is not installed"
 
+step "no tracked scratch-* folder or msg.tmp/ at the repository root"
+bad_paths=$(git ls-files | grep -E '^(scratch-[^/]*|msg\.tmp)(/|$)' || true)
+if [ -n "$bad_paths" ]; then
+  while IFS= read -r bad; do
+    printf 'gate: ERROR: tracked scratch path at the repository root: %s\n' "$bad" >&2
+  done <<< "$bad_paths"
+  fail "remove the tracked scratch paths named above (git rm -r)"
+fi
+
 step "gate prerequisite regression tests"
 node --test .github/workflows/gate-prerequisites.mjs
 
