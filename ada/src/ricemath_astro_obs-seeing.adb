@@ -71,4 +71,75 @@ is
       Ratio := Wavelength / Reference_Wavelength;
       return Make (Fwhm_Ref * Fns.Exp (-Fns.Log (Ratio) / 5.0));
    end Seeing_Fwhm_Power;
+
+   function Unwrap (R : Result) return Real is
+   begin
+      if not R.Ok then
+         raise Unc.Plain_Error with Message (R.Failure);
+      end if;
+      return R.Value;
+   end Unwrap;
+
+   Zero_Inf : constant Real := Real'Last;
+
+   function Dawes_Limit (Aperture : Unc.Measured) return Unc.Propagated is
+      X : constant Real := Unwrap (Dawes_Limit (Aperture.Value));
+   begin
+      return
+        Unc.Propagate
+          (Limits      => [(Aperture_Name'Access, 0.0, Zero_Inf)],
+           Plain_Value => X,
+           Gradient    => [-X / Aperture.Value],
+           Inputs      => [Aperture.Value],
+           Std_Dev     => [Aperture.Std_Dev],
+           Correlation => Unc.Identity (1));
+   end Dawes_Limit;
+
+   function Seeing_Fwhm_Fried
+     (Wavelength, R0 : Unc.Measured; Correlation : Unc.Matrix := Unc.Identity (2))
+      return Unc.Propagated
+   is
+      X : constant Real :=
+        Unwrap (Seeing_Fwhm_Fried (Wavelength.Value, R0.Value));
+   begin
+      return
+        Unc.Propagate
+          (Limits      =>
+             [(Wave_Name'Access, 0.0, Zero_Inf),
+              (R0_Name'Access, 0.0, Zero_Inf)],
+           Plain_Value => X,
+           Gradient    => [X / Wavelength.Value, -X / R0.Value],
+           Inputs      => [Wavelength.Value, R0.Value],
+           Std_Dev     => [Wavelength.Std_Dev, R0.Std_Dev],
+           Correlation => Correlation);
+   end Seeing_Fwhm_Fried;
+
+   function Seeing_Fwhm_Power
+     (Fwhm_Ref, Wavelength, Reference_Wavelength : Unc.Measured;
+      Correlation : Unc.Matrix := Unc.Identity (3)) return Unc.Propagated
+   is
+      X : constant Real :=
+        Unwrap
+          (Seeing_Fwhm_Power
+             (Fwhm_Ref.Value, Wavelength.Value, Reference_Wavelength.Value));
+   begin
+      return
+        Unc.Propagate
+          (Limits      =>
+             [(Fwhm_Name'Access, 0.0, Zero_Inf),
+              (Wave_Name'Access, 0.0, Zero_Inf),
+              (Ref_Name'Access, 0.0, Zero_Inf)],
+           Plain_Value => X,
+           Gradient    =>
+             [X / Fwhm_Ref.Value,
+              -X / (5.0 * Wavelength.Value),
+              X / (5.0 * Reference_Wavelength.Value)],
+           Inputs      =>
+             [Fwhm_Ref.Value, Wavelength.Value, Reference_Wavelength.Value],
+           Std_Dev     =>
+             [Fwhm_Ref.Std_Dev,
+              Wavelength.Std_Dev,
+              Reference_Wavelength.Std_Dev],
+           Correlation => Correlation);
+   end Seeing_Fwhm_Power;
 end Ricemath_Astro_Obs.Seeing;
