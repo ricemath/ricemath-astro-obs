@@ -211,7 +211,9 @@ def test_replay_uses_the_expected_backend() -> None:
     assert expected == package.BACKEND
     if expected == "pyo3":
         native = sys.modules["pyrmathastroobs._native_pyo3"]
-        assert all(getattr(package, name).__wrapped__ is getattr(native, name) for name in FUNCTIONS)
+        assert all(
+            getattr(package, name).__wrapped__ is getattr(native, name) for name in FUNCTIONS
+        )
 
 
 def test_every_function_covered() -> None:
