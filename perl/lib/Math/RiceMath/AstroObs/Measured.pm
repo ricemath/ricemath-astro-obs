@@ -25,8 +25,8 @@ sub _invalid {
 sub _is_bad_deviation {
     my ($sd) = @_;
     return 1 if !looks_like_number($sd);
-    return 1 if $sd != $sd;                # NaN
-    return 1 if $sd < 0 || $sd == 9**9**9; # negative or infinite
+    return 1 if $sd != $sd;                   # NaN
+    return 1 if $sd < 0 || $sd == 9**9**9;    # negative or infinite
     return 0;
 }
 
@@ -38,9 +38,9 @@ sub split_arguments {
         my $name = $names->[$i] // "argument $i";
         my $arg  = $args[$i];
         if ( ref $arg ) {
-            if ( blessed $arg) {
+            if ( blessed $arg ) {
                 _invalid( $name,
-                    'RiceMath Uncertain objects lose correlations when converted; '
+                          'RiceMath Uncertain objects lose correlations when converted; '
                         . 'pass { value => ..., std_dev => ... } instead' );
             }
             _invalid( $name, 'expected a number or { value => ..., std_dev => ... }' )
