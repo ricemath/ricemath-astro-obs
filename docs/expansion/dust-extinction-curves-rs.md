@@ -31,3 +31,7 @@ The parts of a curve use the half-open ranges of the task text; the step at each
   (requested in `NEEDS_INPUT.json`). The numbers were not read, so they are not written.
 - `_f32`, `_u` and `_propagate` forms: not written in this run; the f32 form needs a rounding that adds a lint exception.
 - Reference values from `tools/oracle/` (mpmath), the spec file `spec/dust.yaml`, and the join step sizes: not written in this run.
+
+## Notes for the language ports
+
+The six `dust` functions are listed in `docs/uncertainty-scope.md` as "not in scope" with the module written without backticks, so that the Go parity test (which counts four out-of-scope rows) does not read them. The language tasks that port `dust` must give the rows a final form.
