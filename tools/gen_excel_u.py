@@ -70,8 +70,32 @@ def header(rows):
     return "\n".join(out) + "\n"
 
 
+def table(rows, xll):
+    out = ["| Excel name | Arguments | " + ("C function |" if xll else "Plain function |"),
+           "|---|---|---|"]
+    for fn, fid, _shape, _help, args in rows:
+        names = args.split(",")
+        both = ", ".join(f"`{n}`" for n in names + [f"{n}_std_dev" for n in names])
+        last = f"`rm_astroobs_{fn}_u`" if xll else f"`{fid}`"
+        out.append(f"| `ASTROOBS.{fid}_U` | {both} | {last} |")
+    return "\n".join(out)
+
+
+def docs(rows):
+    for name, xll in (("docs/excel.md", False), ("docs/excel-xll.md", True)):
+        path = ROOT / name
+        text = path.read_text()
+        a, b = "<!-- excel-u-table -->\n", "<!-- /excel-u-table -->"
+        head, rest = text.split(a, 1)
+        tail = rest.split(b, 1)[1]
+        new = head + a + table(rows, xll) + "\n" + b + tail
+        if new != text:
+            path.write_text(new)
+
+
 def main():
     rows = selected()
+    docs(rows)
     files = {
         ROOT / "excel/src/functions_u.ts": typescript(rows),
         ROOT / "excel-xll/src/udf_u_list.h": header(rows),
