@@ -44,7 +44,8 @@ for (i in seq_len(nrow(res))) {
 @pytest.fixture(scope="module")
 def outcomes(tmp_path_factory: pytest.TempPathFactory) -> dict[str, tuple[int, bool]]:
     """Step: install the package and run the R tests once; no existing step does."""
-    assert R_CMD is not None and R_BIN is not None
+    assert R_CMD is not None
+    assert R_BIN is not None
     lib = tmp_path_factory.mktemp("rlib")
     install = subprocess.run(
         [R_CMD, "CMD", "INSTALL", f"--library={lib}", str(ROOT / "r")],
@@ -72,11 +73,11 @@ def outcomes(tmp_path_factory: pytest.TempPathFactory) -> dict[str, tuple[int, b
     found: dict[str, tuple[int, bool]] = {}
     for line in run.stdout.splitlines():
         if line.startswith("RESULT\t"):
-            _, name, failed, error = line.split("\t")
-            found[name] = (int(failed), error == "TRUE")
+            fields = line.split("\t")
+            found[fields[1]] = (int(fields[2]), fields[3] == "TRUE")
     assert found, run.stdout + run.stderr
-    details = [line for line in run.stdout.splitlines() if line.startswith("DETAIL")]
-    DETAILS[:] = details
+    DETAILS.clear()
+    DETAILS.extend(line for line in run.stdout.splitlines() if line.startswith("DETAIL"))
     return found
 
 
