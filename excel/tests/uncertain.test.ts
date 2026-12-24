@@ -51,8 +51,7 @@ await test("Given an empty std_dev cell, when the _U function runs, then it coun
   const zero = measured.airmass_spherical_u(0.5, 758, 0, 0);
   assert.deepEqual(empty, zero);
   const first = empty.at(0);
-  assert.equal(first?.[1], 0);
-  assert.equal(first?.[2], "");
+  assert.deepEqual(first?.slice(1), [0, ""]);
 });
 
 await test("Given a bad std_dev, when the _U function runs, then the error names std_dev", (): void => {
