@@ -1,1 +1,2 @@
 - start: check branch state vs criteria (reference replay, plain header compare, perf, C99 fixtures)
+- added capi/tests/uncertain_smoke.c + uncertain_c99.rs (reference replay, notes, errors, 4 threads); passes. plain header pinned by tests/plain_api_unchanged.rs
