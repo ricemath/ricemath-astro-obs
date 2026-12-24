@@ -3327,3 +3327,13 @@ XLL: 61 registrations, C-bit checks for every UDF, 4 invalid inputs; 0 failures
   Determining projects to restore...
   Restored /home/kevin/.cache/skybuild-keeper-runs/run-157577-82e9e7aabba1443bbdd9626d8b21a09d/demand-35c03833f42b4d67b32f62a527811068-20261224-053124/work/csharp/src/RiceMath.AstroObs.csproj (in 227 ms).
   Restored /home/kevin/.cache/skybuild-keeper-runs/run-157577-82e9e7aabba1443bbdd9626d8b21a09d/demand-35c03833f42b4d67b32f62a527811068-20261224-053124/work/csharp/tests/RiceMath.AstroObs.Tests.csproj (in 247 ms).
+  RiceMath.AstroObs -> /home/kevin/.cache/skybuild-keeper-runs/run-157577-82e9e7aabba1443bbdd9626d8b21a09d/demand-35c03833f42b4d67b32f62a527811068-20261224-053124/work/target/csharp/bin/RiceMath.AstroObs/debug/RiceMath.AstroObs.dll
+  RiceMath.AstroObs.Tests -> /home/kevin/.cache/skybuild-keeper-runs/run-157577-82e9e7aabba1443bbdd9626d8b21a09d/demand-35c03833f42b4d67b32f62a527811068-20261224-053124/work/target/csharp/bin/RiceMath.AstroObs.Tests/debug/RiceMath.AstroObs.Tests.dll
+
+Build succeeded.
+    0 Warning(s)
+    0 Error(s)
+
+Time Elapsed 00:00:24.91
+
+== C#: fixture replay, native replay, header coverage, error details and four threads
