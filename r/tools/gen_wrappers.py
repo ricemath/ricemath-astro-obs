@@ -199,14 +199,16 @@ for name, kinds in fns:
         test = " || ".join(f"is.object({a})" for a in nums)
         names_c = ", ".join(f'"{a}"' for a in nums)
         guard = (
-            f"  if ({test}) return(.rm_uncertain(\"{name}\", c({names_c}), list({arglist}), single, "
+            f'  if ({test}) return(.rm_uncertain("{name}", c({names_c}), list({arglist}), '
+            "single, "
             f"parent.frame(), function() .rm_call({pick}, list({arglist}), {fit})))\n"
         )
     elif arrs:
         test = " || ".join(f"is.object({a}) || is.list({a})" for a in arrs)
         names_c = ", ".join(f'"{a}"' for a in args)
-        guard = f"  if ({test}) .rm_reject_batch(\"{name}\", c({names_c}), list({arglist}))\n"
-    r.append(f"{name} <- function({sig}) {{\n{guard}  .rm_call({pick}, list({arglist}), {fit})\n}}\n")
+        guard = f'  if ({test}) .rm_reject_batch("{name}", c({names_c}), list({arglist}))\n'
+    call = f"  .rm_call({pick}, list({arglist}), {fit})"
+    r.append(f"{name} <- function({sig}) {{\n{guard}{call}\n}}\n")
 (root / "r/R/functions.R").write_text("\n".join(r), encoding="utf-8")
 
 ns = [
