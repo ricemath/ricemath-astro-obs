@@ -254,21 +254,33 @@ pub(crate) struct Limit {
 
 const TOL: f64 = 1e-12;
 
-#[expect(
-    clippy::indexing_slicing,
-    clippy::float_cmp,
-    clippy::needless_range_loop,
-    reason = "every index is below the const generic size N; the diagonal and symmetry must be exact"
-)]
+/// One matrix cell; an index outside the matrix reads as NaN, which no check accepts.
+fn cell<const N: usize>(m: &[[f64; N]; N], i: usize, j: usize) -> f64 {
+    m.get(i)
+        .and_then(|row| row.get(j))
+        .copied()
+        .unwrap_or(f64::NAN)
+}
+
+fn set_cell<const N: usize>(m: &mut [[f64; N]; N], i: usize, j: usize, v: f64) {
+    if let Some(c) = m.get_mut(i).and_then(|row| row.get_mut(j)) {
+        *c = v;
+    }
+}
+
+fn exactly_equal(a: f64, b: f64) -> bool {
+    a.partial_cmp(&b) == Some(core::cmp::Ordering::Equal)
+}
+
 fn check_correlation<const N: usize>(r: &[[f64; N]; N]) -> Result<(), UncertainError> {
     let bad = |reason| Err(UncertainError::BadCorrelation { reason });
     for i in 0..N {
-        if r[i][i] != 1.0 {
+        if !exactly_equal(cell(r, i, i), 1.0) {
             return bad("has a diagonal other than 1");
         }
         for j in 0..i {
-            let x = r[i][j];
-            if !x.is_finite() || x != r[j][i] {
+            let x = cell(r, i, j);
+            if !x.is_finite() || !exactly_equal(x, cell(r, j, i)) {
                 return bad("is not symmetric");
             }
             if x.abs() > 1.0 + TOL {
@@ -279,22 +291,22 @@ fn check_correlation<const N: usize>(r: &[[f64; N]; N]) -> Result<(), UncertainE
     // Cholesky with a tolerance: a zero pivot needs a zero column below it.
     let mut l = [[0.0_f64; N]; N];
     for j in 0..N {
-        let mut d = r[j][j];
+        let mut d = cell(r, j, j);
         for k in 0..j {
-            d -= l[j][k] * l[j][k];
+            d -= cell(&l, j, k) * cell(&l, j, k);
         }
         if d < -TOL {
             return bad("is not positive semidefinite");
         }
         let pivot = if d > TOL { libm::sqrt(d) } else { 0.0 };
-        l[j][j] = pivot;
+        set_cell(&mut l, j, j, pivot);
         for i in (j + 1)..N {
-            let mut s = r[i][j];
+            let mut s = cell(r, i, j);
             for k in 0..j {
-                s -= l[i][k] * l[j][k];
+                s -= cell(&l, i, k) * cell(&l, j, k);
             }
             if pivot > 0.0 {
-                l[i][j] = s / pivot;
+                set_cell(&mut l, i, j, s / pivot);
             } else if s.abs() > 1e-9 {
                 return bad("is not positive semidefinite");
             }
@@ -305,10 +317,6 @@ fn check_correlation<const N: usize>(r: &[[f64; N]; N]) -> Result<(), UncertainE
 
 /// Builds the result of one output: checks the standard deviations and the correlation matrix,
 /// adds the `near_limit` warning and the standard deviation from the full gradient.
-#[expect(
-    clippy::indexing_slicing,
-    reason = "every index is below the const generic size N of the arrays"
-)]
 pub(crate) fn propagate<const N: usize>(
     limits: &[Limit; N],
     x: f64,
@@ -317,12 +325,9 @@ pub(crate) fn propagate<const N: usize>(
     std_dev: [f64; N],
     correlation: Option<&[[f64; N]; N]>,
 ) -> Result<Propagated<f64, N>, UncertainError> {
-    for i in 0..N {
-        let s = std_dev[i];
-        if !(s.is_finite() && s >= 0.0) {
-            return Err(UncertainError::BadStdDev {
-                input: limits[i].name,
-            });
+    for (s, lim) in std_dev.iter().zip(limits.iter()) {
+        if !(s.is_finite() && *s >= 0.0) {
+            return Err(UncertainError::BadStdDev { input: lim.name });
         }
     }
     if let Some(r) = correlation {
@@ -334,14 +339,14 @@ pub(crate) fn propagate<const N: usize>(
         }));
     }
     let mut var = 0.0_f64;
-    for i in 0..N {
-        for j in 0..N {
+    for (i, (gi, si)) in gradient.iter().zip(std_dev.iter()).enumerate() {
+        for (j, (gj, sj)) in gradient.iter().zip(std_dev.iter()).enumerate() {
             let r = match correlation {
-                Some(r) => r[i][j],
+                Some(r) => cell(r, i, j),
                 None if i == j => 1.0,
                 None => 0.0,
             };
-            var += gradient[i] * gradient[j] * std_dev[i] * std_dev[j] * r;
+            var += gi * gj * si * sj * r;
         }
     }
     let sd = libm::sqrt(var.max(0.0));
@@ -351,8 +356,7 @@ pub(crate) fn propagate<const N: usize>(
         }));
     }
     let mut warning = None;
-    for i in 0..N {
-        let (v, s, lim) = (value[i], std_dev[i], &limits[i]);
+    for ((v, s), lim) in value.iter().zip(std_dev.iter()).zip(limits.iter()) {
         if v - 2.0 * s < lim.lo || v + 2.0 * s > lim.hi {
             warning = Some(Warning {
                 kind: WarningKind::NearLimit,
@@ -379,7 +383,7 @@ pub(crate) fn propagate<const N: usize>(
 /// of the inputs do not show.
 #[expect(
     clippy::too_many_arguments,
-    reason = "one shared end for all the uncertain forms; each argument is a distinct part of the call"
+    reason = "kept: one shared end for all the uncertain forms; a parameter struct would change every caller outside this row; each argument is a distinct part of the call"
 )]
 pub(crate) fn propagate_with<const N: usize>(
     limits: &[Limit; N],
@@ -417,7 +421,7 @@ pub(crate) fn propagate_with<const N: usize>(
 
 #[expect(
     clippy::cast_possible_truncation,
-    reason = "the one rounding of an f64 result to f32 is the intent"
+    reason = "kept: the one rounding of an f64 result to f32 is the intent and no checked conversion rounds the same way"
 )]
 pub(crate) fn narrow(x: f32, p: Uncertain<f64>) -> Result<Uncertain<f32>, UncertainError> {
     let std_dev = p.std_dev as f32;
