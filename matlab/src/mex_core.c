@@ -221,16 +221,10 @@ static mxArray *measured_result(const rm_mex_entry *entry, double value, double 
     }
     return out;
 }
-static void call_measured(const rm_mex_entry *entry, const mxArray *const *args, int single,
-                          mxArray **plhs)
+static int parse_measured(const rm_mex_entry *entry, const mxArray *const *args, int *single,
+                          double *values, double *devs)
 {
-    double values[RM_MEX_MAX_ARGS];
-    double devs[RM_MEX_MAX_ARGS];
     char label[64];
-    if (entry->prop_f64 == NULL) {
-        mexErrMsgIdAndTxt("ricemath:astroobs:type", "%s does not take measured inputs", entry->name);
-        return;
-    }
     for (size_t k = 0; k < entry->nargs; k++) {
         const mxArray *value = args[k];
         const mxArray *dev = NULL;
@@ -241,7 +235,7 @@ static void call_measured(const rm_mex_entry *entry, const mxArray *const *args,
                 mexErrMsgIdAndTxt("ricemath:astroobs:type",
                                   "input %s must be a scalar struct with fields value and std_dev",
                                   input_name(entry->names, k, label, sizeof label));
-                return;
+                return 0;
             }
             value = mxGetField(args[k], 0, "value");
             dev = mxGetField(args[k], 0, "std_dev");
@@ -249,18 +243,33 @@ static void call_measured(const rm_mex_entry *entry, const mxArray *const *args,
                 mexErrMsgIdAndTxt("ricemath:astroobs:type",
                                   "std_dev of input %s must be a real scalar double or single",
                                   input_name(entry->names, k, label, sizeof label));
-                return;
+                return 0;
             }
         }
         if (!real_scalar(value)) {
             mexErrMsgIdAndTxt("ricemath:astroobs:type",
                               "input %s must be a real scalar double or single, or a scalar struct",
                               input_name(entry->names, k, label, sizeof label));
-            return;
+            return 0;
         }
-        single = single || mxIsSingle(value) || (dev != NULL && mxIsSingle(dev));
+        *single = *single || mxIsSingle(value) || (dev != NULL && mxIsSingle(dev));
         values[k] = scalar_value(value);
         devs[k] = (dev == NULL) ? 0.0 : scalar_value(dev);
+    }
+    return 1;
+}
+static void call_measured(const rm_mex_entry *entry, const mxArray *const *args, int single,
+                          mxArray **plhs)
+{
+    double values[RM_MEX_MAX_ARGS];
+    double devs[RM_MEX_MAX_ARGS];
+    char label[64];
+    if (entry->prop_f64 == NULL) {
+        mexErrMsgIdAndTxt("ricemath:astroobs:type", "%s does not take measured inputs", entry->name);
+        return;
+    }
+    if (!parse_measured(entry, args, &single, values, devs)) {
+        return;
     }
     double gradient[RM_MEX_MAX_ARGS];
     double out_value = 0.0;
