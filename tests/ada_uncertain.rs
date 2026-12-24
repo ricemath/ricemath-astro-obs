@@ -18,11 +18,18 @@ fn ada_measured_overloads_agree_with_the_reference() {
         .arg(format!("-XRICEMATH_ADA_OBJ={}", obj.display()))
         .output()
         .unwrap();
-    assert!(build.status.success(), "{}", String::from_utf8_lossy(&build.stderr));
+    assert!(
+        build.status.success(),
+        "{}",
+        String::from_utf8_lossy(&build.stderr)
+    );
     let run = Command::new(obj.join("example/uncertain_conformance"))
         .arg(root.join("tests/data/uncertain_reference.tsv"))
         .output()
         .unwrap();
     let out = String::from_utf8_lossy(&run.stdout);
-    assert!(run.status.success() && out.contains("CONFORMANCE OK"), "{out}");
+    assert!(
+        run.status.success() && out.contains("CONFORMANCE OK"),
+        "{out}"
+    );
 }

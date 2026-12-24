@@ -1224,6 +1224,22 @@ function Limiting_Source_Rate_Ccd (Snr : Real; Exposure : Real; Sky_Rate : Real;
 R : constant Inst.Result := Inst.Limiting_Source_Rate_Ccd (Snr => 50.0, Exposure => 60.0, Sky_Rate => 50.0, Dark_Rate => 1.0, Read_Noise => 5.0, Digitization_Noise => 0.3, Pixels => 10.0, Sky_Pixels => 1000.0);
 ```
 
+## Numbers with an uncertainty
+
+Plain calls come first and do not change: `Dawes_Limit (100.0)` returns the same `Result` as before.
+
+The same names also take `Measured` inputs (a `Value` and a `Std_Dev`) from the package `Unc` of the instance, in the plain argument order. The deviation has the unit of its input. The result is a `Propagated` record with `Value`, `Std_Dev`, the `Gradient` and a note. Inputs are uncorrelated unless you pass a `Correlation` matrix.
+
+Today the overloads exist for `Dawes_Limit`, `Seeing_Fwhm_Fried` and `Seeing_Fwhm_Power`. The other functions have no `Measured` form yet.
+
+```ada
+R : constant Result := Dawes_Limit (100.0);
+P : constant Unc.Propagated := Dawes_Limit (Unc.Make (100.0, 1.0));
+--  P.Value = R.Value; P.Std_Dev is about 5.6e-8 radian.
+```
+
+`Image (P)` and `Note (P)` give an empty string, or `near_limit: aperture` when the input is within two deviations of its limit. `Unc.Make` raises `Bad_Std_Dev` for a negative, infinite or NaN deviation; a plain failure raises `Plain_Error` with the plain message.
+
 ## Release notes
 
 - 0.1.1: the Ada package has all functions of the Rust library, the checked example and the Alire entry.
