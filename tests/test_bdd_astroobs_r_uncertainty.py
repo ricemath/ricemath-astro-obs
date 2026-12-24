@@ -21,11 +21,16 @@ R_CMD = shutil.which("R")
 if R_BIN is None or R_CMD is None or not (LIBDIR / "libricemath_astro_obs_capi.so").exists():
     pytest.skip("R or the built C library is missing", allow_module_level=True)
 
+DETAILS: list[str] = []
 SCRIPT = """
 library(testthat)
 args <- commandArgs(trailingOnly = TRUE)
 library(ricemathastroobs, lib.loc = args[[1]])
-res <- as.data.frame(test_file(args[[2]], reporter = "silent", stop_on_failure = FALSE))
+raw <- test_file(args[[2]], reporter = "silent", stop_on_failure = FALSE)
+for (t in raw) for (r in t$results) {
+  if (!inherits(r, "expectation_success")) cat("DETAIL", t$test, conditionMessage(r), "\\n")
+}
+res <- as.data.frame(raw)
 for (i in seq_len(nrow(res))) {
   cat(sprintf("RESULT\\t%s\\t%d\\t%s\\n", res$test[[i]], res$failed[[i]], res$error[[i]]))
 }
@@ -60,6 +65,8 @@ def outcomes(tmp_path_factory: pytest.TempPathFactory) -> dict[str, tuple[int, b
             _, name, failed, error = line.split("\t")
             found[name] = (int(failed), error == "TRUE")
     assert found, run.stdout + run.stderr
+    details = [line for line in run.stdout.splitlines() if line.startswith("DETAIL")]
+    DETAILS[:] = details
     return found
 
 
@@ -83,7 +90,7 @@ def passed(outcomes: dict[str, tuple[int, bool]], scenario: str) -> bool:
 )
 def test_r_scenario(outcomes: dict[str, tuple[int, bool]], scenario: str) -> None:
     """Scenarios of the feature file that the R test file proves by name."""
-    assert passed(outcomes, scenario)
+    assert passed(outcomes, scenario), "\n".join(DETAILS)
 
 
 def test_r_change_guardrails(outcomes: dict[str, tuple[int, bool]]) -> None:
