@@ -49,7 +49,12 @@ fn prop_u<const N: usize>(
         Err(UncertainError::Unavailable(u)) => {
             let mut plain_value = Vec::new();
             call::<f64>(plain, values, &mut plain_value)?;
-            out.extend([1.0, plain_value.first().copied().unwrap_or(f64::NAN), f64::NAN, 0.0]);
+            out.extend([
+                1.0,
+                plain_value.first().copied().unwrap_or(f64::NAN),
+                f64::NAN,
+                0.0,
+            ]);
             out.extend([f64::NAN; N]);
             Ok(Some(u.reason))
         }
