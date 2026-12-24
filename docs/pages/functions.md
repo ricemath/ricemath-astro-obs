@@ -2129,3 +2129,87 @@ The module `dust` is for interstellar dust. The module `extinction` is for the a
 ### log10_nu_l_nu
 
 **In plain words:** Gives log10 of nu L_nu in erg/s from the observed flux density in jansky, the observed wavelength in angstrom and the luminosity distance in parsec. The redshift cancels, so it is no argument. Example: `log10_nu_l_nu(1.0, 5000.0, 1.0e6)` adds 1 when the flux density grows by 10.
+
+## Functions that use the settings
+
+The module `settings` holds the record `Settings`; see [the settings page](settings.md). Each function here is the plain function of the same name without `_with`, with the curve, set, convention or number taken from the record. With `Settings::DEFAULT` it gives the same bits as the plain function. The functions are in the modules of the plain functions; they are not re-exported at the crate root.
+
+### dust_extinction_ratio_with
+
+**In plain words:** Gives A(lambda) / A(V) with the curve and `R_V` of the settings. Example: `dust_extinction_ratio_with(&Settings::DEFAULT, 0.55)`.
+
+### dust_extinction_coefficient_with
+
+**In plain words:** Gives k(lambda) = A(lambda) / E(B-V) with the curve and `R_V` of the settings. Example: `dust_extinction_coefficient_with(&Settings::DEFAULT, 0.55)`.
+
+### dust_extinction_magnitude_with
+
+**In plain words:** Gives the extinction in magnitudes with the curve and `R_V` of the settings. Example: `dust_extinction_magnitude_with(&Settings::DEFAULT, 0.55, 0.1)`.
+
+### dust_extinction_magnitude_with_u
+
+**In plain words:** The same, for a colour excess that has a standard deviation. The standard deviation of `R_V` comes from the settings and adds in quadrature (first-order rule). The wavelength is exact.
+
+### stellar_colour_excess_with
+
+**In plain words:** Gives the stellar colour excess with the factor of the settings (0.44 by default). Example: `stellar_colour_excess_with(&Settings::DEFAULT, 1.0)` gives 0.44.
+
+### stellar_colour_excess_with_u
+
+**In plain words:** The same, for a nebular colour excess that has a standard deviation. The standard deviation of the factor (0.03 by default) comes from the settings.
+
+### air_refractivity_with
+
+**In plain words:** Gives n - 1 of air at a vacuum wavelength in angstrom with the air index set of the settings. Example: `air_refractivity_with(&Settings::DEFAULT, 5000.0)`.
+
+### air_wavelength_from_vacuum_with
+
+**In plain words:** Gives the air wavelength of a vacuum wavelength with the air index set of the settings. Example: `air_wavelength_from_vacuum_with(&Settings::DEFAULT, 5000.0)`.
+
+### vacuum_wavelength_from_air_with
+
+**In plain words:** Gives the vacuum wavelength of an air wavelength with the air index set of the settings. Example: `vacuum_wavelength_from_air_with(&Settings::DEFAULT, 5000.0)`.
+
+### velocity_from_redshift_with
+
+**In plain words:** Gives the velocity in km/s of a redshift with the velocity convention of the settings (optical by default). Example: `velocity_from_redshift_with(&Settings::DEFAULT, 0.1)`.
+
+### redshift_from_velocity_with
+
+**In plain words:** The inverse of [velocity_from_redshift_with](#velocity_from_redshift_with). Example: `redshift_from_velocity_with(&Settings::DEFAULT, 0.0)` gives 0.
+
+### velocity_from_wavelength_with
+
+**In plain words:** Gives the velocity in km/s of a wavelength against a rest wavelength with the convention of the settings. Example: `velocity_from_wavelength_with(&Settings::DEFAULT, 5000.0, 5000.0)` gives 0.
+
+### ab_magnitude_with
+
+**In plain words:** Gives the AB magnitude of a flux density in jansky with the AB zero point of the settings (48.60 for erg/s/cm^2/Hz by default). Example: `ab_magnitude_with(&Settings::DEFAULT, 3631.0)` is near 0.
+
+### flux_density_from_ab_with
+
+**In plain words:** The inverse of [ab_magnitude_with](#ab_magnitude_with): the flux density in jansky of an AB magnitude. Example: `flux_density_from_ab_with(&Settings::DEFAULT, 8.9)` is near 1.
+
+### st_magnitude_with
+
+**In plain words:** Gives the ST magnitude of a flux density per wavelength with the ST zero point of the settings (21.10 by default). Example: `st_magnitude_with(&Settings::DEFAULT, 3.63e-9)` is near 0.
+
+### flux_density_from_st_with
+
+**In plain words:** The inverse of [st_magnitude_with](#st_magnitude_with). Example: `flux_density_from_st_with(&Settings::DEFAULT, 0.0)`.
+
+### dawes_limit_with
+
+**In plain words:** Gives the Dawes limit in radians of an aperture in millimetres with the coefficient of the settings (116 arcsecond times millimetre by default). Example: `dawes_limit_with(&Settings::DEFAULT, 100.0)`.
+
+### seeing_fwhm_fried_with
+
+**In plain words:** Gives the Fried seeing FWHM in radians with the factor of the settings (0.98 by default). Example: `seeing_fwhm_fried_with(&Settings::DEFAULT, 5.0e-7, 0.1)`.
+
+### seeing_fwhm_power_with
+
+**In plain words:** Scales a seeing FWHM to another wavelength with the exponent of the settings (-1/5 by default). Example: `seeing_fwhm_power_with(&Settings::DEFAULT, 1.0, 1.0, 1.0)` gives 1.
+
+### rayleigh_optical_depth_with
+
+**In plain words:** Gives the Rayleigh optical depth at a wavelength and pressure with the wavelength exponent of the settings (4 by default). Example: `rayleigh_optical_depth_with(&Settings::DEFAULT, 0.1, 0.5, 1.0, 900.0, 900.0)` gives 1.6.

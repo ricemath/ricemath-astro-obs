@@ -59,6 +59,7 @@ mod types;
 
 pub mod airmass;
 pub mod chapman;
+pub mod config;
 pub mod dust;
 pub mod extinction;
 pub mod fluxdensity;
@@ -68,6 +69,7 @@ pub mod ozone;
 pub mod platescale;
 pub mod refraction;
 pub mod seeing;
+pub mod settings;
 pub mod snr;
 pub mod spectrum;
 pub mod uncertain;
