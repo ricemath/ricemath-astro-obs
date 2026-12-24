@@ -2377,7 +2377,7 @@ The 14 functions that are only in the C library and the Perl binding are not in 
 Newest first. This is what a Perl user can see. The full list is in [CHANGELOG.md](https://github.com/ricemath/ricemath-astro-obs/blob/main/CHANGELOG.md).
 
 - **Unreleased:** no change for users yet.
-- **0.1.1:** the Perl module is version 0.1.1. It is not on CPAN. Build it from a checkout, as the Install section shows.
+- **0.1.1:** the Perl module is version 0.1.1. Version 0.1.2 is on CPAN: `cpanm Math::RiceMath::AstroObs`. To build 0.1.1 from a checkout, see the Install section.
 - **0.1.0:** the C library that the Perl module calls has the functions in f64 and f32, status codes and a header. Each failing call names the input that is wrong.
 
 ## Help
