@@ -37,11 +37,6 @@ ALLOWED = (
 )
 
 
-def pages() -> list[tuple[str, Path]]:
-    """Return the user pages of the language directories that are present."""
-    return [(n, p) for n, p in PAGES.items() if p.exists() and p.parent.exists()]
-
-
 def in_scope() -> list[str]:
     """Return the names marked in scope in docs/uncertainty-scope.md."""
     text = (ROOT / "docs" / "uncertainty-scope.md").read_text(encoding="utf-8")
