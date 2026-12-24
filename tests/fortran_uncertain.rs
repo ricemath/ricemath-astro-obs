@@ -67,6 +67,6 @@ fn fortran_measured_generics_agree_with_the_reference() {
     let out = String::from_utf8_lossy(&run.stdout);
     assert!(
         run.status.success() && out.contains("CONFORMANCE OK"),
-        "{out}"
+        "{out}{}", String::from_utf8_lossy(&run.stderr)
     );
 }

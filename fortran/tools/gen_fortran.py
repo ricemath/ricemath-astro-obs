@@ -484,8 +484,7 @@ TAIL = """\
       if (chars(n + 1) == c_null_char) exit
       n = n + 1
     end do
-    allocate (character(len=n) :: s)
-    s = transfer(chars(1:n), s)
+    s = transfer(chars(1:n), repeat(' ', n))
   end function from_c_string
 
   function astroobs_error_kind_name(code) result(s)

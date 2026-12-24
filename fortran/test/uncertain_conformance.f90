@@ -30,9 +30,15 @@ contains
     end if
   end subroutine check
 
-  logical function near(a, b)
+  !> Relative 1e-9 plus tiny, as in the replay of the Rust tests (the quadrature of
+  !> airmass_exponential is the weakest); tiny is 1e-14 of the largest derivative of the row.
+  logical function near(a, b, tiny)
     real(c_double), intent(in) :: a, b
-    near = abs(a - b) <= 1.0d-12 * max(abs(b), 1.0d-300) .or. abs(a - b) <= 1.0d-300
+    real(c_double), intent(in), optional :: tiny
+    real(c_double) :: t
+    t = 1.0d-300
+    if (present(tiny)) t = tiny
+    near = abs(a - b) <= 1.0d-9 * abs(b) + t
   end function near
 
   !> Split a tab separated line into the name, the count and fields 3 to 18 (blank ones stay zero).
@@ -86,11 +92,11 @@ contains
       if (st /= astroobs_ok) cycle
       sd = 0
       do i = 1, n
-        call check(near(mo%gradient(i), f(8 + i)), trim(name)//' gradient')
+        call check(near(mo%gradient(i), f(8 + i), 1.0d-14 * maxval(abs(f(9:8 + n))) + 1.0d-30), trim(name)//' gradient')
         sd = sd + f(8 + i)**2
       end do
       call check(mo%n == n, trim(name)//' gradient size')
-      call check(near(mo%std_dev, sqrt(sd)), trim(name)//' std_dev')
+      call check(near(mo%std_dev, sqrt(sd), 1.0d-14 * sqrt(sd) + 1.0d-30), trim(name)//' std_dev')
       call check(transfer(mo%value, 1_c_int64_t) == transfer(pv, 1_c_int64_t), trim(name)//' value bits')
     end do
     close (u)
