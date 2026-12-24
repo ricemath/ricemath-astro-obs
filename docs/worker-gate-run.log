@@ -1379,3 +1379,383 @@ test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; fini
 
 running 1 test
     Finished `release` profile [optimized] target(s) in 0.08s
+    Finished `release` profile [optimized] target(s) in 0.01s
+    Finished `release` profile [optimized] target(s) in 0.01s
+    Finished `release` profile [optimized] target(s) in 0.01s
+test tests::page_examples_print_what_the_page_shows ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 4.34s
+
+     Running tests/plain_perf.rs (target/debug/build/ricemath-astro-obs-capi/452fa212cc54d254/out/plain_perf-452fa212cc54d254)
+
+running 1 test
+test plain_c_call_costs_about_the_core_call_and_keeps_its_bits ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 1.36s
+
+     Running tests/replay.rs (target/debug/build/ricemath-astro-obs-capi/2a7b45d2babcdfe7/out/replay-2a7b45d2babcdfe7)
+
+running 4 tests
+test tests::single::nan_gives_the_position ... ok
+test tests::double::nan_gives_the_position ... ok
+test tests::single::replay ... ok
+test tests::double::replay ... ok
+
+test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.23s
+
+     Running tests/seeing.rs (target/debug/build/ricemath-astro-obs-capi/e7d0cc4bff024e57/out/seeing-e7d0cc4bff024e57)
+
+running 3 tests
+test tests::null_output_is_reported ... ok
+test tests::zero_aperture_reports_invalid_input ... ok
+test tests::valid_seeing_and_dawes_give_core_bits ... ok
+
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/uncertain_abi.rs (target/debug/build/ricemath-astro-obs-capi/2119000b5071aeb8/out/uncertain_abi-2119000b5071aeb8)
+
+running 5 tests
+test tests::decode_uncertainty_notes ... ok
+test tests::plain_header_unchanged ... ok
+test tests::ship_and_verify_both_c_headers ... ok
+test tests::frozen_measured_layouts ... ok
+test tests::shared_types_coexist_across_libraries ... ok
+
+test result: ok. 5 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.59s
+
+     Running tests/uncertain_c99.rs (target/debug/build/ricemath-astro-obs-capi/df713e43b476fc83/out/uncertain_c99-df713e43b476fc83)
+
+running 1 test
+    Finished `release` profile [optimized] target(s) in 0.02s
+test c99_measured_calls_replay_and_run_on_four_threads ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 1.55s
+
+     Running tests/uncertain_propagate.rs (target/debug/build/ricemath-astro-obs-capi/040a8c4156d166f6/out/uncertain_propagate-040a8c4156d166f6)
+
+running 6 tests
+test tests::linked_and_exact_inputs ... ok
+test tests::reject_invalid_without_partial_writes ... ok
+test tests::seam_near_limit_keeps_full_result ... ok
+test tests::warn_at_input_limits ... ok
+test tests::four_threads ... ok
+test tests::replay_reference_rows ... ok
+
+test result: ok. 6 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+
+     Running unittests src/lib.rs (target/debug/build/ricemath-astro-obs-wasm/5e7e10c7ae504bc2/out/ricemath_astro_obs_wasm-5e7e10c7ae504bc2)
+
+running 16 tests
+test tests::extinction_gives_core_bits ... ok
+test tests::core_errors_give_the_c_code_and_field ... ok
+test tests::fluxdensity_gives_core_bits ... ok
+test tests::airmass_and_chapman_give_core_bits ... ok
+test tests::horizon_gives_core_bits ... ok
+test tests::langley_gives_slope_then_intercept ... ok
+test tests::magnitude_extensions_give_core_bits ... ok
+test tests::magnitude_gives_core_bits ... ok
+test tests::new_modules_report_core_errors ... ok
+test tests::platescale_gives_core_bits ... ok
+test tests::function_names_count_matches_the_c_exports ... ok
+test tests::refraction_gives_core_bits ... ok
+test tests::snr_gives_core_bits ... ok
+test tests::wrong_count_gives_100_and_an_empty_result ... ok
+test tests::new_calls_reject_wrong_counts_and_unknown_numbers ... ok
+test tests::round_to_f32_is_exact_on_f32_values ... ok
+
+test result: ok. 16 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+
+   Doc-tests ricemath_astro_obs
+
+running 258 tests
+test src/airmass.rs - airmass::airmass_plane_parallel (line 51) ... ok
+test src/airmass.rs - airmass::airmass_plane_parallel_propagate (line 169) ... ok
+test src/airmass.rs - airmass::airmass_plane_parallel_u (line 219) ... ok
+test src/airmass.rs - airmass::airmass_spherical_propagate (line 297) ... ok
+test src/airmass.rs - airmass::airmass_spherical_u_f32 (line 404) ... ok
+test src/airmass.rs - airmass::airmass_plane_parallel_u_f32 (line 254) ... ok
+test src/airmass.rs - airmass::airmass_spherical (line 112) ... ok
+test src/airmass.rs - airmass::airmass_spherical_u (line 361) ... ok
+test src/error.rs - error::Error (line 34) ... ok
+test src/chapman.rs - chapman::airmass_exponential_propagate (line 230) ... ok
+test src/extinction.rs - extinction::angstrom_exponent (line 463) ... ok
+test src/chapman.rs - chapman::airmass_exponential_u (line 284) ... ok
+test src/chapman.rs - chapman::airmass_exponential (line 92) ... ok
+test src/extinction.rs - extinction::angstrom_exponent_propagate (line 1472) ... ok
+test src/chapman.rs - chapman::airmass_exponential_u_f32 (line 327) ... ok
+test src/extinction.rs - extinction::angstrom_exponent_u (line 1544) ... ok
+test src/extinction.rs - extinction::extinction_from_optical_depth_u (line 1075) ... ok
+test src/extinction.rs - extinction::extra_atmospheric_magnitude (line 114) ... ok
+test src/extinction.rs - extinction::angstrom_exponent_u_f32 (line 1599) ... ok
+test src/extinction.rs - extinction::extra_atmospheric_magnitude_propagate (line 724) ... ok
+test src/extinction.rs - extinction::extinction_from_optical_depth_u_f32 (line 1117) ... ok
+test src/extinction.rs - extinction::extinction_from_optical_depth_propagate (line 1028) ... ok
+test src/extinction.rs - extinction::extinction_from_optical_depth (line 215) ... ok
+test src/extinction.rs - extinction::extra_atmospheric_magnitude_u_f32 (line 831) ... ok
+test src/extinction.rs - extinction::langley_fit (line 313) ... ok
+test src/extinction.rs - extinction::observed_magnitude (line 64) ... ok
+test src/extinction.rs - extinction::observed_magnitude_propagate (line 564) ... ok
+test src/extinction.rs - extinction::extra_atmospheric_magnitude_u (line 783) ... ok
+test src/extinction.rs - extinction::observed_magnitude_u (line 623) ... ok
+test src/extinction.rs - extinction::optical_depth_from_extinction (line 259) ... ok
+test src/extinction.rs - extinction::optical_depth_from_extinction_propagate (line 1160) ... ok
+test src/extinction.rs - extinction::optical_depth_from_extinction_u (line 1207) ... ok
+test src/extinction.rs - extinction::optical_depth_power_law (line 410) ... ok
+test src/extinction.rs - extinction::observed_magnitude_u_f32 (line 671) ... ok
+test src/extinction.rs - extinction::optical_depth_power_law_propagate (line 1288) ... ok
+test src/extinction.rs - extinction::optical_depth_power_law_u (line 1356) ... ok
+test src/extinction.rs - extinction::optical_depth_from_extinction_u_f32 (line 1245) ... ok
+test src/extinction.rs - extinction::optical_depth_power_law_u_f32 (line 1411) ... ok
+test src/extinction.rs - extinction::rayleigh_optical_depth (line 514) ... ok
+test src/extinction.rs - extinction::rayleigh_optical_depth_propagate (line 1660) ... ok
+test src/extinction.rs - extinction::rayleigh_optical_depth_u (line 1739) ... ok
+test src/extinction.rs - extinction::rayleigh_optical_depth_u_f32 (line 1797) ... ok
+test src/extinction.rs - extinction::transmission (line 163) ... ok
+test src/extinction.rs - extinction::transmission_propagate (line 884) ... ok
+test src/extinction.rs - extinction::transmission_u (line 938) ... ok
+test src/extinction.rs - extinction::transmission_u_f32 (line 981) ... ok
+test src/float.rs - float::Float::AIRY_FIRST_ZERO (line 106) ... ok
+test src/float.rs - float::Float (line 24) ... ok
+test src/float.rs - float::Float::EPSILON (line 133) ... ok
+test src/float.rs - float::Float::HALF (line 66) ... ok
+test src/float.rs - float::Float::JY_PER_FLAMBDA_A2 (line 119) ... ok
+test src/float.rs - float::Float::LOG10_E (line 94) ... ok
+test src/float.rs - float::Float::FRAC_PI_2 (line 80) ... ok
+test src/float.rs - float::Float::LN_10 (line 87) ... ok
+test src/float.rs - float::Float::MIN_POSITIVE (line 147) ... ok
+test src/float.rs - float::Float::MANTISSA_DIGITS (line 154) ... ok
+test src/float.rs - float::Float::NAN (line 126) ... ok
+test src/float.rs - float::Float::ONE (line 52) ... ok
+test src/float.rs - float::Float::TWO (line 59) ... ok
+test src/float.rs - float::Float::PI (line 73) ... ok
+test src/float.rs - float::Float::MAX (line 140) ... ok
+test src/float.rs - float::Float::ZERO (line 45) ... ok
+test src/fluxdensity.rs - fluxdensity::ab_magnitude_propagate (line 388) ... ok
+test src/fluxdensity.rs - fluxdensity::ab_magnitude (line 67) ... ok
+test src/fluxdensity.rs - fluxdensity::ab_magnitude_u_f32 (line 470) ... ok
+test src/fluxdensity.rs - fluxdensity::ab_magnitude_u (line 435) ... ok
+test src/fluxdensity.rs - fluxdensity::flux_density_from_ab_propagate (line 511) ... ok
+test src/fluxdensity.rs - fluxdensity::flux_density_from_ab_u (line 558) ... ok
+test src/fluxdensity.rs - fluxdensity::flux_density_from_ab (line 119) ... ok
+test src/fluxdensity.rs - fluxdensity::flux_density_from_ab_u_f32 (line 594) ... ok
+test src/fluxdensity.rs - fluxdensity::flux_density_from_st (line 227) ... ok
+test src/fluxdensity.rs - fluxdensity::flux_density_from_st_propagate (line 760) ... ok
+test src/fluxdensity.rs - fluxdensity::flux_density_from_st_u (line 807) ... ok
+test src/fluxdensity.rs - fluxdensity::flux_lambda_from_nu (line 342) ... ok
+test src/fluxdensity.rs - fluxdensity::flux_density_from_st_u_f32 (line 843) ... ok
+test src/fluxdensity.rs - fluxdensity::flux_lambda_from_nu_propagate (line 1110) ... ok
+test src/fluxdensity.rs - fluxdensity::flux_lambda_from_nu_u (line 1149) ... ok
+test src/fluxdensity.rs - fluxdensity::flux_lambda_from_nu_u_f32 (line 1194) ... ok
+test src/fluxdensity.rs - fluxdensity::flux_nu_from_lambda (line 285) ... ok
+test src/fluxdensity.rs - fluxdensity::flux_nu_from_lambda_u (line 968) ... ok
+test src/fluxdensity.rs - fluxdensity::flux_nu_from_lambda_u_f32 (line 1013) ... ok
+test src/fluxdensity.rs - fluxdensity::flux_nu_from_lambda_propagate (line 929) ... ok
+test src/fluxdensity.rs - fluxdensity::st_magnitude (line 173) ... ok
+test src/fluxdensity.rs - fluxdensity::st_magnitude_u (line 684) ... ok
+test src/fluxdensity.rs - fluxdensity::st_magnitude_propagate (line 637) ... ok
+test src/fluxdensity.rs - fluxdensity::st_magnitude_u_f32 (line 719) ... ok
+test src/horizon.rs - horizon::hour_angle_at_zenith_distance_propagate (line 967) ... ok
+test src/horizon.rs - horizon::hour_angle_at_zenith_distance (line 252) ... ok
+test src/horizon.rs - horizon::hour_angle_at_zenith_distance_u_f32 (line 1052) ... ok
+test src/horizon.rs - horizon::hour_angle_at_zenith_distance_u (line 1006) ... ok
+test src/horizon.rs - horizon::parallactic_angle (line 182) ... ok
+test src/horizon.rs - horizon::parallactic_angle_propagate (line 774) ... ok
+test src/horizon.rs - horizon::parallactic_angle_rate (line 386) ... ok
+test src/horizon.rs - horizon::parallactic_angle_rate_propagate (line 1386) ... ok
+test src/horizon.rs - horizon::parallactic_angle_rate_u (line 1425) ... ok
+test src/horizon.rs - horizon::parallactic_angle_rate_u_f32 (line 1475) ... ok
+test src/horizon.rs - horizon::zenith_distance (line 116) ... ok
+test src/horizon.rs - horizon::parallactic_angle_u_f32 (line 863) ... ok
+test src/horizon.rs - horizon::parallactic_angle_u (line 813) ... ok
+test src/horizon.rs - horizon::zenith_distance_rate (line 325) ... ok
+test src/horizon.rs - horizon::zenith_distance_rate_propagate (line 1177) ... ok
+test src/horizon.rs - horizon::zenith_distance_propagate (line 578) ... ok
+test src/horizon.rs - horizon::zenith_distance_rate_u_f32 (line 1266) ... ok
+test src/horizon.rs - horizon::zenith_distance_rate_u (line 1216) ... ok
+test src/horizon.rs - horizon::zenith_distance_u (line 617) ... ok
+test src/lib.rs - (line 26) ... ok
+test src/lib.rs - (line 44) ... ok
+test src/lib.rs - VERSION (line 106) ... ok
+test src/magnitude.rs - magnitude::absolute_magnitude_propagate (line 1433) ... ok
+test src/magnitude.rs - magnitude::absolute_magnitude (line 310) ... ok
+test src/horizon.rs - horizon::zenith_distance_u_f32 (line 667) ... ok
+test src/magnitude.rs - magnitude::absolute_magnitude_u_f32 (line 1517) ... ok
+test src/magnitude.rs - magnitude::absolute_magnitude_u (line 1472) ... ok
+test src/magnitude.rs - magnitude::apparent_magnitude (line 527) ... ok
+test src/magnitude.rs - magnitude::apparent_magnitude_propagate (line 2133) ... ok
+test src/magnitude.rs - magnitude::apparent_magnitude_u (line 2171) ... ok
+test src/magnitude.rs - magnitude::apparent_magnitude_u_f32 (line 2216) ... ok
+test src/magnitude.rs - magnitude::count_rate (line 409) ... ok
+test src/magnitude.rs - magnitude::count_rate_u (line 1825) ... ok
+test src/magnitude.rs - magnitude::count_rate_u_f32 (line 1870) ... ok
+test src/magnitude.rs - magnitude::count_rate_propagate (line 1786) ... ok
+test src/magnitude.rs - magnitude::distance_from_modulus (line 262) ... ok
+test src/magnitude.rs - magnitude::distance_from_modulus_u (line 1311) ... ok
+test src/magnitude.rs - magnitude::distance_from_modulus_u_f32 (line 1347) ... ok
+test src/magnitude.rs - magnitude::distance_from_modulus_propagate (line 1272) ... ok
+test src/magnitude.rs - magnitude::distance_modulus (line 217) ... ok
+test src/magnitude.rs - magnitude::distance_modulus_propagate (line 1119) ... ok
+test src/magnitude.rs - magnitude::flux_ratio_from_magnitude (line 117) ... ok
+test src/magnitude.rs - magnitude::distance_modulus_u_f32 (line 1195) ... ok
+test src/magnitude.rs - magnitude::flux_ratio_from_magnitude_u_f32 (line 863) ... ok
+test src/magnitude.rs - magnitude::flux_ratio_from_magnitude_propagate (line 780) ... ok
+test src/magnitude.rs - magnitude::distance_modulus_u (line 1158) ... ok
+test src/magnitude.rs - magnitude::magnitude_error_from_snr (line 557) ... ok
+test src/magnitude.rs - magnitude::flux_ratio_from_magnitude_u (line 819) ... ok
+test src/magnitude.rs - magnitude::magnitude_error_from_snr_propagate (line 2296) ... ok
+test src/magnitude.rs - magnitude::magnitude_error_from_snr_u (line 2334) ... ok
+test src/magnitude.rs - magnitude::magnitude_error_from_snr_u_f32 (line 2370) ... ok
+test src/magnitude.rs - magnitude::magnitude_from_flux_ratio_propagate (line 628) ... ok
+test src/magnitude.rs - magnitude::magnitude_from_flux_ratio (line 71) ... ok
+test src/magnitude.rs - magnitude::magnitude_from_flux_ratio_u (line 667) ... ok
+test src/magnitude.rs - magnitude::magnitude_per_pixel_u (line 1646) ... ok
+test src/magnitude.rs - magnitude::magnitude_per_pixel (line 360) ... ok
+test src/magnitude.rs - magnitude::magnitude_per_pixel_propagate (line 1607) ... ok
+test src/magnitude.rs - magnitude::magnitude_sum_propagate (line 952) ... ok
+test src/magnitude.rs - magnitude::magnitude_from_flux_ratio_u_f32 (line 703) ... ok
+test src/magnitude.rs - magnitude::magnitude_sum (line 164) ... ok
+test src/magnitude.rs - magnitude::magnitude_per_pixel_u_f32 (line 1691) ... ok
+test src/magnitude.rs - magnitude::magnitude_sum_u (line 991) ... ok
+test src/magnitude.rs - magnitude::magnitude_sum_u_f32 (line 1036) ... ok
+test src/magnitude.rs - magnitude::surface_brightness (line 497) ... ok
+test src/magnitude.rs - magnitude::magnitude_total (line 448) ... ok
+test src/magnitude.rs - magnitude::surface_brightness_u_f32 (line 2043) ... ok
+test src/magnitude.rs - magnitude::surface_brightness_u (line 1998) ... ok
+test src/magnitude.rs - magnitude::surface_brightness_propagate (line 1960) ... ok
+test src/ozone.rs - ozone::ozone_column_from_dobson (line 75) ... ok
+test src/ozone.rs - ozone::ozone_column_from_dobson_propagate (line 404) ... ok
+test src/ozone.rs - ozone::ozone_cross_section_interpolated (line 176) ... ok
+test src/ozone.rs - ozone::ozone_column_from_dobson_u_f32 (line 479) ... ok
+test src/ozone.rs - ozone::ozone_column_from_dobson_u (line 442) ... ok
+test src/ozone.rs - ozone::ozone_extinction_magnitude_propagate (line 744) ... ok
+test src/ozone.rs - ozone::ozone_extinction_magnitude (line 321) ... ok
+test src/ozone.rs - ozone::ozone_extinction_magnitude_u (line 782) ... ok
+test src/ozone.rs - ozone::ozone_extinction_magnitude_u_f32 (line 827) ... ok
+test src/ozone.rs - ozone::ozone_optical_depth_from_table (line 268) ... ok
+test src/ozone.rs - ozone::ozone_optical_depth (line 124) ... ok
+test src/ozone.rs - ozone::ozone_optical_depth_propagate (line 568) ... ok
+test src/platescale.rs - platescale::angular_size (line 112) ... ok
+test src/ozone.rs - ozone::ozone_optical_depth_u (line 606) ... ok
+test src/ozone.rs - ozone::ozone_optical_depth_u_f32 (line 651) ... ok
+test src/platescale.rs - platescale::angular_size_propagate (line 552) ... ok
+test src/platescale.rs - platescale::angular_size_u (line 590) ... ok
+test src/platescale.rs - platescale::diffraction_limit (line 306) ... ok
+test src/platescale.rs - platescale::diffraction_limit_propagate (line 1264) ... ok
+test src/platescale.rs - platescale::diffraction_limit_u (line 1302) ... ok
+test src/platescale.rs - platescale::focal_plane_angle (line 206) ... ok
+test src/platescale.rs - platescale::angular_size_u_f32 (line 635) ... ok
+test src/platescale.rs - platescale::diffraction_limit_u_f32 (line 1347) ... ok
+test src/platescale.rs - platescale::focal_plane_angle_propagate (line 901) ... ok
+test src/platescale.rs - platescale::focal_plane_angle_u (line 939) ... ok
+test src/platescale.rs - platescale::focal_plane_offset (line 254) ... ok
+test src/platescale.rs - platescale::focal_plane_offset_propagate (line 1077) ... ok
+test src/platescale.rs - platescale::focal_plane_angle_u_f32 (line 984) ... ok
+test src/platescale.rs - platescale::focal_plane_offset_u_f32 (line 1160) ... ok
+test src/platescale.rs - platescale::focal_plane_offset_u (line 1115) ... ok
+test src/platescale.rs - platescale::plate_scale_u (line 428) ... ok
+test src/platescale.rs - platescale::plate_scale (line 66) ... ok
+test src/platescale.rs - platescale::plate_scale_propagate (line 390) ... ok
+test src/platescale.rs - platescale::plate_scale_u_f32 (line 464) ... ok
+test src/platescale.rs - platescale::size_from_angle (line 159) ... ok
+test src/platescale.rs - platescale::size_from_angle_propagate (line 725) ... ok
+test src/platescale.rs - platescale::size_from_angle_u_f32 (line 808) ... ok
+test src/refraction.rs - refraction::differential_refraction (line 239) ... ok
+test src/platescale.rs - platescale::size_from_angle_u (line 763) ... ok
+test src/refraction.rs - refraction::differential_refraction_propagate (line 905) ... ok
+test src/refraction.rs - refraction::refraction_from_apparent (line 96) ... ok
+test src/refraction.rs - refraction::differential_refraction_u_f32 (line 989) ... ok
+test src/refraction.rs - refraction::differential_refraction_u (line 943) ... ok
+test src/refraction.rs - refraction::refraction_from_apparent_u_f32 (line 626) ... ok
+test src/refraction.rs - refraction::refraction_from_true (line 167) ... ok
+test src/refraction.rs - refraction::refraction_from_apparent_u (line 581) ... ok
+test src/refraction.rs - refraction::refraction_from_true_propagate (line 720) ... ok
+test src/refraction.rs - refraction::refraction_from_true_u_f32 (line 803) ... ok
+test src/refraction.rs - refraction::refraction_from_true_u (line 758) ... ok
+test src/refraction.rs - refraction::refraction_shell_from_apparent_propagate (line 1313) ... ok
+test src/refraction.rs - refraction::refraction_shell_from_apparent (line 358) ... ok
+test src/refraction.rs - refraction::refraction_shell_from_apparent_u (line 1351) ... ok
+test src/refraction.rs - refraction::refraction_from_apparent_propagate (line 543) ... ok
+test src/refraction.rs - refraction::refraction_shell_from_apparent_u_f32 (line 1404) ... ok
+test src/refraction.rs - refraction::refraction_shell_from_true_propagate (line 1554) ... ok
+test src/refraction.rs - refraction::refraction_shell_from_true_u (line 1592) ... ok
+test src/refraction.rs - refraction::refraction_tan_series (line 304) ... ok
+test src/refraction.rs - refraction::refraction_shell_from_true_u_f32 (line 1645) ... ok
+test src/refraction.rs - refraction::refraction_shell_from_true (line 417) ... ok
+test src/refraction.rs - refraction::refraction_tan_series_u (line 1132) ... ok
+test src/refraction.rs - refraction::refraction_tan_series_u_f32 (line 1181) ... ok
+test src/refraction.rs - refraction::refraction_tan_series_propagate (line 1094) ... ok
+test src/seeing.rs - seeing::dawes_limit (line 50) ... ok
+test src/seeing.rs - seeing::dawes_limit_propagate (line 238) ... ok
+test src/seeing.rs - seeing::dawes_limit_u (line 276) ... ok
+test src/seeing.rs - seeing::seeing_fwhm_fried (line 102) ... ok
+test src/seeing.rs - seeing::seeing_fwhm_fried_u (line 439) ... ok
+test src/seeing.rs - seeing::seeing_fwhm_fried_u_f32 (line 486) ... ok
+test src/seeing.rs - seeing::seeing_fwhm_power (line 156) ... ok
+test src/seeing.rs - seeing::dawes_limit_u_f32 (line 313) ... ok
+test src/seeing.rs - seeing::seeing_fwhm_power_propagate (line 584) ... ok
+test src/seeing.rs - seeing::seeing_fwhm_fried_propagate (line 401) ... ok
+test src/seeing.rs - seeing::seeing_fwhm_power_u (line 622) ... ok
+test src/seeing.rs - seeing::seeing_fwhm_power_u_f32 (line 679) ... ok
+test src/snr.rs - snr::exposure_time_ccd (line 323) ... ok
+test src/snr.rs - snr::exposure_time_propagate (line 795) ... ok
+test src/snr.rs - snr::exposure_time_ccd_propagate (line 1620) ... ok
+test src/snr.rs - snr::exposure_time_u (line 833) ... ok
+test src/snr.rs - snr::exposure_time_ccd_u (line 1658) ... ok
+test src/snr.rs - snr::exposure_time_u_f32 (line 902) ... ok
+test src/snr.rs - snr::limiting_source_rate (line 213) ... ok
+test src/snr.rs - snr::exposure_time_ccd_u_f32 (line 1735) ... ok
+test src/snr.rs - snr::limiting_source_rate_ccd (line 373) ... ok
+test src/snr.rs - snr::exposure_time (line 151) ... ok
+test src/snr.rs - snr::limiting_source_rate_ccd_u (line 1953) ... ok
+test src/snr.rs - snr::limiting_source_rate_propagate (line 1048) ... ok
+test src/snr.rs - snr::limiting_source_rate_ccd_propagate (line 1915) ... ok
+test src/snr.rs - snr::limiting_source_rate_ccd_u_f32 (line 2030) ... ok
+test src/snr.rs - snr::limiting_source_rate_u_f32 (line 1155) ... ok
+test src/snr.rs - snr::limiting_source_rate_u (line 1086) ... ok
+test src/snr.rs - snr::signal_to_noise_ccd (line 271) ... ok
+test src/snr.rs - snr::signal_to_noise (line 85) ... ok
+test src/snr.rs - snr::signal_to_noise_ccd_propagate (line 1325) ... ok
+test src/snr.rs - snr::signal_to_noise_ccd_u (line 1363) ... ok
+test src/snr.rs - snr::signal_to_noise_ccd_u_f32 (line 1440) ... ok
+test src/snr.rs - snr::signal_to_noise_u (line 580) ... ok
+test src/snr.rs - snr::signal_to_noise_propagate (line 542) ... ok
+test src/snr.rs - snr::signal_to_noise_u_f32 (line 649) ... ok
+test src/types.rs - types::LineFit (line 18) ... ok
+test src/uncertain.rs - uncertain::Measured<T>::exact (line 78) ... ok
+test src/uncertain.rs - uncertain::Measured<T>::value (line 101) ... ok
+test src/uncertain.rs - uncertain::Measured<T>::std_dev (line 121) ... ok
+test src/uncertain.rs - uncertain::Measured<T>::new (line 54) ... ok
+test src/uncertain.rs - uncertain::Measured (line 26) ... ok
+
+test result: ok. 258 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.43s
+
+all doctests ran in 1.93s; merged doctests compilation took 1.49s
+   Doc-tests ricemath_astro_obs_capi
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+   Doc-tests ricemath_astro_obs_wasm
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+
+== validation report matches committed output
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 0.02s
+     Running `target/debug/examples/validation_report target/validation-report.json`
+   Compiling ricemath-astro-obs v0.1.2 (/home/kevin/.cache/skybuild-keeper-runs/run-157577-82e9e7aabba1443bbdd9626d8b21a09d/demand-35c03833f42b4d67b32f62a527811068-20261224-053124/work)
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 1.79s
+     Running unittests examples/validation_report.rs (target/debug/build/ricemath-astro-obs/ecef48b2570c9b7f/out/validation_report-ecef48b2570c9b7f)
+
+running 2 tests
+test tests::failed_replay_returns_error_without_appending_a_report ... ok
+test tests::report_has_all_functions_and_types_and_matches_committed_bytes ... ok
+
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 1.00s
+
+
+== cargo test --no-default-features (no_std mode on the host)
+   Compiling ricemath-astro-obs v0.1.2 (/home/kevin/.cache/skybuild-keeper-runs/run-157577-82e9e7aabba1443bbdd9626d8b21a09d/demand-35c03833f42b4d67b32f62a527811068-20261224-053124/work)
