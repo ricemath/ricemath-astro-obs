@@ -3,6 +3,7 @@ use strict;
 use warnings;
 use Carp qw(croak);
 use Math::RiceMath::AstroObs::Error;
+use Math::RiceMath::AstroObs::Measured;
 my $ffi;
 my $records_ready;
 
@@ -30,6 +31,16 @@ sub _define_records {
         package Math::RiceMath::AstroObs::FFI::Line32;
         FFI::Platypus::Record::record_layout_1(qw(float slope float intercept));
     }
+    {
+        ## no critic (Modules::ProhibitMultiplePackages) -- C layouts remain internal to the loader.
+        package Math::RiceMath::AstroObs::FFI::Meas32;
+        FFI::Platypus::Record::record_layout_1(qw(float value float std_dev));
+    }
+    {
+        ## no critic (Modules::ProhibitMultiplePackages) -- C layouts remain internal to the loader.
+        package Math::RiceMath::AstroObs::FFI::MeasOut32;
+        FFI::Platypus::Record::record_layout_1(qw(float value float std_dev sint32 note));
+    }
     $records_ready = 1;
     return;
 }
@@ -49,6 +60,71 @@ sub instance {
 }
 
 sub bind_function {
+    my ( $cname, $arity, $kind ) = @_;
+    my $plain_call = _bind_plain( $cname, $arity, $kind );
+    return $plain_call if $kind->{fit} || $kind->{array} || $kind->{leading};
+    my $measured;
+    my $public = $kind->{public} // $cname;
+    my $names  = $kind->{names}  // [];
+    return sub {
+        for my $argument (@_) {
+            next if !ref $argument || @_ != $arity;
+            $measured ||= _bind_measured( $cname, $arity, $kind );
+            return Math::RiceMath::AstroObs::Measured::evaluate( $public, $names, $measured, @_ );
+        }
+        return $plain_call->(@_);
+    };
+}
+
+# Native routine for measured arguments: value, deviation, note and gradient.
+sub _bind_measured {
+    my ( $cname, $arity, $kind ) = @_;
+    my $api = instance();
+    require FFI::Platypus::Buffer;
+    my $propagate = $api->function(
+        $cname . '_propagate',
+        [ ('opaque') x 3, 'double*', 'double*', 'sint32*', 'opaque', 'detail' ], 'sint32'
+    );
+    my $run_double = sub {
+        my ( $values, $deviations ) = @_;
+        my $n  = scalar @{$values};
+        my $vb = pack "d$n", @{$values};
+        my $sb = pack "d$n", @{$deviations};
+        my $gb = "\0" x ( 8 * $n );
+        my ( $vp, $sp, $gp ) = map { ( FFI::Platypus::Buffer::scalar_to_buffer($_) )[0] } ( $vb, $sb, $gb );
+        my $detail = Math::RiceMath::AstroObs::FFI::Detail->new;
+        my ( $value, $std_dev, $note ) = ( 0, 0, 0 );
+        my $status = $propagate->call( $vp, $sp, undef, \$value, \$std_dev, \$note, $gp, $detail );
+        Math::RiceMath::AstroObs::Error->from_detail($detail)->throw if $status;
+        return { value => $value, std_dev => $std_dev, note => $note, gradient => [ unpack "d$n", $gb ] };
+    };
+    return $run_double if !$kind->{single};
+    my $single = $api->function(
+        $cname . '_f32_u',
+        [   ('record(Math::RiceMath::AstroObs::FFI::Meas32)') x $arity,
+            'record(Math::RiceMath::AstroObs::FFI::MeasOut32)*', 'detail'
+        ],
+        'sint32'
+    );
+    return sub {
+        my ( $values, $deviations ) = @_;
+        my @inputs = map {
+            Math::RiceMath::AstroObs::FFI::Meas32->new(
+                value => $values->[$_], std_dev => $deviations->[$_] )
+        } 0 .. $#{$values};
+        my $out    = Math::RiceMath::AstroObs::FFI::MeasOut32->new;
+        my $detail = Math::RiceMath::AstroObs::FFI::Detail->new;
+        my $status = $single->call( @inputs, $out, $detail );
+        Math::RiceMath::AstroObs::Error->from_detail($detail)->throw if $status;
+
+        # The gradient comes from the double routine on inputs rounded to float.
+        my @rounded = map { unpack 'f', pack 'f', $_ } @{$values};
+        my $grad = eval { $run_double->( \@rounded, $deviations )->{gradient} };
+        return { value => $out->value, std_dev => $out->std_dev, note => $out->note, gradient => $grad };
+    };
+}
+
+sub _bind_plain {
     my ( $cname, $arity, $kind ) = @_;
     my $single  = $kind->{single};
     my $fit     = $kind->{fit};
