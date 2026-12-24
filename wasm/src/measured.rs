@@ -69,7 +69,7 @@ fn prop_u<const N: usize>(
 /// `Fault::BadCall` for a wrong count, an unknown number or a function without a measured form;
 /// `Fault::Core` for a core error of the nominal point.
 #[rustfmt::skip]
-pub fn call_u(function: u32, args: &[f64], out: &mut Vec<f64>) -> Result<Option<&'static str>, Fault> {
+pub(crate) fn call_u(function: u32, args: &[f64], out: &mut Vec<f64>) -> Result<Option<&'static str>, Fault> {
     match function {
         0 => prop_u::<1>(args, out, &["zenith"], 0, airmass::airmass_plane_parallel_propagate),
         1 => prop_u::<2>(args, out, &["zenith", "radius_ratio"], 1, airmass::airmass_spherical_propagate),
