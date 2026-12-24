@@ -178,6 +178,24 @@ public final class PropagateTest {
         }
     }
 
+    private static void jump() throws Exception {
+        // A seam that C cannot treat as a corner at the opposite point of the zenith is a native error.
+        try {
+            overload("zenith_distance", new Measured(Math.PI, 1e-5), new Measured(0.3, 1e-5), new Measured(-0.3, 1e-5));
+            throw new AssertionError("accepted a jump");
+        } catch (AstroObsException e) {
+            check(e.kind() == AstroObsException.Kind.NO_VALUE && e.reason().contains("slope"), "jump error " + e);
+        }
+        MeasuredResult r = MeasuredResult.fromNote("o", 1.0, 0.1, new double[]{1.0}, 2 + 256, List.of("a"));
+        check(!r.isAvailable() && r.unavailableReason().contains("a"), "unavailable reason");
+        try {
+            r.value();
+            throw new AssertionError("read an unavailable value");
+        } catch (AstroObsException e) {
+            check(e.kind() == AstroObsException.Kind.UNAVAILABLE, "unavailable kind");
+        }
+    }
+
     private static void corner() throws Exception {
         // magnitude_sum switches at equal magnitudes with equal slopes: a corner, not a jump.
         MeasuredResult r = overload("magnitude_sum", new Measured(10.0, 0.01), new Measured(10.0, 0.01));
@@ -198,6 +216,7 @@ public final class PropagateTest {
         limitWarning();
         errors();
         corner();
+        jump();
         check(System.nanoTime() - start < 60_000_000_000L, "under one minute");
         System.out.println("PropagateTest ok: " + names.size() + " functions");
     }
