@@ -1,4 +1,5 @@
 /* Included by harness.c: the _U functions against tests/data/uncertain_reference.tsv. */
+#include <math.h>
 static const char *const u_names[] = {
 #define UDFU(fn, id, shape, help, args) #fn,
 #include "udf_u_list.h"
