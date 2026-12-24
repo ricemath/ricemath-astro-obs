@@ -6,6 +6,8 @@
 
 This library does the sums that a person who watches the night sky needs. It tells you how much light the air takes from a star. It tells you how long a camera must look at a faint object. It tells you how much sky one pixel covers. Each function takes plain numbers and gives back one number or an error.
 
+The Fortran and COBOL pages offer every function of this page. The gate builds and runs their tests against the C library (`CONFORMANCE OK 95 rows` for Fortran, `CONFORMANCE OK` and `NOTE EXAMPLE OK` for COBOL). In COBOL, `langley_fit` takes the airmass list and then the magnitude list of equal length in one table; the result is the slope (magnitude per airmass) or the intercept (magnitude).
+
 **What you can do with it:**
 - Find how far an object is from straight overhead, and when it is high enough to observe: [zenith_distance](#zenith_distance), [hour_angle_at_zenith_distance](#hour_angle_at_zenith_distance).
 - Find how much air the light of a star crosses: [airmass_plane_parallel](#airmass_plane_parallel), [airmass_spherical](#airmass_spherical), [airmass_exponential](#airmass_exponential).
