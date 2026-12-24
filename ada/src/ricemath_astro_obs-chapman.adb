@@ -134,7 +134,7 @@ is
          Previous := Sum;
          Spacing := Spacing * 0.5;
          Sum := Both_Sides (Previous * 0.5, 2, Spacing, Ry);
-         if abs (Sum - Previous) <= 4.0 * Real'Epsilon * abs Sum then
+         if abs (Sum - Previous) <= 4.0 * Real'Model_Epsilon * abs Sum then
             return Sum;
          end if;
       end loop;
