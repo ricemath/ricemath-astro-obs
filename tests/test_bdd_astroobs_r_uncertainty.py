@@ -18,11 +18,8 @@ LIBDIR = ROOT / "target" / "release"
 
 R_BIN = shutil.which("Rscript")
 R_CMD = shutil.which("R")
-if (
-    R_BIN is None
-    or R_CMD is None
-    or not (LIBDIR / "libricemath_astro_obs_capi.so").exists()
-):
+HAVE_LIB = (LIBDIR / "libricemath_astro_obs_capi.so").exists()
+if not (R_BIN and R_CMD and HAVE_LIB):
     pytest.skip("R or the built C library is missing", allow_module_level=True)
 
 DETAILS: list[str] = []
@@ -44,11 +41,9 @@ for (i in seq_len(nrow(res))) {
 @pytest.fixture(scope="module")
 def outcomes(tmp_path_factory: pytest.TempPathFactory) -> dict[str, tuple[int, bool]]:
     """Step: install the package and run the R tests once; no existing step does."""
-    assert R_CMD is not None
-    assert R_BIN is not None
     lib = tmp_path_factory.mktemp("rlib")
     install = subprocess.run(
-        [R_CMD, "CMD", "INSTALL", f"--library={lib}", str(ROOT / "r")],
+        [str(R_CMD), "CMD", "INSTALL", f"--library={lib}", str(ROOT / "r")],
         capture_output=True,
         text=True,
         check=False,
@@ -58,7 +53,7 @@ def outcomes(tmp_path_factory: pytest.TempPathFactory) -> dict[str, tuple[int, b
     started = time.monotonic()
     run = subprocess.run(
         [
-            R_BIN,
+            str(R_BIN),
             "-e",
             SCRIPT,
             str(lib),
