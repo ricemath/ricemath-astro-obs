@@ -3314,3 +3314,16 @@ ok 44 - every bound f64 fixture preserves native bits or mapped Excel errors
 
 == XLL: UDF harness under wine
 wine: created the configuration directory '/home/kevin/.cache/skybuild-keeper-runs/run-157577-82e9e7aabba1443bbdd9626d8b21a09d/demand-35c03833f42b4d67b32f62a527811068-20261224-053124/work/target/xll/wine'
+XLL replay: 2381 f64 rows, 0 unregistered, 0 differences (4753 total rows)
+airmass_spherical: 1.13926998512
+ab_magnitude: -6.56222822304e-05
+exposure_time: 1.88802071626
+airmass_plane_parallel: #NUM!
+XLL: 61 registrations, C-bit checks for every UDF, 4 invalid inputs; 0 failures
+
+== C#: tool dotnet checked at the start
+
+== C#: restore with no package source, build with warnings as errors, format check
+  Determining projects to restore...
+  Restored /home/kevin/.cache/skybuild-keeper-runs/run-157577-82e9e7aabba1443bbdd9626d8b21a09d/demand-35c03833f42b4d67b32f62a527811068-20261224-053124/work/csharp/src/RiceMath.AstroObs.csproj (in 227 ms).
+  Restored /home/kevin/.cache/skybuild-keeper-runs/run-157577-82e9e7aabba1443bbdd9626d8b21a09d/demand-35c03833f42b4d67b32f62a527811068-20261224-053124/work/csharp/tests/RiceMath.AstroObs.Tests.csproj (in 247 ms).
