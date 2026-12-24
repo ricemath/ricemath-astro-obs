@@ -55,3 +55,5 @@ The specs ([airmass](spec/airmass.yaml), [Chapman](spec/chapman.yaml), [refracti
 
 Licence of the crate: `MIT OR Apache-2.0`, as declared in [Cargo.toml](Cargo.toml).
 | https://raw.githubusercontent.com/ricemath/ricemath-roots/15fc77b485c44db343662499f8178473234f911f/docs/ci-template.md | 2026-12-22 | fd27fba2d1f377fa133f9e04ce338f3efc3375f7e29fa2ee2d6e354e838ae625 | docs/sources/ci-template/ci-template.md |
+| https://arxiv.org/pdf/astro-ph/9911459 | 2026-12-24 | 351f385a659e702a718599ab62e83d13acb7c6a36ee717b2373cdb9e56488b71 | docs/sources/arxiv-astro-ph-9911459.pdf |
+| https://arxiv.org/pdf/astro-ph/0305257 | 2026-12-24 | 14484659553caefc37c6e1b69909924ddb81e2289fcbea49bb8fbd16df256ee8 | docs/sources/arxiv-astro-ph-0305257.pdf |

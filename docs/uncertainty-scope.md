@@ -77,3 +77,9 @@ the other side) is not a seam.
 | `transmission` | `extinction` | in scope | see the doc of the function | none: one formula over the whole limit range | |
 | `zenith_distance` | `horizon` | in scope | hour_angle is finite. declination and latitude are finite and in [-pi/2, pi/2] All inputs are radians: hour_angle is finite and positive westward; | hav_z clamped to 1 (rounding guard); jump at most 2.9802322e-8 rad at 1 ulp: corner for std_dev 1e-3 | |
 | `zenith_distance_rate` | `horizon` | in scope | finite; declination and latitude must be finite in [-T::FRAC_PI_2, T::FRAC_PI_2]. | hav_z clamped to 1 (rounding guard); error at the zenith (domain edge); jump at most 2.9802322e-8 rad at 1 ulp: corner for std_dev 1e-3 | |
+| `colour_excess_from_line_ratio` | dust | not in scope | uncertain and f32 forms of the dust functions are not written yet (see docs/expansion/dust-extinction-curves-rs.md); row written by hand | | |
+| `dust_extinction_coefficient` | dust | not in scope | uncertain and f32 forms of the dust functions are not written yet (see docs/expansion/dust-extinction-curves-rs.md); row written by hand | | |
+| `dust_extinction_magnitude` | dust | not in scope | uncertain and f32 forms of the dust functions are not written yet (see docs/expansion/dust-extinction-curves-rs.md); row written by hand | | |
+| `dust_extinction_ratio` | dust | not in scope | uncertain and f32 forms of the dust functions are not written yet (see docs/expansion/dust-extinction-curves-rs.md); row written by hand | | |
+| `flux_corrected_for_extinction` | dust | not in scope | uncertain and f32 forms of the dust functions are not written yet (see docs/expansion/dust-extinction-curves-rs.md); row written by hand | | |
+| `stellar_colour_excess` | dust | not in scope | uncertain and f32 forms of the dust functions are not written yet (see docs/expansion/dust-extinction-curves-rs.md); row written by hand | | |
