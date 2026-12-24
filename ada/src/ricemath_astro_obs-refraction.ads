@@ -48,8 +48,7 @@ package Ricemath_Astro_Obs.Refraction with SPARK_Mode => Off is
    --  "b" (finite).
 
    function Refraction_Shell_From_Apparent
-     (Apparent_Zenith : Real; Index : Real; Radius_Ratio : Real)
-      return Result;
+     (Apparent_Zenith : Real; Index : Real; Radius_Ratio : Real) return Result;
    --  Refraction of a homogeneous shell; Radius_Ratio is the observer
    --  radius over the shell thickness. Units: radians. Errors: Invalid_Input
    --  "apparent_zenith", "index", "radius_ratio" (finite, above 0, at most

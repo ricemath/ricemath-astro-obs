@@ -24,8 +24,7 @@ is
      "must be finite and in [0, pi/2]";
    Half_Text     : aliased constant String :=
      "must be finite, at least 0 and less than pi/2";
-   Index_Text    : aliased constant String :=
-     "must be finite and at least 1";
+   Index_Text    : aliased constant String := "must be finite and at least 1";
    Positive_Text : aliased constant String :=
      "must be finite and greater than 0";
    Quarter_Text  : aliased constant String :=
@@ -83,9 +82,9 @@ is
    function Refraction_From_Apparent
      (Apparent_Zenith : Real; Index : Real) return Result
    is
-      Zen : constant Result :=
+      Zen     : constant Result :=
         Check_Zenith (Apparent_Name'Access, Apparent_Zenith);
-      Idx : constant Result := Check_Index (Index_Name'Access, Index);
+      Idx     : constant Result := Check_Index (Index_Name'Access, Index);
       S, C, U : Real;
    begin
       if not Zen.Ok then
@@ -105,15 +104,19 @@ is
       return
         Value_Of
           (Fns.Arcsin
-             (S * (Index - 1.0) * (Index + 1.0)
+             (S
+              * (Index - 1.0)
+              * (Index + 1.0)
               / (Index * C + Sqrt_Complement (U))));
    end Refraction_From_Apparent;
 
    function Refraction_From_True
      (True_Zenith : Real; Index : Real) return Result
    is
-      Zen : constant Result := Check_Zenith (True_Name'Access, True_Zenith);
-      Idx : constant Result := Check_Index (Index_Name'Access, Index);
+      Zen                  : constant Result :=
+        Check_Zenith (True_Name'Access, True_Zenith);
+      Idx                  : constant Result :=
+        Check_Index (Index_Name'Access, Index);
       S, C, V, Numer, Root : Real;
    begin
       if not Zen.Ok then
@@ -139,9 +142,12 @@ is
    function Differential_Refraction
      (True_Zenith : Real; Index_1 : Real; Index_2 : Real) return Result
    is
-      Zen : constant Result := Check_Zenith (True_Name'Access, True_Zenith);
-      One : constant Result := Check_Index (Index_1_Name'Access, Index_1);
-      Two : constant Result := Check_Index (Index_2_Name'Access, Index_2);
+      Zen                          : constant Result :=
+        Check_Zenith (True_Name'Access, True_Zenith);
+      One                          : constant Result :=
+        Check_Index (Index_1_Name'Access, Index_1);
+      Two                          : constant Result :=
+        Check_Index (Index_2_Name'Access, Index_2);
       S, Gap, V1, V2, Numer, Denom : Real;
    begin
       if not Zen.Ok then
@@ -182,13 +188,14 @@ is
    end Refraction_Tan_Series;
 
    function Refraction_Shell_From_Apparent
-     (Apparent_Zenith : Real; Index : Real; Radius_Ratio : Real)
-      return Result
+     (Apparent_Zenith : Real; Index : Real; Radius_Ratio : Real) return Result
    is
-      Zen : constant Result :=
+      Zen                          : constant Result :=
         Check_Zenith (Apparent_Name'Access, Apparent_Zenith);
-      Idx : constant Result := Check_Index (Index_Name'Access, Index);
-      Rat : constant Result := Check_Ratio (Radius_Ratio);
+      Idx                          : constant Result :=
+        Check_Index (Index_Name'Access, Index);
+      Rat                          : constant Result :=
+        Check_Ratio (Radius_Ratio);
       S, Ratio, V, U, Numer, Denom : Real;
    begin
       if not Zen.Ok then
