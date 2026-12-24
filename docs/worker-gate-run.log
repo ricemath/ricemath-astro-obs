@@ -2555,3 +2555,26 @@ WARNING: airmass_plane_parallel: [near_limit (zenith)]
 PropagateTest ok: 42 functions
 
 == Java: plain calls keep their signatures, result bits and errors
+plain compatibility ok: 57 methods
+
+== Java: user page example and its output
+
+== Java: jar with the library for this platform, replay from the jar, pom.xml
+coverage: 125 C functions
+fixture replay: 3763 rows
+ozone: 156 rows
+native replay: 4753 rows, equal bits
+errors: populated details survive arena closure
+threads: four concurrent callers passed
+loader: skipped, the jar replay supplies no library property
+Java binding: PASS
+
+== C library: no_std static library for thumbv7em-none-eabihf
+   Compiling libm v0.2.16
+   Compiling ricemath-astro-obs v0.1.2 (/home/kevin/.cache/skybuild-keeper-runs/run-157577-82e9e7aabba1443bbdd9626d8b21a09d/demand-35c03833f42b4d67b32f62a527811068-20261224-053124/work)
+   Compiling ricemath-astro-obs-capi v0.1.2 (/home/kevin/.cache/skybuild-keeper-runs/run-157577-82e9e7aabba1443bbdd9626d8b21a09d/demand-35c03833f42b4d67b32f62a527811068-20261224-053124/work/capi)
+    Finished `release` profile [optimized] target(s) in 11.27s
+
+== C library: example of docs/c-api.md, static and shared library, output as in the document
+
+== Go: build, vet, standard library only (go/)
