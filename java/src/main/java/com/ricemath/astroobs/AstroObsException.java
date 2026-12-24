@@ -16,7 +16,8 @@ public final class AstroObsException extends RuntimeException {
         /** Valid inputs have no finite result. */ NO_VALUE,
         /** C received a null pointer. */ NULL_POINTER,
         /** A panic was contained by C. */ PANIC,
-        /** Unrecognised C error. */ UNKNOWN_ERROR;
+        /** Unrecognised C error. */ UNKNOWN_ERROR,
+        /** A measured output is not available. */ UNAVAILABLE;
 
         static Kind fromCode(int code) {
             return switch (code & 255) {
@@ -60,6 +61,20 @@ public final class AstroObsException extends RuntimeException {
     /** C detail field.
      * @serial reason copied from the C detail. */
     private final String reason;
+
+    AstroObsException(Kind kind, String field, String reason) {
+        super(kind + ": " + field + ": " + reason);
+        this.kind = kind;
+        argument = -1;
+        set = 0;
+        expected = 0;
+        found = 0;
+        index = 0;
+        expectedValue = 0.0;
+        foundValue = 0.0;
+        this.field = field;
+        this.reason = reason;
+    }
 
     AstroObsException(MemorySegment detail) {
         super(Kind.fromCode(detail.get(ValueLayout.JAVA_INT, 0)) + ": "
