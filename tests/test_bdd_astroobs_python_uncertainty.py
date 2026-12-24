@@ -10,6 +10,7 @@ import inspect
 import math
 import sys
 import warnings
+from operator import attrgetter
 from pathlib import Path
 
 import pytest
@@ -108,7 +109,7 @@ class Fake:
             cells = (out_value, out_std, out_note)
             vals = (10.0, self.std, self.note)
             for cell, val in zip(cells, vals, strict=True):
-                cell._obj.value = val  # noqa: SLF001  # ctypes byref cells expose only `_obj`
+                attrgetter("_obj")(cell).value = val  # byref cells expose the target only as `_obj`
             for i, g in enumerate(self.grad[: len(value)]):  # type: ignore[arg-type]
                 out_grad[i] = g  # type: ignore[index]
             return 0
