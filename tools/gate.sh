@@ -633,14 +633,14 @@ if [ -n "$ada_epsilon_hits" ]; then
 fi
 
 step "Fortran: build and run every test of fortran/ against the C library (gfortran, -Wall -Wextra -Werror)"
-fortran/tools/run_tests.sh target/release tests/data
+bash fortran/tools/run_tests.sh target/release tests/data
 
 step "COBOL: build and run every test of cobol/ against the C library (cobc 3 or later)"
 cobc_major=$(cobc --version | sed -n '1s/.* \([0-9][0-9]*\)\.[0-9].*/\1/p')
 [ "${cobc_major:-0}" -ge 3 ] || fail "required cobc is GnuCOBOL 3 or later"
 python3 -I cobol/tools/gen_cobol.py --check
 python3 -I fortran/tools/gen_fortran.py --check
-cobol/tools/run_tests.sh target/release tests/data tests/fixtures
+bash cobol/tools/run_tests.sh target/release tests/data tests/fixtures
 
 step "WebAssembly: module builds; types check and fixture replay under Node, same bits as the native build"
 cargo build --offline --locked $J --release --target wasm32-unknown-unknown -p ricemath-astro-obs-wasm
