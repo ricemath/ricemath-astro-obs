@@ -15,7 +15,7 @@ fn have_cobc() -> bool {
 }
 
 /// Build the C library and one COBOL program; return the path of the program.
-fn build(program: &str, sources: &[&str]) -> std::path::PathBuf {
+fn build(program: &str, sources: &[&str]) -> Option<std::path::PathBuf> {
     let cargo = Command::new("cargo")
         .current_dir(root())
         .args([
@@ -43,12 +43,13 @@ fn build(program: &str, sources: &[&str]) -> std::path::PathBuf {
         .arg(format!("-Wl,-rpath,{}", libdir.display()))
         .output()
         .unwrap();
-    assert!(
-        compile.status.success(),
-        "{}",
-        String::from_utf8_lossy(&compile.stderr)
-    );
-    exe
+    let err = String::from_utf8_lossy(&compile.stderr);
+    if err.contains("libcob.h") || err.contains("gmp.h") {
+        eprintln!("SKIPPED: the COBOL runtime headers are not installed");
+        return None;
+    }
+    assert!(compile.status.success(), "{err}");
+    Some(exe)
 }
 
 #[test]
@@ -71,14 +72,16 @@ fn cobol_uncertain_entries_agree_with_the_reference() {
         eprintln!("SKIPPED: cobc");
         return;
     }
-    let exe = build(
+    let Some(exe) = build(
         "uncertain64",
         &[
             "cobol/tests/uncertain_conformance.cob",
             "cobol/src/RMUNC64.cob",
             "cobol/src/RMCALL64.cob",
         ],
-    );
+    ) else {
+        return;
+    };
     let run = Command::new(&exe)
         .arg(root().join("tests/data/uncertain_reference.tsv"))
         .output()
@@ -97,10 +100,12 @@ fn cobol_example_reads_the_input_warning() {
         eprintln!("SKIPPED: cobc");
         return;
     }
-    let exe = build(
+    let Some(exe) = build(
         "note_example",
         &["cobol/tests/note_example.cob", "cobol/src/RMUNC64.cob"],
-    );
+    ) else {
+        return;
+    };
     let run = Command::new(&exe).output().unwrap();
     let out = String::from_utf8_lossy(&run.stdout);
     assert!(
