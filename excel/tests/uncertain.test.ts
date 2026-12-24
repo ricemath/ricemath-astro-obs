@@ -37,7 +37,10 @@ await test("Given the reference table, when the _U functions run, then value and
     assert.equal(bits(value), bits(plainFn(...v) as number), `${name} value bits`);
     const variance = g.reduce((sum, gi, i) => sum + (gi * (sd[i] ?? 0)) ** 2, 0);
     const want = Math.sqrt(variance);
-    assert.ok(Math.abs(stdDev - want) <= 1e-8 * want + 1e-300, `${name} std_dev ${String(stdDev)} vs ${String(want)}`);
+    assert.ok(
+      Math.abs(stdDev - want) <= 1e-8 * want + 1e-300,
+      `${name} std_dev ${String(stdDev)} vs ${String(want)}`,
+    );
     const exact = uFn(...v, ...v.map(() => 0)) as [[number, number, string]];
     assert.equal(exact[0][1], 0, `${name} exact inputs`);
     assert.equal(bits(exact[0][0]), bits(value), `${name} exact value`);
@@ -47,7 +50,12 @@ await test("Given the reference table, when the _U functions run, then value and
 });
 
 await test("Given an empty std_dev cell, when the _U function runs, then it counts as 0", (): void => {
-  const empty = measured.airmass_spherical_u(0.5, 758, undefined as unknown as number, null as unknown as number);
+  const empty = measured.airmass_spherical_u(
+    0.5,
+    758,
+    undefined as unknown as number,
+    null as unknown as number,
+  );
   const zero = measured.airmass_spherical_u(0.5, 758, 0, 0);
   assert.deepEqual(empty, zero);
   const first = empty.at(0);

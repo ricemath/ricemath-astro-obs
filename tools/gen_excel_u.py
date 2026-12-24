@@ -11,6 +11,7 @@ import sys
 
 ROOT = pathlib.Path(__file__).resolve().parent.parent
 GROUP_1 = 25
+PRINT_WIDTH = 100  # the prettier line width of excel/package.json
 ROW = re.compile(r'^UDF\((\w+), (\w+), (\w+), "((?:[^"\\]|\\.)*)", "([^"]*)"\)$', re.MULTILINE)
 ONE_ROW = "one row: value, std_dev, note"
 Rows = list[tuple[str, ...]]
@@ -60,7 +61,17 @@ def typescript(rows: Rows) -> str:
         lines.append("): (number | string)[][] {")
         vals = ", ".join(names)
         sds = ", ".join(f"{n}_std_dev" for n in names)
-        lines.append(f'  return measuredRow("{camel(fn)}", [{vals}], [{sds}]);')
+        call = f'  return measuredRow("{camel(fn)}", [{vals}], [{sds}]);'
+        if len(call) <= PRINT_WIDTH:
+            lines.append(call)
+        else:
+            lines += [
+                "  return measuredRow(",
+                f'    "{camel(fn)}",',
+                f"    [{vals}],",
+                f"    [{sds}],",
+                "  );",
+            ]
         lines += ["}", ""]
     return "\n".join(lines)
 

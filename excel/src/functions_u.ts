@@ -30,7 +30,11 @@ export function airmass_spherical_u(
   zenith_std_dev: number,
   radius_ratio_std_dev: number,
 ): (number | string)[][] {
-  return measuredRow("airmassSpherical", [zenith, radius_ratio], [zenith_std_dev, radius_ratio_std_dev]);
+  return measuredRow(
+    "airmassSpherical",
+    [zenith, radius_ratio],
+    [zenith_std_dev, radius_ratio_std_dev],
+  );
 }
 
 /**
@@ -48,7 +52,11 @@ export function airmass_exponential_u(
   zenith_std_dev: number,
   radius_ratio_std_dev: number,
 ): (number | string)[][] {
-  return measuredRow("airmassExponential", [zenith, radius_ratio], [zenith_std_dev, radius_ratio_std_dev]);
+  return measuredRow(
+    "airmassExponential",
+    [zenith, radius_ratio],
+    [zenith_std_dev, radius_ratio_std_dev],
+  );
 }
 
 /**
@@ -70,7 +78,11 @@ export function observed_magnitude_u(
   coefficient_std_dev: number,
   airmass_std_dev: number,
 ): (number | string)[][] {
-  return measuredRow("observedMagnitude", [magnitude, coefficient, airmass], [magnitude_std_dev, coefficient_std_dev, airmass_std_dev]);
+  return measuredRow(
+    "observedMagnitude",
+    [magnitude, coefficient, airmass],
+    [magnitude_std_dev, coefficient_std_dev, airmass_std_dev],
+  );
 }
 
 /**
@@ -88,7 +100,11 @@ export function refraction_from_apparent_u(
   apparent_zenith_std_dev: number,
   index_std_dev: number,
 ): (number | string)[][] {
-  return measuredRow("refractionFromApparent", [apparent_zenith, index], [apparent_zenith_std_dev, index_std_dev]);
+  return measuredRow(
+    "refractionFromApparent",
+    [apparent_zenith, index],
+    [apparent_zenith_std_dev, index_std_dev],
+  );
 }
 
 /**
@@ -106,7 +122,11 @@ export function refraction_from_true_u(
   true_zenith_std_dev: number,
   index_std_dev: number,
 ): (number | string)[][] {
-  return measuredRow("refractionFromTrue", [true_zenith, index], [true_zenith_std_dev, index_std_dev]);
+  return measuredRow(
+    "refractionFromTrue",
+    [true_zenith, index],
+    [true_zenith_std_dev, index_std_dev],
+  );
 }
 
 /**
@@ -128,7 +148,11 @@ export function differential_refraction_u(
   index_1_std_dev: number,
   index_2_std_dev: number,
 ): (number | string)[][] {
-  return measuredRow("differentialRefraction", [true_zenith, index_1, index_2], [true_zenith_std_dev, index_1_std_dev, index_2_std_dev]);
+  return measuredRow(
+    "differentialRefraction",
+    [true_zenith, index_1, index_2],
+    [true_zenith_std_dev, index_1_std_dev, index_2_std_dev],
+  );
 }
 
 /**
@@ -150,7 +174,11 @@ export function refraction_tan_series_u(
   a_std_dev: number,
   b_std_dev: number,
 ): (number | string)[][] {
-  return measuredRow("refractionTanSeries", [apparent_zenith, a, b], [apparent_zenith_std_dev, a_std_dev, b_std_dev]);
+  return measuredRow(
+    "refractionTanSeries",
+    [apparent_zenith, a, b],
+    [apparent_zenith_std_dev, a_std_dev, b_std_dev],
+  );
 }
 
 /**
@@ -172,7 +200,11 @@ export function zenith_distance_u(
   declination_std_dev: number,
   latitude_std_dev: number,
 ): (number | string)[][] {
-  return measuredRow("zenithDistance", [hour_angle, declination, latitude], [hour_angle_std_dev, declination_std_dev, latitude_std_dev]);
+  return measuredRow(
+    "zenithDistance",
+    [hour_angle, declination, latitude],
+    [hour_angle_std_dev, declination_std_dev, latitude_std_dev],
+  );
 }
 
 /**
@@ -194,7 +226,11 @@ export function parallactic_angle_u(
   declination_std_dev: number,
   latitude_std_dev: number,
 ): (number | string)[][] {
-  return measuredRow("parallacticAngle", [hour_angle, declination, latitude], [hour_angle_std_dev, declination_std_dev, latitude_std_dev]);
+  return measuredRow(
+    "parallacticAngle",
+    [hour_angle, declination, latitude],
+    [hour_angle_std_dev, declination_std_dev, latitude_std_dev],
+  );
 }
 
 /**
@@ -216,7 +252,11 @@ export function hour_angle_at_zenith_distance_u(
   declination_std_dev: number,
   latitude_std_dev: number,
 ): (number | string)[][] {
-  return measuredRow("hourAngleAtZenithDistance", [zenith, declination, latitude], [zenith_std_dev, declination_std_dev, latitude_std_dev]);
+  return measuredRow(
+    "hourAngleAtZenithDistance",
+    [zenith, declination, latitude],
+    [zenith_std_dev, declination_std_dev, latitude_std_dev],
+  );
 }
 
 /**
@@ -238,7 +278,11 @@ export function extra_atmospheric_magnitude_u(
   coefficient_std_dev: number,
   airmass_std_dev: number,
 ): (number | string)[][] {
-  return measuredRow("extraAtmosphericMagnitude", [magnitude, coefficient, airmass], [magnitude_std_dev, coefficient_std_dev, airmass_std_dev]);
+  return measuredRow(
+    "extraAtmosphericMagnitude",
+    [magnitude, coefficient, airmass],
+    [magnitude_std_dev, coefficient_std_dev, airmass_std_dev],
+  );
 }
 
 /**
@@ -256,7 +300,11 @@ export function transmission_u(
   optical_depth_std_dev: number,
   airmass_std_dev: number,
 ): (number | string)[][] {
-  return measuredRow("transmission", [optical_depth, airmass], [optical_depth_std_dev, airmass_std_dev]);
+  return measuredRow(
+    "transmission",
+    [optical_depth, airmass],
+    [optical_depth_std_dev, airmass_std_dev],
+  );
 }
 
 /**
@@ -312,7 +360,11 @@ export function flux_ratio_from_magnitude_u(
   magnitude_difference: number,
   magnitude_difference_std_dev: number,
 ): (number | string)[][] {
-  return measuredRow("fluxRatioFromMagnitude", [magnitude_difference], [magnitude_difference_std_dev]);
+  return measuredRow(
+    "fluxRatioFromMagnitude",
+    [magnitude_difference],
+    [magnitude_difference_std_dev],
+  );
 }
 
 /**
@@ -330,7 +382,11 @@ export function magnitude_sum_u(
   magnitude_1_std_dev: number,
   magnitude_2_std_dev: number,
 ): (number | string)[][] {
-  return measuredRow("magnitudeSum", [magnitude_1, magnitude_2], [magnitude_1_std_dev, magnitude_2_std_dev]);
+  return measuredRow(
+    "magnitudeSum",
+    [magnitude_1, magnitude_2],
+    [magnitude_1_std_dev, magnitude_2_std_dev],
+  );
 }
 
 /**
@@ -376,7 +432,11 @@ export function absolute_magnitude_u(
   magnitude_std_dev: number,
   distance_pc_std_dev: number,
 ): (number | string)[][] {
-  return measuredRow("absoluteMagnitude", [magnitude, distance_pc], [magnitude_std_dev, distance_pc_std_dev]);
+  return measuredRow(
+    "absoluteMagnitude",
+    [magnitude, distance_pc],
+    [magnitude_std_dev, distance_pc_std_dev],
+  );
 }
 
 /**
@@ -394,7 +454,11 @@ export function magnitude_per_pixel_u(
   surface_brightness_std_dev: number,
   pixel_area_std_dev: number,
 ): (number | string)[][] {
-  return measuredRow("magnitudePerPixel", [surface_brightness, pixel_area], [surface_brightness_std_dev, pixel_area_std_dev]);
+  return measuredRow(
+    "magnitudePerPixel",
+    [surface_brightness, pixel_area],
+    [surface_brightness_std_dev, pixel_area_std_dev],
+  );
 }
 
 /**

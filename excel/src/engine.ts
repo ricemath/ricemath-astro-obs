@@ -69,10 +69,15 @@ export function measuredRow(
     }
     if (result.stdDev === null) {
       const reason = result.unavailable.stdDev ?? "unavailable";
-      return [[errorCell("#N/A", reason), errorCell("#N/A", reason), reason]] as (number | string)[][];
+      return [[errorCell("#N/A", reason), errorCell("#N/A", reason), reason]] as (
+        number | string
+      )[][];
     }
     const note = result.warnings
-      .map((w): string => `near_limit: the 2 standard deviation interval of ${w.input} leaves its range`)
+      .map(
+        (w): string =>
+          `near_limit: the 2 standard deviation interval of ${w.input} leaves its range`,
+      )
       .join("; ");
     return [[result.value, result.stdDev, note]];
   });
