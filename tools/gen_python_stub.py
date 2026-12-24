@@ -9,6 +9,7 @@ from pathlib import Path
 
 STUB = Path(__file__).resolve().parents[1] / "python" / "pyrmathastroobs" / "__init__.pyi"
 DEF = re.compile(r"^def (\w+)\((.*?)\) -> (\w+): \.\.\.$", re.DOTALL | re.MULTILINE)
+OVERLAP = "  # pyright: ignore[reportOverlappingOverload]"
 PREAMBLE = "from typing import Final\n"
 NEW_PREAMBLE = (
     "from typing import Final, Protocol, TypeVar, overload\n\n"
@@ -17,7 +18,7 @@ NEW_PREAMBLE = (
     "    def nominal(self) -> float: ...\n"
     "    @property\n"
     "    def std_dev(self) -> float: ...\n\n"
-    "M = TypeVar(\"M\", bound=_Measured)\n"
+    "_M = TypeVar(\"_M\", bound=_Measured)\n"
 )
 
 
@@ -31,12 +32,20 @@ def line(name: str, params: list[tuple[str, str]], result: str) -> str:
     return f"def {name}(\n{body}) -> {result}: ..."
 
 
+def mark(text: str) -> str:
+    """Put the overlap note on the first line of a def."""
+    first, _, rest = text.partition("\n")
+    return first + OVERLAP + ("\n" + rest if rest else "")
+
+
 def main() -> None:
     """Rewrite the stub."""
     text = STUB.read_text(encoding="utf-8")
+    text = re.sub(r"  # pyright:[^\n]*", "", text).replace("M = TypeVar(\"M\"", "_M = TypeVar(\"_M\"")
+    text = text.replace("__M", "_M")
     first = DEF.search(text)
     assert first is not None
-    head = text[: first.start()]
+    head = re.sub(r"(@overload\n)+$", "", text[: first.start()])
     if "_Measured" not in head:
         head = head.replace(PREAMBLE, NEW_PREAMBLE, 1)
         head = head.replace(
@@ -59,9 +68,9 @@ def main() -> None:
         scalar = result == "float" and all(t == "float" for _, t in params)
         if scalar and not name.endswith("_f32"):
             out.append("@overload")
-            out.append(line(name, params, "float"))
+            out.append(mark(line(name, params, "float")))
             out.append("@overload")
-            out.append(line(name, [(n, "M | float") for n, _ in params], "M"))
+            out.append(line(name, [(n, "_M | float") for n, _ in params], "_M"))
         else:
             out.append(line(name, params, result))
     STUB.write_text(head + "\n".join(out) + "\n", encoding="utf-8")

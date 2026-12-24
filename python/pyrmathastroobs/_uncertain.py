@@ -12,7 +12,8 @@ import functools
 import inspect
 import numbers
 import warnings
-from collections.abc import Callable, Sequence
+from collections.abc import Callable, Mapping, Sequence
+from typing import Any
 
 # The note of the C ABI: kind + 256 * (input position + 1); kind 1 near_limit, kind 2 unavailable.
 NOTE_NEAR_LIMIT = 1
@@ -71,7 +72,7 @@ def _correlation(measured: list[object]) -> list[float] | None:
         for j, b in enumerate(measured):
             if i == j:
                 continue
-            c = cov(b)
+            c: Any = cov(b)
             if not _is_number(c) or c == 0:
                 continue
             scale = float(a.std_dev) * float(b.std_dev)  # type: ignore[attr-defined]
@@ -132,7 +133,7 @@ def propagate(name: str, names: Sequence[str], args: Sequence[object]) -> object
     return result
 
 
-def _detail_with(detail_type: type, reason: str) -> object:
+def _detail_with(detail_type: type, reason: str) -> Any:
     detail = detail_type()
     detail.reason = reason.encode("utf-8")[:127]
     return detail
@@ -153,51 +154,74 @@ def _contains_measured(value: object) -> int | None:
     return None
 
 
+class _BindError(Exception):
+    """The arguments do not fit the signature; the original error stands."""
+
+
+def _reject_batch(name: str, items: list[tuple[str, object]]) -> None:
+    """Raise a TypeError naming the first batch argument that holds a measured element."""
+    for key, value in items:
+        index = _contains_measured(value)
+        if index is not None:
+            message = (
+                f"{name}: argument {key!r} (element {index}) has an uncertainty; "
+                "array and batch arguments accept plain numbers only"
+            )
+            raise TypeError(message) from None
+
+
+def _can_propagate(base: str, items: list[tuple[str, object]]) -> bool:
+    """True when an argument is measured, all are numbers or measured, and C has the function."""
+    if not any(is_measured(v) for _, v in items):
+        return False
+    if not all(_is_number(v) or is_measured(v) for _, v in items):
+        return False
+    return hasattr(library(), f"rm_astroobs_{base}_propagate")
+
+
+def _signature(plain: Callable[..., object]) -> inspect.Signature | None:
+    try:
+        return inspect.signature(plain)
+    except (TypeError, ValueError):
+        return None
+
+
 def wrap(plain: Callable[..., object], name: str) -> Callable[..., object]:
     """Return `plain` with the uncertain path after the plain path met a non-number."""
     base = name.removesuffix("_f32")
     batch = base in BATCH
     failures = _fail_types()
-    try:
-        signature = inspect.signature(plain)
-    except (TypeError, ValueError):
-        signature = None
+    signature = _signature(plain)
+
+    def fallback(args: tuple[object, ...], kwargs: dict[str, object]) -> object:
+        if signature is None:
+            raise
+        try:
+            bound = signature.bind(*args, **kwargs)
+        except TypeError:
+            raise _BindError from None
+        items = list(bound.arguments.items())
+        if batch:
+            _reject_batch(name, items)
+            raise
+        if name != base or not _can_propagate(base, items):
+            raise
+        return propagate(base, [k for k, _ in items], [v for _, v in items])
 
     @functools.wraps(plain)
     def call(*args: object, **kwargs: object) -> object:
         try:
             return plain(*args, **kwargs)
         except failures as error:
-            if signature is None:
-                raise
             try:
-                bound = signature.bind(*args, **kwargs)
-            except TypeError:
+                return fallback(args, kwargs)
+            except _BindError:
                 raise error from None
-            items = list(bound.arguments.items())
-            if batch:
-                for key, value in items:
-                    index = _contains_measured(value)
-                    if index is not None:
-                        message = (
-                            f"{name}: argument {key!r} (element {index}) has an uncertainty; "
-                            "array and batch arguments accept plain numbers only"
-                        )
-                        raise TypeError(message) from None
-                raise
-            if name != base or not any(is_measured(v) for _, v in items):
-                raise
-            for key, value in items:
-                if not (_is_number(value) or is_measured(value)):
-                    raise
-            if not hasattr(library(), f"rm_astroobs_{base}_propagate"):
-                raise
-            return propagate(base, [k for k, _ in items], [v for _, v in items])
 
     return call
 
 
-def wrap_all(functions: dict[str, Callable[..., object]]) -> dict[str, Callable[..., object]]:
+def wrap_all(functions: Mapping[str, Callable[..., object]]) -> dict[str, Callable[..., object]]:
     """Wrap the f64 functions and the batch functions; the f32 lane stays plain."""
     wrapped = {}
     for key, function in functions.items():
