@@ -12,7 +12,6 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
 SCOPE = ROOT / "tools" / "exact_scope.txt"
-IDENT = re.compile(r"[A-Za-z0-9_]")
 NUMBER = re.compile(
     r"(?P<int>[0-9][0-9_]*)"
     r"(?P<frac>\.(?![.A-Za-z_])(?:[0-9][0-9_]*)?)?"
@@ -51,7 +50,9 @@ def block_end(text: str, start: int) -> int:
 
 def raw_end(text: str, start: int) -> int:
     """Return the index after the raw string that starts at `start`."""
-    hashes = len(re.match(r"r(#*)", text[start:]).group(1))
+    hashes = 0
+    while text[start + 1 + hashes : start + 2 + hashes] == "#":
+        hashes += 1
     end = text.find('"' + "#" * hashes, start + 2 + hashes)
     return len(text) if end < 0 else end + 1 + hashes
 
@@ -107,6 +108,9 @@ def decimal_literals(code_line: str) -> Iterator[tuple[str, Fraction]]:
         if start is None:
             return
         m = NUMBER.match(code_line, start.start())
+        if m is None:
+            pos = start.end()
+            continue
         pos = m.end()
         if code_line[: start.start()].rstrip().endswith(".") and not code_line[
             : start.start()
