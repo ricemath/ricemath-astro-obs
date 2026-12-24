@@ -1032,6 +1032,42 @@ All numeric inputs below must be finite.
 
 **Example:** `ozoneExtinctionMagnitude(0.1, 2.0)` gives about `0.2171472409516259`.
 
+## Uncertainty of a result
+
+Each in-scope method also has a form that takes `Measured` inputs, a value with its standard
+deviation, and returns a `MeasuredResult` with the value, its standard deviation, the gradient and
+any warnings. Plain calls do not change: the `double` and `float` methods keep their signatures,
+result bits and errors, and they need no new argument and no new dependency.
+
+Save this as `Compare.java`:
+
+```java
+import com.ricemath.astroobs.AstroObs;
+import com.ricemath.astroobs.Measured;
+import com.ricemath.astroobs.MeasuredResult;
+
+public final class Compare {
+    private Compare() {}
+
+    public static void main(String[] args) {
+        double plain = AstroObs.airmassPlaneParallel(0.5);
+        MeasuredResult measured = AstroObs.airmassPlaneParallel(new Measured(0.5, 0.01));
+        System.out.println("Plain:    " + plain);
+        System.out.println("Measured: " + measured.value());
+        System.out.println("Std dev:  " + (measured.stdDev() > 0.0));
+    }
+}
+```
+
+The plain call gives a number. The measured call gives the same value and adds a standard deviation.
+Compile and run it as in the first example. The output is:
+
+```text
+Plain:    1.139493927324549
+Measured: 1.139493927324549
+Std dev:  true
+```
+
 ## Release notes
 
 The Java binding provides the C observing functions in double and single precision,
