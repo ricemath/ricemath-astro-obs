@@ -2781,3 +2781,126 @@ perl/t/03-part3.t ..... ok
 perl/t/04-ozone.t ..... ok
 perl/t/10-replay.t .... ok
 perl/t/20-docs.t ...... ok
+perl/t/21-dist.t ...... ok
+perl/t/22-pod.t ....... ok
+perl/t/30-measured.t .. ok
+All tests successful.
+Files=10, Tests=5733,  9 wallclock secs ( 0.65 usr  0.06 sys +  7.84 cusr  1.38 csys =  9.93 CPU)
+Result: PASS
+
+== R: generated files are current, package installs, testthat passes (r/)
+61 functions
+    Finished `release` profile [optimized] target(s) in 0.02s
+* installing *source* package ‘ricemathastroobs’ ...
+** this is package ‘ricemathastroobs’ version ‘0.1.0’
+** using staged installation
+** libs
+using C compiler: ‘x86_64-conda-linux-gnu-cc (conda-forge gcc 15.3.0-8) 15.3.0’
+x86_64-conda-linux-gnu-cc -I"/data/cache/home-kevin/.local/rlang/lib/R/include" -DNDEBUG -I../../capi/include  -DNDEBUG -D_FORTIFY_SOURCE=2 -O2 -isystem /data/cache/home-kevin/.local/rlang/include -I/data/cache/home-kevin/.local/rlang/include -Wl,-rpath-link,/data/cache/home-kevin/.local/rlang/lib    -fpic  -march=nocona -mtune=haswell -ftree-vectorize -fPIC -fstack-protector-strong -fno-plt -O2 -ffunction-sections -pipe -fno-merge-constants -isystem /data/cache/home-kevin/.local/rlang/include -fdebug-prefix-map=/home/conda/feedstock_root/build_artifacts/r-base-split_1796332145915/work=/usr/local/src/conda/r-base-4.6.2 -fdebug-prefix-map=/data/cache/home-kevin/.local/rlang=/usr/local/src/conda-prefix  -c wrappers.c -o wrappers.o
+x86_64-conda-linux-gnu-cc -shared -L/data/cache/home-kevin/.local/rlang/lib/R/lib -Wl,-O2 -Wl,--sort-common -Wl,--as-needed -Wl,-z,relro -Wl,-z,now -Wl,--disable-new-dtags -Wl,--gc-sections -Wl,--allow-shlib-undefined -Wl,-rpath,/data/cache/home-kevin/.local/rlang/lib -Wl,-rpath-link,/data/cache/home-kevin/.local/rlang/lib -L/data/cache/home-kevin/.local/rlang/lib -o ricemathastroobs.so wrappers.o -L/home/kevin/.cache/skybuild-keeper-runs/run-157577-82e9e7aabba1443bbdd9626d8b21a09d/demand-35c03833f42b4d67b32f62a527811068-20261224-053124/work/target/release -Wl,-rpath,/home/kevin/.cache/skybuild-keeper-runs/run-157577-82e9e7aabba1443bbdd9626d8b21a09d/demand-35c03833f42b4d67b32f62a527811068-20261224-053124/work/target/release -lricemath_astro_obs_capi -L/data/cache/home-kevin/.local/rlang/lib/R/lib -lR
+installing to /home/kevin/.cache/skybuild-keeper-runs/run-157577-82e9e7aabba1443bbdd9626d8b21a09d/demand-35c03833f42b4d67b32f62a527811068-20261224-053124/work/target/r-nInbtw/lib/00LOCK-r/00new/ricemathastroobs/libs
+** R
+** byte-compile and prepare package for lazy loading
+** help
+*** installing help indices
+** building package indices
+** testing if installed package can be loaded from temporary location
+** checking absolute paths in shared objects and dynamic libraries
+** testing if installed package can be loaded from final location
+** testing if installed package keeps a record of temporary installation path
+* DONE (ricemathastroobs)
+errors: ..............
+replay: .....
+uncertain: ................................................................
+
+══ DONE ════════════════════════════════════════════════════════════════════════
+
+== Perl: standalone CPAN tarball outside the repository
+Generating a Unix-style Makefile
+Writing Makefile for Math::RiceMath::AstroObs
+Writing MYMETA.yml and MYMETA.json
+"/usr/bin/perl" "-MExtUtils::Manifest=fullcheck" -e fullcheck
+rm -rf Math-RiceMath-AstroObs-v0.1.2
+"/usr/bin/perl" "-MExtUtils::Manifest=manicopy,maniread" \
+	-e "manicopy(maniread(),'Math-RiceMath-AstroObs-v0.1.2', 'best');"
+mkdir Math-RiceMath-AstroObs-v0.1.2
+mkdir Math-RiceMath-AstroObs-v0.1.2/t
+mkdir Math-RiceMath-AstroObs-v0.1.2/lib
+mkdir Math-RiceMath-AstroObs-v0.1.2/lib/Math
+mkdir Math-RiceMath-AstroObs-v0.1.2/lib/Math/RiceMath
+mkdir Math-RiceMath-AstroObs-v0.1.2/lib/Math/RiceMath/AstroObs
+mkdir Math-RiceMath-AstroObs-v0.1.2/examples
+mkdir Math-RiceMath-AstroObs-v0.1.2/t/lib
+Generating META.yml
+Generating META.json
+tar cvf Math-RiceMath-AstroObs-v0.1.2.tar Math-RiceMath-AstroObs-v0.1.2
+Math-RiceMath-AstroObs-v0.1.2/
+Math-RiceMath-AstroObs-v0.1.2/META.json
+Math-RiceMath-AstroObs-v0.1.2/META.yml
+Math-RiceMath-AstroObs-v0.1.2/README.md
+Math-RiceMath-AstroObs-v0.1.2/.perlcriticrc
+Math-RiceMath-AstroObs-v0.1.2/Makefile.PL
+Math-RiceMath-AstroObs-v0.1.2/Changes
+Math-RiceMath-AstroObs-v0.1.2/examples/
+Math-RiceMath-AstroObs-v0.1.2/examples/example.pl
+Math-RiceMath-AstroObs-v0.1.2/.perltidyrc
+Math-RiceMath-AstroObs-v0.1.2/MANIFEST
+Math-RiceMath-AstroObs-v0.1.2/lib/
+Math-RiceMath-AstroObs-v0.1.2/lib/Math/
+Math-RiceMath-AstroObs-v0.1.2/lib/Math/RiceMath/
+Math-RiceMath-AstroObs-v0.1.2/lib/Math/RiceMath/AstroObs/
+Math-RiceMath-AstroObs-v0.1.2/lib/Math/RiceMath/AstroObs/Error.pm
+Math-RiceMath-AstroObs-v0.1.2/lib/Math/RiceMath/AstroObs/Measured.pm
+Math-RiceMath-AstroObs-v0.1.2/lib/Math/RiceMath/AstroObs/FFI.pm
+Math-RiceMath-AstroObs-v0.1.2/lib/Math/RiceMath/AstroObs.pm
+Math-RiceMath-AstroObs-v0.1.2/LICENSE
+Math-RiceMath-AstroObs-v0.1.2/t/
+Math-RiceMath-AstroObs-v0.1.2/t/22-pod.t
+Math-RiceMath-AstroObs-v0.1.2/t/lib/
+Math-RiceMath-AstroObs-v0.1.2/t/lib/Replay.pm
+Math-RiceMath-AstroObs-v0.1.2/t/20-docs.t
+Math-RiceMath-AstroObs-v0.1.2/t/10-replay.t
+Math-RiceMath-AstroObs-v0.1.2/t/02-part2.t
+Math-RiceMath-AstroObs-v0.1.2/t/04-ozone.t
+Math-RiceMath-AstroObs-v0.1.2/t/30-measured.t
+Math-RiceMath-AstroObs-v0.1.2/t/01-smoke.t
+Math-RiceMath-AstroObs-v0.1.2/t/03-part3.t
+Math-RiceMath-AstroObs-v0.1.2/t/00-dist.t
+Math-RiceMath-AstroObs-v0.1.2/t/21-dist.t
+rm -rf Math-RiceMath-AstroObs-v0.1.2
+gzip --best Math-RiceMath-AstroObs-v0.1.2.tar
+Created Math-RiceMath-AstroObs-v0.1.2.tar.gz
+Checking if your kit is complete...
+Looks good
+Generating a Unix-style Makefile
+Writing Makefile for Math::RiceMath::AstroObs
+Writing MYMETA.yml and MYMETA.json
+cp lib/Math/RiceMath/AstroObs/Measured.pm blib/lib/Math/RiceMath/AstroObs/Measured.pm
+cp lib/Math/RiceMath/AstroObs.pm blib/lib/Math/RiceMath/AstroObs.pm
+cp lib/Math/RiceMath/AstroObs/Error.pm blib/lib/Math/RiceMath/AstroObs/Error.pm
+cp lib/Math/RiceMath/AstroObs/FFI.pm blib/lib/Math/RiceMath/AstroObs/FFI.pm
+PERL_DL_NONLAZY=1 "/usr/bin/perl" "-MExtUtils::Command::MM" "-MTest::Harness" "-e" "undef *Test::Harness::Switches; test_harness(0, 'blib/lib', 'blib/arch')" t/*.t
+t/00-dist.t ...... ok
+t/01-smoke.t ..... ok
+t/02-part2.t ..... skipped: repository checkout required
+t/03-part3.t ..... skipped: repository checkout required
+t/04-ozone.t ..... skipped: repository checkout required
+t/10-replay.t .... skipped: repository checkout required
+t/20-docs.t ...... skipped: repository checkout required
+t/21-dist.t ...... skipped: repository checkout required
+t/22-pod.t ....... ok
+t/30-measured.t .. ok
+All tests successful.
+Files=10, Tests=192,  3 wallclock secs ( 0.09 usr  0.03 sys +  2.11 cusr  0.28 csys =  2.51 CPU)
+Result: PASS
+
+== Python bindings: lint and format
+All checks passed!
+22 files already formatted
+
+== Python bindings: pytest against Rust core bits
+........................................................................ [ 22%]
+........................................................................ [ 44%]
+........................................................................ [ 67%]
+......................................................................s. [ 89%]
+.s..................
