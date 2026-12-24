@@ -183,15 +183,14 @@ fn bad_std_dev_and_correlation() {
 struct Rng(u64);
 
 impl Rng {
-    #[expect(
-        clippy::cast_precision_loss,
-        reason = "53 random bits are the f64 mantissa, so the conversion is exact"
-    )]
     fn uniform(&mut self) -> f64 {
         self.0 ^= self.0 << 13;
         self.0 ^= self.0 >> 7;
         self.0 ^= self.0 << 17;
-        ((self.0 >> 11) as f64 + 0.5) / (1u64 << 53) as f64
+        let m = self.0 >> 11;
+        let hi = f64::from(u32::try_from(m >> 32).unwrap_or(0));
+        let lo = f64::from(u32::try_from(m & 0xFFFF_FFFF).unwrap_or(0));
+        (hi * 4_294_967_296.0 + lo + 0.5) / 9_007_199_254_740_992.0
     }
     fn normal(&mut self) -> f64 {
         let (a, b) = (self.uniform(), self.uniform());
@@ -581,7 +580,7 @@ fn part3_monte_carlo_agrees() {
 
 #[expect(
     clippy::cast_possible_truncation,
-    reason = "the f32 form of a test point is the intent"
+    reason = "kept: the f32 form of a test point is the intent and no checked conversion rounds the same way"
 )]
 fn narrow(x: f64) -> f32 {
     x as f32
