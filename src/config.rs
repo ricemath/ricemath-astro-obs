@@ -241,6 +241,14 @@ struct Block {
     deeper_from: Option<(u32, (u32, u32))>,
 }
 
+/// Where a line is: its number, its indent and the byte ranges of its key and of the whole line.
+struct Where {
+    no: u32,
+    indent: usize,
+    key_range: (u32, u32),
+    line_range: (u32, u32),
+}
+
 #[derive(Clone)]
 struct YamlIter<'a> {
     text: &'a str,
@@ -294,10 +302,114 @@ impl<'a> YamlIter<'a> {
         Err(e)
     }
 
-    #[expect(
-        clippy::too_many_lines,
-        reason = "one state machine over the lines of the grammar; split would hide the order of the rules"
-    )]
+    /// A line at indent 0: the start of a section, or of a section that this library ignores.
+    fn top_line(
+        &mut self,
+        body: &str,
+        body_start: usize,
+        no: u32,
+        split: Option<usize>,
+    ) -> Result<(), ConfigError> {
+        let line_range = (u(body_start), u(body_start + body.len()));
+        if let Some(e) = self.close_block() {
+            return Err(e);
+        }
+        let Some(at) = split else {
+            return Err(err(ConfigErrorKind::BadSyntax, no, line_range));
+        };
+        let name = body.get(..at).unwrap_or("").trim_end();
+        if name != SECTION {
+            self.part = Part::Other;
+            return Ok(());
+        }
+        if self.seen_section {
+            let range = (u(body_start), u(body_start + name.len()));
+            return Err(err(ConfigErrorKind::DuplicateSection, no, range));
+        }
+        if !body.get(at + 1..).unwrap_or("").trim().is_empty() {
+            return Err(err(ConfigErrorKind::BadSyntax, no, line_range));
+        }
+        self.seen_section = true;
+        self.part = Part::Mine;
+        self.sec_indent = None;
+        Ok(())
+    }
+
+    /// The full key of a `key: value` line of the section, and whether it is a `set:` line.
+    /// `None` for the header of a block (the line `key:`).
+    fn member_target(
+        &mut self,
+        key: &str,
+        value: &str,
+        at: &Where,
+    ) -> Result<Option<(KeyBuf, bool)>, ConfigError> {
+        let (no, indent) = (at.no, at.indent);
+        let sec_indent = *self.sec_indent.get_or_insert(indent);
+        // A line after the header of a block member: the deeper level.
+        if let Some(b) = self.block.as_ref() {
+            if let Some((hl, hr)) = b.deeper_from {
+                return Err(if indent > b.indent.unwrap_or(usize::MAX) {
+                    err(ConfigErrorKind::TooDeep, no, at.key_range)
+                } else {
+                    err(ConfigErrorKind::BadSyntax, hl, hr)
+                });
+            }
+        }
+        if indent < sec_indent {
+            return Err(err(ConfigErrorKind::BadSyntax, no, at.line_range));
+        }
+        let mut full = KeyBuf::new();
+        let too_long = err(ConfigErrorKind::UnknownKey, no, at.key_range);
+        if indent == sec_indent {
+            if let Some(e) = self.close_block() {
+                return Err(e);
+            }
+            if value.is_empty() {
+                let mut name = KeyBuf::new();
+                if !name.push_str(key) {
+                    return Err(too_long);
+                }
+                self.block = Some(Block {
+                    name,
+                    header_line: no,
+                    header_range: at.key_range,
+                    indent: None,
+                    members: 0,
+                    deeper_from: None,
+                });
+                return Ok(None);
+            }
+            return if full.push_str(key) {
+                Ok(Some((full, false)))
+            } else {
+                Err(too_long)
+            };
+        }
+        let Some(b) = self.block.as_mut() else {
+            return Err(err(ConfigErrorKind::BadSyntax, no, at.line_range));
+        };
+        let b_indent = *b.indent.get_or_insert(indent);
+        if indent > b_indent {
+            return Err(err(ConfigErrorKind::TooDeep, no, at.key_range));
+        }
+        if indent < b_indent {
+            return Err(err(ConfigErrorKind::BadSyntax, no, at.line_range));
+        }
+        if value.is_empty() {
+            b.deeper_from = Some((no, at.key_range));
+            return Ok(None);
+        }
+        b.members += 1;
+        let set_line = key == "set";
+        let ok = full.push_str(b.name.as_str())
+            && (set_line || (full.push_str(".") && full.push_str(key)));
+        if ok {
+            Ok(Some((full, set_line)))
+        } else {
+            Err(too_long)
+        }
+    }
+
     fn step(&mut self) -> Option<Result<Entry<'a>, ConfigError>> {
         loop {
             let Some((raw, start, no)) = self.next_line() else {
@@ -337,29 +449,8 @@ impl<'a> YamlIter<'a> {
                 .find(": ")
                 .or_else(|| body.strip_suffix(':').map(str::len));
             if indent == 0 {
-                if let Some(e) = self.close_block() {
+                if let Err(e) = self.top_line(body, body_start, no, split) {
                     return Some(self.fail(e));
-                }
-                let Some(at) = split else {
-                    return Some(self.fail(err(ConfigErrorKind::BadSyntax, no, line_range)));
-                };
-                let name = body.get(..at).unwrap_or("").trim_end();
-                if name == SECTION {
-                    if self.seen_section {
-                        return Some(self.fail(err(
-                            ConfigErrorKind::DuplicateSection,
-                            no,
-                            (u(body_start), u(body_start + name.len())),
-                        )));
-                    }
-                    if !body.get(at + 1..).unwrap_or("").trim().is_empty() {
-                        return Some(self.fail(err(ConfigErrorKind::BadSyntax, no, line_range)));
-                    }
-                    self.seen_section = true;
-                    self.part = Part::Mine;
-                    self.sec_indent = None;
-                } else {
-                    self.part = Part::Other;
                 }
                 continue;
             }
@@ -387,71 +478,17 @@ impl<'a> YamlIter<'a> {
                 };
                 return Some(self.fail(err(kind, no, key_range)));
             }
-            let sec_indent = *self.sec_indent.get_or_insert(indent);
-            // A line deeper than the header of a block member: the deeper level.
-            if let Some(b) = self.block.as_mut() {
-                if let Some((hl, hr)) = b.deeper_from {
-                    return Some(if indent > b.indent.unwrap_or(usize::MAX) {
-                        self.fail(err(ConfigErrorKind::TooDeep, no, key_range))
-                    } else {
-                        self.fail(err(ConfigErrorKind::BadSyntax, hl, hr))
-                    });
-                }
-            }
-            if indent < sec_indent {
-                return Some(self.fail(err(ConfigErrorKind::BadSyntax, no, line_range)));
-            }
-            let mut full = KeyBuf::new();
-            let mut set_line = false;
-            if indent == sec_indent {
-                if let Some(e) = self.close_block() {
-                    return Some(self.fail(e));
-                }
-                if value.is_empty() {
-                    let mut name = KeyBuf::new();
-                    if !name.push_str(key) {
-                        return Some(self.fail(err(ConfigErrorKind::UnknownKey, no, key_range)));
-                    }
-                    self.block = Some(Block {
-                        name,
-                        header_line: no,
-                        header_range: key_range,
-                        indent: None,
-                        members: 0,
-                        deeper_from: None,
-                    });
-                    continue;
-                }
-                if !full.push_str(key) {
-                    return Some(self.fail(err(ConfigErrorKind::UnknownKey, no, key_range)));
-                }
-            } else {
-                let Some(b) = self.block.as_mut() else {
-                    return Some(self.fail(err(ConfigErrorKind::BadSyntax, no, line_range)));
-                };
-                let b_indent = *b.indent.get_or_insert(indent);
-                if indent > b_indent {
-                    return Some(self.fail(err(ConfigErrorKind::TooDeep, no, key_range)));
-                }
-                if indent < b_indent {
-                    return Some(self.fail(err(ConfigErrorKind::BadSyntax, no, line_range)));
-                }
-                if value.is_empty() {
-                    b.deeper_from = Some((no, key_range));
-                    continue;
-                }
-                b.members += 1;
-                let name = b.name;
-                let ok = if key == "set" {
-                    set_line = true;
-                    full.push_str(name.as_str())
-                } else {
-                    full.push_str(name.as_str()) && full.push_str(".") && full.push_str(key)
-                };
-                if !ok {
-                    return Some(self.fail(err(ConfigErrorKind::UnknownKey, no, key_range)));
-                }
-            }
+            let at_line = Where {
+                no,
+                indent,
+                key_range,
+                line_range,
+            };
+            let (full, set_line) = match self.member_target(key, value, &at_line) {
+                Ok(Some(t)) => t,
+                Ok(None) => continue,
+                Err(e) => return Some(self.fail(e)),
+            };
             let value_off = off(body, value);
             let value_at = body_start + value_off;
             let unquoted = match parse_value(value) {
