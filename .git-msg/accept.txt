@@ -1,0 +1,7 @@
+ASTROOBS-UNCERTAIN-04-PYTHON-AND-R-3: document same-name calls with measured values
+
+Add a later section to python/README.md, r/README.md and docs/python.md that pairs the plain
+and measured call with the same name and argument order, and states that plain calls do not
+change. Add the acceptance feature and its test module.
+
+Co-Authored-By: Claude Sonnet 5.5 <noreply@anthropic.com>
