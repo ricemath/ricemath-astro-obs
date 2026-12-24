@@ -170,6 +170,27 @@ func TestOpticsFluxConversionGradient(t *testing.T) {
 
 // Given every function and a 1 % standard deviation, when U runs, then the value has the bits of the plain call and
 // the standard deviation equals that of Propagate; the float32 form keeps the plain float32 bits.
+// checkOpticsF32 checks the float32 forms of the plate scale and the signal to noise ratio.
+func checkOpticsF32(t *testing.T) {
+	t.Helper()
+	f32, err := PlateScaleU(Measured[float32]{1000, 1})
+	pl, errPl := PlateScale(float32(1000))
+	if errPl != nil {
+		t.Fatal(errPl)
+	}
+	if err != nil || f32.Value != pl || !(f32.StdDev > 0) {
+		t.Fatal(f32, err)
+	}
+	g32, err := SignalToNoiseU(Measured[float32]{100, 1}, Measured[float32]{5, 0.1}, Measured[float32]{0.1, 0.01}, Measured[float32]{10, 1}, Measured[float32]{25, 0}, Measured[float32]{60, 0})
+	gl, errGl := SignalToNoise(float32(100), 5, 0.1, 10, 25, 60)
+	if errGl != nil {
+		t.Fatal(errGl)
+	}
+	if err != nil || g32.Value != gl || !(g32.StdDev > 0) {
+		t.Fatal(g32, err)
+	}
+}
+
 func TestOpticsUValueBitsAndStdDev(t *testing.T) {
 	if len(opticsU) != len(opticsProp) || len(opticsSpec) != len(opticsProp) {
 		t.Fatal(len(opticsU), len(opticsSpec), len(opticsProp))
@@ -197,22 +218,7 @@ func TestOpticsUValueBitsAndStdDev(t *testing.T) {
 			t.Fatal(name, u, plain, p, err, err2)
 		}
 	}
-	f32, err := PlateScaleU(Measured[float32]{1000, 1})
-	pl, errPl := PlateScale(float32(1000))
-	if errPl != nil {
-		t.Fatal(errPl)
-	}
-	if err != nil || f32.Value != pl || !(f32.StdDev > 0) {
-		t.Fatal(f32, err)
-	}
-	g32, err := SignalToNoiseU(Measured[float32]{100, 1}, Measured[float32]{5, 0.1}, Measured[float32]{0.1, 0.01}, Measured[float32]{10, 1}, Measured[float32]{25, 0}, Measured[float32]{60, 0})
-	gl, errGl := SignalToNoise(float32(100), 5, 0.1, 10, 25, 60)
-	if errGl != nil {
-		t.Fatal(errGl)
-	}
-	if err != nil || g32.Value != gl || !(g32.StdDev > 0) {
-		t.Fatal(g32, err)
-	}
+	checkOpticsF32(t)
 }
 
 // Given correlated inputs, when propagated, then the variance holds the cross terms; given exact inputs, the
