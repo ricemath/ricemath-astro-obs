@@ -16,7 +16,8 @@ public final class AstroObsException extends RuntimeException {
         /** Valid inputs have no finite result. */ NO_VALUE,
         /** C received a null pointer. */ NULL_POINTER,
         /** A panic was contained by C. */ PANIC,
-        /** Unrecognised C error. */ UNKNOWN_ERROR;
+        /** Unrecognised C error. */ UNKNOWN_ERROR,
+        /** A measured output is not available. */ UNAVAILABLE;
 
         static Kind fromCode(int code) {
             return switch (code & 255) {
