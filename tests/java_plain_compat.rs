@@ -16,7 +16,12 @@ fn read(path: &str) -> String {
 fn library() -> Option<PathBuf> {
     ["release", "debug"]
         .iter()
-        .map(|p| root().join("target").join(p).join("libricemath_astro_obs_capi.so"))
+        .map(|p| {
+            root()
+                .join("target")
+                .join(p)
+                .join("libricemath_astro_obs_capi.so")
+        })
         .find(|p| p.exists())
 }
 
@@ -44,7 +49,11 @@ fn compile(tag: &str, extra: &[PathBuf]) -> Option<PathBuf> {
         .args(&files)
         .output()
         .unwrap();
-    assert!(done.status.success(), "javac: {}", String::from_utf8_lossy(&done.stderr));
+    assert!(
+        done.status.success(),
+        "javac: {}",
+        String::from_utf8_lossy(&done.stderr)
+    );
     Some(out)
 }
 
@@ -77,13 +86,18 @@ fn compat_source() -> PathBuf {
 /// overloads resolve, the return types hold and the result bits equal the pinned bits.
 #[test]
 fn plain_double_and_float_calls_compile_and_keep_their_bits() {
-    let Some(classes) = compile("bits", &[compat_source()]) else { return };
+    let Some(classes) = compile("bits", &[compat_source()]) else {
+        return;
+    };
     let text = run(
         &classes,
         "com.ricemath.astroobs.PlainCompatTest",
         &["tests/data/plain_api.txt", "docs/uncertainty-scope.md"],
     );
-    assert!(text.contains("plain compatibility ok: 57 methods"), "{text}");
+    assert!(
+        text.contains("plain compatibility ok: 57 methods"),
+        "{text}"
+    );
 }
 
 /// Given the user page, when its examples are read, then the plain example comes first without
@@ -94,12 +108,24 @@ fn java_readme_shows_plain_first_and_measured_later() {
     let plain = page.find("## Example").unwrap();
     let later = page.find("## Uncertainty of a result").unwrap();
     assert!(plain < later);
-    let before = page[..later].to_lowercase();
-    for word in ["uncertain", "std_dev", "stddev", "measuredresult", "standard deviation"] {
+    // The opening part of the page, up to the function reference, has no uncertainty words.
+    // (The function reference has its own estimate function, magnitudeErrorFromSnr.)
+    let opening = page.find("## Airmass").unwrap();
+    assert!(opening < later);
+    let before = page[..opening].to_lowercase();
+    for word in [
+        "uncertain",
+        "std_dev",
+        "stddev",
+        "measuredresult",
+        "standard deviation",
+    ] {
         assert!(!before.contains(word), "the plain part names {word}");
     }
     assert!(page[later..].contains("Plain calls do not change"));
-    let Some(classes) = compile("readme", &[]) else { return };
+    let Some(classes) = compile("readme", &[]) else {
+        return;
+    };
     let block: Vec<&str> = page[later..]
         .lines()
         .skip_while(|l| *l != "```java")
@@ -118,7 +144,11 @@ fn java_readme_shows_plain_first_and_measured_later() {
         .arg(&source)
         .output()
         .unwrap();
-    assert!(done.status.success(), "{}", String::from_utf8_lossy(&done.stderr));
+    assert!(
+        done.status.success(),
+        "{}",
+        String::from_utf8_lossy(&done.stderr)
+    );
     let got = run(&classes, "Compare", &[]);
     let want: Vec<&str> = page[later..]
         .lines()
@@ -137,7 +167,11 @@ fn page_checker_passes() {
         .current_dir(root())
         .output()
         .unwrap();
-    assert!(done.status.success(), "{}", String::from_utf8_lossy(&done.stdout));
+    assert!(
+        done.status.success(),
+        "{}",
+        String::from_utf8_lossy(&done.stdout)
+    );
 }
 
 /// Given the gate script, when it is read, then it runs the compatibility program and ends green.
