@@ -107,7 +107,7 @@ static void *worker(void *arg)
     (void) arg;
     for (i = 0; i < 2000; ++i) {
         CHECK(rm_astroobs_airmass_spherical_u(mk(0.5, 0.01), mk(758.0, 0.5), &y, NULL) == 0);
-        if (i == 0) first = y.std_dev;
+        if (i == 0) { first = y.std_dev; }
         CHECK(y.std_dev == first);
         CHECK(rm_astroobs_airmass_spherical_f32_u(mk32(1.5707f, 0.01f), mk32(758.0f, 0.0f), &y32, NULL) == 0);
         CHECK((y32.note & 255) == 1);
@@ -124,7 +124,7 @@ int main(int argc, char **argv)
     int i;
     replay(argc > 1 ? argv[1] : "tests/data/uncertain_reference.tsv");
     semantics();
-    for (i = 0; i < 4; ++i) CHECK(pthread_create(&t[i], NULL, worker, NULL) == 0);
-    for (i = 0; i < 4; ++i) (void) pthread_join(t[i], NULL);
+    for (i = 0; i < 4; ++i) { CHECK(pthread_create(&t[i], NULL, worker, NULL) == 0); }
+    for (i = 0; i < 4; ++i) { (void) pthread_join(t[i], NULL); }
     return failed;
 }
