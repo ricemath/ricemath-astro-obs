@@ -10,7 +10,7 @@ use std::io::Write;
 
 use ricemath_astro_obs::settings::Settings;
 
-fn main() -> Result<(), Box<dyn std::error::Error>> {
+fn main() -> Result<(), Box<dyn core::error::Error>> {
     let path = std::env::args()
         .nth(1)
         .unwrap_or_else(|| "ricemath.yml".to_owned());
