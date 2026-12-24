@@ -76,7 +76,8 @@ def measured_c(f: dict) -> str:
         f'    function c_{b}_propagate(value, std_dev, corr, out_value, out_std_dev, out_note, &\n'
         f'      out_grad, detail) bind(C, name="rm_astroobs_{b}_propagate") result(r)\n'
         "      import :: c_int32_t, c_ptr\n"
-        "      type(c_ptr), value :: value, std_dev, corr, out_value, out_std_dev, out_note, out_grad, detail\n"
+        "      type(c_ptr), value :: value, std_dev, corr, out_value, out_std_dev, "
+        "out_note, out_grad, detail\n"
         "      integer(c_int32_t) :: r\n"
         f"    end function c_{b}_propagate"
     )
@@ -126,15 +127,19 @@ MEASURED_TAIL = """\
     end if
     if (present(detail)) then
       if (present(corr)) then
-        status = fn(c_loc(v), c_loc(s), c_loc(rm), c_loc(ov), c_loc(os), c_loc(note), c_loc(grad), c_loc(detail))
+        status = fn(c_loc(v), c_loc(s), c_loc(rm), \
+c_loc(ov), c_loc(os), c_loc(note), c_loc(grad), c_loc(detail))
       else
-        status = fn(c_loc(v), c_loc(s), c_null_ptr, c_loc(ov), c_loc(os), c_loc(note), c_loc(grad), c_loc(detail))
+        status = fn(c_loc(v), c_loc(s), c_null_ptr, \
+c_loc(ov), c_loc(os), c_loc(note), c_loc(grad), c_loc(detail))
       end if
     else
       if (present(corr)) then
-        status = fn(c_loc(v), c_loc(s), c_loc(rm), c_loc(ov), c_loc(os), c_loc(note), c_loc(grad), c_null_ptr)
+        status = fn(c_loc(v), c_loc(s), c_loc(rm), \
+c_loc(ov), c_loc(os), c_loc(note), c_loc(grad), c_null_ptr)
       else
-        status = fn(c_loc(v), c_loc(s), c_null_ptr, c_loc(ov), c_loc(os), c_loc(note), c_loc(grad), c_null_ptr)
+        status = fn(c_loc(v), c_loc(s), c_null_ptr, \
+c_loc(ov), c_loc(os), c_loc(note), c_loc(grad), c_null_ptr)
       end if
     end if
     if (status /= astroobs_ok) return
@@ -618,7 +623,8 @@ def dispatch_text(funcs: list[dict]) -> str:
             out.extend((
                 "      if (lane == 64) then",
                 fill(
-                    f"        call {b}(", [f"a(1:{m})", f"a({m}+1:n-{ns})", *sc, "r64", "status", "detail"],
+                    f"        call {b}(",
+                    [f"a(1:{m})", f"a({m}+1:n-{ns})", *sc, "r64", "status", "detail"],
                     ")", "          "),
             ))
             out.extend(("        res(1) = r64", "      else"))
@@ -694,8 +700,14 @@ def measured_dispatch_text(mfuncs: list[dict]) -> str:
             f"      call {f['base']}({m_args}, mo, status, corr=corr)",
             f"      call {f['base']}({p_args}, pv, pstatus)",
         ))
-    out += ["    case default", "      known = .false.", "    end select", "  end subroutine measured_by_name",
-            "end module uncertain_dispatch", ""]
+    out += [
+        "    case default",
+        "      known = .false.",
+        "    end select",
+        "  end subroutine measured_by_name",
+        "end module uncertain_dispatch",
+        "",
+    ]
     return "\n".join(out)
 
 
