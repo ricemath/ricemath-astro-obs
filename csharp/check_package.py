@@ -21,9 +21,9 @@ def _read(path: str) -> tuple[list[str], ET.Element, dict[str, str]]:
     with zipfile.ZipFile(path) as package:
         names = package.namelist()
         nuspec = next(n for n in names if n.endswith(".nuspec"))
-        parser = ET.XMLParser()
+        parser = ET.XMLPullParser(events=["end"])
         parser.feed(package.read(nuspec))
-        root = parser.close()
+        root = [element for _, element in parser.read_events()][-1]
     ns = {"n": root.tag.split("}")[0].strip("{")}
     meta = root.find("n:metadata", ns)
     assert meta is not None
