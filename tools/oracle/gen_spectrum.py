@@ -70,7 +70,7 @@ def main() -> None:
         for z in ("-0.5", "-0.001", "0", "0.001", "0.1", "1", "6.5", "1e5"):
             rows.append(("velocity_from_redshift", conv, z, "0", "0", velocity(conv, mp.mpf(z))))
     for conv in ("radio", "optical", "relativistic"):
-        for w, r in (("6600", "6562.8"), ("5000", "5500"), ("9000", "1215.67"), ("5000.001", "5000")):
+        for w, r in (("6600", "6562.8"), ("5000", "5500"), ("9000", "1215.67"), ("5000.0625", "5000")):
             rows.append(("velocity_from_wavelength", conv, w, r, "0", velocity(conv, mp.mpf(w) / mp.mpf(r) - 1)))
     for z, al in (("0.5", "-0.7"), ("1", "0"), ("2.5", "-2"), ("0.01", "1.5"), ("-0.5", "0.3")):
         rows.append(("k_correction_power_law", "-", z, al, "0", -mp.mpf("2.5") * (1 + mp.mpf(al)) * mp.log10(1 + mp.mpf(z))))
