@@ -48,6 +48,139 @@ def parse() -> list[dict]:
     return funcs
 
 
+UHEADER = ROOT / "capi/include/ricemath_astro_obs_uncertain.h"
+UPROTO = re.compile(r"^int32_t rm_astroobs_(\w+)_u\((.*)\);$")
+
+
+def parse_measured() -> list[dict]:
+    """Return the f64 functions that have a measured call and a `_propagate` export."""
+    text = UHEADER.read_text()
+    funcs = []
+    for line in text.splitlines():
+        m = UPROTO.match(line)
+        if not m or m.group(1).endswith("_f32"):
+            continue
+        base = m.group(1)
+        if f"rm_astroobs_{base}_propagate(" not in text:
+            continue
+        params = [p.strip() for p in m.group(2).split(", ")]
+        names = [p.split()[-1] for p in params if p.startswith("rm_measured ")]
+        funcs.append({"base": base, "names": names})
+    return funcs
+
+
+def measured_c(f: dict) -> str:
+    """Return the C interface of the `_propagate` export."""
+    b = f["base"]
+    return (
+        f'    function c_{b}_propagate(value, std_dev, corr, out_value, out_std_dev, out_note, &\n'
+        f'      out_grad, detail) bind(C, name="rm_astroobs_{b}_propagate") result(r)\n'
+        "      import :: c_int32_t, c_ptr\n"
+        "      type(c_ptr), value :: value, std_dev, corr, out_value, out_std_dev, out_note, out_grad, detail\n"
+        "      integer(c_int32_t) :: r\n"
+        f"    end function c_{b}_propagate"
+    )
+
+
+def measured_wrapper(f: dict) -> str:
+    """Return the measured specific of one function."""
+    b, names = f["base"], f["names"]
+    n = len(names)
+    lines = [f"  subroutine {b}_measured({', '.join(names)}, out, status, detail, corr)"]
+    lines += [f"    type(astroobs_measured), intent(in) :: {a}" for a in names]
+    lines += [
+        "    type(astroobs_propagated), intent(inout) :: out",
+        "    integer(c_int32_t), intent(out) :: status",
+        "    type(astroobs_error_detail), intent(inout), optional, target :: detail",
+        "    real(c_double), intent(in), optional :: corr(:,:)",
+        f"    character(len=32), parameter :: names({n}) = [character(len=32) :: &",
+        "      " + ", ".join(f"'{a}'" for a in names) + "]",
+        f"    call propagate_run(c_{b}_propagate, [{', '.join(a + '%value' for a in names)}], &",
+        f"      [{', '.join(a + '%std_dev' for a in names)}], names, out, status, detail, corr)",
+        f"  end subroutine {b}_measured",
+    ]
+    return "\n".join(lines)
+
+
+MEASURED_TAIL = """\
+  !> Shared body of every measured specific: calls the C propagate export.
+  subroutine propagate_run(fn, v, s, names, out, status, detail, corr)
+    procedure(c_propagate_fn) :: fn
+    real(c_double), intent(in), target :: v(:), s(:)
+    character(len=32), intent(in) :: names(:)
+    type(astroobs_propagated), intent(inout) :: out
+    integer(c_int32_t), intent(out) :: status
+    type(astroobs_error_detail), intent(inout), optional, target :: detail
+    real(c_double), intent(in), optional :: corr(:,:)
+    real(c_double), target :: rm(size(v) * size(v)), grad(8), ov, os
+    integer(c_int32_t), target :: note
+    integer :: n, i, pos
+    n = size(v)
+    grad = 0
+    if (present(corr)) then
+      if (size(corr, 1) /= n .or. size(corr, 2) /= n) then
+        status = astroobs_invalid_input
+        return
+      end if
+      rm = reshape(transpose(corr), [n * n])
+    end if
+    if (present(detail)) then
+      if (present(corr)) then
+        status = fn(c_loc(v), c_loc(s), c_loc(rm), c_loc(ov), c_loc(os), c_loc(note), c_loc(grad), c_loc(detail))
+      else
+        status = fn(c_loc(v), c_loc(s), c_null_ptr, c_loc(ov), c_loc(os), c_loc(note), c_loc(grad), c_loc(detail))
+      end if
+    else
+      if (present(corr)) then
+        status = fn(c_loc(v), c_loc(s), c_loc(rm), c_loc(ov), c_loc(os), c_loc(note), c_loc(grad), c_null_ptr)
+      else
+        status = fn(c_loc(v), c_loc(s), c_null_ptr, c_loc(ov), c_loc(os), c_loc(note), c_loc(grad), c_null_ptr)
+      end if
+    end if
+    if (status /= astroobs_ok) return
+    out%value = ov
+    out%std_dev = os
+    out%note = note
+    out%n = n
+    out%gradient = grad
+    out%input = ' '
+    pos = note / 256
+    if (pos >= 1 .and. pos <= n) out%input = names(pos)
+    i = 0
+  end subroutine propagate_run
+
+  !> An exact measured input (deviation zero).
+  function astroobs_exact(value) result(m)
+    real(c_double), intent(in) :: value
+    type(astroobs_measured) :: m
+    m%value = value
+    m%std_dev = 0
+  end function astroobs_exact
+
+  !> The static text of the kind of a note: "no report", "near_limit", "unavailable" or "unknown".
+  function astroobs_note_kind_text(note) result(s)
+    integer(c_int32_t), intent(in) :: note
+    character(len=:), allocatable :: s
+    s = from_c_string(c_note_text(iand(note, 255_c_int32_t)))
+  end function astroobs_note_kind_text
+
+  !> The text of the note of a result: the kind, then ": " and the input name when there is one.
+  function astroobs_note_text(p) result(s)
+    type(astroobs_propagated), intent(in) :: p
+    character(len=:), allocatable :: s
+    s = astroobs_note_kind_text(p%note)
+    if (len_trim(p%input) > 0) s = s // ": " // trim(p%input)
+  end function astroobs_note_text
+
+  function astroobs_measured_note_text(p) result(s)
+    type(astroobs_propagated), intent(in) :: p
+    character(len=:), allocatable :: s
+    s = astroobs_note_text(p)
+  end function astroobs_measured_note_text
+
+"""
+
+
 def fill(head: str, items: list[str], tail: str, indent: str = "      ") -> str:
     """Join items with commas and continuation lines, at most 100 columns."""
     lines, cur = [], head
@@ -74,6 +207,13 @@ module ricemath_astro_obs
   public :: astroobs_null_pointer, astroobs_panic, astroobs_unknown_error
   public :: astroobs_error_kind, astroobs_error_kind_name, astroobs_version
   public :: astroobs_detail_field, astroobs_detail_reason
+  public :: astroobs_measured, astroobs_propagated, astroobs_measured_note_text
+  public :: astroobs_note_none, astroobs_note_near_limit, astroobs_note_unavailable
+  public :: astroobs_note_kind_text, astroobs_note_text, astroobs_exact
+
+  integer(c_int32_t), parameter :: astroobs_note_none = 0_c_int32_t
+  integer(c_int32_t), parameter :: astroobs_note_near_limit = 1_c_int32_t
+  integer(c_int32_t), parameter :: astroobs_note_unavailable = 2_c_int32_t
 
   integer(c_int32_t), parameter :: astroobs_ok = 0_c_int32_t
   integer(c_int32_t), parameter :: astroobs_invalid_input = 1_c_int32_t
@@ -95,6 +235,23 @@ module ricemath_astro_obs
     character(kind=c_char) :: reason(128) = c_null_char
   end type astroobs_error_detail
 
+  !> A measured input: a value and its standard deviation (same unit as the value).
+  type :: astroobs_measured
+    real(c_double) :: value = 0
+    real(c_double) :: std_dev = 0
+  end type astroobs_measured
+
+  !> A measured result: value, deviation, the full gradient (first n entries), the note and
+  !> the name of the input that the note names (blank when there is no note).
+  type :: astroobs_propagated
+    real(c_double) :: value = 0
+    real(c_double) :: std_dev = 0
+    integer(c_int32_t) :: note = 0
+    integer :: n = 0
+    real(c_double) :: gradient(8) = 0
+    character(len=32) :: input = ' '
+  end type astroobs_propagated
+
   type, bind(C) :: line_fit_f64
     real(c_double) :: slope
     real(c_double) :: intercept
@@ -105,7 +262,21 @@ module ricemath_astro_obs
     real(c_float) :: intercept
   end type line_fit_f32
 
+  abstract interface
+    function c_propagate_fn(value, std_dev, corr, out_value, out_std_dev, out_note, out_grad, &
+      detail) result(r)
+      import :: c_int32_t, c_ptr
+      type(c_ptr), value :: value, std_dev, corr, out_value, out_std_dev, out_note, out_grad, detail
+      integer(c_int32_t) :: r
+    end function c_propagate_fn
+  end interface
+
   interface
+    function c_note_text(note) bind(C, name="rm_astro_obs_note_text") result(r)
+      import :: c_int32_t, c_ptr
+      integer(c_int32_t), value :: note
+      type(c_ptr) :: r
+    end function c_note_text
     function c_error_kind(code) bind(C, name="rm_astroobs_error_kind") result(r)
       import :: c_int32_t
       integer(c_int32_t), value :: code
@@ -313,8 +484,7 @@ TAIL = """\
       if (chars(n + 1) == c_null_char) exit
       n = n + 1
     end do
-    allocate (character(len=n) :: s)
-    s = transfer(chars(1:n), s)
+    s = transfer(chars(1:n), repeat(' ', n))
   end function from_c_string
 
   function astroobs_error_kind_name(code) result(s)
@@ -364,7 +534,10 @@ def module_text(funcs: list[dict]) -> str:
     """Return the text of the module."""
     out = [HEAD.rstrip("\n")]
     out += [c_interface(f) for f in funcs]
+    mfuncs = parse_measured()
+    out += [measured_c(f) for f in mfuncs]
     out.append("  end interface\n")
+    mbases = {f["base"] for f in mfuncs}
     bases = []
     for f in funcs:
         if f["base"] not in bases:
@@ -373,12 +546,13 @@ def module_text(funcs: list[dict]) -> str:
         out.append(f"  public :: {f['base']}_{f['lane']}")
     out.append("")
     for b in bases:
-        out.append(f"  public :: {b}")
-        out.append(f"  interface {b}")
-        out.append(f"    module procedure {b}_f64, {b}_f32")
-        out.append(f"  end interface {b}")
+        out.extend((f"  public :: {b}", f"  interface {b}"))
+        extra = f", {b}_measured" if b in mbases else ""
+        out.extend((f"    module procedure {b}_f64, {b}_f32{extra}", f"  end interface {b}"))
     out.append("\ncontains\n")
     out += [wrapper(f) + "\n" for f in funcs]
+    out += [measured_wrapper(f) + "\n" for f in mfuncs]
+    out.append(MEASURED_TAIL)
     out.append(TAIL)
     return "\n".join(out)
 
@@ -488,12 +662,50 @@ def dispatch_text(funcs: list[dict]) -> str:
     return "\n".join(out)
 
 
+def measured_dispatch_text(mfuncs: list[dict]) -> str:
+    """Return the call table of the measured conformance test."""
+    out = [
+        "! Generated by python3 -I fortran/tools/gen_fortran.py. Do not edit by hand.",
+        "module uncertain_dispatch",
+        "  use, intrinsic :: iso_c_binding",
+        "  use ricemath_astro_obs",
+        "  implicit none",
+        "  private",
+        "  public :: measured_by_name",
+        "contains",
+        "  !> Call the measured and the plain specific of one function by name.",
+        "  subroutine measured_by_name(name, v, s, corr, mo, status, pv, pstatus, known)",
+        "    character(len=*), intent(in) :: name",
+        "    real(c_double), intent(in) :: v(:), s(:)",
+        "    real(c_double), intent(in), allocatable :: corr(:,:)",
+        "    type(astroobs_propagated), intent(inout) :: mo",
+        "    integer(c_int32_t), intent(out) :: status, pstatus",
+        "    real(c_double), intent(out) :: pv",
+        "    logical, intent(out) :: known",
+        "    known = .true.",
+        "    select case (name)",
+    ]
+    for f in mfuncs:
+        n = len(f["names"])
+        m_args = ", ".join(f"astroobs_measured(v({i + 1}), s({i + 1}))" for i in range(n))
+        p_args = ", ".join(f"v({i + 1})" for i in range(n))
+        out.extend((
+            f'    case ("{f["base"]}")',
+            f"      call {f['base']}({m_args}, mo, status, corr=corr)",
+            f"      call {f['base']}({p_args}, pv, pstatus)",
+        ))
+    out += ["    case default", "      known = .false.", "    end select", "  end subroutine measured_by_name",
+            "end module uncertain_dispatch", ""]
+    return "\n".join(out)
+
+
 def main() -> int:
     """Write the generated files, or check them."""
     funcs = parse()
     files = {
         ROOT / "fortran/src/ricemath_astro_obs.f90": module_text(funcs),
         ROOT / "fortran/test/replay_dispatch.f90": dispatch_text(funcs),
+        ROOT / "fortran/test/uncertain_dispatch.f90": measured_dispatch_text(parse_measured()),
     }
     bad = 0
     for path, text in files.items():

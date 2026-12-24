@@ -3,6 +3,7 @@
 ## Unreleased
 
 - Ada: the stop rule of the chapman quadrature and the Ada tolerances use the machine epsilon (`Real'Model_Epsilon`) instead of `Real'Epsilon`, as Rust does. For `Float` the old value was 8 times too large and for `Long_Float` 4 times too large, so the chapman quadrature may stop one level later and a result may change in the last bits; the functions otherwise keep their values.
+- Perl: every scalar function (and its `_f32` twin) accepts `{ value => ..., std_dev => ... }` hash references mixed with plain numbers and then returns a hash reference with `value`, `std_dev`, `gradient`, `warnings` and `unavailable`. Plain calls do not change. See `docs/perl.md`.
 
 - C: optional `_propagate` exports of the uncertainty header (`ricemath_astro_obs_uncertain.h`): arrays of value and std_dev in plain input order, an optional row-major correlation matrix (NULL means independent), `out_value`, `out_std_dev`, `out_note` and an optional row-major `out_grad` with every partial derivative, also of exact inputs. Nothing is written when the call fails. A near-limit input or seam gives the `near_limit` note; the status stays 0. No change to the plain functions or their results.
 - C#: NuGet package `RiceMath.AstroObs` with the C library for linux-x64, linux-arm64, osx-x64, osx-arm64 and win-x64 (none for win-arm64), and the workflow `.github/workflows/nuget.yml`. No change to the functions or their results.

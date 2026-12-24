@@ -9,6 +9,13 @@ module ricemath_astro_obs
   public :: astroobs_null_pointer, astroobs_panic, astroobs_unknown_error
   public :: astroobs_error_kind, astroobs_error_kind_name, astroobs_version
   public :: astroobs_detail_field, astroobs_detail_reason
+  public :: astroobs_measured, astroobs_propagated, astroobs_measured_note_text
+  public :: astroobs_note_none, astroobs_note_near_limit, astroobs_note_unavailable
+  public :: astroobs_note_kind_text, astroobs_note_text, astroobs_exact
+
+  integer(c_int32_t), parameter :: astroobs_note_none = 0_c_int32_t
+  integer(c_int32_t), parameter :: astroobs_note_near_limit = 1_c_int32_t
+  integer(c_int32_t), parameter :: astroobs_note_unavailable = 2_c_int32_t
 
   integer(c_int32_t), parameter :: astroobs_ok = 0_c_int32_t
   integer(c_int32_t), parameter :: astroobs_invalid_input = 1_c_int32_t
@@ -30,6 +37,23 @@ module ricemath_astro_obs
     character(kind=c_char) :: reason(128) = c_null_char
   end type astroobs_error_detail
 
+  !> A measured input: a value and its standard deviation (same unit as the value).
+  type :: astroobs_measured
+    real(c_double) :: value = 0
+    real(c_double) :: std_dev = 0
+  end type astroobs_measured
+
+  !> A measured result: value, deviation, the full gradient (first n entries), the note and
+  !> the name of the input that the note names (blank when there is no note).
+  type :: astroobs_propagated
+    real(c_double) :: value = 0
+    real(c_double) :: std_dev = 0
+    integer(c_int32_t) :: note = 0
+    integer :: n = 0
+    real(c_double) :: gradient(8) = 0
+    character(len=32) :: input = ' '
+  end type astroobs_propagated
+
   type, bind(C) :: line_fit_f64
     real(c_double) :: slope
     real(c_double) :: intercept
@@ -40,7 +64,21 @@ module ricemath_astro_obs
     real(c_float) :: intercept
   end type line_fit_f32
 
+  abstract interface
+    function c_propagate_fn(value, std_dev, corr, out_value, out_std_dev, out_note, out_grad, &
+      detail) result(r)
+      import :: c_int32_t, c_ptr
+      type(c_ptr), value :: value, std_dev, corr, out_value, out_std_dev, out_note, out_grad, detail
+      integer(c_int32_t) :: r
+    end function c_propagate_fn
+  end interface
+
   interface
+    function c_note_text(note) bind(C, name="rm_astro_obs_note_text") result(r)
+      import :: c_int32_t, c_ptr
+      integer(c_int32_t), value :: note
+      type(c_ptr) :: r
+    end function c_note_text
     function c_error_kind(code) bind(C, name="rm_astroobs_error_kind") result(r)
       import :: c_int32_t
       integer(c_int32_t), value :: code
@@ -1249,6 +1287,348 @@ module ricemath_astro_obs
       type(c_ptr), value :: detail
       integer(c_int32_t) :: r
     end function c_magnitude_total_f32
+    function c_airmass_plane_parallel_propagate(value, std_dev, corr, out_value, out_std_dev, out_note, &
+      out_grad, detail) bind(C, name="rm_astroobs_airmass_plane_parallel_propagate") result(r)
+      import :: c_int32_t, c_ptr
+      type(c_ptr), value :: value, std_dev, corr, out_value, out_std_dev, out_note, out_grad, detail
+      integer(c_int32_t) :: r
+    end function c_airmass_plane_parallel_propagate
+    function c_airmass_spherical_propagate(value, std_dev, corr, out_value, out_std_dev, out_note, &
+      out_grad, detail) bind(C, name="rm_astroobs_airmass_spherical_propagate") result(r)
+      import :: c_int32_t, c_ptr
+      type(c_ptr), value :: value, std_dev, corr, out_value, out_std_dev, out_note, out_grad, detail
+      integer(c_int32_t) :: r
+    end function c_airmass_spherical_propagate
+    function c_airmass_exponential_propagate(value, std_dev, corr, out_value, out_std_dev, out_note, &
+      out_grad, detail) bind(C, name="rm_astroobs_airmass_exponential_propagate") result(r)
+      import :: c_int32_t, c_ptr
+      type(c_ptr), value :: value, std_dev, corr, out_value, out_std_dev, out_note, out_grad, detail
+      integer(c_int32_t) :: r
+    end function c_airmass_exponential_propagate
+    function c_observed_magnitude_propagate(value, std_dev, corr, out_value, out_std_dev, out_note, &
+      out_grad, detail) bind(C, name="rm_astroobs_observed_magnitude_propagate") result(r)
+      import :: c_int32_t, c_ptr
+      type(c_ptr), value :: value, std_dev, corr, out_value, out_std_dev, out_note, out_grad, detail
+      integer(c_int32_t) :: r
+    end function c_observed_magnitude_propagate
+    function c_extra_atmospheric_magnitude_propagate(value, std_dev, corr, out_value, out_std_dev, out_note, &
+      out_grad, detail) bind(C, name="rm_astroobs_extra_atmospheric_magnitude_propagate") result(r)
+      import :: c_int32_t, c_ptr
+      type(c_ptr), value :: value, std_dev, corr, out_value, out_std_dev, out_note, out_grad, detail
+      integer(c_int32_t) :: r
+    end function c_extra_atmospheric_magnitude_propagate
+    function c_transmission_propagate(value, std_dev, corr, out_value, out_std_dev, out_note, &
+      out_grad, detail) bind(C, name="rm_astroobs_transmission_propagate") result(r)
+      import :: c_int32_t, c_ptr
+      type(c_ptr), value :: value, std_dev, corr, out_value, out_std_dev, out_note, out_grad, detail
+      integer(c_int32_t) :: r
+    end function c_transmission_propagate
+    function c_extinction_from_optical_depth_propagate(value, std_dev, corr, out_value, out_std_dev, out_note, &
+      out_grad, detail) bind(C, name="rm_astroobs_extinction_from_optical_depth_propagate") result(r)
+      import :: c_int32_t, c_ptr
+      type(c_ptr), value :: value, std_dev, corr, out_value, out_std_dev, out_note, out_grad, detail
+      integer(c_int32_t) :: r
+    end function c_extinction_from_optical_depth_propagate
+    function c_optical_depth_from_extinction_propagate(value, std_dev, corr, out_value, out_std_dev, out_note, &
+      out_grad, detail) bind(C, name="rm_astroobs_optical_depth_from_extinction_propagate") result(r)
+      import :: c_int32_t, c_ptr
+      type(c_ptr), value :: value, std_dev, corr, out_value, out_std_dev, out_note, out_grad, detail
+      integer(c_int32_t) :: r
+    end function c_optical_depth_from_extinction_propagate
+    function c_optical_depth_power_law_propagate(value, std_dev, corr, out_value, out_std_dev, out_note, &
+      out_grad, detail) bind(C, name="rm_astroobs_optical_depth_power_law_propagate") result(r)
+      import :: c_int32_t, c_ptr
+      type(c_ptr), value :: value, std_dev, corr, out_value, out_std_dev, out_note, out_grad, detail
+      integer(c_int32_t) :: r
+    end function c_optical_depth_power_law_propagate
+    function c_angstrom_exponent_propagate(value, std_dev, corr, out_value, out_std_dev, out_note, &
+      out_grad, detail) bind(C, name="rm_astroobs_angstrom_exponent_propagate") result(r)
+      import :: c_int32_t, c_ptr
+      type(c_ptr), value :: value, std_dev, corr, out_value, out_std_dev, out_note, out_grad, detail
+      integer(c_int32_t) :: r
+    end function c_angstrom_exponent_propagate
+    function c_rayleigh_optical_depth_propagate(value, std_dev, corr, out_value, out_std_dev, out_note, &
+      out_grad, detail) bind(C, name="rm_astroobs_rayleigh_optical_depth_propagate") result(r)
+      import :: c_int32_t, c_ptr
+      type(c_ptr), value :: value, std_dev, corr, out_value, out_std_dev, out_note, out_grad, detail
+      integer(c_int32_t) :: r
+    end function c_rayleigh_optical_depth_propagate
+    function c_ab_magnitude_propagate(value, std_dev, corr, out_value, out_std_dev, out_note, &
+      out_grad, detail) bind(C, name="rm_astroobs_ab_magnitude_propagate") result(r)
+      import :: c_int32_t, c_ptr
+      type(c_ptr), value :: value, std_dev, corr, out_value, out_std_dev, out_note, out_grad, detail
+      integer(c_int32_t) :: r
+    end function c_ab_magnitude_propagate
+    function c_flux_density_from_ab_propagate(value, std_dev, corr, out_value, out_std_dev, out_note, &
+      out_grad, detail) bind(C, name="rm_astroobs_flux_density_from_ab_propagate") result(r)
+      import :: c_int32_t, c_ptr
+      type(c_ptr), value :: value, std_dev, corr, out_value, out_std_dev, out_note, out_grad, detail
+      integer(c_int32_t) :: r
+    end function c_flux_density_from_ab_propagate
+    function c_st_magnitude_propagate(value, std_dev, corr, out_value, out_std_dev, out_note, &
+      out_grad, detail) bind(C, name="rm_astroobs_st_magnitude_propagate") result(r)
+      import :: c_int32_t, c_ptr
+      type(c_ptr), value :: value, std_dev, corr, out_value, out_std_dev, out_note, out_grad, detail
+      integer(c_int32_t) :: r
+    end function c_st_magnitude_propagate
+    function c_flux_density_from_st_propagate(value, std_dev, corr, out_value, out_std_dev, out_note, &
+      out_grad, detail) bind(C, name="rm_astroobs_flux_density_from_st_propagate") result(r)
+      import :: c_int32_t, c_ptr
+      type(c_ptr), value :: value, std_dev, corr, out_value, out_std_dev, out_note, out_grad, detail
+      integer(c_int32_t) :: r
+    end function c_flux_density_from_st_propagate
+    function c_flux_nu_from_lambda_propagate(value, std_dev, corr, out_value, out_std_dev, out_note, &
+      out_grad, detail) bind(C, name="rm_astroobs_flux_nu_from_lambda_propagate") result(r)
+      import :: c_int32_t, c_ptr
+      type(c_ptr), value :: value, std_dev, corr, out_value, out_std_dev, out_note, out_grad, detail
+      integer(c_int32_t) :: r
+    end function c_flux_nu_from_lambda_propagate
+    function c_flux_lambda_from_nu_propagate(value, std_dev, corr, out_value, out_std_dev, out_note, &
+      out_grad, detail) bind(C, name="rm_astroobs_flux_lambda_from_nu_propagate") result(r)
+      import :: c_int32_t, c_ptr
+      type(c_ptr), value :: value, std_dev, corr, out_value, out_std_dev, out_note, out_grad, detail
+      integer(c_int32_t) :: r
+    end function c_flux_lambda_from_nu_propagate
+    function c_zenith_distance_propagate(value, std_dev, corr, out_value, out_std_dev, out_note, &
+      out_grad, detail) bind(C, name="rm_astroobs_zenith_distance_propagate") result(r)
+      import :: c_int32_t, c_ptr
+      type(c_ptr), value :: value, std_dev, corr, out_value, out_std_dev, out_note, out_grad, detail
+      integer(c_int32_t) :: r
+    end function c_zenith_distance_propagate
+    function c_parallactic_angle_propagate(value, std_dev, corr, out_value, out_std_dev, out_note, &
+      out_grad, detail) bind(C, name="rm_astroobs_parallactic_angle_propagate") result(r)
+      import :: c_int32_t, c_ptr
+      type(c_ptr), value :: value, std_dev, corr, out_value, out_std_dev, out_note, out_grad, detail
+      integer(c_int32_t) :: r
+    end function c_parallactic_angle_propagate
+    function c_hour_angle_at_zenith_distance_propagate(value, std_dev, corr, out_value, out_std_dev, out_note, &
+      out_grad, detail) bind(C, name="rm_astroobs_hour_angle_at_zenith_distance_propagate") result(r)
+      import :: c_int32_t, c_ptr
+      type(c_ptr), value :: value, std_dev, corr, out_value, out_std_dev, out_note, out_grad, detail
+      integer(c_int32_t) :: r
+    end function c_hour_angle_at_zenith_distance_propagate
+    function c_zenith_distance_rate_propagate(value, std_dev, corr, out_value, out_std_dev, out_note, &
+      out_grad, detail) bind(C, name="rm_astroobs_zenith_distance_rate_propagate") result(r)
+      import :: c_int32_t, c_ptr
+      type(c_ptr), value :: value, std_dev, corr, out_value, out_std_dev, out_note, out_grad, detail
+      integer(c_int32_t) :: r
+    end function c_zenith_distance_rate_propagate
+    function c_parallactic_angle_rate_propagate(value, std_dev, corr, out_value, out_std_dev, out_note, &
+      out_grad, detail) bind(C, name="rm_astroobs_parallactic_angle_rate_propagate") result(r)
+      import :: c_int32_t, c_ptr
+      type(c_ptr), value :: value, std_dev, corr, out_value, out_std_dev, out_note, out_grad, detail
+      integer(c_int32_t) :: r
+    end function c_parallactic_angle_rate_propagate
+    function c_magnitude_from_flux_ratio_propagate(value, std_dev, corr, out_value, out_std_dev, out_note, &
+      out_grad, detail) bind(C, name="rm_astroobs_magnitude_from_flux_ratio_propagate") result(r)
+      import :: c_int32_t, c_ptr
+      type(c_ptr), value :: value, std_dev, corr, out_value, out_std_dev, out_note, out_grad, detail
+      integer(c_int32_t) :: r
+    end function c_magnitude_from_flux_ratio_propagate
+    function c_flux_ratio_from_magnitude_propagate(value, std_dev, corr, out_value, out_std_dev, out_note, &
+      out_grad, detail) bind(C, name="rm_astroobs_flux_ratio_from_magnitude_propagate") result(r)
+      import :: c_int32_t, c_ptr
+      type(c_ptr), value :: value, std_dev, corr, out_value, out_std_dev, out_note, out_grad, detail
+      integer(c_int32_t) :: r
+    end function c_flux_ratio_from_magnitude_propagate
+    function c_magnitude_sum_propagate(value, std_dev, corr, out_value, out_std_dev, out_note, &
+      out_grad, detail) bind(C, name="rm_astroobs_magnitude_sum_propagate") result(r)
+      import :: c_int32_t, c_ptr
+      type(c_ptr), value :: value, std_dev, corr, out_value, out_std_dev, out_note, out_grad, detail
+      integer(c_int32_t) :: r
+    end function c_magnitude_sum_propagate
+    function c_distance_modulus_propagate(value, std_dev, corr, out_value, out_std_dev, out_note, &
+      out_grad, detail) bind(C, name="rm_astroobs_distance_modulus_propagate") result(r)
+      import :: c_int32_t, c_ptr
+      type(c_ptr), value :: value, std_dev, corr, out_value, out_std_dev, out_note, out_grad, detail
+      integer(c_int32_t) :: r
+    end function c_distance_modulus_propagate
+    function c_distance_from_modulus_propagate(value, std_dev, corr, out_value, out_std_dev, out_note, &
+      out_grad, detail) bind(C, name="rm_astroobs_distance_from_modulus_propagate") result(r)
+      import :: c_int32_t, c_ptr
+      type(c_ptr), value :: value, std_dev, corr, out_value, out_std_dev, out_note, out_grad, detail
+      integer(c_int32_t) :: r
+    end function c_distance_from_modulus_propagate
+    function c_absolute_magnitude_propagate(value, std_dev, corr, out_value, out_std_dev, out_note, &
+      out_grad, detail) bind(C, name="rm_astroobs_absolute_magnitude_propagate") result(r)
+      import :: c_int32_t, c_ptr
+      type(c_ptr), value :: value, std_dev, corr, out_value, out_std_dev, out_note, out_grad, detail
+      integer(c_int32_t) :: r
+    end function c_absolute_magnitude_propagate
+    function c_magnitude_per_pixel_propagate(value, std_dev, corr, out_value, out_std_dev, out_note, &
+      out_grad, detail) bind(C, name="rm_astroobs_magnitude_per_pixel_propagate") result(r)
+      import :: c_int32_t, c_ptr
+      type(c_ptr), value :: value, std_dev, corr, out_value, out_std_dev, out_note, out_grad, detail
+      integer(c_int32_t) :: r
+    end function c_magnitude_per_pixel_propagate
+    function c_count_rate_propagate(value, std_dev, corr, out_value, out_std_dev, out_note, &
+      out_grad, detail) bind(C, name="rm_astroobs_count_rate_propagate") result(r)
+      import :: c_int32_t, c_ptr
+      type(c_ptr), value :: value, std_dev, corr, out_value, out_std_dev, out_note, out_grad, detail
+      integer(c_int32_t) :: r
+    end function c_count_rate_propagate
+    function c_surface_brightness_propagate(value, std_dev, corr, out_value, out_std_dev, out_note, &
+      out_grad, detail) bind(C, name="rm_astroobs_surface_brightness_propagate") result(r)
+      import :: c_int32_t, c_ptr
+      type(c_ptr), value :: value, std_dev, corr, out_value, out_std_dev, out_note, out_grad, detail
+      integer(c_int32_t) :: r
+    end function c_surface_brightness_propagate
+    function c_apparent_magnitude_propagate(value, std_dev, corr, out_value, out_std_dev, out_note, &
+      out_grad, detail) bind(C, name="rm_astroobs_apparent_magnitude_propagate") result(r)
+      import :: c_int32_t, c_ptr
+      type(c_ptr), value :: value, std_dev, corr, out_value, out_std_dev, out_note, out_grad, detail
+      integer(c_int32_t) :: r
+    end function c_apparent_magnitude_propagate
+    function c_magnitude_error_from_snr_propagate(value, std_dev, corr, out_value, out_std_dev, out_note, &
+      out_grad, detail) bind(C, name="rm_astroobs_magnitude_error_from_snr_propagate") result(r)
+      import :: c_int32_t, c_ptr
+      type(c_ptr), value :: value, std_dev, corr, out_value, out_std_dev, out_note, out_grad, detail
+      integer(c_int32_t) :: r
+    end function c_magnitude_error_from_snr_propagate
+    function c_ozone_column_from_dobson_propagate(value, std_dev, corr, out_value, out_std_dev, out_note, &
+      out_grad, detail) bind(C, name="rm_astroobs_ozone_column_from_dobson_propagate") result(r)
+      import :: c_int32_t, c_ptr
+      type(c_ptr), value :: value, std_dev, corr, out_value, out_std_dev, out_note, out_grad, detail
+      integer(c_int32_t) :: r
+    end function c_ozone_column_from_dobson_propagate
+    function c_ozone_optical_depth_propagate(value, std_dev, corr, out_value, out_std_dev, out_note, &
+      out_grad, detail) bind(C, name="rm_astroobs_ozone_optical_depth_propagate") result(r)
+      import :: c_int32_t, c_ptr
+      type(c_ptr), value :: value, std_dev, corr, out_value, out_std_dev, out_note, out_grad, detail
+      integer(c_int32_t) :: r
+    end function c_ozone_optical_depth_propagate
+    function c_ozone_extinction_magnitude_propagate(value, std_dev, corr, out_value, out_std_dev, out_note, &
+      out_grad, detail) bind(C, name="rm_astroobs_ozone_extinction_magnitude_propagate") result(r)
+      import :: c_int32_t, c_ptr
+      type(c_ptr), value :: value, std_dev, corr, out_value, out_std_dev, out_note, out_grad, detail
+      integer(c_int32_t) :: r
+    end function c_ozone_extinction_magnitude_propagate
+    function c_plate_scale_propagate(value, std_dev, corr, out_value, out_std_dev, out_note, &
+      out_grad, detail) bind(C, name="rm_astroobs_plate_scale_propagate") result(r)
+      import :: c_int32_t, c_ptr
+      type(c_ptr), value :: value, std_dev, corr, out_value, out_std_dev, out_note, out_grad, detail
+      integer(c_int32_t) :: r
+    end function c_plate_scale_propagate
+    function c_angular_size_propagate(value, std_dev, corr, out_value, out_std_dev, out_note, &
+      out_grad, detail) bind(C, name="rm_astroobs_angular_size_propagate") result(r)
+      import :: c_int32_t, c_ptr
+      type(c_ptr), value :: value, std_dev, corr, out_value, out_std_dev, out_note, out_grad, detail
+      integer(c_int32_t) :: r
+    end function c_angular_size_propagate
+    function c_size_from_angle_propagate(value, std_dev, corr, out_value, out_std_dev, out_note, &
+      out_grad, detail) bind(C, name="rm_astroobs_size_from_angle_propagate") result(r)
+      import :: c_int32_t, c_ptr
+      type(c_ptr), value :: value, std_dev, corr, out_value, out_std_dev, out_note, out_grad, detail
+      integer(c_int32_t) :: r
+    end function c_size_from_angle_propagate
+    function c_focal_plane_angle_propagate(value, std_dev, corr, out_value, out_std_dev, out_note, &
+      out_grad, detail) bind(C, name="rm_astroobs_focal_plane_angle_propagate") result(r)
+      import :: c_int32_t, c_ptr
+      type(c_ptr), value :: value, std_dev, corr, out_value, out_std_dev, out_note, out_grad, detail
+      integer(c_int32_t) :: r
+    end function c_focal_plane_angle_propagate
+    function c_focal_plane_offset_propagate(value, std_dev, corr, out_value, out_std_dev, out_note, &
+      out_grad, detail) bind(C, name="rm_astroobs_focal_plane_offset_propagate") result(r)
+      import :: c_int32_t, c_ptr
+      type(c_ptr), value :: value, std_dev, corr, out_value, out_std_dev, out_note, out_grad, detail
+      integer(c_int32_t) :: r
+    end function c_focal_plane_offset_propagate
+    function c_diffraction_limit_propagate(value, std_dev, corr, out_value, out_std_dev, out_note, &
+      out_grad, detail) bind(C, name="rm_astroobs_diffraction_limit_propagate") result(r)
+      import :: c_int32_t, c_ptr
+      type(c_ptr), value :: value, std_dev, corr, out_value, out_std_dev, out_note, out_grad, detail
+      integer(c_int32_t) :: r
+    end function c_diffraction_limit_propagate
+    function c_refraction_from_apparent_propagate(value, std_dev, corr, out_value, out_std_dev, out_note, &
+      out_grad, detail) bind(C, name="rm_astroobs_refraction_from_apparent_propagate") result(r)
+      import :: c_int32_t, c_ptr
+      type(c_ptr), value :: value, std_dev, corr, out_value, out_std_dev, out_note, out_grad, detail
+      integer(c_int32_t) :: r
+    end function c_refraction_from_apparent_propagate
+    function c_refraction_from_true_propagate(value, std_dev, corr, out_value, out_std_dev, out_note, &
+      out_grad, detail) bind(C, name="rm_astroobs_refraction_from_true_propagate") result(r)
+      import :: c_int32_t, c_ptr
+      type(c_ptr), value :: value, std_dev, corr, out_value, out_std_dev, out_note, out_grad, detail
+      integer(c_int32_t) :: r
+    end function c_refraction_from_true_propagate
+    function c_differential_refraction_propagate(value, std_dev, corr, out_value, out_std_dev, out_note, &
+      out_grad, detail) bind(C, name="rm_astroobs_differential_refraction_propagate") result(r)
+      import :: c_int32_t, c_ptr
+      type(c_ptr), value :: value, std_dev, corr, out_value, out_std_dev, out_note, out_grad, detail
+      integer(c_int32_t) :: r
+    end function c_differential_refraction_propagate
+    function c_refraction_tan_series_propagate(value, std_dev, corr, out_value, out_std_dev, out_note, &
+      out_grad, detail) bind(C, name="rm_astroobs_refraction_tan_series_propagate") result(r)
+      import :: c_int32_t, c_ptr
+      type(c_ptr), value :: value, std_dev, corr, out_value, out_std_dev, out_note, out_grad, detail
+      integer(c_int32_t) :: r
+    end function c_refraction_tan_series_propagate
+    function c_refraction_shell_from_apparent_propagate(value, std_dev, corr, out_value, out_std_dev, out_note, &
+      out_grad, detail) bind(C, name="rm_astroobs_refraction_shell_from_apparent_propagate") result(r)
+      import :: c_int32_t, c_ptr
+      type(c_ptr), value :: value, std_dev, corr, out_value, out_std_dev, out_note, out_grad, detail
+      integer(c_int32_t) :: r
+    end function c_refraction_shell_from_apparent_propagate
+    function c_refraction_shell_from_true_propagate(value, std_dev, corr, out_value, out_std_dev, out_note, &
+      out_grad, detail) bind(C, name="rm_astroobs_refraction_shell_from_true_propagate") result(r)
+      import :: c_int32_t, c_ptr
+      type(c_ptr), value :: value, std_dev, corr, out_value, out_std_dev, out_note, out_grad, detail
+      integer(c_int32_t) :: r
+    end function c_refraction_shell_from_true_propagate
+    function c_dawes_limit_propagate(value, std_dev, corr, out_value, out_std_dev, out_note, &
+      out_grad, detail) bind(C, name="rm_astroobs_dawes_limit_propagate") result(r)
+      import :: c_int32_t, c_ptr
+      type(c_ptr), value :: value, std_dev, corr, out_value, out_std_dev, out_note, out_grad, detail
+      integer(c_int32_t) :: r
+    end function c_dawes_limit_propagate
+    function c_seeing_fwhm_fried_propagate(value, std_dev, corr, out_value, out_std_dev, out_note, &
+      out_grad, detail) bind(C, name="rm_astroobs_seeing_fwhm_fried_propagate") result(r)
+      import :: c_int32_t, c_ptr
+      type(c_ptr), value :: value, std_dev, corr, out_value, out_std_dev, out_note, out_grad, detail
+      integer(c_int32_t) :: r
+    end function c_seeing_fwhm_fried_propagate
+    function c_seeing_fwhm_power_propagate(value, std_dev, corr, out_value, out_std_dev, out_note, &
+      out_grad, detail) bind(C, name="rm_astroobs_seeing_fwhm_power_propagate") result(r)
+      import :: c_int32_t, c_ptr
+      type(c_ptr), value :: value, std_dev, corr, out_value, out_std_dev, out_note, out_grad, detail
+      integer(c_int32_t) :: r
+    end function c_seeing_fwhm_power_propagate
+    function c_signal_to_noise_propagate(value, std_dev, corr, out_value, out_std_dev, out_note, &
+      out_grad, detail) bind(C, name="rm_astroobs_signal_to_noise_propagate") result(r)
+      import :: c_int32_t, c_ptr
+      type(c_ptr), value :: value, std_dev, corr, out_value, out_std_dev, out_note, out_grad, detail
+      integer(c_int32_t) :: r
+    end function c_signal_to_noise_propagate
+    function c_exposure_time_propagate(value, std_dev, corr, out_value, out_std_dev, out_note, &
+      out_grad, detail) bind(C, name="rm_astroobs_exposure_time_propagate") result(r)
+      import :: c_int32_t, c_ptr
+      type(c_ptr), value :: value, std_dev, corr, out_value, out_std_dev, out_note, out_grad, detail
+      integer(c_int32_t) :: r
+    end function c_exposure_time_propagate
+    function c_limiting_source_rate_propagate(value, std_dev, corr, out_value, out_std_dev, out_note, &
+      out_grad, detail) bind(C, name="rm_astroobs_limiting_source_rate_propagate") result(r)
+      import :: c_int32_t, c_ptr
+      type(c_ptr), value :: value, std_dev, corr, out_value, out_std_dev, out_note, out_grad, detail
+      integer(c_int32_t) :: r
+    end function c_limiting_source_rate_propagate
+    function c_signal_to_noise_ccd_propagate(value, std_dev, corr, out_value, out_std_dev, out_note, &
+      out_grad, detail) bind(C, name="rm_astroobs_signal_to_noise_ccd_propagate") result(r)
+      import :: c_int32_t, c_ptr
+      type(c_ptr), value :: value, std_dev, corr, out_value, out_std_dev, out_note, out_grad, detail
+      integer(c_int32_t) :: r
+    end function c_signal_to_noise_ccd_propagate
+    function c_exposure_time_ccd_propagate(value, std_dev, corr, out_value, out_std_dev, out_note, &
+      out_grad, detail) bind(C, name="rm_astroobs_exposure_time_ccd_propagate") result(r)
+      import :: c_int32_t, c_ptr
+      type(c_ptr), value :: value, std_dev, corr, out_value, out_std_dev, out_note, out_grad, detail
+      integer(c_int32_t) :: r
+    end function c_exposure_time_ccd_propagate
+    function c_limiting_source_rate_ccd_propagate(value, std_dev, corr, out_value, out_std_dev, out_note, &
+      out_grad, detail) bind(C, name="rm_astroobs_limiting_source_rate_ccd_propagate") result(r)
+      import :: c_int32_t, c_ptr
+      type(c_ptr), value :: value, std_dev, corr, out_value, out_std_dev, out_note, out_grad, detail
+      integer(c_int32_t) :: r
+    end function c_limiting_source_rate_ccd_propagate
   end interface
 
   public :: airmass_plane_parallel_f64
@@ -1376,167 +1756,167 @@ module ricemath_astro_obs
 
   public :: airmass_plane_parallel
   interface airmass_plane_parallel
-    module procedure airmass_plane_parallel_f64, airmass_plane_parallel_f32
+    module procedure airmass_plane_parallel_f64, airmass_plane_parallel_f32, airmass_plane_parallel_measured
   end interface airmass_plane_parallel
   public :: airmass_spherical
   interface airmass_spherical
-    module procedure airmass_spherical_f64, airmass_spherical_f32
+    module procedure airmass_spherical_f64, airmass_spherical_f32, airmass_spherical_measured
   end interface airmass_spherical
   public :: airmass_exponential
   interface airmass_exponential
-    module procedure airmass_exponential_f64, airmass_exponential_f32
+    module procedure airmass_exponential_f64, airmass_exponential_f32, airmass_exponential_measured
   end interface airmass_exponential
   public :: refraction_from_apparent
   interface refraction_from_apparent
-    module procedure refraction_from_apparent_f64, refraction_from_apparent_f32
+    module procedure refraction_from_apparent_f64, refraction_from_apparent_f32, refraction_from_apparent_measured
   end interface refraction_from_apparent
   public :: refraction_from_true
   interface refraction_from_true
-    module procedure refraction_from_true_f64, refraction_from_true_f32
+    module procedure refraction_from_true_f64, refraction_from_true_f32, refraction_from_true_measured
   end interface refraction_from_true
   public :: differential_refraction
   interface differential_refraction
-    module procedure differential_refraction_f64, differential_refraction_f32
+    module procedure differential_refraction_f64, differential_refraction_f32, differential_refraction_measured
   end interface differential_refraction
   public :: refraction_tan_series
   interface refraction_tan_series
-    module procedure refraction_tan_series_f64, refraction_tan_series_f32
+    module procedure refraction_tan_series_f64, refraction_tan_series_f32, refraction_tan_series_measured
   end interface refraction_tan_series
   public :: zenith_distance
   interface zenith_distance
-    module procedure zenith_distance_f64, zenith_distance_f32
+    module procedure zenith_distance_f64, zenith_distance_f32, zenith_distance_measured
   end interface zenith_distance
   public :: parallactic_angle
   interface parallactic_angle
-    module procedure parallactic_angle_f64, parallactic_angle_f32
+    module procedure parallactic_angle_f64, parallactic_angle_f32, parallactic_angle_measured
   end interface parallactic_angle
   public :: hour_angle_at_zenith_distance
   interface hour_angle_at_zenith_distance
-    module procedure hour_angle_at_zenith_distance_f64, hour_angle_at_zenith_distance_f32
+    module procedure hour_angle_at_zenith_distance_f64, hour_angle_at_zenith_distance_f32, hour_angle_at_zenith_distance_measured
   end interface hour_angle_at_zenith_distance
   public :: observed_magnitude
   interface observed_magnitude
-    module procedure observed_magnitude_f64, observed_magnitude_f32
+    module procedure observed_magnitude_f64, observed_magnitude_f32, observed_magnitude_measured
   end interface observed_magnitude
   public :: extra_atmospheric_magnitude
   interface extra_atmospheric_magnitude
-    module procedure extra_atmospheric_magnitude_f64, extra_atmospheric_magnitude_f32
+    module procedure extra_atmospheric_magnitude_f64, extra_atmospheric_magnitude_f32, extra_atmospheric_magnitude_measured
   end interface extra_atmospheric_magnitude
   public :: transmission
   interface transmission
-    module procedure transmission_f64, transmission_f32
+    module procedure transmission_f64, transmission_f32, transmission_measured
   end interface transmission
   public :: extinction_from_optical_depth
   interface extinction_from_optical_depth
-    module procedure extinction_from_optical_depth_f64, extinction_from_optical_depth_f32
+    module procedure extinction_from_optical_depth_f64, extinction_from_optical_depth_f32, extinction_from_optical_depth_measured
   end interface extinction_from_optical_depth
   public :: optical_depth_from_extinction
   interface optical_depth_from_extinction
-    module procedure optical_depth_from_extinction_f64, optical_depth_from_extinction_f32
+    module procedure optical_depth_from_extinction_f64, optical_depth_from_extinction_f32, optical_depth_from_extinction_measured
   end interface optical_depth_from_extinction
   public :: magnitude_from_flux_ratio
   interface magnitude_from_flux_ratio
-    module procedure magnitude_from_flux_ratio_f64, magnitude_from_flux_ratio_f32
+    module procedure magnitude_from_flux_ratio_f64, magnitude_from_flux_ratio_f32, magnitude_from_flux_ratio_measured
   end interface magnitude_from_flux_ratio
   public :: flux_ratio_from_magnitude
   interface flux_ratio_from_magnitude
-    module procedure flux_ratio_from_magnitude_f64, flux_ratio_from_magnitude_f32
+    module procedure flux_ratio_from_magnitude_f64, flux_ratio_from_magnitude_f32, flux_ratio_from_magnitude_measured
   end interface flux_ratio_from_magnitude
   public :: magnitude_sum
   interface magnitude_sum
-    module procedure magnitude_sum_f64, magnitude_sum_f32
+    module procedure magnitude_sum_f64, magnitude_sum_f32, magnitude_sum_measured
   end interface magnitude_sum
   public :: distance_modulus
   interface distance_modulus
-    module procedure distance_modulus_f64, distance_modulus_f32
+    module procedure distance_modulus_f64, distance_modulus_f32, distance_modulus_measured
   end interface distance_modulus
   public :: distance_from_modulus
   interface distance_from_modulus
-    module procedure distance_from_modulus_f64, distance_from_modulus_f32
+    module procedure distance_from_modulus_f64, distance_from_modulus_f32, distance_from_modulus_measured
   end interface distance_from_modulus
   public :: absolute_magnitude
   interface absolute_magnitude
-    module procedure absolute_magnitude_f64, absolute_magnitude_f32
+    module procedure absolute_magnitude_f64, absolute_magnitude_f32, absolute_magnitude_measured
   end interface absolute_magnitude
   public :: magnitude_per_pixel
   interface magnitude_per_pixel
-    module procedure magnitude_per_pixel_f64, magnitude_per_pixel_f32
+    module procedure magnitude_per_pixel_f64, magnitude_per_pixel_f32, magnitude_per_pixel_measured
   end interface magnitude_per_pixel
   public :: count_rate
   interface count_rate
-    module procedure count_rate_f64, count_rate_f32
+    module procedure count_rate_f64, count_rate_f32, count_rate_measured
   end interface count_rate
   public :: ab_magnitude
   interface ab_magnitude
-    module procedure ab_magnitude_f64, ab_magnitude_f32
+    module procedure ab_magnitude_f64, ab_magnitude_f32, ab_magnitude_measured
   end interface ab_magnitude
   public :: flux_density_from_ab
   interface flux_density_from_ab
-    module procedure flux_density_from_ab_f64, flux_density_from_ab_f32
+    module procedure flux_density_from_ab_f64, flux_density_from_ab_f32, flux_density_from_ab_measured
   end interface flux_density_from_ab
   public :: st_magnitude
   interface st_magnitude
-    module procedure st_magnitude_f64, st_magnitude_f32
+    module procedure st_magnitude_f64, st_magnitude_f32, st_magnitude_measured
   end interface st_magnitude
   public :: flux_density_from_st
   interface flux_density_from_st
-    module procedure flux_density_from_st_f64, flux_density_from_st_f32
+    module procedure flux_density_from_st_f64, flux_density_from_st_f32, flux_density_from_st_measured
   end interface flux_density_from_st
   public :: flux_nu_from_lambda
   interface flux_nu_from_lambda
-    module procedure flux_nu_from_lambda_f64, flux_nu_from_lambda_f32
+    module procedure flux_nu_from_lambda_f64, flux_nu_from_lambda_f32, flux_nu_from_lambda_measured
   end interface flux_nu_from_lambda
   public :: flux_lambda_from_nu
   interface flux_lambda_from_nu
-    module procedure flux_lambda_from_nu_f64, flux_lambda_from_nu_f32
+    module procedure flux_lambda_from_nu_f64, flux_lambda_from_nu_f32, flux_lambda_from_nu_measured
   end interface flux_lambda_from_nu
   public :: plate_scale
   interface plate_scale
-    module procedure plate_scale_f64, plate_scale_f32
+    module procedure plate_scale_f64, plate_scale_f32, plate_scale_measured
   end interface plate_scale
   public :: angular_size
   interface angular_size
-    module procedure angular_size_f64, angular_size_f32
+    module procedure angular_size_f64, angular_size_f32, angular_size_measured
   end interface angular_size
   public :: size_from_angle
   interface size_from_angle
-    module procedure size_from_angle_f64, size_from_angle_f32
+    module procedure size_from_angle_f64, size_from_angle_f32, size_from_angle_measured
   end interface size_from_angle
   public :: focal_plane_angle
   interface focal_plane_angle
-    module procedure focal_plane_angle_f64, focal_plane_angle_f32
+    module procedure focal_plane_angle_f64, focal_plane_angle_f32, focal_plane_angle_measured
   end interface focal_plane_angle
   public :: focal_plane_offset
   interface focal_plane_offset
-    module procedure focal_plane_offset_f64, focal_plane_offset_f32
+    module procedure focal_plane_offset_f64, focal_plane_offset_f32, focal_plane_offset_measured
   end interface focal_plane_offset
   public :: diffraction_limit
   interface diffraction_limit
-    module procedure diffraction_limit_f64, diffraction_limit_f32
+    module procedure diffraction_limit_f64, diffraction_limit_f32, diffraction_limit_measured
   end interface diffraction_limit
   public :: dawes_limit
   interface dawes_limit
-    module procedure dawes_limit_f64, dawes_limit_f32
+    module procedure dawes_limit_f64, dawes_limit_f32, dawes_limit_measured
   end interface dawes_limit
   public :: seeing_fwhm_fried
   interface seeing_fwhm_fried
-    module procedure seeing_fwhm_fried_f64, seeing_fwhm_fried_f32
+    module procedure seeing_fwhm_fried_f64, seeing_fwhm_fried_f32, seeing_fwhm_fried_measured
   end interface seeing_fwhm_fried
   public :: seeing_fwhm_power
   interface seeing_fwhm_power
-    module procedure seeing_fwhm_power_f64, seeing_fwhm_power_f32
+    module procedure seeing_fwhm_power_f64, seeing_fwhm_power_f32, seeing_fwhm_power_measured
   end interface seeing_fwhm_power
   public :: signal_to_noise
   interface signal_to_noise
-    module procedure signal_to_noise_f64, signal_to_noise_f32
+    module procedure signal_to_noise_f64, signal_to_noise_f32, signal_to_noise_measured
   end interface signal_to_noise
   public :: exposure_time
   interface exposure_time
-    module procedure exposure_time_f64, exposure_time_f32
+    module procedure exposure_time_f64, exposure_time_f32, exposure_time_measured
   end interface exposure_time
   public :: limiting_source_rate
   interface limiting_source_rate
-    module procedure limiting_source_rate_f64, limiting_source_rate_f32
+    module procedure limiting_source_rate_f64, limiting_source_rate_f32, limiting_source_rate_measured
   end interface limiting_source_rate
   public :: langley_fit
   interface langley_fit
@@ -1544,55 +1924,55 @@ module ricemath_astro_obs
   end interface langley_fit
   public :: optical_depth_power_law
   interface optical_depth_power_law
-    module procedure optical_depth_power_law_f64, optical_depth_power_law_f32
+    module procedure optical_depth_power_law_f64, optical_depth_power_law_f32, optical_depth_power_law_measured
   end interface optical_depth_power_law
   public :: angstrom_exponent
   interface angstrom_exponent
-    module procedure angstrom_exponent_f64, angstrom_exponent_f32
+    module procedure angstrom_exponent_f64, angstrom_exponent_f32, angstrom_exponent_measured
   end interface angstrom_exponent
   public :: rayleigh_optical_depth
   interface rayleigh_optical_depth
-    module procedure rayleigh_optical_depth_f64, rayleigh_optical_depth_f32
+    module procedure rayleigh_optical_depth_f64, rayleigh_optical_depth_f32, rayleigh_optical_depth_measured
   end interface rayleigh_optical_depth
   public :: zenith_distance_rate
   interface zenith_distance_rate
-    module procedure zenith_distance_rate_f64, zenith_distance_rate_f32
+    module procedure zenith_distance_rate_f64, zenith_distance_rate_f32, zenith_distance_rate_measured
   end interface zenith_distance_rate
   public :: parallactic_angle_rate
   interface parallactic_angle_rate
-    module procedure parallactic_angle_rate_f64, parallactic_angle_rate_f32
+    module procedure parallactic_angle_rate_f64, parallactic_angle_rate_f32, parallactic_angle_rate_measured
   end interface parallactic_angle_rate
   public :: surface_brightness
   interface surface_brightness
-    module procedure surface_brightness_f64, surface_brightness_f32
+    module procedure surface_brightness_f64, surface_brightness_f32, surface_brightness_measured
   end interface surface_brightness
   public :: apparent_magnitude
   interface apparent_magnitude
-    module procedure apparent_magnitude_f64, apparent_magnitude_f32
+    module procedure apparent_magnitude_f64, apparent_magnitude_f32, apparent_magnitude_measured
   end interface apparent_magnitude
   public :: magnitude_error_from_snr
   interface magnitude_error_from_snr
-    module procedure magnitude_error_from_snr_f64, magnitude_error_from_snr_f32
+    module procedure magnitude_error_from_snr_f64, magnitude_error_from_snr_f32, magnitude_error_from_snr_measured
   end interface magnitude_error_from_snr
   public :: refraction_shell_from_apparent
   interface refraction_shell_from_apparent
-    module procedure refraction_shell_from_apparent_f64, refraction_shell_from_apparent_f32
+    module procedure refraction_shell_from_apparent_f64, refraction_shell_from_apparent_f32, refraction_shell_from_apparent_measured
   end interface refraction_shell_from_apparent
   public :: refraction_shell_from_true
   interface refraction_shell_from_true
-    module procedure refraction_shell_from_true_f64, refraction_shell_from_true_f32
+    module procedure refraction_shell_from_true_f64, refraction_shell_from_true_f32, refraction_shell_from_true_measured
   end interface refraction_shell_from_true
   public :: signal_to_noise_ccd
   interface signal_to_noise_ccd
-    module procedure signal_to_noise_ccd_f64, signal_to_noise_ccd_f32
+    module procedure signal_to_noise_ccd_f64, signal_to_noise_ccd_f32, signal_to_noise_ccd_measured
   end interface signal_to_noise_ccd
   public :: exposure_time_ccd
   interface exposure_time_ccd
-    module procedure exposure_time_ccd_f64, exposure_time_ccd_f32
+    module procedure exposure_time_ccd_f64, exposure_time_ccd_f32, exposure_time_ccd_measured
   end interface exposure_time_ccd
   public :: limiting_source_rate_ccd
   interface limiting_source_rate_ccd
-    module procedure limiting_source_rate_ccd_f64, limiting_source_rate_ccd_f32
+    module procedure limiting_source_rate_ccd_f64, limiting_source_rate_ccd_f32, limiting_source_rate_ccd_measured
   end interface limiting_source_rate_ccd
   public :: ozone_optical_depth_from_table
   interface ozone_optical_depth_from_table
@@ -1604,15 +1984,15 @@ module ricemath_astro_obs
   end interface ozone_cross_section_interpolated
   public :: ozone_column_from_dobson
   interface ozone_column_from_dobson
-    module procedure ozone_column_from_dobson_f64, ozone_column_from_dobson_f32
+    module procedure ozone_column_from_dobson_f64, ozone_column_from_dobson_f32, ozone_column_from_dobson_measured
   end interface ozone_column_from_dobson
   public :: ozone_optical_depth
   interface ozone_optical_depth
-    module procedure ozone_optical_depth_f64, ozone_optical_depth_f32
+    module procedure ozone_optical_depth_f64, ozone_optical_depth_f32, ozone_optical_depth_measured
   end interface ozone_optical_depth
   public :: ozone_extinction_magnitude
   interface ozone_extinction_magnitude
-    module procedure ozone_extinction_magnitude_f64, ozone_extinction_magnitude_f32
+    module procedure ozone_extinction_magnitude_f64, ozone_extinction_magnitude_f32, ozone_extinction_magnitude_measured
   end interface ozone_extinction_magnitude
   public :: magnitude_total
   interface magnitude_total
@@ -3427,6 +3807,857 @@ contains
     status = c_magnitude_total_f32(pm, int(size(magnitudes), c_size_t), c_loc(out), pd)
   end subroutine magnitude_total_f32
 
+  subroutine airmass_plane_parallel_measured(zenith, out, status, detail, corr)
+    type(astroobs_measured), intent(in) :: zenith
+    type(astroobs_propagated), intent(inout) :: out
+    integer(c_int32_t), intent(out) :: status
+    type(astroobs_error_detail), intent(inout), optional, target :: detail
+    real(c_double), intent(in), optional :: corr(:,:)
+    character(len=32), parameter :: names(1) = [character(len=32) :: &
+      'zenith']
+    call propagate_run(c_airmass_plane_parallel_propagate, [zenith%value], &
+      [zenith%std_dev], names, out, status, detail, corr)
+  end subroutine airmass_plane_parallel_measured
+
+  subroutine airmass_spherical_measured(zenith, radius_ratio, out, status, detail, corr)
+    type(astroobs_measured), intent(in) :: zenith
+    type(astroobs_measured), intent(in) :: radius_ratio
+    type(astroobs_propagated), intent(inout) :: out
+    integer(c_int32_t), intent(out) :: status
+    type(astroobs_error_detail), intent(inout), optional, target :: detail
+    real(c_double), intent(in), optional :: corr(:,:)
+    character(len=32), parameter :: names(2) = [character(len=32) :: &
+      'zenith', 'radius_ratio']
+    call propagate_run(c_airmass_spherical_propagate, [zenith%value, radius_ratio%value], &
+      [zenith%std_dev, radius_ratio%std_dev], names, out, status, detail, corr)
+  end subroutine airmass_spherical_measured
+
+  subroutine airmass_exponential_measured(zenith, radius_ratio, out, status, detail, corr)
+    type(astroobs_measured), intent(in) :: zenith
+    type(astroobs_measured), intent(in) :: radius_ratio
+    type(astroobs_propagated), intent(inout) :: out
+    integer(c_int32_t), intent(out) :: status
+    type(astroobs_error_detail), intent(inout), optional, target :: detail
+    real(c_double), intent(in), optional :: corr(:,:)
+    character(len=32), parameter :: names(2) = [character(len=32) :: &
+      'zenith', 'radius_ratio']
+    call propagate_run(c_airmass_exponential_propagate, [zenith%value, radius_ratio%value], &
+      [zenith%std_dev, radius_ratio%std_dev], names, out, status, detail, corr)
+  end subroutine airmass_exponential_measured
+
+  subroutine observed_magnitude_measured(magnitude, coefficient, airmass, out, status, detail, corr)
+    type(astroobs_measured), intent(in) :: magnitude
+    type(astroobs_measured), intent(in) :: coefficient
+    type(astroobs_measured), intent(in) :: airmass
+    type(astroobs_propagated), intent(inout) :: out
+    integer(c_int32_t), intent(out) :: status
+    type(astroobs_error_detail), intent(inout), optional, target :: detail
+    real(c_double), intent(in), optional :: corr(:,:)
+    character(len=32), parameter :: names(3) = [character(len=32) :: &
+      'magnitude', 'coefficient', 'airmass']
+    call propagate_run(c_observed_magnitude_propagate, [magnitude%value, coefficient%value, airmass%value], &
+      [magnitude%std_dev, coefficient%std_dev, airmass%std_dev], names, out, status, detail, corr)
+  end subroutine observed_magnitude_measured
+
+  subroutine extra_atmospheric_magnitude_measured(magnitude, coefficient, airmass, out, status, detail, corr)
+    type(astroobs_measured), intent(in) :: magnitude
+    type(astroobs_measured), intent(in) :: coefficient
+    type(astroobs_measured), intent(in) :: airmass
+    type(astroobs_propagated), intent(inout) :: out
+    integer(c_int32_t), intent(out) :: status
+    type(astroobs_error_detail), intent(inout), optional, target :: detail
+    real(c_double), intent(in), optional :: corr(:,:)
+    character(len=32), parameter :: names(3) = [character(len=32) :: &
+      'magnitude', 'coefficient', 'airmass']
+    call propagate_run(c_extra_atmospheric_magnitude_propagate, [magnitude%value, coefficient%value, airmass%value], &
+      [magnitude%std_dev, coefficient%std_dev, airmass%std_dev], names, out, status, detail, corr)
+  end subroutine extra_atmospheric_magnitude_measured
+
+  subroutine transmission_measured(optical_depth, airmass, out, status, detail, corr)
+    type(astroobs_measured), intent(in) :: optical_depth
+    type(astroobs_measured), intent(in) :: airmass
+    type(astroobs_propagated), intent(inout) :: out
+    integer(c_int32_t), intent(out) :: status
+    type(astroobs_error_detail), intent(inout), optional, target :: detail
+    real(c_double), intent(in), optional :: corr(:,:)
+    character(len=32), parameter :: names(2) = [character(len=32) :: &
+      'optical_depth', 'airmass']
+    call propagate_run(c_transmission_propagate, [optical_depth%value, airmass%value], &
+      [optical_depth%std_dev, airmass%std_dev], names, out, status, detail, corr)
+  end subroutine transmission_measured
+
+  subroutine extinction_from_optical_depth_measured(optical_depth, out, status, detail, corr)
+    type(astroobs_measured), intent(in) :: optical_depth
+    type(astroobs_propagated), intent(inout) :: out
+    integer(c_int32_t), intent(out) :: status
+    type(astroobs_error_detail), intent(inout), optional, target :: detail
+    real(c_double), intent(in), optional :: corr(:,:)
+    character(len=32), parameter :: names(1) = [character(len=32) :: &
+      'optical_depth']
+    call propagate_run(c_extinction_from_optical_depth_propagate, [optical_depth%value], &
+      [optical_depth%std_dev], names, out, status, detail, corr)
+  end subroutine extinction_from_optical_depth_measured
+
+  subroutine optical_depth_from_extinction_measured(coefficient, out, status, detail, corr)
+    type(astroobs_measured), intent(in) :: coefficient
+    type(astroobs_propagated), intent(inout) :: out
+    integer(c_int32_t), intent(out) :: status
+    type(astroobs_error_detail), intent(inout), optional, target :: detail
+    real(c_double), intent(in), optional :: corr(:,:)
+    character(len=32), parameter :: names(1) = [character(len=32) :: &
+      'coefficient']
+    call propagate_run(c_optical_depth_from_extinction_propagate, [coefficient%value], &
+      [coefficient%std_dev], names, out, status, detail, corr)
+  end subroutine optical_depth_from_extinction_measured
+
+  subroutine optical_depth_power_law_measured(tau_ref, wavelength, wavelength_ref, exponent, out, status, detail, corr)
+    type(astroobs_measured), intent(in) :: tau_ref
+    type(astroobs_measured), intent(in) :: wavelength
+    type(astroobs_measured), intent(in) :: wavelength_ref
+    type(astroobs_measured), intent(in) :: exponent
+    type(astroobs_propagated), intent(inout) :: out
+    integer(c_int32_t), intent(out) :: status
+    type(astroobs_error_detail), intent(inout), optional, target :: detail
+    real(c_double), intent(in), optional :: corr(:,:)
+    character(len=32), parameter :: names(4) = [character(len=32) :: &
+      'tau_ref', 'wavelength', 'wavelength_ref', 'exponent']
+    call propagate_run(c_optical_depth_power_law_propagate, [tau_ref%value, wavelength%value, wavelength_ref%value, exponent%value], &
+      [tau_ref%std_dev, wavelength%std_dev, wavelength_ref%std_dev, exponent%std_dev], names, out, status, detail, corr)
+  end subroutine optical_depth_power_law_measured
+
+  subroutine angstrom_exponent_measured(tau_1, wavelength_1, tau_2, wavelength_2, out, status, detail, corr)
+    type(astroobs_measured), intent(in) :: tau_1
+    type(astroobs_measured), intent(in) :: wavelength_1
+    type(astroobs_measured), intent(in) :: tau_2
+    type(astroobs_measured), intent(in) :: wavelength_2
+    type(astroobs_propagated), intent(inout) :: out
+    integer(c_int32_t), intent(out) :: status
+    type(astroobs_error_detail), intent(inout), optional, target :: detail
+    real(c_double), intent(in), optional :: corr(:,:)
+    character(len=32), parameter :: names(4) = [character(len=32) :: &
+      'tau_1', 'wavelength_1', 'tau_2', 'wavelength_2']
+    call propagate_run(c_angstrom_exponent_propagate, [tau_1%value, wavelength_1%value, tau_2%value, wavelength_2%value], &
+      [tau_1%std_dev, wavelength_1%std_dev, tau_2%std_dev, wavelength_2%std_dev], names, out, status, detail, corr)
+  end subroutine angstrom_exponent_measured
+
+  subroutine rayleigh_optical_depth_measured(tau_ref, wavelength, wavelength_ref, pressure, pressure_ref, out, status, detail, corr)
+    type(astroobs_measured), intent(in) :: tau_ref
+    type(astroobs_measured), intent(in) :: wavelength
+    type(astroobs_measured), intent(in) :: wavelength_ref
+    type(astroobs_measured), intent(in) :: pressure
+    type(astroobs_measured), intent(in) :: pressure_ref
+    type(astroobs_propagated), intent(inout) :: out
+    integer(c_int32_t), intent(out) :: status
+    type(astroobs_error_detail), intent(inout), optional, target :: detail
+    real(c_double), intent(in), optional :: corr(:,:)
+    character(len=32), parameter :: names(5) = [character(len=32) :: &
+      'tau_ref', 'wavelength', 'wavelength_ref', 'pressure', 'pressure_ref']
+    call propagate_run(c_rayleigh_optical_depth_propagate, [tau_ref%value, wavelength%value, wavelength_ref%value, pressure%value, pressure_ref%value], &
+      [tau_ref%std_dev, wavelength%std_dev, wavelength_ref%std_dev, pressure%std_dev, pressure_ref%std_dev], names, out, status, detail, corr)
+  end subroutine rayleigh_optical_depth_measured
+
+  subroutine ab_magnitude_measured(flux_density, out, status, detail, corr)
+    type(astroobs_measured), intent(in) :: flux_density
+    type(astroobs_propagated), intent(inout) :: out
+    integer(c_int32_t), intent(out) :: status
+    type(astroobs_error_detail), intent(inout), optional, target :: detail
+    real(c_double), intent(in), optional :: corr(:,:)
+    character(len=32), parameter :: names(1) = [character(len=32) :: &
+      'flux_density']
+    call propagate_run(c_ab_magnitude_propagate, [flux_density%value], &
+      [flux_density%std_dev], names, out, status, detail, corr)
+  end subroutine ab_magnitude_measured
+
+  subroutine flux_density_from_ab_measured(magnitude, out, status, detail, corr)
+    type(astroobs_measured), intent(in) :: magnitude
+    type(astroobs_propagated), intent(inout) :: out
+    integer(c_int32_t), intent(out) :: status
+    type(astroobs_error_detail), intent(inout), optional, target :: detail
+    real(c_double), intent(in), optional :: corr(:,:)
+    character(len=32), parameter :: names(1) = [character(len=32) :: &
+      'magnitude']
+    call propagate_run(c_flux_density_from_ab_propagate, [magnitude%value], &
+      [magnitude%std_dev], names, out, status, detail, corr)
+  end subroutine flux_density_from_ab_measured
+
+  subroutine st_magnitude_measured(flux_density, out, status, detail, corr)
+    type(astroobs_measured), intent(in) :: flux_density
+    type(astroobs_propagated), intent(inout) :: out
+    integer(c_int32_t), intent(out) :: status
+    type(astroobs_error_detail), intent(inout), optional, target :: detail
+    real(c_double), intent(in), optional :: corr(:,:)
+    character(len=32), parameter :: names(1) = [character(len=32) :: &
+      'flux_density']
+    call propagate_run(c_st_magnitude_propagate, [flux_density%value], &
+      [flux_density%std_dev], names, out, status, detail, corr)
+  end subroutine st_magnitude_measured
+
+  subroutine flux_density_from_st_measured(magnitude, out, status, detail, corr)
+    type(astroobs_measured), intent(in) :: magnitude
+    type(astroobs_propagated), intent(inout) :: out
+    integer(c_int32_t), intent(out) :: status
+    type(astroobs_error_detail), intent(inout), optional, target :: detail
+    real(c_double), intent(in), optional :: corr(:,:)
+    character(len=32), parameter :: names(1) = [character(len=32) :: &
+      'magnitude']
+    call propagate_run(c_flux_density_from_st_propagate, [magnitude%value], &
+      [magnitude%std_dev], names, out, status, detail, corr)
+  end subroutine flux_density_from_st_measured
+
+  subroutine flux_nu_from_lambda_measured(flux_density, wavelength, out, status, detail, corr)
+    type(astroobs_measured), intent(in) :: flux_density
+    type(astroobs_measured), intent(in) :: wavelength
+    type(astroobs_propagated), intent(inout) :: out
+    integer(c_int32_t), intent(out) :: status
+    type(astroobs_error_detail), intent(inout), optional, target :: detail
+    real(c_double), intent(in), optional :: corr(:,:)
+    character(len=32), parameter :: names(2) = [character(len=32) :: &
+      'flux_density', 'wavelength']
+    call propagate_run(c_flux_nu_from_lambda_propagate, [flux_density%value, wavelength%value], &
+      [flux_density%std_dev, wavelength%std_dev], names, out, status, detail, corr)
+  end subroutine flux_nu_from_lambda_measured
+
+  subroutine flux_lambda_from_nu_measured(flux_density, wavelength, out, status, detail, corr)
+    type(astroobs_measured), intent(in) :: flux_density
+    type(astroobs_measured), intent(in) :: wavelength
+    type(astroobs_propagated), intent(inout) :: out
+    integer(c_int32_t), intent(out) :: status
+    type(astroobs_error_detail), intent(inout), optional, target :: detail
+    real(c_double), intent(in), optional :: corr(:,:)
+    character(len=32), parameter :: names(2) = [character(len=32) :: &
+      'flux_density', 'wavelength']
+    call propagate_run(c_flux_lambda_from_nu_propagate, [flux_density%value, wavelength%value], &
+      [flux_density%std_dev, wavelength%std_dev], names, out, status, detail, corr)
+  end subroutine flux_lambda_from_nu_measured
+
+  subroutine zenith_distance_measured(hour_angle, declination, latitude, out, status, detail, corr)
+    type(astroobs_measured), intent(in) :: hour_angle
+    type(astroobs_measured), intent(in) :: declination
+    type(astroobs_measured), intent(in) :: latitude
+    type(astroobs_propagated), intent(inout) :: out
+    integer(c_int32_t), intent(out) :: status
+    type(astroobs_error_detail), intent(inout), optional, target :: detail
+    real(c_double), intent(in), optional :: corr(:,:)
+    character(len=32), parameter :: names(3) = [character(len=32) :: &
+      'hour_angle', 'declination', 'latitude']
+    call propagate_run(c_zenith_distance_propagate, [hour_angle%value, declination%value, latitude%value], &
+      [hour_angle%std_dev, declination%std_dev, latitude%std_dev], names, out, status, detail, corr)
+  end subroutine zenith_distance_measured
+
+  subroutine parallactic_angle_measured(hour_angle, declination, latitude, out, status, detail, corr)
+    type(astroobs_measured), intent(in) :: hour_angle
+    type(astroobs_measured), intent(in) :: declination
+    type(astroobs_measured), intent(in) :: latitude
+    type(astroobs_propagated), intent(inout) :: out
+    integer(c_int32_t), intent(out) :: status
+    type(astroobs_error_detail), intent(inout), optional, target :: detail
+    real(c_double), intent(in), optional :: corr(:,:)
+    character(len=32), parameter :: names(3) = [character(len=32) :: &
+      'hour_angle', 'declination', 'latitude']
+    call propagate_run(c_parallactic_angle_propagate, [hour_angle%value, declination%value, latitude%value], &
+      [hour_angle%std_dev, declination%std_dev, latitude%std_dev], names, out, status, detail, corr)
+  end subroutine parallactic_angle_measured
+
+  subroutine hour_angle_at_zenith_distance_measured(zenith, declination, latitude, out, status, detail, corr)
+    type(astroobs_measured), intent(in) :: zenith
+    type(astroobs_measured), intent(in) :: declination
+    type(astroobs_measured), intent(in) :: latitude
+    type(astroobs_propagated), intent(inout) :: out
+    integer(c_int32_t), intent(out) :: status
+    type(astroobs_error_detail), intent(inout), optional, target :: detail
+    real(c_double), intent(in), optional :: corr(:,:)
+    character(len=32), parameter :: names(3) = [character(len=32) :: &
+      'zenith', 'declination', 'latitude']
+    call propagate_run(c_hour_angle_at_zenith_distance_propagate, [zenith%value, declination%value, latitude%value], &
+      [zenith%std_dev, declination%std_dev, latitude%std_dev], names, out, status, detail, corr)
+  end subroutine hour_angle_at_zenith_distance_measured
+
+  subroutine zenith_distance_rate_measured(hour_angle, declination, latitude, out, status, detail, corr)
+    type(astroobs_measured), intent(in) :: hour_angle
+    type(astroobs_measured), intent(in) :: declination
+    type(astroobs_measured), intent(in) :: latitude
+    type(astroobs_propagated), intent(inout) :: out
+    integer(c_int32_t), intent(out) :: status
+    type(astroobs_error_detail), intent(inout), optional, target :: detail
+    real(c_double), intent(in), optional :: corr(:,:)
+    character(len=32), parameter :: names(3) = [character(len=32) :: &
+      'hour_angle', 'declination', 'latitude']
+    call propagate_run(c_zenith_distance_rate_propagate, [hour_angle%value, declination%value, latitude%value], &
+      [hour_angle%std_dev, declination%std_dev, latitude%std_dev], names, out, status, detail, corr)
+  end subroutine zenith_distance_rate_measured
+
+  subroutine parallactic_angle_rate_measured(hour_angle, declination, latitude, out, status, detail, corr)
+    type(astroobs_measured), intent(in) :: hour_angle
+    type(astroobs_measured), intent(in) :: declination
+    type(astroobs_measured), intent(in) :: latitude
+    type(astroobs_propagated), intent(inout) :: out
+    integer(c_int32_t), intent(out) :: status
+    type(astroobs_error_detail), intent(inout), optional, target :: detail
+    real(c_double), intent(in), optional :: corr(:,:)
+    character(len=32), parameter :: names(3) = [character(len=32) :: &
+      'hour_angle', 'declination', 'latitude']
+    call propagate_run(c_parallactic_angle_rate_propagate, [hour_angle%value, declination%value, latitude%value], &
+      [hour_angle%std_dev, declination%std_dev, latitude%std_dev], names, out, status, detail, corr)
+  end subroutine parallactic_angle_rate_measured
+
+  subroutine magnitude_from_flux_ratio_measured(ratio, out, status, detail, corr)
+    type(astroobs_measured), intent(in) :: ratio
+    type(astroobs_propagated), intent(inout) :: out
+    integer(c_int32_t), intent(out) :: status
+    type(astroobs_error_detail), intent(inout), optional, target :: detail
+    real(c_double), intent(in), optional :: corr(:,:)
+    character(len=32), parameter :: names(1) = [character(len=32) :: &
+      'ratio']
+    call propagate_run(c_magnitude_from_flux_ratio_propagate, [ratio%value], &
+      [ratio%std_dev], names, out, status, detail, corr)
+  end subroutine magnitude_from_flux_ratio_measured
+
+  subroutine flux_ratio_from_magnitude_measured(magnitude_difference, out, status, detail, corr)
+    type(astroobs_measured), intent(in) :: magnitude_difference
+    type(astroobs_propagated), intent(inout) :: out
+    integer(c_int32_t), intent(out) :: status
+    type(astroobs_error_detail), intent(inout), optional, target :: detail
+    real(c_double), intent(in), optional :: corr(:,:)
+    character(len=32), parameter :: names(1) = [character(len=32) :: &
+      'magnitude_difference']
+    call propagate_run(c_flux_ratio_from_magnitude_propagate, [magnitude_difference%value], &
+      [magnitude_difference%std_dev], names, out, status, detail, corr)
+  end subroutine flux_ratio_from_magnitude_measured
+
+  subroutine magnitude_sum_measured(magnitude_1, magnitude_2, out, status, detail, corr)
+    type(astroobs_measured), intent(in) :: magnitude_1
+    type(astroobs_measured), intent(in) :: magnitude_2
+    type(astroobs_propagated), intent(inout) :: out
+    integer(c_int32_t), intent(out) :: status
+    type(astroobs_error_detail), intent(inout), optional, target :: detail
+    real(c_double), intent(in), optional :: corr(:,:)
+    character(len=32), parameter :: names(2) = [character(len=32) :: &
+      'magnitude_1', 'magnitude_2']
+    call propagate_run(c_magnitude_sum_propagate, [magnitude_1%value, magnitude_2%value], &
+      [magnitude_1%std_dev, magnitude_2%std_dev], names, out, status, detail, corr)
+  end subroutine magnitude_sum_measured
+
+  subroutine distance_modulus_measured(distance_pc, out, status, detail, corr)
+    type(astroobs_measured), intent(in) :: distance_pc
+    type(astroobs_propagated), intent(inout) :: out
+    integer(c_int32_t), intent(out) :: status
+    type(astroobs_error_detail), intent(inout), optional, target :: detail
+    real(c_double), intent(in), optional :: corr(:,:)
+    character(len=32), parameter :: names(1) = [character(len=32) :: &
+      'distance_pc']
+    call propagate_run(c_distance_modulus_propagate, [distance_pc%value], &
+      [distance_pc%std_dev], names, out, status, detail, corr)
+  end subroutine distance_modulus_measured
+
+  subroutine distance_from_modulus_measured(modulus, out, status, detail, corr)
+    type(astroobs_measured), intent(in) :: modulus
+    type(astroobs_propagated), intent(inout) :: out
+    integer(c_int32_t), intent(out) :: status
+    type(astroobs_error_detail), intent(inout), optional, target :: detail
+    real(c_double), intent(in), optional :: corr(:,:)
+    character(len=32), parameter :: names(1) = [character(len=32) :: &
+      'modulus']
+    call propagate_run(c_distance_from_modulus_propagate, [modulus%value], &
+      [modulus%std_dev], names, out, status, detail, corr)
+  end subroutine distance_from_modulus_measured
+
+  subroutine absolute_magnitude_measured(magnitude, distance_pc, out, status, detail, corr)
+    type(astroobs_measured), intent(in) :: magnitude
+    type(astroobs_measured), intent(in) :: distance_pc
+    type(astroobs_propagated), intent(inout) :: out
+    integer(c_int32_t), intent(out) :: status
+    type(astroobs_error_detail), intent(inout), optional, target :: detail
+    real(c_double), intent(in), optional :: corr(:,:)
+    character(len=32), parameter :: names(2) = [character(len=32) :: &
+      'magnitude', 'distance_pc']
+    call propagate_run(c_absolute_magnitude_propagate, [magnitude%value, distance_pc%value], &
+      [magnitude%std_dev, distance_pc%std_dev], names, out, status, detail, corr)
+  end subroutine absolute_magnitude_measured
+
+  subroutine magnitude_per_pixel_measured(surface_brightness, pixel_area, out, status, detail, corr)
+    type(astroobs_measured), intent(in) :: surface_brightness
+    type(astroobs_measured), intent(in) :: pixel_area
+    type(astroobs_propagated), intent(inout) :: out
+    integer(c_int32_t), intent(out) :: status
+    type(astroobs_error_detail), intent(inout), optional, target :: detail
+    real(c_double), intent(in), optional :: corr(:,:)
+    character(len=32), parameter :: names(2) = [character(len=32) :: &
+      'surface_brightness', 'pixel_area']
+    call propagate_run(c_magnitude_per_pixel_propagate, [surface_brightness%value, pixel_area%value], &
+      [surface_brightness%std_dev, pixel_area%std_dev], names, out, status, detail, corr)
+  end subroutine magnitude_per_pixel_measured
+
+  subroutine count_rate_measured(magnitude, zero_point, out, status, detail, corr)
+    type(astroobs_measured), intent(in) :: magnitude
+    type(astroobs_measured), intent(in) :: zero_point
+    type(astroobs_propagated), intent(inout) :: out
+    integer(c_int32_t), intent(out) :: status
+    type(astroobs_error_detail), intent(inout), optional, target :: detail
+    real(c_double), intent(in), optional :: corr(:,:)
+    character(len=32), parameter :: names(2) = [character(len=32) :: &
+      'magnitude', 'zero_point']
+    call propagate_run(c_count_rate_propagate, [magnitude%value, zero_point%value], &
+      [magnitude%std_dev, zero_point%std_dev], names, out, status, detail, corr)
+  end subroutine count_rate_measured
+
+  subroutine surface_brightness_measured(magnitude, pixel_area, out, status, detail, corr)
+    type(astroobs_measured), intent(in) :: magnitude
+    type(astroobs_measured), intent(in) :: pixel_area
+    type(astroobs_propagated), intent(inout) :: out
+    integer(c_int32_t), intent(out) :: status
+    type(astroobs_error_detail), intent(inout), optional, target :: detail
+    real(c_double), intent(in), optional :: corr(:,:)
+    character(len=32), parameter :: names(2) = [character(len=32) :: &
+      'magnitude', 'pixel_area']
+    call propagate_run(c_surface_brightness_propagate, [magnitude%value, pixel_area%value], &
+      [magnitude%std_dev, pixel_area%std_dev], names, out, status, detail, corr)
+  end subroutine surface_brightness_measured
+
+  subroutine apparent_magnitude_measured(absolute, distance_pc, out, status, detail, corr)
+    type(astroobs_measured), intent(in) :: absolute
+    type(astroobs_measured), intent(in) :: distance_pc
+    type(astroobs_propagated), intent(inout) :: out
+    integer(c_int32_t), intent(out) :: status
+    type(astroobs_error_detail), intent(inout), optional, target :: detail
+    real(c_double), intent(in), optional :: corr(:,:)
+    character(len=32), parameter :: names(2) = [character(len=32) :: &
+      'absolute', 'distance_pc']
+    call propagate_run(c_apparent_magnitude_propagate, [absolute%value, distance_pc%value], &
+      [absolute%std_dev, distance_pc%std_dev], names, out, status, detail, corr)
+  end subroutine apparent_magnitude_measured
+
+  subroutine magnitude_error_from_snr_measured(snr, out, status, detail, corr)
+    type(astroobs_measured), intent(in) :: snr
+    type(astroobs_propagated), intent(inout) :: out
+    integer(c_int32_t), intent(out) :: status
+    type(astroobs_error_detail), intent(inout), optional, target :: detail
+    real(c_double), intent(in), optional :: corr(:,:)
+    character(len=32), parameter :: names(1) = [character(len=32) :: &
+      'snr']
+    call propagate_run(c_magnitude_error_from_snr_propagate, [snr%value], &
+      [snr%std_dev], names, out, status, detail, corr)
+  end subroutine magnitude_error_from_snr_measured
+
+  subroutine ozone_column_from_dobson_measured(dobson, out, status, detail, corr)
+    type(astroobs_measured), intent(in) :: dobson
+    type(astroobs_propagated), intent(inout) :: out
+    integer(c_int32_t), intent(out) :: status
+    type(astroobs_error_detail), intent(inout), optional, target :: detail
+    real(c_double), intent(in), optional :: corr(:,:)
+    character(len=32), parameter :: names(1) = [character(len=32) :: &
+      'dobson']
+    call propagate_run(c_ozone_column_from_dobson_propagate, [dobson%value], &
+      [dobson%std_dev], names, out, status, detail, corr)
+  end subroutine ozone_column_from_dobson_measured
+
+  subroutine ozone_optical_depth_measured(cross_section, dobson, out, status, detail, corr)
+    type(astroobs_measured), intent(in) :: cross_section
+    type(astroobs_measured), intent(in) :: dobson
+    type(astroobs_propagated), intent(inout) :: out
+    integer(c_int32_t), intent(out) :: status
+    type(astroobs_error_detail), intent(inout), optional, target :: detail
+    real(c_double), intent(in), optional :: corr(:,:)
+    character(len=32), parameter :: names(2) = [character(len=32) :: &
+      'cross_section', 'dobson']
+    call propagate_run(c_ozone_optical_depth_propagate, [cross_section%value, dobson%value], &
+      [cross_section%std_dev, dobson%std_dev], names, out, status, detail, corr)
+  end subroutine ozone_optical_depth_measured
+
+  subroutine ozone_extinction_magnitude_measured(optical_depth, airmass, out, status, detail, corr)
+    type(astroobs_measured), intent(in) :: optical_depth
+    type(astroobs_measured), intent(in) :: airmass
+    type(astroobs_propagated), intent(inout) :: out
+    integer(c_int32_t), intent(out) :: status
+    type(astroobs_error_detail), intent(inout), optional, target :: detail
+    real(c_double), intent(in), optional :: corr(:,:)
+    character(len=32), parameter :: names(2) = [character(len=32) :: &
+      'optical_depth', 'airmass']
+    call propagate_run(c_ozone_extinction_magnitude_propagate, [optical_depth%value, airmass%value], &
+      [optical_depth%std_dev, airmass%std_dev], names, out, status, detail, corr)
+  end subroutine ozone_extinction_magnitude_measured
+
+  subroutine plate_scale_measured(focal_length, out, status, detail, corr)
+    type(astroobs_measured), intent(in) :: focal_length
+    type(astroobs_propagated), intent(inout) :: out
+    integer(c_int32_t), intent(out) :: status
+    type(astroobs_error_detail), intent(inout), optional, target :: detail
+    real(c_double), intent(in), optional :: corr(:,:)
+    character(len=32), parameter :: names(1) = [character(len=32) :: &
+      'focal_length']
+    call propagate_run(c_plate_scale_propagate, [focal_length%value], &
+      [focal_length%std_dev], names, out, status, detail, corr)
+  end subroutine plate_scale_measured
+
+  subroutine angular_size_measured(size, focal_length, out, status, detail, corr)
+    type(astroobs_measured), intent(in) :: size
+    type(astroobs_measured), intent(in) :: focal_length
+    type(astroobs_propagated), intent(inout) :: out
+    integer(c_int32_t), intent(out) :: status
+    type(astroobs_error_detail), intent(inout), optional, target :: detail
+    real(c_double), intent(in), optional :: corr(:,:)
+    character(len=32), parameter :: names(2) = [character(len=32) :: &
+      'size', 'focal_length']
+    call propagate_run(c_angular_size_propagate, [size%value, focal_length%value], &
+      [size%std_dev, focal_length%std_dev], names, out, status, detail, corr)
+  end subroutine angular_size_measured
+
+  subroutine size_from_angle_measured(angle, focal_length, out, status, detail, corr)
+    type(astroobs_measured), intent(in) :: angle
+    type(astroobs_measured), intent(in) :: focal_length
+    type(astroobs_propagated), intent(inout) :: out
+    integer(c_int32_t), intent(out) :: status
+    type(astroobs_error_detail), intent(inout), optional, target :: detail
+    real(c_double), intent(in), optional :: corr(:,:)
+    character(len=32), parameter :: names(2) = [character(len=32) :: &
+      'angle', 'focal_length']
+    call propagate_run(c_size_from_angle_propagate, [angle%value, focal_length%value], &
+      [angle%std_dev, focal_length%std_dev], names, out, status, detail, corr)
+  end subroutine size_from_angle_measured
+
+  subroutine focal_plane_angle_measured(offset, focal_length, out, status, detail, corr)
+    type(astroobs_measured), intent(in) :: offset
+    type(astroobs_measured), intent(in) :: focal_length
+    type(astroobs_propagated), intent(inout) :: out
+    integer(c_int32_t), intent(out) :: status
+    type(astroobs_error_detail), intent(inout), optional, target :: detail
+    real(c_double), intent(in), optional :: corr(:,:)
+    character(len=32), parameter :: names(2) = [character(len=32) :: &
+      'offset', 'focal_length']
+    call propagate_run(c_focal_plane_angle_propagate, [offset%value, focal_length%value], &
+      [offset%std_dev, focal_length%std_dev], names, out, status, detail, corr)
+  end subroutine focal_plane_angle_measured
+
+  subroutine focal_plane_offset_measured(angle, focal_length, out, status, detail, corr)
+    type(astroobs_measured), intent(in) :: angle
+    type(astroobs_measured), intent(in) :: focal_length
+    type(astroobs_propagated), intent(inout) :: out
+    integer(c_int32_t), intent(out) :: status
+    type(astroobs_error_detail), intent(inout), optional, target :: detail
+    real(c_double), intent(in), optional :: corr(:,:)
+    character(len=32), parameter :: names(2) = [character(len=32) :: &
+      'angle', 'focal_length']
+    call propagate_run(c_focal_plane_offset_propagate, [angle%value, focal_length%value], &
+      [angle%std_dev, focal_length%std_dev], names, out, status, detail, corr)
+  end subroutine focal_plane_offset_measured
+
+  subroutine diffraction_limit_measured(wavelength, aperture, out, status, detail, corr)
+    type(astroobs_measured), intent(in) :: wavelength
+    type(astroobs_measured), intent(in) :: aperture
+    type(astroobs_propagated), intent(inout) :: out
+    integer(c_int32_t), intent(out) :: status
+    type(astroobs_error_detail), intent(inout), optional, target :: detail
+    real(c_double), intent(in), optional :: corr(:,:)
+    character(len=32), parameter :: names(2) = [character(len=32) :: &
+      'wavelength', 'aperture']
+    call propagate_run(c_diffraction_limit_propagate, [wavelength%value, aperture%value], &
+      [wavelength%std_dev, aperture%std_dev], names, out, status, detail, corr)
+  end subroutine diffraction_limit_measured
+
+  subroutine refraction_from_apparent_measured(apparent_zenith, index, out, status, detail, corr)
+    type(astroobs_measured), intent(in) :: apparent_zenith
+    type(astroobs_measured), intent(in) :: index
+    type(astroobs_propagated), intent(inout) :: out
+    integer(c_int32_t), intent(out) :: status
+    type(astroobs_error_detail), intent(inout), optional, target :: detail
+    real(c_double), intent(in), optional :: corr(:,:)
+    character(len=32), parameter :: names(2) = [character(len=32) :: &
+      'apparent_zenith', 'index']
+    call propagate_run(c_refraction_from_apparent_propagate, [apparent_zenith%value, index%value], &
+      [apparent_zenith%std_dev, index%std_dev], names, out, status, detail, corr)
+  end subroutine refraction_from_apparent_measured
+
+  subroutine refraction_from_true_measured(true_zenith, index, out, status, detail, corr)
+    type(astroobs_measured), intent(in) :: true_zenith
+    type(astroobs_measured), intent(in) :: index
+    type(astroobs_propagated), intent(inout) :: out
+    integer(c_int32_t), intent(out) :: status
+    type(astroobs_error_detail), intent(inout), optional, target :: detail
+    real(c_double), intent(in), optional :: corr(:,:)
+    character(len=32), parameter :: names(2) = [character(len=32) :: &
+      'true_zenith', 'index']
+    call propagate_run(c_refraction_from_true_propagate, [true_zenith%value, index%value], &
+      [true_zenith%std_dev, index%std_dev], names, out, status, detail, corr)
+  end subroutine refraction_from_true_measured
+
+  subroutine differential_refraction_measured(true_zenith, index_1, index_2, out, status, detail, corr)
+    type(astroobs_measured), intent(in) :: true_zenith
+    type(astroobs_measured), intent(in) :: index_1
+    type(astroobs_measured), intent(in) :: index_2
+    type(astroobs_propagated), intent(inout) :: out
+    integer(c_int32_t), intent(out) :: status
+    type(astroobs_error_detail), intent(inout), optional, target :: detail
+    real(c_double), intent(in), optional :: corr(:,:)
+    character(len=32), parameter :: names(3) = [character(len=32) :: &
+      'true_zenith', 'index_1', 'index_2']
+    call propagate_run(c_differential_refraction_propagate, [true_zenith%value, index_1%value, index_2%value], &
+      [true_zenith%std_dev, index_1%std_dev, index_2%std_dev], names, out, status, detail, corr)
+  end subroutine differential_refraction_measured
+
+  subroutine refraction_tan_series_measured(apparent_zenith, a, b, out, status, detail, corr)
+    type(astroobs_measured), intent(in) :: apparent_zenith
+    type(astroobs_measured), intent(in) :: a
+    type(astroobs_measured), intent(in) :: b
+    type(astroobs_propagated), intent(inout) :: out
+    integer(c_int32_t), intent(out) :: status
+    type(astroobs_error_detail), intent(inout), optional, target :: detail
+    real(c_double), intent(in), optional :: corr(:,:)
+    character(len=32), parameter :: names(3) = [character(len=32) :: &
+      'apparent_zenith', 'a', 'b']
+    call propagate_run(c_refraction_tan_series_propagate, [apparent_zenith%value, a%value, b%value], &
+      [apparent_zenith%std_dev, a%std_dev, b%std_dev], names, out, status, detail, corr)
+  end subroutine refraction_tan_series_measured
+
+  subroutine refraction_shell_from_apparent_measured(apparent_zenith, index, radius_ratio, out, status, detail, corr)
+    type(astroobs_measured), intent(in) :: apparent_zenith
+    type(astroobs_measured), intent(in) :: index
+    type(astroobs_measured), intent(in) :: radius_ratio
+    type(astroobs_propagated), intent(inout) :: out
+    integer(c_int32_t), intent(out) :: status
+    type(astroobs_error_detail), intent(inout), optional, target :: detail
+    real(c_double), intent(in), optional :: corr(:,:)
+    character(len=32), parameter :: names(3) = [character(len=32) :: &
+      'apparent_zenith', 'index', 'radius_ratio']
+    call propagate_run(c_refraction_shell_from_apparent_propagate, [apparent_zenith%value, index%value, radius_ratio%value], &
+      [apparent_zenith%std_dev, index%std_dev, radius_ratio%std_dev], names, out, status, detail, corr)
+  end subroutine refraction_shell_from_apparent_measured
+
+  subroutine refraction_shell_from_true_measured(true_zenith, index, radius_ratio, out, status, detail, corr)
+    type(astroobs_measured), intent(in) :: true_zenith
+    type(astroobs_measured), intent(in) :: index
+    type(astroobs_measured), intent(in) :: radius_ratio
+    type(astroobs_propagated), intent(inout) :: out
+    integer(c_int32_t), intent(out) :: status
+    type(astroobs_error_detail), intent(inout), optional, target :: detail
+    real(c_double), intent(in), optional :: corr(:,:)
+    character(len=32), parameter :: names(3) = [character(len=32) :: &
+      'true_zenith', 'index', 'radius_ratio']
+    call propagate_run(c_refraction_shell_from_true_propagate, [true_zenith%value, index%value, radius_ratio%value], &
+      [true_zenith%std_dev, index%std_dev, radius_ratio%std_dev], names, out, status, detail, corr)
+  end subroutine refraction_shell_from_true_measured
+
+  subroutine dawes_limit_measured(aperture, out, status, detail, corr)
+    type(astroobs_measured), intent(in) :: aperture
+    type(astroobs_propagated), intent(inout) :: out
+    integer(c_int32_t), intent(out) :: status
+    type(astroobs_error_detail), intent(inout), optional, target :: detail
+    real(c_double), intent(in), optional :: corr(:,:)
+    character(len=32), parameter :: names(1) = [character(len=32) :: &
+      'aperture']
+    call propagate_run(c_dawes_limit_propagate, [aperture%value], &
+      [aperture%std_dev], names, out, status, detail, corr)
+  end subroutine dawes_limit_measured
+
+  subroutine seeing_fwhm_fried_measured(wavelength, r0, out, status, detail, corr)
+    type(astroobs_measured), intent(in) :: wavelength
+    type(astroobs_measured), intent(in) :: r0
+    type(astroobs_propagated), intent(inout) :: out
+    integer(c_int32_t), intent(out) :: status
+    type(astroobs_error_detail), intent(inout), optional, target :: detail
+    real(c_double), intent(in), optional :: corr(:,:)
+    character(len=32), parameter :: names(2) = [character(len=32) :: &
+      'wavelength', 'r0']
+    call propagate_run(c_seeing_fwhm_fried_propagate, [wavelength%value, r0%value], &
+      [wavelength%std_dev, r0%std_dev], names, out, status, detail, corr)
+  end subroutine seeing_fwhm_fried_measured
+
+  subroutine seeing_fwhm_power_measured(fwhm_ref, wavelength, reference_wavelength, out, status, detail, corr)
+    type(astroobs_measured), intent(in) :: fwhm_ref
+    type(astroobs_measured), intent(in) :: wavelength
+    type(astroobs_measured), intent(in) :: reference_wavelength
+    type(astroobs_propagated), intent(inout) :: out
+    integer(c_int32_t), intent(out) :: status
+    type(astroobs_error_detail), intent(inout), optional, target :: detail
+    real(c_double), intent(in), optional :: corr(:,:)
+    character(len=32), parameter :: names(3) = [character(len=32) :: &
+      'fwhm_ref', 'wavelength', 'reference_wavelength']
+    call propagate_run(c_seeing_fwhm_power_propagate, [fwhm_ref%value, wavelength%value, reference_wavelength%value], &
+      [fwhm_ref%std_dev, wavelength%std_dev, reference_wavelength%std_dev], names, out, status, detail, corr)
+  end subroutine seeing_fwhm_power_measured
+
+  subroutine signal_to_noise_measured(source_rate, sky_rate, dark_rate, read_noise, pixels, exposure, out, status, detail, corr)
+    type(astroobs_measured), intent(in) :: source_rate
+    type(astroobs_measured), intent(in) :: sky_rate
+    type(astroobs_measured), intent(in) :: dark_rate
+    type(astroobs_measured), intent(in) :: read_noise
+    type(astroobs_measured), intent(in) :: pixels
+    type(astroobs_measured), intent(in) :: exposure
+    type(astroobs_propagated), intent(inout) :: out
+    integer(c_int32_t), intent(out) :: status
+    type(astroobs_error_detail), intent(inout), optional, target :: detail
+    real(c_double), intent(in), optional :: corr(:,:)
+    character(len=32), parameter :: names(6) = [character(len=32) :: &
+      'source_rate', 'sky_rate', 'dark_rate', 'read_noise', 'pixels', 'exposure']
+    call propagate_run(c_signal_to_noise_propagate, [source_rate%value, sky_rate%value, dark_rate%value, read_noise%value, pixels%value, exposure%value], &
+      [source_rate%std_dev, sky_rate%std_dev, dark_rate%std_dev, read_noise%std_dev, pixels%std_dev, exposure%std_dev], names, out, status, detail, corr)
+  end subroutine signal_to_noise_measured
+
+  subroutine exposure_time_measured(snr, source_rate, sky_rate, dark_rate, read_noise, pixels, out, status, detail, corr)
+    type(astroobs_measured), intent(in) :: snr
+    type(astroobs_measured), intent(in) :: source_rate
+    type(astroobs_measured), intent(in) :: sky_rate
+    type(astroobs_measured), intent(in) :: dark_rate
+    type(astroobs_measured), intent(in) :: read_noise
+    type(astroobs_measured), intent(in) :: pixels
+    type(astroobs_propagated), intent(inout) :: out
+    integer(c_int32_t), intent(out) :: status
+    type(astroobs_error_detail), intent(inout), optional, target :: detail
+    real(c_double), intent(in), optional :: corr(:,:)
+    character(len=32), parameter :: names(6) = [character(len=32) :: &
+      'snr', 'source_rate', 'sky_rate', 'dark_rate', 'read_noise', 'pixels']
+    call propagate_run(c_exposure_time_propagate, [snr%value, source_rate%value, sky_rate%value, dark_rate%value, read_noise%value, pixels%value], &
+      [snr%std_dev, source_rate%std_dev, sky_rate%std_dev, dark_rate%std_dev, read_noise%std_dev, pixels%std_dev], names, out, status, detail, corr)
+  end subroutine exposure_time_measured
+
+  subroutine limiting_source_rate_measured(snr, exposure, sky_rate, dark_rate, read_noise, pixels, out, status, detail, corr)
+    type(astroobs_measured), intent(in) :: snr
+    type(astroobs_measured), intent(in) :: exposure
+    type(astroobs_measured), intent(in) :: sky_rate
+    type(astroobs_measured), intent(in) :: dark_rate
+    type(astroobs_measured), intent(in) :: read_noise
+    type(astroobs_measured), intent(in) :: pixels
+    type(astroobs_propagated), intent(inout) :: out
+    integer(c_int32_t), intent(out) :: status
+    type(astroobs_error_detail), intent(inout), optional, target :: detail
+    real(c_double), intent(in), optional :: corr(:,:)
+    character(len=32), parameter :: names(6) = [character(len=32) :: &
+      'snr', 'exposure', 'sky_rate', 'dark_rate', 'read_noise', 'pixels']
+    call propagate_run(c_limiting_source_rate_propagate, [snr%value, exposure%value, sky_rate%value, dark_rate%value, read_noise%value, pixels%value], &
+      [snr%std_dev, exposure%std_dev, sky_rate%std_dev, dark_rate%std_dev, read_noise%std_dev, pixels%std_dev], names, out, status, detail, corr)
+  end subroutine limiting_source_rate_measured
+
+  subroutine signal_to_noise_ccd_measured(source_rate, sky_rate, dark_rate, read_noise, digitization_noise, pixels, sky_pixels, exposure, out, status, detail, corr)
+    type(astroobs_measured), intent(in) :: source_rate
+    type(astroobs_measured), intent(in) :: sky_rate
+    type(astroobs_measured), intent(in) :: dark_rate
+    type(astroobs_measured), intent(in) :: read_noise
+    type(astroobs_measured), intent(in) :: digitization_noise
+    type(astroobs_measured), intent(in) :: pixels
+    type(astroobs_measured), intent(in) :: sky_pixels
+    type(astroobs_measured), intent(in) :: exposure
+    type(astroobs_propagated), intent(inout) :: out
+    integer(c_int32_t), intent(out) :: status
+    type(astroobs_error_detail), intent(inout), optional, target :: detail
+    real(c_double), intent(in), optional :: corr(:,:)
+    character(len=32), parameter :: names(8) = [character(len=32) :: &
+      'source_rate', 'sky_rate', 'dark_rate', 'read_noise', 'digitization_noise', 'pixels', 'sky_pixels', 'exposure']
+    call propagate_run(c_signal_to_noise_ccd_propagate, [source_rate%value, sky_rate%value, dark_rate%value, read_noise%value, digitization_noise%value, pixels%value, sky_pixels%value, exposure%value], &
+      [source_rate%std_dev, sky_rate%std_dev, dark_rate%std_dev, read_noise%std_dev, digitization_noise%std_dev, pixels%std_dev, sky_pixels%std_dev, exposure%std_dev], names, out, status, detail, corr)
+  end subroutine signal_to_noise_ccd_measured
+
+  subroutine exposure_time_ccd_measured(snr, source_rate, sky_rate, dark_rate, read_noise, digitization_noise, pixels, sky_pixels, out, status, detail, corr)
+    type(astroobs_measured), intent(in) :: snr
+    type(astroobs_measured), intent(in) :: source_rate
+    type(astroobs_measured), intent(in) :: sky_rate
+    type(astroobs_measured), intent(in) :: dark_rate
+    type(astroobs_measured), intent(in) :: read_noise
+    type(astroobs_measured), intent(in) :: digitization_noise
+    type(astroobs_measured), intent(in) :: pixels
+    type(astroobs_measured), intent(in) :: sky_pixels
+    type(astroobs_propagated), intent(inout) :: out
+    integer(c_int32_t), intent(out) :: status
+    type(astroobs_error_detail), intent(inout), optional, target :: detail
+    real(c_double), intent(in), optional :: corr(:,:)
+    character(len=32), parameter :: names(8) = [character(len=32) :: &
+      'snr', 'source_rate', 'sky_rate', 'dark_rate', 'read_noise', 'digitization_noise', 'pixels', 'sky_pixels']
+    call propagate_run(c_exposure_time_ccd_propagate, [snr%value, source_rate%value, sky_rate%value, dark_rate%value, read_noise%value, digitization_noise%value, pixels%value, sky_pixels%value], &
+      [snr%std_dev, source_rate%std_dev, sky_rate%std_dev, dark_rate%std_dev, read_noise%std_dev, digitization_noise%std_dev, pixels%std_dev, sky_pixels%std_dev], names, out, status, detail, corr)
+  end subroutine exposure_time_ccd_measured
+
+  subroutine limiting_source_rate_ccd_measured(snr, exposure, sky_rate, dark_rate, read_noise, digitization_noise, pixels, sky_pixels, out, status, detail, corr)
+    type(astroobs_measured), intent(in) :: snr
+    type(astroobs_measured), intent(in) :: exposure
+    type(astroobs_measured), intent(in) :: sky_rate
+    type(astroobs_measured), intent(in) :: dark_rate
+    type(astroobs_measured), intent(in) :: read_noise
+    type(astroobs_measured), intent(in) :: digitization_noise
+    type(astroobs_measured), intent(in) :: pixels
+    type(astroobs_measured), intent(in) :: sky_pixels
+    type(astroobs_propagated), intent(inout) :: out
+    integer(c_int32_t), intent(out) :: status
+    type(astroobs_error_detail), intent(inout), optional, target :: detail
+    real(c_double), intent(in), optional :: corr(:,:)
+    character(len=32), parameter :: names(8) = [character(len=32) :: &
+      'snr', 'exposure', 'sky_rate', 'dark_rate', 'read_noise', 'digitization_noise', 'pixels', 'sky_pixels']
+    call propagate_run(c_limiting_source_rate_ccd_propagate, [snr%value, exposure%value, sky_rate%value, dark_rate%value, read_noise%value, digitization_noise%value, pixels%value, sky_pixels%value], &
+      [snr%std_dev, exposure%std_dev, sky_rate%std_dev, dark_rate%std_dev, read_noise%std_dev, digitization_noise%std_dev, pixels%std_dev, sky_pixels%std_dev], names, out, status, detail, corr)
+  end subroutine limiting_source_rate_ccd_measured
+
+  !> Shared body of every measured specific: calls the C propagate export.
+  subroutine propagate_run(fn, v, s, names, out, status, detail, corr)
+    procedure(c_propagate_fn) :: fn
+    real(c_double), intent(in), target :: v(:), s(:)
+    character(len=32), intent(in) :: names(:)
+    type(astroobs_propagated), intent(inout) :: out
+    integer(c_int32_t), intent(out) :: status
+    type(astroobs_error_detail), intent(inout), optional, target :: detail
+    real(c_double), intent(in), optional :: corr(:,:)
+    real(c_double), target :: rm(size(v) * size(v)), grad(8), ov, os
+    integer(c_int32_t), target :: note
+    integer :: n, i, pos
+    n = size(v)
+    grad = 0
+    if (present(corr)) then
+      if (size(corr, 1) /= n .or. size(corr, 2) /= n) then
+        status = astroobs_invalid_input
+        return
+      end if
+      rm = reshape(transpose(corr), [n * n])
+    end if
+    if (present(detail)) then
+      if (present(corr)) then
+        status = fn(c_loc(v), c_loc(s), c_loc(rm), c_loc(ov), c_loc(os), c_loc(note), c_loc(grad), c_loc(detail))
+      else
+        status = fn(c_loc(v), c_loc(s), c_null_ptr, c_loc(ov), c_loc(os), c_loc(note), c_loc(grad), c_loc(detail))
+      end if
+    else
+      if (present(corr)) then
+        status = fn(c_loc(v), c_loc(s), c_loc(rm), c_loc(ov), c_loc(os), c_loc(note), c_loc(grad), c_null_ptr)
+      else
+        status = fn(c_loc(v), c_loc(s), c_null_ptr, c_loc(ov), c_loc(os), c_loc(note), c_loc(grad), c_null_ptr)
+      end if
+    end if
+    if (status /= astroobs_ok) return
+    out%value = ov
+    out%std_dev = os
+    out%note = note
+    out%n = n
+    out%gradient = grad
+    out%input = ' '
+    pos = note / 256
+    if (pos >= 1 .and. pos <= n) out%input = names(pos)
+    i = 0
+  end subroutine propagate_run
+
+  !> An exact measured input (deviation zero).
+  function astroobs_exact(value) result(m)
+    real(c_double), intent(in) :: value
+    type(astroobs_measured) :: m
+    m%value = value
+    m%std_dev = 0
+  end function astroobs_exact
+
+  !> The static text of the kind of a note: "no report", "near_limit", "unavailable" or "unknown".
+  function astroobs_note_kind_text(note) result(s)
+    integer(c_int32_t), intent(in) :: note
+    character(len=:), allocatable :: s
+    s = from_c_string(c_note_text(iand(note, 255_c_int32_t)))
+  end function astroobs_note_kind_text
+
+  !> The text of the note of a result: the kind, then ": " and the input name when there is one.
+  function astroobs_note_text(p) result(s)
+    type(astroobs_propagated), intent(in) :: p
+    character(len=:), allocatable :: s
+    s = astroobs_note_kind_text(p%note)
+    if (len_trim(p%input) > 0) s = s // ": " // trim(p%input)
+  end function astroobs_note_text
+
+  function astroobs_measured_note_text(p) result(s)
+    type(astroobs_propagated), intent(in) :: p
+    character(len=:), allocatable :: s
+    s = astroobs_note_text(p)
+  end function astroobs_measured_note_text
+
+
   function astroobs_error_kind(code) result(kind)
     integer(c_int32_t), intent(in) :: code
     integer(c_int32_t) :: kind
@@ -3446,8 +4677,7 @@ contains
       if (chars(n + 1) == c_null_char) exit
       n = n + 1
     end do
-    allocate (character(len=n) :: s)
-    s = transfer(chars(1:n), s)
+    s = transfer(chars(1:n), repeat(' ', n))
   end function from_c_string
 
   function astroobs_error_kind_name(code) result(s)
