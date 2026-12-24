@@ -61,7 +61,7 @@ def unavailable_reason(note: int, names: Sequence[str]) -> str:
     return f"{word}: input {where}"
 
 
-def _correlation(measured: list[object]) -> list[float] | None:
+def _correlation(measured: list[Any]) -> list[float] | None:
     """Row-major correlation from `covariance(other)` of the values, or None for identity."""
     count = len(measured)
     matrix = [1.0 if i == j else 0.0 for i in range(count) for j in range(count)]
@@ -76,7 +76,7 @@ def _correlation(measured: list[object]) -> list[float] | None:
             c: Any = cov(b)
             if not _is_number(c) or c == 0:
                 continue
-            scale = float(a.std_dev) * float(b.std_dev)  # type: ignore[attr-defined]
+            scale = float(a.std_dev) * float(b.std_dev)
             if scale > 0:
                 matrix[i * count + j] = float(c) / scale
                 found = True
@@ -90,8 +90,9 @@ def propagate(name: str, names: Sequence[str], args: Sequence[object]) -> object
 
     lib = library()
     count = len(args)
-    nominals = [float(a.nominal) if is_measured(a) else float(a) for a in args]  # type: ignore[arg-type]
-    deviations = [float(a.std_dev) if is_measured(a) else 0.0 for a in args]
+    loose: list[Any] = list(args)
+    nominals = [float(a.nominal) if is_measured(a) else float(a) for a in loose]
+    deviations = [float(a.std_dev) if is_measured(a) else 0.0 for a in loose]
     values = (ctypes.c_double * count)(*nominals)
     devs = (ctypes.c_double * count)(*deviations)
     positions = [i for i, a in enumerate(args) if is_measured(a)]
