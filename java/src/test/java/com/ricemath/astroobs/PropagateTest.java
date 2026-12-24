@@ -87,8 +87,12 @@ public final class PropagateTest {
     }
 
     /** Every function of the table has an all-Measured overload and a Propagate method. */
-    private static void coverage(List<String> names) throws Exception {
-        check(names.size() >= 50, "reference names " + names.size());
+    private static void coverage(Path header) throws Exception {
+        var names = new ArrayList<String>();
+        var pattern = java.util.regex.Pattern.compile("rm_astroobs_(\\w+?)_propagate\\(");
+        var matcher = pattern.matcher(Files.readString(header));
+        while (matcher.find()) if (!names.contains(matcher.group(1))) names.add(matcher.group(1));
+        check(names.size() >= 55, "propagate functions " + names.size());
         for (String name : names) {
             boolean found = false;
             for (Method m : AstroObs.class.getMethods()) {
@@ -183,13 +187,13 @@ public final class PropagateTest {
     }
 
     /** Run all scenarios.
-     * @param args the path of tests/data/uncertain_reference.tsv
+     * @param args the reference table and the C header of the uncertain calls
      * @throws Exception when a check fails
      */
     public static void main(String[] args) throws Exception {
         long start = System.nanoTime();
         List<String> names = replay(Path.of(args[0]));
-        coverage(names);
+        coverage(Path.of(args[1]));
         correlation();
         limitWarning();
         errors();
