@@ -70,10 +70,8 @@ def main() -> None:
         ]
         scalar = result == "float" and all(t == "float" for _, t in params)
         if scalar and not name.endswith("_f32"):
-            out.append("@overload")
-            out.append(mark(line(name, params, "float")))
-            out.append("@overload")
-            out.append(line(name, [(n, "_M | float") for n, _ in params], "_M"))
+            out.extend(("@overload", mark(line(name, params, "float"))))
+            out.extend(("@overload", line(name, [(n, "_M | float") for n, _ in params], "_M")))
         else:
             out.append(line(name, params, result))
     STUB.write_text(head + "\n".join(out) + "\n", encoding="utf-8")
