@@ -3,7 +3,7 @@
 //! The bound is loose on purpose: it finds a gross slowdown of the plain path, not noise.
 
 use core::hint::black_box;
-use std::ptr::null_mut;
+use core::ptr::null_mut;
 use std::time::Instant;
 
 use ricemath_astro_obs::airmass::airmass_plane_parallel;
@@ -29,23 +29,23 @@ fn best_ns(mut f: impl FnMut(f64) -> f64) -> f64 {
 
 #[test]
 fn plain_c_call_costs_about_the_core_call_and_keeps_its_bits() {
-    let core = best_ns(|z| airmass_plane_parallel(z).unwrap());
+    let core_ns = best_ns(|z| airmass_plane_parallel(z).unwrap());
     let c = best_ns(|z| {
         let mut out = 0.0_f64;
         // SAFETY: `out` is a live, aligned f64; the detail pointer may be null.
-        let code = unsafe { rm_astroobs_airmass_plane_parallel(z, &raw mut out, null_mut()) };
-        assert_eq!(code, 0);
+        let status = unsafe { rm_astroobs_airmass_plane_parallel(z, &raw mut out, null_mut()) };
+        assert_eq!(status, 0);
         out
     });
     assert!(c < 5_000.0, "plain C call takes {c} ns");
     assert!(
-        c < 20.0 * core + 100.0,
-        "plain C call {c} ns against core {core} ns"
+        c < 20.0 * core_ns + 100.0,
+        "plain C call {c} ns against core {core_ns} ns"
     );
     let mut out = 0.0_f64;
     // SAFETY: as above.
-    let code = unsafe { rm_astroobs_airmass_plane_parallel(0.5, &raw mut out, null_mut()) };
-    assert_eq!(code, 0);
+    let status = unsafe { rm_astroobs_airmass_plane_parallel(0.5, &raw mut out, null_mut()) };
+    assert_eq!(status, 0);
     assert_eq!(
         out.to_bits(),
         airmass_plane_parallel(0.5_f64).unwrap().to_bits()
