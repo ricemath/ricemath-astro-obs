@@ -111,9 +111,161 @@ when a file in `ada/` uses `'Epsilon`.
 
 ## Functions
 
-The Ada package has no refraction functions yet.
+### `Refraction_From_Apparent`
 
-Not in this language: differential_refraction, refraction_from_apparent, refraction_from_true, refraction_tan_series, dawes_limit, seeing_fwhm_fried, seeing_fwhm_power
+**In plain words:** Gives the bend of the light from the angle where you see the star. Use it to move between the seen and the true place of a star.
+
+**Ada call:** in package `Ricemath_Astro_Obs.Refraction`.
+
+```ada
+function Refraction_From_Apparent (Apparent_Zenith : Real; Index : Real) return Result;
+```
+
+**Parameters and units:**
+- `apparent_zenith`: the seen angle from straight overhead, in radians. From 0 to pi/2.
+- `index`: the refractive index of the air at the observer. Finite and at least 1.
+
+**Result:** The refraction, in radians (true zenith distance minus apparent zenith distance). It is 0 at the zenith or with an index of 1.
+
+**Errors:** `InvalidInput` names `apparent_zenith` or `index` (first wrong input). `NoValue` when index times sin(z) is above 1 (no ray) or the result is not finite.
+
+**Example:**
+
+```ada
+R : constant Inst.Result := Inst.Refraction_From_Apparent (Apparent_Zenith => 0.7, Index => 1.000293);
+--  R.Value = 2.46816153333283E-04 (Long_Float)
+```
+
+### `Refraction_From_True`
+
+**In plain words:** Gives the bend of the light from the true angle of the star. Use it to move between the seen and the true place of a star.
+
+**Ada call:** in package `Ricemath_Astro_Obs.Refraction`.
+
+```ada
+function Refraction_From_True (True_Zenith : Real; Index : Real) return Result;
+```
+
+**Parameters and units:**
+- `true_zenith`: the true angle from straight overhead, in radians. From 0 to pi/2.
+- `index`: the refractive index of the air at the observer. Finite and at least 1.
+
+**Result:** The refraction, in radians. It is 0 at the zenith or with an index of 1.
+
+**Errors:** `InvalidInput` names `true_zenith` or `index`. `NoValue` when the result is not finite.
+
+**Example:**
+
+```ada
+R : constant Inst.Result := Inst.Refraction_From_True (True_Zenith => 0.7, Index => 1.000293);
+--  R.Value = 2.46692579874991E-04 (Long_Float)
+```
+
+### `Differential_Refraction`
+
+**In plain words:** Gives how much the bend differs between two indexes (two colours) for the same true angle. Use it to move between the seen and the true place of a star.
+
+**Ada call:** in package `Ricemath_Astro_Obs.Refraction`.
+
+```ada
+function Differential_Refraction (True_Zenith : Real; Index_1 : Real; Index_2 : Real) return Result;
+```
+
+**Parameters and units:**
+- `true_zenith`: the true angle from straight overhead, in radians. From 0 to pi/2.
+- `index_1`, `index_2`: the two refractive indexes. Finite and at least 1.
+
+**Result:** The refraction at `index_2` minus the one at `index_1`, in radians. It is 0 at the zenith or when the indexes are equal.
+
+**Errors:** `InvalidInput` names `true_zenith`, `index_1` or `index_2`, in this order. `NoValue` when the result is not finite.
+
+**Example:**
+
+```ada
+R : constant Inst.Result := Inst.Differential_Refraction (True_Zenith => 0.7, Index_1 => 1.000293, Index_2 => 1.0003);
+--  R.Value = 5.89128531701532E-06 (Long_Float)
+```
+
+### `Refraction_Tan_Series`
+
+**In plain words:** Gives the bend of the light from a two-term series in the tangent. Use it to move between the seen and the true place of a star.
+
+**Ada call:** in package `Ricemath_Astro_Obs.Refraction`.
+
+```ada
+function Refraction_Tan_Series (Apparent_Zenith : Real; A : Real; B : Real) return Result;
+```
+
+**Parameters and units:**
+- `apparent_zenith`: the seen angle from straight overhead, in radians. At least 0 and less than pi/2.
+- `a`, `b`: the two coefficients of the series, in radians. Finite.
+
+**Result:** The refraction t (a + b t^2) with t = tan(z), in radians.
+
+**Errors:** `InvalidInput` names `apparent_zenith`, `a` or `b`. `NoValue` when the result is not finite.
+
+**Example:**
+
+```ada
+R : constant Inst.Result := Inst.Refraction_Tan_Series (Apparent_Zenith => 0.7, A => 0.000291, B => -0.0000003);
+--  R.Value = 2.44926650339098E-04 (Long_Float)
+```
+
+### `Refraction_Shell_From_Apparent`
+
+**In plain words:** Gives the bend of the light in a round shell of air, from the seen angle. Use it to move between the seen and the true place of a star.
+
+**Ada call:** in package `Ricemath_Astro_Obs.Refraction`.
+
+```ada
+function Refraction_Shell_From_Apparent (Apparent_Zenith : Real; Index : Real; Radius_Ratio : Real) return Result;
+```
+
+**Parameters and units:**
+- `apparent_zenith`: the seen angle from straight overhead, in radians. From 0 to pi/2.
+- `index`: the refractive index at the observer. Finite and at least 1.
+- `radius_ratio`: the radius of the observer over the thickness of the shell. Finite, above 0, at most a quarter of the largest value.
+
+**Result:** The refraction, in radians. It is 0 at the zenith or with an index of 1.
+
+**Errors:** `InvalidInput` names `apparent_zenith`, `index` or `radius_ratio`. `NoValue` when the sine at the shell top is above 1 or the result is not finite.
+
+**Example:**
+
+```ada
+R : constant Inst.Result := Inst.Refraction_Shell_From_Apparent (Apparent_Zenith => 0.7, Index => 1.000293, Radius_Ratio => 800.0);
+--  R.Value = 2.46290001447318E-04 (Long_Float)
+```
+
+### `Refraction_Shell_From_True`
+
+**In plain words:** Gives the bend of the light in a round shell of air, from the true angle. Use it to move between the seen and the true place of a star.
+
+**Ada call:** in package `Ricemath_Astro_Obs.Refraction`.
+
+```ada
+function Refraction_Shell_From_True (True_Zenith : Real; Index : Real; Radius_Ratio : Real) return Result;
+```
+
+**Parameters and units:**
+- `true_zenith`: the true angle from straight overhead, in radians. From 0 to pi/2.
+- `index`: the refractive index at the observer. Finite and at least 1.
+- `radius_ratio`: the radius of the observer over the thickness of the shell. Finite, above 0, at most a quarter of the largest value.
+
+**Result:** The refraction, in radians, found by at most 200 bisection steps. It is 0 at the zenith or with an index of 1.
+
+**Errors:** `InvalidInput` names `true_zenith`, `index` or `radius_ratio`. `NoValue` when the result is not finite.
+
+**Example:**
+
+```ada
+R : constant Inst.Result := Inst.Refraction_Shell_From_True (True_Zenith => 0.7, Index => 1.000293, Radius_Ratio => 800.0);
+--  R.Value = 2.46167171382594E-04 (Long_Float)
+```
+
+The `Refraction` package has no form with an uncertainty yet (no `Measured` overload); this is open work.
+
+Not in this language: dawes_limit, seeing_fwhm_fried, seeing_fwhm_power
 
 ### `Airmass_Plane_Parallel`
 
