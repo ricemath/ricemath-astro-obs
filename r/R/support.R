@@ -80,6 +80,13 @@
   devs <- vapply(seq_along(args), function(i) pick(i, dev, 0), numeric(1L))
   corr <- .rm_correlation(args, measured, devs, env)
   res <- .Call(paste0("rmr_", name, "_propagate"), values, devs, corr)
+  res$corr <- corr
+  .rm_finish(res, name, names, args, values, measured, env)
+}
+
+# Turns the answer of a _propagate call into an error, a warning or the result. Tests call it
+# with a canned answer.
+.rm_finish <- function(res, name, names, args, values, measured, env) {
   if (res$status != 0L) {
     stop(.rm_condition(
       paste0(
