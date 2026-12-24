@@ -45,7 +45,7 @@ def outcomes(tmp_path_factory: pytest.TempPathFactory) -> dict[str, tuple[int, b
     install = subprocess.run(
         ["/R", "CMD", "INSTALL", "r"],  # literal argv; the library goes in through R_LIBS
         cwd=ROOT,
-        env={**os.environ, "R_LIBS": str(lib)},
+        env=os.environ | {"R_LIBS": str(lib)},
         executable=str(R_CMD),  # argv[0] is only a name; the program is the shutil.which path
         capture_output=True,
         text=True,
@@ -61,7 +61,7 @@ def outcomes(tmp_path_factory: pytest.TempPathFactory) -> dict[str, tuple[int, b
         ],
         input=SCRIPT,
         cwd=ROOT,
-        env={**os.environ, "R_LIBS": str(lib)},
+        env=os.environ | {"R_LIBS": str(lib)},
         executable=str(R_BIN),  # argv[0] is only a name; the program is the shutil.which path
         capture_output=True,
         text=True,
