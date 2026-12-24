@@ -190,6 +190,29 @@ reason: must be finite, at least 0 and less than pi/2
 error: invalid input zenith: must be finite, at least 0 and less than pi/2
 ```
 
+## Uncertainty
+
+Each function in the scope of [docs/uncertainty-scope.md](uncertainty-scope.md) has a second call with a standard deviation. The plain call is the same as before: its signature, its result and its error messages do not change, and it needs no extra argument. The `U` form takes `Measured` values from `NewMeasured(value, stdDev)` and returns `Uncertain` with `Value` and `StdDev`. The `Propagate` form takes slices and an optional correlation matrix, and also returns the gradient. The value of the `U` form has the bits of the plain call.
+
+The two calls side by side, with the plain call first:
+
+```go
+plain, _ := astroobs.AirmassPlaneParallel(0.5)
+zenith, _ := astroobs.NewMeasured(0.5, 0.01)
+result, _ := astroobs.AirmassPlaneParallelU(zenith)
+fmt.Printf("plain: %.6f\n", plain)
+fmt.Printf("uncertain: %.6f +/- %.6f\n", result.Value, result.StdDev)
+```
+
+The output is:
+
+```text
+plain: 1.139494
+uncertain: 1.139494 +/- 0.006225
+```
+
+A function that takes arrays (`langley_fit`, `magnitude_total`, `ozone_cross_section_interpolated`, `ozone_optical_depth_from_table`) has no uncertainty form. A plain call does not change.
+
 ## cgo package
 
 Import `ricemath.com/astro-obs/cgo` as `astroobscgo` for the Rust results through the C library. Build the static library from the repository root before building or testing this package:
