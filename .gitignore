@@ -17,3 +17,13 @@ r/src/*.dll
 /wasm/js/LICENSE-APACHE
 /wasm/js/NOTICE
 /wasm/js/*.tgz
+# Scratch and build output: never tracked (tools/gate.sh fails on tracked matches).
+*.orig
+*.tmp
+.grok-write-*
+.scratch*/
+perl/blib/
+perl/pm_to_blib
+perl/MYMETA.*
+python/build/
+obj/
