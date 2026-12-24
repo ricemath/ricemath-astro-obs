@@ -21,7 +21,7 @@ package body Snr_Tests is
       type Args is array (1 .. 8) of Real;
       type Reals is array (Positive range <>) of Real;
       Z : constant Real := Real'Value ("0.0");
-      E : constant Real := Real'Epsilon;
+      E : constant Real := Real'Model_Epsilon;
       function Num (V : String) return Real is
         (if V = "-" then 0.0 elsif V = "nan" then Z / Z elsif V = "inf" then 1.0 / Z
          elsif V = "-inf" then -1.0 / Z else Real'Value (V));
