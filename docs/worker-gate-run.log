@@ -2585,3 +2585,21 @@ Java binding: PASS
 0 issues.
 
 == Go: tests with the race detector, benchmarks once
+ok  	ricemath.com/astro-obs	13.565s
+ok  	ricemath.com/astro-obs/cgo	1.240s
+?   	ricemath.com/astro-obs/internal/fixture	[no test files]
+PASS
+ok  	ricemath.com/astro-obs	0.007s
+goos: linux
+goarch: amd64
+pkg: ricemath.com/astro-obs/cgo
+cpu: Intel(R) Xeon(R) CPU E5-2650 v4 @ 2.20GHz
+BenchmarkSignalToNoiseGo-48            	       1	      1619 ns/op
+BenchmarkSignalToNoiseCgo-48           	       1	     31979 ns/op
+BenchmarkAirmassPlaneParallelGo-48     	       1	      2377 ns/op
+BenchmarkAirmassPlaneParallelCgo-48    	       1	     18048 ns/op
+PASS
+ok  	ricemath.com/astro-obs/cgo	0.021s
+?   	ricemath.com/astro-obs/internal/fixture	[no test files]
+
+== Go: cross builds linux/arm64 darwin/arm64 windows/amd64 js/wasm, big-endian linux/s390x
