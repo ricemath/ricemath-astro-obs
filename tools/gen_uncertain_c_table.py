@@ -40,9 +40,9 @@ for name, n in rows.items():
     int32_t note = 0, code, c;
     double corr[64] = {{ 0 }};
     int i;
-    for (i = 0; i < {n}; ++i) corr[i * {n} + i] = 1.0;
+    for (i = 0; i < {n}; ++i) {{ corr[i * {n} + i] = 1.0; }}
     c = rm_astroobs_{name}({pl}, plain, NULL);
-    if (c != 0) return c;
+    if (c != 0) {{ return c; }}
     code = rm_astroobs_{name}_u({u}, y, NULL);
     *code32 = rm_astroobs_{name}_f32_u({u32}, y32, NULL);
     c = rm_astroobs_{name}_propagate(v, sd, corr, ov, os, &note, grad, NULL);

@@ -8,9 +8,9 @@ static int32_t run_airmass_plane_parallel(const double *v, const double *sd, dou
     int32_t note = 0, code, c;
     double corr[64] = { 0 };
     int i;
-    for (i = 0; i < 1; ++i) corr[i * 1 + i] = 1.0;
+    for (i = 0; i < 1; ++i) { corr[i * 1 + i] = 1.0; }
     c = rm_astroobs_airmass_plane_parallel(v[0], plain, NULL);
-    if (c != 0) return c;
+    if (c != 0) { return c; }
     code = rm_astroobs_airmass_plane_parallel_u(mk(v[0], sd[0]), y, NULL);
     *code32 = rm_astroobs_airmass_plane_parallel_f32_u(mk32((float) v[0], (float) sd[0]), y32, NULL);
     c = rm_astroobs_airmass_plane_parallel_propagate(v, sd, corr, ov, os, &note, grad, NULL);
@@ -22,9 +22,9 @@ static int32_t run_airmass_spherical(const double *v, const double *sd, double *
     int32_t note = 0, code, c;
     double corr[64] = { 0 };
     int i;
-    for (i = 0; i < 2; ++i) corr[i * 2 + i] = 1.0;
+    for (i = 0; i < 2; ++i) { corr[i * 2 + i] = 1.0; }
     c = rm_astroobs_airmass_spherical(v[0], v[1], plain, NULL);
-    if (c != 0) return c;
+    if (c != 0) { return c; }
     code = rm_astroobs_airmass_spherical_u(mk(v[0], sd[0]), mk(v[1], sd[1]), y, NULL);
     *code32 = rm_astroobs_airmass_spherical_f32_u(mk32((float) v[0], (float) sd[0]), mk32((float) v[1], (float) sd[1]), y32, NULL);
     c = rm_astroobs_airmass_spherical_propagate(v, sd, corr, ov, os, &note, grad, NULL);
@@ -36,9 +36,9 @@ static int32_t run_observed_magnitude(const double *v, const double *sd, double 
     int32_t note = 0, code, c;
     double corr[64] = { 0 };
     int i;
-    for (i = 0; i < 3; ++i) corr[i * 3 + i] = 1.0;
+    for (i = 0; i < 3; ++i) { corr[i * 3 + i] = 1.0; }
     c = rm_astroobs_observed_magnitude(v[0], v[1], v[2], plain, NULL);
-    if (c != 0) return c;
+    if (c != 0) { return c; }
     code = rm_astroobs_observed_magnitude_u(mk(v[0], sd[0]), mk(v[1], sd[1]), mk(v[2], sd[2]), y, NULL);
     *code32 = rm_astroobs_observed_magnitude_f32_u(mk32((float) v[0], (float) sd[0]), mk32((float) v[1], (float) sd[1]), mk32((float) v[2], (float) sd[2]), y32, NULL);
     c = rm_astroobs_observed_magnitude_propagate(v, sd, corr, ov, os, &note, grad, NULL);
@@ -50,9 +50,9 @@ static int32_t run_extra_atmospheric_magnitude(const double *v, const double *sd
     int32_t note = 0, code, c;
     double corr[64] = { 0 };
     int i;
-    for (i = 0; i < 3; ++i) corr[i * 3 + i] = 1.0;
+    for (i = 0; i < 3; ++i) { corr[i * 3 + i] = 1.0; }
     c = rm_astroobs_extra_atmospheric_magnitude(v[0], v[1], v[2], plain, NULL);
-    if (c != 0) return c;
+    if (c != 0) { return c; }
     code = rm_astroobs_extra_atmospheric_magnitude_u(mk(v[0], sd[0]), mk(v[1], sd[1]), mk(v[2], sd[2]), y, NULL);
     *code32 = rm_astroobs_extra_atmospheric_magnitude_f32_u(mk32((float) v[0], (float) sd[0]), mk32((float) v[1], (float) sd[1]), mk32((float) v[2], (float) sd[2]), y32, NULL);
     c = rm_astroobs_extra_atmospheric_magnitude_propagate(v, sd, corr, ov, os, &note, grad, NULL);
@@ -64,9 +64,9 @@ static int32_t run_transmission(const double *v, const double *sd, double *plain
     int32_t note = 0, code, c;
     double corr[64] = { 0 };
     int i;
-    for (i = 0; i < 2; ++i) corr[i * 2 + i] = 1.0;
+    for (i = 0; i < 2; ++i) { corr[i * 2 + i] = 1.0; }
     c = rm_astroobs_transmission(v[0], v[1], plain, NULL);
-    if (c != 0) return c;
+    if (c != 0) { return c; }
     code = rm_astroobs_transmission_u(mk(v[0], sd[0]), mk(v[1], sd[1]), y, NULL);
     *code32 = rm_astroobs_transmission_f32_u(mk32((float) v[0], (float) sd[0]), mk32((float) v[1], (float) sd[1]), y32, NULL);
     c = rm_astroobs_transmission_propagate(v, sd, corr, ov, os, &note, grad, NULL);
@@ -78,9 +78,9 @@ static int32_t run_extinction_from_optical_depth(const double *v, const double *
     int32_t note = 0, code, c;
     double corr[64] = { 0 };
     int i;
-    for (i = 0; i < 1; ++i) corr[i * 1 + i] = 1.0;
+    for (i = 0; i < 1; ++i) { corr[i * 1 + i] = 1.0; }
     c = rm_astroobs_extinction_from_optical_depth(v[0], plain, NULL);
-    if (c != 0) return c;
+    if (c != 0) { return c; }
     code = rm_astroobs_extinction_from_optical_depth_u(mk(v[0], sd[0]), y, NULL);
     *code32 = rm_astroobs_extinction_from_optical_depth_f32_u(mk32((float) v[0], (float) sd[0]), y32, NULL);
     c = rm_astroobs_extinction_from_optical_depth_propagate(v, sd, corr, ov, os, &note, grad, NULL);
@@ -92,9 +92,9 @@ static int32_t run_optical_depth_from_extinction(const double *v, const double *
     int32_t note = 0, code, c;
     double corr[64] = { 0 };
     int i;
-    for (i = 0; i < 1; ++i) corr[i * 1 + i] = 1.0;
+    for (i = 0; i < 1; ++i) { corr[i * 1 + i] = 1.0; }
     c = rm_astroobs_optical_depth_from_extinction(v[0], plain, NULL);
-    if (c != 0) return c;
+    if (c != 0) { return c; }
     code = rm_astroobs_optical_depth_from_extinction_u(mk(v[0], sd[0]), y, NULL);
     *code32 = rm_astroobs_optical_depth_from_extinction_f32_u(mk32((float) v[0], (float) sd[0]), y32, NULL);
     c = rm_astroobs_optical_depth_from_extinction_propagate(v, sd, corr, ov, os, &note, grad, NULL);
@@ -106,9 +106,9 @@ static int32_t run_optical_depth_power_law(const double *v, const double *sd, do
     int32_t note = 0, code, c;
     double corr[64] = { 0 };
     int i;
-    for (i = 0; i < 4; ++i) corr[i * 4 + i] = 1.0;
+    for (i = 0; i < 4; ++i) { corr[i * 4 + i] = 1.0; }
     c = rm_astroobs_optical_depth_power_law(v[0], v[1], v[2], v[3], plain, NULL);
-    if (c != 0) return c;
+    if (c != 0) { return c; }
     code = rm_astroobs_optical_depth_power_law_u(mk(v[0], sd[0]), mk(v[1], sd[1]), mk(v[2], sd[2]), mk(v[3], sd[3]), y, NULL);
     *code32 = rm_astroobs_optical_depth_power_law_f32_u(mk32((float) v[0], (float) sd[0]), mk32((float) v[1], (float) sd[1]), mk32((float) v[2], (float) sd[2]), mk32((float) v[3], (float) sd[3]), y32, NULL);
     c = rm_astroobs_optical_depth_power_law_propagate(v, sd, corr, ov, os, &note, grad, NULL);
@@ -120,9 +120,9 @@ static int32_t run_angstrom_exponent(const double *v, const double *sd, double *
     int32_t note = 0, code, c;
     double corr[64] = { 0 };
     int i;
-    for (i = 0; i < 4; ++i) corr[i * 4 + i] = 1.0;
+    for (i = 0; i < 4; ++i) { corr[i * 4 + i] = 1.0; }
     c = rm_astroobs_angstrom_exponent(v[0], v[1], v[2], v[3], plain, NULL);
-    if (c != 0) return c;
+    if (c != 0) { return c; }
     code = rm_astroobs_angstrom_exponent_u(mk(v[0], sd[0]), mk(v[1], sd[1]), mk(v[2], sd[2]), mk(v[3], sd[3]), y, NULL);
     *code32 = rm_astroobs_angstrom_exponent_f32_u(mk32((float) v[0], (float) sd[0]), mk32((float) v[1], (float) sd[1]), mk32((float) v[2], (float) sd[2]), mk32((float) v[3], (float) sd[3]), y32, NULL);
     c = rm_astroobs_angstrom_exponent_propagate(v, sd, corr, ov, os, &note, grad, NULL);
@@ -134,9 +134,9 @@ static int32_t run_rayleigh_optical_depth(const double *v, const double *sd, dou
     int32_t note = 0, code, c;
     double corr[64] = { 0 };
     int i;
-    for (i = 0; i < 5; ++i) corr[i * 5 + i] = 1.0;
+    for (i = 0; i < 5; ++i) { corr[i * 5 + i] = 1.0; }
     c = rm_astroobs_rayleigh_optical_depth(v[0], v[1], v[2], v[3], v[4], plain, NULL);
-    if (c != 0) return c;
+    if (c != 0) { return c; }
     code = rm_astroobs_rayleigh_optical_depth_u(mk(v[0], sd[0]), mk(v[1], sd[1]), mk(v[2], sd[2]), mk(v[3], sd[3]), mk(v[4], sd[4]), y, NULL);
     *code32 = rm_astroobs_rayleigh_optical_depth_f32_u(mk32((float) v[0], (float) sd[0]), mk32((float) v[1], (float) sd[1]), mk32((float) v[2], (float) sd[2]), mk32((float) v[3], (float) sd[3]), mk32((float) v[4], (float) sd[4]), y32, NULL);
     c = rm_astroobs_rayleigh_optical_depth_propagate(v, sd, corr, ov, os, &note, grad, NULL);
@@ -148,9 +148,9 @@ static int32_t run_ab_magnitude(const double *v, const double *sd, double *plain
     int32_t note = 0, code, c;
     double corr[64] = { 0 };
     int i;
-    for (i = 0; i < 1; ++i) corr[i * 1 + i] = 1.0;
+    for (i = 0; i < 1; ++i) { corr[i * 1 + i] = 1.0; }
     c = rm_astroobs_ab_magnitude(v[0], plain, NULL);
-    if (c != 0) return c;
+    if (c != 0) { return c; }
     code = rm_astroobs_ab_magnitude_u(mk(v[0], sd[0]), y, NULL);
     *code32 = rm_astroobs_ab_magnitude_f32_u(mk32((float) v[0], (float) sd[0]), y32, NULL);
     c = rm_astroobs_ab_magnitude_propagate(v, sd, corr, ov, os, &note, grad, NULL);
@@ -162,9 +162,9 @@ static int32_t run_flux_density_from_ab(const double *v, const double *sd, doubl
     int32_t note = 0, code, c;
     double corr[64] = { 0 };
     int i;
-    for (i = 0; i < 1; ++i) corr[i * 1 + i] = 1.0;
+    for (i = 0; i < 1; ++i) { corr[i * 1 + i] = 1.0; }
     c = rm_astroobs_flux_density_from_ab(v[0], plain, NULL);
-    if (c != 0) return c;
+    if (c != 0) { return c; }
     code = rm_astroobs_flux_density_from_ab_u(mk(v[0], sd[0]), y, NULL);
     *code32 = rm_astroobs_flux_density_from_ab_f32_u(mk32((float) v[0], (float) sd[0]), y32, NULL);
     c = rm_astroobs_flux_density_from_ab_propagate(v, sd, corr, ov, os, &note, grad, NULL);
@@ -176,9 +176,9 @@ static int32_t run_st_magnitude(const double *v, const double *sd, double *plain
     int32_t note = 0, code, c;
     double corr[64] = { 0 };
     int i;
-    for (i = 0; i < 1; ++i) corr[i * 1 + i] = 1.0;
+    for (i = 0; i < 1; ++i) { corr[i * 1 + i] = 1.0; }
     c = rm_astroobs_st_magnitude(v[0], plain, NULL);
-    if (c != 0) return c;
+    if (c != 0) { return c; }
     code = rm_astroobs_st_magnitude_u(mk(v[0], sd[0]), y, NULL);
     *code32 = rm_astroobs_st_magnitude_f32_u(mk32((float) v[0], (float) sd[0]), y32, NULL);
     c = rm_astroobs_st_magnitude_propagate(v, sd, corr, ov, os, &note, grad, NULL);
@@ -190,9 +190,9 @@ static int32_t run_flux_density_from_st(const double *v, const double *sd, doubl
     int32_t note = 0, code, c;
     double corr[64] = { 0 };
     int i;
-    for (i = 0; i < 1; ++i) corr[i * 1 + i] = 1.0;
+    for (i = 0; i < 1; ++i) { corr[i * 1 + i] = 1.0; }
     c = rm_astroobs_flux_density_from_st(v[0], plain, NULL);
-    if (c != 0) return c;
+    if (c != 0) { return c; }
     code = rm_astroobs_flux_density_from_st_u(mk(v[0], sd[0]), y, NULL);
     *code32 = rm_astroobs_flux_density_from_st_f32_u(mk32((float) v[0], (float) sd[0]), y32, NULL);
     c = rm_astroobs_flux_density_from_st_propagate(v, sd, corr, ov, os, &note, grad, NULL);
@@ -204,9 +204,9 @@ static int32_t run_surface_brightness(const double *v, const double *sd, double 
     int32_t note = 0, code, c;
     double corr[64] = { 0 };
     int i;
-    for (i = 0; i < 2; ++i) corr[i * 2 + i] = 1.0;
+    for (i = 0; i < 2; ++i) { corr[i * 2 + i] = 1.0; }
     c = rm_astroobs_surface_brightness(v[0], v[1], plain, NULL);
-    if (c != 0) return c;
+    if (c != 0) { return c; }
     code = rm_astroobs_surface_brightness_u(mk(v[0], sd[0]), mk(v[1], sd[1]), y, NULL);
     *code32 = rm_astroobs_surface_brightness_f32_u(mk32((float) v[0], (float) sd[0]), mk32((float) v[1], (float) sd[1]), y32, NULL);
     c = rm_astroobs_surface_brightness_propagate(v, sd, corr, ov, os, &note, grad, NULL);
@@ -218,9 +218,9 @@ static int32_t run_apparent_magnitude(const double *v, const double *sd, double 
     int32_t note = 0, code, c;
     double corr[64] = { 0 };
     int i;
-    for (i = 0; i < 2; ++i) corr[i * 2 + i] = 1.0;
+    for (i = 0; i < 2; ++i) { corr[i * 2 + i] = 1.0; }
     c = rm_astroobs_apparent_magnitude(v[0], v[1], plain, NULL);
-    if (c != 0) return c;
+    if (c != 0) { return c; }
     code = rm_astroobs_apparent_magnitude_u(mk(v[0], sd[0]), mk(v[1], sd[1]), y, NULL);
     *code32 = rm_astroobs_apparent_magnitude_f32_u(mk32((float) v[0], (float) sd[0]), mk32((float) v[1], (float) sd[1]), y32, NULL);
     c = rm_astroobs_apparent_magnitude_propagate(v, sd, corr, ov, os, &note, grad, NULL);
@@ -232,9 +232,9 @@ static int32_t run_magnitude_error_from_snr(const double *v, const double *sd, d
     int32_t note = 0, code, c;
     double corr[64] = { 0 };
     int i;
-    for (i = 0; i < 1; ++i) corr[i * 1 + i] = 1.0;
+    for (i = 0; i < 1; ++i) { corr[i * 1 + i] = 1.0; }
     c = rm_astroobs_magnitude_error_from_snr(v[0], plain, NULL);
-    if (c != 0) return c;
+    if (c != 0) { return c; }
     code = rm_astroobs_magnitude_error_from_snr_u(mk(v[0], sd[0]), y, NULL);
     *code32 = rm_astroobs_magnitude_error_from_snr_f32_u(mk32((float) v[0], (float) sd[0]), y32, NULL);
     c = rm_astroobs_magnitude_error_from_snr_propagate(v, sd, corr, ov, os, &note, grad, NULL);
@@ -246,9 +246,9 @@ static int32_t run_ozone_column_from_dobson(const double *v, const double *sd, d
     int32_t note = 0, code, c;
     double corr[64] = { 0 };
     int i;
-    for (i = 0; i < 1; ++i) corr[i * 1 + i] = 1.0;
+    for (i = 0; i < 1; ++i) { corr[i * 1 + i] = 1.0; }
     c = rm_astroobs_ozone_column_from_dobson(v[0], plain, NULL);
-    if (c != 0) return c;
+    if (c != 0) { return c; }
     code = rm_astroobs_ozone_column_from_dobson_u(mk(v[0], sd[0]), y, NULL);
     *code32 = rm_astroobs_ozone_column_from_dobson_f32_u(mk32((float) v[0], (float) sd[0]), y32, NULL);
     c = rm_astroobs_ozone_column_from_dobson_propagate(v, sd, corr, ov, os, &note, grad, NULL);
@@ -260,9 +260,9 @@ static int32_t run_ozone_optical_depth(const double *v, const double *sd, double
     int32_t note = 0, code, c;
     double corr[64] = { 0 };
     int i;
-    for (i = 0; i < 2; ++i) corr[i * 2 + i] = 1.0;
+    for (i = 0; i < 2; ++i) { corr[i * 2 + i] = 1.0; }
     c = rm_astroobs_ozone_optical_depth(v[0], v[1], plain, NULL);
-    if (c != 0) return c;
+    if (c != 0) { return c; }
     code = rm_astroobs_ozone_optical_depth_u(mk(v[0], sd[0]), mk(v[1], sd[1]), y, NULL);
     *code32 = rm_astroobs_ozone_optical_depth_f32_u(mk32((float) v[0], (float) sd[0]), mk32((float) v[1], (float) sd[1]), y32, NULL);
     c = rm_astroobs_ozone_optical_depth_propagate(v, sd, corr, ov, os, &note, grad, NULL);
@@ -274,9 +274,9 @@ static int32_t run_ozone_extinction_magnitude(const double *v, const double *sd,
     int32_t note = 0, code, c;
     double corr[64] = { 0 };
     int i;
-    for (i = 0; i < 2; ++i) corr[i * 2 + i] = 1.0;
+    for (i = 0; i < 2; ++i) { corr[i * 2 + i] = 1.0; }
     c = rm_astroobs_ozone_extinction_magnitude(v[0], v[1], plain, NULL);
-    if (c != 0) return c;
+    if (c != 0) { return c; }
     code = rm_astroobs_ozone_extinction_magnitude_u(mk(v[0], sd[0]), mk(v[1], sd[1]), y, NULL);
     *code32 = rm_astroobs_ozone_extinction_magnitude_f32_u(mk32((float) v[0], (float) sd[0]), mk32((float) v[1], (float) sd[1]), y32, NULL);
     c = rm_astroobs_ozone_extinction_magnitude_propagate(v, sd, corr, ov, os, &note, grad, NULL);
@@ -288,9 +288,9 @@ static int32_t run_plate_scale(const double *v, const double *sd, double *plain,
     int32_t note = 0, code, c;
     double corr[64] = { 0 };
     int i;
-    for (i = 0; i < 1; ++i) corr[i * 1 + i] = 1.0;
+    for (i = 0; i < 1; ++i) { corr[i * 1 + i] = 1.0; }
     c = rm_astroobs_plate_scale(v[0], plain, NULL);
-    if (c != 0) return c;
+    if (c != 0) { return c; }
     code = rm_astroobs_plate_scale_u(mk(v[0], sd[0]), y, NULL);
     *code32 = rm_astroobs_plate_scale_f32_u(mk32((float) v[0], (float) sd[0]), y32, NULL);
     c = rm_astroobs_plate_scale_propagate(v, sd, corr, ov, os, &note, grad, NULL);
@@ -302,9 +302,9 @@ static int32_t run_angular_size(const double *v, const double *sd, double *plain
     int32_t note = 0, code, c;
     double corr[64] = { 0 };
     int i;
-    for (i = 0; i < 2; ++i) corr[i * 2 + i] = 1.0;
+    for (i = 0; i < 2; ++i) { corr[i * 2 + i] = 1.0; }
     c = rm_astroobs_angular_size(v[0], v[1], plain, NULL);
-    if (c != 0) return c;
+    if (c != 0) { return c; }
     code = rm_astroobs_angular_size_u(mk(v[0], sd[0]), mk(v[1], sd[1]), y, NULL);
     *code32 = rm_astroobs_angular_size_f32_u(mk32((float) v[0], (float) sd[0]), mk32((float) v[1], (float) sd[1]), y32, NULL);
     c = rm_astroobs_angular_size_propagate(v, sd, corr, ov, os, &note, grad, NULL);
@@ -316,9 +316,9 @@ static int32_t run_size_from_angle(const double *v, const double *sd, double *pl
     int32_t note = 0, code, c;
     double corr[64] = { 0 };
     int i;
-    for (i = 0; i < 2; ++i) corr[i * 2 + i] = 1.0;
+    for (i = 0; i < 2; ++i) { corr[i * 2 + i] = 1.0; }
     c = rm_astroobs_size_from_angle(v[0], v[1], plain, NULL);
-    if (c != 0) return c;
+    if (c != 0) { return c; }
     code = rm_astroobs_size_from_angle_u(mk(v[0], sd[0]), mk(v[1], sd[1]), y, NULL);
     *code32 = rm_astroobs_size_from_angle_f32_u(mk32((float) v[0], (float) sd[0]), mk32((float) v[1], (float) sd[1]), y32, NULL);
     c = rm_astroobs_size_from_angle_propagate(v, sd, corr, ov, os, &note, grad, NULL);
@@ -330,9 +330,9 @@ static int32_t run_focal_plane_angle(const double *v, const double *sd, double *
     int32_t note = 0, code, c;
     double corr[64] = { 0 };
     int i;
-    for (i = 0; i < 2; ++i) corr[i * 2 + i] = 1.0;
+    for (i = 0; i < 2; ++i) { corr[i * 2 + i] = 1.0; }
     c = rm_astroobs_focal_plane_angle(v[0], v[1], plain, NULL);
-    if (c != 0) return c;
+    if (c != 0) { return c; }
     code = rm_astroobs_focal_plane_angle_u(mk(v[0], sd[0]), mk(v[1], sd[1]), y, NULL);
     *code32 = rm_astroobs_focal_plane_angle_f32_u(mk32((float) v[0], (float) sd[0]), mk32((float) v[1], (float) sd[1]), y32, NULL);
     c = rm_astroobs_focal_plane_angle_propagate(v, sd, corr, ov, os, &note, grad, NULL);
@@ -344,9 +344,9 @@ static int32_t run_focal_plane_offset(const double *v, const double *sd, double 
     int32_t note = 0, code, c;
     double corr[64] = { 0 };
     int i;
-    for (i = 0; i < 2; ++i) corr[i * 2 + i] = 1.0;
+    for (i = 0; i < 2; ++i) { corr[i * 2 + i] = 1.0; }
     c = rm_astroobs_focal_plane_offset(v[0], v[1], plain, NULL);
-    if (c != 0) return c;
+    if (c != 0) { return c; }
     code = rm_astroobs_focal_plane_offset_u(mk(v[0], sd[0]), mk(v[1], sd[1]), y, NULL);
     *code32 = rm_astroobs_focal_plane_offset_f32_u(mk32((float) v[0], (float) sd[0]), mk32((float) v[1], (float) sd[1]), y32, NULL);
     c = rm_astroobs_focal_plane_offset_propagate(v, sd, corr, ov, os, &note, grad, NULL);
@@ -358,9 +358,9 @@ static int32_t run_diffraction_limit(const double *v, const double *sd, double *
     int32_t note = 0, code, c;
     double corr[64] = { 0 };
     int i;
-    for (i = 0; i < 2; ++i) corr[i * 2 + i] = 1.0;
+    for (i = 0; i < 2; ++i) { corr[i * 2 + i] = 1.0; }
     c = rm_astroobs_diffraction_limit(v[0], v[1], plain, NULL);
-    if (c != 0) return c;
+    if (c != 0) { return c; }
     code = rm_astroobs_diffraction_limit_u(mk(v[0], sd[0]), mk(v[1], sd[1]), y, NULL);
     *code32 = rm_astroobs_diffraction_limit_f32_u(mk32((float) v[0], (float) sd[0]), mk32((float) v[1], (float) sd[1]), y32, NULL);
     c = rm_astroobs_diffraction_limit_propagate(v, sd, corr, ov, os, &note, grad, NULL);
@@ -372,9 +372,9 @@ static int32_t run_refraction_from_apparent(const double *v, const double *sd, d
     int32_t note = 0, code, c;
     double corr[64] = { 0 };
     int i;
-    for (i = 0; i < 2; ++i) corr[i * 2 + i] = 1.0;
+    for (i = 0; i < 2; ++i) { corr[i * 2 + i] = 1.0; }
     c = rm_astroobs_refraction_from_apparent(v[0], v[1], plain, NULL);
-    if (c != 0) return c;
+    if (c != 0) { return c; }
     code = rm_astroobs_refraction_from_apparent_u(mk(v[0], sd[0]), mk(v[1], sd[1]), y, NULL);
     *code32 = rm_astroobs_refraction_from_apparent_f32_u(mk32((float) v[0], (float) sd[0]), mk32((float) v[1], (float) sd[1]), y32, NULL);
     c = rm_astroobs_refraction_from_apparent_propagate(v, sd, corr, ov, os, &note, grad, NULL);
@@ -386,9 +386,9 @@ static int32_t run_refraction_from_true(const double *v, const double *sd, doubl
     int32_t note = 0, code, c;
     double corr[64] = { 0 };
     int i;
-    for (i = 0; i < 2; ++i) corr[i * 2 + i] = 1.0;
+    for (i = 0; i < 2; ++i) { corr[i * 2 + i] = 1.0; }
     c = rm_astroobs_refraction_from_true(v[0], v[1], plain, NULL);
-    if (c != 0) return c;
+    if (c != 0) { return c; }
     code = rm_astroobs_refraction_from_true_u(mk(v[0], sd[0]), mk(v[1], sd[1]), y, NULL);
     *code32 = rm_astroobs_refraction_from_true_f32_u(mk32((float) v[0], (float) sd[0]), mk32((float) v[1], (float) sd[1]), y32, NULL);
     c = rm_astroobs_refraction_from_true_propagate(v, sd, corr, ov, os, &note, grad, NULL);
@@ -400,9 +400,9 @@ static int32_t run_differential_refraction(const double *v, const double *sd, do
     int32_t note = 0, code, c;
     double corr[64] = { 0 };
     int i;
-    for (i = 0; i < 3; ++i) corr[i * 3 + i] = 1.0;
+    for (i = 0; i < 3; ++i) { corr[i * 3 + i] = 1.0; }
     c = rm_astroobs_differential_refraction(v[0], v[1], v[2], plain, NULL);
-    if (c != 0) return c;
+    if (c != 0) { return c; }
     code = rm_astroobs_differential_refraction_u(mk(v[0], sd[0]), mk(v[1], sd[1]), mk(v[2], sd[2]), y, NULL);
     *code32 = rm_astroobs_differential_refraction_f32_u(mk32((float) v[0], (float) sd[0]), mk32((float) v[1], (float) sd[1]), mk32((float) v[2], (float) sd[2]), y32, NULL);
     c = rm_astroobs_differential_refraction_propagate(v, sd, corr, ov, os, &note, grad, NULL);
@@ -414,9 +414,9 @@ static int32_t run_refraction_tan_series(const double *v, const double *sd, doub
     int32_t note = 0, code, c;
     double corr[64] = { 0 };
     int i;
-    for (i = 0; i < 3; ++i) corr[i * 3 + i] = 1.0;
+    for (i = 0; i < 3; ++i) { corr[i * 3 + i] = 1.0; }
     c = rm_astroobs_refraction_tan_series(v[0], v[1], v[2], plain, NULL);
-    if (c != 0) return c;
+    if (c != 0) { return c; }
     code = rm_astroobs_refraction_tan_series_u(mk(v[0], sd[0]), mk(v[1], sd[1]), mk(v[2], sd[2]), y, NULL);
     *code32 = rm_astroobs_refraction_tan_series_f32_u(mk32((float) v[0], (float) sd[0]), mk32((float) v[1], (float) sd[1]), mk32((float) v[2], (float) sd[2]), y32, NULL);
     c = rm_astroobs_refraction_tan_series_propagate(v, sd, corr, ov, os, &note, grad, NULL);
@@ -428,9 +428,9 @@ static int32_t run_refraction_shell_from_apparent(const double *v, const double 
     int32_t note = 0, code, c;
     double corr[64] = { 0 };
     int i;
-    for (i = 0; i < 3; ++i) corr[i * 3 + i] = 1.0;
+    for (i = 0; i < 3; ++i) { corr[i * 3 + i] = 1.0; }
     c = rm_astroobs_refraction_shell_from_apparent(v[0], v[1], v[2], plain, NULL);
-    if (c != 0) return c;
+    if (c != 0) { return c; }
     code = rm_astroobs_refraction_shell_from_apparent_u(mk(v[0], sd[0]), mk(v[1], sd[1]), mk(v[2], sd[2]), y, NULL);
     *code32 = rm_astroobs_refraction_shell_from_apparent_f32_u(mk32((float) v[0], (float) sd[0]), mk32((float) v[1], (float) sd[1]), mk32((float) v[2], (float) sd[2]), y32, NULL);
     c = rm_astroobs_refraction_shell_from_apparent_propagate(v, sd, corr, ov, os, &note, grad, NULL);
@@ -442,9 +442,9 @@ static int32_t run_refraction_shell_from_true(const double *v, const double *sd,
     int32_t note = 0, code, c;
     double corr[64] = { 0 };
     int i;
-    for (i = 0; i < 3; ++i) corr[i * 3 + i] = 1.0;
+    for (i = 0; i < 3; ++i) { corr[i * 3 + i] = 1.0; }
     c = rm_astroobs_refraction_shell_from_true(v[0], v[1], v[2], plain, NULL);
-    if (c != 0) return c;
+    if (c != 0) { return c; }
     code = rm_astroobs_refraction_shell_from_true_u(mk(v[0], sd[0]), mk(v[1], sd[1]), mk(v[2], sd[2]), y, NULL);
     *code32 = rm_astroobs_refraction_shell_from_true_f32_u(mk32((float) v[0], (float) sd[0]), mk32((float) v[1], (float) sd[1]), mk32((float) v[2], (float) sd[2]), y32, NULL);
     c = rm_astroobs_refraction_shell_from_true_propagate(v, sd, corr, ov, os, &note, grad, NULL);
@@ -456,9 +456,9 @@ static int32_t run_dawes_limit(const double *v, const double *sd, double *plain,
     int32_t note = 0, code, c;
     double corr[64] = { 0 };
     int i;
-    for (i = 0; i < 1; ++i) corr[i * 1 + i] = 1.0;
+    for (i = 0; i < 1; ++i) { corr[i * 1 + i] = 1.0; }
     c = rm_astroobs_dawes_limit(v[0], plain, NULL);
-    if (c != 0) return c;
+    if (c != 0) { return c; }
     code = rm_astroobs_dawes_limit_u(mk(v[0], sd[0]), y, NULL);
     *code32 = rm_astroobs_dawes_limit_f32_u(mk32((float) v[0], (float) sd[0]), y32, NULL);
     c = rm_astroobs_dawes_limit_propagate(v, sd, corr, ov, os, &note, grad, NULL);
@@ -470,9 +470,9 @@ static int32_t run_seeing_fwhm_fried(const double *v, const double *sd, double *
     int32_t note = 0, code, c;
     double corr[64] = { 0 };
     int i;
-    for (i = 0; i < 2; ++i) corr[i * 2 + i] = 1.0;
+    for (i = 0; i < 2; ++i) { corr[i * 2 + i] = 1.0; }
     c = rm_astroobs_seeing_fwhm_fried(v[0], v[1], plain, NULL);
-    if (c != 0) return c;
+    if (c != 0) { return c; }
     code = rm_astroobs_seeing_fwhm_fried_u(mk(v[0], sd[0]), mk(v[1], sd[1]), y, NULL);
     *code32 = rm_astroobs_seeing_fwhm_fried_f32_u(mk32((float) v[0], (float) sd[0]), mk32((float) v[1], (float) sd[1]), y32, NULL);
     c = rm_astroobs_seeing_fwhm_fried_propagate(v, sd, corr, ov, os, &note, grad, NULL);
@@ -484,9 +484,9 @@ static int32_t run_seeing_fwhm_power(const double *v, const double *sd, double *
     int32_t note = 0, code, c;
     double corr[64] = { 0 };
     int i;
-    for (i = 0; i < 3; ++i) corr[i * 3 + i] = 1.0;
+    for (i = 0; i < 3; ++i) { corr[i * 3 + i] = 1.0; }
     c = rm_astroobs_seeing_fwhm_power(v[0], v[1], v[2], plain, NULL);
-    if (c != 0) return c;
+    if (c != 0) { return c; }
     code = rm_astroobs_seeing_fwhm_power_u(mk(v[0], sd[0]), mk(v[1], sd[1]), mk(v[2], sd[2]), y, NULL);
     *code32 = rm_astroobs_seeing_fwhm_power_f32_u(mk32((float) v[0], (float) sd[0]), mk32((float) v[1], (float) sd[1]), mk32((float) v[2], (float) sd[2]), y32, NULL);
     c = rm_astroobs_seeing_fwhm_power_propagate(v, sd, corr, ov, os, &note, grad, NULL);
@@ -498,9 +498,9 @@ static int32_t run_signal_to_noise(const double *v, const double *sd, double *pl
     int32_t note = 0, code, c;
     double corr[64] = { 0 };
     int i;
-    for (i = 0; i < 6; ++i) corr[i * 6 + i] = 1.0;
+    for (i = 0; i < 6; ++i) { corr[i * 6 + i] = 1.0; }
     c = rm_astroobs_signal_to_noise(v[0], v[1], v[2], v[3], v[4], v[5], plain, NULL);
-    if (c != 0) return c;
+    if (c != 0) { return c; }
     code = rm_astroobs_signal_to_noise_u(mk(v[0], sd[0]), mk(v[1], sd[1]), mk(v[2], sd[2]), mk(v[3], sd[3]), mk(v[4], sd[4]), mk(v[5], sd[5]), y, NULL);
     *code32 = rm_astroobs_signal_to_noise_f32_u(mk32((float) v[0], (float) sd[0]), mk32((float) v[1], (float) sd[1]), mk32((float) v[2], (float) sd[2]), mk32((float) v[3], (float) sd[3]), mk32((float) v[4], (float) sd[4]), mk32((float) v[5], (float) sd[5]), y32, NULL);
     c = rm_astroobs_signal_to_noise_propagate(v, sd, corr, ov, os, &note, grad, NULL);
@@ -512,9 +512,9 @@ static int32_t run_exposure_time(const double *v, const double *sd, double *plai
     int32_t note = 0, code, c;
     double corr[64] = { 0 };
     int i;
-    for (i = 0; i < 6; ++i) corr[i * 6 + i] = 1.0;
+    for (i = 0; i < 6; ++i) { corr[i * 6 + i] = 1.0; }
     c = rm_astroobs_exposure_time(v[0], v[1], v[2], v[3], v[4], v[5], plain, NULL);
-    if (c != 0) return c;
+    if (c != 0) { return c; }
     code = rm_astroobs_exposure_time_u(mk(v[0], sd[0]), mk(v[1], sd[1]), mk(v[2], sd[2]), mk(v[3], sd[3]), mk(v[4], sd[4]), mk(v[5], sd[5]), y, NULL);
     *code32 = rm_astroobs_exposure_time_f32_u(mk32((float) v[0], (float) sd[0]), mk32((float) v[1], (float) sd[1]), mk32((float) v[2], (float) sd[2]), mk32((float) v[3], (float) sd[3]), mk32((float) v[4], (float) sd[4]), mk32((float) v[5], (float) sd[5]), y32, NULL);
     c = rm_astroobs_exposure_time_propagate(v, sd, corr, ov, os, &note, grad, NULL);
@@ -526,9 +526,9 @@ static int32_t run_limiting_source_rate(const double *v, const double *sd, doubl
     int32_t note = 0, code, c;
     double corr[64] = { 0 };
     int i;
-    for (i = 0; i < 6; ++i) corr[i * 6 + i] = 1.0;
+    for (i = 0; i < 6; ++i) { corr[i * 6 + i] = 1.0; }
     c = rm_astroobs_limiting_source_rate(v[0], v[1], v[2], v[3], v[4], v[5], plain, NULL);
-    if (c != 0) return c;
+    if (c != 0) { return c; }
     code = rm_astroobs_limiting_source_rate_u(mk(v[0], sd[0]), mk(v[1], sd[1]), mk(v[2], sd[2]), mk(v[3], sd[3]), mk(v[4], sd[4]), mk(v[5], sd[5]), y, NULL);
     *code32 = rm_astroobs_limiting_source_rate_f32_u(mk32((float) v[0], (float) sd[0]), mk32((float) v[1], (float) sd[1]), mk32((float) v[2], (float) sd[2]), mk32((float) v[3], (float) sd[3]), mk32((float) v[4], (float) sd[4]), mk32((float) v[5], (float) sd[5]), y32, NULL);
     c = rm_astroobs_limiting_source_rate_propagate(v, sd, corr, ov, os, &note, grad, NULL);
@@ -540,9 +540,9 @@ static int32_t run_signal_to_noise_ccd(const double *v, const double *sd, double
     int32_t note = 0, code, c;
     double corr[64] = { 0 };
     int i;
-    for (i = 0; i < 8; ++i) corr[i * 8 + i] = 1.0;
+    for (i = 0; i < 8; ++i) { corr[i * 8 + i] = 1.0; }
     c = rm_astroobs_signal_to_noise_ccd(v[0], v[1], v[2], v[3], v[4], v[5], v[6], v[7], plain, NULL);
-    if (c != 0) return c;
+    if (c != 0) { return c; }
     code = rm_astroobs_signal_to_noise_ccd_u(mk(v[0], sd[0]), mk(v[1], sd[1]), mk(v[2], sd[2]), mk(v[3], sd[3]), mk(v[4], sd[4]), mk(v[5], sd[5]), mk(v[6], sd[6]), mk(v[7], sd[7]), y, NULL);
     *code32 = rm_astroobs_signal_to_noise_ccd_f32_u(mk32((float) v[0], (float) sd[0]), mk32((float) v[1], (float) sd[1]), mk32((float) v[2], (float) sd[2]), mk32((float) v[3], (float) sd[3]), mk32((float) v[4], (float) sd[4]), mk32((float) v[5], (float) sd[5]), mk32((float) v[6], (float) sd[6]), mk32((float) v[7], (float) sd[7]), y32, NULL);
     c = rm_astroobs_signal_to_noise_ccd_propagate(v, sd, corr, ov, os, &note, grad, NULL);
@@ -554,9 +554,9 @@ static int32_t run_exposure_time_ccd(const double *v, const double *sd, double *
     int32_t note = 0, code, c;
     double corr[64] = { 0 };
     int i;
-    for (i = 0; i < 8; ++i) corr[i * 8 + i] = 1.0;
+    for (i = 0; i < 8; ++i) { corr[i * 8 + i] = 1.0; }
     c = rm_astroobs_exposure_time_ccd(v[0], v[1], v[2], v[3], v[4], v[5], v[6], v[7], plain, NULL);
-    if (c != 0) return c;
+    if (c != 0) { return c; }
     code = rm_astroobs_exposure_time_ccd_u(mk(v[0], sd[0]), mk(v[1], sd[1]), mk(v[2], sd[2]), mk(v[3], sd[3]), mk(v[4], sd[4]), mk(v[5], sd[5]), mk(v[6], sd[6]), mk(v[7], sd[7]), y, NULL);
     *code32 = rm_astroobs_exposure_time_ccd_f32_u(mk32((float) v[0], (float) sd[0]), mk32((float) v[1], (float) sd[1]), mk32((float) v[2], (float) sd[2]), mk32((float) v[3], (float) sd[3]), mk32((float) v[4], (float) sd[4]), mk32((float) v[5], (float) sd[5]), mk32((float) v[6], (float) sd[6]), mk32((float) v[7], (float) sd[7]), y32, NULL);
     c = rm_astroobs_exposure_time_ccd_propagate(v, sd, corr, ov, os, &note, grad, NULL);
@@ -568,9 +568,9 @@ static int32_t run_limiting_source_rate_ccd(const double *v, const double *sd, d
     int32_t note = 0, code, c;
     double corr[64] = { 0 };
     int i;
-    for (i = 0; i < 8; ++i) corr[i * 8 + i] = 1.0;
+    for (i = 0; i < 8; ++i) { corr[i * 8 + i] = 1.0; }
     c = rm_astroobs_limiting_source_rate_ccd(v[0], v[1], v[2], v[3], v[4], v[5], v[6], v[7], plain, NULL);
-    if (c != 0) return c;
+    if (c != 0) { return c; }
     code = rm_astroobs_limiting_source_rate_ccd_u(mk(v[0], sd[0]), mk(v[1], sd[1]), mk(v[2], sd[2]), mk(v[3], sd[3]), mk(v[4], sd[4]), mk(v[5], sd[5]), mk(v[6], sd[6]), mk(v[7], sd[7]), y, NULL);
     *code32 = rm_astroobs_limiting_source_rate_ccd_f32_u(mk32((float) v[0], (float) sd[0]), mk32((float) v[1], (float) sd[1]), mk32((float) v[2], (float) sd[2]), mk32((float) v[3], (float) sd[3]), mk32((float) v[4], (float) sd[4]), mk32((float) v[5], (float) sd[5]), mk32((float) v[6], (float) sd[6]), mk32((float) v[7], (float) sd[7]), y32, NULL);
     c = rm_astroobs_limiting_source_rate_ccd_propagate(v, sd, corr, ov, os, &note, grad, NULL);
@@ -582,9 +582,9 @@ static int32_t run_airmass_exponential(const double *v, const double *sd, double
     int32_t note = 0, code, c;
     double corr[64] = { 0 };
     int i;
-    for (i = 0; i < 2; ++i) corr[i * 2 + i] = 1.0;
+    for (i = 0; i < 2; ++i) { corr[i * 2 + i] = 1.0; }
     c = rm_astroobs_airmass_exponential(v[0], v[1], plain, NULL);
-    if (c != 0) return c;
+    if (c != 0) { return c; }
     code = rm_astroobs_airmass_exponential_u(mk(v[0], sd[0]), mk(v[1], sd[1]), y, NULL);
     *code32 = rm_astroobs_airmass_exponential_f32_u(mk32((float) v[0], (float) sd[0]), mk32((float) v[1], (float) sd[1]), y32, NULL);
     c = rm_astroobs_airmass_exponential_propagate(v, sd, corr, ov, os, &note, grad, NULL);
