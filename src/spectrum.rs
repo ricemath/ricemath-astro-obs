@@ -196,7 +196,9 @@ fn checked_refractivity(set: &AirIndexSet, l_angstrom: f64) -> Result<f64, Error
     if r.is_finite() && r >= 0.0 {
         Ok(r)
     } else {
-        Err(no_value("the refractivity of the set is not finite or is below 0"))
+        Err(no_value(
+            "the refractivity of the set is not finite or is below 0",
+        ))
     }
 }
 
@@ -277,10 +279,7 @@ pub fn air_refractivity(set: &AirIndexSet, vacuum_wavelength: f64) -> Result<f64
 /// let air = air_wavelength_from_vacuum(&AIR_IUGG_1999, 5000.0).unwrap();
 /// assert!(air < 5000.0 && air > 4998.0);
 /// ```
-pub fn air_wavelength_from_vacuum(
-    set: &AirIndexSet,
-    vacuum_wavelength: f64,
-) -> Result<f64, Error> {
+pub fn air_wavelength_from_vacuum(set: &AirIndexSet, vacuum_wavelength: f64) -> Result<f64, Error> {
     check_air_wavelength("vacuum_wavelength", vacuum_wavelength)?;
     match set.formula {
         AirFormula::VacuumTwoTerm { .. } => {
@@ -419,13 +418,19 @@ pub fn redshift_from_velocity(
         }
         VelocityConvention::Optical => {
             if b <= -1.0 {
-                return Err(invalid("velocity_km_s", "must be above minus the speed of light"));
+                return Err(invalid(
+                    "velocity_km_s",
+                    "must be above minus the speed of light",
+                ));
             }
             b
         }
         VelocityConvention::Relativistic => {
             if b.abs() >= 1.0 {
-                return Err(invalid("velocity_km_s", "must be smaller than the speed of light in size"));
+                return Err(invalid(
+                    "velocity_km_s",
+                    "must be smaller than the speed of light in size",
+                ));
             }
             libm::expm1((libm::log1p(b) - libm::log1p(-b)) / 2.0)
         }
@@ -542,7 +547,9 @@ pub fn line_width_intrinsic(observed_width: f64, instrumental_width: f64) -> Res
         return Err(invalid("instrumental_width", "must be 0 or above"));
     }
     if instrumental_width > observed_width {
-        return Err(no_value("the instrumental width is above the observed width"));
+        return Err(no_value(
+            "the instrumental width is above the observed width",
+        ));
     }
     value(libm::sqrt(
         (observed_width - instrumental_width) * (observed_width + instrumental_width),
