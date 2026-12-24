@@ -2061,3 +2061,31 @@ This part is for readers who want a result with a standard deviation. The plain 
 ### limiting_source_rate_ccd_u_f32
 
 **In plain words:** The `f32` form of [limiting_source_rate_ccd_u](#limiting_source_rate_ccd_u). It calculates in `f64` and rounds once at the end.
+
+## Dust between the stars
+
+The module `dust` is for interstellar dust. The module `extinction` is for the air of the Earth. The wavelength is in micron and `r_v` is always an argument above 0 (pass `CCM89.r_v` for 3.1).
+
+### dust_extinction_ratio
+
+**In plain words:** Gives A(lambda) / A(V) for a curve (`CCM89`, `CCM89_ODONNELL94` or `CALZETTI00`) at a wavelength in micron. A wavelength outside the range of the curve is an error. Example: `dust_extinction_ratio(&CCM89.into(), 1.0 / 1.82, 3.1)` gives 1.
+
+### dust_extinction_coefficient
+
+**In plain words:** Gives k(lambda) = A(lambda) / E(B-V), that is `r_v` times [dust_extinction_ratio](#dust_extinction_ratio). Example: `dust_extinction_coefficient(&CCM89.into(), 0.55, 3.1)` gives about 3.1.
+
+### dust_extinction_magnitude
+
+**In plain words:** Gives the extinction in magnitudes, k(lambda) E(B-V), for any finite colour excess. Example: `dust_extinction_magnitude(&CCM89.into(), 0.55, 3.1, 0.1)`.
+
+### flux_corrected_for_extinction
+
+**In plain words:** Multiplies a flux by 10^(0.4 A), the flux before the dust. Any flux unit. Example: `flux_corrected_for_extinction(1.0, 2.5)` gives 10.
+
+### colour_excess_from_line_ratio
+
+**In plain words:** Gives E(B-V) from an observed and an intrinsic line ratio (for the Balmer decrement H-alpha over H-beta) and the k values of the two lines. Equal k values are an error. Example: `colour_excess_from_line_ratio(2.86, 2.86, 2.5, 3.6)` gives 0.
+
+### stellar_colour_excess
+
+**In plain words:** Gives the stellar colour excess as the nebular colour excess times a factor; `STELLAR_TO_NEBULAR_CALZETTI00` is 0.44. Example: `stellar_colour_excess(1.0, STELLAR_TO_NEBULAR_CALZETTI00)` gives 0.44.

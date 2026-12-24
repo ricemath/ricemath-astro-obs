@@ -1,0 +1,33 @@
+# Dust extinction curves (Rust): expansion note
+
+Module `ricemath_astro_obs::dust` (`src/dust.rs`). All functions are `f64`, return `Result<f64, Error>`.
+
+## Signatures
+
+- `dust_extinction_ratio(curve: &DustCurve, wavelength_um: f64, r_v: f64) -> Result<f64, Error>`
+- `dust_extinction_coefficient(curve: &DustCurve, wavelength_um: f64, r_v: f64) -> Result<f64, Error>`
+- `dust_extinction_magnitude(curve: &DustCurve, wavelength_um: f64, r_v: f64, colour_excess: f64) -> Result<f64, Error>`
+- `flux_corrected_for_extinction(flux: f64, extinction_magnitude: f64) -> Result<f64, Error>`
+- `colour_excess_from_line_ratio(observed_ratio: f64, intrinsic_ratio: f64, k_numerator: f64, k_denominator: f64) -> Result<f64, Error>`
+- `stellar_colour_excess(nebular_colour_excess: f64, stellar_to_nebular: f64) -> Result<f64, Error>`
+- Records `CcmCurve`, `CalzettiCurve` (public `f64` fields); consts `CCM89`, `CCM89_ODONNELL94`, `CALZETTI00`,
+  `STELLAR_TO_NEBULAR_CALZETTI00`, `STELLAR_TO_NEBULAR_CALZETTI00_STD_DEV`; `#[non_exhaustive] enum DustCurve { Ccm, Calzetti }` with `From` for each record.
+
+## Reading of the Calzetti numbers
+
+Read directly in the fetched PDF (pages 9 and 10, Eq. 3, 4, 5): 2.659; -1.857; 1.040; -2.156; 1.509; -0.198; 0.011;
+R_V' = 4.05 (0.80); 0.44 (0.03). Each equals the planner reading.
+
+## Measured accuracy
+
+Checked by `tests/dust.rs` with identities (no typed reference value): both CCM curves give 1 at x = 1.82 within 1e-12;
+the two CCM consts agree bit for bit outside the optical part; Calzetti k at 5500 Angstrom is within 0.01 of R_V';
+the CCM ratio rises with x from 0.3 to 3.3 (R_V = 3.1); a line-ratio round trip returns E(B-V) within 1e-12.
+The parts of a curve use the half-open ranges of the task text; the step at each join was not measured here.
+
+## Left out, with the reason
+
+- `UvCurve`, `SMC_BAR_G03`, the `Uv` variant (Gordon et al. 2003): the PDF astro-ph/0305257 is not yet on the branch
+  (requested in `NEEDS_INPUT.json`). The numbers were not read, so they are not written.
+- `_f32`, `_u` and `_propagate` forms: not written in this run; the f32 form needs a rounding that adds a lint exception.
+- Reference values from `tools/oracle/` (mpmath), the spec file `spec/dust.yaml`, and the join step sizes: not written in this run.
