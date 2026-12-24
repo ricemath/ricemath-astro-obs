@@ -7,6 +7,14 @@ import (
 	"testing"
 )
 
+// mustOK returns v, or panics when err is set.
+func mustOK[T any](v T, err error) T {
+	if err != nil {
+		panic(err)
+	}
+	return v
+}
+
 func mustM(t *testing.T, v, s float64) Measured[float64] {
 	t.Helper()
 	m, err := NewMeasured(v, s)
@@ -18,7 +26,7 @@ func mustM(t *testing.T, v, s float64) Measured[float64] {
 
 // Given valid inputs, when U runs, then the value has the plain bits and the gradient matches a finite difference.
 func TestUncertainNominalAndGradient(t *testing.T) {
-	plain, _ := AirmassSpherical(0.5, 758.0)
+	plain := must(AirmassSpherical(0.5, 758.0))
 	u, err := AirmassSphericalU(mustM(t, 0.5, 0.01), mustM(t, 758, 0.5))
 	if err != nil || math.Float64bits(u.Value) != math.Float64bits(plain) {
 		t.Fatal(u, err)
@@ -28,8 +36,8 @@ func TestUncertainNominalAndGradient(t *testing.T) {
 		t.Fatal(p, err)
 	}
 	h := 1e-6
-	a, _ := AirmassSpherical(0.5+h, 758.0)
-	b, _ := AirmassSpherical(0.5-h, 758.0)
+	a := must(AirmassSpherical(0.5+h, 758.0))
+	b := must(AirmassSpherical(0.5-h, 758.0))
 	if math.Abs(p.Gradient[0]-(a-b)/(2*h)) > 1e-6 {
 		t.Fatal(p.Gradient)
 	}
@@ -37,8 +45,8 @@ func TestUncertainNominalAndGradient(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	c, _ := AirmassExponential(0.5+1e-5, 758.0)
-	d, _ := AirmassExponential(0.5-1e-5, 758.0)
+	c := must(AirmassExponential(0.5+1e-5, 758.0))
+	d := must(AirmassExponential(0.5-1e-5, 758.0))
 	if math.Abs(e.Gradient[0]-(c-d)/2e-5)/e.Gradient[0] > 1e-5 {
 		t.Fatal(e.Gradient)
 	}
@@ -54,12 +62,12 @@ func TestUncertainNominalAndGradient(t *testing.T) {
 			return SeeingFWHMPowerU(mustM(t, 1e-6, 1e-7), mustM(t, 5e-7, 1e-8), mustM(t, 6e-7, 1e-8))
 		},
 	} {
-		if r, err := f(); err != nil || !(r.StdDev > 0) {
-			t.Fatal(r, err)
+		if r, ferr := f(); ferr != nil || !(r.StdDev > 0) {
+			t.Fatal(r, ferr)
 		}
 	}
 	f32, err := DawesLimitU(Measured[float32]{100, 1})
-	pl, _ := DawesLimit(float32(100))
+	pl := must(DawesLimit(float32(100)))
 	if err != nil || f32.Value != pl || !(f32.StdDev > 0) {
 		t.Fatal(f32, err)
 	}
@@ -69,7 +77,7 @@ func TestUncertainNominalAndGradient(t *testing.T) {
 func TestPropagateCorrelatedAndExact(t *testing.T) {
 	v, s := []float64{5e-7, 0.1}, []float64{1e-8, 0.01}
 	g1, g2 := 0.98/0.1, -0.98*5e-7/0.01
-	ind, _ := SeeingFWHMFriedPropagate(v, s, nil)
+	ind := mustOK(SeeingFWHMFriedPropagate(v, s, nil))
 	want := math.Sqrt(g1*g1*s[0]*s[0] + g2*g2*s[1]*s[1])
 	if math.Abs(ind.Output.StdDev-want) > 1e-12*want {
 		t.Fatal(ind.Output.StdDev, want)
@@ -80,7 +88,7 @@ func TestPropagateCorrelatedAndExact(t *testing.T) {
 	if err != nil || math.Abs(cor.Output.StdDev-want) > 1e-12*want {
 		t.Fatal(cor.Output.StdDev, want, err)
 	}
-	half, _ := SeeingFWHMFriedPropagate(v, []float64{0, 0.01}, nil)
+	half := mustOK(SeeingFWHMFriedPropagate(v, []float64{0, 0.01}, nil))
 	if math.Abs(half.Output.StdDev-math.Abs(g2)*0.01) > 1e-12 {
 		t.Fatal(half)
 	}
@@ -130,7 +138,7 @@ func TestNearLimitWarning(t *testing.T) {
 	if !strings.HasSuffix(u.String(), "(warning: near_limit: zenith)") {
 		t.Fatal(u.String())
 	}
-	ok, _ := AirmassSphericalU(mustM(t, 0.5, 0.01), mustM(t, 758, 1))
+	ok := mustOK(AirmassSphericalU(mustM(t, 0.5, 0.01), mustM(t, 758, 1)))
 	if ok.Warning != nil || strings.Contains(ok.String(), "warning") {
 		t.Fatal(ok)
 	}
