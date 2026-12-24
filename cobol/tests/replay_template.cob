@@ -115,7 +115,11 @@
            COMPUTE WS-O = FUNCTION NUMVAL-F(WS-F(12))
            COMPUTE WS-SCALE = FUNCTION NUMVAL-F(WS-F(13))
            COMPUTE WS-K = FUNCTION NUMVAL-F(WS-F(14))
-           COMPUTE WS-D = FUNCTION ABS(WS-Y - WS-O)
+           IF WS-Y = WS-O
+              MOVE 0 TO WS-D
+           ELSE
+              COMPUTE WS-D = FUNCTION ABS(WS-Y - WS-O)
+           END-IF
            COMPUTE WS-TOL = WS-K * WS-EPS * WS-SCALE
            IF WS-SCALE = 0
               IF WS-D > 0
