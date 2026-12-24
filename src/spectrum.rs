@@ -104,7 +104,7 @@ pub const AIR_CIDDOR_1996: AirIndexSet = AirIndexSet {
     valid_max: 17000.0,
     formula: AirFormula::VacuumTwoTerm {
         a: 0.0,
-        b1: 5.792105e-2,
+        b1: 5.792_105e-2,
         c1: 238.0185,
         b2: 1.67917e-3,
         c2: 57.362,
@@ -120,7 +120,7 @@ pub const AIR_PECK_REEDER: AirIndexSet = AirIndexSet {
     valid_max: 17000.0,
     formula: AirFormula::VacuumTwoTerm {
         a: 0.0,
-        b1: 5.791817e-2,
+        b1: 5.791_817e-2,
         c1: 238.0185,
         b2: 1.67909e-3,
         c2: 57.362,
@@ -162,9 +162,9 @@ pub const AIR_IUGG_1999: AirIndexSet = AirIndexSet {
 /// The velocity convention of a redshift. A positive velocity is a receding source.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub enum VelocityConvention {
-    /// Radio velocity: C (nu_0 - nu)/nu_0 in frequency.
+    /// Radio velocity: `C (nu0 - nu)/nu0` in frequency.
     Radio,
-    /// Optical velocity: C (lambda - lambda_0)/lambda_0.
+    /// Optical velocity: `C (lambda - lambda0)/lambda0`.
     Optical,
     /// Relativistic velocity of the Doppler formula.
     Relativistic,
@@ -381,7 +381,7 @@ pub fn velocity_from_redshift(convention: VelocityConvention, redshift: f64) -> 
 /// # Usage
 ///
 /// With b = velocity/C: Radio b/(1 - b), b below 1; Optical b, b above -1; Relativistic
-/// exp_m1((ln_1p(b) - ln_1p(-b))/2), b above -1 and below 1. To change one convention to
+/// `exp_m1((ln_1p(b) - ln_1p(-b))/2)`, b above -1 and below 1. To change one convention to
 /// another, call this function with the first and then [`velocity_from_redshift`] with the
 /// second.
 ///
@@ -560,9 +560,9 @@ pub fn line_width_intrinsic(observed_width: f64, instrumental_width: f64) -> Res
 ///
 /// # Usage
 ///
-/// For L_nu proportional to nu^alpha, the same band at rest and observed, in the sense
-/// m = M + DM + K. It follows from K = -2.5 log10((1 + z) L_nu((1 + z) nu) / L_nu(nu)).
-/// alpha = 0 gives the band-pass term alone. Some papers write nu^(-alpha). For f_lambda
+/// For `L_nu` proportional to `nu^alpha`, the same band at rest and observed, in the sense
+/// m = M + DM + K. It follows from `K = -2.5 log10((1 + z) L_nu((1 + z) nu) / L_nu(nu))`.
+/// alpha = 0 gives the band-pass term alone. Some papers write `nu^(-alpha)`. For `f_lambda`
 /// proportional to lambda^beta, alpha = -2 - beta. Derived, `read: none`.
 ///
 /// # See also
@@ -591,14 +591,14 @@ pub fn k_correction_power_law(redshift: f64, spectral_index: f64) -> Result<f64,
     value(-2.5 * (1.0 + spectral_index) * libm::log1p(redshift) * core::f64::consts::LOG10_E)
 }
 
-/// log10 of nu L_nu in erg/s at the rest frequency, from the observed f_nu.
+/// log10 of `nu L_nu` in erg/s at the rest frequency, from the observed `f_nu`.
 ///
 /// # Usage
 ///
 /// `flux_density_jy` in jansky (1 Jy = 1e-23 erg s^-1 cm^-2 Hz^-1), `wavelength` the observed
 /// wavelength in angstrom, `luminosity_distance_pc` in parsec (1 pc = 648000/pi au, 1 au =
-/// 149597870700 m). With nu_e = (1 + z) nu_o, L_nu(nu_e) = 4 pi D^2 f_nu(nu_o)/(1 + z), so
-/// nu_e L_nu(nu_e) = 4 pi D^2 nu_o f_nu(nu_o): z cancels and is no argument. The rest
+/// 149597870700 m). With `nu_e = (1 + z) nu_o`, `L_nu(nu_e) = 4 pi D^2 f_nu(nu_o)/(1 + z)`, so
+/// `nu_e L_nu(nu_e) = 4 pi D^2 nu_o f_nu(nu_o)`: z cancels and is no argument. The rest
 /// wavelength is wavelength / (1 + z). The logarithms are added, because the luminosity of a
 /// galaxy is above the largest `f32`. Each argument is above 0.
 ///
