@@ -203,9 +203,10 @@ def test_python_jump_availability(monkeypatch: pytest.MonkeyPatch) -> None:
 def test_python_overloads_and_batch_boundaries() -> None:
     """Scenario Python overloads and batch boundaries."""
     stub = (ROOT / "python" / "pyrmathastroobs" / "__init__.pyi").read_text(encoding="utf-8")
-    plain = "@overload\ndef airmass_plane_parallel(zenith: float) -> float: ...\n"
-    measured = "@overload\ndef airmass_plane_parallel(zenith: M | float) -> M: ...\n"
-    assert stub.index(plain) + len(plain) == stub.index(measured)
+    plain = stub.index("def airmass_plane_parallel(zenith: float) -> float: ...")
+    measured = stub.index("def airmass_plane_parallel(zenith: _M | float) -> _M: ...")
+    assert stub.rindex("@overload", 0, plain) < plain < measured
+    assert stub[plain:measured].count("@overload") == 1
     assert "class NearLimitWarning(UserWarning)" in stub
     with pytest.raises(TypeError, match="element 1"):
         astro.magnitude_total([1.0, Linear.make(2.0, 0.1, "m")])  # type: ignore[list-item]
