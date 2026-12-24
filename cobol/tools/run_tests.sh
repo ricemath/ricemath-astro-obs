@@ -4,6 +4,9 @@
 # A missing cobc is an error. Run offline.
 set -euo pipefail
 command -v cobc >/dev/null 2>&1 || { echo "run_tests: cobc is not installed" >&2; exit 1; }
+# The C compiler that cobc calls must find the GnuCOBOL runtime headers (libcob.h, gmp.h): use the
+# system compiler when the caller did not choose one.
+if [ -z "${COB_CC:-}" ] && [ -x /usr/bin/gcc ]; then export COB_CC=/usr/bin/gcc; fi
 libdir=$(cd "$1" && pwd)
 data=$(cd "$2" && pwd)
 fixtures=$(cd "$3" && pwd)
