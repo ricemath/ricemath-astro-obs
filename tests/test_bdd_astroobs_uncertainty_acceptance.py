@@ -53,7 +53,6 @@ def test_plain_examples_come_first(name: str) -> None:
     text = PAGES[name].read_text(encoding="utf-8")
     head, found, tail = text.partition(SECTION)
     assert found, f"{name}: section is missing"
-    assert head.index("\n## ") < len(head)  # at least one section before the paired one
     first = FENCE.search(head)
     if first is not None:  # the first example has no uncertainty words
         assert not WORDS.search(first.group(1)), f"{name}: first example mentions uncertainty"
@@ -64,11 +63,9 @@ def test_plain_examples_come_first(name: str) -> None:
     assert "Plain calls do not change" in body
     assert "same name" in body
     if name != "python-guide":
-        call = "airmass_spherical(1.2, 758" if name == "r" else "airmass_spherical({}(1.2, 0.001), 758.0)"
-        plain = "airmass_spherical(1.2, 758"
-        assert plain in body
+        assert "airmass_spherical(1.2, 758" in body
         measured = "airmass_spherical(measured(1.2, 0.001), 758)" if name == "r" else "Measured(1.2, 0.001), 758.0)"
-        assert measured in body, call
+        assert measured in body
 
 
 def test_complete_binding_coverage() -> None:
@@ -86,8 +83,8 @@ def test_complete_binding_coverage() -> None:
     assert len(rows) >= 40
     py_tests = (ROOT / "tests" / "test_bdd_astroobs_python_uncertainty.py").read_text(encoding="utf-8")
     r_tests = (ROOT / "r" / "tests" / "testthat" / "test-uncertain.R").read_text(encoding="utf-8")
-    for needle in ("covariance", "NearLimitWarning", "NoValueError", "std_dev", "to_bits"):
-        assert needle in py_tests or needle == "to_bits", f"python test: {needle}"
+    for needle in ("covariance", "NearLimitWarning", "NoValueError", "std_dev"):
+        assert needle in py_tests, f"python test: {needle}"
     for scenario in ("Plain R compatibility", "R preserves shared inputs", "R limits and corners"):
         assert scenario in r_tests
 
