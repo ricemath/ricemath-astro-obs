@@ -3,7 +3,7 @@
 ## Unreleased
 
 - Java: tests only, no change to results: `PlainCompatTest` and `tests/java_plain_compat.rs` check that every in-scope plain `double` and `float` call compiles without a cast and keeps its return type, result bits and errors; `java/README.md` has a section that shows plain and measured calls side by side.
-
+- COBOL: `-U` entries (`RMUNC64` and the copybook `RMASTROU.cpy`) for every in-scope function: measured pairs in plain order, gradient, note and note text. Plain calls do not change.
 - Java: every function with number inputs has an overload with one `Measured` per input and a `...Propagate(double[] values, double[] stdDevs, double[][] correlation)` method over the C `_propagate` call; the result has the value, the uncertainty, the full gradient and the warnings. Plain overloads do not change. `tools/gen_java_propagate.py` writes the methods.
 - Ada: the stop rule of the chapman quadrature and the Ada tolerances use the machine epsilon (`Real'Model_Epsilon`) instead of `Real'Epsilon`, as Rust does. For `Float` the old value was 8 times too large and for `Long_Float` 4 times too large, so the chapman quadrature may stop one level later and a result may change in the last bits; the functions otherwise keep their values.
 - Perl: every scalar function (and its `_f32` twin) accepts `{ value => ..., std_dev => ... }` hash references mixed with plain numbers and then returns a hash reference with `value`, `std_dev`, `gradient`, `warnings` and `unavailable`. Plain calls do not change. See `docs/perl.md`.

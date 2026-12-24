@@ -152,6 +152,178 @@ static void run_slices(const rm_mex_entry *entry, const mxArray *const *args, in
         plhs[0] = values;
     }
 }
+static const char *input_name(const char *names, size_t index, char *buffer, size_t size)
+{
+    const char *start = names;
+    for (size_t k = 0; k < index && start != NULL; k++) {
+        start = strchr(start, ',');
+        start = (start == NULL) ? NULL : start + 1;
+    }
+    if (start == NULL) {
+        return "unknown";
+    }
+    const char *end = strchr(start, ',');
+    const size_t length = (end == NULL) ? strlen(start) : (size_t)(end - start);
+    const size_t used = (length < size - 1) ? length : size - 1;
+    (void)memcpy(buffer, start, used);
+    buffer[used] = '\0';
+    return buffer;
+}
+static int real_scalar(const mxArray *arg)
+{
+    return arg != NULL && !mxIsComplex(arg) && !mxIsSparse(arg) &&
+           (mxIsDouble(arg) || mxIsSingle(arg)) && mxGetNumberOfElements(arg) == 1;
+}
+static double scalar_value(const mxArray *arg)
+{
+    return element(arg, 0);
+}
+static mxArray *measured_scalar(double value, int single)
+{
+    mxArray *out = mxCreateNumericMatrix(1, 1, single ? mxSINGLE_CLASS : mxDOUBLE_CLASS, mxREAL);
+    if (single) {
+        *(float *)mxGetData(out) = (float)value;
+    } else {
+        *(double *)mxGetData(out) = value;
+    }
+    return out;
+}
+static mxArray *measured_result(const rm_mex_entry *entry, double value, double std_dev,
+                                const double *gradient, int single, int unavailable,
+                                const char *input)
+{
+    const char *fields[] = {"value", "std_dev", "gradient", "unavailable"};
+    mxArray *out = mxCreateStructMatrix(1, 1, 4, fields);
+    mxArray *grad = mxCreateNumericMatrix(1, (mwSize)entry->nargs,
+                                          single ? mxSINGLE_CLASS : mxDOUBLE_CLASS, mxREAL);
+    for (size_t k = 0; k < entry->nargs; k++) {
+        const double item = unavailable ? mxGetNaN() : gradient[k];
+        if (single) {
+            ((float *)mxGetData(grad))[k] = (float)item;
+        } else {
+            ((double *)mxGetData(grad))[k] = item;
+        }
+    }
+    mxSetField(out, 0, "value", measured_scalar(value, single));
+    mxSetField(out, 0, "std_dev", measured_scalar(unavailable ? mxGetNaN() : std_dev, single));
+    mxSetField(out, 0, "gradient", grad);
+    if (unavailable) {
+        char reason[160];
+        (void)snprintf(reason, sizeof reason, "a jump at a seam near input %s; no reliable result",
+                       input);
+        const char *names[] = {"std_dev", "gradient"};
+        mxArray *why = mxCreateStructMatrix(1, 1, 2, names);
+        mxSetField(why, 0, "std_dev", mxCreateString(reason));
+        mxSetField(why, 0, "gradient", mxCreateString(reason));
+        mxSetField(out, 0, "unavailable", why);
+    } else {
+        mxSetField(out, 0, "unavailable", mxCreateStructMatrix(1, 1, 0, NULL));
+    }
+    return out;
+}
+static int parse_measured(const rm_mex_entry *entry, const mxArray *const *args, int *single,
+                          double *values, double *devs)
+{
+    char label[64];
+    for (size_t k = 0; k < entry->nargs; k++) {
+        const mxArray *value = args[k];
+        const mxArray *dev = NULL;
+        if (mxIsStruct(args[k])) {
+            if (mxGetNumberOfElements(args[k]) != 1 || mxGetNumberOfFields(args[k]) != 2 ||
+                mxGetField(args[k], 0, "value") == NULL ||
+                mxGetField(args[k], 0, "std_dev") == NULL) {
+                mexErrMsgIdAndTxt("ricemath:astroobs:type",
+                                  "input %s must be a scalar struct with fields value and std_dev",
+                                  input_name(entry->names, k, label, sizeof label));
+                return 0;
+            }
+            value = mxGetField(args[k], 0, "value");
+            dev = mxGetField(args[k], 0, "std_dev");
+            if (!real_scalar(dev)) {
+                mexErrMsgIdAndTxt("ricemath:astroobs:type",
+                                  "std_dev of input %s must be a real scalar double or single",
+                                  input_name(entry->names, k, label, sizeof label));
+                return 0;
+            }
+        }
+        if (!real_scalar(value)) {
+            mexErrMsgIdAndTxt("ricemath:astroobs:type",
+                              "input %s must be a real scalar double or single, or a scalar struct",
+                              input_name(entry->names, k, label, sizeof label));
+            return 0;
+        }
+        *single = *single || mxIsSingle(value) || (dev != NULL && mxIsSingle(dev));
+        values[k] = scalar_value(value);
+        devs[k] = (dev == NULL) ? 0.0 : scalar_value(dev);
+    }
+    return 1;
+}
+static void call_measured(const rm_mex_entry *entry, const mxArray *const *args, int single,
+                          mxArray **plhs)
+{
+    double values[RM_MEX_MAX_ARGS];
+    double devs[RM_MEX_MAX_ARGS];
+    char label[64];
+    if (entry->prop_f64 == NULL) {
+        mexErrMsgIdAndTxt("ricemath:astroobs:type", "%s does not take measured inputs", entry->name);
+        return;
+    }
+    if (!parse_measured(entry, args, &single, values, devs)) {
+        return;
+    }
+    double gradient[RM_MEX_MAX_ARGS];
+    double out_value = 0.0;
+    double out_dev = 0.0;
+    int32_t note = 0;
+    rm_astroobs_error_detail detail;
+    (void)memset(&detail, 0, sizeof detail);
+    int32_t code;
+    if (single) {
+        float narrow_values[RM_MEX_MAX_ARGS];
+        float narrow_devs[RM_MEX_MAX_ARGS];
+        float f_value = 0.0F;
+        float f_dev = 0.0F;
+        for (size_t k = 0; k < entry->nargs; k++) {
+            narrow_values[k] = (float)values[k];
+            narrow_devs[k] = (float)devs[k];
+            values[k] = (double)narrow_values[k];
+            devs[k] = (double)narrow_devs[k];
+        }
+        code = entry->prop_f32(narrow_values, narrow_devs, &f_value, &f_dev, &note, &detail);
+        out_value = (double)f_value;
+        out_dev = (double)f_dev;
+        if (code == 0) {
+            /* The gradient comes from the double routine on inputs rounded to single. */
+            rm_astroobs_error_detail spare;
+            (void)memset(&spare, 0, sizeof spare);
+            double ignored_value;
+            double ignored_dev;
+            int32_t ignored_note;
+            if (entry->prop_f64(values, devs, &ignored_value, &ignored_dev, &ignored_note,
+                                gradient, &spare) != 0) {
+                for (size_t k = 0; k < entry->nargs; k++) {
+                    gradient[k] = mxGetNaN();
+                }
+            }
+        }
+    } else {
+        code = entry->prop_f64(values, devs, &out_value, &out_dev, &note, gradient, &detail);
+    }
+    if (code != 0) {
+        status_result(code, &detail, plhs);
+        return;
+    }
+    const int kind = (int)(note & 255);
+    const size_t position = (size_t)(note >> 8);
+    const char *input = input_name(entry->names, (position == 0) ? 0 : position - 1, label,
+                                   sizeof label);
+    mxDestroyArray(plhs[0]);
+    plhs[0] = measured_result(entry, out_value, out_dev, gradient, single, kind == 2, input);
+    if (kind == 1) {
+        mexWarnMsgIdAndTxt("ricemath:astroobs:near_limit", "%s: near_limit: input %s", entry->name,
+                           input);
+    }
+}
 static void call_function(const rm_mex_entry *entry, int nrhs, const mxArray *const *args,
                           mxArray **plhs)
 {
@@ -161,7 +333,12 @@ static void call_function(const rm_mex_entry *entry, int nrhs, const mxArray *co
         return;
     }
     int single = 0;
+    int measured = 0;
     for (int k = 0; k < nrhs; k++) {
+        if (mxIsStruct(args[k])) {
+            measured = 1;
+            continue;
+        }
         if (mxIsComplex(args[k]) || mxIsSparse(args[k]) ||
             !(mxIsDouble(args[k]) || mxIsSingle(args[k]))) {
             mexErrMsgIdAndTxt("ricemath:astroobs:type", "inputs must be real full double or single");
@@ -171,6 +348,10 @@ static void call_function(const rm_mex_entry *entry, int nrhs, const mxArray *co
     }
     mxDestroyArray(plhs[0]);
     plhs[0] = mxCreateDoubleMatrix(0, 0, mxREAL);
+    if (measured) {
+        call_measured(entry, args, single, plhs);
+        return;
+    }
     if (entry->slices) {
         run_slices(entry, args, single, plhs);
         return;
