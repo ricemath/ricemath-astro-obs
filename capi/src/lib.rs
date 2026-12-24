@@ -456,7 +456,7 @@ mod sel {
     }
 
     /// Curve of an identifier: 0 CCM89, 1 CCM89 with O'Donnell 1994, 2 Calzetti 2000, 3 SMC bar (Gordon 2003).
-    pub fn curve(id: i32) -> Result<DustCurve, Error> {
+    pub(crate) fn curve(id: i32) -> Result<DustCurve, Error> {
         match id {
             0 => Ok(dust::CCM89.into()),
             1 => Ok(dust::CCM89_ODONNELL94.into()),
@@ -467,7 +467,7 @@ mod sel {
     }
 
     /// Air set of an identifier: 0 Ciddor 1996, 1 Peck and Reeder, 2 Edlen 1953, 3 IUGG 1999.
-    pub fn set(id: i32) -> Result<AirIndexSet, Error> {
+    pub(crate) fn set(id: i32) -> Result<AirIndexSet, Error> {
         match id {
             0 => Ok(spectrum::AIR_CIDDOR_1996),
             1 => Ok(spectrum::AIR_PECK_REEDER),
@@ -478,7 +478,7 @@ mod sel {
     }
 
     /// Convention of an identifier: 0 radio, 1 optical, 2 relativistic.
-    pub fn convention(id: i32) -> Result<VelocityConvention, Error> {
+    pub(crate) fn convention(id: i32) -> Result<VelocityConvention, Error> {
         match id {
             0 => Ok(VelocityConvention::Radio),
             1 => Ok(VelocityConvention::Optical),
@@ -487,31 +487,31 @@ mod sel {
         }
     }
 
-    pub fn dust_ratio(c: &DustCurve, a: f64, b: f64) -> Result<f64, Error> {
+    pub(crate) fn dust_ratio(c: &DustCurve, a: f64, b: f64) -> Result<f64, Error> {
         dust::dust_extinction_ratio(c, a, b)
     }
-    pub fn dust_coefficient(c: &DustCurve, a: f64, b: f64) -> Result<f64, Error> {
+    pub(crate) fn dust_coefficient(c: &DustCurve, a: f64, b: f64) -> Result<f64, Error> {
         dust::dust_extinction_coefficient(c, a, b)
     }
-    pub fn dust_magnitude(c: &DustCurve, a: f64, b: f64, e: f64) -> Result<f64, Error> {
+    pub(crate) fn dust_magnitude(c: &DustCurve, a: f64, b: f64, e: f64) -> Result<f64, Error> {
         dust::dust_extinction_magnitude(c, a, b, e)
     }
-    pub fn air_refractivity(s: &AirIndexSet, w: f64) -> Result<f64, Error> {
+    pub(crate) fn air_refractivity(s: &AirIndexSet, w: f64) -> Result<f64, Error> {
         spectrum::air_refractivity(s, w)
     }
-    pub fn air_from_vacuum(s: &AirIndexSet, w: f64) -> Result<f64, Error> {
+    pub(crate) fn air_from_vacuum(s: &AirIndexSet, w: f64) -> Result<f64, Error> {
         spectrum::air_wavelength_from_vacuum(s, w)
     }
-    pub fn vacuum_from_air(s: &AirIndexSet, w: f64) -> Result<f64, Error> {
+    pub(crate) fn vacuum_from_air(s: &AirIndexSet, w: f64) -> Result<f64, Error> {
         spectrum::vacuum_wavelength_from_air(s, w)
     }
-    pub fn velocity_z(c: &VelocityConvention, z: f64) -> Result<f64, Error> {
+    pub(crate) fn velocity_z(c: &VelocityConvention, z: f64) -> Result<f64, Error> {
         spectrum::velocity_from_redshift(*c, z)
     }
-    pub fn z_velocity(c: &VelocityConvention, v: f64) -> Result<f64, Error> {
+    pub(crate) fn z_velocity(c: &VelocityConvention, v: f64) -> Result<f64, Error> {
         spectrum::redshift_from_velocity(*c, v)
     }
-    pub fn velocity_wavelength(c: &VelocityConvention, w: f64, r: f64) -> Result<f64, Error> {
+    pub(crate) fn velocity_wavelength(c: &VelocityConvention, w: f64, r: f64) -> Result<f64, Error> {
         spectrum::velocity_from_wavelength(*c, w, r)
     }
 }
