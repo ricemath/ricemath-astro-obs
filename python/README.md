@@ -2284,6 +2284,50 @@ Output:
 
 - **It fails when:** Fails with `InvalidInput` when any input is not finite or is 0 or below.
 
+## Same names with measured values
+
+Each function that takes real numbers also takes a measured value in place of a number. Use the same name and the same order of arguments. A measured value is an object with a number `nominal` and a number `std_dev` (the standard deviation), and with `-`, `+` and `*` that work with plain numbers. This program uses a small class for one measured value. In your own program you can use the type of your uncertainty package.
+
+```python
+import pyrmathastroobs as astro
+
+
+class Measured:
+    def __init__(self, nominal, std_dev):
+        self.nominal = nominal
+        self.std_dev = std_dev
+
+    def __sub__(self, number):
+        return Measured(self.nominal - number, self.std_dev)
+
+    def __radd__(self, number):
+        return Measured(number + self.nominal, self.std_dev)
+
+    def __rmul__(self, number):
+        return Measured(number * self.nominal, abs(number) * self.std_dev)
+
+
+plain = astro.airmass_spherical(1.2, 758.0)
+measured = astro.airmass_spherical(Measured(1.2, 0.001), 758.0)
+print(f"plain:    {plain:.6f}")
+print(f"measured: {measured.nominal:.6f} +/- {measured.std_dev:.6f}")
+```
+
+Output:
+
+```text
+plain:    2.747780
+measured: 2.747780 +/- 0.006998
+```
+
+Plain calls do not change. A call with plain numbers gives the same `float` with the same bits as before, and the package does not look at `nominal` or `std_dev` for it. The `nominal` of a measured result has the same bits as the plain call.
+
+- If you use one measured value in two calls and subtract the results, the `std_dev` of the difference follows the shared input and not two independent values. For this, the type of the measured value must give `covariance(other)`.
+- An input that is not valid raises the same error class as a plain call, for example `InvalidInputError`, and it names the input. A `std_dev` that is negative, infinite or not a number is also an error.
+- An input within two standard deviations of a limit or of a corner gives the result and a `NearLimitWarning` that names the input.
+- Where the result has a jump close to the input, a function with one result raises `NoValueError` and gives a reason.
+- `langley_fit`, `magnitude_total`, `ozone_cross_section_interpolated` and `ozone_optical_depth_from_table` take sequences. They do not take measured values.
+
 ## Errors
 
 A function raises an exception when it cannot give a result. Catch the exception that you can handle:
