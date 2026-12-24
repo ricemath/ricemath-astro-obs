@@ -104,12 +104,12 @@ static int slice(XLOPER12 *input, double **data, size_t *length) {
 
 /* _U functions: n values then n standard deviations in; one row (value, std_dev, note) out. */
 #define PU_1 double a, double sa
-#define PU_2 PU_1, double b, double sb
-#define PU_3 PU_2, double c, double sc
-#define PU_4 PU_3, double d, double sd
-#define PU_5 PU_4, double e, double se
-#define PU_6 PU_5, double f, double sf
-#define PU_8 PU_6, double g, double sg, double h, double sh
+#define PU_2 double a, double b, double sa, double sb
+#define PU_3 double a, double b, double c, double sa, double sb, double sc
+#define PU_4 double a, double b, double c, double d, double sa, double sb, double sc, double sd
+#define PU_5 double a, double b, double c, double d, double e, double sa, double sb, double sc, double sd, double se
+#define PU_6 double a, double b, double c, double d, double e, double f, double sa, double sb, double sc, double sd, double se, double sf
+#define PU_8 double a, double b, double c, double d, double e, double f, double g, double h, double sa, double sb, double sc, double sd, double se, double sf, double sg, double sh
 #define MU_1 mk(a, sa)
 #define MU_2 MU_1, mk(b, sb)
 #define MU_3 MU_2, mk(c, sc)
