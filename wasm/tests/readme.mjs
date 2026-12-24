@@ -130,7 +130,9 @@ test("the Quick start programs run on the package and print the expected output"
 test("each function example prints the text block that follows it", () => {
   const examples = functionExamples(readme);
   const names = (/export interface Functions \{([\s\S]*?)\n\}/.exec(readFileSync(join(js, "astro-obs.d.ts"), "utf8"))?.[1] ?? "")
-    .split("\n").flatMap((l) => /^ {2}(\w+)\(/.exec(l)?.[1] ?? []);
+    .split("\n").flatMap((l) => /^ {2}(\w+)\(/.exec(l)?.[1] ?? [])
+    // A function with a measured form has a second (overload) line.
+    .filter((n, i, all) => all.indexOf(n) === i);
   assert.deepEqual(examples.map((e) => e.name), names);
   const main = [
     'import { load } from "@ricemath/astro-obs";',

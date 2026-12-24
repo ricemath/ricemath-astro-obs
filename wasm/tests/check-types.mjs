@@ -31,7 +31,7 @@ for (const n of real) if (!inDts.includes(n)) problems.push(`no declaration for 
 for (const n of inDts) if (!real.includes(n)) problems.push(`declaration ${n} has no export`);
 
 const body = /export interface Functions \{([\s\S]*?)\n\}/.exec(dts);
-const declared = body ? [...body[1].matchAll(/^\s{2}(\w+)\(/gm)].map((x) => x[1]).sort() : [];
+const declared = body ? [...body[1].matchAll(/^\s{2}(\w+)\(/gm)].map((x) => x[1]).filter((n, i, all) => all.indexOf(n) === i).sort() : [];
 const m = await lib.load(await readFile(wasmPath));
 const members = Object.keys(m.f64).filter((k) => k !== "call").sort();
 if (declared.length === 0 || JSON.stringify(declared) !== JSON.stringify(members)) {
