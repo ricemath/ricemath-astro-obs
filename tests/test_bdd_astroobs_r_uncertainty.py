@@ -6,6 +6,7 @@ installed from r/ against target/release. Without Rscript or the built C library
 skipped.
 """
 
+import os
 import shutil
 import subprocess
 import time
@@ -25,9 +26,8 @@ if not (R_BIN and R_CMD and HAVE_LIB):
 DETAILS: list[str] = []
 SCRIPT = """
 library(testthat)
-args <- commandArgs(trailingOnly = TRUE)
-library(ricemathastroobs, lib.loc = args[[1]])
-raw <- test_file(args[[2]], reporter = "silent", stop_on_failure = FALSE)
+library(ricemathastroobs, lib.loc = Sys.getenv("R_LIBS"))
+raw <- test_file("r/tests/testthat/test-uncertain.R", reporter = "silent", stop_on_failure = FALSE)
 for (t in raw) for (r in t$results) {
   if (!inherits(r, "expectation_success")) cat("DETAIL", t$test, conditionMessage(r), "\\n")
 }
@@ -43,7 +43,9 @@ def outcomes(tmp_path_factory: pytest.TempPathFactory) -> dict[str, tuple[int, b
     """Step: install the package and run the R tests once; no existing step does."""
     lib = tmp_path_factory.mktemp("rlib")
     install = subprocess.run(
-        ["R", "CMD", "INSTALL", f"--library={lib}", str(ROOT / "r")],
+        ["/R", "CMD", "INSTALL", "r"],  # literal argv; the library goes in through R_LIBS
+        cwd=ROOT,
+        env={**os.environ, "R_LIBS": str(lib)},
         executable=str(R_CMD),  # argv[0] is only a name; the program is the shutil.which path
         capture_output=True,
         text=True,
@@ -54,12 +56,12 @@ def outcomes(tmp_path_factory: pytest.TempPathFactory) -> dict[str, tuple[int, b
     started = time.monotonic()
     run = subprocess.run(
         [
-            "Rscript",
-            "-e",
-            SCRIPT,
-            str(lib),
-            str(ROOT / "r/tests/testthat/test-uncertain.R"),
+            "/Rscript",
+            "-",
         ],
+        input=SCRIPT,
+        cwd=ROOT,
+        env={**os.environ, "R_LIBS": str(lib)},
         executable=str(R_BIN),  # argv[0] is only a name; the program is the shutil.which path
         capture_output=True,
         text=True,
