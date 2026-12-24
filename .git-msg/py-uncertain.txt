@@ -1,0 +1,6 @@
+ASTROOBS-UNCERTAIN-04-PYTHON-AND-R-1: Python uncertain scalar inputs
+
+Plain-first wrapper over the f64 functions, C _propagate path with correlations, NearLimitWarning,
+batch rejection, plain-first stub overloads (tools/gen_python_stub.py) and scenario tests.
+
+Co-Authored-By: Claude Sonnet 5.5 <noreply@anthropic.com>

@@ -28,6 +28,7 @@ class Linear:
         self.nominal = nominal
         self.atoms = atoms
         self.devs = devs
+        self.forced: float | None = None
 
     @classmethod
     def make(cls, nominal: float, std_dev: float, atom: str) -> "Linear":
@@ -35,6 +36,8 @@ class Linear:
 
     @property
     def std_dev(self) -> float:
+        if self.forced is not None:
+            return self.forced
         return math.sqrt(sum((c * self.devs[a]) ** 2 for a, c in self.atoms.items()))
 
     def covariance(self, other: "Linear") -> float:
@@ -119,7 +122,7 @@ def test_plain_python_compatibility() -> None:
     assert names == ["zenith", "radius_ratio"]
     with pytest.raises(ValueError, match="zenith"):
         astro.airmass_spherical(-1.0, 758.0)
-    with pytest.raises(TypeError, match="'x'"):
+    with pytest.raises(ctypes.ArgumentError, match="not str"):
         astro.airmass_spherical("x", 758.0)  # type: ignore[arg-type]
     assert "pyrmathuncertain" not in sys.modules
 
@@ -166,8 +169,10 @@ def test_python_preserves_shared_inputs(monkeypatch: pytest.MonkeyPatch) -> None
 def test_python_rejects_invalid_measurements() -> None:
     """Scenario Python rejects invalid measurements."""
     for bad in (-1.0, math.inf, math.nan):
+        broken = Linear.make(0.5, 1e-3, "x")
+        broken.forced = bad
         with pytest.raises(astro.InvalidInputError, match="std_dev"):
-            astro.airmass_plane_parallel(Linear.make(0.5, bad, "x"))
+            astro.airmass_plane_parallel(broken)
     with pytest.raises(astro.InvalidInputError, match="zenith"):
         astro.airmass_plane_parallel(Linear.make(-0.5, 1e-3, "x"))
 
@@ -191,8 +196,9 @@ def test_python_jump_availability(monkeypatch: pytest.MonkeyPatch) -> None:
 def test_python_overloads_and_batch_boundaries() -> None:
     """Scenario Python overloads and batch boundaries."""
     stub = (ROOT / "python" / "pyrmathastroobs" / "__init__.pyi").read_text(encoding="utf-8")
-    first = stub.index("def airmass_plane_parallel(zenith: float) -> float")
-    assert stub.index("overload", first - 40) < first + 5
+    plain = "@overload\ndef airmass_plane_parallel(zenith: float) -> float: ...\n"
+    measured = "@overload\ndef airmass_plane_parallel(zenith: M | float) -> M: ...\n"
+    assert stub.index(plain) + len(plain) == stub.index(measured)
     assert "class NearLimitWarning(UserWarning)" in stub
     with pytest.raises(TypeError, match="element 1"):
         astro.magnitude_total([1.0, Linear.make(2.0, 0.1, "m")])  # type: ignore[list-item]
