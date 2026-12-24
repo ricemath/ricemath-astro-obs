@@ -118,10 +118,11 @@ def dispatcher(funcs: list[tuple[str, int, list[str]]], bits: int) -> str:
         sym = f'"{name}{suffix}"'
         if short == "langley_fit":
             lines.extend((
-                "               MOVE 4 TO WS-LEN\n",
+                "               COMPUTE WS-LEN = LS-N / 2\n",
+                "               COMPUTE WS-J = WS-LEN + 1\n",
                 (
-                    f"               CALL STATIC {sym} USING BY REFERENCE LS-AIR(1)\n"
-                    "                 BY VALUE WS-LEN BY REFERENCE LS-MAG(1) BY VALUE WS-LEN\n"
+                    f"               CALL STATIC {sym} USING BY REFERENCE LS-A(1)\n"
+                    "                 BY VALUE WS-LEN BY REFERENCE LS-A(WS-J) BY VALUE WS-LEN\n"
                     "                 BY REFERENCE LS-OUT(1) LS-DETAIL RETURNING LS-RC\n"
                 ),
             ))
