@@ -17,6 +17,7 @@
        01 WS-EOF PIC X VALUE "N".
        01 WS-F OCCURS 15 PIC X(64).
        01 WS-NAME PIC X(40).
+       01 WS-TXT PIC X(80).
        01 WS-N BINARY-LONG.
        01 WS-I BINARY-LONG.
        01 WS-ARGS.

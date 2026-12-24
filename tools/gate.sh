@@ -25,7 +25,7 @@ require_target() {
   fail "required Rust target $1 is not installed (rustup target add $1)"
 }
 
-for tool in c++ cargo cc clang-tidy cppcheck g++ gcc go gofumpt goimports golangci-lint \
+for tool in c++ cargo cc clang-tidy cobc cppcheck g++ gcc gfortran go gofumpt goimports golangci-lint \
   mh_lint mh_metric mh_style mkoctfile nm node octave perl perlcritic perltidy \
   podchecker prove python3 ruff rustup staticcheck tsc wine x86_64-w64-mingw32-gcc \
   R Rscript dotnet; do
@@ -631,6 +631,16 @@ if [ -n "$ada_epsilon_hits" ]; then
   printf '%s\n' "$ada_epsilon_hits" >&2
   fail "ada/ uses the 'Epsilon attribute (file:line above); use 'Model_Epsilon"
 fi
+
+step "Fortran: build and run every test of fortran/ against the C library (gfortran, -Wall -Wextra -Werror)"
+fortran/tools/run_tests.sh target/release tests/data
+
+step "COBOL: build and run every test of cobol/ against the C library (cobc 3 or later)"
+cobc_major=$(cobc --version | sed -n '1s/.* \([0-9][0-9]*\)\.[0-9].*/\1/p')
+[ "${cobc_major:-0}" -ge 3 ] || fail "required cobc is GnuCOBOL 3 or later"
+python3 -I cobol/tools/gen_cobol.py --check
+python3 -I fortran/tools/gen_fortran.py --check
+cobol/tools/run_tests.sh target/release tests/data tests/fixtures
 
 step "WebAssembly: module builds; types check and fixture replay under Node, same bits as the native build"
 cargo build --offline --locked $J --release --target wasm32-unknown-unknown -p ricemath-astro-obs-wasm

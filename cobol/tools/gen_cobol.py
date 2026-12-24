@@ -285,6 +285,22 @@ def uncertain_dispatcher(funcs: list[tuple[str, list[str]]]) -> str:
     return "".join(lines)
 
 
+# The double lane reads a number with sscanf: NUMVAL-F truncates, so a value such as pi
+# would come out one step below the correctly rounded double.
+PARSE = {
+    64: (
+        "                       MOVE SPACES TO WS-TXT\n"
+        "                       STRING FUNCTION TRIM(WS-F(WS-I + 2)) X\"00\"\n"
+        "                          DELIMITED BY SIZE INTO WS-TXT\n"
+        "                       CALL \"sscanf\" USING WS-TXT Z\"%lf\" WS-A(WS-I)\n"
+    ),
+    32: (
+        "                       COMPUTE WS-A(WS-I) =\n"
+        "                          FUNCTION NUMVAL-F(WS-F(WS-I + 2))\n"
+    ),
+}
+
+
 def main() -> int:
     """Write or check the generated files; return 1 when a file is out of date."""
     consts, funcs = parse_header(HEADER.read_text(encoding="utf-8"))
@@ -312,6 +328,7 @@ def main() -> int:
         tmpl2 = tmpl2.replace("@INF@", inf).replace("@NINF@", ninf)
         body = tmpl2.replace("@BITS@", str(bits)).replace("@USAGE@", usage)
         body = body.replace("@MANT@", str(mant))
+        body = body.replace("@PARSE@", PARSE[bits])
         files[ROOT / f"cobol/tests/replay{bits}.cob"] = NOTE + body
         oz = (ROOT / "cobol/tests/ozone_template.cob").read_text(encoding="utf-8")
         oz = oz.replace("@BITTYPE@", bt).replace("@NAN@", nan).replace("@INF@", inf)
