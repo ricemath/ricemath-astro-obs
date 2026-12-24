@@ -11,7 +11,6 @@ import math
 import sys
 import warnings
 from pathlib import Path
-from typing import Any
 
 import pytest
 
@@ -26,6 +25,7 @@ class Linear:
     """Test type: a nominal value and a linear form over independent unit-free atoms."""
 
     def __init__(self, nominal: float, atoms: dict[str, float], devs: dict[str, float]) -> None:
+        """Store the nominal value, the atom coefficients and the atom deviations."""
         self.nominal = nominal
         self.atoms = atoms
         self.devs = devs
@@ -33,15 +33,18 @@ class Linear:
 
     @classmethod
     def make(cls, nominal: float, std_dev: float, atom: str) -> "Linear":
+        """Build one independent measured input."""
         return cls(nominal, {atom: 1.0}, {atom: std_dev})
 
     @property
     def std_dev(self) -> float:
+        """Return the standard deviation of the linear form."""
         if self.forced is not None:
             return self.forced
         return math.sqrt(sum((c * self.devs[a]) ** 2 for a, c in self.atoms.items()))
 
     def covariance(self, other: "Linear") -> float:
+        """Return the covariance with another form."""
         return sum(c * other.atoms.get(a, 0.0) * self.devs[a] ** 2 for a, c in self.atoms.items())
 
     def _merge(self, other: "Linear", sign: float, nominal: float) -> "Linear":
@@ -51,22 +54,26 @@ class Linear:
         return Linear(nominal, atoms, {**self.devs, **other.devs})
 
     def __sub__(self, other: "Linear | float") -> "Linear":
+        """Subtract a form or a number."""
         if isinstance(other, Linear):
             return self._merge(other, -1.0, self.nominal - other.nominal)
         return Linear(self.nominal - other, self.atoms, self.devs)
 
     def __rmul__(self, k: float) -> "Linear":
+        """Scale the form."""
         return Linear(k * self.nominal, {a: k * c for a, c in self.atoms.items()}, self.devs)
 
     def __radd__(self, k: float) -> "Linear":
+        """Add a number on the left."""
         return Linear(k + self.nominal, self.atoms, self.devs)
 
     def __add__(self, other: "Linear") -> "Linear":
+        """Add another form."""
         return self._merge(other, 1.0, self.nominal + other.nominal)
 
 
 def reference_rows(name: str) -> list[tuple[list[float], list[float]]]:
-    """Inputs and gradients of a function from the generated reference table."""
+    """Return the inputs and gradients of a function from the generated reference table."""
     rows = []
     for line in TABLE.read_text(encoding="utf-8").splitlines():
         if line.startswith("#"):
@@ -82,30 +89,28 @@ def reference_rows(name: str) -> list[tuple[list[float], list[float]]]:
 class Fake:
     """Offline double of the C library: one `_propagate` export with a canned answer."""
 
-    def __init__(self, note: int = 0, std: float = 0.5, grad: tuple[float, ...] = (2.0, 3.0)) -> None:
+    def __init__(
+        self, note: int = 0, std: float = 0.5, grad: tuple[float, ...] = (2.0, 3.0)
+    ) -> None:
+        """Set the canned note, deviation and gradient."""
         self.note, self.std, self.grad = note, std, grad
         self.seen_corr: list[float] | None = None
 
     def __getattr__(self, name: str) -> object:
+        """Answer every `_propagate` export with the canned call."""
         if not name.endswith("_propagate"):
             raise AttributeError(name)
 
-        def call(
-            value: ctypes.Array,
-            std_dev: ctypes.Array,
-            corr: ctypes.Array | None,
-            out_value: Any,
-            out_std: Any,
-            out_note: Any,
-            out_grad: ctypes.Array,
-            detail: object,
-        ) -> int:
-            self.seen_corr = None if corr is None else list(corr)
-            out_value._obj.value = 10.0
-            out_std._obj.value = self.std
-            out_note._obj.value = self.note
-            for i, g in enumerate(self.grad[: len(value)]):
-                out_grad[i] = g
+        def call(*args: object) -> int:
+            """Fill the output cells from the canned answer."""
+            value, _std_dev, corr, out_value, out_std, out_note, out_grad, _detail = args
+            self.seen_corr = None if corr is None else list(corr)  # type: ignore[call-overload]
+            cells = (out_value, out_std, out_note)
+            vals = (10.0, self.std, self.note)
+            for cell, val in zip(cells, vals, strict=True):
+                cell._obj.value = val  # noqa: SLF001  # ctypes byref cells expose only `_obj`
+            for i, g in enumerate(self.grad[: len(value)]):  # type: ignore[arg-type]
+                out_grad[i] = g  # type: ignore[index]
             return 0
 
         return call

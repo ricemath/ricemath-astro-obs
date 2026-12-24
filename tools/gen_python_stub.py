@@ -1,5 +1,7 @@
-"""Write python/pyrmathastroobs/__init__.pyi: each plain float function gets a plain-first overload
-pair (the original signature, then the uncertain one). Run: python3 -I tools/gen_python_stub.py.
+"""Write python/pyrmathastroobs/__init__.pyi with plain-first overload pairs.
+
+Each plain float function gets the original signature, then the uncertain one.
+Run: python3 -I tools/gen_python_stub.py.
 The input is the stub itself: the first `def` of each name is the plain signature, so a second run
 changes nothing. The array functions and the f32 lane keep one plain signature.
 """
@@ -18,7 +20,7 @@ NEW_PREAMBLE = (
     "    def nominal(self) -> float: ...\n"
     "    @property\n"
     "    def std_dev(self) -> float: ...\n\n"
-    "_M = TypeVar(\"_M\", bound=_Measured)\n"
+    '_M = TypeVar("_M", bound=_Measured)\n'
 )
 
 
@@ -41,7 +43,8 @@ def mark(text: str) -> str:
 def main() -> None:
     """Rewrite the stub."""
     text = STUB.read_text(encoding="utf-8")
-    text = re.sub(r"  # pyright:[^\n]*", "", text).replace("M = TypeVar(\"M\"", "_M = TypeVar(\"_M\"")
+    text = re.sub(r"  # pyright:[^\n]*", "", text)
+    text = text.replace('M = TypeVar("M"', '_M = TypeVar("_M"')
     text = text.replace("__M", "_M")
     first = DEF.search(text)
     assert first is not None
