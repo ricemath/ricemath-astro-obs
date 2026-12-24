@@ -2941,3 +2941,34 @@ All checks passed!
    Compiling pyo3-ffi v0.30.1
    Compiling pyo3-macros-backend v0.30.1
    Compiling syn v3.0.10
+   Compiling heck v0.5.0
+   Compiling libm v0.2.16
+   Compiling pyo3 v0.30.1
+    Checking once_cell v1.21.4
+    Checking ricemath-astro-obs v0.1.2 (/home/kevin/.cache/skybuild-keeper-runs/run-157577-82e9e7aabba1443bbdd9626d8b21a09d/demand-35c03833f42b4d67b32f62a527811068-20261224-053124/work)
+   Compiling pyo3-macros v0.30.1
+    Checking pyrmathastroobs-pyo3 v0.1.2 (/home/kevin/.cache/skybuild-keeper-runs/run-157577-82e9e7aabba1443bbdd9626d8b21a09d/demand-35c03833f42b4d67b32f62a527811068-20261224-053124/work/python/pyo3)
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 24.35s
+..............                                                           [100%]
+============================== slowest durations ===============================
+0.29s call     tests/test_bdd_pyo3_parity.py::test_package_imports_pyo3_when_present_else_ctypes
+0.09s call     tests/test_bdd_pyo3_errors.py::test_pyo3_package_builds_outside_the_root_workspace
+0.05s call     tests/test_bdd_pyo3_parity.py::test_stubs_match_the_pyo3_module
+0.03s call     tests/test_bdd_pyo3_parity.py::test_every_public_function_raises_the_same_error_classes
+0.03s call     tests/test_bdd_pyo3_parity.py::test_every_public_name_has_the_same_signature
+
+(37 durations < 0.005s hidden.  Use -vv to show these durations.)
+14 passed in 0.56s
+
+== MATLAB: generated files match the C header
+
+== MATLAB: miss_hit mh_style, mh_lint, mh_metric --ci (matlab/)
+MISS_HIT Style Summary: 11 file(s) analysed, everything seems fine; 62 file(s) excluded from analysis
+MISS_HIT Lint Summary: 11 file(s) analysed, everything seems fine; 62 file(s) excluded from analysis
+MISS_HIT Metric Summary: 11 file(s) analysed, everything seems fine; 62 file(s) excluded from analysis
+
+== MATLAB: MEX gateway C lint
+2020 warnings generated.
+
+== MATLAB: mkoctfile --mex build and Octave tests
+    Finished `release` profile [optimized] target(s) in 0.01s
