@@ -892,3 +892,490 @@ test result: ok. 7 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; fini
 
 running 2 tests
 test fortran_generated_files_match_the_generator ... ok
+test fortran_measured_generics_agree_with_the_reference ... ok
+
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 6.12s
+
+     Running tests/horizon.rs (target/debug/build/ricemath-astro-obs/ae7b19083b00dca3/out/horizon-ae7b19083b00dca3)
+
+running 6 tests
+test f32_agrees_with_f64_away_from_the_zenith ... ok
+test unreachable_zenith_distance_and_a_bad_latitude ... ok
+test symmetry_and_the_meridian ... ok
+test inverse_hour_angle_returns_the_zenith_distance ... ok
+test replay_f64 ... ok
+test replay_f32 ... ok
+
+test result: ok. 6 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.04s
+
+     Running tests/horizonrate.rs (target/debug/build/ricemath-astro-obs/6e8f787efa8b0670/out/horizonrate-6e8f787efa8b0670)
+
+running 5 tests
+test central_differences ... ok
+test validation_order_and_extremes ... ok
+test meridian_and_symmetries ... ok
+test replay_f64 ... ok
+test replay_f32 ... ok
+
+test result: ok. 5 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/java_measured.rs (target/debug/build/ricemath-astro-obs/07092dd80e538fbb/out/java_measured-07092dd80e538fbb)
+
+running 1 test
+test java_measured_classes_pass_their_checks ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 1.85s
+
+     Running tests/java_plain_compat.rs (target/debug/build/ricemath-astro-obs/8d73ddfea59eaa37/out/java_plain_compat-8d73ddfea59eaa37)
+
+running 4 tests
+test gate_runs_the_compatibility_program ... ok
+test page_checker_passes ... ok
+test plain_double_and_float_calls_compile_and_keep_their_bits ... ok
+test java_readme_shows_plain_first_and_measured_later ... ok
+
+test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 4.33s
+
+     Running tests/lint_gate.rs (target/debug/build/ricemath-astro-obs/0768c8512a2a6882/out/lint_gate-0768c8512a2a6882)
+
+running 6 tests
+test javascript_gate_fails_when_node_is_missing ... ok
+test javascript_gate_explains_when_no_files_exist ... ok
+test javascript_gate_rejects_invalid_syntax ... ok
+test version_gate_accepts_equal_versions ... ok
+test version_gate_rejects_a_different_python_version ... ok
+test python_lint_checks_ignored_sources_and_preserves_scope ... ok
+
+test result: ok. 6 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.72s
+
+     Running tests/magnitude.rs (target/debug/build/ricemath-astro-obs/047cf4fe5fb05c87/out/magnitude-047cf4fe5fb05c87)
+
+running 5 tests
+test errors_and_validation_order ... ok
+test properties_f32 ... ok
+test properties_f64 ... ok
+test replay_f64 ... ok
+test replay_f32 ... ok
+
+test result: ok. 5 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.13s
+
+     Running tests/magsum.rs (target/debug/build/ricemath-astro-obs/87f5d9cb5275b5b2/out/magsum-87f5d9cb5275b5b2)
+
+running 3 tests
+test extremes_and_validation_order ... ok
+test replay_f32 ... ok
+test replay_f64 ... ok
+
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/mutants_1_refraction_horizon.rs (target/debug/build/ricemath-astro-obs/739250cc74cedd1a/out/mutants_1_refraction_horizon-739250cc74cedd1a)
+
+running 11 tests
+test diffraction_limit_above_one_has_no_value ... ok
+test diffraction_limit_with_sine_exactly_one_is_half_pi ... ok
+test hour_angle_with_hav_exactly_one_is_pi ... ok
+test parallactic_angle_at_zenith_has_no_value ... ok
+test hour_angle_unreachable_zenith_distance_has_no_value ... ok
+test refraction_from_apparent_index_times_sine_exactly_one ... ok
+test refraction_from_apparent_negative_zero_is_positive_zero ... ok
+test refraction_from_apparent_no_ray_above_one ... ok
+test refraction_from_true_index_two_matches_apparent ... ok
+test refraction_from_true_large_index_inverts_apparent ... ok
+test refraction_from_true_index_two_uses_the_large_index_form ... ok
+
+test result: ok. 11 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/mutants_1_scan.rs (target/debug/build/ricemath-astro-obs/033f5b57fedce916/out/mutants_1_scan-033f5b57fedce916)
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/mutants_2_chapman_refraction.rs (target/debug/build/ricemath-astro-obs/1737219ea92cb95e/out/mutants_2_chapman_refraction-1737219ea92cb95e)
+
+running 6 tests
+test shell_apparent_negative_zero_returns_positive_zero ... ok
+test shell_grazing_outgoing_ray_is_allowed ... ok
+test shell_true_identity_and_signed_zero_are_exact ... ok
+test unreachable_hour_angle_preserves_the_geometric_error_reason ... ok
+test shell_true_bisection_stops_when_midpoint_rounds_to_upper_bound ... ok
+test chapman_selected_fixture_is_correctly_rounded ... ok
+
+test result: ok. 6 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/ozone.rs (target/debug/build/ricemath-astro-obs/429c54608057fce0/out/ozone-429c54608057fce0)
+
+running 4 tests
+test properties_f32 ... ok
+test properties_f64 ... ok
+test replay_f64 ... ok
+test replay_f32 ... ok
+
+test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/perl_measured.rs (target/debug/build/ricemath-astro-obs/1f11131c64a46ea5/out/perl_measured-1f11131c64a46ea5)
+
+running 2 tests
+test perl_page_shows_plain_usage_before_measured_calls ... ok
+test perl_measured_layer_passes_its_checks ... ok
+
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.30s
+
+     Running tests/plain_api_pin_writer.rs (target/debug/build/ricemath-astro-obs/acd675283c326045/out/plain_api_pin_writer-acd675283c326045)
+
+running 1 test
+test write_plain_api_pins ... ignored, writes the data file; run by hand with the command in the header
+
+test result: ok. 0 passed; 0 failed; 1 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/plain_api_unchanged.rs (target/debug/build/ricemath-astro-obs/1a2c6761a24f2619/out/plain_api_unchanged-1a2c6761a24f2619)
+
+running 5 tests
+test f32_results_are_unchanged ... ok
+test f64_results_are_unchanged ... ok
+test c_header_functions_are_unchanged ... ok
+test scope_table_lists_every_public_function ... ok
+test rust_signatures_are_unchanged ... ok
+
+test result: ok. 5 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.02s
+
+     Running tests/platescale.rs (target/debug/build/ricemath-astro-obs/f1d3d5a9e2afc5f8/out/platescale-f1d3d5a9e2afc5f8)
+
+running 8 tests
+test focal_plane_offset_excludes_both_right_angles ... ok
+test diffraction_small_angle_and_no_ring ... ok
+test input_errors_follow_argument_order ... ok
+test inverse_pairs_f32 ... ok
+test inverse_pairs_f64 ... ok
+test small_angle_and_axis_scale ... ok
+test replay_f64 ... ok
+test replay_f32 ... ok
+
+test result: ok. 8 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.10s
+
+     Running tests/readme_for_users.rs (target/debug/build/ricemath-astro-obs/c61831e61c2593ab/out/readme_for_users-c61831e61c2593ab)
+
+running 6 tests
+test readme_starts_with_the_crate_name ... ok
+test readme_has_dated_release_notes_and_the_footer ... ok
+test readme_rust_lines_fit_the_narrow_column ... ok
+test readme_has_no_table_with_four_or_more_columns ... ok
+test readme_has_no_text_about_repository_work ... ok
+test readme_has_the_sections_in_the_user_order ... ok
+
+test result: ok. 6 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+
+     Running tests/refraction.rs (target/debug/build/ricemath-astro-obs/71657ce0d4851e27/out/refraction-71657ce0d4851e27)
+
+running 9 tests
+test apparent_refraction_rises_with_zenith ... ok
+test differential_is_the_difference_and_changes_sign ... ok
+test no_ray_and_a_low_index ... ok
+test tan_series_is_linear_in_the_coefficients ... ok
+test zenith_and_unit_index_are_exact_zero ... ok
+test true_zenith_returns_the_apparent_refraction ... ok
+test true_refraction_at_large_index_approaches_true_zenith ... ok
+test replay_f64 ... ok
+test replay_f32 ... ok
+
+test result: ok. 9 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.08s
+
+     Running tests/replay_guard.rs (target/debug/build/ricemath-astro-obs/b02e1d1b0edf829a/out/replay_guard-b02e1d1b0edf829a)
+
+running 4 tests
+test a_relative_error_of_1e_12_fails ... ok
+test a_wrong_input_name_fails ... ok
+test a_value_for_an_error_row_fails ... ok
+test the_textbook_difference_form_fails ... ok
+
+test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.04s
+
+     Running tests/seeing.rs (target/debug/build/ricemath-astro-obs/3b163abac0f622df/out/seeing-3b163abac0f622df)
+
+running 17 tests
+test dawes_limit_at_50_mm_matches_mpmath_reference ... ok
+test dawes_limit_at_200_mm_matches_mpmath_reference ... ok
+test dawes_limit_f32_matches_f64 ... ok
+test dawes_limit_matches_mpmath_reference ... ok
+test dawes_limit_halves_when_aperture_doubles ... ok
+test dawes_limit_one_inch_agrees_with_inch_form ... ok
+test dawes_limit_rejects_bad_aperture ... ok
+test seeing_fwhm_fried_f32_matches_f64 ... ok
+test seeing_fwhm_fried_is_linear_in_wavelength ... ok
+test seeing_fwhm_fried_matches_mpmath_reference ... ok
+test seeing_fwhm_fried_rejects_bad_inputs ... ok
+test seeing_fwhm_fried_second_reference ... ok
+test seeing_fwhm_power_f32_matches_f64 ... ok
+test seeing_fwhm_power_matches_mpmath_reference ... ok
+test seeing_fwhm_power_rejects_bad_inputs ... ok
+test seeing_fwhm_power_round_trip ... ok
+test seeing_fwhm_power_shorter_wavelength_matches_mpmath_reference ... ok
+
+test result: ok. 17 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/seeing_route_x.rs (target/debug/build/ricemath-astro-obs/a909239c4b350fd1/out/seeing_route_x-a909239c4b350fd1)
+
+running 1 test
+test seeing_functions_agree_with_route_x_fixture_rows ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/shellrefraction.rs (target/debug/build/ricemath-astro-obs/796c4339f1bb39fc/out/shellrefraction-796c4339f1bb39fc)
+
+running 3 tests
+test extreme_finite_indices_and_radius_ratios ... ok
+test validation_order_and_horizon ... ok
+test replay_both_types ... ok
+
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/snr.rs (target/debug/build/ricemath-astro-obs/72151afc38e3745f/out/snr-72151afc38e3745f)
+
+running 4 tests
+test properties_f32 ... ok
+test properties_f64 ... ok
+test replay_f64 ... ok
+test replay_f32 ... ok
+
+test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.06s
+
+     Running tests/sverif.rs (target/debug/build/ricemath-astro-obs/1e27d4555b2ab7e8/out/sverif-1e27d4555b2ab7e8)
+
+running 23 tests
+test boundary_neighbors ... ok
+test error_kind_and_first_argument_name ... ok
+test adjacent_horizon_and_error_order ... ok
+test f32::subnormal_and_overflow_outcomes ... ok
+test f32::special_values_and_neighbors ... ok
+test f32::noisy_regression_normal_equations ... ok
+test f64::noisy_regression_normal_equations ... ok
+test f64::special_values_and_neighbors ... ok
+test f32::transmission_monotone_and_bounded ... ok
+test f64::subnormal_and_overflow_outcomes ... ok
+test f64::transmission_monotone_and_bounded ... ok
+test f64::transmission_monotone_in_airmass_random_sweep ... ok
+test fresh_f32 ... ok
+test fresh_points_cover_every_function_and_langley_component ... ok
+test f32::transmission_monotone_in_airmass_random_sweep ... ok
+test fresh_f64 ... ok
+test input_keys_follow_headers_and_preserve_slice_arguments ... ok
+test transmission_and_regression_properties ... ok
+test f64::noisy_regression_random_sweep ... ok
+test crosswalk_names_every_function_type_and_route ... ok
+test f32::noisy_regression_random_sweep ... ok
+test fixture_helper_checks_both_lanes ... ok
+test fresh_inputs_are_absent_from_existing_tables ... ok
+
+test result: ok. 23 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.05s
+
+     Running tests/uncertain.rs (target/debug/build/ricemath-astro-obs/c22cc60bd051ff70/out/uncertain-c22cc60bd051ff70)
+
+running 15 tests
+test bad_std_dev_and_correlation ... ok
+test part3_near_limit_and_edges ... ok
+test part3_range_errors_and_no_slope ... ok
+test near_limit_names_the_input ... ok
+test part3_value_bits_and_exact_inputs ... ok
+test part4_near_limit_names_each_input ... ok
+test part4_shell_edge_and_errors ... ok
+test part4_near_limit_names_each_input_ccd ... ok
+test part4_near_limit_names_each_input_snr ... ok
+test part4_value_bits_and_exact_inputs ... ok
+test value_bits_and_exact_inputs ... ok
+test reference_replay ... ok
+test monte_carlo_agrees ... ok
+test part3_monte_carlo_agrees ... ok
+test part4_monte_carlo_agrees ... ok
+
+test result: ok. 15 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 4.62s
+
+     Running tests/wavelaw.rs (target/debug/build/ricemath-astro-obs/669e02dfe001ecde/out/wavelaw-669e02dfe001ecde)
+
+running 4 tests
+test properties_f32 ... ok
+test properties_f64 ... ok
+test replay_f32 ... ok
+test replay_f64 ... ok
+
+test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running unittests src/lib.rs (target/debug/build/ricemath-astro-obs-capi/8a29b0d9c851600b/out/ricemath_astro_obs_capi-8a29b0d9c851600b)
+
+running 35 tests
+test note::tests::kinds_and_positions ... ok
+test tests::blank_keeps_every_dirty_sentinel ... ok
+test tests::copy_text_exact_capacity_and_short_buffers ... ok
+test tests::detail_layout ... ok
+test tests::check_rejects_each_corrupt_detail_field ... ok
+test tests::error_code_rules ... ok
+test tests::fault_of_rules ... ok
+test tests::error_calls_fill_detail_and_null_detail_gives_same_code ... ok
+test tests::fit32::error_details_match_with_or_without_detail ... ok
+test tests::fit32::fit_errors_and_null_precedence ... ok
+test tests::fit32::valid_fit_and_layout ... ok
+test tests::fit64::error_details_match_with_or_without_detail ... ok
+test tests::fit64::valid_fit_and_layout ... ok
+test tests::kinds_names_and_version ... ok
+test tests::fit64::fit_errors_and_null_precedence ... ok
+test tests::null_out_gives_position_codes ... ok
+test tests::invalid_inputs_give_codes_and_keep_marker ... ok
+test tests::panic_in_helper_gives_4 ... ok
+test tests::panic_fills_detail ... ok
+test tests::photometry_optics_snr_errors_keep_marker ... ok
+test tests::success_zeroes_detail ... ok
+test tests::text_copy_cuts_at_boundary ... ok
+test tests::valid_extinction_give_core_bits ... ok
+test tests::valid_extinction_remaining_give_core_bits ... ok
+test tests::valid_fluxdensity_give_core_bits ... ok
+test tests::valid_magnitude_give_core_bits ... ok
+test tests::valid_horizon_give_core_bits ... ok
+test tests::valid_fluxdensity_remaining_give_core_bits ... ok
+test tests::valid_magnitude_remaining_give_core_bits ... ok
+test tests::valid_airmass_give_core_bits ... ok
+test tests::valid_platescale_give_core_bits ... ok
+test tests::valid_snr_give_core_bits ... ok
+test tests::valid_platescale_remaining_give_core_bits ... ok
+test tests::valid_refraction_give_core_bits ... ok
+test tests::threads_use_own_structs ... ok
+
+test result: ok. 35 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/c_release_workflow.rs (target/debug/build/ricemath-astro-obs-capi/ae1d6b1266383a63/out/c_release_workflow-ae1d6b1266383a63)
+
+running 4 tests
+test tests::workflow_fails_when_pin_removed ... ok
+test tests::workflow_fails_when_release_gate_is_loosened ... ok
+test tests::workflow_passes ... ok
+test tests::docs_describe_prebuilt_archives ... ok
+
+test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/fresh.rs (target/debug/build/ricemath-astro-obs-capi/6835473e87f96947/out/fresh-6835473e87f96947)
+
+running 2 tests
+test tests::fresh_rows_meet_route_o ... ok
+test tests::nan_first_input_alternates_with_success ... ok
+
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+
+     Running tests/measured_calls.rs (target/debug/build/ricemath-astro-obs-capi/593fc4ae9ad29cc6/out/measured_calls-593fc4ae9ad29cc6)
+
+running 7 tests
+test errors_name_the_reason_and_keep_the_output ... ok
+test exact_inputs_give_zero_deviation ... ok
+test f32_value_bits_match_plain ... ok
+test value_bits_and_std_dev_agree_with_plain_and_propagate ... ok
+test warning_has_status_zero_and_a_note ... ok
+test four_threads_match_serial ... ok
+test header_declares_each_scoped_function_twice ... ok
+
+test result: ok. 7 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+
+     Running tests/mutants_11_mutants_2.rs (target/debug/build/ricemath-astro-obs-capi/06fa40883bf3f8c6/out/mutants_11_mutants_2-06fa40883bf3f8c6)
+
+running 2 tests
+test spherical_f32_replaces_poisoned_detail_independently_of_code_sign ... ok
+test spherical_f64_replaces_poisoned_detail_independently_of_code_sign ... ok
+
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.21s
+
+     Running tests/mutants_12_mutants_2.rs (target/debug/build/ricemath-astro-obs-capi/84b941ab9a95a2cc/out/mutants_12_mutants_2-84b941ab9a95a2cc)
+
+running 2 tests
+test plane_parallel_f32_replaces_poisoned_detail_for_either_code_sign ... ok
+test plane_parallel_f64_replaces_poisoned_detail_for_either_code_sign ... ok
+
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/mutants_13_mutants_2.rs (target/debug/build/ricemath-astro-obs-capi/b52e158ff9166545/out/mutants_13_mutants_2-b52e158ff9166545)
+
+running 3 tests
+test transmission_f32_replaces_poisoned_detail_for_either_code_sign ... ok
+test transmission_null_out_replaces_poisoned_detail ... ok
+test transmission_f64_replaces_poisoned_detail_for_either_code_sign ... ok
+
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/mutants_14_mutants_2.rs (target/debug/build/ricemath-astro-obs-capi/7f986949c106ac7c/out/mutants_14_mutants_2-7f986949c106ac7c)
+
+running 3 tests
+test magnitude_total_null_array_replaces_poisoned_detail ... ok
+test magnitude_total_f32_replaces_poisoned_detail_for_either_code_sign ... ok
+test magnitude_total_replaces_poisoned_detail_for_either_code_sign ... ok
+
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/mutants_15_mutants_2.rs (target/debug/build/ricemath-astro-obs-capi/e4cfc5f378dc68b5/out/mutants_15_mutants_2-e4cfc5f378dc68b5)
+
+running 3 tests
+test dirty_detail_poisons_every_field ... ok
+test check_numbers_rejects_each_wrong_number ... ok
+test check_text_rejects_wrong_text_and_padding ... ok
+
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 7.84s
+
+     Running tests/mutants_1_blank_error.rs (target/debug/build/ricemath-astro-obs-capi/7933e9ee683f3901/out/mutants_1_blank_error-7933e9ee683f3901)
+
+running 3 tests
+test boundary_calls_execute_core_and_replace_dirty_detail ... ok
+test every_kind_decodes_exactly_with_and_without_position ... ok
+test f32_calls_preserve_core_bits_and_optional_detail ... ok
+
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/mutants_2_run.rs (target/debug/build/ricemath-astro-obs-capi/4243730b2b952f0e/out/mutants_2_run-4243730b2b952f0e)
+
+running 3 tests
+test run_preserves_core_error_at_excluded_bound ... ok
+test run_preserves_core_success_in_both_precisions ... ok
+   Compiling ricemath-astro-obs v0.1.2 (/home/kevin/.cache/skybuild-keeper-runs/run-157577-82e9e7aabba1443bbdd9626d8b21a09d/demand-35c03833f42b4d67b32f62a527811068-20261224-053124/work)
+   Compiling ricemath-astro-obs-capi v0.1.2 (/home/kevin/.cache/skybuild-keeper-runs/run-157577-82e9e7aabba1443bbdd9626d8b21a09d/demand-35c03833f42b4d67b32f62a527811068-20261224-053124/work/capi)
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 5.51s
+     Running unittests src/lib.rs (/home/kevin/.cache/skybuild-keeper-runs/run-157577-82e9e7aabba1443bbdd9626d8b21a09d/demand-35c03833f42b4d67b32f62a527811068-20261224-053124/work/target/debug/build/ricemath-astro-obs-capi/8612c13bc1d89d53/out/ricemath_astro_obs_capi-8612c13bc1d89d53)
+
+running 2 tests
+test mutants_2_run::run_preserves_core_error_at_excluded_bound ... ok
+test mutants_2_run::run_preserves_core_success_in_both_precisions ... ok
+
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 1 filtered out; finished in 0.00s
+
+test no_std_run_is_exercised_by_the_default_suite ... ok
+
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 5.53s
+
+     Running tests/mutants_3_mutants_2.rs (target/debug/build/ricemath-astro-obs-capi/9f4d1b19dd1c8c53/out/mutants_3_mutants_2-9f4d1b19dd1c8c53)
+
+running 1 test
+test either_sentinel_sign_is_replaced_on_success_and_errors ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/mutants_4_mutants_2.rs (target/debug/build/ricemath-astro-obs-capi/08955f7a149f6307/out/mutants_4_mutants_2-08955f7a149f6307)
+
+running 1 test
+test f32_reused_detail_replaces_either_sentinel_sign ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/mutants_6_mutants_2.rs (target/debug/build/ricemath-astro-obs-capi/eaea21afe2f7d8f6/out/mutants_6_mutants_2-eaea21afe2f7d8f6)
+
+running 3 tests
+test detail_text_reserves_the_last_byte_and_truncates_utf8 ... ok
+test exported_kind_names_decode_full_codes ... ok
+test either_initial_code_is_overwritten_at_both_bounds ... ok
+
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/ozone.rs (target/debug/build/ricemath-astro-obs-capi/b11e4f2424180f22/out/ozone-b11e4f2424180f22)
+
+running 3 tests
+test tests::null_table_is_an_error ... ok
+test tests::c_matches_rust_f64 ... ok
+test tests::c_matches_rust_f32 ... ok
+
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/page_examples.rs (target/debug/build/ricemath-astro-obs-capi/04b9967e7468e9c9/out/page_examples-04b9967e7468e9c9)
+
+running 1 test
+    Finished `release` profile [optimized] target(s) in 0.08s
