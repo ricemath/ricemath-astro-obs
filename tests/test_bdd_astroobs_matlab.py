@@ -21,8 +21,6 @@ if not (OCTAVE and MEX.exists()):
 
 SCRIPT = """
 addpath('matlab/src', 'matlab/generated', 'target/matlab');
-src = fileread('matlab/tests/test_measured.m');
-names = regexp(src, '%!test\\n%! %% (Scenario: [^\\n]*)', 'tokens');
 [passed, total] = test('matlab/tests/test_measured.m', 'quiet');
 printf('TOTAL %d %d\\n', passed, total);
 """
@@ -33,7 +31,8 @@ def outcome() -> tuple[int, int]:
     """Step: run the Octave measured tests once under a minute; no existing step does."""
     started = time.monotonic()
     run = subprocess.run(
-        ["/octave", "--no-gui", "--eval", SCRIPT],  # literal argv; program is the which path
+        ["/octave", "--no-gui", "--no-window-system", "--norc", "--quiet"],  # literal argv
+        input=SCRIPT,
         cwd=ROOT,
         executable=str(OCTAVE),  # argv[0] is only a name
         capture_output=True,

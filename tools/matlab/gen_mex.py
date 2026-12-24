@@ -21,7 +21,8 @@ def parse_header(text: str) -> tuple[list[tuple[str, list[str], str]], list[str]
     """Return supported bindings and unsupported signatures from the C header."""
     bound, skipped = [], []
     for note, name, arguments in re.findall(
-        r"/\* (Result: .*?) \*/\nint32_t rm_astroobs_(\w+)\((.*?)\);", text,
+        r"/\* (Result: .*?) \*/\nint32_t rm_astroobs_(\w+)\((.*?)\);",
+        text,
     ):
         params = arguments.split(", ")
         if all(p.startswith("double ") for p in params[:-2]) and params[-2] == "double *out":
@@ -47,13 +48,17 @@ def measured_adapters(name: str, args: list[str]) -> list[str]:
     """Return the C adapters of the measured double and single lanes of one function."""
     inputs = ", ".join(f"(rm_measured_f32){{v[{i}], s[{i}]}}" for i in range(len(args)))
     return [
-        f"static int32_t prop_{name}_f64(const double *v, const double *s, double *ov, "
-        "double *os, int32_t *note, double *g, rm_astroobs_error_detail *detail)\n"
-        f"{{ return {PREFIX}{name}_propagate(v, s, NULL, ov, os, note, g, detail); }}",
-        f"static int32_t prop_{name}_f32(const float *v, const float *s, float *ov, "
-        "float *os, int32_t *note, rm_astroobs_error_detail *detail)\n"
-        f"{{ rm_measured_out_f32 o; int32_t code = {PREFIX}{name}_f32_u({inputs}, &o, detail); "
-        "if (code == 0) { *ov = o.value; *os = o.std_dev; *note = o.note; } return code; }",
+        (
+            f"static int32_t prop_{name}_f64(const double *v, const double *s, double *ov, "
+            "double *os, int32_t *note, double *g, rm_astroobs_error_detail *detail)\n"
+            f"{{ return {PREFIX}{name}_propagate(v, s, NULL, ov, os, note, g, detail); }}"
+        ),
+        (
+            f"static int32_t prop_{name}_f32(const float *v, const float *s, float *ov, "
+            "float *os, int32_t *note, rm_astroobs_error_detail *detail)\n"
+            f"{{ rm_measured_out_f32 o; int32_t code = {PREFIX}{name}_f32_u({inputs}, &o, detail); "
+            "if (code == 0) { *ov = o.value; *os = o.std_dev; *note = o.note; } return code; }"
+        ),
     ]
 
 
@@ -79,22 +84,27 @@ typedef struct rm_mex_entry {{
     for name, args, _note in bound:
         for lane, ctype in (("f64", "double"), ("f32", "float")):
             slices = name in ("langley_fit", "magnitude_total", *TABLES)
-            call = ", ".join(f"a[{i}], n[{i}]" if slices and (name not in TABLES or i < 2)
-                             else f"a[{i}][0]"
-                             for i in range(len(args)))
+            call = ", ".join(
+                f"a[{i}], n[{i}]" if slices and (name not in TABLES or i < 2) else f"a[{i}][0]"
+                for i in range(len(args))
+            )
             suffix = "_f32" if lane == "f32" else ""
             body = "" if slices else "(void)n; "
             if name == "langley_fit":
-                body += (f"rm_astroobs_line_fit{suffix} fit; "
-                         f"int32_t code = {PREFIX}{name}{suffix}({call}, &fit, detail); "
-                         "if (code == 0) { out[0] = fit.slope; out[1] = fit.intercept; } "
-                         "return code;")
+                body += (
+                    f"rm_astroobs_line_fit{suffix} fit; "
+                    f"int32_t code = {PREFIX}{name}{suffix}({call}, &fit, detail); "
+                    "if (code == 0) { out[0] = fit.slope; out[1] = fit.intercept; } "
+                    "return code;"
+                )
             else:
                 body += f"return {PREFIX}{name}{suffix}({call}, out, detail);"
-            lines.append(f"static int32_t call_{name}_{lane}(const {ctype} *const *a, "
-                         f"const size_t *n, {ctype} *out, "
-                         "rm_astroobs_error_detail *detail)\n"
-                         f"{{ {body} }}")
+            lines.append(
+                f"static int32_t call_{name}_{lane}(const {ctype} *const *a, "
+                f"const size_t *n, {ctype} *out, "
+                "rm_astroobs_error_detail *detail)\n"
+                f"{{ {body} }}"
+            )
     for name, args, _note in bound:
         if name in measured:
             lines.extend(measured_adapters(name, args))
@@ -102,12 +112,15 @@ typedef struct rm_mex_entry {{
     for name, args, _note in bound:
         slices = 2 if name in TABLES else int(name in ("langley_fit", "magnitude_total"))
         line = int(name == "langley_fit")
-        lines.append(f'    {{"{name}", {len(args)}, {slices}, {line}, '
-                     f'call_{name}_f64, call_{name}_f32, "{",".join(args)}", '
-                     + (f"prop_{name}_f64, prop_{name}_f32}}," if name in measured
-                        else "NULL, NULL},"))
-    return "\n".join(lines) + ("\n};\nstatic const size_t rm_mex_count = "
-                               "sizeof rm_mex_table / sizeof rm_mex_table[0];\n#endif\n")
+        lines.append(
+            f'    {{"{name}", {len(args)}, {slices}, {line}, '
+            f'call_{name}_f64, call_{name}_f32, "{",".join(args)}", '
+            + (f"prop_{name}_f64, prop_{name}_f32}}," if name in measured else "NULL, NULL},")
+        )
+    return "\n".join(lines) + (
+        "\n};\nstatic const size_t rm_mex_count = "
+        "sizeof rm_mex_table / sizeof rm_mex_table[0];\n#endif\n"
+    )
 
 
 MEASURED: set[str] = set()
@@ -124,17 +137,21 @@ def wrapper_text(name: str, args: list[str], note: str) -> str:
         inputs = "two real row or column vectors, then real scalar query and optional column"
     if name == "langley_fit":
         note = "scalar struct with slope (mag/airmass) and intercept (mag)"
-    measured = (name in MEASURED and "    % Measured: pass a scalar struct with value and std_dev for any input;\n"
-                "    % the output is then a struct with value, std_dev, gradient and unavailable.\n")
-    return (f"function varargout = {name}({arglist})\n"
-            f"    % {name}  {name.replace('_', ' ').capitalize()} (C: {PREFIX}{name}).\n"
-            f"    % Usage: out = ricemath.astroobs.{name}({arglist})\n"
-            f"    % Inputs: {inputs}. Angles are radians; other units follow the C header.\n"
-            f"    % Outputs: {note}; single input gives single output.\n"
-            f"{measured or ''}"
-            "    % Errors: ricemath:astroobs:<kind name>, with the C error detail text.\n"
-            f"    % {COPYRIGHT}\n\n"
-            f"    [varargout{{1:nargout}}] = ricemath_astroobs_call('{name}'{callargs});\nend\n")
+    measured = name in MEASURED and (
+        "    % Measured: pass a scalar struct with value and std_dev for any input;\n"
+        "    % the output is then a struct with value, std_dev, gradient and unavailable.\n"
+    )
+    return (
+        f"function varargout = {name}({arglist})\n"
+        f"    % {name}  {name.replace('_', ' ').capitalize()} (C: {PREFIX}{name}).\n"
+        f"    % Usage: out = ricemath.astroobs.{name}({arglist})\n"
+        f"    % Inputs: {inputs}. Angles are radians; other units follow the C header.\n"
+        f"    % Outputs: {note}; single input gives single output.\n"
+        f"{measured or ''}"
+        "    % Errors: ricemath:astroobs:<kind name>, with the C error detail text.\n"
+        f"    % {COPYRIGHT}\n\n"
+        f"    [varargout{{1:nargout}}] = ricemath_astroobs_call('{name}'{callargs});\nend\n"
+    )
 
 
 def check(files: dict[Path, str]) -> int:
@@ -144,9 +161,14 @@ def check(files: dict[Path, str]) -> int:
         have = path.read_text(encoding="utf-8") if path.exists() else ""
         if have != want:
             bad += 1
-            sys.stdout.writelines(difflib.unified_diff(
-                have.splitlines(keepends=True), want.splitlines(keepends=True),
-                str(path), "generated"))
+            sys.stdout.writelines(
+                difflib.unified_diff(
+                    have.splitlines(keepends=True),
+                    want.splitlines(keepends=True),
+                    str(path),
+                    "generated",
+                )
+            )
     for path in sorted(OUT_DIR.rglob("*")):
         if path.is_file() and path not in files:
             bad += 1
