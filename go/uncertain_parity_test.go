@@ -110,10 +110,15 @@ func TestParityStandaloneCopyEqualsSource(t *testing.T) {
 // Given every refusal of the Rust tests, when the Go Propagate form gets the same input, then the typed error is
 // the same: bad std_dev, bad correlation, wrong length and invalid input value.
 func TestParityDiagnosticsEveryFunction(t *testing.T) {
-	first := map[string][]float64{"airmass_exponential": {0.5, 758}, "flux_nu_from_lambda": {1e-17, 5500}, "flux_lambda_from_nu": {3631, 5500}}
+	first := map[string][]float64{"airmass_exponential": {0.5, 758}, "flux_nu_from_lambda": {1e-17, 5500}, "flux_lambda_from_nu": {3631, 5500}, "distance_from_modulus": {5}}
 	for _, r := range parityRows(t) {
 		if _, ok := first[r.name]; !ok {
 			first[r.name] = r.v
+		}
+	}
+	for k, c := range photometryU {
+		if _, ok := first[k]; !ok {
+			first[k] = c.in
 		}
 	}
 	for _, c := range seamCases() {
@@ -130,7 +135,7 @@ func TestParityDiagnosticsEveryFunction(t *testing.T) {
 			t.Error(name, "accepted a short std_dev")
 		}
 		neg := make([]float64, n)
-		neg[0] = -1
+		neg[0] = -1e-9
 		if _, err := f(v, neg, nil); !errors.Is(err, ErrBadStdDev) {
 			t.Error(name, "negative std_dev:", err)
 		}
