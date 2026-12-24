@@ -106,7 +106,7 @@ def propagate(name: str, names: Sequence[str], args: Sequence[object]) -> object
         corr = (ctypes.c_double * (count * count))(*full)
     out_value, out_std, out_note = ctypes.c_double(), ctypes.c_double(), ctypes.c_int32()
     grad = (ctypes.c_double * count)()
-    detail = Detail()
+    detail = detail_class()
     function = getattr(lib, f"rm_astroobs_{name}_propagate")
     code = function(
         values,
@@ -174,7 +174,7 @@ def _reject_batch(name: str, items: list[tuple[str, object]]) -> None:
 
 
 def _can_propagate(base: str, items: list[tuple[str, object]]) -> bool:
-    """Return True when an argument is measured, all are numbers or measured, and C has the function."""
+    """Return True when an argument is measured, all are numbers or measured, and C has it."""
     if not any(is_measured(v) for _, v in items):
         return False
     if not all(_is_number(v) or is_measured(v) for _, v in items):
