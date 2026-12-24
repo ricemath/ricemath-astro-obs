@@ -1618,6 +1618,857 @@
         "type": "number",
         "dimensionality": "scalar"
       }
+    },
+    {
+      "id": "AIRMASS_PLANE_PARALLEL_U",
+      "name": "AIRMASS_PLANE_PARALLEL_U",
+      "description": "Same as AIRMASS_PLANE_PARALLEL, with a standard deviation for each input; one row: value, std_dev, note.",
+      "parameters": [
+        {
+          "name": "zenith",
+          "description": "Measured value of zenith, as in AIRMASS_PLANE_PARALLEL.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "zenith_std_dev",
+          "description": "Standard deviation of zenith, in its unit; empty counts as 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "any",
+        "dimensionality": "matrix"
+      }
+    },
+    {
+      "id": "AIRMASS_SPHERICAL_U",
+      "name": "AIRMASS_SPHERICAL_U",
+      "description": "Same as AIRMASS_SPHERICAL, with a standard deviation for each input; one row: value, std_dev, note.",
+      "parameters": [
+        {
+          "name": "zenith",
+          "description": "Measured value of zenith, as in AIRMASS_SPHERICAL.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "radius_ratio",
+          "description": "Measured value of radius_ratio, as in AIRMASS_SPHERICAL.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "zenith_std_dev",
+          "description": "Standard deviation of zenith, in its unit; empty counts as 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "radius_ratio_std_dev",
+          "description": "Standard deviation of radius_ratio, in its unit; empty counts as 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "any",
+        "dimensionality": "matrix"
+      }
+    },
+    {
+      "id": "AIRMASS_EXPONENTIAL_U",
+      "name": "AIRMASS_EXPONENTIAL_U",
+      "description": "Same as AIRMASS_EXPONENTIAL, with a standard deviation for each input; one row: value, std_dev, note.",
+      "parameters": [
+        {
+          "name": "zenith",
+          "description": "Measured value of zenith, as in AIRMASS_EXPONENTIAL.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "radius_ratio",
+          "description": "Measured value of radius_ratio, as in AIRMASS_EXPONENTIAL.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "zenith_std_dev",
+          "description": "Standard deviation of zenith, in its unit; empty counts as 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "radius_ratio_std_dev",
+          "description": "Standard deviation of radius_ratio, in its unit; empty counts as 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "any",
+        "dimensionality": "matrix"
+      }
+    },
+    {
+      "id": "OBSERVED_MAGNITUDE_U",
+      "name": "OBSERVED_MAGNITUDE_U",
+      "description": "Same as OBSERVED_MAGNITUDE, with a standard deviation for each input; one row: value, std_dev, note.",
+      "parameters": [
+        {
+          "name": "magnitude",
+          "description": "Measured value of magnitude, as in OBSERVED_MAGNITUDE.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "coefficient",
+          "description": "Measured value of coefficient, as in OBSERVED_MAGNITUDE.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "airmass",
+          "description": "Measured value of airmass, as in OBSERVED_MAGNITUDE.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "magnitude_std_dev",
+          "description": "Standard deviation of magnitude, in its unit; empty counts as 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "coefficient_std_dev",
+          "description": "Standard deviation of coefficient, in its unit; empty counts as 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "airmass_std_dev",
+          "description": "Standard deviation of airmass, in its unit; empty counts as 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "any",
+        "dimensionality": "matrix"
+      }
+    },
+    {
+      "id": "REFRACTION_FROM_APPARENT_U",
+      "name": "REFRACTION_FROM_APPARENT_U",
+      "description": "Same as REFRACTION_FROM_APPARENT, with a standard deviation for each input; one row: value, std_dev, note.",
+      "parameters": [
+        {
+          "name": "apparent_zenith",
+          "description": "Measured value of apparent_zenith, as in REFRACTION_FROM_APPARENT.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "index",
+          "description": "Measured value of index, as in REFRACTION_FROM_APPARENT.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "apparent_zenith_std_dev",
+          "description": "Standard deviation of apparent_zenith, in its unit; empty counts as 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "index_std_dev",
+          "description": "Standard deviation of index, in its unit; empty counts as 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "any",
+        "dimensionality": "matrix"
+      }
+    },
+    {
+      "id": "REFRACTION_FROM_TRUE_U",
+      "name": "REFRACTION_FROM_TRUE_U",
+      "description": "Same as REFRACTION_FROM_TRUE, with a standard deviation for each input; one row: value, std_dev, note.",
+      "parameters": [
+        {
+          "name": "true_zenith",
+          "description": "Measured value of true_zenith, as in REFRACTION_FROM_TRUE.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "index",
+          "description": "Measured value of index, as in REFRACTION_FROM_TRUE.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "true_zenith_std_dev",
+          "description": "Standard deviation of true_zenith, in its unit; empty counts as 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "index_std_dev",
+          "description": "Standard deviation of index, in its unit; empty counts as 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "any",
+        "dimensionality": "matrix"
+      }
+    },
+    {
+      "id": "DIFFERENTIAL_REFRACTION_U",
+      "name": "DIFFERENTIAL_REFRACTION_U",
+      "description": "Same as DIFFERENTIAL_REFRACTION, with a standard deviation for each input; one row: value, std_dev, note.",
+      "parameters": [
+        {
+          "name": "true_zenith",
+          "description": "Measured value of true_zenith, as in DIFFERENTIAL_REFRACTION.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "index_1",
+          "description": "Measured value of index_1, as in DIFFERENTIAL_REFRACTION.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "index_2",
+          "description": "Measured value of index_2, as in DIFFERENTIAL_REFRACTION.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "true_zenith_std_dev",
+          "description": "Standard deviation of true_zenith, in its unit; empty counts as 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "index_1_std_dev",
+          "description": "Standard deviation of index_1, in its unit; empty counts as 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "index_2_std_dev",
+          "description": "Standard deviation of index_2, in its unit; empty counts as 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "any",
+        "dimensionality": "matrix"
+      }
+    },
+    {
+      "id": "REFRACTION_TAN_SERIES_U",
+      "name": "REFRACTION_TAN_SERIES_U",
+      "description": "Same as REFRACTION_TAN_SERIES, with a standard deviation for each input; one row: value, std_dev, note.",
+      "parameters": [
+        {
+          "name": "apparent_zenith",
+          "description": "Measured value of apparent_zenith, as in REFRACTION_TAN_SERIES.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "a",
+          "description": "Measured value of a, as in REFRACTION_TAN_SERIES.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "b",
+          "description": "Measured value of b, as in REFRACTION_TAN_SERIES.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "apparent_zenith_std_dev",
+          "description": "Standard deviation of apparent_zenith, in its unit; empty counts as 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "a_std_dev",
+          "description": "Standard deviation of a, in its unit; empty counts as 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "b_std_dev",
+          "description": "Standard deviation of b, in its unit; empty counts as 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "any",
+        "dimensionality": "matrix"
+      }
+    },
+    {
+      "id": "ZENITH_DISTANCE_U",
+      "name": "ZENITH_DISTANCE_U",
+      "description": "Same as ZENITH_DISTANCE, with a standard deviation for each input; one row: value, std_dev, note.",
+      "parameters": [
+        {
+          "name": "hour_angle",
+          "description": "Measured value of hour_angle, as in ZENITH_DISTANCE.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "declination",
+          "description": "Measured value of declination, as in ZENITH_DISTANCE.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "latitude",
+          "description": "Measured value of latitude, as in ZENITH_DISTANCE.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "hour_angle_std_dev",
+          "description": "Standard deviation of hour_angle, in its unit; empty counts as 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "declination_std_dev",
+          "description": "Standard deviation of declination, in its unit; empty counts as 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "latitude_std_dev",
+          "description": "Standard deviation of latitude, in its unit; empty counts as 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "any",
+        "dimensionality": "matrix"
+      }
+    },
+    {
+      "id": "PARALLACTIC_ANGLE_U",
+      "name": "PARALLACTIC_ANGLE_U",
+      "description": "Same as PARALLACTIC_ANGLE, with a standard deviation for each input; one row: value, std_dev, note.",
+      "parameters": [
+        {
+          "name": "hour_angle",
+          "description": "Measured value of hour_angle, as in PARALLACTIC_ANGLE.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "declination",
+          "description": "Measured value of declination, as in PARALLACTIC_ANGLE.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "latitude",
+          "description": "Measured value of latitude, as in PARALLACTIC_ANGLE.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "hour_angle_std_dev",
+          "description": "Standard deviation of hour_angle, in its unit; empty counts as 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "declination_std_dev",
+          "description": "Standard deviation of declination, in its unit; empty counts as 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "latitude_std_dev",
+          "description": "Standard deviation of latitude, in its unit; empty counts as 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "any",
+        "dimensionality": "matrix"
+      }
+    },
+    {
+      "id": "HOUR_ANGLE_AT_ZENITH_DISTANCE_U",
+      "name": "HOUR_ANGLE_AT_ZENITH_DISTANCE_U",
+      "description": "Same as HOUR_ANGLE_AT_ZENITH_DISTANCE, with a standard deviation for each input; one row: value, std_dev, note.",
+      "parameters": [
+        {
+          "name": "zenith",
+          "description": "Measured value of zenith, as in HOUR_ANGLE_AT_ZENITH_DISTANCE.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "declination",
+          "description": "Measured value of declination, as in HOUR_ANGLE_AT_ZENITH_DISTANCE.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "latitude",
+          "description": "Measured value of latitude, as in HOUR_ANGLE_AT_ZENITH_DISTANCE.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "zenith_std_dev",
+          "description": "Standard deviation of zenith, in its unit; empty counts as 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "declination_std_dev",
+          "description": "Standard deviation of declination, in its unit; empty counts as 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "latitude_std_dev",
+          "description": "Standard deviation of latitude, in its unit; empty counts as 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "any",
+        "dimensionality": "matrix"
+      }
+    },
+    {
+      "id": "EXTRA_ATMOSPHERIC_MAGNITUDE_U",
+      "name": "EXTRA_ATMOSPHERIC_MAGNITUDE_U",
+      "description": "Same as EXTRA_ATMOSPHERIC_MAGNITUDE, with a standard deviation for each input; one row: value, std_dev, note.",
+      "parameters": [
+        {
+          "name": "magnitude",
+          "description": "Measured value of magnitude, as in EXTRA_ATMOSPHERIC_MAGNITUDE.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "coefficient",
+          "description": "Measured value of coefficient, as in EXTRA_ATMOSPHERIC_MAGNITUDE.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "airmass",
+          "description": "Measured value of airmass, as in EXTRA_ATMOSPHERIC_MAGNITUDE.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "magnitude_std_dev",
+          "description": "Standard deviation of magnitude, in its unit; empty counts as 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "coefficient_std_dev",
+          "description": "Standard deviation of coefficient, in its unit; empty counts as 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "airmass_std_dev",
+          "description": "Standard deviation of airmass, in its unit; empty counts as 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "any",
+        "dimensionality": "matrix"
+      }
+    },
+    {
+      "id": "TRANSMISSION_U",
+      "name": "TRANSMISSION_U",
+      "description": "Same as TRANSMISSION, with a standard deviation for each input; one row: value, std_dev, note.",
+      "parameters": [
+        {
+          "name": "optical_depth",
+          "description": "Measured value of optical_depth, as in TRANSMISSION.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "airmass",
+          "description": "Measured value of airmass, as in TRANSMISSION.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "optical_depth_std_dev",
+          "description": "Standard deviation of optical_depth, in its unit; empty counts as 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "airmass_std_dev",
+          "description": "Standard deviation of airmass, in its unit; empty counts as 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "any",
+        "dimensionality": "matrix"
+      }
+    },
+    {
+      "id": "EXTINCTION_FROM_OPTICAL_DEPTH_U",
+      "name": "EXTINCTION_FROM_OPTICAL_DEPTH_U",
+      "description": "Same as EXTINCTION_FROM_OPTICAL_DEPTH, with a standard deviation for each input; one row: value, std_dev, note.",
+      "parameters": [
+        {
+          "name": "optical_depth",
+          "description": "Measured value of optical_depth, as in EXTINCTION_FROM_OPTICAL_DEPTH.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "optical_depth_std_dev",
+          "description": "Standard deviation of optical_depth, in its unit; empty counts as 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "any",
+        "dimensionality": "matrix"
+      }
+    },
+    {
+      "id": "OPTICAL_DEPTH_FROM_EXTINCTION_U",
+      "name": "OPTICAL_DEPTH_FROM_EXTINCTION_U",
+      "description": "Same as OPTICAL_DEPTH_FROM_EXTINCTION, with a standard deviation for each input; one row: value, std_dev, note.",
+      "parameters": [
+        {
+          "name": "coefficient",
+          "description": "Measured value of coefficient, as in OPTICAL_DEPTH_FROM_EXTINCTION.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "coefficient_std_dev",
+          "description": "Standard deviation of coefficient, in its unit; empty counts as 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "any",
+        "dimensionality": "matrix"
+      }
+    },
+    {
+      "id": "MAGNITUDE_FROM_FLUX_RATIO_U",
+      "name": "MAGNITUDE_FROM_FLUX_RATIO_U",
+      "description": "Same as MAGNITUDE_FROM_FLUX_RATIO, with a standard deviation for each input; one row: value, std_dev, note.",
+      "parameters": [
+        {
+          "name": "ratio",
+          "description": "Measured value of ratio, as in MAGNITUDE_FROM_FLUX_RATIO.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "ratio_std_dev",
+          "description": "Standard deviation of ratio, in its unit; empty counts as 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "any",
+        "dimensionality": "matrix"
+      }
+    },
+    {
+      "id": "FLUX_RATIO_FROM_MAGNITUDE_U",
+      "name": "FLUX_RATIO_FROM_MAGNITUDE_U",
+      "description": "Same as FLUX_RATIO_FROM_MAGNITUDE, with a standard deviation for each input; one row: value, std_dev, note.",
+      "parameters": [
+        {
+          "name": "magnitude_difference",
+          "description": "Measured value of magnitude_difference, as in FLUX_RATIO_FROM_MAGNITUDE.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "magnitude_difference_std_dev",
+          "description": "Standard deviation of magnitude_difference, in its unit; empty counts as 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "any",
+        "dimensionality": "matrix"
+      }
+    },
+    {
+      "id": "MAGNITUDE_SUM_U",
+      "name": "MAGNITUDE_SUM_U",
+      "description": "Same as MAGNITUDE_SUM, with a standard deviation for each input; one row: value, std_dev, note.",
+      "parameters": [
+        {
+          "name": "magnitude_1",
+          "description": "Measured value of magnitude_1, as in MAGNITUDE_SUM.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "magnitude_2",
+          "description": "Measured value of magnitude_2, as in MAGNITUDE_SUM.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "magnitude_1_std_dev",
+          "description": "Standard deviation of magnitude_1, in its unit; empty counts as 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "magnitude_2_std_dev",
+          "description": "Standard deviation of magnitude_2, in its unit; empty counts as 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "any",
+        "dimensionality": "matrix"
+      }
+    },
+    {
+      "id": "DISTANCE_MODULUS_U",
+      "name": "DISTANCE_MODULUS_U",
+      "description": "Same as DISTANCE_MODULUS, with a standard deviation for each input; one row: value, std_dev, note.",
+      "parameters": [
+        {
+          "name": "distance_pc",
+          "description": "Measured value of distance_pc, as in DISTANCE_MODULUS.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "distance_pc_std_dev",
+          "description": "Standard deviation of distance_pc, in its unit; empty counts as 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "any",
+        "dimensionality": "matrix"
+      }
+    },
+    {
+      "id": "DISTANCE_FROM_MODULUS_U",
+      "name": "DISTANCE_FROM_MODULUS_U",
+      "description": "Same as DISTANCE_FROM_MODULUS, with a standard deviation for each input; one row: value, std_dev, note.",
+      "parameters": [
+        {
+          "name": "modulus",
+          "description": "Measured value of modulus, as in DISTANCE_FROM_MODULUS.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "modulus_std_dev",
+          "description": "Standard deviation of modulus, in its unit; empty counts as 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "any",
+        "dimensionality": "matrix"
+      }
+    },
+    {
+      "id": "ABSOLUTE_MAGNITUDE_U",
+      "name": "ABSOLUTE_MAGNITUDE_U",
+      "description": "Same as ABSOLUTE_MAGNITUDE, with a standard deviation for each input; one row: value, std_dev, note.",
+      "parameters": [
+        {
+          "name": "magnitude",
+          "description": "Measured value of magnitude, as in ABSOLUTE_MAGNITUDE.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "distance_pc",
+          "description": "Measured value of distance_pc, as in ABSOLUTE_MAGNITUDE.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "magnitude_std_dev",
+          "description": "Standard deviation of magnitude, in its unit; empty counts as 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "distance_pc_std_dev",
+          "description": "Standard deviation of distance_pc, in its unit; empty counts as 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "any",
+        "dimensionality": "matrix"
+      }
+    },
+    {
+      "id": "MAGNITUDE_PER_PIXEL_U",
+      "name": "MAGNITUDE_PER_PIXEL_U",
+      "description": "Same as MAGNITUDE_PER_PIXEL, with a standard deviation for each input; one row: value, std_dev, note.",
+      "parameters": [
+        {
+          "name": "surface_brightness",
+          "description": "Measured value of surface_brightness, as in MAGNITUDE_PER_PIXEL.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "pixel_area",
+          "description": "Measured value of pixel_area, as in MAGNITUDE_PER_PIXEL.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "surface_brightness_std_dev",
+          "description": "Standard deviation of surface_brightness, in its unit; empty counts as 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "pixel_area_std_dev",
+          "description": "Standard deviation of pixel_area, in its unit; empty counts as 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "any",
+        "dimensionality": "matrix"
+      }
+    },
+    {
+      "id": "COUNT_RATE_U",
+      "name": "COUNT_RATE_U",
+      "description": "Same as COUNT_RATE, with a standard deviation for each input; one row: value, std_dev, note.",
+      "parameters": [
+        {
+          "name": "magnitude",
+          "description": "Measured value of magnitude, as in COUNT_RATE.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "zero_point",
+          "description": "Measured value of zero_point, as in COUNT_RATE.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "magnitude_std_dev",
+          "description": "Standard deviation of magnitude, in its unit; empty counts as 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "zero_point_std_dev",
+          "description": "Standard deviation of zero_point, in its unit; empty counts as 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "any",
+        "dimensionality": "matrix"
+      }
+    },
+    {
+      "id": "AB_MAGNITUDE_U",
+      "name": "AB_MAGNITUDE_U",
+      "description": "Same as AB_MAGNITUDE, with a standard deviation for each input; one row: value, std_dev, note.",
+      "parameters": [
+        {
+          "name": "flux_density",
+          "description": "Measured value of flux_density, as in AB_MAGNITUDE.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "flux_density_std_dev",
+          "description": "Standard deviation of flux_density, in its unit; empty counts as 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "any",
+        "dimensionality": "matrix"
+      }
+    },
+    {
+      "id": "FLUX_DENSITY_FROM_AB_U",
+      "name": "FLUX_DENSITY_FROM_AB_U",
+      "description": "Same as FLUX_DENSITY_FROM_AB, with a standard deviation for each input; one row: value, std_dev, note.",
+      "parameters": [
+        {
+          "name": "magnitude",
+          "description": "Measured value of magnitude, as in FLUX_DENSITY_FROM_AB.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "magnitude_std_dev",
+          "description": "Standard deviation of magnitude, in its unit; empty counts as 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "any",
+        "dimensionality": "matrix"
+      }
     }
   ]
 }

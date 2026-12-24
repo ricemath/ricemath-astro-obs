@@ -51,10 +51,9 @@ def typescript(rows):
         ]
         lines += [f"  {p}," for p in params]
         lines.append("): (number | string)[][] {")
-        nm = ", ".join(f'"{n}"' for n in names)
         vals = ", ".join(names)
         sds = ", ".join(f"{n}_std_dev" for n in names)
-        lines.append(f'  return measuredRow("{camel(fn)}", [{nm}], [{vals}], [{sds}]);')
+        lines.append(f'  return measuredRow("{camel(fn)}", [{vals}], [{sds}]);')
         lines += ["}", ""]
     return "\n".join(lines)
 

@@ -24,8 +24,13 @@ function metadata() {
       const description = lines.slice(0, firstTag).join(" ").trim();
       if (!description) fail(`${id}: missing description`);
       const shape = (type) => {
-        if (!/^number(?:\[\]\[\])?$/.test(type.trim())) fail(`${id}: unsupported type ${type}`);
-        return { type: "number", dimensionality: type.includes("[]") ? "matrix" : "scalar" };
+        const mixed = /^\(number \| string\)\[\]\[\]$/.test(type.trim());
+        if (!mixed && !/^number(?:\[\]\[\])?$/.test(type.trim()))
+          fail(`${id}: unsupported type ${type}`);
+        return {
+          type: mixed ? "any" : "number",
+          dimensionality: type.includes("[]") ? "matrix" : "scalar",
+        };
       };
       const parameters = args
         .split(",")

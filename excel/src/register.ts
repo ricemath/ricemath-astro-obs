@@ -1,6 +1,7 @@
 import { load } from "../../wasm/js/astro-obs.js";
 import { setEngine, setErrorFactory } from "./engine.ts";
 import * as functions from "./functions.ts";
+import * as functions_u from "./functions_u.ts";
 declare const Office: { onReady(callback: () => Promise<void>): void };
 declare const CustomFunctions: {
   associate(id: string, fn: unknown): void;
@@ -70,6 +71,31 @@ export const registrations = {
   SIGNAL_TO_NOISE_CCD: functions.signal_to_noise_ccd,
   EXPOSURE_TIME_CCD: functions.exposure_time_ccd,
   LIMITING_SOURCE_RATE_CCD: functions.limiting_source_rate_ccd,
+  AIRMASS_PLANE_PARALLEL_U: functions_u.airmass_plane_parallel_u,
+  AIRMASS_SPHERICAL_U: functions_u.airmass_spherical_u,
+  AIRMASS_EXPONENTIAL_U: functions_u.airmass_exponential_u,
+  OBSERVED_MAGNITUDE_U: functions_u.observed_magnitude_u,
+  REFRACTION_FROM_APPARENT_U: functions_u.refraction_from_apparent_u,
+  REFRACTION_FROM_TRUE_U: functions_u.refraction_from_true_u,
+  DIFFERENTIAL_REFRACTION_U: functions_u.differential_refraction_u,
+  REFRACTION_TAN_SERIES_U: functions_u.refraction_tan_series_u,
+  ZENITH_DISTANCE_U: functions_u.zenith_distance_u,
+  PARALLACTIC_ANGLE_U: functions_u.parallactic_angle_u,
+  HOUR_ANGLE_AT_ZENITH_DISTANCE_U: functions_u.hour_angle_at_zenith_distance_u,
+  EXTRA_ATMOSPHERIC_MAGNITUDE_U: functions_u.extra_atmospheric_magnitude_u,
+  TRANSMISSION_U: functions_u.transmission_u,
+  EXTINCTION_FROM_OPTICAL_DEPTH_U: functions_u.extinction_from_optical_depth_u,
+  OPTICAL_DEPTH_FROM_EXTINCTION_U: functions_u.optical_depth_from_extinction_u,
+  MAGNITUDE_FROM_FLUX_RATIO_U: functions_u.magnitude_from_flux_ratio_u,
+  FLUX_RATIO_FROM_MAGNITUDE_U: functions_u.flux_ratio_from_magnitude_u,
+  MAGNITUDE_SUM_U: functions_u.magnitude_sum_u,
+  DISTANCE_MODULUS_U: functions_u.distance_modulus_u,
+  DISTANCE_FROM_MODULUS_U: functions_u.distance_from_modulus_u,
+  ABSOLUTE_MAGNITUDE_U: functions_u.absolute_magnitude_u,
+  MAGNITUDE_PER_PIXEL_U: functions_u.magnitude_per_pixel_u,
+  COUNT_RATE_U: functions_u.count_rate_u,
+  AB_MAGNITUDE_U: functions_u.ab_magnitude_u,
+  FLUX_DENSITY_FROM_AB_U: functions_u.flux_density_from_ab_u,
 };
 Office.onReady(async (): Promise<void> => {
   const response = await fetch(new URL("./ricemath_astro_obs_wasm.wasm", import.meta.url));
