@@ -41,7 +41,7 @@ like( dies { $call->( [], 1, 1 ) }, qr/expected\ a\ number/xms, 'array reference
     my $near = Math::RiceMath::AstroObs::Measured::evaluate(
         'observed_magnitude',
         \@names,
-        sub { return { value => 2, std_dev => 0, note => 1 + 256 * 2, gradient => [ 0, 0, 0 ] } },
+        sub { return { value => 2, std_dev => 0, note => 1 + 256 * 3, gradient => [ 0, 0, 0 ] } },
         1, 1, { value => 1, std_dev => 0 }
     );
     is( scalar @warnings, 1, 'one warning' );
