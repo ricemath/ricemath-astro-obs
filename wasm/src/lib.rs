@@ -2,6 +2,8 @@
 //!
 //! The host writes the argument list (f64 values) into the module memory, calls one function by
 //! its number and reads the result list. Nothing is imported. See `docs/wasm.md`.
+mod measured;
+
 use core::cell::RefCell;
 use core::ffi::{CStr, c_char};
 
@@ -368,6 +370,41 @@ pub extern "C" fn rm_astroobs_wasm_args(count: u32) -> u32 {
                 address(state.args.as_ptr())
             }
             _ => 0,
+        }
+    })
+}
+
+/// Measured call in f64: the argument list is the values, then the standard deviations. The
+/// result list is described in `measured.rs`. Returns 0, a C status code or 100. When the
+/// standard deviation is unavailable the status is 0 and the reason is in the detail record.
+#[unsafe(no_mangle)]
+pub extern "C" fn rm_astroobs_wasm_call_u(function: u32) -> i32 {
+    STATE.with(|cell| {
+        let mut guard = cell.borrow_mut();
+        let state = &mut *guard;
+        state.result.clear();
+        state.detail = blank(0);
+        match measured::call_u(function, &state.args, &mut state.result) {
+            Ok(reason) => {
+                if let Some(text) = reason {
+                    for (d, b) in state.detail.reason.iter_mut().zip(text.bytes().take(127)) {
+                        *d = c_char::from_ne_bytes([b]);
+                    }
+                }
+                0
+            }
+            Err(fault) => {
+                state.result.clear();
+                if let Fault::Core(f) = fault {
+                    state.detail = f.detail();
+                } else if let Fault::BadCall(why) = fault {
+                    state.detail = blank(RM_ASTROOBS_WASM_BAD_CALL);
+                    for (d, b) in state.detail.reason.iter_mut().zip(why.bytes().take(127)) {
+                        *d = c_char::from_ne_bytes([b]);
+                    }
+                }
+                state.detail.code
+            }
         }
     })
 }

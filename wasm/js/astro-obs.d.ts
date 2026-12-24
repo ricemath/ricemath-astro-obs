@@ -20,68 +20,143 @@ export class AstroObsError extends Error {
 
 export type LineFit = Readonly<{ slope: number; intercept: number }>;
 
+/** A measured number: a value and its standard deviation (same unit), independent of the others. */
+export type Measurement = Readonly<{ value: number; stdDev: number }>;
+
+/** A plain number or a measured number. A call with any measured argument returns a MeasuredResult. */
+export type Measurable = number | Measurement;
+
+export type Warning = Readonly<{ kind: "near_limit"; input: string }>;
+
+/** Result of a call with a measured argument; stdDev and gradient are null when unavailable. */
+export type MeasuredResult = Readonly<{
+  value: number;
+  stdDev: number | null;
+  /** Partial derivatives of the value, one for each input in argument order. */
+  gradient: readonly number[] | null;
+  warnings: readonly Warning[];
+  unavailable: Readonly<{ stdDev?: string; gradient?: string }>;
+}>;
+
 export interface Functions {
   ozoneColumnFromDobson(dobson: number): number;
+  ozoneColumnFromDobson(dobson: Measurable): MeasuredResult;
   ozoneOpticalDepth(crossSection: number, dobson: number): number;
+  ozoneOpticalDepth(crossSection: Measurable, dobson: Measurable): MeasuredResult;
   ozoneExtinctionMagnitude(opticalDepth: number, airmass: number): number;
+  ozoneExtinctionMagnitude(opticalDepth: Measurable, airmass: Measurable): MeasuredResult;
   ozoneCrossSectionInterpolated(wavelengths: readonly number[], crossSections: readonly number[], wavelength: number): number;
   ozoneOpticalDepthFromTable(wavelengths: readonly number[], crossSections: readonly number[], wavelength: number, dobson: number): number;
   airmassPlaneParallel(zenith: number): number;
+  airmassPlaneParallel(zenith: Measurable): MeasuredResult;
   airmassSpherical(zenith: number, radiusRatio: number): number;
+  airmassSpherical(zenith: Measurable, radiusRatio: Measurable): MeasuredResult;
   airmassExponential(zenith: number, radiusRatio: number): number;
+  airmassExponential(zenith: Measurable, radiusRatio: Measurable): MeasuredResult;
   refractionFromApparent(apparentZenith: number, index: number): number;
+  refractionFromApparent(apparentZenith: Measurable, index: Measurable): MeasuredResult;
   refractionFromTrue(trueZenith: number, index: number): number;
+  refractionFromTrue(trueZenith: Measurable, index: Measurable): MeasuredResult;
   differentialRefraction(trueZenith: number, index1: number, index2: number): number;
+  differentialRefraction(trueZenith: Measurable, index1: Measurable, index2: Measurable): MeasuredResult;
   refractionTanSeries(apparentZenith: number, a: number, b: number): number;
+  refractionTanSeries(apparentZenith: Measurable, a: Measurable, b: Measurable): MeasuredResult;
   zenithDistance(hourAngle: number, declination: number, latitude: number): number;
+  zenithDistance(hourAngle: Measurable, declination: Measurable, latitude: Measurable): MeasuredResult;
   parallacticAngle(hourAngle: number, declination: number, latitude: number): number;
+  parallacticAngle(hourAngle: Measurable, declination: Measurable, latitude: Measurable): MeasuredResult;
   hourAngleAtZenithDistance(zenith: number, declination: number, latitude: number): number;
+  hourAngleAtZenithDistance(zenith: Measurable, declination: Measurable, latitude: Measurable): MeasuredResult;
   observedMagnitude(magnitude: number, coefficient: number, airmass: number): number;
+  observedMagnitude(magnitude: Measurable, coefficient: Measurable, airmass: Measurable): MeasuredResult;
   extraAtmosphericMagnitude(magnitude: number, coefficient: number, airmass: number): number;
+  extraAtmosphericMagnitude(magnitude: Measurable, coefficient: Measurable, airmass: Measurable): MeasuredResult;
   transmission(opticalDepth: number, airmass: number): number;
+  transmission(opticalDepth: Measurable, airmass: Measurable): MeasuredResult;
   extinctionFromOpticalDepth(opticalDepth: number): number;
+  extinctionFromOpticalDepth(opticalDepth: Measurable): MeasuredResult;
   opticalDepthFromExtinction(coefficient: number): number;
+  opticalDepthFromExtinction(coefficient: Measurable): MeasuredResult;
   magnitudeFromFluxRatio(ratio: number): number;
+  magnitudeFromFluxRatio(ratio: Measurable): MeasuredResult;
   fluxRatioFromMagnitude(magnitudeDifference: number): number;
+  fluxRatioFromMagnitude(magnitudeDifference: Measurable): MeasuredResult;
   magnitudeSum(magnitude1: number, magnitude2: number): number;
+  magnitudeSum(magnitude1: Measurable, magnitude2: Measurable): MeasuredResult;
   distanceModulus(distancePc: number): number;
+  distanceModulus(distancePc: Measurable): MeasuredResult;
   distanceFromModulus(modulus: number): number;
+  distanceFromModulus(modulus: Measurable): MeasuredResult;
   absoluteMagnitude(magnitude: number, distancePc: number): number;
+  absoluteMagnitude(magnitude: Measurable, distancePc: Measurable): MeasuredResult;
   magnitudePerPixel(surfaceBrightness: number, pixelArea: number): number;
+  magnitudePerPixel(surfaceBrightness: Measurable, pixelArea: Measurable): MeasuredResult;
   countRate(magnitude: number, zeroPoint: number): number;
+  countRate(magnitude: Measurable, zeroPoint: Measurable): MeasuredResult;
   abMagnitude(fluxDensity: number): number;
+  abMagnitude(fluxDensity: Measurable): MeasuredResult;
   fluxDensityFromAb(magnitude: number): number;
+  fluxDensityFromAb(magnitude: Measurable): MeasuredResult;
   stMagnitude(fluxDensity: number): number;
+  stMagnitude(fluxDensity: Measurable): MeasuredResult;
   fluxDensityFromSt(magnitude: number): number;
+  fluxDensityFromSt(magnitude: Measurable): MeasuredResult;
   fluxNuFromLambda(fluxDensity: number, wavelength: number): number;
+  fluxNuFromLambda(fluxDensity: Measurable, wavelength: Measurable): MeasuredResult;
   fluxLambdaFromNu(fluxDensity: number, wavelength: number): number;
+  fluxLambdaFromNu(fluxDensity: Measurable, wavelength: Measurable): MeasuredResult;
   plateScale(focalLength: number): number;
+  plateScale(focalLength: Measurable): MeasuredResult;
   angularSize(size: number, focalLength: number): number;
+  angularSize(size: Measurable, focalLength: Measurable): MeasuredResult;
   sizeFromAngle(angle: number, focalLength: number): number;
+  sizeFromAngle(angle: Measurable, focalLength: Measurable): MeasuredResult;
   focalPlaneAngle(offset: number, focalLength: number): number;
+  focalPlaneAngle(offset: Measurable, focalLength: Measurable): MeasuredResult;
   focalPlaneOffset(angle: number, focalLength: number): number;
+  focalPlaneOffset(angle: Measurable, focalLength: Measurable): MeasuredResult;
   diffractionLimit(wavelength: number, aperture: number): number;
+  diffractionLimit(wavelength: Measurable, aperture: Measurable): MeasuredResult;
   dawesLimit(aperture: number): number;
+  dawesLimit(aperture: Measurable): MeasuredResult;
   seeingFwhmFried(wavelength: number, r0: number): number;
+  seeingFwhmFried(wavelength: Measurable, r0: Measurable): MeasuredResult;
   seeingFwhmPower(fwhmRef: number, wavelength: number, referenceWavelength: number): number;
+  seeingFwhmPower(fwhmRef: Measurable, wavelength: Measurable, referenceWavelength: Measurable): MeasuredResult;
   signalToNoise(sourceRate: number, skyRate: number, darkRate: number, readNoise: number, pixels: number, exposure: number): number;
+  signalToNoise(sourceRate: Measurable, skyRate: Measurable, darkRate: Measurable, readNoise: Measurable, pixels: Measurable, exposure: Measurable): MeasuredResult;
   exposureTime(snr: number, sourceRate: number, skyRate: number, darkRate: number, readNoise: number, pixels: number): number;
+  exposureTime(snr: Measurable, sourceRate: Measurable, skyRate: Measurable, darkRate: Measurable, readNoise: Measurable, pixels: Measurable): MeasuredResult;
   limitingSourceRate(snr: number, exposure: number, skyRate: number, darkRate: number, readNoise: number, pixels: number): number;
+  limitingSourceRate(snr: Measurable, exposure: Measurable, skyRate: Measurable, darkRate: Measurable, readNoise: Measurable, pixels: Measurable): MeasuredResult;
   langleyFit(airmass: readonly number[], magnitude: readonly number[]): LineFit;
   opticalDepthPowerLaw(tauRef: number, wavelength: number, wavelengthRef: number, exponent: number): number;
+  opticalDepthPowerLaw(tauRef: Measurable, wavelength: Measurable, wavelengthRef: Measurable, exponent: Measurable): MeasuredResult;
   angstromExponent(tau1: number, wavelength1: number, tau2: number, wavelength2: number): number;
+  angstromExponent(tau1: Measurable, wavelength1: Measurable, tau2: Measurable, wavelength2: Measurable): MeasuredResult;
   rayleighOpticalDepth(tauRef: number, wavelength: number, wavelengthRef: number, pressure: number, pressureRef: number): number;
+  rayleighOpticalDepth(tauRef: Measurable, wavelength: Measurable, wavelengthRef: Measurable, pressure: Measurable, pressureRef: Measurable): MeasuredResult;
   zenithDistanceRate(hourAngle: number, declination: number, latitude: number): number;
+  zenithDistanceRate(hourAngle: Measurable, declination: Measurable, latitude: Measurable): MeasuredResult;
   parallacticAngleRate(hourAngle: number, declination: number, latitude: number): number;
+  parallacticAngleRate(hourAngle: Measurable, declination: Measurable, latitude: Measurable): MeasuredResult;
   magnitudeTotal(magnitudes: readonly number[]): number;
   surfaceBrightness(magnitude: number, pixelArea: number): number;
+  surfaceBrightness(magnitude: Measurable, pixelArea: Measurable): MeasuredResult;
   apparentMagnitude(absolute: number, distancePc: number): number;
+  apparentMagnitude(absolute: Measurable, distancePc: Measurable): MeasuredResult;
   magnitudeErrorFromSnr(snr: number): number;
+  magnitudeErrorFromSnr(snr: Measurable): MeasuredResult;
   refractionShellFromApparent(apparentZenith: number, index: number, radiusRatio: number): number;
+  refractionShellFromApparent(apparentZenith: Measurable, index: Measurable, radiusRatio: Measurable): MeasuredResult;
   refractionShellFromTrue(trueZenith: number, index: number, radiusRatio: number): number;
+  refractionShellFromTrue(trueZenith: Measurable, index: Measurable, radiusRatio: Measurable): MeasuredResult;
   signalToNoiseCcd(sourceRate: number, skyRate: number, darkRate: number, readNoise: number, digitizationNoise: number, pixels: number, skyPixels: number, exposure: number): number;
+  signalToNoiseCcd(sourceRate: Measurable, skyRate: Measurable, darkRate: Measurable, readNoise: Measurable, digitizationNoise: Measurable, pixels: Measurable, skyPixels: Measurable, exposure: Measurable): MeasuredResult;
   exposureTimeCcd(snr: number, sourceRate: number, skyRate: number, darkRate: number, readNoise: number, digitizationNoise: number, pixels: number, skyPixels: number): number;
+  exposureTimeCcd(snr: Measurable, sourceRate: Measurable, skyRate: Measurable, darkRate: Measurable, readNoise: Measurable, digitizationNoise: Measurable, pixels: Measurable, skyPixels: Measurable): MeasuredResult;
   limitingSourceRateCcd(snr: number, exposure: number, skyRate: number, darkRate: number, readNoise: number, digitizationNoise: number, pixels: number, skyPixels: number): number;
+  limitingSourceRateCcd(snr: Measurable, exposure: Measurable, skyRate: Measurable, darkRate: Measurable, readNoise: Measurable, digitizationNoise: Measurable, pixels: Measurable, skyPixels: Measurable): MeasuredResult;
 }
 
 export type Precision = Functions & {
