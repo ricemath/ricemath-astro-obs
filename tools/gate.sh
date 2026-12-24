@@ -590,6 +590,13 @@ else
   (cd ada && "$ADA_OBJ/tests/tests")
 fi
 
+step "Ada: no 'Epsilon attribute in ada/ (use 'Model_Epsilon, the machine epsilon)"
+ada_epsilon_hits=$(grep -rn -- "'Epsilon" ada/ || true)
+if [ -n "$ada_epsilon_hits" ]; then
+  printf '%s\n' "$ada_epsilon_hits" >&2
+  fail "ada/ uses the 'Epsilon attribute (file:line above); use 'Model_Epsilon"
+fi
+
 step "WebAssembly: module builds; types check and fixture replay under Node, same bits as the native build"
 cargo build --offline --locked $J --release --target wasm32-unknown-unknown -p ricemath-astro-obs-wasm
 mkdir -p target/wasm

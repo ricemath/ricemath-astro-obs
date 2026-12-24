@@ -141,7 +141,7 @@ package body Ozone_Tests is
             Scale : constant Long_Float := Number (Text (Row, 8));
             Y     : constant Long_Float := Long_Float (Got.Value);
             Bound : constant Long_Float :=
-              16.0 * Long_Float (Real'Epsilon) * Scale;
+              16.0 * Long_Float (Real'Model_Epsilon) * Scale;
          begin
             Assert (abs (Y - O) <= Bound, "route O: " & Fn & " " & Text (Row, 2));
             if Text (Row, 9) /= "-" then

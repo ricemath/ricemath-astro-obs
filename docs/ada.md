@@ -102,6 +102,13 @@ signal to noise: 199.062193
 error: invalid input zenith: must be finite, at least 0 and less than pi/2
 ```
 
+## Tolerances
+
+The stop rules and the test bounds use `Real'Model_Epsilon`, the machine epsilon of the type, as the
+Rust code uses `EPSILON`. The attribute `Real'Epsilon` is not used: it follows the declared digits of
+the type, so it is 8 times the machine epsilon for `Float` and 4 times for `Long_Float`. The gate fails
+when a file in `ada/` uses `'Epsilon`.
+
 ## Functions
 
 The Ada package has no refraction functions yet.

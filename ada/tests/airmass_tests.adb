@@ -53,7 +53,7 @@ package body Airmass_Tests is
    function Replay (File : String; Rows : out Natural) return Natural;
 
    function Replay (File : String; Rows : out Natural) return Natural is
-      Eps      : constant Long_Float := Long_Float (Real'Epsilon);
+      Eps      : constant Long_Float := Long_Float (Real'Model_Epsilon);
       Input    : Ada.Text_IO.File_Type;
       Row      : Cells;
       Header   : Cells;
@@ -187,7 +187,7 @@ package body Airmass_Tests is
          Assert
            (F64.Airmass_Spherical (0.0, R).Ok
             and then abs (F64.Airmass_Spherical (0.0, R).Value - 1.0)
-                     <= 2.0 * Long_Float'Epsilon,
+                     <= 2.0 * Long_Float'Model_Epsilon,
             "spherical at the zenith, r =" & R'Image);
       end loop;
    end Test_Zenith_Gives_One;
@@ -223,7 +223,7 @@ package body Airmass_Tests is
          begin
             Assert (P >= Last_P and then S >= Last_S, "rising airmass");
             Assert
-              (S <= P * (1.0 + 4.0 * Long_Float'Epsilon),
+              (S <= P * (1.0 + 4.0 * Long_Float'Model_Epsilon),
                "spherical below plane parallel");
             Last_P := P;
             Last_S := S;
@@ -255,7 +255,7 @@ package body Airmass_Tests is
          begin
             Assert
               (abs (X - Want)
-               <= 1.0e-15 * R + 4.0 * Long_Float'Epsilon * Want,
+               <= 1.0e-15 * R + 4.0 * Long_Float'Model_Epsilon * Want,
                "horizon chord");
          end;
       end loop;
@@ -268,7 +268,7 @@ package body Airmass_Tests is
                  F64.Airmass_Spherical (Long_Float (Z), Long_Float (R)).Value;
             begin
                Assert
-                 (abs (A - B) <= 8.0 * Long_Float (Float'Epsilon) * B,
+                 (abs (A - B) <= 8.0 * Long_Float (Float'Model_Epsilon) * B,
                   "f32 agrees with f64");
             end;
          end loop;

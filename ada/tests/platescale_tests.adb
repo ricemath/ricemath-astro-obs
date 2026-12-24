@@ -79,7 +79,7 @@ package body Platescale_Tests is
    procedure Properties (T : in out AUnit.Test_Cases.Test_Case'Class) is
       pragma Unreferenced (T);
       type Reals is array (Positive range <>) of Real;
-      E : constant Real := Real'Epsilon;
+      E : constant Real := Real'Model_Epsilon;
       R : Real;
    begin
       for Size of Reals'[0.0, 1.0e-6, 36.0, 2000.0] loop
