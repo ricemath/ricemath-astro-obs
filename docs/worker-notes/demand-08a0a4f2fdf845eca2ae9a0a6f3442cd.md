@@ -11,3 +11,4 @@ Removed 5 exceptions, kept 3 (too_many_args, 2 f64->f32 casts) with reasons; run
 - 2026-12-24T13:41:34Z launcher: no commit for 62 s; 647 s elapsed. Files changed so far: docs/worker-notes/demand-08a0a4f2fdf845eca2ae9a0a6f3442cd.md, src/uncertain.rs, tests/uncertain.rs, tools/lint/baseline.txt.
 - 2026-12-24T13:42:40Z launcher: no commit for 60 s; 713 s elapsed. Files changed so far: docs/worker-notes/demand-08a0a4f2fdf845eca2ae9a0a6f3442cd.md, src/uncertain.rs, tests/uncertain.rs, tools/lint/baseline.txt.
 - 2026-12-24T13:43:43Z launcher: no commit for 60 s; 776 s elapsed. Files changed so far: docs/worker-notes/demand-08a0a4f2fdf845eca2ae9a0a6f3442cd.md, src/uncertain.rs, tests/uncertain.rs, tools/lint/baseline.txt.
+- 2026-12-24T13:44:53Z launcher: no commit for 64 s; 846 s elapsed. Files changed so far: docs/worker-notes/demand-08a0a4f2fdf845eca2ae9a0a6f3442cd.md, src/uncertain.rs, tests/uncertain.rs, tools/lint/baseline.txt.
