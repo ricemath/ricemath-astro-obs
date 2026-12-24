@@ -1,0 +1,119 @@
+//! Builds the COBOL -U entries (`RMUNC64`), links them to the C library and runs the conformance
+//! program against `tests/data/uncertain_reference.tsv` and the note example. It skips when `cobc`
+//! is absent. Also checks that the generated COBOL files match the generator and that the COBOL
+//! page keeps plain usage before the uncertainty section.
+
+use std::path::Path;
+use std::process::Command;
+
+fn root() -> &'static Path {
+    Path::new(env!("CARGO_MANIFEST_DIR"))
+}
+
+fn have_cobc() -> bool {
+    Command::new("cobc").arg("--version").output().is_ok()
+}
+
+/// Build the C library and one COBOL program; return the path of the program.
+fn build(program: &str, sources: &[&str]) -> std::path::PathBuf {
+    let cargo = Command::new("cargo")
+        .current_dir(root())
+        .args(["build", "--release", "-p", "ricemath-astro-obs-capi", "--offline"])
+        .output()
+        .unwrap();
+    assert!(cargo.status.success());
+    let work = root().join("target/cobol_uncertain");
+    std::fs::create_dir_all(&work).unwrap();
+    let exe = work.join(program);
+    let libdir = root().join("target/release");
+    let compile = Command::new("cobc")
+        .current_dir(root())
+        .args(["-x", "-free", "-I", "cobol/copy", "-o"])
+        .arg(&exe)
+        .args(sources)
+        .arg("-L")
+        .arg(&libdir)
+        .args(["-l", "ricemath_astro_obs_capi", "-Q"])
+        .arg(format!("-Wl,-rpath,{}", libdir.display()))
+        .output()
+        .unwrap();
+    assert!(
+        compile.status.success(),
+        "{}",
+        String::from_utf8_lossy(&compile.stderr)
+    );
+    exe
+}
+
+#[test]
+fn cobol_generated_files_match_the_generator() {
+    let out = Command::new("python3")
+        .current_dir(root())
+        .args(["-I", "cobol/tools/gen_cobol.py", "--check"])
+        .output()
+        .unwrap();
+    assert!(
+        out.status.success(),
+        "{}",
+        String::from_utf8_lossy(&out.stdout)
+    );
+}
+
+#[test]
+fn cobol_uncertain_entries_agree_with_the_reference() {
+    if !have_cobc() {
+        eprintln!("SKIPPED: cobc");
+        return;
+    }
+    let exe = build(
+        "uncertain64",
+        &[
+            "cobol/tests/uncertain_conformance.cob",
+            "cobol/src/RMUNC64.cob",
+            "cobol/src/RMCALL64.cob",
+        ],
+    );
+    let run = Command::new(&exe)
+        .arg(root().join("tests/data/uncertain_reference.tsv"))
+        .output()
+        .unwrap();
+    let out = String::from_utf8_lossy(&run.stdout);
+    assert!(
+        run.status.success() && out.contains("CONFORMANCE OK"),
+        "{out}{}",
+        String::from_utf8_lossy(&run.stderr)
+    );
+}
+
+#[test]
+fn cobol_example_reads_the_input_warning() {
+    if !have_cobc() {
+        eprintln!("SKIPPED: cobc");
+        return;
+    }
+    let exe = build(
+        "note_example",
+        &["cobol/tests/note_example.cob", "cobol/src/RMUNC64.cob"],
+    );
+    let run = Command::new(&exe).output().unwrap();
+    let out = String::from_utf8_lossy(&run.stdout);
+    assert!(
+        run.status.success() && out.contains("NOTE EXAMPLE OK"),
+        "{out}"
+    );
+}
+
+#[test]
+fn cobol_page_puts_plain_usage_first() {
+    let page = std::fs::read_to_string(root().join("cobol/README.md")).unwrap();
+    let plain = page.find("RMCALL64").unwrap();
+    let section = page.find("## Measured calls").unwrap();
+    assert!(plain < section, "plain usage comes first");
+    let before = page[..section].to_lowercase();
+    for word in ["uncertain", "std_dev", "near_limit", "-u "] {
+        assert!(!before.contains(word), "{word} before the uncertainty section");
+    }
+    let after = &page[section..];
+    assert!(after.contains("plain calls do not change"));
+    assert!(after.contains("RMU-NOTE-TEXT"));
+}

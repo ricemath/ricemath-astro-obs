@@ -251,8 +251,9 @@
               END-EVALUATE
               PERFORM CALL-U
               MOVE "bad std_dev names std_dev" TO WS-WHAT
+              COMPUTE WS-K = RMU-RC / 256
               IF FUNCTION MOD(RMU-RC, 256) NOT = RM-ASTROOBS-INVALID-INPUT
-                 OR RMU-RC / 256 NOT = 2
+                 OR WS-K NOT = 2
                  OR RM-DETAIL-FIELD(1:7) NOT = "std_dev"
                  PERFORM FAIL
               END-IF
