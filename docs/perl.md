@@ -2278,6 +2278,46 @@ printf "%.8g\n", ozone_optical_depth_from_table( [ 300, 400, 500 ], [ 4e-19, 2e-
 
 - **Method:** It interpolates the cross section, then multiplies it by the column in molecules per cm^2.
 
+## Calls with measured numbers
+
+Each function in the table above also takes a measured number in place of a plain number. A measured number is a hash reference `{ value => ..., std_dev => ... }`. The `std_dev` is the standard deviation of the measurement, in the unit of the value. A temperature `std_dev` is a difference. You can mix measured and plain arguments, in the original order. A plain argument counts as exact (a `std_dev` of 0). A call with measured arguments returns a hash reference with `value`, `std_dev`, `gradient`, `warnings` and `unavailable`.
+
+Plain calls do not change. A call with only plain numbers has the same arguments, result, errors and bits as before.
+
+```perl
+use strict;
+use warnings;
+use Math::RiceMath::AstroObs qw(observed_magnitude);
+
+# Plain call: a number.
+printf "plain: %.6f\n", observed_magnitude( 10.0, 0.2, 1.5 );
+
+# The same call, with a measured magnitude and a measured airmass.
+my $r = observed_magnitude( { value => 10.0, std_dev => 0.02 }, 0.2, { value => 1.5, std_dev => 0.05 } );
+printf "measured: %.6f std_dev %.6f\n", $r->{value}, $r->{std_dev};
+printf "gradient: %s\n", join q{ }, map { sprintf '%.3f', $_ } @{ $r->{gradient} };
+```
+
+The library treats the inputs as independent. `std_dev` is the square root of the sum of (`gradient[i]` times the `std_dev` of input `i`) squared. The value is bit for bit the plain result. If your inputs are correlated, use the `gradient` to calculate the variance yourself: variance = sum over `i` and `j` of `gradient[i]` times `gradient[j]` times the covariance of inputs `i` and `j`.
+
+```perl
+# Two inputs with a correlation of 0.5: the variance from the gradient.
+my @g = @{ $r->{gradient} };
+my @s = ( 0.02, 0, 0.05 );
+my @rho = ( [ 1, 0, 0.5 ], [ 0, 1, 0 ], [ 0.5, 0, 1 ] );
+my $variance = 0;
+for my $i ( 0 .. 2 ) { for my $j ( 0 .. 2 ) { $variance += $g[$i] * $g[$j] * $rho[$i][$j] * $s[$i] * $s[$j]; } }
+printf "correlated std_dev %.6f\n", sqrt $variance;
+```
+
+Rules:
+
+- A negative, infinite or NaN `std_dev` throws an `InvalidInput` error with the field `std_dev`.
+- A RiceMath `Uncertain` object throws an error. Converting it would lose its correlations. Pass the values, the `std_dev` values and the gradient instead.
+- An invalid nominal point throws the same error as the plain call.
+- When the interval of two standard deviations leaves the range of an input, the call returns the full result and `carp` warns `near_limit` with the name of the input. The warning is also in `warnings`.
+- Near a seam of the formula, the call uses one complete gradient and warns `near_limit`. When the formula jumps at a seam, the affected outputs are `undef` and the reason for each is in `unavailable`. The other outputs stay normal.
+
 ## Errors
 
 A call that fails throws an error object. Catch it with `eval`. Save `$@` at once, then check `ref` and `->isa` before you use the accessors, as the second Quick start program shows.

@@ -173,6 +173,8 @@ for my $row (@functions) {
                     fit     => $name eq 'langley_fit',
                     array   => $name eq 'magnitude_total',
                     leading => ( $TWO_TABLE{$name} ? 2 : 0 ),
+                    public  => $public,
+                    names   => \@arguments,
                 }
             );
             return $bound->(@_);
