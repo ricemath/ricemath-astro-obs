@@ -52,6 +52,21 @@ if [ -n "$bad_paths" ]; then
   fail "remove the tracked scratch paths named above (git rm -r)"
 fi
 
+step "no tracked scratch, build or compiled files (git ls-files, or the files of a copy without git)"
+scratch_re='(^|/)\.grok-write-[^/]*$|(^|/)\.scratch[^/]*/|(^|/)obj/|^python/build/|^perl/(blib/|pm_to_blib$|MYMETA\.)|\.(orig|tmp|o|so|a|dll|exe|class|pyc)$'
+if git rev-parse --is-inside-work-tree >/dev/null 2>&1; then
+  tracked_files=$(git ls-files)
+else
+  tracked_files=$(find . -type f -not -path './target/*' -not -path './.git/*' | sed 's|^\./||')
+fi
+bad_files=$(printf '%s\n' "$tracked_files" | grep -E "$scratch_re" || true)
+if [ -n "$bad_files" ]; then
+  while IFS= read -r bad; do
+    printf 'gate: ERROR: tracked scratch, build or compiled file: %s\n' "$bad" >&2
+  done <<< "$bad_files"
+  fail "git rm the files named above (scratch, build or compiled output is never tracked)"
+fi
+
 step "gate prerequisite regression tests"
 node --test .github/workflows/gate-prerequisites.mjs
 
