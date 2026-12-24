@@ -5,3 +5,4 @@ Plan: the work exists from the earlier run (settings.rs, config.rs, tests, docs)
 - 2026-12-24T21:24:04Z launcher: no commit for 60 s; 334 s elapsed. Files changed so far: docs/worker-notes/demand-cb3e4a3344ab48399c07aed3b6eda990.md, examples/settings_file.rs, tools/check_specs.py.
 - 2026-12-24T21:25:35Z launcher: no commit for 60 s; 426 s elapsed. Files changed so far: docs/worker-notes/demand-cb3e4a3344ab48399c07aed3b6eda990.md, examples/settings_file.rs, go/snr_test.go, tools/check_specs.py.
 - 2026-12-24T21:26:36Z launcher: no commit for 60 s; 486 s elapsed. Files changed so far: docs/worker-notes/demand-cb3e4a3344ab48399c07aed3b6eda990.md, examples/settings_file.rs, go/snr_test.go, tools/check_specs.py.
+- 2026-12-24T21:27:37Z launcher: no commit for 60 s; 547 s elapsed. Files changed so far: docs/worker-notes/demand-cb3e4a3344ab48399c07aed3b6eda990.md, examples/settings_file.rs, go/snr_test.go, tools/check_specs.py.
