@@ -2,6 +2,7 @@ package astroobs
 
 import (
 	"errors"
+	"io/fs"
 	"math"
 	"os"
 	"regexp"
@@ -91,7 +92,7 @@ func TestParityReplayWholeTable(t *testing.T) {
 
 func mustRead(t *testing.T, p string) string {
 	t.Helper()
-	b, err := os.ReadFile(p)
+	b, err := fs.ReadFile(os.DirFS("."), p)
 	if err != nil {
 		t.Fatal(err)
 	}
