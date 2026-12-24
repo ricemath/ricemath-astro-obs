@@ -113,7 +113,7 @@ when a file in `ada/` uses `'Epsilon`.
 
 ### `Refraction_From_Apparent`
 
-**In plain words:** Gives the bend of the light from the angle where you see the star. Use it to move between the seen and the true place of a star.
+**In plain words:** Tells you how much the air lifts a star, when you know where you see it.
 
 **Ada call:** in package `Ricemath_Astro_Obs.Refraction`.
 
@@ -138,7 +138,7 @@ R : constant Inst.Result := Inst.Refraction_From_Apparent (Apparent_Zenith => 0.
 
 ### `Refraction_From_True`
 
-**In plain words:** Gives the bend of the light from the true angle of the star. Use it to move between the seen and the true place of a star.
+**In plain words:** Tells you how much the air lifts a star, when you know where the star truly is.
 
 **Ada call:** in package `Ricemath_Astro_Obs.Refraction`.
 
@@ -163,7 +163,7 @@ R : constant Inst.Result := Inst.Refraction_From_True (True_Zenith => 0.7, Index
 
 ### `Differential_Refraction`
 
-**In plain words:** Gives how much the bend differs between two indexes (two colours) for the same true angle. Use it to move between the seen and the true place of a star.
+**In plain words:** Tells you how far apart the air puts two colours of one star. Use it to plan a corrector for a camera.
 
 **Ada call:** in package `Ricemath_Astro_Obs.Refraction`.
 
@@ -188,7 +188,7 @@ R : constant Inst.Result := Inst.Differential_Refraction (True_Zenith => 0.7, In
 
 ### `Refraction_Tan_Series`
 
-**In plain words:** Gives the bend of the light from a two-term series in the tangent. Use it to move between the seen and the true place of a star.
+**In plain words:** Gives the bend of the air from a short formula with your own two coefficients. Use it when you already have coefficients for your site.
 
 **Ada call:** in package `Ricemath_Astro_Obs.Refraction`.
 
@@ -213,7 +213,7 @@ R : constant Inst.Result := Inst.Refraction_Tan_Series (Apparent_Zenith => 0.7, 
 
 ### `Refraction_Shell_From_Apparent`
 
-**In plain words:** Gives the bend of the light in a round shell of air, from the seen angle. Use it to move between the seen and the true place of a star.
+**In plain words:** Tells you how much the air bends the light, when the air is a round shell of equal density, from the angle that you see.
 
 **Ada call:** in package `Ricemath_Astro_Obs.Refraction`.
 
@@ -239,7 +239,7 @@ R : constant Inst.Result := Inst.Refraction_Shell_From_Apparent (Apparent_Zenith
 
 ### `Refraction_Shell_From_True`
 
-**In plain words:** Gives the bend of the light in a round shell of air, from the true angle. Use it to move between the seen and the true place of a star.
+**In plain words:** Tells you how much the air bends the light, when the air is a round shell of equal density, from the true angle of the object.
 
 **Ada call:** in package `Ricemath_Astro_Obs.Refraction`.
 
