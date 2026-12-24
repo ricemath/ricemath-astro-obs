@@ -1,4 +1,4 @@
-//! Spectrum conventions: replay of the oracle values (tools/oracle/gen_spectrum.py, mpmath) and
+//! Spectrum conventions: replay of the oracle values (`tools/oracle/gen_spectrum.py`, mpmath) and
 //! the properties of the work list.
 
 use ricemath_astro_obs::Error;
