@@ -422,6 +422,12 @@ cargo run --offline --locked $J --quiet -p ricemath-astro-obs-wasm --example fix
 java --enable-native-access=ALL-UNNAMED \
   -Dricemath.astro-obs.lib="$PWD/target/release/libricemath_astro_obs_capi.so" \
   -cp target/java/classes com.ricemath.astroobs.BindingTest target/java/fixture_results.tsv
+step "Java: Measured overloads and Propagate methods match the C header and the references"
+python3 -I tools/gen_java_propagate.py --check
+java --enable-native-access=ALL-UNNAMED \
+  -Dricemath.astro-obs.lib="$PWD/target/release/libricemath_astro_obs_capi.so" \
+  -cp target/java/classes com.ricemath.astroobs.PropagateTest tests/data/uncertain_reference.tsv \
+  capi/include/ricemath_astro_obs_uncertain.h
 step "Java: user page example and its output"
 awk '/^```java$/ { block = 1; next } block && /^```$/ { exit } block { print }' \
   java/README.md > target/java/Example.java
