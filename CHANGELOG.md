@@ -56,4 +56,4 @@
 
 - C library (`capi/`): the 39 functions in `f64` and `f32`, status codes, and a header in `capi/include/ricemath_astroobs.h`. See `docs/c-api.md`.
 - Perl, MATLAB and Octave, and Excel: build from a checkout. See `docs/perl.md`, `docs/matlab.md` and `docs/excel.md`.
-- Go: `go get` does not work yet. Build from a checkout. See `docs/go.md`.
+- Go: `go get ricemath.com/astro-obs@v0.1.2`. To build from a checkout instead, see `docs/go.md`.
