@@ -689,3 +689,160 @@ pub fn log10_nu_l_nu(
             - 23.0,
     )
 }
+
+use crate::settings::Settings;
+
+/// [`air_refractivity`] with the air index set of the settings.
+///
+/// # Usage
+///
+/// The settings and the vacuum wavelength in angstrom. With `Settings::DEFAULT` the result has the
+/// bits of the plain call with `AIR_CIDDOR_1996`.
+///
+/// # See also
+///
+/// [`air_refractivity`]: the plain function.
+///
+/// # Errors
+///
+/// As [`air_refractivity`].
+///
+/// # Examples
+///
+/// ```
+/// use ricemath_astro_obs::{settings::Settings, spectrum::air_refractivity_with};
+/// assert!(air_refractivity_with(&Settings::DEFAULT, 5000.0).unwrap() > 0.0);
+/// ```
+pub fn air_refractivity_with(settings: &Settings, vacuum_wavelength: f64) -> Result<f64, Error> {
+    air_refractivity(&settings.air_index, vacuum_wavelength)
+}
+
+/// [`air_wavelength_from_vacuum`] with the air index set of the settings.
+///
+/// # Usage
+///
+/// The settings and the vacuum wavelength in angstrom.
+///
+/// # See also
+///
+/// [`air_wavelength_from_vacuum`]: the plain function.
+///
+/// # Errors
+///
+/// As [`air_wavelength_from_vacuum`].
+///
+/// # Examples
+///
+/// ```
+/// use ricemath_astro_obs::{settings::Settings, spectrum::air_wavelength_from_vacuum_with};
+/// assert!(air_wavelength_from_vacuum_with(&Settings::DEFAULT, 5000.0).unwrap() < 5000.0);
+/// ```
+pub fn air_wavelength_from_vacuum_with(
+    settings: &Settings,
+    vacuum_wavelength: f64,
+) -> Result<f64, Error> {
+    air_wavelength_from_vacuum(&settings.air_index, vacuum_wavelength)
+}
+
+/// [`vacuum_wavelength_from_air`] with the air index set of the settings.
+///
+/// # Usage
+///
+/// The settings and the air wavelength in angstrom.
+///
+/// # See also
+///
+/// [`vacuum_wavelength_from_air`]: the plain function.
+///
+/// # Errors
+///
+/// As [`vacuum_wavelength_from_air`].
+///
+/// # Examples
+///
+/// ```
+/// use ricemath_astro_obs::{settings::Settings, spectrum::vacuum_wavelength_from_air_with};
+/// assert!(vacuum_wavelength_from_air_with(&Settings::DEFAULT, 5000.0).unwrap() > 5000.0);
+/// ```
+pub fn vacuum_wavelength_from_air_with(
+    settings: &Settings,
+    air_wavelength: f64,
+) -> Result<f64, Error> {
+    vacuum_wavelength_from_air(&settings.air_index, air_wavelength)
+}
+
+/// [`velocity_from_redshift`] with the velocity convention of the settings.
+///
+/// # Usage
+///
+/// The settings and the redshift; the result is in km/s.
+///
+/// # See also
+///
+/// [`velocity_from_redshift`]: the plain function.
+///
+/// # Errors
+///
+/// As [`velocity_from_redshift`].
+///
+/// # Examples
+///
+/// ```
+/// use ricemath_astro_obs::{settings::Settings, spectrum::velocity_from_redshift_with};
+/// assert!(velocity_from_redshift_with(&Settings::DEFAULT, 0.1).unwrap() > 29_000.0);
+/// ```
+pub fn velocity_from_redshift_with(settings: &Settings, redshift: f64) -> Result<f64, Error> {
+    velocity_from_redshift(settings.velocity_convention, redshift)
+}
+
+/// [`redshift_from_velocity`] with the velocity convention of the settings.
+///
+/// # Usage
+///
+/// The settings and the velocity in km/s.
+///
+/// # See also
+///
+/// [`redshift_from_velocity`]: the plain function.
+///
+/// # Errors
+///
+/// As [`redshift_from_velocity`].
+///
+/// # Examples
+///
+/// ```
+/// use ricemath_astro_obs::{settings::Settings, spectrum::redshift_from_velocity_with};
+/// assert_eq!(redshift_from_velocity_with(&Settings::DEFAULT, 0.0).unwrap(), 0.0);
+/// ```
+pub fn redshift_from_velocity_with(settings: &Settings, velocity_km_s: f64) -> Result<f64, Error> {
+    redshift_from_velocity(settings.velocity_convention, velocity_km_s)
+}
+
+/// [`velocity_from_wavelength`] with the velocity convention of the settings.
+///
+/// # Usage
+///
+/// The settings, the wavelength and the rest wavelength (the same unit); the result is in km/s.
+///
+/// # See also
+///
+/// [`velocity_from_wavelength`]: the plain function.
+///
+/// # Errors
+///
+/// As [`velocity_from_wavelength`].
+///
+/// # Examples
+///
+/// ```
+/// use ricemath_astro_obs::{settings::Settings, spectrum::velocity_from_wavelength_with};
+/// assert_eq!(velocity_from_wavelength_with(&Settings::DEFAULT, 5000.0, 5000.0).unwrap(), 0.0);
+/// ```
+pub fn velocity_from_wavelength_with(
+    settings: &Settings,
+    wavelength: f64,
+    rest_wavelength: f64,
+) -> Result<f64, Error> {
+    velocity_from_wavelength(settings.velocity_convention, wavelength, rest_wavelength)
+}
