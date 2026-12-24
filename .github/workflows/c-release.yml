@@ -108,8 +108,8 @@ jobs:
           if ! target/cpu-check/cpu "$LEVEL"; then
             if [[ "$LEVEL" == x86-64-v4 ]]; then
               RUN_LEVEL=no
-              mkdir -p dist-notes
-              echo "$TARGET $LEVEL: built and not run" > "dist-notes/not-run-${TARGET}-${LEVEL}.txt"
+              mkdir -p dist
+              echo "$TARGET $LEVEL: built and not run" > "dist/not-run-${TARGET}-${LEVEL}.txt"
             else
               echo "ERROR: the runner has no $LEVEL" >&2
               exit 1
@@ -216,6 +216,7 @@ jobs:
         run: |
           limit=$((2 * 1024 * 1024 * 1024))
           for f in dist/*; do
+            case "$f" in *.txt) continue ;; esac
             size=$(wc -c < "$f")
             [ "$size" -lt "$limit" ] || { echo "ERROR: $f is 2 GiB or more" >&2; exit 1; }
             case "$f" in
@@ -231,9 +232,7 @@ jobs:
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
           name: c-archive-${{ matrix.target }}-${{ matrix.level }}
-          path: |
-            dist/*
-            dist-notes/*
+          path: dist/*
           if-no-files-found: error
 
   release:
@@ -258,13 +257,20 @@ jobs:
           test "${tag_version#v}" = "$version"
           test "$capi_version" = "$version"
           cd dist
-          for target in x86_64-unknown-linux-gnu aarch64-unknown-linux-gnu x86_64-apple-darwin aarch64-apple-darwin x86_64-pc-windows-msvc; do
+          for target in x86_64-unknown-linux-gnu aarch64-unknown-linux-gnu x86_64-apple-darwin aarch64-apple-darwin x86_64-pc-windows-msvc aarch64-pc-windows-msvc; do
             extension=tar.gz
             if [[ "$target" == *windows* ]]; then extension=zip; fi
             test -s "${LIB_CAPI_PACKAGE}-${version}-${target}.${extension}"
           done
+          for target in x86_64-unknown-linux-gnu x86_64-pc-windows-msvc; do
+            extension=tar.gz
+            if [[ "$target" == *windows* ]]; then extension=zip; fi
+            for level in x86-64-v3 x86-64-v4; do
+              test -s "${LIB_CAPI_PACKAGE}-${version}-${target}-${level}.${extension}"
+            done
+          done
           archives=(*.tar.gz *.zip)
-          test "${#archives[@]}" -eq 5
+          test "${#archives[@]}" -eq 10
           sha256sum *.tar.gz *.zip > SHA256SUMS.txt
           sha256sum -c SHA256SUMS.txt
       - name: Attach the verified archives to the tag release
@@ -272,5 +278,5 @@ jobs:
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: |
-          gh release view "$GITHUB_REF_NAME" || gh release create "$GITHUB_REF_NAME" --verify-tag --title "$GITHUB_REF_NAME" --notes 'Prebuilt C libraries. Verify the archives with SHA256SUMS.txt.'
+          gh release view "$GITHUB_REF_NAME" || gh release create "$GITHUB_REF_NAME" --verify-tag --title "$GITHUB_REF_NAME" --notes "$(printf 'Prebuilt C libraries. Verify the archives with SHA256SUMS.txt.\n\n'; cat dist/not-run-*.txt 2>/dev/null || true)"
           gh release upload "$GITHUB_REF_NAME" dist/*.tar.gz dist/*.zip dist/SHA256SUMS.txt --clobber
