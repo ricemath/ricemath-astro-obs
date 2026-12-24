@@ -6,7 +6,7 @@ project Example is
    for Source_Dirs use (".");
    for Object_Dir use Obj_Dir & "/example";
    for Exec_Dir use Obj_Dir & "/example";
-   for Main use ("example.adb");
+   for Main use ("example.adb", "uncertain_conformance.adb");
 
    package Compiler is
       for Default_Switches ("Ada") use
