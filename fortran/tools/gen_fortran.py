@@ -546,11 +546,9 @@ def module_text(funcs: list[dict]) -> str:
         out.append(f"  public :: {f['base']}_{f['lane']}")
     out.append("")
     for b in bases:
-        out.append(f"  public :: {b}")
-        out.append(f"  interface {b}")
+        out.extend((f"  public :: {b}", f"  interface {b}"))
         extra = f", {b}_measured" if b in mbases else ""
-        out.append(f"    module procedure {b}_f64, {b}_f32{extra}")
-        out.append(f"  end interface {b}")
+        out.extend((f"    module procedure {b}_f64, {b}_f32{extra}", f"  end interface {b}"))
     out.append("\ncontains\n")
     out += [wrapper(f) + "\n" for f in funcs]
     out += [measured_wrapper(f) + "\n" for f in mfuncs]
@@ -691,9 +689,11 @@ def measured_dispatch_text(mfuncs: list[dict]) -> str:
         n = len(f["names"])
         m_args = ", ".join(f"astroobs_measured(v({i + 1}), s({i + 1}))" for i in range(n))
         p_args = ", ".join(f"v({i + 1})" for i in range(n))
-        out.append(f'    case ("{f["base"]}")')
-        out.append(f"      call {f['base']}({m_args}, mo, status, corr=corr)")
-        out.append(f"      call {f['base']}({p_args}, pv, pstatus)")
+        out.extend((
+            f'    case ("{f["base"]}")',
+            f"      call {f['base']}({m_args}, mo, status, corr=corr)",
+            f"      call {f['base']}({p_args}, pv, pstatus)",
+        ))
     out += ["    case default", "      known = .false.", "    end select", "  end subroutine measured_by_name",
             "end module uncertain_dispatch", ""]
     return "\n".join(out)
