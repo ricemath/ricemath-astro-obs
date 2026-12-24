@@ -46,7 +46,7 @@ BANNED = [
     "factory-progress", "dev-0", "PLAN.md", "mutants", "lint standard", "fixture",
     "route O", "route X", "not yet published", "names no overlap",
 ]
-REF_PAGES = ("functions.md", "under-construction.md")
+REF_PAGES = ("functions.md", "under-construction.md", "numbers-with-an-uncertainty.md")
 TECH = "## Technical notes"
 MULTI = re.MULTILINE
 
@@ -202,6 +202,7 @@ def main() -> int:
         "java/README.md", "csharp/README.md",
     )
     files = [root / p for p in top]
+    files.append(root / "docs/guide/numbers-with-an-uncertainty.md")
     files += sorted(root.glob("docs/*.md")) + sorted(root.glob("docs/pages/*.md"))
     src_names = source_names(root / "src")
     faults = [] if names else ["no public function found in src/lib.rs"]

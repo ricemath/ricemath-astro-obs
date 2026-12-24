@@ -22,6 +22,10 @@ Find the page for computing airmass, atmospheric refraction, extinction, magnitu
 
 - [Compute zenith distance, parallactic angle and hour angle](zenith-distance-and-parallactic-angle.md): where an object is relative to the zenith and when it reaches a zenith distance.
 
+## Numbers with an uncertainty
+
+- [Use numbers with an uncertainty](numbers-with-an-uncertainty.md): when to use them, what `std_dev` means, warnings, unavailable outputs and correlated inputs.
+
 ## Which function do I need?
 
 | Question or synonym | Function | Page |
