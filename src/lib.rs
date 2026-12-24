@@ -59,6 +59,7 @@ mod types;
 
 pub mod airmass;
 pub mod chapman;
+pub mod dust;
 pub mod extinction;
 pub mod fluxdensity;
 pub mod horizon;
