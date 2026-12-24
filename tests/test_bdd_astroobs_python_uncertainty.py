@@ -49,10 +49,10 @@ class Linear:
         return sum(c * other.atoms.get(a, 0.0) * self.devs[a] ** 2 for a, c in self.atoms.items())
 
     def _merge(self, other: "Linear", sign: float, nominal: float) -> "Linear":
-        atoms = dict(self.atoms)
+        atoms = self.atoms.copy()
         for a, c in other.atoms.items():
             atoms[a] = atoms.get(a, 0.0) + sign * c
-        return Linear(nominal, atoms, {**self.devs, **other.devs})
+        return Linear(nominal, atoms, self.devs | other.devs)
 
     def __sub__(self, other: "Linear | float") -> "Linear":
         """Subtract a form or a number."""
