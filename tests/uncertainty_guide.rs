@@ -110,7 +110,7 @@ fn readme_shows_the_plain_call_before_a_later_uncertainty_section() {
     let plain_at = readme.find("## Quick start").unwrap_or(usize::MAX);
     let later = readme.find("## Numbers with an uncertainty").unwrap_or(0);
     assert!(plain_at < later);
-    assert!(readme[..later].matches("ncertain").count() == 0);
+    assert_eq!(readme[..later].matches("ncertain").count(), 0);
     let section = readme[later..].split("\n## ").next().unwrap_or_default();
     assert!(section.contains("nothing changes"));
     assert!((5..=12).contains(&section.lines().filter(|l| !l.is_empty()).count()));
