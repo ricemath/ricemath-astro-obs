@@ -5,7 +5,9 @@ struct call { const char *name; int n; runner run; };
 static int32_t run_airmass_plane_parallel(const double *v, const double *sd, double *plain, rm_measured_out *y,
     rm_measured_out_f32 *y32, int32_t *code32, double *ov, double *os, double *grad)
 {
-    int32_t note = 0, code, c;
+    int32_t note = 0;
+    int32_t code;
+    int32_t c;
     double corr[64] = { 0 };
     int i;
     for (i = 0; i < 1; ++i) { corr[i * 1 + i] = 1.0; }
@@ -19,7 +21,9 @@ static int32_t run_airmass_plane_parallel(const double *v, const double *sd, dou
 static int32_t run_airmass_spherical(const double *v, const double *sd, double *plain, rm_measured_out *y,
     rm_measured_out_f32 *y32, int32_t *code32, double *ov, double *os, double *grad)
 {
-    int32_t note = 0, code, c;
+    int32_t note = 0;
+    int32_t code;
+    int32_t c;
     double corr[64] = { 0 };
     int i;
     for (i = 0; i < 2; ++i) { corr[i * 2 + i] = 1.0; }
@@ -33,7 +37,9 @@ static int32_t run_airmass_spherical(const double *v, const double *sd, double *
 static int32_t run_observed_magnitude(const double *v, const double *sd, double *plain, rm_measured_out *y,
     rm_measured_out_f32 *y32, int32_t *code32, double *ov, double *os, double *grad)
 {
-    int32_t note = 0, code, c;
+    int32_t note = 0;
+    int32_t code;
+    int32_t c;
     double corr[64] = { 0 };
     int i;
     for (i = 0; i < 3; ++i) { corr[i * 3 + i] = 1.0; }
@@ -47,7 +53,9 @@ static int32_t run_observed_magnitude(const double *v, const double *sd, double 
 static int32_t run_extra_atmospheric_magnitude(const double *v, const double *sd, double *plain, rm_measured_out *y,
     rm_measured_out_f32 *y32, int32_t *code32, double *ov, double *os, double *grad)
 {
-    int32_t note = 0, code, c;
+    int32_t note = 0;
+    int32_t code;
+    int32_t c;
     double corr[64] = { 0 };
     int i;
     for (i = 0; i < 3; ++i) { corr[i * 3 + i] = 1.0; }
@@ -61,7 +69,9 @@ static int32_t run_extra_atmospheric_magnitude(const double *v, const double *sd
 static int32_t run_transmission(const double *v, const double *sd, double *plain, rm_measured_out *y,
     rm_measured_out_f32 *y32, int32_t *code32, double *ov, double *os, double *grad)
 {
-    int32_t note = 0, code, c;
+    int32_t note = 0;
+    int32_t code;
+    int32_t c;
     double corr[64] = { 0 };
     int i;
     for (i = 0; i < 2; ++i) { corr[i * 2 + i] = 1.0; }
@@ -75,7 +85,9 @@ static int32_t run_transmission(const double *v, const double *sd, double *plain
 static int32_t run_extinction_from_optical_depth(const double *v, const double *sd, double *plain, rm_measured_out *y,
     rm_measured_out_f32 *y32, int32_t *code32, double *ov, double *os, double *grad)
 {
-    int32_t note = 0, code, c;
+    int32_t note = 0;
+    int32_t code;
+    int32_t c;
     double corr[64] = { 0 };
     int i;
     for (i = 0; i < 1; ++i) { corr[i * 1 + i] = 1.0; }
@@ -89,7 +101,9 @@ static int32_t run_extinction_from_optical_depth(const double *v, const double *
 static int32_t run_optical_depth_from_extinction(const double *v, const double *sd, double *plain, rm_measured_out *y,
     rm_measured_out_f32 *y32, int32_t *code32, double *ov, double *os, double *grad)
 {
-    int32_t note = 0, code, c;
+    int32_t note = 0;
+    int32_t code;
+    int32_t c;
     double corr[64] = { 0 };
     int i;
     for (i = 0; i < 1; ++i) { corr[i * 1 + i] = 1.0; }
@@ -103,7 +117,9 @@ static int32_t run_optical_depth_from_extinction(const double *v, const double *
 static int32_t run_optical_depth_power_law(const double *v, const double *sd, double *plain, rm_measured_out *y,
     rm_measured_out_f32 *y32, int32_t *code32, double *ov, double *os, double *grad)
 {
-    int32_t note = 0, code, c;
+    int32_t note = 0;
+    int32_t code;
+    int32_t c;
     double corr[64] = { 0 };
     int i;
     for (i = 0; i < 4; ++i) { corr[i * 4 + i] = 1.0; }
@@ -117,7 +133,9 @@ static int32_t run_optical_depth_power_law(const double *v, const double *sd, do
 static int32_t run_angstrom_exponent(const double *v, const double *sd, double *plain, rm_measured_out *y,
     rm_measured_out_f32 *y32, int32_t *code32, double *ov, double *os, double *grad)
 {
-    int32_t note = 0, code, c;
+    int32_t note = 0;
+    int32_t code;
+    int32_t c;
     double corr[64] = { 0 };
     int i;
     for (i = 0; i < 4; ++i) { corr[i * 4 + i] = 1.0; }
@@ -131,7 +149,9 @@ static int32_t run_angstrom_exponent(const double *v, const double *sd, double *
 static int32_t run_rayleigh_optical_depth(const double *v, const double *sd, double *plain, rm_measured_out *y,
     rm_measured_out_f32 *y32, int32_t *code32, double *ov, double *os, double *grad)
 {
-    int32_t note = 0, code, c;
+    int32_t note = 0;
+    int32_t code;
+    int32_t c;
     double corr[64] = { 0 };
     int i;
     for (i = 0; i < 5; ++i) { corr[i * 5 + i] = 1.0; }
@@ -145,7 +165,9 @@ static int32_t run_rayleigh_optical_depth(const double *v, const double *sd, dou
 static int32_t run_ab_magnitude(const double *v, const double *sd, double *plain, rm_measured_out *y,
     rm_measured_out_f32 *y32, int32_t *code32, double *ov, double *os, double *grad)
 {
-    int32_t note = 0, code, c;
+    int32_t note = 0;
+    int32_t code;
+    int32_t c;
     double corr[64] = { 0 };
     int i;
     for (i = 0; i < 1; ++i) { corr[i * 1 + i] = 1.0; }
@@ -159,7 +181,9 @@ static int32_t run_ab_magnitude(const double *v, const double *sd, double *plain
 static int32_t run_flux_density_from_ab(const double *v, const double *sd, double *plain, rm_measured_out *y,
     rm_measured_out_f32 *y32, int32_t *code32, double *ov, double *os, double *grad)
 {
-    int32_t note = 0, code, c;
+    int32_t note = 0;
+    int32_t code;
+    int32_t c;
     double corr[64] = { 0 };
     int i;
     for (i = 0; i < 1; ++i) { corr[i * 1 + i] = 1.0; }
@@ -173,7 +197,9 @@ static int32_t run_flux_density_from_ab(const double *v, const double *sd, doubl
 static int32_t run_st_magnitude(const double *v, const double *sd, double *plain, rm_measured_out *y,
     rm_measured_out_f32 *y32, int32_t *code32, double *ov, double *os, double *grad)
 {
-    int32_t note = 0, code, c;
+    int32_t note = 0;
+    int32_t code;
+    int32_t c;
     double corr[64] = { 0 };
     int i;
     for (i = 0; i < 1; ++i) { corr[i * 1 + i] = 1.0; }
@@ -187,7 +213,9 @@ static int32_t run_st_magnitude(const double *v, const double *sd, double *plain
 static int32_t run_flux_density_from_st(const double *v, const double *sd, double *plain, rm_measured_out *y,
     rm_measured_out_f32 *y32, int32_t *code32, double *ov, double *os, double *grad)
 {
-    int32_t note = 0, code, c;
+    int32_t note = 0;
+    int32_t code;
+    int32_t c;
     double corr[64] = { 0 };
     int i;
     for (i = 0; i < 1; ++i) { corr[i * 1 + i] = 1.0; }
@@ -201,7 +229,9 @@ static int32_t run_flux_density_from_st(const double *v, const double *sd, doubl
 static int32_t run_surface_brightness(const double *v, const double *sd, double *plain, rm_measured_out *y,
     rm_measured_out_f32 *y32, int32_t *code32, double *ov, double *os, double *grad)
 {
-    int32_t note = 0, code, c;
+    int32_t note = 0;
+    int32_t code;
+    int32_t c;
     double corr[64] = { 0 };
     int i;
     for (i = 0; i < 2; ++i) { corr[i * 2 + i] = 1.0; }
@@ -215,7 +245,9 @@ static int32_t run_surface_brightness(const double *v, const double *sd, double 
 static int32_t run_apparent_magnitude(const double *v, const double *sd, double *plain, rm_measured_out *y,
     rm_measured_out_f32 *y32, int32_t *code32, double *ov, double *os, double *grad)
 {
-    int32_t note = 0, code, c;
+    int32_t note = 0;
+    int32_t code;
+    int32_t c;
     double corr[64] = { 0 };
     int i;
     for (i = 0; i < 2; ++i) { corr[i * 2 + i] = 1.0; }
@@ -229,7 +261,9 @@ static int32_t run_apparent_magnitude(const double *v, const double *sd, double 
 static int32_t run_magnitude_error_from_snr(const double *v, const double *sd, double *plain, rm_measured_out *y,
     rm_measured_out_f32 *y32, int32_t *code32, double *ov, double *os, double *grad)
 {
-    int32_t note = 0, code, c;
+    int32_t note = 0;
+    int32_t code;
+    int32_t c;
     double corr[64] = { 0 };
     int i;
     for (i = 0; i < 1; ++i) { corr[i * 1 + i] = 1.0; }
@@ -243,7 +277,9 @@ static int32_t run_magnitude_error_from_snr(const double *v, const double *sd, d
 static int32_t run_ozone_column_from_dobson(const double *v, const double *sd, double *plain, rm_measured_out *y,
     rm_measured_out_f32 *y32, int32_t *code32, double *ov, double *os, double *grad)
 {
-    int32_t note = 0, code, c;
+    int32_t note = 0;
+    int32_t code;
+    int32_t c;
     double corr[64] = { 0 };
     int i;
     for (i = 0; i < 1; ++i) { corr[i * 1 + i] = 1.0; }
@@ -257,7 +293,9 @@ static int32_t run_ozone_column_from_dobson(const double *v, const double *sd, d
 static int32_t run_ozone_optical_depth(const double *v, const double *sd, double *plain, rm_measured_out *y,
     rm_measured_out_f32 *y32, int32_t *code32, double *ov, double *os, double *grad)
 {
-    int32_t note = 0, code, c;
+    int32_t note = 0;
+    int32_t code;
+    int32_t c;
     double corr[64] = { 0 };
     int i;
     for (i = 0; i < 2; ++i) { corr[i * 2 + i] = 1.0; }
@@ -271,7 +309,9 @@ static int32_t run_ozone_optical_depth(const double *v, const double *sd, double
 static int32_t run_ozone_extinction_magnitude(const double *v, const double *sd, double *plain, rm_measured_out *y,
     rm_measured_out_f32 *y32, int32_t *code32, double *ov, double *os, double *grad)
 {
-    int32_t note = 0, code, c;
+    int32_t note = 0;
+    int32_t code;
+    int32_t c;
     double corr[64] = { 0 };
     int i;
     for (i = 0; i < 2; ++i) { corr[i * 2 + i] = 1.0; }
@@ -285,7 +325,9 @@ static int32_t run_ozone_extinction_magnitude(const double *v, const double *sd,
 static int32_t run_plate_scale(const double *v, const double *sd, double *plain, rm_measured_out *y,
     rm_measured_out_f32 *y32, int32_t *code32, double *ov, double *os, double *grad)
 {
-    int32_t note = 0, code, c;
+    int32_t note = 0;
+    int32_t code;
+    int32_t c;
     double corr[64] = { 0 };
     int i;
     for (i = 0; i < 1; ++i) { corr[i * 1 + i] = 1.0; }
@@ -299,7 +341,9 @@ static int32_t run_plate_scale(const double *v, const double *sd, double *plain,
 static int32_t run_angular_size(const double *v, const double *sd, double *plain, rm_measured_out *y,
     rm_measured_out_f32 *y32, int32_t *code32, double *ov, double *os, double *grad)
 {
-    int32_t note = 0, code, c;
+    int32_t note = 0;
+    int32_t code;
+    int32_t c;
     double corr[64] = { 0 };
     int i;
     for (i = 0; i < 2; ++i) { corr[i * 2 + i] = 1.0; }
@@ -313,7 +357,9 @@ static int32_t run_angular_size(const double *v, const double *sd, double *plain
 static int32_t run_size_from_angle(const double *v, const double *sd, double *plain, rm_measured_out *y,
     rm_measured_out_f32 *y32, int32_t *code32, double *ov, double *os, double *grad)
 {
-    int32_t note = 0, code, c;
+    int32_t note = 0;
+    int32_t code;
+    int32_t c;
     double corr[64] = { 0 };
     int i;
     for (i = 0; i < 2; ++i) { corr[i * 2 + i] = 1.0; }
@@ -327,7 +373,9 @@ static int32_t run_size_from_angle(const double *v, const double *sd, double *pl
 static int32_t run_focal_plane_angle(const double *v, const double *sd, double *plain, rm_measured_out *y,
     rm_measured_out_f32 *y32, int32_t *code32, double *ov, double *os, double *grad)
 {
-    int32_t note = 0, code, c;
+    int32_t note = 0;
+    int32_t code;
+    int32_t c;
     double corr[64] = { 0 };
     int i;
     for (i = 0; i < 2; ++i) { corr[i * 2 + i] = 1.0; }
@@ -341,7 +389,9 @@ static int32_t run_focal_plane_angle(const double *v, const double *sd, double *
 static int32_t run_focal_plane_offset(const double *v, const double *sd, double *plain, rm_measured_out *y,
     rm_measured_out_f32 *y32, int32_t *code32, double *ov, double *os, double *grad)
 {
-    int32_t note = 0, code, c;
+    int32_t note = 0;
+    int32_t code;
+    int32_t c;
     double corr[64] = { 0 };
     int i;
     for (i = 0; i < 2; ++i) { corr[i * 2 + i] = 1.0; }
@@ -355,7 +405,9 @@ static int32_t run_focal_plane_offset(const double *v, const double *sd, double 
 static int32_t run_diffraction_limit(const double *v, const double *sd, double *plain, rm_measured_out *y,
     rm_measured_out_f32 *y32, int32_t *code32, double *ov, double *os, double *grad)
 {
-    int32_t note = 0, code, c;
+    int32_t note = 0;
+    int32_t code;
+    int32_t c;
     double corr[64] = { 0 };
     int i;
     for (i = 0; i < 2; ++i) { corr[i * 2 + i] = 1.0; }
@@ -369,7 +421,9 @@ static int32_t run_diffraction_limit(const double *v, const double *sd, double *
 static int32_t run_refraction_from_apparent(const double *v, const double *sd, double *plain, rm_measured_out *y,
     rm_measured_out_f32 *y32, int32_t *code32, double *ov, double *os, double *grad)
 {
-    int32_t note = 0, code, c;
+    int32_t note = 0;
+    int32_t code;
+    int32_t c;
     double corr[64] = { 0 };
     int i;
     for (i = 0; i < 2; ++i) { corr[i * 2 + i] = 1.0; }
@@ -383,7 +437,9 @@ static int32_t run_refraction_from_apparent(const double *v, const double *sd, d
 static int32_t run_refraction_from_true(const double *v, const double *sd, double *plain, rm_measured_out *y,
     rm_measured_out_f32 *y32, int32_t *code32, double *ov, double *os, double *grad)
 {
-    int32_t note = 0, code, c;
+    int32_t note = 0;
+    int32_t code;
+    int32_t c;
     double corr[64] = { 0 };
     int i;
     for (i = 0; i < 2; ++i) { corr[i * 2 + i] = 1.0; }
@@ -397,7 +453,9 @@ static int32_t run_refraction_from_true(const double *v, const double *sd, doubl
 static int32_t run_differential_refraction(const double *v, const double *sd, double *plain, rm_measured_out *y,
     rm_measured_out_f32 *y32, int32_t *code32, double *ov, double *os, double *grad)
 {
-    int32_t note = 0, code, c;
+    int32_t note = 0;
+    int32_t code;
+    int32_t c;
     double corr[64] = { 0 };
     int i;
     for (i = 0; i < 3; ++i) { corr[i * 3 + i] = 1.0; }
@@ -411,7 +469,9 @@ static int32_t run_differential_refraction(const double *v, const double *sd, do
 static int32_t run_refraction_tan_series(const double *v, const double *sd, double *plain, rm_measured_out *y,
     rm_measured_out_f32 *y32, int32_t *code32, double *ov, double *os, double *grad)
 {
-    int32_t note = 0, code, c;
+    int32_t note = 0;
+    int32_t code;
+    int32_t c;
     double corr[64] = { 0 };
     int i;
     for (i = 0; i < 3; ++i) { corr[i * 3 + i] = 1.0; }
@@ -425,7 +485,9 @@ static int32_t run_refraction_tan_series(const double *v, const double *sd, doub
 static int32_t run_refraction_shell_from_apparent(const double *v, const double *sd, double *plain, rm_measured_out *y,
     rm_measured_out_f32 *y32, int32_t *code32, double *ov, double *os, double *grad)
 {
-    int32_t note = 0, code, c;
+    int32_t note = 0;
+    int32_t code;
+    int32_t c;
     double corr[64] = { 0 };
     int i;
     for (i = 0; i < 3; ++i) { corr[i * 3 + i] = 1.0; }
@@ -439,7 +501,9 @@ static int32_t run_refraction_shell_from_apparent(const double *v, const double 
 static int32_t run_refraction_shell_from_true(const double *v, const double *sd, double *plain, rm_measured_out *y,
     rm_measured_out_f32 *y32, int32_t *code32, double *ov, double *os, double *grad)
 {
-    int32_t note = 0, code, c;
+    int32_t note = 0;
+    int32_t code;
+    int32_t c;
     double corr[64] = { 0 };
     int i;
     for (i = 0; i < 3; ++i) { corr[i * 3 + i] = 1.0; }
@@ -453,7 +517,9 @@ static int32_t run_refraction_shell_from_true(const double *v, const double *sd,
 static int32_t run_dawes_limit(const double *v, const double *sd, double *plain, rm_measured_out *y,
     rm_measured_out_f32 *y32, int32_t *code32, double *ov, double *os, double *grad)
 {
-    int32_t note = 0, code, c;
+    int32_t note = 0;
+    int32_t code;
+    int32_t c;
     double corr[64] = { 0 };
     int i;
     for (i = 0; i < 1; ++i) { corr[i * 1 + i] = 1.0; }
@@ -467,7 +533,9 @@ static int32_t run_dawes_limit(const double *v, const double *sd, double *plain,
 static int32_t run_seeing_fwhm_fried(const double *v, const double *sd, double *plain, rm_measured_out *y,
     rm_measured_out_f32 *y32, int32_t *code32, double *ov, double *os, double *grad)
 {
-    int32_t note = 0, code, c;
+    int32_t note = 0;
+    int32_t code;
+    int32_t c;
     double corr[64] = { 0 };
     int i;
     for (i = 0; i < 2; ++i) { corr[i * 2 + i] = 1.0; }
@@ -481,7 +549,9 @@ static int32_t run_seeing_fwhm_fried(const double *v, const double *sd, double *
 static int32_t run_seeing_fwhm_power(const double *v, const double *sd, double *plain, rm_measured_out *y,
     rm_measured_out_f32 *y32, int32_t *code32, double *ov, double *os, double *grad)
 {
-    int32_t note = 0, code, c;
+    int32_t note = 0;
+    int32_t code;
+    int32_t c;
     double corr[64] = { 0 };
     int i;
     for (i = 0; i < 3; ++i) { corr[i * 3 + i] = 1.0; }
@@ -495,7 +565,9 @@ static int32_t run_seeing_fwhm_power(const double *v, const double *sd, double *
 static int32_t run_signal_to_noise(const double *v, const double *sd, double *plain, rm_measured_out *y,
     rm_measured_out_f32 *y32, int32_t *code32, double *ov, double *os, double *grad)
 {
-    int32_t note = 0, code, c;
+    int32_t note = 0;
+    int32_t code;
+    int32_t c;
     double corr[64] = { 0 };
     int i;
     for (i = 0; i < 6; ++i) { corr[i * 6 + i] = 1.0; }
@@ -509,7 +581,9 @@ static int32_t run_signal_to_noise(const double *v, const double *sd, double *pl
 static int32_t run_exposure_time(const double *v, const double *sd, double *plain, rm_measured_out *y,
     rm_measured_out_f32 *y32, int32_t *code32, double *ov, double *os, double *grad)
 {
-    int32_t note = 0, code, c;
+    int32_t note = 0;
+    int32_t code;
+    int32_t c;
     double corr[64] = { 0 };
     int i;
     for (i = 0; i < 6; ++i) { corr[i * 6 + i] = 1.0; }
@@ -523,7 +597,9 @@ static int32_t run_exposure_time(const double *v, const double *sd, double *plai
 static int32_t run_limiting_source_rate(const double *v, const double *sd, double *plain, rm_measured_out *y,
     rm_measured_out_f32 *y32, int32_t *code32, double *ov, double *os, double *grad)
 {
-    int32_t note = 0, code, c;
+    int32_t note = 0;
+    int32_t code;
+    int32_t c;
     double corr[64] = { 0 };
     int i;
     for (i = 0; i < 6; ++i) { corr[i * 6 + i] = 1.0; }
@@ -537,7 +613,9 @@ static int32_t run_limiting_source_rate(const double *v, const double *sd, doubl
 static int32_t run_signal_to_noise_ccd(const double *v, const double *sd, double *plain, rm_measured_out *y,
     rm_measured_out_f32 *y32, int32_t *code32, double *ov, double *os, double *grad)
 {
-    int32_t note = 0, code, c;
+    int32_t note = 0;
+    int32_t code;
+    int32_t c;
     double corr[64] = { 0 };
     int i;
     for (i = 0; i < 8; ++i) { corr[i * 8 + i] = 1.0; }
@@ -551,7 +629,9 @@ static int32_t run_signal_to_noise_ccd(const double *v, const double *sd, double
 static int32_t run_exposure_time_ccd(const double *v, const double *sd, double *plain, rm_measured_out *y,
     rm_measured_out_f32 *y32, int32_t *code32, double *ov, double *os, double *grad)
 {
-    int32_t note = 0, code, c;
+    int32_t note = 0;
+    int32_t code;
+    int32_t c;
     double corr[64] = { 0 };
     int i;
     for (i = 0; i < 8; ++i) { corr[i * 8 + i] = 1.0; }
@@ -565,7 +645,9 @@ static int32_t run_exposure_time_ccd(const double *v, const double *sd, double *
 static int32_t run_limiting_source_rate_ccd(const double *v, const double *sd, double *plain, rm_measured_out *y,
     rm_measured_out_f32 *y32, int32_t *code32, double *ov, double *os, double *grad)
 {
-    int32_t note = 0, code, c;
+    int32_t note = 0;
+    int32_t code;
+    int32_t c;
     double corr[64] = { 0 };
     int i;
     for (i = 0; i < 8; ++i) { corr[i * 8 + i] = 1.0; }
@@ -579,7 +661,9 @@ static int32_t run_limiting_source_rate_ccd(const double *v, const double *sd, d
 static int32_t run_airmass_exponential(const double *v, const double *sd, double *plain, rm_measured_out *y,
     rm_measured_out_f32 *y32, int32_t *code32, double *ov, double *os, double *grad)
 {
-    int32_t note = 0, code, c;
+    int32_t note = 0;
+    int32_t code;
+    int32_t c;
     double corr[64] = { 0 };
     int i;
     for (i = 0; i < 2; ++i) { corr[i * 2 + i] = 1.0; }

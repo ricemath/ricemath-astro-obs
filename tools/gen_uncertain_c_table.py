@@ -37,7 +37,9 @@ for name, n in rows.items():
     out.append(f"""static int32_t run_{name}({sig}
     rm_measured_out_f32 *y32, int32_t *code32, double *ov, double *os, double *grad)
 {{
-    int32_t note = 0, code, c;
+    int32_t note = 0;
+    int32_t code;
+    int32_t c;
     double corr[64] = {{ 0 }};
     int i;
     for (i = 0; i < {n}; ++i) {{ corr[i * {n} + i] = 1.0; }}
