@@ -129,6 +129,33 @@ final class Native {
         }
     }
 
+    /** Call a measured function: each input is a value and deviation pair; the output is value, deviation, note. */
+    static MeasuredResult callMeasured(String name, String output, java.util.List<String> inputNames,
+            Measured... inputs) {
+        try (Arena arena = Arena.ofConfined()) {
+            var layouts = new ArrayList<MemoryLayout>();
+            var args = new ArrayList<Object>();
+            MemoryLayout pair = MemoryLayout.structLayout(ValueLayout.JAVA_DOUBLE, ValueLayout.JAVA_DOUBLE);
+            for (Measured input : inputs) {
+                java.util.Objects.requireNonNull(input, "measured input");
+                MemorySegment in = arena.allocate(pair);
+                in.set(ValueLayout.JAVA_DOUBLE, 0, input.value());
+                in.set(ValueLayout.JAVA_DOUBLE, 8, input.stdDev());
+                layouts.add(pair); args.add(in);
+            }
+            MemorySegment out = arena.allocate(24, 8);
+            MemorySegment detail = arena.allocate(DETAIL);
+            layouts.add(ValueLayout.ADDRESS); args.add(out);
+            layouts.add(ValueLayout.ADDRESS); args.add(detail);
+            int status = (Integer) invoke(name, FunctionDescriptor.of(ValueLayout.JAVA_INT,
+                layouts.toArray(MemoryLayout[]::new)), args.toArray());
+            if (status != 0) throw new AstroObsException(detail);
+            return MeasuredResult.fromNote(output, out.get(ValueLayout.JAVA_DOUBLE, 0),
+                out.get(ValueLayout.JAVA_DOUBLE, 8), new double[0],
+                out.get(ValueLayout.JAVA_INT, 16), inputNames);
+        }
+    }
+
     private static Object size(int count) {
         if (SIZE_T.byteSize() == 8) return Long.valueOf(count);
         return Integer.valueOf(count);

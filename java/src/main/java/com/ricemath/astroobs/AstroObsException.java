@@ -62,6 +62,20 @@ public final class AstroObsException extends RuntimeException {
      * @serial reason copied from the C detail. */
     private final String reason;
 
+    AstroObsException(Kind kind, String field, String reason) {
+        super(kind + ": " + field + ": " + reason);
+        this.kind = kind;
+        argument = -1;
+        set = 0;
+        expected = 0;
+        found = 0;
+        index = 0;
+        expectedValue = 0.0;
+        foundValue = 0.0;
+        this.field = field;
+        this.reason = reason;
+    }
+
     AstroObsException(MemorySegment detail) {
         super(Kind.fromCode(detail.get(ValueLayout.JAVA_INT, 0)) + ": "
             + detail.getString(48) + ": " + detail.getString(80));
