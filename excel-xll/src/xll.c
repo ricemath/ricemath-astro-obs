@@ -139,14 +139,14 @@ static XLOPER12 *finish_u(int32_t status, const rm_measured_out *out, const rm_a
         int32_t code = rm_astroobs_error_kind(status);
         int number = refused && (code == RM_ASTROOBS_INVALID_INPUT || code == RM_ASTROOBS_NO_VALUE);
         cells[0].xltype = xltypeErr; cells[1].xltype = xltypeErr;
-        cells[0].val.err = unavailable ? xlerrNA : (number ? xlerrNum : xlerrValue);
+        cells[0].val.err = number ? xlerrNum : xlerrValue;
+        if (unavailable) { cells[0].val.err = xlerrNA; }
         cells[1].val.err = cells[0].val.err;
         note_text(note, detail->reason[0] != '\0' ? detail->reason : "unavailable");
     } else {
-        char text[96];
+        char text[96] = {0};
         cells[0].xltype = xltypeNum; cells[0].val.num = out->value;
         cells[1].xltype = xltypeNum; cells[1].val.num = out->std_dev;
-        text[0] = '\0';
         if (kind == RM_ASTRO_OBS_NOTE_NEAR_LIMIT) {
             (void)snprintf(text, sizeof text,
                            "near_limit: the 2 standard deviation interval of input %d leaves its range",
