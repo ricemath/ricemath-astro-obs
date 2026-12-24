@@ -9,6 +9,7 @@ operators of the caller's type as `value + sum(g[i] * (x[i] - x[i].nominal))`.
 
 import ctypes
 import functools
+import importlib
 import inspect
 import numbers
 import warnings
@@ -36,9 +37,9 @@ class NearLimitWarning(UserWarning):
 
 def library() -> ctypes.CDLL:
     """Return the C library; tests replace this function with a double."""
-    from . import _native
+    native = importlib.import_module("._native", __package__)  # lazy: the plain path never loads it
 
-    return _native.LIB
+    return native.LIB  # type: ignore[no-any-return]
 
 
 def _is_number(x: object) -> bool:
@@ -46,7 +47,7 @@ def _is_number(x: object) -> bool:
 
 
 def is_measured(x: object) -> bool:
-    """True when x has a numeric `nominal` and a numeric `std_dev`."""
+    """Return True when x has a numeric `nominal` and a numeric `std_dev`."""
     nominal = getattr(x, "nominal", None)
     deviation = getattr(x, "std_dev", None)
     return _is_number(nominal) and _is_number(deviation)
@@ -84,13 +85,15 @@ def _correlation(measured: list[object]) -> list[float] | None:
 
 def propagate(name: str, names: Sequence[str], args: Sequence[object]) -> object:
     """Call `rm_astroobs_<name>_propagate` and build the result in the caller's type."""
-    from . import _errors
-    from ._native import Detail
+    _errors = importlib.import_module("._errors", __package__)  # lazy, as in `library`
+    detail_class = importlib.import_module("._native", __package__).Detail
 
     lib = library()
     count = len(args)
-    values = (ctypes.c_double * count)(*(float(a.nominal) if is_measured(a) else float(a) for a in args))  # type: ignore[attr-defined]
-    devs = (ctypes.c_double * count)(*(float(a.std_dev) if is_measured(a) else 0.0 for a in args))  # type: ignore[attr-defined]
+    nominals = [float(a.nominal) if is_measured(a) else float(a) for a in args]  # type: ignore[arg-type]
+    deviations = [float(a.std_dev) if is_measured(a) else 0.0 for a in args]
+    values = (ctypes.c_double * count)(*nominals)
+    devs = (ctypes.c_double * count)(*deviations)
     positions = [i for i, a in enumerate(args) if is_measured(a)]
     matrix = _correlation([args[i] for i in positions])
     corr = None
@@ -120,7 +123,7 @@ def propagate(name: str, names: Sequence[str], args: Sequence[object]) -> object
     kind = note & 255
     if kind == NOTE_UNAVAILABLE:
         message = f"{name}: result {unavailable_reason(note, names)}"
-        raise _errors.NoValueError(2, _detail_with(Detail, message))
+        raise _errors.NoValueError(2, _detail_with(detail_class, message))
     if kind == NOTE_NEAR_LIMIT:
         warnings.warn(
             NearLimitWarning(f"{name}: {unavailable_reason(note, names)}"),
@@ -133,7 +136,7 @@ def propagate(name: str, names: Sequence[str], args: Sequence[object]) -> object
     return result
 
 
-def _detail_with(detail_type: type, reason: str) -> Any:
+def _detail_with(detail_type: type, reason: str) -> ctypes.Structure:
     detail = detail_type()
     detail.reason = reason.encode("utf-8")[:127]
     return detail
@@ -171,7 +174,7 @@ def _reject_batch(name: str, items: list[tuple[str, object]]) -> None:
 
 
 def _can_propagate(base: str, items: list[tuple[str, object]]) -> bool:
-    """True when an argument is measured, all are numbers or measured, and C has the function."""
+    """Return True when an argument is measured, all are numbers or measured, and C has the function."""
     if not any(is_measured(v) for _, v in items):
         return False
     if not all(_is_number(v) or is_measured(v) for _, v in items):
