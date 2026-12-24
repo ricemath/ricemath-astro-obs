@@ -50,6 +50,21 @@ pub enum ConfigErrorKind {
 
 impl ConfigErrorKind {
     /// The text of the kind.
+    ///
+    /// # Usage
+    ///
+    /// Call it on a kind to show the text of an error.
+    ///
+    /// # See also
+    ///
+    /// [`ConfigError`]: the error that holds the kind.
+    ///
+    /// # Examples
+    ///
+    /// ```
+    /// use ricemath_astro_obs::config::ConfigErrorKind;
+    /// assert_eq!(ConfigErrorKind::UnknownKey.text(), "unknown key");
+    /// ```
     #[must_use]
     pub const fn text(self) -> &'static str {
         match self {
@@ -699,6 +714,22 @@ impl Settings {
     ///
     /// A [`ConfigError`] with the kind, the line and the byte range of the key or value; the
     /// settings do not change.
+    ///
+    /// # Usage
+    ///
+    /// Pass the text of a `.yml` file; the result is the number of lines applied.
+    ///
+    /// # See also
+    ///
+    /// [`Settings::from_yaml`]: the defaults, then this.
+    ///
+    /// # Examples
+    ///
+    /// ```
+    /// use ricemath_astro_obs::settings::Settings;
+    /// let mut s = Settings::DEFAULT;
+    /// assert_eq!(s.apply_yaml("astroobs:\n  st_zero_point: 21.2\n"), Ok(1));
+    /// ```
     pub fn apply_yaml(&mut self, text: &str) -> Result<usize, ConfigError> {
         self.apply_entries(&YamlIter::new(text))
     }
@@ -711,6 +742,22 @@ impl Settings {
     /// # Errors
     ///
     /// A [`ConfigError`]; the settings do not change.
+    ///
+    /// # Usage
+    ///
+    /// Pass the text of a `.env` file.
+    ///
+    /// # See also
+    ///
+    /// [`Settings::apply_env_var`]: one variable.
+    ///
+    /// # Examples
+    ///
+    /// ```
+    /// use ricemath_astro_obs::settings::Settings;
+    /// let mut s = Settings::DEFAULT;
+    /// assert_eq!(s.apply_env_text("RICEMATH_ASTROOBS_ST_ZERO_POINT=21.2\n"), Ok(1));
+    /// ```
     pub fn apply_env_text(&mut self, text: &str) -> Result<usize, ConfigError> {
         self.apply_entries(&EnvIter {
             text,
@@ -726,6 +773,22 @@ impl Settings {
     /// # Errors
     ///
     /// A [`ConfigError`]; the settings do not change.
+    ///
+    /// # Usage
+    ///
+    /// Pass the name and the value of one environment variable.
+    ///
+    /// # See also
+    ///
+    /// [`Settings::apply_env_text`]: a `.env` text.
+    ///
+    /// # Examples
+    ///
+    /// ```
+    /// use ricemath_astro_obs::settings::Settings;
+    /// let mut s = Settings::DEFAULT;
+    /// assert_eq!(s.apply_env_var("HOME", "x"), Ok(false));
+    /// ```
     pub fn apply_env_var(&mut self, name: &str, value: &str) -> Result<bool, ConfigError> {
         if !name.starts_with(PREFIX) {
             return Ok(false);
@@ -740,6 +803,21 @@ impl Settings {
     /// # Errors
     ///
     /// As [`Settings::apply_yaml`].
+    ///
+    /// # Usage
+    ///
+    /// Pass the text of a `.yml` file; the result starts from the defaults.
+    ///
+    /// # See also
+    ///
+    /// [`Settings::apply_yaml`]: applies to settings that exist.
+    ///
+    /// # Examples
+    ///
+    /// ```
+    /// use ricemath_astro_obs::settings::Settings;
+    /// assert_eq!(Settings::from_yaml("").unwrap(), Settings::DEFAULT);
+    /// ```
     pub fn from_yaml(text: &str) -> Result<Self, ConfigError> {
         let mut s = Self::DEFAULT;
         s.apply_yaml(text)?;

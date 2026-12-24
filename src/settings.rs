@@ -459,12 +459,42 @@ impl Settings {
     ///
     /// Coefficient keys (`dust_curve.<name>`, `air_index.<name>`) and the `_sd` keys of
     /// `dust_curve.r_v` and `stellar_to_nebular` are not rows of this table.
+    ///
+    /// # Usage
+    ///
+    /// Read the table to show or check the keys.
+    ///
+    /// # See also
+    ///
+    /// [`Settings::get`]: the value of a key.
+    ///
+    /// # Examples
+    ///
+    /// ```
+    /// use ricemath_astro_obs::settings::Settings;
+    /// assert_eq!(Settings::info().len(), 11);
+    /// ```
     #[must_use]
     pub const fn info() -> &'static [KeyInfo] {
         &KEYS
     }
 
     /// The `R_V` of the selected dust curve.
+    ///
+    /// # Usage
+    ///
+    /// Read the `R_V` that the `_with` functions of the dust module use.
+    ///
+    /// # See also
+    ///
+    /// [`Settings::r_v_std_dev`]: its standard deviation.
+    ///
+    /// # Examples
+    ///
+    /// ```
+    /// use ricemath_astro_obs::settings::Settings;
+    /// assert_eq!(Settings::DEFAULT.r_v(), 3.1);
+    /// ```
     #[must_use]
     pub fn r_v(&self) -> f64 {
         let mut c = self.dust_curve;
@@ -472,6 +502,21 @@ impl Settings {
     }
 
     /// The standard deviation of the `R_V` of the selected dust curve.
+    ///
+    /// # Usage
+    ///
+    /// Read the standard deviation of `R_V`.
+    ///
+    /// # See also
+    ///
+    /// [`Settings::r_v`]: the value.
+    ///
+    /// # Examples
+    ///
+    /// ```
+    /// use ricemath_astro_obs::settings::Settings;
+    /// assert_eq!(Settings::DEFAULT.r_v_std_dev(), 0.0);
+    /// ```
     #[must_use]
     pub fn r_v_std_dev(&self) -> f64 {
         let mut c = self.dust_curve;
@@ -602,6 +647,21 @@ impl Settings {
     /// # Errors
     ///
     /// [`ConfigErrorKind::UnknownKey`] (line 0) for any other key, also for a key of a set.
+    ///
+    /// # Usage
+    ///
+    /// Pass a key of the table, a coefficient key or an `_sd` key.
+    ///
+    /// # See also
+    ///
+    /// [`Settings::set`]: the write.
+    ///
+    /// # Examples
+    ///
+    /// ```
+    /// use ricemath_astro_obs::settings::Settings;
+    /// assert_eq!(Settings::DEFAULT.get("ab_zero_point"), Ok(48.60));
+    /// ```
     pub fn get(&self, key: &str) -> Result<f64, ConfigError> {
         self.get_kind(key).map_err(ConfigError::call)
     }
@@ -612,6 +672,23 @@ impl Settings {
     /// # Errors
     ///
     /// `UnknownKey`, `OutOfRange` or `NegativeStdDev`, with line 0. The settings do not change.
+    ///
+    /// # Usage
+    ///
+    /// Pass a key and a number.
+    ///
+    /// # See also
+    ///
+    /// [`Settings::get`]: the read.
+    ///
+    /// # Examples
+    ///
+    /// ```
+    /// use ricemath_astro_obs::settings::Settings;
+    /// let mut s = Settings::DEFAULT;
+    /// s.set("st_zero_point", 21.2).unwrap();
+    /// assert_eq!(s.st_zero_point, 21.2);
+    /// ```
     pub fn set(&mut self, key: &str, value: f64) -> Result<(), ConfigError> {
         self.set_num_kind(key, value).map_err(ConfigError::call)
     }
@@ -623,6 +700,23 @@ impl Settings {
     ///
     /// `UnknownSet` for a name that the field does not have; `UnknownKey` for a key that is not a
     /// set field. The settings do not change.
+    ///
+    /// # Usage
+    ///
+    /// Pass a set field and the name of a set.
+    ///
+    /// # See also
+    ///
+    /// [`Settings::get_named`]: the read.
+    ///
+    /// # Examples
+    ///
+    /// ```
+    /// use ricemath_astro_obs::settings::Settings;
+    /// let mut s = Settings::DEFAULT;
+    /// s.set_named("velocity_convention", "radio").unwrap();
+    /// assert_eq!(s.get_named("velocity_convention"), Ok("radio"));
+    /// ```
     pub fn set_named(&mut self, key: &str, name: &str) -> Result<(), ConfigError> {
         self.set_named_kind(key, name).map_err(ConfigError::call)
     }
@@ -636,6 +730,21 @@ impl Settings {
     /// # Errors
     ///
     /// `UnknownKey` (line 0) when the key is not a set field.
+    ///
+    /// # Usage
+    ///
+    /// Pass a set field.
+    ///
+    /// # See also
+    ///
+    /// [`Settings::set_named`]: the write.
+    ///
+    /// # Examples
+    ///
+    /// ```
+    /// use ricemath_astro_obs::settings::Settings;
+    /// assert_eq!(Settings::DEFAULT.get_named("air_index"), Ok("ciddor1996"));
+    /// ```
     pub fn get_named(&self, key: &str) -> Result<&'static str, ConfigError> {
         match key {
             "dust_curve" => Ok(dust_name(&self.dust_curve)),
@@ -652,6 +761,21 @@ impl Settings {
     ///
     /// `OutOfRange` or `NegativeStdDev` with line 0; the first key that fails, in the order of the
     /// table of keys.
+    ///
+    /// # Usage
+    ///
+    /// Call it after a change by attribute.
+    ///
+    /// # See also
+    ///
+    /// [`Settings::set`]: checks one number when it writes it.
+    ///
+    /// # Examples
+    ///
+    /// ```
+    /// use ricemath_astro_obs::settings::Settings;
+    /// assert!(Settings::DEFAULT.validate().is_ok());
+    /// ```
     pub fn validate(&self) -> Result<(), ConfigError> {
         let mut c = *self;
         for info in &KEYS {
@@ -686,6 +810,21 @@ impl Settings {
     /// The section `astroobs` has every numeric field (and its `_sd` line when it is not 0) and
     /// every set field as a nested block with `set:` and all coefficients, in the order of the
     /// table of keys. Each line ends with a comment that holds the citation key.
+    ///
+    /// # Usage
+    ///
+    /// Format the result with `to_string()` or `write!`.
+    ///
+    /// # See also
+    ///
+    /// [`Settings::from_yaml`]: reads the text back.
+    ///
+    /// # Examples
+    ///
+    /// ```
+    /// use ricemath_astro_obs::settings::Settings;
+    /// assert!(Settings::DEFAULT.yaml().to_string().starts_with("astroobs:"));
+    /// ```
     #[must_use]
     pub fn yaml(&self) -> impl fmt::Display + '_ {
         YamlText(self)
@@ -693,6 +832,21 @@ impl Settings {
 
     /// FNV-1a (64 bit) of the bytes of [`Settings::yaml`]. It identifies a set of settings in a
     /// paper or a log. It is not a security hash.
+    ///
+    /// # Usage
+    ///
+    /// Log it with a result, so that the settings can be found again.
+    ///
+    /// # See also
+    ///
+    /// [`Settings::yaml`]: the text that it hashes.
+    ///
+    /// # Examples
+    ///
+    /// ```
+    /// use ricemath_astro_obs::settings::Settings;
+    /// assert_eq!(Settings::DEFAULT.fingerprint(), Settings::default().fingerprint());
+    /// ```
     #[must_use]
     pub fn fingerprint(&self) -> u64 {
         use core::fmt::Write;
