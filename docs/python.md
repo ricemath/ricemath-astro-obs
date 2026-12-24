@@ -268,6 +268,23 @@ airmass_spherical_f32: 2.74778
 error: code 513 kind 1 invalid_input position 1 (radius_ratio)
 ```
 
+## Same names with measured values
+
+Every function that takes real numbers also takes a measured value in place of a
+number, with the same name and the same order of arguments. A measured value has
+a number `nominal`, a number `std_dev`, and `-`, `+` and `*` that work with plain
+numbers. The call `airmass_spherical(1.2, 758.0)` and the call
+`airmass_spherical(Measured(1.2, 0.001), 758.0)` sit side by side in the
+[README of the package](../python/README.md#same-names-with-measured-values),
+with output.
+
+Plain calls do not change: a call with plain numbers gives the same `float` with
+the same bits, and the binding does not look at `nominal` or `std_dev` for it.
+A measured result has the plain `nominal` bits. A shared measured input keeps its
+correlation when the type gives `covariance(other)`. The binding raises its error
+classes for an invalid input and `NearLimitWarning` near a limit or a corner. The
+four functions that take sequences do not take measured values.
+
 ## Ozone
 
 ### ozone_column_from_dobson
