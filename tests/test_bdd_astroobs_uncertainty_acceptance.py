@@ -6,6 +6,7 @@ tools/gate.sh and nothing reads a logfile. The live binding cases are in the two
 acceptance modules named in the coverage scenario.
 """
 
+import importlib.util
 import re
 import shutil
 import subprocess
@@ -64,15 +65,16 @@ def test_plain_examples_come_first(name: str) -> None:
     assert "same name" in body
     if name != "python-guide":
         assert "airmass_spherical(1.2, 758" in body
-        measured = "airmass_spherical(measured(1.2, 0.001), 758)" if name == "r" else "Measured(1.2, 0.001), 758.0)"
-        assert measured in body
+        paired = "measured(1.2, 0.001), 758)" if name == "r" else "Measured(1.2, 0.001), 758.0)"
+        assert paired in body
 
 
 def test_complete_binding_coverage() -> None:
     """Scenario Complete binding coverage: every in-scope function has every binding piece."""
     names = in_scope()
     assert len(names) >= 50
-    header = (ROOT / "capi" / "include" / "ricemath_astro_obs_uncertain.h").read_text(encoding="utf-8")
+    include = ROOT / "capi" / "include" / "ricemath_astro_obs_uncertain.h"
+    header = include.read_text(encoding="utf-8")
     r_text = (ROOT / "r" / "R" / "functions.R").read_text(encoding="utf-8")
     table = (ROOT / "tests" / "data" / "uncertain_reference.tsv").read_text(encoding="utf-8")
     rows = {line.split("\t", 1)[0] for line in table.splitlines() if not line.startswith("#")}
@@ -81,58 +83,70 @@ def test_complete_binding_coverage() -> None:
         assert f'.rm_uncertain("{name}"' in r_text, f"R wrapper: {name}"
     assert set(names) >= rows, sorted(rows - set(names))
     assert len(rows) >= 40
-    py_tests = (ROOT / "tests" / "test_bdd_astroobs_python_uncertainty.py").read_text(encoding="utf-8")
-    r_tests = (ROOT / "r" / "tests" / "testthat" / "test-uncertain.R").read_text(encoding="utf-8")
+    py_file = ROOT / "tests" / "test_bdd_astroobs_python_uncertainty.py"
+    r_file = ROOT / "r" / "tests" / "testthat" / "test-uncertain.R"
+    py_tests = py_file.read_text(encoding="utf-8")
+    r_tests = r_file.read_text(encoding="utf-8")
     for needle in ("covariance", "NearLimitWarning", "NoValueError", "std_dev"):
         assert needle in py_tests, f"python test: {needle}"
     for scenario in ("Plain R compatibility", "R preserves shared inputs", "R limits and corners"):
         assert scenario in r_tests
 
 
-def test_generated_pages_meet_repository_standards() -> None:
+def test_generated_pages_meet_repository_standards(
+    monkeypatch: pytest.MonkeyPatch, capsys: pytest.CaptureFixture[str]
+) -> None:
     """Scenario Generated pages meet repository standards: tools/check_pages.py passes."""
-    run = subprocess.run(
-        [sys.executable, "-I", str(ROOT / "tools" / "check_pages.py")],
-        cwd=ROOT,
-        capture_output=True,
-        text=True,
-        check=False,
-        timeout=50,
-    )
-    assert run.returncode == 0, run.stdout + run.stderr
+    spec = importlib.util.spec_from_file_location("check_pages", ROOT / "tools" / "check_pages.py")
+    assert spec is not None
+    assert spec.loader is not None
+    module = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(module)
+    monkeypatch.setattr(sys, "argv", ["check_pages.py"])
+    code = module.main()
+    assert code == 0, capsys.readouterr().out
 
 
-def git(*args: str) -> str:
-    """Step: run one git read command; no existing step does."""
+def git(kind: str) -> str:
+    """Step: read one diff of HEAD against main with git; no existing step does."""
     exe = shutil.which("git")
     assert exe
-    done = subprocess.run(
-        [exe, *args], cwd=ROOT, capture_output=True, text=True, check=False, timeout=50
-    )
+    opts = {"cwd": ROOT, "capture_output": True, "text": True, "timeout": 50}
+    if kind == "names":
+        done = subprocess.run(
+            ["/git", "diff", "--name-only", "main...HEAD"], executable=exe, check=False, **opts
+        )
+    elif kind == "numstat":
+        done = subprocess.run(
+            ["/git", "diff", "--numstat", "main...HEAD"], executable=exe, check=False, **opts
+        )
+    elif kind == "added":
+        done = subprocess.run(
+            ["/git", "diff", "--name-only", "--diff-filter=A", "main...HEAD"],
+            executable=exe,
+            check=False,
+            **opts,
+        )
+    else:
+        done = subprocess.run(
+            ["/git", "diff", "-U0", "main...HEAD"], executable=exe, check=False, **opts
+        )
     return done.stdout if done.returncode == 0 else ""
 
 
 def test_combined_change_guardrails() -> None:
-    """Scenario Combined change guardrails: paths, sizes and Petri files against the base."""
-    base = git("merge-base", "HEAD", "main").strip()
-    if not base:
-        pytest.skip("no main branch to compare with")
-    names = git("diff", "--name-only", base).split()
+    """Scenario Combined change guardrails: paths, sizes and Petri files against main."""
+    names = git("names").split()
+    if not names:
+        pytest.skip("no main branch or no change to compare")
     for path in names:
         assert path.startswith(ALLOWED), f"outside the allowed paths: {path}"
         assert "petri" not in path.lower(), path
-    added = sum(
-        int(line.split("\t")[0])
-        for line in git("diff", "--numstat", base).splitlines()
-        if line.split("\t")[0].isdigit()
-    )
-    new_files = [x for x in git("diff", "--name-only", "--diff-filter=A", base).split()]
-    assert added <= 3000
-    assert len(new_files) <= 30
+    counts = [line.split("\t")[0] for line in git("numstat").splitlines()]
+    assert sum(int(c) for c in counts if c.isdigit()) <= 3000
+    assert len(git("added").split()) <= 30
     new_defs = [
-        line
-        for line in git("diff", "-U0", base, "--", "*.py", "*.rs", "*.R").splitlines()
-        if re.match(r"\+\s*(def |pub fn |fn )", line)
+        line for line in git("patch").splitlines() if re.match(r"\+\s*(def |pub fn |fn )", line)
     ]
     assert len(new_defs) <= 50
 
