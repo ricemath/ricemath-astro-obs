@@ -4,6 +4,7 @@
 #include <R_ext/Rdynload.h>
 #include <string.h>
 #include "ricemath_astroobs.h"
+#include "ricemath_astro_obs_uncertain.h"
 
 static double arg_num(SEXP x) {
     if (TYPEOF(x) != REALSXP || XLENGTH(x) != 1) Rf_error("each number argument must be one numeric value");
@@ -33,6 +34,46 @@ static SEXP result(int32_t status, const double *vals, int n, const rm_astroobs_
     return out;
 }
 
+typedef int32_t (*propagate_fn)(const double *, const double *, const double *, double *, double *,
+                                int32_t *, double *, rm_astroobs_error_detail *);
+
+/* Runs one _propagate export. values and devs are numeric vectors of length n; corr is NULL or a
+ * numeric vector of length n * n (row-major). Returns list(status, value, std_dev, note, grad,
+ * field, reason). */
+static SEXP run_propagate(propagate_fn fn, int n, SEXP values, SEXP devs, SEXP corr) {
+    if (TYPEOF(values) != REALSXP || XLENGTH(values) != n || TYPEOF(devs) != REALSXP ||
+        XLENGTH(devs) != n)
+        Rf_error("values and std_dev must be numeric vectors of the input length");
+    const double *cm = NULL;
+    if (corr != R_NilValue) {
+        if (TYPEOF(corr) != REALSXP || XLENGTH(corr) != (R_xlen_t)n * n)
+            Rf_error("corr must be NULL or a numeric vector of length n * n");
+        cm = REAL(corr);
+    }
+    double ov = 0, os = 0, grad[16];
+    int32_t note = 0;
+    rm_astroobs_error_detail detail;
+    memset(&detail, 0, sizeof detail);
+    memset(grad, 0, sizeof grad);
+    int32_t st = fn(REAL(values), REAL(devs), cm, &ov, &os, &note, grad, &detail);
+    const char *names[] = {"status", "value", "std_dev", "note", "grad", "field", "reason"};
+    SEXP out = PROTECT(Rf_allocVector(VECSXP, 7));
+    SEXP nm = PROTECT(Rf_allocVector(STRSXP, 7));
+    for (int i = 0; i < 7; i++) SET_STRING_ELT(nm, i, Rf_mkChar(names[i]));
+    Rf_setAttrib(out, R_NamesSymbol, nm);
+    SET_VECTOR_ELT(out, 0, Rf_ScalarInteger((int)st));
+    SET_VECTOR_ELT(out, 1, Rf_ScalarReal(ov));
+    SET_VECTOR_ELT(out, 2, Rf_ScalarReal(os));
+    SET_VECTOR_ELT(out, 3, Rf_ScalarInteger((int)note));
+    SEXP g = PROTECT(Rf_allocVector(REALSXP, n));
+    for (int i = 0; i < n; i++) REAL(g)[i] = grad[i];
+    SET_VECTOR_ELT(out, 4, g);
+    SET_VECTOR_ELT(out, 5, Rf_mkString(st == 0 ? "" : detail.field));
+    SET_VECTOR_ELT(out, 6, Rf_mkString(st == 0 ? "" : detail.reason));
+    UNPROTECT(3);
+    return out;
+}
+
 static SEXP rmr_airmass_plane_parallel(SEXP zenith) {
     double zenith_v = (double)arg_num(zenith);
     rm_astroobs_error_detail detail;
@@ -51,6 +92,10 @@ static SEXP rmr_airmass_plane_parallel_f32(SEXP zenith) {
     int32_t st = rm_astroobs_airmass_plane_parallel_f32(zenith_v, &out, &detail);
     double vals[1] = {(double)out};
     return result(st, vals, 1, &detail);
+}
+
+static SEXP rmr_airmass_plane_parallel_propagate(SEXP v, SEXP s, SEXP c) {
+    return run_propagate(rm_astroobs_airmass_plane_parallel_propagate, 1, v, s, c);
 }
 
 static SEXP rmr_airmass_spherical(SEXP zenith, SEXP radius_ratio) {
@@ -75,6 +120,10 @@ static SEXP rmr_airmass_spherical_f32(SEXP zenith, SEXP radius_ratio) {
     return result(st, vals, 1, &detail);
 }
 
+static SEXP rmr_airmass_spherical_propagate(SEXP v, SEXP s, SEXP c) {
+    return run_propagate(rm_astroobs_airmass_spherical_propagate, 2, v, s, c);
+}
+
 static SEXP rmr_airmass_exponential(SEXP zenith, SEXP radius_ratio) {
     double zenith_v = (double)arg_num(zenith);
     double radius_ratio_v = (double)arg_num(radius_ratio);
@@ -95,6 +144,10 @@ static SEXP rmr_airmass_exponential_f32(SEXP zenith, SEXP radius_ratio) {
     int32_t st = rm_astroobs_airmass_exponential_f32(zenith_v, radius_ratio_v, &out, &detail);
     double vals[1] = {(double)out};
     return result(st, vals, 1, &detail);
+}
+
+static SEXP rmr_airmass_exponential_propagate(SEXP v, SEXP s, SEXP c) {
+    return run_propagate(rm_astroobs_airmass_exponential_propagate, 2, v, s, c);
 }
 
 static SEXP rmr_refraction_from_apparent(SEXP apparent_zenith, SEXP index) {
@@ -119,6 +172,10 @@ static SEXP rmr_refraction_from_apparent_f32(SEXP apparent_zenith, SEXP index) {
     return result(st, vals, 1, &detail);
 }
 
+static SEXP rmr_refraction_from_apparent_propagate(SEXP v, SEXP s, SEXP c) {
+    return run_propagate(rm_astroobs_refraction_from_apparent_propagate, 2, v, s, c);
+}
+
 static SEXP rmr_refraction_from_true(SEXP true_zenith, SEXP index) {
     double true_zenith_v = (double)arg_num(true_zenith);
     double index_v = (double)arg_num(index);
@@ -139,6 +196,10 @@ static SEXP rmr_refraction_from_true_f32(SEXP true_zenith, SEXP index) {
     int32_t st = rm_astroobs_refraction_from_true_f32(true_zenith_v, index_v, &out, &detail);
     double vals[1] = {(double)out};
     return result(st, vals, 1, &detail);
+}
+
+static SEXP rmr_refraction_from_true_propagate(SEXP v, SEXP s, SEXP c) {
+    return run_propagate(rm_astroobs_refraction_from_true_propagate, 2, v, s, c);
 }
 
 static SEXP rmr_differential_refraction(SEXP true_zenith, SEXP index_1, SEXP index_2) {
@@ -165,6 +226,10 @@ static SEXP rmr_differential_refraction_f32(SEXP true_zenith, SEXP index_1, SEXP
     return result(st, vals, 1, &detail);
 }
 
+static SEXP rmr_differential_refraction_propagate(SEXP v, SEXP s, SEXP c) {
+    return run_propagate(rm_astroobs_differential_refraction_propagate, 3, v, s, c);
+}
+
 static SEXP rmr_refraction_tan_series(SEXP apparent_zenith, SEXP a, SEXP b) {
     double apparent_zenith_v = (double)arg_num(apparent_zenith);
     double a_v = (double)arg_num(a);
@@ -187,6 +252,10 @@ static SEXP rmr_refraction_tan_series_f32(SEXP apparent_zenith, SEXP a, SEXP b) 
     int32_t st = rm_astroobs_refraction_tan_series_f32(apparent_zenith_v, a_v, b_v, &out, &detail);
     double vals[1] = {(double)out};
     return result(st, vals, 1, &detail);
+}
+
+static SEXP rmr_refraction_tan_series_propagate(SEXP v, SEXP s, SEXP c) {
+    return run_propagate(rm_astroobs_refraction_tan_series_propagate, 3, v, s, c);
 }
 
 static SEXP rmr_zenith_distance(SEXP hour_angle, SEXP declination, SEXP latitude) {
@@ -213,6 +282,10 @@ static SEXP rmr_zenith_distance_f32(SEXP hour_angle, SEXP declination, SEXP lati
     return result(st, vals, 1, &detail);
 }
 
+static SEXP rmr_zenith_distance_propagate(SEXP v, SEXP s, SEXP c) {
+    return run_propagate(rm_astroobs_zenith_distance_propagate, 3, v, s, c);
+}
+
 static SEXP rmr_parallactic_angle(SEXP hour_angle, SEXP declination, SEXP latitude) {
     double hour_angle_v = (double)arg_num(hour_angle);
     double declination_v = (double)arg_num(declination);
@@ -235,6 +308,10 @@ static SEXP rmr_parallactic_angle_f32(SEXP hour_angle, SEXP declination, SEXP la
     int32_t st = rm_astroobs_parallactic_angle_f32(hour_angle_v, declination_v, latitude_v, &out, &detail);
     double vals[1] = {(double)out};
     return result(st, vals, 1, &detail);
+}
+
+static SEXP rmr_parallactic_angle_propagate(SEXP v, SEXP s, SEXP c) {
+    return run_propagate(rm_astroobs_parallactic_angle_propagate, 3, v, s, c);
 }
 
 static SEXP rmr_hour_angle_at_zenith_distance(SEXP zenith, SEXP declination, SEXP latitude) {
@@ -261,6 +338,10 @@ static SEXP rmr_hour_angle_at_zenith_distance_f32(SEXP zenith, SEXP declination,
     return result(st, vals, 1, &detail);
 }
 
+static SEXP rmr_hour_angle_at_zenith_distance_propagate(SEXP v, SEXP s, SEXP c) {
+    return run_propagate(rm_astroobs_hour_angle_at_zenith_distance_propagate, 3, v, s, c);
+}
+
 static SEXP rmr_observed_magnitude(SEXP magnitude, SEXP coefficient, SEXP airmass) {
     double magnitude_v = (double)arg_num(magnitude);
     double coefficient_v = (double)arg_num(coefficient);
@@ -283,6 +364,10 @@ static SEXP rmr_observed_magnitude_f32(SEXP magnitude, SEXP coefficient, SEXP ai
     int32_t st = rm_astroobs_observed_magnitude_f32(magnitude_v, coefficient_v, airmass_v, &out, &detail);
     double vals[1] = {(double)out};
     return result(st, vals, 1, &detail);
+}
+
+static SEXP rmr_observed_magnitude_propagate(SEXP v, SEXP s, SEXP c) {
+    return run_propagate(rm_astroobs_observed_magnitude_propagate, 3, v, s, c);
 }
 
 static SEXP rmr_extra_atmospheric_magnitude(SEXP magnitude, SEXP coefficient, SEXP airmass) {
@@ -309,6 +394,10 @@ static SEXP rmr_extra_atmospheric_magnitude_f32(SEXP magnitude, SEXP coefficient
     return result(st, vals, 1, &detail);
 }
 
+static SEXP rmr_extra_atmospheric_magnitude_propagate(SEXP v, SEXP s, SEXP c) {
+    return run_propagate(rm_astroobs_extra_atmospheric_magnitude_propagate, 3, v, s, c);
+}
+
 static SEXP rmr_transmission(SEXP optical_depth, SEXP airmass) {
     double optical_depth_v = (double)arg_num(optical_depth);
     double airmass_v = (double)arg_num(airmass);
@@ -331,6 +420,10 @@ static SEXP rmr_transmission_f32(SEXP optical_depth, SEXP airmass) {
     return result(st, vals, 1, &detail);
 }
 
+static SEXP rmr_transmission_propagate(SEXP v, SEXP s, SEXP c) {
+    return run_propagate(rm_astroobs_transmission_propagate, 2, v, s, c);
+}
+
 static SEXP rmr_extinction_from_optical_depth(SEXP optical_depth) {
     double optical_depth_v = (double)arg_num(optical_depth);
     rm_astroobs_error_detail detail;
@@ -349,6 +442,10 @@ static SEXP rmr_extinction_from_optical_depth_f32(SEXP optical_depth) {
     int32_t st = rm_astroobs_extinction_from_optical_depth_f32(optical_depth_v, &out, &detail);
     double vals[1] = {(double)out};
     return result(st, vals, 1, &detail);
+}
+
+static SEXP rmr_extinction_from_optical_depth_propagate(SEXP v, SEXP s, SEXP c) {
+    return run_propagate(rm_astroobs_extinction_from_optical_depth_propagate, 1, v, s, c);
 }
 
 static SEXP rmr_optical_depth_from_extinction(SEXP coefficient) {
@@ -371,6 +468,10 @@ static SEXP rmr_optical_depth_from_extinction_f32(SEXP coefficient) {
     return result(st, vals, 1, &detail);
 }
 
+static SEXP rmr_optical_depth_from_extinction_propagate(SEXP v, SEXP s, SEXP c) {
+    return run_propagate(rm_astroobs_optical_depth_from_extinction_propagate, 1, v, s, c);
+}
+
 static SEXP rmr_magnitude_from_flux_ratio(SEXP ratio) {
     double ratio_v = (double)arg_num(ratio);
     rm_astroobs_error_detail detail;
@@ -391,6 +492,10 @@ static SEXP rmr_magnitude_from_flux_ratio_f32(SEXP ratio) {
     return result(st, vals, 1, &detail);
 }
 
+static SEXP rmr_magnitude_from_flux_ratio_propagate(SEXP v, SEXP s, SEXP c) {
+    return run_propagate(rm_astroobs_magnitude_from_flux_ratio_propagate, 1, v, s, c);
+}
+
 static SEXP rmr_flux_ratio_from_magnitude(SEXP magnitude_difference) {
     double magnitude_difference_v = (double)arg_num(magnitude_difference);
     rm_astroobs_error_detail detail;
@@ -409,6 +514,10 @@ static SEXP rmr_flux_ratio_from_magnitude_f32(SEXP magnitude_difference) {
     int32_t st = rm_astroobs_flux_ratio_from_magnitude_f32(magnitude_difference_v, &out, &detail);
     double vals[1] = {(double)out};
     return result(st, vals, 1, &detail);
+}
+
+static SEXP rmr_flux_ratio_from_magnitude_propagate(SEXP v, SEXP s, SEXP c) {
+    return run_propagate(rm_astroobs_flux_ratio_from_magnitude_propagate, 1, v, s, c);
 }
 
 static SEXP rmr_magnitude_sum(SEXP magnitude_1, SEXP magnitude_2) {
@@ -433,6 +542,10 @@ static SEXP rmr_magnitude_sum_f32(SEXP magnitude_1, SEXP magnitude_2) {
     return result(st, vals, 1, &detail);
 }
 
+static SEXP rmr_magnitude_sum_propagate(SEXP v, SEXP s, SEXP c) {
+    return run_propagate(rm_astroobs_magnitude_sum_propagate, 2, v, s, c);
+}
+
 static SEXP rmr_distance_modulus(SEXP distance_pc) {
     double distance_pc_v = (double)arg_num(distance_pc);
     rm_astroobs_error_detail detail;
@@ -453,6 +566,10 @@ static SEXP rmr_distance_modulus_f32(SEXP distance_pc) {
     return result(st, vals, 1, &detail);
 }
 
+static SEXP rmr_distance_modulus_propagate(SEXP v, SEXP s, SEXP c) {
+    return run_propagate(rm_astroobs_distance_modulus_propagate, 1, v, s, c);
+}
+
 static SEXP rmr_distance_from_modulus(SEXP modulus) {
     double modulus_v = (double)arg_num(modulus);
     rm_astroobs_error_detail detail;
@@ -471,6 +588,10 @@ static SEXP rmr_distance_from_modulus_f32(SEXP modulus) {
     int32_t st = rm_astroobs_distance_from_modulus_f32(modulus_v, &out, &detail);
     double vals[1] = {(double)out};
     return result(st, vals, 1, &detail);
+}
+
+static SEXP rmr_distance_from_modulus_propagate(SEXP v, SEXP s, SEXP c) {
+    return run_propagate(rm_astroobs_distance_from_modulus_propagate, 1, v, s, c);
 }
 
 static SEXP rmr_absolute_magnitude(SEXP magnitude, SEXP distance_pc) {
@@ -495,6 +616,10 @@ static SEXP rmr_absolute_magnitude_f32(SEXP magnitude, SEXP distance_pc) {
     return result(st, vals, 1, &detail);
 }
 
+static SEXP rmr_absolute_magnitude_propagate(SEXP v, SEXP s, SEXP c) {
+    return run_propagate(rm_astroobs_absolute_magnitude_propagate, 2, v, s, c);
+}
+
 static SEXP rmr_magnitude_per_pixel(SEXP surface_brightness, SEXP pixel_area) {
     double surface_brightness_v = (double)arg_num(surface_brightness);
     double pixel_area_v = (double)arg_num(pixel_area);
@@ -515,6 +640,10 @@ static SEXP rmr_magnitude_per_pixel_f32(SEXP surface_brightness, SEXP pixel_area
     int32_t st = rm_astroobs_magnitude_per_pixel_f32(surface_brightness_v, pixel_area_v, &out, &detail);
     double vals[1] = {(double)out};
     return result(st, vals, 1, &detail);
+}
+
+static SEXP rmr_magnitude_per_pixel_propagate(SEXP v, SEXP s, SEXP c) {
+    return run_propagate(rm_astroobs_magnitude_per_pixel_propagate, 2, v, s, c);
 }
 
 static SEXP rmr_count_rate(SEXP magnitude, SEXP zero_point) {
@@ -539,6 +668,10 @@ static SEXP rmr_count_rate_f32(SEXP magnitude, SEXP zero_point) {
     return result(st, vals, 1, &detail);
 }
 
+static SEXP rmr_count_rate_propagate(SEXP v, SEXP s, SEXP c) {
+    return run_propagate(rm_astroobs_count_rate_propagate, 2, v, s, c);
+}
+
 static SEXP rmr_ab_magnitude(SEXP flux_density) {
     double flux_density_v = (double)arg_num(flux_density);
     rm_astroobs_error_detail detail;
@@ -557,6 +690,10 @@ static SEXP rmr_ab_magnitude_f32(SEXP flux_density) {
     int32_t st = rm_astroobs_ab_magnitude_f32(flux_density_v, &out, &detail);
     double vals[1] = {(double)out};
     return result(st, vals, 1, &detail);
+}
+
+static SEXP rmr_ab_magnitude_propagate(SEXP v, SEXP s, SEXP c) {
+    return run_propagate(rm_astroobs_ab_magnitude_propagate, 1, v, s, c);
 }
 
 static SEXP rmr_flux_density_from_ab(SEXP magnitude) {
@@ -579,6 +716,10 @@ static SEXP rmr_flux_density_from_ab_f32(SEXP magnitude) {
     return result(st, vals, 1, &detail);
 }
 
+static SEXP rmr_flux_density_from_ab_propagate(SEXP v, SEXP s, SEXP c) {
+    return run_propagate(rm_astroobs_flux_density_from_ab_propagate, 1, v, s, c);
+}
+
 static SEXP rmr_st_magnitude(SEXP flux_density) {
     double flux_density_v = (double)arg_num(flux_density);
     rm_astroobs_error_detail detail;
@@ -599,6 +740,10 @@ static SEXP rmr_st_magnitude_f32(SEXP flux_density) {
     return result(st, vals, 1, &detail);
 }
 
+static SEXP rmr_st_magnitude_propagate(SEXP v, SEXP s, SEXP c) {
+    return run_propagate(rm_astroobs_st_magnitude_propagate, 1, v, s, c);
+}
+
 static SEXP rmr_flux_density_from_st(SEXP magnitude) {
     double magnitude_v = (double)arg_num(magnitude);
     rm_astroobs_error_detail detail;
@@ -617,6 +762,10 @@ static SEXP rmr_flux_density_from_st_f32(SEXP magnitude) {
     int32_t st = rm_astroobs_flux_density_from_st_f32(magnitude_v, &out, &detail);
     double vals[1] = {(double)out};
     return result(st, vals, 1, &detail);
+}
+
+static SEXP rmr_flux_density_from_st_propagate(SEXP v, SEXP s, SEXP c) {
+    return run_propagate(rm_astroobs_flux_density_from_st_propagate, 1, v, s, c);
 }
 
 static SEXP rmr_flux_nu_from_lambda(SEXP flux_density, SEXP wavelength) {
@@ -641,6 +790,10 @@ static SEXP rmr_flux_nu_from_lambda_f32(SEXP flux_density, SEXP wavelength) {
     return result(st, vals, 1, &detail);
 }
 
+static SEXP rmr_flux_nu_from_lambda_propagate(SEXP v, SEXP s, SEXP c) {
+    return run_propagate(rm_astroobs_flux_nu_from_lambda_propagate, 2, v, s, c);
+}
+
 static SEXP rmr_flux_lambda_from_nu(SEXP flux_density, SEXP wavelength) {
     double flux_density_v = (double)arg_num(flux_density);
     double wavelength_v = (double)arg_num(wavelength);
@@ -663,6 +816,10 @@ static SEXP rmr_flux_lambda_from_nu_f32(SEXP flux_density, SEXP wavelength) {
     return result(st, vals, 1, &detail);
 }
 
+static SEXP rmr_flux_lambda_from_nu_propagate(SEXP v, SEXP s, SEXP c) {
+    return run_propagate(rm_astroobs_flux_lambda_from_nu_propagate, 2, v, s, c);
+}
+
 static SEXP rmr_plate_scale(SEXP focal_length) {
     double focal_length_v = (double)arg_num(focal_length);
     rm_astroobs_error_detail detail;
@@ -681,6 +838,10 @@ static SEXP rmr_plate_scale_f32(SEXP focal_length) {
     int32_t st = rm_astroobs_plate_scale_f32(focal_length_v, &out, &detail);
     double vals[1] = {(double)out};
     return result(st, vals, 1, &detail);
+}
+
+static SEXP rmr_plate_scale_propagate(SEXP v, SEXP s, SEXP c) {
+    return run_propagate(rm_astroobs_plate_scale_propagate, 1, v, s, c);
 }
 
 static SEXP rmr_angular_size(SEXP size, SEXP focal_length) {
@@ -705,6 +866,10 @@ static SEXP rmr_angular_size_f32(SEXP size, SEXP focal_length) {
     return result(st, vals, 1, &detail);
 }
 
+static SEXP rmr_angular_size_propagate(SEXP v, SEXP s, SEXP c) {
+    return run_propagate(rm_astroobs_angular_size_propagate, 2, v, s, c);
+}
+
 static SEXP rmr_size_from_angle(SEXP angle, SEXP focal_length) {
     double angle_v = (double)arg_num(angle);
     double focal_length_v = (double)arg_num(focal_length);
@@ -725,6 +890,10 @@ static SEXP rmr_size_from_angle_f32(SEXP angle, SEXP focal_length) {
     int32_t st = rm_astroobs_size_from_angle_f32(angle_v, focal_length_v, &out, &detail);
     double vals[1] = {(double)out};
     return result(st, vals, 1, &detail);
+}
+
+static SEXP rmr_size_from_angle_propagate(SEXP v, SEXP s, SEXP c) {
+    return run_propagate(rm_astroobs_size_from_angle_propagate, 2, v, s, c);
 }
 
 static SEXP rmr_focal_plane_angle(SEXP offset, SEXP focal_length) {
@@ -749,6 +918,10 @@ static SEXP rmr_focal_plane_angle_f32(SEXP offset, SEXP focal_length) {
     return result(st, vals, 1, &detail);
 }
 
+static SEXP rmr_focal_plane_angle_propagate(SEXP v, SEXP s, SEXP c) {
+    return run_propagate(rm_astroobs_focal_plane_angle_propagate, 2, v, s, c);
+}
+
 static SEXP rmr_focal_plane_offset(SEXP angle, SEXP focal_length) {
     double angle_v = (double)arg_num(angle);
     double focal_length_v = (double)arg_num(focal_length);
@@ -769,6 +942,10 @@ static SEXP rmr_focal_plane_offset_f32(SEXP angle, SEXP focal_length) {
     int32_t st = rm_astroobs_focal_plane_offset_f32(angle_v, focal_length_v, &out, &detail);
     double vals[1] = {(double)out};
     return result(st, vals, 1, &detail);
+}
+
+static SEXP rmr_focal_plane_offset_propagate(SEXP v, SEXP s, SEXP c) {
+    return run_propagate(rm_astroobs_focal_plane_offset_propagate, 2, v, s, c);
 }
 
 static SEXP rmr_diffraction_limit(SEXP wavelength, SEXP aperture) {
@@ -793,6 +970,10 @@ static SEXP rmr_diffraction_limit_f32(SEXP wavelength, SEXP aperture) {
     return result(st, vals, 1, &detail);
 }
 
+static SEXP rmr_diffraction_limit_propagate(SEXP v, SEXP s, SEXP c) {
+    return run_propagate(rm_astroobs_diffraction_limit_propagate, 2, v, s, c);
+}
+
 static SEXP rmr_dawes_limit(SEXP aperture) {
     double aperture_v = (double)arg_num(aperture);
     rm_astroobs_error_detail detail;
@@ -811,6 +992,10 @@ static SEXP rmr_dawes_limit_f32(SEXP aperture) {
     int32_t st = rm_astroobs_dawes_limit_f32(aperture_v, &out, &detail);
     double vals[1] = {(double)out};
     return result(st, vals, 1, &detail);
+}
+
+static SEXP rmr_dawes_limit_propagate(SEXP v, SEXP s, SEXP c) {
+    return run_propagate(rm_astroobs_dawes_limit_propagate, 1, v, s, c);
 }
 
 static SEXP rmr_seeing_fwhm_fried(SEXP wavelength, SEXP r0) {
@@ -835,6 +1020,10 @@ static SEXP rmr_seeing_fwhm_fried_f32(SEXP wavelength, SEXP r0) {
     return result(st, vals, 1, &detail);
 }
 
+static SEXP rmr_seeing_fwhm_fried_propagate(SEXP v, SEXP s, SEXP c) {
+    return run_propagate(rm_astroobs_seeing_fwhm_fried_propagate, 2, v, s, c);
+}
+
 static SEXP rmr_seeing_fwhm_power(SEXP fwhm_ref, SEXP wavelength, SEXP reference_wavelength) {
     double fwhm_ref_v = (double)arg_num(fwhm_ref);
     double wavelength_v = (double)arg_num(wavelength);
@@ -857,6 +1046,10 @@ static SEXP rmr_seeing_fwhm_power_f32(SEXP fwhm_ref, SEXP wavelength, SEXP refer
     int32_t st = rm_astroobs_seeing_fwhm_power_f32(fwhm_ref_v, wavelength_v, reference_wavelength_v, &out, &detail);
     double vals[1] = {(double)out};
     return result(st, vals, 1, &detail);
+}
+
+static SEXP rmr_seeing_fwhm_power_propagate(SEXP v, SEXP s, SEXP c) {
+    return run_propagate(rm_astroobs_seeing_fwhm_power_propagate, 3, v, s, c);
 }
 
 static SEXP rmr_signal_to_noise(SEXP source_rate, SEXP sky_rate, SEXP dark_rate, SEXP read_noise, SEXP pixels, SEXP exposure) {
@@ -889,6 +1082,10 @@ static SEXP rmr_signal_to_noise_f32(SEXP source_rate, SEXP sky_rate, SEXP dark_r
     return result(st, vals, 1, &detail);
 }
 
+static SEXP rmr_signal_to_noise_propagate(SEXP v, SEXP s, SEXP c) {
+    return run_propagate(rm_astroobs_signal_to_noise_propagate, 6, v, s, c);
+}
+
 static SEXP rmr_exposure_time(SEXP snr, SEXP source_rate, SEXP sky_rate, SEXP dark_rate, SEXP read_noise, SEXP pixels) {
     double snr_v = (double)arg_num(snr);
     double source_rate_v = (double)arg_num(source_rate);
@@ -919,6 +1116,10 @@ static SEXP rmr_exposure_time_f32(SEXP snr, SEXP source_rate, SEXP sky_rate, SEX
     return result(st, vals, 1, &detail);
 }
 
+static SEXP rmr_exposure_time_propagate(SEXP v, SEXP s, SEXP c) {
+    return run_propagate(rm_astroobs_exposure_time_propagate, 6, v, s, c);
+}
+
 static SEXP rmr_limiting_source_rate(SEXP snr, SEXP exposure, SEXP sky_rate, SEXP dark_rate, SEXP read_noise, SEXP pixels) {
     double snr_v = (double)arg_num(snr);
     double exposure_v = (double)arg_num(exposure);
@@ -947,6 +1148,10 @@ static SEXP rmr_limiting_source_rate_f32(SEXP snr, SEXP exposure, SEXP sky_rate,
     int32_t st = rm_astroobs_limiting_source_rate_f32(snr_v, exposure_v, sky_rate_v, dark_rate_v, read_noise_v, pixels_v, &out, &detail);
     double vals[1] = {(double)out};
     return result(st, vals, 1, &detail);
+}
+
+static SEXP rmr_limiting_source_rate_propagate(SEXP v, SEXP s, SEXP c) {
+    return run_propagate(rm_astroobs_limiting_source_rate_propagate, 6, v, s, c);
 }
 
 static SEXP rmr_langley_fit(SEXP airmass, SEXP magnitude) {
@@ -1007,6 +1212,10 @@ static SEXP rmr_optical_depth_power_law_f32(SEXP tau_ref, SEXP wavelength, SEXP 
     return result(st, vals, 1, &detail);
 }
 
+static SEXP rmr_optical_depth_power_law_propagate(SEXP v, SEXP s, SEXP c) {
+    return run_propagate(rm_astroobs_optical_depth_power_law_propagate, 4, v, s, c);
+}
+
 static SEXP rmr_angstrom_exponent(SEXP tau_1, SEXP wavelength_1, SEXP tau_2, SEXP wavelength_2) {
     double tau_1_v = (double)arg_num(tau_1);
     double wavelength_1_v = (double)arg_num(wavelength_1);
@@ -1031,6 +1240,10 @@ static SEXP rmr_angstrom_exponent_f32(SEXP tau_1, SEXP wavelength_1, SEXP tau_2,
     int32_t st = rm_astroobs_angstrom_exponent_f32(tau_1_v, wavelength_1_v, tau_2_v, wavelength_2_v, &out, &detail);
     double vals[1] = {(double)out};
     return result(st, vals, 1, &detail);
+}
+
+static SEXP rmr_angstrom_exponent_propagate(SEXP v, SEXP s, SEXP c) {
+    return run_propagate(rm_astroobs_angstrom_exponent_propagate, 4, v, s, c);
 }
 
 static SEXP rmr_rayleigh_optical_depth(SEXP tau_ref, SEXP wavelength, SEXP wavelength_ref, SEXP pressure, SEXP pressure_ref) {
@@ -1061,6 +1274,10 @@ static SEXP rmr_rayleigh_optical_depth_f32(SEXP tau_ref, SEXP wavelength, SEXP w
     return result(st, vals, 1, &detail);
 }
 
+static SEXP rmr_rayleigh_optical_depth_propagate(SEXP v, SEXP s, SEXP c) {
+    return run_propagate(rm_astroobs_rayleigh_optical_depth_propagate, 5, v, s, c);
+}
+
 static SEXP rmr_zenith_distance_rate(SEXP hour_angle, SEXP declination, SEXP latitude) {
     double hour_angle_v = (double)arg_num(hour_angle);
     double declination_v = (double)arg_num(declination);
@@ -1083,6 +1300,10 @@ static SEXP rmr_zenith_distance_rate_f32(SEXP hour_angle, SEXP declination, SEXP
     int32_t st = rm_astroobs_zenith_distance_rate_f32(hour_angle_v, declination_v, latitude_v, &out, &detail);
     double vals[1] = {(double)out};
     return result(st, vals, 1, &detail);
+}
+
+static SEXP rmr_zenith_distance_rate_propagate(SEXP v, SEXP s, SEXP c) {
+    return run_propagate(rm_astroobs_zenith_distance_rate_propagate, 3, v, s, c);
 }
 
 static SEXP rmr_parallactic_angle_rate(SEXP hour_angle, SEXP declination, SEXP latitude) {
@@ -1109,6 +1330,10 @@ static SEXP rmr_parallactic_angle_rate_f32(SEXP hour_angle, SEXP declination, SE
     return result(st, vals, 1, &detail);
 }
 
+static SEXP rmr_parallactic_angle_rate_propagate(SEXP v, SEXP s, SEXP c) {
+    return run_propagate(rm_astroobs_parallactic_angle_rate_propagate, 3, v, s, c);
+}
+
 static SEXP rmr_surface_brightness(SEXP magnitude, SEXP pixel_area) {
     double magnitude_v = (double)arg_num(magnitude);
     double pixel_area_v = (double)arg_num(pixel_area);
@@ -1129,6 +1354,10 @@ static SEXP rmr_surface_brightness_f32(SEXP magnitude, SEXP pixel_area) {
     int32_t st = rm_astroobs_surface_brightness_f32(magnitude_v, pixel_area_v, &out, &detail);
     double vals[1] = {(double)out};
     return result(st, vals, 1, &detail);
+}
+
+static SEXP rmr_surface_brightness_propagate(SEXP v, SEXP s, SEXP c) {
+    return run_propagate(rm_astroobs_surface_brightness_propagate, 2, v, s, c);
 }
 
 static SEXP rmr_apparent_magnitude(SEXP absolute, SEXP distance_pc) {
@@ -1153,6 +1382,10 @@ static SEXP rmr_apparent_magnitude_f32(SEXP absolute, SEXP distance_pc) {
     return result(st, vals, 1, &detail);
 }
 
+static SEXP rmr_apparent_magnitude_propagate(SEXP v, SEXP s, SEXP c) {
+    return run_propagate(rm_astroobs_apparent_magnitude_propagate, 2, v, s, c);
+}
+
 static SEXP rmr_magnitude_error_from_snr(SEXP snr) {
     double snr_v = (double)arg_num(snr);
     rm_astroobs_error_detail detail;
@@ -1171,6 +1404,10 @@ static SEXP rmr_magnitude_error_from_snr_f32(SEXP snr) {
     int32_t st = rm_astroobs_magnitude_error_from_snr_f32(snr_v, &out, &detail);
     double vals[1] = {(double)out};
     return result(st, vals, 1, &detail);
+}
+
+static SEXP rmr_magnitude_error_from_snr_propagate(SEXP v, SEXP s, SEXP c) {
+    return run_propagate(rm_astroobs_magnitude_error_from_snr_propagate, 1, v, s, c);
 }
 
 static SEXP rmr_refraction_shell_from_apparent(SEXP apparent_zenith, SEXP index, SEXP radius_ratio) {
@@ -1197,6 +1434,10 @@ static SEXP rmr_refraction_shell_from_apparent_f32(SEXP apparent_zenith, SEXP in
     return result(st, vals, 1, &detail);
 }
 
+static SEXP rmr_refraction_shell_from_apparent_propagate(SEXP v, SEXP s, SEXP c) {
+    return run_propagate(rm_astroobs_refraction_shell_from_apparent_propagate, 3, v, s, c);
+}
+
 static SEXP rmr_refraction_shell_from_true(SEXP true_zenith, SEXP index, SEXP radius_ratio) {
     double true_zenith_v = (double)arg_num(true_zenith);
     double index_v = (double)arg_num(index);
@@ -1219,6 +1460,10 @@ static SEXP rmr_refraction_shell_from_true_f32(SEXP true_zenith, SEXP index, SEX
     int32_t st = rm_astroobs_refraction_shell_from_true_f32(true_zenith_v, index_v, radius_ratio_v, &out, &detail);
     double vals[1] = {(double)out};
     return result(st, vals, 1, &detail);
+}
+
+static SEXP rmr_refraction_shell_from_true_propagate(SEXP v, SEXP s, SEXP c) {
+    return run_propagate(rm_astroobs_refraction_shell_from_true_propagate, 3, v, s, c);
 }
 
 static SEXP rmr_signal_to_noise_ccd(SEXP source_rate, SEXP sky_rate, SEXP dark_rate, SEXP read_noise, SEXP digitization_noise, SEXP pixels, SEXP sky_pixels, SEXP exposure) {
@@ -1255,6 +1500,10 @@ static SEXP rmr_signal_to_noise_ccd_f32(SEXP source_rate, SEXP sky_rate, SEXP da
     return result(st, vals, 1, &detail);
 }
 
+static SEXP rmr_signal_to_noise_ccd_propagate(SEXP v, SEXP s, SEXP c) {
+    return run_propagate(rm_astroobs_signal_to_noise_ccd_propagate, 8, v, s, c);
+}
+
 static SEXP rmr_exposure_time_ccd(SEXP snr, SEXP source_rate, SEXP sky_rate, SEXP dark_rate, SEXP read_noise, SEXP digitization_noise, SEXP pixels, SEXP sky_pixels) {
     double snr_v = (double)arg_num(snr);
     double source_rate_v = (double)arg_num(source_rate);
@@ -1289,6 +1538,10 @@ static SEXP rmr_exposure_time_ccd_f32(SEXP snr, SEXP source_rate, SEXP sky_rate,
     return result(st, vals, 1, &detail);
 }
 
+static SEXP rmr_exposure_time_ccd_propagate(SEXP v, SEXP s, SEXP c) {
+    return run_propagate(rm_astroobs_exposure_time_ccd_propagate, 8, v, s, c);
+}
+
 static SEXP rmr_limiting_source_rate_ccd(SEXP snr, SEXP exposure, SEXP sky_rate, SEXP dark_rate, SEXP read_noise, SEXP digitization_noise, SEXP pixels, SEXP sky_pixels) {
     double snr_v = (double)arg_num(snr);
     double exposure_v = (double)arg_num(exposure);
@@ -1321,6 +1574,10 @@ static SEXP rmr_limiting_source_rate_ccd_f32(SEXP snr, SEXP exposure, SEXP sky_r
     int32_t st = rm_astroobs_limiting_source_rate_ccd_f32(snr_v, exposure_v, sky_rate_v, dark_rate_v, read_noise_v, digitization_noise_v, pixels_v, sky_pixels_v, &out, &detail);
     double vals[1] = {(double)out};
     return result(st, vals, 1, &detail);
+}
+
+static SEXP rmr_limiting_source_rate_ccd_propagate(SEXP v, SEXP s, SEXP c) {
+    return run_propagate(rm_astroobs_limiting_source_rate_ccd_propagate, 8, v, s, c);
 }
 
 static SEXP rmr_ozone_optical_depth_from_table(SEXP wavelengths, SEXP cross_sections, SEXP wavelength, SEXP dobson) {
@@ -1409,6 +1666,10 @@ static SEXP rmr_ozone_column_from_dobson_f32(SEXP dobson) {
     return result(st, vals, 1, &detail);
 }
 
+static SEXP rmr_ozone_column_from_dobson_propagate(SEXP v, SEXP s, SEXP c) {
+    return run_propagate(rm_astroobs_ozone_column_from_dobson_propagate, 1, v, s, c);
+}
+
 static SEXP rmr_ozone_optical_depth(SEXP cross_section, SEXP dobson) {
     double cross_section_v = (double)arg_num(cross_section);
     double dobson_v = (double)arg_num(dobson);
@@ -1431,6 +1692,10 @@ static SEXP rmr_ozone_optical_depth_f32(SEXP cross_section, SEXP dobson) {
     return result(st, vals, 1, &detail);
 }
 
+static SEXP rmr_ozone_optical_depth_propagate(SEXP v, SEXP s, SEXP c) {
+    return run_propagate(rm_astroobs_ozone_optical_depth_propagate, 2, v, s, c);
+}
+
 static SEXP rmr_ozone_extinction_magnitude(SEXP optical_depth, SEXP airmass) {
     double optical_depth_v = (double)arg_num(optical_depth);
     double airmass_v = (double)arg_num(airmass);
@@ -1451,6 +1716,10 @@ static SEXP rmr_ozone_extinction_magnitude_f32(SEXP optical_depth, SEXP airmass)
     int32_t st = rm_astroobs_ozone_extinction_magnitude_f32(optical_depth_v, airmass_v, &out, &detail);
     double vals[1] = {(double)out};
     return result(st, vals, 1, &detail);
+}
+
+static SEXP rmr_ozone_extinction_magnitude_propagate(SEXP v, SEXP s, SEXP c) {
+    return run_propagate(rm_astroobs_ozone_extinction_magnitude_propagate, 2, v, s, c);
 }
 
 static SEXP rmr_magnitude_total(SEXP magnitudes) {
@@ -1480,124 +1749,181 @@ static SEXP rmr_magnitude_total_f32(SEXP magnitudes) {
 static const R_CallMethodDef call_methods[] = {
     {"rmr_airmass_plane_parallel", (DL_FUNC)&rmr_airmass_plane_parallel, 1},
     {"rmr_airmass_plane_parallel_f32", (DL_FUNC)&rmr_airmass_plane_parallel_f32, 1},
+    {"rmr_airmass_plane_parallel_propagate", (DL_FUNC)&rmr_airmass_plane_parallel_propagate, 3},
     {"rmr_airmass_spherical", (DL_FUNC)&rmr_airmass_spherical, 2},
     {"rmr_airmass_spherical_f32", (DL_FUNC)&rmr_airmass_spherical_f32, 2},
+    {"rmr_airmass_spherical_propagate", (DL_FUNC)&rmr_airmass_spherical_propagate, 3},
     {"rmr_airmass_exponential", (DL_FUNC)&rmr_airmass_exponential, 2},
     {"rmr_airmass_exponential_f32", (DL_FUNC)&rmr_airmass_exponential_f32, 2},
+    {"rmr_airmass_exponential_propagate", (DL_FUNC)&rmr_airmass_exponential_propagate, 3},
     {"rmr_refraction_from_apparent", (DL_FUNC)&rmr_refraction_from_apparent, 2},
     {"rmr_refraction_from_apparent_f32", (DL_FUNC)&rmr_refraction_from_apparent_f32, 2},
+    {"rmr_refraction_from_apparent_propagate", (DL_FUNC)&rmr_refraction_from_apparent_propagate, 3},
     {"rmr_refraction_from_true", (DL_FUNC)&rmr_refraction_from_true, 2},
     {"rmr_refraction_from_true_f32", (DL_FUNC)&rmr_refraction_from_true_f32, 2},
+    {"rmr_refraction_from_true_propagate", (DL_FUNC)&rmr_refraction_from_true_propagate, 3},
     {"rmr_differential_refraction", (DL_FUNC)&rmr_differential_refraction, 3},
     {"rmr_differential_refraction_f32", (DL_FUNC)&rmr_differential_refraction_f32, 3},
+    {"rmr_differential_refraction_propagate", (DL_FUNC)&rmr_differential_refraction_propagate, 3},
     {"rmr_refraction_tan_series", (DL_FUNC)&rmr_refraction_tan_series, 3},
     {"rmr_refraction_tan_series_f32", (DL_FUNC)&rmr_refraction_tan_series_f32, 3},
+    {"rmr_refraction_tan_series_propagate", (DL_FUNC)&rmr_refraction_tan_series_propagate, 3},
     {"rmr_zenith_distance", (DL_FUNC)&rmr_zenith_distance, 3},
     {"rmr_zenith_distance_f32", (DL_FUNC)&rmr_zenith_distance_f32, 3},
+    {"rmr_zenith_distance_propagate", (DL_FUNC)&rmr_zenith_distance_propagate, 3},
     {"rmr_parallactic_angle", (DL_FUNC)&rmr_parallactic_angle, 3},
     {"rmr_parallactic_angle_f32", (DL_FUNC)&rmr_parallactic_angle_f32, 3},
+    {"rmr_parallactic_angle_propagate", (DL_FUNC)&rmr_parallactic_angle_propagate, 3},
     {"rmr_hour_angle_at_zenith_distance", (DL_FUNC)&rmr_hour_angle_at_zenith_distance, 3},
     {"rmr_hour_angle_at_zenith_distance_f32", (DL_FUNC)&rmr_hour_angle_at_zenith_distance_f32, 3},
+    {"rmr_hour_angle_at_zenith_distance_propagate", (DL_FUNC)&rmr_hour_angle_at_zenith_distance_propagate, 3},
     {"rmr_observed_magnitude", (DL_FUNC)&rmr_observed_magnitude, 3},
     {"rmr_observed_magnitude_f32", (DL_FUNC)&rmr_observed_magnitude_f32, 3},
+    {"rmr_observed_magnitude_propagate", (DL_FUNC)&rmr_observed_magnitude_propagate, 3},
     {"rmr_extra_atmospheric_magnitude", (DL_FUNC)&rmr_extra_atmospheric_magnitude, 3},
     {"rmr_extra_atmospheric_magnitude_f32", (DL_FUNC)&rmr_extra_atmospheric_magnitude_f32, 3},
+    {"rmr_extra_atmospheric_magnitude_propagate", (DL_FUNC)&rmr_extra_atmospheric_magnitude_propagate, 3},
     {"rmr_transmission", (DL_FUNC)&rmr_transmission, 2},
     {"rmr_transmission_f32", (DL_FUNC)&rmr_transmission_f32, 2},
+    {"rmr_transmission_propagate", (DL_FUNC)&rmr_transmission_propagate, 3},
     {"rmr_extinction_from_optical_depth", (DL_FUNC)&rmr_extinction_from_optical_depth, 1},
     {"rmr_extinction_from_optical_depth_f32", (DL_FUNC)&rmr_extinction_from_optical_depth_f32, 1},
+    {"rmr_extinction_from_optical_depth_propagate", (DL_FUNC)&rmr_extinction_from_optical_depth_propagate, 3},
     {"rmr_optical_depth_from_extinction", (DL_FUNC)&rmr_optical_depth_from_extinction, 1},
     {"rmr_optical_depth_from_extinction_f32", (DL_FUNC)&rmr_optical_depth_from_extinction_f32, 1},
+    {"rmr_optical_depth_from_extinction_propagate", (DL_FUNC)&rmr_optical_depth_from_extinction_propagate, 3},
     {"rmr_magnitude_from_flux_ratio", (DL_FUNC)&rmr_magnitude_from_flux_ratio, 1},
     {"rmr_magnitude_from_flux_ratio_f32", (DL_FUNC)&rmr_magnitude_from_flux_ratio_f32, 1},
+    {"rmr_magnitude_from_flux_ratio_propagate", (DL_FUNC)&rmr_magnitude_from_flux_ratio_propagate, 3},
     {"rmr_flux_ratio_from_magnitude", (DL_FUNC)&rmr_flux_ratio_from_magnitude, 1},
     {"rmr_flux_ratio_from_magnitude_f32", (DL_FUNC)&rmr_flux_ratio_from_magnitude_f32, 1},
+    {"rmr_flux_ratio_from_magnitude_propagate", (DL_FUNC)&rmr_flux_ratio_from_magnitude_propagate, 3},
     {"rmr_magnitude_sum", (DL_FUNC)&rmr_magnitude_sum, 2},
     {"rmr_magnitude_sum_f32", (DL_FUNC)&rmr_magnitude_sum_f32, 2},
+    {"rmr_magnitude_sum_propagate", (DL_FUNC)&rmr_magnitude_sum_propagate, 3},
     {"rmr_distance_modulus", (DL_FUNC)&rmr_distance_modulus, 1},
     {"rmr_distance_modulus_f32", (DL_FUNC)&rmr_distance_modulus_f32, 1},
+    {"rmr_distance_modulus_propagate", (DL_FUNC)&rmr_distance_modulus_propagate, 3},
     {"rmr_distance_from_modulus", (DL_FUNC)&rmr_distance_from_modulus, 1},
     {"rmr_distance_from_modulus_f32", (DL_FUNC)&rmr_distance_from_modulus_f32, 1},
+    {"rmr_distance_from_modulus_propagate", (DL_FUNC)&rmr_distance_from_modulus_propagate, 3},
     {"rmr_absolute_magnitude", (DL_FUNC)&rmr_absolute_magnitude, 2},
     {"rmr_absolute_magnitude_f32", (DL_FUNC)&rmr_absolute_magnitude_f32, 2},
+    {"rmr_absolute_magnitude_propagate", (DL_FUNC)&rmr_absolute_magnitude_propagate, 3},
     {"rmr_magnitude_per_pixel", (DL_FUNC)&rmr_magnitude_per_pixel, 2},
     {"rmr_magnitude_per_pixel_f32", (DL_FUNC)&rmr_magnitude_per_pixel_f32, 2},
+    {"rmr_magnitude_per_pixel_propagate", (DL_FUNC)&rmr_magnitude_per_pixel_propagate, 3},
     {"rmr_count_rate", (DL_FUNC)&rmr_count_rate, 2},
     {"rmr_count_rate_f32", (DL_FUNC)&rmr_count_rate_f32, 2},
+    {"rmr_count_rate_propagate", (DL_FUNC)&rmr_count_rate_propagate, 3},
     {"rmr_ab_magnitude", (DL_FUNC)&rmr_ab_magnitude, 1},
     {"rmr_ab_magnitude_f32", (DL_FUNC)&rmr_ab_magnitude_f32, 1},
+    {"rmr_ab_magnitude_propagate", (DL_FUNC)&rmr_ab_magnitude_propagate, 3},
     {"rmr_flux_density_from_ab", (DL_FUNC)&rmr_flux_density_from_ab, 1},
     {"rmr_flux_density_from_ab_f32", (DL_FUNC)&rmr_flux_density_from_ab_f32, 1},
+    {"rmr_flux_density_from_ab_propagate", (DL_FUNC)&rmr_flux_density_from_ab_propagate, 3},
     {"rmr_st_magnitude", (DL_FUNC)&rmr_st_magnitude, 1},
     {"rmr_st_magnitude_f32", (DL_FUNC)&rmr_st_magnitude_f32, 1},
+    {"rmr_st_magnitude_propagate", (DL_FUNC)&rmr_st_magnitude_propagate, 3},
     {"rmr_flux_density_from_st", (DL_FUNC)&rmr_flux_density_from_st, 1},
     {"rmr_flux_density_from_st_f32", (DL_FUNC)&rmr_flux_density_from_st_f32, 1},
+    {"rmr_flux_density_from_st_propagate", (DL_FUNC)&rmr_flux_density_from_st_propagate, 3},
     {"rmr_flux_nu_from_lambda", (DL_FUNC)&rmr_flux_nu_from_lambda, 2},
     {"rmr_flux_nu_from_lambda_f32", (DL_FUNC)&rmr_flux_nu_from_lambda_f32, 2},
+    {"rmr_flux_nu_from_lambda_propagate", (DL_FUNC)&rmr_flux_nu_from_lambda_propagate, 3},
     {"rmr_flux_lambda_from_nu", (DL_FUNC)&rmr_flux_lambda_from_nu, 2},
     {"rmr_flux_lambda_from_nu_f32", (DL_FUNC)&rmr_flux_lambda_from_nu_f32, 2},
+    {"rmr_flux_lambda_from_nu_propagate", (DL_FUNC)&rmr_flux_lambda_from_nu_propagate, 3},
     {"rmr_plate_scale", (DL_FUNC)&rmr_plate_scale, 1},
     {"rmr_plate_scale_f32", (DL_FUNC)&rmr_plate_scale_f32, 1},
+    {"rmr_plate_scale_propagate", (DL_FUNC)&rmr_plate_scale_propagate, 3},
     {"rmr_angular_size", (DL_FUNC)&rmr_angular_size, 2},
     {"rmr_angular_size_f32", (DL_FUNC)&rmr_angular_size_f32, 2},
+    {"rmr_angular_size_propagate", (DL_FUNC)&rmr_angular_size_propagate, 3},
     {"rmr_size_from_angle", (DL_FUNC)&rmr_size_from_angle, 2},
     {"rmr_size_from_angle_f32", (DL_FUNC)&rmr_size_from_angle_f32, 2},
+    {"rmr_size_from_angle_propagate", (DL_FUNC)&rmr_size_from_angle_propagate, 3},
     {"rmr_focal_plane_angle", (DL_FUNC)&rmr_focal_plane_angle, 2},
     {"rmr_focal_plane_angle_f32", (DL_FUNC)&rmr_focal_plane_angle_f32, 2},
+    {"rmr_focal_plane_angle_propagate", (DL_FUNC)&rmr_focal_plane_angle_propagate, 3},
     {"rmr_focal_plane_offset", (DL_FUNC)&rmr_focal_plane_offset, 2},
     {"rmr_focal_plane_offset_f32", (DL_FUNC)&rmr_focal_plane_offset_f32, 2},
+    {"rmr_focal_plane_offset_propagate", (DL_FUNC)&rmr_focal_plane_offset_propagate, 3},
     {"rmr_diffraction_limit", (DL_FUNC)&rmr_diffraction_limit, 2},
     {"rmr_diffraction_limit_f32", (DL_FUNC)&rmr_diffraction_limit_f32, 2},
+    {"rmr_diffraction_limit_propagate", (DL_FUNC)&rmr_diffraction_limit_propagate, 3},
     {"rmr_dawes_limit", (DL_FUNC)&rmr_dawes_limit, 1},
     {"rmr_dawes_limit_f32", (DL_FUNC)&rmr_dawes_limit_f32, 1},
+    {"rmr_dawes_limit_propagate", (DL_FUNC)&rmr_dawes_limit_propagate, 3},
     {"rmr_seeing_fwhm_fried", (DL_FUNC)&rmr_seeing_fwhm_fried, 2},
     {"rmr_seeing_fwhm_fried_f32", (DL_FUNC)&rmr_seeing_fwhm_fried_f32, 2},
+    {"rmr_seeing_fwhm_fried_propagate", (DL_FUNC)&rmr_seeing_fwhm_fried_propagate, 3},
     {"rmr_seeing_fwhm_power", (DL_FUNC)&rmr_seeing_fwhm_power, 3},
     {"rmr_seeing_fwhm_power_f32", (DL_FUNC)&rmr_seeing_fwhm_power_f32, 3},
+    {"rmr_seeing_fwhm_power_propagate", (DL_FUNC)&rmr_seeing_fwhm_power_propagate, 3},
     {"rmr_signal_to_noise", (DL_FUNC)&rmr_signal_to_noise, 6},
     {"rmr_signal_to_noise_f32", (DL_FUNC)&rmr_signal_to_noise_f32, 6},
+    {"rmr_signal_to_noise_propagate", (DL_FUNC)&rmr_signal_to_noise_propagate, 3},
     {"rmr_exposure_time", (DL_FUNC)&rmr_exposure_time, 6},
     {"rmr_exposure_time_f32", (DL_FUNC)&rmr_exposure_time_f32, 6},
+    {"rmr_exposure_time_propagate", (DL_FUNC)&rmr_exposure_time_propagate, 3},
     {"rmr_limiting_source_rate", (DL_FUNC)&rmr_limiting_source_rate, 6},
     {"rmr_limiting_source_rate_f32", (DL_FUNC)&rmr_limiting_source_rate_f32, 6},
+    {"rmr_limiting_source_rate_propagate", (DL_FUNC)&rmr_limiting_source_rate_propagate, 3},
     {"rmr_langley_fit", (DL_FUNC)&rmr_langley_fit, 2},
     {"rmr_langley_fit_f32", (DL_FUNC)&rmr_langley_fit_f32, 2},
     {"rmr_optical_depth_power_law", (DL_FUNC)&rmr_optical_depth_power_law, 4},
     {"rmr_optical_depth_power_law_f32", (DL_FUNC)&rmr_optical_depth_power_law_f32, 4},
+    {"rmr_optical_depth_power_law_propagate", (DL_FUNC)&rmr_optical_depth_power_law_propagate, 3},
     {"rmr_angstrom_exponent", (DL_FUNC)&rmr_angstrom_exponent, 4},
     {"rmr_angstrom_exponent_f32", (DL_FUNC)&rmr_angstrom_exponent_f32, 4},
+    {"rmr_angstrom_exponent_propagate", (DL_FUNC)&rmr_angstrom_exponent_propagate, 3},
     {"rmr_rayleigh_optical_depth", (DL_FUNC)&rmr_rayleigh_optical_depth, 5},
     {"rmr_rayleigh_optical_depth_f32", (DL_FUNC)&rmr_rayleigh_optical_depth_f32, 5},
+    {"rmr_rayleigh_optical_depth_propagate", (DL_FUNC)&rmr_rayleigh_optical_depth_propagate, 3},
     {"rmr_zenith_distance_rate", (DL_FUNC)&rmr_zenith_distance_rate, 3},
     {"rmr_zenith_distance_rate_f32", (DL_FUNC)&rmr_zenith_distance_rate_f32, 3},
+    {"rmr_zenith_distance_rate_propagate", (DL_FUNC)&rmr_zenith_distance_rate_propagate, 3},
     {"rmr_parallactic_angle_rate", (DL_FUNC)&rmr_parallactic_angle_rate, 3},
     {"rmr_parallactic_angle_rate_f32", (DL_FUNC)&rmr_parallactic_angle_rate_f32, 3},
+    {"rmr_parallactic_angle_rate_propagate", (DL_FUNC)&rmr_parallactic_angle_rate_propagate, 3},
     {"rmr_surface_brightness", (DL_FUNC)&rmr_surface_brightness, 2},
     {"rmr_surface_brightness_f32", (DL_FUNC)&rmr_surface_brightness_f32, 2},
+    {"rmr_surface_brightness_propagate", (DL_FUNC)&rmr_surface_brightness_propagate, 3},
     {"rmr_apparent_magnitude", (DL_FUNC)&rmr_apparent_magnitude, 2},
     {"rmr_apparent_magnitude_f32", (DL_FUNC)&rmr_apparent_magnitude_f32, 2},
+    {"rmr_apparent_magnitude_propagate", (DL_FUNC)&rmr_apparent_magnitude_propagate, 3},
     {"rmr_magnitude_error_from_snr", (DL_FUNC)&rmr_magnitude_error_from_snr, 1},
     {"rmr_magnitude_error_from_snr_f32", (DL_FUNC)&rmr_magnitude_error_from_snr_f32, 1},
+    {"rmr_magnitude_error_from_snr_propagate", (DL_FUNC)&rmr_magnitude_error_from_snr_propagate, 3},
     {"rmr_refraction_shell_from_apparent", (DL_FUNC)&rmr_refraction_shell_from_apparent, 3},
     {"rmr_refraction_shell_from_apparent_f32", (DL_FUNC)&rmr_refraction_shell_from_apparent_f32, 3},
+    {"rmr_refraction_shell_from_apparent_propagate", (DL_FUNC)&rmr_refraction_shell_from_apparent_propagate, 3},
     {"rmr_refraction_shell_from_true", (DL_FUNC)&rmr_refraction_shell_from_true, 3},
     {"rmr_refraction_shell_from_true_f32", (DL_FUNC)&rmr_refraction_shell_from_true_f32, 3},
+    {"rmr_refraction_shell_from_true_propagate", (DL_FUNC)&rmr_refraction_shell_from_true_propagate, 3},
     {"rmr_signal_to_noise_ccd", (DL_FUNC)&rmr_signal_to_noise_ccd, 8},
     {"rmr_signal_to_noise_ccd_f32", (DL_FUNC)&rmr_signal_to_noise_ccd_f32, 8},
+    {"rmr_signal_to_noise_ccd_propagate", (DL_FUNC)&rmr_signal_to_noise_ccd_propagate, 3},
     {"rmr_exposure_time_ccd", (DL_FUNC)&rmr_exposure_time_ccd, 8},
     {"rmr_exposure_time_ccd_f32", (DL_FUNC)&rmr_exposure_time_ccd_f32, 8},
+    {"rmr_exposure_time_ccd_propagate", (DL_FUNC)&rmr_exposure_time_ccd_propagate, 3},
     {"rmr_limiting_source_rate_ccd", (DL_FUNC)&rmr_limiting_source_rate_ccd, 8},
     {"rmr_limiting_source_rate_ccd_f32", (DL_FUNC)&rmr_limiting_source_rate_ccd_f32, 8},
+    {"rmr_limiting_source_rate_ccd_propagate", (DL_FUNC)&rmr_limiting_source_rate_ccd_propagate, 3},
     {"rmr_ozone_optical_depth_from_table", (DL_FUNC)&rmr_ozone_optical_depth_from_table, 4},
     {"rmr_ozone_optical_depth_from_table_f32", (DL_FUNC)&rmr_ozone_optical_depth_from_table_f32, 4},
     {"rmr_ozone_cross_section_interpolated", (DL_FUNC)&rmr_ozone_cross_section_interpolated, 3},
     {"rmr_ozone_cross_section_interpolated_f32", (DL_FUNC)&rmr_ozone_cross_section_interpolated_f32, 3},
     {"rmr_ozone_column_from_dobson", (DL_FUNC)&rmr_ozone_column_from_dobson, 1},
     {"rmr_ozone_column_from_dobson_f32", (DL_FUNC)&rmr_ozone_column_from_dobson_f32, 1},
+    {"rmr_ozone_column_from_dobson_propagate", (DL_FUNC)&rmr_ozone_column_from_dobson_propagate, 3},
     {"rmr_ozone_optical_depth", (DL_FUNC)&rmr_ozone_optical_depth, 2},
     {"rmr_ozone_optical_depth_f32", (DL_FUNC)&rmr_ozone_optical_depth_f32, 2},
+    {"rmr_ozone_optical_depth_propagate", (DL_FUNC)&rmr_ozone_optical_depth_propagate, 3},
     {"rmr_ozone_extinction_magnitude", (DL_FUNC)&rmr_ozone_extinction_magnitude, 2},
     {"rmr_ozone_extinction_magnitude_f32", (DL_FUNC)&rmr_ozone_extinction_magnitude_f32, 2},
+    {"rmr_ozone_extinction_magnitude_propagate", (DL_FUNC)&rmr_ozone_extinction_magnitude_propagate, 3},
     {"rmr_magnitude_total", (DL_FUNC)&rmr_magnitude_total, 1},
     {"rmr_magnitude_total_f32", (DL_FUNC)&rmr_magnitude_total_f32, 1},
     {NULL, NULL, 0}
