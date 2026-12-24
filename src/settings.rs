@@ -1081,7 +1081,7 @@ impl Num {
     fn found(&self) -> Option<(f64, u32)> {
         use core::fmt::Write;
         let v = self.v;
-        if !self.fraction_ok || !v.is_finite() || libm::floor(v) == v {
+        if !self.fraction_ok || !v.is_finite() || libm::floor(v).to_bits() == v.to_bits() {
             return None;
         }
         let mut count = DigitCount(0);
@@ -1093,7 +1093,8 @@ impl Num {
         (1..=WRITTEN_DENOMINATOR_LIMIT).find_map(|q| {
             let qf = f64::from(q);
             let p = libm::round(v * qf);
-            (libm::fabs(p) <= 9_007_199_254_740_992.0 && p / qf == v).then_some((p, q))
+            (libm::fabs(p) <= 9_007_199_254_740_992.0 && (p / qf).to_bits() == v.to_bits())
+                .then_some((p, q))
         })
     }
 }
