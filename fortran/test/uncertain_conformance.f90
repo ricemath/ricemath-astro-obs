@@ -12,6 +12,7 @@ program uncertain_conformance
   call covariance_rules()
   call input_errors()
   call limit_note()
+  call corner_and_failure()
   if (failures == 0) then
     print '(a,i0,a)', 'CONFORMANCE OK ', rows, ' rows'
   else
@@ -187,5 +188,26 @@ contains
     call plate_scale(astroobs_measured(1000.0_c_double, 1.0_c_double), p, st)
     call check(p%note == 0 .and. astroobs_note_kind_text(p%note) == 'no report', 'no note far from limit')
   end subroutine limit_note
+
+  !> A seam within two deviations is a corner: status ok, a note, a finite deviation. A failed
+  !> call leaves the result unchanged, as a call with no usable output must.
+  subroutine corner_and_failure()
+    type(astroobs_propagated) :: p, keep
+    integer(c_int32_t) :: st
+    call airmass_spherical(astroobs_measured(1.5707963267948966_c_double, 1.0d-6), &
+      astroobs_exact(758.0_c_double), p, st)
+    call check(st == astroobs_ok, 'corner at the seam succeeds')
+    call check(iand(p%note, 255_c_int32_t) == astroobs_note_near_limit, 'corner reports near_limit')
+    call check(astroobs_note_text(p) == 'near_limit: zenith', 'corner text names the input')
+    call check(p%std_dev > 0 .and. p%std_dev < huge(1.0_c_double), 'corner deviation is finite')
+    call magnitude_sum(astroobs_measured(5.0_c_double, 0.01_c_double), &
+      astroobs_measured(5.0_c_double, 0.01_c_double), p, st)
+    call check(st == astroobs_ok .and. p%std_dev > 0, 'equal slopes at the seam give a deviation')
+    keep = p
+    call airmass_spherical(astroobs_measured(-1.0_c_double, 0.0_c_double), &
+      astroobs_exact(758.0_c_double), p, st)
+    call check(st /= astroobs_ok, 'failing call reports a status')
+    call check(abs(p%value - keep%value) <= 0 .and. p%note == keep%note, 'failed call leaves out unchanged')
+  end subroutine corner_and_failure
 
 end program uncertain_conformance
