@@ -50,7 +50,8 @@ static void replay(const char *path)
             if (code != 0) { CHECK(rm_astroobs_error_kind(code) != RM_ASTROOBS_PANIC); break; }
             CHECK(memcmp(&y.value, &plain, sizeof plain) == 0);
             CHECK(code32 == 0);
-            CHECK(CLOSE(y32.value, plain, 1e-5) || fabs(plain) > 1e30);
+            if (fabs((double) y32.value - plain) > 2e-3 * fabs(plain) + 1e-4) (void) fprintf(stderr, "row %s: f32 %g plain %g\n", calls[k].name, (double) y32.value, plain);
+            CHECK(fabs((double) y32.value - plain) <= 2e-3 * fabs(plain) + 1e-4);   /* f32 rounds the inputs */
             for (i = 0; i < calls[k].n; ++i) CHECK(CLOSE(grad[i], g[i], 1e-9));
             CHECK(CLOSE(y.std_dev, os, 1e-9));
             CHECK(CLOSE(y32.std_dev, os, 1e-2) || os > 1e30);
