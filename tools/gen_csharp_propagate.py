@@ -13,7 +13,7 @@ from itertools import starmap
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
-from gen_java_propagate import camel, inputs_of, words  # noqa: E402
+from gen_java_propagate import camel, inputs_of, words
 
 ROOT = Path(__file__).resolve().parents[1]
 HEADER = ROOT / "capi/include/ricemath_astro_obs_uncertain.h"
@@ -24,7 +24,8 @@ FUNCTION = re.compile(r"int32_t rm_astroobs_(\w+?)_u\(([^)]*)\);")
 
 def pascal(name: str) -> str:
     """Return the upper camel case form of a snake case name."""
-    return "".join(part.capitalize() for part in name.split("_"))
+    lower = camel(name)
+    return lower[:1].upper() + lower[1:]
 
 
 def functions() -> list[tuple[str, list[str]]]:
