@@ -6,10 +6,10 @@
 //!
 //! Citations (`AGENTS.md` section 5):
 //!
-//! - Calzetti et al. 2000, ApJ, arXiv:astro-ph/9911459, Eq. 3 to 5 (`read: direct`).
-//! - Cardelli, Clayton & Mathis 1989, ApJ, 345, 245, Eq. 1 to 5 (`read: via` the planner record of
+//! - Calzetti et al. 2000, `ApJ`, arXiv:astro-ph/9911459, Eq. 3 to 5 (`read: direct`).
+//! - Cardelli, Clayton & Mathis 1989, `ApJ`, 345, 245, Eq. 1 to 5 (`read: via` the planner record of
 //!   the journal page scan; the route is the planner record, not a text read here).
-//! - O'Donnell 1994, ApJ, 422, 158, Section 2 (`read: via` the planner record).
+//! - O'Donnell 1994, `ApJ`, 422, 158, Section 2 (`read: via` the planner record).
 //! - The derived functions follow from the definitions; the method is named, `read: none`,
 //!   `locator: missing`.
 //!
@@ -56,7 +56,7 @@ pub struct CcmCurve {
     pub fuv_a: [f64; 4],
     /// Far ultraviolet b: powers 0 to 3 of (x - 8).
     pub fuv_b: [f64; 4],
-    /// The R_V of the source (3.1 for the diffuse medium).
+    /// The `R_V` of the source (3.1 for the diffuse medium).
     pub r_v: f64,
     /// Standard deviation of `r_v` (0: the source gives none).
     pub r_v_std_dev: f64,
@@ -77,7 +77,7 @@ pub struct CalzettiCurve {
     pub lambda_join: f64,
     /// Largest wavelength (micron).
     pub lambda_max: f64,
-    /// The R_V' of the source.
+    /// The `R_V'` of the source.
     pub r_v: f64,
     /// Standard deviation of `r_v`.
     pub r_v_std_dev: f64,
@@ -94,7 +94,7 @@ pub const CCM89: CcmCurve = CcmCurve {
     opt_b: [
         0.0, 1.41338, 2.28305, 1.07233, -5.38434, -0.62251, 5.30260, -2.09002, 0.0,
     ],
-    uv_a: [1.752, -0.316, -0.104, 4.67, 0.341, -0.04473, -0.009779],
+    uv_a: [1.752, -0.316, -0.104, 4.67, 0.341, -0.04473, -0.009_779],
     uv_b: [-3.090, 1.825, 1.206, 4.62, 0.263, 0.2130, 0.1207],
     fuv_a: [-1.073, -0.628, 0.137, -0.070],
     fuv_b: [13.670, 4.257, -0.420, 0.374],
@@ -113,7 +113,7 @@ pub const CCM89_ODONNELL94: CcmCurve = CcmCurve {
     ..CCM89
 };
 
-/// Calzetti et al. 2000, ApJ, arXiv:astro-ph/9911459, Eq. 4 and 5 (`read: direct`).
+/// Calzetti et al. 2000, `ApJ`, arXiv:astro-ph/9911459, Eq. 4 and 5 (`read: direct`).
 pub const CALZETTI00: CalzettiCurve = CalzettiCurve {
     scale: 2.659,
     red: [-1.857, 1.040],
@@ -133,6 +133,10 @@ pub const STELLAR_TO_NEBULAR_CALZETTI00_STD_DEV: f64 = 0.03;
 /// One dust curve.
 #[derive(Debug, Clone, Copy, PartialEq)]
 #[non_exhaustive]
+#[expect(
+    clippy::large_enum_variant,
+    reason = "kept: the crate allocates nothing, so the large variant cannot be boxed, and a curve is passed by reference"
+)]
 pub enum DustCurve {
     /// A CCM-form curve.
     Ccm(CcmCurve),
@@ -207,16 +211,16 @@ fn calzetti_ratio(c: &CalzettiCurve, wl: f64, r_v: f64) -> Result<f64, Error> {
 /// A(lambda) / A(V) of a curve.
 ///
 /// Units: `wavelength_um` in micron; `r_v` above 0 (pass `CCM89.r_v` for 3.1). Ratio, no unit.
-/// CCM: a(x) + b(x)/R_V for 0.3 <= x <= 10 (parts at x = 1.1, 3.3, 8). Calzetti: k'/R_V with the
-/// argument in the place of R_V', for 0.12 to 2.20 micron.
+/// CCM: a(x) + b(x)/`R_V` for 0.3 <= x <= 10 (parts at x = 1.1, 3.3, 8). Calzetti: `k'`/`R_V` with the
+/// argument in the place of `R_V'`, for 0.12 to 2.20 micron.
 ///
 /// # Usage
 ///
-/// Pass a curve, the wavelength in micron and R_V. Build a curve with `CCM89.into()`.
+/// Pass a curve, the wavelength in micron and `R_V`. Build a curve with `CCM89.into()`.
 ///
 /// # See also
 ///
-/// [`dust_extinction_coefficient`]: R_V times this ratio.
+/// [`dust_extinction_coefficient`]: `R_V` times this ratio.
 ///
 /// # Errors
 ///
@@ -332,9 +336,9 @@ pub fn flux_corrected_for_extinction(flux: f64, extinction_magnitude: f64) -> Re
     value(flux * libm::pow(10.0, 0.4 * extinction_magnitude))
 }
 
-/// E(B-V) = 2.5 log10(observed / intrinsic) / (k_denominator - k_numerator).
+/// E(B-V) = 2.5 log10(observed / intrinsic) / (`k_denominator - k_numerator`).
 ///
-/// From observed = intrinsic 10^(-0.4 E (k_num - k_den)). For the Balmer decrement the numerator
+/// From observed = intrinsic 10^(-0.4 E (`k_num` - `k_den`)). For the Balmer decrement the numerator
 /// is H-alpha and the denominator H-beta. A negative result is returned as it is. The intrinsic
 /// ratio has no default.
 ///

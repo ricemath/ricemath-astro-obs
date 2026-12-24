@@ -2,3 +2,4 @@
 # exception adds its line in the same change.
 src/uncertain.rs 2
 tests/uncertain.rs 1
+src/dust.rs 1
