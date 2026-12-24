@@ -100,10 +100,10 @@ test_that("R preserves shared inputs", {
   b <- airmass_plane_parallel(x)
   expect_identical(std_dev(a - b), 0)
   y <- unc(1.0, 1e-3, "x") * 0.5
-  corr <- ricemathastroobs:::.rm_correlation(list(x, y), c(TRUE, TRUE), c(1e-3, 5e-4), globalenv())
+  corr <- ricemathastroobs:::.rm_correlation(list(x, y), c(TRUE, TRUE), c(1e-3, 5e-4), environment())
   expect_equal(corr, c(1, 1, 1, 1))
   z <- unc(1.0, 1e-3, "z")
-  expect_null(ricemathastroobs:::.rm_correlation(list(x, z), c(TRUE, TRUE), c(1e-3, 1e-3), globalenv()))
+  expect_null(ricemathastroobs:::.rm_correlation(list(x, z), c(TRUE, TRUE), c(1e-3, 1e-3), environment()))
   # Both inputs share the atom: the combined derivative is the sum of the partial ones (1 + 0.2).
   res <- observed_magnitude(x, 0.2, x)
   expect_equal(res$atoms[["x"]], 1.2, tolerance = 1e-12)
@@ -131,7 +131,7 @@ test_that("R jump availability", {
   canned <- list(status = 0L, value = 10, std_dev = 0.5, note = 2L + 256L, grad = 2)
   x <- unc(0.5, 1e-3, "x")
   err <- tryCatch(
-    ricemathastroobs:::.rm_finish(canned, "airmass_plane_parallel", "zenith", list(x), 0.5, TRUE, globalenv()),
+    ricemathastroobs:::.rm_finish(canned, "airmass_plane_parallel", "zenith", list(x), 0.5, TRUE, environment()),
     ricemath_no_value = function(e) e
   )
   expect_s3_class(err, "ricemath_no_value")
