@@ -681,6 +681,46 @@ Signal is the light of your target. Noise is the random change in your count. A 
 
 **Method:** It solves the signal-to-noise equation, which is a quadratic, for the source rate.
 
+## Same names with measured values
+
+Each function that takes real numbers also takes a measured value in place of a number. Use the same name and the same order of arguments. A measured value is an S3 object. Your program defines the functions `nominal(x)` and `std_dev(x)` for it, and the operators `-`, `+` and `*` that work with plain numbers. This program uses a small class for one measured value. In your own program you can use the class of your uncertainty package.
+
+```r
+library(ricemathastroobs)
+
+nominal <- function(x) x$nominal
+std_dev <- function(x) x$std_dev
+measured <- function(nominal, std_dev) structure(list(nominal = nominal, std_dev = std_dev), class = "measured")
+Ops.measured <- function(e1, e2) {
+  m <- if (inherits(e1, "measured")) e1 else e2
+  k <- if (inherits(e1, "measured")) e2 else e1
+  if (.Generic == "-") return(measured(m$nominal - k, m$std_dev))
+  if (.Generic == "+") return(measured(m$nominal + k, m$std_dev))
+  if (.Generic == "*") return(measured(m$nominal * k, abs(k) * m$std_dev))
+  stop("unsupported operator")
+}
+
+plain <- airmass_spherical(1.2, 758)
+result <- airmass_spherical(measured(1.2, 0.001), 758)
+cat(sprintf("plain:    %.6f\n", plain))
+cat(sprintf("measured: %.6f +/- %.6f\n", nominal(result), std_dev(result)))
+```
+
+Output:
+
+```text
+plain:    2.747780
+measured: 2.747780 +/- 0.006998
+```
+
+Plain calls do not change. A call with plain numbers gives the same value with the same bits as before, and the package does not look at `nominal` or `std_dev` for it. The `nominal` of a measured result has the same bits as the plain call.
+
+- If you use one measured value in two calls and subtract the results, the `std_dev` of the difference follows the shared input and not two independent values. For this, your class can give `covariance(x, y)`.
+- An input that is not valid stops with an error of class `ricemath_error` that names the input, as a plain call does. A `std_dev` that is negative, infinite or not a number is also an error.
+- An input within two standard deviations of a limit or of a corner gives the result and a warning that names the input.
+- Where the result has a jump close to the input, a function with one result stops with a `NoValue` error and a reason.
+- `langley_fit` takes vectors. It does not take measured values.
+
 ## Release notes
 
 The newest release is first. The list shows what a user of R can see.
