@@ -693,6 +693,35 @@ impl Settings {
         self.set_num_kind(key, value).map_err(ConfigError::call)
     }
 
+    /// Sets a numeric key to the fraction `num / den`, the `f64` nearest to it. A key with a
+    /// standard deviation gets the standard deviation 0, as with [`Settings::set`].
+    ///
+    /// # Errors
+    ///
+    /// `BadNumber` for a refused fraction (see [`fraction`]); `UnknownKey` and `OutOfRange` as
+    /// with [`Settings::set`]. The settings do not change.
+    ///
+    /// # Usage
+    ///
+    /// Pass an exact value as two integers instead of rounded decimal text.
+    ///
+    /// # See also
+    ///
+    /// [`fraction`]: the value of the fraction.
+    ///
+    /// # Examples
+    ///
+    /// ```
+    /// use ricemath_astro_obs::settings::Settings;
+    /// let mut s = Settings::DEFAULT;
+    /// s.set_fraction("stellar_to_nebular", 1, 3).unwrap();
+    /// assert_eq!(s.get("stellar_to_nebular"), Ok(1.0 / 3.0));
+    /// ```
+    pub fn set_fraction(&mut self, key: &str, num: i64, den: i64) -> Result<(), ConfigError> {
+        let v = fraction(num, den).ok_or(ConfigError::call(ConfigErrorKind::BadNumber))?;
+        self.set(key, v)
+    }
+
     /// Selects a named set of a set field (`dust_curve`, `air_index`, `velocity_convention`).
     /// Selecting a dust curve sets `r_v` and its standard deviation to the values of the curve.
     ///
@@ -878,7 +907,11 @@ impl fmt::Display for YamlText<'_> {
         let cite = dust_cite(&s.dust_curve);
         writeln!(f, "  dust_curve:   # {cite}")?;
         writeln!(f, "    set: {}   # {cite}", dust_name(&s.dust_curve))?;
-        writeln!(f, "    r_v: {}   # {cite}", s.r_v())?;
+        writeln!(
+            f,
+            "    r_v: {}   # {cite}",
+            Num::with_sd(s.r_v(), s.r_v_std_dev())
+        )?;
         if s.r_v_std_dev() != 0.0 {
             writeln!(f, "    r_v_sd: {}   # {cite}", s.r_v_std_dev())?;
         }
@@ -888,15 +921,19 @@ impl fmt::Display for YamlText<'_> {
                 let (idx, tail) = if len == 0 { (None, "") } else { (Some(j), "_") };
                 if let Some(r) = dust_coef_mut(&mut cc, stem, idx) {
                     if len == 0 {
-                        writeln!(f, "    {stem}: {r}   # {cite}")?;
+                        writeln!(f, "    {stem}: {}   # {cite}", Num::new(*r))?;
                     } else {
-                        writeln!(f, "    {stem}{tail}{j}: {r}   # {cite}")?;
+                        writeln!(f, "    {stem}{tail}{j}: {}   # {cite}", Num::new(*r))?;
                     }
                 }
             }
         }
         let n = s.stellar_to_nebular;
-        writeln!(f, "  stellar_to_nebular: {}   # calzetti00", n.value())?;
+        writeln!(
+            f,
+            "  stellar_to_nebular: {}   # calzetti00",
+            Num::with_sd(n.value(), n.std_dev())
+        )?;
         if n.std_dev() != 0.0 {
             writeln!(f, "  stellar_to_nebular_sd: {}   # calzetti00", n.std_dev())?;
         }
@@ -909,7 +946,7 @@ impl fmt::Display for YamlText<'_> {
         let mut formula = s.air_index.formula;
         for &name in air_names(&formula) {
             if let Some(r) = air_coef_mut(&mut formula, name) {
-                writeln!(f, "    {name}: {r}   # {air_cite}")?;
+                writeln!(f, "    {name}: {}   # {air_cite}", Num::new(*r))?;
             }
         }
         writeln!(
@@ -926,8 +963,146 @@ impl fmt::Display for YamlText<'_> {
             ("rayleigh_exponent", s.rayleigh_exponent),
         ];
         for (key, v) in numbers {
-            writeln!(f, "  {key}: {v}   # library_choice")?;
+            writeln!(f, "  {key}: {}   # library_choice", Num::new(v))?;
         }
         Ok(())
+    }
+}
+
+/// The largest size of a numerator or a denominator of [`fraction`]: 2^53.
+const FRACTION_LIMIT: u64 = 1 << 53;
+/// The largest denominator that the written text of [`Settings::yaml`] looks for.
+const WRITTEN_DENOMINATOR_LIMIT: u32 = 100_000;
+
+/// The `f64` of an integer of at most 2^53, built from its bits (exact, no cast).
+const fn exact_integer(n: u64) -> f64 {
+    if n == 0 {
+        return 0.0;
+    }
+    let mut e: u64 = 0;
+    let mut m = n;
+    while m > 1 {
+        m >>= 1;
+        e += 1;
+    }
+    let mask = (1_u64 << 52) - 1;
+    let frac = if e <= 52 {
+        (n << (52 - e)) & mask
+    } else {
+        (n >> (e - 52)) & mask
+    };
+    f64::from_bits(((1023 + e) << 52) | frac)
+}
+
+/// The `f64` nearest to a fraction of two integers, with the sign given apart.
+pub(crate) const fn fraction_parts(negative: bool, num: u64, den: u64) -> Option<f64> {
+    if den < 1 || num > FRACTION_LIMIT || den > FRACTION_LIMIT {
+        return None;
+    }
+    let v = exact_integer(num) / exact_integer(den);
+    Some(if negative { -v } else { v })
+}
+
+/// The `f64` nearest to the fraction `num / den`.
+///
+/// Both integers convert to `f64` without a rounding, and the one division is correctly rounded,
+/// so the result is the `f64` nearest to the fraction. A value that a formula defines as a
+/// fraction (1/3, 743/336) is never typed as rounded decimal text.
+///
+/// # Errors
+///
+/// None; the result is `None` when `den` is below 1, or when `num` or `den` is above 2^53 in
+/// size. `fraction(i64::MIN, 1)` is `None`.
+///
+/// # Usage
+///
+/// Use it for a fraction of two integers; [`Settings::set_fraction`] and the text `p/q` of the
+/// config text use it.
+///
+/// # See also
+///
+/// [`Settings::set_fraction`]: sets a key to a fraction.
+///
+/// # Examples
+///
+/// ```
+/// use ricemath_astro_obs::settings::fraction;
+/// assert_eq!(fraction(1, 3), Some(1.0 / 3.0));
+/// assert_eq!(fraction(1, 0), None);
+/// ```
+#[must_use]
+pub const fn fraction(num: i64, den: i64) -> Option<f64> {
+    if den < 1 {
+        return None;
+    }
+    fraction_parts(num < 0, num.unsigned_abs(), den.unsigned_abs())
+}
+
+/// Counts the digits of a mantissa.
+struct DigitCount(u32);
+
+impl fmt::Write for DigitCount {
+    fn write_str(&mut self, s: &str) -> fmt::Result {
+        if self.0 < u32::MAX {
+            for c in s.chars().take_while(|&c| c != 'e') {
+                if c.is_ascii_digit() {
+                    self.0 += 1;
+                }
+            }
+        }
+        Ok(())
+    }
+}
+
+/// A number of the written text: a fraction `p/q` for an exact value, else the shortest decimal.
+struct Num {
+    v: f64,
+    fraction_ok: bool,
+}
+
+impl Num {
+    const fn new(v: f64) -> Self {
+        Self {
+            v,
+            fraction_ok: true,
+        }
+    }
+
+    fn with_sd(v: f64, sd: f64) -> Self {
+        Self {
+            v,
+            fraction_ok: sd == 0.0,
+        }
+    }
+
+    /// The smallest `(p, q)` with `q` of at most 100000 and `p / q` equal to the value, when the
+    /// value is not an integer and its shortest decimal text has more than 15 digits. `p` is an
+    /// integer value of an `f64`: with a size of at most 2^53 the division is the fraction.
+    fn found(&self) -> Option<(f64, u32)> {
+        use core::fmt::Write;
+        let v = self.v;
+        if !self.fraction_ok || !v.is_finite() || libm::floor(v) == v {
+            return None;
+        }
+        let mut count = DigitCount(0);
+        // The counter never fails.
+        let _ = write!(count, "{v:e}");
+        if count.0 <= 15 {
+            return None;
+        }
+        (1..=WRITTEN_DENOMINATOR_LIMIT).find_map(|q| {
+            let qf = f64::from(q);
+            let p = libm::round(v * qf);
+            (libm::fabs(p) <= 9_007_199_254_740_992.0 && p / qf == v).then_some((p, q))
+        })
+    }
+}
+
+impl fmt::Display for Num {
+    fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
+        match self.found() {
+            Some((p, q)) => write!(f, "{p}/{q}"),
+            None => write!(f, "{}", self.v),
+        }
     }
 }
