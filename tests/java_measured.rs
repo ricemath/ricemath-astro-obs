@@ -16,7 +16,12 @@ fn java_measured_classes_pass_their_checks() {
         main.join("AstroObsException.java"),
         root.join("test/java/com/ricemath/astroobs/MeasuredTest.java"),
     ];
-    let Ok(compile) = Command::new("javac").arg("-d").arg(&out).args(&files).output() else {
+    let Ok(compile) = Command::new("javac")
+        .arg("-d")
+        .arg(&out)
+        .args(&files)
+        .output()
+    else {
         return;
     };
     assert!(
