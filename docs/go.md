@@ -35,6 +35,12 @@ The `Float` type set is `~float32 | ~float64`, including user-defined types with
 | `airmass_plane_parallel` | `AirmassPlaneParallel` | Airmass; dimensionless |
 | `airmass_spherical` | `AirmassSpherical` | Airmass; dimensionless |
 | `airmass_exponential` | `AirmassExponential` | Airmass; dimensionless |
+| `airmass_young_irvine` | `AirmassYoungIrvine` | Airmass; dimensionless |
+| `airmass_hardie` | `AirmassHardie` | Airmass; dimensionless |
+| `airmass_rozenberg` | `AirmassRozenberg` | Airmass; dimensionless |
+| `airmass_kasten_young` | `AirmassKastenYoung` | Airmass; dimensionless |
+| `airmass_young` | `AirmassYoung` | Airmass; dimensionless |
+| `airmass_pickering` | `AirmassPickering` | Airmass; dimensionless |
 | `observed_magnitude` | `ObservedMagnitude` | Observed magnitude; mag |
 | `extra_atmospheric_magnitude` | `ExtraAtmosphericMagnitude` | Extra-atmospheric magnitude; mag |
 | `transmission` | `Transmission` | Transmission; dimensionless |

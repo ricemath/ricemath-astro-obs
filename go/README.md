@@ -96,7 +96,7 @@ Each name links to its section. Every function takes `float32` or `float64` valu
 
 | Function | Use |
 |---|---|
-| [`AirmassPlaneParallel`](#airmassplaneparallel), [`AirmassSpherical`](#airmassspherical), [`AirmassExponential`](#airmassexponential) | Airmass for a zenith distance |
+| [`AirmassPlaneParallel`](#airmassplaneparallel), [`AirmassSpherical`](#airmassspherical), [`AirmassExponential`](#airmassexponential), [`AirmassYoungIrvine`](#airmassyoungirvine), [`AirmassHardie`](#airmasshardie), [`AirmassRozenberg`](#airmassrozenberg), [`AirmassKastenYoung`](#airmasskastenyoung), [`AirmassYoung`](#airmassyoung), [`AirmassPickering`](#airmasspickering) | Airmass for a zenith distance |
 | [`ObservedMagnitude`](#observedmagnitude), [`ExtraAtmosphericMagnitude`](#extraatmosphericmagnitude), [`Transmission`](#transmission) | Magnitude and transmission through the air |
 | [`ExtinctionFromOpticalDepth`](#extinctionfromopticaldepth), [`OpticalDepthFromExtinction`](#opticaldepthfromextinction) | Convert between extinction and optical depth |
 | [`LangleyFit`](#langleyfit) | Fit a line to magnitudes against airmass |
@@ -204,6 +204,180 @@ The type `LineFit[T]` holds the result of `LangleyFit`. The constraint `Float` i
   ```
 
 - **Method:** It adds up the air density along the ray with a numerical integral.
+
+### `AirmassYoungIrvine`
+
+- **In plain words:** Gives how much air a star's light crosses, for a true zenith angle, by the Young and Irvine fit. Use it up to 80 degrees from the zenith.
+
+- **Call:** `func AirmassYoungIrvine[T Float](zenith T) (T, error)`. Pass `float32` values for a `float32` result, or `float64` values for a `float64` result.
+- **Inputs:**
+
+  | Name | Type | Unit | Meaning | Limits |
+  |---|---|---|---|---|
+  | `zenith` | float32 or float64 | radian | angle from straight overhead, in radians. | From 0 to 80 degrees, including both ends. |
+
+- **Result:** type `T`. The airmass. It has no unit.
+- **Errors:** each error is a pointer type that also matches a sentinel value.
+
+  - `*InvalidInputError` (matches `ErrInvalidInput`): the cause is that `zenith` is not finite or is outside its range. Give an angle inside the limits.
+  - `*NoValueError` (matches `ErrNoValue`): the cause is that the result is not finite. Change the input.
+
+- **Example:**
+
+  ```go
+  fmt.Println(astroobs.AirmassYoungIrvine(1.0))
+  ```
+
+  ```text
+  1.8454286916524116 <nil>
+  ```
+
+- **Method:** It evaluates the published interpolation formula of Young and Irvine for the zenith distance.
+
+### `AirmassHardie`
+
+- **In plain words:** Gives how much air a star's light crosses, for an apparent zenith angle, by the Hardie fit. Use it up to 85 degrees from the zenith.
+
+- **Call:** `func AirmassHardie[T Float](zenith T) (T, error)`. Pass `float32` values for a `float32` result, or `float64` values for a `float64` result.
+- **Inputs:**
+
+  | Name | Type | Unit | Meaning | Limits |
+  |---|---|---|---|---|
+  | `zenith` | float32 or float64 | radian | angle from straight overhead, in radians. | From 0 to 85 degrees, including both ends. |
+
+- **Result:** type `T`. The airmass. It has no unit.
+- **Errors:** each error is a pointer type that also matches a sentinel value.
+
+  - `*InvalidInputError` (matches `ErrInvalidInput`): the cause is that `zenith` is not finite or is outside its range. Give an angle inside the limits.
+  - `*NoValueError` (matches `ErrNoValue`): the cause is that the result is not finite. Change the input.
+
+- **Example:**
+
+  ```go
+  fmt.Println(astroobs.AirmassHardie(1.0))
+  ```
+
+  ```text
+  1.8466910367945852 <nil>
+  ```
+
+- **Method:** It evaluates the published interpolation formula of Hardie for the zenith distance.
+
+### `AirmassRozenberg`
+
+- **In plain words:** Gives how much air a star's light crosses, for an apparent zenith angle, by the Rozenberg fit. Use it from the zenith to the horizon; it gives 40 at the horizon.
+
+- **Call:** `func AirmassRozenberg[T Float](zenith T) (T, error)`. Pass `float32` values for a `float32` result, or `float64` values for a `float64` result.
+- **Inputs:**
+
+  | Name | Type | Unit | Meaning | Limits |
+  |---|---|---|---|---|
+  | `zenith` | float32 or float64 | radian | angle from straight overhead, in radians. | From 0 to pi/2, including both ends. |
+
+- **Result:** type `T`. The airmass. It has no unit.
+- **Errors:** each error is a pointer type that also matches a sentinel value.
+
+  - `*InvalidInputError` (matches `ErrInvalidInput`): the cause is that `zenith` is not finite or is outside its range. Give an angle inside the limits.
+  - `*NoValueError` (matches `ErrNoValue`): the cause is that the result is not finite. Change the input.
+
+- **Example:**
+
+  ```go
+  fmt.Println(astroobs.AirmassRozenberg(1.0))
+  ```
+
+  ```text
+  1.850591091566424 <nil>
+  ```
+
+- **Method:** It evaluates the published interpolation formula of Rozenberg for the zenith distance.
+
+### `AirmassKastenYoung`
+
+- **In plain words:** Gives how much air a star's light crosses, for an apparent zenith angle, by the Kasten and Young fit. Use it from the zenith to the horizon; it gives about 38 at the horizon.
+
+- **Call:** `func AirmassKastenYoung[T Float](zenith T) (T, error)`. Pass `float32` values for a `float32` result, or `float64` values for a `float64` result.
+- **Inputs:**
+
+  | Name | Type | Unit | Meaning | Limits |
+  |---|---|---|---|---|
+  | `zenith` | float32 or float64 | radian | angle from straight overhead, in radians. | From 0 to pi/2, including both ends. |
+
+- **Result:** type `T`. The airmass. It has no unit.
+- **Errors:** each error is a pointer type that also matches a sentinel value.
+
+  - `*InvalidInputError` (matches `ErrInvalidInput`): the cause is that `zenith` is not finite or is outside its range. Give an angle inside the limits.
+  - `*NoValueError` (matches `ErrNoValue`): the cause is that the result is not finite. Change the input.
+
+- **Example:**
+
+  ```go
+  fmt.Println(astroobs.AirmassKastenYoung(1.0))
+  ```
+
+  ```text
+  1.8464711995823424 <nil>
+  ```
+
+- **Method:** It evaluates the published interpolation formula of Kasten and Young for the zenith distance.
+
+### `AirmassYoung`
+
+- **In plain words:** Gives how much air a star's light crosses, for a true zenith angle, by the Young fit of 1994. Use it from the zenith to the horizon.
+
+- **Call:** `func AirmassYoung[T Float](zenith T) (T, error)`. Pass `float32` values for a `float32` result, or `float64` values for a `float64` result.
+- **Inputs:**
+
+  | Name | Type | Unit | Meaning | Limits |
+  |---|---|---|---|---|
+  | `zenith` | float32 or float64 | radian | angle from straight overhead, in radians. | From 0 to pi/2, including both ends. |
+
+- **Result:** type `T`. The airmass. It has no unit.
+- **Errors:** each error is a pointer type that also matches a sentinel value.
+
+  - `*InvalidInputError` (matches `ErrInvalidInput`): the cause is that `zenith` is not finite or is outside its range. Give an angle inside the limits.
+  - `*NoValueError` (matches `ErrNoValue`): the cause is that the result is not finite. Change the input.
+
+- **Example:**
+
+  ```go
+  fmt.Println(astroobs.AirmassYoung(1.0))
+  ```
+
+  ```text
+  1.844542073621988 <nil>
+  ```
+
+- **Method:** It evaluates the published interpolation formula of Young for the zenith distance.
+
+### `AirmassPickering`
+
+- **In plain words:** Gives how much air a star's light crosses, for an apparent zenith angle, by the Pickering fit. Use it from the zenith to the horizon; it gives about 38.8 at the horizon.
+
+- **Call:** `func AirmassPickering[T Float](zenith T) (T, error)`. Pass `float32` values for a `float32` result, or `float64` values for a `float64` result.
+- **Inputs:**
+
+  | Name | Type | Unit | Meaning | Limits |
+  |---|---|---|---|---|
+  | `zenith` | float32 or float64 | radian | angle from straight overhead, in radians. | From 0 to pi/2, including both ends. |
+
+- **Result:** type `T`. The airmass. It has no unit.
+- **Errors:** each error is a pointer type that also matches a sentinel value.
+
+  - `*InvalidInputError` (matches `ErrInvalidInput`): the cause is that `zenith` is not finite or is outside its range. Give an angle inside the limits.
+  - `*NoValueError` (matches `ErrNoValue`): the cause is that the result is not finite. Change the input.
+
+- **Example:**
+
+  ```go
+  fmt.Println(astroobs.AirmassPickering(1.0))
+  ```
+
+  ```text
+  1.8455955643769868 <nil>
+  ```
+
+- **Method:** It evaluates the published interpolation formula of Pickering for the zenith distance.
 
 ### `ObservedMagnitude`
 
@@ -1767,7 +1941,7 @@ fmt.Println(astroobs.AirmassPlaneParallel(float32(1.0)))
 - **Difference from Rust:** the `math` package of Go uses other algorithms than the Rust `libm`. A result can differ from the Rust result in the last bits.
 - The bounds cover the tested cases, not every possible input.
 
-Not in this language: dawes_limit, seeing_fwhm_fried, seeing_fwhm_power, airmass_young_irvine, airmass_hardie, airmass_rozenberg, airmass_kasten_young, airmass_young, airmass_pickering
+Not in this language: dawes_limit, seeing_fwhm_fried, seeing_fwhm_power
 
 ## Release notes
 
