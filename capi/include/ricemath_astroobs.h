@@ -289,6 +289,10 @@ int32_t rm_astroobs_settings_get(const uint8_t * settings, const char * key, dou
 int32_t rm_astroobs_settings_set(uint8_t * settings, const char * key, double value, rm_astroobs_error_detail * detail);
 int32_t rm_astroobs_settings_set_named(uint8_t * settings, const char * key, const char * name, rm_astroobs_error_detail * detail);
 int32_t rm_astroobs_settings_get_named(const uint8_t * settings, const char * key, char * buffer, size_t capacity, size_t * out_len, rm_astroobs_error_detail * detail);
+/* Applies `.yml` config text (section `astroobs`). */
+int32_t rm_astroobs_settings_apply_yaml(uint8_t *settings, const char *text, size_t *out_count, rm_astroobs_error_detail *detail);
+/* Applies `.env` config text (`RICEMATH_ASTROOBS_*` lines). */
+int32_t rm_astroobs_settings_apply_env_text(uint8_t *settings, const char *text, size_t *out_count, rm_astroobs_error_detail *detail);
 int32_t rm_astroobs_settings_apply_env_var(uint8_t * settings, const char * name, const char * value, int32_t * out_applied, rm_astroobs_error_detail * detail);
 int32_t rm_astroobs_settings_write_yaml(const uint8_t * settings, char * buffer, size_t capacity, size_t * out_len, rm_astroobs_error_detail * detail);
 int32_t rm_astroobs_settings_fingerprint(const uint8_t * settings, uint64_t * out, rm_astroobs_error_detail * detail);

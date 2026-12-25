@@ -460,16 +460,8 @@ macro_rules! apply {
     };
 }
 
-apply!(
-    rm_astroobs_settings_apply_yaml,
-    apply_yaml,
-    "Applies `.yml` config text (section `astroobs`)."
-);
-apply!(
-    rm_astroobs_settings_apply_env_text,
-    apply_env_text,
-    "Applies `.env` config text (`RICEMATH_ASTROOBS_*` lines)."
-);
+apply! { rm_astroobs_settings_apply_yaml, apply_yaml, "Applies `.yml` config text (section `astroobs`)." }
+apply! { rm_astroobs_settings_apply_env_text, apply_env_text, "Applies `.env` config text (`RICEMATH_ASTROOBS_*` lines)." }
 
 /// Applies one environment variable. `out_applied` is 1 when the name has the prefix
 /// `RICEMATH_ASTROOBS_`, else 0 and nothing changes.
