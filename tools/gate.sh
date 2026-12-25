@@ -802,7 +802,7 @@ mkdir -p target/wheel-run
 step "Python: source package (content, install with no built C library, free-threaded check)"
 python3 -I tools/gen_keep.py --check
 rm -rf target/sdist
-(cd python && maturin sdist --quiet --out ../target/sdist)
+(cd python && maturin sdist --out ../target/sdist)
 python3 -I - target/sdist <<'PY'
 import sys
 import tarfile
