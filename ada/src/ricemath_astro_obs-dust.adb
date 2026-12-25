@@ -108,7 +108,9 @@ is
    is
       D    : constant Real := X - C (First + 3);
       Base : constant Real :=
-        C (First) + C (First + 1) * X + C (First + 2) / (D * D + C (First + 4));
+        C (First)
+        + C (First + 1) * X
+        + C (First + 2) / (D * D + C (First + 4));
       U    : constant Real := X - 5.9;
    begin
       if X >= 5.9 then
@@ -125,7 +127,7 @@ is
       end if;
       if X < 1.1 then
          declare
-            P : constant Real := X ** C (3);
+            P : constant Real := Fns."**" (X, C (3));
          begin
             A := C (1) * P;
             B := C (2) * P;
@@ -198,7 +200,8 @@ is
    function Dust_Extinction_Coefficient
      (Item : Dust_Curve; Wavelength_Um, R_V : Real) return Result
    is
-      Ratio : constant Result := Dust_Extinction_Ratio (Item, Wavelength_Um, R_V);
+      Ratio : constant Result :=
+        Dust_Extinction_Ratio (Item, Wavelength_Um, R_V);
    begin
       if not Ratio.Ok then
          return Ratio;
@@ -229,7 +232,7 @@ is
       elsif not Finite (Extinction_Magnitude) then
          return Fail (Mag_Name'Access, Finite_Text'Access);
       end if;
-      return Make (Flux * 10.0 ** (0.4 * Extinction_Magnitude));
+      return Make (Flux * Fns."**" (10.0, 0.4 * Extinction_Magnitude));
    end Flux_Corrected_For_Extinction;
 
    function Colour_Excess_From_Line_Ratio
