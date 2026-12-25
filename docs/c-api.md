@@ -2670,7 +2670,7 @@ This program uses the settings and shows a refused text.
 #include <stdint.h>
 #include <stdio.h>
 #include <stdlib.h>
-#include "ricemath_astroobs.h"
+#include "ricemath_astroobs_settings.h"
 
 int main(void) {
     /* The block is memory of the caller: size and alignment come from the library. */
