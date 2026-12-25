@@ -79,7 +79,7 @@ func AirmassRozenberg[T Float](zenith T) (T, error) {
 		return 0, err
 	}
 	c := cos(zenith)
-	return value(1 / (c + dec[T](0, 250)*exp(-(T(11) * c))))
+	return value(1 / (c + dec[T](0, 250)*exp(-(T(11)*c))))
 }
 
 // AirmassKastenYoung returns the dimensionless airmass of Kasten and Young for an apparent

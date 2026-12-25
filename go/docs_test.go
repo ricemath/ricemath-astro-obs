@@ -107,8 +107,8 @@ func TestDocsGoNamesEveryFunction(t *testing.T) {
 			}
 		}
 	}
-	if len(entries) != 53 {
-		t.Errorf("inventory: got %d functions, want 53", len(entries))
+	if len(entries) != 59 {
+		t.Errorf("inventory: got %d functions, want 59", len(entries))
 	}
 }
 
@@ -143,8 +143,8 @@ func TestGoReadmeHasASectionForEveryFunction(t *testing.T) {
 	}
 	inventory, _, _ = strings.Cut(inventory, "\n\t}")
 	entries := regexp.MustCompile(`"([a-z][a-z0-9_]*)":\s+([A-Z][A-Za-z0-9]*)\[float64\],`).FindAllStringSubmatch(inventory, -1)
-	if len(entries) != 53 {
-		t.Fatalf("inventory: got %d functions, want 53", len(entries))
+	if len(entries) != 59 {
+		t.Fatalf("inventory: got %d functions, want 59", len(entries))
 	}
 	parts := []string{"- **In plain words:**", "- **Call:**", "- **Inputs:**", "- **Result:**", "- **Errors:**", "- **Example:**", "- **Method:**"}
 	for _, entry := range entries {
