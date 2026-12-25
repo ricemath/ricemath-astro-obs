@@ -8,6 +8,7 @@ lib/Math/RiceMath/AstroObs/FFI.pm
 lib/Math/RiceMath/AstroObs/Error.pm
 lib/Math/RiceMath/AstroObs/Settings.pm
 t/05-settings.t
+t/06-airmass-formulas.t
 lib/Math/RiceMath/AstroObs/Measured.pm
 t/02-part2.t
 t/03-part3.t
