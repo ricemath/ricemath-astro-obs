@@ -178,6 +178,108 @@ The C library has the record as a block of memory that you own (`rm_astroobs_set
 
 **Method:** It adds up the air density along the ray with a numerical integral.
 
+### airmass_young_irvine
+
+**In plain words:** Gives how much air a star's light crosses, for a true zenith angle, by the Young and Irvine fit. Use it up to 80 degrees from the zenith.
+
+**More detail:** This is the fit of Young and Irvine (1967) for a true zenith angle, which is the angle to the geometric position of the star before refraction. Above 80 degrees the fit is refused. The result has no unit. The angle is `zenith` in radians.
+
+**Inputs:**
+- `zenith`: angle from straight overhead, in radians. `zenith` from 0 to 80 degrees, including both.
+
+**Result:** The airmass. It has no unit. It is 1 straight overhead, within the fit error stated in the function's documentation.
+
+**It fails when:** Fails with `InvalidInput` when `zenith` is outside its range or is not finite. Fails with `NoValue` when the result is not finite.
+
+**Example:** `let x = airmass_young_irvine(0.0_f64)?; // 1.0`
+
+**Method:** A fixed formula from the published fit, evaluated in the type `T`. Accuracy: see `docs/expansion/air-mass-formulas.md`.
+
+### airmass_hardie
+
+**In plain words:** Gives how much air a star's light crosses, for an apparent zenith angle, by the Hardie fit. Use it up to 85 degrees from the zenith.
+
+**More detail:** This is the fit of Hardie (1962) for an apparent zenith angle, which is the angle after refraction. With `t = sec z - 1` the airmass is `sec z - 0.0018167 t - 0.002875 t^2 - 0.0008083 t^3`. Above 85 degrees the fit is refused. The result has no unit. The angle is `zenith` in radians.
+
+**Inputs:**
+- `zenith`: angle from straight overhead, in radians. `zenith` from 0 to 85 degrees, including both.
+
+**Result:** The airmass. It has no unit. It is 1 straight overhead, within the fit error stated in the function's documentation.
+
+**It fails when:** Fails with `InvalidInput` when `zenith` is outside its range or is not finite. Fails with `NoValue` when the result is not finite.
+
+**Example:** `let x = airmass_hardie(core::f64::consts::FRAC_PI_3)?; // about 1.9945`
+
+**Method:** A fixed formula from the published fit, evaluated in the type `T`. Accuracy: see `docs/expansion/air-mass-formulas.md`.
+
+### airmass_rozenberg
+
+**In plain words:** Gives how much air a star's light crosses, for an apparent zenith angle, by the Rozenberg fit. Use it from the zenith to the horizon; it gives 40 at the horizon.
+
+**More detail:** This is the fit of Rozenberg (1966) for an apparent zenith angle: `1 / (cos z + 0.025 exp(-11 cos z))`. At the horizon `cos z` is 0, so the result is `1 / 0.025 = 40`. The result has no unit. The angle is `zenith` in radians.
+
+**Inputs:**
+- `zenith`: angle from straight overhead, in radians. `zenith` from 0 to pi/2 radians, including both.
+
+**Result:** The airmass. It has no unit. It is 1 straight overhead, within the fit error stated in the function's documentation.
+
+**It fails when:** Fails with `InvalidInput` when `zenith` is outside its range or is not finite. Fails with `NoValue` when the result is not finite.
+
+**Example:** `let x = airmass_rozenberg(core::f64::consts::FRAC_PI_2)?; // 40.0`
+
+**Method:** A fixed formula from the published fit, evaluated in the type `T`. Accuracy: see `docs/expansion/air-mass-formulas.md`.
+
+### airmass_kasten_young
+
+**In plain words:** Gives how much air a star's light crosses, for an apparent zenith angle, by the Kasten and Young fit. Use it from the zenith to the horizon; it gives about 38 at the horizon.
+
+**More detail:** This is the fit of Kasten and Young (1989) for an apparent zenith angle: `1 / (cos z + 0.50572 (96.07995 - z_deg)^-1.6364)`, where `z_deg` is the zenith angle in degrees. At the horizon the result is about 37.9. The result has no unit. The angle is `zenith` in radians.
+
+**Inputs:**
+- `zenith`: angle from straight overhead, in radians. `zenith` from 0 to pi/2 radians, including both.
+
+**Result:** The airmass. It has no unit. It is 1 straight overhead, within the fit error stated in the function's documentation.
+
+**It fails when:** Fails with `InvalidInput` when `zenith` is outside its range or is not finite. Fails with `NoValue` when the result is not finite.
+
+**Example:** `let x = airmass_kasten_young(core::f64::consts::FRAC_PI_3)?; // about 1.9943`
+
+**Method:** A fixed formula from the published fit, evaluated in the type `T`. Accuracy: see `docs/expansion/air-mass-formulas.md`.
+
+### airmass_young
+
+**In plain words:** Gives how much air a star's light crosses, for a true zenith angle, by the Young fit of 1994. Use it from the zenith to the horizon.
+
+**More detail:** This is the fit of Young (1994) for a true zenith angle, a ratio of two cubic polynomials in `c = cos z`. At the horizon the result is about 31.7. The result has no unit. The angle is `zenith` in radians.
+
+**Inputs:**
+- `zenith`: angle from straight overhead, in radians. `zenith` from 0 to pi/2 radians, including both.
+
+**Result:** The airmass. It has no unit. It is 1 straight overhead, within the fit error stated in the function's documentation.
+
+**It fails when:** Fails with `InvalidInput` when `zenith` is outside its range or is not finite. Fails with `NoValue` when the result is not finite.
+
+**Example:** `let x = airmass_young(core::f64::consts::FRAC_PI_3)?; // about 1.9916`
+
+**Method:** A fixed formula from the published fit, evaluated in the type `T`. Accuracy: see `docs/expansion/air-mass-formulas.md`.
+
+### airmass_pickering
+
+**In plain words:** Gives how much air a star's light crosses, for an apparent zenith angle, by the Pickering fit. Use it from the zenith to the horizon; it gives about 38.8 at the horizon.
+
+**More detail:** This is the fit of Pickering (2002) for an apparent zenith angle: `1 / sin(h + 244 / (165 + 47 h^1.1))`, with `h = 90 - z_deg` and the sine argument in degrees. At the horizon the result is about 38.8. The result has no unit. The angle is `zenith` in radians.
+
+**Inputs:**
+- `zenith`: angle from straight overhead, in radians. `zenith` from 0 to pi/2 radians, including both.
+
+**Result:** The airmass. It has no unit. It is 1 straight overhead, within the fit error stated in the function's documentation.
+
+**It fails when:** Fails with `InvalidInput` when `zenith` is outside its range or is not finite. Fails with `NoValue` when the result is not finite.
+
+**Example:** `let x = airmass_pickering(core::f64::consts::FRAC_PI_3)?; // about 1.9932`
+
+**Method:** A fixed formula from the published fit, evaluated in the type `T`. Accuracy: see `docs/expansion/air-mass-formulas.md`.
+
 ## Extinction
 
 [Extinction](https://en.wikipedia.org/wiki/Extinction_(astronomy)) is the loss of starlight in the air. It makes stars look fainter than they are.

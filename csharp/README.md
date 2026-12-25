@@ -1107,6 +1107,7 @@ All numeric inputs below must be finite.
 
 **Example:** `OzoneExtinctionMagnitude(0.1, 2.0)` gives about `0.2171472409516259`.
 
+Not in this language: airmass_young_irvine, airmass_hardie, airmass_rozenberg, airmass_kasten_young, airmass_young, airmass_pickering
 ## Dust and spectra
 
 These methods take `double` numbers and have no `float` form. The first argument of some of them is a whole number: the curve (0 CCM 1989, 1 CCM with O'Donnell 1994, 2 Calzetti 2000, 3 SMC bar of Gordon 2003), the air set (0 Ciddor, 1 Peck and Reeder, 2 Edlen 1953, 3 IUGG 1999) or the convention (0 radio, 1 optical, 2 relativistic).

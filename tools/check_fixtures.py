@@ -17,6 +17,8 @@ ROOT = pathlib.Path(__file__).resolve().parent.parent
 FIX = ROOT / "tests" / "fixtures"
 NEEDED = ["tools/oracle/formulas.py", "tools/oracle/gen_fixtures.py"]
 HEADER = "# generator: tools/oracle/gen_fixtures.py "
+# A fixture written by a separate generator of tools/oracle/ names that generator in its first line.
+HEADERS = (HEADER, "# generator: tools/oracle/gen_airmass_formulas.py ")
 
 
 def check_file(rel: str, digest: str, rows: str) -> list[str]:
@@ -30,7 +32,7 @@ def check_file(rel: str, digest: str, rows: str) -> list[str]:
         errors.append(f"{rel}: sha256 differs from MANIFEST (hand edit, or generator not run)")
     if path.parent == FIX:
         text = data.decode("utf-8").splitlines()
-        if not text or not text[0].startswith(HEADER):
+        if not text or not text[0].startswith(HEADERS):
             errors.append(f"{rel}: first line is not the generator header")
         body = [t for t in text if not t.startswith("#")]
         if len(body) - 1 != int(rows):

@@ -78,7 +78,10 @@ pub use error::Error;
 pub use float::Float;
 pub use types::LineFit;
 
-pub use airmass::{airmass_plane_parallel, airmass_spherical};
+pub use airmass::{
+    airmass_hardie, airmass_kasten_young, airmass_pickering, airmass_plane_parallel,
+    airmass_rozenberg, airmass_spherical, airmass_young, airmass_young_irvine,
+};
 pub use chapman::airmass_exponential;
 pub use extinction::{
     extinction_from_optical_depth, extra_atmospheric_magnitude, langley_fit, observed_magnitude,
