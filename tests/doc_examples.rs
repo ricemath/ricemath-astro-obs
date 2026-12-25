@@ -471,7 +471,12 @@ fn every_spec_function_is_a_documented_public_item() {
         let list = line
             .trim_start_matches("functions: [")
             .trim_end_matches(']');
-        names.extend(list.split(',').map(str::trim));
+        // A `_with` function is in the spec too; it is not generic and is tested in tests/settings.rs.
+        names.extend(
+            list.split(',')
+                .map(str::trim)
+                .filter(|n| !n.ends_with("_with")),
+        );
     }
     assert_eq!(names.len(), 64);
     for name in &names {
