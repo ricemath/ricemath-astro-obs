@@ -15,7 +15,9 @@ const UNCERTAIN_EXCEPTIONS: Record<string, string> = {};
 
 /** The names after the prefix rm_astroobs_ that a header declares. */
 export function cNames(text: string): string[] {
-  return [...new Set([...text.matchAll(/\brm_astroobs_([a-z0-9_]+)\s*\(/g)].map((m) => m[1] ?? ""))];
+  return [
+    ...new Set([...text.matchAll(/\brm_astroobs_([a-z0-9_]+)\s*\(/g)].map((m) => m[1] ?? "")),
+  ];
 }
 
 /** The plain C names without a reason in the lists above that the source does not export. */
@@ -26,7 +28,7 @@ export function missingPlain(headers: string[], source: string): string[] {
     for (const name of cNames(header)) {
       const base = name.replace(/_f32$/, "");
       // The _with forms and the settings functions are not in Excel: the page says so.
-      if (/_with$/.test(base) || /^settings_/.test(base)) continue;
+      if (base.endsWith("_with") || base.startsWith("settings_")) continue;
       if (base in PLAIN_EXCEPTIONS) continue;
       wanted.add(base);
     }
@@ -63,7 +65,10 @@ await test("Given the C header with measured forms, when the add-in is read, the
 });
 
 await test("Given a copy without one function, when the coverage runs, then it fails and names it", (): void => {
-  const plain = plainSource.replace("export function plate_scale(", "export function plate_scale_gone(");
+  const plain = plainSource.replace(
+    "export function plate_scale(",
+    "export function plate_scale_gone(",
+  );
   assert.deepEqual(missingPlain(plainHeaders, plain), ["plate_scale"]);
   const measured = measuredSource.replace("export function plate_scale_u(", "export function x_u(");
   assert.deepEqual(missingMeasured(measuredHeader, measured), ["plate_scale"]);

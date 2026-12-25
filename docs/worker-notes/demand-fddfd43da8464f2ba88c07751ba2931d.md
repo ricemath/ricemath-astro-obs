@@ -1,0 +1,1 @@
+- start: fix review findings (ruff baseline, eslint coverage.test.ts, gnatformat). Plan: inspect, fix, commit.
