@@ -377,7 +377,7 @@ Output:
 
 ### `airmass_young_irvine`
 
-- **In plain words:** Tells you how much air a star's light crosses, with the Young and Irvine formula. The formula takes the true zenith angle.
+- **In plain words:** Gives how much air a star's light crosses, for a true zenith angle, by the Young and Irvine fit. Use it up to 80 degrees from the zenith.
 
 - **Call:** `airmass_young_irvine(zenith: float) -> float`. The form `airmass_young_irvine_f32` has the same argument. It rounds the input to f32 and calculates in f32.
 
@@ -413,7 +413,7 @@ Output:
 
 ### `airmass_hardie`
 
-- **In plain words:** Tells you how much air a star's light crosses, with the Hardie formula. The formula takes the apparent zenith angle.
+- **In plain words:** Gives how much air a star's light crosses, for an apparent zenith angle, by the Hardie fit. Use it up to 85 degrees from the zenith.
 
 - **Call:** `airmass_hardie(zenith: float) -> float`. The form `airmass_hardie_f32` has the same argument. It rounds the input to f32 and calculates in f32.
 
@@ -449,7 +449,7 @@ Output:
 
 ### `airmass_rozenberg`
 
-- **In plain words:** Tells you how much air a star's light crosses, with the Rozenberg formula. The formula takes the apparent zenith angle.
+- **In plain words:** Gives how much air a star's light crosses, for an apparent zenith angle, by the Rozenberg fit. Use it from the zenith to the horizon; it gives 40 at the horizon.
 
 - **Call:** `airmass_rozenberg(zenith: float) -> float`. The form `airmass_rozenberg_f32` has the same argument. It rounds the input to f32 and calculates in f32.
 
@@ -485,7 +485,7 @@ Output:
 
 ### `airmass_kasten_young`
 
-- **In plain words:** Tells you how much air a star's light crosses, with the Kasten and Young formula. The formula takes the apparent zenith angle.
+- **In plain words:** Gives how much air a star's light crosses, for an apparent zenith angle, by the Kasten and Young fit. Use it from the zenith to the horizon; it gives about 38 at the horizon.
 
 - **Call:** `airmass_kasten_young(zenith: float) -> float`. The form `airmass_kasten_young_f32` has the same argument. It rounds the input to f32 and calculates in f32.
 
@@ -521,7 +521,7 @@ Output:
 
 ### `airmass_young`
 
-- **In plain words:** Tells you how much air a star's light crosses, with the Young formula. The formula takes the true zenith angle.
+- **In plain words:** Gives how much air a star's light crosses, for a true zenith angle, by the Young fit of 1994. Use it from the zenith to the horizon.
 
 - **Call:** `airmass_young(zenith: float) -> float`. The form `airmass_young_f32` has the same argument. It rounds the input to f32 and calculates in f32.
 
@@ -557,7 +557,7 @@ Output:
 
 ### `airmass_pickering`
 
-- **In plain words:** Tells you how much air a star's light crosses, with the Pickering formula. The formula takes the apparent zenith angle.
+- **In plain words:** Gives how much air a star's light crosses, for an apparent zenith angle, by the Pickering fit. Use it from the zenith to the horizon; it gives about 38.8 at the horizon.
 
 - **Call:** `airmass_pickering(zenith: float) -> float`. The form `airmass_pickering_f32` has the same argument. It rounds the input to f32 and calculates in f32.
 
@@ -2834,8 +2834,6 @@ The [validation report](https://github.com/ricemath/ricemath-astro-obs/blob/main
 The report gives one number for each function and each number type: the largest error. The error is the distance between the result and the reference, divided by the machine epsilon (the smallest step of the number type) and by a scale for how much the function can amplify a small input error. A value of 1 means one step of the number type. The largest value in the report is 10.460, for `st_magnitude` in f64.
 
 The report does not cover the other 14 functions.
-
-Not in this language: airmass_young_irvine, airmass_hardie, airmass_rozenberg, airmass_kasten_young, airmass_young, airmass_pickering
 
 ## Release notes
 

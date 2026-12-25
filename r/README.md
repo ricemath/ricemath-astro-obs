@@ -723,8 +723,6 @@ Plain calls do not change. A call with plain numbers gives the same value with t
 - Where the result has a jump close to the input, a function with one result stops with a `NoValue` error and a reason.
 - `langley_fit` takes vectors. It does not take measured values.
 
-Not in this language: airmass_young_irvine, airmass_hardie, airmass_rozenberg, airmass_kasten_young, airmass_young, airmass_pickering
-## Dust and spectra
 
 These 16 functions work in double precision only: they have no `single` argument. A first argument named `curve`, `air_set` or `convention` is a whole number: curve 0 CCM 1989, 1 CCM with O'Donnell 1994, 2 Calzetti 2000, 3 SMC bar of Gordon 2003; air set 0 Ciddor 1996, 1 Peck and Reeder, 2 Edlen 1953, 3 IUGG 1999; convention 0 radio, 1 optical, 2 relativistic. An unknown number stops the call with an error of class `ricemath_error` and the field name.
 

@@ -2025,8 +2025,6 @@ The test suite replays reference cases through the MATLAB and Octave gateway. It
 
 The seeing and Dawes limit functions (`dawes_limit`, `seeing_fwhm_fried`, `seeing_fwhm_power`) are built in MATLAB and Octave, with the same bits as the Rust library.
 
-Not in this language: airmass_young_irvine, airmass_hardie, airmass_rozenberg, airmass_kasten_young, airmass_young, airmass_pickering
-
 ## Settings
 
 The settings are a value. `ricemath_astroobs_settings('default', [])` gives them; a call that changes them returns the new settings. The operations are `get`, `get_named`, `set`, `set_named`, `apply_yaml`, `apply_env_text`, `apply_env_var`, `yaml` (the written text), `fingerprint`, `validate` and `copy`. `ricemath_astroobs_settings_load` reads settings from a file (`'file'`), a struct of variables (`'env'`) or the process (`'process'`), and gives the table of keys (`'describe'`).

@@ -156,6 +156,126 @@ static SEXP rmr_airmass_exponential_propagate(SEXP v, SEXP s, SEXP c) {
     return run_propagate(rm_astroobs_airmass_exponential_propagate, 2, v, s, c);
 }
 
+static SEXP rmr_airmass_young_irvine(SEXP zenith) {
+    double zenith_v = (double)arg_num(zenith);
+    rm_astroobs_error_detail detail;
+    memset(&detail, 0, sizeof detail);
+    double out = 0;
+    int32_t st = rm_astroobs_airmass_young_irvine(zenith_v, &out, &detail);
+    double vals[1] = {(double)out};
+    return result(st, vals, 1, &detail);
+}
+
+static SEXP rmr_airmass_young_irvine_f32(SEXP zenith) {
+    float zenith_v = (float)arg_num(zenith);
+    rm_astroobs_error_detail detail;
+    memset(&detail, 0, sizeof detail);
+    float out = 0;
+    int32_t st = rm_astroobs_airmass_young_irvine_f32(zenith_v, &out, &detail);
+    double vals[1] = {(double)out};
+    return result(st, vals, 1, &detail);
+}
+
+static SEXP rmr_airmass_hardie(SEXP zenith) {
+    double zenith_v = (double)arg_num(zenith);
+    rm_astroobs_error_detail detail;
+    memset(&detail, 0, sizeof detail);
+    double out = 0;
+    int32_t st = rm_astroobs_airmass_hardie(zenith_v, &out, &detail);
+    double vals[1] = {(double)out};
+    return result(st, vals, 1, &detail);
+}
+
+static SEXP rmr_airmass_hardie_f32(SEXP zenith) {
+    float zenith_v = (float)arg_num(zenith);
+    rm_astroobs_error_detail detail;
+    memset(&detail, 0, sizeof detail);
+    float out = 0;
+    int32_t st = rm_astroobs_airmass_hardie_f32(zenith_v, &out, &detail);
+    double vals[1] = {(double)out};
+    return result(st, vals, 1, &detail);
+}
+
+static SEXP rmr_airmass_rozenberg(SEXP zenith) {
+    double zenith_v = (double)arg_num(zenith);
+    rm_astroobs_error_detail detail;
+    memset(&detail, 0, sizeof detail);
+    double out = 0;
+    int32_t st = rm_astroobs_airmass_rozenberg(zenith_v, &out, &detail);
+    double vals[1] = {(double)out};
+    return result(st, vals, 1, &detail);
+}
+
+static SEXP rmr_airmass_rozenberg_f32(SEXP zenith) {
+    float zenith_v = (float)arg_num(zenith);
+    rm_astroobs_error_detail detail;
+    memset(&detail, 0, sizeof detail);
+    float out = 0;
+    int32_t st = rm_astroobs_airmass_rozenberg_f32(zenith_v, &out, &detail);
+    double vals[1] = {(double)out};
+    return result(st, vals, 1, &detail);
+}
+
+static SEXP rmr_airmass_kasten_young(SEXP zenith) {
+    double zenith_v = (double)arg_num(zenith);
+    rm_astroobs_error_detail detail;
+    memset(&detail, 0, sizeof detail);
+    double out = 0;
+    int32_t st = rm_astroobs_airmass_kasten_young(zenith_v, &out, &detail);
+    double vals[1] = {(double)out};
+    return result(st, vals, 1, &detail);
+}
+
+static SEXP rmr_airmass_kasten_young_f32(SEXP zenith) {
+    float zenith_v = (float)arg_num(zenith);
+    rm_astroobs_error_detail detail;
+    memset(&detail, 0, sizeof detail);
+    float out = 0;
+    int32_t st = rm_astroobs_airmass_kasten_young_f32(zenith_v, &out, &detail);
+    double vals[1] = {(double)out};
+    return result(st, vals, 1, &detail);
+}
+
+static SEXP rmr_airmass_young(SEXP zenith) {
+    double zenith_v = (double)arg_num(zenith);
+    rm_astroobs_error_detail detail;
+    memset(&detail, 0, sizeof detail);
+    double out = 0;
+    int32_t st = rm_astroobs_airmass_young(zenith_v, &out, &detail);
+    double vals[1] = {(double)out};
+    return result(st, vals, 1, &detail);
+}
+
+static SEXP rmr_airmass_young_f32(SEXP zenith) {
+    float zenith_v = (float)arg_num(zenith);
+    rm_astroobs_error_detail detail;
+    memset(&detail, 0, sizeof detail);
+    float out = 0;
+    int32_t st = rm_astroobs_airmass_young_f32(zenith_v, &out, &detail);
+    double vals[1] = {(double)out};
+    return result(st, vals, 1, &detail);
+}
+
+static SEXP rmr_airmass_pickering(SEXP zenith) {
+    double zenith_v = (double)arg_num(zenith);
+    rm_astroobs_error_detail detail;
+    memset(&detail, 0, sizeof detail);
+    double out = 0;
+    int32_t st = rm_astroobs_airmass_pickering(zenith_v, &out, &detail);
+    double vals[1] = {(double)out};
+    return result(st, vals, 1, &detail);
+}
+
+static SEXP rmr_airmass_pickering_f32(SEXP zenith) {
+    float zenith_v = (float)arg_num(zenith);
+    rm_astroobs_error_detail detail;
+    memset(&detail, 0, sizeof detail);
+    float out = 0;
+    int32_t st = rm_astroobs_airmass_pickering_f32(zenith_v, &out, &detail);
+    double vals[1] = {(double)out};
+    return result(st, vals, 1, &detail);
+}
+
 static SEXP rmr_refraction_from_apparent(SEXP apparent_zenith, SEXP index) {
     double apparent_zenith_v = (double)arg_num(apparent_zenith);
     double index_v = (double)arg_num(index);
@@ -1950,6 +2070,18 @@ static const R_CallMethodDef call_methods[] = {
     {"rmr_airmass_exponential", (DL_FUNC)&rmr_airmass_exponential, 2},
     {"rmr_airmass_exponential_f32", (DL_FUNC)&rmr_airmass_exponential_f32, 2},
     {"rmr_airmass_exponential_propagate", (DL_FUNC)&rmr_airmass_exponential_propagate, 3},
+    {"rmr_airmass_young_irvine", (DL_FUNC)&rmr_airmass_young_irvine, 1},
+    {"rmr_airmass_young_irvine_f32", (DL_FUNC)&rmr_airmass_young_irvine_f32, 1},
+    {"rmr_airmass_hardie", (DL_FUNC)&rmr_airmass_hardie, 1},
+    {"rmr_airmass_hardie_f32", (DL_FUNC)&rmr_airmass_hardie_f32, 1},
+    {"rmr_airmass_rozenberg", (DL_FUNC)&rmr_airmass_rozenberg, 1},
+    {"rmr_airmass_rozenberg_f32", (DL_FUNC)&rmr_airmass_rozenberg_f32, 1},
+    {"rmr_airmass_kasten_young", (DL_FUNC)&rmr_airmass_kasten_young, 1},
+    {"rmr_airmass_kasten_young_f32", (DL_FUNC)&rmr_airmass_kasten_young_f32, 1},
+    {"rmr_airmass_young", (DL_FUNC)&rmr_airmass_young, 1},
+    {"rmr_airmass_young_f32", (DL_FUNC)&rmr_airmass_young_f32, 1},
+    {"rmr_airmass_pickering", (DL_FUNC)&rmr_airmass_pickering, 1},
+    {"rmr_airmass_pickering_f32", (DL_FUNC)&rmr_airmass_pickering_f32, 1},
     {"rmr_refraction_from_apparent", (DL_FUNC)&rmr_refraction_from_apparent, 2},
     {"rmr_refraction_from_apparent_f32", (DL_FUNC)&rmr_refraction_from_apparent_f32, 2},
     {"rmr_refraction_from_apparent_propagate", (DL_FUNC)&rmr_refraction_from_apparent_propagate, 3},

@@ -15,6 +15,30 @@ airmass_exponential <- function(zenith, radius_ratio, single = FALSE) {
   .rm_call(if (isTRUE(single)) "rmr_airmass_exponential_f32" else "rmr_airmass_exponential", list(zenith, radius_ratio), FALSE)
 }
 
+airmass_young_irvine <- function(zenith, single = FALSE) {
+  .rm_call(if (isTRUE(single)) "rmr_airmass_young_irvine_f32" else "rmr_airmass_young_irvine", list(zenith), FALSE)
+}
+
+airmass_hardie <- function(zenith, single = FALSE) {
+  .rm_call(if (isTRUE(single)) "rmr_airmass_hardie_f32" else "rmr_airmass_hardie", list(zenith), FALSE)
+}
+
+airmass_rozenberg <- function(zenith, single = FALSE) {
+  .rm_call(if (isTRUE(single)) "rmr_airmass_rozenberg_f32" else "rmr_airmass_rozenberg", list(zenith), FALSE)
+}
+
+airmass_kasten_young <- function(zenith, single = FALSE) {
+  .rm_call(if (isTRUE(single)) "rmr_airmass_kasten_young_f32" else "rmr_airmass_kasten_young", list(zenith), FALSE)
+}
+
+airmass_young <- function(zenith, single = FALSE) {
+  .rm_call(if (isTRUE(single)) "rmr_airmass_young_f32" else "rmr_airmass_young", list(zenith), FALSE)
+}
+
+airmass_pickering <- function(zenith, single = FALSE) {
+  .rm_call(if (isTRUE(single)) "rmr_airmass_pickering_f32" else "rmr_airmass_pickering", list(zenith), FALSE)
+}
+
 refraction_from_apparent <- function(apparent_zenith, index, single = FALSE) {
   if (is.object(apparent_zenith) || is.object(index)) return(.rm_uncertain("refraction_from_apparent", c("apparent_zenith", "index"), list(apparent_zenith, index), single, parent.frame(), function() .rm_call(if (isTRUE(single)) "rmr_refraction_from_apparent_f32" else "rmr_refraction_from_apparent", list(apparent_zenith, index), FALSE)))
   .rm_call(if (isTRUE(single)) "rmr_refraction_from_apparent_f32" else "rmr_refraction_from_apparent", list(apparent_zenith, index), FALSE)

@@ -826,7 +826,7 @@ Single-precision twin of L</airmass_exponential>. It takes the same inputs. It r
 
 =head2 airmass_young_irvine
 
-B<In plain words:> Tells you how much air a star's light crosses, with the Young and Irvine formula. The formula takes the true zenith angle.
+B<In plain words:> Gives how much air a star's light crosses, for a true zenith angle, by the Young and Irvine fit. Use it up to 80 degrees from the zenith.
 
 B<Call:> C<my $result = airmass_young_irvine( $zenith );>
 
@@ -861,7 +861,7 @@ Single-precision twin of L</airmass_young_irvine>. It takes the same input. It r
 
 =head2 airmass_hardie
 
-B<In plain words:> Tells you how much air a star's light crosses, with the Hardie formula. The formula takes the apparent zenith angle.
+B<In plain words:> Gives how much air a star's light crosses, for an apparent zenith angle, by the Hardie fit. Use it up to 85 degrees from the zenith.
 
 B<Call:> C<my $result = airmass_hardie( $zenith );>
 
@@ -896,7 +896,7 @@ Single-precision twin of L</airmass_hardie>. It takes the same input. It rounds 
 
 =head2 airmass_rozenberg
 
-B<In plain words:> Tells you how much air a star's light crosses, with the Rozenberg formula. The formula takes the apparent zenith angle.
+B<In plain words:> Gives how much air a star's light crosses, for an apparent zenith angle, by the Rozenberg fit. Use it from the zenith to the horizon; it gives 40 at the horizon.
 
 B<Call:> C<my $result = airmass_rozenberg( $zenith );>
 
@@ -931,7 +931,7 @@ Single-precision twin of L</airmass_rozenberg>. It takes the same input. It roun
 
 =head2 airmass_kasten_young
 
-B<In plain words:> Tells you how much air a star's light crosses, with the Kasten and Young formula. The formula takes the apparent zenith angle.
+B<In plain words:> Gives how much air a star's light crosses, for an apparent zenith angle, by the Kasten and Young fit. Use it from the zenith to the horizon; it gives about 38 at the horizon.
 
 B<Call:> C<my $result = airmass_kasten_young( $zenith );>
 
@@ -966,7 +966,7 @@ Single-precision twin of L</airmass_kasten_young>. It takes the same input. It r
 
 =head2 airmass_young
 
-B<In plain words:> Tells you how much air a star's light crosses, with the Young formula. The formula takes the true zenith angle.
+B<In plain words:> Gives how much air a star's light crosses, for a true zenith angle, by the Young fit of 1994. Use it from the zenith to the horizon.
 
 B<Call:> C<my $result = airmass_young( $zenith );>
 
@@ -1001,7 +1001,7 @@ Single-precision twin of L</airmass_young>. It takes the same input. It rounds t
 
 =head2 airmass_pickering
 
-B<In plain words:> Tells you how much air a star's light crosses, with the Pickering formula. The formula takes the apparent zenith angle.
+B<In plain words:> Gives how much air a star's light crosses, for an apparent zenith angle, by the Pickering fit. Use it from the zenith to the horizon; it gives about 38.8 at the horizon.
 
 B<Call:> C<my $result = airmass_pickering( $zenith );>
 
