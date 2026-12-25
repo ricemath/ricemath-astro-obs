@@ -433,6 +433,7 @@ fn every_spec_function_is_a_documented_public_item() {
     // function of src/ with an Errors section, and src/ has no public function outside the specs.
     let specs = [
         include_str!("../spec/airmass.yaml"),
+        include_str!("../spec/airmass_formulas.yaml"),
         include_str!("../spec/ccdeq.yaml"),
         include_str!("../spec/chapman.yaml"),
         include_str!("../spec/extinction.yaml"),
