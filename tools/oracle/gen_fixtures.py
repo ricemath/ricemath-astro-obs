@@ -195,6 +195,10 @@ class Gen:
         except fm.NoValueError:
             self.row(fn, fn.fields[0], a, "NoValue")
             return
+        if any(isinstance(v, mp.mpc) for v in o.values()):
+            # outside the real domain (a value of the type just above pi/2): left out
+            self.left_out += 1
+            return
         if any(abs(v) > self.typ.max for v in o.values()):
             self.row(fn, fn.fields[0], a, "NoValue")
             return
