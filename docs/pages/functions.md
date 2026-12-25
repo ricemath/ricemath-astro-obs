@@ -111,6 +111,10 @@ The star looks one magnitude fainter than it is. Each function takes plain numbe
 
 ![Flat focal plane: the offset on the sensor is f times tan of the angle in the sky](../images/focal-plane.svg)
 
+## Languages that have the six air mass formulas
+
+The functions `airmass_young_irvine`, `airmass_hardie`, `airmass_rozenberg`, `airmass_kasten_young`, `airmass_young` and `airmass_pickering` are in Rust, Go, Ada, JavaScript and the Excel add-in. Each takes a zenith angle in radians and returns the airmass. The Go page has an example whose output the gate checks.
+
 ## Languages that have the dust and spectrum functions
 
 The dust functions (`dust_extinction_ratio` to `stellar_colour_excess`) and the spectrum functions (`air_refractivity` to `log10_nu_l_nu`) are in Rust, Go, JavaScript and TypeScript, and the Excel add-in. Go takes a curve, an air set or a velocity convention as a value. JavaScript and Excel take it as a number: curve 0 to 3 (`CCM89`, `CCM89_ODONNELL94`, `CALZETTI00`, `SMC_BAR_G03`), air set 0 to 3 (Ciddor, Peck and Reeder, Edlen, IUGG), convention 0 to 2 (radio, optical, relativistic). Each language page has an example whose output the gate checks: [Go](../go.md), [JavaScript](../../wasm/js/README.md) and [Excel](../excel.md). Ada does not have these functions yet.

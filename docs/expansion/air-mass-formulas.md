@@ -42,5 +42,8 @@ The table values are from `tools/oracle/gen_airmass_formulas.py` (mpmath, 50 dig
 - Uncertainty forms (`_u`, `_u_f32`, `_propagate`): not added in this pass. The first-order rule is a derivative of each formula, which needs its own tests; the task allowed the later rows to add them. No function here has an uncertainty form yet.
 - Reference values in the fixture table `tests/fixtures/values.tsv`: not added. The fixture rule says fixtures come from `tools/oracle/gen_fixtures.py`, which this pass does not change. The reference table is `tests/data/airmass_formulas.tsv`, made by its own generator.
 - Route X (numpy float64) for these formulas: not run in this pass, because the numpy check is not part of the generator here.
-- A Go port: left to a later task, as the Go inventory list in `go/snr_test.go` records (`pendingGoText`).
 - The C, Python and other bindings: left to later tasks, as the `Not in this language:` lines record.
+
+## Languages that have the functions now
+
+Rust, Go (`AirmassYoungIrvine` and five more, in `go/airmass.go`), Ada (`Airmass_Young_Irvine` and five more, in package `Ricemath_Astro_Obs.Airmass`), WebAssembly and JavaScript, and the Excel add-in. Every language offers all six functions. The C library and the languages over it are a separate task.
