@@ -185,23 +185,30 @@ for my $row (@functions) {
 # Dust and spectrum functions: double only, no _f32 twin. The first argument of some is a whole number.
 my @double_only = (
     [qw(dust_extinction_ratio rm_astroobs_dust_extinction_ratio 1 curve wavelength_um r_v)],
-    [qw(dust_extinction_coefficient rm_astroobs_dust_extinction_coefficient 1 curve wavelength_um r_v)],
+    [   qw(dust_extinction_coefficient rm_astroobs_dust_extinction_coefficient 1 curve wavelength_um r_v)
+    ],
     [   qw(dust_extinction_magnitude rm_astroobs_dust_extinction_magnitude 1 curve wavelength_um r_v colour_excess)
     ],
-    [qw(flux_corrected_for_extinction rm_astroobs_flux_corrected_for_extinction 0 flux extinction_magnitude)],
+    [   qw(flux_corrected_for_extinction rm_astroobs_flux_corrected_for_extinction 0 flux extinction_magnitude)
+    ],
     [   qw(colour_excess_from_line_ratio rm_astroobs_colour_excess_from_line_ratio 0 observed_ratio intrinsic_ratio k_numerator k_denominator)
     ],
-    [qw(stellar_colour_excess rm_astroobs_stellar_colour_excess 0 nebular_colour_excess stellar_to_nebular)],
+    [   qw(stellar_colour_excess rm_astroobs_stellar_colour_excess 0 nebular_colour_excess stellar_to_nebular)
+    ],
     [qw(air_refractivity rm_astroobs_air_refractivity 1 air_set vacuum_wavelength)],
-    [qw(air_wavelength_from_vacuum rm_astroobs_air_wavelength_from_vacuum 1 air_set vacuum_wavelength)],
-    [qw(vacuum_wavelength_from_air rm_astroobs_vacuum_wavelength_from_air 1 air_set air_wavelength)],
+    [   qw(air_wavelength_from_vacuum rm_astroobs_air_wavelength_from_vacuum 1 air_set vacuum_wavelength)
+    ],
+    [   qw(vacuum_wavelength_from_air rm_astroobs_vacuum_wavelength_from_air 1 air_set air_wavelength)
+    ],
     [qw(velocity_from_redshift rm_astroobs_velocity_from_redshift 1 convention redshift)],
     [qw(redshift_from_velocity rm_astroobs_redshift_from_velocity 1 convention velocity_km_s)],
-    [qw(velocity_from_wavelength rm_astroobs_velocity_from_wavelength 1 convention wavelength rest_wavelength)],
+    [   qw(velocity_from_wavelength rm_astroobs_velocity_from_wavelength 1 convention wavelength rest_wavelength)
+    ],
     [qw(line_width_km_s rm_astroobs_line_width_km_s 0 width wavelength)],
     [qw(line_width_intrinsic rm_astroobs_line_width_intrinsic 0 observed_width instrumental_width)],
     [qw(k_correction_power_law rm_astroobs_k_correction_power_law 0 redshift spectral_index)],
-    [qw(log10_nu_l_nu rm_astroobs_log10_nu_l_nu 0 flux_density_jy wavelength luminosity_distance_pc)],
+    [   qw(log10_nu_l_nu rm_astroobs_log10_nu_l_nu 0 flux_density_jy wavelength luminosity_distance_pc)
+    ],
 );
 
 for my $row (@double_only) {
