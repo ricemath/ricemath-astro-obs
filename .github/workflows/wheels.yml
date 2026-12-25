@@ -110,6 +110,70 @@ jobs:
           name: wheels-${{ matrix.name }}
           path: wheelhouse/*.whl
 
+  # Source package: installs on any platform that has Rust. Artifacts are named extra-*, so publish
+  # (which takes wheels-* only) does not upload them.
+  sdist:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        with:
+          python-version: "3.12"
+      - uses: dtolnay/rust-toolchain@e97e2d8cc328f1b50210efc529dca0028893a2d9 # stable
+        with:
+          toolchain: stable
+      - name: Build the source package
+        shell: bash
+        run: |
+          python -m pip install "maturin>=1.7,<2" pytest
+          (cd python && python -m maturin sdist --out ../sdist-out)
+          cargo run --locked --quiet --release -p "$LIB_WASM_PACKAGE" --example "$LIB_REPLAY_EXAMPLE" > fixture_results.tsv
+      - name: Install the source package and replay
+        shell: bash
+        run: CARGO_NET_OFFLINE=false bash tools/python/sdist_install_check.sh sdist-out fixture_results.tsv
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: extra-sdist
+          path: sdist-out/*.tar.gz
+
+  # Free-threaded Python 3.14t: no abi3 wheel exists for it, so the wheel is built with the
+  # free-threaded feature. Runs only for a manual start and for tags that end with .0.0.
+  freethreaded:
+    if: github.event_name == 'workflow_dispatch' || endsWith(github.ref, '.0.0')
+    name: freethreaded-${{ matrix.python }}-${{ matrix.os }}
+    runs-on: ${{ matrix.os }}
+    strategy:
+      fail-fast: false
+      matrix:
+        python: ["3.14t"]
+        os: [ubuntu-24.04, macos-15, windows-2025]
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        with:
+          python-version: ${{ matrix.python }}
+      - uses: dtolnay/rust-toolchain@e97e2d8cc328f1b50210efc529dca0028893a2d9 # stable
+        with:
+          toolchain: stable
+      - name: Build the wheel
+        shell: bash
+        run: |
+          python -m pip install "maturin>=1.7,<2" pytest
+          (cd python && python -m maturin build --release --locked --no-default-features --features free-threaded -i python --out ../wheelhouse)
+      - name: Install, check the GIL, replay and four threads
+        shell: bash
+        run: |
+          python -m pip install --no-deps --no-index --find-links wheelhouse "$LIB_PYTHON_PACKAGE"
+          python -c "import sys, pyrmathastroobs; assert not sys._is_gil_enabled()"
+          cargo run --locked --quiet --release -p "$LIB_WASM_PACKAGE" --example "$LIB_REPLAY_EXAMPLE" > fixture_results.tsv
+          mkdir -p wheel-run && cd wheel-run
+          export "$LIB_REPLAY_VARIABLE=$GITHUB_WORKSPACE/fixture_results.tsv" RICEMATH_ASTRO_OBS_EXPECT_BACKEND=pyo3
+          python -m pytest -q -p no:cacheprovider --rootdir . "$GITHUB_WORKSPACE/python/tests/test_replay.py" "$GITHUB_WORKSPACE/python/tests/test_threads_four.py"
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: extra-freethreaded-${{ matrix.python }}-${{ matrix.os }}
+          path: wheelhouse/*.whl
+
   # Runs only for a py-v* tag. It needs every build job, so no wheel is published unless all of them
   # built and passed the replay test. PyPI trusted publishing: the id-token is the only credential.
   publish:
