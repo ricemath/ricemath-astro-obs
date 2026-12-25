@@ -53,6 +53,18 @@ export interface Functions {
   airmassSpherical(zenith: Measurable, radiusRatio: Measurable): MeasuredResult;
   airmassExponential(zenith: number, radiusRatio: number): number;
   airmassExponential(zenith: Measurable, radiusRatio: Measurable): MeasuredResult;
+  airmassYoungIrvine(zenith: number): number;
+  airmassYoungIrvine(zenith: Measurable): MeasuredResult;
+  airmassHardie(zenith: number): number;
+  airmassHardie(zenith: Measurable): MeasuredResult;
+  airmassRozenberg(zenith: number): number;
+  airmassRozenberg(zenith: Measurable): MeasuredResult;
+  airmassKastenYoung(zenith: number): number;
+  airmassKastenYoung(zenith: Measurable): MeasuredResult;
+  airmassYoung(zenith: number): number;
+  airmassYoung(zenith: Measurable): MeasuredResult;
+  airmassPickering(zenith: number): number;
+  airmassPickering(zenith: Measurable): MeasuredResult;
   refractionFromApparent(apparentZenith: number, index: number): number;
   refractionFromApparent(apparentZenith: Measurable, index: Measurable): MeasuredResult;
   refractionFromTrue(trueZenith: number, index: number): number;
