@@ -1732,6 +1732,262 @@ fprintf('%s\n', ricemath.astroobs.version());
 
 - **Method:** It returns the version text of the C library.
 
+### `dust_extinction_ratio`
+
+- **In plain words:** Gives the ratio A(lambda)/A(V) of a dust curve at one wavelength.
+- **Call:** `ricemath.astroobs.dust_extinction_ratio(curve, wavelength_um, r_v)`. This function has no single-precision form of its own: a single input gives a single result that is rounded from the double result.
+- **Inputs:** `curve`: 0 CCM 1989, 1 CCM with O'Donnell 1994, 2 Calzetti 2000, 3 SMC bar of Gordon 2003 (none). `wavelength_um`: wavelength (micrometre). `r_v`: total to selective extinction (none). A name that is a curve, air set or convention is a whole number (see `docs/c-api.md`).
+- **Result:** The ratio of the extinction at the wavelength to the extinction in V.
+- **Errors:** Invalid inputs, or an unknown whole number, return `invalid_input`; a result that is not finite returns `no_value`.
+- **Example:**
+
+```matlab
+fprintf('%.8g\n', ricemath.astroobs.dust_extinction_ratio(0, 1/1.82, 3.1));
+```
+```text
+1
+```
+
+### `dust_extinction_coefficient`
+
+- **In plain words:** Gives A(lambda)/E(B-V) of a dust curve at one wavelength.
+- **Call:** `ricemath.astroobs.dust_extinction_coefficient(curve, wavelength_um, r_v)`. This function has no single-precision form of its own: a single input gives a single result that is rounded from the double result.
+- **Inputs:** `curve`: curve number, as for dust_extinction_ratio (none). `wavelength_um`: wavelength (micrometre). `r_v`: total to selective extinction (none). A name that is a curve, air set or convention is a whole number (see `docs/c-api.md`).
+- **Result:** Magnitudes of extinction for each magnitude of E(B-V).
+- **Errors:** Invalid inputs, or an unknown whole number, return `invalid_input`; a result that is not finite returns `no_value`.
+- **Example:**
+
+```matlab
+fprintf('%.8g\n', ricemath.astroobs.dust_extinction_coefficient(0, 0.55, 3.1));
+```
+```text
+3.096435
+```
+
+### `dust_extinction_magnitude`
+
+- **In plain words:** Gives the extinction in magnitudes at one wavelength for a colour excess.
+- **Call:** `ricemath.astroobs.dust_extinction_magnitude(curve, wavelength_um, r_v, colour_excess)`. This function has no single-precision form of its own: a single input gives a single result that is rounded from the double result.
+- **Inputs:** `curve`: curve number, as for dust_extinction_ratio (none). `wavelength_um`: wavelength (micrometre). `r_v`: total to selective extinction (none). `colour_excess`: E(B-V) (magnitude). A name that is a curve, air set or convention is a whole number (see `docs/c-api.md`).
+- **Result:** The extinction in magnitudes.
+- **Errors:** Invalid inputs, or an unknown whole number, return `invalid_input`; a result that is not finite returns `no_value`.
+- **Example:**
+
+```matlab
+fprintf('%.8g\n', ricemath.astroobs.dust_extinction_magnitude(0, 0.55, 3.1, 0.3));
+```
+```text
+0.9289305
+```
+
+### `flux_corrected_for_extinction`
+
+- **In plain words:** Gives the flux that a source would have without dust extinction.
+- **Call:** `ricemath.astroobs.flux_corrected_for_extinction(flux, extinction_magnitude)`. This function has no single-precision form of its own: a single input gives a single result that is rounded from the double result.
+- **Inputs:** `flux`: observed flux (any flux unit). `extinction_magnitude`: extinction (magnitude). A name that is a curve, air set or convention is a whole number (see `docs/c-api.md`).
+- **Result:** The corrected flux in the unit of the input.
+- **Errors:** Invalid inputs, or an unknown whole number, return `invalid_input`; a result that is not finite returns `no_value`.
+- **Example:**
+
+```matlab
+fprintf('%.8g\n', ricemath.astroobs.flux_corrected_for_extinction(10, 0.5));
+```
+```text
+15.848932
+```
+
+### `colour_excess_from_line_ratio`
+
+- **In plain words:** Gives E(B-V) from an observed line ratio, for example the Balmer decrement.
+- **Call:** `ricemath.astroobs.colour_excess_from_line_ratio(observed_ratio, intrinsic_ratio, k_numerator, k_denominator)`. This function has no single-precision form of its own: a single input gives a single result that is rounded from the double result.
+- **Inputs:** `observed_ratio`: observed line ratio (none). `intrinsic_ratio`: intrinsic line ratio (none). `k_numerator`: curve value at the first line (none). `k_denominator`: curve value at the second line (none). A name that is a curve, air set or convention is a whole number (see `docs/c-api.md`).
+- **Result:** The colour excess E(B-V) in magnitudes.
+- **Errors:** Invalid inputs, or an unknown whole number, return `invalid_input`; a result that is not finite returns `no_value`.
+- **Example:**
+
+```matlab
+fprintf('%.8g\n', ricemath.astroobs.colour_excess_from_line_ratio(3.5, 2.86, 3.33, 2.53));
+```
+```text
+-0.27406879
+```
+
+### `stellar_colour_excess`
+
+- **In plain words:** Gives the stellar colour excess from the nebular one.
+- **Call:** `ricemath.astroobs.stellar_colour_excess(nebular_colour_excess, stellar_to_nebular)`. This function has no single-precision form of its own: a single input gives a single result that is rounded from the double result.
+- **Inputs:** `nebular_colour_excess`: nebular E(B-V) (magnitude). `stellar_to_nebular`: ratio of stellar to nebular excess (none). A name that is a curve, air set or convention is a whole number (see `docs/c-api.md`).
+- **Result:** The stellar E(B-V) in magnitudes.
+- **Errors:** Invalid inputs, or an unknown whole number, return `invalid_input`; a result that is not finite returns `no_value`.
+- **Example:**
+
+```matlab
+fprintf('%.8g\n', ricemath.astroobs.stellar_colour_excess(0.4, 0.44));
+```
+```text
+0.176
+```
+
+### `air_refractivity`
+
+- **In plain words:** Gives n - 1 of air for a vacuum wavelength.
+- **Call:** `ricemath.astroobs.air_refractivity(air_set, vacuum_wavelength)`. This function has no single-precision form of its own: a single input gives a single result that is rounded from the double result.
+- **Inputs:** `air_set`: 0 Ciddor 1996, 1 Peck and Reeder, 2 Edlen 1953, 3 IUGG 1999 (none). `vacuum_wavelength`: vacuum wavelength (angstrom). A name that is a curve, air set or convention is a whole number (see `docs/c-api.md`).
+- **Result:** The value n - 1, without unit.
+- **Errors:** Invalid inputs, or an unknown whole number, return `invalid_input`; a result that is not finite returns `no_value`.
+- **Example:**
+
+```matlab
+fprintf('%.8g\n', ricemath.astroobs.air_refractivity(0, 5500));
+```
+```text
+0.00027783764
+```
+
+### `air_wavelength_from_vacuum`
+
+- **In plain words:** Changes a vacuum wavelength into the wavelength in air.
+- **Call:** `ricemath.astroobs.air_wavelength_from_vacuum(air_set, vacuum_wavelength)`. This function has no single-precision form of its own: a single input gives a single result that is rounded from the double result.
+- **Inputs:** `air_set`: air set, as for air_refractivity (none). `vacuum_wavelength`: vacuum wavelength (angstrom). A name that is a curve, air set or convention is a whole number (see `docs/c-api.md`).
+- **Result:** The wavelength in air, in angstrom.
+- **Errors:** Invalid inputs, or an unknown whole number, return `invalid_input`; a result that is not finite returns `no_value`.
+- **Example:**
+
+```matlab
+fprintf('%.8g\n', ricemath.astroobs.air_wavelength_from_vacuum(0, 5500));
+```
+```text
+5498.4723
+```
+
+### `vacuum_wavelength_from_air`
+
+- **In plain words:** Changes a wavelength in air into the vacuum wavelength.
+- **Call:** `ricemath.astroobs.vacuum_wavelength_from_air(air_set, air_wavelength)`. This function has no single-precision form of its own: a single input gives a single result that is rounded from the double result.
+- **Inputs:** `air_set`: air set, as for air_refractivity (none). `air_wavelength`: wavelength in air (angstrom). A name that is a curve, air set or convention is a whole number (see `docs/c-api.md`).
+- **Result:** The vacuum wavelength in angstrom.
+- **Errors:** Invalid inputs, or an unknown whole number, return `invalid_input`; a result that is not finite returns `no_value`.
+- **Example:**
+
+```matlab
+fprintf('%.8g\n', ricemath.astroobs.vacuum_wavelength_from_air(0, 5500));
+```
+```text
+5501.5281
+```
+
+### `velocity_from_redshift`
+
+- **In plain words:** Gives a velocity from a redshift in one of three conventions.
+- **Call:** `ricemath.astroobs.velocity_from_redshift(convention, redshift)`. This function has no single-precision form of its own: a single input gives a single result that is rounded from the double result.
+- **Inputs:** `convention`: 0 radio, 1 optical, 2 relativistic (none). `redshift`: redshift (none). A name that is a curve, air set or convention is a whole number (see `docs/c-api.md`).
+- **Result:** The velocity in km/s.
+- **Errors:** Invalid inputs, or an unknown whole number, return `invalid_input`; a result that is not finite returns `no_value`.
+- **Example:**
+
+```matlab
+fprintf('%.8g\n', ricemath.astroobs.velocity_from_redshift(2, 0.1));
+```
+```text
+28487.066
+```
+
+### `redshift_from_velocity`
+
+- **In plain words:** Gives a redshift from a velocity in one of three conventions.
+- **Call:** `ricemath.astroobs.redshift_from_velocity(convention, velocity_km_s)`. This function has no single-precision form of its own: a single input gives a single result that is rounded from the double result.
+- **Inputs:** `convention`: 0 radio, 1 optical, 2 relativistic (none). `velocity_km_s`: velocity (km/s). A name that is a curve, air set or convention is a whole number (see `docs/c-api.md`).
+- **Result:** The redshift, without unit.
+- **Errors:** Invalid inputs, or an unknown whole number, return `invalid_input`; a result that is not finite returns `no_value`.
+- **Example:**
+
+```matlab
+fprintf('%.8g\n', ricemath.astroobs.redshift_from_velocity(2, 1000));
+```
+```text
+0.0033412228
+```
+
+### `velocity_from_wavelength`
+
+- **In plain words:** Gives a velocity from an observed and a rest wavelength.
+- **Call:** `ricemath.astroobs.velocity_from_wavelength(convention, wavelength, rest_wavelength)`. This function has no single-precision form of its own: a single input gives a single result that is rounded from the double result.
+- **Inputs:** `convention`: 0 radio, 1 optical, 2 relativistic (none). `wavelength`: observed wavelength (angstrom). `rest_wavelength`: rest wavelength (angstrom). A name that is a curve, air set or convention is a whole number (see `docs/c-api.md`).
+- **Result:** The velocity in km/s.
+- **Errors:** Invalid inputs, or an unknown whole number, return `invalid_input`; a result that is not finite returns `no_value`.
+- **Example:**
+
+```matlab
+fprintf('%.8g\n', ricemath.astroobs.velocity_from_wavelength(1, 6570, 6562.8));
+```
+```text
+328.90012
+```
+
+### `line_width_km_s`
+
+- **In plain words:** Changes a line width into km/s.
+- **Call:** `ricemath.astroobs.line_width_km_s(width, wavelength)`. This function has no single-precision form of its own: a single input gives a single result that is rounded from the double result.
+- **Inputs:** `width`: line width (any length unit). `wavelength`: line centre (same unit as width). A name that is a curve, air set or convention is a whole number (see `docs/c-api.md`).
+- **Result:** The width in km/s.
+- **Errors:** Invalid inputs, or an unknown whole number, return `invalid_input`; a result that is not finite returns `no_value`.
+- **Example:**
+
+```matlab
+fprintf('%.8g\n', ricemath.astroobs.line_width_km_s(2, 6562.8));
+```
+```text
+91.361144
+```
+
+### `line_width_intrinsic`
+
+- **In plain words:** Removes the width of the instrument from an observed line width.
+- **Call:** `ricemath.astroobs.line_width_intrinsic(observed_width, instrumental_width)`. This function has no single-precision form of its own: a single input gives a single result that is rounded from the double result.
+- **Inputs:** `observed_width`: observed width (any unit). `instrumental_width`: instrument width (same unit). A name that is a curve, air set or convention is a whole number (see `docs/c-api.md`).
+- **Result:** The intrinsic width in the unit of the inputs.
+- **Errors:** Invalid inputs, or an unknown whole number, return `invalid_input`; a result that is not finite returns `no_value`.
+- **Example:**
+
+```matlab
+fprintf('%.8g\n', ricemath.astroobs.line_width_intrinsic(5, 3));
+```
+```text
+4
+```
+
+### `k_correction_power_law`
+
+- **In plain words:** Gives the K-correction of a power-law spectrum.
+- **Call:** `ricemath.astroobs.k_correction_power_law(redshift, spectral_index)`. This function has no single-precision form of its own: a single input gives a single result that is rounded from the double result.
+- **Inputs:** `redshift`: redshift (none). `spectral_index`: spectral index (none). A name that is a curve, air set or convention is a whole number (see `docs/c-api.md`).
+- **Result:** The K-correction in magnitudes.
+- **Errors:** Invalid inputs, or an unknown whole number, return `invalid_input`; a result that is not finite returns `no_value`.
+- **Example:**
+
+```matlab
+fprintf('%.8g\n', ricemath.astroobs.k_correction_power_law(0.5, -0.7));
+```
+```text
+-0.13206844
+```
+
+### `log10_nu_l_nu`
+
+- **In plain words:** Gives log10 of nu L_nu in erg/s from a flux density.
+- **Call:** `ricemath.astroobs.log10_nu_l_nu(flux_density_jy, wavelength, luminosity_distance_pc)`. This function has no single-precision form of its own: a single input gives a single result that is rounded from the double result.
+- **Inputs:** `flux_density_jy`: flux density (Jy). `wavelength`: wavelength (angstrom). `luminosity_distance_pc`: luminosity distance (parsec). A name that is a curve, air set or convention is a whole number (see `docs/c-api.md`).
+- **Result:** The log10 of nu L_nu in erg/s.
+- **Errors:** Invalid inputs, or an unknown whole number, return `invalid_input`; a result that is not finite returns `no_value`.
+- **Example:**
+
+```matlab
+fprintf('%.8g\n', ricemath.astroobs.log10_nu_l_nu(1e-3, 5500, 1e8));
+```
+```text
+42.814369
+```
+
 ## Errors
 
 A call with one output throws an error when the C library reports one. The identifiers are:

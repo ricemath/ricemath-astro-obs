@@ -250,5 +250,36 @@ internal static partial class Native
     internal static partial int rm_astroobs_magnitude_total(in double magnitudes, nuint magnitudes_len, out double result, ref ErrorDetail detail);
     [LibraryImport(Library, EntryPoint = "rm_astroobs_magnitude_total_f32")]
     internal static partial int rm_astroobs_magnitude_total_f32(in float magnitudes, nuint magnitudes_len, out float result, ref ErrorDetail detail);
-
+    [LibraryImport(Library, EntryPoint = "rm_astroobs_dust_extinction_ratio")]
+    internal static partial int rm_astroobs_dust_extinction_ratio(int curve, double wavelength_um, double r_v, out double result, ref ErrorDetail detail);
+    [LibraryImport(Library, EntryPoint = "rm_astroobs_dust_extinction_coefficient")]
+    internal static partial int rm_astroobs_dust_extinction_coefficient(int curve, double wavelength_um, double r_v, out double result, ref ErrorDetail detail);
+    [LibraryImport(Library, EntryPoint = "rm_astroobs_dust_extinction_magnitude")]
+    internal static partial int rm_astroobs_dust_extinction_magnitude(int curve, double wavelength_um, double r_v, double colour_excess, out double result, ref ErrorDetail detail);
+    [LibraryImport(Library, EntryPoint = "rm_astroobs_flux_corrected_for_extinction")]
+    internal static partial int rm_astroobs_flux_corrected_for_extinction(double flux, double extinction_magnitude, out double result, ref ErrorDetail detail);
+    [LibraryImport(Library, EntryPoint = "rm_astroobs_colour_excess_from_line_ratio")]
+    internal static partial int rm_astroobs_colour_excess_from_line_ratio(double observed_ratio, double intrinsic_ratio, double k_numerator, double k_denominator, out double result, ref ErrorDetail detail);
+    [LibraryImport(Library, EntryPoint = "rm_astroobs_stellar_colour_excess")]
+    internal static partial int rm_astroobs_stellar_colour_excess(double nebular_colour_excess, double stellar_to_nebular, out double result, ref ErrorDetail detail);
+    [LibraryImport(Library, EntryPoint = "rm_astroobs_air_refractivity")]
+    internal static partial int rm_astroobs_air_refractivity(int set, double vacuum_wavelength, out double result, ref ErrorDetail detail);
+    [LibraryImport(Library, EntryPoint = "rm_astroobs_air_wavelength_from_vacuum")]
+    internal static partial int rm_astroobs_air_wavelength_from_vacuum(int set, double vacuum_wavelength, out double result, ref ErrorDetail detail);
+    [LibraryImport(Library, EntryPoint = "rm_astroobs_vacuum_wavelength_from_air")]
+    internal static partial int rm_astroobs_vacuum_wavelength_from_air(int set, double air_wavelength, out double result, ref ErrorDetail detail);
+    [LibraryImport(Library, EntryPoint = "rm_astroobs_velocity_from_redshift")]
+    internal static partial int rm_astroobs_velocity_from_redshift(int convention, double redshift, out double result, ref ErrorDetail detail);
+    [LibraryImport(Library, EntryPoint = "rm_astroobs_redshift_from_velocity")]
+    internal static partial int rm_astroobs_redshift_from_velocity(int convention, double velocity_km_s, out double result, ref ErrorDetail detail);
+    [LibraryImport(Library, EntryPoint = "rm_astroobs_velocity_from_wavelength")]
+    internal static partial int rm_astroobs_velocity_from_wavelength(int convention, double wavelength, double rest_wavelength, out double result, ref ErrorDetail detail);
+    [LibraryImport(Library, EntryPoint = "rm_astroobs_line_width_km_s")]
+    internal static partial int rm_astroobs_line_width_km_s(double width, double wavelength, out double result, ref ErrorDetail detail);
+    [LibraryImport(Library, EntryPoint = "rm_astroobs_line_width_intrinsic")]
+    internal static partial int rm_astroobs_line_width_intrinsic(double observed_width, double instrumental_width, out double result, ref ErrorDetail detail);
+    [LibraryImport(Library, EntryPoint = "rm_astroobs_k_correction_power_law")]
+    internal static partial int rm_astroobs_k_correction_power_law(double redshift, double spectral_index, out double result, ref ErrorDetail detail);
+    [LibraryImport(Library, EntryPoint = "rm_astroobs_log10_nu_l_nu")]
+    internal static partial int rm_astroobs_log10_nu_l_nu(double flux_density_jy, double wavelength, double luminosity_distance_pc, out double result, ref ErrorDetail detail);
 }

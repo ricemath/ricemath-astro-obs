@@ -50,3 +50,7 @@ refractivity at 5000 angstrom (2.78e-4 to 2.80e-4), the set differences (below 3
 ## Languages that have the spectrum functions now
 
 Go (`go/spectrum.go`), WebAssembly and JavaScript (function numbers 61 to 76), and the Excel add-in. Ada: not written in this run (time). The Go and JavaScript results use the same operations as the Rust code; the fractions `2.0 / 5.0`, `299_792_458.0 / 1000.0` and `648_000.0 / pi` stay fractions. In the WebAssembly lane `f32` the f64 core runs and the result is rounded to `f32`. The Rust `UvCurve` rows (`SMC_BAR_G03`) are in the same calls as curve 3.
+
+## Languages that have the functions in the C library and bindings
+
+All the functions with a number result are in the C library (`rm_astroobs_air_refractivity` and 9 more), C#, Java, Python (ctypes and pyo3), Perl, MATLAB/Octave and R: double only; air set 0 to 3 and convention 0 to 2 are whole numbers. Not offered anywhere: the const `SPEED_OF_LIGHT_KM_S` and the records `AirIndexSet` and `AirFormula` (use the set number). Not yet in Fortran, COBOL and the Excel XLL. No fault of the Rust code was found.

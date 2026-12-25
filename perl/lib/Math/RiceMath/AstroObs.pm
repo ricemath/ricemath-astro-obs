@@ -181,6 +181,53 @@ for my $row (@functions) {
         };
     }
 }
+
+# Dust and spectrum functions: double only, no _f32 twin. The first argument of some is a whole number.
+my @double_only = (
+    [qw(dust_extinction_ratio rm_astroobs_dust_extinction_ratio 1 curve wavelength_um r_v)],
+    [   qw(dust_extinction_coefficient rm_astroobs_dust_extinction_coefficient 1 curve wavelength_um r_v)
+    ],
+    [   qw(dust_extinction_magnitude rm_astroobs_dust_extinction_magnitude 1 curve wavelength_um r_v colour_excess)
+    ],
+    [   qw(flux_corrected_for_extinction rm_astroobs_flux_corrected_for_extinction 0 flux extinction_magnitude)
+    ],
+    [   qw(colour_excess_from_line_ratio rm_astroobs_colour_excess_from_line_ratio 0 observed_ratio intrinsic_ratio k_numerator k_denominator)
+    ],
+    [   qw(stellar_colour_excess rm_astroobs_stellar_colour_excess 0 nebular_colour_excess stellar_to_nebular)
+    ],
+    [qw(air_refractivity rm_astroobs_air_refractivity 1 air_set vacuum_wavelength)],
+    [   qw(air_wavelength_from_vacuum rm_astroobs_air_wavelength_from_vacuum 1 air_set vacuum_wavelength)
+    ],
+    [   qw(vacuum_wavelength_from_air rm_astroobs_vacuum_wavelength_from_air 1 air_set air_wavelength)
+    ],
+    [qw(velocity_from_redshift rm_astroobs_velocity_from_redshift 1 convention redshift)],
+    [qw(redshift_from_velocity rm_astroobs_redshift_from_velocity 1 convention velocity_km_s)],
+    [   qw(velocity_from_wavelength rm_astroobs_velocity_from_wavelength 1 convention wavelength rest_wavelength)
+    ],
+    [qw(line_width_km_s rm_astroobs_line_width_km_s 0 width wavelength)],
+    [qw(line_width_intrinsic rm_astroobs_line_width_intrinsic 0 observed_width instrumental_width)],
+    [qw(k_correction_power_law rm_astroobs_k_correction_power_law 0 redshift spectral_index)],
+    [   qw(log10_nu_l_nu rm_astroobs_log10_nu_l_nu 0 flux_density_jy wavelength luminosity_distance_pc)
+    ],
+);
+
+for my $row (@double_only) {
+    my ( $name, $cname, $ints, @arguments ) = @{$row};
+    my $bound;
+    push @EXPORT_OK, $name;
+    *{ qualify_to_ref( $name, __PACKAGE__ ) } = sub {
+        $bound ||= Math::RiceMath::AstroObs::FFI::bind_function(
+            $cname,
+            scalar @arguments,
+            {   single => 0,
+                ints   => $ints,
+                public => $name,
+                names  => \@arguments,
+            }
+        );
+        return $bound->(@_);
+    };
+}
 1;
 __END__
 
@@ -516,6 +563,70 @@ See L</ozone_cross_section_interpolated> and L</ozone_cross_section_interpolated
 =item C<ozone_optical_depth_from_table>, C<ozone_optical_depth_from_table_f32>
 
 See L</ozone_optical_depth_from_table> and L</ozone_optical_depth_from_table_f32>.
+
+=item C<dust_extinction_ratio> (double only)
+
+See L</dust_extinction_ratio>.
+
+=item C<dust_extinction_coefficient> (double only)
+
+See L</dust_extinction_coefficient>.
+
+=item C<dust_extinction_magnitude> (double only)
+
+See L</dust_extinction_magnitude>.
+
+=item C<flux_corrected_for_extinction> (double only)
+
+See L</flux_corrected_for_extinction>.
+
+=item C<colour_excess_from_line_ratio> (double only)
+
+See L</colour_excess_from_line_ratio>.
+
+=item C<stellar_colour_excess> (double only)
+
+See L</stellar_colour_excess>.
+
+=item C<air_refractivity> (double only)
+
+See L</air_refractivity>.
+
+=item C<air_wavelength_from_vacuum> (double only)
+
+See L</air_wavelength_from_vacuum>.
+
+=item C<vacuum_wavelength_from_air> (double only)
+
+See L</vacuum_wavelength_from_air>.
+
+=item C<velocity_from_redshift> (double only)
+
+See L</velocity_from_redshift>.
+
+=item C<redshift_from_velocity> (double only)
+
+See L</redshift_from_velocity>.
+
+=item C<velocity_from_wavelength> (double only)
+
+See L</velocity_from_wavelength>.
+
+=item C<line_width_km_s> (double only)
+
+See L</line_width_km_s>.
+
+=item C<line_width_intrinsic> (double only)
+
+See L</line_width_intrinsic>.
+
+=item C<k_correction_power_law> (double only)
+
+See L</k_correction_power_law>.
+
+=item C<log10_nu_l_nu> (double only)
+
+See L</log10_nu_l_nu>.
 
 =back
 
@@ -2721,6 +2832,70 @@ B<Method:> It interpolates the cross section, then multiplies it by the column i
 =head2 ozone_optical_depth_from_table_f32
 
 Single-precision twin of L</ozone_optical_depth_from_table>. It takes the same inputs. It rounds each input to a C float, computes in single precision and returns the result as a Perl number. Its errors are the same as the errors of C<ozone_optical_depth_from_table>.
+
+=head2 dust_extinction_ratio
+
+Double only, no C<_f32> twin. The inputs, result and errors are in F<docs/perl.md>.
+
+=head2 dust_extinction_coefficient
+
+Double only, no C<_f32> twin. The inputs, result and errors are in F<docs/perl.md>.
+
+=head2 dust_extinction_magnitude
+
+Double only, no C<_f32> twin. The inputs, result and errors are in F<docs/perl.md>.
+
+=head2 flux_corrected_for_extinction
+
+Double only, no C<_f32> twin. The inputs, result and errors are in F<docs/perl.md>.
+
+=head2 colour_excess_from_line_ratio
+
+Double only, no C<_f32> twin. The inputs, result and errors are in F<docs/perl.md>.
+
+=head2 stellar_colour_excess
+
+Double only, no C<_f32> twin. The inputs, result and errors are in F<docs/perl.md>.
+
+=head2 air_refractivity
+
+Double only, no C<_f32> twin. The inputs, result and errors are in F<docs/perl.md>.
+
+=head2 air_wavelength_from_vacuum
+
+Double only, no C<_f32> twin. The inputs, result and errors are in F<docs/perl.md>.
+
+=head2 vacuum_wavelength_from_air
+
+Double only, no C<_f32> twin. The inputs, result and errors are in F<docs/perl.md>.
+
+=head2 velocity_from_redshift
+
+Double only, no C<_f32> twin. The inputs, result and errors are in F<docs/perl.md>.
+
+=head2 redshift_from_velocity
+
+Double only, no C<_f32> twin. The inputs, result and errors are in F<docs/perl.md>.
+
+=head2 velocity_from_wavelength
+
+Double only, no C<_f32> twin. The inputs, result and errors are in F<docs/perl.md>.
+
+=head2 line_width_km_s
+
+Double only, no C<_f32> twin. The inputs, result and errors are in F<docs/perl.md>.
+
+=head2 line_width_intrinsic
+
+Double only, no C<_f32> twin. The inputs, result and errors are in F<docs/perl.md>.
+
+=head2 k_correction_power_law
+
+Double only, no C<_f32> twin. The inputs, result and errors are in F<docs/perl.md>.
+
+=head2 log10_nu_l_nu
+
+Double only, no C<_f32> twin. The inputs, result and errors are in F<docs/perl.md>.
 
 =head1 ERRORS
 

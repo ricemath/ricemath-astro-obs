@@ -38,6 +38,20 @@ static int row_index(const char *name) {
     }
     return -1;
 }
+/* Dust and spectrum exports that the XLL does not offer yet; docs/excel-xll.md gives the reason. */
+static const char *const not_offered[] = {
+    "dust_extinction_ratio", "dust_extinction_coefficient", "dust_extinction_magnitude",
+    "flux_corrected_for_extinction", "colour_excess_from_line_ratio", "stellar_colour_excess",
+    "air_refractivity", "air_wavelength_from_vacuum", "vacuum_wavelength_from_air",
+    "velocity_from_redshift", "redshift_from_velocity", "velocity_from_wavelength",
+    "line_width_km_s", "line_width_intrinsic", "k_correction_power_law", "log10_nu_l_nu",
+};
+static int is_not_offered(const char *name) {
+    for (size_t i = 0; i < sizeof(not_offered) / sizeof(*not_offered); ++i) {
+        if (strcmp(name, not_offered[i]) == 0) { return 1; }
+    }
+    return 0;
+}
 static void coverage(void) {
     FILE *header = fopen("capi/include/ricemath_astroobs.h", "r");
     check(header != NULL, "C header for export coverage");
@@ -45,7 +59,8 @@ static void coverage(void) {
     char line[2048]; char name[128]; unsigned count = 0;
     while (fgets(line, sizeof(line), header) != NULL) {
         if (sscanf(line, "int32_t rm_astroobs_%127[a-z_0-9](", name) != 1 ||
-            strstr(name, "_f32") != NULL || strcmp(name, "error_kind") == 0) { continue; }
+            strstr(name, "_f32") != NULL || strcmp(name, "error_kind") == 0 ||
+            is_not_offered(name)) { continue; }
         ++count; char exported[160]; (void)snprintf(exported, sizeof(exported), "rm_astroobs_%s", name);
         int xll_row = row_index(name);
         check(xll_row >= 0, exported);

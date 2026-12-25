@@ -212,6 +212,22 @@ Every `AstroObsError` copies the detail of its own call and has these fields:
 | `ozone_cross_section_interpolated_f32` | `rm_astroobs_ozone_cross_section_interpolated_f32` |
 | `ozone_optical_depth_from_table` | `rm_astroobs_ozone_optical_depth_from_table` |
 | `ozone_optical_depth_from_table_f32` | `rm_astroobs_ozone_optical_depth_from_table_f32` |
+| `dust_extinction_ratio` | `rm_astroobs_dust_extinction_ratio` |
+| `dust_extinction_coefficient` | `rm_astroobs_dust_extinction_coefficient` |
+| `dust_extinction_magnitude` | `rm_astroobs_dust_extinction_magnitude` |
+| `flux_corrected_for_extinction` | `rm_astroobs_flux_corrected_for_extinction` |
+| `colour_excess_from_line_ratio` | `rm_astroobs_colour_excess_from_line_ratio` |
+| `stellar_colour_excess` | `rm_astroobs_stellar_colour_excess` |
+| `air_refractivity` | `rm_astroobs_air_refractivity` |
+| `air_wavelength_from_vacuum` | `rm_astroobs_air_wavelength_from_vacuum` |
+| `vacuum_wavelength_from_air` | `rm_astroobs_vacuum_wavelength_from_air` |
+| `velocity_from_redshift` | `rm_astroobs_velocity_from_redshift` |
+| `redshift_from_velocity` | `rm_astroobs_redshift_from_velocity` |
+| `velocity_from_wavelength` | `rm_astroobs_velocity_from_wavelength` |
+| `line_width_km_s` | `rm_astroobs_line_width_km_s` |
+| `line_width_intrinsic` | `rm_astroobs_line_width_intrinsic` |
+| `k_correction_power_law` | `rm_astroobs_k_correction_power_law` |
+| `log10_nu_l_nu` | `rm_astroobs_log10_nu_l_nu` |
 
 Argument binding can also raise Python `TypeError`, for example for a missing
 required argument. See [C error details](c-api.md) for status and detail layout.

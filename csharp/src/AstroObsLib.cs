@@ -1042,4 +1042,147 @@ public static partial class AstroObsLib
         return result;
     }
 
+    /// <summary>Dust and spectrum conventions. Selector values and units: see the C header comment and the user page.</summary>
+    public static double DustExtinctionRatio(int curve, double wavelengthUm, double rV)
+    {
+        var detail = default(ErrorDetail);
+        int code = Native.rm_astroobs_dust_extinction_ratio(curve, wavelengthUm, rV, out var result, ref detail);
+        Check(code, in detail);
+        return result;
+    }
+
+    /// <summary>Dust and spectrum conventions. Selector values and units: see the C header comment and the user page.</summary>
+    public static double DustExtinctionCoefficient(int curve, double wavelengthUm, double rV)
+    {
+        var detail = default(ErrorDetail);
+        int code = Native.rm_astroobs_dust_extinction_coefficient(curve, wavelengthUm, rV, out var result, ref detail);
+        Check(code, in detail);
+        return result;
+    }
+
+    /// <summary>Dust and spectrum conventions. Selector values and units: see the C header comment and the user page.</summary>
+    public static double DustExtinctionMagnitude(int curve, double wavelengthUm, double rV, double colourExcess)
+    {
+        var detail = default(ErrorDetail);
+        int code = Native.rm_astroobs_dust_extinction_magnitude(curve, wavelengthUm, rV, colourExcess, out var result, ref detail);
+        Check(code, in detail);
+        return result;
+    }
+
+    /// <summary>Dust and spectrum conventions. Selector values and units: see the C header comment and the user page.</summary>
+    public static double FluxCorrectedForExtinction(double flux, double extinctionMagnitude)
+    {
+        var detail = default(ErrorDetail);
+        int code = Native.rm_astroobs_flux_corrected_for_extinction(flux, extinctionMagnitude, out var result, ref detail);
+        Check(code, in detail);
+        return result;
+    }
+
+    /// <summary>Dust and spectrum conventions. Selector values and units: see the C header comment and the user page.</summary>
+    public static double ColourExcessFromLineRatio(double observedRatio, double intrinsicRatio, double kNumerator, double kDenominator)
+    {
+        var detail = default(ErrorDetail);
+        int code = Native.rm_astroobs_colour_excess_from_line_ratio(observedRatio, intrinsicRatio, kNumerator, kDenominator, out var result, ref detail);
+        Check(code, in detail);
+        return result;
+    }
+
+    /// <summary>Dust and spectrum conventions. Selector values and units: see the C header comment and the user page.</summary>
+    public static double StellarColourExcess(double nebularColourExcess, double stellarToNebular)
+    {
+        var detail = default(ErrorDetail);
+        int code = Native.rm_astroobs_stellar_colour_excess(nebularColourExcess, stellarToNebular, out var result, ref detail);
+        Check(code, in detail);
+        return result;
+    }
+
+    /// <summary>Dust and spectrum conventions. Selector values and units: see the C header comment and the user page.</summary>
+    public static double AirRefractivity(int set, double vacuumWavelength)
+    {
+        var detail = default(ErrorDetail);
+        int code = Native.rm_astroobs_air_refractivity(set, vacuumWavelength, out var result, ref detail);
+        Check(code, in detail);
+        return result;
+    }
+
+    /// <summary>Dust and spectrum conventions. Selector values and units: see the C header comment and the user page.</summary>
+    public static double AirWavelengthFromVacuum(int set, double vacuumWavelength)
+    {
+        var detail = default(ErrorDetail);
+        int code = Native.rm_astroobs_air_wavelength_from_vacuum(set, vacuumWavelength, out var result, ref detail);
+        Check(code, in detail);
+        return result;
+    }
+
+    /// <summary>Dust and spectrum conventions. Selector values and units: see the C header comment and the user page.</summary>
+    public static double VacuumWavelengthFromAir(int set, double airWavelength)
+    {
+        var detail = default(ErrorDetail);
+        int code = Native.rm_astroobs_vacuum_wavelength_from_air(set, airWavelength, out var result, ref detail);
+        Check(code, in detail);
+        return result;
+    }
+
+    /// <summary>Dust and spectrum conventions. Selector values and units: see the C header comment and the user page.</summary>
+    public static double VelocityFromRedshift(int convention, double redshift)
+    {
+        var detail = default(ErrorDetail);
+        int code = Native.rm_astroobs_velocity_from_redshift(convention, redshift, out var result, ref detail);
+        Check(code, in detail);
+        return result;
+    }
+
+    /// <summary>Dust and spectrum conventions. Selector values and units: see the C header comment and the user page.</summary>
+    public static double RedshiftFromVelocity(int convention, double velocityKmS)
+    {
+        var detail = default(ErrorDetail);
+        int code = Native.rm_astroobs_redshift_from_velocity(convention, velocityKmS, out var result, ref detail);
+        Check(code, in detail);
+        return result;
+    }
+
+    /// <summary>Dust and spectrum conventions. Selector values and units: see the C header comment and the user page.</summary>
+    public static double VelocityFromWavelength(int convention, double wavelength, double restWavelength)
+    {
+        var detail = default(ErrorDetail);
+        int code = Native.rm_astroobs_velocity_from_wavelength(convention, wavelength, restWavelength, out var result, ref detail);
+        Check(code, in detail);
+        return result;
+    }
+
+    /// <summary>Dust and spectrum conventions. Selector values and units: see the C header comment and the user page.</summary>
+    public static double LineWidthKmS(double width, double wavelength)
+    {
+        var detail = default(ErrorDetail);
+        int code = Native.rm_astroobs_line_width_km_s(width, wavelength, out var result, ref detail);
+        Check(code, in detail);
+        return result;
+    }
+
+    /// <summary>Dust and spectrum conventions. Selector values and units: see the C header comment and the user page.</summary>
+    public static double LineWidthIntrinsic(double observedWidth, double instrumentalWidth)
+    {
+        var detail = default(ErrorDetail);
+        int code = Native.rm_astroobs_line_width_intrinsic(observedWidth, instrumentalWidth, out var result, ref detail);
+        Check(code, in detail);
+        return result;
+    }
+
+    /// <summary>Dust and spectrum conventions. Selector values and units: see the C header comment and the user page.</summary>
+    public static double KCorrectionPowerLaw(double redshift, double spectralIndex)
+    {
+        var detail = default(ErrorDetail);
+        int code = Native.rm_astroobs_k_correction_power_law(redshift, spectralIndex, out var result, ref detail);
+        Check(code, in detail);
+        return result;
+    }
+
+    /// <summary>Dust and spectrum conventions. Selector values and units: see the C header comment and the user page.</summary>
+    public static double Log10NuLNu(double fluxDensityJy, double wavelength, double luminosityDistancePc)
+    {
+        var detail = default(ErrorDetail);
+        int code = Native.rm_astroobs_log10_nu_l_nu(fluxDensityJy, wavelength, luminosityDistancePc, out var result, ref detail);
+        Check(code, in detail);
+        return result;
+    }
 }

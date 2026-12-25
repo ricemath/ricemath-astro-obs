@@ -442,6 +442,131 @@ macro_rules! array {
 }
 array! { "Combined magnitude in magnitudes.", rm_astroobs_magnitude_total, rm_astroobs_magnitude_total_f32, magnitude::magnitude_total, magnitudes, magnitudes_len }
 
+/// Selectors of the dust and spectrum exports: an integer picks a curve, an air set or a convention.
+mod sel {
+    use ricemath_astro_obs::Error;
+    use ricemath_astro_obs::dust::{self, DustCurve};
+    use ricemath_astro_obs::spectrum::{self, AirIndexSet, VelocityConvention};
+
+    /// A velocity convention held by value in a type that is not `Copy`, so the export macro can pass it by reference.
+    pub(crate) struct Convention(VelocityConvention);
+
+    fn bad(name: &'static str) -> Error {
+        Error::InvalidInput {
+            name,
+            reason: "is not a known identifier",
+        }
+    }
+
+    /// Curve of an identifier: 0 CCM89, 1 CCM89 with O'Donnell 1994, 2 Calzetti 2000, 3 SMC bar (Gordon 2003).
+    pub(crate) fn curve(id: i32) -> Result<DustCurve, Error> {
+        match id {
+            0 => Ok(dust::CCM89.into()),
+            1 => Ok(dust::CCM89_ODONNELL94.into()),
+            2 => Ok(dust::CALZETTI00.into()),
+            3 => Ok(dust::SMC_BAR_G03.into()),
+            _ => Err(bad("curve")),
+        }
+    }
+
+    /// Air set of an identifier: 0 Ciddor 1996, 1 Peck and Reeder, 2 Edlen 1953, 3 IUGG 1999.
+    pub(crate) fn set(id: i32) -> Result<AirIndexSet, Error> {
+        match id {
+            0 => Ok(spectrum::AIR_CIDDOR_1996),
+            1 => Ok(spectrum::AIR_PECK_REEDER),
+            2 => Ok(spectrum::AIR_EDLEN_1953),
+            3 => Ok(spectrum::AIR_IUGG_1999),
+            _ => Err(bad("set")),
+        }
+    }
+
+    /// Convention of an identifier: 0 radio, 1 optical, 2 relativistic.
+    pub(crate) fn convention(id: i32) -> Result<Convention, Error> {
+        match id {
+            0 => Ok(Convention(VelocityConvention::Radio)),
+            1 => Ok(Convention(VelocityConvention::Optical)),
+            2 => Ok(Convention(VelocityConvention::Relativistic)),
+            _ => Err(bad("convention")),
+        }
+    }
+
+    pub(crate) fn dust_ratio(c: &DustCurve, a: f64, b: f64) -> Result<f64, Error> {
+        dust::dust_extinction_ratio(c, a, b)
+    }
+    pub(crate) fn dust_coefficient(c: &DustCurve, a: f64, b: f64) -> Result<f64, Error> {
+        dust::dust_extinction_coefficient(c, a, b)
+    }
+    pub(crate) fn dust_magnitude(c: &DustCurve, a: f64, b: f64, e: f64) -> Result<f64, Error> {
+        dust::dust_extinction_magnitude(c, a, b, e)
+    }
+    pub(crate) fn air_refractivity(s: &AirIndexSet, w: f64) -> Result<f64, Error> {
+        spectrum::air_refractivity(s, w)
+    }
+    pub(crate) fn air_from_vacuum(s: &AirIndexSet, w: f64) -> Result<f64, Error> {
+        spectrum::air_wavelength_from_vacuum(s, w)
+    }
+    pub(crate) fn vacuum_from_air(s: &AirIndexSet, w: f64) -> Result<f64, Error> {
+        spectrum::vacuum_wavelength_from_air(s, w)
+    }
+    pub(crate) fn velocity_z(c: &Convention, z: f64) -> Result<f64, Error> {
+        spectrum::velocity_from_redshift(c.0, z)
+    }
+    pub(crate) fn z_velocity(c: &Convention, v: f64) -> Result<f64, Error> {
+        spectrum::redshift_from_velocity(c.0, v)
+    }
+    pub(crate) fn velocity_wavelength(c: &Convention, w: f64, r: f64) -> Result<f64, Error> {
+        spectrum::velocity_from_wavelength(c.0, w, r)
+    }
+}
+
+macro_rules! plain {
+    { $doc:literal, $name:ident, $path:path, $($arg:ident),+ } => {
+        export!(f64, concat!("Computes the value in ", $doc), $name, $path, $($arg),+);
+    };
+}
+
+macro_rules! select {
+    ($doc:literal, $name:ident, $resolve:path, $path:path, $sel:ident, $($arg:ident),+) => {
+        #[doc = concat!("Computes the value in ", $doc)]
+        ///
+        /// `selector` picks the curve, set or convention; an unknown value is an invalid input.
+        ///
+        /// # Safety
+        ///
+        /// `out` is null or valid for one write. `detail` is null, or aligned and valid for a
+        /// write of one struct, and it does not overlap another argument.
+        #[unsafe(no_mangle)]
+        pub unsafe extern "C" fn $name($sel: i32, $($arg: f64,)+ out: *mut f64, detail: *mut RmAstroobsErrorDetail) -> i32 {
+            // SAFETY: the caller guarantees `out` is null or valid for one write.
+            let result = unsafe {
+                call(&[stringify!($sel), $(stringify!($arg),)+ "out"], out, || {
+                    let chosen = $resolve($sel)?;
+                    $path(&chosen, $($arg),+)
+                })
+            };
+            // SAFETY: the caller guarantees `detail` is null or valid for one write.
+            unsafe { finish(result, detail) }
+        }
+    };
+}
+
+select! { "dimensionless (wavelength in micrometre).", rm_astroobs_dust_extinction_ratio, sel::curve, sel::dust_ratio, curve, wavelength_um, r_v }
+select! { "dimensionless (wavelength in micrometre).", rm_astroobs_dust_extinction_coefficient, sel::curve, sel::dust_coefficient, curve, wavelength_um, r_v }
+select! { "magnitudes (wavelength in micrometre).", rm_astroobs_dust_extinction_magnitude, sel::curve, sel::dust_magnitude, curve, wavelength_um, r_v, colour_excess }
+plain! { "the unit of the flux.", rm_astroobs_flux_corrected_for_extinction, ricemath_astro_obs::dust::flux_corrected_for_extinction, flux, extinction_magnitude }
+plain! { "magnitudes.", rm_astroobs_colour_excess_from_line_ratio, ricemath_astro_obs::dust::colour_excess_from_line_ratio, observed_ratio, intrinsic_ratio, k_numerator, k_denominator }
+plain! { "magnitudes.", rm_astroobs_stellar_colour_excess, ricemath_astro_obs::dust::stellar_colour_excess, nebular_colour_excess, stellar_to_nebular }
+select! { "dimensionless (vacuum wavelength in angstrom).", rm_astroobs_air_refractivity, sel::set, sel::air_refractivity, set, vacuum_wavelength }
+select! { "angstrom.", rm_astroobs_air_wavelength_from_vacuum, sel::set, sel::air_from_vacuum, set, vacuum_wavelength }
+select! { "angstrom.", rm_astroobs_vacuum_wavelength_from_air, sel::set, sel::vacuum_from_air, set, air_wavelength }
+select! { "km/s.", rm_astroobs_velocity_from_redshift, sel::convention, sel::velocity_z, convention, redshift }
+select! { "dimensionless.", rm_astroobs_redshift_from_velocity, sel::convention, sel::z_velocity, convention, velocity_km_s }
+select! { "km/s (wavelengths in angstrom).", rm_astroobs_velocity_from_wavelength, sel::convention, sel::velocity_wavelength, convention, wavelength, rest_wavelength }
+plain! { "km/s (width and wavelength in one unit).", rm_astroobs_line_width_km_s, ricemath_astro_obs::spectrum::line_width_km_s, width, wavelength }
+plain! { "the unit of the widths.", rm_astroobs_line_width_intrinsic, ricemath_astro_obs::spectrum::line_width_intrinsic, observed_width, instrumental_width }
+plain! { "magnitudes.", rm_astroobs_k_correction_power_law, ricemath_astro_obs::spectrum::k_correction_power_law, redshift, spectral_index }
+plain! { "the log10 of nu L_nu in erg/s (flux density in Jy, wavelength in angstrom, distance in parsec).", rm_astroobs_log10_nu_l_nu, ricemath_astro_obs::spectrum::log10_nu_l_nu, flux_density_jy, wavelength, luminosity_distance_pc }
+
 /// Kind of a status code: its low byte.
 #[unsafe(no_mangle)]
 pub extern "C" fn rm_astroobs_error_kind(code: i32) -> i32 {

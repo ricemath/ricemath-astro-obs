@@ -234,6 +234,38 @@ int32_t rm_astroobs_ozone_extinction_magnitude_f32(float optical_depth, float ai
 /* Result: Combined magnitude in magnitudes. */
 int32_t rm_astroobs_magnitude_total(const double *magnitudes, size_t magnitudes_len, double *out, rm_astroobs_error_detail *detail);
 int32_t rm_astroobs_magnitude_total_f32(const float *magnitudes, size_t magnitudes_len, float *out, rm_astroobs_error_detail *detail);
+/* Result: dimensionless (wavelength in micrometre). */
+int32_t rm_astroobs_dust_extinction_ratio(int32_t curve, double wavelength_um, double r_v, double *out, rm_astroobs_error_detail *detail);
+/* Result: dimensionless (wavelength in micrometre). */
+int32_t rm_astroobs_dust_extinction_coefficient(int32_t curve, double wavelength_um, double r_v, double *out, rm_astroobs_error_detail *detail);
+/* Result: magnitudes (wavelength in micrometre). */
+int32_t rm_astroobs_dust_extinction_magnitude(int32_t curve, double wavelength_um, double r_v, double colour_excess, double *out, rm_astroobs_error_detail *detail);
+/* Result: the unit of the flux. */
+int32_t rm_astroobs_flux_corrected_for_extinction(double flux, double extinction_magnitude, double *out, rm_astroobs_error_detail *detail);
+/* Result: magnitudes. */
+int32_t rm_astroobs_colour_excess_from_line_ratio(double observed_ratio, double intrinsic_ratio, double k_numerator, double k_denominator, double *out, rm_astroobs_error_detail *detail);
+/* Result: magnitudes. */
+int32_t rm_astroobs_stellar_colour_excess(double nebular_colour_excess, double stellar_to_nebular, double *out, rm_astroobs_error_detail *detail);
+/* Result: dimensionless (vacuum wavelength in angstrom). */
+int32_t rm_astroobs_air_refractivity(int32_t set, double vacuum_wavelength, double *out, rm_astroobs_error_detail *detail);
+/* Result: angstrom. */
+int32_t rm_astroobs_air_wavelength_from_vacuum(int32_t set, double vacuum_wavelength, double *out, rm_astroobs_error_detail *detail);
+/* Result: angstrom. */
+int32_t rm_astroobs_vacuum_wavelength_from_air(int32_t set, double air_wavelength, double *out, rm_astroobs_error_detail *detail);
+/* Result: km/s. */
+int32_t rm_astroobs_velocity_from_redshift(int32_t convention, double redshift, double *out, rm_astroobs_error_detail *detail);
+/* Result: dimensionless. */
+int32_t rm_astroobs_redshift_from_velocity(int32_t convention, double velocity_km_s, double *out, rm_astroobs_error_detail *detail);
+/* Result: km/s (wavelengths in angstrom). */
+int32_t rm_astroobs_velocity_from_wavelength(int32_t convention, double wavelength, double rest_wavelength, double *out, rm_astroobs_error_detail *detail);
+/* Result: km/s (width and wavelength in one unit). */
+int32_t rm_astroobs_line_width_km_s(double width, double wavelength, double *out, rm_astroobs_error_detail *detail);
+/* Result: the unit of the widths. */
+int32_t rm_astroobs_line_width_intrinsic(double observed_width, double instrumental_width, double *out, rm_astroobs_error_detail *detail);
+/* Result: magnitudes. */
+int32_t rm_astroobs_k_correction_power_law(double redshift, double spectral_index, double *out, rm_astroobs_error_detail *detail);
+/* Result: the log10 of nu L_nu in erg/s (flux density in Jy, wavelength in angstrom, distance in parsec). */
+int32_t rm_astroobs_log10_nu_l_nu(double flux_density_jy, double wavelength, double luminosity_distance_pc, double *out, rm_astroobs_error_detail *detail);
 int32_t rm_astroobs_error_kind(int32_t code);
 const char * rm_astroobs_error_kind_name(int32_t code);
 const char * rm_astroobs_version(void);

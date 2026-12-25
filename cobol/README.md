@@ -44,3 +44,7 @@ the ozone replays, the measured conformance test and the note example. `tools/ga
 `target/release`, `tests/data` and `tests/fixtures`; a missing `cobc` stops the gate. A green run ends
 with `CONFORMANCE OK` and `NOTE EXAMPLE OK`. `langley_fit` takes one table of numbers: the airmass
 list, then the magnitude list, of equal length. Numbers in the double lane are read with `sscanf`.
+
+## Dust and spectrum functions
+
+The COBOL binding does not have the 16 functions of dust curves and spectrum conventions yet (`dust_extinction_ratio`, `dust_extinction_coefficient`, `dust_extinction_magnitude`, `flux_corrected_for_extinction`, `colour_excess_from_line_ratio`, `stellar_colour_excess`, `air_refractivity`, `air_wavelength_from_vacuum`, `vacuum_wavelength_from_air`, `velocity_from_redshift`, `redshift_from_velocity`, `velocity_from_wavelength`, `line_width_km_s`, `line_width_intrinsic`, `k_correction_power_law` and `log10_nu_l_nu`). The reason: nine of them take a whole number that picks the curve, the air set or the velocity convention, and none of them has a single-precision form, but the generated entries of The COBOL binding give each function a double and a single form. Call them from the C library, which has them.
