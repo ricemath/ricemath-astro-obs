@@ -13,7 +13,7 @@ It tells you how much light the air takes away and how long you must expose.
 You can then plan the night before you go outside.
 Each function takes plain numbers and gives back one number or an error.
 
-The package has 67 functions, with types for TypeScript.
+The package has 77 functions, with types for TypeScript.
 Every number comes from the packaged `astro-obs.wasm` file (WebAssembly, a compiled form of the Rust library).
 The JavaScript wrapper computes nothing.
 
@@ -1840,6 +1840,310 @@ Printed result:
 ```
 
 - **Method:** It solves the CCD signal-to-noise equation for the source rate.
+
+### `dustExtinctionRatio`
+
+- **Call:** `astro.f64.dustExtinctionRatio(curve, wavelengthUm, rV)`. Use `astro.f32.dustExtinctionRatio(...)` for single precision.
+- **In plain words:** Gives A(λ)/A(V) of a dust curve. The curve is a number: 0 Cardelli, Clayton and Mathis 1989, 1 the same with the O'Donnell 1994 optical part, 2 Calzetti 2000, 3 Gordon 2003 SMC bar.
+- **Inputs:** Curve number, wavelength in micron, and R_V; the wavelength and R_V are finite and above 0, and the wavelength is inside the range of the curve.
+- **Result:** Dimensionless ratio.
+- **Errors:** Throws `AstroObsError` with `invalid_input` for an input outside its range, or `no_value` for a result that is not finite. A curve, set or convention number that is not listed gives `bad_call`.
+- **Example:**
+
+```js
+console.log(astro.f64.dustExtinctionRatio(0, 0.5, 3.1));
+```
+
+Printed result:
+
+```text
+1.1222468788993019
+```
+
+### `dustExtinctionCoefficient`
+
+- **Call:** `astro.f64.dustExtinctionCoefficient(curve, wavelengthUm, rV)`. Use `astro.f32.dustExtinctionCoefficient(...)` for single precision.
+- **In plain words:** Gives k = R_V A(λ)/A(V), the extinction for each unit of E(B-V). Curve numbers are as for `dustExtinctionRatio`.
+- **Inputs:** Curve number, wavelength in micron, and R_V.
+- **Result:** k, dimensionless.
+- **Errors:** Throws `AstroObsError` with `invalid_input` for an input outside its range, or `no_value` for a result that is not finite. A curve, set or convention number that is not listed gives `bad_call`.
+- **Example:**
+
+```js
+console.log(astro.f64.dustExtinctionCoefficient(0, 0.5, 3.1));
+```
+
+Printed result:
+
+```text
+3.478965324587836
+```
+
+### `dustExtinctionMagnitude`
+
+- **Call:** `astro.f64.dustExtinctionMagnitude(curve, wavelengthUm, rV, colourExcess)`. Use `astro.f32.dustExtinctionMagnitude(...)` for single precision.
+- **In plain words:** Gives the extinction k E(B-V) at a wavelength. Curve numbers are as for `dustExtinctionRatio`.
+- **Inputs:** Curve number, wavelength in micron, R_V, and E(B-V) in magnitudes (finite).
+- **Result:** Extinction in magnitudes.
+- **Errors:** Throws `AstroObsError` with `invalid_input` for an input outside its range, or `no_value` for a result that is not finite. A curve, set or convention number that is not listed gives `bad_call`.
+- **Example:**
+
+```js
+console.log(astro.f64.dustExtinctionMagnitude(0, 0.5, 3.1, 0.3));
+```
+
+Printed result:
+
+```text
+1.0436895973763507
+```
+
+### `fluxCorrectedForExtinction`
+
+- **Call:** `astro.f64.fluxCorrectedForExtinction(flux, extinctionMagnitude)`. Use `astro.f32.fluxCorrectedForExtinction(...)` for single precision.
+- **In plain words:** Gives the flux that you would see with no dust: flux times 10 to the power 0.4 A.
+- **Inputs:** Flux in any unit and extinction in magnitudes; both finite.
+- **Result:** Corrected flux, in the unit of the flux.
+- **Errors:** Throws `AstroObsError` with `invalid_input` for an input outside its range, or `no_value` for a result that is not finite. A curve, set or convention number that is not listed gives `bad_call`.
+- **Example:**
+
+```js
+console.log(astro.f64.fluxCorrectedForExtinction(1, 0.5));
+```
+
+Printed result:
+
+```text
+1.5848931924611136
+```
+
+### `colourExcessFromLineRatio`
+
+- **Call:** `astro.f64.colourExcessFromLineRatio(observedRatio, intrinsicRatio, kNumerator, kDenominator)`. Use `astro.f32.colourExcessFromLineRatio(...)` for single precision.
+- **In plain words:** Gives E(B-V) from an observed line ratio (the Balmer decrement) and the intrinsic ratio.
+- **Inputs:** Both ratios are finite and above 0; the two k values are finite and differ.
+- **Result:** E(B-V) in magnitudes.
+- **Errors:** Throws `AstroObsError` with `invalid_input` for an input outside its range, or `no_value` for a result that is not finite. A curve, set or convention number that is not listed gives `bad_call`.
+- **Example:**
+
+```js
+console.log(astro.f64.colourExcessFromLineRatio(3.5, 2.86, 3.33, 4.6));
+```
+
+Printed result:
+
+```text
+0.17264175437250523
+```
+
+### `stellarColourExcess`
+
+- **Call:** `astro.f64.stellarColourExcess(nebularColourExcess, stellarToNebular)`. Use `astro.f32.stellarColourExcess(...)` for single precision.
+- **In plain words:** Gives the stellar E(B-V) from the nebular one; Calzetti 2000 uses 0.44.
+- **Inputs:** Nebular E(B-V) in magnitudes (finite) and the factor (finite and above 0).
+- **Result:** Stellar E(B-V) in magnitudes.
+- **Errors:** Throws `AstroObsError` with `invalid_input` for an input outside its range, or `no_value` for a result that is not finite. A curve, set or convention number that is not listed gives `bad_call`.
+- **Example:**
+
+```js
+console.log(astro.f64.stellarColourExcess(1, 0.44));
+```
+
+Printed result:
+
+```text
+0.44
+```
+
+### `airRefractivity`
+
+- **Call:** `astro.f64.airRefractivity(set, vacuumWavelength)`. Use `astro.f32.airRefractivity(...)` for single precision.
+- **In plain words:** Gives n - 1 of air. The set is a number: 0 Ciddor 1996, 1 Peck and Reeder 1972, 2 Edlen 1953, 3 IUGG 1999.
+- **Inputs:** Set number and vacuum wavelength in angstrom (finite, at least 2000).
+- **Result:** Dimensionless n - 1.
+- **Errors:** Throws `AstroObsError` with `invalid_input` for an input outside its range, or `no_value` for a result that is not finite. A curve, set or convention number that is not listed gives `bad_call`.
+- **Example:**
+
+```js
+console.log(astro.f64.airRefractivity(0, 5000));
+```
+
+Printed result:
+
+```text
+0.0002789738106021295
+```
+
+### `airWavelengthFromVacuum`
+
+- **Call:** `astro.f64.airWavelengthFromVacuum(set, vacuumWavelength)`. Use `astro.f32.airWavelengthFromVacuum(...)` for single precision.
+- **In plain words:** Gives the wavelength in air for a vacuum wavelength. Set numbers are as for `airRefractivity`.
+- **Inputs:** Set number and vacuum wavelength in angstrom (at least 2000).
+- **Result:** Air wavelength in angstrom.
+- **Errors:** Throws `AstroObsError` with `invalid_input` for an input outside its range, or `no_value` for a result that is not finite. A curve, set or convention number that is not listed gives `bad_call`.
+- **Example:**
+
+```js
+console.log(astro.f64.airWavelengthFromVacuum(0, 5000));
+```
+
+Printed result:
+
+```text
+4998.605519970397
+```
+
+### `vacuumWavelengthFromAir`
+
+- **Call:** `astro.f64.vacuumWavelengthFromAir(set, airWavelength)`. Use `astro.f32.vacuumWavelengthFromAir(...)` for single precision.
+- **In plain words:** Gives the vacuum wavelength for a wavelength in air. Set numbers are as for `airRefractivity`.
+- **Inputs:** Set number and air wavelength in angstrom (at least 2000).
+- **Result:** Vacuum wavelength in angstrom.
+- **Errors:** Throws `AstroObsError` with `invalid_input` for an input outside its range, or `no_value` for a result that is not finite. A curve, set or convention number that is not listed gives `bad_call`.
+- **Example:**
+
+```js
+console.log(astro.f64.vacuumWavelengthFromAir(0, 5000));
+```
+
+Printed result:
+
+```text
+5001.394850678801
+```
+
+### `velocityFromRedshift`
+
+- **Call:** `astro.f64.velocityFromRedshift(convention, redshift)`. Use `astro.f32.velocityFromRedshift(...)` for single precision.
+- **In plain words:** Gives the velocity of a redshift. The convention is a number: 0 radio, 1 optical, 2 relativistic.
+- **Inputs:** Convention number and redshift (finite, above -1).
+- **Result:** Velocity in km/s.
+- **Errors:** Throws `AstroObsError` with `invalid_input` for an input outside its range, or `no_value` for a result that is not finite. A curve, set or convention number that is not listed gives `bad_call`.
+- **Example:**
+
+```js
+console.log(astro.f64.velocityFromRedshift(1, 0.1));
+```
+
+Printed result:
+
+```text
+29979.2458
+```
+
+### `redshiftFromVelocity`
+
+- **Call:** `astro.f64.redshiftFromVelocity(convention, velocityKmS)`. Use `astro.f32.redshiftFromVelocity(...)` for single precision.
+- **In plain words:** Gives the redshift of a velocity. Convention numbers are as for `velocityFromRedshift`.
+- **Inputs:** Convention number and velocity in km/s, inside the limit of the convention.
+- **Result:** Dimensionless redshift.
+- **Errors:** Throws `AstroObsError` with `invalid_input` for an input outside its range, or `no_value` for a result that is not finite. A curve, set or convention number that is not listed gives `bad_call`.
+- **Example:**
+
+```js
+console.log(astro.f64.redshiftFromVelocity(1, 29979.2458));
+```
+
+Printed result:
+
+```text
+0.1
+```
+
+### `velocityFromWavelength`
+
+- **Call:** `astro.f64.velocityFromWavelength(convention, wavelength, restWavelength)`. Use `astro.f32.velocityFromWavelength(...)` for single precision.
+- **In plain words:** Gives the velocity of a line that you see at one wavelength and that has another rest wavelength.
+- **Inputs:** Convention number, then wavelength and rest wavelength in the same unit (finite, above 0).
+- **Result:** Velocity in km/s.
+- **Errors:** Throws `AstroObsError` with `invalid_input` for an input outside its range, or `no_value` for a result that is not finite. A curve, set or convention number that is not listed gives `bad_call`.
+- **Example:**
+
+```js
+console.log(astro.f64.velocityFromWavelength(1, 6570, 6562.8));
+```
+
+Printed result:
+
+```text
+328.90011848600375
+```
+
+### `lineWidthKmS`
+
+- **Call:** `astro.f64.lineWidthKmS(width, wavelength)`. Use `astro.f32.lineWidthKmS(...)` for single precision.
+- **In plain words:** Gives the width of a line in km/s.
+- **Inputs:** Width (0 or above) and wavelength in the same unit.
+- **Result:** Width in km/s.
+- **Errors:** Throws `AstroObsError` with `invalid_input` for an input outside its range, or `no_value` for a result that is not finite. A curve, set or convention number that is not listed gives `bad_call`.
+- **Example:**
+
+```js
+console.log(astro.f64.lineWidthKmS(2, 6563));
+```
+
+Printed result:
+
+```text
+91.35835989638885
+```
+
+### `lineWidthIntrinsic`
+
+- **Call:** `astro.f64.lineWidthIntrinsic(observedWidth, instrumentalWidth)`. Use `astro.f32.lineWidthIntrinsic(...)` for single precision.
+- **In plain words:** Takes the instrument width out of the observed width (a quadrature difference).
+- **Inputs:** Observed width above 0 and instrumental width from 0 to the observed width, in the same unit.
+- **Result:** Intrinsic width in the unit of the inputs.
+- **Errors:** Throws `AstroObsError` with `invalid_input` for an input outside its range, or `no_value` for a result that is not finite. A curve, set or convention number that is not listed gives `bad_call`.
+- **Example:**
+
+```js
+console.log(astro.f64.lineWidthIntrinsic(3, 1));
+```
+
+Printed result:
+
+```text
+2.8284271247461903
+```
+
+### `kCorrectionPowerLaw`
+
+- **Call:** `astro.f64.kCorrectionPowerLaw(redshift, spectralIndex)`. Use `astro.f32.kCorrectionPowerLaw(...)` for single precision.
+- **In plain words:** Gives the K correction of a power-law spectrum.
+- **Inputs:** Redshift above -1 and a finite spectral index.
+- **Result:** K correction in magnitudes.
+- **Errors:** Throws `AstroObsError` with `invalid_input` for an input outside its range, or `no_value` for a result that is not finite. A curve, set or convention number that is not listed gives `bad_call`.
+- **Example:**
+
+```js
+console.log(astro.f64.kCorrectionPowerLaw(0.5, 0));
+```
+
+Printed result:
+
+```text
+-0.44022814763920315
+```
+
+### `log10NuLNu`
+
+- **Call:** `astro.f64.log10NuLNu(fluxDensityJy, wavelength, luminosityDistancePc)`. Use `astro.f32.log10NuLNu(...)` for single precision.
+- **In plain words:** Gives log10 of nu L_nu from a flux density.
+- **Inputs:** Flux density in Jy, wavelength in angstrom and luminosity distance in pc; all finite and above 0.
+- **Result:** log10 of nu L_nu in erg/s.
+- **Errors:** Throws `AstroObsError` with `invalid_input` for an input outside its range, or `no_value` for a result that is not finite. A curve, set or convention number that is not listed gives `bad_call`.
+- **Example:**
+
+```js
+console.log(astro.f64.log10NuLNu(1, 5500, 1e6));
+```
+
+Printed result:
+
+```text
+41.81436896790005
+```
 
 ## Errors
 

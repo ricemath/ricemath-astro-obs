@@ -9,7 +9,7 @@
 use std::io::{self, BufWriter, Write as _};
 use std::process::ExitCode;
 
-use ricemath_astro_obs_wasm::{FUNCTION_NAMES, Fault, Lane, call};
+use ricemath_astro_obs_wasm::{FUNCTION_NAMES, Fault, Lane, SPECTRAL_NAMES, call};
 
 /// The fixture files: name, text and whether the rows are f32.
 const FILES: [(&str, &str, bool); 16] = [
@@ -206,6 +206,7 @@ fn replay(
         let name = cell(function)?;
         let number = FUNCTION_NAMES
             .iter()
+            .chain(SPECTRAL_NAMES.iter())
             .position(|c| c.to_str() == Ok(name))
             .and_then(|p| u32::try_from(p).ok())
             .ok_or_else(|| format!("{case}: unknown function {name}"))?;

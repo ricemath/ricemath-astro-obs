@@ -41,6 +41,10 @@ The paper states the fit limit as 8.4 (written with the unit micron there; the f
 
 The six `dust` functions are listed in `docs/uncertainty-scope.md` as "not in scope" with the module written without backticks, so that the Go parity test (which counts four out-of-scope rows) does not read them. The language tasks that port `dust` must give the rows a final form.
 
-## Languages that have the functions now
+## Languages that have the dust functions now
+
+Go (`go/dust.go`), WebAssembly and JavaScript (function numbers 61 to 76), and the Excel add-in. Ada: not written in this run (time). The Go and JavaScript results use the same operations as the Rust code; the fractions `2.0 / 5.0`, `299_792_458.0 / 1000.0` and `648_000.0 / pi` stay fractions. In the WebAssembly lane `f32` the f64 core runs and the result is rounded to `f32`. The Rust `UvCurve` rows (`SMC_BAR_G03`) are in the same calls as curve 3.
+
+## Languages that have the functions in the C library and bindings
 
 The six functions are in the C library (`rm_astroobs_dust_extinction_ratio`, `_coefficient`, `_magnitude`, `rm_astroobs_flux_corrected_for_extinction`, `rm_astroobs_colour_excess_from_line_ratio`, `rm_astroobs_stellar_colour_excess`; double only; a whole number picks the curve), C#, Java, Python (ctypes and pyo3), Perl, MATLAB/Octave and R. Not yet in Fortran, COBOL and the Excel XLL (the XLL has no list of these functions). Not offered in any language: the `_with`, `_u` and `_propagate` forms, `UvCurve` records with your own numbers, and the consts of the records other than the four curve numbers. No fault of the Rust code was found.

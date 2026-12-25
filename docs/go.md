@@ -104,6 +104,22 @@ Flux density is Jy for f_nu and erg s^-1 cm^-2 Å^-1 for f_lambda; conversion wa
 
 CCD source rate is total electrons/time; sky and dark rates are electrons/pixel/time. Read and digitization noise are rms electrons/pixel. Exposure uses the same time unit; pixels and sky-estimate pixels are counts.
 
+## Dust and spectra
+
+Go has the six dust functions and the ten spectrum functions of the Rust modules `dust` and `spectrum`: `DustExtinctionRatio`, `DustExtinctionCoefficient`, `DustExtinctionMagnitude`, `FluxCorrectedForExtinction`, `ColourExcessFromLineRatio`, `StellarColourExcess`, `AirRefractivity`, `AirWavelengthFromVacuum`, `VacuumWavelengthFromAir`, `VelocityFromRedshift`, `RedshiftFromVelocity`, `VelocityFromWavelength`, `LineWidthKmS`, `LineWidthIntrinsic`, `KCorrectionPowerLaw` and `Log10NuLNu`.
+
+- A curve is a value: `Ccm89`, `Ccm89ODonnell94`, `Calzetti00` or `SmcBarG03`. Wavelengths of curves are in micron.
+- An air set is a pointer: `&AirCiddor1996`, `&AirPeckReeder`, `&AirEdlen1953` or `&AirIugg1999`. Air and vacuum wavelengths are in angstrom (at least 2000).
+- A velocity convention is `Radio`, `Optical` or `Relativistic`. Velocities are in km/s.
+- Each function returns a result and an error. `InvalidInputError` names the bad input; `NoValueError` means no finite result.
+
+```go
+r, err := astroobs.DustExtinctionRatio(astroobs.Ccm89, 0.5, 3.1)
+fmt.Println(r, err) // 1.1222468788993019 <nil>
+```
+
+The Go examples `ExampleDustExtinctionRatio` and four more in `go/dust_spectrum_example_test.go` check this output. `go/dust_spectrum_test.go` replays `tests/data/spectrum.tsv` within 1e-13 relative and tests one invalid input for each group.
+
 ## Errors
 
 A nil error means success. Inputs are checked in argument order. `*InvalidInputError` has `Name` (the Rust input name) and `Reason` fields for nonfinite inputs or domain violations. `*NoValueError` has `Reason` for valid inputs with no finite result, including overflow, unreachable geometry and singular fits. Underflow can return zero.

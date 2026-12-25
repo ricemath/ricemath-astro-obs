@@ -292,7 +292,7 @@ ROOT_FILES = (
     "Cargo.toml", "Cargo.toml.orig", "Cargo.lock", ".cargo_vcs_info.json", "README.md",
     "LICENSE-MIT", "LICENSE-APACHE", "NOTICE", "PROVENANCE.md", "CHANGELOG.md", "CITATION.cff",
 )
-FOLDERS = ("src/", "tests/", "examples/")
+FOLDERS = ("src/", "tests/", "examples/", "benches/")
 # Paths outside FOLDERS that tests read; each one is in the include list of Cargo.toml.
 EXTRA = (
     "spec/", "docs/guide/", "docs/metadata.toml", "docs/sverif/report.md", "tools/gate.sh",
@@ -663,6 +663,7 @@ cargo run --offline --locked $J --quiet -p ricemath-astro-obs-wasm --example fix
 node wasm/tests/replay.mjs target/wasm/ricemath_astro_obs_wasm.wasm target/wasm/fixture_results.tsv
 node --test wasm/tests/readme.mjs
 node wasm/tests/measured.mjs target/wasm/ricemath_astro_obs_wasm.wasm tests/data/uncertain_reference.tsv
+node wasm/tests/spectrum.mjs target/wasm/ricemath_astro_obs_wasm.wasm tests/data/spectrum.tsv
 
 step "WebAssembly: example of docs/wasm.md, output as in the document"
 awk '
@@ -801,6 +802,36 @@ mkdir -p target/wheel-run
   RICEMATH_ASTRO_OBS_WHEEL="$OLDPWD/$WHEEL" RICEMATH_ASTRO_OBS_EXPECT_BACKEND=pyo3 \
   timeout 60 "$OLDPWD/target/wheel-venv/bin/python" -m pytest -q -p no:cacheprovider --durations=0 \
   --rootdir . "$OLDPWD/python/tests/test_replay.py" "$OLDPWD/python/tests/test_pyo3_wheel.py")
+
+step "Python: source package (content, install with no built C library, free-threaded check)"
+python3 -I tools/gen_keep.py --check
+rm -rf target/sdist
+(cd python && maturin sdist --out ../target/sdist)
+python3 -I - target/sdist <<'PY'
+import sys
+import tarfile
+from pathlib import Path
+
+archives = sorted(Path(sys.argv[1]).glob("pyrmathastroobs-*.tar.gz"))
+if len(archives) != 1:
+    sys.exit(f"gate: ERROR: expected one source package, found {[a.name for a in archives]}")
+with tarfile.open(archives[0]) as tar:
+    names = [n.split("/", 1)[1] for n in tar.getnames() if "/" in n]
+bad = [n for n in names if n.endswith((".so", ".dylib", ".dll", ".a", ".lib", ".pyd"))]
+if bad:
+    sys.exit(f"gate: ERROR: source package holds built files: {bad[:5]}")
+for want in ("Cargo.toml", "Cargo.lock", "LICENSE-APACHE", "LICENSE-MIT", "src/lib.rs", "capi/src/lib.rs",
+             "capi/Cargo.toml", "python/pyo3/src/lib.rs", "python/pyo3/src/keep.rs", "python/pyo3/Cargo.toml"):
+    if want not in names:
+        sys.exit(f"gate: ERROR: source package lacks {want}")
+for prefix in ("src/", "capi/src/", "python/pyo3/src/"):
+    if not any(n.startswith(prefix) and n.endswith(".rs") for n in names):
+        sys.exit(f"gate: ERROR: source package has no Rust file under {prefix}")
+if any("/_lib/" in f"/{n}" for n in names):
+    sys.exit("gate: ERROR: source package holds _lib/")
+PY
+timeout 120 bash tools/python/sdist_install_check.sh target/sdist target/python/fixture_results.tsv
+(cd python/pyo3 && cargo check --offline --locked --quiet --no-default-features --features free-threaded --target-dir ../../target/pyo3)
 
 step "Python: pyo3 module and error parity"
 cargo build --offline --locked $J --release --manifest-path python/pyo3/Cargo.toml --target-dir target/pyo3

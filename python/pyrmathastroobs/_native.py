@@ -1,6 +1,7 @@
 """Load the C library and declare its functions for ctypes."""
 
 import ctypes
+import importlib.util
 import os
 import sys
 from pathlib import Path
@@ -113,19 +114,31 @@ class LineFit32(ctypes.Structure):
 LANES = ((ctypes.c_double, LineFit64, ""), (ctypes.c_float, LineFit32, "_f32"))
 
 
+def _module_file() -> Path | None:
+    """Return the file of the pyo3 module without importing it, or None when there is none."""
+    try:
+        spec = importlib.util.find_spec(f"{__package__}._native_pyo3")
+    except (ImportError, ValueError):
+        return None
+    return Path(spec.origin) if spec is not None and spec.origin else None
+
+
 def load() -> ctypes.CDLL:
-    """Open the library named by the environment, else the wheel copy, else the release build."""
+    """Open the C library: environment, wheel copy, release build, then the pyo3 module file."""
     given = os.environ.get(ENV)
+    module = _module_file()
     if given:
         path = Path(given)
     elif BUNDLED.is_file():
         path = BUNDLED
-    else:
+    elif DEFAULT.is_file():
         path = DEFAULT
+    else:
+        path = module if module is not None else DEFAULT
     if not path.is_file():
         message = (
             f"C library not found: {ENV}={given!r}, installed wheel copy {BUNDLED}, "
-            f"default {DEFAULT}"
+            f"default {DEFAULT}, pyo3 module file {module}"
         )
         raise LibraryNotFoundError(message)
     return ctypes.CDLL(str(path))

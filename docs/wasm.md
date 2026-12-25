@@ -38,7 +38,7 @@ an empty result list. `rm_astroobs_wasm_error_ptr()` points to the last call's C
 `RmAstroobsErrorDetail` record. Its field and reason arrays contain zero-terminated text.
 See [C API](c-api.md) for the detail record.
 
-`rm_astroobs_wasm_function_count()` returns 61. Function numbers remain stable.
+`rm_astroobs_wasm_function_count()` returns 77. Function numbers remain stable.
 `rm_astroobs_wasm_function_name(number)` returns the address of its zero-terminated name,
 or 0 for an unknown number. `rm_astroobs_wasm_status_name(status)` and
 `rm_astroobs_wasm_version()` return addresses of zero-terminated text.
@@ -260,6 +260,10 @@ checks that a row with an error gives the error of its column, and prints one `R
 (type, function number, case, arguments and results as 16 hex digits of `to_bits`, status, detail
 field or `-`) and `END <count>`. A difference that shows only in WebAssembly is fixed in
 `wasm/src/lib.rs` or `wasm/js/astro-obs.js`, never in a fixture.
+
+## Dust and spectrum calls
+
+Numbers 61 to 76 are the dust and spectrum functions (`dust_extinction_ratio` to `log10_nu_l_nu`; the order is the list of `FUNCTION_NAMES`). A curve, an air set and a velocity convention are the first argument, as a number: curve 0 CCM 1989, 1 CCM with O'Donnell 1994, 2 Calzetti 2000, 3 SMC bar; set 0 Ciddor 1996, 1 Peck and Reeder 1972, 2 Edlen 1953, 3 IUGG 1999; convention 0 radio, 1 optical, 2 relativistic. A number that is not listed gives status 100 (`BAD_CALL`). The `f32` lane rounds the arguments and the result to `f32`. `wasm/tests/spectrum.mjs` replays `tests/data/spectrum.tsv` within 1e-13 relative and tests one invalid input for each group. The JavaScript page `wasm/js/README.md` has an example for each function.
 
 ## Ozone calls
 

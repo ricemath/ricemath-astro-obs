@@ -104,6 +104,7 @@ version = "0.1.2"
 dependencies = [
  "pyo3",
  "ricemath-astro-obs",
+ "ricemath-astro-obs-capi",
 ]
 
 [[package]]
@@ -120,6 +121,13 @@ name = "ricemath-astro-obs"
 version = "0.1.2"
 dependencies = [
  "libm",
+]
+
+[[package]]
+name = "ricemath-astro-obs-capi"
+version = "0.1.2"
+dependencies = [
+ "ricemath-astro-obs",
 ]
 
 [[package]]
