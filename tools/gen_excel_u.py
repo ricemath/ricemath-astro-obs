@@ -2,7 +2,7 @@
 
 Usage: python3 -I tools/gen_excel_u.py [--check]
 Writes excel/src/functions_u.ts and excel-xll/src/udf_u_list.h. Group 1 is the first GROUP_1
-functions of the list that have a measured C function; the next group raises the number.
+functions of the list that have a measured C function; group 2 is the names of GROUP_2.
 """
 
 import pathlib
@@ -11,6 +11,45 @@ import sys
 
 ROOT = pathlib.Path(__file__).resolve().parent.parent
 GROUP_1 = 25
+# Group 2: the functions that group 1 left out. Each has a measured C function and a plain Excel
+# function; the next group may add the others of the list.
+GROUP_2 = (
+    "plate_scale",
+    "size_from_angle",
+    "focal_plane_angle",
+    "focal_plane_offset",
+    "diffraction_limit",
+    "signal_to_noise",
+    "exposure_time",
+    "limiting_source_rate",
+    "optical_depth_power_law",
+    "angstrom_exponent",
+    "rayleigh_optical_depth",
+    "zenith_distance_rate",
+    "parallactic_angle_rate",
+    "apparent_magnitude",
+    "magnitude_error_from_snr",
+    "refraction_shell_from_apparent",
+    "refraction_shell_from_true",
+    "signal_to_noise_ccd",
+    "exposure_time_ccd",
+    "limiting_source_rate_ccd",
+    "ozone_column_from_dobson",
+    "ozone_extinction_magnitude",
+)
+# Group 3: the ten that are left, so that each measured C function has a _U function.
+GROUP_3 = (
+    "st_magnitude",
+    "flux_density_from_st",
+    "flux_nu_from_lambda",
+    "flux_lambda_from_nu",
+    "angular_size",
+    "dawes_limit",
+    "seeing_fwhm_fried",
+    "seeing_fwhm_power",
+    "surface_brightness",
+    "ozone_optical_depth",
+)
 PRINT_WIDTH = 100  # the prettier line width of excel/package.json
 ROW = re.compile(r'^UDF\((\w+), (\w+), (\w+), "((?:[^"\\]|\\.)*)", "([^"]*)"\)$', re.MULTILINE)
 ONE_ROW = "one row: value, std_dev, note"
@@ -28,7 +67,7 @@ def selected() -> Rows:
     measured = set(re.findall(r"rm_astroobs_(\w+?)_u\(", header_text))
     rows = ROW.findall((ROOT / "excel-xll/src/udf_list.h").read_text())
     out = [r for r in rows if r[2].isdigit() and r[0] in measured]
-    return out[:GROUP_1]
+    return out[:GROUP_1] + [r for r in out[GROUP_1:] if r[0] in GROUP_2 or r[0] in GROUP_3]
 
 
 def typescript(rows: Rows) -> str:

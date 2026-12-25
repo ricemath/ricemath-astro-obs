@@ -506,3 +506,875 @@ export function flux_density_from_ab_u(
 ): (number | string)[][] {
   return measuredRow("fluxDensityFromAb", [magnitude], [magnitude_std_dev]);
 }
+
+/**
+ * Same as ST_MAGNITUDE, with a standard deviation for each input; one row: value, std_dev, note.
+ * @customfunction ST_MAGNITUDE_U
+ * @param flux_density Measured value of flux_density, as in ST_MAGNITUDE.
+ * @param flux_density_std_dev Standard deviation of flux_density, in its unit; empty counts as 0.
+ * @returns One row: value, std_dev, note (empty, near_limit text, or the reason).
+ */
+export function st_magnitude_u(
+  flux_density: number,
+  flux_density_std_dev: number,
+): (number | string)[][] {
+  return measuredRow("stMagnitude", [flux_density], [flux_density_std_dev]);
+}
+
+/**
+ * Same as FLUX_DENSITY_FROM_ST, with a standard deviation for each input; one row: value, std_dev, note.
+ * @customfunction FLUX_DENSITY_FROM_ST_U
+ * @param magnitude Measured value of magnitude, as in FLUX_DENSITY_FROM_ST.
+ * @param magnitude_std_dev Standard deviation of magnitude, in its unit; empty counts as 0.
+ * @returns One row: value, std_dev, note (empty, near_limit text, or the reason).
+ */
+export function flux_density_from_st_u(
+  magnitude: number,
+  magnitude_std_dev: number,
+): (number | string)[][] {
+  return measuredRow("fluxDensityFromSt", [magnitude], [magnitude_std_dev]);
+}
+
+/**
+ * Same as FLUX_NU_FROM_LAMBDA, with a standard deviation for each input; one row: value, std_dev, note.
+ * @customfunction FLUX_NU_FROM_LAMBDA_U
+ * @param flux_density Measured value of flux_density, as in FLUX_NU_FROM_LAMBDA.
+ * @param wavelength Measured value of wavelength, as in FLUX_NU_FROM_LAMBDA.
+ * @param flux_density_std_dev Standard deviation of flux_density, in its unit; empty counts as 0.
+ * @param wavelength_std_dev Standard deviation of wavelength, in its unit; empty counts as 0.
+ * @returns One row: value, std_dev, note (empty, near_limit text, or the reason).
+ */
+export function flux_nu_from_lambda_u(
+  flux_density: number,
+  wavelength: number,
+  flux_density_std_dev: number,
+  wavelength_std_dev: number,
+): (number | string)[][] {
+  return measuredRow(
+    "fluxNuFromLambda",
+    [flux_density, wavelength],
+    [flux_density_std_dev, wavelength_std_dev],
+  );
+}
+
+/**
+ * Same as FLUX_LAMBDA_FROM_NU, with a standard deviation for each input; one row: value, std_dev, note.
+ * @customfunction FLUX_LAMBDA_FROM_NU_U
+ * @param flux_density Measured value of flux_density, as in FLUX_LAMBDA_FROM_NU.
+ * @param wavelength Measured value of wavelength, as in FLUX_LAMBDA_FROM_NU.
+ * @param flux_density_std_dev Standard deviation of flux_density, in its unit; empty counts as 0.
+ * @param wavelength_std_dev Standard deviation of wavelength, in its unit; empty counts as 0.
+ * @returns One row: value, std_dev, note (empty, near_limit text, or the reason).
+ */
+export function flux_lambda_from_nu_u(
+  flux_density: number,
+  wavelength: number,
+  flux_density_std_dev: number,
+  wavelength_std_dev: number,
+): (number | string)[][] {
+  return measuredRow(
+    "fluxLambdaFromNu",
+    [flux_density, wavelength],
+    [flux_density_std_dev, wavelength_std_dev],
+  );
+}
+
+/**
+ * Same as PLATE_SCALE, with a standard deviation for each input; one row: value, std_dev, note.
+ * @customfunction PLATE_SCALE_U
+ * @param focal_length Measured value of focal_length, as in PLATE_SCALE.
+ * @param focal_length_std_dev Standard deviation of focal_length, in its unit; empty counts as 0.
+ * @returns One row: value, std_dev, note (empty, near_limit text, or the reason).
+ */
+export function plate_scale_u(
+  focal_length: number,
+  focal_length_std_dev: number,
+): (number | string)[][] {
+  return measuredRow("plateScale", [focal_length], [focal_length_std_dev]);
+}
+
+/**
+ * Same as ANGULAR_SIZE, with a standard deviation for each input; one row: value, std_dev, note.
+ * @customfunction ANGULAR_SIZE_U
+ * @param size Measured value of size, as in ANGULAR_SIZE.
+ * @param focal_length Measured value of focal_length, as in ANGULAR_SIZE.
+ * @param size_std_dev Standard deviation of size, in its unit; empty counts as 0.
+ * @param focal_length_std_dev Standard deviation of focal_length, in its unit; empty counts as 0.
+ * @returns One row: value, std_dev, note (empty, near_limit text, or the reason).
+ */
+export function angular_size_u(
+  size: number,
+  focal_length: number,
+  size_std_dev: number,
+  focal_length_std_dev: number,
+): (number | string)[][] {
+  return measuredRow("angularSize", [size, focal_length], [size_std_dev, focal_length_std_dev]);
+}
+
+/**
+ * Same as SIZE_FROM_ANGLE, with a standard deviation for each input; one row: value, std_dev, note.
+ * @customfunction SIZE_FROM_ANGLE_U
+ * @param angle Measured value of angle, as in SIZE_FROM_ANGLE.
+ * @param focal_length Measured value of focal_length, as in SIZE_FROM_ANGLE.
+ * @param angle_std_dev Standard deviation of angle, in its unit; empty counts as 0.
+ * @param focal_length_std_dev Standard deviation of focal_length, in its unit; empty counts as 0.
+ * @returns One row: value, std_dev, note (empty, near_limit text, or the reason).
+ */
+export function size_from_angle_u(
+  angle: number,
+  focal_length: number,
+  angle_std_dev: number,
+  focal_length_std_dev: number,
+): (number | string)[][] {
+  return measuredRow("sizeFromAngle", [angle, focal_length], [angle_std_dev, focal_length_std_dev]);
+}
+
+/**
+ * Same as FOCAL_PLANE_ANGLE, with a standard deviation for each input; one row: value, std_dev, note.
+ * @customfunction FOCAL_PLANE_ANGLE_U
+ * @param offset Measured value of offset, as in FOCAL_PLANE_ANGLE.
+ * @param focal_length Measured value of focal_length, as in FOCAL_PLANE_ANGLE.
+ * @param offset_std_dev Standard deviation of offset, in its unit; empty counts as 0.
+ * @param focal_length_std_dev Standard deviation of focal_length, in its unit; empty counts as 0.
+ * @returns One row: value, std_dev, note (empty, near_limit text, or the reason).
+ */
+export function focal_plane_angle_u(
+  offset: number,
+  focal_length: number,
+  offset_std_dev: number,
+  focal_length_std_dev: number,
+): (number | string)[][] {
+  return measuredRow(
+    "focalPlaneAngle",
+    [offset, focal_length],
+    [offset_std_dev, focal_length_std_dev],
+  );
+}
+
+/**
+ * Same as FOCAL_PLANE_OFFSET, with a standard deviation for each input; one row: value, std_dev, note.
+ * @customfunction FOCAL_PLANE_OFFSET_U
+ * @param angle Measured value of angle, as in FOCAL_PLANE_OFFSET.
+ * @param focal_length Measured value of focal_length, as in FOCAL_PLANE_OFFSET.
+ * @param angle_std_dev Standard deviation of angle, in its unit; empty counts as 0.
+ * @param focal_length_std_dev Standard deviation of focal_length, in its unit; empty counts as 0.
+ * @returns One row: value, std_dev, note (empty, near_limit text, or the reason).
+ */
+export function focal_plane_offset_u(
+  angle: number,
+  focal_length: number,
+  angle_std_dev: number,
+  focal_length_std_dev: number,
+): (number | string)[][] {
+  return measuredRow(
+    "focalPlaneOffset",
+    [angle, focal_length],
+    [angle_std_dev, focal_length_std_dev],
+  );
+}
+
+/**
+ * Same as DIFFRACTION_LIMIT, with a standard deviation for each input; one row: value, std_dev, note.
+ * @customfunction DIFFRACTION_LIMIT_U
+ * @param wavelength Measured value of wavelength, as in DIFFRACTION_LIMIT.
+ * @param aperture Measured value of aperture, as in DIFFRACTION_LIMIT.
+ * @param wavelength_std_dev Standard deviation of wavelength, in its unit; empty counts as 0.
+ * @param aperture_std_dev Standard deviation of aperture, in its unit; empty counts as 0.
+ * @returns One row: value, std_dev, note (empty, near_limit text, or the reason).
+ */
+export function diffraction_limit_u(
+  wavelength: number,
+  aperture: number,
+  wavelength_std_dev: number,
+  aperture_std_dev: number,
+): (number | string)[][] {
+  return measuredRow(
+    "diffractionLimit",
+    [wavelength, aperture],
+    [wavelength_std_dev, aperture_std_dev],
+  );
+}
+
+/**
+ * Same as DAWES_LIMIT, with a standard deviation for each input; one row: value, std_dev, note.
+ * @customfunction DAWES_LIMIT_U
+ * @param aperture Measured value of aperture, as in DAWES_LIMIT.
+ * @param aperture_std_dev Standard deviation of aperture, in its unit; empty counts as 0.
+ * @returns One row: value, std_dev, note (empty, near_limit text, or the reason).
+ */
+export function dawes_limit_u(aperture: number, aperture_std_dev: number): (number | string)[][] {
+  return measuredRow("dawesLimit", [aperture], [aperture_std_dev]);
+}
+
+/**
+ * Same as SEEING_FWHM_FRIED, with a standard deviation for each input; one row: value, std_dev, note.
+ * @customfunction SEEING_FWHM_FRIED_U
+ * @param wavelength Measured value of wavelength, as in SEEING_FWHM_FRIED.
+ * @param r0 Measured value of r0, as in SEEING_FWHM_FRIED.
+ * @param wavelength_std_dev Standard deviation of wavelength, in its unit; empty counts as 0.
+ * @param r0_std_dev Standard deviation of r0, in its unit; empty counts as 0.
+ * @returns One row: value, std_dev, note (empty, near_limit text, or the reason).
+ */
+export function seeing_fwhm_fried_u(
+  wavelength: number,
+  r0: number,
+  wavelength_std_dev: number,
+  r0_std_dev: number,
+): (number | string)[][] {
+  return measuredRow("seeingFwhmFried", [wavelength, r0], [wavelength_std_dev, r0_std_dev]);
+}
+
+/**
+ * Same as SEEING_FWHM_POWER, with a standard deviation for each input; one row: value, std_dev, note.
+ * @customfunction SEEING_FWHM_POWER_U
+ * @param fwhm_ref Measured value of fwhm_ref, as in SEEING_FWHM_POWER.
+ * @param wavelength Measured value of wavelength, as in SEEING_FWHM_POWER.
+ * @param reference_wavelength Measured value of reference_wavelength, as in SEEING_FWHM_POWER.
+ * @param fwhm_ref_std_dev Standard deviation of fwhm_ref, in its unit; empty counts as 0.
+ * @param wavelength_std_dev Standard deviation of wavelength, in its unit; empty counts as 0.
+ * @param reference_wavelength_std_dev Standard deviation of reference_wavelength, in its unit; empty counts as 0.
+ * @returns One row: value, std_dev, note (empty, near_limit text, or the reason).
+ */
+export function seeing_fwhm_power_u(
+  fwhm_ref: number,
+  wavelength: number,
+  reference_wavelength: number,
+  fwhm_ref_std_dev: number,
+  wavelength_std_dev: number,
+  reference_wavelength_std_dev: number,
+): (number | string)[][] {
+  return measuredRow(
+    "seeingFwhmPower",
+    [fwhm_ref, wavelength, reference_wavelength],
+    [fwhm_ref_std_dev, wavelength_std_dev, reference_wavelength_std_dev],
+  );
+}
+
+/**
+ * Same as SIGNAL_TO_NOISE, with a standard deviation for each input; one row: value, std_dev, note.
+ * @customfunction SIGNAL_TO_NOISE_U
+ * @param source_rate Measured value of source_rate, as in SIGNAL_TO_NOISE.
+ * @param sky_rate Measured value of sky_rate, as in SIGNAL_TO_NOISE.
+ * @param dark_rate Measured value of dark_rate, as in SIGNAL_TO_NOISE.
+ * @param read_noise Measured value of read_noise, as in SIGNAL_TO_NOISE.
+ * @param pixels Measured value of pixels, as in SIGNAL_TO_NOISE.
+ * @param exposure Measured value of exposure, as in SIGNAL_TO_NOISE.
+ * @param source_rate_std_dev Standard deviation of source_rate, in its unit; empty counts as 0.
+ * @param sky_rate_std_dev Standard deviation of sky_rate, in its unit; empty counts as 0.
+ * @param dark_rate_std_dev Standard deviation of dark_rate, in its unit; empty counts as 0.
+ * @param read_noise_std_dev Standard deviation of read_noise, in its unit; empty counts as 0.
+ * @param pixels_std_dev Standard deviation of pixels, in its unit; empty counts as 0.
+ * @param exposure_std_dev Standard deviation of exposure, in its unit; empty counts as 0.
+ * @returns One row: value, std_dev, note (empty, near_limit text, or the reason).
+ */
+export function signal_to_noise_u(
+  source_rate: number,
+  sky_rate: number,
+  dark_rate: number,
+  read_noise: number,
+  pixels: number,
+  exposure: number,
+  source_rate_std_dev: number,
+  sky_rate_std_dev: number,
+  dark_rate_std_dev: number,
+  read_noise_std_dev: number,
+  pixels_std_dev: number,
+  exposure_std_dev: number,
+): (number | string)[][] {
+  return measuredRow(
+    "signalToNoise",
+    [source_rate, sky_rate, dark_rate, read_noise, pixels, exposure],
+    [
+      source_rate_std_dev,
+      sky_rate_std_dev,
+      dark_rate_std_dev,
+      read_noise_std_dev,
+      pixels_std_dev,
+      exposure_std_dev,
+    ],
+  );
+}
+
+/**
+ * Same as EXPOSURE_TIME, with a standard deviation for each input; one row: value, std_dev, note.
+ * @customfunction EXPOSURE_TIME_U
+ * @param snr Measured value of snr, as in EXPOSURE_TIME.
+ * @param source_rate Measured value of source_rate, as in EXPOSURE_TIME.
+ * @param sky_rate Measured value of sky_rate, as in EXPOSURE_TIME.
+ * @param dark_rate Measured value of dark_rate, as in EXPOSURE_TIME.
+ * @param read_noise Measured value of read_noise, as in EXPOSURE_TIME.
+ * @param pixels Measured value of pixels, as in EXPOSURE_TIME.
+ * @param snr_std_dev Standard deviation of snr, in its unit; empty counts as 0.
+ * @param source_rate_std_dev Standard deviation of source_rate, in its unit; empty counts as 0.
+ * @param sky_rate_std_dev Standard deviation of sky_rate, in its unit; empty counts as 0.
+ * @param dark_rate_std_dev Standard deviation of dark_rate, in its unit; empty counts as 0.
+ * @param read_noise_std_dev Standard deviation of read_noise, in its unit; empty counts as 0.
+ * @param pixels_std_dev Standard deviation of pixels, in its unit; empty counts as 0.
+ * @returns One row: value, std_dev, note (empty, near_limit text, or the reason).
+ */
+export function exposure_time_u(
+  snr: number,
+  source_rate: number,
+  sky_rate: number,
+  dark_rate: number,
+  read_noise: number,
+  pixels: number,
+  snr_std_dev: number,
+  source_rate_std_dev: number,
+  sky_rate_std_dev: number,
+  dark_rate_std_dev: number,
+  read_noise_std_dev: number,
+  pixels_std_dev: number,
+): (number | string)[][] {
+  return measuredRow(
+    "exposureTime",
+    [snr, source_rate, sky_rate, dark_rate, read_noise, pixels],
+    [
+      snr_std_dev,
+      source_rate_std_dev,
+      sky_rate_std_dev,
+      dark_rate_std_dev,
+      read_noise_std_dev,
+      pixels_std_dev,
+    ],
+  );
+}
+
+/**
+ * Same as LIMITING_SOURCE_RATE, with a standard deviation for each input; one row: value, std_dev, note.
+ * @customfunction LIMITING_SOURCE_RATE_U
+ * @param snr Measured value of snr, as in LIMITING_SOURCE_RATE.
+ * @param exposure Measured value of exposure, as in LIMITING_SOURCE_RATE.
+ * @param sky_rate Measured value of sky_rate, as in LIMITING_SOURCE_RATE.
+ * @param dark_rate Measured value of dark_rate, as in LIMITING_SOURCE_RATE.
+ * @param read_noise Measured value of read_noise, as in LIMITING_SOURCE_RATE.
+ * @param pixels Measured value of pixels, as in LIMITING_SOURCE_RATE.
+ * @param snr_std_dev Standard deviation of snr, in its unit; empty counts as 0.
+ * @param exposure_std_dev Standard deviation of exposure, in its unit; empty counts as 0.
+ * @param sky_rate_std_dev Standard deviation of sky_rate, in its unit; empty counts as 0.
+ * @param dark_rate_std_dev Standard deviation of dark_rate, in its unit; empty counts as 0.
+ * @param read_noise_std_dev Standard deviation of read_noise, in its unit; empty counts as 0.
+ * @param pixels_std_dev Standard deviation of pixels, in its unit; empty counts as 0.
+ * @returns One row: value, std_dev, note (empty, near_limit text, or the reason).
+ */
+export function limiting_source_rate_u(
+  snr: number,
+  exposure: number,
+  sky_rate: number,
+  dark_rate: number,
+  read_noise: number,
+  pixels: number,
+  snr_std_dev: number,
+  exposure_std_dev: number,
+  sky_rate_std_dev: number,
+  dark_rate_std_dev: number,
+  read_noise_std_dev: number,
+  pixels_std_dev: number,
+): (number | string)[][] {
+  return measuredRow(
+    "limitingSourceRate",
+    [snr, exposure, sky_rate, dark_rate, read_noise, pixels],
+    [
+      snr_std_dev,
+      exposure_std_dev,
+      sky_rate_std_dev,
+      dark_rate_std_dev,
+      read_noise_std_dev,
+      pixels_std_dev,
+    ],
+  );
+}
+
+/**
+ * Same as OPTICAL_DEPTH_POWER_LAW, with a standard deviation for each input; one row: value, std_dev, note.
+ * @customfunction OPTICAL_DEPTH_POWER_LAW_U
+ * @param tau_ref Measured value of tau_ref, as in OPTICAL_DEPTH_POWER_LAW.
+ * @param wavelength Measured value of wavelength, as in OPTICAL_DEPTH_POWER_LAW.
+ * @param wavelength_ref Measured value of wavelength_ref, as in OPTICAL_DEPTH_POWER_LAW.
+ * @param exponent Measured value of exponent, as in OPTICAL_DEPTH_POWER_LAW.
+ * @param tau_ref_std_dev Standard deviation of tau_ref, in its unit; empty counts as 0.
+ * @param wavelength_std_dev Standard deviation of wavelength, in its unit; empty counts as 0.
+ * @param wavelength_ref_std_dev Standard deviation of wavelength_ref, in its unit; empty counts as 0.
+ * @param exponent_std_dev Standard deviation of exponent, in its unit; empty counts as 0.
+ * @returns One row: value, std_dev, note (empty, near_limit text, or the reason).
+ */
+export function optical_depth_power_law_u(
+  tau_ref: number,
+  wavelength: number,
+  wavelength_ref: number,
+  exponent: number,
+  tau_ref_std_dev: number,
+  wavelength_std_dev: number,
+  wavelength_ref_std_dev: number,
+  exponent_std_dev: number,
+): (number | string)[][] {
+  return measuredRow(
+    "opticalDepthPowerLaw",
+    [tau_ref, wavelength, wavelength_ref, exponent],
+    [tau_ref_std_dev, wavelength_std_dev, wavelength_ref_std_dev, exponent_std_dev],
+  );
+}
+
+/**
+ * Same as ANGSTROM_EXPONENT, with a standard deviation for each input; one row: value, std_dev, note.
+ * @customfunction ANGSTROM_EXPONENT_U
+ * @param tau_1 Measured value of tau_1, as in ANGSTROM_EXPONENT.
+ * @param wavelength_1 Measured value of wavelength_1, as in ANGSTROM_EXPONENT.
+ * @param tau_2 Measured value of tau_2, as in ANGSTROM_EXPONENT.
+ * @param wavelength_2 Measured value of wavelength_2, as in ANGSTROM_EXPONENT.
+ * @param tau_1_std_dev Standard deviation of tau_1, in its unit; empty counts as 0.
+ * @param wavelength_1_std_dev Standard deviation of wavelength_1, in its unit; empty counts as 0.
+ * @param tau_2_std_dev Standard deviation of tau_2, in its unit; empty counts as 0.
+ * @param wavelength_2_std_dev Standard deviation of wavelength_2, in its unit; empty counts as 0.
+ * @returns One row: value, std_dev, note (empty, near_limit text, or the reason).
+ */
+export function angstrom_exponent_u(
+  tau_1: number,
+  wavelength_1: number,
+  tau_2: number,
+  wavelength_2: number,
+  tau_1_std_dev: number,
+  wavelength_1_std_dev: number,
+  tau_2_std_dev: number,
+  wavelength_2_std_dev: number,
+): (number | string)[][] {
+  return measuredRow(
+    "angstromExponent",
+    [tau_1, wavelength_1, tau_2, wavelength_2],
+    [tau_1_std_dev, wavelength_1_std_dev, tau_2_std_dev, wavelength_2_std_dev],
+  );
+}
+
+/**
+ * Same as RAYLEIGH_OPTICAL_DEPTH, with a standard deviation for each input; one row: value, std_dev, note.
+ * @customfunction RAYLEIGH_OPTICAL_DEPTH_U
+ * @param tau_ref Measured value of tau_ref, as in RAYLEIGH_OPTICAL_DEPTH.
+ * @param wavelength Measured value of wavelength, as in RAYLEIGH_OPTICAL_DEPTH.
+ * @param wavelength_ref Measured value of wavelength_ref, as in RAYLEIGH_OPTICAL_DEPTH.
+ * @param pressure Measured value of pressure, as in RAYLEIGH_OPTICAL_DEPTH.
+ * @param pressure_ref Measured value of pressure_ref, as in RAYLEIGH_OPTICAL_DEPTH.
+ * @param tau_ref_std_dev Standard deviation of tau_ref, in its unit; empty counts as 0.
+ * @param wavelength_std_dev Standard deviation of wavelength, in its unit; empty counts as 0.
+ * @param wavelength_ref_std_dev Standard deviation of wavelength_ref, in its unit; empty counts as 0.
+ * @param pressure_std_dev Standard deviation of pressure, in its unit; empty counts as 0.
+ * @param pressure_ref_std_dev Standard deviation of pressure_ref, in its unit; empty counts as 0.
+ * @returns One row: value, std_dev, note (empty, near_limit text, or the reason).
+ */
+export function rayleigh_optical_depth_u(
+  tau_ref: number,
+  wavelength: number,
+  wavelength_ref: number,
+  pressure: number,
+  pressure_ref: number,
+  tau_ref_std_dev: number,
+  wavelength_std_dev: number,
+  wavelength_ref_std_dev: number,
+  pressure_std_dev: number,
+  pressure_ref_std_dev: number,
+): (number | string)[][] {
+  return measuredRow(
+    "rayleighOpticalDepth",
+    [tau_ref, wavelength, wavelength_ref, pressure, pressure_ref],
+    [
+      tau_ref_std_dev,
+      wavelength_std_dev,
+      wavelength_ref_std_dev,
+      pressure_std_dev,
+      pressure_ref_std_dev,
+    ],
+  );
+}
+
+/**
+ * Same as ZENITH_DISTANCE_RATE, with a standard deviation for each input; one row: value, std_dev, note.
+ * @customfunction ZENITH_DISTANCE_RATE_U
+ * @param hour_angle Measured value of hour_angle, as in ZENITH_DISTANCE_RATE.
+ * @param declination Measured value of declination, as in ZENITH_DISTANCE_RATE.
+ * @param latitude Measured value of latitude, as in ZENITH_DISTANCE_RATE.
+ * @param hour_angle_std_dev Standard deviation of hour_angle, in its unit; empty counts as 0.
+ * @param declination_std_dev Standard deviation of declination, in its unit; empty counts as 0.
+ * @param latitude_std_dev Standard deviation of latitude, in its unit; empty counts as 0.
+ * @returns One row: value, std_dev, note (empty, near_limit text, or the reason).
+ */
+export function zenith_distance_rate_u(
+  hour_angle: number,
+  declination: number,
+  latitude: number,
+  hour_angle_std_dev: number,
+  declination_std_dev: number,
+  latitude_std_dev: number,
+): (number | string)[][] {
+  return measuredRow(
+    "zenithDistanceRate",
+    [hour_angle, declination, latitude],
+    [hour_angle_std_dev, declination_std_dev, latitude_std_dev],
+  );
+}
+
+/**
+ * Same as PARALLACTIC_ANGLE_RATE, with a standard deviation for each input; one row: value, std_dev, note.
+ * @customfunction PARALLACTIC_ANGLE_RATE_U
+ * @param hour_angle Measured value of hour_angle, as in PARALLACTIC_ANGLE_RATE.
+ * @param declination Measured value of declination, as in PARALLACTIC_ANGLE_RATE.
+ * @param latitude Measured value of latitude, as in PARALLACTIC_ANGLE_RATE.
+ * @param hour_angle_std_dev Standard deviation of hour_angle, in its unit; empty counts as 0.
+ * @param declination_std_dev Standard deviation of declination, in its unit; empty counts as 0.
+ * @param latitude_std_dev Standard deviation of latitude, in its unit; empty counts as 0.
+ * @returns One row: value, std_dev, note (empty, near_limit text, or the reason).
+ */
+export function parallactic_angle_rate_u(
+  hour_angle: number,
+  declination: number,
+  latitude: number,
+  hour_angle_std_dev: number,
+  declination_std_dev: number,
+  latitude_std_dev: number,
+): (number | string)[][] {
+  return measuredRow(
+    "parallacticAngleRate",
+    [hour_angle, declination, latitude],
+    [hour_angle_std_dev, declination_std_dev, latitude_std_dev],
+  );
+}
+
+/**
+ * Same as SURFACE_BRIGHTNESS, with a standard deviation for each input; one row: value, std_dev, note.
+ * @customfunction SURFACE_BRIGHTNESS_U
+ * @param magnitude Measured value of magnitude, as in SURFACE_BRIGHTNESS.
+ * @param pixel_area Measured value of pixel_area, as in SURFACE_BRIGHTNESS.
+ * @param magnitude_std_dev Standard deviation of magnitude, in its unit; empty counts as 0.
+ * @param pixel_area_std_dev Standard deviation of pixel_area, in its unit; empty counts as 0.
+ * @returns One row: value, std_dev, note (empty, near_limit text, or the reason).
+ */
+export function surface_brightness_u(
+  magnitude: number,
+  pixel_area: number,
+  magnitude_std_dev: number,
+  pixel_area_std_dev: number,
+): (number | string)[][] {
+  return measuredRow(
+    "surfaceBrightness",
+    [magnitude, pixel_area],
+    [magnitude_std_dev, pixel_area_std_dev],
+  );
+}
+
+/**
+ * Same as APPARENT_MAGNITUDE, with a standard deviation for each input; one row: value, std_dev, note.
+ * @customfunction APPARENT_MAGNITUDE_U
+ * @param absolute Measured value of absolute, as in APPARENT_MAGNITUDE.
+ * @param distance_pc Measured value of distance_pc, as in APPARENT_MAGNITUDE.
+ * @param absolute_std_dev Standard deviation of absolute, in its unit; empty counts as 0.
+ * @param distance_pc_std_dev Standard deviation of distance_pc, in its unit; empty counts as 0.
+ * @returns One row: value, std_dev, note (empty, near_limit text, or the reason).
+ */
+export function apparent_magnitude_u(
+  absolute: number,
+  distance_pc: number,
+  absolute_std_dev: number,
+  distance_pc_std_dev: number,
+): (number | string)[][] {
+  return measuredRow(
+    "apparentMagnitude",
+    [absolute, distance_pc],
+    [absolute_std_dev, distance_pc_std_dev],
+  );
+}
+
+/**
+ * Same as MAGNITUDE_ERROR_FROM_SNR, with a standard deviation for each input; one row: value, std_dev, note.
+ * @customfunction MAGNITUDE_ERROR_FROM_SNR_U
+ * @param snr Measured value of snr, as in MAGNITUDE_ERROR_FROM_SNR.
+ * @param snr_std_dev Standard deviation of snr, in its unit; empty counts as 0.
+ * @returns One row: value, std_dev, note (empty, near_limit text, or the reason).
+ */
+export function magnitude_error_from_snr_u(
+  snr: number,
+  snr_std_dev: number,
+): (number | string)[][] {
+  return measuredRow("magnitudeErrorFromSnr", [snr], [snr_std_dev]);
+}
+
+/**
+ * Same as REFRACTION_SHELL_FROM_APPARENT, with a standard deviation for each input; one row: value, std_dev, note.
+ * @customfunction REFRACTION_SHELL_FROM_APPARENT_U
+ * @param apparent_zenith Measured value of apparent_zenith, as in REFRACTION_SHELL_FROM_APPARENT.
+ * @param index Measured value of index, as in REFRACTION_SHELL_FROM_APPARENT.
+ * @param radius_ratio Measured value of radius_ratio, as in REFRACTION_SHELL_FROM_APPARENT.
+ * @param apparent_zenith_std_dev Standard deviation of apparent_zenith, in its unit; empty counts as 0.
+ * @param index_std_dev Standard deviation of index, in its unit; empty counts as 0.
+ * @param radius_ratio_std_dev Standard deviation of radius_ratio, in its unit; empty counts as 0.
+ * @returns One row: value, std_dev, note (empty, near_limit text, or the reason).
+ */
+export function refraction_shell_from_apparent_u(
+  apparent_zenith: number,
+  index: number,
+  radius_ratio: number,
+  apparent_zenith_std_dev: number,
+  index_std_dev: number,
+  radius_ratio_std_dev: number,
+): (number | string)[][] {
+  return measuredRow(
+    "refractionShellFromApparent",
+    [apparent_zenith, index, radius_ratio],
+    [apparent_zenith_std_dev, index_std_dev, radius_ratio_std_dev],
+  );
+}
+
+/**
+ * Same as REFRACTION_SHELL_FROM_TRUE, with a standard deviation for each input; one row: value, std_dev, note.
+ * @customfunction REFRACTION_SHELL_FROM_TRUE_U
+ * @param true_zenith Measured value of true_zenith, as in REFRACTION_SHELL_FROM_TRUE.
+ * @param index Measured value of index, as in REFRACTION_SHELL_FROM_TRUE.
+ * @param radius_ratio Measured value of radius_ratio, as in REFRACTION_SHELL_FROM_TRUE.
+ * @param true_zenith_std_dev Standard deviation of true_zenith, in its unit; empty counts as 0.
+ * @param index_std_dev Standard deviation of index, in its unit; empty counts as 0.
+ * @param radius_ratio_std_dev Standard deviation of radius_ratio, in its unit; empty counts as 0.
+ * @returns One row: value, std_dev, note (empty, near_limit text, or the reason).
+ */
+export function refraction_shell_from_true_u(
+  true_zenith: number,
+  index: number,
+  radius_ratio: number,
+  true_zenith_std_dev: number,
+  index_std_dev: number,
+  radius_ratio_std_dev: number,
+): (number | string)[][] {
+  return measuredRow(
+    "refractionShellFromTrue",
+    [true_zenith, index, radius_ratio],
+    [true_zenith_std_dev, index_std_dev, radius_ratio_std_dev],
+  );
+}
+
+/**
+ * Same as SIGNAL_TO_NOISE_CCD, with a standard deviation for each input; one row: value, std_dev, note.
+ * @customfunction SIGNAL_TO_NOISE_CCD_U
+ * @param source_rate Measured value of source_rate, as in SIGNAL_TO_NOISE_CCD.
+ * @param sky_rate Measured value of sky_rate, as in SIGNAL_TO_NOISE_CCD.
+ * @param dark_rate Measured value of dark_rate, as in SIGNAL_TO_NOISE_CCD.
+ * @param read_noise Measured value of read_noise, as in SIGNAL_TO_NOISE_CCD.
+ * @param digitization_noise Measured value of digitization_noise, as in SIGNAL_TO_NOISE_CCD.
+ * @param pixels Measured value of pixels, as in SIGNAL_TO_NOISE_CCD.
+ * @param sky_pixels Measured value of sky_pixels, as in SIGNAL_TO_NOISE_CCD.
+ * @param exposure Measured value of exposure, as in SIGNAL_TO_NOISE_CCD.
+ * @param source_rate_std_dev Standard deviation of source_rate, in its unit; empty counts as 0.
+ * @param sky_rate_std_dev Standard deviation of sky_rate, in its unit; empty counts as 0.
+ * @param dark_rate_std_dev Standard deviation of dark_rate, in its unit; empty counts as 0.
+ * @param read_noise_std_dev Standard deviation of read_noise, in its unit; empty counts as 0.
+ * @param digitization_noise_std_dev Standard deviation of digitization_noise, in its unit; empty counts as 0.
+ * @param pixels_std_dev Standard deviation of pixels, in its unit; empty counts as 0.
+ * @param sky_pixels_std_dev Standard deviation of sky_pixels, in its unit; empty counts as 0.
+ * @param exposure_std_dev Standard deviation of exposure, in its unit; empty counts as 0.
+ * @returns One row: value, std_dev, note (empty, near_limit text, or the reason).
+ */
+export function signal_to_noise_ccd_u(
+  source_rate: number,
+  sky_rate: number,
+  dark_rate: number,
+  read_noise: number,
+  digitization_noise: number,
+  pixels: number,
+  sky_pixels: number,
+  exposure: number,
+  source_rate_std_dev: number,
+  sky_rate_std_dev: number,
+  dark_rate_std_dev: number,
+  read_noise_std_dev: number,
+  digitization_noise_std_dev: number,
+  pixels_std_dev: number,
+  sky_pixels_std_dev: number,
+  exposure_std_dev: number,
+): (number | string)[][] {
+  return measuredRow(
+    "signalToNoiseCcd",
+    [
+      source_rate,
+      sky_rate,
+      dark_rate,
+      read_noise,
+      digitization_noise,
+      pixels,
+      sky_pixels,
+      exposure,
+    ],
+    [
+      source_rate_std_dev,
+      sky_rate_std_dev,
+      dark_rate_std_dev,
+      read_noise_std_dev,
+      digitization_noise_std_dev,
+      pixels_std_dev,
+      sky_pixels_std_dev,
+      exposure_std_dev,
+    ],
+  );
+}
+
+/**
+ * Same as EXPOSURE_TIME_CCD, with a standard deviation for each input; one row: value, std_dev, note.
+ * @customfunction EXPOSURE_TIME_CCD_U
+ * @param snr Measured value of snr, as in EXPOSURE_TIME_CCD.
+ * @param source_rate Measured value of source_rate, as in EXPOSURE_TIME_CCD.
+ * @param sky_rate Measured value of sky_rate, as in EXPOSURE_TIME_CCD.
+ * @param dark_rate Measured value of dark_rate, as in EXPOSURE_TIME_CCD.
+ * @param read_noise Measured value of read_noise, as in EXPOSURE_TIME_CCD.
+ * @param digitization_noise Measured value of digitization_noise, as in EXPOSURE_TIME_CCD.
+ * @param pixels Measured value of pixels, as in EXPOSURE_TIME_CCD.
+ * @param sky_pixels Measured value of sky_pixels, as in EXPOSURE_TIME_CCD.
+ * @param snr_std_dev Standard deviation of snr, in its unit; empty counts as 0.
+ * @param source_rate_std_dev Standard deviation of source_rate, in its unit; empty counts as 0.
+ * @param sky_rate_std_dev Standard deviation of sky_rate, in its unit; empty counts as 0.
+ * @param dark_rate_std_dev Standard deviation of dark_rate, in its unit; empty counts as 0.
+ * @param read_noise_std_dev Standard deviation of read_noise, in its unit; empty counts as 0.
+ * @param digitization_noise_std_dev Standard deviation of digitization_noise, in its unit; empty counts as 0.
+ * @param pixels_std_dev Standard deviation of pixels, in its unit; empty counts as 0.
+ * @param sky_pixels_std_dev Standard deviation of sky_pixels, in its unit; empty counts as 0.
+ * @returns One row: value, std_dev, note (empty, near_limit text, or the reason).
+ */
+export function exposure_time_ccd_u(
+  snr: number,
+  source_rate: number,
+  sky_rate: number,
+  dark_rate: number,
+  read_noise: number,
+  digitization_noise: number,
+  pixels: number,
+  sky_pixels: number,
+  snr_std_dev: number,
+  source_rate_std_dev: number,
+  sky_rate_std_dev: number,
+  dark_rate_std_dev: number,
+  read_noise_std_dev: number,
+  digitization_noise_std_dev: number,
+  pixels_std_dev: number,
+  sky_pixels_std_dev: number,
+): (number | string)[][] {
+  return measuredRow(
+    "exposureTimeCcd",
+    [snr, source_rate, sky_rate, dark_rate, read_noise, digitization_noise, pixels, sky_pixels],
+    [
+      snr_std_dev,
+      source_rate_std_dev,
+      sky_rate_std_dev,
+      dark_rate_std_dev,
+      read_noise_std_dev,
+      digitization_noise_std_dev,
+      pixels_std_dev,
+      sky_pixels_std_dev,
+    ],
+  );
+}
+
+/**
+ * Same as LIMITING_SOURCE_RATE_CCD, with a standard deviation for each input; one row: value, std_dev, note.
+ * @customfunction LIMITING_SOURCE_RATE_CCD_U
+ * @param snr Measured value of snr, as in LIMITING_SOURCE_RATE_CCD.
+ * @param exposure Measured value of exposure, as in LIMITING_SOURCE_RATE_CCD.
+ * @param sky_rate Measured value of sky_rate, as in LIMITING_SOURCE_RATE_CCD.
+ * @param dark_rate Measured value of dark_rate, as in LIMITING_SOURCE_RATE_CCD.
+ * @param read_noise Measured value of read_noise, as in LIMITING_SOURCE_RATE_CCD.
+ * @param digitization_noise Measured value of digitization_noise, as in LIMITING_SOURCE_RATE_CCD.
+ * @param pixels Measured value of pixels, as in LIMITING_SOURCE_RATE_CCD.
+ * @param sky_pixels Measured value of sky_pixels, as in LIMITING_SOURCE_RATE_CCD.
+ * @param snr_std_dev Standard deviation of snr, in its unit; empty counts as 0.
+ * @param exposure_std_dev Standard deviation of exposure, in its unit; empty counts as 0.
+ * @param sky_rate_std_dev Standard deviation of sky_rate, in its unit; empty counts as 0.
+ * @param dark_rate_std_dev Standard deviation of dark_rate, in its unit; empty counts as 0.
+ * @param read_noise_std_dev Standard deviation of read_noise, in its unit; empty counts as 0.
+ * @param digitization_noise_std_dev Standard deviation of digitization_noise, in its unit; empty counts as 0.
+ * @param pixels_std_dev Standard deviation of pixels, in its unit; empty counts as 0.
+ * @param sky_pixels_std_dev Standard deviation of sky_pixels, in its unit; empty counts as 0.
+ * @returns One row: value, std_dev, note (empty, near_limit text, or the reason).
+ */
+export function limiting_source_rate_ccd_u(
+  snr: number,
+  exposure: number,
+  sky_rate: number,
+  dark_rate: number,
+  read_noise: number,
+  digitization_noise: number,
+  pixels: number,
+  sky_pixels: number,
+  snr_std_dev: number,
+  exposure_std_dev: number,
+  sky_rate_std_dev: number,
+  dark_rate_std_dev: number,
+  read_noise_std_dev: number,
+  digitization_noise_std_dev: number,
+  pixels_std_dev: number,
+  sky_pixels_std_dev: number,
+): (number | string)[][] {
+  return measuredRow(
+    "limitingSourceRateCcd",
+    [snr, exposure, sky_rate, dark_rate, read_noise, digitization_noise, pixels, sky_pixels],
+    [
+      snr_std_dev,
+      exposure_std_dev,
+      sky_rate_std_dev,
+      dark_rate_std_dev,
+      read_noise_std_dev,
+      digitization_noise_std_dev,
+      pixels_std_dev,
+      sky_pixels_std_dev,
+    ],
+  );
+}
+
+/**
+ * Same as OZONE_COLUMN_FROM_DOBSON, with a standard deviation for each input; one row: value, std_dev, note.
+ * @customfunction OZONE_COLUMN_FROM_DOBSON_U
+ * @param dobson Measured value of dobson, as in OZONE_COLUMN_FROM_DOBSON.
+ * @param dobson_std_dev Standard deviation of dobson, in its unit; empty counts as 0.
+ * @returns One row: value, std_dev, note (empty, near_limit text, or the reason).
+ */
+export function ozone_column_from_dobson_u(
+  dobson: number,
+  dobson_std_dev: number,
+): (number | string)[][] {
+  return measuredRow("ozoneColumnFromDobson", [dobson], [dobson_std_dev]);
+}
+
+/**
+ * Same as OZONE_OPTICAL_DEPTH, with a standard deviation for each input; one row: value, std_dev, note.
+ * @customfunction OZONE_OPTICAL_DEPTH_U
+ * @param cross_section Measured value of cross_section, as in OZONE_OPTICAL_DEPTH.
+ * @param dobson Measured value of dobson, as in OZONE_OPTICAL_DEPTH.
+ * @param cross_section_std_dev Standard deviation of cross_section, in its unit; empty counts as 0.
+ * @param dobson_std_dev Standard deviation of dobson, in its unit; empty counts as 0.
+ * @returns One row: value, std_dev, note (empty, near_limit text, or the reason).
+ */
+export function ozone_optical_depth_u(
+  cross_section: number,
+  dobson: number,
+  cross_section_std_dev: number,
+  dobson_std_dev: number,
+): (number | string)[][] {
+  return measuredRow(
+    "ozoneOpticalDepth",
+    [cross_section, dobson],
+    [cross_section_std_dev, dobson_std_dev],
+  );
+}
+
+/**
+ * Same as OZONE_EXTINCTION_MAGNITUDE, with a standard deviation for each input; one row: value, std_dev, note.
+ * @customfunction OZONE_EXTINCTION_MAGNITUDE_U
+ * @param optical_depth Measured value of optical_depth, as in OZONE_EXTINCTION_MAGNITUDE.
+ * @param airmass Measured value of airmass, as in OZONE_EXTINCTION_MAGNITUDE.
+ * @param optical_depth_std_dev Standard deviation of optical_depth, in its unit; empty counts as 0.
+ * @param airmass_std_dev Standard deviation of airmass, in its unit; empty counts as 0.
+ * @returns One row: value, std_dev, note (empty, near_limit text, or the reason).
+ */
+export function ozone_extinction_magnitude_u(
+  optical_depth: number,
+  airmass: number,
+  optical_depth_std_dev: number,
+  airmass_std_dev: number,
+): (number | string)[][] {
+  return measuredRow(
+    "ozoneExtinctionMagnitude",
+    [optical_depth, airmass],
+    [optical_depth_std_dev, airmass_std_dev],
+  );
+}
