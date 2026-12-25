@@ -3139,12 +3139,12 @@ The test rows of the core were checked against values that the tests did not mak
 - A second check of those values with other formulas, integrals or roots.
 - Values from `numpy` and `scipy` in float64, where they have the same function.
 
-The report is [docs/validation-report.json](https://github.com/ricemath/ricemath-astro-obs/blob/main/docs/validation-report.json). It covers the 39 functions of the core, in f64 and in f32. Its measure is the error divided by (machine epsilon times a scale set by the condition of the case). It is not a relative error. A value of 1 means about one rounding step.
+The report is [docs/validation-report.json](https://github.com/ricemath/ricemath-astro-obs/blob/main/docs/validation-report.json). It covers the functions of the core that have reference values, in f64 and in f32 where the reference data has both. Its measure is the error divided by (machine epsilon times a scale set by the condition of the case). It is not a relative error. A value of 1 means about one rounding step.
 
 - Largest value for f64: 10.5.
 - Largest value for f32: 9.14.
 
-The 14 functions that are only in the C library and the Perl binding are not in that report. They are: `optical_depth_power_law`, `angstrom_exponent`, `rayleigh_optical_depth`, `zenith_distance_rate`, `parallactic_angle_rate`, `magnitude_total`, `surface_brightness`, `apparent_magnitude`, `magnitude_error_from_snr`, `refraction_shell_from_apparent`, `refraction_shell_from_true`, and the three `_ccd` functions.
+A function that has no reference values of its own is not in that report. Its own tests are in the repository.
 
 ## Settings
 
