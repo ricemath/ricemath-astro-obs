@@ -3,6 +3,7 @@
 //! The host writes the argument list (f64 values) into the module memory, calls one function by
 //! its number and reads the result list. Nothing is imported. See `docs/wasm.md`.
 mod measured;
+mod settings_api;
 
 use core::cell::RefCell;
 use core::ffi::{CStr, c_char};
@@ -498,6 +499,34 @@ pub extern "C" fn rm_astroobs_wasm_call_u(function: u32) -> i32 {
                 }
                 0
             }
+            Err(fault) => {
+                state.result.clear();
+                if let Fault::Core(f) = fault {
+                    state.detail = f.detail();
+                } else if let Fault::BadCall(why) = fault {
+                    state.detail = blank(RM_ASTROOBS_WASM_BAD_CALL);
+                    for (d, b) in state.detail.reason.iter_mut().zip(why.bytes().take(127)) {
+                        *d = c_char::from_ne_bytes([b]);
+                    }
+                }
+                state.detail.code
+            }
+        }
+    })
+}
+
+/// Calls the `_with` form of a function with the record of a settings handle. The argument list
+/// is the one of the plain function without the arguments that the record gives. Returns 0, a C
+/// status code or 100.
+#[unsafe(no_mangle)]
+pub extern "C" fn rm_astroobs_wasm_call_with(handle: u32, function: u32) -> i32 {
+    STATE.with(|cell| {
+        let mut guard = cell.borrow_mut();
+        let state = &mut *guard;
+        state.result.clear();
+        state.detail = blank(0);
+        match settings_api::call_with(handle, function, &state.args, &mut state.result) {
+            Ok(()) => 0,
             Err(fault) => {
                 state.result.clear();
                 if let Fault::Core(f) = fault {
