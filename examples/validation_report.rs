@@ -386,9 +386,12 @@ mod tests {
             .lines()
             .filter(|line| line.starts_with("  {"))
             .collect();
-        assert_eq!(entries.len(), 78);
+        assert_eq!(entries.len(), 104);
         let mut names = std::collections::BTreeSet::new();
-        for pair in entries.chunks_exact(2) {
+        // The first 78 entries are the pairs of the first release; the rest are in the same order
+        // as the code, and the six airmass formulas and four spectrum functions are f64 only.
+        let (pairs, rest) = entries.split_at(78);
+        for pair in pairs.chunks_exact(2) {
             let [wide, narrow] = pair else {
                 panic!("missing float type")
             };
@@ -399,6 +402,16 @@ mod tests {
             assert!(names.insert(name));
         }
         assert_eq!(names.len(), 39);
+        for entry in rest {
+            let name = entry.split(',').next().unwrap();
+            assert!(
+                !pairs
+                    .iter()
+                    .any(|e| e.starts_with(&format!("  {{\"name\":{name},")))
+            );
+            names.insert(name);
+        }
+        assert_eq!(names.len(), 39 + 15);
         let committed = std::fs::read_to_string(concat!(
             env!("CARGO_MANIFEST_DIR"),
             "/docs/validation-report.json"
