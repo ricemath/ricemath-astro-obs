@@ -1,5 +1,6 @@
 with Ada.Characters.Latin_1;
 with Ada.Long_Float_Text_IO;
+with Ada.Numerics.Long_Elementary_Functions;
 with Ada.Strings.Fixed;
 with Ada.Strings.Unbounded;
 with Ada.Text_IO;
@@ -812,5 +813,869 @@ package body Ricemath_Astro_Obs.Settings with SPARK_Mode => Off is
       return Result;
    end Fingerprint_Hex;
 
-   --  CONFIG_SCAN_PLACEHOLDER
+   -----------------------------------------------------------------------
+   --  Config text: entries
+   -----------------------------------------------------------------------
+
+   type Entry_Type is record
+      Key         : String (1 .. Max_Key) := [others => ' '];
+      Key_Len     : Natural := 0;
+      Value_First : Positive := 1;
+      Value_Last  : Natural := 0;
+      Line        : Natural := 0;
+      Key_Start   : Natural := 0;
+      Key_Stop    : Natural := 0;
+      Value_Start : Natural := 0;
+      Value_Stop  : Natural := 0;
+      Set_Line    : Boolean := False;
+   end record;
+
+   type Entry_Array is array (1 .. Max_Items) of Entry_Type;
+
+   type Entry_List is record
+      Items   : Entry_Array;
+      Count   : Natural := 0;
+      Failed  : Boolean := False;
+      Failure : Config_Error;
+   end record;
+
+   procedure Stop_With
+     (List : in out Entry_List;
+      Kind : Config_Error_Kind;
+      Line, First, Stop : Natural) is
+   begin
+      List.Failed := True;
+      List.Failure :=
+        (Kind => Kind, Line => Line, Start => First, Stop => Stop);
+   end Stop_With;
+
+   procedure Add_Entry (List : in out Entry_List; Item : Entry_Type) is
+   begin
+      if List.Count = Max_Items then
+         Stop_With
+           (List, Bad_Syntax, Item.Line, Item.Key_Start, Item.Key_Stop);
+      else
+         List.Count := List.Count + 1;
+         List.Items (List.Count) := Item;
+      end if;
+   end Add_Entry;
+
+   function Is_Blank (C : Character) return Boolean is
+     (C = ' ' or else C = HT);
+
+   function Is_Key_Char (C : Character) return Boolean is
+     (C in '0' .. '9' | 'a' .. 'z' | 'A' .. 'Z' | '_' | '.');
+
+   function Trim_Last (S : String; First, Last : Integer) return Integer is
+      Cut : Integer := Last;
+   begin
+      while Cut >= First and then (Is_Blank (S (Cut)) or else S (Cut) = CR)
+      loop
+         Cut := Cut - 1;
+      end loop;
+      return Cut;
+   end Trim_Last;
+
+   function First_Non_Blank (S : String; First, Last : Integer) return Integer
+   is
+      Cut : Integer := First;
+   begin
+      while Cut <= Last and then (Is_Blank (S (Cut)) or else S (Cut) = CR)
+      loop
+         Cut := Cut + 1;
+      end loop;
+      return Cut;
+   end First_Non_Blank;
+
+   function Strip_Comment (S : String; First, Last : Integer) return Integer is
+      Quote : Character := ASCII.NUL;
+      Prev  : Character := ' ';
+      Cut   : Integer := Last;
+   begin
+      for I in First .. Last loop
+         declare
+            C : constant Character := S (I);
+         begin
+            if Quote /= ASCII.NUL and then C = Quote then
+               Quote := ASCII.NUL;
+            elsif Quote = ASCII.NUL
+              and then (C = ''' or else C = '"')
+              and then (Prev = ' ' or else Prev = ':')
+            then
+               Quote := C;
+            elsif Quote = ASCII.NUL and then C = '#' and then Prev = ' ' then
+               Cut := I - 1;
+               exit;
+            end if;
+            Prev := C;
+         end;
+      end loop;
+      while Cut >= First and then Is_Blank (S (Cut)) loop
+         Cut := Cut - 1;
+      end loop;
+      return Cut;
+   end Strip_Comment;
+
+   --  The position of the colon that splits "key: value"; 0 if none.
+   function Find_Split (S : String; First, Last : Integer) return Natural is
+   begin
+      for I in First .. Last - 1 loop
+         if S (I) = ':' and then S (I + 1) = ' ' then
+            return I;
+         end if;
+      end loop;
+      return (if Last >= First and then S (Last) = ':' then Last else 0);
+   end Find_Split;
+
+   function Has_Char (S : String; First, Last : Integer; C : Character)
+      return Boolean is
+   begin
+      for I in First .. Last loop
+         if S (I) = C then
+            return True;
+         end if;
+      end loop;
+      return False;
+   end Has_Char;
+
+   function Plain_Value_Ok (S : String; First, Last : Positive) return Boolean
+   is
+      Fraction : constant Boolean := Has_Char (S, First, Last, '/');
+   begin
+      for I in First .. Last loop
+         if not (Is_Key_Char (S (I))
+                 or else S (I) in '+' | '-' | '/'
+                 or else (Fraction and then Is_Blank (S (I))))
+         then
+            return False;
+         end if;
+      end loop;
+      return True;
+   end Plain_Value_Ok;
+
+   procedure Parse_Value
+     (S           : String;
+      First, Last : Positive;
+      In_First    : out Positive;
+      In_Last     : out Natural;
+      Kind        : out Config_Error_Kind;
+      Ok          : out Boolean)
+   is
+      C : constant Character := S (First);
+   begin
+      In_First := First;
+      In_Last := Last;
+      Kind := Bad_Syntax;
+      Ok := False;
+      if C in '[' | '{' | '&' | '*' | '!' | '|' | '>' | '%' | '@' | '`'
+        or else (C = '-' and then (First = Last or else S (First + 1) = ' '))
+      then
+         Kind := Not_Supported;
+      elsif C = ''' or else C = '"' then
+         if Last > First and then S (Last) = C
+           and then not Has_Char (S, First + 1, Last - 1, C)
+         then
+            In_First := First + 1;
+            In_Last := Last - 1;
+            Ok := True;
+         end if;
+      else
+         Ok := Plain_Value_Ok (S, First, Last);
+      end if;
+   end Parse_Value;
+
+   -----------------------------------------------------------------------
+   --  Config text: the YAML subset
+   -----------------------------------------------------------------------
+
+   type Part_Kind is (Outside, Mine, Other);
+
+   type Block_State is record
+      Active   : Boolean := False;
+      Name     : String (1 .. Max_Key) := [others => ' '];
+      Name_Len : Natural := 0;
+      H_Line   : Natural := 0;
+      H_Start  : Natural := 0;
+      H_Stop   : Natural := 0;
+      Indent   : Integer := -1;
+      Members  : Natural := 0;
+      D_Line   : Natural := 0;
+      D_Start  : Natural := 0;
+      D_Stop   : Natural := 0;
+   end record;
+
+   type Yaml_State is record
+      Started      : Boolean := False;
+      Seen_Section : Boolean := False;
+      Part         : Part_Kind := Outside;
+      Sec_Indent   : Integer := -1;
+      Block        : Block_State;
+   end record;
+
+   type Where is record
+      No         : Natural;
+      Indent     : Natural;
+      Key_Start  : Natural;
+      Key_Stop   : Natural;
+      Line_Start : Natural;
+      Line_Stop  : Natural;
+   end record;
+
+   procedure Close_Block (State : in out Yaml_State; List : in out Entry_List)
+   is
+      B : Block_State renames State.Block;
+   begin
+      if B.Active then
+         B.Active := False;
+         if B.Members = 0 then
+            Stop_With (List, Bad_Syntax, B.H_Line, B.H_Start, B.H_Stop);
+         end if;
+      end if;
+   end Close_Block;
+
+   procedure Top_Line
+     (S           : String;
+      State       : in out Yaml_State;
+      List        : in out Entry_List;
+      First, Last : Positive;
+      No, Split   : Natural)
+   is
+      Name_Last : Integer;
+   begin
+      Close_Block (State, List);
+      if List.Failed then
+         return;
+      elsif Split = 0 then
+         Stop_With (List, Bad_Syntax, No, First - 1, Last);
+         return;
+      end if;
+      Name_Last := Trim_Last (S, First, Split - 1);
+      if S (First .. Name_Last) /= "astroobs" then
+         State.Part := Other;
+      elsif State.Seen_Section then
+         Stop_With (List, Duplicate_Section, No, First - 1, Name_Last);
+      elsif First_Non_Blank (S, Split + 1, Last) <= Last then
+         Stop_With (List, Bad_Syntax, No, First - 1, Last);
+      else
+         State.Seen_Section := True;
+         State.Part := Mine;
+         State.Sec_Indent := -1;
+      end if;
+   end Top_Line;
+
+   procedure Open_Block
+     (State : in out Yaml_State;
+      Key   : String;
+      At_Line : Where) is
+   begin
+      State.Block :=
+        (Active  => True,
+         Name    => [others => ' '],
+         Name_Len => Key'Length,
+         H_Line  => At_Line.No,
+         H_Start => At_Line.Key_Start,
+         H_Stop  => At_Line.Key_Stop,
+         others  => <>);
+      State.Block.Name (1 .. Key'Length) := Key;
+   end Open_Block;
+
+   procedure Deeper_Block
+     (State   : in out Yaml_State;
+      List    : in out Entry_List;
+      Value_Empty : Boolean;
+      At_Line : Where)
+   is
+      B : Block_State renames State.Block;
+   begin
+      if not B.Active then
+         Stop_With
+           (List, Bad_Syntax, At_Line.No, At_Line.Line_Start,
+            At_Line.Line_Stop);
+         return;
+      elsif B.Indent < 0 then
+         B.Indent := At_Line.Indent;
+      end if;
+      if At_Line.Indent > B.Indent then
+         Stop_With
+           (List, Too_Deep, At_Line.No, At_Line.Key_Start, At_Line.Key_Stop);
+      elsif At_Line.Indent < B.Indent then
+         Stop_With
+           (List, Bad_Syntax, At_Line.No, At_Line.Line_Start,
+            At_Line.Line_Stop);
+      elsif Value_Empty then
+         B.D_Line := At_Line.No;
+         B.D_Start := At_Line.Key_Start;
+         B.D_Stop := At_Line.Key_Stop;
+      else
+         B.Members := B.Members + 1;
+      end if;
+   end Deeper_Block;
+
+   --  Rust member_target. Skip is True for a block header or a deeper
+   --  header (no entry); Full holds the full key otherwise.
+   procedure Member_Target
+     (State       : in out Yaml_State;
+      List        : in out Entry_List;
+      Key         : String;
+      Value_Empty : Boolean;
+      At_Line     : Where;
+      Full        : out Unbounded_String;
+      Set_Line    : out Boolean;
+      Skip        : out Boolean)
+   is
+      B : Block_State renames State.Block;
+   begin
+      Full := Null_Unbounded_String;
+      Set_Line := False;
+      Skip := True;
+      if State.Sec_Indent < 0 then
+         State.Sec_Indent := At_Line.Indent;
+      end if;
+      if B.Active and then B.D_Line /= 0 then
+         if B.Indent >= 0 and then At_Line.Indent > B.Indent then
+            Stop_With
+              (List, Too_Deep, At_Line.No, At_Line.Key_Start,
+               At_Line.Key_Stop);
+         else
+            Stop_With (List, Bad_Syntax, B.D_Line, B.D_Start, B.D_Stop);
+         end if;
+      elsif At_Line.Indent < State.Sec_Indent then
+         Stop_With
+           (List, Bad_Syntax, At_Line.No, At_Line.Line_Start,
+            At_Line.Line_Stop);
+      elsif At_Line.Indent = State.Sec_Indent then
+         Close_Block (State, List);
+         if List.Failed then
+            return;
+         elsif Key'Length > Max_Key then
+            Stop_With
+              (List, Unknown_Key, At_Line.No, At_Line.Key_Start,
+               At_Line.Key_Stop);
+         elsif Value_Empty then
+            Open_Block (State, Key, At_Line);
+         else
+            Full := To_Unbounded_String (Key);
+            Skip := False;
+         end if;
+      else
+         Deeper_Block (State, List, Value_Empty, At_Line);
+         if not List.Failed and then not Value_Empty then
+            Set_Line := Key = "set";
+            Full := To_Unbounded_String
+              (B.Name (1 .. B.Name_Len) & (if Set_Line then "" else "." & Key));
+            Skip := False;
+            if Length (Full) > Max_Key then
+               Stop_With
+                 (List, Unknown_Key, At_Line.No, At_Line.Key_Start,
+                  At_Line.Key_Stop);
+            end if;
+         end if;
+      end if;
+   end Member_Target;
+
+   procedure Member_Line
+     (S           : String;
+      State       : in out Yaml_State;
+      List        : in out Entry_List;
+      First, Last : Positive;
+      At_Line     : Where;
+      Split       : Natural)
+   is
+      Key_Last    : Integer;
+      Value_First : Integer;
+      Full        : Unbounded_String;
+      Set_Line    : Boolean;
+      Skip        : Boolean;
+      In_First    : Positive;
+      In_Last     : Natural;
+      Kind        : Config_Error_Kind;
+      Ok          : Boolean;
+   begin
+      if S (First) = '-' and then (First = Last or else S (First + 1) = ' ')
+      then
+         Stop_With
+           (List, Not_Supported, At_Line.No, At_Line.Line_Start,
+            At_Line.Line_Stop);
+         return;
+      elsif Split = 0 then
+         Stop_With
+           (List, Bad_Syntax, At_Line.No, At_Line.Line_Start,
+            At_Line.Line_Stop);
+         return;
+      end if;
+      Key_Last := Trim_Last (S, First, Split - 1);
+      Value_First := First_Non_Blank (S, Split + 1, Last);
+      for I in First .. Key_Last loop
+         if not Is_Key_Char (S (I)) then
+            Stop_With
+              (List,
+               (if S (First) in '[' | '{' | '?' | '&' | '*' | '!'
+                then Not_Supported
+                else Bad_Syntax),
+               At_Line.No, At_Line.Key_Start, At_Line.Key_Stop);
+            return;
+         end if;
+      end loop;
+      if Key_Last < First then
+         Stop_With
+           (List, Bad_Syntax, At_Line.No, At_Line.Key_Start,
+            At_Line.Key_Stop);
+         return;
+      end if;
+      Member_Target
+        (State, List, S (First .. Key_Last), Value_First > Last, At_Line,
+         Full, Set_Line, Skip);
+      if List.Failed or else Skip then
+         return;
+      end if;
+      Parse_Value (S, Value_First, Last, In_First, In_Last, Kind, Ok);
+      if not Ok then
+         Stop_With (List, Kind, At_Line.No, Value_First - 1, Last);
+         return;
+      end if;
+      declare
+         Item : Entry_Type;
+         Text : constant String := To_String (Full);
+      begin
+         Item.Key (1 .. Text'Length) := Text;
+         Item.Key_Len := Text'Length;
+         Item.Value_First := In_First;
+         Item.Value_Last := In_Last;
+         Item.Line := At_Line.No;
+         Item.Key_Start := At_Line.Key_Start;
+         Item.Key_Stop := At_Line.Key_Stop;
+         Item.Value_Start := In_First - 1;
+         Item.Value_Stop := In_Last;
+         Item.Set_Line := Set_Line;
+         Add_Entry (List, Item);
+      end;
+   end Member_Line;
+
+   procedure Handle_Line
+     (S              : String;
+      State          : in out Yaml_State;
+      List           : in out Entry_List;
+      Raw_First      : Positive;
+      Raw_Last       : Integer;
+      No             : Natural)
+   is
+      Indent     : Natural := 0;
+      Body_First : Positive;
+      Body_Last  : Integer;
+      Split      : Natural;
+   begin
+      while Raw_First + Indent <= Raw_Last
+        and then Is_Blank (S (Raw_First + Indent))
+      loop
+         Indent := Indent + 1;
+      end loop;
+      if Has_Char (S, Raw_First, Raw_First + Indent - 1, HT) then
+         Stop_With (List, Bad_Syntax, No, Raw_First - 1,
+                    Raw_First - 1 + Indent);
+         return;
+      end if;
+      Body_First := Raw_First + Indent;
+      Body_Last := Strip_Comment (S, Body_First, Raw_Last);
+      if Body_Last < Body_First then
+         return;
+      elsif Indent = 0 and then S (Body_First .. Body_Last) = "---" then
+         if State.Started then
+            Stop_With (List, Bad_Syntax, No, Raw_First - 1, Raw_First + 2);
+         end if;
+         State.Started := True;
+         return;
+      end if;
+      State.Started := True;
+      Split := Find_Split (S, Body_First, Body_Last);
+      if Indent = 0 then
+         Top_Line (S, State, List, Body_First, Body_Last, No, Split);
+      elsif State.Part = Outside then
+         Stop_With (List, Bad_Syntax, No, Body_First - 1, Body_Last);
+      elsif State.Part = Mine then
+         Member_Line
+           (S, State, List, Body_First, Body_Last,
+            (No         => No,
+             Indent     => Indent,
+             Key_Start  => Body_First - 1,
+             Key_Stop   =>
+               (if Split > 0 then Trim_Last (S, Body_First, Split - 1)
+                else Body_Last),
+             Line_Start => Body_First - 1,
+             Line_Stop  => Body_Last),
+            Split);
+      end if;
+   end Handle_Line;
+
+   procedure Scan_Yaml (S : String; List : out Entry_List) is
+      State : Yaml_State;
+      Pos   : Positive := S'First;
+      No    : Natural := 0;
+      Stop  : Integer;
+      Raw_Last : Integer;
+   begin
+      List.Count := 0;
+      List.Failed := False;
+      while Pos <= S'Last and then not List.Failed loop
+         Stop := Pos;
+         while Stop <= S'Last and then S (Stop) /= LF loop
+            Stop := Stop + 1;
+         end loop;
+         Raw_Last := Stop - 1;
+         if Raw_Last >= Pos and then S (Raw_Last) = CR then
+            Raw_Last := Raw_Last - 1;
+         end if;
+         No := No + 1;
+         Handle_Line (S, State, List, Pos, Raw_Last, No);
+         Pos := Stop + 1;
+      end loop;
+      if not List.Failed then
+         Close_Block (State, List);
+      end if;
+   end Scan_Yaml;
+
+   -----------------------------------------------------------------------
+   --  Config text: .env
+   -----------------------------------------------------------------------
+
+   procedure Env_Entry
+     (S                       : String;
+      List                    : in out Entry_List;
+      Name_First, Name_Last   : Positive;
+      Val_First               : Positive;
+      Val_Last                : Integer;
+      No                      : Natural)
+   is
+      Item : Entry_Type;
+      Pos  : Positive := Name_First + Prefix'Length;
+      Len  : Natural := 0;
+      VF   : Positive := Val_First;
+      VL   : Integer := Val_Last;
+   begin
+      Item.Line := No;
+      Item.Key_Start := Pos - 1;
+      Item.Key_Stop := Name_Last;
+      while Pos <= Name_Last loop
+         declare
+            C : Character := S (Pos);
+         begin
+            if Character'Pos (C) >= 128 or else Len >= Max_Key then
+               Stop_With (List, Unknown_Key, No, Item.Key_Start, Name_Last);
+               return;
+            elsif C = '_' and then Pos < Name_Last and then S (Pos + 1) = '_'
+            then
+               C := '.';
+               Pos := Pos + 1;
+            elsif C in 'A' .. 'Z' then
+               C := Character'Val (Character'Pos (C) + 32);
+            end if;
+            Len := Len + 1;
+            Item.Key (Len) := C;
+            Pos := Pos + 1;
+         end;
+      end loop;
+      Item.Key_Len := Len;
+      if VL > VF and then (S (VF) = '"' or else S (VF) = ''')
+        and then S (VL) = S (VF)
+      then
+         VF := VF + 1;
+         VL := VL - 1;
+      end if;
+      Item.Value_First := VF;
+      Item.Value_Last := VL;
+      Item.Value_Start := VF - 1;
+      Item.Value_Stop := VL;
+      Add_Entry (List, Item);
+   end Env_Entry;
+
+   procedure Env_Line
+     (S         : String;
+      List      : in out Entry_List;
+      First     : Positive;
+      Last      : Integer;
+      No        : Natural)
+   is
+      B_First : Integer := First_Non_Blank (S, First, Last);
+      B_Last  : constant Integer := Trim_Last (S, First, Last);
+      Eq      : Natural := 0;
+      Name_Last : Integer;
+   begin
+      if B_First > B_Last or else S (B_First) = '#' then
+         return;
+      end if;
+      if B_Last - B_First >= 6 and then S (B_First .. B_First + 6) = "export "
+      then
+         B_First := First_Non_Blank (S, B_First + 7, B_Last);
+      end if;
+      if B_Last - B_First + 1 < Prefix'Length
+        or else S (B_First .. B_First + Prefix'Length - 1) /= Prefix
+      then
+         return;
+      end if;
+      for I in B_First .. B_Last loop
+         if S (I) = '=' then
+            Eq := I;
+            exit;
+         end if;
+      end loop;
+      if Eq = 0 then
+         Stop_With (List, Bad_Syntax, No, B_First - 1, B_Last);
+         return;
+      end if;
+      Name_Last := Trim_Last (S, B_First, Eq - 1);
+      declare
+         VF : constant Integer := First_Non_Blank (S, Eq + 1, B_Last);
+      begin
+         Env_Entry (S, List, B_First, Name_Last, VF, B_Last, No);
+      end;
+   end Env_Line;
+
+   procedure Scan_Env (S : String; List : out Entry_List) is
+      Pos      : Positive := S'First;
+      No       : Natural := 0;
+      Stop     : Integer;
+      Raw_Last : Integer;
+   begin
+      List.Count := 0;
+      List.Failed := False;
+      while Pos <= S'Last and then not List.Failed loop
+         Stop := Pos;
+         while Stop <= S'Last and then S (Stop) /= LF loop
+            Stop := Stop + 1;
+         end loop;
+         Raw_Last := Stop - 1;
+         No := No + 1;
+         Env_Line (S, List, Pos, Raw_Last, No);
+         Pos := Stop + 1;
+      end loop;
+   end Scan_Env;
+
+   -----------------------------------------------------------------------
+   --  Apply
+   -----------------------------------------------------------------------
+
+   function Located (Item : Entry_Type; Kind : Config_Error_Kind)
+      return Config_Result is
+     (if Kind in Unknown_Key | Duplicate_Key
+      then Fail (Kind, Item.Line, Item.Key_Start, Item.Key_Stop)
+      else Fail (Kind, Item.Line, Item.Value_Start, Item.Value_Stop));
+
+   procedure Apply_Phase
+     (Target : in out Settings_Record;
+      S      : String;
+      List   : Entry_List;
+      Phase  : Natural;
+      Result : out Config_Result)
+   is
+      Kind : Config_Error_Kind;
+      Ok   : Boolean;
+      Num  : Real;
+   begin
+      Result := (Ok => True, Count => List.Count);
+      for I in 1 .. List.Count loop
+         declare
+            E    : Entry_Type renames List.Items (I);
+            Key  : constant String := E.Key (1 .. E.Key_Len);
+            Text : constant String := S (E.Value_First .. E.Value_Last);
+            Set  : constant Boolean := Is_Set_Key (Key);
+            Sd   : constant Boolean := Ends_With (Key, "_sd");
+         begin
+            Ok := True;
+            Kind := Unknown_Key;
+            if Phase = 0 and then Set then
+               Set_Named_Kind (Target, Key, Text, Kind, Ok);
+            elsif not Set and then Sd = (Phase = 2) and then Phase > 0 then
+               Parse_Number (Text, Num, Ok);
+               Kind := Bad_Number;
+               if Ok then
+                  Set_Number (Target, Key, Num, Kind, Ok);
+               end if;
+            end if;
+            if not Ok then
+               Result := Located (E, Kind);
+               return;
+            end if;
+         end;
+      end loop;
+   end Apply_Phase;
+
+   procedure Apply_Entries
+     (Item   : in out Settings_Record;
+      S      : String;
+      List   : Entry_List;
+      Result : out Config_Result)
+   is
+      Target : Settings_Record := Item;
+   begin
+      for I in 1 .. List.Count loop
+         declare
+            E : Entry_Type renames List.Items (I);
+         begin
+            for J in 1 .. I - 1 loop
+               if List.Items (J).Key (1 .. List.Items (J).Key_Len)
+                 = E.Key (1 .. E.Key_Len)
+               then
+                  Result := Located (E, Duplicate_Key);
+                  return;
+               end if;
+            end loop;
+            if E.Set_Line and then not Is_Set_Key (E.Key (1 .. E.Key_Len))
+            then
+               Result := Located (E, Unknown_Key);
+               return;
+            end if;
+         end;
+      end loop;
+      if List.Failed then
+         Result := (Ok => False, Failure => List.Failure);
+         return;
+      end if;
+      for Phase in 0 .. 2 loop
+         Apply_Phase (Target, S, List, Phase, Result);
+         if not Result.Ok then
+            return;
+         end if;
+      end loop;
+      Item := Target;
+      Result := (Ok => True, Count => List.Count);
+   end Apply_Entries;
+
+   procedure Apply_Yaml
+     (Item   : in out Settings_Record;
+      Text   : String;
+      Result : out Config_Result)
+   is
+      S    : constant String (1 .. Text'Length) := Text;
+      List : Entry_List;
+   begin
+      Scan_Yaml (S, List);
+      Apply_Entries (Item, S, List, Result);
+   end Apply_Yaml;
+
+   procedure Apply_Env_Text
+     (Item   : in out Settings_Record;
+      Text   : String;
+      Result : out Config_Result)
+   is
+      S    : constant String (1 .. Text'Length) := Text;
+      List : Entry_List;
+   begin
+      Scan_Env (S, List);
+      Apply_Entries (Item, S, List, Result);
+   end Apply_Env_Text;
+
+   procedure Read_File
+     (Name   : String;
+      Item   : in out Settings_Record;
+      Result : out Config_Result)
+   is
+      File : Ada.Text_IO.File_Type;
+      Text : Unbounded_String;
+   begin
+      Ada.Text_IO.Open (File, Ada.Text_IO.In_File, Name);
+      while not Ada.Text_IO.End_Of_File (File) loop
+         Append (Text, Ada.Text_IO.Get_Line (File) & LF);
+      end loop;
+      Ada.Text_IO.Close (File);
+      Apply_Yaml (Item, To_String (Text), Result);
+   exception
+      when Ada.Text_IO.Name_Error | Ada.Text_IO.Use_Error
+         | Ada.Text_IO.Status_Error =>
+         Result := Fail (Bad_Syntax);
+   end Read_File;
+
+   -----------------------------------------------------------------------
+   --  The _with forms
+   -----------------------------------------------------------------------
+
+   Ab_Default  : constant Real := 243.0 / 5.0;
+   St_Default  : constant Real := 211.0 / 10.0;
+   Fried_Default : constant Real := 49.0 / 50.0;
+
+   function Of_FD (R : FD.Result; Shift : Real) return Value_Result is
+     (if R.Ok
+      then (Ok => True, Value => R.Value + Shift)
+      else (Ok => False, Failure => R.Failure));
+
+   function AB_Magnitude_With
+     (Item : Settings_Record; Flux_Density : Real) return Value_Result is
+     (Of_FD
+        (FD.AB_Magnitude (Flux_Density),
+         Ab_Default - Item.Ab_Zero_Point));
+
+   function Flux_Density_From_AB_With
+     (Item : Settings_Record; Magnitude : Real) return Value_Result is
+     (Of_FD
+        (FD.Flux_Density_From_AB
+           (Magnitude - (Ab_Default - Item.Ab_Zero_Point)),
+         0.0));
+
+   function ST_Magnitude_With
+     (Item : Settings_Record; Flux_Density : Real) return Value_Result is
+     (Of_FD
+        (FD.ST_Magnitude (Flux_Density),
+         St_Default - Item.St_Zero_Point));
+
+   function Flux_Density_From_ST_With
+     (Item : Settings_Record; Magnitude : Real) return Value_Result is
+     (Of_FD
+        (FD.Flux_Density_From_ST
+           (Magnitude + (Item.St_Zero_Point - St_Default)),
+         0.0));
+
+   function Of_SE (R : SE.Result; Factor : Real) return Value_Result is
+     (if R.Ok
+      then (Ok => True, Value => R.Value * Factor)
+      else (Ok => False, Failure => R.Failure));
+
+   function Dawes_Limit_With
+     (Item : Settings_Record; Aperture : Real) return Value_Result is
+     (Of_SE (SE.Dawes_Limit (Aperture), Item.Dawes_Coefficient / 116.0));
+
+   function Seeing_Fwhm_Fried_With
+     (Item : Settings_Record; Wavelength, R0 : Real) return Value_Result is
+     (Of_SE
+        (SE.Seeing_Fwhm_Fried (Wavelength, R0),
+         Item.Seeing_Fried_Factor / Fried_Default));
+
+   function Seeing_Fwhm_Power_With
+     (Item                                       : Settings_Record;
+      Fwhm_Ref, Wavelength, Reference_Wavelength : Real)
+      return Value_Result
+   is
+      R : constant SE.Result :=
+        SE.Seeing_Fwhm_Power (Fwhm_Ref, Wavelength, Reference_Wavelength);
+   begin
+      if not R.Ok or else Item.Seeing_Wavelength_Exp = Seeing_Default then
+         return Of_SE (R, 1.0);
+      end if;
+      return
+        (Ok    => True,
+         Value =>
+           Fwhm_Ref
+           * Ada.Numerics.Long_Elementary_Functions.Exp
+               (Item.Seeing_Wavelength_Exp
+                * Ada.Numerics.Long_Elementary_Functions.Log
+                    (Wavelength / Reference_Wavelength)));
+   end Seeing_Fwhm_Power_With;
+
+   function Rayleigh_Optical_Depth_With
+     (Item                                                   : Settings_Record;
+      Tau_Ref, Wavelength, Wavelength_Ref, Pressure, Pressure_Ref : Real)
+      return Value_Result
+   is
+      R : constant EX.Result :=
+        EX.Rayleigh_Optical_Depth
+          (Tau_Ref, Wavelength, Wavelength_Ref, Pressure, Pressure_Ref);
+   begin
+      if not R.Ok then
+         return (Ok => False, Failure => R.Failure);
+      elsif Item.Rayleigh_Exponent = 4.0 then
+         return (Ok => True, Value => R.Value);
+      end if;
+      return
+        (Ok    => True,
+         Value =>
+           (Tau_Ref * (Pressure / Pressure_Ref))
+           * (Wavelength_Ref / Wavelength) ** Item.Rayleigh_Exponent);
+   end Rayleigh_Optical_Depth_With;
 end Ricemath_Astro_Obs.Settings;
