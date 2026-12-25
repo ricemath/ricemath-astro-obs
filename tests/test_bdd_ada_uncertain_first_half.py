@@ -1,10 +1,11 @@
 """Steps of features/ada_uncertain_first_half.feature.
 
-Each test runs one scenario as plain pytest (this project has no pytest-bdd). The Ada scenarios build
+Each test runs one scenario as plain pytest (no pytest-bdd here). The Ada scenarios build
 ada/examples/example.gpr and run the program uncertain_first_half_main; they skip without gprbuild.
 """
 
 import importlib.util
+import os
 import shutil
 import subprocess
 from pathlib import Path
@@ -20,7 +21,7 @@ ROOT = _COVERAGE.ROOT
 missing = _COVERAGE.missing
 
 TABLE = ROOT / "tests" / "data" / "uncertain_reference.tsv"
-# The first half (rounded up) of the 54 names missing at the start of this task, in alphabetical order.
+# The first half (rounded up) of the 54 names missing at the start, in alphabetical order.
 FIRST_HALF = [
     "ab_magnitude",
     "absolute_magnitude",
@@ -54,13 +55,17 @@ FIRST_HALF = [
 
 @pytest.fixture(scope="module")
 def ada_output(tmp_path_factory: pytest.TempPathFactory) -> str:
-    """Build the Ada test programs once and return the output of the first-half program."""
-    if shutil.which("gprbuild") is None:
+    """Step: build the Ada test programs once and run the first-half one; no existing step does."""
+    gprbuild = shutil.which("gprbuild")
+    if gprbuild is None:
         pytest.skip("gprbuild is not installed")
     obj = tmp_path_factory.mktemp("ada_first_half")
+    env = {**os.environ, "RICEMATH_ADA_OBJ": str(obj)}
     build = subprocess.run(
-        ["gprbuild", "-P", "ada/examples/example.gpr", "-p", "-q", f"-XRICEMATH_ADA_OBJ={obj}"],
+        ["/gprbuild", "-P", "ada/examples/example.gpr", "-p", "-q"],  # literal argv
+        executable=gprbuild,  # argv[0] is only a name
         cwd=ROOT,
+        env=env,
         capture_output=True,
         text=True,
         check=False,
@@ -68,7 +73,9 @@ def ada_output(tmp_path_factory: pytest.TempPathFactory) -> str:
     )
     assert build.returncode == 0, build.stderr
     run = subprocess.run(
-        [str(obj / "example" / "uncertain_first_half_main"), str(TABLE)],
+        ["/uncertain_first_half_main", "tests/data/uncertain_reference.tsv"],  # literal argv
+        executable=str(obj / "example" / "uncertain_first_half_main"),
+        cwd=ROOT,
         capture_output=True,
         text=True,
         check=False,
