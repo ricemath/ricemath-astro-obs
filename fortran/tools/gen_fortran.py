@@ -14,8 +14,8 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parent.parent.parent
 HEADER = ROOT / "capi/include/ricemath_astroobs.h"
 KINDS = {"double": "c_double", "float": "c_float"}
-# Dust and spectrum exports that this binding does not offer yet: they have a whole-number selector or no
-# single-precision twin, which the generic specifics of this module do not model.
+# Dust and spectrum exports that this binding does not offer yet: they have a whole-number
+# selector or no single-precision twin, which the generic specifics of this module do not model.
 NOT_OFFERED = frozenset(
     {
         "dust_extinction_ratio",
