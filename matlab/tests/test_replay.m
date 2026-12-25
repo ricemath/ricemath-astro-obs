@@ -33,7 +33,14 @@ function test_replay()
     end
     assert(lines{end}, sprintf('END %d', rows));
     bound = ricemath_astroobs_mex('functions');
-    assert(sort(bound(:)), sort(names(:)));
+    % The dust and spectrum functions are in the C header but not in the native results file.
+    extra = setdiff(bound(:), names(:));
+    header = fileread(fullfile(fileparts(fileparts(fileparts(mfilename('fullpath')))), ...
+                               'capi', 'include', 'ricemath_astroobs.h'));
+    for k = 1:numel(extra)
+        assert(~isempty(strfind(header, ['rm_astroobs_' extra{k} '('])), 'unknown extra %s', extra{k});
+    end
+    assert(isempty(setdiff(names(:), bound(:))), 'a native function has no binding');
     assert(all(seen), ['no fixture line for ' strjoin(names(~seen), ', ')]);
     assert(isempty(differences), 'fixture replay differs from native Rust');
 end
