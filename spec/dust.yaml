@@ -1,0 +1,38 @@
+# Spec of public functions; checked by tools/check_specs.py.
+name: dust
+module: dust
+status: implemented
+row: ASTROOBS-VALIDATION-REPORT-HAS-EVERY-FUNCTION-1
+functions: [dust_extinction_ratio, dust_extinction_coefficient, dust_extinction_magnitude, flux_corrected_for_extinction, colour_excess_from_line_ratio, stellar_colour_excess, dust_extinction_ratio_with, dust_extinction_coefficient_with, dust_extinction_magnitude_with, stellar_colour_excess_with, dust_extinction_magnitude_with_u, stellar_colour_excess_with_u]
+signatures: |
+  pub fn dust_extinction_ratio(curve: &DustCurve, wavelength_um: f64, r_v: f64) -> Result<f64, Error>
+  pub fn dust_extinction_coefficient(curve: &DustCurve, wavelength_um: f64, r_v: f64) -> Result<f64, Error>
+  pub fn dust_extinction_magnitude(curve: &DustCurve, wavelength_um: f64, r_v: f64, colour_excess: f64) -> Result<f64, Error>
+  pub fn flux_corrected_for_extinction(flux: f64, extinction_magnitude: f64) -> Result<f64, Error>
+  pub fn colour_excess_from_line_ratio(observed_ratio: f64, intrinsic_ratio: f64, k_numerator: f64, k_denominator: f64) -> Result<f64, Error>
+  pub fn stellar_colour_excess(nebular_colour_excess: f64, stellar_to_nebular: f64) -> Result<f64, Error>
+  pub fn dust_extinction_ratio_with(settings: &Settings, wavelength_um: f64) -> Result<f64, Error>
+  pub fn dust_extinction_coefficient_with(settings: &Settings, wavelength_um: f64) -> Result<f64, Error>
+  pub fn dust_extinction_magnitude_with(settings: &Settings, wavelength_um: f64, colour_excess: f64) -> Result<f64, Error>
+  pub fn stellar_colour_excess_with(settings: &Settings, nebular_colour_excess: f64) -> Result<f64, Error>
+  pub fn dust_extinction_magnitude_with_u(settings: &Settings, wavelength_um: f64, colour_excess: Measured<f64>) -> Result<Uncertain<f64>, UncertainError>
+  pub fn stellar_colour_excess_with_u(settings: &Settings, nebular_colour_excess: Measured<f64>) -> Result<Uncertain<f64>, UncertainError>
+summary: "Dust extinction curves: A(lambda)/A_V ratio, k(lambda) = R_V ratio, A = k E(B-V), flux correction, E(B-V) from a line ratio, stellar from nebular colour excess"
+fixture: none
+formula: "k = R_V A(lambda)/A_V; A = k E(B-V); F_corr = F 10^(0.4 A); E(B-V) = 2.5 log10(observed / intrinsic) / (k_den - k_num); E_star = f E_neb"
+range_note: "wavelength_um and r_v finite > 0; colour excess and extinction finite; flux finite; line ratios finite > 0; results finite or an error"
+citations:
+  - source: "Dust extinction curve forms (CCM-type, O'Donnell-type) as the code documents them; source text not read"
+    locator: "missing"
+    read: none
+validation:
+  - route: O
+    what: "closed-form relations A = k E(B-V) and the flux factor 10^(0.4 A), checked by hand-derived properties; no reference rows"
+    test: tests/dust.rs
+  - route: X
+    what: "bit-for-bit agreement of each _with form with the plain form"
+    test: tests/settings.rs
+  - route: P
+    what: "zero colour excess gives zero extinction; the line-ratio colour excess round-trips with the extinction magnitude"
+    test: tests/dust.rs
+types: [f64]

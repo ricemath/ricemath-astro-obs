@@ -27,6 +27,8 @@ MODULES = [
     "horizon",
     "seeing",
     "ozone",
+    "dust",
+    "spectrum",
 ]
 KEYS = [
     "name",
@@ -145,6 +147,10 @@ def check_fixture(
     where: pathlib.Path, parts: list[str], listed: list[str], fixture_functions: set[str]
 ) -> list[str]:
     """Return the faults of the fixture key of one spec."""
+    if parts == ["none"]:
+        # No reference rows: the functions are checked by properties only (route O is then a
+        # hand derivation named in the spec).
+        return []
     if len(parts) != 2:
         return [f"{where}: fixture must be '<file> <key>'"]
     ks = keys_of(parts[0])
