@@ -557,67 +557,67 @@ See L</ozone_cross_section_interpolated> and L</ozone_cross_section_interpolated
 
 See L</ozone_optical_depth_from_table> and L</ozone_optical_depth_from_table_f32>.
 
-=item C<dust_extinction_ratio>
+=item C<dust_extinction_ratio> (double only)
 
 See L</dust_extinction_ratio>.
 
-=item C<dust_extinction_coefficient>
+=item C<dust_extinction_coefficient> (double only)
 
 See L</dust_extinction_coefficient>.
 
-=item C<dust_extinction_magnitude>
+=item C<dust_extinction_magnitude> (double only)
 
 See L</dust_extinction_magnitude>.
 
-=item C<flux_corrected_for_extinction>
+=item C<flux_corrected_for_extinction> (double only)
 
 See L</flux_corrected_for_extinction>.
 
-=item C<colour_excess_from_line_ratio>
+=item C<colour_excess_from_line_ratio> (double only)
 
 See L</colour_excess_from_line_ratio>.
 
-=item C<stellar_colour_excess>
+=item C<stellar_colour_excess> (double only)
 
 See L</stellar_colour_excess>.
 
-=item C<air_refractivity>
+=item C<air_refractivity> (double only)
 
 See L</air_refractivity>.
 
-=item C<air_wavelength_from_vacuum>
+=item C<air_wavelength_from_vacuum> (double only)
 
 See L</air_wavelength_from_vacuum>.
 
-=item C<vacuum_wavelength_from_air>
+=item C<vacuum_wavelength_from_air> (double only)
 
 See L</vacuum_wavelength_from_air>.
 
-=item C<velocity_from_redshift>
+=item C<velocity_from_redshift> (double only)
 
 See L</velocity_from_redshift>.
 
-=item C<redshift_from_velocity>
+=item C<redshift_from_velocity> (double only)
 
 See L</redshift_from_velocity>.
 
-=item C<velocity_from_wavelength>
+=item C<velocity_from_wavelength> (double only)
 
 See L</velocity_from_wavelength>.
 
-=item C<line_width_km_s>
+=item C<line_width_km_s> (double only)
 
 See L</line_width_km_s>.
 
-=item C<line_width_intrinsic>
+=item C<line_width_intrinsic> (double only)
 
 See L</line_width_intrinsic>.
 
-=item C<k_correction_power_law>
+=item C<k_correction_power_law> (double only)
 
 See L</k_correction_power_law>.
 
-=item C<log10_nu_l_nu>
+=item C<log10_nu_l_nu> (double only)
 
 See L</log10_nu_l_nu>.
 
