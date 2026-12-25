@@ -203,6 +203,12 @@ func TestEveryRustFunctionHasAGoFunction(t *testing.T) {
 		"airmass_plane_parallel":         AirmassPlaneParallel[float64],
 		"airmass_spherical":              AirmassSpherical[float64],
 		"airmass_exponential":            AirmassExponential[float64],
+		"airmass_young_irvine": AirmassYoungIrvine[float64],
+		"airmass_hardie": AirmassHardie[float64],
+		"airmass_rozenberg": AirmassRozenberg[float64],
+		"airmass_kasten_young": AirmassKastenYoung[float64],
+		"airmass_young": AirmassYoung[float64],
+		"airmass_pickering": AirmassPickering[float64],
 		"observed_magnitude":             ObservedMagnitude[float64],
 		"extra_atmospheric_magnitude":    ExtraAtmosphericMagnitude[float64],
 		"transmission":                   Transmission[float64],
@@ -278,7 +284,7 @@ func TestEveryRustFunctionHasAGoFunction(t *testing.T) {
 	for name := range ports {
 		reject(t, !seen[name], "Go inventory function %s absent from Rust", name)
 	}
-	reject(t, len(ports) != 53 || len(seen) != 53, "inventory: Go %d, Rust %d", len(ports), len(seen))
+	reject(t, len(ports) != 59 || len(seen) != 59, "inventory: Go %d, Rust %d", len(ports), len(seen))
 }
 
 func readSnrRustModule(t *testing.T, module string) string {
@@ -304,12 +310,6 @@ const pendingGoText = `
 	absolute_magnitude_u
 	absolute_magnitude_u_f32
 	airmass_exponential_propagate
-	airmass_young_irvine
-	airmass_hardie
-	airmass_rozenberg
-	airmass_kasten_young
-	airmass_young
-	airmass_pickering
 	airmass_exponential_u
 	airmass_exponential_u_f32
 	airmass_plane_parallel_propagate

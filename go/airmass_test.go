@@ -3,6 +3,7 @@ package astroobs
 import (
 	"errors"
 	"math"
+	"strconv"
 	"strings"
 	"testing"
 )
@@ -99,4 +100,47 @@ func TestReplayFutureArgumentShapes(t *testing.T) {
 	_, es := replay5("signal_to_noise", func(_, _, _, _, _ float64) (float64, error) { return 0, fail })
 	_, ef := replayFit("langley_fit", func(_, _ []float64) (LineFit[float64], error) { return LineFit[float64]{}, fail })
 	reject(t, ep == nil || es == nil || ef == nil, "adapters accepted incorrect results")
+}
+
+func TestAirmassFormulasReferenceTable(t *testing.T) {
+	formulas := map[string]func(float64) (float64, error){
+		"airmass_young_irvine": AirmassYoungIrvine[float64],
+		"airmass_hardie":       AirmassHardie[float64],
+		"airmass_rozenberg":    AirmassRozenberg[float64],
+		"airmass_kasten_young": AirmassKastenYoung[float64],
+		"airmass_young":        AirmassYoung[float64],
+		"airmass_pickering":    AirmassPickering[float64],
+	}
+	rows := 0
+	for _, line := range strings.Split(string(repoFile(t, "tests/data/airmass_formulas.tsv")), "\n") {
+		if line == "" || strings.HasPrefix(line, "#") {
+			continue
+		}
+		f := strings.Split(line, "\t")
+		zd, err1 := strconv.ParseFloat(f[1], 64)
+		want, err2 := strconv.ParseFloat(f[2], 64)
+		fn := formulas[f[0]]
+		if err1 != nil || err2 != nil || fn == nil {
+			t.Fatalf("bad row %q", line)
+		}
+		got, err := fn(zd * math.Pi / 180)
+		if err != nil || math.Abs(got-want) > 1e-12*math.Max(math.Abs(want), 1) {
+			t.Fatalf("%s at %g deg: got %g (%v), want %g", f[0], zd, got, err, want)
+		}
+		rows++
+	}
+	if rows != 111 {
+		t.Fatalf("rows %d", rows)
+	}
+}
+
+func TestAirmassFormulasInvalidInput(t *testing.T) {
+	for _, fn := range []func(float64) (float64, error){AirmassYoungIrvine[float64], AirmassHardie[float64], AirmassRozenberg[float64], AirmassKastenYoung[float64], AirmassYoung[float64], AirmassPickering[float64]} {
+		for _, z := range []float64{math.NaN(), -0.1, 2} {
+			var e *InvalidInputError
+			if _, err := fn(z); !errors.As(err, &e) || e.Name != "zenith" {
+				t.Fatalf("z=%g: err %v", z, err)
+			}
+		}
+	}
 }
