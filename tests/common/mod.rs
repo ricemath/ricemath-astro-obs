@@ -45,7 +45,7 @@ struct Table {
 
 impl Table {
     fn read(name: &str) -> Result<Self, String> {
-        let path: PathBuf = [env!("CARGO_MANIFEST_DIR"), "tests", "fixtures", name]
+        let path: PathBuf = [env!("CARGO_MANIFEST_DIR"), "tests", name]
             .iter()
             .collect();
         let text = fs::read_to_string(&path).map_err(|e| format!("{}: {e}", path.display()))?;
@@ -191,10 +191,29 @@ where
     T: Float + FromStr,
     F: Fn(&str, &str, &[T]) -> Result<T, Error>,
 {
+    replay_in("fixtures/values.tsv", "fixtures/values_f32.tsv", function, f)
+}
+
+/// Like [`replay`], for the fixture files `wide` (f64) and `narrow` (f32), given as paths below
+/// `tests/` (for example `data/ccdeq.tsv`). The files have the same columns as `values.tsv`.
+///
+/// # Errors
+///
+/// As [`replay`].
+pub(crate) fn replay_in<T, F>(
+    wide: &str,
+    narrow: &str,
+    function: &str,
+    f: F,
+) -> Result<Report, String>
+where
+    T: Float + FromStr,
+    F: Fn(&str, &str, &[T]) -> Result<T, Error>,
+{
     let t = Table::read(if T::MANTISSA_DIGITS == 53 {
-        "values.tsv"
+        wide
     } else {
-        "values_f32.tsv"
+        narrow
     })?;
     let c = Columns::of(&t)?;
     let mut report = Report::default();
