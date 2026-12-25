@@ -5,9 +5,6 @@ using System.Text;
 namespace RiceMath.AstroObs;
 
 /// <summary>One key of <see cref="Settings.Describe"/>.</summary>
-/// <param name="Value">The written value.</param>
-/// <param name="StdDev">The standard deviation, or null.</param>
-/// <param name="Source">The layer that last changed the value: default, file, environment or program.</param>
 public sealed record SettingEntry(string Value, string? StdDev, string Source);
 
 /// <summary>
@@ -33,8 +30,6 @@ public sealed class Settings
     internal byte[] Block => block;
 
     /// <summary>Defaults, then the file: .yml text, or .env text for a name that ends in .env.</summary>
-    /// <param name="path">The file.</param>
-    /// <returns>The settings.</returns>
     public static Settings FromFile(string path)
     {
         var settings = new Settings();
@@ -43,8 +38,6 @@ public sealed class Settings
     }
 
     /// <summary>Defaults, then each variable RICEMATH_ASTROOBS_* of the map.</summary>
-    /// <param name="environment">The variables.</param>
-    /// <returns>The settings.</returns>
     public static Settings FromEnvironment(IReadOnlyDictionary<string, string> environment)
     {
         var settings = new Settings();
@@ -53,7 +46,6 @@ public sealed class Settings
     }
 
     /// <summary>Defaults, then the file named by RICEMATH_CONFIG, then the environment. No search for a file.</summary>
-    /// <returns>The settings.</returns>
     public static Settings FromProcess()
     {
         var settings = new Settings();
@@ -74,8 +66,6 @@ public sealed class Settings
     }
 
     /// <summary>Gets the value of a key: a number (double), or the name for a set key (string).</summary>
-    /// <param name="key">The key; a key that ends in _sd gives the standard deviation.</param>
-    /// <returns>A double or a string.</returns>
     public object Get(string key)
     {
         var detail = default(ErrorDetail);
@@ -98,8 +88,6 @@ public sealed class Settings
     }
 
     /// <summary>Sets a number.</summary>
-    /// <param name="key">The key.</param>
-    /// <param name="value">The value.</param>
     public void Set(string key, double value)
     {
         string before = Yaml();
@@ -109,8 +97,6 @@ public sealed class Settings
     }
 
     /// <summary>Sets the name of a set key.</summary>
-    /// <param name="key">The key.</param>
-    /// <param name="name">The name.</param>
     public void SetNamed(string key, string name)
     {
         string before = Yaml();
@@ -120,32 +106,15 @@ public sealed class Settings
     }
 
     /// <summary>Applies .yml text. A refused text changes nothing.</summary>
-    /// <param name="text">The text.</param>
-    /// <returns>The number of entries.</returns>
-    public long ApplyYaml(string text)
-    {
-        return Apply(text, "program", true);
-    }
+    public long ApplyYaml(string text) => Apply(text, "program", true);
 
     /// <summary>Applies .env text (lines RICEMATH_ASTROOBS_KEY=value).</summary>
-    /// <param name="text">The text.</param>
-    /// <returns>The number of entries.</returns>
-    public long ApplyEnvText(string text)
-    {
-        return Apply(text, "program", false);
-    }
+    public long ApplyEnvText(string text) => Apply(text, "program", false);
 
     /// <summary>Applies one variable.</summary>
-    /// <param name="name">The variable name.</param>
-    /// <param name="value">The value.</param>
-    /// <returns>False when the name has no prefix RICEMATH_ASTROOBS_.</returns>
-    public bool ApplyEnvVar(string name, string value)
-    {
-        return ApplyVar(name, value, "program");
-    }
+    public bool ApplyEnvVar(string name, string value) => ApplyVar(name, value, "program");
 
     /// <summary>Returns the settings as .yml text; the same text applied gives equal settings.</summary>
-    /// <returns>The text.</returns>
     public string Yaml()
     {
         int capacity = 4096;
@@ -169,7 +138,6 @@ public sealed class Settings
     }
 
     /// <summary>Returns a 64 bit number of the .yml text; equal settings have the same number.</summary>
-    /// <returns>The number.</returns>
     public ulong Fingerprint()
     {
         var detail = default(ErrorDetail);
@@ -185,7 +153,6 @@ public sealed class Settings
     }
 
     /// <summary>For each key: the value, the standard deviation and the layer that last changed it.</summary>
-    /// <returns>The table.</returns>
     public SortedDictionary<string, SettingEntry> Describe()
     {
         var now = Lines(Yaml());
@@ -205,7 +172,6 @@ public sealed class Settings
     }
 
     /// <summary>Returns an independent copy with the same values and sources.</summary>
-    /// <returns>The copy.</returns>
     public Settings Copy()
     {
         var other = new Settings();
