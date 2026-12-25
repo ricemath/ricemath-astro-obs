@@ -14,6 +14,7 @@ with Ozone_Tests;
 with Platescale_Tests;
 with Refraction_Tests;
 with Snr_Tests;
+with Spectrum_Dust_Tests;
 with Ricemath_Astro_Obs;
 
 package body Version_Tests is
@@ -107,6 +108,7 @@ package body Version_Tests is
       Result.Add_Test (Refraction_Tests.Suite);
       Result.Add_Test (Ozone_Tests.Suite);
       Result.Add_Test (Snr_Tests.Suite);
+      Result.Add_Test (Spectrum_Dust_Tests.Suite);
       return Result;
    end Suite;
 end Version_Tests;
