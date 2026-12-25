@@ -9,7 +9,9 @@ with Ricemath_Astro_Obs.Flux_Density;
 with Ricemath_Astro_Obs.Seeing;
 with Ricemath_Astro_Obs.Settings_Data;
 
-package body Ricemath_Astro_Obs.Settings with SPARK_Mode => Off is
+package body Ricemath_Astro_Obs.Settings
+  with SPARK_Mode => Off
+is
    use Ada.Strings.Unbounded;
    use type Interfaces.Unsigned_64;
 
@@ -22,83 +24,85 @@ package body Ricemath_Astro_Obs.Settings with SPARK_Mode => Off is
    LF : constant Character := Ada.Characters.Latin_1.LF;
    CR : constant Character := Ada.Characters.Latin_1.CR;
 
-   Prefix    : constant String := "RICEMATH_ASTROOBS_";
-   Max_Key   : constant := 64;
-   Max_Items : constant := 256;
+   Prefix         : constant String := "RICEMATH_ASTROOBS_";
+   Max_Key        : constant := 64;
+   Max_Items      : constant := 256;
    Seeing_Default : constant Real := -1.0 / 5.0;
 
    -----------------------------------------------------------------------
    --  Names and data of the sets
    -----------------------------------------------------------------------
 
-   function Curve_Data (Curve : Curve_Id) return Data.Values is
-     (case Curve is
-        when Ccm89            => Data.Ccm89,
-        when Ccm89_Odonnell94 => Data.Ccm89_Odonnell94,
-        when Calzetti00       => Data.Calzetti00,
-        when Smc_Bar_G03      => Data.Smc_Bar_G03);
+   function Curve_Data (Curve : Curve_Id) return Data.Values
+   is (case Curve is
+         when Ccm89            => Data.Ccm89,
+         when Ccm89_Odonnell94 => Data.Ccm89_Odonnell94,
+         when Calzetti00       => Data.Calzetti00,
+         when Smc_Bar_G03      => Data.Smc_Bar_G03);
 
-   function Air_Data (Air : Air_Id) return Data.Values is
-     (case Air is
-        when Ciddor1996      => Data.Ciddor1996,
-        when Peck_Reeder1972 => Data.Peck_Reeder1972,
-        when Edlen1953       => Data.Edlen1953,
-        when Iugg1999        => Data.Iugg1999);
+   function Air_Data (Air : Air_Id) return Data.Values
+   is (case Air is
+         when Ciddor1996      => Data.Ciddor1996,
+         when Peck_Reeder1972 => Data.Peck_Reeder1972,
+         when Edlen1953       => Data.Edlen1953,
+         when Iugg1999        => Data.Iugg1999);
 
-   function Layout (Curve : Curve_Id) return String is
-     (case Curve is
-        when Ccm89 | Ccm89_Odonnell94 =>
-          "ir_a:0,ir_b:0,ir_power:0,opt_a:9,opt_b:9,"
-          & "uv_a:7,uv_b:7,fuv_a:4,fuv_b:4,",
-        when Calzetti00               =>
-          "scale:0,red:2,blue:4,lambda_min:0,lambda_join:0,lambda_max:0,",
-        when Smc_Bar_G03              =>
-          "c1:0,c2:0,c3:0,c4:0,x0:0,gamma:0,f_form:3,");
+   function Layout (Curve : Curve_Id) return String
+   is (case Curve is
+         when Ccm89 | Ccm89_Odonnell94 =>
+           "ir_a:0,ir_b:0,ir_power:0,opt_a:9,opt_b:9,"
+           & "uv_a:7,uv_b:7,fuv_a:4,fuv_b:4,",
+         when Calzetti00               =>
+           "scale:0,red:2,blue:4,lambda_min:0,lambda_join:0,lambda_max:0,",
+         when Smc_Bar_G03              =>
+           "c1:0,c2:0,c3:0,c4:0,x0:0,gamma:0,f_form:3,");
 
-   function Curve_Name (Curve : Curve_Id) return String is
-     (case Curve is
-        when Ccm89            => "ccm89",
-        when Ccm89_Odonnell94 => "ccm89_odonnell94",
-        when Calzetti00       => "calzetti00",
-        when Smc_Bar_G03      => "smc_bar_g03");
+   function Curve_Name (Curve : Curve_Id) return String
+   is (case Curve is
+         when Ccm89            => "ccm89",
+         when Ccm89_Odonnell94 => "ccm89_odonnell94",
+         when Calzetti00       => "calzetti00",
+         when Smc_Bar_G03      => "smc_bar_g03");
 
-   function Curve_Cite (Curve : Curve_Id) return String is
-     (case Curve is
-        when Ccm89 | Ccm89_Odonnell94 => "ccm89, odonnell94",
-        when Calzetti00               => "calzetti00",
-        when Smc_Bar_G03              => "gordon03");
+   function Curve_Cite (Curve : Curve_Id) return String
+   is (case Curve is
+         when Ccm89 | Ccm89_Odonnell94 => "ccm89, odonnell94",
+         when Calzetti00               => "calzetti00",
+         when Smc_Bar_G03              => "gordon03");
 
-   function Air_Name (Air : Air_Id) return String is
-     (case Air is
-        when Ciddor1996      => "ciddor1996",
-        when Peck_Reeder1972 => "peck_reeder1972",
-        when Edlen1953       => "edlen1953",
-        when Iugg1999        => "iugg1999");
+   function Air_Name (Air : Air_Id) return String
+   is (case Air is
+         when Ciddor1996      => "ciddor1996",
+         when Peck_Reeder1972 => "peck_reeder1972",
+         when Edlen1953       => "edlen1953",
+         when Iugg1999        => "iugg1999");
 
-   function Air_Cite (Air : Air_Id) return String is
-     (if Air = Iugg1999 then "greisen2006" else "shetrone2015");
+   function Air_Cite (Air : Air_Id) return String
+   is (if Air = Iugg1999 then "greisen2006" else "shetrone2015");
 
-   function Convention_Name (Item : Convention_Id) return String is
-     (case Item is
-        when Radio        => "radio",
-        when Optical      => "optical",
-        when Relativistic => "relativistic");
+   function Convention_Name (Item : Convention_Id) return String
+   is (case Item is
+         when Radio        => "radio",
+         when Optical      => "optical",
+         when Relativistic => "relativistic");
 
-   function Air_Coef_Name (Air : Air_Id; Index : Positive) return String is
-     (if Air = Iugg1999
-      then (case Index is
-              when 1      => "a0",
-              when 2      => "a2",
-              when others => "a4")
-      else (case Index is
-              when 1      => "a",
-              when 2      => "b1",
-              when 3      => "c1",
-              when 4      => "b2",
-              when others => "c2"));
+   function Air_Coef_Name (Air : Air_Id; Index : Positive) return String
+   is (if Air = Iugg1999
+       then
+         (case Index is
+            when 1      => "a0",
+            when 2      => "a2",
+            when others => "a4")
+       else
+         (case Index is
+            when 1      => "a",
+            when 2      => "b1",
+            when 3      => "c1",
+            when 4      => "b2",
+            when others => "c2"));
 
-   function Trim_Image (Value : Natural) return String is
-     (Ada.Strings.Fixed.Trim (Natural'Image (Value), Ada.Strings.Left));
+   function Trim_Image (Value : Natural) return String
+   is (Ada.Strings.Fixed.Trim (Natural'Image (Value), Ada.Strings.Left));
 
    function Coef_Name (Curve : Curve_Id; Index : Positive) return String is
       Rows  : constant String := Layout (Curve);
@@ -123,11 +127,11 @@ package body Ricemath_Astro_Obs.Settings with SPARK_Mode => Off is
       return "";
    end Coef_Name;
 
-   function Coef_Count (Curve : Curve_Id) return Natural is
-     (Curve_Data (Curve)'Length);
+   function Coef_Count (Curve : Curve_Id) return Natural
+   is (Curve_Data (Curve)'Length);
 
-   function Air_Count (Air : Air_Id) return Natural is
-     (Air_Data (Air)'Length);
+   function Air_Count (Air : Air_Id) return Natural
+   is (Air_Data (Air)'Length);
 
    procedure Load_Curve (Item : in out Settings_Record; Curve : Curve_Id) is
       Values : constant Data.Values := Curve_Data (Curve);
@@ -174,38 +178,38 @@ package body Ricemath_Astro_Obs.Settings with SPARK_Mode => Off is
       return Item;
    end Default;
 
-   function Kind_Name (Kind : Config_Error_Kind) return String is
-     (case Kind is
-        when Unknown_Key       => "UnknownKey",
-        when Unknown_Set       => "UnknownSet",
-        when Bad_Number        => "BadNumber",
-        when Out_Of_Range      => "OutOfRange",
-        when Negative_Std_Dev  => "NegativeStdDev",
-        when Bad_Syntax        => "BadSyntax",
-        when Too_Deep          => "TooDeep",
-        when Duplicate_Key     => "DuplicateKey",
-        when Duplicate_Section => "DuplicateSection",
-        when Not_Supported     => "NotSupported");
+   function Kind_Name (Kind : Config_Error_Kind) return String
+   is (case Kind is
+         when Unknown_Key       => "UnknownKey",
+         when Unknown_Set       => "UnknownSet",
+         when Bad_Number        => "BadNumber",
+         when Out_Of_Range      => "OutOfRange",
+         when Negative_Std_Dev  => "NegativeStdDev",
+         when Bad_Syntax        => "BadSyntax",
+         when Too_Deep          => "TooDeep",
+         when Duplicate_Key     => "DuplicateKey",
+         when Duplicate_Section => "DuplicateSection",
+         when Not_Supported     => "NotSupported");
 
-   function Kind_Text (Kind : Config_Error_Kind) return String is
-     (case Kind is
-        when Unknown_Key       => "unknown key",
-        when Unknown_Set       => "unknown set name",
-        when Bad_Number        => "not a finite number",
-        when Out_Of_Range      => "value outside its range",
-        when Negative_Std_Dev  => "negative standard deviation",
-        when Bad_Syntax        => "bad syntax",
-        when Too_Deep          =>
-          "more than two levels below the section name",
-        when Duplicate_Key     => "key occurs two times",
-        when Duplicate_Section => "section occurs two times",
-        when Not_Supported     => "YAML outside the supported subset");
+   function Kind_Text (Kind : Config_Error_Kind) return String
+   is (case Kind is
+         when Unknown_Key       => "unknown key",
+         when Unknown_Set       => "unknown set name",
+         when Bad_Number        => "not a finite number",
+         when Out_Of_Range      => "value outside its range",
+         when Negative_Std_Dev  => "negative standard deviation",
+         when Bad_Syntax        => "bad syntax",
+         when Too_Deep          =>
+           "more than two levels below the section name",
+         when Duplicate_Key     => "key occurs two times",
+         when Duplicate_Section => "section occurs two times",
+         when Not_Supported     => "YAML outside the supported subset");
 
    function Fail
      (Kind : Config_Error_Kind; Line, First, Stop : Natural := 0)
-      return Config_Result is
-     (Ok      => False,
-      Failure => (Kind => Kind, Line => Line, Start => First, Stop => Stop));
+      return Config_Result
+   is (Ok      => False,
+       Failure => (Kind => Kind, Line => Line, Start => First, Stop => Stop));
 
    -----------------------------------------------------------------------
    --  Slots: the numbers that a key names
@@ -231,13 +235,13 @@ package body Ricemath_Astro_Obs.Settings with SPARK_Mode => Off is
       Index : Natural := 0;
    end record;
 
-   function Starts_With (Text, Head : String) return Boolean is
-     (Text'Length >= Head'Length
-      and then Text (Text'First .. Text'First + Head'Length - 1) = Head);
+   function Starts_With (Text, Head : String) return Boolean
+   is (Text'Length >= Head'Length
+       and then Text (Text'First .. Text'First + Head'Length - 1) = Head);
 
-   function Ends_With (Text, Tail : String) return Boolean is
-     (Text'Length >= Tail'Length
-      and then Text (Text'Last - Tail'Length + 1 .. Text'Last) = Tail);
+   function Ends_With (Text, Tail : String) return Boolean
+   is (Text'Length >= Tail'Length
+       and then Text (Text'Last - Tail'Length + 1 .. Text'Last) = Tail);
 
    function Dust_Slot_Of (Item : Settings_Record; Name : String) return Slot is
    begin
@@ -302,21 +306,21 @@ package body Ricemath_Astro_Obs.Settings with SPARK_Mode => Off is
       return Simple_Slot (Base, Sd);
    end Find_Slot;
 
-   function Read_Slot (Item : Settings_Record; Item_Slot : Slot) return Real is
-     (case Item_Slot.Kind is
-        when No_Slot         => 0.0,
-        when R_V_Slot        => Item.R_V,
-        when R_V_SD_Slot     => Item.R_V_SD,
-        when Dust_Slot       => Item.Dust (Item_Slot.Index),
-        when Air_Slot        => Item.Air_Coef (Item_Slot.Index),
-        when Stellar_Slot    => Item.Stellar_To_Nebular,
-        when Stellar_SD_Slot => Item.Stellar_To_Nebular_SD,
-        when Ab_Slot         => Item.Ab_Zero_Point,
-        when St_Slot         => Item.St_Zero_Point,
-        when Fried_Slot      => Item.Seeing_Fried_Factor,
-        when Exponent_Slot   => Item.Seeing_Wavelength_Exp,
-        when Dawes_Slot      => Item.Dawes_Coefficient,
-        when Rayleigh_Slot   => Item.Rayleigh_Exponent);
+   function Read_Slot (Item : Settings_Record; Item_Slot : Slot) return Real
+   is (case Item_Slot.Kind is
+         when No_Slot         => 0.0,
+         when R_V_Slot        => Item.R_V,
+         when R_V_SD_Slot     => Item.R_V_SD,
+         when Dust_Slot       => Item.Dust (Item_Slot.Index),
+         when Air_Slot        => Item.Air_Coef (Item_Slot.Index),
+         when Stellar_Slot    => Item.Stellar_To_Nebular,
+         when Stellar_SD_Slot => Item.Stellar_To_Nebular_SD,
+         when Ab_Slot         => Item.Ab_Zero_Point,
+         when St_Slot         => Item.St_Zero_Point,
+         when Fried_Slot      => Item.Seeing_Fried_Factor,
+         when Exponent_Slot   => Item.Seeing_Wavelength_Exp,
+         when Dawes_Slot      => Item.Dawes_Coefficient,
+         when Rayleigh_Slot   => Item.Rayleigh_Exponent);
 
    procedure Write_Slot
      (Item : in out Settings_Record; Item_Slot : Slot; Value : Real) is
@@ -363,11 +367,13 @@ package body Ricemath_Astro_Obs.Settings with SPARK_Mode => Off is
       end case;
    end Write_Slot;
 
-   function Is_Set_Key (Key : String) return Boolean is
-     (Key in "dust_curve" | "air_index" | "velocity_convention");
+   function Is_Set_Key (Key : String) return Boolean
+   is (Key in "dust_curve" | "air_index" | "velocity_convention");
 
-   function Base_Of (Key : String) return String is
-     (if Ends_With (Key, "_sd") then Key (Key'First .. Key'Last - 3) else Key);
+   function Base_Of (Key : String) return String
+   is (if Ends_With (Key, "_sd")
+       then Key (Key'First .. Key'Last - 3)
+       else Key);
 
    procedure Limits (Base : String; Low, High : out Real; Open : out Boolean)
    is
@@ -408,12 +414,12 @@ package body Ricemath_Astro_Obs.Settings with SPARK_Mode => Off is
       Kind  : out Config_Error_Kind;
       Ok    : out Boolean)
    is
-      Base         : constant String := Base_Of (Key);
-      Sd           : constant Boolean := Base'Length /= Key'Length;
-      Target       : constant Slot := Find_Slot (Item, Base, Sd);
-      Low, High    : Real;
-      Open         : Boolean;
-      Bad_Value    : Boolean;
+      Base      : constant String := Base_Of (Key);
+      Sd        : constant Boolean := Base'Length /= Key'Length;
+      Target    : constant Slot := Find_Slot (Item, Base, Sd);
+      Low, High : Real;
+      Open      : Boolean;
+      Bad_Value : Boolean;
    begin
       Kind := Unknown_Key;
       Ok := False;
@@ -428,7 +434,9 @@ package body Ricemath_Astro_Obs.Settings with SPARK_Mode => Off is
          end if;
          Bad_Value := False;
       else
-         Bad_Value := Value < Low or else Value > High
+         Bad_Value :=
+           Value < Low
+           or else Value > High
            or else (Open and then Value <= Low);
       end if;
       if Bad_Value then
@@ -528,8 +536,8 @@ package body Ricemath_Astro_Obs.Settings with SPARK_Mode => Off is
    --  Numbers as text
    -----------------------------------------------------------------------
 
-   function Zeros (Count : Natural) return String is
-     [1 .. Count => '0'];
+   function Zeros (Count : Natural) return String
+   is [1 .. Count => '0'];
 
    --  The shortest plain decimal text of a number that reads back equal.
    procedure Shortest
@@ -541,8 +549,9 @@ package body Ricemath_Astro_Obs.Settings with SPARK_Mode => Off is
       Point  : Integer;
    begin
       if Mag = 0.0 then
-         Text := To_Unbounded_String
-           (if Real'Copy_Sign (1.0, Value) < 0.0 then "-0" else "0");
+         Text :=
+           To_Unbounded_String
+             (if Real'Copy_Sign (1.0, Value) < 0.0 then "-0" else "0");
          Digits_Used := 1;
          return;
       end if;
@@ -553,12 +562,12 @@ package body Ricemath_Astro_Obs.Settings with SPARK_Mode => Off is
       First := Ada.Strings.Fixed.Index (Buffer, "E");
       Point := Integer'Value (Buffer (First + 1 .. Buffer'Last)) + 1;
       declare
-         Lead  : constant Positive :=
+         Lead : constant Positive :=
            Ada.Strings.Fixed.Index_Non_Blank (Buffer);
-         Mant  : constant String :=
+         Mant : constant String :=
            Buffer (Lead .. Lead) & Buffer (Lead + 2 .. First - 1);
-         Last  : Natural := Mant'Last;
-         Sign  : constant String := (if Value < 0.0 then "-" else "");
+         Last : Natural := Mant'Last;
+         Sign : constant String := (if Value < 0.0 then "-" else "");
       begin
          while Last > Mant'First and then Mant (Last) = '0' loop
             Last := Last - 1;
@@ -570,15 +579,20 @@ package body Ricemath_Astro_Obs.Settings with SPARK_Mode => Off is
          begin
             Digits_Used := Count;
             if Point <= 0 then
-               Text := To_Unbounded_String
-                 (Sign & "0." & Zeros (-Point) & Digits_Text);
+               Text :=
+                 To_Unbounded_String
+                   (Sign & "0." & Zeros (-Point) & Digits_Text);
             elsif Point >= Count then
-               Text := To_Unbounded_String
-                 (Sign & Digits_Text & Zeros (Point - Count));
+               Text :=
+                 To_Unbounded_String
+                   (Sign & Digits_Text & Zeros (Point - Count));
             else
-               Text := To_Unbounded_String
-                 (Sign & Digits_Text (1 .. Point) & "."
-                  & Digits_Text (Point + 1 .. Count));
+               Text :=
+                 To_Unbounded_String
+                   (Sign
+                    & Digits_Text (1 .. Point)
+                    & "."
+                    & Digits_Text (Point + 1 .. Count));
             end if;
          end;
       end;
@@ -598,9 +612,7 @@ package body Ricemath_Astro_Obs.Settings with SPARK_Mode => Off is
       P, Qf : Real;
    begin
       Shortest (Value, Text, Count);
-      if Fraction_Ok
-        and then Real'Floor (Value) /= Value
-        and then Count > 15
+      if Fraction_Ok and then Real'Floor (Value) /= Value and then Count > 15
       then
          for Q in 1 .. 100_000 loop
             Qf := Real (Q);
@@ -616,15 +628,16 @@ package body Ricemath_Astro_Obs.Settings with SPARK_Mode => Off is
    --  Reads a number: sign, digits, point, exponent, or a fraction p/q.
    procedure Parse_Number (Text : String; Value : out Real; Ok : out Boolean)
    is
-      Slash : constant Natural := Ada.Strings.Fixed.Index (Text, "/");
-      Pos   : Natural := Text'First;
+      Slash        : constant Natural := Ada.Strings.Fixed.Index (Text, "/");
+      Pos          : Natural := Text'First;
       Int_F, Int_L : Natural := 0;
       Frac_F       : Natural := 1;
       Frac_L       : Natural := 0;
-      Exp_Text : Unbounded_String := To_Unbounded_String ("0");
-      Negative : Boolean := False;
+      Exp_Text     : Unbounded_String := To_Unbounded_String ("0");
+      Negative     : Boolean := False;
 
-      function Is_Digit (C : Character) return Boolean is (C in '0' .. '9');
+      function Is_Digit (C : Character) return Boolean
+      is (C in '0' .. '9');
 
       procedure Digits_Run (First, Last : out Natural) is
       begin
@@ -662,8 +675,10 @@ package body Ricemath_Astro_Obs.Settings with SPARK_Mode => Off is
                   Den := Den * 10.0 + Real (Character'Pos (Text (I)) - 48);
                end loop;
             end if;
-            if Good and then Num <= 9_007_199_254_740_992.0
-              and then Den >= 1.0 and then Den <= 9_007_199_254_740_992.0
+            if Good
+              and then Num <= 9_007_199_254_740_992.0
+              and then Den >= 1.0
+              and then Den <= 9_007_199_254_740_992.0
             then
                Value := (if Negative then -(Num / Den) else Num / Den);
                Ok := True;
@@ -686,7 +701,7 @@ package body Ricemath_Astro_Obs.Settings with SPARK_Mode => Off is
       if Pos <= Text'Last and then Text (Pos) in 'e' | 'E' then
          Pos := Pos + 1;
          declare
-            Sign_Text : constant String :=
+            Sign_Text   : constant String :=
               (if Pos <= Text'Last and then Text (Pos) in '-' | '+'
                then [Text (Pos)]
                else "");
@@ -697,8 +712,9 @@ package body Ricemath_Astro_Obs.Settings with SPARK_Mode => Off is
             if Last < First then
                return;
             end if;
-            Exp_Text := To_Unbounded_String
-              ((if Sign_Text = "-" then "-" else "") & Text (First .. Last));
+            Exp_Text :=
+              To_Unbounded_String
+                ((if Sign_Text = "-" then "-" else "") & Text (First .. Last));
          end;
       end if;
       if Pos <= Text'Last then
@@ -710,8 +726,9 @@ package body Ricemath_Astro_Obs.Settings with SPARK_Mode => Off is
          Frac_Part : constant String :=
            (if Frac_L >= Frac_F then Text (Frac_F .. Frac_L) else "0");
       begin
-         Value := Real'Value
-           (Int_Part & "." & Frac_Part & "E" & To_String (Exp_Text));
+         Value :=
+           Real'Value
+             (Int_Part & "." & Frac_Part & "E" & To_String (Exp_Text));
          if Negative then
             Value := -Value;
          end if;
@@ -741,54 +758,70 @@ package body Ricemath_Astro_Obs.Settings with SPARK_Mode => Off is
       Line ("  dust_curve:   # " & Cite);
       Line ("    set: " & Curve_Name (Item.Curve) & "   # " & Cite);
       Line
-        ("    r_v: " & Num_Text (Item.R_V, Item.R_V_SD = 0.0)
-         & "   # " & Cite);
+        ("    r_v: "
+         & Num_Text (Item.R_V, Item.R_V_SD = 0.0)
+         & "   # "
+         & Cite);
       if Item.R_V_SD /= 0.0 then
          Line ("    r_v_sd: " & Plain_Text (Item.R_V_SD) & "   # " & Cite);
       end if;
       for I in 1 .. Coef_Count (Item.Curve) loop
          Line
-           ("    " & Coef_Name (Item.Curve, I) & ": "
-            & Num_Text (Item.Dust (I), True) & "   # " & Cite);
+           ("    "
+            & Coef_Name (Item.Curve, I)
+            & ": "
+            & Num_Text (Item.Dust (I), True)
+            & "   # "
+            & Cite);
       end loop;
       Line
         ("  stellar_to_nebular: "
-         & Num_Text
-             (Item.Stellar_To_Nebular, Item.Stellar_To_Nebular_SD = 0.0)
+         & Num_Text (Item.Stellar_To_Nebular, Item.Stellar_To_Nebular_SD = 0.0)
          & "   # calzetti00");
       if Item.Stellar_To_Nebular_SD /= 0.0 then
          Line
            ("  stellar_to_nebular_sd: "
-            & Plain_Text (Item.Stellar_To_Nebular_SD) & "   # calzetti00");
+            & Plain_Text (Item.Stellar_To_Nebular_SD)
+            & "   # calzetti00");
       end if;
       Line ("  air_index:   # " & Air_Ref);
       Line ("    set: " & Air_Name (Item.Air) & "   # " & Air_Ref);
       for I in 1 .. Air_Count (Item.Air) loop
          Line
-           ("    " & Air_Coef_Name (Item.Air, I) & ": "
-            & Num_Text (Item.Air_Coef (I), True) & "   # " & Air_Ref);
+           ("    "
+            & Air_Coef_Name (Item.Air, I)
+            & ": "
+            & Num_Text (Item.Air_Coef (I), True)
+            & "   # "
+            & Air_Ref);
       end loop;
       Line
-        ("  velocity_convention: " & Convention_Name (Item.Convention)
+        ("  velocity_convention: "
+         & Convention_Name (Item.Convention)
          & "   # greisen2006");
       Line
-        ("  ab_zero_point: " & Num_Text (Item.Ab_Zero_Point, True)
+        ("  ab_zero_point: "
+         & Num_Text (Item.Ab_Zero_Point, True)
          & "   # library_choice");
       Line
-        ("  st_zero_point: " & Num_Text (Item.St_Zero_Point, True)
+        ("  st_zero_point: "
+         & Num_Text (Item.St_Zero_Point, True)
          & "   # library_choice");
       Line
-        ("  seeing_fried_factor: " & Num_Text (Item.Seeing_Fried_Factor, True)
+        ("  seeing_fried_factor: "
+         & Num_Text (Item.Seeing_Fried_Factor, True)
          & "   # library_choice");
       Line
         ("  seeing_wavelength_exponent: "
          & Num_Text (Item.Seeing_Wavelength_Exp, True)
          & "   # library_choice");
       Line
-        ("  dawes_coefficient: " & Num_Text (Item.Dawes_Coefficient, True)
+        ("  dawes_coefficient: "
+         & Num_Text (Item.Dawes_Coefficient, True)
          & "   # library_choice");
       Line
-        ("  rayleigh_exponent: " & Num_Text (Item.Rayleigh_Exponent, True)
+        ("  rayleigh_exponent: "
+         & Num_Text (Item.Rayleigh_Exponent, True)
          & "   # library_choice");
       return To_String (Out_Text);
    end Yaml;
@@ -806,9 +839,9 @@ package body Ricemath_Astro_Obs.Settings with SPARK_Mode => Off is
    end Fingerprint;
 
    function Fingerprint_Hex (Item : Settings_Record) return String is
-      Hash   : Interfaces.Unsigned_64 := Fingerprint (Item);
+      Hash        : Interfaces.Unsigned_64 := Fingerprint (Item);
       Digits_Text : constant String := "0123456789abcdef";
-      Result : String (1 .. 16);
+      Result      : String (1 .. 16);
    begin
       for I in reverse Result'Range loop
          Result (I) := Digits_Text (Digits_Text'First + Natural (Hash and 15));
@@ -844,8 +877,8 @@ package body Ricemath_Astro_Obs.Settings with SPARK_Mode => Off is
    end record;
 
    procedure Stop_With
-     (List : in out Entry_List;
-      Kind : Config_Error_Kind;
+     (List              : in out Entry_List;
+      Kind              : Config_Error_Kind;
       Line, First, Stop : Natural) is
    begin
       List.Failed := True;
@@ -864,11 +897,11 @@ package body Ricemath_Astro_Obs.Settings with SPARK_Mode => Off is
       end if;
    end Add_Entry;
 
-   function Is_Blank (C : Character) return Boolean is
-     (C = ' ' or else C = HT);
+   function Is_Blank (C : Character) return Boolean
+   is (C = ' ' or else C = HT);
 
-   function Is_Key_Char (C : Character) return Boolean is
-     (C in '0' .. '9' | 'a' .. 'z' | 'A' .. 'Z' | '_' | '.');
+   function Is_Key_Char (C : Character) return Boolean
+   is (C in '0' .. '9' | 'a' .. 'z' | 'A' .. 'Z' | '_' | '.');
 
    function Trim_Last (S : String; First, Last : Integer) return Integer is
       Cut : Integer := Last;
@@ -884,8 +917,7 @@ package body Ricemath_Astro_Obs.Settings with SPARK_Mode => Off is
    is
       Cut : Integer := First;
    begin
-      while Cut <= Last and then (Is_Blank (S (Cut)) or else S (Cut) = CR)
-      loop
+      while Cut <= Last and then (Is_Blank (S (Cut)) or else S (Cut) = CR) loop
          Cut := Cut + 1;
       end loop;
       return Cut;
@@ -931,8 +963,8 @@ package body Ricemath_Astro_Obs.Settings with SPARK_Mode => Off is
       return (if Last >= First and then S (Last) = ':' then Last else 0);
    end Find_Split;
 
-   function Has_Char (S : String; First, Last : Integer; C : Character)
-      return Boolean is
+   function Has_Char
+     (S : String; First, Last : Integer; C : Character) return Boolean is
    begin
       for I in First .. Last loop
          if S (I) = C then
@@ -976,7 +1008,8 @@ package body Ricemath_Astro_Obs.Settings with SPARK_Mode => Off is
       then
          Kind := Not_Supported;
       elsif C = ''' or else C = '"' then
-         if Last > First and then S (Last) = C
+         if Last > First
+           and then S (Last) = C
            and then not Has_Char (S, First + 1, Last - 1, C)
          then
             In_First := First + 1;
@@ -1068,32 +1101,33 @@ package body Ricemath_Astro_Obs.Settings with SPARK_Mode => Off is
    end Top_Line;
 
    procedure Open_Block
-     (State : in out Yaml_State;
-      Key   : String;
-      At_Line : Where) is
+     (State : in out Yaml_State; Key : String; At_Line : Where) is
    begin
       State.Block :=
-        (Active  => True,
-         Name    => [others => ' '],
+        (Active   => True,
+         Name     => [others => ' '],
          Name_Len => Key'Length,
-         H_Line  => At_Line.No,
-         H_Start => At_Line.Key_Start,
-         H_Stop  => At_Line.Key_Stop,
-         others  => <>);
+         H_Line   => At_Line.No,
+         H_Start  => At_Line.Key_Start,
+         H_Stop   => At_Line.Key_Stop,
+         others   => <>);
       State.Block.Name (1 .. Key'Length) := Key;
    end Open_Block;
 
    procedure Deeper_Block
-     (State   : in out Yaml_State;
-      List    : in out Entry_List;
+     (State       : in out Yaml_State;
+      List        : in out Entry_List;
       Value_Empty : Boolean;
-      At_Line : Where)
+      At_Line     : Where)
    is
       B : Block_State renames State.Block;
    begin
       if not B.Active then
          Stop_With
-           (List, Bad_Syntax, At_Line.No, At_Line.Line_Start,
+           (List,
+            Bad_Syntax,
+            At_Line.No,
+            At_Line.Line_Start,
             At_Line.Line_Stop);
          return;
       elsif B.Indent < 0 then
@@ -1104,7 +1138,10 @@ package body Ricemath_Astro_Obs.Settings with SPARK_Mode => Off is
            (List, Too_Deep, At_Line.No, At_Line.Key_Start, At_Line.Key_Stop);
       elsif At_Line.Indent < B.Indent then
          Stop_With
-           (List, Bad_Syntax, At_Line.No, At_Line.Line_Start,
+           (List,
+            Bad_Syntax,
+            At_Line.No,
+            At_Line.Line_Start,
             At_Line.Line_Stop);
       elsif Value_Empty then
          B.D_Line := At_Line.No;
@@ -1138,14 +1175,20 @@ package body Ricemath_Astro_Obs.Settings with SPARK_Mode => Off is
       if B.Active and then B.D_Line /= 0 then
          if B.Indent >= 0 and then At_Line.Indent > B.Indent then
             Stop_With
-              (List, Too_Deep, At_Line.No, At_Line.Key_Start,
+              (List,
+               Too_Deep,
+               At_Line.No,
+               At_Line.Key_Start,
                At_Line.Key_Stop);
          else
             Stop_With (List, Bad_Syntax, B.D_Line, B.D_Start, B.D_Stop);
          end if;
       elsif At_Line.Indent < State.Sec_Indent then
          Stop_With
-           (List, Bad_Syntax, At_Line.No, At_Line.Line_Start,
+           (List,
+            Bad_Syntax,
+            At_Line.No,
+            At_Line.Line_Start,
             At_Line.Line_Stop);
       elsif At_Line.Indent = State.Sec_Indent then
          Close_Block (State, List);
@@ -1153,7 +1196,10 @@ package body Ricemath_Astro_Obs.Settings with SPARK_Mode => Off is
             return;
          elsif Key'Length > Max_Key then
             Stop_With
-              (List, Unknown_Key, At_Line.No, At_Line.Key_Start,
+              (List,
+               Unknown_Key,
+               At_Line.No,
+               At_Line.Key_Start,
                At_Line.Key_Stop);
          elsif Value_Empty then
             Open_Block (State, Key, At_Line);
@@ -1165,13 +1211,17 @@ package body Ricemath_Astro_Obs.Settings with SPARK_Mode => Off is
          Deeper_Block (State, List, Value_Empty, At_Line);
          if not List.Failed and then not Value_Empty then
             Set_Line := Key = "set";
-            Full := To_Unbounded_String
-              (B.Name (1 .. B.Name_Len)
-               & (if Set_Line then "" else "." & Key));
+            Full :=
+              To_Unbounded_String
+                (B.Name (1 .. B.Name_Len)
+                 & (if Set_Line then "" else "." & Key));
             Skip := False;
             if Length (Full) > Max_Key then
                Stop_With
-                 (List, Unknown_Key, At_Line.No, At_Line.Key_Start,
+                 (List,
+                  Unknown_Key,
+                  At_Line.No,
+                  At_Line.Key_Start,
                   At_Line.Key_Stop);
             end if;
          end if;
@@ -1199,12 +1249,18 @@ package body Ricemath_Astro_Obs.Settings with SPARK_Mode => Off is
       if S (First) = '-' and then (First = Last or else S (First + 1) = ' ')
       then
          Stop_With
-           (List, Not_Supported, At_Line.No, At_Line.Line_Start,
+           (List,
+            Not_Supported,
+            At_Line.No,
+            At_Line.Line_Start,
             At_Line.Line_Stop);
          return;
       elsif Split = 0 then
          Stop_With
-           (List, Bad_Syntax, At_Line.No, At_Line.Line_Start,
+           (List,
+            Bad_Syntax,
+            At_Line.No,
+            At_Line.Line_Start,
             At_Line.Line_Stop);
          return;
       end if;
@@ -1217,19 +1273,26 @@ package body Ricemath_Astro_Obs.Settings with SPARK_Mode => Off is
                (if S (First) in '[' | '{' | '?' | '&' | '*' | '!'
                 then Not_Supported
                 else Bad_Syntax),
-               At_Line.No, At_Line.Key_Start, At_Line.Key_Stop);
+               At_Line.No,
+               At_Line.Key_Start,
+               At_Line.Key_Stop);
             return;
          end if;
       end loop;
       if Key_Last < First then
          Stop_With
-           (List, Bad_Syntax, At_Line.No, At_Line.Key_Start,
-            At_Line.Key_Stop);
+           (List, Bad_Syntax, At_Line.No, At_Line.Key_Start, At_Line.Key_Stop);
          return;
       end if;
       Member_Target
-        (State, List, S (First .. Key_Last), Value_First > Last, At_Line,
-         Full, Set_Line, Skip);
+        (State,
+         List,
+         S (First .. Key_Last),
+         Value_First > Last,
+         At_Line,
+         Full,
+         Set_Line,
+         Skip);
       if List.Failed or else Skip then
          return;
       end if;
@@ -1257,12 +1320,12 @@ package body Ricemath_Astro_Obs.Settings with SPARK_Mode => Off is
    end Member_Line;
 
    procedure Handle_Line
-     (S              : String;
-      State          : in out Yaml_State;
-      List           : in out Entry_List;
-      Raw_First      : Positive;
-      Raw_Last       : Integer;
-      No             : Natural)
+     (S         : String;
+      State     : in out Yaml_State;
+      List      : in out Entry_List;
+      Raw_First : Positive;
+      Raw_Last  : Integer;
+      No        : Natural)
    is
       Indent     : Natural := 0;
       Body_First : Positive;
@@ -1275,8 +1338,8 @@ package body Ricemath_Astro_Obs.Settings with SPARK_Mode => Off is
          Indent := Indent + 1;
       end loop;
       if Has_Char (S, Raw_First, Raw_First + Indent - 1, HT) then
-         Stop_With (List, Bad_Syntax, No, Raw_First - 1,
-                    Raw_First - 1 + Indent);
+         Stop_With
+           (List, Bad_Syntax, No, Raw_First - 1, Raw_First - 1 + Indent);
          return;
       end if;
       Body_First := Raw_First + Indent;
@@ -1298,12 +1361,17 @@ package body Ricemath_Astro_Obs.Settings with SPARK_Mode => Off is
          Stop_With (List, Bad_Syntax, No, Body_First - 1, Body_Last);
       elsif State.Part = Mine then
          Member_Line
-           (S, State, List, Body_First, Body_Last,
+           (S,
+            State,
+            List,
+            Body_First,
+            Body_Last,
             (No         => No,
              Indent     => Indent,
              Key_Start  => Body_First - 1,
              Key_Stop   =>
-               (if Split > 0 then Trim_Last (S, Body_First, Split - 1)
+               (if Split > 0
+                then Trim_Last (S, Body_First, Split - 1)
                 else Body_Last),
              Line_Start => Body_First - 1,
              Line_Stop  => Body_Last),
@@ -1312,10 +1380,10 @@ package body Ricemath_Astro_Obs.Settings with SPARK_Mode => Off is
    end Handle_Line;
 
    procedure Scan_Yaml (S : String; List : out Entry_List) is
-      State : Yaml_State;
-      Pos   : Positive := S'First;
-      No    : Natural := 0;
-      Stop  : Integer;
+      State    : Yaml_State;
+      Pos      : Positive := S'First;
+      No       : Natural := 0;
+      Stop     : Integer;
       Raw_Last : Integer;
    begin
       List.Count := 0;
@@ -1343,12 +1411,12 @@ package body Ricemath_Astro_Obs.Settings with SPARK_Mode => Off is
    -----------------------------------------------------------------------
 
    procedure Env_Entry
-     (S                       : String;
-      List                    : in out Entry_List;
-      Name_First, Name_Last   : Positive;
-      Val_First               : Positive;
-      Val_Last                : Integer;
-      No                      : Natural)
+     (S                     : String;
+      List                  : in out Entry_List;
+      Name_First, Name_Last : Positive;
+      Val_First             : Positive;
+      Val_Last              : Integer;
+      No                    : Natural)
    is
       Item : Entry_Type;
       Pos  : Positive := Name_First + Prefix'Length;
@@ -1379,7 +1447,8 @@ package body Ricemath_Astro_Obs.Settings with SPARK_Mode => Off is
          end;
       end loop;
       Item.Key_Len := Len;
-      if VL > VF and then (S (VF) = '"' or else S (VF) = ''')
+      if VL > VF
+        and then (S (VF) = '"' or else S (VF) = ''')
         and then S (VL) = S (VF)
       then
          VF := VF + 1;
@@ -1393,15 +1462,15 @@ package body Ricemath_Astro_Obs.Settings with SPARK_Mode => Off is
    end Env_Entry;
 
    procedure Env_Line
-     (S         : String;
-      List      : in out Entry_List;
-      First     : Positive;
-      Last      : Integer;
-      No        : Natural)
+     (S     : String;
+      List  : in out Entry_List;
+      First : Positive;
+      Last  : Integer;
+      No    : Natural)
    is
-      B_First : Integer := First_Non_Blank (S, First, Last);
-      B_Last  : constant Integer := Trim_Last (S, First, Last);
-      Eq      : Natural := 0;
+      B_First   : Integer := First_Non_Blank (S, First, Last);
+      B_Last    : constant Integer := Trim_Last (S, First, Last);
+      Eq        : Natural := 0;
       Name_Last : Integer;
    begin
       if B_First > B_Last or else S (B_First) = '#' then
@@ -1458,11 +1527,11 @@ package body Ricemath_Astro_Obs.Settings with SPARK_Mode => Off is
    --  Apply
    -----------------------------------------------------------------------
 
-   function Located (Item : Entry_Type; Kind : Config_Error_Kind)
-      return Config_Result is
-     (if Kind in Unknown_Key | Duplicate_Key
-      then Fail (Kind, Item.Line, Item.Key_Start, Item.Key_Stop)
-      else Fail (Kind, Item.Line, Item.Value_Start, Item.Value_Stop));
+   function Located
+     (Item : Entry_Type; Kind : Config_Error_Kind) return Config_Result
+   is (if Kind in Unknown_Key | Duplicate_Key
+       then Fail (Kind, Item.Line, Item.Key_Start, Item.Key_Stop)
+       else Fail (Kind, Item.Line, Item.Value_Start, Item.Value_Stop));
 
    procedure Apply_Phase
      (Target : in out Settings_Record;
@@ -1523,8 +1592,7 @@ package body Ricemath_Astro_Obs.Settings with SPARK_Mode => Off is
                   return;
                end if;
             end loop;
-            if E.Set_Line and then not Is_Set_Key (E.Key (1 .. E.Key_Len))
-            then
+            if E.Set_Line and then not Is_Set_Key (E.Key (1 .. E.Key_Len)) then
                Result := Located (E, Unknown_Key);
                return;
             end if;
@@ -1545,9 +1613,7 @@ package body Ricemath_Astro_Obs.Settings with SPARK_Mode => Off is
    end Apply_Entries;
 
    procedure Apply_Yaml
-     (Item   : in out Settings_Record;
-      Text   : String;
-      Result : out Config_Result)
+     (Item : in out Settings_Record; Text : String; Result : out Config_Result)
    is
       S    : constant String (1 .. Text'Length) := Text;
       List : Entry_List;
@@ -1557,9 +1623,7 @@ package body Ricemath_Astro_Obs.Settings with SPARK_Mode => Off is
    end Apply_Yaml;
 
    procedure Apply_Env_Text
-     (Item   : in out Settings_Record;
-      Text   : String;
-      Result : out Config_Result)
+     (Item : in out Settings_Record; Text : String; Result : out Config_Result)
    is
       S    : constant String (1 .. Text'Length) := Text;
       List : Entry_List;
@@ -1569,9 +1633,7 @@ package body Ricemath_Astro_Obs.Settings with SPARK_Mode => Off is
    end Apply_Env_Text;
 
    procedure Read_File
-     (Name   : String;
-      Item   : in out Settings_Record;
-      Result : out Config_Result)
+     (Name : String; Item : in out Settings_Record; Result : out Config_Result)
    is
       File : Ada.Text_IO.File_Type;
       Text : Unbounded_String;
@@ -1583,8 +1645,11 @@ package body Ricemath_Astro_Obs.Settings with SPARK_Mode => Off is
       Ada.Text_IO.Close (File);
       Apply_Yaml (Item, To_String (Text), Result);
    exception
-      when Ada.Text_IO.Name_Error | Ada.Text_IO.Use_Error
-         | Ada.Text_IO.Status_Error =>
+      when
+        Ada.Text_IO.Name_Error
+        | Ada.Text_IO.Use_Error
+        | Ada.Text_IO.Status_Error
+      =>
          Result := Fail (Bad_Syntax);
    end Read_File;
 
@@ -1592,60 +1657,57 @@ package body Ricemath_Astro_Obs.Settings with SPARK_Mode => Off is
    --  The _with forms
    -----------------------------------------------------------------------
 
-   Ab_Default  : constant Real := 243.0 / 5.0;
-   St_Default  : constant Real := 211.0 / 10.0;
+   Ab_Default    : constant Real := 243.0 / 5.0;
+   St_Default    : constant Real := 211.0 / 10.0;
    Fried_Default : constant Real := 49.0 / 50.0;
 
-   function Of_FD (R : FD.Result; Shift : Real) return Value_Result is
-     (if R.Ok
-      then (Ok => True, Value => R.Value + Shift)
-      else (Ok => False, Failure => R.Failure));
+   function Of_FD (R : FD.Result; Shift : Real) return Value_Result
+   is (if R.Ok
+       then (Ok => True, Value => R.Value + Shift)
+       else (Ok => False, Failure => R.Failure));
 
    function AB_Magnitude_With
-     (Item : Settings_Record; Flux_Density : Real) return Value_Result is
-     (Of_FD
-        (FD.AB_Magnitude (Flux_Density),
-         Ab_Default - Item.Ab_Zero_Point));
+     (Item : Settings_Record; Flux_Density : Real) return Value_Result
+   is (Of_FD
+         (FD.AB_Magnitude (Flux_Density), Ab_Default - Item.Ab_Zero_Point));
 
    function Flux_Density_From_AB_With
-     (Item : Settings_Record; Magnitude : Real) return Value_Result is
-     (Of_FD
-        (FD.Flux_Density_From_AB
-           (Magnitude - (Ab_Default - Item.Ab_Zero_Point)),
-         0.0));
+     (Item : Settings_Record; Magnitude : Real) return Value_Result
+   is (Of_FD
+         (FD.Flux_Density_From_AB
+            (Magnitude - (Ab_Default - Item.Ab_Zero_Point)),
+          0.0));
 
    function ST_Magnitude_With
-     (Item : Settings_Record; Flux_Density : Real) return Value_Result is
-     (Of_FD
-        (FD.ST_Magnitude (Flux_Density),
-         St_Default - Item.St_Zero_Point));
+     (Item : Settings_Record; Flux_Density : Real) return Value_Result
+   is (Of_FD
+         (FD.ST_Magnitude (Flux_Density), St_Default - Item.St_Zero_Point));
 
    function Flux_Density_From_ST_With
-     (Item : Settings_Record; Magnitude : Real) return Value_Result is
-     (Of_FD
-        (FD.Flux_Density_From_ST
-           (Magnitude + (Item.St_Zero_Point - St_Default)),
-         0.0));
+     (Item : Settings_Record; Magnitude : Real) return Value_Result
+   is (Of_FD
+         (FD.Flux_Density_From_ST
+            (Magnitude + (Item.St_Zero_Point - St_Default)),
+          0.0));
 
-   function Of_SE (R : SE.Result; Factor : Real) return Value_Result is
-     (if R.Ok
-      then (Ok => True, Value => R.Value * Factor)
-      else (Ok => False, Failure => R.Failure));
+   function Of_SE (R : SE.Result; Factor : Real) return Value_Result
+   is (if R.Ok
+       then (Ok => True, Value => R.Value * Factor)
+       else (Ok => False, Failure => R.Failure));
 
    function Dawes_Limit_With
-     (Item : Settings_Record; Aperture : Real) return Value_Result is
-     (Of_SE (SE.Dawes_Limit (Aperture), Item.Dawes_Coefficient / 116.0));
+     (Item : Settings_Record; Aperture : Real) return Value_Result
+   is (Of_SE (SE.Dawes_Limit (Aperture), Item.Dawes_Coefficient / 116.0));
 
    function Seeing_Fwhm_Fried_With
-     (Item : Settings_Record; Wavelength, R0 : Real) return Value_Result is
-     (Of_SE
-        (SE.Seeing_Fwhm_Fried (Wavelength, R0),
-         Item.Seeing_Fried_Factor / Fried_Default));
+     (Item : Settings_Record; Wavelength, R0 : Real) return Value_Result
+   is (Of_SE
+         (SE.Seeing_Fwhm_Fried (Wavelength, R0),
+          Item.Seeing_Fried_Factor / Fried_Default));
 
    function Seeing_Fwhm_Power_With
      (Item                                       : Settings_Record;
-      Fwhm_Ref, Wavelength, Reference_Wavelength : Real)
-      return Value_Result
+      Fwhm_Ref, Wavelength, Reference_Wavelength : Real) return Value_Result
    is
       R : constant SE.Result :=
         SE.Seeing_Fwhm_Power (Fwhm_Ref, Wavelength, Reference_Wavelength);
@@ -1664,7 +1726,8 @@ package body Ricemath_Astro_Obs.Settings with SPARK_Mode => Off is
    end Seeing_Fwhm_Power_With;
 
    function Rayleigh_Optical_Depth_With
-     (Item                                                   : Settings_Record;
+     (Item                                                        :
+        Settings_Record;
       Tau_Ref, Wavelength, Wavelength_Ref, Pressure, Pressure_Ref : Real)
       return Value_Result
    is

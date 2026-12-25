@@ -6,3 +6,4 @@ Refactored go config.go to clear gocyclo/gosec; rerun gate.
 - 2026-12-25T11:24:32Z launcher: no commit for 60 s; 364 s elapsed. Files changed so far: docs/worker-notes/demand-b89292bbc37d48fa81b3c717b3dca0c1.md, go/config.go, go/settings.go, go/settings_test.go, tools/settings_cases/gen_ada_data.py.
 - 2026-12-25T11:25:32Z launcher: no commit for 60 s; 425 s elapsed. Files changed so far: docs/worker-notes/demand-b89292bbc37d48fa81b3c717b3dca0c1.md, go/config.go, go/settings.go, go/settings_test.go, tools/settings_cases/gen_ada_data.py.
 - 2026-12-25T11:27:34Z launcher: no commit for 60 s; 546 s elapsed. Files changed so far: docs/worker-notes/demand-b89292bbc37d48fa81b3c717b3dca0c1.md, go/config.go, go/settings.go, go/settings_test.go, tools/settings_cases/gen_ada_data.py.
+gnatformat applied to Ada settings files; rerun gate.

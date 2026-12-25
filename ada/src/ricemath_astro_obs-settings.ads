@@ -10,7 +10,9 @@
 
 with Interfaces;
 
-package Ricemath_Astro_Obs.Settings with SPARK_Mode => Off is
+package Ricemath_Astro_Obs.Settings
+  with SPARK_Mode => Off
+is
    subtype Real is Long_Float;
 
    type Curve_Id is (Ccm89, Ccm89_Odonnell94, Calzetti00, Smc_Bar_G03);
@@ -22,21 +24,21 @@ package Ricemath_Astro_Obs.Settings with SPARK_Mode => Off is
    type Air_Array is array (1 .. 5) of Real;
 
    type Settings_Record is record
-      Curve                    : Curve_Id := Ccm89_Odonnell94;
-      R_V                      : Real := 3.1;
-      R_V_SD                   : Real := 0.0;
-      Dust                     : Dust_Array := [others => 0.0];
-      Stellar_To_Nebular       : Real := 0.44;
-      Stellar_To_Nebular_SD    : Real := 0.03;
-      Air                      : Air_Id := Ciddor1996;
-      Air_Coef                 : Air_Array := [others => 0.0];
-      Convention               : Convention_Id := Optical;
-      Ab_Zero_Point            : Real := 243.0 / 5.0;
-      St_Zero_Point            : Real := 211.0 / 10.0;
-      Seeing_Fried_Factor      : Real := 49.0 / 50.0;
-      Seeing_Wavelength_Exp    : Real := -1.0 / 5.0;
-      Dawes_Coefficient        : Real := 116.0;
-      Rayleigh_Exponent        : Real := 4.0;
+      Curve                 : Curve_Id := Ccm89_Odonnell94;
+      R_V                   : Real := 3.1;
+      R_V_SD                : Real := 0.0;
+      Dust                  : Dust_Array := [others => 0.0];
+      Stellar_To_Nebular    : Real := 0.44;
+      Stellar_To_Nebular_SD : Real := 0.03;
+      Air                   : Air_Id := Ciddor1996;
+      Air_Coef              : Air_Array := [others => 0.0];
+      Convention            : Convention_Id := Optical;
+      Ab_Zero_Point         : Real := 243.0 / 5.0;
+      St_Zero_Point         : Real := 211.0 / 10.0;
+      Seeing_Fried_Factor   : Real := 49.0 / 50.0;
+      Seeing_Wavelength_Exp : Real := -1.0 / 5.0;
+      Dawes_Coefficient     : Real := 116.0;
+      Rayleigh_Exponent     : Real := 4.0;
    end record;
 
    function Default return Settings_Record;
@@ -151,10 +153,10 @@ package Ricemath_Astro_Obs.Settings with SPARK_Mode => Off is
      (Item : Settings_Record; Wavelength, R0 : Real) return Value_Result;
    function Seeing_Fwhm_Power_With
      (Item                                       : Settings_Record;
-      Fwhm_Ref, Wavelength, Reference_Wavelength : Real)
-      return Value_Result;
+      Fwhm_Ref, Wavelength, Reference_Wavelength : Real) return Value_Result;
    function Rayleigh_Optical_Depth_With
-     (Item                                                   : Settings_Record;
+     (Item                                                        :
+        Settings_Record;
       Tau_Ref, Wavelength, Wavelength_Ref, Pressure, Pressure_Ref : Real)
       return Value_Result;
 end Ricemath_Astro_Obs.Settings;
