@@ -97,6 +97,7 @@ pub struct AirIndexSet {
 /// Ciddor 1996 as given by Shetrone et al. 2015, Table 10, for standard air; the document
 /// gives 0.23 to 1.7 micrometre as the valid range. The state of the air is that of the
 /// document's standard air; the sets do not all describe the same air.
+// cited-begin: Shetrone et al. 2015, Table 10 (Ciddor 1996), as the doc of the item gives
 pub const AIR_CIDDOR_1996: AirIndexSet = AirIndexSet {
     key: "ciddor1996",
     citation: "Shetrone et al. 2015, arXiv:1502.04080, Appendix A, Eq. A1, Table 10 (Ciddor 1996)",
@@ -110,9 +111,11 @@ pub const AIR_CIDDOR_1996: AirIndexSet = AirIndexSet {
         c2: 57.362,
     },
 };
+// cited-end
 
 /// Peck and Reeder 1972 as given by Shetrone et al. 2015, Table 10. The data reach 1.7
 /// micrometre; the lower limit 0.23 micrometre is that of the Ciddor set in the same document.
+// cited-begin: Shetrone et al. 2015, Table 10 (Peck & Reeder 1972), as the doc of the item gives
 pub const AIR_PECK_REEDER: AirIndexSet = AirIndexSet {
     key: "peck_reeder1972",
     citation: "Shetrone et al. 2015, arXiv:1502.04080, Appendix A, Eq. A1, Table 10 (Peck & Reeder 1972)",
@@ -126,9 +129,11 @@ pub const AIR_PECK_REEDER: AirIndexSet = AirIndexSet {
         c2: 57.362,
     },
 };
+// cited-end
 
 /// The IAU 1991 standard (Edlen 1953) vacuum to standard air, Shetrone et al. 2015, Table 10,
 /// first row. The document gives no limit of validity.
+// cited-begin: Shetrone et al. 2015, Table 10 (Edlen 1953), as the doc of the item gives
 pub const AIR_EDLEN_1953: AirIndexSet = AirIndexSet {
     key: "edlen1953",
     citation: "Shetrone et al. 2015, arXiv:1502.04080, Appendix A, Eq. A1, Table 10 (Edlen 1953)",
@@ -142,11 +147,13 @@ pub const AIR_EDLEN_1953: AirIndexSet = AirIndexSet {
         c2: 41.0,
     },
 };
+// cited-end
 
 /// The refractive index of dry air of IUGG 1999 as used by the FITS spectral coordinates
 /// (Greisen et al. 2006, Eq. 65), a function of the air wavelength. The air wavelengths are
 /// used above 200 nm; the accuracy is 0.25 parts per million. The function limit of this
 /// library is 2000 angstrom; there is no upper limit.
+// cited-begin: Greisen et al. 2006, Eq. 65 (IUGG 1999), as the doc of the item gives
 pub const AIR_IUGG_1999: AirIndexSet = AirIndexSet {
     key: "iugg1999",
     citation: "Greisen et al. 2006, arXiv:astro-ph/0507293, Eq. 65 (IUGG 1999)",
@@ -158,6 +165,7 @@ pub const AIR_IUGG_1999: AirIndexSet = AirIndexSet {
         a4: 0.01360e-6,
     },
 };
+// cited-end
 
 /// The velocity convention of a redshift. A positive velocity is a receding source.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
@@ -192,7 +200,7 @@ fn check_air_wavelength(name: &'static str, w: f64) -> Result<(), Error> {
 
 /// n - 1 at a wavelength, checked to be finite and at least 0.
 fn checked_refractivity(set: &AirIndexSet, l_angstrom: f64) -> Result<f64, Error> {
-    let r = refractivity_at(&set.formula, l_angstrom * 1e-4);
+    let r = refractivity_at(&set.formula, l_angstrom / 1e4);
     if r.is_finite() && r >= 0.0 {
         Ok(r)
     } else {
@@ -680,7 +688,7 @@ pub fn log10_nu_l_nu(
     // 1 pc in cm = 648000 / pi * au in m * 100.
     let pc_cm = 648_000.0 / core::f64::consts::PI * AU_M * 100.0;
     // nu in Hz from the wavelength in angstrom (1 angstrom = 1e-10 m).
-    let nu_log = libm::log10(C_M_S / 1e-10) - libm::log10(wavelength);
+    let nu_log = libm::log10(C_M_S) + 10.0 - libm::log10(wavelength);
     value(
         libm::log10(4.0 * core::f64::consts::PI)
             + 2.0 * (libm::log10(luminosity_distance_pc) + libm::log10(pc_cm))

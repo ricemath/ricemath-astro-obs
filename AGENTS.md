@@ -135,3 +135,4 @@ or the lint tables.
 ## Java binding
 
 - Java rows edit `java/`, the Java steps of `tools/gate.sh`, and the shared user-page navigation and checks when requested. The binding uses Java 22 FFM over the C header, no JNI and no third-party dependencies. Test programs under `java/src/test/java/` have a `main`; compile with `--release 22 -Xlint:all -Werror` and run with `--enable-native-access=ALL-UNNAMED`. Keep `javadoc -Xdoclint:all` warning-free.
+In the files of tools/exact_scope.txt an exact number is a fraction of two integers, never rounded decimal text; `tools/check_exact_numbers.py` stops the gate on each other decimal literal. A task that adds a source file with new functions adds its path to tools/exact_scope.txt.
