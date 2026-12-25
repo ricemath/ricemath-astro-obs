@@ -3,20 +3,20 @@
 import math
 import os
 import subprocess
-import sys
 from pathlib import Path
 
-import pytest
-
 import pyrmathastroobs as package
+import pytest
 from pyrmathastroobs import InvalidInputError, Settings, load_env_file
 
 ROOT = Path(__file__).resolve().parents[2]
 
 GOOD = [
-    "astroobs:\n  dust_curve: calzetti00\n  dust_curve.r_v: 4.05\n  dust_curve.r_v_sd: 0.80\n"
-    "  stellar_to_nebular: 0.44\n  stellar_to_nebular_sd: 0.03\n  velocity_convention: radio\n"
-    "  air_index:\n    set: ciddor1996\n  ab_zero_point: 48.60\ncosmo:\n  parameters: x\n",
+    (
+        "astroobs:\n  dust_curve: calzetti00\n  dust_curve.r_v: 4.05\n  dust_curve.r_v_sd: 0.80\n"
+        "  stellar_to_nebular: 0.44\n  stellar_to_nebular_sd: 0.03\n  velocity_convention: radio\n"
+        "  air_index:\n    set: ciddor1996\n  ab_zero_point: 48.60\ncosmo:\n  parameters: x\n"
+    ),
     "astroobs:\r\n  dawes_coefficient: '1.2e2'\r\n  velocity_convention: \"relativistic\"\r\n",
     "",
     "astroobs:\n  air_index: edlen1953\n  seeing_fried_factor: 0.9\n",
@@ -137,7 +137,7 @@ def _named(key: str, name: str) -> Settings:
 
 
 def test_settings_argument_changes_the_result_and_bad_arguments_raise() -> None:
-    """Given changed settings, when passed as settings=, then the result differs and errors keep their kind."""
+    """Given changed settings, when passed as settings=, then the result differs."""
     s = Settings()
     s.dawes_coefficient = 117.0
     ratio = package.dawes_limit(100.0, settings=s) / package.dawes_limit(100.0, settings=Settings())
@@ -155,7 +155,8 @@ d = p.settings.describe()['dawes_coefficient']
 print('import', p.settings.dawes_coefficient, d['source'])
 p.settings.dawes_coefficient = 114.0
 base = p.dawes_limit(100.0, settings=Settings())
-print('program', round(p.dawes_limit(100.0) / base * 116.0, 6), p.settings.describe()['dawes_coefficient']['source'])
+r = round(p.dawes_limit(100.0) / base * 116.0, 6)
+print('program', r, p.settings.describe()['dawes_coefficient']['source'])
 a = Settings()
 a.dawes_coefficient = 116.0
 print('argument', round(p.dawes_limit(100.0, settings=a) / base * 116.0, 6))
@@ -169,7 +170,8 @@ def _run(tmp: Path, env: dict[str, str]) -> list[str]:
         if not k.startswith(("RICEMATH_ASTROOBS_", "RICEMATH_CONFIG"))
     }
     result = subprocess.run(  # Fixed interpreter and code, with no shell.
-        [sys.executable, "-c", CODE],
+        ["/usr/bin/env", "python3", "-"],
+        input=CODE,
         cwd=tmp,
         env={**base, "PYTHONPATH": str(ROOT / "python"), **env},
         capture_output=True,
@@ -207,7 +209,7 @@ def test_order_defaults_file_environment_program_argument_in_a_new_process(tmp_p
 def test_a_missing_or_bad_config_file_fails_the_import(tmp_path: Path) -> None:
     """Given a bad RICEMATH_CONFIG, when the package is imported, then the import fails."""
     missing = subprocess.run(  # Fixed interpreter and code, with no shell.
-        [sys.executable, "-c", "import pyrmathastroobs"],
+        ["/usr/bin/env", "python3", "-c", "import pyrmathastroobs"],
         cwd=tmp_path,
         env={
             **os.environ,

@@ -87,7 +87,7 @@ def _call(function: Callable[..., int], *args: object) -> None:
 
 
 def _keys() -> list[dict[str, object]]:
-    """The table of keys of the C library."""
+    """Read the table of keys of the C library."""
     rows = []
     for index in range(LIB.rm_astroobs_settings_key_count()):
         info = _KeyInfo()
@@ -234,7 +234,7 @@ class Settings:
 
     # --- output -----------------------------------------------------------------------------
     def yaml(self) -> str:
-        """The settings as `.yml` text; `Settings` of that text equals this one."""
+        """Return the settings as `.yml` text; the same text applied gives equal settings."""
         size = 4096
         while True:
             buffer = _C.create_string_buffer(size)
@@ -250,7 +250,7 @@ class Settings:
             size = int(detail.expected)
 
     def fingerprint(self) -> int:
-        """A 64 bit number of the `.yml` text: equal settings have the same number."""
+        """Return a 64 bit number of the `.yml` text; equal settings have the same number."""
         out = _C.c_uint64()
         _call(LIB.rm_astroobs_settings_fingerprint, self._block, _C.byref(out))
         return out.value
@@ -279,7 +279,7 @@ class Settings:
         return result
 
     def copy(self) -> Self:
-        """An independent copy with the same values and sources."""
+        """Return an independent copy with the same values and sources."""
         other = type(self)()
         _C.memmove(other._block, self._block, _SIZE)  # noqa: SLF001
         other._source = dict(self._source)  # noqa: SLF001
@@ -385,8 +385,16 @@ _WITH = {
 }
 # These take no model argument today: a call without `settings=` reads the module object.
 _CONSTANTS_ONLY = frozenset(
-    "ab_magnitude flux_density_from_ab st_magnitude flux_density_from_st "
-    "rayleigh_optical_depth dawes_limit seeing_fwhm_fried seeing_fwhm_power".split()
+    [
+        "ab_magnitude",
+        "flux_density_from_ab",
+        "st_magnitude",
+        "flux_density_from_st",
+        "rayleigh_optical_depth",
+        "dawes_limit",
+        "seeing_fwhm_fried",
+        "seeing_fwhm_power",
+    ]
 )
 _DEFAULT_FINGERPRINT = Settings().fingerprint()
 
@@ -436,7 +444,7 @@ def wrap_settings(
         @functools.wraps(plain)
         def call(
             *args: object,
-            settings: Settings | None = None,  # noqa: A002
+            settings: Settings | None = None,
             _plain: Callable[..., object] = plain,
             _with_form: Callable[..., float] = with_form,
             _constants: bool = name in _CONSTANTS_ONLY,

@@ -58,7 +58,10 @@ FUNCTIONS = wrap_all(FUNCTIONS)
 # The settings record: at import it reads the file named by RICEMATH_CONFIG and the variables
 # RICEMATH_ASTROOBS_* (see docs/python.md). They are attributes of the package, not in `__all__`.
 try:
-    from ._settings import Settings, load_env_file, settings, wrap_settings
+    from ._settings import Settings as Settings
+    from ._settings import load_env_file as load_env_file
+    from ._settings import settings as settings
+    from ._settings import wrap_settings
 except LibraryNotFoundError:  # the pyo3 backend without the C library: no settings object
     pass
 else:
