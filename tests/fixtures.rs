@@ -3,7 +3,7 @@
 
 use std::fs;
 
-const PLAN: [&str; 39] = [
+const PLAN: [&str; 45] = [
     "ab_magnitude",
     "absolute_magnitude",
     "airmass_exponential",
