@@ -99,6 +99,22 @@ const TABLE = [
   ["signalToNoiseCcd", "signal_to_noise_ccd", "source_rate sky_rate dark_rate read_noise digitization_noise pixels sky_pixels exposure"],
   ["exposureTimeCcd", "exposure_time_ccd", "snr source_rate sky_rate dark_rate read_noise digitization_noise pixels sky_pixels"],
   ["limitingSourceRateCcd", "limiting_source_rate_ccd", "snr exposure sky_rate dark_rate read_noise digitization_noise pixels sky_pixels"],
+  ["dustExtinctionRatio", "dust_extinction_ratio", "curve wavelength_um r_v"],
+  ["dustExtinctionCoefficient", "dust_extinction_coefficient", "curve wavelength_um r_v"],
+  ["dustExtinctionMagnitude", "dust_extinction_magnitude", "curve wavelength_um r_v colour_excess"],
+  ["fluxCorrectedForExtinction", "flux_corrected_for_extinction", "flux extinction_magnitude"],
+  ["colourExcessFromLineRatio", "colour_excess_from_line_ratio", "observed_ratio intrinsic_ratio k_numerator k_denominator"],
+  ["stellarColourExcess", "stellar_colour_excess", "nebular_colour_excess stellar_to_nebular"],
+  ["airRefractivity", "air_refractivity", "set vacuum_wavelength"],
+  ["airWavelengthFromVacuum", "air_wavelength_from_vacuum", "set vacuum_wavelength"],
+  ["vacuumWavelengthFromAir", "vacuum_wavelength_from_air", "set air_wavelength"],
+  ["velocityFromRedshift", "velocity_from_redshift", "convention redshift"],
+  ["redshiftFromVelocity", "redshift_from_velocity", "convention velocity_km_s"],
+  ["velocityFromWavelength", "velocity_from_wavelength", "convention wavelength rest_wavelength"],
+  ["lineWidthKmS", "line_width_km_s", "width wavelength"],
+  ["lineWidthIntrinsic", "line_width_intrinsic", "observed_width instrumental_width"],
+  ["kCorrectionPowerLaw", "k_correction_power_law", "redshift spectral_index"],
+  ["log10NuLNu", "log10_nu_l_nu", "flux_density_jy wavelength luminosity_distance_pc"],
 ];
 
 /**
