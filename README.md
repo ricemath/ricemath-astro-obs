@@ -1979,7 +1979,7 @@ Rules for the inputs:
 
 We compared each function with an independent calculation at high precision (60 digits). We did this for both `f64` and `f32`.
 
-- [The validation report](https://github.com/ricemath/ricemath-astro-obs/blob/main/docs/validation-report.json) covers all 39 functions.
+- [The validation report](https://github.com/ricemath/ricemath-astro-obs/blob/main/docs/validation-report.json) lists each function that has reference values. A function with no reference values of its own is not in it.
 - `f64`: 1,821 comparison rows. `f32`: 1,812 comparison rows.
 - For some functions, we also compared with the `numpy` and `scipy` packages in float64. We also tested inverses, limits and symmetries.
 - The report gives the largest error of each function. It counts the error in steps of the spacing of the numbers of the type, scaled by how much the function can magnify an error. It is not a relative error.

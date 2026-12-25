@@ -3,11 +3,12 @@ name: seeing
 module: seeing
 status: implemented
 row: X15-SEEING-DAWES-LIMIT
-functions: [dawes_limit, seeing_fwhm_fried, seeing_fwhm_power]
+functions: [dawes_limit, seeing_fwhm_fried, seeing_fwhm_power, dawes_limit_with]
 signatures: |
   pub fn dawes_limit<T: Float>(aperture: T) -> Result<T, Error>
   pub fn seeing_fwhm_fried<T: Float>(wavelength: T, r0: T) -> Result<T, Error>
   pub fn seeing_fwhm_power<T: Float>(fwhm_ref: T, wavelength: T, reference_wavelength: T) -> Result<T, Error>
+  pub fn dawes_limit_with(settings: &Settings, aperture: f64) -> Result<f64, Error>
 summary: "Dawes limit 116/D arcsec (D in mm) in radians; long-exposure seeing FWHM 0.98 lambda/r0 (Fried); seeing FWHM scaled with wavelength as lambda^(-1/5)"
 fixture: seeing.tsv dawes_limit
 formula: "116 / D arcsec in radians; 0.98 lambda / r0; fwhm_ref (lambda / lambda_ref)^(-1/5)"

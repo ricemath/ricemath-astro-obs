@@ -113,6 +113,12 @@ Each function name has a `double` form `rm_astroobs_<name>` and a `float` form `
 | [`airmass_plane_parallel`](#airmass_plane_parallel) | The airmass. |
 | [`airmass_spherical`](#airmass_spherical) | The airmass. |
 | [`airmass_exponential`](#airmass_exponential) | The airmass. |
+| [`airmass_young_irvine`](#airmass_young_irvine) | The airmass. |
+| [`airmass_hardie`](#airmass_hardie) | The airmass. |
+| [`airmass_rozenberg`](#airmass_rozenberg) | The airmass. |
+| [`airmass_kasten_young`](#airmass_kasten_young) | The airmass. |
+| [`airmass_young`](#airmass_young) | The airmass. |
+| [`airmass_pickering`](#airmass_pickering) | The airmass. |
 | [`refraction_from_apparent`](#refraction_from_apparent) | The size of the bend, in radians. |
 | [`refraction_from_true`](#refraction_from_true) | The size of the bend, in radians. |
 | [`differential_refraction`](#differential_refraction) | The difference between the two bends, in radians. |
@@ -162,6 +168,48 @@ Each function name has a `double` form `rm_astroobs_<name>` and a `float` form `
 | [`signal_to_noise_ccd`](#signal_to_noise_ccd) | The signal-to-noise ratio. |
 | [`exposure_time_ccd`](#exposure_time_ccd) | The exposure time, in the time unit of the rates. |
 | [`limiting_source_rate_ccd`](#limiting_source_rate_ccd) | The source rate, in electrons for each time unit of the exposure. |
+| [`dawes_limit`](#dawes_limit) | The Dawes limit, the smallest angle between two stars that can just be told apart, in radians. |
+| [`seeing_fwhm_fried`](#seeing_fwhm_fried) | The full width at half maximum of the star image, in radians. |
+| [`seeing_fwhm_power`](#seeing_fwhm_power) | The star width at `wavelength`, in radians. |
+| [`ozone_column_from_dobson`](#ozone_column_from_dobson) | The column, in molecules per square centimetre. |
+| [`ozone_optical_depth`](#ozone_optical_depth) | The optical depth, with no unit. |
+| [`ozone_cross_section_interpolated`](#ozone_cross_section_interpolated) | The cross section at `wavelength`, in square centimetres. |
+| [`ozone_optical_depth_from_table`](#ozone_optical_depth_from_table) | The optical depth, with no unit. |
+| [`ozone_extinction_magnitude`](#ozone_extinction_magnitude) | The extinction, in magnitudes. |
+| [`dust_extinction_ratio`](#dust_extinction_ratio) | The ratio A(lambda) / A(V). |
+| [`dust_extinction_coefficient`](#dust_extinction_coefficient) | The value k(lambda) = A(lambda) / E(B-V), in magnitudes for each magnitude of E(B-V). |
+| [`dust_extinction_magnitude`](#dust_extinction_magnitude) | The extinction k(lambda) E(B-V), in magnitudes. |
+| [`flux_corrected_for_extinction`](#flux_corrected_for_extinction) | The flux before the dust, in the unit of `flux`. |
+| [`colour_excess_from_line_ratio`](#colour_excess_from_line_ratio) | The colour excess E(B-V), in magnitudes. |
+| [`stellar_colour_excess`](#stellar_colour_excess) | The colour excess of the stars, in magnitudes. |
+| [`air_refractivity`](#air_refractivity) | The refractivity n - 1 of air. |
+| [`air_wavelength_from_vacuum`](#air_wavelength_from_vacuum) | The wavelength in air, in angstrom. |
+| [`vacuum_wavelength_from_air`](#vacuum_wavelength_from_air) | The wavelength in vacuum, in angstrom. |
+| [`velocity_from_redshift`](#velocity_from_redshift) | The velocity, in kilometres per second. |
+| [`redshift_from_velocity`](#redshift_from_velocity) | The redshift z. |
+| [`velocity_from_wavelength`](#velocity_from_wavelength) | The velocity, in kilometres per second. |
+| [`line_width_km_s`](#line_width_km_s) | The width of the line, in kilometres per second. |
+| [`line_width_intrinsic`](#line_width_intrinsic) | The width of the line without the instrument, in the unit of the inputs. |
+| [`k_correction_power_law`](#k_correction_power_law) | The K-correction, in magnitudes. |
+| [`log10_nu_l_nu`](#log10_nu_l_nu) | The logarithm to base 10 of nu times L_nu, with L_nu in erg per second. |
+| [`dust_extinction_ratio_with`](#dust_extinction_ratio_with) | The ratio A(lambda) / A(V). |
+| [`dust_extinction_coefficient_with`](#dust_extinction_coefficient_with) | The value k(lambda) = A(lambda) / E(B-V), in magnitudes for each magnitude of E(B-V). |
+| [`dust_extinction_magnitude_with`](#dust_extinction_magnitude_with) | The extinction k(lambda) E(B-V), in magnitudes. |
+| [`stellar_colour_excess_with`](#stellar_colour_excess_with) | The colour excess of the stars, in magnitudes. |
+| [`air_refractivity_with`](#air_refractivity_with) | The refractivity n - 1 of air. |
+| [`air_wavelength_from_vacuum_with`](#air_wavelength_from_vacuum_with) | The wavelength in air, in angstrom. |
+| [`vacuum_wavelength_from_air_with`](#vacuum_wavelength_from_air_with) | The wavelength in vacuum, in angstrom. |
+| [`velocity_from_redshift_with`](#velocity_from_redshift_with) | The velocity, in kilometres per second. |
+| [`redshift_from_velocity_with`](#redshift_from_velocity_with) | The redshift z. |
+| [`velocity_from_wavelength_with`](#velocity_from_wavelength_with) | The velocity, in kilometres per second. |
+| [`ab_magnitude_with`](#ab_magnitude_with) | The AB magnitude, in magnitudes. |
+| [`flux_density_from_ab_with`](#flux_density_from_ab_with) | The flux density per unit of frequency, in jansky. |
+| [`st_magnitude_with`](#st_magnitude_with) | The ST magnitude, in magnitudes. |
+| [`flux_density_from_st_with`](#flux_density_from_st_with) | The flux density per unit of wavelength, in erg per second per square centimetre per angstrom. |
+| [`dawes_limit_with`](#dawes_limit_with) | The Dawes limit, the smallest angle between two stars that can just be told apart, in radians. |
+| [`seeing_fwhm_fried_with`](#seeing_fwhm_fried_with) | The full width at half maximum of the star image, in radians. |
+| [`seeing_fwhm_power_with`](#seeing_fwhm_power_with) | The star width at `wavelength`, in radians. |
+| [`rayleigh_optical_depth_with`](#rayleigh_optical_depth_with) | The optical depth at `wavelength` and `pressure`. |
 | [`magnitude_total`](#magnitude_total) | The combined magnitude, in magnitudes. |
 
 ### `airmass_plane_parallel`
@@ -291,6 +339,162 @@ Each function name has a `double` form `rm_astroobs_<name>` and a `float` form `
   ```
 
 - **Method:** It adds up the air density along the ray with a numerical integral.
+
+### `airmass_young_irvine`
+
+- **In plain words:** Gives how much air a star's light crosses, for a true zenith angle, by the Young and Irvine fit. Use it up to 80 degrees from the zenith.
+
+- **Call:**
+
+  ```c
+  int32_t rm_astroobs_airmass_young_irvine(double zenith, double * out, rm_astroobs_error_detail * detail);
+  int32_t rm_astroobs_airmass_young_irvine_f32(float zenith, float * out, rm_astroobs_error_detail * detail);
+  ```
+
+- **Inputs:**
+
+  | Name | C type | Unit | Meaning | Limits |
+  |---|---|---|---|---|
+  | `zenith` | `double` | radians | angle from straight overhead, in radians. | `zenith` from 0 to 80 degrees, including both. |
+  | `out` | `double *` | see Result | Where the result goes. | Not null. Written only on success. |
+
+- **Result:** The airmass. It has no unit. It is 1 straight overhead, within the fit error stated in the function's documentation. The function writes it to `out` and returns a status code. `out` keeps its old value on error.
+
+- **Errors:**
+
+  - `RM_ASTROOBS_INVALID_INPUT` (1): `zenith` is outside its range or is not finite. Change the input so that it is inside its limits, then call again.
+  - `RM_ASTROOBS_NO_VALUE` (2): the result is not finite. Change the input so that it is inside its limits, then call again.
+  - `RM_ASTROOBS_NULL_POINTER` (3): a pointer other than `detail` is null. Pass a valid pointer.
+
+### `airmass_hardie`
+
+- **In plain words:** Gives how much air a star's light crosses, for an apparent zenith angle, by the Hardie fit. Use it up to 85 degrees from the zenith.
+
+- **Call:**
+
+  ```c
+  int32_t rm_astroobs_airmass_hardie(double zenith, double * out, rm_astroobs_error_detail * detail);
+  int32_t rm_astroobs_airmass_hardie_f32(float zenith, float * out, rm_astroobs_error_detail * detail);
+  ```
+
+- **Inputs:**
+
+  | Name | C type | Unit | Meaning | Limits |
+  |---|---|---|---|---|
+  | `zenith` | `double` | radians | angle from straight overhead, in radians. | `zenith` from 0 to 85 degrees, including both. |
+  | `out` | `double *` | see Result | Where the result goes. | Not null. Written only on success. |
+
+- **Result:** The airmass. It has no unit. It is 1 straight overhead, within the fit error stated in the function's documentation. The function writes it to `out` and returns a status code. `out` keeps its old value on error.
+
+- **Errors:**
+
+  - `RM_ASTROOBS_INVALID_INPUT` (1): `zenith` is outside its range or is not finite. Change the input so that it is inside its limits, then call again.
+  - `RM_ASTROOBS_NO_VALUE` (2): the result is not finite. Change the input so that it is inside its limits, then call again.
+  - `RM_ASTROOBS_NULL_POINTER` (3): a pointer other than `detail` is null. Pass a valid pointer.
+
+### `airmass_rozenberg`
+
+- **In plain words:** Gives how much air a star's light crosses, for an apparent zenith angle, by the Rozenberg fit. Use it from the zenith to the horizon; it gives 40 at the horizon.
+
+- **Call:**
+
+  ```c
+  int32_t rm_astroobs_airmass_rozenberg(double zenith, double * out, rm_astroobs_error_detail * detail);
+  int32_t rm_astroobs_airmass_rozenberg_f32(float zenith, float * out, rm_astroobs_error_detail * detail);
+  ```
+
+- **Inputs:**
+
+  | Name | C type | Unit | Meaning | Limits |
+  |---|---|---|---|---|
+  | `zenith` | `double` | radians | angle from straight overhead, in radians. | `zenith` from 0 to pi/2 radians, including both. |
+  | `out` | `double *` | see Result | Where the result goes. | Not null. Written only on success. |
+
+- **Result:** The airmass. It has no unit. It is 1 straight overhead, within the fit error stated in the function's documentation. The function writes it to `out` and returns a status code. `out` keeps its old value on error.
+
+- **Errors:**
+
+  - `RM_ASTROOBS_INVALID_INPUT` (1): `zenith` is outside its range or is not finite. Change the input so that it is inside its limits, then call again.
+  - `RM_ASTROOBS_NO_VALUE` (2): the result is not finite. Change the input so that it is inside its limits, then call again.
+  - `RM_ASTROOBS_NULL_POINTER` (3): a pointer other than `detail` is null. Pass a valid pointer.
+
+### `airmass_kasten_young`
+
+- **In plain words:** Gives how much air a star's light crosses, for an apparent zenith angle, by the Kasten and Young fit. Use it from the zenith to the horizon; it gives about 38 at the horizon.
+
+- **Call:**
+
+  ```c
+  int32_t rm_astroobs_airmass_kasten_young(double zenith, double * out, rm_astroobs_error_detail * detail);
+  int32_t rm_astroobs_airmass_kasten_young_f32(float zenith, float * out, rm_astroobs_error_detail * detail);
+  ```
+
+- **Inputs:**
+
+  | Name | C type | Unit | Meaning | Limits |
+  |---|---|---|---|---|
+  | `zenith` | `double` | radians | angle from straight overhead, in radians. | `zenith` from 0 to pi/2 radians, including both. |
+  | `out` | `double *` | see Result | Where the result goes. | Not null. Written only on success. |
+
+- **Result:** The airmass. It has no unit. It is 1 straight overhead, within the fit error stated in the function's documentation. The function writes it to `out` and returns a status code. `out` keeps its old value on error.
+
+- **Errors:**
+
+  - `RM_ASTROOBS_INVALID_INPUT` (1): `zenith` is outside its range or is not finite. Change the input so that it is inside its limits, then call again.
+  - `RM_ASTROOBS_NO_VALUE` (2): the result is not finite. Change the input so that it is inside its limits, then call again.
+  - `RM_ASTROOBS_NULL_POINTER` (3): a pointer other than `detail` is null. Pass a valid pointer.
+
+### `airmass_young`
+
+- **In plain words:** Gives how much air a star's light crosses, for a true zenith angle, by the Young fit of 1994. Use it from the zenith to the horizon.
+
+- **Call:**
+
+  ```c
+  int32_t rm_astroobs_airmass_young(double zenith, double * out, rm_astroobs_error_detail * detail);
+  int32_t rm_astroobs_airmass_young_f32(float zenith, float * out, rm_astroobs_error_detail * detail);
+  ```
+
+- **Inputs:**
+
+  | Name | C type | Unit | Meaning | Limits |
+  |---|---|---|---|---|
+  | `zenith` | `double` | radians | angle from straight overhead, in radians. | `zenith` from 0 to pi/2 radians, including both. |
+  | `out` | `double *` | see Result | Where the result goes. | Not null. Written only on success. |
+
+- **Result:** The airmass. It has no unit. It is 1 straight overhead, within the fit error stated in the function's documentation. The function writes it to `out` and returns a status code. `out` keeps its old value on error.
+
+- **Errors:**
+
+  - `RM_ASTROOBS_INVALID_INPUT` (1): `zenith` is outside its range or is not finite. Change the input so that it is inside its limits, then call again.
+  - `RM_ASTROOBS_NO_VALUE` (2): the result is not finite. Change the input so that it is inside its limits, then call again.
+  - `RM_ASTROOBS_NULL_POINTER` (3): a pointer other than `detail` is null. Pass a valid pointer.
+
+### `airmass_pickering`
+
+- **In plain words:** Gives how much air a star's light crosses, for an apparent zenith angle, by the Pickering fit. Use it from the zenith to the horizon; it gives about 38.8 at the horizon.
+
+- **Call:**
+
+  ```c
+  int32_t rm_astroobs_airmass_pickering(double zenith, double * out, rm_astroobs_error_detail * detail);
+  int32_t rm_astroobs_airmass_pickering_f32(float zenith, float * out, rm_astroobs_error_detail * detail);
+  ```
+
+- **Inputs:**
+
+  | Name | C type | Unit | Meaning | Limits |
+  |---|---|---|---|---|
+  | `zenith` | `double` | radians | angle from straight overhead, in radians. | `zenith` from 0 to pi/2 radians, including both. |
+  | `out` | `double *` | see Result | Where the result goes. | Not null. Written only on success. |
+
+- **Result:** The airmass. It has no unit. It is 1 straight overhead, within the fit error stated in the function's documentation. The function writes it to `out` and returns a status code. `out` keeps its old value on error.
+
+- **Errors:**
+
+  - `RM_ASTROOBS_INVALID_INPUT` (1): `zenith` is outside its range or is not finite. Change the input so that it is inside its limits, then call again.
+  - `RM_ASTROOBS_NO_VALUE` (2): the result is not finite. Change the input so that it is inside its limits, then call again.
+  - `RM_ASTROOBS_NULL_POINTER` (3): a pointer other than `detail` is null. Pass a valid pointer.
 
 ### `refraction_from_apparent`
 
@@ -1842,7 +2046,7 @@ Each function name has a `double` form `rm_astroobs_<name>` and a `float` form `
 
 ### `optical_depth_power_law`
 
-- **In plain words:** Tells you the optical depth of the air at one colour, when you know it at another colour and know how fast it changes with colour.
+- **In plain words:** Tells you how thick the haze is at one color of light, when you know how thick it is at another color. Use it for dust and smoke in the air.
 
 - **Call:**
 
@@ -1887,7 +2091,7 @@ Each function name has a `double` form `rm_astroobs_<name>` and a `float` form `
 
 ### `angstrom_exponent`
 
-- **In plain words:** Tells you how fast the optical depth of the air changes with colour, from two measurements at two colours.
+- **In plain words:** Tells you how fast the haze changes with color, from two optical depths measured at two colors.
 
 - **Call:**
 
@@ -1932,7 +2136,7 @@ Each function name has a `double` form `rm_astroobs_<name>` and a `float` form `
 
 ### `rayleigh_optical_depth`
 
-- **In plain words:** Tells you the optical depth that the air molecules cause at one colour and one air pressure, when you know it at a reference colour and pressure.
+- **In plain words:** Tells you how much the air molecules themselves dim the light at one color, scaled from a known value for a given air pressure.
 
 - **Call:**
 
@@ -1978,7 +2182,7 @@ Each function name has a `double` form `rm_astroobs_<name>` and a `float` form `
 
 ### `zenith_distance_rate`
 
-- **In plain words:** Tells you how fast the zenith distance of an object changes as the sky turns, at one moment.
+- **In plain words:** Tells you how fast the angle from straight overhead changes as the sky turns, for an object at a given place.
 
 - **Call:**
 
@@ -2022,7 +2226,7 @@ Each function name has a `double` form `rm_astroobs_<name>` and a `float` form `
 
 ### `parallactic_angle_rate`
 
-- **In plain words:** Tells you how fast the parallactic angle of an object changes as the sky turns, at one moment.
+- **In plain words:** Tells you how fast the picture turns on a telescope with an altitude and azimuth mount, as the sky moves.
 
 - **Call:**
 
@@ -2066,7 +2270,7 @@ Each function name has a `double` form `rm_astroobs_<name>` and a `float` form `
 
 ### `surface_brightness`
 
-- **In plain words:** Tells you the surface brightness of an object, in magnitudes for each unit of sky area, from its magnitude in one pixel and the area of the pixel.
+- **In plain words:** Tells you how bright a patch of sky or a faint extended object is for each square arcsecond, from the magnitude in one pixel.
 
 - **Call:**
 
@@ -2109,7 +2313,7 @@ Each function name has a `double` form `rm_astroobs_<name>` and a `float` form `
 
 ### `apparent_magnitude`
 
-- **In plain words:** Tells you how bright a star looks from a given distance, when you know how bright it really is.
+- **In plain words:** Tells you how bright a star looks from Earth, when you know its true brightness and its distance.
 
 - **Call:**
 
@@ -2152,7 +2356,7 @@ Each function name has a `double` form `rm_astroobs_<name>` and a `float` form `
 
 ### `magnitude_error_from_snr`
 
-- **In plain words:** Tells you the error of a magnitude, from the signal-to-noise ratio of the measurement.
+- **In plain words:** Tells you how much error a magnitude has, from the signal-to-noise ratio of the measurement. Use it for a bright source.
 
 - **Call:**
 
@@ -2194,7 +2398,7 @@ Each function name has a `double` form `rm_astroobs_<name>` and a `float` form `
 
 ### `refraction_shell_from_apparent`
 
-- **In plain words:** Tells you how much the air bends the light of a star, when the air is a round shell of equal density and you know where the star looks to be.
+- **In plain words:** Tells you how much the air bends the light, when the air is a round shell of equal density, from the angle that you see.
 
 - **Call:**
 
@@ -2238,7 +2442,7 @@ Each function name has a `double` form `rm_astroobs_<name>` and a `float` form `
 
 ### `refraction_shell_from_true`
 
-- **In plain words:** Tells you how much the air bends the light of a star, when the air is a round shell of equal density and you know where the star really is.
+- **In plain words:** Tells you how much the air bends the light, when the air is a round shell of equal density, from the true angle of the object.
 
 - **Call:**
 
@@ -2282,7 +2486,7 @@ Each function name has a `double` form `rm_astroobs_<name>` and a `float` form `
 
 ### `signal_to_noise_ccd`
 
-- **In plain words:** Tells you the signal-to-noise ratio of a camera measurement, with the noise of the sky estimate and of the digitising step included.
+- **In plain words:** Tells you how clean a measurement is on a camera, when the sky level is itself measured with noise and the count is rounded to whole numbers.
 
 - **Call:**
 
@@ -2331,7 +2535,7 @@ Each function name has a `double` form `rm_astroobs_<name>` and a `float` form `
 
 ### `exposure_time_ccd`
 
-- **In plain words:** Tells you how long to expose to reach a signal-to-noise ratio, with the noise of the sky estimate and of the digitising step included.
+- **In plain words:** Tells you how long to expose a camera to reach a wanted ratio, when the sky level is measured with noise and the count is rounded.
 
 - **Call:**
 
@@ -2380,7 +2584,7 @@ Each function name has a `double` form `rm_astroobs_<name>` and a `float` form `
 
 ### `limiting_source_rate_ccd`
 
-- **In plain words:** Tells you the faintest source rate that gives a signal-to-noise ratio in a given exposure, with the noise of the sky estimate and of the digitising step included.
+- **In plain words:** Tells you the faintest source that you can measure at the wanted ratio in a fixed time, when the sky level is measured with noise and the count is rounded.
 
 - **Call:**
 
@@ -2427,9 +2631,1151 @@ Each function name has a `double` form `rm_astroobs_<name>` and a `float` form `
 
 - **Method:** It solves the quadratic equation of the CCD equation for the source rate.
 
+### `dawes_limit`
+
+- **In plain words:** Tells you the smallest pair of stars a telescope can just split, from the size of its opening (Dawes' empirical rule).
+
+- **Call:**
+
+  ```c
+  int32_t rm_astroobs_dawes_limit(double aperture, double * out, rm_astroobs_error_detail * detail);
+  int32_t rm_astroobs_dawes_limit_f32(float aperture, float * out, rm_astroobs_error_detail * detail);
+  ```
+
+- **Inputs:**
+
+  | Name | C type | Unit | Meaning | Limits |
+  |---|---|---|---|---|
+  | `aperture` | `double` | millimetres | diameter of the telescope opening, in millimetres. | Finite and above 0. |
+  | `out` | `double *` | see Result | Where the result goes. | Not null. Written only on success. |
+
+- **Result:** The Dawes limit, the smallest angle between two stars that can just be told apart, in radians. It is 116 divided by the aperture in millimetres, in arcseconds. The function writes it to `out` and returns a status code. `out` keeps its old value on error.
+
+- **Errors:**
+
+  - `RM_ASTROOBS_INVALID_INPUT` (1): `aperture` is not finite or is 0 or below. Change the input so that it is inside its limits, then call again.
+  - `RM_ASTROOBS_NULL_POINTER` (3): a pointer other than `detail` is null. Pass a valid pointer.
+
+### `seeing_fwhm_fried`
+
+- **In plain words:** Tells you how wide a star looks in a long exposure through turbulent air, from the air's coherence length (Fried's form).
+
+- **Call:**
+
+  ```c
+  int32_t rm_astroobs_seeing_fwhm_fried(double wavelength, double r0, double * out, rm_astroobs_error_detail * detail);
+  int32_t rm_astroobs_seeing_fwhm_fried_f32(float wavelength, float r0, float * out, rm_astroobs_error_detail * detail);
+  ```
+
+- **Inputs:**
+
+  | Name | C type | Unit | Meaning | Limits |
+  |---|---|---|---|---|
+  | `wavelength` | `double` | none | of the light. | Finite and above 0. Same length unit as `r0`. |
+  | `r0` | `double` | none | the Fried coherence length of the air at the wavelength. | Finite and above 0. |
+  | `out` | `double *` | see Result | Where the result goes. | Not null. Written only on success. |
+
+- **Result:** The full width at half maximum of the star image, in radians. It is 0.98 times `wavelength` divided by `r0`. The function writes it to `out` and returns a status code. `out` keeps its old value on error.
+
+- **Errors:**
+
+  - `RM_ASTROOBS_INVALID_INPUT` (1): `wavelength` or `r0` is not finite or is 0 or below. Change the input so that it is inside its limits, then call again.
+  - `RM_ASTROOBS_NULL_POINTER` (3): a pointer other than `detail` is null. Pass a valid pointer.
+
+### `seeing_fwhm_power`
+
+- **In plain words:** Tells you how a measured star width at one wavelength changes at another wavelength.
+
+- **Call:**
+
+  ```c
+  int32_t rm_astroobs_seeing_fwhm_power(double fwhm_ref, double wavelength, double reference_wavelength, double * out, rm_astroobs_error_detail * detail);
+  int32_t rm_astroobs_seeing_fwhm_power_f32(float fwhm_ref, float wavelength, float reference_wavelength, float * out, rm_astroobs_error_detail * detail);
+  ```
+
+- **Inputs:**
+
+  | Name | C type | Unit | Meaning | Limits |
+  |---|---|---|---|---|
+  | `fwhm_ref` | `double` | radians | star width measured at the reference wavelength, in radians. | Finite and above 0. |
+  | `wavelength` | `double` | none | the wavelength you want. | Finite and above 0. Same unit as `reference_wavelength`. |
+  | `reference_wavelength` | `double` | none | the wavelength of the measurement. | Finite and above 0. |
+  | `out` | `double *` | see Result | Where the result goes. | Not null. Written only on success. |
+
+- **Result:** The star width at `wavelength`, in radians. It scales as the wavelength to the power minus one fifth. The function writes it to `out` and returns a status code. `out` keeps its old value on error.
+
+- **Errors:**
+
+  - `RM_ASTROOBS_INVALID_INPUT` (1): an input is not finite or is 0 or below. Change the input so that it is inside its limits, then call again.
+  - `RM_ASTROOBS_NULL_POINTER` (3): a pointer other than `detail` is null. Pass a valid pointer.
+
+### `ozone_column_from_dobson`
+
+- **In plain words:** Changes an ozone column in Dobson units into molecules for each square centimetre. This function is in the Rust crate module `ricemath_astro_obs::ozone`.
+
+- **Call:**
+
+  ```c
+  int32_t rm_astroobs_ozone_column_from_dobson(double dobson, double * out, rm_astroobs_error_detail * detail);
+  int32_t rm_astroobs_ozone_column_from_dobson_f32(float dobson, float * out, rm_astroobs_error_detail * detail);
+  ```
+
+- **Inputs:**
+
+  | Name | C type | Unit | Meaning | Limits |
+  |---|---|---|---|---|
+  | `dobson` | `double` | none | the ozone column, in Dobson units. | Finite and 0 or above. |
+  | `out` | `double *` | see Result | Where the result goes. | Not null. Written only on success. |
+
+- **Result:** The column, in molecules per square centimetre. One Dobson unit is about 2.6868e16 molecules per square centimetre. The function writes it to `out` and returns a status code. `out` keeps its old value on error.
+
+- **Errors:**
+
+  - `RM_ASTROOBS_INVALID_INPUT` (1): `dobson` is not finite or is below 0. Change the input so that it is inside its limits, then call again.
+  - `RM_ASTROOBS_NO_VALUE` (2): the result is not finite. Change the input so that it is inside its limits, then call again.
+  - `RM_ASTROOBS_NULL_POINTER` (3): a pointer other than `detail` is null. Pass a valid pointer.
+
+### `ozone_optical_depth`
+
+- **In plain words:** Gives the optical depth of ozone for one wavelength, when you give the cross section of the molecule and the column. The crate has no cross-section data: you give it.
+
+- **Call:**
+
+  ```c
+  int32_t rm_astroobs_ozone_optical_depth(double cross_section, double dobson, double * out, rm_astroobs_error_detail * detail);
+  int32_t rm_astroobs_ozone_optical_depth_f32(float cross_section, float dobson, float * out, rm_astroobs_error_detail * detail);
+  ```
+
+- **Inputs:**
+
+  | Name | C type | Unit | Meaning | Limits |
+  |---|---|---|---|---|
+  | `cross_section` | `double` | square centimetres | cross section of one ozone molecule, in square centimetres. | Finite and 0 or above. |
+  | `dobson` | `double` | none | the ozone column, in Dobson units. | Finite and 0 or above. |
+  | `out` | `double *` | see Result | Where the result goes. | Not null. Written only on success. |
+
+- **Result:** The optical depth, with no unit. A column of 0 gives 0. The function writes it to `out` and returns a status code. `out` keeps its old value on error.
+
+- **Errors:**
+
+  - `RM_ASTROOBS_INVALID_INPUT` (1): `cross_section` or `dobson` is not finite or is below 0. Change the input so that it is inside its limits, then call again.
+  - `RM_ASTROOBS_NO_VALUE` (2): the result is not finite. Change the input so that it is inside its limits, then call again.
+  - `RM_ASTROOBS_NULL_POINTER` (3): a pointer other than `detail` is null. Pass a valid pointer.
+
+### `ozone_cross_section_interpolated`
+
+- **In plain words:** Reads the cross section of ozone at a wavelength from your table, with a straight line between two table points.
+
+- **Call:**
+
+  ```c
+  int32_t rm_astroobs_ozone_cross_section_interpolated(const double * wavelengths, size_t wavelengths_len, const double * cross_sections, size_t cross_sections_len, double wavelength, double * out, rm_astroobs_error_detail * detail);
+  int32_t rm_astroobs_ozone_cross_section_interpolated_f32(const float * wavelengths, size_t wavelengths_len, const float * cross_sections, size_t cross_sections_len, float wavelength, float * out, rm_astroobs_error_detail * detail);
+  ```
+
+- **Inputs:**
+
+  | Name | C type | Unit | Meaning | Limits |
+  |---|---|---|---|---|
+  | `wavelengths` | `const double *` | one unit of your choice | the table wavelengths, in one unit of your choice. | At least 2 values, finite, each above the one before. |
+  | `wavelengths_len` | `size_t` | none | The number of values in `wavelengths`. | At least 1. |
+  | `cross_sections` | `const double *` | square centimetres | the cross sections of the table, in square centimetres. | Same length as `wavelengths`. Finite and 0 or above. |
+  | `cross_sections_len` | `size_t` | none | The number of values in `cross_sections`. | At least 1. |
+  | `wavelength` | `double` | the unit of the table | the wavelength you want, in the unit of the table. | Finite, from the first to the last table wavelength. |
+  | `out` | `double *` | see Result | Where the result goes. | Not null. Written only on success. |
+
+- **Result:** The cross section at `wavelength`, in square centimetres. At a table point it is the table value. The function writes it to `out` and returns a status code. `out` keeps its old value on error.
+
+- **Errors:**
+
+  - `RM_ASTROOBS_INVALID_INPUT` (1): a table rule is broken or `wavelength` is outside the table. Change the input so that it is inside its limits, then call again.
+  - `RM_ASTROOBS_NO_VALUE` (2): the result is not finite. Change the input so that it is inside its limits, then call again.
+  - `RM_ASTROOBS_NULL_POINTER` (3): a pointer other than `detail` is null. Pass a valid pointer.
+
+### `ozone_optical_depth_from_table`
+
+- **In plain words:** Gives the optical depth of ozone at a wavelength, when you give a table of cross sections and the column.
+
+- **Call:**
+
+  ```c
+  int32_t rm_astroobs_ozone_optical_depth_from_table(const double * wavelengths, size_t wavelengths_len, const double * cross_sections, size_t cross_sections_len, double wavelength, double dobson, double * out, rm_astroobs_error_detail * detail);
+  int32_t rm_astroobs_ozone_optical_depth_from_table_f32(const float * wavelengths, size_t wavelengths_len, const float * cross_sections, size_t cross_sections_len, float wavelength, float dobson, float * out, rm_astroobs_error_detail * detail);
+  ```
+
+- **Inputs:**
+
+  | Name | C type | Unit | Meaning | Limits |
+  |---|---|---|---|---|
+  | `wavelengths` | `const double *` | none | the table wavelengths, as in `ozone_cross_section_interpolated`. | See Meaning. |
+  | `wavelengths_len` | `size_t` | none | The number of values in `wavelengths`. | At least 1. |
+  | `cross_sections` | `const double *` | square centimetres | the table cross sections, in square centimetres. | See Meaning. |
+  | `cross_sections_len` | `size_t` | none | The number of values in `cross_sections`. | At least 1. |
+  | `wavelength` | `double` | the unit of the table | the wavelength you want, in the unit of the table. | See Meaning. |
+  | `dobson` | `double` | none | the ozone column, in Dobson units. | Finite and 0 or above. |
+  | `out` | `double *` | see Result | Where the result goes. | Not null. Written only on success. |
+
+- **Result:** The optical depth, with no unit. The function writes it to `out` and returns a status code. `out` keeps its old value on error.
+
+- **Errors:**
+
+  - `RM_ASTROOBS_NO_VALUE` (2): the result is not finite. Change the input so that it is inside its limits, then call again.
+  - `RM_ASTROOBS_NULL_POINTER` (3): a pointer other than `detail` is null. Pass a valid pointer.
+
+### `ozone_extinction_magnitude`
+
+- **In plain words:** Gives the dimming in magnitudes that an optical depth causes at an airmass.
+
+- **Call:**
+
+  ```c
+  int32_t rm_astroobs_ozone_extinction_magnitude(double optical_depth, double airmass, double * out, rm_astroobs_error_detail * detail);
+  int32_t rm_astroobs_ozone_extinction_magnitude_f32(float optical_depth, float airmass, float * out, rm_astroobs_error_detail * detail);
+  ```
+
+- **Inputs:**
+
+  | Name | C type | Unit | Meaning | Limits |
+  |---|---|---|---|---|
+  | `optical_depth` | `double` | none | the optical depth, with no unit. | Finite and 0 or above. |
+  | `airmass` | `double` | none | the airmass of the observation. | Finite and 1 or above. |
+  | `out` | `double *` | see Result | Where the result goes. | Not null. Written only on success. |
+
+- **Result:** The extinction, in magnitudes. An optical depth of 0 gives 0. The function writes it to `out` and returns a status code. `out` keeps its old value on error.
+
+- **Errors:**
+
+  - `RM_ASTROOBS_INVALID_INPUT` (1): `optical_depth` is not finite or is below 0, or `airmass` is not finite or is below 1. Change the input so that it is inside its limits, then call again.
+  - `RM_ASTROOBS_NO_VALUE` (2): the result is not finite. Change the input so that it is inside its limits, then call again.
+  - `RM_ASTROOBS_NULL_POINTER` (3): a pointer other than `detail` is null. Pass a valid pointer.
+
+### `dust_extinction_ratio`
+
+- **In plain words:** Gives A(lambda) / A(V) for a curve (`CCM89`, `CCM89_ODONNELL94` or `CALZETTI00` or `SMC_BAR_G03`, valid 3.3 <= x < 8.4 per micron) at a wavelength in micron. A wavelength outside the range of the curve is an error. Example: `dust_extinction_ratio(&CCM89.into(), 1.0 / 1.82, 3.1)` gives 1.
+
+- **Call:**
+
+  ```c
+  int32_t rm_astroobs_dust_extinction_ratio(int32_t curve, double wavelength_um, double r_v, double * out, rm_astroobs_error_detail * detail);
+  ```
+
+- **Inputs:**
+
+  | Name | C type | Unit | Meaning | Limits |
+  |---|---|---|---|---|
+  | `curve` | `int32_t` | none | which dust curve: 0 CCM89, 1 CCM89 with O'Donnell 1994, 2 Calzetti 2000, 3 SMC bar (Gordon 2003). | A number that names nothing is an error. |
+  | `wavelength_um` | `double` | none | wavelength in micron. | Finite and above 0, inside the range of the curve. |
+  | `r_v` | `double` | none | the ratio of total to selective extinction. | Finite and above 0 (3.1 is the usual value). |
+  | `out` | `double *` | see Result | Where the result goes. | Not null. Written only on success. |
+
+- **Result:** The ratio A(lambda) / A(V). It has no unit. The function writes it to `out` and returns a status code. `out` keeps its old value on error.
+
+- **Errors:**
+
+  - `RM_ASTROOBS_INVALID_INPUT` (1): `wavelength_um` or `r_v` is not finite or not above 0, when the wavelength is outside the range of the curve, or when `curve` names no curve. Change the input so that it is inside its limits, then call again.
+  - `RM_ASTROOBS_NULL_POINTER` (3): a pointer other than `detail` is null. Pass a valid pointer.
+
+- **Example:**
+
+  ```c
+  double out;
+  int32_t code = rm_astroobs_dust_extinction_ratio(0, 0.55, 3.1, &out, NULL);
+  printf("code %d, result %.12g\n", (int)code, out);
+  ```
+
+  ```text
+  code 0, result 0.998850003114
+
+  ```
+
+### `dust_extinction_coefficient`
+
+- **In plain words:** Gives k(lambda) = A(lambda) / E(B-V), that is `r_v` times [dust_extinction_ratio](#dust_extinction_ratio). Example: `dust_extinction_coefficient(&CCM89.into(), 0.55, 3.1)` gives about 3.1.
+
+- **Call:**
+
+  ```c
+  int32_t rm_astroobs_dust_extinction_coefficient(int32_t curve, double wavelength_um, double r_v, double * out, rm_astroobs_error_detail * detail);
+  ```
+
+- **Inputs:**
+
+  | Name | C type | Unit | Meaning | Limits |
+  |---|---|---|---|---|
+  | `curve` | `int32_t` | none | which dust curve: 0 CCM89, 1 CCM89 with O'Donnell 1994, 2 Calzetti 2000, 3 SMC bar (Gordon 2003). | A number that names nothing is an error. |
+  | `wavelength_um` | `double` | none | wavelength in micron. | Finite and above 0, inside the range of the curve. |
+  | `r_v` | `double` | none | the ratio of total to selective extinction. | Finite and above 0. |
+  | `out` | `double *` | see Result | Where the result goes. | Not null. Written only on success. |
+
+- **Result:** The value k(lambda) = A(lambda) / E(B-V), in magnitudes for each magnitude of E(B-V). It is `r_v` times the ratio. The function writes it to `out` and returns a status code. `out` keeps its old value on error.
+
+- **Errors:**
+
+  - `RM_ASTROOBS_NULL_POINTER` (3): a pointer other than `detail` is null. Pass a valid pointer.
+
+### `dust_extinction_magnitude`
+
+- **In plain words:** Gives the extinction in magnitudes, k(lambda) E(B-V), for any finite colour excess. Example: `dust_extinction_magnitude(&CCM89.into(), 0.55, 3.1, 0.1)`.
+
+- **Call:**
+
+  ```c
+  int32_t rm_astroobs_dust_extinction_magnitude(int32_t curve, double wavelength_um, double r_v, double colour_excess, double * out, rm_astroobs_error_detail * detail);
+  ```
+
+- **Inputs:**
+
+  | Name | C type | Unit | Meaning | Limits |
+  |---|---|---|---|---|
+  | `curve` | `int32_t` | none | which dust curve: 0 CCM89, 1 CCM89 with O'Donnell 1994, 2 Calzetti 2000, 3 SMC bar (Gordon 2003). | A number that names nothing is an error. |
+  | `wavelength_um` | `double` | none | wavelength in micron. | Finite and above 0, inside the range of the curve. |
+  | `r_v` | `double` | none | the ratio of total to selective extinction. | Finite and above 0. |
+  | `colour_excess` | `double` | magnitudes | the colour excess E(B-V), in magnitudes. | Any finite number. |
+  | `out` | `double *` | see Result | Where the result goes. | Not null. Written only on success. |
+
+- **Result:** The extinction k(lambda) E(B-V), in magnitudes. The function writes it to `out` and returns a status code. `out` keeps its old value on error.
+
+- **Errors:**
+
+  - `RM_ASTROOBS_NULL_POINTER` (3): a pointer other than `detail` is null. Pass a valid pointer.
+
+### `flux_corrected_for_extinction`
+
+- **In plain words:** Multiplies a flux by 10^(0.4 A), the flux before the dust. Any flux unit. Example: `flux_corrected_for_extinction(1.0, 2.5)` gives 10.
+
+- **Call:**
+
+  ```c
+  int32_t rm_astroobs_flux_corrected_for_extinction(double flux, double extinction_magnitude, double * out, rm_astroobs_error_detail * detail);
+  ```
+
+- **Inputs:**
+
+  | Name | C type | Unit | Meaning | Limits |
+  |---|---|---|---|---|
+  | `flux` | `double` | any unit | the flux that you measured, in any unit. | Finite. |
+  | `extinction_magnitude` | `double` | magnitudes | the extinction A, in magnitudes. | Finite. |
+  | `out` | `double *` | see Result | Where the result goes. | Not null. Written only on success. |
+
+- **Result:** The flux before the dust, in the unit of `flux`. It is the flux times 10 to the power 0.4 A. The function writes it to `out` and returns a status code. `out` keeps its old value on error.
+
+- **Errors:**
+
+  - `RM_ASTROOBS_INVALID_INPUT` (1): an input is not finite. Change the input so that it is inside its limits, then call again.
+  - `RM_ASTROOBS_NO_VALUE` (2): the result is not finite. Change the input so that it is inside its limits, then call again.
+  - `RM_ASTROOBS_NULL_POINTER` (3): a pointer other than `detail` is null. Pass a valid pointer.
+
+### `colour_excess_from_line_ratio`
+
+- **In plain words:** Gives E(B-V) from an observed and an intrinsic line ratio (for the Balmer decrement H-alpha over H-beta) and the k values of the two lines. Equal k values are an error. Example: `colour_excess_from_line_ratio(2.86, 2.86, 2.5, 3.6)` gives 0.
+
+- **Call:**
+
+  ```c
+  int32_t rm_astroobs_colour_excess_from_line_ratio(double observed_ratio, double intrinsic_ratio, double k_numerator, double k_denominator, double * out, rm_astroobs_error_detail * detail);
+  ```
+
+- **Inputs:**
+
+  | Name | C type | Unit | Meaning | Limits |
+  |---|---|---|---|---|
+  | `observed_ratio` | `double` | none | the ratio of the two lines that you measured. | Finite and above 0. |
+  | `intrinsic_ratio` | `double` | none | the ratio of the two lines without dust. | Finite and above 0. |
+  | `k_numerator` | `double` | none | the value k of the line in the numerator. | Finite. |
+  | `k_denominator` | `double` | none | the value k of the line in the denominator. | Finite and not equal to `k_numerator`. |
+  | `out` | `double *` | see Result | Where the result goes. | Not null. Written only on success. |
+
+- **Result:** The colour excess E(B-V), in magnitudes. A negative result is given as it is. The function writes it to `out` and returns a status code. `out` keeps its old value on error.
+
+- **Errors:**
+
+  - `RM_ASTROOBS_INVALID_INPUT` (1): a ratio is not above 0, when a k is not finite, or when the two k values are equal. Change the input so that it is inside its limits, then call again.
+  - `RM_ASTROOBS_NULL_POINTER` (3): a pointer other than `detail` is null. Pass a valid pointer.
+
+### `stellar_colour_excess`
+
+- **In plain words:** Gives the stellar colour excess as the nebular colour excess times a factor; `STELLAR_TO_NEBULAR_CALZETTI00` is 0.44. Example: `stellar_colour_excess(1.0, STELLAR_TO_NEBULAR_CALZETTI00)` gives 0.44.
+
+- **Call:**
+
+  ```c
+  int32_t rm_astroobs_stellar_colour_excess(double nebular_colour_excess, double stellar_to_nebular, double * out, rm_astroobs_error_detail * detail);
+  ```
+
+- **Inputs:**
+
+  | Name | C type | Unit | Meaning | Limits |
+  |---|---|---|---|---|
+  | `nebular_colour_excess` | `double` | magnitudes | the colour excess of the gas, in magnitudes. | Finite. |
+  | `stellar_to_nebular` | `double` | none | the factor from the gas to the stars. | Finite and above 0. |
+  | `out` | `double *` | see Result | Where the result goes. | Not null. Written only on success. |
+
+- **Result:** The colour excess of the stars, in magnitudes. It is `nebular_colour_excess` times `stellar_to_nebular`. The function writes it to `out` and returns a status code. `out` keeps its old value on error.
+
+- **Errors:**
+
+  - `RM_ASTROOBS_INVALID_INPUT` (1): `nebular_colour_excess` is not finite or `stellar_to_nebular` is not above 0. Change the input so that it is inside its limits, then call again.
+  - `RM_ASTROOBS_NULL_POINTER` (3): a pointer other than `detail` is null. Pass a valid pointer.
+
+### `air_refractivity`
+
+- **In plain words:** Gives n - 1 of air (not n) at a vacuum wavelength in angstrom (at least 2000) for a named set: `AIR_CIDDOR_1996`, `AIR_PECK_REEDER`, `AIR_EDLEN_1953` or `AIR_IUGG_1999`. 1 plus the result is the `index` of `refraction_from_true`. The sets do not all describe the same air: convert back with the set that converted. Example: `air_refractivity(&AIR_CIDDOR_1996, 5000.0)` gives about 2.79e-4.
+
+- **Call:**
+
+  ```c
+  int32_t rm_astroobs_air_refractivity(int32_t set, double vacuum_wavelength, double * out, rm_astroobs_error_detail * detail);
+  ```
+
+- **Inputs:**
+
+  | Name | C type | Unit | Meaning | Limits |
+  |---|---|---|---|---|
+  | `set` | `int32_t` | none | which air set: 0 Ciddor 1996, 1 Peck and Reeder, 2 Edlen 1953, 3 IUGG 1999. | A number that names nothing is an error. |
+  | `vacuum_wavelength` | `double` | none | the wavelength in angstrom. | Finite and at least 2000. |
+  | `out` | `double *` | see Result | Where the result goes. | Not null. Written only on success. |
+
+- **Result:** The refractivity n - 1 of air. It has no unit. 1 plus the result is the index for `refraction_from_true`. The function writes it to `out` and returns a status code. `out` keeps its old value on error.
+
+- **Errors:**
+
+  - `RM_ASTROOBS_INVALID_INPUT` (1): the wavelength is not finite or is below 2000 angstrom. Change the input so that it is inside its limits, then call again.
+  - `RM_ASTROOBS_NO_VALUE` (2): n - 1 is not finite or is below 0. Change the input so that it is inside its limits, then call again.
+  - `RM_ASTROOBS_NULL_POINTER` (3): a pointer other than `detail` is null. Pass a valid pointer.
+
+- **Example:**
+
+  ```c
+  double out;
+  int32_t code = rm_astroobs_air_refractivity(0, 5000.0, &out, NULL);
+  printf("code %d, result %.12g\n", (int)code, out);
+  ```
+
+  ```text
+  code 0, result 0.000278973810602
+
+  ```
+
+### `air_wavelength_from_vacuum`
+
+- **In plain words:** Gives the air wavelength (angstrom) of a vacuum wavelength: vacuum / n. Sets that give n from the air wavelength are solved by iteration. Example: `air_wavelength_from_vacuum(&AIR_IUGG_1999, 5000.0)` gives about 4998.6.
+
+- **Call:**
+
+  ```c
+  int32_t rm_astroobs_air_wavelength_from_vacuum(int32_t set, double vacuum_wavelength, double * out, rm_astroobs_error_detail * detail);
+  ```
+
+- **Inputs:**
+
+  | Name | C type | Unit | Meaning | Limits |
+  |---|---|---|---|---|
+  | `set` | `int32_t` | none | which air set: 0 Ciddor 1996, 1 Peck and Reeder, 2 Edlen 1953, 3 IUGG 1999. | A number that names nothing is an error. |
+  | `vacuum_wavelength` | `double` | none | the wavelength in angstrom. | Finite and at least 2000. |
+  | `out` | `double *` | see Result | Where the result goes. | Not null. Written only on success. |
+
+- **Result:** The wavelength in air, in angstrom. The function writes it to `out` and returns a status code. `out` keeps its old value on error.
+
+- **Errors:**
+
+  - `RM_ASTROOBS_INVALID_INPUT` (1): the wavelength is not finite or is below 2000 angstrom. Change the input so that it is inside its limits, then call again.
+  - `RM_ASTROOBS_NO_VALUE` (2): the result is not finite or the iteration does not end. Change the input so that it is inside its limits, then call again.
+  - `RM_ASTROOBS_NULL_POINTER` (3): a pointer other than `detail` is null. Pass a valid pointer.
+
+### `vacuum_wavelength_from_air`
+
+- **In plain words:** Gives the vacuum wavelength (angstrom) of an air wavelength: air * n. Use the set that made the air wavelength. Example: `vacuum_wavelength_from_air(&AIR_EDLEN_1953, 6562.8)` gives about 6564.6.
+
+- **Call:**
+
+  ```c
+  int32_t rm_astroobs_vacuum_wavelength_from_air(int32_t set, double air_wavelength, double * out, rm_astroobs_error_detail * detail);
+  ```
+
+- **Inputs:**
+
+  | Name | C type | Unit | Meaning | Limits |
+  |---|---|---|---|---|
+  | `set` | `int32_t` | none | which air set: 0 Ciddor 1996, 1 Peck and Reeder, 2 Edlen 1953, 3 IUGG 1999. | A number that names nothing is an error. |
+  | `air_wavelength` | `double` | angstrom | the wavelength in air, in angstrom. | Finite and at least 2000. |
+  | `out` | `double *` | see Result | Where the result goes. | Not null. Written only on success. |
+
+- **Result:** The wavelength in vacuum, in angstrom. The function writes it to `out` and returns a status code. `out` keeps its old value on error.
+
+- **Errors:**
+
+  - `RM_ASTROOBS_INVALID_INPUT` (1): the wavelength is not finite or is below 2000 angstrom. Change the input so that it is inside its limits, then call again.
+  - `RM_ASTROOBS_NO_VALUE` (2): the result is not finite or the iteration does not end. Change the input so that it is inside its limits, then call again.
+  - `RM_ASTROOBS_NULL_POINTER` (3): a pointer other than `detail` is null. Pass a valid pointer.
+
+### `velocity_from_redshift`
+
+- **In plain words:** Gives the velocity in km/s of a redshift z (above -1) for `VelocityConvention::Radio`, `Optical` or `Relativistic`; a positive velocity is a receding source. Example: `velocity_from_redshift(VelocityConvention::Radio, 1.0)` gives 149896.229.
+
+- **Call:**
+
+  ```c
+  int32_t rm_astroobs_velocity_from_redshift(int32_t convention, double redshift, double * out, rm_astroobs_error_detail * detail);
+  ```
+
+- **Inputs:**
+
+  | Name | C type | Unit | Meaning | Limits |
+  |---|---|---|---|---|
+  | `convention` | `int32_t` | none | which velocity convention: 0 radio, 1 optical, 2 relativistic. | A number that names nothing is an error. |
+  | `redshift` | `double` | none | the redshift z. | Finite and above -1. |
+  | `out` | `double *` | see Result | Where the result goes. | Not null. Written only on success. |
+
+- **Result:** The velocity, in kilometres per second. A positive value means that the source moves away. The function writes it to `out` and returns a status code. `out` keeps its old value on error.
+
+- **Errors:**
+
+  - `RM_ASTROOBS_INVALID_INPUT` (1): `redshift` is not finite or is not above -1. Change the input so that it is inside its limits, then call again.
+  - `RM_ASTROOBS_NO_VALUE` (2): the result is too large. Change the input so that it is inside its limits, then call again.
+  - `RM_ASTROOBS_NULL_POINTER` (3): a pointer other than `detail` is null. Pass a valid pointer.
+
+- **Example:**
+
+  ```c
+  double out;
+  int32_t code = rm_astroobs_velocity_from_redshift(1, 0.1, &out, NULL);
+  printf("code %d, result %.12g\n", (int)code, out);
+  ```
+
+  ```text
+  code 0, result 29979.2458
+
+  ```
+
+### `redshift_from_velocity`
+
+- **In plain words:** The inverse of [velocity_from_redshift](#velocity_from_redshift). To change a velocity from one convention to another, take the redshift with the first and the velocity with the second. Example: `redshift_from_velocity(VelocityConvention::Optical, 29979.2458)` gives 0.1.
+
+- **Call:**
+
+  ```c
+  int32_t rm_astroobs_redshift_from_velocity(int32_t convention, double velocity_km_s, double * out, rm_astroobs_error_detail * detail);
+  ```
+
+- **Inputs:**
+
+  | Name | C type | Unit | Meaning | Limits |
+  |---|---|---|---|---|
+  | `convention` | `int32_t` | none | which velocity convention: 0 radio, 1 optical, 2 relativistic. | A number that names nothing is an error. |
+  | `velocity_km_s` | `double` | kilometres per second | the velocity, in kilometres per second. | Finite and inside the range of the convention (below the speed of light). |
+  | `out` | `double *` | see Result | Where the result goes. | Not null. Written only on success. |
+
+- **Result:** The redshift z. It has no unit. The function writes it to `out` and returns a status code. `out` keeps its old value on error.
+
+- **Errors:**
+
+  - `RM_ASTROOBS_INVALID_INPUT` (1): the velocity is not finite or is outside the range of the convention. Change the input so that it is inside its limits, then call again.
+  - `RM_ASTROOBS_NO_VALUE` (2): the result is too large. Change the input so that it is inside its limits, then call again.
+  - `RM_ASTROOBS_NULL_POINTER` (3): a pointer other than `detail` is null. Pass a valid pointer.
+
+### `velocity_from_wavelength`
+
+- **In plain words:** Gives the velocity in km/s of a vacuum wavelength against a rest wavelength (same unit) for a convention. Example: `velocity_from_wavelength(VelocityConvention::Optical, 6600.0, 6562.8)` gives about 1699 km/s.
+
+- **Call:**
+
+  ```c
+  int32_t rm_astroobs_velocity_from_wavelength(int32_t convention, double wavelength, double rest_wavelength, double * out, rm_astroobs_error_detail * detail);
+  ```
+
+- **Inputs:**
+
+  | Name | C type | Unit | Meaning | Limits |
+  |---|---|---|---|---|
+  | `convention` | `int32_t` | none | which velocity convention: 0 radio, 1 optical, 2 relativistic. | A number that names nothing is an error. |
+  | `wavelength` | `double` | vacuum | the observed wavelength, in vacuum. | Finite and above 0. |
+  | `rest_wavelength` | `double` | the same unit | the wavelength at rest, in the same unit. | Finite and above 0. |
+  | `out` | `double *` | see Result | Where the result goes. | Not null. Written only on success. |
+
+- **Result:** The velocity, in kilometres per second. The function writes it to `out` and returns a status code. `out` keeps its old value on error.
+
+- **Errors:**
+
+  - `RM_ASTROOBS_INVALID_INPUT` (1): a wavelength is not finite or is not above 0. Change the input so that it is inside its limits, then call again.
+  - `RM_ASTROOBS_NO_VALUE` (2): the result is too large. Change the input so that it is inside its limits, then call again.
+  - `RM_ASTROOBS_NULL_POINTER` (3): a pointer other than `detail` is null. Pass a valid pointer.
+
+### `line_width_km_s`
+
+- **In plain words:** Gives the width of a line in km/s: C times width / wavelength. First order, for a width much smaller than the wavelength. Example: `line_width_km_s(1.0, 5000.0)` gives 59.958 km/s.
+
+- **Call:**
+
+  ```c
+  int32_t rm_astroobs_line_width_km_s(double width, double wavelength, double * out, rm_astroobs_error_detail * detail);
+  ```
+
+- **Inputs:**
+
+  | Name | C type | Unit | Meaning | Limits |
+  |---|---|---|---|---|
+  | `width` | `double` | none | the width of the line. | Finite and at least 0. |
+  | `wavelength` | `double` | none | the wavelength of the line, in the unit of `width`. | Finite and above 0. |
+  | `out` | `double *` | see Result | Where the result goes. | Not null. Written only on success. |
+
+- **Result:** The width of the line, in kilometres per second. The function writes it to `out` and returns a status code. `out` keeps its old value on error.
+
+- **Errors:**
+
+  - `RM_ASTROOBS_INVALID_INPUT` (1): `width` is not finite or is below 0, or when `wavelength` is not finite or is not above 0. Change the input so that it is inside its limits, then call again.
+  - `RM_ASTROOBS_NO_VALUE` (2): the result is too large. Change the input so that it is inside its limits, then call again.
+  - `RM_ASTROOBS_NULL_POINTER` (3): a pointer other than `detail` is null. Pass a valid pointer.
+
+### `line_width_intrinsic`
+
+- **In plain words:** Removes the instrument width in quadrature from the observed width (same unit and kind). An instrument width above the observed one is an error. Example: `line_width_intrinsic(5.0, 3.0)` gives 4.
+
+- **Call:**
+
+  ```c
+  int32_t rm_astroobs_line_width_intrinsic(double observed_width, double instrumental_width, double * out, rm_astroobs_error_detail * detail);
+  ```
+
+- **Inputs:**
+
+  | Name | C type | Unit | Meaning | Limits |
+  |---|---|---|---|---|
+  | `observed_width` | `double` | none | the width that you measured. | Finite and above 0. |
+  | `instrumental_width` | `double` | none | the width of the instrument, of the same kind and in the same unit. | Finite and at least 0. |
+  | `out` | `double *` | see Result | Where the result goes. | Not null. Written only on success. |
+
+- **Result:** The width of the line without the instrument, in the unit of the inputs. The function writes it to `out` and returns a status code. `out` keeps its old value on error.
+
+- **Errors:**
+
+  - `RM_ASTROOBS_INVALID_INPUT` (1): `observed_width` is not above 0 or `instrumental_width` is below 0 or not finite. Change the input so that it is inside its limits, then call again.
+  - `RM_ASTROOBS_NO_VALUE` (2): the instrument width is more than the observed width. Change the input so that it is inside its limits, then call again.
+  - `RM_ASTROOBS_NULL_POINTER` (3): a pointer other than `detail` is null. Pass a valid pointer.
+
+### `k_correction_power_law`
+
+- **In plain words:** Gives K = -2.5 (1 + alpha) log10(1 + z) in magnitudes for a power law L_nu proportional to nu^alpha, in the sense m = M + DM + K. For f_lambda proportional to lambda^beta, alpha = -2 - beta. Example: `k_correction_power_law(1.0, 0.0)` gives -0.7526.
+
+- **Call:**
+
+  ```c
+  int32_t rm_astroobs_k_correction_power_law(double redshift, double spectral_index, double * out, rm_astroobs_error_detail * detail);
+  ```
+
+- **Inputs:**
+
+  | Name | C type | Unit | Meaning | Limits |
+  |---|---|---|---|---|
+  | `redshift` | `double` | none | the redshift z. | Finite and above -1. |
+  | `spectral_index` | `double` | none | the index alpha of the power law. | Finite. |
+  | `out` | `double *` | see Result | Where the result goes. | Not null. Written only on success. |
+
+- **Result:** The K-correction, in magnitudes. The function writes it to `out` and returns a status code. `out` keeps its old value on error.
+
+- **Errors:**
+
+  - `RM_ASTROOBS_INVALID_INPUT` (1): `redshift` is not finite or is not above -1, or when `spectral_index` is not finite. Change the input so that it is inside its limits, then call again.
+  - `RM_ASTROOBS_NO_VALUE` (2): the result is not finite. Change the input so that it is inside its limits, then call again.
+  - `RM_ASTROOBS_NULL_POINTER` (3): a pointer other than `detail` is null. Pass a valid pointer.
+
+### `log10_nu_l_nu`
+
+- **In plain words:** Gives log10 of nu L_nu in erg/s from the observed flux density in jansky, the observed wavelength in angstrom and the luminosity distance in parsec. The redshift cancels, so it is no argument. Example: `log10_nu_l_nu(1.0, 5000.0, 1.0e6)` adds 1 when the flux density grows by 10.
+
+- **Call:**
+
+  ```c
+  int32_t rm_astroobs_log10_nu_l_nu(double flux_density_jy, double wavelength, double luminosity_distance_pc, double * out, rm_astroobs_error_detail * detail);
+  ```
+
+- **Inputs:**
+
+  | Name | C type | Unit | Meaning | Limits |
+  |---|---|---|---|---|
+  | `flux_density_jy` | `double` | jansky | the flux density, in jansky. | Finite and above 0. |
+  | `wavelength` | `double` | angstrom | the observed wavelength, in angstrom. | Finite and above 0. |
+  | `luminosity_distance_pc` | `double` | parsec | the luminosity distance, in parsec. | Finite and above 0. |
+  | `out` | `double *` | see Result | Where the result goes. | Not null. Written only on success. |
+
+- **Result:** The logarithm to base 10 of nu times L_nu, with L_nu in erg per second. The function writes it to `out` and returns a status code. `out` keeps its old value on error.
+
+- **Errors:**
+
+  - `RM_ASTROOBS_INVALID_INPUT` (1): an input is not finite or is not above 0. Change the input so that it is inside its limits, then call again.
+  - `RM_ASTROOBS_NO_VALUE` (2): the result is not finite. Change the input so that it is inside its limits, then call again.
+  - `RM_ASTROOBS_NULL_POINTER` (3): a pointer other than `detail` is null. Pass a valid pointer.
+
+### `dust_extinction_ratio_with`
+
+- **In plain words:** Gives A(lambda) / A(V) with the curve and `R_V` of the settings. Example: `dust_extinction_ratio_with(&Settings::DEFAULT, 0.55)`.
+
+- **Call:**
+
+  ```c
+  int32_t rm_astroobs_dust_extinction_ratio_with(const uint8_t * settings, double wavelength_um, double * out, rm_astroobs_error_detail * detail);
+  ```
+
+- **Inputs:**
+
+  | Name | C type | Unit | Meaning | Limits |
+  |---|---|---|---|---|
+  | `settings` | `const uint8_t *` | none | The settings block. | Not null. Made by `rm_astroobs_settings_default`. |
+  | `wavelength_um` | `double` | none | wavelength in micron. | Finite and above 0, inside the range of the curve. |
+  | `out` | `double *` | see Result | Where the result goes. | Not null. Written only on success. |
+
+- **Result:** The ratio A(lambda) / A(V). It has no unit. The function writes it to `out` and returns a status code. `out` keeps its old value on error.
+
+- **Errors:**
+
+  - `RM_ASTROOBS_INVALID_INPUT` (1): `wavelength_um` or `r_v` is not finite or not above 0, when the wavelength is outside the range of the curve, or when `curve` names no curve. Change the input so that it is inside its limits, then call again.
+  - `RM_ASTROOBS_NULL_POINTER` (3): a pointer other than `detail` is null. Pass a valid pointer.
+
+### `dust_extinction_coefficient_with`
+
+- **In plain words:** Gives k(lambda) = A(lambda) / E(B-V) with the curve and `R_V` of the settings. Example: `dust_extinction_coefficient_with(&Settings::DEFAULT, 0.55)`.
+
+- **Call:**
+
+  ```c
+  int32_t rm_astroobs_dust_extinction_coefficient_with(const uint8_t * settings, double wavelength_um, double * out, rm_astroobs_error_detail * detail);
+  ```
+
+- **Inputs:**
+
+  | Name | C type | Unit | Meaning | Limits |
+  |---|---|---|---|---|
+  | `settings` | `const uint8_t *` | none | The settings block. | Not null. Made by `rm_astroobs_settings_default`. |
+  | `wavelength_um` | `double` | none | wavelength in micron. | Finite and above 0, inside the range of the curve. |
+  | `out` | `double *` | see Result | Where the result goes. | Not null. Written only on success. |
+
+- **Result:** The value k(lambda) = A(lambda) / E(B-V), in magnitudes for each magnitude of E(B-V). It is `r_v` times the ratio. The function writes it to `out` and returns a status code. `out` keeps its old value on error.
+
+- **Errors:**
+
+  - `RM_ASTROOBS_NULL_POINTER` (3): a pointer other than `detail` is null. Pass a valid pointer.
+
+### `dust_extinction_magnitude_with`
+
+- **In plain words:** Gives the extinction in magnitudes with the curve and `R_V` of the settings. Example: `dust_extinction_magnitude_with(&Settings::DEFAULT, 0.55, 0.1)`.
+
+- **Call:**
+
+  ```c
+  int32_t rm_astroobs_dust_extinction_magnitude_with(const uint8_t * settings, double wavelength_um, double colour_excess, double * out, rm_astroobs_error_detail * detail);
+  ```
+
+- **Inputs:**
+
+  | Name | C type | Unit | Meaning | Limits |
+  |---|---|---|---|---|
+  | `settings` | `const uint8_t *` | none | The settings block. | Not null. Made by `rm_astroobs_settings_default`. |
+  | `wavelength_um` | `double` | none | wavelength in micron. | Finite and above 0, inside the range of the curve. |
+  | `colour_excess` | `double` | magnitudes | the colour excess E(B-V), in magnitudes. | Any finite number. |
+  | `out` | `double *` | see Result | Where the result goes. | Not null. Written only on success. |
+
+- **Result:** The extinction k(lambda) E(B-V), in magnitudes. The function writes it to `out` and returns a status code. `out` keeps its old value on error.
+
+- **Errors:**
+
+  - `RM_ASTROOBS_NULL_POINTER` (3): a pointer other than `detail` is null. Pass a valid pointer.
+
+### `stellar_colour_excess_with`
+
+- **In plain words:** Gives the stellar colour excess with the factor of the settings (0.44 by default). Example: `stellar_colour_excess_with(&Settings::DEFAULT, 1.0)` gives 0.44.
+
+- **Call:**
+
+  ```c
+  int32_t rm_astroobs_stellar_colour_excess_with(const uint8_t * settings, double nebular_colour_excess, double * out, rm_astroobs_error_detail * detail);
+  ```
+
+- **Inputs:**
+
+  | Name | C type | Unit | Meaning | Limits |
+  |---|---|---|---|---|
+  | `settings` | `const uint8_t *` | none | The settings block. | Not null. Made by `rm_astroobs_settings_default`. |
+  | `nebular_colour_excess` | `double` | magnitudes | the colour excess of the gas, in magnitudes. | Finite. |
+  | `out` | `double *` | see Result | Where the result goes. | Not null. Written only on success. |
+
+- **Result:** The colour excess of the stars, in magnitudes. It is `nebular_colour_excess` times `stellar_to_nebular`. The function writes it to `out` and returns a status code. `out` keeps its old value on error.
+
+- **Errors:**
+
+  - `RM_ASTROOBS_INVALID_INPUT` (1): `nebular_colour_excess` is not finite or `stellar_to_nebular` is not above 0. Change the input so that it is inside its limits, then call again.
+  - `RM_ASTROOBS_NULL_POINTER` (3): a pointer other than `detail` is null. Pass a valid pointer.
+
+### `air_refractivity_with`
+
+- **In plain words:** Gives n - 1 of air at a vacuum wavelength in angstrom with the air index set of the settings. Example: `air_refractivity_with(&Settings::DEFAULT, 5000.0)`.
+
+- **Call:**
+
+  ```c
+  int32_t rm_astroobs_air_refractivity_with(const uint8_t * settings, double vacuum_wavelength, double * out, rm_astroobs_error_detail * detail);
+  ```
+
+- **Inputs:**
+
+  | Name | C type | Unit | Meaning | Limits |
+  |---|---|---|---|---|
+  | `settings` | `const uint8_t *` | none | The settings block. | Not null. Made by `rm_astroobs_settings_default`. |
+  | `vacuum_wavelength` | `double` | none | the wavelength in angstrom. | Finite and at least 2000. |
+  | `out` | `double *` | see Result | Where the result goes. | Not null. Written only on success. |
+
+- **Result:** The refractivity n - 1 of air. It has no unit. 1 plus the result is the index for `refraction_from_true`. The function writes it to `out` and returns a status code. `out` keeps its old value on error.
+
+- **Errors:**
+
+  - `RM_ASTROOBS_INVALID_INPUT` (1): the wavelength is not finite or is below 2000 angstrom. Change the input so that it is inside its limits, then call again.
+  - `RM_ASTROOBS_NO_VALUE` (2): n - 1 is not finite or is below 0. Change the input so that it is inside its limits, then call again.
+  - `RM_ASTROOBS_NULL_POINTER` (3): a pointer other than `detail` is null. Pass a valid pointer.
+
+### `air_wavelength_from_vacuum_with`
+
+- **In plain words:** Gives the air wavelength of a vacuum wavelength with the air index set of the settings. Example: `air_wavelength_from_vacuum_with(&Settings::DEFAULT, 5000.0)`.
+
+- **Call:**
+
+  ```c
+  int32_t rm_astroobs_air_wavelength_from_vacuum_with(const uint8_t * settings, double vacuum_wavelength, double * out, rm_astroobs_error_detail * detail);
+  ```
+
+- **Inputs:**
+
+  | Name | C type | Unit | Meaning | Limits |
+  |---|---|---|---|---|
+  | `settings` | `const uint8_t *` | none | The settings block. | Not null. Made by `rm_astroobs_settings_default`. |
+  | `vacuum_wavelength` | `double` | none | the wavelength in angstrom. | Finite and at least 2000. |
+  | `out` | `double *` | see Result | Where the result goes. | Not null. Written only on success. |
+
+- **Result:** The wavelength in air, in angstrom. The function writes it to `out` and returns a status code. `out` keeps its old value on error.
+
+- **Errors:**
+
+  - `RM_ASTROOBS_INVALID_INPUT` (1): the wavelength is not finite or is below 2000 angstrom. Change the input so that it is inside its limits, then call again.
+  - `RM_ASTROOBS_NO_VALUE` (2): the result is not finite or the iteration does not end. Change the input so that it is inside its limits, then call again.
+  - `RM_ASTROOBS_NULL_POINTER` (3): a pointer other than `detail` is null. Pass a valid pointer.
+
+### `vacuum_wavelength_from_air_with`
+
+- **In plain words:** Gives the vacuum wavelength of an air wavelength with the air index set of the settings. Example: `vacuum_wavelength_from_air_with(&Settings::DEFAULT, 5000.0)`.
+
+- **Call:**
+
+  ```c
+  int32_t rm_astroobs_vacuum_wavelength_from_air_with(const uint8_t * settings, double air_wavelength, double * out, rm_astroobs_error_detail * detail);
+  ```
+
+- **Inputs:**
+
+  | Name | C type | Unit | Meaning | Limits |
+  |---|---|---|---|---|
+  | `settings` | `const uint8_t *` | none | The settings block. | Not null. Made by `rm_astroobs_settings_default`. |
+  | `air_wavelength` | `double` | angstrom | the wavelength in air, in angstrom. | Finite and at least 2000. |
+  | `out` | `double *` | see Result | Where the result goes. | Not null. Written only on success. |
+
+- **Result:** The wavelength in vacuum, in angstrom. The function writes it to `out` and returns a status code. `out` keeps its old value on error.
+
+- **Errors:**
+
+  - `RM_ASTROOBS_INVALID_INPUT` (1): the wavelength is not finite or is below 2000 angstrom. Change the input so that it is inside its limits, then call again.
+  - `RM_ASTROOBS_NO_VALUE` (2): the result is not finite or the iteration does not end. Change the input so that it is inside its limits, then call again.
+  - `RM_ASTROOBS_NULL_POINTER` (3): a pointer other than `detail` is null. Pass a valid pointer.
+
+### `velocity_from_redshift_with`
+
+- **In plain words:** Gives the velocity in km/s of a redshift with the velocity convention of the settings (optical by default). Example: `velocity_from_redshift_with(&Settings::DEFAULT, 0.1)`.
+
+- **Call:**
+
+  ```c
+  int32_t rm_astroobs_velocity_from_redshift_with(const uint8_t * settings, double redshift, double * out, rm_astroobs_error_detail * detail);
+  ```
+
+- **Inputs:**
+
+  | Name | C type | Unit | Meaning | Limits |
+  |---|---|---|---|---|
+  | `settings` | `const uint8_t *` | none | The settings block. | Not null. Made by `rm_astroobs_settings_default`. |
+  | `redshift` | `double` | none | the redshift z. | Finite and above -1. |
+  | `out` | `double *` | see Result | Where the result goes. | Not null. Written only on success. |
+
+- **Result:** The velocity, in kilometres per second. A positive value means that the source moves away. The function writes it to `out` and returns a status code. `out` keeps its old value on error.
+
+- **Errors:**
+
+  - `RM_ASTROOBS_INVALID_INPUT` (1): `redshift` is not finite or is not above -1. Change the input so that it is inside its limits, then call again.
+  - `RM_ASTROOBS_NO_VALUE` (2): the result is too large. Change the input so that it is inside its limits, then call again.
+  - `RM_ASTROOBS_NULL_POINTER` (3): a pointer other than `detail` is null. Pass a valid pointer.
+
+### `redshift_from_velocity_with`
+
+- **In plain words:** The inverse of [velocity_from_redshift_with](#velocity_from_redshift_with). Example: `redshift_from_velocity_with(&Settings::DEFAULT, 0.0)` gives 0.
+
+- **Call:**
+
+  ```c
+  int32_t rm_astroobs_redshift_from_velocity_with(const uint8_t * settings, double velocity_km_s, double * out, rm_astroobs_error_detail * detail);
+  ```
+
+- **Inputs:**
+
+  | Name | C type | Unit | Meaning | Limits |
+  |---|---|---|---|---|
+  | `settings` | `const uint8_t *` | none | The settings block. | Not null. Made by `rm_astroobs_settings_default`. |
+  | `velocity_km_s` | `double` | kilometres per second | the velocity, in kilometres per second. | Finite and inside the range of the convention (below the speed of light). |
+  | `out` | `double *` | see Result | Where the result goes. | Not null. Written only on success. |
+
+- **Result:** The redshift z. It has no unit. The function writes it to `out` and returns a status code. `out` keeps its old value on error.
+
+- **Errors:**
+
+  - `RM_ASTROOBS_INVALID_INPUT` (1): the velocity is not finite or is outside the range of the convention. Change the input so that it is inside its limits, then call again.
+  - `RM_ASTROOBS_NO_VALUE` (2): the result is too large. Change the input so that it is inside its limits, then call again.
+  - `RM_ASTROOBS_NULL_POINTER` (3): a pointer other than `detail` is null. Pass a valid pointer.
+
+### `velocity_from_wavelength_with`
+
+- **In plain words:** Gives the velocity in km/s of a wavelength against a rest wavelength with the convention of the settings. Example: `velocity_from_wavelength_with(&Settings::DEFAULT, 5000.0, 5000.0)` gives 0.
+
+- **Call:**
+
+  ```c
+  int32_t rm_astroobs_velocity_from_wavelength_with(const uint8_t * settings, double wavelength, double rest_wavelength, double * out, rm_astroobs_error_detail * detail);
+  ```
+
+- **Inputs:**
+
+  | Name | C type | Unit | Meaning | Limits |
+  |---|---|---|---|---|
+  | `settings` | `const uint8_t *` | none | The settings block. | Not null. Made by `rm_astroobs_settings_default`. |
+  | `wavelength` | `double` | vacuum | the observed wavelength, in vacuum. | Finite and above 0. |
+  | `rest_wavelength` | `double` | the same unit | the wavelength at rest, in the same unit. | Finite and above 0. |
+  | `out` | `double *` | see Result | Where the result goes. | Not null. Written only on success. |
+
+- **Result:** The velocity, in kilometres per second. The function writes it to `out` and returns a status code. `out` keeps its old value on error.
+
+- **Errors:**
+
+  - `RM_ASTROOBS_INVALID_INPUT` (1): a wavelength is not finite or is not above 0. Change the input so that it is inside its limits, then call again.
+  - `RM_ASTROOBS_NO_VALUE` (2): the result is too large. Change the input so that it is inside its limits, then call again.
+  - `RM_ASTROOBS_NULL_POINTER` (3): a pointer other than `detail` is null. Pass a valid pointer.
+
+### `ab_magnitude_with`
+
+- **In plain words:** Gives the AB magnitude of a flux density in jansky with the AB zero point of the settings (48.60 for erg/s/cm^2/Hz by default). Example: `ab_magnitude_with(&Settings::DEFAULT, 3631.0)` is near 0.
+
+- **Call:**
+
+  ```c
+  int32_t rm_astroobs_ab_magnitude_with(const uint8_t * settings, double flux_density, double * out, rm_astroobs_error_detail * detail);
+  ```
+
+- **Inputs:**
+
+  | Name | C type | Unit | Meaning | Limits |
+  |---|---|---|---|---|
+  | `settings` | `const uint8_t *` | none | The settings block. | Not null. Made by `rm_astroobs_settings_default`. |
+  | `flux_density` | `double` | jansky | flux density per unit of frequency, in jansky. | Finite and above 0. |
+  | `out` | `double *` | see Result | Where the result goes. | Not null. Written only on success. |
+
+- **Result:** The AB magnitude, in magnitudes. The function writes it to `out` and returns a status code. `out` keeps its old value on error.
+
+- **Errors:**
+
+  - `RM_ASTROOBS_INVALID_INPUT` (1): `flux_density` is not finite or is 0 or below. Change the input so that it is inside its limits, then call again.
+  - `RM_ASTROOBS_NO_VALUE` (2): the result is not finite. Change the input so that it is inside its limits, then call again.
+  - `RM_ASTROOBS_NULL_POINTER` (3): a pointer other than `detail` is null. Pass a valid pointer.
+
+### `flux_density_from_ab_with`
+
+- **In plain words:** The inverse of [ab_magnitude_with](#ab_magnitude_with): the flux density in jansky of an AB magnitude. Example: `flux_density_from_ab_with(&Settings::DEFAULT, 8.9)` is near 1.
+
+- **Call:**
+
+  ```c
+  int32_t rm_astroobs_flux_density_from_ab_with(const uint8_t * settings, double magnitude, double * out, rm_astroobs_error_detail * detail);
+  ```
+
+- **Inputs:**
+
+  | Name | C type | Unit | Meaning | Limits |
+  |---|---|---|---|---|
+  | `settings` | `const uint8_t *` | none | The settings block. | Not null. Made by `rm_astroobs_settings_default`. |
+  | `magnitude` | `double` | none | AB magnitude. | Any finite number. |
+  | `out` | `double *` | see Result | Where the result goes. | Not null. Written only on success. |
+
+- **Result:** The flux density per unit of frequency, in jansky. The function writes it to `out` and returns a status code. `out` keeps its old value on error.
+
+- **Errors:**
+
+  - `RM_ASTROOBS_INVALID_INPUT` (1): `magnitude` is not finite. Change the input so that it is inside its limits, then call again.
+  - `RM_ASTROOBS_NO_VALUE` (2): the result is too large or not finite. Change the input so that it is inside its limits, then call again.
+  - `RM_ASTROOBS_NULL_POINTER` (3): a pointer other than `detail` is null. Pass a valid pointer.
+
+### `st_magnitude_with`
+
+- **In plain words:** Gives the ST magnitude of a flux density per wavelength with the ST zero point of the settings (21.10 by default). Example: `st_magnitude_with(&Settings::DEFAULT, 3.63e-9)` is near 0.
+
+- **Call:**
+
+  ```c
+  int32_t rm_astroobs_st_magnitude_with(const uint8_t * settings, double flux_density, double * out, rm_astroobs_error_detail * detail);
+  ```
+
+- **Inputs:**
+
+  | Name | C type | Unit | Meaning | Limits |
+  |---|---|---|---|---|
+  | `settings` | `const uint8_t *` | none | The settings block. | Not null. Made by `rm_astroobs_settings_default`. |
+  | `flux_density` | `double` | erg per second per square centimetre per angstrom | flux density per unit of wavelength, in erg per second per square centimetre per angstrom. | Finite and above 0. |
+  | `out` | `double *` | see Result | Where the result goes. | Not null. Written only on success. |
+
+- **Result:** The ST magnitude, in magnitudes. The function writes it to `out` and returns a status code. `out` keeps its old value on error.
+
+- **Errors:**
+
+  - `RM_ASTROOBS_INVALID_INPUT` (1): `flux_density` is not finite or is 0 or below. Change the input so that it is inside its limits, then call again.
+  - `RM_ASTROOBS_NO_VALUE` (2): the result is not finite. Change the input so that it is inside its limits, then call again.
+  - `RM_ASTROOBS_NULL_POINTER` (3): a pointer other than `detail` is null. Pass a valid pointer.
+
+### `flux_density_from_st_with`
+
+- **In plain words:** The inverse of [st_magnitude_with](#st_magnitude_with). Example: `flux_density_from_st_with(&Settings::DEFAULT, 0.0)`.
+
+- **Call:**
+
+  ```c
+  int32_t rm_astroobs_flux_density_from_st_with(const uint8_t * settings, double magnitude, double * out, rm_astroobs_error_detail * detail);
+  ```
+
+- **Inputs:**
+
+  | Name | C type | Unit | Meaning | Limits |
+  |---|---|---|---|---|
+  | `settings` | `const uint8_t *` | none | The settings block. | Not null. Made by `rm_astroobs_settings_default`. |
+  | `magnitude` | `double` | none | ST magnitude. | Any finite number. |
+  | `out` | `double *` | see Result | Where the result goes. | Not null. Written only on success. |
+
+- **Result:** The flux density per unit of wavelength, in erg per second per square centimetre per angstrom. The function writes it to `out` and returns a status code. `out` keeps its old value on error.
+
+- **Errors:**
+
+  - `RM_ASTROOBS_INVALID_INPUT` (1): `magnitude` is not finite. Change the input so that it is inside its limits, then call again.
+  - `RM_ASTROOBS_NO_VALUE` (2): the result is too large or not finite. Change the input so that it is inside its limits, then call again.
+  - `RM_ASTROOBS_NULL_POINTER` (3): a pointer other than `detail` is null. Pass a valid pointer.
+
+### `dawes_limit_with`
+
+- **In plain words:** Gives the Dawes limit in radians of an aperture in millimetres with the coefficient of the settings (116 arcsecond times millimetre by default). Example: `dawes_limit_with(&Settings::DEFAULT, 100.0)`.
+
+- **Call:**
+
+  ```c
+  int32_t rm_astroobs_dawes_limit_with(const uint8_t * settings, double aperture, double * out, rm_astroobs_error_detail * detail);
+  ```
+
+- **Inputs:**
+
+  | Name | C type | Unit | Meaning | Limits |
+  |---|---|---|---|---|
+  | `settings` | `const uint8_t *` | none | The settings block. | Not null. Made by `rm_astroobs_settings_default`. |
+  | `aperture` | `double` | millimetres | diameter of the telescope opening, in millimetres. | Finite and above 0. |
+  | `out` | `double *` | see Result | Where the result goes. | Not null. Written only on success. |
+
+- **Result:** The Dawes limit, the smallest angle between two stars that can just be told apart, in radians. It is 116 divided by the aperture in millimetres, in arcseconds. The function writes it to `out` and returns a status code. `out` keeps its old value on error.
+
+- **Errors:**
+
+  - `RM_ASTROOBS_INVALID_INPUT` (1): `aperture` is not finite or is 0 or below. Change the input so that it is inside its limits, then call again.
+  - `RM_ASTROOBS_NULL_POINTER` (3): a pointer other than `detail` is null. Pass a valid pointer.
+
+### `seeing_fwhm_fried_with`
+
+- **In plain words:** Gives the Fried seeing FWHM in radians with the factor of the settings (0.98 by default). Example: `seeing_fwhm_fried_with(&Settings::DEFAULT, 5.0e-7, 0.1)`.
+
+- **Call:**
+
+  ```c
+  int32_t rm_astroobs_seeing_fwhm_fried_with(const uint8_t * settings, double wavelength, double r0, double * out, rm_astroobs_error_detail * detail);
+  ```
+
+- **Inputs:**
+
+  | Name | C type | Unit | Meaning | Limits |
+  |---|---|---|---|---|
+  | `settings` | `const uint8_t *` | none | The settings block. | Not null. Made by `rm_astroobs_settings_default`. |
+  | `wavelength` | `double` | none | of the light. | Finite and above 0. Same length unit as `r0`. |
+  | `r0` | `double` | none | the Fried coherence length of the air at the wavelength. | Finite and above 0. |
+  | `out` | `double *` | see Result | Where the result goes. | Not null. Written only on success. |
+
+- **Result:** The full width at half maximum of the star image, in radians. It is 0.98 times `wavelength` divided by `r0`. The function writes it to `out` and returns a status code. `out` keeps its old value on error.
+
+- **Errors:**
+
+  - `RM_ASTROOBS_INVALID_INPUT` (1): `wavelength` or `r0` is not finite or is 0 or below. Change the input so that it is inside its limits, then call again.
+  - `RM_ASTROOBS_NULL_POINTER` (3): a pointer other than `detail` is null. Pass a valid pointer.
+
+### `seeing_fwhm_power_with`
+
+- **In plain words:** Scales a seeing FWHM to another wavelength with the exponent of the settings (-1/5 by default). Example: `seeing_fwhm_power_with(&Settings::DEFAULT, 1.0, 1.0, 1.0)` gives 1.
+
+- **Call:**
+
+  ```c
+  int32_t rm_astroobs_seeing_fwhm_power_with(const uint8_t * settings, double fwhm_ref, double wavelength, double reference_wavelength, double * out, rm_astroobs_error_detail * detail);
+  ```
+
+- **Inputs:**
+
+  | Name | C type | Unit | Meaning | Limits |
+  |---|---|---|---|---|
+  | `settings` | `const uint8_t *` | none | The settings block. | Not null. Made by `rm_astroobs_settings_default`. |
+  | `fwhm_ref` | `double` | radians | star width measured at the reference wavelength, in radians. | Finite and above 0. |
+  | `wavelength` | `double` | none | the wavelength you want. | Finite and above 0. Same unit as `reference_wavelength`. |
+  | `reference_wavelength` | `double` | none | the wavelength of the measurement. | Finite and above 0. |
+  | `out` | `double *` | see Result | Where the result goes. | Not null. Written only on success. |
+
+- **Result:** The star width at `wavelength`, in radians. It scales as the wavelength to the power minus one fifth. The function writes it to `out` and returns a status code. `out` keeps its old value on error.
+
+- **Errors:**
+
+  - `RM_ASTROOBS_INVALID_INPUT` (1): an input is not finite or is 0 or below. Change the input so that it is inside its limits, then call again.
+  - `RM_ASTROOBS_NULL_POINTER` (3): a pointer other than `detail` is null. Pass a valid pointer.
+
+### `rayleigh_optical_depth_with`
+
+- **In plain words:** Gives the Rayleigh optical depth at a wavelength and pressure with the wavelength exponent of the settings (4 by default). Example: `rayleigh_optical_depth_with(&Settings::DEFAULT, 0.1, 0.5, 1.0, 900.0, 900.0)` gives 1.6.
+
+- **Call:**
+
+  ```c
+  int32_t rm_astroobs_rayleigh_optical_depth_with(const uint8_t * settings, double tau_ref, double wavelength, double wavelength_ref, double pressure, double pressure_ref, double * out, rm_astroobs_error_detail * detail);
+  ```
+
+- **Inputs:**
+
+  | Name | C type | Unit | Meaning | Limits |
+  |---|---|---|---|---|
+  | `settings` | `const uint8_t *` | none | The settings block. | Not null. Made by `rm_astroobs_settings_default`. |
+  | `tau_ref` | `double` | none | optical depth at the reference color and pressure. | Finite and at least 0. |
+  | `wavelength` | `double` | any length unit | the color you want, in any length unit. | Finite and above 0. |
+  | `wavelength_ref` | `double` | the same unit | the reference color, in the same unit. | Finite and above 0. |
+  | `pressure` | `double` | any pressure unit | the air pressure at your site, in any pressure unit. | Finite and at least 0. |
+  | `pressure_ref` | `double` | the same unit | the reference pressure, in the same unit. | Finite and above 0. |
+  | `out` | `double *` | see Result | Where the result goes. | Not null. Written only on success. |
+
+- **Result:** The optical depth at `wavelength` and `pressure`. It has no unit. The function writes it to `out` and returns a status code. `out` keeps its old value on error.
+
+- **Errors:**
+
+  - `RM_ASTROOBS_INVALID_INPUT` (1): an input is not finite or is outside its range. Change the input so that it is inside its limits, then call again.
+  - `RM_ASTROOBS_NO_VALUE` (2): the result is not finite. Change the input so that it is inside its limits, then call again.
+  - `RM_ASTROOBS_NULL_POINTER` (3): a pointer other than `detail` is null. Pass a valid pointer.
+
 ### `magnitude_total`
 
-- **In plain words:** Tells you the magnitude of many sources seen together as one.
+- **In plain words:** Tells you the magnitude of several sources that you cannot tell apart, when they share one magnitude system.
 
 - **Call:**
 
@@ -2607,11 +3953,11 @@ fields are zero. The strings belong to the caller's struct and need no cleanup.
 
 ## Accuracy
 
-Each result was compared with a value that was computed with the `mpmath` package at 60 digits. Part of the results was also compared with `numpy` and `scipy` in double precision. The comparison covers 39 functions, for both number types. The C library gives the same result bits as the Rust code, so the numbers hold for C.
+Each result was compared with a value that was computed with the `mpmath` package at 60 digits. Part of the results was also compared with `numpy` and `scipy` in double precision. The comparison covers the functions that the validation report lists, for both number types where the reference data has both. The C library gives the same result bits as the Rust code, so the numbers hold for C.
 
 The largest error is 10.46 times the machine epsilon of the number type, scaled by the condition of the function. The [validation report](https://github.com/ricemath/ricemath-astro-obs/blob/main/docs/validation-report.json) lists the largest error of each function.
 
-The 14 functions that the report does not list (`optical_depth_power_law`, `angstrom_exponent`, `rayleigh_optical_depth`, `zenith_distance_rate`, `parallactic_angle_rate`, `surface_brightness`, `apparent_magnitude`, `magnitude_error_from_snr`, `refraction_shell_from_apparent`, `refraction_shell_from_true`, `signal_to_noise_ccd`, `exposure_time_ccd`, `limiting_source_rate_ccd` and `magnitude_total`) have their own tests in the repository.
+A function that the report does not list has its own tests in the repository, but no reference values are shown for it in the report.
 
 Not in this language: dawes_limit, seeing_fwhm_fried, seeing_fwhm_power, airmass_young_irvine, airmass_hardie, airmass_rozenberg, airmass_kasten_young, airmass_young, airmass_pickering
 

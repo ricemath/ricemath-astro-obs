@@ -14,6 +14,16 @@ const tools = (
   "R Rscript dotnet"
 ).split(" ");
 const targets = "thumbv7em-none-eabihf wasm32-unknown-unknown x86_64-pc-windows-gnu".split(" ");
+// One limit for every child process of this check: a busy computer can need
+// far longer than 10 seconds to start python3, node or sh.
+const CHILD_TIMEOUT_MS = 60000;
+
+// Names the command and the limit when a child process was stopped by the limit.
+function limitMessage(result, command, limit = CHILD_TIMEOUT_MS) {
+  const stopped = result.error?.code === "ETIMEDOUT" || (result.status === null && result.signal);
+  if (!stopped) return null;
+  return `time limit of ${limit} ms reached: ${command}`;
+}
 
 function sandbox(t) {
   const root = mkdtempSync(join(tmpdir(), "gate-prerequisites-"));
@@ -77,7 +87,7 @@ fi`,
       RICEMATH_JS_TOOLS: join(root, "js"),
     },
     encoding: "utf8",
-    timeout: 3000,
+    timeout: CHILD_TIMEOUT_MS,
   });
 }
 
@@ -89,6 +99,23 @@ function rejected(result, message) {
     /SKIPPED|GATE GREEN|unexpected cargo invocation/,
   );
 }
+
+// Test of the limit itself: a 100 ms limit must stop the process and name it.
+test("a child process stopped by the limit names the command and the limit", () => {
+  const result = spawnSync(process.execPath, ["-e", "setTimeout(() => {}, 60000)"], {
+    encoding: "utf8",
+    timeout: 100,
+  });
+  assert.equal(
+    limitMessage(result, "node -e (sleep)", 100),
+    "time limit of 100 ms reached: node -e (sleep)",
+  );
+  assert.equal(limitMessage({ status: 0, signal: null }, "node"), null);
+  assert.equal(
+    limitMessage({ status: null, signal: "SIGTERM" }, "sh", 60000),
+    "time limit of 60000 ms reached: sh",
+  );
+});
 
 test("gate parses as a complete shell script", () => {
   const result = spawnSync("/bin/bash", ["-n"], {
@@ -168,7 +195,7 @@ function workflowCheck(t, contents) {
     cwd: root,
     env: process.env,
     encoding: "utf8",
-    timeout: 3000,
+    timeout: CHILD_TIMEOUT_MS,
   });
 }
 for (const [name, contents, status] of [
@@ -202,7 +229,7 @@ function runReleaseStep(cwd) {
     cwd,
     env: process.env,
     encoding: "utf8",
-    timeout: 3000,
+    timeout: CHILD_TIMEOUT_MS,
   });
 }
 
@@ -276,7 +303,7 @@ test("committed workflow actions are pinned by full commit hash", () => {
     cwd: repo,
     env: process.env,
     encoding: "utf8",
-    timeout: 3000,
+    timeout: CHILD_TIMEOUT_MS,
   });
   assert.equal(result.status, 0, result.stdout + result.stderr);
 });
@@ -360,7 +387,7 @@ function runPackageStep(t, { list, cargoStatus = 0 }) {
     cwd: repo,
     env: { ...process.env, PATH: `${join(root, "bin")}:${process.env.PATH}` },
     encoding: "utf8",
-    timeout: 10000,
+    timeout: CHILD_TIMEOUT_MS,
   });
 }
 

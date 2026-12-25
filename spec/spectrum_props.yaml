@@ -1,0 +1,30 @@
+# Spec of public functions; checked by tools/check_specs.py.
+name: spectrum_props
+module: spectrum
+status: implemented
+row: ASTROOBS-VALIDATION-REPORT-HAS-EVERY-FUNCTION-1
+functions: [redshift_from_velocity, line_width_km_s, line_width_intrinsic, redshift_from_velocity_with]
+signatures: |
+  pub fn redshift_from_velocity(convention: VelocityConvention, velocity_km_s: f64) -> Result<f64, Error>
+  pub fn line_width_km_s(width: f64, wavelength: f64) -> Result<f64, Error>
+  pub fn line_width_intrinsic(observed_width: f64, instrumental_width: f64) -> Result<f64, Error>
+  pub fn redshift_from_velocity_with(settings: &Settings, velocity_km_s: f64) -> Result<f64, Error>
+summary: "Redshift from velocity, line width in km/s, intrinsic line width; no reference rows, checked by properties"
+fixture: none
+formula: "z from v by the inverse of the convention; dv = c dlambda / lambda; sigma_int = sqrt(sigma_obs^2 - sigma_inst^2)"
+range_note: "width >= 0; wavelength > 0; observed width > 0; instrumental width in [0, observed width]; velocity below c"
+citations:
+  - source: "Doppler velocity conventions and quadrature subtraction of line widths as textbooks give them; source text not read"
+    locator: "missing"
+    read: none
+validation:
+  - route: O
+    what: "closed-form relations, checked by hand-derived values; no reference rows"
+    test: tests/spectrum.rs
+  - route: X
+    what: "bit-for-bit agreement of the _with form with the plain form"
+    test: tests/settings.rs
+  - route: P
+    what: "redshift and velocity round trip; zero instrumental width gives the observed width"
+    test: tests/spectrum.rs
+types: [f64]
