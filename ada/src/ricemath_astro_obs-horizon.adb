@@ -204,4 +204,72 @@ is
       Dx := Factor * Sine * Fns.Cos (Half_Hour);
       return Value_Of ((X * Dy - Y * Dx) / (X * X + Y * Y));
    end Parallactic_Angle_Rate;
+
+   use type Unc.Note_Kind;
+
+   function U_Unwrap (R : Result) return Real is
+   begin
+      if not R.Ok then
+         raise Unc.Plain_Error with Message (R.Failure);
+      end if;
+      return R.Value;
+   end U_Unwrap;
+
+   U_N_Hour_Angle_1 : aliased constant String := "zenith";
+   U_N_Hour_Angle_2 : aliased constant String := "declination";
+   U_N_Hour_Angle_3 : aliased constant String := "latitude";
+   function Hour_Angle_At_Zenith_Distance
+     (Zenith, Declination, Latitude : Unc.Measured;
+      Correlation                   : Unc.Matrix := Unc.Identity (3))
+      return Unc.Propagated
+   is
+      X     : constant Real :=
+        U_Unwrap
+          (Hour_Angle_At_Zenith_Distance
+             (Zenith.Value, Declination.Value, Latitude.Value));
+      D     : constant Real := Latitude.Value - Declination.Value;
+      Big_D : constant Real :=
+        Fns.Cos (Latitude.Value) * Fns.Cos (Declination.Value);
+      Hh    : constant Real :=
+        Fns.Sin ((Zenith.Value + D) * 0.5)
+        * Fns.Sin ((Zenith.Value - D) * 0.5)
+        / Big_D;
+      Dh    : constant Unc.Real_Array (1 .. 3) :=
+        [Fns.Sin (Zenith.Value) / (2.0 * Big_D),
+         Fns.Sin (D)
+         / (2.0 * Big_D)
+         + Hh * Fns.Cos (Latitude.Value) * Fns.Sin (Declination.Value) / Big_D,
+         -Fns.Sin (D) / (2.0 * Big_D)
+         + Hh
+           * Fns.Sin (Latitude.Value)
+           * Fns.Cos (Declination.Value)
+           / Big_D];
+      Q     : constant Real := 1.0 / Fns.Sqrt (Hh * (1.0 - Hh));
+      Sig   : constant Real :=
+        abs (Dh (1) * Zenith.Std_Dev)
+        + abs (Dh (2) * Declination.Std_Dev)
+        + abs (Dh (3) * Latitude.Std_Dev);
+      P     : Unc.Propagated :=
+        Unc.Propagate
+          (Limits      =>
+             [(U_N_Hour_Angle_1'Access, 0.0, Pi),
+              (U_N_Hour_Angle_2'Access, -Half_Pi, Half_Pi),
+              (U_N_Hour_Angle_3'Access, -Half_Pi, Half_Pi)],
+           Plain_Value => X,
+           Gradient    => [Q * Dh (1), Q * Dh (2), Q * Dh (3)],
+           Inputs      => [Zenith.Value, Declination.Value, Latitude.Value],
+           Std_Dev     =>
+             [Zenith.Std_Dev, Declination.Std_Dev, Latitude.Std_Dev],
+           Correlation => Correlation);
+   begin
+      --  The slope is infinite where hav H reaches 0 or 1: near_limit.
+      if P.Note = Unc.No_Note
+        and then Sig > 0.0
+        and then (Hh - 2.0 * Sig < 0.0 or else Hh + 2.0 * Sig > 1.0)
+      then
+         P.Note := Unc.Near_Limit;
+         P.Input := U_N_Hour_Angle_1'Access;
+      end if;
+      return P;
+   end Hour_Angle_At_Zenith_Distance;
 end Ricemath_Astro_Obs.Horizon;

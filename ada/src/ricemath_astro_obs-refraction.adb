@@ -252,4 +252,56 @@ is
       end loop;
       return Value_Of (True_Zenith - Lo);
    end Refraction_Shell_From_True;
+
+   function U_Unwrap (R : Result) return Real is
+   begin
+      if not R.Ok then
+         raise Unc.Plain_Error with Message (R.Failure);
+      end if;
+      return R.Value;
+   end U_Unwrap;
+
+   U_N_Differential_Refraction_1 : aliased constant String := "true_zenith";
+   U_N_Differential_Refraction_2 : aliased constant String := "index_1";
+   U_N_Differential_Refraction_3 : aliased constant String := "index_2";
+   function Differential_Refraction
+     (True_Zenith, Index_1, Index_2 : Unc.Measured;
+      Correlation                   : Unc.Matrix := Unc.Identity (3))
+      return Unc.Propagated
+   is
+      X  : constant Real :=
+        U_Unwrap
+          (Differential_Refraction
+             (True_Zenith.Value, Index_1.Value, Index_2.Value));
+      S  : constant Real := Fns.Sin (True_Zenith.Value);
+      C  : constant Real := Fns.Cos (True_Zenith.Value);
+      function Root_Q (Index : Real) return Real
+      is (if Index < 2.0
+          then Fns.Sqrt ((Index - 1.0) * (Index + 1.0) + C * C)
+          else Index * Fns.Sqrt ((1.0 - S / Index) * (1.0 + S / Index)));
+      Q1 : constant Real := Root_Q (Index_1.Value);
+      Q2 : constant Real := Root_Q (Index_2.Value);
+   begin
+      return
+        Unc.Propagate
+          (Limits      =>
+             [(U_N_Differential_Refraction_1'Access,
+               0.0,
+               Real (1.5707963267948966)),
+              (U_N_Differential_Refraction_2'Access, 1.0, Real'Last),
+              (U_N_Differential_Refraction_3'Access, 1.0, Real'Last)],
+           Plain_Value => X,
+           Gradient    =>
+             [C
+              * (Index_2.Value - Index_1.Value)
+              * (Index_1.Value + Index_2.Value)
+              / ((Q1 + Q2) * Q1 * Q2),
+              -S / (Index_1.Value * Q1),
+              S / (Index_2.Value * Q2)],
+           Inputs      => [True_Zenith.Value, Index_1.Value, Index_2.Value],
+           Std_Dev     =>
+             [True_Zenith.Std_Dev, Index_1.Std_Dev, Index_2.Std_Dev],
+           Correlation => Correlation);
+   end Differential_Refraction;
+
 end Ricemath_Astro_Obs.Refraction;
