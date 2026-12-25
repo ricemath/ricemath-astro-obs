@@ -16,6 +16,9 @@ import (
 func readLines(t *testing.T, path string) []string {
 	t.Helper()
 	data, err := os.ReadFile(filepath.Clean(path))
+	if errors.Is(err, os.ErrNotExist) {
+		repoMissing(t, path)
+	}
 	if err != nil {
 		t.Fatalf("read %s: %v (the gate writes it with the Rust example settings_results)", path, err)
 	}
