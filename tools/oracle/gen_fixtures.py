@@ -59,6 +59,8 @@ BAD = {
     "zen_open": [-0.1, HALF_PI, 2.0, NAN, INF],
     "zen": [-0.1, 1.58, NAN],
     "zen_pi": [-0.1, 3.2, NAN],
+    "zen80": [-0.1, 1.4, NAN],
+    "zen85": [-0.1, 1.49, NAN],
     "ang_pi": [-0.1, PI, NAN],
     "sym": [-HALF_PI, HALF_PI, NAN],
     "lat": [-1.6, 1.6, NAN],
@@ -95,6 +97,8 @@ class Typ:
             "zen_open": 0 <= v < self.half_pi,
             "zen": 0 <= v <= self.half_pi,
             "zen_pi": 0 <= v <= self.pi,
+            "zen80": 0 <= v <= self.r(math.radians(80)),
+            "zen85": 0 <= v <= self.r(math.radians(85)),
             "ang_pi": 0 <= v < self.pi,
             "sym": abs(v) < self.half_pi,
             "lat": abs(v) <= self.half_pi,
@@ -383,6 +387,23 @@ def build_seed_and_optics() -> list[Fn]:
             [[z] for z in ZEN],
             [1.0],
         ),
+        *[
+            scalar(
+                name,
+                [("zenith", rule)],
+                32,
+                [[z] for z in [*ZEN, *([math.radians(lim)] if lim else [])] if z <= math.radians(lim or 90)],
+                [1.0],
+            )
+            for name, rule, lim in [
+                ("airmass_young_irvine", "zen80", 80),
+                ("airmass_hardie", "zen85", 85),
+                ("airmass_rozenberg", "zen_open", 0),
+                ("airmass_kasten_young", "zen_open", 0),
+                ("airmass_young", "zen_open", 0),
+                ("airmass_pickering", "zen_open", 0),
+            ]
+        ],
         scalar(
             "airmass_spherical",
             [zen, ratio],
