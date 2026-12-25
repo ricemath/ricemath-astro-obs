@@ -7,15 +7,15 @@ The formulas are written here from the equations of the task text; no crate code
 from __future__ import annotations
 
 import sys
+from typing import Any
 
 import mpmath as mp
 
-mp.mp.dps = 50
 ZENITH_DEG_STEP = 5
 LIMITS = {"young_irvine": 80, "hardie": 85}
 
 
-def airmass(name: str, zd: int) -> mp.mpf:
+def airmass(name: str, zd: int) -> Any:
     """Return the airmass of formula `name` at zenith angle `zd` degrees."""
     z = mp.radians(mp.mpf(zd))
     c = mp.cos(z)
@@ -42,6 +42,12 @@ def airmass(name: str, zd: int) -> mp.mpf:
 
 def main() -> None:
     """Write the table: name, zenith degrees, airmass."""
+    with mp.workdps(50):
+        write_table()
+
+
+def write_table() -> None:
+    """Write the rows of the table to stdout."""
     names = ["young_irvine", "hardie", "rozenberg", "kasten_young", "young", "pickering"]
     out = sys.stdout
     out.write(
