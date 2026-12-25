@@ -1,0 +1,1 @@
+- removed subprocess+noqa in test_threads_four (S603, noqa banned); in-process reimport
