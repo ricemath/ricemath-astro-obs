@@ -15,6 +15,8 @@ import pytest
 _SPEC = importlib.util.spec_from_file_location(
     "ada_uncertain_coverage", Path(__file__).with_name("test_bdd_ada_uncertain_coverage.py")
 )
+assert _SPEC is not None
+assert _SPEC.loader is not None
 _COVERAGE = importlib.util.module_from_spec(_SPEC)
 _SPEC.loader.exec_module(_COVERAGE)
 ROOT = _COVERAGE.ROOT
@@ -60,7 +62,7 @@ def ada_output(tmp_path_factory: pytest.TempPathFactory) -> str:
     if gprbuild is None:
         pytest.skip("gprbuild is not installed")
     obj = tmp_path_factory.mktemp("ada_first_half")
-    env = {**os.environ, "RICEMATH_ADA_OBJ": str(obj)}
+    env = os.environ | {"RICEMATH_ADA_OBJ": str(obj)}
     build = subprocess.run(
         ["/gprbuild", "-P", "ada/examples/example.gpr", "-p", "-q"],  # literal argv
         executable=gprbuild,  # argv[0] is only a name
