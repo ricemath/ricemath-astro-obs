@@ -82,6 +82,9 @@ use crate::float::Float;
 ///
 /// [`flux_density_from_ab`]: inverse in Jy; [`st_magnitude`]: wavelength-based magnitude;
 /// [`flux_nu_from_lambda`]: convert wavelength density to Jy.
+/// # References
+/// - Method: `docs/methods/fluxdensity.md#ab_magnitude` (kind: constants).
+/// - Oke, J. B.; Gunn, J. E. (1983), Secondary standard stars for absolute spectrophotometry, The Astrophysical Journal 266, 713, doi 10.1086/160817; locator: missing; not read; only named (constants).
 pub fn ab_magnitude<T: Float>(flux_density: T) -> Result<T, Error> {
     check_positive("flux_density", flux_density)?;
     let ab = T::from(89) / T::from(10);
@@ -134,6 +137,9 @@ pub fn ab_magnitude<T: Float>(flux_density: T) -> Result<T, Error> {
 ///
 /// [`ab_magnitude`]: inverse conversion; [`flux_density_from_st`]: ST-system density;
 /// [`flux_lambda_from_nu`]: convert Jy to wavelength density.
+/// # References
+/// - Method: `docs/methods/fluxdensity.md#flux_density_from_ab` (kind: constants).
+/// - Oke, J. B.; Gunn, J. E. (1983), Secondary standard stars for absolute spectrophotometry, The Astrophysical Journal 266, 713, doi 10.1086/160817; locator: missing; not read; only named (constants).
 pub fn flux_density_from_ab<T: Float>(magnitude: T) -> Result<T, Error> {
     check_finite("magnitude", magnitude)?;
     let c = T::from(2) / T::from(5) * T::LN_10;
@@ -189,6 +195,9 @@ pub fn flux_density_from_ab<T: Float>(magnitude: T) -> Result<T, Error> {
 ///
 /// [`flux_density_from_st`]: inverse wavelength density; [`ab_magnitude`]: frequency-based magnitude;
 /// [`flux_lambda_from_nu`]: convert Jy to wavelength density.
+/// # References
+/// - Method: `docs/methods/fluxdensity.md#st_magnitude` (kind: constants).
+/// - No source text was read for this function.
 pub fn st_magnitude<T: Float>(flux_density: T) -> Result<T, Error> {
     check_positive("flux_density", flux_density)?;
     let g = T::from(5) * T::HALF;
@@ -242,6 +251,9 @@ pub fn st_magnitude<T: Float>(flux_density: T) -> Result<T, Error> {
 ///
 /// [`st_magnitude`]: inverse conversion; [`flux_density_from_ab`]: AB-system density;
 /// [`flux_nu_from_lambda`]: convert wavelength density to Jy.
+/// # References
+/// - Method: `docs/methods/fluxdensity.md#flux_density_from_st` (kind: constants).
+/// - No source text was read for this function.
 pub fn flux_density_from_st<T: Float>(magnitude: T) -> Result<T, Error> {
     check_finite("magnitude", magnitude)?;
     let st = T::from(211) / T::from(10);
@@ -301,6 +313,9 @@ pub fn flux_density_from_st<T: Float>(magnitude: T) -> Result<T, Error> {
 /// # See also
 ///
 /// [`flux_lambda_from_nu`]: inverse conversion; [`ab_magnitude`]: magnitude of a positive Jy density.
+/// # References
+/// - Method: `docs/methods/fluxdensity.md#flux_nu_from_lambda` (kind: derived).
+/// - No source text was read for this function.
 pub fn flux_nu_from_lambda<T: Float>(flux_density: T, wavelength: T) -> Result<T, Error> {
     check_finite("flux_density", flux_density)?;
     check_positive("wavelength", wavelength)?;
@@ -358,6 +373,9 @@ pub fn flux_nu_from_lambda<T: Float>(flux_density: T, wavelength: T) -> Result<T
 /// # See also
 ///
 /// [`flux_nu_from_lambda`]: inverse conversion; [`st_magnitude`]: magnitude of a positive wavelength density.
+/// # References
+/// - Method: `docs/methods/fluxdensity.md#flux_lambda_from_nu` (kind: derived).
+/// - No source text was read for this function.
 pub fn flux_lambda_from_nu<T: Float>(flux_density: T, wavelength: T) -> Result<T, Error> {
     check_finite("flux_density", flux_density)?;
     check_positive("wavelength", wavelength)?;
@@ -391,6 +409,8 @@ use crate::settings::{AB_ZERO_POINT, Settings};
 /// use ricemath_astro_obs::{fluxdensity::ab_magnitude_with, settings::Settings};
 /// assert!(ab_magnitude_with(&Settings::DEFAULT, 3631.0).unwrap().abs() < 0.001);
 /// ```
+/// # References
+/// - Same method and sources as [`ab_magnitude`].
 pub fn ab_magnitude_with(settings: &Settings, flux_density: f64) -> Result<f64, Error> {
     check_positive("flux_density", flux_density)?;
     let ab = f64::from(89_u8) / f64::from(10_u8) + (AB_ZERO_POINT - settings.ab_zero_point);
@@ -422,6 +442,8 @@ pub fn ab_magnitude_with(settings: &Settings, flux_density: f64) -> Result<f64, 
 /// use ricemath_astro_obs::{fluxdensity::flux_density_from_ab_with, settings::Settings};
 /// assert!((flux_density_from_ab_with(&Settings::DEFAULT, 8.9).unwrap() - 1.0).abs() < 1e-12);
 /// ```
+/// # References
+/// - Same method and sources as [`flux_density_from_ab`].
 pub fn flux_density_from_ab_with(settings: &Settings, magnitude: f64) -> Result<f64, Error> {
     check_finite("magnitude", magnitude)?;
     let c = f64::from(2_u8) / f64::from(5_u8) * <f64 as Float>::LN_10;
@@ -453,6 +475,8 @@ pub fn flux_density_from_ab_with(settings: &Settings, magnitude: f64) -> Result<
 /// use ricemath_astro_obs::{fluxdensity::st_magnitude_with, settings::Settings};
 /// assert!(st_magnitude_with(&Settings::DEFAULT, 3.63e-9).unwrap().abs() < 0.01);
 /// ```
+/// # References
+/// - Same method and sources as [`st_magnitude`].
 pub fn st_magnitude_with(settings: &Settings, flux_density: f64) -> Result<f64, Error> {
     check_positive("flux_density", flux_density)?;
     let g = f64::from(5_u8) * <f64 as Float>::HALF;
@@ -483,6 +507,8 @@ pub fn st_magnitude_with(settings: &Settings, flux_density: f64) -> Result<f64, 
 /// use ricemath_astro_obs::{fluxdensity::flux_density_from_st_with, settings::Settings};
 /// assert!(flux_density_from_st_with(&Settings::DEFAULT, 0.0).unwrap() > 0.0);
 /// ```
+/// # References
+/// - Same method and sources as [`flux_density_from_st`].
 pub fn flux_density_from_st_with(settings: &Settings, magnitude: f64) -> Result<f64, Error> {
     check_finite("magnitude", magnitude)?;
     let sum = magnitude + settings.st_zero_point;
@@ -527,6 +553,8 @@ use crate::uncertain::{
 /// # See also
 ///
 /// [`ab_magnitude`], the plain call; [`Measured`] and [`Uncertain`].
+/// # References
+/// - Same method and sources as [`ab_magnitude`].
 pub fn ab_magnitude_propagate(
     value: [f64; 1],
     std_dev: [f64; 1],
@@ -573,6 +601,8 @@ pub fn ab_magnitude_propagate(
 /// # See also
 ///
 /// [`ab_magnitude`], the plain call; [`Measured`] and [`Uncertain`].
+/// # References
+/// - Same method and sources as [`ab_magnitude`].
 pub fn ab_magnitude_u(flux_density: Measured<f64>) -> Result<Uncertain<f64>, UncertainError> {
     ab_magnitude_propagate([flux_density.value()], [flux_density.std_dev()], None).map(|p| p.output)
 }
@@ -608,6 +638,8 @@ pub fn ab_magnitude_u(flux_density: Measured<f64>) -> Result<Uncertain<f64>, Unc
 /// # See also
 ///
 /// [`ab_magnitude`], the plain call; [`Measured`] and [`Uncertain`].
+/// # References
+/// - Same method and sources as [`ab_magnitude`].
 pub fn ab_magnitude_u_f32(flux_density: Measured<f32>) -> Result<Uncertain<f32>, UncertainError> {
     let x = ab_magnitude(flux_density.value())?;
     let p = ab_magnitude_propagate(
@@ -650,6 +682,8 @@ pub fn ab_magnitude_u_f32(flux_density: Measured<f32>) -> Result<Uncertain<f32>,
 /// # See also
 ///
 /// [`flux_density_from_ab`], the plain call; [`Measured`] and [`Uncertain`].
+/// # References
+/// - Same method and sources as [`flux_density_from_ab`].
 pub fn flux_density_from_ab_propagate(
     value: [f64; 1],
     std_dev: [f64; 1],
@@ -696,6 +730,8 @@ pub fn flux_density_from_ab_propagate(
 /// # See also
 ///
 /// [`flux_density_from_ab`], the plain call; [`Measured`] and [`Uncertain`].
+/// # References
+/// - Same method and sources as [`flux_density_from_ab`].
 pub fn flux_density_from_ab_u(magnitude: Measured<f64>) -> Result<Uncertain<f64>, UncertainError> {
     flux_density_from_ab_propagate([magnitude.value()], [magnitude.std_dev()], None)
         .map(|p| p.output)
@@ -732,6 +768,8 @@ pub fn flux_density_from_ab_u(magnitude: Measured<f64>) -> Result<Uncertain<f64>
 /// # See also
 ///
 /// [`flux_density_from_ab`], the plain call; [`Measured`] and [`Uncertain`].
+/// # References
+/// - Same method and sources as [`flux_density_from_ab`].
 pub fn flux_density_from_ab_u_f32(
     magnitude: Measured<f32>,
 ) -> Result<Uncertain<f32>, UncertainError> {
@@ -776,6 +814,8 @@ pub fn flux_density_from_ab_u_f32(
 /// # See also
 ///
 /// [`st_magnitude`], the plain call; [`Measured`] and [`Uncertain`].
+/// # References
+/// - Same method and sources as [`st_magnitude`].
 pub fn st_magnitude_propagate(
     value: [f64; 1],
     std_dev: [f64; 1],
@@ -822,6 +862,8 @@ pub fn st_magnitude_propagate(
 /// # See also
 ///
 /// [`st_magnitude`], the plain call; [`Measured`] and [`Uncertain`].
+/// # References
+/// - Same method and sources as [`st_magnitude`].
 pub fn st_magnitude_u(flux_density: Measured<f64>) -> Result<Uncertain<f64>, UncertainError> {
     st_magnitude_propagate([flux_density.value()], [flux_density.std_dev()], None).map(|p| p.output)
 }
@@ -857,6 +899,8 @@ pub fn st_magnitude_u(flux_density: Measured<f64>) -> Result<Uncertain<f64>, Unc
 /// # See also
 ///
 /// [`st_magnitude`], the plain call; [`Measured`] and [`Uncertain`].
+/// # References
+/// - Same method and sources as [`st_magnitude`].
 pub fn st_magnitude_u_f32(flux_density: Measured<f32>) -> Result<Uncertain<f32>, UncertainError> {
     let x = st_magnitude(flux_density.value())?;
     let p = st_magnitude_propagate(
@@ -899,6 +943,8 @@ pub fn st_magnitude_u_f32(flux_density: Measured<f32>) -> Result<Uncertain<f32>,
 /// # See also
 ///
 /// [`flux_density_from_st`], the plain call; [`Measured`] and [`Uncertain`].
+/// # References
+/// - Same method and sources as [`flux_density_from_st`].
 pub fn flux_density_from_st_propagate(
     value: [f64; 1],
     std_dev: [f64; 1],
@@ -945,6 +991,8 @@ pub fn flux_density_from_st_propagate(
 /// # See also
 ///
 /// [`flux_density_from_st`], the plain call; [`Measured`] and [`Uncertain`].
+/// # References
+/// - Same method and sources as [`flux_density_from_st`].
 pub fn flux_density_from_st_u(magnitude: Measured<f64>) -> Result<Uncertain<f64>, UncertainError> {
     flux_density_from_st_propagate([magnitude.value()], [magnitude.std_dev()], None)
         .map(|p| p.output)
@@ -981,6 +1029,8 @@ pub fn flux_density_from_st_u(magnitude: Measured<f64>) -> Result<Uncertain<f64>
 /// # See also
 ///
 /// [`flux_density_from_st`], the plain call; [`Measured`] and [`Uncertain`].
+/// # References
+/// - Same method and sources as [`flux_density_from_st`].
 pub fn flux_density_from_st_u_f32(
     magnitude: Measured<f32>,
 ) -> Result<Uncertain<f32>, UncertainError> {
@@ -1068,6 +1118,8 @@ fn flux_nu_from_lambda_gradient(v: [f64; 2]) -> [f64; 2] {
 /// # See also
 ///
 /// [`flux_nu_from_lambda`], the plain call; [`Measured`] and [`Uncertain`].
+/// # References
+/// - Same method and sources as [`flux_nu_from_lambda`].
 pub fn flux_nu_from_lambda_propagate(
     value: [f64; 2],
     std_dev: [f64; 2],
@@ -1106,6 +1158,8 @@ pub fn flux_nu_from_lambda_propagate(
 /// # See also
 ///
 /// [`flux_nu_from_lambda`], the plain call; [`Measured`] and [`Uncertain`].
+/// # References
+/// - Same method and sources as [`flux_nu_from_lambda`].
 pub fn flux_nu_from_lambda_u(
     flux_density: Measured<f64>,
     wavelength: Measured<f64>,
@@ -1151,6 +1205,8 @@ pub fn flux_nu_from_lambda_u(
 /// # See also
 ///
 /// [`flux_nu_from_lambda`], the plain call; [`Measured`] and [`Uncertain`].
+/// # References
+/// - Same method and sources as [`flux_nu_from_lambda`].
 pub fn flux_nu_from_lambda_u_f32(
     flux_density: Measured<f32>,
     wavelength: Measured<f32>,
@@ -1249,6 +1305,8 @@ fn flux_lambda_from_nu_gradient(v: [f64; 2]) -> [f64; 2] {
 /// # See also
 ///
 /// [`flux_lambda_from_nu`], the plain call; [`Measured`] and [`Uncertain`].
+/// # References
+/// - Same method and sources as [`flux_lambda_from_nu`].
 pub fn flux_lambda_from_nu_propagate(
     value: [f64; 2],
     std_dev: [f64; 2],
@@ -1287,6 +1345,8 @@ pub fn flux_lambda_from_nu_propagate(
 /// # See also
 ///
 /// [`flux_lambda_from_nu`], the plain call; [`Measured`] and [`Uncertain`].
+/// # References
+/// - Same method and sources as [`flux_lambda_from_nu`].
 pub fn flux_lambda_from_nu_u(
     flux_density: Measured<f64>,
     wavelength: Measured<f64>,
@@ -1332,6 +1392,8 @@ pub fn flux_lambda_from_nu_u(
 /// # See also
 ///
 /// [`flux_lambda_from_nu`], the plain call; [`Measured`] and [`Uncertain`].
+/// # References
+/// - Same method and sources as [`flux_lambda_from_nu`].
 pub fn flux_lambda_from_nu_u_f32(
     flux_density: Measured<f32>,
     wavelength: Measured<f32>,

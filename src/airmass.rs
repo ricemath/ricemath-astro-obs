@@ -67,6 +67,9 @@ use crate::float::Float;
 ///
 /// [`airmass_spherical`]: uniform spherical shell;
 /// [`airmass_exponential`](crate::airmass_exponential): exponential spherical atmosphere.
+/// # References
+/// - Method: `docs/methods/airmass.md#airmass_plane_parallel` (kind: definition).
+/// - No source text was read for this function.
 pub fn airmass_plane_parallel<T: Float>(zenith: T) -> Result<T, Error> {
     check_half_open(
         "zenith",
@@ -126,6 +129,9 @@ pub fn airmass_plane_parallel<T: Float>(zenith: T) -> Result<T, Error> {
 ///
 /// [`airmass_plane_parallel`]: flat-atmosphere limit;
 /// [`airmass_exponential`](crate::airmass_exponential): density decreases with height.
+/// # References
+/// - Method: `docs/methods/airmass.md#airmass_spherical` (kind: derived).
+/// - No source text was read for this function.
 pub fn airmass_spherical<T: Float>(zenith: T, radius_ratio: T) -> Result<T, Error> {
     check_closed(
         "zenith",
@@ -181,6 +187,8 @@ use crate::uncertain::{Limit, Measured, Propagated, Uncertain, UncertainError, n
 /// # See also
 ///
 /// [`airmass_plane_parallel`], the plain call; [`Measured`] and [`Uncertain`].
+/// # References
+/// - Same method and sources as [`airmass_plane_parallel`].
 pub fn airmass_plane_parallel_propagate(
     value: [f64; 1],
     std_dev: [f64; 1],
@@ -230,6 +238,8 @@ pub fn airmass_plane_parallel_propagate(
 /// # See also
 ///
 /// [`airmass_plane_parallel`], the plain call; [`Measured`] and [`Uncertain`].
+/// # References
+/// - Same method and sources as [`airmass_plane_parallel`].
 pub fn airmass_plane_parallel_u(zenith: Measured<f64>) -> Result<Uncertain<f64>, UncertainError> {
     airmass_plane_parallel_propagate([zenith.value()], [zenith.std_dev()], None).map(|p| p.output)
 }
@@ -265,6 +275,8 @@ pub fn airmass_plane_parallel_u(zenith: Measured<f64>) -> Result<Uncertain<f64>,
 /// # See also
 ///
 /// [`airmass_plane_parallel`], the plain call; [`Measured`] and [`Uncertain`].
+/// # References
+/// - Same method and sources as [`airmass_plane_parallel`].
 pub fn airmass_plane_parallel_u_f32(
     zenith: Measured<f32>,
 ) -> Result<Uncertain<f32>, UncertainError> {
@@ -309,6 +321,8 @@ pub fn airmass_plane_parallel_u_f32(
 /// # See also
 ///
 /// [`airmass_spherical`], the plain call; [`Measured`] and [`Uncertain`].
+/// # References
+/// - Same method and sources as [`airmass_spherical`].
 pub fn airmass_spherical_propagate(
     value: [f64; 2],
     std_dev: [f64; 2],
@@ -372,6 +386,8 @@ pub fn airmass_spherical_propagate(
 /// # See also
 ///
 /// [`airmass_spherical`], the plain call; [`Measured`] and [`Uncertain`].
+/// # References
+/// - Same method and sources as [`airmass_spherical`].
 pub fn airmass_spherical_u(
     zenith: Measured<f64>,
     radius_ratio: Measured<f64>,
@@ -415,6 +431,8 @@ pub fn airmass_spherical_u(
 /// # See also
 ///
 /// [`airmass_spherical`], the plain call; [`Measured`] and [`Uncertain`].
+/// # References
+/// - Same method and sources as [`airmass_spherical`].
 pub fn airmass_spherical_u_f32(
     zenith: Measured<f32>,
     radius_ratio: Measured<f32>,
@@ -495,6 +513,10 @@ fn degrees<T: Float>(deg: u16) -> T {
 /// let x = airmass_young_irvine(0.0_f64).unwrap();
 /// assert!((x - 1.0).abs() < 1e-12);
 /// ```
+/// # References
+/// - Method: `docs/methods/airmass.md#airmass_young_irvine` (kind: published).
+/// - Young, A. T.; Irvine, W. M. (1967), Multicolor photoelectric photometry of the brighter planets. I. Program and Procedure, The Astronomical Journal 72, 945, doi 10.1086/110366; locator: missing; not read; only named (see-also).
+/// - Wikipedia contributors (2026), Air mass (astronomy), <https://en.wikipedia.org/wiki/Air_mass_(astronomy)>; locator: section "Interpolative formulas"; taken from another work that was read (formula).
 pub fn airmass_young_irvine<T: Float>(zenith: T) -> Result<T, Error> {
     check_closed(
         "zenith",
@@ -547,6 +569,9 @@ pub fn airmass_young_irvine<T: Float>(zenith: T) -> Result<T, Error> {
 /// let x = airmass_hardie(0.0_f64).unwrap();
 /// assert!((x - 1.0).abs() < 1e-12);
 /// ```
+/// # References
+/// - Method: `docs/methods/airmass.md#airmass_hardie` (kind: published).
+/// - Wikipedia contributors (2026), Air mass (astronomy), <https://en.wikipedia.org/wiki/Air_mass_(astronomy)>; locator: section "Interpolative formulas"; taken from another work that was read (formula).
 pub fn airmass_hardie<T: Float>(zenith: T) -> Result<T, Error> {
     check_closed(
         "zenith",
@@ -603,6 +628,9 @@ pub fn airmass_hardie<T: Float>(zenith: T) -> Result<T, Error> {
 /// let x = airmass_rozenberg(core::f64::consts::FRAC_PI_2).unwrap();
 /// assert!((x - 40.0).abs() < 1e-9);
 /// ```
+/// # References
+/// - Method: `docs/methods/airmass.md#airmass_rozenberg` (kind: published).
+/// - Wikipedia contributors (2026), Air mass (astronomy), <https://en.wikipedia.org/wiki/Air_mass_(astronomy)>; locator: section "Interpolative formulas"; taken from another work that was read (formula).
 pub fn airmass_rozenberg<T: Float>(zenith: T) -> Result<T, Error> {
     check_closed(
         "zenith",
@@ -654,6 +682,10 @@ pub fn airmass_rozenberg<T: Float>(zenith: T) -> Result<T, Error> {
 /// let x = airmass_kasten_young(core::f64::consts::FRAC_PI_2).unwrap();
 /// assert!((x - 37.9).abs() < 0.1);
 /// ```
+/// # References
+/// - Method: `docs/methods/airmass.md#airmass_kasten_young` (kind: published).
+/// - Kasten, F.; Young, A. T. (1989), Revised optical air mass tables and approximation formula, Applied Optics 28(22), 4735, doi 10.1364/ao.28.004735; locator: missing; not read; only named (see-also).
+/// - Wikipedia contributors (2026), Air mass (astronomy), <https://en.wikipedia.org/wiki/Air_mass_(astronomy)>; locator: section "Interpolative formulas"; taken from another work that was read (formula).
 pub fn airmass_kasten_young<T: Float>(zenith: T) -> Result<T, Error> {
     check_closed(
         "zenith",
@@ -706,6 +738,10 @@ pub fn airmass_kasten_young<T: Float>(zenith: T) -> Result<T, Error> {
 /// let x = airmass_young(0.0_f64).unwrap();
 /// assert!((x - 1.0).abs() < 1e-6);
 /// ```
+/// # References
+/// - Method: `docs/methods/airmass.md#airmass_young` (kind: published).
+/// - Young, A. T. (1994), Air mass and refraction, Applied Optics 33(6), 1108, doi 10.1364/ao.33.001108; locator: missing; not read; only named (see-also).
+/// - Wikipedia contributors (2026), Air mass (astronomy), <https://en.wikipedia.org/wiki/Air_mass_(astronomy)>; locator: section "Interpolative formulas"; taken from another work that was read (formula).
 pub fn airmass_young<T: Float>(zenith: T) -> Result<T, Error> {
     check_closed(
         "zenith",
@@ -765,6 +801,9 @@ pub fn airmass_young<T: Float>(zenith: T) -> Result<T, Error> {
 /// let x = airmass_pickering(0.0_f64).unwrap();
 /// assert!((x - 1.0).abs() < 1e-6);
 /// ```
+/// # References
+/// - Method: `docs/methods/airmass.md#airmass_pickering` (kind: published).
+/// - Wikipedia contributors (2026), Air mass (astronomy), <https://en.wikipedia.org/wiki/Air_mass_(astronomy)>; locator: section "Interpolative formulas"; taken from another work that was read (formula).
 pub fn airmass_pickering<T: Float>(zenith: T) -> Result<T, Error> {
     check_closed(
         "zenith",

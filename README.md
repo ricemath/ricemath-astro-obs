@@ -6,6 +6,10 @@ This library does the sums that an observer of the night sky needs. It answers q
 
 This page is for Rust. The crate has no `unsafe` code, allocates no memory, and works in `no_std` mode. All maths goes through `libm`, so results have the same bits on every platform.
 
+<!-- bibliography -->
+Sources: 151 of 297 public functions show a complete source and method; 146 are still in the gap list ([bibliography](docs/pages/bibliography.md)).
+<!-- /bibliography -->
+
 ## Install
 
 ```sh

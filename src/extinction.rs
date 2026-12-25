@@ -78,6 +78,9 @@ use crate::{Error, Float, LineFit};
 ///
 /// [`extra_atmospheric_magnitude`]: inverse correction; [`langley_fit`]: estimate the coefficient;
 /// [`transmission`]: attenuation as a flux fraction.
+/// # References
+/// - Method: `docs/methods/extinction.md#observed_magnitude` (kind: definition).
+/// - No source text was read for this function.
 pub fn observed_magnitude<T: Float>(magnitude: T, coefficient: T, airmass: T) -> Result<T, Error> {
     check_finite("magnitude", magnitude)?;
     check_finite("coefficient", coefficient)?;
@@ -125,6 +128,9 @@ pub fn observed_magnitude<T: Float>(magnitude: T, coefficient: T, airmass: T) ->
 /// # See also
 ///
 /// [`observed_magnitude`]: inverse correction; [`langley_fit`]: fit the extra-atmospheric intercept.
+/// # References
+/// - Method: `docs/methods/extinction.md#extra_atmospheric_magnitude` (kind: definition).
+/// - No source text was read for this function.
 pub fn extra_atmospheric_magnitude<T: Float>(
     magnitude: T,
     coefficient: T,
@@ -177,6 +183,9 @@ pub fn extra_atmospheric_magnitude<T: Float>(
 ///
 /// [`optical_depth_from_extinction`]: convert a magnitude coefficient to optical depth;
 /// [`observed_magnitude`]: attenuation expressed in magnitudes.
+/// # References
+/// - Method: `docs/methods/extinction.md#transmission` (kind: definition).
+/// - No source text was read for this function.
 pub fn transmission<T: Float>(optical_depth: T, airmass: T) -> Result<T, Error> {
     check_closed(
         "optical_depth",
@@ -228,6 +237,9 @@ pub fn transmission<T: Float>(optical_depth: T, airmass: T) -> Result<T, Error> 
 /// # See also
 ///
 /// [`optical_depth_from_extinction`]: inverse conversion; [`observed_magnitude`]: apply the coefficient.
+/// # References
+/// - Method: `docs/methods/extinction.md#extinction_from_optical_depth` (kind: derived).
+/// - No source text was read for this function.
 pub fn extinction_from_optical_depth<T: Float>(optical_depth: T) -> Result<T, Error> {
     check_finite("optical_depth", optical_depth)?;
     value(T::from(5) * T::HALF * T::LOG10_E * optical_depth)
@@ -271,6 +283,9 @@ pub fn extinction_from_optical_depth<T: Float>(optical_depth: T) -> Result<T, Er
 /// # See also
 ///
 /// [`extinction_from_optical_depth`]: inverse conversion; [`transmission`]: apply optical depth.
+/// # References
+/// - Method: `docs/methods/extinction.md#optical_depth_from_extinction` (kind: derived).
+/// - No source text was read for this function.
 pub fn optical_depth_from_extinction<T: Float>(coefficient: T) -> Result<T, Error> {
     check_finite("coefficient", coefficient)?;
     value(T::from(2) / T::from(5) * T::LN_10 * coefficient)
@@ -330,6 +345,9 @@ pub fn optical_depth_from_extinction<T: Float>(coefficient: T) -> Result<T, Erro
 ///
 /// [`observed_magnitude`]: predict an observed magnitude;
 /// [`extra_atmospheric_magnitude`]: correct one observation with a known coefficient.
+/// # References
+/// - Method: `docs/methods/extinction.md#langley_fit` (kind: derived).
+/// - No source text was read for this function.
 pub fn langley_fit<T: Float>(airmass: &[T], magnitude: &[T]) -> Result<LineFit<T>, Error> {
     if airmass.len() != magnitude.len() {
         return Err(invalid("magnitude", "must have the same length as airmass"));
@@ -422,6 +440,9 @@ fn check_tau<T: Float>(name: &'static str, tau: T) -> Result<(), Error> {
 ///
 /// [`angstrom_exponent`]: the inverse, find the exponent from two depths;
 /// [`rayleigh_optical_depth`]: the fixed exponent 4 with pressure.
+/// # References
+/// - Method: `docs/methods/extinction.md#optical_depth_power_law` (kind: definition).
+/// - No source text was read for this function.
 pub fn optical_depth_power_law<T: Float>(
     tau_ref: T,
     wavelength: T,
@@ -473,6 +494,9 @@ pub fn optical_depth_power_law<T: Float>(
 /// # See also
 ///
 /// [`optical_depth_power_law`]: the forward relation; [`rayleigh_optical_depth`]: exponent 4.
+/// # References
+/// - Method: `docs/methods/extinction.md#angstrom_exponent` (kind: derived).
+/// - No source text was read for this function.
 pub fn angstrom_exponent<T: Float>(
     tau_1: T,
     wavelength_1: T,
@@ -526,6 +550,9 @@ pub fn angstrom_exponent<T: Float>(
 ///
 /// [`optical_depth_power_law`]: the same law with a free exponent;
 /// [`transmission`]: the flux fraction for an optical depth.
+/// # References
+/// - Method: `docs/methods/extinction.md#rayleigh_optical_depth` (kind: textbook).
+/// - No source text was read for this function.
 pub fn rayleigh_optical_depth<T: Float>(
     tau_ref: T,
     wavelength: T,
@@ -571,6 +598,8 @@ use crate::settings::Settings;
 /// let t = rayleigh_optical_depth_with(&Settings::DEFAULT, 0.1, 0.5, 1.0, 900.0, 900.0);
 /// assert_eq!(t, Ok(1.6));
 /// ```
+/// # References
+/// - Same method and sources as [`rayleigh_optical_depth`].
 pub fn rayleigh_optical_depth_with(
     settings: &Settings,
     tau_ref: f64,
@@ -628,6 +657,8 @@ use crate::uncertain::{Limit, Measured, Propagated, Uncertain, UncertainError, n
 /// # See also
 ///
 /// [`observed_magnitude`], the plain call; [`Measured`] and [`Uncertain`].
+/// # References
+/// - Same method and sources as [`observed_magnitude`].
 pub fn observed_magnitude_propagate(
     value: [f64; 3],
     std_dev: [f64; 3],
@@ -686,6 +717,8 @@ pub fn observed_magnitude_propagate(
 /// # See also
 ///
 /// [`observed_magnitude`], the plain call; [`Measured`] and [`Uncertain`].
+/// # References
+/// - Same method and sources as [`observed_magnitude`].
 pub fn observed_magnitude_u(
     magnitude: Measured<f64>,
     coefficient: Measured<f64>,
@@ -734,6 +767,8 @@ pub fn observed_magnitude_u(
 /// # See also
 ///
 /// [`observed_magnitude`], the plain call; [`Measured`] and [`Uncertain`].
+/// # References
+/// - Same method and sources as [`observed_magnitude`].
 pub fn observed_magnitude_u_f32(
     magnitude: Measured<f32>,
     coefficient: Measured<f32>,
@@ -788,6 +823,8 @@ pub fn observed_magnitude_u_f32(
 /// # See also
 ///
 /// [`extra_atmospheric_magnitude`], the plain call; [`Measured`] and [`Uncertain`].
+/// # References
+/// - Same method and sources as [`extra_atmospheric_magnitude`].
 pub fn extra_atmospheric_magnitude_propagate(
     value: [f64; 3],
     std_dev: [f64; 3],
@@ -846,6 +883,8 @@ pub fn extra_atmospheric_magnitude_propagate(
 /// # See also
 ///
 /// [`extra_atmospheric_magnitude`], the plain call; [`Measured`] and [`Uncertain`].
+/// # References
+/// - Same method and sources as [`extra_atmospheric_magnitude`].
 pub fn extra_atmospheric_magnitude_u(
     magnitude: Measured<f64>,
     coefficient: Measured<f64>,
@@ -894,6 +933,8 @@ pub fn extra_atmospheric_magnitude_u(
 /// # See also
 ///
 /// [`extra_atmospheric_magnitude`], the plain call; [`Measured`] and [`Uncertain`].
+/// # References
+/// - Same method and sources as [`extra_atmospheric_magnitude`].
 pub fn extra_atmospheric_magnitude_u_f32(
     magnitude: Measured<f32>,
     coefficient: Measured<f32>,
@@ -948,6 +989,8 @@ pub fn extra_atmospheric_magnitude_u_f32(
 /// # See also
 ///
 /// [`transmission`], the plain call; [`Measured`] and [`Uncertain`].
+/// # References
+/// - Same method and sources as [`transmission`].
 pub fn transmission_propagate(
     value: [f64; 2],
     std_dev: [f64; 2],
@@ -1001,6 +1044,8 @@ pub fn transmission_propagate(
 /// # See also
 ///
 /// [`transmission`], the plain call; [`Measured`] and [`Uncertain`].
+/// # References
+/// - Same method and sources as [`transmission`].
 pub fn transmission_u(
     optical_depth: Measured<f64>,
     airmass: Measured<f64>,
@@ -1044,6 +1089,8 @@ pub fn transmission_u(
 /// # See also
 ///
 /// [`transmission`], the plain call; [`Measured`] and [`Uncertain`].
+/// # References
+/// - Same method and sources as [`transmission`].
 pub fn transmission_u_f32(
     optical_depth: Measured<f32>,
     airmass: Measured<f32>,
@@ -1092,6 +1139,8 @@ pub fn transmission_u_f32(
 /// # See also
 ///
 /// [`extinction_from_optical_depth`], the plain call; [`Measured`] and [`Uncertain`].
+/// # References
+/// - Same method and sources as [`extinction_from_optical_depth`].
 pub fn extinction_from_optical_depth_propagate(
     value: [f64; 1],
     std_dev: [f64; 1],
@@ -1138,6 +1187,8 @@ pub fn extinction_from_optical_depth_propagate(
 /// # See also
 ///
 /// [`extinction_from_optical_depth`], the plain call; [`Measured`] and [`Uncertain`].
+/// # References
+/// - Same method and sources as [`extinction_from_optical_depth`].
 pub fn extinction_from_optical_depth_u(
     optical_depth: Measured<f64>,
 ) -> Result<Uncertain<f64>, UncertainError> {
@@ -1180,6 +1231,8 @@ pub fn extinction_from_optical_depth_u(
 /// # See also
 ///
 /// [`extinction_from_optical_depth`], the plain call; [`Measured`] and [`Uncertain`].
+/// # References
+/// - Same method and sources as [`extinction_from_optical_depth`].
 pub fn extinction_from_optical_depth_u_f32(
     optical_depth: Measured<f32>,
 ) -> Result<Uncertain<f32>, UncertainError> {
@@ -1224,6 +1277,8 @@ pub fn extinction_from_optical_depth_u_f32(
 /// # See also
 ///
 /// [`optical_depth_from_extinction`], the plain call; [`Measured`] and [`Uncertain`].
+/// # References
+/// - Same method and sources as [`optical_depth_from_extinction`].
 pub fn optical_depth_from_extinction_propagate(
     value: [f64; 1],
     std_dev: [f64; 1],
@@ -1270,6 +1325,8 @@ pub fn optical_depth_from_extinction_propagate(
 /// # See also
 ///
 /// [`optical_depth_from_extinction`], the plain call; [`Measured`] and [`Uncertain`].
+/// # References
+/// - Same method and sources as [`optical_depth_from_extinction`].
 pub fn optical_depth_from_extinction_u(
     coefficient: Measured<f64>,
 ) -> Result<Uncertain<f64>, UncertainError> {
@@ -1308,6 +1365,8 @@ pub fn optical_depth_from_extinction_u(
 /// # See also
 ///
 /// [`optical_depth_from_extinction`], the plain call; [`Measured`] and [`Uncertain`].
+/// # References
+/// - Same method and sources as [`optical_depth_from_extinction`].
 pub fn optical_depth_from_extinction_u_f32(
     coefficient: Measured<f32>,
 ) -> Result<Uncertain<f32>, UncertainError> {
@@ -1352,6 +1411,8 @@ pub fn optical_depth_from_extinction_u_f32(
 /// # See also
 ///
 /// [`optical_depth_power_law`], the plain call; [`Measured`] and [`Uncertain`].
+/// # References
+/// - Same method and sources as [`optical_depth_power_law`].
 pub fn optical_depth_power_law_propagate(
     value: [f64; 4],
     std_dev: [f64; 4],
@@ -1419,6 +1480,8 @@ pub fn optical_depth_power_law_propagate(
 /// # See also
 ///
 /// [`optical_depth_power_law`], the plain call; [`Measured`] and [`Uncertain`].
+/// # References
+/// - Same method and sources as [`optical_depth_power_law`].
 pub fn optical_depth_power_law_u(
     tau_ref: Measured<f64>,
     wavelength: Measured<f64>,
@@ -1474,6 +1537,8 @@ pub fn optical_depth_power_law_u(
 /// # See also
 ///
 /// [`optical_depth_power_law`], the plain call; [`Measured`] and [`Uncertain`].
+/// # References
+/// - Same method and sources as [`optical_depth_power_law`].
 pub fn optical_depth_power_law_u_f32(
     tau_ref: Measured<f32>,
     wavelength: Measured<f32>,
@@ -1536,6 +1601,8 @@ pub fn optical_depth_power_law_u_f32(
 /// # See also
 ///
 /// [`angstrom_exponent`], the plain call; [`Measured`] and [`Uncertain`].
+/// # References
+/// - Same method and sources as [`angstrom_exponent`].
 pub fn angstrom_exponent_propagate(
     value: [f64; 4],
     std_dev: [f64; 4],
@@ -1607,6 +1674,8 @@ pub fn angstrom_exponent_propagate(
 /// # See also
 ///
 /// [`angstrom_exponent`], the plain call; [`Measured`] and [`Uncertain`].
+/// # References
+/// - Same method and sources as [`angstrom_exponent`].
 pub fn angstrom_exponent_u(
     tau_1: Measured<f64>,
     wavelength_1: Measured<f64>,
@@ -1662,6 +1731,8 @@ pub fn angstrom_exponent_u(
 /// # See also
 ///
 /// [`angstrom_exponent`], the plain call; [`Measured`] and [`Uncertain`].
+/// # References
+/// - Same method and sources as [`angstrom_exponent`].
 pub fn angstrom_exponent_u_f32(
     tau_1: Measured<f32>,
     wavelength_1: Measured<f32>,
@@ -1724,6 +1795,8 @@ pub fn angstrom_exponent_u_f32(
 /// # See also
 ///
 /// [`rayleigh_optical_depth`], the plain call; [`Measured`] and [`Uncertain`].
+/// # References
+/// - Same method and sources as [`rayleigh_optical_depth`].
 pub fn rayleigh_optical_depth_propagate(
     value: [f64; 5],
     std_dev: [f64; 5],
@@ -1802,6 +1875,8 @@ pub fn rayleigh_optical_depth_propagate(
 /// # See also
 ///
 /// [`rayleigh_optical_depth`], the plain call; [`Measured`] and [`Uncertain`].
+/// # References
+/// - Same method and sources as [`rayleigh_optical_depth`].
 pub fn rayleigh_optical_depth_u(
     tau_ref: Measured<f64>,
     wavelength: Measured<f64>,
@@ -1860,6 +1935,8 @@ pub fn rayleigh_optical_depth_u(
 /// # See also
 ///
 /// [`rayleigh_optical_depth`], the plain call; [`Measured`] and [`Uncertain`].
+/// # References
+/// - Same method and sources as [`rayleigh_optical_depth`].
 pub fn rayleigh_optical_depth_u_f32(
     tau_ref: Measured<f32>,
     wavelength: Measured<f32>,
