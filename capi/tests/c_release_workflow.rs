@@ -39,6 +39,26 @@ mod tests {
                 bad.push(format!("unpinned action: {line}"));
             }
         }
+        if text.matches("            level: ").count() != 10 {
+            bad.push("matrix must have 10 entries with a level".into());
+        }
+        for want in [
+            "aarch64-pc-windows-msvc",
+            "windows-11-arm",
+            "level: x86-64-v3",
+            "level: x86-64-v4",
+            "-C target-cpu=$LEVEL -C target-feature=-fma",
+            "-arch=$arch -host_arch=$arch",
+            "-eq 10",
+            "built and not run",
+        ] {
+            if !text.contains(want) {
+                bad.push(format!("missing {want}"));
+            }
+        }
+        if text.contains("target-cpu=native") || text.contains("-eq 5") {
+            bad.push("native or old count".into());
+        }
         let release = text.split("\n  release:").nth(1).unwrap_or("");
         let gate = "if: github.event_name == 'push' && (startsWith(github.ref, 'refs/tags/v') || startsWith(github.ref, 'refs/tags/c-v'))";
         if !release.contains(gate) {
@@ -61,6 +81,19 @@ mod tests {
     }
 
     #[test]
+    fn workflow_fails_when_fma_flag_removed() {
+        let text = read(".github/workflows/c-release.yml").replace("-C target-feature=-fma", "");
+        assert_ne!(check_workflow(&text), Vec::<String>::new());
+    }
+
+    #[test]
+    fn docs_list_normal_archive_first() {
+        let doc = read("docs/c-api.md");
+        let normal = doc.find("normal (first, recommended)").unwrap();
+        assert!(normal < doc.find("-x86-64-v3`").unwrap());
+    }
+
+    #[test]
     fn workflow_fails_when_pin_removed() {
         let text = read(".github/workflows/c-release.yml").replacen(
             "actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1",
@@ -78,6 +111,8 @@ mod tests {
             "https://github.com/ricemath/ricemath-astro-obs/releases",
             "ricemath-astro-obs-capi-<version>-<target>",
             "sha256sum -c SHA256SUMS.txt",
+            "/lib64/ld-linux-x86-64.so.2 --help",
+            "x86-64-v3",
         ] {
             assert!(doc.contains(want), "missing {want}");
         }
