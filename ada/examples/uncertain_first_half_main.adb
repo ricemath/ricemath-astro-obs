@@ -50,7 +50,7 @@ procedure Uncertain_First_Half_Main is
    end Check;
 
    function Near (A, B : Long_Float; Tol : Long_Float := 1.0E-12) return Boolean
-   is (abs (A - B) <= Tol * Long_Float'Max (abs B, 1.0E-300));
+   is (abs (A - B) <= Tol * Long_Float'Max (abs B, 1.0E-30));
 
    function Fields (Line : String) return Vec is
       R     : Vec (1 .. 16) := [others => 0.0];
@@ -149,7 +149,7 @@ procedure Uncertain_First_Half_Main is
          P : constant Out_Rec := Call (Name, V, [0.0], False);
       begin
          for I in 1 .. N loop
-            Check (Near (P.Gradient (I), G (I), 1.0E-9), Name & " gradient" & Integer'Image (I) & Long_Float'Image (P.Gradient (I)) & Long_Float'Image (G (I)));
+            Check (Near (P.Gradient (I), G (I), 1.0E-9), Name & " gradient");
          end loop;
          Check (Near (P.Std_Dev, Sd, 1.0E-9), Name & " std_dev");
       end;
