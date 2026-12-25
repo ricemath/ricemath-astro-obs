@@ -8,13 +8,13 @@ This library does the sums that an observer of the night sky needs. It tells you
 
 ## Install
 
-With Alire, add the crate to your project:
+The crate is not in the Alire index yet. Use a copy of this repository. With Alire, add the crate from the copy. The crate name is the name in `ada/alire.toml`:
 
 ```sh
-alr with ricemath_astro_obs
+alr with ricemath_astro_obs --use=path/to/ricemath-astro-obs/ada
 ```
 
-From a clone of the repository, add the project file to your own project file:
+Or use `gprbuild`. Add the project file to your own project file:
 
 ```ada
 with "path/to/ricemath-astro-obs/ada/ricemath_astro_obs.gpr";

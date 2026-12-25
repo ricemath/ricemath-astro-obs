@@ -8,7 +8,19 @@ It needs .NET 10 or later and has no third-party package.
 
 ## Install
 
-Add the NuGet package. It holds the C library for each platform, so you install no other library:
+Until the package is on NuGet, build it from the source:
+
+1. Build the C library: `cargo build --release -p ricemath-astro-obs-capi`.
+2. Build the project: `dotnet build csharp/src/RiceMath.AstroObs.csproj`.
+3. Add a reference to the project from your own project:
+
+```sh
+dotnet add reference csharp/src/RiceMath.AstroObs.csproj
+```
+
+4. Set the environment variable `RICEMATH_ASTRO_OBS_LIB` to the full path of the C library that step 1 built. It is in `target/release/`.
+
+When the package is on NuGet, this command installs it. The package holds the C library for each platform, so you install no other library:
 
 ```sh
 dotnet add package RiceMath.AstroObs
@@ -26,13 +38,6 @@ The package has no package dependency. It holds the C library at `runtimes/<rid>
 
 Not built: Windows on ARM64 (`win-arm64`). The release workflows build no C library for it, so the package
 has no file for it. On that platform, build the C library yourself and set `RICEMATH_ASTRO_OBS_LIB`.
-
-To use the source instead of the package, add a reference to the project and build the C library with
-`cargo build --release -p ricemath-astro-obs-capi`:
-
-```sh
-dotnet add reference csharp/src/RiceMath.AstroObs.csproj
-```
 
 The workflow `.github/workflows/nuget.yml` builds the package. A `v*` tag publishes it.
 The loader tries these places in order:

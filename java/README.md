@@ -8,7 +8,16 @@ It needs Java 22 or later and has no third-party Java dependency.
 
 ## Install
 
-Use a JDK 22 or later. The jar holds the C library for each platform, so you install no C library.
+Use a JDK 22 or later.
+
+Until the package is on Maven Central, build it from the source:
+
+1. Build the C library: `cargo build --release -p ricemath-astro-obs-capi`.
+2. Compile the classes: `javac --release 22 -d classes $(find java/src/main/java -name '*.java')`.
+3. Make the jar: `jar --create --file ricemath-astro-obs.jar -C classes .`.
+4. Put the jar on your class path. Start the JVM with `-Dricemath.astro-obs.lib=/absolute/path/to/library`, where the path is the C library that step 1 built in `target/release/`.
+
+When the package is on Maven Central, this command installs it. The jar holds the C library for each platform, so you install no C library.
 
 Maven:
 
@@ -32,9 +41,7 @@ Platforms in the jar: Linux x86_64, Linux aarch64, macOS x86_64 (Intel), macOS a
 and Windows x86_64. Each library is at `native/<os>-<arch>/<file>` in the jar, with os `linux`, `macos`
 or `windows` and arch `x86_64` or `aarch64`.
 
-To build the jar from this repository, build the C library with
-`cargo build --release -p ricemath-astro-obs-capi`, copy it to `native/<os>-<arch>/` and run
-`jar --create --file ricemath-astro-obs.jar -C classes .` over your compiled classes.
+To put the C library in the jar, copy it to `native/<os>-<arch>/` before the `jar --create` step.
 
 The loader tries these locations in order:
 
