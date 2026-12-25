@@ -2278,6 +2278,10 @@ The module `settings` holds the record `Settings`; see [the settings page](setti
 
 **In plain words:** The same, for a colour excess that has a standard deviation. The standard deviation of `R_V` comes from the settings and adds in quadrature (first-order rule). The wavelength is exact.
 
+### dust_extinction_magnitude_with_propagate
+
+**In plain words:** The low-level form of `dust_extinction_magnitude_with_u`: arrays of value and standard deviation, an optional correlation matrix, and the gradient. Example: `dust_extinction_magnitude_with_propagate(&Settings::DEFAULT, 0.55, [0.1], [0.01], None)`.
+
 ### stellar_colour_excess_with
 
 **In plain words:** Gives the stellar colour excess with the factor of the settings (0.44 by default). Example: `stellar_colour_excess_with(&Settings::DEFAULT, 1.0)` gives 0.44.
@@ -2285,6 +2289,10 @@ The module `settings` holds the record `Settings`; see [the settings page](setti
 ### stellar_colour_excess_with_u
 
 **In plain words:** The same, for a nebular colour excess that has a standard deviation. The standard deviation of the factor (0.03 by default) comes from the settings.
+
+### stellar_colour_excess_with_propagate
+
+**In plain words:** The low-level form of `stellar_colour_excess_with_u`: arrays of value and standard deviation, an optional correlation matrix, and the gradient. Example: `stellar_colour_excess_with_propagate(&Settings::DEFAULT, [1.0], [0.0], None)`.
 
 ### air_refractivity_with
 

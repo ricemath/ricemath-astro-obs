@@ -181,6 +181,12 @@ final class Native {
      * An unavailable output throws, as every function here has one output. */
     static MeasuredResult callPropagate(String name, String output, java.util.List<String> inputNames,
             double[] values, double[] stdDevs, double[][] correlation) {
+        return callPropagateWith(name, output, inputNames, null, new double[0], values, stdDevs, correlation);
+    }
+
+    /** As callPropagate, for a settings form: the settings block, then plain numbers, then the arrays. */
+    static MeasuredResult callPropagateWith(String name, String output, java.util.List<String> inputNames,
+            Settings settings, double[] lead, double[] values, double[] stdDevs, double[][] correlation) {
         int n = inputNames.size();
         java.util.Objects.requireNonNull(values, "values");
         java.util.Objects.requireNonNull(stdDevs, "stdDevs");
@@ -209,10 +215,15 @@ final class Native {
             MemorySegment outNote = arena.allocate(4, 4);
             MemorySegment grad = arena.allocate(8L * n, 8);
             MemorySegment detail = arena.allocate(DETAIL);
-            MemoryLayout[] layouts = new MemoryLayout[8];
-            java.util.Arrays.fill(layouts, ValueLayout.ADDRESS);
-            int status = (Integer) invoke(name, FunctionDescriptor.of(ValueLayout.JAVA_INT, layouts),
-                v, s, corr, outValue, outStd, outNote, grad, detail);
+            var layouts = new ArrayList<MemoryLayout>();
+            var args = new ArrayList<Object>();
+            if (settings != null) { layouts.add(ValueLayout.ADDRESS); args.add(settings.block()); }
+            for (double x : lead) { layouts.add(ValueLayout.JAVA_DOUBLE); args.add(x); }
+            for (MemorySegment seg : new MemorySegment[]{v, s, corr, outValue, outStd, outNote, grad, detail}) {
+                layouts.add(ValueLayout.ADDRESS); args.add(seg);
+            }
+            int status = (Integer) invoke(name, FunctionDescriptor.of(ValueLayout.JAVA_INT,
+                layouts.toArray(MemoryLayout[]::new)), args.toArray());
             if (status != 0) throw new AstroObsException(detail);
             double[] gradient = new double[n];
             MemorySegment.copy(grad, ValueLayout.JAVA_DOUBLE, 0, gradient, 0, n);

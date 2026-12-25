@@ -47,12 +47,21 @@ fn missing_form_is_listed_once() {
 
 #[test]
 fn real_tree_has_no_missing_form() {
-    let out = run(&[]);
-    assert_eq!(out, "total 0\n", "missing -U entries:\n{out}");
+    let (ok, out) = run_with(CANNOT_HAVE_FORM, &[], "cobol_cov_tree.tsv");
+    assert!(ok && out == "total 0\n", "missing -U entries:\n{out}");
 }
 
 /// Functions that cannot have a -U entry, each with its reason. A reason is never "not written yet".
-const CANNOT_HAVE_FORM: &[(&str, &str)] = &[];
+const CANNOT_HAVE_FORM: &[(&str, &str)] = &[
+    (
+        "dust_extinction_magnitude_with",
+        "the call takes a settings block pointer; the -U entry has no argument for a block",
+    ),
+    (
+        "stellar_colour_excess_with",
+        "the call takes a settings block pointer; the -U entry has no argument for a block",
+    ),
+];
 
 /// Run the tool with an exception file; return (exit success, stdout).
 fn run_with(exceptions: &[(&str, &str)], dirs: &[&Path], name: &str) -> (bool, String) {

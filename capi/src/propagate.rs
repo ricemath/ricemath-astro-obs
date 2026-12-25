@@ -28,18 +28,15 @@ const C_PARAMS: [&str; 7] = [
     "out_grad",
 ];
 
-type Core<const N: usize> =
-    fn([f64; N], [f64; N], Option<&[[f64; N]; N]>) -> Result<Propagated<f64, N>, UncertainError>;
-
-fn fault_of_uncertain(e: &UncertainError) -> Fault {
+fn fault_of_uncertain(e: &UncertainError, params: &[&str]) -> Fault {
     match e {
         UncertainError::BadStdDev { .. } => Fault {
-            code: at(RM_ASTROOBS_INVALID_INPUT, "std_dev", &C_PARAMS),
+            code: at(RM_ASTROOBS_INVALID_INPUT, "std_dev", params),
             field: "std_dev",
             reason: "std_dev is negative, infinite or NaN",
         },
         UncertainError::BadCorrelation { reason } => Fault {
-            code: at(RM_ASTROOBS_INVALID_INPUT, "corr", &C_PARAMS),
+            code: at(RM_ASTROOBS_INVALID_INPUT, "corr", params),
             field: "corr",
             reason,
         },
@@ -49,11 +46,11 @@ fn fault_of_uncertain(e: &UncertainError) -> Fault {
             reason: u.reason,
         },
         UncertainError::Plain(Error::InvalidInput { name, reason }) => Fault {
-            code: at(RM_ASTROOBS_INVALID_INPUT, "value", &C_PARAMS),
+            code: at(RM_ASTROOBS_INVALID_INPUT, "value", params),
             field: name,
             reason,
         },
-        UncertainError::Plain(p) => fault_of(p, &C_PARAMS),
+        UncertainError::Plain(p) => fault_of(p, params),
         _ => Fault {
             code: crate::RM_ASTROOBS_UNKNOWN_ERROR,
             field: "",
@@ -62,9 +59,9 @@ fn fault_of_uncertain(e: &UncertainError) -> Fault {
     }
 }
 
-fn null_fault(name: &'static str) -> Fault {
+fn null_fault(name: &'static str, params: &[&str]) -> Fault {
     Fault {
-        code: at(RM_ASTROOBS_NULL_POINTER, name, &C_PARAMS),
+        code: at(RM_ASTROOBS_NULL_POINTER, name, params),
         field: name,
         reason: "the pointer is null",
     }
@@ -92,15 +89,15 @@ fn note_of<const N: usize>(p: &Propagated<f64, N>, names: &[&str]) -> i32 {
 
 /// The pointer arguments of one export.
 #[derive(Clone, Copy)]
-struct Ptrs {
-    value: *const f64,
-    std_dev: *const f64,
-    corr: *const f64,
-    out_value: *mut f64,
-    out_std_dev: *mut f64,
-    out_note: *mut i32,
-    out_grad: *mut f64,
-    detail: *mut RmAstroobsErrorDetail,
+pub(crate) struct Ptrs {
+    pub(crate) value: *const f64,
+    pub(crate) std_dev: *const f64,
+    pub(crate) corr: *const f64,
+    pub(crate) out_value: *mut f64,
+    pub(crate) out_std_dev: *mut f64,
+    pub(crate) out_note: *mut i32,
+    pub(crate) out_grad: *mut f64,
+    pub(crate) detail: *mut RmAstroobsErrorDetail,
 }
 
 /// Shared body of every `_propagate` export.
@@ -110,7 +107,16 @@ struct Ptrs {
 /// `value` and `std_dev` are null or valid for `N` reads; `corr` is null or valid for `N * N`
 /// reads; each output pointer is null or valid for its writes (`out_grad` for `N`); `detail` is
 /// null or valid for one write.
-unsafe fn propagate_call<const N: usize>(names: &[&str], core_fn: Core<N>, ptrs: Ptrs) -> i32 {
+pub(crate) unsafe fn propagate_call<const N: usize>(
+    names: &[&str],
+    params: &[&str],
+    core_fn: impl FnOnce(
+        [f64; N],
+        [f64; N],
+        Option<&[[f64; N]; N]>,
+    ) -> Result<Propagated<f64, N>, UncertainError>,
+    ptrs: Ptrs,
+) -> i32 {
     let Ptrs {
         value,
         std_dev,
@@ -129,7 +135,7 @@ unsafe fn propagate_call<const N: usize>(names: &[&str], core_fn: Core<N>, ptrs:
         ("out_note", out_note.is_null()),
     ];
     let result = if let Some((name, _)) = required.iter().find(|(_, null)| *null) {
-        Err(null_fault(name))
+        Err(null_fault(name, params))
     } else {
         // SAFETY: not null; the caller guarantees `N` readable elements.
         let v: [f64; N] =
@@ -145,13 +151,13 @@ unsafe fn propagate_call<const N: usize>(names: &[&str], core_fn: Core<N>, ptrs:
                 core::array::from_fn(|j| unsafe { core::ptr::read(corr.wrapping_add(i * N + j)) })
             }))
         };
-        match guarded(|| core_fn(v, s, r.as_ref())) {
+        match guarded(move || core_fn(v, s, r.as_ref())) {
             Err(()) => Err(Fault {
                 code: RM_ASTROOBS_PANIC,
                 field: "",
                 reason: "the library had an internal error",
             }),
-            Ok(Err(e)) => Err(fault_of_uncertain(&e)),
+            Ok(Err(e)) => Err(fault_of_uncertain(&e, params)),
             Ok(Ok(p)) => {
                 // SAFETY: every required pointer is not null and valid for one write.
                 unsafe { core::ptr::write(out_value, p.output.value) };
@@ -198,7 +204,7 @@ macro_rules! prop {
             // SAFETY: the caller guarantees the contract of the export.
             unsafe {
                 propagate_call::<$n>(
-                    &[$(stringify!($arg)),+], $path,
+                    &[$(stringify!($arg)),+], &C_PARAMS, $path,
                     Ptrs { value, std_dev, corr, out_value, out_std_dev, out_note, out_grad, detail },
                 )
             }

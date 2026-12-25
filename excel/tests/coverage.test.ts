@@ -11,7 +11,12 @@ const PLAIN_EXCEPTIONS: Record<string, string> = {
   error_kind_name: "a status code is not a worksheet value; an error is #NUM!, #N/A or #VALUE!",
   version: "the add-in has no function for the library version; the manifest holds it",
 };
-const UNCERTAIN_EXCEPTIONS: Record<string, string> = {};
+const SETTINGS_REASON =
+  "the add-in has no settings argument, and the plain _with form is not in the add-in either";
+const UNCERTAIN_EXCEPTIONS: Record<string, string> = {
+  dust_extinction_magnitude_with: SETTINGS_REASON,
+  stellar_colour_excess_with: SETTINGS_REASON,
+};
 
 /** The names after the prefix rm_astroobs_ that a header declares. */
 export function cNames(text: string): string[] {

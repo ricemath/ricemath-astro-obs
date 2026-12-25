@@ -101,7 +101,7 @@ fn note_of<T>(u: &Uncertain<T>, params: &[&str]) -> i32 {
 /// # Safety
 ///
 /// `out` is null or valid for one write.
-unsafe fn measured_call<T: Copy>(
+pub(crate) unsafe fn measured_call<T: Copy>(
     params: &[&str],
     sds: &[f64],
     out: *mut RmMeasuredOut<T>,

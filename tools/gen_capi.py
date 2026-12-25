@@ -177,7 +177,7 @@ def settings_blocks(source: str) -> list[str]:
             blocks.append(f"/* {row[2]} */\nint32_t {row[1]}(uint8_t *settings, const char *text, "
                           "size_t *out_count, rm_astroobs_error_detail *detail);")
     plain = len(re.findall(r'^pub (?:unsafe )?extern "C" fn \w+', source, re.MULTILINE))
-    if source.count("#[unsafe(no_mangle)]") != plain + 2:  # plus the bodies of `with!` and `apply!`
+    if source.count("#[unsafe(no_mangle)]") != plain + 4:  # plus the bodies of four macros
         unread("unmatched #[unsafe(no_mangle)] in settings.rs")
     return blocks
 

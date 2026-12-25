@@ -4063,6 +4063,10 @@ calzetti00 curve: 0.999479
 code 513, line 2, field text
 ```
 
+### Uncertain calls that take the settings block
+
+`ricemath_astro_obs_uncertain.h` also declares the settings forms of two functions: `rm_astroobs_dust_extinction_magnitude_with_u` and `rm_astroobs_stellar_colour_excess_with_u` (a `rm_measured` colour excess, the settings block first), and `rm_astroobs_dust_extinction_magnitude_with_propagate` and `rm_astroobs_stellar_colour_excess_with_propagate` (arrays, an optional 1 by 1 correlation, the gradient). The value has the bits of the plain `_with` call; the standard deviation of `R_V` or of the factor in the block adds in quadrature. There is no `_f32` form, because the plain `_with` calls work in `double` only.
+
 ## Help
 
 If you find a fault or have a question, open an issue: [issues page](https://github.com/ricemath/ricemath-astro-obs/issues).
