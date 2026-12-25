@@ -36,6 +36,24 @@ fn show(r: Result<usize, ConfigError>, s: &Settings) -> String {
 
 fn main() {
     let path = std::env::args().nth(1).unwrap_or_default();
+    if path == "--dump-sets" {
+        // The written text of each named set: tools/settings_cases/gen_ada_data.py makes the Ada tables from it.
+        for (key, name) in [
+            ("dust_curve", "ccm89"),
+            ("dust_curve", "ccm89_odonnell94"),
+            ("dust_curve", "calzetti00"),
+            ("dust_curve", "smc_bar_g03"),
+            ("air_index", "ciddor1996"),
+            ("air_index", "peck_reeder1972"),
+            ("air_index", "edlen1953"),
+            ("air_index", "iugg1999"),
+        ] {
+            let mut s = Settings::DEFAULT;
+            let _ = s.set_named(key, name);
+            println!("## {name}\n{}", s.yaml());
+        }
+        return;
+    }
     let text = std::fs::read_to_string(&path).unwrap_or_default();
     println!("default\t{:016x}", Settings::DEFAULT.fingerprint());
     for line in text
