@@ -461,6 +461,10 @@ java --enable-native-access=ALL-UNNAMED \
   -Dricemath.astro-obs.lib="$PWD/target/release/libricemath_astro_obs_capi.so" \
   -cp target/java/classes com.ricemath.astroobs.PlainCompatTest tests/data/plain_api.txt \
   docs/uncertainty-scope.md
+step "Java: settings type and settings argument"
+java --enable-native-access=ALL-UNNAMED \
+  -Dricemath.astro-obs.lib="$PWD/target/release/libricemath_astro_obs_capi.so" \
+  -cp target/java/classes com.ricemath.astroobs.SettingsTest
 step "Java: user page example and its output"
 awk '/^```java$/ { block = 1; next } block && /^```$/ { exit } block { print }' \
   java/README.md > target/java/Example.java

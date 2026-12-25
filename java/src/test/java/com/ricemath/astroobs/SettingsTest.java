@@ -64,10 +64,10 @@ public final class SettingsTest {
         e.setNamed("velocity_convention", "radio");
         check("radio".equals(e.get("velocity_convention")), "named");
         Settings d = new Settings();
-        check(Double.doubleToLongBits(AstroObs.dawesLimit(100, d)) == Double.doubleToLongBits(AstroObs.dawesLimit(100)),
+        check(Double.doubleToLongBits(AstroObs.dawesLimit(100.0, d)) == Double.doubleToLongBits(AstroObs.dawesLimit(100.0)),
             "default settings give the old bits");
-        double changed = AstroObs.dawesLimit(100, s);
-        check(changed == AstroObs.dawesLimit(100) * 120.0 / (Double) d.get("dawes_coefficient"), "changed setting");
+        double changed = AstroObs.dawesLimit(100.0, s);
+        check(changed == AstroObs.dawesLimit(100.0) * 120.0 / (Double) d.get("dawes_coefficient"), "changed setting");
         try {
             AstroObs.dawesLimit(-1, s);
             throw new AssertionError("accepted a bad input");
