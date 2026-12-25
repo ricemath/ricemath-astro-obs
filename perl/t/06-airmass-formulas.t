@@ -1,7 +1,9 @@
+package main;
 use strict;
 use warnings;
 use Test2::V0;
-use FindBin ();
+use Carp                     qw(croak);
+use FindBin                  ();
 use Math::RiceMath::AstroObs qw(
     airmass_young_irvine airmass_hardie airmass_rozenberg
     airmass_kasten_young airmass_young airmass_pickering
@@ -29,20 +31,24 @@ my %f32 = (
     airmass_pickering    => \&airmass_pickering_f32,
 );
 my $pi = 4 * atan2( 1, 1 );
-open my $in, '<', $table or die "cannot open table: $!";
+open my $in, '<', $table or croak "cannot open table: $!";
+my @lines = <$in>;
+close $in or croak "cannot close table: $!";
+chomp @lines;
 my $rows = 0;
-while ( my $line = <$in> ) {
-    chomp $line;
+
+for my $line (@lines) {
     next if $line =~ /^\#/xms;
     my ( $name, $deg, $want ) = split /\t/xms, $line;
     my $z   = $deg * $pi / 180;
     my $tol = 1e-12 * ( abs($want) > 1 ? abs($want) : 1 );
     ok( abs( $f64{$name}->($z) - $want ) <= $tol, "$name $deg" );
-    ok( abs( $f32{$name}->($z) - $want ) <= 1e-4 * ( abs($want) > 1 ? abs($want) : 1 ), "$name f32 $deg" );
+    ok( abs( $f32{$name}->($z) - $want ) <= 1e-4 * ( abs($want) > 1 ? abs($want) : 1 ),
+        "$name f32 $deg" );
     $rows++;
 }
-close $in or die "cannot close table: $!";
 is( $rows, 111, 'all reference rows' );
-my $error = dies { airmass_hardie('nan' + 0) };
+my $error = dies { airmass_hardie( 'nan' + 0 ) };
 isa_ok( $error, ['Math::RiceMath::AstroObs::Error::InvalidInput'] );
 done_testing;
+1;
