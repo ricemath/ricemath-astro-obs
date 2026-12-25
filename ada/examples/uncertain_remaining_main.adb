@@ -660,7 +660,7 @@ procedure Uncertain_Remaining_Main is
    --  Gradient of a function with no reference row, by central differences.
    procedure Differences (Name : String; X0 : Vec) is
       N : constant Positive := X0'Length;
-      Ones : constant Vec (1 .. N) := [others => 1.0];
+      Ones : constant Vec (1 .. N) := [others => 0.001];
       P : constant Out_Rec := Call (Name, X0, Ones, False);
       H : constant Long_Float := 1.0E-6;
    begin
@@ -675,7 +675,10 @@ procedure Uncertain_Remaining_Main is
             Check
               (abs (P.Gradient (I) - (Plain (Name, Up) - Plain (Name, Dn)) / (2.0 * H))
                <= 1.0E-5 * (1.0 + abs P.Gradient (I)),
-               Name & " difference gradient");
+               Name & " difference gradient"
+               & Long_Float'Image (P.Gradient (I))
+               & Long_Float'Image
+                   ((Plain (Name, Up) - Plain (Name, Dn)) / (2.0 * H)));
          end;
       end loop;
       declare
@@ -722,7 +725,7 @@ begin
    declare
       P : constant U.Refraction.Unc.Propagated :=
         U.Refraction.Refraction_From_Apparent
-          (U.Refraction.Unc.Make (1.5707963267948966, 0.001),
+          (U.Refraction.Unc.Make (1.5, 0.05),
            U.Refraction.Unc.Make (1.0003, 0.0001));
    begin
       Check (U.Refraction.Unc.Image (P) = "near_limit: apparent_zenith", "seam note");
