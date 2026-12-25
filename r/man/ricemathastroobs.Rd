@@ -4,6 +4,12 @@
 \alias{airmass_plane_parallel}
 \alias{airmass_spherical}
 \alias{airmass_exponential}
+\alias{airmass_young_irvine}
+\alias{airmass_hardie}
+\alias{airmass_rozenberg}
+\alias{airmass_kasten_young}
+\alias{airmass_young}
+\alias{airmass_pickering}
 \alias{refraction_from_apparent}
 \alias{refraction_from_true}
 \alias{differential_refraction}
@@ -84,6 +90,12 @@
 airmass_plane_parallel(zenith, single = FALSE)
 airmass_spherical(zenith, radius_ratio, single = FALSE)
 airmass_exponential(zenith, radius_ratio, single = FALSE)
+airmass_young_irvine(zenith, single = FALSE)
+airmass_hardie(zenith, single = FALSE)
+airmass_rozenberg(zenith, single = FALSE)
+airmass_kasten_young(zenith, single = FALSE)
+airmass_young(zenith, single = FALSE)
+airmass_pickering(zenith, single = FALSE)
 refraction_from_apparent(apparent_zenith, index, single = FALSE)
 refraction_from_true(true_zenith, index, single = FALSE)
 differential_refraction(true_zenith, index_1, index_2, single = FALSE)

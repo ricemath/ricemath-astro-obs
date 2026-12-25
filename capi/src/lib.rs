@@ -247,6 +247,12 @@ macro_rules! scalar {
 scalar! { "dimensionless.", rm_astroobs_airmass_plane_parallel, rm_astroobs_airmass_plane_parallel_f32, airmass::airmass_plane_parallel, zenith }
 scalar! { "dimensionless.", rm_astroobs_airmass_spherical, rm_astroobs_airmass_spherical_f32, airmass::airmass_spherical, zenith, radius_ratio }
 scalar! { "dimensionless.", rm_astroobs_airmass_exponential, rm_astroobs_airmass_exponential_f32, chapman::airmass_exponential, zenith, radius_ratio }
+scalar! { "dimensionless.", rm_astroobs_airmass_young_irvine, rm_astroobs_airmass_young_irvine_f32, airmass::airmass_young_irvine, zenith }
+scalar! { "dimensionless.", rm_astroobs_airmass_hardie, rm_astroobs_airmass_hardie_f32, airmass::airmass_hardie, zenith }
+scalar! { "dimensionless.", rm_astroobs_airmass_rozenberg, rm_astroobs_airmass_rozenberg_f32, airmass::airmass_rozenberg, zenith }
+scalar! { "dimensionless.", rm_astroobs_airmass_kasten_young, rm_astroobs_airmass_kasten_young_f32, airmass::airmass_kasten_young, zenith }
+scalar! { "dimensionless.", rm_astroobs_airmass_young, rm_astroobs_airmass_young_f32, airmass::airmass_young, zenith }
+scalar! { "dimensionless.", rm_astroobs_airmass_pickering, rm_astroobs_airmass_pickering_f32, airmass::airmass_pickering, zenith }
 scalar! { "radians.", rm_astroobs_refraction_from_apparent, rm_astroobs_refraction_from_apparent_f32, refraction::refraction_from_apparent, apparent_zenith, index }
 scalar! { "radians.", rm_astroobs_refraction_from_true, rm_astroobs_refraction_from_true_f32, refraction::refraction_from_true, true_zenith, index }
 scalar! { "radians.", rm_astroobs_differential_refraction, rm_astroobs_differential_refraction_f32, refraction::differential_refraction, true_zenith, index_1, index_2 }

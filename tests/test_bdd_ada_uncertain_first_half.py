@@ -55,13 +55,12 @@ FIRST_HALF = [
 ]
 
 
-@pytest.fixture(scope="module")
-def ada_output(tmp_path_factory: pytest.TempPathFactory) -> str:
-    """Step: build the Ada test programs once and run the first-half one; no existing step does."""
+def run_ada_program(program: str, tmp_path_factory: pytest.TempPathFactory) -> str:
+    """Step: build the Ada programs and run one; shared by the first-half and remaining tests."""
     gprbuild = shutil.which("gprbuild")
     if gprbuild is None:
         pytest.skip("gprbuild is not installed")
-    obj = tmp_path_factory.mktemp("ada_first_half")
+    obj = tmp_path_factory.mktemp("ada_" + program)
     env = os.environ | {"RICEMATH_ADA_OBJ": str(obj)}
     build = subprocess.run(
         ["/gprbuild", "-P", "ada/examples/example.gpr", "-p", "-q"],  # literal argv
@@ -75,8 +74,8 @@ def ada_output(tmp_path_factory: pytest.TempPathFactory) -> str:
     )
     assert build.returncode == 0, build.stderr
     run = subprocess.run(
-        ["/uncertain_first_half_main", "tests/data/uncertain_reference.tsv"],  # literal argv
-        executable=str(obj / "example" / "uncertain_first_half_main"),
+        ["/program", "tests/data/uncertain_reference.tsv"],  # literal argv
+        executable=str(obj / "example" / program),  # argv[0] is only a name
         cwd=ROOT,
         capture_output=True,
         text=True,
@@ -85,6 +84,12 @@ def ada_output(tmp_path_factory: pytest.TempPathFactory) -> str:
     )
     assert run.returncode == 0, run.stdout
     return run.stdout
+
+
+@pytest.fixture(scope="module")
+def ada_output(tmp_path_factory: pytest.TempPathFactory) -> str:
+    """Step: run the first-half program once for the scenarios below."""
+    return run_ada_program("uncertain_first_half_main", tmp_path_factory)
 
 
 def test_the_first_half_has_uncertainty_forms() -> None:

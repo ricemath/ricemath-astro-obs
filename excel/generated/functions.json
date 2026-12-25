@@ -64,6 +64,108 @@
       }
     },
     {
+      "id": "AIRMASS_YOUNG_IRVINE",
+      "name": "AIRMASS_YOUNG_IRVINE",
+      "description": "Airmass by the Young and Irvine fit, for a true zenith distance.",
+      "parameters": [
+        {
+          "name": "zenith",
+          "description": "True zenith distance in radians, finite in [0, 80 degrees].",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "scalar"
+      }
+    },
+    {
+      "id": "AIRMASS_HARDIE",
+      "name": "AIRMASS_HARDIE",
+      "description": "Airmass by the Hardie formula, for an apparent zenith distance.",
+      "parameters": [
+        {
+          "name": "zenith",
+          "description": "Apparent zenith distance in radians, finite in [0, 85 degrees].",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "scalar"
+      }
+    },
+    {
+      "id": "AIRMASS_ROZENBERG",
+      "name": "AIRMASS_ROZENBERG",
+      "description": "Airmass by the Rozenberg formula, for an apparent zenith distance.",
+      "parameters": [
+        {
+          "name": "zenith",
+          "description": "Apparent zenith distance in radians, finite in [0, pi/2].",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "scalar"
+      }
+    },
+    {
+      "id": "AIRMASS_KASTEN_YOUNG",
+      "name": "AIRMASS_KASTEN_YOUNG",
+      "description": "Airmass by the Kasten and Young formula, for an apparent zenith distance.",
+      "parameters": [
+        {
+          "name": "zenith",
+          "description": "Apparent zenith distance in radians, finite in [0, pi/2].",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "scalar"
+      }
+    },
+    {
+      "id": "AIRMASS_YOUNG",
+      "name": "AIRMASS_YOUNG",
+      "description": "Airmass by the Young formula, for a true zenith distance.",
+      "parameters": [
+        {
+          "name": "zenith",
+          "description": "True zenith distance in radians, finite in [0, pi/2].",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "scalar"
+      }
+    },
+    {
+      "id": "AIRMASS_PICKERING",
+      "name": "AIRMASS_PICKERING",
+      "description": "Airmass by the Pickering formula, for an apparent zenith distance.",
+      "parameters": [
+        {
+          "name": "zenith",
+          "description": "Apparent zenith distance in radians, finite in [0, pi/2].",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "scalar"
+      }
+    },
+    {
       "id": "OBSERVED_MAGNITUDE",
       "name": "OBSERVED_MAGNITUDE",
       "description": "Observed magnitude after atmospheric extinction.",

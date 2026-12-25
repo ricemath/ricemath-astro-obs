@@ -18,6 +18,30 @@ internal static partial class Native
     internal static partial int rm_astroobs_airmass_exponential(double zenith, double radius_ratio, out double result, ref ErrorDetail detail);
     [LibraryImport(Library, EntryPoint = "rm_astroobs_airmass_exponential_f32")]
     internal static partial int rm_astroobs_airmass_exponential_f32(float zenith, float radius_ratio, out float result, ref ErrorDetail detail);
+    [LibraryImport(Library, EntryPoint = "rm_astroobs_airmass_young_irvine")]
+    internal static partial int rm_astroobs_airmass_young_irvine(double zenith, out double result, ref ErrorDetail detail);
+    [LibraryImport(Library, EntryPoint = "rm_astroobs_airmass_young_irvine_f32")]
+    internal static partial int rm_astroobs_airmass_young_irvine_f32(float zenith, out float result, ref ErrorDetail detail);
+    [LibraryImport(Library, EntryPoint = "rm_astroobs_airmass_hardie")]
+    internal static partial int rm_astroobs_airmass_hardie(double zenith, out double result, ref ErrorDetail detail);
+    [LibraryImport(Library, EntryPoint = "rm_astroobs_airmass_hardie_f32")]
+    internal static partial int rm_astroobs_airmass_hardie_f32(float zenith, out float result, ref ErrorDetail detail);
+    [LibraryImport(Library, EntryPoint = "rm_astroobs_airmass_rozenberg")]
+    internal static partial int rm_astroobs_airmass_rozenberg(double zenith, out double result, ref ErrorDetail detail);
+    [LibraryImport(Library, EntryPoint = "rm_astroobs_airmass_rozenberg_f32")]
+    internal static partial int rm_astroobs_airmass_rozenberg_f32(float zenith, out float result, ref ErrorDetail detail);
+    [LibraryImport(Library, EntryPoint = "rm_astroobs_airmass_kasten_young")]
+    internal static partial int rm_astroobs_airmass_kasten_young(double zenith, out double result, ref ErrorDetail detail);
+    [LibraryImport(Library, EntryPoint = "rm_astroobs_airmass_kasten_young_f32")]
+    internal static partial int rm_astroobs_airmass_kasten_young_f32(float zenith, out float result, ref ErrorDetail detail);
+    [LibraryImport(Library, EntryPoint = "rm_astroobs_airmass_young")]
+    internal static partial int rm_astroobs_airmass_young(double zenith, out double result, ref ErrorDetail detail);
+    [LibraryImport(Library, EntryPoint = "rm_astroobs_airmass_young_f32")]
+    internal static partial int rm_astroobs_airmass_young_f32(float zenith, out float result, ref ErrorDetail detail);
+    [LibraryImport(Library, EntryPoint = "rm_astroobs_airmass_pickering")]
+    internal static partial int rm_astroobs_airmass_pickering(double zenith, out double result, ref ErrorDetail detail);
+    [LibraryImport(Library, EntryPoint = "rm_astroobs_airmass_pickering_f32")]
+    internal static partial int rm_astroobs_airmass_pickering_f32(float zenith, out float result, ref ErrorDetail detail);
     [LibraryImport(Library, EntryPoint = "rm_astroobs_refraction_from_apparent")]
     internal static partial int rm_astroobs_refraction_from_apparent(double apparent_zenith, double index, out double result, ref ErrorDetail detail);
     [LibraryImport(Library, EntryPoint = "rm_astroobs_refraction_from_apparent_f32")]

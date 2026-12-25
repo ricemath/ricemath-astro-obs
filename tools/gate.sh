@@ -461,6 +461,10 @@ java --enable-native-access=ALL-UNNAMED \
   -Dricemath.astro-obs.lib="$PWD/target/release/libricemath_astro_obs_capi.so" \
   -cp target/java/classes com.ricemath.astroobs.PlainCompatTest tests/data/plain_api.txt \
   docs/uncertainty-scope.md
+step "Java: air mass formulas replay the reference table"
+java --enable-native-access=ALL-UNNAMED \
+  -Dricemath.astro-obs.lib="$PWD/target/release/libricemath_astro_obs_capi.so" \
+  -cp target/java/classes com.ricemath.astroobs.AirmassFormulasTest tests/data/airmass_formulas.tsv
 step "Java: settings type and settings argument"
 java --enable-native-access=ALL-UNNAMED \
   -Dricemath.astro-obs.lib="$PWD/target/release/libricemath_astro_obs_capi.so" \
@@ -610,6 +614,9 @@ if ada_missing gprbuild; then echo "SKIPPED: gprbuild"
 else
   gprbuild -P ada/ricemath_astro_obs.gpr -XRICEMATH_ADA_OBJ="$ADA_OBJ" -p -q
 fi
+
+step "Ada: each C function with an uncertainty form has one in ada/ (coverage test)"
+python3 -I tests/test_bdd_ada_uncertain_coverage.py
 
 step "Ada: gnatformat --check"
 if ada_missing gnatformat; then echo "SKIPPED: gnatformat"

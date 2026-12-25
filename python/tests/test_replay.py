@@ -85,6 +85,13 @@ _LAYOUT = (
     ("ozone_extinction_magnitude", ()),
     ("ozone_cross_section_interpolated", (0, 1)),
     ("ozone_optical_depth_from_table", (0, 1)),
+    # Numbers 61 to 66: the six interpolative air mass formulas.
+    ("airmass_young_irvine", ()),
+    ("airmass_hardie", ()),
+    ("airmass_rozenberg", ()),
+    ("airmass_kasten_young", ()),
+    ("airmass_young", ()),
+    ("airmass_pickering", ()),
 )
 NAMES = tuple(name for name, _ in _LAYOUT)
 

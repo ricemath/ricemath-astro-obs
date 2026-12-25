@@ -77,6 +77,114 @@ public final class AstroObs {
         return (float) Native.call("airmass_exponential_f32", true, false, zenith, radiusRatio);
     }
 
+    /** Airmass by the Young and Irvine formula. See the user page for units and input ranges.
+     * @param zenith zenith angle in radians
+     * @return the airmass
+     * @throws AstroObsException if the C library rejects the input or has no result
+     */
+    public static double airmassYoungIrvine(double zenith) {
+        return (double) Native.call("airmass_young_irvine", false, false, zenith);
+    }
+
+    /** Airmass by the Young and Irvine formula, single precision. See the user page for units and input ranges.
+     * @param zenith zenith angle in radians
+     * @return the airmass
+     * @throws AstroObsException if the C library rejects the input or has no result
+     */
+    public static float airmassYoungIrvine(float zenith) {
+        return (float) Native.call("airmass_young_irvine_f32", true, false, zenith);
+    }
+
+    /** Airmass by the Hardie formula. See the user page for units and input ranges.
+     * @param zenith zenith angle in radians
+     * @return the airmass
+     * @throws AstroObsException if the C library rejects the input or has no result
+     */
+    public static double airmassHardie(double zenith) {
+        return (double) Native.call("airmass_hardie", false, false, zenith);
+    }
+
+    /** Airmass by the Hardie formula, single precision. See the user page for units and input ranges.
+     * @param zenith zenith angle in radians
+     * @return the airmass
+     * @throws AstroObsException if the C library rejects the input or has no result
+     */
+    public static float airmassHardie(float zenith) {
+        return (float) Native.call("airmass_hardie_f32", true, false, zenith);
+    }
+
+    /** Airmass by the Rozenberg formula. See the user page for units and input ranges.
+     * @param zenith zenith angle in radians
+     * @return the airmass
+     * @throws AstroObsException if the C library rejects the input or has no result
+     */
+    public static double airmassRozenberg(double zenith) {
+        return (double) Native.call("airmass_rozenberg", false, false, zenith);
+    }
+
+    /** Airmass by the Rozenberg formula, single precision. See the user page for units and input ranges.
+     * @param zenith zenith angle in radians
+     * @return the airmass
+     * @throws AstroObsException if the C library rejects the input or has no result
+     */
+    public static float airmassRozenberg(float zenith) {
+        return (float) Native.call("airmass_rozenberg_f32", true, false, zenith);
+    }
+
+    /** Airmass by the Kasten and Young formula. See the user page for units and input ranges.
+     * @param zenith zenith angle in radians
+     * @return the airmass
+     * @throws AstroObsException if the C library rejects the input or has no result
+     */
+    public static double airmassKastenYoung(double zenith) {
+        return (double) Native.call("airmass_kasten_young", false, false, zenith);
+    }
+
+    /** Airmass by the Kasten and Young formula, single precision. See the user page for units and input ranges.
+     * @param zenith zenith angle in radians
+     * @return the airmass
+     * @throws AstroObsException if the C library rejects the input or has no result
+     */
+    public static float airmassKastenYoung(float zenith) {
+        return (float) Native.call("airmass_kasten_young_f32", true, false, zenith);
+    }
+
+    /** Airmass by the Young formula. See the user page for units and input ranges.
+     * @param zenith zenith angle in radians
+     * @return the airmass
+     * @throws AstroObsException if the C library rejects the input or has no result
+     */
+    public static double airmassYoung(double zenith) {
+        return (double) Native.call("airmass_young", false, false, zenith);
+    }
+
+    /** Airmass by the Young formula, single precision. See the user page for units and input ranges.
+     * @param zenith zenith angle in radians
+     * @return the airmass
+     * @throws AstroObsException if the C library rejects the input or has no result
+     */
+    public static float airmassYoung(float zenith) {
+        return (float) Native.call("airmass_young_f32", true, false, zenith);
+    }
+
+    /** Airmass by the Pickering formula. See the user page for units and input ranges.
+     * @param zenith zenith angle in radians
+     * @return the airmass
+     * @throws AstroObsException if the C library rejects the input or has no result
+     */
+    public static double airmassPickering(double zenith) {
+        return (double) Native.call("airmass_pickering", false, false, zenith);
+    }
+
+    /** Airmass by the Pickering formula, single precision. See the user page for units and input ranges.
+     * @param zenith zenith angle in radians
+     * @return the airmass
+     * @throws AstroObsException if the C library rejects the input or has no result
+     */
+    public static float airmassPickering(float zenith) {
+        return (float) Native.call("airmass_pickering_f32", true, false, zenith);
+    }
+
     /** Refraction from apparent. See the user page for units and input ranges.
      * @param apparentZenith apparent zenith input
      * @param index index input

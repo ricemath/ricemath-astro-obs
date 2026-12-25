@@ -5,6 +5,7 @@ Steps of features/ada_uncertain_coverage.feature are at the end.
 Run as a command it prints the missing names, one on each line. It writes no file.
 """
 
+import os
 import re
 import shutil
 import sys
@@ -21,7 +22,7 @@ _C_FORM = re.compile(r"\brm_astroobs_([a-z0-9_]+?)_(?:u|propagate)\s*\(")
 
 
 # A declaration ends at the first ";" outside parentheses (parameters hold ";" inside them).
-_DECL = r"\bfunction\s+(\w+)((?:[^;()]|\((?:[^()]|\((?:[^()]|\([^()]*\))*\))*\))*);"
+DECL = r"\bfunction\s+(\w+)((?:[^;()]|\((?:[^()]|\((?:[^()]|\([^()]*\))*\))*\))*);"
 
 
 def c_functions(header: Path = HEADER) -> set[str]:
@@ -38,7 +39,7 @@ def ada_functions(ada_dir: Path = ADA_DIR) -> set[str]:
     names = set()
     for spec in ada_dir.glob("*.ads"):
         text = re.sub(r"--[^\n]*", "", spec.read_text())
-        for decl in re.finditer(_DECL, text, re.IGNORECASE | re.DOTALL):
+        for decl in re.finditer(DECL, text, re.IGNORECASE | re.DOTALL):
             body = decl.group(2)
             if re.search(r"\bMeasured\b", body) and re.search(r"\bPropagated\b", body):
                 names.add(decl.group(1).lower())
@@ -50,8 +51,23 @@ def missing(header: Path = HEADER, ada_dir: Path = ADA_DIR) -> list[str]:
     return sorted(c_functions(header) - ada_functions(ada_dir) - NOT_POSSIBLE.keys())
 
 
+def main(argv: list[str]) -> int:
+    """Gate command: print each missing name, exit 1 if any. Ada dir: argument or env."""
+    given = argv[1] if len(argv) > 1 else os.environ.get("COVERAGE_ADA_DIR")
+    ada_dir = Path(given) if given else ADA_DIR
+    names = missing(HEADER, ada_dir)
+    sys.stdout.write("".join(f"{name}\n" for name in names))
+    if names:
+        sys.stderr.write(
+            "gate: ERROR: uncertainty form in the C header and none in ada/: "
+            + ", ".join(names)
+            + "\n"
+        )
+    return 1 if names else 0
+
+
 if __name__ == "__main__":
-    sys.stdout.write("".join(f"{name}\n" for name in missing()))
+    sys.exit(main(sys.argv))
 
 
 # --- Steps of features/ada_uncertain_coverage.feature (plain pytest, no pytest-bdd).

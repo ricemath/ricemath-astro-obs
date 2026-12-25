@@ -4,7 +4,7 @@ use core::sync::atomic::AtomicPtr;
 
 /// One pointer per exported C function; the used static keeps the exports in the module.
 #[used]
-pub(crate) static KEEP: [AtomicPtr<()>; 346] = [
+pub(crate) static KEEP: [AtomicPtr<()>; 358] = [
     AtomicPtr::new(ricemath_astro_obs_capi::note::rm_astro_obs_note_text as *mut ()),
     AtomicPtr::new(ricemath_astro_obs_capi::rm_astroobs_ab_magnitude as *mut ()),
     AtomicPtr::new(ricemath_astro_obs_capi::rm_astroobs_ab_magnitude_f32 as *mut ()),
@@ -26,16 +26,28 @@ pub(crate) static KEEP: [AtomicPtr<()>; 346] = [
     AtomicPtr::new(ricemath_astro_obs_capi::measured::rm_astroobs_airmass_exponential_f32_u as *mut ()),
     AtomicPtr::new(ricemath_astro_obs_capi::propagate::rm_astroobs_airmass_exponential_propagate as *mut ()),
     AtomicPtr::new(ricemath_astro_obs_capi::measured::rm_astroobs_airmass_exponential_u as *mut ()),
+    AtomicPtr::new(ricemath_astro_obs_capi::rm_astroobs_airmass_hardie as *mut ()),
+    AtomicPtr::new(ricemath_astro_obs_capi::rm_astroobs_airmass_hardie_f32 as *mut ()),
+    AtomicPtr::new(ricemath_astro_obs_capi::rm_astroobs_airmass_kasten_young as *mut ()),
+    AtomicPtr::new(ricemath_astro_obs_capi::rm_astroobs_airmass_kasten_young_f32 as *mut ()),
+    AtomicPtr::new(ricemath_astro_obs_capi::rm_astroobs_airmass_pickering as *mut ()),
+    AtomicPtr::new(ricemath_astro_obs_capi::rm_astroobs_airmass_pickering_f32 as *mut ()),
     AtomicPtr::new(ricemath_astro_obs_capi::rm_astroobs_airmass_plane_parallel as *mut ()),
     AtomicPtr::new(ricemath_astro_obs_capi::rm_astroobs_airmass_plane_parallel_f32 as *mut ()),
     AtomicPtr::new(ricemath_astro_obs_capi::measured::rm_astroobs_airmass_plane_parallel_f32_u as *mut ()),
     AtomicPtr::new(ricemath_astro_obs_capi::propagate::rm_astroobs_airmass_plane_parallel_propagate as *mut ()),
     AtomicPtr::new(ricemath_astro_obs_capi::measured::rm_astroobs_airmass_plane_parallel_u as *mut ()),
+    AtomicPtr::new(ricemath_astro_obs_capi::rm_astroobs_airmass_rozenberg as *mut ()),
+    AtomicPtr::new(ricemath_astro_obs_capi::rm_astroobs_airmass_rozenberg_f32 as *mut ()),
     AtomicPtr::new(ricemath_astro_obs_capi::rm_astroobs_airmass_spherical as *mut ()),
     AtomicPtr::new(ricemath_astro_obs_capi::rm_astroobs_airmass_spherical_f32 as *mut ()),
     AtomicPtr::new(ricemath_astro_obs_capi::measured::rm_astroobs_airmass_spherical_f32_u as *mut ()),
     AtomicPtr::new(ricemath_astro_obs_capi::propagate::rm_astroobs_airmass_spherical_propagate as *mut ()),
     AtomicPtr::new(ricemath_astro_obs_capi::measured::rm_astroobs_airmass_spherical_u as *mut ()),
+    AtomicPtr::new(ricemath_astro_obs_capi::rm_astroobs_airmass_young as *mut ()),
+    AtomicPtr::new(ricemath_astro_obs_capi::rm_astroobs_airmass_young_f32 as *mut ()),
+    AtomicPtr::new(ricemath_astro_obs_capi::rm_astroobs_airmass_young_irvine as *mut ()),
+    AtomicPtr::new(ricemath_astro_obs_capi::rm_astroobs_airmass_young_irvine_f32 as *mut ()),
     AtomicPtr::new(ricemath_astro_obs_capi::rm_astroobs_angstrom_exponent as *mut ()),
     AtomicPtr::new(ricemath_astro_obs_capi::rm_astroobs_angstrom_exponent_f32 as *mut ()),
     AtomicPtr::new(ricemath_astro_obs_capi::measured::rm_astroobs_angstrom_exponent_f32_u as *mut ()),

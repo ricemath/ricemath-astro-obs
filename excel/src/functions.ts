@@ -33,6 +33,66 @@ export function airmass_exponential(zenith: number, radius_ratio: number): numbe
 }
 
 /**
+ * Airmass by the Young and Irvine fit, for a true zenith distance.
+ * @customfunction AIRMASS_YOUNG_IRVINE
+ * @param zenith True zenith distance in radians, finite in [0, 80 degrees].
+ * @returns Dimensionless airmass.
+ */
+export function airmass_young_irvine(zenith: number): number {
+  return call(() => engine().f64.airmassYoungIrvine(zenith));
+}
+
+/**
+ * Airmass by the Hardie formula, for an apparent zenith distance.
+ * @customfunction AIRMASS_HARDIE
+ * @param zenith Apparent zenith distance in radians, finite in [0, 85 degrees].
+ * @returns Dimensionless airmass.
+ */
+export function airmass_hardie(zenith: number): number {
+  return call(() => engine().f64.airmassHardie(zenith));
+}
+
+/**
+ * Airmass by the Rozenberg formula, for an apparent zenith distance.
+ * @customfunction AIRMASS_ROZENBERG
+ * @param zenith Apparent zenith distance in radians, finite in [0, pi/2].
+ * @returns Dimensionless airmass.
+ */
+export function airmass_rozenberg(zenith: number): number {
+  return call(() => engine().f64.airmassRozenberg(zenith));
+}
+
+/**
+ * Airmass by the Kasten and Young formula, for an apparent zenith distance.
+ * @customfunction AIRMASS_KASTEN_YOUNG
+ * @param zenith Apparent zenith distance in radians, finite in [0, pi/2].
+ * @returns Dimensionless airmass.
+ */
+export function airmass_kasten_young(zenith: number): number {
+  return call(() => engine().f64.airmassKastenYoung(zenith));
+}
+
+/**
+ * Airmass by the Young formula, for a true zenith distance.
+ * @customfunction AIRMASS_YOUNG
+ * @param zenith True zenith distance in radians, finite in [0, pi/2].
+ * @returns Dimensionless airmass.
+ */
+export function airmass_young(zenith: number): number {
+  return call(() => engine().f64.airmassYoung(zenith));
+}
+
+/**
+ * Airmass by the Pickering formula, for an apparent zenith distance.
+ * @customfunction AIRMASS_PICKERING
+ * @param zenith Apparent zenith distance in radians, finite in [0, pi/2].
+ * @returns Dimensionless airmass.
+ */
+export function airmass_pickering(zenith: number): number {
+  return call(() => engine().f64.airmassPickering(zenith));
+}
+
+/**
  * Observed magnitude after atmospheric extinction.
  * @customfunction OBSERVED_MAGNITUDE
  * @param magnitude Extra-atmospheric magnitude in mag, finite.

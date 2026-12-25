@@ -141,6 +141,96 @@ Airmass tells you how much air the light of a star crosses, compared with the ai
 
 **Method:** It adds up the air density along the ray with a numerical integral.
 
+### airmass_young_irvine
+
+**In plain words:** Gives how much air a star's light crosses, for a true zenith angle, by the Young and Irvine fit. Use it up to 80 degrees from the zenith.
+
+**Call:** `airmass_young_irvine(zenith, single = FALSE)`. With `single = TRUE` the call rounds the input to single precision and calculates in single precision.
+
+**Inputs:**
+- `zenith`: angle from straight overhead, in radians (true angle). From 0 to 80 degrees, including both.
+
+**Result:** The airmass. It has no unit. It is about 1 straight overhead.
+
+**It fails when:** Fails with `InvalidInput` when `zenith` is not finite or is outside its range. Fails with `NoValue` when the result is not finite.
+
+**Method:** It evaluates a published fit of the airmass for the zenith angle.
+
+### airmass_hardie
+
+**In plain words:** Gives how much air a star's light crosses, for an apparent zenith angle, by the Hardie fit. Use it up to 85 degrees from the zenith.
+
+**Call:** `airmass_hardie(zenith, single = FALSE)`. With `single = TRUE` the call rounds the input to single precision and calculates in single precision.
+
+**Inputs:**
+- `zenith`: angle from straight overhead, in radians (apparent angle). From 0 to 85 degrees, including both.
+
+**Result:** The airmass. It has no unit. It is about 1 straight overhead.
+
+**It fails when:** Fails with `InvalidInput` when `zenith` is not finite or is outside its range. Fails with `NoValue` when the result is not finite.
+
+**Method:** It evaluates a published fit of the airmass for the zenith angle.
+
+### airmass_rozenberg
+
+**In plain words:** Gives how much air a star's light crosses, for an apparent zenith angle, by the Rozenberg fit. Use it from the zenith to the horizon; it gives 40 at the horizon.
+
+**Call:** `airmass_rozenberg(zenith, single = FALSE)`. With `single = TRUE` the call rounds the input to single precision and calculates in single precision.
+
+**Inputs:**
+- `zenith`: angle from straight overhead, in radians (apparent angle). From 0 to 90 degrees, including both.
+
+**Result:** The airmass. It has no unit. It is about 1 straight overhead.
+
+**It fails when:** Fails with `InvalidInput` when `zenith` is not finite or is outside its range. Fails with `NoValue` when the result is not finite.
+
+**Method:** It evaluates a published fit of the airmass for the zenith angle.
+
+### airmass_kasten_young
+
+**In plain words:** Gives how much air a star's light crosses, for an apparent zenith angle, by the Kasten and Young fit. Use it from the zenith to the horizon; it gives about 38 at the horizon.
+
+**Call:** `airmass_kasten_young(zenith, single = FALSE)`. With `single = TRUE` the call rounds the input to single precision and calculates in single precision.
+
+**Inputs:**
+- `zenith`: angle from straight overhead, in radians (apparent angle). From 0 to 90 degrees, including both.
+
+**Result:** The airmass. It has no unit. It is about 1 straight overhead.
+
+**It fails when:** Fails with `InvalidInput` when `zenith` is not finite or is outside its range. Fails with `NoValue` when the result is not finite.
+
+**Method:** It evaluates a published fit of the airmass for the zenith angle.
+
+### airmass_young
+
+**In plain words:** Gives how much air a star's light crosses, for a true zenith angle, by the Young fit of 1994. Use it from the zenith to the horizon.
+
+**Call:** `airmass_young(zenith, single = FALSE)`. With `single = TRUE` the call rounds the input to single precision and calculates in single precision.
+
+**Inputs:**
+- `zenith`: angle from straight overhead, in radians (true angle). From 0 to 90 degrees, including both.
+
+**Result:** The airmass. It has no unit. It is about 1 straight overhead.
+
+**It fails when:** Fails with `InvalidInput` when `zenith` is not finite or is outside its range. Fails with `NoValue` when the result is not finite.
+
+**Method:** It evaluates a published fit of the airmass for the zenith angle.
+
+### airmass_pickering
+
+**In plain words:** Gives how much air a star's light crosses, for an apparent zenith angle, by the Pickering fit. Use it from the zenith to the horizon; it gives about 38.8 at the horizon.
+
+**Call:** `airmass_pickering(zenith, single = FALSE)`. With `single = TRUE` the call rounds the input to single precision and calculates in single precision.
+
+**Inputs:**
+- `zenith`: angle from straight overhead, in radians (apparent angle). From 0 to 90 degrees, including both.
+
+**Result:** The airmass. It has no unit. It is about 1 straight overhead.
+
+**It fails when:** Fails with `InvalidInput` when `zenith` is not finite or is outside its range. Fails with `NoValue` when the result is not finite.
+
+**Method:** It evaluates a published fit of the airmass for the zenith angle.
+
 ## Extinction
 
 Extinction is the loss of starlight in the air. It makes stars look fainter than they are.
@@ -723,8 +813,6 @@ Plain calls do not change. A call with plain numbers gives the same value with t
 - Where the result has a jump close to the input, a function with one result stops with a `NoValue` error and a reason.
 - `langley_fit` takes vectors. It does not take measured values.
 
-Not in this language: airmass_young_irvine, airmass_hardie, airmass_rozenberg, airmass_kasten_young, airmass_young, airmass_pickering
-## Dust and spectra
 
 These 16 functions work in double precision only: they have no `single` argument. A first argument named `curve`, `air_set` or `convention` is a whole number: curve 0 CCM 1989, 1 CCM with O'Donnell 1994, 2 Calzetti 2000, 3 SMC bar of Gordon 2003; air set 0 Ciddor 1996, 1 Peck and Reeder, 2 Edlen 1953, 3 IUGG 1999; convention 0 radio, 1 optical, 2 relativistic. An unknown number stops the call with an error of class `ricemath_error` and the field name.
 

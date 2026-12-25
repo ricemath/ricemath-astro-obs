@@ -51,7 +51,7 @@ def test_every_public_function_has_a_section() -> None:
     found = re.findall(r"^def (\w+)\(", stub, re.MULTILINE)
     # Each name has a plain overload and an uncertain overload; count it once.
     names = [n for n in dict.fromkeys(found) if not n.endswith("_f32")]
-    assert len(names) == 77
+    assert len(names) == 83
     for name in names:
         section = README.split(f"### `{name}`\n", 1)[1].split("\n### ", 1)[0].split("\n## ", 1)[0]
         for part in ("In plain words", "Call", "Inputs", "Result", "Errors", "Example", "Method"):

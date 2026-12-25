@@ -272,6 +272,96 @@ Airmass tells you how much air the light of a star crosses, compared with the ai
 
 **Method:** It adds up the air density along the ray with a numerical integral.
 
+### AirmassYoungIrvine
+
+`double AirmassYoungIrvine(double zenith)`
+
+**In plain words:** Gives how much air a star's light crosses, for a true zenith angle, by the Young and Irvine fit. Use it up to 80 degrees from the zenith.
+
+**Inputs:**
+- `zenith`: angle from straight overhead, in radians (true angle). From 0 to 80 degrees.
+
+**Result:** The airmass. It has no unit. It is about 1 straight overhead.
+
+**It fails when:** Fails with `InvalidInput` when `zenith` is not finite or is outside its range. Fails with `NoValue` when the result is not finite.
+
+**Method:** It evaluates a published fit of the airmass for the zenith angle.
+
+### AirmassHardie
+
+`double AirmassHardie(double zenith)`
+
+**In plain words:** Gives how much air a star's light crosses, for an apparent zenith angle, by the Hardie fit. Use it up to 85 degrees from the zenith.
+
+**Inputs:**
+- `zenith`: angle from straight overhead, in radians (apparent angle). From 0 to 85 degrees.
+
+**Result:** The airmass. It has no unit. It is about 1 straight overhead.
+
+**It fails when:** Fails with `InvalidInput` when `zenith` is not finite or is outside its range. Fails with `NoValue` when the result is not finite.
+
+**Method:** It evaluates a published fit of the airmass for the zenith angle.
+
+### AirmassRozenberg
+
+`double AirmassRozenberg(double zenith)`
+
+**In plain words:** Gives how much air a star's light crosses, for an apparent zenith angle, by the Rozenberg fit. Use it from the zenith to the horizon; it gives 40 at the horizon.
+
+**Inputs:**
+- `zenith`: angle from straight overhead, in radians (apparent angle). From 0 to 90 degrees.
+
+**Result:** The airmass. It has no unit. It is about 1 straight overhead.
+
+**It fails when:** Fails with `InvalidInput` when `zenith` is not finite or is outside its range. Fails with `NoValue` when the result is not finite.
+
+**Method:** It evaluates a published fit of the airmass for the zenith angle.
+
+### AirmassKastenYoung
+
+`double AirmassKastenYoung(double zenith)`
+
+**In plain words:** Gives how much air a star's light crosses, for an apparent zenith angle, by the Kasten and Young fit. Use it from the zenith to the horizon; it gives about 38 at the horizon.
+
+**Inputs:**
+- `zenith`: angle from straight overhead, in radians (apparent angle). From 0 to 90 degrees.
+
+**Result:** The airmass. It has no unit. It is about 1 straight overhead.
+
+**It fails when:** Fails with `InvalidInput` when `zenith` is not finite or is outside its range. Fails with `NoValue` when the result is not finite.
+
+**Method:** It evaluates a published fit of the airmass for the zenith angle.
+
+### AirmassYoung
+
+`double AirmassYoung(double zenith)`
+
+**In plain words:** Gives how much air a star's light crosses, for a true zenith angle, by the Young fit of 1994. Use it from the zenith to the horizon.
+
+**Inputs:**
+- `zenith`: angle from straight overhead, in radians (true angle). From 0 to 90 degrees.
+
+**Result:** The airmass. It has no unit. It is about 1 straight overhead.
+
+**It fails when:** Fails with `InvalidInput` when `zenith` is not finite or is outside its range. Fails with `NoValue` when the result is not finite.
+
+**Method:** It evaluates a published fit of the airmass for the zenith angle.
+
+### AirmassPickering
+
+`double AirmassPickering(double zenith)`
+
+**In plain words:** Gives how much air a star's light crosses, for an apparent zenith angle, by the Pickering fit. Use it from the zenith to the horizon; it gives about 38.8 at the horizon.
+
+**Inputs:**
+- `zenith`: angle from straight overhead, in radians (apparent angle). From 0 to 90 degrees.
+
+**Result:** The airmass. It has no unit. It is about 1 straight overhead.
+
+**It fails when:** Fails with `InvalidInput` when `zenith` is not finite or is outside its range. Fails with `NoValue` when the result is not finite.
+
+**Method:** It evaluates a published fit of the airmass for the zenith angle.
+
 ## Extinction
 
 Extinction is the loss of starlight in the air. It makes stars look fainter than they are.
@@ -1107,8 +1197,6 @@ All numeric inputs below must be finite.
 
 **Example:** `OzoneExtinctionMagnitude(0.1, 2.0)` gives about `0.2171472409516259`.
 
-Not in this language: airmass_young_irvine, airmass_hardie, airmass_rozenberg, airmass_kasten_young, airmass_young, airmass_pickering
-## Dust and spectra
 
 These methods take `double` numbers and have no `float` form. The first argument of some of them is a whole number: the curve (0 CCM 1989, 1 CCM with O'Donnell 1994, 2 Calzetti 2000, 3 SMC bar of Gordon 2003), the air set (0 Ciddor, 1 Peck and Reeder, 2 Edlen 1953, 3 IUGG 1999) or the convention (0 radio, 1 optical, 2 relativistic).
 
