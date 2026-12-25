@@ -136,6 +136,23 @@ sub _bind_measured {
     };
 }
 
+sub _input_types {
+    my ( $kind, $arity, $type ) = @_;
+    my $leading = $kind->{leading} || 0;
+    my @inputs
+        = ( $kind->{fit} || $kind->{array} )
+        ? ( ( $type . '[]', 'size_t' ) x $arity )
+        : ( ($type) x $arity );
+
+    # A selector (curve, air set or convention) is a leading whole number.
+    if ( $kind->{ints} ) { splice @inputs, 0, $kind->{ints}, ('sint32') x $kind->{ints} }
+    if ($leading) {
+        @inputs
+            = ( ( ( $type . '[]', 'size_t' ) x $leading ), ( ($type) x ( $arity - $leading ) ) );
+    }
+    return @inputs;
+}
+
 sub _bind_plain {
     my ( $cname, $arity, $kind ) = @_;
     my $single  = $kind->{single};
@@ -148,16 +165,8 @@ sub _bind_plain {
         = $single
         ? 'Math::RiceMath::AstroObs::FFI::Line32'
         : 'Math::RiceMath::AstroObs::FFI::Line64';
-    my $arrays = $fit || $array;
-    my @inputs = $arrays ? ( ( $type . '[]', 'size_t' ) x $arity ) : ( ($type) x $arity );
-
-    # A selector (curve, air set or convention) is a leading whole number.
-    if ( $kind->{ints} ) { splice @inputs, 0, $kind->{ints}, ('sint32') x $kind->{ints} }
-
-    if ($leading) {
-        @inputs
-            = ( ( ( $type . '[]', 'size_t' ) x $leading ), ( ($type) x ( $arity - $leading ) ) );
-    }
+    my $arrays   = $fit || $array;
+    my @inputs   = _input_types( $kind, $arity, $type );
     my $out_type = $fit ? ( $single ? 'line32' : 'line64' ) : "$type*";
     my $function = $api->function( $cname, [ @inputs, $out_type, 'detail' ], 'sint32' );
     return sub {
