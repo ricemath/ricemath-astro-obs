@@ -155,9 +155,10 @@
                CALL STATIC "rm_astroobs_limiting_source_rate" USING BY VALUE WS-P(1) WS-P(2) WS-P(3) WS-P(4) WS-P(5) WS-P(6)
                  BY REFERENCE LS-OUT(1) LS-DETAIL RETURNING LS-RC
              WHEN "langley_fit"
-               MOVE 4 TO WS-LEN
-               CALL STATIC "rm_astroobs_langley_fit" USING BY REFERENCE LS-AIR(1)
-                 BY VALUE WS-LEN BY REFERENCE LS-MAG(1) BY VALUE WS-LEN
+               COMPUTE WS-LEN = LS-N / 2
+               COMPUTE WS-J = WS-LEN + 1
+               CALL STATIC "rm_astroobs_langley_fit" USING BY REFERENCE LS-A(1)
+                 BY VALUE WS-LEN BY REFERENCE LS-A(WS-J) BY VALUE WS-LEN
                  BY REFERENCE LS-OUT(1) LS-DETAIL RETURNING LS-RC
              WHEN "optical_depth_power_law"
                CALL STATIC "rm_astroobs_optical_depth_power_law" USING BY VALUE WS-P(1) WS-P(2) WS-P(3) WS-P(4)

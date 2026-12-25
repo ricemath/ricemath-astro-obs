@@ -153,7 +153,11 @@
            MOVE WS-OUT(1) TO WS-Y
            COMPUTE WS-O = FUNCTION NUMVAL-F(WS-F(7))
            COMPUTE WS-SCALE = FUNCTION NUMVAL-F(WS-F(8))
-           COMPUTE WS-D = FUNCTION ABS(WS-Y - WS-O)
+           IF WS-Y = WS-O
+              MOVE 0 TO WS-D
+           ELSE
+              COMPUTE WS-D = FUNCTION ABS(WS-Y - WS-O)
+           END-IF
            COMPUTE WS-TOL = 16 * WS-EPS * WS-SCALE
            IF WS-SCALE = 0
               IF WS-D > 0

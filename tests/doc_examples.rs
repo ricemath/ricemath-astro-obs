@@ -480,12 +480,17 @@ fn every_spec_function_is_a_documented_public_item() {
         let doc = before.rsplit("\n}\n").next().unwrap_or_default();
         assert!(doc.contains("/// # Errors"), "{name} has no Errors section");
     }
-    // The uncertain forms (`_u`, `_u_f32`, `_propagate`) are tested in tests/uncertain.rs.
+    // The uncertain forms (`_u`, `_u_f32`, `_propagate`) are tested in tests/uncertain.rs; the `_with` forms in tests/settings.rs.
     let plain = sources
         .lines()
         .filter_map(|l| l.strip_prefix("pub fn "))
         .map(|l| l.split(['<', '(']).next().unwrap_or_default())
-        .filter(|n| !(n.ends_with("_u") || n.ends_with("_u_f32") || n.ends_with("_propagate")))
+        .filter(|n| {
+            !(n.ends_with("_u")
+                || n.ends_with("_u_f32")
+                || n.ends_with("_propagate")
+                || n.ends_with("_with"))
+        })
         .count();
     assert_eq!(plain, names.len());
 }

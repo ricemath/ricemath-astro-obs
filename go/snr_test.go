@@ -292,6 +292,11 @@ func readSnrRustModule(t *testing.T, module string) string {
 
 // pendingGoText holds the exact pendingGo names, one for each Rust uncertain form.
 const pendingGoText = `
+	ab_magnitude_with
+	flux_density_from_ab_with
+	st_magnitude_with
+	flux_density_from_st_with
+	rayleigh_optical_depth_with
 	ab_magnitude_propagate
 	ab_magnitude_u
 	ab_magnitude_u_f32

@@ -502,3 +502,242 @@ pub fn stellar_colour_excess(
     check_positive("stellar_to_nebular", stellar_to_nebular)?;
     value(nebular_colour_excess * stellar_to_nebular)
 }
+
+use crate::settings::Settings;
+use crate::uncertain::{Measured, Uncertain, UncertainError};
+
+/// [`dust_extinction_ratio`] with the curve and `R_V` of the settings.
+///
+/// # Usage
+///
+/// Pass the settings and the wavelength in micron. With `Settings::DEFAULT` the result has the
+/// bits of the plain call with `CCM89_ODONNELL94` and its `R_V`.
+///
+/// # How it fits
+///
+/// The record `Settings` holds the numbers that the function [`dust_extinction_ratio`] takes as arguments or fixes in its code; this function reads them from the record, so that one record serves all calls.
+///
+/// # See also
+///
+/// [`dust_extinction_ratio`]: the plain function.
+///
+/// # Errors
+///
+/// As [`dust_extinction_ratio`]; a curve that a user set as an attribute may be out of range.
+///
+/// # Examples
+///
+/// ```
+/// use ricemath_astro_obs::{dust::dust_extinction_ratio_with, settings::Settings};
+/// assert!(dust_extinction_ratio_with(&Settings::DEFAULT, 0.55).unwrap() > 0.9);
+/// ```
+pub fn dust_extinction_ratio_with(settings: &Settings, wavelength_um: f64) -> Result<f64, Error> {
+    dust_extinction_ratio(&settings.dust_curve, wavelength_um, settings.r_v())
+}
+
+/// [`dust_extinction_coefficient`] with the curve and `R_V` of the settings.
+///
+/// # Usage
+///
+/// As [`dust_extinction_ratio_with`]; the result is k(lambda) in magnitude per magnitude.
+///
+/// # How it fits
+///
+/// The record `Settings` holds the numbers that the function [`dust_extinction_coefficient`] takes as arguments or fixes in its code; this function reads them from the record, so that one record serves all calls.
+///
+/// # See also
+///
+/// [`dust_extinction_coefficient`]: the plain function.
+///
+/// # Errors
+///
+/// As [`dust_extinction_coefficient`].
+///
+/// # Examples
+///
+/// ```
+/// use ricemath_astro_obs::{dust::dust_extinction_coefficient_with, settings::Settings};
+/// assert!(dust_extinction_coefficient_with(&Settings::DEFAULT, 0.55).unwrap() > 2.5);
+/// ```
+pub fn dust_extinction_coefficient_with(
+    settings: &Settings,
+    wavelength_um: f64,
+) -> Result<f64, Error> {
+    dust_extinction_coefficient(&settings.dust_curve, wavelength_um, settings.r_v())
+}
+
+/// [`dust_extinction_magnitude`] with the curve and `R_V` of the settings.
+///
+/// # Usage
+///
+/// The settings, the wavelength in micron and the colour excess E(B-V) in magnitudes.
+///
+/// # How it fits
+///
+/// The record `Settings` holds the numbers that the function [`dust_extinction_magnitude`] takes as arguments or fixes in its code; this function reads them from the record, so that one record serves all calls.
+///
+/// # See also
+///
+/// [`dust_extinction_magnitude`]: the plain function; [`dust_extinction_magnitude_with_u`]: with
+/// the standard deviation of `R_V`.
+///
+/// # Errors
+///
+/// As [`dust_extinction_magnitude`].
+///
+/// # Examples
+///
+/// ```
+/// use ricemath_astro_obs::{dust::dust_extinction_magnitude_with, settings::Settings};
+/// assert!(dust_extinction_magnitude_with(&Settings::DEFAULT, 0.55, 0.1).unwrap() > 0.0);
+/// ```
+pub fn dust_extinction_magnitude_with(
+    settings: &Settings,
+    wavelength_um: f64,
+    colour_excess: f64,
+) -> Result<f64, Error> {
+    dust_extinction_magnitude(
+        &settings.dust_curve,
+        wavelength_um,
+        settings.r_v(),
+        colour_excess,
+    )
+}
+
+/// [`stellar_colour_excess`] with the factor of the settings.
+///
+/// # Usage
+///
+/// The settings and the nebular E(B-V) in magnitudes.
+///
+/// # How it fits
+///
+/// The record `Settings` holds the numbers that the function [`stellar_colour_excess`] takes as arguments or fixes in its code; this function reads them from the record, so that one record serves all calls.
+///
+/// # See also
+///
+/// [`stellar_colour_excess`]: the plain function; [`stellar_colour_excess_with_u`]: with the
+/// standard deviation of the factor.
+///
+/// # Errors
+///
+/// As [`stellar_colour_excess`].
+///
+/// # Examples
+///
+/// ```
+/// use ricemath_astro_obs::{dust::stellar_colour_excess_with, settings::Settings};
+/// assert_eq!(stellar_colour_excess_with(&Settings::DEFAULT, 1.0).unwrap(), 0.44);
+/// ```
+pub fn stellar_colour_excess_with(
+    settings: &Settings,
+    nebular_colour_excess: f64,
+) -> Result<f64, Error> {
+    stellar_colour_excess(nebular_colour_excess, settings.stellar_to_nebular.value())
+}
+
+fn quadrature(a: f64, b: f64) -> Result<f64, UncertainError> {
+    let s = libm::sqrt(a * a + b * b);
+    if s.is_finite() {
+        Ok(s)
+    } else {
+        Err(UncertainError::from(no_value(
+            "the standard deviation is not finite",
+        )))
+    }
+}
+
+/// [`dust_extinction_magnitude_with`] with a colour excess that has a standard deviation, and the
+/// standard deviation of `R_V` from the settings.
+///
+/// # Usage
+///
+/// First-order rule: `A = k E`, `k` is linear in `R_V` for every curve form, so
+/// `dk/dR_V = k(R_V + 1) - k(R_V)` exactly up to rounding; the two standard deviations
+/// `k s_E` and `E (dk/dR_V) s_RV` add in quadrature. The wavelength has no standard deviation. The
+/// value has the bits of [`dust_extinction_magnitude_with`].
+///
+/// # How it fits
+///
+/// The record `Settings` holds the numbers that the function [`dust_extinction_magnitude_with`] takes as arguments or fixes in its code; this function reads them from the record, so that one record serves all calls.
+///
+/// # See also
+///
+/// [`dust_extinction_magnitude_with`]: the plain form.
+///
+/// # Errors
+///
+/// The error of the plain form, or a standard deviation that is not finite.
+///
+/// # Examples
+///
+/// ```
+/// use ricemath_astro_obs::{dust::dust_extinction_magnitude_with_u, settings::Settings, uncertain::Measured};
+/// let e = Measured::new(0.1, 0.01).unwrap();
+/// let a = dust_extinction_magnitude_with_u(&Settings::DEFAULT, 0.55, e).unwrap();
+/// assert!(a.std_dev > 0.0);
+/// ```
+pub fn dust_extinction_magnitude_with_u(
+    settings: &Settings,
+    wavelength_um: f64,
+    colour_excess: Measured<f64>,
+) -> Result<Uncertain<f64>, UncertainError> {
+    let r_v = settings.r_v();
+    let k = dust_extinction_coefficient(&settings.dust_curve, wavelength_um, r_v)?;
+    let k_up = dust_extinction_coefficient(&settings.dust_curve, wavelength_um, r_v + 1.0)?;
+    let x = dust_extinction_magnitude_with(settings, wavelength_um, colour_excess.value())?;
+    let sd = quadrature(
+        k * colour_excess.std_dev(),
+        colour_excess.value() * (k_up - k) * settings.r_v_std_dev(),
+    )?;
+    Ok(Uncertain {
+        value: x,
+        std_dev: sd,
+        warning: None,
+    })
+}
+
+/// [`stellar_colour_excess_with`] with a nebular colour excess that has a standard deviation, and
+/// the standard deviation of the factor from the settings.
+///
+/// # Usage
+///
+/// First-order rule for `product = n f`: the standard deviation is
+/// `sqrt((f s_n)^2 + (n s_f)^2)`. The value has the bits of [`stellar_colour_excess_with`].
+///
+/// # How it fits
+///
+/// The record `Settings` holds the numbers that the function [`stellar_colour_excess_with`] takes as arguments or fixes in its code; this function reads them from the record, so that one record serves all calls.
+///
+/// # See also
+///
+/// [`stellar_colour_excess_with`]: the plain form.
+///
+/// # Errors
+///
+/// The error of the plain form, or a standard deviation that is not finite.
+///
+/// # Examples
+///
+/// ```
+/// use ricemath_astro_obs::{dust::stellar_colour_excess_with_u, settings::Settings, uncertain::Measured};
+/// let n = Measured::exact(1.0);
+/// let e = stellar_colour_excess_with_u(&Settings::DEFAULT, n).unwrap();
+/// assert_eq!(e.std_dev, 0.03);
+/// ```
+pub fn stellar_colour_excess_with_u(
+    settings: &Settings,
+    nebular_colour_excess: Measured<f64>,
+) -> Result<Uncertain<f64>, UncertainError> {
+    let f = settings.stellar_to_nebular;
+    let x = stellar_colour_excess_with(settings, nebular_colour_excess.value())?;
+    let sd = quadrature(
+        f.value() * nebular_colour_excess.std_dev(),
+        nebular_colour_excess.value() * f.std_dev(),
+    )?;
+    Ok(Uncertain {
+        value: x,
+        std_dev: sd,
+        warning: None,
+    })
+}

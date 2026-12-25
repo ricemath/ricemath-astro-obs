@@ -38,6 +38,11 @@ pub struct Measured<T> {
 }
 
 impl<T: Float> Measured<T> {
+    /// A pair that the caller has checked (a `const` for the defaults of `settings`).
+    pub(crate) const fn from_parts(value: T, std_dev: T) -> Self {
+        Self { value, std_dev }
+    }
+
     /// Checks that `std_dev` is not negative, infinite or NaN. The value is not checked here: the
     /// function that receives it checks the range, as the plain call does.
     ///
