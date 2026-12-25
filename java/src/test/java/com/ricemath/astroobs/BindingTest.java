@@ -34,6 +34,7 @@ public final class BindingTest {
         return Arrays.stream(AstroObs.class.getDeclaredMethods())
             .filter(m -> m.getName().equals(camel(name)))
             .filter(m -> m.getParameterCount() > 0)
+            .filter(m -> !m.getParameterTypes()[m.getParameterCount() - 1].getSimpleName().equals("Settings"))
             .filter(m -> m.getParameterTypes()[0] == (single ? float.class : double.class)
                 || (!single && m.getParameterTypes()[0] == int.class)
                 || m.getParameterTypes()[0] == (single ? float[].class : double[].class))
