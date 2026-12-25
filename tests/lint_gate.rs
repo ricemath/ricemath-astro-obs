@@ -1,13 +1,12 @@
 //! Regression checks for the gate: lint steps and package versions.
+#![cfg(unix)]
+
+mod tool_present;
 
 use std::process::Command;
 
 fn python_missing() -> bool {
-    let missing = Command::new("python3").arg("-V").output().is_err();
-    if missing {
-        eprintln!("SKIPPED: python3 is not installed; this test checks a repository tool");
-    }
-    missing
+    !tool_present::tool_present("python3", "--version")
 }
 
 fn version_gate(name: &str, python_version: &str) -> std::process::Output {

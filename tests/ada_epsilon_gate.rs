@@ -1,5 +1,7 @@
 //! Regression checks for the gate step that forbids the Ada `'Epsilon` attribute.
 
+#![cfg(unix)]
+
 use std::process::Command;
 
 /// The gate's Ada epsilon step, taken from tools/gate.sh so the test runs the real check.

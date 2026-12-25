@@ -2,6 +2,8 @@
 //! runs the conformance program against `tests/data/uncertain_reference.tsv`. It skips when
 //! `gfortran` is absent. Also checks that the generated Fortran files match the generator.
 
+mod tool_present;
+
 use std::path::Path;
 use std::process::Command;
 
@@ -11,6 +13,9 @@ fn root() -> &'static Path {
 
 #[test]
 fn fortran_generated_files_match_the_generator() {
+    if !tool_present::tool_present("python3", "--version") {
+        return;
+    }
     let out = Command::new("python3")
         .current_dir(root())
         .args(["-I", "fortran/tools/gen_fortran.py", "--check"])
