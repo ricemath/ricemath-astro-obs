@@ -4,7 +4,6 @@ import path from "node:path";
 import { test } from "node:test";
 
 const root = path.resolve(import.meta.dirname, "../..");
-const include = path.join(root, "capi/include");
 
 // A C name that the add-in does not have as a function of the same name, with the reason.
 const PLAIN_EXCEPTIONS: Record<string, string> = {
@@ -12,7 +11,6 @@ const PLAIN_EXCEPTIONS: Record<string, string> = {
   error_kind_name: "a status code is not a worksheet value; an error is #NUM!, #N/A or #VALUE!",
   version: "the add-in has no function for the library version; the manifest holds it",
 };
-const SETTINGS_REASON = "settings are not available in Excel; the page says so";
 const UNCERTAIN_EXCEPTIONS: Record<string, string> = {};
 
 /** The names after the prefix rm_astroobs_ that a header declares. */
@@ -27,6 +25,7 @@ export function missingPlain(headers: string[], source: string): string[] {
   for (const header of headers) {
     for (const name of cNames(header)) {
       const base = name.replace(/_f32$/, "");
+      // The _with forms and the settings functions are not in Excel: the page says so.
       if (/_with$/.test(base) || /^settings_/.test(base)) continue;
       if (base in PLAIN_EXCEPTIONS) continue;
       wanted.add(base);
@@ -54,7 +53,6 @@ const plainHeaders = [
 const measuredHeader = await read("capi/include/ricemath_astro_obs_uncertain.h");
 const plainSource = await read("excel/src/functions.ts");
 const measuredSource = await read("excel/src/functions_u.ts");
-assert.ok(path.basename(include) === "include" && SETTINGS_REASON !== "");
 
 await test("Given the C headers, when the add-in is read, then each plain C function has a function", (): void => {
   assert.deepEqual(missingPlain(plainHeaders, plainSource), []);
