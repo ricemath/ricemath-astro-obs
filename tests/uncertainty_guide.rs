@@ -23,7 +23,7 @@ fn every_rust_block_on_the_page_is_mirrored_below() {
     // Given the Rust blocks of the page, when compared with the mirrors in this file, then each is there.
     let mirrors = normalized(THIS_FILE);
     let found = blocks("rust");
-    assert_eq!(found.len(), 3);
+    assert_eq!(found.len(), 4);
     for body in found {
         let inner = normalized(body.replace("?;", ".unwrap();").as_str());
         let first = inner.lines().next().unwrap_or_default();
@@ -65,11 +65,23 @@ fn warned() -> Result<String, UncertainError> {
     ))
 }
 
+fn ratio() -> Result<String, UncertainError> {
+    // MIRROR-4
+    use ricemath_astro_obs::magnitude::magnitude_from_flux_ratio_u;
+    use ricemath_astro_obs::uncertain::Measured;
+    let ratio = Measured::new(4.0_f64, 0.4)?;
+    let magnitude = magnitude_from_flux_ratio_u(ratio)?;
+    Ok(format!(
+        "magnitude = {:.4} +/- {:.4}",
+        magnitude.value, magnitude.std_dev
+    ))
+}
+
 #[test]
 fn outputs_equal_the_text_blocks_of_the_page() -> Result<(), UncertainError> {
     // Given each example on the page, when it runs, then its output equals the output on the page.
     let texts = blocks("text");
-    assert_eq!(texts.len(), 3);
+    assert_eq!(texts.len(), 4);
     let plain_out = plain()?;
     assert_eq!(plain_out, "airmass = 2.7478");
     assert_eq!(texts.first().map(|t| t.trim()), Some(uncertain()?.as_str()));
@@ -78,6 +90,7 @@ fn outputs_equal_the_text_blocks_of_the_page() -> Result<(), UncertainError> {
         texts.get(2).map(|t| t.trim()),
         Some(UncertainError::BadStdDev { input: "" }.to_string().as_str())
     );
+    assert_eq!(texts.get(3).map(|t| t.trim()), Some(ratio()?.as_str()));
     Ok(())
 }
 
