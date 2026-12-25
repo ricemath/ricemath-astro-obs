@@ -92,7 +92,8 @@ await test("every bound f64 fixture preserves native bits or mapped Excel errors
     assert.ok(row && args && output && status && field);
     const [file = "", index = ""] = row.split(":");
     if (!files.has(file)) files.set(file, await fixtures(file));
-    const fixture = files.get(file)?.[Number(index) - 1];
+    const fixture =
+      index === "invalid" ? row.split(":")[2] : files.get(file)?.[Number(index) - 1];
     assert.ok(fixture, row);
     assert.ok(!seen.has(row), `duplicate ${row}`);
     seen.add(row);
@@ -116,8 +117,9 @@ await test("every bound f64 fixture preserves native bits or mapped Excel errors
     }
     replayed += 1;
   }
-  assert.equal(files.size, 8);
-  assert.equal(seen.size, [...files.values()].flat().length);
+  assert.equal(files.size, 9);
+  // Each of the six air mass functions also has one invalid-input row.
+  assert.equal(seen.size, [...files.values()].flat().length + 6);
   assert.equal(replayed, seen.size);
   // The dust and spectrum functions have no row in the native fixture files; the wasm test
   // wasm/tests/spectrum.mjs replays tests/data/spectrum.tsv, and the examples of the add-in check the rest.
