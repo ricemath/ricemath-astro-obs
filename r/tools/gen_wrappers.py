@@ -294,8 +294,10 @@ rd += [
     "\\arguments{",
     ITEM,
     "\\item{single}{Use the single-precision version.}",
-    "\\item{settings}{A settings object from \\code{settings_new()}; "
-    "the selector arguments are then not read.}",
+    (
+        "\\item{settings}{A settings object from \\code{settings_new()}; "
+        "the selector arguments are then not read.}"
+    ),
     "}",
 ]
 rd += [VALUE, "\\examples{", "airmass_plane_parallel(0.5)", "}"]
