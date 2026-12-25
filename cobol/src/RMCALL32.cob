@@ -234,6 +234,106 @@
                CALL STATIC "rm_astroobs_magnitude_total_f32" USING BY REFERENCE LS-A(1)
                  BY VALUE WS-LEN BY REFERENCE LS-OUT(1) LS-DETAIL
                  RETURNING LS-RC
+             WHEN "settings_default"
+               CALL STATIC "rm_astroobs_settings_default_f32" USING BY VALUE 
+                 BY REFERENCE LS-OUT(1) LS-DETAIL RETURNING LS-RC
+             WHEN "settings_get"
+               CALL STATIC "rm_astroobs_settings_get_f32" USING BY VALUE 
+                 BY REFERENCE LS-OUT(1) LS-DETAIL RETURNING LS-RC
+             WHEN "settings_set"
+               CALL STATIC "rm_astroobs_settings_set_f32" USING BY VALUE WS-P(1)
+                 BY REFERENCE LS-OUT(1) LS-DETAIL RETURNING LS-RC
+             WHEN "settings_set_named"
+               CALL STATIC "rm_astroobs_settings_set_named_f32" USING BY VALUE 
+                 BY REFERENCE LS-OUT(1) LS-DETAIL RETURNING LS-RC
+             WHEN "settings_get_named"
+               COMPUTE WS-LEN = (LS-N - 0) / 2
+               COMPUTE WS-J = WS-LEN + 1
+               COMPUTE WS-S = LS-N - -1
+               CALL STATIC "rm_astroobs_settings_get_named_f32" USING BY REFERENCE LS-A(1)
+                 BY VALUE WS-LEN BY REFERENCE LS-A(WS-J) BY VALUE WS-LEN
+                 BY VALUE WS-P(WS-S) WS-P(LS-N)
+                 BY REFERENCE LS-OUT(1) LS-DETAIL RETURNING LS-RC
+             WHEN "settings_apply_yaml"
+               CALL STATIC "rm_astroobs_settings_apply_yaml_f32" USING BY VALUE 
+                 BY REFERENCE LS-OUT(1) LS-DETAIL RETURNING LS-RC
+             WHEN "settings_apply_env_text"
+               CALL STATIC "rm_astroobs_settings_apply_env_text_f32" USING BY VALUE 
+                 BY REFERENCE LS-OUT(1) LS-DETAIL RETURNING LS-RC
+             WHEN "settings_apply_env_var"
+               CALL STATIC "rm_astroobs_settings_apply_env_var_f32" USING BY VALUE 
+                 BY REFERENCE LS-OUT(1) LS-DETAIL RETURNING LS-RC
+             WHEN "settings_write_yaml"
+               COMPUTE WS-LEN = (LS-N - 0) / 2
+               COMPUTE WS-J = WS-LEN + 1
+               COMPUTE WS-S = LS-N - -1
+               CALL STATIC "rm_astroobs_settings_write_yaml_f32" USING BY REFERENCE LS-A(1)
+                 BY VALUE WS-LEN BY REFERENCE LS-A(WS-J) BY VALUE WS-LEN
+                 BY VALUE WS-P(WS-S) WS-P(LS-N)
+                 BY REFERENCE LS-OUT(1) LS-DETAIL RETURNING LS-RC
+             WHEN "settings_fingerprint"
+               CALL STATIC "rm_astroobs_settings_fingerprint_f32" USING BY VALUE 
+                 BY REFERENCE LS-OUT(1) LS-DETAIL RETURNING LS-RC
+             WHEN "settings_validate"
+               CALL STATIC "rm_astroobs_settings_validate_f32" USING BY VALUE 
+                 BY REFERENCE LS-OUT(1) LS-DETAIL RETURNING LS-RC
+             WHEN "settings_info"
+               CALL STATIC "rm_astroobs_settings_info_f32" USING BY VALUE 
+                 BY REFERENCE LS-OUT(1) LS-DETAIL RETURNING LS-RC
+             WHEN "ab_magnitude_with"
+               CALL STATIC "rm_astroobs_ab_magnitude_with_f32" USING BY VALUE WS-P(1)
+                 BY REFERENCE LS-OUT(1) LS-DETAIL RETURNING LS-RC
+             WHEN "flux_density_from_ab_with"
+               CALL STATIC "rm_astroobs_flux_density_from_ab_with_f32" USING BY VALUE WS-P(1)
+                 BY REFERENCE LS-OUT(1) LS-DETAIL RETURNING LS-RC
+             WHEN "st_magnitude_with"
+               CALL STATIC "rm_astroobs_st_magnitude_with_f32" USING BY VALUE WS-P(1)
+                 BY REFERENCE LS-OUT(1) LS-DETAIL RETURNING LS-RC
+             WHEN "flux_density_from_st_with"
+               CALL STATIC "rm_astroobs_flux_density_from_st_with_f32" USING BY VALUE WS-P(1)
+                 BY REFERENCE LS-OUT(1) LS-DETAIL RETURNING LS-RC
+             WHEN "air_refractivity_with"
+               CALL STATIC "rm_astroobs_air_refractivity_with_f32" USING BY VALUE WS-P(1)
+                 BY REFERENCE LS-OUT(1) LS-DETAIL RETURNING LS-RC
+             WHEN "air_wavelength_from_vacuum_with"
+               CALL STATIC "rm_astroobs_air_wavelength_from_vacuum_with_f32" USING BY VALUE WS-P(1)
+                 BY REFERENCE LS-OUT(1) LS-DETAIL RETURNING LS-RC
+             WHEN "vacuum_wavelength_from_air_with"
+               CALL STATIC "rm_astroobs_vacuum_wavelength_from_air_with_f32" USING BY VALUE WS-P(1)
+                 BY REFERENCE LS-OUT(1) LS-DETAIL RETURNING LS-RC
+             WHEN "velocity_from_redshift_with"
+               CALL STATIC "rm_astroobs_velocity_from_redshift_with_f32" USING BY VALUE WS-P(1)
+                 BY REFERENCE LS-OUT(1) LS-DETAIL RETURNING LS-RC
+             WHEN "redshift_from_velocity_with"
+               CALL STATIC "rm_astroobs_redshift_from_velocity_with_f32" USING BY VALUE WS-P(1)
+                 BY REFERENCE LS-OUT(1) LS-DETAIL RETURNING LS-RC
+             WHEN "velocity_from_wavelength_with"
+               CALL STATIC "rm_astroobs_velocity_from_wavelength_with_f32" USING BY VALUE WS-P(1) WS-P(2)
+                 BY REFERENCE LS-OUT(1) LS-DETAIL RETURNING LS-RC
+             WHEN "dust_extinction_ratio_with"
+               CALL STATIC "rm_astroobs_dust_extinction_ratio_with_f32" USING BY VALUE WS-P(1)
+                 BY REFERENCE LS-OUT(1) LS-DETAIL RETURNING LS-RC
+             WHEN "dust_extinction_coefficient_with"
+               CALL STATIC "rm_astroobs_dust_extinction_coefficient_with_f32" USING BY VALUE WS-P(1)
+                 BY REFERENCE LS-OUT(1) LS-DETAIL RETURNING LS-RC
+             WHEN "dust_extinction_magnitude_with"
+               CALL STATIC "rm_astroobs_dust_extinction_magnitude_with_f32" USING BY VALUE WS-P(1) WS-P(2)
+                 BY REFERENCE LS-OUT(1) LS-DETAIL RETURNING LS-RC
+             WHEN "stellar_colour_excess_with"
+               CALL STATIC "rm_astroobs_stellar_colour_excess_with_f32" USING BY VALUE WS-P(1)
+                 BY REFERENCE LS-OUT(1) LS-DETAIL RETURNING LS-RC
+             WHEN "rayleigh_optical_depth_with"
+               CALL STATIC "rm_astroobs_rayleigh_optical_depth_with_f32" USING BY VALUE WS-P(1) WS-P(2) WS-P(3) WS-P(4) WS-P(5)
+                 BY REFERENCE LS-OUT(1) LS-DETAIL RETURNING LS-RC
+             WHEN "dawes_limit_with"
+               CALL STATIC "rm_astroobs_dawes_limit_with_f32" USING BY VALUE WS-P(1)
+                 BY REFERENCE LS-OUT(1) LS-DETAIL RETURNING LS-RC
+             WHEN "seeing_fwhm_fried_with"
+               CALL STATIC "rm_astroobs_seeing_fwhm_fried_with_f32" USING BY VALUE WS-P(1) WS-P(2)
+                 BY REFERENCE LS-OUT(1) LS-DETAIL RETURNING LS-RC
+             WHEN "seeing_fwhm_power_with"
+               CALL STATIC "rm_astroobs_seeing_fwhm_power_with_f32" USING BY VALUE WS-P(1) WS-P(2) WS-P(3)
+                 BY REFERENCE LS-OUT(1) LS-DETAIL RETURNING LS-RC
            END-EVALUATE
            GOBACK.
        END PROGRAM RMCALL32.
