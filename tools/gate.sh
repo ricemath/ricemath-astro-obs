@@ -798,6 +798,36 @@ mkdir -p target/wheel-run
   timeout 60 "$OLDPWD/target/wheel-venv/bin/python" -m pytest -q -p no:cacheprovider --durations=0 \
   --rootdir . "$OLDPWD/python/tests/test_replay.py" "$OLDPWD/python/tests/test_pyo3_wheel.py")
 
+step "Python: source package (content, install with no built C library, free-threaded check)"
+python3 -I tools/gen_keep.py --check
+rm -rf target/sdist
+(cd python && maturin sdist --quiet --out ../target/sdist)
+python3 -I - target/sdist <<'PY'
+import sys
+import tarfile
+from pathlib import Path
+
+archives = sorted(Path(sys.argv[1]).glob("pyrmathastroobs-*.tar.gz"))
+if len(archives) != 1:
+    sys.exit(f"gate: ERROR: expected one source package, found {[a.name for a in archives]}")
+with tarfile.open(archives[0]) as tar:
+    names = [n.split("/", 1)[1] for n in tar.getnames() if "/" in n]
+bad = [n for n in names if n.endswith((".so", ".dylib", ".dll", ".a", ".lib", ".pyd"))]
+if bad:
+    sys.exit(f"gate: ERROR: source package holds built files: {bad[:5]}")
+for want in ("Cargo.toml", "Cargo.lock", "LICENSE-APACHE", "LICENSE-MIT", "src/lib.rs", "capi/src/lib.rs",
+             "capi/Cargo.toml", "python/pyo3/src/lib.rs", "python/pyo3/src/keep.rs", "python/pyo3/Cargo.toml"):
+    if want not in names:
+        sys.exit(f"gate: ERROR: source package lacks {want}")
+for prefix in ("src/", "capi/src/", "python/pyo3/src/"):
+    if not any(n.startswith(prefix) and n.endswith(".rs") for n in names):
+        sys.exit(f"gate: ERROR: source package has no Rust file under {prefix}")
+if any("/_lib/" in f"/{n}" for n in names):
+    sys.exit("gate: ERROR: source package holds _lib/")
+PY
+timeout 120 bash tools/python/sdist_install_check.sh target/sdist target/python/fixture_results.tsv
+(cd python/pyo3 && cargo check --offline --locked --quiet --no-default-features --features free-threaded --target-dir ../../target/pyo3)
+
 step "Python: pyo3 module and error parity"
 cargo build --offline --locked $J --release --manifest-path python/pyo3/Cargo.toml --target-dir target/pyo3
 cargo clippy --offline --locked $J --manifest-path python/pyo3/Cargo.toml --target-dir target/pyo3 --all-targets -- -D warnings

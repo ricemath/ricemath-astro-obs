@@ -5,6 +5,7 @@ stream are f64 bit patterns; f32 results have already been widened to f64.
 The decoding and comparison helpers are also available to the thread tests.
 """
 
+import inspect
 import os
 import re
 import struct
@@ -212,7 +213,7 @@ def test_replay_uses_the_expected_backend() -> None:
     if expected == "pyo3":
         native = sys.modules["pyrmathastroobs._native_pyo3"]
         assert all(
-            getattr(package, name).__wrapped__ is getattr(native, name) for name in FUNCTIONS
+            inspect.unwrap(getattr(package, name)) is getattr(native, name) for name in FUNCTIONS
         )
 
 
