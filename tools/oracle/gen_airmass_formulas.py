@@ -1,6 +1,6 @@
 """Reference values of the six interpolative air mass formulas (mpmath, 50 digits).
 
-Run: python3 -I tools/oracle/gen_airmass_formulas.py > tests/fixtures/airmass_formulas.tsv
+Run: python3 -I tools/oracle/gen_airmass_formulas.py > tests/data/airmass_formulas.tsv
 The formulas are written here from the equations of the task text; no crate code is used.
 """
 

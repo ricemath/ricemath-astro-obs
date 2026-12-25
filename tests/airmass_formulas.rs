@@ -13,23 +13,23 @@ type Formula = fn(f64) -> Result<f64, Error>;
 
 fn formula(name: &str) -> Formula {
     match name {
-        "young_irvine" => airmass_young_irvine::<f64>,
-        "hardie" => airmass_hardie::<f64>,
-        "rozenberg" => airmass_rozenberg::<f64>,
-        "kasten_young" => airmass_kasten_young::<f64>,
-        "young" => airmass_young::<f64>,
-        "pickering" => airmass_pickering::<f64>,
+        "airmass_young_irvine" => airmass_young_irvine::<f64>,
+        "airmass_hardie" => airmass_hardie::<f64>,
+        "airmass_rozenberg" => airmass_rozenberg::<f64>,
+        "airmass_kasten_young" => airmass_kasten_young::<f64>,
+        "airmass_young" => airmass_young::<f64>,
+        "airmass_pickering" => airmass_pickering::<f64>,
         other => panic!("unknown formula {other}"),
     }
 }
 
 const NAMES: [&str; 6] = [
-    "young_irvine",
-    "hardie",
-    "rozenberg",
-    "kasten_young",
-    "young",
-    "pickering",
+    "airmass_young_irvine",
+    "airmass_hardie",
+    "airmass_rozenberg",
+    "airmass_kasten_young",
+    "airmass_young",
+    "airmass_pickering",
 ];
 
 fn deg(d: f64) -> f64 {
@@ -72,8 +72,8 @@ fn unity_at_zenith_within_fit_error() {
 fn rises_with_zenith_over_each_range() {
     for name in NAMES {
         let top = match name {
-            "young_irvine" => 80,
-            "hardie" => 85,
+            "airmass_young_irvine" => 80,
+            "airmass_hardie" => 85,
             _ => 90,
         };
         let f = formula(name);
