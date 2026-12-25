@@ -1287,6 +1287,287 @@ module ricemath_astro_obs
       type(c_ptr), value :: detail
       integer(c_int32_t) :: r
     end function c_magnitude_total_f32
+    function c_settings_default_f64(out, &
+      detail) bind(C, name="rm_astroobs_settings_default") result(r)
+      import :: c_double, c_ptr, c_int32_t
+      type(c_ptr), value :: out
+      type(c_ptr), value :: detail
+      integer(c_int32_t) :: r
+    end function c_settings_default_f64
+    function c_settings_get_f64(settings, key, out, &
+      detail) bind(C, name="rm_astroobs_settings_get") result(r)
+      import :: c_double, c_ptr, c_int32_t
+      real(c_double), value :: settings
+      real(c_double), value :: key
+      type(c_ptr), value :: out
+      type(c_ptr), value :: detail
+      integer(c_int32_t) :: r
+    end function c_settings_get_f64
+    function c_settings_set_f64(settings, key, out, &
+      detail) bind(C, name="rm_astroobs_settings_set") result(r)
+      import :: c_double, c_ptr, c_int32_t
+      real(c_double), value :: settings
+      real(c_double), value :: key
+      type(c_ptr), value :: out
+      type(c_ptr), value :: detail
+      integer(c_int32_t) :: r
+    end function c_settings_set_f64
+    function c_settings_set_named_f64(settings, key, out, &
+      detail) bind(C, name="rm_astroobs_settings_set_named") result(r)
+      import :: c_double, c_ptr, c_int32_t
+      real(c_double), value :: settings
+      real(c_double), value :: key
+      type(c_ptr), value :: out
+      type(c_ptr), value :: detail
+      integer(c_int32_t) :: r
+    end function c_settings_set_named_f64
+    function c_settings_get_named_f64(settings, settings_len, key, key_len, buffer, out, &
+      detail) bind(C, name="rm_astroobs_settings_get_named") result(r)
+      import :: c_double, c_ptr, c_size_t, c_int32_t
+      type(c_ptr), value :: settings
+      integer(c_size_t), value :: settings_len
+      type(c_ptr), value :: key
+      integer(c_size_t), value :: key_len
+      real(c_double), value :: buffer
+      type(c_ptr), value :: out
+      type(c_ptr), value :: detail
+      integer(c_int32_t) :: r
+    end function c_settings_get_named_f64
+    function c_settings_apply_yaml_f64(*settings, text, out, &
+      detail) bind(C, name="rm_astroobs_settings_apply_yaml") result(r)
+      import :: c_double, c_ptr, c_int32_t
+      real(c_double), value :: *settings
+      real(c_double), value :: text
+      type(c_ptr), value :: out
+      type(c_ptr), value :: detail
+      integer(c_int32_t) :: r
+    end function c_settings_apply_yaml_f64
+    function c_settings_apply_env_text_f64(*settings, text, out, &
+      detail) bind(C, name="rm_astroobs_settings_apply_env_text") result(r)
+      import :: c_double, c_ptr, c_int32_t
+      real(c_double), value :: *settings
+      real(c_double), value :: text
+      type(c_ptr), value :: out
+      type(c_ptr), value :: detail
+      integer(c_int32_t) :: r
+    end function c_settings_apply_env_text_f64
+    function c_settings_apply_env_var_f64(settings, name, value, out, &
+      detail) bind(C, name="rm_astroobs_settings_apply_env_var") result(r)
+      import :: c_double, c_ptr, c_int32_t
+      real(c_double), value :: settings
+      real(c_double), value :: name
+      real(c_double), value :: value
+      type(c_ptr), value :: out
+      type(c_ptr), value :: detail
+      integer(c_int32_t) :: r
+    end function c_settings_apply_env_var_f64
+    function c_settings_write_yaml_f64(settings, settings_len, buffer, buffer_len, out, &
+      detail) bind(C, name="rm_astroobs_settings_write_yaml") result(r)
+      import :: c_double, c_ptr, c_size_t, c_int32_t
+      type(c_ptr), value :: settings
+      integer(c_size_t), value :: settings_len
+      type(c_ptr), value :: buffer
+      integer(c_size_t), value :: buffer_len
+      type(c_ptr), value :: out
+      type(c_ptr), value :: detail
+      integer(c_int32_t) :: r
+    end function c_settings_write_yaml_f64
+    function c_settings_fingerprint_f64(settings, out, &
+      detail) bind(C, name="rm_astroobs_settings_fingerprint") result(r)
+      import :: c_double, c_ptr, c_int32_t
+      real(c_double), value :: settings
+      type(c_ptr), value :: out
+      type(c_ptr), value :: detail
+      integer(c_int32_t) :: r
+    end function c_settings_fingerprint_f64
+    function c_settings_validate_f64(out, &
+      detail) bind(C, name="rm_astroobs_settings_validate") result(r)
+      import :: c_double, c_ptr, c_int32_t
+      type(c_ptr), value :: out
+      type(c_ptr), value :: detail
+      integer(c_int32_t) :: r
+    end function c_settings_validate_f64
+    function c_settings_info_f64(magnitudes, magnitudes_len, out, &
+      detail) bind(C, name="rm_astroobs_settings_info") result(r)
+      import :: c_ptr, c_size_t, c_int32_t
+      type(c_ptr), value :: magnitudes
+      integer(c_size_t), value :: magnitudes_len
+      type(c_ptr), value :: out
+      type(c_ptr), value :: detail
+      integer(c_int32_t) :: r
+    end function c_settings_info_f64
+    function c_ab_magnitude_with_f64(settings, flux_density, out, &
+      detail) bind(C, name="rm_astroobs_ab_magnitude_with") result(r)
+      import :: c_double, c_ptr, c_int32_t
+      real(c_double), value :: settings
+      real(c_double), value :: flux_density
+      type(c_ptr), value :: out
+      type(c_ptr), value :: detail
+      integer(c_int32_t) :: r
+    end function c_ab_magnitude_with_f64
+    function c_flux_density_from_ab_with_f64(settings, magnitude, out, &
+      detail) bind(C, name="rm_astroobs_flux_density_from_ab_with") result(r)
+      import :: c_double, c_ptr, c_int32_t
+      real(c_double), value :: settings
+      real(c_double), value :: magnitude
+      type(c_ptr), value :: out
+      type(c_ptr), value :: detail
+      integer(c_int32_t) :: r
+    end function c_flux_density_from_ab_with_f64
+    function c_st_magnitude_with_f64(settings, flux_density, out, &
+      detail) bind(C, name="rm_astroobs_st_magnitude_with") result(r)
+      import :: c_double, c_ptr, c_int32_t
+      real(c_double), value :: settings
+      real(c_double), value :: flux_density
+      type(c_ptr), value :: out
+      type(c_ptr), value :: detail
+      integer(c_int32_t) :: r
+    end function c_st_magnitude_with_f64
+    function c_flux_density_from_st_with_f64(settings, magnitude, out, &
+      detail) bind(C, name="rm_astroobs_flux_density_from_st_with") result(r)
+      import :: c_double, c_ptr, c_int32_t
+      real(c_double), value :: settings
+      real(c_double), value :: magnitude
+      type(c_ptr), value :: out
+      type(c_ptr), value :: detail
+      integer(c_int32_t) :: r
+    end function c_flux_density_from_st_with_f64
+    function c_air_refractivity_with_f64(settings, vacuum_wavelength, out, &
+      detail) bind(C, name="rm_astroobs_air_refractivity_with") result(r)
+      import :: c_double, c_ptr, c_int32_t
+      real(c_double), value :: settings
+      real(c_double), value :: vacuum_wavelength
+      type(c_ptr), value :: out
+      type(c_ptr), value :: detail
+      integer(c_int32_t) :: r
+    end function c_air_refractivity_with_f64
+    function c_air_wavelength_from_vacuum_with_f64(settings, vacuum_wavelength, out, &
+      detail) bind(C, name="rm_astroobs_air_wavelength_from_vacuum_with") result(r)
+      import :: c_double, c_ptr, c_int32_t
+      real(c_double), value :: settings
+      real(c_double), value :: vacuum_wavelength
+      type(c_ptr), value :: out
+      type(c_ptr), value :: detail
+      integer(c_int32_t) :: r
+    end function c_air_wavelength_from_vacuum_with_f64
+    function c_vacuum_wavelength_from_air_with_f64(settings, air_wavelength, out, &
+      detail) bind(C, name="rm_astroobs_vacuum_wavelength_from_air_with") result(r)
+      import :: c_double, c_ptr, c_int32_t
+      real(c_double), value :: settings
+      real(c_double), value :: air_wavelength
+      type(c_ptr), value :: out
+      type(c_ptr), value :: detail
+      integer(c_int32_t) :: r
+    end function c_vacuum_wavelength_from_air_with_f64
+    function c_velocity_from_redshift_with_f64(settings, redshift, out, &
+      detail) bind(C, name="rm_astroobs_velocity_from_redshift_with") result(r)
+      import :: c_double, c_ptr, c_int32_t
+      real(c_double), value :: settings
+      real(c_double), value :: redshift
+      type(c_ptr), value :: out
+      type(c_ptr), value :: detail
+      integer(c_int32_t) :: r
+    end function c_velocity_from_redshift_with_f64
+    function c_redshift_from_velocity_with_f64(settings, velocity_km_s, out, &
+      detail) bind(C, name="rm_astroobs_redshift_from_velocity_with") result(r)
+      import :: c_double, c_ptr, c_int32_t
+      real(c_double), value :: settings
+      real(c_double), value :: velocity_km_s
+      type(c_ptr), value :: out
+      type(c_ptr), value :: detail
+      integer(c_int32_t) :: r
+    end function c_redshift_from_velocity_with_f64
+    function c_velocity_from_wavelength_with_f64(settings, wavelength, rest_wavelength, out, &
+      detail) bind(C, name="rm_astroobs_velocity_from_wavelength_with") result(r)
+      import :: c_double, c_ptr, c_int32_t
+      real(c_double), value :: settings
+      real(c_double), value :: wavelength
+      real(c_double), value :: rest_wavelength
+      type(c_ptr), value :: out
+      type(c_ptr), value :: detail
+      integer(c_int32_t) :: r
+    end function c_velocity_from_wavelength_with_f64
+    function c_dust_extinction_ratio_with_f64(settings, wavelength_um, out, &
+      detail) bind(C, name="rm_astroobs_dust_extinction_ratio_with") result(r)
+      import :: c_double, c_ptr, c_int32_t
+      real(c_double), value :: settings
+      real(c_double), value :: wavelength_um
+      type(c_ptr), value :: out
+      type(c_ptr), value :: detail
+      integer(c_int32_t) :: r
+    end function c_dust_extinction_ratio_with_f64
+    function c_dust_extinction_coefficient_with_f64(settings, wavelength_um, out, &
+      detail) bind(C, name="rm_astroobs_dust_extinction_coefficient_with") result(r)
+      import :: c_double, c_ptr, c_int32_t
+      real(c_double), value :: settings
+      real(c_double), value :: wavelength_um
+      type(c_ptr), value :: out
+      type(c_ptr), value :: detail
+      integer(c_int32_t) :: r
+    end function c_dust_extinction_coefficient_with_f64
+    function c_dust_extinction_magnitude_with_f64(settings, wavelength_um, colour_excess, out, &
+      detail) bind(C, name="rm_astroobs_dust_extinction_magnitude_with") result(r)
+      import :: c_double, c_ptr, c_int32_t
+      real(c_double), value :: settings
+      real(c_double), value :: wavelength_um
+      real(c_double), value :: colour_excess
+      type(c_ptr), value :: out
+      type(c_ptr), value :: detail
+      integer(c_int32_t) :: r
+    end function c_dust_extinction_magnitude_with_f64
+    function c_stellar_colour_excess_with_f64(settings, nebular_colour_excess, out, &
+      detail) bind(C, name="rm_astroobs_stellar_colour_excess_with") result(r)
+      import :: c_double, c_ptr, c_int32_t
+      real(c_double), value :: settings
+      real(c_double), value :: nebular_colour_excess
+      type(c_ptr), value :: out
+      type(c_ptr), value :: detail
+      integer(c_int32_t) :: r
+    end function c_stellar_colour_excess_with_f64
+    function c_rayleigh_optical_depth_with_f64(settings, tau_ref, wavelength, wavelength_ref, &
+      pressure, pressure_ref, out, &
+      detail) bind(C, name="rm_astroobs_rayleigh_optical_depth_with") result(r)
+      import :: c_double, c_ptr, c_int32_t
+      real(c_double), value :: settings
+      real(c_double), value :: tau_ref
+      real(c_double), value :: wavelength
+      real(c_double), value :: wavelength_ref
+      real(c_double), value :: pressure
+      real(c_double), value :: pressure_ref
+      type(c_ptr), value :: out
+      type(c_ptr), value :: detail
+      integer(c_int32_t) :: r
+    end function c_rayleigh_optical_depth_with_f64
+    function c_dawes_limit_with_f64(settings, aperture, out, &
+      detail) bind(C, name="rm_astroobs_dawes_limit_with") result(r)
+      import :: c_double, c_ptr, c_int32_t
+      real(c_double), value :: settings
+      real(c_double), value :: aperture
+      type(c_ptr), value :: out
+      type(c_ptr), value :: detail
+      integer(c_int32_t) :: r
+    end function c_dawes_limit_with_f64
+    function c_seeing_fwhm_fried_with_f64(settings, wavelength, r0, out, &
+      detail) bind(C, name="rm_astroobs_seeing_fwhm_fried_with") result(r)
+      import :: c_double, c_ptr, c_int32_t
+      real(c_double), value :: settings
+      real(c_double), value :: wavelength
+      real(c_double), value :: r0
+      type(c_ptr), value :: out
+      type(c_ptr), value :: detail
+      integer(c_int32_t) :: r
+    end function c_seeing_fwhm_fried_with_f64
+    function c_seeing_fwhm_power_with_f64(settings, fwhm_ref, wavelength, reference_wavelength, &
+      out, detail) bind(C, name="rm_astroobs_seeing_fwhm_power_with") result(r)
+      import :: c_double, c_ptr, c_int32_t
+      real(c_double), value :: settings
+      real(c_double), value :: fwhm_ref
+      real(c_double), value :: wavelength
+      real(c_double), value :: reference_wavelength
+      type(c_ptr), value :: out
+      type(c_ptr), value :: detail
+      integer(c_int32_t) :: r
+    end function c_seeing_fwhm_power_with_f64
     function c_airmass_plane_parallel_propagate(value, std_dev, corr, out_value, out_std_dev, out_note, &
       out_grad, detail) bind(C, name="rm_astroobs_airmass_plane_parallel_propagate") result(r)
       import :: c_int32_t, c_ptr
@@ -1753,6 +2034,36 @@ module ricemath_astro_obs
   public :: ozone_extinction_magnitude_f32
   public :: magnitude_total_f64
   public :: magnitude_total_f32
+  public :: settings_default_f64
+  public :: settings_get_f64
+  public :: settings_set_f64
+  public :: settings_set_named_f64
+  public :: settings_get_named_f64
+  public :: settings_apply_yaml_f64
+  public :: settings_apply_env_text_f64
+  public :: settings_apply_env_var_f64
+  public :: settings_write_yaml_f64
+  public :: settings_fingerprint_f64
+  public :: settings_validate_f64
+  public :: settings_info_f64
+  public :: ab_magnitude_with_f64
+  public :: flux_density_from_ab_with_f64
+  public :: st_magnitude_with_f64
+  public :: flux_density_from_st_with_f64
+  public :: air_refractivity_with_f64
+  public :: air_wavelength_from_vacuum_with_f64
+  public :: vacuum_wavelength_from_air_with_f64
+  public :: velocity_from_redshift_with_f64
+  public :: redshift_from_velocity_with_f64
+  public :: velocity_from_wavelength_with_f64
+  public :: dust_extinction_ratio_with_f64
+  public :: dust_extinction_coefficient_with_f64
+  public :: dust_extinction_magnitude_with_f64
+  public :: stellar_colour_excess_with_f64
+  public :: rayleigh_optical_depth_with_f64
+  public :: dawes_limit_with_f64
+  public :: seeing_fwhm_fried_with_f64
+  public :: seeing_fwhm_power_with_f64
 
   public :: airmass_plane_parallel
   interface airmass_plane_parallel
@@ -1998,6 +2309,126 @@ module ricemath_astro_obs
   interface magnitude_total
     module procedure magnitude_total_f64, magnitude_total_f32
   end interface magnitude_total
+  public :: settings_default
+  interface settings_default
+    module procedure settings_default_f64, settings_default_f32
+  end interface settings_default
+  public :: settings_get
+  interface settings_get
+    module procedure settings_get_f64, settings_get_f32
+  end interface settings_get
+  public :: settings_set
+  interface settings_set
+    module procedure settings_set_f64, settings_set_f32
+  end interface settings_set
+  public :: settings_set_named
+  interface settings_set_named
+    module procedure settings_set_named_f64, settings_set_named_f32
+  end interface settings_set_named
+  public :: settings_get_named
+  interface settings_get_named
+    module procedure settings_get_named_f64, settings_get_named_f32
+  end interface settings_get_named
+  public :: settings_apply_yaml
+  interface settings_apply_yaml
+    module procedure settings_apply_yaml_f64, settings_apply_yaml_f32
+  end interface settings_apply_yaml
+  public :: settings_apply_env_text
+  interface settings_apply_env_text
+    module procedure settings_apply_env_text_f64, settings_apply_env_text_f32
+  end interface settings_apply_env_text
+  public :: settings_apply_env_var
+  interface settings_apply_env_var
+    module procedure settings_apply_env_var_f64, settings_apply_env_var_f32
+  end interface settings_apply_env_var
+  public :: settings_write_yaml
+  interface settings_write_yaml
+    module procedure settings_write_yaml_f64, settings_write_yaml_f32
+  end interface settings_write_yaml
+  public :: settings_fingerprint
+  interface settings_fingerprint
+    module procedure settings_fingerprint_f64, settings_fingerprint_f32
+  end interface settings_fingerprint
+  public :: settings_validate
+  interface settings_validate
+    module procedure settings_validate_f64, settings_validate_f32
+  end interface settings_validate
+  public :: settings_info
+  interface settings_info
+    module procedure settings_info_f64, settings_info_f32
+  end interface settings_info
+  public :: ab_magnitude_with
+  interface ab_magnitude_with
+    module procedure ab_magnitude_with_f64, ab_magnitude_with_f32
+  end interface ab_magnitude_with
+  public :: flux_density_from_ab_with
+  interface flux_density_from_ab_with
+    module procedure flux_density_from_ab_with_f64, flux_density_from_ab_with_f32
+  end interface flux_density_from_ab_with
+  public :: st_magnitude_with
+  interface st_magnitude_with
+    module procedure st_magnitude_with_f64, st_magnitude_with_f32
+  end interface st_magnitude_with
+  public :: flux_density_from_st_with
+  interface flux_density_from_st_with
+    module procedure flux_density_from_st_with_f64, flux_density_from_st_with_f32
+  end interface flux_density_from_st_with
+  public :: air_refractivity_with
+  interface air_refractivity_with
+    module procedure air_refractivity_with_f64, air_refractivity_with_f32
+  end interface air_refractivity_with
+  public :: air_wavelength_from_vacuum_with
+  interface air_wavelength_from_vacuum_with
+    module procedure air_wavelength_from_vacuum_with_f64, air_wavelength_from_vacuum_with_f32
+  end interface air_wavelength_from_vacuum_with
+  public :: vacuum_wavelength_from_air_with
+  interface vacuum_wavelength_from_air_with
+    module procedure vacuum_wavelength_from_air_with_f64, vacuum_wavelength_from_air_with_f32
+  end interface vacuum_wavelength_from_air_with
+  public :: velocity_from_redshift_with
+  interface velocity_from_redshift_with
+    module procedure velocity_from_redshift_with_f64, velocity_from_redshift_with_f32
+  end interface velocity_from_redshift_with
+  public :: redshift_from_velocity_with
+  interface redshift_from_velocity_with
+    module procedure redshift_from_velocity_with_f64, redshift_from_velocity_with_f32
+  end interface redshift_from_velocity_with
+  public :: velocity_from_wavelength_with
+  interface velocity_from_wavelength_with
+    module procedure velocity_from_wavelength_with_f64, velocity_from_wavelength_with_f32
+  end interface velocity_from_wavelength_with
+  public :: dust_extinction_ratio_with
+  interface dust_extinction_ratio_with
+    module procedure dust_extinction_ratio_with_f64, dust_extinction_ratio_with_f32
+  end interface dust_extinction_ratio_with
+  public :: dust_extinction_coefficient_with
+  interface dust_extinction_coefficient_with
+    module procedure dust_extinction_coefficient_with_f64, dust_extinction_coefficient_with_f32
+  end interface dust_extinction_coefficient_with
+  public :: dust_extinction_magnitude_with
+  interface dust_extinction_magnitude_with
+    module procedure dust_extinction_magnitude_with_f64, dust_extinction_magnitude_with_f32
+  end interface dust_extinction_magnitude_with
+  public :: stellar_colour_excess_with
+  interface stellar_colour_excess_with
+    module procedure stellar_colour_excess_with_f64, stellar_colour_excess_with_f32
+  end interface stellar_colour_excess_with
+  public :: rayleigh_optical_depth_with
+  interface rayleigh_optical_depth_with
+    module procedure rayleigh_optical_depth_with_f64, rayleigh_optical_depth_with_f32
+  end interface rayleigh_optical_depth_with
+  public :: dawes_limit_with
+  interface dawes_limit_with
+    module procedure dawes_limit_with_f64, dawes_limit_with_f32
+  end interface dawes_limit_with
+  public :: seeing_fwhm_fried_with
+  interface seeing_fwhm_fried_with
+    module procedure seeing_fwhm_fried_with_f64, seeing_fwhm_fried_with_f32
+  end interface seeing_fwhm_fried_with
+  public :: seeing_fwhm_power_with
+  interface seeing_fwhm_power_with
+    module procedure seeing_fwhm_power_with_f64, seeing_fwhm_power_with_f32
+  end interface seeing_fwhm_power_with
 
 contains
 
@@ -3806,6 +4237,438 @@ contains
     if (present(detail)) pd = c_loc(detail)
     status = c_magnitude_total_f32(pm, int(size(magnitudes), c_size_t), c_loc(out), pd)
   end subroutine magnitude_total_f32
+
+  subroutine settings_default_f64(out, status, detail)
+    real(c_double), intent(out), target :: out
+    integer(c_int32_t), intent(out) :: status
+    type(astroobs_error_detail), intent(inout), optional, target :: detail
+    if (present(detail)) then
+      status = c_settings_default_f64(c_loc(out), c_loc(detail))
+    else
+      status = c_settings_default_f64(c_loc(out), c_null_ptr)
+    end if
+  end subroutine settings_default_f64
+
+  subroutine settings_get_f64(settings, key, out, status, detail)
+    real(c_double), intent(in) :: settings
+    real(c_double), intent(in) :: key
+    real(c_double), intent(out), target :: out
+    integer(c_int32_t), intent(out) :: status
+    type(astroobs_error_detail), intent(inout), optional, target :: detail
+    if (present(detail)) then
+      status = c_settings_get_f64(settings, key, c_loc(out), c_loc(detail))
+    else
+      status = c_settings_get_f64(settings, key, c_loc(out), c_null_ptr)
+    end if
+  end subroutine settings_get_f64
+
+  subroutine settings_set_f64(settings, key, out, status, detail)
+    real(c_double), intent(in) :: settings
+    real(c_double), intent(in) :: key
+    real(c_double), intent(out), target :: out
+    integer(c_int32_t), intent(out) :: status
+    type(astroobs_error_detail), intent(inout), optional, target :: detail
+    if (present(detail)) then
+      status = c_settings_set_f64(settings, key, c_loc(out), c_loc(detail))
+    else
+      status = c_settings_set_f64(settings, key, c_loc(out), c_null_ptr)
+    end if
+  end subroutine settings_set_f64
+
+  subroutine settings_set_named_f64(settings, key, out, status, detail)
+    real(c_double), intent(in) :: settings
+    real(c_double), intent(in) :: key
+    real(c_double), intent(out), target :: out
+    integer(c_int32_t), intent(out) :: status
+    type(astroobs_error_detail), intent(inout), optional, target :: detail
+    if (present(detail)) then
+      status = c_settings_set_named_f64(settings, key, c_loc(out), c_loc(detail))
+    else
+      status = c_settings_set_named_f64(settings, key, c_loc(out), c_null_ptr)
+    end if
+  end subroutine settings_set_named_f64
+
+  subroutine settings_get_named_f64(settings, key, buffer, out, status, detail)
+    real(c_double), intent(in), contiguous, target :: settings(:)
+    real(c_double), intent(in), contiguous, target :: key(:)
+    real(c_double), intent(in) :: buffer
+    real(c_double), intent(out), target :: out
+    integer(c_int32_t), intent(out) :: status
+    type(astroobs_error_detail), intent(inout), optional, target :: detail
+    real(c_double), target :: empty(1)
+    type(c_ptr) :: p1, p2, pd
+    empty = 0
+    p1 = c_loc(empty)
+    p2 = c_loc(empty)
+    pd = c_null_ptr
+    if (size(settings) > 0) p1 = c_loc(settings)
+    if (size(key) > 0) p2 = c_loc(key)
+    if (present(detail)) pd = c_loc(detail)
+    status = c_settings_get_named_f64(p1, int(size(settings), c_size_t), p2, &
+      int(size(key), c_size_t), buffer, c_loc(out), pd)
+  end subroutine settings_get_named_f64
+
+  subroutine settings_apply_yaml_f64(*settings, text, out, status, detail)
+    real(c_double), intent(in) :: *settings
+    real(c_double), intent(in) :: text
+    real(c_double), intent(out), target :: out
+    integer(c_int32_t), intent(out) :: status
+    type(astroobs_error_detail), intent(inout), optional, target :: detail
+    if (present(detail)) then
+      status = c_settings_apply_yaml_f64(*settings, text, c_loc(out), c_loc(detail))
+    else
+      status = c_settings_apply_yaml_f64(*settings, text, c_loc(out), c_null_ptr)
+    end if
+  end subroutine settings_apply_yaml_f64
+
+  subroutine settings_apply_env_text_f64(*settings, text, out, status, detail)
+    real(c_double), intent(in) :: *settings
+    real(c_double), intent(in) :: text
+    real(c_double), intent(out), target :: out
+    integer(c_int32_t), intent(out) :: status
+    type(astroobs_error_detail), intent(inout), optional, target :: detail
+    if (present(detail)) then
+      status = c_settings_apply_env_text_f64(*settings, text, c_loc(out), c_loc(detail))
+    else
+      status = c_settings_apply_env_text_f64(*settings, text, c_loc(out), c_null_ptr)
+    end if
+  end subroutine settings_apply_env_text_f64
+
+  subroutine settings_apply_env_var_f64(settings, name, value, out, status, detail)
+    real(c_double), intent(in) :: settings
+    real(c_double), intent(in) :: name
+    real(c_double), intent(in) :: value
+    real(c_double), intent(out), target :: out
+    integer(c_int32_t), intent(out) :: status
+    type(astroobs_error_detail), intent(inout), optional, target :: detail
+    if (present(detail)) then
+      status = c_settings_apply_env_var_f64(settings, name, value, c_loc(out), c_loc(detail))
+    else
+      status = c_settings_apply_env_var_f64(settings, name, value, c_loc(out), c_null_ptr)
+    end if
+  end subroutine settings_apply_env_var_f64
+
+  subroutine settings_write_yaml_f64(settings, buffer, out, status, detail)
+    real(c_double), intent(in), contiguous, target :: settings(:)
+    real(c_double), intent(in), contiguous, target :: buffer(:)
+    real(c_double), intent(out), target :: out
+    integer(c_int32_t), intent(out) :: status
+    type(astroobs_error_detail), intent(inout), optional, target :: detail
+    real(c_double), target :: empty(1)
+    type(c_ptr) :: p1, p2, pd
+    empty = 0
+    p1 = c_loc(empty)
+    p2 = c_loc(empty)
+    pd = c_null_ptr
+    if (size(settings) > 0) p1 = c_loc(settings)
+    if (size(buffer) > 0) p2 = c_loc(buffer)
+    if (present(detail)) pd = c_loc(detail)
+    status = c_settings_write_yaml_f64(p1, int(size(settings), c_size_t), p2, &
+      int(size(buffer), c_size_t), c_loc(out), pd)
+  end subroutine settings_write_yaml_f64
+
+  subroutine settings_fingerprint_f64(settings, out, status, detail)
+    real(c_double), intent(in) :: settings
+    real(c_double), intent(out), target :: out
+    integer(c_int32_t), intent(out) :: status
+    type(astroobs_error_detail), intent(inout), optional, target :: detail
+    if (present(detail)) then
+      status = c_settings_fingerprint_f64(settings, c_loc(out), c_loc(detail))
+    else
+      status = c_settings_fingerprint_f64(settings, c_loc(out), c_null_ptr)
+    end if
+  end subroutine settings_fingerprint_f64
+
+  subroutine settings_validate_f64(out, status, detail)
+    real(c_double), intent(out), target :: out
+    integer(c_int32_t), intent(out) :: status
+    type(astroobs_error_detail), intent(inout), optional, target :: detail
+    if (present(detail)) then
+      status = c_settings_validate_f64(c_loc(out), c_loc(detail))
+    else
+      status = c_settings_validate_f64(c_loc(out), c_null_ptr)
+    end if
+  end subroutine settings_validate_f64
+
+  subroutine settings_info_f64(magnitudes, out, status, detail)
+    real(c_double), intent(in), contiguous, target :: magnitudes(:)
+    real(c_double), intent(out), target :: out
+    integer(c_int32_t), intent(out) :: status
+    type(astroobs_error_detail), intent(inout), optional, target :: detail
+    real(c_double), target :: empty(1)
+    type(c_ptr) :: pm, pd
+    empty = 0
+    pm = c_loc(empty)
+    pd = c_null_ptr
+    if (size(magnitudes) > 0) pm = c_loc(magnitudes)
+    if (present(detail)) pd = c_loc(detail)
+    status = c_settings_info_f64(pm, int(size(magnitudes), c_size_t), c_loc(out), pd)
+  end subroutine settings_info_f64
+
+  subroutine ab_magnitude_with_f64(settings, flux_density, out, status, detail)
+    real(c_double), intent(in) :: settings
+    real(c_double), intent(in) :: flux_density
+    real(c_double), intent(out), target :: out
+    integer(c_int32_t), intent(out) :: status
+    type(astroobs_error_detail), intent(inout), optional, target :: detail
+    if (present(detail)) then
+      status = c_ab_magnitude_with_f64(settings, flux_density, c_loc(out), c_loc(detail))
+    else
+      status = c_ab_magnitude_with_f64(settings, flux_density, c_loc(out), c_null_ptr)
+    end if
+  end subroutine ab_magnitude_with_f64
+
+  subroutine flux_density_from_ab_with_f64(settings, magnitude, out, status, detail)
+    real(c_double), intent(in) :: settings
+    real(c_double), intent(in) :: magnitude
+    real(c_double), intent(out), target :: out
+    integer(c_int32_t), intent(out) :: status
+    type(astroobs_error_detail), intent(inout), optional, target :: detail
+    if (present(detail)) then
+      status = c_flux_density_from_ab_with_f64(settings, magnitude, c_loc(out), c_loc(detail))
+    else
+      status = c_flux_density_from_ab_with_f64(settings, magnitude, c_loc(out), c_null_ptr)
+    end if
+  end subroutine flux_density_from_ab_with_f64
+
+  subroutine st_magnitude_with_f64(settings, flux_density, out, status, detail)
+    real(c_double), intent(in) :: settings
+    real(c_double), intent(in) :: flux_density
+    real(c_double), intent(out), target :: out
+    integer(c_int32_t), intent(out) :: status
+    type(astroobs_error_detail), intent(inout), optional, target :: detail
+    if (present(detail)) then
+      status = c_st_magnitude_with_f64(settings, flux_density, c_loc(out), c_loc(detail))
+    else
+      status = c_st_magnitude_with_f64(settings, flux_density, c_loc(out), c_null_ptr)
+    end if
+  end subroutine st_magnitude_with_f64
+
+  subroutine flux_density_from_st_with_f64(settings, magnitude, out, status, detail)
+    real(c_double), intent(in) :: settings
+    real(c_double), intent(in) :: magnitude
+    real(c_double), intent(out), target :: out
+    integer(c_int32_t), intent(out) :: status
+    type(astroobs_error_detail), intent(inout), optional, target :: detail
+    if (present(detail)) then
+      status = c_flux_density_from_st_with_f64(settings, magnitude, c_loc(out), c_loc(detail))
+    else
+      status = c_flux_density_from_st_with_f64(settings, magnitude, c_loc(out), c_null_ptr)
+    end if
+  end subroutine flux_density_from_st_with_f64
+
+  subroutine air_refractivity_with_f64(settings, vacuum_wavelength, out, status, detail)
+    real(c_double), intent(in) :: settings
+    real(c_double), intent(in) :: vacuum_wavelength
+    real(c_double), intent(out), target :: out
+    integer(c_int32_t), intent(out) :: status
+    type(astroobs_error_detail), intent(inout), optional, target :: detail
+    if (present(detail)) then
+      status = c_air_refractivity_with_f64(settings, vacuum_wavelength, c_loc(out), c_loc(detail))
+    else
+      status = c_air_refractivity_with_f64(settings, vacuum_wavelength, c_loc(out), c_null_ptr)
+    end if
+  end subroutine air_refractivity_with_f64
+
+  subroutine air_wavelength_from_vacuum_with_f64(settings, vacuum_wavelength, out, status, detail)
+    real(c_double), intent(in) :: settings
+    real(c_double), intent(in) :: vacuum_wavelength
+    real(c_double), intent(out), target :: out
+    integer(c_int32_t), intent(out) :: status
+    type(astroobs_error_detail), intent(inout), optional, target :: detail
+    if (present(detail)) then
+      status = c_air_wavelength_from_vacuum_with_f64(settings, vacuum_wavelength, c_loc(out), &
+      c_loc(detail))
+    else
+      status = c_air_wavelength_from_vacuum_with_f64(settings, vacuum_wavelength, c_loc(out), &
+      c_null_ptr)
+    end if
+  end subroutine air_wavelength_from_vacuum_with_f64
+
+  subroutine vacuum_wavelength_from_air_with_f64(settings, air_wavelength, out, status, detail)
+    real(c_double), intent(in) :: settings
+    real(c_double), intent(in) :: air_wavelength
+    real(c_double), intent(out), target :: out
+    integer(c_int32_t), intent(out) :: status
+    type(astroobs_error_detail), intent(inout), optional, target :: detail
+    if (present(detail)) then
+      status = c_vacuum_wavelength_from_air_with_f64(settings, air_wavelength, c_loc(out), &
+      c_loc(detail))
+    else
+      status = c_vacuum_wavelength_from_air_with_f64(settings, air_wavelength, c_loc(out), &
+      c_null_ptr)
+    end if
+  end subroutine vacuum_wavelength_from_air_with_f64
+
+  subroutine velocity_from_redshift_with_f64(settings, redshift, out, status, detail)
+    real(c_double), intent(in) :: settings
+    real(c_double), intent(in) :: redshift
+    real(c_double), intent(out), target :: out
+    integer(c_int32_t), intent(out) :: status
+    type(astroobs_error_detail), intent(inout), optional, target :: detail
+    if (present(detail)) then
+      status = c_velocity_from_redshift_with_f64(settings, redshift, c_loc(out), c_loc(detail))
+    else
+      status = c_velocity_from_redshift_with_f64(settings, redshift, c_loc(out), c_null_ptr)
+    end if
+  end subroutine velocity_from_redshift_with_f64
+
+  subroutine redshift_from_velocity_with_f64(settings, velocity_km_s, out, status, detail)
+    real(c_double), intent(in) :: settings
+    real(c_double), intent(in) :: velocity_km_s
+    real(c_double), intent(out), target :: out
+    integer(c_int32_t), intent(out) :: status
+    type(astroobs_error_detail), intent(inout), optional, target :: detail
+    if (present(detail)) then
+      status = c_redshift_from_velocity_with_f64(settings, velocity_km_s, c_loc(out), &
+      c_loc(detail))
+    else
+      status = c_redshift_from_velocity_with_f64(settings, velocity_km_s, c_loc(out), c_null_ptr)
+    end if
+  end subroutine redshift_from_velocity_with_f64
+
+  subroutine velocity_from_wavelength_with_f64(settings, wavelength, rest_wavelength, out, &
+      status, detail)
+    real(c_double), intent(in) :: settings
+    real(c_double), intent(in) :: wavelength
+    real(c_double), intent(in) :: rest_wavelength
+    real(c_double), intent(out), target :: out
+    integer(c_int32_t), intent(out) :: status
+    type(astroobs_error_detail), intent(inout), optional, target :: detail
+    if (present(detail)) then
+      status = c_velocity_from_wavelength_with_f64(settings, wavelength, rest_wavelength, &
+      c_loc(out), c_loc(detail))
+    else
+      status = c_velocity_from_wavelength_with_f64(settings, wavelength, rest_wavelength, &
+      c_loc(out), c_null_ptr)
+    end if
+  end subroutine velocity_from_wavelength_with_f64
+
+  subroutine dust_extinction_ratio_with_f64(settings, wavelength_um, out, status, detail)
+    real(c_double), intent(in) :: settings
+    real(c_double), intent(in) :: wavelength_um
+    real(c_double), intent(out), target :: out
+    integer(c_int32_t), intent(out) :: status
+    type(astroobs_error_detail), intent(inout), optional, target :: detail
+    if (present(detail)) then
+      status = c_dust_extinction_ratio_with_f64(settings, wavelength_um, c_loc(out), &
+      c_loc(detail))
+    else
+      status = c_dust_extinction_ratio_with_f64(settings, wavelength_um, c_loc(out), c_null_ptr)
+    end if
+  end subroutine dust_extinction_ratio_with_f64
+
+  subroutine dust_extinction_coefficient_with_f64(settings, wavelength_um, out, status, detail)
+    real(c_double), intent(in) :: settings
+    real(c_double), intent(in) :: wavelength_um
+    real(c_double), intent(out), target :: out
+    integer(c_int32_t), intent(out) :: status
+    type(astroobs_error_detail), intent(inout), optional, target :: detail
+    if (present(detail)) then
+      status = c_dust_extinction_coefficient_with_f64(settings, wavelength_um, c_loc(out), &
+      c_loc(detail))
+    else
+      status = c_dust_extinction_coefficient_with_f64(settings, wavelength_um, c_loc(out), &
+      c_null_ptr)
+    end if
+  end subroutine dust_extinction_coefficient_with_f64
+
+  subroutine dust_extinction_magnitude_with_f64(settings, wavelength_um, colour_excess, out, &
+      status, detail)
+    real(c_double), intent(in) :: settings
+    real(c_double), intent(in) :: wavelength_um
+    real(c_double), intent(in) :: colour_excess
+    real(c_double), intent(out), target :: out
+    integer(c_int32_t), intent(out) :: status
+    type(astroobs_error_detail), intent(inout), optional, target :: detail
+    if (present(detail)) then
+      status = c_dust_extinction_magnitude_with_f64(settings, wavelength_um, colour_excess, &
+      c_loc(out), c_loc(detail))
+    else
+      status = c_dust_extinction_magnitude_with_f64(settings, wavelength_um, colour_excess, &
+      c_loc(out), c_null_ptr)
+    end if
+  end subroutine dust_extinction_magnitude_with_f64
+
+  subroutine stellar_colour_excess_with_f64(settings, nebular_colour_excess, out, status, detail)
+    real(c_double), intent(in) :: settings
+    real(c_double), intent(in) :: nebular_colour_excess
+    real(c_double), intent(out), target :: out
+    integer(c_int32_t), intent(out) :: status
+    type(astroobs_error_detail), intent(inout), optional, target :: detail
+    if (present(detail)) then
+      status = c_stellar_colour_excess_with_f64(settings, nebular_colour_excess, c_loc(out), &
+      c_loc(detail))
+    else
+      status = c_stellar_colour_excess_with_f64(settings, nebular_colour_excess, c_loc(out), &
+      c_null_ptr)
+    end if
+  end subroutine stellar_colour_excess_with_f64
+
+  subroutine rayleigh_optical_depth_with_f64(settings, tau_ref, wavelength, wavelength_ref, &
+      pressure, pressure_ref, out, status, detail)
+    real(c_double), intent(in) :: settings
+    real(c_double), intent(in) :: tau_ref
+    real(c_double), intent(in) :: wavelength
+    real(c_double), intent(in) :: wavelength_ref
+    real(c_double), intent(in) :: pressure
+    real(c_double), intent(in) :: pressure_ref
+    real(c_double), intent(out), target :: out
+    integer(c_int32_t), intent(out) :: status
+    type(astroobs_error_detail), intent(inout), optional, target :: detail
+    if (present(detail)) then
+      status = c_rayleigh_optical_depth_with_f64(settings, tau_ref, wavelength, wavelength_ref, &
+      pressure, pressure_ref, c_loc(out), c_loc(detail))
+    else
+      status = c_rayleigh_optical_depth_with_f64(settings, tau_ref, wavelength, wavelength_ref, &
+      pressure, pressure_ref, c_loc(out), c_null_ptr)
+    end if
+  end subroutine rayleigh_optical_depth_with_f64
+
+  subroutine dawes_limit_with_f64(settings, aperture, out, status, detail)
+    real(c_double), intent(in) :: settings
+    real(c_double), intent(in) :: aperture
+    real(c_double), intent(out), target :: out
+    integer(c_int32_t), intent(out) :: status
+    type(astroobs_error_detail), intent(inout), optional, target :: detail
+    if (present(detail)) then
+      status = c_dawes_limit_with_f64(settings, aperture, c_loc(out), c_loc(detail))
+    else
+      status = c_dawes_limit_with_f64(settings, aperture, c_loc(out), c_null_ptr)
+    end if
+  end subroutine dawes_limit_with_f64
+
+  subroutine seeing_fwhm_fried_with_f64(settings, wavelength, r0, out, status, detail)
+    real(c_double), intent(in) :: settings
+    real(c_double), intent(in) :: wavelength
+    real(c_double), intent(in) :: r0
+    real(c_double), intent(out), target :: out
+    integer(c_int32_t), intent(out) :: status
+    type(astroobs_error_detail), intent(inout), optional, target :: detail
+    if (present(detail)) then
+      status = c_seeing_fwhm_fried_with_f64(settings, wavelength, r0, c_loc(out), c_loc(detail))
+    else
+      status = c_seeing_fwhm_fried_with_f64(settings, wavelength, r0, c_loc(out), c_null_ptr)
+    end if
+  end subroutine seeing_fwhm_fried_with_f64
+
+  subroutine seeing_fwhm_power_with_f64(settings, fwhm_ref, wavelength, reference_wavelength, &
+      out, status, detail)
+    real(c_double), intent(in) :: settings
+    real(c_double), intent(in) :: fwhm_ref
+    real(c_double), intent(in) :: wavelength
+    real(c_double), intent(in) :: reference_wavelength
+    real(c_double), intent(out), target :: out
+    integer(c_int32_t), intent(out) :: status
+    type(astroobs_error_detail), intent(inout), optional, target :: detail
+    if (present(detail)) then
+      status = c_seeing_fwhm_power_with_f64(settings, fwhm_ref, wavelength, reference_wavelength, &
+      c_loc(out), c_loc(detail))
+    else
+      status = c_seeing_fwhm_power_with_f64(settings, fwhm_ref, wavelength, reference_wavelength, &
+      c_loc(out), c_null_ptr)
+    end if
+  end subroutine seeing_fwhm_power_with_f64
 
   subroutine airmass_plane_parallel_measured(zenith, out, status, detail, corr)
     type(astroobs_measured), intent(in) :: zenith

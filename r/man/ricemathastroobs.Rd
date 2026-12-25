@@ -78,6 +78,24 @@
 \alias{line_width_intrinsic}
 \alias{k_correction_power_law}
 \alias{log10_nu_l_nu}
+\alias{ab_magnitude_with}
+\alias{flux_density_from_ab_with}
+\alias{st_magnitude_with}
+\alias{flux_density_from_st_with}
+\alias{air_refractivity_with}
+\alias{air_wavelength_from_vacuum_with}
+\alias{vacuum_wavelength_from_air_with}
+\alias{velocity_from_redshift_with}
+\alias{redshift_from_velocity_with}
+\alias{velocity_from_wavelength_with}
+\alias{dust_extinction_ratio_with}
+\alias{dust_extinction_coefficient_with}
+\alias{dust_extinction_magnitude_with}
+\alias{stellar_colour_excess_with}
+\alias{rayleigh_optical_depth_with}
+\alias{dawes_limit_with}
+\alias{seeing_fwhm_fried_with}
+\alias{seeing_fwhm_power_with}
 \title{Sums for observers of the night sky}
 \description{Each function takes numbers (angles in radians) and returns a number. Pass \code{single = TRUE} for the single-precision version. A bad input stops the call with an error of class \code{ricemath_error}; the R session goes on.}
 \usage{
@@ -158,6 +176,24 @@ line_width_km_s(width, wavelength)
 line_width_intrinsic(observed_width, instrumental_width)
 k_correction_power_law(redshift, spectral_index)
 log10_nu_l_nu(flux_density_jy, wavelength, luminosity_distance_pc)
+ab_magnitude_with(flux_density)
+flux_density_from_ab_with(magnitude)
+st_magnitude_with(flux_density)
+flux_density_from_st_with(magnitude)
+air_refractivity_with(vacuum_wavelength)
+air_wavelength_from_vacuum_with(vacuum_wavelength)
+vacuum_wavelength_from_air_with(air_wavelength)
+velocity_from_redshift_with(redshift)
+redshift_from_velocity_with(velocity_km_s)
+velocity_from_wavelength_with(wavelength, rest_wavelength)
+dust_extinction_ratio_with(wavelength_um)
+dust_extinction_coefficient_with(wavelength_um)
+dust_extinction_magnitude_with(wavelength_um, colour_excess)
+stellar_colour_excess_with(nebular_colour_excess)
+rayleigh_optical_depth_with(tau_ref, wavelength, wavelength_ref, pressure, pressure_ref)
+dawes_limit_with(aperture)
+seeing_fwhm_fried_with(wavelength, r0)
+seeing_fwhm_power_with(fwhm_ref, wavelength, reference_wavelength)
 }
 \arguments{
 \item{...}{Numbers or numeric vectors; the README gives the unit of each.}

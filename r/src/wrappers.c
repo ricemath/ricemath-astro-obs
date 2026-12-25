@@ -1936,6 +1936,195 @@ static SEXP rmr_log10_nu_l_nu(SEXP flux_density_jy, SEXP wavelength, SEXP lumino
     return result(st, vals, 1, &detail);
 }
 
+static SEXP rmr_ab_magnitude_with(SEXP flux_density) {
+    double flux_density_v = (double)arg_num(flux_density);
+    rm_astroobs_error_detail detail;
+    memset(&detail, 0, sizeof detail);
+    double out = 0;
+    int32_t st = rm_astroobs_ab_magnitude_with(flux_density_v, &out, &detail);
+    double vals[1] = {(double)out};
+    return result(st, vals, 1, &detail);
+}
+
+static SEXP rmr_flux_density_from_ab_with(SEXP magnitude) {
+    double magnitude_v = (double)arg_num(magnitude);
+    rm_astroobs_error_detail detail;
+    memset(&detail, 0, sizeof detail);
+    double out = 0;
+    int32_t st = rm_astroobs_flux_density_from_ab_with(magnitude_v, &out, &detail);
+    double vals[1] = {(double)out};
+    return result(st, vals, 1, &detail);
+}
+
+static SEXP rmr_st_magnitude_with(SEXP flux_density) {
+    double flux_density_v = (double)arg_num(flux_density);
+    rm_astroobs_error_detail detail;
+    memset(&detail, 0, sizeof detail);
+    double out = 0;
+    int32_t st = rm_astroobs_st_magnitude_with(flux_density_v, &out, &detail);
+    double vals[1] = {(double)out};
+    return result(st, vals, 1, &detail);
+}
+
+static SEXP rmr_flux_density_from_st_with(SEXP magnitude) {
+    double magnitude_v = (double)arg_num(magnitude);
+    rm_astroobs_error_detail detail;
+    memset(&detail, 0, sizeof detail);
+    double out = 0;
+    int32_t st = rm_astroobs_flux_density_from_st_with(magnitude_v, &out, &detail);
+    double vals[1] = {(double)out};
+    return result(st, vals, 1, &detail);
+}
+
+static SEXP rmr_air_refractivity_with(SEXP vacuum_wavelength) {
+    double vacuum_wavelength_v = (double)arg_num(vacuum_wavelength);
+    rm_astroobs_error_detail detail;
+    memset(&detail, 0, sizeof detail);
+    double out = 0;
+    int32_t st = rm_astroobs_air_refractivity_with(vacuum_wavelength_v, &out, &detail);
+    double vals[1] = {(double)out};
+    return result(st, vals, 1, &detail);
+}
+
+static SEXP rmr_air_wavelength_from_vacuum_with(SEXP vacuum_wavelength) {
+    double vacuum_wavelength_v = (double)arg_num(vacuum_wavelength);
+    rm_astroobs_error_detail detail;
+    memset(&detail, 0, sizeof detail);
+    double out = 0;
+    int32_t st = rm_astroobs_air_wavelength_from_vacuum_with(vacuum_wavelength_v, &out, &detail);
+    double vals[1] = {(double)out};
+    return result(st, vals, 1, &detail);
+}
+
+static SEXP rmr_vacuum_wavelength_from_air_with(SEXP air_wavelength) {
+    double air_wavelength_v = (double)arg_num(air_wavelength);
+    rm_astroobs_error_detail detail;
+    memset(&detail, 0, sizeof detail);
+    double out = 0;
+    int32_t st = rm_astroobs_vacuum_wavelength_from_air_with(air_wavelength_v, &out, &detail);
+    double vals[1] = {(double)out};
+    return result(st, vals, 1, &detail);
+}
+
+static SEXP rmr_velocity_from_redshift_with(SEXP redshift) {
+    double redshift_v = (double)arg_num(redshift);
+    rm_astroobs_error_detail detail;
+    memset(&detail, 0, sizeof detail);
+    double out = 0;
+    int32_t st = rm_astroobs_velocity_from_redshift_with(redshift_v, &out, &detail);
+    double vals[1] = {(double)out};
+    return result(st, vals, 1, &detail);
+}
+
+static SEXP rmr_redshift_from_velocity_with(SEXP velocity_km_s) {
+    double velocity_km_s_v = (double)arg_num(velocity_km_s);
+    rm_astroobs_error_detail detail;
+    memset(&detail, 0, sizeof detail);
+    double out = 0;
+    int32_t st = rm_astroobs_redshift_from_velocity_with(velocity_km_s_v, &out, &detail);
+    double vals[1] = {(double)out};
+    return result(st, vals, 1, &detail);
+}
+
+static SEXP rmr_velocity_from_wavelength_with(SEXP wavelength, SEXP rest_wavelength) {
+    double wavelength_v = (double)arg_num(wavelength);
+    double rest_wavelength_v = (double)arg_num(rest_wavelength);
+    rm_astroobs_error_detail detail;
+    memset(&detail, 0, sizeof detail);
+    double out = 0;
+    int32_t st = rm_astroobs_velocity_from_wavelength_with(wavelength_v, rest_wavelength_v, &out, &detail);
+    double vals[1] = {(double)out};
+    return result(st, vals, 1, &detail);
+}
+
+static SEXP rmr_dust_extinction_ratio_with(SEXP wavelength_um) {
+    double wavelength_um_v = (double)arg_num(wavelength_um);
+    rm_astroobs_error_detail detail;
+    memset(&detail, 0, sizeof detail);
+    double out = 0;
+    int32_t st = rm_astroobs_dust_extinction_ratio_with(wavelength_um_v, &out, &detail);
+    double vals[1] = {(double)out};
+    return result(st, vals, 1, &detail);
+}
+
+static SEXP rmr_dust_extinction_coefficient_with(SEXP wavelength_um) {
+    double wavelength_um_v = (double)arg_num(wavelength_um);
+    rm_astroobs_error_detail detail;
+    memset(&detail, 0, sizeof detail);
+    double out = 0;
+    int32_t st = rm_astroobs_dust_extinction_coefficient_with(wavelength_um_v, &out, &detail);
+    double vals[1] = {(double)out};
+    return result(st, vals, 1, &detail);
+}
+
+static SEXP rmr_dust_extinction_magnitude_with(SEXP wavelength_um, SEXP colour_excess) {
+    double wavelength_um_v = (double)arg_num(wavelength_um);
+    double colour_excess_v = (double)arg_num(colour_excess);
+    rm_astroobs_error_detail detail;
+    memset(&detail, 0, sizeof detail);
+    double out = 0;
+    int32_t st = rm_astroobs_dust_extinction_magnitude_with(wavelength_um_v, colour_excess_v, &out, &detail);
+    double vals[1] = {(double)out};
+    return result(st, vals, 1, &detail);
+}
+
+static SEXP rmr_stellar_colour_excess_with(SEXP nebular_colour_excess) {
+    double nebular_colour_excess_v = (double)arg_num(nebular_colour_excess);
+    rm_astroobs_error_detail detail;
+    memset(&detail, 0, sizeof detail);
+    double out = 0;
+    int32_t st = rm_astroobs_stellar_colour_excess_with(nebular_colour_excess_v, &out, &detail);
+    double vals[1] = {(double)out};
+    return result(st, vals, 1, &detail);
+}
+
+static SEXP rmr_rayleigh_optical_depth_with(SEXP tau_ref, SEXP wavelength, SEXP wavelength_ref, SEXP pressure, SEXP pressure_ref) {
+    double tau_ref_v = (double)arg_num(tau_ref);
+    double wavelength_v = (double)arg_num(wavelength);
+    double wavelength_ref_v = (double)arg_num(wavelength_ref);
+    double pressure_v = (double)arg_num(pressure);
+    double pressure_ref_v = (double)arg_num(pressure_ref);
+    rm_astroobs_error_detail detail;
+    memset(&detail, 0, sizeof detail);
+    double out = 0;
+    int32_t st = rm_astroobs_rayleigh_optical_depth_with(tau_ref_v, wavelength_v, wavelength_ref_v, pressure_v, pressure_ref_v, &out, &detail);
+    double vals[1] = {(double)out};
+    return result(st, vals, 1, &detail);
+}
+
+static SEXP rmr_dawes_limit_with(SEXP aperture) {
+    double aperture_v = (double)arg_num(aperture);
+    rm_astroobs_error_detail detail;
+    memset(&detail, 0, sizeof detail);
+    double out = 0;
+    int32_t st = rm_astroobs_dawes_limit_with(aperture_v, &out, &detail);
+    double vals[1] = {(double)out};
+    return result(st, vals, 1, &detail);
+}
+
+static SEXP rmr_seeing_fwhm_fried_with(SEXP wavelength, SEXP r0) {
+    double wavelength_v = (double)arg_num(wavelength);
+    double r0_v = (double)arg_num(r0);
+    rm_astroobs_error_detail detail;
+    memset(&detail, 0, sizeof detail);
+    double out = 0;
+    int32_t st = rm_astroobs_seeing_fwhm_fried_with(wavelength_v, r0_v, &out, &detail);
+    double vals[1] = {(double)out};
+    return result(st, vals, 1, &detail);
+}
+
+static SEXP rmr_seeing_fwhm_power_with(SEXP fwhm_ref, SEXP wavelength, SEXP reference_wavelength) {
+    double fwhm_ref_v = (double)arg_num(fwhm_ref);
+    double wavelength_v = (double)arg_num(wavelength);
+    double reference_wavelength_v = (double)arg_num(reference_wavelength);
+    rm_astroobs_error_detail detail;
+    memset(&detail, 0, sizeof detail);
+    double out = 0;
+    int32_t st = rm_astroobs_seeing_fwhm_power_with(fwhm_ref_v, wavelength_v, reference_wavelength_v, &out, &detail);
+    double vals[1] = {(double)out};
+    return result(st, vals, 1, &detail);
+}
+
 static const R_CallMethodDef call_methods[] = {
     {"rmr_airmass_plane_parallel", (DL_FUNC)&rmr_airmass_plane_parallel, 1},
     {"rmr_airmass_plane_parallel_f32", (DL_FUNC)&rmr_airmass_plane_parallel_f32, 1},
@@ -2132,6 +2321,24 @@ static const R_CallMethodDef call_methods[] = {
     {"rmr_line_width_intrinsic", (DL_FUNC)&rmr_line_width_intrinsic, 2},
     {"rmr_k_correction_power_law", (DL_FUNC)&rmr_k_correction_power_law, 2},
     {"rmr_log10_nu_l_nu", (DL_FUNC)&rmr_log10_nu_l_nu, 3},
+    {"rmr_ab_magnitude_with", (DL_FUNC)&rmr_ab_magnitude_with, 1},
+    {"rmr_flux_density_from_ab_with", (DL_FUNC)&rmr_flux_density_from_ab_with, 1},
+    {"rmr_st_magnitude_with", (DL_FUNC)&rmr_st_magnitude_with, 1},
+    {"rmr_flux_density_from_st_with", (DL_FUNC)&rmr_flux_density_from_st_with, 1},
+    {"rmr_air_refractivity_with", (DL_FUNC)&rmr_air_refractivity_with, 1},
+    {"rmr_air_wavelength_from_vacuum_with", (DL_FUNC)&rmr_air_wavelength_from_vacuum_with, 1},
+    {"rmr_vacuum_wavelength_from_air_with", (DL_FUNC)&rmr_vacuum_wavelength_from_air_with, 1},
+    {"rmr_velocity_from_redshift_with", (DL_FUNC)&rmr_velocity_from_redshift_with, 1},
+    {"rmr_redshift_from_velocity_with", (DL_FUNC)&rmr_redshift_from_velocity_with, 1},
+    {"rmr_velocity_from_wavelength_with", (DL_FUNC)&rmr_velocity_from_wavelength_with, 2},
+    {"rmr_dust_extinction_ratio_with", (DL_FUNC)&rmr_dust_extinction_ratio_with, 1},
+    {"rmr_dust_extinction_coefficient_with", (DL_FUNC)&rmr_dust_extinction_coefficient_with, 1},
+    {"rmr_dust_extinction_magnitude_with", (DL_FUNC)&rmr_dust_extinction_magnitude_with, 2},
+    {"rmr_stellar_colour_excess_with", (DL_FUNC)&rmr_stellar_colour_excess_with, 1},
+    {"rmr_rayleigh_optical_depth_with", (DL_FUNC)&rmr_rayleigh_optical_depth_with, 5},
+    {"rmr_dawes_limit_with", (DL_FUNC)&rmr_dawes_limit_with, 1},
+    {"rmr_seeing_fwhm_fried_with", (DL_FUNC)&rmr_seeing_fwhm_fried_with, 2},
+    {"rmr_seeing_fwhm_power_with", (DL_FUNC)&rmr_seeing_fwhm_power_with, 3},
     {NULL, NULL, 0}
 };
 
