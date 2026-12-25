@@ -6,3 +6,4 @@
 - 2026-12-25T05:55:40Z launcher: no commit for 60 s; 394 s elapsed. Files changed so far: docs/worker-notes/demand-05f7e59efeab41918c824c5ee10d1fed.md, python/tests/test_threads_four.py, tools/gate.sh.
 - 2026-12-25T05:56:41Z launcher: no commit for 60 s; 455 s elapsed. Files changed so far: docs/worker-notes/demand-05f7e59efeab41918c824c5ee10d1fed.md, python/tests/test_threads_four.py, tools/gate.sh.
 - gate: dropped --quiet from maturin sdist; added /benches/** to root include (sdist missing bench)
+- 2026-12-25T05:58:12Z launcher: no commit for 60 s; 546 s elapsed. Files changed so far: Cargo.toml, docs/worker-notes/demand-05f7e59efeab41918c824c5ee10d1fed.md, python/tests/test_threads_four.py, tools/gate.sh.
