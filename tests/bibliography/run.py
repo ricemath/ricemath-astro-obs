@@ -34,7 +34,7 @@ PUB_NONE = PUB.replace('"direct"', '"none"').replace('"p. 1"', '"missing"')
 FUNCTIONS = "docs/bibliography/functions.toml"
 
 
-def load_tool() -> "ModuleType":
+def load_tool() -> ModuleType:
     """Load tools/bibliography.py as a module."""
     spec = importlib.util.spec_from_file_location("bibliography_tool", TOOL)
     assert spec is not None
