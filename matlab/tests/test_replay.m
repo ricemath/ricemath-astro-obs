@@ -38,7 +38,8 @@ function test_replay()
     header = fileread(fullfile(fileparts(fileparts(fileparts(mfilename('fullpath')))), ...
                                'capi', 'include', 'ricemath_astroobs.h'));
     for k = 1:numel(extra)
-        assert(~isempty(strfind(header, ['rm_astroobs_' extra{k} '('])), 'unknown extra %s', extra{k});
+        assert(~isempty(strfind(header, ['rm_astroobs_' extra{k} '('])), ...
+               'unknown extra %s', extra{k});
     end
     assert(isempty(setdiff(names(:), bound(:))), 'a native function has no binding');
     assert(all(seen), ['no fixture line for ' strjoin(names(~seen), ', ')]);
