@@ -6,9 +6,10 @@ src/, and it fails, with file and line, on:
 - a task name: ASTROOBS- followed by hyphen-joined capital words (e.g. ASTROOBS-OZONE-RS);
 - "Row " or "task " before a word in capitals that starts with ASTROOBS-.
 
-It does not read cobol/, code blocks, PROVENANCE.md, PLAN.md, docs/planning/, docs/expansion/ or
-docs/sources/. A COBOL name such as RM-ASTROOBS-ERROR-DETAIL is not a task name: a task name must not
-follow a letter, a digit or a hyphen. The key "row:" of a spec file is not read (no page shows it).
+It does not read cobol/, code blocks, PROVENANCE.md, PLAN.md, docs/planning/, docs/expansion/
+or docs/sources/. A COBOL name such as RM-ASTROOBS-ERROR-DETAIL is not a task name: a task name
+must not follow a letter, a digit or a hyphen. The key "row:" of a spec file is not read (no page
+shows it).
 
 Standard library only. Usage: python3 -I tools/check_user_text.py [--self-test]
 """
