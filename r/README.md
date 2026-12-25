@@ -307,35 +307,27 @@ Extinction is the loss of starlight in the air. It makes stars look fainter than
 
 ### optical_depth_power_law
 
-**In plain words:** Tells you how thick the haze is at one color of light, when you know how thick it is at another color. Use it for dust and smoke in the air.
-
-**Call:** `optical_depth_power_law(tau_ref, wavelength, wavelength_ref, exponent, single = FALSE)`. With `single = TRUE` the call rounds the input to single precision and calculates in single precision.
-
-**Inputs:**
-- `tau_ref`: optical depth at the reference color. Finite and at least 0.
-- `wavelength`: the color you want, in any length unit. Finite and above 0.
-- `wavelength_ref`: the reference color, in the same unit. Finite and above 0.
-- `exponent`: the Angstrom exponent. It has no unit. Finite, and it may be negative.
-
-**Result:** The optical depth at `wavelength`. It has no unit.
-
-**It fails when:** Fails with `InvalidInput` when `tau_ref` is not finite or is below 0, when a wavelength is not finite or is not above 0, or when `exponent` is not finite. The inputs are checked in that order. Fails with `NoValue` when the result is not finite.
+- **In plain words:** Tells you how thick the haze is at one color of light, when you know how thick it is at another color. Use it for dust and smoke in the air.
+- **Call:** `optical_depth_power_law(tau_ref, wavelength, wavelength_ref, exponent, single = FALSE)`. With `single = TRUE` the call rounds the input to single precision and calculates in single precision.
+- **Inputs:**
+  - `tau_ref`: optical depth at the reference color. Finite and at least 0.
+  - `wavelength`: the color you want, in any length unit. Finite and above 0.
+  - `wavelength_ref`: the reference color, in the same unit. Finite and above 0.
+  - `exponent`: the Angstrom exponent. It has no unit. Finite, and it may be negative.
+- **Result:** The optical depth at `wavelength`. It has no unit.
+- **It fails when:** Fails with `InvalidInput` when `tau_ref` is not finite or is below 0, when a wavelength is not finite or is not above 0, or when `exponent` is not finite. The inputs are checked in that order. Fails with `NoValue` when the result is not finite.
 
 ### angstrom_exponent
 
-**In plain words:** Tells you how fast the haze changes with color, from two optical depths measured at two colors.
-
-**Call:** `angstrom_exponent(tau_1, wavelength_1, tau_2, wavelength_2, single = FALSE)`. With `single = TRUE` the call rounds the input to single precision and calculates in single precision.
-
-**Inputs:**
-- `tau_1`: optical depth at the first color. Finite and above 0.
-- `wavelength_1`: the first color, in any length unit. Finite and above 0.
-- `tau_2`: optical depth at the second color. Finite and above 0.
-- `wavelength_2`: the second color, in the same unit. Finite and above 0.
-
-**Result:** The Angstrom exponent. It has no unit and it may be negative.
-
-**It fails when:** Fails with `InvalidInput` when a depth or a wavelength is not finite or is not above 0. The inputs are checked in argument order. Fails with `NoValue` when the two wavelengths are equal, or when the result is not finite.
+- **In plain words:** Tells you how fast the haze changes with color, from two optical depths measured at two colors.
+- **Call:** `angstrom_exponent(tau_1, wavelength_1, tau_2, wavelength_2, single = FALSE)`. With `single = TRUE` the call rounds the input to single precision and calculates in single precision.
+- **Inputs:**
+  - `tau_1`: optical depth at the first color. Finite and above 0.
+  - `wavelength_1`: the first color, in any length unit. Finite and above 0.
+  - `tau_2`: optical depth at the second color. Finite and above 0.
+  - `wavelength_2`: the second color, in the same unit. Finite and above 0.
+- **Result:** The Angstrom exponent. It has no unit and it may be negative.
+- **It fails when:** Fails with `InvalidInput` when a depth or a wavelength is not finite or is not above 0. The inputs are checked in argument order. Fails with `NoValue` when the two wavelengths are equal, or when the result is not finite.
 
 **Example:**
 
@@ -352,20 +344,16 @@ exponent: 1.584963
 
 ### rayleigh_optical_depth
 
-**In plain words:** Tells you how much the air molecules themselves dim the light at one color, scaled from a known value for a given air pressure.
-
-**Call:** `rayleigh_optical_depth(tau_ref, wavelength, wavelength_ref, pressure, pressure_ref, single = FALSE, settings = NULL)`. With `single = TRUE` the call rounds the input to single precision and calculates in single precision.
-
-**Inputs:**
-- `tau_ref`: optical depth at the reference color and pressure. Finite and at least 0.
-- `wavelength`: the color you want, in any length unit. Finite and above 0.
-- `wavelength_ref`: the reference color, in the same unit. Finite and above 0.
-- `pressure`: the air pressure at your site, in any pressure unit. Finite and at least 0.
-- `pressure_ref`: the reference pressure, in the same unit. Finite and above 0.
-
-**Result:** The optical depth at `wavelength` and `pressure`. It has no unit.
-
-**It fails when:** Fails with `InvalidInput` when an input is not finite or is outside its range. Fails with `NoValue` when the result is not finite.
+- **In plain words:** Tells you how much the air molecules themselves dim the light at one color, scaled from a known value for a given air pressure.
+- **Call:** `rayleigh_optical_depth(tau_ref, wavelength, wavelength_ref, pressure, pressure_ref, single = FALSE, settings = NULL)`. With `single = TRUE` the call rounds the input to single precision and calculates in single precision.
+- **Inputs:**
+  - `tau_ref`: optical depth at the reference color and pressure. Finite and at least 0.
+  - `wavelength`: the color you want, in any length unit. Finite and above 0.
+  - `wavelength_ref`: the reference color, in the same unit. Finite and above 0.
+  - `pressure`: the air pressure at your site, in any pressure unit. Finite and at least 0.
+  - `pressure_ref`: the reference pressure, in the same unit. Finite and above 0.
+- **Result:** The optical depth at `wavelength` and `pressure`. It has no unit.
+- **It fails when:** Fails with `InvalidInput` when an input is not finite or is outside its range. Fails with `NoValue` when the result is not finite.
 
 ### langley_fit
 
@@ -516,33 +504,25 @@ These functions use the place of an object in the sky and the place of the obser
 
 ### zenith_distance_rate
 
-**In plain words:** Tells you how fast the angle from straight overhead changes as the sky turns, for an object at a given place.
-
-**Call:** `zenith_distance_rate(hour_angle, declination, latitude, single = FALSE)`. With `single = TRUE` the call rounds the input to single precision and calculates in single precision.
-
-**Inputs:**
-- `hour_angle`: in radians. Finite.
-- `declination`: in radians, from -pi/2 to pi/2.
-- `latitude`: in radians, from -pi/2 to pi/2.
-
-**Result:** The change of the zenith angle for each radian of hour angle. Multiply by the rate of the hour angle to get a change for each time unit. A positive value means the angle grows.
-
-**It fails when:** Fails with `InvalidInput` when an input is outside its range, checked in argument order. Fails with `NoValue` when the object is at the zenith, when the denominator vanishes at the nadir, or when the result is not finite.
+- **In plain words:** Tells you how fast the angle from straight overhead changes as the sky turns, for an object at a given place.
+- **Call:** `zenith_distance_rate(hour_angle, declination, latitude, single = FALSE)`. With `single = TRUE` the call rounds the input to single precision and calculates in single precision.
+- **Inputs:**
+  - `hour_angle`: in radians. Finite.
+  - `declination`: in radians, from -pi/2 to pi/2.
+  - `latitude`: in radians, from -pi/2 to pi/2.
+- **Result:** The change of the zenith angle for each radian of hour angle. Multiply by the rate of the hour angle to get a change for each time unit. A positive value means the angle grows.
+- **It fails when:** Fails with `InvalidInput` when an input is outside its range, checked in argument order. Fails with `NoValue` when the object is at the zenith, when the denominator vanishes at the nadir, or when the result is not finite.
 
 ### parallactic_angle_rate
 
-**In plain words:** Tells you how fast the picture turns on a telescope with an altitude and azimuth mount, as the sky moves.
-
-**Call:** `parallactic_angle_rate(hour_angle, declination, latitude, single = FALSE)`. With `single = TRUE` the call rounds the input to single precision and calculates in single precision.
-
-**Inputs:**
-- `hour_angle`: in radians. Finite.
-- `declination`: in radians, from -pi/2 to pi/2.
-- `latitude`: in radians, from -pi/2 to pi/2.
-
-**Result:** The change of the parallactic angle for each radian of hour angle. Multiply by the rate of the hour angle to get the field turn for each time unit.
-
-**It fails when:** Fails with `InvalidInput` when an input is outside its range, checked in argument order. Fails with `NoValue` when both direction parts are zero, or when the result is not finite.
+- **In plain words:** Tells you how fast the picture turns on a telescope with an altitude and azimuth mount, as the sky moves.
+- **Call:** `parallactic_angle_rate(hour_angle, declination, latitude, single = FALSE)`. With `single = TRUE` the call rounds the input to single precision and calculates in single precision.
+- **Inputs:**
+  - `hour_angle`: in radians. Finite.
+  - `declination`: in radians, from -pi/2 to pi/2.
+  - `latitude`: in radians, from -pi/2 to pi/2.
+- **Result:** The change of the parallactic angle for each radian of hour angle. Multiply by the rate of the hour angle to get the field turn for each time unit.
+- **It fails when:** Fails with `InvalidInput` when an input is outside its range, checked in argument order. Fails with `NoValue` when both direction parts are zero, or when the result is not finite.
 
 ## Magnitudes and brightness
 
@@ -590,16 +570,12 @@ A magnitude is a number for brightness. A star that is 5 magnitudes lower is 100
 
 ### magnitude_total
 
-**In plain words:** Tells you the magnitude of several sources that you cannot tell apart, when they share one magnitude system.
-
-**Call:** `magnitude_total(magnitudes, single = FALSE)`. With `single = TRUE` the call rounds the input to single precision and calculates in single precision.
-
-**Inputs:**
-- `magnitudes`: a list of magnitudes. It must not be empty. Each one is finite.
-
-**Result:** The magnitude of the sum of all the light.
-
-**It fails when:** Fails with `InvalidInput` when the list is empty or when a magnitude is not finite. Fails with `NoValue` when the result is not finite.
+- **In plain words:** Tells you the magnitude of several sources that you cannot tell apart, when they share one magnitude system.
+- **Call:** `magnitude_total(magnitudes, single = FALSE)`. With `single = TRUE` the call rounds the input to single precision and calculates in single precision.
+- **Inputs:**
+  - `magnitudes`: a list of magnitudes. It must not be empty. Each one is finite.
+- **Result:** The magnitude of the sum of all the light.
+- **It fails when:** Fails with `InvalidInput` when the list is empty or when a magnitude is not finite. Fails with `NoValue` when the result is not finite.
 
 ### distance_modulus
 
@@ -643,17 +619,13 @@ A magnitude is a number for brightness. A star that is 5 magnitudes lower is 100
 
 ### apparent_magnitude
 
-**In plain words:** Tells you how bright a star looks from Earth, when you know its true brightness and its distance.
-
-**Call:** `apparent_magnitude(absolute, distance_pc, single = FALSE)`. With `single = TRUE` the call rounds the input to single precision and calculates in single precision.
-
-**Inputs:**
-- `absolute`: the absolute magnitude. Finite.
-- `distance_pc`: the distance in parsecs. Finite and above 0.
-
-**Result:** The apparent magnitude, with no extinction from the air.
-
-**It fails when:** Fails with `InvalidInput` when `absolute` is not finite, or when `distance_pc` is not finite or is not above 0. Fails with `NoValue` when the result overflows.
+- **In plain words:** Tells you how bright a star looks from Earth, when you know its true brightness and its distance.
+- **Call:** `apparent_magnitude(absolute, distance_pc, single = FALSE)`. With `single = TRUE` the call rounds the input to single precision and calculates in single precision.
+- **Inputs:**
+  - `absolute`: the absolute magnitude. Finite.
+  - `distance_pc`: the distance in parsecs. Finite and above 0.
+- **Result:** The apparent magnitude, with no extinction from the air.
+- **It fails when:** Fails with `InvalidInput` when `absolute` is not finite, or when `distance_pc` is not finite or is not above 0. Fails with `NoValue` when the result overflows.
 
 ### magnitude_per_pixel
 
@@ -671,30 +643,22 @@ A magnitude is a number for brightness. A star that is 5 magnitudes lower is 100
 
 ### surface_brightness
 
-**In plain words:** Tells you how bright a patch of sky or a faint extended object is for each square arcsecond, from the magnitude in one pixel.
-
-**Call:** `surface_brightness(magnitude, pixel_area, single = FALSE)`. With `single = TRUE` the call rounds the input to single precision and calculates in single precision.
-
-**Inputs:**
-- `magnitude`: the magnitude of the light in one pixel. Finite.
-- `pixel_area`: the area of one pixel, in square arcseconds. Finite and above 0.
-
-**Result:** The magnitude for each square arcsecond.
-
-**It fails when:** Fails with `InvalidInput` when `magnitude` is not finite, or when `pixel_area` is not finite or is not above 0. Fails with `NoValue` when the result overflows.
+- **In plain words:** Tells you how bright a patch of sky or a faint extended object is for each square arcsecond, from the magnitude in one pixel.
+- **Call:** `surface_brightness(magnitude, pixel_area, single = FALSE)`. With `single = TRUE` the call rounds the input to single precision and calculates in single precision.
+- **Inputs:**
+  - `magnitude`: the magnitude of the light in one pixel. Finite.
+  - `pixel_area`: the area of one pixel, in square arcseconds. Finite and above 0.
+- **Result:** The magnitude for each square arcsecond.
+- **It fails when:** Fails with `InvalidInput` when `magnitude` is not finite, or when `pixel_area` is not finite or is not above 0. Fails with `NoValue` when the result overflows.
 
 ### magnitude_error_from_snr
 
-**In plain words:** Tells you how much error a magnitude has, from the signal-to-noise ratio of the measurement. Use it for a bright source.
-
-**Call:** `magnitude_error_from_snr(snr, single = FALSE)`. With `single = TRUE` the call rounds the input to single precision and calculates in single precision.
-
-**Inputs:**
-- `snr`: the signal-to-noise ratio. Finite and above 0.
-
-**Result:** The size of the error in magnitudes.
-
-**It fails when:** Fails with `InvalidInput` when `snr` is not finite or is not above 0. Fails with `NoValue` when the result overflows.
+- **In plain words:** Tells you how much error a magnitude has, from the signal-to-noise ratio of the measurement. Use it for a bright source.
+- **Call:** `magnitude_error_from_snr(snr, single = FALSE)`. With `single = TRUE` the call rounds the input to single precision and calculates in single precision.
+- **Inputs:**
+  - `snr`: the signal-to-noise ratio. Finite and above 0.
+- **Result:** The size of the error in magnitudes.
+- **It fails when:** Fails with `InvalidInput` when `snr` is not finite or is not above 0. Fails with `NoValue` when the result overflows.
 
 ### count_rate
 
@@ -861,33 +825,25 @@ Refraction bends light in the air. A star looks higher in the sky than it is.
 
 ### refraction_shell_from_apparent
 
-**In plain words:** Tells you how much the air bends the light, when the air is a round shell of equal density, from the angle that you see.
-
-**Call:** `refraction_shell_from_apparent(apparent_zenith, index, radius_ratio, single = FALSE)`. With `single = TRUE` the call rounds the input to single precision and calculates in single precision.
-
-**Inputs:**
-- `apparent_zenith`: the angle you see, in radians, from 0 to pi/2.
-- `index`: the refractive index of the air. At least 1, and finite.
-- `radius_ratio`: the radius of the planet divided by the height of the air shell. Above 0, and finite.
-
-**Result:** The bend, in radians: the true zenith angle minus the apparent one.
-
-**It fails when:** Fails with `InvalidInput` when an input is outside its range, checked in argument order. Fails with `NoValue` when no ray can reach you at that angle, or when the result is not finite.
+- **In plain words:** Tells you how much the air bends the light, when the air is a round shell of equal density, from the angle that you see.
+- **Call:** `refraction_shell_from_apparent(apparent_zenith, index, radius_ratio, single = FALSE)`. With `single = TRUE` the call rounds the input to single precision and calculates in single precision.
+- **Inputs:**
+  - `apparent_zenith`: the angle you see, in radians, from 0 to pi/2.
+  - `index`: the refractive index of the air. At least 1, and finite.
+  - `radius_ratio`: the radius of the planet divided by the height of the air shell. Above 0, and finite.
+- **Result:** The bend, in radians: the true zenith angle minus the apparent one.
+- **It fails when:** Fails with `InvalidInput` when an input is outside its range, checked in argument order. Fails with `NoValue` when no ray can reach you at that angle, or when the result is not finite.
 
 ### refraction_shell_from_true
 
-**In plain words:** Tells you how much the air bends the light, when the air is a round shell of equal density, from the true angle of the object.
-
-**Call:** `refraction_shell_from_true(true_zenith, index, radius_ratio, single = FALSE)`. With `single = TRUE` the call rounds the input to single precision and calculates in single precision.
-
-**Inputs:**
-- `true_zenith`: the true angle, in radians, from 0 to pi/2.
-- `index`: the refractive index of the air. At least 1, and finite.
-- `radius_ratio`: the radius of the planet divided by the height of the air shell. Above 0, and finite.
-
-**Result:** The bend, in radians: the true zenith angle minus the apparent one.
-
-**It fails when:** Fails with `InvalidInput` when an input is outside its range, checked in argument order. Fails with `NoValue` when the final bend is not finite.
+- **In plain words:** Tells you how much the air bends the light, when the air is a round shell of equal density, from the true angle of the object.
+- **Call:** `refraction_shell_from_true(true_zenith, index, radius_ratio, single = FALSE)`. With `single = TRUE` the call rounds the input to single precision and calculates in single precision.
+- **Inputs:**
+  - `true_zenith`: the true angle, in radians, from 0 to pi/2.
+  - `index`: the refractive index of the air. At least 1, and finite.
+  - `radius_ratio`: the radius of the planet divided by the height of the air shell. Above 0, and finite.
+- **Result:** The bend, in radians: the true zenith angle minus the apparent one.
+- **It fails when:** Fails with `InvalidInput` when an input is outside its range, checked in argument order. Fails with `NoValue` when the final bend is not finite.
 
 ## Signal and noise
 
@@ -949,63 +905,51 @@ Signal is the light of your target. Noise is the random change in your count. A 
 
 ### signal_to_noise_ccd
 
-**In plain words:** Tells you how clean a measurement is on a camera, when the sky level is itself measured with noise and the count is rounded to whole numbers.
-
-**Call:** `signal_to_noise_ccd(source_rate, sky_rate, dark_rate, read_noise, digitization_noise, pixels, sky_pixels, exposure, single = FALSE)`. With `single = TRUE` the call rounds the input to single precision and calculates in single precision.
-
-**Inputs:**
-- `source_rate`: electrons for each time unit from the whole source. Finite and at least 0.
-- `sky_rate`: electrons for each pixel for each time unit from the sky. Finite and at least 0.
-- `dark_rate`: electrons for each pixel for each time unit from the camera heat. Finite and at least 0.
-- `read_noise`: electrons (rms) for each pixel from the camera read-out. Finite and at least 0.
-- `digitization_noise`: electrons (rms) for each pixel from rounding to whole counts. Finite and at least 0.
-- `pixels`: number of pixels in the aperture. Above 0.
-- `sky_pixels`: number of pixels used to measure the sky level. Above 0.
-- `exposure`: time, in the time unit of the rates. Above 0.
-
-**Result:** The signal-to-noise ratio. It has no unit.
-
-**It fails when:** Fails with `InvalidInput` when an input is not finite or is outside its range, checked in argument order. Fails with `NoValue` when the variance is zero or when the result is not finite.
+- **In plain words:** Tells you how clean a measurement is on a camera, when the sky level is itself measured with noise and the count is rounded to whole numbers.
+- **Call:** `signal_to_noise_ccd(source_rate, sky_rate, dark_rate, read_noise, digitization_noise, pixels, sky_pixels, exposure, single = FALSE)`. With `single = TRUE` the call rounds the input to single precision and calculates in single precision.
+- **Inputs:**
+  - `source_rate`: electrons for each time unit from the whole source. Finite and at least 0.
+  - `sky_rate`: electrons for each pixel for each time unit from the sky. Finite and at least 0.
+  - `dark_rate`: electrons for each pixel for each time unit from the camera heat. Finite and at least 0.
+  - `read_noise`: electrons (rms) for each pixel from the camera read-out. Finite and at least 0.
+  - `digitization_noise`: electrons (rms) for each pixel from rounding to whole counts. Finite and at least 0.
+  - `pixels`: number of pixels in the aperture. Above 0.
+  - `sky_pixels`: number of pixels used to measure the sky level. Above 0.
+  - `exposure`: time, in the time unit of the rates. Above 0.
+- **Result:** The signal-to-noise ratio. It has no unit.
+- **It fails when:** Fails with `InvalidInput` when an input is not finite or is outside its range, checked in argument order. Fails with `NoValue` when the variance is zero or when the result is not finite.
 
 ### exposure_time_ccd
 
-**In plain words:** Tells you how long to expose a camera to reach a wanted ratio, when the sky level is measured with noise and the count is rounded.
-
-**Call:** `exposure_time_ccd(snr, source_rate, sky_rate, dark_rate, read_noise, digitization_noise, pixels, sky_pixels, single = FALSE)`. With `single = TRUE` the call rounds the input to single precision and calculates in single precision.
-
-**Inputs:**
-- `snr`: wanted ratio. Above 0.
-- `source_rate`: electrons for each time unit from the whole source. Above 0.
-- `sky_rate`: electrons for each pixel for each time unit from the sky. Finite and at least 0.
-- `dark_rate`: electrons for each pixel for each time unit from the camera heat. Finite and at least 0.
-- `read_noise`: electrons (rms) for each pixel from the camera read-out. Finite and at least 0.
-- `digitization_noise`: electrons (rms) for each pixel from rounding to whole counts. Finite and at least 0.
-- `pixels`: number of pixels in the aperture. Above 0.
-- `sky_pixels`: number of pixels used to measure the sky level. Above 0.
-
-**Result:** The exposure time, in the time unit of the rates.
-
-**It fails when:** Fails with `InvalidInput` when an input is not finite or is outside its range, checked in argument order. Fails with `NoValue` when the effective noise is not finite or when the result is not finite.
+- **In plain words:** Tells you how long to expose a camera to reach a wanted ratio, when the sky level is measured with noise and the count is rounded.
+- **Call:** `exposure_time_ccd(snr, source_rate, sky_rate, dark_rate, read_noise, digitization_noise, pixels, sky_pixels, single = FALSE)`. With `single = TRUE` the call rounds the input to single precision and calculates in single precision.
+- **Inputs:**
+  - `snr`: wanted ratio. Above 0.
+  - `source_rate`: electrons for each time unit from the whole source. Above 0.
+  - `sky_rate`: electrons for each pixel for each time unit from the sky. Finite and at least 0.
+  - `dark_rate`: electrons for each pixel for each time unit from the camera heat. Finite and at least 0.
+  - `read_noise`: electrons (rms) for each pixel from the camera read-out. Finite and at least 0.
+  - `digitization_noise`: electrons (rms) for each pixel from rounding to whole counts. Finite and at least 0.
+  - `pixels`: number of pixels in the aperture. Above 0.
+  - `sky_pixels`: number of pixels used to measure the sky level. Above 0.
+- **Result:** The exposure time, in the time unit of the rates.
+- **It fails when:** Fails with `InvalidInput` when an input is not finite or is outside its range, checked in argument order. Fails with `NoValue` when the effective noise is not finite or when the result is not finite.
 
 ### limiting_source_rate_ccd
 
-**In plain words:** Tells you the faintest source that you can measure at the wanted ratio in a fixed time, when the sky level is measured with noise and the count is rounded.
-
-**Call:** `limiting_source_rate_ccd(snr, exposure, sky_rate, dark_rate, read_noise, digitization_noise, pixels, sky_pixels, single = FALSE)`. With `single = TRUE` the call rounds the input to single precision and calculates in single precision.
-
-**Inputs:**
-- `snr`: wanted ratio. Above 0.
-- `exposure`: time, in the time unit of the rates. Above 0.
-- `sky_rate`: electrons for each pixel for each time unit from the sky. Finite and at least 0.
-- `dark_rate`: electrons for each pixel for each time unit from the camera heat. Finite and at least 0.
-- `read_noise`: electrons (rms) for each pixel from the camera read-out. Finite and at least 0.
-- `digitization_noise`: electrons (rms) for each pixel from rounding to whole counts. Finite and at least 0.
-- `pixels`: number of pixels in the aperture. Above 0.
-- `sky_pixels`: number of pixels used to measure the sky level. Above 0.
-
-**Result:** The source rate, in electrons for each time unit from the whole source.
-
-**It fails when:** Fails with `InvalidInput` when an input is not finite or is outside its range, checked in argument order. Fails with `NoValue` when the effective noise is not finite or when the result is not finite.
+- **In plain words:** Tells you the faintest source that you can measure at the wanted ratio in a fixed time, when the sky level is measured with noise and the count is rounded.
+- **Call:** `limiting_source_rate_ccd(snr, exposure, sky_rate, dark_rate, read_noise, digitization_noise, pixels, sky_pixels, single = FALSE)`. With `single = TRUE` the call rounds the input to single precision and calculates in single precision.
+- **Inputs:**
+  - `snr`: wanted ratio. Above 0.
+  - `exposure`: time, in the time unit of the rates. Above 0.
+  - `sky_rate`: electrons for each pixel for each time unit from the sky. Finite and at least 0.
+  - `dark_rate`: electrons for each pixel for each time unit from the camera heat. Finite and at least 0.
+  - `read_noise`: electrons (rms) for each pixel from the camera read-out. Finite and at least 0.
+  - `digitization_noise`: electrons (rms) for each pixel from rounding to whole counts. Finite and at least 0.
+  - `pixels`: number of pixels in the aperture. Above 0.
+  - `sky_pixels`: number of pixels used to measure the sky level. Above 0.
+- **Result:** The source rate, in electrons for each time unit from the whole source.
+- **It fails when:** Fails with `InvalidInput` when an input is not finite or is outside its range, checked in argument order. Fails with `NoValue` when the effective noise is not finite or when the result is not finite.
 
 ## Same names with measured values
 
@@ -1155,305 +1099,221 @@ Copyright (c) 2026 Kevin J. Rice. Licensed under the [MIT licence](https://githu
 
 ### ozone_column_from_dobson
 
-**In plain words:** Changes an ozone column in Dobson units into molecules for each square centimetre. This function is in the Rust crate module `ricemath_astro_obs::ozone`.
-
-**Call:** `ozone_column_from_dobson(dobson, single = FALSE)`. With `single = TRUE` the call rounds the input to single precision and calculates in single precision.
-
-**Inputs:**
-- `dobson`: the ozone column, in Dobson units. Finite and 0 or above.
-
-**Result:** The column, in molecules per square centimetre. One Dobson unit is about 2.6868e16 molecules per square centimetre.
-
-**It fails when:** Fails with `InvalidInput` when `dobson` is not finite or is below 0. Fails with `NoValue` when the result is not finite.
+- **In plain words:** Changes an ozone column in Dobson units into molecules for each square centimetre. This function is in the Rust crate module `ricemath_astro_obs::ozone`.
+- **Call:** `ozone_column_from_dobson(dobson, single = FALSE)`. With `single = TRUE` the call rounds the input to single precision and calculates in single precision.
+- **Inputs:**
+  - `dobson`: the ozone column, in Dobson units. Finite and 0 or above.
+- **Result:** The column, in molecules per square centimetre. One Dobson unit is about 2.6868e16 molecules per square centimetre.
+- **It fails when:** Fails with `InvalidInput` when `dobson` is not finite or is below 0. Fails with `NoValue` when the result is not finite.
 
 ### ozone_optical_depth
 
-**In plain words:** Gives the optical depth of ozone for one wavelength, when you give the cross section of the molecule and the column. The crate has no cross-section data: you give it.
-
-**Call:** `ozone_optical_depth(cross_section, dobson, single = FALSE)`. With `single = TRUE` the call rounds the input to single precision and calculates in single precision.
-
-**Inputs:**
-- `cross_section`: cross section of one ozone molecule, in square centimetres. Finite and 0 or above.
-- `dobson`: the ozone column, in Dobson units. Finite and 0 or above.
-
-**Result:** The optical depth, with no unit. A column of 0 gives 0.
-
-**It fails when:** Fails with `InvalidInput` when `cross_section` or `dobson` is not finite or is below 0. Fails with `NoValue` when the result is not finite.
+- **In plain words:** Gives the optical depth of ozone for one wavelength, when you give the cross section of the molecule and the column. The crate has no cross-section data: you give it.
+- **Call:** `ozone_optical_depth(cross_section, dobson, single = FALSE)`. With `single = TRUE` the call rounds the input to single precision and calculates in single precision.
+- **Inputs:**
+  - `cross_section`: cross section of one ozone molecule, in square centimetres. Finite and 0 or above.
+  - `dobson`: the ozone column, in Dobson units. Finite and 0 or above.
+- **Result:** The optical depth, with no unit. A column of 0 gives 0.
+- **It fails when:** Fails with `InvalidInput` when `cross_section` or `dobson` is not finite or is below 0. Fails with `NoValue` when the result is not finite.
 
 ### ozone_cross_section_interpolated
 
-**In plain words:** Reads the cross section of ozone at a wavelength from your table, with a straight line between two table points.
-
-**Call:** `ozone_cross_section_interpolated(wavelengths, cross_sections, wavelength, single = FALSE)`. With `single = TRUE` the call rounds the input to single precision and calculates in single precision.
-
-**Inputs:**
-- `wavelengths`: the table wavelengths, in one unit of your choice. At least 2 values, finite, each above the one before.
-- `cross_sections`: the cross sections of the table, in square centimetres. Same length as `wavelengths`. Finite and 0 or above.
-- `wavelength`: the wavelength you want, in the unit of the table. Finite, from the first to the last table wavelength.
-
-**Result:** The cross section at `wavelength`, in square centimetres. At a table point it is the table value.
-
-**It fails when:** Fails with `InvalidInput` when a table rule is broken or `wavelength` is outside the table. Fails with `NoValue` when the result is not finite.
+- **In plain words:** Reads the cross section of ozone at a wavelength from your table, with a straight line between two table points.
+- **Call:** `ozone_cross_section_interpolated(wavelengths, cross_sections, wavelength, single = FALSE)`. With `single = TRUE` the call rounds the input to single precision and calculates in single precision.
+- **Inputs:**
+  - `wavelengths`: the table wavelengths, in one unit of your choice. At least 2 values, finite, each above the one before.
+  - `cross_sections`: the cross sections of the table, in square centimetres. Same length as `wavelengths`. Finite and 0 or above.
+  - `wavelength`: the wavelength you want, in the unit of the table. Finite, from the first to the last table wavelength.
+- **Result:** The cross section at `wavelength`, in square centimetres. At a table point it is the table value.
+- **It fails when:** Fails with `InvalidInput` when a table rule is broken or `wavelength` is outside the table. Fails with `NoValue` when the result is not finite.
 
 ### ozone_optical_depth_from_table
 
-**In plain words:** Gives the optical depth of ozone at a wavelength, when you give a table of cross sections and the column.
-
-**Call:** `ozone_optical_depth_from_table(wavelengths, cross_sections, wavelength, dobson, single = FALSE)`. With `single = TRUE` the call rounds the input to single precision and calculates in single precision.
-
-**Inputs:**
-- `wavelengths`: the table wavelengths, as in `ozone_cross_section_interpolated`.
-- `cross_sections`: the table cross sections, in square centimetres.
-- `wavelength`: the wavelength you want, in the unit of the table.
-- `dobson`: the ozone column, in Dobson units. Finite and 0 or above.
-
-**Result:** The optical depth, with no unit.
-
-**It fails when:** Fails with `InvalidInput` for the reasons of `ozone_cross_section_interpolated`, or when `dobson` is not finite or is below 0. Fails with `NoValue` when the result is not finite.
+- **In plain words:** Gives the optical depth of ozone at a wavelength, when you give a table of cross sections and the column.
+- **Call:** `ozone_optical_depth_from_table(wavelengths, cross_sections, wavelength, dobson, single = FALSE)`. With `single = TRUE` the call rounds the input to single precision and calculates in single precision.
+- **Inputs:**
+  - `wavelengths`: the table wavelengths, as in `ozone_cross_section_interpolated`.
+  - `cross_sections`: the table cross sections, in square centimetres.
+  - `wavelength`: the wavelength you want, in the unit of the table.
+  - `dobson`: the ozone column, in Dobson units. Finite and 0 or above.
+- **Result:** The optical depth, with no unit.
+- **It fails when:** Fails with `InvalidInput` for the reasons of `ozone_cross_section_interpolated`, or when `dobson` is not finite or is below 0. Fails with `NoValue` when the result is not finite.
 
 ### ozone_extinction_magnitude
 
-**In plain words:** Gives the dimming in magnitudes that an optical depth causes at an airmass.
-
-**Call:** `ozone_extinction_magnitude(optical_depth, airmass, single = FALSE)`. With `single = TRUE` the call rounds the input to single precision and calculates in single precision.
-
-**Inputs:**
-- `optical_depth`: the optical depth, with no unit. Finite and 0 or above.
-- `airmass`: the airmass of the observation. Finite and 1 or above.
-
-**Result:** The extinction, in magnitudes. An optical depth of 0 gives 0.
-
-**It fails when:** Fails with `InvalidInput` when `optical_depth` is not finite or is below 0, or `airmass` is not finite or is below 1. Fails with `NoValue` when the result is not finite.
+- **In plain words:** Gives the dimming in magnitudes that an optical depth causes at an airmass.
+- **Call:** `ozone_extinction_magnitude(optical_depth, airmass, single = FALSE)`. With `single = TRUE` the call rounds the input to single precision and calculates in single precision.
+- **Inputs:**
+  - `optical_depth`: the optical depth, with no unit. Finite and 0 or above.
+  - `airmass`: the airmass of the observation. Finite and 1 or above.
+- **Result:** The extinction, in magnitudes. An optical depth of 0 gives 0.
+- **It fails when:** Fails with `InvalidInput` when `optical_depth` is not finite or is below 0, or `airmass` is not finite or is below 1. Fails with `NoValue` when the result is not finite.
 
 ### dust_extinction_ratio
 
-**In plain words:** Gives A(lambda) / A(V) for a curve (`CCM89`, `CCM89_ODONNELL94` or `CALZETTI00` or `SMC_BAR_G03`, valid 3.3 <= x < 8.4 per micron) at a wavelength in micron. A wavelength outside the range of the curve is an error. Example: `dust_extinction_ratio(&CCM89.into(), 1.0 / 1.82, 3.1)` gives 1.
-
-**Call:** `dust_extinction_ratio(curve, wavelength_um, r_v, settings = NULL)`. With `single = TRUE` the call rounds the input to single precision and calculates in single precision.
-
-**Inputs:**
-- `curve`: which dust curve: 0 CCM89, 1 CCM89 with O'Donnell 1994, 2 Calzetti 2000, 3 SMC bar (Gordon 2003). A number that names nothing is an error.
-- `wavelength_um`: wavelength in micron. Finite and above 0, inside the range of the curve.
-- `r_v`: the ratio of total to selective extinction. Finite and above 0 (3.1 is the usual value).
-
-**Result:** The ratio A(lambda) / A(V). It has no unit.
-
-**It fails when:** Fails with `InvalidInput` when `wavelength_um` or `r_v` is not finite or not above 0, when the wavelength is outside the range of the curve, or when `curve` names no curve.
+- **In plain words:** Gives A(lambda) / A(V) for a curve (`CCM89`, `CCM89_ODONNELL94` or `CALZETTI00` or `SMC_BAR_G03`, valid 3.3 <= x < 8.4 per micron) at a wavelength in micron. A wavelength outside the range of the curve is an error. Example: `dust_extinction_ratio(&CCM89.into(), 1.0 / 1.82, 3.1)` gives 1.
+- **Call:** `dust_extinction_ratio(curve, wavelength_um, r_v, settings = NULL)`. With `single = TRUE` the call rounds the input to single precision and calculates in single precision.
+- **Inputs:**
+  - `curve`: which dust curve: 0 CCM89, 1 CCM89 with O'Donnell 1994, 2 Calzetti 2000, 3 SMC bar (Gordon 2003). A number that names nothing is an error.
+  - `wavelength_um`: wavelength in micron. Finite and above 0, inside the range of the curve.
+  - `r_v`: the ratio of total to selective extinction. Finite and above 0 (3.1 is the usual value).
+- **Result:** The ratio A(lambda) / A(V). It has no unit.
+- **It fails when:** Fails with `InvalidInput` when `wavelength_um` or `r_v` is not finite or not above 0, when the wavelength is outside the range of the curve, or when `curve` names no curve.
 
 ### dust_extinction_coefficient
 
-**In plain words:** Gives k(lambda) = A(lambda) / E(B-V), that is `r_v` times [dust_extinction_ratio](#dust_extinction_ratio). Example: `dust_extinction_coefficient(&CCM89.into(), 0.55, 3.1)` gives about 3.1.
-
-**Call:** `dust_extinction_coefficient(curve, wavelength_um, r_v, settings = NULL)`. With `single = TRUE` the call rounds the input to single precision and calculates in single precision.
-
-**Inputs:**
-- `curve`: which dust curve: 0 CCM89, 1 CCM89 with O'Donnell 1994, 2 Calzetti 2000, 3 SMC bar (Gordon 2003). A number that names nothing is an error.
-- `wavelength_um`: wavelength in micron. Finite and above 0, inside the range of the curve.
-- `r_v`: the ratio of total to selective extinction. Finite and above 0.
-
-**Result:** The value k(lambda) = A(lambda) / E(B-V), in magnitudes for each magnitude of E(B-V). It is `r_v` times the ratio.
-
-**It fails when:** Fails with `InvalidInput` for the same inputs as `dust_extinction_ratio`.
+- **In plain words:** Gives k(lambda) = A(lambda) / E(B-V), that is `r_v` times [dust_extinction_ratio](#dust_extinction_ratio). Example: `dust_extinction_coefficient(&CCM89.into(), 0.55, 3.1)` gives about 3.1.
+- **Call:** `dust_extinction_coefficient(curve, wavelength_um, r_v, settings = NULL)`. With `single = TRUE` the call rounds the input to single precision and calculates in single precision.
+- **Inputs:**
+  - `curve`: which dust curve: 0 CCM89, 1 CCM89 with O'Donnell 1994, 2 Calzetti 2000, 3 SMC bar (Gordon 2003). A number that names nothing is an error.
+  - `wavelength_um`: wavelength in micron. Finite and above 0, inside the range of the curve.
+  - `r_v`: the ratio of total to selective extinction. Finite and above 0.
+- **Result:** The value k(lambda) = A(lambda) / E(B-V), in magnitudes for each magnitude of E(B-V). It is `r_v` times the ratio.
+- **It fails when:** Fails with `InvalidInput` for the same inputs as `dust_extinction_ratio`.
 
 ### dust_extinction_magnitude
 
-**In plain words:** Gives the extinction in magnitudes, k(lambda) E(B-V), for any finite colour excess. Example: `dust_extinction_magnitude(&CCM89.into(), 0.55, 3.1, 0.1)`.
-
-**Call:** `dust_extinction_magnitude(curve, wavelength_um, r_v, colour_excess, settings = NULL)`. With `single = TRUE` the call rounds the input to single precision and calculates in single precision.
-
-**Inputs:**
-- `curve`: which dust curve: 0 CCM89, 1 CCM89 with O'Donnell 1994, 2 Calzetti 2000, 3 SMC bar (Gordon 2003). A number that names nothing is an error.
-- `wavelength_um`: wavelength in micron. Finite and above 0, inside the range of the curve.
-- `r_v`: the ratio of total to selective extinction. Finite and above 0.
-- `colour_excess`: the colour excess E(B-V), in magnitudes. Any finite number.
-
-**Result:** The extinction k(lambda) E(B-V), in magnitudes.
-
-**It fails when:** Fails with `InvalidInput` for the same inputs as `dust_extinction_ratio`, or when `colour_excess` is not finite.
+- **In plain words:** Gives the extinction in magnitudes, k(lambda) E(B-V), for any finite colour excess. Example: `dust_extinction_magnitude(&CCM89.into(), 0.55, 3.1, 0.1)`.
+- **Call:** `dust_extinction_magnitude(curve, wavelength_um, r_v, colour_excess, settings = NULL)`. With `single = TRUE` the call rounds the input to single precision and calculates in single precision.
+- **Inputs:**
+  - `curve`: which dust curve: 0 CCM89, 1 CCM89 with O'Donnell 1994, 2 Calzetti 2000, 3 SMC bar (Gordon 2003). A number that names nothing is an error.
+  - `wavelength_um`: wavelength in micron. Finite and above 0, inside the range of the curve.
+  - `r_v`: the ratio of total to selective extinction. Finite and above 0.
+  - `colour_excess`: the colour excess E(B-V), in magnitudes. Any finite number.
+- **Result:** The extinction k(lambda) E(B-V), in magnitudes.
+- **It fails when:** Fails with `InvalidInput` for the same inputs as `dust_extinction_ratio`, or when `colour_excess` is not finite.
 
 ### flux_corrected_for_extinction
 
-**In plain words:** Multiplies a flux by 10^(0.4 A), the flux before the dust. Any flux unit. Example: `flux_corrected_for_extinction(1.0, 2.5)` gives 10.
-
-**Call:** `flux_corrected_for_extinction(flux, extinction_magnitude)`. With `single = TRUE` the call rounds the input to single precision and calculates in single precision.
-
-**Inputs:**
-- `flux`: the flux that you measured, in any unit. Finite.
-- `extinction_magnitude`: the extinction A, in magnitudes. Finite.
-
-**Result:** The flux before the dust, in the unit of `flux`. It is the flux times 10 to the power 0.4 A.
-
-**It fails when:** Fails with `InvalidInput` when an input is not finite. Fails with `NoValue` when the result is not finite.
+- **In plain words:** Multiplies a flux by 10^(0.4 A), the flux before the dust. Any flux unit. Example: `flux_corrected_for_extinction(1.0, 2.5)` gives 10.
+- **Call:** `flux_corrected_for_extinction(flux, extinction_magnitude)`. With `single = TRUE` the call rounds the input to single precision and calculates in single precision.
+- **Inputs:**
+  - `flux`: the flux that you measured, in any unit. Finite.
+  - `extinction_magnitude`: the extinction A, in magnitudes. Finite.
+- **Result:** The flux before the dust, in the unit of `flux`. It is the flux times 10 to the power 0.4 A.
+- **It fails when:** Fails with `InvalidInput` when an input is not finite. Fails with `NoValue` when the result is not finite.
 
 ### colour_excess_from_line_ratio
 
-**In plain words:** Gives E(B-V) from an observed and an intrinsic line ratio (for the Balmer decrement H-alpha over H-beta) and the k values of the two lines. Equal k values are an error. Example: `colour_excess_from_line_ratio(2.86, 2.86, 2.5, 3.6)` gives 0.
-
-**Call:** `colour_excess_from_line_ratio(observed_ratio, intrinsic_ratio, k_numerator, k_denominator)`. With `single = TRUE` the call rounds the input to single precision and calculates in single precision.
-
-**Inputs:**
-- `observed_ratio`: the ratio of the two lines that you measured. Finite and above 0.
-- `intrinsic_ratio`: the ratio of the two lines without dust. Finite and above 0.
-- `k_numerator`: the value k of the line in the numerator. Finite.
-- `k_denominator`: the value k of the line in the denominator. Finite and not equal to `k_numerator`.
-
-**Result:** The colour excess E(B-V), in magnitudes. A negative result is given as it is.
-
-**It fails when:** Fails with `InvalidInput` when a ratio is not above 0, when a k is not finite, or when the two k values are equal.
+- **In plain words:** Gives E(B-V) from an observed and an intrinsic line ratio (for the Balmer decrement H-alpha over H-beta) and the k values of the two lines. Equal k values are an error. Example: `colour_excess_from_line_ratio(2.86, 2.86, 2.5, 3.6)` gives 0.
+- **Call:** `colour_excess_from_line_ratio(observed_ratio, intrinsic_ratio, k_numerator, k_denominator)`. With `single = TRUE` the call rounds the input to single precision and calculates in single precision.
+- **Inputs:**
+  - `observed_ratio`: the ratio of the two lines that you measured. Finite and above 0.
+  - `intrinsic_ratio`: the ratio of the two lines without dust. Finite and above 0.
+  - `k_numerator`: the value k of the line in the numerator. Finite.
+  - `k_denominator`: the value k of the line in the denominator. Finite and not equal to `k_numerator`.
+- **Result:** The colour excess E(B-V), in magnitudes. A negative result is given as it is.
+- **It fails when:** Fails with `InvalidInput` when a ratio is not above 0, when a k is not finite, or when the two k values are equal.
 
 ### stellar_colour_excess
 
-**In plain words:** Gives the stellar colour excess as the nebular colour excess times a factor; `STELLAR_TO_NEBULAR_CALZETTI00` is 0.44. Example: `stellar_colour_excess(1.0, STELLAR_TO_NEBULAR_CALZETTI00)` gives 0.44.
-
-**Call:** `stellar_colour_excess(nebular_colour_excess, stellar_to_nebular, settings = NULL)`. With `single = TRUE` the call rounds the input to single precision and calculates in single precision.
-
-**Inputs:**
-- `nebular_colour_excess`: the colour excess of the gas, in magnitudes. Finite.
-- `stellar_to_nebular`: the factor from the gas to the stars. Finite and above 0.
-
-**Result:** The colour excess of the stars, in magnitudes. It is `nebular_colour_excess` times `stellar_to_nebular`.
-
-**It fails when:** Fails with `InvalidInput` when `nebular_colour_excess` is not finite or `stellar_to_nebular` is not above 0.
+- **In plain words:** Gives the stellar colour excess as the nebular colour excess times a factor; `STELLAR_TO_NEBULAR_CALZETTI00` is 0.44. Example: `stellar_colour_excess(1.0, STELLAR_TO_NEBULAR_CALZETTI00)` gives 0.44.
+- **Call:** `stellar_colour_excess(nebular_colour_excess, stellar_to_nebular, settings = NULL)`. With `single = TRUE` the call rounds the input to single precision and calculates in single precision.
+- **Inputs:**
+  - `nebular_colour_excess`: the colour excess of the gas, in magnitudes. Finite.
+  - `stellar_to_nebular`: the factor from the gas to the stars. Finite and above 0.
+- **Result:** The colour excess of the stars, in magnitudes. It is `nebular_colour_excess` times `stellar_to_nebular`.
+- **It fails when:** Fails with `InvalidInput` when `nebular_colour_excess` is not finite or `stellar_to_nebular` is not above 0.
 
 ### air_refractivity
 
-**In plain words:** Gives n - 1 of air (not n) at a vacuum wavelength in angstrom (at least 2000) for a named set: `AIR_CIDDOR_1996`, `AIR_PECK_REEDER`, `AIR_EDLEN_1953` or `AIR_IUGG_1999`. 1 plus the result is the `index` of `refraction_from_true`. The sets do not all describe the same air: convert back with the set that converted. Example: `air_refractivity(&AIR_CIDDOR_1996, 5000.0)` gives about 2.79e-4.
-
-**Call:** `air_refractivity(set, vacuum_wavelength, settings = NULL)`. With `single = TRUE` the call rounds the input to single precision and calculates in single precision.
-
-**Inputs:**
-- `set`: which air set: 0 Ciddor 1996, 1 Peck and Reeder, 2 Edlen 1953, 3 IUGG 1999. A number that names nothing is an error.
-- `vacuum_wavelength`: the wavelength in angstrom. Finite and at least 2000.
-
-**Result:** The refractivity n - 1 of air. It has no unit. 1 plus the result is the index for `refraction_from_true`.
-
-**It fails when:** Fails with `InvalidInput` when the wavelength is not finite or is below 2000 angstrom. Fails with `NoValue` when n - 1 is not finite or is below 0.
+- **In plain words:** Gives n - 1 of air (not n) at a vacuum wavelength in angstrom (at least 2000) for a named set: `AIR_CIDDOR_1996`, `AIR_PECK_REEDER`, `AIR_EDLEN_1953` or `AIR_IUGG_1999`. 1 plus the result is the `index` of `refraction_from_true`. The sets do not all describe the same air: convert back with the set that converted. Example: `air_refractivity(&AIR_CIDDOR_1996, 5000.0)` gives about 2.79e-4.
+- **Call:** `air_refractivity(set, vacuum_wavelength, settings = NULL)`. With `single = TRUE` the call rounds the input to single precision and calculates in single precision.
+- **Inputs:**
+  - `set`: which air set: 0 Ciddor 1996, 1 Peck and Reeder, 2 Edlen 1953, 3 IUGG 1999. A number that names nothing is an error.
+  - `vacuum_wavelength`: the wavelength in angstrom. Finite and at least 2000.
+- **Result:** The refractivity n - 1 of air. It has no unit. 1 plus the result is the index for `refraction_from_true`.
+- **It fails when:** Fails with `InvalidInput` when the wavelength is not finite or is below 2000 angstrom. Fails with `NoValue` when n - 1 is not finite or is below 0.
 
 ### air_wavelength_from_vacuum
 
-**In plain words:** Gives the air wavelength (angstrom) of a vacuum wavelength: vacuum / n. Sets that give n from the air wavelength are solved by iteration. Example: `air_wavelength_from_vacuum(&AIR_IUGG_1999, 5000.0)` gives about 4998.6.
-
-**Call:** `air_wavelength_from_vacuum(set, vacuum_wavelength, settings = NULL)`. With `single = TRUE` the call rounds the input to single precision and calculates in single precision.
-
-**Inputs:**
-- `set`: which air set: 0 Ciddor 1996, 1 Peck and Reeder, 2 Edlen 1953, 3 IUGG 1999. A number that names nothing is an error.
-- `vacuum_wavelength`: the wavelength in angstrom. Finite and at least 2000.
-
-**Result:** The wavelength in air, in angstrom.
-
-**It fails when:** Fails with `InvalidInput` when the wavelength is not finite or is below 2000 angstrom. Fails with `NoValue` when the result is not finite or the iteration does not end.
+- **In plain words:** Gives the air wavelength (angstrom) of a vacuum wavelength: vacuum / n. Sets that give n from the air wavelength are solved by iteration. Example: `air_wavelength_from_vacuum(&AIR_IUGG_1999, 5000.0)` gives about 4998.6.
+- **Call:** `air_wavelength_from_vacuum(set, vacuum_wavelength, settings = NULL)`. With `single = TRUE` the call rounds the input to single precision and calculates in single precision.
+- **Inputs:**
+  - `set`: which air set: 0 Ciddor 1996, 1 Peck and Reeder, 2 Edlen 1953, 3 IUGG 1999. A number that names nothing is an error.
+  - `vacuum_wavelength`: the wavelength in angstrom. Finite and at least 2000.
+- **Result:** The wavelength in air, in angstrom.
+- **It fails when:** Fails with `InvalidInput` when the wavelength is not finite or is below 2000 angstrom. Fails with `NoValue` when the result is not finite or the iteration does not end.
 
 ### vacuum_wavelength_from_air
 
-**In plain words:** Gives the vacuum wavelength (angstrom) of an air wavelength: air * n. Use the set that made the air wavelength. Example: `vacuum_wavelength_from_air(&AIR_EDLEN_1953, 6562.8)` gives about 6564.6.
-
-**Call:** `vacuum_wavelength_from_air(set, air_wavelength, settings = NULL)`. With `single = TRUE` the call rounds the input to single precision and calculates in single precision.
-
-**Inputs:**
-- `set`: which air set: 0 Ciddor 1996, 1 Peck and Reeder, 2 Edlen 1953, 3 IUGG 1999. A number that names nothing is an error.
-- `air_wavelength`: the wavelength in air, in angstrom. Finite and at least 2000.
-
-**Result:** The wavelength in vacuum, in angstrom.
-
-**It fails when:** Fails with `InvalidInput` when the wavelength is not finite or is below 2000 angstrom. Fails with `NoValue` when the result is not finite or the iteration does not end.
+- **In plain words:** Gives the vacuum wavelength (angstrom) of an air wavelength: air * n. Use the set that made the air wavelength. Example: `vacuum_wavelength_from_air(&AIR_EDLEN_1953, 6562.8)` gives about 6564.6.
+- **Call:** `vacuum_wavelength_from_air(set, air_wavelength, settings = NULL)`. With `single = TRUE` the call rounds the input to single precision and calculates in single precision.
+- **Inputs:**
+  - `set`: which air set: 0 Ciddor 1996, 1 Peck and Reeder, 2 Edlen 1953, 3 IUGG 1999. A number that names nothing is an error.
+  - `air_wavelength`: the wavelength in air, in angstrom. Finite and at least 2000.
+- **Result:** The wavelength in vacuum, in angstrom.
+- **It fails when:** Fails with `InvalidInput` when the wavelength is not finite or is below 2000 angstrom. Fails with `NoValue` when the result is not finite or the iteration does not end.
 
 ### velocity_from_redshift
 
-**In plain words:** Gives the velocity in km/s of a redshift z (above -1) for `VelocityConvention::Radio`, `Optical` or `Relativistic`; a positive velocity is a receding source. Example: `velocity_from_redshift(VelocityConvention::Radio, 1.0)` gives 149896.229.
-
-**Call:** `velocity_from_redshift(convention, redshift, settings = NULL)`. With `single = TRUE` the call rounds the input to single precision and calculates in single precision.
-
-**Inputs:**
-- `convention`: which velocity convention: 0 radio, 1 optical, 2 relativistic. A number that names nothing is an error.
-- `redshift`: the redshift z. Finite and above -1.
-
-**Result:** The velocity, in kilometres per second. A positive value means that the source moves away.
-
-**It fails when:** Fails with `InvalidInput` when `redshift` is not finite or is not above -1. Fails with `NoValue` when the result is too large.
+- **In plain words:** Gives the velocity in km/s of a redshift z (above -1) for `VelocityConvention::Radio`, `Optical` or `Relativistic`; a positive velocity is a receding source. Example: `velocity_from_redshift(VelocityConvention::Radio, 1.0)` gives 149896.229.
+- **Call:** `velocity_from_redshift(convention, redshift, settings = NULL)`. With `single = TRUE` the call rounds the input to single precision and calculates in single precision.
+- **Inputs:**
+  - `convention`: which velocity convention: 0 radio, 1 optical, 2 relativistic. A number that names nothing is an error.
+  - `redshift`: the redshift z. Finite and above -1.
+- **Result:** The velocity, in kilometres per second. A positive value means that the source moves away.
+- **It fails when:** Fails with `InvalidInput` when `redshift` is not finite or is not above -1. Fails with `NoValue` when the result is too large.
 
 ### redshift_from_velocity
 
-**In plain words:** The inverse of [velocity_from_redshift](#velocity_from_redshift). To change a velocity from one convention to another, take the redshift with the first and the velocity with the second. Example: `redshift_from_velocity(VelocityConvention::Optical, 29979.2458)` gives 0.1.
-
-**Call:** `redshift_from_velocity(convention, velocity_km_s, settings = NULL)`. With `single = TRUE` the call rounds the input to single precision and calculates in single precision.
-
-**Inputs:**
-- `convention`: which velocity convention: 0 radio, 1 optical, 2 relativistic. A number that names nothing is an error.
-- `velocity_km_s`: the velocity, in kilometres per second. Finite and inside the range of the convention (below the speed of light).
-
-**Result:** The redshift z. It has no unit.
-
-**It fails when:** Fails with `InvalidInput` when the velocity is not finite or is outside the range of the convention. Fails with `NoValue` when the result is too large.
+- **In plain words:** The inverse of [velocity_from_redshift](#velocity_from_redshift). To change a velocity from one convention to another, take the redshift with the first and the velocity with the second. Example: `redshift_from_velocity(VelocityConvention::Optical, 29979.2458)` gives 0.1.
+- **Call:** `redshift_from_velocity(convention, velocity_km_s, settings = NULL)`. With `single = TRUE` the call rounds the input to single precision and calculates in single precision.
+- **Inputs:**
+  - `convention`: which velocity convention: 0 radio, 1 optical, 2 relativistic. A number that names nothing is an error.
+  - `velocity_km_s`: the velocity, in kilometres per second. Finite and inside the range of the convention (below the speed of light).
+- **Result:** The redshift z. It has no unit.
+- **It fails when:** Fails with `InvalidInput` when the velocity is not finite or is outside the range of the convention. Fails with `NoValue` when the result is too large.
 
 ### velocity_from_wavelength
 
-**In plain words:** Gives the velocity in km/s of a vacuum wavelength against a rest wavelength (same unit) for a convention. Example: `velocity_from_wavelength(VelocityConvention::Optical, 6600.0, 6562.8)` gives about 1699 km/s.
-
-**Call:** `velocity_from_wavelength(convention, wavelength, rest_wavelength, settings = NULL)`. With `single = TRUE` the call rounds the input to single precision and calculates in single precision.
-
-**Inputs:**
-- `convention`: which velocity convention: 0 radio, 1 optical, 2 relativistic. A number that names nothing is an error.
-- `wavelength`: the observed wavelength, in vacuum. Finite and above 0.
-- `rest_wavelength`: the wavelength at rest, in the same unit. Finite and above 0.
-
-**Result:** The velocity, in kilometres per second.
-
-**It fails when:** Fails with `InvalidInput` when a wavelength is not finite or is not above 0. Fails with `NoValue` when the result is too large.
+- **In plain words:** Gives the velocity in km/s of a vacuum wavelength against a rest wavelength (same unit) for a convention. Example: `velocity_from_wavelength(VelocityConvention::Optical, 6600.0, 6562.8)` gives about 1699 km/s.
+- **Call:** `velocity_from_wavelength(convention, wavelength, rest_wavelength, settings = NULL)`. With `single = TRUE` the call rounds the input to single precision and calculates in single precision.
+- **Inputs:**
+  - `convention`: which velocity convention: 0 radio, 1 optical, 2 relativistic. A number that names nothing is an error.
+  - `wavelength`: the observed wavelength, in vacuum. Finite and above 0.
+  - `rest_wavelength`: the wavelength at rest, in the same unit. Finite and above 0.
+- **Result:** The velocity, in kilometres per second.
+- **It fails when:** Fails with `InvalidInput` when a wavelength is not finite or is not above 0. Fails with `NoValue` when the result is too large.
 
 ### line_width_km_s
 
-**In plain words:** Gives the width of a line in km/s: C times width / wavelength. First order, for a width much smaller than the wavelength. Example: `line_width_km_s(1.0, 5000.0)` gives 59.958 km/s.
-
-**Call:** `line_width_km_s(width, wavelength)`. With `single = TRUE` the call rounds the input to single precision and calculates in single precision.
-
-**Inputs:**
-- `width`: the width of the line. Finite and at least 0.
-- `wavelength`: the wavelength of the line, in the unit of `width`. Finite and above 0.
-
-**Result:** The width of the line, in kilometres per second.
-
-**It fails when:** Fails with `InvalidInput` when `width` is not finite or is below 0, or when `wavelength` is not finite or is not above 0. Fails with `NoValue` when the result is too large.
+- **In plain words:** Gives the width of a line in km/s: C times width / wavelength. First order, for a width much smaller than the wavelength. Example: `line_width_km_s(1.0, 5000.0)` gives 59.958 km/s.
+- **Call:** `line_width_km_s(width, wavelength)`. With `single = TRUE` the call rounds the input to single precision and calculates in single precision.
+- **Inputs:**
+  - `width`: the width of the line. Finite and at least 0.
+  - `wavelength`: the wavelength of the line, in the unit of `width`. Finite and above 0.
+- **Result:** The width of the line, in kilometres per second.
+- **It fails when:** Fails with `InvalidInput` when `width` is not finite or is below 0, or when `wavelength` is not finite or is not above 0. Fails with `NoValue` when the result is too large.
 
 ### line_width_intrinsic
 
-**In plain words:** Removes the instrument width in quadrature from the observed width (same unit and kind). An instrument width above the observed one is an error. Example: `line_width_intrinsic(5.0, 3.0)` gives 4.
-
-**Call:** `line_width_intrinsic(observed_width, instrumental_width)`. With `single = TRUE` the call rounds the input to single precision and calculates in single precision.
-
-**Inputs:**
-- `observed_width`: the width that you measured. Finite and above 0.
-- `instrumental_width`: the width of the instrument, of the same kind and in the same unit. Finite and at least 0.
-
-**Result:** The width of the line without the instrument, in the unit of the inputs.
-
-**It fails when:** Fails with `InvalidInput` when `observed_width` is not above 0 or `instrumental_width` is below 0 or not finite. Fails with `NoValue` when the instrument width is more than the observed width.
+- **In plain words:** Removes the instrument width in quadrature from the observed width (same unit and kind). An instrument width above the observed one is an error. Example: `line_width_intrinsic(5.0, 3.0)` gives 4.
+- **Call:** `line_width_intrinsic(observed_width, instrumental_width)`. With `single = TRUE` the call rounds the input to single precision and calculates in single precision.
+- **Inputs:**
+  - `observed_width`: the width that you measured. Finite and above 0.
+  - `instrumental_width`: the width of the instrument, of the same kind and in the same unit. Finite and at least 0.
+- **Result:** The width of the line without the instrument, in the unit of the inputs.
+- **It fails when:** Fails with `InvalidInput` when `observed_width` is not above 0 or `instrumental_width` is below 0 or not finite. Fails with `NoValue` when the instrument width is more than the observed width.
 
 ### k_correction_power_law
 
-**In plain words:** Gives K = -2.5 (1 + alpha) log10(1 + z) in magnitudes for a power law L_nu proportional to nu^alpha, in the sense m = M + DM + K. For f_lambda proportional to lambda^beta, alpha = -2 - beta. Example: `k_correction_power_law(1.0, 0.0)` gives -0.7526.
-
-**Call:** `k_correction_power_law(redshift, spectral_index)`. With `single = TRUE` the call rounds the input to single precision and calculates in single precision.
-
-**Inputs:**
-- `redshift`: the redshift z. Finite and above -1.
-- `spectral_index`: the index alpha of the power law. Finite.
-
-**Result:** The K-correction, in magnitudes.
-
-**It fails when:** Fails with `InvalidInput` when `redshift` is not finite or is not above -1, or when `spectral_index` is not finite. Fails with `NoValue` when the result is not finite.
+- **In plain words:** Gives K = -2.5 (1 + alpha) log10(1 + z) in magnitudes for a power law L_nu proportional to nu^alpha, in the sense m = M + DM + K. For f_lambda proportional to lambda^beta, alpha = -2 - beta. Example: `k_correction_power_law(1.0, 0.0)` gives -0.7526.
+- **Call:** `k_correction_power_law(redshift, spectral_index)`. With `single = TRUE` the call rounds the input to single precision and calculates in single precision.
+- **Inputs:**
+  - `redshift`: the redshift z. Finite and above -1.
+  - `spectral_index`: the index alpha of the power law. Finite.
+- **Result:** The K-correction, in magnitudes.
+- **It fails when:** Fails with `InvalidInput` when `redshift` is not finite or is not above -1, or when `spectral_index` is not finite. Fails with `NoValue` when the result is not finite.
 
 ### log10_nu_l_nu
 
-**In plain words:** Gives log10 of nu L_nu in erg/s from the observed flux density in jansky, the observed wavelength in angstrom and the luminosity distance in parsec. The redshift cancels, so it is no argument. Example: `log10_nu_l_nu(1.0, 5000.0, 1.0e6)` adds 1 when the flux density grows by 10.
-
-**Call:** `log10_nu_l_nu(flux_density_jy, wavelength, luminosity_distance_pc)`. With `single = TRUE` the call rounds the input to single precision and calculates in single precision.
-
-**Inputs:**
-- `flux_density_jy`: the flux density, in jansky. Finite and above 0.
-- `wavelength`: the observed wavelength, in angstrom. Finite and above 0.
-- `luminosity_distance_pc`: the luminosity distance, in parsec. Finite and above 0.
-
-**Result:** The logarithm to base 10 of nu times L_nu, with L_nu in erg per second.
-
-**It fails when:** Fails with `InvalidInput` when an input is not finite or is not above 0. Fails with `NoValue` when the result is not finite.
+- **In plain words:** Gives log10 of nu L_nu in erg/s from the observed flux density in jansky, the observed wavelength in angstrom and the luminosity distance in parsec. The redshift cancels, so it is no argument. Example: `log10_nu_l_nu(1.0, 5000.0, 1.0e6)` adds 1 when the flux density grows by 10.
+- **Call:** `log10_nu_l_nu(flux_density_jy, wavelength, luminosity_distance_pc)`. With `single = TRUE` the call rounds the input to single precision and calculates in single precision.
+- **Inputs:**
+  - `flux_density_jy`: the flux density, in jansky. Finite and above 0.
+  - `wavelength`: the observed wavelength, in angstrom. Finite and above 0.
+  - `luminosity_distance_pc`: the luminosity distance, in parsec. Finite and above 0.
+- **Result:** The logarithm to base 10 of nu times L_nu, with L_nu in erg per second.
+- **It fails when:** Fails with `InvalidInput` when an input is not finite or is not above 0. Fails with `NoValue` when the result is not finite.
 
