@@ -10,7 +10,7 @@ end
 %! assert(abs(r - 1) < 1e-12);
 
 %!test
-%! % Given a colour excess, when the magnitude is taken, then it is the coefficient times the excess.
+%! % Given a colour excess, when the magnitude is taken, then it is coefficient times excess.
 %! k = ricemath.astroobs.dust_extinction_coefficient(0, 0.55, 3.1);
 %! m = ricemath.astroobs.dust_extinction_magnitude(0, 0.55, 3.1, 0.3);
 %! assert(abs(m - k * 0.3) < 1e-12);
