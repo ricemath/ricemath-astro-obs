@@ -44,7 +44,9 @@ def main() -> None:
     """Write the table: name, zenith degrees, airmass."""
     names = ["young_irvine", "hardie", "rozenberg", "kasten_young", "young", "pickering"]
     out = sys.stdout
-    out.write("# name\tzenith_deg\tairmass (mpmath, 50 digits, 25 shown)\n")
+    out.write("# generator: tools/oracle/gen_airmass_formulas.py 1.0; python 3, mpmath 1.3.0; date 2026-12-24\n")
+    out.write("# type: f64; route O at 50 digits, 25 shown; columns: name, zenith degrees, airmass\n")
+    out.write("# name\tzenith_deg\tairmass\n")
     for name in names:
         top = LIMITS.get(name, 90)
         for zd in range(0, top + 1, ZENITH_DEG_STEP):
