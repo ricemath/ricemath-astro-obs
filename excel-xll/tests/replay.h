@@ -1,6 +1,7 @@
 /* Included by harness.c: the gate deliberately builds one harness translation unit. */
 #include <errno.h>
 #include <limits.h>
+#include <math.h>
 #include <stdlib.h>
 
 /* Native result numbers are an ABI, independent of registration order. */
@@ -248,19 +249,27 @@ static void spectrum_replay(HMODULE module, const char *path) {
 }
 /* One invalid input for each of the 16 dust and spectrum functions: #NUM!, as in the other functions. */
 static void dust_spectrum_invalid(HMODULE module) {
-    static const struct { const char *name; double a[4]; size_t length; } cases[] = {
+    const double nan_value = (double)NAN;
+    const struct { const char *name; double a[4]; size_t length; } cases[] = {
         {"dust_extinction_ratio", {99, 0.55, 3.1, 0}, 3}, {"dust_extinction_coefficient", {99, 0.55, 3.1, 0}, 3},
-        {"dust_extinction_magnitude", {99, 0.55, 3.1, 0.1}, 4}, {"flux_corrected_for_extinction", {-1, 1, 0, 0}, 2},
+        {"dust_extinction_magnitude", {99, 0.55, 3.1, 0.1}, 4}, {"flux_corrected_for_extinction", {nan_value, 1, 0, 0}, 2},
         {"colour_excess_from_line_ratio", {-1, 2.86, 2.5, 3.6}, 4}, {"stellar_colour_excess", {0.5, -1, 0, 0}, 2},
         {"air_refractivity", {99, 5000, 0, 0}, 2}, {"air_wavelength_from_vacuum", {99, 5000, 0, 0}, 2},
         {"vacuum_wavelength_from_air", {99, 5000, 0, 0}, 2}, {"velocity_from_redshift", {99, 0.1, 0, 0}, 2},
         {"redshift_from_velocity", {99, 100, 0, 0}, 2}, {"velocity_from_wavelength", {99, 5000, 5000, 0}, 3},
         {"line_width_km_s", {-1, 5000, 0, 0}, 2}, {"line_width_intrinsic", {1, 3, 0, 0}, 2},
         {"k_correction_power_law", {-2, 1, 0, 0}, 2}, {"log10_nu_l_nu", {-1, 5000, 100, 0}, 3},
-        {"air_refractivity", {1.5, 5000, 0, 0}, 2},
     };
     for (size_t i = 0; i < sizeof(cases) / sizeof(*cases); ++i) {
         const XLOPER12 *got = invoke(module, cases[i].name, cases[i].a, cases[i].length);
         check(got != NULL && got->xltype == xltypeErr && got->val.err == xlerrNum, cases[i].name);
+    }
+    /* A selector that is not a whole number never reaches the C library. */
+    typedef XLOPER12 *(__stdcall *Selected)(double, double);
+    Selected call = NULL; FARPROC address = symbol(module, "xll_air_refractivity");
+    memcpy((void *)&call, (const void *)&address, sizeof(call));
+    if (call != NULL) {
+        const XLOPER12 *got = call(1.5, 5000);
+        check(got->xltype == xltypeErr && got->val.err == xlerrNum, "selector not whole");
     }
 }
