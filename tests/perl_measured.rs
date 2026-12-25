@@ -2,6 +2,8 @@
 //! The Perl run skips when `perl` or `Test2::V0` is missing. The checks use a stand-in for the
 //! native call, so no native library is loaded.
 
+mod tool_present;
+
 use std::path::PathBuf;
 use std::process::Command;
 
@@ -13,6 +15,9 @@ fn root() -> PathBuf {
 /// limits" and "Report Perl jumps": the argument checks, notes and results of the Perl layer.
 #[test]
 fn perl_measured_layer_passes_its_checks() {
+    if !tool_present::tool_present("perl", "--version") {
+        return;
+    }
     let ready = Command::new("perl")
         .args(["-MTest2::V0", "-e", "1"])
         .output();
