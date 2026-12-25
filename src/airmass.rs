@@ -480,6 +480,10 @@ fn degrees<T: Float>(deg: u16) -> T {
 /// [`Error::InvalidInput`] `"zenith"` when `zenith` is not finite or is outside `[0, 80 degrees]`;
 /// [`Error::NoValue`] when the result is not finite.
 ///
+/// # How it fits
+///
+/// For a true zenith angle up to 80 degrees, use this fit; near the horizon use [`airmass_spherical`] or [`airmass_exponential`](crate::chapman::airmass_exponential).
+///
 /// # See also
 ///
 /// the other interpolative formulas: [`airmass_hardie`], [`airmass_rozenberg`], [`airmass_kasten_young`], [`airmass_young`], [`airmass_pickering`].
@@ -527,6 +531,10 @@ pub fn airmass_young_irvine<T: Float>(zenith: T) -> Result<T, Error> {
 ///
 /// [`Error::InvalidInput`] `"zenith"` when `zenith` is not finite or is outside `[0, 85 degrees]`;
 /// [`Error::NoValue`] when the result is not finite.
+///
+/// # How it fits
+///
+/// For an apparent zenith angle up to 85 degrees, use this fit; closer to the horizon use [`airmass_exponential`](crate::chapman::airmass_exponential).
 ///
 /// # See also
 ///
@@ -580,6 +588,10 @@ pub fn airmass_hardie<T: Float>(zenith: T) -> Result<T, Error> {
 /// [`Error::InvalidInput`] `"zenith"` when `zenith` is not finite or is outside `[0, pi/2]`;
 /// [`Error::NoValue`] when the result is not finite.
 ///
+/// # How it fits
+///
+/// For an apparent zenith angle over the whole sky, use this fit; it is an alternative to [`airmass_kasten_young`] and [`airmass_pickering`].
+///
 /// # See also
 ///
 /// the other interpolative formulas: [`airmass_young_irvine`], [`airmass_hardie`], [`airmass_kasten_young`], [`airmass_young`], [`airmass_pickering`].
@@ -626,6 +638,10 @@ pub fn airmass_rozenberg<T: Float>(zenith: T) -> Result<T, Error> {
 ///
 /// [`Error::InvalidInput`] `"zenith"` when `zenith` is not finite or is outside `[0, pi/2]`;
 /// [`Error::NoValue`] when the result is not finite.
+///
+/// # How it fits
+///
+/// For an apparent zenith angle over the whole sky, use this fit; it is an alternative to [`airmass_rozenberg`] and [`airmass_pickering`].
 ///
 /// # See also
 ///
@@ -674,6 +690,10 @@ pub fn airmass_kasten_young<T: Float>(zenith: T) -> Result<T, Error> {
 ///
 /// [`Error::InvalidInput`] `"zenith"` when `zenith` is not finite or is outside `[0, pi/2]`;
 /// [`Error::NoValue`] when the result is not finite.
+///
+/// # How it fits
+///
+/// For a true zenith angle over the whole sky, use this fit; it is an alternative to [`airmass_young_irvine`] up to 80 degrees.
 ///
 /// # See also
 ///
@@ -729,6 +749,10 @@ pub fn airmass_young<T: Float>(zenith: T) -> Result<T, Error> {
 ///
 /// [`Error::InvalidInput`] `"zenith"` when `zenith` is not finite or is outside `[0, pi/2]`;
 /// [`Error::NoValue`] when the result is not finite.
+///
+/// # How it fits
+///
+/// For an apparent zenith angle over the whole sky, use this fit; it is an alternative to [`airmass_rozenberg`] and [`airmass_kasten_young`].
 ///
 /// # See also
 ///
