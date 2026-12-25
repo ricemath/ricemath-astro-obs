@@ -2,7 +2,7 @@ package main;
 use strict;
 use warnings;
 use Test2::V0;
-use File::Temp qw(tempdir);
+use File::Temp               qw(tempdir);
 use Math::RiceMath::AstroObs qw(dawes_limit dust_extinction_ratio stellar_colour_excess);
 use Math::RiceMath::AstroObs::Settings;
 
@@ -14,6 +14,7 @@ my @good  = (
     q{},
     "astroobs:\n  air_index: edlen1953\n  seeing_fried_factor: 0.9\n",
 );
+
 for my $text (@good) {
     my $first = $class->new;
     $first->apply_yaml($text);
@@ -24,9 +25,9 @@ for my $text (@good) {
     is( $again->fingerprint, $first->fingerprint, 'fingerprint' );
 }
 my @bad = (
-    [ "astroobs:\n  no_such_key: 1\n",          2, 'no_such_key' ],
-    [ "astroobs:\n  ab_zero_point: abc\n",       2, 'ab_zero_point' ],
-    [ "astroobs:\n  ab_zero_point: 70\n",        2, 'ab_zero_point' ],
+    [ "astroobs:\n  no_such_key: 1\n",                       2, 'no_such_key' ],
+    [ "astroobs:\n  ab_zero_point: abc\n",                   2, 'ab_zero_point' ],
+    [ "astroobs:\n  ab_zero_point: 70\n",                    2, 'ab_zero_point' ],
     [ "astroobs:\n  ab_zero_point: 1\n  ab_zero_point: 2\n", 3, 'ab_zero_point' ],
 );
 for my $case (@bad) {
@@ -49,13 +50,13 @@ my $file = $class->from_file("$dir/ricemath.yml");
 is( $file->get('dawes_coefficient'), 100, 'file' );
 my $env = $class->from_file("$dir/ricemath.yml");
 $env->apply_environ( { RICEMATH_ASTROOBS_DAWES_COEFFICIENT => '110', OTHER => 'x' } );
-is( $env->get('dawes_coefficient'), 110,           'environment over file' );
-is( $env->get('seeing_fried_factor'), 0.9,         'file value kept' );
+is( $env->get('dawes_coefficient'),              110,           'environment over file' );
+is( $env->get('seeing_fried_factor'),            0.9,           'file value kept' );
 is( $env->describe->{dawes_coefficient}{source}, 'environment', 'source' );
 $env->set( 'dawes_coefficient', 120 );
 is( $env->get('dawes_coefficient'), 120, 'program over environment' );
 {
-    local $ENV{RICEMATH_CONFIG} = "$dir/ricemath.yml";
+    local $ENV{RICEMATH_CONFIG}                     = "$dir/ricemath.yml";
     local $ENV{RICEMATH_ASTROOBS_DAWES_COEFFICIENT} = '105';
     is( Math::RiceMath::AstroObs::Settings::settings_from_process()->get('dawes_coefficient'),
         105, 'process settings: file then environment' );

@@ -1,7 +1,7 @@
 package Math::RiceMath::AstroObs::Settings;
 use strict;
 use warnings;
-use Carp qw(croak);
+use Carp                  qw(croak);
 use FFI::Platypus::Buffer ();
 use Math::RiceMath::AstroObs::FFI;
 use Math::RiceMath::AstroObs::Error;
@@ -16,14 +16,14 @@ sub _bind {
     $api = Math::RiceMath::AstroObs::FFI::instance();
     my %types = (
         default        => [ 'opaque', 'detail' ],
-        get            => [ 'opaque', 'string', 'double*', 'detail' ],
-        set            => [ 'opaque', 'string', 'double', 'detail' ],
-        set_named      => [ 'opaque', 'string', 'string', 'detail' ],
-        get_named      => [ 'opaque', 'string', 'opaque', 'size_t', 'size_t*', 'detail' ],
-        apply_yaml     => [ 'opaque', 'string', 'size_t*', 'detail' ],
-        apply_env_text => [ 'opaque', 'string', 'size_t*', 'detail' ],
-        apply_env_var  => [ 'opaque', 'string', 'string', 'sint32*', 'detail' ],
-        write_yaml     => [ 'opaque', 'opaque', 'size_t', 'size_t*', 'detail' ],
+        get            => [ 'opaque', 'string',  'double*', 'detail' ],
+        set            => [ 'opaque', 'string',  'double',  'detail' ],
+        set_named      => [ 'opaque', 'string',  'string',  'detail' ],
+        get_named      => [ 'opaque', 'string',  'opaque',  'size_t', 'size_t*', 'detail' ],
+        apply_yaml     => [ 'opaque', 'string',  'size_t*', 'detail' ],
+        apply_env_text => [ 'opaque', 'string',  'size_t*', 'detail' ],
+        apply_env_var  => [ 'opaque', 'string',  'string',  'sint32*', 'detail' ],
+        write_yaml     => [ 'opaque', 'opaque',  'size_t',  'size_t*', 'detail' ],
         fingerprint    => [ 'opaque', 'uint64*', 'detail' ],
         validate       => [ 'opaque', 'detail' ],
     );
@@ -48,13 +48,16 @@ sub _call {
     return;
 }
 
-sub _ptr { return ( FFI::Platypus::Buffer::scalar_to_buffer( $_[0] ) )[0] }
+sub pointer_of {
+    my ($text) = @_;
+    return ( FFI::Platypus::Buffer::scalar_to_buffer($text) )[0];
+}
 
 sub new {
     my ($class) = @_;
     _bind();
     my $self = bless { block => "\0" x $size, source => {} }, $class;
-    _call( 'default', _ptr( $self->{block} ) );
+    _call( 'default', pointer_of( $self->{block} ) );
     return $self;
 }
 
@@ -102,11 +105,6 @@ sub apply_environ {
     return $self;
 }
 
-sub _values {
-    my ($self) = @_;
-    return $self->yaml;
-}
-
 sub _mark {
     my ( $self, $before, $source ) = @_;
     my %was = _lines($before);
@@ -130,21 +128,25 @@ sub _lines {
 
 sub get {
     my ( $self, $key ) = @_;
-    my $out = 0;
-    my $number = eval { _call( 'get', _ptr( $self->{block} ), $key, \$out ); 1 };
+    my $out    = 0;
+    my $number = eval { _call( 'get', pointer_of( $self->{block} ), $key, \$out ); 1 };
     return $out if $number;
-    my $error = $@;
+    my $error  = $@;
     my $buffer = "\0" x 64;
     my $length = 0;
-    eval { _call( 'get_named', _ptr( $self->{block} ), $key, _ptr($buffer), 64, \$length ); 1 }
-        or die $error;    ## no critic (ErrorHandling::RequireCarping)
+    eval {
+        _call( 'get_named', pointer_of( $self->{block} ), $key, pointer_of($buffer), 64, \$length );
+        1;
+    }
+        or croak $error;
     return substr $buffer, 0, $length;
 }
 
+## no critic (NamingConventions::ProhibitAmbiguousNames) -- set is the name of the API.
 sub set {
     my ( $self, $key, $value, $source ) = @_;
     my $before = $self->yaml;
-    _call( 'set', _ptr( $self->{block} ), $key, $value + 0 );
+    _call( 'set', pointer_of( $self->{block} ), $key, $value + 0 );
     $self->_mark( $before, $source // 'program' );
     return $self;
 }
@@ -152,7 +154,7 @@ sub set {
 sub set_named {
     my ( $self, $key, $name, $source ) = @_;
     my $before = $self->yaml;
-    _call( 'set_named', _ptr( $self->{block} ), $key, $name );
+    _call( 'set_named', pointer_of( $self->{block} ), $key, $name );
     $self->_mark( $before, $source // 'program' );
     return $self;
 }
@@ -161,7 +163,7 @@ sub _apply {
     my ( $self, $name, $text, $source ) = @_;
     my $before = $self->yaml;
     my $count  = 0;
-    _call( $name, _ptr( $self->{block} ), $text, \$count );
+    _call( $name, pointer_of( $self->{block} ), $text, \$count );
     $self->_mark( $before, $source // 'program' );
     return $count;
 }
@@ -173,7 +175,7 @@ sub apply_env_var {
     my ( $self, $name, $value, $source ) = @_;
     my $before = $self->yaml;
     my $hit    = 0;
-    _call( 'apply_env_var', _ptr( $self->{block} ), $name, $value, \$hit );
+    _call( 'apply_env_var', pointer_of( $self->{block} ), $name, $value, \$hit );
     $self->_mark( $before, $source // 'program' );
     return $hit ? 1 : 0;
 }
@@ -185,8 +187,8 @@ sub yaml {
         my $buffer = "\0" x $capacity;
         my $length = 0;
         my $detail = Math::RiceMath::AstroObs::FFI::Detail->new;
-        my $status = $fn{write_yaml}
-            ->call( _ptr( $self->{block} ), _ptr($buffer), $capacity, \$length, $detail );
+        my $status = $fn{write_yaml}->call( pointer_of( $self->{block} ),
+            pointer_of($buffer), $capacity, \$length, $detail );
         return substr $buffer, 0, $length if !$status;
         if ( !( $detail->set & 1 ) || $detail->expected <= $capacity ) {
             _check( $status, $detail );
@@ -199,13 +201,13 @@ sub yaml {
 sub fingerprint {
     my ($self) = @_;
     my $out = 0;
-    _call( 'fingerprint', _ptr( $self->{block} ), \$out );
+    _call( 'fingerprint', pointer_of( $self->{block} ), \$out );
     return $out;
 }
 
 sub validate {
     my ($self) = @_;
-    _call( 'validate', _ptr( $self->{block} ) );
+    _call( 'validate', pointer_of( $self->{block} ) );
     return $self;
 }
 
@@ -231,11 +233,14 @@ sub copy {
     return $other;
 }
 
-sub block { return $_[0]->{block} }
+sub block {
+    my ($self) = @_;
+    return $self->{block};
+}
 
 # Defaults, then the file named by RICEMATH_CONFIG, then the environment. No search for a file.
 sub settings_from_process {
-    my $self = __PACKAGE__->new;
+    my $self  = __PACKAGE__->new;
     my $named = $ENV{RICEMATH_CONFIG};
     $self->apply_file($named) if defined $named && length $named;
     $self->apply_environ( \%ENV );
