@@ -103,6 +103,12 @@ Ranges: `MAGNITUDE_TOTAL` reads one nonempty range. `LANGLEY_FIT` reads two rang
 | [`ASTROOBS.AIRMASS_PLANE_PARALLEL`](#airmass_plane_parallel) | Airmass of a plane-parallel atmosphere. | `airmass_plane_parallel` in the core library |
 | [`ASTROOBS.AIRMASS_SPHERICAL`](#airmass_spherical) | Airmass of a homogeneous spherical atmosphere. | `airmass_spherical` in the core library |
 | [`ASTROOBS.AIRMASS_EXPONENTIAL`](#airmass_exponential) | Airmass of an exponential spherical atmosphere. | `airmass_exponential` in the core library |
+| [`ASTROOBS.AIRMASS_YOUNG_IRVINE`](#airmass_young_irvine) | Airmass by the Young and Irvine fit. | `airmass_young_irvine` in the core library |
+| [`ASTROOBS.AIRMASS_HARDIE`](#airmass_hardie) | Airmass by the Hardie formula. | `airmass_hardie` in the core library |
+| [`ASTROOBS.AIRMASS_ROZENBERG`](#airmass_rozenberg) | Airmass by the Rozenberg formula. | `airmass_rozenberg` in the core library |
+| [`ASTROOBS.AIRMASS_KASTEN_YOUNG`](#airmass_kasten_young) | Airmass by the Kasten and Young formula. | `airmass_kasten_young` in the core library |
+| [`ASTROOBS.AIRMASS_YOUNG`](#airmass_young) | Airmass by the Young formula. | `airmass_young` in the core library |
+| [`ASTROOBS.AIRMASS_PICKERING`](#airmass_pickering) | Airmass by the Pickering formula. | `airmass_pickering` in the core library |
 | [`ASTROOBS.OBSERVED_MAGNITUDE`](#observed_magnitude) | Observed magnitude after atmospheric extinction. | `observed_magnitude` in the core library |
 | [`ASTROOBS.EXTRA_ATMOSPHERIC_MAGNITUDE`](#extra_atmospheric_magnitude) | Remove atmospheric extinction. | `extra_atmospheric_magnitude` in the core library |
 | [`ASTROOBS.TRANSMISSION`](#transmission) | Fraction of flux transmitted through the atmosphere. | `transmission` in the core library |
@@ -246,6 +252,150 @@ Ranges: `MAGNITUDE_TOTAL` reads one nonempty range. `LANGLEY_FIT` reads two rang
   ```
 
 - **Method:** It adds up the air density along the ray with a numerical integral.
+
+### `AIRMASS_YOUNG_IRVINE`
+
+- **In plain words:** Tells you how much air a star's light crosses, by the Young and Irvine fit. It takes the true zenith distance.
+
+- **Call:** `=ASTROOBS.AIRMASS_YOUNG_IRVINE(zenith)`
+
+- **Inputs:**
+
+  | Name | Type | Unit | Meaning | Limits |
+  |---|---|---|---|---|
+  | `zenith` | number | radians | Zenith distance in radians (true) | finite in [0, 80 degrees] |
+
+- **Result:** A number. The airmass. It has no unit. It is 1 straight overhead.
+
+- **Errors:** Fails with `#NUM!` (invalid input) when `zenith` is not a finite number, is below 0, or is above 80 degrees. The hover message names the input. Change that input to a value inside its limits.
+
+- **Example:**
+
+  ```text
+  =ASTROOBS.AIRMASS_YOUNG_IRVINE(0.5) | 1.13908583388
+  ```
+
+- **Method:** It uses the Young and Irvine (1967) fit in the secant of the true zenith distance.
+
+### `AIRMASS_HARDIE`
+
+- **In plain words:** Tells you how much air a star's light crosses, by the Hardie formula. It takes the apparent zenith distance.
+
+- **Call:** `=ASTROOBS.AIRMASS_HARDIE(zenith)`
+
+- **Inputs:**
+
+  | Name | Type | Unit | Meaning | Limits |
+  |---|---|---|---|---|
+  | `zenith` | number | radians | Zenith distance in radians (apparent) | finite in [0, 85 degrees] |
+
+- **Result:** A number. The airmass. It has no unit. It is 1 straight overhead.
+
+- **Errors:** Fails with `#NUM!` (invalid input) when `zenith` is not a finite number, is below 0, or is above 85 degrees. The hover message names the input. Change that input to a value inside its limits.
+
+- **Example:**
+
+  ```text
+  =ASTROOBS.AIRMASS_HARDIE(0.5) | 1.13918237135
+  ```
+
+- **Method:** It uses the Hardie polynomial in the secant of the apparent zenith distance.
+
+### `AIRMASS_ROZENBERG`
+
+- **In plain words:** Tells you how much air a star's light crosses, by the Rozenberg formula. It takes the apparent zenith distance.
+
+- **Call:** `=ASTROOBS.AIRMASS_ROZENBERG(zenith)`
+
+- **Inputs:**
+
+  | Name | Type | Unit | Meaning | Limits |
+  |---|---|---|---|---|
+  | `zenith` | number | radians | Zenith distance in radians (apparent) | finite in [0, pi/2] |
+
+- **Result:** A number. The airmass. It has no unit. It is 1 straight overhead.
+
+- **Errors:** Fails with `#NUM!` (invalid input) when `zenith` is not a finite number, is below 0, or is above pi/2. The hover message names the input. Change that input to a value inside its limits.
+
+- **Example:**
+
+  ```text
+  =ASTROOBS.AIRMASS_ROZENBERG(0.5) | 1.13949184312
+  ```
+
+- **Method:** It uses the Rozenberg formula for the apparent zenith distance.
+
+### `AIRMASS_KASTEN_YOUNG`
+
+- **In plain words:** Tells you how much air a star's light crosses, by the Kasten and Young formula. It takes the apparent zenith distance.
+
+- **Call:** `=ASTROOBS.AIRMASS_KASTEN_YOUNG(zenith)`
+
+- **Inputs:**
+
+  | Name | Type | Unit | Meaning | Limits |
+  |---|---|---|---|---|
+  | `zenith` | number | radians | Zenith distance in radians (apparent) | finite in [0, pi/2] |
+
+- **Result:** A number. The airmass. It has no unit. It is 1 straight overhead.
+
+- **Errors:** Fails with `#NUM!` (invalid input) when `zenith` is not a finite number, is below 0, or is above pi/2. The hover message names the input. Change that input to a value inside its limits.
+
+- **Example:**
+
+  ```text
+  =ASTROOBS.AIRMASS_KASTEN_YOUNG(0.5) | 1.13882662485
+  ```
+
+- **Method:** It uses the Kasten and Young (1989) formula for the apparent zenith distance.
+
+### `AIRMASS_YOUNG`
+
+- **In plain words:** Tells you how much air a star's light crosses, by the Young formula. It takes the true zenith distance.
+
+- **Call:** `=ASTROOBS.AIRMASS_YOUNG(zenith)`
+
+- **Inputs:**
+
+  | Name | Type | Unit | Meaning | Limits |
+  |---|---|---|---|---|
+  | `zenith` | number | radians | Zenith distance in radians (true) | finite in [0, pi/2] |
+
+- **Result:** A number. The airmass. It has no unit. It is 1 straight overhead.
+
+- **Errors:** Fails with `#NUM!` (invalid input) when `zenith` is not a finite number, is below 0, or is above pi/2. The hover message names the input. Change that input to a value inside its limits.
+
+- **Example:**
+
+  ```text
+  =ASTROOBS.AIRMASS_YOUNG(0.5) | 1.13896928918
+  ```
+
+- **Method:** It uses the Young (1994) formula for the true zenith distance.
+
+### `AIRMASS_PICKERING`
+
+- **In plain words:** Tells you how much air a star's light crosses, by the Pickering formula. It takes the apparent zenith distance.
+
+- **Call:** `=ASTROOBS.AIRMASS_PICKERING(zenith)`
+
+- **Inputs:**
+
+  | Name | Type | Unit | Meaning | Limits |
+  |---|---|---|---|---|
+  | `zenith` | number | radians | Zenith distance in radians (apparent) | finite in [0, pi/2] |
+
+- **Result:** A number. The airmass. It has no unit. It is 1 straight overhead.
+
+- **Errors:** Fails with `#NUM!` (invalid input) when `zenith` is not a finite number, is below 0, or is above pi/2. The hover message names the input. Change that input to a value inside its limits.
+
+- **Example:**
+
+  ```text
+  =ASTROOBS.AIRMASS_PICKERING(0.5) | 1.13890786571
+  ```
+
+- **Method:** It uses the Pickering (2002) formula for the apparent zenith distance.
 
 ### `OBSERVED_MAGNITUDE`
 
