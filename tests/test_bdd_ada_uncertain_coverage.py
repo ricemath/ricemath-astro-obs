@@ -1,4 +1,6 @@
-"""Coverage check (and steps of features/ada_uncertain_coverage.feature): C functions with a _u or _propagate form that have no uncertainty form in ada/.
+"""Coverage check: C functions with a _u or _propagate form that have no Ada uncertainty form.
+
+Steps of features/ada_uncertain_coverage.feature are at the end.
 
 Run as a command it prints the missing names, one on each line. It writes no file.
 """
@@ -19,17 +21,15 @@ _C_FORM = re.compile(r"\brm_astroobs_([a-z0-9_]+?)_(?:u|propagate)\s*\(")
 
 
 # A declaration ends at the first ";" outside parentheses (parameters hold ";" inside them).
-_DECL = (
-    r"\bfunction\s+(\w+)((?:[^;()]|\((?:[^()]|\((?:[^()]|\([^()]*\))*\))*\))*);"
-)
+_DECL = r"\bfunction\s+(\w+)((?:[^;()]|\((?:[^()]|\((?:[^()]|\([^()]*\))*\))*\))*);"
 
 
 def c_functions(header: Path = HEADER) -> set[str]:
-    """Base names of the C functions with a _u or _propagate form; _f32 counts with its f64 form."""
+    """Return the base names of C functions with a _u or _propagate form; _f32 counts with f64."""
     names = set()
     for match in _C_FORM.finditer(header.read_text()):
         name = match.group(1)
-        names.add(name[:-4] if name.endswith("_f32") else name)
+        names.add(name.removesuffix("_f32"))
     return names
 
 
@@ -54,7 +54,7 @@ if __name__ == "__main__":
     sys.stdout.write("".join(f"{name}\n" for name in missing()))
 
 
-# --- Steps of features/ada_uncertain_coverage.feature (plain pytest: this project has no pytest-bdd).
+# --- Steps of features/ada_uncertain_coverage.feature (plain pytest, no pytest-bdd).
 
 
 def test_the_check_lists_each_function_with_an_uncertainty_form_one_time(tmp_path: Path) -> None:
@@ -78,7 +78,9 @@ def test_a_removed_form_is_reported_by_name(tmp_path: Path) -> None:
     text = spec.read_text()
     marker = "function Airmass_Plane_Parallel\n     (Zenith : Unc.Measured"
     assert marker in text
-    spec.write_text(text.replace(marker, "function Airmass_Plane_Parallel_Removed\n     (Zenith : Unc.Measured"))
+    spec.write_text(
+        text.replace(marker, "function Airmass_Plane_Parallel_Removed\n     (Zenith : Unc.Measured")
+    )
     result = missing(HEADER, copy)  # When the coverage check runs on the copy
     assert "airmass_plane_parallel" in result  # Then its result contains that name
     assert "airmass_plane_parallel" not in missing()
