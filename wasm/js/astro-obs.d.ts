@@ -18,6 +18,37 @@ export class AstroObsError extends Error {
   reason: string;
 }
 
+export class SettingsConfigError extends Error {
+  constructor(kind: string, reason: string, line: number, start: number, end: number);
+  kind: string;
+  reason: string;
+  /** The line of the text, first line 1; 0 for a call of `set`. */
+  line: number;
+  /** Start byte of the key or value. */
+  start: number;
+  /** End byte (excluded) of the key or value. */
+  end: number;
+}
+
+/** The settings record: cited defaults that a user can change. It reads no file. */
+export interface Settings {
+  readonly handle: number;
+  get(key: string): number;
+  set(key: string, value: number): void;
+  setNamed(key: string, name: string): void;
+  getNamed(key: string): string;
+  applyYaml(text: string): number;
+  applyEnvText(text: string): number;
+  yaml(): string;
+  fingerprint(): bigint;
+}
+
+export interface SettingsConstructor {
+  new (): Settings;
+  fromYaml(text: string): Settings;
+  fromEnvText(text: string): Settings;
+}
+
 export type LineFit = Readonly<{ slope: number; intercept: number }>;
 
 /** A measured number: a value and its standard deviation (same unit), independent of the others. */
@@ -39,6 +70,24 @@ export type MeasuredResult = Readonly<{
 }>;
 
 export interface Functions {
+  abMagnitudeWith(settings: Settings, fluxDensity: number): number;
+  fluxDensityFromAbWith(settings: Settings, magnitude: number): number;
+  stMagnitudeWith(settings: Settings, fluxDensity: number): number;
+  fluxDensityFromStWith(settings: Settings, magnitude: number): number;
+  rayleighOpticalDepthWith(settings: Settings, tauRef: number, wavelength: number, wavelengthRef: number, pressure: number, pressureRef: number): number;
+  dawesLimitWith(settings: Settings, aperture: number): number;
+  seeingFwhmFriedWith(settings: Settings, wavelength: number, r0: number): number;
+  seeingFwhmPowerWith(settings: Settings, fwhmRef: number, wavelength: number, referenceWavelength: number): number;
+  dustExtinctionRatioWith(settings: Settings, wavelengthUm: number): number;
+  dustExtinctionCoefficientWith(settings: Settings, wavelengthUm: number): number;
+  dustExtinctionMagnitudeWith(settings: Settings, wavelengthUm: number, colourExcess: number): number;
+  stellarColourExcessWith(settings: Settings, nebularColourExcess: number): number;
+  airRefractivityWith(settings: Settings, vacuumWavelength: number): number;
+  airWavelengthFromVacuumWith(settings: Settings, vacuumWavelength: number): number;
+  vacuumWavelengthFromAirWith(settings: Settings, airWavelength: number): number;
+  velocityFromRedshiftWith(settings: Settings, redshift: number): number;
+  redshiftFromVelocityWith(settings: Settings, velocityKmS: number): number;
+  velocityFromWavelengthWith(settings: Settings, wavelength: number, restWavelength: number): number;
   ozoneColumnFromDobson(dobson: number): number;
   ozoneColumnFromDobson(dobson: Measurable): MeasuredResult;
   ozoneOpticalDepth(crossSection: number, dobson: number): number;
@@ -182,6 +231,7 @@ export type Precision = Functions & {
 export interface AstroObs {
   readonly version: string;
   readonly exports: WebAssembly.Exports;
+  readonly Settings: SettingsConstructor;
   readonly functionNames: readonly string[];
   readonly f64: Precision;
   readonly f32: Precision;

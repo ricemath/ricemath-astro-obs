@@ -32,6 +32,65 @@ export class AstroObsError extends Error {
   }
 }
 
+/** Error of a config call: the kind name, the line (0 for a call of `set`) and the byte range. */
+export class SettingsConfigError extends Error {
+  /**
+   * @param {string} kind The name of the kind, such as `UnknownKey`.
+   * @param {string} reason The text of the kind.
+   * @param {number} line
+   * @param {number} start
+   * @param {number} end
+   */
+  constructor(kind, reason, line, start, end) {
+    super(`${kind}: ${reason} (line ${line}, bytes ${start} to ${end})`);
+    this.name = "SettingsConfigError";
+    this.kind = kind;
+    this.reason = reason;
+    this.line = line;
+    this.start = start;
+    this.end = end;
+  }
+}
+
+/** The kinds of a config error, in the order of the module. */
+const CONFIG_KINDS = [
+  "UnknownKey",
+  "UnknownSet",
+  "BadNumber",
+  "OutOfRange",
+  "NegativeStdDev",
+  "BadSyntax",
+  "TooDeep",
+  "DuplicateKey",
+  "DuplicateSection",
+  "NotSupported",
+];
+
+/**
+ * The `_with` forms: member, function number, argument names. The record gives the other arguments.
+ * @type {ReadonlyArray<readonly [string, number, string]>}
+ */
+const WITH_TABLE = [
+  ["abMagnitudeWith", 23, "flux_density"],
+  ["fluxDensityFromAbWith", 24, "magnitude"],
+  ["stMagnitudeWith", 25, "flux_density"],
+  ["fluxDensityFromStWith", 26, "magnitude"],
+  ["rayleighOpticalDepthWith", 41, "tau_ref wavelength wavelength_ref pressure pressure_ref"],
+  ["dawesLimitWith", 53, "aperture"],
+  ["seeingFwhmFriedWith", 54, "wavelength r0"],
+  ["seeingFwhmPowerWith", 55, "fwhm_ref wavelength reference_wavelength"],
+  ["dustExtinctionRatioWith", 61, "wavelength_um"],
+  ["dustExtinctionCoefficientWith", 62, "wavelength_um"],
+  ["dustExtinctionMagnitudeWith", 63, "wavelength_um colour_excess"],
+  ["stellarColourExcessWith", 66, "nebular_colour_excess"],
+  ["airRefractivityWith", 67, "vacuum_wavelength"],
+  ["airWavelengthFromVacuumWith", 68, "vacuum_wavelength"],
+  ["vacuumWavelengthFromAirWith", 69, "air_wavelength"],
+  ["velocityFromRedshiftWith", 70, "redshift"],
+  ["redshiftFromVelocityWith", 71, "velocity_km_s"],
+  ["velocityFromWavelengthWith", 72, "wavelength rest_wavelength"],
+];
+
 /**
  * One row for each member: member, function name, argument names. A name that ends in `[]` is
  * a list of numbers; `langley_fit` sends the count first.
@@ -301,6 +360,123 @@ export async function load(source) {
     });
   };
 
+  const encoder = new TextEncoder();
+  /**
+   * Writes the parts one after the other into the text buffer of the module.
+   * @param {...string} parts @returns {number[]} The byte length of each part.
+   */
+  const putText = (...parts) => {
+    const bytes = parts.map((p) => encoder.encode(p));
+    const total = bytes.reduce((n, b) => n + b.length, 0);
+    const address = ex.rm_astroobs_wasm_text(total);
+    const view = new Uint8Array(memory.buffer, address, total);
+    let at = 0;
+    for (const b of bytes) {
+      view.set(b, at);
+      at += b.length;
+    }
+    return bytes.map((b) => b.length);
+  };
+  const outText = () => {
+    const length = ex.rm_astroobs_wasm_settings_out_len();
+    return decoder.decode(new Uint8Array(memory.buffer, ex.rm_astroobs_wasm_settings_out_ptr(), length));
+  };
+  /** @param {number} status */
+  const configFault = (status) => {
+    if (status < 200) return new AstroObsError(STATUS.BAD_CALL, "BAD_CALL", "", "bad settings handle or text");
+    const kind = status - 200;
+    ex.rm_astroobs_wasm_settings_kind_text(kind);
+    return new SettingsConfigError(
+      CONFIG_KINDS[kind] ?? "Unknown",
+      outText(),
+      ex.rm_astroobs_wasm_settings_error(1),
+      ex.rm_astroobs_wasm_settings_error(2),
+      ex.rm_astroobs_wasm_settings_error(3),
+    );
+  };
+  /** @param {number} status */
+  const check = (status) => {
+    if (status !== 0) throw configFault(status);
+  };
+
+  /** The settings record of the library: cited defaults that a user can change. It reads no file. */
+  class Settings {
+    #handle;
+    constructor() {
+      this.#handle = ex.rm_astroobs_wasm_settings_new();
+    }
+    /** @param {string} text A `.yml` text. @returns {Settings} The defaults with the text applied. */
+    static fromYaml(text) {
+      const s = new Settings();
+      s.applyYaml(text);
+      return s;
+    }
+    /** @param {string} text A `.env` text. @returns {Settings} */
+    static fromEnvText(text) {
+      const s = new Settings();
+      s.applyEnvText(text);
+      return s;
+    }
+    /** The handle of the record in the module. */
+    get handle() {
+      return this.#handle;
+    }
+    /** @param {string} key @returns {number} */
+    get(key) {
+      putText(key);
+      check(ex.rm_astroobs_wasm_settings_get(this.#handle));
+      return ex.rm_astroobs_wasm_settings_value();
+    }
+    /** @param {string} key @param {number} value */
+    set(key, value) {
+      putText(key);
+      check(ex.rm_astroobs_wasm_settings_set(this.#handle, value));
+    }
+    /** @param {string} key @param {string} name */
+    setNamed(key, name) {
+      const [n] = putText(key, name);
+      check(ex.rm_astroobs_wasm_settings_set_named(this.#handle, /** @type {number} */ (n)));
+    }
+    /** @param {string} key @returns {string} */
+    getNamed(key) {
+      putText(key);
+      check(ex.rm_astroobs_wasm_settings_get_named(this.#handle));
+      return outText();
+    }
+    /** @param {string} text @returns {number} The count of the keys that were set. */
+    applyYaml(text) {
+      putText(text);
+      check(ex.rm_astroobs_wasm_settings_apply(this.#handle, 0));
+      return ex.rm_astroobs_wasm_settings_value();
+    }
+    /** @param {string} text @returns {number} The count of the keys that were set. */
+    applyEnvText(text) {
+      putText(text);
+      check(ex.rm_astroobs_wasm_settings_apply(this.#handle, 1));
+      return ex.rm_astroobs_wasm_settings_value();
+    }
+    /** @returns {string} The `.yml` text of the record. */
+    yaml() {
+      check(ex.rm_astroobs_wasm_settings_yaml(this.#handle));
+      return outText();
+    }
+    /** @returns {bigint} The 64 bit fingerprint of the written text. */
+    fingerprint() {
+      return BigInt.asUintN(64, ex.rm_astroobs_wasm_settings_fingerprint(this.#handle));
+    }
+  }
+
+  /** @param {string} name @param {number} number @param {Settings} settings @param {readonly number[]} args @param {boolean} single */
+  const runWith = (name, number, settings, args, single) => {
+    if (!(settings instanceof Settings)) throw new TypeError("the first argument is a Settings object");
+    const address = ex.rm_astroobs_wasm_args(args.length);
+    new Float64Array(memory.buffer, address, args.length).set(args);
+    const status = ex.rm_astroobs_wasm_call_with(settings.handle, number);
+    if (status !== 0) throw fault(status);
+    const value = /** @type {number} */ (new Float64Array(memory.buffer, ex.rm_astroobs_wasm_result_ptr(), 1)[0]);
+    return single ? Math.fround(value) : value;
+  };
+
   /** @param {string} callName */
   const precision = (callName) => {
     /** @type {Record<string, any>} */
@@ -329,12 +505,17 @@ export async function load(source) {
                 return run(callName, name, args);
               };
     }
+    for (const [member, number] of WITH_TABLE) {
+      api[member] = (/** @type {Settings} */ settings, /** @type {number[]} */ ...args) =>
+        runWith(member, number, settings, args.map((a) => (callName.endsWith("_f32") ? Math.fround(a) : a)), callName.endsWith("_f32"));
+    }
     return Object.freeze(api);
   };
 
   return Object.freeze({
     version: cstr(ex.rm_astroobs_wasm_version()),
     exports: ex,
+    Settings,
     functionNames,
     f64: precision("rm_astroobs_wasm_call"),
     f32: precision("rm_astroobs_wasm_call_f32"),
