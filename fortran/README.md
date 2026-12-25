@@ -1065,7 +1065,7 @@ Not in this language: `dust_extinction_ratio_with`, `dust_extinction_coefficient
 This page names every function of the Fortran module: a section for each one, and one line for the functions that this language does not have.
 
 ---
-- **[justanyone.com](https://justanyone.com)** is the home page of Kevin J. Rice, who makes this library.
+**[justanyone.com](https://justanyone.com)** is the home page of Kevin J. Rice, who makes this library.
 
 Copyright (c) 2026 Kevin J. Rice. Licensed under the [MIT licence](https://github.com/ricemath/ricemath-astro-obs/blob/main/LICENSE-MIT) or the [Apache Licence 2.0](https://github.com/ricemath/ricemath-astro-obs/blob/main/LICENSE-APACHE), at your option.
 

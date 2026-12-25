@@ -357,7 +357,6 @@ Each function name has a `double` form `rm_astroobs_<name>` and a `float` form `
   |---|---|---|---|---|
   | `zenith` | `double` | radians | angle from straight overhead, in radians. | `zenith` from 0 to 80 degrees, including both. |
   | `out` | `double *` | see Result | Where the result goes. | Not null. Written only on success. |
-  | `detail` | `rm_astroobs_error_detail *` | none | Where the error detail goes. | May be null. |
 
 - **Result:** The airmass. It has no unit. It is 1 straight overhead, within the fit error stated in the function's documentation. The function writes it to `out` and returns a status code. `out` keeps its old value on error.
 
@@ -384,7 +383,6 @@ Each function name has a `double` form `rm_astroobs_<name>` and a `float` form `
   |---|---|---|---|---|
   | `zenith` | `double` | radians | angle from straight overhead, in radians. | `zenith` from 0 to 85 degrees, including both. |
   | `out` | `double *` | see Result | Where the result goes. | Not null. Written only on success. |
-  | `detail` | `rm_astroobs_error_detail *` | none | Where the error detail goes. | May be null. |
 
 - **Result:** The airmass. It has no unit. It is 1 straight overhead, within the fit error stated in the function's documentation. The function writes it to `out` and returns a status code. `out` keeps its old value on error.
 
@@ -411,7 +409,6 @@ Each function name has a `double` form `rm_astroobs_<name>` and a `float` form `
   |---|---|---|---|---|
   | `zenith` | `double` | radians | angle from straight overhead, in radians. | `zenith` from 0 to pi/2 radians, including both. |
   | `out` | `double *` | see Result | Where the result goes. | Not null. Written only on success. |
-  | `detail` | `rm_astroobs_error_detail *` | none | Where the error detail goes. | May be null. |
 
 - **Result:** The airmass. It has no unit. It is 1 straight overhead, within the fit error stated in the function's documentation. The function writes it to `out` and returns a status code. `out` keeps its old value on error.
 
@@ -438,7 +435,6 @@ Each function name has a `double` form `rm_astroobs_<name>` and a `float` form `
   |---|---|---|---|---|
   | `zenith` | `double` | radians | angle from straight overhead, in radians. | `zenith` from 0 to pi/2 radians, including both. |
   | `out` | `double *` | see Result | Where the result goes. | Not null. Written only on success. |
-  | `detail` | `rm_astroobs_error_detail *` | none | Where the error detail goes. | May be null. |
 
 - **Result:** The airmass. It has no unit. It is 1 straight overhead, within the fit error stated in the function's documentation. The function writes it to `out` and returns a status code. `out` keeps its old value on error.
 
@@ -465,7 +461,6 @@ Each function name has a `double` form `rm_astroobs_<name>` and a `float` form `
   |---|---|---|---|---|
   | `zenith` | `double` | radians | angle from straight overhead, in radians. | `zenith` from 0 to pi/2 radians, including both. |
   | `out` | `double *` | see Result | Where the result goes. | Not null. Written only on success. |
-  | `detail` | `rm_astroobs_error_detail *` | none | Where the error detail goes. | May be null. |
 
 - **Result:** The airmass. It has no unit. It is 1 straight overhead, within the fit error stated in the function's documentation. The function writes it to `out` and returns a status code. `out` keeps its old value on error.
 
@@ -492,7 +487,6 @@ Each function name has a `double` form `rm_astroobs_<name>` and a `float` form `
   |---|---|---|---|---|
   | `zenith` | `double` | radians | angle from straight overhead, in radians. | `zenith` from 0 to pi/2 radians, including both. |
   | `out` | `double *` | see Result | Where the result goes. | Not null. Written only on success. |
-  | `detail` | `rm_astroobs_error_detail *` | none | Where the error detail goes. | May be null. |
 
 - **Result:** The airmass. It has no unit. It is 1 straight overhead, within the fit error stated in the function's documentation. The function writes it to `out` and returns a status code. `out` keeps its old value on error.
 
@@ -2654,7 +2648,6 @@ Each function name has a `double` form `rm_astroobs_<name>` and a `float` form `
   |---|---|---|---|---|
   | `aperture` | `double` | millimetres | diameter of the telescope opening, in millimetres. | Finite and above 0. |
   | `out` | `double *` | see Result | Where the result goes. | Not null. Written only on success. |
-  | `detail` | `rm_astroobs_error_detail *` | none | Where the error detail goes. | May be null. |
 
 - **Result:** The Dawes limit, the smallest angle between two stars that can just be told apart, in radians. It is 116 divided by the aperture in millimetres, in arcseconds. The function writes it to `out` and returns a status code. `out` keeps its old value on error.
 
@@ -2681,7 +2674,6 @@ Each function name has a `double` form `rm_astroobs_<name>` and a `float` form `
   | `wavelength` | `double` | none | of the light. | Finite and above 0. Same length unit as `r0`. |
   | `r0` | `double` | none | the Fried coherence length of the air at the wavelength. | Finite and above 0. |
   | `out` | `double *` | see Result | Where the result goes. | Not null. Written only on success. |
-  | `detail` | `rm_astroobs_error_detail *` | none | Where the error detail goes. | May be null. |
 
 - **Result:** The full width at half maximum of the star image, in radians. It is 0.98 times `wavelength` divided by `r0`. The function writes it to `out` and returns a status code. `out` keeps its old value on error.
 
@@ -2709,7 +2701,6 @@ Each function name has a `double` form `rm_astroobs_<name>` and a `float` form `
   | `wavelength` | `double` | none | the wavelength you want. | Finite and above 0. Same unit as `reference_wavelength`. |
   | `reference_wavelength` | `double` | none | the wavelength of the measurement. | Finite and above 0. |
   | `out` | `double *` | see Result | Where the result goes. | Not null. Written only on success. |
-  | `detail` | `rm_astroobs_error_detail *` | none | Where the error detail goes. | May be null. |
 
 - **Result:** The star width at `wavelength`, in radians. It scales as the wavelength to the power minus one fifth. The function writes it to `out` and returns a status code. `out` keeps its old value on error.
 
@@ -2735,7 +2726,6 @@ Each function name has a `double` form `rm_astroobs_<name>` and a `float` form `
   |---|---|---|---|---|
   | `dobson` | `double` | none | the ozone column, in Dobson units. | Finite and 0 or above. |
   | `out` | `double *` | see Result | Where the result goes. | Not null. Written only on success. |
-  | `detail` | `rm_astroobs_error_detail *` | none | Where the error detail goes. | May be null. |
 
 - **Result:** The column, in molecules per square centimetre. One Dobson unit is about 2.6868e16 molecules per square centimetre. The function writes it to `out` and returns a status code. `out` keeps its old value on error.
 
@@ -2763,7 +2753,6 @@ Each function name has a `double` form `rm_astroobs_<name>` and a `float` form `
   | `cross_section` | `double` | square centimetres | cross section of one ozone molecule, in square centimetres. | Finite and 0 or above. |
   | `dobson` | `double` | none | the ozone column, in Dobson units. | Finite and 0 or above. |
   | `out` | `double *` | see Result | Where the result goes. | Not null. Written only on success. |
-  | `detail` | `rm_astroobs_error_detail *` | none | Where the error detail goes. | May be null. |
 
 - **Result:** The optical depth, with no unit. A column of 0 gives 0. The function writes it to `out` and returns a status code. `out` keeps its old value on error.
 
@@ -2794,7 +2783,6 @@ Each function name has a `double` form `rm_astroobs_<name>` and a `float` form `
   | `cross_sections_len` | `size_t` | none | The number of values in `cross_sections`. | At least 1. |
   | `wavelength` | `double` | the unit of the table | the wavelength you want, in the unit of the table. | Finite, from the first to the last table wavelength. |
   | `out` | `double *` | see Result | Where the result goes. | Not null. Written only on success. |
-  | `detail` | `rm_astroobs_error_detail *` | none | Where the error detail goes. | May be null. |
 
 - **Result:** The cross section at `wavelength`, in square centimetres. At a table point it is the table value. The function writes it to `out` and returns a status code. `out` keeps its old value on error.
 
@@ -2826,7 +2814,6 @@ Each function name has a `double` form `rm_astroobs_<name>` and a `float` form `
   | `wavelength` | `double` | the unit of the table | the wavelength you want, in the unit of the table. | See Meaning. |
   | `dobson` | `double` | none | the ozone column, in Dobson units. | Finite and 0 or above. |
   | `out` | `double *` | see Result | Where the result goes. | Not null. Written only on success. |
-  | `detail` | `rm_astroobs_error_detail *` | none | Where the error detail goes. | May be null. |
 
 - **Result:** The optical depth, with no unit. The function writes it to `out` and returns a status code. `out` keeps its old value on error.
 
@@ -2853,7 +2840,6 @@ Each function name has a `double` form `rm_astroobs_<name>` and a `float` form `
   | `optical_depth` | `double` | none | the optical depth, with no unit. | Finite and 0 or above. |
   | `airmass` | `double` | none | the airmass of the observation. | Finite and 1 or above. |
   | `out` | `double *` | see Result | Where the result goes. | Not null. Written only on success. |
-  | `detail` | `rm_astroobs_error_detail *` | none | Where the error detail goes. | May be null. |
 
 - **Result:** The extinction, in magnitudes. An optical depth of 0 gives 0. The function writes it to `out` and returns a status code. `out` keeps its old value on error.
 
@@ -2881,7 +2867,6 @@ Each function name has a `double` form `rm_astroobs_<name>` and a `float` form `
   | `wavelength_um` | `double` | none | wavelength in micron. | Finite and above 0, inside the range of the curve. |
   | `r_v` | `double` | none | the ratio of total to selective extinction. | Finite and above 0 (3.1 is the usual value). |
   | `out` | `double *` | see Result | Where the result goes. | Not null. Written only on success. |
-  | `detail` | `rm_astroobs_error_detail *` | none | Where the error detail goes. | May be null. |
 
 - **Result:** The ratio A(lambda) / A(V). It has no unit. The function writes it to `out` and returns a status code. `out` keeps its old value on error.
 
@@ -2921,7 +2906,6 @@ Each function name has a `double` form `rm_astroobs_<name>` and a `float` form `
   | `wavelength_um` | `double` | none | wavelength in micron. | Finite and above 0, inside the range of the curve. |
   | `r_v` | `double` | none | the ratio of total to selective extinction. | Finite and above 0. |
   | `out` | `double *` | see Result | Where the result goes. | Not null. Written only on success. |
-  | `detail` | `rm_astroobs_error_detail *` | none | Where the error detail goes. | May be null. |
 
 - **Result:** The value k(lambda) = A(lambda) / E(B-V), in magnitudes for each magnitude of E(B-V). It is `r_v` times the ratio. The function writes it to `out` and returns a status code. `out` keeps its old value on error.
 
@@ -2948,7 +2932,6 @@ Each function name has a `double` form `rm_astroobs_<name>` and a `float` form `
   | `r_v` | `double` | none | the ratio of total to selective extinction. | Finite and above 0. |
   | `colour_excess` | `double` | magnitudes | the colour excess E(B-V), in magnitudes. | Any finite number. |
   | `out` | `double *` | see Result | Where the result goes. | Not null. Written only on success. |
-  | `detail` | `rm_astroobs_error_detail *` | none | Where the error detail goes. | May be null. |
 
 - **Result:** The extinction k(lambda) E(B-V), in magnitudes. The function writes it to `out` and returns a status code. `out` keeps its old value on error.
 
@@ -2973,7 +2956,6 @@ Each function name has a `double` form `rm_astroobs_<name>` and a `float` form `
   | `flux` | `double` | any unit | the flux that you measured, in any unit. | Finite. |
   | `extinction_magnitude` | `double` | magnitudes | the extinction A, in magnitudes. | Finite. |
   | `out` | `double *` | see Result | Where the result goes. | Not null. Written only on success. |
-  | `detail` | `rm_astroobs_error_detail *` | none | Where the error detail goes. | May be null. |
 
 - **Result:** The flux before the dust, in the unit of `flux`. It is the flux times 10 to the power 0.4 A. The function writes it to `out` and returns a status code. `out` keeps its old value on error.
 
@@ -3002,7 +2984,6 @@ Each function name has a `double` form `rm_astroobs_<name>` and a `float` form `
   | `k_numerator` | `double` | none | the value k of the line in the numerator. | Finite. |
   | `k_denominator` | `double` | none | the value k of the line in the denominator. | Finite and not equal to `k_numerator`. |
   | `out` | `double *` | see Result | Where the result goes. | Not null. Written only on success. |
-  | `detail` | `rm_astroobs_error_detail *` | none | Where the error detail goes. | May be null. |
 
 - **Result:** The colour excess E(B-V), in magnitudes. A negative result is given as it is. The function writes it to `out` and returns a status code. `out` keeps its old value on error.
 
@@ -3028,7 +3009,6 @@ Each function name has a `double` form `rm_astroobs_<name>` and a `float` form `
   | `nebular_colour_excess` | `double` | magnitudes | the colour excess of the gas, in magnitudes. | Finite. |
   | `stellar_to_nebular` | `double` | none | the factor from the gas to the stars. | Finite and above 0. |
   | `out` | `double *` | see Result | Where the result goes. | Not null. Written only on success. |
-  | `detail` | `rm_astroobs_error_detail *` | none | Where the error detail goes. | May be null. |
 
 - **Result:** The colour excess of the stars, in magnitudes. It is `nebular_colour_excess` times `stellar_to_nebular`. The function writes it to `out` and returns a status code. `out` keeps its old value on error.
 
@@ -3054,7 +3034,6 @@ Each function name has a `double` form `rm_astroobs_<name>` and a `float` form `
   | `set` | `int32_t` | none | which air set: 0 Ciddor 1996, 1 Peck and Reeder, 2 Edlen 1953, 3 IUGG 1999. | A number that names nothing is an error. |
   | `vacuum_wavelength` | `double` | none | the wavelength in angstrom. | Finite and at least 2000. |
   | `out` | `double *` | see Result | Where the result goes. | Not null. Written only on success. |
-  | `detail` | `rm_astroobs_error_detail *` | none | Where the error detail goes. | May be null. |
 
 - **Result:** The refractivity n - 1 of air. It has no unit. 1 plus the result is the index for `refraction_from_true`. The function writes it to `out` and returns a status code. `out` keeps its old value on error.
 
@@ -3094,7 +3073,6 @@ Each function name has a `double` form `rm_astroobs_<name>` and a `float` form `
   | `set` | `int32_t` | none | which air set: 0 Ciddor 1996, 1 Peck and Reeder, 2 Edlen 1953, 3 IUGG 1999. | A number that names nothing is an error. |
   | `vacuum_wavelength` | `double` | none | the wavelength in angstrom. | Finite and at least 2000. |
   | `out` | `double *` | see Result | Where the result goes. | Not null. Written only on success. |
-  | `detail` | `rm_astroobs_error_detail *` | none | Where the error detail goes. | May be null. |
 
 - **Result:** The wavelength in air, in angstrom. The function writes it to `out` and returns a status code. `out` keeps its old value on error.
 
@@ -3121,7 +3099,6 @@ Each function name has a `double` form `rm_astroobs_<name>` and a `float` form `
   | `set` | `int32_t` | none | which air set: 0 Ciddor 1996, 1 Peck and Reeder, 2 Edlen 1953, 3 IUGG 1999. | A number that names nothing is an error. |
   | `air_wavelength` | `double` | angstrom | the wavelength in air, in angstrom. | Finite and at least 2000. |
   | `out` | `double *` | see Result | Where the result goes. | Not null. Written only on success. |
-  | `detail` | `rm_astroobs_error_detail *` | none | Where the error detail goes. | May be null. |
 
 - **Result:** The wavelength in vacuum, in angstrom. The function writes it to `out` and returns a status code. `out` keeps its old value on error.
 
@@ -3148,7 +3125,6 @@ Each function name has a `double` form `rm_astroobs_<name>` and a `float` form `
   | `convention` | `int32_t` | none | which velocity convention: 0 radio, 1 optical, 2 relativistic. | A number that names nothing is an error. |
   | `redshift` | `double` | none | the redshift z. | Finite and above -1. |
   | `out` | `double *` | see Result | Where the result goes. | Not null. Written only on success. |
-  | `detail` | `rm_astroobs_error_detail *` | none | Where the error detail goes. | May be null. |
 
 - **Result:** The velocity, in kilometres per second. A positive value means that the source moves away. The function writes it to `out` and returns a status code. `out` keeps its old value on error.
 
@@ -3188,7 +3164,6 @@ Each function name has a `double` form `rm_astroobs_<name>` and a `float` form `
   | `convention` | `int32_t` | none | which velocity convention: 0 radio, 1 optical, 2 relativistic. | A number that names nothing is an error. |
   | `velocity_km_s` | `double` | kilometres per second | the velocity, in kilometres per second. | Finite and inside the range of the convention (below the speed of light). |
   | `out` | `double *` | see Result | Where the result goes. | Not null. Written only on success. |
-  | `detail` | `rm_astroobs_error_detail *` | none | Where the error detail goes. | May be null. |
 
 - **Result:** The redshift z. It has no unit. The function writes it to `out` and returns a status code. `out` keeps its old value on error.
 
@@ -3216,7 +3191,6 @@ Each function name has a `double` form `rm_astroobs_<name>` and a `float` form `
   | `wavelength` | `double` | vacuum | the observed wavelength, in vacuum. | Finite and above 0. |
   | `rest_wavelength` | `double` | the same unit | the wavelength at rest, in the same unit. | Finite and above 0. |
   | `out` | `double *` | see Result | Where the result goes. | Not null. Written only on success. |
-  | `detail` | `rm_astroobs_error_detail *` | none | Where the error detail goes. | May be null. |
 
 - **Result:** The velocity, in kilometres per second. The function writes it to `out` and returns a status code. `out` keeps its old value on error.
 
@@ -3243,7 +3217,6 @@ Each function name has a `double` form `rm_astroobs_<name>` and a `float` form `
   | `width` | `double` | none | the width of the line. | Finite and at least 0. |
   | `wavelength` | `double` | none | the wavelength of the line, in the unit of `width`. | Finite and above 0. |
   | `out` | `double *` | see Result | Where the result goes. | Not null. Written only on success. |
-  | `detail` | `rm_astroobs_error_detail *` | none | Where the error detail goes. | May be null. |
 
 - **Result:** The width of the line, in kilometres per second. The function writes it to `out` and returns a status code. `out` keeps its old value on error.
 
@@ -3270,7 +3243,6 @@ Each function name has a `double` form `rm_astroobs_<name>` and a `float` form `
   | `observed_width` | `double` | none | the width that you measured. | Finite and above 0. |
   | `instrumental_width` | `double` | none | the width of the instrument, of the same kind and in the same unit. | Finite and at least 0. |
   | `out` | `double *` | see Result | Where the result goes. | Not null. Written only on success. |
-  | `detail` | `rm_astroobs_error_detail *` | none | Where the error detail goes. | May be null. |
 
 - **Result:** The width of the line without the instrument, in the unit of the inputs. The function writes it to `out` and returns a status code. `out` keeps its old value on error.
 
@@ -3297,7 +3269,6 @@ Each function name has a `double` form `rm_astroobs_<name>` and a `float` form `
   | `redshift` | `double` | none | the redshift z. | Finite and above -1. |
   | `spectral_index` | `double` | none | the index alpha of the power law. | Finite. |
   | `out` | `double *` | see Result | Where the result goes. | Not null. Written only on success. |
-  | `detail` | `rm_astroobs_error_detail *` | none | Where the error detail goes. | May be null. |
 
 - **Result:** The K-correction, in magnitudes. The function writes it to `out` and returns a status code. `out` keeps its old value on error.
 
@@ -3325,7 +3296,6 @@ Each function name has a `double` form `rm_astroobs_<name>` and a `float` form `
   | `wavelength` | `double` | angstrom | the observed wavelength, in angstrom. | Finite and above 0. |
   | `luminosity_distance_pc` | `double` | parsec | the luminosity distance, in parsec. | Finite and above 0. |
   | `out` | `double *` | see Result | Where the result goes. | Not null. Written only on success. |
-  | `detail` | `rm_astroobs_error_detail *` | none | Where the error detail goes. | May be null. |
 
 - **Result:** The logarithm to base 10 of nu times L_nu, with L_nu in erg per second. The function writes it to `out` and returns a status code. `out` keeps its old value on error.
 
@@ -3352,7 +3322,6 @@ Each function name has a `double` form `rm_astroobs_<name>` and a `float` form `
   | `settings` | `const uint8_t *` | none | The settings block. | Not null. Made by `rm_astroobs_settings_default`. |
   | `wavelength_um` | `double` | none | wavelength in micron. | Finite and above 0, inside the range of the curve. |
   | `out` | `double *` | see Result | Where the result goes. | Not null. Written only on success. |
-  | `detail` | `rm_astroobs_error_detail *` | none | Where the error detail goes. | May be null. |
 
 - **Result:** The ratio A(lambda) / A(V). It has no unit. The function writes it to `out` and returns a status code. `out` keeps its old value on error.
 
@@ -3378,7 +3347,6 @@ Each function name has a `double` form `rm_astroobs_<name>` and a `float` form `
   | `settings` | `const uint8_t *` | none | The settings block. | Not null. Made by `rm_astroobs_settings_default`. |
   | `wavelength_um` | `double` | none | wavelength in micron. | Finite and above 0, inside the range of the curve. |
   | `out` | `double *` | see Result | Where the result goes. | Not null. Written only on success. |
-  | `detail` | `rm_astroobs_error_detail *` | none | Where the error detail goes. | May be null. |
 
 - **Result:** The value k(lambda) = A(lambda) / E(B-V), in magnitudes for each magnitude of E(B-V). It is `r_v` times the ratio. The function writes it to `out` and returns a status code. `out` keeps its old value on error.
 
@@ -3404,7 +3372,6 @@ Each function name has a `double` form `rm_astroobs_<name>` and a `float` form `
   | `wavelength_um` | `double` | none | wavelength in micron. | Finite and above 0, inside the range of the curve. |
   | `colour_excess` | `double` | magnitudes | the colour excess E(B-V), in magnitudes. | Any finite number. |
   | `out` | `double *` | see Result | Where the result goes. | Not null. Written only on success. |
-  | `detail` | `rm_astroobs_error_detail *` | none | Where the error detail goes. | May be null. |
 
 - **Result:** The extinction k(lambda) E(B-V), in magnitudes. The function writes it to `out` and returns a status code. `out` keeps its old value on error.
 
@@ -3429,7 +3396,6 @@ Each function name has a `double` form `rm_astroobs_<name>` and a `float` form `
   | `settings` | `const uint8_t *` | none | The settings block. | Not null. Made by `rm_astroobs_settings_default`. |
   | `nebular_colour_excess` | `double` | magnitudes | the colour excess of the gas, in magnitudes. | Finite. |
   | `out` | `double *` | see Result | Where the result goes. | Not null. Written only on success. |
-  | `detail` | `rm_astroobs_error_detail *` | none | Where the error detail goes. | May be null. |
 
 - **Result:** The colour excess of the stars, in magnitudes. It is `nebular_colour_excess` times `stellar_to_nebular`. The function writes it to `out` and returns a status code. `out` keeps its old value on error.
 
@@ -3455,7 +3421,6 @@ Each function name has a `double` form `rm_astroobs_<name>` and a `float` form `
   | `settings` | `const uint8_t *` | none | The settings block. | Not null. Made by `rm_astroobs_settings_default`. |
   | `vacuum_wavelength` | `double` | none | the wavelength in angstrom. | Finite and at least 2000. |
   | `out` | `double *` | see Result | Where the result goes. | Not null. Written only on success. |
-  | `detail` | `rm_astroobs_error_detail *` | none | Where the error detail goes. | May be null. |
 
 - **Result:** The refractivity n - 1 of air. It has no unit. 1 plus the result is the index for `refraction_from_true`. The function writes it to `out` and returns a status code. `out` keeps its old value on error.
 
@@ -3482,7 +3447,6 @@ Each function name has a `double` form `rm_astroobs_<name>` and a `float` form `
   | `settings` | `const uint8_t *` | none | The settings block. | Not null. Made by `rm_astroobs_settings_default`. |
   | `vacuum_wavelength` | `double` | none | the wavelength in angstrom. | Finite and at least 2000. |
   | `out` | `double *` | see Result | Where the result goes. | Not null. Written only on success. |
-  | `detail` | `rm_astroobs_error_detail *` | none | Where the error detail goes. | May be null. |
 
 - **Result:** The wavelength in air, in angstrom. The function writes it to `out` and returns a status code. `out` keeps its old value on error.
 
@@ -3509,7 +3473,6 @@ Each function name has a `double` form `rm_astroobs_<name>` and a `float` form `
   | `settings` | `const uint8_t *` | none | The settings block. | Not null. Made by `rm_astroobs_settings_default`. |
   | `air_wavelength` | `double` | angstrom | the wavelength in air, in angstrom. | Finite and at least 2000. |
   | `out` | `double *` | see Result | Where the result goes. | Not null. Written only on success. |
-  | `detail` | `rm_astroobs_error_detail *` | none | Where the error detail goes. | May be null. |
 
 - **Result:** The wavelength in vacuum, in angstrom. The function writes it to `out` and returns a status code. `out` keeps its old value on error.
 
@@ -3536,7 +3499,6 @@ Each function name has a `double` form `rm_astroobs_<name>` and a `float` form `
   | `settings` | `const uint8_t *` | none | The settings block. | Not null. Made by `rm_astroobs_settings_default`. |
   | `redshift` | `double` | none | the redshift z. | Finite and above -1. |
   | `out` | `double *` | see Result | Where the result goes. | Not null. Written only on success. |
-  | `detail` | `rm_astroobs_error_detail *` | none | Where the error detail goes. | May be null. |
 
 - **Result:** The velocity, in kilometres per second. A positive value means that the source moves away. The function writes it to `out` and returns a status code. `out` keeps its old value on error.
 
@@ -3563,7 +3525,6 @@ Each function name has a `double` form `rm_astroobs_<name>` and a `float` form `
   | `settings` | `const uint8_t *` | none | The settings block. | Not null. Made by `rm_astroobs_settings_default`. |
   | `velocity_km_s` | `double` | kilometres per second | the velocity, in kilometres per second. | Finite and inside the range of the convention (below the speed of light). |
   | `out` | `double *` | see Result | Where the result goes. | Not null. Written only on success. |
-  | `detail` | `rm_astroobs_error_detail *` | none | Where the error detail goes. | May be null. |
 
 - **Result:** The redshift z. It has no unit. The function writes it to `out` and returns a status code. `out` keeps its old value on error.
 
@@ -3591,7 +3552,6 @@ Each function name has a `double` form `rm_astroobs_<name>` and a `float` form `
   | `wavelength` | `double` | vacuum | the observed wavelength, in vacuum. | Finite and above 0. |
   | `rest_wavelength` | `double` | the same unit | the wavelength at rest, in the same unit. | Finite and above 0. |
   | `out` | `double *` | see Result | Where the result goes. | Not null. Written only on success. |
-  | `detail` | `rm_astroobs_error_detail *` | none | Where the error detail goes. | May be null. |
 
 - **Result:** The velocity, in kilometres per second. The function writes it to `out` and returns a status code. `out` keeps its old value on error.
 
@@ -3618,7 +3578,6 @@ Each function name has a `double` form `rm_astroobs_<name>` and a `float` form `
   | `settings` | `const uint8_t *` | none | The settings block. | Not null. Made by `rm_astroobs_settings_default`. |
   | `flux_density` | `double` | jansky | flux density per unit of frequency, in jansky. | Finite and above 0. |
   | `out` | `double *` | see Result | Where the result goes. | Not null. Written only on success. |
-  | `detail` | `rm_astroobs_error_detail *` | none | Where the error detail goes. | May be null. |
 
 - **Result:** The AB magnitude, in magnitudes. The function writes it to `out` and returns a status code. `out` keeps its old value on error.
 
@@ -3645,7 +3604,6 @@ Each function name has a `double` form `rm_astroobs_<name>` and a `float` form `
   | `settings` | `const uint8_t *` | none | The settings block. | Not null. Made by `rm_astroobs_settings_default`. |
   | `magnitude` | `double` | none | AB magnitude. | Any finite number. |
   | `out` | `double *` | see Result | Where the result goes. | Not null. Written only on success. |
-  | `detail` | `rm_astroobs_error_detail *` | none | Where the error detail goes. | May be null. |
 
 - **Result:** The flux density per unit of frequency, in jansky. The function writes it to `out` and returns a status code. `out` keeps its old value on error.
 
@@ -3672,7 +3630,6 @@ Each function name has a `double` form `rm_astroobs_<name>` and a `float` form `
   | `settings` | `const uint8_t *` | none | The settings block. | Not null. Made by `rm_astroobs_settings_default`. |
   | `flux_density` | `double` | erg per second per square centimetre per angstrom | flux density per unit of wavelength, in erg per second per square centimetre per angstrom. | Finite and above 0. |
   | `out` | `double *` | see Result | Where the result goes. | Not null. Written only on success. |
-  | `detail` | `rm_astroobs_error_detail *` | none | Where the error detail goes. | May be null. |
 
 - **Result:** The ST magnitude, in magnitudes. The function writes it to `out` and returns a status code. `out` keeps its old value on error.
 
@@ -3699,7 +3656,6 @@ Each function name has a `double` form `rm_astroobs_<name>` and a `float` form `
   | `settings` | `const uint8_t *` | none | The settings block. | Not null. Made by `rm_astroobs_settings_default`. |
   | `magnitude` | `double` | none | ST magnitude. | Any finite number. |
   | `out` | `double *` | see Result | Where the result goes. | Not null. Written only on success. |
-  | `detail` | `rm_astroobs_error_detail *` | none | Where the error detail goes. | May be null. |
 
 - **Result:** The flux density per unit of wavelength, in erg per second per square centimetre per angstrom. The function writes it to `out` and returns a status code. `out` keeps its old value on error.
 
@@ -3726,7 +3682,6 @@ Each function name has a `double` form `rm_astroobs_<name>` and a `float` form `
   | `settings` | `const uint8_t *` | none | The settings block. | Not null. Made by `rm_astroobs_settings_default`. |
   | `aperture` | `double` | millimetres | diameter of the telescope opening, in millimetres. | Finite and above 0. |
   | `out` | `double *` | see Result | Where the result goes. | Not null. Written only on success. |
-  | `detail` | `rm_astroobs_error_detail *` | none | Where the error detail goes. | May be null. |
 
 - **Result:** The Dawes limit, the smallest angle between two stars that can just be told apart, in radians. It is 116 divided by the aperture in millimetres, in arcseconds. The function writes it to `out` and returns a status code. `out` keeps its old value on error.
 
@@ -3753,7 +3708,6 @@ Each function name has a `double` form `rm_astroobs_<name>` and a `float` form `
   | `wavelength` | `double` | none | of the light. | Finite and above 0. Same length unit as `r0`. |
   | `r0` | `double` | none | the Fried coherence length of the air at the wavelength. | Finite and above 0. |
   | `out` | `double *` | see Result | Where the result goes. | Not null. Written only on success. |
-  | `detail` | `rm_astroobs_error_detail *` | none | Where the error detail goes. | May be null. |
 
 - **Result:** The full width at half maximum of the star image, in radians. It is 0.98 times `wavelength` divided by `r0`. The function writes it to `out` and returns a status code. `out` keeps its old value on error.
 
@@ -3781,7 +3735,6 @@ Each function name has a `double` form `rm_astroobs_<name>` and a `float` form `
   | `wavelength` | `double` | none | the wavelength you want. | Finite and above 0. Same unit as `reference_wavelength`. |
   | `reference_wavelength` | `double` | none | the wavelength of the measurement. | Finite and above 0. |
   | `out` | `double *` | see Result | Where the result goes. | Not null. Written only on success. |
-  | `detail` | `rm_astroobs_error_detail *` | none | Where the error detail goes. | May be null. |
 
 - **Result:** The star width at `wavelength`, in radians. It scales as the wavelength to the power minus one fifth. The function writes it to `out` and returns a status code. `out` keeps its old value on error.
 
@@ -3811,7 +3764,6 @@ Each function name has a `double` form `rm_astroobs_<name>` and a `float` form `
   | `pressure` | `double` | any pressure unit | the air pressure at your site, in any pressure unit. | Finite and at least 0. |
   | `pressure_ref` | `double` | the same unit | the reference pressure, in the same unit. | Finite and above 0. |
   | `out` | `double *` | see Result | Where the result goes. | Not null. Written only on success. |
-  | `detail` | `rm_astroobs_error_detail *` | none | Where the error detail goes. | May be null. |
 
 - **Result:** The optical depth at `wavelength` and `pressure`. It has no unit. The function writes it to `out` and returns a status code. `out` keeps its old value on error.
 
