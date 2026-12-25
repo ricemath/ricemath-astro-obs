@@ -84,12 +84,6 @@ my @functions = (
     [qw(airmass_plane_parallel rm_astroobs_airmass_plane_parallel zenith)],
     [qw(airmass_spherical rm_astroobs_airmass_spherical zenith radius_ratio)],
     [qw(airmass_exponential rm_astroobs_airmass_exponential zenith radius_ratio)],
-    [qw(airmass_young_irvine rm_astroobs_airmass_young_irvine zenith)],
-    [qw(airmass_hardie rm_astroobs_airmass_hardie zenith)],
-    [qw(airmass_rozenberg rm_astroobs_airmass_rozenberg zenith)],
-    [qw(airmass_kasten_young rm_astroobs_airmass_kasten_young zenith)],
-    [qw(airmass_young rm_astroobs_airmass_young zenith)],
-    [qw(airmass_pickering rm_astroobs_airmass_pickering zenith)],
     [qw(observed_magnitude rm_astroobs_observed_magnitude magnitude coefficient airmass)],
     [   qw(extra_atmospheric_magnitude rm_astroobs_extra_atmospheric_magnitude magnitude coefficient airmass)
     ],
@@ -162,6 +156,12 @@ my @functions = (
     ],
     [   qw(ozone_optical_depth_from_table rm_astroobs_ozone_optical_depth_from_table wavelengths cross_sections wavelength dobson)
     ],
+    [qw(airmass_young_irvine rm_astroobs_airmass_young_irvine zenith)],
+    [qw(airmass_hardie rm_astroobs_airmass_hardie zenith)],
+    [qw(airmass_rozenberg rm_astroobs_airmass_rozenberg zenith)],
+    [qw(airmass_kasten_young rm_astroobs_airmass_kasten_young zenith)],
+    [qw(airmass_young rm_astroobs_airmass_young zenith)],
+    [qw(airmass_pickering rm_astroobs_airmass_pickering zenith)],
 );
 
 my %TWO_TABLE = map { $_ => 1 } qw(ozone_cross_section_interpolated ozone_optical_depth_from_table);
