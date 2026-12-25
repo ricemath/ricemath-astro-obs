@@ -265,7 +265,7 @@ R : constant Inst.Result := Inst.Refraction_Shell_From_True (True_Zenith => 0.7,
 
 The `Refraction` package has `Measured` overloads of its functions; see the section on numbers with an uncertainty below.
 
-Not in this language: dawes_limit, seeing_fwhm_fried, seeing_fwhm_power, airmass_young_irvine, airmass_hardie, airmass_rozenberg, airmass_kasten_young, airmass_young, airmass_pickering
+Not in this language: dawes_limit, seeing_fwhm_fried, seeing_fwhm_power
 
 ### `Airmass_Plane_Parallel`
 
@@ -312,6 +312,144 @@ function Airmass_Spherical (Zenith : Real; Radius_Ratio : Real) return Result;
 
 ```ada
 R : constant Inst.Result := Inst.Airmass_Spherical (Zenith => 0.5, Radius_Ratio => 800.0);
+```
+
+### `Airmass_Young_Irvine`
+
+**In plain words:** Gives how much air a star's light crosses, for a true zenith angle, by the Young and Irvine fit. Use it up to 80 degrees from the zenith.
+
+**Ada call:** in package `Ricemath_Astro_Obs.Airmass`.
+
+```ada
+function Airmass_Young_Irvine (Zenith : Real) return Result;
+```
+
+**Parameters and units:**
+- `zenith`: angle from straight overhead, in radians. From 0 to 80 degrees, including both.
+
+**Result:** The airmass. It has no unit.
+
+**Errors:** Fails with `InvalidInput` when `zenith` is not finite or is outside its range. Fails with `NoValue` when the result is not finite.
+
+**Example:**
+
+```ada
+R : constant Inst.Result := Inst.Airmass_Young_Irvine (Zenith => 0.5);
+```
+
+### `Airmass_Hardie`
+
+**In plain words:** Gives how much air a star's light crosses, for an apparent zenith angle, by the Hardie fit. Use it up to 85 degrees from the zenith.
+
+**Ada call:** in package `Ricemath_Astro_Obs.Airmass`.
+
+```ada
+function Airmass_Hardie (Zenith : Real) return Result;
+```
+
+**Parameters and units:**
+- `zenith`: angle from straight overhead, in radians. From 0 to 85 degrees, including both.
+
+**Result:** The airmass. It has no unit.
+
+**Errors:** Fails with `InvalidInput` when `zenith` is not finite or is outside its range. Fails with `NoValue` when the result is not finite.
+
+**Example:**
+
+```ada
+R : constant Inst.Result := Inst.Airmass_Hardie (Zenith => 0.5);
+```
+
+### `Airmass_Rozenberg`
+
+**In plain words:** Gives how much air a star's light crosses, for an apparent zenith angle, by the Rozenberg fit. Use it from the zenith to the horizon; it gives 40 at the horizon.
+
+**Ada call:** in package `Ricemath_Astro_Obs.Airmass`.
+
+```ada
+function Airmass_Rozenberg (Zenith : Real) return Result;
+```
+
+**Parameters and units:**
+- `zenith`: angle from straight overhead, in radians. From 0 to pi/2, including both.
+
+**Result:** The airmass. It has no unit.
+
+**Errors:** Fails with `InvalidInput` when `zenith` is not finite or is outside its range. Fails with `NoValue` when the result is not finite.
+
+**Example:**
+
+```ada
+R : constant Inst.Result := Inst.Airmass_Rozenberg (Zenith => 0.5);
+```
+
+### `Airmass_Kasten_Young`
+
+**In plain words:** Gives how much air a star's light crosses, for an apparent zenith angle, by the Kasten and Young fit. Use it from the zenith to the horizon; it gives about 38 at the horizon.
+
+**Ada call:** in package `Ricemath_Astro_Obs.Airmass`.
+
+```ada
+function Airmass_Kasten_Young (Zenith : Real) return Result;
+```
+
+**Parameters and units:**
+- `zenith`: angle from straight overhead, in radians. From 0 to pi/2, including both.
+
+**Result:** The airmass. It has no unit.
+
+**Errors:** Fails with `InvalidInput` when `zenith` is not finite or is outside its range. Fails with `NoValue` when the result is not finite.
+
+**Example:**
+
+```ada
+R : constant Inst.Result := Inst.Airmass_Kasten_Young (Zenith => 0.5);
+```
+
+### `Airmass_Young`
+
+**In plain words:** Gives how much air a star's light crosses, for a true zenith angle, by the Young fit of 1994. Use it from the zenith to the horizon.
+
+**Ada call:** in package `Ricemath_Astro_Obs.Airmass`.
+
+```ada
+function Airmass_Young (Zenith : Real) return Result;
+```
+
+**Parameters and units:**
+- `zenith`: angle from straight overhead, in radians. From 0 to pi/2, including both.
+
+**Result:** The airmass. It has no unit.
+
+**Errors:** Fails with `InvalidInput` when `zenith` is not finite or is outside its range. Fails with `NoValue` when the result is not finite.
+
+**Example:**
+
+```ada
+R : constant Inst.Result := Inst.Airmass_Young (Zenith => 0.5);
+```
+
+### `Airmass_Pickering`
+
+**In plain words:** Gives how much air a star's light crosses, for an apparent zenith angle, by the Pickering fit. Use it from the zenith to the horizon; it gives about 38.8 at the horizon.
+
+**Ada call:** in package `Ricemath_Astro_Obs.Airmass`.
+
+```ada
+function Airmass_Pickering (Zenith : Real) return Result;
+```
+
+**Parameters and units:**
+- `zenith`: angle from straight overhead, in radians. From 0 to pi/2, including both.
+
+**Result:** The airmass. It has no unit.
+
+**Errors:** Fails with `InvalidInput` when `zenith` is not finite or is outside its range. Fails with `NoValue` when the result is not finite.
+
+**Example:**
+
+```ada
+R : constant Inst.Result := Inst.Airmass_Pickering (Zenith => 0.5);
 ```
 
 ### `Airmass_Exponential`

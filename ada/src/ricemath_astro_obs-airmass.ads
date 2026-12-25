@@ -42,6 +42,24 @@ package Ricemath_Astro_Obs.Airmass with SPARK_Mode => Off is
    --  finite or is outside [0, pi/2]; Invalid_Input "radius_ratio" when
    --  Radius_Ratio is not finite, is not above 0 or is above Real'Last / 4;
    --  No_Value when the result is not finite.
+   --  Six interpolative formulas of the article "Air mass (astronomy)" of
+   --  Wikipedia. Port of the functions of the same names in src/airmass.rs.
+   --  Unit: Zenith in radians, result without unit.
+   --  Errors: Invalid_Input "zenith" when Zenith is not finite or is
+   --  outside the range; No_Value when the result is not finite.
+   function Airmass_Young_Irvine (Zenith : Real) return Result;
+   --  True zenith angle; range [0, 80 degrees].
+   function Airmass_Hardie (Zenith : Real) return Result;
+   --  Apparent zenith angle; range [0, 85 degrees].
+   function Airmass_Rozenberg (Zenith : Real) return Result;
+   --  Apparent zenith angle; range [0, pi/2].
+   function Airmass_Kasten_Young (Zenith : Real) return Result;
+   --  Apparent zenith angle; range [0, pi/2].
+   function Airmass_Young (Zenith : Real) return Result;
+   --  True zenith angle; range [0, pi/2].
+   function Airmass_Pickering (Zenith : Real) return Result;
+   --  Apparent zenith angle; range [0, pi/2].
+
    --  Uncertainty overloads: the inputs are Measured, in the plain order.
    --  The value is the plain result. Failures raise the exceptions of Unc.
    function Airmass_Plane_Parallel
