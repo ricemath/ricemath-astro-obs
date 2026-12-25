@@ -39,6 +39,21 @@ use ricemath_astro_obs::{
     optical_depth_from_extinction, transmission,
 };
 use ricemath_astro_obs::{hour_angle_at_zenith_distance, parallactic_angle, zenith_distance};
+// Second part: the functions that were added to the report after the first release.
+use ricemath_astro_obs::extinction::{optical_depth_power_law, rayleigh_optical_depth};
+use ricemath_astro_obs::horizon::{parallactic_angle_rate, zenith_distance_rate};
+use ricemath_astro_obs::magnitude::{magnitude_error_from_snr, magnitude_total, surface_brightness};
+use ricemath_astro_obs::ozone::{
+    ozone_column_from_dobson, ozone_cross_section_interpolated, ozone_extinction_magnitude,
+    ozone_optical_depth, ozone_optical_depth_from_table,
+};
+use ricemath_astro_obs::refraction::{refraction_shell_from_apparent, refraction_shell_from_true};
+use ricemath_astro_obs::seeing::{seeing_fwhm_fried, seeing_fwhm_power};
+use ricemath_astro_obs::snr::signal_to_noise_ccd;
+use ricemath_astro_obs::spectrum::{
+    VelocityConvention, vacuum_wavelength_from_air, velocity_from_redshift,
+    velocity_from_wavelength,
+};
 
 // Each closure is instantiated for both float types, in the report's fixed order.
 macro_rules! row {
@@ -346,6 +361,256 @@ fn spectrum(out: &mut Vec<String>) -> Result<(), String> {
     Ok(())
 }
 
+// Second part. Every entry replays a reference file with the helper of the first part, so the
+// tolerance is the row tolerance of that file (`k * eps * scale`), the same as the test of the
+// function.
+fn part_two(out: &mut Vec<String>) -> Result<(), String> {
+    row_in!(
+        out,
+        "data/wavelaw.tsv",
+        "data/wavelaw_f32.tsv",
+        optical_depth_power_law,
+        [a, b, c, d]
+    );
+    row_in!(
+        out,
+        "data/wavelaw.tsv",
+        "data/wavelaw_f32.tsv",
+        rayleigh_optical_depth,
+        [a, b, c, d, e]
+    );
+    row_in!(
+        out,
+        "data/horizonrate.tsv",
+        "data/horizonrate_f32.tsv",
+        parallactic_angle_rate,
+        [a, b, c]
+    );
+    row_in!(
+        out,
+        "data/horizonrate.tsv",
+        "data/horizonrate_f32.tsv",
+        zenith_distance_rate,
+        [a, b, c]
+    );
+    row_in!(
+        out,
+        "data/magsum.tsv",
+        "data/magsum_f32.tsv",
+        magnitude_error_from_snr,
+        [a]
+    );
+    row_in!(
+        out,
+        "data/magsum.tsv",
+        "data/magsum_f32.tsv",
+        surface_brightness,
+        [a, b]
+    );
+    append_in::<f64, _>(
+        out,
+        "data/magsum.tsv",
+        "data/magsum_f32.tsv",
+        "magnitude_total",
+        "f64",
+        |_, _, args| magnitude_total(args),
+    )?;
+    append_in::<f32, _>(
+        out,
+        "data/magsum.tsv",
+        "data/magsum_f32.tsv",
+        "magnitude_total",
+        "f32",
+        |_, _, args| magnitude_total(args),
+    )?;
+    row_in!(
+        out,
+        "data/shellrefraction.tsv",
+        "data/shellrefraction_f32.tsv",
+        refraction_shell_from_apparent,
+        [a, b, c]
+    );
+    row_in!(
+        out,
+        "data/shellrefraction.tsv",
+        "data/shellrefraction_f32.tsv",
+        refraction_shell_from_true,
+        [a, b, c]
+    );
+    row_in!(
+        out,
+        "fixtures/seeing.tsv",
+        "fixtures/seeing_f32.tsv",
+        seeing_fwhm_fried,
+        [a, b]
+    );
+    row_in!(
+        out,
+        "fixtures/seeing.tsv",
+        "fixtures/seeing_f32.tsv",
+        seeing_fwhm_power,
+        [a, b, c]
+    );
+    row_in!(
+        out,
+        "data/ccdeq.tsv",
+        "data/ccdeq_f32.tsv",
+        signal_to_noise_ccd,
+        [a, b, c, d, e, f, g, h]
+    );
+    ozone(out)?;
+    spectrum_two(out)
+}
+
+/// One argument of `ozone.tsv`: a number or a comma separated list of numbers.
+fn list<T: FromStr>(text: &str) -> Result<Vec<T>, String> {
+    text.split(',')
+        .map(|v| v.parse().map_err(|_| format!("bad number {v:?}")))
+        .collect()
+}
+
+// `tests/data/ozone.tsv` has its own columns (no variant, no k); the tolerance of
+// `tests/ozone.rs` is `16 * eps * scale`. `worst` is in units of `eps * scale`.
+fn ozone_rows<T: Float + FromStr>(
+    out: &mut Vec<String>,
+    text: &str,
+    name: &str,
+    kind: &str,
+) -> Result<(), String> {
+    let mut report = common::Report::default();
+    for line in text.lines().filter(|l| !l.starts_with('#')).skip(1) {
+        let r: Vec<&str> = line.split('\t').collect();
+        let [function, a1, a2, a3, a4, error, o, scale, x] = r.as_slice() else {
+            return Err(format!("ozone.tsv: bad row {line:?}"));
+        };
+        if *function != name {
+            continue;
+        }
+        report.rows += 1;
+        let one = |t: &str| t.parse::<T>().map_err(|_| format!("bad number {t:?}"));
+        let got = match name {
+            "ozone_column_from_dobson" => ozone_column_from_dobson(one(a1)?),
+            "ozone_optical_depth" => ozone_optical_depth(one(a1)?, one(a2)?),
+            "ozone_extinction_magnitude" => ozone_extinction_magnitude(one(a1)?, one(a2)?),
+            "ozone_cross_section_interpolated" => {
+                ozone_cross_section_interpolated(&list::<T>(a1)?, &list::<T>(a2)?, one(a3)?)
+            }
+            _ => ozone_optical_depth_from_table(
+                &list::<T>(a1)?,
+                &list::<T>(a2)?,
+                one(a3)?,
+                one(a4)?,
+            ),
+        };
+        if *error != "-" {
+            report.error_rows += 1;
+            let ok = match error.strip_prefix("InvalidInput:") {
+                Some(want) => matches!(got, Err(Error::InvalidInput { name, .. }) if name == want),
+                None => matches!(got, Err(Error::NoValue { .. })),
+            };
+            if !ok {
+                return Err(format!("{line}: expected {error}, got {got:?}"));
+            }
+            continue;
+        }
+        let y = got.map_err(|e| format!("{line}: {e:?}"))?.to_f64();
+        let num = |t: &str| t.parse::<f64>().map_err(|_| format!("bad number {t:?}"));
+        let (o, unit) = (num(o)?, T::EPSILON.to_f64() * num(scale)?);
+        let err = (y - o).abs();
+        if err.is_nan() || err > 16.0 * unit {
+            return Err(format!("{line}: route O: got {y:e}"));
+        }
+        if unit > 0.0 {
+            report.worst = report.worst.max(err / unit);
+        }
+        if *x != "-" {
+            report.x_rows += 1;
+            let x = num(x)?;
+            if (y - x).abs() > 16.0 * unit + (x - o).abs() {
+                return Err(format!("{line}: route X: got {y:e}"));
+            }
+        }
+    }
+    if report.rows == 0 {
+        return Err(format!("ozone.tsv: no rows of {name}"));
+    }
+    push(out, name, kind, report);
+    Ok(())
+}
+
+fn ozone(out: &mut Vec<String>) -> Result<(), String> {
+    let (wide, narrow) = (
+        include_str!("../tests/data/ozone.tsv"),
+        include_str!("../tests/data/ozone_f32.tsv"),
+    );
+    for name in [
+        "ozone_column_from_dobson",
+        "ozone_optical_depth",
+        "ozone_cross_section_interpolated",
+        "ozone_optical_depth_from_table",
+        "ozone_extinction_magnitude",
+    ] {
+        ozone_rows::<f64>(out, wide, name, "f64")?;
+        ozone_rows::<f32>(out, narrow, name, "f32")?;
+    }
+    Ok(())
+}
+
+// Three more spectrum functions, f64 only: `tests/data/spectrum.tsv`, the tolerance of
+// `tests/spectrum.rs`: 1e-13 of the value. `worst` is in units of that tolerance.
+fn spectrum_two(out: &mut Vec<String>) -> Result<(), String> {
+    let table = include_str!("../tests/data/spectrum.tsv");
+    for name in [
+        "vacuum_wavelength_from_air",
+        "velocity_from_redshift",
+        "velocity_from_wavelength",
+    ] {
+        let mut report = common::Report::default();
+        for line in table.lines().filter(|l| !l.starts_with('#')).skip(1) {
+            let cells: Vec<&str> = line.split('\t').collect();
+            let [function, key, a, b, _c, want] = cells.as_slice() else {
+                return Err(format!("spectrum.tsv: bad row {line:?}"));
+            };
+            if *function != name {
+                continue;
+            }
+            let num = |t: &str| t.parse::<f64>().map_err(|_| format!("bad number {t:?}"));
+            let (a, b, want) = (num(a)?, num(b)?, num(want)?);
+            let convention = match *key {
+                "radio" => VelocityConvention::Radio,
+                "optical" => VelocityConvention::Optical,
+                _ => VelocityConvention::Relativistic,
+            };
+            let got = match name {
+                "vacuum_wavelength_from_air" => {
+                    let set = match *key {
+                        "ciddor" => &AIR_CIDDOR_1996,
+                        "peck" => &AIR_PECK_REEDER,
+                        "edlen" => &AIR_EDLEN_1953,
+                        _ => &AIR_IUGG_1999,
+                    };
+                    vacuum_wavelength_from_air(set, a)
+                }
+                "velocity_from_redshift" => velocity_from_redshift(convention, a),
+                _ => velocity_from_wavelength(convention, a, b),
+            }
+            .map_err(|e| format!("{line}: {e:?}"))?;
+            let tolerance = 1e-13 * want.abs().max(1e-300);
+            let error = (got - want).abs();
+            if error.is_nan() || error > tolerance {
+                return Err(format!("{line}: got {got}"));
+            }
+            report.rows += 1;
+            report.worst = report.worst.max(error / tolerance);
+        }
+        if report.rows == 0 {
+            return Err(format!("spectrum.tsv: no rows of {name}"));
+        }
+        push(out, name, "f64", report);
+    }
+    Ok(())
+}
+
 fn report() -> Result<String, String> {
     let mut out = Vec::new();
     airmass(&mut out)?;
@@ -363,6 +628,7 @@ fn report() -> Result<String, String> {
     wavelaw(&mut out)?;
     magsum(&mut out)?;
     spectrum(&mut out)?;
+    part_two(&mut out)?;
     Ok(format!("[\n{}\n]\n", out.join(",\n")))
 }
 
@@ -386,9 +652,9 @@ mod tests {
             .lines()
             .filter(|line| line.starts_with("  {"))
             .collect();
-        assert_eq!(entries.len(), 98);
+        assert_eq!(entries.len(), 135);
         let mut names = std::collections::BTreeSet::new();
-        // The first 78 entries are the pairs of the first release; the rest are in the same order
+        // The first 78 entries are the pairs of the first release; the rest (the second part and the f64 only ones) are in the same order
         // as the code, and the six airmass formulas and four spectrum functions are f64 only.
         let (pairs, rest) = entries.split_at(78);
         for pair in pairs.chunks_exact(2) {
@@ -411,7 +677,7 @@ mod tests {
             );
             names.insert(name);
         }
-        assert_eq!(names.len(), 39 + 15);
+        assert_eq!(names.len(), 39 + 15 + 20);
         let committed = std::fs::read_to_string(concat!(
             env!("CARGO_MANIFEST_DIR"),
             "/docs/validation-report.json"
