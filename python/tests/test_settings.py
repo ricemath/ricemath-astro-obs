@@ -33,9 +33,7 @@ BAD = [
 
 
 @pytest.mark.parametrize("text", GOOD)
-def test_accepted_yaml_round_trips_through_the_written_text(
-    text: str, tmp_path: Path
-) -> None:
+def test_accepted_yaml_round_trips_through_the_written_text(text: str, tmp_path: Path) -> None:
     """Given accepted text, when applied and written, then the text applied again is equal."""
     first = Settings()
     first.apply_yaml(text)
@@ -107,10 +105,7 @@ def test_env_text_env_var_and_env_file_do_not_touch_os_environ(tmp_path: Path) -
     assert s.rayleigh_exponent == 4.08
     assert s.describe()["rayleigh_exponent"]["source"] == "file"
     assert dict(os.environ) == before
-    assert (
-        Settings.from_env({"RICEMATH_ASTROOBS_ST_ZERO_POINT": "21.2"}).st_zero_point
-        == 21.2
-    )
+    assert Settings.from_env({"RICEMATH_ASTROOBS_ST_ZERO_POINT": "21.2"}).st_zero_point == 21.2
 
 
 def _fn(name: str, *args: float, **kwargs: Settings) -> float:
@@ -150,9 +145,7 @@ def test_settings_argument_changes_the_result_and_bad_arguments_raise() -> None:
     """Given changed settings, when passed as settings=, then the result differs."""
     s = Settings()
     s.dawes_coefficient = 117.0
-    ratio = _fn("dawes_limit", 100.0, settings=s) / _fn(
-        "dawes_limit", 100.0, settings=Settings()
-    )
+    ratio = _fn("dawes_limit", 100.0, settings=s) / _fn("dawes_limit", 100.0, settings=Settings())
     assert round(ratio * 116.0, 9) == 117.0
     with pytest.raises(InvalidInputError):
         _fn("dawes_limit", -1.0, settings=s)
@@ -205,9 +198,7 @@ def test_order_defaults_file_environment_program_argument_in_a_new_process(
         encoding="utf-8",
     )
     # A file with the default name in the working folder is never read.
-    (tmp_path / "ricemath.yml").write_text(
-        "astroobs:\n  dawes_coefficient: 90\n", encoding="utf-8"
-    )
+    (tmp_path / "ricemath.yml").write_text("astroobs:\n  dawes_coefficient: 90\n", encoding="utf-8")
     steps = {
         "defaults": ({}, ["import 116.0 default"]),
         "file": ({"RICEMATH_CONFIG": str(config)}, ["import 110.0 file"]),
