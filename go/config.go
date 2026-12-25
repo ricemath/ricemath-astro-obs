@@ -304,7 +304,7 @@ func (it *yamlIter) memberTarget(key, value string, at where) (full string, setL
 
 // entries reads all the entries of a YAML text; the error stops the reading.
 //
-//nolint:gocyclo // the line grammar of the subset in one pass, as in the Rust crate
+//nolint:gocyclo,funlen // the line grammar of the subset in one pass, as in the Rust crate
 func yamlEntries(text string) ([]entry, *ConfigError) {
 	it := &yamlIter{text: text, secIndent: -1}
 	var out []entry
