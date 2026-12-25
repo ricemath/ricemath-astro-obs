@@ -61,6 +61,7 @@ pub const SPECTRAL_NAMES: [&CStr; 16] = [
 ];
 
 /// The name of a function number: `FUNCTION_NAMES` first, then `SPECTRAL_NAMES`.
+#[must_use]
 pub fn name_of(i: usize) -> Option<&'static CStr> {
     FUNCTION_NAMES
         .get(i)
