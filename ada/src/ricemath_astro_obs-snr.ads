@@ -1,9 +1,12 @@
 --  CCD signal to noise and its quadratic inverses. Rates use electrons/time
 --  (sky and dark per pixel), noise electrons rms/pixel, exposure time units.
 
+with Ricemath_Astro_Obs.Uncertainty;
+
 generic
    type Real is digits <>;
 package Ricemath_Astro_Obs.Snr with SPARK_Mode => Off is
+   package Unc is new Ricemath_Astro_Obs.Uncertainty (Real);
    --  Float arithmetic and elementary functions require SPARK Off.
    type Result (Ok : Boolean := True) is record
       case Ok is
@@ -44,4 +47,20 @@ package Ricemath_Astro_Obs.Snr with SPARK_Mode => Off is
      (Snr, Exposure, Sky_Rate, Dark_Rate                 : Real;
       Read_Noise, Digitization_Noise, Pixels, Sky_Pixels : Real) return Result;
    --  Rate inverse with n*(1+n/nB), hypot(R,G); electrons/time; errors above.
+   --  Uncertainty overloads: the inputs are Measured, in the plain order.
+   --  The value is the plain result. Failures raise the exceptions of Unc.
+   function Exposure_Time
+     (Snr, Source_Rate, Sky_Rate, Dark_Rate, Read_Noise, Pixels : Unc.Measured;
+      Correlation : Unc.Matrix := Unc.Identity (6)) return Unc.Propagated;
+   function Limiting_Source_Rate
+     (Snr, Exposure, Sky_Rate, Dark_Rate, Read_Noise, Pixels : Unc.Measured;
+      Correlation : Unc.Matrix := Unc.Identity (6)) return Unc.Propagated;
+   function Exposure_Time_Ccd
+     (Snr, Source_Rate, Sky_Rate, Dark_Rate              : Unc.Measured;
+      Read_Noise, Digitization_Noise, Pixels, Sky_Pixels : Unc.Measured;
+      Correlation : Unc.Matrix := Unc.Identity (8)) return Unc.Propagated;
+   function Limiting_Source_Rate_Ccd
+     (Snr, Exposure, Sky_Rate, Dark_Rate                 : Unc.Measured;
+      Read_Noise, Digitization_Noise, Pixels, Sky_Pixels : Unc.Measured;
+      Correlation : Unc.Matrix := Unc.Identity (8)) return Unc.Propagated;
 end Ricemath_Astro_Obs.Snr;
