@@ -99,3 +99,7 @@ the other side) is not a seam.
 | `line_width_intrinsic` | spectrum | not in scope | uncertain and f32 forms of the spectrum functions are not written yet (see docs/expansion/spectrum-conventions-rs.md); row written by hand | | |
 | `k_correction_power_law` | spectrum | not in scope | uncertain and f32 forms of the spectrum functions are not written yet (see docs/expansion/spectrum-conventions-rs.md); row written by hand | | |
 | `log10_nu_l_nu` | spectrum | not in scope | uncertain and f32 forms of the spectrum functions are not written yet (see docs/expansion/spectrum-conventions-rs.md); row written by hand | | |
+
+## COBOL
+
+Each function of this scope has a `-U` entry in `cobol/` (program `RMUNC64`, copybook `RMASTROU.cpy`). The test `tests/cobol_uncertain_coverage.rs` (in the gate) fails when a function with a `_u` or `_propagate` form in `capi/include/` has no entry; its list of functions that cannot have one is empty. The page is `docs/cobol.md`.
