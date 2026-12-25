@@ -121,6 +121,12 @@ The parameter list applies to both versions in a row. Each scalar result is a
 | `airmass_plane_parallel`, `airmass_plane_parallel_f32` | `rm_astroobs_airmass_plane_parallel`, `rm_astroobs_airmass_plane_parallel_f32` | `zenith` | `float` |
 | `airmass_spherical`, `airmass_spherical_f32` | `rm_astroobs_airmass_spherical`, `rm_astroobs_airmass_spherical_f32` | `zenith, radius_ratio` | `float` |
 | `airmass_exponential`, `airmass_exponential_f32` | `rm_astroobs_airmass_exponential`, `rm_astroobs_airmass_exponential_f32` | `zenith, radius_ratio` | `float` |
+| `airmass_young_irvine`, `airmass_young_irvine_f32` | `rm_astroobs_airmass_young_irvine`, `rm_astroobs_airmass_young_irvine_f32` | `zenith` | `float` |
+| `airmass_hardie`, `airmass_hardie_f32` | `rm_astroobs_airmass_hardie`, `rm_astroobs_airmass_hardie_f32` | `zenith` | `float` |
+| `airmass_rozenberg`, `airmass_rozenberg_f32` | `rm_astroobs_airmass_rozenberg`, `rm_astroobs_airmass_rozenberg_f32` | `zenith` | `float` |
+| `airmass_kasten_young`, `airmass_kasten_young_f32` | `rm_astroobs_airmass_kasten_young`, `rm_astroobs_airmass_kasten_young_f32` | `zenith` | `float` |
+| `airmass_young`, `airmass_young_f32` | `rm_astroobs_airmass_young`, `rm_astroobs_airmass_young_f32` | `zenith` | `float` |
+| `airmass_pickering`, `airmass_pickering_f32` | `rm_astroobs_airmass_pickering`, `rm_astroobs_airmass_pickering_f32` | `zenith` | `float` |
 | `observed_magnitude`, `observed_magnitude_f32` | `rm_astroobs_observed_magnitude`, `rm_astroobs_observed_magnitude_f32` | `magnitude, coefficient, airmass` | `float` |
 | `extra_atmospheric_magnitude`, `extra_atmospheric_magnitude_f32` | `rm_astroobs_extra_atmospheric_magnitude`, `rm_astroobs_extra_atmospheric_magnitude_f32` | `magnitude, coefficient, airmass` | `float` |
 | `transmission`, `transmission_f32` | `rm_astroobs_transmission`, `rm_astroobs_transmission_f32` | `optical_depth, airmass` | `float` |

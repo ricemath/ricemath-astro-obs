@@ -40,6 +40,24 @@
              WHEN "airmass_exponential"
                CALL STATIC "rm_astroobs_airmass_exponential" USING BY VALUE WS-P(1) WS-P(2)
                  BY REFERENCE LS-OUT(1) LS-DETAIL RETURNING LS-RC
+             WHEN "airmass_young_irvine"
+               CALL STATIC "rm_astroobs_airmass_young_irvine" USING BY VALUE WS-P(1)
+                 BY REFERENCE LS-OUT(1) LS-DETAIL RETURNING LS-RC
+             WHEN "airmass_hardie"
+               CALL STATIC "rm_astroobs_airmass_hardie" USING BY VALUE WS-P(1)
+                 BY REFERENCE LS-OUT(1) LS-DETAIL RETURNING LS-RC
+             WHEN "airmass_rozenberg"
+               CALL STATIC "rm_astroobs_airmass_rozenberg" USING BY VALUE WS-P(1)
+                 BY REFERENCE LS-OUT(1) LS-DETAIL RETURNING LS-RC
+             WHEN "airmass_kasten_young"
+               CALL STATIC "rm_astroobs_airmass_kasten_young" USING BY VALUE WS-P(1)
+                 BY REFERENCE LS-OUT(1) LS-DETAIL RETURNING LS-RC
+             WHEN "airmass_young"
+               CALL STATIC "rm_astroobs_airmass_young" USING BY VALUE WS-P(1)
+                 BY REFERENCE LS-OUT(1) LS-DETAIL RETURNING LS-RC
+             WHEN "airmass_pickering"
+               CALL STATIC "rm_astroobs_airmass_pickering" USING BY VALUE WS-P(1)
+                 BY REFERENCE LS-OUT(1) LS-DETAIL RETURNING LS-RC
              WHEN "refraction_from_apparent"
                CALL STATIC "rm_astroobs_refraction_from_apparent" USING BY VALUE WS-P(1) WS-P(2)
                  BY REFERENCE LS-OUT(1) LS-DETAIL RETURNING LS-RC

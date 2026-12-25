@@ -30,6 +30,30 @@ static int32_t call_airmass_exponential_f64(const double *const *a, const size_t
 { (void)n; return rm_astroobs_airmass_exponential(a[0][0], a[1][0], out, detail); }
 static int32_t call_airmass_exponential_f32(const float *const *a, const size_t *n, float *out, rm_astroobs_error_detail *detail)
 { (void)n; return rm_astroobs_airmass_exponential_f32(a[0][0], a[1][0], out, detail); }
+static int32_t call_airmass_young_irvine_f64(const double *const *a, const size_t *n, double *out, rm_astroobs_error_detail *detail)
+{ (void)n; return rm_astroobs_airmass_young_irvine(a[0][0], out, detail); }
+static int32_t call_airmass_young_irvine_f32(const float *const *a, const size_t *n, float *out, rm_astroobs_error_detail *detail)
+{ (void)n; return rm_astroobs_airmass_young_irvine_f32(a[0][0], out, detail); }
+static int32_t call_airmass_hardie_f64(const double *const *a, const size_t *n, double *out, rm_astroobs_error_detail *detail)
+{ (void)n; return rm_astroobs_airmass_hardie(a[0][0], out, detail); }
+static int32_t call_airmass_hardie_f32(const float *const *a, const size_t *n, float *out, rm_astroobs_error_detail *detail)
+{ (void)n; return rm_astroobs_airmass_hardie_f32(a[0][0], out, detail); }
+static int32_t call_airmass_rozenberg_f64(const double *const *a, const size_t *n, double *out, rm_astroobs_error_detail *detail)
+{ (void)n; return rm_astroobs_airmass_rozenberg(a[0][0], out, detail); }
+static int32_t call_airmass_rozenberg_f32(const float *const *a, const size_t *n, float *out, rm_astroobs_error_detail *detail)
+{ (void)n; return rm_astroobs_airmass_rozenberg_f32(a[0][0], out, detail); }
+static int32_t call_airmass_kasten_young_f64(const double *const *a, const size_t *n, double *out, rm_astroobs_error_detail *detail)
+{ (void)n; return rm_astroobs_airmass_kasten_young(a[0][0], out, detail); }
+static int32_t call_airmass_kasten_young_f32(const float *const *a, const size_t *n, float *out, rm_astroobs_error_detail *detail)
+{ (void)n; return rm_astroobs_airmass_kasten_young_f32(a[0][0], out, detail); }
+static int32_t call_airmass_young_f64(const double *const *a, const size_t *n, double *out, rm_astroobs_error_detail *detail)
+{ (void)n; return rm_astroobs_airmass_young(a[0][0], out, detail); }
+static int32_t call_airmass_young_f32(const float *const *a, const size_t *n, float *out, rm_astroobs_error_detail *detail)
+{ (void)n; return rm_astroobs_airmass_young_f32(a[0][0], out, detail); }
+static int32_t call_airmass_pickering_f64(const double *const *a, const size_t *n, double *out, rm_astroobs_error_detail *detail)
+{ (void)n; return rm_astroobs_airmass_pickering(a[0][0], out, detail); }
+static int32_t call_airmass_pickering_f32(const float *const *a, const size_t *n, float *out, rm_astroobs_error_detail *detail)
+{ (void)n; return rm_astroobs_airmass_pickering_f32(a[0][0], out, detail); }
 static int32_t call_refraction_from_apparent_f64(const double *const *a, const size_t *n, double *out, rm_astroobs_error_detail *detail)
 { (void)n; return rm_astroobs_refraction_from_apparent(a[0][0], a[1][0], out, detail); }
 static int32_t call_refraction_from_apparent_f32(const float *const *a, const size_t *n, float *out, rm_astroobs_error_detail *detail)
@@ -558,6 +582,12 @@ static const rm_mex_entry rm_mex_table[] = {
     {"airmass_plane_parallel", 1, 0, 0, call_airmass_plane_parallel_f64, call_airmass_plane_parallel_f32, "zenith", prop_airmass_plane_parallel_f64, prop_airmass_plane_parallel_f32},
     {"airmass_spherical", 2, 0, 0, call_airmass_spherical_f64, call_airmass_spherical_f32, "zenith,radius_ratio", prop_airmass_spherical_f64, prop_airmass_spherical_f32},
     {"airmass_exponential", 2, 0, 0, call_airmass_exponential_f64, call_airmass_exponential_f32, "zenith,radius_ratio", prop_airmass_exponential_f64, prop_airmass_exponential_f32},
+    {"airmass_young_irvine", 1, 0, 0, call_airmass_young_irvine_f64, call_airmass_young_irvine_f32, "zenith", NULL, NULL},
+    {"airmass_hardie", 1, 0, 0, call_airmass_hardie_f64, call_airmass_hardie_f32, "zenith", NULL, NULL},
+    {"airmass_rozenberg", 1, 0, 0, call_airmass_rozenberg_f64, call_airmass_rozenberg_f32, "zenith", NULL, NULL},
+    {"airmass_kasten_young", 1, 0, 0, call_airmass_kasten_young_f64, call_airmass_kasten_young_f32, "zenith", NULL, NULL},
+    {"airmass_young", 1, 0, 0, call_airmass_young_f64, call_airmass_young_f32, "zenith", NULL, NULL},
+    {"airmass_pickering", 1, 0, 0, call_airmass_pickering_f64, call_airmass_pickering_f32, "zenith", NULL, NULL},
     {"refraction_from_apparent", 2, 0, 0, call_refraction_from_apparent_f64, call_refraction_from_apparent_f32, "apparent_zenith,index", prop_refraction_from_apparent_f64, prop_refraction_from_apparent_f32},
     {"refraction_from_true", 2, 0, 0, call_refraction_from_true_f64, call_refraction_from_true_f32, "true_zenith,index", prop_refraction_from_true_f64, prop_refraction_from_true_f32},
     {"differential_refraction", 3, 0, 0, call_differential_refraction_f64, call_differential_refraction_f32, "true_zenith,index_1,index_2", prop_differential_refraction_f64, prop_differential_refraction_f32},

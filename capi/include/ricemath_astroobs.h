@@ -52,6 +52,24 @@ int32_t rm_astroobs_airmass_spherical_f32(float zenith, float radius_ratio, floa
 /* Result: dimensionless. */
 int32_t rm_astroobs_airmass_exponential(double zenith, double radius_ratio, double *out, rm_astroobs_error_detail *detail);
 int32_t rm_astroobs_airmass_exponential_f32(float zenith, float radius_ratio, float *out, rm_astroobs_error_detail *detail);
+/* Result: dimensionless. */
+int32_t rm_astroobs_airmass_young_irvine(double zenith, double *out, rm_astroobs_error_detail *detail);
+int32_t rm_astroobs_airmass_young_irvine_f32(float zenith, float *out, rm_astroobs_error_detail *detail);
+/* Result: dimensionless. */
+int32_t rm_astroobs_airmass_hardie(double zenith, double *out, rm_astroobs_error_detail *detail);
+int32_t rm_astroobs_airmass_hardie_f32(float zenith, float *out, rm_astroobs_error_detail *detail);
+/* Result: dimensionless. */
+int32_t rm_astroobs_airmass_rozenberg(double zenith, double *out, rm_astroobs_error_detail *detail);
+int32_t rm_astroobs_airmass_rozenberg_f32(float zenith, float *out, rm_astroobs_error_detail *detail);
+/* Result: dimensionless. */
+int32_t rm_astroobs_airmass_kasten_young(double zenith, double *out, rm_astroobs_error_detail *detail);
+int32_t rm_astroobs_airmass_kasten_young_f32(float zenith, float *out, rm_astroobs_error_detail *detail);
+/* Result: dimensionless. */
+int32_t rm_astroobs_airmass_young(double zenith, double *out, rm_astroobs_error_detail *detail);
+int32_t rm_astroobs_airmass_young_f32(float zenith, float *out, rm_astroobs_error_detail *detail);
+/* Result: dimensionless. */
+int32_t rm_astroobs_airmass_pickering(double zenith, double *out, rm_astroobs_error_detail *detail);
+int32_t rm_astroobs_airmass_pickering_f32(float zenith, float *out, rm_astroobs_error_detail *detail);
 /* Result: radians. */
 int32_t rm_astroobs_refraction_from_apparent(double apparent_zenith, double index, double *out, rm_astroobs_error_detail *detail);
 int32_t rm_astroobs_refraction_from_apparent_f32(float apparent_zenith, float index, float *out, rm_astroobs_error_detail *detail);

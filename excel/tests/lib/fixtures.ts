@@ -23,8 +23,20 @@ export async function results(file: string): Promise<string[][]> {
 export async function fixtures(name: string): Promise<string[]> {
   assert.match(
     name,
-    /^(values|ccdeq|horizonrate|magsum|shellrefraction|wavelaw|seeing|ozone)(_f32)?$/,
+    /^(values|ccdeq|horizonrate|magsum|shellrefraction|wavelaw|seeing|ozone|airmass)(_f32)?$/,
   );
+  if (name === "airmass") {
+    // The air mass table has no header row: the function name is the first column.
+    const table = await readFile(
+      new URL("../../../tests/data/airmass_formulas.tsv", import.meta.url),
+      "utf8",
+    );
+    return table
+      .trim()
+      .split("\n")
+      .filter((line: string): boolean => !line.startsWith("#"))
+      .map((line: string): string => line.split("\t")[0] ?? "");
+  }
   const folder = name.startsWith("values") || name.startsWith("seeing") ? "fixtures" : "data";
   const text = await readFile(
     new URL(`../../../tests/${folder}/${name}.tsv`, import.meta.url),

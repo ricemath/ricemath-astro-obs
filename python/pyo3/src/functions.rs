@@ -172,6 +172,42 @@ scalar!(
     radius_ratio
 );
 scalar!(
+    airmass,
+    airmass_young_irvine,
+    airmass_young_irvine_f32,
+    zenith
+);
+scalar!(
+    airmass,
+    airmass_hardie,
+    airmass_hardie_f32,
+    zenith
+);
+scalar!(
+    airmass,
+    airmass_rozenberg,
+    airmass_rozenberg_f32,
+    zenith
+);
+scalar!(
+    airmass,
+    airmass_kasten_young,
+    airmass_kasten_young_f32,
+    zenith
+);
+scalar!(
+    airmass,
+    airmass_young,
+    airmass_young_f32,
+    zenith
+);
+scalar!(
+    airmass,
+    airmass_pickering,
+    airmass_pickering_f32,
+    zenith
+);
+scalar!(
     chapman,
     airmass_exponential,
     airmass_exponential_f32,
@@ -773,6 +809,18 @@ fn add_group_0(m: &Bound<'_, PyModule>) -> PyResult<()> {
         airmass_spherical_f32,
         airmass_exponential,
         airmass_exponential_f32,
+        airmass_young_irvine,
+        airmass_young_irvine_f32,
+        airmass_hardie,
+        airmass_hardie_f32,
+        airmass_rozenberg,
+        airmass_rozenberg_f32,
+        airmass_kasten_young,
+        airmass_kasten_young_f32,
+        airmass_young,
+        airmass_young_f32,
+        airmass_pickering,
+        airmass_pickering_f32,
         observed_magnitude,
         observed_magnitude_f32,
         extra_atmospheric_magnitude,

@@ -51,6 +51,12 @@ Excel locale's argument separators and decimal separator.
 | `ASTROOBS.AIRMASS_PLANE_PARALLEL` | `zenith`: Zenith distance in radians, finite in [0, pi/2). | `rm_astroobs_airmass_plane_parallel` |
 | `ASTROOBS.AIRMASS_SPHERICAL` | `zenith`: Zenith distance in radians, finite in [0, pi/2].; `radius_ratio`: Planet radius / atmosphere height, dimensionless, finite in (0, Number.MAX_VALUE/4]. | `rm_astroobs_airmass_spherical` |
 | `ASTROOBS.AIRMASS_EXPONENTIAL` | `zenith`: Zenith distance in radians, finite in [0, pi/2].; `radius_ratio`: Planet radius / scale height, dimensionless, finite in (0, Number.MAX_VALUE/4]. | `rm_astroobs_airmass_exponential` |
+| `ASTROOBS.AIRMASS_YOUNG_IRVINE` | `zenith`: True zenith distance in radians, finite in [0, 80 degrees]. | `rm_astroobs_airmass_young_irvine` |
+| `ASTROOBS.AIRMASS_HARDIE` | `zenith`: Apparent zenith distance in radians, finite in [0, 85 degrees]. | `rm_astroobs_airmass_hardie` |
+| `ASTROOBS.AIRMASS_ROZENBERG` | `zenith`: Apparent zenith distance in radians, finite in [0, pi/2]. | `rm_astroobs_airmass_rozenberg` |
+| `ASTROOBS.AIRMASS_KASTEN_YOUNG` | `zenith`: Apparent zenith distance in radians, finite in [0, pi/2]. | `rm_astroobs_airmass_kasten_young` |
+| `ASTROOBS.AIRMASS_YOUNG` | `zenith`: True zenith distance in radians, finite in [0, pi/2]. | `rm_astroobs_airmass_young` |
+| `ASTROOBS.AIRMASS_PICKERING` | `zenith`: Apparent zenith distance in radians, finite in [0, pi/2]. | `rm_astroobs_airmass_pickering` |
 | `ASTROOBS.OBSERVED_MAGNITUDE` | `magnitude`: Extra-atmospheric magnitude in mag, finite.; `coefficient`: Extinction in mag per unit airmass, finite, either sign.; `airmass`: Dimensionless airmass, finite and at least zero. | `rm_astroobs_observed_magnitude` |
 | `ASTROOBS.EXTRA_ATMOSPHERIC_MAGNITUDE` | `magnitude`: Observed magnitude in mag, finite.; `coefficient`: Extinction in mag per unit airmass, finite, either sign.; `airmass`: Dimensionless airmass, finite and at least zero. | `rm_astroobs_extra_atmospheric_magnitude` |
 | `ASTROOBS.TRANSMISSION` | `optical_depth`: Dimensionless optical depth, finite and at least zero.; `airmass`: Dimensionless airmass, finite and at least zero. | `rm_astroobs_transmission` |
