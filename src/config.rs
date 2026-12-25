@@ -65,6 +65,11 @@ impl ConfigErrorKind {
     /// use ricemath_astro_obs::config::ConfigErrorKind;
     /// assert_eq!(ConfigErrorKind::UnknownKey.text(), "unknown key");
     /// ```
+    ///
+    /// # References
+    ///
+    /// - Method: `docs/methods/config.md#configerrorkindtext` (kind: definition).
+    /// - No source text was read for this function.
     #[must_use]
     pub const fn text(self) -> &'static str {
         match self {
@@ -777,6 +782,11 @@ impl Settings {
     /// let mut s = Settings::DEFAULT;
     /// assert_eq!(s.apply_yaml("astroobs:\n  st_zero_point: 21.2\n"), Ok(1));
     /// ```
+    ///
+    /// # References
+    ///
+    /// - Method: `docs/methods/config.md#settingsapply_yaml` (kind: definition).
+    /// - No source text was read for this function.
     pub fn apply_yaml(&mut self, text: &str) -> Result<usize, ConfigError> {
         self.apply_entries(&YamlIter::new(text))
     }
@@ -805,6 +815,11 @@ impl Settings {
     /// let mut s = Settings::DEFAULT;
     /// assert_eq!(s.apply_env_text("RICEMATH_ASTROOBS_ST_ZERO_POINT=21.2\n"), Ok(1));
     /// ```
+    ///
+    /// # References
+    ///
+    /// - Method: `docs/methods/config.md#settingsapply_env_text` (kind: definition).
+    /// - No source text was read for this function.
     pub fn apply_env_text(&mut self, text: &str) -> Result<usize, ConfigError> {
         self.apply_entries(&EnvIter {
             text,
@@ -836,6 +851,11 @@ impl Settings {
     /// let mut s = Settings::DEFAULT;
     /// assert_eq!(s.apply_env_var("HOME", "x"), Ok(false));
     /// ```
+    ///
+    /// # References
+    ///
+    /// - Method: `docs/methods/config.md#settingsapply_env_var` (kind: definition).
+    /// - No source text was read for this function.
     pub fn apply_env_var(&mut self, name: &str, value: &str) -> Result<bool, ConfigError> {
         if !name.starts_with(PREFIX) {
             return Ok(false);
@@ -865,6 +885,11 @@ impl Settings {
     /// use ricemath_astro_obs::settings::Settings;
     /// assert_eq!(Settings::from_yaml("").unwrap(), Settings::DEFAULT);
     /// ```
+    ///
+    /// # References
+    ///
+    /// - Method: `docs/methods/config.md#settingsfrom_yaml` (kind: definition).
+    /// - No source text was read for this function.
     pub fn from_yaml(text: &str) -> Result<Self, ConfigError> {
         let mut s = Self::DEFAULT;
         s.apply_yaml(text)?;

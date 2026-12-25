@@ -350,6 +350,10 @@ step "user text: no plan row, no task name, no Row or task before a task name (s
 python3 -I tools/check_user_text.py --self-test
 python3 -I tools/check_user_text.py
 
+step "bibliography register: tests of the check, then the check (standard-library check)"
+python3 -I tests/bibliography/run.py
+python3 -I tools/bibliography.py --check
+
 step "user pages match docs/pages/functions.md (standard-library check)"
 python3 -I tools/check_pages.py --self-test
 python3 -I tools/check_pages.py
