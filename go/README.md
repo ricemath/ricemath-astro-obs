@@ -207,7 +207,7 @@ The type `LineFit[T]` holds the result of `LangleyFit`. The constraint `Float` i
 
 ### `AirmassYoungIrvine`
 
-- **In plain words:** Tells you how much air a star's light crosses, with the published formula of Young and Irvine. It takes a true zenith distance.
+- **In plain words:** Gives how much air a star's light crosses, for a true zenith angle, by the Young and Irvine fit. Use it up to 80 degrees from the zenith.
 
 - **Call:** `func AirmassYoungIrvine[T Float](zenith T) (T, error)`. Pass `float32` values for a `float32` result, or `float64` values for a `float64` result.
 - **Inputs:**
@@ -236,7 +236,7 @@ The type `LineFit[T]` holds the result of `LangleyFit`. The constraint `Float` i
 
 ### `AirmassHardie`
 
-- **In plain words:** Tells you how much air a star's light crosses, with the published formula of Hardie. It takes a apparent zenith distance.
+- **In plain words:** Gives how much air a star's light crosses, for an apparent zenith angle, by the Hardie fit. Use it up to 85 degrees from the zenith.
 
 - **Call:** `func AirmassHardie[T Float](zenith T) (T, error)`. Pass `float32` values for a `float32` result, or `float64` values for a `float64` result.
 - **Inputs:**
@@ -265,7 +265,7 @@ The type `LineFit[T]` holds the result of `LangleyFit`. The constraint `Float` i
 
 ### `AirmassRozenberg`
 
-- **In plain words:** Tells you how much air a star's light crosses, with the published formula of Rozenberg. It takes a apparent zenith distance.
+- **In plain words:** Gives how much air a star's light crosses, for an apparent zenith angle, by the Rozenberg fit. Use it from the zenith to the horizon; it gives 40 at the horizon.
 
 - **Call:** `func AirmassRozenberg[T Float](zenith T) (T, error)`. Pass `float32` values for a `float32` result, or `float64` values for a `float64` result.
 - **Inputs:**
@@ -294,7 +294,7 @@ The type `LineFit[T]` holds the result of `LangleyFit`. The constraint `Float` i
 
 ### `AirmassKastenYoung`
 
-- **In plain words:** Tells you how much air a star's light crosses, with the published formula of Kasten and Young. It takes a apparent zenith distance.
+- **In plain words:** Gives how much air a star's light crosses, for an apparent zenith angle, by the Kasten and Young fit. Use it from the zenith to the horizon; it gives about 38 at the horizon.
 
 - **Call:** `func AirmassKastenYoung[T Float](zenith T) (T, error)`. Pass `float32` values for a `float32` result, or `float64` values for a `float64` result.
 - **Inputs:**
@@ -323,7 +323,7 @@ The type `LineFit[T]` holds the result of `LangleyFit`. The constraint `Float` i
 
 ### `AirmassYoung`
 
-- **In plain words:** Tells you how much air a star's light crosses, with the published formula of Young. It takes a true zenith distance.
+- **In plain words:** Gives how much air a star's light crosses, for a true zenith angle, by the Young fit of 1994. Use it from the zenith to the horizon.
 
 - **Call:** `func AirmassYoung[T Float](zenith T) (T, error)`. Pass `float32` values for a `float32` result, or `float64` values for a `float64` result.
 - **Inputs:**
@@ -352,7 +352,7 @@ The type `LineFit[T]` holds the result of `LangleyFit`. The constraint `Float` i
 
 ### `AirmassPickering`
 
-- **In plain words:** Tells you how much air a star's light crosses, with the published formula of Pickering. It takes a apparent zenith distance.
+- **In plain words:** Gives how much air a star's light crosses, for an apparent zenith angle, by the Pickering fit. Use it from the zenith to the horizon; it gives about 38.8 at the horizon.
 
 - **Call:** `func AirmassPickering[T Float](zenith T) (T, error)`. Pass `float32` values for a `float32` result, or `float64` values for a `float64` result.
 - **Inputs:**

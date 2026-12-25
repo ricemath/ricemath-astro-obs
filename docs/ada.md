@@ -316,7 +316,7 @@ R : constant Inst.Result := Inst.Airmass_Spherical (Zenith => 0.5, Radius_Ratio 
 
 ### `Airmass_Young_Irvine`
 
-**In plain words:** Tells you how much air a star's light crosses, with the published formula of Young and Irvine. It takes a true zenith distance.
+**In plain words:** Gives how much air a star's light crosses, for a true zenith angle, by the Young and Irvine fit. Use it up to 80 degrees from the zenith.
 
 **Ada call:** in package `Ricemath_Astro_Obs.Airmass`.
 
@@ -339,7 +339,7 @@ R : constant Inst.Result := Inst.Airmass_Young_Irvine (Zenith => 0.5);
 
 ### `Airmass_Hardie`
 
-**In plain words:** Tells you how much air a star's light crosses, with the published formula of Hardie. It takes a apparent zenith distance.
+**In plain words:** Gives how much air a star's light crosses, for an apparent zenith angle, by the Hardie fit. Use it up to 85 degrees from the zenith.
 
 **Ada call:** in package `Ricemath_Astro_Obs.Airmass`.
 
@@ -362,7 +362,7 @@ R : constant Inst.Result := Inst.Airmass_Hardie (Zenith => 0.5);
 
 ### `Airmass_Rozenberg`
 
-**In plain words:** Tells you how much air a star's light crosses, with the published formula of Rozenberg. It takes a apparent zenith distance.
+**In plain words:** Gives how much air a star's light crosses, for an apparent zenith angle, by the Rozenberg fit. Use it from the zenith to the horizon; it gives 40 at the horizon.
 
 **Ada call:** in package `Ricemath_Astro_Obs.Airmass`.
 
@@ -385,7 +385,7 @@ R : constant Inst.Result := Inst.Airmass_Rozenberg (Zenith => 0.5);
 
 ### `Airmass_Kasten_Young`
 
-**In plain words:** Tells you how much air a star's light crosses, with the published formula of Kasten and Young. It takes a apparent zenith distance.
+**In plain words:** Gives how much air a star's light crosses, for an apparent zenith angle, by the Kasten and Young fit. Use it from the zenith to the horizon; it gives about 38 at the horizon.
 
 **Ada call:** in package `Ricemath_Astro_Obs.Airmass`.
 
@@ -408,7 +408,7 @@ R : constant Inst.Result := Inst.Airmass_Kasten_Young (Zenith => 0.5);
 
 ### `Airmass_Young`
 
-**In plain words:** Tells you how much air a star's light crosses, with the published formula of Young. It takes a true zenith distance.
+**In plain words:** Gives how much air a star's light crosses, for a true zenith angle, by the Young fit of 1994. Use it from the zenith to the horizon.
 
 **Ada call:** in package `Ricemath_Astro_Obs.Airmass`.
 
@@ -431,7 +431,7 @@ R : constant Inst.Result := Inst.Airmass_Young (Zenith => 0.5);
 
 ### `Airmass_Pickering`
 
-**In plain words:** Tells you how much air a star's light crosses, with the published formula of Pickering. It takes a apparent zenith distance.
+**In plain words:** Gives how much air a star's light crosses, for an apparent zenith angle, by the Pickering fit. Use it from the zenith to the horizon; it gives about 38.8 at the horizon.
 
 **Ada call:** in package `Ricemath_Astro_Obs.Airmass`.
 
