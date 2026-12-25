@@ -281,8 +281,8 @@ class Settings:
     def copy(self) -> Self:
         """Return an independent copy with the same values and sources."""
         other = type(self)()
-        _C.memmove(other._block, self._block, _SIZE)  # noqa: SLF001
-        other._source = dict(self._source)  # noqa: SLF001
+        _C.memmove(other._block, self._block, _SIZE)
+        other._source = dict(self._source)
         return other
 
     def __eq__(self, other: object) -> bool:
@@ -304,7 +304,7 @@ def _probe() -> frozenset[str]:
         out = _C.c_double()
         detail = Detail()
         key = (str(row["key"]) + "_sd").encode()
-        code = LIB.rm_astroobs_settings_get(probe._block, key, _C.byref(out), _C.byref(detail))  # noqa: SLF001
+        code = LIB.rm_astroobs_settings_get(probe._block, key, _C.byref(out), _C.byref(detail))
         if code == 0:
             found.add(str(row["key"]))
     return frozenset(found)
@@ -355,8 +355,8 @@ def _from_process() -> Settings:
     result = Settings()
     named = os.environ.get(CONFIG_ENV)
     if named:
-        result._apply_file(named)  # noqa: SLF001
-    result._apply_environ(os.environ)  # noqa: SLF001
+        result._apply_file(named)
+    result._apply_environ(os.environ)
     return result
 
 
@@ -420,7 +420,7 @@ def _with_function(name: str) -> Callable[..., float]:
         values = signature.bind(*args, **kwargs).arguments.values()
         out = _C.c_double()
         detail = Detail()
-        code = function(used._block, *values, _C.byref(out), _C.byref(detail))  # noqa: SLF001
+        code = function(used._block, *values, _C.byref(out), _C.byref(detail))
         check(code, detail)
         return out.value
 
