@@ -361,35 +361,45 @@ func yamlEntries(text string) ([]entry, *ConfigError) {
 			continue
 		case mine:
 		}
-		if body == "-" || strings.HasPrefix(body, "- ") {
-			return out, cerr(NotSupported, no, lineRange)
-		}
-		if split < 0 {
-			return out, cerr(BadSyntax, no, lineRange)
-		}
-		key := trimEnd(body[:split])
-		afterColon := body[split+1:]
-		value := strings.TrimLeftFunc(afterColon, unicode.IsSpace)
-		keyRange := rng{u32(bodyStart), u32(bodyStart + len(key))}
-		if !validKey(key) {
-			return out, cerr(badKeyKind(key), no, keyRange)
-		}
-		at := where{no: no, indent: indent, keyRange: keyRange, lineRange: lineRange}
-		full, setLine, skip, e := it.memberTarget(key, value, at)
+		ent, skip, e := it.memberEntry(body, bodyStart, no, indent, split)
 		if e != nil {
 			return out, e
 		}
-		if skip {
-			continue
+		if !skip {
+			out = append(out, ent)
 		}
-		valueAt := bodyStart + split + 1 + (len(afterColon) - len(value))
-		inner, o, kind, okv := parseValue(value)
-		if !okv {
-			return out, cerr(kind, no, rng{u32(valueAt), u32(valueAt + len(value))})
-		}
-		vs := valueAt + o
-		out = append(out, entry{key: full, value: inner, line: no, keyRange: keyRange, valueRange: rng{u32(vs), u32(vs + len(inner))}, setLine: setLine})
 	}
+}
+
+// memberEntry reads one line inside the section; skip is true for a block header.
+func (it *yamlIter) memberEntry(body string, bodyStart int, no uint32, indent, split int) (ent entry, skip bool, e *ConfigError) {
+	lineRange := rng{u32(bodyStart), u32(bodyStart + len(body))}
+	if body == "-" || strings.HasPrefix(body, "- ") {
+		return ent, false, cerr(NotSupported, no, lineRange)
+	}
+	if split < 0 {
+		return ent, false, cerr(BadSyntax, no, lineRange)
+	}
+	key := trimEnd(body[:split])
+	afterColon := body[split+1:]
+	value := strings.TrimLeftFunc(afterColon, unicode.IsSpace)
+	keyRange := rng{u32(bodyStart), u32(bodyStart + len(key))}
+	if !validKey(key) {
+		return ent, false, cerr(badKeyKind(key), no, keyRange)
+	}
+	at := where{no: no, indent: indent, keyRange: keyRange, lineRange: lineRange}
+	full, setLine, skip, e := it.memberTarget(key, value, at)
+	if e != nil || skip {
+		return ent, skip, e
+	}
+	valueAt := bodyStart + split + 1 + (len(afterColon) - len(value))
+	inner, o, kind, okv := parseValue(value)
+	if !okv {
+		return ent, false, cerr(kind, no, rng{u32(valueAt), u32(valueAt + len(value))})
+	}
+	vs := valueAt + o
+	ent = entry{key: full, value: inner, line: no, keyRange: keyRange, valueRange: rng{u32(vs), u32(vs + len(inner))}, setLine: setLine}
+	return ent, false, nil
 }
 
 func envKey(rest string) (string, bool) {
