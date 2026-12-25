@@ -184,12 +184,12 @@ Each section below shows the `f64` call.
 | [`airmassPlaneParallel`](#airmassplaneparallel) | Tells you how much air a star's light crosses when you treat the air as a flat sheet. |
 | [`airmassSpherical`](#airmassspherical) | Tells you how much air a star's light crosses when the air is a round shell of equal density around the planet. |
 | [`airmassExponential`](#airmassexponential) | Tells you how much air a star's light crosses when the air gets thinner with height, as real air does. |
-| [`airmassYoungIrvine`](#airmassyoungirvine) | Tells you how much air a star's light crosses, by the Young and Irvine formula, for a true zenith angle. |
-| [`airmassHardie`](#airmasshardie) | Tells you how much air a star's light crosses, by the Hardie formula, for a apparent zenith angle. |
-| [`airmassRozenberg`](#airmassrozenberg) | Tells you how much air a star's light crosses, by the Rozenberg formula, for a apparent zenith angle. |
-| [`airmassKastenYoung`](#airmasskastenyoung) | Tells you how much air a star's light crosses, by the Kasten and Young formula, for a apparent zenith angle. |
-| [`airmassYoung`](#airmassyoung) | Tells you how much air a star's light crosses, by the Young formula, for a true zenith angle. |
-| [`airmassPickering`](#airmasspickering) | Tells you how much air a star's light crosses, by the Pickering formula, for a apparent zenith angle. |
+| [`airmassYoungIrvine`](#airmassyoungirvine) | Gives how much air a star's light crosses, for a true zenith angle, by the Young and Irvine fit. Use it up to 80 degrees from the zenith. |
+| [`airmassHardie`](#airmasshardie) | Gives how much air a star's light crosses, for an apparent zenith angle, by the Hardie fit. Use it up to 85 degrees from the zenith. |
+| [`airmassRozenberg`](#airmassrozenberg) | Gives how much air a star's light crosses, for an apparent zenith angle, by the Rozenberg fit. Use it from the zenith to the horizon; it gives 40 at the horizon. |
+| [`airmassKastenYoung`](#airmasskastenyoung) | Gives how much air a star's light crosses, for an apparent zenith angle, by the Kasten and Young fit. Use it from the zenith to the horizon; it gives about 38 at the horizon. |
+| [`airmassYoung`](#airmassyoung) | Gives how much air a star's light crosses, for a true zenith angle, by the Young fit of 1994. Use it from the zenith to the horizon. |
+| [`airmassPickering`](#airmasspickering) | Gives how much air a star's light crosses, for an apparent zenith angle, by the Pickering fit. Use it from the zenith to the horizon; it gives about 38.8 at the horizon. |
 | [`refractionFromApparent`](#refractionfromapparent) | Tells you how much the air lifts a star, when you know where you see it. |
 | [`refractionFromTrue`](#refractionfromtrue) | Tells you how much the air lifts a star, when you know where the star truly is. |
 | [`differentialRefraction`](#differentialrefraction) | Tells you how far apart the air puts two colours of one star. |
@@ -329,7 +329,7 @@ Printed result:
 
 ### `airmassYoungIrvine`
 
-- **In plain words:** Tells you how much air a star's light crosses, by the Young and Irvine formula, for a true zenith angle. Use it for a plain number of air masses without a model of the air.
+- **In plain words:** Gives how much air a star's light crosses, for a true zenith angle, by the Young and Irvine fit. Use it up to 80 degrees from the zenith.
 
 - **Call:** `astro.f64.airmassYoungIrvine(zenith)` (returns `number`). The same call on `astro.f32` rounds the argument and each step to single precision: `astro.f32.airmassYoungIrvine(...)`. It returns a `number`.
 - **Inputs:**
@@ -356,7 +356,7 @@ Printed result:
 
 ### `airmassHardie`
 
-- **In plain words:** Tells you how much air a star's light crosses, by the Hardie formula, for a apparent zenith angle. Use it for a plain number of air masses without a model of the air.
+- **In plain words:** Gives how much air a star's light crosses, for an apparent zenith angle, by the Hardie fit. Use it up to 85 degrees from the zenith.
 
 - **Call:** `astro.f64.airmassHardie(zenith)` (returns `number`). The same call on `astro.f32` rounds the argument and each step to single precision: `astro.f32.airmassHardie(...)`. It returns a `number`.
 - **Inputs:**
@@ -383,7 +383,7 @@ Printed result:
 
 ### `airmassRozenberg`
 
-- **In plain words:** Tells you how much air a star's light crosses, by the Rozenberg formula, for a apparent zenith angle. Use it for a plain number of air masses without a model of the air.
+- **In plain words:** Gives how much air a star's light crosses, for an apparent zenith angle, by the Rozenberg fit. Use it from the zenith to the horizon; it gives 40 at the horizon.
 
 - **Call:** `astro.f64.airmassRozenberg(zenith)` (returns `number`). The same call on `astro.f32` rounds the argument and each step to single precision: `astro.f32.airmassRozenberg(...)`. It returns a `number`.
 - **Inputs:**
@@ -410,7 +410,7 @@ Printed result:
 
 ### `airmassKastenYoung`
 
-- **In plain words:** Tells you how much air a star's light crosses, by the Kasten and Young formula, for a apparent zenith angle. Use it for a plain number of air masses without a model of the air.
+- **In plain words:** Gives how much air a star's light crosses, for an apparent zenith angle, by the Kasten and Young fit. Use it from the zenith to the horizon; it gives about 38 at the horizon.
 
 - **Call:** `astro.f64.airmassKastenYoung(zenith)` (returns `number`). The same call on `astro.f32` rounds the argument and each step to single precision: `astro.f32.airmassKastenYoung(...)`. It returns a `number`.
 - **Inputs:**
@@ -437,7 +437,7 @@ Printed result:
 
 ### `airmassYoung`
 
-- **In plain words:** Tells you how much air a star's light crosses, by the Young formula, for a true zenith angle. Use it for a plain number of air masses without a model of the air.
+- **In plain words:** Gives how much air a star's light crosses, for a true zenith angle, by the Young fit of 1994. Use it from the zenith to the horizon.
 
 - **Call:** `astro.f64.airmassYoung(zenith)` (returns `number`). The same call on `astro.f32` rounds the argument and each step to single precision: `astro.f32.airmassYoung(...)`. It returns a `number`.
 - **Inputs:**
@@ -464,7 +464,7 @@ Printed result:
 
 ### `airmassPickering`
 
-- **In plain words:** Tells you how much air a star's light crosses, by the Pickering formula, for a apparent zenith angle. Use it for a plain number of air masses without a model of the air.
+- **In plain words:** Gives how much air a star's light crosses, for an apparent zenith angle, by the Pickering fit. Use it from the zenith to the horizon; it gives about 38.8 at the horizon.
 
 - **Call:** `astro.f64.airmassPickering(zenith)` (returns `number`). The same call on `astro.f32` rounds the argument and each step to single precision: `astro.f32.airmassPickering(...)`. It returns a `number`.
 - **Inputs:**
