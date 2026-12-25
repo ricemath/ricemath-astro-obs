@@ -246,6 +246,13 @@ ns = [
     "useDynLib(ricemathastroobs, .registration = TRUE)",
 ]
 ns += [f"export({n})" for n, _ in fns]
+SETTINGS_EXPORTS = [
+    "settings_new", "settings_from_file", "settings_from_env", "settings_from_process",
+    "settings_get", "settings_set", "settings_set_named", "settings_apply_yaml",
+    "settings_apply_env_text", "settings_apply_env_var", "settings_yaml",
+    "settings_fingerprint", "settings_validate", "settings_describe", "settings_copy",
+]
+ns += [f"export({n})" for n in SETTINGS_EXPORTS]
 (root / "r/NAMESPACE").write_text("\n".join(ns) + "\n", encoding="utf-8")
 
 DESC = (
@@ -268,8 +275,11 @@ rd += [f"\\alias{{{n}}}" for n, _ in fns]
 rd += ["\\title{Sums for observers of the night sky}", DESC, "\\usage{"]
 for name, kinds in fns:
     args = [a for k, a in kinds if k in ("num", "arr", "sel")]
-    rd.append(f"{name}({', '.join(args if name in DOUBLE_ONLY else [*args, 'single = FALSE'])})")
-rd += ["}", "\\arguments{", ITEM, "\\item{single}{Use the single-precision version.}", "}"]
+    shown = args if name in DOUBLE_ONLY else [*args, "single = FALSE"]
+    if name in WITH_ARGS:
+        shown = [*shown, "settings = NULL"]
+    rd.append(f"{name}({', '.join(shown)})")
+rd += ["}", "\\arguments{", ITEM, "\\item{single}{Use the single-precision version.}", "\\item{settings}{A settings object from \\code{settings_new()}; the selector arguments are then not read.}", "}"]
 rd += [VALUE, "\\examples{", "airmass_plane_parallel(0.5)", "}"]
 (root / "r/man/ricemathastroobs.Rd").write_text("\n".join(rd) + "\n", encoding="utf-8")
 print(len(fns), "functions")
