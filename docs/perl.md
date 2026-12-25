@@ -148,6 +148,22 @@ Arguments are positional. Each name below has a plain version (f64, double preci
 | [`ozone_extinction_magnitude`](#ozone_extinction_magnitude), `ozone_extinction_magnitude_f32` | `optical_depth, airmass` | Number |
 | [`ozone_cross_section_interpolated`](#ozone_cross_section_interpolated), `ozone_cross_section_interpolated_f32` | `wavelengths, cross_sections, wavelength` | Number |
 | [`ozone_optical_depth_from_table`](#ozone_optical_depth_from_table), `ozone_optical_depth_from_table_f32` | `wavelengths, cross_sections, wavelength, dobson` | Number |
+| [`dust_extinction_ratio`](#dust_extinction_ratio) | `curve, wavelength_um, r_v` | Number |
+| [`dust_extinction_coefficient`](#dust_extinction_coefficient) | `curve, wavelength_um, r_v` | Number |
+| [`dust_extinction_magnitude`](#dust_extinction_magnitude) | `curve, wavelength_um, r_v, colour_excess` | Number |
+| [`flux_corrected_for_extinction`](#flux_corrected_for_extinction) | `flux, extinction_magnitude` | Number |
+| [`colour_excess_from_line_ratio`](#colour_excess_from_line_ratio) | `observed_ratio, intrinsic_ratio, k_numerator, k_denominator` | Number |
+| [`stellar_colour_excess`](#stellar_colour_excess) | `nebular_colour_excess, stellar_to_nebular` | Number |
+| [`air_refractivity`](#air_refractivity) | `air_set, vacuum_wavelength` | Number |
+| [`air_wavelength_from_vacuum`](#air_wavelength_from_vacuum) | `air_set, vacuum_wavelength` | Number |
+| [`vacuum_wavelength_from_air`](#vacuum_wavelength_from_air) | `air_set, air_wavelength` | Number |
+| [`velocity_from_redshift`](#velocity_from_redshift) | `convention, redshift` | Number |
+| [`redshift_from_velocity`](#redshift_from_velocity) | `convention, velocity_km_s` | Number |
+| [`velocity_from_wavelength`](#velocity_from_wavelength) | `convention, wavelength, rest_wavelength` | Number |
+| [`line_width_km_s`](#line_width_km_s) | `width, wavelength` | Number |
+| [`line_width_intrinsic`](#line_width_intrinsic) | `observed_width, instrumental_width` | Number |
+| [`k_correction_power_law`](#k_correction_power_law) | `redshift, spectral_index` | Number |
+| [`log10_nu_l_nu`](#log10_nu_l_nu) | `flux_density_jy, wavelength, luminosity_distance_pc` | Number |
 
 Words to know:
 
@@ -2277,6 +2293,558 @@ printf "%.8g\n", ozone_optical_depth_from_table( [ 300, 400, 500 ], [ 4e-19, 2e-
 ```
 
 - **Method:** It interpolates the cross section, then multiplies it by the column in molecules per cm^2.
+
+### `dust_extinction_ratio`
+
+**In plain words:** Gives the ratio A(lambda)/A(V) of a dust curve at one wavelength.
+
+- **Call:** `my $result = dust_extinction_ratio( $curve, $wavelength_um, $r_v );`
+  This function has no `_f32` twin.
+
+- **Inputs:**
+
+  | Name | Type | Unit | Meaning | Limits |
+  |---|---|---|---|---|
+  | `curve` | Whole number | none | 0 CCM 1989, 1 CCM with O'Donnell 1994, 2 Calzetti 2000, 3 SMC bar of Gordon 2003 | One of 0 to 3. |
+  | `wavelength_um` | Number | micrometre | wavelength | Inside the range of the curve. |
+  | `r_v` | Number | none | total to selective extinction | Finite and positive. |
+
+- **Result:** Type: Perl number. The ratio of the extinction at the wavelength to the extinction in V.
+
+- **Errors:** The call throws an error object (see [Errors](#errors)). These errors can happen:
+
+  - `InvalidInput`: `curve` or `wavelength_um` or `r_v` is outside its limits, or a whole-number selector is unknown. To correct it: Give the input that `field` names a value inside its limits.
+  - `NoValue`: the result is not finite. To correct it: Use inputs that give a finite result.
+
+- **Example:** The inputs are examples. They are not calibration data.
+
+```perl
+use Math::RiceMath::AstroObs qw(dust_extinction_ratio);
+printf "%.8g\n", dust_extinction_ratio( 0, 1/1.82, 3.1 );
+```
+
+```text
+1
+```
+
+- **Method:** It calls the Rust function `dust_extinction_ratio` through the C library.
+
+### `dust_extinction_coefficient`
+
+**In plain words:** Gives A(lambda)/E(B-V) of a dust curve at one wavelength.
+
+- **Call:** `my $result = dust_extinction_coefficient( $curve, $wavelength_um, $r_v );`
+  This function has no `_f32` twin.
+
+- **Inputs:**
+
+  | Name | Type | Unit | Meaning | Limits |
+  |---|---|---|---|---|
+  | `curve` | Whole number | none | curve number, as for dust_extinction_ratio | One of 0 to 3. |
+  | `wavelength_um` | Number | micrometre | wavelength | Inside the range of the curve. |
+  | `r_v` | Number | none | total to selective extinction | Finite and positive. |
+
+- **Result:** Type: Perl number. Magnitudes of extinction for each magnitude of E(B-V).
+
+- **Errors:** The call throws an error object (see [Errors](#errors)). These errors can happen:
+
+  - `InvalidInput`: `curve` or `wavelength_um` or `r_v` is outside its limits, or a whole-number selector is unknown. To correct it: Give the input that `field` names a value inside its limits.
+  - `NoValue`: the result is not finite. To correct it: Use inputs that give a finite result.
+
+- **Example:** The inputs are examples. They are not calibration data.
+
+```perl
+use Math::RiceMath::AstroObs qw(dust_extinction_coefficient);
+printf "%.8g\n", dust_extinction_coefficient( 0, 0.55, 3.1 );
+```
+
+```text
+3.096435
+```
+
+- **Method:** It calls the Rust function `dust_extinction_coefficient` through the C library.
+
+### `dust_extinction_magnitude`
+
+**In plain words:** Gives the extinction in magnitudes at one wavelength for a colour excess.
+
+- **Call:** `my $result = dust_extinction_magnitude( $curve, $wavelength_um, $r_v, $colour_excess );`
+  This function has no `_f32` twin.
+
+- **Inputs:**
+
+  | Name | Type | Unit | Meaning | Limits |
+  |---|---|---|---|---|
+  | `curve` | Whole number | none | curve number, as for dust_extinction_ratio | One of 0 to 3. |
+  | `wavelength_um` | Number | micrometre | wavelength | Inside the range of the curve. |
+  | `r_v` | Number | none | total to selective extinction | Finite and positive. |
+  | `colour_excess` | Number | magnitude | E(B-V) | Finite. |
+
+- **Result:** Type: Perl number. The extinction in magnitudes.
+
+- **Errors:** The call throws an error object (see [Errors](#errors)). These errors can happen:
+
+  - `InvalidInput`: `curve` or `wavelength_um` or `r_v` or `colour_excess` is outside its limits, or a whole-number selector is unknown. To correct it: Give the input that `field` names a value inside its limits.
+  - `NoValue`: the result is not finite. To correct it: Use inputs that give a finite result.
+
+- **Example:** The inputs are examples. They are not calibration data.
+
+```perl
+use Math::RiceMath::AstroObs qw(dust_extinction_magnitude);
+printf "%.8g\n", dust_extinction_magnitude( 0, 0.55, 3.1, 0.3 );
+```
+
+```text
+0.9289305
+```
+
+- **Method:** It calls the Rust function `dust_extinction_magnitude` through the C library.
+
+### `flux_corrected_for_extinction`
+
+**In plain words:** Gives the flux that a source would have without dust extinction.
+
+- **Call:** `my $result = flux_corrected_for_extinction( $flux, $extinction_magnitude );`
+  This function has no `_f32` twin.
+
+- **Inputs:**
+
+  | Name | Type | Unit | Meaning | Limits |
+  |---|---|---|---|---|
+  | `flux` | Number | any flux unit | observed flux | Finite. |
+  | `extinction_magnitude` | Number | magnitude | extinction | Finite. |
+
+- **Result:** Type: Perl number. The corrected flux in the unit of the input.
+
+- **Errors:** The call throws an error object (see [Errors](#errors)). These errors can happen:
+
+  - `InvalidInput`: `flux` or `extinction_magnitude` is outside its limits, or a whole-number selector is unknown. To correct it: Give the input that `field` names a value inside its limits.
+  - `NoValue`: the result is not finite. To correct it: Use inputs that give a finite result.
+
+- **Example:** The inputs are examples. They are not calibration data.
+
+```perl
+use Math::RiceMath::AstroObs qw(flux_corrected_for_extinction);
+printf "%.8g\n", flux_corrected_for_extinction( 10, 0.5 );
+```
+
+```text
+15.848932
+```
+
+- **Method:** It calls the Rust function `flux_corrected_for_extinction` through the C library.
+
+### `colour_excess_from_line_ratio`
+
+**In plain words:** Gives E(B-V) from an observed line ratio, for example the Balmer decrement.
+
+- **Call:** `my $result = colour_excess_from_line_ratio( $observed_ratio, $intrinsic_ratio, $k_numerator, $k_denominator );`
+  This function has no `_f32` twin.
+
+- **Inputs:**
+
+  | Name | Type | Unit | Meaning | Limits |
+  |---|---|---|---|---|
+  | `observed_ratio` | Number | none | observed line ratio | Finite and positive. |
+  | `intrinsic_ratio` | Number | none | intrinsic line ratio | Finite and positive. |
+  | `k_numerator` | Number | none | curve value at the first line | Finite. |
+  | `k_denominator` | Number | none | curve value at the second line | Finite and different from k_numerator. |
+
+- **Result:** Type: Perl number. The colour excess E(B-V) in magnitudes.
+
+- **Errors:** The call throws an error object (see [Errors](#errors)). These errors can happen:
+
+  - `InvalidInput`: `observed_ratio` or `intrinsic_ratio` or `k_numerator` or `k_denominator` is outside its limits, or a whole-number selector is unknown. To correct it: Give the input that `field` names a value inside its limits.
+  - `NoValue`: the result is not finite. To correct it: Use inputs that give a finite result.
+
+- **Example:** The inputs are examples. They are not calibration data.
+
+```perl
+use Math::RiceMath::AstroObs qw(colour_excess_from_line_ratio);
+printf "%.8g\n", colour_excess_from_line_ratio( 3.5, 2.86, 3.33, 2.53 );
+```
+
+```text
+-0.27406879
+```
+
+- **Method:** It calls the Rust function `colour_excess_from_line_ratio` through the C library.
+
+### `stellar_colour_excess`
+
+**In plain words:** Gives the stellar colour excess from the nebular one.
+
+- **Call:** `my $result = stellar_colour_excess( $nebular_colour_excess, $stellar_to_nebular );`
+  This function has no `_f32` twin.
+
+- **Inputs:**
+
+  | Name | Type | Unit | Meaning | Limits |
+  |---|---|---|---|---|
+  | `nebular_colour_excess` | Number | magnitude | nebular E(B-V) | Finite. |
+  | `stellar_to_nebular` | Number | none | ratio of stellar to nebular excess | Finite. |
+
+- **Result:** Type: Perl number. The stellar E(B-V) in magnitudes.
+
+- **Errors:** The call throws an error object (see [Errors](#errors)). These errors can happen:
+
+  - `InvalidInput`: `nebular_colour_excess` or `stellar_to_nebular` is outside its limits, or a whole-number selector is unknown. To correct it: Give the input that `field` names a value inside its limits.
+  - `NoValue`: the result is not finite. To correct it: Use inputs that give a finite result.
+
+- **Example:** The inputs are examples. They are not calibration data.
+
+```perl
+use Math::RiceMath::AstroObs qw(stellar_colour_excess);
+printf "%.8g\n", stellar_colour_excess( 0.4, 0.44 );
+```
+
+```text
+0.176
+```
+
+- **Method:** It calls the Rust function `stellar_colour_excess` through the C library.
+
+### `air_refractivity`
+
+**In plain words:** Gives n - 1 of air for a vacuum wavelength.
+
+- **Call:** `my $result = air_refractivity( $air_set, $vacuum_wavelength );`
+  This function has no `_f32` twin.
+
+- **Inputs:**
+
+  | Name | Type | Unit | Meaning | Limits |
+  |---|---|---|---|---|
+  | `air_set` | Whole number | none | 0 Ciddor 1996, 1 Peck and Reeder, 2 Edlen 1953, 3 IUGG 1999 | One of 0 to 3. |
+  | `vacuum_wavelength` | Number | angstrom | vacuum wavelength | Inside the range of the set. |
+
+- **Result:** Type: Perl number. The value n - 1, without unit.
+
+- **Errors:** The call throws an error object (see [Errors](#errors)). These errors can happen:
+
+  - `InvalidInput`: `air_set` or `vacuum_wavelength` is outside its limits, or a whole-number selector is unknown. To correct it: Give the input that `field` names a value inside its limits.
+  - `NoValue`: the result is not finite. To correct it: Use inputs that give a finite result.
+
+- **Example:** The inputs are examples. They are not calibration data.
+
+```perl
+use Math::RiceMath::AstroObs qw(air_refractivity);
+printf "%.8g\n", air_refractivity( 0, 5500 );
+```
+
+```text
+0.00027783764
+```
+
+- **Method:** It calls the Rust function `air_refractivity` through the C library.
+
+### `air_wavelength_from_vacuum`
+
+**In plain words:** Changes a vacuum wavelength into the wavelength in air.
+
+- **Call:** `my $result = air_wavelength_from_vacuum( $air_set, $vacuum_wavelength );`
+  This function has no `_f32` twin.
+
+- **Inputs:**
+
+  | Name | Type | Unit | Meaning | Limits |
+  |---|---|---|---|---|
+  | `air_set` | Whole number | none | air set, as for air_refractivity | One of 0 to 3. |
+  | `vacuum_wavelength` | Number | angstrom | vacuum wavelength | Inside the range of the set. |
+
+- **Result:** Type: Perl number. The wavelength in air, in angstrom.
+
+- **Errors:** The call throws an error object (see [Errors](#errors)). These errors can happen:
+
+  - `InvalidInput`: `air_set` or `vacuum_wavelength` is outside its limits, or a whole-number selector is unknown. To correct it: Give the input that `field` names a value inside its limits.
+  - `NoValue`: the result is not finite. To correct it: Use inputs that give a finite result.
+
+- **Example:** The inputs are examples. They are not calibration data.
+
+```perl
+use Math::RiceMath::AstroObs qw(air_wavelength_from_vacuum);
+printf "%.8g\n", air_wavelength_from_vacuum( 0, 5500 );
+```
+
+```text
+5498.4723
+```
+
+- **Method:** It calls the Rust function `air_wavelength_from_vacuum` through the C library.
+
+### `vacuum_wavelength_from_air`
+
+**In plain words:** Changes a wavelength in air into the vacuum wavelength.
+
+- **Call:** `my $result = vacuum_wavelength_from_air( $air_set, $air_wavelength );`
+  This function has no `_f32` twin.
+
+- **Inputs:**
+
+  | Name | Type | Unit | Meaning | Limits |
+  |---|---|---|---|---|
+  | `air_set` | Whole number | none | air set, as for air_refractivity | One of 0 to 3. |
+  | `air_wavelength` | Number | angstrom | wavelength in air | Inside the range of the set. |
+
+- **Result:** Type: Perl number. The vacuum wavelength in angstrom.
+
+- **Errors:** The call throws an error object (see [Errors](#errors)). These errors can happen:
+
+  - `InvalidInput`: `air_set` or `air_wavelength` is outside its limits, or a whole-number selector is unknown. To correct it: Give the input that `field` names a value inside its limits.
+  - `NoValue`: the result is not finite. To correct it: Use inputs that give a finite result.
+
+- **Example:** The inputs are examples. They are not calibration data.
+
+```perl
+use Math::RiceMath::AstroObs qw(vacuum_wavelength_from_air);
+printf "%.8g\n", vacuum_wavelength_from_air( 0, 5500 );
+```
+
+```text
+5501.5281
+```
+
+- **Method:** It calls the Rust function `vacuum_wavelength_from_air` through the C library.
+
+### `velocity_from_redshift`
+
+**In plain words:** Gives a velocity from a redshift in one of three conventions.
+
+- **Call:** `my $result = velocity_from_redshift( $convention, $redshift );`
+  This function has no `_f32` twin.
+
+- **Inputs:**
+
+  | Name | Type | Unit | Meaning | Limits |
+  |---|---|---|---|---|
+  | `convention` | Whole number | none | 0 radio, 1 optical, 2 relativistic | One of 0 to 2. |
+  | `redshift` | Number | none | redshift | Finite and inside the range of the convention. |
+
+- **Result:** Type: Perl number. The velocity in km/s.
+
+- **Errors:** The call throws an error object (see [Errors](#errors)). These errors can happen:
+
+  - `InvalidInput`: `convention` or `redshift` is outside its limits, or a whole-number selector is unknown. To correct it: Give the input that `field` names a value inside its limits.
+  - `NoValue`: the result is not finite. To correct it: Use inputs that give a finite result.
+
+- **Example:** The inputs are examples. They are not calibration data.
+
+```perl
+use Math::RiceMath::AstroObs qw(velocity_from_redshift);
+printf "%.8g\n", velocity_from_redshift( 2, 0.1 );
+```
+
+```text
+28487.066
+```
+
+- **Method:** It calls the Rust function `velocity_from_redshift` through the C library.
+
+### `redshift_from_velocity`
+
+**In plain words:** Gives a redshift from a velocity in one of three conventions.
+
+- **Call:** `my $result = redshift_from_velocity( $convention, $velocity_km_s );`
+  This function has no `_f32` twin.
+
+- **Inputs:**
+
+  | Name | Type | Unit | Meaning | Limits |
+  |---|---|---|---|---|
+  | `convention` | Whole number | none | 0 radio, 1 optical, 2 relativistic | One of 0 to 2. |
+  | `velocity_km_s` | Number | km/s | velocity | Finite and inside the range of the convention. |
+
+- **Result:** Type: Perl number. The redshift, without unit.
+
+- **Errors:** The call throws an error object (see [Errors](#errors)). These errors can happen:
+
+  - `InvalidInput`: `convention` or `velocity_km_s` is outside its limits, or a whole-number selector is unknown. To correct it: Give the input that `field` names a value inside its limits.
+  - `NoValue`: the result is not finite. To correct it: Use inputs that give a finite result.
+
+- **Example:** The inputs are examples. They are not calibration data.
+
+```perl
+use Math::RiceMath::AstroObs qw(redshift_from_velocity);
+printf "%.8g\n", redshift_from_velocity( 2, 1000 );
+```
+
+```text
+0.0033412228
+```
+
+- **Method:** It calls the Rust function `redshift_from_velocity` through the C library.
+
+### `velocity_from_wavelength`
+
+**In plain words:** Gives a velocity from an observed and a rest wavelength.
+
+- **Call:** `my $result = velocity_from_wavelength( $convention, $wavelength, $rest_wavelength );`
+  This function has no `_f32` twin.
+
+- **Inputs:**
+
+  | Name | Type | Unit | Meaning | Limits |
+  |---|---|---|---|---|
+  | `convention` | Whole number | none | 0 radio, 1 optical, 2 relativistic | One of 0 to 2. |
+  | `wavelength` | Number | angstrom | observed wavelength | Finite and positive. |
+  | `rest_wavelength` | Number | angstrom | rest wavelength | Finite and positive. |
+
+- **Result:** Type: Perl number. The velocity in km/s.
+
+- **Errors:** The call throws an error object (see [Errors](#errors)). These errors can happen:
+
+  - `InvalidInput`: `convention` or `wavelength` or `rest_wavelength` is outside its limits, or a whole-number selector is unknown. To correct it: Give the input that `field` names a value inside its limits.
+  - `NoValue`: the result is not finite. To correct it: Use inputs that give a finite result.
+
+- **Example:** The inputs are examples. They are not calibration data.
+
+```perl
+use Math::RiceMath::AstroObs qw(velocity_from_wavelength);
+printf "%.8g\n", velocity_from_wavelength( 1, 6570, 6562.8 );
+```
+
+```text
+328.90012
+```
+
+- **Method:** It calls the Rust function `velocity_from_wavelength` through the C library.
+
+### `line_width_km_s`
+
+**In plain words:** Changes a line width into km/s.
+
+- **Call:** `my $result = line_width_km_s( $width, $wavelength );`
+  This function has no `_f32` twin.
+
+- **Inputs:**
+
+  | Name | Type | Unit | Meaning | Limits |
+  |---|---|---|---|---|
+  | `width` | Number | any length unit | line width | Finite and not negative. |
+  | `wavelength` | Number | same unit as width | line centre | Finite and positive. |
+
+- **Result:** Type: Perl number. The width in km/s.
+
+- **Errors:** The call throws an error object (see [Errors](#errors)). These errors can happen:
+
+  - `InvalidInput`: `width` or `wavelength` is outside its limits, or a whole-number selector is unknown. To correct it: Give the input that `field` names a value inside its limits.
+  - `NoValue`: the result is not finite. To correct it: Use inputs that give a finite result.
+
+- **Example:** The inputs are examples. They are not calibration data.
+
+```perl
+use Math::RiceMath::AstroObs qw(line_width_km_s);
+printf "%.8g\n", line_width_km_s( 2, 6562.8 );
+```
+
+```text
+91.361144
+```
+
+- **Method:** It calls the Rust function `line_width_km_s` through the C library.
+
+### `line_width_intrinsic`
+
+**In plain words:** Removes the width of the instrument from an observed line width.
+
+- **Call:** `my $result = line_width_intrinsic( $observed_width, $instrumental_width );`
+  This function has no `_f32` twin.
+
+- **Inputs:**
+
+  | Name | Type | Unit | Meaning | Limits |
+  |---|---|---|---|---|
+  | `observed_width` | Number | any unit | observed width | Not smaller than instrumental_width. |
+  | `instrumental_width` | Number | same unit | instrument width | Finite and not negative. |
+
+- **Result:** Type: Perl number. The intrinsic width in the unit of the inputs.
+
+- **Errors:** The call throws an error object (see [Errors](#errors)). These errors can happen:
+
+  - `InvalidInput`: `observed_width` or `instrumental_width` is outside its limits, or a whole-number selector is unknown. To correct it: Give the input that `field` names a value inside its limits.
+  - `NoValue`: the result is not finite. To correct it: Use inputs that give a finite result.
+
+- **Example:** The inputs are examples. They are not calibration data.
+
+```perl
+use Math::RiceMath::AstroObs qw(line_width_intrinsic);
+printf "%.8g\n", line_width_intrinsic( 5, 3 );
+```
+
+```text
+4
+```
+
+- **Method:** It calls the Rust function `line_width_intrinsic` through the C library.
+
+### `k_correction_power_law`
+
+**In plain words:** Gives the K-correction of a power-law spectrum.
+
+- **Call:** `my $result = k_correction_power_law( $redshift, $spectral_index );`
+  This function has no `_f32` twin.
+
+- **Inputs:**
+
+  | Name | Type | Unit | Meaning | Limits |
+  |---|---|---|---|---|
+  | `redshift` | Number | none | redshift | Finite and greater than -1. |
+  | `spectral_index` | Number | none | spectral index | Finite. |
+
+- **Result:** Type: Perl number. The K-correction in magnitudes.
+
+- **Errors:** The call throws an error object (see [Errors](#errors)). These errors can happen:
+
+  - `InvalidInput`: `redshift` or `spectral_index` is outside its limits, or a whole-number selector is unknown. To correct it: Give the input that `field` names a value inside its limits.
+  - `NoValue`: the result is not finite. To correct it: Use inputs that give a finite result.
+
+- **Example:** The inputs are examples. They are not calibration data.
+
+```perl
+use Math::RiceMath::AstroObs qw(k_correction_power_law);
+printf "%.8g\n", k_correction_power_law( 0.5, -0.7 );
+```
+
+```text
+-0.13206844
+```
+
+- **Method:** It calls the Rust function `k_correction_power_law` through the C library.
+
+### `log10_nu_l_nu`
+
+**In plain words:** Gives log10 of nu L_nu in erg/s from a flux density.
+
+- **Call:** `my $result = log10_nu_l_nu( $flux_density_jy, $wavelength, $luminosity_distance_pc );`
+  This function has no `_f32` twin.
+
+- **Inputs:**
+
+  | Name | Type | Unit | Meaning | Limits |
+  |---|---|---|---|---|
+  | `flux_density_jy` | Number | Jy | flux density | Finite and positive. |
+  | `wavelength` | Number | angstrom | wavelength | Finite and positive. |
+  | `luminosity_distance_pc` | Number | parsec | luminosity distance | Finite and positive. |
+
+- **Result:** Type: Perl number. The log10 of nu L_nu in erg/s.
+
+- **Errors:** The call throws an error object (see [Errors](#errors)). These errors can happen:
+
+  - `InvalidInput`: `flux_density_jy` or `wavelength` or `luminosity_distance_pc` is outside its limits, or a whole-number selector is unknown. To correct it: Give the input that `field` names a value inside its limits.
+  - `NoValue`: the result is not finite. To correct it: Use inputs that give a finite result.
+
+- **Example:** The inputs are examples. They are not calibration data.
+
+```perl
+use Math::RiceMath::AstroObs qw(log10_nu_l_nu);
+printf "%.8g\n", log10_nu_l_nu( 1e-3, 5500, 1e8 );
+```
+
+```text
+42.814369
+```
+
+- **Method:** It calls the Rust function `log10_nu_l_nu` through the C library.
 
 ## Calls with measured numbers
 
