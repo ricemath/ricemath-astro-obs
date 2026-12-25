@@ -5,6 +5,13 @@ mod common;
 
 use core::str::FromStr;
 use ricemath_astro_obs::airmass_exponential;
+use ricemath_astro_obs::extinction::angstrom_exponent;
+use ricemath_astro_obs::magnitude::apparent_magnitude;
+use ricemath_astro_obs::snr::{exposure_time_ccd, limiting_source_rate_ccd};
+use ricemath_astro_obs::spectrum::{
+    AIR_CIDDOR_1996, AIR_EDLEN_1953, AIR_IUGG_1999, AIR_PECK_REEDER, AirIndexSet, air_refractivity,
+    air_wavelength_from_vacuum, k_correction_power_law, log10_nu_l_nu,
+};
 use ricemath_astro_obs::{Error, Float, LineFit};
 use ricemath_astro_obs::{
     ab_magnitude, flux_density_from_ab, flux_density_from_st, flux_lambda_from_nu,
@@ -13,6 +20,10 @@ use ricemath_astro_obs::{
 use ricemath_astro_obs::{
     absolute_magnitude, count_rate, distance_from_modulus, distance_modulus,
     flux_ratio_from_magnitude, magnitude_from_flux_ratio, magnitude_per_pixel, magnitude_sum,
+};
+use ricemath_astro_obs::{
+    airmass_hardie, airmass_kasten_young, airmass_pickering, airmass_rozenberg, airmass_young,
+    airmass_young_irvine, dawes_limit,
 };
 use ricemath_astro_obs::{airmass_plane_parallel, airmass_spherical};
 use ricemath_astro_obs::{
@@ -43,16 +54,55 @@ macro_rules! row {
     };
 }
 
+// Like `row!`, for a fixture file other than `values.tsv`: the paths are below `tests/`.
+macro_rules! row_in {
+    ($out:expr, $wide:expr, $narrow:expr, $function:ident, [$($arg:ident),*]) => {
+        append_in::<f64, _>($out, $wide, $narrow, stringify!($function), "f64", |_, _, args| {
+            match args {
+                [$($arg),*] => $function($(*$arg),*),
+                _ => Err(Error::NoValue { reason: "fixture arguments" }),
+            }
+        })?;
+        append_in::<f32, _>($out, $wide, $narrow, stringify!($function), "f32", |_, _, args| {
+            match args {
+                [$($arg),*] => $function($(*$arg),*),
+                _ => Err(Error::NoValue { reason: "fixture arguments" }),
+            }
+        })?;
+    };
+}
+
+fn append_in<T, F>(
+    out: &mut Vec<String>,
+    wide: &str,
+    narrow: &str,
+    name: &str,
+    kind: &str,
+    call: F,
+) -> Result<(), String>
+where
+    T: Float + FromStr,
+    F: Fn(&str, &str, &[T]) -> Result<T, Error>,
+{
+    let r = common::replay_in::<T, _>(wide, narrow, name, call)?;
+    push(out, name, kind, r);
+    Ok(())
+}
+
+fn push(out: &mut Vec<String>, name: &str, kind: &str, r: common::Report) {
+    out.push(format!(
+        "  {{\"name\":\"{name}\",\"type\":\"{kind}\",\"rows\":{},\"error_rows\":{},\"x_rows\":{},\"worst\":{:.3e}}}",
+        r.rows, r.error_rows, r.x_rows, r.worst
+    ));
+}
+
 fn append<T, F>(out: &mut Vec<String>, name: &str, kind: &str, call: F) -> Result<(), String>
 where
     T: Float + FromStr,
     F: Fn(&str, &str, &[T]) -> Result<T, Error>,
 {
     let r = common::replay::<T, _>(name, call)?;
-    out.push(format!(
-        "  {{\"name\":\"{name}\",\"type\":\"{kind}\",\"rows\":{},\"error_rows\":{},\"x_rows\":{},\"worst\":{:.3e}}}",
-        r.rows, r.error_rows, r.x_rows, r.worst
-    ));
+    push(out, name, kind, r);
     Ok(())
 }
 
@@ -142,6 +192,160 @@ fn snr(out: &mut Vec<String>) -> Result<(), String> {
     Ok(())
 }
 
+// The six interpolative air mass formulas: `tests/data/airmass_formulas.tsv` (f64 only), the
+// tolerance of `tests/airmass_formulas.rs`: 1e-12 of `max(|value|, 1)`. `worst` is in units of
+// that tolerance.
+fn airmass_formulas(out: &mut Vec<String>) -> Result<(), String> {
+    type Formula = fn(f64) -> Result<f64, Error>;
+    let table = include_str!("../tests/data/airmass_formulas.tsv");
+    let formulas: [(&str, Formula); 6] = [
+        ("airmass_young_irvine", airmass_young_irvine::<f64>),
+        ("airmass_hardie", airmass_hardie::<f64>),
+        ("airmass_rozenberg", airmass_rozenberg::<f64>),
+        ("airmass_kasten_young", airmass_kasten_young::<f64>),
+        ("airmass_young", airmass_young::<f64>),
+        ("airmass_pickering", airmass_pickering::<f64>),
+    ];
+    for (name, formula) in formulas {
+        let mut report = common::Report::default();
+        for line in table.lines().filter(|l| !l.starts_with('#')) {
+            let mut cells = line.split('\t');
+            if cells.next() != Some(name) {
+                continue;
+            }
+            let (Some(zd), Some(want)) = (cells.next(), cells.next()) else {
+                return Err(format!("airmass_formulas.tsv: bad row {line:?}"));
+            };
+            let zd: f64 = zd.parse().map_err(|_| format!("bad number {zd:?}"))?;
+            let want: f64 = want.parse().map_err(|_| format!("bad number {want:?}"))?;
+            let got = formula(zd * core::f64::consts::PI / 180.0)
+                .map_err(|e| format!("{name} at {zd}: {e:?}"))?;
+            let tolerance = 1e-12 * want.abs().max(1.0);
+            let error = (got - want).abs();
+            if error.is_nan() || error > tolerance {
+                return Err(format!("{name} at {zd}: got {got}, want {want}"));
+            }
+            report.rows += 1;
+            report.worst = report.worst.max(error / tolerance);
+        }
+        if report.rows == 0 {
+            return Err(format!("airmass_formulas.tsv: no rows of {name}"));
+        }
+        push(out, name, "f64", report);
+    }
+    Ok(())
+}
+
+fn ccd(out: &mut Vec<String>) -> Result<(), String> {
+    row_in!(
+        out,
+        "data/ccdeq.tsv",
+        "data/ccdeq_f32.tsv",
+        exposure_time_ccd,
+        [a, b, c, d, e, f, g, h]
+    );
+    row_in!(
+        out,
+        "data/ccdeq.tsv",
+        "data/ccdeq_f32.tsv",
+        limiting_source_rate_ccd,
+        [a, b, c, d, e, f, g, h]
+    );
+    Ok(())
+}
+
+fn seeing(out: &mut Vec<String>) -> Result<(), String> {
+    row_in!(
+        out,
+        "fixtures/seeing.tsv",
+        "fixtures/seeing_f32.tsv",
+        dawes_limit,
+        [a]
+    );
+    Ok(())
+}
+
+fn wavelaw(out: &mut Vec<String>) -> Result<(), String> {
+    row_in!(
+        out,
+        "data/wavelaw.tsv",
+        "data/wavelaw_f32.tsv",
+        angstrom_exponent,
+        [a, b, c, d]
+    );
+    Ok(())
+}
+
+fn magsum(out: &mut Vec<String>) -> Result<(), String> {
+    row_in!(
+        out,
+        "data/magsum.tsv",
+        "data/magsum_f32.tsv",
+        apparent_magnitude,
+        [a, b]
+    );
+    Ok(())
+}
+
+// The spectrum functions work in f64: `tests/data/spectrum.tsv`, the tolerance of
+// `tests/spectrum.rs`: 1e-13 of the value. `worst` is in units of that tolerance.
+fn spectrum(out: &mut Vec<String>) -> Result<(), String> {
+    let table = include_str!("../tests/data/spectrum.tsv");
+    let set = |key: &str| -> Option<&'static AirIndexSet> {
+        match key {
+            "ciddor" => Some(&AIR_CIDDOR_1996),
+            "peck" => Some(&AIR_PECK_REEDER),
+            "edlen" => Some(&AIR_EDLEN_1953),
+            "iugg" => Some(&AIR_IUGG_1999),
+            _ => None,
+        }
+    };
+    for name in [
+        "air_refractivity",
+        "air_wavelength_from_vacuum",
+        "k_correction_power_law",
+        "log10_nu_l_nu",
+    ] {
+        let mut report = common::Report::default();
+        for line in table.lines().filter(|l| !l.starts_with('#')).skip(1) {
+            let cells: Vec<&str> = line.split('\t').collect();
+            let [function, key, a, b, c, want] = cells.as_slice() else {
+                return Err(format!("spectrum.tsv: bad row {line:?}"));
+            };
+            if *function != name {
+                continue;
+            }
+            let num = |t: &str| t.parse::<f64>().map_err(|_| format!("bad number {t:?}"));
+            let (a, b, c, want) = (num(a)?, num(b)?, num(c)?, num(want)?);
+            let air = |f: fn(&AirIndexSet, f64) -> Result<f64, Error>| match set(key) {
+                Some(s) => f(s, a),
+                None => Err(Error::NoValue {
+                    reason: "air index set",
+                }),
+            };
+            let got = match name {
+                "air_refractivity" => air(air_refractivity),
+                "air_wavelength_from_vacuum" => air(air_wavelength_from_vacuum),
+                "k_correction_power_law" => k_correction_power_law(a, b),
+                _ => log10_nu_l_nu(a, b, c),
+            }
+            .map_err(|e| format!("{line}: {e:?}"))?;
+            let tolerance = 1e-13 * want.abs().max(1e-300);
+            let error = (got - want).abs();
+            if error.is_nan() || error > tolerance {
+                return Err(format!("{line}: got {got}"));
+            }
+            report.rows += 1;
+            report.worst = report.worst.max(error / tolerance);
+        }
+        if report.rows == 0 {
+            return Err(format!("spectrum.tsv: no rows of {name}"));
+        }
+        push(out, name, "f64", report);
+    }
+    Ok(())
+}
+
 fn report() -> Result<String, String> {
     let mut out = Vec::new();
     airmass(&mut out)?;
@@ -153,6 +357,12 @@ fn report() -> Result<String, String> {
     platescale(&mut out)?;
     refraction(&mut out)?;
     snr(&mut out)?;
+    airmass_formulas(&mut out)?;
+    ccd(&mut out)?;
+    seeing(&mut out)?;
+    wavelaw(&mut out)?;
+    magsum(&mut out)?;
+    spectrum(&mut out)?;
     Ok(format!("[\n{}\n]\n", out.join(",\n")))
 }
 

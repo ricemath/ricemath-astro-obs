@@ -45,9 +45,7 @@ struct Table {
 
 impl Table {
     fn read(name: &str) -> Result<Self, String> {
-        let path: PathBuf = [env!("CARGO_MANIFEST_DIR"), "tests", name]
-            .iter()
-            .collect();
+        let path: PathBuf = [env!("CARGO_MANIFEST_DIR"), "tests", name].iter().collect();
         let text = fs::read_to_string(&path).map_err(|e| format!("{}: {e}", path.display()))?;
         let mut lines = text.lines().filter(|l| !l.starts_with('#'));
         let columns: Vec<String> = lines
@@ -191,7 +189,12 @@ where
     T: Float + FromStr,
     F: Fn(&str, &str, &[T]) -> Result<T, Error>,
 {
-    replay_in("fixtures/values.tsv", "fixtures/values_f32.tsv", function, f)
+    replay_in(
+        "fixtures/values.tsv",
+        "fixtures/values_f32.tsv",
+        function,
+        f,
+    )
 }
 
 /// Like [`replay`], for the fixture files `wide` (f64) and `narrow` (f32), given as paths below
