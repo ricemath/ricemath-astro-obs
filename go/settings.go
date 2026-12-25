@@ -671,10 +671,13 @@ func Fraction(num, den int64) (v float64, ok bool) {
 }
 
 func absU64(n int64) uint64 {
-	if n < 0 {
-		return uint64(^n) + 1
+	if n >= 0 {
+		return uint64(n)
 	}
-	return uint64(n)
+	if m := -(n + 1); m >= 0 {
+		return uint64(m) + 1
+	}
+	return 0
 }
 
 func fractionParts(negative bool, num, den uint64) (float64, bool) {

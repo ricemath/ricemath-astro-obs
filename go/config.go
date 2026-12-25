@@ -69,7 +69,12 @@ const (
 type rng [2]uint32
 
 // u32 keeps the low 32 bits of an offset of a text.
-func u32(x int) uint32 { return uint32(uint64(x) & math.MaxUint32) }
+func u32(x int) uint32 {
+	if x < 0 || x > math.MaxUint32 {
+		return math.MaxUint32
+	}
+	return uint32(x)
+}
 
 func cerr(kind ConfigErrorKind, line uint32, r rng) *ConfigError {
 	return &ConfigError{Kind: kind, Line: line, Start: r[0], End: r[1]}
@@ -125,16 +130,23 @@ func parseValue(v string) (string, int, ConfigErrorKind, bool) {
 		}
 		return inner, 1, 0, true
 	}
+	if !plainScalar(v) {
+		return "", 0, BadSyntax, false
+	}
+	return v, 0, 0, true
+}
+
+// plainScalar tells if v has only the bytes of an unquoted value.
+func plainScalar(v string) bool {
 	frac := strings.Contains(v, "/")
 	for i := 0; i < len(v); i++ {
 		b := v[i]
-		okc := b >= '0' && b <= '9' || b >= 'a' && b <= 'z' || b >= 'A' && b <= 'Z' ||
-			b == '_' || b == '.' || b == '+' || b == '-' || b == '/' || (frac && (b == ' ' || b == '\t'))
+		okc := isKeyByte(b) || b == '+' || b == '-' || b == '/' || (frac && (b == ' ' || b == '\t'))
 		if !okc {
-			return "", 0, BadSyntax, false
+			return false
 		}
 	}
-	return v, 0, 0, true
+	return true
 }
 
 func badKeyKind(key string) ConfigErrorKind {
