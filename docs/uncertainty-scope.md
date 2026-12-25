@@ -20,6 +20,12 @@ the other side) is not a seam.
 | `absolute_magnitude` | `magnitude` | in scope | magnitude must be finite; distance_pc must be finite and greater than zero. | none: one formula over the whole limit range | |
 | `airmass_exponential` | `chapman` | in scope | zenith is finite and in [0, T::FRAC_PI_2]. radius_ratio is finite, greater than 0 and zenith is finite in [0, T::FRAC_PI_2] radians; radius_ratio = R / H is | zenith = 0 (returns 1), radius_ratio 758; step 0.0, slope left 0.0, slope right 5.3455294e-26: corner | |
 | `airmass_plane_parallel` | `airmass` | in scope | zenith is finite, at least 0 and less than T::FRAC_PI_2. Method in the module doc. | none: one formula over the whole limit range | |
+| `airmass_hardie` | `airmass` | not in scope | uncertain and f32 forms not written yet; the six interpolative formulas have no first-order rule yet (see docs/expansion/air-mass-formulas.md) | | |
+| `airmass_kasten_young` | `airmass` | not in scope | uncertain and f32 forms not written yet; the six interpolative formulas have no first-order rule yet (see docs/expansion/air-mass-formulas.md) | | |
+| `airmass_pickering` | `airmass` | not in scope | uncertain and f32 forms not written yet; the six interpolative formulas have no first-order rule yet (see docs/expansion/air-mass-formulas.md) | | |
+| `airmass_rozenberg` | `airmass` | not in scope | uncertain and f32 forms not written yet; the six interpolative formulas have no first-order rule yet (see docs/expansion/air-mass-formulas.md) | | |
+| `airmass_young` | `airmass` | not in scope | uncertain and f32 forms not written yet; the six interpolative formulas have no first-order rule yet (see docs/expansion/air-mass-formulas.md) | | |
+| `airmass_young_irvine` | `airmass` | not in scope | uncertain and f32 forms not written yet; the six interpolative formulas have no first-order rule yet (see docs/expansion/air-mass-formulas.md) | | |
 | `airmass_spherical` | `airmass` | in scope | zenith is finite and in [0, T::FRAC_PI_2]; radius_ratio is finite, greater than 0 and at zenith is finite in [0, T::FRAC_PI_2] radians; radius_ratio = R / H is | zenith = pi/2 (cos = 0), radius_ratio 758; step 0.0, slope left 758.0, slope right 758.0: corner (slopes equal: no kink) | |
 | `angstrom_exponent` | `extinction` | in scope | see the doc of the function | none: one formula over the whole limit range | |
 | `angular_size` | `platescale` | in scope | The size must be finite and nonnegative; the focal length must be finite and positive. | none: one formula over the whole limit range | |
