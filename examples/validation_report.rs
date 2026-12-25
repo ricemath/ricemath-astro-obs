@@ -386,7 +386,7 @@ mod tests {
             .lines()
             .filter(|line| line.starts_with("  {"))
             .collect();
-        assert_eq!(entries.len(), 104);
+        assert_eq!(entries.len(), 98);
         let mut names = std::collections::BTreeSet::new();
         // The first 78 entries are the pairs of the first release; the rest are in the same order
         // as the code, and the six airmass formulas and four spectrum functions are f64 only.
