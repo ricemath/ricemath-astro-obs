@@ -112,7 +112,7 @@ func stripComment(s string) string {
 }
 
 // parseValue returns the unquoted value and its offset in v.
-func parseValue(v string) (string, int, ConfigErrorKind, bool) {
+func parseValue(v string) (text string, offset int, kind ConfigErrorKind, ok bool) {
 	if v == "" {
 		return "", 0, BadSyntax, false
 	}

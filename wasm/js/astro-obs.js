@@ -472,8 +472,8 @@ export async function load(source) {
     }
   }
 
-  /** @param {string} name @param {number} number @param {Settings} settings @param {readonly number[]} args @param {boolean} single */
-  const runWith = (name, number, settings, args, single) => {
+  /** @param {number} number @param {Settings} settings @param {readonly number[]} args @param {boolean} single */
+  const runWith = (number, settings, args, single) => {
     if (!(settings instanceof Settings)) throw new TypeError("the first argument is a Settings object");
     const address = ex.rm_astroobs_wasm_args(args.length);
     new Float64Array(memory.buffer, address, args.length).set(args);
@@ -516,7 +516,7 @@ export async function load(source) {
       Object.defineProperty(api, member, {
         enumerable: false,
         value: (/** @type {Settings} */ settings, /** @type {number[]} */ ...args) =>
-          runWith(member, number, settings, args.map((a) => (callName.endsWith("_f32") ? Math.fround(a) : a)), callName.endsWith("_f32")),
+          runWith(number, settings, args.map((a) => (callName.endsWith("_f32") ? Math.fround(a) : a)), callName.endsWith("_f32")),
       });
     }
     return Object.freeze(api);

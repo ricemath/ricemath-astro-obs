@@ -363,7 +363,7 @@ func limits(base string) (lo, hi float64, open bool) {
 	case "seeing_fried_factor":
 		return 0, 2, true
 	}
-	for _, k := range keyTable {
+	for _, k := range &keyTable {
 		if k.Key == base {
 			return k.Min, k.Max, false
 		}
@@ -535,7 +535,7 @@ func (s *Settings) GetNamed(key string) (string, error) {
 // Validate checks every number of the record against its range.
 func (s *Settings) Validate() error {
 	c := *s
-	for _, k := range keyTable {
+	for _, k := range &keyTable {
 		if k.Kind != KeyNumber {
 			continue
 		}

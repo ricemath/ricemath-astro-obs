@@ -87,7 +87,10 @@ func TestSettingsConfigCasesGiveTheRustAnswers(t *testing.T) {
 			n, err = s.ApplyEnvText(unescape(rest))
 		case "set":
 			k, v, _ := strings.Cut(rest, "\t")
-			f, _ := strconv.ParseFloat(v, 64)
+			f, perr := strconv.ParseFloat(v, 64)
+			if perr != nil {
+				f = 0
+			}
 			if err = s.Set(k, f); err == nil {
 				n = 1
 			}
@@ -125,14 +128,14 @@ func TestSettingsWrittenTextGivesEqualSettings(t *testing.T) {
 	if err != nil || back.Fingerprint() != s.Fingerprint() {
 		t.Fatalf("round trip: %v", err)
 	}
-	if v, _ := s.Get("ab_zero_point"); v != 48.5 {
+	if v, gerr := s.Get("ab_zero_point"); gerr != nil || v != 48.5 {
 		t.Fatalf("get %v", v)
 	}
-	if n, _ := s.GetNamed("dust_curve"); n != "calzetti00" {
+	if n, gerr := s.GetNamed("dust_curve"); gerr != nil || n != "calzetti00" {
 		t.Fatalf("name %q", n)
 	}
-	if err := s.Validate(); err != nil {
-		t.Fatal(err)
+	if verr := s.Validate(); verr != nil {
+		t.Fatal(verr)
 	}
 	if len(Info()) != 11 {
 		t.Fatal("table of keys")
@@ -148,7 +151,7 @@ func TestSettingsFromFileAndEnv(t *testing.T) {
 	if err != nil || s.DawesCoefficient != 120 {
 		t.Fatalf("file: %v %v", s.DawesCoefficient, err)
 	}
-	if _, err := SettingsFromFile(path + ".none"); err == nil {
+	if _, nerr := SettingsFromFile(path + ".none"); nerr == nil {
 		t.Fatal("a missing file must fail")
 	}
 	t.Setenv("RICEMATH_ASTROOBS_RAYLEIGH_EXPONENT", "3.5")
@@ -160,13 +163,16 @@ func TestSettingsFromFileAndEnv(t *testing.T) {
 
 func TestSettingsWithFunctionsDefaultAndChanged(t *testing.T) {
 	d := DefaultSettings()
-	plain, _ := AbMagnitude(2.0)
-	with, _ := AbMagnitudeWith(&d, 2.0)
+	plain, e1 := AbMagnitude(2.0)
+	with, e2 := AbMagnitudeWith(&d, 2.0)
 	if math.Float64bits(plain) != math.Float64bits(with) {
 		t.Fatalf("default AB: %v and %v", plain, with)
 	}
-	r1, _ := DustExtinctionMagnitude(Ccm89ODonnell94, 0.5, 3.1, 0.2)
-	r2, _ := DustExtinctionMagnitudeWith(&d, 0.5, 0.2)
+	r1, e3 := DustExtinctionMagnitude(Ccm89ODonnell94, 0.5, 3.1, 0.2)
+	r2, e4 := DustExtinctionMagnitudeWith(&d, 0.5, 0.2)
+	if err := errors.Join(e1, e2, e3, e4); err != nil {
+		t.Fatal(err)
+	}
 	if math.Float64bits(r1) != math.Float64bits(r2) {
 		t.Fatalf("default dust: %v and %v", r1, r2)
 	}
@@ -174,7 +180,10 @@ func TestSettingsWithFunctionsDefaultAndChanged(t *testing.T) {
 	if err := c.Set("ab_zero_point", 48.5); err != nil {
 		t.Fatal(err)
 	}
-	changed, _ := AbMagnitudeWith(&c, 2.0)
+	changed, e5 := AbMagnitudeWith(&c, 2.0)
+	if e5 != nil {
+		t.Fatal(e5)
+	}
 	if math.Abs(changed-(plain+0.1)) > 1e-12 {
 		t.Fatalf("changed AB %v, want %v", changed, plain+0.1)
 	}
