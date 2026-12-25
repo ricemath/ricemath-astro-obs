@@ -273,7 +273,7 @@ sub _with_call {
 for my $name ( sort keys %WITH ) {
     my $plain = \&{ qualify_to_ref( $name, __PACKAGE__ ) };
     my $count = $WITH{$name};
-    no warnings 'redefine';    ## no critic (TestingAndDebugging::ProhibitNoWarnings)
+    no warnings 'redefine';    ## no critic (TestingAndDebugging::ProhibitNoWarnings -- the settings wrapper replaces the plain subs)
     *{ qualify_to_ref( $name, __PACKAGE__ ) } = sub {
         if ( @_ && ref $_[-1] eq 'HASH' && exists $_[-1]{settings} ) {
             my $options = pop @_;
