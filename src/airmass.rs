@@ -434,33 +434,6 @@ pub fn airmass_spherical_u_f32(
     narrow(x, p.output)
 }
 
-#[cfg(test)]
-mod tests {
-    use super::{airmass_plane_parallel, airmass_spherical};
-    use crate::float::Float;
-
-    #[test]
-    fn zenith_gives_one() {
-        assert_eq!(airmass_plane_parallel(0.0_f64), Ok(1.0));
-        assert_eq!(airmass_plane_parallel(0.0_f32), Ok(1.0));
-        for r in [1e-3_f64, 1.0, 758.0, 1e6, 1e300] {
-            let x = airmass_spherical(0.0, r).unwrap();
-            assert!(Float::abs(x - 1.0) <= 2.0 * f64::EPSILON, "r={r}: {x}");
-        }
-    }
-
-    #[test]
-    fn horizon_and_the_branch_below_it() {
-        // f32: FRAC_PI_2 rounds above pi/2, so cos is slightly negative there.
-        let z = <f32 as Float>::FRAC_PI_2;
-        assert!(Float::cos(z) < 0.0);
-        let x = airmass_spherical(z, 1e30_f32).unwrap();
-        assert!(x > 8.7e22 && x < 8.8e22, "{x}");
-        let h = airmass_spherical(<f64 as Float>::FRAC_PI_2, 4.0).unwrap();
-        assert!(Float::abs(h - 3.0) < 1e-14, "{h}");
-    }
-}
-
 // Interpolative formulas. Source: the article "Air mass (astronomy)" of Wikipedia, section
 // "Interpolative formulas", read via the task text on 2026-12-24. Each function names the paper
 // that the article gives for its formula; the equations are the ones in that section.
@@ -757,4 +730,31 @@ pub fn airmass_pickering<T: Float>(zenith: T) -> Result<T, Error> {
     let h_pow = (dec::<T>(1, &[1000]) * h.ln()).exp();
     let arg_deg = h + T::from(244_u16) / (T::from(165_u16) + T::from(47_u16) * h_pow);
     value(T::ONE / (arg_deg * T::PI / T::from(180_u16)).sin())
+}
+
+#[cfg(test)]
+mod tests {
+    use super::{airmass_plane_parallel, airmass_spherical};
+    use crate::float::Float;
+
+    #[test]
+    fn zenith_gives_one() {
+        assert_eq!(airmass_plane_parallel(0.0_f64), Ok(1.0));
+        assert_eq!(airmass_plane_parallel(0.0_f32), Ok(1.0));
+        for r in [1e-3_f64, 1.0, 758.0, 1e6, 1e300] {
+            let x = airmass_spherical(0.0, r).unwrap();
+            assert!(Float::abs(x - 1.0) <= 2.0 * f64::EPSILON, "r={r}: {x}");
+        }
+    }
+
+    #[test]
+    fn horizon_and_the_branch_below_it() {
+        // f32: FRAC_PI_2 rounds above pi/2, so cos is slightly negative there.
+        let z = <f32 as Float>::FRAC_PI_2;
+        assert!(Float::cos(z) < 0.0);
+        let x = airmass_spherical(z, 1e30_f32).unwrap();
+        assert!(x > 8.7e22 && x < 8.8e22, "{x}");
+        let h = airmass_spherical(<f64 as Float>::FRAC_PI_2, 4.0).unwrap();
+        assert!(Float::abs(h - 3.0) < 1e-14, "{h}");
+    }
 }

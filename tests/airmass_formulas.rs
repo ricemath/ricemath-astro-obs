@@ -112,7 +112,7 @@ fn single_precision_matches_double_at_sixty() {
         airmass_hardie, airmass_kasten_young, airmass_pickering, airmass_rozenberg, airmass_young,
         airmass_young_irvine,
     };
-    let z = deg(60.0) as f32;
+    let z = core::f32::consts::FRAC_PI_3;
     let pairs: [(f64, f32); 6] = [
         (
             airmass_young_irvine(deg(60.0)).expect("in range"),
