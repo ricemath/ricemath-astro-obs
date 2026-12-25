@@ -11,6 +11,7 @@ use ricemath_astro_obs::{
     Error, Float, airmass, chapman, extinction, fluxdensity, horizon, magnitude, ozone, platescale,
     refraction, seeing, snr,
 };
+use ricemath_astro_obs::{dust, spectrum};
 use ricemath_astro_obs_capi::{RmAstroobsErrorDetail, fault_of};
 
 pub use ricemath_astro_obs_capi::Fault as CoreFault;
@@ -23,7 +24,7 @@ pub const MAX_VALUES: usize = 16_777_216;
 /// Names of the functions. The index is the function number: the C export lines of the C library
 /// first, then the functions that have no C export, in module order.
 #[rustfmt::skip]
-pub const FUNCTION_NAMES: [&CStr; 61] = [
+pub const FUNCTION_NAMES: [&CStr; 77] = [
     c"airmass_plane_parallel", c"airmass_spherical", c"airmass_exponential",
     c"refraction_from_apparent", c"refraction_from_true", c"differential_refraction",
     c"refraction_tan_series", c"zenith_distance", c"parallactic_angle",
@@ -46,7 +47,71 @@ pub const FUNCTION_NAMES: [&CStr; 61] = [
     c"dawes_limit", c"seeing_fwhm_fried", c"seeing_fwhm_power",
     c"ozone_column_from_dobson", c"ozone_optical_depth", c"ozone_extinction_magnitude",
     c"ozone_cross_section_interpolated", c"ozone_optical_depth_from_table",
+    // Numbers 61 to 76: dust curves and spectrum conventions. A curve, an air set and a
+    // convention are numbers: see `curve_of`, `set_of` and `convention_of`.
+    c"dust_extinction_ratio", c"dust_extinction_coefficient", c"dust_extinction_magnitude",
+    c"flux_corrected_for_extinction", c"colour_excess_from_line_ratio", c"stellar_colour_excess",
+    c"air_refractivity", c"air_wavelength_from_vacuum", c"vacuum_wavelength_from_air",
+    c"velocity_from_redshift", c"redshift_from_velocity", c"velocity_from_wavelength",
+    c"line_width_km_s", c"line_width_intrinsic", c"k_correction_power_law", c"log10_nu_l_nu",
 ];
+
+/// The curve of a number: 0 CCM 1989, 1 CCM with the O'Donnell 1994 optical part, 2 Calzetti 2000, 3 SMC bar (Gordon 2003).
+fn curve_of(n: f64) -> Result<dust::DustCurve, Fault> {
+    Ok(match n.to_bits() {
+        b if b == 0.0f64.to_bits() => dust::CCM89.into(),
+        b if b == 1.0f64.to_bits() => dust::CCM89_ODONNELL94.into(),
+        b if b == 2.0f64.to_bits() => dust::CALZETTI00.into(),
+        b if b == 3.0f64.to_bits() => dust::SMC_BAR_G03.into(),
+        _ => return Err(Fault::BadCall("unknown curve number (0 to 3)")),
+    })
+}
+
+/// The air set of a number: 0 Ciddor 1996, 1 Peck and Reeder, 2 Edlen 1953, 3 IUGG 1999.
+fn set_of(n: f64) -> Result<&'static spectrum::AirIndexSet, Fault> {
+    Ok(match n.to_bits() {
+        b if b == 0.0f64.to_bits() => &spectrum::AIR_CIDDOR_1996,
+        b if b == 1.0f64.to_bits() => &spectrum::AIR_PECK_REEDER,
+        b if b == 2.0f64.to_bits() => &spectrum::AIR_EDLEN_1953,
+        b if b == 3.0f64.to_bits() => &spectrum::AIR_IUGG_1999,
+        _ => return Err(Fault::BadCall("unknown air set number (0 to 3)")),
+    })
+}
+
+/// The velocity convention of a number: 0 radio, 1 optical, 2 relativistic.
+fn convention_of(n: f64) -> Result<spectrum::VelocityConvention, Fault> {
+    Ok(match n.to_bits() {
+        b if b == 0.0f64.to_bits() => spectrum::VelocityConvention::Radio,
+        b if b == 1.0f64.to_bits() => spectrum::VelocityConvention::Optical,
+        b if b == 2.0f64.to_bits() => spectrum::VelocityConvention::Relativistic,
+        _ => return Err(Fault::BadCall("unknown convention number (0 to 2)")),
+    })
+}
+
+/// Calls an `f64` core function: the arguments and the result are rounded to the lane type.
+fn wide<T: Lane, const N: usize>(
+    args: &[f64],
+    out: &mut Vec<f64>,
+    names: &[&str],
+    f: impl FnOnce([f64; N]) -> Result<f64, Error>,
+) -> Result<(), Fault> {
+    scalar::<T, N>(args, out, names, |a| f(a.map(Float::to_f64)).map(T::from_f64))
+}
+
+/// Calls a core function whose first argument is a selector number (curve, air set or convention).
+fn selected<T: Lane, const N: usize, S>(
+    args: &[f64],
+    out: &mut Vec<f64>,
+    names: &[&str],
+    pick: impl FnOnce(f64) -> Result<S, Fault>,
+    f: impl FnOnce(S, [f64; N]) -> Result<f64, Error>,
+) -> Result<(), Fault> {
+    let (first, rest) = args
+        .split_first()
+        .ok_or(Fault::BadCall("wrong argument count"))?;
+    let chosen = pick(*first)?;
+    wide::<T, N>(rest, out, names, |a| f(chosen, a))
+}
 
 /// Why a call failed.
 #[derive(Clone, Copy, Debug)]
@@ -294,6 +359,22 @@ pub fn call<T: Lane>(function: u32, args: &[f64], out: &mut Vec<f64>) -> Result<
         53 => scalar::<T, 1>(args, out, &["aperture", "out"], |[aperture]| seeing::dawes_limit(aperture)),
         54 => scalar::<T, 2>(args, out, &["wavelength", "r0", "out"], |[wavelength, r0]| seeing::seeing_fwhm_fried(wavelength, r0)),
         55 => scalar::<T, 3>(args, out, &["fwhm_ref", "wavelength", "reference_wavelength", "out"], |[fwhm_ref, wavelength, reference_wavelength]| seeing::seeing_fwhm_power(fwhm_ref, wavelength, reference_wavelength)),
+        61 => selected::<T, 2, _>(args, out, &["wavelength_um", "r_v", "out"], curve_of, |c, [w, r]| dust::dust_extinction_ratio(&c, w, r)),
+        62 => selected::<T, 2, _>(args, out, &["wavelength_um", "r_v", "out"], curve_of, |c, [w, r]| dust::dust_extinction_coefficient(&c, w, r)),
+        63 => selected::<T, 3, _>(args, out, &["wavelength_um", "r_v", "colour_excess", "out"], curve_of, |c, [w, r, e]| dust::dust_extinction_magnitude(&c, w, r, e)),
+        64 => wide::<T, 2>(args, out, &["flux", "extinction_magnitude", "out"], |[f, a]| dust::flux_corrected_for_extinction(f, a)),
+        65 => wide::<T, 4>(args, out, &["observed_ratio", "intrinsic_ratio", "k_numerator", "k_denominator", "out"], |[o, i, n, d]| dust::colour_excess_from_line_ratio(o, i, n, d)),
+        66 => wide::<T, 2>(args, out, &["nebular_colour_excess", "stellar_to_nebular", "out"], |[e, f]| dust::stellar_colour_excess(e, f)),
+        67 => selected::<T, 1, _>(args, out, &["vacuum_wavelength", "out"], set_of, |s, [w]| spectrum::air_refractivity(s, w)),
+        68 => selected::<T, 1, _>(args, out, &["vacuum_wavelength", "out"], set_of, |s, [w]| spectrum::air_wavelength_from_vacuum(s, w)),
+        69 => selected::<T, 1, _>(args, out, &["air_wavelength", "out"], set_of, |s, [w]| spectrum::vacuum_wavelength_from_air(s, w)),
+        70 => selected::<T, 1, _>(args, out, &["redshift", "out"], convention_of, |c, [z]| spectrum::velocity_from_redshift(c, z)),
+        71 => selected::<T, 1, _>(args, out, &["velocity_km_s", "out"], convention_of, |c, [v]| spectrum::redshift_from_velocity(c, v)),
+        72 => selected::<T, 2, _>(args, out, &["wavelength", "rest_wavelength", "out"], convention_of, |c, [w, r]| spectrum::velocity_from_wavelength(c, w, r)),
+        73 => wide::<T, 2>(args, out, &["width", "wavelength", "out"], |[w, l]| spectrum::line_width_km_s(w, l)),
+        74 => wide::<T, 2>(args, out, &["observed_width", "instrumental_width", "out"], |[o, i]| spectrum::line_width_intrinsic(o, i)),
+        75 => wide::<T, 2>(args, out, &["redshift", "spectral_index", "out"], |[z, a]| spectrum::k_correction_power_law(z, a)),
+        76 => wide::<T, 3>(args, out, &["flux_density_jy", "wavelength", "luminosity_distance_pc", "out"], |[f, w, d]| spectrum::log10_nu_l_nu(f, w, d)),
         _ => Err(Fault::BadCall("unknown or not yet added function number")),
     }
 }
