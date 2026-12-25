@@ -1332,6 +1332,174 @@ public final class AstroObs {
         return (float) Native.call("ozone_extinction_magnitude_f32", true, false, opticalDepth, airmass);
     }
 
+    /** Dust and spectrum convention function. See the user page for units, selectors and input ranges.
+     * @param curve input
+     * @param wavelengthUm input
+     * @param rV input
+     * @return the calculated value
+     * @throws AstroObsException if the C library rejects the input or has no result
+     */
+    public static double dustExtinctionRatio(int curve, double wavelengthUm, double rV) {
+        return (double) Native.call("dust_extinction_ratio", false, false, curve, wavelengthUm, rV);
+    }
+
+    /** Dust and spectrum convention function. See the user page for units, selectors and input ranges.
+     * @param curve input
+     * @param wavelengthUm input
+     * @param rV input
+     * @return the calculated value
+     * @throws AstroObsException if the C library rejects the input or has no result
+     */
+    public static double dustExtinctionCoefficient(int curve, double wavelengthUm, double rV) {
+        return (double) Native.call("dust_extinction_coefficient", false, false, curve, wavelengthUm, rV);
+    }
+
+    /** Dust and spectrum convention function. See the user page for units, selectors and input ranges.
+     * @param curve input
+     * @param wavelengthUm input
+     * @param rV input
+     * @param colourExcess input
+     * @return the calculated value
+     * @throws AstroObsException if the C library rejects the input or has no result
+     */
+    public static double dustExtinctionMagnitude(int curve, double wavelengthUm, double rV, double colourExcess) {
+        return (double) Native.call("dust_extinction_magnitude", false, false, curve, wavelengthUm, rV, colourExcess);
+    }
+
+    /** Dust and spectrum convention function. See the user page for units, selectors and input ranges.
+     * @param flux input
+     * @param extinctionMagnitude input
+     * @return the calculated value
+     * @throws AstroObsException if the C library rejects the input or has no result
+     */
+    public static double fluxCorrectedForExtinction(double flux, double extinctionMagnitude) {
+        return (double) Native.call("flux_corrected_for_extinction", false, false, flux, extinctionMagnitude);
+    }
+
+    /** Dust and spectrum convention function. See the user page for units, selectors and input ranges.
+     * @param observedRatio input
+     * @param intrinsicRatio input
+     * @param kNumerator input
+     * @param kDenominator input
+     * @return the calculated value
+     * @throws AstroObsException if the C library rejects the input or has no result
+     */
+    public static double colourExcessFromLineRatio(double observedRatio, double intrinsicRatio, double kNumerator, double kDenominator) {
+        return (double) Native.call("colour_excess_from_line_ratio", false, false, observedRatio, intrinsicRatio, kNumerator, kDenominator);
+    }
+
+    /** Dust and spectrum convention function. See the user page for units, selectors and input ranges.
+     * @param nebularColourExcess input
+     * @param stellarToNebular input
+     * @return the calculated value
+     * @throws AstroObsException if the C library rejects the input or has no result
+     */
+    public static double stellarColourExcess(double nebularColourExcess, double stellarToNebular) {
+        return (double) Native.call("stellar_colour_excess", false, false, nebularColourExcess, stellarToNebular);
+    }
+
+    /** Dust and spectrum convention function. See the user page for units, selectors and input ranges.
+     * @param set input
+     * @param vacuumWavelength input
+     * @return the calculated value
+     * @throws AstroObsException if the C library rejects the input or has no result
+     */
+    public static double airRefractivity(int set, double vacuumWavelength) {
+        return (double) Native.call("air_refractivity", false, false, set, vacuumWavelength);
+    }
+
+    /** Dust and spectrum convention function. See the user page for units, selectors and input ranges.
+     * @param set input
+     * @param vacuumWavelength input
+     * @return the calculated value
+     * @throws AstroObsException if the C library rejects the input or has no result
+     */
+    public static double airWavelengthFromVacuum(int set, double vacuumWavelength) {
+        return (double) Native.call("air_wavelength_from_vacuum", false, false, set, vacuumWavelength);
+    }
+
+    /** Dust and spectrum convention function. See the user page for units, selectors and input ranges.
+     * @param set input
+     * @param airWavelength input
+     * @return the calculated value
+     * @throws AstroObsException if the C library rejects the input or has no result
+     */
+    public static double vacuumWavelengthFromAir(int set, double airWavelength) {
+        return (double) Native.call("vacuum_wavelength_from_air", false, false, set, airWavelength);
+    }
+
+    /** Dust and spectrum convention function. See the user page for units, selectors and input ranges.
+     * @param convention input
+     * @param redshift input
+     * @return the calculated value
+     * @throws AstroObsException if the C library rejects the input or has no result
+     */
+    public static double velocityFromRedshift(int convention, double redshift) {
+        return (double) Native.call("velocity_from_redshift", false, false, convention, redshift);
+    }
+
+    /** Dust and spectrum convention function. See the user page for units, selectors and input ranges.
+     * @param convention input
+     * @param velocityKmS input
+     * @return the calculated value
+     * @throws AstroObsException if the C library rejects the input or has no result
+     */
+    public static double redshiftFromVelocity(int convention, double velocityKmS) {
+        return (double) Native.call("redshift_from_velocity", false, false, convention, velocityKmS);
+    }
+
+    /** Dust and spectrum convention function. See the user page for units, selectors and input ranges.
+     * @param convention input
+     * @param wavelength input
+     * @param restWavelength input
+     * @return the calculated value
+     * @throws AstroObsException if the C library rejects the input or has no result
+     */
+    public static double velocityFromWavelength(int convention, double wavelength, double restWavelength) {
+        return (double) Native.call("velocity_from_wavelength", false, false, convention, wavelength, restWavelength);
+    }
+
+    /** Dust and spectrum convention function. See the user page for units, selectors and input ranges.
+     * @param width input
+     * @param wavelength input
+     * @return the calculated value
+     * @throws AstroObsException if the C library rejects the input or has no result
+     */
+    public static double lineWidthKmS(double width, double wavelength) {
+        return (double) Native.call("line_width_km_s", false, false, width, wavelength);
+    }
+
+    /** Dust and spectrum convention function. See the user page for units, selectors and input ranges.
+     * @param observedWidth input
+     * @param instrumentalWidth input
+     * @return the calculated value
+     * @throws AstroObsException if the C library rejects the input or has no result
+     */
+    public static double lineWidthIntrinsic(double observedWidth, double instrumentalWidth) {
+        return (double) Native.call("line_width_intrinsic", false, false, observedWidth, instrumentalWidth);
+    }
+
+    /** Dust and spectrum convention function. See the user page for units, selectors and input ranges.
+     * @param redshift input
+     * @param spectralIndex input
+     * @return the calculated value
+     * @throws AstroObsException if the C library rejects the input or has no result
+     */
+    public static double kCorrectionPowerLaw(double redshift, double spectralIndex) {
+        return (double) Native.call("k_correction_power_law", false, false, redshift, spectralIndex);
+    }
+
+    /** Dust and spectrum convention function. See the user page for units, selectors and input ranges.
+     * @param fluxDensityJy input
+     * @param wavelength input
+     * @param luminosityDistancePc input
+     * @return the calculated value
+     * @throws AstroObsException if the C library rejects the input or has no result
+     */
+    public static double log10NuLNu(double fluxDensityJy, double wavelength, double luminosityDistancePc) {
+        return (double) Native.call("log10_nu_l_nu", false, false, fluxDensityJy, wavelength, luminosityDistancePc);
+    }
+
     // BEGIN GENERATED PROPAGATE (python3 -I tools/gen_java_propagate.py)
     /** Airmass plane parallel with measured inputs, independent.
      * @param zenith measured zenith
