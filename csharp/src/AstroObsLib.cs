@@ -56,6 +56,108 @@ public static partial class AstroObsLib
         return result;
     }
 
+    /// <summary>Result: dimensionless.</summary>
+    public static double AirmassYoungIrvine(double zenith)
+    {
+        var detail = default(ErrorDetail);
+        int code = Native.rm_astroobs_airmass_young_irvine(zenith, out var result, ref detail);
+        Check(code, in detail);
+        return result;
+    }
+
+    public static float AirmassYoungIrvine(float zenith)
+    {
+        var detail = default(ErrorDetail);
+        int code = Native.rm_astroobs_airmass_young_irvine_f32(zenith, out var result, ref detail);
+        Check(code, in detail);
+        return result;
+    }
+
+    /// <summary>Result: dimensionless.</summary>
+    public static double AirmassHardie(double zenith)
+    {
+        var detail = default(ErrorDetail);
+        int code = Native.rm_astroobs_airmass_hardie(zenith, out var result, ref detail);
+        Check(code, in detail);
+        return result;
+    }
+
+    public static float AirmassHardie(float zenith)
+    {
+        var detail = default(ErrorDetail);
+        int code = Native.rm_astroobs_airmass_hardie_f32(zenith, out var result, ref detail);
+        Check(code, in detail);
+        return result;
+    }
+
+    /// <summary>Result: dimensionless.</summary>
+    public static double AirmassRozenberg(double zenith)
+    {
+        var detail = default(ErrorDetail);
+        int code = Native.rm_astroobs_airmass_rozenberg(zenith, out var result, ref detail);
+        Check(code, in detail);
+        return result;
+    }
+
+    public static float AirmassRozenberg(float zenith)
+    {
+        var detail = default(ErrorDetail);
+        int code = Native.rm_astroobs_airmass_rozenberg_f32(zenith, out var result, ref detail);
+        Check(code, in detail);
+        return result;
+    }
+
+    /// <summary>Result: dimensionless.</summary>
+    public static double AirmassKastenYoung(double zenith)
+    {
+        var detail = default(ErrorDetail);
+        int code = Native.rm_astroobs_airmass_kasten_young(zenith, out var result, ref detail);
+        Check(code, in detail);
+        return result;
+    }
+
+    public static float AirmassKastenYoung(float zenith)
+    {
+        var detail = default(ErrorDetail);
+        int code = Native.rm_astroobs_airmass_kasten_young_f32(zenith, out var result, ref detail);
+        Check(code, in detail);
+        return result;
+    }
+
+    /// <summary>Result: dimensionless.</summary>
+    public static double AirmassYoung(double zenith)
+    {
+        var detail = default(ErrorDetail);
+        int code = Native.rm_astroobs_airmass_young(zenith, out var result, ref detail);
+        Check(code, in detail);
+        return result;
+    }
+
+    public static float AirmassYoung(float zenith)
+    {
+        var detail = default(ErrorDetail);
+        int code = Native.rm_astroobs_airmass_young_f32(zenith, out var result, ref detail);
+        Check(code, in detail);
+        return result;
+    }
+
+    /// <summary>Result: dimensionless.</summary>
+    public static double AirmassPickering(double zenith)
+    {
+        var detail = default(ErrorDetail);
+        int code = Native.rm_astroobs_airmass_pickering(zenith, out var result, ref detail);
+        Check(code, in detail);
+        return result;
+    }
+
+    public static float AirmassPickering(float zenith)
+    {
+        var detail = default(ErrorDetail);
+        int code = Native.rm_astroobs_airmass_pickering_f32(zenith, out var result, ref detail);
+        Check(code, in detail);
+        return result;
+    }
+
     /// <summary>Result: radians.</summary>
     public static double RefractionFromApparent(double apparentZenith, double index)
     {
