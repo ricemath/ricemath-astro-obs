@@ -93,6 +93,12 @@ Arguments are positional. Each name below has a plain version (f64, double preci
 | [`airmass_plane_parallel`](#airmass_plane_parallel), `airmass_plane_parallel_f32` | `zenith` | Number |
 | [`airmass_spherical`](#airmass_spherical), `airmass_spherical_f32` | `zenith, radius_ratio` | Number |
 | [`airmass_exponential`](#airmass_exponential), `airmass_exponential_f32` | `zenith, radius_ratio` | Number |
+| [`airmass_young_irvine`](#airmass_young_irvine), `airmass_young_irvine_f32` | `zenith` | Number |
+| [`airmass_hardie`](#airmass_hardie), `airmass_hardie_f32` | `zenith` | Number |
+| [`airmass_rozenberg`](#airmass_rozenberg), `airmass_rozenberg_f32` | `zenith` | Number |
+| [`airmass_kasten_young`](#airmass_kasten_young), `airmass_kasten_young_f32` | `zenith` | Number |
+| [`airmass_young`](#airmass_young), `airmass_young_f32` | `zenith` | Number |
+| [`airmass_pickering`](#airmass_pickering), `airmass_pickering_f32` | `zenith` | Number |
 | [`observed_magnitude`](#observed_magnitude), `observed_magnitude_f32` | `magnitude, coefficient, airmass` | Number |
 | [`extra_atmospheric_magnitude`](#extra_atmospheric_magnitude), `extra_atmospheric_magnitude_f32` | `magnitude, coefficient, airmass` | Number |
 | [`transmission`](#transmission), `transmission_f32` | `optical_depth, airmass` | Number |
@@ -293,6 +299,204 @@ printf "%.8g\n", airmass_exponential( 1.2, 800 );
 ```
 
 - **Method:** It adds up the air density along the ray with a numerical integral.
+
+### `airmass_young_irvine`
+
+**In plain words:** Gives how much air a star's light crosses, for a true zenith angle, by the Young and Irvine fit. Use it up to 80 degrees from the zenith.
+
+- **Call:** `my $result = airmass_young_irvine( $zenith );`
+  Single precision: `airmass_young_irvine_f32` takes the same input. It rounds the input to a C float. It gives the f32 result as a Perl number.
+
+- **Inputs:**
+
+  | Name | Type | Unit | Meaning | Limits |
+  |---|---|---|---|---|
+  | `zenith` | Number | radians | Angle from straight overhead, in radians (true angle). | From 0 to 80 degrees. |
+
+- **Result:** Type: Perl number. The airmass. It has no unit. It is about 1 straight overhead.
+
+- **Errors:** The call throws an error object (see [Errors](#errors)). These errors can happen:
+
+  - `InvalidInput`: `zenith` is not finite or is outside its range. To correct it: Give `zenith` a value inside its limits.
+  - `NoValue`: the result is not finite. To correct it: Use an input that gives a finite result.
+
+- **Example:** The input is an example. It is not calibration data.
+
+```perl
+use Math::RiceMath::AstroObs qw(airmass_young_irvine);
+printf "%.8g\n", airmass_young_irvine( 1.0 );
+```
+
+```text
+1.8454287
+```
+
+- **Method:** It evaluates a published fit of the airmass for the zenith angle.
+
+### `airmass_hardie`
+
+**In plain words:** Gives how much air a star's light crosses, for an apparent zenith angle, by the Hardie fit. Use it up to 85 degrees from the zenith.
+
+- **Call:** `my $result = airmass_hardie( $zenith );`
+  Single precision: `airmass_hardie_f32` takes the same input. It rounds the input to a C float. It gives the f32 result as a Perl number.
+
+- **Inputs:**
+
+  | Name | Type | Unit | Meaning | Limits |
+  |---|---|---|---|---|
+  | `zenith` | Number | radians | Angle from straight overhead, in radians (apparent angle). | From 0 to 85 degrees. |
+
+- **Result:** Type: Perl number. The airmass. It has no unit. It is about 1 straight overhead.
+
+- **Errors:** The call throws an error object (see [Errors](#errors)). These errors can happen:
+
+  - `InvalidInput`: `zenith` is not finite or is outside its range. To correct it: Give `zenith` a value inside its limits.
+  - `NoValue`: the result is not finite. To correct it: Use an input that gives a finite result.
+
+- **Example:** The input is an example. It is not calibration data.
+
+```perl
+use Math::RiceMath::AstroObs qw(airmass_hardie);
+printf "%.8g\n", airmass_hardie( 1.0 );
+```
+
+```text
+1.846691
+```
+
+- **Method:** It evaluates a published fit of the airmass for the zenith angle.
+
+### `airmass_rozenberg`
+
+**In plain words:** Gives how much air a star's light crosses, for an apparent zenith angle, by the Rozenberg fit. Use it from the zenith to the horizon; it gives 40 at the horizon.
+
+- **Call:** `my $result = airmass_rozenberg( $zenith );`
+  Single precision: `airmass_rozenberg_f32` takes the same input. It rounds the input to a C float. It gives the f32 result as a Perl number.
+
+- **Inputs:**
+
+  | Name | Type | Unit | Meaning | Limits |
+  |---|---|---|---|---|
+  | `zenith` | Number | radians | Angle from straight overhead, in radians (apparent angle). | From 0 to 90 degrees. |
+
+- **Result:** Type: Perl number. The airmass. It has no unit. It is about 1 straight overhead.
+
+- **Errors:** The call throws an error object (see [Errors](#errors)). These errors can happen:
+
+  - `InvalidInput`: `zenith` is not finite or is outside its range. To correct it: Give `zenith` a value inside its limits.
+  - `NoValue`: the result is not finite. To correct it: Use an input that gives a finite result.
+
+- **Example:** The input is an example. It is not calibration data.
+
+```perl
+use Math::RiceMath::AstroObs qw(airmass_rozenberg);
+printf "%.8g\n", airmass_rozenberg( 1.0 );
+```
+
+```text
+1.8505911
+```
+
+- **Method:** It evaluates a published fit of the airmass for the zenith angle.
+
+### `airmass_kasten_young`
+
+**In plain words:** Gives how much air a star's light crosses, for an apparent zenith angle, by the Kasten and Young fit. Use it from the zenith to the horizon; it gives about 38 at the horizon.
+
+- **Call:** `my $result = airmass_kasten_young( $zenith );`
+  Single precision: `airmass_kasten_young_f32` takes the same input. It rounds the input to a C float. It gives the f32 result as a Perl number.
+
+- **Inputs:**
+
+  | Name | Type | Unit | Meaning | Limits |
+  |---|---|---|---|---|
+  | `zenith` | Number | radians | Angle from straight overhead, in radians (apparent angle). | From 0 to 90 degrees. |
+
+- **Result:** Type: Perl number. The airmass. It has no unit. It is about 1 straight overhead.
+
+- **Errors:** The call throws an error object (see [Errors](#errors)). These errors can happen:
+
+  - `InvalidInput`: `zenith` is not finite or is outside its range. To correct it: Give `zenith` a value inside its limits.
+  - `NoValue`: the result is not finite. To correct it: Use an input that gives a finite result.
+
+- **Example:** The input is an example. It is not calibration data.
+
+```perl
+use Math::RiceMath::AstroObs qw(airmass_kasten_young);
+printf "%.8g\n", airmass_kasten_young( 1.0 );
+```
+
+```text
+1.8464712
+```
+
+- **Method:** It evaluates a published fit of the airmass for the zenith angle.
+
+### `airmass_young`
+
+**In plain words:** Gives how much air a star's light crosses, for a true zenith angle, by the Young fit of 1994. Use it from the zenith to the horizon.
+
+- **Call:** `my $result = airmass_young( $zenith );`
+  Single precision: `airmass_young_f32` takes the same input. It rounds the input to a C float. It gives the f32 result as a Perl number.
+
+- **Inputs:**
+
+  | Name | Type | Unit | Meaning | Limits |
+  |---|---|---|---|---|
+  | `zenith` | Number | radians | Angle from straight overhead, in radians (true angle). | From 0 to 90 degrees. |
+
+- **Result:** Type: Perl number. The airmass. It has no unit. It is about 1 straight overhead.
+
+- **Errors:** The call throws an error object (see [Errors](#errors)). These errors can happen:
+
+  - `InvalidInput`: `zenith` is not finite or is outside its range. To correct it: Give `zenith` a value inside its limits.
+  - `NoValue`: the result is not finite. To correct it: Use an input that gives a finite result.
+
+- **Example:** The input is an example. It is not calibration data.
+
+```perl
+use Math::RiceMath::AstroObs qw(airmass_young);
+printf "%.8g\n", airmass_young( 1.0 );
+```
+
+```text
+1.8445421
+```
+
+- **Method:** It evaluates a published fit of the airmass for the zenith angle.
+
+### `airmass_pickering`
+
+**In plain words:** Gives how much air a star's light crosses, for an apparent zenith angle, by the Pickering fit. Use it from the zenith to the horizon; it gives about 38.8 at the horizon.
+
+- **Call:** `my $result = airmass_pickering( $zenith );`
+  Single precision: `airmass_pickering_f32` takes the same input. It rounds the input to a C float. It gives the f32 result as a Perl number.
+
+- **Inputs:**
+
+  | Name | Type | Unit | Meaning | Limits |
+  |---|---|---|---|---|
+  | `zenith` | Number | radians | Angle from straight overhead, in radians (apparent angle). | From 0 to 90 degrees. |
+
+- **Result:** Type: Perl number. The airmass. It has no unit. It is about 1 straight overhead.
+
+- **Errors:** The call throws an error object (see [Errors](#errors)). These errors can happen:
+
+  - `InvalidInput`: `zenith` is not finite or is outside its range. To correct it: Give `zenith` a value inside its limits.
+  - `NoValue`: the result is not finite. To correct it: Use an input that gives a finite result.
+
+- **Example:** The input is an example. It is not calibration data.
+
+```perl
+use Math::RiceMath::AstroObs qw(airmass_pickering);
+printf "%.8g\n", airmass_pickering( 1.0 );
+```
+
+```text
+1.8455956
+```
+
+- **Method:** It evaluates a published fit of the airmass for the zenith angle.
 
 ### `observed_magnitude`
 
@@ -2941,8 +3145,6 @@ The report is [docs/validation-report.json](https://github.com/ricemath/ricemath
 - Largest value for f32: 9.14.
 
 The 14 functions that are only in the C library and the Perl binding are not in that report. They are: `optical_depth_power_law`, `angstrom_exponent`, `rayleigh_optical_depth`, `zenith_distance_rate`, `parallactic_angle_rate`, `magnitude_total`, `surface_brightness`, `apparent_magnitude`, `magnitude_error_from_snr`, `refraction_shell_from_apparent`, `refraction_shell_from_true`, and the three `_ccd` functions.
-
-Not in this language: airmass_young_irvine, airmass_hardie, airmass_rozenberg, airmass_kasten_young, airmass_young, airmass_pickering
 
 ## Settings
 
