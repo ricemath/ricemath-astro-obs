@@ -2890,6 +2890,19 @@ Each function name has a `double` form `rm_astroobs_<name>` and a `float` form `
   - `RM_ASTROOBS_INVALID_INPUT` (1): `wavelength_um` or `r_v` is not finite or not above 0, when the wavelength is outside the range of the curve, or when `curve` names no curve. Change the input so that it is inside its limits, then call again.
   - `RM_ASTROOBS_NULL_POINTER` (3): a pointer other than `detail` is null. Pass a valid pointer.
 
+- **Example:**
+
+  ```c
+  double out;
+  int32_t code = rm_astroobs_dust_extinction_ratio(0, 0.55, 3.1, &out, NULL);
+  printf("code %d, result %.12g\n", (int)code, out);
+  ```
+
+  ```text
+  code 0, result 0.998850003114
+
+  ```
+
 ### `dust_extinction_coefficient`
 
 - **In plain words:** Gives k(lambda) = A(lambda) / E(B-V), that is `r_v` times [dust_extinction_ratio](#dust_extinction_ratio). Example: `dust_extinction_coefficient(&CCM89.into(), 0.55, 3.1)` gives about 3.1.
@@ -3051,6 +3064,19 @@ Each function name has a `double` form `rm_astroobs_<name>` and a `float` form `
   - `RM_ASTROOBS_NO_VALUE` (2): n - 1 is not finite or is below 0. Change the input so that it is inside its limits, then call again.
   - `RM_ASTROOBS_NULL_POINTER` (3): a pointer other than `detail` is null. Pass a valid pointer.
 
+- **Example:**
+
+  ```c
+  double out;
+  int32_t code = rm_astroobs_air_refractivity(0, 5000.0, &out, NULL);
+  printf("code %d, result %.12g\n", (int)code, out);
+  ```
+
+  ```text
+  code 0, result 0.000278973810602
+
+  ```
+
 ### `air_wavelength_from_vacuum`
 
 - **In plain words:** Gives the air wavelength (angstrom) of a vacuum wavelength: vacuum / n. Sets that give n from the air wavelength are solved by iteration. Example: `air_wavelength_from_vacuum(&AIR_IUGG_1999, 5000.0)` gives about 4998.6.
@@ -3131,6 +3157,19 @@ Each function name has a `double` form `rm_astroobs_<name>` and a `float` form `
   - `RM_ASTROOBS_INVALID_INPUT` (1): `redshift` is not finite or is not above -1. Change the input so that it is inside its limits, then call again.
   - `RM_ASTROOBS_NO_VALUE` (2): the result is too large. Change the input so that it is inside its limits, then call again.
   - `RM_ASTROOBS_NULL_POINTER` (3): a pointer other than `detail` is null. Pass a valid pointer.
+
+- **Example:**
+
+  ```c
+  double out;
+  int32_t code = rm_astroobs_velocity_from_redshift(1, 0.1, &out, NULL);
+  printf("code %d, result %.12g\n", (int)code, out);
+  ```
+
+  ```text
+  code 0, result 29979.2458
+
+  ```
 
 ### `redshift_from_velocity`
 
