@@ -32,10 +32,7 @@ func convention(key string) VelocityConvention {
 }
 
 func TestSpectrumReplaysReferenceRows(t *testing.T) {
-	data, err := os.ReadFile("../tests/data/spectrum.tsv")
-	if err != nil {
-		t.Fatal(err)
-	}
+	data := repoFile(t, "tests/data/spectrum.tsv")
 	n := 0
 	for i, line := range strings.Split(strings.TrimSpace(string(data)), "\n") {
 		if i < 2 || strings.HasPrefix(line, "#") {
