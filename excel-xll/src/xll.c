@@ -26,6 +26,9 @@ static XLOPER12 *finish(int32_t status, double value) {
 #define PARAM_5 PARAM_4, double e
 #define PARAM_6 PARAM_5, double f
 #define PARAM_8 PARAM_6, double g, double h
+#define PARAM_S2 PARAM_2
+#define PARAM_S3 PARAM_3
+#define PARAM_S4 PARAM_4
 #define PARAM_L XLOPER12 *a, XLOPER12 *b
 #define PARAM_T XLOPER12 *a
 #define PARAM_I XLOPER12 *a, XLOPER12 *b, double c
@@ -72,6 +75,21 @@ static int slice(XLOPER12 *input, double **data, size_t *length) {
 #define BODY_5(fn) BODY_SCALAR(fn, 5)
 #define BODY_6(fn) BODY_SCALAR(fn, 6)
 #define BODY_8(fn) BODY_SCALAR(fn, 8)
+/* A selector (curve, set or convention) arrives as a number and must be a whole number in range. */
+static int selector(double x, int32_t *id) {
+    if (!(x >= -2147483648.0 && x <= 2147483647.0) || x != (double)(int32_t)x) { return 0; }
+    *id = (int32_t)x; return 1;
+}
+#define CALL_S2 id, b
+#define CALL_S3 id, b, c
+#define CALL_S4 id, b, c, d
+#define BODY_SEL(fn, shape) \
+    int32_t id = 0; double value = 0; \
+    if (!selector(a, &id)) { return finish(RM_ASTROOBS_INVALID_INPUT, 0); } \
+    int32_t status = rm_astroobs_##fn(CALL_##shape, &value, NULL); return finish(status, value);
+#define BODY_S2(fn) BODY_SEL(fn, S2)
+#define BODY_S3(fn) BODY_SEL(fn, S3)
+#define BODY_S4(fn) BODY_SEL(fn, S4)
 #define BODY_T(fn) \
     double *data = NULL; size_t length = 0; double value = 0; int32_t status = RM_ASTROOBS_UNKNOWN_ERROR; \
     if (slice(a, &data, &length)) { status = rm_astroobs_##fn(data, length, &value, NULL); } \
@@ -204,6 +222,9 @@ XLL_EXPORT int __stdcall xlAutoOpen(void) {
 #define TYPE_5 "QBBBBB$"
 #define TYPE_6 "QBBBBBB$"
 #define TYPE_8 "QBBBBBBBB$"
+#define TYPE_S2 TYPE_2
+#define TYPE_S3 TYPE_3
+#define TYPE_S4 TYPE_4
 #define TYPE_U1 "QBB$"
 #define TYPE_U2 "QBBBB$"
 #define TYPE_U3 "QBBBBBB$"

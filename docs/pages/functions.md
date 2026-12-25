@@ -117,7 +117,7 @@ The functions `airmass_young_irvine`, `airmass_hardie`, `airmass_rozenberg`, `ai
 
 ## Languages that have the dust and spectrum functions
 
-The dust functions (`dust_extinction_ratio` to `stellar_colour_excess`) and the spectrum functions (`air_refractivity` to `log10_nu_l_nu`) are in Rust, Go, JavaScript and TypeScript, and the Excel add-in. Go takes a curve, an air set or a velocity convention as a value. JavaScript and Excel take it as a number: curve 0 to 3 (`CCM89`, `CCM89_ODONNELL94`, `CALZETTI00`, `SMC_BAR_G03`), air set 0 to 3 (Ciddor, Peck and Reeder, Edlen, IUGG), convention 0 to 2 (radio, optical, relativistic). Each language page has an example whose output the gate checks: [Go](../go.md), [JavaScript](../../wasm/js/README.md) and [Excel](../excel.md). Ada has them in the packages `Ricemath_Astro_Obs.Dust` and `Ricemath_Astro_Obs.Spectrum`: see [Ada](../ada.md).
+The dust functions (`dust_extinction_ratio` to `stellar_colour_excess`) and the spectrum functions (`air_refractivity` to `log10_nu_l_nu`) are in Rust, Go, JavaScript and TypeScript, the Excel add-in, Fortran and the Excel XLL. Go takes a curve, an air set or a velocity convention as a value. JavaScript, Excel, Fortran and the Excel XLL take it as a number: curve 0 to 3 (`CCM89`, `CCM89_ODONNELL94`, `CALZETTI00`, `SMC_BAR_G03`), air set 0 to 3 (Ciddor, Peck and Reeder, Edlen, IUGG), convention 0 to 2 (radio, optical, relativistic). Each language page has an example whose output the gate checks: [Go](../go.md), [JavaScript](../../wasm/js/README.md) and [Excel](../excel.md). Ada has them in the packages `Ricemath_Astro_Obs.Dust` and `Ricemath_Astro_Obs.Spectrum`: see [Ada](../ada.md).
 
 ## Settings
 
@@ -2256,7 +2256,7 @@ The functions of the sections [Dust between the stars](#dust-between-the-stars) 
 - **Air set:** 0 for Ciddor 1996, 1 for Peck and Reeder, 2 for Edlen 1953 and 3 for IUGG 1999.
 - **Convention:** 0 for radio, 1 for optical and 2 for relativistic.
 
-A number that names nothing is an `InvalidInput` error with the field `curve`, `set` or `convention` (`air_set` in Python, Perl, and R). The plain call comes first: for example, `dust_extinction_ratio(0, 0.55, 3.1)` is the CCM 1989 ratio at 0.55 micron for R_V 3.1. The Python, Perl, MATLAB and Octave pages show a checked example for each function. The language pages for Fortran, COBOL and the Excel XLL do not list these functions yet; the C library has them, and those three bindings are written from it later.
+A number that names nothing is an `InvalidInput` error with the field `curve`, `set` or `convention` (`air_set` in Python, Perl, and R). The plain call comes first: for example, `dust_extinction_ratio(0, 0.55, 3.1)` is the CCM 1989 ratio at 0.55 micron for R_V 3.1. The Python, Perl, MATLAB and Octave pages show a checked example for each function. The Fortran page and the Excel XLL page list these functions (a whole number picks the curve, the set or the convention, and there is no single-precision form). The COBOL page does not list them yet; the C library has them.
 
 ## Functions that use the settings
 
