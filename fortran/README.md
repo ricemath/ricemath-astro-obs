@@ -46,3 +46,11 @@ note. `astroobs_note_kind_text(note)` gives the kind alone. A failed call leaves
 
 Test: `fortran/test/uncertain_conformance.f90` (with the generated `uncertain_dispatch.f90`) replays
 `tests/data/uncertain_reference.tsv`; `cargo test --test fortran_uncertain` builds and runs it.
+
+## Tests in the gate
+
+`fortran/tools/run_tests.sh <library folder> <tests/data folder>` builds the ozone replay and the
+measured conformance test with `gfortran -Wall -Wextra -Werror`, links them to the C library and runs
+them. `tools/gate.sh` runs it with `target/release` and `tests/data`; a missing `gfortran` stops the gate.
+Output of a green run: `ozone_replay ozone.tsv: rows=77 error-rows=31 skipped=1 failed=0`, then
+`CONFORMANCE OK 95 rows`. One ozone row (lists of different length) cannot go through the flat table and is skipped.

@@ -6,6 +6,8 @@
 
 This library does the sums that a person who watches the night sky needs. It tells you how much light the air takes from a star. It tells you how long a camera must look at a faint object. It tells you how much sky one pixel covers. Each function takes plain numbers and gives back one number or an error.
 
+The Fortran and COBOL pages offer every function of this page. The gate builds and runs their tests against the C library (`CONFORMANCE OK 95 rows` for Fortran, `CONFORMANCE OK` and `NOTE EXAMPLE OK` for COBOL). In COBOL, `langley_fit` takes the airmass list and then the magnitude list of equal length in one table; the result is the slope (magnitude per airmass) or the intercept (magnitude).
+
 **What you can do with it:**
 - Find how far an object is from straight overhead, and when it is high enough to observe: [zenith_distance](#zenith_distance), [hour_angle_at_zenith_distance](#hour_angle_at_zenith_distance).
 - Find how much air the light of a star crosses: [airmass_plane_parallel](#airmass_plane_parallel), [airmass_spherical](#airmass_spherical), [airmass_exponential](#airmass_exponential).
@@ -2213,3 +2215,7 @@ The module `settings` holds the record `Settings`; see [the settings page](setti
 ### rayleigh_optical_depth_with
 
 **In plain words:** Gives the Rayleigh optical depth at a wavelength and pressure with the wavelength exponent of the settings (4 by default). Example: `rayleigh_optical_depth_with(&Settings::DEFAULT, 0.1, 0.5, 1.0, 900.0, 900.0)` gives 1.6.
+
+## Exact numbers
+
+An exact number of a formula (a fraction such as 1/3 or 743/336, a number that a standard defines, pi or ln 10) is never written as rounded decimal text in the source of the newer functions: a fraction is two integers and one division, so the result is rounded one time only. A number that a paper measured or fitted is written as the paper prints it and carries its citation. In the config text a number can be a fraction `p/q`; see the page on settings.

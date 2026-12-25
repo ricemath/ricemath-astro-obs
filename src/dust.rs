@@ -110,6 +110,7 @@ pub struct UvCurve {
 
 /// Gordon et al. 2003, `ApJ`, arXiv:astro-ph/0305257, Table A3 row "SMC Bar average"; F(x) from
 /// Eq. 3; `R_V` from Section 3.3 (`read: direct`).
+// cited-begin: Gordon et al. 2003, Table A3 row SMC Bar average, and Section 3.3
 pub const SMC_BAR_G03: UvCurve = UvCurve {
     c1: -4.959,
     c2: 2.264,
@@ -121,8 +122,10 @@ pub const SMC_BAR_G03: UvCurve = UvCurve {
     r_v: 2.74,
     r_v_std_dev: 0.13,
 };
+// cited-end
 
 /// Cardelli, Clayton & Mathis 1989, Eq. 1 to 5 (`read: via` the planner record, ADS scan).
+// cited-begin: Cardelli, Clayton & Mathis 1989, Eq. 1 to 5
 pub const CCM89: CcmCurve = CcmCurve {
     ir_a: 0.574,
     ir_b: -0.527,
@@ -140,8 +143,10 @@ pub const CCM89: CcmCurve = CcmCurve {
     r_v: 3.1,
     r_v_std_dev: 0.0,
 };
+// cited-end
 
 /// `CCM89` with the optical part of O'Donnell 1994, Section 2 (`read: via` the planner record).
+// cited-begin: O'Donnell 1994, Section 2, as the doc of the item gives
 pub const CCM89_ODONNELL94: CcmCurve = CcmCurve {
     opt_a: [
         1.0, 0.104, -0.609, 0.701, 1.137, -1.718, -0.827, 1.647, -0.505,
@@ -151,8 +156,10 @@ pub const CCM89_ODONNELL94: CcmCurve = CcmCurve {
     ],
     ..CCM89
 };
+// cited-end
 
 /// Calzetti et al. 2000, `ApJ`, arXiv:astro-ph/9911459, Eq. 4 and 5 (`read: direct`).
+// cited-begin: Calzetti et al. 2000, Eq. 4 and 5
 pub const CALZETTI00: CalzettiCurve = CalzettiCurve {
     scale: 2.659,
     red: [-1.857, 1.040],
@@ -163,11 +170,16 @@ pub const CALZETTI00: CalzettiCurve = CalzettiCurve {
     r_v: 4.05,
     r_v_std_dev: 0.80,
 };
+// cited-end
 
 /// Stellar to nebular colour excess, 0.44: Calzetti et al. 2000, Eq. 3 (`read: direct`).
+// cited-begin: Calzetti et al. 2000, Eq. 3
 pub const STELLAR_TO_NEBULAR_CALZETTI00: f64 = 0.44;
+// cited-end
 /// Standard deviation of [`STELLAR_TO_NEBULAR_CALZETTI00`], 0.03 (Eq. 3, `read: direct`).
+// cited-begin: Calzetti et al. 2000, Eq. 3
 pub const STELLAR_TO_NEBULAR_CALZETTI00_STD_DEV: f64 = 0.03;
+// cited-end
 
 /// One dust curve.
 #[derive(Debug, Clone, Copy, PartialEq)]
@@ -212,8 +224,10 @@ fn uv_part(c: &[f64; 7], x: f64) -> f64 {
     let [c0, c1, amp, x0, w2, f2, f3] = *c;
     let d = x - x0;
     let base = c0 + c1 * x + amp / (d * d + w2);
+    // cited-begin: Cardelli, Clayton & Mathis 1989, Eq. 1 to 5 (as the doc of CCM89)
     if x >= 5.9 {
-        let u = x - 5.9;
+        // cited-end
+        let u = x - 5.9; // cited: Cardelli, Clayton & Mathis 1989, Eq. 1 to 5 (as the doc of CCM89)
         base + u * u * (f2 + f3 * u)
     } else {
         base
@@ -221,17 +235,23 @@ fn uv_part(c: &[f64; 7], x: f64) -> f64 {
 }
 
 fn ccm_ratio(c: &CcmCurve, x: f64, r_v: f64) -> Result<f64, Error> {
+    // cited-begin: Cardelli, Clayton & Mathis 1989, Eq. 1 to 5 (as the doc of CCM89)
     if !(0.3..=10.0).contains(&x) {
+        // cited-end
         return Err(invalid(
             "wavelength_um",
             "must give x = 1/wavelength in 0.3 to 10 per micron",
         ));
     }
+    // cited-begin: Cardelli, Clayton & Mathis 1989, Eq. 1 to 5 (as the doc of CCM89)
     let (a, b) = if x < 1.1 {
+        // cited-end
         let p = libm::pow(x, c.ir_power);
         (c.ir_a * p, c.ir_b * p)
+        // cited-begin: Cardelli, Clayton & Mathis 1989, Eq. 1 to 5 (as the doc of CCM89)
     } else if x <= 3.3 {
-        let y = x - 1.82;
+        // cited-end
+        let y = x - 1.82; // cited: Cardelli, Clayton & Mathis 1989, Eq. 1 to 5 (as the doc of CCM89)
         (horner(&c.opt_a, y), horner(&c.opt_b, y))
     } else if x <= 8.0 {
         (uv_part(&c.uv_a, x), uv_part(&c.uv_b, x))
@@ -245,7 +265,9 @@ fn ccm_ratio(c: &CcmCurve, x: f64, r_v: f64) -> Result<f64, Error> {
 /// Lower limit of the FM90 form: 3.3 per micron is a choice of this library (the record gives none;
 /// it is the start of the CCM ultraviolet part). Upper limit 8.4: Gordon et al. 2003, Section 3.3.
 fn uv_ratio(c: &UvCurve, x: f64, r_v: f64) -> Result<f64, Error> {
+    // cited-begin: lower limit 3.3 is a choice of this library (see the comment above); upper limit 8.4 Gordon et al. 2003, Section 3.3
     if !(3.3..8.4).contains(&x) {
+        // cited-end
         return Err(invalid(
             "wavelength_um",
             "must give x = 1/wavelength in 3.3 to 8.4 per micron",
@@ -420,7 +442,7 @@ pub fn dust_extinction_magnitude(
 pub fn flux_corrected_for_extinction(flux: f64, extinction_magnitude: f64) -> Result<f64, Error> {
     check_finite("flux", flux)?;
     check_finite("extinction_magnitude", extinction_magnitude)?;
-    value(flux * libm::pow(10.0, 0.4 * extinction_magnitude))
+    value(flux * libm::pow(10.0, (2.0 / 5.0) * extinction_magnitude))
 }
 
 /// E(B-V) = 2.5 log10(observed / intrinsic) / (`k_denominator - k_numerator`).
