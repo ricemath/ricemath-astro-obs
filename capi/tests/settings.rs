@@ -28,6 +28,10 @@ fn z(s: &str) -> Vec<c_char> {
         .collect()
 }
 
+type D = c::RmAstroobsErrorDetail;
+type With1 = unsafe extern "C" fn(*const u8, f64, *mut f64, *mut D) -> i32;
+type With2 = unsafe extern "C" fn(*const u8, f64, f64, *mut f64, *mut D) -> i32;
+
 /// A block of the caller: the size and the alignment come from the library.
 struct Block(Vec<u64>);
 
@@ -62,7 +66,7 @@ impl Block {
         };
         assert_eq!(code, 0);
         let bytes: Vec<u8> = buf.iter().take(n).map(|b| b.to_ne_bytes()[0]).collect();
-        String::from_utf8(bytes).unwrap()
+        String::from_utf8_lossy(&bytes).into_owned()
     }
     fn fingerprint(&self) -> u64 {
         let mut f = 0u64;
@@ -73,7 +77,11 @@ impl Block {
         assert_eq!(code, 0);
         f
     }
-    fn apply_yaml(&mut self, text: &str, d: &mut c::RmAstroobsErrorDetail) -> (i32, usize) {
+    fn validate(&self, d: &mut D) -> i32 {
+        // SAFETY: valid block and detail.
+        unsafe { c::settings::rm_astroobs_settings_validate(self.cptr(), d) }
+    }
+    fn apply_yaml(&mut self, text: &str, d: &mut D) -> (i32, usize) {
         let t = z(text);
         let mut n = 0usize;
         // SAFETY: valid block, text, output and detail.
@@ -81,6 +89,85 @@ impl Block {
             c::settings::rm_astroobs_settings_apply_yaml(self.ptr(), t.as_ptr(), &raw mut n, d)
         };
         (code, n)
+    }
+    fn apply_env_text(&mut self, text: &str) -> (i32, usize) {
+        let t = z(text);
+        let mut n = 0usize;
+        // SAFETY: valid block, text and output.
+        let code = unsafe {
+            c::settings::rm_astroobs_settings_apply_env_text(
+                self.ptr(),
+                t.as_ptr(),
+                &raw mut n,
+                null_mut(),
+            )
+        };
+        (code, n)
+    }
+    fn apply_env_var(&mut self, name: &str, value: &str) -> (i32, i32) {
+        let (n, v) = (z(name), z(value));
+        let mut hit = -1i32;
+        // SAFETY: valid block, texts and output.
+        let code = unsafe {
+            c::settings::rm_astroobs_settings_apply_env_var(
+                self.ptr(),
+                n.as_ptr(),
+                v.as_ptr(),
+                &raw mut hit,
+                null_mut(),
+            )
+        };
+        (code, hit)
+    }
+    fn set(&mut self, key: &str, value: f64, d: &mut D) -> i32 {
+        let k = z(key);
+        // SAFETY: valid block, key and detail.
+        unsafe { c::settings::rm_astroobs_settings_set(self.ptr(), k.as_ptr(), value, d) }
+    }
+    fn get(&self, key: &str, d: &mut D) -> (i32, f64) {
+        let k = z(key);
+        let mut v = 0.0;
+        // SAFETY: valid block, key, output and detail.
+        let code = unsafe {
+            c::settings::rm_astroobs_settings_get(self.cptr(), k.as_ptr(), &raw mut v, d)
+        };
+        (code, v)
+    }
+    fn set_named(&mut self, key: &str, name: &str, d: &mut D) -> i32 {
+        let (k, n) = (z(key), z(name));
+        // SAFETY: valid block, texts and detail.
+        unsafe {
+            c::settings::rm_astroobs_settings_set_named(self.ptr(), k.as_ptr(), n.as_ptr(), d)
+        }
+    }
+    fn get_named(&self, key: &str, cap: usize, d: &mut D) -> (i32, usize) {
+        let k = z(key);
+        let mut buf = vec![c_char::default(); 64];
+        let mut n = 0usize;
+        // SAFETY: valid block, key, buffer (64 bytes, cap is at most 64), output and detail.
+        let code = unsafe {
+            c::settings::rm_astroobs_settings_get_named(
+                self.cptr(),
+                k.as_ptr(),
+                buf.as_mut_ptr(),
+                cap.min(64),
+                &raw mut n,
+                d,
+            )
+        };
+        (code, n)
+    }
+    fn w1(&self, f: With1, x: f64, d: &mut D) -> (i32, f64) {
+        let mut o = 0.0;
+        // SAFETY: valid block, output and detail.
+        let code = unsafe { f(self.cptr(), x, &raw mut o, d) };
+        (code, o)
+    }
+    fn w2(&self, f: With2, x: f64, y: f64, d: &mut D) -> (i32, f64) {
+        let mut o = 0.0;
+        // SAFETY: valid block, output and detail.
+        let code = unsafe { f(self.cptr(), x, y, &raw mut o, d) };
+        (code, o)
     }
 }
 
@@ -130,6 +217,12 @@ const BAD: [(&str, ConfigErrorKind, u32); 7] = [
     ),
 ];
 
+fn same(b: &Block, want: Result<f64, ricemath_astro_obs::Error>, got: (i32, f64)) {
+    assert_eq!(got.0, 0);
+    assert_eq!(got.1.to_bits(), want.unwrap_or(f64::NAN).to_bits());
+    let _ = b;
+}
+
 #[test]
 fn accepted_yaml_gives_the_settings_and_text_of_the_core() {
     for text in GOOD {
@@ -140,19 +233,15 @@ fn accepted_yaml_gives_the_settings_and_text_of_the_core() {
         assert_eq!(b.apply_yaml(text, &mut d), (0, n), "{text:?}");
         assert_eq!(b.yaml(), want.yaml().to_string());
         assert_eq!(b.fingerprint(), want.fingerprint());
-        // SAFETY: valid block and detail.
-        assert_eq!(
-            unsafe { c::settings::rm_astroobs_settings_validate(b.cptr(), &raw mut d) },
-            0
-        );
+        assert_eq!(b.validate(&mut d), 0);
     }
 }
 
 #[test]
 fn refused_yaml_gives_kind_line_range_and_changes_nothing() {
     for (text, kind, line) in BAD {
-        let mut core = Settings::DEFAULT;
-        let want = core.apply_yaml(text).unwrap_err();
+        let mut own = Settings::DEFAULT;
+        let want = own.apply_yaml(text).unwrap_err();
         assert_eq!((want.kind, want.line), (kind, line), "{text:?}");
         let mut b = Block::new();
         let before = b.yaml();
@@ -175,131 +264,50 @@ fn env_text_and_env_var_equal_the_core() {
     let mut want = Settings::DEFAULT;
     let n = want.apply_env_text(text).unwrap();
     let mut b = Block::new();
-    let t = z(text);
-    let mut got = 0usize;
-    // SAFETY: valid block, text, output and detail.
-    let code = unsafe {
-        c::settings::rm_astroobs_settings_apply_env_text(
-            b.ptr(),
-            t.as_ptr(),
-            &raw mut got,
-            null_mut(),
-        )
-    };
-    assert_eq!((code, got), (0, n));
+    assert_eq!(b.apply_env_text(text), (0, n));
     assert_eq!(b.yaml(), want.yaml().to_string());
-
-    let (name, value, other) = (
-        z("RICEMATH_ASTROOBS_DAWES_COEFFICIENT"),
-        z("117"),
-        z("HOME"),
+    assert_eq!(
+        b.apply_env_var("RICEMATH_ASTROOBS_DAWES_COEFFICIENT", "117"),
+        (0, 1)
     );
-    let mut hit = -1i32;
-    // SAFETY: valid block, texts, output and detail.
-    let code = unsafe {
-        c::settings::rm_astroobs_settings_apply_env_var(
-            b.ptr(),
-            name.as_ptr(),
-            value.as_ptr(),
-            &raw mut hit,
-            null_mut(),
-        )
-    };
-    assert_eq!((code, hit), (0, 1));
     want.apply_env_var("RICEMATH_ASTROOBS_DAWES_COEFFICIENT", "117")
         .unwrap();
     assert_eq!(b.yaml(), want.yaml().to_string());
-    // SAFETY: as above.
-    let code = unsafe {
-        c::settings::rm_astroobs_settings_apply_env_var(
-            b.ptr(),
-            other.as_ptr(),
-            value.as_ptr(),
-            &raw mut hit,
-            null_mut(),
-        )
-    };
-    assert_eq!((code, hit), (0, 0));
+    assert_eq!(b.apply_env_var("HOME", "117"), (0, 0));
     assert_eq!(b.yaml(), want.yaml().to_string());
 }
 
 #[test]
-fn get_set_named_and_info() {
+fn get_and_set_numbers_with_standard_deviation() {
     let mut b = Block::new();
-    let (k, sd) = (z("stellar_to_nebular"), z("stellar_to_nebular_sd"));
-    let mut v = 0.0;
-    // SAFETY: valid block, key, output and detail.
-    unsafe {
-        assert_eq!(
-            c::settings::rm_astroobs_settings_set(b.ptr(), k.as_ptr(), 0.5, null_mut()),
-            0
-        );
-        assert_eq!(
-            c::settings::rm_astroobs_settings_set(b.ptr(), sd.as_ptr(), 0.125, null_mut()),
-            0
-        );
-        assert_eq!(
-            c::settings::rm_astroobs_settings_get(b.cptr(), k.as_ptr(), &raw mut v, null_mut()),
-            0
-        );
-        assert_eq!(v.to_bits(), 0.5f64.to_bits());
-        assert_eq!(
-            c::settings::rm_astroobs_settings_get(b.cptr(), sd.as_ptr(), &raw mut v, null_mut()),
-            0
-        );
-        assert_eq!(v.to_bits(), 0.125f64.to_bits());
-    }
-    let (dk, name) = (z("dust_curve"), z("smc_bar_g03"));
-    let mut buf = [c_char::default(); 64];
-    let mut n = 0usize;
     let mut d = detail();
-    // SAFETY: valid block, texts, buffers and detail.
-    unsafe {
-        assert_eq!(
-            c::settings::rm_astroobs_settings_set_named(
-                b.ptr(),
-                dk.as_ptr(),
-                name.as_ptr(),
-                &raw mut d
-            ),
-            0
-        );
-        assert_eq!(
-            c::settings::rm_astroobs_settings_get_named(
-                b.cptr(),
-                dk.as_ptr(),
-                buf.as_mut_ptr(),
-                64,
-                &raw mut n,
-                null_mut()
-            ),
-            0
-        );
-        assert_eq!(n, 11);
-        // A buffer that is too small: the code points at `capacity` (position 3) and `expected` is 12.
-        let code = c::settings::rm_astroobs_settings_get_named(
-            b.cptr(),
-            dk.as_ptr(),
-            buf.as_mut_ptr(),
-            4,
-            &raw mut n,
-            &raw mut d,
-        );
-        assert_eq!(code, 1 + 256 * 4);
-        assert_eq!((d.expected, d.found), (12, 4));
-        let bad = z("nothing");
-        let code = c::settings::rm_astroobs_settings_set_named(
-            b.ptr(),
-            dk.as_ptr(),
-            bad.as_ptr(),
-            &raw mut d,
-        );
-        assert_eq!(code, 1 + 256 * 3);
-        let code =
-            c::settings::rm_astroobs_settings_get(b.cptr(), bad.as_ptr(), &raw mut v, &raw mut d);
-        assert_eq!(code, 1 + 256 * 2);
-    }
-    // Info of every key equals the core table.
+    assert_eq!(b.set("stellar_to_nebular", 0.5, &mut d), 0);
+    assert_eq!(b.set("stellar_to_nebular_sd", 0.125, &mut d), 0);
+    assert_eq!(b.get("stellar_to_nebular", &mut d), (0, 0.5));
+    assert_eq!(b.get("stellar_to_nebular_sd", &mut d), (0, 0.125));
+    // The key is argument 1 and the value argument 2.
+    assert_eq!(b.get("nothing", &mut d).0, 1 + 256 * 2);
+    assert_eq!(b.set("nothing", 1.0, &mut d), 1 + 256 * 2);
+    assert_eq!(b.set("ab_zero_point", 70.0, &mut d), 1 + 256 * 3);
+    assert_eq!(b.set("ab_zero_point", f64::NAN, &mut d), 1 + 256 * 3);
+}
+
+#[test]
+fn named_sets_and_a_small_buffer() {
+    let mut b = Block::new();
+    let mut d = detail();
+    assert_eq!(b.set_named("dust_curve", "smc_bar_g03", &mut d), 0);
+    assert_eq!(b.get_named("dust_curve", 64, &mut d), (0, 11));
+    // A buffer that is too small: the code points at `capacity` (position 3), `expected` is 12.
+    let (code, _) = b.get_named("dust_curve", 4, &mut d);
+    assert_eq!(code, 1 + 256 * 4);
+    assert_eq!((d.expected, d.found), (12, 4));
+    assert_eq!(b.set_named("dust_curve", "nothing", &mut d), 1 + 256 * 3);
+    assert_eq!(b.set_named("nothing", "x", &mut d), 1 + 256 * 2);
+}
+
+#[test]
+fn info_of_every_key_equals_the_core_table() {
     let count = c::settings::rm_astroobs_settings_key_count();
     assert_eq!(count, Settings::info().len());
     for (i, k) in Settings::info().iter().enumerate() {
@@ -316,10 +324,8 @@ fn get_set_named_and_info() {
             text: [0; 128],
         };
         // SAFETY: valid output.
-        assert_eq!(
-            unsafe { c::settings::rm_astroobs_settings_info(i, &raw mut info, null_mut()) },
-            0
-        );
+        let code = unsafe { c::settings::rm_astroobs_settings_info(i, &raw mut info, null_mut()) };
+        assert_eq!(code, 0);
         let key: Vec<u8> = info
             .key
             .iter()
@@ -329,7 +335,8 @@ fn get_set_named_and_info() {
         assert_eq!(key, k.key.as_bytes());
         assert_eq!(info.default_value.to_bits(), k.default.to_bits());
     }
-    // SAFETY: valid output.
+    let mut d = detail();
+    // SAFETY: valid detail; the index is refused first.
     let code = unsafe { c::settings::rm_astroobs_settings_info(count, null_mut(), &raw mut d) };
     assert_eq!(code, 1 + 256); // the index is argument 0 and is checked first
 }
@@ -342,88 +349,79 @@ fn null_and_misaligned_blocks_are_refused() {
     assert_eq!(code, 3 + 256);
     let mut raw = [0u64; 64];
     // SAFETY: valid memory; the block is misaligned on purpose and refused before any read.
-    let code = unsafe {
-        c::settings::rm_astroobs_settings_validate(raw.as_mut_ptr().cast::<u8>().add(1), &raw mut d)
-    };
+    let odd = raw.as_mut_ptr().cast::<u8>().wrapping_add(1);
+    // SAFETY: as above.
+    let code = unsafe { c::settings::rm_astroobs_settings_validate(odd, &raw mut d) };
     assert_eq!(code, 1 + 256);
 }
+
+const CHANGED: &str = "astroobs:\n  dust_curve: calzetti00\n  dust_curve.r_v: 4.05\n  air_index: edlen1953\n  velocity_convention: radio\n  ab_zero_point: 48.5\n  dawes_coefficient: 117\n  seeing_fried_factor: 0.9\n";
 
 #[test]
 fn with_functions_equal_the_core_for_default_and_changed_settings() {
     let mut b = Block::new();
     let mut own = Settings::DEFAULT;
+    let mut d = detail();
     for step in 0..2 {
         if step == 1 {
-            let t = "astroobs:\n  dust_curve: calzetti00\n  dust_curve.r_v: 4.05\n  air_index: edlen1953\n  velocity_convention: radio\n  ab_zero_point: 48.5\n  dawes_coefficient: 117\n  seeing_fried_factor: 0.9\n";
-            own.apply_yaml(t).unwrap();
-            assert_eq!(b.apply_yaml(t, &mut detail()).0, 0);
+            own.apply_yaml(CHANGED).unwrap();
+            assert_eq!(b.apply_yaml(CHANGED, &mut d).0, 0);
         }
-        let mut o = 0.0_f64;
-        let check = |code: i32, want: Result<f64, ricemath_astro_obs::Error>, o: f64| {
-            assert_eq!(code, 0);
-            assert_eq!(o.to_bits(), want.unwrap().to_bits());
-        };
-        // SAFETY: valid block and output in each call below.
-        unsafe {
-            let p = b.cptr();
-            let code = c::settings::rm_astroobs_dust_extinction_ratio_with(
-                p,
-                0.55,
-                &raw mut o,
-                null_mut(),
-            );
-            check(code, dust::dust_extinction_ratio_with(&own, 0.55), o);
-            let code = c::settings::rm_astroobs_dust_extinction_magnitude_with(
-                p,
+        let w1 = |f: With1, x: f64| b.w1(f, x, &mut detail());
+        same(
+            &b,
+            dust::dust_extinction_ratio_with(&own, 0.55),
+            w1(c::settings::rm_astroobs_dust_extinction_ratio_with, 0.55),
+        );
+        same(
+            &b,
+            spectrum::air_wavelength_from_vacuum_with(&own, 5500.0),
+            w1(
+                c::settings::rm_astroobs_air_wavelength_from_vacuum_with,
+                5500.0,
+            ),
+        );
+        same(
+            &b,
+            spectrum::velocity_from_redshift_with(&own, 0.01),
+            w1(c::settings::rm_astroobs_velocity_from_redshift_with, 0.01),
+        );
+        same(
+            &b,
+            fluxdensity::ab_magnitude_with(&own, 1e-26),
+            w1(c::settings::rm_astroobs_ab_magnitude_with, 1e-26),
+        );
+        same(
+            &b,
+            seeing::dawes_limit_with(&own, 100.0),
+            w1(c::settings::rm_astroobs_dawes_limit_with, 100.0),
+        );
+        same(
+            &b,
+            dust::stellar_colour_excess_with(&own, 0.3),
+            w1(c::settings::rm_astroobs_stellar_colour_excess_with, 0.3),
+        );
+        let w2 = |f: With2, x: f64, y: f64| b.w2(f, x, y, &mut detail());
+        same(
+            &b,
+            dust::dust_extinction_magnitude_with(&own, 0.55, 0.3),
+            w2(
+                c::settings::rm_astroobs_dust_extinction_magnitude_with,
                 0.55,
                 0.3,
-                &raw mut o,
-                null_mut(),
-            );
-            check(
-                code,
-                dust::dust_extinction_magnitude_with(&own, 0.55, 0.3),
-                o,
-            );
-            let code = c::settings::rm_astroobs_air_wavelength_from_vacuum_with(
-                p,
-                5500.0,
-                &raw mut o,
-                null_mut(),
-            );
-            check(
-                code,
-                spectrum::air_wavelength_from_vacuum_with(&own, 5500.0),
-                o,
-            );
-            let code = c::settings::rm_astroobs_velocity_from_redshift_with(
-                p,
-                0.01,
-                &raw mut o,
-                null_mut(),
-            );
-            check(code, spectrum::velocity_from_redshift_with(&own, 0.01), o);
-            let code = c::settings::rm_astroobs_ab_magnitude_with(p, 1e-26, &raw mut o, null_mut());
-            check(code, fluxdensity::ab_magnitude_with(&own, 1e-26), o);
-            let code = c::settings::rm_astroobs_dawes_limit_with(p, 100.0, &raw mut o, null_mut());
-            check(code, seeing::dawes_limit_with(&own, 100.0), o);
-            let code = c::settings::rm_astroobs_seeing_fwhm_fried_with(
-                p,
-                5.0e-7,
-                0.1,
-                &raw mut o,
-                null_mut(),
-            );
-            check(code, seeing::seeing_fwhm_fried_with(&own, 5.0e-7, 0.1), o);
-            let code =
-                c::settings::rm_astroobs_stellar_colour_excess_with(p, 0.3, &raw mut o, null_mut());
-            check(code, dust::stellar_colour_excess_with(&own, 0.3), o);
-            // An invalid input keeps its position: `wavelength_um` is argument 1.
-            let mut d = detail();
-            let code = c::settings::rm_astroobs_dust_extinction_ratio_with(
-                p, -1.0, &raw mut o, &raw mut d,
-            );
-            assert_eq!(code, 1 + 256 * 2);
-        }
+            ),
+        );
+        same(
+            &b,
+            seeing::seeing_fwhm_fried_with(&own, 5.0e-7, 0.1),
+            w2(c::settings::rm_astroobs_seeing_fwhm_fried_with, 5.0e-7, 0.1),
+        );
+        // An invalid input keeps its position: `wavelength_um` is argument 1.
+        let bad = b.w1(
+            c::settings::rm_astroobs_dust_extinction_ratio_with,
+            -1.0,
+            &mut d,
+        );
+        assert_eq!(bad.0, 1 + 256 * 2);
     }
 }
