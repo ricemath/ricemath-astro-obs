@@ -50,8 +50,22 @@ def missing(header: Path = HEADER, ada_dir: Path = ADA_DIR) -> list[str]:
     return sorted(c_functions(header) - ada_functions(ada_dir) - NOT_POSSIBLE.keys())
 
 
+def main(argv: list[str]) -> int:
+    """Gate command: print each missing name; exit 1 when there is one. Optional argument: ada dir."""
+    ada_dir = Path(argv[1]) if len(argv) > 1 else ADA_DIR
+    names = missing(HEADER, ada_dir)
+    sys.stdout.write("".join(f"{name}\n" for name in names))
+    if names:
+        sys.stderr.write(
+            "gate: ERROR: these functions have an uncertainty form in the C header and none in ada/: "
+            + ", ".join(names)
+            + "\n"
+        )
+    return 1 if names else 0
+
+
 if __name__ == "__main__":
-    sys.stdout.write("".join(f"{name}\n" for name in missing()))
+    sys.exit(main(sys.argv))
 
 
 # --- Steps of features/ada_uncertain_coverage.feature (plain pytest, no pytest-bdd).
