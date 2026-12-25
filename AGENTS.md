@@ -8,7 +8,7 @@
    oracle; no text source was read for the formulas). To add a source: check its licence, then add a row to
    `PROVENANCE.md` first.
 2. **Source denylist. Do not read, download, run or copy:** Numerical Recipes (any edition, book code or
-   text), GSL and any other GPL or LGPL code. Papers, reports and books may be read.
+   text), GSL and any other GPL or LGPL code. Owner decision of 2026-12-25. Use only public academic papers, government publications, and open source works whose licence fits MIT OR Apache-2.0. Do not read or use a paid standard (ISO, IEC, ASTM and others), a draft or a copy of one, or code with a licence that conflicts with MIT or Apache-2.0. Trace each formula and number to a source that was read; a number from memory is not a source. A free paper gives us the formula, not the right to copy its text, tables or figures.
 3. No upstream code is ported. Write the Rust code new from the mathematics in the spec and the stub doc.
    The plan names papers and the Python package astropy (BSD-3-Clause) as sources: no astropy code was read
    or copied for the seed (it is not installed where the seed was made), and a row does not write astropy
@@ -136,3 +136,7 @@ or the lint tables.
 
 - Java rows edit `java/`, the Java steps of `tools/gate.sh`, and the shared user-page navigation and checks when requested. The binding uses Java 22 FFM over the C header, no JNI and no third-party dependencies. Test programs under `java/src/test/java/` have a `main`; compile with `--release 22 -Xlint:all -Werror` and run with `--enable-native-access=ALL-UNNAMED`. Keep `javadoc -Xdoclint:all` warning-free.
 In the files of tools/exact_scope.txt an exact number is a fraction of two integers, never rounded decimal text; `tools/check_exact_numbers.py` stops the gate on each other decimal literal. A task that adds a source file with new functions adds its path to tools/exact_scope.txt.
+
+## 7. Bibliography register
+
+A new public function comes with its entry in `docs/bibliography/functions.toml` and its method section in `docs/methods/<module>.md` (or a same-as entry), or its name in `docs/missing-citations.txt` with a reason. `python3 -I tools/bibliography.py --check` runs in the gate; run `--write` after a change. See `docs/bibliography/README.md`.

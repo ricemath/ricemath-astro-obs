@@ -1,0 +1,73 @@
+# Works named by the functions. `checked` tells where the publication data were checked.
+[young1967]
+kind = "paper"
+authors = ["Young, A. T.", "Irvine, W. M."]
+title = "Multicolor photoelectric photometry of the brighter planets. I. Program and Procedure"
+year = 1967
+container = "The Astronomical Journal"
+volume = "72"
+pages = "945"
+doi = "10.1086/110366"
+checked = "Crossref register, 2026-12-25 (publication data only; the work was not read)"
+
+[kasten1989]
+kind = "paper"
+authors = ["Kasten, F.", "Young, A. T."]
+title = "Revised optical air mass tables and approximation formula"
+year = 1989
+container = "Applied Optics"
+volume = "28"
+issue = "22"
+pages = "4735"
+doi = "10.1364/ao.28.004735"
+checked = "Crossref register, 2026-12-25 (publication data only; the work was not read)"
+
+[young1994]
+kind = "paper"
+authors = ["Young, A. T."]
+title = "Air mass and refraction"
+year = 1994
+container = "Applied Optics"
+volume = "33"
+issue = "6"
+pages = "1108"
+doi = "10.1364/ao.33.001108"
+checked = "Crossref register, 2026-12-25 (publication data only; the work was not read)"
+
+[chapman1931]
+kind = "paper"
+authors = ["Chapman, S."]
+title = "The absorption and dissociative or ionizing effect of monochromatic radiation in an atmosphere on a rotating earth"
+year = 1931
+container = "Proceedings of the Physical Society"
+volume = "43"
+issue = "1"
+pages = "26-45"
+doi = "10.1088/0959-5309/43/1/305"
+checked = "Crossref register, 2026-12-25 (publication data only; the work was not read)"
+
+[oke1983]
+kind = "paper"
+authors = ["Oke, J. B.", "Gunn, J. E."]
+title = "Secondary standard stars for absolute spectrophotometry"
+year = 1983
+container = "The Astrophysical Journal"
+volume = "266"
+pages = "713"
+doi = "10.1086/160817"
+checked = "Crossref register, 2026-12-25 (publication data only; the work was not read)"
+
+[wikipedia-air-mass]
+kind = "web"
+authors = ["Wikipedia contributors"]
+title = "Air mass (astronomy)"
+year = 2026
+url = "https://en.wikipedia.org/wiki/Air_mass_(astronomy)"
+checked = "no"
+
+[owner-task-text]
+kind = "report"
+authors = ["Owner of the repository"]
+title = "Text of the task that asked for the interpolative air mass functions; it quotes the equations of the Wikipedia article"
+year = 2026
+checked = "no"
