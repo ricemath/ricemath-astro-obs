@@ -3,3 +3,4 @@ Plan: add six air mass fns to src/airmass.rs, Rust tests under tests/, re-export
 - generator + tsv written; next tests/airmass_formulas.rs
 - rust tests pass (111 rows). next: docs, go, Not-in lines, expansion doc, PLAN, CHANGELOG
 - docs sections, Not-in lines done (check_pages 0 faults). next: go pendingGoText, expansion doc, PLAN, CHANGELOG, PROVENANCE
+- expansion doc written; check_specs still needs values.tsv rows + route X (not done). cargo test running -> /tmp/airmass_cargo_test.txt

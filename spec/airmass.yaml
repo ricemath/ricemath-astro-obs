@@ -3,10 +3,16 @@ name: airmass
 module: airmass
 status: implemented
 row: seed
-functions: [airmass_plane_parallel, airmass_spherical]
+functions: [airmass_plane_parallel, airmass_spherical, airmass_young_irvine, airmass_hardie, airmass_rozenberg, airmass_kasten_young, airmass_young, airmass_pickering]
 signatures: |
   pub fn airmass_plane_parallel<T: Float>(zenith: T) -> Result<T, Error>
   pub fn airmass_spherical<T: Float>(zenith: T, radius_ratio: T) -> Result<T, Error>
+  pub fn airmass_young_irvine<T: Float>(zenith: T) -> Result<T, Error>
+  pub fn airmass_hardie<T: Float>(zenith: T) -> Result<T, Error>
+  pub fn airmass_rozenberg<T: Float>(zenith: T) -> Result<T, Error>
+  pub fn airmass_kasten_young<T: Float>(zenith: T) -> Result<T, Error>
+  pub fn airmass_young<T: Float>(zenith: T) -> Result<T, Error>
+  pub fn airmass_pickering<T: Float>(zenith: T) -> Result<T, Error>
 summary: "the airmass of a plane-parallel and of a homogeneous spherical atmosphere without refraction"
 fixture: values.tsv airmass_plane_parallel
 formula: "X = sec z; X = sqrt((r cos z)^2 + 2 r + 1) - r cos z = (2 r + 1) / (hypot(r cos z, sqrt(2 r + 1)) + r cos z) for cos z >= 0"
@@ -21,7 +27,14 @@ citations:
   - source: "numpy 2.5.5 and scipy 1.18.1 (BSD-3-Clause)"
     locator: "route X values only (float64 textbook forms, scipy.integrate.quad); source not read"
     read: none
+  - source: "Wikipedia, article 'Air mass (astronomy)', section 'Interpolative formulas' (https://en.wikipedia.org/wiki/Air_mass_(astronomy)); it names Young and Irvine (1967), Hardie (1962), Rozenberg (1966), Kasten and Young (1989), Young (1994) and Pickering (2002)"
+    locator: "section 'Interpolative formulas' (equations as given in the task text); no equation number read"
+    read: via
+    via: "the task text ASTROOBS-AIR-MASS-FORMULAS-RS, which quotes the equations"
 validation:
+  - route: O
+    what: "mpmath at 50 digits of the six equations (tools/oracle/gen_airmass_formulas.py, table tests/data/airmass_formulas.tsv); also X = 1 at zenith 0 within the fit error, rises with zenith, Rozenberg 40 and Kasten-Young about 38 at 90 degrees, and agreement with airmass_spherical within 1 percent at 60 degrees"
+    test: tests/airmass_formulas.rs
   - route: O
     what: "mpmath at 60 digits of the closed forms (route S: sqrt(1 + tan^2 z); mpmath.quad of the chord integral of rho / sqrt(rho^2 - r^2 sin^2 z) over the shell); the bound and the condition scale of the fixture header; the error rows"
     test: tests/airmass.rs
