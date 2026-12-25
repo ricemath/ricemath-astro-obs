@@ -47,8 +47,8 @@ def parse() -> list[dict]:
         if not m or m.group(1) == "error_kind":
             continue
         name, params = m.group(1), [p.strip() for p in m.group(2).split(", ")]
-        if name in NOT_OFFERED or "uint8_t" in m.group(2) or name.startswith("settings_"):
-            continue  # the settings block is not offered to this language
+        if name in NOT_OFFERED:
+            continue
         lane = "f32" if name.endswith("_f32") else "f64"
         base = name[:-4] if lane == "f32" else name
         kind = KINDS["float" if lane == "f32" else "double"]
