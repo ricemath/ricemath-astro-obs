@@ -361,6 +361,15 @@ pub fn call<T: Lane>(function: u32, args: &[f64], out: &mut Vec<f64>) -> Result<
         53 => scalar::<T, 1>(args, out, &["aperture", "out"], |[aperture]| seeing::dawes_limit(aperture)),
         54 => scalar::<T, 2>(args, out, &["wavelength", "r0", "out"], |[wavelength, r0]| seeing::seeing_fwhm_fried(wavelength, r0)),
         55 => scalar::<T, 3>(args, out, &["fwhm_ref", "wavelength", "reference_wavelength", "out"], |[fwhm_ref, wavelength, reference_wavelength]| seeing::seeing_fwhm_power(fwhm_ref, wavelength, reference_wavelength)),
+        61..=76 => call_dust_spectrum::<T>(function, args, out),
+        _ => Err(Fault::BadCall("unknown or not yet added function number")),
+    }
+}
+
+/// Numbers 61 to 76: the dust and spectrum functions.
+#[rustfmt::skip]
+fn call_dust_spectrum<T: Lane>(function: u32, args: &[f64], out: &mut Vec<f64>) -> Result<(), Fault> {
+    match function {
         61 => selected::<T, 2, _>(args, out, &["wavelength_um", "r_v", "out"], curve_of, |c, [w, r]| dust::dust_extinction_ratio(&c, w, r)),
         62 => selected::<T, 2, _>(args, out, &["wavelength_um", "r_v", "out"], curve_of, |c, [w, r]| dust::dust_extinction_coefficient(&c, w, r)),
         63 => selected::<T, 3, _>(args, out, &["wavelength_um", "r_v", "colour_excess", "out"], curve_of, |c, [w, r, e]| dust::dust_extinction_magnitude(&c, w, r, e)),
