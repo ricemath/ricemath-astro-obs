@@ -628,7 +628,7 @@ R : constant Inst.Fit_Result := Inst.Langley_Fit (Airmass => (1.0, 1.5, 2.0), Ma
 
 ### `Optical_Depth_Power_Law`
 
-**In plain words:** Formula: tau_ref exp (-(a ln (w / w_ref))).
+**In plain words:** Tells you how thick the haze is at one color of light, when you know how thick it is at another color. Use it for dust and smoke in the air.
 
 **Ada call:** in package `Ricemath_Astro_Obs.Extinction`.
 
@@ -650,7 +650,7 @@ R : constant Inst.Result := Inst.Optical_Depth_Power_Law (Tau_Ref => 1.0, Wavele
 
 ### `Angstrom_Exponent`
 
-**In plain words:** Formula: ln (tau_1 / tau_2) / ln (w_2 / w_1).
+**In plain words:** Tells you how fast the haze changes with color, from two optical depths measured at two colors.
 
 **Ada call:** in package `Ricemath_Astro_Obs.Extinction`.
 
@@ -672,7 +672,7 @@ R : constant Inst.Result := Inst.Angstrom_Exponent (Tau_1 => 1.0, Wavelength_1 =
 
 ### `Rayleigh_Optical_Depth`
 
-**In plain words:** Formula: tau_ref (p / p_ref) (w_ref / w)^4.
+**In plain words:** Tells you how much the air molecules themselves dim the light at one color, scaled from a known value for a given air pressure.
 
 **Ada call:** in package `Ricemath_Astro_Obs.Extinction`.
 
@@ -909,7 +909,7 @@ R : constant Inst.Result := Inst.Hour_Angle_At_Zenith_Distance (Zenith => 0.5, D
 
 ### `Zenith_Distance_Rate`
 
-**In plain words:** dz/dH = cos p cos d sin (H/2) cos (H/2) / sqrt (hav z (1 - hav z)).
+**In plain words:** Tells you how fast the angle from straight overhead changes as the sky turns, for an object at a given place.
 
 **Ada call:** in package `Ricemath_Astro_Obs.Horizon`.
 
@@ -931,7 +931,7 @@ R : constant Inst.Result := Inst.Zenith_Distance_Rate (Hour_Angle => 0.4, Declin
 
 ### `Parallactic_Angle_Rate`
 
-**In plain words:** dq/dH = (x dy - y dx) / (x^2 + y^2), with x and y the arguments of the atan2 of Parallactic_Angle.
+**In plain words:** Tells you how fast the picture turns on a telescope with an altitude and azimuth mount, as the sky moves.
 
 **Ada call:** in package `Ricemath_Astro_Obs.Horizon`.
 
@@ -1141,7 +1141,7 @@ R : constant Inst.Result := Inst.Count_Rate (Magnitude => 12.0, Zero_Point => 1.
 
 ### `Surface_Brightness`
 
-**In plain words:** m + 2.5 log10(area).
+**In plain words:** Tells you how bright a patch of sky or a faint extended object is for each square arcsecond, from the magnitude in one pixel.
 
 **Ada call:** in package `Ricemath_Astro_Obs.Magnitude`.
 
@@ -1163,7 +1163,7 @@ R : constant Inst.Result := Inst.Surface_Brightness (Magnitude => 12.0, Pixel_Ar
 
 ### `Apparent_Magnitude`
 
-**In plain words:** M + (5 log10(d) - 5).
+**In plain words:** Tells you how bright a star looks from Earth, when you know its true brightness and its distance.
 
 **Ada call:** in package `Ricemath_Astro_Obs.Magnitude`.
 
@@ -1185,7 +1185,7 @@ R : constant Inst.Result := Inst.Apparent_Magnitude (Absolute => 1.0, Distance_P
 
 ### `Magnitude_Error_From_Snr`
 
-**In plain words:** 2.5 log10(e)/snr mag.
+**In plain words:** Tells you how much error a magnitude has, from the signal-to-noise ratio of the measurement. Use it for a bright source.
 
 **Ada call:** in package `Ricemath_Astro_Obs.Magnitude`.
 
@@ -1207,7 +1207,7 @@ R : constant Inst.Result := Inst.Magnitude_Error_From_Snr (Snr => 50.0);
 
 ### `Magnitude_Total`
 
-**In plain words:** lo - g log10(e) ln(1+s), s sums exp(-c (m-lo)), skipping one lo.
+**In plain words:** Tells you the magnitude of several sources that you cannot tell apart, when they share one magnitude system.
 
 **Ada call:** in package `Ricemath_Astro_Obs.Magnitude`.
 
@@ -1456,7 +1456,7 @@ R : constant Inst.Result := Inst.Limiting_Source_Rate (Snr => 50.0, Exposure => 
 
 ### `Signal_To_Noise_Ccd`
 
-**In plain words:** Forward ratio with n*(1+n/nB), hypot(R,G); dimensionless; errors above.
+**In plain words:** Tells you how clean a measurement is on a camera, when the sky level is itself measured with noise and the count is rounded to whole numbers.
 
 **Ada call:** in package `Ricemath_Astro_Obs.Snr`.
 
@@ -1478,7 +1478,7 @@ R : constant Inst.Result := Inst.Signal_To_Noise_Ccd (Source_Rate => 1000.0, Sky
 
 ### `Exposure_Time_Ccd`
 
-**In plain words:** Exposure inverse with n*(1+n/nB), hypot(R,G); time units; errors above.
+**In plain words:** Tells you how long to expose a camera to reach a wanted ratio, when the sky level is measured with noise and the count is rounded.
 
 **Ada call:** in package `Ricemath_Astro_Obs.Snr`.
 
@@ -1500,7 +1500,7 @@ R : constant Inst.Result := Inst.Exposure_Time_Ccd (Snr => 50.0, Source_Rate => 
 
 ### `Limiting_Source_Rate_Ccd`
 
-**In plain words:** Rate inverse with n*(1+n/nB), hypot(R,G); electrons/time; errors above.
+**In plain words:** Tells you the faintest source that you can measure at the wanted ratio in a fixed time, when the sky level is measured with noise and the count is rounded.
 
 **Ada call:** in package `Ricemath_Astro_Obs.Snr`.
 
@@ -1519,6 +1519,728 @@ function Limiting_Source_Rate_Ccd (Snr : Real; Exposure : Real; Sky_Rate : Real;
 ```ada
 R : constant Inst.Result := Inst.Limiting_Source_Rate_Ccd (Snr => 50.0, Exposure => 60.0, Sky_Rate => 50.0, Dark_Rate => 1.0, Read_Noise => 5.0, Digitization_Noise => 0.3, Pixels => 10.0, Sky_Pixels => 1000.0);
 ```
+
+### `Ozone_Column_From_Dobson`
+
+**In plain words:** Changes an ozone column in Dobson units into molecules for each square centimetre. This function is in the Rust crate module `ricemath_astro_obs::ozone`.
+
+**Ada call:** in package `Ricemath_Astro_Obs.Ozone` (a generic package, made with the float type).
+
+```ada
+function Ozone_Column_From_Dobson (Dobson : Real) return Result;
+```
+
+**Parameters and units:**
+- `dobson`: the ozone column, in Dobson units. Finite and 0 or above.
+
+**Result:** The column, in molecules per square centimetre. One Dobson unit is about 2.6868e16 molecules per square centimetre.
+
+**Errors:** Fails with `InvalidInput` when `dobson` is not finite or is below 0. Fails with `NoValue` when the result is not finite.
+
+### `Ozone_Optical_Depth`
+
+**In plain words:** Gives the optical depth of ozone for one wavelength, when you give the cross section of the molecule and the column. The crate has no cross-section data: you give it.
+
+**Ada call:** in package `Ricemath_Astro_Obs.Ozone` (a generic package, made with the float type).
+
+```ada
+function Ozone_Optical_Depth (Cross_Section, Dobson : Real) return Result;
+```
+
+**Parameters and units:**
+- `cross_section`: cross section of one ozone molecule, in square centimetres. Finite and 0 or above.
+- `dobson`: the ozone column, in Dobson units. Finite and 0 or above.
+
+**Result:** The optical depth, with no unit. A column of 0 gives 0.
+
+**Errors:** Fails with `InvalidInput` when `cross_section` or `dobson` is not finite or is below 0. Fails with `NoValue` when the result is not finite.
+
+### `Ozone_Cross_Section_Interpolated`
+
+**In plain words:** Reads the cross section of ozone at a wavelength from your table, with a straight line between two table points.
+
+**Ada call:** in package `Ricemath_Astro_Obs.Ozone` (a generic package, made with the float type).
+
+```ada
+function Ozone_Cross_Section_Interpolated
+  (Wavelengths, Cross_Sections : Real_Array; Wavelength : Real)
+```
+
+**Parameters and units:**
+- `wavelengths`: the table wavelengths, in one unit of your choice. At least 2 values, finite, each above the one before.
+- `cross_sections`: the cross sections of the table, in square centimetres. Same length as `wavelengths`. Finite and 0 or above.
+- `wavelength`: the wavelength you want, in the unit of the table. Finite, from the first to the last table wavelength.
+
+**Result:** The cross section at `wavelength`, in square centimetres. At a table point it is the table value.
+
+**Errors:** Fails with `InvalidInput` when a table rule is broken or `wavelength` is outside the table. Fails with `NoValue` when the result is not finite.
+
+### `Ozone_Optical_Depth_From_Table`
+
+**In plain words:** Gives the optical depth of ozone at a wavelength, when you give a table of cross sections and the column.
+
+**Ada call:** in package `Ricemath_Astro_Obs.Ozone` (a generic package, made with the float type).
+
+```ada
+function Ozone_Optical_Depth_From_Table
+  (Wavelengths, Cross_Sections : Real_Array; Wavelength, Dobson : Real)
+```
+
+**Parameters and units:**
+- `wavelengths`: the table wavelengths, as in `ozone_cross_section_interpolated`.
+- `cross_sections`: the table cross sections, in square centimetres.
+- `wavelength`: the wavelength you want, in the unit of the table.
+- `dobson`: the ozone column, in Dobson units. Finite and 0 or above.
+
+**Result:** The optical depth, with no unit.
+
+**Errors:** Fails with `InvalidInput` for the reasons of `ozone_cross_section_interpolated`, or when `dobson` is not finite or is below 0. Fails with `NoValue` when the result is not finite.
+
+### `Ozone_Extinction_Magnitude`
+
+**In plain words:** Gives the dimming in magnitudes that an optical depth causes at an airmass.
+
+**Ada call:** in package `Ricemath_Astro_Obs.Ozone` (a generic package, made with the float type).
+
+```ada
+function Ozone_Extinction_Magnitude
+  (Optical_Depth, Airmass : Real) return Result;
+```
+
+**Parameters and units:**
+- `optical_depth`: the optical depth, with no unit. Finite and 0 or above.
+- `airmass`: the airmass of the observation. Finite and 1 or above.
+
+**Result:** The extinction, in magnitudes. An optical depth of 0 gives 0.
+
+**Errors:** Fails with `InvalidInput` when `optical_depth` is not finite or is below 0, or `airmass` is not finite or is below 1. Fails with `NoValue` when the result is not finite.
+
+### `Dust_Extinction_Ratio`
+
+**In plain words:** Gives A(lambda) / A(V) for a curve (`CCM89`, `CCM89_ODONNELL94` or `CALZETTI00` or `SMC_BAR_G03`, valid 3.3 <= x < 8.4 per micron) at a wavelength in micron. A wavelength outside the range of the curve is an error. Example: `dust_extinction_ratio(&CCM89.into(), 1.0 / 1.82, 3.1)` gives 1.
+
+**Ada call:** in package `Ricemath_Astro_Obs.Dust` (a generic package, made with the float type).
+
+```ada
+function Dust_Extinction_Ratio
+  (Item : Dust_Curve; Wavelength_Um, R_V : Real) return Result;
+```
+
+**Parameters and units:**
+- `Item`: type `Dust_Curve`. Units and limits: see the text after `In plain words` and the reference page.
+- `Wavelength_Um,R_V`: type `Real`. Units and limits: see the text after `In plain words` and the reference page.
+
+**Result:** A `Result`: the value, or an error that names the input.
+
+**Errors:** Gives an error that names the input when an input is out of range. A(lambda) / A(V). Errors: "wavelength_um", "r_v" not finite or not above 0; "wavelength_um" outside the range of the curve. See the source comment of the package.
+
+### `Dust_Extinction_Coefficient`
+
+**In plain words:** Gives k(lambda) = A(lambda) / E(B-V), that is `r_v` times [dust_extinction_ratio](#dust_extinction_ratio). Example: `dust_extinction_coefficient(&CCM89.into(), 0.55, 3.1)` gives about 3.1.
+
+**Ada call:** in package `Ricemath_Astro_Obs.Dust` (a generic package, made with the float type).
+
+```ada
+function Dust_Extinction_Coefficient
+  (Item : Dust_Curve; Wavelength_Um, R_V : Real) return Result;
+```
+
+**Parameters and units:**
+- `Item`: type `Dust_Curve`. Units and limits: see the text after `In plain words` and the reference page.
+- `Wavelength_Um,R_V`: type `Real`. Units and limits: see the text after `In plain words` and the reference page.
+
+**Result:** A `Result`: the value, or an error that names the input.
+
+**Errors:** Gives an error that names the input when an input is out of range. R_V times the ratio, in magnitudes per unit of E(B-V). See the source comment of the package.
+
+### `Dust_Extinction_Magnitude`
+
+**In plain words:** Gives the extinction in magnitudes, k(lambda) E(B-V), for any finite colour excess. Example: `dust_extinction_magnitude(&CCM89.into(), 0.55, 3.1, 0.1)`.
+
+**Ada call:** in package `Ricemath_Astro_Obs.Dust` (a generic package, made with the float type).
+
+```ada
+function Dust_Extinction_Magnitude
+  (Item : Dust_Curve; Wavelength_Um, R_V, Colour_Excess : Real)
+```
+
+**Parameters and units:**
+
+**Result:** A `Result`: the value, or an error that names the input.
+
+**Errors:** Gives an error that names the input when an input is out of range. See the source comment of the package.
+
+### `Flux_Corrected_For_Extinction`
+
+**In plain words:** Multiplies a flux by 10^(0.4 A), the flux before the dust. Any flux unit. Example: `flux_corrected_for_extinction(1.0, 2.5)` gives 10.
+
+**Ada call:** in package `Ricemath_Astro_Obs.Dust` (a generic package, made with the float type).
+
+```ada
+function Flux_Corrected_For_Extinction
+  (Flux, Extinction_Magnitude : Real) return Result;
+```
+
+**Parameters and units:**
+- `Flux,Extinction_Magnitude`: type `Real`. Units and limits: see the text after `In plain words` and the reference page.
+
+**Result:** A `Result`: the value, or an error that names the input.
+
+**Errors:** Gives an error that names the input when an input is out of range. flux 10^(0.4 A). Errors: "flux", "extinction_magnitude". See the source comment of the package.
+
+### `Colour_Excess_From_Line_Ratio`
+
+**In plain words:** Gives E(B-V) from an observed and an intrinsic line ratio (for the Balmer decrement H-alpha over H-beta) and the k values of the two lines. Equal k values are an error. Example: `colour_excess_from_line_ratio(2.86, 2.86, 2.5, 3.6)` gives 0.
+
+**Ada call:** in package `Ricemath_Astro_Obs.Dust` (a generic package, made with the float type).
+
+```ada
+function Colour_Excess_From_Line_Ratio
+  (Observed_Ratio, Intrinsic_Ratio, K_Numerator, K_Denominator : Real)
+   return Result;
+```
+
+**Parameters and units:**
+- `Observed_Ratio,Intrinsic_Ratio,K_Numerator,K_Denominator`: type `Real`. Units and limits: see the text after `In plain words` and the reference page.
+
+**Result:** A `Result`: the value, or an error that names the input.
+
+**Errors:** Gives an error that names the input when an input is out of range. 2.5 log10 (observed / intrinsic) / (k_den - k_num). No_Value when the two coefficients are equal. See the source comment of the package.
+
+### `Stellar_Colour_Excess`
+
+**In plain words:** Gives the stellar colour excess as the nebular colour excess times a factor; `STELLAR_TO_NEBULAR_CALZETTI00` is 0.44. Example: `stellar_colour_excess(1.0, STELLAR_TO_NEBULAR_CALZETTI00)` gives 0.44.
+
+**Ada call:** in package `Ricemath_Astro_Obs.Dust` (a generic package, made with the float type).
+
+```ada
+function Stellar_Colour_Excess
+  (Nebular_Colour_Excess, Stellar_To_Nebular : Real) return Result;
+```
+
+**Parameters and units:**
+- `Nebular_Colour_Excess,Stellar_To_Nebular`: type `Real`. Units and limits: see the text after `In plain words` and the reference page.
+
+**Result:** A `Result`: the value, or an error that names the input.
+
+**Errors:** Gives an error that names the input when an input is out of range. The product. Errors: "nebular_colour_excess", "stellar_to_nebular". See the source comment of the package.
+
+### `Air_Refractivity`
+
+**In plain words:** Gives n - 1 of air (not n) at a vacuum wavelength in angstrom (at least 2000) for a named set: `AIR_CIDDOR_1996`, `AIR_PECK_REEDER`, `AIR_EDLEN_1953` or `AIR_IUGG_1999`. 1 plus the result is the `index` of `refraction_from_true`. The sets do not all describe the same air: convert back with the set that converted. Example: `air_refractivity(&AIR_CIDDOR_1996, 5000.0)` gives about 2.79e-4.
+
+**Ada call:** in package `Ricemath_Astro_Obs.Spectrum` (a generic package, made with the float type).
+
+```ada
+function Air_Refractivity
+  (Set : Air_Index_Set; Vacuum_Wavelength : Real) return Result;
+```
+
+**Parameters and units:**
+- `Set`: type `Air_Index_Set`. Units and limits: see the text after `In plain words` and the reference page.
+- `Vacuum_Wavelength`: type `Real`. Units and limits: see the text after `In plain words` and the reference page.
+
+**Result:** A `Result`: the value, or an error that names the input.
+
+**Errors:** Gives an error that names the input when an input is out of range. n - 1 at a vacuum wavelength in angstrom (at least 2000). See the source comment of the package.
+
+### `Air_Wavelength_From_Vacuum`
+
+**In plain words:** Gives the air wavelength (angstrom) of a vacuum wavelength: vacuum / n. Sets that give n from the air wavelength are solved by iteration. Example: `air_wavelength_from_vacuum(&AIR_IUGG_1999, 5000.0)` gives about 4998.6.
+
+**Ada call:** in package `Ricemath_Astro_Obs.Spectrum` (a generic package, made with the float type).
+
+```ada
+function Air_Wavelength_From_Vacuum
+  (Set : Air_Index_Set; Vacuum_Wavelength : Real) return Result;
+```
+
+**Parameters and units:**
+- `Set`: type `Air_Index_Set`. Units and limits: see the text after `In plain words` and the reference page.
+- `Vacuum_Wavelength`: type `Real`. Units and limits: see the text after `In plain words` and the reference page.
+
+**Result:** A `Result`: the value, or an error that names the input.
+
+**Errors:** Gives an error that names the input when an input is out of range. See the source comment of the package.
+
+### `Vacuum_Wavelength_From_Air`
+
+**In plain words:** Gives the vacuum wavelength (angstrom) of an air wavelength: air * n. Use the set that made the air wavelength. Example: `vacuum_wavelength_from_air(&AIR_EDLEN_1953, 6562.8)` gives about 6564.6.
+
+**Ada call:** in package `Ricemath_Astro_Obs.Spectrum` (a generic package, made with the float type).
+
+```ada
+function Vacuum_Wavelength_From_Air
+  (Set : Air_Index_Set; Air_Wavelength : Real) return Result;
+```
+
+**Parameters and units:**
+- `Set`: type `Air_Index_Set`. Units and limits: see the text after `In plain words` and the reference page.
+- `Air_Wavelength`: type `Real`. Units and limits: see the text after `In plain words` and the reference page.
+
+**Result:** A `Result`: the value, or an error that names the input.
+
+**Errors:** Gives an error that names the input when an input is out of range. See the source comment of the package.
+
+### `Velocity_From_Redshift`
+
+**In plain words:** Gives the velocity in km/s of a redshift z (above -1) for `VelocityConvention::Radio`, `Optical` or `Relativistic`; a positive velocity is a receding source. Example: `velocity_from_redshift(VelocityConvention::Radio, 1.0)` gives 149896.229.
+
+**Ada call:** in package `Ricemath_Astro_Obs.Spectrum` (a generic package, made with the float type).
+
+```ada
+function Velocity_From_Redshift
+  (Convention : Velocity_Convention; Redshift : Real) return Result;
+```
+
+**Parameters and units:**
+- `Convention`: type `Velocity_Convention`. Units and limits: see the text after `In plain words` and the reference page.
+- `Redshift`: type `Real`. Units and limits: see the text after `In plain words` and the reference page.
+
+**Result:** A `Result`: the value, or an error that names the input.
+
+**Errors:** Gives an error that names the input when an input is out of range. Velocity in km/s. Errors: "redshift" not finite or at most -1. See the source comment of the package.
+
+### `Redshift_From_Velocity`
+
+**In plain words:** The inverse of [velocity_from_redshift](#velocity_from_redshift). To change a velocity from one convention to another, take the redshift with the first and the velocity with the second. Example: `redshift_from_velocity(VelocityConvention::Optical, 29979.2458)` gives 0.1.
+
+**Ada call:** in package `Ricemath_Astro_Obs.Spectrum` (a generic package, made with the float type).
+
+```ada
+function Redshift_From_Velocity
+  (Convention : Velocity_Convention; Velocity_Km_S : Real) return Result;
+```
+
+**Parameters and units:**
+- `Convention`: type `Velocity_Convention`. Units and limits: see the text after `In plain words` and the reference page.
+- `Velocity_Km_S`: type `Real`. Units and limits: see the text after `In plain words` and the reference page.
+
+**Result:** A `Result`: the value, or an error that names the input.
+
+**Errors:** Gives an error that names the input when an input is out of range. See the source comment of the package.
+
+### `Velocity_From_Wavelength`
+
+**In plain words:** Gives the velocity in km/s of a vacuum wavelength against a rest wavelength (same unit) for a convention. Example: `velocity_from_wavelength(VelocityConvention::Optical, 6600.0, 6562.8)` gives about 1699 km/s.
+
+**Ada call:** in package `Ricemath_Astro_Obs.Spectrum` (a generic package, made with the float type).
+
+```ada
+function Velocity_From_Wavelength
+  (Convention      : Velocity_Convention;
+```
+
+**Parameters and units:**
+
+**Result:** A `Result`: the value, or an error that names the input.
+
+**Errors:** Gives an error that names the input when an input is out of range. See the source comment of the package.
+
+### `Line_Width_Km_S`
+
+**In plain words:** Gives the width of a line in km/s: C times width / wavelength. First order, for a width much smaller than the wavelength. Example: `line_width_km_s(1.0, 5000.0)` gives 59.958 km/s.
+
+**Ada call:** in package `Ricemath_Astro_Obs.Spectrum` (a generic package, made with the float type).
+
+```ada
+function Line_Width_Km_S (Width, Wavelength : Real) return Result;
+```
+
+**Parameters and units:**
+- `Width,Wavelength`: type `Real`. Units and limits: see the text after `In plain words` and the reference page.
+
+**Result:** A `Result`: the value, or an error that names the input.
+
+**Errors:** Gives an error that names the input when an input is out of range. See the source comment of the package.
+
+### `Line_Width_Intrinsic`
+
+**In plain words:** Removes the instrument width in quadrature from the observed width (same unit and kind). An instrument width above the observed one is an error. Example: `line_width_intrinsic(5.0, 3.0)` gives 4.
+
+**Ada call:** in package `Ricemath_Astro_Obs.Spectrum` (a generic package, made with the float type).
+
+```ada
+function Line_Width_Intrinsic
+  (Observed_Width, Instrumental_Width : Real) return Result;
+```
+
+**Parameters and units:**
+- `Observed_Width,Instrumental_Width`: type `Real`. Units and limits: see the text after `In plain words` and the reference page.
+
+**Result:** A `Result`: the value, or an error that names the input.
+
+**Errors:** Gives an error that names the input when an input is out of range. See the source comment of the package.
+
+### `K_Correction_Power_Law`
+
+**In plain words:** Gives K = -2.5 (1 + alpha) log10(1 + z) in magnitudes for a power law L_nu proportional to nu^alpha, in the sense m = M + DM + K. For f_lambda proportional to lambda^beta, alpha = -2 - beta. Example: `k_correction_power_law(1.0, 0.0)` gives -0.7526.
+
+**Ada call:** in package `Ricemath_Astro_Obs.Spectrum` (a generic package, made with the float type).
+
+```ada
+function K_Correction_Power_Law
+  (Redshift, Spectral_Index : Real) return Result;
+```
+
+**Parameters and units:**
+- `Redshift,Spectral_Index`: type `Real`. Units and limits: see the text after `In plain words` and the reference page.
+
+**Result:** A `Result`: the value, or an error that names the input.
+
+**Errors:** Gives an error that names the input when an input is out of range. See the source comment of the package.
+
+### `Log10_Nu_L_Nu`
+
+**In plain words:** Gives log10 of nu L_nu in erg/s from the observed flux density in jansky, the observed wavelength in angstrom and the luminosity distance in parsec. The redshift cancels, so it is no argument. Example: `log10_nu_l_nu(1.0, 5000.0, 1.0e6)` adds 1 when the flux density grows by 10.
+
+**Ada call:** in package `Ricemath_Astro_Obs.Spectrum` (a generic package, made with the float type).
+
+```ada
+function Log10_Nu_L_Nu
+  (Flux_Density_Jy, Wavelength, Luminosity_Distance_Pc : Real)
+   return Result;
+```
+
+**Parameters and units:**
+- `Flux_Density_Jy,Wavelength,Luminosity_Distance_Pc`: type `Real`. Units and limits: see the text after `In plain words` and the reference page.
+
+**Result:** A `Result`: the value, or an error that names the input.
+
+**Errors:** Gives an error that names the input when an input is out of range. log10 of nu L_nu in erg/s: flux density in Jy, wavelength in angstrom, distance in parsec. See the source comment of the package.
+
+### `Dust_Extinction_Ratio_With`
+
+**In plain words:** Gives A(lambda) / A(V) with the curve and `R_V` of the settings. Example: `dust_extinction_ratio_with(&Settings::DEFAULT, 0.55)`.
+
+**Ada call:** in package `Ricemath_Astro_Obs.Dust` (a generic package, made with the float type).
+
+```ada
+function Dust_Extinction_Ratio_With
+  (Item : Settings.Settings_Record; Wavelength_Um : Real) return Result;
+```
+
+**Parameters and units:**
+- `Item`: type `Settings.Settings_Record`. Units and limits: see the text after `In plain words` and the reference page.
+- `Wavelength_Um`: type `Real`. Units and limits: see the text after `In plain words` and the reference page.
+
+**Result:** A `Result`: the value, or an error that names the input.
+
+**Errors:** Gives an error that names the input when an input is out of range. See the source comment of the package.
+
+### `Dust_Extinction_Coefficient_With`
+
+**In plain words:** Gives k(lambda) = A(lambda) / E(B-V) with the curve and `R_V` of the settings. Example: `dust_extinction_coefficient_with(&Settings::DEFAULT, 0.55)`.
+
+**Ada call:** in package `Ricemath_Astro_Obs.Dust` (a generic package, made with the float type).
+
+```ada
+function Dust_Extinction_Coefficient_With
+  (Item : Settings.Settings_Record; Wavelength_Um : Real) return Result;
+```
+
+**Parameters and units:**
+- `Item`: type `Settings.Settings_Record`. Units and limits: see the text after `In plain words` and the reference page.
+- `Wavelength_Um`: type `Real`. Units and limits: see the text after `In plain words` and the reference page.
+
+**Result:** A `Result`: the value, or an error that names the input.
+
+**Errors:** Gives an error that names the input when an input is out of range. See the source comment of the package.
+
+### `Dust_Extinction_Magnitude_With`
+
+**In plain words:** Gives the extinction in magnitudes with the curve and `R_V` of the settings. Example: `dust_extinction_magnitude_with(&Settings::DEFAULT, 0.55, 0.1)`.
+
+**Ada call:** in package `Ricemath_Astro_Obs.Dust` (a generic package, made with the float type).
+
+```ada
+function Dust_Extinction_Magnitude_With
+  (Item : Settings.Settings_Record; Wavelength_Um, Colour_Excess : Real)
+```
+
+**Parameters and units:**
+
+**Result:** A `Result`: the value, or an error that names the input.
+
+**Errors:** Gives an error that names the input when an input is out of range. See the source comment of the package.
+
+### `Stellar_Colour_Excess_With`
+
+**In plain words:** Gives the stellar colour excess with the factor of the settings (0.44 by default). Example: `stellar_colour_excess_with(&Settings::DEFAULT, 1.0)` gives 0.44.
+
+**Ada call:** in package `Ricemath_Astro_Obs.Dust` (a generic package, made with the float type).
+
+```ada
+function Stellar_Colour_Excess_With
+  (Item : Settings.Settings_Record; Nebular_Colour_Excess : Real)
+```
+
+**Parameters and units:**
+
+**Result:** A `Result`: the value, or an error that names the input.
+
+**Errors:** Gives an error that names the input when an input is out of range. See the source comment of the package.
+
+### `Air_Refractivity_With`
+
+**In plain words:** Gives n - 1 of air at a vacuum wavelength in angstrom with the air index set of the settings. Example: `air_refractivity_with(&Settings::DEFAULT, 5000.0)`.
+
+**Ada call:** in package `Ricemath_Astro_Obs.Spectrum` (a generic package, made with the float type).
+
+```ada
+function Air_Refractivity_With
+  (Item : Settings.Settings_Record; Vacuum_Wavelength : Real) return Result;
+```
+
+**Parameters and units:**
+- `Item`: type `Settings.Settings_Record`. Units and limits: see the text after `In plain words` and the reference page.
+- `Vacuum_Wavelength`: type `Real`. Units and limits: see the text after `In plain words` and the reference page.
+
+**Result:** A `Result`: the value, or an error that names the input.
+
+**Errors:** Gives an error that names the input when an input is out of range. See the source comment of the package.
+
+### `Air_Wavelength_From_Vacuum_With`
+
+**In plain words:** Gives the air wavelength of a vacuum wavelength with the air index set of the settings. Example: `air_wavelength_from_vacuum_with(&Settings::DEFAULT, 5000.0)`.
+
+**Ada call:** in package `Ricemath_Astro_Obs.Spectrum` (a generic package, made with the float type).
+
+```ada
+function Air_Wavelength_From_Vacuum_With
+  (Item : Settings.Settings_Record; Vacuum_Wavelength : Real) return Result;
+```
+
+**Parameters and units:**
+- `Item`: type `Settings.Settings_Record`. Units and limits: see the text after `In plain words` and the reference page.
+- `Vacuum_Wavelength`: type `Real`. Units and limits: see the text after `In plain words` and the reference page.
+
+**Result:** A `Result`: the value, or an error that names the input.
+
+**Errors:** Gives an error that names the input when an input is out of range. See the source comment of the package.
+
+### `Vacuum_Wavelength_From_Air_With`
+
+**In plain words:** Gives the vacuum wavelength of an air wavelength with the air index set of the settings. Example: `vacuum_wavelength_from_air_with(&Settings::DEFAULT, 5000.0)`.
+
+**Ada call:** in package `Ricemath_Astro_Obs.Spectrum` (a generic package, made with the float type).
+
+```ada
+function Vacuum_Wavelength_From_Air_With
+  (Item : Settings.Settings_Record; Air_Wavelength : Real) return Result;
+```
+
+**Parameters and units:**
+- `Item`: type `Settings.Settings_Record`. Units and limits: see the text after `In plain words` and the reference page.
+- `Air_Wavelength`: type `Real`. Units and limits: see the text after `In plain words` and the reference page.
+
+**Result:** A `Result`: the value, or an error that names the input.
+
+**Errors:** Gives an error that names the input when an input is out of range. See the source comment of the package.
+
+### `Velocity_From_Redshift_With`
+
+**In plain words:** Gives the velocity in km/s of a redshift with the velocity convention of the settings (optical by default). Example: `velocity_from_redshift_with(&Settings::DEFAULT, 0.1)`.
+
+**Ada call:** in package `Ricemath_Astro_Obs.Spectrum` (a generic package, made with the float type).
+
+```ada
+function Velocity_From_Redshift_With
+  (Item : Settings.Settings_Record; Redshift : Real) return Result;
+```
+
+**Parameters and units:**
+- `Item`: type `Settings.Settings_Record`. Units and limits: see the text after `In plain words` and the reference page.
+- `Redshift`: type `Real`. Units and limits: see the text after `In plain words` and the reference page.
+
+**Result:** A `Result`: the value, or an error that names the input.
+
+**Errors:** Gives an error that names the input when an input is out of range. See the source comment of the package.
+
+### `Redshift_From_Velocity_With`
+
+**In plain words:** The inverse of [velocity_from_redshift_with](#velocity_from_redshift_with). Example: `redshift_from_velocity_with(&Settings::DEFAULT, 0.0)` gives 0.
+
+**Ada call:** in package `Ricemath_Astro_Obs.Spectrum` (a generic package, made with the float type).
+
+```ada
+function Redshift_From_Velocity_With
+  (Item : Settings.Settings_Record; Velocity_Km_S : Real) return Result;
+```
+
+**Parameters and units:**
+- `Item`: type `Settings.Settings_Record`. Units and limits: see the text after `In plain words` and the reference page.
+- `Velocity_Km_S`: type `Real`. Units and limits: see the text after `In plain words` and the reference page.
+
+**Result:** A `Result`: the value, or an error that names the input.
+
+**Errors:** Gives an error that names the input when an input is out of range. See the source comment of the package.
+
+### `Velocity_From_Wavelength_With`
+
+**In plain words:** Gives the velocity in km/s of a wavelength against a rest wavelength with the convention of the settings. Example: `velocity_from_wavelength_with(&Settings::DEFAULT, 5000.0, 5000.0)` gives 0.
+
+**Ada call:** in package `Ricemath_Astro_Obs.Spectrum` (a generic package, made with the float type).
+
+```ada
+function Velocity_From_Wavelength_With
+  (Item            : Settings.Settings_Record;
+```
+
+**Parameters and units:**
+
+**Result:** A `Result`: the value, or an error that names the input.
+
+**Errors:** Gives an error that names the input when an input is out of range. See the source comment of the package.
+
+### `AB_Magnitude_With`
+
+**In plain words:** Gives the AB magnitude of a flux density in jansky with the AB zero point of the settings (48.60 for erg/s/cm^2/Hz by default). Example: `ab_magnitude_with(&Settings::DEFAULT, 3631.0)` is near 0.
+
+**Ada call:** in package `Ricemath_Astro_Obs.Settings`.
+
+```ada
+function AB_Magnitude_With
+  (Item : Settings_Record; Flux_Density : Real) return Value_Result;
+```
+
+**Parameters and units:**
+- `Item`: type `Settings_Record`. Units and limits: see the text after `In plain words` and the reference page.
+- `Flux_Density`: type `Real`. Units and limits: see the text after `In plain words` and the reference page.
+
+**Result:** A `Result`: the value, or an error that names the input.
+
+**Errors:** Gives an error that names the input when an input is out of range. See the source comment of the package.
+
+### `Flux_Density_From_AB_With`
+
+**In plain words:** The inverse of [ab_magnitude_with](#ab_magnitude_with): the flux density in jansky of an AB magnitude. Example: `flux_density_from_ab_with(&Settings::DEFAULT, 8.9)` is near 1.
+
+**Ada call:** in package `Ricemath_Astro_Obs.Settings`.
+
+```ada
+function Flux_Density_From_AB_With
+  (Item : Settings_Record; Magnitude : Real) return Value_Result;
+```
+
+**Parameters and units:**
+- `Item`: type `Settings_Record`. Units and limits: see the text after `In plain words` and the reference page.
+- `Magnitude`: type `Real`. Units and limits: see the text after `In plain words` and the reference page.
+
+**Result:** A `Result`: the value, or an error that names the input.
+
+**Errors:** Gives an error that names the input when an input is out of range. See the source comment of the package.
+
+### `ST_Magnitude_With`
+
+**In plain words:** Gives the ST magnitude of a flux density per wavelength with the ST zero point of the settings (21.10 by default). Example: `st_magnitude_with(&Settings::DEFAULT, 3.63e-9)` is near 0.
+
+**Ada call:** in package `Ricemath_Astro_Obs.Settings`.
+
+```ada
+function ST_Magnitude_With
+  (Item : Settings_Record; Flux_Density : Real) return Value_Result;
+```
+
+**Parameters and units:**
+- `Item`: type `Settings_Record`. Units and limits: see the text after `In plain words` and the reference page.
+- `Flux_Density`: type `Real`. Units and limits: see the text after `In plain words` and the reference page.
+
+**Result:** A `Result`: the value, or an error that names the input.
+
+**Errors:** Gives an error that names the input when an input is out of range. See the source comment of the package.
+
+### `Flux_Density_From_ST_With`
+
+**In plain words:** The inverse of [st_magnitude_with](#st_magnitude_with). Example: `flux_density_from_st_with(&Settings::DEFAULT, 0.0)`.
+
+**Ada call:** in package `Ricemath_Astro_Obs.Settings`.
+
+```ada
+function Flux_Density_From_ST_With
+  (Item : Settings_Record; Magnitude : Real) return Value_Result;
+```
+
+**Parameters and units:**
+- `Item`: type `Settings_Record`. Units and limits: see the text after `In plain words` and the reference page.
+- `Magnitude`: type `Real`. Units and limits: see the text after `In plain words` and the reference page.
+
+**Result:** A `Result`: the value, or an error that names the input.
+
+**Errors:** Gives an error that names the input when an input is out of range. See the source comment of the package.
+
+### `Dawes_Limit_With`
+
+**In plain words:** Gives the Dawes limit in radians of an aperture in millimetres with the coefficient of the settings (116 arcsecond times millimetre by default). Example: `dawes_limit_with(&Settings::DEFAULT, 100.0)`.
+
+**Ada call:** in package `Ricemath_Astro_Obs.Settings`.
+
+```ada
+function Dawes_Limit_With
+  (Item : Settings_Record; Aperture : Real) return Value_Result;
+```
+
+**Parameters and units:**
+- `Item`: type `Settings_Record`. Units and limits: see the text after `In plain words` and the reference page.
+- `Aperture`: type `Real`. Units and limits: see the text after `In plain words` and the reference page.
+
+**Result:** A `Result`: the value, or an error that names the input.
+
+**Errors:** Gives an error that names the input when an input is out of range. See the source comment of the package.
+
+### `Seeing_Fwhm_Fried_With`
+
+**In plain words:** Gives the Fried seeing FWHM in radians with the factor of the settings (0.98 by default). Example: `seeing_fwhm_fried_with(&Settings::DEFAULT, 5.0e-7, 0.1)`.
+
+**Ada call:** in package `Ricemath_Astro_Obs.Settings`.
+
+```ada
+function Seeing_Fwhm_Fried_With
+  (Item : Settings_Record; Wavelength, R0 : Real) return Value_Result;
+```
+
+**Parameters and units:**
+- `Item`: type `Settings_Record`. Units and limits: see the text after `In plain words` and the reference page.
+- `Wavelength,R0`: type `Real`. Units and limits: see the text after `In plain words` and the reference page.
+
+**Result:** A `Result`: the value, or an error that names the input.
+
+**Errors:** Gives an error that names the input when an input is out of range. See the source comment of the package.
+
+### `Seeing_Fwhm_Power_With`
+
+**In plain words:** Scales a seeing FWHM to another wavelength with the exponent of the settings (-1/5 by default). Example: `seeing_fwhm_power_with(&Settings::DEFAULT, 1.0, 1.0, 1.0)` gives 1.
+
+**Ada call:** in package `Ricemath_Astro_Obs.Settings`.
+
+```ada
+function Seeing_Fwhm_Power_With
+  (Item                                       : Settings_Record;
+```
+
+**Parameters and units:**
+
+**Result:** A `Result`: the value, or an error that names the input.
+
+**Errors:** Gives an error that names the input when an input is out of range. See the source comment of the package.
+
+### `Rayleigh_Optical_Depth_With`
+
+**In plain words:** Gives the Rayleigh optical depth at a wavelength and pressure with the wavelength exponent of the settings (4 by default). Example: `rayleigh_optical_depth_with(&Settings::DEFAULT, 0.1, 0.5, 1.0, 900.0, 900.0)` gives 1.6.
+
+**Ada call:** in package `Ricemath_Astro_Obs.Settings`.
+
+```ada
+function Rayleigh_Optical_Depth_With
+  (Item                                                        :
+     Settings_Record;
+```
+
+**Parameters and units:**
+
+**Result:** A `Result`: the value, or an error that names the input.
+
+**Errors:** Gives an error that names the input when an input is out of range. See the source comment of the package.
 
 ## Numbers with an uncertainty
 
