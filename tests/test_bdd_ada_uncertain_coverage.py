@@ -5,6 +5,7 @@ Steps of features/ada_uncertain_coverage.feature are at the end.
 Run as a command it prints the missing names, one on each line. It writes no file.
 """
 
+import os
 import re
 import shutil
 import sys
@@ -51,8 +52,9 @@ def missing(header: Path = HEADER, ada_dir: Path = ADA_DIR) -> list[str]:
 
 
 def main(argv: list[str]) -> int:
-    """Gate command: print each missing name, exit 1 if any. Optional argument: ada dir."""
-    ada_dir = Path(argv[1]) if len(argv) > 1 else ADA_DIR
+    """Gate command: print each missing name, exit 1 if any. Optional ada dir: argument or COVERAGE_ADA_DIR."""
+    given = argv[1] if len(argv) > 1 else os.environ.get("COVERAGE_ADA_DIR")
+    ada_dir = Path(given) if given else ADA_DIR
     names = missing(HEADER, ada_dir)
     sys.stdout.write("".join(f"{name}\n" for name in names))
     if names:

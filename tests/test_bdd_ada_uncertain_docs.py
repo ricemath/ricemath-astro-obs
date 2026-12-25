@@ -18,11 +18,6 @@ _COVERAGE = importlib.util.module_from_spec(_SPEC)
 _SPEC.loader.exec_module(_COVERAGE)
 ROOT = _COVERAGE.ROOT
 PAGE = ROOT / "docs" / "ada.md"
-GENERATORS = [
-    ["tools/gen_capi.py", "--check"],
-    ["tools/gen_java_propagate.py", "--check"],
-    ["tools/check_pages.py"],
-]
 
 
 def declared_names() -> set[str]:
@@ -97,17 +92,16 @@ def test_the_examples_run(tmp_path: Path) -> None:
         assert run.stdout == _block(page, out_marker)  # and prints what the page shows
 
 
+def _ok(result: subprocess.CompletedProcess[str]) -> None:
+    assert result.returncode == 0, result.stdout + result.stderr  # Then no change
+
+
 def test_generated_pages_are_current() -> None:
     """Scenario: Generated pages are current."""
     python = shutil.which("python3")
     assert python is not None
-    for args in GENERATORS:  # Given the finished change; When the generators run in check mode
-        result = subprocess.run(
-            ["/python3", "-I", *args],  # argv[0] is only a name
-            executable=python,
-            cwd=ROOT,
-            capture_output=True,
-            text=True,
-            check=False,
-        )
-        assert result.returncode == 0, " ".join(args) + result.stdout  # Then no change
+    kw = {"executable": python, "cwd": ROOT, "capture_output": True, "text": True, "check": False}
+    # Given the finished change; When the generators run in check mode (argv[0] is only a name)
+    _ok(subprocess.run(["/python3", "-I", "tools/gen_capi.py", "--check"], **kw))
+    _ok(subprocess.run(["/python3", "-I", "tools/gen_java_propagate.py", "--check"], **kw))
+    _ok(subprocess.run(["/python3", "-I", "tools/check_pages.py"], **kw))

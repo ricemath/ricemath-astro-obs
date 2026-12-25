@@ -10,15 +10,17 @@ SCRIPT = ROOT / "tests" / "test_bdd_ada_uncertain_coverage.py"
 GATE_COMMAND = "python3 -I tests/test_bdd_ada_uncertain_coverage.py"
 
 
-def run_command(*extra: str) -> subprocess.CompletedProcess[str]:
+def run_command(directory: str | None = None) -> subprocess.CompletedProcess[str]:
     """Step: run the command of the gate line, with an optional ada dir."""
+    env = {"COVERAGE_ADA_DIR": directory} if directory else {}
     return subprocess.run(
-        ["/python3", "-I", "tests/test_bdd_ada_uncertain_coverage.py", *extra],  # as the gate
+        ["/python3", "-I", "tests/test_bdd_ada_uncertain_coverage.py"],  # as the gate
         executable=sys.executable,  # argv[0] is only a name
         capture_output=True,
         text=True,
         check=False,
         cwd=ROOT,
+        env=env,
     )
 
 
