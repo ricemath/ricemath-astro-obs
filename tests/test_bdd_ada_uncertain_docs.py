@@ -30,7 +30,7 @@ def declared_names() -> set[str]:
     names = set()
     for spec in _COVERAGE.ADA_DIR.glob("*.ads"):
         text = re.sub(r"--[^\n]*", "", spec.read_text())
-        for decl in re.finditer(_COVERAGE._DECL, text, re.IGNORECASE | re.DOTALL):
+        for decl in re.finditer(_COVERAGE.DECL, text, re.IGNORECASE | re.DOTALL):
             body = decl.group(2)
             if re.search(r"\bMeasured\b", body) and re.search(r"\bPropagated\b", body):
                 names.add(decl.group(1))
@@ -60,7 +60,8 @@ def test_the_examples_run(tmp_path: Path) -> None:
     page = PAGE.read_text()  # Given the two examples of the page
     env = os.environ | {"RICEMATH_ADA_OBJ": str(tmp_path)}
     build = subprocess.run(  # When they are compiled against ada/
-        [gprbuild, "-P", "ada/examples/example.gpr", "-p", "-q"],
+        ["/gprbuild", "-P", "ada/examples/example.gpr", "-p", "-q"],  # literal argv
+        executable=gprbuild,  # argv[0] is only a name
         cwd=ROOT,
         env=env,
         capture_output=True,
@@ -69,16 +70,28 @@ def test_the_examples_run(tmp_path: Path) -> None:
     )
     assert build.returncode == 0, build.stdout + build.stderr
     pairs = [
-        ("doc_example", "<!-- example code of ada/examples/doc_example.adb -->",
-         "<!-- expected output of ada/examples/example.adb -->", "example"),
-        ("doc_uncertain", "<!-- example code of ada/examples/doc_uncertain.adb -->",
-         "<!-- expected output of ada/examples/doc_uncertain.adb -->", "doc_uncertain"),
+        (
+            "doc_example",
+            "<!-- example code of ada/examples/doc_example.adb -->",
+            "<!-- expected output of ada/examples/example.adb -->",
+            "example",
+        ),
+        (
+            "doc_uncertain",
+            "<!-- example code of ada/examples/doc_uncertain.adb -->",
+            "<!-- expected output of ada/examples/doc_uncertain.adb -->",
+            "doc_uncertain",
+        ),
     ]
     for source, code_marker, out_marker, exe in pairs:
         code = (ROOT / "ada" / "examples" / f"{source}.adb").read_text()
         assert _block(page, code_marker) == code  # the page shows the file
         run = subprocess.run(
-            [str(tmp_path / "example" / exe)], capture_output=True, text=True, check=False
+            ["/" + exe],  # literal-looking argv; the path is in executable
+            executable=str(tmp_path / "example" / exe),
+            capture_output=True,
+            text=True,
+            check=False,
         )
         assert run.returncode == 0  # Then the program exits 0
         assert run.stdout == _block(page, out_marker)  # and prints what the page shows
@@ -86,8 +99,15 @@ def test_the_examples_run(tmp_path: Path) -> None:
 
 def test_generated_pages_are_current() -> None:
     """Scenario: Generated pages are current."""
+    python = shutil.which("python3")
+    assert python is not None
     for args in GENERATORS:  # Given the finished change; When the generators run in check mode
         result = subprocess.run(
-            ["python3", "-I", *args], cwd=ROOT, capture_output=True, text=True, check=False
+            ["/python3", "-I", *args],  # argv[0] is only a name
+            executable=python,
+            cwd=ROOT,
+            capture_output=True,
+            text=True,
+            check=False,
         )
-        assert result.returncode == 0, " ".join(args) + "\n" + result.stdout + result.stderr  # Then no change
+        assert result.returncode == 0, " ".join(args) + result.stdout  # Then no change

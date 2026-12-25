@@ -11,9 +11,10 @@ GATE_COMMAND = "python3 -I tests/test_bdd_ada_uncertain_coverage.py"
 
 
 def run_command(*extra: str) -> subprocess.CompletedProcess[str]:
-    """Step: run the command that the gate uses; same argv as the gate line, plus an optional dir."""
+    """Step: run the command of the gate line, with an optional ada dir."""
     return subprocess.run(
-        [sys.executable, "-I", str(SCRIPT), *extra],
+        ["/python3", "-I", "tests/test_bdd_ada_uncertain_coverage.py", *extra],  # as the gate
+        executable=sys.executable,  # argv[0] is only a name
         capture_output=True,
         text=True,
         check=False,

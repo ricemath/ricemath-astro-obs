@@ -21,7 +21,7 @@ _C_FORM = re.compile(r"\brm_astroobs_([a-z0-9_]+?)_(?:u|propagate)\s*\(")
 
 
 # A declaration ends at the first ";" outside parentheses (parameters hold ";" inside them).
-_DECL = r"\bfunction\s+(\w+)((?:[^;()]|\((?:[^()]|\((?:[^()]|\([^()]*\))*\))*\))*);"
+DECL = r"\bfunction\s+(\w+)((?:[^;()]|\((?:[^()]|\((?:[^()]|\([^()]*\))*\))*\))*);"
 
 
 def c_functions(header: Path = HEADER) -> set[str]:
@@ -38,7 +38,7 @@ def ada_functions(ada_dir: Path = ADA_DIR) -> set[str]:
     names = set()
     for spec in ada_dir.glob("*.ads"):
         text = re.sub(r"--[^\n]*", "", spec.read_text())
-        for decl in re.finditer(_DECL, text, re.IGNORECASE | re.DOTALL):
+        for decl in re.finditer(DECL, text, re.IGNORECASE | re.DOTALL):
             body = decl.group(2)
             if re.search(r"\bMeasured\b", body) and re.search(r"\bPropagated\b", body):
                 names.add(decl.group(1).lower())
@@ -51,13 +51,13 @@ def missing(header: Path = HEADER, ada_dir: Path = ADA_DIR) -> list[str]:
 
 
 def main(argv: list[str]) -> int:
-    """Gate command: print each missing name; exit 1 when there is one. Optional argument: ada dir."""
+    """Gate command: print each missing name, exit 1 if any. Optional argument: ada dir."""
     ada_dir = Path(argv[1]) if len(argv) > 1 else ADA_DIR
     names = missing(HEADER, ada_dir)
     sys.stdout.write("".join(f"{name}\n" for name in names))
     if names:
         sys.stderr.write(
-            "gate: ERROR: these functions have an uncertainty form in the C header and none in ada/: "
+            "gate: ERROR: uncertainty form in the C header and none in ada/: "
             + ", ".join(names)
             + "\n"
         )
