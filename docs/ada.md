@@ -1384,7 +1384,7 @@ Plain calls come first and do not change: `Dawes_Limit (100.0)` returns the same
 
 The same names also take `Measured` inputs (a `Value` and a `Std_Dev`) from the package `Unc` of the instance, in the plain argument order. The deviation has the unit of its input. The result is a `Propagated` record with `Value`, `Std_Dev`, the `Gradient` and a note. Inputs are uncorrelated unless you pass a `Correlation` matrix.
 
-Today the overloads exist for `Dawes_Limit`, `Seeing_Fwhm_Fried` and `Seeing_Fwhm_Power`. The other functions have no `Measured` form yet.
+Today the overloads exist for `Dawes_Limit`, `Seeing_Fwhm_Fried`, `Seeing_Fwhm_Power`, the magnitude, flux density, extinction, air mass, plate scale and refraction functions, and, in this part, `Airmass_Exponential` (`Chapman`), `Hour_Angle_At_Zenith_Distance` (`Horizon`) and `Exposure_Time`, `Exposure_Time_Ccd`, `Limiting_Source_Rate` and `Limiting_Source_Rate_Ccd` (`Snr`). Run `python3 tests/test_bdd_ada_uncertain_coverage.py` to list the functions that have no `Measured` form yet.
 
 ```ada
 R : constant Result := Dawes_Limit (100.0);
