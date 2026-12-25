@@ -35,7 +35,7 @@ def functions() -> list[tuple[str, list[str]]]:
     return [
         (name, inputs_of(arguments))
         for name, arguments in FUNCTION.findall(text)
-        if not name.endswith("_f32") and name in propagate
+        if not name.endswith("_f32") and name in propagate and not arguments.startswith("const uint8_t *settings")
     ]
 
 

@@ -82,7 +82,7 @@ def parse_measured() -> list[dict]:
     funcs = []
     for line in text.splitlines():
         m = UPROTO.match(line)
-        if not m or m.group(1).endswith("_f32"):
+        if not m or m.group(1).endswith("_f32") or m.group(2).startswith("const uint8_t *settings"):
             continue
         base = m.group(1)
         if f"rm_astroobs_{base}_propagate(" not in text:
