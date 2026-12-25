@@ -107,7 +107,7 @@ def exports(line: str) -> str:
 
 
 def dust_export(line: str) -> str:
-    """Read a double-only (`plain`) or selector (`select`) invocation of the dust and spectrum rows."""
+    """Read a double-only (`plain`) or selector (`select`) invocation of the dust rows."""
     match = re.fullmatch(
         r'plain! \{ "([^"\n]*)", (rm_astroobs_\w+), [\w:]+, (\w+(?:, \w+)*) \}', line,
     )
@@ -122,7 +122,8 @@ def dust_export(line: str) -> str:
         if not match:
             unread(line)
         doc, name, selector, arguments = match.groups()
-    args = ([f"int32_t {selector}"] if selector else []) + [f"double {a}" for a in arguments.split(", ")]
+    lead = [f"int32_t {selector}"] if selector else []
+    args = lead + [f"double {a}" for a in arguments.split(", ")]
     args.extend(["double *out", "rm_astroobs_error_detail *detail"])
     return f"/* Result: {doc} */\nint32_t {name}({', '.join(args)});"
 
