@@ -1,3 +1,4 @@
 Work already on branch (Go, Ada, wasm settings). Plan: run tools/gate.sh, fix failures, finish.
 Fixed lint exceptions (go nolint, ruff docstrings); rerunning gate.
 - 2026-12-25T11:20:59Z launcher: no commit for 60 s; 151 s elapsed. Files changed so far: docs/worker-notes/demand-b89292bbc37d48fa81b3c717b3dca0c1.md, go/config.go, go/settings.go, go/settings_test.go, tools/settings_cases/gen_ada_data.py.
+- 2026-12-25T11:22:00Z launcher: no commit for 60 s; 212 s elapsed. Files changed so far: docs/worker-notes/demand-b89292bbc37d48fa81b3c717b3dca0c1.md, go/config.go, go/settings.go, go/settings_test.go, tools/settings_cases/gen_ada_data.py.
