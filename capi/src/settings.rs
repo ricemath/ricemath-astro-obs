@@ -426,7 +426,7 @@ pub unsafe extern "C" fn rm_astroobs_settings_get_named(
 }
 
 macro_rules! apply {
-    ($name:ident, $method:ident, $doc:literal) => {
+    { $name:ident, $method:ident, $doc:literal } => {
         #[doc = $doc]
         ///
         /// A refused text changes nothing. `out_count` gets the number of entries applied.
