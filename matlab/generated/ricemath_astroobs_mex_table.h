@@ -15,6 +15,9 @@ typedef struct rm_mex_entry {
                         rm_astroobs_error_detail *);
 } rm_mex_entry;
 #define RM_MEX_MAX_ARGS 8
+/* A selector is a whole number from 0; anything else is passed as -1, which the library rejects. */
+static int32_t rm_selector(double v)
+{ return (v >= 0.0 && v <= 1000.0 && v == (double)(int32_t)v) ? (int32_t)v : -1; }
 static int32_t call_airmass_plane_parallel_f64(const double *const *a, const size_t *n, double *out, rm_astroobs_error_detail *detail)
 { (void)n; return rm_astroobs_airmass_plane_parallel(a[0][0], out, detail); }
 static int32_t call_airmass_plane_parallel_f32(const float *const *a, const size_t *n, float *out, rm_astroobs_error_detail *detail)
@@ -259,6 +262,70 @@ static int32_t call_magnitude_total_f64(const double *const *a, const size_t *n,
 { return rm_astroobs_magnitude_total(a[0], n[0], out, detail); }
 static int32_t call_magnitude_total_f32(const float *const *a, const size_t *n, float *out, rm_astroobs_error_detail *detail)
 { return rm_astroobs_magnitude_total_f32(a[0], n[0], out, detail); }
+static int32_t call_dust_extinction_ratio_f64(const double *const *a, const size_t *n, double *out, rm_astroobs_error_detail *detail)
+{ (void)n; return rm_astroobs_dust_extinction_ratio(rm_selector(a[0][0]), a[1][0], a[2][0], out, detail); }
+static int32_t call_dust_extinction_ratio_f32(const float *const *a, const size_t *n, float *out, rm_astroobs_error_detail *detail)
+{ double wide = 0.0; (void)n; int32_t code = rm_astroobs_dust_extinction_ratio(rm_selector((double)a[0][0]), (double)a[1][0], (double)a[2][0], &wide, detail); if (code == 0) { *out = (float)wide; } return code; }
+static int32_t call_dust_extinction_coefficient_f64(const double *const *a, const size_t *n, double *out, rm_astroobs_error_detail *detail)
+{ (void)n; return rm_astroobs_dust_extinction_coefficient(rm_selector(a[0][0]), a[1][0], a[2][0], out, detail); }
+static int32_t call_dust_extinction_coefficient_f32(const float *const *a, const size_t *n, float *out, rm_astroobs_error_detail *detail)
+{ double wide = 0.0; (void)n; int32_t code = rm_astroobs_dust_extinction_coefficient(rm_selector((double)a[0][0]), (double)a[1][0], (double)a[2][0], &wide, detail); if (code == 0) { *out = (float)wide; } return code; }
+static int32_t call_dust_extinction_magnitude_f64(const double *const *a, const size_t *n, double *out, rm_astroobs_error_detail *detail)
+{ (void)n; return rm_astroobs_dust_extinction_magnitude(rm_selector(a[0][0]), a[1][0], a[2][0], a[3][0], out, detail); }
+static int32_t call_dust_extinction_magnitude_f32(const float *const *a, const size_t *n, float *out, rm_astroobs_error_detail *detail)
+{ double wide = 0.0; (void)n; int32_t code = rm_astroobs_dust_extinction_magnitude(rm_selector((double)a[0][0]), (double)a[1][0], (double)a[2][0], (double)a[3][0], &wide, detail); if (code == 0) { *out = (float)wide; } return code; }
+static int32_t call_flux_corrected_for_extinction_f64(const double *const *a, const size_t *n, double *out, rm_astroobs_error_detail *detail)
+{ (void)n; return rm_astroobs_flux_corrected_for_extinction(a[0][0], a[1][0], out, detail); }
+static int32_t call_flux_corrected_for_extinction_f32(const float *const *a, const size_t *n, float *out, rm_astroobs_error_detail *detail)
+{ double wide = 0.0; (void)n; int32_t code = rm_astroobs_flux_corrected_for_extinction((double)a[0][0], (double)a[1][0], &wide, detail); if (code == 0) { *out = (float)wide; } return code; }
+static int32_t call_colour_excess_from_line_ratio_f64(const double *const *a, const size_t *n, double *out, rm_astroobs_error_detail *detail)
+{ (void)n; return rm_astroobs_colour_excess_from_line_ratio(a[0][0], a[1][0], a[2][0], a[3][0], out, detail); }
+static int32_t call_colour_excess_from_line_ratio_f32(const float *const *a, const size_t *n, float *out, rm_astroobs_error_detail *detail)
+{ double wide = 0.0; (void)n; int32_t code = rm_astroobs_colour_excess_from_line_ratio((double)a[0][0], (double)a[1][0], (double)a[2][0], (double)a[3][0], &wide, detail); if (code == 0) { *out = (float)wide; } return code; }
+static int32_t call_stellar_colour_excess_f64(const double *const *a, const size_t *n, double *out, rm_astroobs_error_detail *detail)
+{ (void)n; return rm_astroobs_stellar_colour_excess(a[0][0], a[1][0], out, detail); }
+static int32_t call_stellar_colour_excess_f32(const float *const *a, const size_t *n, float *out, rm_astroobs_error_detail *detail)
+{ double wide = 0.0; (void)n; int32_t code = rm_astroobs_stellar_colour_excess((double)a[0][0], (double)a[1][0], &wide, detail); if (code == 0) { *out = (float)wide; } return code; }
+static int32_t call_air_refractivity_f64(const double *const *a, const size_t *n, double *out, rm_astroobs_error_detail *detail)
+{ (void)n; return rm_astroobs_air_refractivity(rm_selector(a[0][0]), a[1][0], out, detail); }
+static int32_t call_air_refractivity_f32(const float *const *a, const size_t *n, float *out, rm_astroobs_error_detail *detail)
+{ double wide = 0.0; (void)n; int32_t code = rm_astroobs_air_refractivity(rm_selector((double)a[0][0]), (double)a[1][0], &wide, detail); if (code == 0) { *out = (float)wide; } return code; }
+static int32_t call_air_wavelength_from_vacuum_f64(const double *const *a, const size_t *n, double *out, rm_astroobs_error_detail *detail)
+{ (void)n; return rm_astroobs_air_wavelength_from_vacuum(rm_selector(a[0][0]), a[1][0], out, detail); }
+static int32_t call_air_wavelength_from_vacuum_f32(const float *const *a, const size_t *n, float *out, rm_astroobs_error_detail *detail)
+{ double wide = 0.0; (void)n; int32_t code = rm_astroobs_air_wavelength_from_vacuum(rm_selector((double)a[0][0]), (double)a[1][0], &wide, detail); if (code == 0) { *out = (float)wide; } return code; }
+static int32_t call_vacuum_wavelength_from_air_f64(const double *const *a, const size_t *n, double *out, rm_astroobs_error_detail *detail)
+{ (void)n; return rm_astroobs_vacuum_wavelength_from_air(rm_selector(a[0][0]), a[1][0], out, detail); }
+static int32_t call_vacuum_wavelength_from_air_f32(const float *const *a, const size_t *n, float *out, rm_astroobs_error_detail *detail)
+{ double wide = 0.0; (void)n; int32_t code = rm_astroobs_vacuum_wavelength_from_air(rm_selector((double)a[0][0]), (double)a[1][0], &wide, detail); if (code == 0) { *out = (float)wide; } return code; }
+static int32_t call_velocity_from_redshift_f64(const double *const *a, const size_t *n, double *out, rm_astroobs_error_detail *detail)
+{ (void)n; return rm_astroobs_velocity_from_redshift(rm_selector(a[0][0]), a[1][0], out, detail); }
+static int32_t call_velocity_from_redshift_f32(const float *const *a, const size_t *n, float *out, rm_astroobs_error_detail *detail)
+{ double wide = 0.0; (void)n; int32_t code = rm_astroobs_velocity_from_redshift(rm_selector((double)a[0][0]), (double)a[1][0], &wide, detail); if (code == 0) { *out = (float)wide; } return code; }
+static int32_t call_redshift_from_velocity_f64(const double *const *a, const size_t *n, double *out, rm_astroobs_error_detail *detail)
+{ (void)n; return rm_astroobs_redshift_from_velocity(rm_selector(a[0][0]), a[1][0], out, detail); }
+static int32_t call_redshift_from_velocity_f32(const float *const *a, const size_t *n, float *out, rm_astroobs_error_detail *detail)
+{ double wide = 0.0; (void)n; int32_t code = rm_astroobs_redshift_from_velocity(rm_selector((double)a[0][0]), (double)a[1][0], &wide, detail); if (code == 0) { *out = (float)wide; } return code; }
+static int32_t call_velocity_from_wavelength_f64(const double *const *a, const size_t *n, double *out, rm_astroobs_error_detail *detail)
+{ (void)n; return rm_astroobs_velocity_from_wavelength(rm_selector(a[0][0]), a[1][0], a[2][0], out, detail); }
+static int32_t call_velocity_from_wavelength_f32(const float *const *a, const size_t *n, float *out, rm_astroobs_error_detail *detail)
+{ double wide = 0.0; (void)n; int32_t code = rm_astroobs_velocity_from_wavelength(rm_selector((double)a[0][0]), (double)a[1][0], (double)a[2][0], &wide, detail); if (code == 0) { *out = (float)wide; } return code; }
+static int32_t call_line_width_km_s_f64(const double *const *a, const size_t *n, double *out, rm_astroobs_error_detail *detail)
+{ (void)n; return rm_astroobs_line_width_km_s(a[0][0], a[1][0], out, detail); }
+static int32_t call_line_width_km_s_f32(const float *const *a, const size_t *n, float *out, rm_astroobs_error_detail *detail)
+{ double wide = 0.0; (void)n; int32_t code = rm_astroobs_line_width_km_s((double)a[0][0], (double)a[1][0], &wide, detail); if (code == 0) { *out = (float)wide; } return code; }
+static int32_t call_line_width_intrinsic_f64(const double *const *a, const size_t *n, double *out, rm_astroobs_error_detail *detail)
+{ (void)n; return rm_astroobs_line_width_intrinsic(a[0][0], a[1][0], out, detail); }
+static int32_t call_line_width_intrinsic_f32(const float *const *a, const size_t *n, float *out, rm_astroobs_error_detail *detail)
+{ double wide = 0.0; (void)n; int32_t code = rm_astroobs_line_width_intrinsic((double)a[0][0], (double)a[1][0], &wide, detail); if (code == 0) { *out = (float)wide; } return code; }
+static int32_t call_k_correction_power_law_f64(const double *const *a, const size_t *n, double *out, rm_astroobs_error_detail *detail)
+{ (void)n; return rm_astroobs_k_correction_power_law(a[0][0], a[1][0], out, detail); }
+static int32_t call_k_correction_power_law_f32(const float *const *a, const size_t *n, float *out, rm_astroobs_error_detail *detail)
+{ double wide = 0.0; (void)n; int32_t code = rm_astroobs_k_correction_power_law((double)a[0][0], (double)a[1][0], &wide, detail); if (code == 0) { *out = (float)wide; } return code; }
+static int32_t call_log10_nu_l_nu_f64(const double *const *a, const size_t *n, double *out, rm_astroobs_error_detail *detail)
+{ (void)n; return rm_astroobs_log10_nu_l_nu(a[0][0], a[1][0], a[2][0], out, detail); }
+static int32_t call_log10_nu_l_nu_f32(const float *const *a, const size_t *n, float *out, rm_astroobs_error_detail *detail)
+{ double wide = 0.0; (void)n; int32_t code = rm_astroobs_log10_nu_l_nu((double)a[0][0], (double)a[1][0], (double)a[2][0], &wide, detail); if (code == 0) { *out = (float)wide; } return code; }
 static int32_t prop_airmass_plane_parallel_f64(const double *v, const double *s, double *ov, double *os, int32_t *note, double *g, rm_astroobs_error_detail *detail)
 { return rm_astroobs_airmass_plane_parallel_propagate(v, s, NULL, ov, os, note, g, detail); }
 static int32_t prop_airmass_plane_parallel_f32(const float *v, const float *s, float *ov, float *os, int32_t *note, rm_astroobs_error_detail *detail)
@@ -549,6 +616,22 @@ static const rm_mex_entry rm_mex_table[] = {
     {"ozone_optical_depth", 2, 0, 0, call_ozone_optical_depth_f64, call_ozone_optical_depth_f32, "cross_section,dobson", prop_ozone_optical_depth_f64, prop_ozone_optical_depth_f32},
     {"ozone_extinction_magnitude", 2, 0, 0, call_ozone_extinction_magnitude_f64, call_ozone_extinction_magnitude_f32, "optical_depth,airmass", prop_ozone_extinction_magnitude_f64, prop_ozone_extinction_magnitude_f32},
     {"magnitude_total", 1, 1, 0, call_magnitude_total_f64, call_magnitude_total_f32, "magnitudes", NULL, NULL},
+    {"dust_extinction_ratio", 3, 0, 0, call_dust_extinction_ratio_f64, call_dust_extinction_ratio_f32, "curve,wavelength_um,r_v", NULL, NULL},
+    {"dust_extinction_coefficient", 3, 0, 0, call_dust_extinction_coefficient_f64, call_dust_extinction_coefficient_f32, "curve,wavelength_um,r_v", NULL, NULL},
+    {"dust_extinction_magnitude", 4, 0, 0, call_dust_extinction_magnitude_f64, call_dust_extinction_magnitude_f32, "curve,wavelength_um,r_v,colour_excess", NULL, NULL},
+    {"flux_corrected_for_extinction", 2, 0, 0, call_flux_corrected_for_extinction_f64, call_flux_corrected_for_extinction_f32, "flux,extinction_magnitude", NULL, NULL},
+    {"colour_excess_from_line_ratio", 4, 0, 0, call_colour_excess_from_line_ratio_f64, call_colour_excess_from_line_ratio_f32, "observed_ratio,intrinsic_ratio,k_numerator,k_denominator", NULL, NULL},
+    {"stellar_colour_excess", 2, 0, 0, call_stellar_colour_excess_f64, call_stellar_colour_excess_f32, "nebular_colour_excess,stellar_to_nebular", NULL, NULL},
+    {"air_refractivity", 2, 0, 0, call_air_refractivity_f64, call_air_refractivity_f32, "set,vacuum_wavelength", NULL, NULL},
+    {"air_wavelength_from_vacuum", 2, 0, 0, call_air_wavelength_from_vacuum_f64, call_air_wavelength_from_vacuum_f32, "set,vacuum_wavelength", NULL, NULL},
+    {"vacuum_wavelength_from_air", 2, 0, 0, call_vacuum_wavelength_from_air_f64, call_vacuum_wavelength_from_air_f32, "set,air_wavelength", NULL, NULL},
+    {"velocity_from_redshift", 2, 0, 0, call_velocity_from_redshift_f64, call_velocity_from_redshift_f32, "convention,redshift", NULL, NULL},
+    {"redshift_from_velocity", 2, 0, 0, call_redshift_from_velocity_f64, call_redshift_from_velocity_f32, "convention,velocity_km_s", NULL, NULL},
+    {"velocity_from_wavelength", 3, 0, 0, call_velocity_from_wavelength_f64, call_velocity_from_wavelength_f32, "convention,wavelength,rest_wavelength", NULL, NULL},
+    {"line_width_km_s", 2, 0, 0, call_line_width_km_s_f64, call_line_width_km_s_f32, "width,wavelength", NULL, NULL},
+    {"line_width_intrinsic", 2, 0, 0, call_line_width_intrinsic_f64, call_line_width_intrinsic_f32, "observed_width,instrumental_width", NULL, NULL},
+    {"k_correction_power_law", 2, 0, 0, call_k_correction_power_law_f64, call_k_correction_power_law_f32, "redshift,spectral_index", NULL, NULL},
+    {"log10_nu_l_nu", 3, 0, 0, call_log10_nu_l_nu_f64, call_log10_nu_l_nu_f32, "flux_density_jy,wavelength,luminosity_distance_pc", NULL, NULL},
 };
 static const size_t rm_mex_count = sizeof rm_mex_table / sizeof rm_mex_table[0];
 #endif

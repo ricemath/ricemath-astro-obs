@@ -62,6 +62,22 @@
 \alias{ozone_optical_depth}
 \alias{ozone_extinction_magnitude}
 \alias{magnitude_total}
+\alias{dust_extinction_ratio}
+\alias{dust_extinction_coefficient}
+\alias{dust_extinction_magnitude}
+\alias{flux_corrected_for_extinction}
+\alias{colour_excess_from_line_ratio}
+\alias{stellar_colour_excess}
+\alias{air_refractivity}
+\alias{air_wavelength_from_vacuum}
+\alias{vacuum_wavelength_from_air}
+\alias{velocity_from_redshift}
+\alias{redshift_from_velocity}
+\alias{velocity_from_wavelength}
+\alias{line_width_km_s}
+\alias{line_width_intrinsic}
+\alias{k_correction_power_law}
+\alias{log10_nu_l_nu}
 \title{Sums for observers of the night sky}
 \description{Each function takes numbers (angles in radians) and returns a number. Pass \code{single = TRUE} for the single-precision version. A bad input stops the call with an error of class \code{ricemath_error}; the R session goes on.}
 \usage{
@@ -126,6 +142,22 @@ ozone_column_from_dobson(dobson, single = FALSE)
 ozone_optical_depth(cross_section, dobson, single = FALSE)
 ozone_extinction_magnitude(optical_depth, airmass, single = FALSE)
 magnitude_total(magnitudes, single = FALSE)
+dust_extinction_ratio(curve, wavelength_um, r_v)
+dust_extinction_coefficient(curve, wavelength_um, r_v)
+dust_extinction_magnitude(curve, wavelength_um, r_v, colour_excess)
+flux_corrected_for_extinction(flux, extinction_magnitude)
+colour_excess_from_line_ratio(observed_ratio, intrinsic_ratio, k_numerator, k_denominator)
+stellar_colour_excess(nebular_colour_excess, stellar_to_nebular)
+air_refractivity(set, vacuum_wavelength)
+air_wavelength_from_vacuum(set, vacuum_wavelength)
+vacuum_wavelength_from_air(set, air_wavelength)
+velocity_from_redshift(convention, redshift)
+redshift_from_velocity(convention, velocity_km_s)
+velocity_from_wavelength(convention, wavelength, rest_wavelength)
+line_width_km_s(width, wavelength)
+line_width_intrinsic(observed_width, instrumental_width)
+k_correction_power_law(redshift, spectral_index)
+log10_nu_l_nu(flux_density_jy, wavelength, luminosity_distance_pc)
 }
 \arguments{
 \item{...}{Numbers or numeric vectors; the README gives the unit of each.}

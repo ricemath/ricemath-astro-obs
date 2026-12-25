@@ -724,6 +724,39 @@ Plain calls do not change. A call with plain numbers gives the same value with t
 - `langley_fit` takes vectors. It does not take measured values.
 
 Not in this language: airmass_young_irvine, airmass_hardie, airmass_rozenberg, airmass_kasten_young, airmass_young, airmass_pickering
+## Dust and spectra
+
+These 16 functions work in double precision only: they have no `single` argument. A first argument named `curve`, `air_set` or `convention` is a whole number: curve 0 CCM 1989, 1 CCM with O'Donnell 1994, 2 Calzetti 2000, 3 SMC bar of Gordon 2003; air set 0 Ciddor 1996, 1 Peck and Reeder, 2 Edlen 1953, 3 IUGG 1999; convention 0 radio, 1 optical, 2 relativistic. An unknown number stops the call with an error of class `ricemath_error` and the field name.
+
+- `dust_extinction_ratio(curve, wavelength_um, r_v)`: Gives the ratio A(lambda)/A(V) of a dust curve at one wavelength. Result: The ratio of the extinction at the wavelength to the extinction in V.
+- `dust_extinction_coefficient(curve, wavelength_um, r_v)`: Gives A(lambda)/E(B-V) of a dust curve at one wavelength. Result: Magnitudes of extinction for each magnitude of E(B-V).
+- `dust_extinction_magnitude(curve, wavelength_um, r_v, colour_excess)`: Gives the extinction in magnitudes at one wavelength for a colour excess. Result: The extinction in magnitudes.
+- `flux_corrected_for_extinction(flux, extinction_magnitude)`: Gives the flux that a source would have without dust extinction. Result: The corrected flux in the unit of the input.
+- `colour_excess_from_line_ratio(observed_ratio, intrinsic_ratio, k_numerator, k_denominator)`: Gives E(B-V) from an observed line ratio, for example the Balmer decrement. Result: The colour excess E(B-V) in magnitudes.
+- `stellar_colour_excess(nebular_colour_excess, stellar_to_nebular)`: Gives the stellar colour excess from the nebular one. Result: The stellar E(B-V) in magnitudes.
+- `air_refractivity(air_set, vacuum_wavelength)`: Gives n - 1 of air for a vacuum wavelength. Result: The value n - 1, without unit.
+- `air_wavelength_from_vacuum(air_set, vacuum_wavelength)`: Changes a vacuum wavelength into the wavelength in air. Result: The wavelength in air, in angstrom.
+- `vacuum_wavelength_from_air(air_set, air_wavelength)`: Changes a wavelength in air into the vacuum wavelength. Result: The vacuum wavelength in angstrom.
+- `velocity_from_redshift(convention, redshift)`: Gives a velocity from a redshift in one of three conventions. Result: The velocity in km/s.
+- `redshift_from_velocity(convention, velocity_km_s)`: Gives a redshift from a velocity in one of three conventions. Result: The redshift, without unit.
+- `velocity_from_wavelength(convention, wavelength, rest_wavelength)`: Gives a velocity from an observed and a rest wavelength. Result: The velocity in km/s.
+- `line_width_km_s(width, wavelength)`: Changes a line width into km/s. Result: The width in km/s.
+- `line_width_intrinsic(observed_width, instrumental_width)`: Removes the width of the instrument from an observed line width. Result: The intrinsic width in the unit of the inputs.
+- `k_correction_power_law(redshift, spectral_index)`: Gives the K-correction of a power-law spectrum. Result: The K-correction in magnitudes.
+- `log10_nu_l_nu(flux_density_jy, wavelength, luminosity_distance_pc)`: Gives log10 of nu L_nu in erg/s from a flux density. Result: The log10 of nu L_nu in erg/s.
+
+Example:
+
+```r
+library(ricemathastroobs)
+print(dust_extinction_ratio(0, 1 / 1.82, 3.1))
+print(velocity_from_redshift(2, 0.1))
+```
+
+```text
+[1] 1
+[1] 28487.07
+```
 
 ## Release notes
 

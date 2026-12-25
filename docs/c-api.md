@@ -2630,13 +2630,26 @@ Prebuilt C archives are on the release page: https://github.com/ricemath/ricemat
 Each archive is named `ricemath-astro-obs-capi-<version>-<target>.tar.gz`.
 On Windows, the archive is named `ricemath-astro-obs-capi-<version>-<target>.zip`.
 
-The supported targets are:
+The normal archive has no level suffix, runs on every processor of its target, and is the recommended download.
+The level archives are named `ricemath-astro-obs-capi-<version>-<target>-<level>` and have the same layout.
 
-- `x86_64-unknown-linux-gnu`
-- `aarch64-unknown-linux-gnu`
-- `x86_64-apple-darwin`
-- `aarch64-apple-darwin`
-- `x86_64-pc-windows-msvc`
+| Archive | Target | Level | Use |
+| --- | --- | --- | --- |
+| normal (first, recommended) `...-x86_64-unknown-linux-gnu` | `x86_64-unknown-linux-gnu` | baseline | every processor |
+| `...-aarch64-unknown-linux-gnu` | `aarch64-unknown-linux-gnu` | baseline | every processor |
+| `...-x86_64-apple-darwin` | `x86_64-apple-darwin` | baseline | every processor |
+| `...-aarch64-apple-darwin` | `aarch64-apple-darwin` | baseline | every processor |
+| `...-x86_64-pc-windows-msvc` | `x86_64-pc-windows-msvc` | baseline | every processor |
+| `...-aarch64-pc-windows-msvc` | `aarch64-pc-windows-msvc` | baseline | Windows on ARM64 |
+| `...-x86_64-unknown-linux-gnu-x86-64-v3` | `x86_64-unknown-linux-gnu` | x86-64-v3 | processors with AVX2 |
+| `...-x86_64-unknown-linux-gnu-x86-64-v4` | `x86_64-unknown-linux-gnu` | x86-64-v4 | processors with AVX-512 |
+| `...-x86_64-pc-windows-msvc-x86-64-v3` | `x86_64-pc-windows-msvc` | x86-64-v3 | processors with AVX2 |
+| `...-x86_64-pc-windows-msvc-x86-64-v4` | `x86_64-pc-windows-msvc` | x86-64-v4 | processors with AVX-512 |
+
+The level builds do not use fused multiply-add, so the results are bit-equal to the normal archive.
+To see the level of a processor on Linux, run `/lib64/ld-linux-x86-64.so.2 --help`; it lists the supported levels.
+A program stops on a processor below the level of its archive.
+A level archive that the build runner could not run is listed as "built and not run" in the release text.
 
 Each archive holds the C99 header in `include/`, the shared and static libraries in `lib/`, and the license files.
 

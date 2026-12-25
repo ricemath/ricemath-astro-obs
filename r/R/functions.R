@@ -304,3 +304,67 @@ magnitude_total <- function(magnitudes, single = FALSE) {
   if (is.object(magnitudes) || is.list(magnitudes)) .rm_reject_batch("magnitude_total", c("magnitudes"), list(magnitudes))
   .rm_call(if (isTRUE(single)) "rmr_magnitude_total_f32" else "rmr_magnitude_total", list(magnitudes), FALSE)
 }
+
+dust_extinction_ratio <- function(curve, wavelength_um, r_v) {
+  .rm_call("rmr_dust_extinction_ratio", list(curve, wavelength_um, r_v), FALSE)
+}
+
+dust_extinction_coefficient <- function(curve, wavelength_um, r_v) {
+  .rm_call("rmr_dust_extinction_coefficient", list(curve, wavelength_um, r_v), FALSE)
+}
+
+dust_extinction_magnitude <- function(curve, wavelength_um, r_v, colour_excess) {
+  .rm_call("rmr_dust_extinction_magnitude", list(curve, wavelength_um, r_v, colour_excess), FALSE)
+}
+
+flux_corrected_for_extinction <- function(flux, extinction_magnitude) {
+  .rm_call("rmr_flux_corrected_for_extinction", list(flux, extinction_magnitude), FALSE)
+}
+
+colour_excess_from_line_ratio <- function(observed_ratio, intrinsic_ratio, k_numerator, k_denominator) {
+  .rm_call("rmr_colour_excess_from_line_ratio", list(observed_ratio, intrinsic_ratio, k_numerator, k_denominator), FALSE)
+}
+
+stellar_colour_excess <- function(nebular_colour_excess, stellar_to_nebular) {
+  .rm_call("rmr_stellar_colour_excess", list(nebular_colour_excess, stellar_to_nebular), FALSE)
+}
+
+air_refractivity <- function(set, vacuum_wavelength) {
+  .rm_call("rmr_air_refractivity", list(set, vacuum_wavelength), FALSE)
+}
+
+air_wavelength_from_vacuum <- function(set, vacuum_wavelength) {
+  .rm_call("rmr_air_wavelength_from_vacuum", list(set, vacuum_wavelength), FALSE)
+}
+
+vacuum_wavelength_from_air <- function(set, air_wavelength) {
+  .rm_call("rmr_vacuum_wavelength_from_air", list(set, air_wavelength), FALSE)
+}
+
+velocity_from_redshift <- function(convention, redshift) {
+  .rm_call("rmr_velocity_from_redshift", list(convention, redshift), FALSE)
+}
+
+redshift_from_velocity <- function(convention, velocity_km_s) {
+  .rm_call("rmr_redshift_from_velocity", list(convention, velocity_km_s), FALSE)
+}
+
+velocity_from_wavelength <- function(convention, wavelength, rest_wavelength) {
+  .rm_call("rmr_velocity_from_wavelength", list(convention, wavelength, rest_wavelength), FALSE)
+}
+
+line_width_km_s <- function(width, wavelength) {
+  .rm_call("rmr_line_width_km_s", list(width, wavelength), FALSE)
+}
+
+line_width_intrinsic <- function(observed_width, instrumental_width) {
+  .rm_call("rmr_line_width_intrinsic", list(observed_width, instrumental_width), FALSE)
+}
+
+k_correction_power_law <- function(redshift, spectral_index) {
+  .rm_call("rmr_k_correction_power_law", list(redshift, spectral_index), FALSE)
+}
+
+log10_nu_l_nu <- function(flux_density_jy, wavelength, luminosity_distance_pc) {
+  .rm_call("rmr_log10_nu_l_nu", list(flux_density_jy, wavelength, luminosity_distance_pc), FALSE)
+}

@@ -109,6 +109,8 @@ final class Native {
                     MemorySegment.copy(values, 0, data, ValueLayout.JAVA_FLOAT, 0, values.length);
                     layouts.add(ValueLayout.ADDRESS); args.add(data);
                     layouts.add(SIZE_T); args.add(size(values.length));
+                } else if (input instanceof Integer) {
+                    layouts.add(ValueLayout.JAVA_INT); args.add(input);
                 } else { layouts.add(lane); args.add(input); }
             }
             MemorySegment out = arena.allocate(lane.byteSize() * (fit ? 2 : 1), lane.byteAlignment());

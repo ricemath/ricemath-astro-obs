@@ -24,6 +24,7 @@ internal static class Program
             }
 
             Coverage();
+            DustAndSpectra();
             Fixtures();
             if (args.Length > 0)
             {
@@ -131,6 +132,26 @@ internal static class Program
         }
     }
 
+    // Given the dust and spectrum methods, when called, then identities hold and a bad selector is an error.
+    private static void DustAndSpectra()
+    {
+        Check(Math.Abs(AstroObsLib.DustExtinctionRatio(0, 1.0 / 1.82, 3.1) - 1.0) < 1e-12, "CCM ratio at x = 1.82");
+        double k = AstroObsLib.DustExtinctionCoefficient(0, 0.55, 3.1);
+        Check(Math.Abs(AstroObsLib.DustExtinctionMagnitude(0, 0.55, 3.1, 0.3) - (k * 0.3)) < 1e-12, "magnitude");
+        double z = AstroObsLib.RedshiftFromVelocity(2, 1000.0);
+        Check(Math.Abs(AstroObsLib.VelocityFromRedshift(2, z) - 1000.0) < 1e-9, "velocity round trip");
+        double air = AstroObsLib.AirWavelengthFromVacuum(0, 5500.0);
+        Check(Math.Abs(AstroObsLib.VacuumWavelengthFromAir(0, air) - 5500.0) < 1e-3, "air round trip");
+        try
+        {
+            _ = AstroObsLib.DustExtinctionRatio(99, 0.55, 3.1);
+            Check(false, "unknown curve accepted");
+        }
+        catch (AstroObsException)
+        {
+        }
+    }
+
     // Given the header, when coverage runs, then every C function has its method or a named reason.
     private static void Coverage()
     {
@@ -162,6 +183,12 @@ internal static class Program
             {
                 if (p.StartsWith("size_t ", StringComparison.Ordinal))
                 {
+                    continue;
+                }
+
+                if (p.StartsWith("int32_t ", StringComparison.Ordinal))
+                {
+                    expected.Add(typeof(int));
                     continue;
                 }
 

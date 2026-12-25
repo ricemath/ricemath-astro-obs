@@ -2234,6 +2234,16 @@ The module `dust` is for interstellar dust. The module `extinction` is for the a
 
 **In plain words:** Gives log10 of nu L_nu in erg/s from the observed flux density in jansky, the observed wavelength in angstrom and the luminosity distance in parsec. The redshift cancels, so it is no argument. Example: `log10_nu_l_nu(1.0, 5000.0, 1.0e6)` adds 1 when the flux density grows by 10.
 
+## Dust and spectra in the other languages
+
+The functions of the sections [Dust between the stars](#dust-between-the-stars) are in C, C#, Java, Python, Perl, MATLAB, Octave and R. They work in double precision only. There is no `float` form and no `_f32` name. A language that takes a record or a name in Rust takes a whole number instead:
+
+- **Curve:** 0 for CCM 1989, 1 for CCM with O'Donnell 1994, 2 for Calzetti 2000 and 3 for the SMC bar of Gordon 2003.
+- **Air set:** 0 for Ciddor 1996, 1 for Peck and Reeder, 2 for Edlen 1953 and 3 for IUGG 1999.
+- **Convention:** 0 for radio, 1 for optical and 2 for relativistic.
+
+A number that names nothing is an `InvalidInput` error with the field `curve`, `set` or `convention` (`air_set` in Python, Perl, and R). The plain call comes first: for example, `dust_extinction_ratio(0, 0.55, 3.1)` is the CCM 1989 ratio at 0.55 micron for R_V 3.1. The Python, Perl, MATLAB and Octave pages show a checked example for each function. The language pages for Fortran, COBOL and the Excel XLL do not list these functions yet; the C library has them, and those three bindings are written from it later.
+
 ## Functions that use the settings
 
 The module `settings` holds the record `Settings`; see [the settings page](settings.md). Each function here is the plain function of the same name without `_with`, with the curve, set, convention or number taken from the record. With `Settings::DEFAULT` it gives the same bits as the plain function. The functions are in the modules of the plain functions; they are not re-exported at the crate root.

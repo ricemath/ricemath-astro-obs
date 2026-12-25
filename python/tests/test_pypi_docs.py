@@ -59,6 +59,21 @@ def test_project_urls_and_readme_links() -> None:
         assert BASE + name in install, name
 
 
+DOUBLE_ONLY_SELECTORS = frozenset(
+    [
+        "air_refractivity",
+        "air_wavelength_from_vacuum",
+        "vacuum_wavelength_from_air",
+        "dust_extinction_ratio",
+        "dust_extinction_coefficient",
+        "dust_extinction_magnitude",
+        "velocity_from_redshift",
+        "redshift_from_velocity",
+        "velocity_from_wavelength",
+    ]
+)
+
+
 @pytest.mark.parametrize("bad", [float("nan"), float("inf"), float("-inf")])
 def test_notes_claim_on_nan_and_infinity(bad: float) -> None:
     """Given any scalar parameter, when it is not finite, then InvalidInputError is raised."""
@@ -67,7 +82,11 @@ def test_notes_claim_on_nan_and_infinity(bad: float) -> None:
             continue
         count = len(inspect.signature(function).parameters)
         for position in range(count):
+            if position == 0 and name in DOUBLE_ONLY_SELECTORS:
+                continue
             arguments: list[float | list[float]] = [0.5] * count
+            if name in DOUBLE_ONLY_SELECTORS:
+                arguments[0] = 0
             if name.startswith(
                 ("ozone_cross_section_interpolated", "ozone_optical_depth_from_table")
             ):

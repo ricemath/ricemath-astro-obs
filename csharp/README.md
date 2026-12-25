@@ -1108,6 +1108,169 @@ All numeric inputs below must be finite.
 **Example:** `OzoneExtinctionMagnitude(0.1, 2.0)` gives about `0.2171472409516259`.
 
 Not in this language: airmass_young_irvine, airmass_hardie, airmass_rozenberg, airmass_kasten_young, airmass_young, airmass_pickering
+## Dust and spectra
+
+These methods take `double` numbers and have no `float` form. The first argument of some of them is a whole number: the curve (0 CCM 1989, 1 CCM with O'Donnell 1994, 2 Calzetti 2000, 3 SMC bar of Gordon 2003), the air set (0 Ciddor, 1 Peck and Reeder, 2 Edlen 1953, 3 IUGG 1999) or the convention (0 radio, 1 optical, 2 relativistic).
+
+### DustExtinctionRatio
+
+`double DustExtinctionRatio(int curve, double wavelengthUm, double rV)`
+
+**In plain words:** Calls the Rust function `dust_extinction_ratio` of the dust and spectrum conventions.
+
+**Inputs and result:** `curve`: a whole number that picks the curve, the air set or the velocity convention (see `docs/c-api.md`). The other inputs are `double` numbers; units are in the C header comment of `rm_astroobs_dust_extinction_ratio`. Result: a `double`. There is no `float` form.
+
+**It fails when:** Throws `AstroObsException` with kind `InvalidInput` and the name of the bad argument when an input is outside its range or a selector is unknown, and with kind `NoValue` when the result is not finite.
+
+### DustExtinctionCoefficient
+
+`double DustExtinctionCoefficient(int curve, double wavelengthUm, double rV)`
+
+**In plain words:** Calls the Rust function `dust_extinction_coefficient` of the dust and spectrum conventions.
+
+**Inputs and result:** `curve`: a whole number that picks the curve, the air set or the velocity convention (see `docs/c-api.md`). The other inputs are `double` numbers; units are in the C header comment of `rm_astroobs_dust_extinction_coefficient`. Result: a `double`. There is no `float` form.
+
+**It fails when:** Throws `AstroObsException` with kind `InvalidInput` and the name of the bad argument when an input is outside its range or a selector is unknown, and with kind `NoValue` when the result is not finite.
+
+### DustExtinctionMagnitude
+
+`double DustExtinctionMagnitude(int curve, double wavelengthUm, double rV, double colourExcess)`
+
+**In plain words:** Calls the Rust function `dust_extinction_magnitude` of the dust and spectrum conventions.
+
+**Inputs and result:** `curve`: a whole number that picks the curve, the air set or the velocity convention (see `docs/c-api.md`). The other inputs are `double` numbers; units are in the C header comment of `rm_astroobs_dust_extinction_magnitude`. Result: a `double`. There is no `float` form.
+
+**It fails when:** Throws `AstroObsException` with kind `InvalidInput` and the name of the bad argument when an input is outside its range or a selector is unknown, and with kind `NoValue` when the result is not finite.
+
+### FluxCorrectedForExtinction
+
+`double FluxCorrectedForExtinction(double flux, double extinctionMagnitude)`
+
+**In plain words:** Calls the Rust function `flux_corrected_for_extinction` of the dust and spectrum conventions.
+
+**Inputs and result:** The other inputs are `double` numbers; units are in the C header comment of `rm_astroobs_flux_corrected_for_extinction`. Result: a `double`. There is no `float` form.
+
+**It fails when:** Throws `AstroObsException` with kind `InvalidInput` and the name of the bad argument when an input is outside its range or a selector is unknown, and with kind `NoValue` when the result is not finite.
+
+### ColourExcessFromLineRatio
+
+`double ColourExcessFromLineRatio(double observedRatio, double intrinsicRatio, double kNumerator, double kDenominator)`
+
+**In plain words:** Calls the Rust function `colour_excess_from_line_ratio` of the dust and spectrum conventions.
+
+**Inputs and result:** The other inputs are `double` numbers; units are in the C header comment of `rm_astroobs_colour_excess_from_line_ratio`. Result: a `double`. There is no `float` form.
+
+**It fails when:** Throws `AstroObsException` with kind `InvalidInput` and the name of the bad argument when an input is outside its range or a selector is unknown, and with kind `NoValue` when the result is not finite.
+
+### StellarColourExcess
+
+`double StellarColourExcess(double nebularColourExcess, double stellarToNebular)`
+
+**In plain words:** Calls the Rust function `stellar_colour_excess` of the dust and spectrum conventions.
+
+**Inputs and result:** The other inputs are `double` numbers; units are in the C header comment of `rm_astroobs_stellar_colour_excess`. Result: a `double`. There is no `float` form.
+
+**It fails when:** Throws `AstroObsException` with kind `InvalidInput` and the name of the bad argument when an input is outside its range or a selector is unknown, and with kind `NoValue` when the result is not finite.
+
+### AirRefractivity
+
+`double AirRefractivity(int set, double vacuumWavelength)`
+
+**In plain words:** Calls the Rust function `air_refractivity` of the dust and spectrum conventions.
+
+**Inputs and result:** `set`: a whole number that picks the curve, the air set or the velocity convention (see `docs/c-api.md`). The other inputs are `double` numbers; units are in the C header comment of `rm_astroobs_air_refractivity`. Result: a `double`. There is no `float` form.
+
+**It fails when:** Throws `AstroObsException` with kind `InvalidInput` and the name of the bad argument when an input is outside its range or a selector is unknown, and with kind `NoValue` when the result is not finite.
+
+### AirWavelengthFromVacuum
+
+`double AirWavelengthFromVacuum(int set, double vacuumWavelength)`
+
+**In plain words:** Calls the Rust function `air_wavelength_from_vacuum` of the dust and spectrum conventions.
+
+**Inputs and result:** `set`: a whole number that picks the curve, the air set or the velocity convention (see `docs/c-api.md`). The other inputs are `double` numbers; units are in the C header comment of `rm_astroobs_air_wavelength_from_vacuum`. Result: a `double`. There is no `float` form.
+
+**It fails when:** Throws `AstroObsException` with kind `InvalidInput` and the name of the bad argument when an input is outside its range or a selector is unknown, and with kind `NoValue` when the result is not finite.
+
+### VacuumWavelengthFromAir
+
+`double VacuumWavelengthFromAir(int set, double airWavelength)`
+
+**In plain words:** Calls the Rust function `vacuum_wavelength_from_air` of the dust and spectrum conventions.
+
+**Inputs and result:** `set`: a whole number that picks the curve, the air set or the velocity convention (see `docs/c-api.md`). The other inputs are `double` numbers; units are in the C header comment of `rm_astroobs_vacuum_wavelength_from_air`. Result: a `double`. There is no `float` form.
+
+**It fails when:** Throws `AstroObsException` with kind `InvalidInput` and the name of the bad argument when an input is outside its range or a selector is unknown, and with kind `NoValue` when the result is not finite.
+
+### VelocityFromRedshift
+
+`double VelocityFromRedshift(int convention, double redshift)`
+
+**In plain words:** Calls the Rust function `velocity_from_redshift` of the dust and spectrum conventions.
+
+**Inputs and result:** `convention`: a whole number that picks the curve, the air set or the velocity convention (see `docs/c-api.md`). The other inputs are `double` numbers; units are in the C header comment of `rm_astroobs_velocity_from_redshift`. Result: a `double`. There is no `float` form.
+
+**It fails when:** Throws `AstroObsException` with kind `InvalidInput` and the name of the bad argument when an input is outside its range or a selector is unknown, and with kind `NoValue` when the result is not finite.
+
+### RedshiftFromVelocity
+
+`double RedshiftFromVelocity(int convention, double velocityKmS)`
+
+**In plain words:** Calls the Rust function `redshift_from_velocity` of the dust and spectrum conventions.
+
+**Inputs and result:** `convention`: a whole number that picks the curve, the air set or the velocity convention (see `docs/c-api.md`). The other inputs are `double` numbers; units are in the C header comment of `rm_astroobs_redshift_from_velocity`. Result: a `double`. There is no `float` form.
+
+**It fails when:** Throws `AstroObsException` with kind `InvalidInput` and the name of the bad argument when an input is outside its range or a selector is unknown, and with kind `NoValue` when the result is not finite.
+
+### VelocityFromWavelength
+
+`double VelocityFromWavelength(int convention, double wavelength, double restWavelength)`
+
+**In plain words:** Calls the Rust function `velocity_from_wavelength` of the dust and spectrum conventions.
+
+**Inputs and result:** `convention`: a whole number that picks the curve, the air set or the velocity convention (see `docs/c-api.md`). The other inputs are `double` numbers; units are in the C header comment of `rm_astroobs_velocity_from_wavelength`. Result: a `double`. There is no `float` form.
+
+**It fails when:** Throws `AstroObsException` with kind `InvalidInput` and the name of the bad argument when an input is outside its range or a selector is unknown, and with kind `NoValue` when the result is not finite.
+
+### LineWidthKmS
+
+`double LineWidthKmS(double width, double wavelength)`
+
+**In plain words:** Calls the Rust function `line_width_km_s` of the dust and spectrum conventions.
+
+**Inputs and result:** The other inputs are `double` numbers; units are in the C header comment of `rm_astroobs_line_width_km_s`. Result: a `double`. There is no `float` form.
+
+**It fails when:** Throws `AstroObsException` with kind `InvalidInput` and the name of the bad argument when an input is outside its range or a selector is unknown, and with kind `NoValue` when the result is not finite.
+
+### LineWidthIntrinsic
+
+`double LineWidthIntrinsic(double observedWidth, double instrumentalWidth)`
+
+**In plain words:** Calls the Rust function `line_width_intrinsic` of the dust and spectrum conventions.
+
+**Inputs and result:** The other inputs are `double` numbers; units are in the C header comment of `rm_astroobs_line_width_intrinsic`. Result: a `double`. There is no `float` form.
+
+**It fails when:** Throws `AstroObsException` with kind `InvalidInput` and the name of the bad argument when an input is outside its range or a selector is unknown, and with kind `NoValue` when the result is not finite.
+
+### KCorrectionPowerLaw
+
+`double KCorrectionPowerLaw(double redshift, double spectralIndex)`
+
+**In plain words:** Calls the Rust function `k_correction_power_law` of the dust and spectrum conventions.
+
+**Inputs and result:** The other inputs are `double` numbers; units are in the C header comment of `rm_astroobs_k_correction_power_law`. Result: a `double`. There is no `float` form.
+
+**It fails when:** Throws `AstroObsException` with kind `InvalidInput` and the name of the bad argument when an input is outside its range or a selector is unknown, and with kind `NoValue` when the result is not finite.
+
+### Log10NuLNu
+
+`double Log10NuLNu(double fluxDensityJy, double wavelength, double luminosityDistancePc)`
+
+**In plain words:** Calls the Rust function `log10_nu_l_nu` of the dust and spectrum conventions.
+
+**Inputs and result:** The other inputs are `double` numbers; units are in the C header comment of `rm_astroobs_log10_nu_l_nu`. Result: a `double`. There is no `float` form.
+
+**It fails when:** Throws `AstroObsException` with kind `InvalidInput` and the name of the bad argument when an input is outside its range or a selector is unknown, and with kind `NoValue` when the result is not finite.
 
 ## Release notes
 
