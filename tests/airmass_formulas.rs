@@ -1,5 +1,5 @@
 //! Tests of the six interpolative air mass formulas (Young and Irvine, Hardie, Rozenberg,
-//! Kasten and Young, Young, Pickering). Reference values: `tests/fixtures/airmass_formulas.tsv`,
+//! Kasten and Young, Young, Pickering). Reference values: `tests/data/airmass_formulas.tsv`,
 //! written by `tools/oracle/gen_airmass_formulas.py` (mpmath), which shares no code with the crate.
 
 use ricemath_astro_obs::{
@@ -7,7 +7,7 @@ use ricemath_astro_obs::{
     airmass_spherical, airmass_young, airmass_young_irvine,
 };
 
-const TABLE: &str = include_str!("fixtures/airmass_formulas.tsv");
+const TABLE: &str = include_str!("data/airmass_formulas.tsv");
 
 type Formula = fn(f64) -> Result<f64, Error>;
 
@@ -41,11 +41,7 @@ fn matches_reference_table() {
     let mut rows = 0;
     for line in TABLE.lines().filter(|l| !l.starts_with('#')) {
         let mut parts = line.split('\t');
-        let name = parts
-            .next()
-            .expect("name")
-            .strip_prefix("airmass_")
-            .expect("airmass_ prefix");
+        let name = parts.next().expect("name");
         let zd: f64 = parts
             .next()
             .expect("zenith")

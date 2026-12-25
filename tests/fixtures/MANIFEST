@@ -6,4 +6,3 @@
 # sha256 rows path (written by tools/oracle/gen_fixtures.py)
 46bb014f1515c32ca0a034f319011f392ebff94a5fbd92d9768fbc1a039c7a41 0 tools/oracle/formulas.py
 db12db5706448b2cc5814649e46ef942f721b93621d97f1c43c406b6a4678e3b 0 tools/oracle/gen_fixtures.py
-a0b613dee4464aa28341714581fa4059574320506367bee33ab39c564530d180 110 tests/fixtures/airmass_formulas.tsv
