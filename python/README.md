@@ -2835,11 +2835,11 @@ A call with a missing argument raises `TypeError`.
 
 ## Accuracy
 
-The [validation report](https://github.com/ricemath/ricemath-astro-obs/blob/main/docs/validation-report.json) lists the test results of 39 of the 53 functions. The tests compare each result with a reference value that mpmath calculates with 60 digits. Many cases also compare with numpy or scipy. About a quarter of the cases are bad inputs that must give an error.
+The [validation report](https://github.com/ricemath/ricemath-astro-obs/blob/main/docs/validation-report.json) lists the test results of the functions that have reference values. The tests compare each result with a reference value that mpmath calculates with 60 digits. Many cases also compare with numpy or scipy. About a quarter of the cases are bad inputs that must give an error.
 
 The report gives one number for each function and each number type: the largest error. The error is the distance between the result and the reference, divided by the machine epsilon (the smallest step of the number type) and by a scale for how much the function can amplify a small input error. A value of 1 means one step of the number type. The largest value in the report is 10.460, for `st_magnitude` in f64.
 
-The report does not cover the other 14 functions.
+The report does not cover a function that has no reference values of its own.
 
 ## Release notes
 

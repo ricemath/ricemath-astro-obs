@@ -8,7 +8,9 @@ use std::process::Command;
 
 #[test]
 fn java_measured_classes_pass_their_checks() {
-    if !tool_present::tool_present("javac", "-version") || !tool_present::tool_present("java", "-version") {
+    if !tool_present::tool_present("javac", "-version")
+        || !tool_present::tool_present("java", "-version")
+    {
         return;
     }
     let root = PathBuf::from(env!("CARGO_MANIFEST_DIR")).join("java/src");

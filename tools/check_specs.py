@@ -27,6 +27,8 @@ MODULES = [
     "horizon",
     "seeing",
     "ozone",
+    "dust",
+    "spectrum",
 ]
 KEYS = [
     "name",
@@ -98,7 +100,7 @@ def check_spec(
         if f in owner:
             errors.append(f"{where}: {f} is also in {owner[f]}")
         owner[f] = where
-        if f"pub fn {f}<" not in text:
+        if f"pub fn {f}<" not in text and f"pub fn {f}(" not in text:
             errors.append(f"{where}: signatures do not name pub fn {f}")
     errors += check_fixture(where, top["fixture"].split(), listed, fixture_functions)
     errors += check_citations_and_routes(where, text)
@@ -145,6 +147,10 @@ def check_fixture(
     where: pathlib.Path, parts: list[str], listed: list[str], fixture_functions: set[str]
 ) -> list[str]:
     """Return the faults of the fixture key of one spec."""
+    if parts == ["none"]:
+        # No reference rows: the functions are checked by properties only (route O is then a
+        # hand derivation named in the spec).
+        return []
     if len(parts) != 2:
         return [f"{where}: fixture must be '<file> <key>'"]
     ks = keys_of(parts[0])
@@ -153,7 +159,13 @@ def check_fixture(
     if parts[1] not in ks:
         return [f"{where}: fixture key {parts[1]} has no rows in {parts[0]}"]
     fixture_functions.update(ks)
-    return [f"{where}: {f} has no rows in {parts[0]}" for f in listed if f not in ks]
+    # A `_with` function reads its constants from settings: it is checked with the rows of the
+    # plain function of the same name.
+    return [
+        f"{where}: {f} has no rows in {parts[0]}"
+        for f in listed
+        if f not in ks and plain_of(f) not in ks
+    ]
 
 
 def plain_of(name: str) -> str:
