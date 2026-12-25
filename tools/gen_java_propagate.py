@@ -77,7 +77,9 @@ def build() -> str:
     propagate = set(re.findall(r"rm_astroobs_(\w+?)_propagate\(", text))
     out = []
     for name, arguments in FUNCTION.findall(text):
-        if name.endswith("_f32") or name not in propagate or arguments.startswith("const uint8_t *settings"):  # a settings block has no wrapper argument
+        # a call with a settings block has no wrapper argument for the block
+        with_block = arguments.startswith("const uint8_t *settings")
+        if name.endswith("_f32") or name not in propagate or with_block:
             continue
         out.append(method(name, inputs_of(arguments)))
     return "\n".join(out)

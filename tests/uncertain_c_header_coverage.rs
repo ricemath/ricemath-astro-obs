@@ -58,7 +58,9 @@ fn every_rust_u_function_with_a_c_plain_call_has_its_uncertain_c_call() {
 fn the_check_fails_when_a_call_is_removed() {
     let names = vec!["dust_extinction_magnitude_with".to_string()];
     let plain = "int32_t rm_astroobs_dust_extinction_magnitude_with(";
+    let with_u = "rm_astroobs_dust_extinction_magnitude_with_u(";
+    let with_p = "rm_astroobs_dust_extinction_magnitude_with_propagate(";
     assert_eq!(missing(&names, plain, "").len(), 1);
-    assert!(missing(&names, plain, "rm_astroobs_dust_extinction_magnitude_with_u(").is_empty());
-    assert!(missing(&names, plain, "rm_astroobs_dust_extinction_magnitude_with_propagate(").is_empty());
+    assert_eq!(missing(&names, plain, with_u), Vec::<String>::new());
+    assert_eq!(missing(&names, plain, with_p), Vec::<String>::new());
 }

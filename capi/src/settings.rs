@@ -694,7 +694,9 @@ macro_rules! with_u {
                 Err(f) => return unsafe { done(Err(f), detail) },
             };
             let mut sds = [0.0_f64; P.len() - 1];
-            sds[P.len() - 2] = $meas.std_dev;
+            if let Some(last) = sds.last_mut() {
+                *last = $meas.std_dev;
+            }
             // SAFETY: the caller guarantees `out`.
             let r = unsafe {
                 measured_call(P, &sds, out, || {
