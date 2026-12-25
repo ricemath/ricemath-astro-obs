@@ -21,6 +21,7 @@ DEFAULT = ROOT / "target" / "release" / NAME
 # o scalar output pointer, l line fit output pointer, e detail pointer. In export order.
 _COUNTS = """
 airmass_plane_parallel:1 airmass_spherical:2 airmass_exponential:2
+airmass_young_irvine:1 airmass_hardie:1 airmass_rozenberg:1 airmass_kasten_young:1 airmass_young:1 airmass_pickering:1
 refraction_from_apparent:2 refraction_from_true:2 differential_refraction:3
 refraction_tan_series:3 zenith_distance:3 parallactic_angle:3
 hour_angle_at_zenith_distance:3 observed_magnitude:3 extra_atmospheric_magnitude:3

@@ -18,6 +18,12 @@ ozone_optical_depth_from_table: wavelengths cross_sections wavelength dobson
 airmass_plane_parallel: zenith
 airmass_spherical: zenith radius_ratio
 airmass_exponential: zenith radius_ratio
+airmass_young_irvine: zenith
+airmass_hardie: zenith
+airmass_rozenberg: zenith
+airmass_kasten_young: zenith
+airmass_young: zenith
+airmass_pickering: zenith
 observed_magnitude: magnitude coefficient airmass
 extra_atmospheric_magnitude: magnitude coefficient airmass
 transmission: optical_depth airmass
