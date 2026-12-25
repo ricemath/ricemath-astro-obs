@@ -1,4 +1,4 @@
-"""The six interpolative air mass formulas through the package: reference table and invalid input."""
+"""The six interpolative air mass formulas through the package: reference table, invalid input."""
 
 import math
 from pathlib import Path
@@ -20,6 +20,7 @@ def _rows() -> list[tuple[str, float, float]]:
 
 
 def test_replays_reference_table() -> None:
+    """Replay every row of the reference table in both precisions."""
     rows = _rows()
     assert len(rows) == 111
     for name, zd, want in rows:
@@ -30,8 +31,18 @@ def test_replays_reference_table() -> None:
         assert abs(got32 - want) <= 1e-4 * max(abs(want), 1.0), (name, zd, got32)
 
 
-@pytest.mark.parametrize("name", ["airmass_young_irvine", "airmass_hardie", "airmass_rozenberg",
-                                  "airmass_kasten_young", "airmass_young", "airmass_pickering"])
+@pytest.mark.parametrize(
+    "name",
+    [
+        "airmass_young_irvine",
+        "airmass_hardie",
+        "airmass_rozenberg",
+        "airmass_kasten_young",
+        "airmass_young",
+        "airmass_pickering",
+    ],
+)
 def test_invalid_input_raises(name: str) -> None:
+    """A NaN zenith raises an error that names the input."""
     with pytest.raises(Exception, match="zenith"):
         getattr(package, name)(float("nan"))
