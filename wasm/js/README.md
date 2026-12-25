@@ -13,7 +13,7 @@ It tells you how much light the air takes away and how long you must expose.
 You can then plan the night before you go outside.
 Each function takes plain numbers and gives back one number or an error.
 
-The package has 77 functions, with types for TypeScript.
+The package has 83 functions, with types for TypeScript.
 Every number comes from the packaged `astro-obs.wasm` file (WebAssembly, a compiled form of the Rust library).
 The JavaScript wrapper computes nothing.
 
@@ -184,6 +184,12 @@ Each section below shows the `f64` call.
 | [`airmassPlaneParallel`](#airmassplaneparallel) | Tells you how much air a star's light crosses when you treat the air as a flat sheet. |
 | [`airmassSpherical`](#airmassspherical) | Tells you how much air a star's light crosses when the air is a round shell of equal density around the planet. |
 | [`airmassExponential`](#airmassexponential) | Tells you how much air a star's light crosses when the air gets thinner with height, as real air does. |
+| [`airmassYoungIrvine`](#airmassyoungirvine) | Tells you how much air a star's light crosses, by the Young and Irvine formula, for a true zenith angle. |
+| [`airmassHardie`](#airmasshardie) | Tells you how much air a star's light crosses, by the Hardie formula, for a apparent zenith angle. |
+| [`airmassRozenberg`](#airmassrozenberg) | Tells you how much air a star's light crosses, by the Rozenberg formula, for a apparent zenith angle. |
+| [`airmassKastenYoung`](#airmasskastenyoung) | Tells you how much air a star's light crosses, by the Kasten and Young formula, for a apparent zenith angle. |
+| [`airmassYoung`](#airmassyoung) | Tells you how much air a star's light crosses, by the Young formula, for a true zenith angle. |
+| [`airmassPickering`](#airmasspickering) | Tells you how much air a star's light crosses, by the Pickering formula, for a apparent zenith angle. |
 | [`refractionFromApparent`](#refractionfromapparent) | Tells you how much the air lifts a star, when you know where you see it. |
 | [`refractionFromTrue`](#refractionfromtrue) | Tells you how much the air lifts a star, when you know where the star truly is. |
 | [`differentialRefraction`](#differentialrefraction) | Tells you how far apart the air puts two colours of one star. |
@@ -320,6 +326,168 @@ Printed result:
 ```
 
 - **Method:** It adds up the air density along the ray with a numerical integral.
+
+### `airmassYoungIrvine`
+
+- **In plain words:** Tells you how much air a star's light crosses, by the Young and Irvine formula, for a true zenith angle. Use it for a plain number of air masses without a model of the air.
+
+- **Call:** `astro.f64.airmassYoungIrvine(zenith)` (returns `number`). The same call on `astro.f32` rounds the argument and each step to single precision: `astro.f32.airmassYoungIrvine(...)`. It returns a `number`.
+- **Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `zenith` | `number` | radians | true zenith angle, the angle from straight overhead. | From 0 to 80 degrees (in radians), including the limit. |
+
+- **Result:** `number`. The airmass. It has no unit. It is about 1 straight overhead and 5.536504 at the top of the range.
+- **Errors:** Throws `AstroObsError` with code `invalid_input` when `zenith` is not finite or is outside its range. The error is an `AstroObsError`. Correct the argument that `e.input` names.
+- **Example:**
+
+```js
+console.log(astro.f64.airmassYoungIrvine(1.2));
+```
+
+Printed result:
+
+```text
+2.737793881828502
+```
+
+- **Method:** It uses the Young and Irvine fit of the secant of the true zenith angle.
+
+### `airmassHardie`
+
+- **In plain words:** Tells you how much air a star's light crosses, by the Hardie formula, for a apparent zenith angle. Use it for a plain number of air masses without a model of the air.
+
+- **Call:** `astro.f64.airmassHardie(zenith)` (returns `number`). The same call on `astro.f32` rounds the argument and each step to single precision: `astro.f32.airmassHardie(...)`. It returns a `number`.
+- **Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `zenith` | `number` | radians | apparent zenith angle, the angle from straight overhead. | From 0 to 85 degrees (in radians), including the limit. |
+
+- **Result:** `number`. The airmass. It has no unit. It is about 1 straight overhead and 10.210604 at the top of the range.
+- **Errors:** Throws `AstroObsError` with code `invalid_input` when `zenith` is not finite or is outside its range. The error is an `AstroObsError`. Correct the argument that `e.input` names.
+- **Example:**
+
+```js
+console.log(astro.f64.airmassHardie(1.2));
+```
+
+Printed result:
+
+```text
+2.743199702546221
+```
+
+- **Method:** It uses the Hardie polynomial in the secant of the apparent zenith angle.
+
+### `airmassRozenberg`
+
+- **In plain words:** Tells you how much air a star's light crosses, by the Rozenberg formula, for a apparent zenith angle. Use it for a plain number of air masses without a model of the air.
+
+- **Call:** `astro.f64.airmassRozenberg(zenith)` (returns `number`). The same call on `astro.f32` rounds the argument and each step to single precision: `astro.f32.airmassRozenberg(...)`. It returns a `number`.
+- **Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `zenith` | `number` | radians | apparent zenith angle, the angle from straight overhead. | From 0 to pi/2, including pi/2. |
+
+- **Result:** `number`. The airmass. It has no unit. It is about 1 straight overhead and 40 at the top of the range.
+- **Errors:** Throws `AstroObsError` with code `invalid_input` when `zenith` is not finite or is outside its range. The error is an `AstroObsError`. Correct the argument that `e.input` names.
+- **Example:**
+
+```js
+console.log(astro.f64.airmassRozenberg(1.2));
+```
+
+Printed result:
+
+```text
+2.7561714526746917
+```
+
+- **Method:** It uses the Rozenberg formula. It gives 40 at the horizon.
+
+### `airmassKastenYoung`
+
+- **In plain words:** Tells you how much air a star's light crosses, by the Kasten and Young formula, for a apparent zenith angle. Use it for a plain number of air masses without a model of the air.
+
+- **Call:** `astro.f64.airmassKastenYoung(zenith)` (returns `number`). The same call on `astro.f32` rounds the argument and each step to single precision: `astro.f32.airmassKastenYoung(...)`. It returns a `number`.
+- **Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `zenith` | `number` | radians | apparent zenith angle, the angle from straight overhead. | From 0 to pi/2, including pi/2. |
+
+- **Result:** `number`. The airmass. It has no unit. It is about 1 straight overhead and about 38 at the top of the range.
+- **Errors:** Throws `AstroObsError` with code `invalid_input` when `zenith` is not finite or is outside its range. The error is an `AstroObsError`. Correct the argument that `e.input` names.
+- **Example:**
+
+```js
+console.log(astro.f64.airmassKastenYoung(1.2));
+```
+
+Printed result:
+
+```text
+2.742636749503854
+```
+
+- **Method:** It uses the Kasten and Young formula. It gives about 38 at the horizon.
+
+### `airmassYoung`
+
+- **In plain words:** Tells you how much air a star's light crosses, by the Young formula, for a true zenith angle. Use it for a plain number of air masses without a model of the air.
+
+- **Call:** `astro.f64.airmassYoung(zenith)` (returns `number`). The same call on `astro.f32` rounds the argument and each step to single precision: `astro.f32.airmassYoung(...)`. It returns a `number`.
+- **Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `zenith` | `number` | radians | true zenith angle, the angle from straight overhead. | From 0 to pi/2, including pi/2. |
+
+- **Result:** `number`. The airmass. It has no unit. It is about 1 straight overhead and about 31.7 at the top of the range.
+- **Errors:** Throws `AstroObsError` with code `invalid_input` when `zenith` is not finite or is outside its range. The error is an `AstroObsError`. Correct the argument that `e.input` names.
+- **Example:**
+
+```js
+console.log(astro.f64.airmassYoung(1.2));
+```
+
+Printed result:
+
+```text
+2.735791483818905
+```
+
+- **Method:** It uses the Young formula for the true zenith angle. It gives about 31.7 at the horizon.
+
+### `airmassPickering`
+
+- **In plain words:** Tells you how much air a star's light crosses, by the Pickering formula, for a apparent zenith angle. Use it for a plain number of air masses without a model of the air.
+
+- **Call:** `astro.f64.airmassPickering(zenith)` (returns `number`). The same call on `astro.f32` rounds the argument and each step to single precision: `astro.f32.airmassPickering(...)`. It returns a `number`.
+- **Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `zenith` | `number` | radians | apparent zenith angle, the angle from straight overhead. | From 0 to pi/2, including pi/2. |
+
+- **Result:** `number`. The airmass. It has no unit. It is about 1 straight overhead and about 38.8 at the top of the range.
+- **Errors:** Throws `AstroObsError` with code `invalid_input` when `zenith` is not finite or is outside its range. The error is an `AstroObsError`. Correct the argument that `e.input` names.
+- **Example:**
+
+```js
+console.log(astro.f64.airmassPickering(1.2));
+```
+
+Printed result:
+
+```text
+2.739974710501833
+```
+
+- **Method:** It uses the Pickering formula. It gives about 38.8 at the horizon.
 
 ### `refractionFromApparent`
 
@@ -2237,7 +2405,6 @@ Rules:
 - Functions that take arrays (`langleyFit`, `magnitudeTotal`, the ozone table functions) have no measured form.
 - `f32` rounds each value to f32; the gradient is calculated in f64.
 
-Not in this language: airmass_young_irvine, airmass_hardie, airmass_rozenberg, airmass_kasten_young, airmass_young, airmass_pickering
 
 ## Release notes
 
