@@ -2903,4 +2903,159 @@ public final class AstroObs {
             java.util.List.of("snr", "exposure", "sky_rate", "dark_rate", "read_noise", "digitization_noise", "pixels", "sky_pixels"), values, stdDevs, correlation);
     }
     // END GENERATED PROPAGATE
+
+    // Settings argument: the _with form of the C library. The selector (curve, air set, convention) comes from the settings.
+    /** The ab_magnitude function with the settings of the library.
+     * @param settings the settings
+     * @param fluxDensity input of the C function
+     * @return the result
+     */
+    public static double abMagnitude(double fluxDensity, Settings settings) {
+        return Native.callWith("ab_magnitude_with", settings, fluxDensity);
+    }
+    /** The flux_density_from_ab function with the settings of the library.
+     * @param settings the settings
+     * @param magnitude input of the C function
+     * @return the result
+     */
+    public static double fluxDensityFromAb(double magnitude, Settings settings) {
+        return Native.callWith("flux_density_from_ab_with", settings, magnitude);
+    }
+    /** The st_magnitude function with the settings of the library.
+     * @param settings the settings
+     * @param fluxDensity input of the C function
+     * @return the result
+     */
+    public static double stMagnitude(double fluxDensity, Settings settings) {
+        return Native.callWith("st_magnitude_with", settings, fluxDensity);
+    }
+    /** The flux_density_from_st function with the settings of the library.
+     * @param settings the settings
+     * @param magnitude input of the C function
+     * @return the result
+     */
+    public static double fluxDensityFromSt(double magnitude, Settings settings) {
+        return Native.callWith("flux_density_from_st_with", settings, magnitude);
+    }
+    /** The air_refractivity function with the settings of the library.
+     * @param settings the settings
+     * @param vacuumWavelength input of the C function
+     * @return the result
+     */
+    public static double airRefractivity(double vacuumWavelength, Settings settings) {
+        return Native.callWith("air_refractivity_with", settings, vacuumWavelength);
+    }
+    /** The air_wavelength_from_vacuum function with the settings of the library.
+     * @param settings the settings
+     * @param vacuumWavelength input of the C function
+     * @return the result
+     */
+    public static double airWavelengthFromVacuum(double vacuumWavelength, Settings settings) {
+        return Native.callWith("air_wavelength_from_vacuum_with", settings, vacuumWavelength);
+    }
+    /** The vacuum_wavelength_from_air function with the settings of the library.
+     * @param settings the settings
+     * @param airWavelength input of the C function
+     * @return the result
+     */
+    public static double vacuumWavelengthFromAir(double airWavelength, Settings settings) {
+        return Native.callWith("vacuum_wavelength_from_air_with", settings, airWavelength);
+    }
+    /** The velocity_from_redshift function with the settings of the library.
+     * @param settings the settings
+     * @param redshift input of the C function
+     * @return the result
+     */
+    public static double velocityFromRedshift(double redshift, Settings settings) {
+        return Native.callWith("velocity_from_redshift_with", settings, redshift);
+    }
+    /** The redshift_from_velocity function with the settings of the library.
+     * @param settings the settings
+     * @param velocityKmS input of the C function
+     * @return the result
+     */
+    public static double redshiftFromVelocity(double velocityKmS, Settings settings) {
+        return Native.callWith("redshift_from_velocity_with", settings, velocityKmS);
+    }
+    /** The velocity_from_wavelength function with the settings of the library.
+     * @param settings the settings
+     * @param wavelength input of the C function
+     * @param restWavelength input of the C function
+     * @return the result
+     */
+    public static double velocityFromWavelength(double wavelength, double restWavelength, Settings settings) {
+        return Native.callWith("velocity_from_wavelength_with", settings, wavelength, restWavelength);
+    }
+    /** The dust_extinction_ratio function with the settings of the library.
+     * @param settings the settings
+     * @param wavelengthUm input of the C function
+     * @return the result
+     */
+    public static double dustExtinctionRatio(double wavelengthUm, Settings settings) {
+        return Native.callWith("dust_extinction_ratio_with", settings, wavelengthUm);
+    }
+    /** The dust_extinction_coefficient function with the settings of the library.
+     * @param settings the settings
+     * @param wavelengthUm input of the C function
+     * @return the result
+     */
+    public static double dustExtinctionCoefficient(double wavelengthUm, Settings settings) {
+        return Native.callWith("dust_extinction_coefficient_with", settings, wavelengthUm);
+    }
+    /** The dust_extinction_magnitude function with the settings of the library.
+     * @param settings the settings
+     * @param wavelengthUm input of the C function
+     * @param colourExcess input of the C function
+     * @return the result
+     */
+    public static double dustExtinctionMagnitude(double wavelengthUm, double colourExcess, Settings settings) {
+        return Native.callWith("dust_extinction_magnitude_with", settings, wavelengthUm, colourExcess);
+    }
+    /** The stellar_colour_excess function with the settings of the library.
+     * @param settings the settings
+     * @param nebularColourExcess input of the C function
+     * @return the result
+     */
+    public static double stellarColourExcess(double nebularColourExcess, Settings settings) {
+        return Native.callWith("stellar_colour_excess_with", settings, nebularColourExcess);
+    }
+    /** The rayleigh_optical_depth function with the settings of the library.
+     * @param settings the settings
+     * @param tauRef input of the C function
+     * @param wavelength input of the C function
+     * @param wavelengthRef input of the C function
+     * @param pressure input of the C function
+     * @param pressureRef input of the C function
+     * @return the result
+     */
+    public static double rayleighOpticalDepth(double tauRef, double wavelength, double wavelengthRef, double pressure, double pressureRef, Settings settings) {
+        return Native.callWith("rayleigh_optical_depth_with", settings, tauRef, wavelength, wavelengthRef, pressure, pressureRef);
+    }
+    /** The dawes_limit function with the settings of the library.
+     * @param settings the settings
+     * @param aperture input of the C function
+     * @return the result
+     */
+    public static double dawesLimit(double aperture, Settings settings) {
+        return Native.callWith("dawes_limit_with", settings, aperture);
+    }
+    /** The seeing_fwhm_fried function with the settings of the library.
+     * @param settings the settings
+     * @param wavelength input of the C function
+     * @param r0 input of the C function
+     * @return the result
+     */
+    public static double seeingFwhmFried(double wavelength, double r0, Settings settings) {
+        return Native.callWith("seeing_fwhm_fried_with", settings, wavelength, r0);
+    }
+    /** The seeing_fwhm_power function with the settings of the library.
+     * @param settings the settings
+     * @param fwhmRef input of the C function
+     * @param wavelength input of the C function
+     * @param referenceWavelength input of the C function
+     * @return the result
+     */
+    public static double seeingFwhmPower(double fwhmRef, double wavelength, double referenceWavelength, Settings settings) {
+        return Native.callWith("seeing_fwhm_power_with", settings, fwhmRef, wavelength, referenceWavelength);
+    }
 }

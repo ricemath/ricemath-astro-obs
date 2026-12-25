@@ -92,6 +92,25 @@ final class Native {
         catch (Throwable e) { throw new IllegalStateException("C invocation failed: " + name, e); }
     }
 
+    /** Call a function of the settings form: the settings block first, then numbers. */
+    static double callWith(String name, Settings settings, double... inputs) {
+        java.util.Objects.requireNonNull(settings, "settings");
+        try (Arena arena = Arena.ofConfined()) {
+            var layouts = new ArrayList<MemoryLayout>();
+            var args = new ArrayList<Object>();
+            layouts.add(ValueLayout.ADDRESS); args.add(settings.block());
+            for (double input : inputs) { layouts.add(ValueLayout.JAVA_DOUBLE); args.add(input); }
+            MemorySegment out = arena.allocate(8, 8);
+            MemorySegment detail = arena.allocate(DETAIL);
+            layouts.add(ValueLayout.ADDRESS); args.add(out);
+            layouts.add(ValueLayout.ADDRESS); args.add(detail);
+            int status = (Integer) invoke(name, FunctionDescriptor.of(ValueLayout.JAVA_INT,
+                layouts.toArray(MemoryLayout[]::new)), args.toArray());
+            if (status != 0) throw new AstroObsException(detail);
+            return out.get(ValueLayout.JAVA_DOUBLE, 0);
+        }
+    }
+
     static Object call(String name, boolean single, boolean fit, Object... inputs) {
         try (Arena arena = Arena.ofConfined()) {
             ValueLayout lane = single ? ValueLayout.JAVA_FLOAT : ValueLayout.JAVA_DOUBLE;
