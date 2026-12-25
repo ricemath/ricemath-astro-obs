@@ -52,7 +52,7 @@ pub const FUNCTION_NAMES: [&CStr; 67] = [
     c"airmass_kasten_young", c"airmass_young", c"airmass_pickering",
 ];
 
-/// Names of the dust and spectrum functions, numbers 61 to 76. They have text-valued fixture
+/// Names of the dust and spectrum functions, numbers 67 to 82. They have text-valued fixture
 /// columns, so they are listed apart from the replayed functions above.
 #[rustfmt::skip]
 pub const SPECTRAL_NAMES: [&CStr; 16] = [
@@ -383,31 +383,31 @@ pub fn call<T: Lane>(function: u32, args: &[f64], out: &mut Vec<f64>) -> Result<
         53 => scalar::<T, 1>(args, out, &["aperture", "out"], |[aperture]| seeing::dawes_limit(aperture)),
         54 => scalar::<T, 2>(args, out, &["wavelength", "r0", "out"], |[wavelength, r0]| seeing::seeing_fwhm_fried(wavelength, r0)),
         55 => scalar::<T, 3>(args, out, &["fwhm_ref", "wavelength", "reference_wavelength", "out"], |[fwhm_ref, wavelength, reference_wavelength]| seeing::seeing_fwhm_power(fwhm_ref, wavelength, reference_wavelength)),
-        61..=76 => call_dust_spectrum::<T>(function, args, out),
+        67..=82 => call_dust_spectrum::<T>(function, args, out),
         _ => Err(Fault::BadCall("unknown or not yet added function number")),
     }
 }
 
-/// Numbers 61 to 76: the dust and spectrum functions.
+/// Numbers 67 to 82: the dust and spectrum functions.
 #[rustfmt::skip]
 fn call_dust_spectrum<T: Lane>(function: u32, args: &[f64], out: &mut Vec<f64>) -> Result<(), Fault> {
     match function {
-        61 => selected::<T, 2, _>(args, out, &["wavelength_um", "r_v", "out"], curve_of, |c, [w, r]| dust::dust_extinction_ratio(&c, w, r)),
-        62 => selected::<T, 2, _>(args, out, &["wavelength_um", "r_v", "out"], curve_of, |c, [w, r]| dust::dust_extinction_coefficient(&c, w, r)),
-        63 => selected::<T, 3, _>(args, out, &["wavelength_um", "r_v", "colour_excess", "out"], curve_of, |c, [w, r, e]| dust::dust_extinction_magnitude(&c, w, r, e)),
-        64 => wide::<T, 2>(args, out, &["flux", "extinction_magnitude", "out"], |[f, a]| dust::flux_corrected_for_extinction(f, a)),
-        65 => wide::<T, 4>(args, out, &["observed_ratio", "intrinsic_ratio", "k_numerator", "k_denominator", "out"], |[o, i, n, d]| dust::colour_excess_from_line_ratio(o, i, n, d)),
-        66 => wide::<T, 2>(args, out, &["nebular_colour_excess", "stellar_to_nebular", "out"], |[e, f]| dust::stellar_colour_excess(e, f)),
-        67 => selected::<T, 1, _>(args, out, &["vacuum_wavelength", "out"], set_of, |s, [w]| spectrum::air_refractivity(s, w)),
-        68 => selected::<T, 1, _>(args, out, &["vacuum_wavelength", "out"], set_of, |s, [w]| spectrum::air_wavelength_from_vacuum(s, w)),
-        69 => selected::<T, 1, _>(args, out, &["air_wavelength", "out"], set_of, |s, [w]| spectrum::vacuum_wavelength_from_air(s, w)),
-        70 => selected::<T, 1, _>(args, out, &["redshift", "out"], convention_of, |c, [z]| spectrum::velocity_from_redshift(c, z)),
-        71 => selected::<T, 1, _>(args, out, &["velocity_km_s", "out"], convention_of, |c, [v]| spectrum::redshift_from_velocity(c, v)),
-        72 => selected::<T, 2, _>(args, out, &["wavelength", "rest_wavelength", "out"], convention_of, |c, [w, r]| spectrum::velocity_from_wavelength(c, w, r)),
-        73 => wide::<T, 2>(args, out, &["width", "wavelength", "out"], |[w, l]| spectrum::line_width_km_s(w, l)),
-        74 => wide::<T, 2>(args, out, &["observed_width", "instrumental_width", "out"], |[o, i]| spectrum::line_width_intrinsic(o, i)),
-        75 => wide::<T, 2>(args, out, &["redshift", "spectral_index", "out"], |[z, a]| spectrum::k_correction_power_law(z, a)),
-        76 => wide::<T, 3>(args, out, &["flux_density_jy", "wavelength", "luminosity_distance_pc", "out"], |[f, w, d]| spectrum::log10_nu_l_nu(f, w, d)),
+        67 => selected::<T, 2, _>(args, out, &["wavelength_um", "r_v", "out"], curve_of, |c, [w, r]| dust::dust_extinction_ratio(&c, w, r)),
+        68 => selected::<T, 2, _>(args, out, &["wavelength_um", "r_v", "out"], curve_of, |c, [w, r]| dust::dust_extinction_coefficient(&c, w, r)),
+        69 => selected::<T, 3, _>(args, out, &["wavelength_um", "r_v", "colour_excess", "out"], curve_of, |c, [w, r, e]| dust::dust_extinction_magnitude(&c, w, r, e)),
+        70 => wide::<T, 2>(args, out, &["flux", "extinction_magnitude", "out"], |[f, a]| dust::flux_corrected_for_extinction(f, a)),
+        71 => wide::<T, 4>(args, out, &["observed_ratio", "intrinsic_ratio", "k_numerator", "k_denominator", "out"], |[o, i, n, d]| dust::colour_excess_from_line_ratio(o, i, n, d)),
+        72 => wide::<T, 2>(args, out, &["nebular_colour_excess", "stellar_to_nebular", "out"], |[e, f]| dust::stellar_colour_excess(e, f)),
+        73 => selected::<T, 1, _>(args, out, &["vacuum_wavelength", "out"], set_of, |s, [w]| spectrum::air_refractivity(s, w)),
+        74 => selected::<T, 1, _>(args, out, &["vacuum_wavelength", "out"], set_of, |s, [w]| spectrum::air_wavelength_from_vacuum(s, w)),
+        75 => selected::<T, 1, _>(args, out, &["air_wavelength", "out"], set_of, |s, [w]| spectrum::vacuum_wavelength_from_air(s, w)),
+        76 => selected::<T, 1, _>(args, out, &["redshift", "out"], convention_of, |c, [z]| spectrum::velocity_from_redshift(c, z)),
+        77 => selected::<T, 1, _>(args, out, &["velocity_km_s", "out"], convention_of, |c, [v]| spectrum::redshift_from_velocity(c, v)),
+        78 => selected::<T, 2, _>(args, out, &["wavelength", "rest_wavelength", "out"], convention_of, |c, [w, r]| spectrum::velocity_from_wavelength(c, w, r)),
+        79 => wide::<T, 2>(args, out, &["width", "wavelength", "out"], |[w, l]| spectrum::line_width_km_s(w, l)),
+        80 => wide::<T, 2>(args, out, &["observed_width", "instrumental_width", "out"], |[o, i]| spectrum::line_width_intrinsic(o, i)),
+        81 => wide::<T, 2>(args, out, &["redshift", "spectral_index", "out"], |[z, a]| spectrum::k_correction_power_law(z, a)),
+        82 => wide::<T, 3>(args, out, &["flux_density_jy", "wavelength", "luminosity_distance_pc", "out"], |[f, w, d]| spectrum::log10_nu_l_nu(f, w, d)),
         _ => Err(Fault::BadCall("unknown or not yet added function number")),
     }
 }
