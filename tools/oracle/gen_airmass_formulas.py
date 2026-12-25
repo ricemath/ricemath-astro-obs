@@ -1,6 +1,6 @@
 """Reference values of the six interpolative air mass formulas (mpmath, 50 digits).
 
-Run: python3 -I tools/oracle/gen_airmass_formulas.py > tests/data/airmass_formulas.tsv
+Run: python3 -I tools/oracle/gen_airmass_formulas.py > tests/fixtures/airmass_formulas.tsv
 The formulas are written here from the equations of the task text; no crate code is used.
 """
 
@@ -48,9 +48,9 @@ def main() -> None:
     for name in names:
         top = LIMITS.get(name, 90)
         for zd in range(0, top + 1, ZENITH_DEG_STEP):
-            out.write(f"{name}\t{zd}\t{mp.nstr(airmass(name, zd), 25)}\n")
+            out.write(f"airmass_{name}\t{zd}\t{mp.nstr(airmass(name, zd), 25)}\n")
         if top % ZENITH_DEG_STEP:
-            out.write(f"{name}\t{top}\t{mp.nstr(airmass(name, top), 25)}\n")
+            out.write(f"airmass_{name}\t{top}\t{mp.nstr(airmass(name, top), 25)}\n")
 
 
 if __name__ == "__main__":
