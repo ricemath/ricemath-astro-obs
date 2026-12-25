@@ -34,6 +34,7 @@ def load_tool() -> object:
     """Load tools/bibliography.py as a module."""
     spec = importlib.util.spec_from_file_location("bibliography_tool", TOOL)
     module = importlib.util.module_from_spec(spec)
+    sys.modules["bibliography_tool"] = module
     spec.loader.exec_module(module)
     return module
 
@@ -87,7 +88,7 @@ def expect_fail(name: str, files: dict[str, str], *words: str) -> None:
 
 
 def good_sample() -> None:
-    """A sample that follows the rules passes."""
+    """Test that a sample that follows the rules passes."""
     root = sample({})
     run(root, "--write")
     code, out = run(root, "--check")
@@ -98,7 +99,7 @@ def good_sample() -> None:
 
 
 def differing_file() -> None:
-    """A written file that was changed by hand is found."""
+    """Test that a written file changed by hand is found."""
     root = sample({})
     run(root, "--write")
     (root / "docs/bibliography/works.bib").write_text("changed\n")
