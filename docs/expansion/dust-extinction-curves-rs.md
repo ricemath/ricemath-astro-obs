@@ -40,3 +40,7 @@ The paper states the fit limit as 8.4 (written with the unit micron there; the f
 ## Notes for the language ports
 
 The six `dust` functions are listed in `docs/uncertainty-scope.md` as "not in scope" with the module written without backticks, so that the Go parity test (which counts four out-of-scope rows) does not read them. The language tasks that port `dust` must give the rows a final form.
+
+## Languages that have the dust functions now
+
+Go (`go/dust.go`), WebAssembly and JavaScript (function numbers 61 to 76), and the Excel add-in. Ada: not written in this run (time). The Go and JavaScript results use the same operations as the Rust code; the fractions `2.0 / 5.0`, `299_792_458.0 / 1000.0` and `648_000.0 / pi` stay fractions. In the WebAssembly lane `f32` the f64 core runs and the result is rounded to `f32`. The Rust `UvCurve` rows (`SMC_BAR_G03`) are in the same calls as curve 3.

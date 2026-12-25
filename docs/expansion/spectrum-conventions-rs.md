@@ -46,3 +46,7 @@ refractivity at 5000 angstrom (2.78e-4 to 2.80e-4), the set differences (below 3
 
 - `_f32`, `_u` and `_propagate` forms: not written in this run (see `docs/uncertainty-scope.md`).
 - `spec/spectrum.yaml` and the C, Java and other language ports: later tasks.
+
+## Languages that have the spectrum functions now
+
+Go (`go/spectrum.go`), WebAssembly and JavaScript (function numbers 61 to 76), and the Excel add-in. Ada: not written in this run (time). The Go and JavaScript results use the same operations as the Rust code; the fractions `2.0 / 5.0`, `299_792_458.0 / 1000.0` and `648_000.0 / pi` stay fractions. In the WebAssembly lane `f32` the f64 core runs and the result is rounded to `f32`. The Rust `UvCurve` rows (`SMC_BAR_G03`) are in the same calls as curve 3.
