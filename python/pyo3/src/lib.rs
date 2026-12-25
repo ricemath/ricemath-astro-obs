@@ -6,6 +6,7 @@
 //! The public functions are in [`functions`], one f64 and one f32 form each.
 
 mod functions;
+mod keep;
 
 use pyo3::exceptions::PyRuntimeError;
 use pyo3::prelude::*;
@@ -187,8 +188,8 @@ fn raise_status(py: Python<'_>, status: i32) -> PyResult<()> {
 }
 
 /// The module `pyrmathastroobs._native_pyo3`.
-#[pymodule]
-#[pyo3(name = "_native_pyo3")]
+#[cfg_attr(not(feature = "free-threaded"), pymodule(name = "_native_pyo3"))]
+#[cfg_attr(feature = "free-threaded", pymodule(name = "_native_pyo3", gil_used = false))]
 fn native_pyo3(m: &Bound<'_, PyModule>) -> PyResult<()> {
     let py = m.py();
     let errors = PyModule::from_code(
