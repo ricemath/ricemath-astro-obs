@@ -190,9 +190,7 @@ for name, kinds in fns:
         )
         calls.append((f"rmr_{name}_propagate", 3))
 c.append("SEXP rmr_settings(SEXP, SEXP, SEXP, SEXP);\nSEXP rmr_settings_with(SEXP, SEXP, SEXP);\nSEXP rmr_settings_size(void);\n")
-calls.append(("rmr_settings", 4))
-calls.append(("rmr_settings_with", 3))
-calls.append(("rmr_settings_size", 0))
+calls.extend((("rmr_settings", 4), ("rmr_settings_with", 3), ("rmr_settings_size", 0)))
 c.append("static const R_CallMethodDef call_methods[] = {")
 for n, k in calls:
     c.append(f'    {{"{n}", (DL_FUNC)&{n}, {k}}},')
