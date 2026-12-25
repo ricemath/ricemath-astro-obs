@@ -32,15 +32,17 @@ type DustCurve interface {
 	ratio(wavelengthUm, rV float64) (float64, error)
 }
 
-// cited-begin: Gordon et al. 2003, Table A3 row SMC Bar average, and Section 3.3
+// SmcBarG03 holds the numbers of its source.
+//
+// cited: Gordon et al. 2003, Table A3 row SMC Bar average, and Section 3.3
 var SmcBarG03 = UvCurve{
 	C1: -4.959, C2: 2.264, C3: 0.389, C4: 0.461, X0: 4.600, Gamma: 1.000,
 	FForm: [3]float64{0.5392, 0.05644, 5.9}, RV: 2.74, RVStdDev: 0.13,
 }
 
-// cited-end
-
-// cited-begin: Cardelli, Clayton & Mathis 1989, Eq. 1 to 5
+// Ccm89 holds the numbers of its source.
+//
+// cited: Cardelli, Clayton & Mathis 1989, Eq. 1 to 5
 var Ccm89 = CcmCurve{
 	IrA: 0.574, IrB: -0.527, IrPower: 1.61,
 	OptA: [9]float64{1.0, 0.17699, -0.50447, -0.02427, 0.72085, 0.01979, -0.77530, 0.32999, 0.0},
@@ -52,9 +54,9 @@ var Ccm89 = CcmCurve{
 	RV:   3.1, RVStdDev: 0.0,
 }
 
-// cited-end
-
-// cited-begin: O'Donnell 1994, Section 2, as the doc of the item gives
+// Ccm89ODonnell94 holds the numbers of its source.
+//
+// cited: O'Donnell 1994, Section 2, as the doc of the item gives
 var Ccm89ODonnell94 = func() CcmCurve {
 	c := Ccm89
 	c.OptA = [9]float64{1.0, 0.104, -0.609, 0.701, 1.137, -1.718, -0.827, 1.647, -0.505}
@@ -62,24 +64,23 @@ var Ccm89ODonnell94 = func() CcmCurve {
 	return c
 }()
 
-// cited-end
-
-// cited-begin: Calzetti et al. 2000, Eq. 4 and 5
+// Calzetti00 holds the numbers of its source.
+//
+// cited: Calzetti et al. 2000, Eq. 4 and 5
 var Calzetti00 = CalzettiCurve{
 	Scale: 2.659, Red: [2]float64{-1.857, 1.040}, Blue: [4]float64{-2.156, 1.509, -0.198, 0.011},
 	LambdaMin: 0.12, LambdaJoin: 0.63, LambdaMax: 2.20, RV: 4.05, RVStdDev: 0.80,
 }
 
-// cited-end
-
-// cited-begin: Calzetti et al. 2000, Eq. 3
+// StellarToNebularCalzetti00 holds the numbers of its source.
+//
+// cited: Calzetti et al. 2000, Eq. 3
 const StellarToNebularCalzetti00 = 0.44
 
-// cited-end
-// cited-begin: Calzetti et al. 2000, Eq. 3
+// StellarToNebularCalzetti00StdDev holds the numbers of its source.
+//
+// cited: Calzetti et al. 2000, Eq. 3
 const StellarToNebularCalzetti00StdDev = 0.03
-
-// cited-end
 
 func horner(c []float64, t float64) float64 {
 	acc := 0.0

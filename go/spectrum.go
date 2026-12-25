@@ -40,7 +40,9 @@ type AirIndexSet struct {
 	Formula            AirFormula
 }
 
-// cited-begin: Shetrone et al. 2015, Table 10 (Ciddor 1996), as the doc of the item gives
+// AirCiddor1996 holds the numbers of its source.
+//
+// cited: Shetrone et al. 2015, Table 10 (Ciddor 1996), as the doc of the item gives
 var AirCiddor1996 = AirIndexSet{
 	Key:      "ciddor1996",
 	Citation: "Shetrone et al. 2015, arXiv:1502.04080, Appendix A, Eq. A1, Table 10 (Ciddor 1996)",
@@ -48,9 +50,9 @@ var AirCiddor1996 = AirIndexSet{
 	Formula: VacuumTwoTerm{A: 0.0, B1: 5.792_105e-2, C1: 238.0185, B2: 1.67917e-3, C2: 57.362},
 }
 
-// cited-end
-
-// cited-begin: Shetrone et al. 2015, Table 10 (Peck & Reeder 1972), as the doc of the item gives
+// AirPeckReeder holds the numbers of its source.
+//
+// cited: Shetrone et al. 2015, Table 10 (Peck & Reeder 1972), as the doc of the item gives
 var AirPeckReeder = AirIndexSet{
 	Key:      "peck_reeder1972",
 	Citation: "Shetrone et al. 2015, arXiv:1502.04080, Appendix A, Eq. A1, Table 10 (Peck & Reeder 1972)",
@@ -58,9 +60,9 @@ var AirPeckReeder = AirIndexSet{
 	Formula: VacuumTwoTerm{A: 0.0, B1: 5.791_817e-2, C1: 238.0185, B2: 1.67909e-3, C2: 57.362},
 }
 
-// cited-end
-
-// cited-begin: Shetrone et al. 2015, Table 10 (Edlen 1953), as the doc of the item gives
+// AirEdlen1953 holds the numbers of its source.
+//
+// cited: Shetrone et al. 2015, Table 10 (Edlen 1953), as the doc of the item gives
 var AirEdlen1953 = AirIndexSet{
 	Key:      "edlen1953",
 	Citation: "Shetrone et al. 2015, arXiv:1502.04080, Appendix A, Eq. A1, Table 10 (Edlen 1953)",
@@ -68,17 +70,15 @@ var AirEdlen1953 = AirIndexSet{
 	Formula: VacuumTwoTerm{A: 6.4328e-5, B1: 2.94981e-2, C1: 146.0, B2: 2.5540e-4, C2: 41.0},
 }
 
-// cited-end
-
-// cited-begin: Greisen et al. 2006, Eq. 65 (IUGG 1999), as the doc of the item gives
+// AirIugg1999 holds the numbers of its source.
+//
+// cited: Greisen et al. 2006, Eq. 65 (IUGG 1999), as the doc of the item gives
 var AirIugg1999 = AirIndexSet{
 	Key:      "iugg1999",
 	Citation: "Greisen et al. 2006, arXiv:astro-ph/0507293, Eq. 65 (IUGG 1999)",
 	ValidMin: 2000.0, ValidMax: math.Inf(1),
 	Formula: AirInversePowers{A0: 287.6155e-6, A2: 1.62887e-6, A4: 0.01360e-6},
 }
-
-// cited-end
 
 // VelocityConvention names the Doppler convention of a velocity.
 type VelocityConvention int
@@ -89,6 +89,10 @@ const (
 	Optical
 	Relativistic
 )
+
+func checkConvention(c VelocityConvention) error {
+	return invalidUnless("convention", c >= Radio && c <= Relativistic, "must be Radio, Optical or Relativistic")
+}
 
 func checkAirWavelength(name string, w float64) error {
 	return firstExtinctionError(checkFinite(name, w), invalidUnless(name, w >= minWavelength, "must be at least 2000 angstrom"))
@@ -197,7 +201,7 @@ func VacuumWavelengthFromAir[T Float](set *AirIndexSet, airWavelength T) (T, err
 // VelocityFromRedshift returns the velocity in km/s of a redshift (above -1) in a convention.
 // InvalidInputError names redshift; NoValueError means a nonfinite result.
 func VelocityFromRedshift[T Float](convention VelocityConvention, redshift T) (T, error) {
-	if err := firstExtinctionError(checkFinite("redshift", redshift), invalidUnless("redshift", redshift > -1.0, "must be above -1")); err != nil {
+	if err := firstExtinctionError(checkConvention(convention), checkFinite("redshift", redshift), invalidUnless("redshift", redshift > -1.0, "must be above -1")); err != nil {
 		return 0, err
 	}
 	z := float64(redshift)
@@ -207,7 +211,7 @@ func VelocityFromRedshift[T Float](convention VelocityConvention, redshift T) (T
 		beta = z / (1.0 + z)
 	case Optical:
 		beta = z
-	default:
+	case Relativistic:
 		u := 1.0 + z
 		if u > 2.0 {
 			w := 1.0 / (u * u)
@@ -222,7 +226,7 @@ func VelocityFromRedshift[T Float](convention VelocityConvention, redshift T) (T
 // RedshiftFromVelocity returns the redshift (dimensionless) of a velocity in km/s in a convention.
 // InvalidInputError names velocity_km_s (nonfinite or not below the speed of light); NoValueError means a nonfinite result.
 func RedshiftFromVelocity[T Float](convention VelocityConvention, velocityKmS T) (T, error) {
-	if err := checkFinite("velocity_km_s", velocityKmS); err != nil {
+	if err := firstExtinctionError(checkConvention(convention), checkFinite("velocity_km_s", velocityKmS)); err != nil {
 		return 0, err
 	}
 	b := float64(velocityKmS) / SpeedOfLightKmS
@@ -238,7 +242,7 @@ func RedshiftFromVelocity[T Float](convention VelocityConvention, velocityKmS T)
 			return 0, &InvalidInputError{Name: "velocity_km_s", Reason: "must be above minus the speed of light"}
 		}
 		z = b
-	default:
+	case Relativistic:
 		if math.Abs(b) >= 1.0 {
 			return 0, &InvalidInputError{Name: "velocity_km_s", Reason: "must be smaller than the speed of light in size"}
 		}
@@ -250,7 +254,7 @@ func RedshiftFromVelocity[T Float](convention VelocityConvention, velocityKmS T)
 // VelocityFromWavelength returns the velocity in km/s of an observed wavelength against a rest wavelength (same unit).
 // InvalidInputError names wavelength or rest_wavelength; NoValueError means a nonfinite result.
 func VelocityFromWavelength[T Float](convention VelocityConvention, wavelength, restWavelength T) (T, error) {
-	if err := firstExtinctionError(checkPositive("wavelength", wavelength), checkPositive("rest_wavelength", restWavelength)); err != nil {
+	if err := firstExtinctionError(checkConvention(convention), checkPositive("wavelength", wavelength), checkPositive("rest_wavelength", restWavelength)); err != nil {
 		return 0, err
 	}
 	w, r := float64(wavelength), float64(restWavelength)
@@ -261,7 +265,7 @@ func VelocityFromWavelength[T Float](convention VelocityConvention, wavelength, 
 		beta = d / w
 	case Optical:
 		beta = d / r
-	default:
+	case Relativistic:
 		m := r
 		if w > r {
 			m = w
