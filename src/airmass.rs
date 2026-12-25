@@ -480,6 +480,10 @@ fn degrees<T: Float>(deg: u16) -> T {
 /// [`Error::InvalidInput`] `"zenith"` when `zenith` is not finite or is outside `[0, 80 degrees]`;
 /// [`Error::NoValue`] when the result is not finite.
 ///
+/// # See also
+///
+/// the other interpolative formulas: [`airmass_hardie`], [`airmass_rozenberg`], [`airmass_kasten_young`], [`airmass_young`], [`airmass_pickering`].
+///
 /// # Examples
 ///
 /// ```
@@ -523,6 +527,10 @@ pub fn airmass_young_irvine<T: Float>(zenith: T) -> Result<T, Error> {
 ///
 /// [`Error::InvalidInput`] `"zenith"` when `zenith` is not finite or is outside `[0, 85 degrees]`;
 /// [`Error::NoValue`] when the result is not finite.
+///
+/// # See also
+///
+/// the other interpolative formulas: [`airmass_young_irvine`], [`airmass_rozenberg`], [`airmass_kasten_young`], [`airmass_young`], [`airmass_pickering`].
 ///
 /// # Examples
 ///
@@ -572,6 +580,10 @@ pub fn airmass_hardie<T: Float>(zenith: T) -> Result<T, Error> {
 /// [`Error::InvalidInput`] `"zenith"` when `zenith` is not finite or is outside `[0, pi/2]`;
 /// [`Error::NoValue`] when the result is not finite.
 ///
+/// # See also
+///
+/// the other interpolative formulas: [`airmass_young_irvine`], [`airmass_hardie`], [`airmass_kasten_young`], [`airmass_young`], [`airmass_pickering`].
+///
 /// # Examples
 ///
 /// ```
@@ -614,6 +626,10 @@ pub fn airmass_rozenberg<T: Float>(zenith: T) -> Result<T, Error> {
 ///
 /// [`Error::InvalidInput`] `"zenith"` when `zenith` is not finite or is outside `[0, pi/2]`;
 /// [`Error::NoValue`] when the result is not finite.
+///
+/// # See also
+///
+/// the other interpolative formulas: [`airmass_young_irvine`], [`airmass_hardie`], [`airmass_rozenberg`], [`airmass_young`], [`airmass_pickering`].
 ///
 /// # Examples
 ///
@@ -658,6 +674,10 @@ pub fn airmass_kasten_young<T: Float>(zenith: T) -> Result<T, Error> {
 ///
 /// [`Error::InvalidInput`] `"zenith"` when `zenith` is not finite or is outside `[0, pi/2]`;
 /// [`Error::NoValue`] when the result is not finite.
+///
+/// # See also
+///
+/// the other interpolative formulas: [`airmass_young_irvine`], [`airmass_hardie`], [`airmass_rozenberg`], [`airmass_kasten_young`], [`airmass_pickering`].
 ///
 /// # Examples
 ///
@@ -709,6 +729,10 @@ pub fn airmass_young<T: Float>(zenith: T) -> Result<T, Error> {
 ///
 /// [`Error::InvalidInput`] `"zenith"` when `zenith` is not finite or is outside `[0, pi/2]`;
 /// [`Error::NoValue`] when the result is not finite.
+///
+/// # See also
+///
+/// the other interpolative formulas: [`airmass_young_irvine`], [`airmass_hardie`], [`airmass_rozenberg`], [`airmass_kasten_young`], [`airmass_young`].
 ///
 /// # Examples
 ///
