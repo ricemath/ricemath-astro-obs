@@ -216,6 +216,9 @@ def self_test() -> int:
         if bool(got) != expect_fault:
             print(f"SELF-TEST FAIL: {title}: {got}")
             bad += 1
+    if not {"docs/ada.md", "cobol/README.md"} <= set(STRICT_PAGES):
+        print("SELF-TEST FAIL: Ada and COBOL pages are strict")
+        bad += 1
     if public_names("pub use a::{b_c, D};\npub use e::f_g;\n") != ["b_c", "f_g"]:
         print("SELF-TEST FAIL: public_names")
         bad += 1
