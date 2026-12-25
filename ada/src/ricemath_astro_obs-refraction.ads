@@ -68,4 +68,25 @@ package Ricemath_Astro_Obs.Refraction with SPARK_Mode => Off is
      (True_Zenith, Index_1, Index_2 : Unc.Measured;
       Correlation                   : Unc.Matrix := Unc.Identity (3))
       return Unc.Propagated;
+   --  Uncertainty overloads of part 2: Measured inputs in the plain order.
+   function Refraction_From_Apparent
+     (Apparent_Zenith, Index : Unc.Measured;
+      Correlation            : Unc.Matrix := Unc.Identity (2))
+      return Unc.Propagated;
+   function Refraction_From_True
+     (True_Zenith, Index : Unc.Measured;
+      Correlation        : Unc.Matrix := Unc.Identity (2))
+      return Unc.Propagated;
+   function Refraction_Tan_Series
+     (Apparent_Zenith, A, B : Unc.Measured;
+      Correlation           : Unc.Matrix := Unc.Identity (3))
+      return Unc.Propagated;
+   function Refraction_Shell_From_Apparent
+     (Apparent_Zenith, Index, Radius_Ratio : Unc.Measured;
+      Correlation                          : Unc.Matrix := Unc.Identity (3))
+      return Unc.Propagated;
+   function Refraction_Shell_From_True
+     (True_Zenith, Index, Radius_Ratio : Unc.Measured;
+      Correlation                      : Unc.Matrix := Unc.Identity (3))
+      return Unc.Propagated;
 end Ricemath_Astro_Obs.Refraction;

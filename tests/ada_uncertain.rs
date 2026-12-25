@@ -42,4 +42,14 @@ fn ada_measured_overloads_agree_with_the_reference() {
         first.status.success() && first_out.contains("FIRST HALF OK"),
         "{first_out}"
     );
+
+    let rest = Command::new(obj.join("example/uncertain_remaining_main"))
+        .arg(root.join("tests/data/uncertain_reference.tsv"))
+        .output()
+        .unwrap();
+    let rest_out = String::from_utf8_lossy(&rest.stdout);
+    assert!(
+        rest.status.success() && rest_out.contains("REMAINING OK"),
+        "{rest_out}"
+    );
 }

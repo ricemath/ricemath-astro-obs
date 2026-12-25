@@ -487,4 +487,157 @@ is
               Sky_Pixels.Std_Dev],
            Correlation => Correlation);
    end Limiting_Source_Rate_Ccd;
+   --  Derivatives of the ratio with respect to the source rate, the sky
+   --  rate, the dark rate, the squared read noise, the pixels, the exposure.
+   function Ratio_Derivatives
+     (S, Sky, Dark, Q, P, T : Real) return Unc.Real_Array
+   is
+      Var : constant Real := S * T + P * ((Sky + Dark) * T + Q);
+      W   : constant Real := Var * Math.Sqrt (Var);
+      E   : constant Real := S * T * P * T / (2.0 * W);
+   begin
+      return
+        [T * (2.0 * Var - S * T) / (2.0 * W),
+         -E,
+         -E,
+         -S * T * P / (2.0 * W),
+         -S * T * ((Sky + Dark) * T + Q) / (2.0 * W),
+         S * (2.0 * Var - T * (S + P * (Sky + Dark))) / (2.0 * W)];
+   end Ratio_Derivatives;
+
+   function Signal_To_Noise
+     (Source_Rate, Sky_Rate, Dark_Rate, Read_Noise, Pixels, Exposure :
+        Unc.Measured;
+      Correlation                                                    :
+        Unc.Matrix := Unc.Identity (6)) return Unc.Propagated
+   is
+      X : constant Real :=
+        U_Unwrap
+          (Signal_To_Noise
+             (Source_Rate.Value,
+              Sky_Rate.Value,
+              Dark_Rate.Value,
+              Read_Noise.Value,
+              Pixels.Value,
+              Exposure.Value));
+      G : constant Unc.Real_Array :=
+        Ratio_Derivatives
+          (Source_Rate.Value,
+           Sky_Rate.Value,
+           Dark_Rate.Value,
+           Read_Noise.Value * Read_Noise.Value,
+           Pixels.Value,
+           Exposure.Value);
+   begin
+      return
+        Unc.Propagate
+          (Limits      =>
+             [Pos (U_Source'Access),
+              Pos (U_Sky'Access),
+              Pos (U_Dark'Access),
+              Pos (U_Read'Access),
+              Pos (U_Pixels'Access),
+              Pos (U_Exposure'Access)],
+           Plain_Value => X,
+           Gradient    =>
+             [G (1),
+              G (2),
+              G (3),
+              2.0 * Read_Noise.Value * G (4),
+              G (5),
+              G (6)],
+           Inputs      =>
+             [Source_Rate.Value,
+              Sky_Rate.Value,
+              Dark_Rate.Value,
+              Read_Noise.Value,
+              Pixels.Value,
+              Exposure.Value],
+           Std_Dev     =>
+             [Source_Rate.Std_Dev,
+              Sky_Rate.Std_Dev,
+              Dark_Rate.Std_Dev,
+              Read_Noise.Std_Dev,
+              Pixels.Std_Dev,
+              Exposure.Std_Dev],
+           Correlation => Correlation);
+   end Signal_To_Noise;
+
+   function Signal_To_Noise_Ccd
+     (Source_Rate,
+      Sky_Rate,
+      Dark_Rate,
+      Read_Noise,
+      Digitization_Noise,
+      Pixels,
+      Sky_Pixels,
+      Exposure    : Unc.Measured;
+      Correlation : Unc.Matrix := Unc.Identity (8)) return Unc.Propagated
+   is
+      X  : constant Real :=
+        U_Unwrap
+          (Signal_To_Noise_Ccd
+             (Source_Rate.Value,
+              Sky_Rate.Value,
+              Dark_Rate.Value,
+              Read_Noise.Value,
+              Digitization_Noise.Value,
+              Pixels.Value,
+              Sky_Pixels.Value,
+              Exposure.Value));
+      P  : constant Real := Pixels.Value;
+      Sp : constant Real := Sky_Pixels.Value;
+      D  : constant Unc.Real_Array :=
+        Ratio_Derivatives
+          (Source_Rate.Value,
+           Sky_Rate.Value,
+           Dark_Rate.Value,
+           Read_Noise.Value
+           * Read_Noise.Value
+           + Digitization_Noise.Value * Digitization_Noise.Value,
+           P * (1.0 + P / Sp),
+           Exposure.Value);
+   begin
+      return
+        Unc.Propagate
+          (Limits      =>
+             [Pos (U_Source'Access),
+              Pos (U_Sky'Access),
+              Pos (U_Dark'Access),
+              Pos (U_Read'Access),
+              Pos (U_Digit'Access),
+              Pos (U_Pixels'Access),
+              Pos (U_Sky_Pix'Access),
+              Pos (U_Exposure'Access)],
+           Plain_Value => X,
+           Gradient    =>
+             [D (1),
+              D (2),
+              D (3),
+              2.0 * Read_Noise.Value * D (4),
+              2.0 * Digitization_Noise.Value * D (4),
+              D (5) * (1.0 + 2.0 * P / Sp),
+              D (5) * (-P * P / (Sp * Sp)),
+              D (6)],
+           Inputs      =>
+             [Source_Rate.Value,
+              Sky_Rate.Value,
+              Dark_Rate.Value,
+              Read_Noise.Value,
+              Digitization_Noise.Value,
+              P,
+              Sp,
+              Exposure.Value],
+           Std_Dev     =>
+             [Source_Rate.Std_Dev,
+              Sky_Rate.Std_Dev,
+              Dark_Rate.Std_Dev,
+              Read_Noise.Std_Dev,
+              Digitization_Noise.Std_Dev,
+              Pixels.Std_Dev,
+              Sky_Pixels.Std_Dev,
+              Exposure.Std_Dev],
+           Correlation => Correlation);
+   end Signal_To_Noise_Ccd;
+
 end Ricemath_Astro_Obs.Snr;

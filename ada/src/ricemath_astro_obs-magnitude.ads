@@ -78,4 +78,20 @@ package Ricemath_Astro_Obs.Magnitude with SPARK_Mode => Off is
    function Magnitude_Error_From_Snr
      (Snr : Unc.Measured; Correlation : Unc.Matrix := Unc.Identity (1))
       return Unc.Propagated;
+   --  Uncertainty overloads of part 2: Measured inputs in the plain order.
+   function Magnitude_From_Flux_Ratio
+     (Ratio : Unc.Measured; Correlation : Unc.Matrix := Unc.Identity (1))
+      return Unc.Propagated;
+   function Magnitude_Sum
+     (Magnitude_1, Magnitude_2 : Unc.Measured;
+      Correlation              : Unc.Matrix := Unc.Identity (2))
+      return Unc.Propagated;
+   function Magnitude_Per_Pixel
+     (Surface_Brightness, Pixel_Area : Unc.Measured;
+      Correlation                    : Unc.Matrix := Unc.Identity (2))
+      return Unc.Propagated;
+   function Surface_Brightness
+     (Magnitude, Pixel_Area : Unc.Measured;
+      Correlation           : Unc.Matrix := Unc.Identity (2))
+      return Unc.Propagated;
 end Ricemath_Astro_Obs.Magnitude;
