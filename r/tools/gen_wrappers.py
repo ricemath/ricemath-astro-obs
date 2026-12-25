@@ -189,9 +189,10 @@ for name, kinds in fns:
             f"    return run_propagate(rm_astroobs_{name}_propagate, {nn}, v, s, c);\n}}\n"
         )
         calls.append((f"rmr_{name}_propagate", 3))
-c.append("SEXP rmr_settings(SEXP, SEXP, SEXP, SEXP);\nSEXP rmr_settings_with(SEXP, SEXP, SEXP);\n")
+c.append("SEXP rmr_settings(SEXP, SEXP, SEXP, SEXP);\nSEXP rmr_settings_with(SEXP, SEXP, SEXP);\nSEXP rmr_settings_size(void);\n")
 calls.append(("rmr_settings", 4))
 calls.append(("rmr_settings_with", 3))
+calls.append(("rmr_settings_size", 0))
 c.append("static const R_CallMethodDef call_methods[] = {")
 for n, k in calls:
     c.append(f'    {{"{n}", (DL_FUNC)&{n}, {k}}},')
