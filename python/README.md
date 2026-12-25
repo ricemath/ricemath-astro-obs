@@ -2386,7 +2386,7 @@ Output:
 
 - **In plain words:** Gives n - 1 of air for a vacuum wavelength.
 
-- **Call:** `air_refractivity(set, vacuum_wavelength)`
+- **Call:** `air_refractivity(air_set, vacuum_wavelength)`
 
 - **Inputs:** Air set (0 Ciddor 1996, 1 Peck and Reeder, 2 Edlen 1953, 3 IUGG 1999) and the vacuum wavelength in angstrom.
 
@@ -2402,7 +2402,7 @@ Output:
 
 - **In plain words:** Changes a vacuum wavelength into the wavelength in air.
 
-- **Call:** `air_wavelength_from_vacuum(set, vacuum_wavelength)`
+- **Call:** `air_wavelength_from_vacuum(air_set, vacuum_wavelength)`
 
 - **Inputs:** Air set as above, vacuum wavelength in angstrom.
 
@@ -2418,7 +2418,7 @@ Output:
 
 - **In plain words:** Changes a wavelength in air into the vacuum wavelength.
 
-- **Call:** `vacuum_wavelength_from_air(set, air_wavelength)`
+- **Call:** `vacuum_wavelength_from_air(air_set, air_wavelength)`
 
 - **Inputs:** Air set as above, air wavelength in angstrom.
 
@@ -2542,7 +2542,7 @@ Output:
 
 ### Dust and spectrum functions
 
-These 16 functions take `float` numbers and have no single-precision form. A first argument named `curve`, `set` or `convention` is a whole number. The block below calls each one and shows its output:
+These 16 functions take `float` numbers and have no single-precision form. A first argument named `curve`, `air_set` or `convention` is a whole number. The block below calls each one and shows its output:
 
 ```python
 import pyrmathastroobs as astro

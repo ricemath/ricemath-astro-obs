@@ -933,113 +933,251 @@ fn convention_of(id: i32) -> Result<spectrum::VelocityConvention, Error> {
 /// `dust_extinction_ratio` of the dust and spectrum functions (f64 only).
 #[pyfunction]
 #[pyo3(signature = (curve, wavelength_um, r_v))]
-pub(crate) fn dust_extinction_ratio(py: Python<'_>, curve: i32, wavelength_um: f64, r_v: f64) -> PyResult<f64> {
-    run(py, &["curve", "wavelength_um", "r_v", "out"], move || dust::dust_extinction_ratio(&curve_of(curve)?, wavelength_um, r_v))
+pub(crate) fn dust_extinction_ratio(
+    py: Python<'_>,
+    curve: i32,
+    wavelength_um: f64,
+    r_v: f64,
+) -> PyResult<f64> {
+    run(py, &["curve", "wavelength_um", "r_v", "out"], move || {
+        dust::dust_extinction_ratio(&curve_of(curve)?, wavelength_um, r_v)
+    })
 }
 
 /// `dust_extinction_coefficient` of the dust and spectrum functions (f64 only).
 #[pyfunction]
 #[pyo3(signature = (curve, wavelength_um, r_v))]
-pub(crate) fn dust_extinction_coefficient(py: Python<'_>, curve: i32, wavelength_um: f64, r_v: f64) -> PyResult<f64> {
-    run(py, &["curve", "wavelength_um", "r_v", "out"], move || dust::dust_extinction_coefficient(&curve_of(curve)?, wavelength_um, r_v))
+pub(crate) fn dust_extinction_coefficient(
+    py: Python<'_>,
+    curve: i32,
+    wavelength_um: f64,
+    r_v: f64,
+) -> PyResult<f64> {
+    run(py, &["curve", "wavelength_um", "r_v", "out"], move || {
+        dust::dust_extinction_coefficient(&curve_of(curve)?, wavelength_um, r_v)
+    })
 }
 
 /// `dust_extinction_magnitude` of the dust and spectrum functions (f64 only).
 #[pyfunction]
 #[pyo3(signature = (curve, wavelength_um, r_v, colour_excess))]
-pub(crate) fn dust_extinction_magnitude(py: Python<'_>, curve: i32, wavelength_um: f64, r_v: f64, colour_excess: f64) -> PyResult<f64> {
-    run(py, &["curve", "wavelength_um", "r_v", "colour_excess", "out"], move || dust::dust_extinction_magnitude(&curve_of(curve)?, wavelength_um, r_v, colour_excess))
+pub(crate) fn dust_extinction_magnitude(
+    py: Python<'_>,
+    curve: i32,
+    wavelength_um: f64,
+    r_v: f64,
+    colour_excess: f64,
+) -> PyResult<f64> {
+    run(
+        py,
+        &["curve", "wavelength_um", "r_v", "colour_excess", "out"],
+        move || {
+            dust::dust_extinction_magnitude(&curve_of(curve)?, wavelength_um, r_v, colour_excess)
+        },
+    )
 }
 
 /// `flux_corrected_for_extinction` of the dust and spectrum functions (f64 only).
 #[pyfunction]
 #[pyo3(signature = (flux, extinction_magnitude))]
-pub(crate) fn flux_corrected_for_extinction(py: Python<'_>, flux: f64, extinction_magnitude: f64) -> PyResult<f64> {
-    run(py, &["flux", "extinction_magnitude", "out"], move || dust::flux_corrected_for_extinction(flux, extinction_magnitude))
+pub(crate) fn flux_corrected_for_extinction(
+    py: Python<'_>,
+    flux: f64,
+    extinction_magnitude: f64,
+) -> PyResult<f64> {
+    run(py, &["flux", "extinction_magnitude", "out"], move || {
+        dust::flux_corrected_for_extinction(flux, extinction_magnitude)
+    })
 }
 
 /// `colour_excess_from_line_ratio` of the dust and spectrum functions (f64 only).
 #[pyfunction]
 #[pyo3(signature = (observed_ratio, intrinsic_ratio, k_numerator, k_denominator))]
-pub(crate) fn colour_excess_from_line_ratio(py: Python<'_>, observed_ratio: f64, intrinsic_ratio: f64, k_numerator: f64, k_denominator: f64) -> PyResult<f64> {
-    run(py, &["observed_ratio", "intrinsic_ratio", "k_numerator", "k_denominator", "out"], move || dust::colour_excess_from_line_ratio(observed_ratio, intrinsic_ratio, k_numerator, k_denominator))
+pub(crate) fn colour_excess_from_line_ratio(
+    py: Python<'_>,
+    observed_ratio: f64,
+    intrinsic_ratio: f64,
+    k_numerator: f64,
+    k_denominator: f64,
+) -> PyResult<f64> {
+    run(
+        py,
+        &[
+            "observed_ratio",
+            "intrinsic_ratio",
+            "k_numerator",
+            "k_denominator",
+            "out",
+        ],
+        move || {
+            dust::colour_excess_from_line_ratio(
+                observed_ratio,
+                intrinsic_ratio,
+                k_numerator,
+                k_denominator,
+            )
+        },
+    )
 }
 
 /// `stellar_colour_excess` of the dust and spectrum functions (f64 only).
 #[pyfunction]
 #[pyo3(signature = (nebular_colour_excess, stellar_to_nebular))]
-pub(crate) fn stellar_colour_excess(py: Python<'_>, nebular_colour_excess: f64, stellar_to_nebular: f64) -> PyResult<f64> {
-    run(py, &["nebular_colour_excess", "stellar_to_nebular", "out"], move || dust::stellar_colour_excess(nebular_colour_excess, stellar_to_nebular))
+pub(crate) fn stellar_colour_excess(
+    py: Python<'_>,
+    nebular_colour_excess: f64,
+    stellar_to_nebular: f64,
+) -> PyResult<f64> {
+    run(
+        py,
+        &["nebular_colour_excess", "stellar_to_nebular", "out"],
+        move || dust::stellar_colour_excess(nebular_colour_excess, stellar_to_nebular),
+    )
 }
 
 /// `air_refractivity` of the dust and spectrum functions (f64 only).
 #[pyfunction]
-#[pyo3(signature = (set, vacuum_wavelength))]
-pub(crate) fn air_refractivity(py: Python<'_>, set: i32, vacuum_wavelength: f64) -> PyResult<f64> {
-    run(py, &["set", "vacuum_wavelength", "out"], move || spectrum::air_refractivity(&set_of(set)?, vacuum_wavelength))
+#[pyo3(signature = (air_set, vacuum_wavelength))]
+pub(crate) fn air_refractivity(
+    py: Python<'_>,
+    air_set: i32,
+    vacuum_wavelength: f64,
+) -> PyResult<f64> {
+    run(py, &["air_set", "vacuum_wavelength", "out"], move || {
+        spectrum::air_refractivity(&set_of(air_set)?, vacuum_wavelength)
+    })
 }
 
 /// `air_wavelength_from_vacuum` of the dust and spectrum functions (f64 only).
 #[pyfunction]
-#[pyo3(signature = (set, vacuum_wavelength))]
-pub(crate) fn air_wavelength_from_vacuum(py: Python<'_>, set: i32, vacuum_wavelength: f64) -> PyResult<f64> {
-    run(py, &["set", "vacuum_wavelength", "out"], move || spectrum::air_wavelength_from_vacuum(&set_of(set)?, vacuum_wavelength))
+#[pyo3(signature = (air_set, vacuum_wavelength))]
+pub(crate) fn air_wavelength_from_vacuum(
+    py: Python<'_>,
+    air_set: i32,
+    vacuum_wavelength: f64,
+) -> PyResult<f64> {
+    run(py, &["air_set", "vacuum_wavelength", "out"], move || {
+        spectrum::air_wavelength_from_vacuum(&set_of(air_set)?, vacuum_wavelength)
+    })
 }
 
 /// `vacuum_wavelength_from_air` of the dust and spectrum functions (f64 only).
 #[pyfunction]
-#[pyo3(signature = (set, air_wavelength))]
-pub(crate) fn vacuum_wavelength_from_air(py: Python<'_>, set: i32, air_wavelength: f64) -> PyResult<f64> {
-    run(py, &["set", "air_wavelength", "out"], move || spectrum::vacuum_wavelength_from_air(&set_of(set)?, air_wavelength))
+#[pyo3(signature = (air_set, air_wavelength))]
+pub(crate) fn vacuum_wavelength_from_air(
+    py: Python<'_>,
+    air_set: i32,
+    air_wavelength: f64,
+) -> PyResult<f64> {
+    run(py, &["air_set", "air_wavelength", "out"], move || {
+        spectrum::vacuum_wavelength_from_air(&set_of(air_set)?, air_wavelength)
+    })
 }
 
 /// `velocity_from_redshift` of the dust and spectrum functions (f64 only).
 #[pyfunction]
 #[pyo3(signature = (convention, redshift))]
-pub(crate) fn velocity_from_redshift(py: Python<'_>, convention: i32, redshift: f64) -> PyResult<f64> {
-    run(py, &["convention", "redshift", "out"], move || spectrum::velocity_from_redshift(convention_of(convention)?, redshift))
+pub(crate) fn velocity_from_redshift(
+    py: Python<'_>,
+    convention: i32,
+    redshift: f64,
+) -> PyResult<f64> {
+    run(py, &["convention", "redshift", "out"], move || {
+        spectrum::velocity_from_redshift(convention_of(convention)?, redshift)
+    })
 }
 
 /// `redshift_from_velocity` of the dust and spectrum functions (f64 only).
 #[pyfunction]
 #[pyo3(signature = (convention, velocity_km_s))]
-pub(crate) fn redshift_from_velocity(py: Python<'_>, convention: i32, velocity_km_s: f64) -> PyResult<f64> {
-    run(py, &["convention", "velocity_km_s", "out"], move || spectrum::redshift_from_velocity(convention_of(convention)?, velocity_km_s))
+pub(crate) fn redshift_from_velocity(
+    py: Python<'_>,
+    convention: i32,
+    velocity_km_s: f64,
+) -> PyResult<f64> {
+    run(py, &["convention", "velocity_km_s", "out"], move || {
+        spectrum::redshift_from_velocity(convention_of(convention)?, velocity_km_s)
+    })
 }
 
 /// `velocity_from_wavelength` of the dust and spectrum functions (f64 only).
 #[pyfunction]
 #[pyo3(signature = (convention, wavelength, rest_wavelength))]
-pub(crate) fn velocity_from_wavelength(py: Python<'_>, convention: i32, wavelength: f64, rest_wavelength: f64) -> PyResult<f64> {
-    run(py, &["convention", "wavelength", "rest_wavelength", "out"], move || spectrum::velocity_from_wavelength(convention_of(convention)?, wavelength, rest_wavelength))
+pub(crate) fn velocity_from_wavelength(
+    py: Python<'_>,
+    convention: i32,
+    wavelength: f64,
+    rest_wavelength: f64,
+) -> PyResult<f64> {
+    run(
+        py,
+        &["convention", "wavelength", "rest_wavelength", "out"],
+        move || {
+            spectrum::velocity_from_wavelength(
+                convention_of(convention)?,
+                wavelength,
+                rest_wavelength,
+            )
+        },
+    )
 }
 
 /// `line_width_km_s` of the dust and spectrum functions (f64 only).
 #[pyfunction]
 #[pyo3(signature = (width, wavelength))]
 pub(crate) fn line_width_km_s(py: Python<'_>, width: f64, wavelength: f64) -> PyResult<f64> {
-    run(py, &["width", "wavelength", "out"], move || spectrum::line_width_km_s(width, wavelength))
+    run(py, &["width", "wavelength", "out"], move || {
+        spectrum::line_width_km_s(width, wavelength)
+    })
 }
 
 /// `line_width_intrinsic` of the dust and spectrum functions (f64 only).
 #[pyfunction]
 #[pyo3(signature = (observed_width, instrumental_width))]
-pub(crate) fn line_width_intrinsic(py: Python<'_>, observed_width: f64, instrumental_width: f64) -> PyResult<f64> {
-    run(py, &["observed_width", "instrumental_width", "out"], move || spectrum::line_width_intrinsic(observed_width, instrumental_width))
+pub(crate) fn line_width_intrinsic(
+    py: Python<'_>,
+    observed_width: f64,
+    instrumental_width: f64,
+) -> PyResult<f64> {
+    run(
+        py,
+        &["observed_width", "instrumental_width", "out"],
+        move || spectrum::line_width_intrinsic(observed_width, instrumental_width),
+    )
 }
 
 /// `k_correction_power_law` of the dust and spectrum functions (f64 only).
 #[pyfunction]
 #[pyo3(signature = (redshift, spectral_index))]
-pub(crate) fn k_correction_power_law(py: Python<'_>, redshift: f64, spectral_index: f64) -> PyResult<f64> {
-    run(py, &["redshift", "spectral_index", "out"], move || spectrum::k_correction_power_law(redshift, spectral_index))
+pub(crate) fn k_correction_power_law(
+    py: Python<'_>,
+    redshift: f64,
+    spectral_index: f64,
+) -> PyResult<f64> {
+    run(py, &["redshift", "spectral_index", "out"], move || {
+        spectrum::k_correction_power_law(redshift, spectral_index)
+    })
 }
 
 /// `log10_nu_l_nu` of the dust and spectrum functions (f64 only).
 #[pyfunction]
 #[pyo3(signature = (flux_density_jy, wavelength, luminosity_distance_pc))]
-pub(crate) fn log10_nu_l_nu(py: Python<'_>, flux_density_jy: f64, wavelength: f64, luminosity_distance_pc: f64) -> PyResult<f64> {
-    run(py, &["flux_density_jy", "wavelength", "luminosity_distance_pc", "out"], move || spectrum::log10_nu_l_nu(flux_density_jy, wavelength, luminosity_distance_pc))
+pub(crate) fn log10_nu_l_nu(
+    py: Python<'_>,
+    flux_density_jy: f64,
+    wavelength: f64,
+    luminosity_distance_pc: f64,
+) -> PyResult<f64> {
+    run(
+        py,
+        &[
+            "flux_density_jy",
+            "wavelength",
+            "luminosity_distance_pc",
+            "out",
+        ],
+        move || spectrum::log10_nu_l_nu(flux_density_jy, wavelength, luminosity_distance_pc),
+    )
 }
 
 /// Add the dust and spectrum functions to the module `m`.

@@ -76,7 +76,7 @@ limiting_source_rate_ccd: snr exposure sky_rate dark_rate read_noise \
 digitization_noise pixels sky_pixels
 """
 
-# Dust and spectrum functions: parameter names in C order; `curve`, `set` and `convention` are whole numbers.
+# Dust and spectrum functions: parameter names in C order; the selectors are whole numbers.
 _DOUBLE_ONLY_TABLE = """
 dust_extinction_ratio: curve wavelength_um r_v
 dust_extinction_coefficient: curve wavelength_um r_v
@@ -84,9 +84,9 @@ dust_extinction_magnitude: curve wavelength_um r_v colour_excess
 flux_corrected_for_extinction: flux extinction_magnitude
 colour_excess_from_line_ratio: observed_ratio intrinsic_ratio k_numerator k_denominator
 stellar_colour_excess: nebular_colour_excess stellar_to_nebular
-air_refractivity: set vacuum_wavelength
-air_wavelength_from_vacuum: set vacuum_wavelength
-vacuum_wavelength_from_air: set air_wavelength
+air_refractivity: air_set vacuum_wavelength
+air_wavelength_from_vacuum: air_set vacuum_wavelength
+vacuum_wavelength_from_air: air_set air_wavelength
 velocity_from_redshift: convention redshift
 redshift_from_velocity: convention velocity_km_s
 velocity_from_wavelength: convention wavelength rest_wavelength
@@ -95,7 +95,7 @@ line_width_intrinsic: observed_width instrumental_width
 k_correction_power_law: redshift spectral_index
 log10_nu_l_nu: flux_density_jy wavelength luminosity_distance_pc
 """
-_SELECTORS = {"curve", "set", "convention"}
+_SELECTORS = {"curve", "air_set", "convention"}
 
 
 def _make(name: str, params: Sequence[str], lane: int) -> Callable[..., float | LineFit]:

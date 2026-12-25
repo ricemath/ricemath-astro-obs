@@ -60,9 +60,17 @@ def test_project_urls_and_readme_links() -> None:
 
 
 DOUBLE_ONLY_SELECTORS = frozenset(
-    ("air_refractivity", "air_wavelength_from_vacuum", "vacuum_wavelength_from_air")
-    + ("dust_extinction_ratio", "dust_extinction_coefficient", "dust_extinction_magnitude")
-    + ("velocity_from_redshift", "redshift_from_velocity", "velocity_from_wavelength")
+    [
+        "air_refractivity",
+        "air_wavelength_from_vacuum",
+        "vacuum_wavelength_from_air",
+        "dust_extinction_ratio",
+        "dust_extinction_coefficient",
+        "dust_extinction_magnitude",
+        "velocity_from_redshift",
+        "redshift_from_velocity",
+        "velocity_from_wavelength",
+    ]
 )
 
 
