@@ -134,9 +134,7 @@ fn check_sky<T: Float>(hour_angle: T, declination: T, latitude: T) -> Result<(),
 ///
 /// [`hour_angle_at_zenith_distance`]: inverse for hour angle; [`parallactic_angle`]: sky orientation;
 /// [`airmass_spherical`](crate::airmass_spherical): airmass from zenith distance.
-///
 /// # References
-///
 /// - Method: `docs/methods/horizon.md#zenith_distance` (kind: derived).
 /// - No source text was read for this function.
 pub fn zenith_distance<T: Float>(hour_angle: T, declination: T, latitude: T) -> Result<T, Error> {
@@ -203,9 +201,7 @@ pub fn zenith_distance<T: Float>(hour_angle: T, declination: T, latitude: T) -> 
 ///
 /// [`zenith_distance`]: angular distance from the zenith;
 /// [`hour_angle_at_zenith_distance`]: hour angle of a selected zenith distance.
-///
 /// # References
-///
 /// - Method: `docs/methods/horizon.md#parallactic_angle` (kind: derived).
 /// - No source text was read for this function.
 pub fn parallactic_angle<T: Float>(hour_angle: T, declination: T, latitude: T) -> Result<T, Error> {
@@ -279,9 +275,7 @@ pub fn parallactic_angle<T: Float>(hour_angle: T, declination: T, latitude: T) -
 ///
 /// [`zenith_distance`]: evaluate the distance at an hour angle;
 /// [`parallactic_angle`]: orientation at that hour angle.
-///
 /// # References
-///
 /// - Method: `docs/methods/horizon.md#hour_angle_at_zenith_distance` (kind: derived).
 /// - No source text was read for this function.
 pub fn hour_angle_at_zenith_distance<T: Float>(
@@ -352,9 +346,7 @@ pub fn hour_angle_at_zenith_distance<T: Float>(
 /// # See also
 ///
 /// [`zenith_distance`], [`parallactic_angle_rate`].
-///
 /// # References
-///
 /// - Method: `docs/methods/horizon.md#zenith_distance_rate` (kind: derived).
 /// - No source text was read for this function.
 pub fn zenith_distance_rate<T: Float>(
@@ -418,9 +410,7 @@ pub fn zenith_distance_rate<T: Float>(
 /// # See also
 ///
 /// [`parallactic_angle`], [`zenith_distance_rate`].
-///
 /// # References
-///
 /// - Method: `docs/methods/horizon.md#parallactic_angle_rate` (kind: derived).
 /// - No source text was read for this function.
 pub fn parallactic_angle_rate<T: Float>(
@@ -615,9 +605,7 @@ fn zenith_distance_gradient(v: [f64; 3]) -> [f64; 3] {
 /// # See also
 ///
 /// [`zenith_distance`], the plain call; [`Measured`] and [`Uncertain`].
-///
 /// # References
-///
 /// - Same method and sources as [`zenith_distance`].
 pub fn zenith_distance_propagate(
     value: [f64; 3],
@@ -657,9 +645,7 @@ pub fn zenith_distance_propagate(
 /// # See also
 ///
 /// [`zenith_distance`], the plain call; [`Measured`] and [`Uncertain`].
-///
 /// # References
-///
 /// - Same method and sources as [`zenith_distance`].
 pub fn zenith_distance_u(
     hour_angle: Measured<f64>,
@@ -711,9 +697,7 @@ pub fn zenith_distance_u(
 /// # See also
 ///
 /// [`zenith_distance`], the plain call; [`Measured`] and [`Uncertain`].
-///
 /// # References
-///
 /// - Same method and sources as [`zenith_distance`].
 pub fn zenith_distance_u_f32(
     hour_angle: Measured<f32>,
@@ -823,9 +807,7 @@ fn parallactic_angle_gradient(v: [f64; 3]) -> [f64; 3] {
 /// # See also
 ///
 /// [`parallactic_angle`], the plain call; [`Measured`] and [`Uncertain`].
-///
 /// # References
-///
 /// - Same method and sources as [`parallactic_angle`].
 pub fn parallactic_angle_propagate(
     value: [f64; 3],
@@ -865,9 +847,7 @@ pub fn parallactic_angle_propagate(
 /// # See also
 ///
 /// [`parallactic_angle`], the plain call; [`Measured`] and [`Uncertain`].
-///
 /// # References
-///
 /// - Same method and sources as [`parallactic_angle`].
 pub fn parallactic_angle_u(
     hour_angle: Measured<f64>,
@@ -919,9 +899,7 @@ pub fn parallactic_angle_u(
 /// # See also
 ///
 /// [`parallactic_angle`], the plain call; [`Measured`] and [`Uncertain`].
-///
 /// # References
-///
 /// - Same method and sources as [`parallactic_angle`].
 pub fn parallactic_angle_u_f32(
     hour_angle: Measured<f32>,
@@ -1028,9 +1006,7 @@ fn hour_angle_at_zenith_distance_gradient(v: [f64; 3]) -> [f64; 3] {
 /// # See also
 ///
 /// [`hour_angle_at_zenith_distance`], the plain call; [`Measured`] and [`Uncertain`].
-///
 /// # References
-///
 /// - Same method and sources as [`hour_angle_at_zenith_distance`].
 pub fn hour_angle_at_zenith_distance_propagate(
     value: [f64; 3],
@@ -1070,9 +1046,7 @@ pub fn hour_angle_at_zenith_distance_propagate(
 /// # See also
 ///
 /// [`hour_angle_at_zenith_distance`], the plain call; [`Measured`] and [`Uncertain`].
-///
 /// # References
-///
 /// - Same method and sources as [`hour_angle_at_zenith_distance`].
 pub fn hour_angle_at_zenith_distance_u(
     zenith: Measured<f64>,
@@ -1120,9 +1094,7 @@ pub fn hour_angle_at_zenith_distance_u(
 /// # See also
 ///
 /// [`hour_angle_at_zenith_distance`], the plain call; [`Measured`] and [`Uncertain`].
-///
 /// # References
-///
 /// - Same method and sources as [`hour_angle_at_zenith_distance`].
 pub fn hour_angle_at_zenith_distance_u_f32(
     zenith: Measured<f32>,
@@ -1250,9 +1222,7 @@ fn zenith_distance_rate_gradient(v: [f64; 3]) -> [f64; 3] {
 /// # See also
 ///
 /// [`zenith_distance_rate`], the plain call; [`Measured`] and [`Uncertain`].
-///
 /// # References
-///
 /// - Same method and sources as [`zenith_distance_rate`].
 pub fn zenith_distance_rate_propagate(
     value: [f64; 3],
@@ -1292,9 +1262,7 @@ pub fn zenith_distance_rate_propagate(
 /// # See also
 ///
 /// [`zenith_distance_rate`], the plain call; [`Measured`] and [`Uncertain`].
-///
 /// # References
-///
 /// - Same method and sources as [`zenith_distance_rate`].
 pub fn zenith_distance_rate_u(
     hour_angle: Measured<f64>,
@@ -1346,9 +1314,7 @@ pub fn zenith_distance_rate_u(
 /// # See also
 ///
 /// [`zenith_distance_rate`], the plain call; [`Measured`] and [`Uncertain`].
-///
 /// # References
-///
 /// - Same method and sources as [`zenith_distance_rate`].
 pub fn zenith_distance_rate_u_f32(
     hour_angle: Measured<f32>,
@@ -1471,9 +1437,7 @@ fn parallactic_angle_rate_gradient(v: [f64; 3]) -> [f64; 3] {
 /// # See also
 ///
 /// [`parallactic_angle_rate`], the plain call; [`Measured`] and [`Uncertain`].
-///
 /// # References
-///
 /// - Same method and sources as [`parallactic_angle_rate`].
 pub fn parallactic_angle_rate_propagate(
     value: [f64; 3],
@@ -1513,9 +1477,7 @@ pub fn parallactic_angle_rate_propagate(
 /// # See also
 ///
 /// [`parallactic_angle_rate`], the plain call; [`Measured`] and [`Uncertain`].
-///
 /// # References
-///
 /// - Same method and sources as [`parallactic_angle_rate`].
 pub fn parallactic_angle_rate_u(
     hour_angle: Measured<f64>,
@@ -1567,9 +1529,7 @@ pub fn parallactic_angle_rate_u(
 /// # See also
 ///
 /// [`parallactic_angle_rate`], the plain call; [`Measured`] and [`Uncertain`].
-///
 /// # References
-///
 /// - Same method and sources as [`parallactic_angle_rate`].
 pub fn parallactic_angle_rate_u_f32(
     hour_angle: Measured<f32>,

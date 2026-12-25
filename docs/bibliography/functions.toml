@@ -1,807 +1,608 @@
 # One table for each public function; see docs/bibliography/README.md.
-
 ["airmass_plane_parallel"]
 kind = "definition"
 method = "docs/methods/airmass.md#airmass_plane_parallel"
 refs = []
-
 ["airmass_spherical"]
 kind = "derived"
 method = "docs/methods/airmass.md#airmass_spherical"
 refs = []
-
 ["airmass_young_irvine"]
 kind = "published"
 method = "docs/methods/airmass.md#airmass_young_irvine"
-refs = [
-  {work = "young1967", locator = "missing", read = "none", role = "see-also"},
-  {work = "wikipedia-air-mass", locator = "section \"Interpolative formulas\"", read = "via", via = "owner-task-text", role = "formula"},
-]
-
+refs = [{work = "young1967", locator = "missing", read = "none", role = "see-also"}, {work = "wikipedia-air-mass", locator = "section \"Interpolative formulas\"", read = "via", via = "owner-task-text", role = "formula"}]
 ["airmass_hardie"]
 kind = "published"
 method = "docs/methods/airmass.md#airmass_hardie"
-refs = [
-  {work = "wikipedia-air-mass", locator = "section \"Interpolative formulas\"", read = "via", via = "owner-task-text", role = "formula"},
-]
+refs = [{work = "wikipedia-air-mass", locator = "section \"Interpolative formulas\"", read = "via", via = "owner-task-text", role = "formula"}]
 note = "The formula is named in the Wikipedia article as the one of Hardie (1962), Rozenberg (1966) or Pickering (2002); those papers have no entry in works.toml because their publication data were not checked."
-
 ["airmass_rozenberg"]
 kind = "published"
 method = "docs/methods/airmass.md#airmass_rozenberg"
-refs = [
-  {work = "wikipedia-air-mass", locator = "section \"Interpolative formulas\"", read = "via", via = "owner-task-text", role = "formula"},
-]
+refs = [{work = "wikipedia-air-mass", locator = "section \"Interpolative formulas\"", read = "via", via = "owner-task-text", role = "formula"}]
 note = "The formula is named in the Wikipedia article as the one of Hardie (1962), Rozenberg (1966) or Pickering (2002); those papers have no entry in works.toml because their publication data were not checked."
-
 ["airmass_kasten_young"]
 kind = "published"
 method = "docs/methods/airmass.md#airmass_kasten_young"
-refs = [
-  {work = "kasten1989", locator = "missing", read = "none", role = "see-also"},
-  {work = "wikipedia-air-mass", locator = "section \"Interpolative formulas\"", read = "via", via = "owner-task-text", role = "formula"},
-]
-
+refs = [{work = "kasten1989", locator = "missing", read = "none", role = "see-also"}, {work = "wikipedia-air-mass", locator = "section \"Interpolative formulas\"", read = "via", via = "owner-task-text", role = "formula"}]
 ["airmass_young"]
 kind = "published"
 method = "docs/methods/airmass.md#airmass_young"
-refs = [
-  {work = "young1994", locator = "missing", read = "none", role = "see-also"},
-  {work = "wikipedia-air-mass", locator = "section \"Interpolative formulas\"", read = "via", via = "owner-task-text", role = "formula"},
-]
-
+refs = [{work = "young1994", locator = "missing", read = "none", role = "see-also"}, {work = "wikipedia-air-mass", locator = "section \"Interpolative formulas\"", read = "via", via = "owner-task-text", role = "formula"}]
 ["airmass_pickering"]
 kind = "published"
 method = "docs/methods/airmass.md#airmass_pickering"
-refs = [
-  {work = "wikipedia-air-mass", locator = "section \"Interpolative formulas\"", read = "via", via = "owner-task-text", role = "formula"},
-]
+refs = [{work = "wikipedia-air-mass", locator = "section \"Interpolative formulas\"", read = "via", via = "owner-task-text", role = "formula"}]
 note = "The formula is named in the Wikipedia article as the one of Hardie (1962), Rozenberg (1966) or Pickering (2002); those papers have no entry in works.toml because their publication data were not checked."
-
 ["airmass_exponential"]
 kind = "derived"
 method = "docs/methods/chapman.md#airmass_exponential"
-refs = [
-  {work = "chapman1931", locator = "missing", read = "none", role = "formula"},
-]
-
+refs = [{work = "chapman1931", locator = "missing", read = "none", role = "formula"}]
 ["ConfigErrorKind::text"]
 kind = "definition"
 method = "docs/methods/config.md#configerrorkindtext"
 refs = []
-
 ["Settings::apply_yaml"]
 kind = "definition"
 method = "docs/methods/config.md#settingsapply_yaml"
 refs = []
-
 ["Settings::apply_env_text"]
 kind = "definition"
 method = "docs/methods/config.md#settingsapply_env_text"
 refs = []
-
 ["Settings::apply_env_var"]
 kind = "definition"
 method = "docs/methods/config.md#settingsapply_env_var"
 refs = []
-
 ["Settings::from_yaml"]
 kind = "definition"
 method = "docs/methods/config.md#settingsfrom_yaml"
 refs = []
-
 ["dust_extinction_ratio"]
 kind = "published"
 method = "docs/methods/dust.md#dust_extinction_ratio"
 refs = []
-
 ["dust_extinction_coefficient"]
 kind = "definition"
 method = "docs/methods/dust.md#dust_extinction_coefficient"
 refs = []
-
 ["dust_extinction_magnitude"]
 kind = "definition"
 method = "docs/methods/dust.md#dust_extinction_magnitude"
 refs = []
-
 ["flux_corrected_for_extinction"]
 kind = "derived"
 method = "docs/methods/dust.md#flux_corrected_for_extinction"
 refs = []
-
 ["colour_excess_from_line_ratio"]
 kind = "derived"
 method = "docs/methods/dust.md#colour_excess_from_line_ratio"
 refs = []
-
 ["stellar_colour_excess"]
 kind = "definition"
 method = "docs/methods/dust.md#stellar_colour_excess"
 refs = []
-
 ["observed_magnitude"]
 kind = "definition"
 method = "docs/methods/extinction.md#observed_magnitude"
 refs = []
-
 ["extra_atmospheric_magnitude"]
 kind = "definition"
 method = "docs/methods/extinction.md#extra_atmospheric_magnitude"
 refs = []
-
 ["transmission"]
 kind = "definition"
 method = "docs/methods/extinction.md#transmission"
 refs = []
-
 ["extinction_from_optical_depth"]
 kind = "derived"
 method = "docs/methods/extinction.md#extinction_from_optical_depth"
 refs = []
-
 ["optical_depth_from_extinction"]
 kind = "derived"
 method = "docs/methods/extinction.md#optical_depth_from_extinction"
 refs = []
-
 ["langley_fit"]
 kind = "derived"
 method = "docs/methods/extinction.md#langley_fit"
 refs = []
-
 ["optical_depth_power_law"]
 kind = "definition"
 method = "docs/methods/extinction.md#optical_depth_power_law"
 refs = []
-
 ["angstrom_exponent"]
 kind = "derived"
 method = "docs/methods/extinction.md#angstrom_exponent"
 refs = []
-
 ["rayleigh_optical_depth"]
 kind = "textbook"
 method = "docs/methods/extinction.md#rayleigh_optical_depth"
 refs = []
-
 ["ab_magnitude"]
 kind = "constants"
 method = "docs/methods/fluxdensity.md#ab_magnitude"
-refs = [
-  {work = "oke1983", locator = "missing", read = "none", role = "constants"},
-]
-
+refs = [{work = "oke1983", locator = "missing", read = "none", role = "constants"}]
 ["flux_density_from_ab"]
 kind = "constants"
 method = "docs/methods/fluxdensity.md#flux_density_from_ab"
-refs = [
-  {work = "oke1983", locator = "missing", read = "none", role = "constants"},
-]
-
+refs = [{work = "oke1983", locator = "missing", read = "none", role = "constants"}]
 ["st_magnitude"]
 kind = "constants"
 method = "docs/methods/fluxdensity.md#st_magnitude"
 refs = []
-
 ["flux_density_from_st"]
 kind = "constants"
 method = "docs/methods/fluxdensity.md#flux_density_from_st"
 refs = []
-
 ["flux_nu_from_lambda"]
 kind = "derived"
 method = "docs/methods/fluxdensity.md#flux_nu_from_lambda"
 refs = []
-
 ["flux_lambda_from_nu"]
 kind = "derived"
 method = "docs/methods/fluxdensity.md#flux_lambda_from_nu"
 refs = []
-
 ["zenith_distance"]
 kind = "derived"
 method = "docs/methods/horizon.md#zenith_distance"
 refs = []
-
 ["parallactic_angle"]
 kind = "derived"
 method = "docs/methods/horizon.md#parallactic_angle"
 refs = []
-
 ["hour_angle_at_zenith_distance"]
 kind = "derived"
 method = "docs/methods/horizon.md#hour_angle_at_zenith_distance"
 refs = []
-
 ["zenith_distance_rate"]
 kind = "derived"
 method = "docs/methods/horizon.md#zenith_distance_rate"
 refs = []
-
 ["parallactic_angle_rate"]
 kind = "derived"
 method = "docs/methods/horizon.md#parallactic_angle_rate"
 refs = []
-
 ["magnitude_from_flux_ratio"]
 kind = "definition"
 method = "docs/methods/magnitude.md#magnitude_from_flux_ratio"
 refs = []
-
 ["flux_ratio_from_magnitude"]
 kind = "definition"
 method = "docs/methods/magnitude.md#flux_ratio_from_magnitude"
 refs = []
-
 ["magnitude_sum"]
 kind = "derived"
 method = "docs/methods/magnitude.md#magnitude_sum"
 refs = []
-
 ["distance_modulus"]
 kind = "derived"
 method = "docs/methods/magnitude.md#distance_modulus"
 refs = []
-
 ["distance_from_modulus"]
 kind = "derived"
 method = "docs/methods/magnitude.md#distance_from_modulus"
 refs = []
-
 ["absolute_magnitude"]
 kind = "derived"
 method = "docs/methods/magnitude.md#absolute_magnitude"
 refs = []
-
 ["magnitude_per_pixel"]
 kind = "derived"
 method = "docs/methods/magnitude.md#magnitude_per_pixel"
 refs = []
-
 ["count_rate"]
 kind = "derived"
 method = "docs/methods/magnitude.md#count_rate"
 refs = []
-
 ["magnitude_total"]
 kind = "derived"
 method = "docs/methods/magnitude.md#magnitude_total"
 refs = []
-
 ["surface_brightness"]
 kind = "derived"
 method = "docs/methods/magnitude.md#surface_brightness"
 refs = []
-
 ["apparent_magnitude"]
 kind = "derived"
 method = "docs/methods/magnitude.md#apparent_magnitude"
 refs = []
-
 ["magnitude_error_from_snr"]
 kind = "derived"
 method = "docs/methods/magnitude.md#magnitude_error_from_snr"
 refs = []
-
 ["ozone_column_from_dobson"]
 kind = "definition"
 method = "docs/methods/ozone.md#ozone_column_from_dobson"
 refs = []
-
 ["ozone_optical_depth"]
 kind = "definition"
 method = "docs/methods/ozone.md#ozone_optical_depth"
 refs = []
-
 ["ozone_cross_section_interpolated"]
 kind = "definition"
 method = "docs/methods/ozone.md#ozone_cross_section_interpolated"
 refs = []
-
 ["ozone_optical_depth_from_table"]
 kind = "definition"
 method = "docs/methods/ozone.md#ozone_optical_depth_from_table"
 refs = []
-
 ["ozone_extinction_magnitude"]
 kind = "derived"
 method = "docs/methods/ozone.md#ozone_extinction_magnitude"
 refs = []
-
 ["airmass_plane_parallel_propagate"]
 kind = "same-as"
 of = "airmass_plane_parallel"
-
 ["airmass_plane_parallel_u"]
 kind = "same-as"
 of = "airmass_plane_parallel"
-
 ["airmass_plane_parallel_u_f32"]
 kind = "same-as"
 of = "airmass_plane_parallel"
-
 ["airmass_spherical_propagate"]
 kind = "same-as"
 of = "airmass_spherical"
-
 ["airmass_spherical_u"]
 kind = "same-as"
 of = "airmass_spherical"
-
 ["airmass_spherical_u_f32"]
 kind = "same-as"
 of = "airmass_spherical"
-
 ["airmass_exponential_propagate"]
 kind = "same-as"
 of = "airmass_exponential"
-
 ["airmass_exponential_u"]
 kind = "same-as"
 of = "airmass_exponential"
-
 ["airmass_exponential_u_f32"]
 kind = "same-as"
 of = "airmass_exponential"
-
 ["dust_extinction_ratio_with"]
 kind = "same-as"
 of = "dust_extinction_ratio"
 note = "the value comes from the settings; with the default settings it is the value of the plain function"
-
 ["dust_extinction_coefficient_with"]
 kind = "same-as"
 of = "dust_extinction_coefficient"
 note = "the value comes from the settings; with the default settings it is the value of the plain function"
-
 ["dust_extinction_magnitude_with"]
 kind = "same-as"
 of = "dust_extinction_magnitude"
 note = "the value comes from the settings; with the default settings it is the value of the plain function"
-
 ["stellar_colour_excess_with"]
 kind = "same-as"
 of = "stellar_colour_excess"
 note = "the value comes from the settings; with the default settings it is the value of the plain function"
-
 ["dust_extinction_magnitude_with_u"]
 kind = "same-as"
 of = "dust_extinction_magnitude"
 note = "the value comes from the settings; with the default settings it is the value of the plain function"
-
 ["stellar_colour_excess_with_u"]
 kind = "same-as"
 of = "stellar_colour_excess"
 note = "the value comes from the settings; with the default settings it is the value of the plain function"
-
 ["dust_extinction_magnitude_with_propagate"]
 kind = "same-as"
 of = "dust_extinction_magnitude"
 note = "the value comes from the settings; with the default settings it is the value of the plain function"
-
 ["stellar_colour_excess_with_propagate"]
 kind = "same-as"
 of = "stellar_colour_excess"
 note = "the value comes from the settings; with the default settings it is the value of the plain function"
-
 ["rayleigh_optical_depth_with"]
 kind = "same-as"
 of = "rayleigh_optical_depth"
 note = "the value comes from the settings; with the default settings it is the value of the plain function"
-
 ["observed_magnitude_propagate"]
 kind = "same-as"
 of = "observed_magnitude"
-
 ["observed_magnitude_u"]
 kind = "same-as"
 of = "observed_magnitude"
-
 ["observed_magnitude_u_f32"]
 kind = "same-as"
 of = "observed_magnitude"
-
 ["extra_atmospheric_magnitude_propagate"]
 kind = "same-as"
 of = "extra_atmospheric_magnitude"
-
 ["extra_atmospheric_magnitude_u"]
 kind = "same-as"
 of = "extra_atmospheric_magnitude"
-
 ["extra_atmospheric_magnitude_u_f32"]
 kind = "same-as"
 of = "extra_atmospheric_magnitude"
-
 ["transmission_propagate"]
 kind = "same-as"
 of = "transmission"
-
 ["transmission_u"]
 kind = "same-as"
 of = "transmission"
-
 ["transmission_u_f32"]
 kind = "same-as"
 of = "transmission"
-
 ["extinction_from_optical_depth_propagate"]
 kind = "same-as"
 of = "extinction_from_optical_depth"
-
 ["extinction_from_optical_depth_u"]
 kind = "same-as"
 of = "extinction_from_optical_depth"
-
 ["extinction_from_optical_depth_u_f32"]
 kind = "same-as"
 of = "extinction_from_optical_depth"
-
 ["optical_depth_from_extinction_propagate"]
 kind = "same-as"
 of = "optical_depth_from_extinction"
-
 ["optical_depth_from_extinction_u"]
 kind = "same-as"
 of = "optical_depth_from_extinction"
-
 ["optical_depth_from_extinction_u_f32"]
 kind = "same-as"
 of = "optical_depth_from_extinction"
-
 ["optical_depth_power_law_propagate"]
 kind = "same-as"
 of = "optical_depth_power_law"
-
 ["optical_depth_power_law_u"]
 kind = "same-as"
 of = "optical_depth_power_law"
-
 ["optical_depth_power_law_u_f32"]
 kind = "same-as"
 of = "optical_depth_power_law"
-
 ["angstrom_exponent_propagate"]
 kind = "same-as"
 of = "angstrom_exponent"
-
 ["angstrom_exponent_u"]
 kind = "same-as"
 of = "angstrom_exponent"
-
 ["angstrom_exponent_u_f32"]
 kind = "same-as"
 of = "angstrom_exponent"
-
 ["rayleigh_optical_depth_propagate"]
 kind = "same-as"
 of = "rayleigh_optical_depth"
-
 ["rayleigh_optical_depth_u"]
 kind = "same-as"
 of = "rayleigh_optical_depth"
-
 ["rayleigh_optical_depth_u_f32"]
 kind = "same-as"
 of = "rayleigh_optical_depth"
-
 ["ab_magnitude_with"]
 kind = "same-as"
 of = "ab_magnitude"
 note = "the value comes from the settings; with the default settings it is the value of the plain function"
-
 ["flux_density_from_ab_with"]
 kind = "same-as"
 of = "flux_density_from_ab"
 note = "the value comes from the settings; with the default settings it is the value of the plain function"
-
 ["st_magnitude_with"]
 kind = "same-as"
 of = "st_magnitude"
 note = "the value comes from the settings; with the default settings it is the value of the plain function"
-
 ["flux_density_from_st_with"]
 kind = "same-as"
 of = "flux_density_from_st"
 note = "the value comes from the settings; with the default settings it is the value of the plain function"
-
 ["ab_magnitude_propagate"]
 kind = "same-as"
 of = "ab_magnitude"
-
 ["ab_magnitude_u"]
 kind = "same-as"
 of = "ab_magnitude"
-
 ["ab_magnitude_u_f32"]
 kind = "same-as"
 of = "ab_magnitude"
-
 ["flux_density_from_ab_propagate"]
 kind = "same-as"
 of = "flux_density_from_ab"
-
 ["flux_density_from_ab_u"]
 kind = "same-as"
 of = "flux_density_from_ab"
-
 ["flux_density_from_ab_u_f32"]
 kind = "same-as"
 of = "flux_density_from_ab"
-
 ["st_magnitude_propagate"]
 kind = "same-as"
 of = "st_magnitude"
-
 ["st_magnitude_u"]
 kind = "same-as"
 of = "st_magnitude"
-
 ["st_magnitude_u_f32"]
 kind = "same-as"
 of = "st_magnitude"
-
 ["flux_density_from_st_propagate"]
 kind = "same-as"
 of = "flux_density_from_st"
-
 ["flux_density_from_st_u"]
 kind = "same-as"
 of = "flux_density_from_st"
-
 ["flux_density_from_st_u_f32"]
 kind = "same-as"
 of = "flux_density_from_st"
-
 ["flux_nu_from_lambda_propagate"]
 kind = "same-as"
 of = "flux_nu_from_lambda"
-
 ["flux_nu_from_lambda_u"]
 kind = "same-as"
 of = "flux_nu_from_lambda"
-
 ["flux_nu_from_lambda_u_f32"]
 kind = "same-as"
 of = "flux_nu_from_lambda"
-
 ["flux_lambda_from_nu_propagate"]
 kind = "same-as"
 of = "flux_lambda_from_nu"
-
 ["flux_lambda_from_nu_u"]
 kind = "same-as"
 of = "flux_lambda_from_nu"
-
 ["flux_lambda_from_nu_u_f32"]
 kind = "same-as"
 of = "flux_lambda_from_nu"
-
 ["zenith_distance_propagate"]
 kind = "same-as"
 of = "zenith_distance"
-
 ["zenith_distance_u"]
 kind = "same-as"
 of = "zenith_distance"
-
 ["zenith_distance_u_f32"]
 kind = "same-as"
 of = "zenith_distance"
-
 ["parallactic_angle_propagate"]
 kind = "same-as"
 of = "parallactic_angle"
-
 ["parallactic_angle_u"]
 kind = "same-as"
 of = "parallactic_angle"
-
 ["parallactic_angle_u_f32"]
 kind = "same-as"
 of = "parallactic_angle"
-
 ["hour_angle_at_zenith_distance_propagate"]
 kind = "same-as"
 of = "hour_angle_at_zenith_distance"
-
 ["hour_angle_at_zenith_distance_u"]
 kind = "same-as"
 of = "hour_angle_at_zenith_distance"
-
 ["hour_angle_at_zenith_distance_u_f32"]
 kind = "same-as"
 of = "hour_angle_at_zenith_distance"
-
 ["zenith_distance_rate_propagate"]
 kind = "same-as"
 of = "zenith_distance_rate"
-
 ["zenith_distance_rate_u"]
 kind = "same-as"
 of = "zenith_distance_rate"
-
 ["zenith_distance_rate_u_f32"]
 kind = "same-as"
 of = "zenith_distance_rate"
-
 ["parallactic_angle_rate_propagate"]
 kind = "same-as"
 of = "parallactic_angle_rate"
-
 ["parallactic_angle_rate_u"]
 kind = "same-as"
 of = "parallactic_angle_rate"
-
 ["parallactic_angle_rate_u_f32"]
 kind = "same-as"
 of = "parallactic_angle_rate"
-
 ["magnitude_from_flux_ratio_propagate"]
 kind = "same-as"
 of = "magnitude_from_flux_ratio"
-
 ["magnitude_from_flux_ratio_u"]
 kind = "same-as"
 of = "magnitude_from_flux_ratio"
-
 ["magnitude_from_flux_ratio_u_f32"]
 kind = "same-as"
 of = "magnitude_from_flux_ratio"
-
 ["flux_ratio_from_magnitude_propagate"]
 kind = "same-as"
 of = "flux_ratio_from_magnitude"
-
 ["flux_ratio_from_magnitude_u"]
 kind = "same-as"
 of = "flux_ratio_from_magnitude"
-
 ["flux_ratio_from_magnitude_u_f32"]
 kind = "same-as"
 of = "flux_ratio_from_magnitude"
-
 ["magnitude_sum_propagate"]
 kind = "same-as"
 of = "magnitude_sum"
-
 ["magnitude_sum_u"]
 kind = "same-as"
 of = "magnitude_sum"
-
 ["magnitude_sum_u_f32"]
 kind = "same-as"
 of = "magnitude_sum"
-
 ["distance_modulus_propagate"]
 kind = "same-as"
 of = "distance_modulus"
-
 ["distance_modulus_u"]
 kind = "same-as"
 of = "distance_modulus"
-
 ["distance_modulus_u_f32"]
 kind = "same-as"
 of = "distance_modulus"
-
 ["distance_from_modulus_propagate"]
 kind = "same-as"
 of = "distance_from_modulus"
-
 ["distance_from_modulus_u"]
 kind = "same-as"
 of = "distance_from_modulus"
-
 ["distance_from_modulus_u_f32"]
 kind = "same-as"
 of = "distance_from_modulus"
-
 ["absolute_magnitude_propagate"]
 kind = "same-as"
 of = "absolute_magnitude"
-
 ["absolute_magnitude_u"]
 kind = "same-as"
 of = "absolute_magnitude"
-
 ["absolute_magnitude_u_f32"]
 kind = "same-as"
 of = "absolute_magnitude"
-
 ["magnitude_per_pixel_propagate"]
 kind = "same-as"
 of = "magnitude_per_pixel"
-
 ["magnitude_per_pixel_u"]
 kind = "same-as"
 of = "magnitude_per_pixel"
-
 ["magnitude_per_pixel_u_f32"]
 kind = "same-as"
 of = "magnitude_per_pixel"
-
 ["count_rate_propagate"]
 kind = "same-as"
 of = "count_rate"
-
 ["count_rate_u"]
 kind = "same-as"
 of = "count_rate"
-
 ["count_rate_u_f32"]
 kind = "same-as"
 of = "count_rate"
-
 ["surface_brightness_propagate"]
 kind = "same-as"
 of = "surface_brightness"
-
 ["surface_brightness_u"]
 kind = "same-as"
 of = "surface_brightness"
-
 ["surface_brightness_u_f32"]
 kind = "same-as"
 of = "surface_brightness"
-
 ["apparent_magnitude_propagate"]
 kind = "same-as"
 of = "apparent_magnitude"
-
 ["apparent_magnitude_u"]
 kind = "same-as"
 of = "apparent_magnitude"
-
 ["apparent_magnitude_u_f32"]
 kind = "same-as"
 of = "apparent_magnitude"
-
 ["magnitude_error_from_snr_propagate"]
 kind = "same-as"
 of = "magnitude_error_from_snr"
-
 ["magnitude_error_from_snr_u"]
 kind = "same-as"
 of = "magnitude_error_from_snr"
-
 ["magnitude_error_from_snr_u_f32"]
 kind = "same-as"
 of = "magnitude_error_from_snr"
-
 ["ozone_column_from_dobson_propagate"]
 kind = "same-as"
 of = "ozone_column_from_dobson"
-
 ["ozone_column_from_dobson_u"]
 kind = "same-as"
 of = "ozone_column_from_dobson"
-
 ["ozone_column_from_dobson_u_f32"]
 kind = "same-as"
 of = "ozone_column_from_dobson"
-
 ["ozone_optical_depth_propagate"]
 kind = "same-as"
 of = "ozone_optical_depth"
-
 ["ozone_optical_depth_u"]
 kind = "same-as"
 of = "ozone_optical_depth"
-
 ["ozone_optical_depth_u_f32"]
 kind = "same-as"
 of = "ozone_optical_depth"
-
 ["ozone_extinction_magnitude_propagate"]
 kind = "same-as"
 of = "ozone_extinction_magnitude"
-
 ["ozone_extinction_magnitude_u"]
 kind = "same-as"
 of = "ozone_extinction_magnitude"
-
 ["ozone_extinction_magnitude_u_f32"]
 kind = "same-as"
 of = "ozone_extinction_magnitude"

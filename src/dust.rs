@@ -330,9 +330,7 @@ fn calzetti_ratio(c: &CalzettiCurve, wl: f64, r_v: f64) -> Result<f64, Error> {
 /// let r = dust_extinction_ratio(&CCM89.into(), 1.0 / 1.82, 3.1).unwrap();
 /// assert!((r - 1.0).abs() < 1e-12);
 /// ```
-///
 /// # References
-///
 /// - Method: `docs/methods/dust.md#dust_extinction_ratio` (kind: published).
 /// - No source text was read for this function.
 pub fn dust_extinction_ratio(
@@ -375,9 +373,7 @@ pub fn dust_extinction_ratio(
 /// let k = dust_extinction_coefficient(&CCM89.into(), 0.55, 3.1).unwrap();
 /// assert!((k - 3.1).abs() < 0.1);
 /// ```
-///
 /// # References
-///
 /// - Method: `docs/methods/dust.md#dust_extinction_coefficient` (kind: definition).
 /// - No source text was read for this function.
 pub fn dust_extinction_coefficient(
@@ -413,9 +409,7 @@ pub fn dust_extinction_coefficient(
 /// let a = dust_extinction_magnitude(&CCM89.into(), 0.55, 3.1, 0.1).unwrap();
 /// assert!(a > 0.0);
 /// ```
-///
 /// # References
-///
 /// - Method: `docs/methods/dust.md#dust_extinction_magnitude` (kind: definition).
 /// - No source text was read for this function.
 pub fn dust_extinction_magnitude(
@@ -454,9 +448,7 @@ pub fn dust_extinction_magnitude(
 /// let f = flux_corrected_for_extinction(1.0, 2.5).unwrap();
 /// assert!((f - 10.0).abs() < 1e-12);
 /// ```
-///
 /// # References
-///
 /// - Method: `docs/methods/dust.md#flux_corrected_for_extinction` (kind: derived).
 /// - No source text was read for this function.
 pub fn flux_corrected_for_extinction(flux: f64, extinction_magnitude: f64) -> Result<f64, Error> {
@@ -494,9 +486,7 @@ pub fn flux_corrected_for_extinction(flux: f64, extinction_magnitude: f64) -> Re
 /// let e = colour_excess_from_line_ratio(2.86, 2.86, 2.5, 3.6).unwrap();
 /// assert_eq!(e, 0.0);
 /// ```
-///
 /// # References
-///
 /// - Method: `docs/methods/dust.md#colour_excess_from_line_ratio` (kind: derived).
 /// - No source text was read for this function.
 pub fn colour_excess_from_line_ratio(
@@ -541,9 +531,7 @@ pub fn colour_excess_from_line_ratio(
 /// let e = stellar_colour_excess(1.0, STELLAR_TO_NEBULAR_CALZETTI00).unwrap();
 /// assert_eq!(e, 0.44);
 /// ```
-///
 /// # References
-///
 /// - Method: `docs/methods/dust.md#stellar_colour_excess` (kind: definition).
 /// - No source text was read for this function.
 pub fn stellar_colour_excess(
@@ -583,9 +571,7 @@ use crate::uncertain::{Limit, Measured, Propagated, Uncertain, UncertainError, p
 /// use ricemath_astro_obs::{dust::dust_extinction_ratio_with, settings::Settings};
 /// assert!(dust_extinction_ratio_with(&Settings::DEFAULT, 0.55).unwrap() > 0.9);
 /// ```
-///
 /// # References
-///
 /// - Same method and sources as [`dust_extinction_ratio`].
 pub fn dust_extinction_ratio_with(settings: &Settings, wavelength_um: f64) -> Result<f64, Error> {
     dust_extinction_ratio(&settings.dust_curve, wavelength_um, settings.r_v())
@@ -615,9 +601,7 @@ pub fn dust_extinction_ratio_with(settings: &Settings, wavelength_um: f64) -> Re
 /// use ricemath_astro_obs::{dust::dust_extinction_coefficient_with, settings::Settings};
 /// assert!(dust_extinction_coefficient_with(&Settings::DEFAULT, 0.55).unwrap() > 2.5);
 /// ```
-///
 /// # References
-///
 /// - Same method and sources as [`dust_extinction_coefficient`].
 pub fn dust_extinction_coefficient_with(
     settings: &Settings,
@@ -651,9 +635,7 @@ pub fn dust_extinction_coefficient_with(
 /// use ricemath_astro_obs::{dust::dust_extinction_magnitude_with, settings::Settings};
 /// assert!(dust_extinction_magnitude_with(&Settings::DEFAULT, 0.55, 0.1).unwrap() > 0.0);
 /// ```
-///
 /// # References
-///
 /// - Same method and sources as [`dust_extinction_magnitude`].
 pub fn dust_extinction_magnitude_with(
     settings: &Settings,
@@ -693,9 +675,7 @@ pub fn dust_extinction_magnitude_with(
 /// use ricemath_astro_obs::{dust::stellar_colour_excess_with, settings::Settings};
 /// assert_eq!(stellar_colour_excess_with(&Settings::DEFAULT, 1.0).unwrap(), 0.44);
 /// ```
-///
 /// # References
-///
 /// - Same method and sources as [`stellar_colour_excess`].
 pub fn stellar_colour_excess_with(
     settings: &Settings,
@@ -745,9 +725,7 @@ fn quadrature(a: f64, b: f64) -> Result<f64, UncertainError> {
 /// let a = dust_extinction_magnitude_with_u(&Settings::DEFAULT, 0.55, e).unwrap();
 /// assert!(a.std_dev > 0.0);
 /// ```
-///
 /// # References
-///
 /// - Same method and sources as [`dust_extinction_magnitude`].
 pub fn dust_extinction_magnitude_with_u(
     settings: &Settings,
@@ -797,9 +775,7 @@ pub fn dust_extinction_magnitude_with_u(
 /// let e = stellar_colour_excess_with_u(&Settings::DEFAULT, n).unwrap();
 /// assert_eq!(e.std_dev, 0.03);
 /// ```
-///
 /// # References
-///
 /// - Same method and sources as [`stellar_colour_excess`].
 pub fn stellar_colour_excess_with_u(
     settings: &Settings,
@@ -855,9 +831,7 @@ const EXCESS_LIMIT: [Limit; 1] = [Limit {
 /// assert!(p.output.std_dev > 0.0);
 /// assert_eq!(p.gradient.len(), 1);
 /// ```
-///
 /// # References
-///
 /// - Same method and sources as [`dust_extinction_magnitude`].
 pub fn dust_extinction_magnitude_with_propagate(
     settings: &Settings,
@@ -907,9 +881,7 @@ pub fn dust_extinction_magnitude_with_propagate(
 /// let p = stellar_colour_excess_with_propagate(&Settings::DEFAULT, [1.0], [0.0], None).unwrap();
 /// assert_eq!(p.output.std_dev, 0.03);
 /// ```
-///
 /// # References
-///
 /// - Same method and sources as [`stellar_colour_excess`].
 pub fn stellar_colour_excess_with_propagate(
     settings: &Settings,

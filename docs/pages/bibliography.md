@@ -38,7 +38,7 @@ No function names this work yet.
 
 ## wikipedia-air-mass
 
-Wikipedia contributors (2026), Air mass (astronomy), https://en.wikipedia.org/wiki/Air_mass_(astronomy).
+Wikipedia contributors (2026), Air mass (astronomy), <https://en.wikipedia.org/wiki/Air_mass_(astronomy)>.
 
 Data checked: no.
 

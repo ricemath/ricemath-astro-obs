@@ -89,9 +89,7 @@ fn check_nonneg<T: Float>(name: &'static str, v: T) -> Result<(), Error> {
 /// # See also
 ///
 /// [`ozone_optical_depth`]: the optical depth of a column.
-///
 /// # References
-///
 /// - Method: `docs/methods/ozone.md#ozone_column_from_dobson` (kind: definition).
 /// - No source text was read for this function.
 pub fn ozone_column_from_dobson<T: Float>(dobson: T) -> Result<T, Error> {
@@ -144,9 +142,7 @@ pub fn ozone_column_from_dobson<T: Float>(dobson: T) -> Result<T, Error> {
 ///
 /// [`ozone_optical_depth_from_table`]: the cross section from a table;
 /// [`ozone_extinction_magnitude`]: the extinction in magnitudes.
-///
 /// # References
-///
 /// - Method: `docs/methods/ozone.md#ozone_optical_depth` (kind: definition).
 /// - No source text was read for this function.
 pub fn ozone_optical_depth<T: Float>(cross_section: T, dobson: T) -> Result<T, Error> {
@@ -202,9 +198,7 @@ pub fn ozone_optical_depth<T: Float>(cross_section: T, dobson: T) -> Result<T, E
 /// # See also
 ///
 /// [`ozone_optical_depth_from_table`]: the optical depth from the same table.
-///
 /// # References
-///
 /// - Method: `docs/methods/ozone.md#ozone_cross_section_interpolated` (kind: definition).
 /// - No source text was read for this function.
 pub fn ozone_cross_section_interpolated<T: Float>(
@@ -300,9 +294,7 @@ pub fn ozone_cross_section_interpolated<T: Float>(
 /// # See also
 ///
 /// [`ozone_optical_depth`]: one cross section.
-///
 /// # References
-///
 /// - Method: `docs/methods/ozone.md#ozone_optical_depth_from_table` (kind: definition).
 /// - No source text was read for this function.
 pub fn ozone_optical_depth_from_table<T: Float>(
@@ -356,9 +348,7 @@ pub fn ozone_optical_depth_from_table<T: Float>(
 /// # See also
 ///
 /// [`ozone_optical_depth`]: the optical depth.
-///
 /// # References
-///
 /// - Method: `docs/methods/ozone.md#ozone_extinction_magnitude` (kind: derived).
 /// - No source text was read for this function.
 pub fn ozone_extinction_magnitude<T: Float>(optical_depth: T, airmass: T) -> Result<T, Error> {
@@ -440,9 +430,7 @@ fn ozone_column_from_dobson_gradient(_v: [f64; 1]) -> [f64; 1] {
 /// # See also
 ///
 /// [`ozone_column_from_dobson`], the plain call; [`Measured`] and [`Uncertain`].
-///
 /// # References
-///
 /// - Same method and sources as [`ozone_column_from_dobson`].
 pub fn ozone_column_from_dobson_propagate(
     value: [f64; 1],
@@ -482,9 +470,7 @@ pub fn ozone_column_from_dobson_propagate(
 /// # See also
 ///
 /// [`ozone_column_from_dobson`], the plain call; [`Measured`] and [`Uncertain`].
-///
 /// # References
-///
 /// - Same method and sources as [`ozone_column_from_dobson`].
 pub fn ozone_column_from_dobson_u(dobson: Measured<f64>) -> Result<Uncertain<f64>, UncertainError> {
     ozone_column_from_dobson_core([dobson.value()], [dobson.std_dev()], None, true)
@@ -523,9 +509,7 @@ pub fn ozone_column_from_dobson_u(dobson: Measured<f64>) -> Result<Uncertain<f64
 /// # See also
 ///
 /// [`ozone_column_from_dobson`], the plain call; [`Measured`] and [`Uncertain`].
-///
 /// # References
-///
 /// - Same method and sources as [`ozone_column_from_dobson`].
 pub fn ozone_column_from_dobson_u_f32(
     dobson: Measured<f32>,
@@ -616,9 +600,7 @@ fn ozone_optical_depth_gradient(v: [f64; 2]) -> [f64; 2] {
 /// # See also
 ///
 /// [`ozone_optical_depth`], the plain call; [`Measured`] and [`Uncertain`].
-///
 /// # References
-///
 /// - Same method and sources as [`ozone_optical_depth`].
 pub fn ozone_optical_depth_propagate(
     value: [f64; 2],
@@ -658,9 +640,7 @@ pub fn ozone_optical_depth_propagate(
 /// # See also
 ///
 /// [`ozone_optical_depth`], the plain call; [`Measured`] and [`Uncertain`].
-///
 /// # References
-///
 /// - Same method and sources as [`ozone_optical_depth`].
 pub fn ozone_optical_depth_u(
     cross_section: Measured<f64>,
@@ -707,9 +687,7 @@ pub fn ozone_optical_depth_u(
 /// # See also
 ///
 /// [`ozone_optical_depth`], the plain call; [`Measured`] and [`Uncertain`].
-///
 /// # References
-///
 /// - Same method and sources as [`ozone_optical_depth`].
 pub fn ozone_optical_depth_u_f32(
     cross_section: Measured<f32>,
@@ -804,9 +782,7 @@ fn ozone_extinction_magnitude_gradient(v: [f64; 2]) -> [f64; 2] {
 /// # See also
 ///
 /// [`ozone_extinction_magnitude`], the plain call; [`Measured`] and [`Uncertain`].
-///
 /// # References
-///
 /// - Same method and sources as [`ozone_extinction_magnitude`].
 pub fn ozone_extinction_magnitude_propagate(
     value: [f64; 2],
@@ -846,9 +822,7 @@ pub fn ozone_extinction_magnitude_propagate(
 /// # See also
 ///
 /// [`ozone_extinction_magnitude`], the plain call; [`Measured`] and [`Uncertain`].
-///
 /// # References
-///
 /// - Same method and sources as [`ozone_extinction_magnitude`].
 pub fn ozone_extinction_magnitude_u(
     optical_depth: Measured<f64>,
@@ -895,9 +869,7 @@ pub fn ozone_extinction_magnitude_u(
 /// # See also
 ///
 /// [`ozone_extinction_magnitude`], the plain call; [`Measured`] and [`Uncertain`].
-///
 /// # References
-///
 /// - Same method and sources as [`ozone_extinction_magnitude`].
 pub fn ozone_extinction_magnitude_u_f32(
     optical_depth: Measured<f32>,

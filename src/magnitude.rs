@@ -84,9 +84,7 @@ use crate::float::Float;
 ///
 /// - [`flux_ratio_from_magnitude`]: the inverse.
 /// - [`magnitude_sum`]: combines two magnitudes, not a ratio.
-///
 /// # References
-///
 /// - Method: `docs/methods/magnitude.md#magnitude_from_flux_ratio` (kind: definition).
 /// - No source text was read for this function.
 pub fn magnitude_from_flux_ratio<T: Float>(ratio: T) -> Result<T, Error> {
@@ -135,9 +133,7 @@ pub fn magnitude_from_flux_ratio<T: Float>(ratio: T) -> Result<T, Error> {
 ///
 /// - [`magnitude_from_flux_ratio`]: the inverse.
 /// - [`count_rate`]: the ratio relative to an instrument zero point.
-///
 /// # References
-///
 /// - Method: `docs/methods/magnitude.md#flux_ratio_from_magnitude` (kind: definition).
 /// - No source text was read for this function.
 pub fn flux_ratio_from_magnitude<T: Float>(magnitude_difference: T) -> Result<T, Error> {
@@ -189,9 +185,7 @@ pub fn flux_ratio_from_magnitude<T: Float>(magnitude_difference: T) -> Result<T,
 ///
 /// - [`flux_ratio_from_magnitude`]: compares two sources instead of adding them.
 /// - [`magnitude_from_flux_ratio`]: a difference from a flux ratio.
-///
 /// # References
-///
 /// - Method: `docs/methods/magnitude.md#magnitude_sum` (kind: derived).
 /// - No source text was read for this function.
 pub fn magnitude_sum<T: Float>(magnitude_1: T, magnitude_2: T) -> Result<T, Error> {
@@ -245,9 +239,7 @@ pub fn magnitude_sum<T: Float>(magnitude_1: T, magnitude_2: T) -> Result<T, Erro
 ///
 /// - [`distance_from_modulus`]: the inverse.
 /// - [`absolute_magnitude`]: applies the modulus to a magnitude.
-///
 /// # References
-///
 /// - Method: `docs/methods/magnitude.md#distance_modulus` (kind: derived).
 /// - No source text was read for this function.
 pub fn distance_modulus<T: Float>(distance_pc: T) -> Result<T, Error> {
@@ -295,9 +287,7 @@ pub fn distance_modulus<T: Float>(distance_pc: T) -> Result<T, Error> {
 ///
 /// - [`distance_modulus`]: the inverse.
 /// - [`absolute_magnitude`]: takes the distance, not the modulus.
-///
 /// # References
-///
 /// - Method: `docs/methods/magnitude.md#distance_from_modulus` (kind: derived).
 /// - No source text was read for this function.
 pub fn distance_from_modulus<T: Float>(modulus: T) -> Result<T, Error> {
@@ -350,9 +340,7 @@ pub fn distance_from_modulus<T: Float>(modulus: T) -> Result<T, Error> {
 ///
 /// - [`distance_modulus`]: the term subtracted here.
 /// - [`distance_from_modulus`]: the distance from `m - M`.
-///
 /// # References
-///
 /// - Method: `docs/methods/magnitude.md#absolute_magnitude` (kind: derived).
 /// - No source text was read for this function.
 pub fn absolute_magnitude<T: Float>(magnitude: T, distance_pc: T) -> Result<T, Error> {
@@ -403,9 +391,7 @@ pub fn absolute_magnitude<T: Float>(magnitude: T, distance_pc: T) -> Result<T, E
 ///
 /// - [`count_rate`]: turns the pixel magnitude into a rate.
 /// - [`magnitude_sum`]: adds two sources, not a uniform area.
-///
 /// # References
-///
 /// - Method: `docs/methods/magnitude.md#magnitude_per_pixel` (kind: derived).
 /// - No source text was read for this function.
 pub fn magnitude_per_pixel<T: Float>(surface_brightness: T, pixel_area: T) -> Result<T, Error> {
@@ -458,9 +444,7 @@ pub fn magnitude_per_pixel<T: Float>(surface_brightness: T, pixel_area: T) -> Re
 ///
 /// - [`flux_ratio_from_magnitude`]: the same power law without a zero point.
 /// - [`signal_to_noise`](crate::signal_to_noise): uses rates in a CCD equation.
-///
 /// # References
-///
 /// - Method: `docs/methods/magnitude.md#count_rate` (kind: derived).
 /// - No source text was read for this function.
 pub fn count_rate<T: Float>(magnitude: T, zero_point: T) -> Result<T, Error> {
@@ -496,9 +480,7 @@ pub fn count_rate<T: Float>(magnitude: T, zero_point: T) -> Result<T, Error> {
 ///
 /// # See also
 /// - [`magnitude_sum`]: the two-source case, with the same rounding.
-///
 /// # References
-///
 /// - Method: `docs/methods/magnitude.md#magnitude_total` (kind: derived).
 /// - No source text was read for this function.
 pub fn magnitude_total<T: Float>(magnitudes: &[T]) -> Result<T, Error> {
@@ -549,9 +531,7 @@ pub fn magnitude_total<T: Float>(magnitudes: &[T]) -> Result<T, Error> {
 ///
 /// # See also
 /// - [`magnitude_per_pixel`]: the inverse.
-///
 /// # References
-///
 /// - Method: `docs/methods/magnitude.md#surface_brightness` (kind: derived).
 /// - No source text was read for this function.
 pub fn surface_brightness<T: Float>(magnitude: T, pixel_area: T) -> Result<T, Error> {
@@ -585,9 +565,7 @@ pub fn surface_brightness<T: Float>(magnitude: T, pixel_area: T) -> Result<T, Er
 ///
 /// # See also
 /// - [`absolute_magnitude`]: the inverse at the same distance.
-///
 /// # References
-///
 /// - Method: `docs/methods/magnitude.md#apparent_magnitude` (kind: derived).
 /// - No source text was read for this function.
 pub fn apparent_magnitude<T: Float>(absolute: T, distance_pc: T) -> Result<T, Error> {
@@ -622,9 +600,7 @@ pub fn apparent_magnitude<T: Float>(absolute: T, distance_pc: T) -> Result<T, Er
 ///
 /// # See also
 /// - [`magnitude_from_flux_ratio`]: the exact logarithmic flux relation.
-///
 /// # References
-///
 /// - Method: `docs/methods/magnitude.md#magnitude_error_from_snr` (kind: derived).
 /// - No source text was read for this function.
 pub fn magnitude_error_from_snr<T: Float>(snr: T) -> Result<T, Error> {
@@ -700,9 +676,7 @@ fn magnitude_from_flux_ratio_gradient(v: [f64; 1]) -> [f64; 1] {
 /// # See also
 ///
 /// [`magnitude_from_flux_ratio`], the plain call; [`Measured`] and [`Uncertain`].
-///
 /// # References
-///
 /// - Same method and sources as [`magnitude_from_flux_ratio`].
 pub fn magnitude_from_flux_ratio_propagate(
     value: [f64; 1],
@@ -742,9 +716,7 @@ pub fn magnitude_from_flux_ratio_propagate(
 /// # See also
 ///
 /// [`magnitude_from_flux_ratio`], the plain call; [`Measured`] and [`Uncertain`].
-///
 /// # References
-///
 /// - Same method and sources as [`magnitude_from_flux_ratio`].
 pub fn magnitude_from_flux_ratio_u(ratio: Measured<f64>) -> Result<Uncertain<f64>, UncertainError> {
     magnitude_from_flux_ratio_core([ratio.value()], [ratio.std_dev()], None, true).map(|p| p.output)
@@ -782,9 +754,7 @@ pub fn magnitude_from_flux_ratio_u(ratio: Measured<f64>) -> Result<Uncertain<f64
 /// # See also
 ///
 /// [`magnitude_from_flux_ratio`], the plain call; [`Measured`] and [`Uncertain`].
-///
 /// # References
-///
 /// - Same method and sources as [`magnitude_from_flux_ratio`].
 pub fn magnitude_from_flux_ratio_u_f32(
     ratio: Measured<f32>,
@@ -864,9 +834,7 @@ fn flux_ratio_from_magnitude_gradient(v: [f64; 1]) -> [f64; 1] {
 /// # See also
 ///
 /// [`flux_ratio_from_magnitude`], the plain call; [`Measured`] and [`Uncertain`].
-///
 /// # References
-///
 /// - Same method and sources as [`flux_ratio_from_magnitude`].
 pub fn flux_ratio_from_magnitude_propagate(
     value: [f64; 1],
@@ -906,9 +874,7 @@ pub fn flux_ratio_from_magnitude_propagate(
 /// # See also
 ///
 /// [`flux_ratio_from_magnitude`], the plain call; [`Measured`] and [`Uncertain`].
-///
 /// # References
-///
 /// - Same method and sources as [`flux_ratio_from_magnitude`].
 pub fn flux_ratio_from_magnitude_u(
     magnitude_difference: Measured<f64>,
@@ -954,9 +920,7 @@ pub fn flux_ratio_from_magnitude_u(
 /// # See also
 ///
 /// [`flux_ratio_from_magnitude`], the plain call; [`Measured`] and [`Uncertain`].
-///
 /// # References
-///
 /// - Same method and sources as [`flux_ratio_from_magnitude`].
 pub fn flux_ratio_from_magnitude_u_f32(
     magnitude_difference: Measured<f32>,
@@ -1048,9 +1012,7 @@ fn magnitude_sum_gradient(v: [f64; 2]) -> [f64; 2] {
 /// # See also
 ///
 /// [`magnitude_sum`], the plain call; [`Measured`] and [`Uncertain`].
-///
 /// # References
-///
 /// - Same method and sources as [`magnitude_sum`].
 pub fn magnitude_sum_propagate(
     value: [f64; 2],
@@ -1090,9 +1052,7 @@ pub fn magnitude_sum_propagate(
 /// # See also
 ///
 /// [`magnitude_sum`], the plain call; [`Measured`] and [`Uncertain`].
-///
 /// # References
-///
 /// - Same method and sources as [`magnitude_sum`].
 pub fn magnitude_sum_u(
     magnitude_1: Measured<f64>,
@@ -1139,9 +1099,7 @@ pub fn magnitude_sum_u(
 /// # See also
 ///
 /// [`magnitude_sum`], the plain call; [`Measured`] and [`Uncertain`].
-///
 /// # References
-///
 /// - Same method and sources as [`magnitude_sum`].
 pub fn magnitude_sum_u_f32(
     magnitude_1: Measured<f32>,
@@ -1227,9 +1185,7 @@ fn distance_modulus_gradient(v: [f64; 1]) -> [f64; 1] {
 /// # See also
 ///
 /// [`distance_modulus`], the plain call; [`Measured`] and [`Uncertain`].
-///
 /// # References
-///
 /// - Same method and sources as [`distance_modulus`].
 pub fn distance_modulus_propagate(
     value: [f64; 1],
@@ -1269,9 +1225,7 @@ pub fn distance_modulus_propagate(
 /// # See also
 ///
 /// [`distance_modulus`], the plain call; [`Measured`] and [`Uncertain`].
-///
 /// # References
-///
 /// - Same method and sources as [`distance_modulus`].
 pub fn distance_modulus_u(distance_pc: Measured<f64>) -> Result<Uncertain<f64>, UncertainError> {
     distance_modulus_core([distance_pc.value()], [distance_pc.std_dev()], None, true)
@@ -1310,9 +1264,7 @@ pub fn distance_modulus_u(distance_pc: Measured<f64>) -> Result<Uncertain<f64>, 
 /// # See also
 ///
 /// [`distance_modulus`], the plain call; [`Measured`] and [`Uncertain`].
-///
 /// # References
-///
 /// - Same method and sources as [`distance_modulus`].
 pub fn distance_modulus_u_f32(
     distance_pc: Measured<f32>,
@@ -1392,9 +1344,7 @@ fn distance_from_modulus_gradient(v: [f64; 1]) -> [f64; 1] {
 /// # See also
 ///
 /// [`distance_from_modulus`], the plain call; [`Measured`] and [`Uncertain`].
-///
 /// # References
-///
 /// - Same method and sources as [`distance_from_modulus`].
 pub fn distance_from_modulus_propagate(
     value: [f64; 1],
@@ -1434,9 +1384,7 @@ pub fn distance_from_modulus_propagate(
 /// # See also
 ///
 /// [`distance_from_modulus`], the plain call; [`Measured`] and [`Uncertain`].
-///
 /// # References
-///
 /// - Same method and sources as [`distance_from_modulus`].
 pub fn distance_from_modulus_u(modulus: Measured<f64>) -> Result<Uncertain<f64>, UncertainError> {
     distance_from_modulus_core([modulus.value()], [modulus.std_dev()], None, true).map(|p| p.output)
@@ -1474,9 +1422,7 @@ pub fn distance_from_modulus_u(modulus: Measured<f64>) -> Result<Uncertain<f64>,
 /// # See also
 ///
 /// [`distance_from_modulus`], the plain call; [`Measured`] and [`Uncertain`].
-///
 /// # References
-///
 /// - Same method and sources as [`distance_from_modulus`].
 pub fn distance_from_modulus_u_f32(
     modulus: Measured<f32>,
@@ -1565,9 +1511,7 @@ fn absolute_magnitude_gradient(v: [f64; 2]) -> [f64; 2] {
 /// # See also
 ///
 /// [`absolute_magnitude`], the plain call; [`Measured`] and [`Uncertain`].
-///
 /// # References
-///
 /// - Same method and sources as [`absolute_magnitude`].
 pub fn absolute_magnitude_propagate(
     value: [f64; 2],
@@ -1607,9 +1551,7 @@ pub fn absolute_magnitude_propagate(
 /// # See also
 ///
 /// [`absolute_magnitude`], the plain call; [`Measured`] and [`Uncertain`].
-///
 /// # References
-///
 /// - Same method and sources as [`absolute_magnitude`].
 pub fn absolute_magnitude_u(
     magnitude: Measured<f64>,
@@ -1656,9 +1598,7 @@ pub fn absolute_magnitude_u(
 /// # See also
 ///
 /// [`absolute_magnitude`], the plain call; [`Measured`] and [`Uncertain`].
-///
 /// # References
-///
 /// - Same method and sources as [`absolute_magnitude`].
 pub fn absolute_magnitude_u_f32(
     magnitude: Measured<f32>,
@@ -1751,9 +1691,7 @@ fn magnitude_per_pixel_gradient(v: [f64; 2]) -> [f64; 2] {
 /// # See also
 ///
 /// [`magnitude_per_pixel`], the plain call; [`Measured`] and [`Uncertain`].
-///
 /// # References
-///
 /// - Same method and sources as [`magnitude_per_pixel`].
 pub fn magnitude_per_pixel_propagate(
     value: [f64; 2],
@@ -1793,9 +1731,7 @@ pub fn magnitude_per_pixel_propagate(
 /// # See also
 ///
 /// [`magnitude_per_pixel`], the plain call; [`Measured`] and [`Uncertain`].
-///
 /// # References
-///
 /// - Same method and sources as [`magnitude_per_pixel`].
 pub fn magnitude_per_pixel_u(
     surface_brightness: Measured<f64>,
@@ -1842,9 +1778,7 @@ pub fn magnitude_per_pixel_u(
 /// # See also
 ///
 /// [`magnitude_per_pixel`], the plain call; [`Measured`] and [`Uncertain`].
-///
 /// # References
-///
 /// - Same method and sources as [`magnitude_per_pixel`].
 pub fn magnitude_per_pixel_u_f32(
     surface_brightness: Measured<f32>,
@@ -1942,9 +1876,7 @@ fn count_rate_gradient(v: [f64; 2]) -> [f64; 2] {
 /// # See also
 ///
 /// [`count_rate`], the plain call; [`Measured`] and [`Uncertain`].
-///
 /// # References
-///
 /// - Same method and sources as [`count_rate`].
 pub fn count_rate_propagate(
     value: [f64; 2],
@@ -1984,9 +1916,7 @@ pub fn count_rate_propagate(
 /// # See also
 ///
 /// [`count_rate`], the plain call; [`Measured`] and [`Uncertain`].
-///
 /// # References
-///
 /// - Same method and sources as [`count_rate`].
 pub fn count_rate_u(
     magnitude: Measured<f64>,
@@ -2033,9 +1963,7 @@ pub fn count_rate_u(
 /// # See also
 ///
 /// [`count_rate`], the plain call; [`Measured`] and [`Uncertain`].
-///
 /// # References
-///
 /// - Same method and sources as [`count_rate`].
 pub fn count_rate_u_f32(
     magnitude: Measured<f32>,
@@ -2127,9 +2055,7 @@ fn surface_brightness_gradient(v: [f64; 2]) -> [f64; 2] {
 /// # See also
 ///
 /// [`surface_brightness`], the plain call; [`Measured`] and [`Uncertain`].
-///
 /// # References
-///
 /// - Same method and sources as [`surface_brightness`].
 pub fn surface_brightness_propagate(
     value: [f64; 2],
@@ -2169,9 +2095,7 @@ pub fn surface_brightness_propagate(
 /// # See also
 ///
 /// [`surface_brightness`], the plain call; [`Measured`] and [`Uncertain`].
-///
 /// # References
-///
 /// - Same method and sources as [`surface_brightness`].
 pub fn surface_brightness_u(
     magnitude: Measured<f64>,
@@ -2218,9 +2142,7 @@ pub fn surface_brightness_u(
 /// # See also
 ///
 /// [`surface_brightness`], the plain call; [`Measured`] and [`Uncertain`].
-///
 /// # References
-///
 /// - Same method and sources as [`surface_brightness`].
 pub fn surface_brightness_u_f32(
     magnitude: Measured<f32>,
@@ -2312,9 +2234,7 @@ fn apparent_magnitude_gradient(v: [f64; 2]) -> [f64; 2] {
 /// # See also
 ///
 /// [`apparent_magnitude`], the plain call; [`Measured`] and [`Uncertain`].
-///
 /// # References
-///
 /// - Same method and sources as [`apparent_magnitude`].
 pub fn apparent_magnitude_propagate(
     value: [f64; 2],
@@ -2354,9 +2274,7 @@ pub fn apparent_magnitude_propagate(
 /// # See also
 ///
 /// [`apparent_magnitude`], the plain call; [`Measured`] and [`Uncertain`].
-///
 /// # References
-///
 /// - Same method and sources as [`apparent_magnitude`].
 pub fn apparent_magnitude_u(
     absolute: Measured<f64>,
@@ -2403,9 +2321,7 @@ pub fn apparent_magnitude_u(
 /// # See also
 ///
 /// [`apparent_magnitude`], the plain call; [`Measured`] and [`Uncertain`].
-///
 /// # References
-///
 /// - Same method and sources as [`apparent_magnitude`].
 pub fn apparent_magnitude_u_f32(
     absolute: Measured<f32>,
@@ -2487,9 +2403,7 @@ fn magnitude_error_from_snr_gradient(v: [f64; 1]) -> [f64; 1] {
 /// # See also
 ///
 /// [`magnitude_error_from_snr`], the plain call; [`Measured`] and [`Uncertain`].
-///
 /// # References
-///
 /// - Same method and sources as [`magnitude_error_from_snr`].
 pub fn magnitude_error_from_snr_propagate(
     value: [f64; 1],
@@ -2529,9 +2443,7 @@ pub fn magnitude_error_from_snr_propagate(
 /// # See also
 ///
 /// [`magnitude_error_from_snr`], the plain call; [`Measured`] and [`Uncertain`].
-///
 /// # References
-///
 /// - Same method and sources as [`magnitude_error_from_snr`].
 pub fn magnitude_error_from_snr_u(snr: Measured<f64>) -> Result<Uncertain<f64>, UncertainError> {
     magnitude_error_from_snr_core([snr.value()], [snr.std_dev()], None, true).map(|p| p.output)
@@ -2569,9 +2481,7 @@ pub fn magnitude_error_from_snr_u(snr: Measured<f64>) -> Result<Uncertain<f64>, 
 /// # See also
 ///
 /// [`magnitude_error_from_snr`], the plain call; [`Measured`] and [`Uncertain`].
-///
 /// # References
-///
 /// - Same method and sources as [`magnitude_error_from_snr`].
 pub fn magnitude_error_from_snr_u_f32(
     snr: Measured<f32>,

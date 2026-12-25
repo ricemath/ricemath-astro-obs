@@ -106,9 +106,7 @@ struct Ray<T: Float> {
 ///
 /// [`airmass_spherical`](crate::airmass_spherical): uniform-density shell;
 /// [`airmass_plane_parallel`](crate::airmass_plane_parallel): flat-atmosphere limit.
-///
 /// # References
-///
 /// - Method: `docs/methods/chapman.md#airmass_exponential` (kind: derived).
 /// - Chapman, S. (1931), The absorption and dissociative or ionizing effect of monochromatic radiation in an atmosphere on a rotating earth, Proceedings of the Physical Society 43(1), 26-45, doi 10.1088/0959-5309/43/1/305; locator: missing; not read; only named (formula).
 pub fn airmass_exponential<T: Float>(zenith: T, radius_ratio: T) -> Result<T, Error> {
@@ -247,9 +245,7 @@ use crate::uncertain::{Limit, Measured, Propagated, Uncertain, UncertainError, n
 /// # See also
 ///
 /// [`airmass_exponential`], the plain call; [`Measured`] and [`Uncertain`].
-///
 /// # References
-///
 /// - Same method and sources as [`airmass_exponential`].
 pub fn airmass_exponential_propagate(
     value: [f64; 2],
@@ -304,9 +300,7 @@ pub fn airmass_exponential_propagate(
 /// # See also
 ///
 /// [`airmass_exponential`], the plain call; [`Measured`] and [`Uncertain`].
-///
 /// # References
-///
 /// - Same method and sources as [`airmass_exponential`].
 pub fn airmass_exponential_u(
     zenith: Measured<f64>,
@@ -351,9 +345,7 @@ pub fn airmass_exponential_u(
 /// # See also
 ///
 /// [`airmass_exponential`], the plain call; [`Measured`] and [`Uncertain`].
-///
 /// # References
-///
 /// - Same method and sources as [`airmass_exponential`].
 pub fn airmass_exponential_u_f32(
     zenith: Measured<f32>,

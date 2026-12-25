@@ -70,8 +70,7 @@ def load_toml(path: pathlib.Path) -> dict:
 
 def slug(heading: str) -> str:
     """Return the anchor that GitHub makes from a heading text."""
-    s = re.sub(r"[^\w\- ]", "", heading.strip().lower().replace("`", ""))
-    return s.replace(" ", "-")
+    return re.sub(r"[^\w\- ]", "", heading.strip().lower().replace("`", "")).replace(" ", "-")
 
 
 def method_section(root: pathlib.Path, ref: str) -> str | None:
@@ -245,7 +244,7 @@ def cite(w: dict) -> str:
     if w.get("doi"):
         s += f", doi {w['doi']}"
     elif w.get("url"):
-        s += f", {w['url']}"
+        s += f", <{w['url']}>"
     return s
 
 
@@ -308,7 +307,7 @@ def page(reg: Register) -> str:
 
 def refs_block(e: dict, works: dict) -> list[str]:
     """Return the doc comment lines (`# References`) of one function."""
-    lines = ["///", "/// # References", "///"]
+    lines = ["/// # References"]
     if e["kind"] == "same-as":
         return [*lines, f"/// - Same method and sources as [`{e['of']}`]."]
     lines.append(f"/// - Method: `{e['method']}` (kind: {e['kind']}).")
@@ -369,13 +368,13 @@ def functions_page(reg: Register, text: str) -> str:
     lines = [ln for ln in text.split("\n") if not ln.startswith("**Sources:**")]
     out: list[str] = []
     name = None
-    for ln in [*lines, "### "]:
+    for ln in (*lines, "### "):
         if ln.startswith("#") and name is not None:
             while out and out[-1] == "":
                 out.pop()
             src = sources_line(reg, name)
             if src:
-                out += ["", src]
+                out.append(src)
             out.append("")
         if ln.startswith("### "):
             parts = ln[4:].replace("`", "").split()
@@ -429,13 +428,13 @@ def write(root: pathlib.Path) -> None:
             path.write_text(text)
 
 
-def main() -> int:
+def main(argv: list[str] | None = None) -> int:
     """Run --check or --write."""
     ap = argparse.ArgumentParser()
     ap.add_argument("--check", action="store_true")
     ap.add_argument("--write", action="store_true")
     ap.add_argument("--root", default=str(pathlib.Path(__file__).resolve().parent.parent))
-    a = ap.parse_args()
+    a = ap.parse_args(argv)
     root = pathlib.Path(a.root)
     if a.write:
         write(root)

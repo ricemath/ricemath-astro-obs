@@ -12,6 +12,7 @@ import io
 import pathlib
 import sys
 import tempfile
+from typing import Any
 
 TOOL = pathlib.Path(__file__).resolve().parent.parent.parent / "tools" / "bibliography.py"
 SRC = "pub fn alpha(x: f64) -> f64 {\n    x\n}\n\npub fn beta(x: f64) -> f64 {\n    x\n}\n"
@@ -30,9 +31,10 @@ PUB_NONE = PUB.replace('"direct"', '"none"').replace('"p. 1"', '"missing"')
 FUNCTIONS = "docs/bibliography/functions.toml"
 
 
-def load_tool() -> object:
+def load_tool() -> Any:
     """Load tools/bibliography.py as a module."""
     spec = importlib.util.spec_from_file_location("bibliography_tool", TOOL)
+    assert spec is not None and spec.loader is not None
     module = importlib.util.module_from_spec(spec)
     sys.modules["bibliography_tool"] = module
     spec.loader.exec_module(module)
@@ -60,10 +62,9 @@ def sample(files: dict[str, str]) -> pathlib.Path:
 def run(root: pathlib.Path, *flag: str) -> tuple[int, str]:
     """Run the tool on a sample and return the exit code and the output."""
     tool = load_tool()
-    sys.argv = ["bibliography.py", "--root", str(root), *flag]
     buffer = io.StringIO()
     with contextlib.redirect_stdout(buffer):
-        code = tool.main()
+        code = tool.main(["--root", str(root), *flag])
     return code, buffer.getvalue()
 
 
