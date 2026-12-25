@@ -406,7 +406,11 @@ def build_seed_and_optics() -> list[Fn]:
                 name,
                 [("zenith", rule)],
                 32,
-                [[z] for z in [*ZEN, *([math.radians(lim)] if lim else [])] if z <= math.radians(lim or 90)],
+                [
+                    [z]
+                    for z in [*ZEN, *([math.radians(lim)] if lim else [])]
+                    if z <= math.radians(lim or 90)
+                ],
                 [1.0],
             )
             for name, rule, lim in [
