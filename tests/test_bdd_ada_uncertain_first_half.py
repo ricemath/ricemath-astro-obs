@@ -56,7 +56,7 @@ FIRST_HALF = [
 
 
 def run_ada_program(program: str, tmp_path_factory: pytest.TempPathFactory) -> str:
-    """Step: build the Ada programs and run one of them; shared by the first-half and remaining tests."""
+    """Step: build the Ada programs and run one; shared by the first-half and remaining tests."""
     gprbuild = shutil.which("gprbuild")
     if gprbuild is None:
         pytest.skip("gprbuild is not installed")
@@ -74,8 +74,8 @@ def run_ada_program(program: str, tmp_path_factory: pytest.TempPathFactory) -> s
     )
     assert build.returncode == 0, build.stderr
     run = subprocess.run(
-        ["/" + program, "tests/data/uncertain_reference.tsv"],  # literal argv
-        executable=str(obj / "example" / program),
+        ["/program", "tests/data/uncertain_reference.tsv"],  # literal argv
+        executable=str(obj / "example" / program),  # argv[0] is only a name
         cwd=ROOT,
         capture_output=True,
         text=True,
