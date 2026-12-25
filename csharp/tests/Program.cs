@@ -37,6 +37,7 @@ internal static class Program
             Uncertain.NearLimitWarning();
             Uncertain.Errors();
             Errors();
+            SettingsTests.Run();
             Threads();
             Loader();
             Console.WriteLine("csharp tests: all passed");
