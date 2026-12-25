@@ -120,10 +120,10 @@ def test_functions_without_settings_keep_their_bits() -> None:
     assert math.copysign(1, plain) == 1
     assert _fn("dawes_limit", 100.0, settings=s) == plain
     assert _fn("ab_magnitude", 1e-26) == _fn("ab_magnitude", 1e-26, settings=s)
-    assert _fn("dust_extinction_ratio", 0, 0.55, 3.1) == _fn("dust_extinction_ratio", 
+    assert _fn("dust_extinction_ratio", 0, 0.55, 3.1) == _fn("dust_extinction_ratio",
         0.55, settings=_curve("ccm89", 3.1)
     )
-    assert _fn("air_refractivity", 0, 5500.0) == _fn("air_refractivity", 
+    assert _fn("air_refractivity", 0, 5500.0) == _fn("air_refractivity",
         5500.0, settings=_named("air_index", "ciddor1996")
     )
 
