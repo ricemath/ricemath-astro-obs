@@ -255,6 +255,9 @@ fn iterate(start: f64, f: impl Fn(f64) -> Result<f64, Error>) -> Result<f64, Err
 /// let r = air_refractivity(&AIR_CIDDOR_1996, 5000.0).unwrap();
 /// assert!(r > 2.78e-4 && r < 2.80e-4);
 /// ```
+/// # References
+/// - Method: `docs/methods/spectrum.md#air_refractivity` (kind: published).
+/// - No source text was read for this function.
 pub fn air_refractivity(set: &AirIndexSet, vacuum_wavelength: f64) -> Result<f64, Error> {
     check_air_wavelength("vacuum_wavelength", vacuum_wavelength)?;
     match set.formula {
@@ -297,6 +300,9 @@ pub fn air_refractivity(set: &AirIndexSet, vacuum_wavelength: f64) -> Result<f64
 /// let air = air_wavelength_from_vacuum(&AIR_IUGG_1999, 5000.0).unwrap();
 /// assert!(air < 5000.0 && air > 4998.0);
 /// ```
+/// # References
+/// - Method: `docs/methods/spectrum.md#air_wavelength_from_vacuum` (kind: published).
+/// - No source text was read for this function.
 pub fn air_wavelength_from_vacuum(set: &AirIndexSet, vacuum_wavelength: f64) -> Result<f64, Error> {
     check_air_wavelength("vacuum_wavelength", vacuum_wavelength)?;
     match set.formula {
@@ -339,6 +345,9 @@ pub fn air_wavelength_from_vacuum(set: &AirIndexSet, vacuum_wavelength: f64) -> 
 /// let vac = vacuum_wavelength_from_air(&AIR_EDLEN_1953, 6562.8).unwrap();
 /// assert!(vac > 6562.8 && vac < 6565.0);
 /// ```
+/// # References
+/// - Method: `docs/methods/spectrum.md#vacuum_wavelength_from_air` (kind: published).
+/// - No source text was read for this function.
 pub fn vacuum_wavelength_from_air(set: &AirIndexSet, air_wavelength: f64) -> Result<f64, Error> {
     check_air_wavelength("air_wavelength", air_wavelength)?;
     match set.formula {
@@ -382,6 +391,9 @@ pub fn vacuum_wavelength_from_air(set: &AirIndexSet, air_wavelength: f64) -> Res
 /// let v = velocity_from_redshift(VelocityConvention::Radio, 1.0).unwrap();
 /// assert!((v - SPEED_OF_LIGHT_KM_S / 2.0).abs() < 1e-9);
 /// ```
+/// # References
+/// - Method: `docs/methods/spectrum.md#velocity_from_redshift` (kind: derived).
+/// - No source text was read for this function.
 pub fn velocity_from_redshift(convention: VelocityConvention, redshift: f64) -> Result<f64, Error> {
     check_finite("redshift", redshift)?;
     if redshift <= -1.0 {
@@ -436,6 +448,9 @@ pub fn velocity_from_redshift(convention: VelocityConvention, redshift: f64) -> 
 /// let back = velocity_from_redshift(VelocityConvention::Relativistic, z).unwrap();
 /// assert!((back - v).abs() < 1e-8);
 /// ```
+/// # References
+/// - Method: `docs/methods/spectrum.md#redshift_from_velocity` (kind: derived).
+/// - No source text was read for this function.
 pub fn redshift_from_velocity(
     convention: VelocityConvention,
     velocity_km_s: f64,
@@ -501,6 +516,9 @@ pub fn redshift_from_velocity(
 /// let v = velocity_from_wavelength(VelocityConvention::Optical, 6600.0, 6562.8).unwrap();
 /// assert!((v - 1699.2).abs() < 1.0);
 /// ```
+/// # References
+/// - Method: `docs/methods/spectrum.md#velocity_from_wavelength` (kind: derived).
+/// - No source text was read for this function.
 pub fn velocity_from_wavelength(
     convention: VelocityConvention,
     wavelength: f64,
@@ -551,6 +569,9 @@ pub fn velocity_from_wavelength(
 /// let v = line_width_km_s(1.0, 5000.0).unwrap();
 /// assert!((v - 59.9584916).abs() < 1e-6);
 /// ```
+/// # References
+/// - Method: `docs/methods/spectrum.md#line_width_km_s` (kind: definition).
+/// - No source text was read for this function.
 pub fn line_width_km_s(width: f64, wavelength: f64) -> Result<f64, Error> {
     check_finite("width", width)?;
     if width < 0.0 {
@@ -588,6 +609,9 @@ pub fn line_width_km_s(width: f64, wavelength: f64) -> Result<f64, Error> {
 /// use ricemath_astro_obs::spectrum::*;
 /// assert_eq!(line_width_intrinsic(5.0, 3.0).unwrap(), 4.0);
 /// ```
+/// # References
+/// - Method: `docs/methods/spectrum.md#line_width_intrinsic` (kind: derived).
+/// - No source text was read for this function.
 pub fn line_width_intrinsic(observed_width: f64, instrumental_width: f64) -> Result<f64, Error> {
     check_positive("observed_width", observed_width)?;
     check_finite("instrumental_width", instrumental_width)?;
@@ -635,6 +659,9 @@ pub fn line_width_intrinsic(observed_width: f64, instrumental_width: f64) -> Res
 /// let k = k_correction_power_law(1.0, 0.0).unwrap();
 /// assert!((k + 0.75257498915995).abs() < 1e-12);
 /// ```
+/// # References
+/// - Method: `docs/methods/spectrum.md#k_correction_power_law` (kind: derived).
+/// - No source text was read for this function.
 pub fn k_correction_power_law(redshift: f64, spectral_index: f64) -> Result<f64, Error> {
     check_finite("redshift", redshift)?;
     if redshift <= -1.0 {
@@ -677,6 +704,9 @@ pub fn k_correction_power_law(redshift: f64, spectral_index: f64) -> Result<f64,
 /// let b = log10_nu_l_nu(10.0, 5000.0, 1.0e6).unwrap();
 /// assert!((b - a - 1.0).abs() < 1e-12);
 /// ```
+/// # References
+/// - Method: `docs/methods/spectrum.md#log10_nu_l_nu` (kind: derived).
+/// - No source text was read for this function.
 pub fn log10_nu_l_nu(
     flux_density_jy: f64,
     wavelength: f64,
@@ -725,6 +755,8 @@ use crate::settings::Settings;
 /// use ricemath_astro_obs::{settings::Settings, spectrum::air_refractivity_with};
 /// assert!(air_refractivity_with(&Settings::DEFAULT, 5000.0).unwrap() > 0.0);
 /// ```
+/// # References
+/// - Same method and sources as [`air_refractivity`].
 pub fn air_refractivity_with(settings: &Settings, vacuum_wavelength: f64) -> Result<f64, Error> {
     air_refractivity(&settings.air_index, vacuum_wavelength)
 }
@@ -753,6 +785,8 @@ pub fn air_refractivity_with(settings: &Settings, vacuum_wavelength: f64) -> Res
 /// use ricemath_astro_obs::{settings::Settings, spectrum::air_wavelength_from_vacuum_with};
 /// assert!(air_wavelength_from_vacuum_with(&Settings::DEFAULT, 5000.0).unwrap() < 5000.0);
 /// ```
+/// # References
+/// - Same method and sources as [`air_wavelength_from_vacuum`].
 pub fn air_wavelength_from_vacuum_with(
     settings: &Settings,
     vacuum_wavelength: f64,
@@ -784,6 +818,8 @@ pub fn air_wavelength_from_vacuum_with(
 /// use ricemath_astro_obs::{settings::Settings, spectrum::vacuum_wavelength_from_air_with};
 /// assert!(vacuum_wavelength_from_air_with(&Settings::DEFAULT, 5000.0).unwrap() > 5000.0);
 /// ```
+/// # References
+/// - Same method and sources as [`vacuum_wavelength_from_air`].
 pub fn vacuum_wavelength_from_air_with(
     settings: &Settings,
     air_wavelength: f64,
@@ -815,6 +851,8 @@ pub fn vacuum_wavelength_from_air_with(
 /// use ricemath_astro_obs::{settings::Settings, spectrum::velocity_from_redshift_with};
 /// assert!(velocity_from_redshift_with(&Settings::DEFAULT, 0.1).unwrap() > 29_000.0);
 /// ```
+/// # References
+/// - Same method and sources as [`velocity_from_redshift`].
 pub fn velocity_from_redshift_with(settings: &Settings, redshift: f64) -> Result<f64, Error> {
     velocity_from_redshift(settings.velocity_convention, redshift)
 }
@@ -843,6 +881,8 @@ pub fn velocity_from_redshift_with(settings: &Settings, redshift: f64) -> Result
 /// use ricemath_astro_obs::{settings::Settings, spectrum::redshift_from_velocity_with};
 /// assert_eq!(redshift_from_velocity_with(&Settings::DEFAULT, 0.0).unwrap(), 0.0);
 /// ```
+/// # References
+/// - Same method and sources as [`redshift_from_velocity`].
 pub fn redshift_from_velocity_with(settings: &Settings, velocity_km_s: f64) -> Result<f64, Error> {
     redshift_from_velocity(settings.velocity_convention, velocity_km_s)
 }
@@ -871,6 +911,8 @@ pub fn redshift_from_velocity_with(settings: &Settings, velocity_km_s: f64) -> R
 /// use ricemath_astro_obs::{settings::Settings, spectrum::velocity_from_wavelength_with};
 /// assert_eq!(velocity_from_wavelength_with(&Settings::DEFAULT, 5000.0, 5000.0).unwrap(), 0.0);
 /// ```
+/// # References
+/// - Same method and sources as [`velocity_from_wavelength`].
 pub fn velocity_from_wavelength_with(
     settings: &Settings,
     wavelength: f64,

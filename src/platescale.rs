@@ -80,6 +80,9 @@ use crate::float::Float;
 ///
 /// - [`angular_size`]: the exact angle of a finite centred length.
 /// - [`focal_plane_angle`]: the field angle of an off-axis point.
+/// # References
+/// - Method: `docs/methods/platescale.md#plate_scale` (kind: derived).
+/// - No source text was read for this function.
 pub fn plate_scale<T: Float>(focal_length: T) -> Result<T, Error> {
     check_positive("focal_length", focal_length)?;
     value(T::ONE / focal_length)
@@ -126,6 +129,9 @@ pub fn plate_scale<T: Float>(focal_length: T) -> Result<T, Error> {
 /// - [`size_from_angle`]: the inverse.
 /// - [`plate_scale`]: the small-angle factor at the axis.
 /// - [`focal_plane_angle`]: measured from the axis to one point.
+/// # References
+/// - Method: `docs/methods/platescale.md#angular_size` (kind: derived).
+/// - No source text was read for this function.
 pub fn angular_size<T: Float>(size: T, focal_length: T) -> Result<T, Error> {
     check_closed("size", size, T::ZERO, T::MAX, "must be nonnegative")?;
     check_positive("focal_length", focal_length)?;
@@ -172,6 +178,9 @@ pub fn angular_size<T: Float>(size: T, focal_length: T) -> Result<T, Error> {
 ///
 /// - [`angular_size`]: the inverse.
 /// - [`focal_plane_offset`]: measured from the axis to one point.
+/// # References
+/// - Method: `docs/methods/platescale.md#size_from_angle` (kind: derived).
+/// - No source text was read for this function.
 pub fn size_from_angle<T: Float>(angle: T, focal_length: T) -> Result<T, Error> {
     check_half_open("angle", angle, T::ZERO, T::PI, "must be in [0, pi)")?;
     check_positive("focal_length", focal_length)?;
@@ -219,6 +228,9 @@ pub fn size_from_angle<T: Float>(angle: T, focal_length: T) -> Result<T, Error> 
 ///
 /// - [`focal_plane_offset`]: the inverse.
 /// - [`angular_size`]: the angle of a length centred on the axis.
+/// # References
+/// - Method: `docs/methods/platescale.md#focal_plane_angle` (kind: derived).
+/// - No source text was read for this function.
 pub fn focal_plane_angle<T: Float>(offset: T, focal_length: T) -> Result<T, Error> {
     check_finite("offset", offset)?;
     check_positive("focal_length", focal_length)?;
@@ -267,6 +279,9 @@ pub fn focal_plane_angle<T: Float>(offset: T, focal_length: T) -> Result<T, Erro
 ///
 /// - [`focal_plane_angle`]: the inverse.
 /// - [`size_from_angle`]: the full length of a centred angle.
+/// # References
+/// - Method: `docs/methods/platescale.md#focal_plane_offset` (kind: derived).
+/// - No source text was read for this function.
 pub fn focal_plane_offset<T: Float>(angle: T, focal_length: T) -> Result<T, Error> {
     if !(angle.is_finite() && angle.abs() < T::FRAC_PI_2) {
         return Err(invalid(
@@ -320,6 +335,9 @@ pub fn focal_plane_offset<T: Float>(angle: T, focal_length: T) -> Result<T, Erro
 ///
 /// - [`plate_scale`]: converts a small focal-plane length to an angle.
 /// - [`size_from_angle`]: the length that an angle covers.
+/// # References
+/// - Method: `docs/methods/platescale.md#diffraction_limit` (kind: derived).
+/// - No source text was read for this function.
 pub fn diffraction_limit<T: Float>(wavelength: T, aperture: T) -> Result<T, Error> {
     check_positive("wavelength", wavelength)?;
     check_positive("aperture", aperture)?;
@@ -401,6 +419,8 @@ fn plate_scale_gradient(v: [f64; 1]) -> [f64; 1] {
 /// # See also
 ///
 /// [`plate_scale`], the plain call; [`Measured`] and [`Uncertain`].
+/// # References
+/// - Same method and sources as [`plate_scale`].
 pub fn plate_scale_propagate(
     value: [f64; 1],
     std_dev: [f64; 1],
@@ -439,6 +459,8 @@ pub fn plate_scale_propagate(
 /// # See also
 ///
 /// [`plate_scale`], the plain call; [`Measured`] and [`Uncertain`].
+/// # References
+/// - Same method and sources as [`plate_scale`].
 pub fn plate_scale_u(focal_length: Measured<f64>) -> Result<Uncertain<f64>, UncertainError> {
     plate_scale_core([focal_length.value()], [focal_length.std_dev()], None, true).map(|p| p.output)
 }
@@ -475,6 +497,8 @@ pub fn plate_scale_u(focal_length: Measured<f64>) -> Result<Uncertain<f64>, Unce
 /// # See also
 ///
 /// [`plate_scale`], the plain call; [`Measured`] and [`Uncertain`].
+/// # References
+/// - Same method and sources as [`plate_scale`].
 pub fn plate_scale_u_f32(focal_length: Measured<f32>) -> Result<Uncertain<f32>, UncertainError> {
     let x = plate_scale(focal_length.value())?;
     let p = plate_scale_core(
@@ -563,6 +587,8 @@ fn angular_size_gradient(v: [f64; 2]) -> [f64; 2] {
 /// # See also
 ///
 /// [`angular_size`], the plain call; [`Measured`] and [`Uncertain`].
+/// # References
+/// - Same method and sources as [`angular_size`].
 pub fn angular_size_propagate(
     value: [f64; 2],
     std_dev: [f64; 2],
@@ -601,6 +627,8 @@ pub fn angular_size_propagate(
 /// # See also
 ///
 /// [`angular_size`], the plain call; [`Measured`] and [`Uncertain`].
+/// # References
+/// - Same method and sources as [`angular_size`].
 pub fn angular_size_u(
     size: Measured<f64>,
     focal_length: Measured<f64>,
@@ -646,6 +674,8 @@ pub fn angular_size_u(
 /// # See also
 ///
 /// [`angular_size`], the plain call; [`Measured`] and [`Uncertain`].
+/// # References
+/// - Same method and sources as [`angular_size`].
 pub fn angular_size_u_f32(
     size: Measured<f32>,
     focal_length: Measured<f32>,
@@ -736,6 +766,8 @@ fn size_from_angle_gradient(v: [f64; 2]) -> [f64; 2] {
 /// # See also
 ///
 /// [`size_from_angle`], the plain call; [`Measured`] and [`Uncertain`].
+/// # References
+/// - Same method and sources as [`size_from_angle`].
 pub fn size_from_angle_propagate(
     value: [f64; 2],
     std_dev: [f64; 2],
@@ -774,6 +806,8 @@ pub fn size_from_angle_propagate(
 /// # See also
 ///
 /// [`size_from_angle`], the plain call; [`Measured`] and [`Uncertain`].
+/// # References
+/// - Same method and sources as [`size_from_angle`].
 pub fn size_from_angle_u(
     angle: Measured<f64>,
     focal_length: Measured<f64>,
@@ -819,6 +853,8 @@ pub fn size_from_angle_u(
 /// # See also
 ///
 /// [`size_from_angle`], the plain call; [`Measured`] and [`Uncertain`].
+/// # References
+/// - Same method and sources as [`size_from_angle`].
 pub fn size_from_angle_u_f32(
     angle: Measured<f32>,
     focal_length: Measured<f32>,
@@ -912,6 +948,8 @@ fn focal_plane_angle_gradient(v: [f64; 2]) -> [f64; 2] {
 /// # See also
 ///
 /// [`focal_plane_angle`], the plain call; [`Measured`] and [`Uncertain`].
+/// # References
+/// - Same method and sources as [`focal_plane_angle`].
 pub fn focal_plane_angle_propagate(
     value: [f64; 2],
     std_dev: [f64; 2],
@@ -950,6 +988,8 @@ pub fn focal_plane_angle_propagate(
 /// # See also
 ///
 /// [`focal_plane_angle`], the plain call; [`Measured`] and [`Uncertain`].
+/// # References
+/// - Same method and sources as [`focal_plane_angle`].
 pub fn focal_plane_angle_u(
     offset: Measured<f64>,
     focal_length: Measured<f64>,
@@ -995,6 +1035,8 @@ pub fn focal_plane_angle_u(
 /// # See also
 ///
 /// [`focal_plane_angle`], the plain call; [`Measured`] and [`Uncertain`].
+/// # References
+/// - Same method and sources as [`focal_plane_angle`].
 pub fn focal_plane_angle_u_f32(
     offset: Measured<f32>,
     focal_length: Measured<f32>,
@@ -1088,6 +1130,8 @@ fn focal_plane_offset_gradient(v: [f64; 2]) -> [f64; 2] {
 /// # See also
 ///
 /// [`focal_plane_offset`], the plain call; [`Measured`] and [`Uncertain`].
+/// # References
+/// - Same method and sources as [`focal_plane_offset`].
 pub fn focal_plane_offset_propagate(
     value: [f64; 2],
     std_dev: [f64; 2],
@@ -1126,6 +1170,8 @@ pub fn focal_plane_offset_propagate(
 /// # See also
 ///
 /// [`focal_plane_offset`], the plain call; [`Measured`] and [`Uncertain`].
+/// # References
+/// - Same method and sources as [`focal_plane_offset`].
 pub fn focal_plane_offset_u(
     angle: Measured<f64>,
     focal_length: Measured<f64>,
@@ -1171,6 +1217,8 @@ pub fn focal_plane_offset_u(
 /// # See also
 ///
 /// [`focal_plane_offset`], the plain call; [`Measured`] and [`Uncertain`].
+/// # References
+/// - Same method and sources as [`focal_plane_offset`].
 pub fn focal_plane_offset_u_f32(
     angle: Measured<f32>,
     focal_length: Measured<f32>,
@@ -1275,6 +1323,8 @@ fn diffraction_limit_gradient(v: [f64; 2]) -> [f64; 2] {
 /// # See also
 ///
 /// [`diffraction_limit`], the plain call; [`Measured`] and [`Uncertain`].
+/// # References
+/// - Same method and sources as [`diffraction_limit`].
 pub fn diffraction_limit_propagate(
     value: [f64; 2],
     std_dev: [f64; 2],
@@ -1313,6 +1363,8 @@ pub fn diffraction_limit_propagate(
 /// # See also
 ///
 /// [`diffraction_limit`], the plain call; [`Measured`] and [`Uncertain`].
+/// # References
+/// - Same method and sources as [`diffraction_limit`].
 pub fn diffraction_limit_u(
     wavelength: Measured<f64>,
     aperture: Measured<f64>,
@@ -1358,6 +1410,8 @@ pub fn diffraction_limit_u(
 /// # See also
 ///
 /// [`diffraction_limit`], the plain call; [`Measured`] and [`Uncertain`].
+/// # References
+/// - Same method and sources as [`diffraction_limit`].
 pub fn diffraction_limit_u_f32(
     wavelength: Measured<f32>,
     aperture: Measured<f32>,

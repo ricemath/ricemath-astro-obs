@@ -10,6 +10,14 @@ Data checked: Crossref register, 2026-12-25 (publication data only; the work was
 
 - `airmass_exponential`: formula; locator missing; not read; only named.
 
+## fried1966
+
+Fried, D. L. (1966), Optical Resolution Through a Randomly Inhomogeneous Medium for Very Long and Very Short Exposures, Journal of the Optical Society of America 56(10), 1372, doi 10.1364/josa.56.001372.
+
+Data checked: Crossref register, 2026-12-25 (publication data only; the work was not read).
+
+- `seeing_fwhm_fried`: formula; locator missing; not read; only named.
+
 ## kasten1989
 
 Kasten, F.; Young, A. T. (1989), Revised optical air mass tables and approximation formula, Applied Optics 28(22), 4735, doi 10.1364/ao.28.004735.

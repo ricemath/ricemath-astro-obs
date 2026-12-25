@@ -63,6 +63,9 @@ use crate::float::Float;
 /// # See also
 ///
 /// - [`diffraction_limit`](crate::diffraction_limit): the Airy first-dark-ring radius.
+/// # References
+/// - Method: `docs/methods/seeing.md#dawes_limit` (kind: published).
+/// - No source text was read for this function.
 pub fn dawes_limit<T: Float>(aperture: T) -> Result<T, Error> {
     check_positive("aperture", aperture)?;
     let arcsec = T::from(116_u16) / aperture;
@@ -116,6 +119,9 @@ pub fn dawes_limit<T: Float>(aperture: T) -> Result<T, Error> {
 /// # See also
 ///
 /// - [`seeing_fwhm_power`]: the seeing at another wavelength.
+/// # References
+/// - Method: `docs/methods/seeing.md#seeing_fwhm_fried` (kind: published).
+/// - Fried, D. L. (1966), Optical Resolution Through a Randomly Inhomogeneous Medium for Very Long and Very Short Exposures, Journal of the Optical Society of America 56(10), 1372, doi 10.1364/josa.56.001372; locator: missing; not read; only named (formula).
 pub fn seeing_fwhm_fried<T: Float>(wavelength: T, r0: T) -> Result<T, Error> {
     check_positive("wavelength", wavelength)?;
     check_positive("r0", r0)?;
@@ -169,6 +175,9 @@ pub fn seeing_fwhm_fried<T: Float>(wavelength: T, r0: T) -> Result<T, Error> {
 /// # See also
 ///
 /// - [`seeing_fwhm_fried`]: the seeing from `r0` at one wavelength.
+/// # References
+/// - Method: `docs/methods/seeing.md#seeing_fwhm_power` (kind: textbook).
+/// - No source text was read for this function.
 pub fn seeing_fwhm_power<T: Float>(
     fwhm_ref: T,
     wavelength: T,
@@ -207,6 +216,8 @@ use crate::settings::{SEEING_EXPONENT, Settings};
 /// use ricemath_astro_obs::{seeing::dawes_limit_with, settings::Settings};
 /// assert!(dawes_limit_with(&Settings::DEFAULT, 100.0).unwrap() > 0.0);
 /// ```
+/// # References
+/// - Same method and sources as [`dawes_limit`].
 pub fn dawes_limit_with(settings: &Settings, aperture: f64) -> Result<f64, Error> {
     check_positive("aperture", aperture)?;
     let arcsec = settings.dawes_coefficient / aperture;
@@ -237,6 +248,8 @@ pub fn dawes_limit_with(settings: &Settings, aperture: f64) -> Result<f64, Error
 /// use ricemath_astro_obs::{seeing::seeing_fwhm_fried_with, settings::Settings};
 /// assert!(seeing_fwhm_fried_with(&Settings::DEFAULT, 5.0e-7, 0.1).unwrap() > 0.0);
 /// ```
+/// # References
+/// - Same method and sources as [`seeing_fwhm_fried`].
 pub fn seeing_fwhm_fried_with(settings: &Settings, wavelength: f64, r0: f64) -> Result<f64, Error> {
     check_positive("wavelength", wavelength)?;
     check_positive("r0", r0)?;
@@ -269,6 +282,8 @@ pub fn seeing_fwhm_fried_with(settings: &Settings, wavelength: f64, r0: f64) -> 
 /// use ricemath_astro_obs::{seeing::seeing_fwhm_power_with, settings::Settings};
 /// assert!(seeing_fwhm_power_with(&Settings::DEFAULT, 1.0, 1.0, 1.0).unwrap() == 1.0);
 /// ```
+/// # References
+/// - Same method and sources as [`seeing_fwhm_power`].
 pub fn seeing_fwhm_power_with(
     settings: &Settings,
     fwhm_ref: f64,
@@ -356,6 +371,8 @@ fn dawes_limit_core(
 /// # See also
 ///
 /// [`dawes_limit`], the plain call; [`Measured`] and [`Uncertain`].
+/// # References
+/// - Same method and sources as [`dawes_limit`].
 pub fn dawes_limit_propagate(
     value: [f64; 1],
     std_dev: [f64; 1],
@@ -396,6 +413,8 @@ pub fn dawes_limit_propagate(
 /// # See also
 ///
 /// [`dawes_limit`], the plain call; [`Measured`] and [`Uncertain`].
+/// # References
+/// - Same method and sources as [`dawes_limit`].
 pub fn dawes_limit_u(aperture: Measured<f64>) -> Result<Uncertain<f64>, UncertainError> {
     dawes_limit_core([aperture.value()], [aperture.std_dev()], None, true).map(|p| p.output)
 }
@@ -433,6 +452,8 @@ pub fn dawes_limit_u(aperture: Measured<f64>) -> Result<Uncertain<f64>, Uncertai
 /// # See also
 ///
 /// [`dawes_limit`], the plain call; [`Measured`] and [`Uncertain`].
+/// # References
+/// - Same method and sources as [`dawes_limit`].
 pub fn dawes_limit_u_f32(aperture: Measured<f32>) -> Result<Uncertain<f32>, UncertainError> {
     let x = dawes_limit(aperture.value())?;
     let p = dawes_limit_core(
@@ -519,6 +540,8 @@ fn seeing_fwhm_fried_core(
 /// # See also
 ///
 /// [`seeing_fwhm_fried`], the plain call; [`Measured`] and [`Uncertain`].
+/// # References
+/// - Same method and sources as [`seeing_fwhm_fried`].
 pub fn seeing_fwhm_fried_propagate(
     value: [f64; 2],
     std_dev: [f64; 2],
@@ -560,6 +583,8 @@ pub fn seeing_fwhm_fried_propagate(
 /// # See also
 ///
 /// [`seeing_fwhm_fried`], the plain call; [`Measured`] and [`Uncertain`].
+/// # References
+/// - Same method and sources as [`seeing_fwhm_fried`].
 pub fn seeing_fwhm_fried_u(
     wavelength: Measured<f64>,
     r0: Measured<f64>,
@@ -607,6 +632,8 @@ pub fn seeing_fwhm_fried_u(
 /// # See also
 ///
 /// [`seeing_fwhm_fried`], the plain call; [`Measured`] and [`Uncertain`].
+/// # References
+/// - Same method and sources as [`seeing_fwhm_fried`].
 pub fn seeing_fwhm_fried_u_f32(
     wavelength: Measured<f32>,
     r0: Measured<f32>,
@@ -702,6 +729,8 @@ fn seeing_fwhm_power_core(
 /// # See also
 ///
 /// [`seeing_fwhm_power`], the plain call; [`Measured`] and [`Uncertain`].
+/// # References
+/// - Same method and sources as [`seeing_fwhm_power`].
 pub fn seeing_fwhm_power_propagate(
     value: [f64; 3],
     std_dev: [f64; 3],
@@ -744,6 +773,8 @@ pub fn seeing_fwhm_power_propagate(
 /// # See also
 ///
 /// [`seeing_fwhm_power`], the plain call; [`Measured`] and [`Uncertain`].
+/// # References
+/// - Same method and sources as [`seeing_fwhm_power`].
 pub fn seeing_fwhm_power_u(
     fwhm_ref: Measured<f64>,
     wavelength: Measured<f64>,
@@ -801,6 +832,8 @@ pub fn seeing_fwhm_power_u(
 /// # See also
 ///
 /// [`seeing_fwhm_power`], the plain call; [`Measured`] and [`Uncertain`].
+/// # References
+/// - Same method and sources as [`seeing_fwhm_power`].
 pub fn seeing_fwhm_power_u_f32(
     fwhm_ref: Measured<f32>,
     wavelength: Measured<f32>,

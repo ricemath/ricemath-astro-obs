@@ -1,54 +1,20 @@
-Measured::exact	next part
-Measured::new	next part
-Measured::std_dev	next part
-Measured::value	next part
-Settings::fingerprint	next part
-Settings::get	next part
-Settings::get_named	next part
-Settings::info	next part
-Settings::r_v	next part
-Settings::r_v_std_dev	next part
-Settings::set	next part
-Settings::set_fraction	next part
-Settings::set_named	next part
-Settings::validate	next part
-Settings::yaml	next part
+Settings::fingerprint	the constants of FNV-1a are not traced to a source that was read
 ab_magnitude	the zero point (48.60 in cgs, 8.90 for jansky) is not traced to a source that was read
 ab_magnitude_propagate	the zero point (48.60 in cgs, 8.90 for jansky) is not traced to a source that was read
 ab_magnitude_u	the zero point (48.60 in cgs, 8.90 for jansky) is not traced to a source that was read
 ab_magnitude_u_f32	the zero point (48.60 in cgs, 8.90 for jansky) is not traced to a source that was read
 ab_magnitude_with	the zero point (48.60 in cgs, 8.90 for jansky) is not traced to a source that was read
-air_refractivity	next part
-air_refractivity_with	next part
-air_wavelength_from_vacuum	next part
-air_wavelength_from_vacuum_with	next part
-angular_size	next part
-angular_size_propagate	next part
-angular_size_u	next part
-angular_size_u_f32	next part
-dawes_limit	next part
-dawes_limit_propagate	next part
-dawes_limit_u	next part
-dawes_limit_u_f32	next part
-dawes_limit_with	next part
-differential_refraction	next part
-differential_refraction_propagate	next part
-differential_refraction_u	next part
-differential_refraction_u_f32	next part
-diffraction_limit	next part
-diffraction_limit_propagate	next part
-diffraction_limit_u	next part
-diffraction_limit_u_f32	next part
+air_refractivity	the coefficients of the air index sets are not traced to a source that was read
+air_refractivity_with	the coefficients of the air index sets are not traced to a source that was read
+air_wavelength_from_vacuum	the coefficients of the air index sets are not traced to a source that was read
+air_wavelength_from_vacuum_with	the coefficients of the air index sets are not traced to a source that was read
+dawes_limit	Dawes (1867) was not read; the coefficient 116 is empirical and is not traced to a source that was read
+dawes_limit_propagate	Dawes (1867) was not read; the coefficient 116 is empirical and is not traced to a source that was read
+dawes_limit_u	Dawes (1867) was not read; the coefficient 116 is empirical and is not traced to a source that was read
+dawes_limit_u_f32	Dawes (1867) was not read; the coefficient 116 is empirical and is not traced to a source that was read
+dawes_limit_with	Dawes (1867) was not read; the coefficient 116 is empirical and is not traced to a source that was read
 dust_extinction_ratio	curve coefficients and forms (CCM-type, Calzetti-type, UV-type): no source text was read
 dust_extinction_ratio_with	curve coefficients and forms (CCM-type, Calzetti-type, UV-type): no source text was read
-exposure_time	next part
-exposure_time_ccd	next part
-exposure_time_ccd_propagate	next part
-exposure_time_ccd_u	next part
-exposure_time_ccd_u_f32	next part
-exposure_time_propagate	next part
-exposure_time_u	next part
-exposure_time_u_f32	next part
 flux_density_from_ab	the zero point is not traced to a source that was read
 flux_density_from_ab_propagate	the zero point is not traced to a source that was read
 flux_density_from_ab_u	the zero point is not traced to a source that was read
@@ -59,88 +25,29 @@ flux_density_from_st_propagate	the zero point 21.10 is not traced to a source th
 flux_density_from_st_u	the zero point 21.10 is not traced to a source that was read
 flux_density_from_st_u_f32	the zero point 21.10 is not traced to a source that was read
 flux_density_from_st_with	the zero point 21.10 is not traced to a source that was read
-focal_plane_angle	next part
-focal_plane_angle_propagate	next part
-focal_plane_angle_u	next part
-focal_plane_angle_u_f32	next part
-focal_plane_offset	next part
-focal_plane_offset_propagate	next part
-focal_plane_offset_u	next part
-focal_plane_offset_u_f32	next part
-fraction	next part
-k_correction_power_law	next part
-limiting_source_rate	next part
-limiting_source_rate_ccd	next part
-limiting_source_rate_ccd_propagate	next part
-limiting_source_rate_ccd_u	next part
-limiting_source_rate_ccd_u_f32	next part
-limiting_source_rate_propagate	next part
-limiting_source_rate_u	next part
-limiting_source_rate_u_f32	next part
-line_width_intrinsic	next part
-line_width_km_s	next part
-log10_nu_l_nu	next part
-plate_scale	next part
-plate_scale_propagate	next part
-plate_scale_u	next part
-plate_scale_u_f32	next part
 rayleigh_optical_depth	the lambda^-4 law and the proportionality to the pressure are textbook statements; no source was read
 rayleigh_optical_depth_propagate	the lambda^-4 law and the proportionality to the pressure are textbook statements; no source was read
 rayleigh_optical_depth_u	the lambda^-4 law and the proportionality to the pressure are textbook statements; no source was read
 rayleigh_optical_depth_u_f32	the lambda^-4 law and the proportionality to the pressure are textbook statements; no source was read
 rayleigh_optical_depth_with	the lambda^-4 law and the proportionality to the pressure are textbook statements; no source was read
-redshift_from_velocity	next part
-redshift_from_velocity_with	next part
-refraction_from_apparent	next part
-refraction_from_apparent_propagate	next part
-refraction_from_apparent_u	next part
-refraction_from_apparent_u_f32	next part
-refraction_from_true	next part
-refraction_from_true_propagate	next part
-refraction_from_true_u	next part
-refraction_from_true_u_f32	next part
-refraction_shell_from_apparent	next part
-refraction_shell_from_apparent_propagate	next part
-refraction_shell_from_apparent_u	next part
-refraction_shell_from_apparent_u_f32	next part
-refraction_shell_from_true	next part
-refraction_shell_from_true_propagate	next part
-refraction_shell_from_true_u	next part
-refraction_shell_from_true_u_f32	next part
-refraction_tan_series	next part
-refraction_tan_series_propagate	next part
-refraction_tan_series_u	next part
-refraction_tan_series_u_f32	next part
-seeing_fwhm_fried	next part
-seeing_fwhm_fried_propagate	next part
-seeing_fwhm_fried_u	next part
-seeing_fwhm_fried_u_f32	next part
-seeing_fwhm_fried_with	next part
-seeing_fwhm_power	next part
-seeing_fwhm_power_propagate	next part
-seeing_fwhm_power_u	next part
-seeing_fwhm_power_u_f32	next part
-seeing_fwhm_power_with	next part
-signal_to_noise	next part
-signal_to_noise_ccd	next part
-signal_to_noise_ccd_propagate	next part
-signal_to_noise_ccd_u	next part
-signal_to_noise_ccd_u_f32	next part
-signal_to_noise_propagate	next part
-signal_to_noise_u	next part
-signal_to_noise_u_f32	next part
-size_from_angle	next part
-size_from_angle_propagate	next part
-size_from_angle_u	next part
-size_from_angle_u_f32	next part
+refraction_shell_from_true	the bisection assumes that z + R(z) rises with z; no proof or source was read
+refraction_shell_from_true_propagate	the bisection assumes that z + R(z) rises with z; no proof or source was read
+refraction_shell_from_true_u	the bisection assumes that z + R(z) rises with z; no proof or source was read
+refraction_shell_from_true_u_f32	the bisection assumes that z + R(z) rises with z; no proof or source was read
+seeing_fwhm_fried	Fried (1966) was not read; the factor 0.98 is not traced to a source that was read
+seeing_fwhm_fried_propagate	Fried (1966) was not read; the factor 0.98 is not traced to a source that was read
+seeing_fwhm_fried_u	Fried (1966) was not read; the factor 0.98 is not traced to a source that was read
+seeing_fwhm_fried_u_f32	Fried (1966) was not read; the factor 0.98 is not traced to a source that was read
+seeing_fwhm_fried_with	Fried (1966) was not read; the factor 0.98 is not traced to a source that was read
+seeing_fwhm_power	the exponent -1/5 needs r0 proportional to lambda^(6/5) from turbulence theory; no source was read
+seeing_fwhm_power_propagate	the exponent -1/5 needs r0 proportional to lambda^(6/5) from turbulence theory; no source was read
+seeing_fwhm_power_u	the exponent -1/5 needs r0 proportional to lambda^(6/5) from turbulence theory; no source was read
+seeing_fwhm_power_u_f32	the exponent -1/5 needs r0 proportional to lambda^(6/5) from turbulence theory; no source was read
+seeing_fwhm_power_with	the exponent -1/5 needs r0 proportional to lambda^(6/5) from turbulence theory; no source was read
 st_magnitude	the zero point 21.10 is not traced to a source that was read
 st_magnitude_propagate	the zero point 21.10 is not traced to a source that was read
 st_magnitude_u	the zero point 21.10 is not traced to a source that was read
 st_magnitude_u_f32	the zero point 21.10 is not traced to a source that was read
 st_magnitude_with	the zero point 21.10 is not traced to a source that was read
-vacuum_wavelength_from_air	next part
-vacuum_wavelength_from_air_with	next part
-velocity_from_redshift	next part
-velocity_from_redshift_with	next part
-velocity_from_wavelength	next part
-velocity_from_wavelength_with	next part
+vacuum_wavelength_from_air	the coefficients of the air index sets are not traced to a source that was read
+vacuum_wavelength_from_air_with	the coefficients of the air index sets are not traced to a source that was read
