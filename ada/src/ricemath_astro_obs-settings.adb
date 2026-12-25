@@ -529,7 +529,7 @@ package body Ricemath_Astro_Obs.Settings with SPARK_Mode => Off is
    -----------------------------------------------------------------------
 
    function Zeros (Count : Natural) return String is
-     (Count * '0');
+     [1 .. Count => '0'];
 
    --  The shortest plain decimal text of a number that reads back equal.
    procedure Shortest
@@ -685,7 +685,7 @@ package body Ricemath_Astro_Obs.Settings with SPARK_Mode => Off is
          declare
             Sign_Text : constant String :=
               (if Pos <= Text'Last and then Text (Pos) in '-' | '+'
-               then (1 => Text (Pos))
+               then [Text (Pos)]
                else "");
             First, Last : Natural;
          begin
@@ -738,7 +738,8 @@ package body Ricemath_Astro_Obs.Settings with SPARK_Mode => Off is
       Line ("  dust_curve:   # " & Cite);
       Line ("    set: " & Curve_Name (Item.Curve) & "   # " & Cite);
       Line
-        ("    r_v: " & Num_Text (Item.R_V, Item.R_V_SD = 0.0) & "   # " & Cite);
+        ("    r_v: " & Num_Text (Item.R_V, Item.R_V_SD = 0.0)
+         & "   # " & Cite);
       if Item.R_V_SD /= 0.0 then
          Line ("    r_v_sd: " & Plain_Text (Item.R_V_SD) & "   # " & Cite);
       end if;
@@ -1162,7 +1163,8 @@ package body Ricemath_Astro_Obs.Settings with SPARK_Mode => Off is
          if not List.Failed and then not Value_Empty then
             Set_Line := Key = "set";
             Full := To_Unbounded_String
-              (B.Name (1 .. B.Name_Len) & (if Set_Line then "" else "." & Key));
+              (B.Name (1 .. B.Name_Len)
+               & (if Set_Line then "" else "." & Key));
             Skip := False;
             if Length (Full) > Max_Key then
                Stop_With
@@ -1676,6 +1678,7 @@ package body Ricemath_Astro_Obs.Settings with SPARK_Mode => Off is
         (Ok    => True,
          Value =>
            (Tau_Ref * (Pressure / Pressure_Ref))
-           * (Wavelength_Ref / Wavelength) ** Item.Rayleigh_Exponent);
+           * Ada.Numerics.Long_Elementary_Functions."**"
+               (Wavelength_Ref / Wavelength, Item.Rayleigh_Exponent));
    end Rayleigh_Optical_Depth_With;
 end Ricemath_Astro_Obs.Settings;
