@@ -439,6 +439,9 @@ is
            Hour_Angle, Declination, Latitude, Correlation);
    end Zenith_Distance_Rate;
 
+   --  The partials of the numerator pair (yp, xp) follow the order of the
+   --  inputs: hour angle, declination, latitude. The Rust core has the
+   --  declination and latitude columns swapped (reported in the notes).
    function Parallactic_Angle_Rate
      (Hour_Angle, Declination, Latitude : Unc.Measured;
       Correlation                       : Unc.Matrix := Unc.Identity (3))
@@ -470,9 +473,9 @@ is
         [Cl * Sd * Sh, -Cx + 2.0 * Cl * Cd * Hh, Cx - 2.0 * Sl * Sd * Hh];
       Yp  : constant Real := Ch * Cl;
       Xp  : constant Real := Cl * Sd * Sh;
-      Ypt : constant Unc.Real_Array (1 .. 3) := [-Sh * Cl, -Ch * Sl, 0.0];
+      Ypt : constant Unc.Real_Array (1 .. 3) := [-Sh * Cl, 0.0, -Ch * Sl];
       Xpt : constant Unc.Real_Array (1 .. 3) :=
-        [Cl * Sd * Ch, -Sl * Sd * Sh, Cl * Cd * Sh];
+        [Cl * Sd * Ch, Cl * Cd * Sh, -Sl * Sd * Sh];
       N   : constant Real := Xx * Yp - Y * Xp;
       R2  : constant Real := Xx * Xx + Y * Y;
       function Part (I : Positive) return Real
