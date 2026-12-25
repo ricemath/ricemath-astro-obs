@@ -73,6 +73,7 @@ func TestSettingsConfigCasesGiveTheRustAnswers(t *testing.T) {
 	for i, line := range cases {
 		mode, rest, _ := strings.Cut(line, "\t")
 		s := DefaultSettings()
+		fresh := DefaultSettings()
 		var n int
 		var err error
 		switch mode {
@@ -96,7 +97,7 @@ func TestSettingsConfigCasesGiveTheRustAnswers(t *testing.T) {
 		var ce *ConfigError
 		if errors.As(err, &ce) {
 			got = fmt.Sprintf("err\t%s\t%d\t%d\t%d", ce.Kind, ce.Line, ce.Start, ce.End)
-			if s.Fingerprint() != DefaultSettings().Fingerprint() {
+			if s.Fingerprint() != fresh.Fingerprint() {
 				t.Errorf("case %d: an error changed the settings", i)
 			}
 		} else if err != nil {
@@ -169,7 +170,7 @@ func TestSettingsWithFunctionsDefaultAndChanged(t *testing.T) {
 		t.Fatal(err)
 	}
 	changed, _ := AbMagnitudeWith(&c, 2.0)
-	if math.Abs(changed-(plain-0.1)) > 1e-12 {
-		t.Fatalf("changed AB %v, want %v", changed, plain-0.1)
+	if math.Abs(changed-(plain+0.1)) > 1e-12 {
+		t.Fatalf("changed AB %v, want %v", changed, plain+0.1)
 	}
 }

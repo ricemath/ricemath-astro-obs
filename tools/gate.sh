@@ -555,6 +555,10 @@ export GOCACHE="$PWD/target/tool-cache/go-build"
 export GOLANGCI_LINT_CACHE="$PWD/target/tool-cache/golangci-lint"
 GATE_XDG_CACHE_HOME="$PWD/target/tool-cache/xdg"
 
+step "settings: answers of the Rust crate for the config cases"
+mkdir -p target
+cargo run --offline --locked $J --quiet -p ricemath-astro-obs-wasm --example settings_results -- tools/settings_cases/cases.tsv > target/settings_results.tsv
+
 step "Go: build, vet, standard library only (go/)"
 test ! -e go/go.sum
 ! grep -q '^require' go/go.mod
