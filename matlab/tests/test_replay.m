@@ -45,7 +45,8 @@ function test_replay()
     % The dust and spectrum functions have text-valued fixture columns and no stream rows.
     streamed = find(strcmp(names, 'dust_extinction_ratio'), 1) - 1;
     missing = names(1:streamed);
-    assert(all(seen(1:streamed)), ['no fixture line for ' strjoin(missing(~seen(1:streamed)), ', ')]);
+    missing = missing(~seen(1:streamed));
+    assert(isempty(missing), ['no fixture line for ' strjoin(missing, ', ')]);
     assert(isempty(differences), 'fixture replay differs from native Rust');
 end
 
