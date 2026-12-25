@@ -398,10 +398,10 @@ def build_seed_and_optics() -> list[Fn]:
             for name, rule, lim in [
                 ("airmass_young_irvine", "zen80", 80),
                 ("airmass_hardie", "zen85", 85),
-                ("airmass_rozenberg", "zen_open", 0),
-                ("airmass_kasten_young", "zen_open", 0),
-                ("airmass_young", "zen_open", 0),
-                ("airmass_pickering", "zen_open", 0),
+                ("airmass_rozenberg", "zen", 0),
+                ("airmass_kasten_young", "zen", 0),
+                ("airmass_young", "zen", 0),
+                ("airmass_pickering", "zen", 0),
             ]
         ],
         scalar(
