@@ -261,6 +261,23 @@ checks that a row with an error gives the error of its column, and prints one `R
 field or `-`) and `END <count>`. A difference that shows only in WebAssembly is fixed in
 `wasm/src/lib.rs` or `wasm/js/astro-obs.js`, never in a fixture.
 
+## Settings
+
+The module exports the settings record of the Rust crate and the wrapper has the class `Settings` (`load()` returns it as `Settings`). The wrapper reads no file: a program reads the text and passes it.
+
+```js
+const { Settings, f64 } = await load();
+const s = Settings.fromYaml("astroobs:\n  ab_zero_point: 48.5\n");
+s.set("rayleigh_exponent", 3.5);          // by key
+s.setNamed("velocity_convention", "radio"); // a named set
+s.applyEnvText("RICEMATH_ASTROOBS_DAWES_COEFFICIENT=120\n");
+f64.abMagnitudeWith(s, 2);                 // the _with form of a function
+s.yaml();                                  // the written text
+s.fingerprint();                           // a BigInt, equal to the Rust value
+```
+
+`get`, `set`, `setNamed`, `getNamed`, `applyYaml`, `applyEnvText`, `yaml` and `fingerprint` are the members. An error is a `SettingsConfigError` with `kind`, `line`, `start` and `end`; an error changes nothing. The `_with` members of `f64` (and `f32`) are named after the plain function with `With`, for example `dustExtinctionRatioWith(settings, wavelengthUm)`; the record gives the curve, `R_V`, air set, convention, zero points and exponents. The module exports are `rm_astroobs_wasm_settings_*` and `rm_astroobs_wasm_call_with`; the test `wasm/tests/settings.mjs` compares the config cases with the answers of the Rust crate.
+
 ## Dust and spectrum calls
 
 Numbers 61 to 76 are the dust and spectrum functions (`dust_extinction_ratio` to `log10_nu_l_nu`; the order is the list of `FUNCTION_NAMES`). A curve, an air set and a velocity convention are the first argument, as a number: curve 0 CCM 1989, 1 CCM with O'Donnell 1994, 2 Calzetti 2000, 3 SMC bar; set 0 Ciddor 1996, 1 Peck and Reeder 1972, 2 Edlen 1953, 3 IUGG 1999; convention 0 radio, 1 optical, 2 relativistic. A number that is not listed gives status 100 (`BAD_CALL`). The `f32` lane rounds the arguments and the result to `f32`. `wasm/tests/spectrum.mjs` replays `tests/data/spectrum.tsv` within 1e-13 relative and tests one invalid input for each group. The JavaScript page `wasm/js/README.md` has an example for each function.
