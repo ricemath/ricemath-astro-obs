@@ -23,6 +23,7 @@ typedef XLOPER12 *(__stdcall *CallU3)(double, double, double, double, double, do
 typedef XLOPER12 *(__stdcall *CallU4)(double, double, double, double, double, double, double, double);
 typedef XLOPER12 *(__stdcall *CallU5)(double, double, double, double, double, double, double, double, double, double);
 typedef XLOPER12 *(__stdcall *CallU6)(double, double, double, double, double, double, double, double, double, double, double, double);
+typedef XLOPER12 *(__stdcall *CallU8)(double, double, double, double, double, double, double, double, double, double, double, double, double, double, double, double);
 #define U_FN(type) type f = NULL; memcpy((void *)&f, (const void *)&address, sizeof(f))
 /* Call xll_<name> (measured == 0) or xll_<name>_u (measured == 1) with n inputs. */
 static const XLOPER12 *u_call(HMODULE module, const char *name, int n, const double *v, const double *sd, int measured) {
@@ -47,7 +48,8 @@ static const XLOPER12 *u_call(HMODULE module, const char *name, int n, const dou
     case 3: { U_FN(CallU3); return f(v[0], v[1], v[2], sd[0], sd[1], sd[2]); }
     case 4: { U_FN(CallU4); return f(v[0], v[1], v[2], v[3], sd[0], sd[1], sd[2], sd[3]); }
     case 5: { U_FN(CallU5); return f(v[0], v[1], v[2], v[3], v[4], sd[0], sd[1], sd[2], sd[3], sd[4]); }
-    default: { U_FN(CallU6); return f(v[0], v[1], v[2], v[3], v[4], v[5], sd[0], sd[1], sd[2], sd[3], sd[4], sd[5]); }
+    case 6: { U_FN(CallU6); return f(v[0], v[1], v[2], v[3], v[4], v[5], sd[0], sd[1], sd[2], sd[3], sd[4], sd[5]); }
+    default: { U_FN(CallU8); return f(v[0], v[1], v[2], v[3], v[4], v[5], v[6], v[7], sd[0], sd[1], sd[2], sd[3], sd[4], sd[5], sd[6], sd[7]); }
     }
 }
 static int u_index(const char *name) {

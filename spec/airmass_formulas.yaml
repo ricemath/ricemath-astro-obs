@@ -19,7 +19,7 @@ citations:
   - source: "Wikipedia, article 'Air mass (astronomy)', section 'Interpolative formulas' (https://en.wikipedia.org/wiki/Air_mass_(astronomy)); it names Young and Irvine (1967), Hardie (1962), Rozenberg (1966), Kasten and Young (1989), Young (1994) and Pickering (2002)"
     locator: "section 'Interpolative formulas' (equations as given in the task text); no equation number read"
     read: via
-    via: "the task text ASTROOBS-AIR-MASS-FORMULAS-RS, which quotes the equations"
+    via: "the text that asked for this function, which quotes the equations"
   - source: "mpmath 1.3.0 at 50 digits (reference values only, tools/oracle/gen_airmass_formulas.py); source not read"
     locator: "missing"
     read: none

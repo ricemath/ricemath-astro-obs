@@ -28,3 +28,4 @@ perl/MYMETA.*
 python/build/
 obj/
 octave-workspace
+excel/node_modules/

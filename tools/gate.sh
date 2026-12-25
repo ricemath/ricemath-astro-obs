@@ -346,6 +346,10 @@ python3 -I tools/check_fixtures.py
 step "each public function is in a spec, each spec names a function module (standard-library check)"
 python3 -I tools/check_specs.py
 
+step "user text: no plan row, no task name, no Row or task before a task name (standard-library check)"
+python3 -I tools/check_user_text.py --self-test
+python3 -I tools/check_user_text.py
+
 step "user pages match docs/pages/functions.md (standard-library check)"
 python3 -I tools/check_pages.py --self-test
 python3 -I tools/check_pages.py
@@ -617,6 +621,10 @@ fi
 
 step "Ada: each C function with an uncertainty form has one in ada/ (coverage test)"
 python3 -I tests/test_bdd_ada_uncertain_coverage.py
+
+step "Ada: each C function of the plain headers has a function in ada/ (coverage test)"
+python3 -I tests/coverage/ada_function_coverage.py
+python3 -I tests/coverage/ada_function_coverage.py --self-test
 
 step "Ada: gnatformat --check"
 if ada_missing gnatformat; then echo "SKIPPED: gnatformat"

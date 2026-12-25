@@ -1,7 +1,7 @@
 //! Ozone optical depth from a caller cross section, the ozone column in Dobson units, and the
 //! extinction in magnitudes for an airmass.
 //!
-//! Row: `ASTROOBS-OZONE-RS`. Spec: `spec/ozone.yaml`. Reference values:
+//! The specification is in `spec/ozone.yaml` and the tests are in `tests/ozone.rs`. Reference values:
 //! `tests/data/ozone.tsv` and `tests/data/ozone_f32.tsv`, made by `tools/oracle/gen_ozone.py`.
 //!
 //! The crate holds no cross-section data. The caller gives the absorption cross section of ozone

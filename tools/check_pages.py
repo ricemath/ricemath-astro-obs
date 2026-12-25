@@ -26,13 +26,14 @@ _L = [
     ("Java", B + "java/README.md"),
     ("Ada", B + "docs/ada.md"),
     ("Kotlin (under construction)", U + "kotlin"),
-    ("Fortran (under construction)", U + "fortran"),
+    ("Fortran", B + "fortran/README.md"),
     ("MATLAB and Octave", B + "docs/matlab.md"),
     ("C# and .NET", B + "csharp/README.md"),
     ("Excel", B + "docs/excel.md"),
     ("PHP (under construction)", U + "php"),
     ("Swift (under construction)", U + "swift"),
     ("Visual Basic (under construction)", U + "vb"),
+    ("COBOL", B + "cobol/README.md"),
 ]
 LANGUAGES = "**Languages:** " + " | ".join(f"[{n}]({u})" for n, u in _L)
 FOOTER = (

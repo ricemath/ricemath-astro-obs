@@ -2987,6 +2987,1558 @@
         "type": "any",
         "dimensionality": "matrix"
       }
+    },
+    {
+      "id": "ST_MAGNITUDE_U",
+      "name": "ST_MAGNITUDE_U",
+      "description": "Same as ST_MAGNITUDE, with a standard deviation for each input; one row: value, std_dev, note.",
+      "parameters": [
+        {
+          "name": "flux_density",
+          "description": "Measured value of flux_density, as in ST_MAGNITUDE.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "flux_density_std_dev",
+          "description": "Standard deviation of flux_density, in its unit; empty counts as 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "any",
+        "dimensionality": "matrix"
+      }
+    },
+    {
+      "id": "FLUX_DENSITY_FROM_ST_U",
+      "name": "FLUX_DENSITY_FROM_ST_U",
+      "description": "Same as FLUX_DENSITY_FROM_ST, with a standard deviation for each input; one row: value, std_dev, note.",
+      "parameters": [
+        {
+          "name": "magnitude",
+          "description": "Measured value of magnitude, as in FLUX_DENSITY_FROM_ST.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "magnitude_std_dev",
+          "description": "Standard deviation of magnitude, in its unit; empty counts as 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "any",
+        "dimensionality": "matrix"
+      }
+    },
+    {
+      "id": "FLUX_NU_FROM_LAMBDA_U",
+      "name": "FLUX_NU_FROM_LAMBDA_U",
+      "description": "Same as FLUX_NU_FROM_LAMBDA, with a standard deviation for each input; one row: value, std_dev, note.",
+      "parameters": [
+        {
+          "name": "flux_density",
+          "description": "Measured value of flux_density, as in FLUX_NU_FROM_LAMBDA.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "wavelength",
+          "description": "Measured value of wavelength, as in FLUX_NU_FROM_LAMBDA.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "flux_density_std_dev",
+          "description": "Standard deviation of flux_density, in its unit; empty counts as 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "wavelength_std_dev",
+          "description": "Standard deviation of wavelength, in its unit; empty counts as 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "any",
+        "dimensionality": "matrix"
+      }
+    },
+    {
+      "id": "FLUX_LAMBDA_FROM_NU_U",
+      "name": "FLUX_LAMBDA_FROM_NU_U",
+      "description": "Same as FLUX_LAMBDA_FROM_NU, with a standard deviation for each input; one row: value, std_dev, note.",
+      "parameters": [
+        {
+          "name": "flux_density",
+          "description": "Measured value of flux_density, as in FLUX_LAMBDA_FROM_NU.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "wavelength",
+          "description": "Measured value of wavelength, as in FLUX_LAMBDA_FROM_NU.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "flux_density_std_dev",
+          "description": "Standard deviation of flux_density, in its unit; empty counts as 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "wavelength_std_dev",
+          "description": "Standard deviation of wavelength, in its unit; empty counts as 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "any",
+        "dimensionality": "matrix"
+      }
+    },
+    {
+      "id": "PLATE_SCALE_U",
+      "name": "PLATE_SCALE_U",
+      "description": "Same as PLATE_SCALE, with a standard deviation for each input; one row: value, std_dev, note.",
+      "parameters": [
+        {
+          "name": "focal_length",
+          "description": "Measured value of focal_length, as in PLATE_SCALE.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "focal_length_std_dev",
+          "description": "Standard deviation of focal_length, in its unit; empty counts as 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "any",
+        "dimensionality": "matrix"
+      }
+    },
+    {
+      "id": "ANGULAR_SIZE_U",
+      "name": "ANGULAR_SIZE_U",
+      "description": "Same as ANGULAR_SIZE, with a standard deviation for each input; one row: value, std_dev, note.",
+      "parameters": [
+        {
+          "name": "size",
+          "description": "Measured value of size, as in ANGULAR_SIZE.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "focal_length",
+          "description": "Measured value of focal_length, as in ANGULAR_SIZE.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "size_std_dev",
+          "description": "Standard deviation of size, in its unit; empty counts as 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "focal_length_std_dev",
+          "description": "Standard deviation of focal_length, in its unit; empty counts as 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "any",
+        "dimensionality": "matrix"
+      }
+    },
+    {
+      "id": "SIZE_FROM_ANGLE_U",
+      "name": "SIZE_FROM_ANGLE_U",
+      "description": "Same as SIZE_FROM_ANGLE, with a standard deviation for each input; one row: value, std_dev, note.",
+      "parameters": [
+        {
+          "name": "angle",
+          "description": "Measured value of angle, as in SIZE_FROM_ANGLE.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "focal_length",
+          "description": "Measured value of focal_length, as in SIZE_FROM_ANGLE.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "angle_std_dev",
+          "description": "Standard deviation of angle, in its unit; empty counts as 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "focal_length_std_dev",
+          "description": "Standard deviation of focal_length, in its unit; empty counts as 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "any",
+        "dimensionality": "matrix"
+      }
+    },
+    {
+      "id": "FOCAL_PLANE_ANGLE_U",
+      "name": "FOCAL_PLANE_ANGLE_U",
+      "description": "Same as FOCAL_PLANE_ANGLE, with a standard deviation for each input; one row: value, std_dev, note.",
+      "parameters": [
+        {
+          "name": "offset",
+          "description": "Measured value of offset, as in FOCAL_PLANE_ANGLE.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "focal_length",
+          "description": "Measured value of focal_length, as in FOCAL_PLANE_ANGLE.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "offset_std_dev",
+          "description": "Standard deviation of offset, in its unit; empty counts as 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "focal_length_std_dev",
+          "description": "Standard deviation of focal_length, in its unit; empty counts as 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "any",
+        "dimensionality": "matrix"
+      }
+    },
+    {
+      "id": "FOCAL_PLANE_OFFSET_U",
+      "name": "FOCAL_PLANE_OFFSET_U",
+      "description": "Same as FOCAL_PLANE_OFFSET, with a standard deviation for each input; one row: value, std_dev, note.",
+      "parameters": [
+        {
+          "name": "angle",
+          "description": "Measured value of angle, as in FOCAL_PLANE_OFFSET.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "focal_length",
+          "description": "Measured value of focal_length, as in FOCAL_PLANE_OFFSET.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "angle_std_dev",
+          "description": "Standard deviation of angle, in its unit; empty counts as 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "focal_length_std_dev",
+          "description": "Standard deviation of focal_length, in its unit; empty counts as 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "any",
+        "dimensionality": "matrix"
+      }
+    },
+    {
+      "id": "DIFFRACTION_LIMIT_U",
+      "name": "DIFFRACTION_LIMIT_U",
+      "description": "Same as DIFFRACTION_LIMIT, with a standard deviation for each input; one row: value, std_dev, note.",
+      "parameters": [
+        {
+          "name": "wavelength",
+          "description": "Measured value of wavelength, as in DIFFRACTION_LIMIT.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "aperture",
+          "description": "Measured value of aperture, as in DIFFRACTION_LIMIT.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "wavelength_std_dev",
+          "description": "Standard deviation of wavelength, in its unit; empty counts as 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "aperture_std_dev",
+          "description": "Standard deviation of aperture, in its unit; empty counts as 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "any",
+        "dimensionality": "matrix"
+      }
+    },
+    {
+      "id": "DAWES_LIMIT_U",
+      "name": "DAWES_LIMIT_U",
+      "description": "Same as DAWES_LIMIT, with a standard deviation for each input; one row: value, std_dev, note.",
+      "parameters": [
+        {
+          "name": "aperture",
+          "description": "Measured value of aperture, as in DAWES_LIMIT.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "aperture_std_dev",
+          "description": "Standard deviation of aperture, in its unit; empty counts as 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "any",
+        "dimensionality": "matrix"
+      }
+    },
+    {
+      "id": "SEEING_FWHM_FRIED_U",
+      "name": "SEEING_FWHM_FRIED_U",
+      "description": "Same as SEEING_FWHM_FRIED, with a standard deviation for each input; one row: value, std_dev, note.",
+      "parameters": [
+        {
+          "name": "wavelength",
+          "description": "Measured value of wavelength, as in SEEING_FWHM_FRIED.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "r0",
+          "description": "Measured value of r0, as in SEEING_FWHM_FRIED.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "wavelength_std_dev",
+          "description": "Standard deviation of wavelength, in its unit; empty counts as 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "r0_std_dev",
+          "description": "Standard deviation of r0, in its unit; empty counts as 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "any",
+        "dimensionality": "matrix"
+      }
+    },
+    {
+      "id": "SEEING_FWHM_POWER_U",
+      "name": "SEEING_FWHM_POWER_U",
+      "description": "Same as SEEING_FWHM_POWER, with a standard deviation for each input; one row: value, std_dev, note.",
+      "parameters": [
+        {
+          "name": "fwhm_ref",
+          "description": "Measured value of fwhm_ref, as in SEEING_FWHM_POWER.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "wavelength",
+          "description": "Measured value of wavelength, as in SEEING_FWHM_POWER.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "reference_wavelength",
+          "description": "Measured value of reference_wavelength, as in SEEING_FWHM_POWER.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "fwhm_ref_std_dev",
+          "description": "Standard deviation of fwhm_ref, in its unit; empty counts as 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "wavelength_std_dev",
+          "description": "Standard deviation of wavelength, in its unit; empty counts as 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "reference_wavelength_std_dev",
+          "description": "Standard deviation of reference_wavelength, in its unit; empty counts as 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "any",
+        "dimensionality": "matrix"
+      }
+    },
+    {
+      "id": "SIGNAL_TO_NOISE_U",
+      "name": "SIGNAL_TO_NOISE_U",
+      "description": "Same as SIGNAL_TO_NOISE, with a standard deviation for each input; one row: value, std_dev, note.",
+      "parameters": [
+        {
+          "name": "source_rate",
+          "description": "Measured value of source_rate, as in SIGNAL_TO_NOISE.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "sky_rate",
+          "description": "Measured value of sky_rate, as in SIGNAL_TO_NOISE.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "dark_rate",
+          "description": "Measured value of dark_rate, as in SIGNAL_TO_NOISE.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "read_noise",
+          "description": "Measured value of read_noise, as in SIGNAL_TO_NOISE.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "pixels",
+          "description": "Measured value of pixels, as in SIGNAL_TO_NOISE.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "exposure",
+          "description": "Measured value of exposure, as in SIGNAL_TO_NOISE.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "source_rate_std_dev",
+          "description": "Standard deviation of source_rate, in its unit; empty counts as 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "sky_rate_std_dev",
+          "description": "Standard deviation of sky_rate, in its unit; empty counts as 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "dark_rate_std_dev",
+          "description": "Standard deviation of dark_rate, in its unit; empty counts as 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "read_noise_std_dev",
+          "description": "Standard deviation of read_noise, in its unit; empty counts as 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "pixels_std_dev",
+          "description": "Standard deviation of pixels, in its unit; empty counts as 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "exposure_std_dev",
+          "description": "Standard deviation of exposure, in its unit; empty counts as 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "any",
+        "dimensionality": "matrix"
+      }
+    },
+    {
+      "id": "EXPOSURE_TIME_U",
+      "name": "EXPOSURE_TIME_U",
+      "description": "Same as EXPOSURE_TIME, with a standard deviation for each input; one row: value, std_dev, note.",
+      "parameters": [
+        {
+          "name": "snr",
+          "description": "Measured value of snr, as in EXPOSURE_TIME.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "source_rate",
+          "description": "Measured value of source_rate, as in EXPOSURE_TIME.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "sky_rate",
+          "description": "Measured value of sky_rate, as in EXPOSURE_TIME.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "dark_rate",
+          "description": "Measured value of dark_rate, as in EXPOSURE_TIME.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "read_noise",
+          "description": "Measured value of read_noise, as in EXPOSURE_TIME.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "pixels",
+          "description": "Measured value of pixels, as in EXPOSURE_TIME.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "snr_std_dev",
+          "description": "Standard deviation of snr, in its unit; empty counts as 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "source_rate_std_dev",
+          "description": "Standard deviation of source_rate, in its unit; empty counts as 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "sky_rate_std_dev",
+          "description": "Standard deviation of sky_rate, in its unit; empty counts as 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "dark_rate_std_dev",
+          "description": "Standard deviation of dark_rate, in its unit; empty counts as 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "read_noise_std_dev",
+          "description": "Standard deviation of read_noise, in its unit; empty counts as 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "pixels_std_dev",
+          "description": "Standard deviation of pixels, in its unit; empty counts as 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "any",
+        "dimensionality": "matrix"
+      }
+    },
+    {
+      "id": "LIMITING_SOURCE_RATE_U",
+      "name": "LIMITING_SOURCE_RATE_U",
+      "description": "Same as LIMITING_SOURCE_RATE, with a standard deviation for each input; one row: value, std_dev, note.",
+      "parameters": [
+        {
+          "name": "snr",
+          "description": "Measured value of snr, as in LIMITING_SOURCE_RATE.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "exposure",
+          "description": "Measured value of exposure, as in LIMITING_SOURCE_RATE.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "sky_rate",
+          "description": "Measured value of sky_rate, as in LIMITING_SOURCE_RATE.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "dark_rate",
+          "description": "Measured value of dark_rate, as in LIMITING_SOURCE_RATE.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "read_noise",
+          "description": "Measured value of read_noise, as in LIMITING_SOURCE_RATE.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "pixels",
+          "description": "Measured value of pixels, as in LIMITING_SOURCE_RATE.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "snr_std_dev",
+          "description": "Standard deviation of snr, in its unit; empty counts as 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "exposure_std_dev",
+          "description": "Standard deviation of exposure, in its unit; empty counts as 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "sky_rate_std_dev",
+          "description": "Standard deviation of sky_rate, in its unit; empty counts as 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "dark_rate_std_dev",
+          "description": "Standard deviation of dark_rate, in its unit; empty counts as 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "read_noise_std_dev",
+          "description": "Standard deviation of read_noise, in its unit; empty counts as 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "pixels_std_dev",
+          "description": "Standard deviation of pixels, in its unit; empty counts as 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "any",
+        "dimensionality": "matrix"
+      }
+    },
+    {
+      "id": "OPTICAL_DEPTH_POWER_LAW_U",
+      "name": "OPTICAL_DEPTH_POWER_LAW_U",
+      "description": "Same as OPTICAL_DEPTH_POWER_LAW, with a standard deviation for each input; one row: value, std_dev, note.",
+      "parameters": [
+        {
+          "name": "tau_ref",
+          "description": "Measured value of tau_ref, as in OPTICAL_DEPTH_POWER_LAW.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "wavelength",
+          "description": "Measured value of wavelength, as in OPTICAL_DEPTH_POWER_LAW.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "wavelength_ref",
+          "description": "Measured value of wavelength_ref, as in OPTICAL_DEPTH_POWER_LAW.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "exponent",
+          "description": "Measured value of exponent, as in OPTICAL_DEPTH_POWER_LAW.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "tau_ref_std_dev",
+          "description": "Standard deviation of tau_ref, in its unit; empty counts as 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "wavelength_std_dev",
+          "description": "Standard deviation of wavelength, in its unit; empty counts as 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "wavelength_ref_std_dev",
+          "description": "Standard deviation of wavelength_ref, in its unit; empty counts as 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "exponent_std_dev",
+          "description": "Standard deviation of exponent, in its unit; empty counts as 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "any",
+        "dimensionality": "matrix"
+      }
+    },
+    {
+      "id": "ANGSTROM_EXPONENT_U",
+      "name": "ANGSTROM_EXPONENT_U",
+      "description": "Same as ANGSTROM_EXPONENT, with a standard deviation for each input; one row: value, std_dev, note.",
+      "parameters": [
+        {
+          "name": "tau_1",
+          "description": "Measured value of tau_1, as in ANGSTROM_EXPONENT.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "wavelength_1",
+          "description": "Measured value of wavelength_1, as in ANGSTROM_EXPONENT.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "tau_2",
+          "description": "Measured value of tau_2, as in ANGSTROM_EXPONENT.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "wavelength_2",
+          "description": "Measured value of wavelength_2, as in ANGSTROM_EXPONENT.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "tau_1_std_dev",
+          "description": "Standard deviation of tau_1, in its unit; empty counts as 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "wavelength_1_std_dev",
+          "description": "Standard deviation of wavelength_1, in its unit; empty counts as 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "tau_2_std_dev",
+          "description": "Standard deviation of tau_2, in its unit; empty counts as 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "wavelength_2_std_dev",
+          "description": "Standard deviation of wavelength_2, in its unit; empty counts as 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "any",
+        "dimensionality": "matrix"
+      }
+    },
+    {
+      "id": "RAYLEIGH_OPTICAL_DEPTH_U",
+      "name": "RAYLEIGH_OPTICAL_DEPTH_U",
+      "description": "Same as RAYLEIGH_OPTICAL_DEPTH, with a standard deviation for each input; one row: value, std_dev, note.",
+      "parameters": [
+        {
+          "name": "tau_ref",
+          "description": "Measured value of tau_ref, as in RAYLEIGH_OPTICAL_DEPTH.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "wavelength",
+          "description": "Measured value of wavelength, as in RAYLEIGH_OPTICAL_DEPTH.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "wavelength_ref",
+          "description": "Measured value of wavelength_ref, as in RAYLEIGH_OPTICAL_DEPTH.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "pressure",
+          "description": "Measured value of pressure, as in RAYLEIGH_OPTICAL_DEPTH.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "pressure_ref",
+          "description": "Measured value of pressure_ref, as in RAYLEIGH_OPTICAL_DEPTH.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "tau_ref_std_dev",
+          "description": "Standard deviation of tau_ref, in its unit; empty counts as 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "wavelength_std_dev",
+          "description": "Standard deviation of wavelength, in its unit; empty counts as 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "wavelength_ref_std_dev",
+          "description": "Standard deviation of wavelength_ref, in its unit; empty counts as 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "pressure_std_dev",
+          "description": "Standard deviation of pressure, in its unit; empty counts as 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "pressure_ref_std_dev",
+          "description": "Standard deviation of pressure_ref, in its unit; empty counts as 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "any",
+        "dimensionality": "matrix"
+      }
+    },
+    {
+      "id": "ZENITH_DISTANCE_RATE_U",
+      "name": "ZENITH_DISTANCE_RATE_U",
+      "description": "Same as ZENITH_DISTANCE_RATE, with a standard deviation for each input; one row: value, std_dev, note.",
+      "parameters": [
+        {
+          "name": "hour_angle",
+          "description": "Measured value of hour_angle, as in ZENITH_DISTANCE_RATE.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "declination",
+          "description": "Measured value of declination, as in ZENITH_DISTANCE_RATE.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "latitude",
+          "description": "Measured value of latitude, as in ZENITH_DISTANCE_RATE.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "hour_angle_std_dev",
+          "description": "Standard deviation of hour_angle, in its unit; empty counts as 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "declination_std_dev",
+          "description": "Standard deviation of declination, in its unit; empty counts as 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "latitude_std_dev",
+          "description": "Standard deviation of latitude, in its unit; empty counts as 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "any",
+        "dimensionality": "matrix"
+      }
+    },
+    {
+      "id": "PARALLACTIC_ANGLE_RATE_U",
+      "name": "PARALLACTIC_ANGLE_RATE_U",
+      "description": "Same as PARALLACTIC_ANGLE_RATE, with a standard deviation for each input; one row: value, std_dev, note.",
+      "parameters": [
+        {
+          "name": "hour_angle",
+          "description": "Measured value of hour_angle, as in PARALLACTIC_ANGLE_RATE.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "declination",
+          "description": "Measured value of declination, as in PARALLACTIC_ANGLE_RATE.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "latitude",
+          "description": "Measured value of latitude, as in PARALLACTIC_ANGLE_RATE.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "hour_angle_std_dev",
+          "description": "Standard deviation of hour_angle, in its unit; empty counts as 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "declination_std_dev",
+          "description": "Standard deviation of declination, in its unit; empty counts as 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "latitude_std_dev",
+          "description": "Standard deviation of latitude, in its unit; empty counts as 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "any",
+        "dimensionality": "matrix"
+      }
+    },
+    {
+      "id": "SURFACE_BRIGHTNESS_U",
+      "name": "SURFACE_BRIGHTNESS_U",
+      "description": "Same as SURFACE_BRIGHTNESS, with a standard deviation for each input; one row: value, std_dev, note.",
+      "parameters": [
+        {
+          "name": "magnitude",
+          "description": "Measured value of magnitude, as in SURFACE_BRIGHTNESS.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "pixel_area",
+          "description": "Measured value of pixel_area, as in SURFACE_BRIGHTNESS.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "magnitude_std_dev",
+          "description": "Standard deviation of magnitude, in its unit; empty counts as 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "pixel_area_std_dev",
+          "description": "Standard deviation of pixel_area, in its unit; empty counts as 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "any",
+        "dimensionality": "matrix"
+      }
+    },
+    {
+      "id": "APPARENT_MAGNITUDE_U",
+      "name": "APPARENT_MAGNITUDE_U",
+      "description": "Same as APPARENT_MAGNITUDE, with a standard deviation for each input; one row: value, std_dev, note.",
+      "parameters": [
+        {
+          "name": "absolute",
+          "description": "Measured value of absolute, as in APPARENT_MAGNITUDE.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "distance_pc",
+          "description": "Measured value of distance_pc, as in APPARENT_MAGNITUDE.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "absolute_std_dev",
+          "description": "Standard deviation of absolute, in its unit; empty counts as 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "distance_pc_std_dev",
+          "description": "Standard deviation of distance_pc, in its unit; empty counts as 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "any",
+        "dimensionality": "matrix"
+      }
+    },
+    {
+      "id": "MAGNITUDE_ERROR_FROM_SNR_U",
+      "name": "MAGNITUDE_ERROR_FROM_SNR_U",
+      "description": "Same as MAGNITUDE_ERROR_FROM_SNR, with a standard deviation for each input; one row: value, std_dev, note.",
+      "parameters": [
+        {
+          "name": "snr",
+          "description": "Measured value of snr, as in MAGNITUDE_ERROR_FROM_SNR.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "snr_std_dev",
+          "description": "Standard deviation of snr, in its unit; empty counts as 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "any",
+        "dimensionality": "matrix"
+      }
+    },
+    {
+      "id": "REFRACTION_SHELL_FROM_APPARENT_U",
+      "name": "REFRACTION_SHELL_FROM_APPARENT_U",
+      "description": "Same as REFRACTION_SHELL_FROM_APPARENT, with a standard deviation for each input; one row: value, std_dev, note.",
+      "parameters": [
+        {
+          "name": "apparent_zenith",
+          "description": "Measured value of apparent_zenith, as in REFRACTION_SHELL_FROM_APPARENT.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "index",
+          "description": "Measured value of index, as in REFRACTION_SHELL_FROM_APPARENT.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "radius_ratio",
+          "description": "Measured value of radius_ratio, as in REFRACTION_SHELL_FROM_APPARENT.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "apparent_zenith_std_dev",
+          "description": "Standard deviation of apparent_zenith, in its unit; empty counts as 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "index_std_dev",
+          "description": "Standard deviation of index, in its unit; empty counts as 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "radius_ratio_std_dev",
+          "description": "Standard deviation of radius_ratio, in its unit; empty counts as 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "any",
+        "dimensionality": "matrix"
+      }
+    },
+    {
+      "id": "REFRACTION_SHELL_FROM_TRUE_U",
+      "name": "REFRACTION_SHELL_FROM_TRUE_U",
+      "description": "Same as REFRACTION_SHELL_FROM_TRUE, with a standard deviation for each input; one row: value, std_dev, note.",
+      "parameters": [
+        {
+          "name": "true_zenith",
+          "description": "Measured value of true_zenith, as in REFRACTION_SHELL_FROM_TRUE.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "index",
+          "description": "Measured value of index, as in REFRACTION_SHELL_FROM_TRUE.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "radius_ratio",
+          "description": "Measured value of radius_ratio, as in REFRACTION_SHELL_FROM_TRUE.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "true_zenith_std_dev",
+          "description": "Standard deviation of true_zenith, in its unit; empty counts as 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "index_std_dev",
+          "description": "Standard deviation of index, in its unit; empty counts as 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "radius_ratio_std_dev",
+          "description": "Standard deviation of radius_ratio, in its unit; empty counts as 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "any",
+        "dimensionality": "matrix"
+      }
+    },
+    {
+      "id": "SIGNAL_TO_NOISE_CCD_U",
+      "name": "SIGNAL_TO_NOISE_CCD_U",
+      "description": "Same as SIGNAL_TO_NOISE_CCD, with a standard deviation for each input; one row: value, std_dev, note.",
+      "parameters": [
+        {
+          "name": "source_rate",
+          "description": "Measured value of source_rate, as in SIGNAL_TO_NOISE_CCD.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "sky_rate",
+          "description": "Measured value of sky_rate, as in SIGNAL_TO_NOISE_CCD.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "dark_rate",
+          "description": "Measured value of dark_rate, as in SIGNAL_TO_NOISE_CCD.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "read_noise",
+          "description": "Measured value of read_noise, as in SIGNAL_TO_NOISE_CCD.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "digitization_noise",
+          "description": "Measured value of digitization_noise, as in SIGNAL_TO_NOISE_CCD.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "pixels",
+          "description": "Measured value of pixels, as in SIGNAL_TO_NOISE_CCD.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "sky_pixels",
+          "description": "Measured value of sky_pixels, as in SIGNAL_TO_NOISE_CCD.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "exposure",
+          "description": "Measured value of exposure, as in SIGNAL_TO_NOISE_CCD.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "source_rate_std_dev",
+          "description": "Standard deviation of source_rate, in its unit; empty counts as 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "sky_rate_std_dev",
+          "description": "Standard deviation of sky_rate, in its unit; empty counts as 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "dark_rate_std_dev",
+          "description": "Standard deviation of dark_rate, in its unit; empty counts as 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "read_noise_std_dev",
+          "description": "Standard deviation of read_noise, in its unit; empty counts as 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "digitization_noise_std_dev",
+          "description": "Standard deviation of digitization_noise, in its unit; empty counts as 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "pixels_std_dev",
+          "description": "Standard deviation of pixels, in its unit; empty counts as 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "sky_pixels_std_dev",
+          "description": "Standard deviation of sky_pixels, in its unit; empty counts as 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "exposure_std_dev",
+          "description": "Standard deviation of exposure, in its unit; empty counts as 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "any",
+        "dimensionality": "matrix"
+      }
+    },
+    {
+      "id": "EXPOSURE_TIME_CCD_U",
+      "name": "EXPOSURE_TIME_CCD_U",
+      "description": "Same as EXPOSURE_TIME_CCD, with a standard deviation for each input; one row: value, std_dev, note.",
+      "parameters": [
+        {
+          "name": "snr",
+          "description": "Measured value of snr, as in EXPOSURE_TIME_CCD.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "source_rate",
+          "description": "Measured value of source_rate, as in EXPOSURE_TIME_CCD.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "sky_rate",
+          "description": "Measured value of sky_rate, as in EXPOSURE_TIME_CCD.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "dark_rate",
+          "description": "Measured value of dark_rate, as in EXPOSURE_TIME_CCD.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "read_noise",
+          "description": "Measured value of read_noise, as in EXPOSURE_TIME_CCD.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "digitization_noise",
+          "description": "Measured value of digitization_noise, as in EXPOSURE_TIME_CCD.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "pixels",
+          "description": "Measured value of pixels, as in EXPOSURE_TIME_CCD.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "sky_pixels",
+          "description": "Measured value of sky_pixels, as in EXPOSURE_TIME_CCD.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "snr_std_dev",
+          "description": "Standard deviation of snr, in its unit; empty counts as 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "source_rate_std_dev",
+          "description": "Standard deviation of source_rate, in its unit; empty counts as 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "sky_rate_std_dev",
+          "description": "Standard deviation of sky_rate, in its unit; empty counts as 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "dark_rate_std_dev",
+          "description": "Standard deviation of dark_rate, in its unit; empty counts as 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "read_noise_std_dev",
+          "description": "Standard deviation of read_noise, in its unit; empty counts as 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "digitization_noise_std_dev",
+          "description": "Standard deviation of digitization_noise, in its unit; empty counts as 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "pixels_std_dev",
+          "description": "Standard deviation of pixels, in its unit; empty counts as 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "sky_pixels_std_dev",
+          "description": "Standard deviation of sky_pixels, in its unit; empty counts as 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "any",
+        "dimensionality": "matrix"
+      }
+    },
+    {
+      "id": "LIMITING_SOURCE_RATE_CCD_U",
+      "name": "LIMITING_SOURCE_RATE_CCD_U",
+      "description": "Same as LIMITING_SOURCE_RATE_CCD, with a standard deviation for each input; one row: value, std_dev, note.",
+      "parameters": [
+        {
+          "name": "snr",
+          "description": "Measured value of snr, as in LIMITING_SOURCE_RATE_CCD.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "exposure",
+          "description": "Measured value of exposure, as in LIMITING_SOURCE_RATE_CCD.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "sky_rate",
+          "description": "Measured value of sky_rate, as in LIMITING_SOURCE_RATE_CCD.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "dark_rate",
+          "description": "Measured value of dark_rate, as in LIMITING_SOURCE_RATE_CCD.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "read_noise",
+          "description": "Measured value of read_noise, as in LIMITING_SOURCE_RATE_CCD.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "digitization_noise",
+          "description": "Measured value of digitization_noise, as in LIMITING_SOURCE_RATE_CCD.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "pixels",
+          "description": "Measured value of pixels, as in LIMITING_SOURCE_RATE_CCD.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "sky_pixels",
+          "description": "Measured value of sky_pixels, as in LIMITING_SOURCE_RATE_CCD.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "snr_std_dev",
+          "description": "Standard deviation of snr, in its unit; empty counts as 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "exposure_std_dev",
+          "description": "Standard deviation of exposure, in its unit; empty counts as 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "sky_rate_std_dev",
+          "description": "Standard deviation of sky_rate, in its unit; empty counts as 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "dark_rate_std_dev",
+          "description": "Standard deviation of dark_rate, in its unit; empty counts as 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "read_noise_std_dev",
+          "description": "Standard deviation of read_noise, in its unit; empty counts as 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "digitization_noise_std_dev",
+          "description": "Standard deviation of digitization_noise, in its unit; empty counts as 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "pixels_std_dev",
+          "description": "Standard deviation of pixels, in its unit; empty counts as 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "sky_pixels_std_dev",
+          "description": "Standard deviation of sky_pixels, in its unit; empty counts as 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "any",
+        "dimensionality": "matrix"
+      }
+    },
+    {
+      "id": "OZONE_COLUMN_FROM_DOBSON_U",
+      "name": "OZONE_COLUMN_FROM_DOBSON_U",
+      "description": "Same as OZONE_COLUMN_FROM_DOBSON, with a standard deviation for each input; one row: value, std_dev, note.",
+      "parameters": [
+        {
+          "name": "dobson",
+          "description": "Measured value of dobson, as in OZONE_COLUMN_FROM_DOBSON.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "dobson_std_dev",
+          "description": "Standard deviation of dobson, in its unit; empty counts as 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "any",
+        "dimensionality": "matrix"
+      }
+    },
+    {
+      "id": "OZONE_OPTICAL_DEPTH_U",
+      "name": "OZONE_OPTICAL_DEPTH_U",
+      "description": "Same as OZONE_OPTICAL_DEPTH, with a standard deviation for each input; one row: value, std_dev, note.",
+      "parameters": [
+        {
+          "name": "cross_section",
+          "description": "Measured value of cross_section, as in OZONE_OPTICAL_DEPTH.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "dobson",
+          "description": "Measured value of dobson, as in OZONE_OPTICAL_DEPTH.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "cross_section_std_dev",
+          "description": "Standard deviation of cross_section, in its unit; empty counts as 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "dobson_std_dev",
+          "description": "Standard deviation of dobson, in its unit; empty counts as 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "any",
+        "dimensionality": "matrix"
+      }
+    },
+    {
+      "id": "OZONE_EXTINCTION_MAGNITUDE_U",
+      "name": "OZONE_EXTINCTION_MAGNITUDE_U",
+      "description": "Same as OZONE_EXTINCTION_MAGNITUDE, with a standard deviation for each input; one row: value, std_dev, note.",
+      "parameters": [
+        {
+          "name": "optical_depth",
+          "description": "Measured value of optical_depth, as in OZONE_EXTINCTION_MAGNITUDE.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "airmass",
+          "description": "Measured value of airmass, as in OZONE_EXTINCTION_MAGNITUDE.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "optical_depth_std_dev",
+          "description": "Standard deviation of optical_depth, in its unit; empty counts as 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "airmass_std_dev",
+          "description": "Standard deviation of airmass, in its unit; empty counts as 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "any",
+        "dimensionality": "matrix"
+      }
     }
   ]
 }

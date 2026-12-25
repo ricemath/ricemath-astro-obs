@@ -270,6 +270,38 @@ with the reason in the note cell. Each row is the C function with `_u` at the en
 | `ASTROOBS.COUNT_RATE_U` | `magnitude`, `zero_point`, `magnitude_std_dev`, `zero_point_std_dev` | `rm_astroobs_count_rate_u` |
 | `ASTROOBS.AB_MAGNITUDE_U` | `flux_density`, `flux_density_std_dev` | `rm_astroobs_ab_magnitude_u` |
 | `ASTROOBS.FLUX_DENSITY_FROM_AB_U` | `magnitude`, `magnitude_std_dev` | `rm_astroobs_flux_density_from_ab_u` |
+| `ASTROOBS.ST_MAGNITUDE_U` | `flux_density`, `flux_density_std_dev` | `rm_astroobs_st_magnitude_u` |
+| `ASTROOBS.FLUX_DENSITY_FROM_ST_U` | `magnitude`, `magnitude_std_dev` | `rm_astroobs_flux_density_from_st_u` |
+| `ASTROOBS.FLUX_NU_FROM_LAMBDA_U` | `flux_density`, `wavelength`, `flux_density_std_dev`, `wavelength_std_dev` | `rm_astroobs_flux_nu_from_lambda_u` |
+| `ASTROOBS.FLUX_LAMBDA_FROM_NU_U` | `flux_density`, `wavelength`, `flux_density_std_dev`, `wavelength_std_dev` | `rm_astroobs_flux_lambda_from_nu_u` |
+| `ASTROOBS.PLATE_SCALE_U` | `focal_length`, `focal_length_std_dev` | `rm_astroobs_plate_scale_u` |
+| `ASTROOBS.ANGULAR_SIZE_U` | `size`, `focal_length`, `size_std_dev`, `focal_length_std_dev` | `rm_astroobs_angular_size_u` |
+| `ASTROOBS.SIZE_FROM_ANGLE_U` | `angle`, `focal_length`, `angle_std_dev`, `focal_length_std_dev` | `rm_astroobs_size_from_angle_u` |
+| `ASTROOBS.FOCAL_PLANE_ANGLE_U` | `offset`, `focal_length`, `offset_std_dev`, `focal_length_std_dev` | `rm_astroobs_focal_plane_angle_u` |
+| `ASTROOBS.FOCAL_PLANE_OFFSET_U` | `angle`, `focal_length`, `angle_std_dev`, `focal_length_std_dev` | `rm_astroobs_focal_plane_offset_u` |
+| `ASTROOBS.DIFFRACTION_LIMIT_U` | `wavelength`, `aperture`, `wavelength_std_dev`, `aperture_std_dev` | `rm_astroobs_diffraction_limit_u` |
+| `ASTROOBS.DAWES_LIMIT_U` | `aperture`, `aperture_std_dev` | `rm_astroobs_dawes_limit_u` |
+| `ASTROOBS.SEEING_FWHM_FRIED_U` | `wavelength`, `r0`, `wavelength_std_dev`, `r0_std_dev` | `rm_astroobs_seeing_fwhm_fried_u` |
+| `ASTROOBS.SEEING_FWHM_POWER_U` | `fwhm_ref`, `wavelength`, `reference_wavelength`, `fwhm_ref_std_dev`, `wavelength_std_dev`, `reference_wavelength_std_dev` | `rm_astroobs_seeing_fwhm_power_u` |
+| `ASTROOBS.SIGNAL_TO_NOISE_U` | `source_rate`, `sky_rate`, `dark_rate`, `read_noise`, `pixels`, `exposure`, `source_rate_std_dev`, `sky_rate_std_dev`, `dark_rate_std_dev`, `read_noise_std_dev`, `pixels_std_dev`, `exposure_std_dev` | `rm_astroobs_signal_to_noise_u` |
+| `ASTROOBS.EXPOSURE_TIME_U` | `snr`, `source_rate`, `sky_rate`, `dark_rate`, `read_noise`, `pixels`, `snr_std_dev`, `source_rate_std_dev`, `sky_rate_std_dev`, `dark_rate_std_dev`, `read_noise_std_dev`, `pixels_std_dev` | `rm_astroobs_exposure_time_u` |
+| `ASTROOBS.LIMITING_SOURCE_RATE_U` | `snr`, `exposure`, `sky_rate`, `dark_rate`, `read_noise`, `pixels`, `snr_std_dev`, `exposure_std_dev`, `sky_rate_std_dev`, `dark_rate_std_dev`, `read_noise_std_dev`, `pixels_std_dev` | `rm_astroobs_limiting_source_rate_u` |
+| `ASTROOBS.OPTICAL_DEPTH_POWER_LAW_U` | `tau_ref`, `wavelength`, `wavelength_ref`, `exponent`, `tau_ref_std_dev`, `wavelength_std_dev`, `wavelength_ref_std_dev`, `exponent_std_dev` | `rm_astroobs_optical_depth_power_law_u` |
+| `ASTROOBS.ANGSTROM_EXPONENT_U` | `tau_1`, `wavelength_1`, `tau_2`, `wavelength_2`, `tau_1_std_dev`, `wavelength_1_std_dev`, `tau_2_std_dev`, `wavelength_2_std_dev` | `rm_astroobs_angstrom_exponent_u` |
+| `ASTROOBS.RAYLEIGH_OPTICAL_DEPTH_U` | `tau_ref`, `wavelength`, `wavelength_ref`, `pressure`, `pressure_ref`, `tau_ref_std_dev`, `wavelength_std_dev`, `wavelength_ref_std_dev`, `pressure_std_dev`, `pressure_ref_std_dev` | `rm_astroobs_rayleigh_optical_depth_u` |
+| `ASTROOBS.ZENITH_DISTANCE_RATE_U` | `hour_angle`, `declination`, `latitude`, `hour_angle_std_dev`, `declination_std_dev`, `latitude_std_dev` | `rm_astroobs_zenith_distance_rate_u` |
+| `ASTROOBS.PARALLACTIC_ANGLE_RATE_U` | `hour_angle`, `declination`, `latitude`, `hour_angle_std_dev`, `declination_std_dev`, `latitude_std_dev` | `rm_astroobs_parallactic_angle_rate_u` |
+| `ASTROOBS.SURFACE_BRIGHTNESS_U` | `magnitude`, `pixel_area`, `magnitude_std_dev`, `pixel_area_std_dev` | `rm_astroobs_surface_brightness_u` |
+| `ASTROOBS.APPARENT_MAGNITUDE_U` | `absolute`, `distance_pc`, `absolute_std_dev`, `distance_pc_std_dev` | `rm_astroobs_apparent_magnitude_u` |
+| `ASTROOBS.MAGNITUDE_ERROR_FROM_SNR_U` | `snr`, `snr_std_dev` | `rm_astroobs_magnitude_error_from_snr_u` |
+| `ASTROOBS.REFRACTION_SHELL_FROM_APPARENT_U` | `apparent_zenith`, `index`, `radius_ratio`, `apparent_zenith_std_dev`, `index_std_dev`, `radius_ratio_std_dev` | `rm_astroobs_refraction_shell_from_apparent_u` |
+| `ASTROOBS.REFRACTION_SHELL_FROM_TRUE_U` | `true_zenith`, `index`, `radius_ratio`, `true_zenith_std_dev`, `index_std_dev`, `radius_ratio_std_dev` | `rm_astroobs_refraction_shell_from_true_u` |
+| `ASTROOBS.SIGNAL_TO_NOISE_CCD_U` | `source_rate`, `sky_rate`, `dark_rate`, `read_noise`, `digitization_noise`, `pixels`, `sky_pixels`, `exposure`, `source_rate_std_dev`, `sky_rate_std_dev`, `dark_rate_std_dev`, `read_noise_std_dev`, `digitization_noise_std_dev`, `pixels_std_dev`, `sky_pixels_std_dev`, `exposure_std_dev` | `rm_astroobs_signal_to_noise_ccd_u` |
+| `ASTROOBS.EXPOSURE_TIME_CCD_U` | `snr`, `source_rate`, `sky_rate`, `dark_rate`, `read_noise`, `digitization_noise`, `pixels`, `sky_pixels`, `snr_std_dev`, `source_rate_std_dev`, `sky_rate_std_dev`, `dark_rate_std_dev`, `read_noise_std_dev`, `digitization_noise_std_dev`, `pixels_std_dev`, `sky_pixels_std_dev` | `rm_astroobs_exposure_time_ccd_u` |
+| `ASTROOBS.LIMITING_SOURCE_RATE_CCD_U` | `snr`, `exposure`, `sky_rate`, `dark_rate`, `read_noise`, `digitization_noise`, `pixels`, `sky_pixels`, `snr_std_dev`, `exposure_std_dev`, `sky_rate_std_dev`, `dark_rate_std_dev`, `read_noise_std_dev`, `digitization_noise_std_dev`, `pixels_std_dev`, `sky_pixels_std_dev` | `rm_astroobs_limiting_source_rate_ccd_u` |
+| `ASTROOBS.OZONE_COLUMN_FROM_DOBSON_U` | `dobson`, `dobson_std_dev` | `rm_astroobs_ozone_column_from_dobson_u` |
+| `ASTROOBS.OZONE_OPTICAL_DEPTH_U` | `cross_section`, `dobson`, `cross_section_std_dev`, `dobson_std_dev` | `rm_astroobs_ozone_optical_depth_u` |
+| `ASTROOBS.OZONE_EXTINCTION_MAGNITUDE_U` | `optical_depth`, `airmass`, `optical_depth_std_dev`, `airmass_std_dev` | `rm_astroobs_ozone_extinction_magnitude_u` |
 <!-- /excel-u-table -->
 
 ## Errors

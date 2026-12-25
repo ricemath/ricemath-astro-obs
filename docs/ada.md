@@ -1,6 +1,6 @@
 # ricemath_astro_obs for Ada
 
-**Languages:** [Rust](https://github.com/ricemath/ricemath-astro-obs/blob/main/README.md) | [Go](https://github.com/ricemath/ricemath-astro-obs/blob/main/go/README.md) | [Python](https://github.com/ricemath/ricemath-astro-obs/blob/main/python/README.md) | [JavaScript and TypeScript](https://github.com/ricemath/ricemath-astro-obs/blob/main/wasm/js/README.md) | [C](https://github.com/ricemath/ricemath-astro-obs/blob/main/docs/c-api.md) | [R](https://github.com/ricemath/ricemath-astro-obs/blob/main/r/README.md) | [Perl](https://github.com/ricemath/ricemath-astro-obs/blob/main/docs/perl.md) | [Java](https://github.com/ricemath/ricemath-astro-obs/blob/main/java/README.md) | [Ada](https://github.com/ricemath/ricemath-astro-obs/blob/main/docs/ada.md) | [Kotlin (under construction)](https://github.com/ricemath/ricemath-astro-obs/blob/main/docs/pages/under-construction.md#kotlin) | [Fortran (under construction)](https://github.com/ricemath/ricemath-astro-obs/blob/main/docs/pages/under-construction.md#fortran) | [MATLAB and Octave](https://github.com/ricemath/ricemath-astro-obs/blob/main/docs/matlab.md) | [C# and .NET](https://github.com/ricemath/ricemath-astro-obs/blob/main/csharp/README.md) | [Excel](https://github.com/ricemath/ricemath-astro-obs/blob/main/docs/excel.md) | [PHP (under construction)](https://github.com/ricemath/ricemath-astro-obs/blob/main/docs/pages/under-construction.md#php) | [Swift (under construction)](https://github.com/ricemath/ricemath-astro-obs/blob/main/docs/pages/under-construction.md#swift) | [Visual Basic (under construction)](https://github.com/ricemath/ricemath-astro-obs/blob/main/docs/pages/under-construction.md#vb)
+**Languages:** [Rust](https://github.com/ricemath/ricemath-astro-obs/blob/main/README.md) | [Go](https://github.com/ricemath/ricemath-astro-obs/blob/main/go/README.md) | [Python](https://github.com/ricemath/ricemath-astro-obs/blob/main/python/README.md) | [JavaScript and TypeScript](https://github.com/ricemath/ricemath-astro-obs/blob/main/wasm/js/README.md) | [C](https://github.com/ricemath/ricemath-astro-obs/blob/main/docs/c-api.md) | [R](https://github.com/ricemath/ricemath-astro-obs/blob/main/r/README.md) | [Perl](https://github.com/ricemath/ricemath-astro-obs/blob/main/docs/perl.md) | [Java](https://github.com/ricemath/ricemath-astro-obs/blob/main/java/README.md) | [Ada](https://github.com/ricemath/ricemath-astro-obs/blob/main/docs/ada.md) | [Kotlin (under construction)](https://github.com/ricemath/ricemath-astro-obs/blob/main/docs/pages/under-construction.md#kotlin) | [Fortran](https://github.com/ricemath/ricemath-astro-obs/blob/main/fortran/README.md) | [MATLAB and Octave](https://github.com/ricemath/ricemath-astro-obs/blob/main/docs/matlab.md) | [C# and .NET](https://github.com/ricemath/ricemath-astro-obs/blob/main/csharp/README.md) | [Excel](https://github.com/ricemath/ricemath-astro-obs/blob/main/docs/excel.md) | [PHP (under construction)](https://github.com/ricemath/ricemath-astro-obs/blob/main/docs/pages/under-construction.md#php) | [Swift (under construction)](https://github.com/ricemath/ricemath-astro-obs/blob/main/docs/pages/under-construction.md#swift) | [Visual Basic (under construction)](https://github.com/ricemath/ricemath-astro-obs/blob/main/docs/pages/under-construction.md#vb) | [COBOL](https://github.com/ricemath/ricemath-astro-obs/blob/main/cobol/README.md)
 
 ## In plain words
 
@@ -8,13 +8,13 @@ This library does the sums that an observer of the night sky needs. It tells you
 
 ## Install
 
-With Alire, add the crate to your project:
+The crate is not in the Alire index yet. Use a copy of this repository. With Alire, add the crate from the copy. The crate name is the name in `ada/alire.toml`:
 
 ```sh
-alr with ricemath_astro_obs
+alr with ricemath_astro_obs --use=path/to/ricemath-astro-obs/ada
 ```
 
-From a clone of the repository, add the project file to your own project file:
+Or use `gprbuild`. Add the project file to your own project file:
 
 ```ada
 with "path/to/ricemath-astro-obs/ada/ricemath_astro_obs.gpr";
@@ -101,6 +101,12 @@ observed magnitude: 12.370163
 signal to noise: 199.062193
 error: invalid input zenith: must be finite, at least 0 and less than pi/2
 ```
+
+## Dust and spectrum functions
+
+The package `Ricemath_Astro_Obs.Dust` has `Dust_Extinction_Ratio`, `Dust_Extinction_Coefficient`, `Dust_Extinction_Magnitude`, `Flux_Corrected_For_Extinction`, `Colour_Excess_From_Line_Ratio` and `Stellar_Colour_Excess`. Each of the first three and the last has a form with `_With` that takes a `Settings_Record`. `Curve (Id)` gives a cited curve and `Curve (Settings)` gives the curve of a settings record.
+
+The package `Ricemath_Astro_Obs.Spectrum` has `Air_Refractivity`, `Air_Wavelength_From_Vacuum`, `Vacuum_Wavelength_From_Air`, `Velocity_From_Redshift`, `Redshift_From_Velocity`, `Velocity_From_Wavelength`, `Line_Width_Km_S`, `Line_Width_Intrinsic`, `K_Correction_Power_Law` and `Log10_Nu_L_Nu`. The first three and the two velocity and redshift functions have a form with `_With`. `Air_Set (Id)` gives a cited air set and `Air_Set (Settings)` gives the set of a settings record. Both packages are generic in the float type and give a `Result`: a value, or an error that names the input. There is no form with an uncertainty for these functions yet. The tests are in `ada/tests/spectrum_dust_tests.adb`; the spectrum rows of `tests/data/spectrum.tsv` match within 1e-13.
 
 ## Tolerances
 
