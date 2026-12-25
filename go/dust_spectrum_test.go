@@ -3,7 +3,6 @@ package astroobs
 import (
 	"errors"
 	"math"
-	"os"
 	"strconv"
 	"strings"
 	"testing"
@@ -34,6 +33,7 @@ func convention(key string) VelocityConvention {
 func TestSpectrumReplaysReferenceRows(t *testing.T) {
 	data := repoFile(t, "tests/data/spectrum.tsv")
 	n := 0
+	var err error
 	for i, line := range strings.Split(strings.TrimSpace(string(data)), "\n") {
 		if i < 2 || strings.HasPrefix(line, "#") {
 			continue
