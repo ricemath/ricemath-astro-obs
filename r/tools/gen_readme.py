@@ -35,6 +35,30 @@ PROSE_4 = (
     "a number. Add `single = TRUE` to calculate in single precision."
 )
 
+SETTINGS_1 = (
+    "The settings are an object from `settings_new()`. Use `settings_from_file(path)`, "
+    "`settings_from_env()`, `settings_from_process()`, `settings_get(s, key)`, `settings_set(s,"
+    " key, value)`, `settings_set_named(s, key, name)`, `settings_apply_yaml(s, text)`, "
+    "`settings_apply_env_text(s, text)`, `settings_apply_env_var(s, name, value)`, "
+    "`settings_yaml(s)` (the written text), `settings_fingerprint(s)`, `settings_validate(s)`, "
+    "`settings_describe(s)` and `settings_copy(s)`."
+)
+SETTINGS_2 = (
+    "Each function that has a settings form in the library takes the argument `settings = "
+    "NULL`. With it, name the other arguments; the selector arguments (curve, air set, "
+    "convention) are not read, because the settings hold them. For example `dawes_limit(100, "
+    "settings = s)`."
+)
+SETTINGS_3 = (
+    "The layers, from the first to the last: the defaults, the file that the variable "
+    "`RICEMATH_CONFIG` names, the variables `RICEMATH_ASTROOBS_*`, the calls of your program, "
+    "and the settings argument of a call. The package does not look for a file in any folder. "
+    "The C library reads the config text (`.yml` or `.env`); the package only reads the file "
+    "and the variables. A call without the settings argument gives the same bits as before. A "
+    "refused text stops with the error type of the package; the error holds the key and the "
+    "line. The error has the fields `key` and `line`."
+)
+
 page = f"""# ricemathastroobs
 
 {langs}
@@ -111,11 +135,11 @@ message: zenith: must be finite, at least 0 and less than pi/2
 {functions}
 ## Settings
 
-The settings are an object from `settings_new()`. Use `settings_from_file(path)`, `settings_from_env()`, `settings_from_process()`, `settings_get(s, key)`, `settings_set(s, key, value)`, `settings_set_named(s, key, name)`, `settings_apply_yaml(s, text)`, `settings_apply_env_text(s, text)`, `settings_apply_env_var(s, name, value)`, `settings_yaml(s)` (the written text), `settings_fingerprint(s)`, `settings_validate(s)`, `settings_describe(s)` and `settings_copy(s)`.
+{SETTINGS_1}
 
-Each function that has a settings form in the library takes the argument `settings = NULL`. With it, name the other arguments; the selector arguments (curve, air set, convention) are not read, because the settings hold them. For example `dawes_limit(100, settings = s)`.
+{SETTINGS_2}
 
-The layers, from the first to the last: the defaults, the file that the variable `RICEMATH_CONFIG` names, the variables `RICEMATH_ASTROOBS_*`, the calls of your program, and the settings argument of a call. The package does not look for a file in any folder. The C library reads the config text (`.yml` or `.env`); the package only reads the file and the variables. A call without the settings argument gives the same bits as before. A refused text stops with the error type of the package; the error holds the key and the line. The error has the fields `key` and `line`.
+{SETTINGS_3}
 
 ## Release notes
 
