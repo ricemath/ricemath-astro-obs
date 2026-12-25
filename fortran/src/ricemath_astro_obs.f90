@@ -145,6 +145,102 @@ module ricemath_astro_obs
       type(c_ptr), value :: detail
       integer(c_int32_t) :: r
     end function c_airmass_exponential_f32
+    function c_airmass_young_irvine_f64(zenith, out, &
+      detail) bind(C, name="rm_astroobs_airmass_young_irvine") result(r)
+      import :: c_double, c_ptr, c_int32_t
+      real(c_double), value :: zenith
+      type(c_ptr), value :: out
+      type(c_ptr), value :: detail
+      integer(c_int32_t) :: r
+    end function c_airmass_young_irvine_f64
+    function c_airmass_young_irvine_f32(zenith, out, &
+      detail) bind(C, name="rm_astroobs_airmass_young_irvine_f32") result(r)
+      import :: c_float, c_ptr, c_int32_t
+      real(c_float), value :: zenith
+      type(c_ptr), value :: out
+      type(c_ptr), value :: detail
+      integer(c_int32_t) :: r
+    end function c_airmass_young_irvine_f32
+    function c_airmass_hardie_f64(zenith, out, &
+      detail) bind(C, name="rm_astroobs_airmass_hardie") result(r)
+      import :: c_double, c_ptr, c_int32_t
+      real(c_double), value :: zenith
+      type(c_ptr), value :: out
+      type(c_ptr), value :: detail
+      integer(c_int32_t) :: r
+    end function c_airmass_hardie_f64
+    function c_airmass_hardie_f32(zenith, out, &
+      detail) bind(C, name="rm_astroobs_airmass_hardie_f32") result(r)
+      import :: c_float, c_ptr, c_int32_t
+      real(c_float), value :: zenith
+      type(c_ptr), value :: out
+      type(c_ptr), value :: detail
+      integer(c_int32_t) :: r
+    end function c_airmass_hardie_f32
+    function c_airmass_rozenberg_f64(zenith, out, &
+      detail) bind(C, name="rm_astroobs_airmass_rozenberg") result(r)
+      import :: c_double, c_ptr, c_int32_t
+      real(c_double), value :: zenith
+      type(c_ptr), value :: out
+      type(c_ptr), value :: detail
+      integer(c_int32_t) :: r
+    end function c_airmass_rozenberg_f64
+    function c_airmass_rozenberg_f32(zenith, out, &
+      detail) bind(C, name="rm_astroobs_airmass_rozenberg_f32") result(r)
+      import :: c_float, c_ptr, c_int32_t
+      real(c_float), value :: zenith
+      type(c_ptr), value :: out
+      type(c_ptr), value :: detail
+      integer(c_int32_t) :: r
+    end function c_airmass_rozenberg_f32
+    function c_airmass_kasten_young_f64(zenith, out, &
+      detail) bind(C, name="rm_astroobs_airmass_kasten_young") result(r)
+      import :: c_double, c_ptr, c_int32_t
+      real(c_double), value :: zenith
+      type(c_ptr), value :: out
+      type(c_ptr), value :: detail
+      integer(c_int32_t) :: r
+    end function c_airmass_kasten_young_f64
+    function c_airmass_kasten_young_f32(zenith, out, &
+      detail) bind(C, name="rm_astroobs_airmass_kasten_young_f32") result(r)
+      import :: c_float, c_ptr, c_int32_t
+      real(c_float), value :: zenith
+      type(c_ptr), value :: out
+      type(c_ptr), value :: detail
+      integer(c_int32_t) :: r
+    end function c_airmass_kasten_young_f32
+    function c_airmass_young_f64(zenith, out, &
+      detail) bind(C, name="rm_astroobs_airmass_young") result(r)
+      import :: c_double, c_ptr, c_int32_t
+      real(c_double), value :: zenith
+      type(c_ptr), value :: out
+      type(c_ptr), value :: detail
+      integer(c_int32_t) :: r
+    end function c_airmass_young_f64
+    function c_airmass_young_f32(zenith, out, &
+      detail) bind(C, name="rm_astroobs_airmass_young_f32") result(r)
+      import :: c_float, c_ptr, c_int32_t
+      real(c_float), value :: zenith
+      type(c_ptr), value :: out
+      type(c_ptr), value :: detail
+      integer(c_int32_t) :: r
+    end function c_airmass_young_f32
+    function c_airmass_pickering_f64(zenith, out, &
+      detail) bind(C, name="rm_astroobs_airmass_pickering") result(r)
+      import :: c_double, c_ptr, c_int32_t
+      real(c_double), value :: zenith
+      type(c_ptr), value :: out
+      type(c_ptr), value :: detail
+      integer(c_int32_t) :: r
+    end function c_airmass_pickering_f64
+    function c_airmass_pickering_f32(zenith, out, &
+      detail) bind(C, name="rm_astroobs_airmass_pickering_f32") result(r)
+      import :: c_float, c_ptr, c_int32_t
+      real(c_float), value :: zenith
+      type(c_ptr), value :: out
+      type(c_ptr), value :: detail
+      integer(c_int32_t) :: r
+    end function c_airmass_pickering_f32
     function c_refraction_from_apparent_f64(apparent_zenith, index, out, &
       detail) bind(C, name="rm_astroobs_refraction_from_apparent") result(r)
       import :: c_double, c_ptr, c_int32_t
@@ -1637,6 +1733,18 @@ module ricemath_astro_obs
   public :: airmass_spherical_f32
   public :: airmass_exponential_f64
   public :: airmass_exponential_f32
+  public :: airmass_young_irvine_f64
+  public :: airmass_young_irvine_f32
+  public :: airmass_hardie_f64
+  public :: airmass_hardie_f32
+  public :: airmass_rozenberg_f64
+  public :: airmass_rozenberg_f32
+  public :: airmass_kasten_young_f64
+  public :: airmass_kasten_young_f32
+  public :: airmass_young_f64
+  public :: airmass_young_f32
+  public :: airmass_pickering_f64
+  public :: airmass_pickering_f32
   public :: refraction_from_apparent_f64
   public :: refraction_from_apparent_f32
   public :: refraction_from_true_f64
@@ -1766,6 +1874,30 @@ module ricemath_astro_obs
   interface airmass_exponential
     module procedure airmass_exponential_f64, airmass_exponential_f32, airmass_exponential_measured
   end interface airmass_exponential
+  public :: airmass_young_irvine
+  interface airmass_young_irvine
+    module procedure airmass_young_irvine_f64, airmass_young_irvine_f32
+  end interface airmass_young_irvine
+  public :: airmass_hardie
+  interface airmass_hardie
+    module procedure airmass_hardie_f64, airmass_hardie_f32
+  end interface airmass_hardie
+  public :: airmass_rozenberg
+  interface airmass_rozenberg
+    module procedure airmass_rozenberg_f64, airmass_rozenberg_f32
+  end interface airmass_rozenberg
+  public :: airmass_kasten_young
+  interface airmass_kasten_young
+    module procedure airmass_kasten_young_f64, airmass_kasten_young_f32
+  end interface airmass_kasten_young
+  public :: airmass_young
+  interface airmass_young
+    module procedure airmass_young_f64, airmass_young_f32
+  end interface airmass_young
+  public :: airmass_pickering
+  interface airmass_pickering
+    module procedure airmass_pickering_f64, airmass_pickering_f32
+  end interface airmass_pickering
   public :: refraction_from_apparent
   interface refraction_from_apparent
     module procedure refraction_from_apparent_f64, refraction_from_apparent_f32, refraction_from_apparent_measured
@@ -2076,6 +2208,150 @@ contains
       status = c_airmass_exponential_f32(zenith, radius_ratio, c_loc(out), c_null_ptr)
     end if
   end subroutine airmass_exponential_f32
+
+  subroutine airmass_young_irvine_f64(zenith, out, status, detail)
+    real(c_double), intent(in) :: zenith
+    real(c_double), intent(out), target :: out
+    integer(c_int32_t), intent(out) :: status
+    type(astroobs_error_detail), intent(inout), optional, target :: detail
+    if (present(detail)) then
+      status = c_airmass_young_irvine_f64(zenith, c_loc(out), c_loc(detail))
+    else
+      status = c_airmass_young_irvine_f64(zenith, c_loc(out), c_null_ptr)
+    end if
+  end subroutine airmass_young_irvine_f64
+
+  subroutine airmass_young_irvine_f32(zenith, out, status, detail)
+    real(c_float), intent(in) :: zenith
+    real(c_float), intent(out), target :: out
+    integer(c_int32_t), intent(out) :: status
+    type(astroobs_error_detail), intent(inout), optional, target :: detail
+    if (present(detail)) then
+      status = c_airmass_young_irvine_f32(zenith, c_loc(out), c_loc(detail))
+    else
+      status = c_airmass_young_irvine_f32(zenith, c_loc(out), c_null_ptr)
+    end if
+  end subroutine airmass_young_irvine_f32
+
+  subroutine airmass_hardie_f64(zenith, out, status, detail)
+    real(c_double), intent(in) :: zenith
+    real(c_double), intent(out), target :: out
+    integer(c_int32_t), intent(out) :: status
+    type(astroobs_error_detail), intent(inout), optional, target :: detail
+    if (present(detail)) then
+      status = c_airmass_hardie_f64(zenith, c_loc(out), c_loc(detail))
+    else
+      status = c_airmass_hardie_f64(zenith, c_loc(out), c_null_ptr)
+    end if
+  end subroutine airmass_hardie_f64
+
+  subroutine airmass_hardie_f32(zenith, out, status, detail)
+    real(c_float), intent(in) :: zenith
+    real(c_float), intent(out), target :: out
+    integer(c_int32_t), intent(out) :: status
+    type(astroobs_error_detail), intent(inout), optional, target :: detail
+    if (present(detail)) then
+      status = c_airmass_hardie_f32(zenith, c_loc(out), c_loc(detail))
+    else
+      status = c_airmass_hardie_f32(zenith, c_loc(out), c_null_ptr)
+    end if
+  end subroutine airmass_hardie_f32
+
+  subroutine airmass_rozenberg_f64(zenith, out, status, detail)
+    real(c_double), intent(in) :: zenith
+    real(c_double), intent(out), target :: out
+    integer(c_int32_t), intent(out) :: status
+    type(astroobs_error_detail), intent(inout), optional, target :: detail
+    if (present(detail)) then
+      status = c_airmass_rozenberg_f64(zenith, c_loc(out), c_loc(detail))
+    else
+      status = c_airmass_rozenberg_f64(zenith, c_loc(out), c_null_ptr)
+    end if
+  end subroutine airmass_rozenberg_f64
+
+  subroutine airmass_rozenberg_f32(zenith, out, status, detail)
+    real(c_float), intent(in) :: zenith
+    real(c_float), intent(out), target :: out
+    integer(c_int32_t), intent(out) :: status
+    type(astroobs_error_detail), intent(inout), optional, target :: detail
+    if (present(detail)) then
+      status = c_airmass_rozenberg_f32(zenith, c_loc(out), c_loc(detail))
+    else
+      status = c_airmass_rozenberg_f32(zenith, c_loc(out), c_null_ptr)
+    end if
+  end subroutine airmass_rozenberg_f32
+
+  subroutine airmass_kasten_young_f64(zenith, out, status, detail)
+    real(c_double), intent(in) :: zenith
+    real(c_double), intent(out), target :: out
+    integer(c_int32_t), intent(out) :: status
+    type(astroobs_error_detail), intent(inout), optional, target :: detail
+    if (present(detail)) then
+      status = c_airmass_kasten_young_f64(zenith, c_loc(out), c_loc(detail))
+    else
+      status = c_airmass_kasten_young_f64(zenith, c_loc(out), c_null_ptr)
+    end if
+  end subroutine airmass_kasten_young_f64
+
+  subroutine airmass_kasten_young_f32(zenith, out, status, detail)
+    real(c_float), intent(in) :: zenith
+    real(c_float), intent(out), target :: out
+    integer(c_int32_t), intent(out) :: status
+    type(astroobs_error_detail), intent(inout), optional, target :: detail
+    if (present(detail)) then
+      status = c_airmass_kasten_young_f32(zenith, c_loc(out), c_loc(detail))
+    else
+      status = c_airmass_kasten_young_f32(zenith, c_loc(out), c_null_ptr)
+    end if
+  end subroutine airmass_kasten_young_f32
+
+  subroutine airmass_young_f64(zenith, out, status, detail)
+    real(c_double), intent(in) :: zenith
+    real(c_double), intent(out), target :: out
+    integer(c_int32_t), intent(out) :: status
+    type(astroobs_error_detail), intent(inout), optional, target :: detail
+    if (present(detail)) then
+      status = c_airmass_young_f64(zenith, c_loc(out), c_loc(detail))
+    else
+      status = c_airmass_young_f64(zenith, c_loc(out), c_null_ptr)
+    end if
+  end subroutine airmass_young_f64
+
+  subroutine airmass_young_f32(zenith, out, status, detail)
+    real(c_float), intent(in) :: zenith
+    real(c_float), intent(out), target :: out
+    integer(c_int32_t), intent(out) :: status
+    type(astroobs_error_detail), intent(inout), optional, target :: detail
+    if (present(detail)) then
+      status = c_airmass_young_f32(zenith, c_loc(out), c_loc(detail))
+    else
+      status = c_airmass_young_f32(zenith, c_loc(out), c_null_ptr)
+    end if
+  end subroutine airmass_young_f32
+
+  subroutine airmass_pickering_f64(zenith, out, status, detail)
+    real(c_double), intent(in) :: zenith
+    real(c_double), intent(out), target :: out
+    integer(c_int32_t), intent(out) :: status
+    type(astroobs_error_detail), intent(inout), optional, target :: detail
+    if (present(detail)) then
+      status = c_airmass_pickering_f64(zenith, c_loc(out), c_loc(detail))
+    else
+      status = c_airmass_pickering_f64(zenith, c_loc(out), c_null_ptr)
+    end if
+  end subroutine airmass_pickering_f64
+
+  subroutine airmass_pickering_f32(zenith, out, status, detail)
+    real(c_float), intent(in) :: zenith
+    real(c_float), intent(out), target :: out
+    integer(c_int32_t), intent(out) :: status
+    type(astroobs_error_detail), intent(inout), optional, target :: detail
+    if (present(detail)) then
+      status = c_airmass_pickering_f32(zenith, c_loc(out), c_loc(detail))
+    else
+      status = c_airmass_pickering_f32(zenith, c_loc(out), c_null_ptr)
+    end if
+  end subroutine airmass_pickering_f32
 
   subroutine refraction_from_apparent_f64(apparent_zenith, index, out, status, detail)
     real(c_double), intent(in) :: apparent_zenith

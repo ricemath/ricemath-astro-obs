@@ -51,6 +51,60 @@ contains
         call airmass_exponential(real(a(1), c_float), real(a(2), c_float), r32, status, detail)
         res(1) = real(r32, c_double)
       end if
+    case ("airmass_young_irvine")
+      if (n /= 1) return
+      if (lane == 64) then
+        call airmass_young_irvine(a(1), r64, status, detail)
+        res(1) = r64
+      else
+        call airmass_young_irvine(real(a(1), c_float), r32, status, detail)
+        res(1) = real(r32, c_double)
+      end if
+    case ("airmass_hardie")
+      if (n /= 1) return
+      if (lane == 64) then
+        call airmass_hardie(a(1), r64, status, detail)
+        res(1) = r64
+      else
+        call airmass_hardie(real(a(1), c_float), r32, status, detail)
+        res(1) = real(r32, c_double)
+      end if
+    case ("airmass_rozenberg")
+      if (n /= 1) return
+      if (lane == 64) then
+        call airmass_rozenberg(a(1), r64, status, detail)
+        res(1) = r64
+      else
+        call airmass_rozenberg(real(a(1), c_float), r32, status, detail)
+        res(1) = real(r32, c_double)
+      end if
+    case ("airmass_kasten_young")
+      if (n /= 1) return
+      if (lane == 64) then
+        call airmass_kasten_young(a(1), r64, status, detail)
+        res(1) = r64
+      else
+        call airmass_kasten_young(real(a(1), c_float), r32, status, detail)
+        res(1) = real(r32, c_double)
+      end if
+    case ("airmass_young")
+      if (n /= 1) return
+      if (lane == 64) then
+        call airmass_young(a(1), r64, status, detail)
+        res(1) = r64
+      else
+        call airmass_young(real(a(1), c_float), r32, status, detail)
+        res(1) = real(r32, c_double)
+      end if
+    case ("airmass_pickering")
+      if (n /= 1) return
+      if (lane == 64) then
+        call airmass_pickering(a(1), r64, status, detail)
+        res(1) = r64
+      else
+        call airmass_pickering(real(a(1), c_float), r32, status, detail)
+        res(1) = real(r32, c_double)
+      end if
     case ("refraction_from_apparent")
       if (n /= 2) return
       if (lane == 64) then
