@@ -168,6 +168,12 @@ The table lists each function. The name links to its section. All functions are 
 | [`airmass_plane_parallel`](#airmass_plane_parallel) | Airmass; dimensionless |
 | [`airmass_spherical`](#airmass_spherical) | Airmass; dimensionless |
 | [`airmass_exponential`](#airmass_exponential) | Airmass; dimensionless |
+| [`airmass_young_irvine`](#airmass_young_irvine) | Airmass; dimensionless |
+| [`airmass_hardie`](#airmass_hardie) | Airmass; dimensionless |
+| [`airmass_rozenberg`](#airmass_rozenberg) | Airmass; dimensionless |
+| [`airmass_kasten_young`](#airmass_kasten_young) | Airmass; dimensionless |
+| [`airmass_young`](#airmass_young) | Airmass; dimensionless |
+| [`airmass_pickering`](#airmass_pickering) | Airmass; dimensionless |
 | [`refraction_from_apparent`](#refraction_from_apparent) | Refraction; rad |
 | [`refraction_from_true`](#refraction_from_true) | Refraction; rad |
 | [`differential_refraction`](#differential_refraction) | Differential refraction; rad |
@@ -299,6 +305,162 @@ fprintf('%.12g\n', result);
 ```
 
 - **Method:** It adds up the air density along the ray with a numerical integral.
+
+### `airmass_young_irvine`
+
+- **In plain words:** Gives how much air a star's light crosses, for a true zenith angle, by the Young and Irvine fit. Use it up to 80 degrees from the zenith.
+
+- **Call:** `ricemath.astroobs.airmass_young_irvine(zenith)`
+- **Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `zenith` | `double` or `single` array | radians | angle from straight overhead, in radians (true angle) | From 0 to 80 degrees |
+
+- **Result:** The airmass. It has no unit. It is about 1 straight overhead. The class is `double`, or `single` when the input is `single`.
+- **Errors:** Fails with `ricemath:astroobs:invalid_input` when `zenith` is not finite or is outside its range. Fails with `ricemath:astroobs:no_value` when the result is not finite.
+- **Example:**
+
+```matlab
+result = ricemath.astroobs.airmass_young_irvine(1.0);
+fprintf('%.12g\n', result);
+```
+
+```text
+1.84542869165
+```
+
+- **Method:** It evaluates a published fit of the airmass for the zenith angle.
+
+### `airmass_hardie`
+
+- **In plain words:** Gives how much air a star's light crosses, for an apparent zenith angle, by the Hardie fit. Use it up to 85 degrees from the zenith.
+
+- **Call:** `ricemath.astroobs.airmass_hardie(zenith)`
+- **Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `zenith` | `double` or `single` array | radians | angle from straight overhead, in radians (apparent angle) | From 0 to 85 degrees |
+
+- **Result:** The airmass. It has no unit. It is about 1 straight overhead. The class is `double`, or `single` when the input is `single`.
+- **Errors:** Fails with `ricemath:astroobs:invalid_input` when `zenith` is not finite or is outside its range. Fails with `ricemath:astroobs:no_value` when the result is not finite.
+- **Example:**
+
+```matlab
+result = ricemath.astroobs.airmass_hardie(1.0);
+fprintf('%.12g\n', result);
+```
+
+```text
+1.84669103679
+```
+
+- **Method:** It evaluates a published fit of the airmass for the zenith angle.
+
+### `airmass_rozenberg`
+
+- **In plain words:** Gives how much air a star's light crosses, for an apparent zenith angle, by the Rozenberg fit. Use it from the zenith to the horizon; it gives 40 at the horizon.
+
+- **Call:** `ricemath.astroobs.airmass_rozenberg(zenith)`
+- **Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `zenith` | `double` or `single` array | radians | angle from straight overhead, in radians (apparent angle) | From 0 to 90 degrees |
+
+- **Result:** The airmass. It has no unit. It is about 1 straight overhead. The class is `double`, or `single` when the input is `single`.
+- **Errors:** Fails with `ricemath:astroobs:invalid_input` when `zenith` is not finite or is outside its range. Fails with `ricemath:astroobs:no_value` when the result is not finite.
+- **Example:**
+
+```matlab
+result = ricemath.astroobs.airmass_rozenberg(1.0);
+fprintf('%.12g\n', result);
+```
+
+```text
+1.85059109157
+```
+
+- **Method:** It evaluates a published fit of the airmass for the zenith angle.
+
+### `airmass_kasten_young`
+
+- **In plain words:** Gives how much air a star's light crosses, for an apparent zenith angle, by the Kasten and Young fit. Use it from the zenith to the horizon; it gives about 38 at the horizon.
+
+- **Call:** `ricemath.astroobs.airmass_kasten_young(zenith)`
+- **Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `zenith` | `double` or `single` array | radians | angle from straight overhead, in radians (apparent angle) | From 0 to 90 degrees |
+
+- **Result:** The airmass. It has no unit. It is about 1 straight overhead. The class is `double`, or `single` when the input is `single`.
+- **Errors:** Fails with `ricemath:astroobs:invalid_input` when `zenith` is not finite or is outside its range. Fails with `ricemath:astroobs:no_value` when the result is not finite.
+- **Example:**
+
+```matlab
+result = ricemath.astroobs.airmass_kasten_young(1.0);
+fprintf('%.12g\n', result);
+```
+
+```text
+1.84647119958
+```
+
+- **Method:** It evaluates a published fit of the airmass for the zenith angle.
+
+### `airmass_young`
+
+- **In plain words:** Gives how much air a star's light crosses, for a true zenith angle, by the Young fit of 1994. Use it from the zenith to the horizon.
+
+- **Call:** `ricemath.astroobs.airmass_young(zenith)`
+- **Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `zenith` | `double` or `single` array | radians | angle from straight overhead, in radians (true angle) | From 0 to 90 degrees |
+
+- **Result:** The airmass. It has no unit. It is about 1 straight overhead. The class is `double`, or `single` when the input is `single`.
+- **Errors:** Fails with `ricemath:astroobs:invalid_input` when `zenith` is not finite or is outside its range. Fails with `ricemath:astroobs:no_value` when the result is not finite.
+- **Example:**
+
+```matlab
+result = ricemath.astroobs.airmass_young(1.0);
+fprintf('%.12g\n', result);
+```
+
+```text
+1.84454207362
+```
+
+- **Method:** It evaluates a published fit of the airmass for the zenith angle.
+
+### `airmass_pickering`
+
+- **In plain words:** Gives how much air a star's light crosses, for an apparent zenith angle, by the Pickering fit. Use it from the zenith to the horizon; it gives about 38.8 at the horizon.
+
+- **Call:** `ricemath.astroobs.airmass_pickering(zenith)`
+- **Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `zenith` | `double` or `single` array | radians | angle from straight overhead, in radians (apparent angle) | From 0 to 90 degrees |
+
+- **Result:** The airmass. It has no unit. It is about 1 straight overhead. The class is `double`, or `single` when the input is `single`.
+- **Errors:** Fails with `ricemath:astroobs:invalid_input` when `zenith` is not finite or is outside its range. Fails with `ricemath:astroobs:no_value` when the result is not finite.
+- **Example:**
+
+```matlab
+result = ricemath.astroobs.airmass_pickering(1.0);
+fprintf('%.12g\n', result);
+```
+
+```text
+1.84559556438
+```
+
+- **Method:** It evaluates a published fit of the airmass for the zenith angle.
 
 ### `refraction_from_apparent`
 
