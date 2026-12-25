@@ -637,6 +637,13 @@ else
   (cd ada && "$ADA_OBJ/tests/tests")
 fi
 
+step "Ada: settings and config text equal the Rust answers"
+if ada_missing gprbuild; then echo "SKIPPED: gprbuild (settings check)"
+else
+  gprbuild -P ada/tests/settings_check.gpr -XRICEMATH_ADA_OBJ="$ADA_OBJ" -p -q
+  "$ADA_OBJ/settings_check/settings_check" tools/settings_cases/cases.tsv target/settings_results.tsv
+fi
+
 step "Ada: no 'Epsilon attribute in ada/ (use 'Model_Epsilon, the machine epsilon)"
 ada_epsilon_hits=$(grep -rn -- "'Epsilon" ada/ || true)
 if [ -n "$ada_epsilon_hits" ]; then
