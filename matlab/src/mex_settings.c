@@ -104,7 +104,7 @@ void mexFunction(int nlhs, mxArray *plhs[], int nrhs, const mxArray *prhs[])
     }
     if (strcmp(op, "default") == 0) {
         mxDestroyArray(plhs[1]);
-        plhs[1] = mxCreateNumericMatrix(1, rm_astroobs_settings_size(), mxUINT8_CLASS, mxREAL);
+        plhs[1] = mxCreateNumericMatrix(1, (mwSize)rm_astroobs_settings_size(), mxUINT8_CLASS, mxREAL);
         status = rm_astroobs_settings_default((uint8_t *)mxGetData(plhs[1]), &detail);
     } else if (strcmp(op, "with") == 0) {
         double v[5];

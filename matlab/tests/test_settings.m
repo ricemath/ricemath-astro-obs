@@ -6,7 +6,9 @@ end
 
 %!test
 %! % Given accepted text, when applied and written, then the written text applied again is equal.
-%! good = {"astroobs:\n  dust_curve: calzetti00\n  dust_curve.r_v: 4.05\n  dust_curve.r_v_sd: 0.80\n  stellar_to_nebular: 0.44\n  velocity_convention: radio\n  ab_zero_point: 48.60\n", ...
+%! good = {["astroobs:\n  dust_curve: calzetti00\n  dust_curve.r_v: 4.05\n", ...
+%!          "  dust_curve.r_v_sd: 0.80\n  stellar_to_nebular: 0.44\n", ...
+%!          "  velocity_convention: radio\n  ab_zero_point: 48.60\n"], ...
 %!         "astroobs:\r\n  dawes_coefficient: '1.2e2'\r\n", "", ...
 %!         "astroobs:\n  air_index: edlen1953\n  seeing_fried_factor: 0.9\n"};
 %! for k = 1:numel(good)
@@ -16,13 +18,15 @@ end
 %!   [~, b] = ricemath_astroobs_settings('default', []);
 %!   [~, b] = ricemath_astroobs_settings('apply_yaml', b, ricemath_astroobs_settings('yaml', a));
 %!   assert(ricemath_astroobs_settings('yaml', b), ricemath_astroobs_settings('yaml', a));
-%!   assert(ricemath_astroobs_settings('fingerprint', b), ricemath_astroobs_settings('fingerprint', a));
+%!   assert(ricemath_astroobs_settings('fingerprint', b), ...
+%!          ricemath_astroobs_settings('fingerprint', a));
 %! end
 
 %!test
 %! % Given refused text, when applied, then the error has the key and the line.
 %! bad = {"astroobs:\n  no_such_key: 1\n", 2; "astroobs:\n  ab_zero_point: abc\n", 2; ...
-%!        "astroobs:\n  ab_zero_point: 70\n", 2; "astroobs:\n  ab_zero_point: 1\n  ab_zero_point: 2\n", 3};
+%!        "astroobs:\n  ab_zero_point: 70\n", 2; ...
+%!        "astroobs:\n  ab_zero_point: 1\n  ab_zero_point: 2\n", 3};
 %! for k = 1:rows(bad)
 %!   [~, a] = ricemath_astroobs_settings('default', []);
 %!   try
@@ -42,7 +46,8 @@ end
 %! fclose(fid);
 %! s = ricemath_astroobs_settings_load('file', path);
 %! assert(ricemath_astroobs_settings('get', s, 'dawes_coefficient'), 100);
-%! [~, s] = ricemath_astroobs_settings('apply_env_var', s, 'RICEMATH_ASTROOBS_DAWES_COEFFICIENT', '110', 'layer:environment');
+%! name = 'RICEMATH_ASTROOBS_DAWES_COEFFICIENT';
+%! [~, s] = ricemath_astroobs_settings('apply_env_var', s, name, '110', 'layer:environment');
 %! assert(ricemath_astroobs_settings('get', s, 'dawes_coefficient'), 110);
 %! assert(ricemath_astroobs_settings('get', s, 'seeing_fried_factor'), 0.9);
 %! table = ricemath_astroobs_settings_load('describe', s);
@@ -62,7 +67,8 @@ end
 %!test
 %! % Given a changed setting, when dawes_limit runs with the settings, then the result changes.
 %! [~, d] = ricemath_astroobs_settings('default', []);
-%! assert(ricemath_astroobs_settings('with', d, 'dawes_limit', 100), ricemath.astroobs.dawes_limit(100));
+%! plain = ricemath.astroobs.dawes_limit(100);
+%! assert(ricemath_astroobs_settings('with', d, 'dawes_limit', 100), plain);
 %! [~, c] = ricemath_astroobs_settings('set', d, 'dawes_coefficient', 120);
 %! base = ricemath_astroobs_settings('get', d, 'dawes_coefficient');
 %! assert(ricemath_astroobs_settings('with', c, 'dawes_limit', 100), ...
