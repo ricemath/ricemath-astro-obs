@@ -1,10 +1,9 @@
-#!/usr/bin/env python3
 """Check that the text for users has no words from the work on the library.
 
 Run by tools/gate.sh. It reads the user pages, the citation fields of spec/ and the doc comments of
 src/, and it fails, with file and line, on:
 - "plan row" and "plan rows";
-- a task name: ASTROOBS- followed by hyphen-joined capital words (for example ASTROOBS-OZONE-RS);
+- a task name: ASTROOBS- followed by hyphen-joined capital words (e.g. ASTROOBS-OZONE-RS);
 - "Row " or "task " before a word in capitals that starts with ASTROOBS-.
 
 It does not read cobol/, code blocks, PROVENANCE.md, PLAN.md, docs/planning/, docs/expansion/ or
@@ -14,9 +13,9 @@ follow a letter, a digit or a hyphen. The key "row:" of a spec file is not read 
 Standard library only. Usage: python3 -I tools/check_user_text.py [--self-test]
 """
 
-import glob
 import re
 import sys
+from collections.abc import Iterator
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
@@ -33,10 +32,11 @@ EXCLUDED = ("cobol/", "target/")
 PAGE_DIRS = ("docs/pages", "docs/guide", "docs/validation")
 
 
-def user_files():
+def user_files() -> list[Path]:
+    """Return the files whose text a user can read, plus the spec and source files."""
     files = [ROOT / "README.md", ROOT / "CHANGELOG.md"]
-    files += [Path(p) for p in sorted(glob.glob(str(ROOT / "*" / "README.md")))]
-    files += [Path(p) for p in sorted(glob.glob(str(ROOT / "docs" / "*.md")))]
+    files += sorted(ROOT.glob("*/README.md"))
+    files += sorted((ROOT / "docs").glob("*.md"))
     for sub in PAGE_DIRS:
         base = ROOT / sub
         if base.is_dir():
@@ -47,12 +47,12 @@ def user_files():
         if rel.startswith(EXCLUDED) or rel in WORK_NOTES or not path.is_file():
             continue
         result.append(path)
-    result += sorted(p for p in (ROOT / "spec").glob("*.yaml"))
-    result += sorted(p for p in (ROOT / "src").rglob("*.rs"))
+    result += sorted((ROOT / "spec").glob("*.yaml"))
+    result += sorted((ROOT / "src").rglob("*.rs"))
     return result
 
 
-def checked_lines(path):
+def checked_lines(path: Path) -> Iterator[tuple[int, str]]:
     """Yield (line number, text) for the lines of path that the user can read."""
     suffix = path.suffix
     fenced = False
@@ -65,7 +65,7 @@ def checked_lines(path):
         text = raw
         if suffix == ".rs":
             stripped = raw.lstrip()
-            if not (stripped.startswith("///") or stripped.startswith("//!")):
+            if not stripped.startswith(("///", "//!")):
                 continue
             text = stripped[3:]
         if text.lstrip().startswith("```"):
@@ -76,7 +76,8 @@ def checked_lines(path):
         yield number, text
 
 
-def problems(text):
+def problems(text: str) -> list[str]:
+    """Return the kinds of problem that text has; an empty list when it has none."""
     found = []
     if PLAN_ROW.search(text):
         found.append("plan row")
@@ -87,13 +88,13 @@ def problems(text):
     return found
 
 
-def scan():
-    hits = []
+def scan() -> list[str]:
+    """Return one line per problem, with file, line number and the text."""
+    hits: list[str] = []
     for path in user_files():
         rel = path.relative_to(ROOT).as_posix()
         for number, text in checked_lines(path):
-            for message in problems(text):
-                hits.append(f"{rel}:{number}: {message}: {text.strip()}")
+            hits.extend(f"{rel}:{number}: {message}: {text.strip()}" for message in problems(text))
     return hits
 
 
@@ -111,7 +112,8 @@ CASES = [
 ]
 
 
-def self_test():
+def self_test() -> int:
+    """Check the known cases; return 0 when every one gives its expected answer."""
     failed = []
     for text, want in CASES:
         got = bool(problems(text))
@@ -124,7 +126,8 @@ def self_test():
     return 0
 
 
-def main(argv):
+def main(argv: list[str]) -> int:
+    """Run the self-test when asked, then the scan; return the exit status."""
     if "--self-test" in argv:
         status = self_test()
         if status:
