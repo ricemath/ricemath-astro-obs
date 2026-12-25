@@ -45,8 +45,8 @@ def parse_header(text: str) -> tuple[list[tuple[str, str]], list[tuple[str, int,
     for name, args in re.findall(r"int32_t (rm_astroobs_\w+)\(([^)]*)\);", text):
         if name.endswith("_f32") or name == "rm_astroobs_error_kind":
             continue
-        if name.removeprefix("rm_astroobs_") in NOT_OFFERED:
-            continue
+        if name.removeprefix("rm_astroobs_") in NOT_OFFERED or "uint8_t" in args:
+            continue  # the settings block is not offered to this language
         parts = [a.strip() for a in args.split(",")]
         inputs = [p for p in parts if p.startswith("double ") and "*" not in p]
         funcs.append((name, len(inputs), [p for p in parts if "size_t" in p]))

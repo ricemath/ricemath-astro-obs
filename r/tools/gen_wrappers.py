@@ -15,8 +15,8 @@ fns = []
 DOUBLE_ONLY = set()  # exports with no single-precision twin
 for m in re.finditer(r"int32_t rm_astroobs_(\w+)\(([^)]*)\);", text):
     name, params = m.group(1), m.group(2)
-    if name.endswith("_f32"):
-        continue
+    if name.endswith("_f32") or "uint8_t" in params:
+        continue  # the settings block is not offered to this language
     kinds = []
     for p in (q.strip() for q in params.split(",")):
         if p.startswith("const double *"):
