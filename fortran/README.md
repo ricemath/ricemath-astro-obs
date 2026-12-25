@@ -391,6 +391,23 @@ The types are: `tau_1` is `real(c_double), intent(in)`; `wavelength_1` is `real(
 
 **Status:** `status` is 0 on success, 1 for an invalid input, 2 for no value and 3 for a null pointer. A failed call leaves `out` unchanged.
 
+**Example:**
+
+```fortran
+use iso_c_binding
+use ricemath_astro_obs
+real(c_double) :: x
+integer(c_int32_t) :: status
+call angstrom_exponent(0.3_c_double, 400.0_c_double, 0.1_c_double, 800.0_c_double, x, status)
+print '(A,I0,A,F0.9)', 'status ', status, ', result ', x
+```
+
+Output:
+
+```text
+status 0, result 1.584962501
+```
+
 ### rayleigh_optical_depth
 
 **In plain words:** Tells you how much the air molecules themselves dim the light at one color, scaled from a known value for a given air pressure.

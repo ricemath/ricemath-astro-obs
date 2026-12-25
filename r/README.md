@@ -341,6 +341,19 @@ Extinction is the loss of starlight in the air. It makes stars look fainter than
 
 **Method:** It returns minus the natural log of `tau_1` over `tau_2`, divided by the natural log of `wavelength_1` over `wavelength_2`.
 
+**Example:**
+
+```r
+library(ricemathastroobs)
+cat(sprintf("exponent: %.6f\n", angstrom_exponent(0.3, 400, 0.1, 800)))
+```
+
+Output:
+
+```text
+exponent: 1.584963
+```
+
 ### rayleigh_optical_depth
 
 **In plain words:** Tells you how much the air molecules themselves dim the light at one color, scaled from a known value for a given air pressure.
