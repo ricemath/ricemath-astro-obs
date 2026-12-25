@@ -10,6 +10,7 @@ use core::ffi::c_char;
 pub mod measured;
 pub mod note;
 pub mod propagate;
+pub mod settings;
 
 use ricemath_astro_obs::{
     Error, LineFit, airmass, chapman, extinction, fluxdensity, horizon, magnitude, ozone,
