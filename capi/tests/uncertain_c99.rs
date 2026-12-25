@@ -1,11 +1,20 @@
 //! Compile the C99 measured-call test against the packaged headers and the static library, then run it.
 //! Given the reference file, When C99 replays it in both precisions, Then it exits 0.
 
+#[cfg(all(unix, not(target_env = "musl")))]
+mod tool_present;
+
+#[cfg(all(unix, not(target_env = "musl")))]
 use std::path::PathBuf;
+#[cfg(all(unix, not(target_env = "musl")))]
 use std::process::Command;
 
+#[cfg(all(unix, not(target_env = "musl")))]
 #[test]
 fn c99_measured_calls_replay_and_run_on_four_threads() {
+    if !tool_present::tool_present("cc", "--version") {
+        return;
+    }
     let root = PathBuf::from(env!("CARGO_MANIFEST_DIR")).join("..");
     let cargo = std::env::var("CARGO").unwrap_or_else(|_| "cargo".to_string());
     let built = Command::new(cargo)

@@ -1,5 +1,10 @@
 //! Runs each example block of docs/c-api.md and compares its output with the block after it.
 #[cfg(test)]
+#[cfg(all(unix, not(target_env = "musl")))]
+mod tool_present;
+
+#[cfg(test)]
+#[cfg(all(unix, not(target_env = "musl")))]
 mod tests {
     use std::fs;
     use std::path::{Path, PathBuf};
@@ -95,6 +100,9 @@ mod tests {
             "need a result program and an error program"
         );
         assert!(fragments.len() >= 53, "need one example for each function");
+        if !crate::tool_present::tool_present("cc", "--version") {
+            return;
+        }
         for (index, (code, shown)) in programs.iter().enumerate() {
             let got = compile_and_run(code, &format!("page_program_{index}"));
             assert_eq!(got.trim_end(), shown.trim_end(), "program {index} differs");

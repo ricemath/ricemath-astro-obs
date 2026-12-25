@@ -1,17 +1,15 @@
 //! Given/When/Then regression checks for the public-function documentation gate.
 
 use core::sync::atomic::{AtomicUsize, Ordering};
+mod tool_present;
+
 use std::path::Path;
 use std::process::Command;
 
 static NEXT_CASE: AtomicUsize = AtomicUsize::new(0);
 
 fn python_missing() -> bool {
-    let missing = Command::new("python3").arg("-V").output().is_err();
-    if missing {
-        eprintln!("SKIPPED: python3 is not installed; this test checks a repository tool");
-    }
-    missing
+    !tool_present::tool_present("python3", "--version")
 }
 
 fn check(source: &str) -> std::process::Output {

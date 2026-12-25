@@ -3,6 +3,8 @@
 //! is absent. Also checks that the generated COBOL files match the generator and that the COBOL
 //! page keeps plain usage before the uncertainty section.
 
+mod tool_present;
+
 use std::path::Path;
 use std::process::Command;
 
@@ -54,6 +56,9 @@ fn build(program: &str, sources: &[&str]) -> Option<std::path::PathBuf> {
 
 #[test]
 fn cobol_generated_files_match_the_generator() {
+    if !tool_present::tool_present("python3", "--version") {
+        return;
+    }
     let out = Command::new("python3")
         .current_dir(root())
         .args(["-I", "cobol/tools/gen_cobol.py", "--check"])

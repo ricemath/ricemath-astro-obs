@@ -1,5 +1,9 @@
 //! Regression checks for the gate step that forbids the Ada `'Epsilon` attribute.
 
+#![cfg(unix)]
+
+mod tool_present;
+
 use std::process::Command;
 
 /// The gate's Ada epsilon step, taken from tools/gate.sh so the test runs the real check.
@@ -34,6 +38,9 @@ fn scratch(name: &str, ada_file: &str, body: &str) -> std::path::PathBuf {
 
 #[test]
 fn gate_fails_on_the_epsilon_attribute_and_names_file_and_line() {
+    if !tool_present::tool_present("grep", "--version") {
+        return;
+    }
     // Given an Ada file that uses Real'Epsilon on line 2, when the gate step runs, then it
     // fails and names the file and the line.
     let root = scratch(
@@ -49,6 +56,9 @@ fn gate_fails_on_the_epsilon_attribute_and_names_file_and_line() {
 
 #[test]
 fn gate_accepts_model_epsilon() {
+    if !tool_present::tool_present("grep", "--version") {
+        return;
+    }
     // Given an Ada file that uses only Float'Model_Epsilon, when the gate step runs, then it passes.
     let root = scratch(
         "epsilon-good",
@@ -65,6 +75,9 @@ fn gate_accepts_model_epsilon() {
 
 #[test]
 fn repository_ada_has_no_epsilon_attribute() {
+    if !tool_present::tool_present("grep", "--version") {
+        return;
+    }
     // Given the real ada/ tree, when the gate step runs there, then it passes.
     let root = std::path::Path::new(env!("CARGO_MANIFEST_DIR"));
     let output = run_check(root);
