@@ -12,7 +12,10 @@ setEngine(wrapper);
 
 await test("dust and spectrum functions give the bits of the wrapper", (): void => {
   assert.ok(
-    Object.is(functions.dust_extinction_ratio(0, 0.5, 3.1), wrapper.f64.dustExtinctionRatio(0, 0.5, 3.1)),
+    Object.is(
+      functions.dust_extinction_ratio(0, 0.5, 3.1),
+      wrapper.f64.dustExtinctionRatio(0, 0.5, 3.1),
+    ),
   );
   assert.ok(Object.is(functions.air_refractivity(3, 5000), wrapper.f64.airRefractivity(3, 5000)));
   assert.ok(

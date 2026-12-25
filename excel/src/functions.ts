@@ -764,7 +764,11 @@ export function dust_extinction_ratio(curve: number, wavelength_um: number, r_v:
  * @param r_v Ratio R_V, finite and above zero.
  * @returns Dimensionless k.
  */
-export function dust_extinction_coefficient(curve: number, wavelength_um: number, r_v: number): number {
+export function dust_extinction_coefficient(
+  curve: number,
+  wavelength_um: number,
+  r_v: number,
+): number {
   return call(() => engine().f64.dustExtinctionCoefficient(curve, wavelength_um, r_v));
 }
 
@@ -777,7 +781,12 @@ export function dust_extinction_coefficient(curve: number, wavelength_um: number
  * @param colour_excess E(B-V) in mag, finite.
  * @returns Extinction in mag.
  */
-export function dust_extinction_magnitude(curve: number, wavelength_um: number, r_v: number, colour_excess: number): number {
+export function dust_extinction_magnitude(
+  curve: number,
+  wavelength_um: number,
+  r_v: number,
+  colour_excess: number,
+): number {
   return call(() => engine().f64.dustExtinctionMagnitude(curve, wavelength_um, r_v, colour_excess));
 }
 
@@ -801,8 +810,20 @@ export function flux_corrected_for_extinction(flux: number, extinction_magnitude
  * @param k_denominator k at the denominator line, finite and not equal to k_numerator.
  * @returns E(B-V) in mag.
  */
-export function colour_excess_from_line_ratio(observed_ratio: number, intrinsic_ratio: number, k_numerator: number, k_denominator: number): number {
-  return call(() => engine().f64.colourExcessFromLineRatio(observed_ratio, intrinsic_ratio, k_numerator, k_denominator));
+export function colour_excess_from_line_ratio(
+  observed_ratio: number,
+  intrinsic_ratio: number,
+  k_numerator: number,
+  k_denominator: number,
+): number {
+  return call(() =>
+    engine().f64.colourExcessFromLineRatio(
+      observed_ratio,
+      intrinsic_ratio,
+      k_numerator,
+      k_denominator,
+    ),
+  );
 }
 
 /**
@@ -812,7 +833,10 @@ export function colour_excess_from_line_ratio(observed_ratio: number, intrinsic_
  * @param stellar_to_nebular Factor, finite and above zero; Calzetti 2000 uses 0.44.
  * @returns Stellar E(B-V) in mag.
  */
-export function stellar_colour_excess(nebular_colour_excess: number, stellar_to_nebular: number): number {
+export function stellar_colour_excess(
+  nebular_colour_excess: number,
+  stellar_to_nebular: number,
+): number {
   return call(() => engine().f64.stellarColourExcess(nebular_colour_excess, stellar_to_nebular));
 }
 
@@ -879,7 +903,11 @@ export function redshift_from_velocity(convention: number, velocity_km_s: number
  * @param rest_wavelength Rest wavelength in the same unit, finite and above zero.
  * @returns Velocity in km/s.
  */
-export function velocity_from_wavelength(convention: number, wavelength: number, rest_wavelength: number): number {
+export function velocity_from_wavelength(
+  convention: number,
+  wavelength: number,
+  rest_wavelength: number,
+): number {
   return call(() => engine().f64.velocityFromWavelength(convention, wavelength, rest_wavelength));
 }
 
@@ -924,6 +952,10 @@ export function k_correction_power_law(redshift: number, spectral_index: number)
  * @param luminosity_distance_pc Luminosity distance in pc, finite and above zero.
  * @returns Log10 of nu L_nu in erg/s.
  */
-export function log10_nu_l_nu(flux_density_jy: number, wavelength: number, luminosity_distance_pc: number): number {
+export function log10_nu_l_nu(
+  flux_density_jy: number,
+  wavelength: number,
+  luminosity_distance_pc: number,
+): number {
   return call(() => engine().f64.log10NuLNu(flux_density_jy, wavelength, luminosity_distance_pc));
 }
