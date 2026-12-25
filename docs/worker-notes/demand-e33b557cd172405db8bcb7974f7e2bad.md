@@ -1,3 +1,4 @@
 plan: fix colour->color misspell, hugeParam, errcheck in go/dust*.go; E501/Q003 in py tools; shrink ruff-baseline
 done: py E501/Q003 fixed (outputs byte-identical), go errcheck + colour identifiers fixed; left hugeParam x3 (value receivers, interface) and 'colour_excess' error-name strings + public Colour names. running gate
 - 2026-12-25T11:51:36Z launcher: no commit for 60 s; 182 s elapsed. Files changed so far: cobol/tools/gen_cobol.py, docs/worker-notes/demand-e33b557cd172405db8bcb7974f7e2bad.md, fortran/tools/gen_fortran.py, go/dust.go, go/dust_spectrum_test.go, r/tools/gen_readme.py, r/tools/gen_wrappers.py.
+- 2026-12-25T11:53:37Z launcher: no commit for 60 s; 303 s elapsed. Files changed so far: cobol/tools/gen_cobol.py, docs/worker-notes/demand-e33b557cd172405db8bcb7974f7e2bad.md, fortran/tools/gen_fortran.py, go/dust.go, go/dust_spectrum_test.go, r/tools/gen_readme.py, r/tools/gen_wrappers.py.
