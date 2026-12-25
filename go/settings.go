@@ -672,7 +672,7 @@ func Fraction(num, den int64) (v float64, ok bool) {
 
 func absU64(n int64) uint64 {
 	if n < 0 {
-		return uint64(-(n + 1)) + 1 //nolint:gosec // n+1 is not negative here
+		return uint64(^n) + 1
 	}
 	return uint64(n)
 }

@@ -4,6 +4,7 @@ import (
 	"fmt"
 	"math"
 	"os"
+	"path/filepath"
 	"strconv"
 	"strings"
 	"unicode"
@@ -67,7 +68,8 @@ const (
 
 type rng [2]uint32
 
-func u32(x int) uint32 { return uint32(x) } //nolint:gosec // an offset of a text; a text above 4 GiB saturates nowhere in config use
+// u32 keeps the low 32 bits of an offset of a text.
+func u32(x int) uint32 { return uint32(uint64(x) & math.MaxUint32) }
 
 func cerr(kind ConfigErrorKind, line uint32, r rng) *ConfigError {
 	return &ConfigError{Kind: kind, Line: line, Start: r[0], End: r[1]}
@@ -105,8 +107,6 @@ func stripComment(s string) string {
 }
 
 // parseValue returns the unquoted value and its offset in v.
-//
-//nolint:gocyclo // one rule table of the grammar
 func parseValue(v string) (string, int, ConfigErrorKind, bool) {
 	if v == "" {
 		return "", 0, BadSyntax, false
@@ -303,8 +303,6 @@ func (it *yamlIter) memberTarget(key, value string, at where) (full string, setL
 }
 
 // entries reads all the entries of a YAML text; the error stops the reading.
-//
-//nolint:gocyclo,funlen // the line grammar of the subset in one pass, as in the Rust crate
 func yamlEntries(text string) ([]entry, *ConfigError) {
 	it := &yamlIter{text: text, secIndent: -1}
 	var out []entry
@@ -596,7 +594,7 @@ func SettingsFromYAML(text string) (Settings, error) {
 // SettingsFromFile reads a `.yml` file by its name and returns the defaults with its text applied.
 // Nothing is read when the package starts: a program calls this itself.
 func SettingsFromFile(path string) (Settings, error) {
-	data, err := os.ReadFile(path) //nolint:gosec // the caller names the file
+	data, err := os.ReadFile(filepath.Clean(path))
 	if err != nil {
 		return DefaultSettings(), err
 	}
