@@ -1399,6 +1399,13 @@ The types are: `optical_depth` is `real(c_double), intent(in)`; `airmass` is `re
 The types are: `curve` is `integer(c_int32_t), intent(in)`; `wavelength_um` is `real(c_double), intent(in)`; `r_v` is `real(c_double), intent(in)`; `out` is `real(c_double), intent(out)`. `detail` is an optional `type(astroobs_error_detail)`.
 
 **Inputs:**
+- `curve`: which dust curve: 0 CCM89, 1 CCM89 with O'Donnell 1994, 2 Calzetti 2000, 3 SMC bar (Gordon 2003). A number that names nothing is an error.
+- `wavelength_um`: wavelength in micron. Finite and above 0, inside the range of the curve.
+- `r_v`: the ratio of total to selective extinction. Finite and above 0 (3.1 is the usual value).
+
+**Result:** The ratio A(lambda) / A(V). It has no unit.
+
+**It fails when:** Fails with `InvalidInput` when `wavelength_um` or `r_v` is not finite or not above 0, when the wavelength is outside the range of the curve, or when `curve` names no curve.
 
 **Status:** `status` is 0 on success, 1 for an invalid input, 2 for no value and 3 for a null pointer. A failed call leaves `out` unchanged.
 
@@ -1410,6 +1417,13 @@ The types are: `curve` is `integer(c_int32_t), intent(in)`; `wavelength_um` is `
 The types are: `curve` is `integer(c_int32_t), intent(in)`; `wavelength_um` is `real(c_double), intent(in)`; `r_v` is `real(c_double), intent(in)`; `out` is `real(c_double), intent(out)`. `detail` is an optional `type(astroobs_error_detail)`.
 
 **Inputs:**
+- `curve`: which dust curve: 0 CCM89, 1 CCM89 with O'Donnell 1994, 2 Calzetti 2000, 3 SMC bar (Gordon 2003). A number that names nothing is an error.
+- `wavelength_um`: wavelength in micron. Finite and above 0, inside the range of the curve.
+- `r_v`: the ratio of total to selective extinction. Finite and above 0.
+
+**Result:** The value k(lambda) = A(lambda) / E(B-V), in magnitudes for each magnitude of E(B-V). It is `r_v` times the ratio.
+
+**It fails when:** Fails with `InvalidInput` for the same inputs as `dust_extinction_ratio`.
 
 **Status:** `status` is 0 on success, 1 for an invalid input, 2 for no value and 3 for a null pointer. A failed call leaves `out` unchanged.
 
@@ -1421,6 +1435,14 @@ The types are: `curve` is `integer(c_int32_t), intent(in)`; `wavelength_um` is `
 The types are: `curve` is `integer(c_int32_t), intent(in)`; `wavelength_um` is `real(c_double), intent(in)`; `r_v` is `real(c_double), intent(in)`; `colour_excess` is `real(c_double), intent(in)`; `out` is `real(c_double), intent(out)`. `detail` is an optional `type(astroobs_error_detail)`.
 
 **Inputs:**
+- `curve`: which dust curve: 0 CCM89, 1 CCM89 with O'Donnell 1994, 2 Calzetti 2000, 3 SMC bar (Gordon 2003). A number that names nothing is an error.
+- `wavelength_um`: wavelength in micron. Finite and above 0, inside the range of the curve.
+- `r_v`: the ratio of total to selective extinction. Finite and above 0.
+- `colour_excess`: the colour excess E(B-V), in magnitudes. Any finite number.
+
+**Result:** The extinction k(lambda) E(B-V), in magnitudes.
+
+**It fails when:** Fails with `InvalidInput` for the same inputs as `dust_extinction_ratio`, or when `colour_excess` is not finite.
 
 **Status:** `status` is 0 on success, 1 for an invalid input, 2 for no value and 3 for a null pointer. A failed call leaves `out` unchanged.
 
@@ -1432,6 +1454,12 @@ The types are: `curve` is `integer(c_int32_t), intent(in)`; `wavelength_um` is `
 The types are: `flux` is `real(c_double), intent(in)`; `extinction_magnitude` is `real(c_double), intent(in)`; `out` is `real(c_double), intent(out)`. `detail` is an optional `type(astroobs_error_detail)`.
 
 **Inputs:**
+- `flux`: the flux that you measured, in any unit. Finite.
+- `extinction_magnitude`: the extinction A, in magnitudes. Finite.
+
+**Result:** The flux before the dust, in the unit of `flux`. It is the flux times 10 to the power 0.4 A.
+
+**It fails when:** Fails with `InvalidInput` when an input is not finite. Fails with `NoValue` when the result is not finite.
 
 **Status:** `status` is 0 on success, 1 for an invalid input, 2 for no value and 3 for a null pointer. A failed call leaves `out` unchanged.
 
@@ -1443,6 +1471,14 @@ The types are: `flux` is `real(c_double), intent(in)`; `extinction_magnitude` is
 The types are: `observed_ratio` is `real(c_double), intent(in)`; `intrinsic_ratio` is `real(c_double), intent(in)`; `k_numerator` is `real(c_double), intent(in)`; `k_denominator` is `real(c_double), intent(in)`; `out` is `real(c_double), intent(out)`. `detail` is an optional `type(astroobs_error_detail)`.
 
 **Inputs:**
+- `observed_ratio`: the ratio of the two lines that you measured. Finite and above 0.
+- `intrinsic_ratio`: the ratio of the two lines without dust. Finite and above 0.
+- `k_numerator`: the value k of the line in the numerator. Finite.
+- `k_denominator`: the value k of the line in the denominator. Finite and not equal to `k_numerator`.
+
+**Result:** The colour excess E(B-V), in magnitudes. A negative result is given as it is.
+
+**It fails when:** Fails with `InvalidInput` when a ratio is not above 0, when a k is not finite, or when the two k values are equal.
 
 **Status:** `status` is 0 on success, 1 for an invalid input, 2 for no value and 3 for a null pointer. A failed call leaves `out` unchanged.
 
@@ -1454,6 +1490,12 @@ The types are: `observed_ratio` is `real(c_double), intent(in)`; `intrinsic_rati
 The types are: `nebular_colour_excess` is `real(c_double), intent(in)`; `stellar_to_nebular` is `real(c_double), intent(in)`; `out` is `real(c_double), intent(out)`. `detail` is an optional `type(astroobs_error_detail)`.
 
 **Inputs:**
+- `nebular_colour_excess`: the colour excess of the gas, in magnitudes. Finite.
+- `stellar_to_nebular`: the factor from the gas to the stars. Finite and above 0.
+
+**Result:** The colour excess of the stars, in magnitudes. It is `nebular_colour_excess` times `stellar_to_nebular`.
+
+**It fails when:** Fails with `InvalidInput` when `nebular_colour_excess` is not finite or `stellar_to_nebular` is not above 0.
 
 **Status:** `status` is 0 on success, 1 for an invalid input, 2 for no value and 3 for a null pointer. A failed call leaves `out` unchanged.
 
@@ -1465,6 +1507,12 @@ The types are: `nebular_colour_excess` is `real(c_double), intent(in)`; `stellar
 The types are: `set` is `integer(c_int32_t), intent(in)`; `vacuum_wavelength` is `real(c_double), intent(in)`; `out` is `real(c_double), intent(out)`. `detail` is an optional `type(astroobs_error_detail)`.
 
 **Inputs:**
+- `set`: which air set: 0 Ciddor 1996, 1 Peck and Reeder, 2 Edlen 1953, 3 IUGG 1999. A number that names nothing is an error.
+- `vacuum_wavelength`: the wavelength in angstrom. Finite and at least 2000.
+
+**Result:** The refractivity n - 1 of air. It has no unit. 1 plus the result is the index for `refraction_from_true`.
+
+**It fails when:** Fails with `InvalidInput` when the wavelength is not finite or is below 2000 angstrom. Fails with `NoValue` when n - 1 is not finite or is below 0.
 
 **Status:** `status` is 0 on success, 1 for an invalid input, 2 for no value and 3 for a null pointer. A failed call leaves `out` unchanged.
 
@@ -1476,6 +1524,12 @@ The types are: `set` is `integer(c_int32_t), intent(in)`; `vacuum_wavelength` is
 The types are: `set` is `integer(c_int32_t), intent(in)`; `vacuum_wavelength` is `real(c_double), intent(in)`; `out` is `real(c_double), intent(out)`. `detail` is an optional `type(astroobs_error_detail)`.
 
 **Inputs:**
+- `set`: which air set: 0 Ciddor 1996, 1 Peck and Reeder, 2 Edlen 1953, 3 IUGG 1999. A number that names nothing is an error.
+- `vacuum_wavelength`: the wavelength in angstrom. Finite and at least 2000.
+
+**Result:** The wavelength in air, in angstrom.
+
+**It fails when:** Fails with `InvalidInput` when the wavelength is not finite or is below 2000 angstrom. Fails with `NoValue` when the result is not finite or the iteration does not end.
 
 **Status:** `status` is 0 on success, 1 for an invalid input, 2 for no value and 3 for a null pointer. A failed call leaves `out` unchanged.
 
@@ -1487,6 +1541,12 @@ The types are: `set` is `integer(c_int32_t), intent(in)`; `vacuum_wavelength` is
 The types are: `set` is `integer(c_int32_t), intent(in)`; `air_wavelength` is `real(c_double), intent(in)`; `out` is `real(c_double), intent(out)`. `detail` is an optional `type(astroobs_error_detail)`.
 
 **Inputs:**
+- `set`: which air set: 0 Ciddor 1996, 1 Peck and Reeder, 2 Edlen 1953, 3 IUGG 1999. A number that names nothing is an error.
+- `air_wavelength`: the wavelength in air, in angstrom. Finite and at least 2000.
+
+**Result:** The wavelength in vacuum, in angstrom.
+
+**It fails when:** Fails with `InvalidInput` when the wavelength is not finite or is below 2000 angstrom. Fails with `NoValue` when the result is not finite or the iteration does not end.
 
 **Status:** `status` is 0 on success, 1 for an invalid input, 2 for no value and 3 for a null pointer. A failed call leaves `out` unchanged.
 
@@ -1498,6 +1558,12 @@ The types are: `set` is `integer(c_int32_t), intent(in)`; `air_wavelength` is `r
 The types are: `convention` is `integer(c_int32_t), intent(in)`; `redshift` is `real(c_double), intent(in)`; `out` is `real(c_double), intent(out)`. `detail` is an optional `type(astroobs_error_detail)`.
 
 **Inputs:**
+- `convention`: which velocity convention: 0 radio, 1 optical, 2 relativistic. A number that names nothing is an error.
+- `redshift`: the redshift z. Finite and above -1.
+
+**Result:** The velocity, in kilometres per second. A positive value means that the source moves away.
+
+**It fails when:** Fails with `InvalidInput` when `redshift` is not finite or is not above -1. Fails with `NoValue` when the result is too large.
 
 **Status:** `status` is 0 on success, 1 for an invalid input, 2 for no value and 3 for a null pointer. A failed call leaves `out` unchanged.
 
@@ -1509,6 +1575,12 @@ The types are: `convention` is `integer(c_int32_t), intent(in)`; `redshift` is `
 The types are: `convention` is `integer(c_int32_t), intent(in)`; `velocity_km_s` is `real(c_double), intent(in)`; `out` is `real(c_double), intent(out)`. `detail` is an optional `type(astroobs_error_detail)`.
 
 **Inputs:**
+- `convention`: which velocity convention: 0 radio, 1 optical, 2 relativistic. A number that names nothing is an error.
+- `velocity_km_s`: the velocity, in kilometres per second. Finite and inside the range of the convention (below the speed of light).
+
+**Result:** The redshift z. It has no unit.
+
+**It fails when:** Fails with `InvalidInput` when the velocity is not finite or is outside the range of the convention. Fails with `NoValue` when the result is too large.
 
 **Status:** `status` is 0 on success, 1 for an invalid input, 2 for no value and 3 for a null pointer. A failed call leaves `out` unchanged.
 
@@ -1520,6 +1592,13 @@ The types are: `convention` is `integer(c_int32_t), intent(in)`; `velocity_km_s`
 The types are: `convention` is `integer(c_int32_t), intent(in)`; `wavelength` is `real(c_double), intent(in)`; `rest_wavelength` is `real(c_double), intent(in)`; `out` is `real(c_double), intent(out)`. `detail` is an optional `type(astroobs_error_detail)`.
 
 **Inputs:**
+- `convention`: which velocity convention: 0 radio, 1 optical, 2 relativistic. A number that names nothing is an error.
+- `wavelength`: the observed wavelength, in vacuum. Finite and above 0.
+- `rest_wavelength`: the wavelength at rest, in the same unit. Finite and above 0.
+
+**Result:** The velocity, in kilometres per second.
+
+**It fails when:** Fails with `InvalidInput` when a wavelength is not finite or is not above 0. Fails with `NoValue` when the result is too large.
 
 **Status:** `status` is 0 on success, 1 for an invalid input, 2 for no value and 3 for a null pointer. A failed call leaves `out` unchanged.
 
@@ -1531,6 +1610,12 @@ The types are: `convention` is `integer(c_int32_t), intent(in)`; `wavelength` is
 The types are: `width` is `real(c_double), intent(in)`; `wavelength` is `real(c_double), intent(in)`; `out` is `real(c_double), intent(out)`. `detail` is an optional `type(astroobs_error_detail)`.
 
 **Inputs:**
+- `width`: the width of the line. Finite and at least 0.
+- `wavelength`: the wavelength of the line, in the unit of `width`. Finite and above 0.
+
+**Result:** The width of the line, in kilometres per second.
+
+**It fails when:** Fails with `InvalidInput` when `width` is not finite or is below 0, or when `wavelength` is not finite or is not above 0. Fails with `NoValue` when the result is too large.
 
 **Status:** `status` is 0 on success, 1 for an invalid input, 2 for no value and 3 for a null pointer. A failed call leaves `out` unchanged.
 
@@ -1542,6 +1627,12 @@ The types are: `width` is `real(c_double), intent(in)`; `wavelength` is `real(c_
 The types are: `observed_width` is `real(c_double), intent(in)`; `instrumental_width` is `real(c_double), intent(in)`; `out` is `real(c_double), intent(out)`. `detail` is an optional `type(astroobs_error_detail)`.
 
 **Inputs:**
+- `observed_width`: the width that you measured. Finite and above 0.
+- `instrumental_width`: the width of the instrument, of the same kind and in the same unit. Finite and at least 0.
+
+**Result:** The width of the line without the instrument, in the unit of the inputs.
+
+**It fails when:** Fails with `InvalidInput` when `observed_width` is not above 0 or `instrumental_width` is below 0 or not finite. Fails with `NoValue` when the instrument width is more than the observed width.
 
 **Status:** `status` is 0 on success, 1 for an invalid input, 2 for no value and 3 for a null pointer. A failed call leaves `out` unchanged.
 
@@ -1553,6 +1644,12 @@ The types are: `observed_width` is `real(c_double), intent(in)`; `instrumental_w
 The types are: `redshift` is `real(c_double), intent(in)`; `spectral_index` is `real(c_double), intent(in)`; `out` is `real(c_double), intent(out)`. `detail` is an optional `type(astroobs_error_detail)`.
 
 **Inputs:**
+- `redshift`: the redshift z. Finite and above -1.
+- `spectral_index`: the index alpha of the power law. Finite.
+
+**Result:** The K-correction, in magnitudes.
+
+**It fails when:** Fails with `InvalidInput` when `redshift` is not finite or is not above -1, or when `spectral_index` is not finite. Fails with `NoValue` when the result is not finite.
 
 **Status:** `status` is 0 on success, 1 for an invalid input, 2 for no value and 3 for a null pointer. A failed call leaves `out` unchanged.
 
@@ -1564,6 +1661,13 @@ The types are: `redshift` is `real(c_double), intent(in)`; `spectral_index` is `
 The types are: `flux_density_jy` is `real(c_double), intent(in)`; `wavelength` is `real(c_double), intent(in)`; `luminosity_distance_pc` is `real(c_double), intent(in)`; `out` is `real(c_double), intent(out)`. `detail` is an optional `type(astroobs_error_detail)`.
 
 **Inputs:**
+- `flux_density_jy`: the flux density, in jansky. Finite and above 0.
+- `wavelength`: the observed wavelength, in angstrom. Finite and above 0.
+- `luminosity_distance_pc`: the luminosity distance, in parsec. Finite and above 0.
+
+**Result:** The logarithm to base 10 of nu times L_nu, with L_nu in erg per second.
+
+**It fails when:** Fails with `InvalidInput` when an input is not finite or is not above 0. Fails with `NoValue` when the result is not finite.
 
 **Status:** `status` is 0 on success, 1 for an invalid input, 2 for no value and 3 for a null pointer. A failed call leaves `out` unchanged.
 

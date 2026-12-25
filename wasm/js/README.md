@@ -2319,9 +2319,9 @@ Printed result:
 - **In plain words:** Gives A(lambda) / A(V) with the curve and `R_V` of the settings. Example: `dust_extinction_ratio_with(&Settings::DEFAULT, 0.55)`.
 - **Inputs:**
   - `settings`: a settings object that the library made. It holds the constants of the formula.
-  - `wavelengthUm`: see the plain words above
-- **Result:** 
-- **Errors:** Throws `AstroObsError` with `invalid_input` for an input outside its range, or `no_value` for a result that is not finite. 
+  - `wavelengthUm`: wavelength in micron. Finite and above 0, inside the range of the curve.
+- **Result:** The ratio A(lambda) / A(V). It has no unit.
+- **Errors:** Throws `AstroObsError` with `invalid_input` for an input outside its range, or `no_value` for a result that is not finite.
 
 ### `dustExtinctionCoefficientWith`
 
@@ -2329,9 +2329,9 @@ Printed result:
 - **In plain words:** Gives k(lambda) = A(lambda) / E(B-V) with the curve and `R_V` of the settings. Example: `dust_extinction_coefficient_with(&Settings::DEFAULT, 0.55)`.
 - **Inputs:**
   - `settings`: a settings object that the library made. It holds the constants of the formula.
-  - `wavelengthUm`: see the plain words above
-- **Result:** 
-- **Errors:** Throws `AstroObsError` with `invalid_input` for an input outside its range, or `no_value` for a result that is not finite. 
+  - `wavelengthUm`: wavelength in micron. Finite and above 0, inside the range of the curve.
+- **Result:** The value k(lambda) = A(lambda) / E(B-V), in magnitudes for each magnitude of E(B-V). It is `r_v` times the ratio.
+- **Errors:** Throws `AstroObsError` with `invalid_input` for an input outside its range, or `no_value` for a result that is not finite.
 
 ### `dustExtinctionMagnitudeWith`
 
@@ -2339,10 +2339,10 @@ Printed result:
 - **In plain words:** Gives the extinction in magnitudes with the curve and `R_V` of the settings. Example: `dust_extinction_magnitude_with(&Settings::DEFAULT, 0.55, 0.1)`.
 - **Inputs:**
   - `settings`: a settings object that the library made. It holds the constants of the formula.
-  - `wavelengthUm`: see the plain words above
-  - `colourExcess`: see the plain words above
-- **Result:** 
-- **Errors:** Throws `AstroObsError` with `invalid_input` for an input outside its range, or `no_value` for a result that is not finite. 
+  - `wavelengthUm`: wavelength in micron. Finite and above 0, inside the range of the curve.
+  - `colourExcess`: the colour excess E(B-V), in magnitudes. Any finite number.
+- **Result:** The extinction k(lambda) E(B-V), in magnitudes.
+- **Errors:** Throws `AstroObsError` with `invalid_input` for an input outside its range, or `no_value` for a result that is not finite.
 
 ### `stellarColourExcessWith`
 
@@ -2350,9 +2350,9 @@ Printed result:
 - **In plain words:** Gives the stellar colour excess with the factor of the settings (0.44 by default). Example: `stellar_colour_excess_with(&Settings::DEFAULT, 1.0)` gives 0.44.
 - **Inputs:**
   - `settings`: a settings object that the library made. It holds the constants of the formula.
-  - `nebularColourExcess`: see the plain words above
-- **Result:** 
-- **Errors:** Throws `AstroObsError` with `invalid_input` for an input outside its range, or `no_value` for a result that is not finite. 
+  - `nebularColourExcess`: the colour excess of the gas, in magnitudes. Finite.
+- **Result:** The colour excess of the stars, in magnitudes. It is `nebular_colour_excess` times `stellar_to_nebular`.
+- **Errors:** Throws `AstroObsError` with `invalid_input` for an input outside its range, or `no_value` for a result that is not finite.
 
 ### `airRefractivityWith`
 
@@ -2360,9 +2360,9 @@ Printed result:
 - **In plain words:** Gives n - 1 of air at a vacuum wavelength in angstrom with the air index set of the settings. Example: `air_refractivity_with(&Settings::DEFAULT, 5000.0)`.
 - **Inputs:**
   - `settings`: a settings object that the library made. It holds the constants of the formula.
-  - `vacuumWavelength`: see the plain words above
-- **Result:** 
-- **Errors:** Throws `AstroObsError` with `invalid_input` for an input outside its range, or `no_value` for a result that is not finite. 
+  - `vacuumWavelength`: the wavelength in angstrom. Finite and at least 2000.
+- **Result:** The refractivity n - 1 of air. It has no unit. 1 plus the result is the index for `refraction_from_true`.
+- **Errors:** Throws `AstroObsError` with `invalid_input` for an input outside its range, or `no_value` for a result that is not finite.
 
 ### `airWavelengthFromVacuumWith`
 
@@ -2370,9 +2370,9 @@ Printed result:
 - **In plain words:** Gives the air wavelength of a vacuum wavelength with the air index set of the settings. Example: `air_wavelength_from_vacuum_with(&Settings::DEFAULT, 5000.0)`.
 - **Inputs:**
   - `settings`: a settings object that the library made. It holds the constants of the formula.
-  - `vacuumWavelength`: see the plain words above
-- **Result:** 
-- **Errors:** Throws `AstroObsError` with `invalid_input` for an input outside its range, or `no_value` for a result that is not finite. 
+  - `vacuumWavelength`: the wavelength in angstrom. Finite and at least 2000.
+- **Result:** The wavelength in air, in angstrom.
+- **Errors:** Throws `AstroObsError` with `invalid_input` for an input outside its range, or `no_value` for a result that is not finite.
 
 ### `vacuumWavelengthFromAirWith`
 
@@ -2380,9 +2380,9 @@ Printed result:
 - **In plain words:** Gives the vacuum wavelength of an air wavelength with the air index set of the settings. Example: `vacuum_wavelength_from_air_with(&Settings::DEFAULT, 5000.0)`.
 - **Inputs:**
   - `settings`: a settings object that the library made. It holds the constants of the formula.
-  - `airWavelength`: see the plain words above
-- **Result:** 
-- **Errors:** Throws `AstroObsError` with `invalid_input` for an input outside its range, or `no_value` for a result that is not finite. 
+  - `airWavelength`: the wavelength in air, in angstrom. Finite and at least 2000.
+- **Result:** The wavelength in vacuum, in angstrom.
+- **Errors:** Throws `AstroObsError` with `invalid_input` for an input outside its range, or `no_value` for a result that is not finite.
 
 ### `velocityFromRedshiftWith`
 
@@ -2390,9 +2390,9 @@ Printed result:
 - **In plain words:** Gives the velocity in km/s of a redshift with the velocity convention of the settings (optical by default). Example: `velocity_from_redshift_with(&Settings::DEFAULT, 0.1)`.
 - **Inputs:**
   - `settings`: a settings object that the library made. It holds the constants of the formula.
-  - `redshift`: see the plain words above
-- **Result:** 
-- **Errors:** Throws `AstroObsError` with `invalid_input` for an input outside its range, or `no_value` for a result that is not finite. 
+  - `redshift`: the redshift z. Finite and above -1.
+- **Result:** The velocity, in kilometres per second. A positive value means that the source moves away.
+- **Errors:** Throws `AstroObsError` with `invalid_input` for an input outside its range, or `no_value` for a result that is not finite.
 
 ### `redshiftFromVelocityWith`
 
@@ -2400,9 +2400,9 @@ Printed result:
 - **In plain words:** The inverse of [velocity_from_redshift_with](#velocity_from_redshift_with). Example: `redshift_from_velocity_with(&Settings::DEFAULT, 0.0)` gives 0.
 - **Inputs:**
   - `settings`: a settings object that the library made. It holds the constants of the formula.
-  - `velocityKmS`: see the plain words above
-- **Result:** 
-- **Errors:** Throws `AstroObsError` with `invalid_input` for an input outside its range, or `no_value` for a result that is not finite. 
+  - `velocityKmS`: the velocity, in kilometres per second. Finite and inside the range of the convention (below the speed of light).
+- **Result:** The redshift z. It has no unit.
+- **Errors:** Throws `AstroObsError` with `invalid_input` for an input outside its range, or `no_value` for a result that is not finite.
 
 ### `velocityFromWavelengthWith`
 
@@ -2410,10 +2410,10 @@ Printed result:
 - **In plain words:** Gives the velocity in km/s of a wavelength against a rest wavelength with the convention of the settings. Example: `velocity_from_wavelength_with(&Settings::DEFAULT, 5000.0, 5000.0)` gives 0.
 - **Inputs:**
   - `settings`: a settings object that the library made. It holds the constants of the formula.
-  - `wavelength`: see the plain words above
-  - `restWavelength`: see the plain words above
-- **Result:** 
-- **Errors:** Throws `AstroObsError` with `invalid_input` for an input outside its range, or `no_value` for a result that is not finite. 
+  - `wavelength`: the observed wavelength, in vacuum. Finite and above 0.
+  - `restWavelength`: the wavelength at rest, in the same unit. Finite and above 0.
+- **Result:** The velocity, in kilometres per second.
+- **Errors:** Throws `AstroObsError` with `invalid_input` for an input outside its range, or `no_value` for a result that is not finite.
 
 ### `abMagnitudeWith`
 
@@ -2423,7 +2423,7 @@ Printed result:
   - `settings`: a settings object that the library made. It holds the constants of the formula.
   - `fluxDensity`: flux density per unit of frequency, in jansky. Finite and above 0.
 - **Result:** The AB magnitude, in magnitudes.
-- **Errors:** Throws `AstroObsError` with `invalid_input` for an input outside its range, or `no_value` for a result that is not finite. Fails with `InvalidInput` when `flux_density` is not finite or is 0 or below. Fails with `NoValue` when the result is not finite.
+- **Errors:** Throws `AstroObsError` with `invalid_input` for an input outside its range, or `no_value` for a result that is not finite.
 
 ### `fluxDensityFromAbWith`
 
@@ -2433,7 +2433,7 @@ Printed result:
   - `settings`: a settings object that the library made. It holds the constants of the formula.
   - `magnitude`: AB magnitude. Any finite number.
 - **Result:** The flux density per unit of frequency, in jansky.
-- **Errors:** Throws `AstroObsError` with `invalid_input` for an input outside its range, or `no_value` for a result that is not finite. Fails with `InvalidInput` when `magnitude` is not finite. Fails with `NoValue` when the result is too large or not finite.
+- **Errors:** Throws `AstroObsError` with `invalid_input` for an input outside its range, or `no_value` for a result that is not finite.
 
 ### `stMagnitudeWith`
 
@@ -2443,7 +2443,7 @@ Printed result:
   - `settings`: a settings object that the library made. It holds the constants of the formula.
   - `fluxDensity`: flux density per unit of wavelength, in erg per second per square centimetre per angstrom. Finite and above 0.
 - **Result:** The ST magnitude, in magnitudes.
-- **Errors:** Throws `AstroObsError` with `invalid_input` for an input outside its range, or `no_value` for a result that is not finite. Fails with `InvalidInput` when `flux_density` is not finite or is 0 or below. Fails with `NoValue` when the result is not finite.
+- **Errors:** Throws `AstroObsError` with `invalid_input` for an input outside its range, or `no_value` for a result that is not finite.
 
 ### `fluxDensityFromStWith`
 
@@ -2453,7 +2453,7 @@ Printed result:
   - `settings`: a settings object that the library made. It holds the constants of the formula.
   - `magnitude`: ST magnitude. Any finite number.
 - **Result:** The flux density per unit of wavelength, in erg per second per square centimetre per angstrom.
-- **Errors:** Throws `AstroObsError` with `invalid_input` for an input outside its range, or `no_value` for a result that is not finite. Fails with `InvalidInput` when `magnitude` is not finite. Fails with `NoValue` when the result is too large or not finite.
+- **Errors:** Throws `AstroObsError` with `invalid_input` for an input outside its range, or `no_value` for a result that is not finite.
 
 ### `dawesLimitWith`
 
@@ -2463,7 +2463,7 @@ Printed result:
   - `settings`: a settings object that the library made. It holds the constants of the formula.
   - `aperture`: diameter of the telescope opening, in millimetres. Finite and above 0.
 - **Result:** The Dawes limit, the smallest angle between two stars that can just be told apart, in radians. It is 116 divided by the aperture in millimetres, in arcseconds.
-- **Errors:** Throws `AstroObsError` with `invalid_input` for an input outside its range, or `no_value` for a result that is not finite. Fails with `InvalidInput` when `aperture` is not finite or is 0 or below.
+- **Errors:** Throws `AstroObsError` with `invalid_input` for an input outside its range, or `no_value` for a result that is not finite.
 
 ### `seeingFwhmFriedWith`
 
@@ -2474,7 +2474,7 @@ Printed result:
   - `wavelength`: of the light. Finite and above 0. Same length unit as `r0`.
   - `r0`: the Fried coherence length of the air at the wavelength. Finite and above 0.
 - **Result:** The full width at half maximum of the star image, in radians. It is 0.98 times `wavelength` divided by `r0`.
-- **Errors:** Throws `AstroObsError` with `invalid_input` for an input outside its range, or `no_value` for a result that is not finite. Fails with `InvalidInput` when `wavelength` or `r0` is not finite or is 0 or below.
+- **Errors:** Throws `AstroObsError` with `invalid_input` for an input outside its range, or `no_value` for a result that is not finite.
 
 ### `seeingFwhmPowerWith`
 
@@ -2486,7 +2486,7 @@ Printed result:
   - `wavelength`: the wavelength you want. Finite and above 0. Same unit as `reference_wavelength`.
   - `referenceWavelength`: the wavelength of the measurement. Finite and above 0.
 - **Result:** The star width at `wavelength`, in radians. It scales as the wavelength to the power minus one fifth.
-- **Errors:** Throws `AstroObsError` with `invalid_input` for an input outside its range, or `no_value` for a result that is not finite. Fails with `InvalidInput` when an input is not finite or is 0 or below.
+- **Errors:** Throws `AstroObsError` with `invalid_input` for an input outside its range, or `no_value` for a result that is not finite.
 
 ### `rayleighOpticalDepthWith`
 
@@ -2500,7 +2500,7 @@ Printed result:
   - `pressure`: the air pressure at your site, in any pressure unit. Finite and at least 0.
   - `pressureRef`: the reference pressure, in the same unit. Finite and above 0.
 - **Result:** The optical depth at `wavelength` and `pressure`. It has no unit.
-- **Errors:** Throws `AstroObsError` with `invalid_input` for an input outside its range, or `no_value` for a result that is not finite. Fails with `InvalidInput` when an input is not finite or is outside its range. Fails with `NoValue` when the result is not finite.
+- **Errors:** Throws `AstroObsError` with `invalid_input` for an input outside its range, or `no_value` for a result that is not finite.
 
 ## Errors
 

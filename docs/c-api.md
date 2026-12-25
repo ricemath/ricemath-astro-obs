@@ -176,32 +176,32 @@ Each function name has a `double` form `rm_astroobs_<name>` and a `float` form `
 | [`ozone_cross_section_interpolated`](#ozone_cross_section_interpolated) | The cross section at `wavelength`, in square centimetres. |
 | [`ozone_optical_depth_from_table`](#ozone_optical_depth_from_table) | The optical depth, with no unit. |
 | [`ozone_extinction_magnitude`](#ozone_extinction_magnitude) | The extinction, in magnitudes. |
-| [`dust_extinction_ratio`](#dust_extinction_ratio) |  |
-| [`dust_extinction_coefficient`](#dust_extinction_coefficient) |  |
-| [`dust_extinction_magnitude`](#dust_extinction_magnitude) |  |
-| [`flux_corrected_for_extinction`](#flux_corrected_for_extinction) |  |
-| [`colour_excess_from_line_ratio`](#colour_excess_from_line_ratio) |  |
-| [`stellar_colour_excess`](#stellar_colour_excess) |  |
-| [`air_refractivity`](#air_refractivity) |  |
-| [`air_wavelength_from_vacuum`](#air_wavelength_from_vacuum) |  |
-| [`vacuum_wavelength_from_air`](#vacuum_wavelength_from_air) |  |
-| [`velocity_from_redshift`](#velocity_from_redshift) |  |
-| [`redshift_from_velocity`](#redshift_from_velocity) |  |
-| [`velocity_from_wavelength`](#velocity_from_wavelength) |  |
-| [`line_width_km_s`](#line_width_km_s) |  |
-| [`line_width_intrinsic`](#line_width_intrinsic) |  |
-| [`k_correction_power_law`](#k_correction_power_law) |  |
-| [`log10_nu_l_nu`](#log10_nu_l_nu) |  |
-| [`dust_extinction_ratio_with`](#dust_extinction_ratio_with) |  |
-| [`dust_extinction_coefficient_with`](#dust_extinction_coefficient_with) |  |
-| [`dust_extinction_magnitude_with`](#dust_extinction_magnitude_with) |  |
-| [`stellar_colour_excess_with`](#stellar_colour_excess_with) |  |
-| [`air_refractivity_with`](#air_refractivity_with) |  |
-| [`air_wavelength_from_vacuum_with`](#air_wavelength_from_vacuum_with) |  |
-| [`vacuum_wavelength_from_air_with`](#vacuum_wavelength_from_air_with) |  |
-| [`velocity_from_redshift_with`](#velocity_from_redshift_with) |  |
-| [`redshift_from_velocity_with`](#redshift_from_velocity_with) |  |
-| [`velocity_from_wavelength_with`](#velocity_from_wavelength_with) |  |
+| [`dust_extinction_ratio`](#dust_extinction_ratio) | The ratio A(lambda) / A(V). |
+| [`dust_extinction_coefficient`](#dust_extinction_coefficient) | The value k(lambda) = A(lambda) / E(B-V), in magnitudes for each magnitude of E(B-V). |
+| [`dust_extinction_magnitude`](#dust_extinction_magnitude) | The extinction k(lambda) E(B-V), in magnitudes. |
+| [`flux_corrected_for_extinction`](#flux_corrected_for_extinction) | The flux before the dust, in the unit of `flux`. |
+| [`colour_excess_from_line_ratio`](#colour_excess_from_line_ratio) | The colour excess E(B-V), in magnitudes. |
+| [`stellar_colour_excess`](#stellar_colour_excess) | The colour excess of the stars, in magnitudes. |
+| [`air_refractivity`](#air_refractivity) | The refractivity n - 1 of air. |
+| [`air_wavelength_from_vacuum`](#air_wavelength_from_vacuum) | The wavelength in air, in angstrom. |
+| [`vacuum_wavelength_from_air`](#vacuum_wavelength_from_air) | The wavelength in vacuum, in angstrom. |
+| [`velocity_from_redshift`](#velocity_from_redshift) | The velocity, in kilometres per second. |
+| [`redshift_from_velocity`](#redshift_from_velocity) | The redshift z. |
+| [`velocity_from_wavelength`](#velocity_from_wavelength) | The velocity, in kilometres per second. |
+| [`line_width_km_s`](#line_width_km_s) | The width of the line, in kilometres per second. |
+| [`line_width_intrinsic`](#line_width_intrinsic) | The width of the line without the instrument, in the unit of the inputs. |
+| [`k_correction_power_law`](#k_correction_power_law) | The K-correction, in magnitudes. |
+| [`log10_nu_l_nu`](#log10_nu_l_nu) | The logarithm to base 10 of nu times L_nu, with L_nu in erg per second. |
+| [`dust_extinction_ratio_with`](#dust_extinction_ratio_with) | The ratio A(lambda) / A(V). |
+| [`dust_extinction_coefficient_with`](#dust_extinction_coefficient_with) | The value k(lambda) = A(lambda) / E(B-V), in magnitudes for each magnitude of E(B-V). |
+| [`dust_extinction_magnitude_with`](#dust_extinction_magnitude_with) | The extinction k(lambda) E(B-V), in magnitudes. |
+| [`stellar_colour_excess_with`](#stellar_colour_excess_with) | The colour excess of the stars, in magnitudes. |
+| [`air_refractivity_with`](#air_refractivity_with) | The refractivity n - 1 of air. |
+| [`air_wavelength_from_vacuum_with`](#air_wavelength_from_vacuum_with) | The wavelength in air, in angstrom. |
+| [`vacuum_wavelength_from_air_with`](#vacuum_wavelength_from_air_with) | The wavelength in vacuum, in angstrom. |
+| [`velocity_from_redshift_with`](#velocity_from_redshift_with) | The velocity, in kilometres per second. |
+| [`redshift_from_velocity_with`](#redshift_from_velocity_with) | The redshift z. |
+| [`velocity_from_wavelength_with`](#velocity_from_wavelength_with) | The velocity, in kilometres per second. |
 | [`ab_magnitude_with`](#ab_magnitude_with) | The AB magnitude, in magnitudes. |
 | [`flux_density_from_ab_with`](#flux_density_from_ab_with) | The flux density per unit of frequency, in jansky. |
 | [`st_magnitude_with`](#st_magnitude_with) | The ST magnitude, in magnitudes. |
@@ -2877,16 +2877,17 @@ Each function name has a `double` form `rm_astroobs_<name>` and a `float` form `
 
   | Name | C type | Unit | Meaning | Limits |
   |---|---|---|---|---|
-  | `curve` | `int32_t` | none | a whole number that picks a set. | See Meaning. |
-  | `wavelength_um` | `double` | none | a whole number that picks a set. | See Meaning. |
-  | `r_v` | `double` | none | a whole number that picks a set. | See Meaning. |
+  | `curve` | `int32_t` | none | which dust curve: 0 CCM89, 1 CCM89 with O'Donnell 1994, 2 Calzetti 2000, 3 SMC bar (Gordon 2003). | A number that names nothing is an error. |
+  | `wavelength_um` | `double` | none | wavelength in micron. | Finite and above 0, inside the range of the curve. |
+  | `r_v` | `double` | none | the ratio of total to selective extinction. | Finite and above 0 (3.1 is the usual value). |
   | `out` | `double *` | see Result | Where the result goes. | Not null. Written only on success. |
   | `detail` | `rm_astroobs_error_detail *` | none | Where the error detail goes. | May be null. |
 
-- **Result:**  The function writes it to `out` and returns a status code. `out` keeps its old value on error.
+- **Result:** The ratio A(lambda) / A(V). It has no unit. The function writes it to `out` and returns a status code. `out` keeps its old value on error.
 
 - **Errors:**
 
+  - `RM_ASTROOBS_INVALID_INPUT` (1): `wavelength_um` or `r_v` is not finite or not above 0, when the wavelength is outside the range of the curve, or when `curve` names no curve. Change the input so that it is inside its limits, then call again.
   - `RM_ASTROOBS_NULL_POINTER` (3): a pointer other than `detail` is null. Pass a valid pointer.
 
 ### `dust_extinction_coefficient`
@@ -2903,13 +2904,13 @@ Each function name has a `double` form `rm_astroobs_<name>` and a `float` form `
 
   | Name | C type | Unit | Meaning | Limits |
   |---|---|---|---|---|
-  | `curve` | `int32_t` | none | a whole number that picks a set. | See Meaning. |
-  | `wavelength_um` | `double` | none | a whole number that picks a set. | See Meaning. |
-  | `r_v` | `double` | none | a whole number that picks a set. | See Meaning. |
+  | `curve` | `int32_t` | none | which dust curve: 0 CCM89, 1 CCM89 with O'Donnell 1994, 2 Calzetti 2000, 3 SMC bar (Gordon 2003). | A number that names nothing is an error. |
+  | `wavelength_um` | `double` | none | wavelength in micron. | Finite and above 0, inside the range of the curve. |
+  | `r_v` | `double` | none | the ratio of total to selective extinction. | Finite and above 0. |
   | `out` | `double *` | see Result | Where the result goes. | Not null. Written only on success. |
   | `detail` | `rm_astroobs_error_detail *` | none | Where the error detail goes. | May be null. |
 
-- **Result:**  The function writes it to `out` and returns a status code. `out` keeps its old value on error.
+- **Result:** The value k(lambda) = A(lambda) / E(B-V), in magnitudes for each magnitude of E(B-V). It is `r_v` times the ratio. The function writes it to `out` and returns a status code. `out` keeps its old value on error.
 
 - **Errors:**
 
@@ -2929,14 +2930,14 @@ Each function name has a `double` form `rm_astroobs_<name>` and a `float` form `
 
   | Name | C type | Unit | Meaning | Limits |
   |---|---|---|---|---|
-  | `curve` | `int32_t` | none | a whole number that picks a set. | See Meaning. |
-  | `wavelength_um` | `double` | none | a whole number that picks a set. | See Meaning. |
-  | `r_v` | `double` | none | a whole number that picks a set. | See Meaning. |
-  | `colour_excess` | `double` | none | a whole number that picks a set. | See Meaning. |
+  | `curve` | `int32_t` | none | which dust curve: 0 CCM89, 1 CCM89 with O'Donnell 1994, 2 Calzetti 2000, 3 SMC bar (Gordon 2003). | A number that names nothing is an error. |
+  | `wavelength_um` | `double` | none | wavelength in micron. | Finite and above 0, inside the range of the curve. |
+  | `r_v` | `double` | none | the ratio of total to selective extinction. | Finite and above 0. |
+  | `colour_excess` | `double` | magnitudes | the colour excess E(B-V), in magnitudes. | Any finite number. |
   | `out` | `double *` | see Result | Where the result goes. | Not null. Written only on success. |
   | `detail` | `rm_astroobs_error_detail *` | none | Where the error detail goes. | May be null. |
 
-- **Result:**  The function writes it to `out` and returns a status code. `out` keeps its old value on error.
+- **Result:** The extinction k(lambda) E(B-V), in magnitudes. The function writes it to `out` and returns a status code. `out` keeps its old value on error.
 
 - **Errors:**
 
@@ -2956,15 +2957,17 @@ Each function name has a `double` form `rm_astroobs_<name>` and a `float` form `
 
   | Name | C type | Unit | Meaning | Limits |
   |---|---|---|---|---|
-  | `flux` | `double` | none | a whole number that picks a set. | See Meaning. |
-  | `extinction_magnitude` | `double` | none | a whole number that picks a set. | See Meaning. |
+  | `flux` | `double` | any unit | the flux that you measured, in any unit. | Finite. |
+  | `extinction_magnitude` | `double` | magnitudes | the extinction A, in magnitudes. | Finite. |
   | `out` | `double *` | see Result | Where the result goes. | Not null. Written only on success. |
   | `detail` | `rm_astroobs_error_detail *` | none | Where the error detail goes. | May be null. |
 
-- **Result:**  The function writes it to `out` and returns a status code. `out` keeps its old value on error.
+- **Result:** The flux before the dust, in the unit of `flux`. It is the flux times 10 to the power 0.4 A. The function writes it to `out` and returns a status code. `out` keeps its old value on error.
 
 - **Errors:**
 
+  - `RM_ASTROOBS_INVALID_INPUT` (1): an input is not finite. Change the input so that it is inside its limits, then call again.
+  - `RM_ASTROOBS_NO_VALUE` (2): the result is not finite. Change the input so that it is inside its limits, then call again.
   - `RM_ASTROOBS_NULL_POINTER` (3): a pointer other than `detail` is null. Pass a valid pointer.
 
 ### `colour_excess_from_line_ratio`
@@ -2981,17 +2984,18 @@ Each function name has a `double` form `rm_astroobs_<name>` and a `float` form `
 
   | Name | C type | Unit | Meaning | Limits |
   |---|---|---|---|---|
-  | `observed_ratio` | `double` | none | a whole number that picks a set. | See Meaning. |
-  | `intrinsic_ratio` | `double` | none | a whole number that picks a set. | See Meaning. |
-  | `k_numerator` | `double` | none | a whole number that picks a set. | See Meaning. |
-  | `k_denominator` | `double` | none | a whole number that picks a set. | See Meaning. |
+  | `observed_ratio` | `double` | none | the ratio of the two lines that you measured. | Finite and above 0. |
+  | `intrinsic_ratio` | `double` | none | the ratio of the two lines without dust. | Finite and above 0. |
+  | `k_numerator` | `double` | none | the value k of the line in the numerator. | Finite. |
+  | `k_denominator` | `double` | none | the value k of the line in the denominator. | Finite and not equal to `k_numerator`. |
   | `out` | `double *` | see Result | Where the result goes. | Not null. Written only on success. |
   | `detail` | `rm_astroobs_error_detail *` | none | Where the error detail goes. | May be null. |
 
-- **Result:**  The function writes it to `out` and returns a status code. `out` keeps its old value on error.
+- **Result:** The colour excess E(B-V), in magnitudes. A negative result is given as it is. The function writes it to `out` and returns a status code. `out` keeps its old value on error.
 
 - **Errors:**
 
+  - `RM_ASTROOBS_INVALID_INPUT` (1): a ratio is not above 0, when a k is not finite, or when the two k values are equal. Change the input so that it is inside its limits, then call again.
   - `RM_ASTROOBS_NULL_POINTER` (3): a pointer other than `detail` is null. Pass a valid pointer.
 
 ### `stellar_colour_excess`
@@ -3008,15 +3012,16 @@ Each function name has a `double` form `rm_astroobs_<name>` and a `float` form `
 
   | Name | C type | Unit | Meaning | Limits |
   |---|---|---|---|---|
-  | `nebular_colour_excess` | `double` | none | a whole number that picks a set. | See Meaning. |
-  | `stellar_to_nebular` | `double` | none | a whole number that picks a set. | See Meaning. |
+  | `nebular_colour_excess` | `double` | magnitudes | the colour excess of the gas, in magnitudes. | Finite. |
+  | `stellar_to_nebular` | `double` | none | the factor from the gas to the stars. | Finite and above 0. |
   | `out` | `double *` | see Result | Where the result goes. | Not null. Written only on success. |
   | `detail` | `rm_astroobs_error_detail *` | none | Where the error detail goes. | May be null. |
 
-- **Result:**  The function writes it to `out` and returns a status code. `out` keeps its old value on error.
+- **Result:** The colour excess of the stars, in magnitudes. It is `nebular_colour_excess` times `stellar_to_nebular`. The function writes it to `out` and returns a status code. `out` keeps its old value on error.
 
 - **Errors:**
 
+  - `RM_ASTROOBS_INVALID_INPUT` (1): `nebular_colour_excess` is not finite or `stellar_to_nebular` is not above 0. Change the input so that it is inside its limits, then call again.
   - `RM_ASTROOBS_NULL_POINTER` (3): a pointer other than `detail` is null. Pass a valid pointer.
 
 ### `air_refractivity`
@@ -3033,15 +3038,17 @@ Each function name has a `double` form `rm_astroobs_<name>` and a `float` form `
 
   | Name | C type | Unit | Meaning | Limits |
   |---|---|---|---|---|
-  | `set` | `int32_t` | none | a whole number that picks a set. | See Meaning. |
-  | `vacuum_wavelength` | `double` | none | a whole number that picks a set. | See Meaning. |
+  | `set` | `int32_t` | none | which air set: 0 Ciddor 1996, 1 Peck and Reeder, 2 Edlen 1953, 3 IUGG 1999. | A number that names nothing is an error. |
+  | `vacuum_wavelength` | `double` | none | the wavelength in angstrom. | Finite and at least 2000. |
   | `out` | `double *` | see Result | Where the result goes. | Not null. Written only on success. |
   | `detail` | `rm_astroobs_error_detail *` | none | Where the error detail goes. | May be null. |
 
-- **Result:**  The function writes it to `out` and returns a status code. `out` keeps its old value on error.
+- **Result:** The refractivity n - 1 of air. It has no unit. 1 plus the result is the index for `refraction_from_true`. The function writes it to `out` and returns a status code. `out` keeps its old value on error.
 
 - **Errors:**
 
+  - `RM_ASTROOBS_INVALID_INPUT` (1): the wavelength is not finite or is below 2000 angstrom. Change the input so that it is inside its limits, then call again.
+  - `RM_ASTROOBS_NO_VALUE` (2): n - 1 is not finite or is below 0. Change the input so that it is inside its limits, then call again.
   - `RM_ASTROOBS_NULL_POINTER` (3): a pointer other than `detail` is null. Pass a valid pointer.
 
 ### `air_wavelength_from_vacuum`
@@ -3058,15 +3065,17 @@ Each function name has a `double` form `rm_astroobs_<name>` and a `float` form `
 
   | Name | C type | Unit | Meaning | Limits |
   |---|---|---|---|---|
-  | `set` | `int32_t` | none | a whole number that picks a set. | See Meaning. |
-  | `vacuum_wavelength` | `double` | none | a whole number that picks a set. | See Meaning. |
+  | `set` | `int32_t` | none | which air set: 0 Ciddor 1996, 1 Peck and Reeder, 2 Edlen 1953, 3 IUGG 1999. | A number that names nothing is an error. |
+  | `vacuum_wavelength` | `double` | none | the wavelength in angstrom. | Finite and at least 2000. |
   | `out` | `double *` | see Result | Where the result goes. | Not null. Written only on success. |
   | `detail` | `rm_astroobs_error_detail *` | none | Where the error detail goes. | May be null. |
 
-- **Result:**  The function writes it to `out` and returns a status code. `out` keeps its old value on error.
+- **Result:** The wavelength in air, in angstrom. The function writes it to `out` and returns a status code. `out` keeps its old value on error.
 
 - **Errors:**
 
+  - `RM_ASTROOBS_INVALID_INPUT` (1): the wavelength is not finite or is below 2000 angstrom. Change the input so that it is inside its limits, then call again.
+  - `RM_ASTROOBS_NO_VALUE` (2): the result is not finite or the iteration does not end. Change the input so that it is inside its limits, then call again.
   - `RM_ASTROOBS_NULL_POINTER` (3): a pointer other than `detail` is null. Pass a valid pointer.
 
 ### `vacuum_wavelength_from_air`
@@ -3083,15 +3092,17 @@ Each function name has a `double` form `rm_astroobs_<name>` and a `float` form `
 
   | Name | C type | Unit | Meaning | Limits |
   |---|---|---|---|---|
-  | `set` | `int32_t` | none | a whole number that picks a set. | See Meaning. |
-  | `air_wavelength` | `double` | none | a whole number that picks a set. | See Meaning. |
+  | `set` | `int32_t` | none | which air set: 0 Ciddor 1996, 1 Peck and Reeder, 2 Edlen 1953, 3 IUGG 1999. | A number that names nothing is an error. |
+  | `air_wavelength` | `double` | angstrom | the wavelength in air, in angstrom. | Finite and at least 2000. |
   | `out` | `double *` | see Result | Where the result goes. | Not null. Written only on success. |
   | `detail` | `rm_astroobs_error_detail *` | none | Where the error detail goes. | May be null. |
 
-- **Result:**  The function writes it to `out` and returns a status code. `out` keeps its old value on error.
+- **Result:** The wavelength in vacuum, in angstrom. The function writes it to `out` and returns a status code. `out` keeps its old value on error.
 
 - **Errors:**
 
+  - `RM_ASTROOBS_INVALID_INPUT` (1): the wavelength is not finite or is below 2000 angstrom. Change the input so that it is inside its limits, then call again.
+  - `RM_ASTROOBS_NO_VALUE` (2): the result is not finite or the iteration does not end. Change the input so that it is inside its limits, then call again.
   - `RM_ASTROOBS_NULL_POINTER` (3): a pointer other than `detail` is null. Pass a valid pointer.
 
 ### `velocity_from_redshift`
@@ -3108,15 +3119,17 @@ Each function name has a `double` form `rm_astroobs_<name>` and a `float` form `
 
   | Name | C type | Unit | Meaning | Limits |
   |---|---|---|---|---|
-  | `convention` | `int32_t` | none | a whole number that picks a set. | See Meaning. |
-  | `redshift` | `double` | none | a whole number that picks a set. | See Meaning. |
+  | `convention` | `int32_t` | none | which velocity convention: 0 radio, 1 optical, 2 relativistic. | A number that names nothing is an error. |
+  | `redshift` | `double` | none | the redshift z. | Finite and above -1. |
   | `out` | `double *` | see Result | Where the result goes. | Not null. Written only on success. |
   | `detail` | `rm_astroobs_error_detail *` | none | Where the error detail goes. | May be null. |
 
-- **Result:**  The function writes it to `out` and returns a status code. `out` keeps its old value on error.
+- **Result:** The velocity, in kilometres per second. A positive value means that the source moves away. The function writes it to `out` and returns a status code. `out` keeps its old value on error.
 
 - **Errors:**
 
+  - `RM_ASTROOBS_INVALID_INPUT` (1): `redshift` is not finite or is not above -1. Change the input so that it is inside its limits, then call again.
+  - `RM_ASTROOBS_NO_VALUE` (2): the result is too large. Change the input so that it is inside its limits, then call again.
   - `RM_ASTROOBS_NULL_POINTER` (3): a pointer other than `detail` is null. Pass a valid pointer.
 
 ### `redshift_from_velocity`
@@ -3133,15 +3146,17 @@ Each function name has a `double` form `rm_astroobs_<name>` and a `float` form `
 
   | Name | C type | Unit | Meaning | Limits |
   |---|---|---|---|---|
-  | `convention` | `int32_t` | none | a whole number that picks a set. | See Meaning. |
-  | `velocity_km_s` | `double` | none | a whole number that picks a set. | See Meaning. |
+  | `convention` | `int32_t` | none | which velocity convention: 0 radio, 1 optical, 2 relativistic. | A number that names nothing is an error. |
+  | `velocity_km_s` | `double` | kilometres per second | the velocity, in kilometres per second. | Finite and inside the range of the convention (below the speed of light). |
   | `out` | `double *` | see Result | Where the result goes. | Not null. Written only on success. |
   | `detail` | `rm_astroobs_error_detail *` | none | Where the error detail goes. | May be null. |
 
-- **Result:**  The function writes it to `out` and returns a status code. `out` keeps its old value on error.
+- **Result:** The redshift z. It has no unit. The function writes it to `out` and returns a status code. `out` keeps its old value on error.
 
 - **Errors:**
 
+  - `RM_ASTROOBS_INVALID_INPUT` (1): the velocity is not finite or is outside the range of the convention. Change the input so that it is inside its limits, then call again.
+  - `RM_ASTROOBS_NO_VALUE` (2): the result is too large. Change the input so that it is inside its limits, then call again.
   - `RM_ASTROOBS_NULL_POINTER` (3): a pointer other than `detail` is null. Pass a valid pointer.
 
 ### `velocity_from_wavelength`
@@ -3158,16 +3173,18 @@ Each function name has a `double` form `rm_astroobs_<name>` and a `float` form `
 
   | Name | C type | Unit | Meaning | Limits |
   |---|---|---|---|---|
-  | `convention` | `int32_t` | none | a whole number that picks a set. | See Meaning. |
-  | `wavelength` | `double` | none | a whole number that picks a set. | See Meaning. |
-  | `rest_wavelength` | `double` | none | a whole number that picks a set. | See Meaning. |
+  | `convention` | `int32_t` | none | which velocity convention: 0 radio, 1 optical, 2 relativistic. | A number that names nothing is an error. |
+  | `wavelength` | `double` | vacuum | the observed wavelength, in vacuum. | Finite and above 0. |
+  | `rest_wavelength` | `double` | the same unit | the wavelength at rest, in the same unit. | Finite and above 0. |
   | `out` | `double *` | see Result | Where the result goes. | Not null. Written only on success. |
   | `detail` | `rm_astroobs_error_detail *` | none | Where the error detail goes. | May be null. |
 
-- **Result:**  The function writes it to `out` and returns a status code. `out` keeps its old value on error.
+- **Result:** The velocity, in kilometres per second. The function writes it to `out` and returns a status code. `out` keeps its old value on error.
 
 - **Errors:**
 
+  - `RM_ASTROOBS_INVALID_INPUT` (1): a wavelength is not finite or is not above 0. Change the input so that it is inside its limits, then call again.
+  - `RM_ASTROOBS_NO_VALUE` (2): the result is too large. Change the input so that it is inside its limits, then call again.
   - `RM_ASTROOBS_NULL_POINTER` (3): a pointer other than `detail` is null. Pass a valid pointer.
 
 ### `line_width_km_s`
@@ -3184,15 +3201,17 @@ Each function name has a `double` form `rm_astroobs_<name>` and a `float` form `
 
   | Name | C type | Unit | Meaning | Limits |
   |---|---|---|---|---|
-  | `width` | `double` | none | a whole number that picks a set. | See Meaning. |
-  | `wavelength` | `double` | none | a whole number that picks a set. | See Meaning. |
+  | `width` | `double` | none | the width of the line. | Finite and at least 0. |
+  | `wavelength` | `double` | none | the wavelength of the line, in the unit of `width`. | Finite and above 0. |
   | `out` | `double *` | see Result | Where the result goes. | Not null. Written only on success. |
   | `detail` | `rm_astroobs_error_detail *` | none | Where the error detail goes. | May be null. |
 
-- **Result:**  The function writes it to `out` and returns a status code. `out` keeps its old value on error.
+- **Result:** The width of the line, in kilometres per second. The function writes it to `out` and returns a status code. `out` keeps its old value on error.
 
 - **Errors:**
 
+  - `RM_ASTROOBS_INVALID_INPUT` (1): `width` is not finite or is below 0, or when `wavelength` is not finite or is not above 0. Change the input so that it is inside its limits, then call again.
+  - `RM_ASTROOBS_NO_VALUE` (2): the result is too large. Change the input so that it is inside its limits, then call again.
   - `RM_ASTROOBS_NULL_POINTER` (3): a pointer other than `detail` is null. Pass a valid pointer.
 
 ### `line_width_intrinsic`
@@ -3209,15 +3228,17 @@ Each function name has a `double` form `rm_astroobs_<name>` and a `float` form `
 
   | Name | C type | Unit | Meaning | Limits |
   |---|---|---|---|---|
-  | `observed_width` | `double` | none | a whole number that picks a set. | See Meaning. |
-  | `instrumental_width` | `double` | none | a whole number that picks a set. | See Meaning. |
+  | `observed_width` | `double` | none | the width that you measured. | Finite and above 0. |
+  | `instrumental_width` | `double` | none | the width of the instrument, of the same kind and in the same unit. | Finite and at least 0. |
   | `out` | `double *` | see Result | Where the result goes. | Not null. Written only on success. |
   | `detail` | `rm_astroobs_error_detail *` | none | Where the error detail goes. | May be null. |
 
-- **Result:**  The function writes it to `out` and returns a status code. `out` keeps its old value on error.
+- **Result:** The width of the line without the instrument, in the unit of the inputs. The function writes it to `out` and returns a status code. `out` keeps its old value on error.
 
 - **Errors:**
 
+  - `RM_ASTROOBS_INVALID_INPUT` (1): `observed_width` is not above 0 or `instrumental_width` is below 0 or not finite. Change the input so that it is inside its limits, then call again.
+  - `RM_ASTROOBS_NO_VALUE` (2): the instrument width is more than the observed width. Change the input so that it is inside its limits, then call again.
   - `RM_ASTROOBS_NULL_POINTER` (3): a pointer other than `detail` is null. Pass a valid pointer.
 
 ### `k_correction_power_law`
@@ -3234,15 +3255,17 @@ Each function name has a `double` form `rm_astroobs_<name>` and a `float` form `
 
   | Name | C type | Unit | Meaning | Limits |
   |---|---|---|---|---|
-  | `redshift` | `double` | none | a whole number that picks a set. | See Meaning. |
-  | `spectral_index` | `double` | none | a whole number that picks a set. | See Meaning. |
+  | `redshift` | `double` | none | the redshift z. | Finite and above -1. |
+  | `spectral_index` | `double` | none | the index alpha of the power law. | Finite. |
   | `out` | `double *` | see Result | Where the result goes. | Not null. Written only on success. |
   | `detail` | `rm_astroobs_error_detail *` | none | Where the error detail goes. | May be null. |
 
-- **Result:**  The function writes it to `out` and returns a status code. `out` keeps its old value on error.
+- **Result:** The K-correction, in magnitudes. The function writes it to `out` and returns a status code. `out` keeps its old value on error.
 
 - **Errors:**
 
+  - `RM_ASTROOBS_INVALID_INPUT` (1): `redshift` is not finite or is not above -1, or when `spectral_index` is not finite. Change the input so that it is inside its limits, then call again.
+  - `RM_ASTROOBS_NO_VALUE` (2): the result is not finite. Change the input so that it is inside its limits, then call again.
   - `RM_ASTROOBS_NULL_POINTER` (3): a pointer other than `detail` is null. Pass a valid pointer.
 
 ### `log10_nu_l_nu`
@@ -3259,16 +3282,18 @@ Each function name has a `double` form `rm_astroobs_<name>` and a `float` form `
 
   | Name | C type | Unit | Meaning | Limits |
   |---|---|---|---|---|
-  | `flux_density_jy` | `double` | none | a whole number that picks a set. | See Meaning. |
-  | `wavelength` | `double` | none | a whole number that picks a set. | See Meaning. |
-  | `luminosity_distance_pc` | `double` | none | a whole number that picks a set. | See Meaning. |
+  | `flux_density_jy` | `double` | jansky | the flux density, in jansky. | Finite and above 0. |
+  | `wavelength` | `double` | angstrom | the observed wavelength, in angstrom. | Finite and above 0. |
+  | `luminosity_distance_pc` | `double` | parsec | the luminosity distance, in parsec. | Finite and above 0. |
   | `out` | `double *` | see Result | Where the result goes. | Not null. Written only on success. |
   | `detail` | `rm_astroobs_error_detail *` | none | Where the error detail goes. | May be null. |
 
-- **Result:**  The function writes it to `out` and returns a status code. `out` keeps its old value on error.
+- **Result:** The logarithm to base 10 of nu times L_nu, with L_nu in erg per second. The function writes it to `out` and returns a status code. `out` keeps its old value on error.
 
 - **Errors:**
 
+  - `RM_ASTROOBS_INVALID_INPUT` (1): an input is not finite or is not above 0. Change the input so that it is inside its limits, then call again.
+  - `RM_ASTROOBS_NO_VALUE` (2): the result is not finite. Change the input so that it is inside its limits, then call again.
   - `RM_ASTROOBS_NULL_POINTER` (3): a pointer other than `detail` is null. Pass a valid pointer.
 
 ### `dust_extinction_ratio_with`
@@ -3286,14 +3311,15 @@ Each function name has a `double` form `rm_astroobs_<name>` and a `float` form `
   | Name | C type | Unit | Meaning | Limits |
   |---|---|---|---|---|
   | `settings` | `const uint8_t *` | none | The settings block. | Not null. Made by `rm_astroobs_settings_default`. |
-  | `wavelength_um` | `double` | none | a whole number that picks a set. | See Meaning. |
+  | `wavelength_um` | `double` | none | wavelength in micron. | Finite and above 0, inside the range of the curve. |
   | `out` | `double *` | see Result | Where the result goes. | Not null. Written only on success. |
   | `detail` | `rm_astroobs_error_detail *` | none | Where the error detail goes. | May be null. |
 
-- **Result:**  The function writes it to `out` and returns a status code. `out` keeps its old value on error.
+- **Result:** The ratio A(lambda) / A(V). It has no unit. The function writes it to `out` and returns a status code. `out` keeps its old value on error.
 
 - **Errors:**
 
+  - `RM_ASTROOBS_INVALID_INPUT` (1): `wavelength_um` or `r_v` is not finite or not above 0, when the wavelength is outside the range of the curve, or when `curve` names no curve. Change the input so that it is inside its limits, then call again.
   - `RM_ASTROOBS_NULL_POINTER` (3): a pointer other than `detail` is null. Pass a valid pointer.
 
 ### `dust_extinction_coefficient_with`
@@ -3311,11 +3337,11 @@ Each function name has a `double` form `rm_astroobs_<name>` and a `float` form `
   | Name | C type | Unit | Meaning | Limits |
   |---|---|---|---|---|
   | `settings` | `const uint8_t *` | none | The settings block. | Not null. Made by `rm_astroobs_settings_default`. |
-  | `wavelength_um` | `double` | none | a whole number that picks a set. | See Meaning. |
+  | `wavelength_um` | `double` | none | wavelength in micron. | Finite and above 0, inside the range of the curve. |
   | `out` | `double *` | see Result | Where the result goes. | Not null. Written only on success. |
   | `detail` | `rm_astroobs_error_detail *` | none | Where the error detail goes. | May be null. |
 
-- **Result:**  The function writes it to `out` and returns a status code. `out` keeps its old value on error.
+- **Result:** The value k(lambda) = A(lambda) / E(B-V), in magnitudes for each magnitude of E(B-V). It is `r_v` times the ratio. The function writes it to `out` and returns a status code. `out` keeps its old value on error.
 
 - **Errors:**
 
@@ -3336,12 +3362,12 @@ Each function name has a `double` form `rm_astroobs_<name>` and a `float` form `
   | Name | C type | Unit | Meaning | Limits |
   |---|---|---|---|---|
   | `settings` | `const uint8_t *` | none | The settings block. | Not null. Made by `rm_astroobs_settings_default`. |
-  | `wavelength_um` | `double` | none | a whole number that picks a set. | See Meaning. |
-  | `colour_excess` | `double` | none | a whole number that picks a set. | See Meaning. |
+  | `wavelength_um` | `double` | none | wavelength in micron. | Finite and above 0, inside the range of the curve. |
+  | `colour_excess` | `double` | magnitudes | the colour excess E(B-V), in magnitudes. | Any finite number. |
   | `out` | `double *` | see Result | Where the result goes. | Not null. Written only on success. |
   | `detail` | `rm_astroobs_error_detail *` | none | Where the error detail goes. | May be null. |
 
-- **Result:**  The function writes it to `out` and returns a status code. `out` keeps its old value on error.
+- **Result:** The extinction k(lambda) E(B-V), in magnitudes. The function writes it to `out` and returns a status code. `out` keeps its old value on error.
 
 - **Errors:**
 
@@ -3362,14 +3388,15 @@ Each function name has a `double` form `rm_astroobs_<name>` and a `float` form `
   | Name | C type | Unit | Meaning | Limits |
   |---|---|---|---|---|
   | `settings` | `const uint8_t *` | none | The settings block. | Not null. Made by `rm_astroobs_settings_default`. |
-  | `nebular_colour_excess` | `double` | none | a whole number that picks a set. | See Meaning. |
+  | `nebular_colour_excess` | `double` | magnitudes | the colour excess of the gas, in magnitudes. | Finite. |
   | `out` | `double *` | see Result | Where the result goes. | Not null. Written only on success. |
   | `detail` | `rm_astroobs_error_detail *` | none | Where the error detail goes. | May be null. |
 
-- **Result:**  The function writes it to `out` and returns a status code. `out` keeps its old value on error.
+- **Result:** The colour excess of the stars, in magnitudes. It is `nebular_colour_excess` times `stellar_to_nebular`. The function writes it to `out` and returns a status code. `out` keeps its old value on error.
 
 - **Errors:**
 
+  - `RM_ASTROOBS_INVALID_INPUT` (1): `nebular_colour_excess` is not finite or `stellar_to_nebular` is not above 0. Change the input so that it is inside its limits, then call again.
   - `RM_ASTROOBS_NULL_POINTER` (3): a pointer other than `detail` is null. Pass a valid pointer.
 
 ### `air_refractivity_with`
@@ -3387,14 +3414,16 @@ Each function name has a `double` form `rm_astroobs_<name>` and a `float` form `
   | Name | C type | Unit | Meaning | Limits |
   |---|---|---|---|---|
   | `settings` | `const uint8_t *` | none | The settings block. | Not null. Made by `rm_astroobs_settings_default`. |
-  | `vacuum_wavelength` | `double` | none | a whole number that picks a set. | See Meaning. |
+  | `vacuum_wavelength` | `double` | none | the wavelength in angstrom. | Finite and at least 2000. |
   | `out` | `double *` | see Result | Where the result goes. | Not null. Written only on success. |
   | `detail` | `rm_astroobs_error_detail *` | none | Where the error detail goes. | May be null. |
 
-- **Result:**  The function writes it to `out` and returns a status code. `out` keeps its old value on error.
+- **Result:** The refractivity n - 1 of air. It has no unit. 1 plus the result is the index for `refraction_from_true`. The function writes it to `out` and returns a status code. `out` keeps its old value on error.
 
 - **Errors:**
 
+  - `RM_ASTROOBS_INVALID_INPUT` (1): the wavelength is not finite or is below 2000 angstrom. Change the input so that it is inside its limits, then call again.
+  - `RM_ASTROOBS_NO_VALUE` (2): n - 1 is not finite or is below 0. Change the input so that it is inside its limits, then call again.
   - `RM_ASTROOBS_NULL_POINTER` (3): a pointer other than `detail` is null. Pass a valid pointer.
 
 ### `air_wavelength_from_vacuum_with`
@@ -3412,14 +3441,16 @@ Each function name has a `double` form `rm_astroobs_<name>` and a `float` form `
   | Name | C type | Unit | Meaning | Limits |
   |---|---|---|---|---|
   | `settings` | `const uint8_t *` | none | The settings block. | Not null. Made by `rm_astroobs_settings_default`. |
-  | `vacuum_wavelength` | `double` | none | a whole number that picks a set. | See Meaning. |
+  | `vacuum_wavelength` | `double` | none | the wavelength in angstrom. | Finite and at least 2000. |
   | `out` | `double *` | see Result | Where the result goes. | Not null. Written only on success. |
   | `detail` | `rm_astroobs_error_detail *` | none | Where the error detail goes. | May be null. |
 
-- **Result:**  The function writes it to `out` and returns a status code. `out` keeps its old value on error.
+- **Result:** The wavelength in air, in angstrom. The function writes it to `out` and returns a status code. `out` keeps its old value on error.
 
 - **Errors:**
 
+  - `RM_ASTROOBS_INVALID_INPUT` (1): the wavelength is not finite or is below 2000 angstrom. Change the input so that it is inside its limits, then call again.
+  - `RM_ASTROOBS_NO_VALUE` (2): the result is not finite or the iteration does not end. Change the input so that it is inside its limits, then call again.
   - `RM_ASTROOBS_NULL_POINTER` (3): a pointer other than `detail` is null. Pass a valid pointer.
 
 ### `vacuum_wavelength_from_air_with`
@@ -3437,14 +3468,16 @@ Each function name has a `double` form `rm_astroobs_<name>` and a `float` form `
   | Name | C type | Unit | Meaning | Limits |
   |---|---|---|---|---|
   | `settings` | `const uint8_t *` | none | The settings block. | Not null. Made by `rm_astroobs_settings_default`. |
-  | `air_wavelength` | `double` | none | a whole number that picks a set. | See Meaning. |
+  | `air_wavelength` | `double` | angstrom | the wavelength in air, in angstrom. | Finite and at least 2000. |
   | `out` | `double *` | see Result | Where the result goes. | Not null. Written only on success. |
   | `detail` | `rm_astroobs_error_detail *` | none | Where the error detail goes. | May be null. |
 
-- **Result:**  The function writes it to `out` and returns a status code. `out` keeps its old value on error.
+- **Result:** The wavelength in vacuum, in angstrom. The function writes it to `out` and returns a status code. `out` keeps its old value on error.
 
 - **Errors:**
 
+  - `RM_ASTROOBS_INVALID_INPUT` (1): the wavelength is not finite or is below 2000 angstrom. Change the input so that it is inside its limits, then call again.
+  - `RM_ASTROOBS_NO_VALUE` (2): the result is not finite or the iteration does not end. Change the input so that it is inside its limits, then call again.
   - `RM_ASTROOBS_NULL_POINTER` (3): a pointer other than `detail` is null. Pass a valid pointer.
 
 ### `velocity_from_redshift_with`
@@ -3462,14 +3495,16 @@ Each function name has a `double` form `rm_astroobs_<name>` and a `float` form `
   | Name | C type | Unit | Meaning | Limits |
   |---|---|---|---|---|
   | `settings` | `const uint8_t *` | none | The settings block. | Not null. Made by `rm_astroobs_settings_default`. |
-  | `redshift` | `double` | none | a whole number that picks a set. | See Meaning. |
+  | `redshift` | `double` | none | the redshift z. | Finite and above -1. |
   | `out` | `double *` | see Result | Where the result goes. | Not null. Written only on success. |
   | `detail` | `rm_astroobs_error_detail *` | none | Where the error detail goes. | May be null. |
 
-- **Result:**  The function writes it to `out` and returns a status code. `out` keeps its old value on error.
+- **Result:** The velocity, in kilometres per second. A positive value means that the source moves away. The function writes it to `out` and returns a status code. `out` keeps its old value on error.
 
 - **Errors:**
 
+  - `RM_ASTROOBS_INVALID_INPUT` (1): `redshift` is not finite or is not above -1. Change the input so that it is inside its limits, then call again.
+  - `RM_ASTROOBS_NO_VALUE` (2): the result is too large. Change the input so that it is inside its limits, then call again.
   - `RM_ASTROOBS_NULL_POINTER` (3): a pointer other than `detail` is null. Pass a valid pointer.
 
 ### `redshift_from_velocity_with`
@@ -3487,14 +3522,16 @@ Each function name has a `double` form `rm_astroobs_<name>` and a `float` form `
   | Name | C type | Unit | Meaning | Limits |
   |---|---|---|---|---|
   | `settings` | `const uint8_t *` | none | The settings block. | Not null. Made by `rm_astroobs_settings_default`. |
-  | `velocity_km_s` | `double` | none | a whole number that picks a set. | See Meaning. |
+  | `velocity_km_s` | `double` | kilometres per second | the velocity, in kilometres per second. | Finite and inside the range of the convention (below the speed of light). |
   | `out` | `double *` | see Result | Where the result goes. | Not null. Written only on success. |
   | `detail` | `rm_astroobs_error_detail *` | none | Where the error detail goes. | May be null. |
 
-- **Result:**  The function writes it to `out` and returns a status code. `out` keeps its old value on error.
+- **Result:** The redshift z. It has no unit. The function writes it to `out` and returns a status code. `out` keeps its old value on error.
 
 - **Errors:**
 
+  - `RM_ASTROOBS_INVALID_INPUT` (1): the velocity is not finite or is outside the range of the convention. Change the input so that it is inside its limits, then call again.
+  - `RM_ASTROOBS_NO_VALUE` (2): the result is too large. Change the input so that it is inside its limits, then call again.
   - `RM_ASTROOBS_NULL_POINTER` (3): a pointer other than `detail` is null. Pass a valid pointer.
 
 ### `velocity_from_wavelength_with`
@@ -3512,15 +3549,17 @@ Each function name has a `double` form `rm_astroobs_<name>` and a `float` form `
   | Name | C type | Unit | Meaning | Limits |
   |---|---|---|---|---|
   | `settings` | `const uint8_t *` | none | The settings block. | Not null. Made by `rm_astroobs_settings_default`. |
-  | `wavelength` | `double` | none | a whole number that picks a set. | See Meaning. |
-  | `rest_wavelength` | `double` | none | a whole number that picks a set. | See Meaning. |
+  | `wavelength` | `double` | vacuum | the observed wavelength, in vacuum. | Finite and above 0. |
+  | `rest_wavelength` | `double` | the same unit | the wavelength at rest, in the same unit. | Finite and above 0. |
   | `out` | `double *` | see Result | Where the result goes. | Not null. Written only on success. |
   | `detail` | `rm_astroobs_error_detail *` | none | Where the error detail goes. | May be null. |
 
-- **Result:**  The function writes it to `out` and returns a status code. `out` keeps its old value on error.
+- **Result:** The velocity, in kilometres per second. The function writes it to `out` and returns a status code. `out` keeps its old value on error.
 
 - **Errors:**
 
+  - `RM_ASTROOBS_INVALID_INPUT` (1): a wavelength is not finite or is not above 0. Change the input so that it is inside its limits, then call again.
+  - `RM_ASTROOBS_NO_VALUE` (2): the result is too large. Change the input so that it is inside its limits, then call again.
   - `RM_ASTROOBS_NULL_POINTER` (3): a pointer other than `detail` is null. Pass a valid pointer.
 
 ### `ab_magnitude_with`
