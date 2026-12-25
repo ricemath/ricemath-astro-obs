@@ -13,7 +13,7 @@ It tells you how much light the air takes away and how long you must expose.
 You can then plan the night before you go outside.
 Each function takes plain numbers and gives back one number or an error.
 
-The package has 61 functions, with types for TypeScript.
+The package has 67 functions, with types for TypeScript.
 Every number comes from the packaged `astro-obs.wasm` file (WebAssembly, a compiled form of the Rust library).
 The JavaScript wrapper computes nothing.
 

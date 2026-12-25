@@ -23,7 +23,7 @@ pub const MAX_VALUES: usize = 16_777_216;
 /// Names of the functions. The index is the function number: the C export lines of the C library
 /// first, then the functions that have no C export, in module order.
 #[rustfmt::skip]
-pub const FUNCTION_NAMES: [&CStr; 61] = [
+pub const FUNCTION_NAMES: [&CStr; 67] = [
     c"airmass_plane_parallel", c"airmass_spherical", c"airmass_exponential",
     c"refraction_from_apparent", c"refraction_from_true", c"differential_refraction",
     c"refraction_tan_series", c"zenith_distance", c"parallactic_angle",
@@ -46,6 +46,9 @@ pub const FUNCTION_NAMES: [&CStr; 61] = [
     c"dawes_limit", c"seeing_fwhm_fried", c"seeing_fwhm_power",
     c"ozone_column_from_dobson", c"ozone_optical_depth", c"ozone_extinction_magnitude",
     c"ozone_cross_section_interpolated", c"ozone_optical_depth_from_table",
+    // Numbers 61 to 66: the six interpolative air mass formulas.
+    c"airmass_young_irvine", c"airmass_hardie", c"airmass_rozenberg",
+    c"airmass_kasten_young", c"airmass_young", c"airmass_pickering",
 ];
 
 /// Why a call failed.
@@ -232,6 +235,12 @@ pub fn call<T: Lane>(function: u32, args: &[f64], out: &mut Vec<f64>) -> Result<
         58 => scalar::<T, 2>(args, out, &["optical_depth", "airmass", "out"], |[t, a]| ozone::ozone_extinction_magnitude(t, a)),
         59 => ozone_table::<T>(args, out, false),
         60 => ozone_table::<T>(args, out, true),
+        61 => scalar::<T, 1>(args, out, &["zenith", "out"], |[z]| airmass::airmass_young_irvine(z)),
+        62 => scalar::<T, 1>(args, out, &["zenith", "out"], |[z]| airmass::airmass_hardie(z)),
+        63 => scalar::<T, 1>(args, out, &["zenith", "out"], |[z]| airmass::airmass_rozenberg(z)),
+        64 => scalar::<T, 1>(args, out, &["zenith", "out"], |[z]| airmass::airmass_kasten_young(z)),
+        65 => scalar::<T, 1>(args, out, &["zenith", "out"], |[z]| airmass::airmass_young(z)),
+        66 => scalar::<T, 1>(args, out, &["zenith", "out"], |[z]| airmass::airmass_pickering(z)),
         0 => scalar::<T, 1>(args, out, &["zenith", "out"], |[z]| airmass::airmass_plane_parallel(z)),
         1 => scalar::<T, 2>(args, out, &["zenith", "radius_ratio", "out"], |[z, r]| airmass::airmass_spherical(z, r)),
         2 => scalar::<T, 2>(args, out, &["zenith", "radius_ratio", "out"], |[z, r]| chapman::airmass_exponential(z, r)),
@@ -627,6 +636,12 @@ mod tests {
         bits!(0, airmass::airmass_plane_parallel, 0.5);
         bits!(1, airmass::airmass_spherical, 0.5, 800.0);
         bits!(2, chapman::airmass_exponential, 0.5, 800.0);
+        bits!(61, airmass::airmass_young_irvine, 0.5);
+        bits!(62, airmass::airmass_hardie, 0.5);
+        bits!(63, airmass::airmass_rozenberg, 0.5);
+        bits!(64, airmass::airmass_kasten_young, 0.5);
+        bits!(65, airmass::airmass_young, 0.5);
+        bits!(66, airmass::airmass_pickering, 0.5);
     }
 
     #[test]
