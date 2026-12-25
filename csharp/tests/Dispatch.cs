@@ -122,6 +122,18 @@ internal static class Dispatch
                 return single ? [AstroObsLib.OzoneOpticalDepth((float)a[0], (float)a[1])] : [AstroObsLib.OzoneOpticalDepth(a[0], a[1])];
             case "ozone_extinction_magnitude":
                 return single ? [AstroObsLib.OzoneExtinctionMagnitude((float)a[0], (float)a[1])] : [AstroObsLib.OzoneExtinctionMagnitude(a[0], a[1])];
+            case "airmass_young_irvine":
+                return single ? [AstroObsLib.AirmassYoungIrvine((float)a[0])] : [AstroObsLib.AirmassYoungIrvine(a[0])];
+            case "airmass_hardie":
+                return single ? [AstroObsLib.AirmassHardie((float)a[0])] : [AstroObsLib.AirmassHardie(a[0])];
+            case "airmass_rozenberg":
+                return single ? [AstroObsLib.AirmassRozenberg((float)a[0])] : [AstroObsLib.AirmassRozenberg(a[0])];
+            case "airmass_kasten_young":
+                return single ? [AstroObsLib.AirmassKastenYoung((float)a[0])] : [AstroObsLib.AirmassKastenYoung(a[0])];
+            case "airmass_young":
+                return single ? [AstroObsLib.AirmassYoung((float)a[0])] : [AstroObsLib.AirmassYoung(a[0])];
+            case "airmass_pickering":
+                return single ? [AstroObsLib.AirmassPickering((float)a[0])] : [AstroObsLib.AirmassPickering(a[0])];
             default:
                 throw new ArgumentException("no scalar function " + name);
         }
