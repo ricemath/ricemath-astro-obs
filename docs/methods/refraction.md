@@ -47,5 +47,5 @@ Each section says what the function calculates, the equation, the steps of the c
 - What it calculates: the refraction of the same shell from the true zenith distance.
 - Equation: find the apparent zenith distance z with z + R(z) = z_t, R of refraction_shell_from_apparent; the result is z_t - z.
 - Steps in the code: checks the inputs; returns 0 when z_t <= 0 or n <= 1; sets lo = 0 and hi = z_t; at most 200 times: mid = lo + (hi - lo) / 2; stops when mid is not between lo and hi; calls refraction_shell_from_apparent at mid; when it returns a value r with mid + r <= z_t the lower end moves to mid, else (also on an error) the upper end moves to mid; returns z_t - lo.
-- Range and errors: as the input checks. The routine holds the rounding error of the last step; it does not change the result bits of other functions.
+- Range and errors: as the input checks.
 - Gap: the equation comes from the derivation above, but the bisection assumes that z + R(z) rises with z. This repository does not prove that, and no source was read for it, so the function stays in the gap list. The tests check that the forward and the inverse functions agree (spec/shellrefraction.yaml, route P).
