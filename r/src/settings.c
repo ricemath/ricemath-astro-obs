@@ -95,9 +95,14 @@ SEXP rmr_settings(SEXP op, SEXP block, SEXP a, SEXP b) {
     return R_NilValue;
 }
 
-typedef int32_t (*with_fn)();
+typedef void (*with_fn)(void);
+typedef int32_t (*with1)(const uint8_t *, double, double *, rm_astroobs_error_detail *);
+typedef int32_t (*with2)(const uint8_t *, double, double, double *, rm_astroobs_error_detail *);
+typedef int32_t (*with3)(const uint8_t *, double, double, double, double *, rm_astroobs_error_detail *);
+typedef int32_t (*with4)(const uint8_t *, double, double, double, double, double *, rm_astroobs_error_detail *);
+typedef int32_t (*with5)(const uint8_t *, double, double, double, double, double, double *, rm_astroobs_error_detail *);
 
-#define WITH(n) {#n, (with_fn)rm_astroobs_##n##_with}
+#define WITH(n) {#n, (with_fn)(void (*)(void))rm_astroobs_##n##_with}
 static const struct { const char *name; with_fn fn; } WITHS[] = {
     WITH(ab_magnitude), WITH(flux_density_from_ab), WITH(st_magnitude), WITH(flux_density_from_st),
     WITH(air_refractivity), WITH(air_wavelength_from_vacuum), WITH(vacuum_wavelength_from_air),
@@ -125,11 +130,11 @@ SEXP rmr_settings_with(SEXP name, SEXP block, SEXP args) {
         memset(&d, 0, sizeof d);
         int32_t st;
         switch (n) {
-        case 1: st = WITHS[k].fn(p, v[0], &out, &d); break;
-        case 2: st = WITHS[k].fn(p, v[0], v[1], &out, &d); break;
-        case 3: st = WITHS[k].fn(p, v[0], v[1], v[2], &out, &d); break;
-        case 4: st = WITHS[k].fn(p, v[0], v[1], v[2], v[3], &out, &d); break;
-        default: st = WITHS[k].fn(p, v[0], v[1], v[2], v[3], v[4], &out, &d); break;
+        case 1: st = ((with1)WITHS[k].fn)(p, v[0], &out, &d); break;
+        case 2: st = ((with2)WITHS[k].fn)(p, v[0], v[1], &out, &d); break;
+        case 3: st = ((with3)WITHS[k].fn)(p, v[0], v[1], v[2], &out, &d); break;
+        case 4: st = ((with4)WITHS[k].fn)(p, v[0], v[1], v[2], v[3], &out, &d); break;
+        default: st = ((with5)WITHS[k].fn)(p, v[0], v[1], v[2], v[3], v[4], &out, &d); break;
         }
         return outcome(st, &d, Rf_ScalarReal(out));
     }
