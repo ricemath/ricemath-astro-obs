@@ -2,9 +2,12 @@
 --  ratio/distance_pc/pixel_area/snr <= 0, or empty magnitudes.
 --  Error names are lower-case arguments. No_Value: nonfinite result.
 
+with Ricemath_Astro_Obs.Uncertainty;
+
 generic
    type Real is digits <>;
 package Ricemath_Astro_Obs.Magnitude with SPARK_Mode => Off is
+   package Unc is new Ricemath_Astro_Obs.Uncertainty (Real);
    --  Float arithmetic and elementary math functions require SPARK Off.
    type Real_Array is array (Natural range <>) of Real;
    type Result (Ok : Boolean := True) is record
@@ -48,6 +51,33 @@ package Ricemath_Astro_Obs.Magnitude with SPARK_Mode => Off is
    function Magnitude_Total (Magnitudes : Real_Array) return Result;
    --  lo - g log10(e) ln(1+s), s sums exp(-c (m-lo)), skipping one lo.
    --  Inputs and result are magnitudes in the same system.
+   --  Uncertainty overloads: the inputs are Measured, in the plain order.
+   --  The value is the plain result. Failures raise the exceptions of Unc.
+   function Absolute_Magnitude
+     (Magnitude, Distance_Pc : Unc.Measured;
+      Correlation            : Unc.Matrix := Unc.Identity (2))
+      return Unc.Propagated;
+   function Apparent_Magnitude
+     (Absolute, Distance_Pc : Unc.Measured;
+      Correlation           : Unc.Matrix := Unc.Identity (2))
+      return Unc.Propagated;
+   function Count_Rate
+     (Magnitude, Zero_Point : Unc.Measured;
+      Correlation           : Unc.Matrix := Unc.Identity (2))
+      return Unc.Propagated;
+   function Distance_From_Modulus
+     (Modulus : Unc.Measured; Correlation : Unc.Matrix := Unc.Identity (1))
+      return Unc.Propagated;
+   function Distance_Modulus
+     (Distance_Pc : Unc.Measured; Correlation : Unc.Matrix := Unc.Identity (1))
+      return Unc.Propagated;
+   function Flux_Ratio_From_Magnitude
+     (Magnitude_Difference : Unc.Measured;
+      Correlation          : Unc.Matrix := Unc.Identity (1))
+      return Unc.Propagated;
+   function Magnitude_Error_From_Snr
+     (Snr : Unc.Measured; Correlation : Unc.Matrix := Unc.Identity (1))
+      return Unc.Propagated;
    --  Uncertainty overloads of part 2: Measured inputs in the plain order.
    function Magnitude_From_Flux_Ratio
      (Ratio : Unc.Measured;

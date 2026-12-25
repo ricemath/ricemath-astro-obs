@@ -160,6 +160,157 @@ is
       end loop;
       return Value_Of (Lo - G * Log10_E * Log_One_Plus (Sum));
    end Magnitude_Total;
+   U_Ln_10                   : constant Real := Real (2.302585092994046);
+   U_Log10_E                 : constant Real := Real (0.4342944819032518);
+
+   function U_Unwrap (R : Result) return Real is
+   begin
+      if not R.Ok then
+         raise Unc.Plain_Error with Message (R.Failure);
+      end if;
+      return R.Value;
+   end U_Unwrap;
+
+   U_N_Absolute_Magnitude_1 : aliased constant String := "magnitude";
+   U_N_Absolute_Magnitude_2 : aliased constant String := "distance_pc";
+   function Absolute_Magnitude
+     (Magnitude, Distance_Pc : Unc.Measured;
+      Correlation            : Unc.Matrix := Unc.Identity (2))
+      return Unc.Propagated
+   is
+      X : constant Real :=
+        U_Unwrap (Absolute_Magnitude (Magnitude.Value, Distance_Pc.Value));
+   begin
+      return
+        Unc.Propagate
+          (Limits      =>
+             [(U_N_Absolute_Magnitude_1'Access, -Real'Last, Real'Last),
+              (U_N_Absolute_Magnitude_2'Access, 0.0, Real'Last)],
+           Plain_Value => X,
+           Gradient    => [1.0, -5.0 / (Distance_Pc.Value * U_Ln_10)],
+           Inputs      => [Magnitude.Value, Distance_Pc.Value],
+           Std_Dev     => [Magnitude.Std_Dev, Distance_Pc.Std_Dev],
+           Correlation => Correlation);
+   end Absolute_Magnitude;
+
+   U_N_Apparent_Magnitude_1 : aliased constant String := "absolute";
+   U_N_Apparent_Magnitude_2 : aliased constant String := "distance_pc";
+   function Apparent_Magnitude
+     (Absolute, Distance_Pc : Unc.Measured;
+      Correlation           : Unc.Matrix := Unc.Identity (2))
+      return Unc.Propagated
+   is
+      X : constant Real :=
+        U_Unwrap (Apparent_Magnitude (Absolute.Value, Distance_Pc.Value));
+   begin
+      return
+        Unc.Propagate
+          (Limits      =>
+             [(U_N_Apparent_Magnitude_1'Access, -Real'Last, Real'Last),
+              (U_N_Apparent_Magnitude_2'Access, 0.0, Real'Last)],
+           Plain_Value => X,
+           Gradient    => [1.0, 5.0 / (Distance_Pc.Value * U_Ln_10)],
+           Inputs      => [Absolute.Value, Distance_Pc.Value],
+           Std_Dev     => [Absolute.Std_Dev, Distance_Pc.Std_Dev],
+           Correlation => Correlation);
+   end Apparent_Magnitude;
+
+   U_N_Count_Rate_1 : aliased constant String := "magnitude";
+   U_N_Count_Rate_2 : aliased constant String := "zero_point";
+   function Count_Rate
+     (Magnitude, Zero_Point : Unc.Measured;
+      Correlation           : Unc.Matrix := Unc.Identity (2))
+      return Unc.Propagated
+   is
+      X : constant Real :=
+        U_Unwrap (Count_Rate (Magnitude.Value, Zero_Point.Value));
+   begin
+      return
+        Unc.Propagate
+          (Limits      =>
+             [(U_N_Count_Rate_1'Access, -Real'Last, Real'Last),
+              (U_N_Count_Rate_2'Access, -Real'Last, Real'Last)],
+           Plain_Value => X,
+           Gradient    => [-(0.4 * U_Ln_10 * X), 0.4 * U_Ln_10 * X],
+           Inputs      => [Magnitude.Value, Zero_Point.Value],
+           Std_Dev     => [Magnitude.Std_Dev, Zero_Point.Std_Dev],
+           Correlation => Correlation);
+   end Count_Rate;
+
+   U_N_Distance_From_Modulus_1 : aliased constant String := "modulus";
+   function Distance_From_Modulus
+     (Modulus : Unc.Measured; Correlation : Unc.Matrix := Unc.Identity (1))
+      return Unc.Propagated
+   is
+      X : constant Real := U_Unwrap (Distance_From_Modulus (Modulus.Value));
+   begin
+      return
+        Unc.Propagate
+          (Limits      =>
+             [(U_N_Distance_From_Modulus_1'Access, -Real'Last, Real'Last)],
+           Plain_Value => X,
+           Gradient    => [0.2 * U_Ln_10 * X],
+           Inputs      => [Modulus.Value],
+           Std_Dev     => [Modulus.Std_Dev],
+           Correlation => Correlation);
+   end Distance_From_Modulus;
+
+   U_N_Distance_Modulus_1 : aliased constant String := "distance_pc";
+   function Distance_Modulus
+     (Distance_Pc : Unc.Measured; Correlation : Unc.Matrix := Unc.Identity (1))
+      return Unc.Propagated
+   is
+      X : constant Real := U_Unwrap (Distance_Modulus (Distance_Pc.Value));
+   begin
+      return
+        Unc.Propagate
+          (Limits      => [(U_N_Distance_Modulus_1'Access, 0.0, Real'Last)],
+           Plain_Value => X,
+           Gradient    => [5.0 / (Distance_Pc.Value * U_Ln_10)],
+           Inputs      => [Distance_Pc.Value],
+           Std_Dev     => [Distance_Pc.Std_Dev],
+           Correlation => Correlation);
+   end Distance_Modulus;
+
+   U_N_Flux_Ratio_From_Magnitude_1 : aliased constant String :=
+     "magnitude_difference";
+   function Flux_Ratio_From_Magnitude
+     (Magnitude_Difference : Unc.Measured;
+      Correlation          : Unc.Matrix := Unc.Identity (1))
+      return Unc.Propagated
+   is
+      X : constant Real :=
+        U_Unwrap (Flux_Ratio_From_Magnitude (Magnitude_Difference.Value));
+   begin
+      return
+        Unc.Propagate
+          (Limits      =>
+             [(U_N_Flux_Ratio_From_Magnitude_1'Access, -Real'Last, Real'Last)],
+           Plain_Value => X,
+           Gradient    => [-(0.4 * U_Ln_10 * X)],
+           Inputs      => [Magnitude_Difference.Value],
+           Std_Dev     => [Magnitude_Difference.Std_Dev],
+           Correlation => Correlation);
+   end Flux_Ratio_From_Magnitude;
+
+   U_N_Magnitude_Error_From_Snr_1 : aliased constant String := "snr";
+   function Magnitude_Error_From_Snr
+     (Snr : Unc.Measured; Correlation : Unc.Matrix := Unc.Identity (1))
+      return Unc.Propagated
+   is
+      X : constant Real := U_Unwrap (Magnitude_Error_From_Snr (Snr.Value));
+   begin
+      return
+        Unc.Propagate
+          (Limits      =>
+             [(U_N_Magnitude_Error_From_Snr_1'Access, 0.0, Real'Last)],
+           Plain_Value => X,
+           Gradient    => [-(2.5 * U_Log10_E) / (Snr.Value * Snr.Value)],
+           Inputs      => [Snr.Value],
+           Std_Dev     => [Snr.Std_Dev],
+           Correlation => Correlation);
+   end Magnitude_Error_From_Snr;
+
    U2_1_1 : aliased constant String := "ratio";
    function Magnitude_From_Flux_Ratio
      (Ratio : Unc.Measured;

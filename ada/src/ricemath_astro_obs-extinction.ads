@@ -1,9 +1,12 @@
 --  Atmospheric extinction: magnitudes, transmission, optical depth,
 --  the Langley fit and the wavelength laws. Port of src/extinction.rs.
 
+with Ricemath_Astro_Obs.Uncertainty;
+
 generic
    type Real is digits <>;
 package Ricemath_Astro_Obs.Extinction with SPARK_Mode => Off is
+   package Unc is new Ricemath_Astro_Obs.Uncertainty (Real);
    --  SPARK_Mode is Off: the units use float arithmetic and math functions.
    package Fits is new Line_Fits (Real);
 
@@ -81,6 +84,19 @@ package Ricemath_Astro_Obs.Extinction with SPARK_Mode => Off is
    --  "tau_ref" not finite or below 0; "wavelength", "wavelength_ref"
    --  not above 0; "pressure" not finite or below 0; "pressure_ref" not
    --  above 0; No_Value when the result is not finite.
+   --  Uncertainty overloads: the inputs are Measured, in the plain order.
+   --  The value is the plain result. Failures raise the exceptions of Unc.
+   function Angstrom_Exponent
+     (Tau_1, Wavelength_1, Tau_2, Wavelength_2 : Unc.Measured;
+      Correlation                              : Unc.Matrix :=
+        Unc.Identity (4)) return Unc.Propagated;
+   function Extinction_From_Optical_Depth
+     (Optical_Depth : Unc.Measured;
+      Correlation   : Unc.Matrix := Unc.Identity (1)) return Unc.Propagated;
+   function Extra_Atmospheric_Magnitude
+     (Magnitude, Coefficient, Airmass : Unc.Measured;
+      Correlation                     : Unc.Matrix := Unc.Identity (3))
+      return Unc.Propagated;
    --  Uncertainty overloads of part 2: Measured inputs in the plain order.
    function Observed_Magnitude
      (Magnitude, Coefficient, Airmass : Unc.Measured;
