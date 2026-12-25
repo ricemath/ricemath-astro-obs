@@ -12,7 +12,7 @@ repository = "https://github.com/ricemath/ricemath-astro-obs"
 # Files of the crates.io package. The paths after "/Cargo.toml" are read by tests under tests/
 # (docs/release-checklist-0.1.md, section "crates.io package", names the test of each).
 include = [
-    "/src/**", "/tests/**", "/examples/**", "/README.md", "/LICENSE-MIT",
+    "/src/**", "/tests/**", "/examples/**", "/benches/**", "/README.md", "/LICENSE-MIT",
     "/LICENSE-APACHE", "/NOTICE", "/PROVENANCE.md", "/CHANGELOG.md",
     "/CITATION.cff", "/Cargo.toml",
     "/spec/**", "/docs/guide/**", "/docs/metadata.toml", "/docs/sverif/report.md",
