@@ -87,7 +87,7 @@ def exports(line: str) -> str:
         r'\w+::\w+, (\w+(?:, \w+)*) \}', line,
     )
     if not match:
-        unread(line)
+        return dust_export(line)
     kind, doc, name, name32, arguments = match.groups()
     rows = [f"/* Result: {doc} */"]
     for cname, scalar, suffix in ((name, "double", ""), (name32, "float", "_f32")):
@@ -106,6 +106,28 @@ def exports(line: str) -> str:
     return "\n".join(rows)
 
 
+def dust_export(line: str) -> str:
+    """Read a double-only (`plain`) or selector (`select`) invocation of the dust rows."""
+    match = re.fullmatch(
+        r'plain! \{ "([^"\n]*)", (rm_astroobs_\w+), [\w:]+, (\w+(?:, \w+)*) \}', line,
+    )
+    selector = None
+    if match:
+        doc, name, arguments = match.groups()
+    else:
+        match = re.fullmatch(
+            r'select! \{ "([^"\n]*)", (rm_astroobs_\w+), \w+::\w+, \w+::\w+, '
+            r'(\w+), (\w+(?:, \w+)*) \}', line,
+        )
+        if not match:
+            unread(line)
+        doc, name, selector, arguments = match.groups()
+    lead = [f"int32_t {selector}"] if selector else []
+    args = lead + [f"double {a}" for a in arguments.split(", ")]
+    args.extend(["double *out", "rm_astroobs_error_detail *detail"])
+    return f"/* Result: {doc} */\nint32_t {name}({', '.join(args)});"
+
+
 def validate(source: str) -> None:
     """Check the macro ABI and account for every unmangled export."""
     plain = re.findall(r'^pub (?:unsafe )?extern "C" fn [^\n]*', source, re.MULTILINE)
@@ -116,6 +138,7 @@ def validate(source: str) -> None:
         ("$w: *const $ty, $wl: usize, $c: *const $ty, $cl: usize, $($s: $ty,)+ "
          "out: *mut $ty, detail: *mut RmAstroobsErrorDetail,"),
         "$a: *const $ty, $al: usize, out: *mut $ty, detail: *mut RmAstroobsErrorDetail,",
+        "$sel: i32, $($arg: f64,)+ out: *mut f64, detail: *mut RmAstroobsErrorDetail",
     ]
     # The scalar repetition contains a parenthesis, so read macro signatures separately.
     macro_sigs = re.findall(

@@ -95,9 +95,13 @@ def test_every_public_function_raises_the_same_error_classes() -> None:
     """Scenario: every public function raises the same error classes."""
     errors = 0
     for name, function in FUNCTIONS.items():
-        count = len(inspect.signature(function).parameters)
+        params = inspect.signature(function).parameters.values()
         for value in SCALARS:
-            args = [[value]] * count if name in SLICES else [value] * count
+            # A selector (curve, air set or convention) is a whole number; the rest takes the value.
+            if name in SLICES:
+                args = [[value]] * len(params)
+            else:
+                args = [0 if p.annotation is int else value for p in params]
             want = outcome(function, *args)
             assert outcome(getattr(PYO3, name), *args) == want, (name, value)
             errors += want[0].endswith("Error")
@@ -111,9 +115,11 @@ def test_every_public_function_raises_the_same_error_classes() -> None:
 def test_f64_and_f32_forms_exist_for_each_function() -> None:
     """Scenario: f64 and f32 forms exist for each function."""
     bases = [name for name in FUNCTIONS if not name.endswith("_f32")]
-    assert len(bases) * 2 == len(FUNCTIONS)
+    # The dust and spectrum functions have no f32 form.
+    single = [n for n in bases if n in _native.DOUBLE_ONLY and f"{n}_f32" not in FUNCTIONS]
+    assert (len(bases) - len(single)) * 2 + len(single) == len(FUNCTIONS)
     for base in bases:
-        for name in (base, f"{base}_f32"):
+        for name in (base,) if base in single else (base, f"{base}_f32"):
             assert callable(getattr(PYO3, name)), name
     args = {"langley_fit": ([1.0, 2.0, 3.0], [5.1, 5.3, 5.6]), "magnitude_total": ([1.0, 2.0],)}
     for name, given in args.items():

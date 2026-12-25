@@ -14,6 +14,28 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parent.parent.parent
 HEADER = ROOT / "capi/include/ricemath_astroobs.h"
 KINDS = {"double": "c_double", "float": "c_float"}
+# Dust and spectrum exports that this binding does not offer yet: they have a whole-number selector or no
+# single-precision twin, which the generic specifics of this module do not model.
+NOT_OFFERED = frozenset(
+    {
+        "dust_extinction_ratio",
+        "dust_extinction_coefficient",
+        "dust_extinction_magnitude",
+        "flux_corrected_for_extinction",
+        "colour_excess_from_line_ratio",
+        "stellar_colour_excess",
+        "air_refractivity",
+        "air_wavelength_from_vacuum",
+        "vacuum_wavelength_from_air",
+        "velocity_from_redshift",
+        "redshift_from_velocity",
+        "velocity_from_wavelength",
+        "line_width_km_s",
+        "line_width_intrinsic",
+        "k_correction_power_law",
+        "log10_nu_l_nu",
+    }
+)
 PROTO = re.compile(r"^int32_t rm_astroobs_(\w+)\((.*)\);$")
 
 
@@ -25,6 +47,8 @@ def parse() -> list[dict]:
         if not m or m.group(1) == "error_kind":
             continue
         name, params = m.group(1), [p.strip() for p in m.group(2).split(", ")]
+        if name in NOT_OFFERED:
+            continue
         lane = "f32" if name.endswith("_f32") else "f64"
         base = name[:-4] if lane == "f32" else name
         kind = KINDS["float" if lane == "f32" else "double"]

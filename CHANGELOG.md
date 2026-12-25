@@ -2,6 +2,7 @@
 
 ## Unreleased
 
+- Dust and spectra in other languages: the 16 functions of the `dust` and `spectrum` modules are in the C library (`rm_astroobs_dust_extinction_ratio` and 15 more, double only, a whole number picks the curve, air set or convention), C#, Java, Python (ctypes and pyo3), Perl, MATLAB and Octave and R. Fortran, COBOL and the Excel XLL do not have them yet. No change to the Rust results.
 - The C release adds archives for Windows on ARM64 and for x86-64-v3 and x86-64-v4 (Linux and Windows); the normal archives stay baseline. See `docs/c-api.md`.
 - Ada: new package `Ricemath_Astro_Obs.Refraction` with `Refraction_From_Apparent`, `Refraction_From_True`, `Differential_Refraction`, `Refraction_Tan_Series`, `Refraction_Shell_From_Apparent` and `Refraction_Shell_From_True` (plain calls; no form with an uncertainty yet). Tested against `tests/fixtures/` and `tests/data/`.
 - Exact numbers (Rust): `tools/check_exact_numbers.py` (in the gate) refuses a rounded decimal literal in the files of `tools/exact_scope.txt`; the config text takes a fraction `p/q`; new `settings::fraction` and `Settings::set_fraction`; `Settings::yaml()` writes an exact value as a fraction. Two results can change in the last bit (`spectrum`: the angstrom to micrometre scale and the frequency of `log10_nu_l_nu`).

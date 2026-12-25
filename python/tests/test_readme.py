@@ -33,18 +33,31 @@ def test_every_example_output_matches_the_readme() -> None:
         assert not result.stderr
 
 
+DOUBLE_ONLY = frozenset(
+    re.findall(
+        r"^(\w+): ",
+        (ROOT / "python/pyrmathastroobs/_functions.py")
+        .read_text(encoding="utf-8")
+        .split('_DOUBLE_ONLY_TABLE = """', 1)[1]
+        .split('"""', 1)[0],
+        re.MULTILINE,
+    )
+)
+
+
 def test_every_public_function_has_a_section() -> None:
     """Given the stubs, when compared with the readme, then each function has all its parts."""
     stub = (ROOT / "python/pyrmathastroobs/__init__.pyi").read_text(encoding="utf-8")
     found = re.findall(r"^def (\w+)\(", stub, re.MULTILINE)
     # Each name has a plain overload and an uncertain overload; count it once.
     names = [n for n in dict.fromkeys(found) if not n.endswith("_f32")]
-    assert len(names) == 61
+    assert len(names) == 77
     for name in names:
         section = README.split(f"### `{name}`\n", 1)[1].split("\n### ", 1)[0].split("\n## ", 1)[0]
         for part in ("In plain words", "Call", "Inputs", "Result", "Errors", "Example", "Method"):
             assert f"- **{part}:**" in section, (name, part)
-        assert f"`{name}_f32`" in section
+        if name not in DOUBLE_ONLY:
+            assert f"`{name}_f32`" in section
 
 
 def test_readme_sections_and_text() -> None:

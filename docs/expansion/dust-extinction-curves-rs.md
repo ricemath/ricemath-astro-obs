@@ -40,3 +40,7 @@ The paper states the fit limit as 8.4 (written with the unit micron there; the f
 ## Notes for the language ports
 
 The six `dust` functions are listed in `docs/uncertainty-scope.md` as "not in scope" with the module written without backticks, so that the Go parity test (which counts four out-of-scope rows) does not read them. The language tasks that port `dust` must give the rows a final form.
+
+## Languages that have the functions now
+
+The six functions are in the C library (`rm_astroobs_dust_extinction_ratio`, `_coefficient`, `_magnitude`, `rm_astroobs_flux_corrected_for_extinction`, `rm_astroobs_colour_excess_from_line_ratio`, `rm_astroobs_stellar_colour_excess`; double only; a whole number picks the curve), C#, Java, Python (ctypes and pyo3), Perl, MATLAB/Octave and R. Not yet in Fortran, COBOL and the Excel XLL (the XLL has no list of these functions). Not offered in any language: the `_with`, `_u` and `_propagate` forms, `UvCurve` records with your own numbers, and the consts of the records other than the four curve numbers. No fault of the Rust code was found.
