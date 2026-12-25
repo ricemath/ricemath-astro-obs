@@ -42,11 +42,7 @@ function test_replay()
                'unknown extra %s', extra{k});
     end
     assert(isempty(setdiff(names(:), bound(:))), 'a native function has no binding');
-    % The dust and spectrum functions have text-valued fixture columns and no stream rows.
-    streamed = find(strcmp(names, 'dust_extinction_ratio'), 1) - 1;
-    missing = names(1:streamed);
-    missing = missing(~seen(1:streamed));
-    assert(isempty(missing), ['no fixture line for ' strjoin(missing, ', ')]);
+    assert(all(seen), ['no fixture line for ' strjoin(names(~seen), ', ')]);
     assert(isempty(differences), 'fixture replay differs from native Rust');
 end
 

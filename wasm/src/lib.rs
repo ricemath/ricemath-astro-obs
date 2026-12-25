@@ -24,7 +24,7 @@ pub const MAX_VALUES: usize = 16_777_216;
 /// Names of the functions. The index is the function number: the C export lines of the C library
 /// first, then the functions that have no C export, in module order.
 #[rustfmt::skip]
-pub const FUNCTION_NAMES: [&CStr; 77] = [
+pub const FUNCTION_NAMES: [&CStr; 61] = [
     c"airmass_plane_parallel", c"airmass_spherical", c"airmass_exponential",
     c"refraction_from_apparent", c"refraction_from_true", c"differential_refraction",
     c"refraction_tan_series", c"zenith_distance", c"parallactic_angle",
@@ -47,14 +47,26 @@ pub const FUNCTION_NAMES: [&CStr; 77] = [
     c"dawes_limit", c"seeing_fwhm_fried", c"seeing_fwhm_power",
     c"ozone_column_from_dobson", c"ozone_optical_depth", c"ozone_extinction_magnitude",
     c"ozone_cross_section_interpolated", c"ozone_optical_depth_from_table",
-    // Numbers 61 to 76: dust curves and spectrum conventions. A curve, an air set and a
-    // convention are numbers: see `curve_of`, `set_of` and `convention_of`.
+];
+
+/// Names of the dust and spectrum functions, numbers 61 to 76. They have text-valued fixture
+/// columns, so they are listed apart from the replayed functions above.
+#[rustfmt::skip]
+pub const SPECTRAL_NAMES: [&CStr; 16] = [
     c"dust_extinction_ratio", c"dust_extinction_coefficient", c"dust_extinction_magnitude",
     c"flux_corrected_for_extinction", c"colour_excess_from_line_ratio", c"stellar_colour_excess",
     c"air_refractivity", c"air_wavelength_from_vacuum", c"vacuum_wavelength_from_air",
     c"velocity_from_redshift", c"redshift_from_velocity", c"velocity_from_wavelength",
     c"line_width_km_s", c"line_width_intrinsic", c"k_correction_power_law", c"log10_nu_l_nu",
 ];
+
+/// The name of a function number: `FUNCTION_NAMES` first, then `SPECTRAL_NAMES`.
+pub fn name_of(i: usize) -> Option<&'static CStr> {
+    FUNCTION_NAMES
+        .get(i)
+        .or_else(|| SPECTRAL_NAMES.get(i.checked_sub(FUNCTION_NAMES.len())?))
+        .copied()
+}
 
 /// The curve of a number: 0 CCM 1989, 1 CCM with the O'Donnell 1994 optical part, 2 Calzetti 2000, 3 SMC bar (Gordon 2003).
 fn curve_of(n: f64) -> Result<dust::DustCurve, Fault> {
@@ -534,7 +546,7 @@ pub extern "C" fn rm_astroobs_wasm_error_ptr() -> u32 {
 /// Number of functions.
 #[unsafe(no_mangle)]
 pub extern "C" fn rm_astroobs_wasm_function_count() -> u32 {
-    u32::try_from(FUNCTION_NAMES.len()).unwrap_or(0)
+    u32::try_from(FUNCTION_NAMES.len() + SPECTRAL_NAMES.len()).unwrap_or(0)
 }
 
 /// Address of the name (0 at the end) of a function; 0 for an unknown number.
@@ -542,7 +554,7 @@ pub extern "C" fn rm_astroobs_wasm_function_count() -> u32 {
 pub extern "C" fn rm_astroobs_wasm_function_name(function: u32) -> u32 {
     usize::try_from(function)
         .ok()
-        .and_then(|i| FUNCTION_NAMES.get(i))
+        .and_then(name_of)
         .map_or(0, |name| address(name.as_ptr()))
 }
 
@@ -814,8 +826,7 @@ mod tests {
             .filter_map(|n| n.split(',').next())
             .collect();
         let names: Vec<&str> = FUNCTION_NAMES.iter().map(|n| n.to_str().unwrap()).collect();
-        // Numbers 61 to 76 (dust and spectrum) have no C export yet.
-        assert_eq!(exported.len() + 16, names.len());
+        assert_eq!(exported.len(), names.len());
         for name in exported { assert!(names.contains(&name), "missing {name}"); }
     }
 }

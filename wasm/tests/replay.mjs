@@ -96,10 +96,7 @@ for (const lane of ["f64", "f32"]) {
     if (Math.abs(value - Number(cells[5])) > tolerance) throw new Error(`ozone tolerance: ${row}`);
   }
 }
-// The dust and spectrum functions (from dust_extinction_ratio on) have text-valued fixture
-// columns; spectrum.mjs replays them, so this stream needs no line for them.
-const streamed = m.functionNames.indexOf("dust_extinction_ratio");
-const missing = m.functionNames.filter((_, i) => i < streamed && !seen.has(i));
+const missing = m.functionNames.filter((_, i) => !seen.has(i));
 if (missing.length > 0) {
   console.error(`wasm replay: no line for ${missing.join(", ")}`);
   process.exit(1);
