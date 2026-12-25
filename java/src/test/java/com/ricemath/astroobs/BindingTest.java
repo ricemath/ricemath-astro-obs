@@ -114,6 +114,7 @@ public final class BindingTest {
                 var types = new ArrayList<Class<?>>();
                 for (String param : Arrays.copyOf(params, params.length - 2)) {
                     if (param.startsWith("size_t ")) continue;
+                    if (param.startsWith("int32_t ")) { types.add(int.class); continue; }
                     types.add(param.contains("*") ? (single ? float[].class : double[].class)
                         : (single ? float.class : double.class));
                 }
@@ -426,8 +427,28 @@ public final class BindingTest {
      * @param args native result stream path
      * @throws Exception when a test fails
      */
+    // Given the dust and spectrum functions, when called, then identities hold and a bad selector is an error.
+    private static void dustAndSpectra() {
+        double ratio = AstroObs.dustExtinctionRatio(0, 1.0 / 1.82, 3.1);
+        check(Math.abs(ratio - 1.0) < 1e-12, "CCM ratio at x = 1.82");
+        double coefficient = AstroObs.dustExtinctionCoefficient(0, 0.55, 3.1);
+        check(Math.abs(AstroObs.dustExtinctionMagnitude(0, 0.55, 3.1, 0.3) - coefficient * 0.3) < 1e-12,
+            "magnitude is coefficient times excess");
+        double z = AstroObs.redshiftFromVelocity(2, 1000.0);
+        check(Math.abs(AstroObs.velocityFromRedshift(2, z) - 1000.0) < 1e-9, "velocity round trip");
+        double air = AstroObs.airWavelengthFromVacuum(0, 5500.0);
+        check(Math.abs(AstroObs.vacuumWavelengthFromAir(0, air) - 5500.0) < 1e-3, "air round trip");
+        try {
+            AstroObs.dustExtinctionRatio(99, 0.55, 3.1);
+            check(false, "unknown curve accepted");
+        } catch (AstroObsException e) {
+            check(e.kind() == AstroObsException.Kind.INVALID_INPUT, "unknown curve kind");
+        }
+    }
+
     public static void main(String[] args) throws Exception {
         coverage();
+        dustAndSpectra();
         fixtures();
         ozone();
         nativeReplay(Path.of(args[0]));
