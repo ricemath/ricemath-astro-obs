@@ -220,7 +220,9 @@ is
    is
       X : constant Real :=
         U_Unwrap
-          (Ozone_Extinction_Magnitude (Optical_Depth.Value, Airmass.Value));
+          (Ozone_Extinction_Magnitude
+             (Optical_Depth.Value,
+               Airmass.Value));
       K : constant Real := 2.5 * Log10_E;
    begin
       return

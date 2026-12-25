@@ -9,12 +9,9 @@
 --  conversions need a finite flux density of any sign. A result that is not
 --  finite is No_Value.
 
-with Ricemath_Astro_Obs.Uncertainty;
-
 generic
    type Real is digits <>;
 package Ricemath_Astro_Obs.Flux_Density with SPARK_Mode => Off is
-   package Unc is new Ricemath_Astro_Obs.Uncertainty (Real);
    --  SPARK_Mode is Off: the units use float arithmetic and math functions.
    type Result (Ok : Boolean := True) is record
       case Ok is
@@ -56,23 +53,4 @@ package Ricemath_Astro_Obs.Flux_Density with SPARK_Mode => Off is
      (Flux_Density : Real; Wavelength : Real) return Result;
    --  f_lambda = f_nu / w / w / K. Units: Jy and A in, erg s^-1 cm^-2 A^-1
    --  out. Errors: as Flux_Nu_From_Lambda.
-   --  Uncertainty overloads: the inputs are Measured, in the plain order.
-   --  The value is the plain result. Failures raise the exceptions of Unc.
-   function AB_Magnitude
-     (Flux_Density : Unc.Measured;
-      Correlation  : Unc.Matrix := Unc.Identity (1)) return Unc.Propagated;
-   function Flux_Density_From_AB
-     (Magnitude : Unc.Measured; Correlation : Unc.Matrix := Unc.Identity (1))
-      return Unc.Propagated;
-   function Flux_Density_From_ST
-     (Magnitude : Unc.Measured; Correlation : Unc.Matrix := Unc.Identity (1))
-      return Unc.Propagated;
-   function Flux_Lambda_From_Nu
-     (Flux_Density, Wavelength : Unc.Measured;
-      Correlation              : Unc.Matrix := Unc.Identity (2))
-      return Unc.Propagated;
-   function Flux_Nu_From_Lambda
-     (Flux_Density, Wavelength : Unc.Measured;
-      Correlation              : Unc.Matrix := Unc.Identity (2))
-      return Unc.Propagated;
 end Ricemath_Astro_Obs.Flux_Density;

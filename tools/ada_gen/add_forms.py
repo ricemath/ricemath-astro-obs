@@ -61,9 +61,12 @@ def body_text(fn: str, params: list[str], lims: list[tuple[str, str]], decl: str
     sds = [f"{camel(p)}.Std_Dev" for p in params]
     limits = [f"({tag}_{i}'Access, {lo}, {hi})" for i, (lo, hi) in enumerate(lims, 1)]
     out += head(f, params) + "\n   is\n"
-    out += f"      X : constant Real :=\n        U_Unwrap ({f} (" + ", ".join(args) + "));\n"
-    if max(len(x) for x in out.split("\n")) > 79:
-        out = out.replace(f"U_Unwrap ({f} (", f"U_Unwrap\n          ({f} (")
+    call = ", ".join(args)
+    if len(f"        U_Unwrap ({f} ({call}));") > 79:
+        call = ",\n               ".join(args)
+        out += f"      X : constant Real :=\n        U_Unwrap\n          ({f}\n             ({call}));\n"
+    else:
+        out += f"      X : constant Real :=\n        U_Unwrap ({f} ({call}));\n"
     out += decl
     out += "   begin\n      return\n        Unc.Propagate\n"
     out += "          (Limits      =>\n             [" + ",\n              ".join(limits) + "],\n"

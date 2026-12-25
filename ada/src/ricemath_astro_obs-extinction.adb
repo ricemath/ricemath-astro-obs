@@ -243,114 +243,6 @@ is
       return
         Value_Of ((Tau_Ref * (Pressure / Pressure_Ref)) * ((R * R) * (R * R)));
    end Rayleigh_Optical_Depth;
-   U_Log10_E : constant Real := Real (0.4342944819032518);
-
-   function U_Unwrap (R : Result) return Real is
-   begin
-      if not R.Ok then
-         raise Unc.Plain_Error with Message (R.Failure);
-      end if;
-      return R.Value;
-   end U_Unwrap;
-
-   U_N_Angstrom_Exponent_1 : aliased constant String := "tau_1";
-   U_N_Angstrom_Exponent_2 : aliased constant String := "wavelength_1";
-   U_N_Angstrom_Exponent_3 : aliased constant String := "tau_2";
-   U_N_Angstrom_Exponent_4 : aliased constant String := "wavelength_2";
-   function Angstrom_Exponent
-     (Tau_1, Wavelength_1, Tau_2, Wavelength_2 : Unc.Measured;
-      Correlation                              : Unc.Matrix :=
-        Unc.Identity (4)) return Unc.Propagated
-   is
-      X : constant Real :=
-        U_Unwrap
-          (Angstrom_Exponent
-             (Tau_1.Value,
-              Wavelength_1.Value,
-              Tau_2.Value,
-              Wavelength_2.Value));
-      L : constant Real := Fns.Log (Wavelength_2.Value / Wavelength_1.Value);
-   begin
-      return
-        Unc.Propagate
-          (Limits      =>
-             [(U_N_Angstrom_Exponent_1'Access, 0.0, Real'Last),
-              (U_N_Angstrom_Exponent_2'Access, 0.0, Real'Last),
-              (U_N_Angstrom_Exponent_3'Access, 0.0, Real'Last),
-              (U_N_Angstrom_Exponent_4'Access, 0.0, Real'Last)],
-           Plain_Value => X,
-           Gradient    =>
-             [1.0 / (Tau_1.Value * L),
-              X / (L * Wavelength_1.Value),
-              -1.0 / (Tau_2.Value * L),
-              -X / (L * Wavelength_2.Value)],
-           Inputs      =>
-             [Tau_1.Value,
-              Wavelength_1.Value,
-              Tau_2.Value,
-              Wavelength_2.Value],
-           Std_Dev     =>
-             [Tau_1.Std_Dev,
-              Wavelength_1.Std_Dev,
-              Tau_2.Std_Dev,
-              Wavelength_2.Std_Dev],
-           Correlation => Correlation);
-   end Angstrom_Exponent;
-
-   U_N_Extinction_From_Optical_Depth_1 : aliased constant String :=
-     "optical_depth";
-   function Extinction_From_Optical_Depth
-     (Optical_Depth : Unc.Measured;
-      Correlation   : Unc.Matrix := Unc.Identity (1)) return Unc.Propagated
-   is
-      X : constant Real :=
-        U_Unwrap (Extinction_From_Optical_Depth (Optical_Depth.Value));
-   begin
-      return
-        Unc.Propagate
-          (Limits      =>
-             [(U_N_Extinction_From_Optical_Depth_1'Access,
-               -Real'Last,
-               Real'Last)],
-           Plain_Value => X,
-           Gradient    => [2.5 * U_Log10_E],
-           Inputs      => [Optical_Depth.Value],
-           Std_Dev     => [Optical_Depth.Std_Dev],
-           Correlation => Correlation);
-   end Extinction_From_Optical_Depth;
-
-   U_N_Extra_Atmospheric_Magnitude_1 : aliased constant String := "magnitude";
-   U_N_Extra_Atmospheric_Magnitude_2 : aliased constant String :=
-     "coefficient";
-   U_N_Extra_Atmospheric_Magnitude_3 : aliased constant String := "airmass";
-   function Extra_Atmospheric_Magnitude
-     (Magnitude, Coefficient, Airmass : Unc.Measured;
-      Correlation                     : Unc.Matrix := Unc.Identity (3))
-      return Unc.Propagated
-   is
-      X : constant Real :=
-        U_Unwrap
-          (Extra_Atmospheric_Magnitude
-             (Magnitude.Value, Coefficient.Value, Airmass.Value));
-   begin
-      return
-        Unc.Propagate
-          (Limits      =>
-             [(U_N_Extra_Atmospheric_Magnitude_1'Access,
-               -Real'Last,
-               Real'Last),
-              (U_N_Extra_Atmospheric_Magnitude_2'Access,
-               -Real'Last,
-               Real'Last),
-              (U_N_Extra_Atmospheric_Magnitude_3'Access, 0.0, Real'Last)],
-           Plain_Value => X,
-           Gradient    => [1.0, -Airmass.Value, -Coefficient.Value],
-           Inputs      => [Magnitude.Value, Coefficient.Value, Airmass.Value],
-           Std_Dev     =>
-             [Magnitude.Std_Dev, Coefficient.Std_Dev, Airmass.Std_Dev],
-           Correlation => Correlation);
-   end Extra_Atmospheric_Magnitude;
-
    U2_5_1 : aliased constant String := "magnitude";
    U2_5_2 : aliased constant String := "coefficient";
    U2_5_3 : aliased constant String := "airmass";
@@ -361,7 +253,10 @@ is
    is
       X : constant Real :=
         U_Unwrap
-          (Observed_Magnitude (Magnitude.Value, Coefficient.Value, Airmass.Value));
+          (Observed_Magnitude
+             (Magnitude.Value,
+               Coefficient.Value,
+               Airmass.Value));
    begin
       return
         Unc.Propagate
@@ -447,7 +342,11 @@ is
    is
       X : constant Real :=
         U_Unwrap
-          (Optical_Depth_Power_Law (Tau_Ref.Value, Wavelength.Value, Wavelength_Ref.Value, Exponent.Value));
+          (Optical_Depth_Power_Law
+             (Tau_Ref.Value,
+               Wavelength.Value,
+               Wavelength_Ref.Value,
+               Exponent.Value));
       L : constant Real := Fns.Log (Wavelength.Value / Wavelength_Ref.Value);
    begin
       return
@@ -492,7 +391,12 @@ is
    is
       X : constant Real :=
         U_Unwrap
-          (Rayleigh_Optical_Depth (Tau_Ref.Value, Wavelength.Value, Wavelength_Ref.Value, Pressure.Value, Pressure_Ref.Value));
+          (Rayleigh_Optical_Depth
+             (Tau_Ref.Value,
+               Wavelength.Value,
+               Wavelength_Ref.Value,
+               Pressure.Value,
+               Pressure_Ref.Value));
       R  : constant Real := Wavelength_Ref.Value / Wavelength.Value;
       R4 : constant Real := (R * R) * (R * R);
    begin

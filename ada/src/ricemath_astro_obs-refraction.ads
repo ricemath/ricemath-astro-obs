@@ -7,12 +7,9 @@
 --  distance - apparent zenith distance, in radians. A result that is not
 --  finite is No_Value.
 
-with Ricemath_Astro_Obs.Uncertainty;
-
 generic
    type Real is digits <>;
 package Ricemath_Astro_Obs.Refraction with SPARK_Mode => Off is
-   package Unc is new Ricemath_Astro_Obs.Uncertainty (Real);
    --  SPARK_Mode is Off: the units use float arithmetic and math functions.
    type Result (Ok : Boolean := True) is record
       case Ok is
@@ -62,10 +59,4 @@ package Ricemath_Astro_Obs.Refraction with SPARK_Mode => Off is
      (True_Zenith : Real; Index : Real; Radius_Ratio : Real) return Result;
    --  The inverse of the shell form, by bisection (at most 200 steps).
    --  Units: radians. Errors: as the apparent form, with "true_zenith".
-   --  Uncertainty overloads: the inputs are Measured, in the plain order.
-   --  The value is the plain result. Failures raise the exceptions of Unc.
-   function Differential_Refraction
-     (True_Zenith, Index_1, Index_2 : Unc.Measured;
-      Correlation                   : Unc.Matrix := Unc.Identity (3))
-      return Unc.Propagated;
 end Ricemath_Astro_Obs.Refraction;
