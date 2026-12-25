@@ -1,8 +1,10 @@
 //! Runs each example block of docs/c-api.md and compares its output with the block after it.
-#[cfg(all(test, unix, not(target_env = "musl")))]
+#[cfg(test)]
+#[cfg(all(unix, not(target_env = "musl")))]
 mod tool_present;
 
-#[cfg(all(test, unix, not(target_env = "musl")))]
+#[cfg(test)]
+#[cfg(all(unix, not(target_env = "musl")))]
 mod tests {
     use std::fs;
     use std::path::{Path, PathBuf};

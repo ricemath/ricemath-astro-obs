@@ -1,7 +1,8 @@
 //! Helper for tests that start another program.
 
+use std::io::Write as _;
+
 /// True when `program` starts. In the gate a missing program is an error, not a skip.
-#[allow(dead_code, reason = "each test crate uses only part of the helpers")]
 pub(crate) fn tool_present(program: &str, version_argument: &str) -> bool {
     let starts = std::process::Command::new(program)
         .arg(version_argument)
@@ -12,7 +13,7 @@ pub(crate) fn tool_present(program: &str, version_argument: &str) -> bool {
         "the gate needs {program}"
     );
     if !starts {
-        eprintln!("SKIP: {program} is not installed");
+        let _ = writeln!(std::io::stderr(), "SKIP: {program} is not installed");
     }
     starts
 }
