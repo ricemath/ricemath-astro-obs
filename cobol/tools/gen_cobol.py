@@ -193,8 +193,8 @@ def parse_uncertain(text: str) -> list[tuple[str, list[str]]]:
     """Return (function, input names) of every measured f64 call that has a _propagate export."""
     out = []
     for name, args in re.findall(r"int32_t rm_astroobs_(\w+)_u\(([^)]*)\);", text):
-        if name.endswith("_f32"):
-            continue
+        if name.endswith("_f32") or args.lstrip().startswith("const uint8_t *settings"):
+            continue  # a call with a settings block has no -U entry: the entry has no block argument
         names = [a.split()[-1] for a in args.split(",") if a.strip().startswith("rm_measured ")]
         out.append((name, names))
     return out
