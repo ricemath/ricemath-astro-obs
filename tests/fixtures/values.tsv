@@ -1,8 +1,8 @@
-# generator: tools/oracle/gen_fixtures.py 1.0; python 3.14.4, mpmath 1.3.0, numpy 2.3.5, scipy 1.16.3; date 2026-12-16
+# generator: tools/oracle/gen_fixtures.py 1.0; python 3.14.4, mpmath 1.3.0, numpy 2.3.5, scipy 1.16.3; date 2026-12-24
 # type: f64; eps = 2^-52; route O at 60 digits; inputs rounded to the type (shortest round-trip text)
 # route O: |y - o| <= k * eps * scale; scale = |o| + sum_i |a_i do/da_i| (central differences of route O, relative step 1e-25); a row with scale 0 must give o exactly
 # route X: |y - x| <= k * eps * scale + |x - o| where x is given (x farther than 1e-6 scale from o is dropped: 27 values dropped)
-# route S (f64 inputs only): 1413 cases, largest |o - s| / scale = 2.46e-40
+# route S (f64 inputs only): 1486 cases, largest |o - s| / scale = 2.46e-40
 # cases left out (a NoValue edge within 1e-6, an angle within 1e-6 of the wrap at pi, a result below the smallest normal value of the type, or a scale above the largest float64): 45
 # error: InvalidInput:<name> (the first argument that fails its rule) or NoValue
 function	variant	a1	a2	a3	a4	a5	a6	a7	a8	error	o	scale	k	x
@@ -25,6 +25,97 @@ airmass_plane_parallel	-	1.5707963267948966	-	-	-	-	-	-	-	InvalidInput:zenith	-	
 airmass_plane_parallel	-	2.0	-	-	-	-	-	-	-	InvalidInput:zenith	-	-	-	-
 airmass_plane_parallel	-	nan	-	-	-	-	-	-	-	InvalidInput:zenith	-	-	-	-
 airmass_plane_parallel	-	inf	-	-	-	-	-	-	-	InvalidInput:zenith	-	-	-	-
+airmass_young_irvine	-	0.0	-	-	-	-	-	-	-	-	1.0	1.0	32	-
+airmass_young_irvine	-	1e-08	-	-	-	-	-	-	-	-	1.0	1.0000000000000002	32	-
+airmass_young_irvine	-	0.0001	-	-	-	-	-	-	-	-	1.000000004988	1.000000014964	32	-
+airmass_young_irvine	-	0.1	-	-	-	-	-	-	-	-	1.005008777289766	1.0150680550395021	32	-
+airmass_young_irvine	-	0.5	-	-	-	-	-	-	-	-	1.139085833877797	1.4492585949647716	32	-
+airmass_young_irvine	-	1.0	-	-	-	-	-	-	-	-	1.8454286916524119	4.695816060162709	32	-
+airmass_young_irvine	-	1.2	-	-	-	-	-	-	-	-	2.737793881828502	11.03252343835732	32	-
+airmass_young_irvine	-	1.3962634015954636	-	-	-	-	-	-	-	-	5.5365042578852135	45.748365329756076	32	-
+airmass_young_irvine	-	-0.1	-	-	-	-	-	-	-	InvalidInput:zenith	-	-	-	-
+airmass_young_irvine	-	1.4	-	-	-	-	-	-	-	InvalidInput:zenith	-	-	-	-
+airmass_young_irvine	-	nan	-	-	-	-	-	-	-	InvalidInput:zenith	-	-	-	-
+airmass_hardie	-	0.0	-	-	-	-	-	-	-	-	1.0	1.0	32	-
+airmass_hardie	-	1e-08	-	-	-	-	-	-	-	-	1.0	1.0000000000000002	32	-
+airmass_hardie	-	0.0001	-	-	-	-	-	-	-	-	1.0000000049909166	1.0000000149727497	32	-
+airmass_hardie	-	0.1	-	-	-	-	-	-	-	-	1.0050117243180243	1.0150769576866698	32	-
+airmass_hardie	-	0.5	-	-	-	-	-	-	-	-	1.139182371349569	1.4496067602621063	32	-
+airmass_hardie	-	1.0	-	-	-	-	-	-	-	-	1.8466910367945855	4.704767760688482	32	-
+airmass_hardie	-	1.2	-	-	-	-	-	-	-	-	2.743199702546221	11.09562742171421	32	-
+airmass_hardie	-	1.4	-	-	-	-	-	-	-	-	5.711916197550018	49.27889197987382	32	-
+airmass_hardie	-	1.4835298641951802	-	-	-	-	-	-	-	-	10.21060374874055	140.94389704946605	32	-
+airmass_hardie	-	-0.1	-	-	-	-	-	-	-	InvalidInput:zenith	-	-	-	-
+airmass_hardie	-	1.49	-	-	-	-	-	-	-	InvalidInput:zenith	-	-	-	-
+airmass_hardie	-	nan	-	-	-	-	-	-	-	InvalidInput:zenith	-	-	-	-
+airmass_rozenberg	-	0.0	-	-	-	-	-	-	-	-	0.9999995824576546	0.9999995824576546	32	-
+airmass_rozenberg	-	1e-08	-	-	-	-	-	-	-	-	0.9999995824576546	0.9999995824576547	32	-
+airmass_rozenberg	-	0.0001	-	-	-	-	-	-	-	-	0.9999995874576275	0.9999995974575733	32	-
+airmass_rozenberg	-	0.1	-	-	-	-	-	-	-	-	1.0050204728293544	1.0151042593856308	32	-
+airmass_rozenberg	-	0.5	-	-	-	-	-	-	-	-	1.1394918431151988	1.4507393936196278	32	-
+airmass_rozenberg	-	1.0	-	-	-	-	-	-	-	-	1.8505910915664243	4.730287233167803	32	-
+airmass_rozenberg	-	1.2	-	-	-	-	-	-	-	-	2.7561714526746917	11.20903207869288	32	-
+airmass_rozenberg	-	1.4	-	-	-	-	-	-	-	-	5.753024036532021	49.47898165712586	32	-
+airmass_rozenberg	-	1.5	-	-	-	-	-	-	-	-	12.162632727608635	205.5461190857938	32	-
+airmass_rozenberg	-	1.55	-	-	-	-	-	-	-	-	24.580201088302786	756.0336580404976	32	-
+airmass_rozenberg	-	1.565	-	-	-	-	-	-	-	-	34.1856196762877	1391.2172504903035	32	-
+airmass_rozenberg	-	1.5707	-	-	-	-	-	-	-	-	39.888549867132106	1852.4893458408744	32	-
+airmass_rozenberg	-	1.5707953267948966	-	-	-	-	-	-	-	-	39.998840031219196	1862.0233425460185	32	-
+airmass_rozenberg	-	1.5707963257948965	-	-	-	-	-	-	-	-	39.99999883999986	1862.123638681547	32	-
+airmass_rozenberg	-	-0.1	-	-	-	-	-	-	-	InvalidInput:zenith	-	-	-	-
+airmass_rozenberg	-	1.58	-	-	-	-	-	-	-	InvalidInput:zenith	-	-	-	-
+airmass_rozenberg	-	nan	-	-	-	-	-	-	-	InvalidInput:zenith	-	-	-	-
+airmass_kasten_young	-	0.0	-	-	-	-	-	-	-	-	0.9997119918558381	0.9997119918558381	32	-
+airmass_kasten_young	-	1e-08	-	-	-	-	-	-	-	-	0.9997119918530285	0.999711991855838	32	-
+airmass_kasten_young	-	0.0001	-	-	-	-	-	-	-	-	0.9997119687538114	0.9997119868609265	32	-
+airmass_kasten_young	-	0.1	-	-	-	-	-	-	-	-	1.0046992284181715	1.0147432466690307	32	-
+airmass_kasten_young	-	0.5	-	-	-	-	-	-	-	-	1.1388266248547738	1.449252724104977	32	-
+airmass_kasten_young	-	1.0	-	-	-	-	-	-	-	-	1.8464711995823426	4.704951401601733	32	-
+airmass_kasten_young	-	1.2	-	-	-	-	-	-	-	-	2.742636749503854	11.085819300234139	32	-
+airmass_kasten_young	-	1.4	-	-	-	-	-	-	-	-	5.699438885722739	49.039711835228964	32	-
+airmass_kasten_young	-	1.5	-	-	-	-	-	-	-	-	12.170913770908635	210.32759582626622	32	-
+airmass_kasten_young	-	1.55	-	-	-	-	-	-	-	-	24.70880770097948	730.7286486737848	32	-
+airmass_kasten_young	-	1.565	-	-	-	-	-	-	-	-	33.366910064281754	1159.844484142281	32	-
+airmass_kasten_young	-	1.5707	-	-	-	-	-	-	-	-	37.83753891150238	1374.2538179659239	32	-
+airmass_kasten_young	-	1.5707953267948966	-	-	-	-	-	-	-	-	37.918755250753264	1377.9880503892678	32	-
+airmass_kasten_young	-	1.5707963257948965	-	-	-	-	-	-	-	-	37.9196075246972	1378.027197756582	32	-
+airmass_kasten_young	-	-0.1	-	-	-	-	-	-	-	InvalidInput:zenith	-	-	-	-
+airmass_kasten_young	-	1.58	-	-	-	-	-	-	-	InvalidInput:zenith	-	-	-	-
+airmass_kasten_young	-	nan	-	-	-	-	-	-	-	InvalidInput:zenith	-	-	-	-
+airmass_young	-	0.0	-	-	-	-	-	-	-	-	1.0000003636475572	1.0000003636475572	32	-
+airmass_young	-	1e-08	-	-	-	-	-	-	-	-	1.0000003636475574	1.0000003636475574	32	-
+airmass_young	-	0.0001	-	-	-	-	-	-	-	-	1.0000003686316639	1.0000003785998768	32	-
+airmass_young	-	0.1	-	-	-	-	-	-	-	-	1.0050052196720052	1.015056599148281	32	-
+airmass_young	-	0.5	-	-	-	-	-	-	-	-	1.1389692891773429	1.4488639292511372	32	-
+airmass_young	-	1.0	-	-	-	-	-	-	-	-	1.8445420736219882	4.691440715571202	32	-
+airmass_young	-	1.2	-	-	-	-	-	-	-	-	2.7357914838189044	11.020680367339324	32	-
+airmass_young	-	1.4	-	-	-	-	-	-	-	-	5.651587496758707	48.01213206494612	32	-
+airmass_young	-	1.5	-	-	-	-	-	-	-	-	11.77778369790743	192.1932554075159	32	-
+airmass_young	-	1.55	-	-	-	-	-	-	-	-	22.243915514548807	562.772086069939	32	-
+airmass_young	-	1.565	-	-	-	-	-	-	-	-	28.573617365223342	820.7032365792481	32	-
+airmass_young	-	1.5707	-	-	-	-	-	-	-	-	31.678410342855877	951.0459205807186	32	-
+airmass_young	-	1.5707953267948966	-	-	-	-	-	-	-	-	31.734275627263937	953.408747951823	32	-
+airmass_young	-	1.5707963257948965	-	-	-	-	-	-	-	-	31.73486180458557	953.4335436355846	32	-
+airmass_young	-	-0.1	-	-	-	-	-	-	-	InvalidInput:zenith	-	-	-	-
+airmass_young	-	1.58	-	-	-	-	-	-	-	InvalidInput:zenith	-	-	-	-
+airmass_young	-	nan	-	-	-	-	-	-	-	InvalidInput:zenith	-	-	-	-
+airmass_pickering	-	0.0	-	-	-	-	-	-	-	-	1.000000196171337	1.000000196171337	32	-
+airmass_pickering	-	1e-08	-	-	-	-	-	-	-	-	1.000000196165076	1.000000196171337	32	-
+airmass_pickering	-	0.0001	-	-	-	-	-	-	-	-	1.0000001385565935	1.000000191175611	32	-
+airmass_pickering	-	0.1	-	-	-	-	-	-	-	-	1.0049533713450187	1.0149634112391202	32	-
+airmass_pickering	-	0.5	-	-	-	-	-	-	-	-	1.1389078657116187	1.4490156238062264	32	-
+airmass_pickering	-	1.0	-	-	-	-	-	-	-	-	1.8455955643769864	4.699164515848749	32	-
+airmass_pickering	-	1.2	-	-	-	-	-	-	-	-	2.739974710501833	11.065365722193444	32	-
+airmass_pickering	-	1.4	-	-	-	-	-	-	-	-	5.694298345465181	49.100258354644076	32	-
+airmass_pickering	-	1.5	-	-	-	-	-	-	-	-	12.226995232532705	213.7655019779122	32	-
+airmass_pickering	-	1.55	-	-	-	-	-	-	-	-	25.01925270824352	741.9364102299876	32	-
+airmass_pickering	-	1.565	-	-	-	-	-	-	-	-	33.80002768409412	1190.6230926847572	32	-
+airmass_pickering	-	1.5707	-	-	-	-	-	-	-	-	38.64129034474787	1738.4731984017997	32	-
+airmass_pickering	-	1.5707953267948966	-	-	-	-	-	-	-	-	38.74813585660972	1985.0477581224072	32	-
+airmass_pickering	-	1.5707963257948965	-	-	-	-	-	-	-	-	38.749397374085504	2190.3672800413033	32	-
+airmass_pickering	-	-0.1	-	-	-	-	-	-	-	InvalidInput:zenith	-	-	-	-
+airmass_pickering	-	1.58	-	-	-	-	-	-	-	InvalidInput:zenith	-	-	-	-
+airmass_pickering	-	nan	-	-	-	-	-	-	-	InvalidInput:zenith	-	-	-	-
 airmass_spherical	-	0.0	0.001	-	-	-	-	-	-	-	1.0	1.0	32	0.9999999999999999
 airmass_spherical	-	0.0	1.0	-	-	-	-	-	-	-	1.0	1.0	32	1.0
 airmass_spherical	-	0.0	10.0	-	-	-	-	-	-	-	1.0	1.0	32	1.0
