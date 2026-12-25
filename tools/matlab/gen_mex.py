@@ -14,6 +14,10 @@ UNCERTAIN_HEADER = ROOT / "capi" / "include" / "ricemath_astro_obs_uncertain.h"
 OUT_DIR = ROOT / "matlab" / "generated"
 PREFIX = "rm_astroobs_"
 COPYRIGHT = "Copyright (c) 2026 Kevin J. Rice"
+# Exports with no single-precision twin (the single lane widens to double and rounds the result), and
+# the exports whose first argument is a whole-number selector (curve, air set or convention).
+DOUBLE_ONLY: set[str] = set()
+SELECTORS: set[str] = set()
 TABLES = ("ozone_cross_section_interpolated", "ozone_optical_depth_from_table")
 
 
@@ -25,7 +29,15 @@ def parse_header(text: str) -> tuple[list[tuple[str, list[str], str]], list[str]
         text,
     ):
         params = arguments.split(", ")
-        if all(p.startswith("double ") for p in params[:-2]) and params[-2] == "double *out":
+        if f"rm_astroobs_{name}_f32(" not in text and "double *out" in params[-2] and (
+            all(p.startswith("double ") for p in params[:-2])
+            or (params[0].startswith("int32_t ") and all(p.startswith("double ") for p in params[1:-2]))
+        ):
+            DOUBLE_ONLY.add(name)
+        if params[0].startswith("int32_t ") and all(p.startswith("double ") for p in params[1:-2]):
+            SELECTORS.add(name)
+            bound.append((name, [p.split()[1] for p in params[:-2]], note))
+        elif all(p.startswith("double ") for p in params[:-2]) and params[-2] == "double *out":
             bound.append((name, [p.split()[1] for p in params[:-2]], note))
         elif name in ("langley_fit", "magnitude_total"):
             bound.append((name, [p.split("*")[1] for p in params[:-2:2]], note))
@@ -81,6 +93,11 @@ typedef struct rm_mex_entry {{
                         rm_astroobs_error_detail *);
 }} rm_mex_entry;
 #define RM_MEX_MAX_ARGS {max(len(b[1]) for b in bound)}""".split("\n")
+    lines.append(
+        "/* A selector is a whole number from 0; anything else is passed as -1, which the library rejects. */\n"
+        "static int32_t rm_selector(double v)\n"
+        "{ return (v >= 0.0 && v <= 1000.0 && v == (double)(int32_t)v) ? (int32_t)v : -1; }"
+    )
     for name, args, _note in bound:
         for lane, ctype in (("f64", "double"), ("f32", "float")):
             slices = name in ("langley_fit", "magnitude_total", *TABLES)
@@ -88,7 +105,23 @@ typedef struct rm_mex_entry {{
                 f"a[{i}], n[{i}]" if slices and (name not in TABLES or i < 2) else f"a[{i}][0]"
                 for i in range(len(args))
             )
-            suffix = "_f32" if lane == "f32" else ""
+            if name in SELECTORS:
+                call = ", ".join(
+                    f"rm_selector(a[{i}][0])" if i == 0 else f"a[{i}][0]" for i in range(len(args))
+                )
+            if lane == "f32" and name in DOUBLE_ONLY:
+                widened = ", ".join(
+                    ("rm_selector((double)a[0][0])" if i == 0 and name in SELECTORS else f"(double)a[{i}][0]")
+                    for i in range(len(args))
+                )
+                lines.append(
+                    f"static int32_t call_{name}_f32(const float *const *a, const size_t *n, "
+                    "float *out, rm_astroobs_error_detail *detail)\n"
+                    f"{{ double wide = 0.0; (void)n; int32_t code = {PREFIX}{name}({widened}, &wide, detail); "
+                    "if (code == 0) { *out = (float)wide; } return code; }"
+                )
+                continue
+            suffix = "_f32" if lane == "f32" and name not in DOUBLE_ONLY else ""
             body = "" if slices else "(void)n; "
             if name == "langley_fit":
                 body += (
