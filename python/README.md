@@ -71,6 +71,26 @@ reason: must be finite, at least 0 and less than pi/2
 is a ValueError: True
 ```
 
+### Settings from a file and the environment
+
+The settings of the library are one object. Its numbers have a citation, a unit and a default. The package reads two things when you import it: the file that the variable `RICEMATH_CONFIG` names, and the variables `RICEMATH_ASTROOBS_*`. It never looks for a file in a folder. The order is: defaults, file, environment, program, argument. Later layers win.
+
+```python
+import pyrmathastroobs as p
+
+s = p.Settings.from_file("ricemath.yml")  # .yml text, or .env text for a name that ends in .env
+s.dawes_coefficient = 117.0  # one attribute for each key
+print(p.dawes_limit(100.0, settings=s))  # the argument wins over the module object
+print(p.settings.describe()["ab_zero_point"])  # value, unit, citation and where the value came from
+```
+
+- `Settings()` holds the defaults. A key `dust_curve.r_v` is the attribute `dust_curve_r_v`; a key with a standard deviation also has an attribute that ends in `_sd`.
+- `Settings.from_env()` reads the variables `RICEMATH_ASTROOBS_*`. `load_env_file(path)` applies a `.env` file and does not change `os.environ`.
+- `yaml()` gives the settings as `.yml` text. `fingerprint()` gives a 64 bit number of that text. `describe()` gives the value, the standard deviation, the unit, the citation and the source of each key.
+- Python only reads files and variables. The C library parses the text. A refused text raises `InvalidInputError` with the attributes `line`, `start` and `end`, and it changes nothing.
+- `p.settings` is the module object. A call without `settings=` that takes its curve or constants as arguments is the call as before. The functions `ab_magnitude`, `flux_density_from_ab`, `st_magnitude`, `flux_density_from_st`, `rayleigh_optical_depth`, `dawes_limit`, `seeing_fwhm_fried` and `seeing_fwhm_power` read `p.settings`.
+- The functions with a `_with` form in Rust take `settings=`. Then they do not take the curve, set or convention as arguments: write `p.dust_extinction_ratio(0.55, settings=s)`.
+
 ## Functions
 
 ### `ozone_column_from_dobson`
