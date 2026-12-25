@@ -31,5 +31,7 @@ def test_import_keeps_the_gil_off() -> None:
         "import sys; assert not sys._is_gil_enabled(); import pyrmathastroobs; "
         "assert not sys._is_gil_enabled()"
     )
-    done = subprocess.run([sys.executable, "-c", code], check=False, timeout=30)
+    done = subprocess.run(  # noqa: S603
+        [sys.executable, "-c", code], check=False, timeout=30
+    )
     assert done.returncode == 0

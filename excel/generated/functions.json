@@ -1620,6 +1620,422 @@
       }
     },
     {
+      "id": "DUST_EXTINCTION_RATIO",
+      "name": "DUST_EXTINCTION_RATIO",
+      "description": "Extinction A(lambda)/A(V) of a dust curve.",
+      "parameters": [
+        {
+          "name": "curve",
+          "description": "Curve number: 0 CCM 1989, 1 CCM with O'Donnell 1994, 2 Calzetti 2000, 3 SMC bar (Gordon 2003).",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "wavelength_um",
+          "description": "Wavelength in micron, finite and above zero, inside the curve.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "r_v",
+          "description": "Ratio R_V, finite and above zero.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "scalar"
+      }
+    },
+    {
+      "id": "DUST_EXTINCTION_COEFFICIENT",
+      "name": "DUST_EXTINCTION_COEFFICIENT",
+      "description": "Extinction k = R_V A(lambda)/A(V) for each unit of E(B-V).",
+      "parameters": [
+        {
+          "name": "curve",
+          "description": "Curve number as for DUST_EXTINCTION_RATIO.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "wavelength_um",
+          "description": "Wavelength in micron, finite and above zero, inside the curve.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "r_v",
+          "description": "Ratio R_V, finite and above zero.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "scalar"
+      }
+    },
+    {
+      "id": "DUST_EXTINCTION_MAGNITUDE",
+      "name": "DUST_EXTINCTION_MAGNITUDE",
+      "description": "Extinction k E(B-V) at a wavelength.",
+      "parameters": [
+        {
+          "name": "curve",
+          "description": "Curve number as for DUST_EXTINCTION_RATIO.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "wavelength_um",
+          "description": "Wavelength in micron, finite and above zero, inside the curve.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "r_v",
+          "description": "Ratio R_V, finite and above zero.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "colour_excess",
+          "description": "E(B-V) in mag, finite.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "scalar"
+      }
+    },
+    {
+      "id": "FLUX_CORRECTED_FOR_EXTINCTION",
+      "name": "FLUX_CORRECTED_FOR_EXTINCTION",
+      "description": "Flux corrected for dust extinction.",
+      "parameters": [
+        {
+          "name": "flux",
+          "description": "Observed flux, finite.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "extinction_magnitude",
+          "description": "Extinction in mag, finite.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "scalar"
+      }
+    },
+    {
+      "id": "COLOUR_EXCESS_FROM_LINE_RATIO",
+      "name": "COLOUR_EXCESS_FROM_LINE_RATIO",
+      "description": "E(B-V) from an observed line ratio such as the Balmer decrement.",
+      "parameters": [
+        {
+          "name": "observed_ratio",
+          "description": "Observed ratio, finite and above zero.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "intrinsic_ratio",
+          "description": "Intrinsic ratio, finite and above zero.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "k_numerator",
+          "description": "k at the numerator line, finite.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "k_denominator",
+          "description": "k at the denominator line, finite and not equal to k_numerator.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "scalar"
+      }
+    },
+    {
+      "id": "STELLAR_COLOUR_EXCESS",
+      "name": "STELLAR_COLOUR_EXCESS",
+      "description": "Stellar E(B-V) from the nebular E(B-V).",
+      "parameters": [
+        {
+          "name": "nebular_colour_excess",
+          "description": "Nebular E(B-V) in mag, finite.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "stellar_to_nebular",
+          "description": "Factor, finite and above zero; Calzetti 2000 uses 0.44.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "scalar"
+      }
+    },
+    {
+      "id": "AIR_REFRACTIVITY",
+      "name": "AIR_REFRACTIVITY",
+      "description": "Refractivity n - 1 of air.",
+      "parameters": [
+        {
+          "name": "set",
+          "description": "Set number: 0 Ciddor 1996, 1 Peck and Reeder 1972, 2 Edlen 1953, 3 IUGG 1999.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "vacuum_wavelength",
+          "description": "Vacuum wavelength in angstrom, finite and at least 2000.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "scalar"
+      }
+    },
+    {
+      "id": "AIR_WAVELENGTH_FROM_VACUUM",
+      "name": "AIR_WAVELENGTH_FROM_VACUUM",
+      "description": "Air wavelength for a vacuum wavelength.",
+      "parameters": [
+        {
+          "name": "set",
+          "description": "Set number as for AIR_REFRACTIVITY.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "vacuum_wavelength",
+          "description": "Vacuum wavelength in angstrom, finite and at least 2000.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "scalar"
+      }
+    },
+    {
+      "id": "VACUUM_WAVELENGTH_FROM_AIR",
+      "name": "VACUUM_WAVELENGTH_FROM_AIR",
+      "description": "Vacuum wavelength for an air wavelength.",
+      "parameters": [
+        {
+          "name": "set",
+          "description": "Set number as for AIR_REFRACTIVITY.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "air_wavelength",
+          "description": "Air wavelength in angstrom, finite and at least 2000.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "scalar"
+      }
+    },
+    {
+      "id": "VELOCITY_FROM_REDSHIFT",
+      "name": "VELOCITY_FROM_REDSHIFT",
+      "description": "Velocity of a redshift in a Doppler convention.",
+      "parameters": [
+        {
+          "name": "convention",
+          "description": "Convention number: 0 radio, 1 optical, 2 relativistic.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "redshift",
+          "description": "Redshift, finite and above -1.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "scalar"
+      }
+    },
+    {
+      "id": "REDSHIFT_FROM_VELOCITY",
+      "name": "REDSHIFT_FROM_VELOCITY",
+      "description": "Redshift of a velocity in a Doppler convention.",
+      "parameters": [
+        {
+          "name": "convention",
+          "description": "Convention number as for VELOCITY_FROM_REDSHIFT.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "velocity_km_s",
+          "description": "Velocity in km/s, finite and inside the limit of the convention.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "scalar"
+      }
+    },
+    {
+      "id": "VELOCITY_FROM_WAVELENGTH",
+      "name": "VELOCITY_FROM_WAVELENGTH",
+      "description": "Velocity of a line from its wavelength and rest wavelength.",
+      "parameters": [
+        {
+          "name": "convention",
+          "description": "Convention number as for VELOCITY_FROM_REDSHIFT.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "wavelength",
+          "description": "Observed wavelength, finite and above zero.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "rest_wavelength",
+          "description": "Rest wavelength in the same unit, finite and above zero.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "scalar"
+      }
+    },
+    {
+      "id": "LINE_WIDTH_KM_S",
+      "name": "LINE_WIDTH_KM_S",
+      "description": "Width of a line in km/s.",
+      "parameters": [
+        {
+          "name": "width",
+          "description": "Width, finite and at least zero.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "wavelength",
+          "description": "Wavelength in the same unit, finite and above zero.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "scalar"
+      }
+    },
+    {
+      "id": "LINE_WIDTH_INTRINSIC",
+      "name": "LINE_WIDTH_INTRINSIC",
+      "description": "Intrinsic line width after the instrument width is removed in quadrature.",
+      "parameters": [
+        {
+          "name": "observed_width",
+          "description": "Observed width, finite and above zero.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "instrumental_width",
+          "description": "Instrumental width in the same unit, from zero to the observed width.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "scalar"
+      }
+    },
+    {
+      "id": "K_CORRECTION_POWER_LAW",
+      "name": "K_CORRECTION_POWER_LAW",
+      "description": "K correction of a power-law spectrum.",
+      "parameters": [
+        {
+          "name": "redshift",
+          "description": "Redshift, finite and above -1.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "spectral_index",
+          "description": "Spectral index, finite.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "scalar"
+      }
+    },
+    {
+      "id": "LOG10_NU_L_NU",
+      "name": "LOG10_NU_L_NU",
+      "description": "Log10 of nu L_nu from a flux density.",
+      "parameters": [
+        {
+          "name": "flux_density_jy",
+          "description": "Flux density in Jy, finite and above zero.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "wavelength",
+          "description": "Wavelength in angstrom, finite and above zero.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "luminosity_distance_pc",
+          "description": "Luminosity distance in pc, finite and above zero.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "scalar"
+      }
+    },
+    {
       "id": "AIRMASS_PLANE_PARALLEL_U",
       "name": "AIRMASS_PLANE_PARALLEL_U",
       "description": "Same as AIRMASS_PLANE_PARALLEL, with a standard deviation for each input; one row: value, std_dev, note.",
