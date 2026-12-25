@@ -8,7 +8,6 @@ from __future__ import annotations
 
 import sys
 
-
 import mpmath as mp
 
 ZENITH_DEG_STEP = 5
