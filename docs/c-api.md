@@ -2607,11 +2607,11 @@ fields are zero. The strings belong to the caller's struct and need no cleanup.
 
 ## Accuracy
 
-Each result was compared with a value that was computed with the `mpmath` package at 60 digits. Part of the results was also compared with `numpy` and `scipy` in double precision. The comparison covers 39 functions, for both number types. The C library gives the same result bits as the Rust code, so the numbers hold for C.
+Each result was compared with a value that was computed with the `mpmath` package at 60 digits. Part of the results was also compared with `numpy` and `scipy` in double precision. The comparison covers the functions that the validation report lists, for both number types where the reference data has both. The C library gives the same result bits as the Rust code, so the numbers hold for C.
 
 The largest error is 10.46 times the machine epsilon of the number type, scaled by the condition of the function. The [validation report](https://github.com/ricemath/ricemath-astro-obs/blob/main/docs/validation-report.json) lists the largest error of each function.
 
-The 14 functions that the report does not list (`optical_depth_power_law`, `angstrom_exponent`, `rayleigh_optical_depth`, `zenith_distance_rate`, `parallactic_angle_rate`, `surface_brightness`, `apparent_magnitude`, `magnitude_error_from_snr`, `refraction_shell_from_apparent`, `refraction_shell_from_true`, `signal_to_noise_ccd`, `exposure_time_ccd`, `limiting_source_rate_ccd` and `magnitude_total`) have their own tests in the repository.
+A function that the report does not list has its own tests in the repository, but no reference values are shown for it in the report.
 
 Not in this language: dawes_limit, seeing_fwhm_fried, seeing_fwhm_power, airmass_young_irvine, airmass_hardie, airmass_rozenberg, airmass_kasten_young, airmass_young, airmass_pickering
 
