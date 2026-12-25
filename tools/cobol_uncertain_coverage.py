@@ -1,7 +1,8 @@
 """List the functions that have a _u or _propagate form in the C headers and no -U entry in cobol/.
 
 Run: python3 -I tools/cobol_uncertain_coverage.py [header_dir cobol_dir] [--exceptions FILE]
-With --exceptions, FILE has one line for each function that cannot have a form: name, a tab, the reason.
+With --exceptions, FILE has one line for each function that cannot have a form:
+name, a tab, the reason.
 Then a name with an empty reason, or with a -U entry after all, is a problem, a listed name is not
 missing, and the exit code is 1 when anything is missing or a problem is found.
 The _f32 form counts with its f64 form. Names are printed in byte order, one on each line, then the
