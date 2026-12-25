@@ -314,7 +314,7 @@ fn call_with_plain(
             ],
             &|a| match a {
                 [t, w, wr, p, pr] => Some(extinction::rayleigh_optical_depth_with(
-                    &s, *t, *w, *wr, *p, *pr,
+                    s, *t, *w, *wr, *p, *pr,
                 )),
                 _ => None,
             },
