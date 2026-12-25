@@ -33,7 +33,9 @@ BAD = [
 
 
 @pytest.mark.parametrize("text", GOOD)
-def test_accepted_yaml_round_trips_through_the_written_text(text: str, tmp_path: Path) -> None:
+def test_accepted_yaml_round_trips_through_the_written_text(
+    text: str, tmp_path: Path
+) -> None:
     """Given accepted text, when applied and written, then the text applied again is equal."""
     first = Settings()
     first.apply_yaml(text)
@@ -105,7 +107,10 @@ def test_env_text_env_var_and_env_file_do_not_touch_os_environ(tmp_path: Path) -
     assert s.rayleigh_exponent == 4.08
     assert s.describe()["rayleigh_exponent"]["source"] == "file"
     assert dict(os.environ) == before
-    assert Settings.from_env({"RICEMATH_ASTROOBS_ST_ZERO_POINT": "21.2"}).st_zero_point == 21.2
+    assert (
+        Settings.from_env({"RICEMATH_ASTROOBS_ST_ZERO_POINT": "21.2"}).st_zero_point
+        == 21.2
+    )
 
 
 def _fn(name: str, *args: float, **kwargs: Settings) -> float:
@@ -120,11 +125,11 @@ def test_functions_without_settings_keep_their_bits() -> None:
     assert math.copysign(1, plain) == 1
     assert _fn("dawes_limit", 100.0, settings=s) == plain
     assert _fn("ab_magnitude", 1e-26) == _fn("ab_magnitude", 1e-26, settings=s)
-    assert _fn("dust_extinction_ratio", 0, 0.55, 3.1) == _fn("dust_extinction_ratio",
-        0.55, settings=_curve("ccm89", 3.1)
+    assert _fn("dust_extinction_ratio", 0, 0.55, 3.1) == _fn(
+        "dust_extinction_ratio", 0.55, settings=_curve("ccm89", 3.1)
     )
-    assert _fn("air_refractivity", 0, 5500.0) == _fn("air_refractivity",
-        5500.0, settings=_named("air_index", "ciddor1996")
+    assert _fn("air_refractivity", 0, 5500.0) == _fn(
+        "air_refractivity", 5500.0, settings=_named("air_index", "ciddor1996")
     )
 
 
@@ -145,7 +150,9 @@ def test_settings_argument_changes_the_result_and_bad_arguments_raise() -> None:
     """Given changed settings, when passed as settings=, then the result differs."""
     s = Settings()
     s.dawes_coefficient = 117.0
-    ratio = _fn("dawes_limit", 100.0, settings=s) / _fn("dawes_limit", 100.0, settings=Settings())
+    ratio = _fn("dawes_limit", 100.0, settings=s) / _fn(
+        "dawes_limit", 100.0, settings=Settings()
+    )
     assert round(ratio * 116.0, 9) == 117.0
     with pytest.raises(InvalidInputError):
         _fn("dawes_limit", -1.0, settings=s)
@@ -187,20 +194,28 @@ def _run(tmp: Path, env: dict[str, str]) -> list[str]:
     return result.stdout.splitlines()
 
 
-def test_order_defaults_file_environment_program_argument_in_a_new_process(tmp_path: Path) -> None:
+def test_order_defaults_file_environment_program_argument_in_a_new_process(
+    tmp_path: Path,
+) -> None:
     """Given a file and a variable, when a new process starts, then the layers apply in order."""
     config = tmp_path / "config" / "other.yml"
     config.parent.mkdir()
     config.write_text(
-        "astroobs:\n  dawes_coefficient: 110\n  rayleigh_exponent: 4.1\n", encoding="utf-8"
+        "astroobs:\n  dawes_coefficient: 110\n  rayleigh_exponent: 4.1\n",
+        encoding="utf-8",
     )
     # A file with the default name in the working folder is never read.
-    (tmp_path / "ricemath.yml").write_text("astroobs:\n  dawes_coefficient: 90\n", encoding="utf-8")
+    (tmp_path / "ricemath.yml").write_text(
+        "astroobs:\n  dawes_coefficient: 90\n", encoding="utf-8"
+    )
     steps = {
         "defaults": ({}, ["import 116.0 default"]),
         "file": ({"RICEMATH_CONFIG": str(config)}, ["import 110.0 file"]),
         "environment": (
-            {"RICEMATH_CONFIG": str(config), "RICEMATH_ASTROOBS_DAWES_COEFFICIENT": "112"},
+            {
+                "RICEMATH_CONFIG": str(config),
+                "RICEMATH_ASTROOBS_DAWES_COEFFICIENT": "112",
+            },
             ["import 112.0 environment"],
         ),
     }
