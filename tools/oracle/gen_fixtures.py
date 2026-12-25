@@ -401,27 +401,8 @@ def build_seed_and_optics() -> list[Fn]:
             [[z] for z in ZEN],
             [1.0],
         ),
-        *[
-            scalar(
-                name,
-                [("zenith", rule)],
-                32,
-                [
-                    [z]
-                    for z in [*ZEN, *([math.radians(lim)] if lim else [])]
-                    if z <= math.radians(lim or 90)
-                ],
-                [1.0],
-            )
-            for name, rule, lim in [
-                ("airmass_young_irvine", "zen80", 80),
-                ("airmass_hardie", "zen85", 85),
-                ("airmass_rozenberg", "zen", 0),
-                ("airmass_kasten_young", "zen", 0),
-                ("airmass_young", "zen", 0),
-                ("airmass_pickering", "zen", 0),
-            ]
-        ],
+        # The six interpolative formulas (airmass_young_irvine .. airmass_pickering) have
+        # no C-ABI row yet; their reference values are in tests/data/airmass_formulas.tsv.
         scalar(
             "airmass_spherical",
             [zen, ratio],

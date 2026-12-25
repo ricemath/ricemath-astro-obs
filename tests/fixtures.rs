@@ -3,18 +3,12 @@
 
 use std::fs;
 
-const PLAN: [&str; 45] = [
+const PLAN: [&str; 39] = [
     "ab_magnitude",
     "absolute_magnitude",
     "airmass_exponential",
-    "airmass_hardie",
-    "airmass_kasten_young",
-    "airmass_pickering",
     "airmass_plane_parallel",
-    "airmass_rozenberg",
     "airmass_spherical",
-    "airmass_young",
-    "airmass_young_irvine",
     "angular_size",
     "count_rate",
     "differential_refraction",
