@@ -60,6 +60,27 @@ PROTOTYPES: dict[str, str] = {
 }
 
 
+# Dust and spectrum exports: double only. `i` is the int32 selector (curve, air set or convention).
+DOUBLE_ONLY: dict[str, str] = {
+    "dust_extinction_ratio": "iddoe",
+    "dust_extinction_coefficient": "iddoe",
+    "dust_extinction_magnitude": "idddoe",
+    "flux_corrected_for_extinction": "ddoe",
+    "colour_excess_from_line_ratio": "ddddoe",
+    "stellar_colour_excess": "ddoe",
+    "air_refractivity": "idoe",
+    "air_wavelength_from_vacuum": "idoe",
+    "vacuum_wavelength_from_air": "idoe",
+    "velocity_from_redshift": "idoe",
+    "redshift_from_velocity": "idoe",
+    "velocity_from_wavelength": "iddoe",
+    "line_width_km_s": "ddoe",
+    "line_width_intrinsic": "ddoe",
+    "k_correction_power_law": "ddoe",
+    "log10_nu_l_nu": "dddoe",
+}
+
+
 class Detail(ctypes.Structure):
     """Mirror of rm_astroobs_error_detail."""
 
@@ -124,6 +145,15 @@ def _declare(lib: ctypes.CDLL) -> None:
             function = getattr(lib, f"rm_astroobs_{name}{suffix}")
             function.argtypes = [kinds[letter] for letter in letters]
             function.restype = ctypes.c_int32
+    scalar = ctypes.c_double
+    for name, letters in DOUBLE_ONLY.items():
+        function = getattr(lib, f"rm_astroobs_{name}")
+        function.argtypes = [
+            ctypes.c_int32 if letter == "i" else ctypes.POINTER(scalar) if letter == "o" else
+            ctypes.POINTER(Detail) if letter == "e" else scalar
+            for letter in letters
+        ]
+        function.restype = ctypes.c_int32
     lib.rm_astroobs_error_kind.argtypes = [ctypes.c_int32]
     lib.rm_astroobs_error_kind.restype = ctypes.c_int32
     lib.rm_astroobs_error_kind_name.argtypes = [ctypes.c_int32]
