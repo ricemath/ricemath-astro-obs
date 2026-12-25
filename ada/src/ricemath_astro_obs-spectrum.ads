@@ -62,6 +62,11 @@ package Ricemath_Astro_Obs.Spectrum with SPARK_Mode => Off is
      (Observed_Width, Instrumental_Width : Real) return Result;
    function K_Correction_Power_Law
      (Redshift, Spectral_Index : Real) return Result;
+   function Log10_Nu_L_Nu
+     (Flux_Density_Jy, Wavelength, Luminosity_Distance_Pc : Real)
+      return Result;
+   --  log10 of nu L_nu in erg/s: flux density in Jy, wavelength in
+   --  angstrom, distance in parsec.
 
    --  The forms that take the settings record.
    function Air_Refractivity_With

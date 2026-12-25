@@ -41,6 +41,8 @@ is
    Obs_Name   : aliased constant String := "observed_width";
    Ins_Name   : aliased constant String := "instrumental_width";
    Index_Name : aliased constant String := "spectral_index";
+   Flux_Name  : aliased constant String := "flux_density_jy";
+   Dist_Name  : aliased constant String := "luminosity_distance_pc";
 
    function Finite (X : Real) return Boolean
    is (X = X and then abs X <= Real'Last);
@@ -399,6 +401,32 @@ is
           (-2.5 * (1.0 + Spectral_Index) * Log1p (Redshift)
            * Real (0.43429448190325182765));
    end K_Correction_Power_Law;
+
+   function Log10_Nu_L_Nu
+     (Flux_Density_Jy, Wavelength, Luminosity_Distance_Pc : Real)
+      return Result
+   is
+      Pi    : constant Real := Real (3.14159265358979323846);
+      Pc_Cm : constant Real := 648_000.0 / Pi * 149_597_870_700.0 * 100.0;
+      Nu    : Real;
+   begin
+      if not Positive_Finite (Flux_Density_Jy) then
+         return Fail (Flux_Name'Access, Positive_Text'Access);
+      elsif not Positive_Finite (Wavelength) then
+         return Fail (W_Name'Access, Positive_Text'Access);
+      elsif not Positive_Finite (Luminosity_Distance_Pc) then
+         return Fail (Dist_Name'Access, Positive_Text'Access);
+      end if;
+      Nu := Fns.Log (299_792_458.0, 10.0) + 10.0 - Fns.Log (Wavelength, 10.0);
+      return
+        Make
+          (Fns.Log (4.0 * Pi, 10.0)
+           + 2.0
+             * (Fns.Log (Luminosity_Distance_Pc, 10.0) + Fns.Log (Pc_Cm, 10.0))
+           + Nu
+           + Fns.Log (Flux_Density_Jy, 10.0)
+           - 23.0);
+   end Log10_Nu_L_Nu;
 
    function Convention_Of
      (Item : Settings.Settings_Record) return Velocity_Convention

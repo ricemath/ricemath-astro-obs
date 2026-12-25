@@ -102,7 +102,7 @@ package body Spectrum_Dust_Tests is
                      elsif Fn = "k_correction_power_law" then
                         Got := Sp.K_Correction_Power_Law (N (3), N (4));
                      else
-                        Got := (Ok => True, Value => Want);
+                        Got := Sp.Log10_Nu_L_Nu (N (3), N (4), N (5));
                      end if;
                      Assert (Got.Ok, "value expected: " & Line);
                      Assert (Close (Got.Value, Want, 1.0e-13), "row: " & Line);
@@ -211,6 +211,9 @@ package body Spectrum_Dust_Tests is
       Names (Sp.Line_Width_Intrinsic (1.0, -1.0), "instrumental_width");
       Names (Sp.K_Correction_Power_Law (-1.0, 0.0), "redshift");
       Names (Sp.Velocity_From_Redshift_With (Def, -2.0), "redshift");
+      Names (Sp.Log10_Nu_L_Nu (0.0, 5000.0, 1.0e6), "flux_density_jy");
+      Names (Sp.Log10_Nu_L_Nu (1.0, Nan, 1.0e6), "wavelength");
+      Names (Sp.Log10_Nu_L_Nu (1.0, 5000.0, -1.0), "luminosity_distance_pc");
       Assert
         (Sp.Line_Width_Intrinsic (1.0, 2.0).Failure.Kind = No_Value,
          "instrumental width above observed");

@@ -19,7 +19,26 @@ HEADERS = [
 ADA_DIR = ROOT / "ada" / "src"
 
 # A C name that Ada has under another name or cannot have, each with the reason.
-EXCEPTIONS: dict[str, str] = {}
+EXCEPTIONS: dict[str, str] = {
+    "error_kind": "Ada has the discriminant Kind of the type Error, an enumeration, not a code",
+    "error_kind_name": "Ada has the enumeration Error_Kind and its image, not a code to name",
+    "version": "Ada has the constant Ricemath_Astro_Obs.Version, not a function",
+    "settings_align": "the C settings handle has a size and an alignment; Ada has the type Settings_Record",
+    "settings_size": "the C settings handle has a size and an alignment; Ada has the type Settings_Record",
+    "settings_default": "Ada: Settings.Default",
+    "settings_get": "Ada: Settings.Get_Value",
+    "settings_get_named": "Ada: Settings.Get_Value",
+    "settings_set": "Ada: Settings.Set",
+    "settings_set_named": "Ada: Settings.Set_Named",
+    "settings_apply_yaml": "Ada: Settings.Apply_Yaml",
+    "settings_apply_env_text": "Ada: Settings.Apply_Env_Text",
+    "settings_apply_env_var": "Ada: Settings.Read_File and Settings.Apply_Env_Text; the program reads the variable",
+    "settings_write_yaml": "Ada: Settings.Yaml",
+    "settings_fingerprint": "Ada: Settings.Fingerprint and Settings.Fingerprint_Hex",
+    "settings_info": "Ada: the fields of Settings_Record and Settings.Kind_Name",
+    "settings_key_count": "Ada: the keys are the fields of Settings_Record",
+    "settings_validate": "Ada: Settings.Set checks each value when it is set",
+}
 
 _C_FUNCTION = re.compile(r"\brm_astroobs_([a-z0-9_]+)\s*\(")
 _C_SUFFIXES = ("_f32",)
