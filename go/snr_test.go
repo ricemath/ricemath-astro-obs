@@ -260,6 +260,12 @@ func TestEveryRustFunctionHasAGoFunction(t *testing.T) {
 		"exposure_time_ccd":              ExposureTimeCcd[float64],
 		"limiting_source_rate_ccd":       LimitingSourceRateCcd[float64],
 	}
+	checkRustInventory(t, ports)
+}
+
+// checkRustInventory compares the public Rust functions with the Go inventory.
+func checkRustInventory(t *testing.T, ports map[string]any) {
+	t.Helper()
 	pattern := regexp.MustCompile(`(?m)^pub fn ([a-z][a-z0-9_]*)`)
 	pendingGo := pendingGoNames()
 	seen := make(map[string]bool)
