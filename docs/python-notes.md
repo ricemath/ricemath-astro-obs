@@ -144,3 +144,7 @@ import pyrmathastroobs as astro
 fit = astro.langley_fit([1.0, 2.0, 3.0], [10.2, 10.4, 10.6])
 print(fit.slope, fit.intercept)
 ```
+
+## Source package and free-threaded Python
+
+The source package is built with `maturin sdist`; it holds the Rust sources of the library, `capi/` and `python/pyo3/`, and no built file. The pyo3 module links the `capi` crate and keeps every exported C function in its own file (`python/pyo3/src/keep.rs`, written by `tools/gen_keep.py`), so the ctypes layer loads that file as its last choice when no separate C library exists. Free-threaded wheels (3.14t) use `--no-default-features --features free-threaded`, which declares the module with `gil_used = false`; the abi3 wheels cannot serve that build.
