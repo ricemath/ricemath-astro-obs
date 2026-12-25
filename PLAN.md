@@ -65,7 +65,7 @@ Adjustments to the plan row ASTRO-5 (2026-12-01, the seed's recommendation; the 
    here because the airmass and the dispersion need it; frame transforms and time scales stay in
    `ricemath-sky`.
 
-Later, not in 0.1: the empirical airmass formulas, refraction through a
+Later, not in 0.1: refraction through a
 spherical atmosphere, Vega zero points and filter tables, extinction models by wavelength (Rayleigh
 and ozone from a caller cross section are built; aerosol models are later), the CCD equation with gain and sky-estimate terms, seeing, a comparison with astropy
 or another package, the Python package (its own repository), other languages, wasm

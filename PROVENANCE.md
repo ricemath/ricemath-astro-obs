@@ -59,3 +59,4 @@ Licence of the crate: `MIT OR Apache-2.0`, as declared in [Cargo.toml](Cargo.tom
 | https://arxiv.org/pdf/astro-ph/0305257 | 2026-12-24 | 14484659553caefc37c6e1b69909924ddb81e2289fcbea49bb8fbd16df256ee8 | docs/sources/arxiv-astro-ph-0305257.pdf |
 | https://arxiv.org/pdf/1502.04080 | 2026-12-24 | af78455c96770f01287b74e1a831b7eedfcea2002d86d2ae135e86a48bf192b0 | docs/sources/arxiv-1502.04080.pdf |
 | https://arxiv.org/pdf/astro-ph/0507293 | 2026-12-24 | 3bd5bc2f7d011ffeb64c236e8e6d6414b63b023ad13d23b18a613f4b81b091b1 | docs/sources/arxiv-astro-ph-0507293.pdf |
+| https://en.wikipedia.org/wiki/Air_mass_(astronomy) | 2026-12-24 | CC BY-SA 4.0 | via the task text (the equations and the paper names of the section "Interpolative formulas") | the six interpolative air mass formulas of `src/airmass.rs` |

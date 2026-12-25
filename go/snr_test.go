@@ -304,6 +304,12 @@ const pendingGoText = `
 	absolute_magnitude_u
 	absolute_magnitude_u_f32
 	airmass_exponential_propagate
+	airmass_young_irvine
+	airmass_hardie
+	airmass_rozenberg
+	airmass_kasten_young
+	airmass_young
+	airmass_pickering
 	airmass_exponential_u
 	airmass_exponential_u_f32
 	airmass_plane_parallel_propagate
