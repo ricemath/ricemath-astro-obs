@@ -1,0 +1,16 @@
+with "../ricemath_astro_obs.gpr";
+
+project Settings_Check is
+   Obj_Dir := External ("RICEMATH_ADA_OBJ", "obj");
+
+   for Source_Dirs use (".");
+   for Object_Dir use Obj_Dir & "/settings_check";
+   for Exec_Dir use Obj_Dir & "/settings_check";
+   for Main use ("settings_check.adb");
+
+   package Compiler is
+      for Default_Switches ("Ada") use
+        ("-gnat2022", "-gnatwa", "-gnatwe", "-gnata", "-gnatVa", "-gnatVF",
+         "-ffp-contract=off", "-O1");
+   end Compiler;
+end Settings_Check;
