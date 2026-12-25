@@ -55,6 +55,15 @@ from ._uncertain import NearLimitWarning, wrap_all
 
 FUNCTIONS = wrap_all(FUNCTIONS)
 
+# The settings record: at import it reads the file named by RICEMATH_CONFIG and the variables
+# RICEMATH_ASTROOBS_* (see docs/python.md). They are attributes of the package, not in `__all__`.
+try:
+    from ._settings import Settings, load_env_file, settings, wrap_settings
+except LibraryNotFoundError:  # the pyo3 backend without the C library: no settings object
+    pass
+else:
+    FUNCTIONS = wrap_settings(FUNCTIONS)
+
 __all__ = [
     "AstroObsError",
     "InvalidInputError",
