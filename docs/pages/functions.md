@@ -111,6 +111,12 @@ The star looks one magnitude fainter than it is. Each function takes plain numbe
 
 ![Flat focal plane: the offset on the sensor is f times tan of the angle in the sky](../images/focal-plane.svg)
 
+## Settings
+
+Some choices are a matter of opinion: which dust curve, which air formula, which zero point of the AB system. The library holds them in one record, the settings, with a default and a citation for each. You can change a value in your program, in a `.yml` file, in a `.env` file or in an environment variable. The grammar is on the [settings page](settings.md).
+
+The C library has the record as a block of memory that you own (`rm_astroobs_settings_default` and the calls after it). The Python package has the class `Settings` and the object `settings`, and the functions that have a `_with` form in Rust take `settings=`. With the default settings every one of them gives the same bits as the function without settings.
+
 ## Airmass
 
 [Airmass](https://en.wikipedia.org/wiki/Air_mass_(astronomy)) tells you how much air the light of a star crosses, compared with the air above you.
