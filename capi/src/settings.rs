@@ -217,8 +217,8 @@ impl fmt::Write for Sink {
                 unsafe {
                     self.buf
                         .wrapping_add(self.total)
-                        .write(c_char::from_ne_bytes([b]))
-                };
+                        .write(c_char::from_ne_bytes([b]));
+                }
             }
             self.total += 1;
         }
