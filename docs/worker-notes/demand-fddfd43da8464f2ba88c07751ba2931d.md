@@ -1,2 +1,0 @@
-- start: fix review findings (ruff baseline, eslint coverage.test.ts, gnatformat). Plan: inspect, fix, commit.
-- fixed eslint/prettier in excel/tests/coverage.test.ts; ruff, gnatformat, check_lints already ok; coverage tests pass
