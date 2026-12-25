@@ -51,16 +51,20 @@ package Ricemath_Astro_Obs.Snr with SPARK_Mode => Off is
    --  The value is the plain result. Failures raise the exceptions of Unc.
    function Exposure_Time
      (Snr, Source_Rate, Sky_Rate, Dark_Rate, Read_Noise, Pixels : Unc.Measured;
-      Correlation : Unc.Matrix := Unc.Identity (6)) return Unc.Propagated;
+      Correlation                                               : Unc.Matrix :=
+        Unc.Identity (6)) return Unc.Propagated;
    function Limiting_Source_Rate
      (Snr, Exposure, Sky_Rate, Dark_Rate, Read_Noise, Pixels : Unc.Measured;
-      Correlation : Unc.Matrix := Unc.Identity (6)) return Unc.Propagated;
+      Correlation                                            : Unc.Matrix :=
+        Unc.Identity (6)) return Unc.Propagated;
    function Exposure_Time_Ccd
      (Snr, Source_Rate, Sky_Rate, Dark_Rate              : Unc.Measured;
       Read_Noise, Digitization_Noise, Pixels, Sky_Pixels : Unc.Measured;
-      Correlation : Unc.Matrix := Unc.Identity (8)) return Unc.Propagated;
+      Correlation                                        : Unc.Matrix :=
+        Unc.Identity (8)) return Unc.Propagated;
    function Limiting_Source_Rate_Ccd
      (Snr, Exposure, Sky_Rate, Dark_Rate                 : Unc.Measured;
       Read_Noise, Digitization_Noise, Pixels, Sky_Pixels : Unc.Measured;
-      Correlation : Unc.Matrix := Unc.Identity (8)) return Unc.Propagated;
+      Correlation                                        : Unc.Matrix :=
+        Unc.Identity (8)) return Unc.Propagated;
 end Ricemath_Astro_Obs.Snr;

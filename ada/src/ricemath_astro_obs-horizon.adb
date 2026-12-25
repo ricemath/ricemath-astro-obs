@@ -205,6 +205,8 @@ is
       return Value_Of ((X * Dy - Y * Dx) / (X * X + Y * Y));
    end Parallactic_Angle_Rate;
 
+   use type Unc.Note_Kind;
+
    function U_Unwrap (R : Result) return Real is
    begin
       if not R.Ok then
@@ -234,10 +236,13 @@ is
         / Big_D;
       Dh    : constant Unc.Real_Array (1 .. 3) :=
         [Fns.Sin (Zenith.Value) / (2.0 * Big_D),
-         Fns.Sin (D) / (2.0 * Big_D)
+         Fns.Sin (D)
+         / (2.0 * Big_D)
          + Hh * Fns.Cos (Latitude.Value) * Fns.Sin (Declination.Value) / Big_D,
          -Fns.Sin (D) / (2.0 * Big_D)
-         + Hh * Fns.Sin (Latitude.Value) * Fns.Cos (Declination.Value)
+         + Hh
+           * Fns.Sin (Latitude.Value)
+           * Fns.Cos (Declination.Value)
            / Big_D];
       Q     : constant Real := 1.0 / Fns.Sqrt (Hh * (1.0 - Hh));
       Sig   : constant Real :=

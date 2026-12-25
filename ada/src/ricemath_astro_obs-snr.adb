@@ -228,9 +228,10 @@ is
 
    function Exposure_Time
      (Snr, Source_Rate, Sky_Rate, Dark_Rate, Read_Noise, Pixels : Unc.Measured;
-      Correlation : Unc.Matrix := Unc.Identity (6)) return Unc.Propagated
+      Correlation                                               : Unc.Matrix :=
+        Unc.Identity (6)) return Unc.Propagated
    is
-      X  : constant Real :=
+      X : constant Real :=
         U_Unwrap
           (Exposure_Time
              (Snr.Value,
@@ -239,7 +240,7 @@ is
               Dark_Rate.Value,
               Read_Noise.Value,
               Pixels.Value));
-      D  : constant Unc.Real_Array :=
+      D : constant Unc.Real_Array :=
         Exposure_Derivatives
           (Snr.Value,
            Source_Rate.Value,
@@ -260,7 +261,12 @@ is
               Pos (U_Pixels'Access)],
            Plain_Value => X,
            Gradient    =>
-             [D (1), D (2), D (3), D (4), 2.0 * Read_Noise.Value * D (5), D (6)],
+             [D (1),
+              D (2),
+              D (3),
+              D (4),
+              2.0 * Read_Noise.Value * D (5),
+              D (6)],
            Inputs      =>
              [Snr.Value,
               Source_Rate.Value,
@@ -280,9 +286,10 @@ is
 
    function Limiting_Source_Rate
      (Snr, Exposure, Sky_Rate, Dark_Rate, Read_Noise, Pixels : Unc.Measured;
-      Correlation : Unc.Matrix := Unc.Identity (6)) return Unc.Propagated
+      Correlation                                            : Unc.Matrix :=
+        Unc.Identity (6)) return Unc.Propagated
    is
-      X  : constant Real :=
+      X : constant Real :=
         U_Unwrap
           (Limiting_Source_Rate
              (Snr.Value,
@@ -291,7 +298,7 @@ is
               Dark_Rate.Value,
               Read_Noise.Value,
               Pixels.Value));
-      D  : constant Unc.Real_Array :=
+      D : constant Unc.Real_Array :=
         Limiting_Derivatives
           (Snr.Value,
            Exposure.Value,
@@ -312,7 +319,12 @@ is
               Pos (U_Pixels'Access)],
            Plain_Value => X,
            Gradient    =>
-             [D (1), D (2), D (3), D (4), 2.0 * Read_Noise.Value * D (5), D (6)],
+             [D (1),
+              D (2),
+              D (3),
+              D (4),
+              2.0 * Read_Noise.Value * D (5),
+              D (6)],
            Inputs      =>
              [Snr.Value,
               Exposure.Value,
@@ -345,9 +357,10 @@ is
    function Exposure_Time_Ccd
      (Snr, Source_Rate, Sky_Rate, Dark_Rate              : Unc.Measured;
       Read_Noise, Digitization_Noise, Pixels, Sky_Pixels : Unc.Measured;
-      Correlation : Unc.Matrix := Unc.Identity (8)) return Unc.Propagated
+      Correlation                                        : Unc.Matrix :=
+        Unc.Identity (8)) return Unc.Propagated
    is
-      X : constant Real :=
+      X  : constant Real :=
         U_Unwrap
           (Exposure_Time_Ccd
              (Snr.Value,
@@ -358,15 +371,16 @@ is
               Digitization_Noise.Value,
               Pixels.Value,
               Sky_Pixels.Value));
-      P : constant Real := Pixels.Value;
+      P  : constant Real := Pixels.Value;
       Sp : constant Real := Sky_Pixels.Value;
-      D : constant Unc.Real_Array :=
+      D  : constant Unc.Real_Array :=
         Exposure_Derivatives
           (Snr.Value,
            Source_Rate.Value,
            Sky_Rate.Value,
            Dark_Rate.Value,
-           Read_Noise.Value * Read_Noise.Value
+           Read_Noise.Value
+           * Read_Noise.Value
            + Digitization_Noise.Value * Digitization_Noise.Value,
            P * (1.0 + P / Sp),
            X);
@@ -384,7 +398,8 @@ is
               Pos (U_Sky_Pix'Access)],
            Plain_Value => X,
            Gradient    =>
-             Ccd_Gradient (D, Read_Noise.Value, Digitization_Noise.Value, P, Sp),
+             Ccd_Gradient
+               (D, Read_Noise.Value, Digitization_Noise.Value, P, Sp),
            Inputs      =>
              [Snr.Value,
               Source_Rate.Value,
@@ -409,9 +424,10 @@ is
    function Limiting_Source_Rate_Ccd
      (Snr, Exposure, Sky_Rate, Dark_Rate                 : Unc.Measured;
       Read_Noise, Digitization_Noise, Pixels, Sky_Pixels : Unc.Measured;
-      Correlation : Unc.Matrix := Unc.Identity (8)) return Unc.Propagated
+      Correlation                                        : Unc.Matrix :=
+        Unc.Identity (8)) return Unc.Propagated
    is
-      X : constant Real :=
+      X  : constant Real :=
         U_Unwrap
           (Limiting_Source_Rate_Ccd
              (Snr.Value,
@@ -422,15 +438,16 @@ is
               Digitization_Noise.Value,
               Pixels.Value,
               Sky_Pixels.Value));
-      P : constant Real := Pixels.Value;
+      P  : constant Real := Pixels.Value;
       Sp : constant Real := Sky_Pixels.Value;
-      D : constant Unc.Real_Array :=
+      D  : constant Unc.Real_Array :=
         Limiting_Derivatives
           (Snr.Value,
            Exposure.Value,
            Sky_Rate.Value,
            Dark_Rate.Value,
-           Read_Noise.Value * Read_Noise.Value
+           Read_Noise.Value
+           * Read_Noise.Value
            + Digitization_Noise.Value * Digitization_Noise.Value,
            P * (1.0 + P / Sp),
            X);
@@ -448,7 +465,8 @@ is
               Pos (U_Sky_Pix'Access)],
            Plain_Value => X,
            Gradient    =>
-             Ccd_Gradient (D, Read_Noise.Value, Digitization_Noise.Value, P, Sp),
+             Ccd_Gradient
+               (D, Read_Noise.Value, Digitization_Noise.Value, P, Sp),
            Inputs      =>
              [Snr.Value,
               Exposure.Value,
