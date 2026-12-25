@@ -12,7 +12,10 @@ import io
 import pathlib
 import sys
 import tempfile
-from typing import Any
+from typing import TYPE_CHECKING
+
+if TYPE_CHECKING:
+    from types import ModuleType
 
 TOOL = pathlib.Path(__file__).resolve().parent.parent.parent / "tools" / "bibliography.py"
 SRC = "pub fn alpha(x: f64) -> f64 {\n    x\n}\n\npub fn beta(x: f64) -> f64 {\n    x\n}\n"
@@ -31,10 +34,11 @@ PUB_NONE = PUB.replace('"direct"', '"none"').replace('"p. 1"', '"missing"')
 FUNCTIONS = "docs/bibliography/functions.toml"
 
 
-def load_tool() -> Any:
+def load_tool() -> "ModuleType":
     """Load tools/bibliography.py as a module."""
     spec = importlib.util.spec_from_file_location("bibliography_tool", TOOL)
-    assert spec is not None and spec.loader is not None
+    assert spec is not None
+    assert spec.loader is not None
     module = importlib.util.module_from_spec(spec)
     sys.modules["bibliography_tool"] = module
     spec.loader.exec_module(module)
