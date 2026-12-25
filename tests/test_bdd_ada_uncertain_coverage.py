@@ -17,6 +17,12 @@ NOT_POSSIBLE: dict[str, str] = {}
 _C_FORM = re.compile(r"\brm_astroobs_([a-z0-9_]+?)_(?:u|propagate)\s*\(")
 
 
+# A declaration ends at the first ";" outside parentheses (parameters hold ";" inside them).
+_DECL = (
+    r"\bfunction\s+(\w+)((?:[^;()]|\((?:[^()]|\((?:[^()]|\([^()]*\))*\))*\))*);"
+)
+
+
 def c_functions(header: Path = HEADER) -> set[str]:
     """Base names of the C functions with a _u or _propagate form; _f32 counts with its f64 form."""
     names = set()
@@ -31,7 +37,7 @@ def ada_functions(ada_dir: Path = ADA_DIR) -> set[str]:
     names = set()
     for spec in ada_dir.glob("*.ads"):
         text = re.sub(r"--[^\n]*", "", spec.read_text())
-        for decl in re.finditer(r"\bfunction\s+(\w+)([^;]*);", text, re.IGNORECASE | re.DOTALL):
+        for decl in re.finditer(_DECL, text, re.IGNORECASE | re.DOTALL):
             body = decl.group(2)
             if re.search(r"\bMeasured\b", body) and re.search(r"\bPropagated\b", body):
                 names.add(decl.group(1).lower())
