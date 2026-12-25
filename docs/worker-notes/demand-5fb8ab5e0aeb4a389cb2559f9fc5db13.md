@@ -6,3 +6,4 @@
 - XLL edits written (xll.c, udf_list.h, replay.h, harness.c); compiling; then docs
 - XLL green under wine. next: coverage rust test, docs (fortran README, docs/fortran*.md, functions.md, CHANGELOG), gate parts
 - coverage test, docs, gate step committed; running full gate in background
+- 2026-12-25T16:17:55Z launcher: no commit for 60 s; 396 s elapsed. Files changed so far: CHANGELOG.md, docs/excel-xll.md, docs/pages/functions.md, docs/worker-notes/demand-5fb8ab5e0aeb4a389cb2559f9fc5db13.md, excel-xll/src/udf_list.h, excel-xll/src/xll.c, excel-xll/tests/harness.c, excel-xll/tests/replay.h, fortran/README.md, fortran/src/ricemath_astro_obs.f90, fortran/test/replay_dispatch.f90, fortran/test/spectrum_replay.f90.
