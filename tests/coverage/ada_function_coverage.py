@@ -61,8 +61,10 @@ def ada_functions(ada_dir: Path = ADA_DIR) -> set[str]:
     names = set()
     for spec in ada_dir.glob("*.ads"):
         text = re.sub(r"--[^\n]*", "", spec.read_text())
-        for decl in re.finditer(r"\b(?:function|procedure)\s+(\w+)", text, re.IGNORECASE):
-            names.add(decl.group(1).lower())
+        names.update(
+            decl.group(1).lower()
+            for decl in re.finditer(r"\b(?:function|procedure)\s+(\w+)", text, re.IGNORECASE)
+        )
     return names
 
 

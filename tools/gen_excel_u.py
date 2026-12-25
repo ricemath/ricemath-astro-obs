@@ -14,18 +14,42 @@ GROUP_1 = 25
 # Group 2: the functions that group 1 left out. Each has a measured C function and a plain Excel
 # function; the next group may add the others of the list.
 GROUP_2 = (
-    "plate_scale size_from_angle focal_plane_angle focal_plane_offset diffraction_limit "
-    "signal_to_noise exposure_time limiting_source_rate optical_depth_power_law "
-    "angstrom_exponent rayleigh_optical_depth zenith_distance_rate parallactic_angle_rate "
-    "apparent_magnitude magnitude_error_from_snr refraction_shell_from_apparent "
-    "refraction_shell_from_true signal_to_noise_ccd exposure_time_ccd "
-    "limiting_source_rate_ccd ozone_column_from_dobson ozone_extinction_magnitude"
-).split()
+    "plate_scale",
+    "size_from_angle",
+    "focal_plane_angle",
+    "focal_plane_offset",
+    "diffraction_limit",
+    "signal_to_noise",
+    "exposure_time",
+    "limiting_source_rate",
+    "optical_depth_power_law",
+    "angstrom_exponent",
+    "rayleigh_optical_depth",
+    "zenith_distance_rate",
+    "parallactic_angle_rate",
+    "apparent_magnitude",
+    "magnitude_error_from_snr",
+    "refraction_shell_from_apparent",
+    "refraction_shell_from_true",
+    "signal_to_noise_ccd",
+    "exposure_time_ccd",
+    "limiting_source_rate_ccd",
+    "ozone_column_from_dobson",
+    "ozone_extinction_magnitude",
+)
 # Group 3: the ten that are left, so that each measured C function has a _U function.
 GROUP_3 = (
-    "st_magnitude flux_density_from_st flux_nu_from_lambda flux_lambda_from_nu angular_size "
-    "dawes_limit seeing_fwhm_fried seeing_fwhm_power surface_brightness ozone_optical_depth"
-).split()
+    "st_magnitude",
+    "flux_density_from_st",
+    "flux_nu_from_lambda",
+    "flux_lambda_from_nu",
+    "angular_size",
+    "dawes_limit",
+    "seeing_fwhm_fried",
+    "seeing_fwhm_power",
+    "surface_brightness",
+    "ozone_optical_depth",
+)
 PRINT_WIDTH = 100  # the prettier line width of excel/package.json
 ROW = re.compile(r'^UDF\((\w+), (\w+), (\w+), "((?:[^"\\]|\\.)*)", "([^"]*)"\)$', re.MULTILINE)
 ONE_ROW = "one row: value, std_dev, note"
