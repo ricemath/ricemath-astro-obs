@@ -264,3 +264,20 @@ One Linux/amd64 run on Intel Xeon E5-2650 v4 used `GOMAXPROCS=2 go test -run '^$
 | `BenchmarkSignalToNoiseCgo` | 610.1 |
 | `BenchmarkAirmassPlaneParallelGo` | 59.64 |
 | `BenchmarkAirmassPlaneParallelCgo` | 363.1 |
+
+## Settings
+
+The package `astroobs` has the record `Settings` with the same keys, errors and written text as the Rust crate (see [the settings page](pages/settings.md)). Nothing is read when the package starts: a program calls the readers itself.
+
+```go
+s := astroobs.DefaultSettings()
+s.AbZeroPoint = 48.5                              // as an attribute
+_ = s.Set("rayleigh_exponent", 3.5)                // by key
+_ = s.SetNamed("velocity_convention", "radio")     // a named set
+_, err := s.ApplyYAML("astroobs:\n  dawes_coefficient: 120\n")   // .yml text
+f, err := astroobs.SettingsFromFile("ricemath.yml") // a .yml file by its name
+e, err := astroobs.SettingsFromEnv()                // RICEMATH_ASTROOBS_* variables
+mag, err := astroobs.AbMagnitudeWith(&s, 2.0)       // a function with the settings
+```
+
+An error is a `*ConfigError` with `Kind`, `Line` and the byte range `Start`, `End`; an error changes nothing. `Fingerprint()` returns the 64 bit hash of `YAML()`; for the defaults it equals the Rust value. The `_with` functions are `DustExtinctionRatioWith`, `DustExtinctionCoefficientWith`, `DustExtinctionMagnitudeWith`, `StellarColourExcessWith`, `AirRefractivityWith`, `AirWavelengthFromVacuumWith`, `VacuumWavelengthFromAirWith`, `VelocityFromRedshiftWith`, `RedshiftFromVelocityWith`, `VelocityFromWavelengthWith`, `AbMagnitudeWith`, `FluxDensityFromAbWith`, `StMagnitudeWith`, `FluxDensityFromStWith`, `DawesLimitWith`, `SeeingFWHMFriedWith`, `SeeingFWHMPowerWith` and `RayleighOpticalDepthWith`. With `DefaultSettings()` each gives the result of the plain function. The `_with_u` forms are not in Go yet.
