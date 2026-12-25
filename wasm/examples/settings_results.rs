@@ -4,9 +4,18 @@
 //! fingerprint (hex) of the record after the case, or `err`, the kind name and line, start, end.
 //! The first line is `default` and the fingerprint of the defaults. Go, Ada and Node tests read
 //! this output; no expected value is typed in them.
+use std::io::Write as _;
+
 use ricemath_astro_obs::config::ConfigError;
 use ricemath_astro_obs::fluxdensity;
 use ricemath_astro_obs::settings::Settings;
+
+/// Writes one line to stdout; a closed pipe ends the program quietly.
+macro_rules! out {
+    ($($a:tt)*) => {
+        let _ = writeln!(std::io::stdout().lock(), $($a)*);
+    };
+}
 
 fn unescape(s: &str) -> String {
     let mut out = String::new();
@@ -50,12 +59,12 @@ fn main() {
         ] {
             let mut s = Settings::DEFAULT;
             let _ = s.set_named(key, name);
-            println!("## {name}\n{}", s.yaml());
+            out!("## {name}\n{}", s.yaml());
         }
         return;
     }
     let text = std::fs::read_to_string(&path).unwrap_or_default();
-    println!("default\t{:016x}", Settings::DEFAULT.fingerprint());
+    out!("default\t{:016x}", Settings::DEFAULT.fingerprint());
     for line in text
         .lines()
         .filter(|l| !l.starts_with('#') && !l.is_empty())
@@ -74,18 +83,18 @@ fn main() {
                 s.set_named(k, v).map(|()| 1)
             }
         };
-        println!("{}", show(r, &s));
+        out!("{}", show(r, &s));
     }
     // One function: the plain call, the default record and a changed AB zero point (argument 2).
     let mut changed = Settings::DEFAULT;
     let _ = changed.set("ab_zero_point", 48.5);
     let bits = |r: Result<f64, ricemath_astro_obs::Error>| r.map_or(0, f64::to_bits);
-    println!("plain\t{:016x}", bits(fluxdensity::ab_magnitude(2.0)));
-    println!(
+    out!("plain\t{:016x}", bits(fluxdensity::ab_magnitude(2.0)));
+    out!(
         "with_default\t{:016x}",
         bits(fluxdensity::ab_magnitude_with(&Settings::DEFAULT, 2.0))
     );
-    println!(
+    out!(
         "with_changed\t{:016x}",
         bits(fluxdensity::ab_magnitude_with(&changed, 2.0))
     );
