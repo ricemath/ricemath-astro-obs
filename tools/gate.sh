@@ -607,6 +607,9 @@ else
   gprbuild -P ada/ricemath_astro_obs.gpr -XRICEMATH_ADA_OBJ="$ADA_OBJ" -p -q
 fi
 
+step "Ada: each C function with an uncertainty form has one in ada/ (coverage test)"
+python3 -I tests/test_bdd_ada_uncertain_coverage.py
+
 step "Ada: gnatformat --check"
 if ada_missing gnatformat; then echo "SKIPPED: gnatformat"
 else
