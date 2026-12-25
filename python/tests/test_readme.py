@@ -34,7 +34,14 @@ def test_every_example_output_matches_the_readme() -> None:
 
 
 DOUBLE_ONLY = frozenset(
-    re.findall(r"^(\w+): ", (ROOT / "python/pyrmathastroobs/_functions.py").read_text(encoding="utf-8").split('_DOUBLE_ONLY_TABLE = """', 1)[1].split('"""', 1)[0], re.MULTILINE)
+    re.findall(
+        r"^(\w+): ",
+        (ROOT / "python/pyrmathastroobs/_functions.py")
+        .read_text(encoding="utf-8")
+        .split('_DOUBLE_ONLY_TABLE = """', 1)[1]
+        .split('"""', 1)[0],
+        re.MULTILINE,
+    )
 )
 
 

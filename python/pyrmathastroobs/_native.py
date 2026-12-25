@@ -149,8 +149,13 @@ def _declare(lib: ctypes.CDLL) -> None:
     for name, letters in DOUBLE_ONLY.items():
         function = getattr(lib, f"rm_astroobs_{name}")
         function.argtypes = [
-            ctypes.c_int32 if letter == "i" else ctypes.POINTER(scalar) if letter == "o" else
-            ctypes.POINTER(Detail) if letter == "e" else scalar
+            ctypes.c_int32
+            if letter == "i"
+            else ctypes.POINTER(scalar)
+            if letter == "o"
+            else ctypes.POINTER(Detail)
+            if letter == "e"
+            else scalar
             for letter in letters
         ]
         function.restype = ctypes.c_int32
