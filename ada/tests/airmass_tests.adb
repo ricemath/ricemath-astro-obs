@@ -17,6 +17,87 @@ package body Airmass_Tests is
 
    type Case_Type is new AUnit.Test_Cases.Test_Case with null record;
 
+   --  Replay of tests/data/airmass_formulas.tsv with the tolerance of the
+   --  Rust test matches_reference_table, and one invalid input each.
+   procedure Test_Formulas (T : in out AUnit.Test_Cases.Test_Case'Class) is
+      pragma Unreferenced (T);
+      Path  : constant String :=
+        (if Ada.Directories.Exists ("../tests/data/airmass_formulas.tsv")
+         then "../tests/data/airmass_formulas.tsv"
+         else "tests/data/airmass_formulas.tsv");
+      Input : Ada.Text_IO.File_Type;
+      Rows  : Natural := 0;
+      Pi    : constant Long_Float := 3.141592653589793;
+      Bad   : constant array (1 .. 2) of Long_Float := [-0.1, 2.0];
+
+      function Run (Name : String; Z : Long_Float) return F64.Result is
+      begin
+         if Name = "airmass_young_irvine" then
+            return F64.Airmass_Young_Irvine (Z);
+         elsif Name = "airmass_hardie" then
+            return F64.Airmass_Hardie (Z);
+         elsif Name = "airmass_rozenberg" then
+            return F64.Airmass_Rozenberg (Z);
+         elsif Name = "airmass_kasten_young" then
+            return F64.Airmass_Kasten_Young (Z);
+         elsif Name = "airmass_young" then
+            return F64.Airmass_Young (Z);
+         elsif Name = "airmass_pickering" then
+            return F64.Airmass_Pickering (Z);
+         end if;
+         raise Program_Error with "unknown formula " & Name;
+      end Run;
+   begin
+      Ada.Text_IO.Open (Input, Ada.Text_IO.In_File, Path);
+      while not Ada.Text_IO.End_Of_File (Input) loop
+         declare
+            Line : constant String := Ada.Text_IO.Get_Line (Input);
+            Row  : Cells;
+            N    : Natural;
+         begin
+            if Line'Length > 0 and then Line (Line'First) /= '#' then
+               Split (Line, Row, N);
+               Assert (N = 3, "three columns");
+               declare
+                  Name : constant String := To_String (Row (1));
+                  Zd   : constant Long_Float :=
+                    Long_Float'Value (To_String (Row (2)));
+                  Want : constant Long_Float :=
+                    Long_Float'Value (To_String (Row (3)));
+                  Got  : constant F64.Result := Run (Name, Zd * Pi / 180.0);
+               begin
+                  Assert (Got.Ok, Name & " fails in its range");
+                  Assert
+                    (abs (Got.Value - Want)
+                     <= 1.0e-12 * Long_Float'Max (abs Want, 1.0),
+                     Name & " at" & Zd'Image & " degrees");
+                  Rows := Rows + 1;
+               end;
+            end if;
+         end;
+      end loop;
+      Ada.Text_IO.Close (Input);
+      Assert (Rows = 111, "reference rows:" & Rows'Image);
+      for Z of Bad loop
+         Assert
+           (not F64.Airmass_Young_Irvine (Z).Ok
+            and then not F64.Airmass_Hardie (Z).Ok
+            and then not F64.Airmass_Rozenberg (Z).Ok
+            and then not F64.Airmass_Kasten_Young (Z).Ok
+            and then not F64.Airmass_Young (Z).Ok
+            and then not F64.Airmass_Pickering (Z).Ok,
+            "out of range zenith is refused");
+      end loop;
+      declare
+         E : constant F64.Result := F64.Airmass_Young (-1.0);
+      begin
+         Assert
+           (not E.Ok and then E.Failure.Kind = Invalid_Input
+            and then E.Failure.Name.all = "zenith",
+            "zenith error");
+      end;
+   end Test_Formulas;
+
    overriding function Name (T : Case_Type) return AUnit.Message_String;
    overriding procedure Register_Tests (T : in out Case_Type);
 
@@ -315,6 +396,8 @@ package body Airmass_Tests is
       Register_Routine
         (T, Test_Horizon'Access, "Rust test horizon_and_the_branch");
       Register_Routine (T, Test_Errors'Access, "Error order and texts");
+      Register_Routine
+        (T, Test_Formulas'Access, "Six interpolative formulas");
       Register_Routine (T, Test_Rising'Access, "Rust test rising airmass");
       Register_Routine (T, Test_Precision'Access, "Rust test horizon and f32");
    end Register_Tests;

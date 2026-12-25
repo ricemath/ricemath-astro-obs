@@ -116,7 +116,7 @@ is
       return Real (Whole) + Frac;
    end Dec;
 
-   function Check (Zenith, Top : Real; Why : access constant String)
+   function Check (Zenith, Top : Real; Why : Text)
      return Result
    is
    begin
@@ -209,7 +209,8 @@ is
       end if;
       Z_Deg := Zenith * 180.0 / Pi_Real;
       H := Real'Max (90.0 - Z_Deg, 0.0);
-      H_Pow := Fns.Exp (Dec (1, 1000) * Fns.Log (H));
+      H_Pow := (if H > 0.0 then Fns.Exp (Dec (1, 1000) * Fns.Log (H))
+                else 0.0);
       Arg_Deg := H + 244.0 / (165.0 + 47.0 * H_Pow);
       return Value_Of (1.0 / Fns.Sin (Arg_Deg * Pi_Real / 180.0));
    end Airmass_Pickering;
