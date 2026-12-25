@@ -340,9 +340,7 @@ def _install() -> None:
 _install()
 
 
-def load_env_file(
-    path: str | os.PathLike[str], target: Settings | None = None
-) -> Settings:
+def load_env_file(path: str | os.PathLike[str], target: Settings | None = None) -> Settings:
     """Apply a `.env` file to `target` (default: the module object `settings`) and return it.
 
     It does not change `os.environ`.
@@ -396,10 +394,18 @@ _DEFAULT_FINGERPRINT = Settings().fingerprint()
 def _with_function(name: str) -> Callable[..., float]:
     params = _WITH[name].split()
     function = getattr(LIB, f"rm_astroobs_{name}_with")
-    function.argtypes = [_C.c_void_p, *([_C.c_double] * len(params)), _C.POINTER(_C.c_double), _C.POINTER(Detail)]
+    function.argtypes = [
+        _C.c_void_p,
+        *([_C.c_double] * len(params)),
+        _C.POINTER(_C.c_double),
+        _C.POINTER(Detail),
+    ]
     function.restype = _C.c_int32
     signature = inspect.Signature(
-        [inspect.Parameter(p, inspect.Parameter.POSITIONAL_OR_KEYWORD, annotation=float) for p in params]
+        [
+            inspect.Parameter(p, inspect.Parameter.POSITIONAL_OR_KEYWORD, annotation=float)
+            for p in params
+        ]
     )
 
     def call(used: Settings, *args: object, **kwargs: object) -> float:
@@ -413,7 +419,9 @@ def _with_function(name: str) -> Callable[..., float]:
     return call
 
 
-def wrap_settings(functions: Mapping[str, Callable[..., object]]) -> dict[str, Callable[..., object]]:
+def wrap_settings(
+    functions: Mapping[str, Callable[..., object]],
+) -> dict[str, Callable[..., object]]:
     """Give each function that has a `_with` form the argument `settings=`.
 
     The signature that `inspect` shows stays the one without it. A call without `settings=` that

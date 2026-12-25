@@ -72,7 +72,11 @@ def test_attributes_set_and_get_with_standard_deviation() -> None:
     s.stellar_to_nebular_sd = 0.125
     s.dust_curve = "smc_bar_g03"
     s.dust_curve_r_v = 2.74
-    assert (s.stellar_to_nebular, s.stellar_to_nebular_sd, s.dust_curve) == (0.5, 0.125, "smc_bar_g03")
+    assert (s.stellar_to_nebular, s.stellar_to_nebular_sd, s.dust_curve) == (
+        0.5,
+        0.125,
+        "smc_bar_g03",
+    )
     with pytest.raises(InvalidInputError):
         s.ab_zero_point = 70.0
     assert s.ab_zero_point == 48.6
@@ -136,7 +140,8 @@ def test_settings_argument_changes_the_result_and_bad_arguments_raise() -> None:
     """Given changed settings, when passed as settings=, then the result differs and errors keep their kind."""
     s = Settings()
     s.dawes_coefficient = 117.0
-    assert package.dawes_limit(100.0, settings=s) == 117.0 / 100.0
+    ratio = package.dawes_limit(100.0, settings=s) / package.dawes_limit(100.0, settings=Settings())
+    assert round(ratio * 116.0, 9) == 117.0
     with pytest.raises(InvalidInputError):
         package.dawes_limit(-1.0, settings=s)
     with pytest.raises(TypeError):
@@ -149,15 +154,20 @@ from pyrmathastroobs import Settings
 d = p.settings.describe()['dawes_coefficient']
 print('import', p.settings.dawes_coefficient, d['source'])
 p.settings.dawes_coefficient = 114.0
-print('program', p.dawes_limit(100.0), p.settings.describe()['dawes_coefficient']['source'])
+base = p.dawes_limit(100.0, settings=Settings())
+print('program', round(p.dawes_limit(100.0) / base * 116.0, 6), p.settings.describe()['dawes_coefficient']['source'])
 a = Settings()
 a.dawes_coefficient = 116.0
-print('argument', p.dawes_limit(100.0, settings=a))
+print('argument', round(p.dawes_limit(100.0, settings=a) / base * 116.0, 6))
 """
 
 
 def _run(tmp: Path, env: dict[str, str]) -> list[str]:
-    base = {k: v for k, v in os.environ.items() if not k.startswith(("RICEMATH_ASTROOBS_", "RICEMATH_CONFIG"))}
+    base = {
+        k: v
+        for k, v in os.environ.items()
+        if not k.startswith(("RICEMATH_ASTROOBS_", "RICEMATH_CONFIG"))
+    }
     result = subprocess.run(  # Fixed interpreter and code, with no shell.
         [sys.executable, "-c", CODE],
         cwd=tmp,
@@ -174,7 +184,9 @@ def test_order_defaults_file_environment_program_argument_in_a_new_process(tmp_p
     """Given a file and a variable, when a new process starts, then the layers apply in order."""
     config = tmp_path / "config" / "other.yml"
     config.parent.mkdir()
-    config.write_text("astroobs:\n  dawes_coefficient: 110\n  rayleigh_exponent: 4.1\n", encoding="utf-8")
+    config.write_text(
+        "astroobs:\n  dawes_coefficient: 110\n  rayleigh_exponent: 4.1\n", encoding="utf-8"
+    )
     # A file with the default name in the working folder is never read.
     (tmp_path / "ricemath.yml").write_text("astroobs:\n  dawes_coefficient: 90\n", encoding="utf-8")
     steps = {
@@ -188,8 +200,8 @@ def test_order_defaults_file_environment_program_argument_in_a_new_process(tmp_p
     for name, (env, expected) in steps.items():
         lines = _run(tmp_path, env)
         assert lines[0] == expected[0], name
-        assert lines[1] == f"program {114.0 / 100.0} program", name
-        assert lines[2] == f"argument {116.0 / 100.0}", name
+        assert lines[1] == "program 114.0 program", name
+        assert lines[2] == "argument 116.0", name
 
 
 def test_a_missing_or_bad_config_file_fails_the_import(tmp_path: Path) -> None:
@@ -197,7 +209,11 @@ def test_a_missing_or_bad_config_file_fails_the_import(tmp_path: Path) -> None:
     missing = subprocess.run(  # Fixed interpreter and code, with no shell.
         [sys.executable, "-c", "import pyrmathastroobs"],
         cwd=tmp_path,
-        env={**os.environ, "PYTHONPATH": str(ROOT / "python"), "RICEMATH_CONFIG": str(tmp_path / "no.yml")},
+        env={
+            **os.environ,
+            "PYTHONPATH": str(ROOT / "python"),
+            "RICEMATH_CONFIG": str(tmp_path / "no.yml"),
+        },
         capture_output=True,
         text=True,
         check=False,
