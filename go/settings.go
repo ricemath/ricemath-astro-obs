@@ -616,7 +616,7 @@ func (s *Settings) YAML() string {
 	rv, rsd := s.RV(), s.RVStdDev()
 	line("    r_v: ", numText(rv, rsd == 0), "   # ", cite)
 	if rsd != 0 {
-		line("    r_v_sd: ", numText(rsd, true), "   # ", cite)
+		line("    r_v_sd: ", numText(rsd, false), "   # ", cite)
 	}
 	for _, r := range dustLayout(s.DustCurve) {
 		for j := 0; j < max(r.n, 1); j++ {
@@ -632,7 +632,7 @@ func (s *Settings) YAML() string {
 	}
 	line("  stellar_to_nebular: ", numText(s.StellarToNebular, s.StellarToNebularStdDev == 0), "   # calzetti00")
 	if s.StellarToNebularStdDev != 0 {
-		line("  stellar_to_nebular_sd: ", numText(s.StellarToNebularStdDev, true), "   # calzetti00")
+		line("  stellar_to_nebular_sd: ", numText(s.StellarToNebularStdDev, false), "   # calzetti00")
 	}
 	airCite := "greisen2006"
 	if _, ok := s.AirIndex.Formula.(VacuumTwoTerm); ok {
