@@ -263,7 +263,7 @@ R : constant Inst.Result := Inst.Refraction_Shell_From_True (True_Zenith => 0.7,
 --  R.Value = 2.46167171382594E-04 (Long_Float)
 ```
 
-The `Refraction` package has no form with an uncertainty yet (no `Measured` overload); this is open work.
+The `Refraction` package has `Measured` overloads of its functions; see the section on numbers with an uncertainty below.
 
 Not in this language: dawes_limit, seeing_fwhm_fried, seeing_fwhm_power
 
@@ -1522,7 +1522,55 @@ Plain calls come first and do not change: `Dawes_Limit (100.0)` returns the same
 
 The same names also take `Measured` inputs (a `Value` and a `Std_Dev`) from the package `Unc` of the instance, in the plain argument order. The deviation has the unit of its input. The result is a `Propagated` record with `Value`, `Std_Dev`, the `Gradient` and a note. Inputs are uncorrelated unless you pass a `Correlation` matrix.
 
-Today the overloads exist for `Dawes_Limit`, `Seeing_Fwhm_Fried`, `Seeing_Fwhm_Power`, the magnitude, flux density, extinction, air mass, plate scale and refraction functions, and, in this part, `Airmass_Exponential` (`Chapman`), `Hour_Angle_At_Zenith_Distance` (`Horizon`) and `Exposure_Time`, `Exposure_Time_Ccd`, `Limiting_Source_Rate` and `Limiting_Source_Rate_Ccd` (`Snr`). Run `python3 tests/test_bdd_ada_uncertain_coverage.py` to list the functions that have no `Measured` form yet.
+Every function that has a `_u` or `_propagate` form in the C header has a `Measured` overload in `ada/`. The gate runs `python3 -I tests/test_bdd_ada_uncertain_coverage.py` and fails with the name of each function that has none. The functions are: `AB_Magnitude`, `Absolute_Magnitude`, `Airmass_Exponential`, `Airmass_Plane_Parallel`, `Airmass_Spherical`, `Angstrom_Exponent`, `Angular_Size`, `Apparent_Magnitude`, `Count_Rate`, `Dawes_Limit`, `Differential_Refraction`, `Diffraction_Limit`, `Distance_From_Modulus`, `Distance_Modulus`, `Exposure_Time`, `Exposure_Time_Ccd`, `Extinction_From_Optical_Depth`, `Extra_Atmospheric_Magnitude`, `Flux_Density_From_AB`, `Flux_Density_From_ST`, `Flux_Lambda_From_Nu`, `Flux_Nu_From_Lambda`, `Flux_Ratio_From_Magnitude`, `Focal_Plane_Angle`, `Focal_Plane_Offset`, `Hour_Angle_At_Zenith_Distance`, `Limiting_Source_Rate`, `Limiting_Source_Rate_Ccd`, `Magnitude_Error_From_Snr`, `Magnitude_From_Flux_Ratio`, `Magnitude_Per_Pixel`, `Magnitude_Sum`, `Observed_Magnitude`, `Optical_Depth_From_Extinction`, `Optical_Depth_Power_Law`, `Ozone_Column_From_Dobson`, `Ozone_Extinction_Magnitude`, `Ozone_Optical_Depth`, `Parallactic_Angle`, `Parallactic_Angle_Rate`, `Plate_Scale`, `Rayleigh_Optical_Depth`, `Refraction_From_Apparent`, `Refraction_From_True`, `Refraction_Shell_From_Apparent`, `Refraction_Shell_From_True`, `Refraction_Tan_Series`, `ST_Magnitude`, `Seeing_Fwhm_Fried`, `Seeing_Fwhm_Power`, `Signal_To_Noise`, `Signal_To_Noise_Ccd`, `Size_From_Angle`, `Surface_Brightness`, `Transmission`, `Zenith_Distance`, `Zenith_Distance_Rate`.
+
+The program below is `ada/examples/doc_uncertain.adb`. It has one plain call and one call with an uncertainty. The result shows the value, the standard deviation, the gradient and the note (empty here, because no input is near a limit). A test builds and runs it and compares its output with this page.
+
+<!-- example code of ada/examples/doc_uncertain.adb -->
+```ada
+--  The uncertainty example of docs/ada.md: a plain call and a Measured call.
+with Ada.Long_Float_Text_IO;
+with Ada.Text_IO;
+with Doc_Uncertain_Pkg;
+
+procedure Doc_Uncertain is
+   package Air renames Doc_Uncertain_Pkg.Air;
+   package Unc renames Air.Unc;
+
+   function Image (Value : Long_Float) return String is
+      Buffer : String (1 .. 24);
+   begin
+      Ada.Long_Float_Text_IO.Put (Buffer, Value, Aft => 6, Exp => 0);
+      for I in Buffer'Range loop
+         if Buffer (I) /= ' ' then
+            return Buffer (I .. Buffer'Last);
+         end if;
+      end loop;
+      return Buffer;
+   end Image;
+
+   Plain : constant Air.Result := Air.Airmass_Plane_Parallel (1.0);
+   P     : constant Unc.Propagated :=
+     Air.Airmass_Plane_Parallel (Unc.Make (1.0, 0.01));
+begin
+   Ada.Text_IO.Put_Line ("plain airmass: " & Image (Plain.Value));
+   Ada.Text_IO.Put_Line ("value: " & Image (P.Value));
+   Ada.Text_IO.Put_Line ("std dev: " & Image (P.Std_Dev));
+   Ada.Text_IO.Put_Line ("gradient: " & Image (P.Gradient (1)));
+   Ada.Text_IO.Put_Line ("note: [" & Unc.Note (P) & "]");
+end Doc_Uncertain;
+```
+
+Output:
+
+<!-- expected output of ada/examples/doc_uncertain.adb -->
+```text
+plain airmass: 1.850816
+value: 1.850816
+std dev: 0.028825
+gradient: 2.882475
+note: []
+```
 
 ```ada
 R : constant Result := Dawes_Limit (100.0);
