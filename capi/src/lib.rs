@@ -448,6 +448,9 @@ mod sel {
     use ricemath_astro_obs::dust::{self, DustCurve};
     use ricemath_astro_obs::spectrum::{self, AirIndexSet, VelocityConvention};
 
+    /// A velocity convention held by value in a type that is not `Copy`, so the export macro can pass it by reference.
+    pub(crate) struct Convention(VelocityConvention);
+
     fn bad(name: &'static str) -> Error {
         Error::InvalidInput {
             name,
@@ -478,11 +481,11 @@ mod sel {
     }
 
     /// Convention of an identifier: 0 radio, 1 optical, 2 relativistic.
-    pub(crate) fn convention(id: i32) -> Result<VelocityConvention, Error> {
+    pub(crate) fn convention(id: i32) -> Result<Convention, Error> {
         match id {
-            0 => Ok(VelocityConvention::Radio),
-            1 => Ok(VelocityConvention::Optical),
-            2 => Ok(VelocityConvention::Relativistic),
+            0 => Ok(Convention(VelocityConvention::Radio)),
+            1 => Ok(Convention(VelocityConvention::Optical)),
+            2 => Ok(Convention(VelocityConvention::Relativistic)),
             _ => Err(bad("convention")),
         }
     }
@@ -505,30 +508,18 @@ mod sel {
     pub(crate) fn vacuum_from_air(s: &AirIndexSet, w: f64) -> Result<f64, Error> {
         spectrum::vacuum_wavelength_from_air(s, w)
     }
-    #[expect(
-        clippy::trivially_copy_pass_by_ref,
-        reason = "kept: the export macro passes the chosen value by reference for every selector kind"
-    )]
-    pub(crate) fn velocity_z(c: &VelocityConvention, z: f64) -> Result<f64, Error> {
-        spectrum::velocity_from_redshift(*c, z)
+    pub(crate) fn velocity_z(c: &Convention, z: f64) -> Result<f64, Error> {
+        spectrum::velocity_from_redshift(c.0, z)
     }
-    #[expect(
-        clippy::trivially_copy_pass_by_ref,
-        reason = "kept: the export macro passes the chosen value by reference for every selector kind"
-    )]
-    pub(crate) fn z_velocity(c: &VelocityConvention, v: f64) -> Result<f64, Error> {
-        spectrum::redshift_from_velocity(*c, v)
+    pub(crate) fn z_velocity(c: &Convention, v: f64) -> Result<f64, Error> {
+        spectrum::redshift_from_velocity(c.0, v)
     }
-    #[expect(
-        clippy::trivially_copy_pass_by_ref,
-        reason = "kept: the export macro passes the chosen value by reference for every selector kind"
-    )]
     pub(crate) fn velocity_wavelength(
-        c: &VelocityConvention,
+        c: &Convention,
         w: f64,
         r: f64,
     ) -> Result<f64, Error> {
-        spectrum::velocity_from_wavelength(*c, w, r)
+        spectrum::velocity_from_wavelength(c.0, w, r)
     }
 }
 
