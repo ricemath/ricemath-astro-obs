@@ -57,8 +57,29 @@ Output of a green run: `ozone_replay ozone.tsv: rows=77 error-rows=31 skipped=1 
 
 ## Dust and spectrum functions
 
-The Fortran module does not have the 16 functions of dust curves and spectrum conventions yet (`dust_extinction_ratio`, `dust_extinction_coefficient`, `dust_extinction_magnitude`, `flux_corrected_for_extinction`, `colour_excess_from_line_ratio`, `stellar_colour_excess`, `air_refractivity`, `air_wavelength_from_vacuum`, `vacuum_wavelength_from_air`, `velocity_from_redshift`, `redshift_from_velocity`, `velocity_from_wavelength`, `line_width_km_s`, `line_width_intrinsic`, `k_correction_power_law` and `log10_nu_l_nu`). The reason: nine of them take a whole number that picks the curve, the air set or the velocity convention, and none of them has a single-precision form, but the generated entries of The Fortran module give each function a double and a single form. Call them from the C library, which has them.
+The module has the 16 functions of dust curves and spectrum conventions: `dust_extinction_ratio`,
+`dust_extinction_coefficient`, `dust_extinction_magnitude`, `flux_corrected_for_extinction`,
+`colour_excess_from_line_ratio`, `stellar_colour_excess`, `air_refractivity`,
+`air_wavelength_from_vacuum`, `vacuum_wavelength_from_air`, `velocity_from_redshift`,
+`redshift_from_velocity`, `velocity_from_wavelength`, `line_width_km_s`, `line_width_intrinsic`,
+`k_correction_power_law` and `log10_nu_l_nu`. Each has a double-precision form only, because the C
+library has no single-precision form for them. The generic name has one specific (`_f64`).
 
-## Settings
+Nine of them start with a whole number (`integer(c_int32_t)`) that picks the curve, the air set or the
+velocity convention. Curve: 0 CCM89, 1 CCM89 with O'Donnell 1994, 2 Calzetti 2000, 3 SMC bar (Gordon
+2003). Air set: 0 Ciddor 1996, 1 Peck and Reeder, 2 Edlen 1953, 3 IUGG 1999. Convention: 0 radio,
+1 optical, 2 relativistic. A number that names nothing gives status 1 and `astroobs_detail_field(detail)`
+is `curve`, `set` or `convention`.
 
-Settings are not available here. The record of settings and its config text are in the Rust crate, the C library and the packages for Python, R, Perl, Java, C# and MATLAB.
+```fortran
+real(c_double) :: n1
+integer(c_int32_t) :: status
+call air_refractivity(0_c_int32_t, 5000.0_c_double, n1, status)   ! Ciddor 1996, angstrom
+```
+
+None of the 16 has a `_propagate` export, so none has a measured form. None takes a callback.
+
+Test: `fortran/test/spectrum_replay.f90` reads `tests/data/spectrum.tsv` in place (128 rows, relative
+tolerance 1e-13), checks the dust and line functions by identity and gives one invalid input to each
+of the 16 functions. `tests/fortran_xll_coverage.rs` reads the C header and fails, naming the function,
+when the module has no specific for it.
