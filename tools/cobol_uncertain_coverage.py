@@ -17,8 +17,10 @@ def header_names(include: Path) -> set[str]:
     names: set[str] = set()
     for path in sorted(include.glob("*.h")):
         text = path.read_text(encoding="utf-8")
-        for name in re.findall(r"rm_astroobs_(\w+?)_(?:u|propagate)\(", text):
-            names.add(name.removesuffix("_f32"))
+        names.update(
+            name.removesuffix("_f32")
+            for name in re.findall(r"rm_astroobs_(\w+?)_(?:u|propagate)\(", text)
+        )
     return names
 
 
