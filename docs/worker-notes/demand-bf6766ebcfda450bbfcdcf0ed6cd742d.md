@@ -3,3 +3,4 @@
 - Run gate tools/gate.sh last.
 - fixed tests/fixtures.rs PLAN array 39->45; running gate
 - 2026-12-25T02:01:21Z launcher: no commit for 60 s; 91 s elapsed. Files changed so far: docs/worker-notes/demand-bf6766ebcfda450bbfcdcf0ed6cd742d.md, tests/fixtures.rs.
+- 2026-12-25T02:02:53Z launcher: no commit for 60 s; 182 s elapsed. Files changed so far: docs/uncertainty-scope.md, docs/worker-notes/demand-bf6766ebcfda450bbfcdcf0ed6cd742d.md, tests/fixtures.rs.
