@@ -662,6 +662,135 @@ contains
         call magnitude_total(real(a(1:n), c_float), r32, status, detail)
         res(1) = real(r32, c_double)
       end if
+    case ("dust_extinction_ratio")
+      if (n /= 3) return
+      if (lane == 64) then
+        call dust_extinction_ratio(int(a(1), c_int32_t), a(2), a(3), r64, status, detail)
+        res(1) = r64
+      else
+        known = .false.
+      end if
+    case ("dust_extinction_coefficient")
+      if (n /= 3) return
+      if (lane == 64) then
+        call dust_extinction_coefficient(int(a(1), c_int32_t), a(2), a(3), r64, status, detail)
+        res(1) = r64
+      else
+        known = .false.
+      end if
+    case ("dust_extinction_magnitude")
+      if (n /= 4) return
+      if (lane == 64) then
+        call dust_extinction_magnitude(int(a(1), c_int32_t), a(2), a(3), a(4), r64, status, &
+          detail)
+        res(1) = r64
+      else
+        known = .false.
+      end if
+    case ("flux_corrected_for_extinction")
+      if (n /= 2) return
+      if (lane == 64) then
+        call flux_corrected_for_extinction(a(1), a(2), r64, status, detail)
+        res(1) = r64
+      else
+        known = .false.
+      end if
+    case ("colour_excess_from_line_ratio")
+      if (n /= 4) return
+      if (lane == 64) then
+        call colour_excess_from_line_ratio(a(1), a(2), a(3), a(4), r64, status, detail)
+        res(1) = r64
+      else
+        known = .false.
+      end if
+    case ("stellar_colour_excess")
+      if (n /= 2) return
+      if (lane == 64) then
+        call stellar_colour_excess(a(1), a(2), r64, status, detail)
+        res(1) = r64
+      else
+        known = .false.
+      end if
+    case ("air_refractivity")
+      if (n /= 2) return
+      if (lane == 64) then
+        call air_refractivity(int(a(1), c_int32_t), a(2), r64, status, detail)
+        res(1) = r64
+      else
+        known = .false.
+      end if
+    case ("air_wavelength_from_vacuum")
+      if (n /= 2) return
+      if (lane == 64) then
+        call air_wavelength_from_vacuum(int(a(1), c_int32_t), a(2), r64, status, detail)
+        res(1) = r64
+      else
+        known = .false.
+      end if
+    case ("vacuum_wavelength_from_air")
+      if (n /= 2) return
+      if (lane == 64) then
+        call vacuum_wavelength_from_air(int(a(1), c_int32_t), a(2), r64, status, detail)
+        res(1) = r64
+      else
+        known = .false.
+      end if
+    case ("velocity_from_redshift")
+      if (n /= 2) return
+      if (lane == 64) then
+        call velocity_from_redshift(int(a(1), c_int32_t), a(2), r64, status, detail)
+        res(1) = r64
+      else
+        known = .false.
+      end if
+    case ("redshift_from_velocity")
+      if (n /= 2) return
+      if (lane == 64) then
+        call redshift_from_velocity(int(a(1), c_int32_t), a(2), r64, status, detail)
+        res(1) = r64
+      else
+        known = .false.
+      end if
+    case ("velocity_from_wavelength")
+      if (n /= 3) return
+      if (lane == 64) then
+        call velocity_from_wavelength(int(a(1), c_int32_t), a(2), a(3), r64, status, detail)
+        res(1) = r64
+      else
+        known = .false.
+      end if
+    case ("line_width_km_s")
+      if (n /= 2) return
+      if (lane == 64) then
+        call line_width_km_s(a(1), a(2), r64, status, detail)
+        res(1) = r64
+      else
+        known = .false.
+      end if
+    case ("line_width_intrinsic")
+      if (n /= 2) return
+      if (lane == 64) then
+        call line_width_intrinsic(a(1), a(2), r64, status, detail)
+        res(1) = r64
+      else
+        known = .false.
+      end if
+    case ("k_correction_power_law")
+      if (n /= 2) return
+      if (lane == 64) then
+        call k_correction_power_law(a(1), a(2), r64, status, detail)
+        res(1) = r64
+      else
+        known = .false.
+      end if
+    case ("log10_nu_l_nu")
+      if (n /= 3) return
+      if (lane == 64) then
+        call log10_nu_l_nu(a(1), a(2), a(3), r64, status, detail)
+        res(1) = r64
+      else
+        known = .false.
+      end if
     case default
       known = .false.
     end select

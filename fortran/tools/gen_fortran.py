@@ -14,28 +14,6 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parent.parent.parent
 HEADER = ROOT / "capi/include/ricemath_astroobs.h"
 KINDS = {"double": "c_double", "float": "c_float"}
-# Dust and spectrum exports that this binding does not offer yet: they have a whole-number
-# selector or no single-precision twin, which the generic specifics of this module do not model.
-NOT_OFFERED = frozenset(
-    {
-        "dust_extinction_ratio",
-        "dust_extinction_coefficient",
-        "dust_extinction_magnitude",
-        "flux_corrected_for_extinction",
-        "colour_excess_from_line_ratio",
-        "stellar_colour_excess",
-        "air_refractivity",
-        "air_wavelength_from_vacuum",
-        "vacuum_wavelength_from_air",
-        "velocity_from_redshift",
-        "redshift_from_velocity",
-        "velocity_from_wavelength",
-        "line_width_km_s",
-        "line_width_intrinsic",
-        "k_correction_power_law",
-        "log10_nu_l_nu",
-    }
-)
 PROTO = re.compile(r"^int32_t rm_astroobs_(\w+)\((.*)\);$")
 
 
@@ -47,15 +25,17 @@ def parse() -> list[dict]:
         if not m or m.group(1) == "error_kind":
             continue
         name, params = m.group(1), [p.strip() for p in m.group(2).split(", ")]
-        if name in NOT_OFFERED:
-            continue
         lane = "f32" if name.endswith("_f32") else "f64"
         base = name[:-4] if lane == "f32" else name
         kind = KINDS["float" if lane == "f32" else "double"]
         inputs = []
+        ints = []
         shape = "scalar"
         for p in params[:-2]:
-            if p.startswith("size_t"):
+            if p.startswith("int32_t "):
+                ints.append(p.split()[-1])
+                inputs.append(p.split()[-1])
+            elif p.startswith("size_t"):
                 shape = "arrays"
             elif p.startswith("const"):
                 inputs.append(p.split("*")[1].strip())
@@ -65,7 +45,9 @@ def parse() -> list[dict]:
             shape = "fit" if base == "langley_fit" else "total"
             if shape == "total" and sum(p.startswith("size_t") for p in params) > 1:
                 shape = "table"
-        funcs.append({"base": base, "lane": lane, "kind": kind, "args": inputs, "shape": shape})
+        funcs.append(
+            {"base": base, "lane": lane, "kind": kind, "args": inputs, "shape": shape, "ints": ints}
+        )
         if shape == "table":
             funcs[-1]["arrs"] = inputs[:2]
             funcs[-1]["scalars"] = inputs[2:]
@@ -323,6 +305,13 @@ module ricemath_astro_obs
 """
 
 
+def decl_arg(f: dict, a: str, attr: str) -> str:
+    """Return the declaration of one scalar argument: a whole-number selector or a real."""
+    if a in f["ints"]:
+        return f"      integer(c_int32_t), {attr} :: {a}"
+    return f"      real({f['kind']}), {attr} :: {a}"
+
+
 def c_interface(f: dict) -> str:
     """Return the interface body of one C function."""
     n, kind, lane = f["base"], f["kind"], f["lane"]
@@ -377,7 +366,7 @@ def c_interface(f: dict) -> str:
             ]
         )
     names = [*f["args"], "out", "detail"]
-    decl = [f"      real({kind}), value :: {a}" for a in f["args"]]
+    decl = [decl_arg(f, a, "value") for a in f["args"]]
     decl += ["      type(c_ptr), value :: out", "      type(c_ptr), value :: detail"]
     return "\n".join(
         [
@@ -398,7 +387,7 @@ def wrapper(f: dict) -> str:
     if f["shape"] == "scalar":
         names = [*f["args"], "out", "status", "detail"]
         body = [fill(f"  subroutine {sub}(", names, ")")]
-        body += [f"    real({kind}), intent(in) :: {a}" for a in f["args"]]
+        body += [decl_arg(f, a, "intent(in)")[2:] for a in f["args"]]
         body += [
             f"    real({kind}), intent(out), target :: out",
             "    integer(c_int32_t), intent(out) :: status",
@@ -577,7 +566,8 @@ def module_text(funcs: list[dict]) -> str:
     for b in bases:
         out.extend((f"  public :: {b}", f"  interface {b}"))
         extra = f", {b}_measured" if b in mbases else ""
-        out.extend((f"    module procedure {b}_f64, {b}_f32{extra}", f"  end interface {b}"))
+        lanes = [f"{b}_f64"] + ([f"{b}_f32"] if any(f["base"] == b and f["lane"] == "f32" for f in funcs) else [])
+        out.extend((f"    module procedure {', '.join(lanes)}{extra}", f"  end interface {b}"))
     out.append("\ncontains\n")
     out += [wrapper(f) + "\n" for f in funcs]
     out += [measured_wrapper(f) + "\n" for f in mfuncs]
@@ -626,18 +616,26 @@ def dispatch_text(funcs: list[dict]) -> str:
         out.append(f'    case ("{b}")')
         if f64["shape"] == "scalar":
             out.append(f"      if (n /= {k}) return")
-            a64 = [f"a({i + 1})" for i in range(k)]
+            a64 = [
+                f"int(a({i + 1}), c_int32_t)" if n in f64["ints"] else f"a({i + 1})"
+                for i, n in enumerate(f64["args"])
+            ]
             a32 = [f"real(a({i + 1}), c_float)" for i in range(k)]
+            if not any(g["base"] == b and g["lane"] == "f32" for g in funcs):
+                a32 = None
             out.append("      if (lane == 64) then")
             args64 = [*a64, "r64", "status", "detail"]
             out.append(fill(f"        call {b}(", args64, ")", "          "))
             out.append("        res(1) = r64")
             out.append("      else")
-            args32 = [*a32, "r32", "status", "detail"]
-            out.extend((
-                fill(f"        call {b}(", args32, ")", "          "),
-                "        res(1) = real(r32, c_double)",
-            ))
+            if a32 is None:
+                out.append("        known = .false.")
+            else:
+                args32 = [*a32, "r32", "status", "detail"]
+                out.extend((
+                    fill(f"        call {b}(", args32, ")", "          "),
+                    "        res(1) = real(r32, c_double)",
+                ))
             out.append("      end if")
         elif f64["shape"] == "table":
             ns = len(f64["scalars"])

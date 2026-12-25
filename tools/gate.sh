@@ -669,6 +669,9 @@ fi
 step "Fortran: build and run every test of fortran/ against the C library (gfortran, -Wall -Wextra -Werror)"
 bash fortran/tools/run_tests.sh target/release tests/data
 
+step "Fortran and XLL: every function of the C header is in the Fortran module and in the XLL list"
+cargo test --offline --locked $J --test fortran_xll_coverage
+
 step "COBOL: build and run every test of cobol/ against the C library (cobc 3 or later)"
 cobc_major=$(cobc --version | sed -n '1s/.* \([0-9][0-9]*\)\.[0-9].*/\1/p')
 [ "${cobc_major:-0}" -ge 3 ] || fail "required cobc is GnuCOBOL 3 or later"

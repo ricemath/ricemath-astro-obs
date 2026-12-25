@@ -457,7 +457,37 @@ airmass_plane_parallel: #NUM!
 
 ## Dust and spectrum functions
 
-The Excel XLL does not have the 16 functions of dust curves and spectrum conventions yet (`dust_extinction_ratio`, `dust_extinction_coefficient`, `dust_extinction_magnitude`, `flux_corrected_for_extinction`, `colour_excess_from_line_ratio`, `stellar_colour_excess`, `air_refractivity`, `air_wavelength_from_vacuum`, `vacuum_wavelength_from_air`, `velocity_from_redshift`, `redshift_from_velocity`, `velocity_from_wavelength`, `line_width_km_s`, `line_width_intrinsic`, `k_correction_power_law` and `log10_nu_l_nu`). The reason: nine of them take a whole number that picks the curve, the air set or the velocity convention, and none of them has a single-precision form, but the generated entries of The Excel XLL give each function a double and a single form. Call them from the C library, which has them.
+The XLL has the 16 functions of dust curves and spectrum conventions. Each takes numbers only and
+returns one number. An invalid input gives `#NUM!`, as the other functions do.
+
+Nine of them start with a whole number that picks the curve, the air set or the velocity convention.
+Type a number, not a name. A number that is not whole, or that the C library does not know, gives
+`#NUM!`. Curve: 0 CCM89, 1 CCM89 with O'Donnell 1994, 2 Calzetti 2000, 3 SMC bar (Gordon 2003).
+Air set: 0 Ciddor 1996, 1 Peck and Reeder, 2 Edlen 1953, 3 IUGG 1999. Convention: 0 radio, 1 optical,
+2 relativistic.
+
+None of the 16 functions has a form with an uncertainty (`_U`), because the C library has no
+`_propagate` export for them. None takes a callback. The XLL has no single-precision form, as for all
+functions.
+
+| Excel name | Help and arguments | C function |
+|---|---|---|
+| `ASTROOBS.DUST_EXTINCTION_RATIO` | Result: dimensionless (wavelength in micrometre). Curve: 0 CCM89, 1 CCM89 with O'Donnell 1994, 2 Calzetti 2000, 3 SMC bar (Gordon 2003). Arguments: curve, wavelength_um, r_v. | `rm_astroobs_dust_extinction_ratio` |
+| `ASTROOBS.DUST_EXTINCTION_COEFFICIENT` | Result: dimensionless (wavelength in micrometre). Curve: 0 CCM89, 1 CCM89 with O'Donnell 1994, 2 Calzetti 2000, 3 SMC bar (Gordon 2003). Arguments: curve, wavelength_um, r_v. | `rm_astroobs_dust_extinction_coefficient` |
+| `ASTROOBS.DUST_EXTINCTION_MAGNITUDE` | Result: magnitudes (wavelength in micrometre). Curve: 0 CCM89, 1 CCM89 with O'Donnell 1994, 2 Calzetti 2000, 3 SMC bar (Gordon 2003). Arguments: curve, wavelength_um, r_v, colour_excess. | `rm_astroobs_dust_extinction_magnitude` |
+| `ASTROOBS.FLUX_CORRECTED_FOR_EXTINCTION` | Result: the unit of the flux. Arguments: flux, extinction_magnitude. | `rm_astroobs_flux_corrected_for_extinction` |
+| `ASTROOBS.COLOUR_EXCESS_FROM_LINE_RATIO` | Result: magnitudes. Arguments: observed_ratio, intrinsic_ratio, k_numerator, k_denominator. | `rm_astroobs_colour_excess_from_line_ratio` |
+| `ASTROOBS.STELLAR_COLOUR_EXCESS` | Result: magnitudes. Arguments: nebular_colour_excess, stellar_to_nebular. | `rm_astroobs_stellar_colour_excess` |
+| `ASTROOBS.AIR_REFRACTIVITY` | Result: dimensionless (vacuum wavelength in angstrom). Set: 0 Ciddor 1996, 1 Peck and Reeder, 2 Edlen 1953, 3 IUGG 1999. Arguments: set, vacuum_wavelength. | `rm_astroobs_air_refractivity` |
+| `ASTROOBS.AIR_WAVELENGTH_FROM_VACUUM` | Result: angstrom. Set: 0 Ciddor 1996, 1 Peck and Reeder, 2 Edlen 1953, 3 IUGG 1999. Arguments: set, vacuum_wavelength. | `rm_astroobs_air_wavelength_from_vacuum` |
+| `ASTROOBS.VACUUM_WAVELENGTH_FROM_AIR` | Result: angstrom. Set: 0 Ciddor 1996, 1 Peck and Reeder, 2 Edlen 1953, 3 IUGG 1999. Arguments: set, air_wavelength. | `rm_astroobs_vacuum_wavelength_from_air` |
+| `ASTROOBS.VELOCITY_FROM_REDSHIFT` | Result: km/s. Convention: 0 radio, 1 optical, 2 relativistic. Arguments: convention, redshift. | `rm_astroobs_velocity_from_redshift` |
+| `ASTROOBS.REDSHIFT_FROM_VELOCITY` | Result: dimensionless. Convention: 0 radio, 1 optical, 2 relativistic. Arguments: convention, velocity_km_s. | `rm_astroobs_redshift_from_velocity` |
+| `ASTROOBS.VELOCITY_FROM_WAVELENGTH` | Result: km/s (wavelengths in angstrom). Convention: 0 radio, 1 optical, 2 relativistic. Arguments: convention, wavelength, rest_wavelength. | `rm_astroobs_velocity_from_wavelength` |
+| `ASTROOBS.LINE_WIDTH_KM_S` | Result: km/s (width and wavelength in one unit). Arguments: width, wavelength. | `rm_astroobs_line_width_km_s` |
+| `ASTROOBS.LINE_WIDTH_INTRINSIC` | Result: the unit of the widths. Arguments: observed_width, instrumental_width. | `rm_astroobs_line_width_intrinsic` |
+| `ASTROOBS.K_CORRECTION_POWER_LAW` | Result: magnitudes. Arguments: redshift, spectral_index. | `rm_astroobs_k_correction_power_law` |
+| `ASTROOBS.LOG10_NU_L_NU` | Result: the log10 of nu L_nu in erg/s (flux density in Jy, wavelength in angstrom, distance in parsec). Arguments: flux_density_jy, wavelength, luminosity_distance_pc. | `rm_astroobs_log10_nu_l_nu` |
 
 ## Settings
 
