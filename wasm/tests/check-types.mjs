@@ -30,9 +30,8 @@ if (JSON.stringify(inJs) !== JSON.stringify(real)) {
 for (const n of real) if (!inDts.includes(n)) problems.push(`no declaration for ${n}`);
 for (const n of inDts) if (!real.includes(n)) problems.push(`declaration ${n} has no export`);
 
-// Functions and WithFunctions (the calls that take a settings record) are both part of f64.
-const bodies = [...dts.matchAll(/export interface (?:With)?Functions \{([\s\S]*?)\n\}/g)].map((x) => x[1]).join("\n");
-const declared = bodies ? [...bodies.matchAll(/^\s{2}(\w+)\(/gm)].map((x) => x[1]).filter((n, i, all) => all.indexOf(n) === i).sort() : [];
+const body = /export interface Functions \{([\s\S]*?)\n\}/.exec(dts);
+const declared = body ? [...body[1].matchAll(/^\s{2}(\w+)\(/gm)].map((x) => x[1]).filter((n, i, all) => all.indexOf(n) === i).sort() : [];
 const m = await lib.load(await readFile(wasmPath));
 const members = Object.keys(m.f64).filter((k) => k !== "call").sort();
 if (declared.length === 0 || JSON.stringify(declared) !== JSON.stringify(members)) {

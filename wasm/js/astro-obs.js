@@ -506,8 +506,12 @@ export async function load(source) {
               };
     }
     for (const [member, number] of WITH_TABLE) {
-      api[member] = (/** @type {Settings} */ settings, /** @type {number[]} */ ...args) =>
-        runWith(member, number, settings, args.map((a) => (callName.endsWith("_f32") ? Math.fround(a) : a)), callName.endsWith("_f32"));
+      // Not enumerable: the list of the plain functions (Object.keys) stays the list of FUNCTION_NAMES.
+      Object.defineProperty(api, member, {
+        enumerable: false,
+        value: (/** @type {Settings} */ settings, /** @type {number[]} */ ...args) =>
+          runWith(member, number, settings, args.map((a) => (callName.endsWith("_f32") ? Math.fround(a) : a)), callName.endsWith("_f32")),
+      });
     }
     return Object.freeze(api);
   };
