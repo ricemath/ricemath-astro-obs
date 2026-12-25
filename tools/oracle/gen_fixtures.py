@@ -195,15 +195,7 @@ class Gen:
         except fm.NoValueError:
             self.row(fn, fn.fields[0], a, "NoValue")
             return
-        if any(isinstance(v, mp.mpc) for v in o.values()):
-            # outside the real domain (a value of the type just above pi/2): left out
-            self.left_out += 1
-            return
-        if any(abs(v) > self.typ.max for v in o.values()):
-            self.row(fn, fn.fields[0], a, "NoValue")
-            return
-        if any(0 < abs(v) < self.typ.tiny for v in o.values()):
-            self.left_out += 1
+        if self.outside_range(fn, a, o):
             return
         scale = self.scales(fn, mpa, o)
         if any(s > FLOAT64_MAX for s in scale.values()):
@@ -211,6 +203,24 @@ class Gen:
             return
         if not self.typ.f32:
             self.s_check(fn, mpa, o, scale)
+        self.emit_rows(fn, a, o, scale)
+
+    def outside_range(self, fn: Fn, a: list[float], o: dict) -> bool:
+        """Return True when the case is left out or is NoValue (its row is written here)."""
+        if any(isinstance(v, mp.mpc) for v in o.values()):
+            # outside the real domain (a value of the type just above pi/2): left out
+            self.left_out += 1
+            return True
+        if any(abs(v) > self.typ.max for v in o.values()):
+            self.row(fn, fn.fields[0], a, "NoValue")
+            return True
+        if any(0 < abs(v) < self.typ.tiny for v in o.values()):
+            self.left_out += 1
+            return True
+        return False
+
+    def emit_rows(self, fn: Fn, a: list[float], o: dict, scale: dict) -> None:
+        """One row per field of a case with a finite result."""
         x = self.x_values(fn, a)
         for f in fn.fields:
             xv = x.get(f) if x else None
