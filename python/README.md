@@ -16,6 +16,12 @@ pip install pyrmathastroobs
 - Platforms: Linux (x86_64 and aarch64), macOS 11.0 or later (x86_64 and arm64), and Windows (x86_64).
 - The package needs no other package.
 
+| Platform | Package | State |
+| --- | --- | --- |
+| Linux, macOS and Windows (CPython 3.11 or later) | wheels (abi3) | on PyPI |
+| Any other platform that has Rust (for example FreeBSD, riscv64 or ppc64le) | source package | not on PyPI yet |
+| Free-threaded Python 3.14t | wheels built with the `free-threaded` feature | built by the workflow, not on PyPI yet |
+
 Import the package in your program:
 
 ```python
