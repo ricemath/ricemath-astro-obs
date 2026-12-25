@@ -1,3 +1,5 @@
 - start: read AGENTS.md, survey fortran/ and excel-xll/ vs C header; add missing 17 fns each, coverage tests.
 - fortran: gen_fortran.py has NOT_OFFERED set; plan: add selector shape (int32 first arg, f64 only), regen, add replay for spectrum.tsv/dust
 - fortran generator + spectrum_replay.f90 written; building
+- fortran done+green (run_tests.sh). next: XLL
+- XLL: plan S2/S3/S4 selector shapes in xll.c, udf_list.h, replay.h, harness.c, docs/excel-xll.md, spectrum replay
