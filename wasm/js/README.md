@@ -1933,6 +1933,8 @@ Rules:
 - Functions that take arrays (`langleyFit`, `magnitudeTotal`, the ozone table functions) have no measured form.
 - `f32` rounds each value to f32; the gradient is calculated in f64.
 
+Not in this language: airmass_young_irvine, airmass_hardie, airmass_rozenberg, airmass_kasten_young, airmass_young, airmass_pickering
+
 ## Release notes
 
 Newest first. The full list is in [CHANGELOG.md](https://github.com/ricemath/ricemath-astro-obs/blob/main/CHANGELOG.md).
