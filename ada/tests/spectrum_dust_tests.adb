@@ -185,7 +185,8 @@ package body Spectrum_Dust_Tests is
    is
       pragma Unreferenced (T);
       Set  : constant Sp.Air_Index_Set := Sp.Air_Set (Settings.Ciddor1996);
-      Nan  : constant Long_Float := Long_Float'Value ("0.0") / 0.0;
+      Zero : constant Long_Float := Long_Float'Value ("0.0");
+      Nan  : constant Long_Float := Zero / Zero;
       Def  : constant Settings.Settings_Record := Settings.Default;
       F32  : constant Sp32.Result := Sp32.Line_Width_Km_S (-1.0, 1.0);
 
@@ -331,8 +332,9 @@ package body Spectrum_Dust_Tests is
    function Suite return AUnit.Test_Suites.Access_Test_Suite is
       Result : constant AUnit.Test_Suites.Access_Test_Suite :=
         new AUnit.Test_Suites.Test_Suite;
+      Item   : constant AUnit.Test_Cases.Test_Case_Access := new Case_Type;
    begin
-      Result.Add_Test (new Case_Type);
+      Result.Add_Test (Item);
       return Result;
    end Suite;
 end Spectrum_Dust_Tests;
