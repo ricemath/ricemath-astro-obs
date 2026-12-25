@@ -151,6 +151,9 @@ sub _bind_plain {
     my $arrays = $fit || $array;
     my @inputs = $arrays ? ( ( $type . '[]', 'size_t' ) x $arity ) : ( ($type) x $arity );
 
+    # A selector (curve, air set or convention) is a leading whole number.
+    if ( $kind->{ints} ) { splice @inputs, 0, $kind->{ints}, ('sint32') x $kind->{ints} }
+
     if ($leading) {
         @inputs
             = ( ( ( $type . '[]', 'size_t' ) x $leading ), ( ($type) x ( $arity - $leading ) ) );
