@@ -1,7 +1,7 @@
 //! Helper for tests that start another program.
 
 /// True when `program` starts. In the gate a missing program is an error, not a skip.
-#[allow(dead_code)]
+#[allow(dead_code, reason = "each test crate uses only part of the helpers")]
 pub(crate) fn tool_present(program: &str, version_argument: &str) -> bool {
     let starts = std::process::Command::new(program)
         .arg(version_argument)
