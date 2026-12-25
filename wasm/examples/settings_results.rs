@@ -1,0 +1,57 @@
+//! Writes the answer of the Rust crate for each case of `tools/settings_cases/cases.tsv`.
+//!
+//! Usage: `settings_results <cases.tsv>`. One line for each case: `ok`, the count and the
+//! fingerprint (hex) of the record after the case, or `err`, the kind name and line, start, end.
+//! The first line is `default` and the fingerprint of the defaults. Go, Ada and Node tests read
+//! this output; no expected value is typed in them.
+use ricemath_astro_obs::config::ConfigError;
+use ricemath_astro_obs::settings::Settings;
+
+fn unescape(s: &str) -> String {
+    let mut out = String::new();
+    let mut chars = s.chars();
+    while let Some(c) = chars.next() {
+        if c != '\\' {
+            out.push(c);
+            continue;
+        }
+        match chars.next() {
+            Some('n') => out.push('\n'),
+            Some('t') => out.push('\t'),
+            Some('r') => out.push('\r'),
+            Some(o) => out.push(o),
+            None => {}
+        }
+    }
+    out
+}
+
+fn show(r: Result<usize, ConfigError>, s: &Settings) -> String {
+    match r {
+        Ok(n) => format!("ok\t{n}\t{:016x}", s.fingerprint()),
+        Err(e) => format!("err\t{:?}\t{}\t{}\t{}", e.kind, e.line, e.start, e.end),
+    }
+}
+
+fn main() {
+    let path = std::env::args().nth(1).unwrap_or_default();
+    let text = std::fs::read_to_string(&path).unwrap_or_default();
+    println!("default\t{:016x}", Settings::DEFAULT.fingerprint());
+    for line in text.lines().filter(|l| !l.starts_with('#') && !l.is_empty()) {
+        let (mode, rest) = line.split_once('\t').unwrap_or((line, ""));
+        let mut s = Settings::DEFAULT;
+        let r = match mode {
+            "yaml" => s.apply_yaml(&unescape(rest)),
+            "env" => s.apply_env_text(&unescape(rest)),
+            "set" => {
+                let (k, v) = rest.split_once('\t').unwrap_or((rest, "0"));
+                s.set(k, v.parse().unwrap_or(f64::NAN)).map(|()| 1)
+            }
+            _ => {
+                let (k, v) = rest.split_once('\t').unwrap_or((rest, ""));
+                s.set_named(k, v).map(|()| 1)
+            }
+        };
+        println!("{}", show(r, &s));
+    }
+}
