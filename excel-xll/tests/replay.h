@@ -225,7 +225,7 @@ static double selector_code(const char *name) {
 }
 /* The input list of one spectrum row: the selector first when the function has one. */
 static size_t spectrum_inputs(char *const field[6], double in[3]) {
-    double a[3] = {strtod(field[2], NULL), strtod(field[3], NULL), strtod(field[4], NULL)};
+    const double a[3] = {strtod(field[2], NULL), strtod(field[3], NULL), strtod(field[4], NULL)};
     if (strcmp(field[0], "k_correction_power_law") == 0) { in[0] = a[0]; in[1] = a[1]; return 2; }
     if (strcmp(field[0], "log10_nu_l_nu") == 0) { in[0] = a[0]; in[1] = a[1]; in[2] = a[2]; return 3; }
     in[0] = selector_code(field[1]); in[1] = a[0];
