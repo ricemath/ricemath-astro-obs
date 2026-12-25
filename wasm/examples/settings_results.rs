@@ -5,6 +5,7 @@
 //! The first line is `default` and the fingerprint of the defaults. Go, Ada and Node tests read
 //! this output; no expected value is typed in them.
 use ricemath_astro_obs::config::ConfigError;
+use ricemath_astro_obs::fluxdensity;
 use ricemath_astro_obs::settings::Settings;
 
 fn unescape(s: &str) -> String {
@@ -37,7 +38,10 @@ fn main() {
     let path = std::env::args().nth(1).unwrap_or_default();
     let text = std::fs::read_to_string(&path).unwrap_or_default();
     println!("default\t{:016x}", Settings::DEFAULT.fingerprint());
-    for line in text.lines().filter(|l| !l.starts_with('#') && !l.is_empty()) {
+    for line in text
+        .lines()
+        .filter(|l| !l.starts_with('#') && !l.is_empty())
+    {
         let (mode, rest) = line.split_once('\t').unwrap_or((line, ""));
         let mut s = Settings::DEFAULT;
         let r = match mode {
@@ -54,4 +58,17 @@ fn main() {
         };
         println!("{}", show(r, &s));
     }
+    // One function: the plain call, the default record and a changed AB zero point (argument 2).
+    let mut changed = Settings::DEFAULT;
+    let _ = changed.set("ab_zero_point", 48.5);
+    let bits = |r: Result<f64, ricemath_astro_obs::Error>| r.map_or(0, f64::to_bits);
+    println!("plain\t{:016x}", bits(fluxdensity::ab_magnitude(2.0)));
+    println!(
+        "with_default\t{:016x}",
+        bits(fluxdensity::ab_magnitude_with(&Settings::DEFAULT, 2.0))
+    );
+    println!(
+        "with_changed\t{:016x}",
+        bits(fluxdensity::ab_magnitude_with(&changed, 2.0))
+    );
 }

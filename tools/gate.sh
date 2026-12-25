@@ -663,6 +663,8 @@ node wasm/tests/replay.mjs target/wasm/ricemath_astro_obs_wasm.wasm target/wasm/
 node --test wasm/tests/readme.mjs
 node wasm/tests/measured.mjs target/wasm/ricemath_astro_obs_wasm.wasm tests/data/uncertain_reference.tsv
 node wasm/tests/spectrum.mjs target/wasm/ricemath_astro_obs_wasm.wasm tests/data/spectrum.tsv
+cargo run --offline --locked $J --quiet -p ricemath-astro-obs-wasm --example settings_results -- tools/settings_cases/cases.tsv > target/wasm/settings_results.tsv
+node wasm/tests/settings.mjs target/wasm/ricemath_astro_obs_wasm.wasm tools/settings_cases/cases.tsv target/wasm/settings_results.tsv
 
 step "WebAssembly: example of docs/wasm.md, output as in the document"
 awk '
