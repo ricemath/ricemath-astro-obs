@@ -38,6 +38,9 @@ class AstroObsError(Exception):
     index: int | None
     expected_value: float | None
     found_value: float | None
+    line: int | None
+    start: int | None
+    end: int | None
 
 class InvalidInputError(AstroObsError, ValueError): ...
 class NoValueError(AstroObsError, ArithmeticError): ...
