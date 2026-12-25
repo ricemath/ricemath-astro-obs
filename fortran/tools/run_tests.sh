@@ -15,6 +15,9 @@ src=fortran/src/ricemath_astro_obs.f90
 gfortran "${flags[@]}" "$src" fortran/test/replay_dispatch.f90 fortran/test/ozone_replay.f90 \
   "${link[@]}" -o "$work/ozone_replay"
 "$work/ozone_replay" "$data"
+gfortran "${flags[@]}" "$src" fortran/test/replay_dispatch.f90 fortran/test/spectrum_replay.f90 \
+  "${link[@]}" -o "$work/spectrum_replay"
+"$work/spectrum_replay" "$data"
 gfortran "${flags[@]}" "$src" fortran/test/uncertain_dispatch.f90 fortran/test/uncertain_conformance.f90 \
   "${link[@]}" -o "$work/uncertain_conformance"
 "$work/uncertain_conformance" "$data/uncertain_reference.tsv" | tee "$work/uncertain.out"
