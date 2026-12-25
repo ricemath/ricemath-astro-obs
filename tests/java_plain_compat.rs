@@ -2,6 +2,8 @@
 //! with `javac --release 22 -Xlint:all -Werror` and run them against the C library; a test skips
 //! when `javac`, `java` or the built C library is missing (the gate builds the library first).
 
+mod tool_present;
+
 use std::path::{Path, PathBuf};
 use std::process::Command;
 
@@ -25,13 +27,12 @@ fn library() -> Option<PathBuf> {
         .find(|p| p.exists())
 }
 
-fn has(tool: &str) -> bool {
-    Command::new(tool).arg("-version").output().is_ok()
-}
-
 /// Compile the library classes and the extra sources into a new folder; return the folder.
 fn compile(tag: &str, extra: &[PathBuf]) -> Option<PathBuf> {
-    if !has("javac") || !has("java") || library().is_none() {
+    if !tool_present::tool_present("javac", "-version")
+        || !tool_present::tool_present("java", "-version")
+        || library().is_none()
+    {
         return None;
     }
     let out = std::env::temp_dir().join(format!("astroobs-java-{tag}-{}", std::process::id()));
@@ -160,8 +161,12 @@ fn java_readme_shows_plain_first_and_measured_later() {
 }
 
 /// Given the pages tool, when it runs, then the pages pass.
+#[cfg(unix)]
 #[test]
 fn page_checker_passes() {
+    if !tool_present::tool_present("python3", "--version") {
+        return;
+    }
     let done = Command::new("python3")
         .args(["-I", "tools/check_pages.py"])
         .current_dir(root())

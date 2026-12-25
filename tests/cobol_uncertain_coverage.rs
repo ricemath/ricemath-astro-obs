@@ -4,6 +4,8 @@
 //! of functions that cannot have one (empty today) is applied, a removed form is named, a bad
 //! exception is named, and the page examples print what `docs/cobol.md` shows.
 
+mod tool_present;
+
 use std::path::Path;
 use std::process::Command;
 
@@ -24,6 +26,9 @@ fn run(args: &[&Path]) -> String {
 
 #[test]
 fn missing_form_is_listed_once() {
+    if !tool_present::tool_present("python3", "--version") {
+        return;
+    }
     let dir = root().join("target/cobol_uncertain_coverage_sample");
     let inc = dir.join("include");
     let src = dir.join("cobol/src");
@@ -47,6 +52,9 @@ fn missing_form_is_listed_once() {
 
 #[test]
 fn real_tree_has_no_missing_form() {
+    if !tool_present::tool_present("python3", "--version") {
+        return;
+    }
     let (ok, out) = run_with(CANNOT_HAVE_FORM, &[], "cobol_cov_tree.tsv");
     assert!(ok && out == "total 0\n", "missing -U entries:\n{out}");
 }
@@ -101,6 +109,9 @@ fn copy_dir(from: &Path, to: &Path) {
 
 #[test]
 fn all_uncertainty_forms_are_present() {
+    if !tool_present::tool_present("python3", "--version") {
+        return;
+    }
     let (ok, out) = run_with(CANNOT_HAVE_FORM, &[], "cobol_cov_real.tsv");
     assert!(ok, "missing -U entries:\n{out}");
     assert!(CANNOT_HAVE_FORM.iter().all(|(_, why)| !why.is_empty()));
@@ -108,6 +119,9 @@ fn all_uncertainty_forms_are_present() {
 
 #[test]
 fn a_removed_form_fails_the_check() {
+    if !tool_present::tool_present("python3", "--version") {
+        return;
+    }
     let tmp = root().join("target/cobol_cov_copy");
     let _ = std::fs::remove_dir_all(&tmp);
     copy_dir(&root().join("cobol"), &tmp.join("cobol"));
@@ -129,6 +143,9 @@ fn a_removed_form_fails_the_check() {
 
 #[test]
 fn a_bad_exception_fails_the_check() {
+    if !tool_present::tool_present("python3", "--version") {
+        return;
+    }
     let (ok, out) = run_with(
         &[("no_reason_fn", ""), ("plate_scale", "has an entry")],
         &[],

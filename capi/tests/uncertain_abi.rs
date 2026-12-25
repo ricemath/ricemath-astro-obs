@@ -2,6 +2,9 @@
 //! the plain header. Each scenario is named in its test: Given / When / Then in the comments.
 
 #[cfg(test)]
+mod tool_present;
+
+#[cfg(test)]
 mod tests {
     use std::ffi::CStr;
     use std::fs;
@@ -114,6 +117,11 @@ mod tests {
 
     #[test]
     fn frozen_measured_layouts() {
+        if !crate::tool_present::tool_present("cc", "--version")
+            && !crate::tool_present::tool_present("c++", "--version")
+        {
+            return;
+        }
         // Given the frozen layouts, When a C99 and a C++ fixture check sizeof and offsetof,
         // Then each field has its type, order, size and offset.
         let dir = scratch("layout");

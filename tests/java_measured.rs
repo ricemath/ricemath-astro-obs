@@ -1,11 +1,18 @@
 //! Compiles the measured-input classes of the Java binding with `javac` and runs `MeasuredTest`
 //! (no native library is loaded). The test skips when `javac` is not installed.
 
+mod tool_present;
+
 use std::path::PathBuf;
 use std::process::Command;
 
 #[test]
 fn java_measured_classes_pass_their_checks() {
+    if !tool_present::tool_present("javac", "-version")
+        || !tool_present::tool_present("java", "-version")
+    {
+        return;
+    }
     let root = PathBuf::from(env!("CARGO_MANIFEST_DIR")).join("java/src");
     let out = std::env::temp_dir().join(format!("astroobs-java-measured-{}", std::process::id()));
     let _ = std::fs::create_dir_all(&out);
