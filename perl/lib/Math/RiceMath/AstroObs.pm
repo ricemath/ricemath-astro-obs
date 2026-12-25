@@ -564,6 +564,70 @@ See L</ozone_cross_section_interpolated> and L</ozone_cross_section_interpolated
 
 See L</ozone_optical_depth_from_table> and L</ozone_optical_depth_from_table_f32>.
 
+=item C<dust_extinction_ratio> (double only)
+
+See L</dust_extinction_ratio>.
+
+=item C<dust_extinction_coefficient> (double only)
+
+See L</dust_extinction_coefficient>.
+
+=item C<dust_extinction_magnitude> (double only)
+
+See L</dust_extinction_magnitude>.
+
+=item C<flux_corrected_for_extinction> (double only)
+
+See L</flux_corrected_for_extinction>.
+
+=item C<colour_excess_from_line_ratio> (double only)
+
+See L</colour_excess_from_line_ratio>.
+
+=item C<stellar_colour_excess> (double only)
+
+See L</stellar_colour_excess>.
+
+=item C<air_refractivity> (double only)
+
+See L</air_refractivity>.
+
+=item C<air_wavelength_from_vacuum> (double only)
+
+See L</air_wavelength_from_vacuum>.
+
+=item C<vacuum_wavelength_from_air> (double only)
+
+See L</vacuum_wavelength_from_air>.
+
+=item C<velocity_from_redshift> (double only)
+
+See L</velocity_from_redshift>.
+
+=item C<redshift_from_velocity> (double only)
+
+See L</redshift_from_velocity>.
+
+=item C<velocity_from_wavelength> (double only)
+
+See L</velocity_from_wavelength>.
+
+=item C<line_width_km_s> (double only)
+
+See L</line_width_km_s>.
+
+=item C<line_width_intrinsic> (double only)
+
+See L</line_width_intrinsic>.
+
+=item C<k_correction_power_law> (double only)
+
+See L</k_correction_power_law>.
+
+=item C<log10_nu_l_nu> (double only)
+
+See L</log10_nu_l_nu>.
+
 =back
 
 =head2 airmass_plane_parallel
@@ -2769,9 +2833,69 @@ B<Method:> It interpolates the cross section, then multiplies it by the column i
 
 Single-precision twin of L</ozone_optical_depth_from_table>. It takes the same inputs. It rounds each input to a C float, computes in single precision and returns the result as a Perl number. Its errors are the same as the errors of C<ozone_optical_depth_from_table>.
 
-=head2 Dust and spectrum functions
+=head2 dust_extinction_ratio
 
-The sixteen dust and spectrum functions are double only. Each one is described in F<docs/perl.md>.
+Double only, no C<_f32> twin. The inputs, result and errors are in F<docs/perl.md>.
+
+=head2 dust_extinction_coefficient
+
+Double only, no C<_f32> twin. The inputs, result and errors are in F<docs/perl.md>.
+
+=head2 dust_extinction_magnitude
+
+Double only, no C<_f32> twin. The inputs, result and errors are in F<docs/perl.md>.
+
+=head2 flux_corrected_for_extinction
+
+Double only, no C<_f32> twin. The inputs, result and errors are in F<docs/perl.md>.
+
+=head2 colour_excess_from_line_ratio
+
+Double only, no C<_f32> twin. The inputs, result and errors are in F<docs/perl.md>.
+
+=head2 stellar_colour_excess
+
+Double only, no C<_f32> twin. The inputs, result and errors are in F<docs/perl.md>.
+
+=head2 air_refractivity
+
+Double only, no C<_f32> twin. The inputs, result and errors are in F<docs/perl.md>.
+
+=head2 air_wavelength_from_vacuum
+
+Double only, no C<_f32> twin. The inputs, result and errors are in F<docs/perl.md>.
+
+=head2 vacuum_wavelength_from_air
+
+Double only, no C<_f32> twin. The inputs, result and errors are in F<docs/perl.md>.
+
+=head2 velocity_from_redshift
+
+Double only, no C<_f32> twin. The inputs, result and errors are in F<docs/perl.md>.
+
+=head2 redshift_from_velocity
+
+Double only, no C<_f32> twin. The inputs, result and errors are in F<docs/perl.md>.
+
+=head2 velocity_from_wavelength
+
+Double only, no C<_f32> twin. The inputs, result and errors are in F<docs/perl.md>.
+
+=head2 line_width_km_s
+
+Double only, no C<_f32> twin. The inputs, result and errors are in F<docs/perl.md>.
+
+=head2 line_width_intrinsic
+
+Double only, no C<_f32> twin. The inputs, result and errors are in F<docs/perl.md>.
+
+=head2 k_correction_power_law
+
+Double only, no C<_f32> twin. The inputs, result and errors are in F<docs/perl.md>.
+
+=head2 log10_nu_l_nu
+
+Double only, no C<_f32> twin. The inputs, result and errors are in F<docs/perl.md>.
 
 =head1 ERRORS
 
