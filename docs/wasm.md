@@ -38,7 +38,7 @@ an empty result list. `rm_astroobs_wasm_error_ptr()` points to the last call's C
 `RmAstroobsErrorDetail` record. Its field and reason arrays contain zero-terminated text.
 See [C API](c-api.md) for the detail record.
 
-`rm_astroobs_wasm_function_count()` returns 61. Function numbers remain stable.
+`rm_astroobs_wasm_function_count()` returns 77. Function numbers remain stable.
 `rm_astroobs_wasm_function_name(number)` returns the address of its zero-terminated name,
 or 0 for an unknown number. `rm_astroobs_wasm_status_name(status)` and
 `rm_astroobs_wasm_version()` return addresses of zero-terminated text.

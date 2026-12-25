@@ -47,22 +47,6 @@ export interface Functions {
   ozoneExtinctionMagnitude(opticalDepth: Measurable, airmass: Measurable): MeasuredResult;
   ozoneCrossSectionInterpolated(wavelengths: readonly number[], crossSections: readonly number[], wavelength: number): number;
   ozoneOpticalDepthFromTable(wavelengths: readonly number[], crossSections: readonly number[], wavelength: number, dobson: number): number;
-  dustExtinctionRatio(curve: number, wavelengthUm: number, rV: number): number;
-  dustExtinctionCoefficient(curve: number, wavelengthUm: number, rV: number): number;
-  dustExtinctionMagnitude(curve: number, wavelengthUm: number, rV: number, colourExcess: number): number;
-  fluxCorrectedForExtinction(flux: number, extinctionMagnitude: number): number;
-  colourExcessFromLineRatio(observedRatio: number, intrinsicRatio: number, kNumerator: number, kDenominator: number): number;
-  stellarColourExcess(nebularColourExcess: number, stellarToNebular: number): number;
-  airRefractivity(set: number, vacuumWavelength: number): number;
-  airWavelengthFromVacuum(set: number, vacuumWavelength: number): number;
-  vacuumWavelengthFromAir(set: number, airWavelength: number): number;
-  velocityFromRedshift(convention: number, redshift: number): number;
-  redshiftFromVelocity(convention: number, velocityKmS: number): number;
-  velocityFromWavelength(convention: number, wavelength: number, restWavelength: number): number;
-  lineWidthKmS(width: number, wavelength: number): number;
-  lineWidthIntrinsic(observedWidth: number, instrumentalWidth: number): number;
-  kCorrectionPowerLaw(redshift: number, spectralIndex: number): number;
-  log10NuLNu(fluxDensityJy: number, wavelength: number, luminosityDistancePc: number): number;
   airmassPlaneParallel(zenith: number): number;
   airmassPlaneParallel(zenith: Measurable): MeasuredResult;
   airmassSpherical(zenith: number, radiusRatio: number): number;
@@ -173,6 +157,22 @@ export interface Functions {
   exposureTimeCcd(snr: Measurable, sourceRate: Measurable, skyRate: Measurable, darkRate: Measurable, readNoise: Measurable, digitizationNoise: Measurable, pixels: Measurable, skyPixels: Measurable): MeasuredResult;
   limitingSourceRateCcd(snr: number, exposure: number, skyRate: number, darkRate: number, readNoise: number, digitizationNoise: number, pixels: number, skyPixels: number): number;
   limitingSourceRateCcd(snr: Measurable, exposure: Measurable, skyRate: Measurable, darkRate: Measurable, readNoise: Measurable, digitizationNoise: Measurable, pixels: Measurable, skyPixels: Measurable): MeasuredResult;
+  dustExtinctionRatio(curve: number, wavelengthUm: number, rV: number): number;
+  dustExtinctionCoefficient(curve: number, wavelengthUm: number, rV: number): number;
+  dustExtinctionMagnitude(curve: number, wavelengthUm: number, rV: number, colourExcess: number): number;
+  fluxCorrectedForExtinction(flux: number, extinctionMagnitude: number): number;
+  colourExcessFromLineRatio(observedRatio: number, intrinsicRatio: number, kNumerator: number, kDenominator: number): number;
+  stellarColourExcess(nebularColourExcess: number, stellarToNebular: number): number;
+  airRefractivity(set: number, vacuumWavelength: number): number;
+  airWavelengthFromVacuum(set: number, vacuumWavelength: number): number;
+  vacuumWavelengthFromAir(set: number, airWavelength: number): number;
+  velocityFromRedshift(convention: number, redshift: number): number;
+  redshiftFromVelocity(convention: number, velocityKmS: number): number;
+  velocityFromWavelength(convention: number, wavelength: number, restWavelength: number): number;
+  lineWidthKmS(width: number, wavelength: number): number;
+  lineWidthIntrinsic(observedWidth: number, instrumentalWidth: number): number;
+  kCorrectionPowerLaw(redshift: number, spectralIndex: number): number;
+  log10NuLNu(fluxDensityJy: number, wavelength: number, luminosityDistancePc: number): number;
 }
 
 export type Precision = Functions & {
