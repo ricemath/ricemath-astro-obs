@@ -2,7 +2,7 @@
 
 use core::sync::atomic::AtomicPtr;
 
-/// One pointer per exported C function; the linker keeps the exports because this static is used.
+/// One pointer per exported C function; the used static keeps the exports in the module.
 #[used]
 pub(crate) static KEEP: [AtomicPtr<()>; 346] = [
     AtomicPtr::new(ricemath_astro_obs_capi::note::rm_astro_obs_note_text as *mut ()),

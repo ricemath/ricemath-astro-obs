@@ -123,7 +123,7 @@ def _module_file() -> Path | None:
 
 
 def load() -> ctypes.CDLL:
-    """Open the C library: the environment, the wheel copy, the release build, then the pyo3 module file."""
+    """Open the C library: environment, wheel copy, release build, then the pyo3 module file."""
     given = os.environ.get(ENV)
     module = _module_file()
     if given:

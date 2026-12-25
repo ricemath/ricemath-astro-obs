@@ -10,7 +10,7 @@ from test_threads import outcome
 
 
 def test_four_threads_equal_one_thread_bits() -> None:
-    """Given four threads, when each runs every replay row, then each result equals the serial one."""
+    """Given four threads, when each runs every replay row, then results equal the serial ones."""
     all_rows, count = read_rows()
     assert len(all_rows) == count > 0
     rows = built(all_rows)
@@ -22,13 +22,14 @@ def test_four_threads_equal_one_thread_bits() -> None:
 
 def test_import_keeps_the_gil_off() -> None:
     """Given the GIL is off before the import, when the package loads, then it is still off."""
-    if not hasattr(sys, "_is_gil_enabled"):
+    gil_enabled = getattr(sys, "_is_gil_enabled", None)
+    if gil_enabled is None:
         pytest.skip("sys._is_gil_enabled does not exist")
-    if sys._is_gil_enabled():
+    if gil_enabled():
         pytest.skip("the GIL is on before the import")
     code = (
         "import sys; assert not sys._is_gil_enabled(); import pyrmathastroobs; "
         "assert not sys._is_gil_enabled()"
     )
-    done = subprocess.run([sys.executable, "-c", code], check=False, timeout=30)
+    done = subprocess.run([sys.executable, "-c", code], check=False, timeout=30)  # noqa: S603
     assert done.returncode == 0
