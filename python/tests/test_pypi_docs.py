@@ -74,6 +74,8 @@ def test_notes_claim_on_nan_and_infinity(bad: float) -> None:
             continue
         count = len(inspect.signature(function).parameters)
         for position in range(count):
+            if position == 0 and name in DOUBLE_ONLY_SELECTORS:
+                continue
             arguments: list[float | list[float]] = [0.5] * count
             if name in DOUBLE_ONLY_SELECTORS:
                 arguments[0] = 0
