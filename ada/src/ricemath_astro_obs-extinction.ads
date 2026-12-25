@@ -97,4 +97,29 @@ package Ricemath_Astro_Obs.Extinction with SPARK_Mode => Off is
      (Magnitude, Coefficient, Airmass : Unc.Measured;
       Correlation                     : Unc.Matrix := Unc.Identity (3))
       return Unc.Propagated;
+   --  Uncertainty overloads of part 2: Measured inputs in the plain order.
+   function Observed_Magnitude
+     (Magnitude, Coefficient, Airmass : Unc.Measured;
+      Correlation : Unc.Matrix := Unc.Identity (3))
+      return Unc.Propagated;
+   function Transmission
+     (Optical_Depth, Airmass : Unc.Measured;
+      Correlation : Unc.Matrix := Unc.Identity (2))
+      return Unc.Propagated;
+   function Optical_Depth_From_Extinction
+     (Coefficient : Unc.Measured;
+      Correlation : Unc.Matrix := Unc.Identity (1))
+      return Unc.Propagated;
+   function Optical_Depth_Power_Law
+     (Tau_Ref, Wavelength, Wavelength_Ref, Exponent : Unc.Measured;
+      Correlation : Unc.Matrix := Unc.Identity (4))
+      return Unc.Propagated;
+   function Rayleigh_Optical_Depth
+     (Tau_Ref,
+      Wavelength,
+      Wavelength_Ref,
+      Pressure,
+      Pressure_Ref : Unc.Measured;
+      Correlation : Unc.Matrix := Unc.Identity (5))
+      return Unc.Propagated;
 end Ricemath_Astro_Obs.Extinction;

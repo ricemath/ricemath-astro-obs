@@ -226,4 +226,56 @@ is
            Correlation => Correlation);
    end Focal_Plane_Offset;
 
+   U2_10_1 : aliased constant String := "focal_length";
+   function Plate_Scale
+     (Focal_Length : Unc.Measured;
+      Correlation : Unc.Matrix := Unc.Identity (1))
+      return Unc.Propagated
+   is
+      X : constant Real :=
+        U_Unwrap (Plate_Scale (Focal_Length.Value));
+   begin
+      return
+        Unc.Propagate
+          (Limits      =>
+             [(U2_10_1'Access, 0.0, Real'Last)],
+           Plain_Value => X,
+           Gradient    =>
+             [-1.0 / (Focal_Length.Value * Focal_Length.Value)],
+           Inputs      =>
+             [Focal_Length.Value],
+           Std_Dev     =>
+             [Focal_Length.Std_Dev],
+           Correlation => Correlation);
+   end Plate_Scale;
+
+   U2_11_1 : aliased constant String := "angle";
+   U2_11_2 : aliased constant String := "focal_length";
+   function Size_From_Angle
+     (Angle, Focal_Length : Unc.Measured;
+      Correlation : Unc.Matrix := Unc.Identity (2))
+      return Unc.Propagated
+   is
+      X : constant Real :=
+        U_Unwrap (Size_From_Angle (Angle.Value, Focal_Length.Value));
+      T : constant Real := Fns.Tan (Angle.Value * 0.5);
+   begin
+      return
+        Unc.Propagate
+          (Limits      =>
+             [(U2_11_1'Access, 0.0, Pi),
+              (U2_11_2'Access, 0.0, Real'Last)],
+           Plain_Value => X,
+           Gradient    =>
+             [Focal_Length.Value * (1.0 + T * T),
+              2.0 * T],
+           Inputs      =>
+             [Angle.Value,
+              Focal_Length.Value],
+           Std_Dev     =>
+             [Angle.Std_Dev,
+              Focal_Length.Std_Dev],
+           Correlation => Correlation);
+   end Size_From_Angle;
+
 end Ricemath_Astro_Obs.Platescale;

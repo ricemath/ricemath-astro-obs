@@ -53,4 +53,13 @@ package Ricemath_Astro_Obs.Platescale with SPARK_Mode => Off is
      (Angle, Focal_Length : Unc.Measured;
       Correlation         : Unc.Matrix := Unc.Identity (2))
       return Unc.Propagated;
+   --  Uncertainty overloads of part 2: Measured inputs in the plain order.
+   function Plate_Scale
+     (Focal_Length : Unc.Measured;
+      Correlation : Unc.Matrix := Unc.Identity (1))
+      return Unc.Propagated;
+   function Size_From_Angle
+     (Angle, Focal_Length : Unc.Measured;
+      Correlation : Unc.Matrix := Unc.Identity (2))
+      return Unc.Propagated;
 end Ricemath_Astro_Obs.Platescale;
