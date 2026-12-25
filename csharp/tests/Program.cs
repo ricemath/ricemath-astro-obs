@@ -24,6 +24,7 @@ internal static class Program
             }
 
             Coverage();
+            AirmassFormulas();
             DustAndSpectra();
             Fixtures();
             if (args.Length > 0)
@@ -48,6 +49,44 @@ internal static class Program
             Console.Error.WriteLine("csharp tests: FAILED: " + error);
             return 1;
         }
+    }
+
+    private static void AirmassFormulas()
+    {
+        int rows = 0;
+        foreach (string line in File.ReadAllLines("tests/data/airmass_formulas.tsv"))
+        {
+            if (line.StartsWith('#')) continue;
+            string[] p = line.Split('\t');
+            double z = double.Parse(p[1], CultureInfo.InvariantCulture) * Math.PI / 180.0;
+            double want = double.Parse(p[2], CultureInfo.InvariantCulture);
+            (Func<double, double> f, Func<float, float> g) = p[0] switch
+            {
+                "airmass_young_irvine" => (AstroObsLib.AirmassYoungIrvine, AstroObsLib.AirmassYoungIrvine),
+                "airmass_hardie" => (AstroObsLib.AirmassHardie, AstroObsLib.AirmassHardie),
+                "airmass_rozenberg" => (AstroObsLib.AirmassRozenberg, AstroObsLib.AirmassRozenberg),
+                "airmass_kasten_young" => (AstroObsLib.AirmassKastenYoung, AstroObsLib.AirmassKastenYoung),
+                "airmass_young" => (AstroObsLib.AirmassYoung, AstroObsLib.AirmassYoung),
+                "airmass_pickering" => (AstroObsLib.AirmassPickering, AstroObsLib.AirmassPickering),
+                _ => throw new InvalidOperationException("unknown " + p[0]),
+            };
+            Check(Math.Abs(f(z) - want) <= 1e-12 * Math.Max(Math.Abs(want), 1.0), line);
+            Check(Math.Abs(g((float)z) - want) <= 1e-4 * Math.Max(Math.Abs(want), 1.0), "single " + line);
+            rows++;
+        }
+
+        Check(rows == 111, "rows " + rows);
+        bool thrown = false;
+        try
+        {
+            AstroObsLib.AirmassHardie(double.NaN);
+        }
+        catch (AstroObsException)
+        {
+            thrown = true;
+        }
+
+        Check(thrown, "NaN zenith must throw");
     }
 
     private static void Check(bool condition, string message)
