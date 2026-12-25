@@ -119,6 +119,12 @@ Here `f_lambda` means erg s^-1 cm^-2 Å^-1, and `f_nu` means Jy. For CCD inputs,
 - [`airmass_plane_parallel`](#airmass_plane_parallel): returns Airmass (ratio); inputs Zenith (rad). Plane-parallel secant; excludes the horizon.
 - [`airmass_spherical`](#airmass_spherical): returns Airmass (ratio); inputs Zenith (rad), planet radius / shell height (ratio). Homogeneous spherical shell; includes the horizon.
 - [`airmass_exponential`](#airmass_exponential): returns Airmass (ratio); inputs Zenith (rad), planet radius / scale height (ratio). Chapman integral for an exponential spherical atmosphere.
+- [`airmass_young_irvine`](#airmass_young_irvine): returns Airmass (ratio); inputs Zenith (rad). True zenith angle; interpolative fit.
+- [`airmass_hardie`](#airmass_hardie): returns Airmass (ratio); inputs Zenith (rad). Apparent zenith angle; interpolative fit.
+- [`airmass_rozenberg`](#airmass_rozenberg): returns Airmass (ratio); inputs Zenith (rad). Apparent zenith angle; interpolative fit.
+- [`airmass_kasten_young`](#airmass_kasten_young): returns Airmass (ratio); inputs Zenith (rad). Apparent zenith angle; interpolative fit.
+- [`airmass_young`](#airmass_young): returns Airmass (ratio); inputs Zenith (rad). True zenith angle; interpolative fit.
+- [`airmass_pickering`](#airmass_pickering): returns Airmass (ratio); inputs Zenith (rad). Apparent zenith angle; interpolative fit.
 - [`refraction_from_apparent`](#refraction_from_apparent): returns True minus apparent zenith distance (rad); inputs Apparent zenith (rad), refractive index (ratio). Snell's law; a ray may have no solution.
 - [`refraction_from_true`](#refraction_from_true): returns True minus apparent zenith distance (rad); inputs True zenith (rad), refractive index (ratio). Snell's law in the reverse direction.
 - [`differential_refraction`](#differential_refraction): returns Apparent zenith 1 minus apparent zenith 2 (rad); inputs True zenith (rad), two indices (ratios). Positive when index 2 is larger.
@@ -287,6 +293,126 @@ Ok(2.7363091559317616)
 ```
 
 - **Method:** It adds up the air density along the ray with a numerical integral.
+
+### `airmass_young_irvine`
+
+- **In plain words:** Gives how much air a star's light crosses, for a true zenith angle, by the Young and Irvine fit. Use it up to 80 degrees from the zenith.
+
+- **Call:**
+
+```rust
+pub fn airmass_young_irvine<T: Float>(zenith: T) -> Result<T, Error>
+```
+
+`T` is `f32` or `f64`.
+
+- **Inputs:**
+
+- `zenith` (`f32` or `f64`; unit: radians): angle from straight overhead. Limits: `zenith` from 0 to 80 degrees, including both.
+
+- **Result:** `T`. The airmass. It has no unit.
+- **Errors:** `InvalidInput` for `zenith` outside its range; `NoValue` when the result is not finite.
+- **Example:** `let x = airmass_young_irvine(0.0_f64)?; // 1.0`
+
+### `airmass_hardie`
+
+- **In plain words:** Gives how much air a star's light crosses, for an apparent zenith angle, by the Hardie fit. Use it up to 85 degrees from the zenith.
+
+- **Call:**
+
+```rust
+pub fn airmass_hardie<T: Float>(zenith: T) -> Result<T, Error>
+```
+
+`T` is `f32` or `f64`.
+
+- **Inputs:**
+
+- `zenith` (`f32` or `f64`; unit: radians): angle from straight overhead. Limits: `zenith` from 0 to 85 degrees, including both.
+
+- **Result:** `T`. The airmass. It has no unit.
+- **Errors:** `InvalidInput` for `zenith` outside its range; `NoValue` when the result is not finite.
+- **Example:** `let x = airmass_hardie(core::f64::consts::FRAC_PI_3)?; // about 1.9945`
+
+### `airmass_rozenberg`
+
+- **In plain words:** Gives how much air a star's light crosses, for an apparent zenith angle, by the Rozenberg fit. Use it from the zenith to the horizon; it gives 40 at the horizon.
+
+- **Call:**
+
+```rust
+pub fn airmass_rozenberg<T: Float>(zenith: T) -> Result<T, Error>
+```
+
+`T` is `f32` or `f64`.
+
+- **Inputs:**
+
+- `zenith` (`f32` or `f64`; unit: radians): angle from straight overhead. Limits: from 0 to pi/2, including both.
+
+- **Result:** `T`. The airmass. It has no unit.
+- **Errors:** `InvalidInput` for `zenith` outside its range; `NoValue` when the result is not finite.
+- **Example:** `let x = airmass_rozenberg(core::f64::consts::FRAC_PI_2)?; // 40.0`
+
+### `airmass_kasten_young`
+
+- **In plain words:** Gives how much air a star's light crosses, for an apparent zenith angle, by the Kasten and Young fit. Use it from the zenith to the horizon; it gives about 38 at the horizon.
+
+- **Call:**
+
+```rust
+pub fn airmass_kasten_young<T: Float>(zenith: T) -> Result<T, Error>
+```
+
+`T` is `f32` or `f64`.
+
+- **Inputs:**
+
+- `zenith` (`f32` or `f64`; unit: radians): angle from straight overhead. Limits: from 0 to pi/2, including both.
+
+- **Result:** `T`. The airmass. It has no unit.
+- **Errors:** `InvalidInput` for `zenith` outside its range; `NoValue` when the result is not finite.
+- **Example:** `let x = airmass_kasten_young(core::f64::consts::FRAC_PI_3)?; // about 1.9943`
+
+### `airmass_young`
+
+- **In plain words:** Gives how much air a star's light crosses, for a true zenith angle, by the Young fit of 1994. Use it from the zenith to the horizon.
+
+- **Call:**
+
+```rust
+pub fn airmass_young<T: Float>(zenith: T) -> Result<T, Error>
+```
+
+`T` is `f32` or `f64`.
+
+- **Inputs:**
+
+- `zenith` (`f32` or `f64`; unit: radians): angle from straight overhead. Limits: from 0 to pi/2, including both.
+
+- **Result:** `T`. The airmass. It has no unit.
+- **Errors:** `InvalidInput` for `zenith` outside its range; `NoValue` when the result is not finite.
+- **Example:** `let x = airmass_young(core::f64::consts::FRAC_PI_3)?; // about 1.9916`
+
+### `airmass_pickering`
+
+- **In plain words:** Gives how much air a star's light crosses, for an apparent zenith angle, by the Pickering fit. Use it from the zenith to the horizon; it gives about 38.8 at the horizon.
+
+- **Call:**
+
+```rust
+pub fn airmass_pickering<T: Float>(zenith: T) -> Result<T, Error>
+```
+
+`T` is `f32` or `f64`.
+
+- **Inputs:**
+
+- `zenith` (`f32` or `f64`; unit: radians): angle from straight overhead. Limits: from 0 to pi/2, including both.
+
+- **Result:** `T`. The airmass. It has no unit.
+- **Errors:** `InvalidInput` for `zenith` outside its range; `NoValue` when the result is not finite.
+- **Example:** `let x = airmass_pickering(core::f64::consts::FRAC_PI_3)?; // about 1.9932`
 
 ### Extinction
 

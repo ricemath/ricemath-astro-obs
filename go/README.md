@@ -1767,7 +1767,7 @@ fmt.Println(astroobs.AirmassPlaneParallel(float32(1.0)))
 - **Difference from Rust:** the `math` package of Go uses other algorithms than the Rust `libm`. A result can differ from the Rust result in the last bits.
 - The bounds cover the tested cases, not every possible input.
 
-Not in this language: dawes_limit, seeing_fwhm_fried, seeing_fwhm_power
+Not in this language: dawes_limit, seeing_fwhm_fried, seeing_fwhm_power, airmass_young_irvine, airmass_hardie, airmass_rozenberg, airmass_kasten_young, airmass_young, airmass_pickering
 
 ## Release notes
 

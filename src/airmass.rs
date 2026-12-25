@@ -434,6 +434,352 @@ pub fn airmass_spherical_u_f32(
     narrow(x, p.output)
 }
 
+// Interpolative formulas. Source: the article "Air mass (astronomy)" of Wikipedia, section
+// "Interpolative formulas", read via the task text on 2026-12-24. Each function names the paper
+// that the article gives for its formula; the equations are the ones in that section.
+
+/// Returns the decimal `whole + 0.groups` as `T`, for coefficients with few digits.
+///
+/// Each group holds four decimal digits after the point, from the left; the sum is evaluated
+/// from the last group so that each step divides by 10000 once.
+fn dec<T: Float>(whole: u16, groups: &[u16]) -> T {
+    let mut frac = T::ZERO;
+    for g in groups.iter().rev() {
+        frac = (frac + T::from(*g)) / T::from(10000_u16);
+    }
+    T::from(whole) + frac
+}
+
+/// Returns the angle of `deg` whole degrees, in radians.
+fn degrees<T: Float>(deg: u16) -> T {
+    T::from(deg) * T::PI / T::from(180_u16)
+}
+
+/// Returns how much air a star's light crosses, by the Young and Irvine (1967) fit for a true
+/// zenith angle.
+///
+/// The airmass is `X = s (1 - 0.0012 (s^2 - 1))` with `s = sec z`.
+///
+/// `zenith` is in radians, finite and in `[0, 80 degrees]`. Use only a true zenith angle (the
+/// angle to the geometric position, before refraction). Near the horizon the fit is refused:
+/// above 80 degrees the article gives no use of this form.
+///
+/// # Usage
+///
+/// Use for a true zenith angle up to 80 degrees. The result is dimensionless. For an apparent
+/// zenith angle use [`airmass_hardie`], [`airmass_rozenberg`] or [`airmass_pickering`].
+///
+/// # Precision and provenance
+/// Evaluation: all steps run in `T`; the coefficient `0.0012` is built from the exact decimal
+/// `12 / 10000`. Provenance: the fit is that of Young and Irvine (1967) as given in the article
+/// "Air mass (astronomy)" of Wikipedia, section "Interpolative formulas" (read via the task
+/// text, 2026-12-24). Its accuracy is stated in `docs/expansion/air-mass-formulas.md`.
+///
+/// # Errors
+///
+/// [`Error::InvalidInput`] `"zenith"` when `zenith` is not finite or is outside `[0, 80 degrees]`;
+/// [`Error::NoValue`] when the result is not finite.
+///
+/// # How it fits
+///
+/// For a true zenith angle up to 80 degrees, use this fit; near the horizon use [`airmass_spherical`] or [`airmass_exponential`](crate::chapman::airmass_exponential).
+///
+/// # See also
+///
+/// the other interpolative formulas: [`airmass_hardie`], [`airmass_rozenberg`], [`airmass_kasten_young`], [`airmass_young`], [`airmass_pickering`].
+///
+/// # Examples
+///
+/// ```
+/// use ricemath_astro_obs::airmass_young_irvine;
+/// let x = airmass_young_irvine(0.0_f64).unwrap();
+/// assert!((x - 1.0).abs() < 1e-12);
+/// ```
+pub fn airmass_young_irvine<T: Float>(zenith: T) -> Result<T, Error> {
+    check_closed(
+        "zenith",
+        zenith,
+        T::ZERO,
+        degrees(80),
+        "must be finite and in [0, 80 degrees]",
+    )?;
+    let s = T::ONE / zenith.cos();
+    let s2 = s * s;
+    value(s * (T::ONE - dec::<T>(0, &[12]) * (s2 - T::ONE)))
+}
+
+/// Returns how much air a star's light crosses, by the Hardie (1962) fit for an apparent zenith
+/// angle.
+///
+/// With `s = sec z` and `t = s - 1`, the airmass is `X = s - 0.0018167 t - 0.002875 t^2 -
+/// 0.0008083 t^3`.
+///
+/// `zenith` is in radians, finite and in `[0, 85 degrees]`. It is the apparent zenith angle
+/// (after refraction). The article gives 85 degrees as the limit of use of this form.
+///
+/// # Usage
+///
+/// Use for an apparent zenith angle up to 85 degrees. The result is dimensionless. Above
+/// 85 degrees the fit is refused; use [`airmass_rozenberg`] or [`airmass_kasten_young`].
+///
+/// # Precision and provenance
+/// Evaluation: all steps run in `T`; the coefficients are exact decimals. Provenance: the fit is
+/// that of Hardie (1962) as given in the article "Air mass (astronomy)" of Wikipedia, section
+/// "Interpolative formulas" (read via the task text, 2026-12-24).
+///
+/// # Errors
+///
+/// [`Error::InvalidInput`] `"zenith"` when `zenith` is not finite or is outside `[0, 85 degrees]`;
+/// [`Error::NoValue`] when the result is not finite.
+///
+/// # How it fits
+///
+/// For an apparent zenith angle up to 85 degrees, use this fit; closer to the horizon use [`airmass_exponential`](crate::chapman::airmass_exponential).
+///
+/// # See also
+///
+/// the other interpolative formulas: [`airmass_young_irvine`], [`airmass_rozenberg`], [`airmass_kasten_young`], [`airmass_young`], [`airmass_pickering`].
+///
+/// # Examples
+///
+/// ```
+/// use ricemath_astro_obs::airmass_hardie;
+/// let x = airmass_hardie(0.0_f64).unwrap();
+/// assert!((x - 1.0).abs() < 1e-12);
+/// ```
+pub fn airmass_hardie<T: Float>(zenith: T) -> Result<T, Error> {
+    check_closed(
+        "zenith",
+        zenith,
+        T::ZERO,
+        degrees(85),
+        "must be finite and in [0, 85 degrees]",
+    )?;
+    let s = T::ONE / zenith.cos();
+    let t = s - T::ONE;
+    value(
+        s - dec::<T>(0, &[18, 1670]) * t
+            - dec::<T>(0, &[28, 7500]) * t * t
+            - dec::<T>(0, &[8, 830]) * t * t * t,
+    )
+}
+
+/// Returns how much air a star's light crosses, by the Rozenberg (1966) fit for an apparent
+/// zenith angle.
+///
+/// The airmass is `X = 1 / (cos z + 0.025 exp(-11 cos z))`.
+///
+/// `zenith` is in radians, finite and in `[0, pi/2]`. It is the apparent zenith angle.
+///
+/// # Usage
+///
+/// Use for an apparent zenith angle from the zenith to the horizon. The result is dimensionless.
+/// At the horizon the formula gives 40 exactly (`cos z` is zero there, so the value is
+/// `1 / 0.025`).
+///
+/// # Precision and provenance
+/// Evaluation: all steps run in `T`; the coefficient `0.025` is the exact decimal `25 / 1000`.
+/// Provenance: the fit is that of Rozenberg (1966) as given in the article "Air mass
+/// (astronomy)" of Wikipedia, section "Interpolative formulas" (read via the task text,
+/// 2026-12-24).
+///
+/// # Errors
+///
+/// [`Error::InvalidInput`] `"zenith"` when `zenith` is not finite or is outside `[0, pi/2]`;
+/// [`Error::NoValue`] when the result is not finite.
+///
+/// # How it fits
+///
+/// For an apparent zenith angle over the whole sky, use this fit; it is an alternative to [`airmass_kasten_young`] and [`airmass_pickering`].
+///
+/// # See also
+///
+/// the other interpolative formulas: [`airmass_young_irvine`], [`airmass_hardie`], [`airmass_kasten_young`], [`airmass_young`], [`airmass_pickering`].
+///
+/// # Examples
+///
+/// ```
+/// use ricemath_astro_obs::airmass_rozenberg;
+/// let x = airmass_rozenberg(core::f64::consts::FRAC_PI_2).unwrap();
+/// assert!((x - 40.0).abs() < 1e-9);
+/// ```
+pub fn airmass_rozenberg<T: Float>(zenith: T) -> Result<T, Error> {
+    check_closed(
+        "zenith",
+        zenith,
+        T::ZERO,
+        T::FRAC_PI_2,
+        "must be finite and in [0, pi/2]",
+    )?;
+    let c = zenith.cos();
+    value(T::ONE / (c + dec::<T>(0, &[250]) * (-(T::from(11_u16) * c)).exp()))
+}
+
+/// Returns how much air a star's light crosses, by the Kasten and Young (1989) fit for an
+/// apparent zenith angle.
+///
+/// With `z_deg` the zenith angle in degrees, the airmass is
+/// `X = 1 / (cos z + 0.50572 (96.07995 - z_deg)^-1.6364)`.
+///
+/// `zenith` is in radians, finite and in `[0, pi/2]`. It is the apparent zenith angle.
+///
+/// # Usage
+///
+/// Use for an apparent zenith angle from the zenith to the horizon. The result is dimensionless.
+/// At the horizon the value is about 38.
+///
+/// # Precision and provenance
+/// Evaluation: the degree value is `zenith * 180 / pi` in `T`; the coefficients are exact
+/// decimals. Provenance: the fit is that of Kasten and Young (1989) as given in the article
+/// "Air mass (astronomy)" of Wikipedia, section "Interpolative formulas" (read via the task
+/// text, 2026-12-24).
+///
+/// # Errors
+///
+/// [`Error::InvalidInput`] `"zenith"` when `zenith` is not finite or is outside `[0, pi/2]`;
+/// [`Error::NoValue`] when the result is not finite.
+///
+/// # How it fits
+///
+/// For an apparent zenith angle over the whole sky, use this fit; it is an alternative to [`airmass_rozenberg`] and [`airmass_pickering`].
+///
+/// # See also
+///
+/// the other interpolative formulas: [`airmass_young_irvine`], [`airmass_hardie`], [`airmass_rozenberg`], [`airmass_young`], [`airmass_pickering`].
+///
+/// # Examples
+///
+/// ```
+/// use ricemath_astro_obs::airmass_kasten_young;
+/// let x = airmass_kasten_young(core::f64::consts::FRAC_PI_2).unwrap();
+/// assert!((x - 37.9).abs() < 0.1);
+/// ```
+pub fn airmass_kasten_young<T: Float>(zenith: T) -> Result<T, Error> {
+    check_closed(
+        "zenith",
+        zenith,
+        T::ZERO,
+        T::FRAC_PI_2,
+        "must be finite and in [0, pi/2]",
+    )?;
+    let c = zenith.cos();
+    let z_deg = zenith * T::from(180_u16) / T::PI;
+    let base = dec::<T>(96, &[799, 5000]) - z_deg;
+    let term = (-(dec::<T>(1, &[6364]) * base.ln())).exp();
+    value(T::ONE / (c + dec::<T>(0, &[5057, 2000]) * term))
+}
+
+/// Returns how much air a star's light crosses, by the Young (1994) fit for a true zenith angle.
+///
+/// With `c = cos z`, the airmass is
+/// `X = (1.002432 c^2 + 0.148386 c + 0.0096467) / (c^3 + 0.149864 c^2 + 0.0102963 c + 0.000303978)`.
+///
+/// `zenith` is in radians, finite and in `[0, pi/2]`. It is the true zenith angle.
+///
+/// # Usage
+///
+/// Use for a true zenith angle from the zenith to the horizon. The result is dimensionless. At
+/// the horizon the value is about 32, not a limit of the fit.
+///
+/// # Precision and provenance
+/// Evaluation: all steps run in `T`; the coefficients are exact decimals. Provenance: the fit is
+/// that of Young (1994) as given in the article "Air mass (astronomy)" of Wikipedia, section
+/// "Interpolative formulas" (read via the task text, 2026-12-24).
+///
+/// # Errors
+///
+/// [`Error::InvalidInput`] `"zenith"` when `zenith` is not finite or is outside `[0, pi/2]`;
+/// [`Error::NoValue`] when the result is not finite.
+///
+/// # How it fits
+///
+/// For a true zenith angle over the whole sky, use this fit; it is an alternative to [`airmass_young_irvine`] up to 80 degrees.
+///
+/// # See also
+///
+/// the other interpolative formulas: [`airmass_young_irvine`], [`airmass_hardie`], [`airmass_rozenberg`], [`airmass_kasten_young`], [`airmass_pickering`].
+///
+/// # Examples
+///
+/// ```
+/// use ricemath_astro_obs::airmass_young;
+/// let x = airmass_young(0.0_f64).unwrap();
+/// assert!((x - 1.0).abs() < 1e-6);
+/// ```
+pub fn airmass_young<T: Float>(zenith: T) -> Result<T, Error> {
+    check_closed(
+        "zenith",
+        zenith,
+        T::ZERO,
+        T::FRAC_PI_2,
+        "must be finite and in [0, pi/2]",
+    )?;
+    let c = zenith.cos();
+    let c2 = c * c;
+    let c3 = c2 * c;
+    let num =
+        dec::<T>(1, &[24, 3200]) * c2 + dec::<T>(0, &[1483, 8600]) * c + dec::<T>(0, &[96, 4670]);
+    let den = c3
+        + dec::<T>(0, &[1498, 6400]) * c2
+        + dec::<T>(0, &[102, 9630]) * c
+        + dec::<T>(0, &[3, 397, 8000]);
+    value(num / den)
+}
+
+/// Returns how much air a star's light crosses, by the Pickering (2002) fit for an apparent
+/// zenith angle.
+///
+/// With `h = 90 - z_deg` in degrees, the airmass is
+/// `X = 1 / sin(h + 244 / (165 + 47 h^1.1))`, where the argument of the sine is in degrees.
+///
+/// `zenith` is in radians, finite and in `[0, pi/2]`. It is the apparent zenith angle.
+///
+/// # Usage
+///
+/// Use for an apparent zenith angle from the zenith to the horizon. The result is dimensionless.
+/// At the horizon the value is about 38.8.
+///
+/// # Precision and provenance
+/// Evaluation: the sine argument is converted from degrees to radians in `T`; the coefficients
+/// are exact. Provenance: the fit is that of Pickering (2002) as given in the article "Air mass
+/// (astronomy)" of Wikipedia, section "Interpolative formulas" (read via the task text,
+/// 2026-12-24).
+///
+/// # Errors
+///
+/// [`Error::InvalidInput`] `"zenith"` when `zenith` is not finite or is outside `[0, pi/2]`;
+/// [`Error::NoValue`] when the result is not finite.
+///
+/// # How it fits
+///
+/// For an apparent zenith angle over the whole sky, use this fit; it is an alternative to [`airmass_rozenberg`] and [`airmass_kasten_young`].
+///
+/// # See also
+///
+/// the other interpolative formulas: [`airmass_young_irvine`], [`airmass_hardie`], [`airmass_rozenberg`], [`airmass_kasten_young`], [`airmass_young`].
+///
+/// # Examples
+///
+/// ```
+/// use ricemath_astro_obs::airmass_pickering;
+/// let x = airmass_pickering(0.0_f64).unwrap();
+/// assert!((x - 1.0).abs() < 1e-6);
+/// ```
+pub fn airmass_pickering<T: Float>(zenith: T) -> Result<T, Error> {
+    check_closed(
+        "zenith",
+        zenith,
+        T::ZERO,
+        T::FRAC_PI_2,
+        "must be finite and in [0, pi/2]",
+    )?;
+    let z_deg = zenith * T::from(180_u16) / T::PI;
+    let h = (T::from(90_u16) - z_deg).max(T::ZERO);
+    let h_pow = (dec::<T>(1, &[1000]) * h.ln()).exp();
+    let arg_deg = h + T::from(244_u16) / (T::from(165_u16) + T::from(47_u16) * h_pow);
+    value(T::ONE / (arg_deg * T::PI / T::from(180_u16)).sin())
+}
+
 #[cfg(test)]
 mod tests {
     use super::{airmass_plane_parallel, airmass_spherical};

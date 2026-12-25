@@ -1230,6 +1230,8 @@ Measured: 1.139493927324549
 Std dev:  true
 ```
 
+Not in this language: airmass_young_irvine, airmass_hardie, airmass_rozenberg, airmass_kasten_young, airmass_young, airmass_pickering
+
 ## Settings
 
 The class `Settings` holds the settings: `new Settings()`, `Settings.fromFile(path)`, `Settings.fromEnvironment(map)`, `Settings.fromProcess()`, `get`, `set`, `setNamed`, `applyYaml`, `applyEnvText`, `applyEnvVar`, `yaml()` (the written text), `fingerprint()`, `validate()`, `describe()` and `copy()`.

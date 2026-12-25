@@ -433,6 +433,7 @@ fn every_spec_function_is_a_documented_public_item() {
     // function of src/ with an Errors section, and src/ has no public function outside the specs.
     let specs = [
         include_str!("../spec/airmass.yaml"),
+        include_str!("../spec/airmass_formulas.yaml"),
         include_str!("../spec/ccdeq.yaml"),
         include_str!("../spec/chapman.yaml"),
         include_str!("../spec/extinction.yaml"),
@@ -472,7 +473,7 @@ fn every_spec_function_is_a_documented_public_item() {
             .trim_end_matches(']');
         names.extend(list.split(',').map(str::trim));
     }
-    assert_eq!(names.len(), 58);
+    assert_eq!(names.len(), 64);
     for name in &names {
         let at = sources.find(&format!("pub fn {name}<"));
         assert!(at.is_some(), "spec function {name} is not public in src/");

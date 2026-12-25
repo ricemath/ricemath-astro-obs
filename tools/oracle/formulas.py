@@ -74,6 +74,57 @@ def s_airmass_spherical(z: mpf, r: mpf) -> mpf:
     return mp.quad(f, [r, r + mpf(1) / 2, r + 1])
 
 
+def _sec_route_s(z: mpf) -> tuple[mpf, mpf]:
+    """Route S helper: cos z as sin(pi/2 - z), a second evaluation of the same value."""
+    c = mp.sin(mp.pi / 2 - z)
+    return c, 1 / c
+
+
+def _deg(z: mpf) -> mpf:
+    """Degrees of an angle in radians."""
+    return z * 180 / mp.pi
+
+
+def s_airmass_young_irvine(z: mpf) -> mpf:
+    """Route S: the same equation with sec z from sin(pi/2 - z)."""
+    _, s = _sec_route_s(z)
+    return s * (1 - mpf("0.0012") * (s * s - 1))
+
+
+def s_airmass_hardie(z: mpf) -> mpf:
+    """Route S: the same polynomial in t with sec z from sin(pi/2 - z)."""
+    _, s = _sec_route_s(z)
+    t = s - 1
+    return s - mpf("0.0018167") * t - mpf("0.002875") * t * t - mpf("0.0008083") * t**3
+
+
+def s_airmass_rozenberg(z: mpf) -> mpf:
+    """Route S: the same relation with cos z from sin(pi/2 - z)."""
+    c, _ = _sec_route_s(z)
+    return 1 / (c + mpf("0.025") * mp.exp(-11 * c))
+
+
+def s_airmass_kasten_young(z: mpf) -> mpf:
+    """Route S: the same relation with cos z from sin(pi/2 - z)."""
+    c, _ = _sec_route_s(z)
+    return 1 / (c + mpf("0.50572") * (mpf("96.07995") - _deg(z)) ** mpf("-1.6364"))
+
+
+def s_airmass_young(z: mpf) -> mpf:
+    """Route S: the same rational form with c = cos z from sin(pi/2 - z)."""
+    c, _ = _sec_route_s(z)
+    num = mpf("1.002432") * c**2 + mpf("0.148386") * c + mpf("0.0096467")
+    den = c**3 + mpf("0.149864") * c**2 + mpf("0.0102963") * c + mpf("0.000303978")
+    return num / den
+
+
+def s_airmass_pickering(z: mpf) -> mpf:
+    """Route S: 1/sin(a) as 1/cos(pi/2 - a) with the same argument a."""
+    h = 90 - _deg(z)
+    a = mp.radians(h + 244 / (165 + 47 * h**mpf("1.1")))
+    return 1 / mp.cos(mp.pi / 2 - a)
+
+
 def o_airmass_exponential(z: mpf, r: mpf) -> mpf:
     """Route O: the integral of exp(-height) along the straight ray, heights in scale heights."""
     c = mp.cos(z)

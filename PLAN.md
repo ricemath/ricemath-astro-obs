@@ -47,9 +47,8 @@ Adjustments to the plan row ASTRO-5 (2026-12-01, the seed's recommendation; the 
 
 1. Airmass models: only the physical models (plane-parallel, homogeneous and exponential spherical
    shells), which two mpmath routes check exactly. The empirical formulas (Hardie, Young and Irvine,
-   Rozenberg, Kasten and Young, Young 1994, Pickering) carry fitted coefficients from papers that were
-   not read: a later row adds them after a session reads the papers and records them in
-   `PROVENANCE.md`.
+   Rozenberg, Kasten and Young, Young 1994, Pickering) are built from the equations of the
+   Wikipedia article "Air mass (astronomy)" (read via that article; see `docs/expansion/air-mass-formulas.md`).
 2. Refraction: Snell's law for a plane-parallel atmosphere from a given index, and the `tan z` series
    with the caller's `a` and `b`. Refractivity formulas of air (Edlen, Ciddor) and the refraction
    integral of a spherical atmosphere are later (papers not read; data). The empirical
@@ -65,7 +64,7 @@ Adjustments to the plan row ASTRO-5 (2026-12-01, the seed's recommendation; the 
    here because the airmass and the dispersion need it; frame transforms and time scales stay in
    `ricemath-sky`.
 
-Later, not in 0.1: the empirical airmass formulas, refraction through a
+Later, not in 0.1: refraction through a
 spherical atmosphere, Vega zero points and filter tables, extinction models by wavelength (Rayleigh
 and ozone from a caller cross section are built; aerosol models are later), the CCD equation with gain and sky-estimate terms, seeing, a comparison with astropy
 or another package, the Python package (its own repository), other languages, wasm

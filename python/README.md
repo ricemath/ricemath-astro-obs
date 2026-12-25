@@ -2613,6 +2613,8 @@ The report gives one number for each function and each number type: the largest 
 
 The report does not cover the other 14 functions.
 
+Not in this language: airmass_young_irvine, airmass_hardie, airmass_rozenberg, airmass_kasten_young, airmass_young, airmass_pickering
+
 ## Release notes
 
 The newest release is first. The list shows what a user of Python can see.
