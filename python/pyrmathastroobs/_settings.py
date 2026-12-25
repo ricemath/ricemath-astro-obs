@@ -126,9 +126,9 @@ class Settings:
     """
 
     def __init__(self) -> None:
-        self._block = (_C.c_uint64 * _WORDS)()
-        _call(LIB.rm_astroobs_settings_default, self._block)
-        self._source: dict[str, str] = {}
+        self.block_ = (_C.c_uint64 * _WORDS)()
+        _call(LIB.rm_astroobs_settings_default, self.block_)
+        self.source_: dict[str, str] = {}
 
     # --- keys -------------------------------------------------------------------------------
     def get(self, key: str) -> float | str:
@@ -139,7 +139,7 @@ class Settings:
             length = _C.c_size_t()
             _call(
                 LIB.rm_astroobs_settings_get_named,
-                self._block,
+                self.block_,
                 key.encode(),
                 buffer,
                 64,
@@ -147,16 +147,16 @@ class Settings:
             )
             return buffer.value.decode()
         out = _C.c_double()
-        _call(LIB.rm_astroobs_settings_get, self._block, key.encode(), _C.byref(out))
+        _call(LIB.rm_astroobs_settings_get, self.block_, key.encode(), _C.byref(out))
         return out.value
 
     def set(self, key: str, value: float | str, *, source: str = "program") -> None:
         """Set a number (a key ending in `_sd` sets the standard deviation) or a set name."""
         before = self._values()
         if isinstance(value, str):
-            _call(LIB.rm_astroobs_settings_set_named, self._block, key.encode(), value.encode())
+            _call(LIB.rm_astroobs_settings_set_named, self.block_, key.encode(), value.encode())
         else:
-            _call(LIB.rm_astroobs_settings_set, self._block, key.encode(), float(value))
+            _call(LIB.rm_astroobs_settings_set, self.block_, key.encode(), float(value))
         self._mark(before, source)
 
     def _values(self) -> dict[str, float | str]:
@@ -173,7 +173,7 @@ class Settings:
         after = self._values()
         for name, value in after.items():
             if before[name] != value:
-                self._source[name.removesuffix("_sd")] = source
+                self.source_[name.removesuffix("_sd")] = source
 
     # --- config text ------------------------------------------------------------------------
     def apply_yaml(self, text: str, *, source: str = "program") -> int:
@@ -190,7 +190,7 @@ class Settings:
         hit = _C.c_int32()
         _call(
             LIB.rm_astroobs_settings_apply_env_var,
-            self._block,
+            self.block_,
             name.encode(),
             value.encode(),
             _C.byref(hit),
@@ -201,7 +201,7 @@ class Settings:
     def _apply(self, function: Callable[..., int], text: str, source: str) -> int:
         before = self._values()
         count = _C.c_size_t()
-        _call(function, self._block, text.encode(), _C.byref(count))
+        _call(function, self.block_, text.encode(), _C.byref(count))
         self._mark(before, source)
         return count.value
 
@@ -209,10 +209,10 @@ class Settings:
     def from_file(cls, path: str | os.PathLike[str]) -> Self:
         """Defaults, then the file: `.yml` text, or `.env` text for a name that ends in `.env`."""
         self = cls()
-        self._apply_file(path)
+        self.apply_file_(path)
         return self
 
-    def _apply_file(self, path: str | os.PathLike[str]) -> None:
+    def apply_file_(self, path: str | os.PathLike[str]) -> None:
         file = Path(path)
         text = file.read_text(encoding="utf-8")
         if file.name == ".env" or file.suffix == ".env" or file.name.startswith(".env."):
@@ -224,10 +224,10 @@ class Settings:
     def from_env(cls, environ: Mapping[str, str] | None = None) -> Self:
         """Defaults, then each variable `RICEMATH_ASTROOBS_*` of `environ` (default os.environ)."""
         self = cls()
-        self._apply_environ(os.environ if environ is None else environ)
+        self.apply_environ_(os.environ if environ is None else environ)
         return self
 
-    def _apply_environ(self, environ: Mapping[str, str]) -> None:
+    def apply_environ_(self, environ: Mapping[str, str]) -> None:
         for name in sorted(environ):
             if name.startswith(PREFIX):
                 self.apply_env_var(name, environ[name], source="environment")
@@ -241,7 +241,7 @@ class Settings:
             length = _C.c_size_t()
             detail = Detail()
             code = LIB.rm_astroobs_settings_write_yaml(
-                self._block, buffer, size, _C.byref(length), _C.byref(detail)
+                self.block_, buffer, size, _C.byref(length), _C.byref(detail)
             )
             if code == 0:
                 return buffer.raw[: length.value].decode()
@@ -252,12 +252,12 @@ class Settings:
     def fingerprint(self) -> int:
         """Return a 64 bit number of the `.yml` text; equal settings have the same number."""
         out = _C.c_uint64()
-        _call(LIB.rm_astroobs_settings_fingerprint, self._block, _C.byref(out))
+        _call(LIB.rm_astroobs_settings_fingerprint, self.block_, _C.byref(out))
         return out.value
 
     def validate(self) -> None:
         """Raise `InvalidInputError` when a value is outside its range."""
-        _call(LIB.rm_astroobs_settings_validate, self._block)
+        _call(LIB.rm_astroobs_settings_validate, self.block_)
 
     def describe(self) -> dict[str, dict[str, object]]:
         """For each key: value, std_dev, unit, citation, locator and where the value came from.
@@ -274,15 +274,15 @@ class Settings:
                 "unit": row["unit"],
                 "citation": row["citation"],
                 "locator": row["locator"],
-                "source": self._source.get(key, "default"),
+                "source": self.source_.get(key, "default"),
             }
         return result
 
     def copy(self) -> Self:
         """Return an independent copy with the same values and sources."""
         other = type(self)()
-        _C.memmove(other._block, self._block, _SIZE)
-        other._source = dict(self._source)
+        _C.memmove(other.block_, self.block_, _SIZE)
+        other.source_ = dict(self.source_)
         return other
 
     def __eq__(self, other: object) -> bool:
@@ -304,7 +304,7 @@ def _probe() -> frozenset[str]:
         out = _C.c_double()
         detail = Detail()
         key = (str(row["key"]) + "_sd").encode()
-        code = LIB.rm_astroobs_settings_get(probe._block, key, _C.byref(out), _C.byref(detail))
+        code = LIB.rm_astroobs_settings_get(probe.block_, key, _C.byref(out), _C.byref(detail))
         if code == 0:
             found.add(str(row["key"]))
     return frozenset(found)
@@ -355,8 +355,8 @@ def _from_process() -> Settings:
     result = Settings()
     named = os.environ.get(CONFIG_ENV)
     if named:
-        result._apply_file(named)
-    result._apply_environ(os.environ)
+        result.apply_file_(named)
+    result.apply_environ_(os.environ)
     return result
 
 
@@ -420,7 +420,7 @@ def _with_function(name: str) -> Callable[..., float]:
         values = signature.bind(*args, **kwargs).arguments.values()
         out = _C.c_double()
         detail = Detail()
-        code = function(used._block, *values, _C.byref(out), _C.byref(detail))
+        code = function(used.block_, *values, _C.byref(out), _C.byref(detail))
         check(code, detail)
         return out.value
 
