@@ -14,8 +14,7 @@ is
      "must give x = 1/wavelength in 0.3 to 10 per micron";
    Uv_Text       : aliased constant String :=
      "must give x = 1/wavelength in 3.3 to 8.4 per micron";
-   Calzetti_Text : aliased constant String :=
-     "must be in 0.12 to 2.20 micron";
+   Calzetti_Text : aliased constant String := "must be in 0.12 to 2.20 micron";
    Overflow_Text : aliased constant String :=
      "the result is not a finite value of the type";
    Equal_Text    : aliased constant String :=
@@ -93,8 +92,8 @@ is
    end Curve;
 
    --  Polynomial with the coefficients C (First .. Last), lowest first.
-   function Horner (C : Coefficients; First, Last : Positive; T : Real)
-      return Real
+   function Horner
+     (C : Coefficients; First, Last : Positive; T : Real) return Real
    is
       Acc : Real := 0.0;
    begin
@@ -252,7 +251,8 @@ is
       end if;
       return
         Make
-          (2.5 * Fns.Log (Observed_Ratio / Intrinsic_Ratio, 10.0)
+          (2.5
+           * Fns.Log (Observed_Ratio / Intrinsic_Ratio, 10.0)
            / (K_Denominator - K_Numerator));
    end Colour_Excess_From_Line_Ratio;
 

@@ -62,7 +62,10 @@ is
       function Two_Term (V : Data.Values) return Air_Index_Set
       is (Formula => Vacuum_Two_Term,
           Coef    =>
-            [Real (V (1)), Real (V (2)), Real (V (3)), Real (V (4)),
+            [Real (V (1)),
+             Real (V (2)),
+             Real (V (3)),
+             Real (V (4)),
              Real (V (5))]);
    begin
       case Id is
@@ -376,8 +379,7 @@ is
       elsif Instrumental_Width < 0.0 then
          return Fail (Ins_Name'Access, Zero_Text'Access);
       elsif Instrumental_Width > Observed_Width then
-         return
-           (Ok => False, Failure => No_Value_Error (Width_Text'Access));
+         return (Ok => False, Failure => No_Value_Error (Width_Text'Access));
       end if;
       return
         Make
@@ -398,13 +400,14 @@ is
       end if;
       return
         Make
-          (-2.5 * (1.0 + Spectral_Index) * Log1p (Redshift)
+          (-2.5
+           * (1.0 + Spectral_Index)
+           * Log1p (Redshift)
            * Real (0.43429448190325182765));
    end K_Correction_Power_Law;
 
    function Log10_Nu_L_Nu
-     (Flux_Density_Jy, Wavelength, Luminosity_Distance_Pc : Real)
-      return Result
+     (Flux_Density_Jy, Wavelength, Luminosity_Distance_Pc : Real) return Result
    is
       Pi    : constant Real := Real (3.14159265358979323846);
       Pc_Cm : constant Real := 648_000.0 / Pi * 149_597_870_700.0 * 100.0;
@@ -436,13 +439,11 @@ is
          when Settings.Relativistic => Relativistic);
 
    function Air_Refractivity_With
-     (Item : Settings.Settings_Record; Vacuum_Wavelength : Real)
-      return Result
+     (Item : Settings.Settings_Record; Vacuum_Wavelength : Real) return Result
    is (Air_Refractivity (Air_Set (Item), Vacuum_Wavelength));
 
    function Air_Wavelength_From_Vacuum_With
-     (Item : Settings.Settings_Record; Vacuum_Wavelength : Real)
-      return Result
+     (Item : Settings.Settings_Record; Vacuum_Wavelength : Real) return Result
    is (Air_Wavelength_From_Vacuum (Air_Set (Item), Vacuum_Wavelength));
 
    function Vacuum_Wavelength_From_Air_With

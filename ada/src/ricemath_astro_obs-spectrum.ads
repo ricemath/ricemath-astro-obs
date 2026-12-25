@@ -70,11 +70,9 @@ package Ricemath_Astro_Obs.Spectrum with SPARK_Mode => Off is
 
    --  The forms that take the settings record.
    function Air_Refractivity_With
-     (Item : Settings.Settings_Record; Vacuum_Wavelength : Real)
-      return Result;
+     (Item : Settings.Settings_Record; Vacuum_Wavelength : Real) return Result;
    function Air_Wavelength_From_Vacuum_With
-     (Item : Settings.Settings_Record; Vacuum_Wavelength : Real)
-      return Result;
+     (Item : Settings.Settings_Record; Vacuum_Wavelength : Real) return Result;
    function Vacuum_Wavelength_From_Air_With
      (Item : Settings.Settings_Record; Air_Wavelength : Real) return Result;
    function Velocity_From_Redshift_With
