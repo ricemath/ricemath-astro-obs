@@ -112,18 +112,25 @@ def check_reference(text: str, names: list[str]) -> list[str]:
     return faults
 
 
+def name_set(lines: Sequence[str]) -> set[str]:
+    """Return the normalised names that the given lines list, without backticks and full stops."""
+    words = (w.strip(".") for ln in lines for w in re.split(r"[,\s]+", ln.replace("`", "")))
+    return {norm(w) for w in words if w}
+
+
 def check_functions(text: str, ref_text: str, names: list[str]) -> list[str]:
     """Check that a language page copies the plain words of each function it documents."""
     ref, secs = sections(ref_text), sections(text)
     lines = re.findall(r"^Not in this language: (.*)$", text, MULTI)
-    omitted = {norm(w.strip(".")) for ln in lines for w in re.split(r"[,\s]+", ln.replace("`", "")) if w.strip(".")}
+    omitted = name_set(lines)
     other = re.findall(r"^Under another name: (.*?)(?:\. |\.$)", text, MULTI)
-    renamed = {norm(w.strip(".")) for ln in other for w in re.split(r"[,\s]+", ln.replace("`", "")) if w.strip(".")}
+    renamed = name_set(other)
     faults = []
     for n in names:
         body = lookup(secs, n)
         if body is None:
-            if norm(n) in renamed and n.endswith("_with") and lookup(secs, n[: -len("_with")]) is not None:
+            base = n[: -len("_with")]
+            if norm(n) in renamed and n.endswith("_with") and lookup(secs, base) is not None:
                 continue
             if norm(n) not in omitted:
                 faults.append(f"function {n} is not documented and not in 'Not in this language'")
@@ -197,10 +204,11 @@ def self_test() -> int:
         print("SELF-TEST FAIL: strict_names")
         bad += 1
     pair = ["rafter_length", "slope_factor", "slope_factor_with"]
+    gone = "Not in this language: slope_factor"
     strict_cases = [
         ("strict: with form missing", good, True),
-        ("strict: with form in Not in this language", good.replace("slope_factor", "slope_factor, slope_factor_with", 1), False),
-        ("strict: renamed, base missing", good.replace("Not in this language: slope_factor", "Under another name: `slope_factor_with`."), True),
+        ("strict: with form listed", good.replace(gone, gone + ", slope_factor_with"), False),
+        ("strict: base missing", good.replace(gone, "Under another name: `x_with`."), True),
     ]
     for title, text, expect_fault in strict_cases:
         got = check_page("README.md", text, ref, pair)
