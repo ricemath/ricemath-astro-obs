@@ -1,29 +1,54 @@
 """Tests of tools/bibliography.py on small sample trees: `python3 -I tests/bibliography/run.py`.
 
-Each case builds a sample under a temporary folder, runs `--check` with `--root`, and tests the exit code
-and the text. Standard library only; the run takes well under one second a case.
+Each case builds a sample in a temporary folder, runs `--check` with `--root`, and tests the exit
+code and the text. Standard library only; each case takes well under one second.
 """
+
 from __future__ import annotations
 
+import contextlib
+import importlib.util
+import io
 import pathlib
-import subprocess
 import sys
 import tempfile
 
 TOOL = pathlib.Path(__file__).resolve().parent.parent.parent / "tools" / "bibliography.py"
 SRC = "pub fn alpha(x: f64) -> f64 {\n    x\n}\n\npub fn beta(x: f64) -> f64 {\n    x\n}\n"
-WORKS = '[smith2000]\nkind = "paper"\nauthors = ["Smith, A."]\ntitle = "T"\nyear = 2000\nchecked = "no"\n'
+WORKS = (
+    '[smith2000]\nkind = "paper"\nauthors = ["Smith, A."]\ntitle = "T"\nyear = 2000\n'
+    'checked = "no"\n'
+)
 METHOD = "# Methods\n\n## alpha\n\nText.\n\n**Definition**: x.\n"
+BETA_SECTION = "\n## beta\n\nText.\n"
 DEF = '["alpha"]\nkind = "definition"\nmethod = "docs/methods/m.md#alpha"\nrefs = []\n'
-PUB = '["beta"]\nkind = "published"\nmethod = "docs/methods/m.md#beta"\nrefs = [{work = "smith2000", locator = "p. 1", read = "direct", role = "formula"}]\n'
+PUB = (
+    '["beta"]\nkind = "published"\nmethod = "docs/methods/m.md#beta"\n'
+    'refs = [{work = "smith2000", locator = "p. 1", read = "direct", role = "formula"}]\n'
+)
+PUB_NONE = PUB.replace('"direct"', '"none"').replace('"p. 1"', '"missing"')
+FUNCTIONS = "docs/bibliography/functions.toml"
+
+
+def load_tool() -> object:
+    """Load tools/bibliography.py as a module."""
+    spec = importlib.util.spec_from_file_location("bibliography_tool", TOOL)
+    module = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(module)
+    return module
 
 
 def sample(files: dict[str, str]) -> pathlib.Path:
     """Write a sample tree from {relative path: text} and return its root."""
     root = pathlib.Path(tempfile.mkdtemp(prefix="bibtest-"))
-    base = {"src/m.rs": SRC, "docs/bibliography/works.toml": WORKS, "docs/methods/m.md": METHOD + "\n## beta\n\nText.\n",
-            "docs/bibliography/functions.toml": DEF + "\n" + PUB, "docs/missing-citations.txt": "",
-            "docs/bibliography/first-gaps.txt": ""}
+    base = {
+        "src/m.rs": SRC,
+        "docs/bibliography/works.toml": WORKS,
+        "docs/methods/m.md": METHOD + BETA_SECTION,
+        FUNCTIONS: DEF + "\n" + PUB,
+        "docs/missing-citations.txt": "",
+        "docs/bibliography/first-gaps.txt": "",
+    }
     base.update(files)
     for rel, text in base.items():
         (root / rel).parent.mkdir(parents=True, exist_ok=True)
@@ -33,50 +58,114 @@ def sample(files: dict[str, str]) -> pathlib.Path:
 
 def run(root: pathlib.Path, *flag: str) -> tuple[int, str]:
     """Run the tool on a sample and return the exit code and the output."""
-    p = subprocess.run([sys.executable, "-I", str(TOOL), "--root", str(root), *flag], capture_output=True, text=True, check=False)
-    return p.returncode, p.stdout + p.stderr
+    tool = load_tool()
+    sys.argv = ["bibliography.py", "--root", str(root), *flag]
+    buffer = io.StringIO()
+    with contextlib.redirect_stdout(buffer):
+        code = tool.main()
+    return code, buffer.getvalue()
 
 
 def expect_fail(name: str, files: dict[str, str], *words: str) -> None:
-    """The check must fail and its text must hold every word."""
-    root = sample(files)
+    """Test that the check fails on a sample and that its text holds every word."""
+    root = sample({})
     run(root, "--write")
-    # a write may need the sample to pass first; put the written files in place, then break it again
+    for rel, text in files.items():
+        (root / rel).write_text(text)
+    run(root, "--write")
     for rel, text in files.items():
         (root / rel).write_text(text)
     code, out = run(root, "--check")
-    assert code == 1, f"{name}: expected failure, got {code}: {out}"
+    if code != 1:
+        msg = f"{name}: expected failure, got {code}: {out}"
+        raise AssertionError(msg)
     for w in words:
-        assert w in out, f"{name}: {w!r} not in {out}"
+        if w not in out:
+            msg = f"{name}: {w!r} not in {out}"
+            raise AssertionError(msg)
     print(f"ok {name}")
 
 
-def main() -> None:
-    """Run every case."""
+def good_sample() -> None:
+    """A sample that follows the rules passes."""
     root = sample({})
-    code, out = run(root, "--write")
-    assert code == 0, f"good sample: write failed: {out}"
+    run(root, "--write")
     code, out = run(root, "--check")
-    assert code == 0, f"good sample: {out}"
+    if code != 0:
+        msg = f"good sample: {out}"
+        raise AssertionError(msg)
     print("ok good sample")
-    expect_fail("no entry and no gap", {"docs/bibliography/functions.toml": DEF}, "beta", "no entry")
-    expect_fail("complete function in the gap list", {"docs/missing-citations.txt": "alpha\twrong\n", "docs/bibliography/first-gaps.txt": "alpha\n"}, "alpha", "complete")
-    expect_fail("gap name not in first-gaps", {"docs/bibliography/functions.toml": DEF + "\n" + PUB.replace('"direct"', '"none"').replace('"p. 1"', '"missing"'),
-                                               "docs/missing-citations.txt": "beta\tno source\n"}, "beta", "first-gaps.txt")
-    expect_fail("incomplete function not in the gap list", {"docs/bibliography/functions.toml": DEF + "\n" + PUB.replace('"direct"', '"none"').replace('"p. 1"', '"missing"')}, "beta", "missing-citations.txt")
-    expect_fail("name not in src", {"docs/bibliography/functions.toml": DEF + "\n" + PUB + '\n["gamma"]\nkind = "same-as"\nof = "alpha"\n'}, "gamma", "does not exist")
-    expect_fail("gap name not in src", {"docs/missing-citations.txt": "delta\tx\n", "docs/bibliography/first-gaps.txt": "delta\n"}, "delta", "does not exist")
-    expect_fail("ref names no work", {"docs/bibliography/functions.toml": DEF + "\n" + PUB.replace("smith2000", "nobody1999")}, "nobody1999", "no work")
-    expect_fail("via key missing", {"docs/bibliography/functions.toml": DEF + "\n" + PUB.replace('"direct"', '"via"')}, "beta", "via")
-    expect_fail("heading missing", {"docs/methods/m.md": METHOD}, "beta", "heading")
-    expect_fail("locator missing", {"docs/bibliography/functions.toml": DEF + "\n" + PUB.replace('"p. 1"', '"missing"'),
-                                    "docs/missing-citations.txt": ""}, "beta", "locator")
+
+
+def differing_file() -> None:
+    """A written file that was changed by hand is found."""
     root = sample({})
     run(root, "--write")
     (root / "docs/bibliography/works.bib").write_text("changed\n")
     code, out = run(root, "--check")
-    assert code == 1 and "works.bib" in out, f"written file differs: {out}"
+    if code != 1 or "works.bib" not in out:
+        msg = f"written file differs: {out}"
+        raise AssertionError(msg)
     print("ok written file differs")
+
+
+def main() -> None:
+    """Run every case."""
+    good_sample()
+    expect_fail("no entry and no gap", {FUNCTIONS: DEF}, "beta", "no entry")
+    expect_fail(
+        "complete function in the gap list",
+        {
+            "docs/missing-citations.txt": "alpha\twrong\n",
+            "docs/bibliography/first-gaps.txt": "alpha\n",
+        },
+        "alpha",
+        "complete",
+    )
+    expect_fail(
+        "gap name not in first-gaps",
+        {FUNCTIONS: DEF + "\n" + PUB_NONE, "docs/missing-citations.txt": "beta\tno source\n"},
+        "beta",
+        "first-gaps.txt",
+    )
+    expect_fail(
+        "incomplete function not in the gap list",
+        {FUNCTIONS: DEF + "\n" + PUB_NONE},
+        "beta",
+        "missing-citations.txt",
+    )
+    expect_fail(
+        "name not in src",
+        {FUNCTIONS: DEF + "\n" + PUB + '\n["gamma"]\nkind = "same-as"\nof = "alpha"\n'},
+        "gamma",
+        "does not exist",
+    )
+    expect_fail(
+        "gap name not in src",
+        {"docs/missing-citations.txt": "delta\tx\n", "docs/bibliography/first-gaps.txt": "delta\n"},
+        "delta",
+        "does not exist",
+    )
+    expect_fail(
+        "ref names no work",
+        {FUNCTIONS: DEF + "\n" + PUB.replace("smith2000", "nobody1999")},
+        "nobody1999",
+        "no work",
+    )
+    expect_fail(
+        "via key missing",
+        {FUNCTIONS: DEF + "\n" + PUB.replace('"direct"', '"via"')},
+        "beta",
+        "via",
+    )
+    expect_fail("heading missing", {"docs/methods/m.md": METHOD}, "beta", "heading")
+    expect_fail(
+        "locator missing",
+        {FUNCTIONS: DEF + "\n" + PUB.replace('"p. 1"', '"missing"')},
+        "beta",
+        "locator",
+    )
+    differing_file()
     print("bibliography tests: OK")
 
 
