@@ -93,6 +93,127 @@ is
       return Value_Of (X);
    end Airmass_Spherical;
 
+   --  Six interpolative formulas. Same steps as src/airmass.rs.
+   Pi_Real : constant Real := Real (3.141592653589793);
+
+   Range_80   : aliased constant String :=
+     "must be finite and in [0, 80 degrees]";
+   Range_85   : aliased constant String :=
+     "must be finite and in [0, 85 degrees]";
+
+   --  Whole plus groups of four decimal digits, built in Real.
+   function Dec (Whole : Natural; G1 : Natural; G2 : Natural := 0;
+                 G3 : Natural := 0) return Real
+   is
+      Frac : Real := 0.0;
+   begin
+      if G3 /= 0 or else G2 /= 0 or else G1 /= 0 then
+         Frac := Real (G3);
+         Frac := (Frac) / 10000.0;
+         Frac := (Frac + Real (G2)) / 10000.0;
+         Frac := (Frac + Real (G1)) / 10000.0;
+      end if;
+      return Real (Whole) + Frac;
+   end Dec;
+
+   function Check (Zenith, Top : Real; Why : access constant String)
+     return Result
+   is
+   begin
+      if not Is_Finite (Zenith) then
+         return Fail (Zenith_Name'Access, Finite_Text'Access);
+      end if;
+      if not (Zenith >= 0.0 and then Zenith <= Top) then
+         return Fail (Zenith_Name'Access, Why);
+      end if;
+      return (Ok => True, Value => 0.0);
+   end Check;
+
+   function Airmass_Young_Irvine (Zenith : Real) return Result is
+      C : constant Result :=
+        Check (Zenith, 80.0 * Pi_Real / 180.0, Range_80'Access);
+      S, S2 : Real;
+   begin
+      if not C.Ok then
+         return C;
+      end if;
+      S := 1.0 / Fns.Cos (Zenith);
+      S2 := S * S;
+      return Value_Of (S * (1.0 - Dec (0, 12) * (S2 - 1.0)));
+   end Airmass_Young_Irvine;
+
+   function Airmass_Hardie (Zenith : Real) return Result is
+      C : constant Result :=
+        Check (Zenith, 85.0 * Pi_Real / 180.0, Range_85'Access);
+      S, T : Real;
+   begin
+      if not C.Ok then
+         return C;
+      end if;
+      S := 1.0 / Fns.Cos (Zenith);
+      T := S - 1.0;
+      return Value_Of
+        (S - Dec (0, 18, 1670) * T - Dec (0, 28, 7500) * T * T
+         - Dec (0, 8, 830) * T * T * T);
+   end Airmass_Hardie;
+
+   function Airmass_Rozenberg (Zenith : Real) return Result is
+      C  : constant Result := Check (Zenith, Half_Pi, Zenith_Close'Access);
+      Co : Real;
+   begin
+      if not C.Ok then
+         return C;
+      end if;
+      Co := Fns.Cos (Zenith);
+      return Value_Of
+        (1.0 / (Co + Dec (0, 250) * Fns.Exp (-(11.0 * Co))));
+   end Airmass_Rozenberg;
+
+   function Airmass_Kasten_Young (Zenith : Real) return Result is
+      C : constant Result := Check (Zenith, Half_Pi, Zenith_Close'Access);
+      Co, Z_Deg, Base, Term : Real;
+   begin
+      if not C.Ok then
+         return C;
+      end if;
+      Co := Fns.Cos (Zenith);
+      Z_Deg := Zenith * 180.0 / Pi_Real;
+      Base := Dec (96, 799, 5000) - Z_Deg;
+      Term := Fns.Exp (-(Dec (1, 6364) * Fns.Log (Base)));
+      return Value_Of (1.0 / (Co + Dec (0, 5057, 2000) * Term));
+   end Airmass_Kasten_Young;
+
+   function Airmass_Young (Zenith : Real) return Result is
+      C : constant Result := Check (Zenith, Half_Pi, Zenith_Close'Access);
+      Co, C2, C3, Num, Den : Real;
+   begin
+      if not C.Ok then
+         return C;
+      end if;
+      Co := Fns.Cos (Zenith);
+      C2 := Co * Co;
+      C3 := C2 * Co;
+      Num := Dec (1, 24, 3200) * C2 + Dec (0, 1483, 8600) * Co
+        + Dec (0, 96, 4670);
+      Den := C3 + Dec (0, 1498, 6400) * C2 + Dec (0, 102, 9630) * Co
+        + Dec (0, 3, 397, 8000);
+      return Value_Of (Num / Den);
+   end Airmass_Young;
+
+   function Airmass_Pickering (Zenith : Real) return Result is
+      C : constant Result := Check (Zenith, Half_Pi, Zenith_Close'Access);
+      Z_Deg, H, H_Pow, Arg_Deg : Real;
+   begin
+      if not C.Ok then
+         return C;
+      end if;
+      Z_Deg := Zenith * 180.0 / Pi_Real;
+      H := Real'Max (90.0 - Z_Deg, 0.0);
+      H_Pow := Fns.Exp (Dec (1, 1000) * Fns.Log (H));
+      Arg_Deg := H + 244.0 / (165.0 + 47.0 * H_Pow);
+      return Value_Of (1.0 / Fns.Sin (Arg_Deg * Pi_Real / 180.0));
+   end Airmass_Pickering;
+
    function U_Unwrap (R : Result) return Real is
    begin
       if not R.Ok then
