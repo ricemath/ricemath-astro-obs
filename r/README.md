@@ -1105,6 +1105,8 @@ Each function that has a settings form in the library takes the argument `settin
 
 The layers, from the first to the last: the defaults, the file that the variable `RICEMATH_CONFIG` names, the variables `RICEMATH_ASTROOBS_*`, the calls of your program, and the settings argument of a call. The package does not look for a file in any folder. The C library reads the config text (`.yml` or `.env`); the package only reads the file and the variables. A call without the settings argument gives the same bits as before. A refused text stops with the error type of the package; the error holds the key and the line. The error has the fields `key` and `line`.
 
+Under another name: `ab_magnitude_with`, `air_refractivity_with`, `air_wavelength_from_vacuum_with`, `dawes_limit_with`, `dust_extinction_coefficient_with`, `dust_extinction_magnitude_with`, `dust_extinction_ratio_with`, `flux_density_from_ab_with`, `flux_density_from_st_with`, `rayleigh_optical_depth_with`, `redshift_from_velocity_with`, `seeing_fwhm_fried_with`, `seeing_fwhm_power_with`, `st_magnitude_with`, `stellar_colour_excess_with`, `vacuum_wavelength_from_air_with`, `velocity_from_redshift_with`, `velocity_from_wavelength_with`. Each one is the plain function with the argument `settings`, for example `ab_magnitude(flux_density, settings = s)`.
+
 ## Release notes
 
 The newest release is first. The list shows what a user of R can see.

@@ -116,9 +116,9 @@ def check_functions(text: str, ref_text: str, names: list[str]) -> list[str]:
     """Check that a language page copies the plain words of each function it documents."""
     ref, secs = sections(ref_text), sections(text)
     lines = re.findall(r"^Not in this language: (.*)$", text, MULTI)
-    omitted = {norm(w) for ln in lines for w in re.split(r"[,\s]+", ln.replace("`", "")) if w}
+    omitted = {norm(w.strip(".")) for ln in lines for w in re.split(r"[,\s]+", ln.replace("`", "")) if w.strip(".")}
     other = re.findall(r"^Under another name: (.*?)(?:\. |\.$)", text, MULTI)
-    renamed = {norm(w) for ln in other for w in re.split(r"[,\s]+", ln.replace("`", "")) if w}
+    renamed = {norm(w.strip(".")) for ln in other for w in re.split(r"[,\s]+", ln.replace("`", "")) if w.strip(".")}
     faults = []
     for n in names:
         body = lookup(secs, n)
