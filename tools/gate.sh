@@ -650,6 +650,9 @@ python3 -I cobol/tools/gen_cobol.py --check
 python3 -I fortran/tools/gen_fortran.py --check
 bash cobol/tools/run_tests.sh target/release tests/data tests/fixtures
 
+step "COBOL: every function with an uncertainty form in capi/include/ has a -U entry; the user page examples run"
+cargo test --offline --locked $J --test cobol_uncertain_coverage
+
 step "WebAssembly: module builds; types check and fixture replay under Node, same bits as the native build"
 cargo build --offline --locked $J --release --target wasm32-unknown-unknown -p ricemath-astro-obs-wasm
 mkdir -p target/wasm
