@@ -215,9 +215,18 @@ Each function in the scope of [docs/uncertainty-scope.md](uncertainty-scope.md) 
 The two calls side by side, with the plain call first:
 
 ```go
-plain, _ := astroobs.AirmassPlaneParallel(0.5)
-zenith, _ := astroobs.NewMeasured(0.5, 0.01)
-result, _ := astroobs.AirmassPlaneParallelU(zenith)
+plain, err := astroobs.AirmassPlaneParallel(0.5)
+if err != nil {
+	panic(err)
+}
+zenith, err := astroobs.NewMeasured(0.5, 0.01)
+if err != nil {
+	panic(err)
+}
+result, err := astroobs.AirmassPlaneParallelU(zenith)
+if err != nil {
+	panic(err)
+}
 fmt.Printf("plain: %.6f\n", plain)
 fmt.Printf("uncertain: %.6f +/- %.6f\n", result.Value, result.StdDev)
 ```
