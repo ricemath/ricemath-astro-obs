@@ -2284,6 +2284,308 @@ Output:
 
 - **It fails when:** Fails with `InvalidInput` when any input is not finite or is 0 or below.
 
+### `dust_extinction_ratio`
+
+- **Method:** Calls the Rust function of the same name for dust curves and spectrum conventions. There is no single-precision form.
+
+- **In plain words:** Gives the ratio A(lambda)/A(V) of a dust curve at one wavelength.
+
+- **Call:** `dust_extinction_ratio(curve, wavelength_um, r_v)`
+
+- **Inputs:** Curve number (0 CCM 1989, 1 CCM with O'Donnell 1994, 2 Calzetti 2000, 3 SMC bar of Gordon 2003), wavelength in micrometre, and R_V (total to selective extinction).
+
+- **Result:** Dimensionless ratio of the extinction at the wavelength to the extinction in V.
+
+- **Errors:** `InvalidInputError` for inputs outside the domain or an unknown number for the curve, set or convention; `NoValueError` for a result that is not finite.
+
+- **Example:** `a.dust_extinction_ratio(0, 0.55, 3.1)` gives `0.9988500031135108`.
+
+### `dust_extinction_coefficient`
+
+- **Method:** Calls the Rust function of the same name for dust curves and spectrum conventions. There is no single-precision form.
+
+- **In plain words:** Gives the extinction A(lambda)/E(B-V) of a dust curve at one wavelength.
+
+- **Call:** `dust_extinction_coefficient(curve, wavelength_um, r_v)`
+
+- **Inputs:** Same as `dust_extinction_ratio`.
+
+- **Result:** Dimensionless: magnitudes of extinction for each magnitude of E(B-V).
+
+- **Errors:** `InvalidInputError` for inputs outside the domain or an unknown number for the curve, set or convention; `NoValueError` for a result that is not finite.
+
+- **Example:** `a.dust_extinction_coefficient(0, 0.55, 3.1)` gives `3.0964350096518833`.
+
+### `dust_extinction_magnitude`
+
+- **Method:** Calls the Rust function of the same name for dust curves and spectrum conventions. There is no single-precision form.
+
+- **In plain words:** Gives the extinction in magnitudes at one wavelength for a colour excess.
+
+- **Call:** `dust_extinction_magnitude(curve, wavelength_um, r_v, colour_excess)`
+
+- **Inputs:** Same as `dust_extinction_ratio`, then the colour excess E(B-V) in magnitudes.
+
+- **Result:** Extinction in magnitudes.
+
+- **Errors:** `InvalidInputError` for inputs outside the domain or an unknown number for the curve, set or convention; `NoValueError` for a result that is not finite.
+
+- **Example:** `a.dust_extinction_magnitude(0, 0.55, 3.1, 0.3)` gives `0.928930502895565`.
+
+### `flux_corrected_for_extinction`
+
+- **Method:** Calls the Rust function of the same name for dust curves and spectrum conventions. There is no single-precision form.
+
+- **In plain words:** Gives the flux that a source would have without the dust extinction.
+
+- **Call:** `flux_corrected_for_extinction(flux, extinction_magnitude)`
+
+- **Inputs:** A flux in any unit and an extinction in magnitudes.
+
+- **Result:** The corrected flux, in the unit of the input.
+
+- **Errors:** `InvalidInputError` for inputs outside the domain or an unknown number for the curve, set or convention; `NoValueError` for a result that is not finite.
+
+- **Example:** `a.flux_corrected_for_extinction(10.0, 0.5)` gives `15.848931924611136`.
+
+### `colour_excess_from_line_ratio`
+
+- **Method:** Calls the Rust function of the same name for dust curves and spectrum conventions. There is no single-precision form.
+
+- **In plain words:** Gives E(B-V) from an observed line ratio, for example the Balmer decrement.
+
+- **Call:** `colour_excess_from_line_ratio(observed_ratio, intrinsic_ratio, k_numerator, k_denominator)`
+
+- **Inputs:** Observed ratio, intrinsic ratio, and the curve values k at the two lines.
+
+- **Result:** Colour excess E(B-V) in magnitudes.
+
+- **Errors:** `InvalidInputError` for inputs outside the domain or an unknown number for the curve, set or convention; `NoValueError` for a result that is not finite.
+
+- **Example:** `a.colour_excess_from_line_ratio(3.5, 2.86, 3.33, 2.53)` gives `-0.27406878506635185`.
+
+### `stellar_colour_excess`
+
+- **Method:** Calls the Rust function of the same name for dust curves and spectrum conventions. There is no single-precision form.
+
+- **In plain words:** Gives the stellar colour excess from the nebular one.
+
+- **Call:** `stellar_colour_excess(nebular_colour_excess, stellar_to_nebular)`
+
+- **Inputs:** The nebular E(B-V) in magnitudes and the stellar to nebular ratio.
+
+- **Result:** Stellar E(B-V) in magnitudes.
+
+- **Errors:** `InvalidInputError` for inputs outside the domain or an unknown number for the curve, set or convention; `NoValueError` for a result that is not finite.
+
+- **Example:** `a.stellar_colour_excess(0.4, 0.44)` gives `0.17600000000000002`.
+
+### `air_refractivity`
+
+- **Method:** Calls the Rust function of the same name for dust curves and spectrum conventions. There is no single-precision form.
+
+- **In plain words:** Gives n - 1 of air for a vacuum wavelength.
+
+- **Call:** `air_refractivity(set, vacuum_wavelength)`
+
+- **Inputs:** Air set (0 Ciddor 1996, 1 Peck and Reeder, 2 Edlen 1953, 3 IUGG 1999) and the vacuum wavelength in angstrom.
+
+- **Result:** Dimensionless n - 1.
+
+- **Errors:** `InvalidInputError` for inputs outside the domain or an unknown number for the curve, set or convention; `NoValueError` for a result that is not finite.
+
+- **Example:** `a.air_refractivity(0, 5500.0)` gives `0.00027783763542930603`.
+
+### `air_wavelength_from_vacuum`
+
+- **Method:** Calls the Rust function of the same name for dust curves and spectrum conventions. There is no single-precision form.
+
+- **In plain words:** Changes a vacuum wavelength into the wavelength in air.
+
+- **Call:** `air_wavelength_from_vacuum(set, vacuum_wavelength)`
+
+- **Inputs:** Air set as above, vacuum wavelength in angstrom.
+
+- **Result:** Wavelength in air, in angstrom.
+
+- **Errors:** `InvalidInputError` for inputs outside the domain or an unknown number for the curve, set or convention; `NoValueError` for a result that is not finite.
+
+- **Example:** `a.air_wavelength_from_vacuum(0, 5500.0)` gives `5498.472317452845`.
+
+### `vacuum_wavelength_from_air`
+
+- **Method:** Calls the Rust function of the same name for dust curves and spectrum conventions. There is no single-precision form.
+
+- **In plain words:** Changes a wavelength in air into the vacuum wavelength.
+
+- **Call:** `vacuum_wavelength_from_air(set, air_wavelength)`
+
+- **Inputs:** Air set as above, air wavelength in angstrom.
+
+- **Result:** Vacuum wavelength in angstrom.
+
+- **Errors:** `InvalidInputError` for inputs outside the domain or an unknown number for the curve, set or convention; `NoValueError` for a result that is not finite.
+
+- **Example:** `a.vacuum_wavelength_from_air(0, 5500.0)` gives `5501.528090573992`.
+
+### `velocity_from_redshift`
+
+- **Method:** Calls the Rust function of the same name for dust curves and spectrum conventions. There is no single-precision form.
+
+- **In plain words:** Gives a velocity from a redshift in one of three conventions.
+
+- **Call:** `velocity_from_redshift(convention, redshift)`
+
+- **Inputs:** Convention (0 radio, 1 optical, 2 relativistic) and the redshift.
+
+- **Result:** Velocity in km/s.
+
+- **Errors:** `InvalidInputError` for inputs outside the domain or an unknown number for the curve, set or convention; `NoValueError` for a result that is not finite.
+
+- **Example:** `a.velocity_from_redshift(2, 0.1)` gives `28487.066144796383`.
+
+### `redshift_from_velocity`
+
+- **Method:** Calls the Rust function of the same name for dust curves and spectrum conventions. There is no single-precision form.
+
+- **In plain words:** Gives a redshift from a velocity in one of three conventions.
+
+- **Call:** `redshift_from_velocity(convention, velocity_km_s)`
+
+- **Inputs:** Convention as above and the velocity in km/s.
+
+- **Result:** Dimensionless redshift.
+
+- **Errors:** `InvalidInputError` for inputs outside the domain or an unknown number for the curve, set or convention; `NoValueError` for a result that is not finite.
+
+- **Example:** `a.redshift_from_velocity(2, 1000.0)` gives `0.003341222805847168`.
+
+### `velocity_from_wavelength`
+
+- **Method:** Calls the Rust function of the same name for dust curves and spectrum conventions. There is no single-precision form.
+
+- **In plain words:** Gives a velocity from an observed and a rest wavelength.
+
+- **Call:** `velocity_from_wavelength(convention, wavelength, rest_wavelength)`
+
+- **Inputs:** Convention as above, observed and rest wavelength in angstrom.
+
+- **Result:** Velocity in km/s.
+
+- **Errors:** `InvalidInputError` for inputs outside the domain or an unknown number for the curve, set or convention; `NoValueError` for a result that is not finite.
+
+- **Example:** `a.velocity_from_wavelength(1, 6570.0, 6562.8)` gives `328.90011848600375`.
+
+### `line_width_km_s`
+
+- **Method:** Calls the Rust function of the same name for dust curves and spectrum conventions. There is no single-precision form.
+
+- **In plain words:** Changes a line width into km/s.
+
+- **Call:** `line_width_km_s(width, wavelength)`
+
+- **Inputs:** Width and wavelength in one unit.
+
+- **Result:** Width in km/s.
+
+- **Errors:** `InvalidInputError` for inputs outside the domain or an unknown number for the curve, set or convention; `NoValueError` for a result that is not finite.
+
+- **Example:** `a.line_width_km_s(2.0, 6562.8)` gives `91.36114402389224`.
+
+### `line_width_intrinsic`
+
+- **Method:** Calls the Rust function of the same name for dust curves and spectrum conventions. There is no single-precision form.
+
+- **In plain words:** Removes the instrument width from an observed line width.
+
+- **Call:** `line_width_intrinsic(observed_width, instrumental_width)`
+
+- **Inputs:** Both widths in one unit; the observed width is not smaller than the instrument width.
+
+- **Result:** Intrinsic width in the unit of the inputs.
+
+- **Errors:** `InvalidInputError` for inputs outside the domain or an unknown number for the curve, set or convention; `NoValueError` for a result that is not finite.
+
+- **Example:** `a.line_width_intrinsic(5.0, 3.0)` gives `4.0`.
+
+### `k_correction_power_law`
+
+- **Method:** Calls the Rust function of the same name for dust curves and spectrum conventions. There is no single-precision form.
+
+- **In plain words:** Gives the K-correction of a power-law spectrum.
+
+- **Call:** `k_correction_power_law(redshift, spectral_index)`
+
+- **Inputs:** Redshift and the spectral index.
+
+- **Result:** K-correction in magnitudes.
+
+- **Errors:** `InvalidInputError` for inputs outside the domain or an unknown number for the curve, set or convention; `NoValueError` for a result that is not finite.
+
+- **Example:** `a.k_correction_power_law(0.5, -0.7)` gives `-0.13206844429176096`.
+
+### `log10_nu_l_nu`
+
+- **Method:** Calls the Rust function of the same name for dust curves and spectrum conventions. There is no single-precision form.
+
+- **In plain words:** Gives the log10 of nu L_nu in erg/s from a flux density.
+
+- **Call:** `log10_nu_l_nu(flux_density_jy, wavelength, luminosity_distance_pc)`
+
+- **Inputs:** Flux density in Jy, wavelength in angstrom, luminosity distance in parsec.
+
+- **Result:** log10 of nu L_nu in erg/s.
+
+- **Errors:** `InvalidInputError` for inputs outside the domain or an unknown number for the curve, set or convention; `NoValueError` for a result that is not finite.
+
+- **Example:** `a.log10_nu_l_nu(0.001, 5500.0, 100000000.0)` gives `42.81436896790005`.
+
+### Dust and spectrum functions
+
+These 16 functions take `float` numbers and have no single-precision form. A first argument named `curve`, `set` or `convention` is a whole number. The block below calls each one and shows its output:
+
+```python
+import pyrmathastroobs as astro
+
+print(astro.dust_extinction_ratio(0, 0.55, 3.1))
+print(astro.dust_extinction_coefficient(0, 0.55, 3.1))
+print(astro.dust_extinction_magnitude(0, 0.55, 3.1, 0.3))
+print(astro.flux_corrected_for_extinction(10.0, 0.5))
+print(astro.colour_excess_from_line_ratio(3.5, 2.86, 3.33, 2.53))
+print(astro.stellar_colour_excess(0.4, 0.44))
+print(astro.air_refractivity(0, 5500.0))
+print(astro.air_wavelength_from_vacuum(0, 5500.0))
+print(astro.vacuum_wavelength_from_air(0, 5500.0))
+print(astro.velocity_from_redshift(2, 0.1))
+print(astro.redshift_from_velocity(2, 1000.0))
+print(astro.velocity_from_wavelength(1, 6570.0, 6562.8))
+print(astro.line_width_km_s(2.0, 6562.8))
+print(astro.line_width_intrinsic(5.0, 3.0))
+print(astro.k_correction_power_law(0.5, -0.7))
+print(astro.log10_nu_l_nu(0.001, 5500.0, 100000000.0))
+```
+
+Output:
+
+```text
+0.9988500031135108
+3.0964350096518833
+0.928930502895565
+15.848931924611136
+-0.27406878506635185
+0.17600000000000002
+0.00027783763542930603
+5498.472317452845
+5501.528090573992
+28487.066144796383
+0.003341222805847168
+328.90011848600375
+91.36114402389224
+4.0
+-0.13206844429176096
+42.81436896790005
+```
+
 ## Same names with measured values
 
 See the guide [Numbers with an uncertainty](https://github.com/ricemath/ricemath-astro-obs/blob/main/docs/guide/numbers-with-an-uncertainty.md): when to use it, warnings, and unavailable outputs.
