@@ -69,7 +69,8 @@ export type MeasuredResult = Readonly<{
   unavailable: Readonly<{ stdDev?: string; gradient?: string }>;
 }>;
 
-export interface Functions {
+/** The functions that take a settings record as the first argument. */
+export interface WithFunctions {
   abMagnitudeWith(settings: Settings, fluxDensity: number): number;
   fluxDensityFromAbWith(settings: Settings, magnitude: number): number;
   stMagnitudeWith(settings: Settings, fluxDensity: number): number;
@@ -88,6 +89,9 @@ export interface Functions {
   velocityFromRedshiftWith(settings: Settings, redshift: number): number;
   redshiftFromVelocityWith(settings: Settings, velocityKmS: number): number;
   velocityFromWavelengthWith(settings: Settings, wavelength: number, restWavelength: number): number;
+}
+
+export interface Functions {
   ozoneColumnFromDobson(dobson: number): number;
   ozoneColumnFromDobson(dobson: Measurable): MeasuredResult;
   ozoneOpticalDepth(crossSection: number, dobson: number): number;
@@ -224,7 +228,7 @@ export interface Functions {
   log10NuLNu(fluxDensityJy: number, wavelength: number, luminosityDistancePc: number): number;
 }
 
-export type Precision = Functions & {
+export type Precision = Functions & WithFunctions & {
   call(name: string, args: readonly number[]): number | LineFit;
 };
 
