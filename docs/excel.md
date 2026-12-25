@@ -255,7 +255,7 @@ Ranges: `MAGNITUDE_TOTAL` reads one nonempty range. `LANGLEY_FIT` reads two rang
 
 ### `AIRMASS_YOUNG_IRVINE`
 
-- **In plain words:** Tells you how much air a star's light crosses, by the Young and Irvine fit. It takes the true zenith distance.
+- **In plain words:** Gives how much air a star's light crosses, for a true zenith angle, by the Young and Irvine fit. Use it up to 80 degrees from the zenith.
 
 - **Call:** `=ASTROOBS.AIRMASS_YOUNG_IRVINE(zenith)`
 
@@ -279,7 +279,7 @@ Ranges: `MAGNITUDE_TOTAL` reads one nonempty range. `LANGLEY_FIT` reads two rang
 
 ### `AIRMASS_HARDIE`
 
-- **In plain words:** Tells you how much air a star's light crosses, by the Hardie formula. It takes the apparent zenith distance.
+- **In plain words:** Gives how much air a star's light crosses, for an apparent zenith angle, by the Hardie fit. Use it up to 85 degrees from the zenith.
 
 - **Call:** `=ASTROOBS.AIRMASS_HARDIE(zenith)`
 
@@ -303,7 +303,7 @@ Ranges: `MAGNITUDE_TOTAL` reads one nonempty range. `LANGLEY_FIT` reads two rang
 
 ### `AIRMASS_ROZENBERG`
 
-- **In plain words:** Tells you how much air a star's light crosses, by the Rozenberg formula. It takes the apparent zenith distance.
+- **In plain words:** Gives how much air a star's light crosses, for an apparent zenith angle, by the Rozenberg fit. Use it from the zenith to the horizon; it gives 40 at the horizon.
 
 - **Call:** `=ASTROOBS.AIRMASS_ROZENBERG(zenith)`
 
@@ -327,7 +327,7 @@ Ranges: `MAGNITUDE_TOTAL` reads one nonempty range. `LANGLEY_FIT` reads two rang
 
 ### `AIRMASS_KASTEN_YOUNG`
 
-- **In plain words:** Tells you how much air a star's light crosses, by the Kasten and Young formula. It takes the apparent zenith distance.
+- **In plain words:** Gives how much air a star's light crosses, for an apparent zenith angle, by the Kasten and Young fit. Use it from the zenith to the horizon; it gives about 38 at the horizon.
 
 - **Call:** `=ASTROOBS.AIRMASS_KASTEN_YOUNG(zenith)`
 
@@ -351,7 +351,7 @@ Ranges: `MAGNITUDE_TOTAL` reads one nonempty range. `LANGLEY_FIT` reads two rang
 
 ### `AIRMASS_YOUNG`
 
-- **In plain words:** Tells you how much air a star's light crosses, by the Young formula. It takes the true zenith distance.
+- **In plain words:** Gives how much air a star's light crosses, for a true zenith angle, by the Young fit of 1994. Use it from the zenith to the horizon.
 
 - **Call:** `=ASTROOBS.AIRMASS_YOUNG(zenith)`
 
@@ -375,7 +375,7 @@ Ranges: `MAGNITUDE_TOTAL` reads one nonempty range. `LANGLEY_FIT` reads two rang
 
 ### `AIRMASS_PICKERING`
 
-- **In plain words:** Tells you how much air a star's light crosses, by the Pickering formula. It takes the apparent zenith distance.
+- **In plain words:** Gives how much air a star's light crosses, for an apparent zenith angle, by the Pickering fit. Use it from the zenith to the horizon; it gives about 38.8 at the horizon.
 
 - **Call:** `=ASTROOBS.AIRMASS_PICKERING(zenith)`
 
