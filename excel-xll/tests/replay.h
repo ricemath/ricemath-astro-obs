@@ -223,25 +223,34 @@ static double selector_code(const char *name) {
     for (size_t i = 0; i < sizeof(keys) / sizeof(*keys); ++i) { if (strcmp(name, keys[i]) == 0) { return codes[i]; } }
     return 3;
 }
+/* The input list of one spectrum row: the selector first when the function has one. */
+static size_t spectrum_inputs(char *const field[6], double in[3]) {
+    double a[3] = {strtod(field[2], NULL), strtod(field[3], NULL), strtod(field[4], NULL)};
+    if (strcmp(field[0], "k_correction_power_law") == 0) { in[0] = a[0]; in[1] = a[1]; return 2; }
+    if (strcmp(field[0], "log10_nu_l_nu") == 0) { in[0] = a[0]; in[1] = a[1]; in[2] = a[2]; return 3; }
+    in[0] = selector_code(field[1]); in[1] = a[0];
+    if (strcmp(field[0], "velocity_from_wavelength") == 0) { in[2] = a[1]; return 3; }
+    return 2;
+}
+static int spectrum_same(const XLOPER12 *got, double want) {
+    if (got == NULL || got->xltype != xltypeNum) { return 0; }
+    double scale = fabs(want); double diff = fabs(got->val.num - want);
+    return diff <= 1e-13 * scale || diff < 1e-27;
+}
+static unsigned spectrum_row(HMODULE module, char *line) {
+    char *field[6] = {0}; char *context = NULL;
+    for (size_t i = 0; i < 6; ++i) { field[i] = strtok_r(i == 0 ? line : NULL, "\t", &context); }
+    check(field[5] != NULL, "spectrum row format"); if (field[5] == NULL) { return 0; }
+    double in[3] = {0, 0, 0}; size_t length = spectrum_inputs(field, in);
+    if (spectrum_same(invoke(module, field[0], in, length), strtod(field[5], NULL))) { return 0; }
+    fprintf(stderr, "spectrum difference: %s %s\n", field[0], field[1]); return 1;
+}
 static void spectrum_replay(HMODULE module, const char *path) {
     FILE *file = fopen(path, "r"); check(file != NULL, "open spectrum.tsv"); if (file == NULL) { return; }
     char line[1024]; unsigned rows = 0; unsigned differences = 0;
     while (fgets(line, sizeof(line), file) != NULL) {
         if (line[0] == '#' || strncmp(line, "function\t", 9) == 0) { continue; }
-        line[strcspn(line, "\r\n")] = '\0';
-        char *field[6] = {0}; char *context = NULL;
-        for (size_t i = 0; i < 6; ++i) { field[i] = strtok_r(i == 0 ? line : NULL, "\t", &context); }
-        check(field[5] != NULL, "spectrum row format"); if (field[5] == NULL) { continue; }
-        double a[3] = {strtod(field[2], NULL), strtod(field[3], NULL), strtod(field[4], NULL)};
-        double want = strtod(field[5], NULL); double in[3] = {0, 0, 0}; size_t length = 2;
-        if (strcmp(field[0], "k_correction_power_law") == 0) { in[0] = a[0]; in[1] = a[1]; }
-        else if (strcmp(field[0], "log10_nu_l_nu") == 0) { in[0] = a[0]; in[1] = a[1]; in[2] = a[2]; length = 3; }
-        else if (strcmp(field[0], "velocity_from_wavelength") == 0) { in[0] = selector_code(field[1]); in[1] = a[0]; in[2] = a[1]; length = 3; }
-        else { in[0] = selector_code(field[1]); in[1] = a[0]; }
-        const XLOPER12 *got = invoke(module, field[0], in, length); ++rows;
-        double scale = want < 0 ? -want : want; double diff = got != NULL ? got->val.num - want : 1; diff = diff < 0 ? -diff : diff;
-        int same = got != NULL && got->xltype == xltypeNum && (diff <= 1e-13 * scale || diff < 1e-27);
-        if (!same) { ++differences; fprintf(stderr, "spectrum difference: %s %s\n", field[0], field[1]); }
+        line[strcspn(line, "\r\n")] = '\0'; ++rows; differences += spectrum_row(module, line);
     }
     check(!ferror(file), "read spectrum.tsv"); check(fclose(file) == 0, "close spectrum.tsv");
     check(rows > 100, "spectrum rows"); check(differences == 0, "spectrum differences");
