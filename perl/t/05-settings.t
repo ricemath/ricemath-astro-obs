@@ -2,6 +2,7 @@ package main;
 use strict;
 use warnings;
 use Test2::V0;
+use Carp                     qw(croak);
 use File::Temp               qw(tempdir);
 use Math::RiceMath::AstroObs qw(dawes_limit dust_extinction_ratio stellar_colour_excess);
 use Math::RiceMath::AstroObs::Settings;
@@ -43,9 +44,9 @@ for my $case (@bad) {
 
 # Order of the sources: file, environment, program.
 my $dir = tempdir( CLEANUP => 1 );
-open my $out, '>', "$dir/ricemath.yml" or die;
+open my $out, '>', "$dir/ricemath.yml" or croak("io");
 print {$out} "astroobs:\n  dawes_coefficient: 100\n  seeing_fried_factor: 0.9\n";
-close $out or die;
+close $out or croak("io");
 my $file = $class->from_file("$dir/ricemath.yml");
 is( $file->get('dawes_coefficient'), 100, 'file' );
 my $env = $class->from_file("$dir/ricemath.yml");
@@ -75,3 +76,4 @@ is( $got, dawes_limit(100) * 120 / $default->get('dawes_coefficient'), 'changed 
 my $bad = dies { dawes_limit( -1, { settings => $changed } ) };
 isa_ok( $bad, ['Math::RiceMath::AstroObs::Error'] );
 done_testing;
+1;
