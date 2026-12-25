@@ -2464,6 +2464,17 @@ Printed result:
   - `aperture`: diameter of the telescope opening, in millimetres. Finite and above 0.
 - **Result:** The Dawes limit, the smallest angle between two stars that can just be told apart, in radians. It is 116 divided by the aperture in millimetres, in arcseconds.
 - **Errors:** Throws `AstroObsError` with `invalid_input` for an input outside its range, or `no_value` for a result that is not finite.
+- **Example:**
+
+```js
+console.log(astro.f64.dawesLimitWith(new astro.Settings(), 100));
+```
+
+Printed result:
+
+```text
+0.000005623838700870617
+```
 
 ### `seeingFwhmFriedWith`
 

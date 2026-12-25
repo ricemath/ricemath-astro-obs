@@ -88,8 +88,9 @@ const functionExamples = (text) => {
   for (const sec of text.slice(start, end).split("\n### `").slice(1)) {
     const name = sec.slice(0, sec.indexOf("`"));
     const m = /- \*\*Example:\*\*\n\n```js\n([\s\S]*?)\n```\n\nPrinted result:\n\n```text\n([\s\S]*?)\n```/.exec(sec);
-    assert.ok(m, `no example in the section of ${name}`);
-    found.push({ name, code: m[1] ?? "", expected: (m[2] ?? "").split("\n") });
+    // One example for each group: the sections of the settings forms (`...With`) share one example.
+    assert.ok(m || name.endsWith("With"), `no example in the section of ${name}`);
+    found.push({ name, code: m?.[1] ?? "", expected: (m?.[2] ?? "").split("\n") });
   }
   return found;
 };
@@ -129,21 +130,23 @@ test("the Quick start programs run on the package and print the expected output"
 
 test("each function example prints the text block that follows it", () => {
   const examples = functionExamples(readme);
-  const names = (/export interface Functions \{([\s\S]*?)\n\}/.exec(readFileSync(join(js, "astro-obs.d.ts"), "utf8"))?.[1] ?? "")
+  const dts = readFileSync(join(js, "astro-obs.d.ts"), "utf8");
+  const names = [/export interface Functions \{([\s\S]*?)\n\}/, /export interface WithFunctions \{([\s\S]*?)\n\}/]
+    .map((re) => re.exec(dts)?.[1] ?? "").join("\n")
     .split("\n").flatMap((l) => /^ {2}(\w+)\(/.exec(l)?.[1] ?? [])
     // A function with a measured form has a second (overload) line.
     .filter((n, i, all) => all.indexOf(n) === i);
-  assert.deepEqual(examples.map((e) => e.name), names);
+  assert.deepEqual(examples.map((e) => e.name).sort(), [...names].sort());
   const main = [
     'import { load } from "@ricemath/astro-obs";',
     'import { format } from "node:util";',
     "const astro = await load();",
     "const all = {};",
-    ...examples.map((e) => `{ const o = []; const console = { log: (...a) => o.push(format(...a)) }; ${e.code.replaceAll("\n", " ")} all[${JSON.stringify(e.name)}] = o; }`),
+    ...examples.filter((e) => e.code !== "").map((e) => `{ const o = []; const console = { log: (...a) => o.push(format(...a)) }; ${e.code.replaceAll("\n", " ")} all[${JSON.stringify(e.name)}] = o; }`),
     "console.log(JSON.stringify(all));",
   ].join("\n");
   const got = JSON.parse(runInPackage(main).join("\n"));
-  for (const e of examples) assert.deepEqual(got[e.name], e.expected, e.name);
+  for (const e of examples.filter((x) => x.code !== "")) assert.deepEqual(got[e.name], e.expected, e.name);
 });
 
 test("the sections come in the order of the row", () => {
