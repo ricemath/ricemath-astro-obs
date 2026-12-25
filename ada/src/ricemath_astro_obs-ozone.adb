@@ -152,4 +152,76 @@ is
       end if;
       return Value_Of (5.0 * 0.5 * Log10_E * (Optical_Depth * Airmass));
    end Ozone_Extinction_Magnitude;
+   function U_Unwrap (R : Result) return Real is
+   begin
+      if not R.Ok then
+         raise Unc.Plain_Error with Message (R.Failure);
+      end if;
+      return R.Value;
+   end U_Unwrap;
+
+   U2_1_1 : aliased constant String := "dobson";
+   function Ozone_Column_From_Dobson
+     (Dobson : Unc.Measured; Correlation : Unc.Matrix := Unc.Identity (1))
+      return Unc.Propagated
+   is
+      X : constant Real := U_Unwrap (Ozone_Column_From_Dobson (Dobson.Value));
+   begin
+      return
+        Unc.Propagate
+          (Limits      => [(U2_1_1'Access, 0.0, Real'Last)],
+           Plain_Value => X,
+           Gradient    => [Dobson_Unit],
+           Inputs      => [Dobson.Value],
+           Std_Dev     => [Dobson.Std_Dev],
+           Correlation => Correlation);
+   end Ozone_Column_From_Dobson;
+
+   U2_2_1 : aliased constant String := "cross_section";
+   U2_2_2 : aliased constant String := "dobson";
+   function Ozone_Optical_Depth
+     (Cross_Section, Dobson : Unc.Measured;
+      Correlation           : Unc.Matrix := Unc.Identity (2))
+      return Unc.Propagated
+   is
+      X : constant Real :=
+        U_Unwrap (Ozone_Optical_Depth (Cross_Section.Value, Dobson.Value));
+   begin
+      return
+        Unc.Propagate
+          (Limits      =>
+             [(U2_2_1'Access, 0.0, Real'Last),
+              (U2_2_2'Access, 0.0, Real'Last)],
+           Plain_Value => X,
+           Gradient    =>
+             [Dobson.Value * Dobson_Unit, Cross_Section.Value * Dobson_Unit],
+           Inputs      => [Cross_Section.Value, Dobson.Value],
+           Std_Dev     => [Cross_Section.Std_Dev, Dobson.Std_Dev],
+           Correlation => Correlation);
+   end Ozone_Optical_Depth;
+
+   U2_3_1 : aliased constant String := "optical_depth";
+   U2_3_2 : aliased constant String := "airmass";
+   function Ozone_Extinction_Magnitude
+     (Optical_Depth, Airmass : Unc.Measured;
+      Correlation            : Unc.Matrix := Unc.Identity (2))
+      return Unc.Propagated
+   is
+      X : constant Real :=
+        U_Unwrap
+          (Ozone_Extinction_Magnitude (Optical_Depth.Value, Airmass.Value));
+      K : constant Real := 2.5 * Log10_E;
+   begin
+      return
+        Unc.Propagate
+          (Limits      =>
+             [(U2_3_1'Access, 0.0, Real'Last),
+              (U2_3_2'Access, 1.0, Real'Last)],
+           Plain_Value => X,
+           Gradient    => [K * Airmass.Value, K * Optical_Depth.Value],
+           Inputs      => [Optical_Depth.Value, Airmass.Value],
+           Std_Dev     => [Optical_Depth.Std_Dev, Airmass.Std_Dev],
+           Correlation => Correlation);
+   end Ozone_Extinction_Magnitude;
+
 end Ricemath_Astro_Obs.Ozone;
