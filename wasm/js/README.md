@@ -80,7 +80,7 @@ console.log(astro.f64.plateScale(1000));
 ### `ozoneColumnFromDobson`
 
 - **Call:** `astro.f64.ozoneColumnFromDobson(dobson)`. Use `astro.f32.ozoneColumnFromDobson(...)` for single precision.
-- **In plain words:** Changes Dobson units to molecules per square centimetre.
+- **In plain words:** Changes an ozone column in Dobson units into molecules for each square centimetre. This function is in the Rust crate module `ricemath_astro_obs::ozone`.
 - **Inputs:** Column in Dobson units, finite and nonnegative.
 - **Result:** Molecules per square centimetre.
 - **Errors:** Throws `AstroObsError` with `invalid_input` for an input outside its range, or `no_value` for a result that is not finite. Table calls do not extrapolate.
@@ -99,7 +99,7 @@ Printed result:
 ### `ozoneOpticalDepth`
 
 - **Call:** `astro.f64.ozoneOpticalDepth(crossSection, dobson)`. Use `astro.f32.ozoneOpticalDepth(...)` for single precision.
-- **In plain words:** Gives the ozone optical depth for your cross section and column.
+- **In plain words:** Gives the optical depth of ozone for one wavelength, when you give the cross section of the molecule and the column. The crate has no cross-section data: you give it.
 - **Inputs:** Cross section in cm² per molecule and column in Dobson units; both finite and nonnegative.
 - **Result:** Dimensionless optical depth.
 - **Errors:** Throws `AstroObsError` with `invalid_input` for an input outside its range, or `no_value` for a result that is not finite. Table calls do not extrapolate.
@@ -118,7 +118,7 @@ Printed result:
 ### `ozoneExtinctionMagnitude`
 
 - **Call:** `astro.f64.ozoneExtinctionMagnitude(opticalDepth, airmass)`. Use `astro.f32.ozoneExtinctionMagnitude(...)` for single precision.
-- **In plain words:** Gives the ozone extinction for an optical depth and airmass.
+- **In plain words:** Gives the dimming in magnitudes that an optical depth causes at an airmass.
 - **Inputs:** Dimensionless optical depth and airmass, finite and nonnegative.
 - **Result:** Extinction in magnitudes.
 - **Errors:** Throws `AstroObsError` with `invalid_input` for an input outside its range, or `no_value` for a result that is not finite. Table calls do not extrapolate.
@@ -137,7 +137,7 @@ Printed result:
 ### `ozoneCrossSectionInterpolated`
 
 - **Call:** `astro.f64.ozoneCrossSectionInterpolated(wavelengths, crossSections, wavelength)`. Use `astro.f32.ozoneCrossSectionInterpolated(...)` for single precision.
-- **In plain words:** Interpolates your cross-section table at a wavelength.
+- **In plain words:** Reads the cross section of ozone at a wavelength from your table, with a straight line between two table points.
 - **Inputs:** Two arrays of equal length, at least two entries. Wavelengths are finite, positive and strictly increasing; cross sections are finite and nonnegative, in cm² per molecule. The finite query uses the same wavelength unit and lies inside the table.
 - **Result:** Cross section in cm² per molecule.
 - **Errors:** Throws `AstroObsError` with `invalid_input` for an input outside its range, or `no_value` for a result that is not finite. Table calls do not extrapolate.
@@ -156,7 +156,7 @@ Printed result:
 ### `ozoneOpticalDepthFromTable`
 
 - **Call:** `astro.f64.ozoneOpticalDepthFromTable(wavelengths, crossSections, wavelength, dobson)`. Use `astro.f32.ozoneOpticalDepthFromTable(...)` for single precision.
-- **In plain words:** Gives ozone optical depth from your cross-section table.
+- **In plain words:** Gives the optical depth of ozone at a wavelength, when you give a table of cross sections and the column.
 - **Inputs:** The same table and query as ozoneCrossSectionInterpolated; dobson is finite, nonnegative and in Dobson units.
 - **Result:** Dimensionless optical depth.
 - **Errors:** Throws `AstroObsError` with `invalid_input` for an input outside its range, or `no_value` for a result that is not finite. Table calls do not extrapolate.
@@ -1592,7 +1592,7 @@ Printed result:
 
 ### `opticalDepthPowerLaw`
 
-- **In plain words:** Tells you how opaque the air is at one wavelength, when you know it at another wavelength and know how fast it changes with colour.
+- **In plain words:** Tells you how thick the haze is at one color of light, when you know how thick it is at another color. Use it for dust and smoke in the air.
 
 - **Call:** `astro.f64.opticalDepthPowerLaw(tauRef, wavelength, wavelengthRef, exponent)` (returns `number`). The same call on `astro.f32` rounds each argument and each step to single precision: `astro.f32.opticalDepthPowerLaw(...)`. It returns a `number`.
 - **Inputs:**
@@ -1622,7 +1622,7 @@ Printed result:
 
 ### `angstromExponent`
 
-- **In plain words:** Finds how fast the optical depth of the air changes with wavelength, from two depth values at two wavelengths.
+- **In plain words:** Tells you how fast the haze changes with color, from two optical depths measured at two colors.
 
 - **Call:** `astro.f64.angstromExponent(tau1, wavelength1, tau2, wavelength2)` (returns `number`). The same call on `astro.f32` rounds each argument and each step to single precision: `astro.f32.angstromExponent(...)`. It returns a `number`.
 - **Inputs:**
@@ -1652,7 +1652,7 @@ Printed result:
 
 ### `rayleighOpticalDepth`
 
-- **In plain words:** Tells you how much the gas molecules of the air scatter light at one wavelength and one air pressure.
+- **In plain words:** Tells you how much the air molecules themselves dim the light at one color, scaled from a known value for a given air pressure.
 
 - **Call:** `astro.f64.rayleighOpticalDepth(tauRef, wavelength, wavelengthRef, pressure, pressureRef)` (returns `number`). The same call on `astro.f32` rounds each argument and each step to single precision: `astro.f32.rayleighOpticalDepth(...)`. It returns a `number`.
 - **Inputs:**
@@ -1683,7 +1683,7 @@ Printed result:
 
 ### `zenithDistanceRate`
 
-- **In plain words:** Tells you how fast the zenith distance of a star changes for a small change of the hour angle.
+- **In plain words:** Tells you how fast the angle from straight overhead changes as the sky turns, for an object at a given place.
 
 - **Call:** `astro.f64.zenithDistanceRate(hourAngle, declination, latitude)` (returns `number`). The same call on `astro.f32` rounds each argument and each step to single precision: `astro.f32.zenithDistanceRate(...)`. It returns a `number`.
 - **Inputs:**
@@ -1712,7 +1712,7 @@ Printed result:
 
 ### `parallacticAngleRate`
 
-- **In plain words:** Tells you how fast the parallactic angle of a star changes for a small change of the hour angle.
+- **In plain words:** Tells you how fast the picture turns on a telescope with an altitude and azimuth mount, as the sky moves.
 
 - **Call:** `astro.f64.parallacticAngleRate(hourAngle, declination, latitude)` (returns `number`). The same call on `astro.f32` rounds each argument and each step to single precision: `astro.f32.parallacticAngleRate(...)`. It returns a `number`.
 - **Inputs:**
@@ -1741,7 +1741,7 @@ Printed result:
 
 ### `magnitudeTotal`
 
-- **In plain words:** Tells you the total magnitude of a list of sources that you cannot tell apart, for example the stars of a close group.
+- **In plain words:** Tells you the magnitude of several sources that you cannot tell apart, when they share one magnitude system.
 
 - **Call:** `astro.f64.magnitudeTotal(magnitudes)` (returns `number`). The same call on `astro.f32` rounds each argument and each step to single precision: `astro.f32.magnitudeTotal(...)`. It returns a `number`.
 - **Inputs:**
@@ -1768,7 +1768,7 @@ Printed result:
 
 ### `surfaceBrightness`
 
-- **In plain words:** Turns the magnitude of the light in one pixel into magnitudes for each square arcsecond.
+- **In plain words:** Tells you how bright a patch of sky or a faint extended object is for each square arcsecond, from the magnitude in one pixel.
 
 - **Call:** `astro.f64.surfaceBrightness(magnitude, pixelArea)` (returns `number`). The same call on `astro.f32` rounds each argument and each step to single precision: `astro.f32.surfaceBrightness(...)`. It returns a `number`.
 - **Inputs:**
@@ -1796,7 +1796,7 @@ Printed result:
 
 ### `apparentMagnitude`
 
-- **In plain words:** Tells you how bright a star looks from a given distance, when you know how bright it is at 10 parsecs.
+- **In plain words:** Tells you how bright a star looks from Earth, when you know its true brightness and its distance.
 
 - **Call:** `astro.f64.apparentMagnitude(absolute, distancePc)` (returns `number`). The same call on `astro.f32` rounds each argument and each step to single precision: `astro.f32.apparentMagnitude(...)`. It returns a `number`.
 - **Inputs:**
@@ -1824,7 +1824,7 @@ Printed result:
 
 ### `magnitudeErrorFromSnr`
 
-- **In plain words:** Tells you the error of a magnitude from the signal-to-noise ratio of the measurement.
+- **In plain words:** Tells you how much error a magnitude has, from the signal-to-noise ratio of the measurement. Use it for a bright source.
 
 - **Call:** `astro.f64.magnitudeErrorFromSnr(snr)` (returns `number`). The same call on `astro.f32` rounds each argument and each step to single precision: `astro.f32.magnitudeErrorFromSnr(...)`. It returns a `number`.
 - **Inputs:**
@@ -1851,7 +1851,7 @@ Printed result:
 
 ### `refractionShellFromApparent`
 
-- **In plain words:** Tells you how much the air bends the light of a star that you see at a given angle, when the air is a round shell around the planet.
+- **In plain words:** Tells you how much the air bends the light, when the air is a round shell of equal density, from the angle that you see.
 
 - **Call:** `astro.f64.refractionShellFromApparent(apparentZenith, index, radiusRatio)` (returns `number`). The same call on `astro.f32` rounds each argument and each step to single precision: `astro.f32.refractionShellFromApparent(...)`. It returns a `number`.
 - **Inputs:**
@@ -1880,7 +1880,7 @@ Printed result:
 
 ### `refractionShellFromTrue`
 
-- **In plain words:** Tells you how much the air bends the light of a star that is at a given true angle, when the air is a round shell around the planet.
+- **In plain words:** Tells you how much the air bends the light, when the air is a round shell of equal density, from the true angle of the object.
 
 - **Call:** `astro.f64.refractionShellFromTrue(trueZenith, index, radiusRatio)` (returns `number`). The same call on `astro.f32` rounds each argument and each step to single precision: `astro.f32.refractionShellFromTrue(...)`. It returns a `number`.
 - **Inputs:**
@@ -1909,7 +1909,7 @@ Printed result:
 
 ### `signalToNoiseCcd`
 
-- **In plain words:** Tells you how clean a measurement will be with a CCD camera, with the noise of the sky estimate and of the digitiser added.
+- **In plain words:** Tells you how clean a measurement is on a camera, when the sky level is itself measured with noise and the count is rounded to whole numbers.
 
 - **Call:** `astro.f64.signalToNoiseCcd(sourceRate, skyRate, darkRate, readNoise, digitizationNoise, pixels, skyPixels, exposure)` (returns `number`). The same call on `astro.f32` rounds each argument and each step to single precision: `astro.f32.signalToNoiseCcd(...)`. It returns a `number`.
 - **Inputs:**
@@ -1943,7 +1943,7 @@ Printed result:
 
 ### `exposureTimeCcd`
 
-- **In plain words:** Tells you how long to expose with a CCD camera to reach a signal-to-noise ratio, with the noise of the sky estimate and of the digitiser added.
+- **In plain words:** Tells you how long to expose a camera to reach a wanted ratio, when the sky level is measured with noise and the count is rounded.
 
 - **Call:** `astro.f64.exposureTimeCcd(snr, sourceRate, skyRate, darkRate, readNoise, digitizationNoise, pixels, skyPixels)` (returns `number`). The same call on `astro.f32` rounds each argument and each step to single precision: `astro.f32.exposureTimeCcd(...)`. It returns a `number`.
 - **Inputs:**
@@ -1977,7 +1977,7 @@ Printed result:
 
 ### `limitingSourceRateCcd`
 
-- **In plain words:** Tells you the faintest source rate that reaches a signal-to-noise ratio in a given time with a CCD camera.
+- **In plain words:** Tells you the faintest source that you can measure at the wanted ratio in a fixed time, when the sky level is measured with noise and the count is rounded.
 
 - **Call:** `astro.f64.limitingSourceRateCcd(snr, exposure, skyRate, darkRate, readNoise, digitizationNoise, pixels, skyPixels)` (returns `number`). The same call on `astro.f32` rounds each argument and each step to single precision: `astro.f32.limitingSourceRateCcd(...)`. It returns a `number`.
 - **Inputs:**
@@ -2012,7 +2012,7 @@ Printed result:
 ### `dustExtinctionRatio`
 
 - **Call:** `astro.f64.dustExtinctionRatio(curve, wavelengthUm, rV)`. Use `astro.f32.dustExtinctionRatio(...)` for single precision.
-- **In plain words:** Gives A(λ)/A(V) of a dust curve. The curve is a number: 0 Cardelli, Clayton and Mathis 1989, 1 the same with the O'Donnell 1994 optical part, 2 Calzetti 2000, 3 Gordon 2003 SMC bar.
+- **In plain words:** Gives A(lambda) / A(V) for a curve (`CCM89`, `CCM89_ODONNELL94` or `CALZETTI00` or `SMC_BAR_G03`, valid 3.3 <= x < 8.4 per micron) at a wavelength in micron. A wavelength outside the range of the curve is an error. Example: `dust_extinction_ratio(&CCM89.into(), 1.0 / 1.82, 3.1)` gives 1.
 - **Inputs:** Curve number, wavelength in micron, and R_V; the wavelength and R_V are finite and above 0, and the wavelength is inside the range of the curve.
 - **Result:** Dimensionless ratio.
 - **Errors:** Throws `AstroObsError` with `invalid_input` for an input outside its range, or `no_value` for a result that is not finite. A curve, set or convention number that is not listed gives `bad_call`.
@@ -2031,7 +2031,7 @@ Printed result:
 ### `dustExtinctionCoefficient`
 
 - **Call:** `astro.f64.dustExtinctionCoefficient(curve, wavelengthUm, rV)`. Use `astro.f32.dustExtinctionCoefficient(...)` for single precision.
-- **In plain words:** Gives k = R_V A(λ)/A(V), the extinction for each unit of E(B-V). Curve numbers are as for `dustExtinctionRatio`.
+- **In plain words:** Gives k(lambda) = A(lambda) / E(B-V), that is `r_v` times [dust_extinction_ratio](#dust_extinction_ratio). Example: `dust_extinction_coefficient(&CCM89.into(), 0.55, 3.1)` gives about 3.1.
 - **Inputs:** Curve number, wavelength in micron, and R_V.
 - **Result:** k, dimensionless.
 - **Errors:** Throws `AstroObsError` with `invalid_input` for an input outside its range, or `no_value` for a result that is not finite. A curve, set or convention number that is not listed gives `bad_call`.
@@ -2050,7 +2050,7 @@ Printed result:
 ### `dustExtinctionMagnitude`
 
 - **Call:** `astro.f64.dustExtinctionMagnitude(curve, wavelengthUm, rV, colourExcess)`. Use `astro.f32.dustExtinctionMagnitude(...)` for single precision.
-- **In plain words:** Gives the extinction k E(B-V) at a wavelength. Curve numbers are as for `dustExtinctionRatio`.
+- **In plain words:** Gives the extinction in magnitudes, k(lambda) E(B-V), for any finite colour excess. Example: `dust_extinction_magnitude(&CCM89.into(), 0.55, 3.1, 0.1)`.
 - **Inputs:** Curve number, wavelength in micron, R_V, and E(B-V) in magnitudes (finite).
 - **Result:** Extinction in magnitudes.
 - **Errors:** Throws `AstroObsError` with `invalid_input` for an input outside its range, or `no_value` for a result that is not finite. A curve, set or convention number that is not listed gives `bad_call`.
@@ -2069,7 +2069,7 @@ Printed result:
 ### `fluxCorrectedForExtinction`
 
 - **Call:** `astro.f64.fluxCorrectedForExtinction(flux, extinctionMagnitude)`. Use `astro.f32.fluxCorrectedForExtinction(...)` for single precision.
-- **In plain words:** Gives the flux that you would see with no dust: flux times 10 to the power 0.4 A.
+- **In plain words:** Multiplies a flux by 10^(0.4 A), the flux before the dust. Any flux unit. Example: `flux_corrected_for_extinction(1.0, 2.5)` gives 10.
 - **Inputs:** Flux in any unit and extinction in magnitudes; both finite.
 - **Result:** Corrected flux, in the unit of the flux.
 - **Errors:** Throws `AstroObsError` with `invalid_input` for an input outside its range, or `no_value` for a result that is not finite. A curve, set or convention number that is not listed gives `bad_call`.
@@ -2088,7 +2088,7 @@ Printed result:
 ### `colourExcessFromLineRatio`
 
 - **Call:** `astro.f64.colourExcessFromLineRatio(observedRatio, intrinsicRatio, kNumerator, kDenominator)`. Use `astro.f32.colourExcessFromLineRatio(...)` for single precision.
-- **In plain words:** Gives E(B-V) from an observed line ratio (the Balmer decrement) and the intrinsic ratio.
+- **In plain words:** Gives E(B-V) from an observed and an intrinsic line ratio (for the Balmer decrement H-alpha over H-beta) and the k values of the two lines. Equal k values are an error. Example: `colour_excess_from_line_ratio(2.86, 2.86, 2.5, 3.6)` gives 0.
 - **Inputs:** Both ratios are finite and above 0; the two k values are finite and differ.
 - **Result:** E(B-V) in magnitudes.
 - **Errors:** Throws `AstroObsError` with `invalid_input` for an input outside its range, or `no_value` for a result that is not finite. A curve, set or convention number that is not listed gives `bad_call`.
@@ -2107,7 +2107,7 @@ Printed result:
 ### `stellarColourExcess`
 
 - **Call:** `astro.f64.stellarColourExcess(nebularColourExcess, stellarToNebular)`. Use `astro.f32.stellarColourExcess(...)` for single precision.
-- **In plain words:** Gives the stellar E(B-V) from the nebular one; Calzetti 2000 uses 0.44.
+- **In plain words:** Gives the stellar colour excess as the nebular colour excess times a factor; `STELLAR_TO_NEBULAR_CALZETTI00` is 0.44. Example: `stellar_colour_excess(1.0, STELLAR_TO_NEBULAR_CALZETTI00)` gives 0.44.
 - **Inputs:** Nebular E(B-V) in magnitudes (finite) and the factor (finite and above 0).
 - **Result:** Stellar E(B-V) in magnitudes.
 - **Errors:** Throws `AstroObsError` with `invalid_input` for an input outside its range, or `no_value` for a result that is not finite. A curve, set or convention number that is not listed gives `bad_call`.
@@ -2126,7 +2126,7 @@ Printed result:
 ### `airRefractivity`
 
 - **Call:** `astro.f64.airRefractivity(set, vacuumWavelength)`. Use `astro.f32.airRefractivity(...)` for single precision.
-- **In plain words:** Gives n - 1 of air. The set is a number: 0 Ciddor 1996, 1 Peck and Reeder 1972, 2 Edlen 1953, 3 IUGG 1999.
+- **In plain words:** Gives n - 1 of air (not n) at a vacuum wavelength in angstrom (at least 2000) for a named set: `AIR_CIDDOR_1996`, `AIR_PECK_REEDER`, `AIR_EDLEN_1953` or `AIR_IUGG_1999`. 1 plus the result is the `index` of `refraction_from_true`. The sets do not all describe the same air: convert back with the set that converted. Example: `air_refractivity(&AIR_CIDDOR_1996, 5000.0)` gives about 2.79e-4.
 - **Inputs:** Set number and vacuum wavelength in angstrom (finite, at least 2000).
 - **Result:** Dimensionless n - 1.
 - **Errors:** Throws `AstroObsError` with `invalid_input` for an input outside its range, or `no_value` for a result that is not finite. A curve, set or convention number that is not listed gives `bad_call`.
@@ -2145,7 +2145,7 @@ Printed result:
 ### `airWavelengthFromVacuum`
 
 - **Call:** `astro.f64.airWavelengthFromVacuum(set, vacuumWavelength)`. Use `astro.f32.airWavelengthFromVacuum(...)` for single precision.
-- **In plain words:** Gives the wavelength in air for a vacuum wavelength. Set numbers are as for `airRefractivity`.
+- **In plain words:** Gives the air wavelength (angstrom) of a vacuum wavelength: vacuum / n. Sets that give n from the air wavelength are solved by iteration. Example: `air_wavelength_from_vacuum(&AIR_IUGG_1999, 5000.0)` gives about 4998.6.
 - **Inputs:** Set number and vacuum wavelength in angstrom (at least 2000).
 - **Result:** Air wavelength in angstrom.
 - **Errors:** Throws `AstroObsError` with `invalid_input` for an input outside its range, or `no_value` for a result that is not finite. A curve, set or convention number that is not listed gives `bad_call`.
@@ -2164,7 +2164,7 @@ Printed result:
 ### `vacuumWavelengthFromAir`
 
 - **Call:** `astro.f64.vacuumWavelengthFromAir(set, airWavelength)`. Use `astro.f32.vacuumWavelengthFromAir(...)` for single precision.
-- **In plain words:** Gives the vacuum wavelength for a wavelength in air. Set numbers are as for `airRefractivity`.
+- **In plain words:** Gives the vacuum wavelength (angstrom) of an air wavelength: air * n. Use the set that made the air wavelength. Example: `vacuum_wavelength_from_air(&AIR_EDLEN_1953, 6562.8)` gives about 6564.6.
 - **Inputs:** Set number and air wavelength in angstrom (at least 2000).
 - **Result:** Vacuum wavelength in angstrom.
 - **Errors:** Throws `AstroObsError` with `invalid_input` for an input outside its range, or `no_value` for a result that is not finite. A curve, set or convention number that is not listed gives `bad_call`.
@@ -2183,7 +2183,7 @@ Printed result:
 ### `velocityFromRedshift`
 
 - **Call:** `astro.f64.velocityFromRedshift(convention, redshift)`. Use `astro.f32.velocityFromRedshift(...)` for single precision.
-- **In plain words:** Gives the velocity of a redshift. The convention is a number: 0 radio, 1 optical, 2 relativistic.
+- **In plain words:** Gives the velocity in km/s of a redshift z (above -1) for `VelocityConvention::Radio`, `Optical` or `Relativistic`; a positive velocity is a receding source. Example: `velocity_from_redshift(VelocityConvention::Radio, 1.0)` gives 149896.229.
 - **Inputs:** Convention number and redshift (finite, above -1).
 - **Result:** Velocity in km/s.
 - **Errors:** Throws `AstroObsError` with `invalid_input` for an input outside its range, or `no_value` for a result that is not finite. A curve, set or convention number that is not listed gives `bad_call`.
@@ -2202,7 +2202,7 @@ Printed result:
 ### `redshiftFromVelocity`
 
 - **Call:** `astro.f64.redshiftFromVelocity(convention, velocityKmS)`. Use `astro.f32.redshiftFromVelocity(...)` for single precision.
-- **In plain words:** Gives the redshift of a velocity. Convention numbers are as for `velocityFromRedshift`.
+- **In plain words:** The inverse of [velocity_from_redshift](#velocity_from_redshift). To change a velocity from one convention to another, take the redshift with the first and the velocity with the second. Example: `redshift_from_velocity(VelocityConvention::Optical, 29979.2458)` gives 0.1.
 - **Inputs:** Convention number and velocity in km/s, inside the limit of the convention.
 - **Result:** Dimensionless redshift.
 - **Errors:** Throws `AstroObsError` with `invalid_input` for an input outside its range, or `no_value` for a result that is not finite. A curve, set or convention number that is not listed gives `bad_call`.
@@ -2221,7 +2221,7 @@ Printed result:
 ### `velocityFromWavelength`
 
 - **Call:** `astro.f64.velocityFromWavelength(convention, wavelength, restWavelength)`. Use `astro.f32.velocityFromWavelength(...)` for single precision.
-- **In plain words:** Gives the velocity of a line that you see at one wavelength and that has another rest wavelength.
+- **In plain words:** Gives the velocity in km/s of a vacuum wavelength against a rest wavelength (same unit) for a convention. Example: `velocity_from_wavelength(VelocityConvention::Optical, 6600.0, 6562.8)` gives about 1699 km/s.
 - **Inputs:** Convention number, then wavelength and rest wavelength in the same unit (finite, above 0).
 - **Result:** Velocity in km/s.
 - **Errors:** Throws `AstroObsError` with `invalid_input` for an input outside its range, or `no_value` for a result that is not finite. A curve, set or convention number that is not listed gives `bad_call`.
@@ -2240,7 +2240,7 @@ Printed result:
 ### `lineWidthKmS`
 
 - **Call:** `astro.f64.lineWidthKmS(width, wavelength)`. Use `astro.f32.lineWidthKmS(...)` for single precision.
-- **In plain words:** Gives the width of a line in km/s.
+- **In plain words:** Gives the width of a line in km/s: C times width / wavelength. First order, for a width much smaller than the wavelength. Example: `line_width_km_s(1.0, 5000.0)` gives 59.958 km/s.
 - **Inputs:** Width (0 or above) and wavelength in the same unit.
 - **Result:** Width in km/s.
 - **Errors:** Throws `AstroObsError` with `invalid_input` for an input outside its range, or `no_value` for a result that is not finite. A curve, set or convention number that is not listed gives `bad_call`.
@@ -2259,7 +2259,7 @@ Printed result:
 ### `lineWidthIntrinsic`
 
 - **Call:** `astro.f64.lineWidthIntrinsic(observedWidth, instrumentalWidth)`. Use `astro.f32.lineWidthIntrinsic(...)` for single precision.
-- **In plain words:** Takes the instrument width out of the observed width (a quadrature difference).
+- **In plain words:** Removes the instrument width in quadrature from the observed width (same unit and kind). An instrument width above the observed one is an error. Example: `line_width_intrinsic(5.0, 3.0)` gives 4.
 - **Inputs:** Observed width above 0 and instrumental width from 0 to the observed width, in the same unit.
 - **Result:** Intrinsic width in the unit of the inputs.
 - **Errors:** Throws `AstroObsError` with `invalid_input` for an input outside its range, or `no_value` for a result that is not finite. A curve, set or convention number that is not listed gives `bad_call`.
@@ -2278,7 +2278,7 @@ Printed result:
 ### `kCorrectionPowerLaw`
 
 - **Call:** `astro.f64.kCorrectionPowerLaw(redshift, spectralIndex)`. Use `astro.f32.kCorrectionPowerLaw(...)` for single precision.
-- **In plain words:** Gives the K correction of a power-law spectrum.
+- **In plain words:** Gives K = -2.5 (1 + alpha) log10(1 + z) in magnitudes for a power law L_nu proportional to nu^alpha, in the sense m = M + DM + K. For f_lambda proportional to lambda^beta, alpha = -2 - beta. Example: `k_correction_power_law(1.0, 0.0)` gives -0.7526.
 - **Inputs:** Redshift above -1 and a finite spectral index.
 - **Result:** K correction in magnitudes.
 - **Errors:** Throws `AstroObsError` with `invalid_input` for an input outside its range, or `no_value` for a result that is not finite. A curve, set or convention number that is not listed gives `bad_call`.
@@ -2297,7 +2297,7 @@ Printed result:
 ### `log10NuLNu`
 
 - **Call:** `astro.f64.log10NuLNu(fluxDensityJy, wavelength, luminosityDistancePc)`. Use `astro.f32.log10NuLNu(...)` for single precision.
-- **In plain words:** Gives log10 of nu L_nu from a flux density.
+- **In plain words:** Gives log10 of nu L_nu in erg/s from the observed flux density in jansky, the observed wavelength in angstrom and the luminosity distance in parsec. The redshift cancels, so it is no argument. Example: `log10_nu_l_nu(1.0, 5000.0, 1.0e6)` adds 1 when the flux density grows by 10.
 - **Inputs:** Flux density in Jy, wavelength in angstrom and luminosity distance in pc; all finite and above 0.
 - **Result:** log10 of nu L_nu in erg/s.
 - **Errors:** Throws `AstroObsError` with `invalid_input` for an input outside its range, or `no_value` for a result that is not finite. A curve, set or convention number that is not listed gives `bad_call`.

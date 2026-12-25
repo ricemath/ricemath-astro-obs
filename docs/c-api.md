@@ -2052,7 +2052,7 @@ Each function name has a `double` form `rm_astroobs_<name>` and a `float` form `
 
 ### `optical_depth_power_law`
 
-- **In plain words:** Tells you the optical depth of the air at one colour, when you know it at another colour and know how fast it changes with colour.
+- **In plain words:** Tells you how thick the haze is at one color of light, when you know how thick it is at another color. Use it for dust and smoke in the air.
 
 - **Call:**
 
@@ -2097,7 +2097,7 @@ Each function name has a `double` form `rm_astroobs_<name>` and a `float` form `
 
 ### `angstrom_exponent`
 
-- **In plain words:** Tells you how fast the optical depth of the air changes with colour, from two measurements at two colours.
+- **In plain words:** Tells you how fast the haze changes with color, from two optical depths measured at two colors.
 
 - **Call:**
 
@@ -2142,7 +2142,7 @@ Each function name has a `double` form `rm_astroobs_<name>` and a `float` form `
 
 ### `rayleigh_optical_depth`
 
-- **In plain words:** Tells you the optical depth that the air molecules cause at one colour and one air pressure, when you know it at a reference colour and pressure.
+- **In plain words:** Tells you how much the air molecules themselves dim the light at one color, scaled from a known value for a given air pressure.
 
 - **Call:**
 
@@ -2188,7 +2188,7 @@ Each function name has a `double` form `rm_astroobs_<name>` and a `float` form `
 
 ### `zenith_distance_rate`
 
-- **In plain words:** Tells you how fast the zenith distance of an object changes as the sky turns, at one moment.
+- **In plain words:** Tells you how fast the angle from straight overhead changes as the sky turns, for an object at a given place.
 
 - **Call:**
 
@@ -2232,7 +2232,7 @@ Each function name has a `double` form `rm_astroobs_<name>` and a `float` form `
 
 ### `parallactic_angle_rate`
 
-- **In plain words:** Tells you how fast the parallactic angle of an object changes as the sky turns, at one moment.
+- **In plain words:** Tells you how fast the picture turns on a telescope with an altitude and azimuth mount, as the sky moves.
 
 - **Call:**
 
@@ -2276,7 +2276,7 @@ Each function name has a `double` form `rm_astroobs_<name>` and a `float` form `
 
 ### `surface_brightness`
 
-- **In plain words:** Tells you the surface brightness of an object, in magnitudes for each unit of sky area, from its magnitude in one pixel and the area of the pixel.
+- **In plain words:** Tells you how bright a patch of sky or a faint extended object is for each square arcsecond, from the magnitude in one pixel.
 
 - **Call:**
 
@@ -2319,7 +2319,7 @@ Each function name has a `double` form `rm_astroobs_<name>` and a `float` form `
 
 ### `apparent_magnitude`
 
-- **In plain words:** Tells you how bright a star looks from a given distance, when you know how bright it really is.
+- **In plain words:** Tells you how bright a star looks from Earth, when you know its true brightness and its distance.
 
 - **Call:**
 
@@ -2362,7 +2362,7 @@ Each function name has a `double` form `rm_astroobs_<name>` and a `float` form `
 
 ### `magnitude_error_from_snr`
 
-- **In plain words:** Tells you the error of a magnitude, from the signal-to-noise ratio of the measurement.
+- **In plain words:** Tells you how much error a magnitude has, from the signal-to-noise ratio of the measurement. Use it for a bright source.
 
 - **Call:**
 
@@ -2404,7 +2404,7 @@ Each function name has a `double` form `rm_astroobs_<name>` and a `float` form `
 
 ### `refraction_shell_from_apparent`
 
-- **In plain words:** Tells you how much the air bends the light of a star, when the air is a round shell of equal density and you know where the star looks to be.
+- **In plain words:** Tells you how much the air bends the light, when the air is a round shell of equal density, from the angle that you see.
 
 - **Call:**
 
@@ -2448,7 +2448,7 @@ Each function name has a `double` form `rm_astroobs_<name>` and a `float` form `
 
 ### `refraction_shell_from_true`
 
-- **In plain words:** Tells you how much the air bends the light of a star, when the air is a round shell of equal density and you know where the star really is.
+- **In plain words:** Tells you how much the air bends the light, when the air is a round shell of equal density, from the true angle of the object.
 
 - **Call:**
 
@@ -2492,7 +2492,7 @@ Each function name has a `double` form `rm_astroobs_<name>` and a `float` form `
 
 ### `signal_to_noise_ccd`
 
-- **In plain words:** Tells you the signal-to-noise ratio of a camera measurement, with the noise of the sky estimate and of the digitising step included.
+- **In plain words:** Tells you how clean a measurement is on a camera, when the sky level is itself measured with noise and the count is rounded to whole numbers.
 
 - **Call:**
 
@@ -2541,7 +2541,7 @@ Each function name has a `double` form `rm_astroobs_<name>` and a `float` form `
 
 ### `exposure_time_ccd`
 
-- **In plain words:** Tells you how long to expose to reach a signal-to-noise ratio, with the noise of the sky estimate and of the digitising step included.
+- **In plain words:** Tells you how long to expose a camera to reach a wanted ratio, when the sky level is measured with noise and the count is rounded.
 
 - **Call:**
 
@@ -2590,7 +2590,7 @@ Each function name has a `double` form `rm_astroobs_<name>` and a `float` form `
 
 ### `limiting_source_rate_ccd`
 
-- **In plain words:** Tells you the faintest source rate that gives a signal-to-noise ratio in a given exposure, with the noise of the sky estimate and of the digitising step included.
+- **In plain words:** Tells you the faintest source that you can measure at the wanted ratio in a fixed time, when the sky level is measured with noise and the count is rounded.
 
 - **Call:**
 
@@ -3784,7 +3784,7 @@ Each function name has a `double` form `rm_astroobs_<name>` and a `float` form `
 
 ### `magnitude_total`
 
-- **In plain words:** Tells you the magnitude of many sources seen together as one.
+- **In plain words:** Tells you the magnitude of several sources that you cannot tell apart, when they share one magnitude system.
 
 - **Call:**
 
