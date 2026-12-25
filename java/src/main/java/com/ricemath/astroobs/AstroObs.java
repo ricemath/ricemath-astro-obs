@@ -3106,6 +3106,58 @@ public final class AstroObs {
     public static double dustExtinctionMagnitude(double wavelengthUm, double colourExcess, Settings settings) {
         return Native.callWith("dust_extinction_magnitude_with", settings, wavelengthUm, colourExcess);
     }
+    /** Dust extinction magnitude with the settings and a measured colour excess.
+     * @param wavelengthUm wavelength, exact
+     * @param colourExcess measured colour excess
+     * @param settings the settings
+     * @return value, uncertainty, gradient and warnings
+     * @throws AstroObsException if the C library rejects an input or the output is unavailable */
+    public static MeasuredResult dustExtinctionMagnitude(double wavelengthUm, Measured colourExcess, Settings settings) {
+        return dustExtinctionMagnitudePropagate(wavelengthUm, new double[]{colourExcess.value()},
+            new double[]{colourExcess.stdDev()}, null, settings);
+    }
+
+    /** Dust extinction magnitude with the settings through the C propagation call.
+     * @param wavelengthUm wavelength, exact
+     * @param values colour excess value
+     * @param stdDevs colour excess standard deviation
+     * @param correlation correlation matrix as rows, or null
+     * @param settings the settings
+     * @return value, uncertainty, gradient and warnings
+     * @throws AstroObsException if an array size is wrong, the C library rejects an input
+     *     or the output is unavailable */
+    public static MeasuredResult dustExtinctionMagnitudePropagate(double wavelengthUm, double[] values,
+            double[] stdDevs, double[][] correlation, Settings settings) {
+        java.util.Objects.requireNonNull(settings, "settings");
+        return Native.callPropagateWith("dust_extinction_magnitude_with_propagate", "dust_extinction_magnitude",
+            java.util.List.of("colour_excess"), settings, new double[]{wavelengthUm}, values, stdDevs, correlation);
+    }
+
+    /** Stellar colour excess with the settings and a measured nebular colour excess.
+     * @param nebularColourExcess measured nebular colour excess
+     * @param settings the settings
+     * @return value, uncertainty, gradient and warnings
+     * @throws AstroObsException if the C library rejects an input or the output is unavailable */
+    public static MeasuredResult stellarColourExcess(Measured nebularColourExcess, Settings settings) {
+        return stellarColourExcessPropagate(new double[]{nebularColourExcess.value()},
+            new double[]{nebularColourExcess.stdDev()}, null, settings);
+    }
+
+    /** Stellar colour excess with the settings through the C propagation call.
+     * @param values nebular colour excess value
+     * @param stdDevs nebular colour excess standard deviation
+     * @param correlation correlation matrix as rows, or null
+     * @param settings the settings
+     * @return value, uncertainty, gradient and warnings
+     * @throws AstroObsException if an array size is wrong, the C library rejects an input
+     *     or the output is unavailable */
+    public static MeasuredResult stellarColourExcessPropagate(double[] values, double[] stdDevs,
+            double[][] correlation, Settings settings) {
+        java.util.Objects.requireNonNull(settings, "settings");
+        return Native.callPropagateWith("stellar_colour_excess_with_propagate", "stellar_colour_excess",
+            java.util.List.of("nebular_colour_excess"), settings, new double[0], values, stdDevs, correlation);
+    }
+
     /** The stellar_colour_excess function with the settings of the library.
      * @param settings the settings
      * @param nebularColourExcess input of the C function
