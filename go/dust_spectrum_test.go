@@ -45,7 +45,10 @@ func TestSpectrumReplaysReferenceRows(t *testing.T) {
 				t.Fatal(err)
 			}
 		}
-		want, _ := strconv.ParseFloat(c[5], 64)
+		want, err := strconv.ParseFloat(c[5], 64)
+		if err != nil {
+			t.Fatal(err)
+		}
 		var got float64
 		switch c[0] {
 		case "air_refractivity":
@@ -116,7 +119,10 @@ func TestSpectrumRoundTripsAndInverses(t *testing.T) {
 		}
 	}
 	for _, c := range []VelocityConvention{Radio, Optical, Relativistic} {
-		v, _ := VelocityFromRedshift(c, 0.1)
+		v, verr := VelocityFromRedshift(c, 0.1)
+		if verr != nil {
+			t.Fatal(verr)
+		}
 		z, err := RedshiftFromVelocity(c, v)
 		if err != nil || math.Abs(z-0.1) > 1e-13 {
 			t.Errorf("convention %d: z %v err %v", c, z, err)

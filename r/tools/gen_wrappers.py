@@ -64,8 +64,7 @@ static double arg_num(SEXP x) {
     return REAL(x)[0];
 }
 
-/* A selector (curve, air set or convention) is a whole number; anything else becomes -1,
-   which the library rejects. */
+@SEL_DOC@
 static int32_t arg_sel(SEXP x) {
     double v = arg_num(x);
     return (v >= 0.0 && v <= 1000.0 && v == (double)(int32_t)v) ? (int32_t)v : -1;
@@ -134,6 +133,11 @@ static SEXP run_propagate(propagate_fn fn, int n, SEXP values, SEXP devs, SEXP c
     return out;
 }
 """
+PRE = PRE.replace(
+    "@SEL_DOC@",
+    "/* A selector (curve, air set or convention) is a whole number; "
+    "anything else becomes -1, which the library rejects. */",
+)
 for key, val in SUBST.items():
     PRE = PRE.replace(key, val)
 c = [PRE]

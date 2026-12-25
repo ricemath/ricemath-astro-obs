@@ -180,17 +180,17 @@ func DustExtinctionCoefficient[T Float](curve DustCurve, wavelengthUm, rV T) (T,
 	return value(rV * r)
 }
 
-// DustExtinctionMagnitude returns k E(B-V) in mag; colourExcess is in mag.
+// DustExtinctionMagnitude returns k E(B-V) in mag; colorExcess is in mag.
 // Errors are those of DustExtinctionRatio, then InvalidInputError for a nonfinite colour_excess.
-func DustExtinctionMagnitude[T Float](curve DustCurve, wavelengthUm, rV, colourExcess T) (T, error) {
+func DustExtinctionMagnitude[T Float](curve DustCurve, wavelengthUm, rV, colorExcess T) (T, error) {
 	k, err := DustExtinctionCoefficient(curve, wavelengthUm, rV)
 	if err != nil {
 		return 0, err
 	}
-	if err := checkFinite("colour_excess", colourExcess); err != nil {
+	if err := checkFinite("colour_excess", colorExcess); err != nil {
 		return 0, err
 	}
-	return value(k * colourExcess)
+	return value(k * colorExcess)
 }
 
 // FluxCorrectedForExtinction returns flux 10^(2/5 extinctionMagnitude); the magnitude is in mag.
@@ -217,11 +217,11 @@ func ColourExcessFromLineRatio[T Float](observedRatio, intrinsicRatio, kNumerato
 	return value(T(2.5 * math.Log10(float64(observedRatio)/float64(intrinsicRatio)) / dk))
 }
 
-// StellarColourExcess returns the nebular colour excess times stellarToNebular, in mag.
+// StellarColourExcess returns the nebular color excess times stellarToNebular, in mag.
 // InvalidInputError names nonfinite nebular_colour_excess or a stellar_to_nebular that is not above 0.
-func StellarColourExcess[T Float](nebularColourExcess, stellarToNebular T) (T, error) {
-	if err := firstExtinctionError(checkFinite("nebular_colour_excess", nebularColourExcess), checkPositive("stellar_to_nebular", stellarToNebular)); err != nil {
+func StellarColourExcess[T Float](nebularColorExcess, stellarToNebular T) (T, error) {
+	if err := firstExtinctionError(checkFinite("nebular_colour_excess", nebularColorExcess), checkPositive("stellar_to_nebular", stellarToNebular)); err != nil {
 		return 0, err
 	}
-	return value(nebularColourExcess * stellarToNebular)
+	return value(nebularColorExcess * stellarToNebular)
 }
