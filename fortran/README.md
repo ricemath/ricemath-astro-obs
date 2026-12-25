@@ -104,10 +104,6 @@ The types are: `zenith` is `real(c_double), intent(in)`; `out` is `real(c_double
 
 **It fails when:** Fails with `InvalidInput` when `zenith` is not a finite number, is below 0, or is pi/2 or more. Fails with `NoValue` when the result is too large for the number type.
 
-**Method:** It returns 1 divided by the cosine of the zenith angle.
-
-**Status:** `status` is 0 on success, 1 for an invalid input, 2 for no value and 3 for a null pointer. A failed call leaves `out` unchanged.
-
 ### airmass_spherical
 
 **In plain words:** Tells you how much air a star's light crosses when the air is a round shell of equal density around the planet. Use it when the star is close to the horizon.
@@ -122,10 +118,6 @@ The types are: `zenith` is `real(c_double), intent(in)`; `radius_ratio` is `real
 **Result:** The airmass. It has no unit.
 
 **It fails when:** Fails with `InvalidInput` when `zenith` or `radius_ratio` is outside its range. Fails with `NoValue` when the result is not finite.
-
-**Method:** It finds the length of a straight line through a round shell of air and divides it by the shell height.
-
-**Status:** `status` is 0 on success, 1 for an invalid input, 2 for no value and 3 for a null pointer. A failed call leaves `out` unchanged.
 
 ### airmass_exponential
 
@@ -142,10 +134,6 @@ The types are: `zenith` is `real(c_double), intent(in)`; `radius_ratio` is `real
 
 **It fails when:** Fails with `InvalidInput` when `zenith` or `radius_ratio` is outside its range. Fails with `NoValue` when the result is not finite.
 
-**Method:** It adds up the air density along the ray with a numerical integral.
-
-**Status:** `status` is 0 on success, 1 for an invalid input, 2 for no value and 3 for a null pointer. A failed call leaves `out` unchanged.
-
 ### airmass_young_irvine
 
 **In plain words:** Gives how much air a star's light crosses, for a true zenith angle, by the Young and Irvine fit. Use it up to 80 degrees from the zenith.
@@ -159,10 +147,6 @@ The types are: `zenith` is `real(c_double), intent(in)`; `out` is `real(c_double
 **Result:** The airmass. It has no unit. It is 1 straight overhead, within the fit error stated in the function's documentation.
 
 **It fails when:** Fails with `InvalidInput` when `zenith` is outside its range or is not finite. Fails with `NoValue` when the result is not finite.
-
-**Method:** A fixed formula from the published fit, evaluated in the type `T`. Accuracy: see `docs/expansion/air-mass-formulas.md`.
-
-**Status:** `status` is 0 on success, 1 for an invalid input, 2 for no value and 3 for a null pointer. A failed call leaves `out` unchanged.
 
 ### airmass_hardie
 
@@ -178,10 +162,6 @@ The types are: `zenith` is `real(c_double), intent(in)`; `out` is `real(c_double
 
 **It fails when:** Fails with `InvalidInput` when `zenith` is outside its range or is not finite. Fails with `NoValue` when the result is not finite.
 
-**Method:** A fixed formula from the published fit, evaluated in the type `T`. Accuracy: see `docs/expansion/air-mass-formulas.md`.
-
-**Status:** `status` is 0 on success, 1 for an invalid input, 2 for no value and 3 for a null pointer. A failed call leaves `out` unchanged.
-
 ### airmass_rozenberg
 
 **In plain words:** Gives how much air a star's light crosses, for an apparent zenith angle, by the Rozenberg fit. Use it from the zenith to the horizon; it gives 40 at the horizon.
@@ -195,10 +175,6 @@ The types are: `zenith` is `real(c_double), intent(in)`; `out` is `real(c_double
 **Result:** The airmass. It has no unit. It is 1 straight overhead, within the fit error stated in the function's documentation.
 
 **It fails when:** Fails with `InvalidInput` when `zenith` is outside its range or is not finite. Fails with `NoValue` when the result is not finite.
-
-**Method:** A fixed formula from the published fit, evaluated in the type `T`. Accuracy: see `docs/expansion/air-mass-formulas.md`.
-
-**Status:** `status` is 0 on success, 1 for an invalid input, 2 for no value and 3 for a null pointer. A failed call leaves `out` unchanged.
 
 ### airmass_kasten_young
 
@@ -214,10 +190,6 @@ The types are: `zenith` is `real(c_double), intent(in)`; `out` is `real(c_double
 
 **It fails when:** Fails with `InvalidInput` when `zenith` is outside its range or is not finite. Fails with `NoValue` when the result is not finite.
 
-**Method:** A fixed formula from the published fit, evaluated in the type `T`. Accuracy: see `docs/expansion/air-mass-formulas.md`.
-
-**Status:** `status` is 0 on success, 1 for an invalid input, 2 for no value and 3 for a null pointer. A failed call leaves `out` unchanged.
-
 ### airmass_young
 
 **In plain words:** Gives how much air a star's light crosses, for a true zenith angle, by the Young fit of 1994. Use it from the zenith to the horizon.
@@ -232,10 +204,6 @@ The types are: `zenith` is `real(c_double), intent(in)`; `out` is `real(c_double
 
 **It fails when:** Fails with `InvalidInput` when `zenith` is outside its range or is not finite. Fails with `NoValue` when the result is not finite.
 
-**Method:** A fixed formula from the published fit, evaluated in the type `T`. Accuracy: see `docs/expansion/air-mass-formulas.md`.
-
-**Status:** `status` is 0 on success, 1 for an invalid input, 2 for no value and 3 for a null pointer. A failed call leaves `out` unchanged.
-
 ### airmass_pickering
 
 **In plain words:** Gives how much air a star's light crosses, for an apparent zenith angle, by the Pickering fit. Use it from the zenith to the horizon; it gives about 38.8 at the horizon.
@@ -249,10 +217,6 @@ The types are: `zenith` is `real(c_double), intent(in)`; `out` is `real(c_double
 **Result:** The airmass. It has no unit. It is 1 straight overhead, within the fit error stated in the function's documentation.
 
 **It fails when:** Fails with `InvalidInput` when `zenith` is outside its range or is not finite. Fails with `NoValue` when the result is not finite.
-
-**Method:** A fixed formula from the published fit, evaluated in the type `T`. Accuracy: see `docs/expansion/air-mass-formulas.md`.
-
-**Status:** `status` is 0 on success, 1 for an invalid input, 2 for no value and 3 for a null pointer. A failed call leaves `out` unchanged.
 
 ### observed_magnitude
 
@@ -270,10 +234,6 @@ The types are: `magnitude` is `real(c_double), intent(in)`; `coefficient` is `re
 
 **It fails when:** Fails with `InvalidInput` when an input is not finite, or `airmass` is below 0. Fails with `NoValue` when the result is not finite.
 
-**Method:** It adds the coefficient times the airmass to the magnitude.
-
-**Status:** `status` is 0 on success, 1 for an invalid input, 2 for no value and 3 for a null pointer. A failed call leaves `out` unchanged.
-
 ### extra_atmospheric_magnitude
 
 **In plain words:** Tells you how bright a star is above the air, when you measured it from the ground. Use it to remove the loss of light in the air.
@@ -290,10 +250,6 @@ The types are: `magnitude` is `real(c_double), intent(in)`; `coefficient` is `re
 
 **It fails when:** Fails with `InvalidInput` when an input is not finite, or `airmass` is below 0. Fails with `NoValue` when the result is not finite.
 
-**Method:** It subtracts the coefficient times the airmass from the magnitude.
-
-**Status:** `status` is 0 on success, 1 for an invalid input, 2 for no value and 3 for a null pointer. A failed call leaves `out` unchanged.
-
 ### transmission
 
 **In plain words:** Tells you what part of the light gets through the air. A result of 0.8 means that 80 percent of the light arrives.
@@ -309,10 +265,6 @@ The types are: `optical_depth` is `real(c_double), intent(in)`; `airmass` is `re
 
 **It fails when:** Fails with `InvalidInput` when `optical_depth` or `airmass` is not finite or is below 0. Fails with `NoValue` when the result is not finite.
 
-**Method:** It returns e raised to minus the optical depth times the airmass.
-
-**Status:** `status` is 0 on success, 1 for an invalid input, 2 for no value and 3 for a null pointer. A failed call leaves `out` unchanged.
-
 ### extinction_from_optical_depth
 
 **In plain words:** Changes the opaqueness of the air into the extinction in magnitudes. Use it when a source gives you one and you need the other.
@@ -327,10 +279,6 @@ The types are: `optical_depth` is `real(c_double), intent(in)`; `out` is `real(c
 
 **It fails when:** Fails with `InvalidInput` when `optical_depth` is not finite. Fails with `NoValue` when the result is not finite.
 
-**Method:** It multiplies the optical depth by 2.5 times the base-10 logarithm of e.
-
-**Status:** `status` is 0 on success, 1 for an invalid input, 2 for no value and 3 for a null pointer. A failed call leaves `out` unchanged.
-
 ### optical_depth_from_extinction
 
 **In plain words:** Changes the extinction in magnitudes into the opaqueness of the air. It is the reverse of `extinction_from_optical_depth`.
@@ -344,10 +292,6 @@ The types are: `coefficient` is `real(c_double), intent(in)`; `out` is `real(c_d
 **Result:** The optical depth. It has no unit.
 
 **It fails when:** Fails with `InvalidInput` when `coefficient` is not finite. Fails with `NoValue` when the result is not finite.
-
-**Method:** It multiplies the coefficient by 0.4 times the natural logarithm of 10.
-
-**Status:** `status` is 0 on success, 1 for an invalid input, 2 for no value and 3 for a null pointer. A failed call leaves `out` unchanged.
 
 ### optical_depth_power_law
 
@@ -366,10 +310,6 @@ The types are: `tau_ref` is `real(c_double), intent(in)`; `wavelength` is `real(
 
 **It fails when:** Fails with `InvalidInput` when `tau_ref` is not finite or is below 0, when a wavelength is not finite or is not above 0, or when `exponent` is not finite. The inputs are checked in that order. Fails with `NoValue` when the result is not finite.
 
-**Method:** It returns `tau_ref` times the exponential of minus the exponent times the natural log of `wavelength` over `wavelength_ref`.
-
-**Status:** `status` is 0 on success, 1 for an invalid input, 2 for no value and 3 for a null pointer. A failed call leaves `out` unchanged.
-
 ### angstrom_exponent
 
 **In plain words:** Tells you how fast the haze changes with color, from two optical depths measured at two colors.
@@ -386,10 +326,6 @@ The types are: `tau_1` is `real(c_double), intent(in)`; `wavelength_1` is `real(
 **Result:** The Angstrom exponent. It has no unit and it may be negative.
 
 **It fails when:** Fails with `InvalidInput` when a depth or a wavelength is not finite or is not above 0. The inputs are checked in argument order. Fails with `NoValue` when the two wavelengths are equal, or when the result is not finite.
-
-**Method:** It returns minus the natural log of `tau_1` over `tau_2`, divided by the natural log of `wavelength_1` over `wavelength_2`.
-
-**Status:** `status` is 0 on success, 1 for an invalid input, 2 for no value and 3 for a null pointer. A failed call leaves `out` unchanged.
 
 **Example:**
 
@@ -426,10 +362,6 @@ The types are: `tau_ref` is `real(c_double), intent(in)`; `wavelength` is `real(
 
 **It fails when:** Fails with `InvalidInput` when an input is not finite or is outside its range. Fails with `NoValue` when the result is not finite.
 
-**Method:** It returns `tau_ref` times (`wavelength_ref` over `wavelength`) to the power 4, times `pressure` over `pressure_ref`.
-
-**Status:** `status` is 0 on success, 1 for an invalid input, 2 for no value and 3 for a null pointer. A failed call leaves `out` unchanged.
-
 ### langley_fit
 
 **In plain words:** Finds how much the air dims starlight, from a set of measurements of one star at different heights in the sky. Use it to find the extinction of a night.
@@ -445,10 +377,6 @@ The types are: . `detail` is an optional `type(astroobs_error_detail)`.
 
 **It fails when:** Fails with `InvalidInput` when the lists have different lengths, have fewer than 2 values, or hold a value that is not finite. Fails with `NoValue` when all airmass values are equal or the result is not finite.
 
-**Method:** It fits a straight line to the points with least squares.
-
-**Status:** `status` is 0 on success, 1 for an invalid input, 2 for no value and 3 for a null pointer. A failed call leaves `out` unchanged.
-
 ### ab_magnitude
 
 **In plain words:** Gives the AB magnitude of a source, when you know how much light it sends for each unit of frequency. Use it to compare brightness in the AB system.
@@ -462,10 +390,6 @@ The types are: `flux_density` is `real(c_double), intent(in)`; `out` is `real(c_
 **Result:** The AB magnitude, in magnitudes.
 
 **It fails when:** Fails with `InvalidInput` when `flux_density` is not finite or is 0 or below. Fails with `NoValue` when the result is not finite.
-
-**Method:** It subtracts 2.5 times the base-10 logarithm of the flux density from 8.90.
-
-**Status:** `status` is 0 on success, 1 for an invalid input, 2 for no value and 3 for a null pointer. A failed call leaves `out` unchanged.
 
 ### flux_density_from_ab
 
@@ -481,10 +405,6 @@ The types are: `magnitude` is `real(c_double), intent(in)`; `out` is `real(c_dou
 
 **It fails when:** Fails with `InvalidInput` when `magnitude` is not finite. Fails with `NoValue` when the result is too large or not finite.
 
-**Method:** It raises 10 to the power of 0.4 times (8.90 minus the magnitude).
-
-**Status:** `status` is 0 on success, 1 for an invalid input, 2 for no value and 3 for a null pointer. A failed call leaves `out` unchanged.
-
 ### st_magnitude
 
 **In plain words:** Gives the ST magnitude of a source, when you know how much light it sends for each unit of wavelength. Use it to compare brightness in the ST system.
@@ -499,10 +419,6 @@ The types are: `flux_density` is `real(c_double), intent(in)`; `out` is `real(c_
 
 **It fails when:** Fails with `InvalidInput` when `flux_density` is not finite or is 0 or below. Fails with `NoValue` when the result is not finite.
 
-**Method:** It returns minus 2.5 times the base-10 logarithm of the flux density, minus 21.10.
-
-**Status:** `status` is 0 on success, 1 for an invalid input, 2 for no value and 3 for a null pointer. A failed call leaves `out` unchanged.
-
 ### flux_density_from_st
 
 **In plain words:** Gives the flux density per angstrom of a source, when you know its ST magnitude. It is the reverse of `st_magnitude`.
@@ -516,10 +432,6 @@ The types are: `magnitude` is `real(c_double), intent(in)`; `out` is `real(c_dou
 **Result:** The flux density per unit of wavelength, in erg per second per square centimetre per angstrom.
 
 **It fails when:** Fails with `InvalidInput` when `magnitude` is not finite. Fails with `NoValue` when the result is too large or not finite.
-
-**Method:** It raises 10 to the power of minus 0.4 times (magnitude plus 21.10).
-
-**Status:** `status` is 0 on success, 1 for an invalid input, 2 for no value and 3 for a null pointer. A failed call leaves `out` unchanged.
 
 ### flux_nu_from_lambda
 
@@ -536,10 +448,6 @@ The types are: `flux_density` is `real(c_double), intent(in)`; `wavelength` is `
 
 **It fails when:** Fails with `InvalidInput` when `flux_density` is not finite, or `wavelength` is not finite or is 0 or below. Fails with `NoValue` when the result is not finite.
 
-**Method:** It multiplies by the wavelength squared and a fixed unit factor.
-
-**Status:** `status` is 0 on success, 1 for an invalid input, 2 for no value and 3 for a null pointer. A failed call leaves `out` unchanged.
-
 ### flux_lambda_from_nu
 
 **In plain words:** Changes a flux density for each unit of frequency into a flux density for each unit of wavelength. It is the reverse of `flux_nu_from_lambda`.
@@ -554,10 +462,6 @@ The types are: `flux_density` is `real(c_double), intent(in)`; `wavelength` is `
 **Result:** The flux density per unit of wavelength, in erg per second per square centimetre per angstrom.
 
 **It fails when:** Fails with `InvalidInput` when `flux_density` is not finite, or `wavelength` is not finite or is 0 or below. Fails with `NoValue` when the result is not finite.
-
-**Method:** It divides by the wavelength squared and a fixed unit factor.
-
-**Status:** `status` is 0 on success, 1 for an invalid input, 2 for no value and 3 for a null pointer. A failed call leaves `out` unchanged.
 
 ### zenith_distance
 
@@ -575,10 +479,6 @@ The types are: `hour_angle` is `real(c_double), intent(in)`; `declination` is `r
 
 **It fails when:** Fails with `InvalidInput` when an input is not finite or is outside its range. Fails with `NoValue` when the result is not finite.
 
-**Method:** It uses the spherical law of cosines on the triangle of the pole, the zenith and the object.
-
-**Status:** `status` is 0 on success, 1 for an invalid input, 2 for no value and 3 for a null pointer. A failed call leaves `out` unchanged.
-
 ### parallactic_angle
 
 **In plain words:** Tells you how the up direction of the sky tilts at an object. Use it to know how a picture turns, or how the air splits colours.
@@ -594,10 +494,6 @@ The types are: `hour_angle` is `real(c_double), intent(in)`; `declination` is `r
 **Result:** The parallactic angle, in radians, from minus pi to pi.
 
 **It fails when:** Fails with `InvalidInput` when an input is not finite or is outside its range. Fails with `NoValue` when the object is at the zenith, where the angle has no value, or when the result is not finite.
-
-**Method:** It takes the arctangent of two parts of the direction of the zenith.
-
-**Status:** `status` is 0 on success, 1 for an invalid input, 2 for no value and 3 for a null pointer. A failed call leaves `out` unchanged.
 
 ### hour_angle_at_zenith_distance
 
@@ -615,10 +511,6 @@ The types are: `zenith` is `real(c_double), intent(in)`; `declination` is `real(
 
 **It fails when:** Fails with `InvalidInput` when an input is not finite or is outside its range. Fails with `NoValue` when the object never reaches that zenith distance at this latitude.
 
-**Method:** It solves the spherical law of cosines for the hour angle.
-
-**Status:** `status` is 0 on success, 1 for an invalid input, 2 for no value and 3 for a null pointer. A failed call leaves `out` unchanged.
-
 ### zenith_distance_rate
 
 **In plain words:** Tells you how fast the angle from straight overhead changes as the sky turns, for an object at a given place.
@@ -634,10 +526,6 @@ The types are: `hour_angle` is `real(c_double), intent(in)`; `declination` is `r
 **Result:** The change of the zenith angle for each radian of hour angle. Multiply by the rate of the hour angle to get a change for each time unit. A positive value means the angle grows.
 
 **It fails when:** Fails with `InvalidInput` when an input is outside its range, checked in argument order. Fails with `NoValue` when the object is at the zenith, when the denominator vanishes at the nadir, or when the result is not finite.
-
-**Method:** It takes the derivative of the zenith angle formula with respect to the hour angle.
-
-**Status:** `status` is 0 on success, 1 for an invalid input, 2 for no value and 3 for a null pointer. A failed call leaves `out` unchanged.
 
 ### parallactic_angle_rate
 
@@ -655,10 +543,6 @@ The types are: `hour_angle` is `real(c_double), intent(in)`; `declination` is `r
 
 **It fails when:** Fails with `InvalidInput` when an input is outside its range, checked in argument order. Fails with `NoValue` when both direction parts are zero, or when the result is not finite.
 
-**Method:** It takes the derivative of the parallactic angle formula with respect to the hour angle. It stays smooth where the angle itself jumps.
-
-**Status:** `status` is 0 on success, 1 for an invalid input, 2 for no value and 3 for a null pointer. A failed call leaves `out` unchanged.
-
 ### magnitude_from_flux_ratio
 
 **In plain words:** Tells you the difference in magnitude between two sources, when you know how many times one is brighter than the other.
@@ -673,10 +557,6 @@ The types are: `ratio` is `real(c_double), intent(in)`; `out` is `real(c_double)
 
 **It fails when:** Fails with `InvalidInput` when `ratio` is not finite or is 0 or below.
 
-**Method:** It returns minus 2.5 times the base-10 logarithm of the ratio.
-
-**Status:** `status` is 0 on success, 1 for an invalid input, 2 for no value and 3 for a null pointer. A failed call leaves `out` unchanged.
-
 ### flux_ratio_from_magnitude
 
 **In plain words:** Tells you how many times brighter one source is than another, when you know the difference in their magnitudes.
@@ -690,10 +570,6 @@ The types are: `magnitude_difference` is `real(c_double), intent(in)`; `out` is 
 **Result:** The flux of the first source divided by the flux of the second. No unit.
 
 **It fails when:** Fails with `InvalidInput` when `magnitude_difference` is not finite. Fails with `NoValue` when the result is too large or not finite.
-
-**Method:** It raises 10 to the power of minus 0.4 times the difference.
-
-**Status:** `status` is 0 on success, 1 for an invalid input, 2 for no value and 3 for a null pointer. A failed call leaves `out` unchanged.
 
 ### magnitude_sum
 
@@ -710,10 +586,6 @@ The types are: `magnitude_1` is `real(c_double), intent(in)`; `magnitude_2` is `
 
 **It fails when:** Fails with `InvalidInput` when an input is not finite. Fails with `NoValue` when the result is not finite.
 
-**Method:** It adds the two fluxes and changes the sum back into a magnitude.
-
-**Status:** `status` is 0 on success, 1 for an invalid input, 2 for no value and 3 for a null pointer. A failed call leaves `out` unchanged.
-
 ### magnitude_total
 
 **In plain words:** Tells you the magnitude of several sources that you cannot tell apart, when they share one magnitude system.
@@ -727,10 +599,6 @@ The types are: `out` is `real(c_double), intent(out)`. `detail` is an optional `
 **Result:** The magnitude of the sum of all the light.
 
 **It fails when:** Fails with `InvalidInput` when the list is empty or when a magnitude is not finite. Fails with `NoValue` when the result is not finite.
-
-**Method:** It adds the fluxes of the sources, each relative to the first source, with a log step that avoids overflow, and turns the sum back into a magnitude.
-
-**Status:** `status` is 0 on success, 1 for an invalid input, 2 for no value and 3 for a null pointer. A failed call leaves `out` unchanged.
 
 ### distance_modulus
 
@@ -746,10 +614,6 @@ The types are: `distance_pc` is `real(c_double), intent(in)`; `out` is `real(c_d
 
 **It fails when:** Fails with `InvalidInput` when `distance_pc` is not finite or is 0 or below. Fails with `NoValue` when the result is not finite.
 
-**Method:** It returns 5 times the base-10 logarithm of the distance, minus 5.
-
-**Status:** `status` is 0 on success, 1 for an invalid input, 2 for no value and 3 for a null pointer. A failed call leaves `out` unchanged.
-
 ### distance_from_modulus
 
 **In plain words:** Tells you how far away a star is, when you know its distance modulus. It is the reverse of `distance_modulus`.
@@ -763,10 +627,6 @@ The types are: `modulus` is `real(c_double), intent(in)`; `out` is `real(c_doubl
 **Result:** The distance, in parsec.
 
 **It fails when:** Fails with `InvalidInput` when `modulus` is not finite. Fails with `NoValue` when the result is too large or not finite.
-
-**Method:** It returns 10 raised to the power of (modulus plus 5) divided by 5.
-
-**Status:** `status` is 0 on success, 1 for an invalid input, 2 for no value and 3 for a null pointer. A failed call leaves `out` unchanged.
 
 ### absolute_magnitude
 
@@ -783,10 +643,6 @@ The types are: `magnitude` is `real(c_double), intent(in)`; `distance_pc` is `re
 
 **It fails when:** Fails with `InvalidInput` when `magnitude` is not finite, or `distance_pc` is not finite or is 0 or below. Fails with `NoValue` when the result is not finite.
 
-**Method:** It subtracts the distance modulus from the apparent magnitude.
-
-**Status:** `status` is 0 on success, 1 for an invalid input, 2 for no value and 3 for a null pointer. A failed call leaves `out` unchanged.
-
 ### apparent_magnitude
 
 **In plain words:** Tells you how bright a star looks from Earth, when you know its true brightness and its distance.
@@ -801,10 +657,6 @@ The types are: `absolute` is `real(c_double), intent(in)`; `distance_pc` is `rea
 **Result:** The apparent magnitude, with no extinction from the air.
 
 **It fails when:** Fails with `InvalidInput` when `absolute` is not finite, or when `distance_pc` is not finite or is not above 0. Fails with `NoValue` when the result overflows.
-
-**Method:** It returns `absolute` plus 5 times the base 10 log of `distance_pc`, minus 5.
-
-**Status:** `status` is 0 on success, 1 for an invalid input, 2 for no value and 3 for a null pointer. A failed call leaves `out` unchanged.
 
 ### magnitude_per_pixel
 
@@ -821,10 +673,6 @@ The types are: `surface_brightness` is `real(c_double), intent(in)`; `pixel_area
 
 **It fails when:** Fails with `InvalidInput` when `surface_brightness` is not finite, or `pixel_area` is not finite or is 0 or below. Fails with `NoValue` when the result is not finite.
 
-**Method:** It subtracts 2.5 times the base-10 logarithm of the pixel area.
-
-**Status:** `status` is 0 on success, 1 for an invalid input, 2 for no value and 3 for a null pointer. A failed call leaves `out` unchanged.
-
 ### surface_brightness
 
 **In plain words:** Tells you how bright a patch of sky or a faint extended object is for each square arcsecond, from the magnitude in one pixel.
@@ -840,10 +688,6 @@ The types are: `magnitude` is `real(c_double), intent(in)`; `pixel_area` is `rea
 
 **It fails when:** Fails with `InvalidInput` when `magnitude` is not finite, or when `pixel_area` is not finite or is not above 0. Fails with `NoValue` when the result overflows.
 
-**Method:** It returns `magnitude` plus 2.5 times the base 10 log of `pixel_area`.
-
-**Status:** `status` is 0 on success, 1 for an invalid input, 2 for no value and 3 for a null pointer. A failed call leaves `out` unchanged.
-
 ### magnitude_error_from_snr
 
 **In plain words:** Tells you how much error a magnitude has, from the signal-to-noise ratio of the measurement. Use it for a bright source.
@@ -857,10 +701,6 @@ The types are: `snr` is `real(c_double), intent(in)`; `out` is `real(c_double), 
 **Result:** The size of the error in magnitudes.
 
 **It fails when:** Fails with `InvalidInput` when `snr` is not finite or is not above 0. Fails with `NoValue` when the result overflows.
-
-**Method:** It returns 2.5 times the base 10 log of e, divided by `snr`.
-
-**Status:** `status` is 0 on success, 1 for an invalid input, 2 for no value and 3 for a null pointer. A failed call leaves `out` unchanged.
 
 ### count_rate
 
@@ -877,10 +717,6 @@ The types are: `magnitude` is `real(c_double), intent(in)`; `zero_point` is `rea
 
 **It fails when:** Fails with `InvalidInput` when an input is not finite. Fails with `NoValue` when the result is too large or not finite.
 
-**Method:** It raises 10 to the power of 0.4 times (zero point minus magnitude).
-
-**Status:** `status` is 0 on success, 1 for an invalid input, 2 for no value and 3 for a null pointer. A failed call leaves `out` unchanged.
-
 ### plate_scale
 
 **In plain words:** Tells you how many radians of sky fit in one unit of length on the camera sensor. A longer telescope gives a smaller number.
@@ -894,10 +730,6 @@ The types are: `focal_length` is `real(c_double), intent(in)`; `out` is `real(c_
 **Result:** Radians for each unit of length.
 
 **It fails when:** Fails with `InvalidInput` when `focal_length` is not finite or is 0 or below.
-
-**Method:** It returns 1 divided by the focal length.
-
-**Status:** `status` is 0 on success, 1 for an invalid input, 2 for no value and 3 for a null pointer. A failed call leaves `out` unchanged.
 
 ### angular_size
 
@@ -914,10 +746,6 @@ The types are: `size` is `real(c_double), intent(in)`; `focal_length` is `real(c
 
 **It fails when:** Fails with `InvalidInput` when `size` is not finite or is below 0, or `focal_length` is not finite or is 0 or below.
 
-**Method:** It returns 2 times the arctangent of the size divided by twice the focal length.
-
-**Status:** `status` is 0 on success, 1 for an invalid input, 2 for no value and 3 for a null pointer. A failed call leaves `out` unchanged.
-
 ### size_from_angle
 
 **In plain words:** Tells you how long a patch of sky is on the sensor, when you know the angle.
@@ -932,10 +760,6 @@ The types are: `angle` is `real(c_double), intent(in)`; `focal_length` is `real(
 **Result:** The length on the sensor, in the unit of `focal_length`.
 
 **It fails when:** Fails with `InvalidInput` when `angle` is not finite or is outside 0 to pi, or `focal_length` is not finite or is 0 or below.
-
-**Method:** It returns 2 times the focal length times the tangent of half the angle.
-
-**Status:** `status` is 0 on success, 1 for an invalid input, 2 for no value and 3 for a null pointer. A failed call leaves `out` unchanged.
 
 ### focal_plane_angle
 
@@ -952,10 +776,6 @@ The types are: `offset` is `real(c_double), intent(in)`; `focal_length` is `real
 
 **It fails when:** Fails with `InvalidInput` when `offset` is not finite, or `focal_length` is not finite or is 0 or below.
 
-**Method:** It returns the arctangent of the offset divided by the focal length.
-
-**Status:** `status` is 0 on success, 1 for an invalid input, 2 for no value and 3 for a null pointer. A failed call leaves `out` unchanged.
-
 ### focal_plane_offset
 
 **In plain words:** Tells you where on the sensor a point of the sky lands, when you know its angle from the centre.
@@ -970,10 +790,6 @@ The types are: `angle` is `real(c_double), intent(in)`; `focal_length` is `real(
 **Result:** The signed distance from the centre, in the unit of `focal_length`.
 
 **It fails when:** Fails with `InvalidInput` when `angle` is not finite or is outside the range, or `focal_length` is not finite or is 0 or below.
-
-**Method:** It returns the focal length times the tangent of the angle.
-
-**Status:** `status` is 0 on success, 1 for an invalid input, 2 for no value and 3 for a null pointer. A failed call leaves `out` unchanged.
 
 ### diffraction_limit
 
@@ -990,10 +806,6 @@ The types are: `wavelength` is `real(c_double), intent(in)`; `aperture` is `real
 
 **It fails when:** Fails with `InvalidInput` when `wavelength` or `aperture` is not finite or is 0 or below.
 
-**Method:** It returns 1.22 times the wavelength divided by the aperture.
-
-**Status:** `status` is 0 on success, 1 for an invalid input, 2 for no value and 3 for a null pointer. A failed call leaves `out` unchanged.
-
 ### refraction_from_apparent
 
 **In plain words:** Tells you how much the air lifts a star, when you know where you see it.
@@ -1009,10 +821,6 @@ The types are: `apparent_zenith` is `real(c_double), intent(in)`; `index` is `re
 
 **It fails when:** Fails with `InvalidInput` when `apparent_zenith` is outside 0 to pi/2, or `index` is below 1 or not finite.
 
-**Method:** It follows a ray through a flat layer of air with Snell's law.
-
-**Status:** `status` is 0 on success, 1 for an invalid input, 2 for no value and 3 for a null pointer. A failed call leaves `out` unchanged.
-
 ### refraction_from_true
 
 **In plain words:** Tells you how much the air lifts a star, when you know where the star truly is.
@@ -1027,10 +835,6 @@ The types are: `true_zenith` is `real(c_double), intent(in)`; `index` is `real(c
 **Result:** The size of the bend, in radians.
 
 **It fails when:** Fails with `InvalidInput` when `true_zenith` is outside 0 to pi/2, or `index` is below 1 or not finite.
-
-**Method:** It follows a ray through a flat layer of air with Snell's law.
-
-**Status:** `status` is 0 on success, 1 for an invalid input, 2 for no value and 3 for a null pointer. A failed call leaves `out` unchanged.
 
 ### differential_refraction
 
@@ -1048,10 +852,6 @@ The types are: `true_zenith` is `real(c_double), intent(in)`; `index_1` is `real
 
 **It fails when:** Fails with `InvalidInput` when `true_zenith` is outside its range, or an index is below 1 or not finite.
 
-**Method:** It subtracts the two refraction values.
-
-**Status:** `status` is 0 on success, 1 for an invalid input, 2 for no value and 3 for a null pointer. A failed call leaves `out` unchanged.
-
 ### refraction_tan_series
 
 **In plain words:** Gives the bend of the air from a short formula with your own two coefficients. Use it when you already have coefficients for your site.
@@ -1067,10 +867,6 @@ The types are: `apparent_zenith` is `real(c_double), intent(in)`; `a` is `real(c
 **Result:** The size of the bend, in radians.
 
 **It fails when:** Fails with `InvalidInput` when `apparent_zenith` is outside its range, or `a` or `b` is not finite. Fails with `NoValue` when the result is not finite.
-
-**Method:** It returns a times the tangent of the zenith angle plus b times its cube.
-
-**Status:** `status` is 0 on success, 1 for an invalid input, 2 for no value and 3 for a null pointer. A failed call leaves `out` unchanged.
 
 ### refraction_shell_from_apparent
 
@@ -1088,10 +884,6 @@ The types are: `apparent_zenith` is `real(c_double), intent(in)`; `index` is `re
 
 **It fails when:** Fails with `InvalidInput` when an input is outside its range, checked in argument order. Fails with `NoValue` when no ray can reach you at that angle, or when the result is not finite.
 
-**Method:** It finds the sine of the angle where the ray enters the shell top, and returns the arcsine of the index times that sine, minus the arcsine of that sine.
-
-**Status:** `status` is 0 on success, 1 for an invalid input, 2 for no value and 3 for a null pointer. A failed call leaves `out` unchanged.
-
 ### refraction_shell_from_true
 
 **In plain words:** Tells you how much the air bends the light, when the air is a round shell of equal density, from the true angle of the object.
@@ -1107,10 +899,6 @@ The types are: `true_zenith` is `real(c_double), intent(in)`; `index` is `real(c
 **Result:** The bend, in radians: the true zenith angle minus the apparent one.
 
 **It fails when:** Fails with `InvalidInput` when an input is outside its range, checked in argument order. Fails with `NoValue` when the final bend is not finite.
-
-**Method:** It halves a search range, at most 200 times, until the true angle minus the bend matches the apparent angle of `refraction_shell_from_apparent`.
-
-**Status:** `status` is 0 on success, 1 for an invalid input, 2 for no value and 3 for a null pointer. A failed call leaves `out` unchanged.
 
 ### signal_to_noise
 
@@ -1131,10 +919,6 @@ The types are: `source_rate` is `real(c_double), intent(in)`; `sky_rate` is `rea
 
 **It fails when:** Fails with `InvalidInput` when an input is not finite or is outside its range. Fails with `NoValue` when all noise and the source are 0, or the result is not finite.
 
-**Method:** It divides the source count by the square root of the total variance of the counts.
-
-**Status:** `status` is 0 on success, 1 for an invalid input, 2 for no value and 3 for a null pointer. A failed call leaves `out` unchanged.
-
 ### exposure_time
 
 **In plain words:** Tells you how long to expose to reach the signal-to-noise ratio that you want.
@@ -1154,10 +938,6 @@ The types are: `snr` is `real(c_double), intent(in)`; `source_rate` is `real(c_d
 
 **It fails when:** Fails with `InvalidInput` when an input is not finite or is outside its range. Fails with `NoValue` when the result is not finite.
 
-**Method:** It solves the signal-to-noise equation, which is a quadratic, for the time.
-
-**Status:** `status` is 0 on success, 1 for an invalid input, 2 for no value and 3 for a null pointer. A failed call leaves `out` unchanged.
-
 ### limiting_source_rate
 
 **In plain words:** Tells you the faintest source that you can measure at the wanted ratio in a fixed exposure time.
@@ -1176,10 +956,6 @@ The types are: `snr` is `real(c_double), intent(in)`; `exposure` is `real(c_doub
 **Result:** The source rate, in electrons for each time unit from the whole source.
 
 **It fails when:** Fails with `InvalidInput` when an input is not finite or is outside its range. Fails with `NoValue` when the result is not finite.
-
-**Method:** It solves the signal-to-noise equation, which is a quadratic, for the source rate.
-
-**Status:** `status` is 0 on success, 1 for an invalid input, 2 for no value and 3 for a null pointer. A failed call leaves `out` unchanged.
 
 ### signal_to_noise_ccd
 
@@ -1202,10 +978,6 @@ The types are: `source_rate` is `real(c_double), intent(in)`; `sky_rate` is `rea
 
 **It fails when:** Fails with `InvalidInput` when an input is not finite or is outside its range, checked in argument order. Fails with `NoValue` when the variance is zero or when the result is not finite.
 
-**Method:** It calls `signal_to_noise` with the effective pixel count n times (1 plus n over `sky_pixels`) and the read noise and digitization noise combined as the square root of the sum of squares.
-
-**Status:** `status` is 0 on success, 1 for an invalid input, 2 for no value and 3 for a null pointer. A failed call leaves `out` unchanged.
-
 ### exposure_time_ccd
 
 **In plain words:** Tells you how long to expose a camera to reach a wanted ratio, when the sky level is measured with noise and the count is rounded.
@@ -1226,10 +998,6 @@ The types are: `snr` is `real(c_double), intent(in)`; `source_rate` is `real(c_d
 **Result:** The exposure time, in the time unit of the rates.
 
 **It fails when:** Fails with `InvalidInput` when an input is not finite or is outside its range, checked in argument order. Fails with `NoValue` when the effective noise is not finite or when the result is not finite.
-
-**Method:** It calls `exposure_time` with the effective pixel count n times (1 plus n over `sky_pixels`) and the combined read and digitization noise.
-
-**Status:** `status` is 0 on success, 1 for an invalid input, 2 for no value and 3 for a null pointer. A failed call leaves `out` unchanged.
 
 ### limiting_source_rate_ccd
 
@@ -1252,10 +1020,6 @@ The types are: `snr` is `real(c_double), intent(in)`; `exposure` is `real(c_doub
 
 **It fails when:** Fails with `InvalidInput` when an input is not finite or is outside its range, checked in argument order. Fails with `NoValue` when the effective noise is not finite or when the result is not finite.
 
-**Method:** It calls `limiting_source_rate` with the effective pixel count n times (1 plus n over `sky_pixels`) and the combined read and digitization noise.
-
-**Status:** `status` is 0 on success, 1 for an invalid input, 2 for no value and 3 for a null pointer. A failed call leaves `out` unchanged.
-
 ### dawes_limit
 
 **In plain words:** Tells you the smallest pair of stars a telescope can just split, from the size of its opening (Dawes' empirical rule).
@@ -1269,10 +1033,6 @@ The types are: `aperture` is `real(c_double), intent(in)`; `out` is `real(c_doub
 **Result:** The Dawes limit, the smallest angle between two stars that can just be told apart, in radians. It is 116 divided by the aperture in millimetres, in arcseconds.
 
 **It fails when:** Fails with `InvalidInput` when `aperture` is not finite or is 0 or below.
-
-**Method:** It divides 116 by the aperture in millimetres to give the angle in arcseconds, then converts the angle to radians.
-
-**Status:** `status` is 0 on success, 1 for an invalid input, 2 for no value and 3 for a null pointer. A failed call leaves `out` unchanged.
 
 ### seeing_fwhm_fried
 
@@ -1288,10 +1048,6 @@ The types are: `wavelength` is `real(c_double), intent(in)`; `r0` is `real(c_dou
 **Result:** The full width at half maximum of the star image, in radians. It is 0.98 times `wavelength` divided by `r0`.
 
 **It fails when:** Fails with `InvalidInput` when `wavelength` or `r0` is not finite or is 0 or below.
-
-**Method:** It multiplies the wavelength by 0.98 and divides by the Fried length r0.
-
-**Status:** `status` is 0 on success, 1 for an invalid input, 2 for no value and 3 for a null pointer. A failed call leaves `out` unchanged.
 
 ### seeing_fwhm_power
 
@@ -1309,10 +1065,6 @@ The types are: `fwhm_ref` is `real(c_double), intent(in)`; `wavelength` is `real
 
 **It fails when:** Fails with `InvalidInput` when an input is not finite or is 0 or below.
 
-**Method:** It multiplies the reference width by the wavelength ratio raised to the power minus one fifth.
-
-**Status:** `status` is 0 on success, 1 for an invalid input, 2 for no value and 3 for a null pointer. A failed call leaves `out` unchanged.
-
 ### ozone_column_from_dobson
 
 **In plain words:** Changes an ozone column in Dobson units into molecules for each square centimetre. This function is in the Rust crate module `ricemath_astro_obs::ozone`.
@@ -1326,10 +1078,6 @@ The types are: `dobson` is `real(c_double), intent(in)`; `out` is `real(c_double
 **Result:** The column, in molecules per square centimetre. One Dobson unit is about 2.6868e16 molecules per square centimetre.
 
 **It fails when:** Fails with `InvalidInput` when `dobson` is not finite or is below 0. Fails with `NoValue` when the result is not finite.
-
-**Method:** It multiplies by 101325e22 divided by (1380649 times 27315), the number of molecules in a layer of gas 0.01 mm thick at 273.15 K and 101325 Pa.
-
-**Status:** `status` is 0 on success, 1 for an invalid input, 2 for no value and 3 for a null pointer. A failed call leaves `out` unchanged.
 
 ### ozone_optical_depth
 
@@ -1346,10 +1094,6 @@ The types are: `cross_section` is `real(c_double), intent(in)`; `dobson` is `rea
 
 **It fails when:** Fails with `InvalidInput` when `cross_section` or `dobson` is not finite or is below 0. Fails with `NoValue` when the result is not finite.
 
-**Method:** It multiplies the cross section by the column in molecules per square centimetre.
-
-**Status:** `status` is 0 on success, 1 for an invalid input, 2 for no value and 3 for a null pointer. A failed call leaves `out` unchanged.
-
 ### ozone_cross_section_interpolated
 
 **In plain words:** Reads the cross section of ozone at a wavelength from your table, with a straight line between two table points.
@@ -1365,10 +1109,6 @@ The types are: `wavelength` is `real(c_double), intent(in)`; `out` is `real(c_do
 **Result:** The cross section at `wavelength`, in square centimetres. At a table point it is the table value.
 
 **It fails when:** Fails with `InvalidInput` when a table rule is broken or `wavelength` is outside the table. Fails with `NoValue` when the result is not finite.
-
-**Method:** It takes the table interval that holds the wavelength and mixes its two cross sections in proportion to the distance.
-
-**Status:** `status` is 0 on success, 1 for an invalid input, 2 for no value and 3 for a null pointer. A failed call leaves `out` unchanged.
 
 ### ozone_optical_depth_from_table
 
@@ -1387,10 +1127,6 @@ The types are: `wavelength` is `real(c_double), intent(in)`; `dobson` is `real(c
 
 **It fails when:** Fails with `InvalidInput` for the reasons of `ozone_cross_section_interpolated`, or when `dobson` is not finite or is below 0. Fails with `NoValue` when the result is not finite.
 
-**Method:** It reads the cross section from the table, then multiplies it by the column.
-
-**Status:** `status` is 0 on success, 1 for an invalid input, 2 for no value and 3 for a null pointer. A failed call leaves `out` unchanged.
-
 ### ozone_extinction_magnitude
 
 **In plain words:** Gives the dimming in magnitudes that an optical depth causes at an airmass.
@@ -1405,10 +1141,6 @@ The types are: `optical_depth` is `real(c_double), intent(in)`; `airmass` is `re
 **Result:** The extinction, in magnitudes. An optical depth of 0 gives 0.
 
 **It fails when:** Fails with `InvalidInput` when `optical_depth` is not finite or is below 0, or `airmass` is not finite or is below 1. Fails with `NoValue` when the result is not finite.
-
-**Method:** It multiplies 2.5 times the base-10 logarithm of e by the optical depth and the airmass.
-
-**Status:** `status` is 0 on success, 1 for an invalid input, 2 for no value and 3 for a null pointer. A failed call leaves `out` unchanged.
 
 ### dust_extinction_ratio
 
@@ -1426,8 +1158,6 @@ The types are: `curve` is `integer(c_int32_t), intent(in)`; `wavelength_um` is `
 
 **It fails when:** Fails with `InvalidInput` when `wavelength_um` or `r_v` is not finite or not above 0, when the wavelength is outside the range of the curve, or when `curve` names no curve.
 
-**Status:** `status` is 0 on success, 1 for an invalid input, 2 for no value and 3 for a null pointer. A failed call leaves `out` unchanged.
-
 ### dust_extinction_coefficient
 
 **In plain words:** Gives k(lambda) = A(lambda) / E(B-V), that is `r_v` times [dust_extinction_ratio](#dust_extinction_ratio). Example: `dust_extinction_coefficient(&CCM89.into(), 0.55, 3.1)` gives about 3.1.
@@ -1443,8 +1173,6 @@ The types are: `curve` is `integer(c_int32_t), intent(in)`; `wavelength_um` is `
 **Result:** The value k(lambda) = A(lambda) / E(B-V), in magnitudes for each magnitude of E(B-V). It is `r_v` times the ratio.
 
 **It fails when:** Fails with `InvalidInput` for the same inputs as `dust_extinction_ratio`.
-
-**Status:** `status` is 0 on success, 1 for an invalid input, 2 for no value and 3 for a null pointer. A failed call leaves `out` unchanged.
 
 ### dust_extinction_magnitude
 
@@ -1463,8 +1191,6 @@ The types are: `curve` is `integer(c_int32_t), intent(in)`; `wavelength_um` is `
 
 **It fails when:** Fails with `InvalidInput` for the same inputs as `dust_extinction_ratio`, or when `colour_excess` is not finite.
 
-**Status:** `status` is 0 on success, 1 for an invalid input, 2 for no value and 3 for a null pointer. A failed call leaves `out` unchanged.
-
 ### flux_corrected_for_extinction
 
 **In plain words:** Multiplies a flux by 10^(0.4 A), the flux before the dust. Any flux unit. Example: `flux_corrected_for_extinction(1.0, 2.5)` gives 10.
@@ -1479,8 +1205,6 @@ The types are: `flux` is `real(c_double), intent(in)`; `extinction_magnitude` is
 **Result:** The flux before the dust, in the unit of `flux`. It is the flux times 10 to the power 0.4 A.
 
 **It fails when:** Fails with `InvalidInput` when an input is not finite. Fails with `NoValue` when the result is not finite.
-
-**Status:** `status` is 0 on success, 1 for an invalid input, 2 for no value and 3 for a null pointer. A failed call leaves `out` unchanged.
 
 ### colour_excess_from_line_ratio
 
@@ -1499,8 +1223,6 @@ The types are: `observed_ratio` is `real(c_double), intent(in)`; `intrinsic_rati
 
 **It fails when:** Fails with `InvalidInput` when a ratio is not above 0, when a k is not finite, or when the two k values are equal.
 
-**Status:** `status` is 0 on success, 1 for an invalid input, 2 for no value and 3 for a null pointer. A failed call leaves `out` unchanged.
-
 ### stellar_colour_excess
 
 **In plain words:** Gives the stellar colour excess as the nebular colour excess times a factor; `STELLAR_TO_NEBULAR_CALZETTI00` is 0.44. Example: `stellar_colour_excess(1.0, STELLAR_TO_NEBULAR_CALZETTI00)` gives 0.44.
@@ -1515,8 +1237,6 @@ The types are: `nebular_colour_excess` is `real(c_double), intent(in)`; `stellar
 **Result:** The colour excess of the stars, in magnitudes. It is `nebular_colour_excess` times `stellar_to_nebular`.
 
 **It fails when:** Fails with `InvalidInput` when `nebular_colour_excess` is not finite or `stellar_to_nebular` is not above 0.
-
-**Status:** `status` is 0 on success, 1 for an invalid input, 2 for no value and 3 for a null pointer. A failed call leaves `out` unchanged.
 
 ### air_refractivity
 
@@ -1533,8 +1253,6 @@ The types are: `set` is `integer(c_int32_t), intent(in)`; `vacuum_wavelength` is
 
 **It fails when:** Fails with `InvalidInput` when the wavelength is not finite or is below 2000 angstrom. Fails with `NoValue` when n - 1 is not finite or is below 0.
 
-**Status:** `status` is 0 on success, 1 for an invalid input, 2 for no value and 3 for a null pointer. A failed call leaves `out` unchanged.
-
 ### air_wavelength_from_vacuum
 
 **In plain words:** Gives the air wavelength (angstrom) of a vacuum wavelength: vacuum / n. Sets that give n from the air wavelength are solved by iteration. Example: `air_wavelength_from_vacuum(&AIR_IUGG_1999, 5000.0)` gives about 4998.6.
@@ -1549,8 +1267,6 @@ The types are: `set` is `integer(c_int32_t), intent(in)`; `vacuum_wavelength` is
 **Result:** The wavelength in air, in angstrom.
 
 **It fails when:** Fails with `InvalidInput` when the wavelength is not finite or is below 2000 angstrom. Fails with `NoValue` when the result is not finite or the iteration does not end.
-
-**Status:** `status` is 0 on success, 1 for an invalid input, 2 for no value and 3 for a null pointer. A failed call leaves `out` unchanged.
 
 ### vacuum_wavelength_from_air
 
@@ -1567,8 +1283,6 @@ The types are: `set` is `integer(c_int32_t), intent(in)`; `air_wavelength` is `r
 
 **It fails when:** Fails with `InvalidInput` when the wavelength is not finite or is below 2000 angstrom. Fails with `NoValue` when the result is not finite or the iteration does not end.
 
-**Status:** `status` is 0 on success, 1 for an invalid input, 2 for no value and 3 for a null pointer. A failed call leaves `out` unchanged.
-
 ### velocity_from_redshift
 
 **In plain words:** Gives the velocity in km/s of a redshift z (above -1) for `VelocityConvention::Radio`, `Optical` or `Relativistic`; a positive velocity is a receding source. Example: `velocity_from_redshift(VelocityConvention::Radio, 1.0)` gives 149896.229.
@@ -1584,8 +1298,6 @@ The types are: `convention` is `integer(c_int32_t), intent(in)`; `redshift` is `
 
 **It fails when:** Fails with `InvalidInput` when `redshift` is not finite or is not above -1. Fails with `NoValue` when the result is too large.
 
-**Status:** `status` is 0 on success, 1 for an invalid input, 2 for no value and 3 for a null pointer. A failed call leaves `out` unchanged.
-
 ### redshift_from_velocity
 
 **In plain words:** The inverse of [velocity_from_redshift](#velocity_from_redshift). To change a velocity from one convention to another, take the redshift with the first and the velocity with the second. Example: `redshift_from_velocity(VelocityConvention::Optical, 29979.2458)` gives 0.1.
@@ -1600,8 +1312,6 @@ The types are: `convention` is `integer(c_int32_t), intent(in)`; `velocity_km_s`
 **Result:** The redshift z. It has no unit.
 
 **It fails when:** Fails with `InvalidInput` when the velocity is not finite or is outside the range of the convention. Fails with `NoValue` when the result is too large.
-
-**Status:** `status` is 0 on success, 1 for an invalid input, 2 for no value and 3 for a null pointer. A failed call leaves `out` unchanged.
 
 ### velocity_from_wavelength
 
@@ -1619,8 +1329,6 @@ The types are: `convention` is `integer(c_int32_t), intent(in)`; `wavelength` is
 
 **It fails when:** Fails with `InvalidInput` when a wavelength is not finite or is not above 0. Fails with `NoValue` when the result is too large.
 
-**Status:** `status` is 0 on success, 1 for an invalid input, 2 for no value and 3 for a null pointer. A failed call leaves `out` unchanged.
-
 ### line_width_km_s
 
 **In plain words:** Gives the width of a line in km/s: C times width / wavelength. First order, for a width much smaller than the wavelength. Example: `line_width_km_s(1.0, 5000.0)` gives 59.958 km/s.
@@ -1635,8 +1343,6 @@ The types are: `width` is `real(c_double), intent(in)`; `wavelength` is `real(c_
 **Result:** The width of the line, in kilometres per second.
 
 **It fails when:** Fails with `InvalidInput` when `width` is not finite or is below 0, or when `wavelength` is not finite or is not above 0. Fails with `NoValue` when the result is too large.
-
-**Status:** `status` is 0 on success, 1 for an invalid input, 2 for no value and 3 for a null pointer. A failed call leaves `out` unchanged.
 
 ### line_width_intrinsic
 
@@ -1653,8 +1359,6 @@ The types are: `observed_width` is `real(c_double), intent(in)`; `instrumental_w
 
 **It fails when:** Fails with `InvalidInput` when `observed_width` is not above 0 or `instrumental_width` is below 0 or not finite. Fails with `NoValue` when the instrument width is more than the observed width.
 
-**Status:** `status` is 0 on success, 1 for an invalid input, 2 for no value and 3 for a null pointer. A failed call leaves `out` unchanged.
-
 ### k_correction_power_law
 
 **In plain words:** Gives K = -2.5 (1 + alpha) log10(1 + z) in magnitudes for a power law L_nu proportional to nu^alpha, in the sense m = M + DM + K. For f_lambda proportional to lambda^beta, alpha = -2 - beta. Example: `k_correction_power_law(1.0, 0.0)` gives -0.7526.
@@ -1669,8 +1373,6 @@ The types are: `redshift` is `real(c_double), intent(in)`; `spectral_index` is `
 **Result:** The K-correction, in magnitudes.
 
 **It fails when:** Fails with `InvalidInput` when `redshift` is not finite or is not above -1, or when `spectral_index` is not finite. Fails with `NoValue` when the result is not finite.
-
-**Status:** `status` is 0 on success, 1 for an invalid input, 2 for no value and 3 for a null pointer. A failed call leaves `out` unchanged.
 
 ### log10_nu_l_nu
 
@@ -1687,8 +1389,6 @@ The types are: `flux_density_jy` is `real(c_double), intent(in)`; `wavelength` i
 **Result:** The logarithm to base 10 of nu times L_nu, with L_nu in erg per second.
 
 **It fails when:** Fails with `InvalidInput` when an input is not finite or is not above 0. Fails with `NoValue` when the result is not finite.
-
-**Status:** `status` is 0 on success, 1 for an invalid input, 2 for no value and 3 for a null pointer. A failed call leaves `out` unchanged.
 
 Not in this language: `dust_extinction_ratio_with`, `dust_extinction_coefficient_with`, `dust_extinction_magnitude_with`, `stellar_colour_excess_with`, `air_refractivity_with`, `air_wavelength_from_vacuum_with`, `vacuum_wavelength_from_air_with`, `velocity_from_redshift_with`, `redshift_from_velocity_with`, `velocity_from_wavelength_with`, `ab_magnitude_with`, `flux_density_from_ab_with`, `st_magnitude_with`, `flux_density_from_st_with`, `dawes_limit_with`, `seeing_fwhm_fried_with`, `seeing_fwhm_power_with`, `rayleigh_optical_depth_with`.
 

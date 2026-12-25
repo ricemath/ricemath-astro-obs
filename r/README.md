@@ -321,8 +321,6 @@ Extinction is the loss of starlight in the air. It makes stars look fainter than
 
 **It fails when:** Fails with `InvalidInput` when `tau_ref` is not finite or is below 0, when a wavelength is not finite or is not above 0, or when `exponent` is not finite. The inputs are checked in that order. Fails with `NoValue` when the result is not finite.
 
-**Method:** It returns `tau_ref` times the exponential of minus the exponent times the natural log of `wavelength` over `wavelength_ref`.
-
 ### angstrom_exponent
 
 **In plain words:** Tells you how fast the haze changes with color, from two optical depths measured at two colors.
@@ -338,8 +336,6 @@ Extinction is the loss of starlight in the air. It makes stars look fainter than
 **Result:** The Angstrom exponent. It has no unit and it may be negative.
 
 **It fails when:** Fails with `InvalidInput` when a depth or a wavelength is not finite or is not above 0. The inputs are checked in argument order. Fails with `NoValue` when the two wavelengths are equal, or when the result is not finite.
-
-**Method:** It returns minus the natural log of `tau_1` over `tau_2`, divided by the natural log of `wavelength_1` over `wavelength_2`.
 
 **Example:**
 
@@ -370,8 +366,6 @@ exponent: 1.584963
 **Result:** The optical depth at `wavelength` and `pressure`. It has no unit.
 
 **It fails when:** Fails with `InvalidInput` when an input is not finite or is outside its range. Fails with `NoValue` when the result is not finite.
-
-**Method:** It returns `tau_ref` times (`wavelength_ref` over `wavelength`) to the power 4, times `pressure` over `pressure_ref`.
 
 ### langley_fit
 
@@ -535,8 +529,6 @@ These functions use the place of an object in the sky and the place of the obser
 
 **It fails when:** Fails with `InvalidInput` when an input is outside its range, checked in argument order. Fails with `NoValue` when the object is at the zenith, when the denominator vanishes at the nadir, or when the result is not finite.
 
-**Method:** It takes the derivative of the zenith angle formula with respect to the hour angle.
-
 ### parallactic_angle_rate
 
 **In plain words:** Tells you how fast the picture turns on a telescope with an altitude and azimuth mount, as the sky moves.
@@ -551,8 +543,6 @@ These functions use the place of an object in the sky and the place of the obser
 **Result:** The change of the parallactic angle for each radian of hour angle. Multiply by the rate of the hour angle to get the field turn for each time unit.
 
 **It fails when:** Fails with `InvalidInput` when an input is outside its range, checked in argument order. Fails with `NoValue` when both direction parts are zero, or when the result is not finite.
-
-**Method:** It takes the derivative of the parallactic angle formula with respect to the hour angle. It stays smooth where the angle itself jumps.
 
 ## Magnitudes and brightness
 
@@ -611,8 +601,6 @@ A magnitude is a number for brightness. A star that is 5 magnitudes lower is 100
 
 **It fails when:** Fails with `InvalidInput` when the list is empty or when a magnitude is not finite. Fails with `NoValue` when the result is not finite.
 
-**Method:** It adds the fluxes of the sources, each relative to the first source, with a log step that avoids overflow, and turns the sum back into a magnitude.
-
 ### distance_modulus
 
 **In plain words:** Tells you the difference between the apparent and the true brightness of a star, when you know its distance. It ignores dust.
@@ -667,8 +655,6 @@ A magnitude is a number for brightness. A star that is 5 magnitudes lower is 100
 
 **It fails when:** Fails with `InvalidInput` when `absolute` is not finite, or when `distance_pc` is not finite or is not above 0. Fails with `NoValue` when the result overflows.
 
-**Method:** It returns `absolute` plus 5 times the base 10 log of `distance_pc`, minus 5.
-
 ### magnitude_per_pixel
 
 **In plain words:** Tells you the magnitude in one pixel of a picture, when you know the brightness of the sky or of a nebula for each square arcsecond.
@@ -697,8 +683,6 @@ A magnitude is a number for brightness. A star that is 5 magnitudes lower is 100
 
 **It fails when:** Fails with `InvalidInput` when `magnitude` is not finite, or when `pixel_area` is not finite or is not above 0. Fails with `NoValue` when the result overflows.
 
-**Method:** It returns `magnitude` plus 2.5 times the base 10 log of `pixel_area`.
-
 ### magnitude_error_from_snr
 
 **In plain words:** Tells you how much error a magnitude has, from the signal-to-noise ratio of the measurement. Use it for a bright source.
@@ -711,8 +695,6 @@ A magnitude is a number for brightness. A star that is 5 magnitudes lower is 100
 **Result:** The size of the error in magnitudes.
 
 **It fails when:** Fails with `InvalidInput` when `snr` is not finite or is not above 0. Fails with `NoValue` when the result overflows.
-
-**Method:** It returns 2.5 times the base 10 log of e, divided by `snr`.
 
 ### count_rate
 
@@ -892,8 +874,6 @@ Refraction bends light in the air. A star looks higher in the sky than it is.
 
 **It fails when:** Fails with `InvalidInput` when an input is outside its range, checked in argument order. Fails with `NoValue` when no ray can reach you at that angle, or when the result is not finite.
 
-**Method:** It finds the sine of the angle where the ray enters the shell top, and returns the arcsine of the index times that sine, minus the arcsine of that sine.
-
 ### refraction_shell_from_true
 
 **In plain words:** Tells you how much the air bends the light, when the air is a round shell of equal density, from the true angle of the object.
@@ -908,8 +888,6 @@ Refraction bends light in the air. A star looks higher in the sky than it is.
 **Result:** The bend, in radians: the true zenith angle minus the apparent one.
 
 **It fails when:** Fails with `InvalidInput` when an input is outside its range, checked in argument order. Fails with `NoValue` when the final bend is not finite.
-
-**Method:** It halves a search range, at most 200 times, until the true angle minus the bend matches the apparent angle of `refraction_shell_from_apparent`.
 
 ## Signal and noise
 
@@ -989,8 +967,6 @@ Signal is the light of your target. Noise is the random change in your count. A 
 
 **It fails when:** Fails with `InvalidInput` when an input is not finite or is outside its range, checked in argument order. Fails with `NoValue` when the variance is zero or when the result is not finite.
 
-**Method:** It calls `signal_to_noise` with the effective pixel count n times (1 plus n over `sky_pixels`) and the read noise and digitization noise combined as the square root of the sum of squares.
-
 ### exposure_time_ccd
 
 **In plain words:** Tells you how long to expose a camera to reach a wanted ratio, when the sky level is measured with noise and the count is rounded.
@@ -1011,8 +987,6 @@ Signal is the light of your target. Noise is the random change in your count. A 
 
 **It fails when:** Fails with `InvalidInput` when an input is not finite or is outside its range, checked in argument order. Fails with `NoValue` when the effective noise is not finite or when the result is not finite.
 
-**Method:** It calls `exposure_time` with the effective pixel count n times (1 plus n over `sky_pixels`) and the combined read and digitization noise.
-
 ### limiting_source_rate_ccd
 
 **In plain words:** Tells you the faintest source that you can measure at the wanted ratio in a fixed time, when the sky level is measured with noise and the count is rounded.
@@ -1032,8 +1006,6 @@ Signal is the light of your target. Noise is the random change in your count. A 
 **Result:** The source rate, in electrons for each time unit from the whole source.
 
 **It fails when:** Fails with `InvalidInput` when an input is not finite or is outside its range, checked in argument order. Fails with `NoValue` when the effective noise is not finite or when the result is not finite.
-
-**Method:** It calls `limiting_source_rate` with the effective pixel count n times (1 plus n over `sky_pixels`) and the combined read and digitization noise.
 
 ## Same names with measured values
 
@@ -1194,8 +1166,6 @@ Copyright (c) 2026 Kevin J. Rice. Licensed under the [MIT licence](https://githu
 
 **It fails when:** Fails with `InvalidInput` when `dobson` is not finite or is below 0. Fails with `NoValue` when the result is not finite.
 
-**Method:** It multiplies by 101325e22 divided by (1380649 times 27315), the number of molecules in a layer of gas 0.01 mm thick at 273.15 K and 101325 Pa.
-
 ### ozone_optical_depth
 
 **In plain words:** Gives the optical depth of ozone for one wavelength, when you give the cross section of the molecule and the column. The crate has no cross-section data: you give it.
@@ -1209,8 +1179,6 @@ Copyright (c) 2026 Kevin J. Rice. Licensed under the [MIT licence](https://githu
 **Result:** The optical depth, with no unit. A column of 0 gives 0.
 
 **It fails when:** Fails with `InvalidInput` when `cross_section` or `dobson` is not finite or is below 0. Fails with `NoValue` when the result is not finite.
-
-**Method:** It multiplies the cross section by the column in molecules per square centimetre.
 
 ### ozone_cross_section_interpolated
 
@@ -1226,8 +1194,6 @@ Copyright (c) 2026 Kevin J. Rice. Licensed under the [MIT licence](https://githu
 **Result:** The cross section at `wavelength`, in square centimetres. At a table point it is the table value.
 
 **It fails when:** Fails with `InvalidInput` when a table rule is broken or `wavelength` is outside the table. Fails with `NoValue` when the result is not finite.
-
-**Method:** It takes the table interval that holds the wavelength and mixes its two cross sections in proportion to the distance.
 
 ### ozone_optical_depth_from_table
 
@@ -1245,8 +1211,6 @@ Copyright (c) 2026 Kevin J. Rice. Licensed under the [MIT licence](https://githu
 
 **It fails when:** Fails with `InvalidInput` for the reasons of `ozone_cross_section_interpolated`, or when `dobson` is not finite or is below 0. Fails with `NoValue` when the result is not finite.
 
-**Method:** It reads the cross section from the table, then multiplies it by the column.
-
 ### ozone_extinction_magnitude
 
 **In plain words:** Gives the dimming in magnitudes that an optical depth causes at an airmass.
@@ -1260,8 +1224,6 @@ Copyright (c) 2026 Kevin J. Rice. Licensed under the [MIT licence](https://githu
 **Result:** The extinction, in magnitudes. An optical depth of 0 gives 0.
 
 **It fails when:** Fails with `InvalidInput` when `optical_depth` is not finite or is below 0, or `airmass` is not finite or is below 1. Fails with `NoValue` when the result is not finite.
-
-**Method:** It multiplies 2.5 times the base-10 logarithm of e by the optical depth and the airmass.
 
 ### dust_extinction_ratio
 
