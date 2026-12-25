@@ -64,4 +64,21 @@ package Ricemath_Astro_Obs.Horizon with SPARK_Mode => Off is
      (Zenith, Declination, Latitude : Unc.Measured;
       Correlation                   : Unc.Matrix := Unc.Identity (3))
       return Unc.Propagated;
+   --  Uncertainty overloads of part 2: Measured inputs in the plain order.
+   function Zenith_Distance
+     (Hour_Angle, Declination, Latitude : Unc.Measured;
+      Correlation                       : Unc.Matrix := Unc.Identity (3))
+      return Unc.Propagated;
+   function Parallactic_Angle
+     (Hour_Angle, Declination, Latitude : Unc.Measured;
+      Correlation                       : Unc.Matrix := Unc.Identity (3))
+      return Unc.Propagated;
+   function Zenith_Distance_Rate
+     (Hour_Angle, Declination, Latitude : Unc.Measured;
+      Correlation                       : Unc.Matrix := Unc.Identity (3))
+      return Unc.Propagated;
+   function Parallactic_Angle_Rate
+     (Hour_Angle, Declination, Latitude : Unc.Measured;
+      Correlation                       : Unc.Matrix := Unc.Identity (3))
+      return Unc.Propagated;
 end Ricemath_Astro_Obs.Horizon;
