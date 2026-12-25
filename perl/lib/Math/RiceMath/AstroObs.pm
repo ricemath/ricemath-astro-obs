@@ -84,6 +84,12 @@ my @functions = (
     [qw(airmass_plane_parallel rm_astroobs_airmass_plane_parallel zenith)],
     [qw(airmass_spherical rm_astroobs_airmass_spherical zenith radius_ratio)],
     [qw(airmass_exponential rm_astroobs_airmass_exponential zenith radius_ratio)],
+    [qw(airmass_young_irvine rm_astroobs_airmass_young_irvine zenith)],
+    [qw(airmass_hardie rm_astroobs_airmass_hardie zenith)],
+    [qw(airmass_rozenberg rm_astroobs_airmass_rozenberg zenith)],
+    [qw(airmass_kasten_young rm_astroobs_airmass_kasten_young zenith)],
+    [qw(airmass_young rm_astroobs_airmass_young zenith)],
+    [qw(airmass_pickering rm_astroobs_airmass_pickering zenith)],
     [qw(observed_magnitude rm_astroobs_observed_magnitude magnitude coefficient airmass)],
     [   qw(extra_atmospheric_magnitude rm_astroobs_extra_atmospheric_magnitude magnitude coefficient airmass)
     ],
@@ -386,6 +392,30 @@ See L</airmass_spherical> and L</airmass_spherical_f32>.
 =item C<airmass_exponential>, C<airmass_exponential_f32>
 
 See L</airmass_exponential> and L</airmass_exponential_f32>.
+
+=item C<airmass_young_irvine>, C<airmass_young_irvine_f32>
+
+See L</airmass_young_irvine> and L</airmass_young_irvine_f32>.
+
+=item C<airmass_hardie>, C<airmass_hardie_f32>
+
+See L</airmass_hardie> and L</airmass_hardie_f32>.
+
+=item C<airmass_rozenberg>, C<airmass_rozenberg_f32>
+
+See L</airmass_rozenberg> and L</airmass_rozenberg_f32>.
+
+=item C<airmass_kasten_young>, C<airmass_kasten_young_f32>
+
+See L</airmass_kasten_young> and L</airmass_kasten_young_f32>.
+
+=item C<airmass_young>, C<airmass_young_f32>
+
+See L</airmass_young> and L</airmass_young_f32>.
+
+=item C<airmass_pickering>, C<airmass_pickering_f32>
+
+See L</airmass_pickering> and L</airmass_pickering_f32>.
 
 =item C<observed_magnitude>, C<observed_magnitude_f32>
 
@@ -793,6 +823,216 @@ B<Method:> It adds up the air density along the ray with a numerical integral.
 =head2 airmass_exponential_f32
 
 Single-precision twin of L</airmass_exponential>. It takes the same inputs. It rounds each input to a C float, computes in single precision and returns the result as a Perl number. Its errors are the same as the errors of C<airmass_exponential>.
+
+=head2 airmass_young_irvine
+
+B<In plain words:> Tells you how much air a star's light crosses, with the Young and Irvine formula. The formula takes the true zenith angle.
+
+B<Call:> C<my $result = airmass_young_irvine( $zenith );>
+
+Single precision: C<airmass_young_irvine_f32> takes the same input. It rounds the input to a C float. It gives the f32 result as a Perl number.
+
+B<Inputs:>
+
+Input C<zenith>. Type: Number. Unit: radians. Angle from straight overhead, in radians (true angle). Limits: From 0 to 80 degrees.
+
+B<Result:> Type: Perl number. The airmass. It has no unit. It is about 1 straight overhead.
+
+B<Errors:> The call throws an error object (see Errors). These errors can happen:
+
+C<InvalidInput>: C<zenith> is not finite or is outside its range. To correct it: Give C<zenith> a value inside its limits.
+
+C<NoValue>: the result is not finite. To correct it: Use an input that gives a finite result.
+
+B<Example:> The input is an example. It is not calibration data.
+
+    use Math::RiceMath::AstroObs qw(airmass_young_irvine);
+    printf "%.8g\n", airmass_young_irvine( 1.0 );
+
+Output:
+
+    1.8454287
+
+B<Method:> It evaluates a published fit of the airmass for the zenith angle.
+
+=head2 airmass_young_irvine_f32
+
+Single-precision twin of L</airmass_young_irvine>. It takes the same input. It rounds the input to a C float, computes in single precision and returns the result as a Perl number. Its errors are the same as the errors of C<airmass_young_irvine>.
+
+=head2 airmass_hardie
+
+B<In plain words:> Tells you how much air a star's light crosses, with the Hardie formula. The formula takes the apparent zenith angle.
+
+B<Call:> C<my $result = airmass_hardie( $zenith );>
+
+Single precision: C<airmass_hardie_f32> takes the same input. It rounds the input to a C float. It gives the f32 result as a Perl number.
+
+B<Inputs:>
+
+Input C<zenith>. Type: Number. Unit: radians. Angle from straight overhead, in radians (apparent angle). Limits: From 0 to 85 degrees.
+
+B<Result:> Type: Perl number. The airmass. It has no unit. It is about 1 straight overhead.
+
+B<Errors:> The call throws an error object (see Errors). These errors can happen:
+
+C<InvalidInput>: C<zenith> is not finite or is outside its range. To correct it: Give C<zenith> a value inside its limits.
+
+C<NoValue>: the result is not finite. To correct it: Use an input that gives a finite result.
+
+B<Example:> The input is an example. It is not calibration data.
+
+    use Math::RiceMath::AstroObs qw(airmass_hardie);
+    printf "%.8g\n", airmass_hardie( 1.0 );
+
+Output:
+
+    1.846691
+
+B<Method:> It evaluates a published fit of the airmass for the zenith angle.
+
+=head2 airmass_hardie_f32
+
+Single-precision twin of L</airmass_hardie>. It takes the same input. It rounds the input to a C float, computes in single precision and returns the result as a Perl number. Its errors are the same as the errors of C<airmass_hardie>.
+
+=head2 airmass_rozenberg
+
+B<In plain words:> Tells you how much air a star's light crosses, with the Rozenberg formula. The formula takes the apparent zenith angle.
+
+B<Call:> C<my $result = airmass_rozenberg( $zenith );>
+
+Single precision: C<airmass_rozenberg_f32> takes the same input. It rounds the input to a C float. It gives the f32 result as a Perl number.
+
+B<Inputs:>
+
+Input C<zenith>. Type: Number. Unit: radians. Angle from straight overhead, in radians (apparent angle). Limits: From 0 to 90 degrees.
+
+B<Result:> Type: Perl number. The airmass. It has no unit. It is about 1 straight overhead.
+
+B<Errors:> The call throws an error object (see Errors). These errors can happen:
+
+C<InvalidInput>: C<zenith> is not finite or is outside its range. To correct it: Give C<zenith> a value inside its limits.
+
+C<NoValue>: the result is not finite. To correct it: Use an input that gives a finite result.
+
+B<Example:> The input is an example. It is not calibration data.
+
+    use Math::RiceMath::AstroObs qw(airmass_rozenberg);
+    printf "%.8g\n", airmass_rozenberg( 1.0 );
+
+Output:
+
+    1.8505911
+
+B<Method:> It evaluates a published fit of the airmass for the zenith angle.
+
+=head2 airmass_rozenberg_f32
+
+Single-precision twin of L</airmass_rozenberg>. It takes the same input. It rounds the input to a C float, computes in single precision and returns the result as a Perl number. Its errors are the same as the errors of C<airmass_rozenberg>.
+
+=head2 airmass_kasten_young
+
+B<In plain words:> Tells you how much air a star's light crosses, with the Kasten and Young formula. The formula takes the apparent zenith angle.
+
+B<Call:> C<my $result = airmass_kasten_young( $zenith );>
+
+Single precision: C<airmass_kasten_young_f32> takes the same input. It rounds the input to a C float. It gives the f32 result as a Perl number.
+
+B<Inputs:>
+
+Input C<zenith>. Type: Number. Unit: radians. Angle from straight overhead, in radians (apparent angle). Limits: From 0 to 90 degrees.
+
+B<Result:> Type: Perl number. The airmass. It has no unit. It is about 1 straight overhead.
+
+B<Errors:> The call throws an error object (see Errors). These errors can happen:
+
+C<InvalidInput>: C<zenith> is not finite or is outside its range. To correct it: Give C<zenith> a value inside its limits.
+
+C<NoValue>: the result is not finite. To correct it: Use an input that gives a finite result.
+
+B<Example:> The input is an example. It is not calibration data.
+
+    use Math::RiceMath::AstroObs qw(airmass_kasten_young);
+    printf "%.8g\n", airmass_kasten_young( 1.0 );
+
+Output:
+
+    1.8464712
+
+B<Method:> It evaluates a published fit of the airmass for the zenith angle.
+
+=head2 airmass_kasten_young_f32
+
+Single-precision twin of L</airmass_kasten_young>. It takes the same input. It rounds the input to a C float, computes in single precision and returns the result as a Perl number. Its errors are the same as the errors of C<airmass_kasten_young>.
+
+=head2 airmass_young
+
+B<In plain words:> Tells you how much air a star's light crosses, with the Young formula. The formula takes the true zenith angle.
+
+B<Call:> C<my $result = airmass_young( $zenith );>
+
+Single precision: C<airmass_young_f32> takes the same input. It rounds the input to a C float. It gives the f32 result as a Perl number.
+
+B<Inputs:>
+
+Input C<zenith>. Type: Number. Unit: radians. Angle from straight overhead, in radians (true angle). Limits: From 0 to 90 degrees.
+
+B<Result:> Type: Perl number. The airmass. It has no unit. It is about 1 straight overhead.
+
+B<Errors:> The call throws an error object (see Errors). These errors can happen:
+
+C<InvalidInput>: C<zenith> is not finite or is outside its range. To correct it: Give C<zenith> a value inside its limits.
+
+C<NoValue>: the result is not finite. To correct it: Use an input that gives a finite result.
+
+B<Example:> The input is an example. It is not calibration data.
+
+    use Math::RiceMath::AstroObs qw(airmass_young);
+    printf "%.8g\n", airmass_young( 1.0 );
+
+Output:
+
+    1.8445421
+
+B<Method:> It evaluates a published fit of the airmass for the zenith angle.
+
+=head2 airmass_young_f32
+
+Single-precision twin of L</airmass_young>. It takes the same input. It rounds the input to a C float, computes in single precision and returns the result as a Perl number. Its errors are the same as the errors of C<airmass_young>.
+
+=head2 airmass_pickering
+
+B<In plain words:> Tells you how much air a star's light crosses, with the Pickering formula. The formula takes the apparent zenith angle.
+
+B<Call:> C<my $result = airmass_pickering( $zenith );>
+
+Single precision: C<airmass_pickering_f32> takes the same input. It rounds the input to a C float. It gives the f32 result as a Perl number.
+
+B<Inputs:>
+
+Input C<zenith>. Type: Number. Unit: radians. Angle from straight overhead, in radians (apparent angle). Limits: From 0 to 90 degrees.
+
+B<Result:> Type: Perl number. The airmass. It has no unit. It is about 1 straight overhead.
+
+B<Errors:> The call throws an error object (see Errors). These errors can happen:
+
+C<InvalidInput>: C<zenith> is not finite or is outside its range. To correct it: Give C<zenith> a value inside its limits.
+
+C<NoValue>: the result is not finite. To correct it: Use an input that gives a finite result.
+
+B<Example:> The input is an example. It is not calibration data.
+
+    use Math::RiceMath::AstroObs qw(airmass_pickering);
+    printf "%.8g\n", airmass_pickering( 1.0 );
+
+Output:
+
+    1.8455956
+
+B<Method:> It evaluates a published fit of the airmass for the zenith angle.
+
+=head2 airmass_pickering_f32
+
+Single-precision twin of L</airmass_pickering>. It takes the same input. It rounds the input to a C float, computes in single precision and returns the result as a Perl number. Its errors are the same as the errors of C<airmass_pickering>.
 
 =head2 observed_magnitude
 
