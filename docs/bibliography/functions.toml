@@ -606,3 +606,421 @@ of = "ozone_extinction_magnitude"
 ["ozone_extinction_magnitude_u_f32"]
 kind = "same-as"
 of = "ozone_extinction_magnitude"
+["plate_scale"]
+kind = "derived"
+method = "docs/methods/platescale.md#plate_scale"
+refs = []
+["angular_size"]
+kind = "derived"
+method = "docs/methods/platescale.md#angular_size"
+refs = []
+["size_from_angle"]
+kind = "derived"
+method = "docs/methods/platescale.md#size_from_angle"
+refs = []
+["focal_plane_angle"]
+kind = "derived"
+method = "docs/methods/platescale.md#focal_plane_angle"
+refs = []
+["focal_plane_offset"]
+kind = "derived"
+method = "docs/methods/platescale.md#focal_plane_offset"
+refs = []
+["diffraction_limit"]
+kind = "derived"
+method = "docs/methods/platescale.md#diffraction_limit"
+refs = []
+["plate_scale_propagate"]
+kind = "same-as"
+of = "plate_scale"
+["plate_scale_u"]
+kind = "same-as"
+of = "plate_scale"
+["plate_scale_u_f32"]
+kind = "same-as"
+of = "plate_scale"
+["angular_size_propagate"]
+kind = "same-as"
+of = "angular_size"
+["angular_size_u"]
+kind = "same-as"
+of = "angular_size"
+["angular_size_u_f32"]
+kind = "same-as"
+of = "angular_size"
+["size_from_angle_propagate"]
+kind = "same-as"
+of = "size_from_angle"
+["size_from_angle_u"]
+kind = "same-as"
+of = "size_from_angle"
+["size_from_angle_u_f32"]
+kind = "same-as"
+of = "size_from_angle"
+["focal_plane_angle_propagate"]
+kind = "same-as"
+of = "focal_plane_angle"
+["focal_plane_angle_u"]
+kind = "same-as"
+of = "focal_plane_angle"
+["focal_plane_angle_u_f32"]
+kind = "same-as"
+of = "focal_plane_angle"
+["focal_plane_offset_propagate"]
+kind = "same-as"
+of = "focal_plane_offset"
+["focal_plane_offset_u"]
+kind = "same-as"
+of = "focal_plane_offset"
+["focal_plane_offset_u_f32"]
+kind = "same-as"
+of = "focal_plane_offset"
+["diffraction_limit_propagate"]
+kind = "same-as"
+of = "diffraction_limit"
+["diffraction_limit_u"]
+kind = "same-as"
+of = "diffraction_limit"
+["diffraction_limit_u_f32"]
+kind = "same-as"
+of = "diffraction_limit"
+["refraction_from_apparent"]
+kind = "derived"
+method = "docs/methods/refraction.md#refraction_from_apparent"
+refs = []
+["refraction_from_true"]
+kind = "derived"
+method = "docs/methods/refraction.md#refraction_from_true"
+refs = []
+["differential_refraction"]
+kind = "derived"
+method = "docs/methods/refraction.md#differential_refraction"
+refs = []
+["refraction_tan_series"]
+kind = "definition"
+method = "docs/methods/refraction.md#refraction_tan_series"
+refs = []
+["refraction_shell_from_apparent"]
+kind = "derived"
+method = "docs/methods/refraction.md#refraction_shell_from_apparent"
+refs = []
+["refraction_shell_from_true"]
+kind = "algorithm"
+method = "docs/methods/refraction.md#refraction_shell_from_true"
+refs = []
+["refraction_from_apparent_propagate"]
+kind = "same-as"
+of = "refraction_from_apparent"
+["refraction_from_apparent_u"]
+kind = "same-as"
+of = "refraction_from_apparent"
+["refraction_from_apparent_u_f32"]
+kind = "same-as"
+of = "refraction_from_apparent"
+["refraction_from_true_propagate"]
+kind = "same-as"
+of = "refraction_from_true"
+["refraction_from_true_u"]
+kind = "same-as"
+of = "refraction_from_true"
+["refraction_from_true_u_f32"]
+kind = "same-as"
+of = "refraction_from_true"
+["differential_refraction_propagate"]
+kind = "same-as"
+of = "differential_refraction"
+["differential_refraction_u"]
+kind = "same-as"
+of = "differential_refraction"
+["differential_refraction_u_f32"]
+kind = "same-as"
+of = "differential_refraction"
+["refraction_tan_series_propagate"]
+kind = "same-as"
+of = "refraction_tan_series"
+["refraction_tan_series_u"]
+kind = "same-as"
+of = "refraction_tan_series"
+["refraction_tan_series_u_f32"]
+kind = "same-as"
+of = "refraction_tan_series"
+["refraction_shell_from_apparent_propagate"]
+kind = "same-as"
+of = "refraction_shell_from_apparent"
+["refraction_shell_from_apparent_u"]
+kind = "same-as"
+of = "refraction_shell_from_apparent"
+["refraction_shell_from_apparent_u_f32"]
+kind = "same-as"
+of = "refraction_shell_from_apparent"
+["refraction_shell_from_true_propagate"]
+kind = "same-as"
+of = "refraction_shell_from_true"
+["refraction_shell_from_true_u"]
+kind = "same-as"
+of = "refraction_shell_from_true"
+["refraction_shell_from_true_u_f32"]
+kind = "same-as"
+of = "refraction_shell_from_true"
+["dawes_limit"]
+kind = "published"
+method = "docs/methods/seeing.md#dawes_limit"
+refs = []
+note = "The rule 116 / D arcsec is named in spec/seeing.yaml as the rule of Dawes (1867); that paper has no entry in works.toml because its publication data were not checked."
+["seeing_fwhm_fried"]
+kind = "published"
+method = "docs/methods/seeing.md#seeing_fwhm_fried"
+refs = [{work = "fried1966", locator = "missing", read = "none", role = "formula"}]
+["seeing_fwhm_power"]
+kind = "textbook"
+method = "docs/methods/seeing.md#seeing_fwhm_power"
+refs = []
+note = "The scaling is named in spec/seeing.yaml as a textbook form (Roddier 1981); that work has no entry in works.toml because its publication data were not checked."
+["dawes_limit_with"]
+kind = "same-as"
+of = "dawes_limit"
+note = "a number or a choice comes from the settings; with the default settings it is the value of the plain function"
+["seeing_fwhm_fried_with"]
+kind = "same-as"
+of = "seeing_fwhm_fried"
+note = "a number or a choice comes from the settings; with the default settings it is the value of the plain function"
+["seeing_fwhm_power_with"]
+kind = "same-as"
+of = "seeing_fwhm_power"
+note = "a number or a choice comes from the settings; with the default settings it is the value of the plain function"
+["dawes_limit_propagate"]
+kind = "same-as"
+of = "dawes_limit"
+["dawes_limit_u"]
+kind = "same-as"
+of = "dawes_limit"
+["dawes_limit_u_f32"]
+kind = "same-as"
+of = "dawes_limit"
+["seeing_fwhm_fried_propagate"]
+kind = "same-as"
+of = "seeing_fwhm_fried"
+["seeing_fwhm_fried_u"]
+kind = "same-as"
+of = "seeing_fwhm_fried"
+["seeing_fwhm_fried_u_f32"]
+kind = "same-as"
+of = "seeing_fwhm_fried"
+["seeing_fwhm_power_propagate"]
+kind = "same-as"
+of = "seeing_fwhm_power"
+["seeing_fwhm_power_u"]
+kind = "same-as"
+of = "seeing_fwhm_power"
+["seeing_fwhm_power_u_f32"]
+kind = "same-as"
+of = "seeing_fwhm_power"
+["Settings::info"]
+kind = "definition"
+method = "docs/methods/settings.md#settingsinfo"
+refs = []
+["Settings::r_v"]
+kind = "definition"
+method = "docs/methods/settings.md#settingsr_v"
+refs = []
+["Settings::r_v_std_dev"]
+kind = "definition"
+method = "docs/methods/settings.md#settingsr_v_std_dev"
+refs = []
+["Settings::get"]
+kind = "definition"
+method = "docs/methods/settings.md#settingsget"
+refs = []
+["Settings::set"]
+kind = "definition"
+method = "docs/methods/settings.md#settingsset"
+refs = []
+["Settings::set_fraction"]
+kind = "definition"
+method = "docs/methods/settings.md#settingsset_fraction"
+refs = []
+["Settings::set_named"]
+kind = "definition"
+method = "docs/methods/settings.md#settingsset_named"
+refs = []
+["Settings::get_named"]
+kind = "definition"
+method = "docs/methods/settings.md#settingsget_named"
+refs = []
+["Settings::validate"]
+kind = "definition"
+method = "docs/methods/settings.md#settingsvalidate"
+refs = []
+["Settings::yaml"]
+kind = "definition"
+method = "docs/methods/settings.md#settingsyaml"
+refs = []
+["Settings::fingerprint"]
+kind = "algorithm"
+method = "docs/methods/settings.md#settingsfingerprint"
+refs = []
+["fraction"]
+kind = "derived"
+method = "docs/methods/settings.md#fraction"
+refs = []
+["signal_to_noise"]
+kind = "derived"
+method = "docs/methods/snr.md#signal_to_noise"
+refs = []
+["exposure_time"]
+kind = "derived"
+method = "docs/methods/snr.md#exposure_time"
+refs = []
+["limiting_source_rate"]
+kind = "derived"
+method = "docs/methods/snr.md#limiting_source_rate"
+refs = []
+["signal_to_noise_ccd"]
+kind = "derived"
+method = "docs/methods/snr.md#signal_to_noise_ccd"
+refs = []
+["exposure_time_ccd"]
+kind = "derived"
+method = "docs/methods/snr.md#exposure_time_ccd"
+refs = []
+["limiting_source_rate_ccd"]
+kind = "derived"
+method = "docs/methods/snr.md#limiting_source_rate_ccd"
+refs = []
+["signal_to_noise_propagate"]
+kind = "same-as"
+of = "signal_to_noise"
+["signal_to_noise_u"]
+kind = "same-as"
+of = "signal_to_noise"
+["signal_to_noise_u_f32"]
+kind = "same-as"
+of = "signal_to_noise"
+["exposure_time_propagate"]
+kind = "same-as"
+of = "exposure_time"
+["exposure_time_u"]
+kind = "same-as"
+of = "exposure_time"
+["exposure_time_u_f32"]
+kind = "same-as"
+of = "exposure_time"
+["limiting_source_rate_propagate"]
+kind = "same-as"
+of = "limiting_source_rate"
+["limiting_source_rate_u"]
+kind = "same-as"
+of = "limiting_source_rate"
+["limiting_source_rate_u_f32"]
+kind = "same-as"
+of = "limiting_source_rate"
+["signal_to_noise_ccd_propagate"]
+kind = "same-as"
+of = "signal_to_noise_ccd"
+["signal_to_noise_ccd_u"]
+kind = "same-as"
+of = "signal_to_noise_ccd"
+["signal_to_noise_ccd_u_f32"]
+kind = "same-as"
+of = "signal_to_noise_ccd"
+["exposure_time_ccd_propagate"]
+kind = "same-as"
+of = "exposure_time_ccd"
+["exposure_time_ccd_u"]
+kind = "same-as"
+of = "exposure_time_ccd"
+["exposure_time_ccd_u_f32"]
+kind = "same-as"
+of = "exposure_time_ccd"
+["limiting_source_rate_ccd_propagate"]
+kind = "same-as"
+of = "limiting_source_rate_ccd"
+["limiting_source_rate_ccd_u"]
+kind = "same-as"
+of = "limiting_source_rate_ccd"
+["limiting_source_rate_ccd_u_f32"]
+kind = "same-as"
+of = "limiting_source_rate_ccd"
+["air_refractivity"]
+kind = "published"
+method = "docs/methods/spectrum.md#air_refractivity"
+refs = []
+note = "The code names Shetrone et al. 2015 (arXiv:1502.04080) and Greisen et al. 2006 (arXiv:astro-ph/0507293) for the coefficients; they have no entry in works.toml because their publication data were not checked. The spec asks for a wavelength inside the range of the set; the code checks only a finite value of at least 2000 angstrom (outside the range of the set it extrapolates)."
+["air_wavelength_from_vacuum"]
+kind = "published"
+method = "docs/methods/spectrum.md#air_wavelength_from_vacuum"
+refs = []
+note = "The code names Shetrone et al. 2015 (arXiv:1502.04080) and Greisen et al. 2006 (arXiv:astro-ph/0507293) for the coefficients; they have no entry in works.toml because their publication data were not checked. The spec asks for a wavelength inside the range of the set; the code checks only a finite value of at least 2000 angstrom (outside the range of the set it extrapolates)."
+["vacuum_wavelength_from_air"]
+kind = "published"
+method = "docs/methods/spectrum.md#vacuum_wavelength_from_air"
+refs = []
+note = "The code names Shetrone et al. 2015 (arXiv:1502.04080) and Greisen et al. 2006 (arXiv:astro-ph/0507293) for the coefficients; they have no entry in works.toml because their publication data were not checked. The spec asks for a wavelength inside the range of the set; the code checks only a finite value of at least 2000 angstrom (outside the range of the set it extrapolates)."
+["velocity_from_redshift"]
+kind = "derived"
+method = "docs/methods/spectrum.md#velocity_from_redshift"
+refs = []
+["redshift_from_velocity"]
+kind = "derived"
+method = "docs/methods/spectrum.md#redshift_from_velocity"
+refs = []
+["velocity_from_wavelength"]
+kind = "derived"
+method = "docs/methods/spectrum.md#velocity_from_wavelength"
+refs = []
+["line_width_km_s"]
+kind = "definition"
+method = "docs/methods/spectrum.md#line_width_km_s"
+refs = []
+["line_width_intrinsic"]
+kind = "derived"
+method = "docs/methods/spectrum.md#line_width_intrinsic"
+refs = []
+["k_correction_power_law"]
+kind = "derived"
+method = "docs/methods/spectrum.md#k_correction_power_law"
+refs = []
+["log10_nu_l_nu"]
+kind = "derived"
+method = "docs/methods/spectrum.md#log10_nu_l_nu"
+refs = []
+["air_refractivity_with"]
+kind = "same-as"
+of = "air_refractivity"
+note = "a number or a choice comes from the settings; with the default settings it is the value of the plain function"
+["air_wavelength_from_vacuum_with"]
+kind = "same-as"
+of = "air_wavelength_from_vacuum"
+note = "a number or a choice comes from the settings; with the default settings it is the value of the plain function"
+["vacuum_wavelength_from_air_with"]
+kind = "same-as"
+of = "vacuum_wavelength_from_air"
+note = "a number or a choice comes from the settings; with the default settings it is the value of the plain function"
+["velocity_from_redshift_with"]
+kind = "same-as"
+of = "velocity_from_redshift"
+note = "a number or a choice comes from the settings; with the default settings it is the value of the plain function"
+["redshift_from_velocity_with"]
+kind = "same-as"
+of = "redshift_from_velocity"
+note = "a number or a choice comes from the settings; with the default settings it is the value of the plain function"
+["velocity_from_wavelength_with"]
+kind = "same-as"
+of = "velocity_from_wavelength"
+note = "a number or a choice comes from the settings; with the default settings it is the value of the plain function"
+["Measured::new"]
+kind = "definition"
+method = "docs/methods/uncertain.md#measurednew"
+refs = []
+["Measured::exact"]
+kind = "definition"
+method = "docs/methods/uncertain.md#measuredexact"
+refs = []
+["Measured::value"]
+kind = "definition"
+method = "docs/methods/uncertain.md#measuredvalue"
+refs = []
+["Measured::std_dev"]
+kind = "definition"
+method = "docs/methods/uncertain.md#measuredstd_dev"
+refs = []

@@ -474,6 +474,9 @@ impl Settings {
     /// use ricemath_astro_obs::settings::Settings;
     /// assert_eq!(Settings::info().len(), 11);
     /// ```
+    /// # References
+    /// - Method: `docs/methods/settings.md#settingsinfo` (kind: definition).
+    /// - No source text was read for this function.
     #[must_use]
     pub const fn info() -> &'static [KeyInfo] {
         &KEYS
@@ -495,6 +498,9 @@ impl Settings {
     /// use ricemath_astro_obs::settings::Settings;
     /// assert_eq!(Settings::DEFAULT.r_v(), 3.1);
     /// ```
+    /// # References
+    /// - Method: `docs/methods/settings.md#settingsr_v` (kind: definition).
+    /// - No source text was read for this function.
     #[must_use]
     pub fn r_v(&self) -> f64 {
         let mut c = self.dust_curve;
@@ -517,6 +523,9 @@ impl Settings {
     /// use ricemath_astro_obs::settings::Settings;
     /// assert_eq!(Settings::DEFAULT.r_v_std_dev(), 0.0);
     /// ```
+    /// # References
+    /// - Method: `docs/methods/settings.md#settingsr_v_std_dev` (kind: definition).
+    /// - No source text was read for this function.
     #[must_use]
     pub fn r_v_std_dev(&self) -> f64 {
         let mut c = self.dust_curve;
@@ -662,6 +671,9 @@ impl Settings {
     /// use ricemath_astro_obs::settings::Settings;
     /// assert_eq!(Settings::DEFAULT.get("ab_zero_point"), Ok(48.60));
     /// ```
+    /// # References
+    /// - Method: `docs/methods/settings.md#settingsget` (kind: definition).
+    /// - No source text was read for this function.
     pub fn get(&self, key: &str) -> Result<f64, ConfigError> {
         self.get_kind(key).map_err(ConfigError::call)
     }
@@ -689,6 +701,9 @@ impl Settings {
     /// s.set("st_zero_point", 21.2).unwrap();
     /// assert_eq!(s.st_zero_point, 21.2);
     /// ```
+    /// # References
+    /// - Method: `docs/methods/settings.md#settingsset` (kind: definition).
+    /// - No source text was read for this function.
     pub fn set(&mut self, key: &str, value: f64) -> Result<(), ConfigError> {
         self.set_num_kind(key, value).map_err(ConfigError::call)
     }
@@ -717,6 +732,9 @@ impl Settings {
     /// s.set_fraction("stellar_to_nebular", 1, 3).unwrap();
     /// assert_eq!(s.get("stellar_to_nebular"), Ok(1.0 / 3.0));
     /// ```
+    /// # References
+    /// - Method: `docs/methods/settings.md#settingsset_fraction` (kind: definition).
+    /// - No source text was read for this function.
     pub fn set_fraction(&mut self, key: &str, num: i64, den: i64) -> Result<(), ConfigError> {
         let v = fraction(num, den).ok_or(ConfigError::call(ConfigErrorKind::BadNumber))?;
         self.set(key, v)
@@ -746,6 +764,9 @@ impl Settings {
     /// s.set_named("velocity_convention", "radio").unwrap();
     /// assert_eq!(s.get_named("velocity_convention"), Ok("radio"));
     /// ```
+    /// # References
+    /// - Method: `docs/methods/settings.md#settingsset_named` (kind: definition).
+    /// - No source text was read for this function.
     pub fn set_named(&mut self, key: &str, name: &str) -> Result<(), ConfigError> {
         self.set_named_kind(key, name).map_err(ConfigError::call)
     }
@@ -774,6 +795,9 @@ impl Settings {
     /// use ricemath_astro_obs::settings::Settings;
     /// assert_eq!(Settings::DEFAULT.get_named("air_index"), Ok("ciddor1996"));
     /// ```
+    /// # References
+    /// - Method: `docs/methods/settings.md#settingsget_named` (kind: definition).
+    /// - No source text was read for this function.
     pub fn get_named(&self, key: &str) -> Result<&'static str, ConfigError> {
         match key {
             "dust_curve" => Ok(dust_name(&self.dust_curve)),
@@ -805,6 +829,9 @@ impl Settings {
     /// use ricemath_astro_obs::settings::Settings;
     /// assert!(Settings::DEFAULT.validate().is_ok());
     /// ```
+    /// # References
+    /// - Method: `docs/methods/settings.md#settingsvalidate` (kind: definition).
+    /// - No source text was read for this function.
     pub fn validate(&self) -> Result<(), ConfigError> {
         let mut c = *self;
         for info in &KEYS {
@@ -854,6 +881,9 @@ impl Settings {
     /// use ricemath_astro_obs::settings::Settings;
     /// assert!(Settings::DEFAULT.yaml().to_string().starts_with("astroobs:"));
     /// ```
+    /// # References
+    /// - Method: `docs/methods/settings.md#settingsyaml` (kind: definition).
+    /// - No source text was read for this function.
     #[must_use]
     pub fn yaml(&self) -> impl fmt::Display + '_ {
         YamlText(self)
@@ -876,6 +906,9 @@ impl Settings {
     /// use ricemath_astro_obs::settings::Settings;
     /// assert_eq!(Settings::DEFAULT.fingerprint(), Settings::default().fingerprint());
     /// ```
+    /// # References
+    /// - Method: `docs/methods/settings.md#settingsfingerprint` (kind: algorithm).
+    /// - No source text was read for this function.
     #[must_use]
     pub fn fingerprint(&self) -> u64 {
         use core::fmt::Write;
@@ -1030,6 +1063,9 @@ pub(crate) const fn fraction_parts(negative: bool, num: u64, den: u64) -> Option
 /// assert_eq!(fraction(1, 3), Some(1.0 / 3.0));
 /// assert_eq!(fraction(1, 0), None);
 /// ```
+/// # References
+/// - Method: `docs/methods/settings.md#fraction` (kind: derived).
+/// - No source text was read for this function.
 #[must_use]
 pub const fn fraction(num: i64, den: i64) -> Option<f64> {
     if den < 1 {

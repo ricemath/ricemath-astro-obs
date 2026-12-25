@@ -939,6 +939,7 @@ These functions link the length of your telescope to the angles in the picture.
 **It fails when:** Fails with `InvalidInput` when `focal_length` is not finite or is 0 or below.
 
 **Method:** It returns 1 divided by the focal length.
+**Sources:** method in `docs/methods/platescale.md#plate_scale`; derived; no source text was read.
 
 ### angular_size
 
@@ -957,6 +958,7 @@ These functions link the length of your telescope to the angles in the picture.
 **It fails when:** Fails with `InvalidInput` when `size` is not finite or is below 0, or `focal_length` is not finite or is 0 or below.
 
 **Method:** It returns 2 times the arctangent of the size divided by twice the focal length.
+**Sources:** method in `docs/methods/platescale.md#angular_size`; derived; no source text was read.
 
 ### size_from_angle
 
@@ -975,6 +977,7 @@ These functions link the length of your telescope to the angles in the picture.
 **It fails when:** Fails with `InvalidInput` when `angle` is not finite or is outside 0 to pi, or `focal_length` is not finite or is 0 or below.
 
 **Method:** It returns 2 times the focal length times the tangent of half the angle.
+**Sources:** method in `docs/methods/platescale.md#size_from_angle`; derived; no source text was read.
 
 ### focal_plane_angle
 
@@ -993,6 +996,7 @@ These functions link the length of your telescope to the angles in the picture.
 **It fails when:** Fails with `InvalidInput` when `offset` is not finite, or `focal_length` is not finite or is 0 or below.
 
 **Method:** It returns the arctangent of the offset divided by the focal length.
+**Sources:** method in `docs/methods/platescale.md#focal_plane_angle`; derived; no source text was read.
 
 ### focal_plane_offset
 
@@ -1011,6 +1015,7 @@ These functions link the length of your telescope to the angles in the picture.
 **It fails when:** Fails with `InvalidInput` when `angle` is not finite or is outside the range, or `focal_length` is not finite or is 0 or below.
 
 **Method:** It returns the focal length times the tangent of the angle.
+**Sources:** method in `docs/methods/platescale.md#focal_plane_offset`; derived; no source text was read.
 
 ### diffraction_limit
 
@@ -1029,6 +1034,7 @@ These functions link the length of your telescope to the angles in the picture.
 **It fails when:** Fails with `InvalidInput` when `wavelength` or `aperture` is not finite or is 0 or below.
 
 **Method:** It returns 1.22 times the wavelength divided by the aperture.
+**Sources:** method in `docs/methods/platescale.md#diffraction_limit`; derived; no source text was read.
 
 ## Refraction
 
@@ -1051,6 +1057,7 @@ These functions link the length of your telescope to the angles in the picture.
 **It fails when:** Fails with `InvalidInput` when `apparent_zenith` is outside 0 to pi/2, or `index` is below 1 or not finite.
 
 **Method:** It follows a ray through a flat layer of air with Snell's law.
+**Sources:** method in `docs/methods/refraction.md#refraction_from_apparent`; derived; no source text was read.
 
 ### refraction_from_true
 
@@ -1069,6 +1076,7 @@ These functions link the length of your telescope to the angles in the picture.
 **It fails when:** Fails with `InvalidInput` when `true_zenith` is outside 0 to pi/2, or `index` is below 1 or not finite.
 
 **Method:** It follows a ray through a flat layer of air with Snell's law.
+**Sources:** method in `docs/methods/refraction.md#refraction_from_true`; derived; no source text was read.
 
 ### differential_refraction
 
@@ -1088,6 +1096,7 @@ These functions link the length of your telescope to the angles in the picture.
 **It fails when:** Fails with `InvalidInput` when `true_zenith` is outside its range, or an index is below 1 or not finite.
 
 **Method:** It subtracts the two refraction values.
+**Sources:** method in `docs/methods/refraction.md#differential_refraction`; derived; no source text was read.
 
 ### refraction_tan_series
 
@@ -1107,6 +1116,7 @@ These functions link the length of your telescope to the angles in the picture.
 **It fails when:** Fails with `InvalidInput` when `apparent_zenith` is outside its range, or `a` or `b` is not finite. Fails with `NoValue` when the result is not finite.
 
 **Method:** It returns a times the tangent of the zenith angle plus b times its cube.
+**Sources:** method in `docs/methods/refraction.md#refraction_tan_series`; definition; no source text was read.
 
 ### refraction_shell_from_apparent
 
@@ -1126,6 +1136,7 @@ These functions link the length of your telescope to the angles in the picture.
 **More detail:** At the zenith, or with an index of 1, the bend is 0. The round shell gives a smaller bend than the flat sheet of `refraction_from_apparent`.
 
 **How it fits:** `refraction_shell_from_true` starts from the true angle instead.
+**Sources:** method in `docs/methods/refraction.md#refraction_shell_from_apparent`; derived; no source text was read.
 
 ### refraction_shell_from_true
 
@@ -1145,6 +1156,7 @@ These functions link the length of your telescope to the angles in the picture.
 **More detail:** A try that has no ray counts as too large, so the search stays valid near the horizon.
 
 **How it fits:** It is the inverse of `refraction_shell_from_apparent`. `refraction_from_true` is the flat sheet form.
+**Sources:** method in `docs/methods/refraction.md#refraction_shell_from_true`; algorithm; no source text was read; still in the gap list: the bisection assumes that z + R(z) rises with z; no proof or source was read.
 
 ## Signal and noise
 
@@ -1171,6 +1183,7 @@ These functions link the length of your telescope to the angles in the picture.
 **It fails when:** Fails with `InvalidInput` when an input is not finite or is outside its range. Fails with `NoValue` when all noise and the source are 0, or the result is not finite.
 
 **Method:** It divides the source count by the square root of the total variance of the counts.
+**Sources:** method in `docs/methods/snr.md#signal_to_noise`; derived; no source text was read.
 
 ### exposure_time
 
@@ -1193,6 +1206,7 @@ These functions link the length of your telescope to the angles in the picture.
 **It fails when:** Fails with `InvalidInput` when an input is not finite or is outside its range. Fails with `NoValue` when the result is not finite.
 
 **Method:** It solves the signal-to-noise equation, which is a quadratic, for the time.
+**Sources:** method in `docs/methods/snr.md#exposure_time`; derived; no source text was read.
 
 ### limiting_source_rate
 
@@ -1215,6 +1229,7 @@ These functions link the length of your telescope to the angles in the picture.
 **It fails when:** Fails with `InvalidInput` when an input is not finite or is outside its range. Fails with `NoValue` when the result is not finite.
 
 **Method:** It solves the signal-to-noise equation, which is a quadratic, for the source rate.
+**Sources:** method in `docs/methods/snr.md#limiting_source_rate`; derived; no source text was read.
 
 ### signal_to_noise_ccd
 
@@ -1239,6 +1254,7 @@ These functions link the length of your telescope to the angles in the picture.
 **More detail:** With many sky pixels the sky term fades and the result matches `signal_to_noise`.
 
 **How it fits:** `exposure_time_ccd` and `limiting_source_rate_ccd` solve this equation for the time and for the rate.
+**Sources:** method in `docs/methods/snr.md#signal_to_noise_ccd`; derived; no source text was read.
 
 ### exposure_time_ccd
 
@@ -1263,6 +1279,7 @@ These functions link the length of your telescope to the angles in the picture.
 **More detail:** The sky pixel count raises the time a little when it is small.
 
 **How it fits:** It is the inverse of `signal_to_noise_ccd` for the time.
+**Sources:** method in `docs/methods/snr.md#exposure_time_ccd`; derived; no source text was read.
 
 ### limiting_source_rate_ccd
 
@@ -1294,6 +1311,7 @@ These functions link the length of your telescope to the angles in the picture.
 Copyright (c) 2026 Kevin J. Rice. Licensed under the [MIT licence](https://github.com/ricemath/ricemath-astro-obs/blob/main/LICENSE-MIT) or the [Apache Licence 2.0](https://github.com/ricemath/ricemath-astro-obs/blob/main/LICENSE-APACHE), at your option.
 
 <!-- user-page -->
+**Sources:** method in `docs/methods/snr.md#limiting_source_rate_ccd`; derived; no source text was read.
 
 ## Seeing and the Dawes limit
 
@@ -1313,6 +1331,7 @@ Copyright (c) 2026 Kevin J. Rice. Licensed under the [MIT licence](https://githu
 **It fails when:** Fails with `InvalidInput` when `aperture` is not finite or is 0 or below.
 
 **Method:** It divides 116 by the aperture in millimetres to give the angle in arcseconds, then converts the angle to radians.
+**Sources:** method in `docs/methods/seeing.md#dawes_limit`; published; no source text was read; still in the gap list: Dawes (1867) was not read; the coefficient 116 is empirical and is not traced to a source that was read.
 
 ### seeing_fwhm_fried
 
@@ -1331,6 +1350,7 @@ Copyright (c) 2026 Kevin J. Rice. Licensed under the [MIT licence](https://githu
 **It fails when:** Fails with `InvalidInput` when `wavelength` or `r0` is not finite or is 0 or below.
 
 **Method:** It multiplies the wavelength by 0.98 and divides by the Fried length r0.
+**Sources:** method in `docs/methods/seeing.md#seeing_fwhm_fried`; published; Fried (1966, none); still in the gap list: Fried (1966) was not read; the factor 0.98 is not traced to a source that was read.
 
 ### seeing_fwhm_power
 
@@ -1350,6 +1370,7 @@ Copyright (c) 2026 Kevin J. Rice. Licensed under the [MIT licence](https://githu
 **It fails when:** Fails with `InvalidInput` when an input is not finite or is 0 or below.
 
 **Method:** It multiplies the reference width by the wavelength ratio raised to the power minus one fifth.
+**Sources:** method in `docs/methods/seeing.md#seeing_fwhm_power`; textbook; no source text was read; still in the gap list: the exponent -1/5 needs r0 proportional to lambda^(6/5) from turbulence theory; no source was read.
 
 ### ozone_column_from_dobson
 
@@ -2067,272 +2088,335 @@ This part is for readers who want a result with a standard deviation. The plain 
 ### plate_scale_propagate
 
 **In plain words:** Takes arrays of values and standard deviations and an optional correlation matrix for [plate_scale](#plate_scale). It gives the result, its standard deviation and the full gradient.
+**Sources:** same method and sources as `plate_scale`.
 
 ### plate_scale_u
 
 **In plain words:** Gives the result of [plate_scale](#plate_scale) and its standard deviation, from inputs that each carry a standard deviation. It gives a warning when an input is within 2 standard deviations of its limit, and an error when an input is out of range.
 
 **Limits and corners:** The limits that give a `near_limit` warning are the ones in *It fails when* of [plate_scale](#plate_scale). This function has no corner and no jump: one formula holds over the whole range. No output is unavailable.
+**Sources:** same method and sources as `plate_scale`.
 
 ### plate_scale_u_f32
 
 **In plain words:** The `f32` form of [plate_scale_u](#plate_scale_u). It calculates in `f64` and rounds once at the end.
+**Sources:** same method and sources as `plate_scale`.
 
 ### angular_size_propagate
 
 **In plain words:** Takes arrays of values and standard deviations and an optional correlation matrix for [angular_size](#angular_size). It gives the result, its standard deviation and the full gradient.
+**Sources:** same method and sources as `angular_size`.
 
 ### angular_size_u
 
 **In plain words:** Gives the result of [angular_size](#angular_size) and its standard deviation, from inputs that each carry a standard deviation. It gives a warning when an input is within 2 standard deviations of its limit, and an error when an input is out of range.
 
 **Limits and corners:** The limits that give a `near_limit` warning are the ones in *It fails when* of [angular_size](#angular_size). This function has no corner and no jump: one formula holds over the whole range. No output is unavailable.
+**Sources:** same method and sources as `angular_size`.
 
 ### angular_size_u_f32
 
 **In plain words:** The `f32` form of [angular_size_u](#angular_size_u). It calculates in `f64` and rounds once at the end.
+**Sources:** same method and sources as `angular_size`.
 
 ### size_from_angle_propagate
 
 **In plain words:** Takes arrays of values and standard deviations and an optional correlation matrix for [size_from_angle](#size_from_angle). It gives the result, its standard deviation and the full gradient.
+**Sources:** same method and sources as `size_from_angle`.
 
 ### size_from_angle_u
 
 **In plain words:** Gives the result of [size_from_angle](#size_from_angle) and its standard deviation, from inputs that each carry a standard deviation. It gives a warning when an input is within 2 standard deviations of its limit, and an error when an input is out of range.
 
 **Limits and corners:** The limits that give a `near_limit` warning are the ones in *It fails when* of [size_from_angle](#size_from_angle). This function has no corner and no jump: one formula holds over the whole range. No output is unavailable.
+**Sources:** same method and sources as `size_from_angle`.
 
 ### size_from_angle_u_f32
 
 **In plain words:** The `f32` form of [size_from_angle_u](#size_from_angle_u). It calculates in `f64` and rounds once at the end.
+**Sources:** same method and sources as `size_from_angle`.
 
 ### focal_plane_angle_propagate
 
 **In plain words:** Takes arrays of values and standard deviations and an optional correlation matrix for [focal_plane_angle](#focal_plane_angle). It gives the result, its standard deviation and the full gradient.
+**Sources:** same method and sources as `focal_plane_angle`.
 
 ### focal_plane_angle_u
 
 **In plain words:** Gives the result of [focal_plane_angle](#focal_plane_angle) and its standard deviation, from inputs that each carry a standard deviation. It gives a warning when an input is within 2 standard deviations of its limit, and an error when an input is out of range.
 
 **Limits and corners:** The limits that give a `near_limit` warning are the ones in *It fails when* of [focal_plane_angle](#focal_plane_angle). This function has no corner and no jump: one formula holds over the whole range. No output is unavailable.
+**Sources:** same method and sources as `focal_plane_angle`.
 
 ### focal_plane_angle_u_f32
 
 **In plain words:** The `f32` form of [focal_plane_angle_u](#focal_plane_angle_u). It calculates in `f64` and rounds once at the end.
+**Sources:** same method and sources as `focal_plane_angle`.
 
 ### focal_plane_offset_propagate
 
 **In plain words:** Takes arrays of values and standard deviations and an optional correlation matrix for [focal_plane_offset](#focal_plane_offset). It gives the result, its standard deviation and the full gradient.
+**Sources:** same method and sources as `focal_plane_offset`.
 
 ### focal_plane_offset_u
 
 **In plain words:** Gives the result of [focal_plane_offset](#focal_plane_offset) and its standard deviation, from inputs that each carry a standard deviation. It gives a warning when an input is within 2 standard deviations of its limit, and an error when an input is out of range.
 
 **Limits and corners:** The limits that give a `near_limit` warning are the ones in *It fails when* of [focal_plane_offset](#focal_plane_offset). This function has no corner and no jump: one formula holds over the whole range. No output is unavailable.
+**Sources:** same method and sources as `focal_plane_offset`.
 
 ### focal_plane_offset_u_f32
 
 **In plain words:** The `f32` form of [focal_plane_offset_u](#focal_plane_offset_u). It calculates in `f64` and rounds once at the end.
+**Sources:** same method and sources as `focal_plane_offset`.
 
 ### diffraction_limit_propagate
 
 **In plain words:** Takes arrays of values and standard deviations and an optional correlation matrix for [diffraction_limit](#diffraction_limit). It gives the result, its standard deviation and the full gradient.
+**Sources:** same method and sources as `diffraction_limit`.
 
 ### diffraction_limit_u
 
 **In plain words:** Gives the result of [diffraction_limit](#diffraction_limit) and its standard deviation, from inputs that each carry a standard deviation. It gives a warning when an input is within 2 standard deviations of its limit, and an error when an input is out of range.
 
 **Limits and corners:** The limits that give a `near_limit` warning are the ones in *It fails when* of [diffraction_limit](#diffraction_limit). The place where 1.22 times the wavelength over the aperture reaches 1 is a limit: it gives a `near_limit` warning and, beyond it, an error as the plain call does. It has no jump. No output is unavailable.
+**Sources:** same method and sources as `diffraction_limit`.
 
 ### diffraction_limit_u_f32
 
 **In plain words:** The `f32` form of [diffraction_limit_u](#diffraction_limit_u). It calculates in `f64` and rounds once at the end.
+**Sources:** same method and sources as `diffraction_limit`.
 
 ### refraction_from_apparent_propagate
 
 **In plain words:** Takes arrays of values and standard deviations and an optional correlation matrix for [refraction_from_apparent](#refraction_from_apparent). It gives the result, its standard deviation and the full gradient.
+**Sources:** same method and sources as `refraction_from_apparent`.
 
 ### refraction_from_apparent_u
 
 **In plain words:** Gives the result of [refraction_from_apparent](#refraction_from_apparent) and its standard deviation, from inputs that each carry a standard deviation. It gives a warning when an input is within 2 standard deviations of its limit, and an error when an input is out of range.
 
 **Limits and corners:** The limits that give a `near_limit` warning are the ones in *It fails when* of [refraction_from_apparent](#refraction_from_apparent). Index 1 and zenith 0 are limits of the inputs: they give a `near_limit` warning and, outside them, an error. It has no jump. No output is unavailable.
+**Sources:** same method and sources as `refraction_from_apparent`.
 
 ### refraction_from_apparent_u_f32
 
 **In plain words:** The `f32` form of [refraction_from_apparent_u](#refraction_from_apparent_u). It calculates in `f64` and rounds once at the end.
+**Sources:** same method and sources as `refraction_from_apparent`.
 
 ### refraction_from_true_propagate
 
 **In plain words:** Takes arrays of values and standard deviations and an optional correlation matrix for [refraction_from_true](#refraction_from_true). It gives the result, its standard deviation and the full gradient.
+**Sources:** same method and sources as `refraction_from_true`.
 
 ### refraction_from_true_u
 
 **In plain words:** Gives the result of [refraction_from_true](#refraction_from_true) and its standard deviation, from inputs that each carry a standard deviation. It gives a warning when an input is within 2 standard deviations of its limit, and an error when an input is out of range.
 
 **Limits and corners:** The limits that give a `near_limit` warning are the ones in *It fails when* of [refraction_from_true](#refraction_from_true). Corner where the root formula changes (index 2): the step is 0, so you get the result with a `near_limit` warning and the larger standard deviation. It has no jump. No output is unavailable.
+**Sources:** same method and sources as `refraction_from_true`.
 
 ### refraction_from_true_u_f32
 
 **In plain words:** The `f32` form of [refraction_from_true_u](#refraction_from_true_u). It calculates in `f64` and rounds once at the end.
+**Sources:** same method and sources as `refraction_from_true`.
 
 ### differential_refraction_propagate
 
 **In plain words:** Takes arrays of values and standard deviations and an optional correlation matrix for [differential_refraction](#differential_refraction). It gives the result, its standard deviation and the full gradient.
+**Sources:** same method and sources as `differential_refraction`.
 
 ### differential_refraction_u
 
 **In plain words:** Gives the result of [differential_refraction](#differential_refraction) and its standard deviation, from inputs that each carry a standard deviation. It gives a warning when an input is within 2 standard deviations of its limit, and an error when an input is out of range.
 
 **Limits and corners:** The limits that give a `near_limit` warning are the ones in *It fails when* of [differential_refraction](#differential_refraction). This function has no corner and no jump: one formula holds over the whole range. No output is unavailable.
+**Sources:** same method and sources as `differential_refraction`.
 
 ### differential_refraction_u_f32
 
 **In plain words:** The `f32` form of [differential_refraction_u](#differential_refraction_u). It calculates in `f64` and rounds once at the end.
+**Sources:** same method and sources as `differential_refraction`.
 
 ### refraction_tan_series_propagate
 
 **In plain words:** Takes arrays of values and standard deviations and an optional correlation matrix for [refraction_tan_series](#refraction_tan_series). It gives the result, its standard deviation and the full gradient.
+**Sources:** same method and sources as `refraction_tan_series`.
 
 ### refraction_tan_series_u
 
 **In plain words:** Gives the result of [refraction_tan_series](#refraction_tan_series) and its standard deviation, from inputs that each carry a standard deviation. It gives a warning when an input is within 2 standard deviations of its limit, and an error when an input is out of range. This function has no jump: one formula holds over the whole range. Near an apparent zenith distance of pi/2 the tangent grows without limit; the warning names `apparent_zenith`.
+**Sources:** same method and sources as `refraction_tan_series`.
 
 ### refraction_tan_series_u_f32
 
 **In plain words:** The `f32` form of [refraction_tan_series_u](#refraction_tan_series_u). It calculates in `f64` and rounds once at the end.
+**Sources:** same method and sources as `refraction_tan_series`.
 
 ### refraction_shell_from_apparent_propagate
 
 **In plain words:** Takes arrays of values and standard deviations and an optional correlation matrix for [refraction_shell_from_apparent](#refraction_shell_from_apparent). It gives the result, its standard deviation and the full gradient.
+**Sources:** same method and sources as `refraction_shell_from_apparent`.
 
 ### refraction_shell_from_apparent_u
 
 **In plain words:** Gives the result of [refraction_shell_from_apparent](#refraction_shell_from_apparent) and its standard deviation, from inputs that each carry a standard deviation. It gives a warning when an input is within 2 standard deviations of its limit, and an error when an input is out of range. This function has no jump: one formula holds over the whole range. Near the grazing edge, where the outgoing sine at the top of the shell reaches 1, it gives the result with the warning; at the edge itself the slope is infinite and the output is unavailable when an input has a standard deviation above 0.
+**Sources:** same method and sources as `refraction_shell_from_apparent`.
 
 ### refraction_shell_from_apparent_u_f32
 
 **In plain words:** The `f32` form of [refraction_shell_from_apparent_u](#refraction_shell_from_apparent_u). It calculates in `f64` and rounds once at the end.
+**Sources:** same method and sources as `refraction_shell_from_apparent`.
 
 ### refraction_shell_from_true_propagate
 
 **In plain words:** Takes arrays of values and standard deviations and an optional correlation matrix for [refraction_shell_from_true](#refraction_shell_from_true). It gives the result, its standard deviation and the full gradient.
+**Sources:** same method and sources as `refraction_shell_from_true`.
 
 ### refraction_shell_from_true_u
 
 **In plain words:** Gives the result of [refraction_shell_from_true](#refraction_shell_from_true) and its standard deviation, from inputs that each carry a standard deviation. It gives a warning when an input is within 2 standard deviations of its limit, and an error when an input is out of range. This function has no jump: one formula holds over the whole range. Near the grazing edge, where the outgoing sine at the top of the shell reaches 1, it gives the result with the warning. The slope comes from the implicit derivative of the equation that the root search solves.
+**Sources:** same method and sources as `refraction_shell_from_true`.
 
 ### refraction_shell_from_true_u_f32
 
 **In plain words:** The `f32` form of [refraction_shell_from_true_u](#refraction_shell_from_true_u). It calculates in `f64` and rounds once at the end.
+**Sources:** same method and sources as `refraction_shell_from_true`.
 
 ### dawes_limit_propagate
 
 **In plain words:** Takes arrays of values and standard deviations and an optional correlation matrix for [dawes_limit](#dawes_limit). It gives the result, its standard deviation and the full gradient.
+**Sources:** same method and sources as `dawes_limit`.
 
 ### dawes_limit_u
 
 **In plain words:** Gives the result of [dawes_limit](#dawes_limit) and its standard deviation, from inputs that each carry a standard deviation. It gives a warning when an input is within 2 standard deviations of its limit, and an error when an input is out of range. This function has no jump: one formula holds over the whole range.
+**Sources:** same method and sources as `dawes_limit`.
 
 ### dawes_limit_u_f32
 
 **In plain words:** The `f32` form of [dawes_limit_u](#dawes_limit_u). It calculates in `f64` and rounds once at the end.
+**Sources:** same method and sources as `dawes_limit`.
 
 ### seeing_fwhm_fried_propagate
 
 **In plain words:** Takes arrays of values and standard deviations and an optional correlation matrix for [seeing_fwhm_fried](#seeing_fwhm_fried). It gives the result, its standard deviation and the full gradient.
+**Sources:** same method and sources as `seeing_fwhm_fried`.
 
 ### seeing_fwhm_fried_u
 
 **In plain words:** Gives the result of [seeing_fwhm_fried](#seeing_fwhm_fried) and its standard deviation, from inputs that each carry a standard deviation. It gives a warning when an input is within 2 standard deviations of its limit, and an error when an input is out of range. This function has no jump: one formula holds over the whole range.
+**Sources:** same method and sources as `seeing_fwhm_fried`.
 
 ### seeing_fwhm_fried_u_f32
 
 **In plain words:** The `f32` form of [seeing_fwhm_fried_u](#seeing_fwhm_fried_u). It calculates in `f64` and rounds once at the end.
+**Sources:** same method and sources as `seeing_fwhm_fried`.
 
 ### seeing_fwhm_power_propagate
 
 **In plain words:** Takes arrays of values and standard deviations and an optional correlation matrix for [seeing_fwhm_power](#seeing_fwhm_power). It gives the result, its standard deviation and the full gradient.
+**Sources:** same method and sources as `seeing_fwhm_power`.
 
 ### seeing_fwhm_power_u
 
 **In plain words:** Gives the result of [seeing_fwhm_power](#seeing_fwhm_power) and its standard deviation, from inputs that each carry a standard deviation. It gives a warning when an input is within 2 standard deviations of its limit, and an error when an input is out of range. This function has no jump: one formula holds over the whole range.
+**Sources:** same method and sources as `seeing_fwhm_power`.
 
 ### seeing_fwhm_power_u_f32
 
 **In plain words:** The `f32` form of [seeing_fwhm_power_u](#seeing_fwhm_power_u). It calculates in `f64` and rounds once at the end.
+**Sources:** same method and sources as `seeing_fwhm_power`.
 
 ### signal_to_noise_propagate
 
 **In plain words:** Takes arrays of values and standard deviations and an optional correlation matrix for [signal_to_noise](#signal_to_noise). It gives the result, its standard deviation and the full gradient.
+**Sources:** same method and sources as `signal_to_noise`.
 
 ### signal_to_noise_u
 
 **In plain words:** Gives the result of [signal_to_noise](#signal_to_noise) and its standard deviation, from inputs that each carry a standard deviation. It gives a warning when an input is within 2 standard deviations of its limit, and an error when an input is out of range. This function has no jump: one formula holds over the whole range.
+**Sources:** same method and sources as `signal_to_noise`.
 
 ### signal_to_noise_u_f32
 
 **In plain words:** The `f32` form of [signal_to_noise_u](#signal_to_noise_u). It calculates in `f64` and rounds once at the end.
+**Sources:** same method and sources as `signal_to_noise`.
 
 ### exposure_time_propagate
 
 **In plain words:** Takes arrays of values and standard deviations and an optional correlation matrix for [exposure_time](#exposure_time). It gives the result, its standard deviation and the full gradient.
+**Sources:** same method and sources as `exposure_time`.
 
 ### exposure_time_u
 
 **In plain words:** Gives the result of [exposure_time](#exposure_time) and its standard deviation, from inputs that each carry a standard deviation. It gives a warning when an input is within 2 standard deviations of its limit, and an error when an input is out of range. This function has no jump: one formula holds over the whole range.
+**Sources:** same method and sources as `exposure_time`.
 
 ### exposure_time_u_f32
 
 **In plain words:** The `f32` form of [exposure_time_u](#exposure_time_u). It calculates in `f64` and rounds once at the end.
+**Sources:** same method and sources as `exposure_time`.
 
 ### limiting_source_rate_propagate
 
 **In plain words:** Takes arrays of values and standard deviations and an optional correlation matrix for [limiting_source_rate](#limiting_source_rate). It gives the result, its standard deviation and the full gradient.
+**Sources:** same method and sources as `limiting_source_rate`.
 
 ### limiting_source_rate_u
 
 **In plain words:** Gives the result of [limiting_source_rate](#limiting_source_rate) and its standard deviation, from inputs that each carry a standard deviation. It gives a warning when an input is within 2 standard deviations of its limit, and an error when an input is out of range. This function has no jump: one formula holds over the whole range.
+**Sources:** same method and sources as `limiting_source_rate`.
 
 ### limiting_source_rate_u_f32
 
 **In plain words:** The `f32` form of [limiting_source_rate_u](#limiting_source_rate_u). It calculates in `f64` and rounds once at the end.
+**Sources:** same method and sources as `limiting_source_rate`.
 
 ### signal_to_noise_ccd_propagate
 
 **In plain words:** Takes arrays of values and standard deviations and an optional correlation matrix for [signal_to_noise_ccd](#signal_to_noise_ccd). It gives the result, its standard deviation and the full gradient.
+**Sources:** same method and sources as `signal_to_noise_ccd`.
 
 ### signal_to_noise_ccd_u
 
 **In plain words:** Gives the result of [signal_to_noise_ccd](#signal_to_noise_ccd) and its standard deviation, from inputs that each carry a standard deviation. It gives a warning when an input is within 2 standard deviations of its limit, and an error when an input is out of range. This function has no jump: one formula holds over the whole range.
+**Sources:** same method and sources as `signal_to_noise_ccd`.
 
 ### signal_to_noise_ccd_u_f32
 
 **In plain words:** The `f32` form of [signal_to_noise_ccd_u](#signal_to_noise_ccd_u). It calculates in `f64` and rounds once at the end.
+**Sources:** same method and sources as `signal_to_noise_ccd`.
 
 ### exposure_time_ccd_propagate
 
 **In plain words:** Takes arrays of values and standard deviations and an optional correlation matrix for [exposure_time_ccd](#exposure_time_ccd). It gives the result, its standard deviation and the full gradient.
+**Sources:** same method and sources as `exposure_time_ccd`.
 
 ### exposure_time_ccd_u
 
 **In plain words:** Gives the result of [exposure_time_ccd](#exposure_time_ccd) and its standard deviation, from inputs that each carry a standard deviation. It gives a warning when an input is within 2 standard deviations of its limit, and an error when an input is out of range. This function has no jump: one formula holds over the whole range.
+**Sources:** same method and sources as `exposure_time_ccd`.
 
 ### exposure_time_ccd_u_f32
 
 **In plain words:** The `f32` form of [exposure_time_ccd_u](#exposure_time_ccd_u). It calculates in `f64` and rounds once at the end.
+**Sources:** same method and sources as `exposure_time_ccd`.
 
 ### limiting_source_rate_ccd_propagate
 
 **In plain words:** Takes arrays of values and standard deviations and an optional correlation matrix for [limiting_source_rate_ccd](#limiting_source_rate_ccd). It gives the result, its standard deviation and the full gradient.
+**Sources:** same method and sources as `limiting_source_rate_ccd`.
 
 ### limiting_source_rate_ccd_u
 
 **In plain words:** Gives the result of [limiting_source_rate_ccd](#limiting_source_rate_ccd) and its standard deviation, from inputs that each carry a standard deviation. It gives a warning when an input is within 2 standard deviations of its limit, and an error when an input is out of range. This function has no jump: one formula holds over the whole range.
+**Sources:** same method and sources as `limiting_source_rate_ccd`.
 
 ### limiting_source_rate_ccd_u_f32
 
 **In plain words:** The `f32` form of [limiting_source_rate_ccd_u](#limiting_source_rate_ccd_u). It calculates in `f64` and rounds once at the end.
+**Sources:** same method and sources as `limiting_source_rate_ccd`.
 
 ## Dust between the stars
 
@@ -2371,42 +2455,52 @@ The module `dust` is for interstellar dust. The module `extinction` is for the a
 ### air_refractivity
 
 **In plain words:** Gives n - 1 of air (not n) at a vacuum wavelength in angstrom (at least 2000) for a named set: `AIR_CIDDOR_1996`, `AIR_PECK_REEDER`, `AIR_EDLEN_1953` or `AIR_IUGG_1999`. 1 plus the result is the `index` of `refraction_from_true`. The sets do not all describe the same air: convert back with the set that converted. Example: `air_refractivity(&AIR_CIDDOR_1996, 5000.0)` gives about 2.79e-4.
+**Sources:** method in `docs/methods/spectrum.md#air_refractivity`; published; no source text was read; still in the gap list: the coefficients of the air index sets are not traced to a source that was read.
 
 ### air_wavelength_from_vacuum
 
 **In plain words:** Gives the air wavelength (angstrom) of a vacuum wavelength: vacuum / n. Sets that give n from the air wavelength are solved by iteration. Example: `air_wavelength_from_vacuum(&AIR_IUGG_1999, 5000.0)` gives about 4998.6.
+**Sources:** method in `docs/methods/spectrum.md#air_wavelength_from_vacuum`; published; no source text was read; still in the gap list: the coefficients of the air index sets are not traced to a source that was read.
 
 ### vacuum_wavelength_from_air
 
 **In plain words:** Gives the vacuum wavelength (angstrom) of an air wavelength: air * n. Use the set that made the air wavelength. Example: `vacuum_wavelength_from_air(&AIR_EDLEN_1953, 6562.8)` gives about 6564.6.
+**Sources:** method in `docs/methods/spectrum.md#vacuum_wavelength_from_air`; published; no source text was read; still in the gap list: the coefficients of the air index sets are not traced to a source that was read.
 
 ### velocity_from_redshift
 
 **In plain words:** Gives the velocity in km/s of a redshift z (above -1) for `VelocityConvention::Radio`, `Optical` or `Relativistic`; a positive velocity is a receding source. Example: `velocity_from_redshift(VelocityConvention::Radio, 1.0)` gives 149896.229.
+**Sources:** method in `docs/methods/spectrum.md#velocity_from_redshift`; derived; no source text was read.
 
 ### redshift_from_velocity
 
 **In plain words:** The inverse of [velocity_from_redshift](#velocity_from_redshift). To change a velocity from one convention to another, take the redshift with the first and the velocity with the second. Example: `redshift_from_velocity(VelocityConvention::Optical, 29979.2458)` gives 0.1.
+**Sources:** method in `docs/methods/spectrum.md#redshift_from_velocity`; derived; no source text was read.
 
 ### velocity_from_wavelength
 
 **In plain words:** Gives the velocity in km/s of a vacuum wavelength against a rest wavelength (same unit) for a convention. Example: `velocity_from_wavelength(VelocityConvention::Optical, 6600.0, 6562.8)` gives about 1699 km/s.
+**Sources:** method in `docs/methods/spectrum.md#velocity_from_wavelength`; derived; no source text was read.
 
 ### line_width_km_s
 
 **In plain words:** Gives the width of a line in km/s: C times width / wavelength. First order, for a width much smaller than the wavelength. Example: `line_width_km_s(1.0, 5000.0)` gives 59.958 km/s.
+**Sources:** method in `docs/methods/spectrum.md#line_width_km_s`; definition; no source text was read.
 
 ### line_width_intrinsic
 
 **In plain words:** Removes the instrument width in quadrature from the observed width (same unit and kind). An instrument width above the observed one is an error. Example: `line_width_intrinsic(5.0, 3.0)` gives 4.
+**Sources:** method in `docs/methods/spectrum.md#line_width_intrinsic`; derived; no source text was read.
 
 ### k_correction_power_law
 
 **In plain words:** Gives K = -2.5 (1 + alpha) log10(1 + z) in magnitudes for a power law L_nu proportional to nu^alpha, in the sense m = M + DM + K. For f_lambda proportional to lambda^beta, alpha = -2 - beta. Example: `k_correction_power_law(1.0, 0.0)` gives -0.7526.
+**Sources:** method in `docs/methods/spectrum.md#k_correction_power_law`; derived; no source text was read.
 
 ### log10_nu_l_nu
 
 **In plain words:** Gives log10 of nu L_nu in erg/s from the observed flux density in jansky, the observed wavelength in angstrom and the luminosity distance in parsec. The redshift cancels, so it is no argument. Example: `log10_nu_l_nu(1.0, 5000.0, 1.0e6)` adds 1 when the flux density grows by 10.
+**Sources:** method in `docs/methods/spectrum.md#log10_nu_l_nu`; derived; no source text was read.
 
 ## Dust and spectra in the other languages
 
@@ -2465,26 +2559,32 @@ The module `settings` holds the record `Settings`; see [the settings page](setti
 ### air_refractivity_with
 
 **In plain words:** Gives n - 1 of air at a vacuum wavelength in angstrom with the air index set of the settings. Example: `air_refractivity_with(&Settings::DEFAULT, 5000.0)`.
+**Sources:** same method and sources as `air_refractivity`.
 
 ### air_wavelength_from_vacuum_with
 
 **In plain words:** Gives the air wavelength of a vacuum wavelength with the air index set of the settings. Example: `air_wavelength_from_vacuum_with(&Settings::DEFAULT, 5000.0)`.
+**Sources:** same method and sources as `air_wavelength_from_vacuum`.
 
 ### vacuum_wavelength_from_air_with
 
 **In plain words:** Gives the vacuum wavelength of an air wavelength with the air index set of the settings. Example: `vacuum_wavelength_from_air_with(&Settings::DEFAULT, 5000.0)`.
+**Sources:** same method and sources as `vacuum_wavelength_from_air`.
 
 ### velocity_from_redshift_with
 
 **In plain words:** Gives the velocity in km/s of a redshift with the velocity convention of the settings (optical by default). Example: `velocity_from_redshift_with(&Settings::DEFAULT, 0.1)`.
+**Sources:** same method and sources as `velocity_from_redshift`.
 
 ### redshift_from_velocity_with
 
 **In plain words:** The inverse of [velocity_from_redshift_with](#velocity_from_redshift_with). Example: `redshift_from_velocity_with(&Settings::DEFAULT, 0.0)` gives 0.
+**Sources:** same method and sources as `redshift_from_velocity`.
 
 ### velocity_from_wavelength_with
 
 **In plain words:** Gives the velocity in km/s of a wavelength against a rest wavelength with the convention of the settings. Example: `velocity_from_wavelength_with(&Settings::DEFAULT, 5000.0, 5000.0)` gives 0.
+**Sources:** same method and sources as `velocity_from_wavelength`.
 
 ### ab_magnitude_with
 
@@ -2509,14 +2609,17 @@ The module `settings` holds the record `Settings`; see [the settings page](setti
 ### dawes_limit_with
 
 **In plain words:** Gives the Dawes limit in radians of an aperture in millimetres with the coefficient of the settings (116 arcsecond times millimetre by default). Example: `dawes_limit_with(&Settings::DEFAULT, 100.0)`.
+**Sources:** same method and sources as `dawes_limit`.
 
 ### seeing_fwhm_fried_with
 
 **In plain words:** Gives the Fried seeing FWHM in radians with the factor of the settings (0.98 by default). Example: `seeing_fwhm_fried_with(&Settings::DEFAULT, 5.0e-7, 0.1)`.
+**Sources:** same method and sources as `seeing_fwhm_fried`.
 
 ### seeing_fwhm_power_with
 
 **In plain words:** Scales a seeing FWHM to another wavelength with the exponent of the settings (-1/5 by default). Example: `seeing_fwhm_power_with(&Settings::DEFAULT, 1.0, 1.0, 1.0)` gives 1.
+**Sources:** same method and sources as `seeing_fwhm_power`.
 
 ### rayleigh_optical_depth_with
 

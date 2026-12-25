@@ -71,3 +71,15 @@ authors = ["Owner of the repository"]
 title = "Text of the task that asked for the interpolative air mass functions; it quotes the equations of the Wikipedia article"
 year = 2026
 checked = "no"
+
+[fried1966]
+kind = "paper"
+authors = ["Fried, D. L."]
+title = "Optical Resolution Through a Randomly Inhomogeneous Medium for Very Long and Very Short Exposures"
+year = 1966
+container = "Journal of the Optical Society of America"
+volume = "56"
+issue = "10"
+pages = "1372"
+doi = "10.1364/josa.56.001372"
+checked = "Crossref register, 2026-12-25 (publication data only; the work was not read)"

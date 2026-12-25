@@ -111,6 +111,9 @@ fn check_index<T: Float>(name: &'static str, index: T) -> Result<(), Error> {
 /// - [`refraction_from_true`]: starts from the true zenith distance.
 /// - [`refraction_tan_series`]: a series with your coefficients.
 /// - [`differential_refraction`]: between two indices.
+/// # References
+/// - Method: `docs/methods/refraction.md#refraction_from_apparent` (kind: derived).
+/// - No source text was read for this function.
 pub fn refraction_from_apparent<T: Float>(apparent_zenith: T, index: T) -> Result<T, Error> {
     check_zenith("apparent_zenith", apparent_zenith)?;
     check_index("index", index)?;
@@ -181,6 +184,9 @@ pub fn refraction_from_apparent<T: Float>(apparent_zenith: T, index: T) -> Resul
 ///
 /// - [`refraction_from_apparent`]: starts from the apparent zenith distance.
 /// - [`differential_refraction`]: between two indices.
+/// # References
+/// - Method: `docs/methods/refraction.md#refraction_from_true` (kind: derived).
+/// - No source text was read for this function.
 pub fn refraction_from_true<T: Float>(true_zenith: T, index: T) -> Result<T, Error> {
     check_zenith("true_zenith", true_zenith)?;
     check_index("index", index)?;
@@ -253,6 +259,9 @@ pub fn refraction_from_true<T: Float>(true_zenith: T, index: T) -> Result<T, Err
 ///
 /// - [`refraction_from_true`]: the refraction for one index.
 /// - [`refraction_from_apparent`]: one index, from the apparent distance.
+/// # References
+/// - Method: `docs/methods/refraction.md#differential_refraction` (kind: derived).
+/// - No source text was read for this function.
 pub fn differential_refraction<T: Float>(
     true_zenith: T,
     index_1: T,
@@ -319,6 +328,9 @@ pub fn differential_refraction<T: Float>(
 ///
 /// - [`refraction_from_apparent`]: Snell's law from the index.
 /// - [`refraction_from_true`]: the same law from the true distance.
+/// # References
+/// - Method: `docs/methods/refraction.md#refraction_tan_series` (kind: definition).
+/// - No source text was read for this function.
 pub fn refraction_tan_series<T: Float>(apparent_zenith: T, a: T, b: T) -> Result<T, Error> {
     check_half_open(
         "apparent_zenith",
@@ -367,6 +379,9 @@ pub fn refraction_tan_series<T: Float>(apparent_zenith: T, a: T, b: T) -> Result
 ///
 /// # See also
 /// [`refraction_shell_from_true`], [`refraction_from_apparent`] (plane-parallel).
+/// # References
+/// - Method: `docs/methods/refraction.md#refraction_shell_from_apparent` (kind: derived).
+/// - No source text was read for this function.
 pub fn refraction_shell_from_apparent<T: Float>(
     apparent_zenith: T,
     index: T,
@@ -427,6 +442,9 @@ pub fn refraction_shell_from_apparent<T: Float>(
 ///
 /// # See also
 /// [`refraction_shell_from_apparent`]; [`refraction_from_true`] (plane-parallel).
+/// # References
+/// - Method: `docs/methods/refraction.md#refraction_shell_from_true` (kind: algorithm).
+/// - No source text was read for this function.
 pub fn refraction_shell_from_true<T: Float>(
     true_zenith: T,
     index: T,
@@ -554,6 +572,8 @@ fn refraction_from_apparent_gradient(v: [f64; 2]) -> [f64; 2] {
 /// # See also
 ///
 /// [`refraction_from_apparent`], the plain call; [`Measured`] and [`Uncertain`].
+/// # References
+/// - Same method and sources as [`refraction_from_apparent`].
 pub fn refraction_from_apparent_propagate(
     value: [f64; 2],
     std_dev: [f64; 2],
@@ -592,6 +612,8 @@ pub fn refraction_from_apparent_propagate(
 /// # See also
 ///
 /// [`refraction_from_apparent`], the plain call; [`Measured`] and [`Uncertain`].
+/// # References
+/// - Same method and sources as [`refraction_from_apparent`].
 pub fn refraction_from_apparent_u(
     apparent_zenith: Measured<f64>,
     index: Measured<f64>,
@@ -637,6 +659,8 @@ pub fn refraction_from_apparent_u(
 /// # See also
 ///
 /// [`refraction_from_apparent`], the plain call; [`Measured`] and [`Uncertain`].
+/// # References
+/// - Same method and sources as [`refraction_from_apparent`].
 pub fn refraction_from_apparent_u_f32(
     apparent_zenith: Measured<f32>,
     index: Measured<f32>,
@@ -731,6 +755,8 @@ fn refraction_from_true_gradient(v: [f64; 2]) -> [f64; 2] {
 /// # See also
 ///
 /// [`refraction_from_true`], the plain call; [`Measured`] and [`Uncertain`].
+/// # References
+/// - Same method and sources as [`refraction_from_true`].
 pub fn refraction_from_true_propagate(
     value: [f64; 2],
     std_dev: [f64; 2],
@@ -769,6 +795,8 @@ pub fn refraction_from_true_propagate(
 /// # See also
 ///
 /// [`refraction_from_true`], the plain call; [`Measured`] and [`Uncertain`].
+/// # References
+/// - Same method and sources as [`refraction_from_true`].
 pub fn refraction_from_true_u(
     true_zenith: Measured<f64>,
     index: Measured<f64>,
@@ -814,6 +842,8 @@ pub fn refraction_from_true_u(
 /// # See also
 ///
 /// [`refraction_from_true`], the plain call; [`Measured`] and [`Uncertain`].
+/// # References
+/// - Same method and sources as [`refraction_from_true`].
 pub fn refraction_from_true_u_f32(
     true_zenith: Measured<f32>,
     index: Measured<f32>,
@@ -916,6 +946,8 @@ fn differential_refraction_gradient(v: [f64; 3]) -> [f64; 3] {
 /// # See also
 ///
 /// [`differential_refraction`], the plain call; [`Measured`] and [`Uncertain`].
+/// # References
+/// - Same method and sources as [`differential_refraction`].
 pub fn differential_refraction_propagate(
     value: [f64; 3],
     std_dev: [f64; 3],
@@ -954,6 +986,8 @@ pub fn differential_refraction_propagate(
 /// # See also
 ///
 /// [`differential_refraction`], the plain call; [`Measured`] and [`Uncertain`].
+/// # References
+/// - Same method and sources as [`differential_refraction`].
 pub fn differential_refraction_u(
     true_zenith: Measured<f64>,
     index_1: Measured<f64>,
@@ -1000,6 +1034,8 @@ pub fn differential_refraction_u(
 /// # See also
 ///
 /// [`differential_refraction`], the plain call; [`Measured`] and [`Uncertain`].
+/// # References
+/// - Same method and sources as [`differential_refraction`].
 pub fn differential_refraction_u_f32(
     true_zenith: Measured<f32>,
     index_1: Measured<f32>,
@@ -1105,6 +1141,8 @@ fn refraction_tan_series_core(
 /// # See also
 ///
 /// [`refraction_tan_series`], the plain call; [`Measured`] and [`Uncertain`].
+/// # References
+/// - Same method and sources as [`refraction_tan_series`].
 pub fn refraction_tan_series_propagate(
     value: [f64; 3],
     std_dev: [f64; 3],
@@ -1147,6 +1185,8 @@ pub fn refraction_tan_series_propagate(
 /// # See also
 ///
 /// [`refraction_tan_series`], the plain call; [`Measured`] and [`Uncertain`].
+/// # References
+/// - Same method and sources as [`refraction_tan_series`].
 pub fn refraction_tan_series_u(
     apparent_zenith: Measured<f64>,
     a: Measured<f64>,
@@ -1196,6 +1236,8 @@ pub fn refraction_tan_series_u(
 /// # See also
 ///
 /// [`refraction_tan_series`], the plain call; [`Measured`] and [`Uncertain`].
+/// # References
+/// - Same method and sources as [`refraction_tan_series`].
 pub fn refraction_tan_series_u_f32(
     apparent_zenith: Measured<f32>,
     a: Measured<f32>,
@@ -1324,6 +1366,8 @@ fn refraction_shell_from_apparent_core(
 /// # See also
 ///
 /// [`refraction_shell_from_apparent`], the plain call; [`Measured`] and [`Uncertain`].
+/// # References
+/// - Same method and sources as [`refraction_shell_from_apparent`].
 pub fn refraction_shell_from_apparent_propagate(
     value: [f64; 3],
     std_dev: [f64; 3],
@@ -1366,6 +1410,8 @@ pub fn refraction_shell_from_apparent_propagate(
 /// # See also
 ///
 /// [`refraction_shell_from_apparent`], the plain call; [`Measured`] and [`Uncertain`].
+/// # References
+/// - Same method and sources as [`refraction_shell_from_apparent`].
 pub fn refraction_shell_from_apparent_u(
     apparent_zenith: Measured<f64>,
     index: Measured<f64>,
@@ -1419,6 +1465,8 @@ pub fn refraction_shell_from_apparent_u(
 /// # See also
 ///
 /// [`refraction_shell_from_apparent`], the plain call; [`Measured`] and [`Uncertain`].
+/// # References
+/// - Same method and sources as [`refraction_shell_from_apparent`].
 pub fn refraction_shell_from_apparent_u_f32(
     apparent_zenith: Measured<f32>,
     index: Measured<f32>,
@@ -1565,6 +1613,8 @@ fn refraction_shell_from_true_core(
 /// # See also
 ///
 /// [`refraction_shell_from_true`], the plain call; [`Measured`] and [`Uncertain`].
+/// # References
+/// - Same method and sources as [`refraction_shell_from_true`].
 pub fn refraction_shell_from_true_propagate(
     value: [f64; 3],
     std_dev: [f64; 3],
@@ -1607,6 +1657,8 @@ pub fn refraction_shell_from_true_propagate(
 /// # See also
 ///
 /// [`refraction_shell_from_true`], the plain call; [`Measured`] and [`Uncertain`].
+/// # References
+/// - Same method and sources as [`refraction_shell_from_true`].
 pub fn refraction_shell_from_true_u(
     true_zenith: Measured<f64>,
     index: Measured<f64>,
@@ -1660,6 +1712,8 @@ pub fn refraction_shell_from_true_u(
 /// # See also
 ///
 /// [`refraction_shell_from_true`], the plain call; [`Measured`] and [`Uncertain`].
+/// # References
+/// - Same method and sources as [`refraction_shell_from_true`].
 pub fn refraction_shell_from_true_u_f32(
     true_zenith: Measured<f32>,
     index: Measured<f32>,

@@ -98,6 +98,9 @@ fn check_noise<T: Float>(sky_rate: T, dark_rate: T, read_noise: T) -> Result<(),
 ///
 /// - [`exposure_time`]: the exposure for a wanted ratio.
 /// - [`limiting_source_rate`]: the faintest source rate for a wanted ratio.
+/// # References
+/// - Method: `docs/methods/snr.md#signal_to_noise` (kind: derived).
+/// - No source text was read for this function.
 pub fn signal_to_noise<T: Float>(
     source_rate: T,
     sky_rate: T,
@@ -164,6 +167,9 @@ pub fn signal_to_noise<T: Float>(
 ///
 /// - [`signal_to_noise`]: the forward equation; its inverse in the exposure.
 /// - [`limiting_source_rate`]: solves for the source rate instead of the time.
+/// # References
+/// - Method: `docs/methods/snr.md#exposure_time` (kind: derived).
+/// - No source text was read for this function.
 pub fn exposure_time<T: Float>(
     snr: T,
     source_rate: T,
@@ -226,6 +232,9 @@ pub fn exposure_time<T: Float>(
 ///
 /// - [`signal_to_noise`]: the forward equation; its inverse in the source rate.
 /// - [`exposure_time`]: solves for the exposure instead of the source rate.
+/// # References
+/// - Method: `docs/methods/snr.md#limiting_source_rate` (kind: derived).
+/// - No source text was read for this function.
 pub fn limiting_source_rate<T: Float>(
     snr: T,
     exposure: T,
@@ -282,6 +291,9 @@ fn ccd_noise<T: Float>(read: T, digit: T, pixels: T, sky_pixels: T) -> Result<(T
 ///
 /// # See also
 /// [`exposure_time_ccd`] and [`limiting_source_rate_ccd`] invert this equation.
+/// # References
+/// - Method: `docs/methods/snr.md#signal_to_noise_ccd` (kind: derived).
+/// - No source text was read for this function.
 pub fn signal_to_noise_ccd<T: Float>(
     source_rate: T,
     sky_rate: T,
@@ -332,6 +344,9 @@ pub fn signal_to_noise_ccd<T: Float>(
 ///
 /// # See also
 /// [`signal_to_noise_ccd`] predicts the ratio; [`limiting_source_rate_ccd`] solves for rate.
+/// # References
+/// - Method: `docs/methods/snr.md#exposure_time_ccd` (kind: derived).
+/// - No source text was read for this function.
 pub fn exposure_time_ccd<T: Float>(
     snr: T,
     source_rate: T,
@@ -382,6 +397,9 @@ pub fn exposure_time_ccd<T: Float>(
 ///
 /// # See also
 /// [`signal_to_noise_ccd`] predicts the ratio; [`exposure_time_ccd`] solves for time.
+/// # References
+/// - Method: `docs/methods/snr.md#limiting_source_rate_ccd` (kind: derived).
+/// - No source text was read for this function.
 pub fn limiting_source_rate_ccd<T: Float>(
     snr: T,
     exposure: T,
@@ -553,6 +571,8 @@ fn signal_to_noise_core(
 /// # See also
 ///
 /// [`signal_to_noise`], the plain call; [`Measured`] and [`Uncertain`].
+/// # References
+/// - Same method and sources as [`signal_to_noise`].
 pub fn signal_to_noise_propagate(
     value: [f64; 6],
     std_dev: [f64; 6],
@@ -598,6 +618,8 @@ pub fn signal_to_noise_propagate(
 /// # See also
 ///
 /// [`signal_to_noise`], the plain call; [`Measured`] and [`Uncertain`].
+/// # References
+/// - Same method and sources as [`signal_to_noise`].
 pub fn signal_to_noise_u(
     source_rate: Measured<f64>,
     sky_rate: Measured<f64>,
@@ -667,6 +689,8 @@ pub fn signal_to_noise_u(
 /// # See also
 ///
 /// [`signal_to_noise`], the plain call; [`Measured`] and [`Uncertain`].
+/// # References
+/// - Same method and sources as [`signal_to_noise`].
 pub fn signal_to_noise_u_f32(
     source_rate: Measured<f32>,
     sky_rate: Measured<f32>,
@@ -806,6 +830,8 @@ fn exposure_time_core(
 /// # See also
 ///
 /// [`exposure_time`], the plain call; [`Measured`] and [`Uncertain`].
+/// # References
+/// - Same method and sources as [`exposure_time`].
 pub fn exposure_time_propagate(
     value: [f64; 6],
     std_dev: [f64; 6],
@@ -851,6 +877,8 @@ pub fn exposure_time_propagate(
 /// # See also
 ///
 /// [`exposure_time`], the plain call; [`Measured`] and [`Uncertain`].
+/// # References
+/// - Same method and sources as [`exposure_time`].
 pub fn exposure_time_u(
     snr: Measured<f64>,
     source_rate: Measured<f64>,
@@ -920,6 +948,8 @@ pub fn exposure_time_u(
 /// # See also
 ///
 /// [`exposure_time`], the plain call; [`Measured`] and [`Uncertain`].
+/// # References
+/// - Same method and sources as [`exposure_time`].
 pub fn exposure_time_u_f32(
     snr: Measured<f32>,
     source_rate: Measured<f32>,
@@ -1059,6 +1089,8 @@ fn limiting_source_rate_core(
 /// # See also
 ///
 /// [`limiting_source_rate`], the plain call; [`Measured`] and [`Uncertain`].
+/// # References
+/// - Same method and sources as [`limiting_source_rate`].
 pub fn limiting_source_rate_propagate(
     value: [f64; 6],
     std_dev: [f64; 6],
@@ -1104,6 +1136,8 @@ pub fn limiting_source_rate_propagate(
 /// # See also
 ///
 /// [`limiting_source_rate`], the plain call; [`Measured`] and [`Uncertain`].
+/// # References
+/// - Same method and sources as [`limiting_source_rate`].
 pub fn limiting_source_rate_u(
     snr: Measured<f64>,
     exposure: Measured<f64>,
@@ -1173,6 +1207,8 @@ pub fn limiting_source_rate_u(
 /// # See also
 ///
 /// [`limiting_source_rate`], the plain call; [`Measured`] and [`Uncertain`].
+/// # References
+/// - Same method and sources as [`limiting_source_rate`].
 pub fn limiting_source_rate_u_f32(
     snr: Measured<f32>,
     exposure: Measured<f32>,
@@ -1336,6 +1372,8 @@ fn signal_to_noise_ccd_core(
 /// # See also
 ///
 /// [`signal_to_noise_ccd`], the plain call; [`Measured`] and [`Uncertain`].
+/// # References
+/// - Same method and sources as [`signal_to_noise_ccd`].
 pub fn signal_to_noise_ccd_propagate(
     value: [f64; 8],
     std_dev: [f64; 8],
@@ -1383,6 +1421,8 @@ pub fn signal_to_noise_ccd_propagate(
 /// # See also
 ///
 /// [`signal_to_noise_ccd`], the plain call; [`Measured`] and [`Uncertain`].
+/// # References
+/// - Same method and sources as [`signal_to_noise_ccd`].
 pub fn signal_to_noise_ccd_u(
     source_rate: Measured<f64>,
     sky_rate: Measured<f64>,
@@ -1460,6 +1500,8 @@ pub fn signal_to_noise_ccd_u(
 /// # See also
 ///
 /// [`signal_to_noise_ccd`], the plain call; [`Measured`] and [`Uncertain`].
+/// # References
+/// - Same method and sources as [`signal_to_noise_ccd`].
 pub fn signal_to_noise_ccd_u_f32(
     source_rate: Measured<f32>,
     sky_rate: Measured<f32>,
@@ -1631,6 +1673,8 @@ fn exposure_time_ccd_core(
 /// # See also
 ///
 /// [`exposure_time_ccd`], the plain call; [`Measured`] and [`Uncertain`].
+/// # References
+/// - Same method and sources as [`exposure_time_ccd`].
 pub fn exposure_time_ccd_propagate(
     value: [f64; 8],
     std_dev: [f64; 8],
@@ -1678,6 +1722,8 @@ pub fn exposure_time_ccd_propagate(
 /// # See also
 ///
 /// [`exposure_time_ccd`], the plain call; [`Measured`] and [`Uncertain`].
+/// # References
+/// - Same method and sources as [`exposure_time_ccd`].
 pub fn exposure_time_ccd_u(
     snr: Measured<f64>,
     source_rate: Measured<f64>,
@@ -1755,6 +1801,8 @@ pub fn exposure_time_ccd_u(
 /// # See also
 ///
 /// [`exposure_time_ccd`], the plain call; [`Measured`] and [`Uncertain`].
+/// # References
+/// - Same method and sources as [`exposure_time_ccd`].
 pub fn exposure_time_ccd_u_f32(
     snr: Measured<f32>,
     source_rate: Measured<f32>,
@@ -1926,6 +1974,8 @@ fn limiting_source_rate_ccd_core(
 /// # See also
 ///
 /// [`limiting_source_rate_ccd`], the plain call; [`Measured`] and [`Uncertain`].
+/// # References
+/// - Same method and sources as [`limiting_source_rate_ccd`].
 pub fn limiting_source_rate_ccd_propagate(
     value: [f64; 8],
     std_dev: [f64; 8],
@@ -1973,6 +2023,8 @@ pub fn limiting_source_rate_ccd_propagate(
 /// # See also
 ///
 /// [`limiting_source_rate_ccd`], the plain call; [`Measured`] and [`Uncertain`].
+/// # References
+/// - Same method and sources as [`limiting_source_rate_ccd`].
 pub fn limiting_source_rate_ccd_u(
     snr: Measured<f64>,
     exposure: Measured<f64>,
@@ -2050,6 +2102,8 @@ pub fn limiting_source_rate_ccd_u(
 /// # See also
 ///
 /// [`limiting_source_rate_ccd`], the plain call; [`Measured`] and [`Uncertain`].
+/// # References
+/// - Same method and sources as [`limiting_source_rate_ccd`].
 pub fn limiting_source_rate_ccd_u_f32(
     snr: Measured<f32>,
     exposure: Measured<f32>,
