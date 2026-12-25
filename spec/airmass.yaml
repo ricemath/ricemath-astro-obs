@@ -3,17 +3,11 @@ name: airmass
 module: airmass
 status: implemented
 row: seed
-functions: [airmass_plane_parallel, airmass_spherical, airmass_young_irvine, airmass_hardie, airmass_rozenberg, airmass_kasten_young, airmass_young, airmass_pickering]
+functions: [airmass_plane_parallel, airmass_spherical]
 signatures: |
   pub fn airmass_plane_parallel<T: Float>(zenith: T) -> Result<T, Error>
   pub fn airmass_spherical<T: Float>(zenith: T, radius_ratio: T) -> Result<T, Error>
-  pub fn airmass_young_irvine<T: Float>(zenith: T) -> Result<T, Error>
-  pub fn airmass_hardie<T: Float>(zenith: T) -> Result<T, Error>
-  pub fn airmass_rozenberg<T: Float>(zenith: T) -> Result<T, Error>
-  pub fn airmass_kasten_young<T: Float>(zenith: T) -> Result<T, Error>
-  pub fn airmass_young<T: Float>(zenith: T) -> Result<T, Error>
-  pub fn airmass_pickering<T: Float>(zenith: T) -> Result<T, Error>
-summary: "the airmass of a plane-parallel and of a homogeneous spherical atmosphere without refraction"
+summary: "the airmass of a plane-parallel and of a homogeneous spherical atmosphere without refraction; the six interpolative formulas are in spec/airmass_formulas.yaml"
 fixture: values.tsv airmass_plane_parallel
 formula: "X = sec z; X = sqrt((r cos z)^2 + 2 r + 1) - r cos z = (2 r + 1) / (hypot(r cos z, sqrt(2 r + 1)) + r cos z) for cos z >= 0"
 range_note: "zenith in [0, pi/2) (plane-parallel) or [0, pi/2] (spherical), the bound rounded to the type; radius_ratio > 0 and <= MAX/4; fixtures: zenith 0 to pi/2, radius_ratio 1e-3 to 1e38"
