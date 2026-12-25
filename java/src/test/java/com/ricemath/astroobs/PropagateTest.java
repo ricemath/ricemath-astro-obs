@@ -94,6 +94,17 @@ public final class PropagateTest {
         while (matcher.find()) if (!names.contains(matcher.group(1))) names.add(matcher.group(1));
         check(names.size() >= 55, "propagate functions " + names.size());
         for (String name : names) {
+            if (name.endsWith("_with")) {
+                // Settings forms take a Settings argument: they have a Measured-and-Settings overload.
+                boolean has = false;
+                for (Method m : AstroObs.class.getMethods()) {
+                    if (m.getName().equals(camel(name.substring(0, name.length() - 5)))
+                        && m.getParameterCount() > 1 && m.getReturnType() == MeasuredResult.class
+                        && m.getParameterTypes()[m.getParameterCount() - 1] == Settings.class) has = true;
+                }
+                check(has, "Measured and Settings overload of " + name);
+                continue;
+            }
             boolean found = false;
             for (Method m : AstroObs.class.getMethods()) {
                 if (m.getName().equals(camel(name)) && m.getParameterCount() > 0

@@ -3,7 +3,7 @@ name: fluxdensity
 module: fluxdensity
 status: implemented
 row: FLUX-DENSITY
-functions: [ab_magnitude, flux_density_from_ab, st_magnitude, flux_density_from_st, flux_nu_from_lambda, flux_lambda_from_nu, ab_magnitude_with, flux_density_from_ab_with, flux_density_from_st_with]
+functions: [ab_magnitude, flux_density_from_ab, st_magnitude, flux_density_from_st, flux_nu_from_lambda, flux_lambda_from_nu, ab_magnitude_with, flux_density_from_ab_with, flux_density_from_st_with, st_magnitude_with]
 signatures: |
   pub fn ab_magnitude<T: Float>(flux_density: T) -> Result<T, Error>
   pub fn flux_density_from_ab<T: Float>(magnitude: T) -> Result<T, Error>
@@ -12,6 +12,7 @@ signatures: |
   pub fn ab_magnitude_with(settings: &Settings, flux_density: f64) -> Result<f64, Error>
   pub fn flux_density_from_ab_with(settings: &Settings, magnitude: f64) -> Result<f64, Error>
   pub fn flux_density_from_st_with(settings: &Settings, magnitude: f64) -> Result<f64, Error>
+  pub fn st_magnitude_with(settings: &Settings, flux_density: f64) -> Result<f64, Error>
   pub fn flux_nu_from_lambda<T: Float>(flux_density: T, wavelength: T) -> Result<T, Error>
   pub fn flux_lambda_from_nu<T: Float>(flux_density: T, wavelength: T) -> Result<T, Error>
 summary: "the AB and ST magnitude systems and the conversion between f_nu (Jy) and f_lambda (erg s^-1 cm^-2 A^-1)"

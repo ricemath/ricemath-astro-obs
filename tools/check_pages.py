@@ -52,7 +52,8 @@ TECH = "## Technical notes"
 MULTI = re.MULTILINE
 # Pages that must name every function of src/ (not the _u, _propagate and _u_f32 forms) in a section
 # or on a line that says why it is missing.
-STRICT_PAGES = ("wasm/js/README.md", "docs/c-api.md", "r/README.md", "fortran/README.md")
+STRICT_PAGES = ("wasm/js/README.md", "docs/c-api.md", "r/README.md", "fortran/README.md",
+                "docs/ada.md", "cobol/README.md")
 EXTRA_FORM = re.compile(r"(_propagate|_u|_u_f32|_with_u)$")
 
 def norm(name: str) -> str:
@@ -215,6 +216,9 @@ def self_test() -> int:
         if bool(got) != expect_fault:
             print(f"SELF-TEST FAIL: {title}: {got}")
             bad += 1
+    if not {"docs/ada.md", "cobol/README.md"} <= set(STRICT_PAGES):
+        print("SELF-TEST FAIL: Ada and COBOL pages are strict")
+        bad += 1
     if public_names("pub use a::{b_c, D};\npub use e::f_g;\n") != ["b_c", "f_g"]:
         print("SELF-TEST FAIL: public_names")
         bad += 1
@@ -236,7 +240,7 @@ def main() -> int:
     ref_text = ref_path.read_text()
     top = (
         "README.md", "python/README.md", "wasm/js/README.md", "go/README.md", "r/README.md",
-        "java/README.md", "csharp/README.md", "fortran/README.md",
+        "java/README.md", "csharp/README.md", "fortran/README.md", "cobol/README.md",
     )
     files = [root / p for p in top]
     files.append(root / "docs/guide/numbers-with-an-uncertainty.md")

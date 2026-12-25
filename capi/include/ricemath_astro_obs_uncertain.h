@@ -250,6 +250,14 @@ int32_t rm_astroobs_signal_to_noise_ccd_propagate(const double *value, const dou
 int32_t rm_astroobs_exposure_time_ccd_propagate(const double *value, const double *std_dev, const double *corr, double *out_value, double *out_std_dev, int32_t *out_note, double *out_grad, rm_astroobs_error_detail *detail);
 int32_t rm_astroobs_limiting_source_rate_ccd_propagate(const double *value, const double *std_dev, const double *corr, double *out_value, double *out_std_dev, int32_t *out_note, double *out_grad, rm_astroobs_error_detail *detail);
 
+/* Functions that take the settings block (see ricemath_astroobs_settings.h). The block comes first.
+ * There is no _f32 form: the plain _with functions work in double only. The standard deviation of
+ * the constants in the block adds to the result. */
+int32_t rm_astroobs_dust_extinction_magnitude_with_u(const uint8_t *settings, double wavelength_um, rm_measured colour_excess, rm_measured_out *out, rm_astroobs_error_detail *detail);
+int32_t rm_astroobs_stellar_colour_excess_with_u(const uint8_t *settings, rm_measured nebular_colour_excess, rm_measured_out *out, rm_astroobs_error_detail *detail);
+int32_t rm_astroobs_dust_extinction_magnitude_with_propagate(const uint8_t *settings, double wavelength_um, const double *value, const double *std_dev, const double *corr, double *out_value, double *out_std_dev, int32_t *out_note, double *out_grad, rm_astroobs_error_detail *detail);
+int32_t rm_astroobs_stellar_colour_excess_with_propagate(const uint8_t *settings, const double *value, const double *std_dev, const double *corr, double *out_value, double *out_std_dev, int32_t *out_note, double *out_grad, rm_astroobs_error_detail *detail);
+
 #ifdef __cplusplus
 }
 #endif

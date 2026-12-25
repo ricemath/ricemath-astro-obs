@@ -37,7 +37,1613 @@ a note: read it after every call. The example `cobol/tests/note_example.cob` doe
 Test: `cobol/build.sh` builds `target/cobol/uncertain64` (run with `tests/data/uncertain_reference.tsv`) and
 `note_example`. The Rust test `tests/cobol_uncertain.rs` runs both.
 
-## Tests in the gate
+
+## Dust and spectrum functions
+
+The COBOL binding does not have the 16 functions of dust curves and spectrum conventions yet (`dust_extinction_ratio`, `dust_extinction_coefficient`, `dust_extinction_magnitude`, `flux_corrected_for_extinction`, `colour_excess_from_line_ratio`, `stellar_colour_excess`, `air_refractivity`, `air_wavelength_from_vacuum`, `vacuum_wavelength_from_air`, `velocity_from_redshift`, `redshift_from_velocity`, `velocity_from_wavelength`, `line_width_km_s`, `line_width_intrinsic`, `k_correction_power_law` and `log10_nu_l_nu`). The reason: nine of them take a whole number that picks the curve, the air set or the velocity convention, and none of them has a single-precision form, but the generated entries of The COBOL binding give each function a double and a single form. Call them from the C library, which has them.
+
+## Settings
+
+Settings are not available here. The record of settings and its config text are in the Rust crate, the C library and the packages for Python, R, Perl, Java, C# and MATLAB.
+
+## Functions
+
+Each section below is a call of `RMCALL64` (double) or `RMCALL32` (single). The calls use the same set of variables as `cobol/tests/page_plain.cob`.
+
+### `airmass_plane_parallel`
+
+**In plain words:** Tells you how much air a star's light crosses when you treat the air as a flat sheet. Use it for stars that are not near the horizon.
+
+**COBOL call:** `CALL STATIC "RMCALL64" USING WS-NAME WS-N WS-ARGS WS-OUTS RM-ASTROOBS-ERROR-DETAIL WS-RC` with `WS-NAME` set to `airmass_plane_parallel` (the `RMCALL32` form takes single-precision numbers).
+
+```cobol
+           MOVE "airmass_plane_parallel" TO WS-NAME
+           MOVE 1 TO WS-N
+           MOVE <zenith> TO WS-A(1)
+```
+
+**Types:** `WS-NAME` is `PIC X(40)`, `WS-N` is `BINARY-LONG`, `WS-ARGS` is a table of up to 64 `COMP-2`, `WS-OUTS` is a table of 2 `COMP-2`, `WS-RC` is `BINARY-LONG`.
+
+**Inputs:**
+- `zenith`: angle from straight overhead, in radians. At least 0 and less than pi/2 (about 1.5708).
+
+**Result:** `WS-OUT(1)` has the value. Result: dimensionless.
+
+**Errors:** Fails with `InvalidInput` when `zenith` is not a finite number, is below 0, or is pi/2 or more. Fails with `NoValue` when the result is too large for the number type. `WS-RC` is 0 when the call is good. Another value is the status code of the C library, and `RM-ASTROOBS-ERROR-DETAIL` has the field and the reason. A failed call leaves `WS-OUTS` unchanged.
+
+### `airmass_spherical`
+
+**In plain words:** Tells you how much air a star's light crosses when the air is a round shell of equal density around the planet. Use it when the star is close to the horizon.
+
+**COBOL call:** `CALL STATIC "RMCALL64" USING WS-NAME WS-N WS-ARGS WS-OUTS RM-ASTROOBS-ERROR-DETAIL WS-RC` with `WS-NAME` set to `airmass_spherical` (the `RMCALL32` form takes single-precision numbers).
+
+```cobol
+           MOVE "airmass_spherical" TO WS-NAME
+           MOVE 2 TO WS-N
+           MOVE <zenith> TO WS-A(1)
+           MOVE <radius_ratio> TO WS-A(2)
+```
+
+**Types:** `WS-NAME` is `PIC X(40)`, `WS-N` is `BINARY-LONG`, `WS-ARGS` is a table of up to 64 `COMP-2`, `WS-OUTS` is a table of 2 `COMP-2`, `WS-RC` is `BINARY-LONG`.
+
+**Inputs:**
+- `zenith`: angle from straight overhead, in radians. From 0 to pi/2, including pi/2.
+- `radius_ratio`: planet radius divided by the height of the air shell. It has no unit. It must be above 0 and at most the largest number of the type divided by 4. Use one length unit for both lengths.
+
+**Result:** `WS-OUT(1)` has the value. Result: dimensionless.
+
+**Errors:** Fails with `InvalidInput` when `zenith` or `radius_ratio` is outside its range. Fails with `NoValue` when the result is not finite. `WS-RC` is 0 when the call is good. Another value is the status code of the C library, and `RM-ASTROOBS-ERROR-DETAIL` has the field and the reason. A failed call leaves `WS-OUTS` unchanged.
+
+### `airmass_exponential`
+
+**In plain words:** Tells you how much air a star's light crosses when the air gets thinner with height, as real air does. Use it for the best airmass near the horizon.
+
+**COBOL call:** `CALL STATIC "RMCALL64" USING WS-NAME WS-N WS-ARGS WS-OUTS RM-ASTROOBS-ERROR-DETAIL WS-RC` with `WS-NAME` set to `airmass_exponential` (the `RMCALL32` form takes single-precision numbers).
+
+```cobol
+           MOVE "airmass_exponential" TO WS-NAME
+           MOVE 2 TO WS-N
+           MOVE <zenith> TO WS-A(1)
+           MOVE <radius_ratio> TO WS-A(2)
+```
+
+**Types:** `WS-NAME` is `PIC X(40)`, `WS-N` is `BINARY-LONG`, `WS-ARGS` is a table of up to 64 `COMP-2`, `WS-OUTS` is a table of 2 `COMP-2`, `WS-RC` is `BINARY-LONG`.
+
+**Inputs:**
+- `zenith`: angle from straight overhead, in radians. From 0 to pi/2, including pi/2.
+- `radius_ratio`: planet radius divided by the scale height (the height over which the air density falls by a factor of e). It has no unit. It must be above 0 and at most the largest number of the type divided by 4.
+
+**Result:** `WS-OUT(1)` has the value. Result: dimensionless.
+
+**Errors:** Fails with `InvalidInput` when `zenith` or `radius_ratio` is outside its range. Fails with `NoValue` when the result is not finite. `WS-RC` is 0 when the call is good. Another value is the status code of the C library, and `RM-ASTROOBS-ERROR-DETAIL` has the field and the reason. A failed call leaves `WS-OUTS` unchanged.
+
+### `airmass_young_irvine`
+
+**In plain words:** Gives how much air a star's light crosses, for a true zenith angle, by the Young and Irvine fit. Use it up to 80 degrees from the zenith.
+
+**COBOL call:** `CALL STATIC "RMCALL64" USING WS-NAME WS-N WS-ARGS WS-OUTS RM-ASTROOBS-ERROR-DETAIL WS-RC` with `WS-NAME` set to `airmass_young_irvine` (the `RMCALL32` form takes single-precision numbers).
+
+```cobol
+           MOVE "airmass_young_irvine" TO WS-NAME
+           MOVE 1 TO WS-N
+           MOVE <zenith> TO WS-A(1)
+```
+
+**Types:** `WS-NAME` is `PIC X(40)`, `WS-N` is `BINARY-LONG`, `WS-ARGS` is a table of up to 64 `COMP-2`, `WS-OUTS` is a table of 2 `COMP-2`, `WS-RC` is `BINARY-LONG`.
+
+**Inputs:**
+- `zenith`: angle from straight overhead, in radians. `zenith` from 0 to 80 degrees, including both.
+
+**Result:** `WS-OUT(1)` has the value. Result: dimensionless.
+
+**Errors:** Fails with `InvalidInput` when `zenith` is outside its range or is not finite. Fails with `NoValue` when the result is not finite. `WS-RC` is 0 when the call is good. Another value is the status code of the C library, and `RM-ASTROOBS-ERROR-DETAIL` has the field and the reason. A failed call leaves `WS-OUTS` unchanged.
+
+### `airmass_hardie`
+
+**In plain words:** Gives how much air a star's light crosses, for an apparent zenith angle, by the Hardie fit. Use it up to 85 degrees from the zenith.
+
+**COBOL call:** `CALL STATIC "RMCALL64" USING WS-NAME WS-N WS-ARGS WS-OUTS RM-ASTROOBS-ERROR-DETAIL WS-RC` with `WS-NAME` set to `airmass_hardie` (the `RMCALL32` form takes single-precision numbers).
+
+```cobol
+           MOVE "airmass_hardie" TO WS-NAME
+           MOVE 1 TO WS-N
+           MOVE <zenith> TO WS-A(1)
+```
+
+**Types:** `WS-NAME` is `PIC X(40)`, `WS-N` is `BINARY-LONG`, `WS-ARGS` is a table of up to 64 `COMP-2`, `WS-OUTS` is a table of 2 `COMP-2`, `WS-RC` is `BINARY-LONG`.
+
+**Inputs:**
+- `zenith`: angle from straight overhead, in radians. `zenith` from 0 to 85 degrees, including both.
+
+**Result:** `WS-OUT(1)` has the value. Result: dimensionless.
+
+**Errors:** Fails with `InvalidInput` when `zenith` is outside its range or is not finite. Fails with `NoValue` when the result is not finite. `WS-RC` is 0 when the call is good. Another value is the status code of the C library, and `RM-ASTROOBS-ERROR-DETAIL` has the field and the reason. A failed call leaves `WS-OUTS` unchanged.
+
+### `airmass_rozenberg`
+
+**In plain words:** Gives how much air a star's light crosses, for an apparent zenith angle, by the Rozenberg fit. Use it from the zenith to the horizon; it gives 40 at the horizon.
+
+**COBOL call:** `CALL STATIC "RMCALL64" USING WS-NAME WS-N WS-ARGS WS-OUTS RM-ASTROOBS-ERROR-DETAIL WS-RC` with `WS-NAME` set to `airmass_rozenberg` (the `RMCALL32` form takes single-precision numbers).
+
+```cobol
+           MOVE "airmass_rozenberg" TO WS-NAME
+           MOVE 1 TO WS-N
+           MOVE <zenith> TO WS-A(1)
+```
+
+**Types:** `WS-NAME` is `PIC X(40)`, `WS-N` is `BINARY-LONG`, `WS-ARGS` is a table of up to 64 `COMP-2`, `WS-OUTS` is a table of 2 `COMP-2`, `WS-RC` is `BINARY-LONG`.
+
+**Inputs:**
+- `zenith`: angle from straight overhead, in radians. `zenith` from 0 to pi/2 radians, including both.
+
+**Result:** `WS-OUT(1)` has the value. Result: dimensionless.
+
+**Errors:** Fails with `InvalidInput` when `zenith` is outside its range or is not finite. Fails with `NoValue` when the result is not finite. `WS-RC` is 0 when the call is good. Another value is the status code of the C library, and `RM-ASTROOBS-ERROR-DETAIL` has the field and the reason. A failed call leaves `WS-OUTS` unchanged.
+
+### `airmass_kasten_young`
+
+**In plain words:** Gives how much air a star's light crosses, for an apparent zenith angle, by the Kasten and Young fit. Use it from the zenith to the horizon; it gives about 38 at the horizon.
+
+**COBOL call:** `CALL STATIC "RMCALL64" USING WS-NAME WS-N WS-ARGS WS-OUTS RM-ASTROOBS-ERROR-DETAIL WS-RC` with `WS-NAME` set to `airmass_kasten_young` (the `RMCALL32` form takes single-precision numbers).
+
+```cobol
+           MOVE "airmass_kasten_young" TO WS-NAME
+           MOVE 1 TO WS-N
+           MOVE <zenith> TO WS-A(1)
+```
+
+**Types:** `WS-NAME` is `PIC X(40)`, `WS-N` is `BINARY-LONG`, `WS-ARGS` is a table of up to 64 `COMP-2`, `WS-OUTS` is a table of 2 `COMP-2`, `WS-RC` is `BINARY-LONG`.
+
+**Inputs:**
+- `zenith`: angle from straight overhead, in radians. `zenith` from 0 to pi/2 radians, including both.
+
+**Result:** `WS-OUT(1)` has the value. Result: dimensionless.
+
+**Errors:** Fails with `InvalidInput` when `zenith` is outside its range or is not finite. Fails with `NoValue` when the result is not finite. `WS-RC` is 0 when the call is good. Another value is the status code of the C library, and `RM-ASTROOBS-ERROR-DETAIL` has the field and the reason. A failed call leaves `WS-OUTS` unchanged.
+
+### `airmass_young`
+
+**In plain words:** Gives how much air a star's light crosses, for a true zenith angle, by the Young fit of 1994. Use it from the zenith to the horizon.
+
+**COBOL call:** `CALL STATIC "RMCALL64" USING WS-NAME WS-N WS-ARGS WS-OUTS RM-ASTROOBS-ERROR-DETAIL WS-RC` with `WS-NAME` set to `airmass_young` (the `RMCALL32` form takes single-precision numbers).
+
+```cobol
+           MOVE "airmass_young" TO WS-NAME
+           MOVE 1 TO WS-N
+           MOVE <zenith> TO WS-A(1)
+```
+
+**Types:** `WS-NAME` is `PIC X(40)`, `WS-N` is `BINARY-LONG`, `WS-ARGS` is a table of up to 64 `COMP-2`, `WS-OUTS` is a table of 2 `COMP-2`, `WS-RC` is `BINARY-LONG`.
+
+**Inputs:**
+- `zenith`: angle from straight overhead, in radians. `zenith` from 0 to pi/2 radians, including both.
+
+**Result:** `WS-OUT(1)` has the value. Result: dimensionless.
+
+**Errors:** Fails with `InvalidInput` when `zenith` is outside its range or is not finite. Fails with `NoValue` when the result is not finite. `WS-RC` is 0 when the call is good. Another value is the status code of the C library, and `RM-ASTROOBS-ERROR-DETAIL` has the field and the reason. A failed call leaves `WS-OUTS` unchanged.
+
+### `airmass_pickering`
+
+**In plain words:** Gives how much air a star's light crosses, for an apparent zenith angle, by the Pickering fit. Use it from the zenith to the horizon; it gives about 38.8 at the horizon.
+
+**COBOL call:** `CALL STATIC "RMCALL64" USING WS-NAME WS-N WS-ARGS WS-OUTS RM-ASTROOBS-ERROR-DETAIL WS-RC` with `WS-NAME` set to `airmass_pickering` (the `RMCALL32` form takes single-precision numbers).
+
+```cobol
+           MOVE "airmass_pickering" TO WS-NAME
+           MOVE 1 TO WS-N
+           MOVE <zenith> TO WS-A(1)
+```
+
+**Types:** `WS-NAME` is `PIC X(40)`, `WS-N` is `BINARY-LONG`, `WS-ARGS` is a table of up to 64 `COMP-2`, `WS-OUTS` is a table of 2 `COMP-2`, `WS-RC` is `BINARY-LONG`.
+
+**Inputs:**
+- `zenith`: angle from straight overhead, in radians. `zenith` from 0 to pi/2 radians, including both.
+
+**Result:** `WS-OUT(1)` has the value. Result: dimensionless.
+
+**Errors:** Fails with `InvalidInput` when `zenith` is outside its range or is not finite. Fails with `NoValue` when the result is not finite. `WS-RC` is 0 when the call is good. Another value is the status code of the C library, and `RM-ASTROOBS-ERROR-DETAIL` has the field and the reason. A failed call leaves `WS-OUTS` unchanged.
+
+### `observed_magnitude`
+
+**In plain words:** Tells you how faint a star looks from the ground, when you know its brightness above the air. Use it to plan an observation.
+
+**COBOL call:** `CALL STATIC "RMCALL64" USING WS-NAME WS-N WS-ARGS WS-OUTS RM-ASTROOBS-ERROR-DETAIL WS-RC` with `WS-NAME` set to `observed_magnitude` (the `RMCALL32` form takes single-precision numbers).
+
+```cobol
+           MOVE "observed_magnitude" TO WS-NAME
+           MOVE 3 TO WS-N
+           MOVE <magnitude> TO WS-A(1)
+           MOVE <coefficient> TO WS-A(2)
+           MOVE <airmass> TO WS-A(3)
+```
+
+**Types:** `WS-NAME` is `PIC X(40)`, `WS-N` is `BINARY-LONG`, `WS-ARGS` is a table of up to 64 `COMP-2`, `WS-OUTS` is a table of 2 `COMP-2`, `WS-RC` is `BINARY-LONG`.
+
+**Inputs:**
+- `magnitude`: brightness above the air, in magnitudes. Any finite number.
+- `coefficient`: extinction in magnitudes for each unit of airmass. Any finite number.
+- `airmass`: no unit. Finite and at least 0.
+
+**Result:** `WS-OUT(1)` has the value. Result: magnitudes.
+
+**Errors:** Fails with `InvalidInput` when an input is not finite, or `airmass` is below 0. Fails with `NoValue` when the result is not finite. `WS-RC` is 0 when the call is good. Another value is the status code of the C library, and `RM-ASTROOBS-ERROR-DETAIL` has the field and the reason. A failed call leaves `WS-OUTS` unchanged.
+
+### `extra_atmospheric_magnitude`
+
+**In plain words:** Tells you how bright a star is above the air, when you measured it from the ground. Use it to remove the loss of light in the air.
+
+**COBOL call:** `CALL STATIC "RMCALL64" USING WS-NAME WS-N WS-ARGS WS-OUTS RM-ASTROOBS-ERROR-DETAIL WS-RC` with `WS-NAME` set to `extra_atmospheric_magnitude` (the `RMCALL32` form takes single-precision numbers).
+
+```cobol
+           MOVE "extra_atmospheric_magnitude" TO WS-NAME
+           MOVE 3 TO WS-N
+           MOVE <magnitude> TO WS-A(1)
+           MOVE <coefficient> TO WS-A(2)
+           MOVE <airmass> TO WS-A(3)
+```
+
+**Types:** `WS-NAME` is `PIC X(40)`, `WS-N` is `BINARY-LONG`, `WS-ARGS` is a table of up to 64 `COMP-2`, `WS-OUTS` is a table of 2 `COMP-2`, `WS-RC` is `BINARY-LONG`.
+
+**Inputs:**
+- `magnitude`: measured brightness, in magnitudes. Any finite number.
+- `coefficient`: extinction in magnitudes for each unit of airmass. Any finite number.
+- `airmass`: no unit. Finite and at least 0.
+
+**Result:** `WS-OUT(1)` has the value. Result: magnitudes.
+
+**Errors:** Fails with `InvalidInput` when an input is not finite, or `airmass` is below 0. Fails with `NoValue` when the result is not finite. `WS-RC` is 0 when the call is good. Another value is the status code of the C library, and `RM-ASTROOBS-ERROR-DETAIL` has the field and the reason. A failed call leaves `WS-OUTS` unchanged.
+
+### `transmission`
+
+**In plain words:** Tells you what part of the light gets through the air. A result of 0.8 means that 80 percent of the light arrives.
+
+**COBOL call:** `CALL STATIC "RMCALL64" USING WS-NAME WS-N WS-ARGS WS-OUTS RM-ASTROOBS-ERROR-DETAIL WS-RC` with `WS-NAME` set to `transmission` (the `RMCALL32` form takes single-precision numbers).
+
+```cobol
+           MOVE "transmission" TO WS-NAME
+           MOVE 2 TO WS-N
+           MOVE <optical_depth> TO WS-A(1)
+           MOVE <airmass> TO WS-A(2)
+```
+
+**Types:** `WS-NAME` is `PIC X(40)`, `WS-N` is `BINARY-LONG`, `WS-ARGS` is a table of up to 64 `COMP-2`, `WS-OUTS` is a table of 2 `COMP-2`, `WS-RC` is `BINARY-LONG`.
+
+**Inputs:**
+- `optical_depth`: how opaque the air is. No unit. Finite and at least 0.
+- `airmass`: no unit. Finite and at least 0.
+
+**Result:** `WS-OUT(1)` has the value. Result: dimensionless.
+
+**Errors:** Fails with `InvalidInput` when `optical_depth` or `airmass` is not finite or is below 0. Fails with `NoValue` when the result is not finite. `WS-RC` is 0 when the call is good. Another value is the status code of the C library, and `RM-ASTROOBS-ERROR-DETAIL` has the field and the reason. A failed call leaves `WS-OUTS` unchanged.
+
+### `extinction_from_optical_depth`
+
+**In plain words:** Changes the opaqueness of the air into the extinction in magnitudes. Use it when a source gives you one and you need the other.
+
+**COBOL call:** `CALL STATIC "RMCALL64" USING WS-NAME WS-N WS-ARGS WS-OUTS RM-ASTROOBS-ERROR-DETAIL WS-RC` with `WS-NAME` set to `extinction_from_optical_depth` (the `RMCALL32` form takes single-precision numbers).
+
+```cobol
+           MOVE "extinction_from_optical_depth" TO WS-NAME
+           MOVE 1 TO WS-N
+           MOVE <optical_depth> TO WS-A(1)
+```
+
+**Types:** `WS-NAME` is `PIC X(40)`, `WS-N` is `BINARY-LONG`, `WS-ARGS` is a table of up to 64 `COMP-2`, `WS-OUTS` is a table of 2 `COMP-2`, `WS-RC` is `BINARY-LONG`.
+
+**Inputs:**
+- `optical_depth`: how opaque the air is. No unit. Any finite number, also below 0.
+
+**Result:** `WS-OUT(1)` has the value. Result: magnitudes per airmass.
+
+**Errors:** Fails with `InvalidInput` when `optical_depth` is not finite. Fails with `NoValue` when the result is not finite. `WS-RC` is 0 when the call is good. Another value is the status code of the C library, and `RM-ASTROOBS-ERROR-DETAIL` has the field and the reason. A failed call leaves `WS-OUTS` unchanged.
+
+### `optical_depth_from_extinction`
+
+**In plain words:** Changes the extinction in magnitudes into the opaqueness of the air. It is the reverse of `extinction_from_optical_depth`.
+
+**COBOL call:** `CALL STATIC "RMCALL64" USING WS-NAME WS-N WS-ARGS WS-OUTS RM-ASTROOBS-ERROR-DETAIL WS-RC` with `WS-NAME` set to `optical_depth_from_extinction` (the `RMCALL32` form takes single-precision numbers).
+
+```cobol
+           MOVE "optical_depth_from_extinction" TO WS-NAME
+           MOVE 1 TO WS-N
+           MOVE <coefficient> TO WS-A(1)
+```
+
+**Types:** `WS-NAME` is `PIC X(40)`, `WS-N` is `BINARY-LONG`, `WS-ARGS` is a table of up to 64 `COMP-2`, `WS-OUTS` is a table of 2 `COMP-2`, `WS-RC` is `BINARY-LONG`.
+
+**Inputs:**
+- `coefficient`: extinction in magnitudes for each unit of airmass. Any finite number.
+
+**Result:** `WS-OUT(1)` has the value. Result: dimensionless.
+
+**Errors:** Fails with `InvalidInput` when `coefficient` is not finite. Fails with `NoValue` when the result is not finite. `WS-RC` is 0 when the call is good. Another value is the status code of the C library, and `RM-ASTROOBS-ERROR-DETAIL` has the field and the reason. A failed call leaves `WS-OUTS` unchanged.
+
+### `optical_depth_power_law`
+
+**In plain words:** Tells you how thick the haze is at one color of light, when you know how thick it is at another color. Use it for dust and smoke in the air.
+
+**COBOL call:** `CALL STATIC "RMCALL64" USING WS-NAME WS-N WS-ARGS WS-OUTS RM-ASTROOBS-ERROR-DETAIL WS-RC` with `WS-NAME` set to `optical_depth_power_law` (the `RMCALL32` form takes single-precision numbers).
+
+```cobol
+           MOVE "optical_depth_power_law" TO WS-NAME
+           MOVE 4 TO WS-N
+           MOVE <tau_ref> TO WS-A(1)
+           MOVE <wavelength> TO WS-A(2)
+           MOVE <wavelength_ref> TO WS-A(3)
+           MOVE <exponent> TO WS-A(4)
+```
+
+**Types:** `WS-NAME` is `PIC X(40)`, `WS-N` is `BINARY-LONG`, `WS-ARGS` is a table of up to 64 `COMP-2`, `WS-OUTS` is a table of 2 `COMP-2`, `WS-RC` is `BINARY-LONG`.
+
+**Inputs:**
+- `tau_ref`: optical depth at the reference color. Finite and at least 0.
+- `wavelength`: the color you want, in any length unit. Finite and above 0.
+- `wavelength_ref`: the reference color, in the same unit. Finite and above 0.
+- `exponent`: the Angstrom exponent. It has no unit. Finite, and it may be negative.
+
+**Result:** `WS-OUT(1)` has the value. Result: dimensionless.
+
+**Errors:** Fails with `InvalidInput` when `tau_ref` is not finite or is below 0, when a wavelength is not finite or is not above 0, or when `exponent` is not finite. The inputs are checked in that order. Fails with `NoValue` when the result is not finite. `WS-RC` is 0 when the call is good. Another value is the status code of the C library, and `RM-ASTROOBS-ERROR-DETAIL` has the field and the reason. A failed call leaves `WS-OUTS` unchanged.
+
+### `angstrom_exponent`
+
+**In plain words:** Tells you how fast the haze changes with color, from two optical depths measured at two colors.
+
+**COBOL call:** `CALL STATIC "RMCALL64" USING WS-NAME WS-N WS-ARGS WS-OUTS RM-ASTROOBS-ERROR-DETAIL WS-RC` with `WS-NAME` set to `angstrom_exponent` (the `RMCALL32` form takes single-precision numbers).
+
+```cobol
+           MOVE "angstrom_exponent" TO WS-NAME
+           MOVE 4 TO WS-N
+           MOVE <tau_1> TO WS-A(1)
+           MOVE <wavelength_1> TO WS-A(2)
+           MOVE <tau_2> TO WS-A(3)
+           MOVE <wavelength_2> TO WS-A(4)
+```
+
+**Types:** `WS-NAME` is `PIC X(40)`, `WS-N` is `BINARY-LONG`, `WS-ARGS` is a table of up to 64 `COMP-2`, `WS-OUTS` is a table of 2 `COMP-2`, `WS-RC` is `BINARY-LONG`.
+
+**Inputs:**
+- `tau_1`: optical depth at the first color. Finite and above 0.
+- `wavelength_1`: the first color, in any length unit. Finite and above 0.
+- `tau_2`: optical depth at the second color. Finite and above 0.
+- `wavelength_2`: the second color, in the same unit. Finite and above 0.
+
+**Result:** `WS-OUT(1)` has the value. Result: dimensionless.
+
+**Errors:** Fails with `InvalidInput` when a depth or a wavelength is not finite or is not above 0. The inputs are checked in argument order. Fails with `NoValue` when the two wavelengths are equal, or when the result is not finite. `WS-RC` is 0 when the call is good. Another value is the status code of the C library, and `RM-ASTROOBS-ERROR-DETAIL` has the field and the reason. A failed call leaves `WS-OUTS` unchanged.
+
+### `rayleigh_optical_depth`
+
+**In plain words:** Tells you how much the air molecules themselves dim the light at one color, scaled from a known value for a given air pressure.
+
+**COBOL call:** `CALL STATIC "RMCALL64" USING WS-NAME WS-N WS-ARGS WS-OUTS RM-ASTROOBS-ERROR-DETAIL WS-RC` with `WS-NAME` set to `rayleigh_optical_depth` (the `RMCALL32` form takes single-precision numbers).
+
+```cobol
+           MOVE "rayleigh_optical_depth" TO WS-NAME
+           MOVE 5 TO WS-N
+           MOVE <tau_ref> TO WS-A(1)
+           MOVE <wavelength> TO WS-A(2)
+           MOVE <wavelength_ref> TO WS-A(3)
+           MOVE <pressure> TO WS-A(4)
+           MOVE <pressure_ref> TO WS-A(5)
+```
+
+**Types:** `WS-NAME` is `PIC X(40)`, `WS-N` is `BINARY-LONG`, `WS-ARGS` is a table of up to 64 `COMP-2`, `WS-OUTS` is a table of 2 `COMP-2`, `WS-RC` is `BINARY-LONG`.
+
+**Inputs:**
+- `tau_ref`: optical depth at the reference color and pressure. Finite and at least 0.
+- `wavelength`: the color you want, in any length unit. Finite and above 0.
+- `wavelength_ref`: the reference color, in the same unit. Finite and above 0.
+- `pressure`: the air pressure at your site, in any pressure unit. Finite and at least 0.
+- `pressure_ref`: the reference pressure, in the same unit. Finite and above 0.
+
+**Result:** `WS-OUT(1)` has the value. Result: dimensionless.
+
+**Errors:** Fails with `InvalidInput` when an input is not finite or is outside its range. Fails with `NoValue` when the result is not finite. `WS-RC` is 0 when the call is good. Another value is the status code of the C library, and `RM-ASTROOBS-ERROR-DETAIL` has the field and the reason. A failed call leaves `WS-OUTS` unchanged.
+
+### `langley_fit`
+
+**In plain words:** Finds how much the air dims starlight, from a set of measurements of one star at different heights in the sky. Use it to find the extinction of a night.
+
+**COBOL call:** `CALL STATIC "RMCALL64" USING WS-NAME WS-N WS-ARGS WS-OUTS RM-ASTROOBS-ERROR-DETAIL WS-RC` with `WS-NAME` set to `langley_fit` (the `RMCALL32` form takes single-precision numbers).
+
+```cobol
+           MOVE "langley_fit" TO WS-NAME
+```
+
+**Types:** `WS-NAME` is `PIC X(40)`, `WS-N` is `BINARY-LONG` (the count of numbers in `WS-ARGS`), `WS-ARGS` is a table of up to 64 `COMP-2`, `WS-OUTS` is a table of 2 `COMP-2`, `WS-RC` is `BINARY-LONG`. Give the two lists one after the other in `WS-ARGS` (first list, then second list, same length), then the scalars.
+
+**Inputs:**
+- `airmass`: a list of airmass values. No unit. Finite. At least 2 values. They must not all be equal.
+- `magnitude`: a list of measured magnitudes, one for each airmass value. Finite. It must have the same length as `airmass`.
+
+**Result:** `WS-OUT(1)` has the slope and `WS-OUT(2)` has the intercept. Result: magnitudes per airmass and magnitudes.
+
+**Errors:** Fails with `InvalidInput` when the lists have different lengths, have fewer than 2 values, or hold a value that is not finite. Fails with `NoValue` when all airmass values are equal or the result is not finite. `WS-RC` is 0 when the call is good. Another value is the status code of the C library, and `RM-ASTROOBS-ERROR-DETAIL` has the field and the reason. A failed call leaves `WS-OUTS` unchanged.
+
+### `ab_magnitude`
+
+**In plain words:** Gives the AB magnitude of a source, when you know how much light it sends for each unit of frequency. Use it to compare brightness in the AB system.
+
+**COBOL call:** `CALL STATIC "RMCALL64" USING WS-NAME WS-N WS-ARGS WS-OUTS RM-ASTROOBS-ERROR-DETAIL WS-RC` with `WS-NAME` set to `ab_magnitude` (the `RMCALL32` form takes single-precision numbers).
+
+```cobol
+           MOVE "ab_magnitude" TO WS-NAME
+           MOVE 1 TO WS-N
+           MOVE <flux_density> TO WS-A(1)
+```
+
+**Types:** `WS-NAME` is `PIC X(40)`, `WS-N` is `BINARY-LONG`, `WS-ARGS` is a table of up to 64 `COMP-2`, `WS-OUTS` is a table of 2 `COMP-2`, `WS-RC` is `BINARY-LONG`.
+
+**Inputs:**
+- `flux_density`: flux density per unit of frequency, in jansky. Finite and above 0.
+
+**Result:** `WS-OUT(1)` has the value. Result: magnitudes (flux density in Jy).
+
+**Errors:** Fails with `InvalidInput` when `flux_density` is not finite or is 0 or below. Fails with `NoValue` when the result is not finite. `WS-RC` is 0 when the call is good. Another value is the status code of the C library, and `RM-ASTROOBS-ERROR-DETAIL` has the field and the reason. A failed call leaves `WS-OUTS` unchanged.
+
+### `flux_density_from_ab`
+
+**In plain words:** Gives the flux density in jansky of a source, when you know its AB magnitude. It is the reverse of `ab_magnitude`.
+
+**COBOL call:** `CALL STATIC "RMCALL64" USING WS-NAME WS-N WS-ARGS WS-OUTS RM-ASTROOBS-ERROR-DETAIL WS-RC` with `WS-NAME` set to `flux_density_from_ab` (the `RMCALL32` form takes single-precision numbers).
+
+```cobol
+           MOVE "flux_density_from_ab" TO WS-NAME
+           MOVE 1 TO WS-N
+           MOVE <magnitude> TO WS-A(1)
+```
+
+**Types:** `WS-NAME` is `PIC X(40)`, `WS-N` is `BINARY-LONG`, `WS-ARGS` is a table of up to 64 `COMP-2`, `WS-OUTS` is a table of 2 `COMP-2`, `WS-RC` is `BINARY-LONG`.
+
+**Inputs:**
+- `magnitude`: AB magnitude. Any finite number.
+
+**Result:** `WS-OUT(1)` has the value. Result: Jy.
+
+**Errors:** Fails with `InvalidInput` when `magnitude` is not finite. Fails with `NoValue` when the result is too large or not finite. `WS-RC` is 0 when the call is good. Another value is the status code of the C library, and `RM-ASTROOBS-ERROR-DETAIL` has the field and the reason. A failed call leaves `WS-OUTS` unchanged.
+
+### `st_magnitude`
+
+**In plain words:** Gives the ST magnitude of a source, when you know how much light it sends for each unit of wavelength. Use it to compare brightness in the ST system.
+
+**COBOL call:** `CALL STATIC "RMCALL64" USING WS-NAME WS-N WS-ARGS WS-OUTS RM-ASTROOBS-ERROR-DETAIL WS-RC` with `WS-NAME` set to `st_magnitude` (the `RMCALL32` form takes single-precision numbers).
+
+```cobol
+           MOVE "st_magnitude" TO WS-NAME
+           MOVE 1 TO WS-N
+           MOVE <flux_density> TO WS-A(1)
+```
+
+**Types:** `WS-NAME` is `PIC X(40)`, `WS-N` is `BINARY-LONG`, `WS-ARGS` is a table of up to 64 `COMP-2`, `WS-OUTS` is a table of 2 `COMP-2`, `WS-RC` is `BINARY-LONG`.
+
+**Inputs:**
+- `flux_density`: flux density per unit of wavelength, in erg per second per square centimetre per angstrom. Finite and above 0.
+
+**Result:** `WS-OUT(1)` has the value. Result: magnitudes (flux density in erg s^-1 cm^-2 A^-1).
+
+**Errors:** Fails with `InvalidInput` when `flux_density` is not finite or is 0 or below. Fails with `NoValue` when the result is not finite. `WS-RC` is 0 when the call is good. Another value is the status code of the C library, and `RM-ASTROOBS-ERROR-DETAIL` has the field and the reason. A failed call leaves `WS-OUTS` unchanged.
+
+### `flux_density_from_st`
+
+**In plain words:** Gives the flux density per angstrom of a source, when you know its ST magnitude. It is the reverse of `st_magnitude`.
+
+**COBOL call:** `CALL STATIC "RMCALL64" USING WS-NAME WS-N WS-ARGS WS-OUTS RM-ASTROOBS-ERROR-DETAIL WS-RC` with `WS-NAME` set to `flux_density_from_st` (the `RMCALL32` form takes single-precision numbers).
+
+```cobol
+           MOVE "flux_density_from_st" TO WS-NAME
+           MOVE 1 TO WS-N
+           MOVE <magnitude> TO WS-A(1)
+```
+
+**Types:** `WS-NAME` is `PIC X(40)`, `WS-N` is `BINARY-LONG`, `WS-ARGS` is a table of up to 64 `COMP-2`, `WS-OUTS` is a table of 2 `COMP-2`, `WS-RC` is `BINARY-LONG`.
+
+**Inputs:**
+- `magnitude`: ST magnitude. Any finite number.
+
+**Result:** `WS-OUT(1)` has the value. Result: erg s^-1 cm^-2 A^-1.
+
+**Errors:** Fails with `InvalidInput` when `magnitude` is not finite. Fails with `NoValue` when the result is too large or not finite. `WS-RC` is 0 when the call is good. Another value is the status code of the C library, and `RM-ASTROOBS-ERROR-DETAIL` has the field and the reason. A failed call leaves `WS-OUTS` unchanged.
+
+### `flux_nu_from_lambda`
+
+**In plain words:** Changes a flux density for each unit of wavelength into a flux density for each unit of frequency. Use it when one catalogue gives wavelength and another gives frequency.
+
+**COBOL call:** `CALL STATIC "RMCALL64" USING WS-NAME WS-N WS-ARGS WS-OUTS RM-ASTROOBS-ERROR-DETAIL WS-RC` with `WS-NAME` set to `flux_nu_from_lambda` (the `RMCALL32` form takes single-precision numbers).
+
+```cobol
+           MOVE "flux_nu_from_lambda" TO WS-NAME
+           MOVE 2 TO WS-N
+           MOVE <flux_density> TO WS-A(1)
+           MOVE <wavelength> TO WS-A(2)
+```
+
+**Types:** `WS-NAME` is `PIC X(40)`, `WS-N` is `BINARY-LONG`, `WS-ARGS` is a table of up to 64 `COMP-2`, `WS-OUTS` is a table of 2 `COMP-2`, `WS-RC` is `BINARY-LONG`.
+
+**Inputs:**
+- `flux_density`: per unit of wavelength, in erg per second per square centimetre per angstrom. Any finite number, also below 0.
+- `wavelength`: in angstrom. Finite and above 0.
+
+**Result:** `WS-OUT(1)` has the value. Result: Jy (input in erg s^-1 cm^-2 A^-1, wavelength in angstrom).
+
+**Errors:** Fails with `InvalidInput` when `flux_density` is not finite, or `wavelength` is not finite or is 0 or below. Fails with `NoValue` when the result is not finite. `WS-RC` is 0 when the call is good. Another value is the status code of the C library, and `RM-ASTROOBS-ERROR-DETAIL` has the field and the reason. A failed call leaves `WS-OUTS` unchanged.
+
+### `flux_lambda_from_nu`
+
+**In plain words:** Changes a flux density for each unit of frequency into a flux density for each unit of wavelength. It is the reverse of `flux_nu_from_lambda`.
+
+**COBOL call:** `CALL STATIC "RMCALL64" USING WS-NAME WS-N WS-ARGS WS-OUTS RM-ASTROOBS-ERROR-DETAIL WS-RC` with `WS-NAME` set to `flux_lambda_from_nu` (the `RMCALL32` form takes single-precision numbers).
+
+```cobol
+           MOVE "flux_lambda_from_nu" TO WS-NAME
+           MOVE 2 TO WS-N
+           MOVE <flux_density> TO WS-A(1)
+           MOVE <wavelength> TO WS-A(2)
+```
+
+**Types:** `WS-NAME` is `PIC X(40)`, `WS-N` is `BINARY-LONG`, `WS-ARGS` is a table of up to 64 `COMP-2`, `WS-OUTS` is a table of 2 `COMP-2`, `WS-RC` is `BINARY-LONG`.
+
+**Inputs:**
+- `flux_density`: per unit of frequency, in jansky. Any finite number, also below 0.
+- `wavelength`: in angstrom. Finite and above 0.
+
+**Result:** `WS-OUT(1)` has the value. Result: erg s^-1 cm^-2 A^-1 (input in Jy, wavelength in angstrom).
+
+**Errors:** Fails with `InvalidInput` when `flux_density` is not finite, or `wavelength` is not finite or is 0 or below. Fails with `NoValue` when the result is not finite. `WS-RC` is 0 when the call is good. Another value is the status code of the C library, and `RM-ASTROOBS-ERROR-DETAIL` has the field and the reason. A failed call leaves `WS-OUTS` unchanged.
+
+### `zenith_distance`
+
+**In plain words:** Tells you how far an object is from straight overhead. Use it before you find the airmass.
+
+**COBOL call:** `CALL STATIC "RMCALL64" USING WS-NAME WS-N WS-ARGS WS-OUTS RM-ASTROOBS-ERROR-DETAIL WS-RC` with `WS-NAME` set to `zenith_distance` (the `RMCALL32` form takes single-precision numbers).
+
+```cobol
+           MOVE "zenith_distance" TO WS-NAME
+           MOVE 3 TO WS-N
+           MOVE <hour_angle> TO WS-A(1)
+           MOVE <declination> TO WS-A(2)
+           MOVE <latitude> TO WS-A(3)
+```
+
+**Types:** `WS-NAME` is `PIC X(40)`, `WS-N` is `BINARY-LONG`, `WS-ARGS` is a table of up to 64 `COMP-2`, `WS-OUTS` is a table of 2 `COMP-2`, `WS-RC` is `BINARY-LONG`.
+
+**Inputs:**
+- `hour_angle`: how far the object is west of the north-south line in the sky, in radians. Finite. West is positive.
+- `declination`: the angle of the object north of the sky equator, in radians. From minus pi/2 to pi/2.
+- `latitude`: the angle of the observer north of the Earth equator, in radians. From minus pi/2 to pi/2.
+
+**Result:** `WS-OUT(1)` has the value. Result: radians.
+
+**Errors:** Fails with `InvalidInput` when an input is not finite or is outside its range. Fails with `NoValue` when the result is not finite. `WS-RC` is 0 when the call is good. Another value is the status code of the C library, and `RM-ASTROOBS-ERROR-DETAIL` has the field and the reason. A failed call leaves `WS-OUTS` unchanged.
+
+### `parallactic_angle`
+
+**In plain words:** Tells you how the up direction of the sky tilts at an object. Use it to know how a picture turns, or how the air splits colours.
+
+**COBOL call:** `CALL STATIC "RMCALL64" USING WS-NAME WS-N WS-ARGS WS-OUTS RM-ASTROOBS-ERROR-DETAIL WS-RC` with `WS-NAME` set to `parallactic_angle` (the `RMCALL32` form takes single-precision numbers).
+
+```cobol
+           MOVE "parallactic_angle" TO WS-NAME
+           MOVE 3 TO WS-N
+           MOVE <hour_angle> TO WS-A(1)
+           MOVE <declination> TO WS-A(2)
+           MOVE <latitude> TO WS-A(3)
+```
+
+**Types:** `WS-NAME` is `PIC X(40)`, `WS-N` is `BINARY-LONG`, `WS-ARGS` is a table of up to 64 `COMP-2`, `WS-OUTS` is a table of 2 `COMP-2`, `WS-RC` is `BINARY-LONG`.
+
+**Inputs:**
+- `hour_angle`: how far the object is west of the north-south line in the sky, in radians. Finite. West is positive.
+- `declination`: the angle of the object north of the sky equator, in radians. From minus pi/2 to pi/2.
+- `latitude`: the angle of the observer north of the Earth equator, in radians. From minus pi/2 to pi/2.
+
+**Result:** `WS-OUT(1)` has the value. Result: radians.
+
+**Errors:** Fails with `InvalidInput` when an input is not finite or is outside its range. Fails with `NoValue` when the object is at the zenith, where the angle has no value, or when the result is not finite. `WS-RC` is 0 when the call is good. Another value is the status code of the C library, and `RM-ASTROOBS-ERROR-DETAIL` has the field and the reason. A failed call leaves `WS-OUTS` unchanged.
+
+### `hour_angle_at_zenith_distance`
+
+**In plain words:** Tells you when an object reaches a zenith distance that you choose. Use it to find the time window in which an object is high enough.
+
+**COBOL call:** `CALL STATIC "RMCALL64" USING WS-NAME WS-N WS-ARGS WS-OUTS RM-ASTROOBS-ERROR-DETAIL WS-RC` with `WS-NAME` set to `hour_angle_at_zenith_distance` (the `RMCALL32` form takes single-precision numbers).
+
+```cobol
+           MOVE "hour_angle_at_zenith_distance" TO WS-NAME
+           MOVE 3 TO WS-N
+           MOVE <zenith> TO WS-A(1)
+           MOVE <declination> TO WS-A(2)
+           MOVE <latitude> TO WS-A(3)
+```
+
+**Types:** `WS-NAME` is `PIC X(40)`, `WS-N` is `BINARY-LONG`, `WS-ARGS` is a table of up to 64 `COMP-2`, `WS-OUTS` is a table of 2 `COMP-2`, `WS-RC` is `BINARY-LONG`.
+
+**Inputs:**
+- `zenith`: wanted zenith distance, in radians. From 0 to pi.
+- `declination`: the angle of the object north of the sky equator, in radians. From minus pi/2 to pi/2.
+- `latitude`: the angle of the observer north of the Earth equator, in radians. From minus pi/2 to pi/2.
+
+**Result:** `WS-OUT(1)` has the value. Result: radians.
+
+**Errors:** Fails with `InvalidInput` when an input is not finite or is outside its range. Fails with `NoValue` when the object never reaches that zenith distance at this latitude. `WS-RC` is 0 when the call is good. Another value is the status code of the C library, and `RM-ASTROOBS-ERROR-DETAIL` has the field and the reason. A failed call leaves `WS-OUTS` unchanged.
+
+### `zenith_distance_rate`
+
+**In plain words:** Tells you how fast the angle from straight overhead changes as the sky turns, for an object at a given place.
+
+**COBOL call:** `CALL STATIC "RMCALL64" USING WS-NAME WS-N WS-ARGS WS-OUTS RM-ASTROOBS-ERROR-DETAIL WS-RC` with `WS-NAME` set to `zenith_distance_rate` (the `RMCALL32` form takes single-precision numbers).
+
+```cobol
+           MOVE "zenith_distance_rate" TO WS-NAME
+           MOVE 3 TO WS-N
+           MOVE <hour_angle> TO WS-A(1)
+           MOVE <declination> TO WS-A(2)
+           MOVE <latitude> TO WS-A(3)
+```
+
+**Types:** `WS-NAME` is `PIC X(40)`, `WS-N` is `BINARY-LONG`, `WS-ARGS` is a table of up to 64 `COMP-2`, `WS-OUTS` is a table of 2 `COMP-2`, `WS-RC` is `BINARY-LONG`.
+
+**Inputs:**
+- `hour_angle`: in radians. Finite.
+- `declination`: in radians, from -pi/2 to pi/2.
+- `latitude`: in radians, from -pi/2 to pi/2.
+
+**Result:** `WS-OUT(1)` has the value. Result: radians per radian of hour angle.
+
+**Errors:** Fails with `InvalidInput` when an input is outside its range, checked in argument order. Fails with `NoValue` when the object is at the zenith, when the denominator vanishes at the nadir, or when the result is not finite. `WS-RC` is 0 when the call is good. Another value is the status code of the C library, and `RM-ASTROOBS-ERROR-DETAIL` has the field and the reason. A failed call leaves `WS-OUTS` unchanged.
+
+### `parallactic_angle_rate`
+
+**In plain words:** Tells you how fast the picture turns on a telescope with an altitude and azimuth mount, as the sky moves.
+
+**COBOL call:** `CALL STATIC "RMCALL64" USING WS-NAME WS-N WS-ARGS WS-OUTS RM-ASTROOBS-ERROR-DETAIL WS-RC` with `WS-NAME` set to `parallactic_angle_rate` (the `RMCALL32` form takes single-precision numbers).
+
+```cobol
+           MOVE "parallactic_angle_rate" TO WS-NAME
+           MOVE 3 TO WS-N
+           MOVE <hour_angle> TO WS-A(1)
+           MOVE <declination> TO WS-A(2)
+           MOVE <latitude> TO WS-A(3)
+```
+
+**Types:** `WS-NAME` is `PIC X(40)`, `WS-N` is `BINARY-LONG`, `WS-ARGS` is a table of up to 64 `COMP-2`, `WS-OUTS` is a table of 2 `COMP-2`, `WS-RC` is `BINARY-LONG`.
+
+**Inputs:**
+- `hour_angle`: in radians. Finite.
+- `declination`: in radians, from -pi/2 to pi/2.
+- `latitude`: in radians, from -pi/2 to pi/2.
+
+**Result:** `WS-OUT(1)` has the value. Result: radians per radian of hour angle.
+
+**Errors:** Fails with `InvalidInput` when an input is outside its range, checked in argument order. Fails with `NoValue` when both direction parts are zero, or when the result is not finite. `WS-RC` is 0 when the call is good. Another value is the status code of the C library, and `RM-ASTROOBS-ERROR-DETAIL` has the field and the reason. A failed call leaves `WS-OUTS` unchanged.
+
+### `magnitude_from_flux_ratio`
+
+**In plain words:** Tells you the difference in magnitude between two sources, when you know how many times one is brighter than the other.
+
+**COBOL call:** `CALL STATIC "RMCALL64" USING WS-NAME WS-N WS-ARGS WS-OUTS RM-ASTROOBS-ERROR-DETAIL WS-RC` with `WS-NAME` set to `magnitude_from_flux_ratio` (the `RMCALL32` form takes single-precision numbers).
+
+```cobol
+           MOVE "magnitude_from_flux_ratio" TO WS-NAME
+           MOVE 1 TO WS-N
+           MOVE <ratio> TO WS-A(1)
+```
+
+**Types:** `WS-NAME` is `PIC X(40)`, `WS-N` is `BINARY-LONG`, `WS-ARGS` is a table of up to 64 `COMP-2`, `WS-OUTS` is a table of 2 `COMP-2`, `WS-RC` is `BINARY-LONG`.
+
+**Inputs:**
+- `ratio`: flux of the first source divided by flux of the second. No unit. Finite and above 0.
+
+**Result:** `WS-OUT(1)` has the value. Result: magnitudes.
+
+**Errors:** Fails with `InvalidInput` when `ratio` is not finite or is 0 or below. `WS-RC` is 0 when the call is good. Another value is the status code of the C library, and `RM-ASTROOBS-ERROR-DETAIL` has the field and the reason. A failed call leaves `WS-OUTS` unchanged.
+
+### `flux_ratio_from_magnitude`
+
+**In plain words:** Tells you how many times brighter one source is than another, when you know the difference in their magnitudes.
+
+**COBOL call:** `CALL STATIC "RMCALL64" USING WS-NAME WS-N WS-ARGS WS-OUTS RM-ASTROOBS-ERROR-DETAIL WS-RC` with `WS-NAME` set to `flux_ratio_from_magnitude` (the `RMCALL32` form takes single-precision numbers).
+
+```cobol
+           MOVE "flux_ratio_from_magnitude" TO WS-NAME
+           MOVE 1 TO WS-N
+           MOVE <magnitude_difference> TO WS-A(1)
+```
+
+**Types:** `WS-NAME` is `PIC X(40)`, `WS-N` is `BINARY-LONG`, `WS-ARGS` is a table of up to 64 `COMP-2`, `WS-OUTS` is a table of 2 `COMP-2`, `WS-RC` is `BINARY-LONG`.
+
+**Inputs:**
+- `magnitude_difference`: magnitude of the first source minus magnitude of the second, in magnitudes. Any finite number.
+
+**Result:** `WS-OUT(1)` has the value. Result: dimensionless.
+
+**Errors:** Fails with `InvalidInput` when `magnitude_difference` is not finite. Fails with `NoValue` when the result is too large or not finite. `WS-RC` is 0 when the call is good. Another value is the status code of the C library, and `RM-ASTROOBS-ERROR-DETAIL` has the field and the reason. A failed call leaves `WS-OUTS` unchanged.
+
+### `magnitude_sum`
+
+**In plain words:** Tells you the magnitude of two sources that you cannot see apart, for example a close pair of stars.
+
+**COBOL call:** `CALL STATIC "RMCALL64" USING WS-NAME WS-N WS-ARGS WS-OUTS RM-ASTROOBS-ERROR-DETAIL WS-RC` with `WS-NAME` set to `magnitude_sum` (the `RMCALL32` form takes single-precision numbers).
+
+```cobol
+           MOVE "magnitude_sum" TO WS-NAME
+           MOVE 2 TO WS-N
+           MOVE <magnitude_1> TO WS-A(1)
+           MOVE <magnitude_2> TO WS-A(2)
+```
+
+**Types:** `WS-NAME` is `PIC X(40)`, `WS-N` is `BINARY-LONG`, `WS-ARGS` is a table of up to 64 `COMP-2`, `WS-OUTS` is a table of 2 `COMP-2`, `WS-RC` is `BINARY-LONG`.
+
+**Inputs:**
+- `magnitude_1`: in magnitudes. Finite.
+- `magnitude_2`: in magnitudes, in the same system. Finite.
+
+**Result:** `WS-OUT(1)` has the value. Result: magnitudes.
+
+**Errors:** Fails with `InvalidInput` when an input is not finite. Fails with `NoValue` when the result is not finite. `WS-RC` is 0 when the call is good. Another value is the status code of the C library, and `RM-ASTROOBS-ERROR-DETAIL` has the field and the reason. A failed call leaves `WS-OUTS` unchanged.
+
+### `magnitude_total`
+
+**In plain words:** Tells you the magnitude of several sources that you cannot tell apart, when they share one magnitude system.
+
+**COBOL call:** `CALL STATIC "RMCALL64" USING WS-NAME WS-N WS-ARGS WS-OUTS RM-ASTROOBS-ERROR-DETAIL WS-RC` with `WS-NAME` set to `magnitude_total` (the `RMCALL32` form takes single-precision numbers).
+
+```cobol
+           MOVE "magnitude_total" TO WS-NAME
+```
+
+**Types:** `WS-NAME` is `PIC X(40)`, `WS-N` is `BINARY-LONG` (the count of numbers in `WS-ARGS`), `WS-ARGS` is a table of up to 64 `COMP-2`, `WS-OUTS` is a table of 2 `COMP-2`, `WS-RC` is `BINARY-LONG`. Give the two lists one after the other in `WS-ARGS` (first list, then second list, same length), then the scalars.
+
+**Inputs:**
+- `magnitudes`: a list of magnitudes. It must not be empty. Each one is finite.
+
+**Result:** `WS-OUT(1)` has the value. Result: Combined magnitude in magnitudes.
+
+**Errors:** Fails with `InvalidInput` when the list is empty or when a magnitude is not finite. Fails with `NoValue` when the result is not finite. `WS-RC` is 0 when the call is good. Another value is the status code of the C library, and `RM-ASTROOBS-ERROR-DETAIL` has the field and the reason. A failed call leaves `WS-OUTS` unchanged.
+
+### `distance_modulus`
+
+**In plain words:** Tells you the difference between the apparent and the true brightness of a star, when you know its distance. It ignores dust.
+
+**COBOL call:** `CALL STATIC "RMCALL64" USING WS-NAME WS-N WS-ARGS WS-OUTS RM-ASTROOBS-ERROR-DETAIL WS-RC` with `WS-NAME` set to `distance_modulus` (the `RMCALL32` form takes single-precision numbers).
+
+```cobol
+           MOVE "distance_modulus" TO WS-NAME
+           MOVE 1 TO WS-N
+           MOVE <distance_pc> TO WS-A(1)
+```
+
+**Types:** `WS-NAME` is `PIC X(40)`, `WS-N` is `BINARY-LONG`, `WS-ARGS` is a table of up to 64 `COMP-2`, `WS-OUTS` is a table of 2 `COMP-2`, `WS-RC` is `BINARY-LONG`.
+
+**Inputs:**
+- `distance_pc`: distance in parsec (1 parsec is about 3.26 light years). Finite and above 0.
+
+**Result:** `WS-OUT(1)` has the value. Result: magnitudes.
+
+**Errors:** Fails with `InvalidInput` when `distance_pc` is not finite or is 0 or below. Fails with `NoValue` when the result is not finite. `WS-RC` is 0 when the call is good. Another value is the status code of the C library, and `RM-ASTROOBS-ERROR-DETAIL` has the field and the reason. A failed call leaves `WS-OUTS` unchanged.
+
+### `distance_from_modulus`
+
+**In plain words:** Tells you how far away a star is, when you know its distance modulus. It is the reverse of `distance_modulus`.
+
+**COBOL call:** `CALL STATIC "RMCALL64" USING WS-NAME WS-N WS-ARGS WS-OUTS RM-ASTROOBS-ERROR-DETAIL WS-RC` with `WS-NAME` set to `distance_from_modulus` (the `RMCALL32` form takes single-precision numbers).
+
+```cobol
+           MOVE "distance_from_modulus" TO WS-NAME
+           MOVE 1 TO WS-N
+           MOVE <modulus> TO WS-A(1)
+```
+
+**Types:** `WS-NAME` is `PIC X(40)`, `WS-N` is `BINARY-LONG`, `WS-ARGS` is a table of up to 64 `COMP-2`, `WS-OUTS` is a table of 2 `COMP-2`, `WS-RC` is `BINARY-LONG`.
+
+**Inputs:**
+- `modulus`: apparent magnitude minus absolute magnitude, in magnitudes. Finite.
+
+**Result:** `WS-OUT(1)` has the value. Result: parsecs.
+
+**Errors:** Fails with `InvalidInput` when `modulus` is not finite. Fails with `NoValue` when the result is too large or not finite. `WS-RC` is 0 when the call is good. Another value is the status code of the C library, and `RM-ASTROOBS-ERROR-DETAIL` has the field and the reason. A failed call leaves `WS-OUTS` unchanged.
+
+### `absolute_magnitude`
+
+**In plain words:** Tells you how bright a star would look from 10 parsec away. Use it to compare stars at one fair distance.
+
+**COBOL call:** `CALL STATIC "RMCALL64" USING WS-NAME WS-N WS-ARGS WS-OUTS RM-ASTROOBS-ERROR-DETAIL WS-RC` with `WS-NAME` set to `absolute_magnitude` (the `RMCALL32` form takes single-precision numbers).
+
+```cobol
+           MOVE "absolute_magnitude" TO WS-NAME
+           MOVE 2 TO WS-N
+           MOVE <magnitude> TO WS-A(1)
+           MOVE <distance_pc> TO WS-A(2)
+```
+
+**Types:** `WS-NAME` is `PIC X(40)`, `WS-N` is `BINARY-LONG`, `WS-ARGS` is a table of up to 64 `COMP-2`, `WS-OUTS` is a table of 2 `COMP-2`, `WS-RC` is `BINARY-LONG`.
+
+**Inputs:**
+- `magnitude`: apparent magnitude, in magnitudes. Finite.
+- `distance_pc`: distance in parsec. Finite and above 0.
+
+**Result:** `WS-OUT(1)` has the value. Result: magnitudes.
+
+**Errors:** Fails with `InvalidInput` when `magnitude` is not finite, or `distance_pc` is not finite or is 0 or below. Fails with `NoValue` when the result is not finite. `WS-RC` is 0 when the call is good. Another value is the status code of the C library, and `RM-ASTROOBS-ERROR-DETAIL` has the field and the reason. A failed call leaves `WS-OUTS` unchanged.
+
+### `apparent_magnitude`
+
+**In plain words:** Tells you how bright a star looks from Earth, when you know its true brightness and its distance.
+
+**COBOL call:** `CALL STATIC "RMCALL64" USING WS-NAME WS-N WS-ARGS WS-OUTS RM-ASTROOBS-ERROR-DETAIL WS-RC` with `WS-NAME` set to `apparent_magnitude` (the `RMCALL32` form takes single-precision numbers).
+
+```cobol
+           MOVE "apparent_magnitude" TO WS-NAME
+           MOVE 2 TO WS-N
+           MOVE <absolute> TO WS-A(1)
+           MOVE <distance_pc> TO WS-A(2)
+```
+
+**Types:** `WS-NAME` is `PIC X(40)`, `WS-N` is `BINARY-LONG`, `WS-ARGS` is a table of up to 64 `COMP-2`, `WS-OUTS` is a table of 2 `COMP-2`, `WS-RC` is `BINARY-LONG`.
+
+**Inputs:**
+- `absolute`: the absolute magnitude. Finite.
+- `distance_pc`: the distance in parsecs. Finite and above 0.
+
+**Result:** `WS-OUT(1)` has the value. Result: magnitudes.
+
+**Errors:** Fails with `InvalidInput` when `absolute` is not finite, or when `distance_pc` is not finite or is not above 0. Fails with `NoValue` when the result overflows. `WS-RC` is 0 when the call is good. Another value is the status code of the C library, and `RM-ASTROOBS-ERROR-DETAIL` has the field and the reason. A failed call leaves `WS-OUTS` unchanged.
+
+### `magnitude_per_pixel`
+
+**In plain words:** Tells you the magnitude in one pixel of a picture, when you know the brightness of the sky or of a nebula for each square arcsecond.
+
+**COBOL call:** `CALL STATIC "RMCALL64" USING WS-NAME WS-N WS-ARGS WS-OUTS RM-ASTROOBS-ERROR-DETAIL WS-RC` with `WS-NAME` set to `magnitude_per_pixel` (the `RMCALL32` form takes single-precision numbers).
+
+```cobol
+           MOVE "magnitude_per_pixel" TO WS-NAME
+           MOVE 2 TO WS-N
+           MOVE <surface_brightness> TO WS-A(1)
+           MOVE <pixel_area> TO WS-A(2)
+```
+
+**Types:** `WS-NAME` is `PIC X(40)`, `WS-N` is `BINARY-LONG`, `WS-ARGS` is a table of up to 64 `COMP-2`, `WS-OUTS` is a table of 2 `COMP-2`, `WS-RC` is `BINARY-LONG`.
+
+**Inputs:**
+- `surface_brightness`: magnitudes for each square arcsecond. Finite.
+- `pixel_area`: area of one pixel, in square arcseconds. Finite and above 0.
+
+**Result:** `WS-OUT(1)` has the value. Result: magnitudes (brightness and pixel area use the same solid-angle unit).
+
+**Errors:** Fails with `InvalidInput` when `surface_brightness` is not finite, or `pixel_area` is not finite or is 0 or below. Fails with `NoValue` when the result is not finite. `WS-RC` is 0 when the call is good. Another value is the status code of the C library, and `RM-ASTROOBS-ERROR-DETAIL` has the field and the reason. A failed call leaves `WS-OUTS` unchanged.
+
+### `surface_brightness`
+
+**In plain words:** Tells you how bright a patch of sky or a faint extended object is for each square arcsecond, from the magnitude in one pixel.
+
+**COBOL call:** `CALL STATIC "RMCALL64" USING WS-NAME WS-N WS-ARGS WS-OUTS RM-ASTROOBS-ERROR-DETAIL WS-RC` with `WS-NAME` set to `surface_brightness` (the `RMCALL32` form takes single-precision numbers).
+
+```cobol
+           MOVE "surface_brightness" TO WS-NAME
+           MOVE 2 TO WS-N
+           MOVE <magnitude> TO WS-A(1)
+           MOVE <pixel_area> TO WS-A(2)
+```
+
+**Types:** `WS-NAME` is `PIC X(40)`, `WS-N` is `BINARY-LONG`, `WS-ARGS` is a table of up to 64 `COMP-2`, `WS-OUTS` is a table of 2 `COMP-2`, `WS-RC` is `BINARY-LONG`.
+
+**Inputs:**
+- `magnitude`: the magnitude of the light in one pixel. Finite.
+- `pixel_area`: the area of one pixel, in square arcseconds. Finite and above 0.
+
+**Result:** `WS-OUT(1)` has the value. Result: magnitudes.
+
+**Errors:** Fails with `InvalidInput` when `magnitude` is not finite, or when `pixel_area` is not finite or is not above 0. Fails with `NoValue` when the result overflows. `WS-RC` is 0 when the call is good. Another value is the status code of the C library, and `RM-ASTROOBS-ERROR-DETAIL` has the field and the reason. A failed call leaves `WS-OUTS` unchanged.
+
+### `magnitude_error_from_snr`
+
+**In plain words:** Tells you how much error a magnitude has, from the signal-to-noise ratio of the measurement. Use it for a bright source.
+
+**COBOL call:** `CALL STATIC "RMCALL64" USING WS-NAME WS-N WS-ARGS WS-OUTS RM-ASTROOBS-ERROR-DETAIL WS-RC` with `WS-NAME` set to `magnitude_error_from_snr` (the `RMCALL32` form takes single-precision numbers).
+
+```cobol
+           MOVE "magnitude_error_from_snr" TO WS-NAME
+           MOVE 1 TO WS-N
+           MOVE <snr> TO WS-A(1)
+```
+
+**Types:** `WS-NAME` is `PIC X(40)`, `WS-N` is `BINARY-LONG`, `WS-ARGS` is a table of up to 64 `COMP-2`, `WS-OUTS` is a table of 2 `COMP-2`, `WS-RC` is `BINARY-LONG`.
+
+**Inputs:**
+- `snr`: the signal-to-noise ratio. Finite and above 0.
+
+**Result:** `WS-OUT(1)` has the value. Result: magnitudes.
+
+**Errors:** Fails with `InvalidInput` when `snr` is not finite or is not above 0. Fails with `NoValue` when the result overflows. `WS-RC` is 0 when the call is good. Another value is the status code of the C library, and `RM-ASTROOBS-ERROR-DETAIL` has the field and the reason. A failed call leaves `WS-OUTS` unchanged.
+
+### `count_rate`
+
+**In plain words:** Tells you how many counts each second your camera records from a source, when you know its magnitude and the zero point of your camera.
+
+**COBOL call:** `CALL STATIC "RMCALL64" USING WS-NAME WS-N WS-ARGS WS-OUTS RM-ASTROOBS-ERROR-DETAIL WS-RC` with `WS-NAME` set to `count_rate` (the `RMCALL32` form takes single-precision numbers).
+
+```cobol
+           MOVE "count_rate" TO WS-NAME
+           MOVE 2 TO WS-N
+           MOVE <magnitude> TO WS-A(1)
+           MOVE <zero_point> TO WS-A(2)
+```
+
+**Types:** `WS-NAME` is `PIC X(40)`, `WS-N` is `BINARY-LONG`, `WS-ARGS` is a table of up to 64 `COMP-2`, `WS-OUTS` is a table of 2 `COMP-2`, `WS-RC` is `BINARY-LONG`.
+
+**Inputs:**
+- `magnitude`: of the source, in magnitudes. Finite.
+- `zero_point`: the magnitude that gives 1 count in one time unit. Finite.
+
+**Result:** `WS-OUT(1)` has the value. Result: counts per time unit of the zero point.
+
+**Errors:** Fails with `InvalidInput` when an input is not finite. Fails with `NoValue` when the result is too large or not finite. `WS-RC` is 0 when the call is good. Another value is the status code of the C library, and `RM-ASTROOBS-ERROR-DETAIL` has the field and the reason. A failed call leaves `WS-OUTS` unchanged.
+
+### `plate_scale`
+
+**In plain words:** Tells you how many radians of sky fit in one unit of length on the camera sensor. A longer telescope gives a smaller number.
+
+**COBOL call:** `CALL STATIC "RMCALL64" USING WS-NAME WS-N WS-ARGS WS-OUTS RM-ASTROOBS-ERROR-DETAIL WS-RC` with `WS-NAME` set to `plate_scale` (the `RMCALL32` form takes single-precision numbers).
+
+```cobol
+           MOVE "plate_scale" TO WS-NAME
+           MOVE 1 TO WS-N
+           MOVE <focal_length> TO WS-A(1)
+```
+
+**Types:** `WS-NAME` is `PIC X(40)`, `WS-N` is `BINARY-LONG`, `WS-ARGS` is a table of up to 64 `COMP-2`, `WS-OUTS` is a table of 2 `COMP-2`, `WS-RC` is `BINARY-LONG`.
+
+**Inputs:**
+- `focal_length`: length of the telescope focus. Finite and above 0. The result uses the same unit.
+
+**Result:** `WS-OUT(1)` has the value. Result: radians per length unit.
+
+**Errors:** Fails with `InvalidInput` when `focal_length` is not finite or is 0 or below. `WS-RC` is 0 when the call is good. Another value is the status code of the C library, and `RM-ASTROOBS-ERROR-DETAIL` has the field and the reason. A failed call leaves `WS-OUTS` unchanged.
+
+### `angular_size`
+
+**In plain words:** Tells you how much sky a pixel or a sensor covers, when you know its size and the focal length.
+
+**COBOL call:** `CALL STATIC "RMCALL64" USING WS-NAME WS-N WS-ARGS WS-OUTS RM-ASTROOBS-ERROR-DETAIL WS-RC` with `WS-NAME` set to `angular_size` (the `RMCALL32` form takes single-precision numbers).
+
+```cobol
+           MOVE "angular_size" TO WS-NAME
+           MOVE 2 TO WS-N
+           MOVE <size> TO WS-A(1)
+           MOVE <focal_length> TO WS-A(2)
+```
+
+**Types:** `WS-NAME` is `PIC X(40)`, `WS-N` is `BINARY-LONG`, `WS-ARGS` is a table of up to 64 `COMP-2`, `WS-OUTS` is a table of 2 `COMP-2`, `WS-RC` is `BINARY-LONG`.
+
+**Inputs:**
+- `size`: length of the pixel or sensor, centred on the axis. Finite and at least 0.
+- `focal_length`: in the same unit as `size`. Finite and above 0.
+
+**Result:** `WS-OUT(1)` has the value. Result: radians (size and focal length in the same unit).
+
+**Errors:** Fails with `InvalidInput` when `size` is not finite or is below 0, or `focal_length` is not finite or is 0 or below. `WS-RC` is 0 when the call is good. Another value is the status code of the C library, and `RM-ASTROOBS-ERROR-DETAIL` has the field and the reason. A failed call leaves `WS-OUTS` unchanged.
+
+### `size_from_angle`
+
+**In plain words:** Tells you how long a patch of sky is on the sensor, when you know the angle.
+
+**COBOL call:** `CALL STATIC "RMCALL64" USING WS-NAME WS-N WS-ARGS WS-OUTS RM-ASTROOBS-ERROR-DETAIL WS-RC` with `WS-NAME` set to `size_from_angle` (the `RMCALL32` form takes single-precision numbers).
+
+```cobol
+           MOVE "size_from_angle" TO WS-NAME
+           MOVE 2 TO WS-N
+           MOVE <angle> TO WS-A(1)
+           MOVE <focal_length> TO WS-A(2)
+```
+
+**Types:** `WS-NAME` is `PIC X(40)`, `WS-N` is `BINARY-LONG`, `WS-ARGS` is a table of up to 64 `COMP-2`, `WS-OUTS` is a table of 2 `COMP-2`, `WS-RC` is `BINARY-LONG`.
+
+**Inputs:**
+- `angle`: in radians, at least 0 and less than pi.
+- `focal_length`: above 0. The result uses its unit.
+
+**Result:** `WS-OUT(1)` has the value. Result: the focal length unit (angle in radians).
+
+**Errors:** Fails with `InvalidInput` when `angle` is not finite or is outside 0 to pi, or `focal_length` is not finite or is 0 or below. `WS-RC` is 0 when the call is good. Another value is the status code of the C library, and `RM-ASTROOBS-ERROR-DETAIL` has the field and the reason. A failed call leaves `WS-OUTS` unchanged.
+
+### `focal_plane_angle`
+
+**In plain words:** Tells you the angle in the sky of a point on the sensor, when you know how far it is from the centre.
+
+**COBOL call:** `CALL STATIC "RMCALL64" USING WS-NAME WS-N WS-ARGS WS-OUTS RM-ASTROOBS-ERROR-DETAIL WS-RC` with `WS-NAME` set to `focal_plane_angle` (the `RMCALL32` form takes single-precision numbers).
+
+```cobol
+           MOVE "focal_plane_angle" TO WS-NAME
+           MOVE 2 TO WS-N
+           MOVE <offset> TO WS-A(1)
+           MOVE <focal_length> TO WS-A(2)
+```
+
+**Types:** `WS-NAME` is `PIC X(40)`, `WS-N` is `BINARY-LONG`, `WS-ARGS` is a table of up to 64 `COMP-2`, `WS-OUTS` is a table of 2 `COMP-2`, `WS-RC` is `BINARY-LONG`.
+
+**Inputs:**
+- `offset`: signed distance from the centre of the sensor. Any finite number.
+- `focal_length`: in the same unit. Finite and above 0.
+
+**Result:** `WS-OUT(1)` has the value. Result: radians (offset and focal length in the same unit).
+
+**Errors:** Fails with `InvalidInput` when `offset` is not finite, or `focal_length` is not finite or is 0 or below. `WS-RC` is 0 when the call is good. Another value is the status code of the C library, and `RM-ASTROOBS-ERROR-DETAIL` has the field and the reason. A failed call leaves `WS-OUTS` unchanged.
+
+### `focal_plane_offset`
+
+**In plain words:** Tells you where on the sensor a point of the sky lands, when you know its angle from the centre.
+
+**COBOL call:** `CALL STATIC "RMCALL64" USING WS-NAME WS-N WS-ARGS WS-OUTS RM-ASTROOBS-ERROR-DETAIL WS-RC` with `WS-NAME` set to `focal_plane_offset` (the `RMCALL32` form takes single-precision numbers).
+
+```cobol
+           MOVE "focal_plane_offset" TO WS-NAME
+           MOVE 2 TO WS-N
+           MOVE <angle> TO WS-A(1)
+           MOVE <focal_length> TO WS-A(2)
+```
+
+**Types:** `WS-NAME` is `PIC X(40)`, `WS-N` is `BINARY-LONG`, `WS-ARGS` is a table of up to 64 `COMP-2`, `WS-OUTS` is a table of 2 `COMP-2`, `WS-RC` is `BINARY-LONG`.
+
+**Inputs:**
+- `angle`: in radians, between minus pi/2 and pi/2, not including the ends.
+- `focal_length`: above 0. The result uses its unit.
+
+**Result:** `WS-OUT(1)` has the value. Result: the focal length unit (angle in radians).
+
+**Errors:** Fails with `InvalidInput` when `angle` is not finite or is outside the range, or `focal_length` is not finite or is 0 or below. `WS-RC` is 0 when the call is good. Another value is the status code of the C library, and `RM-ASTROOBS-ERROR-DETAIL` has the field and the reason. A failed call leaves `WS-OUTS` unchanged.
+
+### `diffraction_limit`
+
+**In plain words:** Tells you the smallest detail that a telescope can show, set by the wave nature of light.
+
+**COBOL call:** `CALL STATIC "RMCALL64" USING WS-NAME WS-N WS-ARGS WS-OUTS RM-ASTROOBS-ERROR-DETAIL WS-RC` with `WS-NAME` set to `diffraction_limit` (the `RMCALL32` form takes single-precision numbers).
+
+```cobol
+           MOVE "diffraction_limit" TO WS-NAME
+           MOVE 2 TO WS-N
+           MOVE <wavelength> TO WS-A(1)
+           MOVE <aperture> TO WS-A(2)
+```
+
+**Types:** `WS-NAME` is `PIC X(40)`, `WS-N` is `BINARY-LONG`, `WS-ARGS` is a table of up to 64 `COMP-2`, `WS-OUTS` is a table of 2 `COMP-2`, `WS-RC` is `BINARY-LONG`.
+
+**Inputs:**
+- `wavelength`: of the light. Finite and above 0.
+- `aperture`: diameter of the telescope opening, in the same unit as the wavelength. Finite and above 0.
+
+**Result:** `WS-OUT(1)` has the value. Result: radians (wavelength and aperture in the same unit).
+
+**Errors:** Fails with `InvalidInput` when `wavelength` or `aperture` is not finite or is 0 or below. `WS-RC` is 0 when the call is good. Another value is the status code of the C library, and `RM-ASTROOBS-ERROR-DETAIL` has the field and the reason. A failed call leaves `WS-OUTS` unchanged.
+
+### `refraction_from_apparent`
+
+**In plain words:** Tells you how much the air lifts a star, when you know where you see it.
+
+**COBOL call:** `CALL STATIC "RMCALL64" USING WS-NAME WS-N WS-ARGS WS-OUTS RM-ASTROOBS-ERROR-DETAIL WS-RC` with `WS-NAME` set to `refraction_from_apparent` (the `RMCALL32` form takes single-precision numbers).
+
+```cobol
+           MOVE "refraction_from_apparent" TO WS-NAME
+           MOVE 2 TO WS-N
+           MOVE <apparent_zenith> TO WS-A(1)
+           MOVE <index> TO WS-A(2)
+```
+
+**Types:** `WS-NAME` is `PIC X(40)`, `WS-N` is `BINARY-LONG`, `WS-ARGS` is a table of up to 64 `COMP-2`, `WS-OUTS` is a table of 2 `COMP-2`, `WS-RC` is `BINARY-LONG`.
+
+**Inputs:**
+- `apparent_zenith`: seen zenith distance, in radians, from 0 to pi/2.
+- `index`: refractive index of the air at the ground. No unit. At least 1 (air is about 1.0003).
+
+**Result:** `WS-OUT(1)` has the value. Result: radians.
+
+**Errors:** Fails with `InvalidInput` when `apparent_zenith` is outside 0 to pi/2, or `index` is below 1 or not finite. `WS-RC` is 0 when the call is good. Another value is the status code of the C library, and `RM-ASTROOBS-ERROR-DETAIL` has the field and the reason. A failed call leaves `WS-OUTS` unchanged.
+
+### `refraction_from_true`
+
+**In plain words:** Tells you how much the air lifts a star, when you know where the star truly is.
+
+**COBOL call:** `CALL STATIC "RMCALL64" USING WS-NAME WS-N WS-ARGS WS-OUTS RM-ASTROOBS-ERROR-DETAIL WS-RC` with `WS-NAME` set to `refraction_from_true` (the `RMCALL32` form takes single-precision numbers).
+
+```cobol
+           MOVE "refraction_from_true" TO WS-NAME
+           MOVE 2 TO WS-N
+           MOVE <true_zenith> TO WS-A(1)
+           MOVE <index> TO WS-A(2)
+```
+
+**Types:** `WS-NAME` is `PIC X(40)`, `WS-N` is `BINARY-LONG`, `WS-ARGS` is a table of up to 64 `COMP-2`, `WS-OUTS` is a table of 2 `COMP-2`, `WS-RC` is `BINARY-LONG`.
+
+**Inputs:**
+- `true_zenith`: true zenith distance, in radians, from 0 to pi/2.
+- `index`: refractive index of the air at the ground. At least 1.
+
+**Result:** `WS-OUT(1)` has the value. Result: radians.
+
+**Errors:** Fails with `InvalidInput` when `true_zenith` is outside 0 to pi/2, or `index` is below 1 or not finite. `WS-RC` is 0 when the call is good. Another value is the status code of the C library, and `RM-ASTROOBS-ERROR-DETAIL` has the field and the reason. A failed call leaves `WS-OUTS` unchanged.
+
+### `differential_refraction`
+
+**In plain words:** Tells you how far apart the air puts two colours of one star. Use it to plan a corrector for a camera.
+
+**COBOL call:** `CALL STATIC "RMCALL64" USING WS-NAME WS-N WS-ARGS WS-OUTS RM-ASTROOBS-ERROR-DETAIL WS-RC` with `WS-NAME` set to `differential_refraction` (the `RMCALL32` form takes single-precision numbers).
+
+```cobol
+           MOVE "differential_refraction" TO WS-NAME
+           MOVE 3 TO WS-N
+           MOVE <true_zenith> TO WS-A(1)
+           MOVE <index_1> TO WS-A(2)
+           MOVE <index_2> TO WS-A(3)
+```
+
+**Types:** `WS-NAME` is `PIC X(40)`, `WS-N` is `BINARY-LONG`, `WS-ARGS` is a table of up to 64 `COMP-2`, `WS-OUTS` is a table of 2 `COMP-2`, `WS-RC` is `BINARY-LONG`.
+
+**Inputs:**
+- `true_zenith`: in radians, from 0 to pi/2.
+- `index_1`: refractive index for the first colour. At least 1.
+- `index_2`: refractive index for the second colour. At least 1.
+
+**Result:** `WS-OUT(1)` has the value. Result: radians.
+
+**Errors:** Fails with `InvalidInput` when `true_zenith` is outside its range, or an index is below 1 or not finite. `WS-RC` is 0 when the call is good. Another value is the status code of the C library, and `RM-ASTROOBS-ERROR-DETAIL` has the field and the reason. A failed call leaves `WS-OUTS` unchanged.
+
+### `refraction_tan_series`
+
+**In plain words:** Gives the bend of the air from a short formula with your own two coefficients. Use it when you already have coefficients for your site.
+
+**COBOL call:** `CALL STATIC "RMCALL64" USING WS-NAME WS-N WS-ARGS WS-OUTS RM-ASTROOBS-ERROR-DETAIL WS-RC` with `WS-NAME` set to `refraction_tan_series` (the `RMCALL32` form takes single-precision numbers).
+
+```cobol
+           MOVE "refraction_tan_series" TO WS-NAME
+           MOVE 3 TO WS-N
+           MOVE <apparent_zenith> TO WS-A(1)
+           MOVE <a> TO WS-A(2)
+           MOVE <b> TO WS-A(3)
+```
+
+**Types:** `WS-NAME` is `PIC X(40)`, `WS-N` is `BINARY-LONG`, `WS-ARGS` is a table of up to 64 `COMP-2`, `WS-OUTS` is a table of 2 `COMP-2`, `WS-RC` is `BINARY-LONG`.
+
+**Inputs:**
+- `apparent_zenith`: in radians, at least 0 and less than pi/2.
+- `a`: first coefficient, in radians. Finite.
+- `b`: second coefficient, in radians. Finite.
+
+**Result:** `WS-OUT(1)` has the value. Result: radians.
+
+**Errors:** Fails with `InvalidInput` when `apparent_zenith` is outside its range, or `a` or `b` is not finite. Fails with `NoValue` when the result is not finite. `WS-RC` is 0 when the call is good. Another value is the status code of the C library, and `RM-ASTROOBS-ERROR-DETAIL` has the field and the reason. A failed call leaves `WS-OUTS` unchanged.
+
+### `refraction_shell_from_apparent`
+
+**In plain words:** Tells you how much the air bends the light, when the air is a round shell of equal density, from the angle that you see.
+
+**COBOL call:** `CALL STATIC "RMCALL64" USING WS-NAME WS-N WS-ARGS WS-OUTS RM-ASTROOBS-ERROR-DETAIL WS-RC` with `WS-NAME` set to `refraction_shell_from_apparent` (the `RMCALL32` form takes single-precision numbers).
+
+```cobol
+           MOVE "refraction_shell_from_apparent" TO WS-NAME
+           MOVE 3 TO WS-N
+           MOVE <apparent_zenith> TO WS-A(1)
+           MOVE <index> TO WS-A(2)
+           MOVE <radius_ratio> TO WS-A(3)
+```
+
+**Types:** `WS-NAME` is `PIC X(40)`, `WS-N` is `BINARY-LONG`, `WS-ARGS` is a table of up to 64 `COMP-2`, `WS-OUTS` is a table of 2 `COMP-2`, `WS-RC` is `BINARY-LONG`.
+
+**Inputs:**
+- `apparent_zenith`: the angle you see, in radians, from 0 to pi/2.
+- `index`: the refractive index of the air. At least 1, and finite.
+- `radius_ratio`: the radius of the planet divided by the height of the air shell. Above 0, and finite.
+
+**Result:** `WS-OUT(1)` has the value. Result: radians.
+
+**Errors:** Fails with `InvalidInput` when an input is outside its range, checked in argument order. Fails with `NoValue` when no ray can reach you at that angle, or when the result is not finite. `WS-RC` is 0 when the call is good. Another value is the status code of the C library, and `RM-ASTROOBS-ERROR-DETAIL` has the field and the reason. A failed call leaves `WS-OUTS` unchanged.
+
+### `refraction_shell_from_true`
+
+**In plain words:** Tells you how much the air bends the light, when the air is a round shell of equal density, from the true angle of the object.
+
+**COBOL call:** `CALL STATIC "RMCALL64" USING WS-NAME WS-N WS-ARGS WS-OUTS RM-ASTROOBS-ERROR-DETAIL WS-RC` with `WS-NAME` set to `refraction_shell_from_true` (the `RMCALL32` form takes single-precision numbers).
+
+```cobol
+           MOVE "refraction_shell_from_true" TO WS-NAME
+           MOVE 3 TO WS-N
+           MOVE <true_zenith> TO WS-A(1)
+           MOVE <index> TO WS-A(2)
+           MOVE <radius_ratio> TO WS-A(3)
+```
+
+**Types:** `WS-NAME` is `PIC X(40)`, `WS-N` is `BINARY-LONG`, `WS-ARGS` is a table of up to 64 `COMP-2`, `WS-OUTS` is a table of 2 `COMP-2`, `WS-RC` is `BINARY-LONG`.
+
+**Inputs:**
+- `true_zenith`: the true angle, in radians, from 0 to pi/2.
+- `index`: the refractive index of the air. At least 1, and finite.
+- `radius_ratio`: the radius of the planet divided by the height of the air shell. Above 0, and finite.
+
+**Result:** `WS-OUT(1)` has the value. Result: radians.
+
+**Errors:** Fails with `InvalidInput` when an input is outside its range, checked in argument order. Fails with `NoValue` when the final bend is not finite. `WS-RC` is 0 when the call is good. Another value is the status code of the C library, and `RM-ASTROOBS-ERROR-DETAIL` has the field and the reason. A failed call leaves `WS-OUTS` unchanged.
+
+### `signal_to_noise`
+
+**In plain words:** Tells you how clean a measurement will be, when you know the source, the sky, the camera and the exposure time.
+
+**COBOL call:** `CALL STATIC "RMCALL64" USING WS-NAME WS-N WS-ARGS WS-OUTS RM-ASTROOBS-ERROR-DETAIL WS-RC` with `WS-NAME` set to `signal_to_noise` (the `RMCALL32` form takes single-precision numbers).
+
+```cobol
+           MOVE "signal_to_noise" TO WS-NAME
+           MOVE 6 TO WS-N
+           MOVE <source_rate> TO WS-A(1)
+           MOVE <sky_rate> TO WS-A(2)
+           MOVE <dark_rate> TO WS-A(3)
+           MOVE <read_noise> TO WS-A(4)
+           MOVE <pixels> TO WS-A(5)
+           MOVE <exposure> TO WS-A(6)
+```
+
+**Types:** `WS-NAME` is `PIC X(40)`, `WS-N` is `BINARY-LONG`, `WS-ARGS` is a table of up to 64 `COMP-2`, `WS-OUTS` is a table of 2 `COMP-2`, `WS-RC` is `BINARY-LONG`.
+
+**Inputs:**
+- `source_rate`: electrons for each time unit from the whole source. Finite and at least 0.
+- `sky_rate`: electrons for each pixel for each time unit from the sky. Finite and at least 0.
+- `dark_rate`: electrons for each pixel for each time unit from the camera heat. Finite and at least 0.
+- `read_noise`: electrons (rms) for each pixel from the camera read-out. Finite and at least 0.
+- `pixels`: number of pixels in the aperture. A part of a pixel is allowed. Finite and above 0.
+- `exposure`: time, in the time unit of the rates. Finite and above 0.
+
+**Result:** `WS-OUT(1)` has the value. Result: dimensionless (source rate in electrons per time unit, sky and dark rates per pixel, read noise in electrons rms per pixel, exposure in that time unit).
+
+**Errors:** Fails with `InvalidInput` when an input is not finite or is outside its range. Fails with `NoValue` when all noise and the source are 0, or the result is not finite. `WS-RC` is 0 when the call is good. Another value is the status code of the C library, and `RM-ASTROOBS-ERROR-DETAIL` has the field and the reason. A failed call leaves `WS-OUTS` unchanged.
+
+### `exposure_time`
+
+**In plain words:** Tells you how long to expose to reach the signal-to-noise ratio that you want.
+
+**COBOL call:** `CALL STATIC "RMCALL64" USING WS-NAME WS-N WS-ARGS WS-OUTS RM-ASTROOBS-ERROR-DETAIL WS-RC` with `WS-NAME` set to `exposure_time` (the `RMCALL32` form takes single-precision numbers).
+
+```cobol
+           MOVE "exposure_time" TO WS-NAME
+           MOVE 6 TO WS-N
+           MOVE <snr> TO WS-A(1)
+           MOVE <source_rate> TO WS-A(2)
+           MOVE <sky_rate> TO WS-A(3)
+           MOVE <dark_rate> TO WS-A(4)
+           MOVE <read_noise> TO WS-A(5)
+           MOVE <pixels> TO WS-A(6)
+```
+
+**Types:** `WS-NAME` is `PIC X(40)`, `WS-N` is `BINARY-LONG`, `WS-ARGS` is a table of up to 64 `COMP-2`, `WS-OUTS` is a table of 2 `COMP-2`, `WS-RC` is `BINARY-LONG`.
+
+**Inputs:**
+- `snr`: wanted ratio. Finite and above 0.
+- `source_rate`: electrons for each time unit. Finite and above 0.
+- `sky_rate`: electrons for each pixel for each time unit from the sky. Finite and at least 0.
+- `dark_rate`: electrons for each pixel for each time unit from the camera heat. Finite and at least 0.
+- `read_noise`: electrons (rms) for each pixel from the camera read-out. Finite and at least 0.
+- `pixels`: number of pixels in the aperture. A part of a pixel is allowed. Finite and above 0.
+
+**Result:** `WS-OUT(1)` has the value. Result: the rate time unit (source rate in electrons per time unit, sky and dark rates per pixel, read noise in electrons rms per pixel).
+
+**Errors:** Fails with `InvalidInput` when an input is not finite or is outside its range. Fails with `NoValue` when the result is not finite. `WS-RC` is 0 when the call is good. Another value is the status code of the C library, and `RM-ASTROOBS-ERROR-DETAIL` has the field and the reason. A failed call leaves `WS-OUTS` unchanged.
+
+### `limiting_source_rate`
+
+**In plain words:** Tells you the faintest source that you can measure at the wanted ratio in a fixed exposure time.
+
+**COBOL call:** `CALL STATIC "RMCALL64" USING WS-NAME WS-N WS-ARGS WS-OUTS RM-ASTROOBS-ERROR-DETAIL WS-RC` with `WS-NAME` set to `limiting_source_rate` (the `RMCALL32` form takes single-precision numbers).
+
+```cobol
+           MOVE "limiting_source_rate" TO WS-NAME
+           MOVE 6 TO WS-N
+           MOVE <snr> TO WS-A(1)
+           MOVE <exposure> TO WS-A(2)
+           MOVE <sky_rate> TO WS-A(3)
+           MOVE <dark_rate> TO WS-A(4)
+           MOVE <read_noise> TO WS-A(5)
+           MOVE <pixels> TO WS-A(6)
+```
+
+**Types:** `WS-NAME` is `PIC X(40)`, `WS-N` is `BINARY-LONG`, `WS-ARGS` is a table of up to 64 `COMP-2`, `WS-OUTS` is a table of 2 `COMP-2`, `WS-RC` is `BINARY-LONG`.
+
+**Inputs:**
+- `snr`: wanted ratio. Finite and above 0.
+- `exposure`: time, in the time unit of the rates. Finite and above 0.
+- `sky_rate`: electrons for each pixel for each time unit from the sky. Finite and at least 0.
+- `dark_rate`: electrons for each pixel for each time unit from the camera heat. Finite and at least 0.
+- `read_noise`: electrons (rms) for each pixel from the camera read-out. Finite and at least 0.
+- `pixels`: number of pixels in the aperture. A part of a pixel is allowed. Finite and above 0.
+
+**Result:** `WS-OUT(1)` has the value. Result: electrons per exposure time unit (sky and dark rates per pixel, noise in electrons per pixel).
+
+**Errors:** Fails with `InvalidInput` when an input is not finite or is outside its range. Fails with `NoValue` when the result is not finite. `WS-RC` is 0 when the call is good. Another value is the status code of the C library, and `RM-ASTROOBS-ERROR-DETAIL` has the field and the reason. A failed call leaves `WS-OUTS` unchanged.
+
+### `signal_to_noise_ccd`
+
+**In plain words:** Tells you how clean a measurement is on a camera, when the sky level is itself measured with noise and the count is rounded to whole numbers.
+
+**COBOL call:** `CALL STATIC "RMCALL64" USING WS-NAME WS-N WS-ARGS WS-OUTS RM-ASTROOBS-ERROR-DETAIL WS-RC` with `WS-NAME` set to `signal_to_noise_ccd` (the `RMCALL32` form takes single-precision numbers).
+
+```cobol
+           MOVE "signal_to_noise_ccd" TO WS-NAME
+           MOVE 8 TO WS-N
+           MOVE <source_rate> TO WS-A(1)
+           MOVE <sky_rate> TO WS-A(2)
+           MOVE <dark_rate> TO WS-A(3)
+           MOVE <read_noise> TO WS-A(4)
+           MOVE <digitization_noise> TO WS-A(5)
+           MOVE <pixels> TO WS-A(6)
+           MOVE <sky_pixels> TO WS-A(7)
+           MOVE <exposure> TO WS-A(8)
+```
+
+**Types:** `WS-NAME` is `PIC X(40)`, `WS-N` is `BINARY-LONG`, `WS-ARGS` is a table of up to 64 `COMP-2`, `WS-OUTS` is a table of 2 `COMP-2`, `WS-RC` is `BINARY-LONG`.
+
+**Inputs:**
+- `source_rate`: electrons for each time unit from the whole source. Finite and at least 0.
+- `sky_rate`: electrons for each pixel for each time unit from the sky. Finite and at least 0.
+- `dark_rate`: electrons for each pixel for each time unit from the camera heat. Finite and at least 0.
+- `read_noise`: electrons (rms) for each pixel from the camera read-out. Finite and at least 0.
+- `digitization_noise`: electrons (rms) for each pixel from rounding to whole counts. Finite and at least 0.
+- `pixels`: number of pixels in the aperture. Above 0.
+- `sky_pixels`: number of pixels used to measure the sky level. Above 0.
+- `exposure`: time, in the time unit of the rates. Above 0.
+
+**Result:** `WS-OUT(1)` has the value. Result: dimensionless.
+
+**Errors:** Fails with `InvalidInput` when an input is not finite or is outside its range, checked in argument order. Fails with `NoValue` when the variance is zero or when the result is not finite. `WS-RC` is 0 when the call is good. Another value is the status code of the C library, and `RM-ASTROOBS-ERROR-DETAIL` has the field and the reason. A failed call leaves `WS-OUTS` unchanged.
+
+### `exposure_time_ccd`
+
+**In plain words:** Tells you how long to expose a camera to reach a wanted ratio, when the sky level is measured with noise and the count is rounded.
+
+**COBOL call:** `CALL STATIC "RMCALL64" USING WS-NAME WS-N WS-ARGS WS-OUTS RM-ASTROOBS-ERROR-DETAIL WS-RC` with `WS-NAME` set to `exposure_time_ccd` (the `RMCALL32` form takes single-precision numbers).
+
+```cobol
+           MOVE "exposure_time_ccd" TO WS-NAME
+           MOVE 8 TO WS-N
+           MOVE <snr> TO WS-A(1)
+           MOVE <source_rate> TO WS-A(2)
+           MOVE <sky_rate> TO WS-A(3)
+           MOVE <dark_rate> TO WS-A(4)
+           MOVE <read_noise> TO WS-A(5)
+           MOVE <digitization_noise> TO WS-A(6)
+           MOVE <pixels> TO WS-A(7)
+           MOVE <sky_pixels> TO WS-A(8)
+```
+
+**Types:** `WS-NAME` is `PIC X(40)`, `WS-N` is `BINARY-LONG`, `WS-ARGS` is a table of up to 64 `COMP-2`, `WS-OUTS` is a table of 2 `COMP-2`, `WS-RC` is `BINARY-LONG`.
+
+**Inputs:**
+- `snr`: wanted ratio. Above 0.
+- `source_rate`: electrons for each time unit from the whole source. Above 0.
+- `sky_rate`: electrons for each pixel for each time unit from the sky. Finite and at least 0.
+- `dark_rate`: electrons for each pixel for each time unit from the camera heat. Finite and at least 0.
+- `read_noise`: electrons (rms) for each pixel from the camera read-out. Finite and at least 0.
+- `digitization_noise`: electrons (rms) for each pixel from rounding to whole counts. Finite and at least 0.
+- `pixels`: number of pixels in the aperture. Above 0.
+- `sky_pixels`: number of pixels used to measure the sky level. Above 0.
+
+**Result:** `WS-OUT(1)` has the value. Result: the rate time unit.
+
+**Errors:** Fails with `InvalidInput` when an input is not finite or is outside its range, checked in argument order. Fails with `NoValue` when the effective noise is not finite or when the result is not finite. `WS-RC` is 0 when the call is good. Another value is the status code of the C library, and `RM-ASTROOBS-ERROR-DETAIL` has the field and the reason. A failed call leaves `WS-OUTS` unchanged.
+
+### `limiting_source_rate_ccd`
+
+**In plain words:** Tells you the faintest source that you can measure at the wanted ratio in a fixed time, when the sky level is measured with noise and the count is rounded.
+
+**COBOL call:** `CALL STATIC "RMCALL64" USING WS-NAME WS-N WS-ARGS WS-OUTS RM-ASTROOBS-ERROR-DETAIL WS-RC` with `WS-NAME` set to `limiting_source_rate_ccd` (the `RMCALL32` form takes single-precision numbers).
+
+```cobol
+           MOVE "limiting_source_rate_ccd" TO WS-NAME
+           MOVE 8 TO WS-N
+           MOVE <snr> TO WS-A(1)
+           MOVE <exposure> TO WS-A(2)
+           MOVE <sky_rate> TO WS-A(3)
+           MOVE <dark_rate> TO WS-A(4)
+           MOVE <read_noise> TO WS-A(5)
+           MOVE <digitization_noise> TO WS-A(6)
+           MOVE <pixels> TO WS-A(7)
+           MOVE <sky_pixels> TO WS-A(8)
+```
+
+**Types:** `WS-NAME` is `PIC X(40)`, `WS-N` is `BINARY-LONG`, `WS-ARGS` is a table of up to 64 `COMP-2`, `WS-OUTS` is a table of 2 `COMP-2`, `WS-RC` is `BINARY-LONG`.
+
+**Inputs:**
+- `snr`: wanted ratio. Above 0.
+- `exposure`: time, in the time unit of the rates. Above 0.
+- `sky_rate`: electrons for each pixel for each time unit from the sky. Finite and at least 0.
+- `dark_rate`: electrons for each pixel for each time unit from the camera heat. Finite and at least 0.
+- `read_noise`: electrons (rms) for each pixel from the camera read-out. Finite and at least 0.
+- `digitization_noise`: electrons (rms) for each pixel from rounding to whole counts. Finite and at least 0.
+- `pixels`: number of pixels in the aperture. Above 0.
+- `sky_pixels`: number of pixels used to measure the sky level. Above 0.
+
+**Result:** `WS-OUT(1)` has the value. Result: electrons per time unit.
+
+**Errors:** Fails with `InvalidInput` when an input is not finite or is outside its range, checked in argument order. Fails with `NoValue` when the effective noise is not finite or when the result is not finite. `WS-RC` is 0 when the call is good. Another value is the status code of the C library, and `RM-ASTROOBS-ERROR-DETAIL` has the field and the reason. A failed call leaves `WS-OUTS` unchanged.
+
+### `dawes_limit`
+
+**In plain words:** Tells you the smallest pair of stars a telescope can just split, from the size of its opening (Dawes' empirical rule).
+
+**COBOL call:** `CALL STATIC "RMCALL64" USING WS-NAME WS-N WS-ARGS WS-OUTS RM-ASTROOBS-ERROR-DETAIL WS-RC` with `WS-NAME` set to `dawes_limit` (the `RMCALL32` form takes single-precision numbers).
+
+```cobol
+           MOVE "dawes_limit" TO WS-NAME
+           MOVE 1 TO WS-N
+           MOVE <aperture> TO WS-A(1)
+```
+
+**Types:** `WS-NAME` is `PIC X(40)`, `WS-N` is `BINARY-LONG`, `WS-ARGS` is a table of up to 64 `COMP-2`, `WS-OUTS` is a table of 2 `COMP-2`, `WS-RC` is `BINARY-LONG`.
+
+**Inputs:**
+- `aperture`: diameter of the telescope opening, in millimetres. Finite and above 0.
+
+**Result:** `WS-OUT(1)` has the value. Result: radians (aperture in millimetres).
+
+**Errors:** Fails with `InvalidInput` when `aperture` is not finite or is 0 or below. `WS-RC` is 0 when the call is good. Another value is the status code of the C library, and `RM-ASTROOBS-ERROR-DETAIL` has the field and the reason. A failed call leaves `WS-OUTS` unchanged.
+
+### `seeing_fwhm_fried`
+
+**In plain words:** Tells you how wide a star looks in a long exposure through turbulent air, from the air's coherence length (Fried's form).
+
+**COBOL call:** `CALL STATIC "RMCALL64" USING WS-NAME WS-N WS-ARGS WS-OUTS RM-ASTROOBS-ERROR-DETAIL WS-RC` with `WS-NAME` set to `seeing_fwhm_fried` (the `RMCALL32` form takes single-precision numbers).
+
+```cobol
+           MOVE "seeing_fwhm_fried" TO WS-NAME
+           MOVE 2 TO WS-N
+           MOVE <wavelength> TO WS-A(1)
+           MOVE <r0> TO WS-A(2)
+```
+
+**Types:** `WS-NAME` is `PIC X(40)`, `WS-N` is `BINARY-LONG`, `WS-ARGS` is a table of up to 64 `COMP-2`, `WS-OUTS` is a table of 2 `COMP-2`, `WS-RC` is `BINARY-LONG`.
+
+**Inputs:**
+- `wavelength`: of the light. Finite and above 0. Same length unit as `r0`.
+- `r0`: the Fried coherence length of the air at the wavelength. Finite and above 0.
+
+**Result:** `WS-OUT(1)` has the value. Result: radians (wavelength and r0 in the same length unit).
+
+**Errors:** Fails with `InvalidInput` when `wavelength` or `r0` is not finite or is 0 or below. `WS-RC` is 0 when the call is good. Another value is the status code of the C library, and `RM-ASTROOBS-ERROR-DETAIL` has the field and the reason. A failed call leaves `WS-OUTS` unchanged.
+
+### `seeing_fwhm_power`
+
+**In plain words:** Tells you how a measured star width at one wavelength changes at another wavelength.
+
+**COBOL call:** `CALL STATIC "RMCALL64" USING WS-NAME WS-N WS-ARGS WS-OUTS RM-ASTROOBS-ERROR-DETAIL WS-RC` with `WS-NAME` set to `seeing_fwhm_power` (the `RMCALL32` form takes single-precision numbers).
+
+```cobol
+           MOVE "seeing_fwhm_power" TO WS-NAME
+           MOVE 3 TO WS-N
+           MOVE <fwhm_ref> TO WS-A(1)
+           MOVE <wavelength> TO WS-A(2)
+           MOVE <reference_wavelength> TO WS-A(3)
+```
+
+**Types:** `WS-NAME` is `PIC X(40)`, `WS-N` is `BINARY-LONG`, `WS-ARGS` is a table of up to 64 `COMP-2`, `WS-OUTS` is a table of 2 `COMP-2`, `WS-RC` is `BINARY-LONG`.
+
+**Inputs:**
+- `fwhm_ref`: star width measured at the reference wavelength, in radians. Finite and above 0.
+- `wavelength`: the wavelength you want. Finite and above 0. Same unit as `reference_wavelength`.
+- `reference_wavelength`: the wavelength of the measurement. Finite and above 0.
+
+**Result:** `WS-OUT(1)` has the value. Result: radians (reference FWHM in radians; the two wavelengths in the same length unit).
+
+**Errors:** Fails with `InvalidInput` when an input is not finite or is 0 or below. `WS-RC` is 0 when the call is good. Another value is the status code of the C library, and `RM-ASTROOBS-ERROR-DETAIL` has the field and the reason. A failed call leaves `WS-OUTS` unchanged.
+
+### `ozone_column_from_dobson`
+
+**In plain words:** Changes an ozone column in Dobson units into molecules for each square centimetre. This function is in the Rust crate module `ricemath_astro_obs::ozone`.
+
+**COBOL call:** `CALL STATIC "RMCALL64" USING WS-NAME WS-N WS-ARGS WS-OUTS RM-ASTROOBS-ERROR-DETAIL WS-RC` with `WS-NAME` set to `ozone_column_from_dobson` (the `RMCALL32` form takes single-precision numbers).
+
+```cobol
+           MOVE "ozone_column_from_dobson" TO WS-NAME
+           MOVE 1 TO WS-N
+           MOVE <dobson> TO WS-A(1)
+```
+
+**Types:** `WS-NAME` is `PIC X(40)`, `WS-N` is `BINARY-LONG`, `WS-ARGS` is a table of up to 64 `COMP-2`, `WS-OUTS` is a table of 2 `COMP-2`, `WS-RC` is `BINARY-LONG`.
+
+**Inputs:**
+- `dobson`: the ozone column, in Dobson units. Finite and 0 or above.
+
+**Result:** `WS-OUT(1)` has the value. Result: molecules per cm^2 (column in Dobson units).
+
+**Errors:** Fails with `InvalidInput` when `dobson` is not finite or is below 0. Fails with `NoValue` when the result is not finite. `WS-RC` is 0 when the call is good. Another value is the status code of the C library, and `RM-ASTROOBS-ERROR-DETAIL` has the field and the reason. A failed call leaves `WS-OUTS` unchanged.
+
+### `ozone_optical_depth`
+
+**In plain words:** Gives the optical depth of ozone for one wavelength, when you give the cross section of the molecule and the column. The crate has no cross-section data: you give it.
+
+**COBOL call:** `CALL STATIC "RMCALL64" USING WS-NAME WS-N WS-ARGS WS-OUTS RM-ASTROOBS-ERROR-DETAIL WS-RC` with `WS-NAME` set to `ozone_optical_depth` (the `RMCALL32` form takes single-precision numbers).
+
+```cobol
+           MOVE "ozone_optical_depth" TO WS-NAME
+           MOVE 2 TO WS-N
+           MOVE <cross_section> TO WS-A(1)
+           MOVE <dobson> TO WS-A(2)
+```
+
+**Types:** `WS-NAME` is `PIC X(40)`, `WS-N` is `BINARY-LONG`, `WS-ARGS` is a table of up to 64 `COMP-2`, `WS-OUTS` is a table of 2 `COMP-2`, `WS-RC` is `BINARY-LONG`.
+
+**Inputs:**
+- `cross_section`: cross section of one ozone molecule, in square centimetres. Finite and 0 or above.
+- `dobson`: the ozone column, in Dobson units. Finite and 0 or above.
+
+**Result:** `WS-OUT(1)` has the value. Result: dimensionless (cross section in cm^2 per molecule, column in Dobson units).
+
+**Errors:** Fails with `InvalidInput` when `cross_section` or `dobson` is not finite or is below 0. Fails with `NoValue` when the result is not finite. `WS-RC` is 0 when the call is good. Another value is the status code of the C library, and `RM-ASTROOBS-ERROR-DETAIL` has the field and the reason. A failed call leaves `WS-OUTS` unchanged.
+
+### `ozone_cross_section_interpolated`
+
+**In plain words:** Reads the cross section of ozone at a wavelength from your table, with a straight line between two table points.
+
+**COBOL call:** `CALL STATIC "RMCALL64" USING WS-NAME WS-N WS-ARGS WS-OUTS RM-ASTROOBS-ERROR-DETAIL WS-RC` with `WS-NAME` set to `ozone_cross_section_interpolated` (the `RMCALL32` form takes single-precision numbers).
+
+```cobol
+           MOVE "ozone_cross_section_interpolated" TO WS-NAME
+```
+
+**Types:** `WS-NAME` is `PIC X(40)`, `WS-N` is `BINARY-LONG` (the count of numbers in `WS-ARGS`), `WS-ARGS` is a table of up to 64 `COMP-2`, `WS-OUTS` is a table of 2 `COMP-2`, `WS-RC` is `BINARY-LONG`. Give the two lists one after the other in `WS-ARGS` (first list, then second list, same length), then the scalars.
+
+**Inputs:**
+- `wavelengths`: the table wavelengths, in one unit of your choice. At least 2 values, finite, each above the one before.
+- `cross_sections`: the cross sections of the table, in square centimetres. Same length as `wavelengths`. Finite and 0 or above.
+- `wavelength`: the wavelength you want, in the unit of the table. Finite, from the first to the last table wavelength.
+
+**Result:** `WS-OUT(1)` has the value. Result: cm^2 per molecule (wavelengths in any one unit, the same as the query).
+
+**Errors:** Fails with `InvalidInput` when a table rule is broken or `wavelength` is outside the table. Fails with `NoValue` when the result is not finite. `WS-RC` is 0 when the call is good. Another value is the status code of the C library, and `RM-ASTROOBS-ERROR-DETAIL` has the field and the reason. A failed call leaves `WS-OUTS` unchanged.
+
+### `ozone_optical_depth_from_table`
+
+**In plain words:** Gives the optical depth of ozone at a wavelength, when you give a table of cross sections and the column.
+
+**COBOL call:** `CALL STATIC "RMCALL64" USING WS-NAME WS-N WS-ARGS WS-OUTS RM-ASTROOBS-ERROR-DETAIL WS-RC` with `WS-NAME` set to `ozone_optical_depth_from_table` (the `RMCALL32` form takes single-precision numbers).
+
+```cobol
+           MOVE "ozone_optical_depth_from_table" TO WS-NAME
+```
+
+**Types:** `WS-NAME` is `PIC X(40)`, `WS-N` is `BINARY-LONG` (the count of numbers in `WS-ARGS`), `WS-ARGS` is a table of up to 64 `COMP-2`, `WS-OUTS` is a table of 2 `COMP-2`, `WS-RC` is `BINARY-LONG`. Give the two lists one after the other in `WS-ARGS` (first list, then second list, same length), then the scalars.
+
+**Inputs:**
+- `wavelengths`: the table wavelengths, as in `ozone_cross_section_interpolated`.
+- `cross_sections`: the table cross sections, in square centimetres.
+- `wavelength`: the wavelength you want, in the unit of the table.
+- `dobson`: the ozone column, in Dobson units. Finite and 0 or above.
+
+**Result:** `WS-OUT(1)` has the value. Result: dimensionless (cross sections in cm^2 per molecule, ozone column in Dobson units).
+
+**Errors:** Fails with `InvalidInput` for the reasons of `ozone_cross_section_interpolated`, or when `dobson` is not finite or is below 0. Fails with `NoValue` when the result is not finite. `WS-RC` is 0 when the call is good. Another value is the status code of the C library, and `RM-ASTROOBS-ERROR-DETAIL` has the field and the reason. A failed call leaves `WS-OUTS` unchanged.
+
+### `ozone_extinction_magnitude`
+
+**In plain words:** Gives the dimming in magnitudes that an optical depth causes at an airmass.
+
+**COBOL call:** `CALL STATIC "RMCALL64" USING WS-NAME WS-N WS-ARGS WS-OUTS RM-ASTROOBS-ERROR-DETAIL WS-RC` with `WS-NAME` set to `ozone_extinction_magnitude` (the `RMCALL32` form takes single-precision numbers).
+
+```cobol
+           MOVE "ozone_extinction_magnitude" TO WS-NAME
+           MOVE 2 TO WS-N
+           MOVE <optical_depth> TO WS-A(1)
+           MOVE <airmass> TO WS-A(2)
+```
+
+**Types:** `WS-NAME` is `PIC X(40)`, `WS-N` is `BINARY-LONG`, `WS-ARGS` is a table of up to 64 `COMP-2`, `WS-OUTS` is a table of 2 `COMP-2`, `WS-RC` is `BINARY-LONG`.
+
+**Inputs:**
+- `optical_depth`: the optical depth, with no unit. Finite and 0 or above.
+- `airmass`: the airmass of the observation. Finite and 1 or above.
+
+**Result:** `WS-OUT(1)` has the value. Result: magnitudes.
+
+**Errors:** Fails with `InvalidInput` when `optical_depth` is not finite or is below 0, or `airmass` is not finite or is below 1. Fails with `NoValue` when the result is not finite. `WS-RC` is 0 when the call is good. Another value is the status code of the C library, and `RM-ASTROOBS-ERROR-DETAIL` has the field and the reason. A failed call leaves `WS-OUTS` unchanged.
+
+Not in this language: `dust_extinction_ratio`, `dust_extinction_coefficient`, `dust_extinction_magnitude`, `flux_corrected_for_extinction`, `colour_excess_from_line_ratio`, `stellar_colour_excess`, `air_refractivity`, `air_wavelength_from_vacuum`, `vacuum_wavelength_from_air`, `velocity_from_redshift`, `redshift_from_velocity`, `velocity_from_wavelength`, `line_width_km_s`, `line_width_intrinsic`, `k_correction_power_law`, `log10_nu_l_nu`, `dust_extinction_ratio_with`, `dust_extinction_coefficient_with`, `dust_extinction_magnitude_with`, `stellar_colour_excess_with`, `air_refractivity_with`, `air_wavelength_from_vacuum_with`, `vacuum_wavelength_from_air_with`, `velocity_from_redshift_with`, `redshift_from_velocity_with`, `velocity_from_wavelength_with`, `ab_magnitude_with`, `flux_density_from_ab_with`, `st_magnitude_with`, `flux_density_from_st_with`, `dawes_limit_with`, `seeing_fwhm_fried_with`, `seeing_fwhm_power_with`, `rayleigh_optical_depth_with`.
+
+The functions that take a whole number to pick a curve, an air set or a velocity convention, and the forms with `_with` that take a settings record, are in the C library, the Rust crate and other packages.
+
+## Technical notes
+
+### Tests in the gate
 
 `cobol/tools/run_tests.sh <library folder> <tests/data folder> <tests/fixtures folder>` compiles every
 test program with `cobc -x -free -Wall` (GnuCOBOL 3 or later) and runs it against the C library:
@@ -47,10 +1653,13 @@ the ozone replays, the measured conformance test and the note example. `tools/ga
 with `CONFORMANCE OK` and `NOTE EXAMPLE OK`. `langley_fit` takes one table of numbers: the airmass
 list, then the magnitude list, of equal length. Numbers in the double lane are read with `sscanf`.
 
-## Dust and spectrum functions
+## Release notes
 
-The COBOL binding does not have the 16 functions of dust curves and spectrum conventions yet (`dust_extinction_ratio`, `dust_extinction_coefficient`, `dust_extinction_magnitude`, `flux_corrected_for_extinction`, `colour_excess_from_line_ratio`, `stellar_colour_excess`, `air_refractivity`, `air_wavelength_from_vacuum`, `vacuum_wavelength_from_air`, `velocity_from_redshift`, `redshift_from_velocity`, `velocity_from_wavelength`, `line_width_km_s`, `line_width_intrinsic`, `k_correction_power_law` and `log10_nu_l_nu`). The reason: nine of them take a whole number that picks the curve, the air set or the velocity convention, and none of them has a single-precision form, but the generated entries of The COBOL binding give each function a double and a single form. Call them from the C library, which has them.
+- 0.1.1: this page has a section for each function that the COBOL binding offers.
 
-## Settings
+---
+**[justanyone.com](https://justanyone.com)** is the home page of Kevin J. Rice, who makes this library.
 
-Settings are not available here. The record of settings and its config text are in the Rust crate, the C library and the packages for Python, R, Perl, Java, C# and MATLAB.
+Copyright (c) 2026 Kevin J. Rice. Licensed under the [MIT licence](https://github.com/ricemath/ricemath-astro-obs/blob/main/LICENSE-MIT) or the [Apache Licence 2.0](https://github.com/ricemath/ricemath-astro-obs/blob/main/LICENSE-APACHE), at your option.
+
+<!-- user-page -->

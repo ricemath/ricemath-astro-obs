@@ -4,7 +4,7 @@ use core::sync::atomic::AtomicPtr;
 
 /// One pointer per exported C function; the used static keeps the exports in the module.
 #[used]
-pub(crate) static KEEP: [AtomicPtr<()>; 358] = [
+pub(crate) static KEEP: [AtomicPtr<()>; 362] = [
     AtomicPtr::new(ricemath_astro_obs_capi::note::rm_astro_obs_note_text as *mut ()),
     AtomicPtr::new(ricemath_astro_obs_capi::rm_astroobs_ab_magnitude as *mut ()),
     AtomicPtr::new(ricemath_astro_obs_capi::rm_astroobs_ab_magnitude_f32 as *mut ()),
@@ -99,6 +99,8 @@ pub(crate) static KEEP: [AtomicPtr<()>; 358] = [
     AtomicPtr::new(ricemath_astro_obs_capi::settings::rm_astroobs_dust_extinction_coefficient_with as *mut ()),
     AtomicPtr::new(ricemath_astro_obs_capi::rm_astroobs_dust_extinction_magnitude as *mut ()),
     AtomicPtr::new(ricemath_astro_obs_capi::settings::rm_astroobs_dust_extinction_magnitude_with as *mut ()),
+    AtomicPtr::new(ricemath_astro_obs_capi::settings::rm_astroobs_dust_extinction_magnitude_with_propagate as *mut ()),
+    AtomicPtr::new(ricemath_astro_obs_capi::settings::rm_astroobs_dust_extinction_magnitude_with_u as *mut ()),
     AtomicPtr::new(ricemath_astro_obs_capi::rm_astroobs_dust_extinction_ratio as *mut ()),
     AtomicPtr::new(ricemath_astro_obs_capi::settings::rm_astroobs_dust_extinction_ratio_with as *mut ()),
     AtomicPtr::new(ricemath_astro_obs_capi::rm_astroobs_error_kind as *mut ()),
@@ -336,6 +338,8 @@ pub(crate) static KEEP: [AtomicPtr<()>; 358] = [
     AtomicPtr::new(ricemath_astro_obs_capi::settings::rm_astroobs_st_magnitude_with as *mut ()),
     AtomicPtr::new(ricemath_astro_obs_capi::rm_astroobs_stellar_colour_excess as *mut ()),
     AtomicPtr::new(ricemath_astro_obs_capi::settings::rm_astroobs_stellar_colour_excess_with as *mut ()),
+    AtomicPtr::new(ricemath_astro_obs_capi::settings::rm_astroobs_stellar_colour_excess_with_propagate as *mut ()),
+    AtomicPtr::new(ricemath_astro_obs_capi::settings::rm_astroobs_stellar_colour_excess_with_u as *mut ()),
     AtomicPtr::new(ricemath_astro_obs_capi::rm_astroobs_surface_brightness as *mut ()),
     AtomicPtr::new(ricemath_astro_obs_capi::rm_astroobs_surface_brightness_f32 as *mut ()),
     AtomicPtr::new(ricemath_astro_obs_capi::measured::rm_astroobs_surface_brightness_f32_u as *mut ()),

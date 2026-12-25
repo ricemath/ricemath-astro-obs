@@ -526,7 +526,7 @@ pub fn stellar_colour_excess(
 }
 
 use crate::settings::Settings;
-use crate::uncertain::{Measured, Uncertain, UncertainError};
+use crate::uncertain::{Limit, Measured, Propagated, Uncertain, UncertainError, propagate};
 
 /// [`dust_extinction_ratio`] with the curve and `R_V` of the settings.
 ///
@@ -762,4 +762,102 @@ pub fn stellar_colour_excess_with_u(
         std_dev: sd,
         warning: None,
     })
+}
+
+/// The colour-excess input of the two `_with_propagate` forms: no limit on the value.
+const EXCESS_LIMIT: [Limit; 1] = [Limit {
+    name: "colour_excess",
+    lo: f64::NEG_INFINITY,
+    hi: f64::INFINITY,
+}];
+
+/// [`dust_extinction_magnitude_with`] with the gradient (low-level form).
+///
+/// # Usage
+///
+/// Arrays of one value and one standard deviation (the colour excess) and an optional correlation
+/// matrix (1 by 1). The gradient holds `k`, the coefficient of the curve at `R_V`. The standard
+/// deviation of `R_V` from the settings adds in quadrature, as in
+/// [`dust_extinction_magnitude_with_u`]. The value has the bits of the plain form.
+///
+/// # How it fits
+///
+/// The record `Settings` holds the numbers that the function [`dust_extinction_magnitude_with`] takes as arguments or fixes in its code; this function reads them from the record, so that one record serves all calls.
+///
+/// # See also
+///
+/// [`dust_extinction_magnitude_with`]: the plain form.
+///
+/// # Errors
+///
+/// The error of the plain form, a standard deviation that is negative, infinite or NaN, or a
+/// result that is not finite.
+///
+/// # Examples
+///
+/// ```
+/// use ricemath_astro_obs::{dust::dust_extinction_magnitude_with_propagate, settings::Settings};
+/// let p = dust_extinction_magnitude_with_propagate(&Settings::DEFAULT, 0.55, [0.1], [0.01], None).unwrap();
+/// assert!(p.output.std_dev > 0.0);
+/// assert_eq!(p.gradient.len(), 1);
+/// ```
+pub fn dust_extinction_magnitude_with_propagate(
+    settings: &Settings,
+    wavelength_um: f64,
+    value: [f64; 1],
+    std_dev: [f64; 1],
+    correlation: Option<&[[f64; 1]; 1]>,
+) -> Result<Propagated<f64, 1>, UncertainError> {
+    let r_v = settings.r_v();
+    let k = dust_extinction_coefficient(&settings.dust_curve, wavelength_um, r_v)?;
+    let k_up = dust_extinction_coefficient(&settings.dust_curve, wavelength_um, r_v + 1.0)?;
+    let x = dust_extinction_magnitude_with(settings, wavelength_um, value[0])?;
+    let mut p = propagate(&EXCESS_LIMIT, x, [k], value, std_dev, correlation)?;
+    p.output.std_dev = quadrature(
+        p.output.std_dev,
+        value[0] * (k_up - k) * settings.r_v_std_dev(),
+    )?;
+    Ok(p)
+}
+
+/// [`stellar_colour_excess_with`] with the gradient (low-level form).
+///
+/// # Usage
+///
+/// Arrays of one value and one standard deviation (the nebular colour excess) and an optional
+/// correlation matrix (1 by 1). The gradient holds the factor `f`. The standard deviation of the
+/// factor from the settings adds in quadrature, as in [`stellar_colour_excess_with_u`]. The value
+/// has the bits of the plain form.
+///
+/// # How it fits
+///
+/// The record `Settings` holds the numbers that the function [`stellar_colour_excess_with`] takes as arguments or fixes in its code; this function reads them from the record, so that one record serves all calls.
+///
+/// # See also
+///
+/// [`stellar_colour_excess_with`]: the plain form.
+///
+/// # Errors
+///
+/// The error of the plain form, a standard deviation that is negative, infinite or NaN, or a
+/// result that is not finite.
+///
+/// # Examples
+///
+/// ```
+/// use ricemath_astro_obs::{dust::stellar_colour_excess_with_propagate, settings::Settings};
+/// let p = stellar_colour_excess_with_propagate(&Settings::DEFAULT, [1.0], [0.0], None).unwrap();
+/// assert_eq!(p.output.std_dev, 0.03);
+/// ```
+pub fn stellar_colour_excess_with_propagate(
+    settings: &Settings,
+    value: [f64; 1],
+    std_dev: [f64; 1],
+    correlation: Option<&[[f64; 1]; 1]>,
+) -> Result<Propagated<f64, 1>, UncertainError> {
+    let f = settings.stellar_to_nebular;
+    let x = stellar_colour_excess_with(settings, value[0])?;
+    let mut p = propagate(&EXCESS_LIMIT, x, [f.value()], value, std_dev, correlation)?;
+    p.output.std_dev = quadrature(p.output.std_dev, value[0] * f.std_dev())?;
+    Ok(p)
 }
