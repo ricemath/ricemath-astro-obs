@@ -79,8 +79,8 @@ pub use float::Float;
 pub use types::LineFit;
 
 pub use airmass::{
-    airmass_hardie, airmass_kasten_young, airmass_pickering, airmass_plane_parallel, airmass_rozenberg,
-    airmass_spherical, airmass_young, airmass_young_irvine,
+    airmass_hardie, airmass_kasten_young, airmass_pickering, airmass_plane_parallel,
+    airmass_rozenberg, airmass_spherical, airmass_young, airmass_young_irvine,
 };
 pub use chapman::airmass_exponential;
 pub use extinction::{

@@ -1,2 +1,3 @@
 Plan: add six air mass fns to src/airmass.rs, Rust tests under tests/, re-export in lib.rs, docs in README/functions.md, Not-in-this-language lines, go pendingGoText, expansion doc. Started.
 - 2026-12-25T01:25:02Z launcher: no commit for 60 s; 92 s elapsed. Files changed so far: docs/worker-notes/demand-593d3ac25c884bc7adc21ae5e4ca75c5.md.
+- generator + tsv written; next tests/airmass_formulas.rs

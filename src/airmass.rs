@@ -524,7 +524,7 @@ pub fn airmass_young_irvine<T: Float>(zenith: T) -> Result<T, Error> {
     )?;
     let s = T::ONE / zenith.cos();
     let s2 = s * s;
-    value(s * (T::ONE - dec(0, &[12]) * (s2 - T::ONE)))
+    value(s * (T::ONE - dec::<T>(0, &[12]) * (s2 - T::ONE)))
 }
 
 /// Returns how much air a star's light crosses, by the Hardie (1962) fit for an apparent zenith
@@ -569,7 +569,9 @@ pub fn airmass_hardie<T: Float>(zenith: T) -> Result<T, Error> {
     let s = T::ONE / zenith.cos();
     let t = s - T::ONE;
     value(
-        s - dec(0, &[18, 1670]) * t - dec(0, &[28, 7500]) * t * t - dec(0, &[8, 830]) * t * t * t,
+        s - dec::<T>(0, &[18, 1670]) * t
+            - dec::<T>(0, &[28, 7500]) * t * t
+            - dec::<T>(0, &[8, 830]) * t * t * t,
     )
 }
 
@@ -613,7 +615,7 @@ pub fn airmass_rozenberg<T: Float>(zenith: T) -> Result<T, Error> {
         "must be finite and in [0, pi/2]",
     )?;
     let c = zenith.cos();
-    value(T::ONE / (c + dec(0, &[250]) * (-(T::from(11_u16) * c)).exp()))
+    value(T::ONE / (c + dec::<T>(0, &[250]) * (-(T::from(11_u16) * c)).exp()))
 }
 
 /// Returns how much air a star's light crosses, by the Kasten and Young (1989) fit for an
@@ -657,9 +659,9 @@ pub fn airmass_kasten_young<T: Float>(zenith: T) -> Result<T, Error> {
     )?;
     let c = zenith.cos();
     let z_deg = zenith * T::from(180_u16) / T::PI;
-    let base = dec(96, &[799, 5000]) - z_deg;
-    let term = (-(dec(1, &[6364]) * base.ln())).exp();
-    value(T::ONE / (c + dec(0, &[5057, 2000]) * term))
+    let base = dec::<T>(96, &[799, 5000]) - z_deg;
+    let term = (-(dec::<T>(1, &[6364]) * base.ln())).exp();
+    value(T::ONE / (c + dec::<T>(0, &[5057, 2000]) * term))
 }
 
 /// Returns how much air a star's light crosses, by the Young (1994) fit for a true zenith angle.
@@ -702,10 +704,12 @@ pub fn airmass_young<T: Float>(zenith: T) -> Result<T, Error> {
     let c = zenith.cos();
     let c2 = c * c;
     let c3 = c2 * c;
-    let num = dec::<T>(1, &[24, 3200]) * c2
-        + dec(0, &[1483, 8600]) * c
-        + dec(0, &[96, 4670]);
-    let den = c3 + dec(0, &[1498, 6400]) * c2 + dec(0, &[102, 9630]) * c + dec(0, &[3, 397, 8000]);
+    let num =
+        dec::<T>(1, &[24, 3200]) * c2 + dec::<T>(0, &[1483, 8600]) * c + dec::<T>(0, &[96, 4670]);
+    let den = c3
+        + dec::<T>(0, &[1498, 6400]) * c2
+        + dec::<T>(0, &[102, 9630]) * c
+        + dec::<T>(0, &[3, 397, 8000]);
     value(num / den)
 }
 
@@ -750,7 +754,7 @@ pub fn airmass_pickering<T: Float>(zenith: T) -> Result<T, Error> {
     )?;
     let z_deg = zenith * T::from(180_u16) / T::PI;
     let h = (T::from(90_u16) - z_deg).max(T::ZERO);
-    let h_pow = (dec(1, &[1000]) * h.ln()).exp();
+    let h_pow = (dec::<T>(1, &[1000]) * h.ln()).exp();
     let arg_deg = h + T::from(244_u16) / (T::from(165_u16) + T::from(47_u16) * h_pow);
     value(T::ONE / (arg_deg * T::PI / T::from(180_u16)).sin())
 }
