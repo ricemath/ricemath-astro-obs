@@ -151,3 +151,4 @@ files), so the eight function rows run in parallel without conflicts. A row may 
 - The MSRV (1.85) is declared and kept by clippy's `incompatible_msrv` lint; no 1.85 toolchain build.
 - No CI workflow file: adding one is an owner step.
 - Speed is not measured.
+- Exact numbers of the new functions (Rust): done; `tools/check_exact_numbers.py` is a gate step, the config text takes fractions `p/q` (`docs/expansion/exact-numbers-rs.md`).

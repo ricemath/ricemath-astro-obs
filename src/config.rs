@@ -224,9 +224,13 @@ fn parse_value(v: &str) -> Result<&str, ConfigErrorKind> {
             Ok(inner)
         };
     }
-    if v.bytes()
-        .all(|b| b.is_ascii_alphanumeric() || matches!(b, b'_' | b'.' | b'+' | b'-'))
-    {
+    // A text with a `/` may be a fraction `p/q`; the number parser refuses a bad one as BadNumber.
+    let fraction_text = v.contains('/');
+    if v.bytes().all(|b| {
+        b.is_ascii_alphanumeric()
+            || matches!(b, b'_' | b'.' | b'+' | b'-' | b'/')
+            || (fraction_text && matches!(b, b' ' | b'\t'))
+    }) {
         Ok(v)
     } else {
         Err(ConfigErrorKind::BadSyntax)
@@ -656,7 +660,41 @@ impl<'a> Iterator for EnvIter<'a> {
     }
 }
 
+/// The digits of a fraction part: at least one digit, at most 2^53.
+fn fraction_digits(s: &str) -> Option<u64> {
+    if s.is_empty() {
+        return None;
+    }
+    let mut acc: u64 = 0;
+    for b in s.bytes() {
+        if !b.is_ascii_digit() {
+            return None;
+        }
+        acc = acc * 10 + u64::from(b - b'0');
+        if acc > (1 << 53) {
+            return None;
+        }
+    }
+    Some(acc)
+}
+
+/// The fraction form `p/q`: an optional sign, digits, `/`, digits; no space.
+fn parse_fraction(s: &str) -> Result<f64, ConfigErrorKind> {
+    let (negative, rest) = match s.as_bytes().first() {
+        Some(b'-') => (true, &s[1..]),
+        Some(b'+') => (false, &s[1..]),
+        _ => (false, s),
+    };
+    let (p, q) = rest.split_once('/').ok_or(ConfigErrorKind::BadNumber)?;
+    let p = fraction_digits(p).ok_or(ConfigErrorKind::BadNumber)?;
+    let q = fraction_digits(q).ok_or(ConfigErrorKind::BadNumber)?;
+    crate::settings::fraction_parts(negative, p, q).ok_or(ConfigErrorKind::BadNumber)
+}
+
 fn parse_number(s: &str) -> Result<f64, ConfigErrorKind> {
+    if s.contains('/') {
+        return parse_fraction(s);
+    }
     match s.parse::<f64>() {
         Ok(v) if v.is_finite() => Ok(v),
         _ => Err(ConfigErrorKind::BadNumber),
