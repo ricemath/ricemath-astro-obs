@@ -100,6 +100,9 @@ node() {{ return "$LINT_TEST_NODE_STATUS"; }}
 
 #[test]
 fn javascript_gate_explains_when_no_files_exist() {
+    if !tool_present::tool_present("sort", "--version") {
+        return;
+    }
     // Given no JavaScript sources, when the lint step runs, then it explains the skip.
     let output = javascript_gate("", "0");
     assert!(output.status.success());
@@ -126,6 +129,9 @@ fn javascript_gate_fails_when_node_is_missing() {
 
 #[test]
 fn javascript_gate_rejects_invalid_syntax() {
+    if !tool_present::tool_present("sort", "--version") {
+        return;
+    }
     // Given a failed syntax check, when the step runs, then the gate fails.
     let output = javascript_gate("tools/example.js", "1");
     assert!(!output.status.success());
