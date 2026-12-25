@@ -278,13 +278,6 @@ class Settings:
             }
         return result
 
-    def copy(self) -> Self:
-        """Return an independent copy with the same values and sources."""
-        other = type(self)()
-        _C.memmove(other.block_, self.block_, _SIZE)
-        other.source_ = dict(self.source_)
-        return other
-
     def __eq__(self, other: object) -> bool:
         return isinstance(other, Settings) and self.yaml() == other.yaml()
 

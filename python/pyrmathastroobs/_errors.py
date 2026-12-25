@@ -15,6 +15,10 @@ _NUMBER_FIELDS = (
 class AstroObsError(Exception):
     """A failed call: status code and the detail struct of that call."""
 
+    line: int | None = None
+    start: int | None = None
+    end: int | None = None
+
     def __init__(self, status: int, detail: Detail) -> None:
         """Copy the fields of the detail; a number field not marked in `set` is None."""
         self.status = status

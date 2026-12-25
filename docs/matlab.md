@@ -2025,6 +2025,14 @@ The test suite replays reference cases through the MATLAB and Octave gateway. It
 
 The seeing and Dawes limit functions (`dawes_limit`, `seeing_fwhm_fried`, `seeing_fwhm_power`) are built in MATLAB and Octave, with the same bits as the Rust library.
 
+## Settings
+
+The settings are a value. `ricemath_astroobs_settings('default', [])` gives them; a call that changes them returns the new settings. The operations are `get`, `get_named`, `set`, `set_named`, `apply_yaml`, `apply_env_text`, `apply_env_var`, `yaml` (the written text), `fingerprint`, `validate` and `copy`. `ricemath_astroobs_settings_load` reads settings from a file (`'file'`), a struct of variables (`'env'`) or the process (`'process'`), and gives the table of keys (`'describe'`).
+
+A function that has a settings form in the library is called with the settings by `ricemath_astroobs_settings('with', s, 'dawes_limit', 100)`. The selector (curve, air set, convention) comes from the settings. The public wrappers do not change; a call to them gives the same bits as before. The gateway for the settings is the MEX file `ricemath_astroobs_settings_mex`, built from `matlab/src/mex_settings.c`.
+
+The layers, from the first to the last: the defaults, the file that the variable `RICEMATH_CONFIG` names, the variables `RICEMATH_ASTROOBS_*`, the calls of your program, and the settings argument of a call. The package does not look for a file in any folder. The C library reads the config text (`.yml` or `.env`); the package only reads the file and the variables. A call without the settings argument gives the same bits as before. A refused text stops with the error type of the package; the error holds the key and the line. The error has the identifier `ricemath:astroobs:<kind>` and its message holds the key and the line.
+
 ## Release notes
 
 Newest first. This list shows only what a user of MATLAB and Octave can see.
