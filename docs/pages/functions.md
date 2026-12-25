@@ -146,6 +146,8 @@ The C library has the record as a block of memory that you own (`rm_astroobs_set
 
 **Method:** It returns 1 divided by the cosine of the zenith angle.
 
+**Sources:** method in `docs/methods/airmass.md#airmass_plane_parallel`; definition; no source text was read.
+
 ### airmass_spherical
 
 **In plain words:** Tells you how much air a star's light crosses when the air is a round shell of equal density around the planet. Use it when the star is close to the horizon.
@@ -163,6 +165,8 @@ The C library has the record as a block of memory that you own (`rm_astroobs_set
 **It fails when:** Fails with `InvalidInput` when `zenith` or `radius_ratio` is outside its range. Fails with `NoValue` when the result is not finite.
 
 **Method:** It finds the length of a straight line through a round shell of air and divides it by the shell height.
+
+**Sources:** method in `docs/methods/airmass.md#airmass_spherical`; derived; no source text was read.
 
 ### airmass_exponential
 
@@ -182,6 +186,8 @@ The C library has the record as a block of memory that you own (`rm_astroobs_set
 
 **Method:** It adds up the air density along the ray with a numerical integral.
 
+**Sources:** method in `docs/methods/chapman.md#airmass_exponential`; derived; Chapman (1931, none).
+
 ### airmass_young_irvine
 
 **In plain words:** Gives how much air a star's light crosses, for a true zenith angle, by the Young and Irvine fit. Use it up to 80 degrees from the zenith.
@@ -198,6 +204,8 @@ The C library has the record as a block of memory that you own (`rm_astroobs_set
 **Example:** `let x = airmass_young_irvine(0.0_f64)?; // 1.0`
 
 **Method:** A fixed formula from the published fit, evaluated in the type `T`. Accuracy: see `docs/expansion/air-mass-formulas.md`.
+
+**Sources:** method in `docs/methods/airmass.md#airmass_young_irvine`; published; Young (1967, none), Wikipedia contributors (2026, via).
 
 ### airmass_hardie
 
@@ -216,6 +224,8 @@ The C library has the record as a block of memory that you own (`rm_astroobs_set
 
 **Method:** A fixed formula from the published fit, evaluated in the type `T`. Accuracy: see `docs/expansion/air-mass-formulas.md`.
 
+**Sources:** method in `docs/methods/airmass.md#airmass_hardie`; published; Wikipedia contributors (2026, via).
+
 ### airmass_rozenberg
 
 **In plain words:** Gives how much air a star's light crosses, for an apparent zenith angle, by the Rozenberg fit. Use it from the zenith to the horizon; it gives 40 at the horizon.
@@ -232,6 +242,8 @@ The C library has the record as a block of memory that you own (`rm_astroobs_set
 **Example:** `let x = airmass_rozenberg(core::f64::consts::FRAC_PI_2)?; // 40.0`
 
 **Method:** A fixed formula from the published fit, evaluated in the type `T`. Accuracy: see `docs/expansion/air-mass-formulas.md`.
+
+**Sources:** method in `docs/methods/airmass.md#airmass_rozenberg`; published; Wikipedia contributors (2026, via).
 
 ### airmass_kasten_young
 
@@ -250,6 +262,8 @@ The C library has the record as a block of memory that you own (`rm_astroobs_set
 
 **Method:** A fixed formula from the published fit, evaluated in the type `T`. Accuracy: see `docs/expansion/air-mass-formulas.md`.
 
+**Sources:** method in `docs/methods/airmass.md#airmass_kasten_young`; published; Kasten (1989, none), Wikipedia contributors (2026, via).
+
 ### airmass_young
 
 **In plain words:** Gives how much air a star's light crosses, for a true zenith angle, by the Young fit of 1994. Use it from the zenith to the horizon.
@@ -267,6 +281,8 @@ The C library has the record as a block of memory that you own (`rm_astroobs_set
 
 **Method:** A fixed formula from the published fit, evaluated in the type `T`. Accuracy: see `docs/expansion/air-mass-formulas.md`.
 
+**Sources:** method in `docs/methods/airmass.md#airmass_young`; published; Young (1994, none), Wikipedia contributors (2026, via).
+
 ### airmass_pickering
 
 **In plain words:** Gives how much air a star's light crosses, for an apparent zenith angle, by the Pickering fit. Use it from the zenith to the horizon; it gives about 38.8 at the horizon.
@@ -283,6 +299,8 @@ The C library has the record as a block of memory that you own (`rm_astroobs_set
 **Example:** `let x = airmass_pickering(core::f64::consts::FRAC_PI_3)?; // about 1.9932`
 
 **Method:** A fixed formula from the published fit, evaluated in the type `T`. Accuracy: see `docs/expansion/air-mass-formulas.md`.
+
+**Sources:** method in `docs/methods/airmass.md#airmass_pickering`; published; Wikipedia contributors (2026, via).
 
 ## Extinction
 
@@ -307,6 +325,8 @@ The C library has the record as a block of memory that you own (`rm_astroobs_set
 
 **Method:** It adds the coefficient times the airmass to the magnitude.
 
+**Sources:** method in `docs/methods/extinction.md#observed_magnitude`; definition; no source text was read.
+
 ### extra_atmospheric_magnitude
 
 **In plain words:** Tells you how bright a star is above the air, when you measured it from the ground. Use it to remove the loss of light in the air.
@@ -326,6 +346,8 @@ The C library has the record as a block of memory that you own (`rm_astroobs_set
 
 **Method:** It subtracts the coefficient times the airmass from the magnitude.
 
+**Sources:** method in `docs/methods/extinction.md#extra_atmospheric_magnitude`; definition; no source text was read.
+
 ### transmission
 
 **In plain words:** Tells you what part of the light gets through the air. A result of 0.8 means that 80 percent of the light arrives.
@@ -344,6 +366,8 @@ The C library has the record as a block of memory that you own (`rm_astroobs_set
 
 **Method:** It returns e raised to minus the optical depth times the airmass.
 
+**Sources:** method in `docs/methods/extinction.md#transmission`; definition; no source text was read.
+
 ### extinction_from_optical_depth
 
 **In plain words:** Changes the opaqueness of the air into the extinction in magnitudes. Use it when a source gives you one and you need the other.
@@ -361,6 +385,8 @@ The C library has the record as a block of memory that you own (`rm_astroobs_set
 
 **Method:** It multiplies the optical depth by 2.5 times the base-10 logarithm of e.
 
+**Sources:** method in `docs/methods/extinction.md#extinction_from_optical_depth`; derived; no source text was read.
+
 ### optical_depth_from_extinction
 
 **In plain words:** Changes the extinction in magnitudes into the opaqueness of the air. It is the reverse of `extinction_from_optical_depth`.
@@ -377,6 +403,8 @@ The C library has the record as a block of memory that you own (`rm_astroobs_set
 **It fails when:** Fails with `InvalidInput` when `coefficient` is not finite. Fails with `NoValue` when the result is not finite.
 
 **Method:** It multiplies the coefficient by 0.4 times the natural logarithm of 10.
+
+**Sources:** method in `docs/methods/extinction.md#optical_depth_from_extinction`; derived; no source text was read.
 
 ### optical_depth_power_law
 
@@ -398,6 +426,8 @@ The C library has the record as a block of memory that you own (`rm_astroobs_set
 
 **How it fits:** `angstrom_exponent` gives the exponent from two measured depths. `rayleigh_optical_depth` covers the air itself. `transmission` turns the result into a light fraction.
 
+**Sources:** method in `docs/methods/extinction.md#optical_depth_power_law`; definition; no source text was read.
+
 ### angstrom_exponent
 
 **In plain words:** Tells you how fast the haze changes with color, from two optical depths measured at two colors.
@@ -417,6 +447,8 @@ The C library has the record as a block of memory that you own (`rm_astroobs_set
 **More detail:** Equal wavelengths have no exponent, so the call fails. Swapping the two pairs gives the same result.
 
 **How it fits:** It is the inverse of `optical_depth_power_law`. A fit of the exponent from two colors lets you predict a third color.
+
+**Sources:** method in `docs/methods/extinction.md#angstrom_exponent`; derived; no source text was read.
 
 ### rayleigh_optical_depth
 
@@ -439,6 +471,8 @@ The C library has the record as a block of memory that you own (`rm_astroobs_set
 
 **How it fits:** `optical_depth_power_law` is the same law with a free exponent, used for dust. `transmission` turns a depth into a light fraction.
 
+**Sources:** method in `docs/methods/extinction.md#rayleigh_optical_depth`; textbook; no source text was read; still in the gap list: the lambda^-4 law and the proportionality to the pressure are textbook statements; no source was read.
+
 ### langley_fit
 
 **In plain words:** Finds how much the air dims starlight, from a set of measurements of one star at different heights in the sky. Use it to find the extinction of a night.
@@ -456,6 +490,8 @@ The C library has the record as a block of memory that you own (`rm_astroobs_set
 **It fails when:** Fails with `InvalidInput` when the lists have different lengths, have fewer than 2 values, or hold a value that is not finite. Fails with `NoValue` when all airmass values are equal or the result is not finite.
 
 **Method:** It fits a straight line to the points with least squares.
+
+**Sources:** method in `docs/methods/extinction.md#langley_fit`; derived; no source text was read.
 
 ## Flux density and magnitude systems
 
@@ -478,6 +514,8 @@ The C library has the record as a block of memory that you own (`rm_astroobs_set
 
 **Method:** It subtracts 2.5 times the base-10 logarithm of the flux density from 8.90.
 
+**Sources:** method in `docs/methods/fluxdensity.md#ab_magnitude`; constants; Oke (1983, none); still in the gap list: the zero point (48.60 in cgs, 8.90 for jansky) is not traced to a source that was read.
+
 ### flux_density_from_ab
 
 **In plain words:** Gives the flux density in jansky of a source, when you know its AB magnitude. It is the reverse of `ab_magnitude`.
@@ -494,6 +532,8 @@ The C library has the record as a block of memory that you own (`rm_astroobs_set
 **It fails when:** Fails with `InvalidInput` when `magnitude` is not finite. Fails with `NoValue` when the result is too large or not finite.
 
 **Method:** It raises 10 to the power of 0.4 times (8.90 minus the magnitude).
+
+**Sources:** method in `docs/methods/fluxdensity.md#flux_density_from_ab`; constants; Oke (1983, none); still in the gap list: the zero point is not traced to a source that was read.
 
 ### st_magnitude
 
@@ -512,6 +552,8 @@ The C library has the record as a block of memory that you own (`rm_astroobs_set
 
 **Method:** It returns minus 2.5 times the base-10 logarithm of the flux density, minus 21.10.
 
+**Sources:** method in `docs/methods/fluxdensity.md#st_magnitude`; constants; no source text was read; still in the gap list: the zero point 21.10 is not traced to a source that was read.
+
 ### flux_density_from_st
 
 **In plain words:** Gives the flux density per angstrom of a source, when you know its ST magnitude. It is the reverse of `st_magnitude`.
@@ -528,6 +570,8 @@ The C library has the record as a block of memory that you own (`rm_astroobs_set
 **It fails when:** Fails with `InvalidInput` when `magnitude` is not finite. Fails with `NoValue` when the result is too large or not finite.
 
 **Method:** It raises 10 to the power of minus 0.4 times (magnitude plus 21.10).
+
+**Sources:** method in `docs/methods/fluxdensity.md#flux_density_from_st`; constants; no source text was read; still in the gap list: the zero point 21.10 is not traced to a source that was read.
 
 ### flux_nu_from_lambda
 
@@ -547,6 +591,8 @@ The C library has the record as a block of memory that you own (`rm_astroobs_set
 
 **Method:** It multiplies by the wavelength squared and a fixed unit factor.
 
+**Sources:** method in `docs/methods/fluxdensity.md#flux_nu_from_lambda`; derived; no source text was read.
+
 ### flux_lambda_from_nu
 
 **In plain words:** Changes a flux density for each unit of frequency into a flux density for each unit of wavelength. It is the reverse of `flux_nu_from_lambda`.
@@ -564,6 +610,8 @@ The C library has the record as a block of memory that you own (`rm_astroobs_set
 **It fails when:** Fails with `InvalidInput` when `flux_density` is not finite, or `wavelength` is not finite or is 0 or below. Fails with `NoValue` when the result is not finite.
 
 **Method:** It divides by the wavelength squared and a fixed unit factor.
+
+**Sources:** method in `docs/methods/fluxdensity.md#flux_lambda_from_nu`; derived; no source text was read.
 
 ## Position of an object in the sky
 
@@ -588,6 +636,8 @@ These functions use the place of an object in the sky and the place of the obser
 
 **Method:** It uses the spherical law of cosines on the triangle of the pole, the zenith and the object.
 
+**Sources:** method in `docs/methods/horizon.md#zenith_distance`; derived; no source text was read.
+
 ### parallactic_angle
 
 **In plain words:** Tells you how the up direction of the sky tilts at an object. Use it to know how a picture turns, or how the air splits colours.
@@ -606,6 +656,8 @@ These functions use the place of an object in the sky and the place of the obser
 **It fails when:** Fails with `InvalidInput` when an input is not finite or is outside its range. Fails with `NoValue` when the object is at the zenith, where the angle has no value, or when the result is not finite.
 
 **Method:** It takes the arctangent of two parts of the direction of the zenith.
+
+**Sources:** method in `docs/methods/horizon.md#parallactic_angle`; derived; no source text was read.
 
 ### hour_angle_at_zenith_distance
 
@@ -626,6 +678,8 @@ These functions use the place of an object in the sky and the place of the obser
 
 **Method:** It solves the spherical law of cosines for the hour angle.
 
+**Sources:** method in `docs/methods/horizon.md#hour_angle_at_zenith_distance`; derived; no source text was read.
+
 ### zenith_distance_rate
 
 **In plain words:** Tells you how fast the angle from straight overhead changes as the sky turns, for an object at a given place.
@@ -645,6 +699,8 @@ These functions use the place of an object in the sky and the place of the obser
 
 **How it fits:** It is the rate form of `zenith_distance`. `parallactic_angle_rate` is the matching rate of the turn of the field.
 
+**Sources:** method in `docs/methods/horizon.md#zenith_distance_rate`; derived; no source text was read.
+
 ### parallactic_angle_rate
 
 **In plain words:** Tells you how fast the picture turns on a telescope with an altitude and azimuth mount, as the sky moves.
@@ -663,6 +719,8 @@ These functions use the place of an object in the sky and the place of the obser
 **More detail:** Near the zenith the turn is very fast, and exactly at the zenith it is not defined.
 
 **How it fits:** It is the rate form of `parallactic_angle`. `zenith_distance_rate` is the matching change of the zenith angle.
+
+**Sources:** method in `docs/methods/horizon.md#parallactic_angle_rate`; derived; no source text was read.
 
 ## Magnitudes and brightness
 
@@ -685,6 +743,8 @@ A [magnitude](https://en.wikipedia.org/wiki/Apparent_magnitude) is a number for 
 
 **Method:** It returns minus 2.5 times the base-10 logarithm of the ratio.
 
+**Sources:** method in `docs/methods/magnitude.md#magnitude_from_flux_ratio`; definition; no source text was read.
+
 ### flux_ratio_from_magnitude
 
 **In plain words:** Tells you how many times brighter one source is than another, when you know the difference in their magnitudes.
@@ -701,6 +761,8 @@ A [magnitude](https://en.wikipedia.org/wiki/Apparent_magnitude) is a number for 
 **It fails when:** Fails with `InvalidInput` when `magnitude_difference` is not finite. Fails with `NoValue` when the result is too large or not finite.
 
 **Method:** It raises 10 to the power of minus 0.4 times the difference.
+
+**Sources:** method in `docs/methods/magnitude.md#flux_ratio_from_magnitude`; definition; no source text was read.
 
 ### magnitude_sum
 
@@ -720,6 +782,8 @@ A [magnitude](https://en.wikipedia.org/wiki/Apparent_magnitude) is a number for 
 
 **Method:** It adds the two fluxes and changes the sum back into a magnitude.
 
+**Sources:** method in `docs/methods/magnitude.md#magnitude_sum`; derived; no source text was read.
+
 ### magnitude_total
 
 **In plain words:** Tells you the magnitude of several sources that you cannot tell apart, when they share one magnitude system.
@@ -736,6 +800,8 @@ A [magnitude](https://en.wikipedia.org/wiki/Apparent_magnitude) is a number for 
 **More detail:** The total is brighter than the brightest source, so it is a smaller number. Four equal sources give a result 1.5 magnitudes brighter than one.
 
 **How it fits:** It is the many-source form of `magnitude_sum`, which takes two.
+
+**Sources:** method in `docs/methods/magnitude.md#magnitude_total`; derived; no source text was read.
 
 ### distance_modulus
 
@@ -754,6 +820,8 @@ A [magnitude](https://en.wikipedia.org/wiki/Apparent_magnitude) is a number for 
 
 **Method:** It returns 5 times the base-10 logarithm of the distance, minus 5.
 
+**Sources:** method in `docs/methods/magnitude.md#distance_modulus`; derived; no source text was read.
+
 ### distance_from_modulus
 
 **In plain words:** Tells you how far away a star is, when you know its distance modulus. It is the reverse of `distance_modulus`.
@@ -770,6 +838,8 @@ A [magnitude](https://en.wikipedia.org/wiki/Apparent_magnitude) is a number for 
 **It fails when:** Fails with `InvalidInput` when `modulus` is not finite. Fails with `NoValue` when the result is too large or not finite.
 
 **Method:** It returns 10 raised to the power of (modulus plus 5) divided by 5.
+
+**Sources:** method in `docs/methods/magnitude.md#distance_from_modulus`; derived; no source text was read.
 
 ### absolute_magnitude
 
@@ -789,6 +859,8 @@ A [magnitude](https://en.wikipedia.org/wiki/Apparent_magnitude) is a number for 
 
 **Method:** It subtracts the distance modulus from the apparent magnitude.
 
+**Sources:** method in `docs/methods/magnitude.md#absolute_magnitude`; derived; no source text was read.
+
 ### apparent_magnitude
 
 **In plain words:** Tells you how bright a star looks from Earth, when you know its true brightness and its distance.
@@ -806,6 +878,8 @@ A [magnitude](https://en.wikipedia.org/wiki/Apparent_magnitude) is a number for 
 **More detail:** At 10 parsecs the apparent magnitude equals the absolute magnitude. Farther stars look fainter, so the number is larger.
 
 **How it fits:** It is the inverse of `absolute_magnitude` at the same distance. `distance_modulus` gives the added term alone.
+
+**Sources:** method in `docs/methods/magnitude.md#apparent_magnitude`; derived; no source text was read.
 
 ### magnitude_per_pixel
 
@@ -825,6 +899,8 @@ A [magnitude](https://en.wikipedia.org/wiki/Apparent_magnitude) is a number for 
 
 **Method:** It subtracts 2.5 times the base-10 logarithm of the pixel area.
 
+**Sources:** method in `docs/methods/magnitude.md#magnitude_per_pixel`; derived; no source text was read.
+
 ### surface_brightness
 
 **In plain words:** Tells you how bright a patch of sky or a faint extended object is for each square arcsecond, from the magnitude in one pixel.
@@ -843,6 +919,8 @@ A [magnitude](https://en.wikipedia.org/wiki/Apparent_magnitude) is a number for 
 
 **How it fits:** It is the inverse of `magnitude_per_pixel`.
 
+**Sources:** method in `docs/methods/magnitude.md#surface_brightness`; derived; no source text was read.
+
 ### magnitude_error_from_snr
 
 **In plain words:** Tells you how much error a magnitude has, from the signal-to-noise ratio of the measurement. Use it for a bright source.
@@ -859,6 +937,8 @@ A [magnitude](https://en.wikipedia.org/wiki/Apparent_magnitude) is a number for 
 **More detail:** This is a first-order rule for a high ratio. It leaves out the uneven error at a low ratio, so do not trust it below a ratio of about 5.
 
 **How it fits:** Use `signal_to_noise` or `signal_to_noise_ccd` to get the ratio. `magnitude_from_flux_ratio` is the exact relation between flux and magnitude.
+
+**Sources:** method in `docs/methods/magnitude.md#magnitude_error_from_snr`; derived; no source text was read.
 
 ### count_rate
 
@@ -877,6 +957,8 @@ A [magnitude](https://en.wikipedia.org/wiki/Apparent_magnitude) is a number for 
 **It fails when:** Fails with `InvalidInput` when an input is not finite. Fails with `NoValue` when the result is too large or not finite.
 
 **Method:** It raises 10 to the power of 0.4 times (zero point minus magnitude).
+
+**Sources:** method in `docs/methods/magnitude.md#count_rate`; derived; no source text was read.
 
 ## Telescope scale and optics
 
@@ -1327,6 +1409,8 @@ Copyright (c) 2026 Kevin J. Rice. Licensed under the [MIT licence](https://githu
 
 **Method:** It multiplies by 101325e22 divided by (1380649 times 27315), the number of molecules in a layer of gas 0.01 mm thick at 273.15 K and 101325 Pa.
 
+**Sources:** method in `docs/methods/ozone.md#ozone_column_from_dobson`; definition; no source text was read.
+
 ### ozone_optical_depth
 
 **In plain words:** Gives the optical depth of ozone for one wavelength, when you give the cross section of the molecule and the column. The crate has no cross-section data: you give it.
@@ -1344,6 +1428,8 @@ Copyright (c) 2026 Kevin J. Rice. Licensed under the [MIT licence](https://githu
 **It fails when:** Fails with `InvalidInput` when `cross_section` or `dobson` is not finite or is below 0. Fails with `NoValue` when the result is not finite.
 
 **Method:** It multiplies the cross section by the column in molecules per square centimetre.
+
+**Sources:** method in `docs/methods/ozone.md#ozone_optical_depth`; definition; no source text was read.
 
 ### ozone_cross_section_interpolated
 
@@ -1363,6 +1449,8 @@ Copyright (c) 2026 Kevin J. Rice. Licensed under the [MIT licence](https://githu
 **It fails when:** Fails with `InvalidInput` when a table rule is broken or `wavelength` is outside the table. Fails with `NoValue` when the result is not finite.
 
 **Method:** It takes the table interval that holds the wavelength and mixes its two cross sections in proportion to the distance.
+
+**Sources:** method in `docs/methods/ozone.md#ozone_cross_section_interpolated`; definition; no source text was read.
 
 ### ozone_optical_depth_from_table
 
@@ -1384,6 +1472,8 @@ Copyright (c) 2026 Kevin J. Rice. Licensed under the [MIT licence](https://githu
 
 **Method:** It reads the cross section from the table, then multiplies it by the column.
 
+**Sources:** method in `docs/methods/ozone.md#ozone_optical_depth_from_table`; definition; no source text was read.
+
 ### ozone_extinction_magnitude
 
 **In plain words:** Gives the dimming in magnitudes that an optical depth causes at an airmass.
@@ -1402,6 +1492,8 @@ Copyright (c) 2026 Kevin J. Rice. Licensed under the [MIT licence](https://githu
 
 **Method:** It multiplies 2.5 times the base-10 logarithm of e by the optical depth and the airmass.
 
+**Sources:** method in `docs/methods/ozone.md#ozone_extinction_magnitude`; derived; no source text was read.
+
 ## Numbers with an uncertainty
 
 This part is for readers who want a result with a standard deviation. The plain functions above do not change. Each function in scope has a `_u` form, a `_u_f32` form and a `_propagate` form. The functions that take arrays (`langley_fit`, `magnitude_total`, `ozone_cross_section_interpolated` and `ozone_optical_depth_from_table`) take plain numbers only. The guide [Numbers with an uncertainty](../guide/numbers-with-an-uncertainty.md) shows the plain and the uncertain call side by side.
@@ -1410,19 +1502,27 @@ This part is for readers who want a result with a standard deviation. The plain 
 
 **In plain words:** Takes arrays of values and standard deviations and an optional correlation matrix for [ab_magnitude](#ab_magnitude). It gives the result, its standard deviation and the full gradient.
 
+**Sources:** same method and sources as `ab_magnitude`.
+
 ### ab_magnitude_u
 
 **In plain words:** Gives the result of [ab_magnitude](#ab_magnitude) and its standard deviation, from inputs that each carry a standard deviation. It gives a warning when an input is within 2 standard deviations of its limit, and an error when an input is out of range.
 
 **Limits and corners:** The limits that give a `near_limit` warning are the ones in *It fails when* of [ab_magnitude](#ab_magnitude). This function has no corner and no jump: one formula holds over the whole range. No output is unavailable.
 
+**Sources:** same method and sources as `ab_magnitude`.
+
 ### ab_magnitude_u_f32
 
 **In plain words:** The `f32` form of [ab_magnitude_u](#ab_magnitude_u). It calculates in `f64` and rounds once at the end.
 
+**Sources:** same method and sources as `ab_magnitude`.
+
 ### airmass_exponential_propagate
 
 **In plain words:** Takes arrays of values and standard deviations and an optional correlation matrix for [airmass_exponential](#airmass_exponential). It gives the result, its standard deviation and the full gradient.
+
+**Sources:** same method and sources as `airmass_exponential`.
 
 ### airmass_exponential_u
 
@@ -1430,13 +1530,19 @@ This part is for readers who want a result with a standard deviation. The plain 
 
 **Limits and corners:** The limits that give a `near_limit` warning are the ones in *It fails when* of [airmass_exponential](#airmass_exponential). Corner at zenith 0, where the result is 1: the step is 0, so you get the result with a `near_limit` warning and the larger standard deviation. No output is unavailable.
 
+**Sources:** same method and sources as `airmass_exponential`.
+
 ### airmass_exponential_u_f32
 
 **In plain words:** The `f32` form of [airmass_exponential_u](#airmass_exponential_u). It calculates in `f64` and rounds once at the end.
 
+**Sources:** same method and sources as `airmass_exponential`.
+
 ### airmass_plane_parallel_propagate
 
 **In plain words:** Takes arrays of values and standard deviations and an optional correlation matrix for [airmass_plane_parallel](#airmass_plane_parallel). It gives the result, its standard deviation and the full gradient.
+
+**Sources:** same method and sources as `airmass_plane_parallel`.
 
 ### airmass_plane_parallel_u
 
@@ -1444,13 +1550,19 @@ This part is for readers who want a result with a standard deviation. The plain 
 
 **Limits and corners:** The limits that give a `near_limit` warning are the ones in *It fails when* of [airmass_plane_parallel](#airmass_plane_parallel). This function has no corner and no jump: one formula holds over the whole range. No output is unavailable.
 
+**Sources:** same method and sources as `airmass_plane_parallel`.
+
 ### airmass_plane_parallel_u_f32
 
 **In plain words:** The `f32` form of [airmass_plane_parallel_u](#airmass_plane_parallel_u). It calculates in `f64` and rounds once at the end.
 
+**Sources:** same method and sources as `airmass_plane_parallel`.
+
 ### airmass_spherical_propagate
 
 **In plain words:** Takes arrays of values and standard deviations and an optional correlation matrix for [airmass_spherical](#airmass_spherical). It gives the result, its standard deviation and the full gradient.
+
+**Sources:** same method and sources as `airmass_spherical`.
 
 ### airmass_spherical_u
 
@@ -1458,13 +1570,19 @@ This part is for readers who want a result with a standard deviation. The plain 
 
 **Limits and corners:** The limits that give a `near_limit` warning are the ones in *It fails when* of [airmass_spherical](#airmass_spherical). Corner at a zenith of pi/2: the step is 0, so you get the result with a `near_limit` warning and the larger standard deviation. No output is unavailable.
 
+**Sources:** same method and sources as `airmass_spherical`.
+
 ### airmass_spherical_u_f32
 
 **In plain words:** The `f32` form of [airmass_spherical_u](#airmass_spherical_u). It calculates in `f64` and rounds once at the end.
 
+**Sources:** same method and sources as `airmass_spherical`.
+
 ### angstrom_exponent_propagate
 
 **In plain words:** Takes arrays of values and standard deviations and an optional correlation matrix for [angstrom_exponent](#angstrom_exponent). It gives the result, its standard deviation and the full gradient.
+
+**Sources:** same method and sources as `angstrom_exponent`.
 
 ### angstrom_exponent_u
 
@@ -1472,13 +1590,19 @@ This part is for readers who want a result with a standard deviation. The plain 
 
 **Limits and corners:** The limits that give a `near_limit` warning are the ones in *It fails when* of [angstrom_exponent](#angstrom_exponent). This function has no corner and no jump: one formula holds over the whole range. No output is unavailable.
 
+**Sources:** same method and sources as `angstrom_exponent`.
+
 ### angstrom_exponent_u_f32
 
 **In plain words:** The `f32` form of [angstrom_exponent_u](#angstrom_exponent_u). It calculates in `f64` and rounds once at the end.
 
+**Sources:** same method and sources as `angstrom_exponent`.
+
 ### extinction_from_optical_depth_propagate
 
 **In plain words:** Takes arrays of values and standard deviations and an optional correlation matrix for [extinction_from_optical_depth](#extinction_from_optical_depth). It gives the result, its standard deviation and the full gradient.
+
+**Sources:** same method and sources as `extinction_from_optical_depth`.
 
 ### extinction_from_optical_depth_u
 
@@ -1486,13 +1610,19 @@ This part is for readers who want a result with a standard deviation. The plain 
 
 **Limits and corners:** The limits that give a `near_limit` warning are the ones in *It fails when* of [extinction_from_optical_depth](#extinction_from_optical_depth). This function has no corner and no jump: one formula holds over the whole range. No output is unavailable.
 
+**Sources:** same method and sources as `extinction_from_optical_depth`.
+
 ### extinction_from_optical_depth_u_f32
 
 **In plain words:** The `f32` form of [extinction_from_optical_depth_u](#extinction_from_optical_depth_u). It calculates in `f64` and rounds once at the end.
 
+**Sources:** same method and sources as `extinction_from_optical_depth`.
+
 ### extra_atmospheric_magnitude_propagate
 
 **In plain words:** Takes arrays of values and standard deviations and an optional correlation matrix for [extra_atmospheric_magnitude](#extra_atmospheric_magnitude). It gives the result, its standard deviation and the full gradient.
+
+**Sources:** same method and sources as `extra_atmospheric_magnitude`.
 
 ### extra_atmospheric_magnitude_u
 
@@ -1500,13 +1630,19 @@ This part is for readers who want a result with a standard deviation. The plain 
 
 **Limits and corners:** The limits that give a `near_limit` warning are the ones in *It fails when* of [extra_atmospheric_magnitude](#extra_atmospheric_magnitude). This function has no corner and no jump: one formula holds over the whole range. No output is unavailable.
 
+**Sources:** same method and sources as `extra_atmospheric_magnitude`.
+
 ### extra_atmospheric_magnitude_u_f32
 
 **In plain words:** The `f32` form of [extra_atmospheric_magnitude_u](#extra_atmospheric_magnitude_u). It calculates in `f64` and rounds once at the end.
 
+**Sources:** same method and sources as `extra_atmospheric_magnitude`.
+
 ### flux_density_from_ab_propagate
 
 **In plain words:** Takes arrays of values and standard deviations and an optional correlation matrix for [flux_density_from_ab](#flux_density_from_ab). It gives the result, its standard deviation and the full gradient.
+
+**Sources:** same method and sources as `flux_density_from_ab`.
 
 ### flux_density_from_ab_u
 
@@ -1514,13 +1650,19 @@ This part is for readers who want a result with a standard deviation. The plain 
 
 **Limits and corners:** The limits that give a `near_limit` warning are the ones in *It fails when* of [flux_density_from_ab](#flux_density_from_ab). This function has no corner and no jump: one formula holds over the whole range. No output is unavailable.
 
+**Sources:** same method and sources as `flux_density_from_ab`.
+
 ### flux_density_from_ab_u_f32
 
 **In plain words:** The `f32` form of [flux_density_from_ab_u](#flux_density_from_ab_u). It calculates in `f64` and rounds once at the end.
 
+**Sources:** same method and sources as `flux_density_from_ab`.
+
 ### flux_density_from_st_propagate
 
 **In plain words:** Takes arrays of values and standard deviations and an optional correlation matrix for [flux_density_from_st](#flux_density_from_st). It gives the result, its standard deviation and the full gradient.
+
+**Sources:** same method and sources as `flux_density_from_st`.
 
 ### flux_density_from_st_u
 
@@ -1528,13 +1670,19 @@ This part is for readers who want a result with a standard deviation. The plain 
 
 **Limits and corners:** The limits that give a `near_limit` warning are the ones in *It fails when* of [flux_density_from_st](#flux_density_from_st). This function has no corner and no jump: one formula holds over the whole range. No output is unavailable.
 
+**Sources:** same method and sources as `flux_density_from_st`.
+
 ### flux_density_from_st_u_f32
 
 **In plain words:** The `f32` form of [flux_density_from_st_u](#flux_density_from_st_u). It calculates in `f64` and rounds once at the end.
 
+**Sources:** same method and sources as `flux_density_from_st`.
+
 ### observed_magnitude_propagate
 
 **In plain words:** Takes arrays of values and standard deviations and an optional correlation matrix for [observed_magnitude](#observed_magnitude). It gives the result, its standard deviation and the full gradient.
+
+**Sources:** same method and sources as `observed_magnitude`.
 
 ### observed_magnitude_u
 
@@ -1542,13 +1690,19 @@ This part is for readers who want a result with a standard deviation. The plain 
 
 **Limits and corners:** The limits that give a `near_limit` warning are the ones in *It fails when* of [observed_magnitude](#observed_magnitude). This function has no corner and no jump: one formula holds over the whole range. No output is unavailable.
 
+**Sources:** same method and sources as `observed_magnitude`.
+
 ### observed_magnitude_u_f32
 
 **In plain words:** The `f32` form of [observed_magnitude_u](#observed_magnitude_u). It calculates in `f64` and rounds once at the end.
 
+**Sources:** same method and sources as `observed_magnitude`.
+
 ### optical_depth_from_extinction_propagate
 
 **In plain words:** Takes arrays of values and standard deviations and an optional correlation matrix for [optical_depth_from_extinction](#optical_depth_from_extinction). It gives the result, its standard deviation and the full gradient.
+
+**Sources:** same method and sources as `optical_depth_from_extinction`.
 
 ### optical_depth_from_extinction_u
 
@@ -1556,13 +1710,19 @@ This part is for readers who want a result with a standard deviation. The plain 
 
 **Limits and corners:** The limits that give a `near_limit` warning are the ones in *It fails when* of [optical_depth_from_extinction](#optical_depth_from_extinction). This function has no corner and no jump: one formula holds over the whole range. No output is unavailable.
 
+**Sources:** same method and sources as `optical_depth_from_extinction`.
+
 ### optical_depth_from_extinction_u_f32
 
 **In plain words:** The `f32` form of [optical_depth_from_extinction_u](#optical_depth_from_extinction_u). It calculates in `f64` and rounds once at the end.
 
+**Sources:** same method and sources as `optical_depth_from_extinction`.
+
 ### optical_depth_power_law_propagate
 
 **In plain words:** Takes arrays of values and standard deviations and an optional correlation matrix for [optical_depth_power_law](#optical_depth_power_law). It gives the result, its standard deviation and the full gradient.
+
+**Sources:** same method and sources as `optical_depth_power_law`.
 
 ### optical_depth_power_law_u
 
@@ -1570,13 +1730,19 @@ This part is for readers who want a result with a standard deviation. The plain 
 
 **Limits and corners:** The limits that give a `near_limit` warning are the ones in *It fails when* of [optical_depth_power_law](#optical_depth_power_law). This function has no corner and no jump: one formula holds over the whole range. No output is unavailable.
 
+**Sources:** same method and sources as `optical_depth_power_law`.
+
 ### optical_depth_power_law_u_f32
 
 **In plain words:** The `f32` form of [optical_depth_power_law_u](#optical_depth_power_law_u). It calculates in `f64` and rounds once at the end.
 
+**Sources:** same method and sources as `optical_depth_power_law`.
+
 ### rayleigh_optical_depth_propagate
 
 **In plain words:** Takes arrays of values and standard deviations and an optional correlation matrix for [rayleigh_optical_depth](#rayleigh_optical_depth). It gives the result, its standard deviation and the full gradient.
+
+**Sources:** same method and sources as `rayleigh_optical_depth`.
 
 ### rayleigh_optical_depth_u
 
@@ -1584,13 +1750,19 @@ This part is for readers who want a result with a standard deviation. The plain 
 
 **Limits and corners:** The limits that give a `near_limit` warning are the ones in *It fails when* of [rayleigh_optical_depth](#rayleigh_optical_depth). This function has no corner and no jump: one formula holds over the whole range. No output is unavailable.
 
+**Sources:** same method and sources as `rayleigh_optical_depth`.
+
 ### rayleigh_optical_depth_u_f32
 
 **In plain words:** The `f32` form of [rayleigh_optical_depth_u](#rayleigh_optical_depth_u). It calculates in `f64` and rounds once at the end.
 
+**Sources:** same method and sources as `rayleigh_optical_depth`.
+
 ### st_magnitude_propagate
 
 **In plain words:** Takes arrays of values and standard deviations and an optional correlation matrix for [st_magnitude](#st_magnitude). It gives the result, its standard deviation and the full gradient.
+
+**Sources:** same method and sources as `st_magnitude`.
 
 ### st_magnitude_u
 
@@ -1598,13 +1770,19 @@ This part is for readers who want a result with a standard deviation. The plain 
 
 **Limits and corners:** The limits that give a `near_limit` warning are the ones in *It fails when* of [st_magnitude](#st_magnitude). This function has no corner and no jump: one formula holds over the whole range. No output is unavailable.
 
+**Sources:** same method and sources as `st_magnitude`.
+
 ### st_magnitude_u_f32
 
 **In plain words:** The `f32` form of [st_magnitude_u](#st_magnitude_u). It calculates in `f64` and rounds once at the end.
 
+**Sources:** same method and sources as `st_magnitude`.
+
 ### transmission_propagate
 
 **In plain words:** Takes arrays of values and standard deviations and an optional correlation matrix for [transmission](#transmission). It gives the result, its standard deviation and the full gradient.
+
+**Sources:** same method and sources as `transmission`.
 
 ### transmission_u
 
@@ -1612,13 +1790,19 @@ This part is for readers who want a result with a standard deviation. The plain 
 
 **Limits and corners:** The limits that give a `near_limit` warning are the ones in *It fails when* of [transmission](#transmission). This function has no corner and no jump: one formula holds over the whole range. No output is unavailable.
 
+**Sources:** same method and sources as `transmission`.
+
 ### transmission_u_f32
 
 **In plain words:** The `f32` form of [transmission_u](#transmission_u). It calculates in `f64` and rounds once at the end.
 
+**Sources:** same method and sources as `transmission`.
+
 ### flux_nu_from_lambda_propagate
 
 **In plain words:** Takes arrays of values and standard deviations and an optional correlation matrix for [flux_nu_from_lambda](#flux_nu_from_lambda). It gives the result, its standard deviation and the full gradient.
+
+**Sources:** same method and sources as `flux_nu_from_lambda`.
 
 ### flux_nu_from_lambda_u
 
@@ -1626,13 +1810,19 @@ This part is for readers who want a result with a standard deviation. The plain 
 
 **Limits and corners:** The limits that give a `near_limit` warning are the ones in *It fails when* of [flux_nu_from_lambda](#flux_nu_from_lambda). This function has no corner and no jump: one formula holds over the whole range. No output is unavailable.
 
+**Sources:** same method and sources as `flux_nu_from_lambda`.
+
 ### flux_nu_from_lambda_u_f32
 
 **In plain words:** The `f32` form of [flux_nu_from_lambda_u](#flux_nu_from_lambda_u). It calculates in `f64` and rounds once at the end.
 
+**Sources:** same method and sources as `flux_nu_from_lambda`.
+
 ### flux_lambda_from_nu_propagate
 
 **In plain words:** Takes arrays of values and standard deviations and an optional correlation matrix for [flux_lambda_from_nu](#flux_lambda_from_nu). It gives the result, its standard deviation and the full gradient.
+
+**Sources:** same method and sources as `flux_lambda_from_nu`.
 
 ### flux_lambda_from_nu_u
 
@@ -1640,13 +1830,19 @@ This part is for readers who want a result with a standard deviation. The plain 
 
 **Limits and corners:** The limits that give a `near_limit` warning are the ones in *It fails when* of [flux_lambda_from_nu](#flux_lambda_from_nu). This function has no corner and no jump: one formula holds over the whole range. No output is unavailable.
 
+**Sources:** same method and sources as `flux_lambda_from_nu`.
+
 ### flux_lambda_from_nu_u_f32
 
 **In plain words:** The `f32` form of [flux_lambda_from_nu_u](#flux_lambda_from_nu_u). It calculates in `f64` and rounds once at the end.
 
+**Sources:** same method and sources as `flux_lambda_from_nu`.
+
 ### zenith_distance_propagate
 
 **In plain words:** Takes arrays of values and standard deviations and an optional correlation matrix for [zenith_distance](#zenith_distance). It gives the result, its standard deviation and the full gradient.
+
+**Sources:** same method and sources as `zenith_distance`.
 
 ### zenith_distance_u
 
@@ -1654,13 +1850,19 @@ This part is for readers who want a result with a standard deviation. The plain 
 
 **Limits and corners:** The limits that give a `near_limit` warning are the ones in *It fails when* of [zenith_distance](#zenith_distance). Corner where the half-angle value is clamped to 1 (a rounding guard): the step is at most 3e-8 rad, so you get the result with a `near_limit` warning. It has no jump. No output is unavailable.
 
+**Sources:** same method and sources as `zenith_distance`.
+
 ### zenith_distance_u_f32
 
 **In plain words:** The `f32` form of [zenith_distance_u](#zenith_distance_u). It calculates in `f64` and rounds once at the end.
 
+**Sources:** same method and sources as `zenith_distance`.
+
 ### parallactic_angle_propagate
 
 **In plain words:** Takes arrays of values and standard deviations and an optional correlation matrix for [parallactic_angle](#parallactic_angle). It gives the result, its standard deviation and the full gradient.
+
+**Sources:** same method and sources as `parallactic_angle`.
 
 ### parallactic_angle_u
 
@@ -1668,13 +1870,19 @@ This part is for readers who want a result with a standard deviation. The plain 
 
 **Limits and corners:** The limits that give a `near_limit` warning are the ones in *It fails when* of [parallactic_angle](#parallactic_angle). This function has no corner and no jump: one formula holds over the whole range. No output is unavailable.
 
+**Sources:** same method and sources as `parallactic_angle`.
+
 ### parallactic_angle_u_f32
 
 **In plain words:** The `f32` form of [parallactic_angle_u](#parallactic_angle_u). It calculates in `f64` and rounds once at the end.
 
+**Sources:** same method and sources as `parallactic_angle`.
+
 ### hour_angle_at_zenith_distance_propagate
 
 **In plain words:** Takes arrays of values and standard deviations and an optional correlation matrix for [hour_angle_at_zenith_distance](#hour_angle_at_zenith_distance). It gives the result, its standard deviation and the full gradient.
+
+**Sources:** same method and sources as `hour_angle_at_zenith_distance`.
 
 ### hour_angle_at_zenith_distance_u
 
@@ -1682,13 +1890,19 @@ This part is for readers who want a result with a standard deviation. The plain 
 
 **Limits and corners:** The limits that give a `near_limit` warning are the ones in *It fails when* of [hour_angle_at_zenith_distance](#hour_angle_at_zenith_distance). The edge of the range of the haversine is a limit of the inputs, not a corner: it gives a `near_limit` warning and, outside it, an error. It has no jump. No output is unavailable.
 
+**Sources:** same method and sources as `hour_angle_at_zenith_distance`.
+
 ### hour_angle_at_zenith_distance_u_f32
 
 **In plain words:** The `f32` form of [hour_angle_at_zenith_distance_u](#hour_angle_at_zenith_distance_u). It calculates in `f64` and rounds once at the end.
 
+**Sources:** same method and sources as `hour_angle_at_zenith_distance`.
+
 ### zenith_distance_rate_propagate
 
 **In plain words:** Takes arrays of values and standard deviations and an optional correlation matrix for [zenith_distance_rate](#zenith_distance_rate). It gives the result, its standard deviation and the full gradient.
+
+**Sources:** same method and sources as `zenith_distance_rate`.
 
 ### zenith_distance_rate_u
 
@@ -1696,13 +1910,19 @@ This part is for readers who want a result with a standard deviation. The plain 
 
 **Limits and corners:** The limits that give a `near_limit` warning are the ones in *It fails when* of [zenith_distance_rate](#zenith_distance_rate). Corner where the half-angle value is clamped to 1 (a rounding guard): the step is at most 3e-8 rad, so you get the result with a `near_limit` warning. At the zenith the plain call gives an error, and so does this call. It has no jump. No output is unavailable.
 
+**Sources:** same method and sources as `zenith_distance_rate`.
+
 ### zenith_distance_rate_u_f32
 
 **In plain words:** The `f32` form of [zenith_distance_rate_u](#zenith_distance_rate_u). It calculates in `f64` and rounds once at the end.
 
+**Sources:** same method and sources as `zenith_distance_rate`.
+
 ### parallactic_angle_rate_propagate
 
 **In plain words:** Takes arrays of values and standard deviations and an optional correlation matrix for [parallactic_angle_rate](#parallactic_angle_rate). It gives the result, its standard deviation and the full gradient.
+
+**Sources:** same method and sources as `parallactic_angle_rate`.
 
 ### parallactic_angle_rate_u
 
@@ -1710,13 +1930,19 @@ This part is for readers who want a result with a standard deviation. The plain 
 
 **Limits and corners:** The limits that give a `near_limit` warning are the ones in *It fails when* of [parallactic_angle_rate](#parallactic_angle_rate). This function has no corner and no jump: one formula holds over the whole range. No output is unavailable.
 
+**Sources:** same method and sources as `parallactic_angle_rate`.
+
 ### parallactic_angle_rate_u_f32
 
 **In plain words:** The `f32` form of [parallactic_angle_rate_u](#parallactic_angle_rate_u). It calculates in `f64` and rounds once at the end.
 
+**Sources:** same method and sources as `parallactic_angle_rate`.
+
 ### magnitude_from_flux_ratio_propagate
 
 **In plain words:** Takes arrays of values and standard deviations and an optional correlation matrix for [magnitude_from_flux_ratio](#magnitude_from_flux_ratio). It gives the result, its standard deviation and the full gradient.
+
+**Sources:** same method and sources as `magnitude_from_flux_ratio`.
 
 ### magnitude_from_flux_ratio_u
 
@@ -1724,13 +1950,19 @@ This part is for readers who want a result with a standard deviation. The plain 
 
 **Limits and corners:** The limits that give a `near_limit` warning are the ones in *It fails when* of [magnitude_from_flux_ratio](#magnitude_from_flux_ratio). This function has no corner and no jump: one formula holds over the whole range. No output is unavailable.
 
+**Sources:** same method and sources as `magnitude_from_flux_ratio`.
+
 ### magnitude_from_flux_ratio_u_f32
 
 **In plain words:** The `f32` form of [magnitude_from_flux_ratio_u](#magnitude_from_flux_ratio_u). It calculates in `f64` and rounds once at the end.
 
+**Sources:** same method and sources as `magnitude_from_flux_ratio`.
+
 ### flux_ratio_from_magnitude_propagate
 
 **In plain words:** Takes arrays of values and standard deviations and an optional correlation matrix for [flux_ratio_from_magnitude](#flux_ratio_from_magnitude). It gives the result, its standard deviation and the full gradient.
+
+**Sources:** same method and sources as `flux_ratio_from_magnitude`.
 
 ### flux_ratio_from_magnitude_u
 
@@ -1738,13 +1970,19 @@ This part is for readers who want a result with a standard deviation. The plain 
 
 **Limits and corners:** The limits that give a `near_limit` warning are the ones in *It fails when* of [flux_ratio_from_magnitude](#flux_ratio_from_magnitude). This function has no corner and no jump: one formula holds over the whole range. No output is unavailable.
 
+**Sources:** same method and sources as `flux_ratio_from_magnitude`.
+
 ### flux_ratio_from_magnitude_u_f32
 
 **In plain words:** The `f32` form of [flux_ratio_from_magnitude_u](#flux_ratio_from_magnitude_u). It calculates in `f64` and rounds once at the end.
 
+**Sources:** same method and sources as `flux_ratio_from_magnitude`.
+
 ### magnitude_sum_propagate
 
 **In plain words:** Takes arrays of values and standard deviations and an optional correlation matrix for [magnitude_sum](#magnitude_sum). It gives the result, its standard deviation and the full gradient.
+
+**Sources:** same method and sources as `magnitude_sum`.
 
 ### magnitude_sum_u
 
@@ -1752,13 +1990,19 @@ This part is for readers who want a result with a standard deviation. The plain 
 
 **Limits and corners:** The limits that give a `near_limit` warning are the ones in *It fails when* of [magnitude_sum](#magnitude_sum). Corner where both magnitudes are equal: the two sides have the same slope and the step is 0, so you get the result with a `near_limit` warning. It has no jump. No output is unavailable.
 
+**Sources:** same method and sources as `magnitude_sum`.
+
 ### magnitude_sum_u_f32
 
 **In plain words:** The `f32` form of [magnitude_sum_u](#magnitude_sum_u). It calculates in `f64` and rounds once at the end.
 
+**Sources:** same method and sources as `magnitude_sum`.
+
 ### distance_modulus_propagate
 
 **In plain words:** Takes arrays of values and standard deviations and an optional correlation matrix for [distance_modulus](#distance_modulus). It gives the result, its standard deviation and the full gradient.
+
+**Sources:** same method and sources as `distance_modulus`.
 
 ### distance_modulus_u
 
@@ -1766,13 +2010,19 @@ This part is for readers who want a result with a standard deviation. The plain 
 
 **Limits and corners:** The limits that give a `near_limit` warning are the ones in *It fails when* of [distance_modulus](#distance_modulus). This function has no corner and no jump: one formula holds over the whole range. No output is unavailable.
 
+**Sources:** same method and sources as `distance_modulus`.
+
 ### distance_modulus_u_f32
 
 **In plain words:** The `f32` form of [distance_modulus_u](#distance_modulus_u). It calculates in `f64` and rounds once at the end.
 
+**Sources:** same method and sources as `distance_modulus`.
+
 ### distance_from_modulus_propagate
 
 **In plain words:** Takes arrays of values and standard deviations and an optional correlation matrix for [distance_from_modulus](#distance_from_modulus). It gives the result, its standard deviation and the full gradient.
+
+**Sources:** same method and sources as `distance_from_modulus`.
 
 ### distance_from_modulus_u
 
@@ -1780,13 +2030,19 @@ This part is for readers who want a result with a standard deviation. The plain 
 
 **Limits and corners:** The limits that give a `near_limit` warning are the ones in *It fails when* of [distance_from_modulus](#distance_from_modulus). This function has no corner and no jump: one formula holds over the whole range. No output is unavailable.
 
+**Sources:** same method and sources as `distance_from_modulus`.
+
 ### distance_from_modulus_u_f32
 
 **In plain words:** The `f32` form of [distance_from_modulus_u](#distance_from_modulus_u). It calculates in `f64` and rounds once at the end.
 
+**Sources:** same method and sources as `distance_from_modulus`.
+
 ### absolute_magnitude_propagate
 
 **In plain words:** Takes arrays of values and standard deviations and an optional correlation matrix for [absolute_magnitude](#absolute_magnitude). It gives the result, its standard deviation and the full gradient.
+
+**Sources:** same method and sources as `absolute_magnitude`.
 
 ### absolute_magnitude_u
 
@@ -1794,13 +2050,19 @@ This part is for readers who want a result with a standard deviation. The plain 
 
 **Limits and corners:** The limits that give a `near_limit` warning are the ones in *It fails when* of [absolute_magnitude](#absolute_magnitude). This function has no corner and no jump: one formula holds over the whole range. No output is unavailable.
 
+**Sources:** same method and sources as `absolute_magnitude`.
+
 ### absolute_magnitude_u_f32
 
 **In plain words:** The `f32` form of [absolute_magnitude_u](#absolute_magnitude_u). It calculates in `f64` and rounds once at the end.
 
+**Sources:** same method and sources as `absolute_magnitude`.
+
 ### magnitude_per_pixel_propagate
 
 **In plain words:** Takes arrays of values and standard deviations and an optional correlation matrix for [magnitude_per_pixel](#magnitude_per_pixel). It gives the result, its standard deviation and the full gradient.
+
+**Sources:** same method and sources as `magnitude_per_pixel`.
 
 ### magnitude_per_pixel_u
 
@@ -1808,13 +2070,19 @@ This part is for readers who want a result with a standard deviation. The plain 
 
 **Limits and corners:** The limits that give a `near_limit` warning are the ones in *It fails when* of [magnitude_per_pixel](#magnitude_per_pixel). This function has no corner and no jump: one formula holds over the whole range. No output is unavailable.
 
+**Sources:** same method and sources as `magnitude_per_pixel`.
+
 ### magnitude_per_pixel_u_f32
 
 **In plain words:** The `f32` form of [magnitude_per_pixel_u](#magnitude_per_pixel_u). It calculates in `f64` and rounds once at the end.
 
+**Sources:** same method and sources as `magnitude_per_pixel`.
+
 ### count_rate_propagate
 
 **In plain words:** Takes arrays of values and standard deviations and an optional correlation matrix for [count_rate](#count_rate). It gives the result, its standard deviation and the full gradient.
+
+**Sources:** same method and sources as `count_rate`.
 
 ### count_rate_u
 
@@ -1822,13 +2090,19 @@ This part is for readers who want a result with a standard deviation. The plain 
 
 **Limits and corners:** The limits that give a `near_limit` warning are the ones in *It fails when* of [count_rate](#count_rate). This function has no corner and no jump: one formula holds over the whole range. No output is unavailable.
 
+**Sources:** same method and sources as `count_rate`.
+
 ### count_rate_u_f32
 
 **In plain words:** The `f32` form of [count_rate_u](#count_rate_u). It calculates in `f64` and rounds once at the end.
 
+**Sources:** same method and sources as `count_rate`.
+
 ### surface_brightness_propagate
 
 **In plain words:** Takes arrays of values and standard deviations and an optional correlation matrix for [surface_brightness](#surface_brightness). It gives the result, its standard deviation and the full gradient.
+
+**Sources:** same method and sources as `surface_brightness`.
 
 ### surface_brightness_u
 
@@ -1836,13 +2110,19 @@ This part is for readers who want a result with a standard deviation. The plain 
 
 **Limits and corners:** The limits that give a `near_limit` warning are the ones in *It fails when* of [surface_brightness](#surface_brightness). This function has no corner and no jump: one formula holds over the whole range. No output is unavailable.
 
+**Sources:** same method and sources as `surface_brightness`.
+
 ### surface_brightness_u_f32
 
 **In plain words:** The `f32` form of [surface_brightness_u](#surface_brightness_u). It calculates in `f64` and rounds once at the end.
 
+**Sources:** same method and sources as `surface_brightness`.
+
 ### apparent_magnitude_propagate
 
 **In plain words:** Takes arrays of values and standard deviations and an optional correlation matrix for [apparent_magnitude](#apparent_magnitude). It gives the result, its standard deviation and the full gradient.
+
+**Sources:** same method and sources as `apparent_magnitude`.
 
 ### apparent_magnitude_u
 
@@ -1850,13 +2130,19 @@ This part is for readers who want a result with a standard deviation. The plain 
 
 **Limits and corners:** The limits that give a `near_limit` warning are the ones in *It fails when* of [apparent_magnitude](#apparent_magnitude). This function has no corner and no jump: one formula holds over the whole range. No output is unavailable.
 
+**Sources:** same method and sources as `apparent_magnitude`.
+
 ### apparent_magnitude_u_f32
 
 **In plain words:** The `f32` form of [apparent_magnitude_u](#apparent_magnitude_u). It calculates in `f64` and rounds once at the end.
 
+**Sources:** same method and sources as `apparent_magnitude`.
+
 ### magnitude_error_from_snr_propagate
 
 **In plain words:** Takes arrays of values and standard deviations and an optional correlation matrix for [magnitude_error_from_snr](#magnitude_error_from_snr). It gives the result, its standard deviation and the full gradient.
+
+**Sources:** same method and sources as `magnitude_error_from_snr`.
 
 ### magnitude_error_from_snr_u
 
@@ -1864,13 +2150,19 @@ This part is for readers who want a result with a standard deviation. The plain 
 
 **Limits and corners:** The limits that give a `near_limit` warning are the ones in *It fails when* of [magnitude_error_from_snr](#magnitude_error_from_snr). This function has no corner and no jump: one formula holds over the whole range. No output is unavailable.
 
+**Sources:** same method and sources as `magnitude_error_from_snr`.
+
 ### magnitude_error_from_snr_u_f32
 
 **In plain words:** The `f32` form of [magnitude_error_from_snr_u](#magnitude_error_from_snr_u). It calculates in `f64` and rounds once at the end.
 
+**Sources:** same method and sources as `magnitude_error_from_snr`.
+
 ### ozone_column_from_dobson_propagate
 
 **In plain words:** Takes arrays of values and standard deviations and an optional correlation matrix for [ozone_column_from_dobson](#ozone_column_from_dobson). It gives the result, its standard deviation and the full gradient.
+
+**Sources:** same method and sources as `ozone_column_from_dobson`.
 
 ### ozone_column_from_dobson_u
 
@@ -1878,13 +2170,19 @@ This part is for readers who want a result with a standard deviation. The plain 
 
 **Limits and corners:** The limits that give a `near_limit` warning are the ones in *It fails when* of [ozone_column_from_dobson](#ozone_column_from_dobson). This function has no corner and no jump: one formula holds over the whole range. No output is unavailable.
 
+**Sources:** same method and sources as `ozone_column_from_dobson`.
+
 ### ozone_column_from_dobson_u_f32
 
 **In plain words:** The `f32` form of [ozone_column_from_dobson_u](#ozone_column_from_dobson_u). It calculates in `f64` and rounds once at the end.
 
+**Sources:** same method and sources as `ozone_column_from_dobson`.
+
 ### ozone_optical_depth_propagate
 
 **In plain words:** Takes arrays of values and standard deviations and an optional correlation matrix for [ozone_optical_depth](#ozone_optical_depth). It gives the result, its standard deviation and the full gradient.
+
+**Sources:** same method and sources as `ozone_optical_depth`.
 
 ### ozone_optical_depth_u
 
@@ -1892,13 +2190,19 @@ This part is for readers who want a result with a standard deviation. The plain 
 
 **Limits and corners:** The limits that give a `near_limit` warning are the ones in *It fails when* of [ozone_optical_depth](#ozone_optical_depth). This function has no corner and no jump: one formula holds over the whole range. No output is unavailable.
 
+**Sources:** same method and sources as `ozone_optical_depth`.
+
 ### ozone_optical_depth_u_f32
 
 **In plain words:** The `f32` form of [ozone_optical_depth_u](#ozone_optical_depth_u). It calculates in `f64` and rounds once at the end.
 
+**Sources:** same method and sources as `ozone_optical_depth`.
+
 ### ozone_extinction_magnitude_propagate
 
 **In plain words:** Takes arrays of values and standard deviations and an optional correlation matrix for [ozone_extinction_magnitude](#ozone_extinction_magnitude). It gives the result, its standard deviation and the full gradient.
+
+**Sources:** same method and sources as `ozone_extinction_magnitude`.
 
 ### ozone_extinction_magnitude_u
 
@@ -1906,9 +2210,13 @@ This part is for readers who want a result with a standard deviation. The plain 
 
 **Limits and corners:** The limits that give a `near_limit` warning are the ones in *It fails when* of [ozone_extinction_magnitude](#ozone_extinction_magnitude). This function has no corner and no jump: one formula holds over the whole range. No output is unavailable.
 
+**Sources:** same method and sources as `ozone_extinction_magnitude`.
+
 ### ozone_extinction_magnitude_u_f32
 
 **In plain words:** The `f32` form of [ozone_extinction_magnitude_u](#ozone_extinction_magnitude_u). It calculates in `f64` and rounds once at the end.
+
+**Sources:** same method and sources as `ozone_extinction_magnitude`.
 
 ### plate_scale_propagate
 
@@ -2188,25 +2496,37 @@ The module `dust` is for interstellar dust. The module `extinction` is for the a
 
 **In plain words:** Gives A(lambda) / A(V) for a curve (`CCM89`, `CCM89_ODONNELL94` or `CALZETTI00` or `SMC_BAR_G03`, valid 3.3 <= x < 8.4 per micron) at a wavelength in micron. A wavelength outside the range of the curve is an error. Example: `dust_extinction_ratio(&CCM89.into(), 1.0 / 1.82, 3.1)` gives 1.
 
+**Sources:** method in `docs/methods/dust.md#dust_extinction_ratio`; published; no source text was read; still in the gap list: curve coefficients and forms (CCM-type, Calzetti-type, UV-type): no source text was read.
+
 ### dust_extinction_coefficient
 
 **In plain words:** Gives k(lambda) = A(lambda) / E(B-V), that is `r_v` times [dust_extinction_ratio](#dust_extinction_ratio). Example: `dust_extinction_coefficient(&CCM89.into(), 0.55, 3.1)` gives about 3.1.
+
+**Sources:** method in `docs/methods/dust.md#dust_extinction_coefficient`; definition; no source text was read.
 
 ### dust_extinction_magnitude
 
 **In plain words:** Gives the extinction in magnitudes, k(lambda) E(B-V), for any finite colour excess. Example: `dust_extinction_magnitude(&CCM89.into(), 0.55, 3.1, 0.1)`.
 
+**Sources:** method in `docs/methods/dust.md#dust_extinction_magnitude`; definition; no source text was read.
+
 ### flux_corrected_for_extinction
 
 **In plain words:** Multiplies a flux by 10^(0.4 A), the flux before the dust. Any flux unit. Example: `flux_corrected_for_extinction(1.0, 2.5)` gives 10.
+
+**Sources:** method in `docs/methods/dust.md#flux_corrected_for_extinction`; derived; no source text was read.
 
 ### colour_excess_from_line_ratio
 
 **In plain words:** Gives E(B-V) from an observed and an intrinsic line ratio (for the Balmer decrement H-alpha over H-beta) and the k values of the two lines. Equal k values are an error. Example: `colour_excess_from_line_ratio(2.86, 2.86, 2.5, 3.6)` gives 0.
 
+**Sources:** method in `docs/methods/dust.md#colour_excess_from_line_ratio`; derived; no source text was read.
+
 ### stellar_colour_excess
 
 **In plain words:** Gives the stellar colour excess as the nebular colour excess times a factor; `STELLAR_TO_NEBULAR_CALZETTI00` is 0.44. Example: `stellar_colour_excess(1.0, STELLAR_TO_NEBULAR_CALZETTI00)` gives 0.44.
+
+**Sources:** method in `docs/methods/dust.md#stellar_colour_excess`; definition; no source text was read.
 
 ### air_refractivity
 
@@ -2266,33 +2586,49 @@ The module `settings` holds the record `Settings`; see [the settings page](setti
 
 **In plain words:** Gives A(lambda) / A(V) with the curve and `R_V` of the settings. Example: `dust_extinction_ratio_with(&Settings::DEFAULT, 0.55)`.
 
+**Sources:** same method and sources as `dust_extinction_ratio`.
+
 ### dust_extinction_coefficient_with
 
 **In plain words:** Gives k(lambda) = A(lambda) / E(B-V) with the curve and `R_V` of the settings. Example: `dust_extinction_coefficient_with(&Settings::DEFAULT, 0.55)`.
+
+**Sources:** same method and sources as `dust_extinction_coefficient`.
 
 ### dust_extinction_magnitude_with
 
 **In plain words:** Gives the extinction in magnitudes with the curve and `R_V` of the settings. Example: `dust_extinction_magnitude_with(&Settings::DEFAULT, 0.55, 0.1)`.
 
+**Sources:** same method and sources as `dust_extinction_magnitude`.
+
 ### dust_extinction_magnitude_with_u
 
 **In plain words:** The same, for a colour excess that has a standard deviation. The standard deviation of `R_V` comes from the settings and adds in quadrature (first-order rule). The wavelength is exact.
+
+**Sources:** same method and sources as `dust_extinction_magnitude`.
 
 ### dust_extinction_magnitude_with_propagate
 
 **In plain words:** The low-level form of `dust_extinction_magnitude_with_u`: arrays of value and standard deviation, an optional correlation matrix, and the gradient. Example: `dust_extinction_magnitude_with_propagate(&Settings::DEFAULT, 0.55, [0.1], [0.01], None)`.
 
+**Sources:** same method and sources as `dust_extinction_magnitude`.
+
 ### stellar_colour_excess_with
 
 **In plain words:** Gives the stellar colour excess with the factor of the settings (0.44 by default). Example: `stellar_colour_excess_with(&Settings::DEFAULT, 1.0)` gives 0.44.
+
+**Sources:** same method and sources as `stellar_colour_excess`.
 
 ### stellar_colour_excess_with_u
 
 **In plain words:** The same, for a nebular colour excess that has a standard deviation. The standard deviation of the factor (0.03 by default) comes from the settings.
 
+**Sources:** same method and sources as `stellar_colour_excess`.
+
 ### stellar_colour_excess_with_propagate
 
 **In plain words:** The low-level form of `stellar_colour_excess_with_u`: arrays of value and standard deviation, an optional correlation matrix, and the gradient. Example: `stellar_colour_excess_with_propagate(&Settings::DEFAULT, [1.0], [0.0], None)`.
+
+**Sources:** same method and sources as `stellar_colour_excess`.
 
 ### air_refractivity_with
 
@@ -2322,17 +2658,25 @@ The module `settings` holds the record `Settings`; see [the settings page](setti
 
 **In plain words:** Gives the AB magnitude of a flux density in jansky with the AB zero point of the settings (48.60 for erg/s/cm^2/Hz by default). Example: `ab_magnitude_with(&Settings::DEFAULT, 3631.0)` is near 0.
 
+**Sources:** same method and sources as `ab_magnitude`.
+
 ### flux_density_from_ab_with
 
 **In plain words:** The inverse of [ab_magnitude_with](#ab_magnitude_with): the flux density in jansky of an AB magnitude. Example: `flux_density_from_ab_with(&Settings::DEFAULT, 8.9)` is near 1.
+
+**Sources:** same method and sources as `flux_density_from_ab`.
 
 ### st_magnitude_with
 
 **In plain words:** Gives the ST magnitude of a flux density per wavelength with the ST zero point of the settings (21.10 by default). Example: `st_magnitude_with(&Settings::DEFAULT, 3.63e-9)` is near 0.
 
+**Sources:** same method and sources as `st_magnitude`.
+
 ### flux_density_from_st_with
 
 **In plain words:** The inverse of [st_magnitude_with](#st_magnitude_with). Example: `flux_density_from_st_with(&Settings::DEFAULT, 0.0)`.
+
+**Sources:** same method and sources as `flux_density_from_st`.
 
 ### dawes_limit_with
 
@@ -2349,6 +2693,8 @@ The module `settings` holds the record `Settings`; see [the settings page](setti
 ### rayleigh_optical_depth_with
 
 **In plain words:** Gives the Rayleigh optical depth at a wavelength and pressure with the wavelength exponent of the settings (4 by default). Example: `rayleigh_optical_depth_with(&Settings::DEFAULT, 0.1, 0.5, 1.0, 900.0, 900.0)` gives 1.6.
+
+**Sources:** same method and sources as `rayleigh_optical_depth`.
 
 ## Exact numbers
 

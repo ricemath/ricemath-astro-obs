@@ -344,6 +344,48 @@ def rewrite(text: str, wanted: dict[int, list[str]]) -> str:
     return "\n".join(lines)
 
 
+def sources_line(reg: Register, name: str) -> str | None:
+    """Return the Sources paragraph of a function for docs/pages/functions.md, or None."""
+    key = reg.covering(name)
+    if key is None:
+        return None
+    e = reg.entries[key]
+    if e["kind"] == "same-as":
+        return f"**Sources:** same method and sources as `{e['of']}`."
+    cited = []
+    for r in e.get("refs", []):
+        w = reg.works.get(r["work"], {})
+        who = (w.get("authors") or ["no named author"])[0].split(",")[0]
+        cited.append(f"{who} ({w.get('year')}, {r.get('read')})")
+    text = f"**Sources:** method in `{e['method']}`; {e['kind']}"
+    text += "; " + ", ".join(cited) if cited else "; no source text was read"
+    if name in reg.gaps:
+        text += f"; still in the gap list: {reg.gaps[name]}"
+    return text + "."
+
+
+def functions_page(reg: Register, text: str) -> str:
+    """Return docs/pages/functions.md with one Sources paragraph at the end of each section."""
+    lines = [ln for ln in text.split("\n") if not ln.startswith("**Sources:**")]
+    out: list[str] = []
+    name = None
+    for ln in [*lines, "### "]:
+        if ln.startswith("#") and name is not None:
+            while out and out[-1] == "":
+                out.pop()
+            src = sources_line(reg, name)
+            if src:
+                out += ["", src]
+            out.append("")
+        if ln.startswith("### "):
+            parts = ln[4:].replace("`", "").split()
+            name = parts[0] if parts else None
+        elif ln.startswith("#"):
+            name = None
+        out.append(ln)
+    return "\n".join(out[:-1])
+
+
 def counts_line(reg: Register) -> str:
     """Return the README line with the true counts."""
     done = sum(1 for n in reg.funcs if reg.is_gap_complete(n) and n not in reg.gaps)
@@ -368,6 +410,9 @@ def outputs(reg: Register) -> dict[pathlib.Path, str]:
             per_file.setdefault(path, {})[idx] = refs_block(reg.entries[key], reg.works)
     for path, wanted in per_file.items():
         out[path] = rewrite(path.read_text(), wanted)
+    functions_md = root / "docs/pages/functions.md"
+    if functions_md.is_file():
+        out[functions_md] = functions_page(reg, functions_md.read_text())
     readme = root / "README.md"
     pat = re.compile(r"<!-- bibliography -->\n.*\n<!-- /bibliography -->")
     if readme.is_file() and pat.search(readme.read_text()):
