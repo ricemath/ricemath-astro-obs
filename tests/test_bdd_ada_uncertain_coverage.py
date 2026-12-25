@@ -15,10 +15,12 @@ ROOT = Path(__file__).resolve().parents[1]
 HEADER = ROOT / "capi" / "include" / "ricemath_astro_obs_uncertain.h"
 ADA_DIR = ROOT / "ada" / "src"
 
+NO_DUST = "ada/ has no plain dust function: no Ada reader of the settings dust curve"
+
 # Functions that cannot have an uncertainty form in Ada, each with its reason.
 NOT_POSSIBLE: dict[str, str] = {
-    "dust_extinction_magnitude_with": "ada/ has no plain dust function: the settings dust curve has no Ada reader",
-    "stellar_colour_excess_with": "ada/ has no plain dust function: the settings dust curve has no Ada reader",
+    "dust_extinction_magnitude_with": NO_DUST,
+    "stellar_colour_excess_with": NO_DUST,
 }
 
 _C_FORM = re.compile(r"\brm_astroobs_([a-z0-9_]+?)_(?:u|propagate)\s*\(")
