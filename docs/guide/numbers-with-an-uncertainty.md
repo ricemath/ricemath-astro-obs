@@ -89,6 +89,31 @@ A `std_dev` that is negative, infinite or NaN gives an error that names `std_dev
 std_dev is negative, infinite or NaN
 ```
 
+## When a plus-or-minus is misleading: ratios and factors
+
+A ratio of two measured numbers, such as a flux ratio or a line ratio, can have a large error below the line. Then the true range is not symmetric, and one standard deviation does not describe it.
+
+1. **Below about 5 %.** If the relative error of the number below the line is under about 5 %, the usual result with its `std_dev` is sufficient.
+2. **Above about 5 %.** Use the ratio interval of the ricemath-uncertain library (`ratio_interval`). Its page is [ratio of two measured numbers](https://github.com/ricemath/ricemath-uncertain/blob/main/docs/guide/ratio-of-two-measured-numbers.md).
+3. **A factor is not a normal error.** An error that is a factor, such as a mass known to 0.3 dex, is not a plus-or-minus. Then use the logarithm of the quantity, or the Monte Carlo function of ricemath-uncertain. The ratio interval is not correct for it.
+
+Worked example. A flux ratio of 4.0 with a standard deviation of 0.4 is a relative error of 10 %, so the second rule applies. This library gives the magnitude difference with its standard deviation:
+
+```rust
+use ricemath_astro_obs::magnitude::magnitude_from_flux_ratio_u;
+use ricemath_astro_obs::uncertain::Measured;
+let ratio = Measured::new(4.0_f64, 0.4)?;
+let magnitude = magnitude_from_flux_ratio_u(ratio)?;
+println!("magnitude = {:.4} +/- {:.4}", magnitude.value, magnitude.std_dev);
+Ok::<(), ricemath_astro_obs::uncertain::UncertainError>(())
+```
+
+It prints:
+
+```text
+magnitude = -1.5051 +/- 0.1086
+```
+
 ---
 **[justanyone.com](https://justanyone.com)** is the home page of Kevin J. Rice, who makes this library.
 
