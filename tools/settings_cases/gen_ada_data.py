@@ -12,6 +12,22 @@ def literal(text: str) -> str:
     return text if "." in text else text + ".0"
 
 
+def ada_name(name: str) -> str:
+    return "_".join(part.capitalize() for part in name.split("_"))
+
+
+def wrap(values: list[str]) -> list[str]:
+    lines, line = [], "     ("
+    for i, v in enumerate(values):
+        piece = v + (")" if i == len(values) - 1 else ",")
+        if len(line) + len(piece) + 1 > 78:
+            lines.append(line.rstrip())
+            line = "      "
+        line += piece + " "
+    lines.append(line.rstrip() + ";")
+    return lines
+
+
 def main() -> None:
     sections = re.split(r"^## (\S+)\n", open(sys.argv[1], encoding="utf-8").read(), flags=re.M)[1:]
     sets = dict(zip(sections[::2], sections[1::2]))
@@ -35,17 +51,18 @@ def main() -> None:
             literal(m.group(1))
             for m in re.finditer(r"^    (?!set:|r_v)\w+: (\S+)", head, re.M)
         ]
-        out.append(f"   {name.capitalize()}_R_V : constant Long_Float := {literal(rv)};")
-        out.append(f"   {name.capitalize()}_R_V_SD : constant Long_Float := {literal(sd.group(1)) if sd else '0.0'};")
-        out.append(f"   {name.capitalize()} : constant Values (1 .. {len(coefs)}) :=")
-        out.append("     (" + ", ".join(coefs) + ");")
+        a = ada_name(name)
+        out.append(f"   {a}_R_V : constant Long_Float := {literal(rv)};")
+        out.append(f"   {a}_R_V_SD : constant Long_Float := {literal(sd.group(1)) if sd else '0.0'};")
+        out.append(f"   {a} : constant Values (1 .. {len(coefs)}) :=")
+        out.extend(wrap(coefs))
         out.append("")
     for name in ["ciddor1996", "peck_reeder1972", "edlen1953", "iugg1999"]:
         body = sets[name]
         air = body.split("  air_index:")[1].split("  velocity_convention:")[0]
         coefs = [literal(m.group(1)) for m in re.finditer(r"^    (?!set:)\w+: (\S+)", air, re.M)]
-        out.append(f"   {name.capitalize()} : constant Values (1 .. {len(coefs)}) :=")
-        out.append("     (" + ", ".join(coefs) + ");")
+        out.append(f"   {ada_name(name)} : constant Values (1 .. {len(coefs)}) :=")
+        out.extend(wrap(coefs))
         out.append("")
     out[-1] = "end Ricemath_Astro_Obs.Settings_Data;"
     open(sys.argv[2], "w", encoding="utf-8").write("\n".join(out) + "\n")
