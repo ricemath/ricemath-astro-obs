@@ -77,9 +77,6 @@ package Ricemath_Astro_Obs.Settings with SPARK_Mode => Off is
    function Kind_Text (Kind : Config_Error_Kind) return String;
    --  One line that says what is wrong.
 
-   function Get (Item : Settings_Record; Key : String) return Config_Result;
-   --  The number of a key is in Value of Get_Value.
-
    procedure Get_Value
      (Item   : Settings_Record;
       Key    : String;
@@ -128,28 +125,36 @@ package Ricemath_Astro_Obs.Settings with SPARK_Mode => Off is
    function Fingerprint_Hex (Item : Settings_Record) return String;
    --  The fingerprint as 16 lower case hex digits.
 
+   type Value_Result (Ok : Boolean := True) is record
+      case Ok is
+         when True =>
+            Value : Real := 0.0;
+
+         when False =>
+            Failure : Error;
+      end case;
+   end record;
+   --  The value of a _with call, or the error of the plain call.
+
    --  The _with forms: with Default each gives the bits of the plain call.
    function AB_Magnitude_With
-     (Item : Settings_Record; Flux_Density : Real) return Real;
+     (Item : Settings_Record; Flux_Density : Real) return Value_Result;
    function Flux_Density_From_AB_With
-     (Item : Settings_Record; Magnitude : Real) return Real;
+     (Item : Settings_Record; Magnitude : Real) return Value_Result;
    function ST_Magnitude_With
-     (Item : Settings_Record; Flux_Density : Real) return Real;
+     (Item : Settings_Record; Flux_Density : Real) return Value_Result;
    function Flux_Density_From_ST_With
-     (Item : Settings_Record; Magnitude : Real) return Real;
+     (Item : Settings_Record; Magnitude : Real) return Value_Result;
    function Dawes_Limit_With
-     (Item : Settings_Record; Aperture : Real) return Real;
+     (Item : Settings_Record; Aperture : Real) return Value_Result;
    function Seeing_Fwhm_Fried_With
-     (Item : Settings_Record; Wavelength, R0 : Real) return Real;
+     (Item : Settings_Record; Wavelength, R0 : Real) return Value_Result;
    function Seeing_Fwhm_Power_With
      (Item                                       : Settings_Record;
-      Fwhm_Ref, Wavelength, Reference_Wavelength : Real) return Real;
+      Fwhm_Ref, Wavelength, Reference_Wavelength : Real)
+      return Value_Result;
    function Rayleigh_Optical_Depth_With
-     (Item                : Settings_Record;
-      Tau_Ref, Wavelength : Real;
-      Wavelength_Ref      : Real;
-      Pressure            : Real;
-      Pressure_Ref        : Real) return Real;
-   --  The inputs are not checked here: a caller that needs the checks of
-   --  the plain call checks the same inputs first.
+     (Item                                                   : Settings_Record;
+      Tau_Ref, Wavelength, Wavelength_Ref, Pressure, Pressure_Ref : Real)
+      return Value_Result;
 end Ricemath_Astro_Obs.Settings;
