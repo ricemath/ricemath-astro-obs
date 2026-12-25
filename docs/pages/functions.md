@@ -115,6 +115,12 @@ The star looks one magnitude fainter than it is. Each function takes plain numbe
 
 The dust functions (`dust_extinction_ratio` to `stellar_colour_excess`) and the spectrum functions (`air_refractivity` to `log10_nu_l_nu`) are in Rust, Go, JavaScript and TypeScript, and the Excel add-in. Go takes a curve, an air set or a velocity convention as a value. JavaScript and Excel take it as a number: curve 0 to 3 (`CCM89`, `CCM89_ODONNELL94`, `CALZETTI00`, `SMC_BAR_G03`), air set 0 to 3 (Ciddor, Peck and Reeder, Edlen, IUGG), convention 0 to 2 (radio, optical, relativistic). Each language page has an example whose output the gate checks: [Go](../go.md), [JavaScript](../../wasm/js/README.md) and [Excel](../excel.md). Ada does not have these functions yet.
 
+## Settings
+
+Some choices are a matter of opinion: which dust curve, which air formula, which zero point of the AB system. The library holds them in one record, the settings, with a default and a citation for each. You can change a value in your program, in a `.yml` file, in a `.env` file or in an environment variable. The grammar is on the [settings page](settings.md).
+
+The C library has the record as a block of memory that you own (`rm_astroobs_settings_default` and the calls after it). The Python package has the class `Settings` and the object `settings`, and the functions that have a `_with` form in Rust take `settings=`. With the default settings every one of them gives the same bits as the function without settings.
+
 ## Airmass
 
 [Airmass](https://en.wikipedia.org/wiki/Air_mass_(astronomy)) tells you how much air the light of a star crosses, compared with the air above you.

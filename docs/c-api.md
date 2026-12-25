@@ -2657,6 +2657,66 @@ Each release also has a file named `SHA256SUMS.txt`.
 Download it with the archives.
 Verify the archives with this command: `sha256sum -c SHA256SUMS.txt`
 
+## Settings
+
+The settings of the library are one record: the curve, the air set, the velocity convention and some constants. In C the record is a block of memory that you own. Ask the library for its size and its alignment, then call `rm_astroobs_settings_default`.
+
+| Call | What it does |
+|---|---|
+| `rm_astroobs_settings_size`, `rm_astroobs_settings_align` | Size and alignment of the block. The alignment is at most 8. |
+| `rm_astroobs_settings_default` | Writes the default settings into the block. Call it first. |
+| `rm_astroobs_settings_get`, `rm_astroobs_settings_set` | Read or write a number by its key. A key with the ending `_sd` is the standard deviation. |
+| `rm_astroobs_settings_set_named`, `rm_astroobs_settings_get_named` | Choose or read a named set: `dust_curve`, `air_index`, `velocity_convention`. |
+| `rm_astroobs_settings_apply_yaml` | Applies `.yml` text (section `astroobs`). |
+| `rm_astroobs_settings_apply_env_text`, `rm_astroobs_settings_apply_env_var` | Apply `.env` text, or one variable named `RICEMATH_ASTROOBS_KEY`. |
+| `rm_astroobs_settings_write_yaml` | Writes the settings as `.yml` text into your buffer. If the buffer is too small, the code points at `capacity` and `detail.expected` is the size that you need. |
+| `rm_astroobs_settings_fingerprint`, `rm_astroobs_settings_validate` | A 64 bit number of the `.yml` text, and a range check. |
+| `rm_astroobs_settings_key_count`, `rm_astroobs_settings_info` | The table of keys: unit, default, range, citation and locator. |
+
+All texts have a 0 at the end. A refused text gives the kind `invalid_input` at the position of the `text` argument. Then `detail.index` is the line (first line 1), `detail.expected` is the start byte and `detail.found` is the end byte of the wrong part. A refused text changes nothing in the block.
+
+Each function that has a `_with` form in Rust has a C export with the ending `_with`. It takes `const uint8_t *settings` as its first argument, for example `rm_astroobs_dust_extinction_ratio_with`. With the default settings it gives the same bits as the function without `_with`. The library keeps no state: the block is the only state, and you own it.
+
+This program uses the settings and shows a refused text.
+
+```c
+#include <stdint.h>
+#include <stdio.h>
+#include <stdlib.h>
+#include "ricemath_astroobs_settings.h"
+
+int main(void) {
+    /* The block is memory of the caller: size and alignment come from the library. */
+    uint64_t *block = calloc((rm_astroobs_settings_size() + 7) / 8, 8);
+    rm_astroobs_error_detail detail;
+    double ratio;
+    size_t count;
+    if (block == NULL || rm_astroobs_settings_default((uint8_t *)block, &detail) != 0) {
+        return 1;
+    }
+    rm_astroobs_dust_extinction_ratio_with((const uint8_t *)block, 0.55, &ratio, &detail);
+    printf("default curve: %.6f\n", ratio);
+    rm_astroobs_settings_apply_yaml((uint8_t *)block,
+                                    "astroobs:\n  dust_curve: calzetti00\n  dust_curve.r_v: 4.05\n",
+                                    &count, &detail);
+    rm_astroobs_dust_extinction_ratio_with((const uint8_t *)block, 0.55, &ratio, &detail);
+    printf("entries applied: %zu\ncalzetti00 curve: %.6f\n", count, ratio);
+    int32_t code = rm_astroobs_settings_apply_yaml(
+        (uint8_t *)block, "astroobs:\n  ab_zero_point: 70\n", &count, &detail);
+    printf("code %d, line %llu, field %s\n", (int)code, (unsigned long long)detail.index,
+           detail.field);
+    free(block);
+    return 0;
+}
+```
+
+```text
+default curve: 0.998667
+entries applied: 2
+calzetti00 curve: 0.999479
+code 513, line 2, field text
+```
+
 ## Help
 
 If you find a fault or have a question, open an issue: [issues page](https://github.com/ricemath/ricemath-astro-obs/issues).
