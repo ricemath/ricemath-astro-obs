@@ -134,6 +134,12 @@ static uint64_t bits(double value) {
 TEST_1(airmass_plane_parallel, 0.5, 0, 0, -1)
 TEST_2(airmass_spherical, 0.5, 758, 0, 0)
 TEST_2(airmass_exponential, 0.5, 758, 0, 0)
+TEST_1(airmass_young_irvine, 0.5, 0, 0, -1)
+TEST_1(airmass_hardie, 0.5, 0, 0, -1)
+TEST_1(airmass_rozenberg, 0.5, 0, 0, -1)
+TEST_1(airmass_kasten_young, 0.5, 0, 0, -1)
+TEST_1(airmass_young, 0.5, 0, 0, -1)
+TEST_1(airmass_pickering, 0.5, 0, 0, -1)
 TEST_3(observed_magnitude, 10, 0.15, 2, -1)
 static void test_manager(HMODULE module) {
     typedef XLOPER12 *(__stdcall *Manager)(const XLOPER12 *);
@@ -191,6 +197,12 @@ int main(int argc, char **argv) {
         test_airmass_plane_parallel(module);
         test_airmass_spherical(module);
         test_airmass_exponential(module);
+        test_airmass_young_irvine(module);
+        test_airmass_hardie(module);
+        test_airmass_rozenberg(module);
+        test_airmass_kasten_young(module);
+        test_airmass_young(module);
+        test_airmass_pickering(module);
         test_observed_magnitude(module);
         test_manager(module);
         coverage(); replay(module, argv[2]); test_arrays(module); test_docs(module);
