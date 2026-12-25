@@ -52,7 +52,7 @@ def missing(header: Path = HEADER, ada_dir: Path = ADA_DIR) -> list[str]:
 
 
 def main(argv: list[str]) -> int:
-    """Gate command: print each missing name, exit 1 if any. Optional ada dir: argument or COVERAGE_ADA_DIR."""
+    """Gate command: print each missing name, exit 1 if any. Ada dir: argument or env."""
     given = argv[1] if len(argv) > 1 else os.environ.get("COVERAGE_ADA_DIR")
     ada_dir = Path(given) if given else ADA_DIR
     names = missing(HEADER, ada_dir)

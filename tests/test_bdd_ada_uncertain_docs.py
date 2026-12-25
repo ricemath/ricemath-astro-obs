@@ -82,7 +82,7 @@ def test_the_examples_run(tmp_path: Path) -> None:
         code = (ROOT / "ada" / "examples" / f"{source}.adb").read_text()
         assert _block(page, code_marker) == code  # the page shows the file
         run = subprocess.run(
-            ["/" + exe],  # literal-looking argv; the path is in executable
+            ["/program"],  # argv[0] is only a name
             executable=str(tmp_path / "example" / exe),
             capture_output=True,
             text=True,
@@ -100,8 +100,12 @@ def test_generated_pages_are_current() -> None:
     """Scenario: Generated pages are current."""
     python = shutil.which("python3")
     assert python is not None
-    kw = {"executable": python, "cwd": ROOT, "capture_output": True, "text": True, "check": False}
+    kw = {"executable": python, "cwd": ROOT, "capture_output": True, "text": True}
     # Given the finished change; When the generators run in check mode (argv[0] is only a name)
-    _ok(subprocess.run(["/python3", "-I", "tools/gen_capi.py", "--check"], **kw))
-    _ok(subprocess.run(["/python3", "-I", "tools/gen_java_propagate.py", "--check"], **kw))
-    _ok(subprocess.run(["/python3", "-I", "tools/check_pages.py"], **kw))
+    _ok(subprocess.run(["/python3", "-I", "tools/gen_capi.py", "--check"], **kw, check=False))
+    _ok(
+        subprocess.run(
+            ["/python3", "-I", "tools/gen_java_propagate.py", "--check"], **kw, check=False
+        )
+    )
+    _ok(subprocess.run(["/python3", "-I", "tools/check_pages.py"], **kw, check=False))
