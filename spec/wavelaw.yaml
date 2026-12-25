@@ -3,11 +3,12 @@ name: wavelaw
 module: extinction
 status: implemented
 row: WAVELENGTH-EXTINCTION-LAWS
-functions: [optical_depth_power_law, angstrom_exponent, rayleigh_optical_depth]
+functions: [optical_depth_power_law, angstrom_exponent, rayleigh_optical_depth, rayleigh_optical_depth_with]
 signatures: |
   pub fn optical_depth_power_law<T: Float>(tau_ref: T, wavelength: T, wavelength_ref: T, exponent: T) -> Result<T, Error>
   pub fn angstrom_exponent<T: Float>(tau_1: T, wavelength_1: T, tau_2: T, wavelength_2: T) -> Result<T, Error>
   pub fn rayleigh_optical_depth<T: Float>(tau_ref: T, wavelength: T, wavelength_ref: T, pressure: T, pressure_ref: T) -> Result<T, Error>
+  pub fn rayleigh_optical_depth_with(settings: &Settings, tau_ref: f64, wavelength: f64, wavelength_ref: f64, pressure: f64, pressure_ref: f64) -> Result<f64, Error>
 summary: "Optical depth by wavelength: power law, Angstrom exponent, and Rayleigh lambda^-4 scaling with pressure"
 fixture: ../data/wavelaw.tsv optical_depth_power_law
 formula: "tau = tau_ref (lambda / lambda_ref)^(-alpha); alpha = ln(tau_1 / tau_2) / ln(lambda_2 / lambda_1); tau_R = tau_ref (p / p_ref) (lambda_ref / lambda)^4"

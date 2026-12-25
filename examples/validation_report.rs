@@ -42,7 +42,9 @@ use ricemath_astro_obs::{hour_angle_at_zenith_distance, parallactic_angle, zenit
 // Second part: the functions that were added to the report after the first release.
 use ricemath_astro_obs::extinction::{optical_depth_power_law, rayleigh_optical_depth};
 use ricemath_astro_obs::horizon::{parallactic_angle_rate, zenith_distance_rate};
-use ricemath_astro_obs::magnitude::{magnitude_error_from_snr, magnitude_total, surface_brightness};
+use ricemath_astro_obs::magnitude::{
+    magnitude_error_from_snr, magnitude_total, surface_brightness,
+};
 use ricemath_astro_obs::ozone::{
     ozone_column_from_dobson, ozone_cross_section_interpolated, ozone_extinction_magnitude,
     ozone_optical_depth, ozone_optical_depth_from_table,
@@ -423,6 +425,10 @@ fn part_two(out: &mut Vec<String>) -> Result<(), String> {
         "f32",
         |_, _, args| magnitude_total(args),
     )?;
+    part_two_b(out)
+}
+
+fn part_two_b(out: &mut Vec<String>) -> Result<(), String> {
     row_in!(
         out,
         "data/shellrefraction.tsv",
@@ -495,12 +501,9 @@ fn ozone_rows<T: Float + FromStr>(
             "ozone_cross_section_interpolated" => {
                 ozone_cross_section_interpolated(&list::<T>(a1)?, &list::<T>(a2)?, one(a3)?)
             }
-            _ => ozone_optical_depth_from_table(
-                &list::<T>(a1)?,
-                &list::<T>(a2)?,
-                one(a3)?,
-                one(a4)?,
-            ),
+            _ => {
+                ozone_optical_depth_from_table(&list::<T>(a1)?, &list::<T>(a2)?, one(a3)?, one(a4)?)
+            }
         };
         if *error != "-" {
             report.error_rows += 1;
