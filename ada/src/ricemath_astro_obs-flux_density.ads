@@ -78,6 +78,5 @@ package Ricemath_Astro_Obs.Flux_Density with SPARK_Mode => Off is
    --  Uncertainty overloads of part 2: Measured inputs in the plain order.
    function ST_Magnitude
      (Flux_Density : Unc.Measured;
-      Correlation : Unc.Matrix := Unc.Identity (1))
-      return Unc.Propagated;
+      Correlation  : Unc.Matrix := Unc.Identity (1)) return Unc.Propagated;
 end Ricemath_Astro_Obs.Flux_Density;

@@ -508,7 +508,8 @@ is
    function Signal_To_Noise
      (Source_Rate, Sky_Rate, Dark_Rate, Read_Noise, Pixels, Exposure :
         Unc.Measured;
-      Correlation : Unc.Matrix := Unc.Identity (6)) return Unc.Propagated
+      Correlation                                                    :
+        Unc.Matrix := Unc.Identity (6)) return Unc.Propagated
    is
       X : constant Real :=
         U_Unwrap
@@ -539,7 +540,11 @@ is
               Pos (U_Exposure'Access)],
            Plain_Value => X,
            Gradient    =>
-             [G (1), G (2), G (3), 2.0 * Read_Noise.Value * G (4), G (5),
+             [G (1),
+              G (2),
+              G (3),
+              2.0 * Read_Noise.Value * G (4),
+              G (5),
               G (6)],
            Inputs      =>
              [Source_Rate.Value,
@@ -559,10 +564,15 @@ is
    end Signal_To_Noise;
 
    function Signal_To_Noise_Ccd
-     (Source_Rate, Sky_Rate, Dark_Rate, Read_Noise, Digitization_Noise,
-      Pixels, Sky_Pixels, Exposure : Unc.Measured;
-      Correlation                  : Unc.Matrix := Unc.Identity (8))
-      return Unc.Propagated
+     (Source_Rate,
+      Sky_Rate,
+      Dark_Rate,
+      Read_Noise,
+      Digitization_Noise,
+      Pixels,
+      Sky_Pixels,
+      Exposure    : Unc.Measured;
+      Correlation : Unc.Matrix := Unc.Identity (8)) return Unc.Propagated
    is
       X  : constant Real :=
         U_Unwrap
@@ -582,7 +592,8 @@ is
           (Source_Rate.Value,
            Sky_Rate.Value,
            Dark_Rate.Value,
-           Read_Noise.Value * Read_Noise.Value
+           Read_Noise.Value
+           * Read_Noise.Value
            + Digitization_Noise.Value * Digitization_Noise.Value,
            P * (1.0 + P / Sp),
            Exposure.Value);

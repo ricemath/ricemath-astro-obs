@@ -71,10 +71,16 @@ package Ricemath_Astro_Obs.Snr with SPARK_Mode => Off is
    function Signal_To_Noise
      (Source_Rate, Sky_Rate, Dark_Rate, Read_Noise, Pixels, Exposure :
         Unc.Measured;
-      Correlation : Unc.Matrix := Unc.Identity (6)) return Unc.Propagated;
+      Correlation                                                    :
+        Unc.Matrix := Unc.Identity (6)) return Unc.Propagated;
    function Signal_To_Noise_Ccd
-     (Source_Rate, Sky_Rate, Dark_Rate, Read_Noise, Digitization_Noise,
-      Pixels, Sky_Pixels, Exposure : Unc.Measured;
-      Correlation                  : Unc.Matrix := Unc.Identity (8))
-      return Unc.Propagated;
+     (Source_Rate,
+      Sky_Rate,
+      Dark_Rate,
+      Read_Noise,
+      Digitization_Noise,
+      Pixels,
+      Sky_Pixels,
+      Exposure    : Unc.Measured;
+      Correlation : Unc.Matrix := Unc.Identity (8)) return Unc.Propagated;
 end Ricemath_Astro_Obs.Snr;

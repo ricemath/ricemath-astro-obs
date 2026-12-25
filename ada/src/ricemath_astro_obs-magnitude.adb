@@ -313,24 +313,18 @@ is
 
    U2_1_1 : aliased constant String := "ratio";
    function Magnitude_From_Flux_Ratio
-     (Ratio : Unc.Measured;
-      Correlation : Unc.Matrix := Unc.Identity (1))
+     (Ratio : Unc.Measured; Correlation : Unc.Matrix := Unc.Identity (1))
       return Unc.Propagated
    is
-      X : constant Real :=
-        U_Unwrap (Magnitude_From_Flux_Ratio (Ratio.Value));
+      X : constant Real := U_Unwrap (Magnitude_From_Flux_Ratio (Ratio.Value));
    begin
       return
         Unc.Propagate
-          (Limits      =>
-             [(U2_1_1'Access, 0.0, Real'Last)],
+          (Limits      => [(U2_1_1'Access, 0.0, Real'Last)],
            Plain_Value => X,
-           Gradient    =>
-             [-2.5 / (Ratio.Value * U_Ln_10)],
-           Inputs      =>
-             [Ratio.Value],
-           Std_Dev     =>
-             [Ratio.Std_Dev],
+           Gradient    => [-2.5 / (Ratio.Value * U_Ln_10)],
+           Inputs      => [Ratio.Value],
+           Std_Dev     => [Ratio.Std_Dev],
            Correlation => Correlation);
    end Magnitude_From_Flux_Ratio;
 
@@ -338,13 +332,13 @@ is
    U2_2_2 : aliased constant String := "magnitude_2";
    function Magnitude_Sum
      (Magnitude_1, Magnitude_2 : Unc.Measured;
-      Correlation : Unc.Matrix := Unc.Identity (2))
+      Correlation              : Unc.Matrix := Unc.Identity (2))
       return Unc.Propagated
    is
       X : constant Real :=
         U_Unwrap (Magnitude_Sum (Magnitude_1.Value, Magnitude_2.Value));
-      C  : constant Real := 0.4 * U_Ln_10;
-      D  : constant Real := C * (Magnitude_1.Value - Magnitude_2.Value);
+      C : constant Real := 0.4 * U_Ln_10;
+      D : constant Real := C * (Magnitude_1.Value - Magnitude_2.Value);
    begin
       return
         Unc.Propagate
@@ -353,14 +347,9 @@ is
               (U2_2_2'Access, -Real'Last, Real'Last)],
            Plain_Value => X,
            Gradient    =>
-             [1.0 / (1.0 + Fns.Exp (D)),
-              1.0 / (1.0 + Fns.Exp (-D))],
-           Inputs      =>
-             [Magnitude_1.Value,
-              Magnitude_2.Value],
-           Std_Dev     =>
-             [Magnitude_1.Std_Dev,
-              Magnitude_2.Std_Dev],
+             [1.0 / (1.0 + Fns.Exp (D)), 1.0 / (1.0 + Fns.Exp (-D))],
+           Inputs      => [Magnitude_1.Value, Magnitude_2.Value],
+           Std_Dev     => [Magnitude_1.Std_Dev, Magnitude_2.Std_Dev],
            Correlation => Correlation);
    end Magnitude_Sum;
 
@@ -368,14 +357,12 @@ is
    U2_3_2 : aliased constant String := "pixel_area";
    function Magnitude_Per_Pixel
      (Surface_Brightness, Pixel_Area : Unc.Measured;
-      Correlation : Unc.Matrix := Unc.Identity (2))
+      Correlation                    : Unc.Matrix := Unc.Identity (2))
       return Unc.Propagated
    is
       X : constant Real :=
         U_Unwrap
-          (Magnitude_Per_Pixel
-             (Surface_Brightness.Value,
-               Pixel_Area.Value));
+          (Magnitude_Per_Pixel (Surface_Brightness.Value, Pixel_Area.Value));
    begin
       return
         Unc.Propagate
@@ -383,15 +370,9 @@ is
              [(U2_3_1'Access, -Real'Last, Real'Last),
               (U2_3_2'Access, 0.0, Real'Last)],
            Plain_Value => X,
-           Gradient    =>
-             [1.0,
-              -2.5 / (Pixel_Area.Value * U_Ln_10)],
-           Inputs      =>
-             [Surface_Brightness.Value,
-              Pixel_Area.Value],
-           Std_Dev     =>
-             [Surface_Brightness.Std_Dev,
-              Pixel_Area.Std_Dev],
+           Gradient    => [1.0, -2.5 / (Pixel_Area.Value * U_Ln_10)],
+           Inputs      => [Surface_Brightness.Value, Pixel_Area.Value],
+           Std_Dev     => [Surface_Brightness.Std_Dev, Pixel_Area.Std_Dev],
            Correlation => Correlation);
    end Magnitude_Per_Pixel;
 
@@ -399,7 +380,7 @@ is
    U2_4_2 : aliased constant String := "pixel_area";
    function Surface_Brightness
      (Magnitude, Pixel_Area : Unc.Measured;
-      Correlation : Unc.Matrix := Unc.Identity (2))
+      Correlation           : Unc.Matrix := Unc.Identity (2))
       return Unc.Propagated
    is
       X : constant Real :=
@@ -411,15 +392,9 @@ is
              [(U2_4_1'Access, -Real'Last, Real'Last),
               (U2_4_2'Access, 0.0, Real'Last)],
            Plain_Value => X,
-           Gradient    =>
-             [1.0,
-              2.5 / (Pixel_Area.Value * U_Ln_10)],
-           Inputs      =>
-             [Magnitude.Value,
-              Pixel_Area.Value],
-           Std_Dev     =>
-             [Magnitude.Std_Dev,
-              Pixel_Area.Std_Dev],
+           Gradient    => [1.0, 2.5 / (Pixel_Area.Value * U_Ln_10)],
+           Inputs      => [Magnitude.Value, Pixel_Area.Value],
+           Std_Dev     => [Magnitude.Std_Dev, Pixel_Area.Std_Dev],
            Correlation => Correlation);
    end Surface_Brightness;
 

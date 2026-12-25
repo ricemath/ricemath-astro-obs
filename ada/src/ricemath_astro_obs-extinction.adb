@@ -356,15 +356,13 @@ is
    U2_5_3 : aliased constant String := "airmass";
    function Observed_Magnitude
      (Magnitude, Coefficient, Airmass : Unc.Measured;
-      Correlation : Unc.Matrix := Unc.Identity (3))
+      Correlation                     : Unc.Matrix := Unc.Identity (3))
       return Unc.Propagated
    is
       X : constant Real :=
         U_Unwrap
           (Observed_Magnitude
-             (Magnitude.Value,
-               Coefficient.Value,
-               Airmass.Value));
+             (Magnitude.Value, Coefficient.Value, Airmass.Value));
    begin
       return
         Unc.Propagate
@@ -373,18 +371,10 @@ is
               (U2_5_2'Access, -Real'Last, Real'Last),
               (U2_5_3'Access, 0.0, Real'Last)],
            Plain_Value => X,
-           Gradient    =>
-             [1.0,
-              Airmass.Value,
-              Coefficient.Value],
-           Inputs      =>
-             [Magnitude.Value,
-              Coefficient.Value,
-              Airmass.Value],
+           Gradient    => [1.0, Airmass.Value, Coefficient.Value],
+           Inputs      => [Magnitude.Value, Coefficient.Value, Airmass.Value],
            Std_Dev     =>
-             [Magnitude.Std_Dev,
-              Coefficient.Std_Dev,
-              Airmass.Std_Dev],
+             [Magnitude.Std_Dev, Coefficient.Std_Dev, Airmass.Std_Dev],
            Correlation => Correlation);
    end Observed_Magnitude;
 
@@ -392,7 +382,7 @@ is
    U2_6_2 : aliased constant String := "airmass";
    function Transmission
      (Optical_Depth, Airmass : Unc.Measured;
-      Correlation : Unc.Matrix := Unc.Identity (2))
+      Correlation            : Unc.Matrix := Unc.Identity (2))
       return Unc.Propagated
    is
       X : constant Real :=
@@ -404,22 +394,15 @@ is
              [(U2_6_1'Access, 0.0, Real'Last),
               (U2_6_2'Access, 0.0, Real'Last)],
            Plain_Value => X,
-           Gradient    =>
-             [-Airmass.Value * X,
-              -Optical_Depth.Value * X],
-           Inputs      =>
-             [Optical_Depth.Value,
-              Airmass.Value],
-           Std_Dev     =>
-             [Optical_Depth.Std_Dev,
-              Airmass.Std_Dev],
+           Gradient    => [-Airmass.Value * X, -Optical_Depth.Value * X],
+           Inputs      => [Optical_Depth.Value, Airmass.Value],
+           Std_Dev     => [Optical_Depth.Std_Dev, Airmass.Std_Dev],
            Correlation => Correlation);
    end Transmission;
 
    U2_7_1 : aliased constant String := "coefficient";
    function Optical_Depth_From_Extinction
-     (Coefficient : Unc.Measured;
-      Correlation : Unc.Matrix := Unc.Identity (1))
+     (Coefficient : Unc.Measured; Correlation : Unc.Matrix := Unc.Identity (1))
       return Unc.Propagated
    is
       X : constant Real :=
@@ -427,15 +410,11 @@ is
    begin
       return
         Unc.Propagate
-          (Limits      =>
-             [(U2_7_1'Access, -Real'Last, Real'Last)],
+          (Limits      => [(U2_7_1'Access, -Real'Last, Real'Last)],
            Plain_Value => X,
-           Gradient    =>
-             [0.4 * Ln_10],
-           Inputs      =>
-             [Coefficient.Value],
-           Std_Dev     =>
-             [Coefficient.Std_Dev],
+           Gradient    => [0.4 * Ln_10],
+           Inputs      => [Coefficient.Value],
+           Std_Dev     => [Coefficient.Std_Dev],
            Correlation => Correlation);
    end Optical_Depth_From_Extinction;
 
@@ -445,16 +424,16 @@ is
    U2_8_4 : aliased constant String := "exponent";
    function Optical_Depth_Power_Law
      (Tau_Ref, Wavelength, Wavelength_Ref, Exponent : Unc.Measured;
-      Correlation : Unc.Matrix := Unc.Identity (4))
-      return Unc.Propagated
+      Correlation                                   : Unc.Matrix :=
+        Unc.Identity (4)) return Unc.Propagated
    is
       X : constant Real :=
         U_Unwrap
           (Optical_Depth_Power_Law
              (Tau_Ref.Value,
-               Wavelength.Value,
-               Wavelength_Ref.Value,
-               Exponent.Value));
+              Wavelength.Value,
+              Wavelength_Ref.Value,
+              Exponent.Value));
       L : constant Real := Fns.Log (Wavelength.Value / Wavelength_Ref.Value);
    begin
       return
@@ -489,22 +468,19 @@ is
    U2_9_4 : aliased constant String := "pressure";
    U2_9_5 : aliased constant String := "pressure_ref";
    function Rayleigh_Optical_Depth
-     (Tau_Ref,
-      Wavelength,
-      Wavelength_Ref,
-      Pressure,
-      Pressure_Ref : Unc.Measured;
-      Correlation : Unc.Matrix := Unc.Identity (5))
-      return Unc.Propagated
+     (Tau_Ref, Wavelength, Wavelength_Ref, Pressure, Pressure_Ref :
+        Unc.Measured;
+      Correlation                                                 :
+        Unc.Matrix := Unc.Identity (5)) return Unc.Propagated
    is
-      X : constant Real :=
+      X  : constant Real :=
         U_Unwrap
           (Rayleigh_Optical_Depth
              (Tau_Ref.Value,
-               Wavelength.Value,
-               Wavelength_Ref.Value,
-               Pressure.Value,
-               Pressure_Ref.Value));
+              Wavelength.Value,
+              Wavelength_Ref.Value,
+              Pressure.Value,
+              Pressure_Ref.Value));
       R  : constant Real := Wavelength_Ref.Value / Wavelength.Value;
       R4 : constant Real := (R * R) * (R * R);
    begin

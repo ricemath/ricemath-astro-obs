@@ -272,8 +272,9 @@ is
       end if;
       return P;
    end Hour_Angle_At_Zenith_Distance;
-   U2_Names : constant array (1 .. 3) of Text :=
-     [new String'("hour_angle"), new String'("declination"),
+   U2_Names         : constant array (1 .. 3) of Text :=
+     [new String'("hour_angle"),
+      new String'("declination"),
       new String'("latitude")];
 
    function Hav (X : Real) return Real is
@@ -288,18 +289,21 @@ is
      (Hour_Angle, Declination, Latitude : Unc.Measured; Z : Real)
    is
       Pos : constant Real :=
-        Fns.Cos (Latitude.Value) * Fns.Cos (Declination.Value)
+        Fns.Cos (Latitude.Value)
+        * Fns.Cos (Declination.Value)
         * abs Hour_Angle.Std_Dev
         + abs Declination.Std_Dev
         + abs Latitude.Std_Dev;
    begin
-      if Pos > 0.0 and then Pos <= Real'Last
+      if Pos > 0.0
+        and then Pos <= Real'Last
         and then (Z <= 2.0 * Pos or else Pi - Z <= 2.0 * Pos)
       then
          raise Unc.Unavailable_Value
-           with "no single slope for hour_angle, declination, latitude "
-                & "within 2 standard deviations of the zenith or of its "
-                & "opposite point";
+           with
+             "no single slope for hour_angle, declination, latitude "
+             & "within 2 standard deviations of the zenith or of its "
+             & "opposite point";
       end if;
    end Zenith_Guard;
 
@@ -309,15 +313,15 @@ is
         (U2_Names (3), -Half_Pi, Half_Pi)]);
 
    function Propagate_Angles
-     (X : Real; G : Unc.Real_Array;
+     (X                                 : Real;
+      G                                 : Unc.Real_Array;
       Hour_Angle, Declination, Latitude : Unc.Measured;
-      Correlation : Unc.Matrix) return Unc.Propagated
+      Correlation                       : Unc.Matrix) return Unc.Propagated
    is (Unc.Propagate
          (Limits      => Angle_Limits,
           Plain_Value => X,
           Gradient    => G,
-          Inputs      =>
-            [Hour_Angle.Value, Declination.Value, Latitude.Value],
+          Inputs      => [Hour_Angle.Value, Declination.Value, Latitude.Value],
           Std_Dev     =>
             [Hour_Angle.Std_Dev, Declination.Std_Dev, Latitude.Std_Dev],
           Correlation => Correlation));
@@ -354,7 +358,10 @@ is
            [Q * Cc * Fns.Sin (H) * 0.5,
             Q * (-Fns.Sin (Df) * 0.5 - Fns.Cos (L) * Fns.Sin (D) * Hh),
             Q * (Fns.Sin (Df) * 0.5 - Fns.Sin (L) * Fns.Cos (D) * Hh)],
-           Hour_Angle, Declination, Latitude, Correlation);
+           Hour_Angle,
+           Declination,
+           Latitude,
+           Correlation);
    end Zenith_Distance;
 
    function Parallactic_Angle
@@ -393,8 +400,12 @@ is
       Zenith_Guard (Hour_Angle, Declination, Latitude, Z);
       return
         Propagate_Angles
-          (X, [Part (1), Part (2), Part (3)],
-           Hour_Angle, Declination, Latitude, Correlation);
+          (X,
+           [Part (1), Part (2), Part (3)],
+           Hour_Angle,
+           Declination,
+           Latitude,
+           Correlation);
    end Parallactic_Angle;
 
    function Zenith_Distance_Rate
@@ -402,41 +413,46 @@ is
       Correlation                       : Unc.Matrix := Unc.Identity (3))
       return Unc.Propagated
    is
-      X  : constant Real :=
+      X   : constant Real :=
         U_Unwrap
           (Zenith_Distance_Rate
              (Hour_Angle.Value, Declination.Value, Latitude.Value));
-      Z  : constant Real :=
+      Z   : constant Real :=
         U_Unwrap
           (Zenith_Distance
              (Hour_Angle.Value, Declination.Value, Latitude.Value));
-      H  : constant Real := Hour_Angle.Value;
-      D  : constant Real := Declination.Value;
-      L  : constant Real := Latitude.Value;
-      Cc : constant Real := Fns.Cos (L) * Fns.Cos (D);
-      Df : constant Real := L - D;
-      Hh : constant Real := Hav (H);
-      Hz : constant Real := Real'Min (Hav (Df) + Cc * Hh, 1.0);
-      Q  : constant Real := Fns.Sqrt (Hz * (1.0 - Hz));
-      Sh : constant Real := Fns.Sin (H);
-      Ch : constant Real := Fns.Cos (H);
-      Dh : constant Unc.Real_Array (1 .. 3) :=
+      H   : constant Real := Hour_Angle.Value;
+      D   : constant Real := Declination.Value;
+      L   : constant Real := Latitude.Value;
+      Cc  : constant Real := Fns.Cos (L) * Fns.Cos (D);
+      Df  : constant Real := L - D;
+      Hh  : constant Real := Hav (H);
+      Hz  : constant Real := Real'Min (Hav (Df) + Cc * Hh, 1.0);
+      Q   : constant Real := Fns.Sqrt (Hz * (1.0 - Hz));
+      Sh  : constant Real := Fns.Sin (H);
+      Ch  : constant Real := Fns.Cos (H);
+      Dh  : constant Unc.Real_Array (1 .. 3) :=
         [Cc * Sh * 0.5,
          -Fns.Sin (Df) * 0.5 - Fns.Cos (L) * Fns.Sin (D) * Hh,
          Fns.Sin (Df) * 0.5 - Fns.Sin (L) * Fns.Cos (D) * Hh];
-      Dc : constant Unc.Real_Array (1 .. 3) :=
+      Dc  : constant Unc.Real_Array (1 .. 3) :=
         [0.0, -Fns.Cos (L) * Fns.Sin (D), -Fns.Sin (L) * Fns.Cos (D)];
       Dsc : constant Unc.Real_Array (1 .. 3) := [Ch * 0.5, 0.0, 0.0];
-      R  : constant Real := Cc * Sh * 0.5 / Q;
+      R   : constant Real := Cc * Sh * 0.5 / Q;
       function Part (I : Positive) return Real
-      is ((Dc (I) * Sh * 0.5 + Cc * Dsc (I)) / Q
+      is ((Dc (I) * Sh * 0.5 + Cc * Dsc (I))
+          / Q
           - R * (1.0 - 2.0 * Hz) / (2.0 * Q * Q) * Dh (I));
    begin
       Zenith_Guard (Hour_Angle, Declination, Latitude, Z);
       return
         Propagate_Angles
-          (X, [Part (1), Part (2), Part (3)],
-           Hour_Angle, Declination, Latitude, Correlation);
+          (X,
+           [Part (1), Part (2), Part (3)],
+           Hour_Angle,
+           Declination,
+           Latitude,
+           Correlation);
    end Zenith_Distance_Rate;
 
    --  The partials of the numerator pair (yp, xp) follow the order of the
@@ -479,14 +495,19 @@ is
       N   : constant Real := Xx * Yp - Y * Xp;
       R2  : constant Real := Xx * Xx + Y * Y;
       function Part (I : Positive) return Real
-      is ((Xt (I) * Yp + Xx * Ypt (I) - Yt (I) * Xp - Y * Xpt (I)) / R2
+      is ((Xt (I) * Yp + Xx * Ypt (I) - Yt (I) * Xp - Y * Xpt (I))
+          / R2
           - N * (2.0 * (Xx * Xt (I) + Y * Yt (I))) / (R2 * R2));
    begin
       Zenith_Guard (Hour_Angle, Declination, Latitude, Z);
       return
         Propagate_Angles
-          (X, [Part (1), Part (2), Part (3)],
-           Hour_Angle, Declination, Latitude, Correlation);
+          (X,
+           [Part (1), Part (2), Part (3)],
+           Hour_Angle,
+           Declination,
+           Latitude,
+           Correlation);
    end Parallactic_Angle_Rate;
 
 end Ricemath_Astro_Obs.Horizon;

@@ -53,15 +53,14 @@ package Ricemath_Astro_Obs.Ozone with SPARK_Mode => Off is
    --  1; No_Value when the result is not finite.
    --  Uncertainty overloads of part 2: Measured inputs in the plain order.
    function Ozone_Column_From_Dobson
-     (Dobson : Unc.Measured;
-      Correlation : Unc.Matrix := Unc.Identity (1))
+     (Dobson : Unc.Measured; Correlation : Unc.Matrix := Unc.Identity (1))
       return Unc.Propagated;
    function Ozone_Optical_Depth
      (Cross_Section, Dobson : Unc.Measured;
-      Correlation : Unc.Matrix := Unc.Identity (2))
+      Correlation           : Unc.Matrix := Unc.Identity (2))
       return Unc.Propagated;
    function Ozone_Extinction_Magnitude
      (Optical_Depth, Airmass : Unc.Measured;
-      Correlation : Unc.Matrix := Unc.Identity (2))
+      Correlation            : Unc.Matrix := Unc.Identity (2))
       return Unc.Propagated;
 end Ricemath_Astro_Obs.Ozone;

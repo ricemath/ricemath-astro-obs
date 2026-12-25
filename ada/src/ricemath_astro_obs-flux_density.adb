@@ -222,23 +222,17 @@ is
    U2_1_1 : aliased constant String := "flux_density";
    function ST_Magnitude
      (Flux_Density : Unc.Measured;
-      Correlation : Unc.Matrix := Unc.Identity (1))
-      return Unc.Propagated
+      Correlation  : Unc.Matrix := Unc.Identity (1)) return Unc.Propagated
    is
-      X : constant Real :=
-        U_Unwrap (ST_Magnitude (Flux_Density.Value));
+      X : constant Real := U_Unwrap (ST_Magnitude (Flux_Density.Value));
    begin
       return
         Unc.Propagate
-          (Limits      =>
-             [(U2_1_1'Access, 0.0, Real'Last)],
+          (Limits      => [(U2_1_1'Access, 0.0, Real'Last)],
            Plain_Value => X,
-           Gradient    =>
-             [-2.5 / (Flux_Density.Value * Ln_10)],
-           Inputs      =>
-             [Flux_Density.Value],
-           Std_Dev     =>
-             [Flux_Density.Std_Dev],
+           Gradient    => [-2.5 / (Flux_Density.Value * Ln_10)],
+           Inputs      => [Flux_Density.Value],
+           Std_Dev     => [Flux_Density.Std_Dev],
            Correlation => Correlation);
    end ST_Magnitude;
 

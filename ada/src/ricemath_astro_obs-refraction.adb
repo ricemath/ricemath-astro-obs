@@ -338,19 +338,18 @@ is
       Correlation            : Unc.Matrix := Unc.Identity (2))
       return Unc.Propagated
    is
-      X : constant Real :=
+      X    : constant Real :=
         U_Unwrap
           (Refraction_From_Apparent (Apparent_Zenith.Value, Index.Value));
-      S : constant Real := Fns.Sin (Apparent_Zenith.Value);
-      C : constant Real := Fns.Cos (Apparent_Zenith.Value);
-      N : constant Real := Index.Value;
-      R : constant Real := Sqrt_Complement (N * S);
+      S    : constant Real := Fns.Sin (Apparent_Zenith.Value);
+      C    : constant Real := Fns.Cos (Apparent_Zenith.Value);
+      N    : constant Real := Index.Value;
+      R    : constant Real := Sqrt_Complement (N * S);
       Edge : constant Real :=
         abs (N * C) * Apparent_Zenith.Std_Dev + abs S * Index.Std_Dev;
-      P : Unc.Propagated :=
+      P    : Unc.Propagated :=
         Unc.Propagate
-          (Limits      =>
-             [Zenith_Limit (U2_Apparent'Access), Index_Limit],
+          (Limits      => [Zenith_Limit (U2_Apparent'Access), Index_Limit],
            Plain_Value => X,
            Gradient    => [(N - 1.0) * (N + 1.0) / (R * (N * C + R)), S / R],
            Inputs      => [Apparent_Zenith.Value, N],
@@ -390,8 +389,7 @@ is
    is
       X  : constant Real :=
         U_Unwrap
-          (Refraction_Tan_Series
-             (Apparent_Zenith.Value, A.Value, B.Value));
+          (Refraction_Tan_Series (Apparent_Zenith.Value, A.Value, B.Value));
       T  : constant Real := Fns.Tan (Apparent_Zenith.Value);
       T2 : constant Real := T * T;
    begin
@@ -414,27 +412,28 @@ is
       Correlation                          : Unc.Matrix := Unc.Identity (3))
       return Unc.Propagated
    is
-      X   : constant Real :=
+      X    : constant Real :=
         U_Unwrap
           (Refraction_Shell_From_Apparent
              (Apparent_Zenith.Value, Index.Value, Radius_Ratio.Value));
-      Z   : constant Real := Apparent_Zenith.Value;
-      N   : constant Real := Index.Value;
-      K   : constant Real := Radius_Ratio.Value;
-      S   : constant Real := Fns.Sin (Z);
-      C   : constant Real := Fns.Cos (Z);
-      Rho : constant Real := K / (K + 1.0);
-      Vv  : constant Real := S * Rho;
-      A   : constant Real := Sqrt_Complement (N * Vv);
-      B   : constant Real := Sqrt_Complement (Vv);
-      Cb  : constant Real := (N - 1.0) * (N + 1.0);
-      Br  : constant Real := Cb / (A * B * (N * B + A));
-      K1  : constant Real := (K + 1.0) * (K + 1.0);
+      Z    : constant Real := Apparent_Zenith.Value;
+      N    : constant Real := Index.Value;
+      K    : constant Real := Radius_Ratio.Value;
+      S    : constant Real := Fns.Sin (Z);
+      C    : constant Real := Fns.Cos (Z);
+      Rho  : constant Real := K / (K + 1.0);
+      Vv   : constant Real := S * Rho;
+      A    : constant Real := Sqrt_Complement (N * Vv);
+      B    : constant Real := Sqrt_Complement (Vv);
+      Cb   : constant Real := (N - 1.0) * (N + 1.0);
+      Br   : constant Real := Cb / (A * B * (N * B + A));
+      K1   : constant Real := (K + 1.0) * (K + 1.0);
       Sd_U : constant Real :=
-        abs (N * Rho * C) * Apparent_Zenith.Std_Dev
+        abs (N * Rho * C)
+        * Apparent_Zenith.Std_Dev
         + abs (Rho * S) * Index.Std_Dev
         + abs (N * S / K1) * Radius_Ratio.Std_Dev;
-      P   : Unc.Propagated :=
+      P    : Unc.Propagated :=
         Unc.Propagate
           (Limits      =>
              [Zenith_Limit (U2_Apparent'Access),
@@ -456,35 +455,36 @@ is
       Correlation                      : Unc.Matrix := Unc.Identity (3))
       return Unc.Propagated
    is
-      X   : constant Real :=
+      X    : constant Real :=
         U_Unwrap
           (Refraction_Shell_From_True
              (True_Zenith.Value, Index.Value, Radius_Ratio.Value));
-      N   : constant Real := Index.Value;
-      K   : constant Real := Radius_Ratio.Value;
-      Za  : constant Real := True_Zenith.Value - X;
-      S   : constant Real := Fns.Sin (Za);
-      C   : constant Real := Fns.Cos (Za);
-      Rho : constant Real := K / (K + 1.0);
-      Vv  : constant Real := S * Rho;
-      A   : constant Real := Sqrt_Complement (N * Vv);
-      B   : constant Real := Sqrt_Complement (Vv);
-      Cb  : constant Real := (N - 1.0) * (N + 1.0);
-      Nb  : constant Real := N * B + A;
-      W   : constant Real := Rho * C * Cb / (B * Nb);
-      Den : constant Real := A + W;
-      K1  : constant Real := (K + 1.0) * (K + 1.0);
-      G   : constant Unc.Real_Array (1 .. 3) :=
+      N    : constant Real := Index.Value;
+      K    : constant Real := Radius_Ratio.Value;
+      Za   : constant Real := True_Zenith.Value - X;
+      S    : constant Real := Fns.Sin (Za);
+      C    : constant Real := Fns.Cos (Za);
+      Rho  : constant Real := K / (K + 1.0);
+      Vv   : constant Real := S * Rho;
+      A    : constant Real := Sqrt_Complement (N * Vv);
+      B    : constant Real := Sqrt_Complement (Vv);
+      Cb   : constant Real := (N - 1.0) * (N + 1.0);
+      Nb   : constant Real := N * B + A;
+      W    : constant Real := Rho * C * Cb / (B * Nb);
+      Den  : constant Real := A + W;
+      K1   : constant Real := (K + 1.0) * (K + 1.0);
+      G    : constant Unc.Real_Array (1 .. 3) :=
         [W / Den, Vv / Den, S / K1 * Cb / (B * Nb) / Den];
-      E   : constant Unc.Real_Array (1 .. 3) :=
+      E    : constant Unc.Real_Array (1 .. 3) :=
         [N * Rho * C * (1.0 - G (1)),
          Rho * S - N * Rho * C * G (2),
          N * S / K1 - N * Rho * C * G (3)];
       Sd_U : constant Real :=
-        abs E (1) * True_Zenith.Std_Dev
+        abs E (1)
+        * True_Zenith.Std_Dev
         + abs E (2) * Index.Std_Dev
         + abs E (3) * Radius_Ratio.Std_Dev;
-      P   : Unc.Propagated :=
+      P    : Unc.Propagated :=
         Unc.Propagate
           (Limits      =>
              [Zenith_Limit (U2_True'Access),
