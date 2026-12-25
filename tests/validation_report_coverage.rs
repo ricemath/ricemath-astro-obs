@@ -1,13 +1,12 @@
 //! Every function that has a section in `docs/pages/functions.md` is in
-//! `docs/validation-report.json`, or in `NOT_IN_REPORT` with a reason, or (until the next part of
-//! the work is done) in `NEXT_PART`. A variant with the suffix `_u`, `_u_f32`, `_propagate` or
+//! `docs/validation-report.json`, or in `NOT_IN_REPORT` with a reason. A variant with the suffix `_u`, `_u_f32`, `_propagate` or
 //! `_with_u` is the same function with uncertainty and has no entry of its own.
 
 use std::collections::BTreeSet;
 
 /// Functions with no reference rows of their own: they are not called checked against reference
 /// values on a page.
-const NOT_IN_REPORT: [(&str, &str); 16] = [
+const NOT_IN_REPORT: [(&str, &str); 27] = [
     (
         "ab_magnitude_with",
         "checked bit for bit against ab_magnitude (tests/settings.rs); no rows of its own",
@@ -72,41 +71,50 @@ const NOT_IN_REPORT: [(&str, &str); 16] = [
         "line_width_km_s",
         "no reference rows in tests/data/spectrum.tsv; checked by properties only",
     ),
-];
-
-/// Functions of the second part of the work: their entries are not written yet.
-const NEXT_PART: [&str; 31] = [
-    "magnitude_error_from_snr",
-    "magnitude_total",
-    "optical_depth_power_law",
-    "ozone_column_from_dobson",
-    "ozone_cross_section_interpolated",
-    "ozone_extinction_magnitude",
-    "ozone_optical_depth",
-    "ozone_optical_depth_from_table",
-    "parallactic_angle_rate",
-    "rayleigh_optical_depth",
-    "rayleigh_optical_depth_with",
-    "redshift_from_velocity",
-    "redshift_from_velocity_with",
-    "refraction_shell_from_apparent",
-    "refraction_shell_from_true",
-    "seeing_fwhm_fried",
-    "seeing_fwhm_fried_with",
-    "seeing_fwhm_power",
-    "seeing_fwhm_power_with",
-    "signal_to_noise_ccd",
-    "st_magnitude_with",
-    "stellar_colour_excess",
-    "stellar_colour_excess_with",
-    "surface_brightness",
-    "vacuum_wavelength_from_air",
-    "vacuum_wavelength_from_air_with",
-    "velocity_from_redshift",
-    "velocity_from_redshift_with",
-    "velocity_from_wavelength",
-    "velocity_from_wavelength_with",
-    "zenith_distance_rate",
+    (
+        "rayleigh_optical_depth_with",
+        "checked bit for bit against the plain form (tests/settings.rs); no rows of its own",
+    ),
+    (
+        "seeing_fwhm_fried_with",
+        "checked bit for bit against the plain form (tests/settings.rs); no rows of its own",
+    ),
+    (
+        "seeing_fwhm_power_with",
+        "checked bit for bit against the plain form (tests/settings.rs); no rows of its own",
+    ),
+    (
+        "st_magnitude_with",
+        "checked bit for bit against the plain form (tests/settings.rs); no rows of its own",
+    ),
+    (
+        "stellar_colour_excess_with",
+        "checked bit for bit against the plain form (tests/settings.rs); no rows of its own",
+    ),
+    (
+        "vacuum_wavelength_from_air_with",
+        "checked bit for bit against the plain form (tests/settings.rs); no rows of its own",
+    ),
+    (
+        "velocity_from_redshift_with",
+        "checked bit for bit against the plain form (tests/settings.rs); no rows of its own",
+    ),
+    (
+        "velocity_from_wavelength_with",
+        "checked bit for bit against the plain form (tests/settings.rs); no rows of its own",
+    ),
+    (
+        "redshift_from_velocity_with",
+        "checked bit for bit against the plain form (tests/settings.rs); no rows of its own",
+    ),
+    (
+        "redshift_from_velocity",
+        "checked by properties only (tests/spectrum.rs, round trip with velocity_from_redshift); no reference rows",
+    ),
+    (
+        "stellar_colour_excess",
+        "checked by properties only (tests/dust.rs); no reference rows",
+    ),
 ];
 
 fn read(path: &str) -> String {
@@ -144,10 +152,9 @@ fn every_documented_function_is_in_the_report_or_in_a_list() {
         .iter()
         .map(|(n, _)| (*n).to_string())
         .collect();
-    let next: BTreeSet<_> = NEXT_PART.iter().map(|n| (*n).to_string()).collect();
     let missing: Vec<_> = docs
         .iter()
-        .filter(|n| !report.contains(*n) && !not_in.contains(*n) && !next.contains(*n))
+        .filter(|n| !report.contains(*n) && !not_in.contains(*n))
         .collect();
     assert!(
         missing.is_empty(),
@@ -159,7 +166,7 @@ fn every_documented_function_is_in_the_report_or_in_a_list() {
 #[test]
 fn a_listed_name_is_documented_and_not_in_the_report() {
     let (docs, report) = (documented(), reported());
-    for name in NOT_IN_REPORT.iter().map(|(n, _)| *n).chain(NEXT_PART) {
+    for name in NOT_IN_REPORT.iter().map(|(n, _)| *n) {
         assert!(docs.contains(name), "{name} has no section in functions.md");
         assert!(
             !report.contains(name),
@@ -169,11 +176,6 @@ fn a_listed_name_is_documented_and_not_in_the_report() {
     for (name, reason) in NOT_IN_REPORT {
         assert!(!reason.is_empty(), "{name} has no reason");
     }
-    let twice = NOT_IN_REPORT
-        .iter()
-        .filter(|(n, _)| NEXT_PART.contains(n))
-        .count();
-    assert_eq!(twice, 0, "a name is in both lists");
 }
 
 #[test]
