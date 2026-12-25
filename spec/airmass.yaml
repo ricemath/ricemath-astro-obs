@@ -35,9 +35,6 @@ validation:
   - route: O
     what: "mpmath at 50 digits of the six equations (tools/oracle/gen_airmass_formulas.py, table tests/data/airmass_formulas.tsv); also X = 1 at zenith 0 within the fit error, rises with zenith, Rozenberg 40 and Kasten-Young about 38 at 90 degrees, and agreement with airmass_spherical within 1 percent at 60 degrees"
     test: tests/airmass_formulas.rs
-  - route: O
-    what: "mpmath at 60 digits of the closed forms (route S: sqrt(1 + tan^2 z); mpmath.quad of the chord integral of rho / sqrt(rho^2 - r^2 sin^2 z) over the shell); the bound and the condition scale of the fixture header; the error rows"
-    test: tests/airmass.rs
   - route: X
     what: "numpy float64 of sec z and of the textbook difference form; the x column, check as in the fixture header"
     test: tests/airmass.rs
