@@ -100,6 +100,10 @@ the other side) is not a seam.
 | `k_correction_power_law` | spectrum | not in scope | uncertain and f32 forms of the spectrum functions are not written yet (see docs/expansion/spectrum-conventions-rs.md); row written by hand | | |
 | `log10_nu_l_nu` | spectrum | not in scope | uncertain and f32 forms of the spectrum functions are not written yet (see docs/expansion/spectrum-conventions-rs.md); row written by hand | | |
 
+## Functions with a settings block
+
+`dust_extinction_magnitude_with` and `stellar_colour_excess_with` have `_u` and `_propagate` forms in Rust and in the C library (`rm_astroobs_<name>_u` and `rm_astroobs_<name>_propagate`, settings block first). They have no `_f32` form: the plain functions work in `f64` only. The language directories do not have them yet and keep the names as missing. The test `tests/uncertain_c_header_coverage.rs` fails when such a `_u` function has no uncertain call in the C header.
+
 ## COBOL
 
 Each function of this scope has a `-U` entry in `cobol/` (program `RMUNC64`, copybook `RMASTROU.cpy`). The test `tests/cobol_uncertain_coverage.rs` (in the gate) fails when a function with a `_u` or `_propagate` form in `capi/include/` has no entry; its list of functions that cannot have one is empty. The page is `docs/cobol.md`.
