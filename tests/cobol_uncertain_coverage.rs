@@ -58,10 +58,13 @@ const CANNOT_HAVE_FORM: &[(&str, &str)] = &[];
 fn run_with(exceptions: &[(&str, &str)], dirs: &[&Path], name: &str) -> (bool, String) {
     let file = root().join("target").join(name);
     std::fs::create_dir_all(file.parent().unwrap()).unwrap();
-    let text: String = exceptions
-        .iter()
-        .map(|(n, r)| format!("{n}\t{r}\n"))
-        .collect();
+    let mut text = String::new();
+    for (n, r) in exceptions {
+        text.push_str(n);
+        text.push('\t');
+        text.push_str(r);
+        text.push('\n');
+    }
     std::fs::write(&file, text).unwrap();
     let out = Command::new("python3")
         .current_dir(root())
