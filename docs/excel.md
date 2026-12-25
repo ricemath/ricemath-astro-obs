@@ -156,6 +156,22 @@ Ranges: `MAGNITUDE_TOTAL` reads one nonempty range. `LANGLEY_FIT` reads two rang
 | [`ASTROOBS.SIGNAL_TO_NOISE_CCD`](#signal_to_noise_ccd) | Signal-to-noise ratio including digitization and sky-estimate noise. | `signal_to_noise_ccd` in the core library |
 | [`ASTROOBS.EXPOSURE_TIME_CCD`](#exposure_time_ccd) | Exposure for a requested signal-to-noise ratio including digitization and sky-estimate noise. | `exposure_time_ccd` in the core library |
 | [`ASTROOBS.LIMITING_SOURCE_RATE_CCD`](#limiting_source_rate_ccd) | Faintest source rate for a requested signal-to-noise ratio including digitization and sky-estimate noise. | `limiting_source_rate_ccd` in the core library |
+| [`ASTROOBS.DUST_EXTINCTION_RATIO`](#dust_extinction_ratio) | Extinction A(lambda)/A(V) of a dust curve. | `dust_extinction_ratio` in the core library |
+| [`ASTROOBS.DUST_EXTINCTION_COEFFICIENT`](#dust_extinction_coefficient) | Extinction k = R_V A(lambda)/A(V) for each unit of E(B-V). | `dust_extinction_coefficient` in the core library |
+| [`ASTROOBS.DUST_EXTINCTION_MAGNITUDE`](#dust_extinction_magnitude) | Extinction k E(B-V) at a wavelength. | `dust_extinction_magnitude` in the core library |
+| [`ASTROOBS.FLUX_CORRECTED_FOR_EXTINCTION`](#flux_corrected_for_extinction) | Flux corrected for dust extinction. | `flux_corrected_for_extinction` in the core library |
+| [`ASTROOBS.COLOUR_EXCESS_FROM_LINE_RATIO`](#colour_excess_from_line_ratio) | E(B-V) from an observed line ratio such as the Balmer decrement. | `colour_excess_from_line_ratio` in the core library |
+| [`ASTROOBS.STELLAR_COLOUR_EXCESS`](#stellar_colour_excess) | Stellar E(B-V) from the nebular E(B-V). | `stellar_colour_excess` in the core library |
+| [`ASTROOBS.AIR_REFRACTIVITY`](#air_refractivity) | Refractivity n - 1 of air. | `air_refractivity` in the core library |
+| [`ASTROOBS.AIR_WAVELENGTH_FROM_VACUUM`](#air_wavelength_from_vacuum) | Air wavelength for a vacuum wavelength. | `air_wavelength_from_vacuum` in the core library |
+| [`ASTROOBS.VACUUM_WAVELENGTH_FROM_AIR`](#vacuum_wavelength_from_air) | Vacuum wavelength for an air wavelength. | `vacuum_wavelength_from_air` in the core library |
+| [`ASTROOBS.VELOCITY_FROM_REDSHIFT`](#velocity_from_redshift) | Velocity of a redshift in a Doppler convention. | `velocity_from_redshift` in the core library |
+| [`ASTROOBS.REDSHIFT_FROM_VELOCITY`](#redshift_from_velocity) | Redshift of a velocity in a Doppler convention. | `redshift_from_velocity` in the core library |
+| [`ASTROOBS.VELOCITY_FROM_WAVELENGTH`](#velocity_from_wavelength) | Velocity of a line from its wavelength and rest wavelength. | `velocity_from_wavelength` in the core library |
+| [`ASTROOBS.LINE_WIDTH_KM_S`](#line_width_km_s) | Width of a line in km/s. | `line_width_km_s` in the core library |
+| [`ASTROOBS.LINE_WIDTH_INTRINSIC`](#line_width_intrinsic) | Intrinsic line width after the instrument width is removed in quadrature. | `line_width_intrinsic` in the core library |
+| [`ASTROOBS.K_CORRECTION_POWER_LAW`](#k_correction_power_law) | K correction of a power-law spectrum. | `k_correction_power_law` in the core library |
+| [`ASTROOBS.LOG10_NU_L_NU`](#log10_nu_l_nu) | Log10 of nu L_nu from a flux density. | `log10_nu_l_nu` in the core library |
 
 ### `AIRMASS_PLANE_PARALLEL`
 
@@ -1688,6 +1704,350 @@ Ranges: `MAGNITUDE_TOTAL` reads one nonempty range. `LANGLEY_FIT` reads two rang
 ```
 
 - **Method:** Uses the caller's cross section and column, with linear interpolation for tables.
+
+### `DUST_EXTINCTION_RATIO`
+
+- **Call:** `=ASTROOBS.DUST_EXTINCTION_RATIO(curve,wavelength_um,r_v)`
+- **In plain words:** Extinction A(lambda)/A(V) of a dust curve.
+- **Inputs:**
+
+| Name | Meaning |
+|---|---|
+| `curve` | Curve number: 0 CCM 1989, 1 CCM with O'Donnell 1994, 2 Calzetti 2000, 3 SMC bar (Gordon 2003). |
+| `wavelength_um` | Wavelength in micron, finite and above zero, inside the curve. |
+| `r_v` | Ratio R_V, finite and above zero. |
+
+- **Result:** See the description.
+- **Errors:** `#NUM!` for an input outside its range or a result that is not finite. A curve, set or convention number that is not listed gives `#VALUE!`. The error names the input.
+- **Example:**
+
+```text
+=ASTROOBS.DUST_EXTINCTION_RATIO(0,0.5,3.1) | 1.12224687890
+```
+
+- **Method:** Calls the core function of the same name; a curve, set or convention is a number.
+
+### `DUST_EXTINCTION_COEFFICIENT`
+
+- **Call:** `=ASTROOBS.DUST_EXTINCTION_COEFFICIENT(curve,wavelength_um,r_v)`
+- **In plain words:** Extinction k = R_V A(lambda)/A(V) for each unit of E(B-V).
+- **Inputs:**
+
+| Name | Meaning |
+|---|---|
+| `curve` | Curve number as for DUST_EXTINCTION_RATIO. |
+| `wavelength_um` | Wavelength in micron, finite and above zero, inside the curve. |
+| `r_v` | Ratio R_V, finite and above zero. |
+
+- **Result:** See the description.
+- **Errors:** `#NUM!` for an input outside its range or a result that is not finite. A curve, set or convention number that is not listed gives `#VALUE!`. The error names the input.
+- **Example:**
+
+```text
+=ASTROOBS.DUST_EXTINCTION_COEFFICIENT(0,0.5,3.1) | 3.47896532459
+```
+
+- **Method:** Calls the core function of the same name; a curve, set or convention is a number.
+
+### `DUST_EXTINCTION_MAGNITUDE`
+
+- **Call:** `=ASTROOBS.DUST_EXTINCTION_MAGNITUDE(curve,wavelength_um,r_v,colour_excess)`
+- **In plain words:** Extinction k E(B-V) at a wavelength.
+- **Inputs:**
+
+| Name | Meaning |
+|---|---|
+| `curve` | Curve number as for DUST_EXTINCTION_RATIO. |
+| `wavelength_um` | Wavelength in micron, finite and above zero, inside the curve. |
+| `r_v` | Ratio R_V, finite and above zero. |
+| `colour_excess` | E(B-V) in mag, finite. |
+
+- **Result:** See the description.
+- **Errors:** `#NUM!` for an input outside its range or a result that is not finite. A curve, set or convention number that is not listed gives `#VALUE!`. The error names the input.
+- **Example:**
+
+```text
+=ASTROOBS.DUST_EXTINCTION_MAGNITUDE(0,0.5,3.1,0.3) | 1.04368959738
+```
+
+- **Method:** Calls the core function of the same name; a curve, set or convention is a number.
+
+### `FLUX_CORRECTED_FOR_EXTINCTION`
+
+- **Call:** `=ASTROOBS.FLUX_CORRECTED_FOR_EXTINCTION(flux,extinction_magnitude)`
+- **In plain words:** Flux corrected for dust extinction.
+- **Inputs:**
+
+| Name | Meaning |
+|---|---|
+| `flux` | Observed flux, finite. |
+| `extinction_magnitude` | Extinction in mag, finite. |
+
+- **Result:** See the description.
+- **Errors:** `#NUM!` for an input outside its range or a result that is not finite. A curve, set or convention number that is not listed gives `#VALUE!`. The error names the input.
+- **Example:**
+
+```text
+=ASTROOBS.FLUX_CORRECTED_FOR_EXTINCTION(1,0.5) | 1.58489319246
+```
+
+- **Method:** Calls the core function of the same name; a curve, set or convention is a number.
+
+### `COLOUR_EXCESS_FROM_LINE_RATIO`
+
+- **Call:** `=ASTROOBS.COLOUR_EXCESS_FROM_LINE_RATIO(observed_ratio,intrinsic_ratio,k_numerator,k_denominator)`
+- **In plain words:** E(B-V) from an observed line ratio such as the Balmer decrement.
+- **Inputs:**
+
+| Name | Meaning |
+|---|---|
+| `observed_ratio` | Observed ratio, finite and above zero. |
+| `intrinsic_ratio` | Intrinsic ratio, finite and above zero. |
+| `k_numerator` | k at the numerator line, finite. |
+| `k_denominator` | k at the denominator line, finite and not equal to k_numerator. |
+
+- **Result:** See the description.
+- **Errors:** `#NUM!` for an input outside its range or a result that is not finite. A curve, set or convention number that is not listed gives `#VALUE!`. The error names the input.
+- **Example:**
+
+```text
+=ASTROOBS.COLOUR_EXCESS_FROM_LINE_RATIO(3.5,2.86,3.33,4.6) | 0.172641754373
+```
+
+- **Method:** Calls the core function of the same name; a curve, set or convention is a number.
+
+### `STELLAR_COLOUR_EXCESS`
+
+- **Call:** `=ASTROOBS.STELLAR_COLOUR_EXCESS(nebular_colour_excess,stellar_to_nebular)`
+- **In plain words:** Stellar E(B-V) from the nebular E(B-V).
+- **Inputs:**
+
+| Name | Meaning |
+|---|---|
+| `nebular_colour_excess` | Nebular E(B-V) in mag, finite. |
+| `stellar_to_nebular` | Factor, finite and above zero; Calzetti 2000 uses 0.44. |
+
+- **Result:** See the description.
+- **Errors:** `#NUM!` for an input outside its range or a result that is not finite. A curve, set or convention number that is not listed gives `#VALUE!`. The error names the input.
+- **Example:**
+
+```text
+=ASTROOBS.STELLAR_COLOUR_EXCESS(1,0.44) | 0.440000000000
+```
+
+- **Method:** Calls the core function of the same name; a curve, set or convention is a number.
+
+### `AIR_REFRACTIVITY`
+
+- **Call:** `=ASTROOBS.AIR_REFRACTIVITY(set,vacuum_wavelength)`
+- **In plain words:** Refractivity n - 1 of air.
+- **Inputs:**
+
+| Name | Meaning |
+|---|---|
+| `set` | Set number: 0 Ciddor 1996, 1 Peck and Reeder 1972, 2 Edlen 1953, 3 IUGG 1999. |
+| `vacuum_wavelength` | Vacuum wavelength in angstrom, finite and at least 2000. |
+
+- **Result:** See the description.
+- **Errors:** `#NUM!` for an input outside its range or a result that is not finite. A curve, set or convention number that is not listed gives `#VALUE!`. The error names the input.
+- **Example:**
+
+```text
+=ASTROOBS.AIR_REFRACTIVITY(0,5000) | 0.000278973810602
+```
+
+- **Method:** Calls the core function of the same name; a curve, set or convention is a number.
+
+### `AIR_WAVELENGTH_FROM_VACUUM`
+
+- **Call:** `=ASTROOBS.AIR_WAVELENGTH_FROM_VACUUM(set,vacuum_wavelength)`
+- **In plain words:** Air wavelength for a vacuum wavelength.
+- **Inputs:**
+
+| Name | Meaning |
+|---|---|
+| `set` | Set number as for AIR_REFRACTIVITY. |
+| `vacuum_wavelength` | Vacuum wavelength in angstrom, finite and at least 2000. |
+
+- **Result:** See the description.
+- **Errors:** `#NUM!` for an input outside its range or a result that is not finite. A curve, set or convention number that is not listed gives `#VALUE!`. The error names the input.
+- **Example:**
+
+```text
+=ASTROOBS.AIR_WAVELENGTH_FROM_VACUUM(0,5000) | 4998.60551997
+```
+
+- **Method:** Calls the core function of the same name; a curve, set or convention is a number.
+
+### `VACUUM_WAVELENGTH_FROM_AIR`
+
+- **Call:** `=ASTROOBS.VACUUM_WAVELENGTH_FROM_AIR(set,air_wavelength)`
+- **In plain words:** Vacuum wavelength for an air wavelength.
+- **Inputs:**
+
+| Name | Meaning |
+|---|---|
+| `set` | Set number as for AIR_REFRACTIVITY. |
+| `air_wavelength` | Air wavelength in angstrom, finite and at least 2000. |
+
+- **Result:** See the description.
+- **Errors:** `#NUM!` for an input outside its range or a result that is not finite. A curve, set or convention number that is not listed gives `#VALUE!`. The error names the input.
+- **Example:**
+
+```text
+=ASTROOBS.VACUUM_WAVELENGTH_FROM_AIR(0,5000) | 5001.39485068
+```
+
+- **Method:** Calls the core function of the same name; a curve, set or convention is a number.
+
+### `VELOCITY_FROM_REDSHIFT`
+
+- **Call:** `=ASTROOBS.VELOCITY_FROM_REDSHIFT(convention,redshift)`
+- **In plain words:** Velocity of a redshift in a Doppler convention.
+- **Inputs:**
+
+| Name | Meaning |
+|---|---|
+| `convention` | Convention number: 0 radio, 1 optical, 2 relativistic. |
+| `redshift` | Redshift, finite and above -1. |
+
+- **Result:** See the description.
+- **Errors:** `#NUM!` for an input outside its range or a result that is not finite. A curve, set or convention number that is not listed gives `#VALUE!`. The error names the input.
+- **Example:**
+
+```text
+=ASTROOBS.VELOCITY_FROM_REDSHIFT(1,0.1) | 29979.2458000
+```
+
+- **Method:** Calls the core function of the same name; a curve, set or convention is a number.
+
+### `REDSHIFT_FROM_VELOCITY`
+
+- **Call:** `=ASTROOBS.REDSHIFT_FROM_VELOCITY(convention,velocity_km_s)`
+- **In plain words:** Redshift of a velocity in a Doppler convention.
+- **Inputs:**
+
+| Name | Meaning |
+|---|---|
+| `convention` | Convention number as for VELOCITY_FROM_REDSHIFT. |
+| `velocity_km_s` | Velocity in km/s, finite and inside the limit of the convention. |
+
+- **Result:** See the description.
+- **Errors:** `#NUM!` for an input outside its range or a result that is not finite. A curve, set or convention number that is not listed gives `#VALUE!`. The error names the input.
+- **Example:**
+
+```text
+=ASTROOBS.REDSHIFT_FROM_VELOCITY(1,29979.2458) | 0.100000000000
+```
+
+- **Method:** Calls the core function of the same name; a curve, set or convention is a number.
+
+### `VELOCITY_FROM_WAVELENGTH`
+
+- **Call:** `=ASTROOBS.VELOCITY_FROM_WAVELENGTH(convention,wavelength,rest_wavelength)`
+- **In plain words:** Velocity of a line from its wavelength and rest wavelength.
+- **Inputs:**
+
+| Name | Meaning |
+|---|---|
+| `convention` | Convention number as for VELOCITY_FROM_REDSHIFT. |
+| `wavelength` | Observed wavelength, finite and above zero. |
+| `rest_wavelength` | Rest wavelength in the same unit, finite and above zero. |
+
+- **Result:** See the description.
+- **Errors:** `#NUM!` for an input outside its range or a result that is not finite. A curve, set or convention number that is not listed gives `#VALUE!`. The error names the input.
+- **Example:**
+
+```text
+=ASTROOBS.VELOCITY_FROM_WAVELENGTH(1,6570,6562.8) | 328.900118486
+```
+
+- **Method:** Calls the core function of the same name; a curve, set or convention is a number.
+
+### `LINE_WIDTH_KM_S`
+
+- **Call:** `=ASTROOBS.LINE_WIDTH_KM_S(width,wavelength)`
+- **In plain words:** Width of a line in km/s.
+- **Inputs:**
+
+| Name | Meaning |
+|---|---|
+| `width` | Width, finite and at least zero. |
+| `wavelength` | Wavelength in the same unit, finite and above zero. |
+
+- **Result:** See the description.
+- **Errors:** `#NUM!` for an input outside its range or a result that is not finite. A curve, set or convention number that is not listed gives `#VALUE!`. The error names the input.
+- **Example:**
+
+```text
+=ASTROOBS.LINE_WIDTH_KM_S(2,6563) | 91.3583598964
+```
+
+- **Method:** Calls the core function of the same name; a curve, set or convention is a number.
+
+### `LINE_WIDTH_INTRINSIC`
+
+- **Call:** `=ASTROOBS.LINE_WIDTH_INTRINSIC(observed_width,instrumental_width)`
+- **In plain words:** Intrinsic line width after the instrument width is removed in quadrature.
+- **Inputs:**
+
+| Name | Meaning |
+|---|---|
+| `observed_width` | Observed width, finite and above zero. |
+| `instrumental_width` | Instrumental width in the same unit, from zero to the observed width. |
+
+- **Result:** See the description.
+- **Errors:** `#NUM!` for an input outside its range or a result that is not finite. A curve, set or convention number that is not listed gives `#VALUE!`. The error names the input.
+- **Example:**
+
+```text
+=ASTROOBS.LINE_WIDTH_INTRINSIC(3,1) | 2.82842712475
+```
+
+- **Method:** Calls the core function of the same name; a curve, set or convention is a number.
+
+### `K_CORRECTION_POWER_LAW`
+
+- **Call:** `=ASTROOBS.K_CORRECTION_POWER_LAW(redshift,spectral_index)`
+- **In plain words:** K correction of a power-law spectrum.
+- **Inputs:**
+
+| Name | Meaning |
+|---|---|
+| `redshift` | Redshift, finite and above -1. |
+| `spectral_index` | Spectral index, finite. |
+
+- **Result:** See the description.
+- **Errors:** `#NUM!` for an input outside its range or a result that is not finite. A curve, set or convention number that is not listed gives `#VALUE!`. The error names the input.
+- **Example:**
+
+```text
+=ASTROOBS.K_CORRECTION_POWER_LAW(0.5,0) | -0.440228147639
+```
+
+- **Method:** Calls the core function of the same name; a curve, set or convention is a number.
+
+### `LOG10_NU_L_NU`
+
+- **Call:** `=ASTROOBS.LOG10_NU_L_NU(flux_density_jy,wavelength,luminosity_distance_pc)`
+- **In plain words:** Log10 of nu L_nu from a flux density.
+- **Inputs:**
+
+| Name | Meaning |
+|---|---|
+| `flux_density_jy` | Flux density in Jy, finite and above zero. |
+| `wavelength` | Wavelength in angstrom, finite and above zero. |
+| `luminosity_distance_pc` | Luminosity distance in pc, finite and above zero. |
+
+- **Result:** See the description.
+- **Errors:** `#NUM!` for an input outside its range or a result that is not finite. A curve, set or convention number that is not listed gives `#VALUE!`. The error names the input.
+- **Example:**
+
+```text
+=ASTROOBS.LOG10_NU_L_NU(1,5500,1000000) | 41.8143689679
+```
+
+- **Method:** Calls the core function of the same name; a curve, set or convention is a number.
 
 
 ## Errors
