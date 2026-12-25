@@ -7,6 +7,7 @@
 use core::cell::RefCell;
 use core::fmt::Write;
 
+use ricemath_astro_obs::Error;
 use ricemath_astro_obs::config::{ConfigError, ConfigErrorKind};
 use ricemath_astro_obs::settings::Settings;
 use ricemath_astro_obs::{dust, extinction, fluxdensity, seeing, spectrum};
@@ -257,6 +258,8 @@ pub extern "C" fn rm_astroobs_wasm_settings_fingerprint(h: u32) -> u64 {
     with_store(|st| slot(st, h).map_or(0, |s| s.fingerprint()))
 }
 
+type Pick<'a> = &'a dyn Fn(&[f64]) -> Option<Result<f64, Error>>;
+
 /// Calls the `_with` form of a function (the same number as the plain function). The argument
 /// list holds the arguments of the plain function without the ones that the record gives.
 pub(crate) fn call_with(
@@ -267,24 +270,38 @@ pub(crate) fn call_with(
 ) -> Result<(), Fault> {
     let s =
         with_store(|st| slot(st, h).copied()).ok_or(Fault::BadCall("unknown settings handle"))?;
-    let one = |names: &[&str],
-               f: &dyn Fn(&[f64]) -> Option<Result<f64, ricemath_astro_obs::Error>>| {
-        let r = f(args).ok_or(Fault::BadCall("wrong argument count"))?;
-        out.push(r.map_err(|e| Fault::Core(fault_of(&e, names)))?);
-        Ok(())
-    };
+    if function >= 61 {
+        call_with_spectral(&s, function, args, out)
+    } else {
+        call_with_plain(&s, function, args, out)
+    }
+}
+
+fn push(out: &mut Vec<f64>, args: &[f64], names: &[&str], f: Pick<'_>) -> Result<(), Fault> {
+    let r = f(args).ok_or(Fault::BadCall("wrong argument count"))?;
+    out.push(r.map_err(|e| Fault::Core(fault_of(&e, names)))?);
+    Ok(())
+}
+
+fn call_with_plain(
+    s: &Settings,
+    function: u32,
+    args: &[f64],
+    out: &mut Vec<f64>,
+) -> Result<(), Fault> {
+    let mut one = |names: &[&str], f: Pick<'_>| push(out, args, names, f);
     match function {
         23 => one(&["flux_density", "out"], &|a| {
-            Some(fluxdensity::ab_magnitude_with(&s, *a.first()?))
+            Some(fluxdensity::ab_magnitude_with(s, *a.first()?))
         }),
         24 => one(&["magnitude", "out"], &|a| {
-            Some(fluxdensity::flux_density_from_ab_with(&s, *a.first()?))
+            Some(fluxdensity::flux_density_from_ab_with(s, *a.first()?))
         }),
         25 => one(&["flux_density", "out"], &|a| {
-            Some(fluxdensity::st_magnitude_with(&s, *a.first()?))
+            Some(fluxdensity::st_magnitude_with(s, *a.first()?))
         }),
         26 => one(&["magnitude", "out"], &|a| {
-            Some(fluxdensity::flux_density_from_st_with(&s, *a.first()?))
+            Some(fluxdensity::flux_density_from_st_with(s, *a.first()?))
         }),
         41 => one(
             &[
@@ -303,49 +320,61 @@ pub(crate) fn call_with(
             },
         ),
         53 => one(&["aperture", "out"], &|a| {
-            Some(seeing::dawes_limit_with(&s, *a.first()?))
+            Some(seeing::dawes_limit_with(s, *a.first()?))
         }),
         54 => one(&["wavelength", "r0", "out"], &|a| match a {
-            [w, r] => Some(seeing::seeing_fwhm_fried_with(&s, *w, *r)),
+            [w, r] => Some(seeing::seeing_fwhm_fried_with(s, *w, *r)),
             _ => None,
         }),
         55 => one(
             &["fwhm_ref", "wavelength", "reference_wavelength", "out"],
             &|a| match a {
-                [f, w, r] => Some(seeing::seeing_fwhm_power_with(&s, *f, *w, *r)),
+                [f, w, r] => Some(seeing::seeing_fwhm_power_with(s, *f, *w, *r)),
                 _ => None,
             },
         ),
+        _ => Err(Fault::BadCall("no _with form for this function number")),
+    }
+}
+
+fn call_with_spectral(
+    s: &Settings,
+    function: u32,
+    args: &[f64],
+    out: &mut Vec<f64>,
+) -> Result<(), Fault> {
+    let mut one = |names: &[&str], f: Pick<'_>| push(out, args, names, f);
+    match function {
         61 => one(&["wavelength_um", "out"], &|a| {
-            Some(dust::dust_extinction_ratio_with(&s, *a.first()?))
+            Some(dust::dust_extinction_ratio_with(s, *a.first()?))
         }),
         62 => one(&["wavelength_um", "out"], &|a| {
-            Some(dust::dust_extinction_coefficient_with(&s, *a.first()?))
+            Some(dust::dust_extinction_coefficient_with(s, *a.first()?))
         }),
         63 => one(&["wavelength_um", "colour_excess", "out"], &|a| match a {
-            [w, e] => Some(dust::dust_extinction_magnitude_with(&s, *w, *e)),
+            [w, e] => Some(dust::dust_extinction_magnitude_with(s, *w, *e)),
             _ => None,
         }),
         66 => one(&["nebular_colour_excess", "out"], &|a| {
-            Some(dust::stellar_colour_excess_with(&s, *a.first()?))
+            Some(dust::stellar_colour_excess_with(s, *a.first()?))
         }),
         67 => one(&["vacuum_wavelength", "out"], &|a| {
-            Some(spectrum::air_refractivity_with(&s, *a.first()?))
+            Some(spectrum::air_refractivity_with(s, *a.first()?))
         }),
         68 => one(&["vacuum_wavelength", "out"], &|a| {
-            Some(spectrum::air_wavelength_from_vacuum_with(&s, *a.first()?))
+            Some(spectrum::air_wavelength_from_vacuum_with(s, *a.first()?))
         }),
         69 => one(&["air_wavelength", "out"], &|a| {
-            Some(spectrum::vacuum_wavelength_from_air_with(&s, *a.first()?))
+            Some(spectrum::vacuum_wavelength_from_air_with(s, *a.first()?))
         }),
         70 => one(&["redshift", "out"], &|a| {
-            Some(spectrum::velocity_from_redshift_with(&s, *a.first()?))
+            Some(spectrum::velocity_from_redshift_with(s, *a.first()?))
         }),
         71 => one(&["velocity_km_s", "out"], &|a| {
-            Some(spectrum::redshift_from_velocity_with(&s, *a.first()?))
+            Some(spectrum::redshift_from_velocity_with(s, *a.first()?))
         }),
         72 => one(&["wavelength", "rest_wavelength", "out"], &|a| match a {
-            [w, r] => Some(spectrum::velocity_from_wavelength_with(&s, *w, *r)),
+            [w, r] => Some(spectrum::velocity_from_wavelength_with(s, *w, *r)),
             _ => None,
         }),
         _ => Err(Fault::BadCall("no _with form for this function number")),

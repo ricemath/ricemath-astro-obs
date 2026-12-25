@@ -3,7 +3,7 @@
 //! The host writes the argument list (f64 values) into the module memory, calls one function by
 //! its number and reads the result list. Nothing is imported. See `docs/wasm.md`.
 mod measured;
-mod settings_api;
+pub mod settings_api;
 
 use core::cell::RefCell;
 use core::ffi::{CStr, c_char};
