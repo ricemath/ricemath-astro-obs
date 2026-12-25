@@ -15,7 +15,7 @@ citations:
   - source: "The relations of spherical astronomy, photometry and geometrical optics as the textbooks give them; no source text was read in the seed session"
     locator: "missing"
     read: none
-  - source: "astropy (Python package, BSD-3-Clause; named by the plan row ASTRO-5 as a source): not installed where the seed was made; no code read or copied"
+  - source: "astropy (Python package, BSD-3-Clause; ): not installed where the seed was made; no code read or copied"
     locator: "missing"
     read: none
   - source: "numpy 2.5.5 and scipy 1.18.1 (BSD-3-Clause)"
@@ -24,7 +24,7 @@ citations:
   - source: "Wikipedia, article 'Air mass (astronomy)', section 'Interpolative formulas' (https://en.wikipedia.org/wiki/Air_mass_(astronomy)); it names Young and Irvine (1967), Hardie (1962), Rozenberg (1966), Kasten and Young (1989), Young (1994) and Pickering (2002)"
     locator: "section 'Interpolative formulas' (equations as given in the task text); no equation number read"
     read: via
-    via: "the task text ASTROOBS-AIR-MASS-FORMULAS-RS, which quotes the equations"
+    via: "the text that asked for this function, which quotes the equations"
 validation:
   - route: O
     what: "mpmath at 50 digits of the six equations (tools/oracle/gen_airmass_formulas.py, table tests/data/airmass_formulas.tsv); also X = 1 at zenith 0 within the fit error, rises with zenith, Rozenberg 40 and Kasten-Young about 38 at 90 degrees, and agreement with airmass_spherical within 1 percent at 60 degrees"
