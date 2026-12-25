@@ -6,7 +6,6 @@ import sys
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
-SCRIPT = ROOT / "tests" / "test_bdd_ada_uncertain_coverage.py"
 GATE_COMMAND = "python3 -I tests/test_bdd_ada_uncertain_coverage.py"
 
 

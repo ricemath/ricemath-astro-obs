@@ -24,39 +24,21 @@ missing = _COVERAGE.missing
 c_functions = _COVERAGE.c_functions
 NOT_POSSIBLE = _COVERAGE.NOT_POSSIBLE
 
+_FSPEC = importlib.util.spec_from_file_location(
+    "ada_uncertain_first_half", Path(__file__).with_name("test_bdd_ada_uncertain_first_half.py")
+)
+assert _FSPEC is not None
+assert _FSPEC.loader is not None
+_FIRST = importlib.util.module_from_spec(_FSPEC)
+_FSPEC.loader.exec_module(_FIRST)
+
 TABLE = ROOT / "tests" / "data" / "uncertain_reference.tsv"
 
 
 @pytest.fixture(scope="module")
 def ada_output(tmp_path_factory: pytest.TempPathFactory) -> str:
-    """Step: build the Ada programs once and run the remaining-forms one; no earlier step does."""
-    gprbuild = shutil.which("gprbuild")
-    if gprbuild is None:
-        pytest.skip("gprbuild is not installed")
-    obj = tmp_path_factory.mktemp("ada_remaining")
-    env = os.environ | {"RICEMATH_ADA_OBJ": str(obj)}
-    build = subprocess.run(
-        ["/gprbuild", "-P", "ada/examples/example.gpr", "-p", "-q"],  # literal argv
-        executable=gprbuild,  # argv[0] is only a name
-        cwd=ROOT,
-        env=env,
-        capture_output=True,
-        text=True,
-        check=False,
-        timeout=55,
-    )
-    assert build.returncode == 0, build.stderr
-    run = subprocess.run(
-        ["/uncertain_remaining_main", "tests/data/uncertain_reference.tsv"],  # literal argv
-        executable=str(obj / "example" / "uncertain_remaining_main"),
-        cwd=ROOT,
-        capture_output=True,
-        text=True,
-        check=False,
-        timeout=30,
-    )
-    assert run.returncode == 0, run.stdout
-    return run.stdout
+    """Step: run the remaining-forms program once, with the helper of the first-half steps."""
+    return _FIRST.run_ada_program("uncertain_remaining_main", tmp_path_factory)
 
 
 def test_no_function_is_missing() -> None:

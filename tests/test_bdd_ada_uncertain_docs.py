@@ -38,7 +38,7 @@ def test_the_page_names_each_function() -> None:
     names = declared_names()  # When it is compared with the forms in ada/
     assert names
     absent = sorted(n for n in names if f"`{n}`" not in page)
-    assert absent == []  # Then each is named
+    assert not absent  # Then each is named
 
 
 def _block(page: str, marker: str) -> str:
