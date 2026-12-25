@@ -75,7 +75,10 @@ def root_members() -> list[str]:
 def pyo3_outside_root(manifest: dict, members: list[str]) -> None:
     """Check the package is a cdylib with abi3-py311, own lock file, and no root member."""
     assert manifest["lib"]["crate-type"] == ["cdylib"]
-    assert {"abi3-py311", "extension-module"} <= set(manifest["dependencies"]["pyo3"]["features"])
+    assert "extension-module" in manifest["dependencies"]["pyo3"]["features"]
+    assert manifest["features"]["abi3"] == ["pyo3/abi3-py311"]
+    assert manifest["features"]["default"] == ["abi3"]
+    assert "free-threaded" in manifest["features"]
     assert "workspace" in manifest
     assert (ROOT / "python/pyo3/Cargo.lock").is_file()
     assert members
