@@ -26,7 +26,10 @@ public final class Settings {
     private static final long ALIGN = (Long) Native.invoke("settings_align",
         FunctionDescriptor.of(Native.SIZE_T));
 
-    /** One key of {@link #describe()}. */
+    /** One key of {@link #describe()}.
+     * @param value the written value
+     * @param stdDev the standard deviation, or null
+     * @param source default, file, environment or program */
     public record Entry(String value, String stdDev, String source) {}
 
     private final MemorySegment block = Arena.ofAuto().allocate(SIZE, ALIGN);
