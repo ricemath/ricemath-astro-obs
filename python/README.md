@@ -208,6 +208,12 @@ All angles are in radians. Each function has a plain name that calculates in f64
 - [`airmass_plane_parallel`](#airmass_plane_parallel): Tells you how much air a star's light crosses when you treat the air as a flat sheet.
 - [`airmass_spherical`](#airmass_spherical): Tells you how much air a star's light crosses when the air is a round shell of equal density around the planet.
 - [`airmass_exponential`](#airmass_exponential): Tells you how much air a star's light crosses when the air gets thinner with height, as real air does.
+- [`airmass_young_irvine`](#airmass_young_irvine): Tells you how much air a star's light crosses, with the Young and Irvine formula.
+- [`airmass_hardie`](#airmass_hardie): Tells you how much air a star's light crosses, with the Hardie formula.
+- [`airmass_rozenberg`](#airmass_rozenberg): Tells you how much air a star's light crosses, with the Rozenberg formula.
+- [`airmass_kasten_young`](#airmass_kasten_young): Tells you how much air a star's light crosses, with the Kasten and Young formula.
+- [`airmass_young`](#airmass_young): Tells you how much air a star's light crosses, with the Young formula.
+- [`airmass_pickering`](#airmass_pickering): Tells you how much air a star's light crosses, with the Pickering formula.
 - [`observed_magnitude`](#observed_magnitude): Tells you how faint a star looks from the ground, when you know its brightness above the air.
 - [`extra_atmospheric_magnitude`](#extra_atmospheric_magnitude): Tells you how bright a star is above the air, when you measured it from the ground.
 - [`transmission`](#transmission): Tells you what part of the light gets through the air.
@@ -368,6 +374,222 @@ Output:
 ```
 
 - **Method:** It adds up the air density along the ray with a numerical integral.
+
+### `airmass_young_irvine`
+
+- **In plain words:** Tells you how much air a star's light crosses, with the Young and Irvine formula. The formula takes the true zenith angle.
+
+- **Call:** `airmass_young_irvine(zenith: float) -> float`. The form `airmass_young_irvine_f32` has the same argument. It rounds the input to f32 and calculates in f32.
+
+- **Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `zenith` | `float` | radians | Angle from straight overhead, in radians (true angle). | From 0 to 80 degrees. |
+
+- **Result:** `float`. The airmass. It has no unit. It is about 1 straight overhead (about 5.54 at 80 degrees).
+
+- **Errors:**
+
+  - `InvalidInputError` (also a `ValueError`): it happens when `zenith` is not finite or is outside its range. Give a value that is inside the limits of the Inputs table.
+  - `NoValueError` (also an `ArithmeticError`): it happens when the result is not finite. Change the input so that the result is finite.
+
+- **Example:**
+
+```python
+import pyrmathastroobs as astro
+
+result = astro.airmass_young_irvine(1.0)
+print(result)
+```
+
+Output:
+
+```text
+1.8454286916524116
+```
+
+- **Method:** It evaluates a published fit of the airmass for the zenith angle.
+
+### `airmass_hardie`
+
+- **In plain words:** Tells you how much air a star's light crosses, with the Hardie formula. The formula takes the apparent zenith angle.
+
+- **Call:** `airmass_hardie(zenith: float) -> float`. The form `airmass_hardie_f32` has the same argument. It rounds the input to f32 and calculates in f32.
+
+- **Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `zenith` | `float` | radians | Angle from straight overhead, in radians (apparent angle). | From 0 to 85 degrees. |
+
+- **Result:** `float`. The airmass. It has no unit. It is about 1 straight overhead (about 10.2 at 85 degrees).
+
+- **Errors:**
+
+  - `InvalidInputError` (also a `ValueError`): it happens when `zenith` is not finite or is outside its range. Give a value that is inside the limits of the Inputs table.
+  - `NoValueError` (also an `ArithmeticError`): it happens when the result is not finite. Change the input so that the result is finite.
+
+- **Example:**
+
+```python
+import pyrmathastroobs as astro
+
+result = astro.airmass_hardie(1.0)
+print(result)
+```
+
+Output:
+
+```text
+1.8466910367945852
+```
+
+- **Method:** It evaluates a published fit of the airmass for the zenith angle.
+
+### `airmass_rozenberg`
+
+- **In plain words:** Tells you how much air a star's light crosses, with the Rozenberg formula. The formula takes the apparent zenith angle.
+
+- **Call:** `airmass_rozenberg(zenith: float) -> float`. The form `airmass_rozenberg_f32` has the same argument. It rounds the input to f32 and calculates in f32.
+
+- **Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `zenith` | `float` | radians | Angle from straight overhead, in radians (apparent angle). | From 0 to 90 degrees. |
+
+- **Result:** `float`. The airmass. It has no unit. It is about 1 straight overhead (40 at 90 degrees).
+
+- **Errors:**
+
+  - `InvalidInputError` (also a `ValueError`): it happens when `zenith` is not finite or is outside its range. Give a value that is inside the limits of the Inputs table.
+  - `NoValueError` (also an `ArithmeticError`): it happens when the result is not finite. Change the input so that the result is finite.
+
+- **Example:**
+
+```python
+import pyrmathastroobs as astro
+
+result = astro.airmass_rozenberg(1.0)
+print(result)
+```
+
+Output:
+
+```text
+1.850591091566424
+```
+
+- **Method:** It evaluates a published fit of the airmass for the zenith angle.
+
+### `airmass_kasten_young`
+
+- **In plain words:** Tells you how much air a star's light crosses, with the Kasten and Young formula. The formula takes the apparent zenith angle.
+
+- **Call:** `airmass_kasten_young(zenith: float) -> float`. The form `airmass_kasten_young_f32` has the same argument. It rounds the input to f32 and calculates in f32.
+
+- **Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `zenith` | `float` | radians | Angle from straight overhead, in radians (apparent angle). | From 0 to 90 degrees. |
+
+- **Result:** `float`. The airmass. It has no unit. It is about 1 straight overhead (about 37.9 at 90 degrees).
+
+- **Errors:**
+
+  - `InvalidInputError` (also a `ValueError`): it happens when `zenith` is not finite or is outside its range. Give a value that is inside the limits of the Inputs table.
+  - `NoValueError` (also an `ArithmeticError`): it happens when the result is not finite. Change the input so that the result is finite.
+
+- **Example:**
+
+```python
+import pyrmathastroobs as astro
+
+result = astro.airmass_kasten_young(1.0)
+print(result)
+```
+
+Output:
+
+```text
+1.8464711995823424
+```
+
+- **Method:** It evaluates a published fit of the airmass for the zenith angle.
+
+### `airmass_young`
+
+- **In plain words:** Tells you how much air a star's light crosses, with the Young formula. The formula takes the true zenith angle.
+
+- **Call:** `airmass_young(zenith: float) -> float`. The form `airmass_young_f32` has the same argument. It rounds the input to f32 and calculates in f32.
+
+- **Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `zenith` | `float` | radians | Angle from straight overhead, in radians (true angle). | From 0 to 90 degrees. |
+
+- **Result:** `float`. The airmass. It has no unit. It is about 1 straight overhead (about 31.7 at 90 degrees).
+
+- **Errors:**
+
+  - `InvalidInputError` (also a `ValueError`): it happens when `zenith` is not finite or is outside its range. Give a value that is inside the limits of the Inputs table.
+  - `NoValueError` (also an `ArithmeticError`): it happens when the result is not finite. Change the input so that the result is finite.
+
+- **Example:**
+
+```python
+import pyrmathastroobs as astro
+
+result = astro.airmass_young(1.0)
+print(result)
+```
+
+Output:
+
+```text
+1.844542073621988
+```
+
+- **Method:** It evaluates a published fit of the airmass for the zenith angle.
+
+### `airmass_pickering`
+
+- **In plain words:** Tells you how much air a star's light crosses, with the Pickering formula. The formula takes the apparent zenith angle.
+
+- **Call:** `airmass_pickering(zenith: float) -> float`. The form `airmass_pickering_f32` has the same argument. It rounds the input to f32 and calculates in f32.
+
+- **Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `zenith` | `float` | radians | Angle from straight overhead, in radians (apparent angle). | From 0 to 90 degrees. |
+
+- **Result:** `float`. The airmass. It has no unit. It is about 1 straight overhead (about 38.7 at 90 degrees).
+
+- **Errors:**
+
+  - `InvalidInputError` (also a `ValueError`): it happens when `zenith` is not finite or is outside its range. Give a value that is inside the limits of the Inputs table.
+  - `NoValueError` (also an `ArithmeticError`): it happens when the result is not finite. Change the input so that the result is finite.
+
+- **Example:**
+
+```python
+import pyrmathastroobs as astro
+
+result = astro.airmass_pickering(1.0)
+print(result)
+```
+
+Output:
+
+```text
+1.8455955643769868
+```
+
+- **Method:** It evaluates a published fit of the airmass for the zenith angle.
 
 ### `observed_magnitude`
 
