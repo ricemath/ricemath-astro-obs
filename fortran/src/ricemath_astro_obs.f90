@@ -1287,15 +1287,6 @@ module ricemath_astro_obs
       type(c_ptr), value :: detail
       integer(c_int32_t) :: r
     end function c_magnitude_total_f32
-    function c_settings_info_f64(magnitudes, magnitudes_len, out, &
-      detail) bind(C, name="rm_astroobs_settings_info") result(r)
-      import :: c_ptr, c_size_t, c_int32_t
-      type(c_ptr), value :: magnitudes
-      integer(c_size_t), value :: magnitudes_len
-      type(c_ptr), value :: out
-      type(c_ptr), value :: detail
-      integer(c_int32_t) :: r
-    end function c_settings_info_f64
     function c_airmass_plane_parallel_propagate(value, std_dev, corr, out_value, out_std_dev, out_note, &
       out_grad, detail) bind(C, name="rm_astroobs_airmass_plane_parallel_propagate") result(r)
       import :: c_int32_t, c_ptr
@@ -1762,7 +1753,6 @@ module ricemath_astro_obs
   public :: ozone_extinction_magnitude_f32
   public :: magnitude_total_f64
   public :: magnitude_total_f32
-  public :: settings_info_f64
 
   public :: airmass_plane_parallel
   interface airmass_plane_parallel
@@ -2008,10 +1998,6 @@ module ricemath_astro_obs
   interface magnitude_total
     module procedure magnitude_total_f64, magnitude_total_f32
   end interface magnitude_total
-  public :: settings_info
-  interface settings_info
-    module procedure settings_info_f64, settings_info_f32
-  end interface settings_info
 
 contains
 
@@ -3820,21 +3806,6 @@ contains
     if (present(detail)) pd = c_loc(detail)
     status = c_magnitude_total_f32(pm, int(size(magnitudes), c_size_t), c_loc(out), pd)
   end subroutine magnitude_total_f32
-
-  subroutine settings_info_f64(magnitudes, out, status, detail)
-    real(c_double), intent(in), contiguous, target :: magnitudes(:)
-    real(c_double), intent(out), target :: out
-    integer(c_int32_t), intent(out) :: status
-    type(astroobs_error_detail), intent(inout), optional, target :: detail
-    real(c_double), target :: empty(1)
-    type(c_ptr) :: pm, pd
-    empty = 0
-    pm = c_loc(empty)
-    pd = c_null_ptr
-    if (size(magnitudes) > 0) pm = c_loc(magnitudes)
-    if (present(detail)) pd = c_loc(detail)
-    status = c_settings_info_f64(pm, int(size(magnitudes), c_size_t), c_loc(out), pd)
-  end subroutine settings_info_f64
 
   subroutine airmass_plane_parallel_measured(zenith, out, status, detail, corr)
     type(astroobs_measured), intent(in) :: zenith

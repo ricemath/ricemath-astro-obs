@@ -234,9 +234,6 @@
                CALL STATIC "rm_astroobs_magnitude_total_f32" USING BY REFERENCE LS-A(1)
                  BY VALUE WS-LEN BY REFERENCE LS-OUT(1) LS-DETAIL
                  RETURNING LS-RC
-             WHEN "settings_info"
-               CALL STATIC "rm_astroobs_settings_info_f32" USING BY VALUE 
-                 BY REFERENCE LS-OUT(1) LS-DETAIL RETURNING LS-RC
            END-EVALUATE
            GOBACK.
        END PROGRAM RMCALL32.

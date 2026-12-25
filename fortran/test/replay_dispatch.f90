@@ -608,15 +608,6 @@ contains
         call magnitude_total(real(a(1:n), c_float), r32, status, detail)
         res(1) = real(r32, c_double)
       end if
-    case ("settings_info")
-      if (n < 0) return
-      if (lane == 64) then
-        call magnitude_total(a(1:n), r64, status, detail)
-        res(1) = r64
-      else
-        call magnitude_total(real(a(1:n), c_float), r32, status, detail)
-        res(1) = real(r32, c_double)
-      end if
     case default
       known = .false.
     end select
