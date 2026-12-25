@@ -167,4 +167,68 @@ is
         Value_Of
           (Quadrature ((R => Radius_Ratio, C => C, Sin_Factor => Sin_Factor)));
    end Airmass_Exponential;
+
+   package Fns64 is new Ada.Numerics.Generic_Elementary_Functions (Long_Float);
+
+   function U_Unwrap (R : Result) return Real is
+   begin
+      if not R.Ok then
+         raise Unc.Plain_Error with Message (R.Failure);
+      end if;
+      return R.Value;
+   end U_Unwrap;
+
+   --  The derivatives of the airmass by the same exp-sinh rule, in Long_Float
+   --  (the integral of the derivative is the derivative of the integral).
+   function Gradient_Of (Zenith, Ratio : Real) return Unc.Real_Array is
+      Z      : constant Long_Float := Long_Float (Zenith);
+      Rr     : constant Long_Float := Long_Float (Ratio);
+      C      : constant Long_Float := Fns64.Cos (Z);
+      Sn     : constant Long_Float := Fns64.Sin (Z);
+      Dr, Dc : Long_Float := 0.0;
+      Step   : constant Long_Float := 1.0 / 32.0;
+   begin
+      for K in -192 .. 192 loop
+         declare
+            U    : constant Long_Float := Long_Float (K) * Step;
+            S    : constant Long_Float := Fns64.Exp (C64 * Fns64.Sinh (U));
+            W    : constant Long_Float := S * C64 * Fns64.Cosh (U) * Step;
+            A    : constant Long_Float := Rr + S * C;
+            B    : constant Long_Float := S * Sn;
+            Rho  : constant Long_Float := Fns64.Sqrt (A * A + B * B);
+            H    : constant Long_Float := S * (S + 2.0 * Rr * C) / (Rho + Rr);
+            E    : constant Long_Float := Fns64.Exp (-H) * W;
+            DhDr : Long_Float;
+         begin
+            if E = E and then abs E <= Long_Float'Last then
+               DhDr := -S * S * Sn * Sn / (Rho * (Rr + S * C + Rho));
+               Dr := Dr - E * DhDr;
+               Dc := Dc - E * (Rr * S / Rho);
+            end if;
+         end;
+      end loop;
+      return [Real (-Dc * Sn), Real (Dr)];
+   end Gradient_Of;
+
+   U_N_Airmass_Exponential_1 : aliased constant String := "zenith";
+   U_N_Airmass_Exponential_2 : aliased constant String := "radius_ratio";
+   function Airmass_Exponential
+     (Zenith, Radius_Ratio : Unc.Measured;
+      Correlation          : Unc.Matrix := Unc.Identity (2))
+      return Unc.Propagated
+   is
+      X : constant Real :=
+        U_Unwrap (Airmass_Exponential (Zenith.Value, Radius_Ratio.Value));
+   begin
+      return
+        Unc.Propagate
+          (Limits      =>
+             [(U_N_Airmass_Exponential_1'Access, 0.0, Half_Pi),
+              (U_N_Airmass_Exponential_2'Access, 0.0, Real'Last)],
+           Plain_Value => X,
+           Gradient    => Gradient_Of (Zenith.Value, Radius_Ratio.Value),
+           Inputs      => [Zenith.Value, Radius_Ratio.Value],
+           Std_Dev     => [Zenith.Std_Dev, Radius_Ratio.Std_Dev],
+           Correlation => Correlation);
+   end Airmass_Exponential;
 end Ricemath_Astro_Obs.Chapman;
