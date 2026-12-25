@@ -1769,6 +1769,8 @@ The test suite replays reference cases through the MATLAB and Octave gateway. It
 
 The seeing and Dawes limit functions (`dawes_limit`, `seeing_fwhm_fried`, `seeing_fwhm_power`) are built in MATLAB and Octave, with the same bits as the Rust library.
 
+Not in this language: airmass_young_irvine, airmass_hardie, airmass_rozenberg, airmass_kasten_young, airmass_young, airmass_pickering
+
 ## Release notes
 
 Newest first. This list shows only what a user of MATLAB and Octave can see.

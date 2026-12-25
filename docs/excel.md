@@ -1715,7 +1715,7 @@ All calculations use double precision (64-bit floating point, the type `f64` in 
 
 The Excel results were compared with the results of the Rust library for the same inputs. The test compares the bits of each number. The largest difference is zero: the bits are equal. The display of 12 significant digits in this page only rounds what you see. The Rust library itself was checked against independent high-precision values: [the validation report](https://github.com/ricemath/ricemath-astro-obs/blob/main/docs/validation-report.json) lists the worst error of every function.
 
-Not in this language: dawes_limit, seeing_fwhm_fried, seeing_fwhm_power
+Not in this language: dawes_limit, seeing_fwhm_fried, seeing_fwhm_power, airmass_young_irvine, airmass_hardie, airmass_rozenberg, airmass_kasten_young, airmass_young, airmass_pickering
 
 ## Uncertainty
 

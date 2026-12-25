@@ -2,3 +2,4 @@ Plan: add six air mass fns to src/airmass.rs, Rust tests under tests/, re-export
 - 2026-12-25T01:25:02Z launcher: no commit for 60 s; 92 s elapsed. Files changed so far: docs/worker-notes/demand-593d3ac25c884bc7adc21ae5e4ca75c5.md.
 - generator + tsv written; next tests/airmass_formulas.rs
 - rust tests pass (111 rows). next: docs, go, Not-in lines, expansion doc, PLAN, CHANGELOG
+- docs sections, Not-in lines done (check_pages 0 faults). next: go pendingGoText, expansion doc, PLAN, CHANGELOG, PROVENANCE

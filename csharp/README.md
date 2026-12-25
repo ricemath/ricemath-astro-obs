@@ -1107,6 +1107,8 @@ All numeric inputs below must be finite.
 
 **Example:** `OzoneExtinctionMagnitude(0.1, 2.0)` gives about `0.2171472409516259`.
 
+Not in this language: airmass_young_irvine, airmass_hardie, airmass_rozenberg, airmass_kasten_young, airmass_young, airmass_pickering
+
 ## Release notes
 
 The C# binding provides the C observing functions in double and single precision,

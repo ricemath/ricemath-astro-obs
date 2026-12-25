@@ -265,7 +265,7 @@ R : constant Inst.Result := Inst.Refraction_Shell_From_True (True_Zenith => 0.7,
 
 The `Refraction` package has no form with an uncertainty yet (no `Measured` overload); this is open work.
 
-Not in this language: dawes_limit, seeing_fwhm_fried, seeing_fwhm_power
+Not in this language: dawes_limit, seeing_fwhm_fried, seeing_fwhm_power, airmass_young_irvine, airmass_hardie, airmass_rozenberg, airmass_kasten_young, airmass_young, airmass_pickering
 
 ### `Airmass_Plane_Parallel`
 

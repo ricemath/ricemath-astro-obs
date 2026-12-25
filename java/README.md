@@ -1070,6 +1070,8 @@ Measured: 1.139493927324549
 Std dev:  true
 ```
 
+Not in this language: airmass_young_irvine, airmass_hardie, airmass_rozenberg, airmass_kasten_young, airmass_young, airmass_pickering
+
 ## Release notes
 
 The Java binding provides the C observing functions in double and single precision,

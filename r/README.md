@@ -723,6 +723,8 @@ Plain calls do not change. A call with plain numbers gives the same value with t
 - Where the result has a jump close to the input, a function with one result stops with a `NoValue` error and a reason.
 - `langley_fit` takes vectors. It does not take measured values.
 
+Not in this language: airmass_young_irvine, airmass_hardie, airmass_rozenberg, airmass_kasten_young, airmass_young, airmass_pickering
+
 ## Release notes
 
 The newest release is first. The list shows what a user of R can see.
