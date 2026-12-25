@@ -319,9 +319,6 @@ is
    function Index_Limit return Unc.Limit
    is ((U2_Index'Access, 1.0, Real'Last));
 
-   function Sqrt_Complement (V : Real) return Real
-   is (Fns.Sqrt ((1.0 - V) * (1.0 + V)));
-
    function Root_Q (Index, S, C : Real) return Real
    is (if Index < 2.0
        then Fns.Sqrt ((Index - 1.0) * (Index + 1.0) + C * C)

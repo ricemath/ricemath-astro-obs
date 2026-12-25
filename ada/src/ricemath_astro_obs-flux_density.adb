@@ -220,13 +220,13 @@ is
    end Flux_Nu_From_Lambda;
 
    U2_1_1 : aliased constant String := "flux_density";
-   function St_Magnitude
+   function ST_Magnitude
      (Flux_Density : Unc.Measured;
       Correlation : Unc.Matrix := Unc.Identity (1))
       return Unc.Propagated
    is
       X : constant Real :=
-        U_Unwrap (St_Magnitude (Flux_Density.Value));
+        U_Unwrap (ST_Magnitude (Flux_Density.Value));
    begin
       return
         Unc.Propagate
@@ -240,6 +240,6 @@ is
            Std_Dev     =>
              [Flux_Density.Std_Dev],
            Correlation => Correlation);
-   end St_Magnitude;
+   end ST_Magnitude;
 
 end Ricemath_Astro_Obs.Flux_Density;
