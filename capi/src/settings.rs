@@ -12,7 +12,11 @@ use core::fmt::{self, Write as _};
 
 use ricemath_astro_obs::config::{ConfigError, ConfigErrorKind};
 use ricemath_astro_obs::settings::{KeyKind, Settings};
+use ricemath_astro_obs::uncertain::Measured;
 use ricemath_astro_obs::{Error, dust, extinction, fluxdensity, seeing, spectrum};
+
+use crate::measured::{RmMeasured, RmMeasuredOut, measured_call};
+use crate::propagate::{Ptrs, propagate_call};
 
 use super::{
     Fault, RM_ASTROOBS_DETAIL_EXPECTED, RM_ASTROOBS_DETAIL_FOUND, RM_ASTROOBS_DETAIL_INDEX,
@@ -659,3 +663,92 @@ with! { "dimensionless.", rm_astroobs_rayleigh_optical_depth_with, extinction::r
 with! { "arcsecond (aperture in millimetre).", rm_astroobs_dawes_limit_with, seeing::dawes_limit_with, aperture }
 with! { "the unit of the FWHM (Fried form).", rm_astroobs_seeing_fwhm_fried_with, seeing::seeing_fwhm_fried_with, wavelength, r0 }
 with! { "the unit of the reference FWHM (power form).", rm_astroobs_seeing_fwhm_power_with, seeing::seeing_fwhm_power_with, fwhm_ref, wavelength, reference_wavelength }
+
+// Uncertain forms of the functions that take the settings: `_u` (measured inputs, one measured
+// output) and `_propagate` (arrays, optional correlation, gradient). The settings block comes
+// first, then the plain real arguments, then the measured colour-excess input. The standard
+// deviation of the constants in the block adds to the result as in the Rust `_with_u` forms.
+// There is no `_f32` form: the plain `_with` functions work in `f64` only.
+
+macro_rules! with_u {
+    { $name:ident, $path:path, $meas:ident, [$($arg:ident),*] } => {
+        #[doc = concat!("Measured form of `", stringify!($path), "`; the settings come from the block.")]
+        ///
+        /// Returns 0 or the status of the plain call. A failed call leaves `out` unchanged.
+        /// Read `out.note` after every call, also when the status is 0.
+        ///
+        /// # Safety
+        ///
+        /// `settings` holds a block made by `default`. `out` is null or valid for one write.
+        /// `detail` is null, or aligned and valid for one write.
+        #[unsafe(no_mangle)]
+        pub unsafe extern "C" fn $name(
+            settings: *const u8, $($arg: f64,)* $meas: RmMeasured<f64>,
+            out: *mut RmMeasuredOut<f64>, detail: *mut RmAstroobsErrorDetail,
+        ) -> i32 {
+            const P: &[&str] = &["settings", $(stringify!($arg),)* stringify!($meas), "out"];
+            // SAFETY: the caller guarantees the block.
+            let s = match unsafe { read_block(settings, P) } {
+                Ok(s) => s,
+                // SAFETY: the caller guarantees `detail`.
+                Err(f) => return unsafe { done(Err(f), detail) },
+            };
+            let mut sds = [0.0_f64; P.len() - 1];
+            sds[P.len() - 2] = $meas.std_dev;
+            // SAFETY: the caller guarantees `out`.
+            let r = unsafe {
+                measured_call(P, &sds, out, || {
+                    $path(&s, $($arg,)* Measured::new($meas.value, $meas.std_dev)?)
+                })
+            };
+            // SAFETY: the caller guarantees `detail`.
+            unsafe { finish(r, detail) }
+        }
+    };
+}
+
+macro_rules! with_propagate {
+    { $name:ident, $path:path, $input:literal, [$($arg:ident),*] } => {
+        #[doc = concat!("Value, standard deviation, note and gradient of `", stringify!($path), "`.")]
+        ///
+        /// Returns 0 or an error code. A failed call leaves every output unchanged; `out_grad`
+        /// may be null. `corr` is 1 by 1 or null. The settings come from the block.
+        ///
+        /// # Safety
+        ///
+        /// `settings` holds a block made by `default`. `value` and `std_dev` hold one element;
+        /// the outputs are null or valid for one write (`out_grad`: one write); `detail` is null
+        /// or valid for one write. No overlap.
+        #[unsafe(no_mangle)]
+        pub unsafe extern "C" fn $name(
+            settings: *const u8, $($arg: f64,)*
+            value: *const f64, std_dev: *const f64, corr: *const f64,
+            out_value: *mut f64, out_std_dev: *mut f64, out_note: *mut i32,
+            out_grad: *mut f64, detail: *mut RmAstroobsErrorDetail,
+        ) -> i32 {
+            const P: &[&str] = &[
+                "settings", $(stringify!($arg),)* "value", "std_dev", "corr",
+                "out_value", "out_std_dev", "out_note", "out_grad",
+            ];
+            // SAFETY: the caller guarantees the block.
+            let s = match unsafe { read_block(settings, P) } {
+                Ok(s) => s,
+                // SAFETY: the caller guarantees `detail`.
+                Err(f) => return unsafe { done(Err(f), detail) },
+            };
+            // SAFETY: the caller guarantees the contract of the export.
+            unsafe {
+                propagate_call::<1>(
+                    &[$input], P,
+                    |v, sd, c| $path(&s, $($arg,)* v, sd, c),
+                    Ptrs { value, std_dev, corr, out_value, out_std_dev, out_note, out_grad, detail },
+                )
+            }
+        }
+    };
+}
+
+with_u! { rm_astroobs_dust_extinction_magnitude_with_u, dust::dust_extinction_magnitude_with_u, colour_excess, [wavelength_um] }
+with_u! { rm_astroobs_stellar_colour_excess_with_u, dust::stellar_colour_excess_with_u, nebular_colour_excess, [] }
+with_propagate! { rm_astroobs_dust_extinction_magnitude_with_propagate, dust::dust_extinction_magnitude_with_propagate, "colour_excess", [wavelength_um] }
+with_propagate! { rm_astroobs_stellar_colour_excess_with_propagate, dust::stellar_colour_excess_with_propagate, "nebular_colour_excess", [] }

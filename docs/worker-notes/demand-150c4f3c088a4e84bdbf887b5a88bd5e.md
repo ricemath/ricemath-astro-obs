@@ -1,2 +1,3 @@
 start: check dust _with _u forms in src and capi header; plan add C calls + gate check
 added src/dust.rs _with_propagate; next capi exports + header + gate check
+capi exports done in settings.rs/propagate.rs; next header, gate check, C test, docs
