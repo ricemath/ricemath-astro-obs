@@ -472,7 +472,7 @@ fn every_spec_function_is_a_documented_public_item() {
             .trim_end_matches(']');
         names.extend(list.split(',').map(str::trim));
     }
-    assert_eq!(names.len(), 58);
+    assert_eq!(names.len(), 64);
     for name in &names {
         let at = sources.find(&format!("pub fn {name}<"));
         assert!(at.is_some(), "spec function {name} is not public in src/");
