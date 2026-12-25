@@ -50,6 +50,10 @@ BANNED = [
 REF_PAGES = ("functions.md", "under-construction.md", "numbers-with-an-uncertainty.md")
 TECH = "## Technical notes"
 MULTI = re.MULTILINE
+# Pages that must name every function of src/ (not the _u, _propagate and _u_f32 forms) in a section
+# or on a line that says why it is missing.
+STRICT_PAGES = ("wasm/js/README.md", "docs/c-api.md", "r/README.md", "fortran/README.md")
+EXTRA_FORM = re.compile(r"(_propagate|_u|_u_f32|_with_u)$")
 
 def norm(name: str) -> str:
     """Compare names without case and without underscores."""
@@ -85,7 +89,7 @@ def sections(text: str) -> dict[str, str]:
 
 def plain(body: str) -> str | None:
     """Return the In plain words paragraph of a section, with one space between words."""
-    m = re.search(r"\*\*In plain words:\*\*(.*?)(?:\n\s*\n|\Z)", body, re.DOTALL)
+    m = re.search(r"\*\*In plain words:\*\*(.*?)(?:\n\s*\n|\n- |\n\*\*|\Z)", body, re.DOTALL)
     return " ".join(m.group(1).split()) if m else None
 
 
@@ -108,15 +112,26 @@ def check_reference(text: str, names: list[str]) -> list[str]:
     return faults
 
 
+def name_set(lines: Sequence[str]) -> set[str]:
+    """Return the normalised names that the given lines list, without backticks and full stops."""
+    words = (w.strip(".") for ln in lines for w in re.split(r"[,\s]+", ln.replace("`", "")))
+    return {norm(w) for w in words if w}
+
+
 def check_functions(text: str, ref_text: str, names: list[str]) -> list[str]:
     """Check that a language page copies the plain words of each function it documents."""
     ref, secs = sections(ref_text), sections(text)
     lines = re.findall(r"^Not in this language: (.*)$", text, MULTI)
-    omitted = {norm(w) for ln in lines for w in re.split(r"[,\s]+", ln.replace("`", "")) if w}
+    omitted = name_set(lines)
+    other = re.findall(r"^Under another name: (.*?)(?:\. |\.$)", text, MULTI)
+    renamed = name_set(other)
     faults = []
     for n in names:
         body = lookup(secs, n)
         if body is None:
+            base = n[: -len("_with")]
+            if norm(n) in renamed and n.endswith("_with") and lookup(secs, base) is not None:
+                continue
             if norm(n) not in omitted:
                 faults.append(f"function {n} is not documented and not in 'Not in this language'")
         elif plain(body) != plain(ref[norm(n)]):
@@ -145,6 +160,11 @@ def check_page(
     elif name not in REF_PAGES:
         faults += check_functions(text, ref_text, names)
     return [f"{label}: {f}" for f in faults]
+
+
+def strict_names(names: Sequence[str]) -> list[str]:
+    """Return the names that a strict page must cover: no _u, _propagate or _u_f32 form."""
+    return sorted(n for n in set(names) if not EXTRA_FORM.search(n))
 
 
 def self_test() -> int:
@@ -179,6 +199,22 @@ def self_test() -> int:
         if bool(got) != expect_fault:
             print(f"SELF-TEST FAIL: {title}: {got}")
             bad += 1
+    strict = strict_names(["a_b", "a_b_u", "a_b_propagate", "a_b_u_f32", "a_b_with", "a_b_with_u"])
+    if strict != ["a_b", "a_b_with"]:
+        print("SELF-TEST FAIL: strict_names")
+        bad += 1
+    pair = ["rafter_length", "slope_factor", "slope_factor_with"]
+    gone = "Not in this language: slope_factor"
+    strict_cases = [
+        ("strict: with form missing", good, True),
+        ("strict: with form listed", good.replace(gone, gone + ", slope_factor_with"), False),
+        ("strict: base missing", good.replace(gone, "Under another name: `x_with`."), True),
+    ]
+    for title, text, expect_fault in strict_cases:
+        got = check_page("README.md", text, ref, pair)
+        if bool(got) != expect_fault:
+            print(f"SELF-TEST FAIL: {title}: {got}")
+            bad += 1
     if public_names("pub use a::{b_c, D};\npub use e::f_g;\n") != ["b_c", "f_g"]:
         print("SELF-TEST FAIL: public_names")
         bad += 1
@@ -200,7 +236,7 @@ def main() -> int:
     ref_text = ref_path.read_text()
     top = (
         "README.md", "python/README.md", "wasm/js/README.md", "go/README.md", "r/README.md",
-        "java/README.md", "csharp/README.md",
+        "java/README.md", "csharp/README.md", "fortran/README.md",
     )
     files = [root / p for p in top]
     files.append(root / "docs/guide/numbers-with-an-uncertainty.md")
@@ -210,7 +246,8 @@ def main() -> int:
     for p in dict.fromkeys(files):
         if p.exists():
             label = str(p.relative_to(root))
-            faults += check_page(label, p.read_text(), ref_text, names, src_names)
+            use = strict_names([*names, *src_names]) if label in STRICT_PAGES else names
+            faults += check_page(label, p.read_text(), ref_text, use, src_names)
     for f in faults:
         print("check_pages: " + f)
     print(f"check_pages: {len(names)} functions, {len(faults)} faults")
