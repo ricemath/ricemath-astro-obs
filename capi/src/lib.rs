@@ -514,11 +514,7 @@ mod sel {
     pub(crate) fn z_velocity(c: &Convention, v: f64) -> Result<f64, Error> {
         spectrum::redshift_from_velocity(c.0, v)
     }
-    pub(crate) fn velocity_wavelength(
-        c: &Convention,
-        w: f64,
-        r: f64,
-    ) -> Result<f64, Error> {
+    pub(crate) fn velocity_wavelength(c: &Convention, w: f64, r: f64) -> Result<f64, Error> {
         spectrum::velocity_from_wavelength(c.0, w, r)
     }
 }
