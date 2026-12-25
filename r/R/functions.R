@@ -115,22 +115,26 @@ count_rate <- function(magnitude, zero_point, single = FALSE) {
   .rm_call(if (isTRUE(single)) "rmr_count_rate_f32" else "rmr_count_rate", list(magnitude, zero_point), FALSE)
 }
 
-ab_magnitude <- function(flux_density, single = FALSE) {
+ab_magnitude <- function(flux_density, single = FALSE, settings = NULL) {
+  if (!is.null(settings)) return(.rm_with("ab_magnitude", settings, list(flux_density)))
   if (is.object(flux_density)) return(.rm_uncertain("ab_magnitude", c("flux_density"), list(flux_density), single, parent.frame(), function() .rm_call(if (isTRUE(single)) "rmr_ab_magnitude_f32" else "rmr_ab_magnitude", list(flux_density), FALSE)))
   .rm_call(if (isTRUE(single)) "rmr_ab_magnitude_f32" else "rmr_ab_magnitude", list(flux_density), FALSE)
 }
 
-flux_density_from_ab <- function(magnitude, single = FALSE) {
+flux_density_from_ab <- function(magnitude, single = FALSE, settings = NULL) {
+  if (!is.null(settings)) return(.rm_with("flux_density_from_ab", settings, list(magnitude)))
   if (is.object(magnitude)) return(.rm_uncertain("flux_density_from_ab", c("magnitude"), list(magnitude), single, parent.frame(), function() .rm_call(if (isTRUE(single)) "rmr_flux_density_from_ab_f32" else "rmr_flux_density_from_ab", list(magnitude), FALSE)))
   .rm_call(if (isTRUE(single)) "rmr_flux_density_from_ab_f32" else "rmr_flux_density_from_ab", list(magnitude), FALSE)
 }
 
-st_magnitude <- function(flux_density, single = FALSE) {
+st_magnitude <- function(flux_density, single = FALSE, settings = NULL) {
+  if (!is.null(settings)) return(.rm_with("st_magnitude", settings, list(flux_density)))
   if (is.object(flux_density)) return(.rm_uncertain("st_magnitude", c("flux_density"), list(flux_density), single, parent.frame(), function() .rm_call(if (isTRUE(single)) "rmr_st_magnitude_f32" else "rmr_st_magnitude", list(flux_density), FALSE)))
   .rm_call(if (isTRUE(single)) "rmr_st_magnitude_f32" else "rmr_st_magnitude", list(flux_density), FALSE)
 }
 
-flux_density_from_st <- function(magnitude, single = FALSE) {
+flux_density_from_st <- function(magnitude, single = FALSE, settings = NULL) {
+  if (!is.null(settings)) return(.rm_with("flux_density_from_st", settings, list(magnitude)))
   if (is.object(magnitude)) return(.rm_uncertain("flux_density_from_st", c("magnitude"), list(magnitude), single, parent.frame(), function() .rm_call(if (isTRUE(single)) "rmr_flux_density_from_st_f32" else "rmr_flux_density_from_st", list(magnitude), FALSE)))
   .rm_call(if (isTRUE(single)) "rmr_flux_density_from_st_f32" else "rmr_flux_density_from_st", list(magnitude), FALSE)
 }
@@ -175,17 +179,20 @@ diffraction_limit <- function(wavelength, aperture, single = FALSE) {
   .rm_call(if (isTRUE(single)) "rmr_diffraction_limit_f32" else "rmr_diffraction_limit", list(wavelength, aperture), FALSE)
 }
 
-dawes_limit <- function(aperture, single = FALSE) {
+dawes_limit <- function(aperture, single = FALSE, settings = NULL) {
+  if (!is.null(settings)) return(.rm_with("dawes_limit", settings, list(aperture)))
   if (is.object(aperture)) return(.rm_uncertain("dawes_limit", c("aperture"), list(aperture), single, parent.frame(), function() .rm_call(if (isTRUE(single)) "rmr_dawes_limit_f32" else "rmr_dawes_limit", list(aperture), FALSE)))
   .rm_call(if (isTRUE(single)) "rmr_dawes_limit_f32" else "rmr_dawes_limit", list(aperture), FALSE)
 }
 
-seeing_fwhm_fried <- function(wavelength, r0, single = FALSE) {
+seeing_fwhm_fried <- function(wavelength, r0, single = FALSE, settings = NULL) {
+  if (!is.null(settings)) return(.rm_with("seeing_fwhm_fried", settings, list(wavelength, r0)))
   if (is.object(wavelength) || is.object(r0)) return(.rm_uncertain("seeing_fwhm_fried", c("wavelength", "r0"), list(wavelength, r0), single, parent.frame(), function() .rm_call(if (isTRUE(single)) "rmr_seeing_fwhm_fried_f32" else "rmr_seeing_fwhm_fried", list(wavelength, r0), FALSE)))
   .rm_call(if (isTRUE(single)) "rmr_seeing_fwhm_fried_f32" else "rmr_seeing_fwhm_fried", list(wavelength, r0), FALSE)
 }
 
-seeing_fwhm_power <- function(fwhm_ref, wavelength, reference_wavelength, single = FALSE) {
+seeing_fwhm_power <- function(fwhm_ref, wavelength, reference_wavelength, single = FALSE, settings = NULL) {
+  if (!is.null(settings)) return(.rm_with("seeing_fwhm_power", settings, list(fwhm_ref, wavelength, reference_wavelength)))
   if (is.object(fwhm_ref) || is.object(wavelength) || is.object(reference_wavelength)) return(.rm_uncertain("seeing_fwhm_power", c("fwhm_ref", "wavelength", "reference_wavelength"), list(fwhm_ref, wavelength, reference_wavelength), single, parent.frame(), function() .rm_call(if (isTRUE(single)) "rmr_seeing_fwhm_power_f32" else "rmr_seeing_fwhm_power", list(fwhm_ref, wavelength, reference_wavelength), FALSE)))
   .rm_call(if (isTRUE(single)) "rmr_seeing_fwhm_power_f32" else "rmr_seeing_fwhm_power", list(fwhm_ref, wavelength, reference_wavelength), FALSE)
 }
@@ -220,7 +227,8 @@ angstrom_exponent <- function(tau_1, wavelength_1, tau_2, wavelength_2, single =
   .rm_call(if (isTRUE(single)) "rmr_angstrom_exponent_f32" else "rmr_angstrom_exponent", list(tau_1, wavelength_1, tau_2, wavelength_2), FALSE)
 }
 
-rayleigh_optical_depth <- function(tau_ref, wavelength, wavelength_ref, pressure, pressure_ref, single = FALSE) {
+rayleigh_optical_depth <- function(tau_ref, wavelength, wavelength_ref, pressure, pressure_ref, single = FALSE, settings = NULL) {
+  if (!is.null(settings)) return(.rm_with("rayleigh_optical_depth", settings, list(tau_ref, wavelength, wavelength_ref, pressure, pressure_ref)))
   if (is.object(tau_ref) || is.object(wavelength) || is.object(wavelength_ref) || is.object(pressure) || is.object(pressure_ref)) return(.rm_uncertain("rayleigh_optical_depth", c("tau_ref", "wavelength", "wavelength_ref", "pressure", "pressure_ref"), list(tau_ref, wavelength, wavelength_ref, pressure, pressure_ref), single, parent.frame(), function() .rm_call(if (isTRUE(single)) "rmr_rayleigh_optical_depth_f32" else "rmr_rayleigh_optical_depth", list(tau_ref, wavelength, wavelength_ref, pressure, pressure_ref), FALSE)))
   .rm_call(if (isTRUE(single)) "rmr_rayleigh_optical_depth_f32" else "rmr_rayleigh_optical_depth", list(tau_ref, wavelength, wavelength_ref, pressure, pressure_ref), FALSE)
 }
@@ -305,15 +313,18 @@ magnitude_total <- function(magnitudes, single = FALSE) {
   .rm_call(if (isTRUE(single)) "rmr_magnitude_total_f32" else "rmr_magnitude_total", list(magnitudes), FALSE)
 }
 
-dust_extinction_ratio <- function(curve, wavelength_um, r_v) {
+dust_extinction_ratio <- function(curve, wavelength_um, r_v, settings = NULL) {
+  if (!is.null(settings)) return(.rm_with("dust_extinction_ratio", settings, list(wavelength_um)))
   .rm_call("rmr_dust_extinction_ratio", list(curve, wavelength_um, r_v), FALSE)
 }
 
-dust_extinction_coefficient <- function(curve, wavelength_um, r_v) {
+dust_extinction_coefficient <- function(curve, wavelength_um, r_v, settings = NULL) {
+  if (!is.null(settings)) return(.rm_with("dust_extinction_coefficient", settings, list(wavelength_um)))
   .rm_call("rmr_dust_extinction_coefficient", list(curve, wavelength_um, r_v), FALSE)
 }
 
-dust_extinction_magnitude <- function(curve, wavelength_um, r_v, colour_excess) {
+dust_extinction_magnitude <- function(curve, wavelength_um, r_v, colour_excess, settings = NULL) {
+  if (!is.null(settings)) return(.rm_with("dust_extinction_magnitude", settings, list(wavelength_um, colour_excess)))
   .rm_call("rmr_dust_extinction_magnitude", list(curve, wavelength_um, r_v, colour_excess), FALSE)
 }
 
@@ -325,31 +336,38 @@ colour_excess_from_line_ratio <- function(observed_ratio, intrinsic_ratio, k_num
   .rm_call("rmr_colour_excess_from_line_ratio", list(observed_ratio, intrinsic_ratio, k_numerator, k_denominator), FALSE)
 }
 
-stellar_colour_excess <- function(nebular_colour_excess, stellar_to_nebular) {
+stellar_colour_excess <- function(nebular_colour_excess, stellar_to_nebular, settings = NULL) {
+  if (!is.null(settings)) return(.rm_with("stellar_colour_excess", settings, list(nebular_colour_excess)))
   .rm_call("rmr_stellar_colour_excess", list(nebular_colour_excess, stellar_to_nebular), FALSE)
 }
 
-air_refractivity <- function(set, vacuum_wavelength) {
+air_refractivity <- function(set, vacuum_wavelength, settings = NULL) {
+  if (!is.null(settings)) return(.rm_with("air_refractivity", settings, list(vacuum_wavelength)))
   .rm_call("rmr_air_refractivity", list(set, vacuum_wavelength), FALSE)
 }
 
-air_wavelength_from_vacuum <- function(set, vacuum_wavelength) {
+air_wavelength_from_vacuum <- function(set, vacuum_wavelength, settings = NULL) {
+  if (!is.null(settings)) return(.rm_with("air_wavelength_from_vacuum", settings, list(vacuum_wavelength)))
   .rm_call("rmr_air_wavelength_from_vacuum", list(set, vacuum_wavelength), FALSE)
 }
 
-vacuum_wavelength_from_air <- function(set, air_wavelength) {
+vacuum_wavelength_from_air <- function(set, air_wavelength, settings = NULL) {
+  if (!is.null(settings)) return(.rm_with("vacuum_wavelength_from_air", settings, list(air_wavelength)))
   .rm_call("rmr_vacuum_wavelength_from_air", list(set, air_wavelength), FALSE)
 }
 
-velocity_from_redshift <- function(convention, redshift) {
+velocity_from_redshift <- function(convention, redshift, settings = NULL) {
+  if (!is.null(settings)) return(.rm_with("velocity_from_redshift", settings, list(redshift)))
   .rm_call("rmr_velocity_from_redshift", list(convention, redshift), FALSE)
 }
 
-redshift_from_velocity <- function(convention, velocity_km_s) {
+redshift_from_velocity <- function(convention, velocity_km_s, settings = NULL) {
+  if (!is.null(settings)) return(.rm_with("redshift_from_velocity", settings, list(velocity_km_s)))
   .rm_call("rmr_redshift_from_velocity", list(convention, velocity_km_s), FALSE)
 }
 
-velocity_from_wavelength <- function(convention, wavelength, rest_wavelength) {
+velocity_from_wavelength <- function(convention, wavelength, rest_wavelength, settings = NULL) {
+  if (!is.null(settings)) return(.rm_with("velocity_from_wavelength", settings, list(wavelength, rest_wavelength)))
   .rm_call("rmr_velocity_from_wavelength", list(convention, wavelength, rest_wavelength), FALSE)
 }
 
