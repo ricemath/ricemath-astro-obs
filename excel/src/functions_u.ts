@@ -508,6 +508,78 @@ export function flux_density_from_ab_u(
 }
 
 /**
+ * Same as ST_MAGNITUDE, with a standard deviation for each input; one row: value, std_dev, note.
+ * @customfunction ST_MAGNITUDE_U
+ * @param flux_density Measured value of flux_density, as in ST_MAGNITUDE.
+ * @param flux_density_std_dev Standard deviation of flux_density, in its unit; empty counts as 0.
+ * @returns One row: value, std_dev, note (empty, near_limit text, or the reason).
+ */
+export function st_magnitude_u(
+  flux_density: number,
+  flux_density_std_dev: number,
+): (number | string)[][] {
+  return measuredRow("stMagnitude", [flux_density], [flux_density_std_dev]);
+}
+
+/**
+ * Same as FLUX_DENSITY_FROM_ST, with a standard deviation for each input; one row: value, std_dev, note.
+ * @customfunction FLUX_DENSITY_FROM_ST_U
+ * @param magnitude Measured value of magnitude, as in FLUX_DENSITY_FROM_ST.
+ * @param magnitude_std_dev Standard deviation of magnitude, in its unit; empty counts as 0.
+ * @returns One row: value, std_dev, note (empty, near_limit text, or the reason).
+ */
+export function flux_density_from_st_u(
+  magnitude: number,
+  magnitude_std_dev: number,
+): (number | string)[][] {
+  return measuredRow("fluxDensityFromSt", [magnitude], [magnitude_std_dev]);
+}
+
+/**
+ * Same as FLUX_NU_FROM_LAMBDA, with a standard deviation for each input; one row: value, std_dev, note.
+ * @customfunction FLUX_NU_FROM_LAMBDA_U
+ * @param flux_density Measured value of flux_density, as in FLUX_NU_FROM_LAMBDA.
+ * @param wavelength Measured value of wavelength, as in FLUX_NU_FROM_LAMBDA.
+ * @param flux_density_std_dev Standard deviation of flux_density, in its unit; empty counts as 0.
+ * @param wavelength_std_dev Standard deviation of wavelength, in its unit; empty counts as 0.
+ * @returns One row: value, std_dev, note (empty, near_limit text, or the reason).
+ */
+export function flux_nu_from_lambda_u(
+  flux_density: number,
+  wavelength: number,
+  flux_density_std_dev: number,
+  wavelength_std_dev: number,
+): (number | string)[][] {
+  return measuredRow(
+    "fluxNuFromLambda",
+    [flux_density, wavelength],
+    [flux_density_std_dev, wavelength_std_dev],
+  );
+}
+
+/**
+ * Same as FLUX_LAMBDA_FROM_NU, with a standard deviation for each input; one row: value, std_dev, note.
+ * @customfunction FLUX_LAMBDA_FROM_NU_U
+ * @param flux_density Measured value of flux_density, as in FLUX_LAMBDA_FROM_NU.
+ * @param wavelength Measured value of wavelength, as in FLUX_LAMBDA_FROM_NU.
+ * @param flux_density_std_dev Standard deviation of flux_density, in its unit; empty counts as 0.
+ * @param wavelength_std_dev Standard deviation of wavelength, in its unit; empty counts as 0.
+ * @returns One row: value, std_dev, note (empty, near_limit text, or the reason).
+ */
+export function flux_lambda_from_nu_u(
+  flux_density: number,
+  wavelength: number,
+  flux_density_std_dev: number,
+  wavelength_std_dev: number,
+): (number | string)[][] {
+  return measuredRow(
+    "fluxLambdaFromNu",
+    [flux_density, wavelength],
+    [flux_density_std_dev, wavelength_std_dev],
+  );
+}
+
+/**
  * Same as PLATE_SCALE, with a standard deviation for each input; one row: value, std_dev, note.
  * @customfunction PLATE_SCALE_U
  * @param focal_length Measured value of focal_length, as in PLATE_SCALE.
@@ -519,6 +591,24 @@ export function plate_scale_u(
   focal_length_std_dev: number,
 ): (number | string)[][] {
   return measuredRow("plateScale", [focal_length], [focal_length_std_dev]);
+}
+
+/**
+ * Same as ANGULAR_SIZE, with a standard deviation for each input; one row: value, std_dev, note.
+ * @customfunction ANGULAR_SIZE_U
+ * @param size Measured value of size, as in ANGULAR_SIZE.
+ * @param focal_length Measured value of focal_length, as in ANGULAR_SIZE.
+ * @param size_std_dev Standard deviation of size, in its unit; empty counts as 0.
+ * @param focal_length_std_dev Standard deviation of focal_length, in its unit; empty counts as 0.
+ * @returns One row: value, std_dev, note (empty, near_limit text, or the reason).
+ */
+export function angular_size_u(
+  size: number,
+  focal_length: number,
+  size_std_dev: number,
+  focal_length_std_dev: number,
+): (number | string)[][] {
+  return measuredRow("angularSize", [size, focal_length], [size_std_dev, focal_length_std_dev]);
 }
 
 /**
@@ -602,6 +692,64 @@ export function diffraction_limit_u(
     "diffractionLimit",
     [wavelength, aperture],
     [wavelength_std_dev, aperture_std_dev],
+  );
+}
+
+/**
+ * Same as DAWES_LIMIT, with a standard deviation for each input; one row: value, std_dev, note.
+ * @customfunction DAWES_LIMIT_U
+ * @param aperture Measured value of aperture, as in DAWES_LIMIT.
+ * @param aperture_std_dev Standard deviation of aperture, in its unit; empty counts as 0.
+ * @returns One row: value, std_dev, note (empty, near_limit text, or the reason).
+ */
+export function dawes_limit_u(
+  aperture: number,
+  aperture_std_dev: number,
+): (number | string)[][] {
+  return measuredRow("dawesLimit", [aperture], [aperture_std_dev]);
+}
+
+/**
+ * Same as SEEING_FWHM_FRIED, with a standard deviation for each input; one row: value, std_dev, note.
+ * @customfunction SEEING_FWHM_FRIED_U
+ * @param wavelength Measured value of wavelength, as in SEEING_FWHM_FRIED.
+ * @param r0 Measured value of r0, as in SEEING_FWHM_FRIED.
+ * @param wavelength_std_dev Standard deviation of wavelength, in its unit; empty counts as 0.
+ * @param r0_std_dev Standard deviation of r0, in its unit; empty counts as 0.
+ * @returns One row: value, std_dev, note (empty, near_limit text, or the reason).
+ */
+export function seeing_fwhm_fried_u(
+  wavelength: number,
+  r0: number,
+  wavelength_std_dev: number,
+  r0_std_dev: number,
+): (number | string)[][] {
+  return measuredRow("seeingFwhmFried", [wavelength, r0], [wavelength_std_dev, r0_std_dev]);
+}
+
+/**
+ * Same as SEEING_FWHM_POWER, with a standard deviation for each input; one row: value, std_dev, note.
+ * @customfunction SEEING_FWHM_POWER_U
+ * @param fwhm_ref Measured value of fwhm_ref, as in SEEING_FWHM_POWER.
+ * @param wavelength Measured value of wavelength, as in SEEING_FWHM_POWER.
+ * @param reference_wavelength Measured value of reference_wavelength, as in SEEING_FWHM_POWER.
+ * @param fwhm_ref_std_dev Standard deviation of fwhm_ref, in its unit; empty counts as 0.
+ * @param wavelength_std_dev Standard deviation of wavelength, in its unit; empty counts as 0.
+ * @param reference_wavelength_std_dev Standard deviation of reference_wavelength, in its unit; empty counts as 0.
+ * @returns One row: value, std_dev, note (empty, near_limit text, or the reason).
+ */
+export function seeing_fwhm_power_u(
+  fwhm_ref: number,
+  wavelength: number,
+  reference_wavelength: number,
+  fwhm_ref_std_dev: number,
+  wavelength_std_dev: number,
+  reference_wavelength_std_dev: number,
+): (number | string)[][] {
+  return measuredRow(
+    "seeingFwhmPower",
+    [fwhm_ref, wavelength, reference_wavelength],
+    [fwhm_ref_std_dev, wavelength_std_dev, reference_wavelength_std_dev],
   );
 }
 
@@ -866,6 +1014,28 @@ export function parallactic_angle_rate_u(
 }
 
 /**
+ * Same as SURFACE_BRIGHTNESS, with a standard deviation for each input; one row: value, std_dev, note.
+ * @customfunction SURFACE_BRIGHTNESS_U
+ * @param magnitude Measured value of magnitude, as in SURFACE_BRIGHTNESS.
+ * @param pixel_area Measured value of pixel_area, as in SURFACE_BRIGHTNESS.
+ * @param magnitude_std_dev Standard deviation of magnitude, in its unit; empty counts as 0.
+ * @param pixel_area_std_dev Standard deviation of pixel_area, in its unit; empty counts as 0.
+ * @returns One row: value, std_dev, note (empty, near_limit text, or the reason).
+ */
+export function surface_brightness_u(
+  magnitude: number,
+  pixel_area: number,
+  magnitude_std_dev: number,
+  pixel_area_std_dev: number,
+): (number | string)[][] {
+  return measuredRow(
+    "surfaceBrightness",
+    [magnitude, pixel_area],
+    [magnitude_std_dev, pixel_area_std_dev],
+  );
+}
+
+/**
  * Same as APPARENT_MAGNITUDE, with a standard deviation for each input; one row: value, std_dev, note.
  * @customfunction APPARENT_MAGNITUDE_U
  * @param absolute Measured value of absolute, as in APPARENT_MAGNITUDE.
@@ -1103,6 +1273,28 @@ export function ozone_column_from_dobson_u(
   dobson_std_dev: number,
 ): (number | string)[][] {
   return measuredRow("ozoneColumnFromDobson", [dobson], [dobson_std_dev]);
+}
+
+/**
+ * Same as OZONE_OPTICAL_DEPTH, with a standard deviation for each input; one row: value, std_dev, note.
+ * @customfunction OZONE_OPTICAL_DEPTH_U
+ * @param cross_section Measured value of cross_section, as in OZONE_OPTICAL_DEPTH.
+ * @param dobson Measured value of dobson, as in OZONE_OPTICAL_DEPTH.
+ * @param cross_section_std_dev Standard deviation of cross_section, in its unit; empty counts as 0.
+ * @param dobson_std_dev Standard deviation of dobson, in its unit; empty counts as 0.
+ * @returns One row: value, std_dev, note (empty, near_limit text, or the reason).
+ */
+export function ozone_optical_depth_u(
+  cross_section: number,
+  dobson: number,
+  cross_section_std_dev: number,
+  dobson_std_dev: number,
+): (number | string)[][] {
+  return measuredRow(
+    "ozoneOpticalDepth",
+    [cross_section, dobson],
+    [cross_section_std_dev, dobson_std_dev],
+  );
 }
 
 /**

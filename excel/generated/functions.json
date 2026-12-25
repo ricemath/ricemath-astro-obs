@@ -2989,6 +2989,122 @@
       }
     },
     {
+      "id": "ST_MAGNITUDE_U",
+      "name": "ST_MAGNITUDE_U",
+      "description": "Same as ST_MAGNITUDE, with a standard deviation for each input; one row: value, std_dev, note.",
+      "parameters": [
+        {
+          "name": "flux_density",
+          "description": "Measured value of flux_density, as in ST_MAGNITUDE.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "flux_density_std_dev",
+          "description": "Standard deviation of flux_density, in its unit; empty counts as 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "any",
+        "dimensionality": "matrix"
+      }
+    },
+    {
+      "id": "FLUX_DENSITY_FROM_ST_U",
+      "name": "FLUX_DENSITY_FROM_ST_U",
+      "description": "Same as FLUX_DENSITY_FROM_ST, with a standard deviation for each input; one row: value, std_dev, note.",
+      "parameters": [
+        {
+          "name": "magnitude",
+          "description": "Measured value of magnitude, as in FLUX_DENSITY_FROM_ST.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "magnitude_std_dev",
+          "description": "Standard deviation of magnitude, in its unit; empty counts as 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "any",
+        "dimensionality": "matrix"
+      }
+    },
+    {
+      "id": "FLUX_NU_FROM_LAMBDA_U",
+      "name": "FLUX_NU_FROM_LAMBDA_U",
+      "description": "Same as FLUX_NU_FROM_LAMBDA, with a standard deviation for each input; one row: value, std_dev, note.",
+      "parameters": [
+        {
+          "name": "flux_density",
+          "description": "Measured value of flux_density, as in FLUX_NU_FROM_LAMBDA.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "wavelength",
+          "description": "Measured value of wavelength, as in FLUX_NU_FROM_LAMBDA.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "flux_density_std_dev",
+          "description": "Standard deviation of flux_density, in its unit; empty counts as 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "wavelength_std_dev",
+          "description": "Standard deviation of wavelength, in its unit; empty counts as 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "any",
+        "dimensionality": "matrix"
+      }
+    },
+    {
+      "id": "FLUX_LAMBDA_FROM_NU_U",
+      "name": "FLUX_LAMBDA_FROM_NU_U",
+      "description": "Same as FLUX_LAMBDA_FROM_NU, with a standard deviation for each input; one row: value, std_dev, note.",
+      "parameters": [
+        {
+          "name": "flux_density",
+          "description": "Measured value of flux_density, as in FLUX_LAMBDA_FROM_NU.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "wavelength",
+          "description": "Measured value of wavelength, as in FLUX_LAMBDA_FROM_NU.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "flux_density_std_dev",
+          "description": "Standard deviation of flux_density, in its unit; empty counts as 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "wavelength_std_dev",
+          "description": "Standard deviation of wavelength, in its unit; empty counts as 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "any",
+        "dimensionality": "matrix"
+      }
+    },
+    {
       "id": "PLATE_SCALE_U",
       "name": "PLATE_SCALE_U",
       "description": "Same as PLATE_SCALE, with a standard deviation for each input; one row: value, std_dev, note.",
@@ -2996,6 +3112,41 @@
         {
           "name": "focal_length",
           "description": "Measured value of focal_length, as in PLATE_SCALE.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "focal_length_std_dev",
+          "description": "Standard deviation of focal_length, in its unit; empty counts as 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "any",
+        "dimensionality": "matrix"
+      }
+    },
+    {
+      "id": "ANGULAR_SIZE_U",
+      "name": "ANGULAR_SIZE_U",
+      "description": "Same as ANGULAR_SIZE, with a standard deviation for each input; one row: value, std_dev, note.",
+      "parameters": [
+        {
+          "name": "size",
+          "description": "Measured value of size, as in ANGULAR_SIZE.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "focal_length",
+          "description": "Measured value of focal_length, as in ANGULAR_SIZE.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "size_std_dev",
+          "description": "Standard deviation of size, in its unit; empty counts as 0.",
           "type": "number",
           "dimensionality": "scalar"
         },
@@ -3142,6 +3293,111 @@
         {
           "name": "aperture_std_dev",
           "description": "Standard deviation of aperture, in its unit; empty counts as 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "any",
+        "dimensionality": "matrix"
+      }
+    },
+    {
+      "id": "DAWES_LIMIT_U",
+      "name": "DAWES_LIMIT_U",
+      "description": "Same as DAWES_LIMIT, with a standard deviation for each input; one row: value, std_dev, note.",
+      "parameters": [
+        {
+          "name": "aperture",
+          "description": "Measured value of aperture, as in DAWES_LIMIT.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "aperture_std_dev",
+          "description": "Standard deviation of aperture, in its unit; empty counts as 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "any",
+        "dimensionality": "matrix"
+      }
+    },
+    {
+      "id": "SEEING_FWHM_FRIED_U",
+      "name": "SEEING_FWHM_FRIED_U",
+      "description": "Same as SEEING_FWHM_FRIED, with a standard deviation for each input; one row: value, std_dev, note.",
+      "parameters": [
+        {
+          "name": "wavelength",
+          "description": "Measured value of wavelength, as in SEEING_FWHM_FRIED.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "r0",
+          "description": "Measured value of r0, as in SEEING_FWHM_FRIED.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "wavelength_std_dev",
+          "description": "Standard deviation of wavelength, in its unit; empty counts as 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "r0_std_dev",
+          "description": "Standard deviation of r0, in its unit; empty counts as 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "any",
+        "dimensionality": "matrix"
+      }
+    },
+    {
+      "id": "SEEING_FWHM_POWER_U",
+      "name": "SEEING_FWHM_POWER_U",
+      "description": "Same as SEEING_FWHM_POWER, with a standard deviation for each input; one row: value, std_dev, note.",
+      "parameters": [
+        {
+          "name": "fwhm_ref",
+          "description": "Measured value of fwhm_ref, as in SEEING_FWHM_POWER.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "wavelength",
+          "description": "Measured value of wavelength, as in SEEING_FWHM_POWER.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "reference_wavelength",
+          "description": "Measured value of reference_wavelength, as in SEEING_FWHM_POWER.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "fwhm_ref_std_dev",
+          "description": "Standard deviation of fwhm_ref, in its unit; empty counts as 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "wavelength_std_dev",
+          "description": "Standard deviation of wavelength, in its unit; empty counts as 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "reference_wavelength_std_dev",
+          "description": "Standard deviation of reference_wavelength, in its unit; empty counts as 0.",
           "type": "number",
           "dimensionality": "scalar"
         }
@@ -3684,6 +3940,41 @@
       }
     },
     {
+      "id": "SURFACE_BRIGHTNESS_U",
+      "name": "SURFACE_BRIGHTNESS_U",
+      "description": "Same as SURFACE_BRIGHTNESS, with a standard deviation for each input; one row: value, std_dev, note.",
+      "parameters": [
+        {
+          "name": "magnitude",
+          "description": "Measured value of magnitude, as in SURFACE_BRIGHTNESS.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "pixel_area",
+          "description": "Measured value of pixel_area, as in SURFACE_BRIGHTNESS.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "magnitude_std_dev",
+          "description": "Standard deviation of magnitude, in its unit; empty counts as 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "pixel_area_std_dev",
+          "description": "Standard deviation of pixel_area, in its unit; empty counts as 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "any",
+        "dimensionality": "matrix"
+      }
+    },
+    {
       "id": "APPARENT_MAGNITUDE_U",
       "name": "APPARENT_MAGNITUDE_U",
       "description": "Same as APPARENT_MAGNITUDE, with a standard deviation for each input; one row: value, std_dev, note.",
@@ -4164,6 +4455,41 @@
         {
           "name": "dobson",
           "description": "Measured value of dobson, as in OZONE_COLUMN_FROM_DOBSON.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "dobson_std_dev",
+          "description": "Standard deviation of dobson, in its unit; empty counts as 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "any",
+        "dimensionality": "matrix"
+      }
+    },
+    {
+      "id": "OZONE_OPTICAL_DEPTH_U",
+      "name": "OZONE_OPTICAL_DEPTH_U",
+      "description": "Same as OZONE_OPTICAL_DEPTH, with a standard deviation for each input; one row: value, std_dev, note.",
+      "parameters": [
+        {
+          "name": "cross_section",
+          "description": "Measured value of cross_section, as in OZONE_OPTICAL_DEPTH.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "dobson",
+          "description": "Measured value of dobson, as in OZONE_OPTICAL_DEPTH.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "cross_section_std_dev",
+          "description": "Standard deviation of cross_section, in its unit; empty counts as 0.",
           "type": "number",
           "dimensionality": "scalar"
         },

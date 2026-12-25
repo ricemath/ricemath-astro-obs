@@ -21,6 +21,11 @@ GROUP_2 = (
     "refraction_shell_from_true signal_to_noise_ccd exposure_time_ccd "
     "limiting_source_rate_ccd ozone_column_from_dobson ozone_extinction_magnitude"
 ).split()
+# Group 3: the ten that are left, so that each measured C function has a _U function.
+GROUP_3 = (
+    "st_magnitude flux_density_from_st flux_nu_from_lambda flux_lambda_from_nu angular_size "
+    "dawes_limit seeing_fwhm_fried seeing_fwhm_power surface_brightness ozone_optical_depth"
+).split()
 PRINT_WIDTH = 100  # the prettier line width of excel/package.json
 ROW = re.compile(r'^UDF\((\w+), (\w+), (\w+), "((?:[^"\\]|\\.)*)", "([^"]*)"\)$', re.MULTILINE)
 ONE_ROW = "one row: value, std_dev, note"
@@ -38,7 +43,7 @@ def selected() -> Rows:
     measured = set(re.findall(r"rm_astroobs_(\w+?)_u\(", header_text))
     rows = ROW.findall((ROOT / "excel-xll/src/udf_list.h").read_text())
     out = [r for r in rows if r[2].isdigit() and r[0] in measured]
-    return out[:GROUP_1] + [r for r in out[GROUP_1:] if r[0] in GROUP_2]
+    return out[:GROUP_1] + [r for r in out[GROUP_1:] if r[0] in GROUP_2 or r[0] in GROUP_3]
 
 
 def typescript(rows: Rows) -> str:
