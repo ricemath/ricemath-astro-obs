@@ -132,6 +132,12 @@ fn guard<T>(f: impl FnOnce() -> Result<T, Failure>) -> Result<T, Failure> {
     }
 }
 
+/// The block as a settings pointer, or `None` when it is not aligned.
+fn aligned(p: *mut u8) -> Option<*mut Settings> {
+    let q = core::ptr::NonNull::new(p)?.cast::<Settings>().as_ptr();
+    q.is_aligned().then_some(q)
+}
+
 /// Reads a block: not null and aligned.
 ///
 /// # Safety
@@ -142,11 +148,10 @@ unsafe fn read_block(p: *const u8, params: &[&str]) -> Result<Settings, Failure>
     if p.is_null() {
         return Err(null(params, "settings"));
     }
-    if !p.cast::<Settings>().is_aligned() {
-        return Err(bad(params, "settings", "the block is not aligned"));
-    }
+    let q =
+        aligned(p.cast_mut()).ok_or_else(|| bad(params, "settings", "the block is not aligned"))?;
     // SAFETY: not null, aligned and initialised by the caller's earlier `default` call.
-    Ok(unsafe { p.cast::<Settings>().read() })
+    Ok(unsafe { q.read() })
 }
 
 /// Writes a block.
@@ -154,15 +159,13 @@ unsafe fn read_block(p: *const u8, params: &[&str]) -> Result<Settings, Failure>
 /// # Safety
 ///
 /// A non-null `p` is valid for writes of `size_of::<Settings>()` bytes.
-unsafe fn write_block(p: *mut u8, params: &[&str], s: Settings) -> Result<(), Failure> {
+unsafe fn write_block(p: *mut u8, params: &[&str], s: &Settings) -> Result<(), Failure> {
     if p.is_null() {
         return Err(null(params, "settings"));
     }
-    if !p.cast::<Settings>().is_aligned() {
-        return Err(bad(params, "settings", "the block is not aligned"));
-    }
+    let q = aligned(p).ok_or_else(|| bad(params, "settings", "the block is not aligned"))?;
     // SAFETY: not null, aligned and valid for one write.
-    unsafe { p.cast::<Settings>().write(s) };
+    unsafe { q.write(*s) };
     Ok(())
 }
 
@@ -211,7 +214,11 @@ impl fmt::Write for Sink {
         for b in s.bytes() {
             if self.total.saturating_add(1) < self.cap {
                 // SAFETY: `total < cap - 1`; the caller guarantees `buf` is valid for `cap` bytes.
-                unsafe { self.buf.add(self.total).write(c_char::from_ne_bytes([b])) };
+                unsafe {
+                    self.buf
+                        .wrapping_add(self.total)
+                        .write(c_char::from_ne_bytes([b]))
+                };
             }
             self.total += 1;
         }
@@ -252,7 +259,7 @@ unsafe fn emit(
         return Err(f);
     }
     // SAFETY: `total < cap`, so the buffer is not null and has room for the 0.
-    unsafe { buf.add(sink.total).write(0) };
+    unsafe { buf.wrapping_add(sink.total).write(0) };
     // SAFETY: not null; valid for one write by the caller.
     unsafe { out_len.write(sink.total) };
     Ok(())
@@ -288,13 +295,12 @@ pub unsafe extern "C" fn rm_astroobs_settings_default(
     detail: *mut RmAstroobsErrorDetail,
 ) -> i32 {
     const P: &[&str] = &["settings"];
-    // SAFETY: the caller guarantees the block; `detail` as above.
-    unsafe {
-        done(
-            guard(|| write_block(settings, P, Settings::DEFAULT)),
-            detail,
-        )
-    }
+    let r = guard(|| {
+        // SAFETY: the caller guarantees the block.
+        unsafe { write_block(settings, P, &Settings::DEFAULT) }
+    });
+    // SAFETY: the caller guarantees `detail`.
+    unsafe { done(r, detail) }
 }
 
 /// Reads a number of a key. A key `name_sd` gives the standard deviation.
@@ -312,8 +318,10 @@ pub unsafe extern "C" fn rm_astroobs_settings_get(
 ) -> i32 {
     const P: &[&str] = &["settings", "key", "out"];
     let r = guard(|| {
-        // SAFETY: the caller guarantees the block, the text and `out`.
-        let (s, k) = unsafe { (read_block(settings, P)?, text(key, P, "key")?) };
+        // SAFETY: the caller guarantees the block and the texts.
+        let s = unsafe { read_block(settings, P)? };
+        // SAFETY: the caller guarantees the block and the texts.
+        let k = unsafe { text(key, P, "key")? };
         let v = s.get(k).map_err(|e| config(&e, P, "key"))?;
         // SAFETY: as above.
         unsafe { put(out, v, P, "out") }
@@ -337,8 +345,10 @@ pub unsafe extern "C" fn rm_astroobs_settings_set(
 ) -> i32 {
     const P: &[&str] = &["settings", "key", "value"];
     let r = guard(|| {
-        // SAFETY: the caller guarantees the block and the text.
-        let (mut s, k) = unsafe { (read_block(settings, P)?, text(key, P, "key")?) };
+        // SAFETY: the caller guarantees the block and the texts.
+        let mut s = unsafe { read_block(settings, P)? };
+        // SAFETY: the caller guarantees the block and the texts.
+        let k = unsafe { text(key, P, "key")? };
         s.set(k, value).map_err(|e| {
             config(
                 &e,
@@ -351,7 +361,7 @@ pub unsafe extern "C" fn rm_astroobs_settings_set(
             )
         })?;
         // SAFETY: as above.
-        unsafe { write_block(settings, P, s) }
+        unsafe { write_block(settings, P, &s) }
     });
     // SAFETY: the caller guarantees `detail`.
     unsafe { done(r, detail) }
@@ -373,13 +383,11 @@ pub unsafe extern "C" fn rm_astroobs_settings_set_named(
     const P: &[&str] = &["settings", "key", "name"];
     let r = guard(|| {
         // SAFETY: the caller guarantees the block and the texts.
-        let (mut s, k, n) = unsafe {
-            (
-                read_block(settings, P)?,
-                text(key, P, "key")?,
-                text(name, P, "name")?,
-            )
-        };
+        let mut s = unsafe { read_block(settings, P)? };
+        // SAFETY: the caller guarantees the block and the texts.
+        let k = unsafe { text(key, P, "key")? };
+        // SAFETY: the caller guarantees the block and the texts.
+        let n = unsafe { text(name, P, "name")? };
         s.set_named(k, n).map_err(|e| {
             config(
                 &e,
@@ -392,7 +400,7 @@ pub unsafe extern "C" fn rm_astroobs_settings_set_named(
             )
         })?;
         // SAFETY: as above.
-        unsafe { write_block(settings, P, s) }
+        unsafe { write_block(settings, P, &s) }
     });
     // SAFETY: the caller guarantees `detail`.
     unsafe { done(r, detail) }
@@ -415,8 +423,10 @@ pub unsafe extern "C" fn rm_astroobs_settings_get_named(
 ) -> i32 {
     const P: &[&str] = &["settings", "key", "buffer", "capacity", "out_len"];
     let r = guard(|| {
-        // SAFETY: the caller guarantees the block and the text.
-        let (s, k) = unsafe { (read_block(settings, P)?, text(key, P, "key")?) };
+        // SAFETY: the caller guarantees the block and the texts.
+        let s = unsafe { read_block(settings, P)? };
+        // SAFETY: the caller guarantees the block and the texts.
+        let k = unsafe { text(key, P, "key")? };
         let n = s.get_named(k).map_err(|e| config(&e, P, "key"))?;
         // SAFETY: the caller guarantees the buffer and `out_len`.
         unsafe { emit(&n, buffer, capacity, out_len, P) }
@@ -444,15 +454,15 @@ macro_rules! apply {
         ) -> i32 {
             const P: &[&str] = &["settings", "text", "out_count"];
             let r = guard(|| {
-                // SAFETY: the caller guarantees the block and the text.
-                let (mut s, t) =
-                    unsafe { (read_block(settings, P)?, self::text(text, P, "text")?) };
+                // SAFETY: the caller guarantees the block and the texts.
+                let mut s = unsafe { read_block(settings, P)? };
+                // SAFETY: the caller guarantees the block and the texts.
+                let t = unsafe { self::text(text, P, "text")? };
                 let n = s.$method(t).map_err(|e| config(&e, P, "text"))?;
-                // SAFETY: as above.
-                unsafe {
-                    write_block(settings, P, s)?;
-                    put(out_count, n, P, "out_count")
-                }
+                // SAFETY: the caller guarantees the block.
+                unsafe { write_block(settings, P, &s)? };
+                // SAFETY: the caller guarantees the output.
+                unsafe { put(out_count, n, P, "out_count") }
             });
             // SAFETY: the caller guarantees `detail`.
             unsafe { done(r, detail) }
@@ -481,19 +491,16 @@ pub unsafe extern "C" fn rm_astroobs_settings_apply_env_var(
     const P: &[&str] = &["settings", "name", "value", "out_applied"];
     let r = guard(|| {
         // SAFETY: the caller guarantees the block and the texts.
-        let (mut s, n, v) = unsafe {
-            (
-                read_block(settings, P)?,
-                text(name, P, "name")?,
-                text(value, P, "value")?,
-            )
-        };
+        let mut s = unsafe { read_block(settings, P)? };
+        // SAFETY: the caller guarantees the block and the texts.
+        let n = unsafe { text(name, P, "name")? };
+        // SAFETY: the caller guarantees the block and the texts.
+        let v = unsafe { text(value, P, "value")? };
         let hit = s.apply_env_var(n, v).map_err(|e| config(&e, P, "value"))?;
-        // SAFETY: as above.
-        unsafe {
-            write_block(settings, P, s)?;
-            put(out_applied, i32::from(hit), P, "out_applied")
-        }
+        // SAFETY: the caller guarantees the block.
+        unsafe { write_block(settings, P, &s)? };
+        // SAFETY: the caller guarantees the output.
+        unsafe { put(out_applied, i32::from(hit), P, "out_applied") }
     });
     // SAFETY: the caller guarantees `detail`.
     unsafe { done(r, detail) }
