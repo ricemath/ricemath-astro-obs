@@ -247,6 +247,72 @@ fn replay(
     Ok(rows)
 }
 
+/// The reference table of the six interpolative air mass formulas (name, zenith degrees, value).
+const AIRMASS_TABLE: &str = include_str!("../../tests/data/airmass_formulas.tsv");
+
+/// Writes the `R` lines of the air mass formula table: each row in both float types, then one
+/// invalid input (not a number) per function in both types.
+fn replay_airmass(out: &mut impl io::Write, failures: &mut Vec<String>) -> Result<usize, String> {
+    let mut rows = 0;
+    let mut write = |name: &str, case: String, zenith: f64, valid: bool| -> Result<(), String> {
+        let number = FUNCTION_NAMES
+            .iter()
+            .position(|c| c.to_str() == Ok(name))
+            .and_then(|p| u32::try_from(p).ok())
+            .ok_or_else(|| format!("{case}: unknown function {name}"))?;
+        for kind in ["f64", "f32"] {
+            let o = if kind == "f32" {
+                run::<f32>(number, &[zenith])
+            } else {
+                run::<f64>(number, &[zenith])
+            };
+            if let Some(why) = o.bad_call {
+                failures.push(format!("{case}: {name}: BadCall: {why}"));
+            } else if valid != (o.status == 0) {
+                failures.push(format!("{case}: {name}: status {}", o.status));
+            }
+            let detail = if o.field.is_empty() { "-" } else { &o.field };
+            writeln!(
+                out,
+                "R\t{kind}\t{number}\t{case}\t{}\t{}\t{}\t{detail}",
+                hex(&[zenith]),
+                hex(&o.values),
+                o.status
+            )
+            .map_err(|e| e.to_string())?;
+            rows += 1;
+        }
+        Ok(())
+    };
+    let mut seen = Vec::new();
+    for (n, line) in AIRMASS_TABLE
+        .lines()
+        .filter(|l| !l.starts_with('#'))
+        .enumerate()
+    {
+        let mut cells = line.split('\t');
+        let name = cells.next().ok_or("airmass: short row")?;
+        let degrees: f64 = cells
+            .next()
+            .ok_or("airmass: short row")?
+            .parse()
+            .map_err(|e| format!("airmass:{}: {e}", n + 1))?;
+        write(
+            name,
+            format!("airmass:{}", n + 1),
+            degrees.to_radians(),
+            true,
+        )?;
+        if !seen.contains(&name) {
+            seen.push(name);
+        }
+    }
+    for name in seen {
+        write(name, format!("airmass:invalid:{name}"), f64::NAN, false)?;
+    }
+    Ok(rows)
+}
+
 fn main() -> ExitCode {
     let mut out = BufWriter::new(io::stdout().lock());
     let mut failures = Vec::new();
@@ -260,6 +326,12 @@ fn main() -> ExitCode {
         match replay(file, &mut out, &mut failures) {
             Ok(rows) => total += rows,
             Err(e) => failures.push(format!("{}: {e}", file.0)),
+        }
+    }
+    if ozone {
+        match replay_airmass(&mut out, &mut failures) {
+            Ok(rows) => total += rows,
+            Err(e) => failures.push(format!("airmass: {e}")),
         }
     }
     if failures.is_empty()
