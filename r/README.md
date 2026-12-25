@@ -758,6 +758,14 @@ print(velocity_from_redshift(2, 0.1))
 [1] 28487.07
 ```
 
+## Settings
+
+The settings are an object from `settings_new()`. Use `settings_from_file(path)`, `settings_from_env()`, `settings_from_process()`, `settings_get(s, key)`, `settings_set(s, key, value)`, `settings_set_named(s, key, name)`, `settings_apply_yaml(s, text)`, `settings_apply_env_text(s, text)`, `settings_apply_env_var(s, name, value)`, `settings_yaml(s)` (the written text), `settings_fingerprint(s)`, `settings_validate(s)`, `settings_describe(s)` and `settings_copy(s)`.
+
+Each function that has a settings form in the library takes the argument `settings = NULL`. With it, name the other arguments; the selector arguments (curve, air set, convention) are not read, because the settings hold them. For example `dawes_limit(100, settings = s)`.
+
+The layers, from the first to the last: the defaults, the file that the variable `RICEMATH_CONFIG` names, the variables `RICEMATH_ASTROOBS_*`, the calls of your program, and the settings argument of a call. The package does not look for a file in any folder. The C library reads the config text (`.yml` or `.env`); the package only reads the file and the variables. A call without the settings argument gives the same bits as before. A refused text stops with the error type of the package; the error holds the key and the line. The error has the fields `key` and `line`.
+
 ## Release notes
 
 The newest release is first. The list shows what a user of R can see.

@@ -1768,6 +1768,11 @@ These functions have a `_U` version in this release:
 
 The other functions of the library that take numbers (32 of them) have no `_U` version yet; they are the next group. Every function that has a number result is available in Excel, so no function is missing from the add-in. The functions with a range input (`LANGLEY_FIT`, `MAGNITUDE_TOTAL`, `OZONE_CROSS_SECTION_INTERPOLATED`, `OZONE_OPTICAL_DEPTH_FROM_TABLE`) are not in scope for uncertainty.
 
+## Settings
+
+Settings are not available here. The record of settings and its config text are in the Rust crate, the C library and the packages for Python, R, Perl, Java, C# and MATLAB.
+
+
 ## Release notes
 
 The Excel add-in has no release of its own. It is in this repository and in no package registry. The Rust library under it has these releases, newest first:

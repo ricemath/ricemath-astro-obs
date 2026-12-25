@@ -1272,6 +1272,14 @@ These methods take `double` numbers and have no `float` form. The first argument
 
 **It fails when:** Throws `AstroObsException` with kind `InvalidInput` and the name of the bad argument when an input is outside its range or a selector is unknown, and with kind `NoValue` when the result is not finite.
 
+## Settings
+
+The class `Settings` holds the settings: `new Settings()`, `Settings.FromFile(path)`, `Settings.FromEnvironment(map)`, `Settings.FromProcess()`, `Get`, `Set`, `SetNamed`, `ApplyYaml`, `ApplyEnvText`, `ApplyEnvVar`, `Yaml()` (the written text), `Fingerprint()`, `Validate()`, `Describe()` and `Copy()`.
+
+Each function that has a settings form in the library has an overload with the settings as the last argument, for example `AstroObsLib.DawesLimit(100.0, settings)`. The overload takes only the numbers of the settings form: the selector (curve, air set, convention) comes from the settings.
+
+The layers, from the first to the last: the defaults, the file that the variable `RICEMATH_CONFIG` names, the variables `RICEMATH_ASTROOBS_*`, the calls of your program, and the settings argument of a call. The package does not look for a file in any folder. The C library reads the config text (`.yml` or `.env`); the package only reads the file and the variables. A call without the settings argument gives the same bits as before. A refused text stops with the error type of the package; the error holds the key and the line. The error is an `AstroObsException`: `Field` is the key and `Index` is the line.
+
 ## Release notes
 
 The C# binding provides the C observing functions in double and single precision,

@@ -1,6 +1,7 @@
 package Math::RiceMath::AstroObs;
 use strict;
 use warnings;
+use Carp qw(croak);
 use Exporter 'import';
 use Symbol         qw(qualify_to_ref);
 use File::Basename qw(dirname);
@@ -228,6 +229,60 @@ for my $row (@double_only) {
         return $bound->(@_);
     };
 }
+
+# A last argument { settings => $settings } calls the `_with` form of the C library. The selector
+# argument (curve, air set, convention) is then not given: the settings hold it.
+my %WITH = (
+    ab_magnitude                => 1,
+    flux_density_from_ab        => 1,
+    st_magnitude                => 1,
+    flux_density_from_st        => 1,
+    air_refractivity            => 1,
+    air_wavelength_from_vacuum  => 1,
+    vacuum_wavelength_from_air  => 1,
+    velocity_from_redshift      => 1,
+    redshift_from_velocity      => 1,
+    velocity_from_wavelength    => 2,
+    dust_extinction_ratio       => 1,
+    dust_extinction_coefficient => 1,
+    dust_extinction_magnitude   => 2,
+    stellar_colour_excess       => 1,
+    rayleigh_optical_depth      => 5,
+    dawes_limit                 => 1,
+    seeing_fwhm_fried           => 2,
+    seeing_fwhm_power           => 3,
+);
+
+sub _with_call {
+    my ( $name, $count, $options, @args ) = @_;
+    require Math::RiceMath::AstroObs::Settings;
+    croak "$name: $count numbers and a settings option are needed" if @args != $count;
+    my $api   = Math::RiceMath::AstroObs::FFI::instance();
+    my $bound = $api->function( "rm_astroobs_${name}_with",
+        [ 'opaque', ('double') x $count, 'double*', 'detail' ], 'sint32' );
+    my $detail = Math::RiceMath::AstroObs::FFI::Detail->new;
+    my $out    = 0;
+    my $status
+        = $bound->call(
+        Math::RiceMath::AstroObs::Settings::pointer_of( $options->{settings}->block ),
+        @args, \$out, $detail );
+    Math::RiceMath::AstroObs::Error->from_detail($detail)->throw if $status;
+    return $out;
+}
+
+for my $name ( sort keys %WITH ) {
+    my $plain = \&{ qualify_to_ref( $name, __PACKAGE__ ) };
+    my $count = $WITH{$name};
+    no warnings 'redefine';    ## no critic (TestingAndDebugging::ProhibitNoWarnings) -- the settings wrapper replaces the plain subs.
+    *{ qualify_to_ref( $name, __PACKAGE__ ) } = sub {
+        if ( @_ && ref $_[-1] eq 'HASH' && exists $_[-1]{settings} ) {
+            my $options = pop @_;
+            return _with_call( $name, $count, $options, @_ );
+        }
+        return $plain->(@_);
+    };
+}
+
 1;
 __END__
 

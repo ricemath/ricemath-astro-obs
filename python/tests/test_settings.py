@@ -71,7 +71,7 @@ def test_attributes_set_and_get_with_standard_deviation() -> None:
     s.stellar_to_nebular = 0.5
     s.stellar_to_nebular_sd = 0.125
     s.dust_curve = "smc_bar_g03"
-    s.dust_curve_r_v = 2.74
+    s.set("dust_curve.r_v", 2.74)
     assert (s.stellar_to_nebular, s.stellar_to_nebular_sd, s.dust_curve) == (
         0.5,
         0.125,
@@ -81,7 +81,7 @@ def test_attributes_set_and_get_with_standard_deviation() -> None:
         s.ab_zero_point = 70.0
     assert s.ab_zero_point == 48.6
     with pytest.raises(TypeError):
-        s.dust_curve = 1.0
+        s.dust_curve = 1.0  # pyright: ignore[reportAttributeAccessIssue]
     description = s.describe()
     assert description["dust_curve"]["source"] == "program"
     assert description["ab_zero_point"]["source"] == "default"
@@ -108,25 +108,30 @@ def test_env_text_env_var_and_env_file_do_not_touch_os_environ(tmp_path: Path) -
     assert Settings.from_env({"RICEMATH_ASTROOBS_ST_ZERO_POINT": "21.2"}).st_zero_point == 21.2
 
 
+def _fn(name: str, *args: float, **kwargs: Settings) -> float:
+    """Call a function by name; the stubs do not list the settings argument."""
+    return getattr(package, name)(*args, **kwargs)
+
+
 def test_functions_without_settings_keep_their_bits() -> None:
     """Given the defaults, when called with and without settings=, then the bits are equal."""
     s = Settings()
-    plain = package.dawes_limit(100.0)
+    plain = _fn("dawes_limit", 100.0)
     assert math.copysign(1, plain) == 1
-    assert package.dawes_limit(100.0, settings=s) == plain
-    assert package.ab_magnitude(1e-26) == package.ab_magnitude(1e-26, settings=s)
-    assert package.dust_extinction_ratio(0, 0.55, 3.1) == package.dust_extinction_ratio(
-        0.55, settings=_curve("ccm89", 3.1)
+    assert _fn("dawes_limit", 100.0, settings=s) == plain
+    assert _fn("ab_magnitude", 1e-26) == _fn("ab_magnitude", 1e-26, settings=s)
+    assert _fn("dust_extinction_ratio", 0, 0.55, 3.1) == _fn(
+        "dust_extinction_ratio", 0.55, settings=_curve("ccm89", 3.1)
     )
-    assert package.air_refractivity(0, 5500.0) == package.air_refractivity(
-        5500.0, settings=_named("air_index", "ciddor1996")
+    assert _fn("air_refractivity", 0, 5500.0) == _fn(
+        "air_refractivity", 5500.0, settings=_named("air_index", "ciddor1996")
     )
 
 
 def _curve(name: str, r_v: float) -> Settings:
     s = Settings()
     s.dust_curve = name
-    s.dust_curve_r_v = r_v
+    s.set("dust_curve.r_v", r_v)
     return s
 
 
@@ -140,12 +145,12 @@ def test_settings_argument_changes_the_result_and_bad_arguments_raise() -> None:
     """Given changed settings, when passed as settings=, then the result differs."""
     s = Settings()
     s.dawes_coefficient = 117.0
-    ratio = package.dawes_limit(100.0, settings=s) / package.dawes_limit(100.0, settings=Settings())
+    ratio = _fn("dawes_limit", 100.0, settings=s) / _fn("dawes_limit", 100.0, settings=Settings())
     assert round(ratio * 116.0, 9) == 117.0
     with pytest.raises(InvalidInputError):
-        package.dawes_limit(-1.0, settings=s)
+        _fn("dawes_limit", -1.0, settings=s)
     with pytest.raises(TypeError):
-        package.dust_extinction_ratio(0, 0.55, 3.1, settings=s)
+        _fn("dust_extinction_ratio", 0, 0.55, 3.1, settings=s)
 
 
 CODE = """
@@ -182,12 +187,15 @@ def _run(tmp: Path, env: dict[str, str]) -> list[str]:
     return result.stdout.splitlines()
 
 
-def test_order_defaults_file_environment_program_argument_in_a_new_process(tmp_path: Path) -> None:
+def test_order_defaults_file_environment_program_argument_in_a_new_process(
+    tmp_path: Path,
+) -> None:
     """Given a file and a variable, when a new process starts, then the layers apply in order."""
     config = tmp_path / "config" / "other.yml"
     config.parent.mkdir()
     config.write_text(
-        "astroobs:\n  dawes_coefficient: 110\n  rayleigh_exponent: 4.1\n", encoding="utf-8"
+        "astroobs:\n  dawes_coefficient: 110\n  rayleigh_exponent: 4.1\n",
+        encoding="utf-8",
     )
     # A file with the default name in the working folder is never read.
     (tmp_path / "ricemath.yml").write_text("astroobs:\n  dawes_coefficient: 90\n", encoding="utf-8")
@@ -195,7 +203,10 @@ def test_order_defaults_file_environment_program_argument_in_a_new_process(tmp_p
         "defaults": ({}, ["import 116.0 default"]),
         "file": ({"RICEMATH_CONFIG": str(config)}, ["import 110.0 file"]),
         "environment": (
-            {"RICEMATH_CONFIG": str(config), "RICEMATH_ASTROOBS_DAWES_COEFFICIENT": "112"},
+            {
+                "RICEMATH_CONFIG": str(config),
+                "RICEMATH_ASTROOBS_DAWES_COEFFICIENT": "112",
+            },
             ["import 112.0 environment"],
         ),
     }
