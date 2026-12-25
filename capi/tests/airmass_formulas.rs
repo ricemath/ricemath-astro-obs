@@ -1,6 +1,6 @@
 //! The six interpolative air mass formulas through the C ABI: reference table and one invalid input.
-use ricemath_astro_obs_capi as c;
 use c::RmAstroobsErrorDetail;
+use ricemath_astro_obs_capi as c;
 
 const TABLE: &str = include_str!("../../tests/data/airmass_formulas.tsv");
 
@@ -9,12 +9,30 @@ type F32 = unsafe extern "C" fn(f32, *mut f32, *mut RmAstroobsErrorDetail) -> i3
 
 fn pick(name: &str) -> (F64, F32) {
     match name {
-        "airmass_young_irvine" => (c::rm_astroobs_airmass_young_irvine, c::rm_astroobs_airmass_young_irvine_f32),
-        "airmass_hardie" => (c::rm_astroobs_airmass_hardie, c::rm_astroobs_airmass_hardie_f32),
-        "airmass_rozenberg" => (c::rm_astroobs_airmass_rozenberg, c::rm_astroobs_airmass_rozenberg_f32),
-        "airmass_kasten_young" => (c::rm_astroobs_airmass_kasten_young, c::rm_astroobs_airmass_kasten_young_f32),
-        "airmass_young" => (c::rm_astroobs_airmass_young, c::rm_astroobs_airmass_young_f32),
-        "airmass_pickering" => (c::rm_astroobs_airmass_pickering, c::rm_astroobs_airmass_pickering_f32),
+        "airmass_young_irvine" => (
+            c::rm_astroobs_airmass_young_irvine,
+            c::rm_astroobs_airmass_young_irvine_f32,
+        ),
+        "airmass_hardie" => (
+            c::rm_astroobs_airmass_hardie,
+            c::rm_astroobs_airmass_hardie_f32,
+        ),
+        "airmass_rozenberg" => (
+            c::rm_astroobs_airmass_rozenberg,
+            c::rm_astroobs_airmass_rozenberg_f32,
+        ),
+        "airmass_kasten_young" => (
+            c::rm_astroobs_airmass_kasten_young,
+            c::rm_astroobs_airmass_kasten_young_f32,
+        ),
+        "airmass_young" => (
+            c::rm_astroobs_airmass_young,
+            c::rm_astroobs_airmass_young_f32,
+        ),
+        "airmass_pickering" => (
+            c::rm_astroobs_airmass_pickering,
+            c::rm_astroobs_airmass_pickering_f32,
+        ),
         other => panic!("unknown function {other}"),
     }
 }
@@ -32,12 +50,18 @@ fn c_matches_reference_table() {
         // SAFETY: out is valid; null detail is allowed.
         let code = unsafe { f(z, &raw mut out, core::ptr::null_mut()) };
         assert_eq!(code, 0, "{line}");
-        assert!((out - want).abs() <= 1e-12 * want.abs().max(1.0), "{line}: {out}");
+        assert!(
+            (out - want).abs() <= 1e-12 * want.abs().max(1.0),
+            "{line}: {out}"
+        );
         let mut o32 = 0.0f32;
         // SAFETY: as above.
         let code = unsafe { f32f(z as f32, &raw mut o32, core::ptr::null_mut()) };
         assert_eq!(code, 0, "{line}");
-        assert!((f64::from(o32) - want).abs() <= 1e-4 * want.abs().max(1.0), "{line}: {o32}");
+        assert!(
+            (f64::from(o32) - want).abs() <= 1e-4 * want.abs().max(1.0),
+            "{line}: {o32}"
+        );
         rows += 1;
     }
     assert_eq!(rows, 111);
