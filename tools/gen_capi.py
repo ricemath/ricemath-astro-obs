@@ -133,7 +133,7 @@ def dust_export(line: str) -> str:
 
 
 def settings_blocks(source: str) -> list[str]:
-    """Read capi/src/settings.rs: its struct, its plain exports and its `with!` / `apply!` exports."""
+    """Read capi/src/settings.rs: its struct, plain exports, `with!` and `apply!` exports."""
     blocks = []
     for match in re.finditer(
         r'^#\[repr\(C\)\][\s\S]*?^\}|^pub (?:unsafe )?extern "C" fn (\w+)\(([^)]*)\) -> (\w+) \{|'
@@ -144,7 +144,8 @@ def settings_blocks(source: str) -> list[str]:
         if text.startswith("#[repr"):
             blocks.append(structs(text))
         elif text.startswith("pub"):
-            args = [parameter(a.strip()) for a in match[2].replace("\n", " ").split(",") if a.strip()]
+            raw = match[2].replace("\n", " ").split(",")
+            args = [parameter(a.strip()) for a in raw if a.strip()]
             blocks.append(f"{ctype(match[3])} {match[1]}({', '.join(args) or 'void'});")
         elif text.startswith("with!"):
             row = re.fullmatch(
