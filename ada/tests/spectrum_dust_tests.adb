@@ -236,7 +236,8 @@ package body Spectrum_Dust_Tests is
       Excs  : constant Du.Result :=
         Du.Colour_Excess_From_Line_Ratio (2.86 * 1.2, 2.86, 3.3, 2.2);
       Stel  : constant Du.Result := Du.Stellar_Colour_Excess (0.5, 0.44);
-      Nan   : constant Long_Float := Long_Float'Value ("0.0") / 0.0;
+      Zero  : constant Long_Float := Long_Float'Value ("0.0");
+      Nan   : constant Long_Float := Zero / Zero;
       F32   : constant Du32.Result :=
         Du32.Stellar_Colour_Excess (0.5, 0.44);
 
@@ -263,7 +264,7 @@ package body Spectrum_Dust_Tests is
             1.0e-15),
          "magnitude is the coefficient times E(B-V)");
       Assert
-        (Flux.Ok and then Close (Flux.Value, 10.0 ** 0.4, 1.0e-14),
+        (Flux.Ok and then Close (Flux.Value, 2.5118864315095801, 1.0e-14),
          "flux correction");
       Assert
         (Excs.Ok
