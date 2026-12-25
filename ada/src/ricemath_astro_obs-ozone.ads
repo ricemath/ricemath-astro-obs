@@ -1,9 +1,12 @@
 --  Ozone optical depth from a caller cross section, the ozone column in
 --  Dobson units and the extinction in magnitudes. Port of src/ozone.rs.
 
+with Ricemath_Astro_Obs.Uncertainty;
+
 generic
    type Real is digits <>;
 package Ricemath_Astro_Obs.Ozone with SPARK_Mode => Off is
+   package Unc is new Ricemath_Astro_Obs.Uncertainty (Real);
    --  SPARK_Mode is Off: the units use float arithmetic.
    type Real_Array is array (Natural range <>) of Real;
 
@@ -48,4 +51,16 @@ package Ricemath_Astro_Obs.Ozone with SPARK_Mode => Off is
    --  Formula: 2.5 log10 (e) tau X, in magnitudes. Errors, in order:
    --  "optical_depth" not finite or below 0; "airmass" not finite or below
    --  1; No_Value when the result is not finite.
+   --  Uncertainty overloads of part 2: Measured inputs in the plain order.
+   function Ozone_Column_From_Dobson
+     (Dobson : Unc.Measured; Correlation : Unc.Matrix := Unc.Identity (1))
+      return Unc.Propagated;
+   function Ozone_Optical_Depth
+     (Cross_Section, Dobson : Unc.Measured;
+      Correlation           : Unc.Matrix := Unc.Identity (2))
+      return Unc.Propagated;
+   function Ozone_Extinction_Magnitude
+     (Optical_Depth, Airmass : Unc.Measured;
+      Correlation            : Unc.Matrix := Unc.Identity (2))
+      return Unc.Propagated;
 end Ricemath_Astro_Obs.Ozone;

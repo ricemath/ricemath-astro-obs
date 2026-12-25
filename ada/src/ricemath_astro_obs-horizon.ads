@@ -8,9 +8,12 @@
 --  declination and the latitude are finite and in [-pi/2, pi/2].
 --  A result that is not finite is No_Value.
 
+with Ricemath_Astro_Obs.Uncertainty;
+
 generic
    type Real is digits <>;
 package Ricemath_Astro_Obs.Horizon with SPARK_Mode => Off is
+   package Unc is new Ricemath_Astro_Obs.Uncertainty (Real);
    --  SPARK_Mode is Off: the units use float arithmetic and math functions.
    type Result (Ok : Boolean := True) is record
       case Ok is
@@ -55,4 +58,27 @@ package Ricemath_Astro_Obs.Horizon with SPARK_Mode => Off is
    --  dq/dH = (x dy - y dx) / (x^2 + y^2), with x and y the arguments of
    --  the atan2 of Parallactic_Angle. Units: radians per radian. Errors:
    --  the input errors above; No_Value when x and y are 0.
+   --  Uncertainty overloads: the inputs are Measured, in the plain order.
+   --  The value is the plain result. Failures raise the exceptions of Unc.
+   function Hour_Angle_At_Zenith_Distance
+     (Zenith, Declination, Latitude : Unc.Measured;
+      Correlation                   : Unc.Matrix := Unc.Identity (3))
+      return Unc.Propagated;
+   --  Uncertainty overloads of part 2: Measured inputs in the plain order.
+   function Zenith_Distance
+     (Hour_Angle, Declination, Latitude : Unc.Measured;
+      Correlation                       : Unc.Matrix := Unc.Identity (3))
+      return Unc.Propagated;
+   function Parallactic_Angle
+     (Hour_Angle, Declination, Latitude : Unc.Measured;
+      Correlation                       : Unc.Matrix := Unc.Identity (3))
+      return Unc.Propagated;
+   function Zenith_Distance_Rate
+     (Hour_Angle, Declination, Latitude : Unc.Measured;
+      Correlation                       : Unc.Matrix := Unc.Identity (3))
+      return Unc.Propagated;
+   function Parallactic_Angle_Rate
+     (Hour_Angle, Declination, Latitude : Unc.Measured;
+      Correlation                       : Unc.Matrix := Unc.Identity (3))
+      return Unc.Propagated;
 end Ricemath_Astro_Obs.Horizon;
