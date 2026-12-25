@@ -62,12 +62,12 @@ internal static class Program
             double want = double.Parse(p[2], CultureInfo.InvariantCulture);
             (Func<double, double> f, Func<float, float> g) = p[0] switch
             {
-                "airmass_young_irvine" => (AstroObsLib.AirmassYoungIrvine, AstroObsLib.AirmassYoungIrvine),
-                "airmass_hardie" => (AstroObsLib.AirmassHardie, AstroObsLib.AirmassHardie),
-                "airmass_rozenberg" => (AstroObsLib.AirmassRozenberg, AstroObsLib.AirmassRozenberg),
-                "airmass_kasten_young" => (AstroObsLib.AirmassKastenYoung, AstroObsLib.AirmassKastenYoung),
-                "airmass_young" => (AstroObsLib.AirmassYoung, AstroObsLib.AirmassYoung),
-                "airmass_pickering" => (AstroObsLib.AirmassPickering, AstroObsLib.AirmassPickering),
+                "airmass_young_irvine" => (new Func<double, double>(AstroObsLib.AirmassYoungIrvine), new Func<float, float>(AstroObsLib.AirmassYoungIrvine)),
+                "airmass_hardie" => (new Func<double, double>(AstroObsLib.AirmassHardie), new Func<float, float>(AstroObsLib.AirmassHardie)),
+                "airmass_rozenberg" => (new Func<double, double>(AstroObsLib.AirmassRozenberg), new Func<float, float>(AstroObsLib.AirmassRozenberg)),
+                "airmass_kasten_young" => (new Func<double, double>(AstroObsLib.AirmassKastenYoung), new Func<float, float>(AstroObsLib.AirmassKastenYoung)),
+                "airmass_young" => (new Func<double, double>(AstroObsLib.AirmassYoung), new Func<float, float>(AstroObsLib.AirmassYoung)),
+                "airmass_pickering" => (new Func<double, double>(AstroObsLib.AirmassPickering), new Func<float, float>(AstroObsLib.AirmassPickering)),
                 _ => throw new InvalidOperationException("unknown " + p[0]),
             };
             Check(Math.Abs(f(z) - want) <= 1e-12 * Math.Max(Math.Abs(want), 1.0), line);
