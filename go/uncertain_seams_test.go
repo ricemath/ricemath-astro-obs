@@ -158,7 +158,7 @@ func TestSeamUForms(t *testing.T) {
 	if err != nil || u.Value != x || !(u.StdDev > 0) {
 		t.Errorf("got %+v %v", u, err)
 	}
-	if _, err := RefractionFromTrueU(m(0.8, 1e-3), m(0.5, 1e-5)); err == nil {
+	if _, errBad := RefractionFromTrueU(m(0.8, 1e-3), m(0.5, 1e-5)); errBad == nil {
 		t.Error("want an input error")
 	}
 	f := func(x, s float32) Measured[float32] {
