@@ -743,3 +743,187 @@ export function ozone_optical_depth_from_table(
     ),
   );
 }
+
+/**
+ * Extinction A(lambda)/A(V) of a dust curve.
+ * @customfunction DUST_EXTINCTION_RATIO
+ * @param curve Curve number: 0 CCM 1989, 1 CCM with O'Donnell 1994, 2 Calzetti 2000, 3 SMC bar (Gordon 2003).
+ * @param wavelength_um Wavelength in micron, finite and above zero, inside the curve.
+ * @param r_v Ratio R_V, finite and above zero.
+ * @returns Dimensionless ratio.
+ */
+export function dust_extinction_ratio(curve: number, wavelength_um: number, r_v: number): number {
+  return call(() => engine().f64.dustExtinctionRatio(curve, wavelength_um, r_v));
+}
+
+/**
+ * Extinction k = R_V A(lambda)/A(V) for each unit of E(B-V).
+ * @customfunction DUST_EXTINCTION_COEFFICIENT
+ * @param curve Curve number as for DUST_EXTINCTION_RATIO.
+ * @param wavelength_um Wavelength in micron, finite and above zero, inside the curve.
+ * @param r_v Ratio R_V, finite and above zero.
+ * @returns Dimensionless k.
+ */
+export function dust_extinction_coefficient(curve: number, wavelength_um: number, r_v: number): number {
+  return call(() => engine().f64.dustExtinctionCoefficient(curve, wavelength_um, r_v));
+}
+
+/**
+ * Extinction k E(B-V) at a wavelength.
+ * @customfunction DUST_EXTINCTION_MAGNITUDE
+ * @param curve Curve number as for DUST_EXTINCTION_RATIO.
+ * @param wavelength_um Wavelength in micron, finite and above zero, inside the curve.
+ * @param r_v Ratio R_V, finite and above zero.
+ * @param colour_excess E(B-V) in mag, finite.
+ * @returns Extinction in mag.
+ */
+export function dust_extinction_magnitude(curve: number, wavelength_um: number, r_v: number, colour_excess: number): number {
+  return call(() => engine().f64.dustExtinctionMagnitude(curve, wavelength_um, r_v, colour_excess));
+}
+
+/**
+ * Flux corrected for dust extinction.
+ * @customfunction FLUX_CORRECTED_FOR_EXTINCTION
+ * @param flux Observed flux, finite.
+ * @param extinction_magnitude Extinction in mag, finite.
+ * @returns Corrected flux in the unit of the flux.
+ */
+export function flux_corrected_for_extinction(flux: number, extinction_magnitude: number): number {
+  return call(() => engine().f64.fluxCorrectedForExtinction(flux, extinction_magnitude));
+}
+
+/**
+ * E(B-V) from an observed line ratio such as the Balmer decrement.
+ * @customfunction COLOUR_EXCESS_FROM_LINE_RATIO
+ * @param observed_ratio Observed ratio, finite and above zero.
+ * @param intrinsic_ratio Intrinsic ratio, finite and above zero.
+ * @param k_numerator k at the numerator line, finite.
+ * @param k_denominator k at the denominator line, finite and not equal to k_numerator.
+ * @returns E(B-V) in mag.
+ */
+export function colour_excess_from_line_ratio(observed_ratio: number, intrinsic_ratio: number, k_numerator: number, k_denominator: number): number {
+  return call(() => engine().f64.colourExcessFromLineRatio(observed_ratio, intrinsic_ratio, k_numerator, k_denominator));
+}
+
+/**
+ * Stellar E(B-V) from the nebular E(B-V).
+ * @customfunction STELLAR_COLOUR_EXCESS
+ * @param nebular_colour_excess Nebular E(B-V) in mag, finite.
+ * @param stellar_to_nebular Factor, finite and above zero; Calzetti 2000 uses 0.44.
+ * @returns Stellar E(B-V) in mag.
+ */
+export function stellar_colour_excess(nebular_colour_excess: number, stellar_to_nebular: number): number {
+  return call(() => engine().f64.stellarColourExcess(nebular_colour_excess, stellar_to_nebular));
+}
+
+/**
+ * Refractivity n - 1 of air.
+ * @customfunction AIR_REFRACTIVITY
+ * @param set Set number: 0 Ciddor 1996, 1 Peck and Reeder 1972, 2 Edlen 1953, 3 IUGG 1999.
+ * @param vacuum_wavelength Vacuum wavelength in angstrom, finite and at least 2000.
+ * @returns Dimensionless n - 1.
+ */
+export function air_refractivity(set: number, vacuum_wavelength: number): number {
+  return call(() => engine().f64.airRefractivity(set, vacuum_wavelength));
+}
+
+/**
+ * Air wavelength for a vacuum wavelength.
+ * @customfunction AIR_WAVELENGTH_FROM_VACUUM
+ * @param set Set number as for AIR_REFRACTIVITY.
+ * @param vacuum_wavelength Vacuum wavelength in angstrom, finite and at least 2000.
+ * @returns Air wavelength in angstrom.
+ */
+export function air_wavelength_from_vacuum(set: number, vacuum_wavelength: number): number {
+  return call(() => engine().f64.airWavelengthFromVacuum(set, vacuum_wavelength));
+}
+
+/**
+ * Vacuum wavelength for an air wavelength.
+ * @customfunction VACUUM_WAVELENGTH_FROM_AIR
+ * @param set Set number as for AIR_REFRACTIVITY.
+ * @param air_wavelength Air wavelength in angstrom, finite and at least 2000.
+ * @returns Vacuum wavelength in angstrom.
+ */
+export function vacuum_wavelength_from_air(set: number, air_wavelength: number): number {
+  return call(() => engine().f64.vacuumWavelengthFromAir(set, air_wavelength));
+}
+
+/**
+ * Velocity of a redshift in a Doppler convention.
+ * @customfunction VELOCITY_FROM_REDSHIFT
+ * @param convention Convention number: 0 radio, 1 optical, 2 relativistic.
+ * @param redshift Redshift, finite and above -1.
+ * @returns Velocity in km/s.
+ */
+export function velocity_from_redshift(convention: number, redshift: number): number {
+  return call(() => engine().f64.velocityFromRedshift(convention, redshift));
+}
+
+/**
+ * Redshift of a velocity in a Doppler convention.
+ * @customfunction REDSHIFT_FROM_VELOCITY
+ * @param convention Convention number as for VELOCITY_FROM_REDSHIFT.
+ * @param velocity_km_s Velocity in km/s, finite and inside the limit of the convention.
+ * @returns Dimensionless redshift.
+ */
+export function redshift_from_velocity(convention: number, velocity_km_s: number): number {
+  return call(() => engine().f64.redshiftFromVelocity(convention, velocity_km_s));
+}
+
+/**
+ * Velocity of a line from its wavelength and rest wavelength.
+ * @customfunction VELOCITY_FROM_WAVELENGTH
+ * @param convention Convention number as for VELOCITY_FROM_REDSHIFT.
+ * @param wavelength Observed wavelength, finite and above zero.
+ * @param rest_wavelength Rest wavelength in the same unit, finite and above zero.
+ * @returns Velocity in km/s.
+ */
+export function velocity_from_wavelength(convention: number, wavelength: number, rest_wavelength: number): number {
+  return call(() => engine().f64.velocityFromWavelength(convention, wavelength, rest_wavelength));
+}
+
+/**
+ * Width of a line in km/s.
+ * @customfunction LINE_WIDTH_KM_S
+ * @param width Width, finite and at least zero.
+ * @param wavelength Wavelength in the same unit, finite and above zero.
+ * @returns Width in km/s.
+ */
+export function line_width_km_s(width: number, wavelength: number): number {
+  return call(() => engine().f64.lineWidthKmS(width, wavelength));
+}
+
+/**
+ * Intrinsic line width after the instrument width is removed in quadrature.
+ * @customfunction LINE_WIDTH_INTRINSIC
+ * @param observed_width Observed width, finite and above zero.
+ * @param instrumental_width Instrumental width in the same unit, from zero to the observed width.
+ * @returns Width in the unit of the inputs.
+ */
+export function line_width_intrinsic(observed_width: number, instrumental_width: number): number {
+  return call(() => engine().f64.lineWidthIntrinsic(observed_width, instrumental_width));
+}
+
+/**
+ * K correction of a power-law spectrum.
+ * @customfunction K_CORRECTION_POWER_LAW
+ * @param redshift Redshift, finite and above -1.
+ * @param spectral_index Spectral index, finite.
+ * @returns K correction in mag.
+ */
+export function k_correction_power_law(redshift: number, spectral_index: number): number {
+  return call(() => engine().f64.kCorrectionPowerLaw(redshift, spectral_index));
+}
+
+/**
+ * Log10 of nu L_nu from a flux density.
+ * @customfunction LOG10_NU_L_NU
+ * @param flux_density_jy Flux density in Jy, finite and above zero.
+ * @param wavelength Wavelength in angstrom, finite and above zero.
+ * @param luminosity_distance_pc Luminosity distance in pc, finite and above zero.
+ * @returns Log10 of nu L_nu in erg/s.
+ */
+export function log10_nu_l_nu(flux_density_jy: number, wavelength: number, luminosity_distance_pc: number): number {
+  return call(() => engine().f64.log10NuLNu(flux_density_jy, wavelength, luminosity_distance_pc));
+}

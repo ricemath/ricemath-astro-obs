@@ -95,7 +95,9 @@ fn wide<T: Lane, const N: usize>(
     names: &[&str],
     f: impl FnOnce([f64; N]) -> Result<f64, Error>,
 ) -> Result<(), Fault> {
-    scalar::<T, N>(args, out, names, |a| f(a.map(Float::to_f64)).map(T::from_f64))
+    scalar::<T, N>(args, out, names, |a| {
+        f(a.map(Float::to_f64)).map(T::from_f64)
+    })
 }
 
 /// Calls a core function whose first argument is a selector number (curve, air set or convention).
