@@ -46,3 +46,7 @@ refractivity at 5000 angstrom (2.78e-4 to 2.80e-4), the set differences (below 3
 
 - `_f32`, `_u` and `_propagate` forms: not written in this run (see `docs/uncertainty-scope.md`).
 - `spec/spectrum.yaml` and the C, Java and other language ports: later tasks.
+
+## Languages that have the functions now
+
+All the functions with a number result are in the C library (`rm_astroobs_air_refractivity` and 9 more), C#, Java, Python (ctypes and pyo3), Perl, MATLAB/Octave and R: double only; air set 0 to 3 and convention 0 to 2 are whole numbers. Not offered anywhere: the const `SPEED_OF_LIGHT_KM_S` and the records `AirIndexSet` and `AirFormula` (use the set number). Not yet in Fortran, COBOL and the Excel XLL. No fault of the Rust code was found.
