@@ -35,6 +35,7 @@ public final class BindingTest {
             .filter(m -> m.getName().equals(camel(name)))
             .filter(m -> m.getParameterCount() > 0)
             .filter(m -> m.getParameterTypes()[0] == (single ? float.class : double.class)
+                || (!single && m.getParameterTypes()[0] == int.class)
                 || m.getParameterTypes()[0] == (single ? float[].class : double[].class))
             .findFirst().orElseThrow(() -> new AssertionError("missing overload: " + name + " " + single));
     }
