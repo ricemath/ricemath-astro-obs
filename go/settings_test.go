@@ -14,7 +14,7 @@ import (
 // settings_results (the gate writes target/settings_results.tsv). No expected value is typed here.
 func readLines(t *testing.T, path string) []string {
 	t.Helper()
-	data, err := os.ReadFile(path)
+	data, err := os.ReadFile(path) //nolint:gosec // the test names its own file
 	if err != nil {
 		t.Fatalf("read %s: %v (the gate writes it with the Rust example settings_results)", path, err)
 	}
@@ -95,14 +95,15 @@ func TestSettingsConfigCasesGiveTheRustAnswers(t *testing.T) {
 		}
 		var got string
 		var ce *ConfigError
-		if errors.As(err, &ce) {
+		switch {
+		case errors.As(err, &ce):
 			got = fmt.Sprintf("err\t%s\t%d\t%d\t%d", ce.Kind, ce.Line, ce.Start, ce.End)
 			if s.Fingerprint() != fresh.Fingerprint() {
 				t.Errorf("case %d: an error changed the settings", i)
 			}
-		} else if err != nil {
+		case err != nil:
 			t.Fatalf("case %d: %v", i, err)
-		} else {
+		default:
 			got = fmt.Sprintf("ok\t%d\t%016x", n, s.Fingerprint())
 		}
 		if got != results[i+1] {

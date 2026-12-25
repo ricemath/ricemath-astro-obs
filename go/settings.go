@@ -340,20 +340,20 @@ func splitSD(key string) (string, bool) {
 	return key, false
 }
 
-func (s *Settings) getKind(key string) (float64, ConfigErrorKind, bool) {
+func (s *Settings) getKind(key string) (float64, bool) {
 	base, sd := splitSD(key)
 	if base == "stellar_to_nebular" {
 		if sd {
-			return s.StellarToNebularStdDev, 0, true
+			return s.StellarToNebularStdDev, true
 		}
-		return s.StellarToNebular, 0, true
+		return s.StellarToNebular, true
 	}
 	c := *s
 	var out float64
 	if !c.slot(base, sd, func(p *float64) { out = *p }) {
-		return 0, UnknownKey, false
+		return 0, false
 	}
-	return out, 0, true
+	return out, true
 }
 
 func limits(base string) (lo, hi float64, open bool) {
@@ -452,6 +452,8 @@ func velocityName(v VelocityConvention) string {
 		return "radio"
 	case Relativistic:
 		return "relativistic"
+	case Optical:
+		return "optical"
 	}
 	return "optical"
 }
@@ -493,9 +495,9 @@ func (s *Settings) setNamedKind(key, name string) (ConfigErrorKind, bool) {
 // dust_curve.opt_a_3 or air_index.b1, or the _sd key of dust_curve.r_v or stellar_to_nebular.
 // It returns a *ConfigError (UnknownKey, line 0) for any other key.
 func (s *Settings) Get(key string) (float64, error) {
-	v, kind, ok := s.getKind(key)
+	v, ok := s.getKind(key)
 	if !ok {
-		return 0, callError(kind)
+		return 0, callError(UnknownKey)
 	}
 	return v, nil
 }
@@ -537,16 +539,16 @@ func (s *Settings) Validate() error {
 		if k.Kind != KeyNumber {
 			continue
 		}
-		v, kind, ok := s.getKind(k.Key)
+		v, ok := s.getKind(k.Key)
 		if !ok {
-			return callError(kind)
+			return callError(UnknownKey)
 		}
 		if kind, ok := c.setNumKind(k.Key, v); !ok {
 			return callError(kind)
 		}
 	}
 	for _, sd := range []string{"dust_curve.r_v_sd", "stellar_to_nebular_sd"} {
-		v, _, _ := s.getKind(sd)
+		v, _ := s.getKind(sd)
 		if kind, ok := c.setNumKind(sd, v); !ok {
 			return callError(kind)
 		}
@@ -647,9 +649,12 @@ func (s *Settings) YAML() string {
 		k string
 		v float64
 	}{
-		{"ab_zero_point", s.AbZeroPoint}, {"st_zero_point", s.StZeroPoint},
-		{"seeing_fried_factor", s.SeeingFriedFactor}, {"seeing_wavelength_exponent", s.SeeingWavelengthExponent},
-		{"dawes_coefficient", s.DawesCoefficient}, {"rayleigh_exponent", s.RayleighExponent},
+		{"ab_zero_point", s.AbZeroPoint},
+		{"st_zero_point", s.StZeroPoint},
+		{"seeing_fried_factor", s.SeeingFriedFactor},
+		{"seeing_wavelength_exponent", s.SeeingWavelengthExponent},
+		{"dawes_coefficient", s.DawesCoefficient},
+		{"rayleigh_exponent", s.RayleighExponent},
 	} {
 		line("  ", kv.k, ": ", numText(kv.v, true), "   # library_choice")
 	}
@@ -667,7 +672,7 @@ func Fraction(num, den int64) (v float64, ok bool) {
 
 func absU64(n int64) uint64 {
 	if n < 0 {
-		return uint64(-(n + 1)) + 1
+		return uint64(-(n + 1)) + 1 //nolint:gosec // n+1 is not negative here
 	}
 	return uint64(n)
 }

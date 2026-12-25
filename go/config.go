@@ -36,8 +36,10 @@ const (
 	NotSupported
 )
 
-var kindNames = [...]string{"UnknownKey", "UnknownSet", "BadNumber", "OutOfRange", "NegativeStdDev", "BadSyntax", "TooDeep", "DuplicateKey", "DuplicateSection", "NotSupported"}
-var kindTexts = [...]string{"unknown key", "unknown set name", "not a finite number", "value outside its range", "negative standard deviation", "bad syntax", "more than two levels below the section name", "key occurs two times", "section occurs two times", "YAML outside the supported subset"}
+var (
+	kindNames = [...]string{"UnknownKey", "UnknownSet", "BadNumber", "OutOfRange", "NegativeStdDev", "BadSyntax", "TooDeep", "DuplicateKey", "DuplicateSection", "NotSupported"}
+	kindTexts = [...]string{"unknown key", "unknown set name", "not a finite number", "value outside its range", "negative standard deviation", "bad syntax", "more than two levels below the section name", "key occurs two times", "section occurs two times", "YAML outside the supported subset"}
+)
 
 // String returns the name of the kind, such as "UnknownKey".
 func (k ConfigErrorKind) String() string { return kindNames[k] }
@@ -65,7 +67,7 @@ const (
 
 type rng [2]uint32
 
-func u32(x int) uint32 { return uint32(x) }
+func u32(x int) uint32 { return uint32(x) } //nolint:gosec // an offset of a text; a text above 4 GiB saturates nowhere in config use
 
 func cerr(kind ConfigErrorKind, line uint32, r rng) *ConfigError {
 	return &ConfigError{Kind: kind, Line: line, Start: r[0], End: r[1]}
@@ -103,6 +105,8 @@ func stripComment(s string) string {
 }
 
 // parseValue returns the unquoted value and its offset in v.
+//
+//nolint:gocyclo // one rule table of the grammar
 func parseValue(v string) (string, int, ConfigErrorKind, bool) {
 	if v == "" {
 		return "", 0, BadSyntax, false
@@ -140,13 +144,17 @@ func badKeyKind(key string) ConfigErrorKind {
 	return BadSyntax
 }
 
+func isKeyByte(b byte) bool {
+	return b >= '0' && b <= '9' || b >= 'a' && b <= 'z' || b >= 'A' && b <= 'Z' || b == '_' || b == '.'
+}
+
 func validKey(k string) bool {
 	if k == "" {
 		return false
 	}
 	for i := 0; i < len(k); i++ {
 		b := k[i]
-		if !(b >= '0' && b <= '9' || b >= 'a' && b <= 'z' || b >= 'A' && b <= 'Z' || b == '_' || b == '.') {
+		if !isKeyByte(b) {
 			return false
 		}
 	}
@@ -295,6 +303,8 @@ func (it *yamlIter) memberTarget(key, value string, at where) (full string, setL
 }
 
 // entries reads all the entries of a YAML text; the error stops the reading.
+//
+//nolint:gocyclo // the line grammar of the subset in one pass, as in the Rust crate
 func yamlEntries(text string) ([]entry, *ConfigError) {
 	it := &yamlIter{text: text, secIndent: -1}
 	var out []entry
@@ -339,6 +349,7 @@ func yamlEntries(text string) ([]entry, *ConfigError) {
 			return out, cerr(BadSyntax, no, lineRange)
 		case other:
 			continue
+		case mine:
 		}
 		if body == "-" || strings.HasPrefix(body, "- ") {
 			return out, cerr(NotSupported, no, lineRange)
@@ -585,7 +596,7 @@ func SettingsFromYAML(text string) (Settings, error) {
 // SettingsFromFile reads a `.yml` file by its name and returns the defaults with its text applied.
 // Nothing is read when the package starts: a program calls this itself.
 func SettingsFromFile(path string) (Settings, error) {
-	data, err := os.ReadFile(path)
+	data, err := os.ReadFile(path) //nolint:gosec // the caller names the file
 	if err != nil {
 		return DefaultSettings(), err
 	}
