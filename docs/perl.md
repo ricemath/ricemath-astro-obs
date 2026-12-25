@@ -2942,6 +2942,14 @@ The report is [docs/validation-report.json](https://github.com/ricemath/ricemath
 
 The 14 functions that are only in the C library and the Perl binding are not in that report. They are: `optical_depth_power_law`, `angstrom_exponent`, `rayleigh_optical_depth`, `zenith_distance_rate`, `parallactic_angle_rate`, `magnitude_total`, `surface_brightness`, `apparent_magnitude`, `magnitude_error_from_snr`, `refraction_shell_from_apparent`, `refraction_shell_from_true`, and the three `_ccd` functions.
 
+## Settings
+
+The class `Math::RiceMath::AstroObs::Settings` holds the settings: `new`, `from_file`, `from_env`, `get`, `set`, `set_named`, `apply_yaml`, `apply_env_text`, `apply_env_var`, `yaml` (the written text), `fingerprint`, `validate`, `describe` and `copy`. `settings_from_process()` gives the settings of the process.
+
+Each function that has a settings form in the library takes a last argument `{ settings => $settings }`. Then give only the numbers of the settings form: the selector arguments (curve, air set, convention) are not given, because the settings hold them. For example `dawes_limit( 100, { settings => $s } )`.
+
+The layers, from the first to the last: the defaults, the file that the variable `RICEMATH_CONFIG` names, the variables `RICEMATH_ASTROOBS_*`, the calls of your program, and the settings argument of a call. The package does not look for a file in any folder. The C library reads the config text (`.yml` or `.env`); the package only reads the file and the variables. A call without the settings argument gives the same bits as before. A refused text stops with the error type of the package; the error holds the key and the line. The error is a `Math::RiceMath::AstroObs::Error`: `field` is the key and `index` is the line.
+
 ## Release notes
 
 Newest first. This is what a Perl user can see. The full list is in [CHANGELOG.md](https://github.com/ricemath/ricemath-astro-obs/blob/main/CHANGELOG.md).

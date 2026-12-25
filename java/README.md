@@ -1230,6 +1230,14 @@ Measured: 1.139493927324549
 Std dev:  true
 ```
 
+## Settings
+
+The class `Settings` holds the settings: `new Settings()`, `Settings.fromFile(path)`, `Settings.fromEnvironment(map)`, `Settings.fromProcess()`, `get`, `set`, `setNamed`, `applyYaml`, `applyEnvText`, `applyEnvVar`, `yaml()` (the written text), `fingerprint()`, `validate()`, `describe()` and `copy()`.
+
+Each function that has a settings form in the library has an overload with the settings as the last argument, for example `AstroObs.dawesLimit(100.0, settings)`. The overload takes only the numbers of the settings form: the selector (curve, air set, convention) comes from the settings.
+
+The layers, from the first to the last: the defaults, the file that the variable `RICEMATH_CONFIG` names, the variables `RICEMATH_ASTROOBS_*`, the calls of your program, and the settings argument of a call. The package does not look for a file in any folder. The C library reads the config text (`.yml` or `.env`); the package only reads the file and the variables. A call without the settings argument gives the same bits as before. A refused text stops with the error type of the package; the error holds the key and the line. The error is an `AstroObsException`: `field()` is the key and `index()` is the line.
+
 ## Release notes
 
 The Java binding provides the C observing functions in double and single precision,
