@@ -618,6 +618,10 @@ fi
 step "Ada: each C function with an uncertainty form has one in ada/ (coverage test)"
 python3 -I tests/test_bdd_ada_uncertain_coverage.py
 
+step "Ada: each C function of the plain headers has a function in ada/ (coverage test)"
+python3 -I tests/coverage/ada_function_coverage.py
+python3 -I tests/coverage/ada_function_coverage.py --self-test
+
 step "Ada: gnatformat --check"
 if ada_missing gnatformat; then echo "SKIPPED: gnatformat"
 else

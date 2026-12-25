@@ -102,6 +102,12 @@ signal to noise: 199.062193
 error: invalid input zenith: must be finite, at least 0 and less than pi/2
 ```
 
+## Dust and spectrum functions
+
+The package `Ricemath_Astro_Obs.Dust` has `Dust_Extinction_Ratio`, `Dust_Extinction_Coefficient`, `Dust_Extinction_Magnitude`, `Flux_Corrected_For_Extinction`, `Colour_Excess_From_Line_Ratio` and `Stellar_Colour_Excess`. Each of the first three and the last has a form with `_With` that takes a `Settings_Record`. `Curve (Id)` gives a cited curve and `Curve (Settings)` gives the curve of a settings record.
+
+The package `Ricemath_Astro_Obs.Spectrum` has `Air_Refractivity`, `Air_Wavelength_From_Vacuum`, `Vacuum_Wavelength_From_Air`, `Velocity_From_Redshift`, `Redshift_From_Velocity`, `Velocity_From_Wavelength`, `Line_Width_Km_S`, `Line_Width_Intrinsic`, `K_Correction_Power_Law` and `Log10_Nu_L_Nu`. The first three and the two velocity and redshift functions have a form with `_With`. `Air_Set (Id)` gives a cited air set and `Air_Set (Settings)` gives the set of a settings record. Both packages are generic in the float type and give a `Result`: a value, or an error that names the input. There is no form with an uncertainty for these functions yet. The tests are in `ada/tests/spectrum_dust_tests.adb`; the spectrum rows of `tests/data/spectrum.tsv` match within 1e-13.
+
 ## Tolerances
 
 The stop rules and the test bounds use `Real'Model_Epsilon`, the machine epsilon of the type, as the
