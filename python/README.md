@@ -78,10 +78,10 @@ The settings of the library are one object. Its numbers have a citation, a unit 
 ```python
 import pyrmathastroobs as p
 
-s = p.Settings.from_file("ricemath.yml")      # .yml text, or .env text for a name that ends in .env
-s.dawes_coefficient = 117.0                   # one attribute for each key
-print(p.dawes_limit(100.0, settings=s))       # the argument wins over the module object
-print(p.settings.describe()["ab_zero_point"]) # value, unit, citation and where the value came from
+s = p.Settings.from_file("ricemath.yml")  # .yml text, or .env text for a name that ends in .env
+s.dawes_coefficient = 117.0  # one attribute for each key
+print(p.dawes_limit(100.0, settings=s))  # the argument wins over the module object
+print(p.settings.describe()["ab_zero_point"])  # value, unit, citation and where the value came from
 ```
 
 - `Settings()` holds the defaults. A key `dust_curve.r_v` is the attribute `dust_curve_r_v`; a key with a standard deviation also has an attribute that ends in `_sd`.
