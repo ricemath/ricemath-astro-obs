@@ -564,7 +564,8 @@ package body Ricemath_Astro_Obs.Settings with SPARK_Mode => Off is
             Last := Last - 1;
          end loop;
          declare
-            Digits_Text : constant String := Mant (Mant'First .. Last);
+            Digits_Text : constant String (1 .. Last - Mant'First + 1) :=
+              Mant (Mant'First .. Last);
             Count       : constant Natural := Digits_Text'Length;
          begin
             Digits_Used := Count;
@@ -617,7 +618,9 @@ package body Ricemath_Astro_Obs.Settings with SPARK_Mode => Off is
    is
       Slash : constant Natural := Ada.Strings.Fixed.Index (Text, "/");
       Pos   : Natural := Text'First;
-      Int_F, Int_L, Frac_F, Frac_L : Natural := 0;
+      Int_F, Int_L : Natural := 0;
+      Frac_F       : Natural := 1;
+      Frac_L       : Natural := 0;
       Exp_Text : Unbounded_String := To_Unbounded_String ("0");
       Negative : Boolean := False;
 
