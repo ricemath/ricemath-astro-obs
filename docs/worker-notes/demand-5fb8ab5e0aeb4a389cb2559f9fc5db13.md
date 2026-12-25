@@ -3,3 +3,4 @@
 - fortran generator + spectrum_replay.f90 written; building
 - fortran done+green (run_tests.sh). next: XLL
 - XLL: plan S2/S3/S4 selector shapes in xll.c, udf_list.h, replay.h, harness.c, docs/excel-xll.md, spectrum replay
+- XLL edits written (xll.c, udf_list.h, replay.h, harness.c); compiling; then docs

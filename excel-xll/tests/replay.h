@@ -38,20 +38,6 @@ static int row_index(const char *name) {
     }
     return -1;
 }
-/* Dust and spectrum exports that the XLL does not offer yet; docs/excel-xll.md gives the reason. */
-static const char *const not_offered[] = {
-    "dust_extinction_ratio", "dust_extinction_coefficient", "dust_extinction_magnitude",
-    "flux_corrected_for_extinction", "colour_excess_from_line_ratio", "stellar_colour_excess",
-    "air_refractivity", "air_wavelength_from_vacuum", "vacuum_wavelength_from_air",
-    "velocity_from_redshift", "redshift_from_velocity", "velocity_from_wavelength",
-    "line_width_km_s", "line_width_intrinsic", "k_correction_power_law", "log10_nu_l_nu",
-};
-static int is_not_offered(const char *name) {
-    for (size_t i = 0; i < sizeof(not_offered) / sizeof(*not_offered); ++i) {
-        if (strcmp(name, not_offered[i]) == 0) { return 1; }
-    }
-    return 0;
-}
 static void coverage(void) {
     FILE *header = fopen("capi/include/ricemath_astroobs.h", "r");
     check(header != NULL, "C header for export coverage");
@@ -59,8 +45,7 @@ static void coverage(void) {
     char line[2048]; char name[128]; unsigned count = 0;
     while (fgets(line, sizeof(line), header) != NULL) {
         if (sscanf(line, "int32_t rm_astroobs_%127[a-z_0-9](", name) != 1 ||
-            strstr(name, "_f32") != NULL || strcmp(name, "error_kind") == 0 ||
-            is_not_offered(name)) { continue; }
+            strstr(name, "_f32") != NULL || strcmp(name, "error_kind") == 0) { continue; }
         ++count; char exported[160]; (void)snprintf(exported, sizeof(exported), "rm_astroobs_%s", name);
         int xll_row = row_index(name);
         check(xll_row >= 0, exported);
@@ -88,6 +73,25 @@ static void coverage(void) {
     const XLOPER12 *got = call(RA_##shape); \
     if (code == 0) { check(got->xltype == xltypeNum && bits(got->val.num) == bits(expected), #fn " C bits"); } \
     return got;
+#define RP_S2 RP_2
+#define RP_S3 RP_3
+#define RP_S4 RP_4
+#define RAS_S2 (int32_t)a[0], a[1]
+#define RAS_S3 RAS_S2, a[2]
+#define RAS_S4 RAS_S3, a[3]
+#define INVOKE_SEL(fn, shape) \
+    typedef XLOPER12 *(__stdcall *Function)(RP_##shape); Function call = NULL; \
+    memcpy((void *)&call, (const void *)&address, sizeof(call)); \
+    double expected = 0; int32_t code = rm_astroobs_##fn(RAS_##shape, &expected, NULL); \
+    const XLOPER12 *got = call(RA_##shape); \
+    if (code == 0) { check(got->xltype == xltypeNum && bits(got->val.num) == bits(expected), #fn " C bits"); } \
+    return got;
+#define INVOKE_S2(fn) INVOKE_SEL(fn, S2)
+#define INVOKE_S3(fn) INVOKE_SEL(fn, S3)
+#define INVOKE_S4(fn) INVOKE_SEL(fn, S4)
+#define RA_S2 RA_2
+#define RA_S3 RA_3
+#define RA_S4 RA_4
 #define INVOKE_1(fn) INVOKE_SCALAR(fn, 1)
 #define INVOKE_2(fn) INVOKE_SCALAR(fn, 2)
 #define INVOKE_3(fn) INVOKE_SCALAR(fn, 3)
@@ -210,4 +214,53 @@ static void replay(HMODULE module, const char *path) {
     check(counts.rows != 0 && end == counts.rows, "END result count"); check(counts.differences == 0, "replay differences");
     for (size_t i = 0; i < sizeof(native_names) / sizeof(*native_names); ++i) { if (row_index(native_names[i]) >= 0) { check(counts.valid[i] != 0, native_names[i]); } }
     printf("XLL replay: %u f64 rows, %u unregistered, %u differences (%u total rows)\n", counts.replayed, counts.skipped, counts.differences, counts.rows);
+}
+/* tests/data/spectrum.tsv, read in place: each row goes through the XLL function at relative 1e-13. */
+static double selector_code(const char *name) {
+    static const char *const keys[] = {"radio", "optical", "relativistic", "ciddor", "peck", "edlen"};
+    static const double codes[] = {0, 1, 2, 0, 1, 2};
+    for (size_t i = 0; i < sizeof(keys) / sizeof(*keys); ++i) { if (strcmp(name, keys[i]) == 0) { return codes[i]; } }
+    return 3;
+}
+static void spectrum_replay(HMODULE module, const char *path) {
+    FILE *file = fopen(path, "r"); check(file != NULL, "open spectrum.tsv"); if (file == NULL) { return; }
+    char line[1024]; unsigned rows = 0; unsigned differences = 0;
+    while (fgets(line, sizeof(line), file) != NULL) {
+        if (line[0] == '#' || strncmp(line, "function\t", 9) == 0) { continue; }
+        line[strcspn(line, "\r\n")] = '\0';
+        char *field[6] = {0}; char *context = NULL;
+        for (size_t i = 0; i < 6; ++i) { field[i] = strtok_r(i == 0 ? line : NULL, "\t", &context); }
+        check(field[5] != NULL, "spectrum row format"); if (field[5] == NULL) { continue; }
+        double a[3] = {strtod(field[2], NULL), strtod(field[3], NULL), strtod(field[4], NULL)};
+        double want = strtod(field[5], NULL); double in[3] = {0, 0, 0}; size_t length = 2;
+        if (strcmp(field[0], "k_correction_power_law") == 0) { in[0] = a[0]; in[1] = a[1]; }
+        else if (strcmp(field[0], "log10_nu_l_nu") == 0) { in[0] = a[0]; in[1] = a[1]; in[2] = a[2]; length = 3; }
+        else if (strcmp(field[0], "velocity_from_wavelength") == 0) { in[0] = selector_code(field[1]); in[1] = a[0]; in[2] = a[1]; length = 3; }
+        else { in[0] = selector_code(field[1]); in[1] = a[0]; }
+        const XLOPER12 *got = invoke(module, field[0], in, length); ++rows;
+        double scale = want < 0 ? -want : want; double diff = got != NULL ? got->val.num - want : 1; diff = diff < 0 ? -diff : diff;
+        int same = got != NULL && got->xltype == xltypeNum && (diff <= 1e-13 * scale || diff < 1e-27);
+        if (!same) { ++differences; fprintf(stderr, "spectrum difference: %s %s\n", field[0], field[1]); }
+    }
+    check(!ferror(file), "read spectrum.tsv"); check(fclose(file) == 0, "close spectrum.tsv");
+    check(rows > 100, "spectrum rows"); check(differences == 0, "spectrum differences");
+    printf("XLL spectrum replay: %u rows, %u differences\n", rows, differences);
+}
+/* One invalid input for each of the 16 dust and spectrum functions: #NUM!, as in the other functions. */
+static void dust_spectrum_invalid(HMODULE module) {
+    static const struct { const char *name; double a[4]; size_t length; } cases[] = {
+        {"dust_extinction_ratio", {99, 0.55, 3.1, 0}, 3}, {"dust_extinction_coefficient", {99, 0.55, 3.1, 0}, 3},
+        {"dust_extinction_magnitude", {99, 0.55, 3.1, 0.1}, 4}, {"flux_corrected_for_extinction", {-1, 1, 0, 0}, 2},
+        {"colour_excess_from_line_ratio", {-1, 2.86, 2.5, 3.6}, 4}, {"stellar_colour_excess", {0.5, -1, 0, 0}, 2},
+        {"air_refractivity", {99, 5000, 0, 0}, 2}, {"air_wavelength_from_vacuum", {99, 5000, 0, 0}, 2},
+        {"vacuum_wavelength_from_air", {99, 5000, 0, 0}, 2}, {"velocity_from_redshift", {99, 0.1, 0, 0}, 2},
+        {"redshift_from_velocity", {99, 100, 0, 0}, 2}, {"velocity_from_wavelength", {99, 5000, 5000, 0}, 3},
+        {"line_width_km_s", {-1, 5000, 0, 0}, 2}, {"line_width_intrinsic", {1, 3, 0, 0}, 2},
+        {"k_correction_power_law", {-2, 1, 0, 0}, 2}, {"log10_nu_l_nu", {-1, 5000, 100, 0}, 3},
+        {"air_refractivity", {1.5, 5000, 0, 0}, 2},
+    };
+    for (size_t i = 0; i < sizeof(cases) / sizeof(*cases); ++i) {
+        const XLOPER12 *got = invoke(module, cases[i].name, cases[i].a, cases[i].length);
+        check(got != NULL && got->xltype == xltypeErr && got->val.err == xlerrNum, cases[i].name);
+    }
 }

@@ -12,7 +12,7 @@
 #include "xll_abi.h"
 #include "ricemath_astroobs.h" // IWYU pragma: keep
 
-static unsigned registrations[92];
+static unsigned registrations[108];
 static unsigned failures;
 static unsigned frees;
 static int reject_registration;
@@ -39,6 +39,9 @@ static const char *const names[] = {
 #define RT_5 "QBBBBB$"
 #define RT_6 "QBBBBBB$"
 #define RT_8 "QBBBBBBBB$"
+#define RT_S2 RT_2
+#define RT_S3 RT_3
+#define RT_S4 RT_4
 #define RT_L "QQQ$"
 #define RT_T "QQ$"
 #define RT_I "QQQB$"
@@ -205,12 +208,12 @@ int main(int argc, char **argv) {
         test_airmass_pickering(module);
         test_observed_magnitude(module);
         test_manager(module);
-        coverage(); replay(module, argv[2]); test_arrays(module); test_docs(module);
+        coverage(); replay(module, argv[2]); spectrum_replay(module, "tests/data/spectrum.tsv"); dust_spectrum_invalid(module); test_arrays(module); test_docs(module);
         test_uncertain(module, "tests/data/uncertain_reference.tsv");
         reject_registration = 1; check(open() == 0, "registration error rejected");
         check(close() == 1, "xlAutoClose");
     }
     check(FreeLibrary(module) != 0, "FreeLibrary");
-    printf("XLL: 92 registrations, C-bit checks for every UDF, 4 invalid inputs; %u failures\n", failures);
+    printf("XLL: 108 registrations, C-bit checks for every UDF, 4 invalid inputs; %u failures\n", failures);
     return failures == 0 ? 0 : 1;
 }
