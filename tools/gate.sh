@@ -355,6 +355,8 @@ root = os.getcwd()
 target = os.path.join(root, "target", "package-test")
 env = dict(os.environ)
 env.pop("CARGO_TARGET_DIR", None)
+# A build in an old package folder has its path in the test binaries (env!); start clean.
+shutil.rmtree(target, ignore_errors=True)
 for old in glob.glob(os.path.join(root, "target", "package", "ricemath-astro-obs-*.crate")):
     os.unlink(old)
 run = subprocess.run(
