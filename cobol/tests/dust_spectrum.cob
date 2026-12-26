@@ -325,8 +325,8 @@
            END-IF
            MOVE "stellar_colour_excess" TO WS-NAME
            MOVE 2 TO WS-N
-           MOVE -1 TO WS-A(1)
-           MOVE 0.44 TO WS-A(2)
+           MOVE 1 TO WS-A(1)
+           MOVE -0.44 TO WS-A(2)
            PERFORM CALL-IT
            PERFORM EXPECT-INVALID
            MOVE "air_refractivity" TO WS-NAME
