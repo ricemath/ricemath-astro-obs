@@ -158,7 +158,7 @@ fn near_limit_names_the_input() {
 #[test]
 fn bad_std_dev_and_correlation() {
     assert_eq!(
-        Measured::new(1.0_f64, f64::NAN),
+        Measured::new(1.0_f64, f64::NAN).map_err(UncertainError::from),
         Err(UncertainError::BadStdDev { input: "" })
     );
     let bad = transmission_propagate([0.2, 1.5], [0.0, f64::NAN], None);

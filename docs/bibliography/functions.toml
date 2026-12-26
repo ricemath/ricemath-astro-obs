@@ -1008,19 +1008,3 @@ note = "a number or a choice comes from the settings; with the default settings 
 kind = "same-as"
 of = "velocity_from_wavelength"
 note = "a number or a choice comes from the settings; with the default settings it is the value of the plain function"
-["Measured::new"]
-kind = "definition"
-method = "docs/methods/uncertain.md#measurednew"
-refs = []
-["Measured::exact"]
-kind = "definition"
-method = "docs/methods/uncertain.md#measuredexact"
-refs = []
-["Measured::value"]
-kind = "definition"
-method = "docs/methods/uncertain.md#measuredvalue"
-refs = []
-["Measured::std_dev"]
-kind = "definition"
-method = "docs/methods/uncertain.md#measuredstd_dev"
-refs = []

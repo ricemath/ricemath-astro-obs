@@ -1,7 +1,3 @@
-Measured::exact
-Measured::new
-Measured::std_dev
-Measured::value
 Settings::fingerprint
 Settings::get
 Settings::get_named
