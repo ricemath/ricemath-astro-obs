@@ -2510,7 +2510,7 @@ The functions of the sections [Dust between the stars](#dust-between-the-stars) 
 - **Air set:** 0 for Ciddor 1996, 1 for Peck and Reeder, 2 for Edlen 1953 and 3 for IUGG 1999.
 - **Convention:** 0 for radio, 1 for optical and 2 for relativistic.
 
-A number that names nothing is an `InvalidInput` error with the field `curve`, `set` or `convention` (`air_set` in Python, Perl, and R). The plain call comes first: for example, `dust_extinction_ratio(0, 0.55, 3.1)` is the CCM 1989 ratio at 0.55 micron for R_V 3.1. The Python, Perl, MATLAB and Octave pages show a checked example for each function. The Fortran page and the Excel XLL page list these functions (a whole number picks the curve, the set or the convention, and there is no single-precision form). The COBOL page does not list them yet; the C library has them.
+A number that names nothing is an `InvalidInput` error with the field `curve`, `set` or `convention` (`air_set` in Python, Perl, and R). The plain call comes first: for example, `dust_extinction_ratio(0, 0.55, 3.1)` is the CCM 1989 ratio at 0.55 micron for R_V 3.1. The Python, Perl, MATLAB and Octave pages show a checked example for each function. The Fortran page, the COBOL page and the Excel XLL page list these functions (a whole number picks the curve, the set or the convention, and there is no single-precision form).
 
 ## Functions that use the settings
 
