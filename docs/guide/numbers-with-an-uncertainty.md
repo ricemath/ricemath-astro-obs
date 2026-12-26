@@ -4,6 +4,8 @@
 
 Use this page when you know how well you measured an input and want to know how well you know the result. The plain calls of the other pages are enough for every other use.
 
+The `Measured` type (with `Uncertain`, `Warning`, `WarningKind`, `Unavailable`, `Field` and `Fraction`) is shared by the ricemath libraries: it is the type of the crate `ricemath-core` (alias `num_core`), re-exported at `uncertain::`, so a `Measured` value of one ricemath library goes into a `_u` function of another with no conversion.
+
 ## When to use it
 
 Use an uncertain call when each input has a standard deviation, such as the error of a zenith distance from a pointing model. The call gives the result and its standard deviation. `std_dev` is one standard deviation of an input or a result. It has the unit of the number it belongs to. For a temperature it is a difference. A `std_dev` of 0 means the input is exact.

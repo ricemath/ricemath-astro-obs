@@ -441,7 +441,7 @@ impl Settings {
     /// The defaults: every field has the value that is written in its documentation.
     pub const DEFAULT: Self = Self {
         dust_curve: DustCurve::Ccm(CCM89_ODONNELL94),
-        stellar_to_nebular: Measured::from_parts(
+        stellar_to_nebular: Measured::<f64>::constant(
             STELLAR_TO_NEBULAR_CALZETTI00,
             STELLAR_TO_NEBULAR_CALZETTI00_STD_DEV,
         ),
@@ -611,7 +611,8 @@ impl Settings {
             } else {
                 (v, 0.0)
             };
-            self.stellar_to_nebular = Measured::from_parts(val, s);
+            self.stellar_to_nebular =
+                Measured::new(val, s).map_err(|_| ConfigErrorKind::OutOfRange)?;
             return Ok(());
         }
         let r_v_value = base == "dust_curve.r_v" && !sd;

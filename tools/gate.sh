@@ -43,6 +43,10 @@ Rscript -e 'quit(status = if (requireNamespace("testthat", quietly = TRUE)) 0L e
 cargo fmt --version >/dev/null 2>&1 || fail "required Rust component rustfmt is not installed"
 cargo clippy --version >/dev/null 2>&1 || fail "required Rust component clippy is not installed"
 
+step "checked copy of ricemath-core matches its SNAPSHOT (standard-library check)"
+python3 -I tools/check_core_snapshot.py
+python3 -I tools/check_core_snapshot.py --self-test
+
 step "no tracked scratch-* folder or msg.tmp/ at the repository root"
 bad_paths=$(git ls-files | grep -E '^(scratch-[^/]*|msg\.tmp)(/|$)' || true)
 if [ -n "$bad_paths" ]; then
