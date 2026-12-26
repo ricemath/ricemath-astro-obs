@@ -653,6 +653,7 @@ else
 fi
 
 step "Ada: AUnit tests for Float and Long_Float"
+mkdir -p "$ADA_OBJ/tests"   # gprls fails on a project whose object directory does not exist
 if ada_missing gprbuild; then fail "gprbuild is missing: the Ada AUnit tests cannot run"
 elif ! gprls -P ada/tests/ricemath_astro_obs_tests.gpr -XRICEMATH_ADA_OBJ="$ADA_OBJ" >/dev/null 2>&1; then fail "AUnit is missing: aunit.gpr is not on GPR_PROJECT_PATH"
 else
