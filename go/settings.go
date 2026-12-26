@@ -153,48 +153,49 @@ func uvPtr(c *UvCurve, stem string, i int, ix bool) *float64 {
 }
 
 // editCoef finds the coefficient stem[i] of the curve and calls f on it; it reports whether it exists.
-func editCoef(c *DustCurve, stem string, i int, ix bool, f func(p *float64)) bool {
-	switch k := (*c).(type) {
+func editCoef(c DustCurve, stem string, i int, ix bool, f func(p *float64)) (DustCurve, bool) {
+	switch k := c.(type) {
 	case CcmCurve:
 		p := ccmPtr(&k, stem, i, ix)
 		if p == nil {
-			return false
+			return c, false
 		}
 		f(p)
-		*c = k
+		c = k
 	case CalzettiCurve:
 		p := calzettiPtr(&k, stem, i, ix)
 		if p == nil {
-			return false
+			return c, false
 		}
 		f(p)
-		*c = k
+		c = k
 	case UvCurve:
 		p := uvPtr(&k, stem, i, ix)
 		if p == nil {
-			return false
+			return c, false
 		}
 		f(p)
-		*c = k
+		c = k
 	default:
-		return false
+		return c, false
 	}
-	return true
+	return c, true
 }
 
 // editRV calls f on the R_V and its standard deviation of the curve.
-func editRV(c *DustCurve, f func(v, sd *float64)) {
-	switch k := (*c).(type) {
+func editRV(c DustCurve, f func(v, sd *float64)) DustCurve {
+	switch k := c.(type) {
 	case CcmCurve:
 		f(&k.RV, &k.RVStdDev)
-		*c = k
+		c = k
 	case CalzettiCurve:
 		f(&k.RV, &k.RVStdDev)
-		*c = k
+		c = k
 	case UvCurve:
 		f(&k.RV, &k.RVStdDev)
-		*c = k
+		c = k
 	}
+	return c
 }
 
 func rvOf(c DustCurve) (v, sd float64) {
@@ -222,8 +223,8 @@ func airNames(f AirFormula) []string {
 	return []string{"a0", "a2", "a4"}
 }
 
-func editAir(f *AirFormula, name string, fn func(p *float64)) bool {
-	switch k := (*f).(type) {
+func editAir(f AirFormula, name string, fn func(p *float64)) (AirFormula, bool) {
+	switch k := f.(type) {
 	case VacuumTwoTerm:
 		var p *float64
 		switch name {
@@ -239,10 +240,10 @@ func editAir(f *AirFormula, name string, fn func(p *float64)) bool {
 			p = &k.C2
 		}
 		if p == nil {
-			return false
+			return f, false
 		}
 		fn(p)
-		*f = k
+		f = k
 	case AirInversePowers:
 		var p *float64
 		switch name {
@@ -254,14 +255,14 @@ func editAir(f *AirFormula, name string, fn func(p *float64)) bool {
 			p = &k.A4
 		}
 		if p == nil {
-			return false
+			return f, false
 		}
 		fn(p)
-		*f = k
+		f = k
 	default:
-		return false
+		return f, false
 	}
-	return true
+	return f, true
 }
 
 func splitIndex(name string) (stem string, idx int, indexed bool) {
@@ -286,7 +287,7 @@ func splitIndex(name string) (stem string, idx int, indexed bool) {
 func (s *Settings) slot(base string, sd bool, f func(p *float64)) bool {
 	if rest, ok := strings.CutPrefix(base, "dust_curve."); ok {
 		if rest == "r_v" {
-			editRV(&s.DustCurve, func(v, d *float64) {
+			s.DustCurve = editRV(s.DustCurve, func(v, d *float64) {
 				if sd {
 					f(d)
 				} else {
@@ -299,13 +300,17 @@ func (s *Settings) slot(base string, sd bool, f func(p *float64)) bool {
 			return false
 		}
 		stem, i, ix := splitIndex(rest)
-		return editCoef(&s.DustCurve, stem, i, ix, f)
+		nc, ok := editCoef(s.DustCurve, stem, i, ix, f)
+		s.DustCurve = nc
+		return ok
 	}
 	if rest, ok := strings.CutPrefix(base, "air_index."); ok {
 		if sd {
 			return false
 		}
-		return editAir(&s.AirIndex.Formula, rest, f)
+		nf, ok := editAir(s.AirIndex.Formula, rest, f)
+		s.AirIndex.Formula = nf
+		return ok
 	}
 	if sd {
 		return false
@@ -363,7 +368,8 @@ func limits(base string) (lo, hi float64, open bool) {
 	case "seeing_fried_factor":
 		return 0, 2, true
 	}
-	for _, k := range &keyTable {
+	for i := range keyTable {
+		k := &keyTable[i]
 		if k.Key == base {
 			return k.Min, k.Max, false
 		}
@@ -404,7 +410,7 @@ func (s *Settings) setNumKind(key string, v float64) (kind ConfigErrorKind, ok b
 	}
 	s.slot(base, sd, func(p *float64) { *p = v })
 	if base == "dust_curve.r_v" && !sd {
-		editRV(&s.DustCurve, func(_, d *float64) { *d = 0 })
+		s.DustCurve = editRV(s.DustCurve, func(_, d *float64) { *d = 0 })
 	}
 	return 0, true
 }
@@ -535,7 +541,8 @@ func (s *Settings) GetNamed(key string) (string, error) {
 // Validate checks every number of the record against its range.
 func (s *Settings) Validate() error {
 	c := *s
-	for _, k := range &keyTable {
+	for i := range keyTable {
+		k := &keyTable[i]
 		if k.Kind != KeyNumber {
 			continue
 		}
@@ -557,7 +564,7 @@ func (s *Settings) Validate() error {
 		for j := 0; j < max(r.n, 1); j++ {
 			cc := s.DustCurve
 			bad := false
-			editCoef(&cc, r.stem, j, r.n != 0, func(p *float64) { bad = !isFiniteF(*p) })
+			_, _ = editCoef(cc, r.stem, j, r.n != 0, func(p *float64) { bad = !isFiniteF(*p) })
 			if bad {
 				return callError(OutOfRange)
 			}
@@ -625,7 +632,7 @@ func (s *Settings) YAML() string {
 			if r.n != 0 {
 				name += "_" + strconv.Itoa(j)
 			}
-			editCoef(&cc, r.stem, j, r.n != 0, func(p *float64) {
+			_, _ = editCoef(cc, r.stem, j, r.n != 0, func(p *float64) {
 				line("    ", name, ": ", numText(*p, true), "   # ", cite)
 			})
 		}
@@ -642,7 +649,7 @@ func (s *Settings) YAML() string {
 	line("    set: ", s.AirIndex.Key, "   # ", airCite)
 	f := s.AirIndex.Formula
 	for _, n := range airNames(f) {
-		editAir(&f, n, func(p *float64) { line("    ", n, ": ", numText(*p, true), "   # ", airCite) })
+		_, _ = editAir(f, n, func(p *float64) { line("    ", n, ": ", numText(*p, true), "   # ", airCite) })
 	}
 	line("  velocity_convention: ", velocityName(s.VelocityConvention), "   # greisen2006")
 	for _, kv := range []struct {
