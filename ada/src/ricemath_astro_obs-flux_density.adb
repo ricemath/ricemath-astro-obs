@@ -13,6 +13,26 @@ is
    Ln_10   : constant Real := Real (Ln10_64);
    Jy_Per  : constant Real := Real (Jy_64);
 
+   --  Base 10 logarithm: x = m * 2**e, then e * log10 (2) in two parts and
+   --  log (m) * log10 (e) with m near 1. The plain log (x) / log (10) can be
+   --  1 ulp away from the correctly rounded result.
+   function Log10 (X : Real) return Real is
+      package Lf is new Ada.Numerics.Generic_Elementary_Functions (Long_Float);
+      Log10_2 : constant Long_Float := 0.30102999566398119521373889472449;
+      Hi      : constant Long_Float := Long_Float'Leading_Part (Log10_2, 30);
+      Lo      : constant Long_Float := Log10_2 - Hi;
+      V       : constant Long_Float := Long_Float (X);
+      E       : Long_Float := Long_Float (Long_Float'Exponent (V));
+      M       : Long_Float := Long_Float'Fraction (V) * 2.0;
+   begin
+      E := E - 1.0;
+      if M > 1.4142135623730951 then
+         M := M * 0.5;
+         E := E + 1.0;
+      end if;
+      return Real (E * Hi + (E * Lo + Lf.Log (M) * 0.4342944819032518));
+   end Log10;
+
    Flux_Name     : aliased constant String := "flux_density";
    Mag_Name      : aliased constant String := "magnitude";
    Wave_Name     : aliased constant String := "wavelength";
@@ -47,7 +67,7 @@ is
       if not Positive_Ok (Flux_Density) then
          return Fail (Flux_Name'Access, Positive_Text'Access);
       end if;
-      return Value_Of (Ab - G * Fns.Log (Flux_Density, 10.0));
+      return Value_Of (Ab - G * Log10 (Flux_Density));
    end AB_Magnitude;
 
    function Flux_Density_From_AB (Magnitude : Real) return Result is
@@ -67,7 +87,7 @@ is
       if not Positive_Ok (Flux_Density) then
          return Fail (Flux_Name'Access, Positive_Text'Access);
       end if;
-      return Value_Of (-(G * Fns.Log (Flux_Density, 10.0) + St));
+      return Value_Of (-(G * Log10 (Flux_Density) + St));
    end ST_Magnitude;
 
    function Flux_Density_From_ST (Magnitude : Real) return Result is

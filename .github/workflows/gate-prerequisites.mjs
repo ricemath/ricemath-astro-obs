@@ -173,9 +173,13 @@ test("gate has only repository-file skips and no missing-tool fallbacks", () => 
   for (const line of gate.split("\n").filter((line) => line.includes("SKIPPED:"))) {
     assert.match(
       line,
-      /SKIPPED: ((gprbuild|gnatformat|gnatcheck|gnatprove|aunit)( \(AUnit tests\))?|no C files|no JavaScript files|excel\/(tools\/addin\.mjs|manifest\.xml) is not present)/,
+      /SKIPPED: ((gprbuild|gnatformat|gnatcheck|gnatprove)|no C files|no JavaScript files|excel\/(tools\/addin\.mjs|manifest\.xml) is not present)/,
     );
   }
+  // Given no gprbuild or no AUnit project, when the AUnit step runs, then it fails and names the tool.
+  assert.match(gate, /fail "gprbuild is missing: the Ada AUnit tests cannot run"/);
+  assert.match(gate, /fail "AUnit is missing: aunit\.gpr is not on GPR_PROJECT_PATH"/);
+  assert.doesNotMatch(gate, /SKIPPED: (aunit|gprbuild \(AUnit tests\))/);
   assert.doesNotMatch(gate, /\bhave(?:_go)?\b|\bxll_ready\b|rustc --print sysroot/);
   assert.match(gate, /node --test \.github\/workflows\/gate-prerequisites\.mjs/);
 });

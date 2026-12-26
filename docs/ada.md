@@ -20,7 +20,7 @@ Or use `gprbuild`. Add the project file to your own project file:
 with "path/to/ricemath-astro-obs/ada/ricemath_astro_obs.gpr";
 ```
 
-Use a compiler with Ada 2022 support (GNAT 13 or newer). To build and run the tests, use `gprbuild -P ada/tests/ricemath_astro_obs_tests.gpr` (the tests need AUnit).
+Use a compiler with Ada 2022 support (GNAT 13 or newer). To build and run the tests, use `gprbuild -P ada/tests/ricemath_astro_obs_tests.gpr` (the tests need AUnit; the gate fails, and does not skip, when gprbuild or AUnit is missing).
 
 ## How to call a function
 
