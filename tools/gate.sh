@@ -614,6 +614,10 @@ tar -xf "$tmp/go.tar" -C "$tmp"
 rm -rf "$tmp"
 
 ADA_OBJ="$PWD/target/ada"
+tmp_ada_out="$PWD/target/ada_tests.out"
+# gprls does not search the folders where the AUnit project aunit.gpr is installed.
+GPR_PROJECT_PATH="${GPR_PROJECT_PATH:+$GPR_PROJECT_PATH:}/usr/share/gpr:/usr/local/share/gpr:$HOME/.local/share/gpr"
+export GPR_PROJECT_PATH
 # Ada tools are optional: a missing tool prints SKIPPED. The name is a variable on purpose.
 ada_missing() { ! command -v "$1" >/dev/null 2>&1; }
 
@@ -649,11 +653,17 @@ else
 fi
 
 step "Ada: AUnit tests for Float and Long_Float"
-if ada_missing gprbuild; then echo "SKIPPED: gprbuild (AUnit tests)"
-elif ! gprls -P ada/tests/ricemath_astro_obs_tests.gpr -XRICEMATH_ADA_OBJ="$ADA_OBJ" >/dev/null 2>&1; then echo "SKIPPED: aunit"
+if ada_missing gprbuild; then fail "gprbuild is missing: the Ada AUnit tests cannot run"
+elif ! gprls -P ada/tests/ricemath_astro_obs_tests.gpr -XRICEMATH_ADA_OBJ="$ADA_OBJ" >/dev/null 2>&1; then fail "AUnit is missing: aunit.gpr is not on GPR_PROJECT_PATH"
 else
+  rm -rf "$ADA_OBJ/tests"
   gprbuild -P ada/tests/ricemath_astro_obs_tests.gpr -XRICEMATH_ADA_OBJ="$ADA_OBJ" -p -q
-  (cd ada && "$ADA_OBJ/tests/tests")
+  ada_test_out="$tmp_ada_out"
+  ada_status=0
+  (cd ada && "$ADA_OBJ/tests/tests") > "$ada_test_out" 2>&1 || ada_status=$?
+  cat "$ada_test_out"
+  if [ "$ada_status" -ne 0 ]; then fail "Ada AUnit tests failed (exit status $ada_status)"; fi
+  grep -E "Total Tests Run" "$ada_test_out" || fail "Ada AUnit output has no count of tests run"
 fi
 
 step "Ada: settings and config text equal the Rust answers"
