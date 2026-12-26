@@ -17,6 +17,15 @@ include = [
     "/CITATION.cff", "/Cargo.toml",
     "/spec/**", "/docs/guide/**", "/docs/metadata.toml", "/docs/sverif/report.md",
     "/tools/gate.sh", "/tools/lint/check_fn_docs.py", "/tools/lint/check_lints.py",
+    # Tests of the repository itself (they read files outside the package or start python3, a
+    # compiler or another program). tools/gate.sh runs them; the package test of the gate does not.
+    "!/tests/ada_epsilon_gate.rs", "!/tests/ada_uncertain.rs", "!/tests/cobol_uncertain.rs",
+    "!/tests/cobol_uncertain_coverage.rs", "!/tests/fn_docs.rs", "!/tests/fortran_uncertain.rs",
+    "!/tests/fortran_xll_coverage.rs", "!/tests/java_measured.rs", "!/tests/java_plain_compat.rs",
+    "!/tests/lint_gate.rs", "!/tests/perl_measured.rs", "!/tests/plain_api_pin_writer.rs",
+    "!/tests/plain_api_unchanged.rs", "!/tests/plain_api_support/**", "!/tests/data/plain_api.txt",
+    "!/tests/repo_doc_links.rs", "!/tests/uncertain_c_header_coverage.rs",
+    "!/tests/validation_report_coverage.rs",
 ]
 
 [lib]
