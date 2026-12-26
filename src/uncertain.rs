@@ -11,6 +11,9 @@
 //! `near_limit` warning that names the input. A nominal value outside the range is an error, as in
 //! the plain call. The `f32` forms calculate the derivatives in `f64`; the value is the plain `f32`
 //! result.
+//!
+//! `Measured`, `Uncertain`, `Warning`, `WarningKind`, `Unavailable`, `Field` and `Fraction` are the shared types of
+//! `ricemath-core` (alias `num_core`), so a measured value goes between the ricemath libraries with no conversion.
 
 use core::fmt;
 
