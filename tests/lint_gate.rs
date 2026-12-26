@@ -73,7 +73,7 @@ fn javascript_gate(files: &str, node_status: &str) -> std::process::Output {
             .split_once("\nrequire_target()")
             .unwrap()
             .0;
-        format!("set -euo pipefail\nfail() {{{helpers}\nrequire_tool node\n")
+        format!("set -euo pipefail\nADA_OBJ=/nonexistent\nfail() {{{helpers}\nrequire_tool node\n")
     } else {
         format!(
             r#"set -euo pipefail
@@ -192,7 +192,7 @@ fn aunit_step(stubs: &str) -> std::process::Output {
         .unwrap();
     let (script, _) = tail.split_once("\nstep \"Ada: settings").unwrap();
     let program = format!(
-        "set -euo pipefail\nfail() {{ printf 'gate: ERROR: %s\\n' \"$*\" >&2; exit 1; }}\n{stubs}\n{script}\n"
+        "set -euo pipefail\nADA_OBJ=/nonexistent\nfail() {{ printf 'gate: ERROR: %s\\n' \"$*\" >&2; exit 1; }}\n{stubs}\n{script}\n"
     );
     Command::new("/bin/bash")
         .args(["-c", &program])
@@ -207,7 +207,11 @@ fn aunit_step_fails_and_names_gprbuild_when_it_is_missing() {
     assert!(!output.status.success());
     let stderr = String::from_utf8(output.stderr).unwrap();
     assert!(stderr.contains("gprbuild is missing"), "{stderr}");
-    assert!(!String::from_utf8(output.stdout).unwrap().contains("SKIPPED"));
+    assert!(
+        !String::from_utf8(output.stdout)
+            .unwrap()
+            .contains("SKIPPED")
+    );
 }
 
 #[test]
@@ -217,5 +221,9 @@ fn aunit_step_fails_and_names_aunit_when_the_project_is_missing() {
     assert!(!output.status.success());
     let stderr = String::from_utf8(output.stderr).unwrap();
     assert!(stderr.contains("AUnit is missing"), "{stderr}");
-    assert!(!String::from_utf8(output.stdout).unwrap().contains("SKIPPED"));
+    assert!(
+        !String::from_utf8(output.stdout)
+            .unwrap()
+            .contains("SKIPPED")
+    );
 }

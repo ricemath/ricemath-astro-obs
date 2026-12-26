@@ -17,8 +17,7 @@ is
    --  log (m) * log10 (e) with m near 1. The plain log (x) / log (10) can be
    --  1 ulp away from the correctly rounded result.
    function Log10 (X : Real) return Real is
-      package Lf is new Ada.Numerics.Generic_Elementary_Functions
-        (Long_Float);
+      package Lf is new Ada.Numerics.Generic_Elementary_Functions (Long_Float);
       Log10_2 : constant Long_Float := 0.30102999566398119521373889472449;
       Hi      : constant Long_Float := Long_Float'Leading_Part (Log10_2, 30);
       Lo      : constant Long_Float := Log10_2 - Hi;
