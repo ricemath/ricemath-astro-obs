@@ -73,7 +73,7 @@ fn javascript_gate(files: &str, node_status: &str) -> std::process::Output {
             .split_once("\nrequire_target()")
             .unwrap()
             .0;
-        format!("set -euo pipefail\nADA_OBJ=/nonexistent\nfail() {{{helpers}\nrequire_tool node\n")
+        format!("set -euo pipefail\nADA_OBJ=/nonexistent\nmkdir() {{ :; }}\nfail() {{{helpers}\nrequire_tool node\n")
     } else {
         format!(
             r#"set -euo pipefail
@@ -192,7 +192,7 @@ fn aunit_step(stubs: &str) -> std::process::Output {
         .unwrap();
     let (script, _) = tail.split_once("\nstep \"Ada: settings").unwrap();
     let program = format!(
-        "set -euo pipefail\nADA_OBJ=/nonexistent\nfail() {{ printf 'gate: ERROR: %s\\n' \"$*\" >&2; exit 1; }}\n{stubs}\n{script}\n"
+        "set -euo pipefail\nADA_OBJ=/nonexistent\nmkdir() {{ :; }}\nfail() {{ printf 'gate: ERROR: %s\\n' \"$*\" >&2; exit 1; }}\n{stubs}\n{script}\n"
     );
     Command::new("/bin/bash")
         .args(["-c", &program])
