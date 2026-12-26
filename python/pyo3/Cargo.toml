@@ -27,6 +27,9 @@ workspace = true
 # Own workspace: the root workspace excludes this package, and it has its own Cargo.lock.
 [workspace]
 
+[patch.crates-io]
+ricemath-core = { path = "../../vendor/generated/num-core" }
+
 # Copy of the lint tables of the root Cargo.toml (lint standard v1).
 [workspace.lints.rust]
 rust_2018_idioms = { level = "deny", priority = -1 }
