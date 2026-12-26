@@ -65,18 +65,14 @@ is
    end Compute;
    function Fail (Name, Reason : Text) return Result
    is (Ok => False, Failure => Invalid (Name, Reason));
-   function Solve (M : Method; A : Args) return Result is
-      Ccd   : constant Boolean := A'Length = 8;
+   function Names_Of (M : Method; Ccd : Boolean; Ri : Positive) return Labels
+   is
       Names : Labels :=
         [Ratio_Id'Access, Source_Id'Access, Sky_Id'Access, Dark_Id'Access]
         & [Read_Id'Access,
            Pixels_Id'Access,
            Sky_Pixels_Id'Access,
            Time_Id'Access];
-      Base  : Args (1 .. 6) := A (1 .. 6);
-      N, R  : Result;
-      Ri    : constant Positive := (if M = Signal then 4 else 5);
-      Ni    : constant Positive := (if M = Signal then 5 else 6);
    begin
       if M = Signal then
          Names (1 .. 6) :=
@@ -95,6 +91,11 @@ is
                Time_Id'Access]
             else [Digit_Id'Access, Pixels_Id'Access, Sky_Pixels_Id'Access]);
       end if;
+      return Names;
+   end Names_Of;
+   function Check (M : Method; A : Args; Names : Labels) return Result is
+      Ccd : constant Boolean := A'Length = 8;
+   begin
       for I in A'Range loop
          declare
             Positive_Input : constant Boolean :=
@@ -113,6 +114,20 @@ is
             end if;
          end;
       end loop;
+      return Value_Of (0.0);
+   end Check;
+   function Solve (M : Method; A : Args) return Result is
+      Ccd   : constant Boolean := A'Length = 8;
+      Ri    : constant Positive := (if M = Signal then 4 else 5);
+      Ni    : constant Positive := (if M = Signal then 5 else 6);
+      Names : constant Labels := Names_Of (M, Ccd, Ri);
+      Base  : Args (1 .. 6) := A (1 .. 6);
+      N, R  : Result;
+   begin
+      R := Check (M, A, Names);
+      if not R.Ok then
+         return R;
+      end if;
       if Ccd then
          N := Value_Of (A (Ni + 1) * (1.0 + A (Ni + 1) / A (Ni + 2)));
          if not N.Ok then
