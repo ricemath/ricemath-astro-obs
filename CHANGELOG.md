@@ -2,6 +2,7 @@
 
 ## Unreleased
 
+- COBOL: the 16 dust and spectrum functions (`dust_extinction_ratio` to `log10_nu_l_nu`) in `RMCALL64` (double form only; the whole number that picks the curve, the air set or the convention is a `COMP-5` integer, with named constants in `RMASTRO.cpy`); `cobol/tests/dust_spectrum.cob` replays `tests/data/spectrum.tsv` and gives one invalid input each, `page_dust.cob` is the page example; sections in `cobol/README.md`.
 - Tests: `cargo test` passes on a computer that has only Rust. A test that starts another program (`cc`, `c++`, `java`, `javac`, `perl`, `python3`, `grep`, `sort`) prints `SKIP: <program> is not installed` and returns; with `RICEMATH_REPO_TESTS=1` (set by `tools/gate.sh`) a missing program fails the test. Helper: `tests/tool_present/mod.rs` and `capi/tests/tool_present/mod.rs`.
 - Gate prerequisites check: every child process has a 60000 ms limit (one constant, `CHILD_TIMEOUT_MS`, was 3 to 10 s), so a busy computer no longer fails it; a process stopped by the limit reports the command and the limit. The limit test is `a child process stopped by the limit names the command and the limit`.
 - Fortran and Excel XLL: the 16 dust and spectrum functions (`dust_extinction_ratio` to `log10_nu_l_nu`; the whole number that picks the curve, the set or the convention is the first argument); replay of `tests/data/spectrum.tsv`, one invalid input each, and the coverage test `tests/fortran_xll_coverage.rs`. The name `set` in the task list is an argument name, not a function.
