@@ -265,10 +265,7 @@ test("release files: a filled doi in CITATION.cff fails", (t) => {
 test("ci workflow runs the gate on push and pull request with pinned actions", () => {
   const ci = readFileSync(join(repo, ".github/workflows/ci.yml"), "utf8");
   assert.match(ci, /^name: gate$/m);
-  assert.match(
-    ci,
-    /^on:\n {2}push:\n {4}branches: \[main, 'dev-\*', 'release\/\*\*'\]\n {4}tags: \['\*\*'\]\n {2}pull_request:$/m,
-  );
+  assert.match(ci, /^on: \[push, pull_request\]$/m);
   assert.match(ci, /^permissions:\n {2}contents: read$/m);
   assert.match(ci, /runs-on: ubuntu-24\.04/);
   assert.match(

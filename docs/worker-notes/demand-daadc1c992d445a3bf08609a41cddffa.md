@@ -1,0 +1,1 @@
+- Plan: restore .github/workflows/gate-prerequisites.mjs to base 952caf95 (out-of-scope change), apply ci.yml trigger text, update the test/tool that reads old line, add CHANGELOG line, run focused checks.
