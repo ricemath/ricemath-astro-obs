@@ -184,3 +184,38 @@ with tempfile.TemporaryDirectory(prefix='lint-scope-') as tmp:
         String::from_utf8_lossy(&output.stderr)
     );
 }
+
+fn aunit_step(stubs: &str) -> std::process::Output {
+    let gate = include_str!("../tools/gate.sh");
+    let (_, tail) = gate
+        .split_once("step \"Ada: AUnit tests for Float and Long_Float\"\n")
+        .unwrap();
+    let (script, _) = tail.split_once("\nstep \"Ada: settings").unwrap();
+    let program = format!(
+        "set -euo pipefail\nfail() {{ printf 'gate: ERROR: %s\\n' \"$*\" >&2; exit 1; }}\n{stubs}\n{script}\n"
+    );
+    Command::new("/bin/bash")
+        .args(["-c", &program])
+        .output()
+        .unwrap()
+}
+
+#[test]
+fn aunit_step_fails_and_names_gprbuild_when_it_is_missing() {
+    // Given no gprbuild, when the AUnit step runs, then it fails, names gprbuild and does not skip.
+    let output = aunit_step("ada_missing() { true; }");
+    assert!(!output.status.success());
+    let stderr = String::from_utf8(output.stderr).unwrap();
+    assert!(stderr.contains("gprbuild is missing"), "{stderr}");
+    assert!(!String::from_utf8(output.stdout).unwrap().contains("SKIPPED"));
+}
+
+#[test]
+fn aunit_step_fails_and_names_aunit_when_the_project_is_missing() {
+    // Given no AUnit project, when the AUnit step runs, then it fails and names AUnit.
+    let output = aunit_step("ada_missing() { false; }\ngprls() { return 1; }");
+    assert!(!output.status.success());
+    let stderr = String::from_utf8(output.stderr).unwrap();
+    assert!(stderr.contains("AUnit is missing"), "{stderr}");
+    assert!(!String::from_utf8(output.stdout).unwrap().contains("SKIPPED"));
+}
