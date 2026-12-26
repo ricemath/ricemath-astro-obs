@@ -566,7 +566,8 @@ def module_text(funcs: list[dict]) -> str:
     for b in bases:
         out.extend((f"  public :: {b}", f"  interface {b}"))
         extra = f", {b}_measured" if b in mbases else ""
-        lanes = [f"{b}_f64"] + ([f"{b}_f32"] if any(f["base"] == b and f["lane"] == "f32" for f in funcs) else [])
+        has_f32 = any(f["base"] == b and f["lane"] == "f32" for f in funcs)
+        lanes = [f"{b}_f64"] + ([f"{b}_f32"] if has_f32 else [])
         out.extend((f"    module procedure {', '.join(lanes)}{extra}", f"  end interface {b}"))
     out.append("\ncontains\n")
     out += [wrapper(f) + "\n" for f in funcs]
@@ -574,6 +575,78 @@ def module_text(funcs: list[dict]) -> str:
     out.append(MEASURED_TAIL)
     out.append(TAIL)
     return "\n".join(out)
+
+
+def _dispatch_case(b: str, funcs: list[dict], out: list[str]) -> None:
+    """Append the select-case branch of the base name b."""
+    f64 = next(f for f in funcs if f["base"] == b and f["lane"] == "f64")
+    k = len(f64["args"])
+    out.append(f'    case ("{b}")')
+    if f64["shape"] == "scalar":
+        out.append(f"      if (n /= {k}) return")
+        a64 = [
+            f"int(a({i + 1}), c_int32_t)" if n in f64["ints"] else f"a({i + 1})"
+            for i, n in enumerate(f64["args"])
+        ]
+        a32 = [f"real(a({i + 1}), c_float)" for i in range(k)]
+        if not any(g["base"] == b and g["lane"] == "f32" for g in funcs):
+            a32 = None
+        out.append("      if (lane == 64) then")
+        args64 = [*a64, "r64", "status", "detail"]
+        out.append(fill(f"        call {b}(", args64, ")", "          "))
+        out.append("        res(1) = r64")
+        out.append("      else")
+        if a32 is None:
+            out.append("        known = .false.")
+        else:
+            args32 = [*a32, "r32", "status", "detail"]
+            out.extend((
+                fill(f"        call {b}(", args32, ")", "          "),
+                "        res(1) = real(r32, c_double)",
+            ))
+        out.append("      end if")
+    elif f64["shape"] == "table":
+        ns = len(f64["scalars"])
+        out.append(f"      if (n < {ns + 2} .or. mod(n - {ns}, 2) /= 0) return")
+        m = f"(n-{ns})/2"
+        sc = [f"a(n-{ns - 1 - i})" if i < ns - 1 else "a(n)" for i in range(ns)]
+        out.extend((
+            "      if (lane == 64) then",
+            fill(
+                f"        call {b}(",
+                [f"a(1:{m})", f"a({m}+1:n-{ns})", *sc, "r64", "status", "detail"],
+                ")", "          "),
+        ))
+        out.extend(("        res(1) = r64", "      else"))
+        out.append(fill(
+            f"        call {b}(",
+            [f"real(a(1:{m}), c_float)", f"real(a({m}+1:n-{ns}), c_float)",
+             *[f"real({x}, c_float)" for x in sc], "r32", "status", "detail"],
+            ")", "          "))
+        out.extend(("        res(1) = real(r32, c_double)", "      end if"))
+    elif f64["shape"] == "fit":
+        out.append("      if (n < 2 .or. mod(n, 2) /= 0) return")
+        out.append("      if (lane == 64) then")
+        out.append(
+            "        call langley_fit(a(1:n/2), a(n/2+1:n), res(1), res(2), status, detail)"
+        )
+        out.append("      else")
+        out.append(
+            "        call langley_fit(real(a(1:n/2), c_float), real(a(n/2+1:n), c_float), &"
+        )
+        out.append("          r32, s32, status, detail)")
+        out.append("        res(1) = real(r32, c_double)")
+        out.append("        res(2) = real(s32, c_double)")
+        out.append("      end if")
+    else:
+        out.append("      if (n < 0) return")
+        out.append("      if (lane == 64) then")
+        out.append("        call magnitude_total(a(1:n), r64, status, detail)")
+        out.append("        res(1) = r64")
+        out.append("      else")
+        out.append("        call magnitude_total(real(a(1:n), c_float), r32, status, detail)")
+        out.append("        res(1) = real(r32, c_double)")
+        out.append("      end if")
 
 
 def dispatch_text(funcs: list[dict]) -> str:
@@ -611,74 +684,7 @@ def dispatch_text(funcs: list[dict]) -> str:
         if f["base"] not in bases:
             bases.append(f["base"])
     for b in bases:
-        f64 = next(f for f in funcs if f["base"] == b and f["lane"] == "f64")
-        k = len(f64["args"])
-        out.append(f'    case ("{b}")')
-        if f64["shape"] == "scalar":
-            out.append(f"      if (n /= {k}) return")
-            a64 = [
-                f"int(a({i + 1}), c_int32_t)" if n in f64["ints"] else f"a({i + 1})"
-                for i, n in enumerate(f64["args"])
-            ]
-            a32 = [f"real(a({i + 1}), c_float)" for i in range(k)]
-            if not any(g["base"] == b and g["lane"] == "f32" for g in funcs):
-                a32 = None
-            out.append("      if (lane == 64) then")
-            args64 = [*a64, "r64", "status", "detail"]
-            out.append(fill(f"        call {b}(", args64, ")", "          "))
-            out.append("        res(1) = r64")
-            out.append("      else")
-            if a32 is None:
-                out.append("        known = .false.")
-            else:
-                args32 = [*a32, "r32", "status", "detail"]
-                out.extend((
-                    fill(f"        call {b}(", args32, ")", "          "),
-                    "        res(1) = real(r32, c_double)",
-                ))
-            out.append("      end if")
-        elif f64["shape"] == "table":
-            ns = len(f64["scalars"])
-            out.append(f"      if (n < {ns + 2} .or. mod(n - {ns}, 2) /= 0) return")
-            m = f"(n-{ns})/2"
-            sc = [f"a(n-{ns - 1 - i})" if i < ns - 1 else "a(n)" for i in range(ns)]
-            out.extend((
-                "      if (lane == 64) then",
-                fill(
-                    f"        call {b}(",
-                    [f"a(1:{m})", f"a({m}+1:n-{ns})", *sc, "r64", "status", "detail"],
-                    ")", "          "),
-            ))
-            out.extend(("        res(1) = r64", "      else"))
-            out.append(fill(
-                f"        call {b}(",
-                [f"real(a(1:{m}), c_float)", f"real(a({m}+1:n-{ns}), c_float)",
-                 *[f"real({x}, c_float)" for x in sc], "r32", "status", "detail"],
-                ")", "          "))
-            out.extend(("        res(1) = real(r32, c_double)", "      end if"))
-        elif f64["shape"] == "fit":
-            out.append("      if (n < 2 .or. mod(n, 2) /= 0) return")
-            out.append("      if (lane == 64) then")
-            out.append(
-                "        call langley_fit(a(1:n/2), a(n/2+1:n), res(1), res(2), status, detail)"
-            )
-            out.append("      else")
-            out.append(
-                "        call langley_fit(real(a(1:n/2), c_float), real(a(n/2+1:n), c_float), &"
-            )
-            out.append("          r32, s32, status, detail)")
-            out.append("        res(1) = real(r32, c_double)")
-            out.append("        res(2) = real(s32, c_double)")
-            out.append("      end if")
-        else:
-            out.append("      if (n < 0) return")
-            out.append("      if (lane == 64) then")
-            out.append("        call magnitude_total(a(1:n), r64, status, detail)")
-            out.append("        res(1) = r64")
-            out.append("      else")
-            out.append("        call magnitude_total(real(a(1:n), c_float), r32, status, detail)")
-            out.append("        res(1) = real(r32, c_double)")
-            out.append("      end if")
+        _dispatch_case(b, funcs, out)
     out += [
         "    case default",
         "      known = .false.",
