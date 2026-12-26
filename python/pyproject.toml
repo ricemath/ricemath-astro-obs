@@ -49,4 +49,3 @@ manifest-path = "pyo3/Cargo.toml"
 python-source = "."
 python-packages = ["pyrmathastroobs"]
 features = ["pyo3/extension-module"]
-include = [{ path = "../vendor/generated/num-core/**/*", format = "sdist" }]
