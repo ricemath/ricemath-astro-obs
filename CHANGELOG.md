@@ -2,6 +2,7 @@
 
 ## Unreleased
 
+- Ada: the gate puts `$HOME/.local/opt/gnatcheck/gate-bin` first on `PATH` when it exists, so gnatcheck runs (the step still prints `SKIPPED: gnatcheck` where the tool is absent); a gnatcheck exit code other than 0 fails the gate and prints `gnatcheck.out` (or the tool messages); `ada/gnatcheck.rules` has the form `+RMetrics_Cyclomatic_Complexity:20`; `Evaluate` (magnitude), `Solve` (snr) and `Parse_Number` (settings) are split into helpers with the same calculations.
 - Ada: the AUnit tests now run in the gate (`GPR_PROJECT_PATH` has `/usr/share/gpr`; a missing gprbuild or AUnit fails the step and names the tool; the output has the count of tests run); `AB_Magnitude` and `ST_Magnitude` now use an exact base 10 logarithm (they were 1 ulp off), which a test that was never run had shown.
 - CI: the `gate` workflow runs on push only for `main`, `dev-*` and `release/**` branches and for tags (task branches are gated on the computer before merge); pull requests still run it; a new push cancels the older run of the same ref except for tags and release branches.
 - COBOL: the 16 dust and spectrum functions (`dust_extinction_ratio` to `log10_nu_l_nu`) in `RMCALL64` (double form only; the whole number that picks the curve, the air set or the convention is a `COMP-5` integer, with named constants in `RMASTRO.cpy`); `cobol/tests/dust_spectrum.cob` replays `tests/data/spectrum.tsv` and gives one invalid input each, `page_dust.cob` is the page example; sections in `cobol/README.md`.
