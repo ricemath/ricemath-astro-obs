@@ -620,6 +620,8 @@ GPR_PROJECT_PATH="${GPR_PROJECT_PATH:+$GPR_PROJECT_PATH:}/usr/share/gpr:/usr/loc
 export GPR_PROJECT_PATH
 # Ada tools are optional: a missing tool prints SKIPPED. The name is a variable on purpose.
 ada_missing() { ! command -v "$1" >/dev/null 2>&1; }
+# gnatcheck is installed in a folder that is not on the default PATH: use it first when it exists.
+if [ -d "$HOME/.local/opt/gnatcheck/gate-bin" ]; then PATH="$HOME/.local/opt/gnatcheck/gate-bin:$PATH"; export PATH; fi
 
 step "Ada: build with warnings as errors (ada/)"
 if ada_missing gprbuild; then echo "SKIPPED: gprbuild"
@@ -643,7 +645,13 @@ fi
 step "Ada: gnatcheck with ada/gnatcheck.rules"
 if ada_missing gnatcheck; then echo "SKIPPED: gnatcheck"
 else
-  (cd ada && gnatcheck -P ricemath_astro_obs.gpr -XRICEMATH_ADA_OBJ="$ADA_OBJ" -rules -from=gnatcheck.rules)
+  gc_rc=0
+  gc_log="$PWD/target/gnatcheck.stdout"
+  (cd ada && gnatcheck -P ricemath_astro_obs.gpr -XRICEMATH_ADA_OBJ="$ADA_OBJ" -rules -from=gnatcheck.rules) >"$gc_log" 2>&1 || gc_rc=$?
+  if [ "$gc_rc" -ne 0 ]; then
+    if [ -s "$ADA_OBJ/gnatcheck.out" ]; then cat "$ADA_OBJ/gnatcheck.out"; else cat "$gc_log"; fi
+    fail "gnatcheck exited with $gc_rc"
+  fi
 fi
 
 step "Ada: gnatprove level 2, silver, on the SPARK units"
