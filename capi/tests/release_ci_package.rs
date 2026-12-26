@@ -3,7 +3,10 @@
 use std::fs;
 
 fn workflow() -> String {
-    let path = format!("{}/../.github/workflows/release-ci.yml", env!("CARGO_MANIFEST_DIR"));
+    let path = format!(
+        "{}/../.github/workflows/release-ci.yml",
+        env!("CARGO_MANIFEST_DIR")
+    );
     fs::read_to_string(path).unwrap_or_default()
 }
 
@@ -31,9 +34,18 @@ fn given_release_ci_when_read_then_each_of_the_three_jobs_tests_the_unpacked_pac
     for name in ["native", "musl", "emulated"] {
         let body = job(&text, name);
         assert!(!body.is_empty(), "job {name} is missing");
-        assert!(body.contains("cargo package --no-verify --allow-dirty --locked"), "{name}");
-        assert!(body.contains("tar -xzf"), "{name}: the package is not unpacked");
-        assert!(body.contains("package-test"), "{name}: no target folder for the package test");
+        assert!(
+            body.contains("cargo package --no-verify --allow-dirty --locked"),
+            "{name}"
+        );
+        assert!(
+            body.contains("tar -xzf"),
+            "{name}: the package is not unpacked"
+        );
+        assert!(
+            body.contains("package-test"),
+            "{name}: no target folder for the package test"
+        );
         assert!(
             !body.contains("cargo test --release --locked --workspace\n"),
             "{name}: still tests the whole repository"
@@ -58,5 +70,8 @@ fn given_release_ci_when_read_then_the_windows_path_goes_through_cygpath() {
     let body = job(&workflow(), "native").to_owned();
     assert!(!body.is_empty(), "job native is missing");
     assert!(body.contains("cygpath -u"), "no cygpath");
-    assert!(body.contains("\"$RUNNER_OS\" = Windows"), "cygpath is not limited to Windows");
+    assert!(
+        body.contains("\"$RUNNER_OS\" = Windows"),
+        "cygpath is not limited to Windows"
+    );
 }
