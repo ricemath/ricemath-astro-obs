@@ -9,6 +9,7 @@
        01 WS-I BINARY-LONG.
        01 WS-J BINARY-LONG.
        01 WS-S BINARY-LONG.
+       01 WS-SEL PIC S9(9) COMP-5.
        01 WS-PADDED.
           05 WS-PAD OCCURS 64.
              10 WS-PAD-BITS BINARY-DOUBLE UNSIGNED.
@@ -247,6 +248,108 @@
                CALL STATIC "rm_astroobs_magnitude_total" USING BY REFERENCE LS-A(1)
                  BY VALUE WS-LEN BY REFERENCE LS-OUT(1) LS-DETAIL
                  RETURNING LS-RC
+             WHEN "dust_extinction_ratio"
+               IF LS-A(1) NOT = FUNCTION INTEGER-PART(LS-A(1))
+                  OR LS-A(1) < 0 OR LS-A(1) > 1000
+                  MOVE -1 TO WS-SEL
+               ELSE
+                  COMPUTE WS-SEL = LS-A(1)
+               END-IF
+               CALL STATIC "rm_astroobs_dust_extinction_ratio" USING BY VALUE WS-SEL WS-P(2) WS-P(3)
+                 BY REFERENCE LS-OUT(1) LS-DETAIL RETURNING LS-RC
+             WHEN "dust_extinction_coefficient"
+               IF LS-A(1) NOT = FUNCTION INTEGER-PART(LS-A(1))
+                  OR LS-A(1) < 0 OR LS-A(1) > 1000
+                  MOVE -1 TO WS-SEL
+               ELSE
+                  COMPUTE WS-SEL = LS-A(1)
+               END-IF
+               CALL STATIC "rm_astroobs_dust_extinction_coefficient" USING BY VALUE WS-SEL WS-P(2) WS-P(3)
+                 BY REFERENCE LS-OUT(1) LS-DETAIL RETURNING LS-RC
+             WHEN "dust_extinction_magnitude"
+               IF LS-A(1) NOT = FUNCTION INTEGER-PART(LS-A(1))
+                  OR LS-A(1) < 0 OR LS-A(1) > 1000
+                  MOVE -1 TO WS-SEL
+               ELSE
+                  COMPUTE WS-SEL = LS-A(1)
+               END-IF
+               CALL STATIC "rm_astroobs_dust_extinction_magnitude" USING BY VALUE WS-SEL WS-P(2) WS-P(3) WS-P(4)
+                 BY REFERENCE LS-OUT(1) LS-DETAIL RETURNING LS-RC
+             WHEN "flux_corrected_for_extinction"
+               CALL STATIC "rm_astroobs_flux_corrected_for_extinction" USING BY VALUE WS-P(1) WS-P(2)
+                 BY REFERENCE LS-OUT(1) LS-DETAIL RETURNING LS-RC
+             WHEN "colour_excess_from_line_ratio"
+               CALL STATIC "rm_astroobs_colour_excess_from_line_ratio" USING BY VALUE WS-P(1) WS-P(2) WS-P(3) WS-P(4)
+                 BY REFERENCE LS-OUT(1) LS-DETAIL RETURNING LS-RC
+             WHEN "stellar_colour_excess"
+               CALL STATIC "rm_astroobs_stellar_colour_excess" USING BY VALUE WS-P(1) WS-P(2)
+                 BY REFERENCE LS-OUT(1) LS-DETAIL RETURNING LS-RC
+             WHEN "air_refractivity"
+               IF LS-A(1) NOT = FUNCTION INTEGER-PART(LS-A(1))
+                  OR LS-A(1) < 0 OR LS-A(1) > 1000
+                  MOVE -1 TO WS-SEL
+               ELSE
+                  COMPUTE WS-SEL = LS-A(1)
+               END-IF
+               CALL STATIC "rm_astroobs_air_refractivity" USING BY VALUE WS-SEL WS-P(2)
+                 BY REFERENCE LS-OUT(1) LS-DETAIL RETURNING LS-RC
+             WHEN "air_wavelength_from_vacuum"
+               IF LS-A(1) NOT = FUNCTION INTEGER-PART(LS-A(1))
+                  OR LS-A(1) < 0 OR LS-A(1) > 1000
+                  MOVE -1 TO WS-SEL
+               ELSE
+                  COMPUTE WS-SEL = LS-A(1)
+               END-IF
+               CALL STATIC "rm_astroobs_air_wavelength_from_vacuum" USING BY VALUE WS-SEL WS-P(2)
+                 BY REFERENCE LS-OUT(1) LS-DETAIL RETURNING LS-RC
+             WHEN "vacuum_wavelength_from_air"
+               IF LS-A(1) NOT = FUNCTION INTEGER-PART(LS-A(1))
+                  OR LS-A(1) < 0 OR LS-A(1) > 1000
+                  MOVE -1 TO WS-SEL
+               ELSE
+                  COMPUTE WS-SEL = LS-A(1)
+               END-IF
+               CALL STATIC "rm_astroobs_vacuum_wavelength_from_air" USING BY VALUE WS-SEL WS-P(2)
+                 BY REFERENCE LS-OUT(1) LS-DETAIL RETURNING LS-RC
+             WHEN "velocity_from_redshift"
+               IF LS-A(1) NOT = FUNCTION INTEGER-PART(LS-A(1))
+                  OR LS-A(1) < 0 OR LS-A(1) > 1000
+                  MOVE -1 TO WS-SEL
+               ELSE
+                  COMPUTE WS-SEL = LS-A(1)
+               END-IF
+               CALL STATIC "rm_astroobs_velocity_from_redshift" USING BY VALUE WS-SEL WS-P(2)
+                 BY REFERENCE LS-OUT(1) LS-DETAIL RETURNING LS-RC
+             WHEN "redshift_from_velocity"
+               IF LS-A(1) NOT = FUNCTION INTEGER-PART(LS-A(1))
+                  OR LS-A(1) < 0 OR LS-A(1) > 1000
+                  MOVE -1 TO WS-SEL
+               ELSE
+                  COMPUTE WS-SEL = LS-A(1)
+               END-IF
+               CALL STATIC "rm_astroobs_redshift_from_velocity" USING BY VALUE WS-SEL WS-P(2)
+                 BY REFERENCE LS-OUT(1) LS-DETAIL RETURNING LS-RC
+             WHEN "velocity_from_wavelength"
+               IF LS-A(1) NOT = FUNCTION INTEGER-PART(LS-A(1))
+                  OR LS-A(1) < 0 OR LS-A(1) > 1000
+                  MOVE -1 TO WS-SEL
+               ELSE
+                  COMPUTE WS-SEL = LS-A(1)
+               END-IF
+               CALL STATIC "rm_astroobs_velocity_from_wavelength" USING BY VALUE WS-SEL WS-P(2) WS-P(3)
+                 BY REFERENCE LS-OUT(1) LS-DETAIL RETURNING LS-RC
+             WHEN "line_width_km_s"
+               CALL STATIC "rm_astroobs_line_width_km_s" USING BY VALUE WS-P(1) WS-P(2)
+                 BY REFERENCE LS-OUT(1) LS-DETAIL RETURNING LS-RC
+             WHEN "line_width_intrinsic"
+               CALL STATIC "rm_astroobs_line_width_intrinsic" USING BY VALUE WS-P(1) WS-P(2)
+                 BY REFERENCE LS-OUT(1) LS-DETAIL RETURNING LS-RC
+             WHEN "k_correction_power_law"
+               CALL STATIC "rm_astroobs_k_correction_power_law" USING BY VALUE WS-P(1) WS-P(2)
+                 BY REFERENCE LS-OUT(1) LS-DETAIL RETURNING LS-RC
+             WHEN "log10_nu_l_nu"
+               CALL STATIC "rm_astroobs_log10_nu_l_nu" USING BY VALUE WS-P(1) WS-P(2) WS-P(3)
+                 BY REFERENCE LS-OUT(1) LS-DETAIL RETURNING LS-RC
            END-EVALUATE
            GOBACK.
        END PROGRAM RMCALL64.

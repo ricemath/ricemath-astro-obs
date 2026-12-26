@@ -53,4 +53,4 @@ Go (`go/spectrum.go`), WebAssembly and JavaScript (function numbers 61 to 76), a
 
 ## Languages that have the functions in the C library and bindings
 
-All the functions with a number result are in the C library (`rm_astroobs_air_refractivity` and 9 more), C#, Java, Python (ctypes and pyo3), Perl, MATLAB/Octave and R: double only; air set 0 to 3 and convention 0 to 2 are whole numbers. Not offered anywhere: the const `SPEED_OF_LIGHT_KM_S` and the records `AirIndexSet` and `AirFormula` (use the set number). Not yet in Fortran, COBOL and the Excel XLL. No fault of the Rust code was found.
+All the functions with a number result are in the C library (`rm_astroobs_air_refractivity` and 9 more), C#, Java, Python (ctypes and pyo3), Perl, MATLAB/Octave and R: double only; air set 0 to 3 and convention 0 to 2 are whole numbers. Not offered anywhere: the const `SPEED_OF_LIGHT_KM_S` and the records `AirIndexSet` and `AirFormula` (use the set number). Fortran, COBOL and the Excel XLL have them too (COBOL: double only, named constants for the whole number). No fault of the Rust code was found.

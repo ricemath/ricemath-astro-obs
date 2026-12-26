@@ -40,7 +40,9 @@ Test: `cobol/build.sh` builds `target/cobol/uncertain64` (run with `tests/data/u
 
 ## Dust and spectrum functions
 
-The COBOL binding does not have the 16 functions of dust curves and spectrum conventions yet (`dust_extinction_ratio`, `dust_extinction_coefficient`, `dust_extinction_magnitude`, `flux_corrected_for_extinction`, `colour_excess_from_line_ratio`, `stellar_colour_excess`, `air_refractivity`, `air_wavelength_from_vacuum`, `vacuum_wavelength_from_air`, `velocity_from_redshift`, `redshift_from_velocity`, `velocity_from_wavelength`, `line_width_km_s`, `line_width_intrinsic`, `k_correction_power_law` and `log10_nu_l_nu`). The reason: nine of them take a whole number that picks the curve, the air set or the velocity convention, and none of them has a single-precision form, but the generated entries of The COBOL binding give each function a double and a single form. Call them from the C library, which has them.
+The COBOL binding has the 16 functions of dust curves and spectrum conventions (`dust_extinction_ratio`, `dust_extinction_coefficient`, `dust_extinction_magnitude`, `flux_corrected_for_extinction`, `colour_excess_from_line_ratio`, `stellar_colour_excess`, `air_refractivity`, `air_wavelength_from_vacuum`, `vacuum_wavelength_from_air`, `velocity_from_redshift`, `redshift_from_velocity`, `velocity_from_wavelength`, `line_width_km_s`, `line_width_intrinsic`, `k_correction_power_law` and `log10_nu_l_nu`). None of them has a single-precision form, so only `RMCALL64` has them. Nine of them take a whole number first: a dust curve, an air set or a velocity convention. Give it as one of the named constants of `cobol/copy/RMASTRO.cpy` in `WS-A(1)`: `RM-CURVE-CCM89`, `RM-CURVE-CCM89-ODONNELL94`, `RM-CURVE-CALZETTI00`, `RM-CURVE-SMC-BAR-G03`, `RM-AIR-CIDDOR-1996`, `RM-AIR-PECK-REEDER`, `RM-AIR-EDLEN-1953`, `RM-AIR-IUGG-1999`, `RM-VELOCITY-RADIO`, `RM-VELOCITY-OPTICAL` and `RM-VELOCITY-RELATIVISTIC`. The generator `cobol/tools/gen_cobol.py` turns that number into a `COMP-5` integer for the C call. The test `cobol/tests/dust_spectrum.cob` replays `tests/data/spectrum.tsv` (128 rows), checks the dust identities and gives one invalid input for each function.
+
+The example `cobol/tests/page_dust.cob` has the vacuum wavelength 5000 angstrom in standard air (Ciddor 1996) and the CCM89 ratio at 0.55 micrometre; the gate checks its output (`PAGE DUST OK`).
 
 ## Settings
 
@@ -1637,9 +1639,392 @@ Each section below is a call of `RMCALL64` (double) or `RMCALL32` (single). The 
 
 **Errors:** Fails with `InvalidInput` when `optical_depth` is not finite or is below 0, or `airmass` is not finite or is below 1. Fails with `NoValue` when the result is not finite. `WS-RC` is 0 when the call is good. Another value is the status code of the C library, and `RM-ASTROOBS-ERROR-DETAIL` has the field and the reason. A failed call leaves `WS-OUTS` unchanged.
 
-Not in this language: `dust_extinction_ratio`, `dust_extinction_coefficient`, `dust_extinction_magnitude`, `flux_corrected_for_extinction`, `colour_excess_from_line_ratio`, `stellar_colour_excess`, `air_refractivity`, `air_wavelength_from_vacuum`, `vacuum_wavelength_from_air`, `velocity_from_redshift`, `redshift_from_velocity`, `velocity_from_wavelength`, `line_width_km_s`, `line_width_intrinsic`, `k_correction_power_law`, `log10_nu_l_nu`, `dust_extinction_ratio_with`, `dust_extinction_coefficient_with`, `dust_extinction_magnitude_with`, `stellar_colour_excess_with`, `air_refractivity_with`, `air_wavelength_from_vacuum_with`, `vacuum_wavelength_from_air_with`, `velocity_from_redshift_with`, `redshift_from_velocity_with`, `velocity_from_wavelength_with`, `ab_magnitude_with`, `flux_density_from_ab_with`, `st_magnitude_with`, `flux_density_from_st_with`, `dawes_limit_with`, `seeing_fwhm_fried_with`, `seeing_fwhm_power_with`, `rayleigh_optical_depth_with`.
+### `dust_extinction_ratio`
 
-The functions that take a whole number to pick a curve, an air set or a velocity convention, and the forms with `_with` that take a settings record, are in the C library, the Rust crate and other packages.
+**In plain words:** Gives A(lambda) / A(V) for a curve (`CCM89`, `CCM89_ODONNELL94` or `CALZETTI00` or `SMC_BAR_G03`, valid 3.3 <= x < 8.4 per micron) at a wavelength in micron. A wavelength outside the range of the curve is an error. Example: `dust_extinction_ratio(&CCM89.into(), 1.0 / 1.82, 3.1)` gives 1.
+
+**COBOL call:** `CALL STATIC "RMCALL64" USING WS-NAME WS-N WS-ARGS WS-OUTS RM-ASTROOBS-ERROR-DETAIL WS-RC` with `WS-NAME` set to `dust_extinction_ratio`. Only the double form exists: there is no `RMCALL32` entry for this function, because the C library has no single-precision twin.
+
+```cobol
+           MOVE "dust_extinction_ratio" TO WS-NAME
+           MOVE 3 TO WS-N
+           MOVE RM-CURVE-CCM89 TO WS-A(1)
+           MOVE <wavelength_um> TO WS-A(2)
+           MOVE <r_v> TO WS-A(3)
+```
+
+**Types:** `WS-NAME` is `PIC X(40)`, `WS-N` is `BINARY-LONG`, `WS-ARGS` is a table of up to 64 `COMP-2`, `WS-OUTS` is a table of 2 `COMP-2`, `WS-RC` is `BINARY-LONG`.
+
+**Inputs:**
+- `curve`: a whole number that picks the dust curve: `RM-CURVE-CCM89` (0), `RM-CURVE-CCM89-ODONNELL94` (1), `RM-CURVE-CALZETTI00` (2) or `RM-CURVE-SMC-BAR-G03` (3). Put it in `WS-A(1)` as a whole number; the dispatcher turns it into a `COMP-5` integer for the C call, and any other value fails with `InvalidInput`.
+- `wavelength_um`: the wavelength in micrometres, inside the range of the curve.
+- `r_v`: the ratio R_V of the curve, in its range.
+
+**Result:** `WS-OUT(1)` has the value. Result: dimensionless.
+
+**Errors:** Fails with `InvalidInput` when `curve` is not known, or `wavelength_um` or `r_v` is outside the range of the curve. `WS-RC` is 0 when the call is good. Another value is the status code of the C library, and `RM-ASTROOBS-ERROR-DETAIL` has the field and the reason. A failed call leaves `WS-OUTS` unchanged.
+
+### `dust_extinction_coefficient`
+
+**In plain words:** Gives k(lambda) = A(lambda) / E(B-V), that is `r_v` times [dust_extinction_ratio](#dust_extinction_ratio). Example: `dust_extinction_coefficient(&CCM89.into(), 0.55, 3.1)` gives about 3.1.
+
+**COBOL call:** `CALL STATIC "RMCALL64" USING WS-NAME WS-N WS-ARGS WS-OUTS RM-ASTROOBS-ERROR-DETAIL WS-RC` with `WS-NAME` set to `dust_extinction_coefficient`. Only the double form exists: there is no `RMCALL32` entry for this function, because the C library has no single-precision twin.
+
+```cobol
+           MOVE "dust_extinction_coefficient" TO WS-NAME
+           MOVE 3 TO WS-N
+           MOVE RM-CURVE-CCM89 TO WS-A(1)
+           MOVE <wavelength_um> TO WS-A(2)
+           MOVE <r_v> TO WS-A(3)
+```
+
+**Types:** `WS-NAME` is `PIC X(40)`, `WS-N` is `BINARY-LONG`, `WS-ARGS` is a table of up to 64 `COMP-2`, `WS-OUTS` is a table of 2 `COMP-2`, `WS-RC` is `BINARY-LONG`.
+
+**Inputs:**
+- `curve`: a whole number that picks the dust curve: `RM-CURVE-CCM89` (0), `RM-CURVE-CCM89-ODONNELL94` (1), `RM-CURVE-CALZETTI00` (2) or `RM-CURVE-SMC-BAR-G03` (3). Put it in `WS-A(1)` as a whole number; the dispatcher turns it into a `COMP-5` integer for the C call, and any other value fails with `InvalidInput`.
+- `wavelength_um`: the wavelength in micrometres, inside the range of the curve.
+- `r_v`: the ratio R_V of the curve, in its range.
+
+**Result:** `WS-OUT(1)` has the value. Result: dimensionless.
+
+**Errors:** Fails with `InvalidInput` when `curve` is not known, or `wavelength_um` or `r_v` is outside the range of the curve. `WS-RC` is 0 when the call is good. Another value is the status code of the C library, and `RM-ASTROOBS-ERROR-DETAIL` has the field and the reason. A failed call leaves `WS-OUTS` unchanged.
+
+### `dust_extinction_magnitude`
+
+**In plain words:** Gives the extinction in magnitudes, k(lambda) E(B-V), for any finite colour excess. Example: `dust_extinction_magnitude(&CCM89.into(), 0.55, 3.1, 0.1)`.
+
+**COBOL call:** `CALL STATIC "RMCALL64" USING WS-NAME WS-N WS-ARGS WS-OUTS RM-ASTROOBS-ERROR-DETAIL WS-RC` with `WS-NAME` set to `dust_extinction_magnitude`. Only the double form exists: there is no `RMCALL32` entry for this function, because the C library has no single-precision twin.
+
+```cobol
+           MOVE "dust_extinction_magnitude" TO WS-NAME
+           MOVE 4 TO WS-N
+           MOVE RM-CURVE-CCM89 TO WS-A(1)
+           MOVE <wavelength_um> TO WS-A(2)
+           MOVE <r_v> TO WS-A(3)
+           MOVE <colour_excess> TO WS-A(4)
+```
+
+**Types:** `WS-NAME` is `PIC X(40)`, `WS-N` is `BINARY-LONG`, `WS-ARGS` is a table of up to 64 `COMP-2`, `WS-OUTS` is a table of 2 `COMP-2`, `WS-RC` is `BINARY-LONG`.
+
+**Inputs:**
+- `curve`: a whole number that picks the dust curve: `RM-CURVE-CCM89` (0), `RM-CURVE-CCM89-ODONNELL94` (1), `RM-CURVE-CALZETTI00` (2) or `RM-CURVE-SMC-BAR-G03` (3). Put it in `WS-A(1)` as a whole number; the dispatcher turns it into a `COMP-5` integer for the C call, and any other value fails with `InvalidInput`.
+- `wavelength_um`: the wavelength in micrometres.
+- `r_v`: the ratio R_V of the curve.
+- `colour_excess`: the colour excess E(B-V), in magnitudes.
+
+**Result:** `WS-OUT(1)` has the value. Result: magnitudes.
+
+**Errors:** Fails with `InvalidInput` when `curve` is not known, or `wavelength_um`, `r_v` or `colour_excess` is outside its range. `WS-RC` is 0 when the call is good. Another value is the status code of the C library, and `RM-ASTROOBS-ERROR-DETAIL` has the field and the reason. A failed call leaves `WS-OUTS` unchanged.
+
+### `flux_corrected_for_extinction`
+
+**In plain words:** Multiplies a flux by 10^(0.4 A), the flux before the dust. Any flux unit. Example: `flux_corrected_for_extinction(1.0, 2.5)` gives 10.
+
+**COBOL call:** `CALL STATIC "RMCALL64" USING WS-NAME WS-N WS-ARGS WS-OUTS RM-ASTROOBS-ERROR-DETAIL WS-RC` with `WS-NAME` set to `flux_corrected_for_extinction`. Only the double form exists: there is no `RMCALL32` entry for this function, because the C library has no single-precision twin.
+
+```cobol
+           MOVE "flux_corrected_for_extinction" TO WS-NAME
+           MOVE 2 TO WS-N
+           MOVE <flux> TO WS-A(1)
+           MOVE <extinction_magnitude> TO WS-A(2)
+```
+
+**Types:** `WS-NAME` is `PIC X(40)`, `WS-N` is `BINARY-LONG`, `WS-ARGS` is a table of up to 64 `COMP-2`, `WS-OUTS` is a table of 2 `COMP-2`, `WS-RC` is `BINARY-LONG`.
+
+**Inputs:**
+- `flux`: the observed flux, in any unit; it can be negative.
+- `extinction_magnitude`: the extinction, in magnitudes.
+
+**Result:** `WS-OUT(1)` has the value. Result: the unit of the flux.
+
+**Errors:** Fails with `InvalidInput` when `flux` or `extinction_magnitude` is not finite. `WS-RC` is 0 when the call is good. Another value is the status code of the C library, and `RM-ASTROOBS-ERROR-DETAIL` has the field and the reason. A failed call leaves `WS-OUTS` unchanged.
+
+### `colour_excess_from_line_ratio`
+
+**In plain words:** Gives E(B-V) from an observed and an intrinsic line ratio (for the Balmer decrement H-alpha over H-beta) and the k values of the two lines. Equal k values are an error. Example: `colour_excess_from_line_ratio(2.86, 2.86, 2.5, 3.6)` gives 0.
+
+**COBOL call:** `CALL STATIC "RMCALL64" USING WS-NAME WS-N WS-ARGS WS-OUTS RM-ASTROOBS-ERROR-DETAIL WS-RC` with `WS-NAME` set to `colour_excess_from_line_ratio`. Only the double form exists: there is no `RMCALL32` entry for this function, because the C library has no single-precision twin.
+
+```cobol
+           MOVE "colour_excess_from_line_ratio" TO WS-NAME
+           MOVE 4 TO WS-N
+           MOVE <observed_ratio> TO WS-A(1)
+           MOVE <intrinsic_ratio> TO WS-A(2)
+           MOVE <k_numerator> TO WS-A(3)
+           MOVE <k_denominator> TO WS-A(4)
+```
+
+**Types:** `WS-NAME` is `PIC X(40)`, `WS-N` is `BINARY-LONG`, `WS-ARGS` is a table of up to 64 `COMP-2`, `WS-OUTS` is a table of 2 `COMP-2`, `WS-RC` is `BINARY-LONG`.
+
+**Inputs:**
+- `observed_ratio`: the observed ratio of the two lines, above 0.
+- `intrinsic_ratio`: the intrinsic ratio, above 0.
+- `k_numerator`: the curve value k at the first line.
+- `k_denominator`: the curve value k at the second line.
+
+**Result:** `WS-OUT(1)` has the value. Result: magnitudes.
+
+**Errors:** Fails with `InvalidInput` when a ratio is not finite or is not above 0. It fails with `NoValue` when the two k values are equal. `WS-RC` is 0 when the call is good. Another value is the status code of the C library, and `RM-ASTROOBS-ERROR-DETAIL` has the field and the reason. A failed call leaves `WS-OUTS` unchanged.
+
+### `stellar_colour_excess`
+
+**In plain words:** Gives the stellar colour excess as the nebular colour excess times a factor; `STELLAR_TO_NEBULAR_CALZETTI00` is 0.44. Example: `stellar_colour_excess(1.0, STELLAR_TO_NEBULAR_CALZETTI00)` gives 0.44.
+
+**COBOL call:** `CALL STATIC "RMCALL64" USING WS-NAME WS-N WS-ARGS WS-OUTS RM-ASTROOBS-ERROR-DETAIL WS-RC` with `WS-NAME` set to `stellar_colour_excess`. Only the double form exists: there is no `RMCALL32` entry for this function, because the C library has no single-precision twin.
+
+```cobol
+           MOVE "stellar_colour_excess" TO WS-NAME
+           MOVE 2 TO WS-N
+           MOVE <nebular_colour_excess> TO WS-A(1)
+           MOVE <stellar_to_nebular> TO WS-A(2)
+```
+
+**Types:** `WS-NAME` is `PIC X(40)`, `WS-N` is `BINARY-LONG`, `WS-ARGS` is a table of up to 64 `COMP-2`, `WS-OUTS` is a table of 2 `COMP-2`, `WS-RC` is `BINARY-LONG`.
+
+**Inputs:**
+- `nebular_colour_excess`: the colour excess of the gas, in magnitudes.
+- `stellar_to_nebular`: the ratio of the stellar to the nebular excess, above 0.
+
+**Result:** `WS-OUT(1)` has the value. Result: magnitudes.
+
+**Errors:** Fails with `InvalidInput` when `nebular_colour_excess` is not finite, or `stellar_to_nebular` is not above 0. `WS-RC` is 0 when the call is good. Another value is the status code of the C library, and `RM-ASTROOBS-ERROR-DETAIL` has the field and the reason. A failed call leaves `WS-OUTS` unchanged.
+
+### `air_refractivity`
+
+**In plain words:** Gives n - 1 of air (not n) at a vacuum wavelength in angstrom (at least 2000) for a named set: `AIR_CIDDOR_1996`, `AIR_PECK_REEDER`, `AIR_EDLEN_1953` or `AIR_IUGG_1999`. 1 plus the result is the `index` of `refraction_from_true`. The sets do not all describe the same air: convert back with the set that converted. Example: `air_refractivity(&AIR_CIDDOR_1996, 5000.0)` gives about 2.79e-4.
+
+**COBOL call:** `CALL STATIC "RMCALL64" USING WS-NAME WS-N WS-ARGS WS-OUTS RM-ASTROOBS-ERROR-DETAIL WS-RC` with `WS-NAME` set to `air_refractivity`. Only the double form exists: there is no `RMCALL32` entry for this function, because the C library has no single-precision twin.
+
+```cobol
+           MOVE "air_refractivity" TO WS-NAME
+           MOVE 2 TO WS-N
+           MOVE RM-AIR-CIDDOR-1996 TO WS-A(1)
+           MOVE <vacuum_wavelength> TO WS-A(2)
+```
+
+**Types:** `WS-NAME` is `PIC X(40)`, `WS-N` is `BINARY-LONG`, `WS-ARGS` is a table of up to 64 `COMP-2`, `WS-OUTS` is a table of 2 `COMP-2`, `WS-RC` is `BINARY-LONG`.
+
+**Inputs:**
+- `set`: a whole number that picks the air set: `RM-AIR-CIDDOR-1996` (0), `RM-AIR-PECK-REEDER` (1), `RM-AIR-EDLEN-1953` (2) or `RM-AIR-IUGG-1999` (3). Put it in `WS-A(1)` as a whole number; the dispatcher turns it into a `COMP-5` integer for the C call, and any other value fails with `InvalidInput`.
+- `vacuum_wavelength`: the vacuum wavelength in angstrom, inside the range of the set.
+
+**Result:** `WS-OUT(1)` has the value. Result: dimensionless (vacuum wavelength in angstrom).
+
+**Errors:** Fails with `InvalidInput` when `set` is not known, or `vacuum_wavelength` is outside the range of the set. `WS-RC` is 0 when the call is good. Another value is the status code of the C library, and `RM-ASTROOBS-ERROR-DETAIL` has the field and the reason. A failed call leaves `WS-OUTS` unchanged.
+
+### `air_wavelength_from_vacuum`
+
+**In plain words:** Gives the air wavelength (angstrom) of a vacuum wavelength: vacuum / n. Sets that give n from the air wavelength are solved by iteration. Example: `air_wavelength_from_vacuum(&AIR_IUGG_1999, 5000.0)` gives about 4998.6.
+
+**COBOL call:** `CALL STATIC "RMCALL64" USING WS-NAME WS-N WS-ARGS WS-OUTS RM-ASTROOBS-ERROR-DETAIL WS-RC` with `WS-NAME` set to `air_wavelength_from_vacuum`. Only the double form exists: there is no `RMCALL32` entry for this function, because the C library has no single-precision twin.
+
+```cobol
+           MOVE "air_wavelength_from_vacuum" TO WS-NAME
+           MOVE 2 TO WS-N
+           MOVE RM-AIR-CIDDOR-1996 TO WS-A(1)
+           MOVE <vacuum_wavelength> TO WS-A(2)
+```
+
+**Types:** `WS-NAME` is `PIC X(40)`, `WS-N` is `BINARY-LONG`, `WS-ARGS` is a table of up to 64 `COMP-2`, `WS-OUTS` is a table of 2 `COMP-2`, `WS-RC` is `BINARY-LONG`.
+
+**Inputs:**
+- `set`: a whole number that picks the air set: `RM-AIR-CIDDOR-1996` (0), `RM-AIR-PECK-REEDER` (1), `RM-AIR-EDLEN-1953` (2) or `RM-AIR-IUGG-1999` (3). Put it in `WS-A(1)` as a whole number; the dispatcher turns it into a `COMP-5` integer for the C call, and any other value fails with `InvalidInput`.
+- `vacuum_wavelength`: the vacuum wavelength in angstrom, inside the range of the set.
+
+**Result:** `WS-OUT(1)` has the value. Result: angstrom.
+
+**Errors:** Fails with `InvalidInput` when `set` is not known, or `vacuum_wavelength` is outside the range of the set. `WS-RC` is 0 when the call is good. Another value is the status code of the C library, and `RM-ASTROOBS-ERROR-DETAIL` has the field and the reason. A failed call leaves `WS-OUTS` unchanged.
+
+### `vacuum_wavelength_from_air`
+
+**In plain words:** Gives the vacuum wavelength (angstrom) of an air wavelength: air * n. Use the set that made the air wavelength. Example: `vacuum_wavelength_from_air(&AIR_EDLEN_1953, 6562.8)` gives about 6564.6.
+
+**COBOL call:** `CALL STATIC "RMCALL64" USING WS-NAME WS-N WS-ARGS WS-OUTS RM-ASTROOBS-ERROR-DETAIL WS-RC` with `WS-NAME` set to `vacuum_wavelength_from_air`. Only the double form exists: there is no `RMCALL32` entry for this function, because the C library has no single-precision twin.
+
+```cobol
+           MOVE "vacuum_wavelength_from_air" TO WS-NAME
+           MOVE 2 TO WS-N
+           MOVE RM-AIR-CIDDOR-1996 TO WS-A(1)
+           MOVE <air_wavelength> TO WS-A(2)
+```
+
+**Types:** `WS-NAME` is `PIC X(40)`, `WS-N` is `BINARY-LONG`, `WS-ARGS` is a table of up to 64 `COMP-2`, `WS-OUTS` is a table of 2 `COMP-2`, `WS-RC` is `BINARY-LONG`.
+
+**Inputs:**
+- `set`: a whole number that picks the air set: `RM-AIR-CIDDOR-1996` (0), `RM-AIR-PECK-REEDER` (1), `RM-AIR-EDLEN-1953` (2) or `RM-AIR-IUGG-1999` (3). Put it in `WS-A(1)` as a whole number; the dispatcher turns it into a `COMP-5` integer for the C call, and any other value fails with `InvalidInput`.
+- `air_wavelength`: the wavelength in air in angstrom, inside the range of the set.
+
+**Result:** `WS-OUT(1)` has the value. Result: angstrom.
+
+**Errors:** Fails with `InvalidInput` when `set` is not known, or `air_wavelength` is outside the range of the set. `WS-RC` is 0 when the call is good. Another value is the status code of the C library, and `RM-ASTROOBS-ERROR-DETAIL` has the field and the reason. A failed call leaves `WS-OUTS` unchanged.
+
+### `velocity_from_redshift`
+
+**In plain words:** Gives the velocity in km/s of a redshift z (above -1) for `VelocityConvention::Radio`, `Optical` or `Relativistic`; a positive velocity is a receding source. Example: `velocity_from_redshift(VelocityConvention::Radio, 1.0)` gives 149896.229.
+
+**COBOL call:** `CALL STATIC "RMCALL64" USING WS-NAME WS-N WS-ARGS WS-OUTS RM-ASTROOBS-ERROR-DETAIL WS-RC` with `WS-NAME` set to `velocity_from_redshift`. Only the double form exists: there is no `RMCALL32` entry for this function, because the C library has no single-precision twin.
+
+```cobol
+           MOVE "velocity_from_redshift" TO WS-NAME
+           MOVE 2 TO WS-N
+           MOVE RM-VELOCITY-OPTICAL TO WS-A(1)
+           MOVE <redshift> TO WS-A(2)
+```
+
+**Types:** `WS-NAME` is `PIC X(40)`, `WS-N` is `BINARY-LONG`, `WS-ARGS` is a table of up to 64 `COMP-2`, `WS-OUTS` is a table of 2 `COMP-2`, `WS-RC` is `BINARY-LONG`.
+
+**Inputs:**
+- `convention`: a whole number that picks the velocity convention: `RM-VELOCITY-RADIO` (0), `RM-VELOCITY-OPTICAL` (1) or `RM-VELOCITY-RELATIVISTIC` (2). Put it in `WS-A(1)` as a whole number; the dispatcher turns it into a `COMP-5` integer for the C call, and any other value fails with `InvalidInput`.
+- `redshift`: the redshift z, above -1.
+
+**Result:** `WS-OUT(1)` has the value. Result: km/s.
+
+**Errors:** Fails with `InvalidInput` when `convention` is not known, or `redshift` is not finite or is not above -1. `WS-RC` is 0 when the call is good. Another value is the status code of the C library, and `RM-ASTROOBS-ERROR-DETAIL` has the field and the reason. A failed call leaves `WS-OUTS` unchanged.
+
+### `redshift_from_velocity`
+
+**In plain words:** The inverse of [velocity_from_redshift](#velocity_from_redshift). To change a velocity from one convention to another, take the redshift with the first and the velocity with the second. Example: `redshift_from_velocity(VelocityConvention::Optical, 29979.2458)` gives 0.1.
+
+**COBOL call:** `CALL STATIC "RMCALL64" USING WS-NAME WS-N WS-ARGS WS-OUTS RM-ASTROOBS-ERROR-DETAIL WS-RC` with `WS-NAME` set to `redshift_from_velocity`. Only the double form exists: there is no `RMCALL32` entry for this function, because the C library has no single-precision twin.
+
+```cobol
+           MOVE "redshift_from_velocity" TO WS-NAME
+           MOVE 2 TO WS-N
+           MOVE RM-VELOCITY-OPTICAL TO WS-A(1)
+           MOVE <velocity_km_s> TO WS-A(2)
+```
+
+**Types:** `WS-NAME` is `PIC X(40)`, `WS-N` is `BINARY-LONG`, `WS-ARGS` is a table of up to 64 `COMP-2`, `WS-OUTS` is a table of 2 `COMP-2`, `WS-RC` is `BINARY-LONG`.
+
+**Inputs:**
+- `convention`: a whole number that picks the velocity convention: `RM-VELOCITY-RADIO` (0), `RM-VELOCITY-OPTICAL` (1) or `RM-VELOCITY-RELATIVISTIC` (2). Put it in `WS-A(1)` as a whole number; the dispatcher turns it into a `COMP-5` integer for the C call, and any other value fails with `InvalidInput`.
+- `velocity_km_s`: the velocity in km/s, below the speed of light.
+
+**Result:** `WS-OUT(1)` has the value. Result: dimensionless.
+
+**Errors:** Fails with `InvalidInput` when `convention` is not known, or `velocity_km_s` is not finite or is not below the speed of light. `WS-RC` is 0 when the call is good. Another value is the status code of the C library, and `RM-ASTROOBS-ERROR-DETAIL` has the field and the reason. A failed call leaves `WS-OUTS` unchanged.
+
+### `velocity_from_wavelength`
+
+**In plain words:** Gives the velocity in km/s of a vacuum wavelength against a rest wavelength (same unit) for a convention. Example: `velocity_from_wavelength(VelocityConvention::Optical, 6600.0, 6562.8)` gives about 1699 km/s.
+
+**COBOL call:** `CALL STATIC "RMCALL64" USING WS-NAME WS-N WS-ARGS WS-OUTS RM-ASTROOBS-ERROR-DETAIL WS-RC` with `WS-NAME` set to `velocity_from_wavelength`. Only the double form exists: there is no `RMCALL32` entry for this function, because the C library has no single-precision twin.
+
+```cobol
+           MOVE "velocity_from_wavelength" TO WS-NAME
+           MOVE 3 TO WS-N
+           MOVE RM-VELOCITY-OPTICAL TO WS-A(1)
+           MOVE <wavelength> TO WS-A(2)
+           MOVE <rest_wavelength> TO WS-A(3)
+```
+
+**Types:** `WS-NAME` is `PIC X(40)`, `WS-N` is `BINARY-LONG`, `WS-ARGS` is a table of up to 64 `COMP-2`, `WS-OUTS` is a table of 2 `COMP-2`, `WS-RC` is `BINARY-LONG`.
+
+**Inputs:**
+- `convention`: a whole number that picks the velocity convention: `RM-VELOCITY-RADIO` (0), `RM-VELOCITY-OPTICAL` (1) or `RM-VELOCITY-RELATIVISTIC` (2). Put it in `WS-A(1)` as a whole number; the dispatcher turns it into a `COMP-5` integer for the C call, and any other value fails with `InvalidInput`.
+- `wavelength`: the observed wavelength in angstrom, above 0.
+- `rest_wavelength`: the rest wavelength in angstrom, above 0.
+
+**Result:** `WS-OUT(1)` has the value. Result: km/s (wavelengths in angstrom).
+
+**Errors:** Fails with `InvalidInput` when `convention` is not known, or a wavelength is not finite or is not above 0. `WS-RC` is 0 when the call is good. Another value is the status code of the C library, and `RM-ASTROOBS-ERROR-DETAIL` has the field and the reason. A failed call leaves `WS-OUTS` unchanged.
+
+### `line_width_km_s`
+
+**In plain words:** Gives the width of a line in km/s: C times width / wavelength. First order, for a width much smaller than the wavelength. Example: `line_width_km_s(1.0, 5000.0)` gives 59.958 km/s.
+
+**COBOL call:** `CALL STATIC "RMCALL64" USING WS-NAME WS-N WS-ARGS WS-OUTS RM-ASTROOBS-ERROR-DETAIL WS-RC` with `WS-NAME` set to `line_width_km_s`. Only the double form exists: there is no `RMCALL32` entry for this function, because the C library has no single-precision twin.
+
+```cobol
+           MOVE "line_width_km_s" TO WS-NAME
+           MOVE 2 TO WS-N
+           MOVE <width> TO WS-A(1)
+           MOVE <wavelength> TO WS-A(2)
+```
+
+**Types:** `WS-NAME` is `PIC X(40)`, `WS-N` is `BINARY-LONG`, `WS-ARGS` is a table of up to 64 `COMP-2`, `WS-OUTS` is a table of 2 `COMP-2`, `WS-RC` is `BINARY-LONG`.
+
+**Inputs:**
+- `width`: the width of the line, in the unit of the wavelength, 0 or above.
+- `wavelength`: the wavelength of the line, above 0.
+
+**Result:** `WS-OUT(1)` has the value. Result: km/s (width and wavelength in one unit).
+
+**Errors:** Fails with `InvalidInput` when `width` is below 0 or `wavelength` is not above 0, or one is not finite. `WS-RC` is 0 when the call is good. Another value is the status code of the C library, and `RM-ASTROOBS-ERROR-DETAIL` has the field and the reason. A failed call leaves `WS-OUTS` unchanged.
+
+### `line_width_intrinsic`
+
+**In plain words:** Removes the instrument width in quadrature from the observed width (same unit and kind). An instrument width above the observed one is an error. Example: `line_width_intrinsic(5.0, 3.0)` gives 4.
+
+**COBOL call:** `CALL STATIC "RMCALL64" USING WS-NAME WS-N WS-ARGS WS-OUTS RM-ASTROOBS-ERROR-DETAIL WS-RC` with `WS-NAME` set to `line_width_intrinsic`. Only the double form exists: there is no `RMCALL32` entry for this function, because the C library has no single-precision twin.
+
+```cobol
+           MOVE "line_width_intrinsic" TO WS-NAME
+           MOVE 2 TO WS-N
+           MOVE <observed_width> TO WS-A(1)
+           MOVE <instrumental_width> TO WS-A(2)
+```
+
+**Types:** `WS-NAME` is `PIC X(40)`, `WS-N` is `BINARY-LONG`, `WS-ARGS` is a table of up to 64 `COMP-2`, `WS-OUTS` is a table of 2 `COMP-2`, `WS-RC` is `BINARY-LONG`.
+
+**Inputs:**
+- `observed_width`: the observed width, 0 or above.
+- `instrumental_width`: the width of the instrument, 0 or above, in the same unit.
+
+**Result:** `WS-OUT(1)` has the value. Result: the unit of the widths.
+
+**Errors:** Fails with `InvalidInput` when a width is not finite or is below 0. It fails with `NoValue` when the instrument width is larger than the observed width. `WS-RC` is 0 when the call is good. Another value is the status code of the C library, and `RM-ASTROOBS-ERROR-DETAIL` has the field and the reason. A failed call leaves `WS-OUTS` unchanged.
+
+### `k_correction_power_law`
+
+**In plain words:** Gives K = -2.5 (1 + alpha) log10(1 + z) in magnitudes for a power law L_nu proportional to nu^alpha, in the sense m = M + DM + K. For f_lambda proportional to lambda^beta, alpha = -2 - beta. Example: `k_correction_power_law(1.0, 0.0)` gives -0.7526.
+
+**COBOL call:** `CALL STATIC "RMCALL64" USING WS-NAME WS-N WS-ARGS WS-OUTS RM-ASTROOBS-ERROR-DETAIL WS-RC` with `WS-NAME` set to `k_correction_power_law`. Only the double form exists: there is no `RMCALL32` entry for this function, because the C library has no single-precision twin.
+
+```cobol
+           MOVE "k_correction_power_law" TO WS-NAME
+           MOVE 2 TO WS-N
+           MOVE <redshift> TO WS-A(1)
+           MOVE <spectral_index> TO WS-A(2)
+```
+
+**Types:** `WS-NAME` is `PIC X(40)`, `WS-N` is `BINARY-LONG`, `WS-ARGS` is a table of up to 64 `COMP-2`, `WS-OUTS` is a table of 2 `COMP-2`, `WS-RC` is `BINARY-LONG`.
+
+**Inputs:**
+- `redshift`: the redshift z, 0 or above.
+- `spectral_index`: the spectral index of the power law.
+
+**Result:** `WS-OUT(1)` has the value. Result: magnitudes.
+
+**Errors:** Fails with `InvalidInput` when `redshift` is below 0 or an input is not finite. `WS-RC` is 0 when the call is good. Another value is the status code of the C library, and `RM-ASTROOBS-ERROR-DETAIL` has the field and the reason. A failed call leaves `WS-OUTS` unchanged.
+
+### `log10_nu_l_nu`
+
+**In plain words:** Gives log10 of nu L_nu in erg/s from the observed flux density in jansky, the observed wavelength in angstrom and the luminosity distance in parsec. The redshift cancels, so it is no argument. Example: `log10_nu_l_nu(1.0, 5000.0, 1.0e6)` adds 1 when the flux density grows by 10.
+
+**COBOL call:** `CALL STATIC "RMCALL64" USING WS-NAME WS-N WS-ARGS WS-OUTS RM-ASTROOBS-ERROR-DETAIL WS-RC` with `WS-NAME` set to `log10_nu_l_nu`. Only the double form exists: there is no `RMCALL32` entry for this function, because the C library has no single-precision twin.
+
+```cobol
+           MOVE "log10_nu_l_nu" TO WS-NAME
+           MOVE 3 TO WS-N
+           MOVE <flux_density_jy> TO WS-A(1)
+           MOVE <wavelength> TO WS-A(2)
+           MOVE <luminosity_distance_pc> TO WS-A(3)
+```
+
+**Types:** `WS-NAME` is `PIC X(40)`, `WS-N` is `BINARY-LONG`, `WS-ARGS` is a table of up to 64 `COMP-2`, `WS-OUTS` is a table of 2 `COMP-2`, `WS-RC` is `BINARY-LONG`.
+
+**Inputs:**
+- `flux_density_jy`: the flux density in Jy, above 0.
+- `wavelength`: the wavelength in angstrom, above 0.
+- `luminosity_distance_pc`: the luminosity distance in parsec, above 0.
+
+**Result:** `WS-OUT(1)` has the value. Result: the log10 of nu L_nu in erg/s (flux density in Jy, wavelength in angstrom, distance in parsec).
+
+**Errors:** Fails with `InvalidInput` when an input is not finite or is not above 0. `WS-RC` is 0 when the call is good. Another value is the status code of the C library, and `RM-ASTROOBS-ERROR-DETAIL` has the field and the reason. A failed call leaves `WS-OUTS` unchanged.
+
+Not in this language: `dust_extinction_ratio_with`, `dust_extinction_coefficient_with`, `dust_extinction_magnitude_with`, `stellar_colour_excess_with`, `air_refractivity_with`, `air_wavelength_from_vacuum_with`, `vacuum_wavelength_from_air_with`, `velocity_from_redshift_with`, `redshift_from_velocity_with`, `velocity_from_wavelength_with`, `ab_magnitude_with`, `flux_density_from_ab_with`, `st_magnitude_with`, `flux_density_from_st_with`, `dawes_limit_with`, `seeing_fwhm_fried_with`, `seeing_fwhm_power_with`, `rayleigh_optical_depth_with`. The reason: a `_with` form takes a record of settings, and the record is in the Rust crate, the C library and other packages, not in this binding.
+
 
 ## Technical notes
 
