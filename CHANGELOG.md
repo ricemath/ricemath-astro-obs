@@ -2,6 +2,7 @@
 
 ## Unreleased
 
+- CI: the `gate` workflow runs on push only for `main`, `dev-*` and `release/**` branches and for tags (task branches are gated on the computer before merge); pull requests still run it; a new push cancels the older run of the same ref except for tags and release branches.
 - COBOL: the 16 dust and spectrum functions (`dust_extinction_ratio` to `log10_nu_l_nu`) in `RMCALL64` (double form only; the whole number that picks the curve, the air set or the convention is a `COMP-5` integer, with named constants in `RMASTRO.cpy`); `cobol/tests/dust_spectrum.cob` replays `tests/data/spectrum.tsv` and gives one invalid input each, `page_dust.cob` is the page example; sections in `cobol/README.md`.
 - Tests: `cargo test` passes on a computer that has only Rust. A test that starts another program (`cc`, `c++`, `java`, `javac`, `perl`, `python3`, `grep`, `sort`) prints `SKIP: <program> is not installed` and returns; with `RICEMATH_REPO_TESTS=1` (set by `tools/gate.sh`) a missing program fails the test. Helper: `tests/tool_present/mod.rs` and `capi/tests/tool_present/mod.rs`.
 - Gate prerequisites check: every child process has a 60000 ms limit (one constant, `CHILD_TIMEOUT_MS`, was 3 to 10 s), so a busy computer no longer fails it; a process stopped by the limit reports the command and the limit. The limit test is `a child process stopped by the limit names the command and the limit`.
