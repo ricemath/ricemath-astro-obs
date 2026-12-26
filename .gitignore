@@ -29,3 +29,5 @@ python/build/
 obj/
 octave-workspace
 excel/node_modules/
+# Texts of commit messages; not a part of the library.
+.git-msg/

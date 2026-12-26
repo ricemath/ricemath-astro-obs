@@ -2,6 +2,7 @@
 
 ## Unreleased
 
+- Package: the gate (`tools/gate.sh`) and the platform run (`release-ci.yml`: native, Alpine, emulated) now test the crate package as a user gets it: unpacked in a new folder, with no python3, node or git on `PATH`. `Cargo.toml` leaves out the tests of the repository itself (they still run in the gate); `.github/cross.toml` sets the emulated targets; `capi/tests/release_ci_package.rs` checks the workflow; `.git-msg/` is ignored.
 - Ada: the gate puts `$HOME/.local/opt/gnatcheck/gate-bin` first on `PATH` when it exists, so gnatcheck runs (the step still prints `SKIPPED: gnatcheck` where the tool is absent); a gnatcheck exit code other than 0 fails the gate and prints `gnatcheck.out` (or the tool messages); `ada/gnatcheck.rules` has the form `+RMetrics_Cyclomatic_Complexity:20`; `Evaluate` (magnitude), `Solve` (snr) and `Parse_Number` (settings) are split into helpers with the same calculations.
 - Ada: the AUnit tests now run in the gate (`GPR_PROJECT_PATH` has `/usr/share/gpr`; a missing gprbuild or AUnit fails the step and names the tool; the output has the count of tests run); `AB_Magnitude` and `ST_Magnitude` now use an exact base 10 logarithm (they were 1 ulp off), which a test that was never run had shown.
 - CI: the `gate` workflow runs on push only for `main`, `dev-*` and `release/**` branches and for tags (task branches are gated on the computer before merge); pull requests still run it; a new push cancels the older run of the same ref except for tags and release branches.
