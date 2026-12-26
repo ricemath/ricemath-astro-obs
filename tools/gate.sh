@@ -363,8 +363,14 @@ env.pop("CARGO_TARGET_DIR", None)
 shutil.rmtree(target, ignore_errors=True)
 for old in glob.glob(os.path.join(root, "target", "package", "ricemath-astro-obs-*.crate")):
     os.unlink(old)
+# While ricemath-core 0.1.3 is not published, the checked copy stands in for it (the same
+# patch as [patch.crates-io] in Cargo.toml, which cargo package does not apply).
+patch = []
+vendor_core = os.path.join(root, "vendor", "generated", "num-core")
+if os.path.isfile(os.path.join(vendor_core, "Cargo.toml")):
+    patch = ["--config", f'patch.crates-io.ricemath-core.path="{vendor_core}"']
 run = subprocess.run(
-    ["cargo", "package", "--no-verify", "--allow-dirty", "--offline"],
+    ["cargo", "package", "--no-verify", "--allow-dirty", "--offline", *patch],
     capture_output=True, text=True, check=False, env=env,
 )
 if run.returncode != 0:
@@ -399,7 +405,7 @@ try:
     env["CARGO_TARGET_DIR"] = target
     env.setdefault("HOME", os.path.expanduser("~"))
     test = subprocess.run(
-        ["cargo", "test", "--offline"], cwd=package_dir, env=env,
+        ["cargo", "test", "--offline", *patch], cwd=package_dir, env=env,
         stdout=subprocess.PIPE, stderr=subprocess.STDOUT, text=True, check=False,
     )
     if test.returncode != 0:
