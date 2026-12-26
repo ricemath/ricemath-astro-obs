@@ -4,3 +4,4 @@ Wrote gen_cobol.py selector form, cobol/tests/dust_spectrum.cob, run_tests.sh st
 dust_spectrum.cob passes (128 rows + dust + invalid). Next: README sections, docs/cobol.md, CHANGELOG, bibliography/coverage checks.
 run_tests green; fixing check_pages plain-words faults
 pages ok; running cargo tests cobol_uncertain_coverage readme_for_users fn_docs
+done; final
