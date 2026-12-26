@@ -15,7 +15,6 @@
 use core::fmt;
 
 use crate::error::Error;
-use crate::float::Float;
 
 pub use num_core::Fraction;
 pub use num_core::measured::{Field, Measured, Unavailable, Uncertain, Warning, WarningKind};
@@ -286,7 +285,7 @@ mod tests {
     fn measured_checks_std_dev() {
         for s in [-1.0_f64, f64::INFINITY, f64::NAN] {
             assert_eq!(
-                Measured::new(1.0, s),
+                Measured::new(1.0, s).map_err(UncertainError::from),
                 Err(UncertainError::BadStdDev { input: "" })
             );
         }
