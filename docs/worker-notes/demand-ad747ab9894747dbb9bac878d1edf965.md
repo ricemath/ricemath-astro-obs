@@ -1,1 +1,2 @@
 Start: read AGENTS.md, cobol/README.md, gen_cobol.py; add 16 dust/spectrum fns to COBOL generator (double-only, COMP-5 int input).
+Plan: gen_cobol.py: drop NOT_OFFERED, add DOUBLE_ONLY set; selector arg -> BINARY-LONG BY VALUE; copybook consts RM-CURVE-*/RM-AIR-*/RM-VEL-*; new test cobol/tests/dust_spectrum.cob replays tests/data/spectrum.tsv + dust properties; wire run_tests.sh; README+CHANGELOG.
