@@ -32,6 +32,7 @@ Change its package name and URL by hand.
 - Pin each action to a full commit id.
 - Do not use `-march=native` or `target-cpu=native`.
 - Do not use `macos-13` or `macos-14`.
+- Each job of `release-ci.yml` (native, Alpine, emulated) runs `cargo package` and tests the unpacked `.crate` file; the other crates keep only their function tests. `Cargo.toml` `include` leaves out the tests that read files outside the package or start another program.
 - Line ends stay LF: the `GIT_CONFIG_*` values in `env` set `core.autocrlf` and `core.eol` before the checkout.
 
 ## crates.io
