@@ -35,3 +35,6 @@ done
 grep -q "CONFORMANCE OK" "$out/uncertain.out"
 "$out/note_example" | tee "$out/note.out"
 grep -q "NOTE EXAMPLE OK" "$out/note.out"
+build dust_spectrum cobol/tests/dust_spectrum.cob cobol/src/RMCALL64.cob
+"$out/dust_spectrum" "$data/spectrum.tsv" | tee "$out/dust_spectrum.out"
+grep -q "DUST SPECTRUM OK" "$out/dust_spectrum.out"
