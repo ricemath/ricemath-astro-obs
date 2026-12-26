@@ -4,29 +4,25 @@ use std::fs;
 
 fn workflow() -> String {
     let path = format!("{}/../.github/workflows/release-ci.yml", env!("CARGO_MANIFEST_DIR"));
-    fs::read_to_string(path).unwrap()
+    fs::read_to_string(path).unwrap_or_default()
 }
 
 /// The text of one job: from its `  name:` line to the next job (or the end).
 fn job<'a>(text: &'a str, name: &str) -> &'a str {
     let head = format!("\n  {name}:\n");
-    let start = text.find(&head).unwrap_or_else(|| panic!("job {name} is missing"));
-    let rest = &text[start + 1..];
-    let end = rest[head.len() - 1..]
-        .find("\n  ")
-        .and_then(|_| {
-            rest[head.len()..]
-                .lines()
-                .scan(head.len(), |at, line| {
-                    let here = *at;
-                    *at += line.len() + 1;
-                    Some((here, line))
-                })
-                .find(|(_, l)| l.starts_with("  ") && !l.starts_with("   ") && l.ends_with(':'))
-                .map(|(at, _)| at)
-        })
-        .unwrap_or(rest.len());
-    &rest[..end]
+    let start = text.find(&head).map_or(text.len(), |at| at + 1);
+    let rest = &text[start..];
+    let body = &rest[head.len().min(rest.len())..];
+    let mut end = rest.len();
+    let mut at = 0;
+    for line in body.lines() {
+        if line.starts_with("  ") && !line.starts_with("   ") && line.ends_with(':') {
+            end = head.len() - 1 + at;
+            break;
+        }
+        at += line.len() + 1;
+    }
+    &rest[..end.min(rest.len())]
 }
 
 #[test]
@@ -34,6 +30,7 @@ fn given_release_ci_when_read_then_each_of_the_three_jobs_tests_the_unpacked_pac
     let text = workflow();
     for name in ["native", "musl", "emulated"] {
         let body = job(&text, name);
+        assert!(!body.is_empty(), "job {name} is missing");
         assert!(body.contains("cargo package --no-verify --allow-dirty --locked"), "{name}");
         assert!(body.contains("tar -xzf"), "{name}: the package is not unpacked");
         assert!(body.contains("package-test"), "{name}: no target folder for the package test");
@@ -59,6 +56,7 @@ fn given_release_ci_when_read_then_native_and_alpine_check_for_exactly_one_crate
 #[test]
 fn given_release_ci_when_read_then_the_windows_path_goes_through_cygpath() {
     let body = job(&workflow(), "native").to_owned();
+    assert!(!body.is_empty(), "job native is missing");
     assert!(body.contains("cygpath -u"), "no cygpath");
     assert!(body.contains("\"$RUNNER_OS\" = Windows"), "cygpath is not limited to Windows");
 }
