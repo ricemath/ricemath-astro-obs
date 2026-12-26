@@ -340,6 +340,73 @@ if size > LIMIT:
 print(f"crates.io package: {len(paths)} files, archive {size} bytes")
 PY
 
+step "crates.io package: tests run in the unpacked package, with no python3, node or git"
+python3 -I - <<'PY'
+import glob
+import os
+import re
+import shutil
+import subprocess
+import sys
+import tarfile
+import tempfile
+
+root = os.getcwd()
+target = os.path.join(root, "target", "package-test")
+env = dict(os.environ)
+env.pop("CARGO_TARGET_DIR", None)
+for old in glob.glob(os.path.join(root, "target", "package", "ricemath-astro-obs-*.crate")):
+    os.unlink(old)
+run = subprocess.run(
+    ["cargo", "package", "--no-verify", "--allow-dirty", "--offline"],
+    capture_output=True, text=True, check=False, env=env,
+)
+if run.returncode != 0:
+    print(run.stdout + run.stderr)
+    sys.exit("gate: ERROR: cargo package failed")
+crates = glob.glob(os.path.join(root, "target", "package", "ricemath-astro-obs-*.crate"))
+if len(crates) != 1:
+    sys.exit(f"gate: ERROR: expected exactly one .crate file, found {len(crates)}")
+work = tempfile.mkdtemp(prefix="astroobs-package-test-")
+try:
+    unpack = os.path.join(work, "unpacked")
+    bin_dir = os.path.join(work, "bin")
+    os.mkdir(unpack)
+    os.mkdir(bin_dir)
+    with tarfile.open(crates[0], "r:gz") as tar:
+        tar.extractall(unpack)
+    folders = os.listdir(unpack)
+    if len(folders) != 1:
+        sys.exit("gate: ERROR: the .crate file must hold one folder")
+    package_dir = os.path.join(unpack, folders[0])
+    search = env.get("PATH", "")
+    for name in ("cargo", "rustc", "cc", "gcc", "ld", "as", "ar"):
+        found = shutil.which(name, path=search)
+        if found:
+            os.symlink(found, os.path.join(bin_dir, name))
+    for name in ("python3", "node", "git"):
+        path = os.path.join(bin_dir, name)
+        with open(path, "w", encoding="utf-8") as handle:
+            handle.write(f'#!/bin/sh\necho "{name}: not available in the package test" >&2\nexit 127\n')
+        os.chmod(path, 0o755)
+    env["PATH"] = bin_dir
+    env["CARGO_TARGET_DIR"] = target
+    env.setdefault("HOME", os.path.expanduser("~"))
+    test = subprocess.run(
+        ["cargo", "test", "--offline"], cwd=package_dir, env=env,
+        stdout=subprocess.PIPE, stderr=subprocess.STDOUT, text=True, check=False,
+    )
+    if test.returncode != 0:
+        print(test.stdout)
+        sys.exit(f"gate: ERROR: cargo test in the unpacked package failed (exit {test.returncode})")
+    total = sum(int(n) for n in re.findall(r"^test result: ok\. (\d+) passed", test.stdout, re.M))
+    print(f"package test: {total} tests passed in the unpacked package")
+    if total == 0:
+        sys.exit("gate: ERROR: the unpacked package ran 0 tests")
+finally:
+    shutil.rmtree(work, ignore_errors=True)
+PY
+
 step "fixtures match tests/fixtures/MANIFEST (standard-library check)"
 python3 -I tools/check_fixtures.py
 
