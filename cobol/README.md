@@ -1641,7 +1641,7 @@ Each section below is a call of `RMCALL64` (double) or `RMCALL32` (single). The 
 
 ### `dust_extinction_ratio`
 
-**In plain words:** Gives the ratio A(wavelength) / A(V) of a dust curve.
+**In plain words:** Gives A(lambda) / A(V) for a curve (`CCM89`, `CCM89_ODONNELL94` or `CALZETTI00` or `SMC_BAR_G03`, valid 3.3 <= x < 8.4 per micron) at a wavelength in micron. A wavelength outside the range of the curve is an error. Example: `dust_extinction_ratio(&CCM89.into(), 1.0 / 1.82, 3.1)` gives 1.
 
 **COBOL call:** `CALL STATIC "RMCALL64" USING WS-NAME WS-N WS-ARGS WS-OUTS RM-ASTROOBS-ERROR-DETAIL WS-RC` with `WS-NAME` set to `dust_extinction_ratio`. Only the double form exists: there is no `RMCALL32` entry for this function, because the C library has no single-precision twin.
 
@@ -1666,7 +1666,7 @@ Each section below is a call of `RMCALL64` (double) or `RMCALL32` (single). The 
 
 ### `dust_extinction_coefficient`
 
-**In plain words:** Gives the coefficient k(wavelength) of a dust curve, which is R_V times the ratio.
+**In plain words:** Gives k(lambda) = A(lambda) / E(B-V), that is `r_v` times [dust_extinction_ratio](#dust_extinction_ratio). Example: `dust_extinction_coefficient(&CCM89.into(), 0.55, 3.1)` gives about 3.1.
 
 **COBOL call:** `CALL STATIC "RMCALL64" USING WS-NAME WS-N WS-ARGS WS-OUTS RM-ASTROOBS-ERROR-DETAIL WS-RC` with `WS-NAME` set to `dust_extinction_coefficient`. Only the double form exists: there is no `RMCALL32` entry for this function, because the C library has no single-precision twin.
 
@@ -1691,7 +1691,7 @@ Each section below is a call of `RMCALL64` (double) or `RMCALL32` (single). The 
 
 ### `dust_extinction_magnitude`
 
-**In plain words:** Gives the extinction in magnitudes at a wavelength for a colour excess.
+**In plain words:** Gives the extinction in magnitudes, k(lambda) E(B-V), for any finite colour excess. Example: `dust_extinction_magnitude(&CCM89.into(), 0.55, 3.1, 0.1)`.
 
 **COBOL call:** `CALL STATIC "RMCALL64" USING WS-NAME WS-N WS-ARGS WS-OUTS RM-ASTROOBS-ERROR-DETAIL WS-RC` with `WS-NAME` set to `dust_extinction_magnitude`. Only the double form exists: there is no `RMCALL32` entry for this function, because the C library has no single-precision twin.
 
@@ -1718,7 +1718,7 @@ Each section below is a call of `RMCALL64` (double) or `RMCALL32` (single). The 
 
 ### `flux_corrected_for_extinction`
 
-**In plain words:** Gives the flux that you had without the extinction: the flux times 10 to the power of 0.4 times the extinction.
+**In plain words:** Multiplies a flux by 10^(0.4 A), the flux before the dust. Any flux unit. Example: `flux_corrected_for_extinction(1.0, 2.5)` gives 10.
 
 **COBOL call:** `CALL STATIC "RMCALL64" USING WS-NAME WS-N WS-ARGS WS-OUTS RM-ASTROOBS-ERROR-DETAIL WS-RC` with `WS-NAME` set to `flux_corrected_for_extinction`. Only the double form exists: there is no `RMCALL32` entry for this function, because the C library has no single-precision twin.
 
@@ -1741,7 +1741,7 @@ Each section below is a call of `RMCALL64` (double) or `RMCALL32` (single). The 
 
 ### `colour_excess_from_line_ratio`
 
-**In plain words:** Gives the colour excess from the observed and the intrinsic ratio of two lines.
+**In plain words:** Gives E(B-V) from an observed and an intrinsic line ratio (for the Balmer decrement H-alpha over H-beta) and the k values of the two lines. Equal k values are an error. Example: `colour_excess_from_line_ratio(2.86, 2.86, 2.5, 3.6)` gives 0.
 
 **COBOL call:** `CALL STATIC "RMCALL64" USING WS-NAME WS-N WS-ARGS WS-OUTS RM-ASTROOBS-ERROR-DETAIL WS-RC` with `WS-NAME` set to `colour_excess_from_line_ratio`. Only the double form exists: there is no `RMCALL32` entry for this function, because the C library has no single-precision twin.
 
@@ -1768,7 +1768,7 @@ Each section below is a call of `RMCALL64` (double) or `RMCALL32` (single). The 
 
 ### `stellar_colour_excess`
 
-**In plain words:** Gives the colour excess of the stars from that of the gas.
+**In plain words:** Gives the stellar colour excess as the nebular colour excess times a factor; `STELLAR_TO_NEBULAR_CALZETTI00` is 0.44. Example: `stellar_colour_excess(1.0, STELLAR_TO_NEBULAR_CALZETTI00)` gives 0.44.
 
 **COBOL call:** `CALL STATIC "RMCALL64" USING WS-NAME WS-N WS-ARGS WS-OUTS RM-ASTROOBS-ERROR-DETAIL WS-RC` with `WS-NAME` set to `stellar_colour_excess`. Only the double form exists: there is no `RMCALL32` entry for this function, because the C library has no single-precision twin.
 
@@ -1791,7 +1791,7 @@ Each section below is a call of `RMCALL64` (double) or `RMCALL32` (single). The 
 
 ### `air_refractivity`
 
-**In plain words:** Gives the refractivity of standard air (the index minus 1) at a vacuum wavelength.
+**In plain words:** Gives n - 1 of air (not n) at a vacuum wavelength in angstrom (at least 2000) for a named set: `AIR_CIDDOR_1996`, `AIR_PECK_REEDER`, `AIR_EDLEN_1953` or `AIR_IUGG_1999`. 1 plus the result is the `index` of `refraction_from_true`. The sets do not all describe the same air: convert back with the set that converted. Example: `air_refractivity(&AIR_CIDDOR_1996, 5000.0)` gives about 2.79e-4.
 
 **COBOL call:** `CALL STATIC "RMCALL64" USING WS-NAME WS-N WS-ARGS WS-OUTS RM-ASTROOBS-ERROR-DETAIL WS-RC` with `WS-NAME` set to `air_refractivity`. Only the double form exists: there is no `RMCALL32` entry for this function, because the C library has no single-precision twin.
 
@@ -1814,7 +1814,7 @@ Each section below is a call of `RMCALL64` (double) or `RMCALL32` (single). The 
 
 ### `air_wavelength_from_vacuum`
 
-**In plain words:** Gives the wavelength in standard air of a vacuum wavelength.
+**In plain words:** Gives the air wavelength (angstrom) of a vacuum wavelength: vacuum / n. Sets that give n from the air wavelength are solved by iteration. Example: `air_wavelength_from_vacuum(&AIR_IUGG_1999, 5000.0)` gives about 4998.6.
 
 **COBOL call:** `CALL STATIC "RMCALL64" USING WS-NAME WS-N WS-ARGS WS-OUTS RM-ASTROOBS-ERROR-DETAIL WS-RC` with `WS-NAME` set to `air_wavelength_from_vacuum`. Only the double form exists: there is no `RMCALL32` entry for this function, because the C library has no single-precision twin.
 
@@ -1837,7 +1837,7 @@ Each section below is a call of `RMCALL64` (double) or `RMCALL32` (single). The 
 
 ### `vacuum_wavelength_from_air`
 
-**In plain words:** Gives the vacuum wavelength of a wavelength in standard air.
+**In plain words:** Gives the vacuum wavelength (angstrom) of an air wavelength: air * n. Use the set that made the air wavelength. Example: `vacuum_wavelength_from_air(&AIR_EDLEN_1953, 6562.8)` gives about 6564.6.
 
 **COBOL call:** `CALL STATIC "RMCALL64" USING WS-NAME WS-N WS-ARGS WS-OUTS RM-ASTROOBS-ERROR-DETAIL WS-RC` with `WS-NAME` set to `vacuum_wavelength_from_air`. Only the double form exists: there is no `RMCALL32` entry for this function, because the C library has no single-precision twin.
 
@@ -1860,7 +1860,7 @@ Each section below is a call of `RMCALL64` (double) or `RMCALL32` (single). The 
 
 ### `velocity_from_redshift`
 
-**In plain words:** Gives the velocity in km/s of a redshift, in a convention.
+**In plain words:** Gives the velocity in km/s of a redshift z (above -1) for `VelocityConvention::Radio`, `Optical` or `Relativistic`; a positive velocity is a receding source. Example: `velocity_from_redshift(VelocityConvention::Radio, 1.0)` gives 149896.229.
 
 **COBOL call:** `CALL STATIC "RMCALL64" USING WS-NAME WS-N WS-ARGS WS-OUTS RM-ASTROOBS-ERROR-DETAIL WS-RC` with `WS-NAME` set to `velocity_from_redshift`. Only the double form exists: there is no `RMCALL32` entry for this function, because the C library has no single-precision twin.
 
@@ -1883,7 +1883,7 @@ Each section below is a call of `RMCALL64` (double) or `RMCALL32` (single). The 
 
 ### `redshift_from_velocity`
 
-**In plain words:** Gives the redshift of a velocity in km/s, in a convention.
+**In plain words:** The inverse of [velocity_from_redshift](#velocity_from_redshift). To change a velocity from one convention to another, take the redshift with the first and the velocity with the second. Example: `redshift_from_velocity(VelocityConvention::Optical, 29979.2458)` gives 0.1.
 
 **COBOL call:** `CALL STATIC "RMCALL64" USING WS-NAME WS-N WS-ARGS WS-OUTS RM-ASTROOBS-ERROR-DETAIL WS-RC` with `WS-NAME` set to `redshift_from_velocity`. Only the double form exists: there is no `RMCALL32` entry for this function, because the C library has no single-precision twin.
 
@@ -1906,7 +1906,7 @@ Each section below is a call of `RMCALL64` (double) or `RMCALL32` (single). The 
 
 ### `velocity_from_wavelength`
 
-**In plain words:** Gives the velocity in km/s of a shift from a rest wavelength, in a convention.
+**In plain words:** Gives the velocity in km/s of a vacuum wavelength against a rest wavelength (same unit) for a convention. Example: `velocity_from_wavelength(VelocityConvention::Optical, 6600.0, 6562.8)` gives about 1699 km/s.
 
 **COBOL call:** `CALL STATIC "RMCALL64" USING WS-NAME WS-N WS-ARGS WS-OUTS RM-ASTROOBS-ERROR-DETAIL WS-RC` with `WS-NAME` set to `velocity_from_wavelength`. Only the double form exists: there is no `RMCALL32` entry for this function, because the C library has no single-precision twin.
 
@@ -1931,7 +1931,7 @@ Each section below is a call of `RMCALL64` (double) or `RMCALL32` (single). The 
 
 ### `line_width_km_s`
 
-**In plain words:** Gives the width of a line in km/s from its width and its wavelength.
+**In plain words:** Gives the width of a line in km/s: C times width / wavelength. First order, for a width much smaller than the wavelength. Example: `line_width_km_s(1.0, 5000.0)` gives 59.958 km/s.
 
 **COBOL call:** `CALL STATIC "RMCALL64" USING WS-NAME WS-N WS-ARGS WS-OUTS RM-ASTROOBS-ERROR-DETAIL WS-RC` with `WS-NAME` set to `line_width_km_s`. Only the double form exists: there is no `RMCALL32` entry for this function, because the C library has no single-precision twin.
 
@@ -1954,7 +1954,7 @@ Each section below is a call of `RMCALL64` (double) or `RMCALL32` (single). The 
 
 ### `line_width_intrinsic`
 
-**In plain words:** Gives the intrinsic width of a line: the observed width and the instrument width taken out in quadrature.
+**In plain words:** Removes the instrument width in quadrature from the observed width (same unit and kind). An instrument width above the observed one is an error. Example: `line_width_intrinsic(5.0, 3.0)` gives 4.
 
 **COBOL call:** `CALL STATIC "RMCALL64" USING WS-NAME WS-N WS-ARGS WS-OUTS RM-ASTROOBS-ERROR-DETAIL WS-RC` with `WS-NAME` set to `line_width_intrinsic`. Only the double form exists: there is no `RMCALL32` entry for this function, because the C library has no single-precision twin.
 
@@ -1977,7 +1977,7 @@ Each section below is a call of `RMCALL64` (double) or `RMCALL32` (single). The 
 
 ### `k_correction_power_law`
 
-**In plain words:** Gives the K correction in magnitudes of a source with a power law spectrum.
+**In plain words:** Gives K = -2.5 (1 + alpha) log10(1 + z) in magnitudes for a power law L_nu proportional to nu^alpha, in the sense m = M + DM + K. For f_lambda proportional to lambda^beta, alpha = -2 - beta. Example: `k_correction_power_law(1.0, 0.0)` gives -0.7526.
 
 **COBOL call:** `CALL STATIC "RMCALL64" USING WS-NAME WS-N WS-ARGS WS-OUTS RM-ASTROOBS-ERROR-DETAIL WS-RC` with `WS-NAME` set to `k_correction_power_law`. Only the double form exists: there is no `RMCALL32` entry for this function, because the C library has no single-precision twin.
 
@@ -2000,7 +2000,7 @@ Each section below is a call of `RMCALL64` (double) or `RMCALL32` (single). The 
 
 ### `log10_nu_l_nu`
 
-**In plain words:** Gives the logarithm of nu L(nu) of a source from its flux density, wavelength and distance.
+**In plain words:** Gives log10 of nu L_nu in erg/s from the observed flux density in jansky, the observed wavelength in angstrom and the luminosity distance in parsec. The redshift cancels, so it is no argument. Example: `log10_nu_l_nu(1.0, 5000.0, 1.0e6)` adds 1 when the flux density grows by 10.
 
 **COBOL call:** `CALL STATIC "RMCALL64" USING WS-NAME WS-N WS-ARGS WS-OUTS RM-ASTROOBS-ERROR-DETAIL WS-RC` with `WS-NAME` set to `log10_nu_l_nu`. Only the double form exists: there is no `RMCALL32` entry for this function, because the C library has no single-precision twin.
 
