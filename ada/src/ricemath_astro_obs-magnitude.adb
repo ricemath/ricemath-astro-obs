@@ -60,26 +60,43 @@ is
       Surface_Op,
       Apparent_Op,
       Snr_Op);
+   function Name_A_Of (Op : Operation) return Text
+   is (case Op is
+         when Ratio_Op    => Ratio_Name'Access,
+         when Flux_Op     => Magnitude_Difference_Name'Access,
+         when Sum_Op      => Magnitude_1_Name'Access,
+         when Modulus_Op  => Distance_Pc_Name'Access,
+         when Distance_Op => Modulus_Name'Access,
+         when Pixel_Op    => Surface_Brightness_Name'Access,
+         when Apparent_Op => Absolute_Name'Access,
+         when Snr_Op      => Snr_Name'Access,
+         when others      => Magnitude_Name'Access);
+   function Name_B_Of (Op : Operation) return Text
+   is (case Op is
+         when Sum_Op                    => Magnitude_2_Name'Access,
+         when Absolute_Op | Apparent_Op => Distance_Pc_Name'Access,
+         when Pixel_Op | Surface_Op     => Pixel_Area_Name'Access,
+         when Rate_Op                   => Zero_Point_Name'Access,
+         when others                    => null);
+   function Formula (Op : Operation; A : Real; B : Real) return Real
+   is (case Op is
+         when Ratio_Op    => -(G * Fns.Log (A, 10.0)),
+         when Flux_Op     => Fns.Exp (-(C * A)),
+         when Sum_Op      =>
+           Real'Min (A, B)
+           - G * Log10_E * Log_One_Plus (Fns.Exp (-(C * abs (A - B)))),
+         when Modulus_Op  => 5.0 * Fns.Log (A, 10.0) - 5.0,
+         when Distance_Op => 10.0 * Fns.Exp (C * 0.5 * A),
+         when Absolute_Op => A - (5.0 * Fns.Log (B, 10.0) - 5.0),
+         when Pixel_Op    => A - G * Fns.Log (B, 10.0),
+         when Rate_Op     => Fns.Exp (-(C * (A - B))),
+         when Surface_Op  => A + G * Fns.Log (B, 10.0),
+         when Apparent_Op => A + (5.0 * Fns.Log (B, 10.0) - 5.0),
+         when Snr_Op      => G * Log10_E / A);
    function Evaluate (Op : Operation; A : Real; B : Real := 0.0) return Result
    is
-      Name_A     : constant Text :=
-        (case Op is
-           when Ratio_Op    => Ratio_Name'Access,
-           when Flux_Op     => Magnitude_Difference_Name'Access,
-           when Sum_Op      => Magnitude_1_Name'Access,
-           when Modulus_Op  => Distance_Pc_Name'Access,
-           when Distance_Op => Modulus_Name'Access,
-           when Pixel_Op    => Surface_Brightness_Name'Access,
-           when Apparent_Op => Absolute_Name'Access,
-           when Snr_Op      => Snr_Name'Access,
-           when others      => Magnitude_Name'Access);
-      Name_B     : constant Text :=
-        (case Op is
-           when Sum_Op                    => Magnitude_2_Name'Access,
-           when Absolute_Op | Apparent_Op => Distance_Pc_Name'Access,
-           when Pixel_Op | Surface_Op     => Pixel_Area_Name'Access,
-           when Rate_Op                   => Zero_Point_Name'Access,
-           when others                    => null);
+      Name_A     : constant Text := Name_A_Of (Op);
+      Name_B     : constant Text := Name_B_Of (Op);
       Positive_A : constant Boolean := Op in Ratio_Op | Modulus_Op | Snr_Op;
       Positive_B : constant Boolean :=
         Op in Absolute_Op | Apparent_Op | Pixel_Op | Surface_Op;
@@ -91,22 +108,7 @@ is
       then
          return Fail (Name_B, Positive_B);
       end if;
-      return
-        Value_Of
-          ((case Op is
-              when Ratio_Op    => -(G * Fns.Log (A, 10.0)),
-              when Flux_Op     => Fns.Exp (-(C * A)),
-              when Sum_Op      =>
-                Real'Min (A, B)
-                - G * Log10_E * Log_One_Plus (Fns.Exp (-(C * abs (A - B)))),
-              when Modulus_Op  => 5.0 * Fns.Log (A, 10.0) - 5.0,
-              when Distance_Op => 10.0 * Fns.Exp (C * 0.5 * A),
-              when Absolute_Op => A - (5.0 * Fns.Log (B, 10.0) - 5.0),
-              when Pixel_Op    => A - G * Fns.Log (B, 10.0),
-              when Rate_Op     => Fns.Exp (-(C * (A - B))),
-              when Surface_Op  => A + G * Fns.Log (B, 10.0),
-              when Apparent_Op => A + (5.0 * Fns.Log (B, 10.0) - 5.0),
-              when Snr_Op      => G * Log10_E / A));
+      return Value_Of (Formula (Op, A, B));
    end Evaluate;
    function Magnitude_From_Flux_Ratio (Ratio : Real) return Result
    is (Evaluate (Ratio_Op, Ratio));
