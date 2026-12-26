@@ -647,44 +647,46 @@ is
          end loop;
          Last := Pos - 1;
       end Digits_Run;
+
+      procedure Parse_Fraction is
+         Start : Positive := Text'First;
+         Num   : Real := 0.0;
+         Den   : Real := 0.0;
+         Good  : Boolean := Slash > Text'First and then Slash < Text'Last;
+      begin
+         if Text (Start) in '-' | '+' then
+            Negative := Text (Start) = '-';
+            Start := Start + 1;
+         end if;
+         Good := Good and then Start < Slash;
+         for I in Start .. Text'Last loop
+            if I /= Slash and then not Is_Digit (Text (I)) then
+               Good := False;
+            end if;
+         end loop;
+         if Good then
+            for I in Start .. Slash - 1 loop
+               Num := Num * 10.0 + Real (Character'Pos (Text (I)) - 48);
+            end loop;
+            for I in Slash + 1 .. Text'Last loop
+               Den := Den * 10.0 + Real (Character'Pos (Text (I)) - 48);
+            end loop;
+         end if;
+         if Good
+           and then Num <= 9_007_199_254_740_992.0
+           and then Den >= 1.0
+           and then Den <= 9_007_199_254_740_992.0
+         then
+            Value := (if Negative then -(Num / Den) else Num / Den);
+            Ok := True;
+         end if;
+      end Parse_Fraction;
    begin
       Value := 0.0;
       Ok := False;
       if Slash > 0 then
-         declare
-            Start : Positive := Text'First;
-            Num   : Real := 0.0;
-            Den   : Real := 0.0;
-            Good  : Boolean := Slash > Text'First and then Slash < Text'Last;
-         begin
-            if Text (Start) in '-' | '+' then
-               Negative := Text (Start) = '-';
-               Start := Start + 1;
-            end if;
-            Good := Good and then Start < Slash;
-            for I in Start .. Text'Last loop
-               if I /= Slash and then not Is_Digit (Text (I)) then
-                  Good := False;
-               end if;
-            end loop;
-            if Good then
-               for I in Start .. Slash - 1 loop
-                  Num := Num * 10.0 + Real (Character'Pos (Text (I)) - 48);
-               end loop;
-               for I in Slash + 1 .. Text'Last loop
-                  Den := Den * 10.0 + Real (Character'Pos (Text (I)) - 48);
-               end loop;
-            end if;
-            if Good
-              and then Num <= 9_007_199_254_740_992.0
-              and then Den >= 1.0
-              and then Den <= 9_007_199_254_740_992.0
-            then
-               Value := (if Negative then -(Num / Den) else Num / Den);
-               Ok := True;
-            end if;
-            return;
-         end;
+         Parse_Fraction;
+         return;
       end if;
       if Pos <= Text'Last and then Text (Pos) in '-' | '+' then
          Negative := Text (Pos) = '-';
