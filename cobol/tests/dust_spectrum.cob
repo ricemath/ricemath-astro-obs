@@ -80,30 +80,30 @@
               WHEN "velocity_from_redshift"
                  PERFORM SELECTOR
                  MOVE 3 TO WS-I
-                 PERFORM NUMBER
+                 PERFORM READ-FIELD
                  MOVE 2 TO WS-N
               WHEN "velocity_from_wavelength"
                  PERFORM SELECTOR
                  MOVE 3 TO WS-I
-                 PERFORM NUMBER
+                 PERFORM READ-FIELD
                  MOVE 4 TO WS-I
-                 PERFORM NUMBER
+                 PERFORM READ-FIELD
                  MOVE 3 TO WS-N
               WHEN "k_correction_power_law"
                  MOVE 2 TO WS-OFF
                  MOVE 3 TO WS-I
-                 PERFORM NUMBER
+                 PERFORM READ-FIELD
                  MOVE 4 TO WS-I
-                 PERFORM NUMBER
+                 PERFORM READ-FIELD
                  MOVE 2 TO WS-N
               WHEN OTHER
                  MOVE 2 TO WS-OFF
                  MOVE 3 TO WS-I
-                 PERFORM NUMBER
+                 PERFORM READ-FIELD
                  MOVE 4 TO WS-I
-                 PERFORM NUMBER
+                 PERFORM READ-FIELD
                  MOVE 5 TO WS-I
-                 PERFORM NUMBER
+                 PERFORM READ-FIELD
                  MOVE 3 TO WS-N
            END-EVALUATE
            MOVE LOW-VALUES TO RM-ASTROOBS-ERROR-DETAIL
@@ -116,10 +116,10 @@
            PERFORM PARSE-EXPECTED
            COMPUTE WS-D = FUNCTION ABS(WS-Y - WS-W)
            COMPUTE WS-SCALE = FUNCTION ABS(WS-W)
-           IF WS-SCALE < 1E-300
-              MOVE 1E-300 TO WS-SCALE
+           IF WS-SCALE < 0.000000000001
+              MOVE 0.000000000001 TO WS-SCALE
            END-IF
-           IF WS-RC NOT = 0 OR WS-D > 1E-13 * WS-SCALE
+           IF WS-RC NOT = 0 OR WS-D > 0.0000000000001 * WS-SCALE
               ADD 1 TO WS-BAD
               IF WS-BAD <= 20
                  DISPLAY "FAIL " FUNCTION TRIM(WS-NAME) " " WS-F(2)
@@ -137,7 +137,7 @@
               WHEN "optical" MOVE RM-VELOCITY-OPTICAL TO WS-A(1)
               WHEN OTHER MOVE RM-VELOCITY-RELATIVISTIC TO WS-A(1)
            END-EVALUATE.
-       NUMBER.
+       READ-FIELD.
       *> Reads field WS-I of the row into input WS-I - WS-OFF.
            MOVE SPACES TO WS-TXT
            STRING FUNCTION TRIM(WS-F(WS-I)) X"00"
@@ -174,14 +174,14 @@
            MOVE 3.1 TO WS-A(3)
            PERFORM CALL-IT
            PERFORM EXPECT-OK
-           IF FUNCTION ABS(WS-OUT(1) - 1) > 1E-12
+           IF FUNCTION ABS(WS-OUT(1) - 1) > 0.000000000001
               ADD 1 TO WS-BAD
               DISPLAY "FAIL ccm89 ratio " WS-OUT(1)
            END-IF
            MOVE RM-CURVE-CCM89-ODONNELL94 TO WS-A(1)
            PERFORM CALL-IT
            PERFORM EXPECT-OK
-           IF FUNCTION ABS(WS-OUT(1) - 1) > 1E-12
+           IF FUNCTION ABS(WS-OUT(1) - 1) > 0.000000000001
               ADD 1 TO WS-BAD
               DISPLAY "FAIL odonnell94 ratio " WS-OUT(1)
            END-IF
@@ -220,7 +220,7 @@
            MOVE WS-SAVE TO WS-A(2)
            PERFORM CALL-IT
            PERFORM EXPECT-OK
-           IF FUNCTION ABS(WS-OUT(1) - 7) > 1E-12 * 7
+           IF FUNCTION ABS(WS-OUT(1) - 7) > 0.000000000007
               ADD 1 TO WS-BAD
               DISPLAY "FAIL flux round trip " WS-OUT(1)
            END-IF
@@ -232,7 +232,7 @@
            MOVE 2 TO WS-A(4)
            PERFORM CALL-IT
            PERFORM EXPECT-OK
-           IF FUNCTION ABS(WS-OUT(1) - 0.3) > 1E-12
+           IF FUNCTION ABS(WS-OUT(1) - 0.3) > 0.000000000001
               ADD 1 TO WS-BAD
               DISPLAY "FAIL colour excess " WS-OUT(1)
            END-IF
@@ -243,7 +243,7 @@
            MOVE 0.44 TO WS-A(2)
            PERFORM CALL-IT
            PERFORM EXPECT-OK
-           IF FUNCTION ABS(WS-OUT(1) - 0.44) > 1E-15
+           IF FUNCTION ABS(WS-OUT(1) - 0.44) > 0.000000000000001
               ADD 1 TO WS-BAD
               DISPLAY "FAIL stellar excess " WS-OUT(1)
            END-IF
@@ -259,7 +259,7 @@
               MOVE "redshift_from_velocity" TO WS-NAME
               PERFORM CALL-IT
               PERFORM EXPECT-OK
-              IF FUNCTION ABS(WS-OUT(1) - 0.1) > 1E-13
+              IF FUNCTION ABS(WS-OUT(1) - 0.1) > 0.0000000000001
                  ADD 1 TO WS-BAD
                  DISPLAY "FAIL redshift round trip " WS-I " " WS-OUT(1)
               END-IF
@@ -271,7 +271,7 @@
            MOVE 5000 TO WS-A(2)
            PERFORM CALL-IT
            PERFORM EXPECT-OK
-           IF FUNCTION ABS(WS-OUT(1) - 59.9584916) > 1E-6
+           IF FUNCTION ABS(WS-OUT(1) - 59.9584916) > 0.000001
               ADD 1 TO WS-BAD
               DISPLAY "FAIL line width km/s " WS-OUT(1)
            END-IF
@@ -280,7 +280,7 @@
            MOVE 3 TO WS-A(2)
            PERFORM CALL-IT
            PERFORM EXPECT-OK
-           IF FUNCTION ABS(WS-OUT(1) - 4) > 1E-13
+           IF FUNCTION ABS(WS-OUT(1) - 4) > 0.0000000000001
               ADD 1 TO WS-BAD
               DISPLAY "FAIL intrinsic width " WS-OUT(1)
            END-IF.
