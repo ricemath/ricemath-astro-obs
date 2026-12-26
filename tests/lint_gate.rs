@@ -73,7 +73,9 @@ fn javascript_gate(files: &str, node_status: &str) -> std::process::Output {
             .split_once("\nrequire_target()")
             .unwrap()
             .0;
-        format!("set -euo pipefail\nADA_OBJ=/nonexistent\nmkdir() {{ :; }}\nfail() {{{helpers}\nrequire_tool node\n")
+        format!(
+            "set -euo pipefail\nADA_OBJ=/nonexistent\nmkdir() {{ :; }}\nfail() {{{helpers}\nrequire_tool node\n"
+        )
     } else {
         format!(
             r#"set -euo pipefail
