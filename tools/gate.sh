@@ -915,7 +915,7 @@ step "Python: wheel build (maturin, pyo3 abi3), install and replay"
 rm -rf target/wheels target/wheel-venv target/wheel-run target/python-build
 # maturin builds pyrmathastroobs._native_pyo3 from python/pyo3 and packs it with the ctypes layer.
 command -v maturin >/dev/null 2>&1 || fail "required tool maturin is missing (the wheel step is never skipped)"
-(cd python && maturin build --quiet --release --locked --offline --compatibility linux \
+(cd python && maturin build --quiet --release --locked --offline --manifest-path pyo3/Cargo.toml --compatibility linux \
   --interpreter python3 --target-dir ../target/pyo3 --out ../target/wheels)
 WHEEL=$(python3 -I - <<'PY'
 import sys
@@ -962,7 +962,7 @@ with tarfile.open(archives[0]) as tar:
 bad = [n for n in names if n.endswith((".so", ".dylib", ".dll", ".a", ".lib", ".pyd"))]
 if bad:
     sys.exit(f"gate: ERROR: source package holds built files: {bad[:5]}")
-for want in ("Cargo.toml", "Cargo.lock", "LICENSE-APACHE", "LICENSE-MIT", "src/lib.rs", "capi/src/lib.rs",
+for want in ("Cargo.toml", "Cargo.lock", "LICENSE-APACHE", "LICENSE-MIT", "NOTICE", "src/lib.rs", "capi/src/lib.rs",
              "capi/Cargo.toml", "python/pyo3/src/lib.rs", "python/pyo3/src/keep.rs", "python/pyo3/Cargo.toml"):
     if want not in names:
         sys.exit(f"gate: ERROR: source package lacks {want}")
@@ -1270,7 +1270,7 @@ for wheel in sorted(Path("target/wheels").glob("*.whl")):
             if not members:
                 bad.append(f"{wheel.name}: no {name}")
                 continue
-            if archive.read(members[0]) != (root / name).read_bytes():
+            if any(archive.read(member) != (root / name).read_bytes() for member in members):
                 bad.append(f"{wheel.name}: {name} differs from the root file")
 for name in names:
     copy = Path("wasm/js") / name
