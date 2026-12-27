@@ -909,7 +909,7 @@ cargo run --offline --locked $J --quiet -p ricemath-astro-obs-wasm --example fix
 PYTHONPATH="$PWD/python" RICEMATH_ASTRO_OBS_RESULTS="$PWD/target/python/fixture_results.tsv" python3 -m pytest -q python/tests
 
 step "Python: licence files for the wheel are copies of the root files"
-cp LICENSE-MIT LICENSE-APACHE NOTICE python/
+mkdir -p python/licenses && cp LICENSE-MIT LICENSE-APACHE NOTICE python/licenses/
 
 step "Python: wheel build (maturin, pyo3 abi3), install and replay"
 rm -rf target/wheels target/wheel-venv target/wheel-run target/python-build
