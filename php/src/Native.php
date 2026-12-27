@@ -102,6 +102,7 @@ final class Native
         $spec = self::$specs[$params] ??= self::parse($params);
         $c = [];
         $outs = [];
+        $types = [];
         $detail = null;
         $ai = 0;
         $n = 0;
@@ -142,6 +143,7 @@ final class Native
                     $c[] = $outs[$name];
                 } else {
                     $outs[$name] = $ffi->new($base);
+                    $types[$name] = $base;
                     $c[] = \FFI::addr($outs[$name]);
                 }
             } elseif (str_starts_with($type, 'rm_measured')) {
@@ -157,20 +159,21 @@ final class Native
         }
         $status = $ffi->$function(...$c);
         if ($detail === null) {
-            return $status instanceof \FFI\CData ? \FFI::string($status) : $status;
+            return $status;
         }
         if ($status !== 0) {
             throw AstroObsException::fromDetail($status, $detail);
         }
-        return self::result($ffi, $outs, $n);
+        return self::result($ffi, $outs, $types, $n);
     }
 
     /**
      * Build the result of a call from its output values.
      *
      * @param array<string, \FFI\CData> $outs
+     * @param array<string, string> $types
      */
-    private static function result(\FFI $ffi, array $outs, int $n): mixed
+    private static function result(\FFI $ffi, array $outs, array $types, int $n): mixed
     {
         if (isset($outs['out_grad'])) {
             $gradient = [];
@@ -188,14 +191,14 @@ final class Native
             return null;
         }
         $out = reset($outs);
-        $type = (string) \FFI::typeof($out)->getName();
+        $type = $types[array_key_first($outs)] ?? '';
         return match (true) {
             isset($outs['buffer']) => \FFI::string($outs['buffer']),
             $type === 'rm_measured_out', $type === 'rm_measured_out_f32' => new MeasuredResult(
                 $out->value,
                 $out->std_dev,
                 $out->note,
-                \FFI::string($ffi->rm_astro_obs_note_text($out->note)),
+                (string) $ffi->rm_astro_obs_note_text($out->note),
             ),
             str_starts_with($type, 'rm_astroobs_line_fit') => new LineFit($out->slope, $out->intercept),
             $type === 'rm_astroobs_key_info' => new KeyInfo(
