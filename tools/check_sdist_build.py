@@ -6,32 +6,50 @@ Run as: python3 -I tools/check_sdist_build.py [OUT_FOLDER]
 2. With MATURIN set to a failing command, the script exits non-zero and the copies are still back.
 3. No workflow runs `maturin sdist` directly; the sdist job calls the script.
 """
+
 import filecmp
 import os
+import shutil
 import subprocess
 import sys
 import tarfile
 import tempfile
 from pathlib import Path
+from typing import NoReturn
 
 ROOT = Path(__file__).resolve().parent.parent
 SCRIPT = ROOT / "tools" / "python" / "build_sdist.sh"
 LICENCES = ("LICENSE-MIT", "LICENSE-APACHE", "NOTICE")
 
 
-def fail(message):
+def fail(message: str) -> NoReturn:
+    """Stop the check with an error message."""
     sys.exit(f"check_sdist_build: ERROR: {message}")
 
 
-def run_script(out, env_extra=None, timeout=300):
+def run_script(
+    out: Path, env_extra: dict[str, str] | None = None, timeout: int = 300
+) -> subprocess.CompletedProcess[str]:
+    """Run build_sdist.sh with OUT as its output folder and return the finished process."""
     env = os.environ.copy()
     if env_extra:
         env.update(env_extra)
-    return subprocess.run(["bash", str(SCRIPT), str(out)], cwd=ROOT, env=env, timeout=timeout,
-                          capture_output=True, text=True, check=False)
+    bash = shutil.which("bash")
+    if bash is None:
+        fail("bash is not on PATH")
+    return subprocess.run(
+        [bash, str(SCRIPT), str(out)],
+        cwd=ROOT,
+        env=env,
+        timeout=timeout,
+        capture_output=True,
+        text=True,
+        check=False,
+    )
 
 
-def copies_back():
+def copies_back() -> bool:
+    """Return True when python/ holds a copy of each licence file equal to the root file."""
     for name in LICENCES:
         copy = ROOT / "python" / name
         if not copy.is_file():
@@ -41,9 +59,23 @@ def copies_back():
     return True
 
 
-def check_build(work):
+def place_copies() -> None:
+    """Copy the three root licence files into python/, as the wheel jobs do."""
     for name in LICENCES:
         (ROOT / "python" / name).write_bytes((ROOT / name).read_bytes())
+
+
+def remove_copies() -> None:
+    """Delete the licence copies this check placed in python/."""
+    for name in LICENCES:
+        copy = ROOT / "python" / name
+        if copy.exists():
+            copy.unlink()
+
+
+def check_build(work: Path) -> None:
+    """Check that the script builds a source package with each licence file once at its root."""
+    place_copies()
     try:
         out = work / "sdist"
         done = run_script(out)
@@ -61,15 +93,12 @@ def check_build(work):
         if not copies_back():
             fail("the licence copies in python/ are not back after the build")
     finally:
-        for name in LICENCES:
-            copy = ROOT / "python" / name
-            if copy.exists():
-                copy.unlink()
+        remove_copies()
 
 
-def check_failure(work):
-    for name in LICENCES:
-        (ROOT / "python" / name).write_bytes((ROOT / name).read_bytes())
+def check_failure(work: Path) -> None:
+    """Check that a failing build exits non-zero and still puts the licence copies back."""
+    place_copies()
     try:
         done = run_script(work / "failed", {"MATURIN": "false"}, timeout=60)
         if done.returncode == 0:
@@ -77,32 +106,46 @@ def check_failure(work):
         if not copies_back():
             fail("the licence copies in python/ are not back after a failed build")
     finally:
-        for name in LICENCES:
-            copy = ROOT / "python" / name
-            if copy.exists():
-                copy.unlink()
+        remove_copies()
 
 
-def check_workflows():
-    for path in sorted((ROOT / ".github" / "workflows").glob("*.yml")):
-        for number, line in enumerate(path.read_text(encoding="utf-8").splitlines(), 1):
+def check_workflows() -> None:
+    """Check that no workflow runs maturin sdist directly and the sdist job calls the script."""
+    workflows = ROOT / ".github" / "workflows"
+    for path in sorted(workflows.glob("*.yml")):
+        text = path.read_text(encoding="utf-8").splitlines()
+        for number, line in enumerate(text, 1):
             if "maturin sdist" in line:
-                fail(f"{path.name}:{number} runs maturin sdist directly; call tools/python/build_sdist.sh")
+                fail(
+                    f"{path.name}:{number} runs maturin sdist directly; "
+                    "call tools/python/build_sdist.sh"
+                )
     # The sdist job is the text from its key "  sdist:" to the next job key at the same depth.
-    lines = (ROOT / ".github" / "workflows" / "wheels.yml").read_text(encoding="utf-8").splitlines()
+    lines = (workflows / "wheels.yml").read_text(encoding="utf-8").splitlines()
     start = lines.index("  sdist:")
-    end = next((i for i in range(start + 1, len(lines))
-                if lines[i].startswith("  ") and not lines[i].startswith("   ") and lines[i].strip().endswith(":")),
-               len(lines))
+    end = next(
+        (
+            i
+            for i in range(start + 1, len(lines))
+            if lines[i].startswith("  ")
+            and not lines[i].startswith("   ")
+            and lines[i].strip().endswith(":")
+        ),
+        len(lines),
+    )
     job = lines[start:end]
     if not any("tools/python/build_sdist.sh" in line for line in job):
         fail("the sdist job of wheels.yml does not call tools/python/build_sdist.sh")
     for line in job:
         if "cp LICENSE" in line or "licenses/" in line:
-            fail(f"the sdist job of wheels.yml copies a licence file before the build: {line.strip()}")
+            fail(
+                "the sdist job of wheels.yml copies a licence file before the build: "
+                f"{line.strip()}"
+            )
 
 
-def main():
+def main() -> None:
+    """Run the workflow check and the two build checks; print OK when all pass."""
     if len(sys.argv) > 2:
         fail("usage: check_sdist_build.py [OUT_FOLDER]")
     check_workflows()
