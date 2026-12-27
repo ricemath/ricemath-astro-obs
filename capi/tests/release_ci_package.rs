@@ -11,7 +11,7 @@ fn workflow() -> String {
     fs::read_to_string(path).unwrap_or_default()
 }
 
-fn rust_test_files() -> Vec<String> {
+fn capi_test_files() -> Vec<String> {
     let path = Path::new(env!("CARGO_MANIFEST_DIR")).join("tests");
     let mut names = fs::read_dir(path)
         .unwrap()
@@ -24,16 +24,20 @@ fn rust_test_files() -> Vec<String> {
 }
 
 fn missing_test_files(text: &str, tests: &[String]) -> Vec<String> {
+    let exceptions = text
+        .lines()
+        .find_map(|line| line.strip_prefix("  LIB_CAPI_TEST_EXCEPTIONS: "))
+        .unwrap_or("");
     let mut missing = Vec::new();
-    for name in ["native", "musl", "emulated"] {
-        let body = job(text, name);
-        let has_full_suite = body
-            .contains("cargo test --release --locked -p \"$LIB_CAPI_PACKAGE\"")
-            || body.contains("cross test --release --locked -p \"$LIB_CAPI_PACKAGE\"");
-        for test in tests {
-            if !has_full_suite && !text.contains(test) {
-                missing.push(format!("{name}: {test}"));
-            }
+    for test in tests {
+        if !exceptions.split(',').any(|exception| exception.trim() == test)
+            && !["native", "musl", "emulated"].into_iter().all(|name| {
+                let body = job(text, name);
+                body.contains("cargo test --release --locked -p \"$LIB_CAPI_PACKAGE\"")
+                    || body.contains("cross test --release --locked -p \"$LIB_CAPI_PACKAGE\"")
+            })
+        {
+            missing.push(test.clone());
         }
     }
     missing
@@ -108,7 +112,7 @@ fn given_release_ci_when_read_then_the_windows_path_goes_through_cygpath() {
 #[test]
 fn given_c_test_files_when_release_ci_is_checked_then_each_runs_or_has_a_reasoned_exception() {
     let text = workflow();
-    let tests = rust_test_files();
+    let tests = capi_test_files();
     let missing = missing_test_files(&text, &tests);
     assert!(
         missing.is_empty(),
@@ -122,6 +126,6 @@ fn given_a_new_unlisted_c_test_when_release_ci_is_checked_then_the_check_fails()
         "cargo test --release --locked -p \"$LIB_CAPI_PACKAGE\"",
         "--test dust_spectra",
     );
-    let tests = rust_test_files();
+    let tests = capi_test_files();
     assert!(!missing_test_files(&text, &tests).is_empty());
 }
