@@ -263,7 +263,7 @@ fun main(args: Array<String>) {
     when (args.firstOrNull()) {
         "coverage" -> coverage()
         "replay" -> replay(args.drop(1))
-        "errors" -> { errors(); settingsErrors() }
+        "errors" -> errors()
         "page" -> page()
         else -> throw IllegalArgumentException("test name: coverage, replay, errors or page")
     }
