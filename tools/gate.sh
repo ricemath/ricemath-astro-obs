@@ -1279,5 +1279,11 @@ for name in names:
 if bad:
     sys.exit("gate: ERROR: " + "; ".join(bad))
 PY
+# The C archive and the npm package copy the same licence files (static check of their scripts).
+for f in LICENSE-MIT LICENSE-APACHE NOTICE; do
+  grep -q "$f" .github/workflows/c-release.yml || fail "c-release.yml does not copy $f into the C archive"
+  grep -q "$f" wasm/build-npm.sh || fail "wasm/build-npm.sh does not copy $f into the npm package"
+  grep -q "\"$f\"" wasm/js/package.json || fail "wasm/js/package.json does not list $f in files"
+done
 
 printf '\nGATE GREEN\n'
