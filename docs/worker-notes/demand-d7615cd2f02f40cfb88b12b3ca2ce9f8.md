@@ -1,0 +1,4 @@
+# Worker notes demand-d7615cd2f02f40cfb88b12b3ca2ce9f8
+- Plan: check NOTICE check step, python/licenses copies, wheel license-files, sdist name clash on LICENSE-MIT.
+- Run only focused checks: tools/third_party_notices.py --check, python licence copy compare, go NOTICE test.
+- Do not run full gate (40 min limit).
