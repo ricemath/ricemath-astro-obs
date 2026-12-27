@@ -244,8 +244,12 @@ def java_sections() -> dict[str, tuple[str, str]]:
 
 
 def cell(text: str) -> str:
-    """Make text safe for a table cell."""
-    return text.replace("|", "/")
+    """Make text safe for a table cell, with camel case names for the inputs."""
+    named = re.sub(
+        r"`(\w+)`", lambda m: "`" + re.sub(r"_(\w)", lambda k: k.group(1).upper(), m.group(1)) + "`",
+        text,
+    )
+    return named.replace("|", "/")
 
 
 def table_text(methods: list[Method]) -> str:
@@ -265,6 +269,24 @@ def table_text(methods: list[Method]) -> str:
             f"| `{name}` | {', '.join(kinds)} | {cell(inputs or sig)} | {cell(result or '-')} |",
         )
     return "\n".join(rows) + "\n"
+
+
+def details_text(methods: list[Method]) -> str:
+    """Write one section for each function that the Java page documents."""
+    text = JAVA_PAGE.read_text()
+    first = {}
+    for m in methods:
+        first.setdefault(m.name, m)
+    parts = []
+    for m in re.finditer(r"^### (\w+)\n(.*?)(?=^#{2,3} )", text, re.DOTALL | re.MULTILINE):
+        plain = re.search(r"\*\*In plain words:\*\*(.*?)(?:\n\s*\n|\Z)", m.group(2), re.DOTALL)
+        method = first.get(m.group(1))
+        if plain is None or method is None:
+            continue
+        params = ", ".join(f"{n}: {kotlin_type(t)}" for t, n in method.params)
+        sig = f"fun {method.name}({params}): {kotlin_type(method.ret)}"
+        parts.append(f"### {method.name}\n\n`{sig}`\n\n**In plain words:**{plain.group(1)}\n")
+    return "\n".join(parts)
 
 
 def _form(method: Method) -> str:
@@ -287,7 +309,8 @@ def page_text(methods: list[Method]) -> str:
         raise SystemExit(message)
     head, rest = page.split(BEGIN, 1)
     tail = rest.split(END, 1)[1]
-    return head + BEGIN + "\n" + table_text(methods) + END + tail
+    body = table_text(methods) + "\n## Function details\n\n" + details_text(methods)
+    return head + BEGIN + "\n" + body + END + tail
 
 
 def outputs() -> dict[Path, str]:
