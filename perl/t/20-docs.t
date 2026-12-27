@@ -46,12 +46,13 @@ for my $index ( 0 .. $pair_count - 1 ) {
     is( $got, $shown, 'page example ' . ( $index + 1 ) . ' prints the text on the page' );
 }
 
-my @examples = $document =~ m{^```perl\n(.*?)^```$}gxms;
+my ($example_part) = $page =~ m{^\#\#\ Example\n(.*?)^---$}xms;
+my @examples = ( $example_part // q{} ) =~ m{^```perl\n(.*?)^```$}gxms;
 is( scalar @examples, 1,                  'one complete Perl example in the guide' );
 is( $examples[0],     read_text($script), 'documented Perl block equals example.pl' );
 
 my $marker  = '<!-- expected output of perl/examples/example.pl -->';
-my @outputs = $document =~ m{^\Q$marker\E\n```text\n(.*?)^```$}gxms;
+my @outputs = ( $example_part // q{} ) =~ m{^\Q$marker\E\n```text\n(.*?)^```$}gxms;
 is( scalar @outputs, 1, 'one marked expected-output block' );
 ok( length( $outputs[0] // q{} ), 'expected output is not empty' );
 

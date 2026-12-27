@@ -1955,13 +1955,6 @@ Newest first. The full list is in [CHANGELOG.md](https://github.com/ricemath/ric
 
 Report a fault or ask a question on the [issues page](https://github.com/ricemath/ricemath-astro-obs/issues).
 
----
-**[justanyone.com](https://justanyone.com)** is the home page of Kevin J. Rice, who makes this library.
-
-Copyright (c) 2026 Kevin J. Rice. Licensed under the [MIT licence](https://github.com/ricemath/ricemath-astro-obs/blob/main/LICENSE-MIT) or the [Apache Licence 2.0](https://github.com/ricemath/ricemath-astro-obs/blob/main/LICENSE-APACHE), at your option.
-
-<!-- user-page -->
-
 ## Technical notes
 
 This part is for people who work on the binding. Users do not need it.
@@ -1973,3 +1966,10 @@ This part is for people who work on the binding. Users do not need it.
 - The `cgo` package (`ricemath.com/astro-obs/cgo`, import name `astroobscgo`) calls the Rust results through the C library. It covers 39 functions. Build the static library first with `cargo build --release -p ricemath-astro-obs-capi`. It needs a C compiler and `CGO_ENABLED=1`.
 - Choose `astroobs` for portability and for all 53 functions. Choose `astroobscgo` when you need the exact Rust bits.
 - The gate rejects a `require` line in `go/go.mod` and any `go/go.sum`. It runs `go vet`, `staticcheck`, `golangci-lint`, the race detector and cross builds.
+
+---
+**[justanyone.com](https://justanyone.com)** is the home page of Kevin J. Rice, who makes this library.
+
+Copyright (c) 2026 Kevin J. Rice. Licensed under the [MIT licence](https://github.com/ricemath/ricemath-astro-obs/blob/main/LICENSE-MIT) or the [Apache Licence 2.0](https://github.com/ricemath/ricemath-astro-obs/blob/main/LICENSE-APACHE), at your option.
+
+<!-- user-page -->

@@ -20,7 +20,7 @@ Or use `gprbuild`. Add the project file to your own project file:
 with "path/to/ricemath-astro-obs/ada/ricemath_astro_obs.gpr";
 ```
 
-Use a compiler with Ada 2022 support (GNAT 13 or newer). To build and run the tests, use `gprbuild -P ada/tests/ricemath_astro_obs_tests.gpr` (the tests need AUnit; the gate fails, and does not skip, when gprbuild or AUnit is missing).
+Use a compiler with Ada 2022 support (GNAT 13 or newer). To build and run the tests, use `gprbuild -P ada/tests/ricemath_astro_obs_tests.gpr` (the tests need AUnit).
 
 ## How to call a function
 
@@ -112,8 +112,7 @@ The package `Ricemath_Astro_Obs.Spectrum` has `Air_Refractivity`, `Air_Wavelengt
 
 The stop rules and the test bounds use `Real'Model_Epsilon`, the machine epsilon of the type, as the
 Rust code uses `EPSILON`. The attribute `Real'Epsilon` is not used: it follows the declared digits of
-the type, so it is 8 times the machine epsilon for `Float` and 4 times for `Long_Float`. The gate fails
-when a file in `ada/` uses `'Epsilon`.
+the type, so it is 8 times the machine epsilon for `Float` and 4 times for `Long_Float`.
 
 ## Functions
 
@@ -2317,6 +2316,11 @@ P : constant Unc.Propagated := Dawes_Limit (Unc.Make (100.0, 1.0));
 MIT or Apache Licence 2.0, at your option.
 
 ## Technical notes
+
+The gate fails, and does not skip, when gprbuild or AUnit is missing.
+
+The gate fails
+when a file in `ada/` uses `'Epsilon`.
 
 The gate runs `python3 -I tests/test_bdd_ada_uncertain_coverage.py` and fails with the name of each function that has none.
 
