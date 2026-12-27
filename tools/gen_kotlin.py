@@ -24,7 +24,8 @@ PKG = "package com.ricemath.astroobs.kotlin\n\n"
 TYPES = {
     "double": "Double", "float": "Float", "int": "Int", "long": "Long", "boolean": "Boolean",
     "double[]": "DoubleArray", "float[]": "FloatArray", "double[][]": "Array<DoubleArray>",
-    "String": "String", "LineFit": "LineFit", "LineFitF32": "LineFitF32", "Measured": "Measured", "MeasuredResult": "MeasuredResult",
+    "String": "String", "LineFit": "LineFit", "LineFitF32": "LineFitF32",
+    "Measured": "Measured", "MeasuredResult": "MeasuredResult",
     "Settings": "Settings", "AstroObs.LineFit": "LineFit",
     "AstroObs.LineFitF32": "LineFitF32",
     "AstroObsException.Kind": "ErrorKind",
