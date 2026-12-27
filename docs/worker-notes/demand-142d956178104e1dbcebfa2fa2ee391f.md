@@ -6,3 +6,4 @@ t3: gen_php.py + small php classes written; next Native.php, page, tests, gate.s
 t4: Native.php, page, generated files written; next: run example, tests, gate.sh, ruff
 t5: replay.php written; running
 t6: tests coverage/errors/loader/page written; next gate.sh, ruff, check_pages
+t7: gate.sh, ruff clean, check_pages ok; committing, final checks
