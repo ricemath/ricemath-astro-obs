@@ -1,4 +1,3 @@
-#!/usr/bin/env python3
 """Checks tools/python/build_sdist.sh and the workflow files that build the Python source package.
 
 Run as: python3 -I tools/check_sdist_build.py [OUT_FOLDER]
@@ -25,11 +24,11 @@ def fail(message):
 
 
 def run_script(out, env_extra=None, timeout=300):
-    env = dict(os.environ)
+    env = os.environ.copy()
     if env_extra:
         env.update(env_extra)
     return subprocess.run(["bash", str(SCRIPT), str(out)], cwd=ROOT, env=env, timeout=timeout,
-                          capture_output=True, text=True)
+                          capture_output=True, text=True, check=False)
 
 
 def copies_back():
