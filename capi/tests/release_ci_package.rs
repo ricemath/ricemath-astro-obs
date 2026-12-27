@@ -1,6 +1,7 @@
 //! Checks that each job of `.github/workflows/release-ci.yml` tests the unpacked crate package.
 
 use std::fs;
+use std::path::Path;
 
 fn workflow() -> String {
     let path = format!(
@@ -8,6 +9,46 @@ fn workflow() -> String {
         env!("CARGO_MANIFEST_DIR")
     );
     fs::read_to_string(path).unwrap_or_default()
+}
+
+fn capi_test_files() -> Vec<String> {
+    let path = Path::new(env!("CARGO_MANIFEST_DIR")).join("tests");
+    let mut names = fs::read_dir(path)
+        .ok()
+        .into_iter()
+        .flatten()
+        .filter_map(Result::ok)
+        .map(|entry| entry.path())
+        .filter(|path| path.extension().is_some_and(|extension| extension == "rs"))
+        .filter_map(|path| {
+            path.file_name()
+                .map(|name| name.to_string_lossy().into_owned())
+        })
+        .collect::<Vec<_>>();
+    names.sort();
+    names
+}
+
+fn missing_test_files(text: &str, tests: &[String]) -> Vec<String> {
+    let exceptions = text
+        .lines()
+        .find_map(|line| line.strip_prefix("  LIB_CAPI_TEST_EXCEPTIONS: "))
+        .unwrap_or("");
+    let mut missing = Vec::new();
+    for test in tests {
+        let listed = exceptions.split(';').any(|exception| {
+            exception.trim_start().starts_with(&format!("{test} (")) && exception.contains(':')
+        });
+        let in_every_job = ["native", "musl", "emulated"].into_iter().all(|name| {
+            let body = job(text, name);
+            body.contains("cargo test --release --locked -p \"$LIB_CAPI_PACKAGE\"")
+                || body.contains("cross test --release --locked -p \"$LIB_CAPI_PACKAGE\"")
+        });
+        if !listed && !in_every_job {
+            missing.push(test.clone());
+        }
+    }
+    missing
 }
 
 /// The text of one job: from its `  name:` line to the next job (or the end).
@@ -74,4 +115,27 @@ fn given_release_ci_when_read_then_the_windows_path_goes_through_cygpath() {
         body.contains("\"$RUNNER_OS\" = Windows"),
         "cygpath is not limited to Windows"
     );
+}
+
+#[test]
+fn given_c_test_files_when_release_ci_is_checked_then_each_runs_or_has_a_reasoned_exception() {
+    let text = workflow();
+    let tests = capi_test_files();
+    assert_ne!(tests, Vec::<String>::new(), "no C integration tests found");
+    let missing = missing_test_files(&text, &tests);
+    assert!(
+        missing.is_empty(),
+        "C integration tests omitted from jobs and exceptions: {missing:?}"
+    );
+}
+
+#[test]
+fn given_a_new_unlisted_c_test_when_release_ci_is_checked_then_the_check_fails() {
+    let text = workflow().replace(
+        "cargo test --release --locked -p \"$LIB_CAPI_PACKAGE\"",
+        "--test dust_spectra",
+    );
+    let tests = capi_test_files();
+    assert_ne!(tests, Vec::<String>::new(), "no C integration tests found");
+    assert_ne!(missing_test_files(&text, &tests), Vec::<String>::new());
 }
