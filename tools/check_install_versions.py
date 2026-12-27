@@ -27,11 +27,11 @@ VERSION = re.compile(r"\b\d+\.\d+\.\d+\b")
 
 def bad_lines(text):
     """Return (line_number, line) for each install line that names a version."""
-    found = []
-    for number, line in enumerate(text.splitlines(), start=1):
-        if INSTALL.search(line) and VERSION.search(line):
-            found.append((number, line.strip()))
-    return found
+    return [
+        (number, line.strip())
+        for number, line in enumerate(text.splitlines(), start=1)
+        if INSTALL.search(line) and VERSION.search(line)
+    ]
 
 
 def doc_paths(root):
