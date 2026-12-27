@@ -71,6 +71,9 @@ private fun method(name: String, single: Boolean): Method {
         } ?: throw AssertionError("missing overload: $name $single")
 }
 
+private fun wrapperNames(): Set<String> =
+    WRAPPER.declaredMethods.map { it.name }.filter { !it.contains('$') }.toSortedSet()
+
 private fun array(values: DoubleArray, single: Boolean): Any =
     if (single) FloatArray(values.size) { values[it].toFloat() } else values
 
@@ -211,7 +214,7 @@ private fun replay(args: List<String>) {
     nativeReplay(args[0], replayed)
     airmassFormulas(args[1], replayed)
     val called = replayed.map { it.substringBefore('/') }.toSet()
-    val all = WRAPPER.methods.map { it.name }.toSortedSet()
+    val all = wrapperNames()
     for (name in all.filter { n -> called.none { camel(it) == n } }) {
         println("no replay data: $name: the Java tests replay no table for this function")
     }
@@ -252,7 +255,7 @@ private fun page() {
     need(!text.contains("package: in preparation"), "the page still says in preparation")
     val table = text.substringAfter("<!-- BEGIN GENERATED FUNCTION TABLE -->")
         .substringBefore("<!-- END GENERATED FUNCTION TABLE -->")
-    val names = WRAPPER.methods.map { it.name }.filter { !it.contains('$') }.toSortedSet()
+    val names = wrapperNames()
     val missing = names.filter { !table.contains("| `$it` |") }
     need(missing.isEmpty(), "functions with no line in the table: $missing")
     need(text.contains("## Release notes"), "no release notes")
