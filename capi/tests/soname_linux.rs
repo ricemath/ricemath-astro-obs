@@ -38,7 +38,7 @@ fn dynamic_section(path: &Path) -> String {
         .arg(path)
         .output()
         .expect("readelf runs");
-    assert!(out.status.success(), "readelf -d failed on {path:?}");
+    assert!(out.status.success(), "readelf -d failed on {}", path.display());
     String::from_utf8_lossy(&out.stdout).into_owned()
 }
 
