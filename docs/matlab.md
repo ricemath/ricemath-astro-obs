@@ -2276,7 +2276,7 @@ Newest first. This list shows only what a user of MATLAB and Octave can see.
 
 - Unreleased: no change for users yet.
 - The MATLAB and Octave package is in this repository and in no package registry. You build it from a checkout, as the Install section shows. It has 55 functions in `ricemath.astroobs`, in double and single precision, and a package archive for Octave.
-- The library `ricemath-astro-obs` 0.1.0 (2026-12-07) and 0.1.1 (2026-12-08) on crates.io hold the 39 core functions that this package wraps.
+- The library `ricemath-astro-obs` on crates.io holds the 39 core functions that this package wraps.
 
 The full list of changes is in the [CHANGELOG.md](https://github.com/ricemath/ricemath-astro-obs/blob/main/CHANGELOG.md).
 

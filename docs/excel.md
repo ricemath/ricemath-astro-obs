@@ -2319,8 +2319,8 @@ Settings are not available here. The record of settings and its config text are 
 The Excel add-in has no release of its own. It is in this repository and in no package registry. The Rust library under it has these releases, newest first:
 
 - **Unreleased:** no change for users yet.
-- **0.1.1 (2026-12-08):** a README for users, with install steps and a table of functions.
-- **0.1.0 (2026-12-07):** the first release, with 39 functions in `f32` and `f64`, an error that names the wrong input, and the same results on every platform.
+- **Latest release:** a README for users, with install steps and a table of functions.
+- **First release:** the first release, with 39 functions in `f32` and `f64`, an error that names the wrong input, and the same results on every platform.
 
 The full list is in [CHANGELOG.md](https://github.com/ricemath/ricemath-astro-obs/blob/main/CHANGELOG.md).
 

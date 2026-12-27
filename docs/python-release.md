@@ -17,7 +17,7 @@ No API token or secret is stored in GitHub. The publish job uses an OIDC identit
 
 ## Release steps
 
-The Python version follows the crate version. The first PyPI release is 0.1.1 and its tag is
+The Python version follows the crate version. Each PyPI release has a tag that is `py-v` followed by its version, for example
 `py-v0.1.1`.
 
 1. Set `version` in `python/pyproject.toml` to `version` of the root `Cargo.toml`. The gate fails

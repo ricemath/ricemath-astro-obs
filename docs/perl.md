@@ -3159,7 +3159,7 @@ The layers, from the first to the last: the defaults, the file that the variable
 Newest first. This is what a Perl user can see. The full list is in [CHANGELOG.md](https://github.com/ricemath/ricemath-astro-obs/blob/main/CHANGELOG.md).
 
 - **Unreleased:** no change for users yet.
-- **0.1.1:** the Perl module is version 0.1.1. Version 0.1.2 is on CPAN: `cpanm Math::RiceMath::AstroObs`. To build 0.1.1 from a checkout, see the Install section.
+- **0.1.1:** the Perl module is version 0.1.1. The module is on CPAN: `cpanm Math::RiceMath::AstroObs`. To build 0.1.1 from a checkout, see the Install section.
 - **0.1.0:** the C library that the Perl module calls has the functions in f64 and f32, status codes and a header. Each failing call names the input that is wrong.
 
 ## Help

@@ -23,7 +23,7 @@ The JavaScript wrapper computes nothing.
 npm install @ricemath/astro-obs
 ```
 
-- Package: `@ricemath/astro-obs` on npm. The newest release is 0.1.1 (2026-12-10).
+- Package: `@ricemath/astro-obs` on npm. The newest release is on npm; the install line above gets it.
 - Node: use version 22 or later.
 - Browsers: any browser that runs WebAssembly.
 - Platforms: any system that runs Node 22 or a browser. The package has no native code.
@@ -2611,7 +2611,7 @@ Rules:
 Newest first. The full list is in [CHANGELOG.md](https://github.com/ricemath/ricemath-astro-obs/blob/main/CHANGELOG.md).
 
 - Unreleased: no change for users yet.
-- 0.1.1 (2026-12-10): first release on npm. It needs Node 22 or later. It wraps a WebAssembly module and has TypeScript types.
+- First release on npm. It needs Node 22 or later. It wraps a WebAssembly module and has TypeScript types.
 
 ## Help
 
