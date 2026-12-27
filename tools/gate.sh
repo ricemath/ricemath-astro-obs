@@ -47,6 +47,9 @@ step "checked copy of ricemath-core matches its SNAPSHOT (standard-library check
 python3 -I tools/check_core_snapshot.py
 python3 -I tools/check_core_snapshot.py --self-test
 
+step "NOTICE carries the licence texts of the compiled-in crates (tools/third_party_notices.py --check)"
+python3 -I tools/third_party_notices.py --check
+
 step "no tracked scratch-* folder or msg.tmp/ at the repository root"
 bad_paths=$(git ls-files | grep -E '^(scratch-[^/]*|msg\.tmp)(/|$)' || true)
 if [ -n "$bad_paths" ]; then
@@ -905,11 +908,14 @@ mkdir -p target/python
 cargo run --offline --locked $J --quiet -p ricemath-astro-obs-wasm --example fixture_results -- --ozone > target/python/fixture_results.tsv
 PYTHONPATH="$PWD/python" RICEMATH_ASTRO_OBS_RESULTS="$PWD/target/python/fixture_results.tsv" python3 -m pytest -q python/tests
 
+step "Python: licence files for the wheel are copies of the root files"
+mkdir -p python/licenses && cp LICENSE-MIT LICENSE-APACHE NOTICE python/licenses/
+
 step "Python: wheel build (maturin, pyo3 abi3), install and replay"
 rm -rf target/wheels target/wheel-venv target/wheel-run target/python-build
 # maturin builds pyrmathastroobs._native_pyo3 from python/pyo3 and packs it with the ctypes layer.
 command -v maturin >/dev/null 2>&1 || fail "required tool maturin is missing (the wheel step is never skipped)"
-(cd python && maturin build --quiet --release --locked --offline --compatibility linux \
+(cd python && maturin build --quiet --release --locked --offline --manifest-path pyo3/Cargo.toml --compatibility linux \
   --interpreter python3 --target-dir ../target/pyo3 --out ../target/wheels)
 WHEEL=$(python3 -I - <<'PY'
 import sys
@@ -942,7 +948,7 @@ mkdir -p target/wheel-run
 step "Python: source package (content, install with no built C library, free-threaded check)"
 python3 -I tools/gen_keep.py --check
 rm -rf target/sdist
-(cd python && maturin sdist --out ../target/sdist)
+(cd python && maturin sdist --manifest-path pyo3/Cargo.toml --out ../target/sdist)
 python3 -I - target/sdist <<'PY'
 import sys
 import tarfile
@@ -956,7 +962,7 @@ with tarfile.open(archives[0]) as tar:
 bad = [n for n in names if n.endswith((".so", ".dylib", ".dll", ".a", ".lib", ".pyd"))]
 if bad:
     sys.exit(f"gate: ERROR: source package holds built files: {bad[:5]}")
-for want in ("Cargo.toml", "Cargo.lock", "LICENSE-APACHE", "LICENSE-MIT", "src/lib.rs", "capi/src/lib.rs",
+for want in ("Cargo.toml", "Cargo.lock", "LICENSE-APACHE", "LICENSE-MIT", "NOTICE", "src/lib.rs", "capi/src/lib.rs",
              "capi/Cargo.toml", "python/pyo3/src/lib.rs", "python/pyo3/src/keep.rs", "python/pyo3/Cargo.toml"):
     if want not in names:
         sys.exit(f"gate: ERROR: source package lacks {want}")
@@ -1247,5 +1253,37 @@ dotnet build csharp/tests/package/RiceMath.AstroObs.PackageReplay.csproj --no-re
   -p:PackageVersion="$version" -warnaserror
 env -u RICEMATH_ASTRO_OBS_LIB dotnet target/csharp/package-replay/bin/RiceMath.AstroObs.PackageReplay/debug/RiceMath.AstroObs.PackageReplay.dll \
   target/csharp/fixture_results.tsv
+
+step "built wheel and npm package carry LICENSE-MIT, LICENSE-APACHE and NOTICE equal to the root files"
+python3 -I - <<'PY'
+import sys
+import zipfile
+from pathlib import Path
+
+root = Path(".")
+names = ("LICENSE-MIT", "LICENSE-APACHE", "NOTICE")
+bad = []
+for wheel in sorted(Path("target/wheels").glob("*.whl")):
+    with zipfile.ZipFile(wheel) as archive:
+        for name in names:
+            members = [m for m in archive.namelist() if m.endswith("/licenses/" + name) or m.endswith("/" + name)]
+            if not members:
+                bad.append(f"{wheel.name}: no {name}")
+                continue
+            if any(archive.read(member) != (root / name).read_bytes() for member in members):
+                bad.append(f"{wheel.name}: {name} differs from the root file")
+for name in names:
+    copy = Path("wasm/js") / name
+    if copy.exists() and copy.read_bytes() != (root / name).read_bytes():
+        bad.append(f"wasm/js/{name} differs from the root file")
+if bad:
+    sys.exit("gate: ERROR: " + "; ".join(bad))
+PY
+# The C archive and the npm package copy the same licence files (static check of their scripts).
+for f in LICENSE-MIT LICENSE-APACHE NOTICE; do
+  grep -q "$f" .github/workflows/c-release.yml || fail "c-release.yml does not copy $f into the C archive"
+  grep -q "$f" wasm/build-npm.sh || fail "wasm/build-npm.sh does not copy $f into the npm package"
+  grep -q "\"$f\"" wasm/js/package.json || fail "wasm/js/package.json does not list $f in files"
+done
 
 printf '\nGATE GREEN\n'
