@@ -243,13 +243,14 @@ def java_sections() -> dict[str, tuple[str, str]]:
     return out
 
 
+def _camel_name(match: re.Match[str]) -> str:
+    """Turn a backticked snake case name into a backticked camel case name."""
+    return "`" + re.sub(r"_(\w)", lambda k: k.group(1).upper(), match.group(1)) + "`"
+
+
 def cell(text: str) -> str:
     """Make text safe for a table cell, with camel case names for the inputs."""
-    named = re.sub(
-        r"`(\w+)`", lambda m: "`" + re.sub(r"_(\w)", lambda k: k.group(1).upper(), m.group(1)) + "`",
-        text,
-    )
-    return named.replace("|", "/")
+    return re.sub(r"`(\w+)`", _camel_name, text).replace("|", "/")
 
 
 def table_text(methods: list[Method]) -> str:
