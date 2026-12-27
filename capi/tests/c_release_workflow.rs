@@ -86,6 +86,46 @@ mod tests {
         assert_ne!(check_workflow(&text), Vec::<String>::new());
     }
 
+    /// Returns the public headers of `headers` that the workflow does not copy and check.
+    /// The staging step copies `capi/include/*.h` and the listing step checks each of them.
+    fn headers_left_out(text: &str, headers: &[String]) -> Vec<String> {
+        let copies_all = text.contains("cp capi/include/*.h \"$package/include/\"");
+        let checks_all = text.contains("for header in capi/include/*.h");
+        if copies_all && checks_all {
+            return Vec::new();
+        }
+        headers.to_vec()
+    }
+
+    /// The header names in `capi/include/`, sorted.
+    fn public_headers() -> Vec<String> {
+        let mut names: Vec<String> = fs::read_dir(format!("{}/../capi/include", env!("CARGO_MANIFEST_DIR")))
+            .unwrap()
+            .map(|e| e.unwrap().file_name().to_string_lossy().into_owned())
+            .filter(|n| n.ends_with(".h"))
+            .collect();
+        names.sort();
+        names
+    }
+
+    #[test]
+    fn workflow_archives_every_public_header() {
+        let headers = public_headers();
+        assert!(headers.len() >= 3, "too few headers: {headers:?}");
+        let left_out = headers_left_out(&read(".github/workflows/c-release.yml"), &headers);
+        assert!(left_out.is_empty(), "left out of the archive: {left_out:?}");
+    }
+
+    #[test]
+    fn workflow_check_fails_when_a_header_is_left_out() {
+        let headers = public_headers();
+        let text = read(".github/workflows/c-release.yml");
+        let no_glob = text.replace("cp capi/include/*.h \"$package/include/\"", "cp capi/include/ricemath_astroobs.h \"$package/include/\"");
+        assert_ne!(headers_left_out(&no_glob, &headers), Vec::<String>::new());
+        let no_check = text.replace("for header in capi/include/*.h", "for header in capi/include/ricemath_astroobs.h");
+        assert_ne!(headers_left_out(&no_check, &headers), Vec::<String>::new());
+    }
+
     #[test]
     fn docs_list_normal_archive_first() {
         let doc = read("docs/c-api.md");
