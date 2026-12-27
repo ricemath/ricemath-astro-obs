@@ -1679,10 +1679,21 @@ fun magnitudeTotal(magnitudes: FloatArray): Float =
  * @return version text
  * @throws AstroObsException when the C library rejects an input or has no result
  *
- * C function: rm_astroobs_version, rm_astroobs_error_kind
+ * C function: rm_astroobs_version
  */
 fun version(): String =
     AstroObs.version()
+
+/**
+ * Decode a C status as an enum.
+ * @param code C status, used only when interoperating with C
+ * @return error kind
+ * @throws AstroObsException when the C library rejects an input or has no result
+ *
+ * C function: rm_astroobs_error_kind
+ */
+fun errorKind(code: Int): ErrorKind =
+    AstroObs.errorKind(code)
 
 /**
  * Return the C name of an error kind.
@@ -1690,10 +1701,21 @@ fun version(): String =
  * @return error kind text
  * @throws AstroObsException when the C library rejects an input or has no result
  *
- * C function: rm_astroobs_error_kind_name, rm_astroobs_ozone_column_from_dobson
+ * C function: rm_astroobs_error_kind_name
  */
 fun errorKindName(code: Int): String =
     AstroObs.errorKindName(code)
+
+/**
+ * Ozone column from Dobson units. See the user page for units and input ranges.
+ * @param dobson dobson input
+ * @return the calculated value
+ * @throws AstroObsException when the C library rejects an input or has no result
+ *
+ * C function: rm_astroobs_ozone_column_from_dobson
+ */
+fun ozoneColumnFromDobson(dobson: Double): Double =
+    AstroObs.ozoneColumnFromDobson(dobson)
 
 /**
  * Ozone column from Dobson units. See the user page for units and input ranges.

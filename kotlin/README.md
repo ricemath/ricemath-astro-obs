@@ -164,8 +164,9 @@ in `kotlin/not-in-this-package.tsv` with the reason.
 | `limitingSourceRateCcd` | double, float, uncertain | none | - |
 | `magnitudeTotal` | double, float | none | - |
 | `version` | double | see the Java page of the same name | - |
+| `errorKind` | double | see the Java page of the same name | - |
 | `errorKindName` | double | see the Java page of the same name | - |
-| `ozoneColumnFromDobson` | float, uncertain | none | - |
+| `ozoneColumnFromDobson` | double, float, uncertain | none | - |
 | `ozoneOpticalDepth` | double, float, uncertain | none | - |
 | `ozoneCrossSectionInterpolated` | double, float | none | - |
 | `ozoneOpticalDepthFromTable` | double, float | none | - |
@@ -622,7 +623,7 @@ in `kotlin/not-in-this-package.tsv` with the reason.
 
 ### ozoneColumnFromDobson
 
-`fun ozoneColumnFromDobson(dobson: Float): Float`
+`fun ozoneColumnFromDobson(dobson: Double): Double`
 
 **In plain words:** Changes an ozone column from Dobson units to molecules per square centimetre.
 
