@@ -55,11 +55,11 @@ def main(argv):
     if "--self-test" in argv:
         self_test()
         return 0
-    failures = []
-    for path in doc_paths(ROOT):
-        text = path.read_text(encoding="utf-8")
-        for number, line in bad_lines(text):
-            failures.append(f"{path.relative_to(ROOT)}:{number}: {line}")
+    failures = [
+        f"{path.relative_to(ROOT)}:{number}: {line}"
+        for path in doc_paths(ROOT)
+        for number, line in bad_lines(path.read_text(encoding="utf-8"))
+    ]
     if failures:
         for failure in failures:
             print(f"check_install_versions: install line names a version: {failure}", file=sys.stderr)
