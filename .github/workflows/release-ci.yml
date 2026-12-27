@@ -15,8 +15,8 @@ env:
   LIB_CRATE: ricemath-astro-obs
   LIB_CAPI_PACKAGE: ricemath-astro-obs-capi
   LIB_CAPI_FILE: ricemath_astro_obs_capi
-  # These tests need Unix cc and are cfg-disabled on Windows or musl.
-  LIB_CAPI_TEST_EXCEPTIONS: page_examples.rs,uncertain_c99.rs
+  # Tests with Unix-only C compiler dependencies are cfg-disabled on Windows and musl.
+  LIB_CAPI_TEST_EXCEPTIONS: page_examples.rs (Windows and musl: Unix cc is unavailable); uncertain_c99.rs (Windows and musl: Unix cc is unavailable)
   LIB_WASM_PACKAGE: ricemath-astro-obs-wasm
   LIB_PYTHON_PACKAGE: pyrmathastroobs
   # Official Rust image on Alpine (Rust 1.100.1, edition 2024 capable); the digest is the multi-architecture index.

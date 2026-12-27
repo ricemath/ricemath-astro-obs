@@ -30,13 +30,16 @@ fn missing_test_files(text: &str, tests: &[String]) -> Vec<String> {
         .unwrap_or("");
     let mut missing = Vec::new();
     for test in tests {
-        if !exceptions.split(',').any(|exception| exception.trim() == test)
-            && !["native", "musl", "emulated"].into_iter().all(|name| {
-                let body = job(text, name);
-                body.contains("cargo test --release --locked -p \"$LIB_CAPI_PACKAGE\"")
-                    || body.contains("cross test --release --locked -p \"$LIB_CAPI_PACKAGE\"")
-            })
-        {
+        let listed = exceptions
+            .split(';')
+            .any(|exception| exception.trim_start().starts_with(&format!("{test} ("))
+                && exception.contains(':'));
+        let in_every_job = ["native", "musl", "emulated"].into_iter().all(|name| {
+            let body = job(text, name);
+            body.contains("cargo test --release --locked -p \"$LIB_CAPI_PACKAGE\"")
+                || body.contains("cross test --release --locked -p \"$LIB_CAPI_PACKAGE\"")
+        });
+        if !listed && !in_every_job {
             missing.push(test.clone());
         }
     }
