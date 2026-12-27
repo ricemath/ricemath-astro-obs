@@ -99,11 +99,12 @@ mod tests {
 
     /// The header names in `capi/include/`, sorted.
     fn public_headers() -> Vec<String> {
-        let mut names: Vec<String> = fs::read_dir(format!("{}/../capi/include", env!("CARGO_MANIFEST_DIR")))
-            .unwrap()
-            .map(|e| e.unwrap().file_name().to_string_lossy().into_owned())
-            .filter(|n| n.ends_with(".h"))
-            .collect();
+        let mut names: Vec<String> =
+            fs::read_dir(format!("{}/../capi/include", env!("CARGO_MANIFEST_DIR")))
+                .unwrap()
+                .map(|e| e.unwrap().file_name().to_string_lossy().into_owned())
+                .filter(|n| n.ends_with(".h"))
+                .collect();
         names.sort();
         names
     }
@@ -120,9 +121,15 @@ mod tests {
     fn workflow_check_fails_when_a_header_is_left_out() {
         let headers = public_headers();
         let text = read(".github/workflows/c-release.yml");
-        let no_glob = text.replace("cp capi/include/*.h \"$package/include/\"", "cp capi/include/ricemath_astroobs.h \"$package/include/\"");
+        let no_glob = text.replace(
+            "cp capi/include/*.h \"$package/include/\"",
+            "cp capi/include/ricemath_astroobs.h \"$package/include/\"",
+        );
         assert_ne!(headers_left_out(&no_glob, &headers), Vec::<String>::new());
-        let no_check = text.replace("for header in capi/include/*.h", "for header in capi/include/ricemath_astroobs.h");
+        let no_check = text.replace(
+            "for header in capi/include/*.h",
+            "for header in capi/include/ricemath_astroobs.h",
+        );
         assert_ne!(headers_left_out(&no_check, &headers), Vec::<String>::new());
     }
 
