@@ -17,6 +17,8 @@ python3 -I tools/gen_capi.py
 
 The build makes a static library (`target/release/libricemath_astro_obs_capi.a`) and a shared library (`target/release/libricemath_astro_obs_capi.so`). The second command writes the header `capi/include/ricemath_astroobs.h`.
 
+The shared library records only its short name (`libricemath_astro_obs_capi.so`, or `@rpath/libricemath_astro_obs_capi.dylib` on macOS), not the build folder. A program finds it in a standard system folder, in a folder named by `LD_LIBRARY_PATH` (`DYLD_LIBRARY_PATH` on macOS), or in an rpath that the program was linked with.
+
 Link a program statically:
 
 ```sh
