@@ -47,6 +47,9 @@ step "checked copy of ricemath-core matches its SNAPSHOT (standard-library check
 python3 -I tools/check_core_snapshot.py
 python3 -I tools/check_core_snapshot.py --self-test
 
+step "NOTICE carries the licence texts of the compiled-in crates (tools/third_party_notices.py --check)"
+python3 -I tools/third_party_notices.py --check
+
 step "no tracked scratch-* folder or msg.tmp/ at the repository root"
 bad_paths=$(git ls-files | grep -E '^(scratch-[^/]*|msg\.tmp)(/|$)' || true)
 if [ -n "$bad_paths" ]; then
@@ -905,6 +908,9 @@ mkdir -p target/python
 cargo run --offline --locked $J --quiet -p ricemath-astro-obs-wasm --example fixture_results -- --ozone > target/python/fixture_results.tsv
 PYTHONPATH="$PWD/python" RICEMATH_ASTRO_OBS_RESULTS="$PWD/target/python/fixture_results.tsv" python3 -m pytest -q python/tests
 
+step "Python: licence files for the wheel are copies of the root files"
+cp LICENSE-MIT LICENSE-APACHE NOTICE python/
+
 step "Python: wheel build (maturin, pyo3 abi3), install and replay"
 rm -rf target/wheels target/wheel-venv target/wheel-run target/python-build
 # maturin builds pyrmathastroobs._native_pyo3 from python/pyo3 and packs it with the ctypes layer.
@@ -1247,5 +1253,31 @@ dotnet build csharp/tests/package/RiceMath.AstroObs.PackageReplay.csproj --no-re
   -p:PackageVersion="$version" -warnaserror
 env -u RICEMATH_ASTRO_OBS_LIB dotnet target/csharp/package-replay/bin/RiceMath.AstroObs.PackageReplay/debug/RiceMath.AstroObs.PackageReplay.dll \
   target/csharp/fixture_results.tsv
+
+step "built wheel and npm package carry LICENSE-MIT, LICENSE-APACHE and NOTICE equal to the root files"
+python3 -I - <<'PY'
+import sys
+import zipfile
+from pathlib import Path
+
+root = Path(".")
+names = ("LICENSE-MIT", "LICENSE-APACHE", "NOTICE")
+bad = []
+for wheel in sorted(Path("target/wheels").glob("*.whl")):
+    with zipfile.ZipFile(wheel) as archive:
+        for name in names:
+            members = [m for m in archive.namelist() if m.endswith("/licenses/" + name) or m.endswith("/" + name)]
+            if not members:
+                bad.append(f"{wheel.name}: no {name}")
+                continue
+            if archive.read(members[0]) != (root / name).read_bytes():
+                bad.append(f"{wheel.name}: {name} differs from the root file")
+for name in names:
+    copy = Path("wasm/js") / name
+    if copy.exists() and copy.read_bytes() != (root / name).read_bytes():
+        bad.append(f"wasm/js/{name} differs from the root file")
+if bad:
+    sys.exit("gate: ERROR: " + "; ".join(bad))
+PY
 
 printf '\nGATE GREEN\n'
