@@ -22,7 +22,7 @@ Or add this line to the `[dependencies]` section of `Cargo.toml`:
 ricemath-astro-obs = "0.1"
 ```
 
-- Current release: 0.1.2 (2026-12-14). The first release, 0.1.0, came on 2026-12-07.
+- The releases are listed in [CHANGELOG.md](CHANGELOG.md).
 - The crate needs Rust 1.85 or later (edition 2024).
 - It works on every platform that Rust supports. It needs no operating system in `no_std` mode.
 - For `no_std`, set `default-features = false` on the dependency. The `std` feature is on by default.
@@ -36,8 +36,8 @@ use ricemath_astro_obs::{airmass_spherical, observed_magnitude, Error};
 
 The same library exists for other languages. Use the Languages line at the top of this page. Short facts:
 
-- Python: `pip install pyrmathastroobs` (0.1.1). See [docs/python.md](https://github.com/ricemath/ricemath-astro-obs/blob/main/docs/python.md).
-- JavaScript, Node 22 or later: `npm install @ricemath/astro-obs` (0.1.1). See [docs/wasm.md](https://github.com/ricemath/ricemath-astro-obs/blob/main/docs/wasm.md).
+- Python: `pip install pyrmathastroobs`. See [docs/python.md](https://github.com/ricemath/ricemath-astro-obs/blob/main/docs/python.md).
+- JavaScript, Node 22 or later: `npm install @ricemath/astro-obs`. See [docs/wasm.md](https://github.com/ricemath/ricemath-astro-obs/blob/main/docs/wasm.md).
 - Go: `go get ricemath.com/astro-obs@v0.1.2`. To build from a checkout instead, see [docs/go.md](https://github.com/ricemath/ricemath-astro-obs/blob/main/docs/go.md) shows.
 - Ada: not yet in the Alire index. Build from a checkout, as [docs/ada.md](https://github.com/ricemath/ricemath-astro-obs/blob/main/docs/ada.md) shows.
 - Perl: `cpanm Math::RiceMath::AstroObs`. See [docs/perl.md](https://github.com/ricemath/ricemath-astro-obs/blob/main/docs/perl.md) for the native library setup.
