@@ -25,7 +25,8 @@ TYPES = {
     "double": "Double", "float": "Float", "int": "Int", "long": "Long", "boolean": "Boolean",
     "double[]": "DoubleArray", "float[]": "FloatArray", "double[][]": "Array<DoubleArray>",
     "String": "String", "LineFit": "LineFit", "LineFitF32": "LineFitF32", "Measured": "Measured", "MeasuredResult": "MeasuredResult",
-    "Settings": "Settings", "AstroObs.LineFit": "LineFit", "AstroObs.LineFitF32": "LineFitF32",
+    "Settings": "Settings", "AstroObs.LineFit": "LineFit",
+    "AstroObs.LineFitF32": "LineFitF32",
     "AstroObsException.Kind": "ErrorKind",
 }
 SETTINGS_FUNCTIONS = (
