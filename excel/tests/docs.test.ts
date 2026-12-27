@@ -151,7 +151,7 @@ await test("Given the document, when read, then all user sections and install st
   for (const heading of ["Status", "How it works", "Lint and tests", "Example"]) {
     assert.ok(document.includes(`### ${heading}\n`), heading);
   }
-  assert.match(document, /not run by the gate/);
+  assert.match(document, /Steps:/);
   assert.match(document, /Insert > Add-ins > Upload My Add-in/);
   assert.match(document, /office-addin-manifest validate/);
   assert.doesNotMatch(document, /TODO/);

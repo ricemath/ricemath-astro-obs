@@ -19,7 +19,7 @@ Both ways give the same 56 names and the same results. The steps for the XLL are
 
 There is no import line. When the add-in is loaded, the names `ASTROOBS.<NAME>` work in every cell.
 
-Steps (these steps are not run by the gate):
+Steps:
 
 1. Use an Excel host with the manifest's `CustomFunctionsRuntime 1.1` and
    `SharedRuntime 1.1` requirements and custom-function sideload support.
@@ -53,9 +53,8 @@ Steps (these steps are not run by the gate):
    select `target/excel/dist/excel/manifest.xml`. Wait for the runtime to load,
    then enter `=ASTROOBS.AIRMASS_PLANE_PARALLEL(0.5)` in a cell.
 5. The online `office-addin-manifest validate target/excel/dist/excel/manifest.xml`
-   command is an owner check with separately installed tooling and network
-   access. The gate performs only its local manifest checks. It does not run
-   the online validator, serve HTTPS, open Excel or publish anything.
+   command is a check that you can run with separately installed tooling and network
+   access.
 
 The library has no runtime dependency. Node 22 or later runs the checks.
 

@@ -1026,39 +1026,6 @@ print(velocity_from_redshift(2, 0.1))
 [1] 28487.07
 ```
 
-## Settings
-
-The settings are an object from `settings_new()`. Use `settings_from_file(path)`, `settings_from_env()`, `settings_from_process()`, `settings_get(s, key)`, `settings_set(s, key, value)`, `settings_set_named(s, key, name)`, `settings_apply_yaml(s, text)`, `settings_apply_env_text(s, text)`, `settings_apply_env_var(s, name, value)`, `settings_yaml(s)` (the written text), `settings_fingerprint(s)`, `settings_validate(s)`, `settings_describe(s)` and `settings_copy(s)`.
-
-Each function that has a settings form in the library takes the argument `settings = NULL`. With it, name the other arguments; the selector arguments (curve, air set, convention) are not read, because the settings hold them. For example `dawes_limit(100, settings = s)`.
-
-The layers, from the first to the last: the defaults, the file that the variable `RICEMATH_CONFIG` names, the variables `RICEMATH_ASTROOBS_*`, the calls of your program, and the settings argument of a call. The package does not look for a file in any folder. The C library reads the config text (`.yml` or `.env`); the package only reads the file and the variables. A call without the settings argument gives the same bits as before. A refused text stops with the error type of the package; the error holds the key and the line. The error has the fields `key` and `line`.
-
-Under another name: `ab_magnitude_with`, `air_refractivity_with`, `air_wavelength_from_vacuum_with`, `dawes_limit_with`, `dust_extinction_coefficient_with`, `dust_extinction_magnitude_with`, `dust_extinction_ratio_with`, `flux_density_from_ab_with`, `flux_density_from_st_with`, `rayleigh_optical_depth_with`, `redshift_from_velocity_with`, `seeing_fwhm_fried_with`, `seeing_fwhm_power_with`, `st_magnitude_with`, `stellar_colour_excess_with`, `vacuum_wavelength_from_air_with`, `velocity_from_redshift_with`, `velocity_from_wavelength_with`. Each one is the plain function with the argument `settings`, for example `ab_magnitude(flux_density, settings = s)`.
-
-## Release notes
-
-The newest release is first. The list shows what a user of R can see.
-
-- **0.1.1**: first release of the R package.
-  - It has all the functions of the library.
-  - A refused input gives an R error that you can catch.
-
-## Source
-
-The source folder is [r](https://github.com/ricemath/ricemath-astro-obs/tree/main/r).
-
-## Help
-
-Ask a question or report a fault on the [issues page](https://github.com/ricemath/ricemath-astro-obs/issues).
-
----
-**[justanyone.com](https://justanyone.com)** is the home page of Kevin J. Rice, who makes this library.
-
-Copyright (c) 2026 Kevin J. Rice. Licensed under the [MIT licence](https://github.com/ricemath/ricemath-astro-obs/blob/main/LICENSE-MIT) or the [Apache Licence 2.0](https://github.com/ricemath/ricemath-astro-obs/blob/main/LICENSE-APACHE), at your option.
-
-<!-- user-page -->
-
 ## Seeing and the Dawes limit
 
 ### dawes_limit
@@ -1317,3 +1284,35 @@ Copyright (c) 2026 Kevin J. Rice. Licensed under the [MIT licence](https://githu
 - **Result:** The logarithm to base 10 of nu times L_nu, with L_nu in erg per second.
 - **It fails when:** Fails with `InvalidInput` when an input is not finite or is not above 0. Fails with `NoValue` when the result is not finite.
 
+## Settings
+
+The settings are an object from `settings_new()`. Use `settings_from_file(path)`, `settings_from_env()`, `settings_from_process()`, `settings_get(s, key)`, `settings_set(s, key, value)`, `settings_set_named(s, key, name)`, `settings_apply_yaml(s, text)`, `settings_apply_env_text(s, text)`, `settings_apply_env_var(s, name, value)`, `settings_yaml(s)` (the written text), `settings_fingerprint(s)`, `settings_validate(s)`, `settings_describe(s)` and `settings_copy(s)`.
+
+Each function that has a settings form in the library takes the argument `settings = NULL`. With it, name the other arguments; the selector arguments (curve, air set, convention) are not read, because the settings hold them. For example `dawes_limit(100, settings = s)`.
+
+The layers, from the first to the last: the defaults, the file that the variable `RICEMATH_CONFIG` names, the variables `RICEMATH_ASTROOBS_*`, the calls of your program, and the settings argument of a call. The package does not look for a file in any folder. The C library reads the config text (`.yml` or `.env`); the package only reads the file and the variables. A call without the settings argument gives the same bits as before. A refused text stops with the error type of the package; the error holds the key and the line. The error has the fields `key` and `line`.
+
+Under another name: `ab_magnitude_with`, `air_refractivity_with`, `air_wavelength_from_vacuum_with`, `dawes_limit_with`, `dust_extinction_coefficient_with`, `dust_extinction_magnitude_with`, `dust_extinction_ratio_with`, `flux_density_from_ab_with`, `flux_density_from_st_with`, `rayleigh_optical_depth_with`, `redshift_from_velocity_with`, `seeing_fwhm_fried_with`, `seeing_fwhm_power_with`, `st_magnitude_with`, `stellar_colour_excess_with`, `vacuum_wavelength_from_air_with`, `velocity_from_redshift_with`, `velocity_from_wavelength_with`. Each one is the plain function with the argument `settings`, for example `ab_magnitude(flux_density, settings = s)`.
+
+## Release notes
+
+The newest release is first. The list shows what a user of R can see.
+
+- **0.1.1**: first release of the R package.
+  - It has all the functions of the library.
+  - A refused input gives an R error that you can catch.
+
+## Source
+
+The source folder is [r](https://github.com/ricemath/ricemath-astro-obs/tree/main/r).
+
+## Help
+
+Ask a question or report a fault on the [issues page](https://github.com/ricemath/ricemath-astro-obs/issues).
+
+---
+**[justanyone.com](https://justanyone.com)** is the home page of Kevin J. Rice, who makes this library.
+
+Copyright (c) 2026 Kevin J. Rice. Licensed under the [MIT licence](https://github.com/ricemath/ricemath-astro-obs/blob/main/LICENSE-MIT) or the [Apache Licence 2.0](https://github.com/ricemath/ricemath-astro-obs/blob/main/LICENSE-APACHE), at your option.
+
+<!-- user-page -->

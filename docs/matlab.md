@@ -57,7 +57,7 @@ On other platforms, change the library names and the linker flags. MATLAB needs 
 
 - Octave loads the package with `pkg load ricemath-astroobs`. MATLAB uses `addpath` and has no `pkg`.
 - You build the MEX file with `mkoctfile --mex` for Octave and with `mex` for MATLAB. The two files do not work in the other program.
-- Octave 8 or later is tested. MATLAB R2017b or later is the target. The test gate has no MATLAB licence, so the owner runs the MATLAB build.
+- Octave 8 or later is tested. MATLAB R2017b or later is the target. The MATLAB build is not covered by the automatic tests.
 - The functions, the results and the errors are the same in both.
 
 ## Quick start
@@ -2150,6 +2150,81 @@ fprintf('%.8g\n', ricemath.astroobs.log10_nu_l_nu(1e-3, 5500, 1e8));
 42.814369
 ```
 
+### `ozone_column_from_dobson`
+
+- **Call:** `ricemath.astroobs.ozone_column_from_dobson(dobson)`. Single inputs select single precision.
+- **Inputs:** Column in Dobson units; finite and nonnegative.
+- **Result:** Molecules per square centimetre.
+- **Errors:** Invalid inputs return `invalid_input`; a result that is not finite returns `no_value`. Table calls do not extrapolate.
+- **Example:**
+
+```matlab
+fprintf('%.8g\n', ricemath.astroobs.ozone_column_from_dobson(1));
+```
+```text
+2.6867801e+16
+```
+
+### `ozone_optical_depth`
+
+- **Call:** `ricemath.astroobs.ozone_optical_depth(cross_section, dobson)`. Single inputs select single precision.
+- **Inputs:** Cross section in cm² per molecule and column in Dobson units; finite and nonnegative.
+- **Result:** Dimensionless optical depth.
+- **Errors:** Invalid inputs return `invalid_input`; a result that is not finite returns `no_value`. Table calls do not extrapolate.
+- **Example:**
+
+```matlab
+fprintf('%.8g\n', ricemath.astroobs.ozone_optical_depth(3e-21, 300));
+```
+```text
+0.024181021
+```
+
+### `ozone_extinction_magnitude`
+
+- **Call:** `ricemath.astroobs.ozone_extinction_magnitude(optical_depth, airmass)`. Single inputs select single precision.
+- **Inputs:** Dimensionless optical depth and airmass; finite and nonnegative.
+- **Result:** Extinction in magnitudes.
+- **Errors:** Invalid inputs return `invalid_input`; a result that is not finite returns `no_value`. Table calls do not extrapolate.
+- **Example:**
+
+```matlab
+fprintf('%.8g\n', ricemath.astroobs.ozone_extinction_magnitude(0.1, 2));
+```
+```text
+0.21714724
+```
+
+### `ozone_cross_section_interpolated`
+
+- **Call:** `ricemath.astroobs.ozone_cross_section_interpolated(wavelengths, cross_sections, wavelength)`. Single inputs select single precision.
+- **Inputs:** Two vectors with equal lengths of at least two entries. Wavelengths are finite, positive and strictly increasing; cross sections are finite and nonnegative in cm² per molecule. The scalar query uses the same wavelength unit and lies inside the table.
+- **Result:** Cross section in cm² per molecule.
+- **Errors:** Invalid inputs return `invalid_input`; a result that is not finite returns `no_value`. Table calls do not extrapolate.
+- **Example:**
+
+```matlab
+fprintf('%.8g\n', ricemath.astroobs.ozone_cross_section_interpolated([500, 600], [2e-21, 4e-21], 550));
+```
+```text
+3e-21
+```
+
+### `ozone_optical_depth_from_table`
+
+- **Call:** `ricemath.astroobs.ozone_optical_depth_from_table(wavelengths, cross_sections, wavelength, dobson)`. Single inputs select single precision.
+- **Inputs:** The same table and scalar query as ozone_cross_section_interpolated, with a finite nonnegative scalar column in Dobson units.
+- **Result:** Dimensionless optical depth.
+- **Errors:** Invalid inputs return `invalid_input`; a result that is not finite returns `no_value`. Table calls do not extrapolate.
+- **Example:**
+
+```matlab
+fprintf('%.8g\n', ricemath.astroobs.ozone_optical_depth_from_table([500, 600], [2e-21, 4e-21], 550, 300));
+```
+```text
+0.024181021
+```
+
 ## Errors
 
 A call with one output throws an error when the C library reports one. The identifiers are:
@@ -2244,79 +2319,3 @@ Lint exceptions: `%| pragma Justify(mh_metric, "<metric>", "<reason>");` or `% m
 Copyright (c) 2026 Kevin J. Rice. Licensed under the [MIT licence](https://github.com/ricemath/ricemath-astro-obs/blob/main/LICENSE-MIT) or the [Apache Licence 2.0](https://github.com/ricemath/ricemath-astro-obs/blob/main/LICENSE-APACHE), at your option.
 
 <!-- user-page -->
-
-### `ozone_column_from_dobson`
-
-- **Call:** `ricemath.astroobs.ozone_column_from_dobson(dobson)`. Single inputs select single precision.
-- **Inputs:** Column in Dobson units; finite and nonnegative.
-- **Result:** Molecules per square centimetre.
-- **Errors:** Invalid inputs return `invalid_input`; a result that is not finite returns `no_value`. Table calls do not extrapolate.
-- **Example:**
-
-```matlab
-fprintf('%.8g\n', ricemath.astroobs.ozone_column_from_dobson(1));
-```
-```text
-2.6867801e+16
-```
-
-### `ozone_optical_depth`
-
-- **Call:** `ricemath.astroobs.ozone_optical_depth(cross_section, dobson)`. Single inputs select single precision.
-- **Inputs:** Cross section in cm² per molecule and column in Dobson units; finite and nonnegative.
-- **Result:** Dimensionless optical depth.
-- **Errors:** Invalid inputs return `invalid_input`; a result that is not finite returns `no_value`. Table calls do not extrapolate.
-- **Example:**
-
-```matlab
-fprintf('%.8g\n', ricemath.astroobs.ozone_optical_depth(3e-21, 300));
-```
-```text
-0.024181021
-```
-
-### `ozone_extinction_magnitude`
-
-- **Call:** `ricemath.astroobs.ozone_extinction_magnitude(optical_depth, airmass)`. Single inputs select single precision.
-- **Inputs:** Dimensionless optical depth and airmass; finite and nonnegative.
-- **Result:** Extinction in magnitudes.
-- **Errors:** Invalid inputs return `invalid_input`; a result that is not finite returns `no_value`. Table calls do not extrapolate.
-- **Example:**
-
-```matlab
-fprintf('%.8g\n', ricemath.astroobs.ozone_extinction_magnitude(0.1, 2));
-```
-```text
-0.21714724
-```
-
-### `ozone_cross_section_interpolated`
-
-- **Call:** `ricemath.astroobs.ozone_cross_section_interpolated(wavelengths, cross_sections, wavelength)`. Single inputs select single precision.
-- **Inputs:** Two vectors with equal lengths of at least two entries. Wavelengths are finite, positive and strictly increasing; cross sections are finite and nonnegative in cm² per molecule. The scalar query uses the same wavelength unit and lies inside the table.
-- **Result:** Cross section in cm² per molecule.
-- **Errors:** Invalid inputs return `invalid_input`; a result that is not finite returns `no_value`. Table calls do not extrapolate.
-- **Example:**
-
-```matlab
-fprintf('%.8g\n', ricemath.astroobs.ozone_cross_section_interpolated([500, 600], [2e-21, 4e-21], 550));
-```
-```text
-3e-21
-```
-
-### `ozone_optical_depth_from_table`
-
-- **Call:** `ricemath.astroobs.ozone_optical_depth_from_table(wavelengths, cross_sections, wavelength, dobson)`. Single inputs select single precision.
-- **Inputs:** The same table and scalar query as ozone_cross_section_interpolated, with a finite nonnegative scalar column in Dobson units.
-- **Result:** Dimensionless optical depth.
-- **Errors:** Invalid inputs return `invalid_input`; a result that is not finite returns `no_value`. Table calls do not extrapolate.
-- **Example:**
-
-```matlab
-fprintf('%.8g\n', ricemath.astroobs.ozone_optical_depth_from_table([500, 600], [2e-21, 4e-21], 550, 300));
-```
-```text
-0.024181021
-```
-

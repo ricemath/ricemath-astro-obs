@@ -4,12 +4,52 @@ The main Excel page, with every function in plain words, is
 [docs/excel.md](https://github.com/ricemath/ricemath-astro-obs/blob/main/docs/excel.md).
 This page keeps the install and technical text of the native XLL.
 
-## Status
+## Install
 
 The XLL supports **64-bit Excel for Windows desktop only**. It is not signed
-and not published. It is never code-signed (owner decision D55); the build has
+and not published. It is never code-signed; the build has
 no signing step or certificate placeholder. It wraps the C library with double
 precision (`f64`) results and adds no formulas.
+
+### Build
+
+Run from the checkout root on a host with cargo, the installed
+`x86_64-pc-windows-gnu` Rust target and mingw-w64 (`x86_64-w64-mingw32-gcc`).
+
+Build the C static library with:
+
+```sh
+cargo build --offline --locked -j 2 --release --target x86_64-pc-windows-gnu -p ricemath-astro-obs-capi
+cargo rustc --offline --locked -j 2 --release --target x86_64-pc-windows-gnu -p ricemath-astro-obs-capi --lib --crate-type staticlib -- --print native-static-libs
+```
+
+Take the native link libraries from Rust's `native-static-libs` output,
+then link `excel-xll/src/xll.c` with
+`target/x86_64-pc-windows-gnu/release/libricemath_astro_obs_capi.a` using
+`x86_64-w64-mingw32-gcc -static-libgcc -shared` and the flags below. Output is
+`target/xll/ricemath_astroobs.xll`. No SDK or signing tool is needed.
+
+### Install and unblock
+
+Do these steps by hand on your computer (manual installation on Windows):
+
+1. Copy `ricemath_astroobs.xll` to a trusted folder you control. Keep it there
+   while Excel uses it. Close any Excel session that already loaded an older copy.
+2. The add-in is not signed and is never signed. For a downloaded file,
+   right-click the XLL, select **Properties**, tick **Unblock**, then **Apply**
+   and **OK** before adding it to Excel. If it came in a downloaded archive,
+   unblock the archive before extracting, or unblock the extracted XLL.
+   The checkbox may be absent when Windows has not marked the file as downloaded.
+3. In 64-bit Windows Excel, select **File > Options > Add-ins**. At **Manage**,
+   select **Excel Add-ins**, then **Go > Browse**. Select the XLL and enable it
+   in the add-in list.
+4. Windows SmartScreen or Excel may warn about an unsigned add-in. Verify the
+   file's origin before allowing it. Organizational policy may block unsigned
+   add-ins even after Unblock; ask the administrator to approve this installation.
+   Do not disable security protections globally.
+5. Try `=ASTROOBS.AIRMASS_SPHERICAL(0.5,758)`. Load only the XLL or the Office.js
+   route, because their registered names overlap. Disable the add-in in the same
+   dialog before removing or replacing its file.
 
 ## Which route
 
@@ -314,56 +354,6 @@ performed by Excel before the exported UDF is called. The XLL returns cell error
 codes, without the Office.js hover-detail messages. See the [C API](c-api.md)
 for core input rules and status codes.
 
-## Build
-
-Run from the checkout root on a host with cargo, the installed
-`x86_64-pc-windows-gnu` Rust target and mingw-w64 (`x86_64-w64-mingw32-gcc`). Wine
-is needed to run the harness. Install prerequisites before the offline gate:
-
-```sh
-nice -n 10 tools/gate.sh
-```
-
-The gate builds the C static library with:
-
-```sh
-cargo build --offline --locked -j 2 --release --target x86_64-pc-windows-gnu -p ricemath-astro-obs-capi
-cargo rustc --offline --locked -j 2 --release --target x86_64-pc-windows-gnu -p ricemath-astro-obs-capi --lib --crate-type staticlib -- --print native-static-libs
-```
-
-It takes the native link libraries from Rust's `native-static-libs` output,
-then links `excel-xll/src/xll.c` with
-`target/x86_64-pc-windows-gnu/release/libricemath_astro_obs_capi.a` using
-`x86_64-w64-mingw32-gcc -static-libgcc -shared` and the flags below. Output is
-`target/xll/ricemath_astroobs.xll`. It builds `target/xll/harness.exe` from
-`excel-xll/tests/harness.c` with `-Wl,--export-all-symbols` and the same static
-library and native link libraries. The included `replay.h` and `docs.h` are
-compiled and linted as part of that translation unit. No SDK or signing tool
-is needed. A successful gate exits zero and ends with `GATE GREEN`; check for
-skipped XLL steps if a prerequisite is absent.
-
-## Install and unblock
-
-**Owner steps** (manual installation on Windows):
-
-1. Copy `ricemath_astroobs.xll` to a trusted folder you control. Keep it there
-   while Excel uses it. Close any Excel session that already loaded an older copy.
-2. The add-in is not signed and is never signed (D55). For a downloaded file,
-   right-click the XLL, select **Properties**, tick **Unblock**, then **Apply**
-   and **OK** before adding it to Excel. If it came in a downloaded archive,
-   unblock the archive before extracting, or unblock the extracted XLL.
-   The checkbox may be absent when Windows has not marked the file as downloaded.
-3. In 64-bit Windows Excel, select **File > Options > Add-ins**. At **Manage**,
-   select **Excel Add-ins**, then **Go > Browse**. Select the XLL and enable it
-   in the add-in list.
-4. Windows SmartScreen or Excel may warn about an unsigned add-in. Verify the
-   file's origin before allowing it. Organizational policy may block unsigned
-   add-ins even after Unblock; ask the administrator to approve this installation.
-   Do not disable security protections globally.
-5. Try `=ASTROOBS.AIRMASS_SPHERICAL(0.5,758)`. Load only the XLL or the Office.js
-   route, because their registered names overlap. Disable the add-in in the same
-   dialog before removing or replacing its file.
-
 ## The declarations
 
 `excel-xll/src/xll_abi.h` contains our own interoperability declarations, written
@@ -391,46 +381,6 @@ The ABI enum numbers are interoperability constants, not worksheet arguments:
 | `xlerrValue`, `xlerrNum`, `xlretSuccess` | `15`, `36`, `0` |
 | `xlSpecial`, `xlFree` | `0x4000`, `0x4000` |
 | `xlCoerce`, `xlGetName`, `xlfRegister` | `0x4002`, `0x4009`, `149` |
-
-## Lint and tests
-
-The cross compiler uses these flags, with warnings treated as errors:
-
-```text
--std=c11 -O2 -Wall -Wextra -Wpedantic -Werror -Wconversion
--Wsign-conversion -Wshadow -Wstrict-prototypes -Wmissing-prototypes
--Wcast-qual -Wcast-align -Wformat=2 -Wundef -Wnull-dereference
--Wdouble-promotion -Wvla -fanalyzer -Icapi/include -Iexcel-xll/src
-```
-
-The gate also runs `clang-tidy --config-file=excel-xll/.clang-tidy --quiet`
-with `--target=x86_64-w64-mingw32 -std=c11`, both project include directories
-and the mingw system include directory. It runs cppcheck with
-`--platform=win64 --enable=warning,style,performance,portability --error-exitcode=1
---inline-suppr --std=c11 --quiet` and both include directories. Each checks
-`excel-xll/src/xll.c` and `excel-xll/tests/harness.c`, including their headers and
-included test headers. A justified exception uses only
-`// NOLINT(<check>): <reason>` or `// cppcheck-suppress <id> ; <reason>`.
-Do not weaken lint settings.
-
-The harness supplies Excel's callback, loads the real XLL, verifies registrations,
-checks exported UDFs against C result bits and replays f64 fixtures against native
-reference results. It also checks errors, range shapes and registration failures.
-After the gate has built the binaries, run its harness step from the checkout root:
-
-```sh
-cargo run --offline --locked -j 2 --quiet -p ricemath-astro-obs-wasm --example fixture_results > target/xll/fixture_results.tsv
-WINEPREFIX="$PWD/target/xll/wine" WINEDEBUG=-all WINEDLLOVERRIDES="mscoree,mshtml=" wine target/xll/harness.exe target/xll/ricemath_astroobs.xll target/xll/fixture_results.tsv tests/fixtures
-```
-
-The private wine prefix is `target/xll/wine`; the DLL overrides disable Mono and
-HTML engine loading. No Excel installation is needed for this harness. This is
-an ABI and calculation test; the owner still performs the Excel installation.
-`excel-xll/tests/docs.h` checks that each registered name occurs exactly once in
-the function table and compares the example below line by line. Missing, extra
-or changed example lines fail with the first differing document line. Missing
-documentation fails. It also checks the unsigned-install wording and absence of
-unfinished-work markers.
 
 ## Example
 
@@ -492,3 +442,60 @@ functions.
 ## Settings
 
 Settings are not available here. The record of settings and its config text are in the Rust crate, the C library and the packages for Python, R, Perl, Java, C# and MATLAB.
+
+## Technical notes
+
+### Build in the gate
+
+Install prerequisites before the offline gate. Wine
+is needed to run the harness.
+
+```sh
+nice -n 10 tools/gate.sh
+```
+
+The gate builds `target/xll/harness.exe` from
+`excel-xll/tests/harness.c` with `-Wl,--export-all-symbols` and the same static
+library and native link libraries. The included `replay.h` and `docs.h` are
+compiled and linted as part of that translation unit. A successful gate exits zero and ends with `GATE GREEN`; check for
+skipped XLL steps if a prerequisite is absent.
+
+### Lint and tests
+
+The cross compiler uses these flags, with warnings treated as errors:
+
+```text
+-std=c11 -O2 -Wall -Wextra -Wpedantic -Werror -Wconversion
+-Wsign-conversion -Wshadow -Wstrict-prototypes -Wmissing-prototypes
+-Wcast-qual -Wcast-align -Wformat=2 -Wundef -Wnull-dereference
+-Wdouble-promotion -Wvla -fanalyzer -Icapi/include -Iexcel-xll/src
+```
+
+The gate runs `clang-tidy --config-file=excel-xll/.clang-tidy --quiet`
+with `--target=x86_64-w64-mingw32 -std=c11`, both project include directories
+and the mingw system include directory. It runs cppcheck with
+`--platform=win64 --enable=warning,style,performance,portability --error-exitcode=1
+--inline-suppr --std=c11 --quiet` and both include directories. Each checks
+`excel-xll/src/xll.c` and `excel-xll/tests/harness.c`, including their headers and
+included test headers. A justified exception uses only
+`// NOLINT(<check>): <reason>` or `// cppcheck-suppress <id> ; <reason>`.
+Do not weaken lint settings.
+
+The harness supplies Excel's callback, loads the real XLL, verifies registrations,
+checks exported UDFs against C result bits and replays f64 fixtures against native
+reference results. It also checks errors, range shapes and registration failures.
+After the gate has built the binaries, run its harness step from the checkout root:
+
+```sh
+cargo run --offline --locked -j 2 --quiet -p ricemath-astro-obs-wasm --example fixture_results > target/xll/fixture_results.tsv
+WINEPREFIX="$PWD/target/xll/wine" WINEDEBUG=-all WINEDLLOVERRIDES="mscoree,mshtml=" wine target/xll/harness.exe target/xll/ricemath_astroobs.xll target/xll/fixture_results.tsv tests/fixtures
+```
+
+The private wine prefix is `target/xll/wine`; the DLL overrides disable Mono and
+HTML engine loading. No Excel installation is needed for this harness. This is
+an ABI and calculation test; the Excel installation is not part of it.
+`excel-xll/tests/docs.h` checks that each registered name occurs exactly once in
+the function table and compares the example above line by line. Missing, extra
+or changed example lines fail with the first differing document line. Missing
+documentation fails. It also checks the unsigned-install wording and absence of
+unfinished-work markers.
