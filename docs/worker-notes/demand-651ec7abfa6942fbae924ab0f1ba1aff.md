@@ -3,3 +3,4 @@
 - Plan: fix Numbers-with-uncertainty example class; add testthat test that runs README examples.
 - Why: audit found R page install fails and example errors.
 - 20:49 started cargo build --offline capi in background (log /tmp/capi-build.log)
+- 20:50 Makevars now static .a; r/tools/gen_readme.py is stale vs committed README (regen rewrites ~2000 lines) - editing its install block and README by hand, will report
