@@ -42,7 +42,7 @@ Test: `cobol/build.sh` builds `target/cobol/uncertain64` (run with `tests/data/u
 
 The COBOL binding has the 16 functions of dust curves and spectrum conventions (`dust_extinction_ratio`, `dust_extinction_coefficient`, `dust_extinction_magnitude`, `flux_corrected_for_extinction`, `colour_excess_from_line_ratio`, `stellar_colour_excess`, `air_refractivity`, `air_wavelength_from_vacuum`, `vacuum_wavelength_from_air`, `velocity_from_redshift`, `redshift_from_velocity`, `velocity_from_wavelength`, `line_width_km_s`, `line_width_intrinsic`, `k_correction_power_law` and `log10_nu_l_nu`). None of them has a single-precision form, so only `RMCALL64` has them. Nine of them take a whole number first: a dust curve, an air set or a velocity convention. Give it as one of the named constants of `cobol/copy/RMASTRO.cpy` in `WS-A(1)`: `RM-CURVE-CCM89`, `RM-CURVE-CCM89-ODONNELL94`, `RM-CURVE-CALZETTI00`, `RM-CURVE-SMC-BAR-G03`, `RM-AIR-CIDDOR-1996`, `RM-AIR-PECK-REEDER`, `RM-AIR-EDLEN-1953`, `RM-AIR-IUGG-1999`, `RM-VELOCITY-RADIO`, `RM-VELOCITY-OPTICAL` and `RM-VELOCITY-RELATIVISTIC`. The generator `cobol/tools/gen_cobol.py` turns that number into a `COMP-5` integer for the C call. The test `cobol/tests/dust_spectrum.cob` replays `tests/data/spectrum.tsv` (128 rows), checks the dust identities and gives one invalid input for each function.
 
-The example `cobol/tests/page_dust.cob` has the vacuum wavelength 5000 angstrom in standard air (Ciddor 1996) and the CCM89 ratio at 0.55 micrometre; the gate checks its output (`PAGE DUST OK`).
+The example `cobol/tests/page_dust.cob` has the vacuum wavelength 5000 angstrom in standard air (Ciddor 1996) and the CCM89 ratio at 0.55 micrometre; its output ends with `PAGE DUST OK`.
 
 ## Settings
 

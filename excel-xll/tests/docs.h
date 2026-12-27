@@ -49,7 +49,7 @@ static void test_docs(HMODULE module) {
     if (document == NULL) { return; }
     unsigned found[sizeof(names) / sizeof(*names)] = {0};
     static const char *const required[] = {
-        "not signed", "D55", "Unblock", "SmartScreen", "Owner steps", "Microsoft SDK"
+        "not signed", "Unblock", "SmartScreen", "Do these steps by hand", "Microsoft SDK"
     };
     unsigned present[sizeof(required) / sizeof(*required)] = {0};
     char line[2048]; unsigned line_number = 0; unsigned examples = 0;

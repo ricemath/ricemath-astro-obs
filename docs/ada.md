@@ -20,7 +20,7 @@ Or use `gprbuild`. Add the project file to your own project file:
 with "path/to/ricemath-astro-obs/ada/ricemath_astro_obs.gpr";
 ```
 
-Use a compiler with Ada 2022 support (GNAT 13 or newer). To build and run the tests, use `gprbuild -P ada/tests/ricemath_astro_obs_tests.gpr` (the tests need AUnit; the gate fails, and does not skip, when gprbuild or AUnit is missing).
+Use a compiler with Ada 2022 support (GNAT 13 or newer). To build and run the tests, use `gprbuild -P ada/tests/ricemath_astro_obs_tests.gpr` (the tests need AUnit).
 
 ## How to call a function
 
@@ -112,8 +112,7 @@ The package `Ricemath_Astro_Obs.Spectrum` has `Air_Refractivity`, `Air_Wavelengt
 
 The stop rules and the test bounds use `Real'Model_Epsilon`, the machine epsilon of the type, as the
 Rust code uses `EPSILON`. The attribute `Real'Epsilon` is not used: it follows the declared digits of
-the type, so it is 8 times the machine epsilon for `Float` and 4 times for `Long_Float`. The gate fails
-when a file in `ada/` uses `'Epsilon`.
+the type, so it is 8 times the machine epsilon for `Float` and 4 times for `Long_Float`.
 
 ## Functions
 
@@ -2250,7 +2249,7 @@ Plain calls come first and do not change: `Dawes_Limit (100.0)` returns the same
 
 The same names also take `Measured` inputs (a `Value` and a `Std_Dev`) from the package `Unc` of the instance, in the plain argument order. The deviation has the unit of its input. The result is a `Propagated` record with `Value`, `Std_Dev`, the `Gradient` and a note. Inputs are uncorrelated unless you pass a `Correlation` matrix.
 
-Every function that has a `_u` or `_propagate` form in the C header has a `Measured` overload in `ada/`. The gate runs `python3 -I tests/test_bdd_ada_uncertain_coverage.py` and fails with the name of each function that has none. The functions are: `AB_Magnitude`, `Absolute_Magnitude`, `Airmass_Exponential`, `Airmass_Plane_Parallel`, `Airmass_Spherical`, `Angstrom_Exponent`, `Angular_Size`, `Apparent_Magnitude`, `Count_Rate`, `Dawes_Limit`, `Differential_Refraction`, `Diffraction_Limit`, `Distance_From_Modulus`, `Distance_Modulus`, `Exposure_Time`, `Exposure_Time_Ccd`, `Extinction_From_Optical_Depth`, `Extra_Atmospheric_Magnitude`, `Flux_Density_From_AB`, `Flux_Density_From_ST`, `Flux_Lambda_From_Nu`, `Flux_Nu_From_Lambda`, `Flux_Ratio_From_Magnitude`, `Focal_Plane_Angle`, `Focal_Plane_Offset`, `Hour_Angle_At_Zenith_Distance`, `Limiting_Source_Rate`, `Limiting_Source_Rate_Ccd`, `Magnitude_Error_From_Snr`, `Magnitude_From_Flux_Ratio`, `Magnitude_Per_Pixel`, `Magnitude_Sum`, `Observed_Magnitude`, `Optical_Depth_From_Extinction`, `Optical_Depth_Power_Law`, `Ozone_Column_From_Dobson`, `Ozone_Extinction_Magnitude`, `Ozone_Optical_Depth`, `Parallactic_Angle`, `Parallactic_Angle_Rate`, `Plate_Scale`, `Rayleigh_Optical_Depth`, `Refraction_From_Apparent`, `Refraction_From_True`, `Refraction_Shell_From_Apparent`, `Refraction_Shell_From_True`, `Refraction_Tan_Series`, `ST_Magnitude`, `Seeing_Fwhm_Fried`, `Seeing_Fwhm_Power`, `Signal_To_Noise`, `Signal_To_Noise_Ccd`, `Size_From_Angle`, `Surface_Brightness`, `Transmission`, `Zenith_Distance`, `Zenith_Distance_Rate`.
+Every function that has a `_u` or `_propagate` form in the C header has a `Measured` overload in `ada/`. The functions are: `AB_Magnitude`, `Absolute_Magnitude`, `Airmass_Exponential`, `Airmass_Plane_Parallel`, `Airmass_Spherical`, `Angstrom_Exponent`, `Angular_Size`, `Apparent_Magnitude`, `Count_Rate`, `Dawes_Limit`, `Differential_Refraction`, `Diffraction_Limit`, `Distance_From_Modulus`, `Distance_Modulus`, `Exposure_Time`, `Exposure_Time_Ccd`, `Extinction_From_Optical_Depth`, `Extra_Atmospheric_Magnitude`, `Flux_Density_From_AB`, `Flux_Density_From_ST`, `Flux_Lambda_From_Nu`, `Flux_Nu_From_Lambda`, `Flux_Ratio_From_Magnitude`, `Focal_Plane_Angle`, `Focal_Plane_Offset`, `Hour_Angle_At_Zenith_Distance`, `Limiting_Source_Rate`, `Limiting_Source_Rate_Ccd`, `Magnitude_Error_From_Snr`, `Magnitude_From_Flux_Ratio`, `Magnitude_Per_Pixel`, `Magnitude_Sum`, `Observed_Magnitude`, `Optical_Depth_From_Extinction`, `Optical_Depth_Power_Law`, `Ozone_Column_From_Dobson`, `Ozone_Extinction_Magnitude`, `Ozone_Optical_Depth`, `Parallactic_Angle`, `Parallactic_Angle_Rate`, `Plate_Scale`, `Rayleigh_Optical_Depth`, `Refraction_From_Apparent`, `Refraction_From_True`, `Refraction_Shell_From_Apparent`, `Refraction_Shell_From_True`, `Refraction_Tan_Series`, `ST_Magnitude`, `Seeing_Fwhm_Fried`, `Seeing_Fwhm_Power`, `Signal_To_Noise`, `Signal_To_Noise_Ccd`, `Size_From_Angle`, `Surface_Brightness`, `Transmission`, `Zenith_Distance`, `Zenith_Distance_Rate`.
 
 The program below is `ada/examples/doc_uncertain.adb`. It has one plain call and one call with an uncertainty. The result shows the value, the standard deviation, the gradient and the note (empty here, because no input is near a limit). A test builds and runs it and compares its output with this page.
 
@@ -2315,6 +2314,15 @@ P : constant Unc.Propagated := Dawes_Limit (Unc.Make (100.0, 1.0));
 ## Licence
 
 MIT or Apache Licence 2.0, at your option.
+
+## Technical notes
+
+The gate fails, and does not skip, when gprbuild or AUnit is missing.
+
+The gate fails
+when a file in `ada/` uses `'Epsilon`.
+
+The gate runs `python3 -I tests/test_bdd_ada_uncertain_coverage.py` and fails with the name of each function that has none.
 
 ---
 **[justanyone.com](https://justanyone.com)** is the home page of Kevin J. Rice, who makes this library.

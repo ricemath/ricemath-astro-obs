@@ -49,14 +49,6 @@ note. `astroobs_note_kind_text(note)` gives the kind alone. A failed call leaves
 Test: `fortran/test/uncertain_conformance.f90` (with the generated `uncertain_dispatch.f90`) replays
 `tests/data/uncertain_reference.tsv`; `cargo test --test fortran_uncertain` builds and runs it.
 
-## Tests in the gate
-
-`fortran/tools/run_tests.sh <library folder> <tests/data folder>` builds the ozone replay and the
-measured conformance test with `gfortran -Wall -Wextra -Werror`, links them to the C library and runs
-them. `tools/gate.sh` runs it with `target/release` and `tests/data`; a missing `gfortran` stops the gate.
-Output of a green run: `ozone_replay ozone.tsv: rows=77 error-rows=31 skipped=1 failed=0`, then
-`CONFORMANCE OK 95 rows`. One ozone row (lists of different length) cannot go through the flat table and is skipped.
-
 ## Dust and spectrum functions
 
 The module has the 16 functions of dust curves and spectrum conventions: `dust_extinction_ratio`,
@@ -1063,6 +1055,16 @@ Not in this language: `dust_extinction_ratio_with`, `dust_extinction_coefficient
 ## Release notes
 
 This page names every function of the Fortran module: a section for each one, and one line for the functions that this language does not have.
+
+## Technical notes
+
+### Tests in the gate
+
+`fortran/tools/run_tests.sh <library folder> <tests/data folder>` builds the ozone replay and the
+measured conformance test with `gfortran -Wall -Wextra -Werror`, links them to the C library and runs
+them. `tools/gate.sh` runs it with `target/release` and `tests/data`; a missing `gfortran` stops the gate.
+Output of a green run: `ozone_replay ozone.tsv: rows=77 error-rows=31 skipped=1 failed=0`, then
+`CONFORMANCE OK 95 rows`. One ozone row (lists of different length) cannot go through the flat table and is skipped.
 
 ---
 **[justanyone.com](https://justanyone.com)** is the home page of Kevin J. Rice, who makes this library.

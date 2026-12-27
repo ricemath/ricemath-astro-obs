@@ -3166,48 +3166,10 @@ Newest first. This is what a Perl user can see. The full list is in [CHANGELOG.m
 
 Open an issue at [the issues page](https://github.com/ricemath/ricemath-astro-obs/issues).
 
-## Technical notes
-
-These notes are for people who work on the binding.
-
-### Why this route
-
-FFI::Platypus calls the existing C library without a compiled Perl extension or another implementation of the formulas. The binding declares argument types, owns output and error buffers, and converts nonzero status codes to error objects. See [the C API guide](c-api.md).
-
-For the units and the domains, see [the C function units](c-api.md#functions-and-units) and [the Rust input rules](../README.md#errors-input-rules-and-float-types). For the status codes, see [C status and detail rules](c-api.md#status-codes-and-memory-rules). Tests use Test2::V0. Distribution checks otherwise use Perl core modules. Nothing is published by the build or the tests.
-
-## Lint and tests
-
-Run the complete gate from the repository root:
-
-```sh
-nice -n 10 tools/gate.sh
-```
-
-A passing gate ends with `GATE GREEN`. Its Perl steps are:
-
-- `perl -Iperl/lib -c` for each `.pm`, `.t`, `.pl` and `Makefile.PL`, and
-  `podchecker -warnings -warnings` for modules.
-- `perlcritic --profile perl/.perlcriticrc` at severity 3. Exceptions use exactly
-  `## no critic (Policy::Name) -- reason`, with a named policy and reason.
-- `perltidy --profile=perl/.perltidyrc -st` compared with each source: no changes.
-- Release C-library build and native fixture-result generation, followed by
-  `prove -I perl/lib -r perl/t`, with `RICEMATH_ASTRO_OBS_LIB` and
-  `RICEMATH_ASTRO_OBS_RESULTS` set to the generated native paths.
-
-The gate reports missing optional tools or Perl runtime/test modules as skips.
-`perl/t/20-docs.t` checks every export name, compares the Perl block with the
-script, and runs the example to compare output line by line.
-`perl/t/21-dist.t` copies MANIFEST files into a temporary directory outside the
-checkout, runs `perl Makefile.PL`, `make distcheck` and `make dist`, and checks
-that the archive contains every MANIFEST entry. It skips with a reason if `make`
-is missing. Temporary build and archive files are cleaned up automatically.
-These commands create a local tarball only; no CPAN upload occurs.
-
 ## Example
 
 Run [perl/examples/example.pl](../perl/examples/example.pl) with the setup command.
-These inputs illustrate the API; they are not calibration data or fixtures.
+These inputs illustrate the API; they are not calibration data.
 
 ```perl
 package main;
@@ -3246,6 +3208,44 @@ ab_magnitude: -0.00006562
 exposure_time: 6.34651630
 error: invalid_input status 513 position 1 field radius_ratio
 ```
+
+## Technical notes
+
+These notes are for people who work on the binding.
+
+### Why this route
+
+FFI::Platypus calls the existing C library without a compiled Perl extension or another implementation of the formulas. The binding declares argument types, owns output and error buffers, and converts nonzero status codes to error objects. See [the C API guide](c-api.md).
+
+For the units and the domains, see [the C function units](c-api.md#functions-and-units) and [the Rust input rules](../README.md#errors-input-rules-and-float-types). For the status codes, see [C status and detail rules](c-api.md#status-codes-and-memory-rules). Tests use Test2::V0. Distribution checks otherwise use Perl core modules. Nothing is published by the build or the tests.
+
+### Lint and tests
+
+Run the complete gate from the repository root:
+
+```sh
+nice -n 10 tools/gate.sh
+```
+
+A passing gate ends with `GATE GREEN`. Its Perl steps are:
+
+- `perl -Iperl/lib -c` for each `.pm`, `.t`, `.pl` and `Makefile.PL`, and
+  `podchecker -warnings -warnings` for modules.
+- `perlcritic --profile perl/.perlcriticrc` at severity 3. Exceptions use exactly
+  `## no critic (Policy::Name) -- reason`, with a named policy and reason.
+- `perltidy --profile=perl/.perltidyrc -st` compared with each source: no changes.
+- Release C-library build and native fixture-result generation, followed by
+  `prove -I perl/lib -r perl/t`, with `RICEMATH_ASTRO_OBS_LIB` and
+  `RICEMATH_ASTRO_OBS_RESULTS` set to the generated native paths.
+
+The gate reports missing optional tools or Perl runtime/test modules as skips.
+`perl/t/20-docs.t` checks every export name, compares the Perl block with the
+script, and runs the example to compare output line by line.
+`perl/t/21-dist.t` copies MANIFEST files into a temporary directory outside the
+checkout, runs `perl Makefile.PL`, `make distcheck` and `make dist`, and checks
+that the archive contains every MANIFEST entry. It skips with a reason if `make`
+is missing. Temporary build and archive files are cleaned up automatically.
+These commands create a local tarball only; no CPAN upload occurs.
 
 ---
 **[justanyone.com](https://justanyone.com)** is the home page of Kevin J. Rice, who makes this library.
