@@ -14,15 +14,13 @@ fn workflow() -> String {
 fn capi_test_files() -> Vec<String> {
     let path = Path::new(env!("CARGO_MANIFEST_DIR")).join("tests");
     let mut names = fs::read_dir(path)
-        .expect("read C package test directory")
-        .map(|entry| entry.expect("read C package test entry").path())
+        .ok()
+        .into_iter()
+        .flatten()
+        .filter_map(Result::ok)
+        .map(|entry| entry.path())
         .filter(|path| path.extension().is_some_and(|extension| extension == "rs"))
-        .map(|path| {
-            path.file_name()
-                .expect("C package test path has a file name")
-                .to_string_lossy()
-                .into_owned()
-        })
+        .filter_map(|path| path.file_name().map(|name| name.to_string_lossy().into_owned()))
         .collect::<Vec<_>>();
     names.sort();
     names
@@ -121,6 +119,7 @@ fn given_release_ci_when_read_then_the_windows_path_goes_through_cygpath() {
 fn given_c_test_files_when_release_ci_is_checked_then_each_runs_or_has_a_reasoned_exception() {
     let text = workflow();
     let tests = capi_test_files();
+    assert_ne!(tests, Vec::<String>::new(), "no C integration tests found");
     let missing = missing_test_files(&text, &tests);
     assert!(
         missing.is_empty(),
@@ -135,5 +134,6 @@ fn given_a_new_unlisted_c_test_when_release_ci_is_checked_then_the_check_fails()
         "--test dust_spectra",
     );
     let tests = capi_test_files();
+    assert_ne!(tests, Vec::<String>::new(), "no C integration tests found");
     assert_ne!(missing_test_files(&text, &tests), Vec::<String>::new());
 }
