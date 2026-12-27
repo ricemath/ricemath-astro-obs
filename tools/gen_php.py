@@ -142,14 +142,14 @@ def php_return_type(f: Func) -> str:
         return "PropagateResult"
     if not outs:
         return "void"
-    ctype, name = outs[0]
+    ctype = outs[0][0]
     table = {
         "rm_measured_out *": "MeasuredResult", "rm_measured_out_f32 *": "MeasuredResult",
         "rm_astroobs_line_fit *": "LineFit", "rm_astroobs_line_fit_f32 *": "LineFit",
         "rm_astroobs_key_info *": "KeyInfo", "char *": "string",
         "double *": "float", "float *": "float",
     }
-    return table.get(ctype, "int" if name else "int")
+    return table.get(ctype, "int")
 
 
 def render_method(f: Func) -> str:
@@ -223,7 +223,7 @@ def table_row(base: str, forms: list[Func], ref: dict[str, str]) -> str:
     notes = input_notes(body) if body else {}
     ins = [n for t, n in main.params if is_input(t, n) and n != "settings"]
     parts = [f"`{n}`" + (f" ({notes[n]})" if n in notes else "") for n in ins]
-    result = main.comment.replace("Result: ", "").rstrip(".") if main.comment else "see the C header"
+    result = main.comment.replace("Result: ", "").rstrip(".") or "see the C header"
     return f"| {names} | {'; '.join(parts) or 'none'} | {result} |"
 
 
