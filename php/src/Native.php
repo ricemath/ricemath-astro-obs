@@ -69,7 +69,7 @@ final class Native
     private static function parse(string $params): array
     {
         $out = [];
-        foreach (explode(', ', $params) as $text) {
+        foreach ($params === '' ? [] : explode(', ', $params) as $text) {
             preg_match('/^(.*?)(\w+)$/', $text, $m);
             $out[] = [trim($m[1]), $m[2]];
         }
