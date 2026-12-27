@@ -71,6 +71,10 @@ if [ -n "$bad_files" ]; then
   fail "git rm the files named above (scratch, build or compiled output is never tracked)"
 fi
 
+step "install lines of the documentation name no version number"
+python3 -I tools/check_install_versions.py --self-test
+python3 -I tools/check_install_versions.py
+
 step "gate prerequisite regression tests"
 node --test .github/workflows/gate-prerequisites.mjs
 
