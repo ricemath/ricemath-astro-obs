@@ -5,12 +5,18 @@ Run `python3 -I tools/gen_php.py` to write the files, or `--check` to compare th
 
 from __future__ import annotations
 
+import importlib
 import re
 import sys
 from dataclasses import dataclass
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
+sys.path.insert(0, str(ROOT / "tools"))
+
+plain = importlib.import_module("check_pages").plain
+camel = importlib.import_module("gen_java_propagate").camel
+
 HEADERS = (
     "capi/include/ricemath_astroobs.h",
     "capi/include/ricemath_astroobs_settings.h",
@@ -89,12 +95,6 @@ def render_declarations(funcs: list[Func], types: list[str]) -> str:
         args = ", ".join(f"{t} {n}" for t, n in f.params) or "void"
         lines.append(f"{f.ret} {f.name}({args});")
     return "\n".join(lines) + "\n"
-
-
-def camel(text: str) -> str:
-    """Return lowerCamelCase of a snake_case text."""
-    head, *tail = text.split("_")
-    return head + "".join(w.capitalize() for w in tail)
 
 
 def php_name(c_name: str) -> str:
@@ -189,12 +189,6 @@ def sections(text: str) -> dict[str, str]:
     }
 
 
-def plain_words(body: str) -> str | None:
-    """Return the In plain words paragraph of a section."""
-    m = re.search(r"\*\*In plain words:\*\*(.*?)(?:\n\s*\n|\n- |\n\*\*|\Z)", body, re.DOTALL)
-    return " ".join(m.group(1).split()) if m else None
-
-
 def input_notes(body: str) -> dict[str, str]:
     """Return the first sentence of each input bullet of a section."""
     block = re.search(r"\*\*Inputs:\*\*\n((?:- .*\n?)+)", body)
@@ -243,11 +237,11 @@ def render_sections(funcs: list[Func], ref_text: str, names: list[str]) -> str:
     out: list[str] = []
     for name in names:
         key = camel(name).lower()
-        plain = plain_words(ref.get(key, ""))
+        text = plain(ref.get(key, ""))
         func = by_name.get(key)
-        if plain is None or func is None:
+        if text is None or func is None:
             continue
-        out.append(f"### {camel(name)}\n\n**In plain words:** {plain}\n")
+        out.append(f"### {camel(name)}\n\n**In plain words:** {text}\n")
     return "\n".join(out)
 
 
