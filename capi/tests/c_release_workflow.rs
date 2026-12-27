@@ -103,7 +103,11 @@ mod tests {
             fs::read_dir(format!("{}/../capi/include", env!("CARGO_MANIFEST_DIR")))
                 .unwrap()
                 .map(|e| e.unwrap().file_name().to_string_lossy().into_owned())
-                .filter(|n| n.ends_with(".h"))
+                .filter(|n| {
+                    std::path::Path::new(n)
+                        .extension()
+                        .is_some_and(|ext| ext.eq_ignore_ascii_case("h"))
+                })
                 .collect();
         names.sort();
         names
