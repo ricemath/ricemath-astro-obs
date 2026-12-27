@@ -1,0 +1,4 @@
+- Plan: fix r/README.md install block (cargo build capi, R CMD INSTALL with Makevars vars).
+- Plan: switch r/src/Makevars from shared lib + rpath to static .a with -ldl -lpthread -lm.
+- Plan: fix Numbers-with-uncertainty example class; add testthat test that runs README examples.
+- Why: audit found R page install fails and example errors.
