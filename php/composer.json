@@ -1,0 +1,15 @@
+{
+    "name": "ricemath/astro-obs",
+    "description": "PHP package over the ricemath-astro-obs C library, with FFI.",
+    "type": "library",
+    "license": "MIT OR Apache-2.0",
+    "require": {
+        "php": ">=8.2",
+        "ext-ffi": "*"
+    },
+    "autoload": {
+        "psr-4": {
+            "RiceMath\\AstroObs\\": "src/"
+        }
+    }
+}
