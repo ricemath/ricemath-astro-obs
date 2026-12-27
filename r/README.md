@@ -8,11 +8,16 @@ This library does the sums that an observer of the night sky needs. It answers q
 
 ## Install
 
-You need R 4.0 or later and a C compiler. Install the package from its source folder:
+You need R 4.0 or later, a C compiler, and Rust (cargo). The package uses the C library of this project, so first build that library, then install the package. Run these commands in a shell, one after the other, from an empty folder:
 
 ```sh
-R CMD INSTALL r
+git clone https://github.com/ricemath/ricemath-astro-obs.git
+cd ricemath-astro-obs
+cargo build --release -p ricemath-astro-obs-capi
+RICEMATH_ASTRO_OBS_LIBDIR="$PWD/target/release" R CMD INSTALL r
 ```
+
+The package is now installed. The library file is linked into the package, so you can delete or move the source folder after the install.
 
 Then load it in your program:
 
@@ -962,10 +967,10 @@ library(ricemathastroobs)
 
 nominal <- function(x) x$nominal
 std_dev <- function(x) x$std_dev
-measured <- function(nominal, std_dev) structure(list(nominal = nominal, std_dev = std_dev), class = "measured")
-Ops.measured <- function(e1, e2) {
-  m <- if (inherits(e1, "measured")) e1 else e2
-  k <- if (inherits(e1, "measured")) e2 else e1
+measured <- function(nominal, std_dev) structure(list(nominal = nominal, std_dev = std_dev), class = "uncertain")
+Ops.uncertain <- function(e1, e2) {
+  m <- if (inherits(e1, "uncertain")) e1 else e2
+  k <- if (inherits(e1, "uncertain")) e2 else e1
   if (.Generic == "-") return(measured(m$nominal - k, m$std_dev))
   if (.Generic == "+") return(measured(m$nominal + k, m$std_dev))
   if (.Generic == "*") return(measured(m$nominal * k, abs(k) * m$std_dev))
