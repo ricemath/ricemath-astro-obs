@@ -9,7 +9,7 @@ final class AstroObsException extends \RuntimeException
 {
     public function __construct(
         public readonly ErrorKind $kind,
-        public readonly int $code_,
+        public readonly int $statusCode,
         public readonly int $argument,
         public readonly string $field,
         public readonly string $reason,
@@ -20,7 +20,7 @@ final class AstroObsException extends \RuntimeException
         public readonly float $expectedValue = 0.0,
         public readonly float $foundValue = 0.0,
     ) {
-        parent::__construct($kind->name . ': ' . $field . ': ' . $reason, $code_);
+        parent::__construct($kind->name . ': ' . $field . ': ' . $reason, $statusCode);
     }
 
     /** Make the exception from a status code and the C error detail. */
