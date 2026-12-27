@@ -14,7 +14,6 @@ if TYPE_CHECKING:
     from collections.abc import Sequence
 
 B = "https://github.com/ricemath/ricemath-astro-obs/blob/main/"
-U = B + "docs/pages/under-construction.md#"
 _L = [
     ("Rust", B + "README.md"),
     ("Go", B + "go/README.md"),
@@ -25,14 +24,14 @@ _L = [
     ("Perl", B + "docs/perl.md"),
     ("Java", B + "java/README.md"),
     ("Ada", B + "docs/ada.md"),
-    ("Kotlin (under construction)", U + "kotlin"),
+    ("Kotlin", B + "kotlin/README.md"),
     ("Fortran", B + "fortran/README.md"),
     ("MATLAB and Octave", B + "docs/matlab.md"),
     ("C# and .NET", B + "csharp/README.md"),
     ("Excel", B + "docs/excel.md"),
-    ("PHP (under construction)", U + "php"),
-    ("Swift (under construction)", U + "swift"),
-    ("Visual Basic (under construction)", U + "vb"),
+    ("PHP", B + "php/README.md"),
+    ("Swift", B + "swift/README.md"),
+    ("Visual Basic", B + "vb/README.md"),
     ("COBOL", B + "cobol/README.md"),
 ]
 LANGUAGES = "**Languages:** " + " | ".join(f"[{n}]({u})" for n, u in _L)
