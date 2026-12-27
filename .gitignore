@@ -35,3 +35,7 @@ excel/node_modules/
 python/licenses/LICENSE-MIT
 python/licenses/LICENSE-APACHE
 python/licenses/NOTICE
+swift/.build/
+kotlin/build/
+vb/**/bin/
+vb/**/obj/

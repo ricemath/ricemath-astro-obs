@@ -2,6 +2,7 @@
 
 ## Unreleased
 
+- Pages: new pages for Kotlin, PHP, Swift and Visual Basic (package in preparation); the Languages line links to them; `tools/check_pages.py` skips the function checks for a page with `<!-- package: in preparation -->`; `tools/gate.sh` runs a `gate.sh` of each of these folders when it exists.
 - C libraries: the shared library now names itself by its file name (`libricemath_astro_obs_capi.so`, or `@rpath/libricemath_astro_obs_capi.dylib` on macOS), not by the build folder, so a program linked with it starts on another machine. The release workflow checks the name and runs the library from a new folder; `capi/tests/soname_linux.rs` checks the name on Linux.
 - C archives: `.github/workflows/c-release.yml` copies every public header of `capi/include/` into the archive, so `ricemath_astroobs_settings.h` is no longer missing from it. The archive test compares the headers in the archive with `capi/include/` and stops when one is missing; each header compiles alone and all together in C99 and C++11 and links with the static library. The test `capi/tests/c_release_workflow.rs` checks the copy and the list.
 - Package: the gate (`tools/gate.sh`) and the platform run (`release-ci.yml`: native, Alpine, emulated) now test the crate package as a user gets it: unpacked in a new folder, with no python3, node or git on `PATH`. `Cargo.toml` leaves out the tests of the repository itself (they still run in the gate); `.github/cross.toml` sets the emulated targets; `capi/tests/release_ci_package.rs` checks the workflow; `.git-msg/` is ignored.
