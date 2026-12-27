@@ -111,13 +111,15 @@ def parse_params(text: str) -> list[tuple[str, str]]:
 def parse_java(text: str) -> list[Method]:
     """Return the public static methods of AstroObs.java in file order."""
     pattern = re.compile(
-        r"(?:/\*\*((?:(?!\*/).)*)\*/\s*)?public static ([\w.\[\]]+) (\w+)\(([^)]*)\)\s*\{"
-        r"(.*?)\n    \}",
+        r"(?:/\*\*((?:(?!\*/).)*)\*/\s*)?public static ([\w.\[\]]+) (\w+)\(([^)]*)\)\s*\{",
         re.DOTALL,
     )
     found = []
-    for m in pattern.finditer(text):
-        doc, ret, name, params, body = m.groups()
+    matches = list(pattern.finditer(text))
+    for index, m in enumerate(matches):
+        doc, ret, name, params = m.groups()
+        stop = matches[index + 1].start() if index + 1 < len(matches) else len(text)
+        body = text[m.end():stop]
         c_names = re.findall(r'Native\.\w+\(\s*"([a-z0-9_]+)"', body)
         found.append(Method(
             name, ret, parse_params(params), camel_doc((doc or "").splitlines()), c_names,
