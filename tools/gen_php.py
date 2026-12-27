@@ -25,7 +25,7 @@ PROTO = re.compile(
     r"^(?P<ret>[A-Za-z_0-9 ]+?[ *]+)(?P<name>rm_astro_?obs_\w+)\((?P<params>.*)\);$",
 )
 TYPEDEF = re.compile(r"typedef struct (\w+) \{.*?\} \w+;", re.DOTALL)
-SUFFIX = re.compile(r"(_u_f32|_f32|_u|_propagate|_with)$")
+SUFFIX = re.compile(r"(_f32_u|_u_f32|_f32|_u|_propagate|_with)$")
 PREFIX = re.compile(r"^rm_astro_?obs_")
 MULTI = re.MULTILINE
 

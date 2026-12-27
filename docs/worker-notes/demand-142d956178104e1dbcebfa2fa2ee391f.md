@@ -7,3 +7,4 @@ t4: Native.php, page, generated files written; next: run example, tests, gate.sh
 t5: replay.php written; running
 t6: tests coverage/errors/loader/page written; next gate.sh, ruff, check_pages
 t7: gate.sh, ruff clean, check_pages ok; committing, final checks
+t8: all focused checks green; final commit
