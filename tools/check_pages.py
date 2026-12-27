@@ -48,6 +48,7 @@ BANNED = [
 ]
 REF_PAGES = ("functions.md", "under-construction.md", "numbers-with-an-uncertainty.md")
 TECH = "## Technical notes"
+PREP = "<!-- package: in preparation -->"
 MULTI = re.MULTILINE
 # Pages that must name every function of src/ (not the _u, _propagate and _u_f32 forms) in a section
 # or on a line that says why it is missing.
@@ -157,7 +158,7 @@ def check_page(
     faults += [f"banned text: {w}" for w in BANNED if w in visible]
     if name == "functions.md":
         faults += check_reference(text, sorted(set(names) | set(extra_names)))
-    elif name not in REF_PAGES:
+    elif name not in REF_PAGES and PREP not in text:
         faults += check_functions(text, ref_text, names)
     return [f"{label}: {f}" for f in faults]
 
@@ -179,6 +180,10 @@ def self_test() -> int:
         "**In plain words:** Tells you rafter_length.\n\n"
         "Not in this language: slope_factor\n\n## Release notes\n\nNew.\n\n" + FOOTER + "\n"
     )
+    prep = (
+        "# Page\n\n" + LANGUAGES + "\n\n" + PREP + "\nThe Kotlin package is in preparation.\n\n"
+        "## Release notes\n\nNo release yet.\n\n" + FOOTER + "\n"
+    )
     cases = [
         ("good page", "README.md", good, False),
         ("good functions.md", "functions.md", ref, False),
@@ -191,6 +196,9 @@ def self_test() -> int:
         ("missing release notes", "README.md", good.replace("## Release notes", "## Other"), True),
         ("banned text", "README.md", good.replace("New.", "See PLAN.md."), True),
         ("banned in notes", "README.md", good + "\n" + TECH + "\n\nPLAN.md\n", False),
+        ("in preparation page", "kotlin/README.md", prep, False),
+        ("page without prep line and functions", "kotlin/README.md",
+         prep.replace(PREP + "\n", ""), True),
         ("no marker, no check", "README.md", "# x\nPLAN.md\n", False),
     ]
     bad = 0
@@ -240,6 +248,7 @@ def main() -> int:
     top = (
         "README.md", "python/README.md", "wasm/js/README.md", "go/README.md", "r/README.md",
         "java/README.md", "csharp/README.md", "fortran/README.md", "cobol/README.md",
+        "kotlin/README.md", "php/README.md", "swift/README.md", "vb/README.md",
     )
     files = [root / p for p in top]
     files.append(root / "docs/guide/numbers-with-an-uncertainty.md")
