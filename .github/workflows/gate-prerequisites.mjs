@@ -266,35 +266,58 @@ test("release files: a filled doi in CITATION.cff fails", (t) => {
   assert.match(result.stderr, /gate: ERROR: CITATION\.cff doi must be absent or ""/);
 });
 
-test("ci workflow runs the gate on push and pull request with pinned actions", () => {
+const GATE_IMAGE =
+  "ghcr.io/ricemath/ricemath-gate@sha256:a4e8213b5523a5cd964912e30b0a91e267bc463c813272a43bc2542c72945046";
+
+test("ci workflow runs the gate in the shared image with a full checkout", () => {
   const ci = readFileSync(join(repo, ".github/workflows/ci.yml"), "utf8");
   assert.match(ci, /^name: gate$/m);
   assert.match(ci, /^on:\n {2}push:\n {4}branches: \[main, 'dev-\*', 'release\/\*\*'\]\n {4}tags: \['\*\*'\]\n {2}pull_request:\n/m);
   assert.match(ci, /^permissions:\n {2}contents: read$/m);
-  assert.match(ci, /runs-on: ubuntu-24\.04/);
-  assert.match(
-    ci,
-    /rustup toolchain install 1\.100\.1 --profile minimal --component clippy,rustfmt/,
-  );
-  assert.match(ci, /rustup default 1\.100\.1/);
-  assert.doesNotMatch(ci, /dtolnay\/rust-toolchain/);
-  assert.match(ci, /bash \.github\/workflows\/gate-setup\.sh/);
-  assert.match(ci, /node --test \.github\/workflows\/gate-prerequisites\.mjs/);
-  assert.match(ci, /nice -n 10 tools\/gate\.sh/);
-  assert.match(ci, /node-version: 22\.22\.1/);
-  assert.match(ci, /go-version: '1\.26\.11'/);
-  assert.match(ci, /cache: false/);
+  assert.match(ci, /^ {4}runs-on: ubuntu-24\.04$/m);
+  // The job runs in the image by its sha256 digest, never by a tag.
+  assert.ok(ci.includes(`    container:\n      image: ${GATE_IMAGE}\n`), "job must use the gate image digest");
+  assert.doesNotMatch(ci, /image: [^@\s]+:[^@\s]+$/m, "image must not use a tag");
+  // The checkout keeps the full history, and the safe.directory line is there.
+  assert.match(ci, /uses: actions\/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7\.0\.1\n {8}with:\n {10}fetch-depth: 0\n/);
+  assert.match(ci, /^ {6}- run: git config --global --add safe\.directory "\$GITHUB_WORKSPACE"$/m);
+  // No tool installation: the image has the tools.
+  assert.doesNotMatch(ci, /setup-node|setup-go|rust-toolchain|rustup|apt-get|pip|npm install|go install/);
+  assert.match(ci, /^ {6}- run: bash \.github\/workflows\/gate-setup\.sh$/m);
+  assert.match(ci, /^ {6}- run: node --test \.github\/workflows\/gate-prerequisites\.mjs$/m);
+  assert.match(ci, /^ {6}- run: nice -n 10 tools\/gate\.sh$/m);
   const uses = ci.split("\n").filter((line) => /^\s*(?:-\s*)?uses\s*:/.test(line));
-  assert.equal(uses.length, 3);
-  for (const line of uses) {
-    assert.match(
-      line,
-      /^\s*(?:-\s*)?uses: [A-Za-z0-9_.-]+\/[A-Za-z0-9_.-]+(?:\/[A-Za-z0-9_.-]+)*@[a-fA-F0-9]{40} # \S.*$/,
-    );
+  assert.equal(uses.length, 1);
+});
+
+test("ci workflow: an image tag or a shallow checkout fails the rules", () => {
+  const ci = readFileSync(join(repo, ".github/workflows/ci.yml"), "utf8");
+  const tagged = ci.replace(`@sha256:${GATE_IMAGE.split("@sha256:")[1]}`, ":latest");
+  assert.notEqual(tagged, ci);
+  assert.ok(!tagged.includes(`image: ${GATE_IMAGE}`));
+  const shallow = ci.replace("fetch-depth: 0", "fetch-depth: 1");
+  assert.notEqual(shallow, ci);
+  assert.doesNotMatch(shallow, /fetch-depth: 0/);
+});
+
+test("gate-setup.sh installs no tool and fetches only the tracked lockfiles", () => {
+  const setup = readFileSync(join(repo, ".github/workflows/gate-setup.sh"), "utf8");
+  const syntax = spawnSync("/bin/bash", ["-n", join(repo, ".github/workflows/gate-setup.sh")], {
+    encoding: "utf8",
+  });
+  assert.equal(syntax.status, 0, syntax.stderr);
+  for (const forbidden of [
+    /apt-get|\bsudo\b/,
+    /\bnpm\s+install\b/,
+    /\bpip3?\s+install\b/,
+    /\bgo\s+install\b/,
+    /\brustup\b/,
+    /\bcpanm\b/,
+  ]) {
+    assert.doesNotMatch(setup, forbidden);
   }
-  assert.match(ci, /actions\/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7\.0\.1/);
-  assert.match(ci, /actions\/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7\.2\.0/);
-  assert.match(ci, /actions\/setup-go@d8cbb8045d7f43706b9177cceb36c1f91a6644d5 # v7\.1\.0/);
+  assert.match(setup, /git ls-files '\*Cargo\.lock'/);
+  assert.match(setup, /cargo fetch --locked --manifest-path "\$folder\/Cargo\.toml"/);
 });
 
 test("committed workflow actions are pinned by full commit hash", () => {
@@ -310,47 +333,6 @@ test("committed workflow actions are pinned by full commit hash", () => {
     timeout: CHILD_TIMEOUT_MS,
   });
   assert.equal(result.status, 0, result.stdout + result.stderr);
-});
-
-test("gate-setup.sh installs the gate prerequisites", () => {
-  const setup = readFileSync(join(repo, ".github/workflows/gate-setup.sh"), "utf8");
-  const result = spawnSync("/bin/bash", ["-n", join(repo, ".github/workflows/gate-setup.sh")], {
-    encoding: "utf8",
-  });
-  assert.equal(result.status, 0, result.stderr);
-  assert.match(setup, /sudo apt-get install -y/);
-  for (const pkg of [
-    "binutils",
-    "build-essential",
-    "clang-tidy",
-    "cppcheck",
-    "gcc-mingw-w64-x86-64",
-    "libffi-platypus-perl",
-    "octave-dev",
-    "libperl-critic-perl",
-    "libtest2-suite-perl",
-    "octave",
-    "python3-venv",
-    "cpanminus",
-    "wine",
-    "wine64",
-  ]) {
-    assert.match(setup, new RegExp(`\\b${pkg}\\b`));
-  }
-  assert.match(
-    setup,
-    /rustup target add thumbv7em-none-eabihf wasm32-unknown-unknown x86_64-pc-windows-gnu/,
-  );
-  assert.match(setup, /typescript@5\.9\.3/);
-  assert.match(setup, /ruff==0\.17\.6/);
-  assert.match(setup, /pytest==9\.2\.0/);
-  assert.match(setup, /miss_hit==0\.9\.44/);
-  assert.match(setup, /mvdan\.cc\/gofumpt@v0\.8\.0/);
-  assert.match(setup, /golang\.org\/x\/tools\/cmd\/goimports@v0\.31\.0/);
-  assert.match(setup, /honnef\.co\/go\/tools\/cmd\/staticcheck@v0\.8\.2/);
-  assert.match(setup, /github\.com\/golangci\/golangci-lint\/v2\/cmd\/golangci-lint@v2\.15\.0/);
-  assert.match(setup, /cargo fetch --locked\n/);
-  assert.match(setup, /cargo fetch --locked --manifest-path capi\/Cargo\.toml/);
 });
 
 function packageStepScript() {
@@ -501,186 +483,3 @@ test("release workflow: the full gate in the check job fails", () => {
   assert.throws(() => checkReleaseWorkflow(mutated), /full gate/);
 });
 
-// Each entry maps gate commands to the install command that provides them.
-const providers = [
-  ["binutils", ["nm"]],
-  ["build-essential", ["c++", "cc", "g++", "gcc"]],
-  ["clang-tidy", ["clang-tidy"]],
-  ["cppcheck", ["cppcheck"]],
-  ["gfortran", ["gfortran"]],
-  ["gnucobol", ["cobc"]],
-  ["gcc-mingw-w64-x86-64", ["x86_64-w64-mingw32-gcc"]],
-  ["libffi-platypus-perl", ["FFI::Platypus"]],
-  ["libperl-critic-perl", ["perlcritic"]],
-  ["libtest2-suite-perl", ["Test2::V0"]],
-  ["octave", ["octave"]],
-  ["octave-dev", ["mkoctfile"]],
-  ["wine", ["wine"]],
-];
-const pythonPins = [
-  "ruff==0.17.6",
-  "pytest==9.2.0",
-  "miss_hit==0.9.44",
-  "maturin==1.16.0",
-  "setuptools==78.1.1",
-  "wheel==0.46.3",
-];
-const goPins = [
-  "mvdan.cc/gofumpt@v0.8.0",
-  "golang.org/x/tools/cmd/goimports@v0.31.0",
-  "honnef.co/go/tools/cmd/staticcheck@v0.8.2",
-  "github.com/golangci/golangci-lint/v2/cmd/golangci-lint@v2.15.0",
-];
-const jsPins = [
-  "typescript@5.9.3",
-  "eslint@9.39.5",
-  "typescript-eslint@8.74.0",
-  "prettier@3.10.1",
-  "@types/node@22.20.7",
-];
-
-function setupErrors(source) {
-  const commands = source
-    .replace(/\\\n/g, " ")
-    .split("\n")
-    .map((line) => line.trim())
-    .filter((line) => !line.startsWith("#"));
-  const errors = [];
-  function needs(name, predicate) {
-    if (!commands.some(predicate)) errors.push(name);
-  }
-  function hasToken(line, token) {
-    return line.split(/\s+/).includes(token);
-  }
-  for (const [pkg] of providers) {
-    needs(pkg, (line) => line.startsWith("sudo apt-get install ") && hasToken(line, pkg));
-  }
-  needs(
-    "python3-venv",
-    (line) => line.startsWith("sudo apt-get install ") && hasToken(line, "python3-venv"),
-  );
-  needs(
-    "cpanminus",
-    (line) => line.startsWith("sudo apt-get install ") && hasToken(line, "cpanminus"),
-  );
-  for (const pin of pythonPins) {
-    needs(
-      pin.split("==")[0],
-      (line) => line.startsWith("python3 -m pip install ") && hasToken(line, pin),
-    );
-  }
-  for (const pin of goPins) {
-    const name = pin.split("@")[0].split("/").at(-1);
-    needs(name, (line) => line === `go install ${pin}`);
-  }
-  for (const pin of jsPins) {
-    needs(
-      pin.split("@").filter(Boolean)[0],
-      (line) => line.startsWith('npm install --prefix "$JS_TOOLS" ') && hasToken(line, pin),
-    );
-  }
-  needs(
-    "Perl::Tidy",
-    (line) => line === 'cpanm --local-lib "$HOME/perl5" --notest Perl::Tidy@20260826',
-  );
-  for (const target of targets) {
-    needs(target, (line) => line.startsWith("rustup target add ") && hasToken(line, target));
-  }
-  for (const manifest of ["Cargo.toml", "capi/Cargo.toml", "python/pyo3/Cargo.toml"]) {
-    const command =
-      manifest === "Cargo.toml"
-        ? "cargo fetch --locked"
-        : `cargo fetch --locked --manifest-path ${manifest}`;
-    needs(manifest.replace("Cargo.toml", "Cargo.lock"), (line) => line === command);
-  }
-  return errors;
-}
-
-const setupSource = readFileSync(join(repo, ".github/workflows/gate-setup.sh"), "utf8");
-
-test("setup covers all gate tools, modules, targets and lockfiles", () => {
-  assert.deepEqual(setupErrors(setupSource), []);
-  // These commands are in the Ubuntu runner image or its Rust, Node and Go setup steps.
-  const image = (
-    "awk basename bash cat chmod cmp cp cut diff dirname env find git grep id mkdir " +
-    "mktemp nice rmdir sed sort tail tar timeout cargo go node perl podchecker prove python3 rustup " +
-    "R Rscript dotnet"
-  ).split(" ");
-  const supplied = new Set([
-    ...image,
-    ...providers.flatMap(([, names]) => names),
-    "gofumpt",
-    "goimports",
-    "golangci-lint",
-    "staticcheck",
-    "perltidy",
-    "mh_lint",
-    "mh_metric",
-    "mh_style",
-    "ruff",
-    "tsc",
-    "maturin",
-    "eslint",
-    "prettier",
-  ]);
-  const required = gate
-    .match(/for tool in ([\s\S]*?); do/)[1]
-    .replace(/\\/g, "")
-    .trim()
-    .split(/\s+/);
-  required.push(...[...gate.matchAll(/^require_tool (\S+)/gm)].map((match) => match[1]));
-  required.push(...[...gate.matchAll(/command -v ([a-z][a-z0-9+-]*)/g)].map((match) => match[1]));
-  for (const tool of required) assert.ok(supplied.has(tool), `unmapped gate tool ${tool}`);
-  const gateTargets = gate.match(/for target in ([^;]+); do/)[1].split(/\s+/);
-  assert.deepEqual(gateTargets, targets, "each gate target must have setup coverage");
-  for (const match of gate.matchAll(/python3 -c 'import ([a-z_, ]+)/g)) {
-    for (const name of match[1].split(/,\s*/)) {
-      assert.ok(
-        ["os", "sys"].includes(name) || pythonPins.some((pin) => pin.startsWith(`${name}==`)),
-        `unmapped Python module ${name}`,
-      );
-    }
-  }
-  for (const match of gate.matchAll(/--manifest-path ([a-z/]+Cargo\.toml)/g)) {
-    assert.ok(
-      setupSource.includes(`cargo fetch --locked --manifest-path ${match[1]}`),
-      `unfetched lockfile for ${match[1]}`,
-    );
-  }
-});
-
-for (const token of [
-  ...providers.map(([pkg]) => pkg),
-  "python3-venv",
-  "cpanminus",
-  ...pythonPins,
-  ...jsPins,
-  ...goPins,
-  "Perl::Tidy@20260826",
-  ...targets,
-  "cargo fetch --locked\n",
-  "--manifest-path capi/Cargo.toml",
-  "--manifest-path python/pyo3/Cargo.toml",
-]) {
-  test(`setup removal is diagnosed: ${token.trim()}`, () => {
-    assert.ok(setupSource.includes(token), `setup is missing ${token.trim()}`);
-    const changed = setupSource.replace(token, "removed-prerequisite");
-    const errors = setupErrors(changed);
-    const name =
-      token.includes("Cargo.toml") || token.startsWith("cargo fetch")
-        ? "Cargo.lock"
-        : goPins.includes(token)
-          ? token.split("@")[0].split("/").at(-1)
-          : token.split(/==|@/).filter(Boolean)[0].trim();
-    assert.ok(
-      errors.some((error) => error.includes(name)),
-      `removing ${token.trim()} must name ${name}: ${errors}`,
-    );
-  });
-}
-
-test("Perl formatter setup and gate use the same fixed version", () => {
-  assert.match(setupSource, /Perl::Tidy@20260826/);
-  assert.match(gate, /step "Perl: perltidy 20260826 -st shows no change"/);
-  assert.match(gate, /Perl::Tidy::VERSION.*20260826/);
-});
