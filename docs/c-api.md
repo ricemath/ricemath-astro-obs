@@ -3967,7 +3967,7 @@ Newest first. Only changes that a C user can see are listed. The full list is in
 
 - **Unreleased:** No change for users yet.
 - **Rust crate `ricemath-astro-obs` 0.1.1 (2026-12-08):** No change to the C library.
-- **Rust crate `ricemath-astro-obs` 0.1.0 (2026-12-07):** First release on crates.io. The C library wraps this code. It is in this repository and in no package registry. It has the functions of this page, in `double` and `float`, status codes, and the header `capi/include/ricemath_astroobs.h`.
+- **Rust crate `ricemath-astro-obs`:** First release on crates.io. The C library wraps this code. It is in this repository and in no package registry. It has the functions of this page, in `double` and `float`, status codes, and the header `capi/include/ricemath_astroobs.h`.
 
 ## Prebuilt archives
 
