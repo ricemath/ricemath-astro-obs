@@ -32,7 +32,7 @@ def run_script(out, env_extra=None, timeout=300):
                           capture_output=True, text=True)
 
 
-def copies_back(created):
+def copies_back():
     for name in LICENCES:
         copy = ROOT / "python" / name
         if not copy.is_file():
@@ -59,7 +59,7 @@ def check_build(work):
             count = names.count(name)
             if count != 1:
                 fail(f"source package has {name} {count} times at its root, want 1")
-        if not copies_back(True):
+        if not copies_back():
             fail("the licence copies in python/ are not back after the build")
     finally:
         for name in LICENCES:
@@ -75,7 +75,7 @@ def check_failure(work):
         done = run_script(work / "failed", {"MATURIN": "false"}, timeout=60)
         if done.returncode == 0:
             fail("script exited 0 although the build command failed")
-        if not copies_back(True):
+        if not copies_back():
             fail("the licence copies in python/ are not back after a failed build")
     finally:
         for name in LICENCES:
@@ -89,12 +89,18 @@ def check_workflows():
         for number, line in enumerate(path.read_text(encoding="utf-8").splitlines(), 1):
             if "maturin sdist" in line:
                 fail(f"{path.name}:{number} runs maturin sdist directly; call tools/python/build_sdist.sh")
-    wheels = (ROOT / ".github" / "workflows" / "wheels.yml").read_text(encoding="utf-8")
-    if "tools/python/build_sdist.sh" not in wheels:
-        fail("wheels.yml does not call tools/python/build_sdist.sh")
-    for line in wheels.splitlines():
-        if "cp LICENSE" in line and "build_sdist" not in line:
-            fail(f"wheels.yml copies a licence file before the source package build: {line.strip()}")
+    # The sdist job is the text from its key "  sdist:" to the next job key at the same depth.
+    lines = (ROOT / ".github" / "workflows" / "wheels.yml").read_text(encoding="utf-8").splitlines()
+    start = lines.index("  sdist:")
+    end = next((i for i in range(start + 1, len(lines))
+                if lines[i].startswith("  ") and not lines[i].startswith("   ") and lines[i].strip().endswith(":")),
+               len(lines))
+    job = lines[start:end]
+    if not any("tools/python/build_sdist.sh" in line for line in job):
+        fail("the sdist job of wheels.yml does not call tools/python/build_sdist.sh")
+    for line in job:
+        if "cp LICENSE" in line or "licenses/" in line:
+            fail(f"the sdist job of wheels.yml copies a licence file before the build: {line.strip()}")
 
 
 def main():

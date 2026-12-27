@@ -948,7 +948,8 @@ mkdir -p target/wheel-run
 step "Python: source package (content, install with no built C library, free-threaded check)"
 python3 -I tools/gen_keep.py --check
 rm -rf target/sdist
-(cd python && maturin sdist --manifest-path pyo3/Cargo.toml --out ../target/sdist)
+python3 -I tools/check_sdist_build.py
+bash tools/python/build_sdist.sh target/sdist
 python3 -I - target/sdist <<'PY'
 import sys
 import tarfile
