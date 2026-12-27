@@ -14,10 +14,15 @@ fn workflow() -> String {
 fn capi_test_files() -> Vec<String> {
     let path = Path::new(env!("CARGO_MANIFEST_DIR")).join("tests");
     let mut names = fs::read_dir(path)
-        .unwrap()
-        .map(|entry| entry.unwrap().path())
+        .expect("read C package test directory")
+        .map(|entry| entry.expect("read C package test entry").path())
         .filter(|path| path.extension().is_some_and(|extension| extension == "rs"))
-        .map(|path| path.file_name().unwrap().to_string_lossy().into_owned())
+        .map(|path| {
+            path.file_name()
+                .expect("C package test path has a file name")
+                .to_string_lossy()
+                .into_owned()
+        })
         .collect::<Vec<_>>();
     names.sort();
     names
@@ -130,5 +135,5 @@ fn given_a_new_unlisted_c_test_when_release_ci_is_checked_then_the_check_fails()
         "--test dust_spectra",
     );
     let tests = capi_test_files();
-    assert!(!missing_test_files(&text, &tests).is_empty());
+    assert_ne!(missing_test_files(&text, &tests), Vec::<String>::new());
 }
