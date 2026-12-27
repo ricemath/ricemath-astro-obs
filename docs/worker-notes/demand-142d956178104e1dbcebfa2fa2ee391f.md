@@ -1,2 +1,3 @@
 Plan: build PHP FFI package, generator tools/gen_php.py, gate, page. Start by reading AGENTS.md, headers, java tests.
 t1: read headers, check_pages, java page; next: write tools/gen_php.py
+- 2026-12-27T23:28:01Z launcher: no commit for 60 s; 98 s elapsed. Files changed so far: docs/worker-notes/demand-142d956178104e1dbcebfa2fa2ee391f.md.
