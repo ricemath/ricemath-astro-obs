@@ -3997,7 +3997,7 @@ To see the level of a processor on Linux, run `/lib64/ld-linux-x86-64.so.2 --hel
 A program stops on a processor below the level of its archive.
 A level archive that the build runner could not run is listed as "built and not run" in the release text.
 
-Each archive holds the C99 header in `include/`, the shared and static libraries in `lib/`, and the license files.
+Each archive holds every public header of `capi/include/` in `include/` (`ricemath_astroobs.h`, `ricemath_astroobs_settings.h` and `ricemath_astro_obs_uncertain.h`), the shared and static libraries in `lib/`, and the license files. The archive step copies all of them; the workflow test fails when one is left out.
 
 Each release also has a file named `SHA256SUMS.txt`.
 Download it with the archives.
