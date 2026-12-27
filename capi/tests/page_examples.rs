@@ -52,6 +52,13 @@ mod tests {
         Path::new(env!("CARGO_MANIFEST_DIR")).join("..")
     }
 
+    fn archive(root: &Path) -> PathBuf {
+        let target = std::env::var_os("CARGO_TARGET_DIR")
+            .map(PathBuf::from)
+            .unwrap_or_else(|| root.join("target"));
+        target.join("release/libricemath_astro_obs_capi.a")
+    }
+
     /// Builds the release static library, compiles `source` and returns what the program prints.
     fn compile_and_run(source: &str, name: &str) -> String {
         let root = root();
@@ -73,7 +80,7 @@ mod tests {
             .arg("-I")
             .arg(root.join("capi/include"))
             .arg(&c_file)
-            .arg(root.join("target/release/libricemath_astro_obs_capi.a"))
+            .arg(archive(&root))
             .args(["-ldl", "-lpthread", "-lm", "-o"])
             .arg(&exe)
             .output()

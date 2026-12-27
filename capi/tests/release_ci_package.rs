@@ -1,6 +1,7 @@
 //! Checks that each job of `.github/workflows/release-ci.yml` tests the unpacked crate package.
 
 use std::fs;
+use std::path::Path;
 
 fn workflow() -> String {
     let path = format!(
@@ -8,6 +9,36 @@ fn workflow() -> String {
         env!("CARGO_MANIFEST_DIR")
     );
     fs::read_to_string(path).unwrap_or_default()
+}
+
+fn rust_test_files() -> Vec<String> {
+    let path = Path::new(env!("CARGO_MANIFEST_DIR")).join("tests");
+    let mut names = fs::read_dir(path)
+        .unwrap()
+        .map(|entry| entry.unwrap().path())
+        .filter(|path| path.extension().is_some_and(|extension| extension == "rs"))
+        .map(|path| path.file_name().unwrap().to_string_lossy().into_owned())
+        .collect::<Vec<_>>();
+    names.sort();
+    names
+}
+
+fn missing_test_files(text: &str) -> Vec<String> {
+    let tests = rust_test_files();
+    let mut missing = Vec::new();
+    for name in ["native", "musl", "emulated"] {
+        let body = job(text, name);
+        let has_full_suite = body.contains("cargo test --release --locked -p \"$LIB_CAPI_PACKAGE\"")
+            || body.contains("cross test --release --locked -p \"$LIB_CAPI_PACKAGE\"");
+        if !has_full_suite {
+            for test in &tests {
+                if !text.contains(test) {
+                    missing.push(format!("{name}: {test}"));
+                }
+            }
+        }
+    }
+    missing
 }
 
 /// The text of one job: from its `  name:` line to the next job (or the end).
@@ -74,4 +105,20 @@ fn given_release_ci_when_read_then_the_windows_path_goes_through_cygpath() {
         body.contains("\"$RUNNER_OS\" = Windows"),
         "cygpath is not limited to Windows"
     );
+}
+
+#[test]
+fn given_c_test_files_when_release_ci_is_checked_then_each_runs_or_has_a_reasoned_exception() {
+    let text = workflow();
+    let missing = missing_test_files(&text);
+    assert!(missing.is_empty(), "C integration tests omitted from jobs and exceptions: {missing:?}");
+}
+
+#[test]
+fn given_a_new_unlisted_c_test_when_release_ci_is_checked_then_the_check_fails() {
+    let text = workflow();
+    let mut old_workflow = text.clone();
+    old_workflow = old_workflow.replace("-p \"$LIB_CAPI_PACKAGE\"", "--test dust_spectra");
+    old_workflow.push_str("\n# uncatalogued_new_test.rs\n");
+    assert!(!missing_test_files(&old_workflow).is_empty());
 }

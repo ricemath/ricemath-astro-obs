@@ -24,7 +24,10 @@ fn c99_measured_calls_replay_and_run_on_four_threads() {
         .status()
         .unwrap();
     assert!(built.success(), "cargo build failed");
-    let archive = root.join("target/release/libricemath_astro_obs_capi.a");
+    let target = std::env::var_os("CARGO_TARGET_DIR")
+        .map(PathBuf::from)
+        .unwrap_or_else(|| root.join("target"));
+    let archive = target.join("release/libricemath_astro_obs_capi.a");
     let exe = std::env::temp_dir().join(format!("uncertain_smoke_c99_{}", std::process::id()));
     let cc = Command::new("cc")
         .args([
