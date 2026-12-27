@@ -1,6 +1,7 @@
 import com.ricemath.astroobs.kotlin.AstroObsException
 import com.ricemath.astroobs.kotlin.ErrorKind
 import com.ricemath.astroobs.kotlin.Measured
+import com.ricemath.astroobs.kotlin.MeasuredResult
 import com.ricemath.astroobs.kotlin.Settings
 import com.ricemath.astroobs.kotlin.airmassPlaneParallel
 import com.ricemath.astroobs.kotlin.applyYamlText
@@ -206,16 +207,47 @@ private fun airmassFormulas(path: String, replayed: MutableSet<String>) {
     println("air mass formulas: $rows rows, double and float")
 }
 
+private fun uncertainReplay(path: String, replayed: MutableSet<String>) {
+    var rows = 0
+    val doubles = Array<Class<*>>(8) { java.lang.Double.TYPE }
+    for (line in File(path).readLines()) {
+        if (line.startsWith("#") || line.isBlank()) continue
+        val c = line.split("\t")
+        val n = c[1].toInt()
+        val v = DoubleArray(n) { c[2 + it].toDouble() }
+        val want = DoubleArray(n) { c[10 + it].toDouble() }
+        val tiny = want.maxOf { abs(it) } * 1e-14 + 1e-30
+        val propagate = WRAPPER.getMethod(
+            camel(c[0]) + "Propagate", DoubleArray::class.java, DoubleArray::class.java,
+            Array<DoubleArray>::class.java,
+        )
+        val result = propagate.invoke(null, v, DoubleArray(n), null) as MeasuredResult
+        for (i in 0 until n) {
+            need(abs(result.gradient()[i] - want[i]) <= 1e-9 * abs(want[i]) + tiny,
+                "${c[0]} gradient $i: ${result.gradient()[i]} against ${want[i]}")
+        }
+        need(result.stdDev() == 0.0, "${c[0]}: exact inputs give a zero standard deviation")
+        val plain = WRAPPER.getMethod(camel(c[0]), *doubles.copyOf(n)).invoke(null, *v.toTypedArray())
+        need(result.value().toBits() == (plain as Double).toBits(), "${c[0]} value bits")
+        replayed.add(c[0] + "/double")
+        rows++
+    }
+    need(rows > 0, "no rows in $path")
+    println("uncertain replay: $rows rows, gradient and value bits")
+}
+
 // Given the replay data of the Java tests, when the Kotlin replay runs, then results agree.
 private fun replay(args: List<String>) {
-    need(args.size >= 2, "replay needs the native stream and the air mass table")
+    need(args.size >= 3, "replay needs the native stream, the air mass table and the uncertain table")
     val replayed = mutableSetOf<String>()
     fixtures(replayed)
     nativeReplay(args[0], replayed)
     airmassFormulas(args[1], replayed)
+    uncertainReplay(args[2], replayed)
     val called = replayed.map { it.substringBefore('/') }.toSet()
     val all = wrapperNames()
-    for (name in all.filter { n -> called.none { camel(it) == n } }) {
+    val known = called.flatMap { listOf(camel(it), camel(it) + "Propagate") }.toSet()
+    for (name in all.filter { it !in known }) {
         println("no replay data: $name: the Java tests replay no table for this function")
     }
 }

@@ -39,7 +39,8 @@ for name in coverage errors page; do
   run "$out/test" TestMainKt "$name"
 done
 echo "== Kotlin: test replay"
-run "$out/test" TestMainKt replay "$out/fixture_results.tsv" tests/data/airmass_formulas.tsv
+run "$out/test" TestMainKt replay "$out/fixture_results.tsv" tests/data/airmass_formulas.tsv \
+  tests/data/uncertain_reference.tsv
 
 echo "== Kotlin: example of the page and its output"
 awk '/^```kotlin$/ { block = 1; next } block && /^```$/ { exit } block { print }' \
