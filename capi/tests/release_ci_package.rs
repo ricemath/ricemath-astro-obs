@@ -27,7 +27,8 @@ fn missing_test_files(text: &str, tests: &[String]) -> Vec<String> {
     let mut missing = Vec::new();
     for name in ["native", "musl", "emulated"] {
         let body = job(text, name);
-        let has_full_suite = body.contains("cargo test --release --locked -p \"$LIB_CAPI_PACKAGE\"")
+        let has_full_suite = body
+            .contains("cargo test --release --locked -p \"$LIB_CAPI_PACKAGE\"")
             || body.contains("cross test --release --locked -p \"$LIB_CAPI_PACKAGE\"");
         for test in tests {
             if !has_full_suite && !text.contains(test) {
@@ -109,12 +110,18 @@ fn given_c_test_files_when_release_ci_is_checked_then_each_runs_or_has_a_reasone
     let text = workflow();
     let tests = rust_test_files();
     let missing = missing_test_files(&text, &tests);
-    assert!(missing.is_empty(), "C integration tests omitted from jobs and exceptions: {missing:?}");
+    assert!(
+        missing.is_empty(),
+        "C integration tests omitted from jobs and exceptions: {missing:?}"
+    );
 }
 
 #[test]
 fn given_a_new_unlisted_c_test_when_release_ci_is_checked_then_the_check_fails() {
-    let text = workflow().replace("cargo test --release --locked -p \"$LIB_CAPI_PACKAGE\"", "--test dust_spectra");
+    let text = workflow().replace(
+        "cargo test --release --locked -p \"$LIB_CAPI_PACKAGE\"",
+        "--test dust_spectra",
+    );
     let tests = rust_test_files();
     assert!(!missing_test_files(&text, &tests).is_empty());
 }
