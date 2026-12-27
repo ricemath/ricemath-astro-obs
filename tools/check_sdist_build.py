@@ -13,7 +13,6 @@ import shutil
 import subprocess
 import sys
 import tarfile
-import tempfile
 from pathlib import Path
 from typing import NoReturn
 
@@ -28,17 +27,14 @@ def fail(message: str) -> NoReturn:
 
 
 def run_script(
-    out: Path, env_extra: dict[str, str] | None = None, timeout: int = 300
+    env_extra: dict[str, str] | None = None, timeout: int = 300
 ) -> subprocess.CompletedProcess[str]:
-    """Run build_sdist.sh with OUT as its output folder and return the finished process."""
+    """Run build_sdist.sh with its output folder target/sdist-check under the repository root."""
     env = os.environ.copy()
     if env_extra:
         env.update(env_extra)
-    bash = shutil.which("bash")
-    if bash is None:
-        fail("bash is not on PATH")
     return subprocess.run(
-        [bash, str(SCRIPT), str(out)],
+        ["/bin/bash", "tools/python/build_sdist.sh", "target/sdist-check"],
         cwd=ROOT,
         env=env,
         timeout=timeout,
@@ -46,6 +42,11 @@ def run_script(
         text=True,
         check=False,
     )
+
+
+def remove_outputs() -> None:
+    """Delete the build output folders this check made under target/."""
+    shutil.rmtree(ROOT / "target" / "sdist-check", ignore_errors=True)
 
 
 def copies_back() -> bool:
@@ -73,12 +74,12 @@ def remove_copies() -> None:
             copy.unlink()
 
 
-def check_build(work: Path) -> None:
+def check_build() -> None:
     """Check that the script builds a source package with each licence file once at its root."""
     place_copies()
     try:
-        out = work / "sdist"
-        done = run_script(out)
+        out = ROOT / "target" / "sdist-check"
+        done = run_script()
         if done.returncode != 0:
             fail(f"script exited {done.returncode} with the copies present: {done.stderr[-800:]}")
         archives = sorted(out.glob("pyrmathastroobs-*.tar.gz"))
@@ -94,19 +95,21 @@ def check_build(work: Path) -> None:
             fail("the licence copies in python/ are not back after the build")
     finally:
         remove_copies()
+        remove_outputs()
 
 
-def check_failure(work: Path) -> None:
+def check_failure() -> None:
     """Check that a failing build exits non-zero and still puts the licence copies back."""
     place_copies()
     try:
-        done = run_script(work / "failed", {"MATURIN": "false"}, timeout=60)
+        done = run_script({"MATURIN": "false"}, timeout=60)
         if done.returncode == 0:
             fail("script exited 0 although the build command failed")
         if not copies_back():
             fail("the licence copies in python/ are not back after a failed build")
     finally:
         remove_copies()
+        remove_outputs()
 
 
 def check_workflows() -> None:
@@ -149,10 +152,8 @@ def main() -> None:
     if len(sys.argv) > 2:
         fail("usage: check_sdist_build.py [OUT_FOLDER]")
     check_workflows()
-    with tempfile.TemporaryDirectory() as tmp:
-        work = Path(tmp)
-        check_build(work)
-        check_failure(work)
+    check_build()
+    check_failure()
     print("check_sdist_build: OK")
 
 
