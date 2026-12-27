@@ -53,8 +53,8 @@ mod tests {
     }
 
     fn archive(root: &Path) -> PathBuf {
-        let target = std::env::var_os("CARGO_TARGET_DIR")
-            .map_or_else(|| root.join("target"), PathBuf::from);
+        let target =
+            std::env::var_os("CARGO_TARGET_DIR").map_or_else(|| root.join("target"), PathBuf::from);
         target.join("release/libricemath_astro_obs_capi.a")
     }
 
