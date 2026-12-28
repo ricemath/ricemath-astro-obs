@@ -2,6 +2,7 @@
 
 ## Unreleased
 
+- Fortran: `fortran/README.md` has a complete `## Example` program (plane-parallel and spherical airmass, one invalid input read through `astroobs_detail_field`) with its output and the compile command; `tests/fortran_readme_example.rs` compiles it against the C library, runs it and compares the output with the page.
 - Pages: new pages for Kotlin, PHP, Swift and Visual Basic (package in preparation); the Languages line links to them; `tools/check_pages.py` skips the function checks for a page with `<!-- package: in preparation -->`; `tools/gate.sh` runs a `gate.sh` of each of these folders when it exists.
 - C libraries: the shared library now names itself by its file name (`libricemath_astro_obs_capi.so`, or `@rpath/libricemath_astro_obs_capi.dylib` on macOS), not by the build folder, so a program linked with it starts on another machine. The release workflow checks the name and runs the library from a new folder; `capi/tests/soname_linux.rs` checks the name on Linux.
 - C archives: `.github/workflows/c-release.yml` copies every public header of `capi/include/` into the archive, so `ricemath_astroobs_settings.h` is no longer missing from it. The archive test compares the headers in the archive with `capi/include/` and stops when one is missing; each header compiles alone and all together in C99 and C++11 and links with the static library. The test `capi/tests/c_release_workflow.rs` checks the copy and the list.
