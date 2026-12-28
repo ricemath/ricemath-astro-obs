@@ -43,11 +43,10 @@ fn example_blocks(readme: &str) -> Vec<(String, String)> {
 }
 
 fn block<'a>(blocks: &'a [(String, String)], lang: &str) -> &'a str {
-    blocks
-        .iter()
-        .find(|(l, _)| l == lang)
-        .map(|(_, body)| body.as_str())
-        .unwrap_or_else(|| panic!("the `## Example` section has no `{lang}` block"))
+    blocks.iter().find(|(l, _)| l == lang).map_or_else(
+        || panic!("the `## Example` section has no `{lang}` block"),
+        |(_, body)| body.as_str(),
+    )
 }
 
 #[test]
