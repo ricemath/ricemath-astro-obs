@@ -99,7 +99,7 @@ func callDouble(_ name: String, _ v: [Double], wire: Bool) throws -> [Double]? {
     case "limiting_source_rate":
         return [Double(try limitingSourceRate(snr: v[0], exposure: v[1], skyRate: v[2], darkRate: v[3], readNoise: v[4], pixels: v[5]))]
     case "langley_fit":
-        let (xs, ys, rest) = splitArrays(v, wire: wire, scalars: 0)
+        let (xs, ys, _) = splitArrays(v, wire: wire, scalars: 0)
         let fit = try langleyFit(airmass: xs.map { Double($0) }, magnitude: ys.map { Double($0) })
         return [Double(fit.slope), Double(fit.intercept)]
     case "optical_depth_power_law":
@@ -155,11 +155,11 @@ func callDouble(_ name: String, _ v: [Double], wire: Bool) throws -> [Double]? {
     case "stellar_colour_excess":
         return [Double(try stellarColourExcess(nebularColourExcess: v[0], stellarToNebular: v[1]))]
     case "air_refractivity":
-        return [Double(try airRefractivity(`set`: Int32(v[0]), vacuumWavelength: v[1]))]
+        return [Double(try airRefractivity(set: Int32(v[0]), vacuumWavelength: v[1]))]
     case "air_wavelength_from_vacuum":
-        return [Double(try airWavelengthFromVacuum(`set`: Int32(v[0]), vacuumWavelength: v[1]))]
+        return [Double(try airWavelengthFromVacuum(set: Int32(v[0]), vacuumWavelength: v[1]))]
     case "vacuum_wavelength_from_air":
-        return [Double(try vacuumWavelengthFromAir(`set`: Int32(v[0]), airWavelength: v[1]))]
+        return [Double(try vacuumWavelengthFromAir(set: Int32(v[0]), airWavelength: v[1]))]
     case "velocity_from_redshift":
         return [Double(try velocityFromRedshift(convention: Int32(v[0]), redshift: v[1]))]
     case "redshift_from_velocity":
@@ -276,7 +276,7 @@ func callSingle(_ name: String, _ v: [Double], wire: Bool) throws -> [Double]? {
     case "limiting_source_rate":
         return [Double(try limitingSourceRate(snr: Float(v[0]), exposure: Float(v[1]), skyRate: Float(v[2]), darkRate: Float(v[3]), readNoise: Float(v[4]), pixels: Float(v[5])))]
     case "langley_fit":
-        let (xs, ys, rest) = splitArrays(v, wire: wire, scalars: 0)
+        let (xs, ys, _) = splitArrays(v, wire: wire, scalars: 0)
         let fit = try langleyFit(airmass: xs.map { Float($0) }, magnitude: ys.map { Float($0) })
         return [Double(fit.slope), Double(fit.intercept)]
     case "optical_depth_power_law":

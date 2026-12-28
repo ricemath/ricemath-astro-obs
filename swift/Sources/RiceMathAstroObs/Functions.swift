@@ -1305,28 +1305,28 @@ public func stellarColourExcess(nebularColourExcess: Double, stellarToNebular: D
 }
 
 /// Call the C function `rm_astroobs_air_refractivity`. Result: dimensionless (vacuum wavelength in angstrom).
-public func airRefractivity(`set`: Int32, vacuumWavelength: Double) throws -> Double {
+public func airRefractivity(set: Int32, vacuumWavelength: Double) throws -> Double {
     var out = 0.0
     var detail = rm_astroobs_error_detail()
-    let code = rm_astroobs_air_refractivity(`set`, vacuumWavelength, &out, &detail)
+    let code = rm_astroobs_air_refractivity(set, vacuumWavelength, &out, &detail)
     try check(code, detail)
     return out
 }
 
 /// Call the C function `rm_astroobs_air_wavelength_from_vacuum`. Result: angstrom.
-public func airWavelengthFromVacuum(`set`: Int32, vacuumWavelength: Double) throws -> Double {
+public func airWavelengthFromVacuum(set: Int32, vacuumWavelength: Double) throws -> Double {
     var out = 0.0
     var detail = rm_astroobs_error_detail()
-    let code = rm_astroobs_air_wavelength_from_vacuum(`set`, vacuumWavelength, &out, &detail)
+    let code = rm_astroobs_air_wavelength_from_vacuum(set, vacuumWavelength, &out, &detail)
     try check(code, detail)
     return out
 }
 
 /// Call the C function `rm_astroobs_vacuum_wavelength_from_air`. Result: angstrom.
-public func vacuumWavelengthFromAir(`set`: Int32, airWavelength: Double) throws -> Double {
+public func vacuumWavelengthFromAir(set: Int32, airWavelength: Double) throws -> Double {
     var out = 0.0
     var detail = rm_astroobs_error_detail()
-    let code = rm_astroobs_vacuum_wavelength_from_air(`set`, airWavelength, &out, &detail)
+    let code = rm_astroobs_vacuum_wavelength_from_air(set, airWavelength, &out, &detail)
     try check(code, detail)
     return out
 }

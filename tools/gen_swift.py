@@ -43,7 +43,7 @@ OUTS = {
         "LineFitF32(slope: out.slope, intercept: out.intercept)",
     ),
 }
-KEYWORDS = {"in", "for", "func", "let", "var", "set", "get", "is", "as", "default", "repeat"}
+KEYWORDS = {"in", "for", "func", "let", "var", "is", "as", "default", "repeat"}
 SUFFIXES = (("_f32_u", "uncertain float"), ("_f32", "float"), ("_u", "uncertain"))
 
 
@@ -325,7 +325,8 @@ def array_pair_case(
     first, second = params[0][0], params[1][0]
     scalars = params[2:]
     split = f"splitArrays(v, wire: wire, scalars: {len(scalars)})"
-    lines = [f"        let (xs, ys, rest) = {split}"]
+    rest = "rest" if scalars else "_"
+    lines = [f"        let (xs, ys, {rest}) = {split}"]
     args = [
         f"{first}: xs.map {{ {cast}($0) }}", f"{second}: ys.map {{ {cast}($0) }}",
     ]
