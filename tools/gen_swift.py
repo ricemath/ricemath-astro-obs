@@ -379,6 +379,9 @@ def has_special(proto: Proto) -> bool:
 def java_sections() -> dict[str, tuple[str, str]]:
     """Return the Java page sections through the Kotlin generator."""
     spec = importlib.util.spec_from_file_location("gen_kotlin", ROOT / "tools/gen_kotlin.py")
+    if spec is None or spec.loader is None:
+        message = "cannot load tools/gen_kotlin.py"
+        raise ImportError(message)
     module = importlib.util.module_from_spec(spec)
     sys.modules["gen_kotlin"] = module
     spec.loader.exec_module(module)
