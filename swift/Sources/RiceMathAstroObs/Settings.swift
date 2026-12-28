@@ -178,7 +178,7 @@ public struct Settings: Sendable {
                 let bytes = buffer.prefix(length).map { UInt8(bitPattern: $0) }
                 return String(decoding: bytes, as: UTF8.self)
             }
-            let needed = detail.set & UInt32(RM_ASTROOBS_DETAIL_EXPECTED) != 0
+            let needed = detail.set & detailBitExpected != 0
                 ? Int(detail.expected) : 0
             if needed <= capacity { throw AstroObsError(code: code, detail: detail) }
             capacity = needed

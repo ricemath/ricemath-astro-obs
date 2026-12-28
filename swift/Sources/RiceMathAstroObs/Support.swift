@@ -50,11 +50,11 @@ public struct AstroObsError: Error, Sendable, CustomStringConvertible {
         self.argument = Int(code >> 8) - 1
         self.field = textOf(detail.field)
         self.reason = textOf(detail.reason)
-        self.expected = detail.set & UInt32(RM_ASTROOBS_DETAIL_EXPECTED) != 0 ? detail.expected : nil
-        self.found = detail.set & UInt32(RM_ASTROOBS_DETAIL_FOUND) != 0 ? detail.found : nil
-        self.index = detail.set & UInt32(RM_ASTROOBS_DETAIL_INDEX) != 0 ? detail.index : nil
-        let hasExpected = detail.set & UInt32(RM_ASTROOBS_DETAIL_EXPECTED_VALUE) != 0
-        let hasFound = detail.set & UInt32(RM_ASTROOBS_DETAIL_FOUND_VALUE) != 0
+        self.expected = detail.set & detailBitExpected != 0 ? detail.expected : nil
+        self.found = detail.set & detailBitFound != 0 ? detail.found : nil
+        self.index = detail.set & detailBitIndex != 0 ? detail.index : nil
+        let hasExpected = detail.set & detailBitExpectedValue != 0
+        let hasFound = detail.set & detailBitFoundValue != 0
         self.expectedValue = hasExpected ? detail.expected_value : nil
         self.foundValue = hasFound ? detail.found_value : nil
     }
@@ -77,6 +77,13 @@ public struct AstroObsError: Error, Sendable, CustomStringConvertible {
         "\(kind.name): \(field): \(reason)"
     }
 }
+
+// The macros RM_ASTROOBS_DETAIL_* of the C header are not imported by Swift: same values.
+let detailBitExpected: UInt32 = 1
+let detailBitFound: UInt32 = 2
+let detailBitIndex: UInt32 = 4
+let detailBitExpectedValue: UInt32 = 8
+let detailBitFoundValue: UInt32 = 16
 
 /// Read a fixed-size C text field of a tuple as a Swift string.
 func textOf<T>(_ field: T) -> String {

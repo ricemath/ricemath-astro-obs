@@ -305,7 +305,8 @@ def dispatch_case(proto: Proto, *, single: bool) -> str:
     lines = [f'    case "{base}":']
     if not arrays:
         args = ", ".join(
-            f"{lab}: {scalar_arg(kind, i, single=single)}" for i, (lab, kind, _) in enumerate(params)
+            f"{lab}: {scalar_arg(kind, i, single=single)}"
+            for i, (lab, kind, _) in enumerate(params)
         )
         lines.append(f"        return [Double(try {camel(base)}({args}))]")
     elif len(arrays) == 1:
