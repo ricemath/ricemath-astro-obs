@@ -4,7 +4,7 @@
 
 This library does the sums that an observer of the night sky needs. It answers questions like these: how much of a star's light does the air take away? How long must the camera expose to get a clean picture? How big is one pixel on the sky? Amateur astronomers, students, and people who write software for telescopes use it. For example, you plan to take a picture of a faint galaxy low in the sky. You give the library the angle of the galaxy and the numbers of your camera. It tells you how much light the air takes away and how long you must expose. You can then plan the night before you go outside. Each function takes plain numbers and gives back one number or an error.
 
-This page is for Rust. The crate has no `unsafe` code, allocates no memory, and works in `no_std` mode. It depends on `libm` for elementary math functions and `ricemath-core` for shared measured-value and uncertainty types. All maths goes through `libm`, so results have the same bits on every platform.
+This page is for Rust. The crate has no `unsafe` code, allocates no memory, and works in `no_std` mode. It depends on `libm` for elementary math functions and `ricemath-core` for shared measured-value types. All maths goes through `libm`, so results have the same bits on every platform.
 
 <!-- bibliography -->
 Sources: 240 of 293 public functions show a complete source and method; 53 are still in the gap list ([bibliography](docs/pages/bibliography.md)).
@@ -26,7 +26,7 @@ ricemath-astro-obs = "0.1"
 - The crate needs Rust 1.85 or later (edition 2024).
 - It works on every platform that Rust supports. It needs no operating system in `no_std` mode.
 - For `no_std`, set `default-features = false` on the dependency. The `std` feature is on by default.
-- The crate depends on `libm` for elementary math functions and `ricemath-core` for shared measured-value and uncertainty types.
+- The crate depends on `libm` for elementary math functions and `ricemath-core` for shared measured-value types.
 
 Import the functions that you need:
 
