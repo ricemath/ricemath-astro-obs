@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 # Swift package: wrapper check, tests, and the example of the page. Run from any folder.
 set -euo pipefail
-cd "$(dirname "$0")/.."
+cd "${BASH_SOURCE[0]%/*}/.."
 command -v swift >/dev/null 2>&1 || { echo "SKIPPED: Swift: swift is not installed, nothing was tested"; exit 0; }
 command -v python3 >/dev/null 2>&1 || { echo "ERROR: Swift: python3 is not installed"; exit 1; }
 
