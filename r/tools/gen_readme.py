@@ -69,7 +69,9 @@ page = f"""# ricemathastroobs
 
 ## Install
 
-You need R 4.0 or later, a C compiler, and Rust (cargo). The package uses the C library of this project, so first build that library, then install the package. Run these commands in a shell, one after the other, from an empty folder:
+You need R 4.0 or later, a C compiler, and Rust (cargo). The package uses the C library of \
+this project, so first build that library, then install the package. Run these commands in a \
+shell, one after the other, from an empty folder:
 
 ```sh
 git clone https://github.com/ricemath/ricemath-astro-obs.git
@@ -78,7 +80,8 @@ cargo build --release -p ricemath-astro-obs-capi
 RICEMATH_ASTRO_OBS_LIBDIR="$PWD/target/release" R CMD INSTALL r
 ```
 
-The package is now installed. The library file is linked into the package, so you can delete or move the source folder after the install.
+The package is now installed. The library file is linked into the package, so you can delete \
+or move the source folder after the install.
 
 Then load it in your program:
 
