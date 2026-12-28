@@ -1,0 +1,7 @@
+module CRiceMathAstroObs [system] {
+    header "../../../capi/include/ricemath_astro_obs_uncertain.h"
+    header "../../../capi/include/ricemath_astroobs.h"
+    header "../../../capi/include/ricemath_astroobs_settings.h"
+    link "ricemath_astro_obs_capi"
+    export *
+}
