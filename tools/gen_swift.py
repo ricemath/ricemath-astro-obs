@@ -276,27 +276,27 @@ def propagate_file(protos: list[Proto]) -> str:
         ") throws {\n"
         "    guard values.count == count, stdDevs.count == count else {\n"
         "        throw AstroObsError(\n"
-        "            kind: .invalidInput, field: \"values\",\n"
-        "            reason: \"expected \\(count) values and \\(count) standard deviations\")\n"
+        '            kind: .invalidInput, field: "values",\n'
+        '            reason: "expected \\(count) values and \\(count) standard deviations")\n'
         "    }\n"
         "    if let matrix = correlation, matrix.count != count * count {\n"
         "        throw AstroObsError(\n"
-        "            kind: .invalidInput, field: \"correlation\",\n"
-        "            reason: \"expected \\(count * count) numbers, row by row\")\n"
+        '            kind: .invalidInput, field: "correlation",\n'
+        '            reason: "expected \\(count * count) numbers, row by row")\n'
         "    }\n"
         "}\n\n"
     )
     return HEAD + "import CRiceMathAstroObs\n\n" + helper + "\n".join(parts)
 
 
-def scalar_arg(kind: str, index: int, single: bool) -> str:
+def scalar_arg(kind: str, index: int, *, single: bool) -> str:
     """Write the expression of one scalar argument of the replay table."""
     if kind == "Int32":
         return f"Int32(v[{index}])"
     return f"Float(v[{index}])" if single else f"v[{index}]"
 
 
-def dispatch_case(proto: Proto, single: bool) -> str:
+def dispatch_case(proto: Proto, *, single: bool) -> str:
     """Write one case of the replay switch for a plain function."""
     base, _ = split_name(proto.name)
     params = swift_params(proto)
@@ -305,25 +305,26 @@ def dispatch_case(proto: Proto, single: bool) -> str:
     lines = [f'    case "{base}":']
     if not arrays:
         args = ", ".join(
-            f"{lab}: {scalar_arg(kind, i, single)}" for i, (lab, kind, _) in enumerate(params)
+            f"{lab}: {scalar_arg(kind, i, single=single)}" for i, (lab, kind, _) in enumerate(params)
         )
         lines.append(f"        return [Double(try {camel(base)}({args}))]")
     elif len(arrays) == 1:
-        lines.append(f"        return [Double(try {camel(base)}({arrays[0][0]}: v.map {{ {cast}($0) }}))]")
+        arg = f"{arrays[0][0]}: v.map {{ {cast}($0) }}"
+        lines.append(f"        return [Double(try {camel(base)}({arg}))]")
     else:
-        lines += array_pair_case(base, params, single)
+        lines += array_pair_case(base, params, single=single)
     return "\n".join(lines)
 
 
-def array_pair_case(base: str, params: list[tuple[str, str, str]], single: bool) -> list[str]:
+def array_pair_case(
+    base: str, params: list[tuple[str, str, str]], *, single: bool,
+) -> list[str]:
     """Write the lines of a replay case that takes two arrays and optional scalars."""
     cast = "Float" if single else "Double"
     first, second = params[0][0], params[1][0]
     scalars = params[2:]
-    lines = [
-        "        let (xs, ys, rest) = splitArrays(v, wire: wire, scalars: "
-        f"{len(scalars)})",
-    ]
+    split = f"splitArrays(v, wire: wire, scalars: {len(scalars)})"
+    lines = [f"        let (xs, ys, rest) = {split}"]
     args = [
         f"{first}: xs.map {{ {cast}($0) }}", f"{second}: ys.map {{ {cast}($0) }}",
     ]
@@ -350,7 +351,7 @@ def dispatch_file(protos: list[Proto]) -> str:
             f"func {fn}(_ name: String, _ v: [Double], wire: Bool) throws -> [Double]? {{\n"
             "    switch name {\n"
         )
-        parts.append("\n".join(dispatch_case(p, single) for p in group))
+        parts.append("\n".join(dispatch_case(p, single=single) for p in group))
         parts.append("\n    default:\n        return nil\n    }\n}\n\n")
     props = [p for p in protos if p.name.endswith("_propagate") and "_with_" not in p.name]
     parts.append(
