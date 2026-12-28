@@ -5,6 +5,7 @@ The wrapper reads the C headers and the Java page; it does no calculation.
 """
 from __future__ import annotations
 
+import importlib.util
 import re
 import sys
 from pathlib import Path
@@ -54,14 +55,6 @@ class Proto(NamedTuple):
     name: str
     params: list[tuple[str, str]]
     unit: str
-
-
-class Spec(NamedTuple):
-    """The pieces of one wrapper function before they are written."""
-
-    proto: Proto
-    swift_name: str
-    form: str
 
 
 def parse_headers() -> list[Proto]:
@@ -154,8 +147,7 @@ def call_text(proto: Proto, params: list[tuple[str, str, str]]) -> str:
             args.append("sp")
         elif ctype in ARRAYS:
             lab = next(arrays)[0]
-            args.append(f"p_{lab}.baseAddress")
-            args.append(f"{lab}.count")
+            args.extend((f"p_{lab}.baseAddress", f"{lab}.count"))
         elif ctype in SCALARS:
             args.append(label(name) + (".c" if SCALARS[ctype].startswith("Measured") else ""))
     args += ["&out", "&detail"]
@@ -334,8 +326,10 @@ def array_pair_case(
     args += [f"{lab}: {cast}(rest[{i}])" for i, (lab, _, _) in enumerate(scalars)]
     call = f"{camel(base)}({', '.join(args)})"
     if base == "langley_fit":
-        lines.append(f"        let fit = try {call}")
-        lines.append("        return [Double(fit.slope), Double(fit.intercept)]")
+        lines.extend((
+            f"        let fit = try {call}",
+            "        return [Double(fit.slope), Double(fit.intercept)]",
+        ))
     else:
         lines.append(f"        return [Double(try {call})]")
     return lines
@@ -382,21 +376,12 @@ def has_special(proto: Proto) -> bool:
 
 
 def java_sections() -> dict[str, tuple[str, str]]:
-    """Map each function name of the Java page to its inputs text and its result text."""
-    text = JAVA_PAGE.read_text()
-    out: dict[str, tuple[str, str]] = {}
-    for m in re.finditer(r"^### (\w+)\n(.*?)(?=^#{2,3} )", text, re.DOTALL | re.MULTILINE):
-        body = m.group(2)
-        inputs = re.search(r"\*\*Inputs:\*\*\n((?:- .*\n)+)", body)
-        result = re.search(r"\*\*Result:\*\* (.*)", body)
-        first = ""
-        if inputs:
-            first = "; ".join(
-                re.sub(r"\s+", " ", line[2:]).split(". ")[0].rstrip(".")
-                for line in inputs.group(1).splitlines()
-            )
-        out[m.group(1)] = (first, result.group(1).split(". ")[0].rstrip(".") if result else "")
-    return out
+    """Return the Java page sections through the Kotlin generator."""
+    spec = importlib.util.spec_from_file_location("gen_kotlin", ROOT / "tools/gen_kotlin.py")
+    module = importlib.util.module_from_spec(spec)
+    sys.modules["gen_kotlin"] = module
+    spec.loader.exec_module(module)
+    return module.java_sections()
 
 
 def _camel_name(match: re.Match[str]) -> str:
@@ -489,18 +474,17 @@ def outputs() -> dict[Path, str]:
 
 
 def main() -> int:
-    """Write the files, or with --check compare them and fail on a difference."""
-    check = "--check" in sys.argv
-    bad = 0
-    for path, text in outputs().items():
-        if check:
-            if not path.exists() or path.read_text() != text:
-                print(f"gen_swift: {path.relative_to(ROOT)} differs; run tools/gen_swift.py")
-                bad += 1
-        else:
+    """Write the files, or with --check list the files that differ."""
+    files = outputs()
+    if "--check" not in sys.argv:
+        for path, text in files.items():
             path.parent.mkdir(parents=True, exist_ok=True)
             path.write_text(text)
-    return 1 if bad else 0
+        return 0
+    stale = [q for q, t in files.items() if not q.exists() or q.read_text() != t]
+    for path in stale:
+        print(f"gen_swift: {path.relative_to(ROOT)} differs; run tools/gen_swift.py")
+    return int(bool(stale))
 
 
 if __name__ == "__main__":
