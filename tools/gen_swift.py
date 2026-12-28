@@ -16,6 +16,7 @@ SRC = ROOT / "swift/Sources/RiceMathAstroObs"
 TESTS = ROOT / "swift/tests/RiceMathAstroObsTests"
 PAGE = ROOT / "swift/README.md"
 JAVA_PAGE = ROOT / "java/README.md"
+REFERENCE = ROOT / "docs/pages/functions.md"
 BEGIN = "<!-- BEGIN GENERATED FUNCTION TABLE -->"
 END = "<!-- END GENERATED FUNCTION TABLE -->"
 HEAD = "// DO NOT EDIT: written by tools/gen_swift.py from the C headers.\n\n"
@@ -425,29 +426,41 @@ def groups(protos: list[Proto]) -> dict[str, list[str]]:
     return seen
 
 
+def fallback_cells(protos: list[Proto], name: str) -> tuple[str, str]:
+    """Write the inputs and the result of a function that the Java page does not describe."""
+    for p in protos:
+        base, _ = split_name(p.name)
+        if camel(base) == name and is_plain(p) and not has_special(p):
+            inputs = "; ".join(f"`{lab}`: {kind}" for lab, kind, _ in swift_params(p))
+            return inputs or "none", f"The result in {p.unit}" if p.unit else "The result"
+    return "see the details below", "see the details below"
+
+
 def table_text(protos: list[Proto]) -> str:
     """Write the function table: one line for each function name."""
     sections = java_sections()
     rows = ["| Function | Forms | Inputs | Result |", "| --- | --- | --- | --- |"]
     for name, forms in groups(protos).items():
-        inputs, result = sections.get(name, ("", ""))
-        rows.append(
-            f"| `{name}` | {', '.join(forms)} | {cell(inputs or 'see the Java page')} "
-            f"| {cell(result or '-')} |",
-        )
+        inputs, result = sections.get(name) or fallback_cells(protos, name)
+        rows.append(f"| `{name}` | {', '.join(forms)} | {cell(inputs)} | {cell(result)} |")
     return "\n".join(rows) + "\n"
 
 
 def details_text(protos: list[Proto]) -> str:
     """Write one section for each function that the Java page documents."""
-    text = JAVA_PAGE.read_text()
     names = set(groups(protos))
-    parts = []
-    for m in re.finditer(r"^### (\w+)\n(.*?)(?=^#{2,3} )", text, re.DOTALL | re.MULTILINE):
-        plain = re.search(r"\*\*In plain words:\*\*(.*?)(?:\n\s*\n|\Z)", m.group(2), re.DOTALL)
-        if plain is not None and m.group(1) in names:
-            parts.append(f"### {m.group(1)}\n\n**In plain words:**{plain.group(1)}\n")
-    return "\n".join(parts)
+    found: dict[str, str] = {}
+    for page in (REFERENCE, JAVA_PAGE):
+        pattern = r"^### (\w+)\n(.*?)(?=^#{2,3} )"
+        for m in re.finditer(pattern, page.read_text(), re.DOTALL | re.MULTILINE):
+            plain = re.search(
+                r"\*\*In plain words:\*\*(.*?)(?:\n\s*\n|\Z)", m.group(2), re.DOTALL,
+            )
+            key = camel(m.group(1)) if page == REFERENCE else m.group(1)
+            if plain is not None and key in names:
+                found[key] = plain.group(1)
+    return "\n".join(f"### {k}\n\n**In plain words:**{found[k]}\n" for k in groups(protos)
+                     if k in found)
 
 
 def page_text(protos: list[Proto]) -> str:

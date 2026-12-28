@@ -2,9 +2,97 @@
 
 **Languages:** [Rust](https://github.com/ricemath/ricemath-astro-obs/blob/main/README.md) | [Go](https://github.com/ricemath/ricemath-astro-obs/blob/main/go/README.md) | [Python](https://github.com/ricemath/ricemath-astro-obs/blob/main/python/README.md) | [JavaScript and TypeScript](https://github.com/ricemath/ricemath-astro-obs/blob/main/wasm/js/README.md) | [C](https://github.com/ricemath/ricemath-astro-obs/blob/main/docs/c-api.md) | [R](https://github.com/ricemath/ricemath-astro-obs/blob/main/r/README.md) | [Perl](https://github.com/ricemath/ricemath-astro-obs/blob/main/docs/perl.md) | [Java](https://github.com/ricemath/ricemath-astro-obs/blob/main/java/README.md) | [Ada](https://github.com/ricemath/ricemath-astro-obs/blob/main/docs/ada.md) | [Kotlin](https://github.com/ricemath/ricemath-astro-obs/blob/main/kotlin/README.md) | [Fortran](https://github.com/ricemath/ricemath-astro-obs/blob/main/fortran/README.md) | [MATLAB and Octave](https://github.com/ricemath/ricemath-astro-obs/blob/main/docs/matlab.md) | [C# and .NET](https://github.com/ricemath/ricemath-astro-obs/blob/main/csharp/README.md) | [Excel](https://github.com/ricemath/ricemath-astro-obs/blob/main/docs/excel.md) | [PHP](https://github.com/ricemath/ricemath-astro-obs/blob/main/php/README.md) | [Swift](https://github.com/ricemath/ricemath-astro-obs/blob/main/swift/README.md) | [Visual Basic](https://github.com/ricemath/ricemath-astro-obs/blob/main/vb/README.md) | [COBOL](https://github.com/ricemath/ricemath-astro-obs/blob/main/cobol/README.md)
 
-<!-- package: in preparation -->
-The Swift package is in preparation. A Swift program on Linux can call the C library of this project now.
-Use [C](https://github.com/ricemath/ricemath-astro-obs/blob/main/docs/c-api.md) now.
+This package calls the C library from Swift 6 on Linux. It calculates airmass, refraction,
+brightness, camera exposure and observing geometry. Angles are radians. Each call has a `Double`
+form and a `Float` form. A call with `Measured` inputs gives a result with a standard deviation.
+It is a thin layer over the C library: it does no calculation of its own.
+
+This release is for Swift 6 on Linux. The parts for iPhone and Mac are not in this release.
+The package is not on a package index: use it from the source folder.
+
+## Install
+
+You need Swift 6.0 or later, `cargo`, and this source folder.
+
+1. Build the C library: `cargo build --release -p ricemath-astro-obs-capi`. This makes
+   `target/release/libricemath_astro_obs_capi.so`.
+2. In the `Package.swift` of your program, add a path dependency on the `swift/` folder:
+
+   ```swift
+   dependencies: [.package(path: "../ricemath-astro-obs/swift")],
+   targets: [.executableTarget(name: "App", dependencies: [
+       .product(name: "RiceMathAstroObs", package: "swift")])]
+   ```
+
+3. Tell the linker where the C library is, and build:
+   `swift build -Xlinker -L/absolute/path/target/release -Xlinker -rpath -Xlinker /absolute/path/target/release`.
+
+## Example
+
+Save this as `main.swift` of an executable target:
+
+```swift
+import RiceMathAstroObs
+
+do {
+    let plain = try airmassPlaneParallel(zenith: 0.5)
+    print("Plain:    \(plain)")
+    let measured = try airmassPlaneParallel(zenith: Measured(value: 0.5, stdDev: 0.01))
+    print("Measured: \(measured.value)")
+    print("Std dev:  \(measured.stdDev > 0.0)")
+    print("Note:     \(measured.note)")
+    _ = try airmassPlaneParallel(zenith: -1.0)
+} catch let error as AstroObsError {
+    print("\(error.kind.name): \(error.field)")
+}
+```
+
+Run it with `swift run` and the linker options of the install step. The output is:
+
+```text
+Plain:    1.139493927324549
+Measured: 1.139493927324549
+Std dev:  true
+Note:     none
+invalid_input: zenith
+```
+
+## Errors
+
+A call that gets a bad input throws `AstroObsError`. Read `kind` for the kind of error
+(`.invalidInput`, `.noValue`, `.nullPointer`, `.panic` or `.unknownError`), `field` for the name of
+the input, and `reason` for the text. `argument` is the zero-based position of the input in the C
+signature, or -1 when there is none. `kind.name` is the text of the kind, for example
+`invalid_input`. Some errors also have `expected`, `found`, `index`, `expectedValue` and
+`foundValue`. Use `do` and `catch let error as AstroObsError` where you want to handle the error.
+
+## Results with a standard deviation
+
+A call that takes `Measured(value:stdDev:)` inputs gives a `MeasuredResult`. For the `Float` form use
+`MeasuredF32` and `MeasuredResultF32`. The standard deviation must be finite and not negative.
+Read `value` and `stdDev` for the result and its standard deviation, in the unit of the result.
+Read `note` for the note of the library: `.none` when there is nothing to report,
+`.nearLimit(input:)` when an input is near a limit of the method, and `.unavailable(input:)` when
+the standard deviation is not available; `input` is the zero-based position of the input.
+A `...Propagate` call takes arrays of values and standard deviations and an optional correlation
+matrix (row by row). It gives a `PropagateResult` with the `gradient`: the partial derivative of the
+result for each input. The arrays must have the count of the inputs; a wrong count throws an error.
+
+See the guide [Numbers with an uncertainty](https://github.com/ricemath/ricemath-astro-obs/blob/main/docs/guide/numbers-with-an-uncertainty.md).
+
+## Settings
+
+`Settings()` holds the options of the library, for example the curve of a dust model. Read a number
+with `value(of:)`, set one with `set(_:to:)` or `setName(_:to:)`, and pass the settings as the
+`settings:` argument of a call that takes them. `yaml()` writes the settings as text and
+`fingerprint()` gives a number for them.
+
+## Functions
+
+The table has one line for each function. The `Float` form, the `Measured` form, the form with
+settings and the `Propagate` form share the line of the function. Angles are in radians. A function
+of the C library that this package does not have is in `swift/not-in-this-package.tsv` with the
+reason; today the file has no line, so this package has every function.
 
 <!-- BEGIN GENERATED FUNCTION TABLE -->
 | Function | Forms | Inputs | Result |
@@ -57,41 +145,41 @@ Use [C](https://github.com/ricemath/ricemath-astro-obs/blob/main/docs/c-api.md) 
 | `exposureTime` | double, float, uncertain, uncertain float, propagate | `snr`: wanted ratio; `sourceRate`: electrons for each time unit; `skyRate`: electrons for each pixel for each time unit from the sky; `darkRate`: electrons for each pixel for each time unit from the camera heat; `readNoise`: electrons (rms) for each pixel from the camera read-out; `pixels`: number of pixels in the aperture | The exposure time, in the time unit of the rates |
 | `limitingSourceRate` | double, float, uncertain, uncertain float, propagate | `snr`: wanted ratio; `exposure`: time, in the time unit of the rates; `skyRate`: electrons for each pixel for each time unit from the sky; `darkRate`: electrons for each pixel for each time unit from the camera heat; `readNoise`: electrons (rms) for each pixel from the camera read-out; `pixels`: number of pixels in the aperture | The source rate, in electrons for each time unit from the whole source |
 | `langleyFit` | double, float | `airmass`: a list of airmass values; `magnitude`: a list of measured magnitudes, one for each airmass value | A `LineFit` with a `slope` (the extinction, in magnitudes for each unit of airmass) and an `intercept` (the magnitude above the air) |
-| `opticalDepthPowerLaw` | double, float, uncertain, uncertain float, propagate | see the Java page | - |
-| `angstromExponent` | double, float, uncertain, uncertain float, propagate | see the Java page | - |
-| `rayleighOpticalDepth` | double, float, uncertain, uncertain float, propagate, with settings | see the Java page | - |
-| `zenithDistanceRate` | double, float, uncertain, uncertain float, propagate | see the Java page | - |
-| `parallacticAngleRate` | double, float, uncertain, uncertain float, propagate | see the Java page | - |
-| `surfaceBrightness` | double, float, uncertain, uncertain float, propagate | see the Java page | - |
-| `apparentMagnitude` | double, float, uncertain, uncertain float, propagate | see the Java page | - |
-| `magnitudeErrorFromSnr` | double, float, uncertain, uncertain float, propagate | see the Java page | - |
-| `refractionShellFromApparent` | double, float, uncertain, uncertain float, propagate | see the Java page | - |
-| `refractionShellFromTrue` | double, float, uncertain, uncertain float, propagate | see the Java page | - |
-| `signalToNoiseCcd` | double, float, uncertain, uncertain float, propagate | see the Java page | - |
-| `exposureTimeCcd` | double, float, uncertain, uncertain float, propagate | see the Java page | - |
-| `limitingSourceRateCcd` | double, float, uncertain, uncertain float, propagate | see the Java page | - |
-| `ozoneOpticalDepthFromTable` | double, float | see the Java page | - |
-| `ozoneCrossSectionInterpolated` | double, float | see the Java page | - |
-| `ozoneColumnFromDobson` | double, float, uncertain, uncertain float, propagate | see the Java page | - |
-| `ozoneOpticalDepth` | double, float, uncertain, uncertain float, propagate | see the Java page | - |
-| `ozoneExtinctionMagnitude` | double, float, uncertain, uncertain float, propagate | see the Java page | - |
-| `magnitudeTotal` | double, float | see the Java page | - |
-| `dustExtinctionRatio` | double, with settings | see the Java page | - |
-| `dustExtinctionCoefficient` | double, with settings | see the Java page | - |
-| `dustExtinctionMagnitude` | double, uncertain, with settings, propagate | see the Java page | - |
-| `fluxCorrectedForExtinction` | double | see the Java page | - |
-| `colourExcessFromLineRatio` | double | see the Java page | - |
-| `stellarColourExcess` | double, uncertain, with settings, propagate | see the Java page | - |
-| `airRefractivity` | double, with settings | see the Java page | - |
-| `airWavelengthFromVacuum` | double, with settings | see the Java page | - |
-| `vacuumWavelengthFromAir` | double, with settings | see the Java page | - |
-| `velocityFromRedshift` | double, with settings | see the Java page | - |
-| `redshiftFromVelocity` | double, with settings | see the Java page | - |
-| `velocityFromWavelength` | double, with settings | see the Java page | - |
-| `lineWidthKmS` | double | see the Java page | - |
-| `lineWidthIntrinsic` | double | see the Java page | - |
-| `kCorrectionPowerLaw` | double | see the Java page | - |
-| `log10NuLNu` | double | see the Java page | - |
+| `opticalDepthPowerLaw` | double, float, uncertain, uncertain float, propagate |  |  |
+| `angstromExponent` | double, float, uncertain, uncertain float, propagate |  |  |
+| `rayleighOpticalDepth` | double, float, uncertain, uncertain float, propagate, with settings |  |  |
+| `zenithDistanceRate` | double, float, uncertain, uncertain float, propagate |  |  |
+| `parallacticAngleRate` | double, float, uncertain, uncertain float, propagate |  |  |
+| `surfaceBrightness` | double, float, uncertain, uncertain float, propagate |  |  |
+| `apparentMagnitude` | double, float, uncertain, uncertain float, propagate |  |  |
+| `magnitudeErrorFromSnr` | double, float, uncertain, uncertain float, propagate |  |  |
+| `refractionShellFromApparent` | double, float, uncertain, uncertain float, propagate |  |  |
+| `refractionShellFromTrue` | double, float, uncertain, uncertain float, propagate |  |  |
+| `signalToNoiseCcd` | double, float, uncertain, uncertain float, propagate |  |  |
+| `exposureTimeCcd` | double, float, uncertain, uncertain float, propagate |  |  |
+| `limitingSourceRateCcd` | double, float, uncertain, uncertain float, propagate |  |  |
+| `ozoneOpticalDepthFromTable` | double, float |  |  |
+| `ozoneCrossSectionInterpolated` | double, float |  |  |
+| `ozoneColumnFromDobson` | double, float, uncertain, uncertain float, propagate |  |  |
+| `ozoneOpticalDepth` | double, float, uncertain, uncertain float, propagate |  |  |
+| `ozoneExtinctionMagnitude` | double, float, uncertain, uncertain float, propagate |  |  |
+| `magnitudeTotal` | double, float |  |  |
+| `dustExtinctionRatio` | double, with settings |  |  |
+| `dustExtinctionCoefficient` | double, with settings |  |  |
+| `dustExtinctionMagnitude` | double, uncertain, with settings, propagate |  |  |
+| `fluxCorrectedForExtinction` | double |  |  |
+| `colourExcessFromLineRatio` | double |  |  |
+| `stellarColourExcess` | double, uncertain, with settings, propagate |  |  |
+| `airRefractivity` | double, with settings |  |  |
+| `airWavelengthFromVacuum` | double, with settings |  |  |
+| `vacuumWavelengthFromAir` | double, with settings |  |  |
+| `velocityFromRedshift` | double, with settings |  |  |
+| `redshiftFromVelocity` | double, with settings |  |  |
+| `velocityFromWavelength` | double, with settings |  |  |
+| `lineWidthKmS` | double |  |  |
+| `lineWidthIntrinsic` | double |  |  |
+| `kCorrectionPowerLaw` | double |  |  |
+| `log10NuLNu` | double |  |  |
 
 ## Function details
 
@@ -131,6 +219,34 @@ Use [C](https://github.com/ricemath/ricemath-astro-obs/blob/main/docs/c-api.md) 
 
 **In plain words:** Gives how much air a star's light crosses, for an apparent zenith angle, by the Pickering fit. Use it from the zenith to the horizon; it gives about 38.8 at the horizon.
 
+### refractionFromApparent
+
+**In plain words:** Tells you how much the air lifts a star, when you know where you see it.
+
+### refractionFromTrue
+
+**In plain words:** Tells you how much the air lifts a star, when you know where the star truly is.
+
+### differentialRefraction
+
+**In plain words:** Tells you how far apart the air puts two colours of one star. Use it to plan a corrector for a camera.
+
+### refractionTanSeries
+
+**In plain words:** Gives the bend of the air from a short formula with your own two coefficients. Use it when you already have coefficients for your site.
+
+### zenithDistance
+
+**In plain words:** Tells you how far an object is from straight overhead. Use it before you find the airmass.
+
+### parallacticAngle
+
+**In plain words:** Tells you how the up direction of the sky tilts at an object. Use it to know how a picture turns, or how the air splits colours.
+
+### hourAngleAtZenithDistance
+
+**In plain words:** Tells you when an object reaches a zenith distance that you choose. Use it to find the time window in which an object is high enough.
+
 ### observedMagnitude
 
 **In plain words:** Tells you how faint a star looks from the ground, when you know its brightness above the air. Use it to plan an observation.
@@ -150,46 +266,6 @@ Use [C](https://github.com/ricemath/ricemath-astro-obs/blob/main/docs/c-api.md) 
 ### opticalDepthFromExtinction
 
 **In plain words:** Changes the extinction in magnitudes into the opaqueness of the air. It is the reverse of `extinction_from_optical_depth`.
-
-### langleyFit
-
-**In plain words:** Finds how much the air dims starlight, from a set of measurements of one star at different heights in the sky. Use it to find the extinction of a night.
-
-### abMagnitude
-
-**In plain words:** Gives the AB magnitude of a source, when you know how much light it sends for each unit of frequency. Use it to compare brightness in the AB system.
-
-### fluxDensityFromAb
-
-**In plain words:** Gives the flux density in jansky of a source, when you know its AB magnitude. It is the reverse of `ab_magnitude`.
-
-### stMagnitude
-
-**In plain words:** Gives the ST magnitude of a source, when you know how much light it sends for each unit of wavelength. Use it to compare brightness in the ST system.
-
-### fluxDensityFromSt
-
-**In plain words:** Gives the flux density per angstrom of a source, when you know its ST magnitude. It is the reverse of `st_magnitude`.
-
-### fluxNuFromLambda
-
-**In plain words:** Changes a flux density for each unit of wavelength into a flux density for each unit of frequency. Use it when one catalogue gives wavelength and another gives frequency.
-
-### fluxLambdaFromNu
-
-**In plain words:** Changes a flux density for each unit of frequency into a flux density for each unit of wavelength. It is the reverse of `flux_nu_from_lambda`.
-
-### zenithDistance
-
-**In plain words:** Tells you how far an object is from straight overhead. Use it before you find the airmass.
-
-### parallacticAngle
-
-**In plain words:** Tells you how the up direction of the sky tilts at an object. Use it to know how a picture turns, or how the air splits colours.
-
-### hourAngleAtZenithDistance
-
-**In plain words:** Tells you when an object reaches a zenith distance that you choose. Use it to find the time window in which an object is high enough.
 
 ### magnitudeFromFluxRatio
 
@@ -223,6 +299,30 @@ Use [C](https://github.com/ricemath/ricemath-astro-obs/blob/main/docs/c-api.md) 
 
 **In plain words:** Tells you how many counts each second your camera records from a source, when you know its magnitude and the zero point of your camera.
 
+### abMagnitude
+
+**In plain words:** Gives the AB magnitude of a source, when you know how much light it sends for each unit of frequency. Use it to compare brightness in the AB system.
+
+### fluxDensityFromAb
+
+**In plain words:** Gives the flux density in jansky of a source, when you know its AB magnitude. It is the reverse of `ab_magnitude`.
+
+### stMagnitude
+
+**In plain words:** Gives the ST magnitude of a source, when you know how much light it sends for each unit of wavelength. Use it to compare brightness in the ST system.
+
+### fluxDensityFromSt
+
+**In plain words:** Gives the flux density per angstrom of a source, when you know its ST magnitude. It is the reverse of `st_magnitude`.
+
+### fluxNuFromLambda
+
+**In plain words:** Changes a flux density for each unit of wavelength into a flux density for each unit of frequency. Use it when one catalogue gives wavelength and another gives frequency.
+
+### fluxLambdaFromNu
+
+**In plain words:** Changes a flux density for each unit of frequency into a flux density for each unit of wavelength. It is the reverse of `flux_nu_from_lambda`.
+
 ### plateScale
 
 **In plain words:** Tells you how many radians of sky fit in one unit of length on the camera sensor. A longer telescope gives a smaller number.
@@ -247,21 +347,17 @@ Use [C](https://github.com/ricemath/ricemath-astro-obs/blob/main/docs/c-api.md) 
 
 **In plain words:** Tells you the smallest detail that a telescope can show, set by the wave nature of light.
 
-### refractionFromApparent
+### dawesLimit
 
-**In plain words:** Tells you how much the air lifts a star, when you know where you see it.
+**In plain words:** Tells you the smallest pair of stars a telescope can just split, from the size of its opening (Dawes' empirical rule).
 
-### refractionFromTrue
+### seeingFwhmFried
 
-**In plain words:** Tells you how much the air lifts a star, when you know where the star truly is.
+**In plain words:** Tells you how wide a star looks in a long exposure through turbulent air, from the air's coherence length (Fried's form).
 
-### differentialRefraction
+### seeingFwhmPower
 
-**In plain words:** Tells you how far apart the air puts two colours of one star. Use it to plan a corrector for a camera.
-
-### refractionTanSeries
-
-**In plain words:** Gives the bend of the air from a short formula with your own two coefficients. Use it when you already have coefficients for your site.
+**In plain words:** Tells you how a measured star width at one wavelength changes at another wavelength.
 
 ### signalToNoise
 
@@ -275,17 +371,9 @@ Use [C](https://github.com/ricemath/ricemath-astro-obs/blob/main/docs/c-api.md) 
 
 **In plain words:** Tells you the faintest source that you can measure at the wanted ratio in a fixed exposure time.
 
-### dawesLimit
+### langleyFit
 
-**In plain words:** Tells you the smallest pair of stars a telescope can just split, from the size of its opening (Dawes' empirical rule).
-
-### seeingFwhmFried
-
-**In plain words:** Tells you how wide a star looks in a long exposure through turbulent air, from the air's coherence length (Fried's form).
-
-### seeingFwhmPower
-
-**In plain words:** Tells you how a measured star width at one wavelength changes at another wavelength.
+**In plain words:** Finds how much the air dims starlight, from a set of measurements of one star at different heights in the sky. Use it to find the extinction of a night.
 
 ### opticalDepthPowerLaw
 
@@ -306,10 +394,6 @@ Use [C](https://github.com/ricemath/ricemath-astro-obs/blob/main/docs/c-api.md) 
 ### parallacticAngleRate
 
 **In plain words:** Finds the field rotation rate as hour angle increases.
-
-### magnitudeTotal
-
-**In plain words:** Combines the light of a list of sources into one magnitude.
 
 ### surfaceBrightness
 
@@ -343,6 +427,14 @@ Use [C](https://github.com/ricemath/ricemath-astro-obs/blob/main/docs/c-api.md) 
 
 **In plain words:** Finds the faintest source rate that reaches a chosen camera signal quality.
 
+### ozoneOpticalDepthFromTable
+
+**In plain words:** Gives the ozone optical depth at a wavelength from your cross-section table.
+
+### ozoneCrossSectionInterpolated
+
+**In plain words:** Reads a cross section from your table by linear interpolation. It does not extrapolate.
+
 ### ozoneColumnFromDobson
 
 **In plain words:** Changes an ozone column from Dobson units to molecules per square centimetre.
@@ -351,17 +443,13 @@ Use [C](https://github.com/ricemath/ricemath-astro-obs/blob/main/docs/c-api.md) 
 
 **In plain words:** Gives the optical depth of ozone for one cross section and one column.
 
-### ozoneCrossSectionInterpolated
-
-**In plain words:** Reads a cross section from your table by linear interpolation. It does not extrapolate.
-
-### ozoneOpticalDepthFromTable
-
-**In plain words:** Gives the ozone optical depth at a wavelength from your cross-section table.
-
 ### ozoneExtinctionMagnitude
 
 **In plain words:** Gives the ozone extinction in magnitudes for an optical depth and an airmass.
+
+### magnitudeTotal
+
+**In plain words:** Combines the light of a list of sources into one magnitude.
 
 ### dustExtinctionRatio
 
@@ -430,7 +518,7 @@ Use [C](https://github.com/ricemath/ricemath-astro-obs/blob/main/docs/c-api.md) 
 
 ## Release notes
 
-No release yet.
+This is the first release. It has every function of the C library for Swift 6 on Linux.
 
 ---
 **[justanyone.com](https://justanyone.com)** is the home page of Kevin J. Rice, who makes this library.
