@@ -1,6 +1,6 @@
 // DO NOT EDIT: written by tools/gen_swift.py from the C headers.
 
-@testable import RiceMathAstroObs
+import RiceMathAstroObs
 
 func callDouble(_ name: String, _ v: [Double], wire: Bool) throws -> [Double]? {
     switch name {

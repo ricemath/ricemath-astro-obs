@@ -345,7 +345,7 @@ def dispatch_file(protos: list[Proto]) -> str:
     doubles = [p for p in plain if not p.name.endswith("_f32")]
     singles = [p for p in plain if p.name.endswith("_f32")]
     names = sorted({split_name(p.name)[0] for p in protos if is_plain(p)})
-    parts = [HEAD + "@testable import RiceMathAstroObs\n\n"]
+    parts = [HEAD + "import RiceMathAstroObs\n\n"]
     for single, group in ((False, doubles), (True, singles)):
         fn = "callSingle" if single else "callDouble"
         parts.append(
