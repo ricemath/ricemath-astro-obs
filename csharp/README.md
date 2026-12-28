@@ -8,7 +8,7 @@ It needs .NET 10 or later and has no third-party package.
 
 ## Install
 
-Until the package is on NuGet, build it from the source:
+The package is built and tested but not yet on nuget.org. Until then, build it from the source:
 
 1. Build the C library: `cargo build --release -p ricemath-astro-obs-capi`.
 2. Build the project: `dotnet build csharp/src/RiceMath.AstroObs.csproj`.
@@ -39,7 +39,7 @@ The package has no package dependency. It holds the C library at `runtimes/<rid>
 Not built: Windows on ARM64 (`win-arm64`). The release workflows build no C library for it, so the package
 has no file for it. On that platform, build the C library yourself and set `RICEMATH_ASTRO_OBS_LIB`.
 
-The workflow `.github/workflows/nuget.yml` builds the package. A `v*` tag publishes it.
+The workflow `.github/workflows/nuget.yml` builds and tests the package and keeps it as the artifact `nuget-package`. It publishes nothing. `bash csharp/pack.sh` does the same on your machine.
 The loader tries these places in order:
 
 1. The file set by the environment variable `RICEMATH_ASTRO_OBS_LIB` (a full path).
