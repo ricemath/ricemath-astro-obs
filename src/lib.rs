@@ -40,8 +40,7 @@
 //!
 //! The crate is `no_std` without the default feature `std`. It allocates nothing. It depends on
 //! `libm` for elementary math functions and `ricemath-core` for shared measured-value types. All
-//! transcendental math goes through `libm`, so results are the same bits
-//! on every platform.
+//! transcendental math goes through `libm`, so results are the same bits on every platform.
 //!
 //! ```
 //! use ricemath_astro_obs::{airmass_plane_parallel, airmass_spherical};
