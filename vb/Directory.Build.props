@@ -1,0 +1,12 @@
+<Project>
+
+  <PropertyGroup>
+    <Option_Strict>On</Option_Strict>
+    <OptionStrict>On</OptionStrict>
+    <OptionExplicit>On</OptionExplicit>
+    <OptionInfer>On</OptionInfer>
+    <TreatWarningsAsErrors>true</TreatWarningsAsErrors>
+    <ArtifactsPath>$(MSBuildThisFileDirectory)../target/vb/artifacts</ArtifactsPath>
+  </PropertyGroup>
+
+</Project>
