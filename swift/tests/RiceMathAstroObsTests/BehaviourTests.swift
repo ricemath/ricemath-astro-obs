@@ -12,7 +12,7 @@ final class BehaviourTests: XCTestCase {
             XCTAssertEqual(error.field, "zenith")
             XCTAssertEqual(error.argument, 0)
             XCTAssertFalse(error.reason.isEmpty)
-            XCTAssertEqual(error.kind.name, "InvalidInput")
+            XCTAssertEqual(error.kind.name, "invalid_input")
         }
         XCTAssertThrowsError(try airmassPlaneParallel(zenith: Float(-1.0))) { error in
             XCTAssertEqual((error as? AstroObsError)?.kind, .invalidInput)
