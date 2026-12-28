@@ -1238,6 +1238,7 @@ if bad:
 PY
 step "C#: NuGet package for this platform, checks, replay against the package only (csharp/pack.sh)"
 bash csharp/pack.sh
+python3 -I csharp/check_package.py "target/csharp/pkg/RiceMath.AstroObs.$(sed -n 's/^version = "\([^"]*\)"/\1/p' Cargo.toml | head -n 1).nupkg" "$(sed -n 's/^version = "\([^"]*\)"/\1/p' Cargo.toml | head -n 1)" linux-x64
 
 step "built wheel and npm package carry LICENSE-MIT, LICENSE-APACHE and NOTICE equal to the root files"
 python3 -I - <<'PY'
