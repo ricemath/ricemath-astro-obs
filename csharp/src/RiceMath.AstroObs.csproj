@@ -16,7 +16,7 @@
 
   <PropertyGroup>
     <PackageId>RiceMath.AstroObs</PackageId>
-    <Authors>RiceMath</Authors>
+    <Authors>Kevin J. Rice</Authors>
     <Description>Observational astronomy for .NET: airmass, refraction, extinction, magnitudes, camera signal-to-noise, plate scale and horizon geometry. The package holds the C library for each platform.</Description>
     <PackageProjectUrl>https://ricemath.com</PackageProjectUrl>
     <PackageLicenseExpression>MIT OR Apache-2.0</PackageLicenseExpression>
@@ -31,9 +31,9 @@
     <None Include="../README.md" Pack="true" PackagePath="/" />
   </ItemGroup>
 
-  <!-- NativeStage: a folder with <rid>/native/<file> for each platform. Set it only when packing. -->
-  <ItemGroup Condition="'$(NativeStage)' != ''">
-    <None Include="$(NativeStage)/**/*" Pack="true" PackagePath="runtimes/%(RecursiveDir)%(Filename)%(Extension)" Visible="false" />
+  <!-- NativeDir: a folder with <rid>/native/<file> for each platform. Set it only when packing. -->
+  <ItemGroup Condition="'$(NativeDir)' != ''">
+    <None Include="$(NativeDir)/**/*" Pack="true" PackagePath="runtimes/%(RecursiveDir)%(Filename)%(Extension)" Visible="false" />
   </ItemGroup>
 
 </Project>
