@@ -41,13 +41,13 @@ Module Program
             If line.StartsWith("END", StringComparison.Ordinal) Then Continue For
             Dim c As String() = line.Split(vbTab(0))
             Dim name As String = names(Integer.Parse(c(2), Inv))
-            Dim single As Boolean = c(1) = "f32"
+            Dim isSingle As Boolean = c(1) = "f32"
             Dim status As Integer = Integer.Parse(c(6), Inv)
             Dim args As Double() = If(c(4) = "-", New Double() {}, c(4).Split(","c).Select(Function(h) BitConverter.UInt64BitsToDouble(Convert.ToUInt64(h, 16))).ToArray())
             Dim bits As String() = c(5).Split(","c)
             Dim values As Double() = Nothing
             Try
-                values = Call1(name, args, single)
+                values = Call1(name, args, isSingle)
                 If values Is Nothing Then Continue For
                 Check(status = 0, "expected native error: " & line)
                 Check(values.Length = bits.Length, line)
@@ -68,20 +68,20 @@ Module Program
     End Sub
 
     ' One function of each form; Nothing means that this test does not call the function.
-    Private Function Call1(name As String, a As Double(), single As Boolean) As Double()
+    Private Function Call1(name As String, a As Double(), isSingle As Boolean) As Double()
         Select Case name
             Case "airmass_spherical"
-                If single Then
+                If isSingle Then
                     Return {CDbl(AstroObsLib.AirmassSpherical(CSng(a(0)), CSng(a(1))))}
                 End If
                 Return {AstroObsLib.AirmassSpherical(a(0), a(1))}
             Case "magnitude_total"
-                If single Then Return Nothing
+                If isSingle Then Return Nothing
                 Return {AstroObsLib.MagnitudeTotal(a)}
             Case "langley_fit"
-                If single Then Return Nothing
-                Dim h As Integer = a.Length \ 2
-                Dim fit As LineFit = AstroObsLib.LangleyFit(a.Take(h).ToArray(), a.Skip(h).ToArray())
+                If isSingle Then Return Nothing
+                Dim h As Integer = CInt(a(0))
+                Dim fit As LineFit = AstroObsLib.LangleyFit(a.Skip(1).Take(h).ToArray(), a.Skip(1 + h).ToArray())
                 Return {fit.Slope, fit.Intercept}
             Case Else
                 Return Nothing
