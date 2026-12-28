@@ -8,6 +8,7 @@ from __future__ import annotations
 import importlib.util
 import re
 import sys
+from itertools import starmap
 from pathlib import Path
 from typing import NamedTuple
 
@@ -212,7 +213,7 @@ def render_propagate(proto: Proto, count: int) -> str:
     stem = proto.name[: -len("_propagate")]
     base, _ = split_name(stem)
     extra = [(label(n), t) for t, n in proto.params[:-8] if not is_settings(t, n)]
-    has_settings = any(is_settings(t, n) for t, n in proto.params)
+    has_settings = any(starmap(is_settings, proto.params))
     head = (["settings: Settings"] if has_settings else [])
     head += [f"{lab}: {SCALARS[t]}" for lab, t in extra]
     head += [
@@ -344,12 +345,12 @@ def dispatch_file(protos: list[Proto]) -> str:
     parts = [HEAD + "import RiceMathAstroObs\n\n"]
     for single, group in ((False, doubles), (True, singles)):
         fn = "callSingle" if single else "callDouble"
-        parts.append(
+        head = (
             f"func {fn}(_ name: String, _ v: [Double], wire: Bool) throws -> [Double]? {{\n"
             "    switch name {\n"
         )
-        parts.append("\n".join(dispatch_case(p, single=single) for p in group))
-        parts.append("\n    default:\n        return nil\n    }\n}\n\n")
+        cases = "\n".join(dispatch_case(p, single=single) for p in group)
+        parts.extend((head, cases, "\n    default:\n        return nil\n    }\n}\n\n"))
     props = [p for p in protos if p.name.endswith("_propagate") and "_with_" not in p.name]
     parts.append(
         "func callPropagate(_ name: String, _ v: [Double]) throws -> PropagateResult? {\n"
@@ -371,7 +372,7 @@ def has_special(proto: Proto) -> bool:
     """Return true for a function that the replay table leaves out."""
     types = {t for t, _ in proto.params}
     return bool({"rm_measured", "rm_measured_f32"} & types) or any(
-        is_settings(t, n) for t, n in proto.params
+        starmap(is_settings, proto.params)
     )
 
 

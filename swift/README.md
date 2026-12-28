@@ -145,41 +145,41 @@ reason; today the file has no line, so this package has every function.
 | `exposureTime` | double, float, uncertain, uncertain float, propagate | `snr`: wanted ratio; `sourceRate`: electrons for each time unit; `skyRate`: electrons for each pixel for each time unit from the sky; `darkRate`: electrons for each pixel for each time unit from the camera heat; `readNoise`: electrons (rms) for each pixel from the camera read-out; `pixels`: number of pixels in the aperture | The exposure time, in the time unit of the rates |
 | `limitingSourceRate` | double, float, uncertain, uncertain float, propagate | `snr`: wanted ratio; `exposure`: time, in the time unit of the rates; `skyRate`: electrons for each pixel for each time unit from the sky; `darkRate`: electrons for each pixel for each time unit from the camera heat; `readNoise`: electrons (rms) for each pixel from the camera read-out; `pixels`: number of pixels in the aperture | The source rate, in electrons for each time unit from the whole source |
 | `langleyFit` | double, float | `airmass`: a list of airmass values; `magnitude`: a list of measured magnitudes, one for each airmass value | A `LineFit` with a `slope` (the extinction, in magnitudes for each unit of airmass) and an `intercept` (the magnitude above the air) |
-| `opticalDepthPowerLaw` | double, float, uncertain, uncertain float, propagate | `tauRef`: Double; `wavelength`: Double; `wavelengthRef`: Double; `exponent`: Double | Result unit: dimensionless |
-| `angstromExponent` | double, float, uncertain, uncertain float, propagate | `tau1`: Double; `wavelength1`: Double; `tau2`: Double; `wavelength2`: Double | Result unit: dimensionless |
-| `rayleighOpticalDepth` | double, float, uncertain, uncertain float, propagate, with settings | `tauRef`: Double; `wavelength`: Double; `wavelengthRef`: Double; `pressure`: Double; `pressureRef`: Double | Result unit: dimensionless |
-| `zenithDistanceRate` | double, float, uncertain, uncertain float, propagate | `hourAngle`: Double; `declination`: Double; `latitude`: Double | Result unit: radians per radian of hour angle |
-| `parallacticAngleRate` | double, float, uncertain, uncertain float, propagate | `hourAngle`: Double; `declination`: Double; `latitude`: Double | Result unit: radians per radian of hour angle |
-| `surfaceBrightness` | double, float, uncertain, uncertain float, propagate | `magnitude`: Double; `pixelArea`: Double | Result unit: magnitudes |
-| `apparentMagnitude` | double, float, uncertain, uncertain float, propagate | `absolute`: Double; `distancePc`: Double | Result unit: magnitudes |
-| `magnitudeErrorFromSnr` | double, float, uncertain, uncertain float, propagate | `snr`: Double | Result unit: magnitudes |
-| `refractionShellFromApparent` | double, float, uncertain, uncertain float, propagate | `apparentZenith`: Double; `index`: Double; `radiusRatio`: Double | Result unit: radians |
-| `refractionShellFromTrue` | double, float, uncertain, uncertain float, propagate | `trueZenith`: Double; `index`: Double; `radiusRatio`: Double | Result unit: radians |
-| `signalToNoiseCcd` | double, float, uncertain, uncertain float, propagate | `sourceRate`: Double; `skyRate`: Double; `darkRate`: Double; `readNoise`: Double; `digitizationNoise`: Double; `pixels`: Double; `skyPixels`: Double; `exposure`: Double | Result unit: dimensionless |
-| `exposureTimeCcd` | double, float, uncertain, uncertain float, propagate | `snr`: Double; `sourceRate`: Double; `skyRate`: Double; `darkRate`: Double; `readNoise`: Double; `digitizationNoise`: Double; `pixels`: Double; `skyPixels`: Double | Result unit: the rate time unit |
-| `limitingSourceRateCcd` | double, float, uncertain, uncertain float, propagate | `snr`: Double; `exposure`: Double; `skyRate`: Double; `darkRate`: Double; `readNoise`: Double; `digitizationNoise`: Double; `pixels`: Double; `skyPixels`: Double | Result unit: electrons per time unit |
-| `ozoneOpticalDepthFromTable` | double, float | `wavelengths`: [Double]; `crossSections`: [Double]; `wavelength`: Double; `dobson`: Double | Result unit: dimensionless (cross sections in cm^2 per molecule, ozone column in Dobson units) |
-| `ozoneCrossSectionInterpolated` | double, float | `wavelengths`: [Double]; `crossSections`: [Double]; `wavelength`: Double | Result unit: cm^2 per molecule (wavelengths in any one unit, the same as the query) |
-| `ozoneColumnFromDobson` | double, float, uncertain, uncertain float, propagate | `dobson`: Double | Result unit: molecules per cm^2 (column in Dobson units) |
-| `ozoneOpticalDepth` | double, float, uncertain, uncertain float, propagate | `crossSection`: Double; `dobson`: Double | Result unit: dimensionless (cross section in cm^2 per molecule, column in Dobson units) |
-| `ozoneExtinctionMagnitude` | double, float, uncertain, uncertain float, propagate | `opticalDepth`: Double; `airmass`: Double | Result unit: magnitudes |
-| `magnitudeTotal` | double, float | `magnitudes`: [Double] | Result unit: Combined magnitude in magnitudes |
-| `dustExtinctionRatio` | double, with settings | `curve`: Int32; `wavelengthUm`: Double; `rV`: Double | Result unit: dimensionless (wavelength in micrometre) |
-| `dustExtinctionCoefficient` | double, with settings | `curve`: Int32; `wavelengthUm`: Double; `rV`: Double | Result unit: dimensionless (wavelength in micrometre) |
-| `dustExtinctionMagnitude` | double, uncertain, with settings, propagate | `curve`: Int32; `wavelengthUm`: Double; `rV`: Double; `colourExcess`: Double | Result unit: magnitudes (wavelength in micrometre) |
-| `fluxCorrectedForExtinction` | double | `flux`: Double; `extinctionMagnitude`: Double | Result unit: the unit of the flux |
-| `colourExcessFromLineRatio` | double | `observedRatio`: Double; `intrinsicRatio`: Double; `kNumerator`: Double; `kDenominator`: Double | Result unit: magnitudes |
-| `stellarColourExcess` | double, uncertain, with settings, propagate | `nebularColourExcess`: Double; `stellarToNebular`: Double | Result unit: magnitudes |
-| `airRefractivity` | double, with settings | `set`: Int32; `vacuumWavelength`: Double | Result unit: dimensionless (vacuum wavelength in angstrom) |
-| `airWavelengthFromVacuum` | double, with settings | `set`: Int32; `vacuumWavelength`: Double | Result unit: angstrom |
-| `vacuumWavelengthFromAir` | double, with settings | `set`: Int32; `airWavelength`: Double | Result unit: angstrom |
-| `velocityFromRedshift` | double, with settings | `convention`: Int32; `redshift`: Double | Result unit: km/s |
-| `redshiftFromVelocity` | double, with settings | `convention`: Int32; `velocityKmS`: Double | Result unit: dimensionless |
-| `velocityFromWavelength` | double, with settings | `convention`: Int32; `wavelength`: Double; `restWavelength`: Double | Result unit: km/s (wavelengths in angstrom) |
-| `lineWidthKmS` | double | `width`: Double; `wavelength`: Double | Result unit: km/s (width and wavelength in one unit) |
-| `lineWidthIntrinsic` | double | `observedWidth`: Double; `instrumentalWidth`: Double | Result unit: the unit of the widths |
-| `kCorrectionPowerLaw` | double | `redshift`: Double; `spectralIndex`: Double | Result unit: magnitudes |
-| `log10NuLNu` | double | `fluxDensityJy`: Double; `wavelength`: Double; `luminosityDistancePc`: Double | Result unit: the log10 of nu L_nu in erg/s (flux density in Jy, wavelength in angstrom, distance in parsec) |
+| `opticalDepthPowerLaw` | double, float, uncertain, uncertain float, propagate | none |  |
+| `angstromExponent` | double, float, uncertain, uncertain float, propagate | none |  |
+| `rayleighOpticalDepth` | double, float, uncertain, uncertain float, propagate, with settings | none |  |
+| `zenithDistanceRate` | double, float, uncertain, uncertain float, propagate | none |  |
+| `parallacticAngleRate` | double, float, uncertain, uncertain float, propagate | none |  |
+| `surfaceBrightness` | double, float, uncertain, uncertain float, propagate | none |  |
+| `apparentMagnitude` | double, float, uncertain, uncertain float, propagate | none |  |
+| `magnitudeErrorFromSnr` | double, float, uncertain, uncertain float, propagate | none |  |
+| `refractionShellFromApparent` | double, float, uncertain, uncertain float, propagate | none |  |
+| `refractionShellFromTrue` | double, float, uncertain, uncertain float, propagate | none |  |
+| `signalToNoiseCcd` | double, float, uncertain, uncertain float, propagate | none |  |
+| `exposureTimeCcd` | double, float, uncertain, uncertain float, propagate | none |  |
+| `limitingSourceRateCcd` | double, float, uncertain, uncertain float, propagate | none |  |
+| `ozoneOpticalDepthFromTable` | double, float | none |  |
+| `ozoneCrossSectionInterpolated` | double, float | none |  |
+| `ozoneColumnFromDobson` | double, float, uncertain, uncertain float, propagate | none |  |
+| `ozoneOpticalDepth` | double, float, uncertain, uncertain float, propagate | none |  |
+| `ozoneExtinctionMagnitude` | double, float, uncertain, uncertain float, propagate | none |  |
+| `magnitudeTotal` | double, float | none |  |
+| `dustExtinctionRatio` | double, with settings | none |  |
+| `dustExtinctionCoefficient` | double, with settings | none |  |
+| `dustExtinctionMagnitude` | double, uncertain, with settings, propagate | none |  |
+| `fluxCorrectedForExtinction` | double | none |  |
+| `colourExcessFromLineRatio` | double | none |  |
+| `stellarColourExcess` | double, uncertain, with settings, propagate | none |  |
+| `airRefractivity` | double, with settings | none |  |
+| `airWavelengthFromVacuum` | double, with settings | none |  |
+| `vacuumWavelengthFromAir` | double, with settings | none |  |
+| `velocityFromRedshift` | double, with settings | none |  |
+| `redshiftFromVelocity` | double, with settings | none |  |
+| `velocityFromWavelength` | double, with settings | none |  |
+| `lineWidthKmS` | double | none |  |
+| `lineWidthIntrinsic` | double | none |  |
+| `kCorrectionPowerLaw` | double | none |  |
+| `log10NuLNu` | double | none |  |
 
 ## Function details
 
