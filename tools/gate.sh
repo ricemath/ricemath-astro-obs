@@ -1220,14 +1220,12 @@ from pathlib import Path
 
 text = Path(".github/workflows/nuget.yml").read_text(encoding="utf-8")
 bad = []
-for want in ("tags: ['v*']", "workflow_dispatch:", "environment: nuget", "NUGET_API_KEY is not set", "--skip-duplicate"):
+for want in ("tags: ['v*']", "workflow_dispatch:", "name: nuget-package", "bash csharp/pack.sh"):
     if want not in text:
         bad.append(f"missing {want}")
-publish = text.split("\n  publish:")[1] if "\n  publish:" in text else ""
-if "if: github.event_name == 'push' && startsWith(github.ref, 'refs/tags/v')" not in publish:
-    bad.append("publish job is not gated on a v tag")
-if text.count("environment:") != 1 or text.count("nuget push") != 1:
-    bad.append("only the publish job may use the environment and push")
+for banned in ("nuget push", "environment:", "NUGET_API_KEY", "id-token", "secrets."):
+    if banned in text:
+        bad.append(f"has {banned}")
 for line in text.splitlines():
     if re.match(r"\s*(-\s*)?uses\s*:", line):
         spec = line.split("uses:", 1)[1].strip()
@@ -1238,22 +1236,9 @@ for line in text.splitlines():
 if bad:
     sys.exit("gate: ERROR: nuget.yml: " + "; ".join(bad))
 PY
-step "C#: NuGet package for this platform, version check, replay against the package only"
-version=$(sed -n 's/^version = "\([^"]*\)"/\1/p' Cargo.toml | head -n 1)
-csproj_version=$(sed -n 's|^ *<Version>\(.*\)</Version>|\1|p' csharp/src/RiceMath.AstroObs.csproj | head -n 1)
-[ "$csproj_version" = "$version" ] || fail "csharp/src/RiceMath.AstroObs.csproj version $csproj_version differs from Cargo.toml version $version"
-rm -rf target/csharp/native-stage target/csharp/package target/csharp/package-cache target/csharp/package-replay target/csharp/pack-out
-mkdir -p target/csharp/native-stage/linux-x64/native target/csharp/package
-cp target/release/libricemath_astro_obs_capi.so target/csharp/native-stage/linux-x64/native/
-dotnet pack csharp/src/RiceMath.AstroObs.csproj -c Release --artifacts-path target/csharp/pack-out \
-  -p:NativeStage="$PWD/target/csharp/native-stage" -o target/csharp/package
-python3 -I csharp/check_package.py "target/csharp/package/RiceMath.AstroObs.$version.nupkg" "$version" linux-x64
-dotnet restore csharp/tests/package/RiceMath.AstroObs.PackageReplay.csproj --artifacts-path target/csharp/package-replay \
-  --packages target/csharp/package-cache -p:PackageVersion="$version" -p:RestoreSources="$PWD/target/csharp/package"
-dotnet build csharp/tests/package/RiceMath.AstroObs.PackageReplay.csproj --no-restore --artifacts-path target/csharp/package-replay \
-  -p:PackageVersion="$version" -warnaserror
-env -u RICEMATH_ASTRO_OBS_LIB dotnet target/csharp/package-replay/bin/RiceMath.AstroObs.PackageReplay/debug/RiceMath.AstroObs.PackageReplay.dll \
-  target/csharp/fixture_results.tsv
+step "C#: NuGet package for this platform, checks, replay against the package only (csharp/pack.sh)"
+bash csharp/pack.sh
+python3 -I csharp/check_package.py "target/csharp/pkg/RiceMath.AstroObs.$(sed -n 's/^version = "\([^"]*\)"/\1/p' Cargo.toml | head -n 1).nupkg" "$(sed -n 's/^version = "\([^"]*\)"/\1/p' Cargo.toml | head -n 1)" linux-x64
 
 step "built wheel and npm package carry LICENSE-MIT, LICENSE-APACHE and NOTICE equal to the root files"
 python3 -I - <<'PY'
