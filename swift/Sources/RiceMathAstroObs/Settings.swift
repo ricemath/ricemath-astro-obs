@@ -153,7 +153,7 @@ public struct Settings: Sendable {
         let code = rm_astroobs_settings_info(index, &out, &detail)
         try check(code, detail)
         return KeyInfo(
-            isNamed: out.kind == 0, key: textOf(out.key), defaultValue: out.default_value,
+            isNamed: out.kind == 1, key: textOf(out.key), defaultValue: out.default_value,
             min: out.min, max: out.max, defaultName: textOf(out.default_name),
             unit: textOf(out.unit), citation: textOf(out.citation),
             locator: textOf(out.locator), text: textOf(out.text))

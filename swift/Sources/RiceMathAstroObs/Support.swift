@@ -142,8 +142,11 @@ public enum Note: Sendable, Equatable {
 
     init(code: Int32) {
         let input = Int(code >> 8) - 1
+        if code == 0 {
+            self = .none
+            return
+        }
         switch code & 0xFF {
-        case 0 where code == 0: self = .none
         case 1: self = .nearLimit(input: input)
         case 2: self = .unavailable(input: input)
         default: self = .unknown(code: code)
