@@ -218,7 +218,7 @@ def render_propagate(proto: Proto, count: int) -> str:
     """Write the Swift function of one propagate prototype."""
     stem = proto.name[: -len("_propagate")]
     base, _ = split_name(stem)
-    extra = [(label(n), t) for t, n in proto.params[:-9] if not is_settings(t, n)]
+    extra = [(label(n), t) for t, n in proto.params[:-8] if not is_settings(t, n)]
     has_settings = any(is_settings(t, n) for t, n in proto.params)
     head = (["settings: Settings"] if has_settings else [])
     head += [f"{lab}: {SCALARS[t]}" for lab, t in extra]
@@ -342,7 +342,7 @@ def dispatch_file(protos: list[Proto]) -> str:
     plain = [p for p in protos if is_plain(p) and not has_special(p)]
     doubles = [p for p in plain if not p.name.endswith("_f32")]
     singles = [p for p in plain if p.name.endswith("_f32")]
-    names = sorted({split_name(p.name)[0] for p in plain})
+    names = sorted({split_name(p.name)[0] for p in protos if is_plain(p)})
     parts = [HEAD + "@testable import RiceMathAstroObs\n\n"]
     for single, group in ((False, doubles), (True, singles)):
         fn = "callSingle" if single else "callDouble"
