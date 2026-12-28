@@ -432,7 +432,7 @@ def fallback_cells(protos: list[Proto], name: str) -> tuple[str, str]:
         base, _ = split_name(p.name)
         if camel(base) == name and is_plain(p) and not has_special(p):
             inputs = "; ".join(f"`{lab}`: {kind}" for lab, kind, _ in swift_params(p))
-            return inputs or "none", f"The result in {p.unit}" if p.unit else "The result"
+            return inputs or "none", f"Result unit: {p.unit}" if p.unit else "The result"
     return "see the details below", "see the details below"
 
 
@@ -441,7 +441,9 @@ def table_text(protos: list[Proto]) -> str:
     sections = java_sections()
     rows = ["| Function | Forms | Inputs | Result |", "| --- | --- | --- | --- |"]
     for name, forms in groups(protos).items():
-        inputs, result = sections.get(name) or fallback_cells(protos, name)
+        inputs, result = sections.get(name, ("", ""))
+        if not inputs:
+            inputs, result = fallback_cells(protos, name)
         rows.append(f"| `{name}` | {', '.join(forms)} | {cell(inputs)} | {cell(result)} |")
     return "\n".join(rows) + "\n"
 
