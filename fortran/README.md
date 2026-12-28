@@ -14,6 +14,47 @@ and the name of the input in `astroobs_detail_field(detail)`.
 Test: `fortran/test/ozone_replay.f90` reads `tests/data/ozone.tsv` and `ozone_f32.tsv` in place, at 16 eps
 times scale, and checks the error rows.
 
+## Example
+
+This complete program uses the module, calls two functions and reads one error. Save it as `example.f90`.
+
+```fortran
+program example
+  use, intrinsic :: iso_c_binding
+  use ricemath_astro_obs
+  implicit none
+  real(c_double) :: plane, sphere
+  integer(c_int32_t) :: status
+  type(astroobs_error_detail) :: detail
+
+  call airmass_plane_parallel(0.0_c_double, plane, status)
+  call airmass_spherical(0.5_c_double, 758.0_c_double, sphere, status)
+  print '(a, f10.6)', 'plane parallel, zenith 0:   ', plane
+  print '(a, f10.6)', 'spherical, zenith 0.5 rad:  ', sphere
+  call airmass_plane_parallel(2.0_c_double, plane, status, detail)
+  if (iand(status, 255_c_int32_t) /= astroobs_ok) then
+    print '(a)', 'error in input: '//astroobs_detail_field(detail)
+  end if
+end program example
+```
+
+The output is:
+
+```text
+plane parallel, zenith 0:     1.000000
+spherical, zenith 0.5 rad:    1.139270
+error in input: zenith
+```
+
+Compile and run it (`ricemath_astro_obs.f90` is in `fortran/src/`; the C library is `libricemath_astro_obs_capi`):
+
+```sh
+gfortran -Wall -Wextra -o example fortran/src/ricemath_astro_obs.f90 example.f90 -L<folder of the C library> -lricemath_astro_obs_capi
+./example
+```
+
+Test: `tests/fortran_readme_example.rs` takes the program and the output from this section, compiles and runs the program with the C library that the gate built, and fails when the output differs.
+
 ## Numbers with an uncertainty
 
 The plain calls above do not change: same arguments, same results (bit for bit), same status codes
