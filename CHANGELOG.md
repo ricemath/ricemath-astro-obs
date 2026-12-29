@@ -2,6 +2,7 @@
 
 ## Unreleased
 
+- XLL: create a missing Wine server folder with mode 700 before running the UDF harness.
 - CI: the GitHub check runs with corrected tool versions.
 
 - Fortran: `fortran/README.md` has a complete `## Example` program (plane-parallel and spherical airmass, one invalid input read through `astroobs_detail_field`) with its output and the compile command; `tests/fortran_readme_example.rs` compiles it against the C library, runs it and compares the output with the page.
