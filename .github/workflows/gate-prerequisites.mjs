@@ -267,7 +267,7 @@ test("release files: a filled doi in CITATION.cff fails", (t) => {
 });
 
 const GATE_IMAGE =
-  "ghcr.io/ricemath/ricemath-gate@sha256:ad930e5e98f76171649eafdd00cad7a1fdb547d96f7a3e5f65a85d20c2404bc9";
+  "ghcr.io/ricemath/ricemath-gate@sha256:228e761ebd0252ddda32759ecacd9cf058e94b2e3def95fdd3ce17352bf61bed";
 
 test("ci workflow runs the gate in the shared image with a full checkout", () => {
   const ci = readFileSync(join(repo, ".github/workflows/ci.yml"), "utf8");
