@@ -1067,6 +1067,10 @@ cargo run --offline --locked $J --quiet -p ricemath-astro-obs-wasm --example fix
 # wineserver stores its socket in /run/user/$uid/wine. When that directory cannot
 # be created, map it into the build tree. A writable host uses the system directory.
 wine_parent="/run/user/$(id -u)/wine"
+if [ ! -e "$wine_parent" ]; then
+  mkdir -p "$wine_parent"
+  python3 -c 'import os,sys; os.chmod(sys.argv[1], 0o700)' "$wine_parent"
+fi
 if mkdir -p "$wine_parent" 2>/dev/null && mkdir "$wine_parent/gate-probe" 2>/dev/null; then
   rmdir "$wine_parent/gate-probe"
   WINEPREFIX="$PWD/target/xll/wine" WINEDEBUG=-all WINEDLLOVERRIDES="mscoree,mshtml=" wine target/xll/harness.exe target/xll/ricemath_astroobs.xll target/xll/fixture_results.tsv tests/fixtures
