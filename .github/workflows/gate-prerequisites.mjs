@@ -434,7 +434,7 @@ function checkReleaseWorkflow(release) {
     "publish step must take the token from steps.auth.outputs.token",
   );
   const uses = release.split("\n").filter((line) => /^\s*(?:-\s*)?uses\s*:/.test(line));
-  assert.equal(uses.length, 5);
+  assert.equal(uses.length, 8);
   for (const line of uses) {
     assert.match(line, /^\s*(?:-\s*)?uses: [A-Za-z0-9_.\/-]+@[a-f0-9]{40} # \S+$/);
   }
