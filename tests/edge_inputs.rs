@@ -256,3 +256,36 @@ fn empty_and_wrong_length_lists() {
 }
 
 // not here: dust_extinction_ratio_calzetti: a second curve of dust_extinction_ratio, tested above.
+// not here: apply_env_text: settings, text or error-code helper with no number argument to sweep; tested in tests/settings.rs
+// not here: apply_env_var: settings, text or error-code helper with no number argument to sweep; tested in tests/settings.rs
+// not here: apply_yaml: settings, text or error-code helper with no number argument to sweep; tested in tests/settings.rs
+// not here: error_kind: settings, text or error-code helper with no number argument to sweep; tested in tests/settings.rs
+// not here: error_kind_name: settings, text or error-code helper with no number argument to sweep; tested in tests/settings.rs
+// not here: fingerprint: settings, text or error-code helper with no number argument to sweep; tested in tests/settings.rs
+// not here: fraction: settings, text or error-code helper with no number argument to sweep; tested in tests/settings.rs
+// not here: from_yaml: settings, text or error-code helper with no number argument to sweep; tested in tests/settings.rs
+// not here: get: settings, text or error-code helper with no number argument to sweep; tested in tests/settings.rs
+// not here: get_named: settings, text or error-code helper with no number argument to sweep; tested in tests/settings.rs
+// not here: info: settings, text or error-code helper with no number argument to sweep; tested in tests/settings.rs
+// not here: r_v: settings, text or error-code helper with no number argument to sweep; tested in tests/settings.rs
+// not here: r_v_std_dev: settings, text or error-code helper with no number argument to sweep; tested in tests/settings.rs
+// not here: set_fraction: settings, text or error-code helper with no number argument to sweep; tested in tests/settings.rs
+// not here: set_named: settings, text or error-code helper with no number argument to sweep; tested in tests/settings.rs
+// not here: settings_align: settings, text or error-code helper with no number argument to sweep; tested in tests/settings.rs
+// not here: settings_apply_env_text: settings, text or error-code helper with no number argument to sweep; tested in tests/settings.rs
+// not here: settings_apply_env_var: settings, text or error-code helper with no number argument to sweep; tested in tests/settings.rs
+// not here: settings_apply_yaml: settings, text or error-code helper with no number argument to sweep; tested in tests/settings.rs
+// not here: settings_default: settings, text or error-code helper with no number argument to sweep; tested in tests/settings.rs
+// not here: settings_fingerprint: settings, text or error-code helper with no number argument to sweep; tested in tests/settings.rs
+// not here: settings_get: settings, text or error-code helper with no number argument to sweep; tested in tests/settings.rs
+// not here: settings_get_named: settings, text or error-code helper with no number argument to sweep; tested in tests/settings.rs
+// not here: settings_info: settings, text or error-code helper with no number argument to sweep; tested in tests/settings.rs
+// not here: settings_key_count: settings, text or error-code helper with no number argument to sweep; tested in tests/settings.rs
+// not here: settings_set: settings, text or error-code helper with no number argument to sweep; tested in tests/settings.rs
+// not here: settings_set_named: settings, text or error-code helper with no number argument to sweep; tested in tests/settings.rs
+// not here: settings_size: settings, text or error-code helper with no number argument to sweep; tested in tests/settings.rs
+// not here: settings_validate: settings, text or error-code helper with no number argument to sweep; tested in tests/settings.rs
+// not here: settings_write_yaml: settings, text or error-code helper with no number argument to sweep; tested in tests/settings.rs
+// not here: validate: settings, text or error-code helper with no number argument to sweep; tested in tests/settings.rs
+// not here: version: settings, text or error-code helper with no number argument to sweep; tested in tests/settings.rs
+// not here: yaml: settings, text or error-code helper with no number argument to sweep; tested in tests/settings.rs
