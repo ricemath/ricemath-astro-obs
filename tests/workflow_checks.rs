@@ -22,7 +22,11 @@ fn workflows(dir: &PathBuf) -> Vec<(String, String)> {
     for entry in fs::read_dir(dir).expect("read workflow folder") {
         let path = entry.expect("entry").path();
         if path.extension().is_some_and(|e| e == "yml") {
-            let name = path.file_name().expect("name").to_string_lossy().into_owned();
+            let name = path
+                .file_name()
+                .expect("name")
+                .to_string_lossy()
+                .into_owned();
             out.push((name, fs::read_to_string(&path).expect("read workflow")));
         }
     }
@@ -56,7 +60,11 @@ fn jobs(text: &str) -> Vec<(String, Vec<&str>)> {
 }
 
 fn code_lines<'a>(lines: &[&'a str]) -> Vec<&'a str> {
-    lines.iter().copied().filter(|l| !l.trim_start().starts_with('#')).collect()
+    lines
+        .iter()
+        .copied()
+        .filter(|l| !l.trim_start().starts_with('#'))
+        .collect()
 }
 
 fn calls(line: &str, program: &str) -> bool {
@@ -66,12 +74,16 @@ fn calls(line: &str, program: &str) -> bool {
         .collect();
     words.iter().enumerate().any(|(i, w)| {
         *w == program
-            && words.get(i + 1).is_some_and(|next| next.starts_with('-') || !next.contains('/'))
+            && words
+                .get(i + 1)
+                .is_some_and(|next| next.starts_with('-') || !next.contains('/'))
     })
 }
 
 fn first_use(lines: &[&str], program: &str) -> Option<usize> {
-    lines.iter().position(|l| calls(l, program) && !l.contains("install"))
+    lines
+        .iter()
+        .position(|l| calls(l, program) && !l.contains("install"))
 }
 
 fn lib_problems(text: &str) -> Vec<String> {
@@ -81,7 +93,9 @@ fn lib_problems(text: &str) -> Vec<String> {
         let t = line.trim_start();
         if let Some(name) = t.split(':').next()
             && name.starts_with("LIB_")
-            && name.chars().all(|c| c.is_ascii_uppercase() || c == '_' || c.is_ascii_digit())
+            && name
+                .chars()
+                .all(|c| c.is_ascii_uppercase() || c == '_' || c.is_ascii_digit())
             && t.contains(':')
         {
             defined.insert(name.to_string());
@@ -89,10 +103,15 @@ fn lib_problems(text: &str) -> Vec<String> {
         let bytes: Vec<char> = line.chars().collect();
         let mut i = 0;
         while i + 4 <= bytes.len() {
-            let before_ok = i == 0 || !(bytes[i - 1].is_ascii_alphanumeric() || bytes[i - 1] == '_');
+            let before_ok =
+                i == 0 || !(bytes[i - 1].is_ascii_alphanumeric() || bytes[i - 1] == '_');
             if before_ok && bytes[i..i + 4] == ['L', 'I', 'B', '_'] {
                 let mut j = i;
-                while j < bytes.len() && (bytes[j].is_ascii_uppercase() || bytes[j] == '_' || bytes[j].is_ascii_digit()) {
+                while j < bytes.len()
+                    && (bytes[j].is_ascii_uppercase()
+                        || bytes[j] == '_'
+                        || bytes[j].is_ascii_digit())
+                {
                     j += 1;
                 }
                 let name: String = bytes[i..j].iter().collect();
@@ -106,7 +125,9 @@ fn lib_problems(text: &str) -> Vec<String> {
             }
         }
     }
-    used.difference(&defined).map(|n| format!("undefined {n}")).collect()
+    used.difference(&defined)
+        .map(|n| format!("undefined {n}"))
+        .collect()
 }
 
 fn job_problems(text: &str) -> Vec<String> {
@@ -125,7 +146,9 @@ fn job_problems(text: &str) -> Vec<String> {
         }
         if let Some(at) = first_use(&lines, "pytest") {
             let b = before(at);
-            let ok = b.lines().any(|l| l.contains("pip install") && l.contains("pytest"));
+            let ok = b
+                .lines()
+                .any(|l| l.contains("pip install") && l.contains("pytest"));
             if !ok {
                 out.push(format!("job {job}: pytest is not installed"));
             }
@@ -147,15 +170,28 @@ fn every_lib_name_is_defined_and_every_program_is_installed() {
     let Some(dir) = workflow_dir() else { return };
     let mut problems = Vec::new();
     for (name, text) in workflows(&dir) {
-        problems.extend(lib_problems(&text).into_iter().map(|p| format!("{name}: {p}")));
-        problems.extend(job_problems(&text).into_iter().map(|p| format!("{name}: {p}")));
+        problems.extend(
+            lib_problems(&text)
+                .into_iter()
+                .map(|p| format!("{name}: {p}")),
+        );
+        problems.extend(
+            job_problems(&text)
+                .into_iter()
+                .map(|p| format!("{name}: {p}")),
+        );
     }
-    assert!(problems.is_empty(), "workflow faults:\n{}", problems.join("\n"));
+    assert!(
+        problems.is_empty(),
+        "workflow faults:\n{}",
+        problems.join("\n")
+    );
 }
 
 #[test]
 fn an_undefined_lib_name_fails_and_is_named() {
-    let bad = "env:\n  LIB_A: x\njobs:\n  j:\n    steps:\n      - run: echo \"$LIB_A $LIB_MISSING\"\n";
+    let bad =
+        "env:\n  LIB_A: x\njobs:\n  j:\n    steps:\n      - run: echo \"$LIB_A $LIB_MISSING\"\n";
     assert_eq!(lib_problems(bad), vec!["undefined LIB_MISSING".to_string()]);
 }
 
