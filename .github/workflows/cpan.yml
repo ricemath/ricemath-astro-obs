@@ -15,6 +15,11 @@ jobs:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v6.0.2
       - name: Build the C library
         run: cargo build --locked --release -p ricemath-astro-obs-capi
+      - name: Install cpanm
+        run: |
+          sudo apt-get update && sudo apt-get install -y cpanminus
+          echo "PERL5LIB=$HOME/perl5/lib/perl5" >> "$GITHUB_ENV"
+          echo "$HOME/perl5/bin" >> "$GITHUB_PATH"
       - name: Install Perl test modules
         run: cpanm --notest FFI::Platypus Test2::V0
       - name: Build and test the distribution archive
@@ -59,9 +64,10 @@ jobs:
           set -euo pipefail
           tag="${GITHUB_REF_NAME#perl-}"
           expected="${tag#v}"
-          archive=$(find dist -maxdepth 1 -name 'Math-RiceMath-AstroObs-*.tar.gz' -print -quit)
+          archive=$(find . -name 'Math-RiceMath-AstroObs-*.tar.gz' -print -quit)
           test -n "$archive"
           actual=$(basename "$archive" .tar.gz | sed 's/^Math-RiceMath-AstroObs-//')
+          actual="${actual#v}"
           if [ "$actual" != "$expected" ]; then
             echo "tag version $expected does not match archive version $actual" >&2
             exit 1
@@ -71,8 +77,9 @@ jobs:
         shell: bash
         run: |
           set -euo pipefail
-          version="${GITHUB_REF_NAME#perl-}"
-          version="${version#v}"
+          archive=$(find . -name 'Math-RiceMath-AstroObs-*.tar.gz' -print -quit)
+          test -n "$archive"
+          version=$(basename "$archive" .tar.gz | sed 's/^Math-RiceMath-AstroObs-//')
           status=$(curl --silent --output /dev/null --write-out '%{http_code}' \
             "https://fastapi.metacpan.org/v1/release/Math-RiceMath-AstroObs-$version")
           if [ "$status" = 200 ]; then
@@ -85,6 +92,12 @@ jobs:
             exit 1
           fi
           echo "already_published=false" >> "$GITHUB_OUTPUT"
+      - name: Install cpanm
+        if: steps.metacpan.outputs.already_published != 'true'
+        run: |
+          sudo apt-get update && sudo apt-get install -y cpanminus
+          echo "PERL5LIB=$HOME/perl5/lib/perl5" >> "$GITHUB_ENV"
+          echo "$HOME/perl5/bin" >> "$GITHUB_PATH"
       - name: Upload to CPAN
         if: steps.metacpan.outputs.already_published != 'true'
         shell: bash

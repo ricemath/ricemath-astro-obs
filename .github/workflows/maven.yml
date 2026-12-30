@@ -89,6 +89,10 @@ jobs:
           pattern: native-*
           merge-multiple: true
           path: java/target/native-resources/native
+      - uses: actions/setup-java@b6effb05e454b25005698d916606bdc6ffcbf961 # v5
+        with:
+          distribution: temurin
+          java-version: '25'
       - name: Check the version, the library set and build the jars
         run: |
           version=$(sed -n 's/^version = "\([^"]*\)"/\1/p' Cargo.toml | head -n 1)
@@ -126,6 +130,10 @@ jobs:
         with:
           name: jars
           path: jars
+      - uses: actions/setup-java@b6effb05e454b25005698d916606bdc6ffcbf961 # v5
+        with:
+          distribution: temurin
+          java-version: '25'
       - name: Run the Java replay from the jar, with no library property and no library path
         run: |
           mkdir -p out/tests
@@ -148,6 +156,10 @@ jobs:
           pattern: native-*
           merge-multiple: true
           path: java/target/native-resources/native
+      - uses: actions/setup-java@b6effb05e454b25005698d916606bdc6ffcbf961 # v5
+        with:
+          distribution: temurin
+          java-version: '25'
       - name: Stop when the version is already on Maven Central
         id: exists
         run: |
