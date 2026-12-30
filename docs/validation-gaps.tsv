@@ -73,3 +73,4 @@ velocity_from_wavelength	not pinned and not in the validation report (added late
 velocity_from_wavelength_with	not pinned and not in the validation report (added later): its results are checked against fixtures in tests/spectrum.rs, not pinned in tests/data/plain_api.txt
 version	settings or text helper with no number to sweep: checked in tests/settings.rs
 yaml	settings or text helper with no number to sweep: checked in tests/settings.rs
+get	settings accessor with no number to sweep: checked in tests/settings.rs
