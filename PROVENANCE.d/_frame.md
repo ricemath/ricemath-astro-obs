@@ -12,6 +12,7 @@ Sources an agent may read for this repository. Add a row here first, after a lic
 | Chapman, S. (1931), the absorption of radiation by an exponential atmosphere at grazing incidence | as published | paper (cite, no text copied) | text | the usual source of the Chapman integral; not read (`read: none`) |
 | Oke, J. B. and Gunn, J. E. (1983), the AB magnitude system | as published | paper (cite, no text copied) | text | the usual source of the AB definition (zero point 48.60); not read |
 | Howell, S. B., Handbook of CCD Astronomy | as published | book (cite, no text copied) | text | the usual source of the CCD equation; not read |
+<!-- parts -->
 
 Microsoft Excel C API reference (public documentation on Microsoft Learn): used for interoperability facts only (XLOPER12 type layout, xltype* and xlf*/xlc* constants, Excel12/Excel12v and xlAutoOpen/xlAutoClose/xlAutoFree12 signatures, calling convention). No documentation text, SDK header (xlcall.h) or sample code is copied; the Excel XLL SDK files are not used. Owner-approved 2026-12-04.
 
