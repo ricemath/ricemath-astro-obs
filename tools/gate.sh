@@ -443,10 +443,6 @@ step "bibliography register: tests of the check, then the check (standard-librar
 python3 -I tests/bibliography/run.py
 python3 -I tools/bibliography.py --check
 
-step "user pages match docs/pages/functions.md (standard-library check)"
-python3 -I tools/check_pages.py --self-test
-python3 -I tools/check_pages.py
-
 step "exact numbers: no rounded decimal literal in the files of tools/exact_scope.txt (standard-library check)"
 python3 -I tools/check_exact_numbers.py --self-test
 python3 -I tools/check_exact_numbers.py
@@ -1296,4 +1292,7 @@ for part in tools/gate.d/[0-9][0-9]-*.sh; do
     [ -f "$part" ] || continue
     (. "./$part")
 done
+step "user pages match docs/pages/functions.md (standard-library check)"
+python3 -I tools/check_pages.py --self-test
+python3 -I tools/check_pages.py
 printf '\nGATE GREEN\n'
