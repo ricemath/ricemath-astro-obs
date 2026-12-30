@@ -1,0 +1,2 @@
+- The version of `libm` is exact: `=0.2.16` (the same in all ricemath libraries); a test of the plain calls fails when it changes.
+- New tests: `tests/edge_inputs.rs` (NaN, infinity, -0.0, the smallest and the largest numbers in each argument of each plain function: an error or a value without NaN, never a panic; no fault was found, so no behaviour changed), `tests/properties.rs` (laws with a fixed seed) and `tests/api_names.rs` (each plain function is in the pins, the edge test and the validation report or `docs/validation-gaps.tsv`).

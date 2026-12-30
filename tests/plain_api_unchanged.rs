@@ -166,3 +166,21 @@ fn f32_results_are_unchanged() {
         "too few pinned points"
     );
 }
+
+/// All ricemath libraries use one version of libm; another one makes two of them unusable together.
+#[test]
+fn libm_version_is_exact() {
+    let manifest = fs::read_to_string(root().join("Cargo.toml")).unwrap();
+    let line = manifest
+        .lines()
+        .find(|l| l.trim_start().starts_with("libm"))
+        .expect("Cargo.toml names libm");
+    assert!(
+        line.contains("\"=0.2.16\""),
+        "libm is not pinned to =0.2.16: {line}"
+    );
+    assert!(
+        !line.contains("force-soft-floats"),
+        "the feature force-soft-floats is on: {line}"
+    );
+}

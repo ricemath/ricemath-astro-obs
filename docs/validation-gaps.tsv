@@ -1,0 +1,76 @@
+# function	reason
+ab_magnitude_with	not pinned and not in the validation report (added later): its results are checked against fixtures in tests/fluxdensity.rs, not pinned in tests/data/plain_api.txt
+air_refractivity	not pinned and not in the validation report (added later): its results are checked against fixtures in tests/spectrum.rs, not pinned in tests/data/plain_api.txt
+air_refractivity_with	not pinned and not in the validation report (added later): its results are checked against fixtures in tests/spectrum.rs, not pinned in tests/data/plain_api.txt
+air_wavelength_from_vacuum	not pinned and not in the validation report (added later): its results are checked against fixtures in tests/spectrum.rs, not pinned in tests/data/plain_api.txt
+air_wavelength_from_vacuum_with	not pinned and not in the validation report (added later): its results are checked against fixtures in tests/spectrum.rs, not pinned in tests/data/plain_api.txt
+airmass_hardie	not pinned and not in the validation report (added later): its results are checked against fixtures in tests/airmass.rs, not pinned in tests/data/plain_api.txt
+airmass_kasten_young	not pinned and not in the validation report (added later): its results are checked against fixtures in tests/airmass.rs, not pinned in tests/data/plain_api.txt
+airmass_pickering	not pinned and not in the validation report (added later): its results are checked against fixtures in tests/airmass.rs, not pinned in tests/data/plain_api.txt
+airmass_rozenberg	not pinned and not in the validation report (added later): its results are checked against fixtures in tests/airmass.rs, not pinned in tests/data/plain_api.txt
+airmass_young	not pinned and not in the validation report (added later): its results are checked against fixtures in tests/airmass.rs, not pinned in tests/data/plain_api.txt
+airmass_young_irvine	not pinned and not in the validation report (added later): its results are checked against fixtures in tests/airmass.rs, not pinned in tests/data/plain_api.txt
+apply_env_text	settings or text helper with no number to sweep: checked in tests/settings.rs
+apply_env_var	settings or text helper with no number to sweep: checked in tests/settings.rs
+apply_yaml	settings or text helper with no number to sweep: checked in tests/settings.rs
+colour_excess_from_line_ratio	not pinned and not in the validation report (added later): its results are checked against fixtures in tests/dust.rs, not pinned in tests/data/plain_api.txt
+dawes_limit_with	not pinned and not in the validation report (added later): its results are checked against fixtures in tests/seeing.rs, not pinned in tests/data/plain_api.txt
+dust_extinction_coefficient	not pinned and not in the validation report (added later): its results are checked against fixtures in tests/dust.rs, not pinned in tests/data/plain_api.txt
+dust_extinction_coefficient_with	not pinned and not in the validation report (added later): its results are checked against fixtures in tests/dust.rs, not pinned in tests/data/plain_api.txt
+dust_extinction_magnitude	not pinned and not in the validation report (added later): its results are checked against fixtures in tests/dust.rs, not pinned in tests/data/plain_api.txt
+dust_extinction_magnitude_with	not pinned and not in the validation report (added later): its results are checked against fixtures in tests/dust.rs, not pinned in tests/data/plain_api.txt
+dust_extinction_ratio	not pinned and not in the validation report (added later): its results are checked against fixtures in tests/dust.rs, not pinned in tests/data/plain_api.txt
+dust_extinction_ratio_with	not pinned and not in the validation report (added later): its results are checked against fixtures in tests/dust.rs, not pinned in tests/data/plain_api.txt
+error_kind	settings or text helper with no number to sweep: checked in tests/settings.rs
+error_kind_name	settings or text helper with no number to sweep: checked in tests/settings.rs
+fingerprint	settings or text helper with no number to sweep: checked in tests/settings.rs
+flux_corrected_for_extinction	not pinned and not in the validation report (added later): its results are checked against fixtures in tests/dust.rs, not pinned in tests/data/plain_api.txt
+flux_density_from_ab_with	not pinned and not in the validation report (added later): its results are checked against fixtures in tests/fluxdensity.rs, not pinned in tests/data/plain_api.txt
+flux_density_from_st_with	not pinned and not in the validation report (added later): its results are checked against fixtures in tests/fluxdensity.rs, not pinned in tests/data/plain_api.txt
+fraction	settings or text helper with no number to sweep: checked in tests/settings.rs
+from_yaml	settings or text helper with no number to sweep: checked in tests/settings.rs
+get_named	settings or text helper with no number to sweep: checked in tests/settings.rs
+info	settings or text helper with no number to sweep: checked in tests/settings.rs
+k_correction_power_law	not pinned and not in the validation report (added later): its results are checked against fixtures in tests/spectrum.rs, not pinned in tests/data/plain_api.txt
+line_width_intrinsic	not pinned and not in the validation report (added later): its results are checked against fixtures in tests/spectrum.rs, not pinned in tests/data/plain_api.txt
+line_width_km_s	not pinned and not in the validation report (added later): its results are checked against fixtures in tests/spectrum.rs, not pinned in tests/data/plain_api.txt
+log10_nu_l_nu	not pinned and not in the validation report (added later): its results are checked against fixtures in tests/spectrum.rs, not pinned in tests/data/plain_api.txt
+r_v	settings or text helper with no number to sweep: checked in tests/settings.rs
+r_v_std_dev	settings or text helper with no number to sweep: checked in tests/settings.rs
+rayleigh_optical_depth_with	not pinned and not in the validation report (added later): its results are checked against fixtures in tests/extinction.rs, not pinned in tests/data/plain_api.txt
+redshift_from_velocity	not pinned and not in the validation report (added later): its results are checked against fixtures in tests/spectrum.rs, not pinned in tests/data/plain_api.txt
+redshift_from_velocity_with	not pinned and not in the validation report (added later): its results are checked against fixtures in tests/spectrum.rs, not pinned in tests/data/plain_api.txt
+seeing_fwhm_fried_with	not pinned and not in the validation report (added later): its results are checked against fixtures in tests/seeing.rs, not pinned in tests/data/plain_api.txt
+seeing_fwhm_power_with	not pinned and not in the validation report (added later): its results are checked against fixtures in tests/seeing.rs, not pinned in tests/data/plain_api.txt
+set	settings or text helper with no number to sweep: checked in tests/settings.rs
+set_fraction	settings or text helper with no number to sweep: checked in tests/settings.rs
+set_named	settings or text helper with no number to sweep: checked in tests/settings.rs
+settings_align	settings or text helper with no number to sweep: checked in tests/settings.rs
+settings_apply_env_text	settings or text helper with no number to sweep: checked in tests/settings.rs
+settings_apply_env_var	settings or text helper with no number to sweep: checked in tests/settings.rs
+settings_apply_yaml	settings or text helper with no number to sweep: checked in tests/settings.rs
+settings_default	settings or text helper with no number to sweep: checked in tests/settings.rs
+settings_fingerprint	settings or text helper with no number to sweep: checked in tests/settings.rs
+settings_get	settings or text helper with no number to sweep: checked in tests/settings.rs
+settings_get_named	settings or text helper with no number to sweep: checked in tests/settings.rs
+settings_info	settings or text helper with no number to sweep: checked in tests/settings.rs
+settings_key_count	settings or text helper with no number to sweep: checked in tests/settings.rs
+settings_set	settings or text helper with no number to sweep: checked in tests/settings.rs
+settings_set_named	settings or text helper with no number to sweep: checked in tests/settings.rs
+settings_size	settings or text helper with no number to sweep: checked in tests/settings.rs
+settings_validate	settings or text helper with no number to sweep: checked in tests/settings.rs
+settings_write_yaml	settings or text helper with no number to sweep: checked in tests/settings.rs
+st_magnitude_with	not pinned and not in the validation report (added later): its results are checked against fixtures in tests/fluxdensity.rs, not pinned in tests/data/plain_api.txt
+stellar_colour_excess	not pinned and not in the validation report (added later): its results are checked against fixtures in tests/dust.rs, not pinned in tests/data/plain_api.txt
+stellar_colour_excess_with	not pinned and not in the validation report (added later): its results are checked against fixtures in tests/dust.rs, not pinned in tests/data/plain_api.txt
+text	settings or text helper with no number to sweep: checked in tests/settings.rs
+vacuum_wavelength_from_air	not pinned and not in the validation report (added later): its results are checked against fixtures in tests/spectrum.rs, not pinned in tests/data/plain_api.txt
+vacuum_wavelength_from_air_with	not pinned and not in the validation report (added later): its results are checked against fixtures in tests/spectrum.rs, not pinned in tests/data/plain_api.txt
+validate	settings or text helper with no number to sweep: checked in tests/settings.rs
+velocity_from_redshift	not pinned and not in the validation report (added later): its results are checked against fixtures in tests/spectrum.rs, not pinned in tests/data/plain_api.txt
+velocity_from_redshift_with	not pinned and not in the validation report (added later): its results are checked against fixtures in tests/spectrum.rs, not pinned in tests/data/plain_api.txt
+velocity_from_wavelength	not pinned and not in the validation report (added later): its results are checked against fixtures in tests/spectrum.rs, not pinned in tests/data/plain_api.txt
+velocity_from_wavelength_with	not pinned and not in the validation report (added later): its results are checked against fixtures in tests/spectrum.rs, not pinned in tests/data/plain_api.txt
+version	settings or text helper with no number to sweep: checked in tests/settings.rs
+yaml	settings or text helper with no number to sweep: checked in tests/settings.rs
+get	settings accessor with no number to sweep: checked in tests/settings.rs
