@@ -219,6 +219,10 @@ def check_lists(reg: Register) -> list[str]:
     return errs
 
 
+# Not in git: tools/parts.py makes them, so --check writes them and does not compare them.
+MADE_FILES = {"docs/bibliography/works.bib", "docs/pages/bibliography.md"}
+
+
 def check(root: pathlib.Path) -> list[str]:
     """Return the faults of the register."""
     reg = Register.load(root)
@@ -227,7 +231,10 @@ def check(root: pathlib.Path) -> list[str]:
         errs += check_entry(reg, key, e)
     errs += check_lists(reg)
     for path, text in outputs(reg).items():
-        if (path.read_text() if path.is_file() else None) != text:
+        if path.relative_to(root).as_posix() in MADE_FILES:
+            path.parent.mkdir(parents=True, exist_ok=True)
+            path.write_text(text)
+        elif (path.read_text() if path.is_file() else None) != text:
             errs.append(f"{path.relative_to(root)}: {WRITE_HINT}")
     return errs
 
@@ -385,16 +392,6 @@ def functions_page(reg: Register, text: str) -> str:
     return "\n".join(out[:-1])
 
 
-def counts_line(reg: Register) -> str:
-    """Return the README line with the true counts."""
-    done = sum(1 for n in reg.funcs if reg.is_gap_complete(n) and n not in reg.gaps)
-    return (
-        f"Sources: {done} of {len(reg.funcs)} public functions show a complete source and "
-        f"method; {len(reg.gaps)} are still in the gap list "
-        "([bibliography](docs/pages/bibliography.md))."
-    )
-
-
 def outputs(reg: Register) -> dict[pathlib.Path, str]:
     """Return path -> text of every file that --write makes."""
     root = reg.root
@@ -412,11 +409,6 @@ def outputs(reg: Register) -> dict[pathlib.Path, str]:
     functions_md = root / "docs/pages/functions.md"
     if functions_md.is_file():
         out[functions_md] = functions_page(reg, functions_md.read_text())
-    readme = root / "README.md"
-    pat = re.compile(r"<!-- bibliography -->\n.*\n<!-- /bibliography -->")
-    if readme.is_file() and pat.search(readme.read_text()):
-        block = f"<!-- bibliography -->\n{counts_line(reg)}\n<!-- /bibliography -->"
-        out[readme] = pat.sub(lambda _m: block, readme.read_text())
     return out
 
 

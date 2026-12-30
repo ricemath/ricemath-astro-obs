@@ -2,6 +2,7 @@
 
 ## Unreleased
 
+<!-- parts -->
 - XLL: create a missing Wine server folder with mode 700 before running the UDF harness.
 - CI: the GitHub check runs with corrected tool versions.
 

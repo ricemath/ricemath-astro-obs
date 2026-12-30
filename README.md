@@ -6,9 +6,7 @@ This library does the sums that an observer of the night sky needs. It answers q
 
 This page is for Rust. The crate has no `unsafe` code, allocates no memory, and works in `no_std` mode. It depends on `libm` for elementary math functions and `ricemath-core` for shared measured-value types. All maths goes through `libm`, so results have the same bits on every platform.
 
-<!-- bibliography -->
-Sources: 240 of 293 public functions show a complete source and method; 53 are still in the gap list ([bibliography](docs/pages/bibliography.md)).
-<!-- /bibliography -->
+The [bibliography](https://github.com/ricemath/ricemath-astro-obs/blob/main/docs/pages/bibliography.md) names the source of each function.
 
 ## Install
 
