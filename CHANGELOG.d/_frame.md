@@ -5,7 +5,6 @@
 <!-- parts -->
 - XLL: create a missing Wine server folder with mode 700 before running the UDF harness.
 - CI: the GitHub check runs with corrected tool versions.
-- Gate: a review (`SKYBUILD_REVIEW_BASE` set to the base commit) runs only the gate steps of the languages that the change touches (`tools/gate_scope.py`); a failing step of that shorter gate makes the whole gate run. The merge gate runs every step as before.
 
 - Fortran: `fortran/README.md` has a complete `## Example` program (plane-parallel and spherical airmass, one invalid input read through `astroobs_detail_field`) with its output and the compile command; `tests/fortran_readme_example.rs` compiles it against the C library, runs it and compares the output with the page.
 - Pages: new pages for Kotlin, PHP, Swift and Visual Basic (package in preparation); the Languages line links to them; `tools/check_pages.py` skips the function checks for a page with `<!-- package: in preparation -->`; `tools/gate.sh` runs a `gate.sh` of each of these folders when it exists.
