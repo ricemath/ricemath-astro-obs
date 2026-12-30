@@ -104,15 +104,17 @@ def good_sample() -> None:
 
 
 def differing_file() -> None:
-    """Test that a written file changed by hand is found."""
+    """Test that --check writes the files that are not in git and does not compare them."""
     root = sample({})
     run(root, "--write")
-    (root / "docs/bibliography/works.bib").write_text("changed\n")
+    path = root / "docs/bibliography/works.bib"
+    good = path.read_text()
+    path.write_text("changed\n")
     code, out = run(root, "--check")
-    if code != 1 or "works.bib" not in out:
-        msg = f"written file differs: {out}"
+    if code != 0 or path.read_text() != good:
+        msg = f"made file is not written by --check: {out}"
         raise AssertionError(msg)
-    print("ok written file differs")
+    print("ok made file is written, not compared")
 
 
 def main() -> None:
