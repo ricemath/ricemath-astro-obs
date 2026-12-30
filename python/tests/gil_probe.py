@@ -1,26 +1,27 @@
-"""Print the state of the GIL before and after the import of the package, one fresh process each.
+"""Read the state of the GIL before and after the import of the package.
 
-Usage: gil_probe.py. It prints two words: the state before, the state after (True or False).
+Run it in a fresh process: `python gil_probe.py` prints two words, the state before and after.
 """
 
 import importlib
 import sys
 
 
-def kept(before: bool, after: bool, free_threaded: bool) -> bool:
-    """Return True when the import kept the state; on a free-threaded build both are False."""
-    if free_threaded:
+def kept(pair: tuple[bool, bool], build: str) -> bool:
+    """Return True when the import kept the state; the build "free" needs both to be False."""
+    before, after = pair
+    if build == "free":
         return not before and not after
     return before == after
 
 
-def main() -> None:
+def states() -> tuple[bool, bool]:
     """Read the state of the lock, import the package, read it again."""
     state = getattr(sys, "_is_gil_enabled", lambda: True)
     before = state()
     importlib.import_module("pyrmathastroobs")
-    print(before, state())
+    return before, state()
 
 
 if __name__ == "__main__":
-    main()
+    print(*states())
