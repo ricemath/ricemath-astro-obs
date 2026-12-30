@@ -454,6 +454,10 @@ step "bibliography register: tests of the check, then the check (standard-librar
 python3 -I tests/bibliography/run.py
 python3 -I tools/bibliography.py --check
 
+step "repository basics: files, one version, workflows, links, words, package (standard-library check)"
+python3 -I tools/check_basics.py --self-test
+python3 -I tools/check_basics.py
+
 step "exact numbers: no rounded decimal literal in the files of tools/exact_scope.txt (standard-library check)"
 python3 -I tools/check_exact_numbers.py --self-test
 python3 -I tools/check_exact_numbers.py
@@ -537,6 +541,18 @@ diff -u target/capi/header-names target/capi/export-names
 step "C library: C99 smoke test"
 cc -std=c99 -Wall -Wextra -Werror -pedantic -I capi/include capi/tests/smoke.c target/release/libricemath_astro_obs_capi.a -ldl -lpthread -lm -o target/capi/smoke
 target/capi/smoke
+step "C library: parts list and pkg-config file"
+sbom_work=$(mktemp -d)
+python3 -I tools/make_sbom.py ricemath-astro-obs-capi "$sbom_work/capi.cdx.json"
+test -s "$sbom_work/capi.cdx.json"
+mkdir -p "$sbom_work/pkg/include" "$sbom_work/pkg/lib"
+cp capi/include/*.h "$sbom_work/pkg/include/"
+cp target/release/libricemath_astro_obs_capi.so "$sbom_work/pkg/lib/"
+python3 -I tools/c_pkg_config.py "$sbom_work/pkg" ricemath_astro_obs_capi
+PKG_CONFIG_PATH="$sbom_work/pkg/lib/pkgconfig" pkg-config --cflags --libs ricemath_astro_obs_capi
+cc -std=c99 $(PKG_CONFIG_PATH="$sbom_work/pkg/lib/pkgconfig" pkg-config --cflags ricemath_astro_obs_capi) capi/examples/example.c $(PKG_CONFIG_PATH="$sbom_work/pkg/lib/pkgconfig" pkg-config --libs ricemath_astro_obs_capi) -o "$sbom_work/example"
+LD_LIBRARY_PATH="$sbom_work/pkg/lib${LD_LIBRARY_PATH:+:$LD_LIBRARY_PATH}" "$sbom_work/example" > "$sbom_work/example.actual"
+diff -u target/capi/example.expected "$sbom_work/example.actual" 2>/dev/null || diff -u <(target/capi/example) "$sbom_work/example.actual"
 step "Java: required JDK tools, release 22, strict lint and documentation"
 for tool in javac java javadoc jar; do
   require_tool "$tool"
