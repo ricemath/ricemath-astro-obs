@@ -175,6 +175,7 @@ jobs:
       - name: Replay the fixtures with the library of the archive
         if: env.RUN_LEVEL == 'yes'
         run: |
+          python -m pip install pytest
           mkdir -p python/pyrmathastroobs/_lib
           cp "$PACKAGE/lib/$SHARED" python/pyrmathastroobs/_lib/
           export "$LIB_REPLAY_VARIABLE=$PWD/fixture_results.tsv" RICEMATH_ASTRO_OBS_EXPECT_BACKEND=ctypes

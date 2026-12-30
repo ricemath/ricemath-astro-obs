@@ -1,0 +1,5 @@
+- `cpan.yml`: a step installs `cpanm` (with `PERL5LIB` and the path) in each job that calls it; the tag check takes the letter v from both sides and uses the tarball name with `basename`; the MetaCPAN question uses the version of the tarball.
+- `maven.yml`: each job that uses Java has the `actions/setup-java` step (Temurin 25).
+- `c-release.yml`: the replay step installs `pytest` first.
+- Checked `release.yml`, `npm.yml`, `wheels.yml` and `nuget.yml` for the same faults: none found.
+- New test `tests/workflow_checks.rs` reads the workflows (undefined `LIB_` names, programs that no step installs, missing setup-java, the tag check of `cpan.yml`).
