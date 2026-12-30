@@ -1,4 +1,4 @@
-//! Runs the self-test of tools/gate_scope.py (the shorter gate of a review).
+//! Runs the self-test of `tools/gate_scope.py` (the shorter gate of a review).
 #![cfg(unix)]
 
 mod tool_present;
