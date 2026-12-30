@@ -3,20 +3,20 @@
 
 use core::fmt::Debug;
 use core::panic::AssertUnwindSafe;
+use ricemath_astro_obs::airmass::*;
+use ricemath_astro_obs::chapman::*;
 use ricemath_astro_obs::dust::*;
 use ricemath_astro_obs::extinction::*;
+use ricemath_astro_obs::fluxdensity::*;
 use ricemath_astro_obs::horizon::*;
 use ricemath_astro_obs::magnitude::*;
 use ricemath_astro_obs::ozone::*;
+use ricemath_astro_obs::platescale::*;
 use ricemath_astro_obs::refraction::*;
+use ricemath_astro_obs::seeing::*;
 use ricemath_astro_obs::settings::Settings;
 use ricemath_astro_obs::snr::*;
 use ricemath_astro_obs::spectrum::*;
-use ricemath_astro_obs::fluxdensity::*;
-use ricemath_astro_obs::seeing::*;
-use ricemath_astro_obs::airmass::*;
-use ricemath_astro_obs::chapman::*;
-use ricemath_astro_obs::platescale::*;
 use std::panic::catch_unwind;
 
 const SPECIAL: [f64; 12] = [
@@ -169,12 +169,12 @@ fn horizon_and_refraction() {
         hour_angle_at_zenith_distance(z = 0.8, d = 0.5, l = 0.7) => hour_angle_at_zenith_distance(z, d, l);
         zenith_distance_rate(h = 0.3, d = 0.5, l = 0.7) => zenith_distance_rate(h, d, l);
         parallactic_angle_rate(h = 0.3, d = 0.5, l = 0.7) => parallactic_angle_rate(h, d, l);
-        refraction_from_apparent(z = 0.5, n = 1.000293) => refraction_from_apparent(z, n);
-        refraction_from_true(z = 0.5, n = 1.000293) => refraction_from_true(z, n);
-        differential_refraction(z = 0.5, a = 1.000293, b = 1.000296) => differential_refraction(z, a, b);
+        refraction_from_apparent(z = 0.5, n = 1.000_293) => refraction_from_apparent(z, n);
+        refraction_from_true(z = 0.5, n = 1.000_293) => refraction_from_true(z, n);
+        differential_refraction(z = 0.5, a = 1.000_293, b = 1.000_296) => differential_refraction(z, a, b);
         refraction_tan_series(z = 0.5, a = 6.0e-5, b = -6.0e-8) => refraction_tan_series(z, a, b);
-        refraction_shell_from_apparent(z = 0.5, n = 1.000293, r = 758.0) => refraction_shell_from_apparent(z, n, r);
-        refraction_shell_from_true(z = 0.5, n = 1.000293, r = 758.0) => refraction_shell_from_true(z, n, r);
+        refraction_shell_from_apparent(z = 0.5, n = 1.000_293, r = 758.0) => refraction_shell_from_apparent(z, n, r);
+        refraction_shell_from_true(z = 0.5, n = 1.000_293, r = 758.0) => refraction_shell_from_true(z, n, r);
     }
 }
 
@@ -217,8 +217,17 @@ fn signal_to_noise_functions() {
 
 #[test]
 fn spectrum_functions() {
-    let sets = [AIR_CIDDOR_1996, AIR_PECK_REEDER, AIR_EDLEN_1953, AIR_IUGG_1999];
-    let conventions = [VelocityConvention::Radio, VelocityConvention::Optical, VelocityConvention::Relativistic];
+    let sets = [
+        AIR_CIDDOR_1996,
+        AIR_PECK_REEDER,
+        AIR_EDLEN_1953,
+        AIR_IUGG_1999,
+    ];
+    let conventions = [
+        VelocityConvention::Radio,
+        VelocityConvention::Optical,
+        VelocityConvention::Relativistic,
+    ];
     for set in &sets {
         sweeps! {
             air_refractivity(l = 5500.0) => air_refractivity(set, l);
