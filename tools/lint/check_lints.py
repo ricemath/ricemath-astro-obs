@@ -235,20 +235,24 @@ def check_sources(root: Path, fault: list[str]) -> int:
 
 
 def compare_baseline(root: Path, counts: dict[str, int], fault: list[str]) -> int:
-    """Rule R4: compare the counts with tools/lint/baseline.txt; returns its total."""
+    """Rule R4: compare the counts with the tools/lint/baseline.d/*.txt files; returns its total."""
     base: dict[str, int] = {}
-    total = 0
-    for line in lines_of((root / "tools/lint/baseline.txt").read_text(encoding="utf-8")):
-        parts = line.split()
-        if len(parts) != 2 or not parts[1].isdigit() or parts[0] in base:
-            fault.append(f"check_lints: tools/lint/baseline.txt: bad line {line!r}")
-            continue
-        base[parts[0]] = int(parts[1])
-        total += int(parts[1])
+    for path in sorted((root / "tools/lint/baseline.d").glob("*.txt")):
+        rel_file = path.relative_to(root).as_posix()
+        for line in lines_of(path.read_text(encoding="utf-8")):
+            parts = line.split()
+            if len(parts) == 1 and parts[0].startswith("-"):
+                base.pop(parts[0][1:], None)
+                continue
+            if len(parts) != 2 or not parts[1].isdigit() or parts[0] in base:
+                fault.append(f"check_lints: {rel_file}: bad line {line!r}")
+                continue
+            base[parts[0]] = int(parts[1])
+    total = sum(base.values())
     for rel in sorted(set(counts) | set(base)):
         if counts.get(rel, 0) != base.get(rel, 0):
             have, listed = counts.get(rel, 0), base.get(rel, 0)
-            fault.append(f"check_lints: {rel}: {have} lint exceptions, baseline.txt says {listed}")
+            fault.append(f"check_lints: {rel}: {have} lint exceptions, baseline.d says {listed}")
     return total
 
 
