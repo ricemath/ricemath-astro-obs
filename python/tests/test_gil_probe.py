@@ -1,5 +1,6 @@
 """The import of the package does not change the state of the GIL (probe in a fresh process)."""
 
+import os
 import subprocess
 import sys
 import sysconfig
@@ -18,7 +19,7 @@ def test_import_keeps_the_gil_state_in_a_fresh_process() -> None:
         capture_output=True,
         text=True,
         check=True,
-        env={"PYTHONPATH": str(HERE.parent)},
+        env={**os.environ, "PYTHONPATH": str(HERE.parent)},
     )
     before, after = (word == "True" for word in done.stdout.split())
     assert kept(before, after, FREE)

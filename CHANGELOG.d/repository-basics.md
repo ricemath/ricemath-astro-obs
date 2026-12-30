@@ -1,0 +1,3 @@
+- The gate checks the small rules of the repository (`tools/check_basics.py`): needed files, one version in every package, pinned actions, links and user-page words.
+- The release workflows write a parts list (SBOM) and a build proof for the crate file and the C archives; the C archives have a pkg-config file.
+- The Rust toolchain is one exact version; the R package has the version of the crate.
