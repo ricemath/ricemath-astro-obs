@@ -12,7 +12,7 @@ R3 no `allow(` lint attribute (also in cfg_attr) in .rs files; each `expect(` at
    `reason = "`; no noqa comment in .py files.
 R4 per file, the lint names in `#[expect(..)]` and `#![expect(..)]` (before `reason`) plus each
    NOLINT, NOLINTNEXTLINE, cppcheck-suppress and `//nolint:` marker, counted, equal
-   tools/lint/baseline.txt (`<path> <count>` lines).
+   the tools/lint/baseline.d/*.txt files (`<path> <count>` lines; a `-<path>` line removes a path).
 R5 tools/lint/ruff-baseline.toml holds only `extend = "ruff.toml"` and
    `[lint.extend-per-file-ignores]`; when ruff is on PATH, the (file, code) pairs of
    `ruff check --config tools/lint/ruff.toml` over the .py files of tools/ and tests/ equal its
