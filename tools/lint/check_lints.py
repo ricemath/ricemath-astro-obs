@@ -272,6 +272,7 @@ def check_ruff(root: Path, fault: list[str]) -> int:
     listed = {(f, c) for f, codes in lint["extend-per-file-ignores"].items() for c in codes}
     ruff = shutil.which("ruff")
     if ruff is None:
+        fault.append("MISSING TOOL: ruff")
         return len(listed)
     files = [
         p.relative_to(root).as_posix()

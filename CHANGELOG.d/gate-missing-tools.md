@@ -1,0 +1,1 @@
+- Fail the gate before checks when required programs are absent, report every missing program together, and require the Ada and language binding tools. Missing modules and Rust targets name the prerequisite; repository Rust tests no longer pass by skipping missing compilers or COBOL headers.

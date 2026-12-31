@@ -1,6 +1,6 @@
 //! Builds the Fortran module with the measured generic interfaces, links it to the C library and
 //! runs the conformance program against `tests/data/uncertain_reference.tsv`. It skips when
-//! `gfortran` is absent. Also checks that the generated Fortran files match the generator.
+//! `gfortran` is absent outside the repository gate. Also checks that the generated Fortran files match the generator.
 
 mod tool_present;
 
@@ -30,8 +30,7 @@ fn fortran_generated_files_match_the_generator() {
 
 #[test]
 fn fortran_measured_generics_agree_with_the_reference() {
-    if Command::new("gfortran").arg("--version").output().is_err() {
-        eprintln!("SKIPPED: gfortran");
+    if !tool_present::tool_present("gfortran", "--version") {
         return;
     }
     let build = Command::new("cargo")

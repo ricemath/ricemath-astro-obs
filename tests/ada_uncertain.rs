@@ -1,13 +1,14 @@
 //! Runs the Ada conformance program for the Measured overloads against
-//! `tests/data/uncertain_reference.tsv`. It skips when `gprbuild` is absent.
+//! `tests/data/uncertain_reference.tsv`. Outside the repository gate it skips when `gprbuild` is absent.
+
+mod tool_present;
 
 use std::path::Path;
 use std::process::Command;
 
 #[test]
 fn ada_measured_overloads_agree_with_the_reference() {
-    if Command::new("gprbuild").arg("--version").output().is_err() {
-        eprintln!("SKIPPED: gprbuild");
+    if !tool_present::tool_present("gprbuild", "--version") {
         return;
     }
     let root = Path::new(env!("CARGO_MANIFEST_DIR"));
