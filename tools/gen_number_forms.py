@@ -46,6 +46,7 @@ WIDTH = 100
 
 class Param(NamedTuple):
     """One parameter: its name, its type with `f64` for a generic number, and its kind."""
+
     name: str
     type: str
     kind: str
@@ -53,6 +54,7 @@ class Param(NamedTuple):
 
 class Function(NamedTuple):
     """One public function of a module."""
+
     name: str
     params: list[Param]
     result: str
@@ -80,7 +82,11 @@ def closing(text: str, start: int) -> int:
     """Return the place after the bracket that closes the bracket before `start`."""
     depth = 1
     while depth and start < len(text):
-        depth += (text[start] in "([{ ") - (text[start] in ")]}")
+        ch = text[start]
+        if ch in "([{":
+            depth += 1
+        elif ch in ")]}":
+            depth -= 1
         start += 1
     return start
 
@@ -198,6 +204,7 @@ def reason_of(f: Function, *, real: bool, blocked: bool) -> str:
 
 class Formula:
     """Turns an exact formula into checked operations, one in each line."""
+
     def __init__(self, f: Function) -> None:
         """Keep the kinds of the parameters."""
         self.kinds = {p.name: p.kind for p in f.params}
