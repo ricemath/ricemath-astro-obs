@@ -5,3 +5,4 @@ Inspection: the XLL accepts worksheet values and ranges, not opaque settings blo
 Added metadata tests first. Building the Windows C library to verify that the existing XLL fails for absent metadata exports before adding wrappers.
 The Windows archive built. Initial manual link omitted synchronization libraries; corrected the focused build to use Rust’s printed native link libraries. Metadata tests compare C outputs directly because these exports have no numerical fixture rows.
 Red test confirmed: the existing XLL had exactly three missing metadata-symbol failures and no numerical replay differences. Added four stateless metadata wrappers, including a ten-cell schema-information row.
+Implemented four metadata exports and documented 32 opaque-settings exclusions. Regenerated gaps successfully; running the full XLL harness and both C lint tools now.

@@ -221,6 +221,7 @@ int main(int argc, char **argv) {
         test_observed_magnitude(module);
         test_manager(module);
         test_metadata(module);
+        test_key_info(module);
         coverage(); replay(module, argv[2]); spectrum_replay(module, "tests/data/spectrum.tsv"); dust_spectrum_invalid(module); test_arrays(module); test_docs(module);
         test_uncertain(module, "tests/data/uncertain_reference.tsv");
         reject_registration = 1; check(open() == 0, "registration error rejected");
