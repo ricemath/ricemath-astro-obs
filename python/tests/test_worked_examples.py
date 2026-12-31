@@ -3,11 +3,15 @@
 from __future__ import annotations
 
 from pathlib import Path
+from typing import TYPE_CHECKING
+
+if TYPE_CHECKING:
+    from _pytest.pytester import Pytester
 
 pytest_plugins = ["pytester"]
 
 
-def test_worked_examples_python_blocks_print_the_documented_results(pytester) -> None:
+def test_worked_examples_python_blocks_print_the_documented_results(pytester: Pytester) -> None:
     """Run each documented Python program and compare its output block."""
     page = Path(__file__).resolve().parents[2] / "docs/pages/examples.md"
     if not page.parent.is_dir():
