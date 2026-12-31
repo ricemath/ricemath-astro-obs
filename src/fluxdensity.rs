@@ -518,7 +518,8 @@ pub fn flux_density_from_st_with(settings: &Settings, magnitude: f64) -> Result<
 }
 
 use crate::uncertain::{
-    Limit, Measured, Propagated, PropagationPolicy, Uncertain, UncertainError, narrow, propagate, propagate_with,
+    Limit, Measured, Propagated, PropagationPolicy, Uncertain, UncertainError, narrow, propagate,
+    propagate_with,
 };
 
 /// The AB magnitude of a flux density with the gradient (low-level form).

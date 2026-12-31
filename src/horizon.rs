@@ -434,7 +434,8 @@ pub fn parallactic_angle_rate<T: Float>(
 }
 
 use crate::uncertain::{
-    Limit, Measured, Propagated, PropagationPolicy, Unavailable, Uncertain, UncertainError, narrow, propagate_with,
+    Limit, Measured, Propagated, PropagationPolicy, Unavailable, Uncertain, UncertainError, narrow,
+    propagate_with,
 };
 
 fn hav(x: f64) -> f64 {

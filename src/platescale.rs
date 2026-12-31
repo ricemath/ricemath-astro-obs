@@ -349,7 +349,8 @@ pub fn diffraction_limit<T: Float>(wavelength: T, aperture: T) -> Result<T, Erro
 }
 
 use crate::uncertain::{
-    Limit, Measured, Propagated, PropagationPolicy, Uncertain, UncertainError, narrow, propagate_with,
+    Limit, Measured, Propagated, PropagationPolicy, Uncertain, UncertainError, narrow,
+    propagate_with,
 };
 
 fn sqrt_complement_f64(v: f64) -> f64 {

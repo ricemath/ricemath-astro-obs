@@ -421,7 +421,8 @@ pub fn limiting_source_rate_ccd<T: Float>(
 }
 
 use crate::uncertain::{
-    Limit, Measured, Propagated, PropagationPolicy, Uncertain, UncertainError, narrow, propagate_with,
+    Limit, Measured, Propagated, PropagationPolicy, Uncertain, UncertainError, narrow,
+    propagate_with,
 };
 
 /// Derivatives of the signal to noise with respect to the source rate, the sky rate, the dark

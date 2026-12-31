@@ -609,7 +609,8 @@ pub fn magnitude_error_from_snr<T: Float>(snr: T) -> Result<T, Error> {
 }
 
 use crate::uncertain::{
-    Limit, Measured, Propagated, PropagationPolicy, Uncertain, UncertainError, narrow, propagate_with,
+    Limit, Measured, Propagated, PropagationPolicy, Uncertain, UncertainError, narrow,
+    propagate_with,
 };
 
 fn magnitude_from_flux_ratio_core(

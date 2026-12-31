@@ -364,7 +364,8 @@ pub fn ozone_extinction_magnitude<T: Float>(optical_depth: T, airmass: T) -> Res
 }
 
 use crate::uncertain::{
-    Limit, Measured, Propagated, PropagationPolicy, Uncertain, UncertainError, narrow, propagate_with,
+    Limit, Measured, Propagated, PropagationPolicy, Uncertain, UncertainError, narrow,
+    propagate_with,
 };
 
 fn ozone_column_from_dobson_core(

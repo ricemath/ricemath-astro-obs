@@ -219,6 +219,7 @@ pub(crate) fn propagate<const N: usize>(
 }
 
 /// Derivative handling and additional warnings for a propagated result.
+#[derive(Clone, Copy)]
 pub(crate) struct PropagationPolicy<'a, const N: usize> {
     pub(crate) reasons: &'a [&'static str; N],
     pub(crate) tolerant: bool,

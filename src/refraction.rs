@@ -472,7 +472,8 @@ pub fn refraction_shell_from_true<T: Float>(
 }
 
 use crate::uncertain::{
-    Limit, Measured, Propagated, PropagationPolicy, Uncertain, UncertainError, narrow, propagate_with,
+    Limit, Measured, Propagated, PropagationPolicy, Uncertain, UncertainError, narrow,
+    propagate_with,
 };
 
 fn sqrt_complement_f64(v: f64) -> f64 {
