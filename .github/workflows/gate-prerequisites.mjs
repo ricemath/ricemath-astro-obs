@@ -78,8 +78,15 @@ fi`,
   if (module?.startsWith("FFI") || module === "Test2::V0") {
     stub("perl", `[[ "$1" != "-M${module}" ]]`);
   }
-  if (module === "pytest") stub("python3", "exit 1");
-  if (module === "testthat") stub("Rscript", "exit 1");
+  if (["pytest", "setuptools", "wheel"].includes(module)) {
+    stub("python3", `[[ "$*" != "-c import ${module}" ]]`);
+  }
+  if (["testthat", "codetools"].includes(module)) {
+    stub("Rscript", `[[ "$*" != *'"${module}"'* ]]`);
+  }
+  for (const name of ["@types/node", "typescript-eslint"]) {
+    if (name !== module) mkdirSync(join(root, "js/node_modules", name), { recursive: true });
+  }
   return spawnSync("/bin/bash", ["tools/gate.sh"], {
     cwd: root,
     env: {
@@ -169,13 +176,25 @@ test("target installed only in another toolchain fails before cargo", (t) => {
 test("rustup failure is diagnosed", (t) => {
   rejected(runGate(t, { rustupFails: true }), "cannot list installed Rust targets");
 });
-for (const module of ["FFI::Platypus", "Test2::V0", "pytest", "testthat"]) {
+for (const module of ["FFI::Platypus", "Test2::V0", "pytest", "setuptools", "wheel", "testthat", "codetools"]) {
   test(`missing module ${module} fails before builds`, (t) => {
-    const language = module === "pytest" ? "Python" : module === "testthat" ? "R" : "Perl";
-    const noun = module === "testthat" ? "package" : "module";
+    const language = ["pytest", "setuptools", "wheel"].includes(module) ? "Python" : ["testthat", "codetools"].includes(module) ? "R" : "Perl";
+    const noun = ["testthat", "codetools"].includes(module) ? "package" : "module";
     rejected(runGate(t, { module }), `MISSING TOOL: ${language} ${noun} ${module}`);
   });
 }
+for (const module of ["@types/node", "typescript-eslint"]) {
+  test(`missing JavaScript package ${module} fails before builds`, (t) => {
+    rejected(runGate(t, { module }), `MISSING TOOL: JavaScript package ${module}`);
+  });
+}
+
+test("maturin needs the program alone, without its Python module", (t) => {
+  assert.doesNotMatch(gate, /import maturin/);
+  const result = runGate(t, { module: "maturin" });
+  assert.equal(result.status, 73, result.stderr);
+});
+
 for (const component of ["fmt", "clippy"]) {
   test(`missing cargo ${component} component fails before builds`, (t) => {
     const name = component === "fmt" ? "rustfmt" : "clippy";
@@ -184,12 +203,7 @@ for (const component of ["fmt", "clippy"]) {
 }
 
 test("gate has only repository-file skips and no missing-tool fallbacks", () => {
-  for (const line of gate.split("\n").filter((line) => line.includes("SKIPPED:"))) {
-    assert.match(
-      line,
-      /^$/,
-    );
-  }
+  assert.doesNotMatch(gate, /SKIPPED/);
   // Given no gprbuild or no AUnit project, when the AUnit step runs, then it fails and names the tool.
   assert.match(gate, /require_tool gprbuild/);
   assert.match(gate, /MISSING TOOL: AUnit/);

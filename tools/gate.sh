@@ -33,22 +33,58 @@ require_target() {
   fail "MISSING TOOL: Rust target $1 (rustup target add $1)"
 }
 
-require_tools c++ cargo cc clang-tidy cobc cppcheck g++ gcc gfortran go gofumpt goimports golangci-lint \
+# Program, target and module failures accumulate before any check or build starts.
+check_prerequisites() {
+  local missing=0 target module component
+  require_tools "$@" || missing=1
+  if command -v rustup >/dev/null 2>&1; then
+    for target in thumbv7em-none-eabihf wasm32-unknown-unknown x86_64-pc-windows-gnu; do
+      (require_target "$target") || missing=1
+    done
+  fi
+  if command -v perl >/dev/null 2>&1; then
+    for module in FFI::Platypus Test2::V0; do
+      perl -M"$module" -e1 >/dev/null 2>&1 || {
+        printf 'MISSING TOOL: Perl module %s\n' "$module" >&2; missing=1;
+      }
+    done
+  fi
+  if command -v python3 >/dev/null 2>&1; then
+    for module in pytest setuptools wheel; do
+      python3 -c "import $module" >/dev/null 2>&1 || {
+        printf 'MISSING TOOL: Python module %s\n' "$module" >&2; missing=1;
+      }
+    done
+  fi
+  if command -v Rscript >/dev/null 2>&1; then
+    for module in testthat codetools; do
+      Rscript -e "quit(status = if (requireNamespace(\"$module\", quietly = TRUE)) 0L else 1L)" \
+        >/dev/null 2>&1 || {
+          printf 'MISSING TOOL: R package %s\n' "$module" >&2; missing=1;
+        }
+    done
+  fi
+  if command -v cargo >/dev/null 2>&1; then
+    for component in fmt clippy; do
+      cargo "$component" --version >/dev/null 2>&1 || {
+        if [ "$component" = fmt ]; then component=rustfmt; fi
+        printf 'MISSING TOOL: Rust component %s\n' "$component" >&2; missing=1;
+      }
+    done
+  fi
+  for module in @types/node typescript-eslint; do
+    [ -d "$JS_TOOLS/node_modules/$module" ] || {
+      printf 'MISSING TOOL: JavaScript package %s\n' "$module" >&2; missing=1;
+    }
+  done
+  return "$missing"
+}
+
+check_prerequisites c++ cargo cc clang-tidy cobc cppcheck g++ gcc gfortran go gofumpt goimports golangci-lint \
   mh_lint mh_metric mh_style mkoctfile nm node octave perl perlcritic perltidy \
   podchecker prove python3 ruff rustup staticcheck tsc wine x86_64-w64-mingw32-gcc \
   R Rscript dotnet gprbuild gprls gnatformat gnatcheck gnatprove maturin javac java javadoc jar \
   eslint prettier kotlinc php swift gofmt rustc git
-for target in thumbv7em-none-eabihf wasm32-unknown-unknown x86_64-pc-windows-gnu; do
-  require_target "$target"
-done
-perl -MFFI::Platypus -e1 >/dev/null 2>&1 || fail "MISSING TOOL: Perl module FFI::Platypus"
-perl -MTest2::V0 -e1 >/dev/null 2>&1 || fail "MISSING TOOL: Perl module Test2::V0"
-python3 -c 'import pytest' >/dev/null 2>&1 || fail "MISSING TOOL: Python module pytest"
-python3 -c 'import setuptools, wheel' >/dev/null 2>&1 || fail "MISSING TOOL: Python modules setuptools and wheel"
-Rscript -e 'quit(status = if (requireNamespace("testthat", quietly = TRUE)) 0L else 1L)' \
-  >/dev/null 2>&1 || fail "MISSING TOOL: R package testthat"
-cargo fmt --version >/dev/null 2>&1 || fail "MISSING TOOL: Rust component rustfmt"
-cargo clippy --version >/dev/null 2>&1 || fail "MISSING TOOL: Rust component clippy"
 
 cd "$(dirname "$0")/.."
 # A review names the base commit of the change: the steps of the languages that the change does not
@@ -65,7 +101,6 @@ fi
 export CARGO_NET_OFFLINE=true
 export RICEMATH_REPO_TESTS=1
 J="-j 2"
-
 
 python3 -I tools/parts.py --write
 python3 -I tools/parts.py --check
@@ -746,9 +781,7 @@ export GPR_PROJECT_PATH
 
 step "Ada: build with warnings as errors (ada/)"
 require_tool gprbuild
-{
-  gprbuild -P ada/ricemath_astro_obs.gpr -XRICEMATH_ADA_OBJ="$ADA_OBJ" -p -q
-}
+gprbuild -P ada/ricemath_astro_obs.gpr -XRICEMATH_ADA_OBJ="$ADA_OBJ" -p -q
 
 step "Ada: each C function with an uncertainty form has one in ada/ (coverage test)"
 python3 -I tests/test_bdd_ada_uncertain_coverage.py
@@ -759,27 +792,21 @@ python3 -I tests/coverage/ada_function_coverage.py --self-test
 
 step "Ada: gnatformat --check"
 require_tool gnatformat
-{
-  (cd ada && gnatformat --check -P ricemath_astro_obs.gpr -XRICEMATH_ADA_OBJ="$ADA_OBJ")
-}
+(cd ada && gnatformat --check -P ricemath_astro_obs.gpr -XRICEMATH_ADA_OBJ="$ADA_OBJ")
 
 step "Ada: gnatcheck with ada/gnatcheck.rules"
 require_tool gnatcheck
-{
-  gc_rc=0
-  gc_log="$PWD/target/gnatcheck.stdout"
-  (cd ada && gnatcheck -P ricemath_astro_obs.gpr -XRICEMATH_ADA_OBJ="$ADA_OBJ" -rules -from=gnatcheck.rules) >"$gc_log" 2>&1 || gc_rc=$?
-  if [ "$gc_rc" -ne 0 ]; then
-    if [ -s "$ADA_OBJ/gnatcheck.out" ]; then cat "$ADA_OBJ/gnatcheck.out"; else cat "$gc_log"; fi
-    fail "gnatcheck exited with $gc_rc"
-  fi
-}
+gc_rc=0
+gc_log="$PWD/target/gnatcheck.stdout"
+(cd ada && gnatcheck -P ricemath_astro_obs.gpr -XRICEMATH_ADA_OBJ="$ADA_OBJ" -rules -from=gnatcheck.rules) >"$gc_log" 2>&1 || gc_rc=$?
+if [ "$gc_rc" -ne 0 ]; then
+  if [ -s "$ADA_OBJ/gnatcheck.out" ]; then cat "$ADA_OBJ/gnatcheck.out"; else cat "$gc_log"; fi
+  fail "gnatcheck exited with $gc_rc"
+fi
 
 step "Ada: gnatprove level 2, silver, on the SPARK units"
 require_tool gnatprove
-{
-  (cd ada && gnatprove -P ricemath_astro_obs.gpr -XRICEMATH_ADA_OBJ="$ADA_OBJ" --level=2 --mode=silver -j2)
-}
+(cd ada && gnatprove -P ricemath_astro_obs.gpr -XRICEMATH_ADA_OBJ="$ADA_OBJ" --level=2 --mode=silver -j2)
 
 step "Ada: AUnit tests for Float and Long_Float"
 mkdir -p "$ADA_OBJ/tests"   # gprls fails on a project whose object directory does not exist
@@ -798,10 +825,8 @@ fi
 
 step "Ada: settings and config text equal the Rust answers"
 require_tool gprbuild
-{
-  gprbuild -P ada/tests/settings_check.gpr -XRICEMATH_ADA_OBJ="$ADA_OBJ" -p -q
-  "$ADA_OBJ/settings_check/settings_check" tools/settings_cases/cases.tsv target/settings_results.tsv
-}
+gprbuild -P ada/tests/settings_check.gpr -XRICEMATH_ADA_OBJ="$ADA_OBJ" -p -q
+"$ADA_OBJ/settings_check/settings_check" tools/settings_cases/cases.tsv target/settings_results.tsv
 
 step "Ada: no 'Epsilon attribute in ada/ (use 'Model_Epsilon, the machine epsilon)"
 ada_epsilon_hits=$(grep -rn -- "'Epsilon" ada/ || true)
@@ -949,7 +974,7 @@ mkdir -p python/licenses && cp LICENSE-MIT LICENSE-APACHE NOTICE python/licenses
 step "Python: wheel build (maturin, pyo3 abi3), install and replay"
 rm -rf target/wheels target/wheel-venv target/wheel-run target/python-build
 # maturin builds pyrmathastroobs._native_pyo3 from python/pyo3 and packs it with the ctypes layer.
-require_tool maturin
+command -v maturin >/dev/null 2>&1 || fail "MISSING TOOL: maturin"
 (cd python && maturin build --quiet --release --locked --offline --manifest-path pyo3/Cargo.toml --compatibility linux \
   --interpreter python3 --target-dir ../target/pyo3 --out ../target/wheels)
 WHEEL=$(python3 -I - <<'PY'
@@ -1051,7 +1076,7 @@ cargo run --offline --locked $J --quiet -p ricemath-astro-obs-wasm --example fix
 RICEMATH_ASTRO_OBS_RESULTS="$PWD/target/matlab/fixture_results.tsv" octave --no-gui --no-window-system --norc --quiet --eval "addpath('matlab/src', 'matlab/generated', 'target/matlab', 'matlab/tests'); exit(run_tests())"
 
 step "Excel: functions.json matches the JSDoc"
-if [ ! -f excel/tools/addin.mjs ]; then echo "Not present: excel/tools/addin.mjs is not present"
+if [ ! -f excel/tools/addin.mjs ]; then echo "No excel/tools/addin.mjs to check"
 else node excel/tools/addin.mjs functions-json --check; fi
 
 step "Excel: tsc --strict --noEmit"
@@ -1070,14 +1095,14 @@ eslint --config excel/eslint.config.mjs --max-warnings 0 excel/src excel/tests
 prettier --config excel/package.json --check excel
 
 step "Excel: manifest check"
-if [ ! -f excel/manifest.xml ]; then echo "Not present: excel/manifest.xml is not present"
+if [ ! -f excel/manifest.xml ]; then echo "No excel/manifest.xml to check"
 else node excel/tools/addin.mjs check-manifest; fi
 
 step "Excel: custom functions under Node over the wasm module"
 RICEMATH_ASTRO_OBS_WASM="$PWD/target/wasm/ricemath_astro_obs_wasm.wasm" RICEMATH_ASTRO_OBS_RESULTS="$PWD/target/wasm/fixture_results.tsv" node --experimental-strip-types --test excel/tests/*.test.ts
 
 step "Excel: add-in build"
-if [ ! -f excel/tools/addin.mjs ]; then echo "Not present: excel/tools/addin.mjs is not present"
+if [ ! -f excel/tools/addin.mjs ]; then echo "No excel/tools/addin.mjs to check"
 else node excel/tools/addin.mjs build target/excel/dist; fi
 
 XLL_CC=x86_64-w64-mingw32-gcc
