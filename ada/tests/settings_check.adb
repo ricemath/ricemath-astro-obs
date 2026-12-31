@@ -126,6 +126,15 @@ procedure Settings_Check is
          Set_Named (Item, Field (Rest, 1), Field (Rest, 2), Result);
       end if;
       Check (Line, Show (Item, Result), Want);
+      if Mode = "named" and then Result.Ok then
+         declare
+            Name : Unbounded_String;
+         begin
+            Get_Named (Item, Field (Rest, 1), Name, Result);
+            Check ("named lookup succeeded", Boolean'Image (Result.Ok), "TRUE");
+            Check ("named lookup", To_String (Name), Field (Rest, 2));
+         end;
+      end if;
       if not Result.Ok then
          Check
            ("unchanged after " & Line, Fingerprint_Hex (Item),
@@ -219,6 +228,31 @@ begin
             Ada.Text_IO.Put_Line ("FAIL changed AB magnitude");
          end if;
       end;
+   end;
+   --  Given a numeric or unknown key, named lookup reports Unknown_Key
+   --  and clears a previous output without changing the settings.
+   declare
+      type Keys is array (Positive range <>) of Unbounded_String;
+      Invalid_Keys : constant Keys := [To_Unbounded_String ("ab_zero_point"),
+               To_Unbounded_String ("no_such_key"),
+               Null_Unbounded_String];
+   begin
+   for Key of Invalid_Keys loop
+      declare
+         Item   : constant Settings_Record := Default;
+         Name   : Unbounded_String := To_Unbounded_String ("previous");
+         Result : Config_Result;
+      begin
+         Get_Named (Item, To_String (Key), Name, Result);
+         Check ("invalid named key", Boolean'Image (Result.Ok), "FALSE");
+         if not Result.Ok then
+            Check ("named error kind", Kind_Name (Result.Failure.Kind),
+                   "UnknownKey");
+            Check ("named error line", Image (Result.Failure.Line), "0");
+         end if;
+         Check ("named error output", To_String (Name), "");
+      end;
+   end loop;
    end;
    if Failures > 0 then
       Ada.Text_IO.Put_Line (Image (Failures) & " failures");
