@@ -42,6 +42,8 @@ def main() -> int:
         assert errors and "broken.yml" in errors[0]
         both = problems("both.yml", "jobs:\n  build:\n    steps:\n      - run: echo ok\n        uses: actions/example@abc\n")
         assert both and "both.yml" in both[0]
+        no_jobs = problems("no-jobs.yml", "name: missing jobs\n")
+        assert no_jobs and "no-jobs.yml" in no_jobs[0]
         return 0
 
     folder = ROOT / ".github/workflows"
@@ -49,7 +51,7 @@ def main() -> int:
         print("skipped: .github/workflows is not in this package")
         return 0
     errors = []
-    for path in sorted(folder.glob("*.yml")):
+    for path in sorted(folder.glob("*.y*ml")):
         errors.extend(problems(path.relative_to(ROOT).as_posix(), path.read_text(encoding="utf-8")))
     if errors:
         print("\n".join(errors), file=sys.stderr)
