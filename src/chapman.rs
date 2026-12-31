@@ -391,6 +391,11 @@ fn gradient(zenith: f64, r: f64) -> [f64; 2] {
     [-dc * sin, dr]
 }
 
+#[rustfmt::skip]
+#[path = "generated/chapman.rs"]
+mod forms;
+pub use forms::*;
+
 #[cfg(test)]
 mod tests {
     use super::{Ray, extend_side, integrand, quadrature, tail_ratio};

@@ -895,3 +895,8 @@ pub fn stellar_colour_excess_with_propagate(
     p.output.std_dev = quadrature(p.output.std_dev, value[0] * f.std_dev())?;
     Ok(p)
 }
+
+#[rustfmt::skip]
+#[path = "generated/dust.rs"]
+mod forms;
+pub use forms::*;

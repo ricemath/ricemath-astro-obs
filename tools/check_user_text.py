@@ -28,6 +28,9 @@ WORK_NOTES: dict[str, str] = {}
 PLAN_ROW = re.compile(r"\bplan rows?\b", re.IGNORECASE)
 TASK_NAME = re.compile(r"(?<![A-Za-z0-9-])ASTROOBS-[A-Z0-9]+(?:-[A-Z0-9]+)+")
 TASK_REF = re.compile(r"\b(?:Row|task)\s+`?ASTROOBS-")
+# A page may not say that a package is absent from a registry (it would stay untrue after release).
+REGISTRY = re.compile(r"NuGet|Maven Central|npm|CPAN|PyPI|crates\.io", re.IGNORECASE)
+ABSENT = re.compile(r"\bnot (?:yet )?(?:on|in)\b", re.IGNORECASE)
 CITATION = re.compile(r"^\s*-?\s*(?:source|via|read|locator|note):")
 EXCLUDED = ("cobol/", "target/")
 PAGE_DIRS = ("docs/pages", "docs/guide", "docs/validation")
@@ -86,6 +89,8 @@ def problems(text: str) -> list[str]:
         found.append("task name")
     if TASK_REF.search(text):
         found.append("Row or task before a task name")
+    if REGISTRY.search(text) and ABSENT.search(text):
+        found.append("registry absence")
     return found
 
 
@@ -110,6 +115,9 @@ CASES = [
     ("the task text quotes the equations", False),
     ("astroobs-java-measured", False),
     ("The specification is in spec/ozone.yaml", False),
+    ("The package is not on NuGet yet", True),
+    ("The crate is not yet on crates.io.", True),
+    ("Install with `dotnet add package RiceMath.AstroObs`", False),
 ]
 
 
