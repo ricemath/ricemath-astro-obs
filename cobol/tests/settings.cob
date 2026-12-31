@@ -148,7 +148,7 @@
            move RMS-FINGERPRINT to saved-fingerprint
            move spaces to mode-name raw-text
            unstring case-line delimited by x"09" into mode-name
-               with pointer 1 end-unstring
+               end-unstring
            compute i = function length(function trim(mode-name)) + 2
            move case-line(i:) to raw-text
            move low-values to RMS-TEXT

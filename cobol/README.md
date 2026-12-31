@@ -46,7 +46,171 @@ The example `cobol/tests/page_dust.cob` has the vacuum wavelength 5000 angstrom 
 
 ## Settings
 
-Settings are not available here. The record of settings and its config text are in the Rust crate, the C library and the packages for Python, R, Perl, Java, C# and MATLAB.
+Settings use direct C calls with `COPY RMASTRO.` and `COPY RMASTROS.` in working storage.
+These calls use the 64-bit C ABI: pointers and `size_t` are 8 bytes, `uint32_t` is 4 bytes,
+and `double` is `COMP-2`. `RMS-INFO` includes the C padding before its first double.
+The numeric dispatchers `RMCALL64` and `RMCALL32` do not accept settings blocks.
+
+Call `rm_astroobs_settings_size` and `rm_astroobs_settings_align` first. Allocate that many
+bytes with COBOL `ALLOCATE RMS-SIZE CHARACTERS RETURNING RMS-BLOCK`. The allocation must meet
+`RMS-ALIGN`; GnuCOBOL's native allocator provides C allocation alignment. Initialize the block
+with `default` before other calls, and `FREE RMS-BLOCK` after its last use. Never inspect its bytes.
+All settings stay in caller-owned memory; these calls do not read or write files.
+
+Pass pointers and capacities `BY VALUE`, and text, records and outputs `BY REFERENCE`.
+Input text must be UTF-8 terminated by `X"00"` (a `Z"text"` literal includes the terminator).
+Clear text fields with `MOVE LOW-VALUES` before filling them with `STRING`; a normal padded
+`MOVE` does not append a terminator. `RMS-CAPACITY` starts at 8192, the size of `RMS-BUFFER`.
+Keep capacity within the actual buffer size. Output length excludes the terminating zero.
+
+Every status-returning call sets `RMS-RC`: 0 means success. Read `RM-ASTROOBS-ERROR-DETAIL`
+on failure. Invalid keys, names, values and config syntax fail without changing settings.
+For config errors, detail index is the line number, and expected/found identify byte offsets.
+Layout queries and `version` cannot fail and have no detail argument.
+
+The following CALL forms use the fields declared in `RMASTROS.cpy`.
+`cobol/tests/settings.cob` replays the existing shared inputs in `tools/settings_cases/cases.tsv`
+against `wasm/examples/settings_results.rs`, the Rust oracle used by other languages.
+The existing files in `tests/data/` cover numeric functions, not config parsing. No new fixture
+values are needed. The COBOL runner also checks metadata defaults, an invalid metadata index,
+unrelated and applied environment variables, and YAML round trips.
+
+
+### `align`
+
+Return the required alignment of the opaque settings block.
+
+```cobol
+call static "rm_astroobs_settings_align" returning RMS-ALIGN
+```
+
+### `default`
+
+Initialize an allocated settings block with the library defaults.
+
+```cobol
+call static "rm_astroobs_settings_default" using
+    by value RMS-BLOCK by reference RM-ASTROOBS-ERROR-DETAIL
+    returning RMS-RC
+```
+
+### `key_count`
+
+Return the number of keys. Metadata indexes run from zero to this count minus one.
+
+```cobol
+call static "rm_astroobs_settings_key_count" returning RMS-KEY-COUNT
+```
+
+### `info`
+
+Read one metadata record. Set RMS-INDEX first. RMS-KIND is 0 for a number and 1 for a named set. The record gives the key, default, bounds, unit and citation.
+
+```cobol
+call static "rm_astroobs_settings_info" using
+    by value RMS-INDEX by reference RMS-INFO
+    RM-ASTROOBS-ERROR-DETAIL returning RMS-RC
+```
+
+### `get`
+
+Read a numeric key into RMS-VALUE. Set the zero-terminated RMS-INPUT-KEY first.
+
+```cobol
+call static "rm_astroobs_settings_get" using
+    by value RMS-BLOCK by reference RMS-INPUT-KEY RMS-VALUE
+    RM-ASTROOBS-ERROR-DETAIL returning RMS-RC
+```
+
+### `get_named`
+
+Read a named set into RMS-BUFFER. RMS-LENGTH is the byte count. A buffer that is too small fails; detail.expected gives the required capacity.
+
+```cobol
+call static "rm_astroobs_settings_get_named" using
+    by value RMS-BLOCK by reference RMS-INPUT-KEY RMS-BUFFER
+    by value RMS-CAPACITY by reference RMS-LENGTH
+    RM-ASTROOBS-ERROR-DETAIL returning RMS-RC
+```
+
+### `set_named`
+
+Set a named choice, such as velocity_convention to radio. Set the zero-terminated RMS-INPUT-KEY and RMS-NAME first.
+
+```cobol
+call static "rm_astroobs_settings_set_named" using
+    by value RMS-BLOCK by reference RMS-INPUT-KEY RMS-NAME
+    RM-ASTROOBS-ERROR-DETAIL returning RMS-RC
+```
+
+### `apply_yaml`
+
+Apply zero-terminated YAML text from RMS-TEXT. RMS-COUNT gives the number of settings applied. A rejected document leaves the block unchanged.
+
+```cobol
+call static "rm_astroobs_settings_apply_yaml" using
+    by value RMS-BLOCK by reference RMS-TEXT RMS-COUNT
+    RM-ASTROOBS-ERROR-DETAIL returning RMS-RC
+```
+
+### `apply_env_text`
+
+Apply zero-terminated environment assignment text from RMS-TEXT. RMS-COUNT gives the number of assignments applied. This parses text supplied by the caller.
+
+```cobol
+call static "rm_astroobs_settings_apply_env_text" using
+    by value RMS-BLOCK by reference RMS-TEXT RMS-COUNT
+    RM-ASTROOBS-ERROR-DETAIL returning RMS-RC
+```
+
+### `apply_env_var`
+
+Apply one zero-terminated variable name in RMS-INPUT-KEY and value in RMS-NAME. RMS-APPLIED is 1 when applied and 0 for an unrelated name. This does not read the process environment.
+
+```cobol
+call static "rm_astroobs_settings_apply_env_var" using
+    by value RMS-BLOCK by reference RMS-INPUT-KEY RMS-NAME
+    RMS-APPLIED RM-ASTROOBS-ERROR-DETAIL returning RMS-RC
+```
+
+### `validate`
+
+Check every value in an initialized block.
+
+```cobol
+call static "rm_astroobs_settings_validate" using
+    by value RMS-BLOCK by reference RM-ASTROOBS-ERROR-DETAIL
+    returning RMS-RC
+```
+
+### `write_yaml`
+
+Write YAML into RMS-BUFFER in memory. RMS-LENGTH is the byte count, excluding the terminating zero. A buffer that is too small fails; detail.expected gives the required capacity.
+
+```cobol
+call static "rm_astroobs_settings_write_yaml" using
+    by value RMS-BLOCK by reference RMS-BUFFER
+    by value RMS-CAPACITY by reference RMS-LENGTH
+    RM-ASTROOBS-ERROR-DETAIL returning RMS-RC
+```
+
+### `fingerprint`
+
+Return the unsigned 64-bit fingerprint in RMS-FINGERPRINT. Equal settings have the same fingerprint.
+
+```cobol
+call static "rm_astroobs_settings_fingerprint" using
+    by value RMS-BLOCK by reference RMS-FINGERPRINT
+    RM-ASTROOBS-ERROR-DETAIL returning RMS-RC
+```
+
+### `version`
+
+Return a pointer to the zero-terminated library version in RMS-VERSION. This is library-owned text: do not free or modify it.
+
+```cobol
+call static "rm_astroobs_version" returning RMS-VERSION
+```
 
 ## Functions
 
