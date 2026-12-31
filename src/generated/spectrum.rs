@@ -2,7 +2,7 @@
 //! The `_f32` and `_ratio` forms of the module `spectrum`.
 
 use super::{AirIndexSet, Settings, VelocityConvention};
-use crate::{Error, ExactNumber, number};
+use crate::{Error, ExactNumber, Fraction, number};
 
 /// [`air_refractivity`](super::air_refractivity) with `f32` numbers. It calculates in `f64` and rounds the result one time.
 ///
@@ -150,15 +150,27 @@ pub fn line_width_km_s_f32(width: f32, wavelength: f32) -> Result<f32, Error> {
     number::single(value)
 }
 
-/// [`line_width_km_s`](super::line_width_km_s) with exact numbers: integers and ratios. It rounds each ratio one time to `f64` and gives the result of the plain form.
+/// [`line_width_km_s`](super::line_width_km_s) with exact numbers: integers and ratios. It gives the exact ratio. No number is rounded.
 ///
 /// # Errors
-/// As the plain form, `Invalid` for a ratio with the denominator 0, and `Invalid` for an integer that `f64` cannot hold (it is not rounded).
+/// As the plain form, `Invalid` for a ratio with the denominator 0, and `NoResult` when an integer of the calculation does not fit in 128 bits.
 pub fn line_width_km_s_ratio(
     width: impl ExactNumber,
     wavelength: impl ExactNumber,
-) -> Result<f64, Error> {
-    super::line_width_km_s(number::real(width, "width")?, number::real(wavelength, "wavelength")?)
+) -> Result<Fraction, Error> {
+    let width = number::ratio(width, "width")?;
+    let wavelength = number::ratio(wavelength, "wavelength")?;
+    // The plain form checks the range of the inputs.
+    super::line_width_km_s(number::nearest(width), number::nearest(wavelength))?;
+    let value = || {
+        let t0 = number::whole(299_792_458_i64)?;
+        let t1 = t0.checked_mul(width)?;
+        let t2 = number::whole(1_000_i64)?;
+        let t3 = t2.checked_mul(wavelength)?;
+        let t4 = t1.checked_div(t3)?;
+        Some(t4)
+    };
+    number::exact(value())
 }
 
 /// [`line_width_intrinsic`](super::line_width_intrinsic) with `f32` numbers. It calculates in `f64` and rounds the result one time.
@@ -372,28 +384,28 @@ mod tests {
 
     #[test]
     fn air_refractivity_forms() {
-        let single = air_refractivity_f32(&AIR_CIDDOR_1996, number::rounded(5_000.0));
-        assert_eq!(single.unwrap().to_bits(), number::rounded(super::super::air_refractivity(&AIR_CIDDOR_1996, f64::from(number::rounded(5_000.0))).unwrap()).to_bits());
-        assert_eq!(air_refractivity_ratio(&AIR_CIDDOR_1996, 5_000_i64), super::super::air_refractivity(&AIR_CIDDOR_1996, 5_000.0));
-        let big = air_refractivity_ratio(&AIR_CIDDOR_1996, 9_007_199_254_740_993_i64);
+        let single = air_refractivity_f32(&crate::spectrum::AIR_CIDDOR_1996, number::rounded(5_000.0));
+        assert_eq!(single.unwrap().to_bits(), number::rounded(super::super::air_refractivity(&crate::spectrum::AIR_CIDDOR_1996, f64::from(number::rounded(5_000.0))).unwrap()).to_bits());
+        assert_eq!(air_refractivity_ratio(&crate::spectrum::AIR_CIDDOR_1996, 5_000_i64), super::super::air_refractivity(&crate::spectrum::AIR_CIDDOR_1996, 5_000.0));
+        let big = air_refractivity_ratio(&crate::spectrum::AIR_CIDDOR_1996, 9_007_199_254_740_993_i64);
         assert_eq!(big.err(), Some(number::refused("vacuum_wavelength")));
     }
 
     #[test]
     fn air_wavelength_from_vacuum_forms() {
-        let single = air_wavelength_from_vacuum_f32(&AIR_IUGG_1999, number::rounded(5_000.0));
-        assert_eq!(single.unwrap().to_bits(), number::rounded(super::super::air_wavelength_from_vacuum(&AIR_IUGG_1999, f64::from(number::rounded(5_000.0))).unwrap()).to_bits());
-        assert_eq!(air_wavelength_from_vacuum_ratio(&AIR_IUGG_1999, 5_000_i64), super::super::air_wavelength_from_vacuum(&AIR_IUGG_1999, 5_000.0));
-        let big = air_wavelength_from_vacuum_ratio(&AIR_IUGG_1999, 9_007_199_254_740_993_i64);
+        let single = air_wavelength_from_vacuum_f32(&crate::spectrum::AIR_IUGG_1999, number::rounded(5_000.0));
+        assert_eq!(single.unwrap().to_bits(), number::rounded(super::super::air_wavelength_from_vacuum(&crate::spectrum::AIR_IUGG_1999, f64::from(number::rounded(5_000.0))).unwrap()).to_bits());
+        assert_eq!(air_wavelength_from_vacuum_ratio(&crate::spectrum::AIR_IUGG_1999, 5_000_i64), super::super::air_wavelength_from_vacuum(&crate::spectrum::AIR_IUGG_1999, 5_000.0));
+        let big = air_wavelength_from_vacuum_ratio(&crate::spectrum::AIR_IUGG_1999, 9_007_199_254_740_993_i64);
         assert_eq!(big.err(), Some(number::refused("vacuum_wavelength")));
     }
 
     #[test]
     fn vacuum_wavelength_from_air_forms() {
-        let single = vacuum_wavelength_from_air_f32(&AIR_EDLEN_1953, number::rounded(6_562.8));
-        assert_eq!(single.unwrap().to_bits(), number::rounded(super::super::vacuum_wavelength_from_air(&AIR_EDLEN_1953, f64::from(number::rounded(6_562.8))).unwrap()).to_bits());
-        assert_eq!(vacuum_wavelength_from_air_ratio(&AIR_EDLEN_1953, (32_814, 5)), super::super::vacuum_wavelength_from_air(&AIR_EDLEN_1953, 6_562.8));
-        let big = vacuum_wavelength_from_air_ratio(&AIR_EDLEN_1953, 9_007_199_254_740_993_i64);
+        let single = vacuum_wavelength_from_air_f32(&crate::spectrum::AIR_EDLEN_1953, number::rounded(6_562.8));
+        assert_eq!(single.unwrap().to_bits(), number::rounded(super::super::vacuum_wavelength_from_air(&crate::spectrum::AIR_EDLEN_1953, f64::from(number::rounded(6_562.8))).unwrap()).to_bits());
+        assert_eq!(vacuum_wavelength_from_air_ratio(&crate::spectrum::AIR_EDLEN_1953, (32_814, 5)), super::super::vacuum_wavelength_from_air(&crate::spectrum::AIR_EDLEN_1953, 6_562.8));
+        let big = vacuum_wavelength_from_air_ratio(&crate::spectrum::AIR_EDLEN_1953, 9_007_199_254_740_993_i64);
         assert_eq!(big.err(), Some(number::refused("air_wavelength")));
     }
 
@@ -404,6 +416,15 @@ mod tests {
         assert_eq!(velocity_from_redshift_ratio(VelocityConvention::Radio, 1_i64), super::super::velocity_from_redshift(VelocityConvention::Radio, 1.0));
         let big = velocity_from_redshift_ratio(VelocityConvention::Radio, 9_007_199_254_740_993_i64);
         assert_eq!(big.err(), Some(number::refused("redshift")));
+    }
+
+    #[test]
+    fn redshift_from_velocity_forms() {
+        let single = redshift_from_velocity_f32(VelocityConvention::Relativistic, number::rounded(30_000.0));
+        assert_eq!(single.unwrap().to_bits(), number::rounded(super::super::redshift_from_velocity(VelocityConvention::Relativistic, f64::from(number::rounded(30_000.0))).unwrap()).to_bits());
+        assert_eq!(redshift_from_velocity_ratio(VelocityConvention::Relativistic, 30_000_i64), super::super::redshift_from_velocity(VelocityConvention::Relativistic, 30_000.0));
+        let big = redshift_from_velocity_ratio(VelocityConvention::Relativistic, 9_007_199_254_740_993_i64);
+        assert_eq!(big.err(), Some(number::refused("velocity_km_s")));
     }
 
     #[test]
@@ -419,9 +440,7 @@ mod tests {
     fn line_width_km_s_forms() {
         let single = line_width_km_s_f32(number::rounded(1.0), number::rounded(5_000.0));
         assert_eq!(single.unwrap().to_bits(), number::rounded(super::super::line_width_km_s(f64::from(number::rounded(1.0)), f64::from(number::rounded(5_000.0))).unwrap()).to_bits());
-        assert_eq!(line_width_km_s_ratio(1_i64, 5_000_i64), super::super::line_width_km_s(1.0, 5_000.0));
-        let big = line_width_km_s_ratio(9_007_199_254_740_993_i64, 5_000_i64);
-        assert_eq!(big.err(), Some(number::refused("width")));
+        number::agrees(line_width_km_s_ratio(1_i64, 5_000_i64), super::super::line_width_km_s(1.0, 5_000.0).unwrap());
     }
 
     #[test]
