@@ -303,3 +303,99 @@ fn given_k_correction_and_luminosity_when_called_then_properties_hold() {
         })
     ));
 }
+
+#[test]
+fn given_integer_and_ratio_widths_when_converted_then_fraction_is_exact() {
+    use ricemath_astro_obs::Fraction;
+
+    let expected = Fraction::new(299_792_458, 5_000_000).unwrap();
+    assert_eq!(line_width_km_s_ratio(1_i32, 5000_i32).unwrap(), expected);
+    assert_eq!(line_width_km_s_ratio(1_u32, 5000_u32).unwrap(), expected);
+    assert_eq!(line_width_km_s_ratio(1_i64, 5000_i64).unwrap(), expected);
+    assert_eq!(line_width_km_s_ratio(1_u64, 5000_u64).unwrap(), expected);
+    assert_eq!(line_width_km_s_ratio((1, 2), 2500_i32).unwrap(), expected);
+    assert_eq!(
+        line_width_km_s_ratio(Fraction::new(1, 2).unwrap(), 2500_i32).unwrap(),
+        expected
+    );
+    assert_eq!(
+        line_width_km_s_ratio(0_i32, 5000_i32).unwrap(),
+        Fraction::from_int(0)
+    );
+    assert!(matches!(
+        line_width_km_s_ratio(Fraction::from_int(i128::MAX), 1_i32),
+        Err(Error::NoValue { .. })
+    ));
+}
+
+#[test]
+fn given_exact_wavelengths_and_conventions_when_called_then_plain_bits_match() {
+    for set in [
+        &AIR_CIDDOR_1996,
+        &AIR_PECK_REEDER,
+        &AIR_EDLEN_1953,
+        &AIR_IUGG_1999,
+    ] {
+        for wavelength in [2000_i32, 5000, 17000] {
+            assert_eq!(
+                air_refractivity_ratio(set, wavelength).unwrap().to_bits(),
+                air_refractivity(set, f64::from(wavelength))
+                    .unwrap()
+                    .to_bits()
+            );
+            assert_eq!(
+                air_wavelength_from_vacuum_ratio(set, wavelength)
+                    .unwrap()
+                    .to_bits(),
+                air_wavelength_from_vacuum(set, f64::from(wavelength))
+                    .unwrap()
+                    .to_bits()
+            );
+        }
+    }
+    for convention in [
+        VelocityConvention::Radio,
+        VelocityConvention::Optical,
+        VelocityConvention::Relativistic,
+    ] {
+        for (numerator, denominator) in [(-9_i64, 10_i64), (0, 1), (1, 10), (50, 1)] {
+            assert_eq!(
+                velocity_from_redshift_ratio(convention, (numerator, denominator))
+                    .unwrap()
+                    .to_bits(),
+                velocity_from_redshift(
+                    convention,
+                    ricemath_astro_obs::ExactNumber::to_f64((numerator, denominator)).unwrap()
+                )
+                .unwrap()
+                .to_bits()
+            );
+        }
+    }
+}
+
+#[test]
+fn given_invalid_number_forms_when_called_then_errors_preserve_input_names() {
+    assert!(matches!(
+        line_width_km_s_ratio((1, 0), 5000_i32),
+        Err(Error::InvalidInput { name: "width", .. })
+    ));
+    assert!(matches!(
+        line_width_km_s_ratio(1_i32, 0_i32),
+        Err(Error::InvalidInput {
+            name: "wavelength",
+            ..
+        })
+    ));
+    assert!(matches!(
+        velocity_from_redshift_ratio(VelocityConvention::Radio, -1_i32),
+        Err(Error::InvalidInput {
+            name: "redshift",
+            ..
+        })
+    ));
+    assert!(matches!(
+        velocity_from_redshift_f32(VelocityConvention::Optical, f32::MAX),
+        Err(Error::NoValue { .. })
+    ));
+}
