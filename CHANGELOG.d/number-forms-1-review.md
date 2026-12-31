@@ -1,0 +1,1 @@
+- Exclude generated number forms from the bibliography reader; keep citation checks for handwritten functions, including names ending in `_f32` and `_ratio`.

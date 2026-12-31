@@ -33,6 +33,9 @@ def public_functions(root: pathlib.Path) -> dict[str, tuple[pathlib.Path, int]]:
     """Return name -> (file, line index) of each public function in src/ (test code excluded)."""
     found: dict[str, tuple[pathlib.Path, int]] = {}
     for path in sorted((root / "src").rglob("*.rs")):
+        # Generated number forms inherit the documentation and sources of their plain function.
+        if root / "src/generated" in path.parents:
+            continue
         owner = None
         for i, line in enumerate(path.read_text().split("\n")):
             if line.startswith("#[cfg(test)]"):

@@ -1,0 +1,1 @@
+- Add the f32 and ratio forms (`_f32`, `_ratio`) of the airmass, chapman, dust, extinction, fluxdensity, horizon, magnitude, ozone, platescale, refraction, seeing, settings and snr functions.

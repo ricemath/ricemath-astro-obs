@@ -1564,3 +1564,8 @@ pub fn parallactic_angle_rate_u_f32(
     )?;
     narrow(x, p.output)
 }
+
+#[rustfmt::skip]
+#[path = "generated/horizon.rs"]
+mod forms;
+pub use forms::*;

@@ -1418,3 +1418,8 @@ pub fn flux_lambda_from_nu_u_f32(
     )?;
     narrow(x, p.output)
 }
+
+#[rustfmt::skip]
+#[path = "generated/fluxdensity.rs"]
+mod forms;
+pub use forms::*;

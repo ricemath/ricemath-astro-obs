@@ -1,0 +1,7 @@
+function	f64	f32	uncertain	ratio	integer	formula	example	reason
+refraction_from_apparent	yes	native	yes	rounded	yes		0.5, 1.000293	
+refraction_from_true	yes	native	yes	rounded	yes		0.5, 1.000293	
+differential_refraction	yes	native	yes	rounded	yes		0.5_f64, 1.000293, 1.0003	
+refraction_tan_series	yes	native	yes	rounded	yes		0.5, 0.0003, 0.0	
+refraction_shell_from_apparent	yes	native	yes	rounded	yes		0.5_f64, 1.0003, 800.0	
+refraction_shell_from_true	yes	native	yes	rounded	yes		0.5_f64, 1.0003, 800.0	

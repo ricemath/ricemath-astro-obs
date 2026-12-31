@@ -2163,3 +2163,8 @@ pub fn limiting_source_rate_ccd_u_f32(
     )?;
     narrow(x, p.output)
 }
+
+#[rustfmt::skip]
+#[path = "generated/snr.rs"]
+mod forms;
+pub use forms::*;

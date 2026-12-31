@@ -1,0 +1,6 @@
+function	f64	f32	uncertain	ratio	integer	formula	example	reason
+zenith_distance	yes	native	yes	rounded	yes		0.0_f64, 0.0, 0.0	
+parallactic_angle	yes	native	yes	rounded	yes		0.0_f64, 0.0, 0.5	
+hour_angle_at_zenith_distance	yes	native	yes	rounded	yes		0.5_f64, 0.0, 0.5	
+zenith_distance_rate	yes	native	yes	rounded	yes		0.0_f64, 0.0, 0.5	
+parallactic_angle_rate	yes	native	yes	rounded	yes		0.0_f64, 0.0, 0.5	
