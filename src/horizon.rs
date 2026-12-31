@@ -434,7 +434,7 @@ pub fn parallactic_angle_rate<T: Float>(
 }
 
 use crate::uncertain::{
-    Limit, Measured, Propagated, Unavailable, Uncertain, UncertainError, narrow, propagate_with,
+    Limit, Measured, Propagated, PropagationPolicy, Unavailable, Uncertain, UncertainError, narrow, propagate_with,
 };
 
 fn hav(x: f64) -> f64 {
@@ -548,14 +548,16 @@ fn zenith_distance_core(
     zenith_guard(value, std_dev)?;
     propagate_with(
         &LIMITS,
-        &REASONS,
+        PropagationPolicy {
+            reasons: &REASONS,
+            tolerant,
+            extra: None,
+        },
         x,
         zenith_distance_gradient(v),
         value,
         std_dev,
         correlation,
-        tolerant,
-        None,
     )
 }
 
@@ -755,14 +757,16 @@ fn parallactic_angle_core(
     zenith_guard(value, std_dev)?;
     propagate_with(
         &LIMITS,
-        &REASONS,
+        PropagationPolicy {
+            reasons: &REASONS,
+            tolerant,
+            extra: None,
+        },
         x,
         parallactic_angle_gradient(v),
         value,
         std_dev,
         correlation,
-        tolerant,
-        None,
     )
 }
 
@@ -956,14 +960,16 @@ fn hour_angle_at_zenith_distance_core(
     let x = hour_angle_at_zenith_distance(v[0], v[1], v[2])?;
     propagate_with(
         &LIMITS,
-        &REASONS,
+        PropagationPolicy {
+            reasons: &REASONS,
+            tolerant,
+            extra: hh_edge(value, std_dev),
+        },
         x,
         hour_angle_at_zenith_distance_gradient(v),
         value,
         std_dev,
         correlation,
-        tolerant,
-        hh_edge(value, std_dev),
     )
 }
 
@@ -1152,14 +1158,16 @@ fn zenith_distance_rate_core(
     zenith_guard(value, std_dev)?;
     propagate_with(
         &LIMITS,
-        &REASONS,
+        PropagationPolicy {
+            reasons: &REASONS,
+            tolerant,
+            extra: None,
+        },
         x,
         zenith_distance_rate_gradient(v),
         value,
         std_dev,
         correlation,
-        tolerant,
-        None,
     )
 }
 
@@ -1372,14 +1380,16 @@ fn parallactic_angle_rate_core(
     zenith_guard(value, std_dev)?;
     propagate_with(
         &LIMITS,
-        &REASONS,
+        PropagationPolicy {
+            reasons: &REASONS,
+            tolerant,
+            extra: None,
+        },
         x,
         parallactic_angle_rate_gradient(v),
         value,
         std_dev,
         correlation,
-        tolerant,
-        None,
     )
 }
 

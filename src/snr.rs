@@ -421,7 +421,7 @@ pub fn limiting_source_rate_ccd<T: Float>(
 }
 
 use crate::uncertain::{
-    Limit, Measured, Propagated, Uncertain, UncertainError, narrow, propagate_with,
+    Limit, Measured, Propagated, PropagationPolicy, Uncertain, UncertainError, narrow, propagate_with,
 };
 
 /// Derivatives of the signal to noise with respect to the source rate, the sky rate, the dark
@@ -529,14 +529,16 @@ fn signal_to_noise_core(
     let extra = None;
     propagate_with(
         &LIMITS,
-        &REASONS,
+        PropagationPolicy {
+            reasons: &REASONS,
+            tolerant,
+            extra,
+        },
         x,
         g,
         value,
         std_dev,
         correlation,
-        tolerant,
-        extra,
     )
 }
 
@@ -788,14 +790,16 @@ fn exposure_time_core(
     let extra = None;
     propagate_with(
         &LIMITS,
-        &REASONS,
+        PropagationPolicy {
+            reasons: &REASONS,
+            tolerant,
+            extra,
+        },
         x,
         g,
         value,
         std_dev,
         correlation,
-        tolerant,
-        extra,
     )
 }
 
@@ -1047,14 +1051,16 @@ fn limiting_source_rate_core(
     let extra = None;
     propagate_with(
         &LIMITS,
-        &REASONS,
+        PropagationPolicy {
+            reasons: &REASONS,
+            tolerant,
+            extra,
+        },
         x,
         g,
         value,
         std_dev,
         correlation,
-        tolerant,
-        extra,
     )
 }
 
@@ -1330,14 +1336,16 @@ fn signal_to_noise_ccd_core(
     let extra = None;
     propagate_with(
         &LIMITS,
-        &REASONS,
+        PropagationPolicy {
+            reasons: &REASONS,
+            tolerant,
+            extra,
+        },
         x,
         g,
         value,
         std_dev,
         correlation,
-        tolerant,
-        extra,
     )
 }
 
@@ -1631,14 +1639,16 @@ fn exposure_time_ccd_core(
     let extra = None;
     propagate_with(
         &LIMITS,
-        &REASONS,
+        PropagationPolicy {
+            reasons: &REASONS,
+            tolerant,
+            extra,
+        },
         x,
         g,
         value,
         std_dev,
         correlation,
-        tolerant,
-        extra,
     )
 }
 
@@ -1932,14 +1942,16 @@ fn limiting_source_rate_ccd_core(
     let extra = None;
     propagate_with(
         &LIMITS,
-        &REASONS,
+        PropagationPolicy {
+            reasons: &REASONS,
+            tolerant,
+            extra,
+        },
         x,
         g,
         value,
         std_dev,
         correlation,
-        tolerant,
-        extra,
     )
 }
 

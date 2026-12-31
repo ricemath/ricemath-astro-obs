@@ -349,7 +349,7 @@ pub fn diffraction_limit<T: Float>(wavelength: T, aperture: T) -> Result<T, Erro
 }
 
 use crate::uncertain::{
-    Limit, Measured, Propagated, Uncertain, UncertainError, narrow, propagate_with,
+    Limit, Measured, Propagated, PropagationPolicy, Uncertain, UncertainError, narrow, propagate_with,
 };
 
 fn sqrt_complement_f64(v: f64) -> f64 {
@@ -372,14 +372,16 @@ fn plate_scale_core(
     let x = plate_scale(v[0])?;
     propagate_with(
         &LIMITS,
-        &REASONS,
+        PropagationPolicy {
+            reasons: &REASONS,
+            tolerant,
+            extra: None,
+        },
         x,
         plate_scale_gradient(v),
         value,
         std_dev,
         correlation,
-        tolerant,
-        None,
     )
 }
 
@@ -536,14 +538,16 @@ fn angular_size_core(
     let x = angular_size(v[0], v[1])?;
     propagate_with(
         &LIMITS,
-        &REASONS,
+        PropagationPolicy {
+            reasons: &REASONS,
+            tolerant,
+            extra: None,
+        },
         x,
         angular_size_gradient(v),
         value,
         std_dev,
         correlation,
-        tolerant,
-        None,
     )
 }
 
@@ -716,14 +720,16 @@ fn size_from_angle_core(
     let x = size_from_angle(v[0], v[1])?;
     propagate_with(
         &LIMITS,
-        &REASONS,
+        PropagationPolicy {
+            reasons: &REASONS,
+            tolerant,
+            extra: None,
+        },
         x,
         size_from_angle_gradient(v),
         value,
         std_dev,
         correlation,
-        tolerant,
-        None,
     )
 }
 
@@ -898,14 +904,16 @@ fn focal_plane_angle_core(
     let x = focal_plane_angle(v[0], v[1])?;
     propagate_with(
         &LIMITS,
-        &REASONS,
+        PropagationPolicy {
+            reasons: &REASONS,
+            tolerant,
+            extra: None,
+        },
         x,
         focal_plane_angle_gradient(v),
         value,
         std_dev,
         correlation,
-        tolerant,
-        None,
     )
 }
 
@@ -1080,14 +1088,16 @@ fn focal_plane_offset_core(
     let x = focal_plane_offset(v[0], v[1])?;
     propagate_with(
         &LIMITS,
-        &REASONS,
+        PropagationPolicy {
+            reasons: &REASONS,
+            tolerant,
+            extra: None,
+        },
         x,
         focal_plane_offset_gradient(v),
         value,
         std_dev,
         correlation,
-        tolerant,
-        None,
     )
 }
 
@@ -1272,14 +1282,16 @@ fn diffraction_limit_core(
     let extra = (edge.0 + 2.0 * edge.1 > 1.0).then_some("wavelength");
     propagate_with(
         &LIMITS,
-        &REASONS,
+        PropagationPolicy {
+            reasons: &REASONS,
+            tolerant,
+            extra,
+        },
         x,
         diffraction_limit_gradient(v),
         value,
         std_dev,
         correlation,
-        tolerant,
-        extra,
     )
 }
 

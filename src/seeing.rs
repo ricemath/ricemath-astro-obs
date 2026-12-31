@@ -304,7 +304,7 @@ pub fn seeing_fwhm_power_with(
 }
 
 use crate::uncertain::{
-    Limit, Measured, Propagated, Uncertain, UncertainError, narrow, propagate_with,
+    Limit, Measured, Propagated, PropagationPolicy, Uncertain, UncertainError, narrow, propagate_with,
 };
 fn dawes_limit_gradient(v: [f64; 1], x: f64) -> [f64; 1] {
     let [d] = v;
@@ -329,14 +329,16 @@ fn dawes_limit_core(
     let extra = None;
     propagate_with(
         &LIMITS,
-        &REASONS,
+        PropagationPolicy {
+            reasons: &REASONS,
+            tolerant,
+            extra,
+        },
         x,
         g,
         value,
         std_dev,
         correlation,
-        tolerant,
-        extra,
     )
 }
 
@@ -498,14 +500,16 @@ fn seeing_fwhm_fried_core(
     let extra = None;
     propagate_with(
         &LIMITS,
-        &REASONS,
+        PropagationPolicy {
+            reasons: &REASONS,
+            tolerant,
+            extra,
+        },
         x,
         g,
         value,
         std_dev,
         correlation,
-        tolerant,
-        extra,
     )
 }
 
@@ -687,14 +691,16 @@ fn seeing_fwhm_power_core(
     let extra = None;
     propagate_with(
         &LIMITS,
-        &REASONS,
+        PropagationPolicy {
+            reasons: &REASONS,
+            tolerant,
+            extra,
+        },
         x,
         g,
         value,
         std_dev,
         correlation,
-        tolerant,
-        extra,
     )
 }
 
