@@ -41,7 +41,9 @@ fn worked_examples_have_three_runnable_rust_blocks_and_matching_results() {
     let seconds = exposure_time(snr, 100.0, 20.0, 0.01, 5.0, 25.0).expect("valid exposure inputs");
     let outputs = [
         format!("airmass={airmass:.4}, observed={observed:.4} mag"),
-        format!("f_nu={flux_nu:.6} Jy, recovered AB={recovered:.4} mag, ST flux={st_flux:.6e}"),
+        format!(
+            "f_nu={flux_nu:.6} Jy, recovered AB={recovered:.4} mag, ST flux={st_flux:.6e} erg s^-1 cm^-2 A^-1"
+        ),
         format!("signal-to-noise={snr:.4}, exposure={seconds:.2} s"),
     ];
     let result_blocks: Vec<_> = page

@@ -47,7 +47,7 @@ fn main() -> Result<(), ricemath_astro_obs::Error> {
     let recovered = ab_magnitude(flux_nu_from_lambda(f_lambda, 5500.0)?)?;
     let st = ricemath_astro_obs::st_magnitude(f_lambda)?;
     let st_flux = flux_density_from_st(st)?;
-    println!("f_nu={f_nu:.6} Jy, recovered AB={recovered:.4} mag, ST flux={st_flux:.6e}");
+    println!("f_nu={f_nu:.6} Jy, recovered AB={recovered:.4} mag, ST flux={st_flux:.6e} erg s^-1 cm^-2 A^-1");
     Ok(())
 }
 ```
@@ -60,13 +60,13 @@ f_lambda = astro.flux_lambda_from_nu(f_nu, 5500.0)
 recovered = astro.ab_magnitude(astro.flux_nu_from_lambda(f_lambda, 5500.0))
 st = astro.st_magnitude(f_lambda)
 st_flux = astro.flux_density_from_st(st)
-print(f"f_nu={f_nu:.6f} Jy, recovered AB={recovered:.4f} mag, ST flux={st_flux:.6e}")
+print(f"f_nu={f_nu:.6f} Jy, recovered AB={recovered:.4f} mag, ST flux={st_flux:.6e} erg s^-1 cm^-2 A^-1")
 ```
 
 Printed result:
 
 ```text
-f_nu=0.000036 Jy, recovered AB=20.0000 mag, ST flux=3.598283e-17
+f_nu=0.000036 Jy, recovered AB=20.0000 mag, ST flux=3.598283e-17 erg s^-1 cm^-2 A^-1
 ```
 
 The flux values let you compare measurements reported in either magnitude system.
