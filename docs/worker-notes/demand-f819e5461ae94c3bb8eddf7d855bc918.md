@@ -7,3 +7,4 @@ The Windows archive built. Initial manual link omitted synchronization libraries
 Red test confirmed: the existing XLL had exactly three missing metadata-symbol failures and no numerical replay differences. Added four stateless metadata wrappers, including a ten-cell schema-information row.
 Implemented four metadata exports and documented 32 opaque-settings exclusions. Regenerated gaps successfully; running the full XLL harness and both C lint tools now.
 The first rebuild exposed a MinGW printf format limitation in the updated harness summary. Replaced the size_t format with a bounded unsigned registration count and rebuilt before rerunning.
+Focused harness passed: 144 registrations, 2381 numerical f64 replay rows and 128 spectrum rows, no differences or failures. Both C lint tools passed. Folded metadata into the existing source file to avoid adding a new arithmetic source scope entry.
