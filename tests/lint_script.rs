@@ -37,7 +37,12 @@ fn setup(name: &str) -> Option<(PathBuf, String)> {
     for tool in ["cc", "c++", "perlcritic", "podchecker"] {
         let file = fake.join(tool);
         fs::write(&file, linter).unwrap();
-        let _ = run(&root, "chmod", &["+x", file.to_str().unwrap()], "/usr/bin:/bin");
+        let _ = run(
+            &root,
+            "chmod",
+            &["+x", file.to_str().unwrap()],
+            "/usr/bin:/bin",
+        );
     }
     let repo = root.join("repo");
     fs::create_dir_all(repo.join("tools")).unwrap();
@@ -54,7 +59,11 @@ fn setup(name: &str) -> Option<(PathBuf, String)> {
         &["update-ref", "refs/remotes/origin/main", "HEAD"],
     ] {
         let out = run(&repo, "git", args, &path);
-        assert!(out.status.success(), "{}", String::from_utf8_lossy(&out.stderr));
+        assert!(
+            out.status.success(),
+            "{}",
+            String::from_utf8_lossy(&out.stderr)
+        );
     }
     Some((repo, path))
 }
@@ -74,7 +83,9 @@ fn lint(repo: &Path, path: &str, args: &[&str]) -> (bool, String) {
 #[test]
 fn clean_branch_names_no_language() {
     // Given a branch with no change, when the script runs, then it names no language.
-    let Some((repo, path)) = setup("lint-script-clean") else { return };
+    let Some((repo, path)) = setup("lint-script-clean") else {
+        return;
+    };
     let (ok, text) = lint(&repo, &path, &[]);
     assert!(ok, "{text}");
     assert!(!text.contains("lint:"), "{text}");
@@ -83,7 +94,9 @@ fn clean_branch_names_no_language() {
 #[test]
 fn new_file_lints_only_its_language() {
     // Given a new file in one language folder, when the script runs, then it lints that language only.
-    let Some((repo, path)) = setup("lint-script-new") else { return };
+    let Some((repo, path)) = setup("lint-script-new") else {
+        return;
+    };
     fs::write(repo.join("perl/lib/B.pm"), "1;\n").unwrap();
     let (ok, text) = lint(&repo, &path, &[]);
     assert!(ok, "{text}");
@@ -94,7 +107,9 @@ fn new_file_lints_only_its_language() {
 #[test]
 fn finding_exits_one_and_names_the_language() {
     // Given a lint finding, when the script runs, then it exits 1 and names the language.
-    let Some((repo, path)) = setup("lint-script-finding") else { return };
+    let Some((repo, path)) = setup("lint-script-finding") else {
+        return;
+    };
     fs::write(repo.join("capi/b.c"), "BAD\n").unwrap();
     let add = run(&repo, "git", &["add", "capi/b.c"], &path);
     assert!(add.status.success());
@@ -107,11 +122,14 @@ fn finding_exits_one_and_names_the_language() {
 #[test]
 fn missing_tool_fails() {
     // Given a tool that is not installed, when the script needs it, then it fails.
-    let Some((repo, _)) = setup("lint-script-missing") else { return };
+    let Some((repo, _)) = setup("lint-script-missing") else {
+        return;
+    };
     let (ok, text) = lint(&repo, "/usr/bin:/bin", &["--all"]);
     // The fake linters are not on this PATH; perlcritic and cc may exist on the host,
     // so the check only needs the script to fail when the perl tool is absent.
-    let perl_tool = Path::new("/usr/bin/perlcritic").exists() || Path::new("/bin/perlcritic").exists();
+    let perl_tool =
+        Path::new("/usr/bin/perlcritic").exists() || Path::new("/bin/perlcritic").exists();
     if !perl_tool {
         assert!(!ok, "{text}");
         assert!(text.contains("has findings"), "{text}");
