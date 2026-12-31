@@ -117,8 +117,23 @@ def differing_file() -> None:
     print("ok made file is written, not compared")
 
 
+
+def generated_forms_use_plain_citations() -> None:
+    """Generated forms inherit citations; handwritten suffixes still require entries."""
+    tool = load_tool()
+    root = sample({
+        "src/generated/m.rs": "pub fn alpha_ratio() {}\npub fn alpha_f32() {}\n",
+        "src/generated/nested/m.rs": "pub fn beta_ratio() {}\n",
+        "src/manual.rs": "pub fn manual_ratio() {}\npub fn manual_f32() {}\n",
+    })
+    found = tool.public_functions(root)
+    assert set(found) == {"alpha", "beta", "manual_ratio", "manual_f32"}, found
+    print("ok generated forms inherit plain citations; handwritten forms remain checked")
+
+
 def main() -> None:
     """Run every case."""
+    generated_forms_use_plain_citations()
     good_sample()
     expect_fail("no entry and no gap", {FUNCTIONS: DEF}, "beta", "no entry")
     expect_fail(
