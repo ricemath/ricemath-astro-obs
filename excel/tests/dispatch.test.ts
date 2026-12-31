@@ -138,7 +138,7 @@ await test("Excel gate rejects missing tools and malformed lint exceptions, and 
       }
       const missing = run();
       assert.equal(missing.status, 1, String(missing.stderr));
-      assert.match(String(missing.stderr), new RegExp(`required tool ${tool} is not installed`));
+      assert.match(String(missing.stderr), new RegExp(`MISSING TOOL: ${tool}`));
       assert.doesNotMatch(String(missing.stdout) + String(missing.stderr), /SKIPPED/);
       assert.equal(await readFile(file, "utf8"), "export const value = 1;\n");
     }

@@ -1,6 +1,6 @@
 //! Builds the COBOL -U entries (`RMUNC64`), links them to the C library and runs the conformance
 //! program against `tests/data/uncertain_reference.tsv` and the note example. It skips when `cobc`
-//! is absent. Also checks that the generated COBOL files match the generator and that the COBOL
+//! is absent outside the repository gate. Also checks that the generated COBOL files match the generator and that the COBOL
 //! page keeps plain usage before the uncertainty section.
 
 mod tool_present;
@@ -13,7 +13,7 @@ fn root() -> &'static Path {
 }
 
 fn have_cobc() -> bool {
-    Command::new("cobc").arg("--version").output().is_ok()
+    tool_present::tool_present("cobc", "--version")
 }
 
 /// Build the C library and one COBOL program; return the path of the program.
@@ -36,6 +36,7 @@ fn build(program: &str, sources: &[&str]) -> Option<std::path::PathBuf> {
     let libdir = root().join("target/release");
     let compile = Command::new("cobc")
         .current_dir(root())
+        .env("COB_CC", "/usr/bin/gcc")
         .args(["-x", "-free", "-I", "cobol/copy", "-o"])
         .arg(&exe)
         .args(sources)
@@ -47,7 +48,10 @@ fn build(program: &str, sources: &[&str]) -> Option<std::path::PathBuf> {
         .unwrap();
     let err = String::from_utf8_lossy(&compile.stderr);
     if err.contains("libcob.h") || err.contains("gmp.h") {
-        eprintln!("SKIPPED: the COBOL runtime headers are not installed");
+        assert!(
+            std::env::var("RICEMATH_REPO_TESTS").as_deref() != Ok("1"),
+            "MISSING TOOL: COBOL runtime headers (libcob.h or gmp.h)"
+        );
         return None;
     }
     assert!(compile.status.success(), "{err}");
@@ -74,7 +78,6 @@ fn cobol_generated_files_match_the_generator() {
 #[test]
 fn cobol_uncertain_entries_agree_with_the_reference() {
     if !have_cobc() {
-        eprintln!("SKIPPED: cobc");
         return;
     }
     let Some(exe) = build(
@@ -102,7 +105,6 @@ fn cobol_uncertain_entries_agree_with_the_reference() {
 #[test]
 fn cobol_example_reads_the_input_warning() {
     if !have_cobc() {
-        eprintln!("SKIPPED: cobc");
         return;
     }
     let Some(exe) = build(
