@@ -1,0 +1,3 @@
+I will inspect the XLL API, its replay tests, and the language coverage rules.
+I will cover the 36 requested names with wrappers or existing documented technical limits.
+I will regenerate the language gap list and run focused checks; the factory owns the full gate.
