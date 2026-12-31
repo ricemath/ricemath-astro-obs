@@ -3,3 +3,4 @@ I will cover the 36 requested names with wrappers or existing documented technic
 I will regenerate the language gap list and run focused checks; the factory owns the full gate.
 Inspection: the XLL accepts worksheet values and ranges, not opaque settings blocks. I will document pointer-based settings exclusions and expose scalar metadata.
 Added metadata tests first. Building the Windows C library to verify that the existing XLL fails for absent metadata exports before adding wrappers.
+The Windows archive built. Initial manual link omitted synchronization libraries; corrected the focused build to use Rust’s printed native link libraries. Metadata tests compare C outputs directly because these exports have no numerical fixture rows.
