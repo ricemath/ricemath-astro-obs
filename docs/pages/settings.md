@@ -12,6 +12,14 @@ The core crate has no file access and does not read the environment, and it allo
 
 The functions that use the settings are the `_with` functions; see [the function page](functions.md). With `Settings::DEFAULT` each gives the same bits as the plain function.
 
+The native Excel XLL exposes schema metadata through `ASTROOBS.VERSION()`,
+`ASTROOBS.SETTINGS_ALIGN()`, `ASTROOBS.SETTINGS_KEY_COUNT()` and
+`ASTROOBS.SETTINGS_INFO(index)`. The index is zero based; the last function spills ten fields
+(kind, default value, min, max, key, default name, unit, citation, locator, text).
+Worksheet cells cannot own the opaque C settings block, so these calls do not create or mutate
+settings. See [the XLL reference](../excel-xll.md#settings) and
+[the technical exclusions](../language-coverage.md).
+
 ## The keys
 
 The ranges are wide limits against a typing error, not measured limits. A value outside its range is an error.
