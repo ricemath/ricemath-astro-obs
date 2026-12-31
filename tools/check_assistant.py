@@ -6,6 +6,7 @@ PACKAGE is the Python package. --write puts the results of the examples and the 
 
 import copy
 import dataclasses
+import functools
 import importlib
 import inspect
 import json
@@ -75,8 +76,10 @@ def build(kind: object, value: object) -> object:
 
 def simple(value: object) -> object:
     """Return a result as JSON data: a record is an object of names."""
-    if hasattr(value, "_asdict"):
-        return {k: simple(v) for k, v in value._asdict().items()}
+    fields = getattr(value, "_asdict", None)
+    if callable(fields):
+        record: dict[str, object] = fields()
+        return {k: simple(v) for k, v in record.items()}
     if dataclasses.is_dataclass(value) and not isinstance(value, type):
         return {f.name: simple(getattr(value, f.name)) for f in dataclasses.fields(value)}
     if isinstance(value, list | tuple):
@@ -187,6 +190,19 @@ def self_test(data: Entry, questions: list[list[str]], functions: dict[str, Func
     ]
 
 
+def dump(data: Entry) -> str:
+    """Write the data as JSON with one line for each group and each function."""
+    line = functools.partial(json.dumps, ensure_ascii=False)
+    rows = {k: [line(x) for x in v] if isinstance(v, list) else line(v) for k, v in data.items()}
+    parts = [
+        f" {line(k)}: [\n  " + ",\n  ".join(v) + "\n ]"
+        if isinstance(v, list)
+        else f" {line(k)}: {v}"
+        for k, v in rows.items()
+    ]
+    return "{\n" + ",\n".join(parts) + "\n}\n"
+
+
 def main() -> None:
     """Run the check that the arguments name."""
     package = importlib.import_module(sys.argv[1])
@@ -198,7 +214,7 @@ def main() -> None:
     if mode == "--write":
         for entry in data["functions"]:
             entry["example"]["result"] = run(functions[entry["function"]], entry)
-        text = json.dumps(data, indent=1, ensure_ascii=False) + "\n"
+        text = dump(data)
         source.write_text(text, encoding="utf-8")
         target.write_text(text, encoding="utf-8")
     errors = (self_test if mode == "--self-test" else check)(data, questions, functions)
