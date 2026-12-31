@@ -116,12 +116,8 @@ pub(crate) fn single(x: f64) -> Result<f32, Error> {
 type Parts<'a> = Result<(&'a mut [f64], &'a mut [f64]), Error>;
 
 fn part(work: &mut [f64], len: usize) -> Parts<'_> {
-    work.split_at_mut_checked(len).ok_or_else(|| {
-        invalid(
-            "work",
-            "must have a place for each number of the lists",
-        )
-    })
+    work.split_at_mut_checked(len)
+        .ok_or_else(|| invalid("work", "must have a place for each number of the lists"))
 }
 
 pub(crate) fn widen<'a>(from: &[f32], work: &'a mut [f64]) -> Parts<'a> {
