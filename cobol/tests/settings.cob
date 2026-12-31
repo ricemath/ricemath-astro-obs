@@ -102,6 +102,35 @@
            if RMS-RC = 0
                move "info past end" to label-text perform fail
            end-if
+           move z"velocity_convention" to RMS-INPUT-KEY
+           move 1 to RMS-CAPACITY
+           move 99 to RMS-LENGTH
+           call static "rm_astroobs_settings_get_named" using
+               by value RMS-BLOCK by reference RMS-INPUT-KEY RMS-BUFFER
+               by value RMS-CAPACITY by reference RMS-LENGTH
+               RM-ASTROOBS-ERROR-DETAIL returning RMS-RC
+           if RMS-RC = 0 or RMS-LENGTH not = 99
+               or RM-DETAIL-EXPECTED <= RMS-CAPACITY
+               move "small named buffer" to label-text perform fail
+           end-if
+           call static "rm_astroobs_settings_write_yaml" using
+               by value RMS-BLOCK by reference RMS-BUFFER
+               by value RMS-CAPACITY by reference RMS-LENGTH
+               RM-ASTROOBS-ERROR-DETAIL returning RMS-RC
+           if RMS-RC = 0 or RMS-LENGTH not = 99
+               or RM-DETAIL-EXPECTED <= RMS-CAPACITY
+               move "small YAML buffer" to label-text perform fail
+           end-if
+           move length of RMS-BUFFER to RMS-CAPACITY
+           move z"no_such_key" to RMS-INPUT-KEY
+           move 99 to RMS-VALUE
+           call static "rm_astroobs_settings_get" using
+               by value RMS-BLOCK by reference RMS-INPUT-KEY RMS-VALUE
+               RM-ASTROOBS-ERROR-DETAIL returning RMS-RC
+           if RMS-RC = 0 or RMS-VALUE not = 99
+               move "invalid get preserves output" to label-text
+               perform fail
+           end-if
            open input cases-file answers-file
            read answers-file
            unstring answer-line delimited by x"09" into

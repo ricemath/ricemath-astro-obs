@@ -42,7 +42,7 @@ build page_dust cobol/tests/page_dust.cob cobol/src/RMCALL64.cob
 "$out/page_dust" | tee "$out/page_dust.out"
 grep -q "PAGE DUST OK" "$out/page_dust.out"
 # Config inputs and answers use the existing cross-language Rust oracle.
-cargo run --offline --locked -j 2 --quiet -p ricemath-astro-obs-wasm \
+nice -n 10 cargo run --offline --locked -j 2 --quiet -p ricemath-astro-obs-wasm \
   --example settings_results -- tools/settings_cases/cases.tsv > "$out/settings_results.tsv"
 build settings cobol/tests/settings.cob
 "$out/settings" tools/settings_cases/cases.tsv "$out/settings_results.tsv"
