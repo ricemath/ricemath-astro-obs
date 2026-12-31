@@ -188,7 +188,10 @@
                string function trim(field-b) into RMS-NAME end-string
                move 1 to RMS-COUNT
                if mode-name = "set"
-                   compute RMS-VALUE = function numval-f(field-b)
+                   move low-values to RMS-TEXT
+                   string function trim(field-b) into RMS-TEXT
+                   end-string
+                   call "sscanf" using RMS-TEXT z"%lf" RMS-VALUE
                    call static "rm_astroobs_settings_set" using
                        by value RMS-BLOCK by reference RMS-INPUT-KEY
                        by value RMS-VALUE
@@ -305,7 +308,5 @@
        fail.
            display "SETTINGS FAIL " function trim(label-text)
                " case " rows-seen " status " RMS-RC
-               " field " function trim(RM-DETAIL-FIELD)
-               " reason " function trim(RM-DETAIL-REASON)
            move 1 to return-code
            stop run.
