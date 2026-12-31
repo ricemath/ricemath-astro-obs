@@ -359,13 +359,14 @@
   },
   {
    "function": "airmass_plane_parallel",
-   "summary": "Air that starlight crosses when the air is a flat sheet; 1 straight overhead",
+   "summary": "Air that the light of a star crosses at an angle from overhead, for a flat sheet of air",
    "other_names": [
     "plane parallel airmass",
     "secant of zenith angle",
     "sec z",
     "flat atmosphere airmass",
-    "AIRMASS"
+    "AIRMASS",
+    "airmass at 60 degrees from overhead"
    ],
    "group": "airmass",
    "whole_task": true,
@@ -811,11 +812,12 @@
   },
   {
    "function": "differential_refraction",
-   "summary": "Gap that the air makes between two colours of one star, from the true angle and two air indices",
+   "summary": "How far apart the air puts two colours, blue and red light, of one star, from two air indices",
    "other_names": [
     "atmospheric dispersion",
     "colour dependent refraction",
     "chromatic refraction",
+    "blue and red light of a star apart",
     "atmospheric dispersion corrector design"
    ],
    "group": "refraction",
@@ -1184,7 +1186,7 @@
   },
   {
    "function": "exposure_time_ccd",
-   "summary": "Exposure time to reach a signal-to-noise ratio on a camera with a measured sky level and rounding noise",
+   "summary": "Exposure time for a signal-to-noise ratio on a camera, with measured sky level and rounding noise",
    "other_names": [
     "integration time full CCD equation",
     "exposure with sky annulus noise",
@@ -1877,7 +1879,7 @@
   },
   {
    "function": "limiting_source_rate_ccd",
-   "summary": "Faintest source rate for a signal-to-noise ratio in a fixed time, with measured sky and rounding noise",
+   "summary": "Faintest source rate for a signal-to-noise ratio in a fixed time, with sky and rounding noise",
    "other_names": [
     "detection limit full CCD equation",
     "faintest source with sky annulus",
@@ -2278,7 +2280,7 @@
   },
   {
    "function": "observed_magnitude",
-   "summary": "Magnitude of a star seen from the ground, from its magnitude above the air",
+   "summary": "How faint a star looks from the ground, in magnitudes, from its magnitude above the air",
    "other_names": [
     "apparent magnitude after extinction",
     "atmospheric extinction correction",
@@ -2925,11 +2927,12 @@
   },
   {
    "function": "refraction_from_true",
-   "summary": "How much the air lifts a star, from its true angle and the air index",
+   "summary": "How much the air lifts a star, also near the horizon, from its true angle and the air index",
    "other_names": [
     "atmospheric refraction from true position",
     "refraction for a computed position",
     "how far the air bends starlight",
+    "star near the horizon lifted by the air",
     "apparent position shift"
    ],
    "group": "refraction",

@@ -1,1 +1,38 @@
-x	airmass_young
+How much air does the light of a star cross when it is 60 degrees from overhead?	airmass_plane_parallel
+What is the airmass of a star on the horizon if the air is a round shell?	airmass_spherical
+What is the Kasten and Young formula for airmass?	airmass_kasten_young
+How faint will my star look from the ground at airmass 2?	observed_magnitude
+How do I remove the dimming of the atmosphere from a measured magnitude?	extra_atmospheric_magnitude
+What part of the light gets through the air for an optical depth of 0.2?	transmission
+How do I get the extinction of a night from a Langley plot?	langley_fit
+What is the Angstrom exponent from haze at two wavelengths?	angstrom_exponent
+How much do the air molecules dim light at 450 nm at lower pressure?	rayleigh_optical_depth
+How do I turn a flux density in jansky into an AB magnitude?	ab_magnitude
+How do I turn an AB magnitude into jansky?	flux_density_from_ab
+How do I turn flambda into fnu?	flux_nu_from_lambda
+How far from the zenith is an object for a given hour angle and declination?	zenith_distance
+What is the parallactic angle of a target?	parallactic_angle
+When is a target high enough to observe, in hour angle?	hour_angle_at_zenith_distance
+How many times brighter is one star than another if the magnitudes differ by 5?	flux_ratio_from_magnitude
+What is the combined magnitude of a close pair of stars?	magnitude_sum
+How do I find the distance modulus of a star at 100 parsec?	distance_modulus
+What is the absolute magnitude of a star from its apparent magnitude and distance?	absolute_magnitude
+How many counts per second does a star of magnitude 15 give on my camera?	count_rate
+What is the magnitude error for a signal-to-noise ratio of 100?	magnitude_error_from_snr
+How many arcseconds does a pixel cover on my telescope?	plate_scale
+What is the smallest detail a telescope shows for a given wavelength?	diffraction_limit
+Can my telescope split a close pair of stars?	dawes_limit
+How wide is a star in a long exposure when the air is turbulent?	seeing_fwhm_fried
+How much does the air lift a star near the horizon?	refraction_from_true
+How far apart does the air put the blue and red light of a star?	differential_refraction
+What signal-to-noise ratio will I get from my camera in 60 seconds?	signal_to_noise
+How long must I expose to reach a signal-to-noise ratio of 10?	exposure_time
+What is the faintest source I can detect in a 300 second exposure?	limiting_source_rate
+How do I deredden a flux with Cardelli Clayton Mathis?	dust_extinction_ratio
+How do I find reddening from the Balmer decrement?	colour_excess_from_line_ratio
+How do I convert a wavelength from vacuum to air?	air_wavelength_from_vacuum
+How do I turn a redshift into a recession velocity?	velocity_from_redshift
+How do I convert wavelength in air to vacuum for a spectral line?	vacuum_wavelength_from_air
+What is the K correction of a galaxy at redshift 1?	k_correction_power_law
+How many molecules are in an ozone column of 300 Dobson units?	ozone_column_from_dobson
+How do I correct a line width for the instrument resolution?	line_width_intrinsic
