@@ -66,7 +66,10 @@ def public_names(lib_text: str) -> list[str]:
     names: list[str] = []
     for block in re.findall(r"^pub use \w+::(?:\{([^}]*)\}|(\w+));", lib_text, MULTI):
         names += [w.strip() for w in (block[0] or block[1]).split(",") if w.strip()]
-    return [n for n in names if n.islower() or "_" in n]
+    # The tool tools/gen_number_forms.py writes `_f32` and `_ratio` forms and their documentation.
+    forms = ("_f32", "_ratio")
+    keep = [n for n in names if not (n.endswith(forms) and n.rsplit("_", 1)[0] in names)]
+    return [n for n in keep if n.islower() or "_" in n]
 
 
 def source_names(src_dir: Path) -> list[str]:

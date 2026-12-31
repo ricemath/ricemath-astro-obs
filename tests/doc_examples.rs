@@ -14,7 +14,9 @@ fn readme_indexes_every_root_function_with_units() {
         for name in names.trim_matches(['{', '}', ' ', '\n']).split(',') {
             let name = name.trim();
             // The tool in tools/gen_number_forms.py writes the docs of the `_f32` and `_ratio` forms.
-            let generated = name.ends_with("_f32") || name.ends_with("_ratio");
+            let base = name.rsplit_once('_').map_or("", |(base, _)| base);
+            let generated = (name.ends_with("_f32") || name.ends_with("_ratio"))
+                && root.contains(&format!("{base},"));
             if name.starts_with(char::is_lowercase) && !generated {
                 let start = format!("- [`{name}`](#{name}): returns ");
                 let item = index.lines().find(|line| line.starts_with(&start));

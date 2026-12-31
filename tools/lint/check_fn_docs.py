@@ -131,7 +131,8 @@ def main() -> int:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("source", nargs="?", type=Path, default=ROOT / "src")
     source = parser.parse_args().source.resolve()
-    files = sorted(source.rglob("*.rs"))
+    skip = source / "generated"
+    files = sorted(f for f in source.rglob("*.rs") if skip not in f.parents)
     if not files:
         print(f"check_fn_docs: {source}: no Rust source files")
         return 1
