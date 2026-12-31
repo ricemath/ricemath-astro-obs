@@ -1,0 +1,1 @@
+- Rust: `tools/gen_number_forms.py` checks the number forms of public functions; `tools/gate.sh` runs the check.
