@@ -428,6 +428,8 @@ root = os.getcwd()
 target = os.path.join(root, "target", "package-test")
 env = dict(os.environ)
 env.pop("CARGO_TARGET_DIR", None)
+# The package check models a user without repository-only programs.
+env.pop("RICEMATH_REPO_TESTS", None)
 # A build in an old package folder has its path in the test binaries (env!); start clean.
 shutil.rmtree(target, ignore_errors=True)
 for old in glob.glob(os.path.join(root, "target", "package", "ricemath-astro-obs-*.crate")):

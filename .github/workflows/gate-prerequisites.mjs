@@ -244,6 +244,11 @@ for (const [script, tool] of [
   });
 }
 
+test("the package-user check clears repository mode", () => {
+  assert.match(gate, /export RICEMATH_REPO_TESTS=1/);
+  assert.match(gate, /env\.pop\("RICEMATH_REPO_TESTS", None\)/);
+});
+
 function workflowCheck(t, contents) {
   const root = sandbox(t);
   if (contents !== undefined) {
