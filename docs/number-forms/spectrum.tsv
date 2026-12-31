@@ -1,0 +1,17 @@
+function	f64	f32	uncertain	ratio	integer	formula	example	reason
+air_refractivity	yes	rounded	-	rounded	yes		&AIR_CIDDOR_1996, 5000.0	?
+air_wavelength_from_vacuum	yes	rounded	-	rounded	yes		&AIR_IUGG_1999, 5000.0	?
+vacuum_wavelength_from_air	yes	rounded	-	rounded	yes		&AIR_EDLEN_1953, 6562.8	?
+velocity_from_redshift	yes	rounded	-	rounded	yes		VelocityConvention::Radio, 1.0	?
+redshift_from_velocity	yes	rounded	-	rounded	yes		?	?
+velocity_from_wavelength	yes	rounded	-	rounded	yes		VelocityConvention::Optical, 6600.0, 6562.8	?
+line_width_km_s	yes	rounded	-	rounded	yes		1.0, 5000.0	?
+line_width_intrinsic	yes	rounded	-	rounded	yes		5.0, 3.0	?
+k_correction_power_law	yes	rounded	-	rounded	yes		0.0, 0.5	?
+log10_nu_l_nu	yes	rounded	-	rounded	yes		1.0, 5000.0, 1.0e6	?
+air_refractivity_with	yes	rounded	-	rounded	yes		&Settings::DEFAULT, 5000.0	?
+air_wavelength_from_vacuum_with	yes	rounded	-	rounded	yes		&Settings::DEFAULT, 5000.0	?
+vacuum_wavelength_from_air_with	yes	rounded	-	rounded	yes		&Settings::DEFAULT, 5000.0	?
+velocity_from_redshift_with	yes	rounded	-	rounded	yes		&Settings::DEFAULT, 0.1	?
+redshift_from_velocity_with	yes	rounded	-	rounded	yes		&Settings::DEFAULT, 0.0	?
+velocity_from_wavelength_with	yes	rounded	-	rounded	yes		&Settings::DEFAULT, 5000.0, 5000.0	?
