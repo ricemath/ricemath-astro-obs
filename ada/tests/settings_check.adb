@@ -141,6 +141,9 @@ procedure Settings_Check is
             Check
               ("named lookup succeeded", Boolean'Image (Result.Ok), "TRUE");
             Check ("named lookup", To_String (Name), Field (Rest, 2));
+            if Result.Ok then
+               Check ("named lookup count", Image (Result.Count), "0");
+            end if;
          end;
       end if;
       if not Result.Ok then
