@@ -5,7 +5,7 @@ here="${BASH_SOURCE[0]}"
 case "$here" in */*) dir="${here%/*}" ;; *) dir=. ;; esac
 cd "$dir/.."
 
-command -v dotnet >/dev/null 2>&1 || { echo "SKIPPED: Visual Basic: dotnet is not installed, nothing was tested"; exit 0; }
+command -v dotnet >/dev/null 2>&1 || { echo "MISSING TOOL: dotnet" >&2; exit 1; }
 
 echo "== Visual Basic: build the C library"
 cargo build --release --offline --locked -p ricemath-astro-obs-capi

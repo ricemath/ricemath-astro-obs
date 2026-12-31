@@ -3,7 +3,7 @@
 # Usage: fortran/tools/run_tests.sh <folder of libricemath_astro_obs_capi> <folder of tests/data>
 # A missing gfortran is an error. Run offline.
 set -euo pipefail
-command -v gfortran >/dev/null 2>&1 || { echo "run_tests: gfortran is not installed" >&2; exit 1; }
+command -v gfortran >/dev/null 2>&1 || { echo "MISSING TOOL: gfortran" >&2; exit 1; }
 libdir=$(cd "$1" && pwd)
 data=$(cd "$2" && pwd)
 cd "$(dirname "$0")/../.."

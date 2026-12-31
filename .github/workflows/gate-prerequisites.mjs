@@ -155,7 +155,7 @@ for (const target of targets) {
   test(`missing target ${target} fails before cargo`, (t) => {
     rejected(
       runGate(t, { missingTarget: target }),
-      `required Rust target ${target} is not installed (rustup target add ${target})`,
+      `MISSING TOOL: Rust target ${target} (rustup target add ${target})`,
     );
   });
 }
@@ -163,7 +163,7 @@ test("target installed only in another toolchain fails before cargo", (t) => {
   const target = "x86_64-pc-windows-gnu";
   rejected(
     runGate(t, { missingTarget: target, otherToolchain: true }),
-    `required Rust target ${target} is not installed (rustup target add ${target})`,
+    `MISSING TOOL: Rust target ${target} (rustup target add ${target})`,
   );
 });
 test("rustup failure is diagnosed", (t) => {
@@ -173,13 +173,13 @@ for (const module of ["FFI::Platypus", "Test2::V0", "pytest", "testthat"]) {
   test(`missing module ${module} fails before builds`, (t) => {
     const language = module === "pytest" ? "Python" : module === "testthat" ? "R" : "Perl";
     const noun = module === "testthat" ? "package" : "module";
-    rejected(runGate(t, { module }), `required ${language} ${noun} ${module} is missing`);
+    rejected(runGate(t, { module }), `MISSING TOOL: ${language} ${noun} ${module}`);
   });
 }
 for (const component of ["fmt", "clippy"]) {
   test(`missing cargo ${component} component fails before builds`, (t) => {
     const name = component === "fmt" ? "rustfmt" : "clippy";
-    rejected(runGate(t, { component }), `required Rust component ${name} is not installed`);
+    rejected(runGate(t, { component }), `MISSING TOOL: Rust component ${name}`);
   });
 }
 
