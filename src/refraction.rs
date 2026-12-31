@@ -472,7 +472,8 @@ pub fn refraction_shell_from_true<T: Float>(
 }
 
 use crate::uncertain::{
-    Limit, Measured, Propagated, Uncertain, UncertainError, narrow, propagate_with,
+    Limit, Measured, Propagated, PropagationPolicy, Uncertain, UncertainError, narrow,
+    propagate_with,
 };
 
 fn sqrt_complement_f64(v: f64) -> f64 {
@@ -521,14 +522,16 @@ fn refraction_from_apparent_core(
     let extra = (edge.0 + 2.0 * edge.1 > 1.0).then_some("apparent_zenith");
     propagate_with(
         &LIMITS,
-        &REASONS,
+        PropagationPolicy {
+            reasons: &REASONS,
+            tolerant,
+            extra,
+        },
         x,
         refraction_from_apparent_gradient(v),
         value,
         std_dev,
         correlation,
-        tolerant,
-        extra,
     )
 }
 
@@ -704,14 +707,16 @@ fn refraction_from_true_core(
     let x = refraction_from_true(v[0], v[1])?;
     propagate_with(
         &LIMITS,
-        &REASONS,
+        PropagationPolicy {
+            reasons: &REASONS,
+            tolerant,
+            extra: None,
+        },
         x,
         refraction_from_true_gradient(v),
         value,
         std_dev,
         correlation,
-        tolerant,
-        None,
     )
 }
 
@@ -890,14 +895,16 @@ fn differential_refraction_core(
     let x = differential_refraction(v[0], v[1], v[2])?;
     propagate_with(
         &LIMITS,
-        &REASONS,
+        PropagationPolicy {
+            reasons: &REASONS,
+            tolerant,
+            extra: None,
+        },
         x,
         differential_refraction_gradient(v),
         value,
         std_dev,
         correlation,
-        tolerant,
-        None,
     )
 }
 
@@ -1099,14 +1106,16 @@ fn refraction_tan_series_core(
     let extra = None;
     propagate_with(
         &LIMITS,
-        &REASONS,
+        PropagationPolicy {
+            reasons: &REASONS,
+            tolerant,
+            extra,
+        },
         x,
         g,
         value,
         std_dev,
         correlation,
-        tolerant,
-        extra,
     )
 }
 
@@ -1324,14 +1333,16 @@ fn refraction_shell_from_apparent_core(
     let extra = refraction_shell_from_apparent_edge(v, std_dev, x, g);
     propagate_with(
         &LIMITS,
-        &REASONS,
+        PropagationPolicy {
+            reasons: &REASONS,
+            tolerant,
+            extra,
+        },
         x,
         g,
         value,
         std_dev,
         correlation,
-        tolerant,
-        extra,
     )
 }
 
@@ -1571,14 +1582,16 @@ fn refraction_shell_from_true_core(
     let extra = refraction_shell_from_true_edge(v, std_dev, x, g);
     propagate_with(
         &LIMITS,
-        &REASONS,
+        PropagationPolicy {
+            reasons: &REASONS,
+            tolerant,
+            extra,
+        },
         x,
         g,
         value,
         std_dev,
         correlation,
-        tolerant,
-        extra,
     )
 }
 

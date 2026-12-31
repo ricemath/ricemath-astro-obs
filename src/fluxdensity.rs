@@ -518,7 +518,8 @@ pub fn flux_density_from_st_with(settings: &Settings, magnitude: f64) -> Result<
 }
 
 use crate::uncertain::{
-    Limit, Measured, Propagated, Uncertain, UncertainError, narrow, propagate, propagate_with,
+    Limit, Measured, Propagated, PropagationPolicy, Uncertain, UncertainError, narrow, propagate,
+    propagate_with,
 };
 
 /// The AB magnitude of a flux density with the gradient (low-level form).
@@ -1069,14 +1070,16 @@ fn flux_nu_from_lambda_core(
     let x = flux_nu_from_lambda(v[0], v[1])?;
     propagate_with(
         &LIMITS,
-        &REASONS,
+        PropagationPolicy {
+            reasons: &REASONS,
+            tolerant,
+            extra: None,
+        },
         x,
         flux_nu_from_lambda_gradient(v),
         value,
         std_dev,
         correlation,
-        tolerant,
-        None,
     )
 }
 
@@ -1253,14 +1256,16 @@ fn flux_lambda_from_nu_core(
     let x = flux_lambda_from_nu(v[0], v[1])?;
     propagate_with(
         &LIMITS,
-        &REASONS,
+        PropagationPolicy {
+            reasons: &REASONS,
+            tolerant,
+            extra: None,
+        },
         x,
         flux_lambda_from_nu_gradient(v),
         value,
         std_dev,
         correlation,
-        tolerant,
-        None,
     )
 }
 
