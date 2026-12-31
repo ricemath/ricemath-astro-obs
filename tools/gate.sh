@@ -969,7 +969,8 @@ mkdir -p target/wheel-run
   RICEMATH_ASTRO_OBS_RESULTS="$OLDPWD/target/python/fixture_results.tsv" \
   RICEMATH_ASTRO_OBS_WHEEL="$OLDPWD/$WHEEL" RICEMATH_ASTRO_OBS_EXPECT_BACKEND=pyo3 \
   timeout 60 "$OLDPWD/target/wheel-venv/bin/python" -m pytest -q -p no:cacheprovider --durations=0 \
-  --rootdir . "$OLDPWD/python/tests/test_replay.py" "$OLDPWD/python/tests/test_pyo3_wheel.py")
+  --rootdir . "$OLDPWD/python/tests/test_replay.py" "$OLDPWD/python/tests/test_pyo3_wheel.py" \
+  "$OLDPWD/python/tests/test_assistant.py")
 
 step "Python: source package (content, install with no built C library, free-threaded check)"
 python3 -I tools/gen_keep.py --check
