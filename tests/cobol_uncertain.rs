@@ -36,6 +36,7 @@ fn build(program: &str, sources: &[&str]) -> Option<std::path::PathBuf> {
     let libdir = root().join("target/release");
     let compile = Command::new("cobc")
         .current_dir(root())
+        .env("COB_CC", "/usr/bin/gcc")
         .args(["-x", "-free", "-I", "cobol/copy", "-o"])
         .arg(&exe)
         .args(sources)
