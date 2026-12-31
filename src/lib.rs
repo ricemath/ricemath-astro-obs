@@ -11,6 +11,8 @@
 //! hour angle of a given zenith distance. Every function returns a value or an [`Error`]. The
 //! functions are generic over the sealed trait [`Float`].
 //!
+//! The `_f32` forms take `f32`. The `_ratio` forms take integers and exact ratios ([`ExactNumber`]).
+//!
 //! Units: angles in radians. The airmass functions take the zenith distance and, for a
 //! spherical atmosphere, the ratio of the planet radius to the height (or scale height) of the
 //! atmosphere. Lengths of the plate-scale functions are in one unit of the caller. Rates of
@@ -56,6 +58,7 @@
 
 mod error;
 mod float;
+mod number;
 mod types;
 
 pub mod airmass;
@@ -77,6 +80,7 @@ pub mod uncertain;
 
 pub use error::Error;
 pub use float::Float;
+pub use number::{ExactNumber, Fraction};
 pub use types::LineFit;
 
 pub use airmass::{
