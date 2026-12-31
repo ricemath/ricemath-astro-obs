@@ -10,7 +10,9 @@ fn python_missing() -> bool {
 }
 
 fn version_gate(name: &str, python_version: &str) -> std::process::Output {
-    let gate = include_str!("../tools/gate.sh");
+    let gate = std::fs::read_to_string(
+        std::path::Path::new(env!("CARGO_MANIFEST_DIR")).join("tools/gate.sh"),
+    ).unwrap();
     let (_, tail) = gate
         .split_once("step \"versions: python/pyproject.toml matches Cargo.toml\"\n")
         .unwrap();
@@ -62,7 +64,9 @@ fn version_gate_rejects_a_different_python_version() {
 }
 
 fn javascript_gate(files: &str, node_status: &str) -> std::process::Output {
-    let gate = include_str!("../tools/gate.sh");
+    let gate = std::fs::read_to_string(
+        std::path::Path::new(env!("CARGO_MANIFEST_DIR")).join("tools/gate.sh"),
+    ).unwrap();
     let (_, tail) = gate.split_once("step \"JavaScript lint v1\"").unwrap();
     let (javascript, _) = tail.split_once("step \"Python lint v1\"").unwrap();
     let script = if node_status == "missing" {
@@ -111,7 +115,7 @@ fn javascript_gate_explains_when_no_files_exist() {
     assert!(
         String::from_utf8(output.stdout)
             .unwrap()
-            .contains("SKIPPED: no JavaScript files")
+            .contains("No JavaScript files to check")
     );
 }
 
@@ -122,7 +126,7 @@ fn javascript_gate_fails_when_node_is_missing() {
     assert!(!output.status.success());
     let stderr = String::from_utf8(output.stderr).unwrap();
     assert!(
-        stderr.contains("required tool node is not installed"),
+        stderr.contains("MISSING TOOL: node"),
         "{stderr}"
     );
     let combined = stderr + &String::from_utf8(output.stdout).unwrap();
@@ -153,6 +157,7 @@ import tempfile
 from pathlib import Path
 
 if shutil.which('ruff') is None:
+    assert __import__('os').environ.get('RICEMATH_REPO_TESTS') != '1', 'MISSING TOOL: ruff'
     sys.exit(0)
 checker = runpy.run_path(str(Path(sys.argv[1]) / 'tools/lint/check_lints.py'))['check_ruff']
 with tempfile.TemporaryDirectory(prefix='lint-scope-') as tmp:
@@ -188,7 +193,9 @@ with tempfile.TemporaryDirectory(prefix='lint-scope-') as tmp:
 }
 
 fn aunit_step(stubs: &str) -> std::process::Output {
-    let gate = include_str!("../tools/gate.sh");
+    let gate = std::fs::read_to_string(
+        std::path::Path::new(env!("CARGO_MANIFEST_DIR")).join("tools/gate.sh"),
+    ).unwrap();
     let (_, tail) = gate
         .split_once("step \"Ada: AUnit tests for Float and Long_Float\"\n")
         .unwrap();
@@ -205,10 +212,10 @@ fn aunit_step(stubs: &str) -> std::process::Output {
 #[test]
 fn aunit_step_fails_and_names_gprbuild_when_it_is_missing() {
     // Given no gprbuild, when the AUnit step runs, then it fails, names gprbuild and does not skip.
-    let output = aunit_step("ada_missing() { true; }");
+    let output = aunit_step("require_tool() { fail \"MISSING TOOL: $1\"; }");
     assert!(!output.status.success());
     let stderr = String::from_utf8(output.stderr).unwrap();
-    assert!(stderr.contains("gprbuild is missing"), "{stderr}");
+    assert!(stderr.contains("MISSING TOOL: gprbuild"), "{stderr}");
     assert!(
         !String::from_utf8(output.stdout)
             .unwrap()
@@ -219,10 +226,10 @@ fn aunit_step_fails_and_names_gprbuild_when_it_is_missing() {
 #[test]
 fn aunit_step_fails_and_names_aunit_when_the_project_is_missing() {
     // Given no AUnit project, when the AUnit step runs, then it fails and names AUnit.
-    let output = aunit_step("ada_missing() { false; }\ngprls() { return 1; }");
+    let output = aunit_step("require_tool() { :; }\ngprls() { return 1; }");
     assert!(!output.status.success());
     let stderr = String::from_utf8(output.stderr).unwrap();
-    assert!(stderr.contains("AUnit is missing"), "{stderr}");
+    assert!(stderr.contains("MISSING TOOL: AUnit"), "{stderr}");
     assert!(
         !String::from_utf8(output.stdout)
             .unwrap()

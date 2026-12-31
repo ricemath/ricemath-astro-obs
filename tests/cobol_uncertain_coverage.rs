@@ -180,8 +180,7 @@ fn page_names_each_uncertain_function() {
 
 #[test]
 fn page_examples_run() {
-    if Command::new("cobc").arg("--version").output().is_err() {
-        eprintln!("SKIPPED: cobc");
+    if !tool_present::tool_present("cobc", "--version") {
         return;
     }
     let page = std::fs::read_to_string(root().join("docs/cobol.md")).unwrap();
@@ -207,7 +206,10 @@ fn page_examples_run() {
         let built = cmd.output().unwrap();
         let err = String::from_utf8_lossy(&built.stderr);
         if err.contains("libcob.h") || err.contains("gmp.h") {
-            eprintln!("SKIPPED: the COBOL runtime headers are not installed");
+            assert!(
+            std::env::var("RICEMATH_REPO_TESTS").as_deref() != Ok("1"),
+            "MISSING TOOL: COBOL runtime headers (libcob.h or gmp.h)"
+        );
             return;
         }
         assert!(built.status.success(), "{err}");

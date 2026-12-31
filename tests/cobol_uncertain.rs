@@ -13,7 +13,7 @@ fn root() -> &'static Path {
 }
 
 fn have_cobc() -> bool {
-    Command::new("cobc").arg("--version").output().is_ok()
+    tool_present::tool_present("cobc", "--version")
 }
 
 /// Build the C library and one COBOL program; return the path of the program.
@@ -47,7 +47,10 @@ fn build(program: &str, sources: &[&str]) -> Option<std::path::PathBuf> {
         .unwrap();
     let err = String::from_utf8_lossy(&compile.stderr);
     if err.contains("libcob.h") || err.contains("gmp.h") {
-        eprintln!("SKIPPED: the COBOL runtime headers are not installed");
+        assert!(
+            std::env::var("RICEMATH_REPO_TESTS").as_deref() != Ok("1"),
+            "MISSING TOOL: COBOL runtime headers (libcob.h or gmp.h)"
+        );
         return None;
     }
     assert!(compile.status.success(), "{err}");
@@ -74,7 +77,6 @@ fn cobol_generated_files_match_the_generator() {
 #[test]
 fn cobol_uncertain_entries_agree_with_the_reference() {
     if !have_cobc() {
-        eprintln!("SKIPPED: cobc");
         return;
     }
     let Some(exe) = build(
@@ -102,7 +104,6 @@ fn cobol_uncertain_entries_agree_with_the_reference() {
 #[test]
 fn cobol_example_reads_the_input_warning() {
     if !have_cobc() {
-        eprintln!("SKIPPED: cobc");
         return;
     }
     let Some(exe) = build(
