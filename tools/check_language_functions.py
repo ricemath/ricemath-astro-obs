@@ -4,7 +4,8 @@ Usage: check_language_functions.py [--write | --self-test | --exports LIBRARY.so
 docs/language-coverage.md has the exceptions: a table with rows `| language | function | reason |`.
 The function may be a pattern (`*_u`). A reason such as "later" is refused.
 tools/language_gaps/LANGUAGE.txt has the functions of one language that are not written yet:
-one name on each line, after a comment line. A language with no gap has no file. A list only becomes shorter:
+one name on each line, after a comment line. A language with no gap has no file.
+A list only becomes shorter:
 --write changes only the file of a language whose list changes, removes an empty file, and makes
 the folder when there is none. A file tools/language_gaps.txt is an error.
 --exports compares the header with the names in the compiled C library.
@@ -222,13 +223,18 @@ def merge_self_test(repo: Path) -> list[str]:
     """Two branches that take the same function from two languages merge with no conflict."""
     if not Path("/usr/bin/git").is_file():
         return []
-    git = ["/usr/bin/git", "-c", "user.name=t", "-c", "user.email=t@example.org", "-C", str(repo)]
+    who = {"GIT_AUTHOR_NAME": "t", "GIT_AUTHOR_EMAIL": "t@example.org"}
+    who |= {"GIT_COMMITTER_NAME": "t", "GIT_COMMITTER_EMAIL": "t@example.org", "HOME": str(repo)}
 
     def run(*args: str) -> bool:
-        return subprocess.run([*git, *args], capture_output=True, check=False).returncode == 0
+        done = subprocess.run(
+            ["/usr/bin/git", *args], capture_output=True, check=False, env=who, cwd=repo
+        )
+        return done.returncode == 0
 
     folder = repo / GAPS
     repo.mkdir(parents=True)
+    who["HOME"] = str(repo)
     ok = run("init", "-q", "-b", "base")
     write_gaps(folder, {("go", "a"), ("java", "a"), ("go", "b"), ("java", "b")}, [])
     ok = ok and run("add", "-A") and run("commit", "-q", "-m", "base")
