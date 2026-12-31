@@ -3,9 +3,15 @@
 use std::fs;
 use std::process::Command;
 
+mod tool_present;
+
 #[test]
 fn generated_forms_inherit_sources_but_handwritten_forms_need_entries() {
     // Given generated and handwritten forms, when scanned, then only generated forms are excluded.
+    // The unpacked package has no python3, so the test skips there.
+    if !tool_present::tool_present("python3", "--version") {
+        return;
+    }
     let root = std::path::Path::new(env!("CARGO_TARGET_TMPDIR")).join("bibliography-reader");
     fs::create_dir_all(root.join("src/generated/nested")).unwrap();
     fs::write(
