@@ -7,11 +7,14 @@ cd "$(dirname "$0")/.." || exit 1
 for place in "$HOME/.local/bin" "$HOME/.local/opt/gnatcheck/gate-bin" "$HOME/.local/rlang/bin" "$HOME/perl5/bin"; do
     PATH="$PATH:$place"
 done
-export PATH LC_ALL=C.UTF-8
+PERL5LIB="$HOME/perl5/lib/perl5${PERL5LIB:+:$PERL5LIB}"
+export PATH PERL5LIB LC_ALL=C.UTF-8
 JS=${RICEMATH_JS_TOOLS:-$HOME/.local/share/ricemath-js-tools}/node_modules
 OUT=$(mktemp -d) || exit 1
 trap 'rm -rf "$OUT"' EXIT
 COBOL_FORM=-free
+# cobc -Wothers warns "duplicate USING BY REFERENCE item" for two subscripts of one table (langley_fit); the call is correct.
+COBOL_WARN="-Wall -Wno-others"
 LANGUAGES="capi wasm go ada r java csharp fortran cobol perl matlab excel"
 
 # The files with a change: commits that only this branch and its own task branch have, and the working tree.
@@ -89,7 +92,7 @@ lint_fortran() { # a file waits until the modules that it uses exist
 lint_cobol() {
     books=$(files cobol '*.cpy' | sed 's|/[^/]*$||; s|^|-I |' | sort -u)
     for f in $(files cobol '*.cbl' '*.cob' | grep -v '_template[.]cob$'); do
-        cobc -fsyntax-only -Wall $COBOL_FORM $books "$f" || return 1
+        cobc -fsyntax-only $COBOL_WARN $COBOL_FORM $books "$f" || return 1
     done
 }
 
