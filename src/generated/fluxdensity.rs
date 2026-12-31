@@ -157,6 +157,34 @@ mod tests {
     }
 
     #[test]
+    fn st_magnitude_forms() {
+        assert_eq!(st_magnitude_ratio(1_i64), super::super::st_magnitude(1.0));
+        let big = st_magnitude_ratio(9_007_199_254_740_993_i64);
+        assert_eq!(big.err(), Some(number::refused("flux_density")));
+    }
+
+    #[test]
+    fn flux_density_from_st_forms() {
+        assert_eq!(flux_density_from_st_ratio((211, 10)), super::super::flux_density_from_st(21.1));
+        let big = flux_density_from_st_ratio(9_007_199_254_740_993_i64);
+        assert_eq!(big.err(), Some(number::refused("magnitude")));
+    }
+
+    #[test]
+    fn flux_nu_from_lambda_forms() {
+        assert_eq!(flux_nu_from_lambda_ratio(1_i64, 5_000_i64), super::super::flux_nu_from_lambda(1.0, 5_000.0));
+        let big = flux_nu_from_lambda_ratio(9_007_199_254_740_993_i64, 5_000_i64);
+        assert_eq!(big.err(), Some(number::refused("flux_density")));
+    }
+
+    #[test]
+    fn flux_lambda_from_nu_forms() {
+        assert_eq!(flux_lambda_from_nu_ratio(1_i64, 5_000_i64), super::super::flux_lambda_from_nu(1.0, 5_000.0));
+        let big = flux_lambda_from_nu_ratio(9_007_199_254_740_993_i64, 5_000_i64);
+        assert_eq!(big.err(), Some(number::refused("flux_density")));
+    }
+
+    #[test]
     fn ab_magnitude_with_forms() {
         let single = ab_magnitude_with_f32(&Settings::DEFAULT, number::rounded(3_631.0));
         assert_eq!(single.unwrap().to_bits(), number::rounded(super::super::ab_magnitude_with(&Settings::DEFAULT, f64::from(number::rounded(3_631.0))).unwrap()).to_bits());

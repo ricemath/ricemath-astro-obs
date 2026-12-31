@@ -254,28 +254,28 @@ mod tests {
 
     #[test]
     fn dust_extinction_ratio_forms() {
-        let single = dust_extinction_ratio_f32(&CCM89.into(), number::rounded(0.549_450_549_450_549_5), number::rounded(3.1));
-        assert_eq!(single.unwrap().to_bits(), number::rounded(super::super::dust_extinction_ratio(&CCM89.into(), f64::from(number::rounded(0.549_450_549_450_549_5)), f64::from(number::rounded(3.1))).unwrap()).to_bits());
-        assert_eq!(dust_extinction_ratio_ratio(&CCM89.into(), (50, 91), (31, 10)), super::super::dust_extinction_ratio(&CCM89.into(), 0.549_450_549_450_549_5, 3.1));
-        let big = dust_extinction_ratio_ratio(&CCM89.into(), 9_007_199_254_740_993_i64, (31, 10));
+        let single = dust_extinction_ratio_f32(&crate::dust::CCM89.into(), number::rounded(0.549_450_549_450_549_5), number::rounded(3.1));
+        assert_eq!(single.unwrap().to_bits(), number::rounded(super::super::dust_extinction_ratio(&crate::dust::CCM89.into(), f64::from(number::rounded(0.549_450_549_450_549_5)), f64::from(number::rounded(3.1))).unwrap()).to_bits());
+        assert_eq!(dust_extinction_ratio_ratio(&crate::dust::CCM89.into(), (50, 91), (31, 10)), super::super::dust_extinction_ratio(&crate::dust::CCM89.into(), 0.549_450_549_450_549_5, 3.1));
+        let big = dust_extinction_ratio_ratio(&crate::dust::CCM89.into(), 9_007_199_254_740_993_i64, (31, 10));
         assert_eq!(big.err(), Some(number::refused("wavelength_um")));
     }
 
     #[test]
     fn dust_extinction_coefficient_forms() {
-        let single = dust_extinction_coefficient_f32(&CCM89.into(), number::rounded(0.55), number::rounded(3.1));
-        assert_eq!(single.unwrap().to_bits(), number::rounded(super::super::dust_extinction_coefficient(&CCM89.into(), f64::from(number::rounded(0.55)), f64::from(number::rounded(3.1))).unwrap()).to_bits());
-        assert_eq!(dust_extinction_coefficient_ratio(&CCM89.into(), (11, 20), (31, 10)), super::super::dust_extinction_coefficient(&CCM89.into(), 0.55, 3.1));
-        let big = dust_extinction_coefficient_ratio(&CCM89.into(), 9_007_199_254_740_993_i64, (31, 10));
+        let single = dust_extinction_coefficient_f32(&crate::dust::CCM89.into(), number::rounded(0.55), number::rounded(3.1));
+        assert_eq!(single.unwrap().to_bits(), number::rounded(super::super::dust_extinction_coefficient(&crate::dust::CCM89.into(), f64::from(number::rounded(0.55)), f64::from(number::rounded(3.1))).unwrap()).to_bits());
+        assert_eq!(dust_extinction_coefficient_ratio(&crate::dust::CCM89.into(), (11, 20), (31, 10)), super::super::dust_extinction_coefficient(&crate::dust::CCM89.into(), 0.55, 3.1));
+        let big = dust_extinction_coefficient_ratio(&crate::dust::CCM89.into(), 9_007_199_254_740_993_i64, (31, 10));
         assert_eq!(big.err(), Some(number::refused("wavelength_um")));
     }
 
     #[test]
     fn dust_extinction_magnitude_forms() {
-        let single = dust_extinction_magnitude_f32(&CCM89.into(), number::rounded(0.55), number::rounded(3.1), number::rounded(0.1));
-        assert_eq!(single.unwrap().to_bits(), number::rounded(super::super::dust_extinction_magnitude(&CCM89.into(), f64::from(number::rounded(0.55)), f64::from(number::rounded(3.1)), f64::from(number::rounded(0.1))).unwrap()).to_bits());
-        assert_eq!(dust_extinction_magnitude_ratio(&CCM89.into(), (11, 20), (31, 10), (1, 10)), super::super::dust_extinction_magnitude(&CCM89.into(), 0.55, 3.1, 0.1));
-        let big = dust_extinction_magnitude_ratio(&CCM89.into(), 9_007_199_254_740_993_i64, (31, 10), (1, 10));
+        let single = dust_extinction_magnitude_f32(&crate::dust::CCM89.into(), number::rounded(0.55), number::rounded(3.1), number::rounded(0.1));
+        assert_eq!(single.unwrap().to_bits(), number::rounded(super::super::dust_extinction_magnitude(&crate::dust::CCM89.into(), f64::from(number::rounded(0.55)), f64::from(number::rounded(3.1)), f64::from(number::rounded(0.1))).unwrap()).to_bits());
+        assert_eq!(dust_extinction_magnitude_ratio(&crate::dust::CCM89.into(), (11, 20), (31, 10), (1, 10)), super::super::dust_extinction_magnitude(&crate::dust::CCM89.into(), 0.55, 3.1, 0.1));
+        let big = dust_extinction_magnitude_ratio(&crate::dust::CCM89.into(), 9_007_199_254_740_993_i64, (31, 10), (1, 10));
         assert_eq!(big.err(), Some(number::refused("wavelength_um")));
     }
 
@@ -295,6 +295,15 @@ mod tests {
         assert_eq!(colour_excess_from_line_ratio_ratio((143, 50), (143, 50), (5, 2), (18, 5)), super::super::colour_excess_from_line_ratio(2.86, 2.86, 2.5, 3.6));
         let big = colour_excess_from_line_ratio_ratio(9_007_199_254_740_993_i64, (143, 50), (5, 2), (18, 5));
         assert_eq!(big.err(), Some(number::refused("observed_ratio")));
+    }
+
+    #[test]
+    fn stellar_colour_excess_forms() {
+        let single = stellar_colour_excess_f32(number::rounded(1.0), number::rounded(0.44));
+        assert_eq!(single.unwrap().to_bits(), number::rounded(super::super::stellar_colour_excess(f64::from(number::rounded(1.0)), f64::from(number::rounded(0.44))).unwrap()).to_bits());
+        assert_eq!(stellar_colour_excess_ratio(1_i64, (11, 25)), super::super::stellar_colour_excess(1.0, 0.44));
+        let big = stellar_colour_excess_ratio(9_007_199_254_740_993_i64, (11, 25));
+        assert_eq!(big.err(), Some(number::refused("nebular_colour_excess")));
     }
 
     #[test]

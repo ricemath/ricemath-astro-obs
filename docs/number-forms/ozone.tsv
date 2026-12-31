@@ -1,6 +1,6 @@
 function	f64	f32	uncertain	ratio	integer	formula	example	reason
 ozone_column_from_dobson	yes	native	yes	rounded	yes		1.0	
 ozone_optical_depth	yes	native	yes	rounded	yes		3.0, 300.0	
-ozone_cross_section_interpolated	yes	native	-	rounded	yes		&[500.0, 600.0, 700.0], &[2.0, 4.0, 3.0], 550.0	?
-ozone_optical_depth_from_table	yes	native	-	rounded	yes		&[500.0, 600.0], &[2.0, 4.0], 550.0, 300.0	?
+ozone_cross_section_interpolated	yes	native	-	rounded	yes		&[500.0, 600.0, 700.0], &[2.0, 4.0, 3.0], 550.0	uncertain: to do
+ozone_optical_depth_from_table	yes	native	-	rounded	yes		&[500.0, 600.0], &[2.0, 4.0], 550.0, 300.0	uncertain: to do
 ozone_extinction_magnitude	yes	native	yes	rounded	yes		0.1, 2.0	

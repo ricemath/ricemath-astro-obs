@@ -78,10 +78,31 @@ mod tests {
     use super::*;
 
     #[test]
+    fn refraction_from_apparent_forms() {
+        assert_eq!(refraction_from_apparent_ratio((1, 2), (1_000_293, 1_000_000)), super::super::refraction_from_apparent(0.5, 1.000_293));
+        let big = refraction_from_apparent_ratio(9_007_199_254_740_993_i64, (1_000_293, 1_000_000));
+        assert_eq!(big.err(), Some(number::refused("apparent_zenith")));
+    }
+
+    #[test]
+    fn refraction_from_true_forms() {
+        assert_eq!(refraction_from_true_ratio((1, 2), (1_000_293, 1_000_000)), super::super::refraction_from_true(0.5, 1.000_293));
+        let big = refraction_from_true_ratio(9_007_199_254_740_993_i64, (1_000_293, 1_000_000));
+        assert_eq!(big.err(), Some(number::refused("true_zenith")));
+    }
+
+    #[test]
     fn differential_refraction_forms() {
         assert_eq!(differential_refraction_ratio((1, 2), (1_000_293, 1_000_000), (10_003, 10_000)), super::super::differential_refraction(0.5, 1.000_293, 1.000_3));
         let big = differential_refraction_ratio(9_007_199_254_740_993_i64, (1_000_293, 1_000_000), (10_003, 10_000));
         assert_eq!(big.err(), Some(number::refused("true_zenith")));
+    }
+
+    #[test]
+    fn refraction_tan_series_forms() {
+        assert_eq!(refraction_tan_series_ratio((1, 2), (3, 10_000), 0_i64), super::super::refraction_tan_series(0.5, 0.000_3, 0.0));
+        let big = refraction_tan_series_ratio(9_007_199_254_740_993_i64, (3, 10_000), 0_i64);
+        assert_eq!(big.err(), Some(number::refused("apparent_zenith")));
     }
 
     #[test]

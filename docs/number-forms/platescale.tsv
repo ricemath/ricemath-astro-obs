@@ -1,7 +1,7 @@
 function	f64	f32	uncertain	ratio	integer	formula	example	reason
-plate_scale	yes	native	yes	rounded	yes		2.0_f64	
+plate_scale	yes	native	yes	exact	yes	1 / focal_length	2.0_f64	
 angular_size	yes	native	yes	rounded	yes		2.0_f64, 1.0	
-size_from_angle	yes	native	yes	rounded	yes		?	
+size_from_angle	yes	native	yes	rounded	yes		0.5, 2.0	
 focal_plane_angle	yes	native	yes	rounded	yes		2.0_f64, 2.0	
-focal_plane_offset	yes	native	yes	rounded	yes		?	
+focal_plane_offset	yes	native	yes	rounded	yes		0.5, 2.0	
 diffraction_limit	yes	native	yes	rounded	yes		5.5e-7_f64, 8.2	

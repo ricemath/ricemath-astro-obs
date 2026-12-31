@@ -75,6 +75,13 @@ mod tests {
     use super::*;
 
     #[test]
+    fn airmass_plane_parallel_forms() {
+        assert_eq!(airmass_plane_parallel_ratio((1, 2)), super::super::airmass_plane_parallel(0.5));
+        let big = airmass_plane_parallel_ratio(9_007_199_254_740_993_i64);
+        assert_eq!(big.err(), Some(number::refused("zenith")));
+    }
+
+    #[test]
     fn airmass_spherical_forms() {
         assert_eq!(airmass_spherical_ratio(0_i64, (31_855, 42)), super::super::airmass_spherical(0.0, 758.452_380_952_381));
         let big = airmass_spherical_ratio(9_007_199_254_740_993_i64, (31_855, 42));
@@ -92,6 +99,20 @@ mod tests {
     fn airmass_hardie_forms() {
         assert_eq!(airmass_hardie_ratio(0_i64), super::super::airmass_hardie(0.0));
         let big = airmass_hardie_ratio(9_007_199_254_740_993_i64);
+        assert_eq!(big.err(), Some(number::refused("zenith")));
+    }
+
+    #[test]
+    fn airmass_rozenberg_forms() {
+        assert_eq!(airmass_rozenberg_ratio((1, 2)), super::super::airmass_rozenberg(0.5));
+        let big = airmass_rozenberg_ratio(9_007_199_254_740_993_i64);
+        assert_eq!(big.err(), Some(number::refused("zenith")));
+    }
+
+    #[test]
+    fn airmass_kasten_young_forms() {
+        assert_eq!(airmass_kasten_young_ratio((1, 2)), super::super::airmass_kasten_young(0.5));
+        let big = airmass_kasten_young_ratio(9_007_199_254_740_993_i64);
         assert_eq!(big.err(), Some(number::refused("zenith")));
     }
 
