@@ -1,5 +1,5 @@
 //! Runs the Ada conformance program for the Measured overloads against
-//! `tests/data/uncertain_reference.tsv`. It skips when `gprbuild` is absent.
+//! `tests/data/uncertain_reference.tsv`. Outside the repository gate it skips when `gprbuild` is absent.
 
 mod tool_present;
 

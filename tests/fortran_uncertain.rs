@@ -1,6 +1,6 @@
 //! Builds the Fortran module with the measured generic interfaces, links it to the C library and
 //! runs the conformance program against `tests/data/uncertain_reference.tsv`. It skips when
-//! `gfortran` is absent. Also checks that the generated Fortran files match the generator.
+//! `gfortran` is absent outside the repository gate. Also checks that the generated Fortran files match the generator.
 
 mod tool_present;
 

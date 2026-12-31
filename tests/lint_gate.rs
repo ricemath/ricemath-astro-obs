@@ -271,3 +271,33 @@ with tempfile.TemporaryDirectory(prefix='lint-missing-') as tmp:
         String::from_utf8_lossy(&output.stderr)
     );
 }
+
+#[test]
+fn missing_program_fails_in_the_gate_and_is_optional_for_package_users() {
+    // Given an absent program, when checked, then only repository mode must fail.
+    if std::env::var_os("RICEMATH_MISSING_TOOL_PROBE").is_some() {
+        assert!(!tool_present::tool_present(
+            "ricemath-missing-tool-for-test",
+            "--version"
+        ));
+        return;
+    }
+    for (mode, success) in [("1", false), ("0", true)] {
+        let output = Command::new(std::env::current_exe().unwrap())
+            .args([
+                "--exact",
+                "missing_program_fails_in_the_gate_and_is_optional_for_package_users",
+            ])
+            .env("RICEMATH_MISSING_TOOL_PROBE", "1")
+            .env("RICEMATH_REPO_TESTS", mode)
+            .output()
+            .unwrap();
+        assert_eq!(output.status.success(), success);
+        if !success {
+            assert!(
+                String::from_utf8_lossy(&output.stdout)
+                    .contains("MISSING TOOL: ricemath-missing-tool-for-test")
+            );
+        }
+    }
+}

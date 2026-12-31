@@ -158,6 +158,14 @@ test("all missing programs are reported together before builds", (t) => {
   assert.doesNotMatch(result.stdout + result.stderr, /GATE GREEN|unexpected cargo invocation/);
 });
 
+test("program, target, module and component failures are reported together", (t) => {
+  const target = targets[0];
+  const result = runGate(t, { missingTool: "swift", missingTarget: target, module: "wheel", component: "fmt" });
+  for (const message of ["swift", `Rust target ${target}`, "Python module wheel", "Rust component rustfmt"]) {
+    rejected(result, `MISSING TOOL: ${message}`);
+  }
+});
+
 for (const target of targets) {
   test(`missing target ${target} fails before cargo`, (t) => {
     rejected(

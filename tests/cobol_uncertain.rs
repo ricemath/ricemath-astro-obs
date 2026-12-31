@@ -1,6 +1,6 @@
 //! Builds the COBOL -U entries (`RMUNC64`), links them to the C library and runs the conformance
 //! program against `tests/data/uncertain_reference.tsv` and the note example. It skips when `cobc`
-//! is absent. Also checks that the generated COBOL files match the generator and that the COBOL
+//! is absent outside the repository gate. Also checks that the generated COBOL files match the generator and that the COBOL
 //! page keeps plain usage before the uncertainty section.
 
 mod tool_present;
