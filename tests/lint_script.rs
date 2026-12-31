@@ -22,12 +22,14 @@ fn run(dir: &Path, program: &str, args: &[&str], path: &str) -> Output {
 /// A repository with the script, the folders capi and perl, and one clean commit known to origin.
 /// Returns the repository and the PATH with the false linters first.
 fn setup(name: &str) -> Option<(PathBuf, String)> {
-    let script = Path::new(env!("CARGO_MANIFEST_DIR")).join("tools/lint.sh");
-    if !script.parent().unwrap().is_dir() {
-        eprintln!("SKIP: tools/ is not in this tree");
+    let manifest = Path::new(env!("CARGO_MANIFEST_DIR"));
+    // The crate includes a few tools/ files, but no language folders or lint script.
+    if !manifest.join("capi").is_dir() {
+        eprintln!("SKIP: capi/ is not in this tree; lint script tests need the repository");
         return None;
     }
-    let text = fs::read_to_string(&script).expect("tools/lint.sh is missing");
+    let text = fs::read_to_string(manifest.join("tools/lint.sh"))
+        .expect("tools/lint.sh is missing");
     let root = Path::new(env!("CARGO_TARGET_TMPDIR")).join(name);
     let _ = fs::remove_dir_all(&root);
     let fake = root.join("fake-bin");
