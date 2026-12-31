@@ -2,9 +2,9 @@
 
 from __future__ import annotations
 
+from contextlib import redirect_stdout
+from io import StringIO
 from pathlib import Path
-import subprocess
-import sys
 
 
 def test_worked_examples_python_blocks_print_the_documented_results() -> None:
@@ -23,10 +23,7 @@ def test_worked_examples_python_blocks_print_the_documented_results() -> None:
         pairs.append((code, output))
     assert len(pairs) == 3
     for code, expected in pairs:
-        result = subprocess.run(
-            [sys.executable, "-c", code],
-            check=True,
-            capture_output=True,
-            text=True,
-        )
-        assert result.stdout.rstrip("\n") == expected
+        output = StringIO()
+        with redirect_stdout(output):
+            exec(compile(code, "worked-example", "exec"), {})
+        assert output.getvalue().rstrip("\n") == expected
