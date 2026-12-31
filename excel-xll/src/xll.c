@@ -192,6 +192,8 @@ static void text(XLOPER12 *operand, XCHAR buffer[256], const char *ascii) {
     for (uint64_t i = 0; i < length; ++i) { buffer[i + 1] = (unsigned char)ascii[i]; }
     buffer[0] = (XCHAR)length; operand->val.str = buffer; operand->xltype = xltypeStr;
 }
+#include "metadata.h"
+
 static int register_udf(XLOPER12 *module, const char *procedure, const char *type,
                         const char *name, const char *help, const char *arguments, int arity) {
     XLOPER12 values[40] = {0}; XLOPER12 *args[40]; XCHAR strings[39][256] = {{0}};
@@ -215,6 +217,7 @@ XLL_EXPORT int __stdcall xlAutoOpen(void) {
     XLOPER12 module = {0};
     if (callback(xlGetName, 0, NULL, &module) != xlretSuccess) { return 0; }
     int success = 1;
+#define TYPE_0 "Q$"
 #define TYPE_1 "QB$"
 #define TYPE_2 "QBB$"
 #define TYPE_3 "QBBB$"
@@ -243,6 +246,9 @@ XLL_EXPORT int __stdcall xlAutoOpen(void) {
 #define UDFU(fn, id, shape, help, args) {"xll_" #fn "_u", TYPE_U##shape, "ASTROOBS." #id, help, args},
 #include "udf_u_list.h"
 #undef UDFU
+#define UDFM(fn, id, shape, help, args) {"xll_" #fn, TYPE_##shape, "ASTROOBS." #id, help, args},
+#include "udf_meta_list.h"
+#undef UDFM
     };
     for (size_t i = 0; i < sizeof(rows) / sizeof(*rows); ++i) {
         if (!register_udf(&module, rows[i].procedure, rows[i].type, rows[i].name, rows[i].help,
