@@ -3,15 +3,14 @@
 Usage: check_language_functions.py [--write | --self-test | --exports LIBRARY.so]
 docs/language-coverage.md has the exceptions: a table with rows `| language | function | reason |`.
 The function may be a pattern (`*_u`). A reason such as "later" is refused.
-tools/language_gaps/LANGUAGE.txt has the functions of one language that are not written yet: one name on
-each line, after a comment line. A language with no gap has no file. A list only becomes shorter:
+tools/language_gaps/LANGUAGE.txt has the functions of one language that are not written yet:
+one name on each line, after a comment line. A language with no gap has no file. A list only becomes shorter:
 --write changes only the file of a language whose list changes, removes an empty file, and makes
 the folder when there is none. A file tools/language_gaps.txt is an error.
 --exports compares the header with the names in the compiled C library.
 """
 
 import re
-import shutil
 import subprocess
 import sys
 import tempfile
@@ -221,9 +220,9 @@ def gaps_self_test() -> list[str]:
 
 def merge_self_test(repo: Path) -> list[str]:
     """Two branches that take the same function from two languages merge with no conflict."""
-    if shutil.which("git") is None:
+    if not Path("/usr/bin/git").is_file():
         return []
-    git = ["git", "-c", "user.name=t", "-c", "user.email=t@example.org", "-C", str(repo)]
+    git = ["/usr/bin/git", "-c", "user.name=t", "-c", "user.email=t@example.org", "-C", str(repo)]
 
     def run(*args: str) -> bool:
         return subprocess.run([*git, *args], capture_output=True, check=False).returncode == 0
