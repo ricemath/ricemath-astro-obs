@@ -4,7 +4,7 @@
 
 ## In plain words
 
-This library does the sums that a person who watches the night sky needs. It tells you how much light the air takes from a star. It tells you how long a camera must look at a faint object. It tells you how much sky one pixel covers. Each function takes plain numbers and gives back one number or an error.
+This library does the sums that a person who watches the night sky needs. It tells you how much light the air takes from a star. It tells you how long a camera must look at a faint object. It tells you how much sky one pixel covers. Each function has a plain `f64` form, a `name_f32` form that calculates in `f64` and rounds once, a `name_u` form for measured numbers, and a `name_ratio` form for integers and exact ratios. For example, `airmass_plane_parallel(pi / 3)` and its `_f32` form give `2.0`; `airmass_plane_parallel_u` gives measured results; `plate_scale_ratio(2_i64)` gives the exact ratio `1/2`. An integer that `f64` cannot hold is an error. The full list is in `docs/number-forms.tsv`.
 
 The Fortran and COBOL pages offer every function of this page. The gate builds and runs their tests against the C library (`CONFORMANCE OK 95 rows` for Fortran, `CONFORMANCE OK` and `NOTE EXAMPLE OK` for COBOL). In COBOL, `langley_fit` takes the airmass list and then the magnitude list of equal length in one table; the result is the slope (magnitude per airmass) or the intercept (magnitude).
 
