@@ -119,7 +119,7 @@ def differing_file() -> None:
 
 
 def generated_forms_use_plain_citations() -> None:
-    """Generated forms inherit citations; handwritten suffixes still require entries."""
+    """Check inherited citations while still requiring entries for handwritten suffixes."""
     tool = load_tool()
     root = sample({
         "src/generated/m.rs": "pub fn alpha_ratio() {}\npub fn alpha_f32() {}\n",
