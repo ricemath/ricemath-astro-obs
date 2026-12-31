@@ -609,7 +609,8 @@ pub fn magnitude_error_from_snr<T: Float>(snr: T) -> Result<T, Error> {
 }
 
 use crate::uncertain::{
-    Limit, Measured, Propagated, Uncertain, UncertainError, narrow, propagate_with,
+    Limit, Measured, Propagated, PropagationPolicy, Uncertain, UncertainError, narrow,
+    propagate_with,
 };
 
 fn magnitude_from_flux_ratio_core(
@@ -628,14 +629,16 @@ fn magnitude_from_flux_ratio_core(
     let x = magnitude_from_flux_ratio(v[0])?;
     propagate_with(
         &LIMITS,
-        &REASONS,
+        PropagationPolicy {
+            reasons: &REASONS,
+            tolerant,
+            extra: None,
+        },
         x,
         magnitude_from_flux_ratio_gradient(v),
         value,
         std_dev,
         correlation,
-        tolerant,
-        None,
     )
 }
 
@@ -785,14 +788,16 @@ fn flux_ratio_from_magnitude_core(
     let x = flux_ratio_from_magnitude(v[0])?;
     propagate_with(
         &LIMITS,
-        &REASONS,
+        PropagationPolicy {
+            reasons: &REASONS,
+            tolerant,
+            extra: None,
+        },
         x,
         flux_ratio_from_magnitude_gradient(v),
         value,
         std_dev,
         correlation,
-        tolerant,
-        None,
     )
 }
 
@@ -961,14 +966,16 @@ fn magnitude_sum_core(
     let x = magnitude_sum(v[0], v[1])?;
     propagate_with(
         &LIMITS,
-        &REASONS,
+        PropagationPolicy {
+            reasons: &REASONS,
+            tolerant,
+            extra: None,
+        },
         x,
         magnitude_sum_gradient(v),
         value,
         std_dev,
         correlation,
-        tolerant,
-        None,
     )
 }
 
@@ -1137,14 +1144,16 @@ fn distance_modulus_core(
     let x = distance_modulus(v[0])?;
     propagate_with(
         &LIMITS,
-        &REASONS,
+        PropagationPolicy {
+            reasons: &REASONS,
+            tolerant,
+            extra: None,
+        },
         x,
         distance_modulus_gradient(v),
         value,
         std_dev,
         correlation,
-        tolerant,
-        None,
     )
 }
 
@@ -1295,14 +1304,16 @@ fn distance_from_modulus_core(
     let x = distance_from_modulus(v[0])?;
     propagate_with(
         &LIMITS,
-        &REASONS,
+        PropagationPolicy {
+            reasons: &REASONS,
+            tolerant,
+            extra: None,
+        },
         x,
         distance_from_modulus_gradient(v),
         value,
         std_dev,
         correlation,
-        tolerant,
-        None,
     )
 }
 
@@ -1463,14 +1474,16 @@ fn absolute_magnitude_core(
     let x = absolute_magnitude(v[0], v[1])?;
     propagate_with(
         &LIMITS,
-        &REASONS,
+        PropagationPolicy {
+            reasons: &REASONS,
+            tolerant,
+            extra: None,
+        },
         x,
         absolute_magnitude_gradient(v),
         value,
         std_dev,
         correlation,
-        tolerant,
-        None,
     )
 }
 
@@ -1643,14 +1656,16 @@ fn magnitude_per_pixel_core(
     let x = magnitude_per_pixel(v[0], v[1])?;
     propagate_with(
         &LIMITS,
-        &REASONS,
+        PropagationPolicy {
+            reasons: &REASONS,
+            tolerant,
+            extra: None,
+        },
         x,
         magnitude_per_pixel_gradient(v),
         value,
         std_dev,
         correlation,
-        tolerant,
-        None,
     )
 }
 
@@ -1826,14 +1841,16 @@ fn count_rate_core(
     let x = count_rate(v[0], v[1])?;
     propagate_with(
         &LIMITS,
-        &REASONS,
+        PropagationPolicy {
+            reasons: &REASONS,
+            tolerant,
+            extra: None,
+        },
         x,
         count_rate_gradient(v),
         value,
         std_dev,
         correlation,
-        tolerant,
-        None,
     )
 }
 
@@ -2008,14 +2025,16 @@ fn surface_brightness_core(
     let x = surface_brightness(v[0], v[1])?;
     propagate_with(
         &LIMITS,
-        &REASONS,
+        PropagationPolicy {
+            reasons: &REASONS,
+            tolerant,
+            extra: None,
+        },
         x,
         surface_brightness_gradient(v),
         value,
         std_dev,
         correlation,
-        tolerant,
-        None,
     )
 }
 
@@ -2187,14 +2206,16 @@ fn apparent_magnitude_core(
     let x = apparent_magnitude(v[0], v[1])?;
     propagate_with(
         &LIMITS,
-        &REASONS,
+        PropagationPolicy {
+            reasons: &REASONS,
+            tolerant,
+            extra: None,
+        },
         x,
         apparent_magnitude_gradient(v),
         value,
         std_dev,
         correlation,
-        tolerant,
-        None,
     )
 }
 
@@ -2356,14 +2377,16 @@ fn magnitude_error_from_snr_core(
     let x = magnitude_error_from_snr(v[0])?;
     propagate_with(
         &LIMITS,
-        &REASONS,
+        PropagationPolicy {
+            reasons: &REASONS,
+            tolerant,
+            extra: None,
+        },
         x,
         magnitude_error_from_snr_gradient(v),
         value,
         std_dev,
         correlation,
-        tolerant,
-        None,
     )
 }
 
@@ -2495,3 +2518,8 @@ pub fn magnitude_error_from_snr_u_f32(
     )?;
     narrow(x, p.output)
 }
+
+#[rustfmt::skip]
+#[path = "generated/magnitude.rs"]
+mod forms;
+pub use forms::*;

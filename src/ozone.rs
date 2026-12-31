@@ -364,7 +364,8 @@ pub fn ozone_extinction_magnitude<T: Float>(optical_depth: T, airmass: T) -> Res
 }
 
 use crate::uncertain::{
-    Limit, Measured, Propagated, Uncertain, UncertainError, narrow, propagate_with,
+    Limit, Measured, Propagated, PropagationPolicy, Uncertain, UncertainError, narrow,
+    propagate_with,
 };
 
 fn ozone_column_from_dobson_core(
@@ -383,14 +384,16 @@ fn ozone_column_from_dobson_core(
     let x = ozone_column_from_dobson(v[0])?;
     propagate_with(
         &LIMITS,
-        &REASONS,
+        PropagationPolicy {
+            reasons: &REASONS,
+            tolerant,
+            extra: None,
+        },
         x,
         ozone_column_from_dobson_gradient(v),
         value,
         std_dev,
         correlation,
-        tolerant,
-        None,
     )
 }
 
@@ -550,14 +553,16 @@ fn ozone_optical_depth_core(
     let x = ozone_optical_depth(v[0], v[1])?;
     propagate_with(
         &LIMITS,
-        &REASONS,
+        PropagationPolicy {
+            reasons: &REASONS,
+            tolerant,
+            extra: None,
+        },
         x,
         ozone_optical_depth_gradient(v),
         value,
         std_dev,
         correlation,
-        tolerant,
-        None,
     )
 }
 
@@ -732,14 +737,16 @@ fn ozone_extinction_magnitude_core(
     let x = ozone_extinction_magnitude(v[0], v[1])?;
     propagate_with(
         &LIMITS,
-        &REASONS,
+        PropagationPolicy {
+            reasons: &REASONS,
+            tolerant,
+            extra: None,
+        },
         x,
         ozone_extinction_magnitude_gradient(v),
         value,
         std_dev,
         correlation,
-        tolerant,
-        None,
     )
 }
 
@@ -887,3 +894,8 @@ pub fn ozone_extinction_magnitude_u_f32(
     )?;
     narrow(x, p.output)
 }
+
+#[rustfmt::skip]
+#[path = "generated/ozone.rs"]
+mod forms;
+pub use forms::*;

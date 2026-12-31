@@ -131,7 +131,8 @@ def main() -> int:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("source", nargs="?", type=Path, default=ROOT / "src")
     source = parser.parse_args().source.resolve()
-    files = sorted(source.rglob("*.rs"))
+    # Number forms derive their documentation from the checked plain functions.
+    files = sorted(p for p in source.rglob("*.rs") if not p.is_relative_to(source / "generated"))
     if not files:
         print(f"check_fn_docs: {source}: no Rust source files")
         return 1

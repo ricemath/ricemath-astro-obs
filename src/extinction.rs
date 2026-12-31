@@ -1970,3 +1970,8 @@ pub fn rayleigh_optical_depth_u_f32(
     )?;
     narrow(x, p.output)
 }
+
+#[rustfmt::skip]
+#[path = "generated/extinction.rs"]
+mod forms;
+pub use forms::*;

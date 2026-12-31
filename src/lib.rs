@@ -84,32 +84,54 @@ pub use number::{ExactNumber, Fraction};
 pub use types::LineFit;
 
 pub use airmass::{
-    airmass_hardie, airmass_kasten_young, airmass_pickering, airmass_plane_parallel,
-    airmass_rozenberg, airmass_spherical, airmass_young, airmass_young_irvine,
+    airmass_hardie, airmass_hardie_ratio, airmass_kasten_young, airmass_kasten_young_ratio,
+    airmass_pickering, airmass_pickering_ratio, airmass_plane_parallel,
+    airmass_plane_parallel_ratio, airmass_rozenberg, airmass_rozenberg_ratio, airmass_spherical,
+    airmass_spherical_ratio, airmass_young, airmass_young_irvine, airmass_young_irvine_ratio,
+    airmass_young_ratio,
 };
-pub use chapman::airmass_exponential;
+pub use chapman::{airmass_exponential, airmass_exponential_ratio};
 pub use extinction::{
-    extinction_from_optical_depth, extra_atmospheric_magnitude, langley_fit, observed_magnitude,
-    optical_depth_from_extinction, transmission,
+    extinction_from_optical_depth, extinction_from_optical_depth_ratio,
+    extra_atmospheric_magnitude, extra_atmospheric_magnitude_ratio, langley_fit, langley_fit_ratio,
+    observed_magnitude, observed_magnitude_ratio, optical_depth_from_extinction,
+    optical_depth_from_extinction_ratio, transmission, transmission_ratio,
 };
 pub use fluxdensity::{
-    ab_magnitude, flux_density_from_ab, flux_density_from_st, flux_lambda_from_nu,
-    flux_nu_from_lambda, st_magnitude,
+    ab_magnitude, ab_magnitude_ratio, flux_density_from_ab, flux_density_from_ab_ratio,
+    flux_density_from_st, flux_density_from_st_ratio, flux_lambda_from_nu,
+    flux_lambda_from_nu_ratio, flux_nu_from_lambda, flux_nu_from_lambda_ratio, st_magnitude,
+    st_magnitude_ratio,
 };
-pub use horizon::{hour_angle_at_zenith_distance, parallactic_angle, zenith_distance};
+pub use horizon::{
+    hour_angle_at_zenith_distance, hour_angle_at_zenith_distance_ratio, parallactic_angle,
+    parallactic_angle_ratio, zenith_distance, zenith_distance_ratio,
+};
 pub use magnitude::{
-    absolute_magnitude, count_rate, distance_from_modulus, distance_modulus,
-    flux_ratio_from_magnitude, magnitude_from_flux_ratio, magnitude_per_pixel, magnitude_sum,
+    absolute_magnitude, absolute_magnitude_ratio, count_rate, count_rate_ratio,
+    distance_from_modulus, distance_from_modulus_ratio, distance_modulus, distance_modulus_ratio,
+    flux_ratio_from_magnitude, flux_ratio_from_magnitude_ratio, magnitude_from_flux_ratio,
+    magnitude_from_flux_ratio_ratio, magnitude_per_pixel, magnitude_per_pixel_ratio, magnitude_sum,
+    magnitude_sum_ratio,
 };
 pub use platescale::{
-    angular_size, diffraction_limit, focal_plane_angle, focal_plane_offset, plate_scale,
-    size_from_angle,
+    angular_size, angular_size_ratio, diffraction_limit, diffraction_limit_ratio,
+    focal_plane_angle, focal_plane_angle_ratio, focal_plane_offset, focal_plane_offset_ratio,
+    plate_scale, plate_scale_ratio, size_from_angle, size_from_angle_ratio,
 };
 pub use refraction::{
-    differential_refraction, refraction_from_apparent, refraction_from_true, refraction_tan_series,
+    differential_refraction, differential_refraction_ratio, refraction_from_apparent,
+    refraction_from_apparent_ratio, refraction_from_true, refraction_from_true_ratio,
+    refraction_tan_series, refraction_tan_series_ratio,
 };
-pub use seeing::{dawes_limit, seeing_fwhm_fried, seeing_fwhm_power};
-pub use snr::{exposure_time, limiting_source_rate, signal_to_noise};
+pub use seeing::{
+    dawes_limit, dawes_limit_ratio, seeing_fwhm_fried, seeing_fwhm_fried_ratio, seeing_fwhm_power,
+    seeing_fwhm_power_ratio,
+};
+pub use snr::{
+    exposure_time, exposure_time_ratio, limiting_source_rate, limiting_source_rate_ratio,
+    signal_to_noise, signal_to_noise_ratio,
+};
 
 /// The crate version, from `Cargo.toml`.
 ///

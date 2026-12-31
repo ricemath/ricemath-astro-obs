@@ -19,6 +19,14 @@ fn check(source: &str) -> std::process::Output {
     let nested = temporary.join("nested");
     std::fs::create_dir_all(&nested).unwrap();
     std::fs::write(nested.join("sample.rs"), source).unwrap();
+    let generated = temporary.join("generated/nested");
+    std::fs::create_dir_all(&generated).unwrap();
+    std::fs::write(generated.join("forms.rs"), "pub fn sample_ratio() {}\n").unwrap();
+    std::fs::write(
+        temporary.join("generated/forms.rs"),
+        "pub fn sample_f32() {}\n",
+    )
+    .unwrap();
     let result = Command::new("python3")
         .arg("-I")
         .arg(root.join("tools/lint/check_fn_docs.py"))
@@ -132,4 +140,19 @@ fn given_current_crate_when_checked_then_passes() {
         .output()
         .unwrap();
     assert!(output.status.success(), "{output:?}");
+}
+
+#[test]
+fn given_generated_forms_when_checked_then_only_handwritten_docs_are_required() {
+    if python_missing() {
+        return;
+    }
+    let output = check(&format!("{SECTIONS}pub fn manual_f32() {{}}\n"));
+    assert!(output.status.success(), "{output:?}");
+    for name in ["manual_f32", "manual_ratio"] {
+        let output = check(&format!("pub fn {name}() {{}}\n"));
+        let message = String::from_utf8(output.stdout).unwrap();
+        assert_eq!(output.status.code(), Some(1));
+        assert!(message.contains(name), "{message}");
+    }
 }

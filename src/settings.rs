@@ -1144,3 +1144,8 @@ impl fmt::Display for Num {
         }
     }
 }
+
+#[rustfmt::skip]
+#[path = "generated/settings.rs"]
+mod forms;
+pub use forms::*;

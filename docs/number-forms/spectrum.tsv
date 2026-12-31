@@ -1,0 +1,17 @@
+function	f64	f32	uncertain	ratio	integer	formula	example	reason
+air_refractivity	yes	rounded	-	rounded	yes		&crate::spectrum::AIR_CIDDOR_1996, 5000.0	uncertain: to do
+air_wavelength_from_vacuum	yes	rounded	-	rounded	yes		&crate::spectrum::AIR_IUGG_1999, 5000.0	uncertain: to do
+vacuum_wavelength_from_air	yes	rounded	-	rounded	yes		&crate::spectrum::AIR_EDLEN_1953, 6562.8	uncertain: to do
+velocity_from_redshift	yes	rounded	-	rounded	yes		VelocityConvention::Radio, 1.0	uncertain: to do
+redshift_from_velocity	yes	rounded	-	rounded	yes		VelocityConvention::Relativistic, 30000.0	uncertain: to do
+velocity_from_wavelength	yes	rounded	-	rounded	yes		VelocityConvention::Optical, 6600.0, 6562.8	uncertain: to do
+line_width_km_s	yes	rounded	-	exact	yes	299792458 * width / (1000 * wavelength)	1.0, 5000.0	uncertain: to do
+line_width_intrinsic	yes	rounded	-	rounded	yes		5.0, 3.0	uncertain: to do
+k_correction_power_law	yes	rounded	-	rounded	yes		0.0, 0.5	uncertain: to do
+log10_nu_l_nu	yes	rounded	-	rounded	yes		1.0, 5000.0, 1.0e6	uncertain: to do
+air_refractivity_with	yes	rounded	-	rounded	yes		&Settings::DEFAULT, 5000.0	uncertain: to do
+air_wavelength_from_vacuum_with	yes	rounded	-	rounded	yes		&Settings::DEFAULT, 5000.0	uncertain: to do
+vacuum_wavelength_from_air_with	yes	rounded	-	rounded	yes		&Settings::DEFAULT, 5000.0	uncertain: to do
+velocity_from_redshift_with	yes	rounded	-	rounded	yes		&Settings::DEFAULT, 0.1	uncertain: to do
+redshift_from_velocity_with	yes	rounded	-	rounded	yes		&Settings::DEFAULT, 0.0	uncertain: to do
+velocity_from_wavelength_with	yes	rounded	-	rounded	yes		&Settings::DEFAULT, 5000.0, 5000.0	uncertain: to do

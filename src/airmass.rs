@@ -819,6 +819,11 @@ pub fn airmass_pickering<T: Float>(zenith: T) -> Result<T, Error> {
     value(T::ONE / (arg_deg * T::PI / T::from(180_u16)).sin())
 }
 
+#[rustfmt::skip]
+#[path = "generated/airmass.rs"]
+mod forms;
+pub use forms::*;
+
 #[cfg(test)]
 mod tests {
     use super::{airmass_plane_parallel, airmass_spherical};

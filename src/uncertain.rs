@@ -218,27 +218,33 @@ pub(crate) fn propagate<const N: usize>(
     })
 }
 
-/// Rounds an `f64` standard deviation once to `f32`; the value is the plain `f32` result.
+/// Derivative handling and additional warnings for a propagated result.
+#[derive(Clone, Copy)]
+pub(crate) struct PropagationPolicy<'a, const N: usize> {
+    pub(crate) reasons: &'a [&'static str; N],
+    pub(crate) tolerant: bool,
+    pub(crate) extra: Option<&'static str>,
+}
+
 /// The shared end of a `_u` or `_propagate` call of the functions with a seam or a point without a
 /// single slope. With `tolerant` (the `_u` forms) a derivative that is not finite is not used when
 /// its input is exact; with a standard deviation above 0 it makes the output unavailable, with a
 /// reason that names the input. `extra` names an input for a `near_limit` warning that the limits
 /// of the inputs do not show.
-#[expect(
-    clippy::too_many_arguments,
-    reason = "kept: one shared end for all the uncertain forms; a parameter struct would change every caller outside this row; each argument is a distinct part of the call"
-)]
 pub(crate) fn propagate_with<const N: usize>(
     limits: &[Limit; N],
-    reasons: &[&'static str; N],
+    policy: PropagationPolicy<'_, N>,
     x: f64,
     gradient: [f64; N],
     value: [f64; N],
     std_dev: [f64; N],
     correlation: Option<&[[f64; N]; N]>,
-    tolerant: bool,
-    extra: Option<&'static str>,
 ) -> Result<Propagated<f64, N>, UncertainError> {
+    let PropagationPolicy {
+        reasons,
+        tolerant,
+        extra,
+    } = policy;
     let mut g = gradient;
     if tolerant && std_dev.iter().all(|s| s.is_finite() && *s >= 0.0) {
         for ((gi, s), reason) in g.iter_mut().zip(std_dev.iter()).zip(reasons.iter()) {
@@ -262,6 +268,7 @@ pub(crate) fn propagate_with<const N: usize>(
     Ok(p)
 }
 
+/// Rounds an `f64` standard deviation once to `f32`; the value is the plain `f32` result.
 #[expect(
     clippy::cast_possible_truncation,
     reason = "kept: the one rounding of an f64 result to f32 is the intent and no checked conversion rounds the same way"

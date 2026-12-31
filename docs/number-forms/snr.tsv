@@ -1,0 +1,7 @@
+function	f64	f32	uncertain	ratio	integer	formula	example	reason
+signal_to_noise	yes	native	yes	rounded	yes		4.0_f64, 0.0, 0.0, 0.0, 1.0, 1.0	
+exposure_time	yes	native	yes	rounded	yes		2.0_f64, 4.0, 0.0, 0.0, 0.0, 1.0	
+limiting_source_rate	yes	native	yes	rounded	yes		2.0_f64, 1.0, 0.0, 0.0, 0.0, 1.0	
+signal_to_noise_ccd	yes	native	yes	rounded	yes		4.0_f64, 0.0, 0.0, 0.0, 0.0, 1.0, 1.0, 1.0	
+exposure_time_ccd	yes	native	yes	rounded	yes		2.0_f64, 4.0, 0.0, 0.0, 0.0, 0.0, 1.0, 1.0	
+limiting_source_rate_ccd	yes	native	yes	rounded	yes		2.0_f64, 1.0, 0.0, 0.0, 0.0, 0.0, 1.0, 1.0	
