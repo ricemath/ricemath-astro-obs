@@ -2,12 +2,13 @@
 
 from __future__ import annotations
 
-import contextlib
-import io
 from pathlib import Path
+import subprocess
+import sys
 
 
 def test_worked_examples_python_blocks_print_the_documented_results() -> None:
+    """Run each documented Python program and compare its output block."""
     page = Path(__file__).resolve().parents[2] / "docs/pages/examples.md"
     if not page.parent.is_dir():
         print("SKIP: docs/pages is not included in this package")
@@ -22,7 +23,12 @@ def test_worked_examples_python_blocks_print_the_documented_results() -> None:
         pairs.append((code, output))
     assert len(pairs) == 3
     for code, expected in pairs:
-        stream = io.StringIO()
-        with contextlib.redirect_stdout(stream):
-            exec(compile(code, str(page), "exec"), {})
-        assert stream.getvalue().rstrip("\n") == expected
+        result = subprocess.run(
+            [sys.executable, "-c", code],
+            check=True,
+            capture_output=True,
+            text=True,
+            timeout=10,
+            cwd=page.parents[2],
+        )
+        assert result.stdout.rstrip("\n") == expected
