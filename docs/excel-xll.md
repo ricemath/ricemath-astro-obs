@@ -61,7 +61,7 @@ The XLL cannot run in Excel web or on Mac, or in 32-bit Excel.
 
 ## Functions
 
-All 56 registered Excel names are below. Arguments appear in formula order;
+The numerical worksheet functions are listed below. Arguments appear in formula order;
 the last column gives the double-precision C function. The common C output and
 error-detail pointers are handled by the XLL; do not pass them in a formula.
 There are no enum-valued worksheet inputs. All scalar inputs must be finite.
