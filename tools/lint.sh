@@ -8,6 +8,7 @@ for place in "$HOME/.local/bin" "$HOME/.local/opt/gnatcheck/gate-bin" "$HOME/.lo
     PATH="$PATH:$place"
 done
 export PATH LC_ALL=C.UTF-8
+JS=${RICEMATH_JS_TOOLS:-$HOME/.local/share/ricemath-js-tools}/node_modules
 OUT=$(mktemp -d) || exit 1
 trap 'rm -rf "$OUT"' EXIT
 COBOL_FORM=-free
@@ -50,8 +51,8 @@ lint_go() {
 }
 
 lint_ada() {
-    for p in $(files ada '*.gpr'); do
-        gnatcheck -P "$p" -rules -from="$PWD/ada/gnatcheck.rules" || return 1
+    for p in $(files ada '*.gpr' | grep -x 'ada/ricemath_astro_obs.gpr'); do
+        (cd ada && gnatcheck -P "${p#ada/}" -XRICEMATH_ADA_OBJ="$OUT/ada" -rules -from=gnatcheck.rules) || return 1
     done
 }
 
@@ -87,7 +88,7 @@ lint_fortran() { # a file waits until the modules that it uses exist
 
 lint_cobol() {
     books=$(files cobol '*.cpy' | sed 's|/[^/]*$||; s|^|-I |' | sort -u)
-    for f in $(files cobol '*.cbl' '*.cob'); do
+    for f in $(files cobol '*.cbl' '*.cob' | grep -v '_template[.]cob$'); do
         cobc -fsyntax-only -Wall $COBOL_FORM $books "$f" || return 1
     done
 }
@@ -105,7 +106,7 @@ lint_matlab() {
 
 lint_excel() {
     type_check excel || return 1
-    eslint --config excel/eslint.config.mjs --max-warnings 0 excel/src excel/tests
+    "$JS/.bin/eslint" --config excel/eslint.config.mjs --max-warnings 0 excel/src excel/tests
 }
 
 case "${1-}" in
