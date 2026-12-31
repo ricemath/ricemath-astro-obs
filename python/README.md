@@ -18,9 +18,9 @@ pip install pyrmathastroobs
 
 | Platform | Package | State |
 | --- | --- | --- |
-| Linux, macOS and Windows (CPython 3.11 or later) | wheels (abi3) | on PyPI |
-| Any other platform that has Rust (for example FreeBSD, riscv64 or ppc64le) | source package | not on PyPI yet |
-| Free-threaded Python 3.14t | wheels built with the `free-threaded` feature | built by the workflow, not on PyPI yet |
+| Linux, macOS and Windows (CPython 3.11 or later) | wheels (abi3) | from PyPI, for this version |
+| Any other platform that has Rust (for example FreeBSD, riscv64 or ppc64le) | source package | built from the source |
+| Free-threaded Python 3.14t | wheels built with the `free-threaded` feature | built by the workflow |
 
 Import the package in your program:
 
