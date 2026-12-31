@@ -37,11 +37,13 @@ The same library exists for other languages. Use the Languages line at the top o
 - Python: `pip install pyrmathastroobs`. See [docs/python.md](https://github.com/ricemath/ricemath-astro-obs/blob/main/docs/python.md).
 - JavaScript, Node 22 or later: `npm install @ricemath/astro-obs`. See [docs/wasm.md](https://github.com/ricemath/ricemath-astro-obs/blob/main/docs/wasm.md).
 - Go: `go get ricemath.com/astro-obs@v0.1.2`. To build from a checkout instead, see [docs/go.md](https://github.com/ricemath/ricemath-astro-obs/blob/main/docs/go.md) shows.
-- Ada: not yet in the Alire index. Build from a checkout, as [docs/ada.md](https://github.com/ricemath/ricemath-astro-obs/blob/main/docs/ada.md) shows.
+- Ada: build from a checkout, as [docs/ada.md](https://github.com/ricemath/ricemath-astro-obs/blob/main/docs/ada.md) shows.
 - Perl: `cpanm Math::RiceMath::AstroObs`. See [docs/perl.md](https://github.com/ricemath/ricemath-astro-obs/blob/main/docs/perl.md) for the native library setup.
 - C, MATLAB and Octave, Excel: in this repository, in no package registry. Build from a checkout. See [docs/c-api.md](https://github.com/ricemath/ricemath-astro-obs/blob/main/docs/c-api.md), [docs/perl.md](https://github.com/ricemath/ricemath-astro-obs/blob/main/docs/perl.md), [docs/matlab.md](https://github.com/ricemath/ricemath-astro-obs/blob/main/docs/matlab.md), [docs/excel.md](https://github.com/ricemath/ricemath-astro-obs/blob/main/docs/excel.md) and [docs/excel-xll.md](https://github.com/ricemath/ricemath-astro-obs/blob/main/docs/excel-xll.md).
 
 ## Quick start
+
+See [worked examples](docs/pages/examples.md) for common observing calculations in Rust and Python.
 
 A program that gets a result:
 
