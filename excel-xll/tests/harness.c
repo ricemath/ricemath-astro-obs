@@ -228,7 +228,7 @@ int main(int argc, char **argv) {
         check(close() == 1, "xlAutoClose");
     }
     check(FreeLibrary(module) != 0, "FreeLibrary");
-    printf("XLL: %zu registrations, C-bit checks for every UDF, 4 invalid inputs; %u failures\n",
-           sizeof(names) / sizeof(*names), failures);
+    printf("XLL: %u registrations, C-bit checks for every UDF, 4 invalid inputs; %u failures\n",
+           (unsigned)(sizeof(names) / sizeof(*names)), failures);
     return failures == 0 ? 0 : 1;
 }
