@@ -33,7 +33,10 @@ for fault in reader['check_lists'](register):
 ";
     let output = Command::new("python3")
         .args(["-I", "-c", script])
-        .arg(concat!(env!("CARGO_MANIFEST_DIR"), "/tools/bibliography.py"))
+        .arg(concat!(
+            env!("CARGO_MANIFEST_DIR"),
+            "/tools/bibliography.py"
+        ))
         .arg(root)
         .output()
         .unwrap();
