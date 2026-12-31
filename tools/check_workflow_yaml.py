@@ -14,7 +14,11 @@ def problems(name: str, text: str) -> list[str]:
         document = yaml.safe_load(text)
     except yaml.YAMLError as error:
         return [f"{name}: invalid YAML: {error}"]
-    if not isinstance(document, dict) or not isinstance(document.get("jobs"), dict) or not document["jobs"]:
+    if (
+        not isinstance(document, dict)
+        or not isinstance(document.get("jobs"), dict)
+        or not document["jobs"]
+    ):
         return [f"{name}: workflow must have a non-empty jobs mapping"]
 
     errors = []
@@ -31,18 +35,29 @@ def problems(name: str, text: str) -> list[str]:
                 errors.append(f"{name}: job {job_name} step {number} must be a mapping")
                 continue
             if ("run" in step) == ("uses" in step):
-                errors.append(f"{name}: job {job_name} step {number} must have exactly one of run and uses")
+                errors.append(
+                    f"{name}: job {job_name} step {number} "
+                    "must have exactly one of run and uses"
+                )
     return errors
 
 
 def main() -> int:
+    """Validate all workflow files, or run the checker's self-tests."""
     if "--self-test" in sys.argv:
         errors = problems("broken.yml", "jobs:\n  build:\n    steps:\n      - run: echo: broken\n")
-        assert errors and "broken.yml" in errors[0]
-        both = problems("both.yml", "jobs:\n  build:\n    steps:\n      - run: echo ok\n        uses: actions/example@abc\n")
-        assert both and "both.yml" in both[0]
+        assert errors
+        assert "broken.yml" in errors[0]
+        both = problems(
+            "both.yml",
+            "jobs:\n  build:\n    steps:\n      - run: echo ok\n"
+            "        uses: actions/example@abc\n",
+        )
+        assert both
+        assert "both.yml" in both[0]
         no_jobs = problems("no-jobs.yml", "name: missing jobs\n")
-        assert no_jobs and "no-jobs.yml" in no_jobs[0]
+        assert no_jobs
+        assert "no-jobs.yml" in no_jobs[0]
         return 0
 
     folder = ROOT / ".github/workflows"
