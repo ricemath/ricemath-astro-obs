@@ -1973,7 +1973,7 @@ Rules for the inputs:
 
 ## Number types
 
-- The plain `name` form takes `f64`; `name_f32` takes `f32`, calculates in `f64` and rounds once. For example, `airmass_plane_parallel_f32(pi / 3)` gives `2.0`.
+- The plain `name` form takes `f64`; for example, `airmass_plane_parallel(pi / 3)` gives `2.0`. `name_f32` takes `f32`, calculates in `f64` and rounds once; `airmass_plane_parallel_f32(pi / 3)` also gives `2.0`.
 - `name_u` takes measured numbers with uncertainty; for example, `airmass_plane_parallel_u(Measured::new(0.0, 0.01)?)` gives a measured value of `1.0`.
 - `name_ratio` takes integers and exact ratios. When the formula uses only exact arithmetic, its result is exact; for example, `plate_scale_ratio(2_i64)` gives `1/2`. A 64-bit integer that `f64` cannot hold is an error, never a rounded input.
 - The complete function-by-function list is in `docs/number-forms.tsv`.
