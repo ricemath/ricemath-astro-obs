@@ -2,6 +2,11 @@
 
 use std::path::PathBuf;
 
+use ricemath_astro_obs::airmass_spherical;
+use ricemath_astro_obs::{ab_magnitude, exposure_time, flux_density_from_ab};
+use ricemath_astro_obs::{flux_density_from_st, flux_lambda_from_nu, flux_nu_from_lambda};
+use ricemath_astro_obs::{observed_magnitude, signal_to_noise, st_magnitude};
+
 fn examples_page() -> Option<String> {
     let root = PathBuf::from(env!("CARGO_MANIFEST_DIR"));
     let folder = root.join("docs/pages");
@@ -24,10 +29,6 @@ fn worked_examples_have_three_runnable_rust_blocks_and_matching_results() {
     assert!(blocks[0].contains("airmass_spherical(1.2_f64, 758.0)"));
     assert!(blocks[1].contains("flux_density_from_ab(20.0_f64)"));
     assert!(blocks[2].contains("signal_to_noise(100.0_f64, 20.0, 0.01, 5.0, 25.0, 60.0)"));
-    use ricemath_astro_obs::airmass_spherical;
-    use ricemath_astro_obs::{ab_magnitude, exposure_time, flux_density_from_ab};
-    use ricemath_astro_obs::{flux_density_from_st, flux_lambda_from_nu, flux_nu_from_lambda};
-    use ricemath_astro_obs::{observed_magnitude, signal_to_noise, st_magnitude};
     let airmass = airmass_spherical(1.2_f64, 758.0).expect("valid airmass inputs");
     let observed = observed_magnitude(12.0, 0.2, airmass).expect("valid magnitude inputs");
     let flux_nu = flux_density_from_ab(20.0_f64).expect("valid AB magnitude");
