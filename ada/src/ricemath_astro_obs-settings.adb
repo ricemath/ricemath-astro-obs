@@ -2,7 +2,6 @@ with Ada.Characters.Latin_1;
 with Ada.Long_Float_Text_IO;
 with Ada.Numerics.Long_Elementary_Functions;
 with Ada.Strings.Fixed;
-with Ada.Strings.Unbounded;
 with Ada.Text_IO;
 with Ricemath_Astro_Obs.Extinction;
 with Ricemath_Astro_Obs.Flux_Density;
@@ -505,6 +504,25 @@ is
          Result := (Ok => True, Count => 0);
       end if;
    end Get_Value;
+
+   procedure Get_Named
+     (Item   : Settings_Record;
+      Key    : String;
+      Name   : out Unbounded_String;
+      Result : out Config_Result) is
+   begin
+      Result := (Ok => True, Count => 0);
+      if Key = "dust_curve" then
+         Name := To_Unbounded_String (Curve_Name (Item.Curve));
+      elsif Key = "air_index" then
+         Name := To_Unbounded_String (Air_Name (Item.Air));
+      elsif Key = "velocity_convention" then
+         Name := To_Unbounded_String (Convention_Name (Item.Convention));
+      else
+         Name := Null_Unbounded_String;
+         Result := Fail (Unknown_Key);
+      end if;
+   end Get_Named;
 
    procedure Set
      (Item   : in out Settings_Record;
