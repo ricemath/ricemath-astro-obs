@@ -920,3 +920,8 @@ pub fn velocity_from_wavelength_with(
 ) -> Result<f64, Error> {
     velocity_from_wavelength(settings.velocity_convention, wavelength, rest_wavelength)
 }
+
+#[rustfmt::skip]
+#[path = "generated/spectrum.rs"]
+mod forms;
+pub use forms::*;

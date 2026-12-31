@@ -1,0 +1,1 @@
+- Add f32 and exact-number forms for spectrum functions, including an exact fraction result for line_width_km_s. Generated forms inherit the documentation and citations of their plain functions.

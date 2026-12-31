@@ -33,8 +33,8 @@ def public_functions(root: pathlib.Path) -> dict[str, tuple[pathlib.Path, int]]:
     """Return name -> (file, line index) of each public function in src/ (test code excluded)."""
     found: dict[str, tuple[pathlib.Path, int]] = {}
     for path in sorted((root / "src").rglob("*.rs")):
-        # Generated number forms inherit the documentation and sources of their plain function.
-        if root / "src/generated" in path.parents:
+        # Generated number forms inherit the citations of their plain functions.
+        if path.is_relative_to(root / "src/generated"):
             continue
         owner = None
         for i, line in enumerate(path.read_text().split("\n")):
