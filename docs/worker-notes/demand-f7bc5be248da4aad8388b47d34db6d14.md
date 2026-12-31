@@ -6,3 +6,4 @@ Python execution needed the local C library, which I built from the workspace; a
 I am running final focused formatting, lint, and page checks, then I will inspect the diff and record completion.
 The Python example harness now uses pytester to run the extracted blocks without a lint exception; focused Python test and Ruff checks pass.
 I will rerun Rust and page checks, review all changed files, and leave the final note before stopping.
+Final focused Rust, Python, Ruff, page, parts, and bibliography checks pass; the full gate was not run per the task time budget.
