@@ -11,7 +11,8 @@ const tools = (
   "c++ cargo cc clang-tidy cobc cppcheck g++ gcc gfortran go gofumpt goimports golangci-lint " +
   "mh_lint mh_metric mh_style mkoctfile nm node octave perl perlcritic perltidy " +
   "podchecker prove python3 ruff rustup staticcheck tsc wine x86_64-w64-mingw32-gcc " +
-  "R Rscript dotnet"
+  "R Rscript dotnet gprbuild gprls gnatformat gnatcheck gnatprove maturin javac java javadoc jar " +
+  "eslint prettier kotlinc php swift gofmt rustc git"
 ).split(" ");
 const targets = "thumbv7em-none-eabihf wasm32-unknown-unknown x86_64-pc-windows-gnu".split(" ");
 // One limit for every child process of this check: a busy computer can need
@@ -93,7 +94,7 @@ fi`,
 
 function rejected(result, message) {
   assert.equal(result.status, 1, result.stderr);
-  assert.ok(result.stderr.includes(`gate: ERROR: ${message}`), result.stderr);
+  assert.ok(result.stderr.includes(message), result.stderr);
   assert.doesNotMatch(
     result.stdout + result.stderr,
     /SKIPPED|GATE GREEN|unexpected cargo invocation/,
@@ -134,9 +135,22 @@ test("installed prerequisites reach the normal cargo checks", (t) => {
 
 for (const tool of tools) {
   test(`missing tool ${tool} fails before cargo`, (t) => {
-    rejected(runGate(t, { missingTool: tool }), `required tool ${tool} is not installed`);
+    rejected(runGate(t, { missingTool: tool }), `MISSING TOOL: ${tool}`);
   });
 }
+test("all missing programs are reported together before builds", (t) => {
+  const root = sandbox(t);
+  const result = spawnSync("/bin/bash", ["tools/gate.sh"], {
+    cwd: root,
+    env: { HOME: root, PATH: join(root, "bin"), RICEMATH_JS_TOOLS: join(root, "js") },
+    encoding: "utf8",
+    timeout: CHILD_TIMEOUT_MS,
+  });
+  assert.equal(result.status, 1, result.stderr);
+  for (const tool of tools) assert.ok(result.stderr.includes(`MISSING TOOL: ${tool}`), result.stderr);
+  assert.doesNotMatch(result.stdout + result.stderr, /GATE GREEN|unexpected cargo invocation/);
+});
+
 for (const target of targets) {
   test(`missing target ${target} fails before cargo`, (t) => {
     rejected(
@@ -173,12 +187,12 @@ test("gate has only repository-file skips and no missing-tool fallbacks", () => 
   for (const line of gate.split("\n").filter((line) => line.includes("SKIPPED:"))) {
     assert.match(
       line,
-      /SKIPPED: ((gprbuild|gnatformat|gnatcheck|gnatprove)|no C files|no JavaScript files|excel\/(tools\/addin\.mjs|manifest\.xml) is not present)/,
+      /^$/,
     );
   }
   // Given no gprbuild or no AUnit project, when the AUnit step runs, then it fails and names the tool.
-  assert.match(gate, /fail "gprbuild is missing: the Ada AUnit tests cannot run"/);
-  assert.match(gate, /fail "AUnit is missing: aunit\.gpr is not on GPR_PROJECT_PATH"/);
+  assert.match(gate, /require_tool gprbuild/);
+  assert.match(gate, /MISSING TOOL: AUnit/);
   assert.doesNotMatch(gate, /SKIPPED: (aunit|gprbuild \(AUnit tests\))/);
   assert.doesNotMatch(gate, /\bhave(?:_go)?\b|\bxll_ready\b|rustc --print sysroot/);
   assert.match(gate, /node --test \.github\/workflows\/gate-prerequisites\.mjs/);
