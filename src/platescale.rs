@@ -1428,3 +1428,8 @@ pub fn diffraction_limit_u_f32(
     )?;
     narrow(x, p.output)
 }
+
+#[rustfmt::skip]
+#[path = "generated/platescale.rs"]
+mod forms;
+pub use forms::*;

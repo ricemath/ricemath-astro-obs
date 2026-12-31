@@ -1,0 +1,7 @@
+function	f64	f32	uncertain	ratio	integer	formula	example	reason
+dawes_limit	yes	native	yes	rounded	yes		100.0_f64	
+seeing_fwhm_fried	yes	native	yes	rounded	yes		5.5e-7_f64, 0.1	
+seeing_fwhm_power	yes	native	yes	rounded	yes		1.0_f64, 1000.0, 500.0	
+dawes_limit_with	yes	rounded	-	rounded	yes		&Settings::DEFAULT, 100.0	?
+seeing_fwhm_fried_with	yes	rounded	-	rounded	yes		&Settings::DEFAULT, 5.0e-7, 0.1	?
+seeing_fwhm_power_with	yes	rounded	-	rounded	yes		&Settings::DEFAULT, 1.0, 1.0, 1.0	?

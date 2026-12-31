@@ -2495,3 +2495,8 @@ pub fn magnitude_error_from_snr_u_f32(
     )?;
     narrow(x, p.output)
 }
+
+#[rustfmt::skip]
+#[path = "generated/magnitude.rs"]
+mod forms;
+pub use forms::*;

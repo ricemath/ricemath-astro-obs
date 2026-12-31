@@ -1,0 +1,11 @@
+function	f64	f32	uncertain	ratio	integer	formula	example	reason
+ab_magnitude	yes	native	yes	rounded	yes		1.0_f64	
+flux_density_from_ab	yes	native	yes	rounded	yes		89.0_f64 / 10.0	
+st_magnitude	yes	native	yes	rounded	yes		?	
+flux_density_from_st	yes	native	yes	rounded	yes		?	
+flux_nu_from_lambda	yes	native	yes	rounded	yes		?	
+flux_lambda_from_nu	yes	native	yes	rounded	yes		?	
+ab_magnitude_with	yes	rounded	-	rounded	yes		&Settings::DEFAULT, 3631.0	?
+flux_density_from_ab_with	yes	rounded	-	rounded	yes		&Settings::DEFAULT, 8.9	?
+st_magnitude_with	yes	rounded	-	rounded	yes		&Settings::DEFAULT, 3.63e-9	?
+flux_density_from_st_with	yes	rounded	-	rounded	yes		&Settings::DEFAULT, 0.0	?

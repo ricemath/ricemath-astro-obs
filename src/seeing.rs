@@ -860,3 +860,8 @@ pub fn seeing_fwhm_power_u_f32(
     )?;
     narrow(x, p.output)
 }
+
+#[rustfmt::skip]
+#[path = "generated/seeing.rs"]
+mod forms;
+pub use forms::*;

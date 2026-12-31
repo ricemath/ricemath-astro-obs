@@ -887,3 +887,8 @@ pub fn ozone_extinction_magnitude_u_f32(
     )?;
     narrow(x, p.output)
 }
+
+#[rustfmt::skip]
+#[path = "generated/ozone.rs"]
+mod forms;
+pub use forms::*;
