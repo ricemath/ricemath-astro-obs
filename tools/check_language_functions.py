@@ -3,21 +3,29 @@
 Usage: check_language_functions.py [--write | --self-test | --exports LIBRARY.so]
 docs/language-coverage.md has the exceptions: a table with rows `| language | function | reason |`.
 The function may be a pattern (`*_u`). A reason such as "later" is refused.
-tools/language_gaps.txt has the functions that are not written yet: `function: language language`.
-This list only becomes shorter: --write takes lines away, and makes the file when there is none.
+tools/language_gaps/LANGUAGE.txt has the functions of one language that are not written yet: one name on
+each line, after a comment line. A language with no gap has no file. A list only becomes shorter:
+--write changes only the file of a language whose list changes, removes an empty file, and makes
+the folder when there is none. A file tools/language_gaps.txt is an error.
 --exports compares the header with the names in the compiled C library.
 """
 
 import re
+import shutil
 import subprocess
 import sys
+import tempfile
 from collections import Counter
 from fnmatch import fnmatch
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
 TABLE = "docs/language-coverage.md"
-GAPS = "tools/language_gaps.txt"
+GAPS = "tools/language_gaps"
+OLD_GAPS = "tools/language_gaps.txt"
+GAP_HEAD = (
+    "# Functions of the C header that this language does not have yet. Write them; add no line.\n"
+)
 LANGUAGES = {  # folder: the endings of its source files
     "wasm": (".rs", ".js", ".ts", ".mjs"),
     "python": (".py", ".pyi", ".rs"),
@@ -133,25 +141,110 @@ def check(lost: set[tuple[str, str]], rows: list[Row], gaps: set[tuple[str, str]
     return out + [f"{r[0]}: {r[1]}: the exception is not necessary" for r in unused]
 
 
-def read_gaps(path: Path) -> set[tuple[str, str]]:
-    """Return the list of functions that are not written yet."""
-    text = path.read_text(encoding="utf-8") if path.is_file() else ""
-    lines = [x.split(":", 1) for x in text.splitlines() if ":" in x and not x.startswith("#")]
-    return {(x, name) for name, where in lines for x in where.split()}
+def gap_errors(folder: Path) -> list[str]:
+    """Return the errors of the gap folder: a wrong file name and the old single file."""
+    out = []
+    if (folder.parent / Path(OLD_GAPS).name).is_file():
+        out.append(
+            f"{OLD_GAPS} is not used any more: take the version of the base "
+            f"(`git rm` it when the base has none), then run "
+            f"`python3 -I tools/check_language_functions.py --write`"
+        )
+    if folder.is_dir():
+        out += [
+            f"{GAPS}/{p.name}: the file name is not a language of LANGUAGES: "
+            f"rename it, then run `python3 -I tools/check_language_functions.py --write`"
+            for p in sorted(folder.iterdir())
+            if p.stem not in LANGUAGES or p.suffix != ".txt" or not p.is_file()
+        ]
+    return out
 
 
-def write_gaps(path: Path, lost: set[tuple[str, str]], rows: list[Row]) -> None:
-    """Write the gap list; a list that exists only becomes shorter."""
+def read_gaps(folder: Path) -> set[tuple[str, str]]:
+    """Return the list of functions that are not written yet: one file for each language."""
+    found: set[tuple[str, str]] = set()
+    if not folder.is_dir():
+        return found
+    for path in sorted(folder.glob("*.txt")):
+        if path.stem not in LANGUAGES:
+            continue
+        for line in path.read_text(encoding="utf-8").splitlines():
+            if line.strip() and not line.startswith("#"):
+                found.add((path.stem, line.strip()))
+    return found
+
+
+def write_gaps(folder: Path, lost: set[tuple[str, str]], rows: list[Row]) -> None:
+    """Write the gap files; a list that exists only becomes shorter."""
     now = {(x, n) for x, n in lost if not any(x == r[0] and fnmatch(n, r[1]) for r in rows)}
-    if path.is_file():
-        now &= read_gaps(path)
-    lines = [
-        f"{n}: {' '.join(sorted(x for x, m in now if m == n))}" for n in sorted({n for _, n in now})
-    ]
-    head = (
-        "# Functions of the C header that a language does not have yet. Write them; add no line.\n"
-    )
-    path.write_text(head + "".join(line + "\n" for line in lines), encoding="utf-8")
+    before = read_gaps(folder)
+    if folder.is_dir():
+        now &= before
+    folder.mkdir(parents=True, exist_ok=True)
+    for language in sorted({x for x, _ in now} | {x for x, _ in before}):
+        names_now = sorted(n for x, n in now if x == language)
+        path = folder / f"{language}.txt"
+        if not names_now:
+            path.unlink(missing_ok=True)
+        elif names_now != sorted(n for x, n in before if x == language) or not path.is_file():
+            path.write_text(GAP_HEAD + "".join(f"{n}\n" for n in names_now), encoding="utf-8")
+
+
+def gaps_self_test() -> list[str]:
+    """Check read_gaps and write_gaps in a temporary tree."""
+    out = []
+    with tempfile.TemporaryDirectory() as tmp:
+        folder = Path(tmp) / "tools" / "language_gaps"
+        lost = {("go", "a"), ("java", "a"), ("go", "b")}
+        write_gaps(folder, lost, [])
+        if sorted(p.name for p in folder.iterdir()) != ["go.txt", "java.txt"]:
+            out.append("self-test: one file for each language was not made")
+        java = (folder / "java.txt").read_bytes()
+        write_gaps(folder, {("go", "b"), ("java", "a"), ("r", "z")}, [])
+        if read_gaps(folder) != {("go", "b"), ("java", "a")}:
+            out.append("self-test: --write did not take out only the present function")
+        if (folder / "java.txt").read_bytes() != java:
+            out.append("self-test: --write changed a file whose list is the same")
+        write_gaps(folder, {("java", "a")}, [])
+        if (folder / "go.txt").exists():
+            out.append("self-test: an empty file was not removed")
+        (folder / "xx.txt").write_text("a\n", encoding="utf-8")
+        if not gap_errors(folder):
+            out.append("self-test: a wrong file name is not an error")
+        (folder / "xx.txt").unlink()
+        (folder.parent / "language_gaps.txt").write_text("", encoding="utf-8")
+        if not gap_errors(folder):
+            out.append("self-test: the old file is not an error")
+        out += merge_self_test(Path(tmp) / "repo")
+    return out
+
+
+def merge_self_test(repo: Path) -> list[str]:
+    """Two branches that take the same function from two languages merge with no conflict."""
+    if shutil.which("git") is None:
+        return []
+    git = ["git", "-c", "user.name=t", "-c", "user.email=t@example.org", "-C", str(repo)]
+
+    def run(*args: str) -> bool:
+        return subprocess.run([*git, *args], capture_output=True, check=False).returncode == 0
+
+    folder = repo / GAPS
+    repo.mkdir(parents=True)
+    ok = run("init", "-q", "-b", "base")
+    write_gaps(folder, {("go", "a"), ("java", "a"), ("go", "b"), ("java", "b")}, [])
+    ok = ok and run("add", "-A") and run("commit", "-q", "-m", "base")
+    for language in ("go", "java"):
+        ok = ok and run("checkout", "-q", "-b", language, "base")
+        write_gaps(folder, {(x, n) for x, n in read_gaps(folder) if (x, n) != (language, "a")}, [])
+        ok = ok and run("commit", "-q", "-a", "-m", language)
+    ok = ok and run("checkout", "-q", "go")
+    if not ok:
+        return ["self-test: git could not make the test branches"]
+    if not run("merge", "-q", "--no-edit", "java"):
+        return ["self-test: two languages that finish the same function do not merge"]
+    if read_gaps(folder) != {("go", "b"), ("java", "b")}:
+        return ["self-test: the merge gave a wrong list"]
+    return []
 
 
 def self_test(all_names: list[str], have: dict[str, set[str]]) -> list[str]:
@@ -194,12 +287,12 @@ def main() -> None:
     if mode == "--exports":
         errors = exports(ROOT, sys.argv[2])
     elif mode == "--self-test":
-        errors = self_test(all_names, have)
+        errors = self_test(all_names, have) + gaps_self_test()
     else:
         lost = absent(all_names, have)
         if mode == "--write":
             write_gaps(gap_file, lost, rows)
-        errors = check(lost, rows, read_gaps(gap_file))
+        errors = gap_errors(gap_file) + check(lost, rows, read_gaps(gap_file))
     if errors:
         sys.exit("\n".join(errors))
     print(f"languages: good, {len(all_names)} functions, {len(have)} languages")
