@@ -236,3 +236,38 @@ fn aunit_step_fails_and_names_aunit_when_the_project_is_missing() {
             .contains("SKIPPED")
     );
 }
+
+#[test]
+fn python_lint_fails_when_ruff_is_missing() {
+    if python_missing() {
+        return;
+    }
+    // Given no Ruff, when the lint checker runs, then it reports a missing tool.
+    let script = r#"
+import runpy
+import sys
+import tempfile
+from pathlib import Path
+from unittest.mock import patch
+
+checker = runpy.run_path(str(Path(sys.argv[1]) / 'tools/lint/check_lints.py'))['check_ruff']
+with tempfile.TemporaryDirectory(prefix='lint-missing-') as tmp:
+    root = Path(tmp)
+    (root / 'tools/lint').mkdir(parents=True)
+    (root / 'tools/lint/ruff-baseline.toml').write_text(
+        'extend = "ruff.toml"\n[lint.extend-per-file-ignores]\n', encoding='utf-8')
+    faults = []
+    with patch('shutil.which', return_value=None):
+        checker(root, faults)
+    assert faults == ['MISSING TOOL: ruff'], faults
+"#;
+    let output = Command::new("python3")
+        .args(["-I", "-c", script, env!("CARGO_MANIFEST_DIR")])
+        .output()
+        .unwrap();
+    assert!(
+        output.status.success(),
+        "{}",
+        String::from_utf8_lossy(&output.stderr)
+    );
+}

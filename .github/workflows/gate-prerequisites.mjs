@@ -212,6 +212,30 @@ test("gate has only repository-file skips and no missing-tool fallbacks", () => 
   assert.match(gate, /node --test \.github\/workflows\/gate-prerequisites\.mjs/);
 });
 
+for (const [script, tool] of [
+  ["kotlin/gate.sh", "kotlinc"],
+  ["php/gate.sh", "php"],
+  ["swift/gate.sh", "swift"],
+  ["vb/gate.sh", "dotnet"],
+  ["cobol/tools/run_tests.sh", "cobc"],
+  ["fortran/tools/run_tests.sh", "gfortran"],
+  ["csharp/pack.sh", "dotnet"],
+]) {
+  test(`${script} rejects a missing ${tool} when run alone`, (t) => {
+    const root = sandbox(t);
+    writeFileSync(join(root, "bin/dirname"), '#!/bin/bash\n/usr/bin/dirname "$@"\n', { mode: 0o755 });
+    const path = new URL(`../../${script}`, import.meta.url);
+    const contents = readFileSync(path, "utf8");
+    assert.doesNotMatch(contents, /SKIPPED/);
+    const result = spawnSync("/bin/bash", [fileURLToPath(path)], {
+      env: { HOME: root, PATH: join(root, "bin") },
+      encoding: "utf8",
+      timeout: CHILD_TIMEOUT_MS,
+    });
+    rejected(result, `MISSING TOOL: ${tool}`);
+  });
+}
+
 function workflowCheck(t, contents) {
   const root = sandbox(t);
   if (contents !== undefined) {
