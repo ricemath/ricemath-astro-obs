@@ -28,8 +28,8 @@ fn setup(name: &str) -> Option<(PathBuf, String)> {
         eprintln!("SKIP: capi/ is not in this tree; lint script tests need the repository");
         return None;
     }
-    let text = fs::read_to_string(manifest.join("tools/lint.sh"))
-        .expect("tools/lint.sh is missing");
+    let text =
+        fs::read_to_string(manifest.join("tools/lint.sh")).expect("tools/lint.sh is missing");
     let root = Path::new(env!("CARGO_TARGET_TMPDIR")).join(name);
     let _ = fs::remove_dir_all(&root);
     let fake = root.join("fake-bin");
