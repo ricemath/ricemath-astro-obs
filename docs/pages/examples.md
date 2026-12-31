@@ -66,7 +66,7 @@ print(f"f_nu={f_nu:.6f} Jy, recovered AB={recovered:.4f} mag, ST flux={st_flux:.
 Printed result:
 
 ```text
-f_nu=0.000036 Jy, recovered AB=20.0000 mag, ST flux=3.630781e-17
+f_nu=0.000036 Jy, recovered AB=20.0000 mag, ST flux=3.598283e-17
 ```
 
 The flux values let you compare measurements reported in either magnitude system.
@@ -97,7 +97,7 @@ print(f"signal-to-noise={snr:.4f}, exposure={seconds:.2f} s")
 Printed result:
 
 ```text
-signal-to-noise=12.4619, exposure=60.00 s
+signal-to-noise=31.3454, exposure=60.00 s
 ```
 
 The exposure estimate shows how long the camera needs for this source and noise level.

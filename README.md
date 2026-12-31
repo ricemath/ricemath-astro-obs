@@ -43,6 +43,8 @@ The same library exists for other languages. Use the Languages line at the top o
 
 ## Quick start
 
+See [worked examples](docs/pages/examples.md) for common observing calculations in Rust and Python.
+
 A program that gets a result:
 
 ```rust

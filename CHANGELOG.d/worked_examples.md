@@ -1,0 +1,1 @@
+- Documentation: add `docs/pages/examples.md` with three Rust and Python worked examples; Rust and Python tests compare each printed result with the page.
