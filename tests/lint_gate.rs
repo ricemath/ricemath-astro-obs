@@ -12,7 +12,8 @@ fn python_missing() -> bool {
 fn version_gate(name: &str, python_version: &str) -> std::process::Output {
     let gate = std::fs::read_to_string(
         std::path::Path::new(env!("CARGO_MANIFEST_DIR")).join("tools/gate.sh"),
-    ).unwrap();
+    )
+    .unwrap();
     let (_, tail) = gate
         .split_once("step \"versions: python/pyproject.toml matches Cargo.toml\"\n")
         .unwrap();
@@ -66,7 +67,8 @@ fn version_gate_rejects_a_different_python_version() {
 fn javascript_gate(files: &str, node_status: &str) -> std::process::Output {
     let gate = std::fs::read_to_string(
         std::path::Path::new(env!("CARGO_MANIFEST_DIR")).join("tools/gate.sh"),
-    ).unwrap();
+    )
+    .unwrap();
     let (_, tail) = gate.split_once("step \"JavaScript lint v1\"").unwrap();
     let (javascript, _) = tail.split_once("step \"Python lint v1\"").unwrap();
     let script = if node_status == "missing" {
@@ -125,10 +127,7 @@ fn javascript_gate_fails_when_node_is_missing() {
     let output = javascript_gate("tools/example.js", "missing");
     assert!(!output.status.success());
     let stderr = String::from_utf8(output.stderr).unwrap();
-    assert!(
-        stderr.contains("MISSING TOOL: node"),
-        "{stderr}"
-    );
+    assert!(stderr.contains("MISSING TOOL: node"), "{stderr}");
     let combined = stderr + &String::from_utf8(output.stdout).unwrap();
     assert!(!combined.contains("SKIPPED"));
 }
@@ -195,7 +194,8 @@ with tempfile.TemporaryDirectory(prefix='lint-scope-') as tmp:
 fn aunit_step(stubs: &str) -> std::process::Output {
     let gate = std::fs::read_to_string(
         std::path::Path::new(env!("CARGO_MANIFEST_DIR")).join("tools/gate.sh"),
-    ).unwrap();
+    )
+    .unwrap();
     let (_, tail) = gate
         .split_once("step \"Ada: AUnit tests for Float and Long_Float\"\n")
         .unwrap();

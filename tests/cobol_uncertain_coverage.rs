@@ -207,9 +207,9 @@ fn page_examples_run() {
         let err = String::from_utf8_lossy(&built.stderr);
         if err.contains("libcob.h") || err.contains("gmp.h") {
             assert!(
-            std::env::var("RICEMATH_REPO_TESTS").as_deref() != Ok("1"),
-            "MISSING TOOL: COBOL runtime headers (libcob.h or gmp.h)"
-        );
+                std::env::var("RICEMATH_REPO_TESTS").as_deref() != Ok("1"),
+                "MISSING TOOL: COBOL runtime headers (libcob.h or gmp.h)"
+            );
             return;
         }
         assert!(built.status.success(), "{err}");
