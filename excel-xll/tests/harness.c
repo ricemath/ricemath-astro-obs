@@ -183,6 +183,7 @@ static void test_arrays(HMODULE module) {
     reject_coercion = 1; got = total(&other); reject_coercion = 0;
     check(got->xltype == xltypeErr && got->val.err == xlerrValue, "coercion failure VALUE");
 }
+#include "metadata.h"
 int main(int argc, char **argv) {
     if (argc < 3) { return 1; }
     WCHAR path[1024];
@@ -208,6 +209,7 @@ int main(int argc, char **argv) {
         test_airmass_pickering(module);
         test_observed_magnitude(module);
         test_manager(module);
+        test_metadata(module);
         coverage(); replay(module, argv[2]); spectrum_replay(module, "tests/data/spectrum.tsv"); dust_spectrum_invalid(module); test_arrays(module); test_docs(module);
         test_uncertain(module, "tests/data/uncertain_reference.tsv");
         reject_registration = 1; check(open() == 0, "registration error rejected");
