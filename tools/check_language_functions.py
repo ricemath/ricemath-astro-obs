@@ -215,39 +215,44 @@ def gaps_self_test() -> list[str]:
         (folder.parent / "language_gaps.txt").write_text("", encoding="utf-8")
         if not gap_errors(folder):
             out.append("self-test: the old file is not an error")
-        out += merge_self_test(Path(tmp) / "repo")
+        out += merge_self_test(Path(tmp))
     return out
 
 
-def merge_self_test(repo: Path) -> list[str]:
+def merge_self_test(tmp: Path) -> list[str]:
     """Two branches that take the same function from two languages merge with no conflict."""
     if not Path("/usr/bin/git").is_file():
         return []
-    who = {"GIT_AUTHOR_NAME": "t", "GIT_AUTHOR_EMAIL": "t@example.org"}
-    who |= {"GIT_COMMITTER_NAME": "t", "GIT_COMMITTER_EMAIL": "t@example.org", "HOME": str(repo)}
-
-    def run(*args: str) -> bool:
-        done = subprocess.run(
-            ["/usr/bin/git", *args], capture_output=True, check=False, env=who, cwd=repo
-        )
-        return done.returncode == 0
-
-    folder = repo / GAPS
-    repo.mkdir(parents=True)
-    who["HOME"] = str(repo)
-    ok = run("init", "-q", "-b", "base")
-    write_gaps(folder, {("go", "a"), ("java", "a"), ("go", "b"), ("java", "b")}, [])
-    ok = ok and run("add", "-A") and run("commit", "-q", "-m", "base")
-    for language in ("go", "java"):
-        ok = ok and run("checkout", "-q", "-b", language, "base")
-        write_gaps(folder, {(x, n) for x, n in read_gaps(folder) if (x, n) != (language, "a")}, [])
-        ok = ok and run("commit", "-q", "-a", "-m", language)
-    ok = ok and run("checkout", "-q", "go")
-    if not ok:
-        return ["self-test: git could not make the test branches"]
-    if not run("merge", "-q", "--no-edit", "java"):
+    base = {("go", "a"), ("java", "a"), ("go", "b"), ("java", "b")}
+    trees = {"base": base, "go": base - {("go", "a")}, "java": base - {("java", "a")}}
+    for name, lost in trees.items():  # the gap folder of each commit
+        write_gaps(tmp / "trees" / name / GAPS, lost, [])
+    repo = tmp / "repo"
+    repo.mkdir()
+    env = {"HOME": str(repo), "PATH": "/usr/bin:/bin"}
+    for part in ("AUTHOR", "COMMITTER"):
+        env |= {f"GIT_{part}_NAME": "t", f"GIT_{part}_EMAIL": "t@example.org"}
+    env["T"] = str(tmp)
+    done = subprocess.run(
+        [
+            "/bin/sh",
+            "-c",
+            (
+                "set -e; git init -q -b base; mkdir tools; "
+                "put() { rm -rf tools/language_gaps; cp -R $T/trees/$1/tools/language_gaps tools/; "
+                "git add -A; git commit -q -m $1; }; "
+                "put base; git checkout -q -b go; put go; git checkout -q -b java base; put java; "
+                "git checkout -q go; git merge -q --no-edit java"
+            ),
+        ],
+        cwd=repo,
+        env=env,
+        capture_output=True,
+        check=False,
+    )
+    if done.returncode:
         return ["self-test: two languages that finish the same function do not merge"]
-    if read_gaps(folder) != {("go", "b"), ("java", "b")}:
+    if read_gaps(repo / GAPS) != {("go", "b"), ("java", "b")}:
         return ["self-test: the merge gave a wrong list"]
     return []
 
