@@ -2203,7 +2203,7 @@ pub unsafe extern "C" fn rm_astroobs_velocity_from_redshift_f32(convention: i32,
     // SAFETY: the caller supplies writable, disjoint output pointers.
     let result = unsafe { call(&["convention", "redshift", "out"], out, || {
         let chosen = sel::convention(convention)?;
-ricemath_astro_obs::spectrum::velocity_from_redshift_f32(&chosen, redshift)
+ricemath_astro_obs::spectrum::velocity_from_redshift_f32(chosen.0, redshift)
     }) };
     // SAFETY: the caller supplies a null or writable detail pointer.
     unsafe { finish(result, detail) }
@@ -2218,7 +2218,7 @@ pub unsafe extern "C" fn rm_astroobs_velocity_from_redshift_ratio(convention: i3
     // SAFETY: the caller supplies writable, disjoint output pointers.
     let result = unsafe { call(&["convention", "redshift", "out"], out, || {
         let chosen = sel::convention(convention)?;
-ricemath_astro_obs::spectrum::velocity_from_redshift(&chosen, real(redshift, "redshift")?)
+ricemath_astro_obs::spectrum::velocity_from_redshift(chosen.0, real(redshift, "redshift")?)
     }) };
     // SAFETY: the caller supplies a null or writable detail pointer.
     unsafe { finish(result, detail) }
@@ -2233,7 +2233,7 @@ pub unsafe extern "C" fn rm_astroobs_velocity_from_redshift_i64(convention: i32,
     // SAFETY: the caller supplies writable, disjoint output pointers.
     let result = unsafe { call(&["convention", "redshift", "out"], out, || {
         let chosen = sel::convention(convention)?;
-ricemath_astro_obs::spectrum::velocity_from_redshift(&chosen, integer(redshift, "redshift")?)
+ricemath_astro_obs::spectrum::velocity_from_redshift(chosen.0, integer(redshift, "redshift")?)
     }) };
     // SAFETY: the caller supplies a null or writable detail pointer.
     unsafe { finish(result, detail) }
@@ -2248,7 +2248,7 @@ pub unsafe extern "C" fn rm_astroobs_redshift_from_velocity_f32(convention: i32,
     // SAFETY: the caller supplies writable, disjoint output pointers.
     let result = unsafe { call(&["convention", "velocity_km_s", "out"], out, || {
         let chosen = sel::convention(convention)?;
-ricemath_astro_obs::spectrum::redshift_from_velocity_f32(&chosen, velocity_km_s)
+ricemath_astro_obs::spectrum::redshift_from_velocity_f32(chosen.0, velocity_km_s)
     }) };
     // SAFETY: the caller supplies a null or writable detail pointer.
     unsafe { finish(result, detail) }
@@ -2263,7 +2263,7 @@ pub unsafe extern "C" fn rm_astroobs_redshift_from_velocity_ratio(convention: i3
     // SAFETY: the caller supplies writable, disjoint output pointers.
     let result = unsafe { call(&["convention", "velocity_km_s", "out"], out, || {
         let chosen = sel::convention(convention)?;
-ricemath_astro_obs::spectrum::redshift_from_velocity(&chosen, real(velocity_km_s, "velocity_km_s")?)
+ricemath_astro_obs::spectrum::redshift_from_velocity(chosen.0, real(velocity_km_s, "velocity_km_s")?)
     }) };
     // SAFETY: the caller supplies a null or writable detail pointer.
     unsafe { finish(result, detail) }
@@ -2278,7 +2278,7 @@ pub unsafe extern "C" fn rm_astroobs_redshift_from_velocity_i64(convention: i32,
     // SAFETY: the caller supplies writable, disjoint output pointers.
     let result = unsafe { call(&["convention", "velocity_km_s", "out"], out, || {
         let chosen = sel::convention(convention)?;
-ricemath_astro_obs::spectrum::redshift_from_velocity(&chosen, integer(velocity_km_s, "velocity_km_s")?)
+ricemath_astro_obs::spectrum::redshift_from_velocity(chosen.0, integer(velocity_km_s, "velocity_km_s")?)
     }) };
     // SAFETY: the caller supplies a null or writable detail pointer.
     unsafe { finish(result, detail) }
@@ -2293,7 +2293,7 @@ pub unsafe extern "C" fn rm_astroobs_velocity_from_wavelength_f32(convention: i3
     // SAFETY: the caller supplies writable, disjoint output pointers.
     let result = unsafe { call(&["convention", "wavelength", "rest_wavelength", "out"], out, || {
         let chosen = sel::convention(convention)?;
-ricemath_astro_obs::spectrum::velocity_from_wavelength_f32(&chosen, wavelength, rest_wavelength)
+ricemath_astro_obs::spectrum::velocity_from_wavelength_f32(chosen.0, wavelength, rest_wavelength)
     }) };
     // SAFETY: the caller supplies a null or writable detail pointer.
     unsafe { finish(result, detail) }
@@ -2308,7 +2308,7 @@ pub unsafe extern "C" fn rm_astroobs_velocity_from_wavelength_ratio(convention: 
     // SAFETY: the caller supplies writable, disjoint output pointers.
     let result = unsafe { call(&["convention", "wavelength", "rest_wavelength", "out"], out, || {
         let chosen = sel::convention(convention)?;
-ricemath_astro_obs::spectrum::velocity_from_wavelength(&chosen, real(wavelength, "wavelength")?, real(rest_wavelength, "rest_wavelength")?)
+ricemath_astro_obs::spectrum::velocity_from_wavelength(chosen.0, real(wavelength, "wavelength")?, real(rest_wavelength, "rest_wavelength")?)
     }) };
     // SAFETY: the caller supplies a null or writable detail pointer.
     unsafe { finish(result, detail) }
@@ -2323,7 +2323,7 @@ pub unsafe extern "C" fn rm_astroobs_velocity_from_wavelength_i64(convention: i3
     // SAFETY: the caller supplies writable, disjoint output pointers.
     let result = unsafe { call(&["convention", "wavelength", "rest_wavelength", "out"], out, || {
         let chosen = sel::convention(convention)?;
-ricemath_astro_obs::spectrum::velocity_from_wavelength(&chosen, integer(wavelength, "wavelength")?, integer(rest_wavelength, "rest_wavelength")?)
+ricemath_astro_obs::spectrum::velocity_from_wavelength(chosen.0, integer(wavelength, "wavelength")?, integer(rest_wavelength, "rest_wavelength")?)
     }) };
     // SAFETY: the caller supplies a null or writable detail pointer.
     unsafe { finish(result, detail) }

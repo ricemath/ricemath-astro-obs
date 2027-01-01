@@ -47,7 +47,7 @@ def wrapper(row, binding, form):
     vals = args if form == 'f32' else [f'({a}.num, {a}.den)' for a in args] if exact and form == 'ratio' else args if exact else [f'real({a}, "{a}")?' if form == 'ratio' else f'integer({a}, "{a}")?' for a in args]
     setup = f'let chosen = {resolve}({selector})?;\n' if selector else ''
     if selector:
-        vals = ['&chosen'] + vals
+        vals = ['chosen.0' if selector == 'convention' else '&chosen'] + vals
     # Rounded forms use checked conversions, then the unchanged plain implementation.
     if form != 'f32' and not exact:
         core = core.removesuffix('_ratio')
@@ -175,7 +175,6 @@ def example_test(row, binding):
         typ = 'RmRatio { num: 0, den: 1 }' if exact else '0.0_f32' if form == 'f32' else '0.0_f64'
         out += f'    let mut out = {typ};\n    // SAFETY: output is a writable local and detail is null.\n    assert_eq!(unsafe {{ rm_astroobs_{name}_{form}({vals}, &mut out, core::ptr::null_mut()) }}, 0);\n'
         if exact:
-            want = forms.Formula(forms.Function(name, [forms.Param(a, 'f64', 'real') for a in binding[3]], '', False, ''))
             # Formula arithmetic is evaluated on fractions in the oracle-independent list parser.
             expr = row['formula']
             for arg, val in zip(binding[3], values, strict=True):
