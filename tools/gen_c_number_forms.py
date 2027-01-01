@@ -7,6 +7,7 @@ import re
 import struct
 import subprocess
 import sys
+from collections.abc import Callable
 from fractions import Fraction
 from pathlib import Path
 
@@ -355,12 +356,14 @@ def rustfmt(text: str) -> str:
     ).stdout
 
 
-def main() -> int:
+def main(
+    generate: Callable[[], dict[str, str]] = outputs, description: str | None = __doc__
+) -> int:
     """Write generated files or check their exact contents."""
-    parser = argparse.ArgumentParser(description=__doc__)
+    parser = argparse.ArgumentParser(description=description)
     parser.add_argument("--check", action="store_true")
     options = parser.parse_args()
-    for path, text in outputs().items():
+    for path, text in generate().items():
         target = ROOT / path
         if options.check:
             if not target.exists() or target.read_text() != text:

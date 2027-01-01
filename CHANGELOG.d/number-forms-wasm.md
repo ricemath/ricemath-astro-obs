@@ -1,0 +1,1 @@
+- JavaScript: generate F32, I64 and Ratio methods from the number-form index, preserve exact rational results, and reject out-of-range or inexact integral inputs.

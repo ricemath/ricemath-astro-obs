@@ -107,7 +107,7 @@ const runInPackage = (main) => {
   try {
     const pkg = join(work, "node_modules/@ricemath/astro-obs");
     mkdirSync(pkg, { recursive: true });
-    for (const f of ["astro-obs.js", "astro-obs.d.ts", "package.json"]) copyFileSync(join(js, f), join(pkg, f));
+    for (const f of ["astro-obs.js", "astro-obs.d.ts", "number-forms.js", "number-form-runtime.js", "number-form-types.d.ts", "package.json"]) copyFileSync(join(js, f), join(pkg, f));
     copyFileSync(wasm, join(pkg, "astro-obs.wasm"));
     writeFileSync(join(work, "example.mjs"), main);
     return execFileSync("node", ["example.mjs"], { cwd: work, encoding: "utf8" }).trimEnd().split("\n");
@@ -131,7 +131,7 @@ test("the Quick start programs run on the package and print the expected output"
 test("each function example prints the text block that follows it", () => {
   const examples = functionExamples(readme);
   const dts = readFileSync(join(js, "astro-obs.d.ts"), "utf8");
-  const names = [/export interface Functions \{([\s\S]*?)\n\}/, /export interface WithFunctions \{([\s\S]*?)\n\}/]
+  const names = [/export interface Functions(?: extends \w+)? \{([\s\S]*?)\n\}/, /export interface WithFunctions \{([\s\S]*?)\n\}/]
     .map((re) => re.exec(dts)?.[1] ?? "").join("\n")
     .split("\n").flatMap((l) => /^ {2}(\w+)\(/.exec(l)?.[1] ?? [])
     // A function with a measured form has a second (overload) line.

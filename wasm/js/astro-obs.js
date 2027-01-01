@@ -1,5 +1,6 @@
 // JavaScript wrapper of the astro-obs WebAssembly module. ES module for Node 22 and browsers.
-// It computes nothing: every number comes from the module.
+// Plain floating-point results come from the module.
+import { installNumberForms } from "./number-form-runtime.js";
 
 /** @typedef {{slope: number, intercept: number}} LineFit */
 
@@ -519,15 +520,20 @@ export async function load(source) {
           runWith(number, settings, args.map((a) => (callName.endsWith("_f32") ? Math.fround(a) : a)), callName.endsWith("_f32")),
       });
     }
-    return Object.freeze(api);
+    return api;
   };
+
+  const f64 = precision("rm_astroobs_wasm_call");
+  const f32 = precision("rm_astroobs_wasm_call_f32");
+  installNumberForms(f64, f64, f32);
+  installNumberForms(f32, f64, f32);
 
   return Object.freeze({
     version: cstr(ex.rm_astroobs_wasm_version()),
     exports: ex,
     Settings,
     functionNames,
-    f64: precision("rm_astroobs_wasm_call"),
-    f32: precision("rm_astroobs_wasm_call_f32"),
+    f64: Object.freeze(f64),
+    f32: Object.freeze(f32),
   });
 }
