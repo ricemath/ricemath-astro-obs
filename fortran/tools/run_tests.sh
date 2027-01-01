@@ -22,3 +22,6 @@ gfortran "${flags[@]}" "$src" fortran/test/uncertain_dispatch.f90 fortran/test/u
   "${link[@]}" -o "$work/uncertain_conformance"
 "$work/uncertain_conformance" "$data/uncertain_reference.tsv" | tee "$work/uncertain.out"
 grep -q "CONFORMANCE OK" "$work/uncertain.out"
+gfortran "${flags[@]}" "$src" fortran/test/replay_dispatch.f90 fortran/test/settings_replay.f90 \
+  "${link[@]}" -o "$work/settings_replay"
+"$work/settings_replay" "$data"

@@ -1,0 +1,1 @@
+- Added native Excel version and settings-schema metadata functions, C comparison tests, and technical reasons for opaque-settings API exclusions.

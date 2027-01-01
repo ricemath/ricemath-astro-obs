@@ -4,7 +4,7 @@
 
 ## In plain words
 
-This library does the sums that a person who watches the night sky needs. It tells you how much light the air takes from a star. It tells you how long a camera must look at a faint object. It tells you how much sky one pixel covers. Each function takes plain numbers and gives back one number or an error.
+This library does the sums that a person who watches the night sky needs. It tells you how much light the air takes from a star. It tells you how long a camera must look at a faint object. It tells you how much sky one pixel covers. Each function has a plain `f64` form, a `name_f32` form that calculates in `f64` and rounds once, a `name_u` form for measured numbers, and a `name_ratio` form for integers and exact ratios. For example, `airmass_plane_parallel(pi / 3)` and its `_f32` form give `2.0`; `airmass_plane_parallel_u` gives measured results; `plate_scale_ratio(2_i64)` gives the exact ratio `1/2`. An integer that `f64` cannot hold is an error. The full list is in `docs/number-forms.tsv`.
 
 The Fortran and COBOL pages offer every function of this page. The gate builds and runs their tests against the C library (`CONFORMANCE OK 95 rows` for Fortran, `CONFORMANCE OK` and `NOTE EXAMPLE OK` for COBOL). In COBOL, `langley_fit` takes the airmass list and then the magnitude list of equal length in one table; the result is the slope (magnitude per airmass) or the intercept (magnitude).
 
@@ -2629,3 +2629,21 @@ The module `settings` holds the record `Settings`; see [the settings page](setti
 ## Exact numbers
 
 An exact number of a formula (a fraction such as 1/3 or 743/336, a number that a standard defines, pi or ln 10) is never written as rounded decimal text in the source of the newer functions: a fraction is two integers and one division, so the result is rounded one time only. A number that a paper measured or fitted is written as the paper prints it and carries its citation. In the config text a number can be a fraction `p/q`; see the page on settings.
+
+## Fortran calls with settings
+
+The [Fortran settings API](../../fortran/README.md#settings-and-calls-with-settings) provides
+`settings_default`, `settings_size`, `settings_align`, `settings_key_count`, `settings_info`,
+`settings_get`, `settings_set`, `settings_get_named`, `settings_set_named`, `settings_apply_yaml`,
+`settings_apply_env_text`, `settings_apply_env_var`, `settings_write_yaml`, `settings_fingerprint`
+and `settings_validate` over a caller-owned `astroobs_settings` value.
+
+The numerical calls are `ab_magnitude_with`, `flux_density_from_ab_with`, `st_magnitude_with`,
+`flux_density_from_st_with`, `air_refractivity_with`, `air_wavelength_from_vacuum_with`,
+`vacuum_wavelength_from_air_with`, `velocity_from_redshift_with`, `redshift_from_velocity_with`,
+`velocity_from_wavelength_with`, `dust_extinction_ratio_with`, `dust_extinction_coefficient_with`,
+`dust_extinction_magnitude_with`, `stellar_colour_excess_with`, `rayleigh_optical_depth_with`,
+`dawes_limit_with`, `seeing_fwhm_fried_with` and `seeing_fwhm_power_with`. They take settings first.
+The two colour-excess calls also have measured generics and explicit
+`dust_extinction_magnitude_with_u`, `dust_extinction_magnitude_with_propagate`,
+`stellar_colour_excess_with_u` and `stellar_colour_excess_with_propagate` names.
