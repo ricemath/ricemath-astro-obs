@@ -132,3 +132,46 @@ end
 %!     end
 %!   end
 %! end
+
+%!test
+%! % Given nonzero setting errors, when either measured form runs, then calibration error adds.
+%! lines = strsplit(fileread(fullfile('tests', 'data', 'spectrum.tsv')), "\n");
+%! row = strsplit(lines{3}, "\t");
+%! value = str2double(row{3}) / 10000;
+%! input = struct('value', value, 'std_dev', value / 100);
+%! [~, s] = ricemath_astroobs_settings('default', []);
+%! names = {'dust_extinction_magnitude', 'stellar_colour_excess'};
+%! for k = 1:2
+%!   args = {names{k}};
+%!   if k == 1
+%!     args{end + 1} = value;
+%!     key = 'dust_curve.r_v_sd';
+%!     r_v = ricemath_astroobs_settings('get', s, 'dust_curve.r_v');
+%!     [~, up] = ricemath_astroobs_settings('set', s, 'dust_curve.r_v', r_v + 1);
+%!     a = ricemath_astroobs_settings('with', s, 'dust_extinction_coefficient', value);
+%!     b = ricemath_astroobs_settings('with', up, 'dust_extinction_coefficient', value);
+%!     slope = b - a;
+%!   else
+%!     key = 'stellar_to_nebular_sd';
+%!     slope = 1;
+%!   end
+%!   sd = ricemath_astroobs_settings('get', s, key);
+%!   [~, exact] = ricemath_astroobs_settings('set', s, key, 0);
+%!   baseline = ricemath_astroobs_settings('with_u', exact, args{:}, input);
+%!   for op = {'with_u', 'with_propagate'}
+%!     got = ricemath_astroobs_settings(op{1}, s, args{:}, input);
+%!     want = hypot(baseline.std_dev, value * slope * sd);
+%!     assert(got.std_dev, want, 1e-12);
+%!     assert(num2hex(got.value), num2hex(baseline.value));
+%!     for bad_sd = [NaN, Inf, -Inf]
+%!       try
+%!         bad = struct('value', value, 'std_dev', bad_sd);
+%!         ricemath_astroobs_settings(op{1}, s, args{:}, bad);
+%!         error('accepted nonfinite deviation');
+%!       catch err
+%!         assert(err.identifier, 'ricemath:astroobs:invalid_input');
+%!       end
+%!     end
+%!   end
+%!   assert(ricemath_astroobs_settings('get', s, key), sd);
+%! end
