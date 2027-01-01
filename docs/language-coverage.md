@@ -7,6 +7,13 @@ have, with the technical reason. The functions that are only not written yet are
 
 | language | function | reason |
 | --- | --- | --- |
+| ada | align | Ada owns a typed Settings_Record, not an opaque C settings handle; the compiler supplies its alignment. |
+| ada | apply_env_var | the name is Ricemath_Astro_Obs.Settings.Apply_Env_Text for a NAME=value line; Ada takes caller-supplied text rather than reading the process environment. |
+| ada | get | the name is Ricemath_Astro_Obs.Settings.Get_Value |
+| ada | info | Ada exposes the fields of Settings_Record directly; Kind_Name describes configuration errors. There is no C key metadata record in this native binding. |
+| ada | key_count | Ada exposes the keys as fields of Settings_Record rather than a C key registry to enumerate. |
+| ada | validate | Ada checks values through Settings.Set, Set_Named and the text parsers when they are assigned; direct record edits bypass those checks. |
+| ada | write_yaml | the name is Ricemath_Astro_Obs.Settings.Yaml |
 | excel-xll | ab_magnitude_with | Requires a caller-owned opaque C settings block; a worksheet value cannot carry its aligned pointer and lifetime. Use the plain worksheet function with explicit inputs. |
 | excel-xll | air_refractivity_with | Requires a caller-owned opaque C settings block; a worksheet value cannot carry its aligned pointer and lifetime. Use the plain worksheet function with explicit inputs. |
 | excel-xll | air_wavelength_from_vacuum_with | Requires a caller-owned opaque C settings block; a worksheet value cannot carry its aligned pointer and lifetime. Use the plain worksheet function with explicit inputs. |

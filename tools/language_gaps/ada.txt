@@ -25,7 +25,6 @@ airmass_spherical_propagate
 airmass_spherical_u
 airmass_young_f32
 airmass_young_irvine_f32
-align
 angstrom_exponent_f32
 angstrom_exponent_f32_u
 angstrom_exponent_propagate
@@ -38,7 +37,6 @@ apparent_magnitude_f32
 apparent_magnitude_f32_u
 apparent_magnitude_propagate
 apparent_magnitude_u
-apply_env_var
 count_rate_f32
 count_rate_f32_u
 count_rate_propagate
@@ -109,14 +107,10 @@ focal_plane_offset_f32
 focal_plane_offset_f32_u
 focal_plane_offset_propagate
 focal_plane_offset_u
-get
-get_named
 hour_angle_at_zenith_distance_f32
 hour_angle_at_zenith_distance_f32_u
 hour_angle_at_zenith_distance_propagate
 hour_angle_at_zenith_distance_u
-info
-key_count
 langley_fit_f32
 limiting_source_rate_ccd_f32
 limiting_source_rate_ccd_f32_u
@@ -239,8 +233,6 @@ transmission_f32
 transmission_f32_u
 transmission_propagate
 transmission_u
-validate
-write_yaml
 zenith_distance_f32
 zenith_distance_f32_u
 zenith_distance_propagate
