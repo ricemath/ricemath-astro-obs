@@ -97,7 +97,10 @@ test_that("R settings forms replay the generated numerical cases", {
     }, ricemath_error = function(e) {
       c(as.character(e$status), "", if (nzchar(e$field)) e$field else "-")
     })
-    expected <- c(f[7], if (f[7] == "0") f[6] else "", f[8])
+    # Settings is C argument one, so an InvalidInput argument position moves by one.
+    status <- as.integer(f[7])
+    if (bitwAnd(status, 255L) == 1L) status <- status + 256L
+    expected <- c(as.character(status), if (f[7] == "0") f[6] else "", f[8])
     expect_identical(actual, expected, info = paste(name, f[4]))
   }
   expect_setequal(seen, wanted)
