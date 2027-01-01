@@ -5,6 +5,7 @@ airmass_exponential_f32_u
 airmass_hardie_f32
 airmass_kasten_young_f32
 airmass_pickering_f32
+airmass_plane_parallel_batch
 airmass_plane_parallel_f32_u
 airmass_rozenberg_f32
 airmass_spherical_f32_u
@@ -46,6 +47,7 @@ magnitude_from_flux_ratio_f32_u
 magnitude_per_pixel_f32_u
 magnitude_sum_f32_u
 magnitude_total_f32
+observed_magnitude_batch
 observed_magnitude_f32_u
 optical_depth_from_extinction_f32_u
 optical_depth_power_law_f32
@@ -75,6 +77,7 @@ seeing_fwhm_fried_f32
 seeing_fwhm_fried_f32_u
 seeing_fwhm_power_f32
 seeing_fwhm_power_f32_u
+signal_to_noise_batch
 signal_to_noise_ccd_f32
 signal_to_noise_ccd_f32_u
 signal_to_noise_f32_u

@@ -4,6 +4,7 @@ absolute_magnitude_f32_u	The Java package gives measured inputs through the prop
 absolute_magnitude_u	The Java package gives measured inputs through the propagate call, not this form.
 airmass_exponential_f32_u	The Java package gives measured inputs through the propagate call, not this form.
 airmass_exponential_u	The Java package gives measured inputs through the propagate call, not this form.
+airmass_plane_parallel_batch	The batch calls are in the C library, the Rust crate and the Python package only; a later task wraps them here.
 airmass_plane_parallel_f32_u	The Java package gives measured inputs through the propagate call, not this form.
 airmass_plane_parallel_u	The Java package gives measured inputs through the propagate call, not this form.
 airmass_spherical_f32_u	The Java package gives measured inputs through the propagate call, not this form.
@@ -63,6 +64,7 @@ magnitude_per_pixel_f32_u	The Java package gives measured inputs through the pro
 magnitude_per_pixel_u	The Java package gives measured inputs through the propagate call, not this form.
 magnitude_sum_f32_u	The Java package gives measured inputs through the propagate call, not this form.
 magnitude_sum_u	The Java package gives measured inputs through the propagate call, not this form.
+observed_magnitude_batch	The batch calls are in the C library, the Rust crate and the Python package only; a later task wraps them here.
 observed_magnitude_f32_u	The Java package gives measured inputs through the propagate call, not this form.
 observed_magnitude_u	The Java package gives measured inputs through the propagate call, not this form.
 optical_depth_from_extinction_f32_u	The Java package gives measured inputs through the propagate call, not this form.
@@ -100,6 +102,7 @@ seeing_fwhm_power_u	The Java package gives measured inputs through the propagate
 settings_align	The Java Settings class uses the block alignment inside its own code.
 settings_key_count	The Java Settings class has no call for the key count.
 settings_size	The Java Settings class uses the block size inside its own code.
+signal_to_noise_batch	The batch calls are in the C library, the Rust crate and the Python package only; a later task wraps them here.
 signal_to_noise_ccd_f32_u	The Java package gives measured inputs through the propagate call, not this form.
 signal_to_noise_ccd_u	The Java package gives measured inputs through the propagate call, not this form.
 signal_to_noise_f32_u	The Java package gives measured inputs through the propagate call, not this form.

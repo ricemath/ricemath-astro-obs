@@ -11,6 +11,7 @@ air_wavelength_from_vacuum_with
 airmass_exponential_f32_u
 airmass_exponential_propagate
 airmass_exponential_u
+airmass_plane_parallel_batch
 airmass_plane_parallel_f32_u
 airmass_plane_parallel_propagate
 airmass_plane_parallel_u
@@ -108,6 +109,7 @@ magnitude_per_pixel_u
 magnitude_sum_f32_u
 magnitude_sum_propagate
 magnitude_sum_u
+observed_magnitude_batch
 observed_magnitude_f32_u
 observed_magnitude_propagate
 observed_magnitude_u
@@ -163,6 +165,7 @@ seeing_fwhm_power_f32_u
 seeing_fwhm_power_propagate
 seeing_fwhm_power_u
 seeing_fwhm_power_with
+signal_to_noise_batch
 signal_to_noise_ccd_f32_u
 signal_to_noise_ccd_propagate
 signal_to_noise_ccd_u

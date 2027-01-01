@@ -1,1 +1,4 @@
 # function<TAB>reason: a C function that this package does not wrap. Every C function is wrapped.
+airmass_plane_parallel_batch	The batch calls are in the C library, the Rust crate and the Python package only; a later task wraps them here.
+observed_magnitude_batch	The batch calls are in the C library, the Rust crate and the Python package only; a later task wraps them here.
+signal_to_noise_batch	The batch calls are in the C library, the Rust crate and the Python package only; a later task wraps them here.

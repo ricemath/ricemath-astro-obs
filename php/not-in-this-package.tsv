@@ -1,1 +1,4 @@
 # function	reason (one line each; a function of the C headers that the package does not wrap)
+airmass_plane_parallel_batch	The batch calls are in the C library, the Rust crate and the Python package only; a later task wraps them here.
+observed_magnitude_batch	The batch calls are in the C library, the Rust crate and the Python package only; a later task wraps them here.
+signal_to_noise_batch	The batch calls are in the C library, the Rust crate and the Python package only; a later task wraps them here.
