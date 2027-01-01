@@ -572,9 +572,7 @@ def module_text(funcs: list[dict]) -> str:
         has_f32 = any(f["base"] == b and f["lane"] == "f32" for f in funcs)
         lanes = [f"{b}_f64"] + ([f"{b}_f32"] if has_f32 else [])
         out.extend((f"    module procedure {', '.join(lanes)}{extra}", f"  end interface {b}"))
-    out.append(settings[2])
-    out.append("\ncontains\n")
-    out.append(settings[3])
+    out.extend((settings[2], "\ncontains\n", settings[3]))
     out += [wrapper(f) + "\n" for f in funcs]
     out += [measured_wrapper(f) + "\n" for f in mfuncs]
     out.append(MEASURED_TAIL)
