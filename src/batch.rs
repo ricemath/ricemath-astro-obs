@@ -42,9 +42,27 @@ fn note(first: &mut Option<(usize, Error)>, index: usize, e: Error) -> f64 {
 
 /// Applies [`airmass_plane_parallel`] to each element of `zenith`.
 ///
+/// # Usage
+///
+/// One slice for each input and a result slice of the same length; each element has the bits of the
+/// plain call.
+///
 /// # Errors
 ///
 /// `zenith` and `out` have different lengths. An invalid element is not an `Err`: see the module doc.
+///
+/// # Examples
+///
+/// ```
+/// use ricemath_astro_obs::batch::airmass_plane_parallel_batch;
+/// let mut out = [0.0; 2];
+/// assert_eq!(airmass_plane_parallel_batch(&[0.0, 0.5], &mut out), Ok(None));
+/// assert!(out[0].is_finite());
+/// ```
+///
+/// # See also
+///
+/// [`airmass_plane_parallel`], the plain call that defines each element.
 pub fn airmass_plane_parallel_batch(zenith: &[f64], out: &mut [f64]) -> BatchResult {
     if zenith.len() != out.len() {
         return Err(LENGTH);
@@ -58,9 +76,27 @@ pub fn airmass_plane_parallel_batch(zenith: &[f64], out: &mut [f64]) -> BatchRes
 
 /// Applies [`observed_magnitude`] to each row of the three input slices.
 ///
+/// # Usage
+///
+/// One slice for each input and a result slice of the same length; each element has the bits of the
+/// plain call.
+///
 /// # Errors
 ///
 /// The slices have different lengths. An invalid element is not an `Err`: see the module doc.
+///
+/// # Examples
+///
+/// ```
+/// use ricemath_astro_obs::batch::observed_magnitude_batch;
+/// let mut out = [0.0; 2];
+/// assert_eq!(observed_magnitude_batch(&[12.0, 13.0], &[0.2, 0.2], &[1.0, 2.0], &mut out), Ok(None));
+/// assert!(out[0].is_finite());
+/// ```
+///
+/// # See also
+///
+/// [`observed_magnitude`], the plain call that defines each element.
 pub fn observed_magnitude_batch(
     magnitude: &[f64],
     coefficient: &[f64],
@@ -86,9 +122,27 @@ pub fn observed_magnitude_batch(
 
 /// Applies [`signal_to_noise`] to each row of the six input slices.
 ///
+/// # Usage
+///
+/// One slice for each input and a result slice of the same length; each element has the bits of the
+/// plain call.
+///
 /// # Errors
 ///
 /// The slices have different lengths. An invalid element is not an `Err`: see the module doc.
+///
+/// # Examples
+///
+/// ```
+/// use ricemath_astro_obs::batch::signal_to_noise_batch;
+/// let mut out = [0.0; 1];
+/// assert_eq!(signal_to_noise_batch(&[10.0], &[1.0], &[0.1], &[3.0], &[9.0], &[60.0], &mut out), Ok(None));
+/// assert!(out[0].is_finite());
+/// ```
+///
+/// # See also
+///
+/// [`signal_to_noise`], the plain call that defines each element.
 pub fn signal_to_noise_batch(
     source_rate: &[f64],
     sky_rate: &[f64],
