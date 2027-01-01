@@ -119,6 +119,84 @@ tolerance 1e-13), checks the dust and line functions by identity and gives one i
 of the 16 functions. `tests/fortran_xll_coverage.rs` reads the C header and fails, naming the function,
 when the module has no specific for it.
 
+## Settings and calls with settings
+
+`type(astroobs_settings)` owns its opaque C settings block. Call
+`settings_default(settings, status[, detail])` before using it. Storage is allocated using
+`settings_size()` and aligned using `settings_align()`; it is released with the Fortran value.
+Assignment copies the block, so the copy can be changed independently. An uninitialized block
+returns the C null-pointer status. Settings are explicit arguments; these calls read no file or
+process environment.
+
+Settings operations use the following names. All subroutines end with `status[, detail]`, with
+`integer(c_int32_t)` status and optional `type(astroobs_error_detail)` detail.
+
+| Name | Arguments before status and detail | Result |
+| --- | --- | --- |
+| `settings_default` | `settings` | Initialize or reset the block |
+| `settings_size()` | none; function | Bytes, `integer(c_size_t)` |
+| `settings_align()` | none; function | Alignment, `integer(c_size_t)` |
+| `settings_key_count()` | none; function | Metadata row count, `integer(c_size_t)` |
+| `settings_info` | `index, out` | Zero-based `integer(c_size_t)` index; `type(astroobs_key_info)` output |
+| `settings_get` | `settings, key, out` | Number, `real(c_double)` |
+| `settings_set` | `settings, key, value` | Set a number, `real(c_double)` |
+| `settings_set_named` | `settings, key, name` | Select a named curve, air index or velocity convention |
+| `settings_get_named` | `settings, key, buffer, out_len` | Name in a character buffer; length is `integer(c_size_t)` |
+| `settings_apply_yaml` | `settings, text, out_count` | Apply YAML text; count is `integer(c_size_t)` |
+| `settings_apply_env_text` | `settings, text, out_count` | Apply environment-variable text; count is `integer(c_size_t)` |
+| `settings_apply_env_var` | `settings, name, value, out_applied` | Apply one variable; hit flag is `integer(c_int32_t)` |
+| `settings_write_yaml` | `settings, buffer, out_len` | Write YAML to a character buffer; length is `integer(c_size_t)` |
+| `settings_fingerprint` | `settings, out` | Unsigned 64-bit fingerprint bits in `integer(c_int64_t)` |
+| `settings_validate` | `settings` | Validate the block |
+
+Keys, names, input text and output buffers are ordinary Fortran character strings. No trailing
+NUL is needed. A successful output string is padded with spaces. A buffer that is too small gives
+the C error status and leaves the Fortran buffer unchanged. Numerical and metadata outputs must
+be variables, since the C API leaves them unchanged on failure. `astroobs_key_info` is the C
+metadata record: `kind`, `default_value`, `min`, `max`, and C character arrays `key`, `default_name`,
+`unit`, `citation`, `locator`, `text`.
+
+Each call below takes `settings` first, then the listed double-precision arguments, then
+`out, status[, detail]`. `out` is `real(c_double)`. These exports have no single-precision lane.
+Their units and validation rules are those of their corresponding plain calls.
+
+| Name | Arguments between settings and out |
+| --- | --- |
+| `ab_magnitude_with` | `flux_density` |
+| `flux_density_from_ab_with` | `magnitude` |
+| `st_magnitude_with` | `flux_density` |
+| `flux_density_from_st_with` | `magnitude` |
+| `air_refractivity_with` | `vacuum_wavelength` |
+| `air_wavelength_from_vacuum_with` | `vacuum_wavelength` |
+| `vacuum_wavelength_from_air_with` | `air_wavelength` |
+| `velocity_from_redshift_with` | `redshift` |
+| `redshift_from_velocity_with` | `velocity_km_s` |
+| `velocity_from_wavelength_with` | `wavelength, rest_wavelength` |
+| `dust_extinction_ratio_with` | `wavelength_um` |
+| `dust_extinction_coefficient_with` | `wavelength_um` |
+| `dust_extinction_magnitude_with` | `wavelength_um, colour_excess` |
+| `stellar_colour_excess_with` | `nebular_colour_excess` |
+| `rayleigh_optical_depth_with` | `tau_ref, wavelength, wavelength_ref, pressure, pressure_ref` |
+| `dawes_limit_with` | `aperture` |
+| `seeing_fwhm_fried_with` | `wavelength, r0` |
+| `seeing_fwhm_power_with` | `fwhm_ref, wavelength, reference_wavelength` |
+
+`dust_extinction_magnitude_with` also accepts `astroobs_measured` for `colour_excess`;
+`stellar_colour_excess_with` accepts it for `nebular_colour_excess`. These specifics return
+`astroobs_propagated`, with the same `out, status[, detail, corr]` ending as the existing measured
+calls. Only the colour-excess input is measured; the wavelength stays a plain double. The optional
+correlation matrix is 1 by 1. Uncertainty in settings constants also contributes to the output.
+Both calls expose the same measured specific under explicit names ending in `_u` and
+`_propagate`: `dust_extinction_magnitude_with_u`, `dust_extinction_magnitude_with_propagate`,
+`stellar_colour_excess_with_u`, `stellar_colour_excess_with_propagate`. All four use the propagate
+C export and return the full gradient, following the module's existing measured convention.
+
+Tests: `fortran/test/settings_replay.f90` replays inputs from `tests/data/uncertain_reference.tsv`
+against the plain calls with default settings and checks settings operations and measured forms.
+`fortran/test/spectrum_replay.f90` also replays the settings-selected calls against the independent
+values in `tests/data/spectrum.tsv`. Run both through
+`bash fortran/tools/run_tests.sh target/debug tests/data` after building the C library.
+
 ## Functions
 
 Each function below has a generic name. Types are given for the double-precision form; the single-precision form has the same arguments with `c_float`.
