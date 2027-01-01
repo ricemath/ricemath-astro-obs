@@ -116,3 +116,32 @@ fn single_precision_rejects_results_above_its_range() {
     assert_eq!(code, RM_ASTROOBS_NO_VALUE);
     assert_eq!(out.to_bits(), 17.0_f32.to_bits());
 }
+
+#[test]
+fn settings_number_forms_check_the_block_before_reading_it() {
+    let mut out = 17.0_f64;
+    // SAFETY: null settings is checked; output is a writable local and detail is null.
+    let code = unsafe {
+        rm_astroobs_stellar_colour_excess_with_i64(
+            core::ptr::null(),
+            1,
+            &raw mut out,
+            core::ptr::null_mut(),
+        )
+    };
+    assert_eq!(code, RM_ASTROOBS_NULL_POINTER + 256);
+    assert_eq!(out.to_bits(), 17.0_f64.to_bits());
+    let block = ricemath_astro_obs::settings::Settings::DEFAULT;
+    let misaligned = (&raw const block).cast::<u8>().wrapping_add(1);
+    // SAFETY: misalignment is checked before a read; output and detail meet their contracts.
+    let code = unsafe {
+        rm_astroobs_stellar_colour_excess_with_i64(
+            misaligned,
+            1,
+            &raw mut out,
+            core::ptr::null_mut(),
+        )
+    };
+    assert_eq!(code, RM_ASTROOBS_INVALID_INPUT + 256);
+    assert_eq!(out.to_bits(), 17.0_f64.to_bits());
+}

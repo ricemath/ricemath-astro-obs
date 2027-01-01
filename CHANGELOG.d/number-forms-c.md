@@ -1,0 +1,1 @@
+- C: generate checked integer and ratio forms, plus float forms for scalar and settings calls that previously had only double inputs. Exact results use `rm_ratio`; rounded forms reject integers that double cannot represent. Document omissions for array conversions and other languages.
