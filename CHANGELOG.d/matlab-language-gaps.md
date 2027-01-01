@@ -1,0 +1,1 @@
+- Document the 18 existing MATLAB settings call names, expose settings alignment and key metadata, and bind the four measured settings forms with replay and error tests.

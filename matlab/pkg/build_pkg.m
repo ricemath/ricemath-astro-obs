@@ -29,6 +29,8 @@ function archive = build_pkg(out_dir, mex_file)
     copyfile(fullfile(root, 'matlab', 'src', '*'), inst);
     copyfile(fullfile(root, 'matlab', 'generated', '+ricemath'), inst);
     copyfile(mex_file, fullfile(inst, ['ricemath_astroobs_mex.' mexext()]));
+    settings_mex = ['ricemath_astroobs_settings_mex.' mexext()];
+    copyfile(fullfile(fileparts(mex_file), settings_mex), fullfile(inst, settings_mex));
     copyfile(description, fullfile(package, 'DESCRIPTION'));
     copyfile(fullfile(root, 'LICENSE-MIT'), fullfile(package, 'COPYING'));
     copyfile(fullfile(root, 'LICENSE-MIT'), package);
