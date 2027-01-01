@@ -78,7 +78,7 @@ def test_each_batch_isolates_invalid_elements(package: object, bad: float) -> No
     p = package
     for name, values, invalid_position in [
         ("airmass_plane_parallel", [0.5], 0),
-        ("observed_magnitude", [12.0, 0.1, 1.5], 1),
+        ("observed_magnitude", [12.0, 0.1, 1.5], 2),
         ("signal_to_noise", [10.0, 1.0, 0.1, 3.0, 9.0, 60.0], 0),
     ]:
         inputs = [array("d", [value] * 65) for value in values]
@@ -92,3 +92,26 @@ def test_each_batch_isolates_invalid_elements(package: object, bad: float) -> No
         for index in range(65):
             if index != 40:
                 assert array("d", [out[index]]).tobytes() == expected
+
+
+@pytest.mark.skipif(not LIB.is_file(), reason="C library not built")
+def test_every_batch_length_error_leaves_output_unchanged(package: object) -> None:
+    """Each mismatched input or output is rejected before any result is written."""
+    p = package
+    for name, count in [
+        ("airmass_plane_parallel", 1),
+        ("observed_magnitude", 3),
+        ("signal_to_noise", 6),
+    ]:
+        for size in [0, 2, 4]:
+            for position in range(count):
+                inputs = [array("d", [1.0] * 3) for _ in range(count)]
+                inputs[position] = array("d", [1.0] * size)
+                out = array("d", [7.0] * 3)
+                before = out.tobytes()
+                with pytest.raises(ValueError):
+                    getattr(p, name + "_batch")(*inputs, out=out)
+                assert out.tobytes() == before
+            inputs = [array("d", [1.0] * 3) for _ in range(count)]
+            with pytest.raises(ValueError):
+                getattr(p, name + "_batch")(*inputs, out=array("d", [7.0] * size))

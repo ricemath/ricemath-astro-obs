@@ -13,7 +13,7 @@ static int32_t scalar_airmass(double value, double *out, rm_astroobs_error_detai
 }
 
 static int32_t scalar_magnitude(double value, double *out, rm_astroobs_error_detail *detail) {
-    return rm_astroobs_observed_magnitude(12.0, value, 1.5, out, detail);
+    return rm_astroobs_observed_magnitude(12.0, 0.1, value, out, detail);
 }
 
 static int32_t scalar_snr(double value, double *out, rm_astroobs_error_detail *detail) {
@@ -23,12 +23,12 @@ static int32_t scalar_snr(double value, double *out, rm_astroobs_error_detail *d
 static int32_t batch_magnitude(const double *values, size_t n, double *out,
                                rm_astroobs_error_detail *detail) {
     double magnitude[200];
-    double airmass[200];
+    double coefficient[200];
     for (size_t i = 0; i < n; ++i) {
         magnitude[i] = 12.0;
-        airmass[i] = 1.5;
+        coefficient[i] = 0.1;
     }
-    return rm_astroobs_observed_magnitude_batch(magnitude, values, airmass, n, out, detail);
+    return rm_astroobs_observed_magnitude_batch(magnitude, coefficient, values, n, out, detail);
 }
 
 static int32_t batch_snr(const double *values, size_t n, double *out,

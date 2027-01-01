@@ -42,7 +42,8 @@ def _doubles(buffer: object, name: str) -> memoryview:
 def _address(view: memoryview, *, writable: bool) -> ctypes.Array[ctypes.c_double]:
     kind = ctypes.c_double * len(view)
     if writable:
-        return kind.from_buffer(view)
+        # C writes to aligned storage even if the caller buffer starts at an unaligned byte.
+        return kind()
     # An output buffer can also be an input; copying prevents overlapping Rust slices.
     return kind.from_buffer_copy(view)
 
@@ -84,6 +85,7 @@ def _make(name: str, inputs: tuple[str, ...]) -> Callable[..., Any]:
             ctypes.cast(destination, pointer),
             ctypes.byref(detail),
         )
+        target.cast("B")[:] = memoryview(destination).cast("B")
         check(code, detail)
         return result
 
