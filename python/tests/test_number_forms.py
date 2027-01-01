@@ -95,7 +95,7 @@ def _bits(value: float) -> bytes:
     return struct.pack("d", value)
 
 
-@pytest.mark.parametrize("row", BOUND, ids=lambda r: r["function"])
+@pytest.mark.parametrize("row", BOUND, ids=operator.itemgetter("function"))
 def test_catalogue_forms(row: dict[str, str]) -> None:
     """Each bound form uses its catalogue example and matches the unchanged plain method."""
     name = row["function"]
@@ -210,13 +210,15 @@ def test_import_does_not_import_numpy() -> None:
 
 
 @pytest.mark.parametrize(
-    "row", [r for r in ROWS if r["function"].endswith("_with")], ids=lambda r: r["function"]
+    "row",
+    [r for r in ROWS if r["function"].endswith("_with")],
+    ids=operator.itemgetter("function"),
 )
 def test_settings_forms(row: dict[str, str]) -> None:
     """Settings calls choose the same forms without adding another public name."""
     name = row["function"]
     function = getattr(astro, name.removesuffix("_with"))
-    parsed = dict(row, example=row["example"].replace("&Settings::DEFAULT, ", ""))
+    parsed = row | {"example": row["example"].replace("&Settings::DEFAULT, ", "")}
     args = _example(parsed)
     settings = astro.Settings()
     expected = function(*[float(_scalar(v)) for v in args], settings=settings)
