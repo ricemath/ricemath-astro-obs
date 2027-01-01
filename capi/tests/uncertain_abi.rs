@@ -179,7 +179,9 @@ mod tests {
         assert!(workflow.contains("ricemath_astro_obs_uncertain.h"));
         assert!(workflow.contains("\"include/$LIB_HEADER_UNCERTAIN\""));
         let gate = fs::read_to_string(root().join("tools/gate.sh")).unwrap();
-        assert!(gate.contains("ricemath_astro_obs_uncertain.h | LC_ALL=C sort"));
+        assert!(gate.contains(
+            "ricemath_astro_obs_uncertain.h capi/include/ricemath_astroobs_batch.h | LC_ALL=C sort"
+        ));
         let header =
             fs::read_to_string(root().join("capi/include/ricemath_astro_obs_uncertain.h")).unwrap();
         assert!(header.contains("rm_astro_obs_note_text(int32_t note)"));
