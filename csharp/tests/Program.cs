@@ -23,6 +23,7 @@ internal static class Program
                 return 0;
             }
 
+            NumberFormCoverage();
             Coverage();
             AirmassFormulas();
             DustAndSpectra();
@@ -192,16 +193,53 @@ internal static class Program
         }
     }
 
+    private static bool DeferredNumberForm(string name, HashSet<string> names, HashSet<string> generated)
+    {
+        int end = name.LastIndexOf('_');
+        return end > 0 && generated.Contains(name)
+            && name[(end + 1)..] is "f32" or "ratio" or "i64" && names.Contains(name[..end]);
+    }
+
+    // Given generated forms, when coverage filters them, then existing bindings stay checked.
+    private static void NumberFormCoverage()
+    {
+        var names = new HashSet<string> { "airmass", "airmass_f32", "airmass_ratio", "airmass_i64",
+            "dust_extinction_ratio", "stellar", "stellar_f32", "orphan_i64" };
+        var generated = new HashSet<string> { "airmass_ratio", "airmass_i64", "stellar_f32", "orphan_i64" };
+        foreach (string name in new[] { "airmass_ratio", "airmass_i64", "stellar_f32" })
+        {
+            Check(DeferredNumberForm(name, names, generated), "number form not deferred: " + name);
+        }
+
+        foreach (string name in new[] { "airmass", "airmass_f32", "dust_extinction_ratio", "orphan_i64" })
+        {
+            Check(!DeferredNumberForm(name, names, generated), "binding hidden: " + name);
+        }
+    }
+
     // Given the header, when coverage runs, then every C function has its method or a named reason.
     private static void Coverage()
     {
         string header = File.ReadAllText("capi/include/ricemath_astroobs.h");
         string page = File.ReadAllText("csharp/README.md");
+        var names = Regex.Matches(header + File.ReadAllText("capi/include/ricemath_astroobs_settings.h"),
+            @"rm_astroobs_(\w+)\(")
+            .Select(m => m.Groups[1].Value).ToHashSet();
+        var generated = Regex.Matches(File.ReadAllText("capi/include/number_forms.inc"), @"rm_astroobs_(\w+)\(")
+            .Select(m => m.Groups[1].Value).ToHashSet();
         var type = typeof(AstroObsLib);
         int count = 0;
         foreach (Match m in Regex.Matches(header, @"rm_astroobs_(\w+)\(([^;]*)\);"))
         {
             string name = m.Groups[1].Value;
+            // The forms of this language come with its own task.
+            if (DeferredNumberForm(name, names, generated))
+            {
+                Check(page.Contains("the forms of this language come with its own task", StringComparison.Ordinal),
+                    "undocumented number forms deferral");
+                continue;
+            }
+
             count++;
             if (name is "version" or "error_kind" or "error_kind_name")
             {

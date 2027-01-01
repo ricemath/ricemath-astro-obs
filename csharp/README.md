@@ -6,6 +6,9 @@ This library calculates airmass, refraction, brightness, camera exposure and obs
 It calls the C library. Angles are radians. Both `double` and `float` are supported.
 It needs .NET 10 or later and has no third-party package.
 
+The generated C `_f32`, `_ratio` and `_i64` additions are deferred: the forms of this language come with its own task.
+Existing `double` and `float` methods keep their signatures.
+
 ## Install
 
 Install the package with this command. It holds the C library for each platform, so you install no other library:

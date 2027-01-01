@@ -158,6 +158,15 @@ unsafe fn read_block(p: *const u8, params: &[&str]) -> Result<Settings, Failure>
     Ok(unsafe { q.read() })
 }
 
+/// Read the settings block for generated number forms.
+///
+/// # Safety
+/// `p` is null or points to an initialized, aligned settings block.
+pub(crate) unsafe fn number_block(p: *const u8, params: &[&str]) -> Result<Settings, Fault> {
+    // SAFETY: the caller supplies the initialized block; read_block checks null and alignment.
+    unsafe { read_block(p, params) }.map_err(|failure| failure.fault)
+}
+
 /// Writes a block.
 ///
 /// # Safety

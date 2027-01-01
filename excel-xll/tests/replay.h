@@ -39,6 +39,40 @@ static int row_index(const char *name) {
     }
     return -1;
 }
+/* Settings consumers are excluded from worksheets: cells cannot own their opaque pointer.
+   A settings form must still name a declared settings function with a registered plain family. */
+static int settings_family(const char *name) {
+    size_t length = strlen(name);
+    static const char tail[] = "_with";
+    size_t suffix = sizeof(tail) - 1;
+    if (length <= suffix || strcmp(name + length - suffix, tail) != 0) { return 0; }
+    char plain[160];
+    (void)snprintf(plain, sizeof(plain), "%.*s", (int)(length - suffix), name);
+    if (row_index(plain) < 0) { return 0; }
+    FILE *header = fopen("capi/include/ricemath_astroobs_settings.h", "r");
+    if (header == NULL) { return 0; }
+    char line[2048];
+    char declared[160];
+    int found = 0;
+    while (fgets(line, sizeof(line), header) != NULL) {
+        if (sscanf(line, "int32_t rm_astroobs_%159[a-z_0-9](", declared) == 1 &&
+            strcmp(name, declared) == 0) { found = 1; break; }
+    }
+    return fclose(header) == 0 && found;
+}
+/* The number forms of this language come with their own task. */
+static int is_number_form(const char *name) {
+    static const char *const tails[] = {"_f32", "_ratio", "_i64"};
+    for (size_t i = 0; i < sizeof(tails) / sizeof(*tails); ++i) {
+        size_t n = strlen(name);
+        size_t m = strlen(tails[i]);
+        if (n > m && strcmp(name + n - m, tails[i]) == 0) {
+            char plain[160]; (void)snprintf(plain, sizeof(plain), "%.*s", (int)(n - m), name);
+            if (row_index(plain) >= 0 || settings_family(plain)) { return 1; }
+        }
+    }
+    return 0;
+}
 static void coverage(void) {
     FILE *header = fopen("capi/include/ricemath_astroobs.h", "r");
     check(header != NULL, "C header for export coverage");
@@ -46,7 +80,7 @@ static void coverage(void) {
     char line[2048]; char name[128]; unsigned count = 0;
     while (fgets(line, sizeof(line), header) != NULL) {
         if (sscanf(line, "int32_t rm_astroobs_%127[a-z_0-9](", name) != 1 ||
-            strstr(name, "_f32") != NULL || strcmp(name, "error_kind") == 0) { continue; }
+            is_number_form(name) || strcmp(name, "error_kind") == 0) { continue; }
         ++count; char exported[160]; (void)snprintf(exported, sizeof(exported), "rm_astroobs_%s", name);
         int xll_row = row_index(name);
         check(xll_row >= 0, exported);

@@ -28,15 +28,16 @@ export function cNames(text: string): string[] {
 /** The plain C names without a reason in the lists above that the source does not export. */
 export function missingPlain(headers: string[], source: string): string[] {
   const exported = new Set([...source.matchAll(/^export function (\w+)\(/gm)].map((m) => m[1]));
+  const names = new Set(headers.flatMap(cNames));
   const wanted = new Set<string>();
-  for (const header of headers) {
-    for (const name of cNames(header)) {
-      const base = name.replace(/_f32$/, "");
-      // The _with forms and the settings functions are not in Excel: the page says so.
-      if (base.endsWith("_with") || base.startsWith("settings_")) continue;
-      if (base in PLAIN_EXCEPTIONS) continue;
-      wanted.add(base);
-    }
+  for (const name of names) {
+    const plain = name.replace(/_(?:f32|ratio|i64)$/, "");
+    // The forms of this language come with its own task; still require the plain function.
+    const base = names.has(plain) ? plain : name;
+    // The _with forms and the settings functions are not in Excel: the page says so.
+    if (base.endsWith("_with") || base.startsWith("settings_")) continue;
+    if (base in PLAIN_EXCEPTIONS) continue;
+    wanted.add(base);
   }
   return [...wanted].filter((name) => !exported.has(name)).sort();
 }
@@ -77,4 +78,27 @@ await test("Given a copy without one function, when the coverage runs, then it f
   assert.deepEqual(missingPlain(plainHeaders, plain), ["plate_scale"]);
   const measured = measuredSource.replace("export function plate_scale_u(", "export function x_u(");
   assert.deepEqual(missingMeasured(measuredHeader, measured), ["plate_scale"]);
+});
+
+await test("Given C number forms, when coverage runs, then only forms with a declared plain function are deferred", (): void => {
+  const headers = [
+    "int32_t rm_astroobs_sample(double x);",
+    ...["f32", "ratio", "i64"].map((form) => `int32_t rm_astroobs_sample_${form}();`),
+  ];
+  assert.deepEqual(missingPlain(headers, "export function sample() {}"), []);
+  assert.deepEqual(missingPlain(headers, ""), ["sample"]);
+  for (const form of ["f32", "ratio", "i64"]) {
+    const name = `orphan_${form}`;
+    assert.deepEqual(missingPlain([`int32_t rm_astroobs_${name}();`], ""), [name]);
+  }
+});
+
+await test("Given a plain C name ending in ratio, when coverage runs, then it still requires its worksheet function", (): void => {
+  const headers = [
+    "int32_t rm_astroobs_dust_extinction_ratio();",
+    "int32_t rm_astroobs_dust_extinction_ratio_ratio();",
+    "int32_t rm_astroobs_dust_extinction_ratio_i64();",
+  ];
+  assert.deepEqual(missingPlain(headers, ""), ["dust_extinction_ratio"]);
+  assert.deepEqual(missingPlain(headers, "export function dust_extinction_ratio() {}"), []);
 });

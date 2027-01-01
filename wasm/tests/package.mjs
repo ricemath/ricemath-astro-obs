@@ -163,3 +163,14 @@ test("load(bytes) still works", async () => {
   const compiled = await pkg.load(new WebAssembly.Module(bytes));
   assert.equal(checkRecorded(compiled), 2);
 });
+
+test("Given the installed package, when number forms run, then code and declarations are included", async () => {
+  const installed = await import(pathToFileURL(join(app, "probe.mjs")).href);
+  const m = await installed.load();
+  assert.equal(m.f64.plateScaleF32(2), 0.5);
+  assert.deepEqual(m.f64.plateScaleRatio(2n ** 53n + 1n), { num: 1n, den: 2n ** 53n + 1n });
+  assert.deepEqual(m.f64.plateScaleI64(2n), { num: 1n, den: 2n });
+  assert.throws(() => m.f64.airmassPlaneParallelRatio(2n ** 53n + 1n), RangeError);
+  const declarations = readFileSync(join(app, "node_modules/@ricemath/astro-obs/number-form-types.d.ts"), "utf8");
+  assert.match(declarations, /plateScaleRatio\(focal_length: RatioInput\): Ratio/);
+});
