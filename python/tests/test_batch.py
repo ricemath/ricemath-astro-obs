@@ -1,5 +1,6 @@
 """Batch calls of the Python package give the bits of the plain calls."""
 
+import importlib
 import math
 import os
 from array import array
@@ -16,8 +17,6 @@ def package(monkeypatch: pytest.MonkeyPatch) -> object:
     """Import the package against the built C library."""
     monkeypatch.setenv("RICEMATH_ASTRO_OBS_LIB", os.fspath(LIB))
     monkeypatch.syspath_prepend(os.fspath(ROOT / "python"))
-    import importlib
-
     return importlib.import_module("pyrmathastroobs")
 
 
