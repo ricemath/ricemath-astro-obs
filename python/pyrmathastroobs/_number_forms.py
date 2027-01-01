@@ -8,15 +8,20 @@ import math
 import sys
 from collections.abc import Callable, Mapping, Sequence
 from fractions import Fraction
-from typing import Any
+from typing import TYPE_CHECKING, Any
 
 from ._number_forms_data import FORMS
+
+if TYPE_CHECKING:
+    from ._errors import AstroObsError
 
 
 class _Ratio(ctypes.Structure):
     """Signed 64-bit fraction passed by value to the C ABI."""
 
     _fields_ = (("num", ctypes.c_int64), ("den", ctypes.c_int64))
+    num: int
+    den: int
 
 
 def _is_float32(value: object) -> bool:
@@ -31,7 +36,11 @@ def _is_array(value: object) -> bool:
 
 def _selector(key: str, value: object) -> ctypes.c_void_p | ctypes.c_int32:
     if key == "used":
-        return ctypes.cast(getattr(value, "block_", None), ctypes.c_void_p)
+        block = getattr(value, "block_", None)
+        return ctypes.c_void_p() if block is None else ctypes.cast(block, ctypes.c_void_p)
+    if not isinstance(value, int):
+        message = "selector must be an integer"
+        raise TypeError(message)
     return ctypes.c_int32(value)
 
 
@@ -77,11 +86,11 @@ def _native_call(symbol: str, values: list[Any], *, exact: bool, single: bool) -
         errors.check(code, detail)
     except errors.AstroObsError as error:
         _raise_backend_error(error)
-    return Fraction(out.num, out.den) if exact else out.value
+    return Fraction(out.num, out.den) if isinstance(out, _Ratio) else out.value
 
 
-def _raise_backend_error(error: Exception) -> None:
-    package = sys.modules[__package__]
+def _raise_backend_error(error: "AstroObsError") -> None:
+    package = sys.modules[__name__.rpartition(".")[0]]
     error_type = vars(package).get(type(error).__name__, type(error))
     if error_type is type(error):
         raise error
