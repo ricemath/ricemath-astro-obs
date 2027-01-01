@@ -115,7 +115,7 @@ fn given_the_exception_lists_when_read_then_each_has_a_reason() {
 
 #[test]
 fn given_number_forms_when_xll_coverage_runs_then_only_known_families_are_deferred() {
-    let root = std::path::Path::new(env!("CARGO_MANIFEST_DIR"));
+    let root = Path::new(env!("CARGO_MANIFEST_DIR"));
     let replay = fs::read_to_string(root.join("excel-xll/tests/replay.h")).unwrap();
     let (coverage, _) = replay.split_once("#define RP_1 double").unwrap();
     let folder = std::env::temp_dir().join(format!("astroobs-xll-forms-{}", std::process::id()));
