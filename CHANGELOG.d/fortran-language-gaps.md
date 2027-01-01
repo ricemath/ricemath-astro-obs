@@ -1,0 +1,1 @@
+- Add Fortran settings storage, metadata and text operations, all 18 numerical calls with settings, and the two measured settings calls; replay them in the Fortran test runner.
