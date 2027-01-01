@@ -120,3 +120,14 @@ RICEMATH_ASTROOBS_STELLAR_TO_NEBULAR_SD=1/8
 | `DuplicateKey` | a key that occurs two times (range: the second key) |
 | `DuplicateSection` | the section `astroobs` occurs two times (range: the second name) |
 | `NotSupported` | correct YAML outside the subset: a list, a flow mapping, an anchor, an alias, a tag, a multi-line string |
+
+## Ada names
+
+In `Ricemath_Astro_Obs.Settings`, `Get_Value` reads a number and `Get_Named`
+reads the selected dust curve, air index or velocity convention into an
+`Ada.Strings.Unbounded.Unbounded_String`. Both return a `Config_Result`.
+`Yaml` returns the serialized settings. Pass a `NAME=value` line to
+`Apply_Env_Text` to apply an environment assignment. Use setters and text
+parsers to check values before use; direct record edits bypass those checks.
+The native `Settings_Record` supplies typed fields and compiler alignment
+instead of the C handle and key registry. See [the Ada settings guide](../../ada/README.md).
