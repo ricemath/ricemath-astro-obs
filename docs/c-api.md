@@ -3977,9 +3977,11 @@ Include `ricemath_astroobs_batch.h` for these calls. Each call writes to a calle
 
 **Inputs:**
 - `zenith`: zenith distances in radians.
-- `out`: result slice of the same length.
+- `n`: number of elements in each array.
+- `out`: caller-owned array of `n` doubles.
+- `detail`: optional pointer to an error detail record.
 
-**Result:** `Ok(None)` when every row is valid, else `Ok(Some((index, error)))` for the first invalid row.
+**Result:** Zero when every row is valid. Otherwise the status code of the first invalid row; `detail->index` gives its index when `detail` is supplied. All rows are processed. A null input or output pointer returns a null-pointer error before processing.
 **Sources:** same method and sources as `airmass_plane_parallel`.
 
 ### observed_magnitude_batch
@@ -3991,9 +3993,9 @@ Include `ricemath_astroobs_batch.h` for these calls. Each call writes to a calle
 **How it fits:** Use it to fill a whole table at once instead of calling [observed_magnitude](#observed_magnitude) in a loop.
 
 **Inputs:**
-- The slices of the inputs of `observed_magnitude`, then `out`.
+- Pointers to the inputs of `observed_magnitude`, then `n`, `out` and the optional `detail` pointer.
 
-**Result:** `Ok(None)` when every row is valid, else `Ok(Some((index, error)))` for the first invalid row.
+**Result:** Zero when every row is valid. Otherwise the status code of the first invalid row; `detail->index` gives its index when `detail` is supplied. All rows are processed. A null input or output pointer returns a null-pointer error before processing.
 **Sources:** same method and sources as `observed_magnitude`.
 
 ### signal_to_noise_batch
@@ -4005,9 +4007,9 @@ Include `ricemath_astroobs_batch.h` for these calls. Each call writes to a calle
 **How it fits:** Use it to fill a whole table at once instead of calling [signal_to_noise](#signal_to_noise) in a loop.
 
 **Inputs:**
-- The slices of the inputs of `signal_to_noise`, then `out`.
+- Pointers to the inputs of `signal_to_noise`, then `n`, `out` and the optional `detail` pointer.
 
-**Result:** `Ok(None)` when every row is valid, else `Ok(Some((index, error)))` for the first invalid row.
+**Result:** Zero when every row is valid. Otherwise the status code of the first invalid row; `detail->index` gives its index when `detail` is supplied. All rows are processed. A null input or output pointer returns a null-pointer error before processing.
 **Sources:** same method and sources as `signal_to_noise`.
 
 ## Release notes
