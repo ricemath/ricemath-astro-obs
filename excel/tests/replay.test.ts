@@ -31,7 +31,12 @@ await test("every f64 member has exactly one documented custom function", async 
   coverage(bound, excelNames);
   assert.deepEqual(
     Object.keys(wrapper.f64)
-      .filter((name): boolean => name !== "call")
+      .filter((name): boolean => {
+        if (name === "call") return false;
+        // Excel cells cannot carry bigint ratios; precision forms share the plain worksheet function.
+        const base = name.replace(/(?:F32|Ratio|I64)$/, "");
+        return base === name || !excelNames.map(camel).includes(base);
+      })
       .sort(),
     excelNames.map(camel).sort(),
   );

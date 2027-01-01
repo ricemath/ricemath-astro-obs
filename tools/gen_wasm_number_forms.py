@@ -40,6 +40,37 @@ def example_value(text: str) -> str:
     return f"{{ num: {value.numerator}n, den: {value.denominator}n }}"
 
 
+def signatures(
+    member: str,
+    args: list[str],
+    skip: int,
+    settings: bool,
+    exact: bool,
+    enabled: list[str],
+    name: str,
+) -> list[str]:
+    """Declare each generated method with the unchanged selector and list shapes."""
+    declarations = []
+    for suffix in enabled:
+        params = []
+        for i, arg in enumerate(args):
+            typ = "Settings" if settings and i == 0 else "number"
+            if i >= skip and suffix in ("Ratio", "I64"):
+                typ = "RatioInput" if suffix == "Ratio" else "bigint"
+            if arg.endswith("[]"):
+                typ = f"readonly {typ}[]"
+            params.append(f"{arg.removesuffix('[]')}: {typ}")
+        result = (
+            "Ratio"
+            if exact and suffix in ("Ratio", "I64")
+            else "LineFit"
+            if name == "langley_fit"
+            else "number"
+        )
+        declarations.append(f"  {member}{suffix}({', '.join(params)}): {result};")
+    return declarations
+
+
 def outputs() -> dict[str, str]:
     """Build metadata, complete types, and example calls for each bound form."""
     source = (ROOT / "wasm/js/astro-obs.js").read_text()
@@ -71,23 +102,7 @@ def outputs() -> dict[str, str]:
         metadata.append(
             [member, skip, enabled, settings, bool(exact), [a.endswith("[]") for a in args]]
         )
-        for suffix in enabled:
-            params = []
-            for i, arg in enumerate(args):
-                typ = "Settings" if settings and i == 0 else "number"
-                if i >= skip and suffix in ("Ratio", "I64"):
-                    typ = "RatioInput" if suffix == "Ratio" else "bigint"
-                if arg.endswith("[]"):
-                    typ = f"readonly {typ}[]"
-                params.append(f"{arg.removesuffix('[]')}: {typ}")
-            result = (
-                "Ratio"
-                if exact and suffix in ("Ratio", "I64")
-                else "LineFit"
-                if name == "langley_fit"
-                else "number"
-            )
-            declarations.append(f"  {member}{suffix}({', '.join(params)}): {result};")
+        declarations.extend(signatures(member, args, skip, settings, bool(exact), enabled, name))
         values = forms.split_top(row["example"])
         lead = []
         if skip:
