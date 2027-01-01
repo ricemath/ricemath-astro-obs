@@ -647,7 +647,7 @@ fn transmission_and_regression_properties() {
     assert!((rev.slope - base.slope).abs() < 1e-13);
 }
 
-/// Outcome class of one call: a value, NoValue, or InvalidInput with its argument name.
+/// Outcome class of one call: a value, `NoValue`, or `InvalidInput` with its argument name.
 fn class<T: Float>(r: Result<T, Error>) -> String {
     match r {
         Ok(v) => format!("value finite={}", v.to_f64().is_finite()),
@@ -658,7 +658,7 @@ fn class<T: Float>(r: Result<T, Error>) -> String {
 }
 
 /// Every input of every function in the table, set in turn to a non-finite value with the
-/// other inputs valid, gives InvalidInput. With two bad inputs the first one is named.
+/// other inputs valid, gives `InvalidInput`. With two bad inputs the first one is named.
 fn non_finite_inputs<T: Float + FromStr>(wrong: Option<&str>) {
     let mut seen = std::collections::BTreeSet::new();
     let mut checked = 0;
