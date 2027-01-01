@@ -16,7 +16,7 @@ NUMBER_FORMS = importlib.import_module("gen_c_number_forms")
 
 ROOT = Path(__file__).resolve().parent.parent
 JAVA = ROOT / "java/src/main/java/com/ricemath/astroobs/AstroObs.java"
-HEADERS = ("ricemath_astroobs", "ricemath_astro_obs_uncertain", "ricemath_astroobs_settings")
+HEADERS = ("ricemath_astroobs", "ricemath_astro_obs_uncertain", "ricemath_astroobs_settings", "ricemath_astroobs_batch")
 OUT = ROOT / "kotlin/src/main/kotlin/com/ricemath/astroobs/kotlin"
 TSV = ROOT / "kotlin/not-in-this-package.tsv"
 PAGE = ROOT / "kotlin/README.md"
@@ -69,6 +69,10 @@ SETTINGS_FUNCTIONS = (
      "Describe each key: its value, its standard deviation and its source."),
 )
 NOT_IN_JAVA = {
+    "airmass_plane_parallel_batch": "the other languages get the batch calls with a later task",
+    "observed_magnitude_batch": "the other languages get the batch calls with a later task",
+    "signal_to_noise_batch": "the other languages get the batch calls with a later task",
+
     "settings_size": "The Java Settings class uses the block size inside its own code.",
     "settings_align": "The Java Settings class uses the block alignment inside its own code.",
     "settings_key_count": "The Java Settings class has no call for the key count.",

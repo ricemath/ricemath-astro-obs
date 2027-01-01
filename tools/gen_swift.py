@@ -472,10 +472,16 @@ def outputs() -> dict[Path, str]:
     sys.path.insert(0, str(ROOT / "tools"))
     number_forms = __import__("gen_c_number_forms")
     added = number_forms.added_names()
+    batch = {
+        "rm_astroobs_airmass_plane_parallel_batch": "the other languages get the batch calls with a later task",
+        "rm_astroobs_observed_magnitude_batch": "the other languages get the batch calls with a later task",
+        "rm_astroobs_signal_to_noise_batch": "the other languages get the batch calls with a later task",
+    }
     protos = [p for p in protos if "rm_astroobs_" + p.name not in added]
     return {
         ROOT / "swift/not-in-this-package.tsv": "# function\treason\n"
-        + "".join(f"{name}\t{number_forms.REASON}\n" for name in sorted(added)),
+        + "".join(f"{name}\t{number_forms.REASON}\n" for name in sorted(added))
+        + "".join(f"{name}\t{reason}\n" for name, reason in sorted(batch.items())),
         SRC / "Functions.swift": functions_file(protos),
         SRC / "Propagate.swift": propagate_file(protos),
         TESTS / "Dispatch.swift": dispatch_file(protos),
