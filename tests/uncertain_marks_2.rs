@@ -98,3 +98,20 @@ fn total_handles_exact_and_unequal_uncertainties_and_workspace_errors() {
         Err(UncertainError::Plain(_))
     ));
 }
+
+#[test]
+fn total_preserves_errors_and_extreme_standard_deviations() {
+    for v in [f64::NAN, f64::INFINITY, f64::NEG_INFINITY] {
+        let error = magnitude_total_u(&[Measured::exact(v)], &mut [0.0]).unwrap_err();
+        assert_eq!(
+            error,
+            UncertainError::Plain(magnitude_total(&[v]).unwrap_err())
+        );
+    }
+    for sd in [1e-300, 1e300] {
+        let out = magnitude_total_u(&[Measured::new(12.0, sd).unwrap(); 2], &mut [0.0; 2]).unwrap();
+        assert!((out.std_dev / (sd / 2.0_f64.sqrt()) - 1.0).abs() < 1e-14);
+    }
+    let out = magnitude_total_u(&[Measured::new(12.0, f64::MAX).unwrap()], &mut [0.0]).unwrap();
+    assert_eq!(out.std_dev.to_bits(), f64::MAX.to_bits());
+}
