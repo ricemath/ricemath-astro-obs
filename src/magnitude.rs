@@ -2523,3 +2523,66 @@ pub fn magnitude_error_from_snr_u_f32(
 #[path = "generated/magnitude.rs"]
 mod forms;
 pub use forms::*;
+
+/// Total magnitude of independent measured sources with its standard deviation.
+///
+/// # Usage
+///
+/// Pass one measured magnitude per source and a work slice of the same length. The work slice
+/// receives the nominal magnitudes and is passed to [`magnitude_total`] for the value.
+/// The derivative for source `i` is its fraction of the total flux, `F_i / sum(F)`.
+///
+/// Precision: the value has exactly the bits of the plain `f64` call. Analytic derivatives
+/// use fluxes scaled by the brightest source, and the standard deviation uses `libm::hypot`
+/// to avoid squaring very large or very small uncertainties. No allocation is performed.
+///
+/// # Errors
+///
+/// Returns the error of the plain call for an empty list or an invalid nominal value, or
+/// `InvalidInput` for a work slice whose length differs from the input length.
+///
+/// # Examples
+///
+/// ```
+/// use ricemath_astro_obs::magnitude::magnitude_total_u;
+/// use ricemath_astro_obs::uncertain::Measured;
+/// let sources = [Measured::new(12.0, 0.01).unwrap(); 2];
+/// let total = magnitude_total_u(&sources, &mut [0.0; 2]).unwrap();
+/// assert!((total.std_dev - 0.01 / libm::sqrt(2.0)).abs() < 1e-15);
+/// ```
+///
+/// # How it fits
+///
+/// This is the first-order uncertainty form of [`magnitude_total`] for independent sources.
+/// Correlated measurements require propagation with the caller's covariance matrix.
+///
+/// # See also
+///
+/// [`magnitude_sum_u`] for two sources, [`magnitude_total`] for nominal magnitudes.
+/// # References
+/// - Same method and sources as [`magnitude_total`].
+pub fn magnitude_total_u(
+    magnitudes: &[Measured<f64>],
+    work: &mut [f64],
+) -> Result<Uncertain<f64>, UncertainError> {
+    if magnitudes.len() != work.len() {
+        return Err(invalid("work", "must have the same length as magnitudes").into());
+    }
+    for (m, v) in magnitudes.iter().zip(work.iter_mut()) {
+        *v = m.value();
+    }
+    let value = magnitude_total(work)?;
+    let lo = work.iter().copied().fold(f64::INFINITY, f64::min);
+    let c = 2.0 / 5.0 * core::f64::consts::LN_10;
+    let flux = |m: f64| libm::exp(-(c * (m - lo)));
+    let sum = work.iter().map(|&m| flux(m)).sum::<f64>();
+    let mut std_dev = 0.0;
+    for m in magnitudes {
+        std_dev = libm::hypot(std_dev, (flux(m.value()) / sum) * m.std_dev());
+    }
+    Ok(Uncertain {
+        value,
+        std_dev,
+        warning: None,
+    })
+}

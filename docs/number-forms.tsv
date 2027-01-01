@@ -23,7 +23,7 @@ extinction	extra_atmospheric_magnitude	yes	native	yes	rounded	yes		13.0_f64, 0.5
 extinction	transmission	yes	native	yes	rounded	yes		0.0_f64, 2.0	
 extinction	extinction_from_optical_depth	yes	native	yes	rounded	yes		1.0_f64	
 extinction	optical_depth_from_extinction	yes	native	yes	rounded	yes		2.5_f64	
-extinction	langley_fit	yes	native	-	rounded	yes		&[1.0_f64, 2.0], &[12.5, 13.0]	uncertain: to do
+extinction	langley_fit	yes	native	-	rounded	yes		&[1.0_f64, 2.0], &[12.5, 13.0]	uncertain: list input, use Monte Carlo of the caller
 extinction	optical_depth_power_law	yes	native	yes	rounded	yes		0.25_f64, 0.55, 0.55, 1.3	
 extinction	angstrom_exponent	yes	native	yes	rounded	yes		1.0_f64, 1.0, 0.5, 2.0	
 extinction	rayleigh_optical_depth	yes	native	yes	rounded	yes		0.1_f64, 0.5, 1.0, 900.0, 900.0	
@@ -51,7 +51,7 @@ magnitude	distance_from_modulus	yes	native	yes	rounded	yes		5.0_f64
 magnitude	absolute_magnitude	yes	native	yes	rounded	yes		12.0_f64, 100.0	
 magnitude	magnitude_per_pixel	yes	native	yes	rounded	yes		21.0_f64, 4.0	
 magnitude	count_rate	yes	native	yes	rounded	yes		20.0_f64, 25.0	
-magnitude	magnitude_total	yes	native	-	rounded	yes		&[12.0_f64; 4]	uncertain: to do
+magnitude	magnitude_total	yes	native	yes	rounded	yes		&[12.0_f64; 4]	
 magnitude	surface_brightness	yes	native	yes	rounded	yes		20.0_f64, 4.0	
 magnitude	apparent_magnitude	yes	native	yes	rounded	yes		5.0_f64, 100.0	
 magnitude	magnitude_error_from_snr	yes	native	yes	rounded	yes		100.0_f64	

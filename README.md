@@ -1177,6 +1177,16 @@ Ok(9.247425010840047)
 
 - **Method:** It adds the two fluxes and changes the sum back into a magnitude.
 
+### magnitude_total_u
+
+`magnitude::magnitude_total_u(&sources, &mut work)` gives the combined
+magnitude and its standard deviation, both in magnitudes. Each source is
+`Measured<f64>`; `work` is an equally long slice of `f64`.
+The value has the bits of `magnitude_total`; independent errors propagate
+with each source's fraction of the total flux.
+
+Precision: analytic derivatives and standard deviations use `f64`.
+
 ### `distance_modulus`
 
 - **In plain words:** Tells you the difference between the apparent and the true brightness of a star, when you know its distance. It ignores dust.
