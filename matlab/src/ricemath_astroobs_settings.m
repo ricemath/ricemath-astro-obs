@@ -1,13 +1,19 @@
 function [result, s] = ricemath_astroobs_settings(op, s, varargin)
     % ricemath_astroobs_settings  The settings record of the C library.
     % Inputs: op (default, get, set, set_named, apply_yaml, apply_env_text, apply_env_var,
-    %   yaml, fingerprint, validate, with, copy), the settings s and the arguments of the op.
+    %   yaml, fingerprint, validate, with, with_u, with_propagate, align, key_count, info, copy),
+    %   the settings s and the arguments of the op.
     %   The op default takes s = [].
     % Outputs: result (value, count, text or number), and the settings (changed by set ops).
     % Errors: ricemath:astroobs:<kind name> with the key and the line of a refused text.
     % The settings are a value: a call that changes them returns the new settings.
     % The C library parses the text; use ricemath_astroobs_settings_load for files.
     % Copyright (c) 2026 Kevin J. Rice
+    if any(strcmp(op, {'align', 'key_count', 'info'}))
+        [result, ~, err] = ricemath_astroobs_settings_mex(op, [], varargin{:});
+        check_error(err);
+        return
+    end
     if strcmp(op, 'default')
         [result, block, err] = ricemath_astroobs_settings_mex('default', []);
         check_error(err);
@@ -18,8 +24,8 @@ function [result, s] = ricemath_astroobs_settings(op, s, varargin)
         case {'get', 'get_named', 'yaml', 'fingerprint', 'validate'}
             [result, ~, err] = ricemath_astroobs_settings_mex(op, s.block, varargin{:});
             check_error(err);
-        case 'with'
-            [result, ~, err] = ricemath_astroobs_settings_mex('with', s.block, varargin{:});
+        case {'with', 'with_u', 'with_propagate'}
+            [result, ~, err] = ricemath_astroobs_settings_mex(op, s.block, varargin{:});
             check_error(err);
         case 'copy'
             [result, s] = ricemath_astroobs_settings('default', []);
