@@ -26,7 +26,7 @@ contains
     integer(c_int32_t) :: status, applied
     integer(c_size_t) :: count, length, i
     integer(c_int64_t) :: fingerprint, other
-    real(c_double) :: value, original
+    real(c_double) :: value, original, before, after
     character(len=8192) :: yaml
     character(len=32) :: named
     character(len=1) :: small
@@ -39,6 +39,8 @@ contains
     call check(iand(status, 255_c_int32_t) == astroobs_null_pointer, 'uninitialized block')
     call settings_get(s, 'ab_zero_point', original, status)
     call check(status == astroobs_ok, 'get')
+    call ab_magnitude_with(s, 1.0_c_double, before, status)
+    call check(status == astroobs_ok, 'magnitude before config')
     count = settings_key_count()
     call check(count > 0, 'key_count')
     do i = 0, count - 1
@@ -59,6 +61,9 @@ contains
     call check(status == astroobs_ok .and. count == 1, 'apply_yaml')
     call settings_get(s, 'ab_zero_point', value, status)
     call check(status == astroobs_ok .and. abs(value - 49.0_c_double) < epsilon(value), 'yaml value')
+    call ab_magnitude_with(s, 1.0_c_double, after, status)
+    call check(status == astroobs_ok .and. abs((after-before)-(original-value)) < 16*epsilon(after), &
+      'custom settings affect numerical result')
     call settings_apply_env_text(s, 'RICEMATH_ASTROOBS_AB_ZERO_POINT=50', count, status)
     call check(status == astroobs_ok .and. count == 1, 'apply_env_text')
     call settings_apply_env_var(s, 'RICEMATH_ASTROOBS_AB_ZERO_POINT', '51', applied, status)
