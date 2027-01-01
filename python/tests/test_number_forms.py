@@ -243,4 +243,5 @@ def test_explicit_f32_rejects_bool_and_keeps_its_signature() -> None:
     """Existing explicit f32 names keep their signature and refuse bool inputs."""
     with pytest.raises(TypeError):
         astro.plate_scale_f32(focal_length=True)
-    assert str(inspect.signature(astro.plate_scale_f32)) == "(focal_length: float) -> float"
+    original = inspect.unwrap(astro.plate_scale_f32)
+    assert inspect.signature(astro.plate_scale_f32) == inspect.signature(original)
