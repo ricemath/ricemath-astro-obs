@@ -2828,10 +2828,54 @@ A call with a missing argument raises `TypeError`.
 
 ## Number types
 
-- Inputs are Python numbers, for example `float` or `int`.
-- `langley_fit` accepts two sequences of numbers, and `magnitude_total` accepts one sequence.
-- The plain names calculate in f64. The `_f32` names round the inputs to f32 and calculate in f32.
-- Each scalar result is a Python `float`. `langley_fit` returns a `LineFit` with the fields `slope` and `intercept`.
+The same name chooses the form from its real inputs. Plain `float` inputs keep the
+same double precision calculation. Integer inputs and `fractions.Fraction` inputs
+use the ratio form. Exact methods return a `Fraction`; other methods return a float.
+If a float is mixed with integers or fractions, the call uses double precision.
+An integer must fit exactly in a float in that case, or the call raises an error.
+Booleans are refused. C ratios use signed 64-bit numerators and denominators;
+values or exact results outside that range raise an error. A zero denominator is an error.
+
+```python
+from fractions import Fraction
+import pyrmathastroobs as astro
+
+print(astro.plate_scale(2.0))  # float
+print(astro.plate_scale(2))  # integer
+print(astro.plate_scale(Fraction(3, 2)))  # ratio
+```
+
+Output:
+
+```text
+0.5
+1/2
+2/3
+```
+
+When all real inputs are `numpy.float32`, the call uses the f32 form and returns
+its result widened to a Python float. The package does not import numpy for you.
+The existing names that end in `_f32` still work without numpy.
+
+```python
+import numpy as np
+import pyrmathastroobs as astro
+
+print(astro.plate_scale(np.float32(2)))
+```
+
+Output:
+
+```text
+0.5
+```
+
+List inputs keep their float and f32 forms. `langley_fit`, `magnitude_total`,
+`ozone_cross_section_interpolated` and `ozone_optical_depth_from_table` have no
+ratio or integer array ABI. Integers in their lists are checked before float
+conversion. Settings forms use the existing `settings=` argument.
+The [form omissions](https://github.com/ricemath/ricemath-astro-obs/blob/main/docs/python-number-form-omissions.md)
+name each catalogue entry that the present binding cannot carry and explain why.
 
 ## Accuracy
 

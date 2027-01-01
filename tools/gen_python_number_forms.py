@@ -21,7 +21,7 @@ def outputs() -> dict[Path, str]:
         name = row["function"]
         prototype = prototypes.get(name, "")
         array = "size_t" in prototype
-        if not prototype or name.endswith("_with"):
+        if not prototype:
             omissions.append(
                 f"- `{name}`: all forms; the present Python API has no separate name "
                 "for this settings or internal entry point. Use `settings=` on the plain name."

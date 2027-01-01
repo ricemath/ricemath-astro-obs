@@ -52,7 +52,10 @@ def _native_call(symbol: str, values: list[Any], *, exact: bool, single: bool) -
     scalar = _Ratio if exact else ctypes.c_float if single else ctypes.c_double
     function = getattr(LIB, symbol)
     function.argtypes = [
-        *(type(v) if isinstance(v, _Ratio | ctypes.c_int32) else ctypes.c_float for v in values),
+        *(
+            type(v) if isinstance(v, _Ratio | ctypes.c_int32 | ctypes.c_void_p) else ctypes.c_float
+            for v in values
+        ),
         ctypes.POINTER(scalar),
         ctypes.POINTER(Detail),
     ]

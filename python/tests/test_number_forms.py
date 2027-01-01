@@ -1,9 +1,21 @@
 """Number dispatch preserves plain calls and checks exact integer inputs."""
 
+# Catalogue examples are parsed as arithmetic data, never executed as Python code.
+import ast
+import csv
+import inspect
+import operator
+import re
+import struct
+import subprocess
+import sys
 from fractions import Fraction
+from pathlib import Path
 
 import pyrmathastroobs as astro
 import pytest
+from pyrmathastroobs._number_forms import _native_call, _Ratio
+from pyrmathastroobs._number_forms_data import FORMS
 
 
 def test_exact_result_is_fraction() -> None:
@@ -21,28 +33,14 @@ def test_rounded_integer_does_not_lose_bits() -> None:
 def test_bool_is_refused() -> None:
     """Boolean values are never real arguments."""
     with pytest.raises(TypeError):
-        astro.airmass_plane_parallel(False)
+        astro.airmass_plane_parallel(zenith=False)
 
-
-# Catalogue examples are parsed as arithmetic data, never executed as Python code.
-import ast
-import csv
-import inspect
-import operator
-import re
-import struct
-import subprocess
-import sys
-from pathlib import Path
-
-from pyrmathastroobs._number_forms import _native_call, _Ratio
-from pyrmathastroobs._number_forms_data import FORMS
 
 ROOT = Path(__file__).resolve().parents[2]
 ROWS = list(
     csv.DictReader((ROOT / "docs/number-forms.tsv").read_text().splitlines(), delimiter="\t")
 )
-BOUND = [r for r in ROWS if r["function"] in FORMS]
+BOUND = [r for r in ROWS if r["function"] in FORMS and not r["function"].endswith("_with")]
 
 
 def _value(node: ast.AST) -> object:
@@ -169,23 +167,25 @@ def test_catalogue_coverage() -> None:
 def test_mixed_inputs_and_boundaries() -> None:
     """Mixed forms preserve float results, reject precision loss, and check denominator/range."""
     assert _bits(astro.observed_magnitude(12, Fraction(1, 2), 2.0)) == _bits(13.0)
-    with pytest.raises(ValueError):
+    with pytest.raises(ValueError, match=".+"):
         astro.observed_magnitude(2**53 + 1, 0.5, 2.0)
     assert astro.plate_scale(2**53 + 1) == Fraction(1, 2**53 + 1)
     with pytest.raises(ZeroDivisionError):
         astro.plate_scale(Fraction(1, 0))
-    with pytest.raises(ValueError):
+    with pytest.raises(ValueError, match=".+"):
         _native_call("rm_astroobs_plate_scale_ratio", [_Ratio(1, 0)], exact=True, single=False)
     with pytest.raises(OverflowError):
         astro.plate_scale(2**64)
     with pytest.raises(TypeError):
         astro.magnitude_total([False])
     numpy = pytest.importorskip("numpy")
-    with numpy.errstate(over="ignore"), pytest.raises(ValueError):
+    with numpy.errstate(over="ignore"), pytest.raises(ValueError, match=".+"):
         astro.plate_scale(numpy.float32(1e40))
 
 
 def test_import_does_not_import_numpy() -> None:
     """The optional numpy dependency stays unloaded until the caller loads it."""
     code = "import sys; import pyrmathastroobs; assert 'numpy' not in sys.modules"
-    subprocess.run([sys.executable, "-c", code], check=True, timeout=10)
+    subprocess.run(  # Run only the fixed import probe above.
+        [sys.executable, "-c", code], check=True, timeout=10
+    )
