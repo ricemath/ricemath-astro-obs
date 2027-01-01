@@ -503,6 +503,7 @@ python3 -I tools/check_user_text.py
 step "bibliography register: tests of the check, then the check (standard-library check)"
 python3 -I tests/bibliography/run.py
 python3 -I tools/bibliography.py --check
+python3 -I tools/gen_uncertain_rest.py --check
 
 step "repository basics: files, one version, workflows, links, words, package (standard-library check)"
 python3 -I tools/check_basics.py --self-test
