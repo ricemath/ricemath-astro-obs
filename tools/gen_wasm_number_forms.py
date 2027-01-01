@@ -1,6 +1,5 @@
 """Generate JavaScript number-form metadata and declarations from the shared index."""
 
-import argparse
 import ast
 import csv
 import importlib
@@ -145,21 +144,5 @@ export function exactFormula(member, values, multiply, divide) {
     }
 
 
-def main() -> int:
-    """Write generated files, or fail if any generated file is stale."""
-    parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("--check", action="store_true")
-    options = parser.parse_args()
-    for name, content in outputs().items():
-        path = ROOT / name
-        if options.check:
-            if not path.exists() or path.read_text() != content:
-                message = f"not current: {name}"
-                raise SystemExit(message)
-        else:
-            path.write_text(content)
-    return 0
-
-
 if __name__ == "__main__":
-    sys.exit(main())
+    sys.exit(cforms.main(outputs, __doc__))
