@@ -935,6 +935,402 @@ pub unsafe extern "C" fn rm_astroobs_stellar_colour_excess_i64(
     unsafe { finish(result, detail) }
 }
 
+/// The `f32` number form of `dust_extinction_ratio_with`.
+///
+/// # Safety
+/// `out` and optional `detail` must be aligned, writable and disjoint.
+#[unsafe(no_mangle)]
+pub unsafe extern "C" fn rm_astroobs_dust_extinction_ratio_with_f32(
+    settings: *const u8,
+    wavelength_um: f32,
+    out: *mut f32,
+    detail: *mut RmAstroobsErrorDetail,
+) -> i32 {
+    // SAFETY: the caller supplies writable, disjoint output pointers.
+    let result = (|| {
+        // SAFETY: the caller supplies an initialized settings block.
+        let chosen = unsafe {
+            super::settings::number_block(settings, &["settings", "wavelength_um", "out"])?
+        };
+        // SAFETY: the caller supplies a writable output pointer.
+        unsafe {
+            call(&["settings", "wavelength_um", "out"], out, || {
+                ricemath_astro_obs::dust::dust_extinction_ratio_with_f32(&chosen, wavelength_um)
+            })
+        }
+    })();
+    // SAFETY: the caller supplies a null or writable detail pointer.
+    unsafe { finish(result, detail) }
+}
+
+/// The `ratio` number form of `dust_extinction_ratio_with`.
+///
+/// # Safety
+/// `out` and optional `detail` must be aligned, writable and disjoint.
+#[unsafe(no_mangle)]
+pub unsafe extern "C" fn rm_astroobs_dust_extinction_ratio_with_ratio(
+    settings: *const u8,
+    wavelength_um: RmRatio,
+    out: *mut f64,
+    detail: *mut RmAstroobsErrorDetail,
+) -> i32 {
+    // SAFETY: the caller supplies writable, disjoint output pointers.
+    let result = (|| {
+        // SAFETY: the caller supplies an initialized settings block.
+        let chosen = unsafe {
+            super::settings::number_block(settings, &["settings", "wavelength_um", "out"])?
+        };
+        // SAFETY: the caller supplies a writable output pointer.
+        unsafe {
+            call(&["settings", "wavelength_um", "out"], out, || {
+                ricemath_astro_obs::dust::dust_extinction_ratio_with(
+                    &chosen,
+                    real(wavelength_um, "wavelength_um")?,
+                )
+            })
+        }
+    })();
+    // SAFETY: the caller supplies a null or writable detail pointer.
+    unsafe { finish(result, detail) }
+}
+
+/// The `i64` number form of `dust_extinction_ratio_with`.
+///
+/// # Safety
+/// `out` and optional `detail` must be aligned, writable and disjoint.
+#[unsafe(no_mangle)]
+pub unsafe extern "C" fn rm_astroobs_dust_extinction_ratio_with_i64(
+    settings: *const u8,
+    wavelength_um: i64,
+    out: *mut f64,
+    detail: *mut RmAstroobsErrorDetail,
+) -> i32 {
+    // SAFETY: the caller supplies writable, disjoint output pointers.
+    let result = (|| {
+        // SAFETY: the caller supplies an initialized settings block.
+        let chosen = unsafe {
+            super::settings::number_block(settings, &["settings", "wavelength_um", "out"])?
+        };
+        // SAFETY: the caller supplies a writable output pointer.
+        unsafe {
+            call(&["settings", "wavelength_um", "out"], out, || {
+                ricemath_astro_obs::dust::dust_extinction_ratio_with(
+                    &chosen,
+                    integer(wavelength_um, "wavelength_um")?,
+                )
+            })
+        }
+    })();
+    // SAFETY: the caller supplies a null or writable detail pointer.
+    unsafe { finish(result, detail) }
+}
+
+/// The `f32` number form of `dust_extinction_coefficient_with`.
+///
+/// # Safety
+/// `out` and optional `detail` must be aligned, writable and disjoint.
+#[unsafe(no_mangle)]
+pub unsafe extern "C" fn rm_astroobs_dust_extinction_coefficient_with_f32(
+    settings: *const u8,
+    wavelength_um: f32,
+    out: *mut f32,
+    detail: *mut RmAstroobsErrorDetail,
+) -> i32 {
+    // SAFETY: the caller supplies writable, disjoint output pointers.
+    let result = (|| {
+        // SAFETY: the caller supplies an initialized settings block.
+        let chosen = unsafe {
+            super::settings::number_block(settings, &["settings", "wavelength_um", "out"])?
+        };
+        // SAFETY: the caller supplies a writable output pointer.
+        unsafe {
+            call(&["settings", "wavelength_um", "out"], out, || {
+                ricemath_astro_obs::dust::dust_extinction_coefficient_with_f32(
+                    &chosen,
+                    wavelength_um,
+                )
+            })
+        }
+    })();
+    // SAFETY: the caller supplies a null or writable detail pointer.
+    unsafe { finish(result, detail) }
+}
+
+/// The `ratio` number form of `dust_extinction_coefficient_with`.
+///
+/// # Safety
+/// `out` and optional `detail` must be aligned, writable and disjoint.
+#[unsafe(no_mangle)]
+pub unsafe extern "C" fn rm_astroobs_dust_extinction_coefficient_with_ratio(
+    settings: *const u8,
+    wavelength_um: RmRatio,
+    out: *mut f64,
+    detail: *mut RmAstroobsErrorDetail,
+) -> i32 {
+    // SAFETY: the caller supplies writable, disjoint output pointers.
+    let result = (|| {
+        // SAFETY: the caller supplies an initialized settings block.
+        let chosen = unsafe {
+            super::settings::number_block(settings, &["settings", "wavelength_um", "out"])?
+        };
+        // SAFETY: the caller supplies a writable output pointer.
+        unsafe {
+            call(&["settings", "wavelength_um", "out"], out, || {
+                ricemath_astro_obs::dust::dust_extinction_coefficient_with(
+                    &chosen,
+                    real(wavelength_um, "wavelength_um")?,
+                )
+            })
+        }
+    })();
+    // SAFETY: the caller supplies a null or writable detail pointer.
+    unsafe { finish(result, detail) }
+}
+
+/// The `i64` number form of `dust_extinction_coefficient_with`.
+///
+/// # Safety
+/// `out` and optional `detail` must be aligned, writable and disjoint.
+#[unsafe(no_mangle)]
+pub unsafe extern "C" fn rm_astroobs_dust_extinction_coefficient_with_i64(
+    settings: *const u8,
+    wavelength_um: i64,
+    out: *mut f64,
+    detail: *mut RmAstroobsErrorDetail,
+) -> i32 {
+    // SAFETY: the caller supplies writable, disjoint output pointers.
+    let result = (|| {
+        // SAFETY: the caller supplies an initialized settings block.
+        let chosen = unsafe {
+            super::settings::number_block(settings, &["settings", "wavelength_um", "out"])?
+        };
+        // SAFETY: the caller supplies a writable output pointer.
+        unsafe {
+            call(&["settings", "wavelength_um", "out"], out, || {
+                ricemath_astro_obs::dust::dust_extinction_coefficient_with(
+                    &chosen,
+                    integer(wavelength_um, "wavelength_um")?,
+                )
+            })
+        }
+    })();
+    // SAFETY: the caller supplies a null or writable detail pointer.
+    unsafe { finish(result, detail) }
+}
+
+/// The `f32` number form of `dust_extinction_magnitude_with`.
+///
+/// # Safety
+/// `out` and optional `detail` must be aligned, writable and disjoint.
+#[unsafe(no_mangle)]
+pub unsafe extern "C" fn rm_astroobs_dust_extinction_magnitude_with_f32(
+    settings: *const u8,
+    wavelength_um: f32,
+    colour_excess: f32,
+    out: *mut f32,
+    detail: *mut RmAstroobsErrorDetail,
+) -> i32 {
+    // SAFETY: the caller supplies writable, disjoint output pointers.
+    let result = (|| {
+        // SAFETY: the caller supplies an initialized settings block.
+        let chosen = unsafe {
+            super::settings::number_block(
+                settings,
+                &["settings", "wavelength_um", "colour_excess", "out"],
+            )?
+        };
+        // SAFETY: the caller supplies a writable output pointer.
+        unsafe {
+            call(
+                &["settings", "wavelength_um", "colour_excess", "out"],
+                out,
+                || {
+                    ricemath_astro_obs::dust::dust_extinction_magnitude_with_f32(
+                        &chosen,
+                        wavelength_um,
+                        colour_excess,
+                    )
+                },
+            )
+        }
+    })();
+    // SAFETY: the caller supplies a null or writable detail pointer.
+    unsafe { finish(result, detail) }
+}
+
+/// The `ratio` number form of `dust_extinction_magnitude_with`.
+///
+/// # Safety
+/// `out` and optional `detail` must be aligned, writable and disjoint.
+#[unsafe(no_mangle)]
+pub unsafe extern "C" fn rm_astroobs_dust_extinction_magnitude_with_ratio(
+    settings: *const u8,
+    wavelength_um: RmRatio,
+    colour_excess: RmRatio,
+    out: *mut f64,
+    detail: *mut RmAstroobsErrorDetail,
+) -> i32 {
+    // SAFETY: the caller supplies writable, disjoint output pointers.
+    let result = (|| {
+        // SAFETY: the caller supplies an initialized settings block.
+        let chosen = unsafe {
+            super::settings::number_block(
+                settings,
+                &["settings", "wavelength_um", "colour_excess", "out"],
+            )?
+        };
+        // SAFETY: the caller supplies a writable output pointer.
+        unsafe {
+            call(
+                &["settings", "wavelength_um", "colour_excess", "out"],
+                out,
+                || {
+                    ricemath_astro_obs::dust::dust_extinction_magnitude_with(
+                        &chosen,
+                        real(wavelength_um, "wavelength_um")?,
+                        real(colour_excess, "colour_excess")?,
+                    )
+                },
+            )
+        }
+    })();
+    // SAFETY: the caller supplies a null or writable detail pointer.
+    unsafe { finish(result, detail) }
+}
+
+/// The `i64` number form of `dust_extinction_magnitude_with`.
+///
+/// # Safety
+/// `out` and optional `detail` must be aligned, writable and disjoint.
+#[unsafe(no_mangle)]
+pub unsafe extern "C" fn rm_astroobs_dust_extinction_magnitude_with_i64(
+    settings: *const u8,
+    wavelength_um: i64,
+    colour_excess: i64,
+    out: *mut f64,
+    detail: *mut RmAstroobsErrorDetail,
+) -> i32 {
+    // SAFETY: the caller supplies writable, disjoint output pointers.
+    let result = (|| {
+        // SAFETY: the caller supplies an initialized settings block.
+        let chosen = unsafe {
+            super::settings::number_block(
+                settings,
+                &["settings", "wavelength_um", "colour_excess", "out"],
+            )?
+        };
+        // SAFETY: the caller supplies a writable output pointer.
+        unsafe {
+            call(
+                &["settings", "wavelength_um", "colour_excess", "out"],
+                out,
+                || {
+                    ricemath_astro_obs::dust::dust_extinction_magnitude_with(
+                        &chosen,
+                        integer(wavelength_um, "wavelength_um")?,
+                        integer(colour_excess, "colour_excess")?,
+                    )
+                },
+            )
+        }
+    })();
+    // SAFETY: the caller supplies a null or writable detail pointer.
+    unsafe { finish(result, detail) }
+}
+
+/// The `f32` number form of `stellar_colour_excess_with`.
+///
+/// # Safety
+/// `out` and optional `detail` must be aligned, writable and disjoint.
+#[unsafe(no_mangle)]
+pub unsafe extern "C" fn rm_astroobs_stellar_colour_excess_with_f32(
+    settings: *const u8,
+    nebular_colour_excess: f32,
+    out: *mut f32,
+    detail: *mut RmAstroobsErrorDetail,
+) -> i32 {
+    // SAFETY: the caller supplies writable, disjoint output pointers.
+    let result = (|| {
+        // SAFETY: the caller supplies an initialized settings block.
+        let chosen = unsafe {
+            super::settings::number_block(settings, &["settings", "nebular_colour_excess", "out"])?
+        };
+        // SAFETY: the caller supplies a writable output pointer.
+        unsafe {
+            call(&["settings", "nebular_colour_excess", "out"], out, || {
+                ricemath_astro_obs::dust::stellar_colour_excess_with_f32(
+                    &chosen,
+                    nebular_colour_excess,
+                )
+            })
+        }
+    })();
+    // SAFETY: the caller supplies a null or writable detail pointer.
+    unsafe { finish(result, detail) }
+}
+
+/// The `ratio` number form of `stellar_colour_excess_with`.
+///
+/// # Safety
+/// `out` and optional `detail` must be aligned, writable and disjoint.
+#[unsafe(no_mangle)]
+pub unsafe extern "C" fn rm_astroobs_stellar_colour_excess_with_ratio(
+    settings: *const u8,
+    nebular_colour_excess: RmRatio,
+    out: *mut f64,
+    detail: *mut RmAstroobsErrorDetail,
+) -> i32 {
+    // SAFETY: the caller supplies writable, disjoint output pointers.
+    let result = (|| {
+        // SAFETY: the caller supplies an initialized settings block.
+        let chosen = unsafe {
+            super::settings::number_block(settings, &["settings", "nebular_colour_excess", "out"])?
+        };
+        // SAFETY: the caller supplies a writable output pointer.
+        unsafe {
+            call(&["settings", "nebular_colour_excess", "out"], out, || {
+                ricemath_astro_obs::dust::stellar_colour_excess_with(
+                    &chosen,
+                    real(nebular_colour_excess, "nebular_colour_excess")?,
+                )
+            })
+        }
+    })();
+    // SAFETY: the caller supplies a null or writable detail pointer.
+    unsafe { finish(result, detail) }
+}
+
+/// The `i64` number form of `stellar_colour_excess_with`.
+///
+/// # Safety
+/// `out` and optional `detail` must be aligned, writable and disjoint.
+#[unsafe(no_mangle)]
+pub unsafe extern "C" fn rm_astroobs_stellar_colour_excess_with_i64(
+    settings: *const u8,
+    nebular_colour_excess: i64,
+    out: *mut f64,
+    detail: *mut RmAstroobsErrorDetail,
+) -> i32 {
+    // SAFETY: the caller supplies writable, disjoint output pointers.
+    let result = (|| {
+        // SAFETY: the caller supplies an initialized settings block.
+        let chosen = unsafe {
+            super::settings::number_block(settings, &["settings", "nebular_colour_excess", "out"])?
+        };
+        // SAFETY: the caller supplies a writable output pointer.
+        unsafe {
+            call(&["settings", "nebular_colour_excess", "out"], out, || {
+                ricemath_astro_obs::dust::stellar_colour_excess_with(
+                    &chosen,
+                    integer(nebular_colour_excess, "nebular_colour_excess")?,
+                )
+            })
+        }
+    })();
+    // SAFETY: the caller supplies a null or writable detail pointer.
+    unsafe { finish(result, detail) }
+}
+
 /// The `ratio` number form of `observed_magnitude`.
 ///
 /// # Safety
@@ -1389,6 +1785,192 @@ pub unsafe extern "C" fn rm_astroobs_rayleigh_optical_depth_i64(
     unsafe { finish(result, detail) }
 }
 
+/// The `f32` number form of `rayleigh_optical_depth_with`.
+///
+/// # Safety
+/// `out` and optional `detail` must be aligned, writable and disjoint.
+#[unsafe(no_mangle)]
+pub unsafe extern "C" fn rm_astroobs_rayleigh_optical_depth_with_f32(
+    settings: *const u8,
+    tau_ref: f32,
+    wavelength: f32,
+    wavelength_ref: f32,
+    pressure: f32,
+    pressure_ref: f32,
+    out: *mut f32,
+    detail: *mut RmAstroobsErrorDetail,
+) -> i32 {
+    // SAFETY: the caller supplies writable, disjoint output pointers.
+    let result = (|| {
+        // SAFETY: the caller supplies an initialized settings block.
+        let chosen = unsafe {
+            super::settings::number_block(
+                settings,
+                &[
+                    "settings",
+                    "tau_ref",
+                    "wavelength",
+                    "wavelength_ref",
+                    "pressure",
+                    "pressure_ref",
+                    "out",
+                ],
+            )?
+        };
+        // SAFETY: the caller supplies a writable output pointer.
+        unsafe {
+            call(
+                &[
+                    "settings",
+                    "tau_ref",
+                    "wavelength",
+                    "wavelength_ref",
+                    "pressure",
+                    "pressure_ref",
+                    "out",
+                ],
+                out,
+                || {
+                    ricemath_astro_obs::extinction::rayleigh_optical_depth_with_f32(
+                        &chosen,
+                        tau_ref,
+                        wavelength,
+                        wavelength_ref,
+                        pressure,
+                        pressure_ref,
+                    )
+                },
+            )
+        }
+    })();
+    // SAFETY: the caller supplies a null or writable detail pointer.
+    unsafe { finish(result, detail) }
+}
+
+/// The `ratio` number form of `rayleigh_optical_depth_with`.
+///
+/// # Safety
+/// `out` and optional `detail` must be aligned, writable and disjoint.
+#[unsafe(no_mangle)]
+pub unsafe extern "C" fn rm_astroobs_rayleigh_optical_depth_with_ratio(
+    settings: *const u8,
+    tau_ref: RmRatio,
+    wavelength: RmRatio,
+    wavelength_ref: RmRatio,
+    pressure: RmRatio,
+    pressure_ref: RmRatio,
+    out: *mut f64,
+    detail: *mut RmAstroobsErrorDetail,
+) -> i32 {
+    // SAFETY: the caller supplies writable, disjoint output pointers.
+    let result = (|| {
+        // SAFETY: the caller supplies an initialized settings block.
+        let chosen = unsafe {
+            super::settings::number_block(
+                settings,
+                &[
+                    "settings",
+                    "tau_ref",
+                    "wavelength",
+                    "wavelength_ref",
+                    "pressure",
+                    "pressure_ref",
+                    "out",
+                ],
+            )?
+        };
+        // SAFETY: the caller supplies a writable output pointer.
+        unsafe {
+            call(
+                &[
+                    "settings",
+                    "tau_ref",
+                    "wavelength",
+                    "wavelength_ref",
+                    "pressure",
+                    "pressure_ref",
+                    "out",
+                ],
+                out,
+                || {
+                    ricemath_astro_obs::extinction::rayleigh_optical_depth_with(
+                        &chosen,
+                        real(tau_ref, "tau_ref")?,
+                        real(wavelength, "wavelength")?,
+                        real(wavelength_ref, "wavelength_ref")?,
+                        real(pressure, "pressure")?,
+                        real(pressure_ref, "pressure_ref")?,
+                    )
+                },
+            )
+        }
+    })();
+    // SAFETY: the caller supplies a null or writable detail pointer.
+    unsafe { finish(result, detail) }
+}
+
+/// The `i64` number form of `rayleigh_optical_depth_with`.
+///
+/// # Safety
+/// `out` and optional `detail` must be aligned, writable and disjoint.
+#[unsafe(no_mangle)]
+pub unsafe extern "C" fn rm_astroobs_rayleigh_optical_depth_with_i64(
+    settings: *const u8,
+    tau_ref: i64,
+    wavelength: i64,
+    wavelength_ref: i64,
+    pressure: i64,
+    pressure_ref: i64,
+    out: *mut f64,
+    detail: *mut RmAstroobsErrorDetail,
+) -> i32 {
+    // SAFETY: the caller supplies writable, disjoint output pointers.
+    let result = (|| {
+        // SAFETY: the caller supplies an initialized settings block.
+        let chosen = unsafe {
+            super::settings::number_block(
+                settings,
+                &[
+                    "settings",
+                    "tau_ref",
+                    "wavelength",
+                    "wavelength_ref",
+                    "pressure",
+                    "pressure_ref",
+                    "out",
+                ],
+            )?
+        };
+        // SAFETY: the caller supplies a writable output pointer.
+        unsafe {
+            call(
+                &[
+                    "settings",
+                    "tau_ref",
+                    "wavelength",
+                    "wavelength_ref",
+                    "pressure",
+                    "pressure_ref",
+                    "out",
+                ],
+                out,
+                || {
+                    ricemath_astro_obs::extinction::rayleigh_optical_depth_with(
+                        &chosen,
+                        integer(tau_ref, "tau_ref")?,
+                        integer(wavelength, "wavelength")?,
+                        integer(wavelength_ref, "wavelength_ref")?,
+                        integer(pressure, "pressure")?,
+                        integer(pressure_ref, "pressure_ref")?,
+                    )
+                },
+            )
+        }
+    })();
+    // SAFETY: the caller supplies a null or writable detail pointer.
+    unsafe { finish(result, detail) }
+}
+
 /// The `ratio` number form of `ab_magnitude`.
 ///
 /// # Safety
@@ -1641,6 +2223,360 @@ pub unsafe extern "C" fn rm_astroobs_flux_lambda_from_nu_i64(
             )
         })
     };
+    // SAFETY: the caller supplies a null or writable detail pointer.
+    unsafe { finish(result, detail) }
+}
+
+/// The `f32` number form of `ab_magnitude_with`.
+///
+/// # Safety
+/// `out` and optional `detail` must be aligned, writable and disjoint.
+#[unsafe(no_mangle)]
+pub unsafe extern "C" fn rm_astroobs_ab_magnitude_with_f32(
+    settings: *const u8,
+    flux_density: f32,
+    out: *mut f32,
+    detail: *mut RmAstroobsErrorDetail,
+) -> i32 {
+    // SAFETY: the caller supplies writable, disjoint output pointers.
+    let result = (|| {
+        // SAFETY: the caller supplies an initialized settings block.
+        let chosen = unsafe {
+            super::settings::number_block(settings, &["settings", "flux_density", "out"])?
+        };
+        // SAFETY: the caller supplies a writable output pointer.
+        unsafe {
+            call(&["settings", "flux_density", "out"], out, || {
+                ricemath_astro_obs::fluxdensity::ab_magnitude_with_f32(&chosen, flux_density)
+            })
+        }
+    })();
+    // SAFETY: the caller supplies a null or writable detail pointer.
+    unsafe { finish(result, detail) }
+}
+
+/// The `ratio` number form of `ab_magnitude_with`.
+///
+/// # Safety
+/// `out` and optional `detail` must be aligned, writable and disjoint.
+#[unsafe(no_mangle)]
+pub unsafe extern "C" fn rm_astroobs_ab_magnitude_with_ratio(
+    settings: *const u8,
+    flux_density: RmRatio,
+    out: *mut f64,
+    detail: *mut RmAstroobsErrorDetail,
+) -> i32 {
+    // SAFETY: the caller supplies writable, disjoint output pointers.
+    let result = (|| {
+        // SAFETY: the caller supplies an initialized settings block.
+        let chosen = unsafe {
+            super::settings::number_block(settings, &["settings", "flux_density", "out"])?
+        };
+        // SAFETY: the caller supplies a writable output pointer.
+        unsafe {
+            call(&["settings", "flux_density", "out"], out, || {
+                ricemath_astro_obs::fluxdensity::ab_magnitude_with(
+                    &chosen,
+                    real(flux_density, "flux_density")?,
+                )
+            })
+        }
+    })();
+    // SAFETY: the caller supplies a null or writable detail pointer.
+    unsafe { finish(result, detail) }
+}
+
+/// The `i64` number form of `ab_magnitude_with`.
+///
+/// # Safety
+/// `out` and optional `detail` must be aligned, writable and disjoint.
+#[unsafe(no_mangle)]
+pub unsafe extern "C" fn rm_astroobs_ab_magnitude_with_i64(
+    settings: *const u8,
+    flux_density: i64,
+    out: *mut f64,
+    detail: *mut RmAstroobsErrorDetail,
+) -> i32 {
+    // SAFETY: the caller supplies writable, disjoint output pointers.
+    let result = (|| {
+        // SAFETY: the caller supplies an initialized settings block.
+        let chosen = unsafe {
+            super::settings::number_block(settings, &["settings", "flux_density", "out"])?
+        };
+        // SAFETY: the caller supplies a writable output pointer.
+        unsafe {
+            call(&["settings", "flux_density", "out"], out, || {
+                ricemath_astro_obs::fluxdensity::ab_magnitude_with(
+                    &chosen,
+                    integer(flux_density, "flux_density")?,
+                )
+            })
+        }
+    })();
+    // SAFETY: the caller supplies a null or writable detail pointer.
+    unsafe { finish(result, detail) }
+}
+
+/// The `f32` number form of `flux_density_from_ab_with`.
+///
+/// # Safety
+/// `out` and optional `detail` must be aligned, writable and disjoint.
+#[unsafe(no_mangle)]
+pub unsafe extern "C" fn rm_astroobs_flux_density_from_ab_with_f32(
+    settings: *const u8,
+    magnitude: f32,
+    out: *mut f32,
+    detail: *mut RmAstroobsErrorDetail,
+) -> i32 {
+    // SAFETY: the caller supplies writable, disjoint output pointers.
+    let result = (|| {
+        // SAFETY: the caller supplies an initialized settings block.
+        let chosen =
+            unsafe { super::settings::number_block(settings, &["settings", "magnitude", "out"])? };
+        // SAFETY: the caller supplies a writable output pointer.
+        unsafe {
+            call(&["settings", "magnitude", "out"], out, || {
+                ricemath_astro_obs::fluxdensity::flux_density_from_ab_with_f32(&chosen, magnitude)
+            })
+        }
+    })();
+    // SAFETY: the caller supplies a null or writable detail pointer.
+    unsafe { finish(result, detail) }
+}
+
+/// The `ratio` number form of `flux_density_from_ab_with`.
+///
+/// # Safety
+/// `out` and optional `detail` must be aligned, writable and disjoint.
+#[unsafe(no_mangle)]
+pub unsafe extern "C" fn rm_astroobs_flux_density_from_ab_with_ratio(
+    settings: *const u8,
+    magnitude: RmRatio,
+    out: *mut f64,
+    detail: *mut RmAstroobsErrorDetail,
+) -> i32 {
+    // SAFETY: the caller supplies writable, disjoint output pointers.
+    let result = (|| {
+        // SAFETY: the caller supplies an initialized settings block.
+        let chosen =
+            unsafe { super::settings::number_block(settings, &["settings", "magnitude", "out"])? };
+        // SAFETY: the caller supplies a writable output pointer.
+        unsafe {
+            call(&["settings", "magnitude", "out"], out, || {
+                ricemath_astro_obs::fluxdensity::flux_density_from_ab_with(
+                    &chosen,
+                    real(magnitude, "magnitude")?,
+                )
+            })
+        }
+    })();
+    // SAFETY: the caller supplies a null or writable detail pointer.
+    unsafe { finish(result, detail) }
+}
+
+/// The `i64` number form of `flux_density_from_ab_with`.
+///
+/// # Safety
+/// `out` and optional `detail` must be aligned, writable and disjoint.
+#[unsafe(no_mangle)]
+pub unsafe extern "C" fn rm_astroobs_flux_density_from_ab_with_i64(
+    settings: *const u8,
+    magnitude: i64,
+    out: *mut f64,
+    detail: *mut RmAstroobsErrorDetail,
+) -> i32 {
+    // SAFETY: the caller supplies writable, disjoint output pointers.
+    let result = (|| {
+        // SAFETY: the caller supplies an initialized settings block.
+        let chosen =
+            unsafe { super::settings::number_block(settings, &["settings", "magnitude", "out"])? };
+        // SAFETY: the caller supplies a writable output pointer.
+        unsafe {
+            call(&["settings", "magnitude", "out"], out, || {
+                ricemath_astro_obs::fluxdensity::flux_density_from_ab_with(
+                    &chosen,
+                    integer(magnitude, "magnitude")?,
+                )
+            })
+        }
+    })();
+    // SAFETY: the caller supplies a null or writable detail pointer.
+    unsafe { finish(result, detail) }
+}
+
+/// The `f32` number form of `st_magnitude_with`.
+///
+/// # Safety
+/// `out` and optional `detail` must be aligned, writable and disjoint.
+#[unsafe(no_mangle)]
+pub unsafe extern "C" fn rm_astroobs_st_magnitude_with_f32(
+    settings: *const u8,
+    flux_density: f32,
+    out: *mut f32,
+    detail: *mut RmAstroobsErrorDetail,
+) -> i32 {
+    // SAFETY: the caller supplies writable, disjoint output pointers.
+    let result = (|| {
+        // SAFETY: the caller supplies an initialized settings block.
+        let chosen = unsafe {
+            super::settings::number_block(settings, &["settings", "flux_density", "out"])?
+        };
+        // SAFETY: the caller supplies a writable output pointer.
+        unsafe {
+            call(&["settings", "flux_density", "out"], out, || {
+                ricemath_astro_obs::fluxdensity::st_magnitude_with_f32(&chosen, flux_density)
+            })
+        }
+    })();
+    // SAFETY: the caller supplies a null or writable detail pointer.
+    unsafe { finish(result, detail) }
+}
+
+/// The `ratio` number form of `st_magnitude_with`.
+///
+/// # Safety
+/// `out` and optional `detail` must be aligned, writable and disjoint.
+#[unsafe(no_mangle)]
+pub unsafe extern "C" fn rm_astroobs_st_magnitude_with_ratio(
+    settings: *const u8,
+    flux_density: RmRatio,
+    out: *mut f64,
+    detail: *mut RmAstroobsErrorDetail,
+) -> i32 {
+    // SAFETY: the caller supplies writable, disjoint output pointers.
+    let result = (|| {
+        // SAFETY: the caller supplies an initialized settings block.
+        let chosen = unsafe {
+            super::settings::number_block(settings, &["settings", "flux_density", "out"])?
+        };
+        // SAFETY: the caller supplies a writable output pointer.
+        unsafe {
+            call(&["settings", "flux_density", "out"], out, || {
+                ricemath_astro_obs::fluxdensity::st_magnitude_with(
+                    &chosen,
+                    real(flux_density, "flux_density")?,
+                )
+            })
+        }
+    })();
+    // SAFETY: the caller supplies a null or writable detail pointer.
+    unsafe { finish(result, detail) }
+}
+
+/// The `i64` number form of `st_magnitude_with`.
+///
+/// # Safety
+/// `out` and optional `detail` must be aligned, writable and disjoint.
+#[unsafe(no_mangle)]
+pub unsafe extern "C" fn rm_astroobs_st_magnitude_with_i64(
+    settings: *const u8,
+    flux_density: i64,
+    out: *mut f64,
+    detail: *mut RmAstroobsErrorDetail,
+) -> i32 {
+    // SAFETY: the caller supplies writable, disjoint output pointers.
+    let result = (|| {
+        // SAFETY: the caller supplies an initialized settings block.
+        let chosen = unsafe {
+            super::settings::number_block(settings, &["settings", "flux_density", "out"])?
+        };
+        // SAFETY: the caller supplies a writable output pointer.
+        unsafe {
+            call(&["settings", "flux_density", "out"], out, || {
+                ricemath_astro_obs::fluxdensity::st_magnitude_with(
+                    &chosen,
+                    integer(flux_density, "flux_density")?,
+                )
+            })
+        }
+    })();
+    // SAFETY: the caller supplies a null or writable detail pointer.
+    unsafe { finish(result, detail) }
+}
+
+/// The `f32` number form of `flux_density_from_st_with`.
+///
+/// # Safety
+/// `out` and optional `detail` must be aligned, writable and disjoint.
+#[unsafe(no_mangle)]
+pub unsafe extern "C" fn rm_astroobs_flux_density_from_st_with_f32(
+    settings: *const u8,
+    magnitude: f32,
+    out: *mut f32,
+    detail: *mut RmAstroobsErrorDetail,
+) -> i32 {
+    // SAFETY: the caller supplies writable, disjoint output pointers.
+    let result = (|| {
+        // SAFETY: the caller supplies an initialized settings block.
+        let chosen =
+            unsafe { super::settings::number_block(settings, &["settings", "magnitude", "out"])? };
+        // SAFETY: the caller supplies a writable output pointer.
+        unsafe {
+            call(&["settings", "magnitude", "out"], out, || {
+                ricemath_astro_obs::fluxdensity::flux_density_from_st_with_f32(&chosen, magnitude)
+            })
+        }
+    })();
+    // SAFETY: the caller supplies a null or writable detail pointer.
+    unsafe { finish(result, detail) }
+}
+
+/// The `ratio` number form of `flux_density_from_st_with`.
+///
+/// # Safety
+/// `out` and optional `detail` must be aligned, writable and disjoint.
+#[unsafe(no_mangle)]
+pub unsafe extern "C" fn rm_astroobs_flux_density_from_st_with_ratio(
+    settings: *const u8,
+    magnitude: RmRatio,
+    out: *mut f64,
+    detail: *mut RmAstroobsErrorDetail,
+) -> i32 {
+    // SAFETY: the caller supplies writable, disjoint output pointers.
+    let result = (|| {
+        // SAFETY: the caller supplies an initialized settings block.
+        let chosen =
+            unsafe { super::settings::number_block(settings, &["settings", "magnitude", "out"])? };
+        // SAFETY: the caller supplies a writable output pointer.
+        unsafe {
+            call(&["settings", "magnitude", "out"], out, || {
+                ricemath_astro_obs::fluxdensity::flux_density_from_st_with(
+                    &chosen,
+                    real(magnitude, "magnitude")?,
+                )
+            })
+        }
+    })();
+    // SAFETY: the caller supplies a null or writable detail pointer.
+    unsafe { finish(result, detail) }
+}
+
+/// The `i64` number form of `flux_density_from_st_with`.
+///
+/// # Safety
+/// `out` and optional `detail` must be aligned, writable and disjoint.
+#[unsafe(no_mangle)]
+pub unsafe extern "C" fn rm_astroobs_flux_density_from_st_with_i64(
+    settings: *const u8,
+    magnitude: i64,
+    out: *mut f64,
+    detail: *mut RmAstroobsErrorDetail,
+) -> i32 {
+    // SAFETY: the caller supplies writable, disjoint output pointers.
+    let result = (|| {
+        // SAFETY: the caller supplies an initialized settings block.
+        let chosen =
+            unsafe { super::settings::number_block(settings, &["settings", "magnitude", "out"])? };
+        // SAFETY: the caller supplies a writable output pointer.
+        unsafe {
+            call(&["settings", "magnitude", "out"], out, || {
+                ricemath_astro_obs::fluxdensity::flux_density_from_st_with(
+                    &chosen,
+                    integer(magnitude, "magnitude")?,
+                )
+            })
+        }
+    })();
     // SAFETY: the caller supplies a null or writable detail pointer.
     unsafe { finish(result, detail) }
 }
@@ -3320,6 +4256,347 @@ pub unsafe extern "C" fn rm_astroobs_seeing_fwhm_power_i64(
     unsafe { finish(result, detail) }
 }
 
+/// The `f32` number form of `dawes_limit_with`.
+///
+/// # Safety
+/// `out` and optional `detail` must be aligned, writable and disjoint.
+#[unsafe(no_mangle)]
+pub unsafe extern "C" fn rm_astroobs_dawes_limit_with_f32(
+    settings: *const u8,
+    aperture: f32,
+    out: *mut f32,
+    detail: *mut RmAstroobsErrorDetail,
+) -> i32 {
+    // SAFETY: the caller supplies writable, disjoint output pointers.
+    let result = (|| {
+        // SAFETY: the caller supplies an initialized settings block.
+        let chosen =
+            unsafe { super::settings::number_block(settings, &["settings", "aperture", "out"])? };
+        // SAFETY: the caller supplies a writable output pointer.
+        unsafe {
+            call(&["settings", "aperture", "out"], out, || {
+                ricemath_astro_obs::seeing::dawes_limit_with_f32(&chosen, aperture)
+            })
+        }
+    })();
+    // SAFETY: the caller supplies a null or writable detail pointer.
+    unsafe { finish(result, detail) }
+}
+
+/// The `ratio` number form of `dawes_limit_with`.
+///
+/// # Safety
+/// `out` and optional `detail` must be aligned, writable and disjoint.
+#[unsafe(no_mangle)]
+pub unsafe extern "C" fn rm_astroobs_dawes_limit_with_ratio(
+    settings: *const u8,
+    aperture: RmRatio,
+    out: *mut f64,
+    detail: *mut RmAstroobsErrorDetail,
+) -> i32 {
+    // SAFETY: the caller supplies writable, disjoint output pointers.
+    let result = (|| {
+        // SAFETY: the caller supplies an initialized settings block.
+        let chosen =
+            unsafe { super::settings::number_block(settings, &["settings", "aperture", "out"])? };
+        // SAFETY: the caller supplies a writable output pointer.
+        unsafe {
+            call(&["settings", "aperture", "out"], out, || {
+                ricemath_astro_obs::seeing::dawes_limit_with(&chosen, real(aperture, "aperture")?)
+            })
+        }
+    })();
+    // SAFETY: the caller supplies a null or writable detail pointer.
+    unsafe { finish(result, detail) }
+}
+
+/// The `i64` number form of `dawes_limit_with`.
+///
+/// # Safety
+/// `out` and optional `detail` must be aligned, writable and disjoint.
+#[unsafe(no_mangle)]
+pub unsafe extern "C" fn rm_astroobs_dawes_limit_with_i64(
+    settings: *const u8,
+    aperture: i64,
+    out: *mut f64,
+    detail: *mut RmAstroobsErrorDetail,
+) -> i32 {
+    // SAFETY: the caller supplies writable, disjoint output pointers.
+    let result = (|| {
+        // SAFETY: the caller supplies an initialized settings block.
+        let chosen =
+            unsafe { super::settings::number_block(settings, &["settings", "aperture", "out"])? };
+        // SAFETY: the caller supplies a writable output pointer.
+        unsafe {
+            call(&["settings", "aperture", "out"], out, || {
+                ricemath_astro_obs::seeing::dawes_limit_with(
+                    &chosen,
+                    integer(aperture, "aperture")?,
+                )
+            })
+        }
+    })();
+    // SAFETY: the caller supplies a null or writable detail pointer.
+    unsafe { finish(result, detail) }
+}
+
+/// The `f32` number form of `seeing_fwhm_fried_with`.
+///
+/// # Safety
+/// `out` and optional `detail` must be aligned, writable and disjoint.
+#[unsafe(no_mangle)]
+pub unsafe extern "C" fn rm_astroobs_seeing_fwhm_fried_with_f32(
+    settings: *const u8,
+    wavelength: f32,
+    r0: f32,
+    out: *mut f32,
+    detail: *mut RmAstroobsErrorDetail,
+) -> i32 {
+    // SAFETY: the caller supplies writable, disjoint output pointers.
+    let result = (|| {
+        // SAFETY: the caller supplies an initialized settings block.
+        let chosen = unsafe {
+            super::settings::number_block(settings, &["settings", "wavelength", "r0", "out"])?
+        };
+        // SAFETY: the caller supplies a writable output pointer.
+        unsafe {
+            call(&["settings", "wavelength", "r0", "out"], out, || {
+                ricemath_astro_obs::seeing::seeing_fwhm_fried_with_f32(&chosen, wavelength, r0)
+            })
+        }
+    })();
+    // SAFETY: the caller supplies a null or writable detail pointer.
+    unsafe { finish(result, detail) }
+}
+
+/// The `ratio` number form of `seeing_fwhm_fried_with`.
+///
+/// # Safety
+/// `out` and optional `detail` must be aligned, writable and disjoint.
+#[unsafe(no_mangle)]
+pub unsafe extern "C" fn rm_astroobs_seeing_fwhm_fried_with_ratio(
+    settings: *const u8,
+    wavelength: RmRatio,
+    r0: RmRatio,
+    out: *mut f64,
+    detail: *mut RmAstroobsErrorDetail,
+) -> i32 {
+    // SAFETY: the caller supplies writable, disjoint output pointers.
+    let result = (|| {
+        // SAFETY: the caller supplies an initialized settings block.
+        let chosen = unsafe {
+            super::settings::number_block(settings, &["settings", "wavelength", "r0", "out"])?
+        };
+        // SAFETY: the caller supplies a writable output pointer.
+        unsafe {
+            call(&["settings", "wavelength", "r0", "out"], out, || {
+                ricemath_astro_obs::seeing::seeing_fwhm_fried_with(
+                    &chosen,
+                    real(wavelength, "wavelength")?,
+                    real(r0, "r0")?,
+                )
+            })
+        }
+    })();
+    // SAFETY: the caller supplies a null or writable detail pointer.
+    unsafe { finish(result, detail) }
+}
+
+/// The `i64` number form of `seeing_fwhm_fried_with`.
+///
+/// # Safety
+/// `out` and optional `detail` must be aligned, writable and disjoint.
+#[unsafe(no_mangle)]
+pub unsafe extern "C" fn rm_astroobs_seeing_fwhm_fried_with_i64(
+    settings: *const u8,
+    wavelength: i64,
+    r0: i64,
+    out: *mut f64,
+    detail: *mut RmAstroobsErrorDetail,
+) -> i32 {
+    // SAFETY: the caller supplies writable, disjoint output pointers.
+    let result = (|| {
+        // SAFETY: the caller supplies an initialized settings block.
+        let chosen = unsafe {
+            super::settings::number_block(settings, &["settings", "wavelength", "r0", "out"])?
+        };
+        // SAFETY: the caller supplies a writable output pointer.
+        unsafe {
+            call(&["settings", "wavelength", "r0", "out"], out, || {
+                ricemath_astro_obs::seeing::seeing_fwhm_fried_with(
+                    &chosen,
+                    integer(wavelength, "wavelength")?,
+                    integer(r0, "r0")?,
+                )
+            })
+        }
+    })();
+    // SAFETY: the caller supplies a null or writable detail pointer.
+    unsafe { finish(result, detail) }
+}
+
+/// The `f32` number form of `seeing_fwhm_power_with`.
+///
+/// # Safety
+/// `out` and optional `detail` must be aligned, writable and disjoint.
+#[unsafe(no_mangle)]
+pub unsafe extern "C" fn rm_astroobs_seeing_fwhm_power_with_f32(
+    settings: *const u8,
+    fwhm_ref: f32,
+    wavelength: f32,
+    reference_wavelength: f32,
+    out: *mut f32,
+    detail: *mut RmAstroobsErrorDetail,
+) -> i32 {
+    // SAFETY: the caller supplies writable, disjoint output pointers.
+    let result = (|| {
+        // SAFETY: the caller supplies an initialized settings block.
+        let chosen = unsafe {
+            super::settings::number_block(
+                settings,
+                &[
+                    "settings",
+                    "fwhm_ref",
+                    "wavelength",
+                    "reference_wavelength",
+                    "out",
+                ],
+            )?
+        };
+        // SAFETY: the caller supplies a writable output pointer.
+        unsafe {
+            call(
+                &[
+                    "settings",
+                    "fwhm_ref",
+                    "wavelength",
+                    "reference_wavelength",
+                    "out",
+                ],
+                out,
+                || {
+                    ricemath_astro_obs::seeing::seeing_fwhm_power_with_f32(
+                        &chosen,
+                        fwhm_ref,
+                        wavelength,
+                        reference_wavelength,
+                    )
+                },
+            )
+        }
+    })();
+    // SAFETY: the caller supplies a null or writable detail pointer.
+    unsafe { finish(result, detail) }
+}
+
+/// The `ratio` number form of `seeing_fwhm_power_with`.
+///
+/// # Safety
+/// `out` and optional `detail` must be aligned, writable and disjoint.
+#[unsafe(no_mangle)]
+pub unsafe extern "C" fn rm_astroobs_seeing_fwhm_power_with_ratio(
+    settings: *const u8,
+    fwhm_ref: RmRatio,
+    wavelength: RmRatio,
+    reference_wavelength: RmRatio,
+    out: *mut f64,
+    detail: *mut RmAstroobsErrorDetail,
+) -> i32 {
+    // SAFETY: the caller supplies writable, disjoint output pointers.
+    let result = (|| {
+        // SAFETY: the caller supplies an initialized settings block.
+        let chosen = unsafe {
+            super::settings::number_block(
+                settings,
+                &[
+                    "settings",
+                    "fwhm_ref",
+                    "wavelength",
+                    "reference_wavelength",
+                    "out",
+                ],
+            )?
+        };
+        // SAFETY: the caller supplies a writable output pointer.
+        unsafe {
+            call(
+                &[
+                    "settings",
+                    "fwhm_ref",
+                    "wavelength",
+                    "reference_wavelength",
+                    "out",
+                ],
+                out,
+                || {
+                    ricemath_astro_obs::seeing::seeing_fwhm_power_with(
+                        &chosen,
+                        real(fwhm_ref, "fwhm_ref")?,
+                        real(wavelength, "wavelength")?,
+                        real(reference_wavelength, "reference_wavelength")?,
+                    )
+                },
+            )
+        }
+    })();
+    // SAFETY: the caller supplies a null or writable detail pointer.
+    unsafe { finish(result, detail) }
+}
+
+/// The `i64` number form of `seeing_fwhm_power_with`.
+///
+/// # Safety
+/// `out` and optional `detail` must be aligned, writable and disjoint.
+#[unsafe(no_mangle)]
+pub unsafe extern "C" fn rm_astroobs_seeing_fwhm_power_with_i64(
+    settings: *const u8,
+    fwhm_ref: i64,
+    wavelength: i64,
+    reference_wavelength: i64,
+    out: *mut f64,
+    detail: *mut RmAstroobsErrorDetail,
+) -> i32 {
+    // SAFETY: the caller supplies writable, disjoint output pointers.
+    let result = (|| {
+        // SAFETY: the caller supplies an initialized settings block.
+        let chosen = unsafe {
+            super::settings::number_block(
+                settings,
+                &[
+                    "settings",
+                    "fwhm_ref",
+                    "wavelength",
+                    "reference_wavelength",
+                    "out",
+                ],
+            )?
+        };
+        // SAFETY: the caller supplies a writable output pointer.
+        unsafe {
+            call(
+                &[
+                    "settings",
+                    "fwhm_ref",
+                    "wavelength",
+                    "reference_wavelength",
+                    "out",
+                ],
+                out,
+                || {
+                    ricemath_astro_obs::seeing::seeing_fwhm_power_with(
+                        &chosen,
+                        integer(fwhm_ref, "fwhm_ref")?,
+                        integer(wavelength, "wavelength")?,
+                        integer(reference_wavelength, "reference_wavelength")?,
+                    )
+                },
+            )
+        }
+    })();
+    // SAFETY: the caller supplies a null or writable detail pointer.
+    unsafe { finish(result, detail) }
+}
+
 /// The `ratio` number form of `signal_to_noise`.
 ///
 /// # Safety
@@ -4659,6 +5936,582 @@ pub unsafe extern "C" fn rm_astroobs_log10_nu_l_nu_i64(
             },
         )
     };
+    // SAFETY: the caller supplies a null or writable detail pointer.
+    unsafe { finish(result, detail) }
+}
+
+/// The `f32` number form of `air_refractivity_with`.
+///
+/// # Safety
+/// `out` and optional `detail` must be aligned, writable and disjoint.
+#[unsafe(no_mangle)]
+pub unsafe extern "C" fn rm_astroobs_air_refractivity_with_f32(
+    settings: *const u8,
+    vacuum_wavelength: f32,
+    out: *mut f32,
+    detail: *mut RmAstroobsErrorDetail,
+) -> i32 {
+    // SAFETY: the caller supplies writable, disjoint output pointers.
+    let result = (|| {
+        // SAFETY: the caller supplies an initialized settings block.
+        let chosen = unsafe {
+            super::settings::number_block(settings, &["settings", "vacuum_wavelength", "out"])?
+        };
+        // SAFETY: the caller supplies a writable output pointer.
+        unsafe {
+            call(&["settings", "vacuum_wavelength", "out"], out, || {
+                ricemath_astro_obs::spectrum::air_refractivity_with_f32(&chosen, vacuum_wavelength)
+            })
+        }
+    })();
+    // SAFETY: the caller supplies a null or writable detail pointer.
+    unsafe { finish(result, detail) }
+}
+
+/// The `ratio` number form of `air_refractivity_with`.
+///
+/// # Safety
+/// `out` and optional `detail` must be aligned, writable and disjoint.
+#[unsafe(no_mangle)]
+pub unsafe extern "C" fn rm_astroobs_air_refractivity_with_ratio(
+    settings: *const u8,
+    vacuum_wavelength: RmRatio,
+    out: *mut f64,
+    detail: *mut RmAstroobsErrorDetail,
+) -> i32 {
+    // SAFETY: the caller supplies writable, disjoint output pointers.
+    let result = (|| {
+        // SAFETY: the caller supplies an initialized settings block.
+        let chosen = unsafe {
+            super::settings::number_block(settings, &["settings", "vacuum_wavelength", "out"])?
+        };
+        // SAFETY: the caller supplies a writable output pointer.
+        unsafe {
+            call(&["settings", "vacuum_wavelength", "out"], out, || {
+                ricemath_astro_obs::spectrum::air_refractivity_with(
+                    &chosen,
+                    real(vacuum_wavelength, "vacuum_wavelength")?,
+                )
+            })
+        }
+    })();
+    // SAFETY: the caller supplies a null or writable detail pointer.
+    unsafe { finish(result, detail) }
+}
+
+/// The `i64` number form of `air_refractivity_with`.
+///
+/// # Safety
+/// `out` and optional `detail` must be aligned, writable and disjoint.
+#[unsafe(no_mangle)]
+pub unsafe extern "C" fn rm_astroobs_air_refractivity_with_i64(
+    settings: *const u8,
+    vacuum_wavelength: i64,
+    out: *mut f64,
+    detail: *mut RmAstroobsErrorDetail,
+) -> i32 {
+    // SAFETY: the caller supplies writable, disjoint output pointers.
+    let result = (|| {
+        // SAFETY: the caller supplies an initialized settings block.
+        let chosen = unsafe {
+            super::settings::number_block(settings, &["settings", "vacuum_wavelength", "out"])?
+        };
+        // SAFETY: the caller supplies a writable output pointer.
+        unsafe {
+            call(&["settings", "vacuum_wavelength", "out"], out, || {
+                ricemath_astro_obs::spectrum::air_refractivity_with(
+                    &chosen,
+                    integer(vacuum_wavelength, "vacuum_wavelength")?,
+                )
+            })
+        }
+    })();
+    // SAFETY: the caller supplies a null or writable detail pointer.
+    unsafe { finish(result, detail) }
+}
+
+/// The `f32` number form of `air_wavelength_from_vacuum_with`.
+///
+/// # Safety
+/// `out` and optional `detail` must be aligned, writable and disjoint.
+#[unsafe(no_mangle)]
+pub unsafe extern "C" fn rm_astroobs_air_wavelength_from_vacuum_with_f32(
+    settings: *const u8,
+    vacuum_wavelength: f32,
+    out: *mut f32,
+    detail: *mut RmAstroobsErrorDetail,
+) -> i32 {
+    // SAFETY: the caller supplies writable, disjoint output pointers.
+    let result = (|| {
+        // SAFETY: the caller supplies an initialized settings block.
+        let chosen = unsafe {
+            super::settings::number_block(settings, &["settings", "vacuum_wavelength", "out"])?
+        };
+        // SAFETY: the caller supplies a writable output pointer.
+        unsafe {
+            call(&["settings", "vacuum_wavelength", "out"], out, || {
+                ricemath_astro_obs::spectrum::air_wavelength_from_vacuum_with_f32(
+                    &chosen,
+                    vacuum_wavelength,
+                )
+            })
+        }
+    })();
+    // SAFETY: the caller supplies a null or writable detail pointer.
+    unsafe { finish(result, detail) }
+}
+
+/// The `ratio` number form of `air_wavelength_from_vacuum_with`.
+///
+/// # Safety
+/// `out` and optional `detail` must be aligned, writable and disjoint.
+#[unsafe(no_mangle)]
+pub unsafe extern "C" fn rm_astroobs_air_wavelength_from_vacuum_with_ratio(
+    settings: *const u8,
+    vacuum_wavelength: RmRatio,
+    out: *mut f64,
+    detail: *mut RmAstroobsErrorDetail,
+) -> i32 {
+    // SAFETY: the caller supplies writable, disjoint output pointers.
+    let result = (|| {
+        // SAFETY: the caller supplies an initialized settings block.
+        let chosen = unsafe {
+            super::settings::number_block(settings, &["settings", "vacuum_wavelength", "out"])?
+        };
+        // SAFETY: the caller supplies a writable output pointer.
+        unsafe {
+            call(&["settings", "vacuum_wavelength", "out"], out, || {
+                ricemath_astro_obs::spectrum::air_wavelength_from_vacuum_with(
+                    &chosen,
+                    real(vacuum_wavelength, "vacuum_wavelength")?,
+                )
+            })
+        }
+    })();
+    // SAFETY: the caller supplies a null or writable detail pointer.
+    unsafe { finish(result, detail) }
+}
+
+/// The `i64` number form of `air_wavelength_from_vacuum_with`.
+///
+/// # Safety
+/// `out` and optional `detail` must be aligned, writable and disjoint.
+#[unsafe(no_mangle)]
+pub unsafe extern "C" fn rm_astroobs_air_wavelength_from_vacuum_with_i64(
+    settings: *const u8,
+    vacuum_wavelength: i64,
+    out: *mut f64,
+    detail: *mut RmAstroobsErrorDetail,
+) -> i32 {
+    // SAFETY: the caller supplies writable, disjoint output pointers.
+    let result = (|| {
+        // SAFETY: the caller supplies an initialized settings block.
+        let chosen = unsafe {
+            super::settings::number_block(settings, &["settings", "vacuum_wavelength", "out"])?
+        };
+        // SAFETY: the caller supplies a writable output pointer.
+        unsafe {
+            call(&["settings", "vacuum_wavelength", "out"], out, || {
+                ricemath_astro_obs::spectrum::air_wavelength_from_vacuum_with(
+                    &chosen,
+                    integer(vacuum_wavelength, "vacuum_wavelength")?,
+                )
+            })
+        }
+    })();
+    // SAFETY: the caller supplies a null or writable detail pointer.
+    unsafe { finish(result, detail) }
+}
+
+/// The `f32` number form of `vacuum_wavelength_from_air_with`.
+///
+/// # Safety
+/// `out` and optional `detail` must be aligned, writable and disjoint.
+#[unsafe(no_mangle)]
+pub unsafe extern "C" fn rm_astroobs_vacuum_wavelength_from_air_with_f32(
+    settings: *const u8,
+    air_wavelength: f32,
+    out: *mut f32,
+    detail: *mut RmAstroobsErrorDetail,
+) -> i32 {
+    // SAFETY: the caller supplies writable, disjoint output pointers.
+    let result = (|| {
+        // SAFETY: the caller supplies an initialized settings block.
+        let chosen = unsafe {
+            super::settings::number_block(settings, &["settings", "air_wavelength", "out"])?
+        };
+        // SAFETY: the caller supplies a writable output pointer.
+        unsafe {
+            call(&["settings", "air_wavelength", "out"], out, || {
+                ricemath_astro_obs::spectrum::vacuum_wavelength_from_air_with_f32(
+                    &chosen,
+                    air_wavelength,
+                )
+            })
+        }
+    })();
+    // SAFETY: the caller supplies a null or writable detail pointer.
+    unsafe { finish(result, detail) }
+}
+
+/// The `ratio` number form of `vacuum_wavelength_from_air_with`.
+///
+/// # Safety
+/// `out` and optional `detail` must be aligned, writable and disjoint.
+#[unsafe(no_mangle)]
+pub unsafe extern "C" fn rm_astroobs_vacuum_wavelength_from_air_with_ratio(
+    settings: *const u8,
+    air_wavelength: RmRatio,
+    out: *mut f64,
+    detail: *mut RmAstroobsErrorDetail,
+) -> i32 {
+    // SAFETY: the caller supplies writable, disjoint output pointers.
+    let result = (|| {
+        // SAFETY: the caller supplies an initialized settings block.
+        let chosen = unsafe {
+            super::settings::number_block(settings, &["settings", "air_wavelength", "out"])?
+        };
+        // SAFETY: the caller supplies a writable output pointer.
+        unsafe {
+            call(&["settings", "air_wavelength", "out"], out, || {
+                ricemath_astro_obs::spectrum::vacuum_wavelength_from_air_with(
+                    &chosen,
+                    real(air_wavelength, "air_wavelength")?,
+                )
+            })
+        }
+    })();
+    // SAFETY: the caller supplies a null or writable detail pointer.
+    unsafe { finish(result, detail) }
+}
+
+/// The `i64` number form of `vacuum_wavelength_from_air_with`.
+///
+/// # Safety
+/// `out` and optional `detail` must be aligned, writable and disjoint.
+#[unsafe(no_mangle)]
+pub unsafe extern "C" fn rm_astroobs_vacuum_wavelength_from_air_with_i64(
+    settings: *const u8,
+    air_wavelength: i64,
+    out: *mut f64,
+    detail: *mut RmAstroobsErrorDetail,
+) -> i32 {
+    // SAFETY: the caller supplies writable, disjoint output pointers.
+    let result = (|| {
+        // SAFETY: the caller supplies an initialized settings block.
+        let chosen = unsafe {
+            super::settings::number_block(settings, &["settings", "air_wavelength", "out"])?
+        };
+        // SAFETY: the caller supplies a writable output pointer.
+        unsafe {
+            call(&["settings", "air_wavelength", "out"], out, || {
+                ricemath_astro_obs::spectrum::vacuum_wavelength_from_air_with(
+                    &chosen,
+                    integer(air_wavelength, "air_wavelength")?,
+                )
+            })
+        }
+    })();
+    // SAFETY: the caller supplies a null or writable detail pointer.
+    unsafe { finish(result, detail) }
+}
+
+/// The `f32` number form of `velocity_from_redshift_with`.
+///
+/// # Safety
+/// `out` and optional `detail` must be aligned, writable and disjoint.
+#[unsafe(no_mangle)]
+pub unsafe extern "C" fn rm_astroobs_velocity_from_redshift_with_f32(
+    settings: *const u8,
+    redshift: f32,
+    out: *mut f32,
+    detail: *mut RmAstroobsErrorDetail,
+) -> i32 {
+    // SAFETY: the caller supplies writable, disjoint output pointers.
+    let result = (|| {
+        // SAFETY: the caller supplies an initialized settings block.
+        let chosen =
+            unsafe { super::settings::number_block(settings, &["settings", "redshift", "out"])? };
+        // SAFETY: the caller supplies a writable output pointer.
+        unsafe {
+            call(&["settings", "redshift", "out"], out, || {
+                ricemath_astro_obs::spectrum::velocity_from_redshift_with_f32(&chosen, redshift)
+            })
+        }
+    })();
+    // SAFETY: the caller supplies a null or writable detail pointer.
+    unsafe { finish(result, detail) }
+}
+
+/// The `ratio` number form of `velocity_from_redshift_with`.
+///
+/// # Safety
+/// `out` and optional `detail` must be aligned, writable and disjoint.
+#[unsafe(no_mangle)]
+pub unsafe extern "C" fn rm_astroobs_velocity_from_redshift_with_ratio(
+    settings: *const u8,
+    redshift: RmRatio,
+    out: *mut f64,
+    detail: *mut RmAstroobsErrorDetail,
+) -> i32 {
+    // SAFETY: the caller supplies writable, disjoint output pointers.
+    let result = (|| {
+        // SAFETY: the caller supplies an initialized settings block.
+        let chosen =
+            unsafe { super::settings::number_block(settings, &["settings", "redshift", "out"])? };
+        // SAFETY: the caller supplies a writable output pointer.
+        unsafe {
+            call(&["settings", "redshift", "out"], out, || {
+                ricemath_astro_obs::spectrum::velocity_from_redshift_with(
+                    &chosen,
+                    real(redshift, "redshift")?,
+                )
+            })
+        }
+    })();
+    // SAFETY: the caller supplies a null or writable detail pointer.
+    unsafe { finish(result, detail) }
+}
+
+/// The `i64` number form of `velocity_from_redshift_with`.
+///
+/// # Safety
+/// `out` and optional `detail` must be aligned, writable and disjoint.
+#[unsafe(no_mangle)]
+pub unsafe extern "C" fn rm_astroobs_velocity_from_redshift_with_i64(
+    settings: *const u8,
+    redshift: i64,
+    out: *mut f64,
+    detail: *mut RmAstroobsErrorDetail,
+) -> i32 {
+    // SAFETY: the caller supplies writable, disjoint output pointers.
+    let result = (|| {
+        // SAFETY: the caller supplies an initialized settings block.
+        let chosen =
+            unsafe { super::settings::number_block(settings, &["settings", "redshift", "out"])? };
+        // SAFETY: the caller supplies a writable output pointer.
+        unsafe {
+            call(&["settings", "redshift", "out"], out, || {
+                ricemath_astro_obs::spectrum::velocity_from_redshift_with(
+                    &chosen,
+                    integer(redshift, "redshift")?,
+                )
+            })
+        }
+    })();
+    // SAFETY: the caller supplies a null or writable detail pointer.
+    unsafe { finish(result, detail) }
+}
+
+/// The `f32` number form of `redshift_from_velocity_with`.
+///
+/// # Safety
+/// `out` and optional `detail` must be aligned, writable and disjoint.
+#[unsafe(no_mangle)]
+pub unsafe extern "C" fn rm_astroobs_redshift_from_velocity_with_f32(
+    settings: *const u8,
+    velocity_km_s: f32,
+    out: *mut f32,
+    detail: *mut RmAstroobsErrorDetail,
+) -> i32 {
+    // SAFETY: the caller supplies writable, disjoint output pointers.
+    let result = (|| {
+        // SAFETY: the caller supplies an initialized settings block.
+        let chosen = unsafe {
+            super::settings::number_block(settings, &["settings", "velocity_km_s", "out"])?
+        };
+        // SAFETY: the caller supplies a writable output pointer.
+        unsafe {
+            call(&["settings", "velocity_km_s", "out"], out, || {
+                ricemath_astro_obs::spectrum::redshift_from_velocity_with_f32(
+                    &chosen,
+                    velocity_km_s,
+                )
+            })
+        }
+    })();
+    // SAFETY: the caller supplies a null or writable detail pointer.
+    unsafe { finish(result, detail) }
+}
+
+/// The `ratio` number form of `redshift_from_velocity_with`.
+///
+/// # Safety
+/// `out` and optional `detail` must be aligned, writable and disjoint.
+#[unsafe(no_mangle)]
+pub unsafe extern "C" fn rm_astroobs_redshift_from_velocity_with_ratio(
+    settings: *const u8,
+    velocity_km_s: RmRatio,
+    out: *mut f64,
+    detail: *mut RmAstroobsErrorDetail,
+) -> i32 {
+    // SAFETY: the caller supplies writable, disjoint output pointers.
+    let result = (|| {
+        // SAFETY: the caller supplies an initialized settings block.
+        let chosen = unsafe {
+            super::settings::number_block(settings, &["settings", "velocity_km_s", "out"])?
+        };
+        // SAFETY: the caller supplies a writable output pointer.
+        unsafe {
+            call(&["settings", "velocity_km_s", "out"], out, || {
+                ricemath_astro_obs::spectrum::redshift_from_velocity_with(
+                    &chosen,
+                    real(velocity_km_s, "velocity_km_s")?,
+                )
+            })
+        }
+    })();
+    // SAFETY: the caller supplies a null or writable detail pointer.
+    unsafe { finish(result, detail) }
+}
+
+/// The `i64` number form of `redshift_from_velocity_with`.
+///
+/// # Safety
+/// `out` and optional `detail` must be aligned, writable and disjoint.
+#[unsafe(no_mangle)]
+pub unsafe extern "C" fn rm_astroobs_redshift_from_velocity_with_i64(
+    settings: *const u8,
+    velocity_km_s: i64,
+    out: *mut f64,
+    detail: *mut RmAstroobsErrorDetail,
+) -> i32 {
+    // SAFETY: the caller supplies writable, disjoint output pointers.
+    let result = (|| {
+        // SAFETY: the caller supplies an initialized settings block.
+        let chosen = unsafe {
+            super::settings::number_block(settings, &["settings", "velocity_km_s", "out"])?
+        };
+        // SAFETY: the caller supplies a writable output pointer.
+        unsafe {
+            call(&["settings", "velocity_km_s", "out"], out, || {
+                ricemath_astro_obs::spectrum::redshift_from_velocity_with(
+                    &chosen,
+                    integer(velocity_km_s, "velocity_km_s")?,
+                )
+            })
+        }
+    })();
+    // SAFETY: the caller supplies a null or writable detail pointer.
+    unsafe { finish(result, detail) }
+}
+
+/// The `f32` number form of `velocity_from_wavelength_with`.
+///
+/// # Safety
+/// `out` and optional `detail` must be aligned, writable and disjoint.
+#[unsafe(no_mangle)]
+pub unsafe extern "C" fn rm_astroobs_velocity_from_wavelength_with_f32(
+    settings: *const u8,
+    wavelength: f32,
+    rest_wavelength: f32,
+    out: *mut f32,
+    detail: *mut RmAstroobsErrorDetail,
+) -> i32 {
+    // SAFETY: the caller supplies writable, disjoint output pointers.
+    let result = (|| {
+        // SAFETY: the caller supplies an initialized settings block.
+        let chosen = unsafe {
+            super::settings::number_block(
+                settings,
+                &["settings", "wavelength", "rest_wavelength", "out"],
+            )?
+        };
+        // SAFETY: the caller supplies a writable output pointer.
+        unsafe {
+            call(
+                &["settings", "wavelength", "rest_wavelength", "out"],
+                out,
+                || {
+                    ricemath_astro_obs::spectrum::velocity_from_wavelength_with_f32(
+                        &chosen,
+                        wavelength,
+                        rest_wavelength,
+                    )
+                },
+            )
+        }
+    })();
+    // SAFETY: the caller supplies a null or writable detail pointer.
+    unsafe { finish(result, detail) }
+}
+
+/// The `ratio` number form of `velocity_from_wavelength_with`.
+///
+/// # Safety
+/// `out` and optional `detail` must be aligned, writable and disjoint.
+#[unsafe(no_mangle)]
+pub unsafe extern "C" fn rm_astroobs_velocity_from_wavelength_with_ratio(
+    settings: *const u8,
+    wavelength: RmRatio,
+    rest_wavelength: RmRatio,
+    out: *mut f64,
+    detail: *mut RmAstroobsErrorDetail,
+) -> i32 {
+    // SAFETY: the caller supplies writable, disjoint output pointers.
+    let result = (|| {
+        // SAFETY: the caller supplies an initialized settings block.
+        let chosen = unsafe {
+            super::settings::number_block(
+                settings,
+                &["settings", "wavelength", "rest_wavelength", "out"],
+            )?
+        };
+        // SAFETY: the caller supplies a writable output pointer.
+        unsafe {
+            call(
+                &["settings", "wavelength", "rest_wavelength", "out"],
+                out,
+                || {
+                    ricemath_astro_obs::spectrum::velocity_from_wavelength_with(
+                        &chosen,
+                        real(wavelength, "wavelength")?,
+                        real(rest_wavelength, "rest_wavelength")?,
+                    )
+                },
+            )
+        }
+    })();
+    // SAFETY: the caller supplies a null or writable detail pointer.
+    unsafe { finish(result, detail) }
+}
+
+/// The `i64` number form of `velocity_from_wavelength_with`.
+///
+/// # Safety
+/// `out` and optional `detail` must be aligned, writable and disjoint.
+#[unsafe(no_mangle)]
+pub unsafe extern "C" fn rm_astroobs_velocity_from_wavelength_with_i64(
+    settings: *const u8,
+    wavelength: i64,
+    rest_wavelength: i64,
+    out: *mut f64,
+    detail: *mut RmAstroobsErrorDetail,
+) -> i32 {
+    // SAFETY: the caller supplies writable, disjoint output pointers.
+    let result = (|| {
+        // SAFETY: the caller supplies an initialized settings block.
+        let chosen = unsafe {
+            super::settings::number_block(
+                settings,
+                &["settings", "wavelength", "rest_wavelength", "out"],
+            )?
+        };
+        // SAFETY: the caller supplies a writable output pointer.
+        unsafe {
+            call(
+                &["settings", "wavelength", "rest_wavelength", "out"],
+                out,
+                || {
+                    ricemath_astro_obs::spectrum::velocity_from_wavelength_with(
+                        &chosen,
+                        integer(wavelength, "wavelength")?,
+                        integer(rest_wavelength, "rest_wavelength")?,
+                    )
+                },
+            )
+        }
+    })();
     // SAFETY: the caller supplies a null or writable detail pointer.
     unsafe { finish(result, detail) }
 }

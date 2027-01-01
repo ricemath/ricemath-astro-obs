@@ -46,6 +46,17 @@ def bindings() -> dict[str, tuple[str, str, str, list[str]]]:
         else:
             _path, *args = parts
         result[name] = (kind, resolve, selector, args)
+    for match in re.finditer(
+        r'^with! \{ "[^\"]*", (rm_astroobs_\w+), [\w:]+, (\w+(?:, \w+)*) \}',
+        (ROOT / "capi/src/settings.rs").read_text(),
+        re.MULTILINE,
+    ):
+        result[match[1].removeprefix("rm_astroobs_")] = (
+            "with",
+            "",
+            "settings",
+            match[2].split(", "),
+        )
     return result
 
 
@@ -58,7 +69,9 @@ def wrapper(
     exact = row["ratio"] == "exact" and form != "f32"
     ty = {"f32": "f32", "ratio": "RmRatio", "i64": "i64"}[form]
     out = "RmRatio" if exact else "f32" if form == "f32" else "f64"
-    params = ([f"{selector}: i32"] if selector else []) + [f"{a}: {ty}" for a in args]
+    params = (
+        [f"{selector}: *const u8" if _kind == "with" else f"{selector}: i32"] if selector else []
+    ) + [f"{a}: {ty}" for a in args]
     params += [f"out: *mut {out}", "detail: *mut RmAstroobsErrorDetail"]
     names = ([selector] if selector else []) + args + ["out"]
     keys = ", ".join(f'"{a}"' for a in names)
@@ -95,6 +108,15 @@ pub unsafe extern "C" fn rm_astroobs_{name}_{form}({", ".join(params)}) -> i32 {
     unsafe {{ finish(result, detail) }}
 }}
 """
+    if _kind == "with":
+        code = code.replace(
+            f"let result = unsafe {{ call(&[{keys}], out, || {{\n        {setup}",
+            f"let result = (|| {{\n"
+            f"    // SAFETY: the caller supplies an initialized settings block.\n"
+            f"    let chosen = unsafe {{ super::settings::number_block(settings, &[{keys}])? }};\n"
+            f"    // SAFETY: the caller supplies a writable output pointer.\n"
+            f"    unsafe {{ call(&[{keys}], out, || {{\n        ",
+        ).replace("}) };", "}) }\n    })();")
     types = {
         "i32": "int32_t",
         "i64": "int64_t",
@@ -102,7 +124,11 @@ pub unsafe extern "C" fn rm_astroobs_{name}_{form}({", ".join(params)}) -> i32 {
         "f64": "double",
         "RmRatio": "rm_ratio",
     }
-    cargs = ([f"int32_t {selector}"] if selector else []) + [f"{types[ty]} {a}" for a in args]
+    cargs = (
+        [f"const uint8_t *{selector}" if _kind == "with" else f"int32_t {selector}"]
+        if selector
+        else []
+    ) + [f"{types[ty]} {a}" for a in args]
     cargs += [f"{types[out]} *out", "rm_astroobs_error_detail *detail"]
     return code, f"int32_t rm_astroobs_{name}_{form}({', '.join(cargs)});\n"
 
@@ -159,7 +185,7 @@ def outputs() -> dict[str, str]:
     tests = (
         HEAD
         + """//! Calls of every supported scalar form using the index examples.
-use ricemath_astro_obs_capi::number_forms::*;
+use ricemath_astro_obs_capi::number_forms::*;\nuse ricemath_astro_obs_capi::settings::*;
 use ricemath_astro_obs_capi::*;
 """
     )
@@ -235,12 +261,17 @@ def example_test(row: dict[str, str], binding: tuple[str, str, str, list[str]]) 
             "Optical": 1,
         }
         lead = str(next((v for k, v in choices.items() if k in choice), 0)) + ", "
+    if selector == "settings":
+        lead = "settings, "
     values = [forms.number(a) for a in args]
     if len(values) != len(binding[3]) or any(v is None for v in values):
         message = f"unsupported scalar example: {row['function']}: {args}"
         raise ValueError(message)
     name = row["function"]
     out = f"\n#[test]\nfn {name}_example() {{\n"
+    if selector == "settings":
+        out += "    let block = ricemath_astro_obs::Settings::DEFAULT;\n"
+        out += "    let settings = (&raw const block).cast::<u8>();\n"
     plain = lead + ", ".join(forms.literal(v) for v in values)
     out += f"""    let mut expected = 0.0_f64;
     // SAFETY: output is a writable local and detail is null.
