@@ -157,7 +157,10 @@ def outputs() -> dict[str, str]:
     table = "function\tf32\tratio\ti64\treason\n"
     tests = (
         HEAD
-        + "//! Calls of every supported scalar form using the index examples.\nuse ricemath_astro_obs_capi::number_forms::*;\nuse ricemath_astro_obs_capi::*;\n"
+        + """//! Calls of every supported scalar form using the index examples.
+use ricemath_astro_obs_capi::number_forms::*;
+use ricemath_astro_obs_capi::*;
+"""
     )
     omissions = []
     for row in rows:
@@ -182,7 +185,8 @@ def outputs() -> dict[str, str]:
             else:
                 flags.append("-")
                 reasons.append(
-                    f"{form}: existing binding needs lists, structures, arrays or has no scalar C entry point; conversion would need a different ABI or caller work memory"
+                    f"{form}: list, structure, array or no scalar C entry point; "
+                    "conversion needs a different ABI or caller work memory"
                 )
         table += "\t".join([name, *flags, "; ".join(reasons)]) + "\n"
         if reasons:
@@ -190,7 +194,11 @@ def outputs() -> dict[str, str]:
         if binding:
             tests += example_test(row, binding)
     page = (
-        "## Number form omissions\n\nThese entries follow [the index](number-forms.tsv). The existing array and structure forms keep their current float ABI.\n\n"
+        """## Number form omissions
+
+These entries follow [the index](number-forms.tsv). The existing array and structure forms keep their current float ABI.
+
+"""
         + "\n".join(omissions)
         + "\n"
     )
@@ -226,7 +234,10 @@ def example_test(row: dict[str, str], binding: tuple[str, str, str, list[str]]) 
     name = row["function"]
     out = f"\n#[test]\nfn {name}_example() {{\n"
     plain = lead + ", ".join(forms.literal(v) for v in values)
-    out += f"    let mut expected = 0.0_f64;\n    // SAFETY: output is a writable local and detail is null.\n    assert_eq!(unsafe {{ rm_astroobs_{name}({plain}, &mut expected, core::ptr::null_mut()) }}, 0);\n"
+    out += f"""    let mut expected = 0.0_f64;
+    // SAFETY: output is a writable local and detail is null.
+    assert_eq!(unsafe {{ rm_astroobs_{name}({plain}, &raw mut expected, core::ptr::null_mut()) }}, 0);
+"""
     for form, col in [("f32", "f32"), ("ratio", "ratio"), ("i64", "integer")]:
         if row[col] == "-":
             continue
@@ -237,7 +248,15 @@ def example_test(row: dict[str, str], binding: tuple[str, str, str, list[str]]) 
             args_i = lead + ", ".join(str(v) for v in vals)
             args_r = lead + ", ".join(f"RmRatio {{ num: {v}, den: 1 }}" for v in vals)
             typ = "RmRatio { num: 0, den: 1 }" if row["ratio"] == "exact" else "0.0_f64"
-            out += f"    let mut a = {typ};\n    let mut b = {typ};\n    // SAFETY: both calls use writable locals and null details.\n    let ca = unsafe {{ rm_astroobs_{name}_i64({args_i}, &mut a, core::ptr::null_mut()) }};\n    // SAFETY: output is a writable local and detail is null.\n    let cb = unsafe {{ rm_astroobs_{name}_ratio({args_r}, &mut b, core::ptr::null_mut()) }};\n    assert_eq!(ca, cb);\n    assert_eq!(a, b);\n"
+            out += f"""    let mut a = {typ};
+    let mut b = {typ};
+    // SAFETY: both calls use writable locals and null details.
+    let ca = unsafe {{ rm_astroobs_{name}_i64({args_i}, &raw mut a, core::ptr::null_mut()) }};
+    // SAFETY: output is a writable local and detail is null.
+    let cb = unsafe {{ rm_astroobs_{name}_ratio({args_r}, &raw mut b, core::ptr::null_mut()) }};
+    assert_eq!(ca, cb);
+    assert_eq!(a, b);
+"""
             continue
         vals = (
             ", ".join(forms.literal(v).replace("_f64", "") + "_f32" for v in values)
@@ -251,25 +270,38 @@ def example_test(row: dict[str, str], binding: tuple[str, str, str, list[str]]) 
         vals = lead + vals
         exact = form != "f32" and row["ratio"] == "exact"
         typ = "RmRatio { num: 0, den: 1 }" if exact else "0.0_f32" if form == "f32" else "0.0_f64"
-        out += f"    let mut out = {typ};\n    // SAFETY: output is a writable local and detail is null.\n    assert_eq!(unsafe {{ rm_astroobs_{name}_{form}({vals}, &mut out, core::ptr::null_mut()) }}, 0);\n"
+        out += f"""    let mut out = {typ};
+    // SAFETY: output is a writable local and detail is null.
+    assert_eq!(unsafe {{ rm_astroobs_{name}_{form}({vals}, &raw mut out, core::ptr::null_mut()) }}, 0);
+"""
         if exact:
             # Formula arithmetic is evaluated on fractions in the oracle-independent list parser.
             expr = row["formula"]
             for arg, val in zip(binding[3], values, strict=True):
                 expr = re.sub(rf"\b{arg}\b", f"({val.numerator}/{val.denominator})", expr)
             result = forms.number(expr)
-            out += f"    assert_eq!(out, RmRatio {{ num: {result.numerator}, den: {result.denominator} }});\n"
+            out += f"""    assert_eq!(out, RmRatio {{ num: {result.numerator}, den: {result.denominator} }});
+"""
         elif form != "f32":
             out += "    assert_eq!(out.to_bits(), expected.to_bits());\n"
         else:
-            out += "    assert!(out.is_finite());\n"
+            wide = lead + ", ".join(f"f64::from({forms.literal(v)}_f32)" for v in values)
+            out += f"""    let mut wide = 0.0_f64;
+    // SAFETY: output is writable and detail is null.
+    assert_eq!(unsafe {{ rm_astroobs_{name}({wide}, &raw mut wide,
+        core::ptr::null_mut()) }}, 0);
+    assert!((f64::from(out) - wide).abs() <= 64.0 * f64::from(f32::EPSILON) * wide.abs().max(1.0));
+"""
     return out + "}\n"
 
 
 def rustfmt(text: str) -> str:
     """Format generated Rust exactly as the workspace formatter does."""
+    executable = shutil.which("rustfmt")
+    if executable is None:
+        raise SystemExit("rustfmt is required")
     return subprocess.run(
-        [shutil.which("rustfmt") or "/usr/bin/rustfmt", "--edition", "2024", "--emit", "stdout"],
+        [str(Path(executable).resolve()), "--edition", "2024", "--emit", "stdout"],
         input=text,
         text=True,
         capture_output=True,
