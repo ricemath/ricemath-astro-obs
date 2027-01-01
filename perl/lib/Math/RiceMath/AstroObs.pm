@@ -263,6 +263,11 @@ sub _with_call {
     my ( $name, $count, $options, @args ) = @_;
     require Math::RiceMath::AstroObs::Settings;
     croak "$name: $count numbers and a settings option are needed" if @args != $count;
+    if ( grep { ref $_ } @args ) {
+        require Math::RiceMath::AstroObs::SettingsMeasured;
+        return Math::RiceMath::AstroObs::SettingsMeasured::evaluate( $name, $options->{settings},
+            @args );
+    }
     my $api   = Math::RiceMath::AstroObs::FFI::instance();
     my $bound = $api->function( "rm_astroobs_${name}_with",
         [ 'opaque', ('double') x $count, 'double*', 'detail' ], 'sint32' );

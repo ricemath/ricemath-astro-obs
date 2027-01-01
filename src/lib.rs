@@ -59,6 +59,7 @@
 mod error;
 mod float;
 mod number;
+mod numeric_slope;
 mod types;
 
 pub mod airmass;
@@ -78,6 +79,8 @@ pub mod settings;
 pub mod snr;
 pub mod spectrum;
 pub mod uncertain;
+#[path = "generated/uncertain_rest.rs"]
+pub mod uncertain_rest;
 
 pub use error::Error;
 pub use float::Float;

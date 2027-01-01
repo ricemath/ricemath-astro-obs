@@ -1,0 +1,1 @@
+- Add COBOL copybook and direct C CALL documentation for settings layout, defaults, metadata, numeric and named reads, named writes, config text, validation, YAML output, fingerprints and the library version. Replay the shared config cases against the Rust oracle in the COBOL test runner.
