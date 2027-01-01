@@ -702,10 +702,7 @@ export function diffraction_limit_u(
  * @param aperture_std_dev Standard deviation of aperture, in its unit; empty counts as 0.
  * @returns One row: value, std_dev, note (empty, near_limit text, or the reason).
  */
-export function dawes_limit_u(
-  aperture: number,
-  aperture_std_dev: number,
-): (number | string)[][] {
+export function dawes_limit_u(aperture: number, aperture_std_dev: number): (number | string)[][] {
   return measuredRow("dawesLimit", [aperture], [aperture_std_dev]);
 }
 
@@ -787,7 +784,14 @@ export function signal_to_noise_u(
   return measuredRow(
     "signalToNoise",
     [source_rate, sky_rate, dark_rate, read_noise, pixels, exposure],
-    [source_rate_std_dev, sky_rate_std_dev, dark_rate_std_dev, read_noise_std_dev, pixels_std_dev, exposure_std_dev],
+    [
+      source_rate_std_dev,
+      sky_rate_std_dev,
+      dark_rate_std_dev,
+      read_noise_std_dev,
+      pixels_std_dev,
+      exposure_std_dev,
+    ],
   );
 }
 
@@ -825,7 +829,14 @@ export function exposure_time_u(
   return measuredRow(
     "exposureTime",
     [snr, source_rate, sky_rate, dark_rate, read_noise, pixels],
-    [snr_std_dev, source_rate_std_dev, sky_rate_std_dev, dark_rate_std_dev, read_noise_std_dev, pixels_std_dev],
+    [
+      snr_std_dev,
+      source_rate_std_dev,
+      sky_rate_std_dev,
+      dark_rate_std_dev,
+      read_noise_std_dev,
+      pixels_std_dev,
+    ],
   );
 }
 
@@ -863,7 +874,14 @@ export function limiting_source_rate_u(
   return measuredRow(
     "limitingSourceRate",
     [snr, exposure, sky_rate, dark_rate, read_noise, pixels],
-    [snr_std_dev, exposure_std_dev, sky_rate_std_dev, dark_rate_std_dev, read_noise_std_dev, pixels_std_dev],
+    [
+      snr_std_dev,
+      exposure_std_dev,
+      sky_rate_std_dev,
+      dark_rate_std_dev,
+      read_noise_std_dev,
+      pixels_std_dev,
+    ],
   );
 }
 
@@ -957,7 +975,13 @@ export function rayleigh_optical_depth_u(
   return measuredRow(
     "rayleighOpticalDepth",
     [tau_ref, wavelength, wavelength_ref, pressure, pressure_ref],
-    [tau_ref_std_dev, wavelength_std_dev, wavelength_ref_std_dev, pressure_std_dev, pressure_ref_std_dev],
+    [
+      tau_ref_std_dev,
+      wavelength_std_dev,
+      wavelength_ref_std_dev,
+      pressure_std_dev,
+      pressure_ref_std_dev,
+    ],
   );
 }
 
@@ -1164,8 +1188,26 @@ export function signal_to_noise_ccd_u(
 ): (number | string)[][] {
   return measuredRow(
     "signalToNoiseCcd",
-    [source_rate, sky_rate, dark_rate, read_noise, digitization_noise, pixels, sky_pixels, exposure],
-    [source_rate_std_dev, sky_rate_std_dev, dark_rate_std_dev, read_noise_std_dev, digitization_noise_std_dev, pixels_std_dev, sky_pixels_std_dev, exposure_std_dev],
+    [
+      source_rate,
+      sky_rate,
+      dark_rate,
+      read_noise,
+      digitization_noise,
+      pixels,
+      sky_pixels,
+      exposure,
+    ],
+    [
+      source_rate_std_dev,
+      sky_rate_std_dev,
+      dark_rate_std_dev,
+      read_noise_std_dev,
+      digitization_noise_std_dev,
+      pixels_std_dev,
+      sky_pixels_std_dev,
+      exposure_std_dev,
+    ],
   );
 }
 
@@ -1211,7 +1253,16 @@ export function exposure_time_ccd_u(
   return measuredRow(
     "exposureTimeCcd",
     [snr, source_rate, sky_rate, dark_rate, read_noise, digitization_noise, pixels, sky_pixels],
-    [snr_std_dev, source_rate_std_dev, sky_rate_std_dev, dark_rate_std_dev, read_noise_std_dev, digitization_noise_std_dev, pixels_std_dev, sky_pixels_std_dev],
+    [
+      snr_std_dev,
+      source_rate_std_dev,
+      sky_rate_std_dev,
+      dark_rate_std_dev,
+      read_noise_std_dev,
+      digitization_noise_std_dev,
+      pixels_std_dev,
+      sky_pixels_std_dev,
+    ],
   );
 }
 
@@ -1257,7 +1308,16 @@ export function limiting_source_rate_ccd_u(
   return measuredRow(
     "limitingSourceRateCcd",
     [snr, exposure, sky_rate, dark_rate, read_noise, digitization_noise, pixels, sky_pixels],
-    [snr_std_dev, exposure_std_dev, sky_rate_std_dev, dark_rate_std_dev, read_noise_std_dev, digitization_noise_std_dev, pixels_std_dev, sky_pixels_std_dev],
+    [
+      snr_std_dev,
+      exposure_std_dev,
+      sky_rate_std_dev,
+      dark_rate_std_dev,
+      read_noise_std_dev,
+      digitization_noise_std_dev,
+      pixels_std_dev,
+      sky_pixels_std_dev,
+    ],
   );
 }
 
