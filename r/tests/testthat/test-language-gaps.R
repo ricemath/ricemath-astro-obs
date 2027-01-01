@@ -50,7 +50,7 @@ test_that("R dust settings names retain the explicit curve results", {
   rows <- read.delim(path, comment.char = "#", check.names = FALSE)
   wavelengths <- rows$a1[rows[["function"]] == "air_refractivity" & rows$set == "ciddor"] / 10000
   expect_gt(length(wavelengths), 0L)
-  for (curve in 0:2) {
+  for (curve in c(0, 1, 2)) {
     s <- settings_new()
     settings_set_named(s, "dust_curve", c("ccm89", "odonnell94", "calzetti00")[[curve + 1L]])
     r_v <- settings_get(s, "dust_curve.r_v")
