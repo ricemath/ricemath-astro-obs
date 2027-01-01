@@ -174,8 +174,11 @@ int32_t rm_astroobs_plate_scale_i64(int64_t x, rm_ratio *out);
 int32_t rm_astroobs_dust_extinction_ratio(double x, double *out);
 int32_t rm_astroobs_dust_extinction_ratio_ratio(rm_ratio x, double *out);
 int32_t rm_astroobs_dust_extinction_ratio_i64(int64_t x, double *out);
+int32_t rm_astroobs_plate_scale_with_ratio(const void *settings, rm_ratio x, rm_ratio *out);
+int32_t rm_astroobs_plate_scale_with_i64(const void *settings, int64_t x, rm_ratio *out);
 '''
-_, functions = parse(header)
+settings = 'int32_t rm_astroobs_plate_scale_with(const void *settings, double x, double *out);'
+_, functions = parse(header, settings)
 assert [name for name, _, _ in functions] == [
     'rm_astroobs_plate_scale', 'rm_astroobs_dust_extinction_ratio'
 ], functions

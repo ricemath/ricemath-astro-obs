@@ -66,12 +66,15 @@ CHOICES = (
 )
 
 
-def parse_header(text: str) -> tuple[list[tuple[str, str]], list[tuple[str, int, list[str]]]]:
+def parse_header(
+    text: str, settings_text: str = "",
+) -> tuple[list[tuple[str, str]], list[tuple[str, int, list[str]]]]:
     """Return constants and the function names that take scalars or arrays of one float type."""
     consts = re.findall(r"#define (RM_ASTROOBS_\w+) U?INT32_C\((\d+)\)", text)
     funcs = []
     declarations = re.findall(r"int32_t (rm_astroobs_\w+)\(([^)]*)\);", text)
     names = {name for name, _ in declarations}
+    names.update(re.findall(r"int32_t (rm_astroobs_\w+)\(", settings_text))
     for name, args in declarations:
         # The forms of this language come with its own task.
         plain, _, form = name.rpartition("_")
@@ -386,7 +389,10 @@ PARSE = {
 
 def main() -> int:
     """Write or check the generated files; return 1 when a file is out of date."""
-    consts, funcs = parse_header(HEADER.read_text(encoding="utf-8"))
+    consts, funcs = parse_header(
+        HEADER.read_text(encoding="utf-8"),
+        (HEADER.parent / "ricemath_astroobs_settings.h").read_text(encoding="utf-8"),
+    )
     files = {
         ROOT / "cobol/copy/RMASTRO.cpy": copybook(consts),
         ROOT / "cobol/src/RMCALL64.cob": dispatcher(funcs, 64),
