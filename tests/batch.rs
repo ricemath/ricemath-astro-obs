@@ -106,15 +106,75 @@ fn length_errors() {
     let mut out = [7.0; 3];
     let err = |r: Result<_, Error>| matches!(r, Err(Error::InvalidInput { name: "length", .. }));
     assert!(err(airmass_plane_parallel_batch(&[0.1, 0.2], &mut out)));
-    assert!(err(observed_magnitude_batch(
-        &[1.0; 3], &[1.0; 2], &[1.0; 3], &mut out
-    )));
-    assert!(err(observed_magnitude_batch(
-        &[1.0; 3], &[1.0; 3], &[1.0; 4], &mut out
-    )));
+    assert_eq!(out, [7.0; 3]);
     let s = [1.0; 3];
-    let t = [1.0; 2];
-    assert!(err(signal_to_noise_batch(&s, &s, &s, &s, &s, &t, &mut out)));
-    assert!(err(signal_to_noise_batch(&t, &s, &s, &s, &s, &s, &mut out)));
-    assert_eq!(out, [7.0; 3], "nothing is written on a length error");
+    for wrong in [&s[..2], &[1.0; 4][..]] {
+        for position in 0..3 {
+            let mut inputs = [&s[..]; 3];
+            inputs[position] = wrong;
+            let [m, k, x] = inputs;
+            assert!(err(observed_magnitude_batch(m, k, x, &mut out)));
+            assert_eq!(out, [7.0; 3], "nothing is written on a length error");
+        }
+        for position in 0..6 {
+            let mut inputs = [&s[..]; 6];
+            inputs[position] = wrong;
+            let [a, b, c, d, e, f] = inputs;
+            assert!(err(signal_to_noise_batch(a, b, c, d, e, f, &mut out)));
+            assert_eq!(out, [7.0; 3], "nothing is written on a length error");
+        }
+    }
+}
+
+#[test]
+fn observed_magnitude_bad_elements_only() {
+    for bad in [f64::NAN, f64::INFINITY, -1.0] {
+        let m = [12.0; 65];
+        let k = [0.1; 65];
+        let mut x = [1.0; 65];
+        x[40] = bad;
+        let mut out = [0.0; 65];
+        let (index, error) = observed_magnitude_batch(&m, &k, &x, &mut out)
+            .unwrap()
+            .unwrap();
+        assert_eq!(index, 40);
+        assert_eq!(Err(error), observed_magnitude(m[40], k[40], bad));
+        for i in 0..65 {
+            if i == 40 {
+                assert!(out[i].is_nan());
+            } else {
+                assert_eq!(
+                    out[i].to_bits(),
+                    observed_magnitude(m[i], k[i], x[i]).unwrap().to_bits()
+                );
+            }
+        }
+    }
+}
+
+#[test]
+fn signal_to_noise_bad_elements_only() {
+    for bad in [f64::NAN, f64::INFINITY, -1.0] {
+        let s = [1.0; 65];
+        let mut source = s;
+        source[40] = bad;
+        let mut out = [0.0; 65];
+        let (index, error) = signal_to_noise_batch(&source, &s, &s, &s, &s, &s, &mut out)
+            .unwrap()
+            .unwrap();
+        assert_eq!(index, 40);
+        assert_eq!(Err(error), signal_to_noise(bad, 1.0, 1.0, 1.0, 1.0, 1.0));
+        for i in 0..65 {
+            if i == 40 {
+                assert!(out[i].is_nan());
+            } else {
+                assert_eq!(
+                    out[i].to_bits(),
+                    signal_to_noise(source[i], 1.0, 1.0, 1.0, 1.0, 1.0)
+                        .unwrap()
+                        .to_bits()
+                );
+            }
+        }
+    }
 }
