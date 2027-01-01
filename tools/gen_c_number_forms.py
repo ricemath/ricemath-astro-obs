@@ -25,7 +25,7 @@ def added_names() -> set[str]:
         f"rm_astroobs_{row['function']}_{form}"
         for row in rows
         if row["function"] in bound
-        for form, col in [("f32", "f32"), ("ratio", "ratio"), ("i64", "integer")]
+        for form, col in (("f32", "f32"), ("ratio", "ratio"), ("i64", "integer"))
         if row[col] != "-" and (form != "f32" or bound[row["function"]][0] != "scalar")
     }
 
@@ -194,7 +194,7 @@ use ricemath_astro_obs_capi::*;
         name = row["function"]
         binding = bound.get(name)
         flags, reasons = [], []
-        for form, col in [("f32", "f32"), ("ratio", "ratio"), ("i64", "integer")]:
+        for form, col in (("f32", "f32"), ("ratio", "ratio"), ("i64", "integer")):
             if row[col] == "-":
                 flags.append("-")
                 reasons.append(f"{form}: {row['reason'] or 'not in the number-form index'}")
@@ -279,7 +279,7 @@ def example_test(row: dict[str, str], binding: tuple[str, str, str, list[str]]) 
     assert_eq!(code, 0);
 """
     base, collected = out, ""
-    for form, col in [("f32", "f32"), ("ratio", "ratio"), ("i64", "integer")]:
+    for form, col in (("f32", "f32"), ("ratio", "ratio"), ("i64", "integer")):
         if row[col] == "-":
             continue
         out = base.replace(f"fn {name}_example()", f"fn {name}_{form}_example()")
