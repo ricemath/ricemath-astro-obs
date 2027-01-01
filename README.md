@@ -2135,6 +2135,17 @@ Read this part only if your inputs have a standard deviation. Every call above w
 
 Each input becomes one `Measured` value and its `std_dev`, in the order of the plain function. The value is the same as the plain result. See the [guide](https://github.com/ricemath/ricemath-astro-obs/blob/main/docs/guide/numbers-with-an-uncertainty.md).
 
+
+### magnitude_total_u
+
+`magnitude::magnitude_total_u(&sources, &mut work)` gives the combined
+magnitude and its standard deviation, both in magnitudes. Each source is
+`Measured<f64>`; `work` is an equally long slice of `f64`.
+The value has the bits of `magnitude_total`; independent errors propagate
+with each source's fraction of the total flux.
+
+Precision: analytic derivatives and standard deviations use `f64`.
+
 ## Release notes
 
 Newest first. Only what a user of the Rust crate can see. The full list is in [CHANGELOG.md](https://github.com/ricemath/ricemath-astro-obs/blob/main/CHANGELOG.md).

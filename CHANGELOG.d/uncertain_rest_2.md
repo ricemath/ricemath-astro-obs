@@ -1,0 +1,1 @@
+- Add `magnitude::magnitude_total_u` for independent measured source magnitudes with analytic flux-weight propagation and caller workspace; document caller Monte Carlo for `langley_fit`.

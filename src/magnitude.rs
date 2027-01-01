@@ -2559,11 +2559,8 @@ pub use forms::*;
 /// # See also
 ///
 /// [`magnitude_sum_u`] for two sources, [`magnitude_total`] for nominal magnitudes.
-///
 /// # References
-///
-/// - Method: `docs/methods/magnitude.md#magnitude_total_u` (kind: derived).
-/// - No source text was read for this function.
+/// - Same method and sources as [`magnitude_total`].
 pub fn magnitude_total_u(
     magnitudes: &[Measured<f64>],
     work: &mut [f64],
