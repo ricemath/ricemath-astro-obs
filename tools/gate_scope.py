@@ -58,6 +58,8 @@ NEUTRAL = ("CHANGELOG.d/", "PROVENANCE.d/", "docs/")
 NEUTRAL_FILES = {"AGENTS.md", "README.md", "CHANGELOG.md", "PROVENANCE.md"}
 # These checks read tools or the whole repository, despite a language in their title.
 REPOSITORY = {"Python lint v1", "Python: package name prefix is pyrmath"}
+# Repository export checks and native bindings need this build, but not the C test suite.
+NATIVE_BUILD = "C library: release build"
 STEP = re.compile(r'^step "([^"]*)"')
 SETUP = re.compile(
     r"\s*(#.*|(export\s+)?[A-Za-z_]\w*=.*|export( \w+)+|[A-Za-z_]\w*\(\)\s*\{.*\})?$"
@@ -182,6 +184,7 @@ def shorten(text: str, langs: set[str]) -> tuple[str, list[str]]:
             language(title) not in {None, *langs}
             or ("rust" not in langs and CORE.match(title))
             or TOGETHER.search(title)
+            or (title.startswith(("C library:", "C lint")) and title != NATIVE_BUILD)
         )
     }
     # The setup lines before a step belong to it.
@@ -193,7 +196,9 @@ def shorten(text: str, langs: set[str]) -> tuple[str, list[str]]:
         shared = folders(body) & folders(later)
         # Cross-language prerequisites are explicit in NEEDS. Common variable names and
         # reused build folders do not make an unrelated language's tests a prerequisite.
-        eligible = language(parts[i][0]) in {None, *langs}
+        eligible = language(parts[i][0]) in {None, *langs} and not parts[i][0].startswith(
+            ("C library:", "C lint")
+        )
         if i in out and eligible and (shared or any(uses(later, name) for name in names(body))):
             out.remove(i)
     short = "".join(body for i, (_, body) in enumerate(parts) if i not in out)
@@ -230,7 +235,6 @@ def selection_errors(text: str, lang: str) -> list[str]:
     errors = []
     selected = kept([LANGUAGES[lang][1][0] + "test"]) if lang in LANGUAGES else {lang}
     if selected is None:
-        errors.append(f"{lang}: no scoped selection")
         return [f"{lang}: no scoped selection"]
     short, left_out = shorten(text, selected)
     if not valid(short):
@@ -239,15 +243,16 @@ def selection_errors(text: str, lang: str) -> list[str]:
         errors.append(f"{lang}: its own step is left out")
     titles = {title for title, _ in sections(short) if title}
     if any(
-        language(title) not in {None, *selected} and title not in REPOSITORY
-        for title in titles
+        language(title) not in {None, *selected} and title not in REPOSITORY for title in titles
     ):
         errors.append(f"{lang}: an unrelated language step remains")
     if ("cargo test" in titles) != (lang == "rust"):
         errors.append(f"{lang}: wrong Rust test selection")
     required = REPOSITORY | {
-        ("repository basics: files, one version, workflows, links, words, package "
-            "(standard-library check)"),
+        (
+            "repository basics: files, one version, workflows, links, words, package "
+            "(standard-library check)"
+        ),
         "user pages match docs/pages/functions.md (standard-library check)",
     }
     if not required <= titles:

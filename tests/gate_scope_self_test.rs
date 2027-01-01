@@ -75,23 +75,25 @@ assert scope['valid'](short)
 #[test]
 fn tests_keep_rust_and_core_changes_keep_whole_gate() {
     check_scope_rules(
-        r#"
+        r"
 assert scope['kept'](['tests/horizon.rs']) == {'rust'}
 assert scope['kept'](['src/horizon.rs']) is None
 assert scope['kept'](['capi/tests/smoke.c']) is None
 short, omitted = scope['shorten'](scope['GATE'].read_text(), {'rust'})
 assert 'cargo test' not in omitted
+assert 'C library: C99 smoke test' in omitted
+assert 'C library: release build' not in omitted
 assert 'cargo test --no-default-features (no_std mode on the host)' not in omitted
 for title, _ in scope['sections'](short):
     assert scope['language'](title) is None or title in scope['REPOSITORY'], title
-"#,
+",
     );
 }
 
 #[test]
 fn language_tooling_is_owned_and_shared_gate_parts_are_conservative() {
     check_scope_rules(
-        r#"
+        r"
 for prefix, suffix in [('tools/gate.d/30-', '.sh'), ('tools/language_gaps/', '.txt'),
                        ('tools/lint/', '.toml')]:
     assert scope['kept']([prefix + 'php' + suffix]) == {'php'}
@@ -100,7 +102,7 @@ assert scope['kept'](['tools/gate.d/30-repository.sh']) is None
 assert scope['kept'](['tools/gate.d/30-java-php.sh']) is None
 assert scope['kept'](['tools/lint/ruff.toml']) is None
 assert scope['kept'](['tools/gen_java_propagate.py']) == {'java', 'kotlin'}
-"#,
+",
     );
 }
 
@@ -123,7 +125,7 @@ assert 'step "install lines of the documentation' in short
 #[test]
 fn unknown_paths_and_absent_review_base_keep_whole_gate() {
     check_scope_rules(
-        r#"
+        r"
 import os
 assert scope['kept'](['unknown.file']) is None
 assert scope['kept'](['php/src/a.php', 'unknown.file']) is None
@@ -131,6 +133,6 @@ assert scope['kept']([]) is None
 assert scope['changed_files']('not-a-commit') == []
 os.environ.pop('SKYBUILD_REVIEW_BASE', None)
 assert scope['main']() == scope['WHOLE']
-"#,
+",
     );
 }
