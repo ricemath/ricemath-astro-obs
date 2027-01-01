@@ -153,32 +153,33 @@ fn coverage_errors(index: &str, table: &str, header: &str, omissions: &str) -> V
         .skip(1)
         .map(|line| {
             let cells: Vec<_> = line.split('\t').collect();
-            (cells[0], cells)
+            (cells.first().copied().unwrap(), cells)
         })
         .collect();
     let mut errors = Vec::new();
     for line in index.lines().skip(1) {
         let indexed: Vec<_> = line.split('\t').collect();
-        let name = indexed[1];
+        let name = indexed.get(1).copied().unwrap();
         let Some(bound) = rows.get(name) else {
             errors.push(format!("{name}: missing C coverage row"));
             continue;
         };
         for (form, source, target) in [("f32", 3, 1), ("ratio", 5, 2), ("i64", 6, 3)] {
             let export = format!("rm_astroobs_{name}_{form}");
-            if bound[target] == "-" {
+            let declared = bound.get(target).copied().unwrap();
+            if declared == "-" {
                 let reason = format!("{form}:");
                 let entry = format!("- `{name}`:");
-                if !bound[4].contains(&reason)
+                if !bound.get(4).unwrap().contains(&reason)
                     || !omissions
                         .lines()
                         .any(|line| line.starts_with(&entry) && line.contains(&reason))
                 {
                     errors.push(format!("{export}: missing omission reason"));
                 }
-            } else if indexed[source] == "-" {
+            } else if indexed.get(source) == Some(&"-") {
                 errors.push(format!("{export}: form absent from shared index"));
-            } else if bound[target] != export || !header.contains(&format!(" {export}(")) {
+            } else if declared != export || !header.contains(&format!(" {export}(")) {
                 errors.push(format!("{export}: missing C declaration"));
             }
         }
@@ -214,7 +215,10 @@ fn coverage_rejects_a_missing_form_row_or_omission_reason() {
     let header = "int32_t rm_astroobs_half_f32(float x);\n\
                   int32_t rm_astroobs_half_ratio(rm_ratio x);\n";
     let page = "- `half`: i64: no scalar ABI.\n";
-    assert!(coverage_errors(index, &table, header, page).is_empty());
+    assert_eq!(
+        coverage_errors(index, &table, header, page),
+        Vec::<String>::new()
+    );
     let missing = header.replace("rm_astroobs_half_ratio", "removed");
     assert_eq!(
         coverage_errors(index, &table, &missing, page),

@@ -1884,6 +1884,18 @@ static SEXP rmr_dust_extinction_ratio(SEXP curve, SEXP wavelength_um, SEXP r_v) 
     return result(st, vals, 1, &detail);
 }
 
+static SEXP rmr_dust_extinction_ratio_f32(SEXP curve, SEXP wavelength_um, SEXP r_v) {
+    int32_t curve_v = arg_sel(curve);
+    float wavelength_um_v = (float)arg_num(wavelength_um);
+    float r_v_v = (float)arg_num(r_v);
+    rm_astroobs_error_detail detail;
+    memset(&detail, 0, sizeof detail);
+    float out = 0;
+    int32_t st = rm_astroobs_dust_extinction_ratio_f32(curve_v, wavelength_um_v, r_v_v, &out, &detail);
+    double vals[1] = {(double)out};
+    return result(st, vals, 1, &detail);
+}
+
 static SEXP rmr_dust_extinction_coefficient(SEXP curve, SEXP wavelength_um, SEXP r_v) {
     int32_t curve_v = arg_sel(curve);
     double wavelength_um_v = (double)arg_num(wavelength_um);
@@ -1892,6 +1904,18 @@ static SEXP rmr_dust_extinction_coefficient(SEXP curve, SEXP wavelength_um, SEXP
     memset(&detail, 0, sizeof detail);
     double out = 0;
     int32_t st = rm_astroobs_dust_extinction_coefficient(curve_v, wavelength_um_v, r_v_v, &out, &detail);
+    double vals[1] = {(double)out};
+    return result(st, vals, 1, &detail);
+}
+
+static SEXP rmr_dust_extinction_coefficient_f32(SEXP curve, SEXP wavelength_um, SEXP r_v) {
+    int32_t curve_v = arg_sel(curve);
+    float wavelength_um_v = (float)arg_num(wavelength_um);
+    float r_v_v = (float)arg_num(r_v);
+    rm_astroobs_error_detail detail;
+    memset(&detail, 0, sizeof detail);
+    float out = 0;
+    int32_t st = rm_astroobs_dust_extinction_coefficient_f32(curve_v, wavelength_um_v, r_v_v, &out, &detail);
     double vals[1] = {(double)out};
     return result(st, vals, 1, &detail);
 }
@@ -1909,6 +1933,19 @@ static SEXP rmr_dust_extinction_magnitude(SEXP curve, SEXP wavelength_um, SEXP r
     return result(st, vals, 1, &detail);
 }
 
+static SEXP rmr_dust_extinction_magnitude_f32(SEXP curve, SEXP wavelength_um, SEXP r_v, SEXP colour_excess) {
+    int32_t curve_v = arg_sel(curve);
+    float wavelength_um_v = (float)arg_num(wavelength_um);
+    float r_v_v = (float)arg_num(r_v);
+    float colour_excess_v = (float)arg_num(colour_excess);
+    rm_astroobs_error_detail detail;
+    memset(&detail, 0, sizeof detail);
+    float out = 0;
+    int32_t st = rm_astroobs_dust_extinction_magnitude_f32(curve_v, wavelength_um_v, r_v_v, colour_excess_v, &out, &detail);
+    double vals[1] = {(double)out};
+    return result(st, vals, 1, &detail);
+}
+
 static SEXP rmr_flux_corrected_for_extinction(SEXP flux, SEXP extinction_magnitude) {
     double flux_v = (double)arg_num(flux);
     double extinction_magnitude_v = (double)arg_num(extinction_magnitude);
@@ -1916,6 +1953,17 @@ static SEXP rmr_flux_corrected_for_extinction(SEXP flux, SEXP extinction_magnitu
     memset(&detail, 0, sizeof detail);
     double out = 0;
     int32_t st = rm_astroobs_flux_corrected_for_extinction(flux_v, extinction_magnitude_v, &out, &detail);
+    double vals[1] = {(double)out};
+    return result(st, vals, 1, &detail);
+}
+
+static SEXP rmr_flux_corrected_for_extinction_f32(SEXP flux, SEXP extinction_magnitude) {
+    float flux_v = (float)arg_num(flux);
+    float extinction_magnitude_v = (float)arg_num(extinction_magnitude);
+    rm_astroobs_error_detail detail;
+    memset(&detail, 0, sizeof detail);
+    float out = 0;
+    int32_t st = rm_astroobs_flux_corrected_for_extinction_f32(flux_v, extinction_magnitude_v, &out, &detail);
     double vals[1] = {(double)out};
     return result(st, vals, 1, &detail);
 }
@@ -1933,6 +1981,19 @@ static SEXP rmr_colour_excess_from_line_ratio(SEXP observed_ratio, SEXP intrinsi
     return result(st, vals, 1, &detail);
 }
 
+static SEXP rmr_colour_excess_from_line_ratio_f32(SEXP observed_ratio, SEXP intrinsic_ratio, SEXP k_numerator, SEXP k_denominator) {
+    float observed_ratio_v = (float)arg_num(observed_ratio);
+    float intrinsic_ratio_v = (float)arg_num(intrinsic_ratio);
+    float k_numerator_v = (float)arg_num(k_numerator);
+    float k_denominator_v = (float)arg_num(k_denominator);
+    rm_astroobs_error_detail detail;
+    memset(&detail, 0, sizeof detail);
+    float out = 0;
+    int32_t st = rm_astroobs_colour_excess_from_line_ratio_f32(observed_ratio_v, intrinsic_ratio_v, k_numerator_v, k_denominator_v, &out, &detail);
+    double vals[1] = {(double)out};
+    return result(st, vals, 1, &detail);
+}
+
 static SEXP rmr_stellar_colour_excess(SEXP nebular_colour_excess, SEXP stellar_to_nebular) {
     double nebular_colour_excess_v = (double)arg_num(nebular_colour_excess);
     double stellar_to_nebular_v = (double)arg_num(stellar_to_nebular);
@@ -1940,6 +2001,17 @@ static SEXP rmr_stellar_colour_excess(SEXP nebular_colour_excess, SEXP stellar_t
     memset(&detail, 0, sizeof detail);
     double out = 0;
     int32_t st = rm_astroobs_stellar_colour_excess(nebular_colour_excess_v, stellar_to_nebular_v, &out, &detail);
+    double vals[1] = {(double)out};
+    return result(st, vals, 1, &detail);
+}
+
+static SEXP rmr_stellar_colour_excess_f32(SEXP nebular_colour_excess, SEXP stellar_to_nebular) {
+    float nebular_colour_excess_v = (float)arg_num(nebular_colour_excess);
+    float stellar_to_nebular_v = (float)arg_num(stellar_to_nebular);
+    rm_astroobs_error_detail detail;
+    memset(&detail, 0, sizeof detail);
+    float out = 0;
+    int32_t st = rm_astroobs_stellar_colour_excess_f32(nebular_colour_excess_v, stellar_to_nebular_v, &out, &detail);
     double vals[1] = {(double)out};
     return result(st, vals, 1, &detail);
 }
@@ -1955,6 +2027,17 @@ static SEXP rmr_air_refractivity(SEXP set, SEXP vacuum_wavelength) {
     return result(st, vals, 1, &detail);
 }
 
+static SEXP rmr_air_refractivity_f32(SEXP set, SEXP vacuum_wavelength) {
+    int32_t set_v = arg_sel(set);
+    float vacuum_wavelength_v = (float)arg_num(vacuum_wavelength);
+    rm_astroobs_error_detail detail;
+    memset(&detail, 0, sizeof detail);
+    float out = 0;
+    int32_t st = rm_astroobs_air_refractivity_f32(set_v, vacuum_wavelength_v, &out, &detail);
+    double vals[1] = {(double)out};
+    return result(st, vals, 1, &detail);
+}
+
 static SEXP rmr_air_wavelength_from_vacuum(SEXP set, SEXP vacuum_wavelength) {
     int32_t set_v = arg_sel(set);
     double vacuum_wavelength_v = (double)arg_num(vacuum_wavelength);
@@ -1962,6 +2045,17 @@ static SEXP rmr_air_wavelength_from_vacuum(SEXP set, SEXP vacuum_wavelength) {
     memset(&detail, 0, sizeof detail);
     double out = 0;
     int32_t st = rm_astroobs_air_wavelength_from_vacuum(set_v, vacuum_wavelength_v, &out, &detail);
+    double vals[1] = {(double)out};
+    return result(st, vals, 1, &detail);
+}
+
+static SEXP rmr_air_wavelength_from_vacuum_f32(SEXP set, SEXP vacuum_wavelength) {
+    int32_t set_v = arg_sel(set);
+    float vacuum_wavelength_v = (float)arg_num(vacuum_wavelength);
+    rm_astroobs_error_detail detail;
+    memset(&detail, 0, sizeof detail);
+    float out = 0;
+    int32_t st = rm_astroobs_air_wavelength_from_vacuum_f32(set_v, vacuum_wavelength_v, &out, &detail);
     double vals[1] = {(double)out};
     return result(st, vals, 1, &detail);
 }
@@ -1977,6 +2071,17 @@ static SEXP rmr_vacuum_wavelength_from_air(SEXP set, SEXP air_wavelength) {
     return result(st, vals, 1, &detail);
 }
 
+static SEXP rmr_vacuum_wavelength_from_air_f32(SEXP set, SEXP air_wavelength) {
+    int32_t set_v = arg_sel(set);
+    float air_wavelength_v = (float)arg_num(air_wavelength);
+    rm_astroobs_error_detail detail;
+    memset(&detail, 0, sizeof detail);
+    float out = 0;
+    int32_t st = rm_astroobs_vacuum_wavelength_from_air_f32(set_v, air_wavelength_v, &out, &detail);
+    double vals[1] = {(double)out};
+    return result(st, vals, 1, &detail);
+}
+
 static SEXP rmr_velocity_from_redshift(SEXP convention, SEXP redshift) {
     int32_t convention_v = arg_sel(convention);
     double redshift_v = (double)arg_num(redshift);
@@ -1988,6 +2093,17 @@ static SEXP rmr_velocity_from_redshift(SEXP convention, SEXP redshift) {
     return result(st, vals, 1, &detail);
 }
 
+static SEXP rmr_velocity_from_redshift_f32(SEXP convention, SEXP redshift) {
+    int32_t convention_v = arg_sel(convention);
+    float redshift_v = (float)arg_num(redshift);
+    rm_astroobs_error_detail detail;
+    memset(&detail, 0, sizeof detail);
+    float out = 0;
+    int32_t st = rm_astroobs_velocity_from_redshift_f32(convention_v, redshift_v, &out, &detail);
+    double vals[1] = {(double)out};
+    return result(st, vals, 1, &detail);
+}
+
 static SEXP rmr_redshift_from_velocity(SEXP convention, SEXP velocity_km_s) {
     int32_t convention_v = arg_sel(convention);
     double velocity_km_s_v = (double)arg_num(velocity_km_s);
@@ -1995,6 +2111,17 @@ static SEXP rmr_redshift_from_velocity(SEXP convention, SEXP velocity_km_s) {
     memset(&detail, 0, sizeof detail);
     double out = 0;
     int32_t st = rm_astroobs_redshift_from_velocity(convention_v, velocity_km_s_v, &out, &detail);
+    double vals[1] = {(double)out};
+    return result(st, vals, 1, &detail);
+}
+
+static SEXP rmr_redshift_from_velocity_f32(SEXP convention, SEXP velocity_km_s) {
+    int32_t convention_v = arg_sel(convention);
+    float velocity_km_s_v = (float)arg_num(velocity_km_s);
+    rm_astroobs_error_detail detail;
+    memset(&detail, 0, sizeof detail);
+    float out = 0;
+    int32_t st = rm_astroobs_redshift_from_velocity_f32(convention_v, velocity_km_s_v, &out, &detail);
     double vals[1] = {(double)out};
     return result(st, vals, 1, &detail);
 }
@@ -2011,6 +2138,18 @@ static SEXP rmr_velocity_from_wavelength(SEXP convention, SEXP wavelength, SEXP 
     return result(st, vals, 1, &detail);
 }
 
+static SEXP rmr_velocity_from_wavelength_f32(SEXP convention, SEXP wavelength, SEXP rest_wavelength) {
+    int32_t convention_v = arg_sel(convention);
+    float wavelength_v = (float)arg_num(wavelength);
+    float rest_wavelength_v = (float)arg_num(rest_wavelength);
+    rm_astroobs_error_detail detail;
+    memset(&detail, 0, sizeof detail);
+    float out = 0;
+    int32_t st = rm_astroobs_velocity_from_wavelength_f32(convention_v, wavelength_v, rest_wavelength_v, &out, &detail);
+    double vals[1] = {(double)out};
+    return result(st, vals, 1, &detail);
+}
+
 static SEXP rmr_line_width_km_s(SEXP width, SEXP wavelength) {
     double width_v = (double)arg_num(width);
     double wavelength_v = (double)arg_num(wavelength);
@@ -2018,6 +2157,17 @@ static SEXP rmr_line_width_km_s(SEXP width, SEXP wavelength) {
     memset(&detail, 0, sizeof detail);
     double out = 0;
     int32_t st = rm_astroobs_line_width_km_s(width_v, wavelength_v, &out, &detail);
+    double vals[1] = {(double)out};
+    return result(st, vals, 1, &detail);
+}
+
+static SEXP rmr_line_width_km_s_f32(SEXP width, SEXP wavelength) {
+    float width_v = (float)arg_num(width);
+    float wavelength_v = (float)arg_num(wavelength);
+    rm_astroobs_error_detail detail;
+    memset(&detail, 0, sizeof detail);
+    float out = 0;
+    int32_t st = rm_astroobs_line_width_km_s_f32(width_v, wavelength_v, &out, &detail);
     double vals[1] = {(double)out};
     return result(st, vals, 1, &detail);
 }
@@ -2033,6 +2183,17 @@ static SEXP rmr_line_width_intrinsic(SEXP observed_width, SEXP instrumental_widt
     return result(st, vals, 1, &detail);
 }
 
+static SEXP rmr_line_width_intrinsic_f32(SEXP observed_width, SEXP instrumental_width) {
+    float observed_width_v = (float)arg_num(observed_width);
+    float instrumental_width_v = (float)arg_num(instrumental_width);
+    rm_astroobs_error_detail detail;
+    memset(&detail, 0, sizeof detail);
+    float out = 0;
+    int32_t st = rm_astroobs_line_width_intrinsic_f32(observed_width_v, instrumental_width_v, &out, &detail);
+    double vals[1] = {(double)out};
+    return result(st, vals, 1, &detail);
+}
+
 static SEXP rmr_k_correction_power_law(SEXP redshift, SEXP spectral_index) {
     double redshift_v = (double)arg_num(redshift);
     double spectral_index_v = (double)arg_num(spectral_index);
@@ -2040,6 +2201,17 @@ static SEXP rmr_k_correction_power_law(SEXP redshift, SEXP spectral_index) {
     memset(&detail, 0, sizeof detail);
     double out = 0;
     int32_t st = rm_astroobs_k_correction_power_law(redshift_v, spectral_index_v, &out, &detail);
+    double vals[1] = {(double)out};
+    return result(st, vals, 1, &detail);
+}
+
+static SEXP rmr_k_correction_power_law_f32(SEXP redshift, SEXP spectral_index) {
+    float redshift_v = (float)arg_num(redshift);
+    float spectral_index_v = (float)arg_num(spectral_index);
+    rm_astroobs_error_detail detail;
+    memset(&detail, 0, sizeof detail);
+    float out = 0;
+    int32_t st = rm_astroobs_k_correction_power_law_f32(redshift_v, spectral_index_v, &out, &detail);
     double vals[1] = {(double)out};
     return result(st, vals, 1, &detail);
 }
@@ -2052,6 +2224,1746 @@ static SEXP rmr_log10_nu_l_nu(SEXP flux_density_jy, SEXP wavelength, SEXP lumino
     memset(&detail, 0, sizeof detail);
     double out = 0;
     int32_t st = rm_astroobs_log10_nu_l_nu(flux_density_jy_v, wavelength_v, luminosity_distance_pc_v, &out, &detail);
+    double vals[1] = {(double)out};
+    return result(st, vals, 1, &detail);
+}
+
+static SEXP rmr_log10_nu_l_nu_f32(SEXP flux_density_jy, SEXP wavelength, SEXP luminosity_distance_pc) {
+    float flux_density_jy_v = (float)arg_num(flux_density_jy);
+    float wavelength_v = (float)arg_num(wavelength);
+    float luminosity_distance_pc_v = (float)arg_num(luminosity_distance_pc);
+    rm_astroobs_error_detail detail;
+    memset(&detail, 0, sizeof detail);
+    float out = 0;
+    int32_t st = rm_astroobs_log10_nu_l_nu_f32(flux_density_jy_v, wavelength_v, luminosity_distance_pc_v, &out, &detail);
+    double vals[1] = {(double)out};
+    return result(st, vals, 1, &detail);
+}
+
+static SEXP rmr_airmass_plane_parallel_ratio() {
+    rm_astroobs_error_detail detail;
+    memset(&detail, 0, sizeof detail);
+    double out = 0;
+    int32_t st = rm_astroobs_airmass_plane_parallel_ratio(, &out, &detail);
+    double vals[1] = {(double)out};
+    return result(st, vals, 1, &detail);
+}
+
+static SEXP rmr_airmass_plane_parallel_i64() {
+    rm_astroobs_error_detail detail;
+    memset(&detail, 0, sizeof detail);
+    double out = 0;
+    int32_t st = rm_astroobs_airmass_plane_parallel_i64(, &out, &detail);
+    double vals[1] = {(double)out};
+    return result(st, vals, 1, &detail);
+}
+
+static SEXP rmr_airmass_spherical_ratio() {
+    rm_astroobs_error_detail detail;
+    memset(&detail, 0, sizeof detail);
+    double out = 0;
+    int32_t st = rm_astroobs_airmass_spherical_ratio(, &out, &detail);
+    double vals[1] = {(double)out};
+    return result(st, vals, 1, &detail);
+}
+
+static SEXP rmr_airmass_spherical_i64() {
+    rm_astroobs_error_detail detail;
+    memset(&detail, 0, sizeof detail);
+    double out = 0;
+    int32_t st = rm_astroobs_airmass_spherical_i64(, &out, &detail);
+    double vals[1] = {(double)out};
+    return result(st, vals, 1, &detail);
+}
+
+static SEXP rmr_airmass_young_irvine_ratio() {
+    rm_astroobs_error_detail detail;
+    memset(&detail, 0, sizeof detail);
+    double out = 0;
+    int32_t st = rm_astroobs_airmass_young_irvine_ratio(, &out, &detail);
+    double vals[1] = {(double)out};
+    return result(st, vals, 1, &detail);
+}
+
+static SEXP rmr_airmass_young_irvine_i64() {
+    rm_astroobs_error_detail detail;
+    memset(&detail, 0, sizeof detail);
+    double out = 0;
+    int32_t st = rm_astroobs_airmass_young_irvine_i64(, &out, &detail);
+    double vals[1] = {(double)out};
+    return result(st, vals, 1, &detail);
+}
+
+static SEXP rmr_airmass_hardie_ratio() {
+    rm_astroobs_error_detail detail;
+    memset(&detail, 0, sizeof detail);
+    double out = 0;
+    int32_t st = rm_astroobs_airmass_hardie_ratio(, &out, &detail);
+    double vals[1] = {(double)out};
+    return result(st, vals, 1, &detail);
+}
+
+static SEXP rmr_airmass_hardie_i64() {
+    rm_astroobs_error_detail detail;
+    memset(&detail, 0, sizeof detail);
+    double out = 0;
+    int32_t st = rm_astroobs_airmass_hardie_i64(, &out, &detail);
+    double vals[1] = {(double)out};
+    return result(st, vals, 1, &detail);
+}
+
+static SEXP rmr_airmass_rozenberg_ratio() {
+    rm_astroobs_error_detail detail;
+    memset(&detail, 0, sizeof detail);
+    double out = 0;
+    int32_t st = rm_astroobs_airmass_rozenberg_ratio(, &out, &detail);
+    double vals[1] = {(double)out};
+    return result(st, vals, 1, &detail);
+}
+
+static SEXP rmr_airmass_rozenberg_i64() {
+    rm_astroobs_error_detail detail;
+    memset(&detail, 0, sizeof detail);
+    double out = 0;
+    int32_t st = rm_astroobs_airmass_rozenberg_i64(, &out, &detail);
+    double vals[1] = {(double)out};
+    return result(st, vals, 1, &detail);
+}
+
+static SEXP rmr_airmass_kasten_young_ratio() {
+    rm_astroobs_error_detail detail;
+    memset(&detail, 0, sizeof detail);
+    double out = 0;
+    int32_t st = rm_astroobs_airmass_kasten_young_ratio(, &out, &detail);
+    double vals[1] = {(double)out};
+    return result(st, vals, 1, &detail);
+}
+
+static SEXP rmr_airmass_kasten_young_i64() {
+    rm_astroobs_error_detail detail;
+    memset(&detail, 0, sizeof detail);
+    double out = 0;
+    int32_t st = rm_astroobs_airmass_kasten_young_i64(, &out, &detail);
+    double vals[1] = {(double)out};
+    return result(st, vals, 1, &detail);
+}
+
+static SEXP rmr_airmass_young_ratio() {
+    rm_astroobs_error_detail detail;
+    memset(&detail, 0, sizeof detail);
+    double out = 0;
+    int32_t st = rm_astroobs_airmass_young_ratio(, &out, &detail);
+    double vals[1] = {(double)out};
+    return result(st, vals, 1, &detail);
+}
+
+static SEXP rmr_airmass_young_i64() {
+    rm_astroobs_error_detail detail;
+    memset(&detail, 0, sizeof detail);
+    double out = 0;
+    int32_t st = rm_astroobs_airmass_young_i64(, &out, &detail);
+    double vals[1] = {(double)out};
+    return result(st, vals, 1, &detail);
+}
+
+static SEXP rmr_airmass_pickering_ratio() {
+    rm_astroobs_error_detail detail;
+    memset(&detail, 0, sizeof detail);
+    double out = 0;
+    int32_t st = rm_astroobs_airmass_pickering_ratio(, &out, &detail);
+    double vals[1] = {(double)out};
+    return result(st, vals, 1, &detail);
+}
+
+static SEXP rmr_airmass_pickering_i64() {
+    rm_astroobs_error_detail detail;
+    memset(&detail, 0, sizeof detail);
+    double out = 0;
+    int32_t st = rm_astroobs_airmass_pickering_i64(, &out, &detail);
+    double vals[1] = {(double)out};
+    return result(st, vals, 1, &detail);
+}
+
+static SEXP rmr_airmass_exponential_ratio() {
+    rm_astroobs_error_detail detail;
+    memset(&detail, 0, sizeof detail);
+    double out = 0;
+    int32_t st = rm_astroobs_airmass_exponential_ratio(, &out, &detail);
+    double vals[1] = {(double)out};
+    return result(st, vals, 1, &detail);
+}
+
+static SEXP rmr_airmass_exponential_i64() {
+    rm_astroobs_error_detail detail;
+    memset(&detail, 0, sizeof detail);
+    double out = 0;
+    int32_t st = rm_astroobs_airmass_exponential_i64(, &out, &detail);
+    double vals[1] = {(double)out};
+    return result(st, vals, 1, &detail);
+}
+
+static SEXP rmr_dust_extinction_ratio_ratio(SEXP curve) {
+    int32_t curve_v = arg_sel(curve);
+    rm_astroobs_error_detail detail;
+    memset(&detail, 0, sizeof detail);
+    double out = 0;
+    int32_t st = rm_astroobs_dust_extinction_ratio_ratio(curve_v, &out, &detail);
+    double vals[1] = {(double)out};
+    return result(st, vals, 1, &detail);
+}
+
+static SEXP rmr_dust_extinction_ratio_i64(SEXP curve) {
+    int32_t curve_v = arg_sel(curve);
+    rm_astroobs_error_detail detail;
+    memset(&detail, 0, sizeof detail);
+    double out = 0;
+    int32_t st = rm_astroobs_dust_extinction_ratio_i64(curve_v, &out, &detail);
+    double vals[1] = {(double)out};
+    return result(st, vals, 1, &detail);
+}
+
+static SEXP rmr_dust_extinction_coefficient_ratio(SEXP curve) {
+    int32_t curve_v = arg_sel(curve);
+    rm_astroobs_error_detail detail;
+    memset(&detail, 0, sizeof detail);
+    double out = 0;
+    int32_t st = rm_astroobs_dust_extinction_coefficient_ratio(curve_v, &out, &detail);
+    double vals[1] = {(double)out};
+    return result(st, vals, 1, &detail);
+}
+
+static SEXP rmr_dust_extinction_coefficient_i64(SEXP curve) {
+    int32_t curve_v = arg_sel(curve);
+    rm_astroobs_error_detail detail;
+    memset(&detail, 0, sizeof detail);
+    double out = 0;
+    int32_t st = rm_astroobs_dust_extinction_coefficient_i64(curve_v, &out, &detail);
+    double vals[1] = {(double)out};
+    return result(st, vals, 1, &detail);
+}
+
+static SEXP rmr_dust_extinction_magnitude_ratio(SEXP curve) {
+    int32_t curve_v = arg_sel(curve);
+    rm_astroobs_error_detail detail;
+    memset(&detail, 0, sizeof detail);
+    double out = 0;
+    int32_t st = rm_astroobs_dust_extinction_magnitude_ratio(curve_v, &out, &detail);
+    double vals[1] = {(double)out};
+    return result(st, vals, 1, &detail);
+}
+
+static SEXP rmr_dust_extinction_magnitude_i64(SEXP curve) {
+    int32_t curve_v = arg_sel(curve);
+    rm_astroobs_error_detail detail;
+    memset(&detail, 0, sizeof detail);
+    double out = 0;
+    int32_t st = rm_astroobs_dust_extinction_magnitude_i64(curve_v, &out, &detail);
+    double vals[1] = {(double)out};
+    return result(st, vals, 1, &detail);
+}
+
+static SEXP rmr_flux_corrected_for_extinction_ratio() {
+    rm_astroobs_error_detail detail;
+    memset(&detail, 0, sizeof detail);
+    double out = 0;
+    int32_t st = rm_astroobs_flux_corrected_for_extinction_ratio(, &out, &detail);
+    double vals[1] = {(double)out};
+    return result(st, vals, 1, &detail);
+}
+
+static SEXP rmr_flux_corrected_for_extinction_i64() {
+    rm_astroobs_error_detail detail;
+    memset(&detail, 0, sizeof detail);
+    double out = 0;
+    int32_t st = rm_astroobs_flux_corrected_for_extinction_i64(, &out, &detail);
+    double vals[1] = {(double)out};
+    return result(st, vals, 1, &detail);
+}
+
+static SEXP rmr_colour_excess_from_line_ratio_ratio() {
+    rm_astroobs_error_detail detail;
+    memset(&detail, 0, sizeof detail);
+    double out = 0;
+    int32_t st = rm_astroobs_colour_excess_from_line_ratio_ratio(, &out, &detail);
+    double vals[1] = {(double)out};
+    return result(st, vals, 1, &detail);
+}
+
+static SEXP rmr_colour_excess_from_line_ratio_i64() {
+    rm_astroobs_error_detail detail;
+    memset(&detail, 0, sizeof detail);
+    double out = 0;
+    int32_t st = rm_astroobs_colour_excess_from_line_ratio_i64(, &out, &detail);
+    double vals[1] = {(double)out};
+    return result(st, vals, 1, &detail);
+}
+
+static SEXP rmr_stellar_colour_excess_ratio() {
+    rm_astroobs_error_detail detail;
+    memset(&detail, 0, sizeof detail);
+    double out = 0;
+    int32_t st = rm_astroobs_stellar_colour_excess_ratio(, &out, &detail);
+    double vals[1] = {(double)out};
+    return result(st, vals, 1, &detail);
+}
+
+static SEXP rmr_stellar_colour_excess_i64() {
+    rm_astroobs_error_detail detail;
+    memset(&detail, 0, sizeof detail);
+    double out = 0;
+    int32_t st = rm_astroobs_stellar_colour_excess_i64(, &out, &detail);
+    double vals[1] = {(double)out};
+    return result(st, vals, 1, &detail);
+}
+
+static SEXP rmr_dust_extinction_ratio_with_ratio() {
+    rm_astroobs_error_detail detail;
+    memset(&detail, 0, sizeof detail);
+    double out = 0;
+    int32_t st = rm_astroobs_dust_extinction_ratio_with_ratio(, &out, &detail);
+    double vals[1] = {(double)out};
+    return result(st, vals, 1, &detail);
+}
+
+static SEXP rmr_dust_extinction_ratio_with_i64() {
+    rm_astroobs_error_detail detail;
+    memset(&detail, 0, sizeof detail);
+    double out = 0;
+    int32_t st = rm_astroobs_dust_extinction_ratio_with_i64(, &out, &detail);
+    double vals[1] = {(double)out};
+    return result(st, vals, 1, &detail);
+}
+
+static SEXP rmr_dust_extinction_coefficient_with_ratio() {
+    rm_astroobs_error_detail detail;
+    memset(&detail, 0, sizeof detail);
+    double out = 0;
+    int32_t st = rm_astroobs_dust_extinction_coefficient_with_ratio(, &out, &detail);
+    double vals[1] = {(double)out};
+    return result(st, vals, 1, &detail);
+}
+
+static SEXP rmr_dust_extinction_coefficient_with_i64() {
+    rm_astroobs_error_detail detail;
+    memset(&detail, 0, sizeof detail);
+    double out = 0;
+    int32_t st = rm_astroobs_dust_extinction_coefficient_with_i64(, &out, &detail);
+    double vals[1] = {(double)out};
+    return result(st, vals, 1, &detail);
+}
+
+static SEXP rmr_dust_extinction_magnitude_with_ratio() {
+    rm_astroobs_error_detail detail;
+    memset(&detail, 0, sizeof detail);
+    double out = 0;
+    int32_t st = rm_astroobs_dust_extinction_magnitude_with_ratio(, &out, &detail);
+    double vals[1] = {(double)out};
+    return result(st, vals, 1, &detail);
+}
+
+static SEXP rmr_dust_extinction_magnitude_with_i64() {
+    rm_astroobs_error_detail detail;
+    memset(&detail, 0, sizeof detail);
+    double out = 0;
+    int32_t st = rm_astroobs_dust_extinction_magnitude_with_i64(, &out, &detail);
+    double vals[1] = {(double)out};
+    return result(st, vals, 1, &detail);
+}
+
+static SEXP rmr_stellar_colour_excess_with_ratio() {
+    rm_astroobs_error_detail detail;
+    memset(&detail, 0, sizeof detail);
+    double out = 0;
+    int32_t st = rm_astroobs_stellar_colour_excess_with_ratio(, &out, &detail);
+    double vals[1] = {(double)out};
+    return result(st, vals, 1, &detail);
+}
+
+static SEXP rmr_stellar_colour_excess_with_i64() {
+    rm_astroobs_error_detail detail;
+    memset(&detail, 0, sizeof detail);
+    double out = 0;
+    int32_t st = rm_astroobs_stellar_colour_excess_with_i64(, &out, &detail);
+    double vals[1] = {(double)out};
+    return result(st, vals, 1, &detail);
+}
+
+static SEXP rmr_observed_magnitude_ratio() {
+    rm_astroobs_error_detail detail;
+    memset(&detail, 0, sizeof detail);
+    double out = 0;
+    int32_t st = rm_astroobs_observed_magnitude_ratio(, &out, &detail);
+    double vals[1] = {(double)out};
+    return result(st, vals, 1, &detail);
+}
+
+static SEXP rmr_observed_magnitude_i64() {
+    rm_astroobs_error_detail detail;
+    memset(&detail, 0, sizeof detail);
+    double out = 0;
+    int32_t st = rm_astroobs_observed_magnitude_i64(, &out, &detail);
+    double vals[1] = {(double)out};
+    return result(st, vals, 1, &detail);
+}
+
+static SEXP rmr_extra_atmospheric_magnitude_ratio() {
+    rm_astroobs_error_detail detail;
+    memset(&detail, 0, sizeof detail);
+    double out = 0;
+    int32_t st = rm_astroobs_extra_atmospheric_magnitude_ratio(, &out, &detail);
+    double vals[1] = {(double)out};
+    return result(st, vals, 1, &detail);
+}
+
+static SEXP rmr_extra_atmospheric_magnitude_i64() {
+    rm_astroobs_error_detail detail;
+    memset(&detail, 0, sizeof detail);
+    double out = 0;
+    int32_t st = rm_astroobs_extra_atmospheric_magnitude_i64(, &out, &detail);
+    double vals[1] = {(double)out};
+    return result(st, vals, 1, &detail);
+}
+
+static SEXP rmr_transmission_ratio() {
+    rm_astroobs_error_detail detail;
+    memset(&detail, 0, sizeof detail);
+    double out = 0;
+    int32_t st = rm_astroobs_transmission_ratio(, &out, &detail);
+    double vals[1] = {(double)out};
+    return result(st, vals, 1, &detail);
+}
+
+static SEXP rmr_transmission_i64() {
+    rm_astroobs_error_detail detail;
+    memset(&detail, 0, sizeof detail);
+    double out = 0;
+    int32_t st = rm_astroobs_transmission_i64(, &out, &detail);
+    double vals[1] = {(double)out};
+    return result(st, vals, 1, &detail);
+}
+
+static SEXP rmr_extinction_from_optical_depth_ratio() {
+    rm_astroobs_error_detail detail;
+    memset(&detail, 0, sizeof detail);
+    double out = 0;
+    int32_t st = rm_astroobs_extinction_from_optical_depth_ratio(, &out, &detail);
+    double vals[1] = {(double)out};
+    return result(st, vals, 1, &detail);
+}
+
+static SEXP rmr_extinction_from_optical_depth_i64() {
+    rm_astroobs_error_detail detail;
+    memset(&detail, 0, sizeof detail);
+    double out = 0;
+    int32_t st = rm_astroobs_extinction_from_optical_depth_i64(, &out, &detail);
+    double vals[1] = {(double)out};
+    return result(st, vals, 1, &detail);
+}
+
+static SEXP rmr_optical_depth_from_extinction_ratio() {
+    rm_astroobs_error_detail detail;
+    memset(&detail, 0, sizeof detail);
+    double out = 0;
+    int32_t st = rm_astroobs_optical_depth_from_extinction_ratio(, &out, &detail);
+    double vals[1] = {(double)out};
+    return result(st, vals, 1, &detail);
+}
+
+static SEXP rmr_optical_depth_from_extinction_i64() {
+    rm_astroobs_error_detail detail;
+    memset(&detail, 0, sizeof detail);
+    double out = 0;
+    int32_t st = rm_astroobs_optical_depth_from_extinction_i64(, &out, &detail);
+    double vals[1] = {(double)out};
+    return result(st, vals, 1, &detail);
+}
+
+static SEXP rmr_optical_depth_power_law_ratio() {
+    rm_astroobs_error_detail detail;
+    memset(&detail, 0, sizeof detail);
+    double out = 0;
+    int32_t st = rm_astroobs_optical_depth_power_law_ratio(, &out, &detail);
+    double vals[1] = {(double)out};
+    return result(st, vals, 1, &detail);
+}
+
+static SEXP rmr_optical_depth_power_law_i64() {
+    rm_astroobs_error_detail detail;
+    memset(&detail, 0, sizeof detail);
+    double out = 0;
+    int32_t st = rm_astroobs_optical_depth_power_law_i64(, &out, &detail);
+    double vals[1] = {(double)out};
+    return result(st, vals, 1, &detail);
+}
+
+static SEXP rmr_angstrom_exponent_ratio() {
+    rm_astroobs_error_detail detail;
+    memset(&detail, 0, sizeof detail);
+    double out = 0;
+    int32_t st = rm_astroobs_angstrom_exponent_ratio(, &out, &detail);
+    double vals[1] = {(double)out};
+    return result(st, vals, 1, &detail);
+}
+
+static SEXP rmr_angstrom_exponent_i64() {
+    rm_astroobs_error_detail detail;
+    memset(&detail, 0, sizeof detail);
+    double out = 0;
+    int32_t st = rm_astroobs_angstrom_exponent_i64(, &out, &detail);
+    double vals[1] = {(double)out};
+    return result(st, vals, 1, &detail);
+}
+
+static SEXP rmr_rayleigh_optical_depth_ratio() {
+    rm_astroobs_error_detail detail;
+    memset(&detail, 0, sizeof detail);
+    double out = 0;
+    int32_t st = rm_astroobs_rayleigh_optical_depth_ratio(, &out, &detail);
+    double vals[1] = {(double)out};
+    return result(st, vals, 1, &detail);
+}
+
+static SEXP rmr_rayleigh_optical_depth_i64() {
+    rm_astroobs_error_detail detail;
+    memset(&detail, 0, sizeof detail);
+    double out = 0;
+    int32_t st = rm_astroobs_rayleigh_optical_depth_i64(, &out, &detail);
+    double vals[1] = {(double)out};
+    return result(st, vals, 1, &detail);
+}
+
+static SEXP rmr_rayleigh_optical_depth_with_ratio() {
+    rm_astroobs_error_detail detail;
+    memset(&detail, 0, sizeof detail);
+    double out = 0;
+    int32_t st = rm_astroobs_rayleigh_optical_depth_with_ratio(, &out, &detail);
+    double vals[1] = {(double)out};
+    return result(st, vals, 1, &detail);
+}
+
+static SEXP rmr_rayleigh_optical_depth_with_i64() {
+    rm_astroobs_error_detail detail;
+    memset(&detail, 0, sizeof detail);
+    double out = 0;
+    int32_t st = rm_astroobs_rayleigh_optical_depth_with_i64(, &out, &detail);
+    double vals[1] = {(double)out};
+    return result(st, vals, 1, &detail);
+}
+
+static SEXP rmr_ab_magnitude_ratio() {
+    rm_astroobs_error_detail detail;
+    memset(&detail, 0, sizeof detail);
+    double out = 0;
+    int32_t st = rm_astroobs_ab_magnitude_ratio(, &out, &detail);
+    double vals[1] = {(double)out};
+    return result(st, vals, 1, &detail);
+}
+
+static SEXP rmr_ab_magnitude_i64() {
+    rm_astroobs_error_detail detail;
+    memset(&detail, 0, sizeof detail);
+    double out = 0;
+    int32_t st = rm_astroobs_ab_magnitude_i64(, &out, &detail);
+    double vals[1] = {(double)out};
+    return result(st, vals, 1, &detail);
+}
+
+static SEXP rmr_flux_density_from_ab_ratio() {
+    rm_astroobs_error_detail detail;
+    memset(&detail, 0, sizeof detail);
+    double out = 0;
+    int32_t st = rm_astroobs_flux_density_from_ab_ratio(, &out, &detail);
+    double vals[1] = {(double)out};
+    return result(st, vals, 1, &detail);
+}
+
+static SEXP rmr_flux_density_from_ab_i64() {
+    rm_astroobs_error_detail detail;
+    memset(&detail, 0, sizeof detail);
+    double out = 0;
+    int32_t st = rm_astroobs_flux_density_from_ab_i64(, &out, &detail);
+    double vals[1] = {(double)out};
+    return result(st, vals, 1, &detail);
+}
+
+static SEXP rmr_st_magnitude_ratio() {
+    rm_astroobs_error_detail detail;
+    memset(&detail, 0, sizeof detail);
+    double out = 0;
+    int32_t st = rm_astroobs_st_magnitude_ratio(, &out, &detail);
+    double vals[1] = {(double)out};
+    return result(st, vals, 1, &detail);
+}
+
+static SEXP rmr_st_magnitude_i64() {
+    rm_astroobs_error_detail detail;
+    memset(&detail, 0, sizeof detail);
+    double out = 0;
+    int32_t st = rm_astroobs_st_magnitude_i64(, &out, &detail);
+    double vals[1] = {(double)out};
+    return result(st, vals, 1, &detail);
+}
+
+static SEXP rmr_flux_density_from_st_ratio() {
+    rm_astroobs_error_detail detail;
+    memset(&detail, 0, sizeof detail);
+    double out = 0;
+    int32_t st = rm_astroobs_flux_density_from_st_ratio(, &out, &detail);
+    double vals[1] = {(double)out};
+    return result(st, vals, 1, &detail);
+}
+
+static SEXP rmr_flux_density_from_st_i64() {
+    rm_astroobs_error_detail detail;
+    memset(&detail, 0, sizeof detail);
+    double out = 0;
+    int32_t st = rm_astroobs_flux_density_from_st_i64(, &out, &detail);
+    double vals[1] = {(double)out};
+    return result(st, vals, 1, &detail);
+}
+
+static SEXP rmr_flux_nu_from_lambda_ratio() {
+    rm_astroobs_error_detail detail;
+    memset(&detail, 0, sizeof detail);
+    double out = 0;
+    int32_t st = rm_astroobs_flux_nu_from_lambda_ratio(, &out, &detail);
+    double vals[1] = {(double)out};
+    return result(st, vals, 1, &detail);
+}
+
+static SEXP rmr_flux_nu_from_lambda_i64() {
+    rm_astroobs_error_detail detail;
+    memset(&detail, 0, sizeof detail);
+    double out = 0;
+    int32_t st = rm_astroobs_flux_nu_from_lambda_i64(, &out, &detail);
+    double vals[1] = {(double)out};
+    return result(st, vals, 1, &detail);
+}
+
+static SEXP rmr_flux_lambda_from_nu_ratio() {
+    rm_astroobs_error_detail detail;
+    memset(&detail, 0, sizeof detail);
+    double out = 0;
+    int32_t st = rm_astroobs_flux_lambda_from_nu_ratio(, &out, &detail);
+    double vals[1] = {(double)out};
+    return result(st, vals, 1, &detail);
+}
+
+static SEXP rmr_flux_lambda_from_nu_i64() {
+    rm_astroobs_error_detail detail;
+    memset(&detail, 0, sizeof detail);
+    double out = 0;
+    int32_t st = rm_astroobs_flux_lambda_from_nu_i64(, &out, &detail);
+    double vals[1] = {(double)out};
+    return result(st, vals, 1, &detail);
+}
+
+static SEXP rmr_ab_magnitude_with_ratio() {
+    rm_astroobs_error_detail detail;
+    memset(&detail, 0, sizeof detail);
+    double out = 0;
+    int32_t st = rm_astroobs_ab_magnitude_with_ratio(, &out, &detail);
+    double vals[1] = {(double)out};
+    return result(st, vals, 1, &detail);
+}
+
+static SEXP rmr_ab_magnitude_with_i64() {
+    rm_astroobs_error_detail detail;
+    memset(&detail, 0, sizeof detail);
+    double out = 0;
+    int32_t st = rm_astroobs_ab_magnitude_with_i64(, &out, &detail);
+    double vals[1] = {(double)out};
+    return result(st, vals, 1, &detail);
+}
+
+static SEXP rmr_flux_density_from_ab_with_ratio() {
+    rm_astroobs_error_detail detail;
+    memset(&detail, 0, sizeof detail);
+    double out = 0;
+    int32_t st = rm_astroobs_flux_density_from_ab_with_ratio(, &out, &detail);
+    double vals[1] = {(double)out};
+    return result(st, vals, 1, &detail);
+}
+
+static SEXP rmr_flux_density_from_ab_with_i64() {
+    rm_astroobs_error_detail detail;
+    memset(&detail, 0, sizeof detail);
+    double out = 0;
+    int32_t st = rm_astroobs_flux_density_from_ab_with_i64(, &out, &detail);
+    double vals[1] = {(double)out};
+    return result(st, vals, 1, &detail);
+}
+
+static SEXP rmr_st_magnitude_with_ratio() {
+    rm_astroobs_error_detail detail;
+    memset(&detail, 0, sizeof detail);
+    double out = 0;
+    int32_t st = rm_astroobs_st_magnitude_with_ratio(, &out, &detail);
+    double vals[1] = {(double)out};
+    return result(st, vals, 1, &detail);
+}
+
+static SEXP rmr_st_magnitude_with_i64() {
+    rm_astroobs_error_detail detail;
+    memset(&detail, 0, sizeof detail);
+    double out = 0;
+    int32_t st = rm_astroobs_st_magnitude_with_i64(, &out, &detail);
+    double vals[1] = {(double)out};
+    return result(st, vals, 1, &detail);
+}
+
+static SEXP rmr_flux_density_from_st_with_ratio() {
+    rm_astroobs_error_detail detail;
+    memset(&detail, 0, sizeof detail);
+    double out = 0;
+    int32_t st = rm_astroobs_flux_density_from_st_with_ratio(, &out, &detail);
+    double vals[1] = {(double)out};
+    return result(st, vals, 1, &detail);
+}
+
+static SEXP rmr_flux_density_from_st_with_i64() {
+    rm_astroobs_error_detail detail;
+    memset(&detail, 0, sizeof detail);
+    double out = 0;
+    int32_t st = rm_astroobs_flux_density_from_st_with_i64(, &out, &detail);
+    double vals[1] = {(double)out};
+    return result(st, vals, 1, &detail);
+}
+
+static SEXP rmr_zenith_distance_ratio() {
+    rm_astroobs_error_detail detail;
+    memset(&detail, 0, sizeof detail);
+    double out = 0;
+    int32_t st = rm_astroobs_zenith_distance_ratio(, &out, &detail);
+    double vals[1] = {(double)out};
+    return result(st, vals, 1, &detail);
+}
+
+static SEXP rmr_zenith_distance_i64() {
+    rm_astroobs_error_detail detail;
+    memset(&detail, 0, sizeof detail);
+    double out = 0;
+    int32_t st = rm_astroobs_zenith_distance_i64(, &out, &detail);
+    double vals[1] = {(double)out};
+    return result(st, vals, 1, &detail);
+}
+
+static SEXP rmr_parallactic_angle_ratio() {
+    rm_astroobs_error_detail detail;
+    memset(&detail, 0, sizeof detail);
+    double out = 0;
+    int32_t st = rm_astroobs_parallactic_angle_ratio(, &out, &detail);
+    double vals[1] = {(double)out};
+    return result(st, vals, 1, &detail);
+}
+
+static SEXP rmr_parallactic_angle_i64() {
+    rm_astroobs_error_detail detail;
+    memset(&detail, 0, sizeof detail);
+    double out = 0;
+    int32_t st = rm_astroobs_parallactic_angle_i64(, &out, &detail);
+    double vals[1] = {(double)out};
+    return result(st, vals, 1, &detail);
+}
+
+static SEXP rmr_hour_angle_at_zenith_distance_ratio() {
+    rm_astroobs_error_detail detail;
+    memset(&detail, 0, sizeof detail);
+    double out = 0;
+    int32_t st = rm_astroobs_hour_angle_at_zenith_distance_ratio(, &out, &detail);
+    double vals[1] = {(double)out};
+    return result(st, vals, 1, &detail);
+}
+
+static SEXP rmr_hour_angle_at_zenith_distance_i64() {
+    rm_astroobs_error_detail detail;
+    memset(&detail, 0, sizeof detail);
+    double out = 0;
+    int32_t st = rm_astroobs_hour_angle_at_zenith_distance_i64(, &out, &detail);
+    double vals[1] = {(double)out};
+    return result(st, vals, 1, &detail);
+}
+
+static SEXP rmr_zenith_distance_rate_ratio() {
+    rm_astroobs_error_detail detail;
+    memset(&detail, 0, sizeof detail);
+    double out = 0;
+    int32_t st = rm_astroobs_zenith_distance_rate_ratio(, &out, &detail);
+    double vals[1] = {(double)out};
+    return result(st, vals, 1, &detail);
+}
+
+static SEXP rmr_zenith_distance_rate_i64() {
+    rm_astroobs_error_detail detail;
+    memset(&detail, 0, sizeof detail);
+    double out = 0;
+    int32_t st = rm_astroobs_zenith_distance_rate_i64(, &out, &detail);
+    double vals[1] = {(double)out};
+    return result(st, vals, 1, &detail);
+}
+
+static SEXP rmr_parallactic_angle_rate_ratio() {
+    rm_astroobs_error_detail detail;
+    memset(&detail, 0, sizeof detail);
+    double out = 0;
+    int32_t st = rm_astroobs_parallactic_angle_rate_ratio(, &out, &detail);
+    double vals[1] = {(double)out};
+    return result(st, vals, 1, &detail);
+}
+
+static SEXP rmr_parallactic_angle_rate_i64() {
+    rm_astroobs_error_detail detail;
+    memset(&detail, 0, sizeof detail);
+    double out = 0;
+    int32_t st = rm_astroobs_parallactic_angle_rate_i64(, &out, &detail);
+    double vals[1] = {(double)out};
+    return result(st, vals, 1, &detail);
+}
+
+static SEXP rmr_magnitude_from_flux_ratio_ratio() {
+    rm_astroobs_error_detail detail;
+    memset(&detail, 0, sizeof detail);
+    double out = 0;
+    int32_t st = rm_astroobs_magnitude_from_flux_ratio_ratio(, &out, &detail);
+    double vals[1] = {(double)out};
+    return result(st, vals, 1, &detail);
+}
+
+static SEXP rmr_magnitude_from_flux_ratio_i64() {
+    rm_astroobs_error_detail detail;
+    memset(&detail, 0, sizeof detail);
+    double out = 0;
+    int32_t st = rm_astroobs_magnitude_from_flux_ratio_i64(, &out, &detail);
+    double vals[1] = {(double)out};
+    return result(st, vals, 1, &detail);
+}
+
+static SEXP rmr_flux_ratio_from_magnitude_ratio() {
+    rm_astroobs_error_detail detail;
+    memset(&detail, 0, sizeof detail);
+    double out = 0;
+    int32_t st = rm_astroobs_flux_ratio_from_magnitude_ratio(, &out, &detail);
+    double vals[1] = {(double)out};
+    return result(st, vals, 1, &detail);
+}
+
+static SEXP rmr_flux_ratio_from_magnitude_i64() {
+    rm_astroobs_error_detail detail;
+    memset(&detail, 0, sizeof detail);
+    double out = 0;
+    int32_t st = rm_astroobs_flux_ratio_from_magnitude_i64(, &out, &detail);
+    double vals[1] = {(double)out};
+    return result(st, vals, 1, &detail);
+}
+
+static SEXP rmr_magnitude_sum_ratio() {
+    rm_astroobs_error_detail detail;
+    memset(&detail, 0, sizeof detail);
+    double out = 0;
+    int32_t st = rm_astroobs_magnitude_sum_ratio(, &out, &detail);
+    double vals[1] = {(double)out};
+    return result(st, vals, 1, &detail);
+}
+
+static SEXP rmr_magnitude_sum_i64() {
+    rm_astroobs_error_detail detail;
+    memset(&detail, 0, sizeof detail);
+    double out = 0;
+    int32_t st = rm_astroobs_magnitude_sum_i64(, &out, &detail);
+    double vals[1] = {(double)out};
+    return result(st, vals, 1, &detail);
+}
+
+static SEXP rmr_distance_modulus_ratio() {
+    rm_astroobs_error_detail detail;
+    memset(&detail, 0, sizeof detail);
+    double out = 0;
+    int32_t st = rm_astroobs_distance_modulus_ratio(, &out, &detail);
+    double vals[1] = {(double)out};
+    return result(st, vals, 1, &detail);
+}
+
+static SEXP rmr_distance_modulus_i64() {
+    rm_astroobs_error_detail detail;
+    memset(&detail, 0, sizeof detail);
+    double out = 0;
+    int32_t st = rm_astroobs_distance_modulus_i64(, &out, &detail);
+    double vals[1] = {(double)out};
+    return result(st, vals, 1, &detail);
+}
+
+static SEXP rmr_distance_from_modulus_ratio() {
+    rm_astroobs_error_detail detail;
+    memset(&detail, 0, sizeof detail);
+    double out = 0;
+    int32_t st = rm_astroobs_distance_from_modulus_ratio(, &out, &detail);
+    double vals[1] = {(double)out};
+    return result(st, vals, 1, &detail);
+}
+
+static SEXP rmr_distance_from_modulus_i64() {
+    rm_astroobs_error_detail detail;
+    memset(&detail, 0, sizeof detail);
+    double out = 0;
+    int32_t st = rm_astroobs_distance_from_modulus_i64(, &out, &detail);
+    double vals[1] = {(double)out};
+    return result(st, vals, 1, &detail);
+}
+
+static SEXP rmr_absolute_magnitude_ratio() {
+    rm_astroobs_error_detail detail;
+    memset(&detail, 0, sizeof detail);
+    double out = 0;
+    int32_t st = rm_astroobs_absolute_magnitude_ratio(, &out, &detail);
+    double vals[1] = {(double)out};
+    return result(st, vals, 1, &detail);
+}
+
+static SEXP rmr_absolute_magnitude_i64() {
+    rm_astroobs_error_detail detail;
+    memset(&detail, 0, sizeof detail);
+    double out = 0;
+    int32_t st = rm_astroobs_absolute_magnitude_i64(, &out, &detail);
+    double vals[1] = {(double)out};
+    return result(st, vals, 1, &detail);
+}
+
+static SEXP rmr_magnitude_per_pixel_ratio() {
+    rm_astroobs_error_detail detail;
+    memset(&detail, 0, sizeof detail);
+    double out = 0;
+    int32_t st = rm_astroobs_magnitude_per_pixel_ratio(, &out, &detail);
+    double vals[1] = {(double)out};
+    return result(st, vals, 1, &detail);
+}
+
+static SEXP rmr_magnitude_per_pixel_i64() {
+    rm_astroobs_error_detail detail;
+    memset(&detail, 0, sizeof detail);
+    double out = 0;
+    int32_t st = rm_astroobs_magnitude_per_pixel_i64(, &out, &detail);
+    double vals[1] = {(double)out};
+    return result(st, vals, 1, &detail);
+}
+
+static SEXP rmr_count_rate_ratio() {
+    rm_astroobs_error_detail detail;
+    memset(&detail, 0, sizeof detail);
+    double out = 0;
+    int32_t st = rm_astroobs_count_rate_ratio(, &out, &detail);
+    double vals[1] = {(double)out};
+    return result(st, vals, 1, &detail);
+}
+
+static SEXP rmr_count_rate_i64() {
+    rm_astroobs_error_detail detail;
+    memset(&detail, 0, sizeof detail);
+    double out = 0;
+    int32_t st = rm_astroobs_count_rate_i64(, &out, &detail);
+    double vals[1] = {(double)out};
+    return result(st, vals, 1, &detail);
+}
+
+static SEXP rmr_surface_brightness_ratio() {
+    rm_astroobs_error_detail detail;
+    memset(&detail, 0, sizeof detail);
+    double out = 0;
+    int32_t st = rm_astroobs_surface_brightness_ratio(, &out, &detail);
+    double vals[1] = {(double)out};
+    return result(st, vals, 1, &detail);
+}
+
+static SEXP rmr_surface_brightness_i64() {
+    rm_astroobs_error_detail detail;
+    memset(&detail, 0, sizeof detail);
+    double out = 0;
+    int32_t st = rm_astroobs_surface_brightness_i64(, &out, &detail);
+    double vals[1] = {(double)out};
+    return result(st, vals, 1, &detail);
+}
+
+static SEXP rmr_apparent_magnitude_ratio() {
+    rm_astroobs_error_detail detail;
+    memset(&detail, 0, sizeof detail);
+    double out = 0;
+    int32_t st = rm_astroobs_apparent_magnitude_ratio(, &out, &detail);
+    double vals[1] = {(double)out};
+    return result(st, vals, 1, &detail);
+}
+
+static SEXP rmr_apparent_magnitude_i64() {
+    rm_astroobs_error_detail detail;
+    memset(&detail, 0, sizeof detail);
+    double out = 0;
+    int32_t st = rm_astroobs_apparent_magnitude_i64(, &out, &detail);
+    double vals[1] = {(double)out};
+    return result(st, vals, 1, &detail);
+}
+
+static SEXP rmr_magnitude_error_from_snr_ratio() {
+    rm_astroobs_error_detail detail;
+    memset(&detail, 0, sizeof detail);
+    double out = 0;
+    int32_t st = rm_astroobs_magnitude_error_from_snr_ratio(, &out, &detail);
+    double vals[1] = {(double)out};
+    return result(st, vals, 1, &detail);
+}
+
+static SEXP rmr_magnitude_error_from_snr_i64() {
+    rm_astroobs_error_detail detail;
+    memset(&detail, 0, sizeof detail);
+    double out = 0;
+    int32_t st = rm_astroobs_magnitude_error_from_snr_i64(, &out, &detail);
+    double vals[1] = {(double)out};
+    return result(st, vals, 1, &detail);
+}
+
+static SEXP rmr_ozone_column_from_dobson_ratio() {
+    rm_astroobs_error_detail detail;
+    memset(&detail, 0, sizeof detail);
+    double out = 0;
+    int32_t st = rm_astroobs_ozone_column_from_dobson_ratio(, &out, &detail);
+    double vals[1] = {(double)out};
+    return result(st, vals, 1, &detail);
+}
+
+static SEXP rmr_ozone_column_from_dobson_i64() {
+    rm_astroobs_error_detail detail;
+    memset(&detail, 0, sizeof detail);
+    double out = 0;
+    int32_t st = rm_astroobs_ozone_column_from_dobson_i64(, &out, &detail);
+    double vals[1] = {(double)out};
+    return result(st, vals, 1, &detail);
+}
+
+static SEXP rmr_ozone_optical_depth_ratio() {
+    rm_astroobs_error_detail detail;
+    memset(&detail, 0, sizeof detail);
+    double out = 0;
+    int32_t st = rm_astroobs_ozone_optical_depth_ratio(, &out, &detail);
+    double vals[1] = {(double)out};
+    return result(st, vals, 1, &detail);
+}
+
+static SEXP rmr_ozone_optical_depth_i64() {
+    rm_astroobs_error_detail detail;
+    memset(&detail, 0, sizeof detail);
+    double out = 0;
+    int32_t st = rm_astroobs_ozone_optical_depth_i64(, &out, &detail);
+    double vals[1] = {(double)out};
+    return result(st, vals, 1, &detail);
+}
+
+static SEXP rmr_ozone_extinction_magnitude_ratio() {
+    rm_astroobs_error_detail detail;
+    memset(&detail, 0, sizeof detail);
+    double out = 0;
+    int32_t st = rm_astroobs_ozone_extinction_magnitude_ratio(, &out, &detail);
+    double vals[1] = {(double)out};
+    return result(st, vals, 1, &detail);
+}
+
+static SEXP rmr_ozone_extinction_magnitude_i64() {
+    rm_astroobs_error_detail detail;
+    memset(&detail, 0, sizeof detail);
+    double out = 0;
+    int32_t st = rm_astroobs_ozone_extinction_magnitude_i64(, &out, &detail);
+    double vals[1] = {(double)out};
+    return result(st, vals, 1, &detail);
+}
+
+static SEXP rmr_angular_size_ratio() {
+    rm_astroobs_error_detail detail;
+    memset(&detail, 0, sizeof detail);
+    double out = 0;
+    int32_t st = rm_astroobs_angular_size_ratio(, &out, &detail);
+    double vals[1] = {(double)out};
+    return result(st, vals, 1, &detail);
+}
+
+static SEXP rmr_angular_size_i64() {
+    rm_astroobs_error_detail detail;
+    memset(&detail, 0, sizeof detail);
+    double out = 0;
+    int32_t st = rm_astroobs_angular_size_i64(, &out, &detail);
+    double vals[1] = {(double)out};
+    return result(st, vals, 1, &detail);
+}
+
+static SEXP rmr_size_from_angle_ratio() {
+    rm_astroobs_error_detail detail;
+    memset(&detail, 0, sizeof detail);
+    double out = 0;
+    int32_t st = rm_astroobs_size_from_angle_ratio(, &out, &detail);
+    double vals[1] = {(double)out};
+    return result(st, vals, 1, &detail);
+}
+
+static SEXP rmr_size_from_angle_i64() {
+    rm_astroobs_error_detail detail;
+    memset(&detail, 0, sizeof detail);
+    double out = 0;
+    int32_t st = rm_astroobs_size_from_angle_i64(, &out, &detail);
+    double vals[1] = {(double)out};
+    return result(st, vals, 1, &detail);
+}
+
+static SEXP rmr_focal_plane_angle_ratio() {
+    rm_astroobs_error_detail detail;
+    memset(&detail, 0, sizeof detail);
+    double out = 0;
+    int32_t st = rm_astroobs_focal_plane_angle_ratio(, &out, &detail);
+    double vals[1] = {(double)out};
+    return result(st, vals, 1, &detail);
+}
+
+static SEXP rmr_focal_plane_angle_i64() {
+    rm_astroobs_error_detail detail;
+    memset(&detail, 0, sizeof detail);
+    double out = 0;
+    int32_t st = rm_astroobs_focal_plane_angle_i64(, &out, &detail);
+    double vals[1] = {(double)out};
+    return result(st, vals, 1, &detail);
+}
+
+static SEXP rmr_focal_plane_offset_ratio() {
+    rm_astroobs_error_detail detail;
+    memset(&detail, 0, sizeof detail);
+    double out = 0;
+    int32_t st = rm_astroobs_focal_plane_offset_ratio(, &out, &detail);
+    double vals[1] = {(double)out};
+    return result(st, vals, 1, &detail);
+}
+
+static SEXP rmr_focal_plane_offset_i64() {
+    rm_astroobs_error_detail detail;
+    memset(&detail, 0, sizeof detail);
+    double out = 0;
+    int32_t st = rm_astroobs_focal_plane_offset_i64(, &out, &detail);
+    double vals[1] = {(double)out};
+    return result(st, vals, 1, &detail);
+}
+
+static SEXP rmr_diffraction_limit_ratio() {
+    rm_astroobs_error_detail detail;
+    memset(&detail, 0, sizeof detail);
+    double out = 0;
+    int32_t st = rm_astroobs_diffraction_limit_ratio(, &out, &detail);
+    double vals[1] = {(double)out};
+    return result(st, vals, 1, &detail);
+}
+
+static SEXP rmr_diffraction_limit_i64() {
+    rm_astroobs_error_detail detail;
+    memset(&detail, 0, sizeof detail);
+    double out = 0;
+    int32_t st = rm_astroobs_diffraction_limit_i64(, &out, &detail);
+    double vals[1] = {(double)out};
+    return result(st, vals, 1, &detail);
+}
+
+static SEXP rmr_refraction_from_apparent_ratio() {
+    rm_astroobs_error_detail detail;
+    memset(&detail, 0, sizeof detail);
+    double out = 0;
+    int32_t st = rm_astroobs_refraction_from_apparent_ratio(, &out, &detail);
+    double vals[1] = {(double)out};
+    return result(st, vals, 1, &detail);
+}
+
+static SEXP rmr_refraction_from_apparent_i64() {
+    rm_astroobs_error_detail detail;
+    memset(&detail, 0, sizeof detail);
+    double out = 0;
+    int32_t st = rm_astroobs_refraction_from_apparent_i64(, &out, &detail);
+    double vals[1] = {(double)out};
+    return result(st, vals, 1, &detail);
+}
+
+static SEXP rmr_refraction_from_true_ratio() {
+    rm_astroobs_error_detail detail;
+    memset(&detail, 0, sizeof detail);
+    double out = 0;
+    int32_t st = rm_astroobs_refraction_from_true_ratio(, &out, &detail);
+    double vals[1] = {(double)out};
+    return result(st, vals, 1, &detail);
+}
+
+static SEXP rmr_refraction_from_true_i64() {
+    rm_astroobs_error_detail detail;
+    memset(&detail, 0, sizeof detail);
+    double out = 0;
+    int32_t st = rm_astroobs_refraction_from_true_i64(, &out, &detail);
+    double vals[1] = {(double)out};
+    return result(st, vals, 1, &detail);
+}
+
+static SEXP rmr_differential_refraction_ratio() {
+    rm_astroobs_error_detail detail;
+    memset(&detail, 0, sizeof detail);
+    double out = 0;
+    int32_t st = rm_astroobs_differential_refraction_ratio(, &out, &detail);
+    double vals[1] = {(double)out};
+    return result(st, vals, 1, &detail);
+}
+
+static SEXP rmr_differential_refraction_i64() {
+    rm_astroobs_error_detail detail;
+    memset(&detail, 0, sizeof detail);
+    double out = 0;
+    int32_t st = rm_astroobs_differential_refraction_i64(, &out, &detail);
+    double vals[1] = {(double)out};
+    return result(st, vals, 1, &detail);
+}
+
+static SEXP rmr_refraction_tan_series_ratio() {
+    rm_astroobs_error_detail detail;
+    memset(&detail, 0, sizeof detail);
+    double out = 0;
+    int32_t st = rm_astroobs_refraction_tan_series_ratio(, &out, &detail);
+    double vals[1] = {(double)out};
+    return result(st, vals, 1, &detail);
+}
+
+static SEXP rmr_refraction_tan_series_i64() {
+    rm_astroobs_error_detail detail;
+    memset(&detail, 0, sizeof detail);
+    double out = 0;
+    int32_t st = rm_astroobs_refraction_tan_series_i64(, &out, &detail);
+    double vals[1] = {(double)out};
+    return result(st, vals, 1, &detail);
+}
+
+static SEXP rmr_refraction_shell_from_apparent_ratio() {
+    rm_astroobs_error_detail detail;
+    memset(&detail, 0, sizeof detail);
+    double out = 0;
+    int32_t st = rm_astroobs_refraction_shell_from_apparent_ratio(, &out, &detail);
+    double vals[1] = {(double)out};
+    return result(st, vals, 1, &detail);
+}
+
+static SEXP rmr_refraction_shell_from_apparent_i64() {
+    rm_astroobs_error_detail detail;
+    memset(&detail, 0, sizeof detail);
+    double out = 0;
+    int32_t st = rm_astroobs_refraction_shell_from_apparent_i64(, &out, &detail);
+    double vals[1] = {(double)out};
+    return result(st, vals, 1, &detail);
+}
+
+static SEXP rmr_refraction_shell_from_true_ratio() {
+    rm_astroobs_error_detail detail;
+    memset(&detail, 0, sizeof detail);
+    double out = 0;
+    int32_t st = rm_astroobs_refraction_shell_from_true_ratio(, &out, &detail);
+    double vals[1] = {(double)out};
+    return result(st, vals, 1, &detail);
+}
+
+static SEXP rmr_refraction_shell_from_true_i64() {
+    rm_astroobs_error_detail detail;
+    memset(&detail, 0, sizeof detail);
+    double out = 0;
+    int32_t st = rm_astroobs_refraction_shell_from_true_i64(, &out, &detail);
+    double vals[1] = {(double)out};
+    return result(st, vals, 1, &detail);
+}
+
+static SEXP rmr_dawes_limit_ratio() {
+    rm_astroobs_error_detail detail;
+    memset(&detail, 0, sizeof detail);
+    double out = 0;
+    int32_t st = rm_astroobs_dawes_limit_ratio(, &out, &detail);
+    double vals[1] = {(double)out};
+    return result(st, vals, 1, &detail);
+}
+
+static SEXP rmr_dawes_limit_i64() {
+    rm_astroobs_error_detail detail;
+    memset(&detail, 0, sizeof detail);
+    double out = 0;
+    int32_t st = rm_astroobs_dawes_limit_i64(, &out, &detail);
+    double vals[1] = {(double)out};
+    return result(st, vals, 1, &detail);
+}
+
+static SEXP rmr_seeing_fwhm_fried_ratio() {
+    rm_astroobs_error_detail detail;
+    memset(&detail, 0, sizeof detail);
+    double out = 0;
+    int32_t st = rm_astroobs_seeing_fwhm_fried_ratio(, &out, &detail);
+    double vals[1] = {(double)out};
+    return result(st, vals, 1, &detail);
+}
+
+static SEXP rmr_seeing_fwhm_fried_i64() {
+    rm_astroobs_error_detail detail;
+    memset(&detail, 0, sizeof detail);
+    double out = 0;
+    int32_t st = rm_astroobs_seeing_fwhm_fried_i64(, &out, &detail);
+    double vals[1] = {(double)out};
+    return result(st, vals, 1, &detail);
+}
+
+static SEXP rmr_seeing_fwhm_power_ratio() {
+    rm_astroobs_error_detail detail;
+    memset(&detail, 0, sizeof detail);
+    double out = 0;
+    int32_t st = rm_astroobs_seeing_fwhm_power_ratio(, &out, &detail);
+    double vals[1] = {(double)out};
+    return result(st, vals, 1, &detail);
+}
+
+static SEXP rmr_seeing_fwhm_power_i64() {
+    rm_astroobs_error_detail detail;
+    memset(&detail, 0, sizeof detail);
+    double out = 0;
+    int32_t st = rm_astroobs_seeing_fwhm_power_i64(, &out, &detail);
+    double vals[1] = {(double)out};
+    return result(st, vals, 1, &detail);
+}
+
+static SEXP rmr_dawes_limit_with_ratio() {
+    rm_astroobs_error_detail detail;
+    memset(&detail, 0, sizeof detail);
+    double out = 0;
+    int32_t st = rm_astroobs_dawes_limit_with_ratio(, &out, &detail);
+    double vals[1] = {(double)out};
+    return result(st, vals, 1, &detail);
+}
+
+static SEXP rmr_dawes_limit_with_i64() {
+    rm_astroobs_error_detail detail;
+    memset(&detail, 0, sizeof detail);
+    double out = 0;
+    int32_t st = rm_astroobs_dawes_limit_with_i64(, &out, &detail);
+    double vals[1] = {(double)out};
+    return result(st, vals, 1, &detail);
+}
+
+static SEXP rmr_seeing_fwhm_fried_with_ratio() {
+    rm_astroobs_error_detail detail;
+    memset(&detail, 0, sizeof detail);
+    double out = 0;
+    int32_t st = rm_astroobs_seeing_fwhm_fried_with_ratio(, &out, &detail);
+    double vals[1] = {(double)out};
+    return result(st, vals, 1, &detail);
+}
+
+static SEXP rmr_seeing_fwhm_fried_with_i64() {
+    rm_astroobs_error_detail detail;
+    memset(&detail, 0, sizeof detail);
+    double out = 0;
+    int32_t st = rm_astroobs_seeing_fwhm_fried_with_i64(, &out, &detail);
+    double vals[1] = {(double)out};
+    return result(st, vals, 1, &detail);
+}
+
+static SEXP rmr_seeing_fwhm_power_with_ratio() {
+    rm_astroobs_error_detail detail;
+    memset(&detail, 0, sizeof detail);
+    double out = 0;
+    int32_t st = rm_astroobs_seeing_fwhm_power_with_ratio(, &out, &detail);
+    double vals[1] = {(double)out};
+    return result(st, vals, 1, &detail);
+}
+
+static SEXP rmr_seeing_fwhm_power_with_i64() {
+    rm_astroobs_error_detail detail;
+    memset(&detail, 0, sizeof detail);
+    double out = 0;
+    int32_t st = rm_astroobs_seeing_fwhm_power_with_i64(, &out, &detail);
+    double vals[1] = {(double)out};
+    return result(st, vals, 1, &detail);
+}
+
+static SEXP rmr_signal_to_noise_ratio() {
+    rm_astroobs_error_detail detail;
+    memset(&detail, 0, sizeof detail);
+    double out = 0;
+    int32_t st = rm_astroobs_signal_to_noise_ratio(, &out, &detail);
+    double vals[1] = {(double)out};
+    return result(st, vals, 1, &detail);
+}
+
+static SEXP rmr_signal_to_noise_i64() {
+    rm_astroobs_error_detail detail;
+    memset(&detail, 0, sizeof detail);
+    double out = 0;
+    int32_t st = rm_astroobs_signal_to_noise_i64(, &out, &detail);
+    double vals[1] = {(double)out};
+    return result(st, vals, 1, &detail);
+}
+
+static SEXP rmr_exposure_time_ratio() {
+    rm_astroobs_error_detail detail;
+    memset(&detail, 0, sizeof detail);
+    double out = 0;
+    int32_t st = rm_astroobs_exposure_time_ratio(, &out, &detail);
+    double vals[1] = {(double)out};
+    return result(st, vals, 1, &detail);
+}
+
+static SEXP rmr_exposure_time_i64() {
+    rm_astroobs_error_detail detail;
+    memset(&detail, 0, sizeof detail);
+    double out = 0;
+    int32_t st = rm_astroobs_exposure_time_i64(, &out, &detail);
+    double vals[1] = {(double)out};
+    return result(st, vals, 1, &detail);
+}
+
+static SEXP rmr_limiting_source_rate_ratio() {
+    rm_astroobs_error_detail detail;
+    memset(&detail, 0, sizeof detail);
+    double out = 0;
+    int32_t st = rm_astroobs_limiting_source_rate_ratio(, &out, &detail);
+    double vals[1] = {(double)out};
+    return result(st, vals, 1, &detail);
+}
+
+static SEXP rmr_limiting_source_rate_i64() {
+    rm_astroobs_error_detail detail;
+    memset(&detail, 0, sizeof detail);
+    double out = 0;
+    int32_t st = rm_astroobs_limiting_source_rate_i64(, &out, &detail);
+    double vals[1] = {(double)out};
+    return result(st, vals, 1, &detail);
+}
+
+static SEXP rmr_signal_to_noise_ccd_ratio() {
+    rm_astroobs_error_detail detail;
+    memset(&detail, 0, sizeof detail);
+    double out = 0;
+    int32_t st = rm_astroobs_signal_to_noise_ccd_ratio(, &out, &detail);
+    double vals[1] = {(double)out};
+    return result(st, vals, 1, &detail);
+}
+
+static SEXP rmr_signal_to_noise_ccd_i64() {
+    rm_astroobs_error_detail detail;
+    memset(&detail, 0, sizeof detail);
+    double out = 0;
+    int32_t st = rm_astroobs_signal_to_noise_ccd_i64(, &out, &detail);
+    double vals[1] = {(double)out};
+    return result(st, vals, 1, &detail);
+}
+
+static SEXP rmr_exposure_time_ccd_ratio() {
+    rm_astroobs_error_detail detail;
+    memset(&detail, 0, sizeof detail);
+    double out = 0;
+    int32_t st = rm_astroobs_exposure_time_ccd_ratio(, &out, &detail);
+    double vals[1] = {(double)out};
+    return result(st, vals, 1, &detail);
+}
+
+static SEXP rmr_exposure_time_ccd_i64() {
+    rm_astroobs_error_detail detail;
+    memset(&detail, 0, sizeof detail);
+    double out = 0;
+    int32_t st = rm_astroobs_exposure_time_ccd_i64(, &out, &detail);
+    double vals[1] = {(double)out};
+    return result(st, vals, 1, &detail);
+}
+
+static SEXP rmr_limiting_source_rate_ccd_ratio() {
+    rm_astroobs_error_detail detail;
+    memset(&detail, 0, sizeof detail);
+    double out = 0;
+    int32_t st = rm_astroobs_limiting_source_rate_ccd_ratio(, &out, &detail);
+    double vals[1] = {(double)out};
+    return result(st, vals, 1, &detail);
+}
+
+static SEXP rmr_limiting_source_rate_ccd_i64() {
+    rm_astroobs_error_detail detail;
+    memset(&detail, 0, sizeof detail);
+    double out = 0;
+    int32_t st = rm_astroobs_limiting_source_rate_ccd_i64(, &out, &detail);
+    double vals[1] = {(double)out};
+    return result(st, vals, 1, &detail);
+}
+
+static SEXP rmr_air_refractivity_ratio(SEXP set) {
+    int32_t set_v = arg_sel(set);
+    rm_astroobs_error_detail detail;
+    memset(&detail, 0, sizeof detail);
+    double out = 0;
+    int32_t st = rm_astroobs_air_refractivity_ratio(set_v, &out, &detail);
+    double vals[1] = {(double)out};
+    return result(st, vals, 1, &detail);
+}
+
+static SEXP rmr_air_refractivity_i64(SEXP set) {
+    int32_t set_v = arg_sel(set);
+    rm_astroobs_error_detail detail;
+    memset(&detail, 0, sizeof detail);
+    double out = 0;
+    int32_t st = rm_astroobs_air_refractivity_i64(set_v, &out, &detail);
+    double vals[1] = {(double)out};
+    return result(st, vals, 1, &detail);
+}
+
+static SEXP rmr_air_wavelength_from_vacuum_ratio(SEXP set) {
+    int32_t set_v = arg_sel(set);
+    rm_astroobs_error_detail detail;
+    memset(&detail, 0, sizeof detail);
+    double out = 0;
+    int32_t st = rm_astroobs_air_wavelength_from_vacuum_ratio(set_v, &out, &detail);
+    double vals[1] = {(double)out};
+    return result(st, vals, 1, &detail);
+}
+
+static SEXP rmr_air_wavelength_from_vacuum_i64(SEXP set) {
+    int32_t set_v = arg_sel(set);
+    rm_astroobs_error_detail detail;
+    memset(&detail, 0, sizeof detail);
+    double out = 0;
+    int32_t st = rm_astroobs_air_wavelength_from_vacuum_i64(set_v, &out, &detail);
+    double vals[1] = {(double)out};
+    return result(st, vals, 1, &detail);
+}
+
+static SEXP rmr_vacuum_wavelength_from_air_ratio(SEXP set) {
+    int32_t set_v = arg_sel(set);
+    rm_astroobs_error_detail detail;
+    memset(&detail, 0, sizeof detail);
+    double out = 0;
+    int32_t st = rm_astroobs_vacuum_wavelength_from_air_ratio(set_v, &out, &detail);
+    double vals[1] = {(double)out};
+    return result(st, vals, 1, &detail);
+}
+
+static SEXP rmr_vacuum_wavelength_from_air_i64(SEXP set) {
+    int32_t set_v = arg_sel(set);
+    rm_astroobs_error_detail detail;
+    memset(&detail, 0, sizeof detail);
+    double out = 0;
+    int32_t st = rm_astroobs_vacuum_wavelength_from_air_i64(set_v, &out, &detail);
+    double vals[1] = {(double)out};
+    return result(st, vals, 1, &detail);
+}
+
+static SEXP rmr_velocity_from_redshift_ratio(SEXP convention) {
+    int32_t convention_v = arg_sel(convention);
+    rm_astroobs_error_detail detail;
+    memset(&detail, 0, sizeof detail);
+    double out = 0;
+    int32_t st = rm_astroobs_velocity_from_redshift_ratio(convention_v, &out, &detail);
+    double vals[1] = {(double)out};
+    return result(st, vals, 1, &detail);
+}
+
+static SEXP rmr_velocity_from_redshift_i64(SEXP convention) {
+    int32_t convention_v = arg_sel(convention);
+    rm_astroobs_error_detail detail;
+    memset(&detail, 0, sizeof detail);
+    double out = 0;
+    int32_t st = rm_astroobs_velocity_from_redshift_i64(convention_v, &out, &detail);
+    double vals[1] = {(double)out};
+    return result(st, vals, 1, &detail);
+}
+
+static SEXP rmr_redshift_from_velocity_ratio(SEXP convention) {
+    int32_t convention_v = arg_sel(convention);
+    rm_astroobs_error_detail detail;
+    memset(&detail, 0, sizeof detail);
+    double out = 0;
+    int32_t st = rm_astroobs_redshift_from_velocity_ratio(convention_v, &out, &detail);
+    double vals[1] = {(double)out};
+    return result(st, vals, 1, &detail);
+}
+
+static SEXP rmr_redshift_from_velocity_i64(SEXP convention) {
+    int32_t convention_v = arg_sel(convention);
+    rm_astroobs_error_detail detail;
+    memset(&detail, 0, sizeof detail);
+    double out = 0;
+    int32_t st = rm_astroobs_redshift_from_velocity_i64(convention_v, &out, &detail);
+    double vals[1] = {(double)out};
+    return result(st, vals, 1, &detail);
+}
+
+static SEXP rmr_velocity_from_wavelength_ratio(SEXP convention) {
+    int32_t convention_v = arg_sel(convention);
+    rm_astroobs_error_detail detail;
+    memset(&detail, 0, sizeof detail);
+    double out = 0;
+    int32_t st = rm_astroobs_velocity_from_wavelength_ratio(convention_v, &out, &detail);
+    double vals[1] = {(double)out};
+    return result(st, vals, 1, &detail);
+}
+
+static SEXP rmr_velocity_from_wavelength_i64(SEXP convention) {
+    int32_t convention_v = arg_sel(convention);
+    rm_astroobs_error_detail detail;
+    memset(&detail, 0, sizeof detail);
+    double out = 0;
+    int32_t st = rm_astroobs_velocity_from_wavelength_i64(convention_v, &out, &detail);
+    double vals[1] = {(double)out};
+    return result(st, vals, 1, &detail);
+}
+
+static SEXP rmr_line_width_intrinsic_ratio() {
+    rm_astroobs_error_detail detail;
+    memset(&detail, 0, sizeof detail);
+    double out = 0;
+    int32_t st = rm_astroobs_line_width_intrinsic_ratio(, &out, &detail);
+    double vals[1] = {(double)out};
+    return result(st, vals, 1, &detail);
+}
+
+static SEXP rmr_line_width_intrinsic_i64() {
+    rm_astroobs_error_detail detail;
+    memset(&detail, 0, sizeof detail);
+    double out = 0;
+    int32_t st = rm_astroobs_line_width_intrinsic_i64(, &out, &detail);
+    double vals[1] = {(double)out};
+    return result(st, vals, 1, &detail);
+}
+
+static SEXP rmr_k_correction_power_law_ratio() {
+    rm_astroobs_error_detail detail;
+    memset(&detail, 0, sizeof detail);
+    double out = 0;
+    int32_t st = rm_astroobs_k_correction_power_law_ratio(, &out, &detail);
+    double vals[1] = {(double)out};
+    return result(st, vals, 1, &detail);
+}
+
+static SEXP rmr_k_correction_power_law_i64() {
+    rm_astroobs_error_detail detail;
+    memset(&detail, 0, sizeof detail);
+    double out = 0;
+    int32_t st = rm_astroobs_k_correction_power_law_i64(, &out, &detail);
+    double vals[1] = {(double)out};
+    return result(st, vals, 1, &detail);
+}
+
+static SEXP rmr_log10_nu_l_nu_ratio() {
+    rm_astroobs_error_detail detail;
+    memset(&detail, 0, sizeof detail);
+    double out = 0;
+    int32_t st = rm_astroobs_log10_nu_l_nu_ratio(, &out, &detail);
+    double vals[1] = {(double)out};
+    return result(st, vals, 1, &detail);
+}
+
+static SEXP rmr_log10_nu_l_nu_i64() {
+    rm_astroobs_error_detail detail;
+    memset(&detail, 0, sizeof detail);
+    double out = 0;
+    int32_t st = rm_astroobs_log10_nu_l_nu_i64(, &out, &detail);
+    double vals[1] = {(double)out};
+    return result(st, vals, 1, &detail);
+}
+
+static SEXP rmr_air_refractivity_with_ratio() {
+    rm_astroobs_error_detail detail;
+    memset(&detail, 0, sizeof detail);
+    double out = 0;
+    int32_t st = rm_astroobs_air_refractivity_with_ratio(, &out, &detail);
+    double vals[1] = {(double)out};
+    return result(st, vals, 1, &detail);
+}
+
+static SEXP rmr_air_refractivity_with_i64() {
+    rm_astroobs_error_detail detail;
+    memset(&detail, 0, sizeof detail);
+    double out = 0;
+    int32_t st = rm_astroobs_air_refractivity_with_i64(, &out, &detail);
+    double vals[1] = {(double)out};
+    return result(st, vals, 1, &detail);
+}
+
+static SEXP rmr_air_wavelength_from_vacuum_with_ratio() {
+    rm_astroobs_error_detail detail;
+    memset(&detail, 0, sizeof detail);
+    double out = 0;
+    int32_t st = rm_astroobs_air_wavelength_from_vacuum_with_ratio(, &out, &detail);
+    double vals[1] = {(double)out};
+    return result(st, vals, 1, &detail);
+}
+
+static SEXP rmr_air_wavelength_from_vacuum_with_i64() {
+    rm_astroobs_error_detail detail;
+    memset(&detail, 0, sizeof detail);
+    double out = 0;
+    int32_t st = rm_astroobs_air_wavelength_from_vacuum_with_i64(, &out, &detail);
+    double vals[1] = {(double)out};
+    return result(st, vals, 1, &detail);
+}
+
+static SEXP rmr_vacuum_wavelength_from_air_with_ratio() {
+    rm_astroobs_error_detail detail;
+    memset(&detail, 0, sizeof detail);
+    double out = 0;
+    int32_t st = rm_astroobs_vacuum_wavelength_from_air_with_ratio(, &out, &detail);
+    double vals[1] = {(double)out};
+    return result(st, vals, 1, &detail);
+}
+
+static SEXP rmr_vacuum_wavelength_from_air_with_i64() {
+    rm_astroobs_error_detail detail;
+    memset(&detail, 0, sizeof detail);
+    double out = 0;
+    int32_t st = rm_astroobs_vacuum_wavelength_from_air_with_i64(, &out, &detail);
+    double vals[1] = {(double)out};
+    return result(st, vals, 1, &detail);
+}
+
+static SEXP rmr_velocity_from_redshift_with_ratio() {
+    rm_astroobs_error_detail detail;
+    memset(&detail, 0, sizeof detail);
+    double out = 0;
+    int32_t st = rm_astroobs_velocity_from_redshift_with_ratio(, &out, &detail);
+    double vals[1] = {(double)out};
+    return result(st, vals, 1, &detail);
+}
+
+static SEXP rmr_velocity_from_redshift_with_i64() {
+    rm_astroobs_error_detail detail;
+    memset(&detail, 0, sizeof detail);
+    double out = 0;
+    int32_t st = rm_astroobs_velocity_from_redshift_with_i64(, &out, &detail);
+    double vals[1] = {(double)out};
+    return result(st, vals, 1, &detail);
+}
+
+static SEXP rmr_redshift_from_velocity_with_ratio() {
+    rm_astroobs_error_detail detail;
+    memset(&detail, 0, sizeof detail);
+    double out = 0;
+    int32_t st = rm_astroobs_redshift_from_velocity_with_ratio(, &out, &detail);
+    double vals[1] = {(double)out};
+    return result(st, vals, 1, &detail);
+}
+
+static SEXP rmr_redshift_from_velocity_with_i64() {
+    rm_astroobs_error_detail detail;
+    memset(&detail, 0, sizeof detail);
+    double out = 0;
+    int32_t st = rm_astroobs_redshift_from_velocity_with_i64(, &out, &detail);
+    double vals[1] = {(double)out};
+    return result(st, vals, 1, &detail);
+}
+
+static SEXP rmr_velocity_from_wavelength_with_ratio() {
+    rm_astroobs_error_detail detail;
+    memset(&detail, 0, sizeof detail);
+    double out = 0;
+    int32_t st = rm_astroobs_velocity_from_wavelength_with_ratio(, &out, &detail);
+    double vals[1] = {(double)out};
+    return result(st, vals, 1, &detail);
+}
+
+static SEXP rmr_velocity_from_wavelength_with_i64() {
+    rm_astroobs_error_detail detail;
+    memset(&detail, 0, sizeof detail);
+    double out = 0;
+    int32_t st = rm_astroobs_velocity_from_wavelength_with_i64(, &out, &detail);
     double vals[1] = {(double)out};
     return result(st, vals, 1, &detail);
 }
@@ -2255,21 +4167,227 @@ static const R_CallMethodDef call_methods[] = {
     {"rmr_magnitude_total", (DL_FUNC)&rmr_magnitude_total, 1},
     {"rmr_magnitude_total_f32", (DL_FUNC)&rmr_magnitude_total_f32, 1},
     {"rmr_dust_extinction_ratio", (DL_FUNC)&rmr_dust_extinction_ratio, 3},
+    {"rmr_dust_extinction_ratio_f32", (DL_FUNC)&rmr_dust_extinction_ratio_f32, 3},
     {"rmr_dust_extinction_coefficient", (DL_FUNC)&rmr_dust_extinction_coefficient, 3},
+    {"rmr_dust_extinction_coefficient_f32", (DL_FUNC)&rmr_dust_extinction_coefficient_f32, 3},
     {"rmr_dust_extinction_magnitude", (DL_FUNC)&rmr_dust_extinction_magnitude, 4},
+    {"rmr_dust_extinction_magnitude_f32", (DL_FUNC)&rmr_dust_extinction_magnitude_f32, 4},
     {"rmr_flux_corrected_for_extinction", (DL_FUNC)&rmr_flux_corrected_for_extinction, 2},
+    {"rmr_flux_corrected_for_extinction_f32", (DL_FUNC)&rmr_flux_corrected_for_extinction_f32, 2},
     {"rmr_colour_excess_from_line_ratio", (DL_FUNC)&rmr_colour_excess_from_line_ratio, 4},
+    {"rmr_colour_excess_from_line_ratio_f32", (DL_FUNC)&rmr_colour_excess_from_line_ratio_f32, 4},
     {"rmr_stellar_colour_excess", (DL_FUNC)&rmr_stellar_colour_excess, 2},
+    {"rmr_stellar_colour_excess_f32", (DL_FUNC)&rmr_stellar_colour_excess_f32, 2},
     {"rmr_air_refractivity", (DL_FUNC)&rmr_air_refractivity, 2},
+    {"rmr_air_refractivity_f32", (DL_FUNC)&rmr_air_refractivity_f32, 2},
     {"rmr_air_wavelength_from_vacuum", (DL_FUNC)&rmr_air_wavelength_from_vacuum, 2},
+    {"rmr_air_wavelength_from_vacuum_f32", (DL_FUNC)&rmr_air_wavelength_from_vacuum_f32, 2},
     {"rmr_vacuum_wavelength_from_air", (DL_FUNC)&rmr_vacuum_wavelength_from_air, 2},
+    {"rmr_vacuum_wavelength_from_air_f32", (DL_FUNC)&rmr_vacuum_wavelength_from_air_f32, 2},
     {"rmr_velocity_from_redshift", (DL_FUNC)&rmr_velocity_from_redshift, 2},
+    {"rmr_velocity_from_redshift_f32", (DL_FUNC)&rmr_velocity_from_redshift_f32, 2},
     {"rmr_redshift_from_velocity", (DL_FUNC)&rmr_redshift_from_velocity, 2},
+    {"rmr_redshift_from_velocity_f32", (DL_FUNC)&rmr_redshift_from_velocity_f32, 2},
     {"rmr_velocity_from_wavelength", (DL_FUNC)&rmr_velocity_from_wavelength, 3},
+    {"rmr_velocity_from_wavelength_f32", (DL_FUNC)&rmr_velocity_from_wavelength_f32, 3},
     {"rmr_line_width_km_s", (DL_FUNC)&rmr_line_width_km_s, 2},
+    {"rmr_line_width_km_s_f32", (DL_FUNC)&rmr_line_width_km_s_f32, 2},
     {"rmr_line_width_intrinsic", (DL_FUNC)&rmr_line_width_intrinsic, 2},
+    {"rmr_line_width_intrinsic_f32", (DL_FUNC)&rmr_line_width_intrinsic_f32, 2},
     {"rmr_k_correction_power_law", (DL_FUNC)&rmr_k_correction_power_law, 2},
+    {"rmr_k_correction_power_law_f32", (DL_FUNC)&rmr_k_correction_power_law_f32, 2},
     {"rmr_log10_nu_l_nu", (DL_FUNC)&rmr_log10_nu_l_nu, 3},
+    {"rmr_log10_nu_l_nu_f32", (DL_FUNC)&rmr_log10_nu_l_nu_f32, 3},
+    {"rmr_airmass_plane_parallel_ratio", (DL_FUNC)&rmr_airmass_plane_parallel_ratio, 0},
+    {"rmr_airmass_plane_parallel_i64", (DL_FUNC)&rmr_airmass_plane_parallel_i64, 0},
+    {"rmr_airmass_spherical_ratio", (DL_FUNC)&rmr_airmass_spherical_ratio, 0},
+    {"rmr_airmass_spherical_i64", (DL_FUNC)&rmr_airmass_spherical_i64, 0},
+    {"rmr_airmass_young_irvine_ratio", (DL_FUNC)&rmr_airmass_young_irvine_ratio, 0},
+    {"rmr_airmass_young_irvine_i64", (DL_FUNC)&rmr_airmass_young_irvine_i64, 0},
+    {"rmr_airmass_hardie_ratio", (DL_FUNC)&rmr_airmass_hardie_ratio, 0},
+    {"rmr_airmass_hardie_i64", (DL_FUNC)&rmr_airmass_hardie_i64, 0},
+    {"rmr_airmass_rozenberg_ratio", (DL_FUNC)&rmr_airmass_rozenberg_ratio, 0},
+    {"rmr_airmass_rozenberg_i64", (DL_FUNC)&rmr_airmass_rozenberg_i64, 0},
+    {"rmr_airmass_kasten_young_ratio", (DL_FUNC)&rmr_airmass_kasten_young_ratio, 0},
+    {"rmr_airmass_kasten_young_i64", (DL_FUNC)&rmr_airmass_kasten_young_i64, 0},
+    {"rmr_airmass_young_ratio", (DL_FUNC)&rmr_airmass_young_ratio, 0},
+    {"rmr_airmass_young_i64", (DL_FUNC)&rmr_airmass_young_i64, 0},
+    {"rmr_airmass_pickering_ratio", (DL_FUNC)&rmr_airmass_pickering_ratio, 0},
+    {"rmr_airmass_pickering_i64", (DL_FUNC)&rmr_airmass_pickering_i64, 0},
+    {"rmr_airmass_exponential_ratio", (DL_FUNC)&rmr_airmass_exponential_ratio, 0},
+    {"rmr_airmass_exponential_i64", (DL_FUNC)&rmr_airmass_exponential_i64, 0},
+    {"rmr_dust_extinction_ratio_ratio", (DL_FUNC)&rmr_dust_extinction_ratio_ratio, 1},
+    {"rmr_dust_extinction_ratio_i64", (DL_FUNC)&rmr_dust_extinction_ratio_i64, 1},
+    {"rmr_dust_extinction_coefficient_ratio", (DL_FUNC)&rmr_dust_extinction_coefficient_ratio, 1},
+    {"rmr_dust_extinction_coefficient_i64", (DL_FUNC)&rmr_dust_extinction_coefficient_i64, 1},
+    {"rmr_dust_extinction_magnitude_ratio", (DL_FUNC)&rmr_dust_extinction_magnitude_ratio, 1},
+    {"rmr_dust_extinction_magnitude_i64", (DL_FUNC)&rmr_dust_extinction_magnitude_i64, 1},
+    {"rmr_flux_corrected_for_extinction_ratio", (DL_FUNC)&rmr_flux_corrected_for_extinction_ratio, 0},
+    {"rmr_flux_corrected_for_extinction_i64", (DL_FUNC)&rmr_flux_corrected_for_extinction_i64, 0},
+    {"rmr_colour_excess_from_line_ratio_ratio", (DL_FUNC)&rmr_colour_excess_from_line_ratio_ratio, 0},
+    {"rmr_colour_excess_from_line_ratio_i64", (DL_FUNC)&rmr_colour_excess_from_line_ratio_i64, 0},
+    {"rmr_stellar_colour_excess_ratio", (DL_FUNC)&rmr_stellar_colour_excess_ratio, 0},
+    {"rmr_stellar_colour_excess_i64", (DL_FUNC)&rmr_stellar_colour_excess_i64, 0},
+    {"rmr_dust_extinction_ratio_with_ratio", (DL_FUNC)&rmr_dust_extinction_ratio_with_ratio, 0},
+    {"rmr_dust_extinction_ratio_with_i64", (DL_FUNC)&rmr_dust_extinction_ratio_with_i64, 0},
+    {"rmr_dust_extinction_coefficient_with_ratio", (DL_FUNC)&rmr_dust_extinction_coefficient_with_ratio, 0},
+    {"rmr_dust_extinction_coefficient_with_i64", (DL_FUNC)&rmr_dust_extinction_coefficient_with_i64, 0},
+    {"rmr_dust_extinction_magnitude_with_ratio", (DL_FUNC)&rmr_dust_extinction_magnitude_with_ratio, 0},
+    {"rmr_dust_extinction_magnitude_with_i64", (DL_FUNC)&rmr_dust_extinction_magnitude_with_i64, 0},
+    {"rmr_stellar_colour_excess_with_ratio", (DL_FUNC)&rmr_stellar_colour_excess_with_ratio, 0},
+    {"rmr_stellar_colour_excess_with_i64", (DL_FUNC)&rmr_stellar_colour_excess_with_i64, 0},
+    {"rmr_observed_magnitude_ratio", (DL_FUNC)&rmr_observed_magnitude_ratio, 0},
+    {"rmr_observed_magnitude_i64", (DL_FUNC)&rmr_observed_magnitude_i64, 0},
+    {"rmr_extra_atmospheric_magnitude_ratio", (DL_FUNC)&rmr_extra_atmospheric_magnitude_ratio, 0},
+    {"rmr_extra_atmospheric_magnitude_i64", (DL_FUNC)&rmr_extra_atmospheric_magnitude_i64, 0},
+    {"rmr_transmission_ratio", (DL_FUNC)&rmr_transmission_ratio, 0},
+    {"rmr_transmission_i64", (DL_FUNC)&rmr_transmission_i64, 0},
+    {"rmr_extinction_from_optical_depth_ratio", (DL_FUNC)&rmr_extinction_from_optical_depth_ratio, 0},
+    {"rmr_extinction_from_optical_depth_i64", (DL_FUNC)&rmr_extinction_from_optical_depth_i64, 0},
+    {"rmr_optical_depth_from_extinction_ratio", (DL_FUNC)&rmr_optical_depth_from_extinction_ratio, 0},
+    {"rmr_optical_depth_from_extinction_i64", (DL_FUNC)&rmr_optical_depth_from_extinction_i64, 0},
+    {"rmr_optical_depth_power_law_ratio", (DL_FUNC)&rmr_optical_depth_power_law_ratio, 0},
+    {"rmr_optical_depth_power_law_i64", (DL_FUNC)&rmr_optical_depth_power_law_i64, 0},
+    {"rmr_angstrom_exponent_ratio", (DL_FUNC)&rmr_angstrom_exponent_ratio, 0},
+    {"rmr_angstrom_exponent_i64", (DL_FUNC)&rmr_angstrom_exponent_i64, 0},
+    {"rmr_rayleigh_optical_depth_ratio", (DL_FUNC)&rmr_rayleigh_optical_depth_ratio, 0},
+    {"rmr_rayleigh_optical_depth_i64", (DL_FUNC)&rmr_rayleigh_optical_depth_i64, 0},
+    {"rmr_rayleigh_optical_depth_with_ratio", (DL_FUNC)&rmr_rayleigh_optical_depth_with_ratio, 0},
+    {"rmr_rayleigh_optical_depth_with_i64", (DL_FUNC)&rmr_rayleigh_optical_depth_with_i64, 0},
+    {"rmr_ab_magnitude_ratio", (DL_FUNC)&rmr_ab_magnitude_ratio, 0},
+    {"rmr_ab_magnitude_i64", (DL_FUNC)&rmr_ab_magnitude_i64, 0},
+    {"rmr_flux_density_from_ab_ratio", (DL_FUNC)&rmr_flux_density_from_ab_ratio, 0},
+    {"rmr_flux_density_from_ab_i64", (DL_FUNC)&rmr_flux_density_from_ab_i64, 0},
+    {"rmr_st_magnitude_ratio", (DL_FUNC)&rmr_st_magnitude_ratio, 0},
+    {"rmr_st_magnitude_i64", (DL_FUNC)&rmr_st_magnitude_i64, 0},
+    {"rmr_flux_density_from_st_ratio", (DL_FUNC)&rmr_flux_density_from_st_ratio, 0},
+    {"rmr_flux_density_from_st_i64", (DL_FUNC)&rmr_flux_density_from_st_i64, 0},
+    {"rmr_flux_nu_from_lambda_ratio", (DL_FUNC)&rmr_flux_nu_from_lambda_ratio, 0},
+    {"rmr_flux_nu_from_lambda_i64", (DL_FUNC)&rmr_flux_nu_from_lambda_i64, 0},
+    {"rmr_flux_lambda_from_nu_ratio", (DL_FUNC)&rmr_flux_lambda_from_nu_ratio, 0},
+    {"rmr_flux_lambda_from_nu_i64", (DL_FUNC)&rmr_flux_lambda_from_nu_i64, 0},
+    {"rmr_ab_magnitude_with_ratio", (DL_FUNC)&rmr_ab_magnitude_with_ratio, 0},
+    {"rmr_ab_magnitude_with_i64", (DL_FUNC)&rmr_ab_magnitude_with_i64, 0},
+    {"rmr_flux_density_from_ab_with_ratio", (DL_FUNC)&rmr_flux_density_from_ab_with_ratio, 0},
+    {"rmr_flux_density_from_ab_with_i64", (DL_FUNC)&rmr_flux_density_from_ab_with_i64, 0},
+    {"rmr_st_magnitude_with_ratio", (DL_FUNC)&rmr_st_magnitude_with_ratio, 0},
+    {"rmr_st_magnitude_with_i64", (DL_FUNC)&rmr_st_magnitude_with_i64, 0},
+    {"rmr_flux_density_from_st_with_ratio", (DL_FUNC)&rmr_flux_density_from_st_with_ratio, 0},
+    {"rmr_flux_density_from_st_with_i64", (DL_FUNC)&rmr_flux_density_from_st_with_i64, 0},
+    {"rmr_zenith_distance_ratio", (DL_FUNC)&rmr_zenith_distance_ratio, 0},
+    {"rmr_zenith_distance_i64", (DL_FUNC)&rmr_zenith_distance_i64, 0},
+    {"rmr_parallactic_angle_ratio", (DL_FUNC)&rmr_parallactic_angle_ratio, 0},
+    {"rmr_parallactic_angle_i64", (DL_FUNC)&rmr_parallactic_angle_i64, 0},
+    {"rmr_hour_angle_at_zenith_distance_ratio", (DL_FUNC)&rmr_hour_angle_at_zenith_distance_ratio, 0},
+    {"rmr_hour_angle_at_zenith_distance_i64", (DL_FUNC)&rmr_hour_angle_at_zenith_distance_i64, 0},
+    {"rmr_zenith_distance_rate_ratio", (DL_FUNC)&rmr_zenith_distance_rate_ratio, 0},
+    {"rmr_zenith_distance_rate_i64", (DL_FUNC)&rmr_zenith_distance_rate_i64, 0},
+    {"rmr_parallactic_angle_rate_ratio", (DL_FUNC)&rmr_parallactic_angle_rate_ratio, 0},
+    {"rmr_parallactic_angle_rate_i64", (DL_FUNC)&rmr_parallactic_angle_rate_i64, 0},
+    {"rmr_magnitude_from_flux_ratio_ratio", (DL_FUNC)&rmr_magnitude_from_flux_ratio_ratio, 0},
+    {"rmr_magnitude_from_flux_ratio_i64", (DL_FUNC)&rmr_magnitude_from_flux_ratio_i64, 0},
+    {"rmr_flux_ratio_from_magnitude_ratio", (DL_FUNC)&rmr_flux_ratio_from_magnitude_ratio, 0},
+    {"rmr_flux_ratio_from_magnitude_i64", (DL_FUNC)&rmr_flux_ratio_from_magnitude_i64, 0},
+    {"rmr_magnitude_sum_ratio", (DL_FUNC)&rmr_magnitude_sum_ratio, 0},
+    {"rmr_magnitude_sum_i64", (DL_FUNC)&rmr_magnitude_sum_i64, 0},
+    {"rmr_distance_modulus_ratio", (DL_FUNC)&rmr_distance_modulus_ratio, 0},
+    {"rmr_distance_modulus_i64", (DL_FUNC)&rmr_distance_modulus_i64, 0},
+    {"rmr_distance_from_modulus_ratio", (DL_FUNC)&rmr_distance_from_modulus_ratio, 0},
+    {"rmr_distance_from_modulus_i64", (DL_FUNC)&rmr_distance_from_modulus_i64, 0},
+    {"rmr_absolute_magnitude_ratio", (DL_FUNC)&rmr_absolute_magnitude_ratio, 0},
+    {"rmr_absolute_magnitude_i64", (DL_FUNC)&rmr_absolute_magnitude_i64, 0},
+    {"rmr_magnitude_per_pixel_ratio", (DL_FUNC)&rmr_magnitude_per_pixel_ratio, 0},
+    {"rmr_magnitude_per_pixel_i64", (DL_FUNC)&rmr_magnitude_per_pixel_i64, 0},
+    {"rmr_count_rate_ratio", (DL_FUNC)&rmr_count_rate_ratio, 0},
+    {"rmr_count_rate_i64", (DL_FUNC)&rmr_count_rate_i64, 0},
+    {"rmr_surface_brightness_ratio", (DL_FUNC)&rmr_surface_brightness_ratio, 0},
+    {"rmr_surface_brightness_i64", (DL_FUNC)&rmr_surface_brightness_i64, 0},
+    {"rmr_apparent_magnitude_ratio", (DL_FUNC)&rmr_apparent_magnitude_ratio, 0},
+    {"rmr_apparent_magnitude_i64", (DL_FUNC)&rmr_apparent_magnitude_i64, 0},
+    {"rmr_magnitude_error_from_snr_ratio", (DL_FUNC)&rmr_magnitude_error_from_snr_ratio, 0},
+    {"rmr_magnitude_error_from_snr_i64", (DL_FUNC)&rmr_magnitude_error_from_snr_i64, 0},
+    {"rmr_ozone_column_from_dobson_ratio", (DL_FUNC)&rmr_ozone_column_from_dobson_ratio, 0},
+    {"rmr_ozone_column_from_dobson_i64", (DL_FUNC)&rmr_ozone_column_from_dobson_i64, 0},
+    {"rmr_ozone_optical_depth_ratio", (DL_FUNC)&rmr_ozone_optical_depth_ratio, 0},
+    {"rmr_ozone_optical_depth_i64", (DL_FUNC)&rmr_ozone_optical_depth_i64, 0},
+    {"rmr_ozone_extinction_magnitude_ratio", (DL_FUNC)&rmr_ozone_extinction_magnitude_ratio, 0},
+    {"rmr_ozone_extinction_magnitude_i64", (DL_FUNC)&rmr_ozone_extinction_magnitude_i64, 0},
+    {"rmr_angular_size_ratio", (DL_FUNC)&rmr_angular_size_ratio, 0},
+    {"rmr_angular_size_i64", (DL_FUNC)&rmr_angular_size_i64, 0},
+    {"rmr_size_from_angle_ratio", (DL_FUNC)&rmr_size_from_angle_ratio, 0},
+    {"rmr_size_from_angle_i64", (DL_FUNC)&rmr_size_from_angle_i64, 0},
+    {"rmr_focal_plane_angle_ratio", (DL_FUNC)&rmr_focal_plane_angle_ratio, 0},
+    {"rmr_focal_plane_angle_i64", (DL_FUNC)&rmr_focal_plane_angle_i64, 0},
+    {"rmr_focal_plane_offset_ratio", (DL_FUNC)&rmr_focal_plane_offset_ratio, 0},
+    {"rmr_focal_plane_offset_i64", (DL_FUNC)&rmr_focal_plane_offset_i64, 0},
+    {"rmr_diffraction_limit_ratio", (DL_FUNC)&rmr_diffraction_limit_ratio, 0},
+    {"rmr_diffraction_limit_i64", (DL_FUNC)&rmr_diffraction_limit_i64, 0},
+    {"rmr_refraction_from_apparent_ratio", (DL_FUNC)&rmr_refraction_from_apparent_ratio, 0},
+    {"rmr_refraction_from_apparent_i64", (DL_FUNC)&rmr_refraction_from_apparent_i64, 0},
+    {"rmr_refraction_from_true_ratio", (DL_FUNC)&rmr_refraction_from_true_ratio, 0},
+    {"rmr_refraction_from_true_i64", (DL_FUNC)&rmr_refraction_from_true_i64, 0},
+    {"rmr_differential_refraction_ratio", (DL_FUNC)&rmr_differential_refraction_ratio, 0},
+    {"rmr_differential_refraction_i64", (DL_FUNC)&rmr_differential_refraction_i64, 0},
+    {"rmr_refraction_tan_series_ratio", (DL_FUNC)&rmr_refraction_tan_series_ratio, 0},
+    {"rmr_refraction_tan_series_i64", (DL_FUNC)&rmr_refraction_tan_series_i64, 0},
+    {"rmr_refraction_shell_from_apparent_ratio", (DL_FUNC)&rmr_refraction_shell_from_apparent_ratio, 0},
+    {"rmr_refraction_shell_from_apparent_i64", (DL_FUNC)&rmr_refraction_shell_from_apparent_i64, 0},
+    {"rmr_refraction_shell_from_true_ratio", (DL_FUNC)&rmr_refraction_shell_from_true_ratio, 0},
+    {"rmr_refraction_shell_from_true_i64", (DL_FUNC)&rmr_refraction_shell_from_true_i64, 0},
+    {"rmr_dawes_limit_ratio", (DL_FUNC)&rmr_dawes_limit_ratio, 0},
+    {"rmr_dawes_limit_i64", (DL_FUNC)&rmr_dawes_limit_i64, 0},
+    {"rmr_seeing_fwhm_fried_ratio", (DL_FUNC)&rmr_seeing_fwhm_fried_ratio, 0},
+    {"rmr_seeing_fwhm_fried_i64", (DL_FUNC)&rmr_seeing_fwhm_fried_i64, 0},
+    {"rmr_seeing_fwhm_power_ratio", (DL_FUNC)&rmr_seeing_fwhm_power_ratio, 0},
+    {"rmr_seeing_fwhm_power_i64", (DL_FUNC)&rmr_seeing_fwhm_power_i64, 0},
+    {"rmr_dawes_limit_with_ratio", (DL_FUNC)&rmr_dawes_limit_with_ratio, 0},
+    {"rmr_dawes_limit_with_i64", (DL_FUNC)&rmr_dawes_limit_with_i64, 0},
+    {"rmr_seeing_fwhm_fried_with_ratio", (DL_FUNC)&rmr_seeing_fwhm_fried_with_ratio, 0},
+    {"rmr_seeing_fwhm_fried_with_i64", (DL_FUNC)&rmr_seeing_fwhm_fried_with_i64, 0},
+    {"rmr_seeing_fwhm_power_with_ratio", (DL_FUNC)&rmr_seeing_fwhm_power_with_ratio, 0},
+    {"rmr_seeing_fwhm_power_with_i64", (DL_FUNC)&rmr_seeing_fwhm_power_with_i64, 0},
+    {"rmr_signal_to_noise_ratio", (DL_FUNC)&rmr_signal_to_noise_ratio, 0},
+    {"rmr_signal_to_noise_i64", (DL_FUNC)&rmr_signal_to_noise_i64, 0},
+    {"rmr_exposure_time_ratio", (DL_FUNC)&rmr_exposure_time_ratio, 0},
+    {"rmr_exposure_time_i64", (DL_FUNC)&rmr_exposure_time_i64, 0},
+    {"rmr_limiting_source_rate_ratio", (DL_FUNC)&rmr_limiting_source_rate_ratio, 0},
+    {"rmr_limiting_source_rate_i64", (DL_FUNC)&rmr_limiting_source_rate_i64, 0},
+    {"rmr_signal_to_noise_ccd_ratio", (DL_FUNC)&rmr_signal_to_noise_ccd_ratio, 0},
+    {"rmr_signal_to_noise_ccd_i64", (DL_FUNC)&rmr_signal_to_noise_ccd_i64, 0},
+    {"rmr_exposure_time_ccd_ratio", (DL_FUNC)&rmr_exposure_time_ccd_ratio, 0},
+    {"rmr_exposure_time_ccd_i64", (DL_FUNC)&rmr_exposure_time_ccd_i64, 0},
+    {"rmr_limiting_source_rate_ccd_ratio", (DL_FUNC)&rmr_limiting_source_rate_ccd_ratio, 0},
+    {"rmr_limiting_source_rate_ccd_i64", (DL_FUNC)&rmr_limiting_source_rate_ccd_i64, 0},
+    {"rmr_air_refractivity_ratio", (DL_FUNC)&rmr_air_refractivity_ratio, 1},
+    {"rmr_air_refractivity_i64", (DL_FUNC)&rmr_air_refractivity_i64, 1},
+    {"rmr_air_wavelength_from_vacuum_ratio", (DL_FUNC)&rmr_air_wavelength_from_vacuum_ratio, 1},
+    {"rmr_air_wavelength_from_vacuum_i64", (DL_FUNC)&rmr_air_wavelength_from_vacuum_i64, 1},
+    {"rmr_vacuum_wavelength_from_air_ratio", (DL_FUNC)&rmr_vacuum_wavelength_from_air_ratio, 1},
+    {"rmr_vacuum_wavelength_from_air_i64", (DL_FUNC)&rmr_vacuum_wavelength_from_air_i64, 1},
+    {"rmr_velocity_from_redshift_ratio", (DL_FUNC)&rmr_velocity_from_redshift_ratio, 1},
+    {"rmr_velocity_from_redshift_i64", (DL_FUNC)&rmr_velocity_from_redshift_i64, 1},
+    {"rmr_redshift_from_velocity_ratio", (DL_FUNC)&rmr_redshift_from_velocity_ratio, 1},
+    {"rmr_redshift_from_velocity_i64", (DL_FUNC)&rmr_redshift_from_velocity_i64, 1},
+    {"rmr_velocity_from_wavelength_ratio", (DL_FUNC)&rmr_velocity_from_wavelength_ratio, 1},
+    {"rmr_velocity_from_wavelength_i64", (DL_FUNC)&rmr_velocity_from_wavelength_i64, 1},
+    {"rmr_line_width_intrinsic_ratio", (DL_FUNC)&rmr_line_width_intrinsic_ratio, 0},
+    {"rmr_line_width_intrinsic_i64", (DL_FUNC)&rmr_line_width_intrinsic_i64, 0},
+    {"rmr_k_correction_power_law_ratio", (DL_FUNC)&rmr_k_correction_power_law_ratio, 0},
+    {"rmr_k_correction_power_law_i64", (DL_FUNC)&rmr_k_correction_power_law_i64, 0},
+    {"rmr_log10_nu_l_nu_ratio", (DL_FUNC)&rmr_log10_nu_l_nu_ratio, 0},
+    {"rmr_log10_nu_l_nu_i64", (DL_FUNC)&rmr_log10_nu_l_nu_i64, 0},
+    {"rmr_air_refractivity_with_ratio", (DL_FUNC)&rmr_air_refractivity_with_ratio, 0},
+    {"rmr_air_refractivity_with_i64", (DL_FUNC)&rmr_air_refractivity_with_i64, 0},
+    {"rmr_air_wavelength_from_vacuum_with_ratio", (DL_FUNC)&rmr_air_wavelength_from_vacuum_with_ratio, 0},
+    {"rmr_air_wavelength_from_vacuum_with_i64", (DL_FUNC)&rmr_air_wavelength_from_vacuum_with_i64, 0},
+    {"rmr_vacuum_wavelength_from_air_with_ratio", (DL_FUNC)&rmr_vacuum_wavelength_from_air_with_ratio, 0},
+    {"rmr_vacuum_wavelength_from_air_with_i64", (DL_FUNC)&rmr_vacuum_wavelength_from_air_with_i64, 0},
+    {"rmr_velocity_from_redshift_with_ratio", (DL_FUNC)&rmr_velocity_from_redshift_with_ratio, 0},
+    {"rmr_velocity_from_redshift_with_i64", (DL_FUNC)&rmr_velocity_from_redshift_with_i64, 0},
+    {"rmr_redshift_from_velocity_with_ratio", (DL_FUNC)&rmr_redshift_from_velocity_with_ratio, 0},
+    {"rmr_redshift_from_velocity_with_i64", (DL_FUNC)&rmr_redshift_from_velocity_with_i64, 0},
+    {"rmr_velocity_from_wavelength_with_ratio", (DL_FUNC)&rmr_velocity_from_wavelength_with_ratio, 0},
+    {"rmr_velocity_from_wavelength_with_i64", (DL_FUNC)&rmr_velocity_from_wavelength_with_i64, 0},
     {"rmr_settings", (DL_FUNC)&rmr_settings, 4},
     {"rmr_settings_with", (DL_FUNC)&rmr_settings_with, 3},
     {"rmr_settings_size", (DL_FUNC)&rmr_settings_size, 0},
