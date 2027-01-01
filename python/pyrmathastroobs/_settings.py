@@ -8,7 +8,6 @@ The order of the layers is: defaults, file (`RICEMATH_CONFIG`), environment
 
 import ctypes
 import functools
-import importlib
 import inspect
 import os
 from collections.abc import Callable, Mapping
@@ -17,6 +16,7 @@ from typing import Self
 
 from ._errors import InvalidInputError, check
 from ._native import LIB, Detail
+from ._number_forms import _wrap as _wrap_number_form
 
 CONFIG_ENV = "RICEMATH_CONFIG"
 PREFIX = "RICEMATH_ASTROOBS_"
@@ -418,14 +418,13 @@ def _with_function(name: str) -> Callable[..., float]:
         check(code, detail)
         return out.value
 
-    number_forms = importlib.import_module("._number_forms", __package__)
     vars(call)["__signature__"] = signature.replace(
         parameters=[
             inspect.Parameter("used", inspect.Parameter.POSITIONAL_OR_KEYWORD),
             *signature.parameters.values(),
         ]
     )
-    return number_forms._wrap(call, name + "_with")
+    return _wrap_number_form(call, name + "_with")
 
 
 def wrap_settings(

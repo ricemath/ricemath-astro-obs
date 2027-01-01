@@ -167,19 +167,19 @@ def test_catalogue_coverage() -> None:
 def test_mixed_inputs_and_boundaries() -> None:
     """Mixed forms preserve float results, reject precision loss, and check denominator/range."""
     assert _bits(astro.observed_magnitude(12, Fraction(1, 2), 2.0)) == _bits(13.0)
-    with pytest.raises(ValueError, match=".+"):
+    with pytest.raises(ValueError, match=r".+"):
         astro.observed_magnitude(2**53 + 1, 0.5, 2.0)
     assert astro.plate_scale(2**53 + 1) == Fraction(1, 2**53 + 1)
     with pytest.raises(ZeroDivisionError):
         astro.plate_scale(Fraction(1, 0))
-    with pytest.raises(ValueError, match=".+"):
+    with pytest.raises(ValueError, match=r".+"):
         _native_call("rm_astroobs_plate_scale_ratio", [_Ratio(1, 0)], exact=True, single=False)
     with pytest.raises(OverflowError):
         astro.plate_scale(2**64)
     with pytest.raises(TypeError):
         astro.magnitude_total([False])
     numpy = pytest.importorskip("numpy")
-    with numpy.errstate(over="ignore"), pytest.raises(ValueError, match=".+"):
+    with numpy.errstate(over="ignore"), pytest.raises(ValueError, match=r".+"):
         astro.plate_scale(numpy.float32(1e40))
 
 
@@ -187,5 +187,5 @@ def test_import_does_not_import_numpy() -> None:
     """The optional numpy dependency stays unloaded until the caller loads it."""
     code = "import sys; import pyrmathastroobs; assert 'numpy' not in sys.modules"
     subprocess.run(  # Run only the fixed import probe above.
-        [sys.executable, "-c", code], check=True, timeout=10
+        [sys.executable, "-"], input=code, text=True, check=True, timeout=10
     )
