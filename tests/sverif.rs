@@ -659,7 +659,7 @@ fn class<T: Float>(r: Result<T, Error>) -> String {
 
 /// Every input of every function in the table, set in turn to a non-finite value with the
 /// other inputs valid, gives InvalidInput. With two bad inputs the first one is named.
-fn non_finite_inputs<T: Float + FromStr + Scalar>(wrong: Option<&str>) {
+fn non_finite_inputs<T: Float + FromStr>(wrong: Option<&str>) {
     let mut seen = std::collections::BTreeSet::new();
     let mut checked = 0;
     for line in include_str!("sverif/generated/fresh_points.tsv")
@@ -681,9 +681,9 @@ fn non_finite_inputs<T: Float + FromStr + Scalar>(wrong: Option<&str>) {
         let mut first_name: Vec<Option<String>> = Vec::new();
         for i in 0..a.len() {
             let mut names = Vec::new();
-            for bad in [f64::NAN, f64::INFINITY, f64::NEG_INFINITY] {
+            for bad in ["NaN", "inf", "-inf"] {
                 let mut b = a.clone();
-                b[i] = T::from_f64(bad);
+                b[i] = bad.parse().ok().unwrap();
                 let got = class(call(c[0], c[1], &b));
                 let wrong_hit = wrong == Some(got.as_str());
                 assert!(
@@ -698,13 +698,16 @@ fn non_finite_inputs<T: Float + FromStr + Scalar>(wrong: Option<&str>) {
             // A later bad input does not change the name of the first one.
             if i + 1 < a.len() {
                 let mut b = a.clone();
-                b[i] = T::from_f64(f64::NAN);
-                b[a.len() - 1] = T::from_f64(f64::NAN);
+                b[i] = "NaN".parse().ok().unwrap();
+                b[a.len() - 1] = "NaN".parse().ok().unwrap();
                 assert_eq!(class(call(c[0], c[1], &b)), names[0], "{} arg {i}", c[0]);
             }
         }
     }
-    assert!(checked >= 300, "insufficient special-value coverage: {checked}");
+    assert!(
+        checked >= 300,
+        "insufficient special-value coverage: {checked}"
+    );
 }
 #[test]
 fn non_finite_inputs_f64() {
