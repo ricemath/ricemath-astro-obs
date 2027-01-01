@@ -244,7 +244,7 @@ def generate(source: str, settings: str) -> tuple[str, str]:
     if source.count("#[repr(C)]") != sum(b.startswith("typedef") for b in blocks):
         unread("unmatched #[repr(C)]")
     sblocks = settings_blocks(settings)
-    header = RULES + "\n".join(blocks) + "\n" + END
+    header = RULES + "\n".join(blocks) + "\n" + (ROOT / "capi/include/number_forms.inc").read_text() + END
     sheader = SETTINGS_RULES + "\n".join(sblocks) + "\n" + END
     names = re.findall(r"\b(rm_astroobs_\w+)\(", sheader)
     names += re.findall(r"\b(rm_astroobs_\w+)\(", header)

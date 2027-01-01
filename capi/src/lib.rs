@@ -9,6 +9,7 @@ use core::ffi::c_char;
 
 pub mod measured;
 pub mod note;
+pub mod number_forms;
 pub mod propagate;
 pub mod settings;
 
