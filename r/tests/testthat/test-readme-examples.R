@@ -45,3 +45,17 @@ test_that("the examples of the R page run in order in a new environment", {
     expect_null(err, info = paste0("example ", i, " of r/README.md stops: ", err))
   }
 })
+
+# Given the generated R page, when local links are resolved, then their targets exist.
+test_that("the R page local links resolve from its own folder", {
+  path <- file.path("..", "..", "README.md")
+  text <- paste(readLines(path, warn = FALSE), collapse = "\n")
+  links <- regmatches(text, gregexpr("\\]\\([^[:space:])]+\\)", text))[[1]]
+  targets <- sub("^\\]\\(", "", sub("\\)$", "", links))
+  targets <- targets[!grepl("^([[:alpha:]][[:alnum:]+.-]*:|#|/)", targets)]
+  targets <- unique(sub("#.*$", "", targets))
+  expect_gt(length(targets), 0L)
+  for (target in targets) {
+    expect_true(file.exists(file.path(dirname(path), target)), info = target)
+  }
+})

@@ -77,3 +77,31 @@ test_that("every line replays with equal status, result bits and field", {
   diffs <- Filter(Negate(is.na), vapply(lines, replay, "", USE.NAMES = FALSE))
   expect_equal(length(diffs), 0L, info = paste(head(diffs, 10), collapse = "\n"))
 })
+
+# Given generated replay rows, when default settings are explicit, then results and errors match.
+test_that("R settings forms replay the generated numerical cases", {
+  wanted <- c("ab_magnitude", "flux_density_from_ab", "st_magnitude", "flux_density_from_st",
+              "dawes_limit", "seeing_fwhm_fried", "seeing_fwhm_power", "rayleigh_optical_depth")
+  settings <- settings_new()
+  seen <- character()
+  for (line in lines) {
+    f <- strsplit(line, "\t", fixed = TRUE)[[1]]
+    name <- native_names[as.integer(f[3]) + 1L]
+    if (f[2] != "f64" || !name %in% wanted) next
+    seen <- c(seen, name)
+    args <- as.list(vapply(split_list(f[5]), value_of, numeric(1), USE.NAMES = FALSE))
+    fn <- get(name, envir = asNamespace("ricemathastroobs"))
+    actual <- tryCatch({
+      value <- do.call(fn, c(args, list(settings = settings)))
+      c("0", hex_of(value), "-")
+    }, ricemath_error = function(e) {
+      c(as.character(e$status), "", if (nzchar(e$field)) e$field else "-")
+    })
+    # Settings is C argument one, so an InvalidInput argument position moves by one.
+    status <- as.integer(f[7])
+    if (bitwAnd(status, 255L) == 1L) status <- status + 256L
+    expected <- c(as.character(status), if (f[7] == "0") f[6] else "", f[8])
+    expect_identical(actual, expected, info = paste(name, f[4]))
+  }
+  expect_setequal(seen, wanted)
+})

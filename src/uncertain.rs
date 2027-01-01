@@ -158,6 +158,61 @@ fn check_correlation<const N: usize>(r: &[[f64; N]; N]) -> Result<(), UncertainE
     Ok(())
 }
 
+/// The correlation of inputs `i` and `j`: the matrix cell, or the identity when there is none.
+fn correlation_at<const N: usize>(correlation: Option<&[[f64; N]; N]>, i: usize, j: usize) -> f64 {
+    match correlation {
+        Some(r) => cell(r, i, j),
+        None if i == j => 1.0,
+        None => 0.0,
+    }
+}
+
+/// The combined standard deviation `sqrt(sum g_i g_j s_i s_j r_ij)`, summed in index order.
+/// A term with a zero deviation or a zero correlation adds nothing and is skipped. When the plain
+/// sum overflows, the result is `m * sqrt(sum (g_i s_i / m)(g_j s_j / m) r_ij)` with `m` the largest
+/// `|g_i s_i|`, so that no product overflows. When `m` is not finite the non-finite result is
+/// returned for the caller to report.
+fn combined_sd<const N: usize>(
+    gradient: &[f64; N],
+    std_dev: &[f64; N],
+    correlation: Option<&[[f64; N]; N]>,
+) -> f64 {
+    let mut var = 0.0_f64;
+    for (i, (gi, si)) in gradient.iter().zip(std_dev.iter()).enumerate() {
+        for (j, (gj, sj)) in gradient.iter().zip(std_dev.iter()).enumerate() {
+            let r = correlation_at(correlation, i, j);
+            if *si == 0.0 || *sj == 0.0 || r == 0.0 {
+                continue;
+            }
+            var += gi * gj * si * sj * r;
+        }
+    }
+    if var.is_finite() {
+        return libm::sqrt(var.max(0.0));
+    }
+    let mut m = 0.0_f64;
+    for (g, s) in gradient.iter().zip(std_dev.iter()) {
+        let t = libm::fabs(g * s);
+        if t > m {
+            m = t;
+        }
+    }
+    if !m.is_finite() {
+        return libm::sqrt(var);
+    }
+    let mut scaled = 0.0_f64;
+    for (i, (gi, si)) in gradient.iter().zip(std_dev.iter()).enumerate() {
+        for (j, (gj, sj)) in gradient.iter().zip(std_dev.iter()).enumerate() {
+            let r = correlation_at(correlation, i, j);
+            if *si == 0.0 || *sj == 0.0 || r == 0.0 {
+                continue;
+            }
+            scaled += (gi * si / m) * (gj * sj / m) * r;
+        }
+    }
+    m * libm::sqrt(scaled.max(0.0))
+}
+
 /// Builds the result of one output: checks the standard deviations and the correlation matrix,
 /// adds the `near_limit` warning and the standard deviation from the full gradient.
 pub(crate) fn propagate<const N: usize>(
@@ -181,18 +236,7 @@ pub(crate) fn propagate<const N: usize>(
             reason: "a derivative is not finite",
         }));
     }
-    let mut var = 0.0_f64;
-    for (i, (gi, si)) in gradient.iter().zip(std_dev.iter()).enumerate() {
-        for (j, (gj, sj)) in gradient.iter().zip(std_dev.iter()).enumerate() {
-            let r = match correlation {
-                Some(r) => cell(r, i, j),
-                None if i == j => 1.0,
-                None => 0.0,
-            };
-            var += gi * gj * si * sj * r;
-        }
-    }
-    let sd = libm::sqrt(var.max(0.0));
+    let sd = combined_sd(&gradient, &std_dev, correlation);
     if !sd.is_finite() {
         return Err(UncertainError::Unavailable(Unavailable {
             reason: "the standard deviation is not finite",
@@ -300,5 +344,43 @@ mod tests {
             );
         }
         assert_eq!(Measured::exact(2.0_f64).std_dev(), 0.0);
+    }
+}
+
+#[cfg(test)]
+mod overflow_tests {
+    use super::{Limit, propagate};
+
+    const OPEN: [Limit; 2] = [
+        Limit {
+            name: "a",
+            lo: f64::NEG_INFINITY,
+            hi: f64::INFINITY,
+        },
+        Limit {
+            name: "b",
+            lo: f64::NEG_INFINITY,
+            hi: f64::INFINITY,
+        },
+    ];
+
+    #[test]
+    fn zero_deviation_with_a_huge_slope_keeps_the_other_term() {
+        let p = propagate(&OPEN, 0.0, [1e200, 1.0], [1.0, 1.0], [0.0, 1.0], None).unwrap();
+        assert_eq!(p.output.std_dev, 1.0);
+    }
+
+    #[test]
+    fn two_huge_slopes_with_negative_correlation_give_the_true_value() {
+        let r = [[1.0, -0.5], [-0.5, 1.0]];
+        let p = propagate(&OPEN, 0.0, [1e200, 1e200], [1.0, 1.0], [1.0, 1.0], Some(&r)).unwrap();
+        assert!((p.output.std_dev - 1e200).abs() <= 1e185);
+        assert_ne!(p.output.std_dev, 0.0);
+    }
+
+    #[test]
+    fn ordinary_case_is_unchanged() {
+        let p = propagate(&OPEN, 0.0, [2.0, 3.0], [1.0, 1.0], [0.5, 0.25], None).unwrap();
+        assert_eq!(p.output.std_dev, 1.25);
     }
 }
