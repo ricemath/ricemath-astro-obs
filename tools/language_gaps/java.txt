@@ -5,6 +5,7 @@ absolute_magnitude_f32_u
 absolute_magnitude_u
 airmass_exponential_f32_u
 airmass_exponential_u
+airmass_plane_parallel_batch
 airmass_plane_parallel_f32_u
 airmass_plane_parallel_u
 airmass_spherical_f32_u
@@ -64,6 +65,7 @@ magnitude_per_pixel_f32_u
 magnitude_per_pixel_u
 magnitude_sum_f32_u
 magnitude_sum_u
+observed_magnitude_batch
 observed_magnitude_f32_u
 observed_magnitude_u
 optical_depth_from_extinction_f32_u
@@ -98,6 +100,7 @@ seeing_fwhm_fried_f32_u
 seeing_fwhm_fried_u
 seeing_fwhm_power_f32_u
 seeing_fwhm_power_u
+signal_to_noise_batch
 signal_to_noise_ccd_f32_u
 signal_to_noise_ccd_u
 signal_to_noise_f32_u

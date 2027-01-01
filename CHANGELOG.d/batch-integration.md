@@ -1,0 +1,1 @@
+- Resolve the batch language-list conflicts, include the batch header in the C symbol comparison, preserve batch exports in Python wheels, and add Rust, C and Python acceptance checks.

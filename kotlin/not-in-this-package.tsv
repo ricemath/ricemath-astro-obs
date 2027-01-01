@@ -31,6 +31,7 @@ airmass_kasten_young_i64	the forms of this language come with its own task
 airmass_kasten_young_ratio	the forms of this language come with its own task
 airmass_pickering_i64	the forms of this language come with its own task
 airmass_pickering_ratio	the forms of this language come with its own task
+airmass_plane_parallel_batch	the other languages get the batch calls with a later task
 airmass_plane_parallel_f32_u	The Java package gives measured inputs through the propagate call, not this form.
 airmass_plane_parallel_i64	the forms of this language come with its own task
 airmass_plane_parallel_ratio	the forms of this language come with its own task
@@ -199,6 +200,7 @@ magnitude_sum_f32_u	The Java package gives measured inputs through the propagate
 magnitude_sum_i64	the forms of this language come with its own task
 magnitude_sum_ratio	the forms of this language come with its own task
 magnitude_sum_u	The Java package gives measured inputs through the propagate call, not this form.
+observed_magnitude_batch	the other languages get the batch calls with a later task
 observed_magnitude_f32_u	The Java package gives measured inputs through the propagate call, not this form.
 observed_magnitude_i64	the forms of this language come with its own task
 observed_magnitude_ratio	the forms of this language come with its own task
@@ -285,6 +287,7 @@ seeing_fwhm_power_with_ratio	the forms of this language come with its own task
 settings_align	The Java Settings class uses the block alignment inside its own code.
 settings_key_count	The Java Settings class has no call for the key count.
 settings_size	The Java Settings class uses the block size inside its own code.
+signal_to_noise_batch	the other languages get the batch calls with a later task
 signal_to_noise_ccd_f32_u	The Java package gives measured inputs through the propagate call, not this form.
 signal_to_noise_ccd_i64	the forms of this language come with its own task
 signal_to_noise_ccd_ratio	the forms of this language come with its own task

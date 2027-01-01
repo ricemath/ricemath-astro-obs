@@ -1,0 +1,11 @@
+["airmass_plane_parallel_batch"]
+kind = "same-as"
+of = "airmass_plane_parallel"
+
+["observed_magnitude_batch"]
+kind = "same-as"
+of = "observed_magnitude"
+
+["signal_to_noise_batch"]
+kind = "same-as"
+of = "signal_to_noise"

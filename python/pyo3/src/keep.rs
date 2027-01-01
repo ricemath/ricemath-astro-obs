@@ -4,7 +4,7 @@ use core::sync::atomic::AtomicPtr;
 
 /// One pointer per exported C function; the used static keeps the exports in the module.
 #[used]
-pub(crate) static KEEP: [AtomicPtr<()>; 590] = [
+pub(crate) static KEEP: [AtomicPtr<()>; 593] = [
     AtomicPtr::new(ricemath_astro_obs_capi::note::rm_astro_obs_note_text as *mut ()),
     AtomicPtr::new(ricemath_astro_obs_capi::rm_astroobs_ab_magnitude as *mut ()),
     AtomicPtr::new(ricemath_astro_obs_capi::rm_astroobs_ab_magnitude_f32 as *mut ()),
@@ -60,6 +60,7 @@ pub(crate) static KEEP: [AtomicPtr<()>; 590] = [
     AtomicPtr::new(ricemath_astro_obs_capi::number_forms::rm_astroobs_airmass_pickering_i64 as *mut ()),
     AtomicPtr::new(ricemath_astro_obs_capi::number_forms::rm_astroobs_airmass_pickering_ratio as *mut ()),
     AtomicPtr::new(ricemath_astro_obs_capi::rm_astroobs_airmass_plane_parallel as *mut ()),
+    AtomicPtr::new(ricemath_astro_obs_capi::batch::rm_astroobs_airmass_plane_parallel_batch as *mut ()),
     AtomicPtr::new(ricemath_astro_obs_capi::rm_astroobs_airmass_plane_parallel_f32 as *mut ()),
     AtomicPtr::new(ricemath_astro_obs_capi::measured::rm_astroobs_airmass_plane_parallel_f32_u as *mut ()),
     AtomicPtr::new(ricemath_astro_obs_capi::number_forms::rm_astroobs_airmass_plane_parallel_i64 as *mut ()),
@@ -343,6 +344,7 @@ pub(crate) static KEEP: [AtomicPtr<()>; 590] = [
     AtomicPtr::new(ricemath_astro_obs_capi::rm_astroobs_magnitude_total as *mut ()),
     AtomicPtr::new(ricemath_astro_obs_capi::rm_astroobs_magnitude_total_f32 as *mut ()),
     AtomicPtr::new(ricemath_astro_obs_capi::rm_astroobs_observed_magnitude as *mut ()),
+    AtomicPtr::new(ricemath_astro_obs_capi::batch::rm_astroobs_observed_magnitude_batch as *mut ()),
     AtomicPtr::new(ricemath_astro_obs_capi::rm_astroobs_observed_magnitude_f32 as *mut ()),
     AtomicPtr::new(ricemath_astro_obs_capi::measured::rm_astroobs_observed_magnitude_f32_u as *mut ()),
     AtomicPtr::new(ricemath_astro_obs_capi::number_forms::rm_astroobs_observed_magnitude_i64 as *mut ()),
@@ -501,6 +503,7 @@ pub(crate) static KEEP: [AtomicPtr<()>; 590] = [
     AtomicPtr::new(ricemath_astro_obs_capi::settings::rm_astroobs_settings_validate as *mut ()),
     AtomicPtr::new(ricemath_astro_obs_capi::settings::rm_astroobs_settings_write_yaml as *mut ()),
     AtomicPtr::new(ricemath_astro_obs_capi::rm_astroobs_signal_to_noise as *mut ()),
+    AtomicPtr::new(ricemath_astro_obs_capi::batch::rm_astroobs_signal_to_noise_batch as *mut ()),
     AtomicPtr::new(ricemath_astro_obs_capi::rm_astroobs_signal_to_noise_ccd as *mut ()),
     AtomicPtr::new(ricemath_astro_obs_capi::rm_astroobs_signal_to_noise_ccd_f32 as *mut ()),
     AtomicPtr::new(ricemath_astro_obs_capi::measured::rm_astroobs_signal_to_noise_ccd_f32_u as *mut ()),

@@ -15,7 +15,7 @@ HEADERS = sorted((ROOT / "capi" / "include").glob("*.h"))
 SOURCES = ROOT / "capi" / "src"
 OUT = ROOT / "python" / "pyo3" / "src" / "keep.rs"
 DECLARATION = re.compile(r"\b(rm_astro_?obs_\w+)\s*\(")
-MODULES = ("measured", "propagate", "settings", "note", "number_forms")
+MODULES = ("measured", "propagate", "settings", "note", "number_forms", "batch")
 
 
 def exported_names() -> list[str]:

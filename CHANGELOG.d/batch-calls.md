@@ -1,0 +1,1 @@
+- Added the module `batch` with `airmass_plane_parallel_batch`, `observed_magnitude_batch` and `signal_to_noise_batch`, and the decisions on SIMD in `docs/benchmarks.md`.

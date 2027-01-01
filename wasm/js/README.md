@@ -2631,6 +2631,10 @@ Rules:
 - `f32` rounds each value to f32; the gradient is calculated in f64.
 
 
+Not in this language: airmass_plane_parallel_batch, observed_magnitude_batch, signal_to_noise_batch.
+
+The batch calls are available in Rust, C and Python.
+
 ## Release notes
 
 Newest first. The full list is in [CHANGELOG.md](https://github.com/ricemath/ricemath-astro-obs/blob/main/CHANGELOG.md).

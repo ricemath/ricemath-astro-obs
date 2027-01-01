@@ -4,3 +4,5 @@ src/settings.rs
 src/config.rs
 wasm/js/number-form-runtime.js
 wasm/js/number-forms.js
+src/batch.rs
+capi/src/batch.rs

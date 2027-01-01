@@ -1,0 +1,1 @@
+- Fix Python batch test type annotations and verify the batch header alongside the uncertainty header in the exported-symbol check.

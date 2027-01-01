@@ -227,3 +227,6 @@ rm_astroobs_zenith_distance_i64	the forms of this language come with its own tas
 rm_astroobs_zenith_distance_rate_i64	the forms of this language come with its own task
 rm_astroobs_zenith_distance_rate_ratio	the forms of this language come with its own task
 rm_astroobs_zenith_distance_ratio	the forms of this language come with its own task
+rm_astroobs_airmass_plane_parallel_batch	the other languages get the batch calls with a later task
+rm_astroobs_observed_magnitude_batch	the other languages get the batch calls with a later task
+rm_astroobs_signal_to_noise_batch	the other languages get the batch calls with a later task

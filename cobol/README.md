@@ -2202,6 +2202,10 @@ the ozone replays, the measured conformance test and the note example. `tools/ga
 with `CONFORMANCE OK` and `NOTE EXAMPLE OK`. `langley_fit` takes one table of numbers: the airmass
 list, then the magnitude list, of equal length. Numbers in the double lane are read with `sscanf`.
 
+Not in this language: airmass_plane_parallel_batch, observed_magnitude_batch, signal_to_noise_batch.
+
+The batch calls are available in Rust, C and Python.
+
 ## Release notes
 
 - 0.1.1: this page has a section for each function that the COBOL binding offers.

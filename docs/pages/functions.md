@@ -2648,6 +2648,53 @@ The module `settings` holds the record `Settings`; see [the settings page](setti
 **In plain words:** Gives the Rayleigh optical depth at a wavelength and pressure with the wavelength exponent of the settings (4 by default). Example: `rayleigh_optical_depth_with(&Settings::DEFAULT, 0.1, 0.5, 1.0, 900.0, 900.0)` gives 1.6.
 **Sources:** same method and sources as `rayleigh_optical_depth`.
 
+## Batch calls
+
+A batch call fills a result slice for a table of rows. The plain function is the definition of each element.
+
+### airmass_plane_parallel_batch
+
+**In plain words:** Gives the flat-sheet airmass for a slice of zenith distances.
+
+**More detail:** Each element of `out` has the same bits as the plain call `airmass_plane_parallel` gives for the same row. An invalid row gets NaN, and the call returns the index of the first such row with the error of the plain call. The slices must have the same length, or the call returns an error.
+
+**How it fits:** Use it to fill a whole table at once instead of calling [airmass_plane_parallel](#airmass_plane_parallel) in a loop.
+
+**Inputs:**
+- `zenith`: zenith distances in radians.
+- `out`: result slice of the same length.
+
+**Result:** `Ok(None)` when every row is valid, else `Ok(Some((index, error)))` for the first invalid row.
+**Sources:** same method and sources as `airmass_plane_parallel`.
+
+### observed_magnitude_batch
+
+**In plain words:** Gives the observed magnitude for each row of three slices.
+
+**More detail:** Each element of `out` has the same bits as the plain call `observed_magnitude` gives for the same row. An invalid row gets NaN, and the call returns the index of the first such row with the error of the plain call. The slices must have the same length, or the call returns an error.
+
+**How it fits:** Use it to fill a whole table at once instead of calling [observed_magnitude](#observed_magnitude) in a loop.
+
+**Inputs:**
+- The slices of the inputs of `observed_magnitude`, then `out`.
+
+**Result:** `Ok(None)` when every row is valid, else `Ok(Some((index, error)))` for the first invalid row.
+**Sources:** same method and sources as `observed_magnitude`.
+
+### signal_to_noise_batch
+
+**In plain words:** Gives the signal to noise for each row of six slices.
+
+**More detail:** Each element of `out` has the same bits as the plain call `signal_to_noise` gives for the same row. An invalid row gets NaN, and the call returns the index of the first such row with the error of the plain call. The slices must have the same length, or the call returns an error.
+
+**How it fits:** Use it to fill a whole table at once instead of calling [signal_to_noise](#signal_to_noise) in a loop.
+
+**Inputs:**
+- The slices of the inputs of `signal_to_noise`, then `out`.
+
+**Result:** `Ok(None)` when every row is valid, else `Ok(Some((index, error)))` for the first invalid row.
+**Sources:** same method and sources as `signal_to_noise`.
+
 ## Exact numbers
 
 An exact number of a formula (a fraction such as 1/3 or 743/336, a number that a standard defines, pi or ln 10) is never written as rounded decimal text in the source of the newer functions: a fraction is two integers and one division, so the result is rounded one time only. A number that a paper measured or fitted is written as the paper prints it and carries its citation. In the config text a number can be a fraction `p/q`; see the page on settings.

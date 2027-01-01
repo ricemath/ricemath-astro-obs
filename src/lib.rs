@@ -63,6 +63,7 @@ mod numeric_slope;
 mod types;
 
 pub mod airmass;
+pub mod batch;
 pub mod chapman;
 pub mod config;
 pub mod dust;

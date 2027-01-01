@@ -6,7 +6,7 @@ use std::collections::BTreeSet;
 
 /// Functions with no reference rows of their own: they are not called checked against reference
 /// values on a page.
-const NOT_IN_REPORT: [(&str, &str); 27] = [
+const NOT_IN_REPORT: [(&str, &str); 30] = [
     (
         "ab_magnitude_with",
         "checked bit for bit against ab_magnitude (tests/settings.rs); no rows of its own",
@@ -114,6 +114,18 @@ const NOT_IN_REPORT: [(&str, &str); 27] = [
     (
         "stellar_colour_excess",
         "checked by properties only (tests/dust.rs); no reference rows",
+    ),
+    (
+        "airmass_plane_parallel_batch",
+        "checked bit for bit against the plain form (tests/batch.rs); no rows of its own",
+    ),
+    (
+        "observed_magnitude_batch",
+        "checked bit for bit against the plain form (tests/batch.rs); no rows of its own",
+    ),
+    (
+        "signal_to_noise_batch",
+        "checked bit for bit against the plain form (tests/batch.rs); no rows of its own",
     ),
 ];
 

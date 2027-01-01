@@ -1,0 +1,29 @@
+# Batch calls are defined by the corresponding scalar calls, with no new formula.
+name: batch
+module: batch
+status: implemented
+row: ASTROOBS-BATCH-CALLS-AND-BENCHMARK-PAGE
+functions: [airmass_plane_parallel_batch, observed_magnitude_batch, signal_to_noise_batch]
+signatures: |
+  pub fn airmass_plane_parallel_batch(zenith: &[f64], out: &mut [f64]) -> BatchResult
+  pub fn observed_magnitude_batch(magnitude: &[f64], coefficient: &[f64], airmass: &[f64], out: &mut [f64]) -> BatchResult
+  pub fn signal_to_noise_batch(source_rate: &[f64], sky_rate: &[f64], dark_rate: &[f64], read_noise: &[f64], pixels: &[f64], exposure: &[f64], out: &mut [f64]) -> BatchResult
+summary: "Apply the scalar function independently to each table row, preserving its bits."
+fixture: none
+formula: "out[i] = scalar(inputs[i]); invalid elements are NaN; return the first index and scalar error."
+range_note: "All slices have equal lengths; otherwise return a length error without writing output. Element domains are those of the scalar functions."
+citations:
+  - source: "Definition by the scalar functions in airmass, extinction and snr; no new source text read."
+    locator: missing
+    read: none
+validation:
+  - route: O
+    what: "Scalar functions define each result and have independent oracle validation in their own specs."
+    test: tests/batch.rs
+  - route: X
+    what: "Scalar functions retain their numpy/scipy reference checks; batch makes no new arithmetic approximation."
+    test: tests/batch.rs
+  - route: P
+    what: "Exact scalar bits for lengths 0, 1, 63, 64, 65 and 200; invalid isolation, first error and each length error."
+    test: tests/batch.rs
+types: [f64]

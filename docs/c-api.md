@@ -3979,6 +3979,55 @@ A function that the report does not list has its own tests in the repository, bu
 
 Not in this language: dawes_limit, seeing_fwhm_fried, seeing_fwhm_power, airmass_young_irvine, airmass_hardie, airmass_rozenberg, airmass_kasten_young, airmass_young, airmass_pickering
 
+## Batch calls
+
+Include `ricemath_astroobs_batch.h` for these calls. Each call writes to a caller-owned output array. An invalid element becomes NaN; the return code and error detail identify the first invalid element.
+
+### airmass_plane_parallel_batch
+
+**In plain words:** Gives the flat-sheet airmass for a slice of zenith distances.
+
+**More detail:** Each element of `out` has the same bits as `airmass_plane_parallel` for the same row. Every input array and `out` must be valid for `n` doubles; `out` must not overlap an input array. Invalid rows become NaN, and processing continues through the remaining rows.
+
+**How it fits:** Use it to fill a whole table at once instead of calling [airmass_plane_parallel](#airmass_plane_parallel) in a loop.
+
+**Inputs:**
+- `zenith`: zenith distances in radians.
+- `n`: number of elements in each array.
+- `out`: caller-owned array of `n` doubles.
+- `detail`: optional pointer to an error detail record.
+
+**Result:** Zero when every row is valid. Otherwise the status code of the first invalid row; `detail->index` gives its index when `detail` is supplied. All rows are processed. A null input or output pointer returns a null-pointer error before processing.
+**Sources:** same method and sources as `airmass_plane_parallel`.
+
+### observed_magnitude_batch
+
+**In plain words:** Gives the observed magnitude for each row of three slices.
+
+**More detail:** Each element of `out` has the same bits as `observed_magnitude` for the same row. Every input array and `out` must be valid for `n` doubles; `out` must not overlap an input array. Invalid rows become NaN, and processing continues through the remaining rows.
+
+**How it fits:** Use it to fill a whole table at once instead of calling [observed_magnitude](#observed_magnitude) in a loop.
+
+**Inputs:**
+- Pointers to the inputs of `observed_magnitude`, then `n`, `out` and the optional `detail` pointer.
+
+**Result:** Zero when every row is valid. Otherwise the status code of the first invalid row; `detail->index` gives its index when `detail` is supplied. All rows are processed. A null input or output pointer returns a null-pointer error before processing.
+**Sources:** same method and sources as `observed_magnitude`.
+
+### signal_to_noise_batch
+
+**In plain words:** Gives the signal to noise for each row of six slices.
+
+**More detail:** Each element of `out` has the same bits as `signal_to_noise` for the same row. Every input array and `out` must be valid for `n` doubles; `out` must not overlap an input array. Invalid rows become NaN, and processing continues through the remaining rows.
+
+**How it fits:** Use it to fill a whole table at once instead of calling [signal_to_noise](#signal_to_noise) in a loop.
+
+**Inputs:**
+- Pointers to the inputs of `signal_to_noise`, then `n`, `out` and the optional `detail` pointer.
+
+**Result:** Zero when every row is valid. Otherwise the status code of the first invalid row; `detail->index` gives its index when `detail` is supplied. All rows are processed. A null input or output pointer returns a null-pointer error before processing.
+**Sources:** same method and sources as `signal_to_noise`.
+
 ## Release notes
 
 Newest first. Only changes that a C user can see are listed. The full list is in [CHANGELOG.md](https://github.com/ricemath/ricemath-astro-obs/blob/main/CHANGELOG.md).

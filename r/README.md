@@ -1358,6 +1358,10 @@ colour_excess = 0.1, settings = s)` and `stellar_colour_excess(nebular_colour_ex
 settings = s)`; the same `settings = s` convention applies to all 18 scalar settings forms
 listed in the function sections above.
 
+Not in this language: airmass_plane_parallel_batch, observed_magnitude_batch, signal_to_noise_batch.
+
+The batch calls are available in Rust, C and Python.
+
 ## Release notes
 
 The newest release is first. The list shows what a user of R can see.
