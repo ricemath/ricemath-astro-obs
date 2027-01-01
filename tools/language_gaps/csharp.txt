@@ -9,7 +9,6 @@ airmass_plane_parallel_f32_u
 airmass_plane_parallel_u
 airmass_spherical_f32_u
 airmass_spherical_u
-align
 angstrom_exponent_f32_u
 angstrom_exponent_u
 angular_size_f32_u
@@ -54,8 +53,6 @@ focal_plane_offset_f32_u
 focal_plane_offset_u
 hour_angle_at_zenith_distance_f32_u
 hour_angle_at_zenith_distance_u
-info
-key_count
 limiting_source_rate_ccd_f32_u
 limiting_source_rate_ccd_u
 limiting_source_rate_f32_u

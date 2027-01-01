@@ -7,6 +7,14 @@ have, with the technical reason. The functions that are only not written yet are
 
 | language | function | reason |
 | --- | --- | --- |
+| csharp | align | the settings block is a managed byte array that the runtime aligns to 8 bytes, so the package needs no align call |
+| csharp | info | the result is a record with five fixed text buffers that a .NET caller reads only through an unsafe struct; Describe() gives the keys, the values and the layers |
+| csharp | key_count | the package has no call that lists the C key table; the count of keys is the count of entries that Describe() returns |
+| go | align | the Go package is pure Go and holds the settings in the Settings struct, not in a C memory block, so no alignment exists |
+| go | key_count | the name is len(Info()) |
+| go | write_yaml | the name is YAML |
+| java | info | the result is a record with five fixed text buffers that a Java caller reads only through a foreign memory layout; describe() gives the keys, the values and the layers |
+| java | key_count | the package has no call that lists the C key table; the count of keys is the count of entries that describe() returns |
 | ada | align | Ada owns a typed Settings_Record, not an opaque C settings handle; the compiler supplies its alignment. |
 | ada | apply_env_var | the name is Ricemath_Astro_Obs.Settings.Apply_Env_Text for a NAME=value line; Ada takes caller-supplied text rather than reading the process environment. |
 | ada | get | the name is Ricemath_Astro_Obs.Settings.Get_Value |
