@@ -71,8 +71,8 @@ Layout queries and `version` cannot fail and have no detail argument.
 The following CALL forms use the fields declared in `RMASTROS.cpy`.
 `cobol/tests/settings.cob` replays the existing shared inputs in `tools/settings_cases/cases.tsv`
 against `wasm/examples/settings_results.rs`, the Rust oracle used by other languages.
-The existing files in `tests/data/` cover numeric functions, not config parsing. No new fixture
-values are needed. The COBOL runner also checks metadata defaults, an invalid metadata index,
+The existing files in `tests/data/` cover numeric functions, not config parsing. No new test
+data is needed. The COBOL runner also checks metadata defaults, an invalid metadata index,
 unrelated and applied environment variables, and YAML round trips.
 
 
