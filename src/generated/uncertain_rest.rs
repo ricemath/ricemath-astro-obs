@@ -1295,7 +1295,7 @@ pub fn k_correction_power_law_u(
 /// ```
 /// use ricemath_astro_obs::uncertain::Measured;
 /// let m = |v: f64, s: f64| Measured::new(v, s).unwrap();
-/// let r = ricemath_astro_obs::uncertain_rest::log10_nu_l_nu_u(m(0.001, 0.000003), m(5500.0, 10.0), m(100_000.0, 300.0)).unwrap();
+/// let r = ricemath_astro_obs::uncertain_rest::log10_nu_l_nu_u(m(1e-3, 3e-6), m(5500.0, 10.0), m(100_000.0, 300.0)).unwrap();
 /// assert!(r.std_dev >= 0.0);
 /// ```
 pub fn log10_nu_l_nu_u(

@@ -689,7 +689,7 @@ fn k_correction_power_law_u_agrees_with_monte_carlo() {
 #[test]
 fn log10_nu_l_nu_u_agrees_with_monte_carlo() {
     let r = ricemath_astro_obs::uncertain_rest::log10_nu_l_nu_u(
-        m(0.001, 0.000003),
+        m(1e-3, 3e-6),
         m(5500.0, 10.0),
         m(100_000.0, 300.0),
     )
@@ -699,8 +699,8 @@ fn log10_nu_l_nu_u_agrees_with_monte_carlo() {
     };
     check(
         "log10_nu_l_nu",
-        [0.001, 5500.0, 100_000.0],
-        [0.000003, 10.0, 300.0],
+        [1e-3, 5500.0, 100_000.0],
+        [3e-6, 10.0, 300.0],
         f,
         [(r.value, r.std_dev)],
     );
