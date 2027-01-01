@@ -1,4 +1,3 @@
-# ruff: noqa: E501  the templates hold long lines of Rust text
 """Write the `_u` forms that no person wrote, and their test.
 
 Usage: python3 -I tools/gen_uncertain_rest.py [--check]
@@ -47,24 +46,38 @@ def signature(module: str, name: str) -> dict[str, Any]:
     value = inner[1] if inner else result
     count = re.fullmatch(r"\[(T|f64); (\d+)\]", value)
     if value not in ("T", "f64") and not count:
-        msg = f"{module}::{name}: result {value} is not a real number or an array of them"
+        msg = (
+            f"{module}::{name}: result {value} is not a real number or an array of them"
+        )
         raise SystemExit(msg)
     generic = "T" in (m[1] or "")
     return {
         "module": module,
         "name": name,
-        "params": [(a.strip(), b.strip().replace("T", "f64") if generic and b.strip() == "T" else b.strip()) for a, b in params],
+        "params": [
+            (
+                a.strip(),
+                b.strip().replace("T", "f64")
+                if generic and b.strip() == "T"
+                else b.strip(),
+            )
+            for a, b in params
+        ],
         "fallible": bool(inner),
         "count": int(count[2]) if count else 0,
         "generic": generic,
     }
 
 
-def wrapper(s: dict[str, Any], conf: dict[str, str], values: list[str], sds: list[str]) -> str:
+def wrapper(
+    s: dict[str, Any], conf: dict[str, str], values: list[str], sds: list[str]
+) -> str:
     """Give the Rust text of one form."""
     real = [p for p, t in s["params"] if t == "f64"]
     path = f"crate::{s['module']}::{s['name']}"
-    args = ", ".join(f"{p}: Measured<f64>" if p in real else f"{p}: {ty}" for p, ty in s["params"])
+    args = ", ".join(
+        f"{p}: Measured<f64>" if p in real else f"{p}: {ty}" for p, ty in s["params"]
+    )
     plain = ", ".join(f"{p}.value()" if p in real else p for p, _ in s["params"])
     inner = ", ".join(f"*{p}" if p in real else p for p, _ in s["params"])
     call64 = f"{path}{'::<f64>' if s['generic'] else ''}({inner})"
@@ -73,7 +86,9 @@ def wrapper(s: dict[str, Any], conf: dict[str, str], values: list[str], sds: lis
         body64 += ".map(|r| [r])"
     names = ", ".join(f'"{p}"' for p in real)
     out_type = f"[Uncertain<f64>; {s['count']}]" if s["count"] else "Uncertain<f64>"
-    call = f"{path}{'::<f64>' if s['generic'] else ''}({plain})" + ("?" if s["fallible"] else "")
+    call = f"{path}{'::<f64>' if s['generic'] else ''}({plain})" + (
+        "?" if s["fallible"] else ""
+    )
     if s["count"]:
         end = (
             f"    let mut out = [Uncertain {{ value: 0.0, std_dev: 0.0, warning }}; {s['count']}];\n"
@@ -81,7 +96,9 @@ def wrapper(s: dict[str, Any], conf: dict[str, str], values: list[str], sds: lis
         )
     else:
         end = "    let [d] = spread;\n    Ok(Uncertain { value: plain_result, std_dev: d, warning })\n"
-    example = ", ".join(f"m({v}, {d})" if d != "-" else v for v, d in zip(values, sds, strict=False))
+    example = ", ".join(
+        f"m({v}, {d})" if d != "-" else v for v, d in zip(values, sds, strict=False)
+    )
     first = "r[0]" if s["count"] else "r"
     return f"""
 /// [`{s["name"]}`]({path}) for measured inputs: the plain result with its standard deviation.
@@ -159,16 +176,24 @@ fn m(v: f64, s: f64) -> Measured<f64> {
 """
 
 
-def test(s: dict[str, Any], conf: dict[str, str], values: list[str], sds: list[str]) -> str:
+def test(
+    s: dict[str, Any], conf: dict[str, str], values: list[str], sds: list[str]
+) -> str:
     """Give the Rust text of one test."""
     real = [i for i, (_, t) in enumerate(s["params"]) if t == "f64"]
     crate = conf["crate"]
     names = {i: f"a{i}" for i in real}
-    plain = ", ".join(f"*{names[i]}" if i in names else values[i] for i in range(len(values)))
-    call = f"{crate}::{s['module']}::{s['name']}({plain})" + (".unwrap()" if s["fallible"] else "")
+    plain = ", ".join(
+        f"*{names[i]}" if i in names else values[i] for i in range(len(values))
+    )
+    call = f"{crate}::{s['module']}::{s['name']}({plain})" + (
+        ".unwrap()" if s["fallible"] else ""
+    )
     form = (
         f"{crate}::uncertain_rest::{s['name']}_u("
-        + ", ".join(f"m({v}, {d})" if d != "-" else v for v, d in zip(values, sds, strict=False))
+        + ", ".join(
+            f"m({v}, {d})" if d != "-" else v for v, d in zip(values, sds, strict=False)
+        )
         + ").unwrap()"
     )
     got = "r.map(|r| (r.value, r.std_dev))" if s["count"] else "[(r.value, r.std_dev)]"
@@ -191,7 +216,9 @@ def main() -> int:
             conf[key] = value
         elif line.strip() and not line.startswith("#"):
             name, values, sds = line.replace("{crate}", conf["crate"]).split("\t")
-            values, sds = ([grouped(p.strip()) for p in part.split(";")] for part in (values, sds))
+            values, sds = (
+                [grouped(p.strip()) for p in part.split(";")] for part in (values, sds)
+            )
             s = signature(*name.rsplit("::", 1))
             if not len(values) == len(sds) == len(s["params"]):
                 msg = f"{name}: {len(s['params'])} arguments, {len(values)} values, {len(sds)} standard deviations"
@@ -212,7 +239,7 @@ def main() -> int:
     stale = []
     for path, body in text.items():
         final = subprocess.run(
-            ["rustfmt", "--edition", "2024", "--emit", "stdout"],  # noqa: S607
+            ["rustfmt", "--edition", "2024", "--emit", "stdout"],
             input=body,
             capture_output=True,
             text=True,
