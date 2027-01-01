@@ -4,8 +4,10 @@ import argparse
 import csv
 import importlib
 import re
+import struct
 import subprocess
 import sys
+from fractions import Fraction
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -213,6 +215,12 @@ The existing array and structure forms keep their current float ABI.
     }
 
 
+def single_literal(value: Fraction) -> str:
+    """Return the float bits derived from a list example, without decimal truncation."""
+    bits = struct.pack(">f", float(value)).hex()
+    return f"f32::from_bits(0x{bits[:4]}_{bits[4:]})"
+
+
 def example_test(row: dict[str, str], binding: tuple[str, str, str, list[str]]) -> str:
     """Use the exact decimal values of the list example in calls of each scalar form."""
     args = forms.split_top(row["example"])
@@ -240,9 +248,11 @@ def example_test(row: dict[str, str], binding: tuple[str, str, str, list[str]]) 
         core::ptr::null_mut()) }};
     assert_eq!(code, 0);
 """
+    base, collected = out, ""
     for form, col in [("f32", "f32"), ("ratio", "ratio"), ("i64", "integer")]:
         if row[col] == "-":
             continue
+        out = base.replace(f"fn {name}_example()", f"fn {name}_{form}_example()")
         if form == "i64" and any(v.denominator != 1 for v in values):
             # Integer calls still exercise the same method with exact integral inputs.
             vals = [v.numerator // v.denominator for v in values]
@@ -259,9 +269,10 @@ def example_test(row: dict[str, str], binding: tuple[str, str, str, list[str]]) 
     assert_eq!(ca, cb);
     assert_eq!(a.to_bits(), b.to_bits());
 """
+            collected += out + "}\n"
             continue
         vals = (
-            ", ".join(forms.literal(v).replace("_f64", "") + "_f32" for v in values)
+            ", ".join(single_literal(v) for v in values)
             if form == "f32"
             else ", ".join(
                 f"RmRatio {{ num: {v.numerator:_}, den: {v.denominator:_} }}" for v in values
@@ -290,7 +301,7 @@ def example_test(row: dict[str, str], binding: tuple[str, str, str, list[str]]) 
         elif form != "f32":
             out += "    assert_eq!(out.to_bits(), expected.to_bits());\n"
         else:
-            wide = lead + ", ".join(f"f64::from({forms.literal(v)}_f32)" for v in values)
+            wide = lead + ", ".join(f"f64::from({single_literal(v)})" for v in values)
             out += f"""    let mut wide = 0.0_f64;
     // SAFETY: output is writable and detail is null.
     let code = unsafe {{ rm_astroobs_{name}({wide}, &raw mut wide,
@@ -298,7 +309,8 @@ def example_test(row: dict[str, str], binding: tuple[str, str, str, list[str]]) 
     assert_eq!(code, 0);
     assert!((f64::from(out) - wide).abs() <= 64.0 * f64::from(f32::EPSILON) * wide.abs().max(1.0));
 """
-    return out + "}\n"
+        collected += out + "}\n"
+    return collected
 
 
 def rustfmt(text: str) -> str:

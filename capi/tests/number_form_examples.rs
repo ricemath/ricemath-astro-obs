@@ -4,7 +4,7 @@ use ricemath_astro_obs_capi::number_forms::*;
 use ricemath_astro_obs_capi::*;
 
 #[test]
-fn airmass_plane_parallel_example() {
+fn airmass_plane_parallel_f32_example() {
     let mut expected = 0.0_f64;
     // SAFETY: output is a writable local and detail is null.
     let code = unsafe {
@@ -14,16 +14,34 @@ fn airmass_plane_parallel_example() {
     let mut out = 0.0_f32;
     // SAFETY: output is a writable local and detail is null.
     let code = unsafe {
-        rm_astroobs_airmass_plane_parallel_f32(0.5_f32, &raw mut out, core::ptr::null_mut())
+        rm_astroobs_airmass_plane_parallel_f32(
+            f32::from_bits(0x3f00_0000),
+            &raw mut out,
+            core::ptr::null_mut(),
+        )
     };
     assert_eq!(code, 0);
     let mut wide = 0.0_f64;
     // SAFETY: output is writable and detail is null.
     let code = unsafe {
-        rm_astroobs_airmass_plane_parallel(f64::from(0.5_f32), &raw mut wide, core::ptr::null_mut())
+        rm_astroobs_airmass_plane_parallel(
+            f64::from(f32::from_bits(0x3f00_0000)),
+            &raw mut wide,
+            core::ptr::null_mut(),
+        )
     };
     assert_eq!(code, 0);
     assert!((f64::from(out) - wide).abs() <= 64.0 * f64::from(f32::EPSILON) * wide.abs().max(1.0));
+}
+
+#[test]
+fn airmass_plane_parallel_ratio_example() {
+    let mut expected = 0.0_f64;
+    // SAFETY: output is a writable local and detail is null.
+    let code = unsafe {
+        rm_astroobs_airmass_plane_parallel(0.5, &raw mut expected, core::ptr::null_mut())
+    };
+    assert_eq!(code, 0);
     let mut out = 0.0_f64;
     // SAFETY: output is a writable local and detail is null.
     let code = unsafe {
@@ -35,6 +53,16 @@ fn airmass_plane_parallel_example() {
     };
     assert_eq!(code, 0);
     assert_eq!(out.to_bits(), expected.to_bits());
+}
+
+#[test]
+fn airmass_plane_parallel_i64_example() {
+    let mut expected = 0.0_f64;
+    // SAFETY: output is a writable local and detail is null.
+    let code = unsafe {
+        rm_astroobs_airmass_plane_parallel(0.5, &raw mut expected, core::ptr::null_mut())
+    };
+    assert_eq!(code, 0);
     let mut a = 0.0_f64;
     let mut b = 0.0_f64;
     // SAFETY: both calls use writable locals and null details.
@@ -53,7 +81,7 @@ fn airmass_plane_parallel_example() {
 }
 
 #[test]
-fn airmass_spherical_example() {
+fn airmass_spherical_f32_example() {
     let mut expected = 0.0_f64;
     // SAFETY: output is a writable local and detail is null.
     let code = unsafe {
@@ -69,8 +97,8 @@ fn airmass_spherical_example() {
     // SAFETY: output is a writable local and detail is null.
     let code = unsafe {
         rm_astroobs_airmass_spherical_f32(
-            0.0_f32,
-            758.452_380_952_381_f32,
+            f32::from_bits(0x0000_0000),
+            f32::from_bits(0x443d_9cf4),
             &raw mut out,
             core::ptr::null_mut(),
         )
@@ -80,14 +108,29 @@ fn airmass_spherical_example() {
     // SAFETY: output is writable and detail is null.
     let code = unsafe {
         rm_astroobs_airmass_spherical(
-            f64::from(0.0_f32),
-            f64::from(758.452_380_952_381_f32),
+            f64::from(f32::from_bits(0x0000_0000)),
+            f64::from(f32::from_bits(0x443d_9cf4)),
             &raw mut wide,
             core::ptr::null_mut(),
         )
     };
     assert_eq!(code, 0);
     assert!((f64::from(out) - wide).abs() <= 64.0 * f64::from(f32::EPSILON) * wide.abs().max(1.0));
+}
+
+#[test]
+fn airmass_spherical_ratio_example() {
+    let mut expected = 0.0_f64;
+    // SAFETY: output is a writable local and detail is null.
+    let code = unsafe {
+        rm_astroobs_airmass_spherical(
+            0.0,
+            758.452_380_952_381,
+            &raw mut expected,
+            core::ptr::null_mut(),
+        )
+    };
+    assert_eq!(code, 0);
     let mut out = 0.0_f64;
     // SAFETY: output is a writable local and detail is null.
     let code = unsafe {
@@ -103,6 +146,21 @@ fn airmass_spherical_example() {
     };
     assert_eq!(code, 0);
     assert_eq!(out.to_bits(), expected.to_bits());
+}
+
+#[test]
+fn airmass_spherical_i64_example() {
+    let mut expected = 0.0_f64;
+    // SAFETY: output is a writable local and detail is null.
+    let code = unsafe {
+        rm_astroobs_airmass_spherical(
+            0.0,
+            758.452_380_952_381,
+            &raw mut expected,
+            core::ptr::null_mut(),
+        )
+    };
+    assert_eq!(code, 0);
     let mut a = 0.0_f64;
     let mut b = 0.0_f64;
     // SAFETY: both calls use writable locals and null details.
@@ -122,7 +180,7 @@ fn airmass_spherical_example() {
 }
 
 #[test]
-fn airmass_young_irvine_example() {
+fn airmass_young_irvine_f32_example() {
     let mut expected = 0.0_f64;
     // SAFETY: output is a writable local and detail is null.
     let code =
@@ -131,16 +189,33 @@ fn airmass_young_irvine_example() {
     let mut out = 0.0_f32;
     // SAFETY: output is a writable local and detail is null.
     let code = unsafe {
-        rm_astroobs_airmass_young_irvine_f32(0.0_f32, &raw mut out, core::ptr::null_mut())
+        rm_astroobs_airmass_young_irvine_f32(
+            f32::from_bits(0x0000_0000),
+            &raw mut out,
+            core::ptr::null_mut(),
+        )
     };
     assert_eq!(code, 0);
     let mut wide = 0.0_f64;
     // SAFETY: output is writable and detail is null.
     let code = unsafe {
-        rm_astroobs_airmass_young_irvine(f64::from(0.0_f32), &raw mut wide, core::ptr::null_mut())
+        rm_astroobs_airmass_young_irvine(
+            f64::from(f32::from_bits(0x0000_0000)),
+            &raw mut wide,
+            core::ptr::null_mut(),
+        )
     };
     assert_eq!(code, 0);
     assert!((f64::from(out) - wide).abs() <= 64.0 * f64::from(f32::EPSILON) * wide.abs().max(1.0));
+}
+
+#[test]
+fn airmass_young_irvine_ratio_example() {
+    let mut expected = 0.0_f64;
+    // SAFETY: output is a writable local and detail is null.
+    let code =
+        unsafe { rm_astroobs_airmass_young_irvine(0.0, &raw mut expected, core::ptr::null_mut()) };
+    assert_eq!(code, 0);
     let mut out = 0.0_f64;
     // SAFETY: output is a writable local and detail is null.
     let code = unsafe {
@@ -152,6 +227,15 @@ fn airmass_young_irvine_example() {
     };
     assert_eq!(code, 0);
     assert_eq!(out.to_bits(), expected.to_bits());
+}
+
+#[test]
+fn airmass_young_irvine_i64_example() {
+    let mut expected = 0.0_f64;
+    // SAFETY: output is a writable local and detail is null.
+    let code =
+        unsafe { rm_astroobs_airmass_young_irvine(0.0, &raw mut expected, core::ptr::null_mut()) };
+    assert_eq!(code, 0);
     let mut out = 0.0_f64;
     // SAFETY: output is a writable local and detail is null.
     let code =
@@ -161,23 +245,40 @@ fn airmass_young_irvine_example() {
 }
 
 #[test]
-fn airmass_hardie_example() {
+fn airmass_hardie_f32_example() {
     let mut expected = 0.0_f64;
     // SAFETY: output is a writable local and detail is null.
     let code = unsafe { rm_astroobs_airmass_hardie(0.0, &raw mut expected, core::ptr::null_mut()) };
     assert_eq!(code, 0);
     let mut out = 0.0_f32;
     // SAFETY: output is a writable local and detail is null.
-    let code =
-        unsafe { rm_astroobs_airmass_hardie_f32(0.0_f32, &raw mut out, core::ptr::null_mut()) };
+    let code = unsafe {
+        rm_astroobs_airmass_hardie_f32(
+            f32::from_bits(0x0000_0000),
+            &raw mut out,
+            core::ptr::null_mut(),
+        )
+    };
     assert_eq!(code, 0);
     let mut wide = 0.0_f64;
     // SAFETY: output is writable and detail is null.
     let code = unsafe {
-        rm_astroobs_airmass_hardie(f64::from(0.0_f32), &raw mut wide, core::ptr::null_mut())
+        rm_astroobs_airmass_hardie(
+            f64::from(f32::from_bits(0x0000_0000)),
+            &raw mut wide,
+            core::ptr::null_mut(),
+        )
     };
     assert_eq!(code, 0);
     assert!((f64::from(out) - wide).abs() <= 64.0 * f64::from(f32::EPSILON) * wide.abs().max(1.0));
+}
+
+#[test]
+fn airmass_hardie_ratio_example() {
+    let mut expected = 0.0_f64;
+    // SAFETY: output is a writable local and detail is null.
+    let code = unsafe { rm_astroobs_airmass_hardie(0.0, &raw mut expected, core::ptr::null_mut()) };
+    assert_eq!(code, 0);
     let mut out = 0.0_f64;
     // SAFETY: output is a writable local and detail is null.
     let code = unsafe {
@@ -189,6 +290,14 @@ fn airmass_hardie_example() {
     };
     assert_eq!(code, 0);
     assert_eq!(out.to_bits(), expected.to_bits());
+}
+
+#[test]
+fn airmass_hardie_i64_example() {
+    let mut expected = 0.0_f64;
+    // SAFETY: output is a writable local and detail is null.
+    let code = unsafe { rm_astroobs_airmass_hardie(0.0, &raw mut expected, core::ptr::null_mut()) };
+    assert_eq!(code, 0);
     let mut out = 0.0_f64;
     // SAFETY: output is a writable local and detail is null.
     let code = unsafe { rm_astroobs_airmass_hardie_i64(0, &raw mut out, core::ptr::null_mut()) };
@@ -197,7 +306,7 @@ fn airmass_hardie_example() {
 }
 
 #[test]
-fn airmass_rozenberg_example() {
+fn airmass_rozenberg_f32_example() {
     let mut expected = 0.0_f64;
     // SAFETY: output is a writable local and detail is null.
     let code =
@@ -205,16 +314,34 @@ fn airmass_rozenberg_example() {
     assert_eq!(code, 0);
     let mut out = 0.0_f32;
     // SAFETY: output is a writable local and detail is null.
-    let code =
-        unsafe { rm_astroobs_airmass_rozenberg_f32(0.5_f32, &raw mut out, core::ptr::null_mut()) };
+    let code = unsafe {
+        rm_astroobs_airmass_rozenberg_f32(
+            f32::from_bits(0x3f00_0000),
+            &raw mut out,
+            core::ptr::null_mut(),
+        )
+    };
     assert_eq!(code, 0);
     let mut wide = 0.0_f64;
     // SAFETY: output is writable and detail is null.
     let code = unsafe {
-        rm_astroobs_airmass_rozenberg(f64::from(0.5_f32), &raw mut wide, core::ptr::null_mut())
+        rm_astroobs_airmass_rozenberg(
+            f64::from(f32::from_bits(0x3f00_0000)),
+            &raw mut wide,
+            core::ptr::null_mut(),
+        )
     };
     assert_eq!(code, 0);
     assert!((f64::from(out) - wide).abs() <= 64.0 * f64::from(f32::EPSILON) * wide.abs().max(1.0));
+}
+
+#[test]
+fn airmass_rozenberg_ratio_example() {
+    let mut expected = 0.0_f64;
+    // SAFETY: output is a writable local and detail is null.
+    let code =
+        unsafe { rm_astroobs_airmass_rozenberg(0.5, &raw mut expected, core::ptr::null_mut()) };
+    assert_eq!(code, 0);
     let mut out = 0.0_f64;
     // SAFETY: output is a writable local and detail is null.
     let code = unsafe {
@@ -226,6 +353,15 @@ fn airmass_rozenberg_example() {
     };
     assert_eq!(code, 0);
     assert_eq!(out.to_bits(), expected.to_bits());
+}
+
+#[test]
+fn airmass_rozenberg_i64_example() {
+    let mut expected = 0.0_f64;
+    // SAFETY: output is a writable local and detail is null.
+    let code =
+        unsafe { rm_astroobs_airmass_rozenberg(0.5, &raw mut expected, core::ptr::null_mut()) };
+    assert_eq!(code, 0);
     let mut a = 0.0_f64;
     let mut b = 0.0_f64;
     // SAFETY: both calls use writable locals and null details.
@@ -243,7 +379,7 @@ fn airmass_rozenberg_example() {
 }
 
 #[test]
-fn airmass_kasten_young_example() {
+fn airmass_kasten_young_f32_example() {
     let mut expected = 0.0_f64;
     // SAFETY: output is a writable local and detail is null.
     let code =
@@ -252,16 +388,33 @@ fn airmass_kasten_young_example() {
     let mut out = 0.0_f32;
     // SAFETY: output is a writable local and detail is null.
     let code = unsafe {
-        rm_astroobs_airmass_kasten_young_f32(0.5_f32, &raw mut out, core::ptr::null_mut())
+        rm_astroobs_airmass_kasten_young_f32(
+            f32::from_bits(0x3f00_0000),
+            &raw mut out,
+            core::ptr::null_mut(),
+        )
     };
     assert_eq!(code, 0);
     let mut wide = 0.0_f64;
     // SAFETY: output is writable and detail is null.
     let code = unsafe {
-        rm_astroobs_airmass_kasten_young(f64::from(0.5_f32), &raw mut wide, core::ptr::null_mut())
+        rm_astroobs_airmass_kasten_young(
+            f64::from(f32::from_bits(0x3f00_0000)),
+            &raw mut wide,
+            core::ptr::null_mut(),
+        )
     };
     assert_eq!(code, 0);
     assert!((f64::from(out) - wide).abs() <= 64.0 * f64::from(f32::EPSILON) * wide.abs().max(1.0));
+}
+
+#[test]
+fn airmass_kasten_young_ratio_example() {
+    let mut expected = 0.0_f64;
+    // SAFETY: output is a writable local and detail is null.
+    let code =
+        unsafe { rm_astroobs_airmass_kasten_young(0.5, &raw mut expected, core::ptr::null_mut()) };
+    assert_eq!(code, 0);
     let mut out = 0.0_f64;
     // SAFETY: output is a writable local and detail is null.
     let code = unsafe {
@@ -273,6 +426,15 @@ fn airmass_kasten_young_example() {
     };
     assert_eq!(code, 0);
     assert_eq!(out.to_bits(), expected.to_bits());
+}
+
+#[test]
+fn airmass_kasten_young_i64_example() {
+    let mut expected = 0.0_f64;
+    // SAFETY: output is a writable local and detail is null.
+    let code =
+        unsafe { rm_astroobs_airmass_kasten_young(0.5, &raw mut expected, core::ptr::null_mut()) };
+    assert_eq!(code, 0);
     let mut a = 0.0_f64;
     let mut b = 0.0_f64;
     // SAFETY: both calls use writable locals and null details.
@@ -290,23 +452,40 @@ fn airmass_kasten_young_example() {
 }
 
 #[test]
-fn airmass_young_example() {
+fn airmass_young_f32_example() {
     let mut expected = 0.0_f64;
     // SAFETY: output is a writable local and detail is null.
     let code = unsafe { rm_astroobs_airmass_young(0.0, &raw mut expected, core::ptr::null_mut()) };
     assert_eq!(code, 0);
     let mut out = 0.0_f32;
     // SAFETY: output is a writable local and detail is null.
-    let code =
-        unsafe { rm_astroobs_airmass_young_f32(0.0_f32, &raw mut out, core::ptr::null_mut()) };
+    let code = unsafe {
+        rm_astroobs_airmass_young_f32(
+            f32::from_bits(0x0000_0000),
+            &raw mut out,
+            core::ptr::null_mut(),
+        )
+    };
     assert_eq!(code, 0);
     let mut wide = 0.0_f64;
     // SAFETY: output is writable and detail is null.
     let code = unsafe {
-        rm_astroobs_airmass_young(f64::from(0.0_f32), &raw mut wide, core::ptr::null_mut())
+        rm_astroobs_airmass_young(
+            f64::from(f32::from_bits(0x0000_0000)),
+            &raw mut wide,
+            core::ptr::null_mut(),
+        )
     };
     assert_eq!(code, 0);
     assert!((f64::from(out) - wide).abs() <= 64.0 * f64::from(f32::EPSILON) * wide.abs().max(1.0));
+}
+
+#[test]
+fn airmass_young_ratio_example() {
+    let mut expected = 0.0_f64;
+    // SAFETY: output is a writable local and detail is null.
+    let code = unsafe { rm_astroobs_airmass_young(0.0, &raw mut expected, core::ptr::null_mut()) };
+    assert_eq!(code, 0);
     let mut out = 0.0_f64;
     // SAFETY: output is a writable local and detail is null.
     let code = unsafe {
@@ -318,6 +497,14 @@ fn airmass_young_example() {
     };
     assert_eq!(code, 0);
     assert_eq!(out.to_bits(), expected.to_bits());
+}
+
+#[test]
+fn airmass_young_i64_example() {
+    let mut expected = 0.0_f64;
+    // SAFETY: output is a writable local and detail is null.
+    let code = unsafe { rm_astroobs_airmass_young(0.0, &raw mut expected, core::ptr::null_mut()) };
+    assert_eq!(code, 0);
     let mut out = 0.0_f64;
     // SAFETY: output is a writable local and detail is null.
     let code = unsafe { rm_astroobs_airmass_young_i64(0, &raw mut out, core::ptr::null_mut()) };
@@ -326,7 +513,7 @@ fn airmass_young_example() {
 }
 
 #[test]
-fn airmass_pickering_example() {
+fn airmass_pickering_f32_example() {
     let mut expected = 0.0_f64;
     // SAFETY: output is a writable local and detail is null.
     let code =
@@ -334,16 +521,34 @@ fn airmass_pickering_example() {
     assert_eq!(code, 0);
     let mut out = 0.0_f32;
     // SAFETY: output is a writable local and detail is null.
-    let code =
-        unsafe { rm_astroobs_airmass_pickering_f32(0.0_f32, &raw mut out, core::ptr::null_mut()) };
+    let code = unsafe {
+        rm_astroobs_airmass_pickering_f32(
+            f32::from_bits(0x0000_0000),
+            &raw mut out,
+            core::ptr::null_mut(),
+        )
+    };
     assert_eq!(code, 0);
     let mut wide = 0.0_f64;
     // SAFETY: output is writable and detail is null.
     let code = unsafe {
-        rm_astroobs_airmass_pickering(f64::from(0.0_f32), &raw mut wide, core::ptr::null_mut())
+        rm_astroobs_airmass_pickering(
+            f64::from(f32::from_bits(0x0000_0000)),
+            &raw mut wide,
+            core::ptr::null_mut(),
+        )
     };
     assert_eq!(code, 0);
     assert!((f64::from(out) - wide).abs() <= 64.0 * f64::from(f32::EPSILON) * wide.abs().max(1.0));
+}
+
+#[test]
+fn airmass_pickering_ratio_example() {
+    let mut expected = 0.0_f64;
+    // SAFETY: output is a writable local and detail is null.
+    let code =
+        unsafe { rm_astroobs_airmass_pickering(0.0, &raw mut expected, core::ptr::null_mut()) };
+    assert_eq!(code, 0);
     let mut out = 0.0_f64;
     // SAFETY: output is a writable local and detail is null.
     let code = unsafe {
@@ -355,6 +560,15 @@ fn airmass_pickering_example() {
     };
     assert_eq!(code, 0);
     assert_eq!(out.to_bits(), expected.to_bits());
+}
+
+#[test]
+fn airmass_pickering_i64_example() {
+    let mut expected = 0.0_f64;
+    // SAFETY: output is a writable local and detail is null.
+    let code =
+        unsafe { rm_astroobs_airmass_pickering(0.0, &raw mut expected, core::ptr::null_mut()) };
+    assert_eq!(code, 0);
     let mut out = 0.0_f64;
     // SAFETY: output is a writable local and detail is null.
     let code = unsafe { rm_astroobs_airmass_pickering_i64(0, &raw mut out, core::ptr::null_mut()) };
@@ -363,7 +577,7 @@ fn airmass_pickering_example() {
 }
 
 #[test]
-fn airmass_exponential_example() {
+fn airmass_exponential_f32_example() {
     let mut expected = 0.0_f64;
     // SAFETY: output is a writable local and detail is null.
     let code = unsafe {
@@ -373,21 +587,36 @@ fn airmass_exponential_example() {
     let mut out = 0.0_f32;
     // SAFETY: output is a writable local and detail is null.
     let code = unsafe {
-        rm_astroobs_airmass_exponential_f32(0.0_f32, 758.0_f32, &raw mut out, core::ptr::null_mut())
+        rm_astroobs_airmass_exponential_f32(
+            f32::from_bits(0x0000_0000),
+            f32::from_bits(0x443d_8000),
+            &raw mut out,
+            core::ptr::null_mut(),
+        )
     };
     assert_eq!(code, 0);
     let mut wide = 0.0_f64;
     // SAFETY: output is writable and detail is null.
     let code = unsafe {
         rm_astroobs_airmass_exponential(
-            f64::from(0.0_f32),
-            f64::from(758.0_f32),
+            f64::from(f32::from_bits(0x0000_0000)),
+            f64::from(f32::from_bits(0x443d_8000)),
             &raw mut wide,
             core::ptr::null_mut(),
         )
     };
     assert_eq!(code, 0);
     assert!((f64::from(out) - wide).abs() <= 64.0 * f64::from(f32::EPSILON) * wide.abs().max(1.0));
+}
+
+#[test]
+fn airmass_exponential_ratio_example() {
+    let mut expected = 0.0_f64;
+    // SAFETY: output is a writable local and detail is null.
+    let code = unsafe {
+        rm_astroobs_airmass_exponential(0.0, 758.0, &raw mut expected, core::ptr::null_mut())
+    };
+    assert_eq!(code, 0);
     let mut out = 0.0_f64;
     // SAFETY: output is a writable local and detail is null.
     let code = unsafe {
@@ -400,6 +629,16 @@ fn airmass_exponential_example() {
     };
     assert_eq!(code, 0);
     assert_eq!(out.to_bits(), expected.to_bits());
+}
+
+#[test]
+fn airmass_exponential_i64_example() {
+    let mut expected = 0.0_f64;
+    // SAFETY: output is a writable local and detail is null.
+    let code = unsafe {
+        rm_astroobs_airmass_exponential(0.0, 758.0, &raw mut expected, core::ptr::null_mut())
+    };
+    assert_eq!(code, 0);
     let mut out = 0.0_f64;
     // SAFETY: output is a writable local and detail is null.
     let code =
@@ -409,7 +648,7 @@ fn airmass_exponential_example() {
 }
 
 #[test]
-fn dust_extinction_ratio_example() {
+fn dust_extinction_ratio_f32_example() {
     let mut expected = 0.0_f64;
     // SAFETY: output is a writable local and detail is null.
     let code = unsafe {
@@ -427,8 +666,8 @@ fn dust_extinction_ratio_example() {
     let code = unsafe {
         rm_astroobs_dust_extinction_ratio_f32(
             0,
-            0.549_450_549_450_549_5_f32,
-            3.1_f32,
+            f32::from_bits(0x3f0c_a8cb),
+            f32::from_bits(0x4046_6666),
             &raw mut out,
             core::ptr::null_mut(),
         )
@@ -439,14 +678,30 @@ fn dust_extinction_ratio_example() {
     let code = unsafe {
         rm_astroobs_dust_extinction_ratio(
             0,
-            f64::from(0.549_450_549_450_549_5_f32),
-            f64::from(3.1_f32),
+            f64::from(f32::from_bits(0x3f0c_a8cb)),
+            f64::from(f32::from_bits(0x4046_6666)),
             &raw mut wide,
             core::ptr::null_mut(),
         )
     };
     assert_eq!(code, 0);
     assert!((f64::from(out) - wide).abs() <= 64.0 * f64::from(f32::EPSILON) * wide.abs().max(1.0));
+}
+
+#[test]
+fn dust_extinction_ratio_ratio_example() {
+    let mut expected = 0.0_f64;
+    // SAFETY: output is a writable local and detail is null.
+    let code = unsafe {
+        rm_astroobs_dust_extinction_ratio(
+            0,
+            0.549_450_549_450_549_5,
+            3.1,
+            &raw mut expected,
+            core::ptr::null_mut(),
+        )
+    };
+    assert_eq!(code, 0);
     let mut out = 0.0_f64;
     // SAFETY: output is a writable local and detail is null.
     let code = unsafe {
@@ -460,6 +715,22 @@ fn dust_extinction_ratio_example() {
     };
     assert_eq!(code, 0);
     assert_eq!(out.to_bits(), expected.to_bits());
+}
+
+#[test]
+fn dust_extinction_ratio_i64_example() {
+    let mut expected = 0.0_f64;
+    // SAFETY: output is a writable local and detail is null.
+    let code = unsafe {
+        rm_astroobs_dust_extinction_ratio(
+            0,
+            0.549_450_549_450_549_5,
+            3.1,
+            &raw mut expected,
+            core::ptr::null_mut(),
+        )
+    };
+    assert_eq!(code, 0);
     let mut a = 0.0_f64;
     let mut b = 0.0_f64;
     // SAFETY: both calls use writable locals and null details.
@@ -481,7 +752,7 @@ fn dust_extinction_ratio_example() {
 }
 
 #[test]
-fn dust_extinction_coefficient_example() {
+fn dust_extinction_coefficient_f32_example() {
     let mut expected = 0.0_f64;
     // SAFETY: output is a writable local and detail is null.
     let code = unsafe {
@@ -499,8 +770,8 @@ fn dust_extinction_coefficient_example() {
     let code = unsafe {
         rm_astroobs_dust_extinction_coefficient_f32(
             0,
-            0.55_f32,
-            3.1_f32,
+            f32::from_bits(0x3f0c_cccd),
+            f32::from_bits(0x4046_6666),
             &raw mut out,
             core::ptr::null_mut(),
         )
@@ -511,14 +782,30 @@ fn dust_extinction_coefficient_example() {
     let code = unsafe {
         rm_astroobs_dust_extinction_coefficient(
             0,
-            f64::from(0.55_f32),
-            f64::from(3.1_f32),
+            f64::from(f32::from_bits(0x3f0c_cccd)),
+            f64::from(f32::from_bits(0x4046_6666)),
             &raw mut wide,
             core::ptr::null_mut(),
         )
     };
     assert_eq!(code, 0);
     assert!((f64::from(out) - wide).abs() <= 64.0 * f64::from(f32::EPSILON) * wide.abs().max(1.0));
+}
+
+#[test]
+fn dust_extinction_coefficient_ratio_example() {
+    let mut expected = 0.0_f64;
+    // SAFETY: output is a writable local and detail is null.
+    let code = unsafe {
+        rm_astroobs_dust_extinction_coefficient(
+            0,
+            0.55,
+            3.1,
+            &raw mut expected,
+            core::ptr::null_mut(),
+        )
+    };
+    assert_eq!(code, 0);
     let mut out = 0.0_f64;
     // SAFETY: output is a writable local and detail is null.
     let code = unsafe {
@@ -532,6 +819,22 @@ fn dust_extinction_coefficient_example() {
     };
     assert_eq!(code, 0);
     assert_eq!(out.to_bits(), expected.to_bits());
+}
+
+#[test]
+fn dust_extinction_coefficient_i64_example() {
+    let mut expected = 0.0_f64;
+    // SAFETY: output is a writable local and detail is null.
+    let code = unsafe {
+        rm_astroobs_dust_extinction_coefficient(
+            0,
+            0.55,
+            3.1,
+            &raw mut expected,
+            core::ptr::null_mut(),
+        )
+    };
+    assert_eq!(code, 0);
     let mut a = 0.0_f64;
     let mut b = 0.0_f64;
     // SAFETY: both calls use writable locals and null details.
@@ -553,7 +856,7 @@ fn dust_extinction_coefficient_example() {
 }
 
 #[test]
-fn dust_extinction_magnitude_example() {
+fn dust_extinction_magnitude_f32_example() {
     let mut expected = 0.0_f64;
     // SAFETY: output is a writable local and detail is null.
     let code = unsafe {
@@ -572,9 +875,9 @@ fn dust_extinction_magnitude_example() {
     let code = unsafe {
         rm_astroobs_dust_extinction_magnitude_f32(
             0,
-            0.55_f32,
-            3.1_f32,
-            0.1_f32,
+            f32::from_bits(0x3f0c_cccd),
+            f32::from_bits(0x4046_6666),
+            f32::from_bits(0x3dcc_cccd),
             &raw mut out,
             core::ptr::null_mut(),
         )
@@ -585,15 +888,32 @@ fn dust_extinction_magnitude_example() {
     let code = unsafe {
         rm_astroobs_dust_extinction_magnitude(
             0,
-            f64::from(0.55_f32),
-            f64::from(3.1_f32),
-            f64::from(0.1_f32),
+            f64::from(f32::from_bits(0x3f0c_cccd)),
+            f64::from(f32::from_bits(0x4046_6666)),
+            f64::from(f32::from_bits(0x3dcc_cccd)),
             &raw mut wide,
             core::ptr::null_mut(),
         )
     };
     assert_eq!(code, 0);
     assert!((f64::from(out) - wide).abs() <= 64.0 * f64::from(f32::EPSILON) * wide.abs().max(1.0));
+}
+
+#[test]
+fn dust_extinction_magnitude_ratio_example() {
+    let mut expected = 0.0_f64;
+    // SAFETY: output is a writable local and detail is null.
+    let code = unsafe {
+        rm_astroobs_dust_extinction_magnitude(
+            0,
+            0.55,
+            3.1,
+            0.1,
+            &raw mut expected,
+            core::ptr::null_mut(),
+        )
+    };
+    assert_eq!(code, 0);
     let mut out = 0.0_f64;
     // SAFETY: output is a writable local and detail is null.
     let code = unsafe {
@@ -608,6 +928,23 @@ fn dust_extinction_magnitude_example() {
     };
     assert_eq!(code, 0);
     assert_eq!(out.to_bits(), expected.to_bits());
+}
+
+#[test]
+fn dust_extinction_magnitude_i64_example() {
+    let mut expected = 0.0_f64;
+    // SAFETY: output is a writable local and detail is null.
+    let code = unsafe {
+        rm_astroobs_dust_extinction_magnitude(
+            0,
+            0.55,
+            3.1,
+            0.1,
+            &raw mut expected,
+            core::ptr::null_mut(),
+        )
+    };
+    assert_eq!(code, 0);
     let mut a = 0.0_f64;
     let mut b = 0.0_f64;
     // SAFETY: both calls use writable locals and null details.
@@ -630,7 +967,7 @@ fn dust_extinction_magnitude_example() {
 }
 
 #[test]
-fn flux_corrected_for_extinction_example() {
+fn flux_corrected_for_extinction_f32_example() {
     let mut expected = 0.0_f64;
     // SAFETY: output is a writable local and detail is null.
     let code = unsafe {
@@ -646,8 +983,8 @@ fn flux_corrected_for_extinction_example() {
     // SAFETY: output is a writable local and detail is null.
     let code = unsafe {
         rm_astroobs_flux_corrected_for_extinction_f32(
-            1.0_f32,
-            2.5_f32,
+            f32::from_bits(0x3f80_0000),
+            f32::from_bits(0x4020_0000),
             &raw mut out,
             core::ptr::null_mut(),
         )
@@ -657,14 +994,29 @@ fn flux_corrected_for_extinction_example() {
     // SAFETY: output is writable and detail is null.
     let code = unsafe {
         rm_astroobs_flux_corrected_for_extinction(
-            f64::from(1.0_f32),
-            f64::from(2.5_f32),
+            f64::from(f32::from_bits(0x3f80_0000)),
+            f64::from(f32::from_bits(0x4020_0000)),
             &raw mut wide,
             core::ptr::null_mut(),
         )
     };
     assert_eq!(code, 0);
     assert!((f64::from(out) - wide).abs() <= 64.0 * f64::from(f32::EPSILON) * wide.abs().max(1.0));
+}
+
+#[test]
+fn flux_corrected_for_extinction_ratio_example() {
+    let mut expected = 0.0_f64;
+    // SAFETY: output is a writable local and detail is null.
+    let code = unsafe {
+        rm_astroobs_flux_corrected_for_extinction(
+            1.0,
+            2.5,
+            &raw mut expected,
+            core::ptr::null_mut(),
+        )
+    };
+    assert_eq!(code, 0);
     let mut out = 0.0_f64;
     // SAFETY: output is a writable local and detail is null.
     let code = unsafe {
@@ -677,6 +1029,21 @@ fn flux_corrected_for_extinction_example() {
     };
     assert_eq!(code, 0);
     assert_eq!(out.to_bits(), expected.to_bits());
+}
+
+#[test]
+fn flux_corrected_for_extinction_i64_example() {
+    let mut expected = 0.0_f64;
+    // SAFETY: output is a writable local and detail is null.
+    let code = unsafe {
+        rm_astroobs_flux_corrected_for_extinction(
+            1.0,
+            2.5,
+            &raw mut expected,
+            core::ptr::null_mut(),
+        )
+    };
+    assert_eq!(code, 0);
     let mut a = 0.0_f64;
     let mut b = 0.0_f64;
     // SAFETY: both calls use writable locals and null details.
@@ -697,7 +1064,7 @@ fn flux_corrected_for_extinction_example() {
 }
 
 #[test]
-fn colour_excess_from_line_ratio_example() {
+fn colour_excess_from_line_ratio_f32_example() {
     let mut expected = 0.0_f64;
     // SAFETY: output is a writable local and detail is null.
     let code = unsafe {
@@ -715,10 +1082,10 @@ fn colour_excess_from_line_ratio_example() {
     // SAFETY: output is a writable local and detail is null.
     let code = unsafe {
         rm_astroobs_colour_excess_from_line_ratio_f32(
-            2.86_f32,
-            2.86_f32,
-            2.5_f32,
-            3.6_f32,
+            f32::from_bits(0x4037_0a3d),
+            f32::from_bits(0x4037_0a3d),
+            f32::from_bits(0x4020_0000),
+            f32::from_bits(0x4066_6666),
             &raw mut out,
             core::ptr::null_mut(),
         )
@@ -728,16 +1095,33 @@ fn colour_excess_from_line_ratio_example() {
     // SAFETY: output is writable and detail is null.
     let code = unsafe {
         rm_astroobs_colour_excess_from_line_ratio(
-            f64::from(2.86_f32),
-            f64::from(2.86_f32),
-            f64::from(2.5_f32),
-            f64::from(3.6_f32),
+            f64::from(f32::from_bits(0x4037_0a3d)),
+            f64::from(f32::from_bits(0x4037_0a3d)),
+            f64::from(f32::from_bits(0x4020_0000)),
+            f64::from(f32::from_bits(0x4066_6666)),
             &raw mut wide,
             core::ptr::null_mut(),
         )
     };
     assert_eq!(code, 0);
     assert!((f64::from(out) - wide).abs() <= 64.0 * f64::from(f32::EPSILON) * wide.abs().max(1.0));
+}
+
+#[test]
+fn colour_excess_from_line_ratio_ratio_example() {
+    let mut expected = 0.0_f64;
+    // SAFETY: output is a writable local and detail is null.
+    let code = unsafe {
+        rm_astroobs_colour_excess_from_line_ratio(
+            2.86,
+            2.86,
+            2.5,
+            3.6,
+            &raw mut expected,
+            core::ptr::null_mut(),
+        )
+    };
+    assert_eq!(code, 0);
     let mut out = 0.0_f64;
     // SAFETY: output is a writable local and detail is null.
     let code = unsafe {
@@ -752,6 +1136,23 @@ fn colour_excess_from_line_ratio_example() {
     };
     assert_eq!(code, 0);
     assert_eq!(out.to_bits(), expected.to_bits());
+}
+
+#[test]
+fn colour_excess_from_line_ratio_i64_example() {
+    let mut expected = 0.0_f64;
+    // SAFETY: output is a writable local and detail is null.
+    let code = unsafe {
+        rm_astroobs_colour_excess_from_line_ratio(
+            2.86,
+            2.86,
+            2.5,
+            3.6,
+            &raw mut expected,
+            core::ptr::null_mut(),
+        )
+    };
+    assert_eq!(code, 0);
     let mut a = 0.0_f64;
     let mut b = 0.0_f64;
     // SAFETY: both calls use writable locals and null details.
@@ -774,7 +1175,7 @@ fn colour_excess_from_line_ratio_example() {
 }
 
 #[test]
-fn stellar_colour_excess_example() {
+fn stellar_colour_excess_f32_example() {
     let mut expected = 0.0_f64;
     // SAFETY: output is a writable local and detail is null.
     let code = unsafe {
@@ -785,8 +1186,8 @@ fn stellar_colour_excess_example() {
     // SAFETY: output is a writable local and detail is null.
     let code = unsafe {
         rm_astroobs_stellar_colour_excess_f32(
-            1.0_f32,
-            0.44_f32,
+            f32::from_bits(0x3f80_0000),
+            f32::from_bits(0x3ee1_47ae),
             &raw mut out,
             core::ptr::null_mut(),
         )
@@ -796,14 +1197,24 @@ fn stellar_colour_excess_example() {
     // SAFETY: output is writable and detail is null.
     let code = unsafe {
         rm_astroobs_stellar_colour_excess(
-            f64::from(1.0_f32),
-            f64::from(0.44_f32),
+            f64::from(f32::from_bits(0x3f80_0000)),
+            f64::from(f32::from_bits(0x3ee1_47ae)),
             &raw mut wide,
             core::ptr::null_mut(),
         )
     };
     assert_eq!(code, 0);
     assert!((f64::from(out) - wide).abs() <= 64.0 * f64::from(f32::EPSILON) * wide.abs().max(1.0));
+}
+
+#[test]
+fn stellar_colour_excess_ratio_example() {
+    let mut expected = 0.0_f64;
+    // SAFETY: output is a writable local and detail is null.
+    let code = unsafe {
+        rm_astroobs_stellar_colour_excess(1.0, 0.44, &raw mut expected, core::ptr::null_mut())
+    };
+    assert_eq!(code, 0);
     let mut out = 0.0_f64;
     // SAFETY: output is a writable local and detail is null.
     let code = unsafe {
@@ -816,6 +1227,16 @@ fn stellar_colour_excess_example() {
     };
     assert_eq!(code, 0);
     assert_eq!(out.to_bits(), expected.to_bits());
+}
+
+#[test]
+fn stellar_colour_excess_i64_example() {
+    let mut expected = 0.0_f64;
+    // SAFETY: output is a writable local and detail is null.
+    let code = unsafe {
+        rm_astroobs_stellar_colour_excess(1.0, 0.44, &raw mut expected, core::ptr::null_mut())
+    };
+    assert_eq!(code, 0);
     let mut a = 0.0_f64;
     let mut b = 0.0_f64;
     // SAFETY: both calls use writable locals and null details.
@@ -835,7 +1256,7 @@ fn stellar_colour_excess_example() {
 }
 
 #[test]
-fn observed_magnitude_example() {
+fn observed_magnitude_f32_example() {
     let mut expected = 0.0_f64;
     // SAFETY: output is a writable local and detail is null.
     let code = unsafe {
@@ -846,9 +1267,9 @@ fn observed_magnitude_example() {
     // SAFETY: output is a writable local and detail is null.
     let code = unsafe {
         rm_astroobs_observed_magnitude_f32(
-            12.0_f32,
-            0.5_f32,
-            2.0_f32,
+            f32::from_bits(0x4140_0000),
+            f32::from_bits(0x3f00_0000),
+            f32::from_bits(0x4000_0000),
             &raw mut out,
             core::ptr::null_mut(),
         )
@@ -858,15 +1279,25 @@ fn observed_magnitude_example() {
     // SAFETY: output is writable and detail is null.
     let code = unsafe {
         rm_astroobs_observed_magnitude(
-            f64::from(12.0_f32),
-            f64::from(0.5_f32),
-            f64::from(2.0_f32),
+            f64::from(f32::from_bits(0x4140_0000)),
+            f64::from(f32::from_bits(0x3f00_0000)),
+            f64::from(f32::from_bits(0x4000_0000)),
             &raw mut wide,
             core::ptr::null_mut(),
         )
     };
     assert_eq!(code, 0);
     assert!((f64::from(out) - wide).abs() <= 64.0 * f64::from(f32::EPSILON) * wide.abs().max(1.0));
+}
+
+#[test]
+fn observed_magnitude_ratio_example() {
+    let mut expected = 0.0_f64;
+    // SAFETY: output is a writable local and detail is null.
+    let code = unsafe {
+        rm_astroobs_observed_magnitude(12.0, 0.5, 2.0, &raw mut expected, core::ptr::null_mut())
+    };
+    assert_eq!(code, 0);
     let mut out = 0.0_f64;
     // SAFETY: output is a writable local and detail is null.
     let code = unsafe {
@@ -880,6 +1311,16 @@ fn observed_magnitude_example() {
     };
     assert_eq!(code, 0);
     assert_eq!(out.to_bits(), expected.to_bits());
+}
+
+#[test]
+fn observed_magnitude_i64_example() {
+    let mut expected = 0.0_f64;
+    // SAFETY: output is a writable local and detail is null.
+    let code = unsafe {
+        rm_astroobs_observed_magnitude(12.0, 0.5, 2.0, &raw mut expected, core::ptr::null_mut())
+    };
+    assert_eq!(code, 0);
     let mut a = 0.0_f64;
     let mut b = 0.0_f64;
     // SAFETY: both calls use writable locals and null details.
@@ -900,7 +1341,7 @@ fn observed_magnitude_example() {
 }
 
 #[test]
-fn extra_atmospheric_magnitude_example() {
+fn extra_atmospheric_magnitude_f32_example() {
     let mut expected = 0.0_f64;
     // SAFETY: output is a writable local and detail is null.
     let code = unsafe {
@@ -917,9 +1358,9 @@ fn extra_atmospheric_magnitude_example() {
     // SAFETY: output is a writable local and detail is null.
     let code = unsafe {
         rm_astroobs_extra_atmospheric_magnitude_f32(
-            13.0_f32,
-            0.5_f32,
-            2.0_f32,
+            f32::from_bits(0x4150_0000),
+            f32::from_bits(0x3f00_0000),
+            f32::from_bits(0x4000_0000),
             &raw mut out,
             core::ptr::null_mut(),
         )
@@ -929,15 +1370,31 @@ fn extra_atmospheric_magnitude_example() {
     // SAFETY: output is writable and detail is null.
     let code = unsafe {
         rm_astroobs_extra_atmospheric_magnitude(
-            f64::from(13.0_f32),
-            f64::from(0.5_f32),
-            f64::from(2.0_f32),
+            f64::from(f32::from_bits(0x4150_0000)),
+            f64::from(f32::from_bits(0x3f00_0000)),
+            f64::from(f32::from_bits(0x4000_0000)),
             &raw mut wide,
             core::ptr::null_mut(),
         )
     };
     assert_eq!(code, 0);
     assert!((f64::from(out) - wide).abs() <= 64.0 * f64::from(f32::EPSILON) * wide.abs().max(1.0));
+}
+
+#[test]
+fn extra_atmospheric_magnitude_ratio_example() {
+    let mut expected = 0.0_f64;
+    // SAFETY: output is a writable local and detail is null.
+    let code = unsafe {
+        rm_astroobs_extra_atmospheric_magnitude(
+            13.0,
+            0.5,
+            2.0,
+            &raw mut expected,
+            core::ptr::null_mut(),
+        )
+    };
+    assert_eq!(code, 0);
     let mut out = 0.0_f64;
     // SAFETY: output is a writable local and detail is null.
     let code = unsafe {
@@ -951,6 +1408,22 @@ fn extra_atmospheric_magnitude_example() {
     };
     assert_eq!(code, 0);
     assert_eq!(out.to_bits(), expected.to_bits());
+}
+
+#[test]
+fn extra_atmospheric_magnitude_i64_example() {
+    let mut expected = 0.0_f64;
+    // SAFETY: output is a writable local and detail is null.
+    let code = unsafe {
+        rm_astroobs_extra_atmospheric_magnitude(
+            13.0,
+            0.5,
+            2.0,
+            &raw mut expected,
+            core::ptr::null_mut(),
+        )
+    };
+    assert_eq!(code, 0);
     let mut a = 0.0_f64;
     let mut b = 0.0_f64;
     // SAFETY: both calls use writable locals and null details.
@@ -972,7 +1445,7 @@ fn extra_atmospheric_magnitude_example() {
 }
 
 #[test]
-fn transmission_example() {
+fn transmission_f32_example() {
     let mut expected = 0.0_f64;
     // SAFETY: output is a writable local and detail is null.
     let code =
@@ -981,21 +1454,35 @@ fn transmission_example() {
     let mut out = 0.0_f32;
     // SAFETY: output is a writable local and detail is null.
     let code = unsafe {
-        rm_astroobs_transmission_f32(0.0_f32, 2.0_f32, &raw mut out, core::ptr::null_mut())
+        rm_astroobs_transmission_f32(
+            f32::from_bits(0x0000_0000),
+            f32::from_bits(0x4000_0000),
+            &raw mut out,
+            core::ptr::null_mut(),
+        )
     };
     assert_eq!(code, 0);
     let mut wide = 0.0_f64;
     // SAFETY: output is writable and detail is null.
     let code = unsafe {
         rm_astroobs_transmission(
-            f64::from(0.0_f32),
-            f64::from(2.0_f32),
+            f64::from(f32::from_bits(0x0000_0000)),
+            f64::from(f32::from_bits(0x4000_0000)),
             &raw mut wide,
             core::ptr::null_mut(),
         )
     };
     assert_eq!(code, 0);
     assert!((f64::from(out) - wide).abs() <= 64.0 * f64::from(f32::EPSILON) * wide.abs().max(1.0));
+}
+
+#[test]
+fn transmission_ratio_example() {
+    let mut expected = 0.0_f64;
+    // SAFETY: output is a writable local and detail is null.
+    let code =
+        unsafe { rm_astroobs_transmission(0.0, 2.0, &raw mut expected, core::ptr::null_mut()) };
+    assert_eq!(code, 0);
     let mut out = 0.0_f64;
     // SAFETY: output is a writable local and detail is null.
     let code = unsafe {
@@ -1008,6 +1495,15 @@ fn transmission_example() {
     };
     assert_eq!(code, 0);
     assert_eq!(out.to_bits(), expected.to_bits());
+}
+
+#[test]
+fn transmission_i64_example() {
+    let mut expected = 0.0_f64;
+    // SAFETY: output is a writable local and detail is null.
+    let code =
+        unsafe { rm_astroobs_transmission(0.0, 2.0, &raw mut expected, core::ptr::null_mut()) };
+    assert_eq!(code, 0);
     let mut out = 0.0_f64;
     // SAFETY: output is a writable local and detail is null.
     let code = unsafe { rm_astroobs_transmission_i64(0, 2, &raw mut out, core::ptr::null_mut()) };
@@ -1016,7 +1512,7 @@ fn transmission_example() {
 }
 
 #[test]
-fn extinction_from_optical_depth_example() {
+fn extinction_from_optical_depth_f32_example() {
     let mut expected = 0.0_f64;
     // SAFETY: output is a writable local and detail is null.
     let code = unsafe {
@@ -1026,20 +1522,34 @@ fn extinction_from_optical_depth_example() {
     let mut out = 0.0_f32;
     // SAFETY: output is a writable local and detail is null.
     let code = unsafe {
-        rm_astroobs_extinction_from_optical_depth_f32(1.0_f32, &raw mut out, core::ptr::null_mut())
+        rm_astroobs_extinction_from_optical_depth_f32(
+            f32::from_bits(0x3f80_0000),
+            &raw mut out,
+            core::ptr::null_mut(),
+        )
     };
     assert_eq!(code, 0);
     let mut wide = 0.0_f64;
     // SAFETY: output is writable and detail is null.
     let code = unsafe {
         rm_astroobs_extinction_from_optical_depth(
-            f64::from(1.0_f32),
+            f64::from(f32::from_bits(0x3f80_0000)),
             &raw mut wide,
             core::ptr::null_mut(),
         )
     };
     assert_eq!(code, 0);
     assert!((f64::from(out) - wide).abs() <= 64.0 * f64::from(f32::EPSILON) * wide.abs().max(1.0));
+}
+
+#[test]
+fn extinction_from_optical_depth_ratio_example() {
+    let mut expected = 0.0_f64;
+    // SAFETY: output is a writable local and detail is null.
+    let code = unsafe {
+        rm_astroobs_extinction_from_optical_depth(1.0, &raw mut expected, core::ptr::null_mut())
+    };
+    assert_eq!(code, 0);
     let mut out = 0.0_f64;
     // SAFETY: output is a writable local and detail is null.
     let code = unsafe {
@@ -1051,6 +1561,16 @@ fn extinction_from_optical_depth_example() {
     };
     assert_eq!(code, 0);
     assert_eq!(out.to_bits(), expected.to_bits());
+}
+
+#[test]
+fn extinction_from_optical_depth_i64_example() {
+    let mut expected = 0.0_f64;
+    // SAFETY: output is a writable local and detail is null.
+    let code = unsafe {
+        rm_astroobs_extinction_from_optical_depth(1.0, &raw mut expected, core::ptr::null_mut())
+    };
+    assert_eq!(code, 0);
     let mut out = 0.0_f64;
     // SAFETY: output is a writable local and detail is null.
     let code = unsafe {
@@ -1061,7 +1581,7 @@ fn extinction_from_optical_depth_example() {
 }
 
 #[test]
-fn optical_depth_from_extinction_example() {
+fn optical_depth_from_extinction_f32_example() {
     let mut expected = 0.0_f64;
     // SAFETY: output is a writable local and detail is null.
     let code = unsafe {
@@ -1071,20 +1591,34 @@ fn optical_depth_from_extinction_example() {
     let mut out = 0.0_f32;
     // SAFETY: output is a writable local and detail is null.
     let code = unsafe {
-        rm_astroobs_optical_depth_from_extinction_f32(2.5_f32, &raw mut out, core::ptr::null_mut())
+        rm_astroobs_optical_depth_from_extinction_f32(
+            f32::from_bits(0x4020_0000),
+            &raw mut out,
+            core::ptr::null_mut(),
+        )
     };
     assert_eq!(code, 0);
     let mut wide = 0.0_f64;
     // SAFETY: output is writable and detail is null.
     let code = unsafe {
         rm_astroobs_optical_depth_from_extinction(
-            f64::from(2.5_f32),
+            f64::from(f32::from_bits(0x4020_0000)),
             &raw mut wide,
             core::ptr::null_mut(),
         )
     };
     assert_eq!(code, 0);
     assert!((f64::from(out) - wide).abs() <= 64.0 * f64::from(f32::EPSILON) * wide.abs().max(1.0));
+}
+
+#[test]
+fn optical_depth_from_extinction_ratio_example() {
+    let mut expected = 0.0_f64;
+    // SAFETY: output is a writable local and detail is null.
+    let code = unsafe {
+        rm_astroobs_optical_depth_from_extinction(2.5, &raw mut expected, core::ptr::null_mut())
+    };
+    assert_eq!(code, 0);
     let mut out = 0.0_f64;
     // SAFETY: output is a writable local and detail is null.
     let code = unsafe {
@@ -1096,6 +1630,16 @@ fn optical_depth_from_extinction_example() {
     };
     assert_eq!(code, 0);
     assert_eq!(out.to_bits(), expected.to_bits());
+}
+
+#[test]
+fn optical_depth_from_extinction_i64_example() {
+    let mut expected = 0.0_f64;
+    // SAFETY: output is a writable local and detail is null.
+    let code = unsafe {
+        rm_astroobs_optical_depth_from_extinction(2.5, &raw mut expected, core::ptr::null_mut())
+    };
+    assert_eq!(code, 0);
     let mut a = 0.0_f64;
     let mut b = 0.0_f64;
     // SAFETY: both calls use writable locals and null details.
@@ -1115,7 +1659,7 @@ fn optical_depth_from_extinction_example() {
 }
 
 #[test]
-fn optical_depth_power_law_example() {
+fn optical_depth_power_law_f32_example() {
     let mut expected = 0.0_f64;
     // SAFETY: output is a writable local and detail is null.
     let code = unsafe {
@@ -1133,10 +1677,10 @@ fn optical_depth_power_law_example() {
     // SAFETY: output is a writable local and detail is null.
     let code = unsafe {
         rm_astroobs_optical_depth_power_law_f32(
-            0.25_f32,
-            0.55_f32,
-            0.55_f32,
-            1.3_f32,
+            f32::from_bits(0x3e80_0000),
+            f32::from_bits(0x3f0c_cccd),
+            f32::from_bits(0x3f0c_cccd),
+            f32::from_bits(0x3fa6_6666),
             &raw mut out,
             core::ptr::null_mut(),
         )
@@ -1146,16 +1690,33 @@ fn optical_depth_power_law_example() {
     // SAFETY: output is writable and detail is null.
     let code = unsafe {
         rm_astroobs_optical_depth_power_law(
-            f64::from(0.25_f32),
-            f64::from(0.55_f32),
-            f64::from(0.55_f32),
-            f64::from(1.3_f32),
+            f64::from(f32::from_bits(0x3e80_0000)),
+            f64::from(f32::from_bits(0x3f0c_cccd)),
+            f64::from(f32::from_bits(0x3f0c_cccd)),
+            f64::from(f32::from_bits(0x3fa6_6666)),
             &raw mut wide,
             core::ptr::null_mut(),
         )
     };
     assert_eq!(code, 0);
     assert!((f64::from(out) - wide).abs() <= 64.0 * f64::from(f32::EPSILON) * wide.abs().max(1.0));
+}
+
+#[test]
+fn optical_depth_power_law_ratio_example() {
+    let mut expected = 0.0_f64;
+    // SAFETY: output is a writable local and detail is null.
+    let code = unsafe {
+        rm_astroobs_optical_depth_power_law(
+            0.25,
+            0.55,
+            0.55,
+            1.3,
+            &raw mut expected,
+            core::ptr::null_mut(),
+        )
+    };
+    assert_eq!(code, 0);
     let mut out = 0.0_f64;
     // SAFETY: output is a writable local and detail is null.
     let code = unsafe {
@@ -1170,6 +1731,23 @@ fn optical_depth_power_law_example() {
     };
     assert_eq!(code, 0);
     assert_eq!(out.to_bits(), expected.to_bits());
+}
+
+#[test]
+fn optical_depth_power_law_i64_example() {
+    let mut expected = 0.0_f64;
+    // SAFETY: output is a writable local and detail is null.
+    let code = unsafe {
+        rm_astroobs_optical_depth_power_law(
+            0.25,
+            0.55,
+            0.55,
+            1.3,
+            &raw mut expected,
+            core::ptr::null_mut(),
+        )
+    };
+    assert_eq!(code, 0);
     let mut a = 0.0_f64;
     let mut b = 0.0_f64;
     // SAFETY: both calls use writable locals and null details.
@@ -1192,7 +1770,7 @@ fn optical_depth_power_law_example() {
 }
 
 #[test]
-fn angstrom_exponent_example() {
+fn angstrom_exponent_f32_example() {
     let mut expected = 0.0_f64;
     // SAFETY: output is a writable local and detail is null.
     let code = unsafe {
@@ -1203,10 +1781,10 @@ fn angstrom_exponent_example() {
     // SAFETY: output is a writable local and detail is null.
     let code = unsafe {
         rm_astroobs_angstrom_exponent_f32(
-            1.0_f32,
-            1.0_f32,
-            0.5_f32,
-            2.0_f32,
+            f32::from_bits(0x3f80_0000),
+            f32::from_bits(0x3f80_0000),
+            f32::from_bits(0x3f00_0000),
+            f32::from_bits(0x4000_0000),
             &raw mut out,
             core::ptr::null_mut(),
         )
@@ -1216,16 +1794,26 @@ fn angstrom_exponent_example() {
     // SAFETY: output is writable and detail is null.
     let code = unsafe {
         rm_astroobs_angstrom_exponent(
-            f64::from(1.0_f32),
-            f64::from(1.0_f32),
-            f64::from(0.5_f32),
-            f64::from(2.0_f32),
+            f64::from(f32::from_bits(0x3f80_0000)),
+            f64::from(f32::from_bits(0x3f80_0000)),
+            f64::from(f32::from_bits(0x3f00_0000)),
+            f64::from(f32::from_bits(0x4000_0000)),
             &raw mut wide,
             core::ptr::null_mut(),
         )
     };
     assert_eq!(code, 0);
     assert!((f64::from(out) - wide).abs() <= 64.0 * f64::from(f32::EPSILON) * wide.abs().max(1.0));
+}
+
+#[test]
+fn angstrom_exponent_ratio_example() {
+    let mut expected = 0.0_f64;
+    // SAFETY: output is a writable local and detail is null.
+    let code = unsafe {
+        rm_astroobs_angstrom_exponent(1.0, 1.0, 0.5, 2.0, &raw mut expected, core::ptr::null_mut())
+    };
+    assert_eq!(code, 0);
     let mut out = 0.0_f64;
     // SAFETY: output is a writable local and detail is null.
     let code = unsafe {
@@ -1240,6 +1828,16 @@ fn angstrom_exponent_example() {
     };
     assert_eq!(code, 0);
     assert_eq!(out.to_bits(), expected.to_bits());
+}
+
+#[test]
+fn angstrom_exponent_i64_example() {
+    let mut expected = 0.0_f64;
+    // SAFETY: output is a writable local and detail is null.
+    let code = unsafe {
+        rm_astroobs_angstrom_exponent(1.0, 1.0, 0.5, 2.0, &raw mut expected, core::ptr::null_mut())
+    };
+    assert_eq!(code, 0);
     let mut a = 0.0_f64;
     let mut b = 0.0_f64;
     // SAFETY: both calls use writable locals and null details.
@@ -1261,7 +1859,7 @@ fn angstrom_exponent_example() {
 }
 
 #[test]
-fn rayleigh_optical_depth_example() {
+fn rayleigh_optical_depth_f32_example() {
     let mut expected = 0.0_f64;
     // SAFETY: output is a writable local and detail is null.
     let code = unsafe {
@@ -1280,11 +1878,11 @@ fn rayleigh_optical_depth_example() {
     // SAFETY: output is a writable local and detail is null.
     let code = unsafe {
         rm_astroobs_rayleigh_optical_depth_f32(
-            0.1_f32,
-            0.5_f32,
-            1.0_f32,
-            900.0_f32,
-            900.0_f32,
+            f32::from_bits(0x3dcc_cccd),
+            f32::from_bits(0x3f00_0000),
+            f32::from_bits(0x3f80_0000),
+            f32::from_bits(0x4461_0000),
+            f32::from_bits(0x4461_0000),
             &raw mut out,
             core::ptr::null_mut(),
         )
@@ -1294,17 +1892,35 @@ fn rayleigh_optical_depth_example() {
     // SAFETY: output is writable and detail is null.
     let code = unsafe {
         rm_astroobs_rayleigh_optical_depth(
-            f64::from(0.1_f32),
-            f64::from(0.5_f32),
-            f64::from(1.0_f32),
-            f64::from(900.0_f32),
-            f64::from(900.0_f32),
+            f64::from(f32::from_bits(0x3dcc_cccd)),
+            f64::from(f32::from_bits(0x3f00_0000)),
+            f64::from(f32::from_bits(0x3f80_0000)),
+            f64::from(f32::from_bits(0x4461_0000)),
+            f64::from(f32::from_bits(0x4461_0000)),
             &raw mut wide,
             core::ptr::null_mut(),
         )
     };
     assert_eq!(code, 0);
     assert!((f64::from(out) - wide).abs() <= 64.0 * f64::from(f32::EPSILON) * wide.abs().max(1.0));
+}
+
+#[test]
+fn rayleigh_optical_depth_ratio_example() {
+    let mut expected = 0.0_f64;
+    // SAFETY: output is a writable local and detail is null.
+    let code = unsafe {
+        rm_astroobs_rayleigh_optical_depth(
+            0.1,
+            0.5,
+            1.0,
+            900.0,
+            900.0,
+            &raw mut expected,
+            core::ptr::null_mut(),
+        )
+    };
+    assert_eq!(code, 0);
     let mut out = 0.0_f64;
     // SAFETY: output is a writable local and detail is null.
     let code = unsafe {
@@ -1320,6 +1936,24 @@ fn rayleigh_optical_depth_example() {
     };
     assert_eq!(code, 0);
     assert_eq!(out.to_bits(), expected.to_bits());
+}
+
+#[test]
+fn rayleigh_optical_depth_i64_example() {
+    let mut expected = 0.0_f64;
+    // SAFETY: output is a writable local and detail is null.
+    let code = unsafe {
+        rm_astroobs_rayleigh_optical_depth(
+            0.1,
+            0.5,
+            1.0,
+            900.0,
+            900.0,
+            &raw mut expected,
+            core::ptr::null_mut(),
+        )
+    };
+    assert_eq!(code, 0);
     let mut a = 0.0_f64;
     let mut b = 0.0_f64;
     // SAFETY: both calls use writable locals and null details.
@@ -1343,23 +1977,40 @@ fn rayleigh_optical_depth_example() {
 }
 
 #[test]
-fn ab_magnitude_example() {
+fn ab_magnitude_f32_example() {
     let mut expected = 0.0_f64;
     // SAFETY: output is a writable local and detail is null.
     let code = unsafe { rm_astroobs_ab_magnitude(1.0, &raw mut expected, core::ptr::null_mut()) };
     assert_eq!(code, 0);
     let mut out = 0.0_f32;
     // SAFETY: output is a writable local and detail is null.
-    let code =
-        unsafe { rm_astroobs_ab_magnitude_f32(1.0_f32, &raw mut out, core::ptr::null_mut()) };
+    let code = unsafe {
+        rm_astroobs_ab_magnitude_f32(
+            f32::from_bits(0x3f80_0000),
+            &raw mut out,
+            core::ptr::null_mut(),
+        )
+    };
     assert_eq!(code, 0);
     let mut wide = 0.0_f64;
     // SAFETY: output is writable and detail is null.
     let code = unsafe {
-        rm_astroobs_ab_magnitude(f64::from(1.0_f32), &raw mut wide, core::ptr::null_mut())
+        rm_astroobs_ab_magnitude(
+            f64::from(f32::from_bits(0x3f80_0000)),
+            &raw mut wide,
+            core::ptr::null_mut(),
+        )
     };
     assert_eq!(code, 0);
     assert!((f64::from(out) - wide).abs() <= 64.0 * f64::from(f32::EPSILON) * wide.abs().max(1.0));
+}
+
+#[test]
+fn ab_magnitude_ratio_example() {
+    let mut expected = 0.0_f64;
+    // SAFETY: output is a writable local and detail is null.
+    let code = unsafe { rm_astroobs_ab_magnitude(1.0, &raw mut expected, core::ptr::null_mut()) };
+    assert_eq!(code, 0);
     let mut out = 0.0_f64;
     // SAFETY: output is a writable local and detail is null.
     let code = unsafe {
@@ -1371,6 +2022,14 @@ fn ab_magnitude_example() {
     };
     assert_eq!(code, 0);
     assert_eq!(out.to_bits(), expected.to_bits());
+}
+
+#[test]
+fn ab_magnitude_i64_example() {
+    let mut expected = 0.0_f64;
+    // SAFETY: output is a writable local and detail is null.
+    let code = unsafe { rm_astroobs_ab_magnitude(1.0, &raw mut expected, core::ptr::null_mut()) };
+    assert_eq!(code, 0);
     let mut out = 0.0_f64;
     // SAFETY: output is a writable local and detail is null.
     let code = unsafe { rm_astroobs_ab_magnitude_i64(1, &raw mut out, core::ptr::null_mut()) };
@@ -1379,7 +2038,7 @@ fn ab_magnitude_example() {
 }
 
 #[test]
-fn flux_density_from_ab_example() {
+fn flux_density_from_ab_f32_example() {
     let mut expected = 0.0_f64;
     // SAFETY: output is a writable local and detail is null.
     let code =
@@ -1388,16 +2047,33 @@ fn flux_density_from_ab_example() {
     let mut out = 0.0_f32;
     // SAFETY: output is a writable local and detail is null.
     let code = unsafe {
-        rm_astroobs_flux_density_from_ab_f32(8.9_f32, &raw mut out, core::ptr::null_mut())
+        rm_astroobs_flux_density_from_ab_f32(
+            f32::from_bits(0x410e_6666),
+            &raw mut out,
+            core::ptr::null_mut(),
+        )
     };
     assert_eq!(code, 0);
     let mut wide = 0.0_f64;
     // SAFETY: output is writable and detail is null.
     let code = unsafe {
-        rm_astroobs_flux_density_from_ab(f64::from(8.9_f32), &raw mut wide, core::ptr::null_mut())
+        rm_astroobs_flux_density_from_ab(
+            f64::from(f32::from_bits(0x410e_6666)),
+            &raw mut wide,
+            core::ptr::null_mut(),
+        )
     };
     assert_eq!(code, 0);
     assert!((f64::from(out) - wide).abs() <= 64.0 * f64::from(f32::EPSILON) * wide.abs().max(1.0));
+}
+
+#[test]
+fn flux_density_from_ab_ratio_example() {
+    let mut expected = 0.0_f64;
+    // SAFETY: output is a writable local and detail is null.
+    let code =
+        unsafe { rm_astroobs_flux_density_from_ab(8.9, &raw mut expected, core::ptr::null_mut()) };
+    assert_eq!(code, 0);
     let mut out = 0.0_f64;
     // SAFETY: output is a writable local and detail is null.
     let code = unsafe {
@@ -1409,6 +2085,15 @@ fn flux_density_from_ab_example() {
     };
     assert_eq!(code, 0);
     assert_eq!(out.to_bits(), expected.to_bits());
+}
+
+#[test]
+fn flux_density_from_ab_i64_example() {
+    let mut expected = 0.0_f64;
+    // SAFETY: output is a writable local and detail is null.
+    let code =
+        unsafe { rm_astroobs_flux_density_from_ab(8.9, &raw mut expected, core::ptr::null_mut()) };
+    assert_eq!(code, 0);
     let mut a = 0.0_f64;
     let mut b = 0.0_f64;
     // SAFETY: both calls use writable locals and null details.
@@ -1426,23 +2111,40 @@ fn flux_density_from_ab_example() {
 }
 
 #[test]
-fn st_magnitude_example() {
+fn st_magnitude_f32_example() {
     let mut expected = 0.0_f64;
     // SAFETY: output is a writable local and detail is null.
     let code = unsafe { rm_astroobs_st_magnitude(1.0, &raw mut expected, core::ptr::null_mut()) };
     assert_eq!(code, 0);
     let mut out = 0.0_f32;
     // SAFETY: output is a writable local and detail is null.
-    let code =
-        unsafe { rm_astroobs_st_magnitude_f32(1.0_f32, &raw mut out, core::ptr::null_mut()) };
+    let code = unsafe {
+        rm_astroobs_st_magnitude_f32(
+            f32::from_bits(0x3f80_0000),
+            &raw mut out,
+            core::ptr::null_mut(),
+        )
+    };
     assert_eq!(code, 0);
     let mut wide = 0.0_f64;
     // SAFETY: output is writable and detail is null.
     let code = unsafe {
-        rm_astroobs_st_magnitude(f64::from(1.0_f32), &raw mut wide, core::ptr::null_mut())
+        rm_astroobs_st_magnitude(
+            f64::from(f32::from_bits(0x3f80_0000)),
+            &raw mut wide,
+            core::ptr::null_mut(),
+        )
     };
     assert_eq!(code, 0);
     assert!((f64::from(out) - wide).abs() <= 64.0 * f64::from(f32::EPSILON) * wide.abs().max(1.0));
+}
+
+#[test]
+fn st_magnitude_ratio_example() {
+    let mut expected = 0.0_f64;
+    // SAFETY: output is a writable local and detail is null.
+    let code = unsafe { rm_astroobs_st_magnitude(1.0, &raw mut expected, core::ptr::null_mut()) };
+    assert_eq!(code, 0);
     let mut out = 0.0_f64;
     // SAFETY: output is a writable local and detail is null.
     let code = unsafe {
@@ -1454,6 +2156,14 @@ fn st_magnitude_example() {
     };
     assert_eq!(code, 0);
     assert_eq!(out.to_bits(), expected.to_bits());
+}
+
+#[test]
+fn st_magnitude_i64_example() {
+    let mut expected = 0.0_f64;
+    // SAFETY: output is a writable local and detail is null.
+    let code = unsafe { rm_astroobs_st_magnitude(1.0, &raw mut expected, core::ptr::null_mut()) };
+    assert_eq!(code, 0);
     let mut out = 0.0_f64;
     // SAFETY: output is a writable local and detail is null.
     let code = unsafe { rm_astroobs_st_magnitude_i64(1, &raw mut out, core::ptr::null_mut()) };
@@ -1462,7 +2172,7 @@ fn st_magnitude_example() {
 }
 
 #[test]
-fn flux_density_from_st_example() {
+fn flux_density_from_st_f32_example() {
     let mut expected = 0.0_f64;
     // SAFETY: output is a writable local and detail is null.
     let code =
@@ -1471,16 +2181,33 @@ fn flux_density_from_st_example() {
     let mut out = 0.0_f32;
     // SAFETY: output is a writable local and detail is null.
     let code = unsafe {
-        rm_astroobs_flux_density_from_st_f32(21.1_f32, &raw mut out, core::ptr::null_mut())
+        rm_astroobs_flux_density_from_st_f32(
+            f32::from_bits(0x41a8_cccd),
+            &raw mut out,
+            core::ptr::null_mut(),
+        )
     };
     assert_eq!(code, 0);
     let mut wide = 0.0_f64;
     // SAFETY: output is writable and detail is null.
     let code = unsafe {
-        rm_astroobs_flux_density_from_st(f64::from(21.1_f32), &raw mut wide, core::ptr::null_mut())
+        rm_astroobs_flux_density_from_st(
+            f64::from(f32::from_bits(0x41a8_cccd)),
+            &raw mut wide,
+            core::ptr::null_mut(),
+        )
     };
     assert_eq!(code, 0);
     assert!((f64::from(out) - wide).abs() <= 64.0 * f64::from(f32::EPSILON) * wide.abs().max(1.0));
+}
+
+#[test]
+fn flux_density_from_st_ratio_example() {
+    let mut expected = 0.0_f64;
+    // SAFETY: output is a writable local and detail is null.
+    let code =
+        unsafe { rm_astroobs_flux_density_from_st(21.1, &raw mut expected, core::ptr::null_mut()) };
+    assert_eq!(code, 0);
     let mut out = 0.0_f64;
     // SAFETY: output is a writable local and detail is null.
     let code = unsafe {
@@ -1492,6 +2219,15 @@ fn flux_density_from_st_example() {
     };
     assert_eq!(code, 0);
     assert_eq!(out.to_bits(), expected.to_bits());
+}
+
+#[test]
+fn flux_density_from_st_i64_example() {
+    let mut expected = 0.0_f64;
+    // SAFETY: output is a writable local and detail is null.
+    let code =
+        unsafe { rm_astroobs_flux_density_from_st(21.1, &raw mut expected, core::ptr::null_mut()) };
+    assert_eq!(code, 0);
     let mut a = 0.0_f64;
     let mut b = 0.0_f64;
     // SAFETY: both calls use writable locals and null details.
@@ -1509,7 +2245,7 @@ fn flux_density_from_st_example() {
 }
 
 #[test]
-fn flux_nu_from_lambda_example() {
+fn flux_nu_from_lambda_f32_example() {
     let mut expected = 0.0_f64;
     // SAFETY: output is a writable local and detail is null.
     let code = unsafe {
@@ -1520,8 +2256,8 @@ fn flux_nu_from_lambda_example() {
     // SAFETY: output is a writable local and detail is null.
     let code = unsafe {
         rm_astroobs_flux_nu_from_lambda_f32(
-            1.0_f32,
-            5_000.0_f32,
+            f32::from_bits(0x3f80_0000),
+            f32::from_bits(0x459c_4000),
             &raw mut out,
             core::ptr::null_mut(),
         )
@@ -1531,14 +2267,24 @@ fn flux_nu_from_lambda_example() {
     // SAFETY: output is writable and detail is null.
     let code = unsafe {
         rm_astroobs_flux_nu_from_lambda(
-            f64::from(1.0_f32),
-            f64::from(5_000.0_f32),
+            f64::from(f32::from_bits(0x3f80_0000)),
+            f64::from(f32::from_bits(0x459c_4000)),
             &raw mut wide,
             core::ptr::null_mut(),
         )
     };
     assert_eq!(code, 0);
     assert!((f64::from(out) - wide).abs() <= 64.0 * f64::from(f32::EPSILON) * wide.abs().max(1.0));
+}
+
+#[test]
+fn flux_nu_from_lambda_ratio_example() {
+    let mut expected = 0.0_f64;
+    // SAFETY: output is a writable local and detail is null.
+    let code = unsafe {
+        rm_astroobs_flux_nu_from_lambda(1.0, 5_000.0, &raw mut expected, core::ptr::null_mut())
+    };
+    assert_eq!(code, 0);
     let mut out = 0.0_f64;
     // SAFETY: output is a writable local and detail is null.
     let code = unsafe {
@@ -1551,6 +2297,16 @@ fn flux_nu_from_lambda_example() {
     };
     assert_eq!(code, 0);
     assert_eq!(out.to_bits(), expected.to_bits());
+}
+
+#[test]
+fn flux_nu_from_lambda_i64_example() {
+    let mut expected = 0.0_f64;
+    // SAFETY: output is a writable local and detail is null.
+    let code = unsafe {
+        rm_astroobs_flux_nu_from_lambda(1.0, 5_000.0, &raw mut expected, core::ptr::null_mut())
+    };
+    assert_eq!(code, 0);
     let mut out = 0.0_f64;
     // SAFETY: output is a writable local and detail is null.
     let code = unsafe {
@@ -1561,7 +2317,7 @@ fn flux_nu_from_lambda_example() {
 }
 
 #[test]
-fn flux_lambda_from_nu_example() {
+fn flux_lambda_from_nu_f32_example() {
     let mut expected = 0.0_f64;
     // SAFETY: output is a writable local and detail is null.
     let code = unsafe {
@@ -1572,8 +2328,8 @@ fn flux_lambda_from_nu_example() {
     // SAFETY: output is a writable local and detail is null.
     let code = unsafe {
         rm_astroobs_flux_lambda_from_nu_f32(
-            1.0_f32,
-            5_000.0_f32,
+            f32::from_bits(0x3f80_0000),
+            f32::from_bits(0x459c_4000),
             &raw mut out,
             core::ptr::null_mut(),
         )
@@ -1583,14 +2339,24 @@ fn flux_lambda_from_nu_example() {
     // SAFETY: output is writable and detail is null.
     let code = unsafe {
         rm_astroobs_flux_lambda_from_nu(
-            f64::from(1.0_f32),
-            f64::from(5_000.0_f32),
+            f64::from(f32::from_bits(0x3f80_0000)),
+            f64::from(f32::from_bits(0x459c_4000)),
             &raw mut wide,
             core::ptr::null_mut(),
         )
     };
     assert_eq!(code, 0);
     assert!((f64::from(out) - wide).abs() <= 64.0 * f64::from(f32::EPSILON) * wide.abs().max(1.0));
+}
+
+#[test]
+fn flux_lambda_from_nu_ratio_example() {
+    let mut expected = 0.0_f64;
+    // SAFETY: output is a writable local and detail is null.
+    let code = unsafe {
+        rm_astroobs_flux_lambda_from_nu(1.0, 5_000.0, &raw mut expected, core::ptr::null_mut())
+    };
+    assert_eq!(code, 0);
     let mut out = 0.0_f64;
     // SAFETY: output is a writable local and detail is null.
     let code = unsafe {
@@ -1603,6 +2369,16 @@ fn flux_lambda_from_nu_example() {
     };
     assert_eq!(code, 0);
     assert_eq!(out.to_bits(), expected.to_bits());
+}
+
+#[test]
+fn flux_lambda_from_nu_i64_example() {
+    let mut expected = 0.0_f64;
+    // SAFETY: output is a writable local and detail is null.
+    let code = unsafe {
+        rm_astroobs_flux_lambda_from_nu(1.0, 5_000.0, &raw mut expected, core::ptr::null_mut())
+    };
+    assert_eq!(code, 0);
     let mut out = 0.0_f64;
     // SAFETY: output is a writable local and detail is null.
     let code = unsafe {
@@ -1613,7 +2389,7 @@ fn flux_lambda_from_nu_example() {
 }
 
 #[test]
-fn zenith_distance_example() {
+fn zenith_distance_f32_example() {
     let mut expected = 0.0_f64;
     // SAFETY: output is a writable local and detail is null.
     let code = unsafe {
@@ -1624,9 +2400,9 @@ fn zenith_distance_example() {
     // SAFETY: output is a writable local and detail is null.
     let code = unsafe {
         rm_astroobs_zenith_distance_f32(
-            0.0_f32,
-            0.0_f32,
-            0.0_f32,
+            f32::from_bits(0x0000_0000),
+            f32::from_bits(0x0000_0000),
+            f32::from_bits(0x0000_0000),
             &raw mut out,
             core::ptr::null_mut(),
         )
@@ -1636,15 +2412,25 @@ fn zenith_distance_example() {
     // SAFETY: output is writable and detail is null.
     let code = unsafe {
         rm_astroobs_zenith_distance(
-            f64::from(0.0_f32),
-            f64::from(0.0_f32),
-            f64::from(0.0_f32),
+            f64::from(f32::from_bits(0x0000_0000)),
+            f64::from(f32::from_bits(0x0000_0000)),
+            f64::from(f32::from_bits(0x0000_0000)),
             &raw mut wide,
             core::ptr::null_mut(),
         )
     };
     assert_eq!(code, 0);
     assert!((f64::from(out) - wide).abs() <= 64.0 * f64::from(f32::EPSILON) * wide.abs().max(1.0));
+}
+
+#[test]
+fn zenith_distance_ratio_example() {
+    let mut expected = 0.0_f64;
+    // SAFETY: output is a writable local and detail is null.
+    let code = unsafe {
+        rm_astroobs_zenith_distance(0.0, 0.0, 0.0, &raw mut expected, core::ptr::null_mut())
+    };
+    assert_eq!(code, 0);
     let mut out = 0.0_f64;
     // SAFETY: output is a writable local and detail is null.
     let code = unsafe {
@@ -1658,6 +2444,16 @@ fn zenith_distance_example() {
     };
     assert_eq!(code, 0);
     assert_eq!(out.to_bits(), expected.to_bits());
+}
+
+#[test]
+fn zenith_distance_i64_example() {
+    let mut expected = 0.0_f64;
+    // SAFETY: output is a writable local and detail is null.
+    let code = unsafe {
+        rm_astroobs_zenith_distance(0.0, 0.0, 0.0, &raw mut expected, core::ptr::null_mut())
+    };
+    assert_eq!(code, 0);
     let mut out = 0.0_f64;
     // SAFETY: output is a writable local and detail is null.
     let code =
@@ -1667,7 +2463,7 @@ fn zenith_distance_example() {
 }
 
 #[test]
-fn parallactic_angle_example() {
+fn parallactic_angle_f32_example() {
     let mut expected = 0.0_f64;
     // SAFETY: output is a writable local and detail is null.
     let code = unsafe {
@@ -1678,9 +2474,9 @@ fn parallactic_angle_example() {
     // SAFETY: output is a writable local and detail is null.
     let code = unsafe {
         rm_astroobs_parallactic_angle_f32(
-            0.0_f32,
-            0.0_f32,
-            0.5_f32,
+            f32::from_bits(0x0000_0000),
+            f32::from_bits(0x0000_0000),
+            f32::from_bits(0x3f00_0000),
             &raw mut out,
             core::ptr::null_mut(),
         )
@@ -1690,15 +2486,25 @@ fn parallactic_angle_example() {
     // SAFETY: output is writable and detail is null.
     let code = unsafe {
         rm_astroobs_parallactic_angle(
-            f64::from(0.0_f32),
-            f64::from(0.0_f32),
-            f64::from(0.5_f32),
+            f64::from(f32::from_bits(0x0000_0000)),
+            f64::from(f32::from_bits(0x0000_0000)),
+            f64::from(f32::from_bits(0x3f00_0000)),
             &raw mut wide,
             core::ptr::null_mut(),
         )
     };
     assert_eq!(code, 0);
     assert!((f64::from(out) - wide).abs() <= 64.0 * f64::from(f32::EPSILON) * wide.abs().max(1.0));
+}
+
+#[test]
+fn parallactic_angle_ratio_example() {
+    let mut expected = 0.0_f64;
+    // SAFETY: output is a writable local and detail is null.
+    let code = unsafe {
+        rm_astroobs_parallactic_angle(0.0, 0.0, 0.5, &raw mut expected, core::ptr::null_mut())
+    };
+    assert_eq!(code, 0);
     let mut out = 0.0_f64;
     // SAFETY: output is a writable local and detail is null.
     let code = unsafe {
@@ -1712,6 +2518,16 @@ fn parallactic_angle_example() {
     };
     assert_eq!(code, 0);
     assert_eq!(out.to_bits(), expected.to_bits());
+}
+
+#[test]
+fn parallactic_angle_i64_example() {
+    let mut expected = 0.0_f64;
+    // SAFETY: output is a writable local and detail is null.
+    let code = unsafe {
+        rm_astroobs_parallactic_angle(0.0, 0.0, 0.5, &raw mut expected, core::ptr::null_mut())
+    };
+    assert_eq!(code, 0);
     let mut a = 0.0_f64;
     let mut b = 0.0_f64;
     // SAFETY: both calls use writable locals and null details.
@@ -1732,7 +2548,7 @@ fn parallactic_angle_example() {
 }
 
 #[test]
-fn hour_angle_at_zenith_distance_example() {
+fn hour_angle_at_zenith_distance_f32_example() {
     let mut expected = 0.0_f64;
     // SAFETY: output is a writable local and detail is null.
     let code = unsafe {
@@ -1749,9 +2565,9 @@ fn hour_angle_at_zenith_distance_example() {
     // SAFETY: output is a writable local and detail is null.
     let code = unsafe {
         rm_astroobs_hour_angle_at_zenith_distance_f32(
-            0.5_f32,
-            0.0_f32,
-            0.5_f32,
+            f32::from_bits(0x3f00_0000),
+            f32::from_bits(0x0000_0000),
+            f32::from_bits(0x3f00_0000),
             &raw mut out,
             core::ptr::null_mut(),
         )
@@ -1761,15 +2577,31 @@ fn hour_angle_at_zenith_distance_example() {
     // SAFETY: output is writable and detail is null.
     let code = unsafe {
         rm_astroobs_hour_angle_at_zenith_distance(
-            f64::from(0.5_f32),
-            f64::from(0.0_f32),
-            f64::from(0.5_f32),
+            f64::from(f32::from_bits(0x3f00_0000)),
+            f64::from(f32::from_bits(0x0000_0000)),
+            f64::from(f32::from_bits(0x3f00_0000)),
             &raw mut wide,
             core::ptr::null_mut(),
         )
     };
     assert_eq!(code, 0);
     assert!((f64::from(out) - wide).abs() <= 64.0 * f64::from(f32::EPSILON) * wide.abs().max(1.0));
+}
+
+#[test]
+fn hour_angle_at_zenith_distance_ratio_example() {
+    let mut expected = 0.0_f64;
+    // SAFETY: output is a writable local and detail is null.
+    let code = unsafe {
+        rm_astroobs_hour_angle_at_zenith_distance(
+            0.5,
+            0.0,
+            0.5,
+            &raw mut expected,
+            core::ptr::null_mut(),
+        )
+    };
+    assert_eq!(code, 0);
     let mut out = 0.0_f64;
     // SAFETY: output is a writable local and detail is null.
     let code = unsafe {
@@ -1783,6 +2615,22 @@ fn hour_angle_at_zenith_distance_example() {
     };
     assert_eq!(code, 0);
     assert_eq!(out.to_bits(), expected.to_bits());
+}
+
+#[test]
+fn hour_angle_at_zenith_distance_i64_example() {
+    let mut expected = 0.0_f64;
+    // SAFETY: output is a writable local and detail is null.
+    let code = unsafe {
+        rm_astroobs_hour_angle_at_zenith_distance(
+            0.5,
+            0.0,
+            0.5,
+            &raw mut expected,
+            core::ptr::null_mut(),
+        )
+    };
+    assert_eq!(code, 0);
     let mut a = 0.0_f64;
     let mut b = 0.0_f64;
     // SAFETY: both calls use writable locals and null details.
@@ -1804,7 +2652,7 @@ fn hour_angle_at_zenith_distance_example() {
 }
 
 #[test]
-fn zenith_distance_rate_example() {
+fn zenith_distance_rate_f32_example() {
     let mut expected = 0.0_f64;
     // SAFETY: output is a writable local and detail is null.
     let code = unsafe {
@@ -1815,9 +2663,9 @@ fn zenith_distance_rate_example() {
     // SAFETY: output is a writable local and detail is null.
     let code = unsafe {
         rm_astroobs_zenith_distance_rate_f32(
-            0.0_f32,
-            0.0_f32,
-            0.5_f32,
+            f32::from_bits(0x0000_0000),
+            f32::from_bits(0x0000_0000),
+            f32::from_bits(0x3f00_0000),
             &raw mut out,
             core::ptr::null_mut(),
         )
@@ -1827,15 +2675,25 @@ fn zenith_distance_rate_example() {
     // SAFETY: output is writable and detail is null.
     let code = unsafe {
         rm_astroobs_zenith_distance_rate(
-            f64::from(0.0_f32),
-            f64::from(0.0_f32),
-            f64::from(0.5_f32),
+            f64::from(f32::from_bits(0x0000_0000)),
+            f64::from(f32::from_bits(0x0000_0000)),
+            f64::from(f32::from_bits(0x3f00_0000)),
             &raw mut wide,
             core::ptr::null_mut(),
         )
     };
     assert_eq!(code, 0);
     assert!((f64::from(out) - wide).abs() <= 64.0 * f64::from(f32::EPSILON) * wide.abs().max(1.0));
+}
+
+#[test]
+fn zenith_distance_rate_ratio_example() {
+    let mut expected = 0.0_f64;
+    // SAFETY: output is a writable local and detail is null.
+    let code = unsafe {
+        rm_astroobs_zenith_distance_rate(0.0, 0.0, 0.5, &raw mut expected, core::ptr::null_mut())
+    };
+    assert_eq!(code, 0);
     let mut out = 0.0_f64;
     // SAFETY: output is a writable local and detail is null.
     let code = unsafe {
@@ -1849,6 +2707,16 @@ fn zenith_distance_rate_example() {
     };
     assert_eq!(code, 0);
     assert_eq!(out.to_bits(), expected.to_bits());
+}
+
+#[test]
+fn zenith_distance_rate_i64_example() {
+    let mut expected = 0.0_f64;
+    // SAFETY: output is a writable local and detail is null.
+    let code = unsafe {
+        rm_astroobs_zenith_distance_rate(0.0, 0.0, 0.5, &raw mut expected, core::ptr::null_mut())
+    };
+    assert_eq!(code, 0);
     let mut a = 0.0_f64;
     let mut b = 0.0_f64;
     // SAFETY: both calls use writable locals and null details.
@@ -1869,7 +2737,7 @@ fn zenith_distance_rate_example() {
 }
 
 #[test]
-fn parallactic_angle_rate_example() {
+fn parallactic_angle_rate_f32_example() {
     let mut expected = 0.0_f64;
     // SAFETY: output is a writable local and detail is null.
     let code = unsafe {
@@ -1880,9 +2748,9 @@ fn parallactic_angle_rate_example() {
     // SAFETY: output is a writable local and detail is null.
     let code = unsafe {
         rm_astroobs_parallactic_angle_rate_f32(
-            0.0_f32,
-            0.0_f32,
-            0.5_f32,
+            f32::from_bits(0x0000_0000),
+            f32::from_bits(0x0000_0000),
+            f32::from_bits(0x3f00_0000),
             &raw mut out,
             core::ptr::null_mut(),
         )
@@ -1892,15 +2760,25 @@ fn parallactic_angle_rate_example() {
     // SAFETY: output is writable and detail is null.
     let code = unsafe {
         rm_astroobs_parallactic_angle_rate(
-            f64::from(0.0_f32),
-            f64::from(0.0_f32),
-            f64::from(0.5_f32),
+            f64::from(f32::from_bits(0x0000_0000)),
+            f64::from(f32::from_bits(0x0000_0000)),
+            f64::from(f32::from_bits(0x3f00_0000)),
             &raw mut wide,
             core::ptr::null_mut(),
         )
     };
     assert_eq!(code, 0);
     assert!((f64::from(out) - wide).abs() <= 64.0 * f64::from(f32::EPSILON) * wide.abs().max(1.0));
+}
+
+#[test]
+fn parallactic_angle_rate_ratio_example() {
+    let mut expected = 0.0_f64;
+    // SAFETY: output is a writable local and detail is null.
+    let code = unsafe {
+        rm_astroobs_parallactic_angle_rate(0.0, 0.0, 0.5, &raw mut expected, core::ptr::null_mut())
+    };
+    assert_eq!(code, 0);
     let mut out = 0.0_f64;
     // SAFETY: output is a writable local and detail is null.
     let code = unsafe {
@@ -1914,6 +2792,16 @@ fn parallactic_angle_rate_example() {
     };
     assert_eq!(code, 0);
     assert_eq!(out.to_bits(), expected.to_bits());
+}
+
+#[test]
+fn parallactic_angle_rate_i64_example() {
+    let mut expected = 0.0_f64;
+    // SAFETY: output is a writable local and detail is null.
+    let code = unsafe {
+        rm_astroobs_parallactic_angle_rate(0.0, 0.0, 0.5, &raw mut expected, core::ptr::null_mut())
+    };
+    assert_eq!(code, 0);
     let mut a = 0.0_f64;
     let mut b = 0.0_f64;
     // SAFETY: both calls use writable locals and null details.
@@ -1935,7 +2823,7 @@ fn parallactic_angle_rate_example() {
 }
 
 #[test]
-fn magnitude_from_flux_ratio_example() {
+fn magnitude_from_flux_ratio_f32_example() {
     let mut expected = 0.0_f64;
     // SAFETY: output is a writable local and detail is null.
     let code = unsafe {
@@ -1945,20 +2833,34 @@ fn magnitude_from_flux_ratio_example() {
     let mut out = 0.0_f32;
     // SAFETY: output is a writable local and detail is null.
     let code = unsafe {
-        rm_astroobs_magnitude_from_flux_ratio_f32(100.0_f32, &raw mut out, core::ptr::null_mut())
+        rm_astroobs_magnitude_from_flux_ratio_f32(
+            f32::from_bits(0x42c8_0000),
+            &raw mut out,
+            core::ptr::null_mut(),
+        )
     };
     assert_eq!(code, 0);
     let mut wide = 0.0_f64;
     // SAFETY: output is writable and detail is null.
     let code = unsafe {
         rm_astroobs_magnitude_from_flux_ratio(
-            f64::from(100.0_f32),
+            f64::from(f32::from_bits(0x42c8_0000)),
             &raw mut wide,
             core::ptr::null_mut(),
         )
     };
     assert_eq!(code, 0);
     assert!((f64::from(out) - wide).abs() <= 64.0 * f64::from(f32::EPSILON) * wide.abs().max(1.0));
+}
+
+#[test]
+fn magnitude_from_flux_ratio_ratio_example() {
+    let mut expected = 0.0_f64;
+    // SAFETY: output is a writable local and detail is null.
+    let code = unsafe {
+        rm_astroobs_magnitude_from_flux_ratio(100.0, &raw mut expected, core::ptr::null_mut())
+    };
+    assert_eq!(code, 0);
     let mut out = 0.0_f64;
     // SAFETY: output is a writable local and detail is null.
     let code = unsafe {
@@ -1970,6 +2872,16 @@ fn magnitude_from_flux_ratio_example() {
     };
     assert_eq!(code, 0);
     assert_eq!(out.to_bits(), expected.to_bits());
+}
+
+#[test]
+fn magnitude_from_flux_ratio_i64_example() {
+    let mut expected = 0.0_f64;
+    // SAFETY: output is a writable local and detail is null.
+    let code = unsafe {
+        rm_astroobs_magnitude_from_flux_ratio(100.0, &raw mut expected, core::ptr::null_mut())
+    };
+    assert_eq!(code, 0);
     let mut out = 0.0_f64;
     // SAFETY: output is a writable local and detail is null.
     let code = unsafe {
@@ -1980,7 +2892,7 @@ fn magnitude_from_flux_ratio_example() {
 }
 
 #[test]
-fn flux_ratio_from_magnitude_example() {
+fn flux_ratio_from_magnitude_f32_example() {
     let mut expected = 0.0_f64;
     // SAFETY: output is a writable local and detail is null.
     let code = unsafe {
@@ -1990,20 +2902,34 @@ fn flux_ratio_from_magnitude_example() {
     let mut out = 0.0_f32;
     // SAFETY: output is a writable local and detail is null.
     let code = unsafe {
-        rm_astroobs_flux_ratio_from_magnitude_f32(2.5_f32, &raw mut out, core::ptr::null_mut())
+        rm_astroobs_flux_ratio_from_magnitude_f32(
+            f32::from_bits(0x4020_0000),
+            &raw mut out,
+            core::ptr::null_mut(),
+        )
     };
     assert_eq!(code, 0);
     let mut wide = 0.0_f64;
     // SAFETY: output is writable and detail is null.
     let code = unsafe {
         rm_astroobs_flux_ratio_from_magnitude(
-            f64::from(2.5_f32),
+            f64::from(f32::from_bits(0x4020_0000)),
             &raw mut wide,
             core::ptr::null_mut(),
         )
     };
     assert_eq!(code, 0);
     assert!((f64::from(out) - wide).abs() <= 64.0 * f64::from(f32::EPSILON) * wide.abs().max(1.0));
+}
+
+#[test]
+fn flux_ratio_from_magnitude_ratio_example() {
+    let mut expected = 0.0_f64;
+    // SAFETY: output is a writable local and detail is null.
+    let code = unsafe {
+        rm_astroobs_flux_ratio_from_magnitude(2.5, &raw mut expected, core::ptr::null_mut())
+    };
+    assert_eq!(code, 0);
     let mut out = 0.0_f64;
     // SAFETY: output is a writable local and detail is null.
     let code = unsafe {
@@ -2015,6 +2941,16 @@ fn flux_ratio_from_magnitude_example() {
     };
     assert_eq!(code, 0);
     assert_eq!(out.to_bits(), expected.to_bits());
+}
+
+#[test]
+fn flux_ratio_from_magnitude_i64_example() {
+    let mut expected = 0.0_f64;
+    // SAFETY: output is a writable local and detail is null.
+    let code = unsafe {
+        rm_astroobs_flux_ratio_from_magnitude(2.5, &raw mut expected, core::ptr::null_mut())
+    };
+    assert_eq!(code, 0);
     let mut a = 0.0_f64;
     let mut b = 0.0_f64;
     // SAFETY: both calls use writable locals and null details.
@@ -2033,7 +2969,7 @@ fn flux_ratio_from_magnitude_example() {
 }
 
 #[test]
-fn magnitude_sum_example() {
+fn magnitude_sum_f32_example() {
     let mut expected = 0.0_f64;
     // SAFETY: output is a writable local and detail is null.
     let code =
@@ -2042,21 +2978,35 @@ fn magnitude_sum_example() {
     let mut out = 0.0_f32;
     // SAFETY: output is a writable local and detail is null.
     let code = unsafe {
-        rm_astroobs_magnitude_sum_f32(10.0_f32, 10.0_f32, &raw mut out, core::ptr::null_mut())
+        rm_astroobs_magnitude_sum_f32(
+            f32::from_bits(0x4120_0000),
+            f32::from_bits(0x4120_0000),
+            &raw mut out,
+            core::ptr::null_mut(),
+        )
     };
     assert_eq!(code, 0);
     let mut wide = 0.0_f64;
     // SAFETY: output is writable and detail is null.
     let code = unsafe {
         rm_astroobs_magnitude_sum(
-            f64::from(10.0_f32),
-            f64::from(10.0_f32),
+            f64::from(f32::from_bits(0x4120_0000)),
+            f64::from(f32::from_bits(0x4120_0000)),
             &raw mut wide,
             core::ptr::null_mut(),
         )
     };
     assert_eq!(code, 0);
     assert!((f64::from(out) - wide).abs() <= 64.0 * f64::from(f32::EPSILON) * wide.abs().max(1.0));
+}
+
+#[test]
+fn magnitude_sum_ratio_example() {
+    let mut expected = 0.0_f64;
+    // SAFETY: output is a writable local and detail is null.
+    let code =
+        unsafe { rm_astroobs_magnitude_sum(10.0, 10.0, &raw mut expected, core::ptr::null_mut()) };
+    assert_eq!(code, 0);
     let mut out = 0.0_f64;
     // SAFETY: output is a writable local and detail is null.
     let code = unsafe {
@@ -2069,6 +3019,15 @@ fn magnitude_sum_example() {
     };
     assert_eq!(code, 0);
     assert_eq!(out.to_bits(), expected.to_bits());
+}
+
+#[test]
+fn magnitude_sum_i64_example() {
+    let mut expected = 0.0_f64;
+    // SAFETY: output is a writable local and detail is null.
+    let code =
+        unsafe { rm_astroobs_magnitude_sum(10.0, 10.0, &raw mut expected, core::ptr::null_mut()) };
+    assert_eq!(code, 0);
     let mut out = 0.0_f64;
     // SAFETY: output is a writable local and detail is null.
     let code =
@@ -2078,7 +3037,7 @@ fn magnitude_sum_example() {
 }
 
 #[test]
-fn distance_modulus_example() {
+fn distance_modulus_f32_example() {
     let mut expected = 0.0_f64;
     // SAFETY: output is a writable local and detail is null.
     let code =
@@ -2086,16 +3045,34 @@ fn distance_modulus_example() {
     assert_eq!(code, 0);
     let mut out = 0.0_f32;
     // SAFETY: output is a writable local and detail is null.
-    let code =
-        unsafe { rm_astroobs_distance_modulus_f32(100.0_f32, &raw mut out, core::ptr::null_mut()) };
+    let code = unsafe {
+        rm_astroobs_distance_modulus_f32(
+            f32::from_bits(0x42c8_0000),
+            &raw mut out,
+            core::ptr::null_mut(),
+        )
+    };
     assert_eq!(code, 0);
     let mut wide = 0.0_f64;
     // SAFETY: output is writable and detail is null.
     let code = unsafe {
-        rm_astroobs_distance_modulus(f64::from(100.0_f32), &raw mut wide, core::ptr::null_mut())
+        rm_astroobs_distance_modulus(
+            f64::from(f32::from_bits(0x42c8_0000)),
+            &raw mut wide,
+            core::ptr::null_mut(),
+        )
     };
     assert_eq!(code, 0);
     assert!((f64::from(out) - wide).abs() <= 64.0 * f64::from(f32::EPSILON) * wide.abs().max(1.0));
+}
+
+#[test]
+fn distance_modulus_ratio_example() {
+    let mut expected = 0.0_f64;
+    // SAFETY: output is a writable local and detail is null.
+    let code =
+        unsafe { rm_astroobs_distance_modulus(100.0, &raw mut expected, core::ptr::null_mut()) };
+    assert_eq!(code, 0);
     let mut out = 0.0_f64;
     // SAFETY: output is a writable local and detail is null.
     let code = unsafe {
@@ -2107,6 +3084,15 @@ fn distance_modulus_example() {
     };
     assert_eq!(code, 0);
     assert_eq!(out.to_bits(), expected.to_bits());
+}
+
+#[test]
+fn distance_modulus_i64_example() {
+    let mut expected = 0.0_f64;
+    // SAFETY: output is a writable local and detail is null.
+    let code =
+        unsafe { rm_astroobs_distance_modulus(100.0, &raw mut expected, core::ptr::null_mut()) };
+    assert_eq!(code, 0);
     let mut out = 0.0_f64;
     // SAFETY: output is a writable local and detail is null.
     let code =
@@ -2116,7 +3102,7 @@ fn distance_modulus_example() {
 }
 
 #[test]
-fn distance_from_modulus_example() {
+fn distance_from_modulus_f32_example() {
     let mut expected = 0.0_f64;
     // SAFETY: output is a writable local and detail is null.
     let code =
@@ -2125,16 +3111,33 @@ fn distance_from_modulus_example() {
     let mut out = 0.0_f32;
     // SAFETY: output is a writable local and detail is null.
     let code = unsafe {
-        rm_astroobs_distance_from_modulus_f32(5.0_f32, &raw mut out, core::ptr::null_mut())
+        rm_astroobs_distance_from_modulus_f32(
+            f32::from_bits(0x40a0_0000),
+            &raw mut out,
+            core::ptr::null_mut(),
+        )
     };
     assert_eq!(code, 0);
     let mut wide = 0.0_f64;
     // SAFETY: output is writable and detail is null.
     let code = unsafe {
-        rm_astroobs_distance_from_modulus(f64::from(5.0_f32), &raw mut wide, core::ptr::null_mut())
+        rm_astroobs_distance_from_modulus(
+            f64::from(f32::from_bits(0x40a0_0000)),
+            &raw mut wide,
+            core::ptr::null_mut(),
+        )
     };
     assert_eq!(code, 0);
     assert!((f64::from(out) - wide).abs() <= 64.0 * f64::from(f32::EPSILON) * wide.abs().max(1.0));
+}
+
+#[test]
+fn distance_from_modulus_ratio_example() {
+    let mut expected = 0.0_f64;
+    // SAFETY: output is a writable local and detail is null.
+    let code =
+        unsafe { rm_astroobs_distance_from_modulus(5.0, &raw mut expected, core::ptr::null_mut()) };
+    assert_eq!(code, 0);
     let mut out = 0.0_f64;
     // SAFETY: output is a writable local and detail is null.
     let code = unsafe {
@@ -2146,6 +3149,15 @@ fn distance_from_modulus_example() {
     };
     assert_eq!(code, 0);
     assert_eq!(out.to_bits(), expected.to_bits());
+}
+
+#[test]
+fn distance_from_modulus_i64_example() {
+    let mut expected = 0.0_f64;
+    // SAFETY: output is a writable local and detail is null.
+    let code =
+        unsafe { rm_astroobs_distance_from_modulus(5.0, &raw mut expected, core::ptr::null_mut()) };
+    assert_eq!(code, 0);
     let mut out = 0.0_f64;
     // SAFETY: output is a writable local and detail is null.
     let code =
@@ -2155,7 +3167,7 @@ fn distance_from_modulus_example() {
 }
 
 #[test]
-fn absolute_magnitude_example() {
+fn absolute_magnitude_f32_example() {
     let mut expected = 0.0_f64;
     // SAFETY: output is a writable local and detail is null.
     let code = unsafe {
@@ -2165,21 +3177,36 @@ fn absolute_magnitude_example() {
     let mut out = 0.0_f32;
     // SAFETY: output is a writable local and detail is null.
     let code = unsafe {
-        rm_astroobs_absolute_magnitude_f32(12.0_f32, 100.0_f32, &raw mut out, core::ptr::null_mut())
+        rm_astroobs_absolute_magnitude_f32(
+            f32::from_bits(0x4140_0000),
+            f32::from_bits(0x42c8_0000),
+            &raw mut out,
+            core::ptr::null_mut(),
+        )
     };
     assert_eq!(code, 0);
     let mut wide = 0.0_f64;
     // SAFETY: output is writable and detail is null.
     let code = unsafe {
         rm_astroobs_absolute_magnitude(
-            f64::from(12.0_f32),
-            f64::from(100.0_f32),
+            f64::from(f32::from_bits(0x4140_0000)),
+            f64::from(f32::from_bits(0x42c8_0000)),
             &raw mut wide,
             core::ptr::null_mut(),
         )
     };
     assert_eq!(code, 0);
     assert!((f64::from(out) - wide).abs() <= 64.0 * f64::from(f32::EPSILON) * wide.abs().max(1.0));
+}
+
+#[test]
+fn absolute_magnitude_ratio_example() {
+    let mut expected = 0.0_f64;
+    // SAFETY: output is a writable local and detail is null.
+    let code = unsafe {
+        rm_astroobs_absolute_magnitude(12.0, 100.0, &raw mut expected, core::ptr::null_mut())
+    };
+    assert_eq!(code, 0);
     let mut out = 0.0_f64;
     // SAFETY: output is a writable local and detail is null.
     let code = unsafe {
@@ -2192,6 +3219,16 @@ fn absolute_magnitude_example() {
     };
     assert_eq!(code, 0);
     assert_eq!(out.to_bits(), expected.to_bits());
+}
+
+#[test]
+fn absolute_magnitude_i64_example() {
+    let mut expected = 0.0_f64;
+    // SAFETY: output is a writable local and detail is null.
+    let code = unsafe {
+        rm_astroobs_absolute_magnitude(12.0, 100.0, &raw mut expected, core::ptr::null_mut())
+    };
+    assert_eq!(code, 0);
     let mut out = 0.0_f64;
     // SAFETY: output is a writable local and detail is null.
     let code =
@@ -2201,7 +3238,7 @@ fn absolute_magnitude_example() {
 }
 
 #[test]
-fn magnitude_per_pixel_example() {
+fn magnitude_per_pixel_f32_example() {
     let mut expected = 0.0_f64;
     // SAFETY: output is a writable local and detail is null.
     let code = unsafe {
@@ -2211,21 +3248,36 @@ fn magnitude_per_pixel_example() {
     let mut out = 0.0_f32;
     // SAFETY: output is a writable local and detail is null.
     let code = unsafe {
-        rm_astroobs_magnitude_per_pixel_f32(21.0_f32, 4.0_f32, &raw mut out, core::ptr::null_mut())
+        rm_astroobs_magnitude_per_pixel_f32(
+            f32::from_bits(0x41a8_0000),
+            f32::from_bits(0x4080_0000),
+            &raw mut out,
+            core::ptr::null_mut(),
+        )
     };
     assert_eq!(code, 0);
     let mut wide = 0.0_f64;
     // SAFETY: output is writable and detail is null.
     let code = unsafe {
         rm_astroobs_magnitude_per_pixel(
-            f64::from(21.0_f32),
-            f64::from(4.0_f32),
+            f64::from(f32::from_bits(0x41a8_0000)),
+            f64::from(f32::from_bits(0x4080_0000)),
             &raw mut wide,
             core::ptr::null_mut(),
         )
     };
     assert_eq!(code, 0);
     assert!((f64::from(out) - wide).abs() <= 64.0 * f64::from(f32::EPSILON) * wide.abs().max(1.0));
+}
+
+#[test]
+fn magnitude_per_pixel_ratio_example() {
+    let mut expected = 0.0_f64;
+    // SAFETY: output is a writable local and detail is null.
+    let code = unsafe {
+        rm_astroobs_magnitude_per_pixel(21.0, 4.0, &raw mut expected, core::ptr::null_mut())
+    };
+    assert_eq!(code, 0);
     let mut out = 0.0_f64;
     // SAFETY: output is a writable local and detail is null.
     let code = unsafe {
@@ -2238,6 +3290,16 @@ fn magnitude_per_pixel_example() {
     };
     assert_eq!(code, 0);
     assert_eq!(out.to_bits(), expected.to_bits());
+}
+
+#[test]
+fn magnitude_per_pixel_i64_example() {
+    let mut expected = 0.0_f64;
+    // SAFETY: output is a writable local and detail is null.
+    let code = unsafe {
+        rm_astroobs_magnitude_per_pixel(21.0, 4.0, &raw mut expected, core::ptr::null_mut())
+    };
+    assert_eq!(code, 0);
     let mut out = 0.0_f64;
     // SAFETY: output is a writable local and detail is null.
     let code =
@@ -2247,7 +3309,7 @@ fn magnitude_per_pixel_example() {
 }
 
 #[test]
-fn count_rate_example() {
+fn count_rate_f32_example() {
     let mut expected = 0.0_f64;
     // SAFETY: output is a writable local and detail is null.
     let code =
@@ -2256,21 +3318,35 @@ fn count_rate_example() {
     let mut out = 0.0_f32;
     // SAFETY: output is a writable local and detail is null.
     let code = unsafe {
-        rm_astroobs_count_rate_f32(20.0_f32, 25.0_f32, &raw mut out, core::ptr::null_mut())
+        rm_astroobs_count_rate_f32(
+            f32::from_bits(0x41a0_0000),
+            f32::from_bits(0x41c8_0000),
+            &raw mut out,
+            core::ptr::null_mut(),
+        )
     };
     assert_eq!(code, 0);
     let mut wide = 0.0_f64;
     // SAFETY: output is writable and detail is null.
     let code = unsafe {
         rm_astroobs_count_rate(
-            f64::from(20.0_f32),
-            f64::from(25.0_f32),
+            f64::from(f32::from_bits(0x41a0_0000)),
+            f64::from(f32::from_bits(0x41c8_0000)),
             &raw mut wide,
             core::ptr::null_mut(),
         )
     };
     assert_eq!(code, 0);
     assert!((f64::from(out) - wide).abs() <= 64.0 * f64::from(f32::EPSILON) * wide.abs().max(1.0));
+}
+
+#[test]
+fn count_rate_ratio_example() {
+    let mut expected = 0.0_f64;
+    // SAFETY: output is a writable local and detail is null.
+    let code =
+        unsafe { rm_astroobs_count_rate(20.0, 25.0, &raw mut expected, core::ptr::null_mut()) };
+    assert_eq!(code, 0);
     let mut out = 0.0_f64;
     // SAFETY: output is a writable local and detail is null.
     let code = unsafe {
@@ -2283,6 +3359,15 @@ fn count_rate_example() {
     };
     assert_eq!(code, 0);
     assert_eq!(out.to_bits(), expected.to_bits());
+}
+
+#[test]
+fn count_rate_i64_example() {
+    let mut expected = 0.0_f64;
+    // SAFETY: output is a writable local and detail is null.
+    let code =
+        unsafe { rm_astroobs_count_rate(20.0, 25.0, &raw mut expected, core::ptr::null_mut()) };
+    assert_eq!(code, 0);
     let mut out = 0.0_f64;
     // SAFETY: output is a writable local and detail is null.
     let code = unsafe { rm_astroobs_count_rate_i64(20, 25, &raw mut out, core::ptr::null_mut()) };
@@ -2291,7 +3376,7 @@ fn count_rate_example() {
 }
 
 #[test]
-fn surface_brightness_example() {
+fn surface_brightness_f32_example() {
     let mut expected = 0.0_f64;
     // SAFETY: output is a writable local and detail is null.
     let code = unsafe {
@@ -2301,21 +3386,36 @@ fn surface_brightness_example() {
     let mut out = 0.0_f32;
     // SAFETY: output is a writable local and detail is null.
     let code = unsafe {
-        rm_astroobs_surface_brightness_f32(20.0_f32, 4.0_f32, &raw mut out, core::ptr::null_mut())
+        rm_astroobs_surface_brightness_f32(
+            f32::from_bits(0x41a0_0000),
+            f32::from_bits(0x4080_0000),
+            &raw mut out,
+            core::ptr::null_mut(),
+        )
     };
     assert_eq!(code, 0);
     let mut wide = 0.0_f64;
     // SAFETY: output is writable and detail is null.
     let code = unsafe {
         rm_astroobs_surface_brightness(
-            f64::from(20.0_f32),
-            f64::from(4.0_f32),
+            f64::from(f32::from_bits(0x41a0_0000)),
+            f64::from(f32::from_bits(0x4080_0000)),
             &raw mut wide,
             core::ptr::null_mut(),
         )
     };
     assert_eq!(code, 0);
     assert!((f64::from(out) - wide).abs() <= 64.0 * f64::from(f32::EPSILON) * wide.abs().max(1.0));
+}
+
+#[test]
+fn surface_brightness_ratio_example() {
+    let mut expected = 0.0_f64;
+    // SAFETY: output is a writable local and detail is null.
+    let code = unsafe {
+        rm_astroobs_surface_brightness(20.0, 4.0, &raw mut expected, core::ptr::null_mut())
+    };
+    assert_eq!(code, 0);
     let mut out = 0.0_f64;
     // SAFETY: output is a writable local and detail is null.
     let code = unsafe {
@@ -2328,6 +3428,16 @@ fn surface_brightness_example() {
     };
     assert_eq!(code, 0);
     assert_eq!(out.to_bits(), expected.to_bits());
+}
+
+#[test]
+fn surface_brightness_i64_example() {
+    let mut expected = 0.0_f64;
+    // SAFETY: output is a writable local and detail is null.
+    let code = unsafe {
+        rm_astroobs_surface_brightness(20.0, 4.0, &raw mut expected, core::ptr::null_mut())
+    };
+    assert_eq!(code, 0);
     let mut out = 0.0_f64;
     // SAFETY: output is a writable local and detail is null.
     let code =
@@ -2337,7 +3447,7 @@ fn surface_brightness_example() {
 }
 
 #[test]
-fn apparent_magnitude_example() {
+fn apparent_magnitude_f32_example() {
     let mut expected = 0.0_f64;
     // SAFETY: output is a writable local and detail is null.
     let code = unsafe {
@@ -2347,21 +3457,36 @@ fn apparent_magnitude_example() {
     let mut out = 0.0_f32;
     // SAFETY: output is a writable local and detail is null.
     let code = unsafe {
-        rm_astroobs_apparent_magnitude_f32(5.0_f32, 100.0_f32, &raw mut out, core::ptr::null_mut())
+        rm_astroobs_apparent_magnitude_f32(
+            f32::from_bits(0x40a0_0000),
+            f32::from_bits(0x42c8_0000),
+            &raw mut out,
+            core::ptr::null_mut(),
+        )
     };
     assert_eq!(code, 0);
     let mut wide = 0.0_f64;
     // SAFETY: output is writable and detail is null.
     let code = unsafe {
         rm_astroobs_apparent_magnitude(
-            f64::from(5.0_f32),
-            f64::from(100.0_f32),
+            f64::from(f32::from_bits(0x40a0_0000)),
+            f64::from(f32::from_bits(0x42c8_0000)),
             &raw mut wide,
             core::ptr::null_mut(),
         )
     };
     assert_eq!(code, 0);
     assert!((f64::from(out) - wide).abs() <= 64.0 * f64::from(f32::EPSILON) * wide.abs().max(1.0));
+}
+
+#[test]
+fn apparent_magnitude_ratio_example() {
+    let mut expected = 0.0_f64;
+    // SAFETY: output is a writable local and detail is null.
+    let code = unsafe {
+        rm_astroobs_apparent_magnitude(5.0, 100.0, &raw mut expected, core::ptr::null_mut())
+    };
+    assert_eq!(code, 0);
     let mut out = 0.0_f64;
     // SAFETY: output is a writable local and detail is null.
     let code = unsafe {
@@ -2374,6 +3499,16 @@ fn apparent_magnitude_example() {
     };
     assert_eq!(code, 0);
     assert_eq!(out.to_bits(), expected.to_bits());
+}
+
+#[test]
+fn apparent_magnitude_i64_example() {
+    let mut expected = 0.0_f64;
+    // SAFETY: output is a writable local and detail is null.
+    let code = unsafe {
+        rm_astroobs_apparent_magnitude(5.0, 100.0, &raw mut expected, core::ptr::null_mut())
+    };
+    assert_eq!(code, 0);
     let mut out = 0.0_f64;
     // SAFETY: output is a writable local and detail is null.
     let code =
@@ -2383,7 +3518,7 @@ fn apparent_magnitude_example() {
 }
 
 #[test]
-fn magnitude_error_from_snr_example() {
+fn magnitude_error_from_snr_f32_example() {
     let mut expected = 0.0_f64;
     // SAFETY: output is a writable local and detail is null.
     let code = unsafe {
@@ -2393,20 +3528,34 @@ fn magnitude_error_from_snr_example() {
     let mut out = 0.0_f32;
     // SAFETY: output is a writable local and detail is null.
     let code = unsafe {
-        rm_astroobs_magnitude_error_from_snr_f32(100.0_f32, &raw mut out, core::ptr::null_mut())
+        rm_astroobs_magnitude_error_from_snr_f32(
+            f32::from_bits(0x42c8_0000),
+            &raw mut out,
+            core::ptr::null_mut(),
+        )
     };
     assert_eq!(code, 0);
     let mut wide = 0.0_f64;
     // SAFETY: output is writable and detail is null.
     let code = unsafe {
         rm_astroobs_magnitude_error_from_snr(
-            f64::from(100.0_f32),
+            f64::from(f32::from_bits(0x42c8_0000)),
             &raw mut wide,
             core::ptr::null_mut(),
         )
     };
     assert_eq!(code, 0);
     assert!((f64::from(out) - wide).abs() <= 64.0 * f64::from(f32::EPSILON) * wide.abs().max(1.0));
+}
+
+#[test]
+fn magnitude_error_from_snr_ratio_example() {
+    let mut expected = 0.0_f64;
+    // SAFETY: output is a writable local and detail is null.
+    let code = unsafe {
+        rm_astroobs_magnitude_error_from_snr(100.0, &raw mut expected, core::ptr::null_mut())
+    };
+    assert_eq!(code, 0);
     let mut out = 0.0_f64;
     // SAFETY: output is a writable local and detail is null.
     let code = unsafe {
@@ -2418,6 +3567,16 @@ fn magnitude_error_from_snr_example() {
     };
     assert_eq!(code, 0);
     assert_eq!(out.to_bits(), expected.to_bits());
+}
+
+#[test]
+fn magnitude_error_from_snr_i64_example() {
+    let mut expected = 0.0_f64;
+    // SAFETY: output is a writable local and detail is null.
+    let code = unsafe {
+        rm_astroobs_magnitude_error_from_snr(100.0, &raw mut expected, core::ptr::null_mut())
+    };
+    assert_eq!(code, 0);
     let mut out = 0.0_f64;
     // SAFETY: output is a writable local and detail is null.
     let code = unsafe {
@@ -2428,7 +3587,7 @@ fn magnitude_error_from_snr_example() {
 }
 
 #[test]
-fn ozone_column_from_dobson_example() {
+fn ozone_column_from_dobson_f32_example() {
     let mut expected = 0.0_f64;
     // SAFETY: output is a writable local and detail is null.
     let code = unsafe {
@@ -2438,20 +3597,34 @@ fn ozone_column_from_dobson_example() {
     let mut out = 0.0_f32;
     // SAFETY: output is a writable local and detail is null.
     let code = unsafe {
-        rm_astroobs_ozone_column_from_dobson_f32(1.0_f32, &raw mut out, core::ptr::null_mut())
+        rm_astroobs_ozone_column_from_dobson_f32(
+            f32::from_bits(0x3f80_0000),
+            &raw mut out,
+            core::ptr::null_mut(),
+        )
     };
     assert_eq!(code, 0);
     let mut wide = 0.0_f64;
     // SAFETY: output is writable and detail is null.
     let code = unsafe {
         rm_astroobs_ozone_column_from_dobson(
-            f64::from(1.0_f32),
+            f64::from(f32::from_bits(0x3f80_0000)),
             &raw mut wide,
             core::ptr::null_mut(),
         )
     };
     assert_eq!(code, 0);
     assert!((f64::from(out) - wide).abs() <= 64.0 * f64::from(f32::EPSILON) * wide.abs().max(1.0));
+}
+
+#[test]
+fn ozone_column_from_dobson_ratio_example() {
+    let mut expected = 0.0_f64;
+    // SAFETY: output is a writable local and detail is null.
+    let code = unsafe {
+        rm_astroobs_ozone_column_from_dobson(1.0, &raw mut expected, core::ptr::null_mut())
+    };
+    assert_eq!(code, 0);
     let mut out = 0.0_f64;
     // SAFETY: output is a writable local and detail is null.
     let code = unsafe {
@@ -2463,6 +3636,16 @@ fn ozone_column_from_dobson_example() {
     };
     assert_eq!(code, 0);
     assert_eq!(out.to_bits(), expected.to_bits());
+}
+
+#[test]
+fn ozone_column_from_dobson_i64_example() {
+    let mut expected = 0.0_f64;
+    // SAFETY: output is a writable local and detail is null.
+    let code = unsafe {
+        rm_astroobs_ozone_column_from_dobson(1.0, &raw mut expected, core::ptr::null_mut())
+    };
+    assert_eq!(code, 0);
     let mut out = 0.0_f64;
     // SAFETY: output is a writable local and detail is null.
     let code =
@@ -2472,7 +3655,7 @@ fn ozone_column_from_dobson_example() {
 }
 
 #[test]
-fn ozone_optical_depth_example() {
+fn ozone_optical_depth_f32_example() {
     let mut expected = 0.0_f64;
     // SAFETY: output is a writable local and detail is null.
     let code = unsafe {
@@ -2482,21 +3665,36 @@ fn ozone_optical_depth_example() {
     let mut out = 0.0_f32;
     // SAFETY: output is a writable local and detail is null.
     let code = unsafe {
-        rm_astroobs_ozone_optical_depth_f32(3.0_f32, 300.0_f32, &raw mut out, core::ptr::null_mut())
+        rm_astroobs_ozone_optical_depth_f32(
+            f32::from_bits(0x4040_0000),
+            f32::from_bits(0x4396_0000),
+            &raw mut out,
+            core::ptr::null_mut(),
+        )
     };
     assert_eq!(code, 0);
     let mut wide = 0.0_f64;
     // SAFETY: output is writable and detail is null.
     let code = unsafe {
         rm_astroobs_ozone_optical_depth(
-            f64::from(3.0_f32),
-            f64::from(300.0_f32),
+            f64::from(f32::from_bits(0x4040_0000)),
+            f64::from(f32::from_bits(0x4396_0000)),
             &raw mut wide,
             core::ptr::null_mut(),
         )
     };
     assert_eq!(code, 0);
     assert!((f64::from(out) - wide).abs() <= 64.0 * f64::from(f32::EPSILON) * wide.abs().max(1.0));
+}
+
+#[test]
+fn ozone_optical_depth_ratio_example() {
+    let mut expected = 0.0_f64;
+    // SAFETY: output is a writable local and detail is null.
+    let code = unsafe {
+        rm_astroobs_ozone_optical_depth(3.0, 300.0, &raw mut expected, core::ptr::null_mut())
+    };
+    assert_eq!(code, 0);
     let mut out = 0.0_f64;
     // SAFETY: output is a writable local and detail is null.
     let code = unsafe {
@@ -2509,6 +3707,16 @@ fn ozone_optical_depth_example() {
     };
     assert_eq!(code, 0);
     assert_eq!(out.to_bits(), expected.to_bits());
+}
+
+#[test]
+fn ozone_optical_depth_i64_example() {
+    let mut expected = 0.0_f64;
+    // SAFETY: output is a writable local and detail is null.
+    let code = unsafe {
+        rm_astroobs_ozone_optical_depth(3.0, 300.0, &raw mut expected, core::ptr::null_mut())
+    };
+    assert_eq!(code, 0);
     let mut out = 0.0_f64;
     // SAFETY: output is a writable local and detail is null.
     let code =
@@ -2518,7 +3726,7 @@ fn ozone_optical_depth_example() {
 }
 
 #[test]
-fn ozone_extinction_magnitude_example() {
+fn ozone_extinction_magnitude_f32_example() {
     let mut expected = 0.0_f64;
     // SAFETY: output is a writable local and detail is null.
     let code = unsafe {
@@ -2529,8 +3737,8 @@ fn ozone_extinction_magnitude_example() {
     // SAFETY: output is a writable local and detail is null.
     let code = unsafe {
         rm_astroobs_ozone_extinction_magnitude_f32(
-            0.1_f32,
-            2.0_f32,
+            f32::from_bits(0x3dcc_cccd),
+            f32::from_bits(0x4000_0000),
             &raw mut out,
             core::ptr::null_mut(),
         )
@@ -2540,14 +3748,24 @@ fn ozone_extinction_magnitude_example() {
     // SAFETY: output is writable and detail is null.
     let code = unsafe {
         rm_astroobs_ozone_extinction_magnitude(
-            f64::from(0.1_f32),
-            f64::from(2.0_f32),
+            f64::from(f32::from_bits(0x3dcc_cccd)),
+            f64::from(f32::from_bits(0x4000_0000)),
             &raw mut wide,
             core::ptr::null_mut(),
         )
     };
     assert_eq!(code, 0);
     assert!((f64::from(out) - wide).abs() <= 64.0 * f64::from(f32::EPSILON) * wide.abs().max(1.0));
+}
+
+#[test]
+fn ozone_extinction_magnitude_ratio_example() {
+    let mut expected = 0.0_f64;
+    // SAFETY: output is a writable local and detail is null.
+    let code = unsafe {
+        rm_astroobs_ozone_extinction_magnitude(0.1, 2.0, &raw mut expected, core::ptr::null_mut())
+    };
+    assert_eq!(code, 0);
     let mut out = 0.0_f64;
     // SAFETY: output is a writable local and detail is null.
     let code = unsafe {
@@ -2560,6 +3778,16 @@ fn ozone_extinction_magnitude_example() {
     };
     assert_eq!(code, 0);
     assert_eq!(out.to_bits(), expected.to_bits());
+}
+
+#[test]
+fn ozone_extinction_magnitude_i64_example() {
+    let mut expected = 0.0_f64;
+    // SAFETY: output is a writable local and detail is null.
+    let code = unsafe {
+        rm_astroobs_ozone_extinction_magnitude(0.1, 2.0, &raw mut expected, core::ptr::null_mut())
+    };
+    assert_eq!(code, 0);
     let mut a = 0.0_f64;
     let mut b = 0.0_f64;
     // SAFETY: both calls use writable locals and null details.
@@ -2580,22 +3808,40 @@ fn ozone_extinction_magnitude_example() {
 }
 
 #[test]
-fn plate_scale_example() {
+fn plate_scale_f32_example() {
     let mut expected = 0.0_f64;
     // SAFETY: output is a writable local and detail is null.
     let code = unsafe { rm_astroobs_plate_scale(2.0, &raw mut expected, core::ptr::null_mut()) };
     assert_eq!(code, 0);
     let mut out = 0.0_f32;
     // SAFETY: output is a writable local and detail is null.
-    let code = unsafe { rm_astroobs_plate_scale_f32(2.0_f32, &raw mut out, core::ptr::null_mut()) };
+    let code = unsafe {
+        rm_astroobs_plate_scale_f32(
+            f32::from_bits(0x4000_0000),
+            &raw mut out,
+            core::ptr::null_mut(),
+        )
+    };
     assert_eq!(code, 0);
     let mut wide = 0.0_f64;
     // SAFETY: output is writable and detail is null.
     let code = unsafe {
-        rm_astroobs_plate_scale(f64::from(2.0_f32), &raw mut wide, core::ptr::null_mut())
+        rm_astroobs_plate_scale(
+            f64::from(f32::from_bits(0x4000_0000)),
+            &raw mut wide,
+            core::ptr::null_mut(),
+        )
     };
     assert_eq!(code, 0);
     assert!((f64::from(out) - wide).abs() <= 64.0 * f64::from(f32::EPSILON) * wide.abs().max(1.0));
+}
+
+#[test]
+fn plate_scale_ratio_example() {
+    let mut expected = 0.0_f64;
+    // SAFETY: output is a writable local and detail is null.
+    let code = unsafe { rm_astroobs_plate_scale(2.0, &raw mut expected, core::ptr::null_mut()) };
+    assert_eq!(code, 0);
     let mut out = RmRatio { num: 0, den: 1 };
     // SAFETY: output is a writable local and detail is null.
     let code = unsafe {
@@ -2607,6 +3853,14 @@ fn plate_scale_example() {
     };
     assert_eq!(code, 0);
     assert_eq!(out, RmRatio { num: 1, den: 2 });
+}
+
+#[test]
+fn plate_scale_i64_example() {
+    let mut expected = 0.0_f64;
+    // SAFETY: output is a writable local and detail is null.
+    let code = unsafe { rm_astroobs_plate_scale(2.0, &raw mut expected, core::ptr::null_mut()) };
+    assert_eq!(code, 0);
     let mut out = RmRatio { num: 0, den: 1 };
     // SAFETY: output is a writable local and detail is null.
     let code = unsafe { rm_astroobs_plate_scale_i64(2, &raw mut out, core::ptr::null_mut()) };
@@ -2615,7 +3869,7 @@ fn plate_scale_example() {
 }
 
 #[test]
-fn angular_size_example() {
+fn angular_size_f32_example() {
     let mut expected = 0.0_f64;
     // SAFETY: output is a writable local and detail is null.
     let code =
@@ -2624,21 +3878,35 @@ fn angular_size_example() {
     let mut out = 0.0_f32;
     // SAFETY: output is a writable local and detail is null.
     let code = unsafe {
-        rm_astroobs_angular_size_f32(2.0_f32, 1.0_f32, &raw mut out, core::ptr::null_mut())
+        rm_astroobs_angular_size_f32(
+            f32::from_bits(0x4000_0000),
+            f32::from_bits(0x3f80_0000),
+            &raw mut out,
+            core::ptr::null_mut(),
+        )
     };
     assert_eq!(code, 0);
     let mut wide = 0.0_f64;
     // SAFETY: output is writable and detail is null.
     let code = unsafe {
         rm_astroobs_angular_size(
-            f64::from(2.0_f32),
-            f64::from(1.0_f32),
+            f64::from(f32::from_bits(0x4000_0000)),
+            f64::from(f32::from_bits(0x3f80_0000)),
             &raw mut wide,
             core::ptr::null_mut(),
         )
     };
     assert_eq!(code, 0);
     assert!((f64::from(out) - wide).abs() <= 64.0 * f64::from(f32::EPSILON) * wide.abs().max(1.0));
+}
+
+#[test]
+fn angular_size_ratio_example() {
+    let mut expected = 0.0_f64;
+    // SAFETY: output is a writable local and detail is null.
+    let code =
+        unsafe { rm_astroobs_angular_size(2.0, 1.0, &raw mut expected, core::ptr::null_mut()) };
+    assert_eq!(code, 0);
     let mut out = 0.0_f64;
     // SAFETY: output is a writable local and detail is null.
     let code = unsafe {
@@ -2651,6 +3919,15 @@ fn angular_size_example() {
     };
     assert_eq!(code, 0);
     assert_eq!(out.to_bits(), expected.to_bits());
+}
+
+#[test]
+fn angular_size_i64_example() {
+    let mut expected = 0.0_f64;
+    // SAFETY: output is a writable local and detail is null.
+    let code =
+        unsafe { rm_astroobs_angular_size(2.0, 1.0, &raw mut expected, core::ptr::null_mut()) };
+    assert_eq!(code, 0);
     let mut out = 0.0_f64;
     // SAFETY: output is a writable local and detail is null.
     let code = unsafe { rm_astroobs_angular_size_i64(2, 1, &raw mut out, core::ptr::null_mut()) };
@@ -2659,7 +3936,7 @@ fn angular_size_example() {
 }
 
 #[test]
-fn size_from_angle_example() {
+fn size_from_angle_f32_example() {
     let mut expected = 0.0_f64;
     // SAFETY: output is a writable local and detail is null.
     let code =
@@ -2668,21 +3945,35 @@ fn size_from_angle_example() {
     let mut out = 0.0_f32;
     // SAFETY: output is a writable local and detail is null.
     let code = unsafe {
-        rm_astroobs_size_from_angle_f32(0.5_f32, 2.0_f32, &raw mut out, core::ptr::null_mut())
+        rm_astroobs_size_from_angle_f32(
+            f32::from_bits(0x3f00_0000),
+            f32::from_bits(0x4000_0000),
+            &raw mut out,
+            core::ptr::null_mut(),
+        )
     };
     assert_eq!(code, 0);
     let mut wide = 0.0_f64;
     // SAFETY: output is writable and detail is null.
     let code = unsafe {
         rm_astroobs_size_from_angle(
-            f64::from(0.5_f32),
-            f64::from(2.0_f32),
+            f64::from(f32::from_bits(0x3f00_0000)),
+            f64::from(f32::from_bits(0x4000_0000)),
             &raw mut wide,
             core::ptr::null_mut(),
         )
     };
     assert_eq!(code, 0);
     assert!((f64::from(out) - wide).abs() <= 64.0 * f64::from(f32::EPSILON) * wide.abs().max(1.0));
+}
+
+#[test]
+fn size_from_angle_ratio_example() {
+    let mut expected = 0.0_f64;
+    // SAFETY: output is a writable local and detail is null.
+    let code =
+        unsafe { rm_astroobs_size_from_angle(0.5, 2.0, &raw mut expected, core::ptr::null_mut()) };
+    assert_eq!(code, 0);
     let mut out = 0.0_f64;
     // SAFETY: output is a writable local and detail is null.
     let code = unsafe {
@@ -2695,6 +3986,15 @@ fn size_from_angle_example() {
     };
     assert_eq!(code, 0);
     assert_eq!(out.to_bits(), expected.to_bits());
+}
+
+#[test]
+fn size_from_angle_i64_example() {
+    let mut expected = 0.0_f64;
+    // SAFETY: output is a writable local and detail is null.
+    let code =
+        unsafe { rm_astroobs_size_from_angle(0.5, 2.0, &raw mut expected, core::ptr::null_mut()) };
+    assert_eq!(code, 0);
     let mut a = 0.0_f64;
     let mut b = 0.0_f64;
     // SAFETY: both calls use writable locals and null details.
@@ -2713,7 +4013,7 @@ fn size_from_angle_example() {
 }
 
 #[test]
-fn focal_plane_angle_example() {
+fn focal_plane_angle_f32_example() {
     let mut expected = 0.0_f64;
     // SAFETY: output is a writable local and detail is null.
     let code = unsafe {
@@ -2723,21 +4023,36 @@ fn focal_plane_angle_example() {
     let mut out = 0.0_f32;
     // SAFETY: output is a writable local and detail is null.
     let code = unsafe {
-        rm_astroobs_focal_plane_angle_f32(2.0_f32, 2.0_f32, &raw mut out, core::ptr::null_mut())
+        rm_astroobs_focal_plane_angle_f32(
+            f32::from_bits(0x4000_0000),
+            f32::from_bits(0x4000_0000),
+            &raw mut out,
+            core::ptr::null_mut(),
+        )
     };
     assert_eq!(code, 0);
     let mut wide = 0.0_f64;
     // SAFETY: output is writable and detail is null.
     let code = unsafe {
         rm_astroobs_focal_plane_angle(
-            f64::from(2.0_f32),
-            f64::from(2.0_f32),
+            f64::from(f32::from_bits(0x4000_0000)),
+            f64::from(f32::from_bits(0x4000_0000)),
             &raw mut wide,
             core::ptr::null_mut(),
         )
     };
     assert_eq!(code, 0);
     assert!((f64::from(out) - wide).abs() <= 64.0 * f64::from(f32::EPSILON) * wide.abs().max(1.0));
+}
+
+#[test]
+fn focal_plane_angle_ratio_example() {
+    let mut expected = 0.0_f64;
+    // SAFETY: output is a writable local and detail is null.
+    let code = unsafe {
+        rm_astroobs_focal_plane_angle(2.0, 2.0, &raw mut expected, core::ptr::null_mut())
+    };
+    assert_eq!(code, 0);
     let mut out = 0.0_f64;
     // SAFETY: output is a writable local and detail is null.
     let code = unsafe {
@@ -2750,6 +4065,16 @@ fn focal_plane_angle_example() {
     };
     assert_eq!(code, 0);
     assert_eq!(out.to_bits(), expected.to_bits());
+}
+
+#[test]
+fn focal_plane_angle_i64_example() {
+    let mut expected = 0.0_f64;
+    // SAFETY: output is a writable local and detail is null.
+    let code = unsafe {
+        rm_astroobs_focal_plane_angle(2.0, 2.0, &raw mut expected, core::ptr::null_mut())
+    };
+    assert_eq!(code, 0);
     let mut out = 0.0_f64;
     // SAFETY: output is a writable local and detail is null.
     let code =
@@ -2759,7 +4084,7 @@ fn focal_plane_angle_example() {
 }
 
 #[test]
-fn focal_plane_offset_example() {
+fn focal_plane_offset_f32_example() {
     let mut expected = 0.0_f64;
     // SAFETY: output is a writable local and detail is null.
     let code = unsafe {
@@ -2769,21 +4094,36 @@ fn focal_plane_offset_example() {
     let mut out = 0.0_f32;
     // SAFETY: output is a writable local and detail is null.
     let code = unsafe {
-        rm_astroobs_focal_plane_offset_f32(0.5_f32, 2.0_f32, &raw mut out, core::ptr::null_mut())
+        rm_astroobs_focal_plane_offset_f32(
+            f32::from_bits(0x3f00_0000),
+            f32::from_bits(0x4000_0000),
+            &raw mut out,
+            core::ptr::null_mut(),
+        )
     };
     assert_eq!(code, 0);
     let mut wide = 0.0_f64;
     // SAFETY: output is writable and detail is null.
     let code = unsafe {
         rm_astroobs_focal_plane_offset(
-            f64::from(0.5_f32),
-            f64::from(2.0_f32),
+            f64::from(f32::from_bits(0x3f00_0000)),
+            f64::from(f32::from_bits(0x4000_0000)),
             &raw mut wide,
             core::ptr::null_mut(),
         )
     };
     assert_eq!(code, 0);
     assert!((f64::from(out) - wide).abs() <= 64.0 * f64::from(f32::EPSILON) * wide.abs().max(1.0));
+}
+
+#[test]
+fn focal_plane_offset_ratio_example() {
+    let mut expected = 0.0_f64;
+    // SAFETY: output is a writable local and detail is null.
+    let code = unsafe {
+        rm_astroobs_focal_plane_offset(0.5, 2.0, &raw mut expected, core::ptr::null_mut())
+    };
+    assert_eq!(code, 0);
     let mut out = 0.0_f64;
     // SAFETY: output is a writable local and detail is null.
     let code = unsafe {
@@ -2796,6 +4136,16 @@ fn focal_plane_offset_example() {
     };
     assert_eq!(code, 0);
     assert_eq!(out.to_bits(), expected.to_bits());
+}
+
+#[test]
+fn focal_plane_offset_i64_example() {
+    let mut expected = 0.0_f64;
+    // SAFETY: output is a writable local and detail is null.
+    let code = unsafe {
+        rm_astroobs_focal_plane_offset(0.5, 2.0, &raw mut expected, core::ptr::null_mut())
+    };
+    assert_eq!(code, 0);
     let mut a = 0.0_f64;
     let mut b = 0.0_f64;
     // SAFETY: both calls use writable locals and null details.
@@ -2814,7 +4164,7 @@ fn focal_plane_offset_example() {
 }
 
 #[test]
-fn diffraction_limit_example() {
+fn diffraction_limit_f32_example() {
     let mut expected = 0.0_f64;
     // SAFETY: output is a writable local and detail is null.
     let code = unsafe {
@@ -2824,21 +4174,36 @@ fn diffraction_limit_example() {
     let mut out = 0.0_f32;
     // SAFETY: output is a writable local and detail is null.
     let code = unsafe {
-        rm_astroobs_diffraction_limit_f32(5.5e-7_f32, 8.2_f32, &raw mut out, core::ptr::null_mut())
+        rm_astroobs_diffraction_limit_f32(
+            f32::from_bits(0x3513_a3b6),
+            f32::from_bits(0x4103_3333),
+            &raw mut out,
+            core::ptr::null_mut(),
+        )
     };
     assert_eq!(code, 0);
     let mut wide = 0.0_f64;
     // SAFETY: output is writable and detail is null.
     let code = unsafe {
         rm_astroobs_diffraction_limit(
-            f64::from(5.5e-7_f32),
-            f64::from(8.2_f32),
+            f64::from(f32::from_bits(0x3513_a3b6)),
+            f64::from(f32::from_bits(0x4103_3333)),
             &raw mut wide,
             core::ptr::null_mut(),
         )
     };
     assert_eq!(code, 0);
     assert!((f64::from(out) - wide).abs() <= 64.0 * f64::from(f32::EPSILON) * wide.abs().max(1.0));
+}
+
+#[test]
+fn diffraction_limit_ratio_example() {
+    let mut expected = 0.0_f64;
+    // SAFETY: output is a writable local and detail is null.
+    let code = unsafe {
+        rm_astroobs_diffraction_limit(5.5e-7, 8.2, &raw mut expected, core::ptr::null_mut())
+    };
+    assert_eq!(code, 0);
     let mut out = 0.0_f64;
     // SAFETY: output is a writable local and detail is null.
     let code = unsafe {
@@ -2854,6 +4219,16 @@ fn diffraction_limit_example() {
     };
     assert_eq!(code, 0);
     assert_eq!(out.to_bits(), expected.to_bits());
+}
+
+#[test]
+fn diffraction_limit_i64_example() {
+    let mut expected = 0.0_f64;
+    // SAFETY: output is a writable local and detail is null.
+    let code = unsafe {
+        rm_astroobs_diffraction_limit(5.5e-7, 8.2, &raw mut expected, core::ptr::null_mut())
+    };
+    assert_eq!(code, 0);
     let mut a = 0.0_f64;
     let mut b = 0.0_f64;
     // SAFETY: both calls use writable locals and null details.
@@ -2872,7 +4247,7 @@ fn diffraction_limit_example() {
 }
 
 #[test]
-fn refraction_from_apparent_example() {
+fn refraction_from_apparent_f32_example() {
     let mut expected = 0.0_f64;
     // SAFETY: output is a writable local and detail is null.
     let code = unsafe {
@@ -2888,8 +4263,8 @@ fn refraction_from_apparent_example() {
     // SAFETY: output is a writable local and detail is null.
     let code = unsafe {
         rm_astroobs_refraction_from_apparent_f32(
-            0.5_f32,
-            1.000_293_f32,
+            f32::from_bits(0x3f00_0000),
+            f32::from_bits(0x3f80_099a),
             &raw mut out,
             core::ptr::null_mut(),
         )
@@ -2899,14 +4274,29 @@ fn refraction_from_apparent_example() {
     // SAFETY: output is writable and detail is null.
     let code = unsafe {
         rm_astroobs_refraction_from_apparent(
-            f64::from(0.5_f32),
-            f64::from(1.000_293_f32),
+            f64::from(f32::from_bits(0x3f00_0000)),
+            f64::from(f32::from_bits(0x3f80_099a)),
             &raw mut wide,
             core::ptr::null_mut(),
         )
     };
     assert_eq!(code, 0);
     assert!((f64::from(out) - wide).abs() <= 64.0 * f64::from(f32::EPSILON) * wide.abs().max(1.0));
+}
+
+#[test]
+fn refraction_from_apparent_ratio_example() {
+    let mut expected = 0.0_f64;
+    // SAFETY: output is a writable local and detail is null.
+    let code = unsafe {
+        rm_astroobs_refraction_from_apparent(
+            0.5,
+            1.000_293,
+            &raw mut expected,
+            core::ptr::null_mut(),
+        )
+    };
+    assert_eq!(code, 0);
     let mut out = 0.0_f64;
     // SAFETY: output is a writable local and detail is null.
     let code = unsafe {
@@ -2922,6 +4312,21 @@ fn refraction_from_apparent_example() {
     };
     assert_eq!(code, 0);
     assert_eq!(out.to_bits(), expected.to_bits());
+}
+
+#[test]
+fn refraction_from_apparent_i64_example() {
+    let mut expected = 0.0_f64;
+    // SAFETY: output is a writable local and detail is null.
+    let code = unsafe {
+        rm_astroobs_refraction_from_apparent(
+            0.5,
+            1.000_293,
+            &raw mut expected,
+            core::ptr::null_mut(),
+        )
+    };
+    assert_eq!(code, 0);
     let mut a = 0.0_f64;
     let mut b = 0.0_f64;
     // SAFETY: both calls use writable locals and null details.
@@ -2942,7 +4347,7 @@ fn refraction_from_apparent_example() {
 }
 
 #[test]
-fn refraction_from_true_example() {
+fn refraction_from_true_f32_example() {
     let mut expected = 0.0_f64;
     // SAFETY: output is a writable local and detail is null.
     let code = unsafe {
@@ -2953,8 +4358,8 @@ fn refraction_from_true_example() {
     // SAFETY: output is a writable local and detail is null.
     let code = unsafe {
         rm_astroobs_refraction_from_true_f32(
-            0.5_f32,
-            1.000_293_f32,
+            f32::from_bits(0x3f00_0000),
+            f32::from_bits(0x3f80_099a),
             &raw mut out,
             core::ptr::null_mut(),
         )
@@ -2964,14 +4369,24 @@ fn refraction_from_true_example() {
     // SAFETY: output is writable and detail is null.
     let code = unsafe {
         rm_astroobs_refraction_from_true(
-            f64::from(0.5_f32),
-            f64::from(1.000_293_f32),
+            f64::from(f32::from_bits(0x3f00_0000)),
+            f64::from(f32::from_bits(0x3f80_099a)),
             &raw mut wide,
             core::ptr::null_mut(),
         )
     };
     assert_eq!(code, 0);
     assert!((f64::from(out) - wide).abs() <= 64.0 * f64::from(f32::EPSILON) * wide.abs().max(1.0));
+}
+
+#[test]
+fn refraction_from_true_ratio_example() {
+    let mut expected = 0.0_f64;
+    // SAFETY: output is a writable local and detail is null.
+    let code = unsafe {
+        rm_astroobs_refraction_from_true(0.5, 1.000_293, &raw mut expected, core::ptr::null_mut())
+    };
+    assert_eq!(code, 0);
     let mut out = 0.0_f64;
     // SAFETY: output is a writable local and detail is null.
     let code = unsafe {
@@ -2987,6 +4402,16 @@ fn refraction_from_true_example() {
     };
     assert_eq!(code, 0);
     assert_eq!(out.to_bits(), expected.to_bits());
+}
+
+#[test]
+fn refraction_from_true_i64_example() {
+    let mut expected = 0.0_f64;
+    // SAFETY: output is a writable local and detail is null.
+    let code = unsafe {
+        rm_astroobs_refraction_from_true(0.5, 1.000_293, &raw mut expected, core::ptr::null_mut())
+    };
+    assert_eq!(code, 0);
     let mut a = 0.0_f64;
     let mut b = 0.0_f64;
     // SAFETY: both calls use writable locals and null details.
@@ -3006,7 +4431,7 @@ fn refraction_from_true_example() {
 }
 
 #[test]
-fn differential_refraction_example() {
+fn differential_refraction_f32_example() {
     let mut expected = 0.0_f64;
     // SAFETY: output is a writable local and detail is null.
     let code = unsafe {
@@ -3023,9 +4448,9 @@ fn differential_refraction_example() {
     // SAFETY: output is a writable local and detail is null.
     let code = unsafe {
         rm_astroobs_differential_refraction_f32(
-            0.5_f32,
-            1.000_293_f32,
-            1.000_3_f32,
+            f32::from_bits(0x3f00_0000),
+            f32::from_bits(0x3f80_099a),
+            f32::from_bits(0x3f80_09d5),
             &raw mut out,
             core::ptr::null_mut(),
         )
@@ -3035,15 +4460,31 @@ fn differential_refraction_example() {
     // SAFETY: output is writable and detail is null.
     let code = unsafe {
         rm_astroobs_differential_refraction(
-            f64::from(0.5_f32),
-            f64::from(1.000_293_f32),
-            f64::from(1.000_3_f32),
+            f64::from(f32::from_bits(0x3f00_0000)),
+            f64::from(f32::from_bits(0x3f80_099a)),
+            f64::from(f32::from_bits(0x3f80_09d5)),
             &raw mut wide,
             core::ptr::null_mut(),
         )
     };
     assert_eq!(code, 0);
     assert!((f64::from(out) - wide).abs() <= 64.0 * f64::from(f32::EPSILON) * wide.abs().max(1.0));
+}
+
+#[test]
+fn differential_refraction_ratio_example() {
+    let mut expected = 0.0_f64;
+    // SAFETY: output is a writable local and detail is null.
+    let code = unsafe {
+        rm_astroobs_differential_refraction(
+            0.5,
+            1.000_293,
+            1.000_3,
+            &raw mut expected,
+            core::ptr::null_mut(),
+        )
+    };
+    assert_eq!(code, 0);
     let mut out = 0.0_f64;
     // SAFETY: output is a writable local and detail is null.
     let code = unsafe {
@@ -3063,6 +4504,22 @@ fn differential_refraction_example() {
     };
     assert_eq!(code, 0);
     assert_eq!(out.to_bits(), expected.to_bits());
+}
+
+#[test]
+fn differential_refraction_i64_example() {
+    let mut expected = 0.0_f64;
+    // SAFETY: output is a writable local and detail is null.
+    let code = unsafe {
+        rm_astroobs_differential_refraction(
+            0.5,
+            1.000_293,
+            1.000_3,
+            &raw mut expected,
+            core::ptr::null_mut(),
+        )
+    };
+    assert_eq!(code, 0);
     let mut a = 0.0_f64;
     let mut b = 0.0_f64;
     // SAFETY: both calls use writable locals and null details.
@@ -3084,7 +4541,7 @@ fn differential_refraction_example() {
 }
 
 #[test]
-fn refraction_tan_series_example() {
+fn refraction_tan_series_f32_example() {
     let mut expected = 0.0_f64;
     // SAFETY: output is a writable local and detail is null.
     let code = unsafe {
@@ -3101,9 +4558,9 @@ fn refraction_tan_series_example() {
     // SAFETY: output is a writable local and detail is null.
     let code = unsafe {
         rm_astroobs_refraction_tan_series_f32(
-            0.5_f32,
-            0.000_3_f32,
-            0.0_f32,
+            f32::from_bits(0x3f00_0000),
+            f32::from_bits(0x399d_4952),
+            f32::from_bits(0x0000_0000),
             &raw mut out,
             core::ptr::null_mut(),
         )
@@ -3113,15 +4570,31 @@ fn refraction_tan_series_example() {
     // SAFETY: output is writable and detail is null.
     let code = unsafe {
         rm_astroobs_refraction_tan_series(
-            f64::from(0.5_f32),
-            f64::from(0.000_3_f32),
-            f64::from(0.0_f32),
+            f64::from(f32::from_bits(0x3f00_0000)),
+            f64::from(f32::from_bits(0x399d_4952)),
+            f64::from(f32::from_bits(0x0000_0000)),
             &raw mut wide,
             core::ptr::null_mut(),
         )
     };
     assert_eq!(code, 0);
     assert!((f64::from(out) - wide).abs() <= 64.0 * f64::from(f32::EPSILON) * wide.abs().max(1.0));
+}
+
+#[test]
+fn refraction_tan_series_ratio_example() {
+    let mut expected = 0.0_f64;
+    // SAFETY: output is a writable local and detail is null.
+    let code = unsafe {
+        rm_astroobs_refraction_tan_series(
+            0.5,
+            0.000_3,
+            0.0,
+            &raw mut expected,
+            core::ptr::null_mut(),
+        )
+    };
+    assert_eq!(code, 0);
     let mut out = 0.0_f64;
     // SAFETY: output is a writable local and detail is null.
     let code = unsafe {
@@ -3138,6 +4611,22 @@ fn refraction_tan_series_example() {
     };
     assert_eq!(code, 0);
     assert_eq!(out.to_bits(), expected.to_bits());
+}
+
+#[test]
+fn refraction_tan_series_i64_example() {
+    let mut expected = 0.0_f64;
+    // SAFETY: output is a writable local and detail is null.
+    let code = unsafe {
+        rm_astroobs_refraction_tan_series(
+            0.5,
+            0.000_3,
+            0.0,
+            &raw mut expected,
+            core::ptr::null_mut(),
+        )
+    };
+    assert_eq!(code, 0);
     let mut a = 0.0_f64;
     let mut b = 0.0_f64;
     // SAFETY: both calls use writable locals and null details.
@@ -3159,7 +4648,7 @@ fn refraction_tan_series_example() {
 }
 
 #[test]
-fn refraction_shell_from_apparent_example() {
+fn refraction_shell_from_apparent_f32_example() {
     let mut expected = 0.0_f64;
     // SAFETY: output is a writable local and detail is null.
     let code = unsafe {
@@ -3176,9 +4665,9 @@ fn refraction_shell_from_apparent_example() {
     // SAFETY: output is a writable local and detail is null.
     let code = unsafe {
         rm_astroobs_refraction_shell_from_apparent_f32(
-            0.5_f32,
-            1.000_3_f32,
-            800.0_f32,
+            f32::from_bits(0x3f00_0000),
+            f32::from_bits(0x3f80_09d5),
+            f32::from_bits(0x4448_0000),
             &raw mut out,
             core::ptr::null_mut(),
         )
@@ -3188,15 +4677,31 @@ fn refraction_shell_from_apparent_example() {
     // SAFETY: output is writable and detail is null.
     let code = unsafe {
         rm_astroobs_refraction_shell_from_apparent(
-            f64::from(0.5_f32),
-            f64::from(1.000_3_f32),
-            f64::from(800.0_f32),
+            f64::from(f32::from_bits(0x3f00_0000)),
+            f64::from(f32::from_bits(0x3f80_09d5)),
+            f64::from(f32::from_bits(0x4448_0000)),
             &raw mut wide,
             core::ptr::null_mut(),
         )
     };
     assert_eq!(code, 0);
     assert!((f64::from(out) - wide).abs() <= 64.0 * f64::from(f32::EPSILON) * wide.abs().max(1.0));
+}
+
+#[test]
+fn refraction_shell_from_apparent_ratio_example() {
+    let mut expected = 0.0_f64;
+    // SAFETY: output is a writable local and detail is null.
+    let code = unsafe {
+        rm_astroobs_refraction_shell_from_apparent(
+            0.5,
+            1.000_3,
+            800.0,
+            &raw mut expected,
+            core::ptr::null_mut(),
+        )
+    };
+    assert_eq!(code, 0);
     let mut out = 0.0_f64;
     // SAFETY: output is a writable local and detail is null.
     let code = unsafe {
@@ -3213,6 +4718,22 @@ fn refraction_shell_from_apparent_example() {
     };
     assert_eq!(code, 0);
     assert_eq!(out.to_bits(), expected.to_bits());
+}
+
+#[test]
+fn refraction_shell_from_apparent_i64_example() {
+    let mut expected = 0.0_f64;
+    // SAFETY: output is a writable local and detail is null.
+    let code = unsafe {
+        rm_astroobs_refraction_shell_from_apparent(
+            0.5,
+            1.000_3,
+            800.0,
+            &raw mut expected,
+            core::ptr::null_mut(),
+        )
+    };
+    assert_eq!(code, 0);
     let mut a = 0.0_f64;
     let mut b = 0.0_f64;
     // SAFETY: both calls use writable locals and null details.
@@ -3234,7 +4755,7 @@ fn refraction_shell_from_apparent_example() {
 }
 
 #[test]
-fn refraction_shell_from_true_example() {
+fn refraction_shell_from_true_f32_example() {
     let mut expected = 0.0_f64;
     // SAFETY: output is a writable local and detail is null.
     let code = unsafe {
@@ -3251,9 +4772,9 @@ fn refraction_shell_from_true_example() {
     // SAFETY: output is a writable local and detail is null.
     let code = unsafe {
         rm_astroobs_refraction_shell_from_true_f32(
-            0.5_f32,
-            1.000_3_f32,
-            800.0_f32,
+            f32::from_bits(0x3f00_0000),
+            f32::from_bits(0x3f80_09d5),
+            f32::from_bits(0x4448_0000),
             &raw mut out,
             core::ptr::null_mut(),
         )
@@ -3263,15 +4784,31 @@ fn refraction_shell_from_true_example() {
     // SAFETY: output is writable and detail is null.
     let code = unsafe {
         rm_astroobs_refraction_shell_from_true(
-            f64::from(0.5_f32),
-            f64::from(1.000_3_f32),
-            f64::from(800.0_f32),
+            f64::from(f32::from_bits(0x3f00_0000)),
+            f64::from(f32::from_bits(0x3f80_09d5)),
+            f64::from(f32::from_bits(0x4448_0000)),
             &raw mut wide,
             core::ptr::null_mut(),
         )
     };
     assert_eq!(code, 0);
     assert!((f64::from(out) - wide).abs() <= 64.0 * f64::from(f32::EPSILON) * wide.abs().max(1.0));
+}
+
+#[test]
+fn refraction_shell_from_true_ratio_example() {
+    let mut expected = 0.0_f64;
+    // SAFETY: output is a writable local and detail is null.
+    let code = unsafe {
+        rm_astroobs_refraction_shell_from_true(
+            0.5,
+            1.000_3,
+            800.0,
+            &raw mut expected,
+            core::ptr::null_mut(),
+        )
+    };
+    assert_eq!(code, 0);
     let mut out = 0.0_f64;
     // SAFETY: output is a writable local and detail is null.
     let code = unsafe {
@@ -3288,6 +4825,22 @@ fn refraction_shell_from_true_example() {
     };
     assert_eq!(code, 0);
     assert_eq!(out.to_bits(), expected.to_bits());
+}
+
+#[test]
+fn refraction_shell_from_true_i64_example() {
+    let mut expected = 0.0_f64;
+    // SAFETY: output is a writable local and detail is null.
+    let code = unsafe {
+        rm_astroobs_refraction_shell_from_true(
+            0.5,
+            1.000_3,
+            800.0,
+            &raw mut expected,
+            core::ptr::null_mut(),
+        )
+    };
+    assert_eq!(code, 0);
     let mut a = 0.0_f64;
     let mut b = 0.0_f64;
     // SAFETY: both calls use writable locals and null details.
@@ -3309,23 +4862,40 @@ fn refraction_shell_from_true_example() {
 }
 
 #[test]
-fn dawes_limit_example() {
+fn dawes_limit_f32_example() {
     let mut expected = 0.0_f64;
     // SAFETY: output is a writable local and detail is null.
     let code = unsafe { rm_astroobs_dawes_limit(100.0, &raw mut expected, core::ptr::null_mut()) };
     assert_eq!(code, 0);
     let mut out = 0.0_f32;
     // SAFETY: output is a writable local and detail is null.
-    let code =
-        unsafe { rm_astroobs_dawes_limit_f32(100.0_f32, &raw mut out, core::ptr::null_mut()) };
+    let code = unsafe {
+        rm_astroobs_dawes_limit_f32(
+            f32::from_bits(0x42c8_0000),
+            &raw mut out,
+            core::ptr::null_mut(),
+        )
+    };
     assert_eq!(code, 0);
     let mut wide = 0.0_f64;
     // SAFETY: output is writable and detail is null.
     let code = unsafe {
-        rm_astroobs_dawes_limit(f64::from(100.0_f32), &raw mut wide, core::ptr::null_mut())
+        rm_astroobs_dawes_limit(
+            f64::from(f32::from_bits(0x42c8_0000)),
+            &raw mut wide,
+            core::ptr::null_mut(),
+        )
     };
     assert_eq!(code, 0);
     assert!((f64::from(out) - wide).abs() <= 64.0 * f64::from(f32::EPSILON) * wide.abs().max(1.0));
+}
+
+#[test]
+fn dawes_limit_ratio_example() {
+    let mut expected = 0.0_f64;
+    // SAFETY: output is a writable local and detail is null.
+    let code = unsafe { rm_astroobs_dawes_limit(100.0, &raw mut expected, core::ptr::null_mut()) };
+    assert_eq!(code, 0);
     let mut out = 0.0_f64;
     // SAFETY: output is a writable local and detail is null.
     let code = unsafe {
@@ -3337,6 +4907,14 @@ fn dawes_limit_example() {
     };
     assert_eq!(code, 0);
     assert_eq!(out.to_bits(), expected.to_bits());
+}
+
+#[test]
+fn dawes_limit_i64_example() {
+    let mut expected = 0.0_f64;
+    // SAFETY: output is a writable local and detail is null.
+    let code = unsafe { rm_astroobs_dawes_limit(100.0, &raw mut expected, core::ptr::null_mut()) };
+    assert_eq!(code, 0);
     let mut out = 0.0_f64;
     // SAFETY: output is a writable local and detail is null.
     let code = unsafe { rm_astroobs_dawes_limit_i64(100, &raw mut out, core::ptr::null_mut()) };
@@ -3345,7 +4923,7 @@ fn dawes_limit_example() {
 }
 
 #[test]
-fn seeing_fwhm_fried_example() {
+fn seeing_fwhm_fried_f32_example() {
     let mut expected = 0.0_f64;
     // SAFETY: output is a writable local and detail is null.
     let code = unsafe {
@@ -3355,21 +4933,36 @@ fn seeing_fwhm_fried_example() {
     let mut out = 0.0_f32;
     // SAFETY: output is a writable local and detail is null.
     let code = unsafe {
-        rm_astroobs_seeing_fwhm_fried_f32(5.5e-7_f32, 0.1_f32, &raw mut out, core::ptr::null_mut())
+        rm_astroobs_seeing_fwhm_fried_f32(
+            f32::from_bits(0x3513_a3b6),
+            f32::from_bits(0x3dcc_cccd),
+            &raw mut out,
+            core::ptr::null_mut(),
+        )
     };
     assert_eq!(code, 0);
     let mut wide = 0.0_f64;
     // SAFETY: output is writable and detail is null.
     let code = unsafe {
         rm_astroobs_seeing_fwhm_fried(
-            f64::from(5.5e-7_f32),
-            f64::from(0.1_f32),
+            f64::from(f32::from_bits(0x3513_a3b6)),
+            f64::from(f32::from_bits(0x3dcc_cccd)),
             &raw mut wide,
             core::ptr::null_mut(),
         )
     };
     assert_eq!(code, 0);
     assert!((f64::from(out) - wide).abs() <= 64.0 * f64::from(f32::EPSILON) * wide.abs().max(1.0));
+}
+
+#[test]
+fn seeing_fwhm_fried_ratio_example() {
+    let mut expected = 0.0_f64;
+    // SAFETY: output is a writable local and detail is null.
+    let code = unsafe {
+        rm_astroobs_seeing_fwhm_fried(5.5e-7, 0.1, &raw mut expected, core::ptr::null_mut())
+    };
+    assert_eq!(code, 0);
     let mut out = 0.0_f64;
     // SAFETY: output is a writable local and detail is null.
     let code = unsafe {
@@ -3385,6 +4978,16 @@ fn seeing_fwhm_fried_example() {
     };
     assert_eq!(code, 0);
     assert_eq!(out.to_bits(), expected.to_bits());
+}
+
+#[test]
+fn seeing_fwhm_fried_i64_example() {
+    let mut expected = 0.0_f64;
+    // SAFETY: output is a writable local and detail is null.
+    let code = unsafe {
+        rm_astroobs_seeing_fwhm_fried(5.5e-7, 0.1, &raw mut expected, core::ptr::null_mut())
+    };
+    assert_eq!(code, 0);
     let mut a = 0.0_f64;
     let mut b = 0.0_f64;
     // SAFETY: both calls use writable locals and null details.
@@ -3403,7 +5006,7 @@ fn seeing_fwhm_fried_example() {
 }
 
 #[test]
-fn seeing_fwhm_power_example() {
+fn seeing_fwhm_power_f32_example() {
     let mut expected = 0.0_f64;
     // SAFETY: output is a writable local and detail is null.
     let code = unsafe {
@@ -3420,9 +5023,9 @@ fn seeing_fwhm_power_example() {
     // SAFETY: output is a writable local and detail is null.
     let code = unsafe {
         rm_astroobs_seeing_fwhm_power_f32(
-            1.0_f32,
-            1_000.0_f32,
-            500.0_f32,
+            f32::from_bits(0x3f80_0000),
+            f32::from_bits(0x447a_0000),
+            f32::from_bits(0x43fa_0000),
             &raw mut out,
             core::ptr::null_mut(),
         )
@@ -3432,15 +5035,31 @@ fn seeing_fwhm_power_example() {
     // SAFETY: output is writable and detail is null.
     let code = unsafe {
         rm_astroobs_seeing_fwhm_power(
-            f64::from(1.0_f32),
-            f64::from(1_000.0_f32),
-            f64::from(500.0_f32),
+            f64::from(f32::from_bits(0x3f80_0000)),
+            f64::from(f32::from_bits(0x447a_0000)),
+            f64::from(f32::from_bits(0x43fa_0000)),
             &raw mut wide,
             core::ptr::null_mut(),
         )
     };
     assert_eq!(code, 0);
     assert!((f64::from(out) - wide).abs() <= 64.0 * f64::from(f32::EPSILON) * wide.abs().max(1.0));
+}
+
+#[test]
+fn seeing_fwhm_power_ratio_example() {
+    let mut expected = 0.0_f64;
+    // SAFETY: output is a writable local and detail is null.
+    let code = unsafe {
+        rm_astroobs_seeing_fwhm_power(
+            1.0,
+            1_000.0,
+            500.0,
+            &raw mut expected,
+            core::ptr::null_mut(),
+        )
+    };
+    assert_eq!(code, 0);
     let mut out = 0.0_f64;
     // SAFETY: output is a writable local and detail is null.
     let code = unsafe {
@@ -3454,6 +5073,22 @@ fn seeing_fwhm_power_example() {
     };
     assert_eq!(code, 0);
     assert_eq!(out.to_bits(), expected.to_bits());
+}
+
+#[test]
+fn seeing_fwhm_power_i64_example() {
+    let mut expected = 0.0_f64;
+    // SAFETY: output is a writable local and detail is null.
+    let code = unsafe {
+        rm_astroobs_seeing_fwhm_power(
+            1.0,
+            1_000.0,
+            500.0,
+            &raw mut expected,
+            core::ptr::null_mut(),
+        )
+    };
+    assert_eq!(code, 0);
     let mut out = 0.0_f64;
     // SAFETY: output is a writable local and detail is null.
     let code = unsafe {
@@ -3464,7 +5099,7 @@ fn seeing_fwhm_power_example() {
 }
 
 #[test]
-fn signal_to_noise_example() {
+fn signal_to_noise_f32_example() {
     let mut expected = 0.0_f64;
     // SAFETY: output is a writable local and detail is null.
     let code = unsafe {
@@ -3484,12 +5119,12 @@ fn signal_to_noise_example() {
     // SAFETY: output is a writable local and detail is null.
     let code = unsafe {
         rm_astroobs_signal_to_noise_f32(
-            4.0_f32,
-            0.0_f32,
-            0.0_f32,
-            0.0_f32,
-            1.0_f32,
-            1.0_f32,
+            f32::from_bits(0x4080_0000),
+            f32::from_bits(0x0000_0000),
+            f32::from_bits(0x0000_0000),
+            f32::from_bits(0x0000_0000),
+            f32::from_bits(0x3f80_0000),
+            f32::from_bits(0x3f80_0000),
             &raw mut out,
             core::ptr::null_mut(),
         )
@@ -3499,18 +5134,37 @@ fn signal_to_noise_example() {
     // SAFETY: output is writable and detail is null.
     let code = unsafe {
         rm_astroobs_signal_to_noise(
-            f64::from(4.0_f32),
-            f64::from(0.0_f32),
-            f64::from(0.0_f32),
-            f64::from(0.0_f32),
-            f64::from(1.0_f32),
-            f64::from(1.0_f32),
+            f64::from(f32::from_bits(0x4080_0000)),
+            f64::from(f32::from_bits(0x0000_0000)),
+            f64::from(f32::from_bits(0x0000_0000)),
+            f64::from(f32::from_bits(0x0000_0000)),
+            f64::from(f32::from_bits(0x3f80_0000)),
+            f64::from(f32::from_bits(0x3f80_0000)),
             &raw mut wide,
             core::ptr::null_mut(),
         )
     };
     assert_eq!(code, 0);
     assert!((f64::from(out) - wide).abs() <= 64.0 * f64::from(f32::EPSILON) * wide.abs().max(1.0));
+}
+
+#[test]
+fn signal_to_noise_ratio_example() {
+    let mut expected = 0.0_f64;
+    // SAFETY: output is a writable local and detail is null.
+    let code = unsafe {
+        rm_astroobs_signal_to_noise(
+            4.0,
+            0.0,
+            0.0,
+            0.0,
+            1.0,
+            1.0,
+            &raw mut expected,
+            core::ptr::null_mut(),
+        )
+    };
+    assert_eq!(code, 0);
     let mut out = 0.0_f64;
     // SAFETY: output is a writable local and detail is null.
     let code = unsafe {
@@ -3527,6 +5181,25 @@ fn signal_to_noise_example() {
     };
     assert_eq!(code, 0);
     assert_eq!(out.to_bits(), expected.to_bits());
+}
+
+#[test]
+fn signal_to_noise_i64_example() {
+    let mut expected = 0.0_f64;
+    // SAFETY: output is a writable local and detail is null.
+    let code = unsafe {
+        rm_astroobs_signal_to_noise(
+            4.0,
+            0.0,
+            0.0,
+            0.0,
+            1.0,
+            1.0,
+            &raw mut expected,
+            core::ptr::null_mut(),
+        )
+    };
+    assert_eq!(code, 0);
     let mut out = 0.0_f64;
     // SAFETY: output is a writable local and detail is null.
     let code = unsafe {
@@ -3537,7 +5210,7 @@ fn signal_to_noise_example() {
 }
 
 #[test]
-fn exposure_time_example() {
+fn exposure_time_f32_example() {
     let mut expected = 0.0_f64;
     // SAFETY: output is a writable local and detail is null.
     let code = unsafe {
@@ -3557,12 +5230,12 @@ fn exposure_time_example() {
     // SAFETY: output is a writable local and detail is null.
     let code = unsafe {
         rm_astroobs_exposure_time_f32(
-            2.0_f32,
-            4.0_f32,
-            0.0_f32,
-            0.0_f32,
-            0.0_f32,
-            1.0_f32,
+            f32::from_bits(0x4000_0000),
+            f32::from_bits(0x4080_0000),
+            f32::from_bits(0x0000_0000),
+            f32::from_bits(0x0000_0000),
+            f32::from_bits(0x0000_0000),
+            f32::from_bits(0x3f80_0000),
             &raw mut out,
             core::ptr::null_mut(),
         )
@@ -3572,18 +5245,37 @@ fn exposure_time_example() {
     // SAFETY: output is writable and detail is null.
     let code = unsafe {
         rm_astroobs_exposure_time(
-            f64::from(2.0_f32),
-            f64::from(4.0_f32),
-            f64::from(0.0_f32),
-            f64::from(0.0_f32),
-            f64::from(0.0_f32),
-            f64::from(1.0_f32),
+            f64::from(f32::from_bits(0x4000_0000)),
+            f64::from(f32::from_bits(0x4080_0000)),
+            f64::from(f32::from_bits(0x0000_0000)),
+            f64::from(f32::from_bits(0x0000_0000)),
+            f64::from(f32::from_bits(0x0000_0000)),
+            f64::from(f32::from_bits(0x3f80_0000)),
             &raw mut wide,
             core::ptr::null_mut(),
         )
     };
     assert_eq!(code, 0);
     assert!((f64::from(out) - wide).abs() <= 64.0 * f64::from(f32::EPSILON) * wide.abs().max(1.0));
+}
+
+#[test]
+fn exposure_time_ratio_example() {
+    let mut expected = 0.0_f64;
+    // SAFETY: output is a writable local and detail is null.
+    let code = unsafe {
+        rm_astroobs_exposure_time(
+            2.0,
+            4.0,
+            0.0,
+            0.0,
+            0.0,
+            1.0,
+            &raw mut expected,
+            core::ptr::null_mut(),
+        )
+    };
+    assert_eq!(code, 0);
     let mut out = 0.0_f64;
     // SAFETY: output is a writable local and detail is null.
     let code = unsafe {
@@ -3600,6 +5292,25 @@ fn exposure_time_example() {
     };
     assert_eq!(code, 0);
     assert_eq!(out.to_bits(), expected.to_bits());
+}
+
+#[test]
+fn exposure_time_i64_example() {
+    let mut expected = 0.0_f64;
+    // SAFETY: output is a writable local and detail is null.
+    let code = unsafe {
+        rm_astroobs_exposure_time(
+            2.0,
+            4.0,
+            0.0,
+            0.0,
+            0.0,
+            1.0,
+            &raw mut expected,
+            core::ptr::null_mut(),
+        )
+    };
+    assert_eq!(code, 0);
     let mut out = 0.0_f64;
     // SAFETY: output is a writable local and detail is null.
     let code = unsafe {
@@ -3610,7 +5321,7 @@ fn exposure_time_example() {
 }
 
 #[test]
-fn limiting_source_rate_example() {
+fn limiting_source_rate_f32_example() {
     let mut expected = 0.0_f64;
     // SAFETY: output is a writable local and detail is null.
     let code = unsafe {
@@ -3630,12 +5341,12 @@ fn limiting_source_rate_example() {
     // SAFETY: output is a writable local and detail is null.
     let code = unsafe {
         rm_astroobs_limiting_source_rate_f32(
-            2.0_f32,
-            1.0_f32,
-            0.0_f32,
-            0.0_f32,
-            0.0_f32,
-            1.0_f32,
+            f32::from_bits(0x4000_0000),
+            f32::from_bits(0x3f80_0000),
+            f32::from_bits(0x0000_0000),
+            f32::from_bits(0x0000_0000),
+            f32::from_bits(0x0000_0000),
+            f32::from_bits(0x3f80_0000),
             &raw mut out,
             core::ptr::null_mut(),
         )
@@ -3645,18 +5356,37 @@ fn limiting_source_rate_example() {
     // SAFETY: output is writable and detail is null.
     let code = unsafe {
         rm_astroobs_limiting_source_rate(
-            f64::from(2.0_f32),
-            f64::from(1.0_f32),
-            f64::from(0.0_f32),
-            f64::from(0.0_f32),
-            f64::from(0.0_f32),
-            f64::from(1.0_f32),
+            f64::from(f32::from_bits(0x4000_0000)),
+            f64::from(f32::from_bits(0x3f80_0000)),
+            f64::from(f32::from_bits(0x0000_0000)),
+            f64::from(f32::from_bits(0x0000_0000)),
+            f64::from(f32::from_bits(0x0000_0000)),
+            f64::from(f32::from_bits(0x3f80_0000)),
             &raw mut wide,
             core::ptr::null_mut(),
         )
     };
     assert_eq!(code, 0);
     assert!((f64::from(out) - wide).abs() <= 64.0 * f64::from(f32::EPSILON) * wide.abs().max(1.0));
+}
+
+#[test]
+fn limiting_source_rate_ratio_example() {
+    let mut expected = 0.0_f64;
+    // SAFETY: output is a writable local and detail is null.
+    let code = unsafe {
+        rm_astroobs_limiting_source_rate(
+            2.0,
+            1.0,
+            0.0,
+            0.0,
+            0.0,
+            1.0,
+            &raw mut expected,
+            core::ptr::null_mut(),
+        )
+    };
+    assert_eq!(code, 0);
     let mut out = 0.0_f64;
     // SAFETY: output is a writable local and detail is null.
     let code = unsafe {
@@ -3673,6 +5403,25 @@ fn limiting_source_rate_example() {
     };
     assert_eq!(code, 0);
     assert_eq!(out.to_bits(), expected.to_bits());
+}
+
+#[test]
+fn limiting_source_rate_i64_example() {
+    let mut expected = 0.0_f64;
+    // SAFETY: output is a writable local and detail is null.
+    let code = unsafe {
+        rm_astroobs_limiting_source_rate(
+            2.0,
+            1.0,
+            0.0,
+            0.0,
+            0.0,
+            1.0,
+            &raw mut expected,
+            core::ptr::null_mut(),
+        )
+    };
+    assert_eq!(code, 0);
     let mut out = 0.0_f64;
     // SAFETY: output is a writable local and detail is null.
     let code = unsafe {
@@ -3683,7 +5432,7 @@ fn limiting_source_rate_example() {
 }
 
 #[test]
-fn signal_to_noise_ccd_example() {
+fn signal_to_noise_ccd_f32_example() {
     let mut expected = 0.0_f64;
     // SAFETY: output is a writable local and detail is null.
     let code = unsafe {
@@ -3705,14 +5454,14 @@ fn signal_to_noise_ccd_example() {
     // SAFETY: output is a writable local and detail is null.
     let code = unsafe {
         rm_astroobs_signal_to_noise_ccd_f32(
-            4.0_f32,
-            0.0_f32,
-            0.0_f32,
-            0.0_f32,
-            0.0_f32,
-            1.0_f32,
-            1.0_f32,
-            1.0_f32,
+            f32::from_bits(0x4080_0000),
+            f32::from_bits(0x0000_0000),
+            f32::from_bits(0x0000_0000),
+            f32::from_bits(0x0000_0000),
+            f32::from_bits(0x0000_0000),
+            f32::from_bits(0x3f80_0000),
+            f32::from_bits(0x3f80_0000),
+            f32::from_bits(0x3f80_0000),
             &raw mut out,
             core::ptr::null_mut(),
         )
@@ -3722,20 +5471,41 @@ fn signal_to_noise_ccd_example() {
     // SAFETY: output is writable and detail is null.
     let code = unsafe {
         rm_astroobs_signal_to_noise_ccd(
-            f64::from(4.0_f32),
-            f64::from(0.0_f32),
-            f64::from(0.0_f32),
-            f64::from(0.0_f32),
-            f64::from(0.0_f32),
-            f64::from(1.0_f32),
-            f64::from(1.0_f32),
-            f64::from(1.0_f32),
+            f64::from(f32::from_bits(0x4080_0000)),
+            f64::from(f32::from_bits(0x0000_0000)),
+            f64::from(f32::from_bits(0x0000_0000)),
+            f64::from(f32::from_bits(0x0000_0000)),
+            f64::from(f32::from_bits(0x0000_0000)),
+            f64::from(f32::from_bits(0x3f80_0000)),
+            f64::from(f32::from_bits(0x3f80_0000)),
+            f64::from(f32::from_bits(0x3f80_0000)),
             &raw mut wide,
             core::ptr::null_mut(),
         )
     };
     assert_eq!(code, 0);
     assert!((f64::from(out) - wide).abs() <= 64.0 * f64::from(f32::EPSILON) * wide.abs().max(1.0));
+}
+
+#[test]
+fn signal_to_noise_ccd_ratio_example() {
+    let mut expected = 0.0_f64;
+    // SAFETY: output is a writable local and detail is null.
+    let code = unsafe {
+        rm_astroobs_signal_to_noise_ccd(
+            4.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            1.0,
+            1.0,
+            1.0,
+            &raw mut expected,
+            core::ptr::null_mut(),
+        )
+    };
+    assert_eq!(code, 0);
     let mut out = 0.0_f64;
     // SAFETY: output is a writable local and detail is null.
     let code = unsafe {
@@ -3754,6 +5524,27 @@ fn signal_to_noise_ccd_example() {
     };
     assert_eq!(code, 0);
     assert_eq!(out.to_bits(), expected.to_bits());
+}
+
+#[test]
+fn signal_to_noise_ccd_i64_example() {
+    let mut expected = 0.0_f64;
+    // SAFETY: output is a writable local and detail is null.
+    let code = unsafe {
+        rm_astroobs_signal_to_noise_ccd(
+            4.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            1.0,
+            1.0,
+            1.0,
+            &raw mut expected,
+            core::ptr::null_mut(),
+        )
+    };
+    assert_eq!(code, 0);
     let mut out = 0.0_f64;
     // SAFETY: output is a writable local and detail is null.
     let code = unsafe {
@@ -3775,7 +5566,7 @@ fn signal_to_noise_ccd_example() {
 }
 
 #[test]
-fn exposure_time_ccd_example() {
+fn exposure_time_ccd_f32_example() {
     let mut expected = 0.0_f64;
     // SAFETY: output is a writable local and detail is null.
     let code = unsafe {
@@ -3797,14 +5588,14 @@ fn exposure_time_ccd_example() {
     // SAFETY: output is a writable local and detail is null.
     let code = unsafe {
         rm_astroobs_exposure_time_ccd_f32(
-            2.0_f32,
-            4.0_f32,
-            0.0_f32,
-            0.0_f32,
-            0.0_f32,
-            0.0_f32,
-            1.0_f32,
-            1.0_f32,
+            f32::from_bits(0x4000_0000),
+            f32::from_bits(0x4080_0000),
+            f32::from_bits(0x0000_0000),
+            f32::from_bits(0x0000_0000),
+            f32::from_bits(0x0000_0000),
+            f32::from_bits(0x0000_0000),
+            f32::from_bits(0x3f80_0000),
+            f32::from_bits(0x3f80_0000),
             &raw mut out,
             core::ptr::null_mut(),
         )
@@ -3814,20 +5605,41 @@ fn exposure_time_ccd_example() {
     // SAFETY: output is writable and detail is null.
     let code = unsafe {
         rm_astroobs_exposure_time_ccd(
-            f64::from(2.0_f32),
-            f64::from(4.0_f32),
-            f64::from(0.0_f32),
-            f64::from(0.0_f32),
-            f64::from(0.0_f32),
-            f64::from(0.0_f32),
-            f64::from(1.0_f32),
-            f64::from(1.0_f32),
+            f64::from(f32::from_bits(0x4000_0000)),
+            f64::from(f32::from_bits(0x4080_0000)),
+            f64::from(f32::from_bits(0x0000_0000)),
+            f64::from(f32::from_bits(0x0000_0000)),
+            f64::from(f32::from_bits(0x0000_0000)),
+            f64::from(f32::from_bits(0x0000_0000)),
+            f64::from(f32::from_bits(0x3f80_0000)),
+            f64::from(f32::from_bits(0x3f80_0000)),
             &raw mut wide,
             core::ptr::null_mut(),
         )
     };
     assert_eq!(code, 0);
     assert!((f64::from(out) - wide).abs() <= 64.0 * f64::from(f32::EPSILON) * wide.abs().max(1.0));
+}
+
+#[test]
+fn exposure_time_ccd_ratio_example() {
+    let mut expected = 0.0_f64;
+    // SAFETY: output is a writable local and detail is null.
+    let code = unsafe {
+        rm_astroobs_exposure_time_ccd(
+            2.0,
+            4.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            1.0,
+            1.0,
+            &raw mut expected,
+            core::ptr::null_mut(),
+        )
+    };
+    assert_eq!(code, 0);
     let mut out = 0.0_f64;
     // SAFETY: output is a writable local and detail is null.
     let code = unsafe {
@@ -3846,6 +5658,27 @@ fn exposure_time_ccd_example() {
     };
     assert_eq!(code, 0);
     assert_eq!(out.to_bits(), expected.to_bits());
+}
+
+#[test]
+fn exposure_time_ccd_i64_example() {
+    let mut expected = 0.0_f64;
+    // SAFETY: output is a writable local and detail is null.
+    let code = unsafe {
+        rm_astroobs_exposure_time_ccd(
+            2.0,
+            4.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            1.0,
+            1.0,
+            &raw mut expected,
+            core::ptr::null_mut(),
+        )
+    };
+    assert_eq!(code, 0);
     let mut out = 0.0_f64;
     // SAFETY: output is a writable local and detail is null.
     let code = unsafe {
@@ -3867,7 +5700,7 @@ fn exposure_time_ccd_example() {
 }
 
 #[test]
-fn limiting_source_rate_ccd_example() {
+fn limiting_source_rate_ccd_f32_example() {
     let mut expected = 0.0_f64;
     // SAFETY: output is a writable local and detail is null.
     let code = unsafe {
@@ -3889,14 +5722,14 @@ fn limiting_source_rate_ccd_example() {
     // SAFETY: output is a writable local and detail is null.
     let code = unsafe {
         rm_astroobs_limiting_source_rate_ccd_f32(
-            2.0_f32,
-            1.0_f32,
-            0.0_f32,
-            0.0_f32,
-            0.0_f32,
-            0.0_f32,
-            1.0_f32,
-            1.0_f32,
+            f32::from_bits(0x4000_0000),
+            f32::from_bits(0x3f80_0000),
+            f32::from_bits(0x0000_0000),
+            f32::from_bits(0x0000_0000),
+            f32::from_bits(0x0000_0000),
+            f32::from_bits(0x0000_0000),
+            f32::from_bits(0x3f80_0000),
+            f32::from_bits(0x3f80_0000),
             &raw mut out,
             core::ptr::null_mut(),
         )
@@ -3906,20 +5739,41 @@ fn limiting_source_rate_ccd_example() {
     // SAFETY: output is writable and detail is null.
     let code = unsafe {
         rm_astroobs_limiting_source_rate_ccd(
-            f64::from(2.0_f32),
-            f64::from(1.0_f32),
-            f64::from(0.0_f32),
-            f64::from(0.0_f32),
-            f64::from(0.0_f32),
-            f64::from(0.0_f32),
-            f64::from(1.0_f32),
-            f64::from(1.0_f32),
+            f64::from(f32::from_bits(0x4000_0000)),
+            f64::from(f32::from_bits(0x3f80_0000)),
+            f64::from(f32::from_bits(0x0000_0000)),
+            f64::from(f32::from_bits(0x0000_0000)),
+            f64::from(f32::from_bits(0x0000_0000)),
+            f64::from(f32::from_bits(0x0000_0000)),
+            f64::from(f32::from_bits(0x3f80_0000)),
+            f64::from(f32::from_bits(0x3f80_0000)),
             &raw mut wide,
             core::ptr::null_mut(),
         )
     };
     assert_eq!(code, 0);
     assert!((f64::from(out) - wide).abs() <= 64.0 * f64::from(f32::EPSILON) * wide.abs().max(1.0));
+}
+
+#[test]
+fn limiting_source_rate_ccd_ratio_example() {
+    let mut expected = 0.0_f64;
+    // SAFETY: output is a writable local and detail is null.
+    let code = unsafe {
+        rm_astroobs_limiting_source_rate_ccd(
+            2.0,
+            1.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            1.0,
+            1.0,
+            &raw mut expected,
+            core::ptr::null_mut(),
+        )
+    };
+    assert_eq!(code, 0);
     let mut out = 0.0_f64;
     // SAFETY: output is a writable local and detail is null.
     let code = unsafe {
@@ -3938,6 +5792,27 @@ fn limiting_source_rate_ccd_example() {
     };
     assert_eq!(code, 0);
     assert_eq!(out.to_bits(), expected.to_bits());
+}
+
+#[test]
+fn limiting_source_rate_ccd_i64_example() {
+    let mut expected = 0.0_f64;
+    // SAFETY: output is a writable local and detail is null.
+    let code = unsafe {
+        rm_astroobs_limiting_source_rate_ccd(
+            2.0,
+            1.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            1.0,
+            1.0,
+            &raw mut expected,
+            core::ptr::null_mut(),
+        )
+    };
+    assert_eq!(code, 0);
     let mut out = 0.0_f64;
     // SAFETY: output is a writable local and detail is null.
     let code = unsafe {
@@ -3959,7 +5834,7 @@ fn limiting_source_rate_ccd_example() {
 }
 
 #[test]
-fn air_refractivity_example() {
+fn air_refractivity_f32_example() {
     let mut expected = 0.0_f64;
     // SAFETY: output is a writable local and detail is null.
     let code = unsafe {
@@ -3969,7 +5844,12 @@ fn air_refractivity_example() {
     let mut out = 0.0_f32;
     // SAFETY: output is a writable local and detail is null.
     let code = unsafe {
-        rm_astroobs_air_refractivity_f32(0, 5_000.0_f32, &raw mut out, core::ptr::null_mut())
+        rm_astroobs_air_refractivity_f32(
+            0,
+            f32::from_bits(0x459c_4000),
+            &raw mut out,
+            core::ptr::null_mut(),
+        )
     };
     assert_eq!(code, 0);
     let mut wide = 0.0_f64;
@@ -3977,13 +5857,23 @@ fn air_refractivity_example() {
     let code = unsafe {
         rm_astroobs_air_refractivity(
             0,
-            f64::from(5_000.0_f32),
+            f64::from(f32::from_bits(0x459c_4000)),
             &raw mut wide,
             core::ptr::null_mut(),
         )
     };
     assert_eq!(code, 0);
     assert!((f64::from(out) - wide).abs() <= 64.0 * f64::from(f32::EPSILON) * wide.abs().max(1.0));
+}
+
+#[test]
+fn air_refractivity_ratio_example() {
+    let mut expected = 0.0_f64;
+    // SAFETY: output is a writable local and detail is null.
+    let code = unsafe {
+        rm_astroobs_air_refractivity(0, 5_000.0, &raw mut expected, core::ptr::null_mut())
+    };
+    assert_eq!(code, 0);
     let mut out = 0.0_f64;
     // SAFETY: output is a writable local and detail is null.
     let code = unsafe {
@@ -3996,6 +5886,16 @@ fn air_refractivity_example() {
     };
     assert_eq!(code, 0);
     assert_eq!(out.to_bits(), expected.to_bits());
+}
+
+#[test]
+fn air_refractivity_i64_example() {
+    let mut expected = 0.0_f64;
+    // SAFETY: output is a writable local and detail is null.
+    let code = unsafe {
+        rm_astroobs_air_refractivity(0, 5_000.0, &raw mut expected, core::ptr::null_mut())
+    };
+    assert_eq!(code, 0);
     let mut out = 0.0_f64;
     // SAFETY: output is a writable local and detail is null.
     let code =
@@ -4005,7 +5905,7 @@ fn air_refractivity_example() {
 }
 
 #[test]
-fn air_wavelength_from_vacuum_example() {
+fn air_wavelength_from_vacuum_f32_example() {
     let mut expected = 0.0_f64;
     // SAFETY: output is a writable local and detail is null.
     let code = unsafe {
@@ -4017,7 +5917,7 @@ fn air_wavelength_from_vacuum_example() {
     let code = unsafe {
         rm_astroobs_air_wavelength_from_vacuum_f32(
             3,
-            5_000.0_f32,
+            f32::from_bits(0x459c_4000),
             &raw mut out,
             core::ptr::null_mut(),
         )
@@ -4028,13 +5928,23 @@ fn air_wavelength_from_vacuum_example() {
     let code = unsafe {
         rm_astroobs_air_wavelength_from_vacuum(
             3,
-            f64::from(5_000.0_f32),
+            f64::from(f32::from_bits(0x459c_4000)),
             &raw mut wide,
             core::ptr::null_mut(),
         )
     };
     assert_eq!(code, 0);
     assert!((f64::from(out) - wide).abs() <= 64.0 * f64::from(f32::EPSILON) * wide.abs().max(1.0));
+}
+
+#[test]
+fn air_wavelength_from_vacuum_ratio_example() {
+    let mut expected = 0.0_f64;
+    // SAFETY: output is a writable local and detail is null.
+    let code = unsafe {
+        rm_astroobs_air_wavelength_from_vacuum(3, 5_000.0, &raw mut expected, core::ptr::null_mut())
+    };
+    assert_eq!(code, 0);
     let mut out = 0.0_f64;
     // SAFETY: output is a writable local and detail is null.
     let code = unsafe {
@@ -4047,6 +5957,16 @@ fn air_wavelength_from_vacuum_example() {
     };
     assert_eq!(code, 0);
     assert_eq!(out.to_bits(), expected.to_bits());
+}
+
+#[test]
+fn air_wavelength_from_vacuum_i64_example() {
+    let mut expected = 0.0_f64;
+    // SAFETY: output is a writable local and detail is null.
+    let code = unsafe {
+        rm_astroobs_air_wavelength_from_vacuum(3, 5_000.0, &raw mut expected, core::ptr::null_mut())
+    };
+    assert_eq!(code, 0);
     let mut out = 0.0_f64;
     // SAFETY: output is a writable local and detail is null.
     let code = unsafe {
@@ -4057,7 +5977,7 @@ fn air_wavelength_from_vacuum_example() {
 }
 
 #[test]
-fn vacuum_wavelength_from_air_example() {
+fn vacuum_wavelength_from_air_f32_example() {
     let mut expected = 0.0_f64;
     // SAFETY: output is a writable local and detail is null.
     let code = unsafe {
@@ -4069,7 +5989,7 @@ fn vacuum_wavelength_from_air_example() {
     let code = unsafe {
         rm_astroobs_vacuum_wavelength_from_air_f32(
             2,
-            6_562.8_f32,
+            f32::from_bits(0x45cd_1666),
             &raw mut out,
             core::ptr::null_mut(),
         )
@@ -4080,13 +6000,23 @@ fn vacuum_wavelength_from_air_example() {
     let code = unsafe {
         rm_astroobs_vacuum_wavelength_from_air(
             2,
-            f64::from(6_562.8_f32),
+            f64::from(f32::from_bits(0x45cd_1666)),
             &raw mut wide,
             core::ptr::null_mut(),
         )
     };
     assert_eq!(code, 0);
     assert!((f64::from(out) - wide).abs() <= 64.0 * f64::from(f32::EPSILON) * wide.abs().max(1.0));
+}
+
+#[test]
+fn vacuum_wavelength_from_air_ratio_example() {
+    let mut expected = 0.0_f64;
+    // SAFETY: output is a writable local and detail is null.
+    let code = unsafe {
+        rm_astroobs_vacuum_wavelength_from_air(2, 6_562.8, &raw mut expected, core::ptr::null_mut())
+    };
+    assert_eq!(code, 0);
     let mut out = 0.0_f64;
     // SAFETY: output is a writable local and detail is null.
     let code = unsafe {
@@ -4102,6 +6032,16 @@ fn vacuum_wavelength_from_air_example() {
     };
     assert_eq!(code, 0);
     assert_eq!(out.to_bits(), expected.to_bits());
+}
+
+#[test]
+fn vacuum_wavelength_from_air_i64_example() {
+    let mut expected = 0.0_f64;
+    // SAFETY: output is a writable local and detail is null.
+    let code = unsafe {
+        rm_astroobs_vacuum_wavelength_from_air(2, 6_562.8, &raw mut expected, core::ptr::null_mut())
+    };
+    assert_eq!(code, 0);
     let mut a = 0.0_f64;
     let mut b = 0.0_f64;
     // SAFETY: both calls use writable locals and null details.
@@ -4122,7 +6062,7 @@ fn vacuum_wavelength_from_air_example() {
 }
 
 #[test]
-fn velocity_from_redshift_example() {
+fn velocity_from_redshift_f32_example() {
     let mut expected = 0.0_f64;
     // SAFETY: output is a writable local and detail is null.
     let code = unsafe {
@@ -4132,7 +6072,12 @@ fn velocity_from_redshift_example() {
     let mut out = 0.0_f32;
     // SAFETY: output is a writable local and detail is null.
     let code = unsafe {
-        rm_astroobs_velocity_from_redshift_f32(0, 1.0_f32, &raw mut out, core::ptr::null_mut())
+        rm_astroobs_velocity_from_redshift_f32(
+            0,
+            f32::from_bits(0x3f80_0000),
+            &raw mut out,
+            core::ptr::null_mut(),
+        )
     };
     assert_eq!(code, 0);
     let mut wide = 0.0_f64;
@@ -4140,13 +6085,23 @@ fn velocity_from_redshift_example() {
     let code = unsafe {
         rm_astroobs_velocity_from_redshift(
             0,
-            f64::from(1.0_f32),
+            f64::from(f32::from_bits(0x3f80_0000)),
             &raw mut wide,
             core::ptr::null_mut(),
         )
     };
     assert_eq!(code, 0);
     assert!((f64::from(out) - wide).abs() <= 64.0 * f64::from(f32::EPSILON) * wide.abs().max(1.0));
+}
+
+#[test]
+fn velocity_from_redshift_ratio_example() {
+    let mut expected = 0.0_f64;
+    // SAFETY: output is a writable local and detail is null.
+    let code = unsafe {
+        rm_astroobs_velocity_from_redshift(0, 1.0, &raw mut expected, core::ptr::null_mut())
+    };
+    assert_eq!(code, 0);
     let mut out = 0.0_f64;
     // SAFETY: output is a writable local and detail is null.
     let code = unsafe {
@@ -4159,6 +6114,16 @@ fn velocity_from_redshift_example() {
     };
     assert_eq!(code, 0);
     assert_eq!(out.to_bits(), expected.to_bits());
+}
+
+#[test]
+fn velocity_from_redshift_i64_example() {
+    let mut expected = 0.0_f64;
+    // SAFETY: output is a writable local and detail is null.
+    let code = unsafe {
+        rm_astroobs_velocity_from_redshift(0, 1.0, &raw mut expected, core::ptr::null_mut())
+    };
+    assert_eq!(code, 0);
     let mut out = 0.0_f64;
     // SAFETY: output is a writable local and detail is null.
     let code = unsafe {
@@ -4169,7 +6134,7 @@ fn velocity_from_redshift_example() {
 }
 
 #[test]
-fn redshift_from_velocity_example() {
+fn redshift_from_velocity_f32_example() {
     let mut expected = 0.0_f64;
     // SAFETY: output is a writable local and detail is null.
     let code = unsafe {
@@ -4179,7 +6144,12 @@ fn redshift_from_velocity_example() {
     let mut out = 0.0_f32;
     // SAFETY: output is a writable local and detail is null.
     let code = unsafe {
-        rm_astroobs_redshift_from_velocity_f32(2, 30_000.0_f32, &raw mut out, core::ptr::null_mut())
+        rm_astroobs_redshift_from_velocity_f32(
+            2,
+            f32::from_bits(0x46ea_6000),
+            &raw mut out,
+            core::ptr::null_mut(),
+        )
     };
     assert_eq!(code, 0);
     let mut wide = 0.0_f64;
@@ -4187,13 +6157,23 @@ fn redshift_from_velocity_example() {
     let code = unsafe {
         rm_astroobs_redshift_from_velocity(
             2,
-            f64::from(30_000.0_f32),
+            f64::from(f32::from_bits(0x46ea_6000)),
             &raw mut wide,
             core::ptr::null_mut(),
         )
     };
     assert_eq!(code, 0);
     assert!((f64::from(out) - wide).abs() <= 64.0 * f64::from(f32::EPSILON) * wide.abs().max(1.0));
+}
+
+#[test]
+fn redshift_from_velocity_ratio_example() {
+    let mut expected = 0.0_f64;
+    // SAFETY: output is a writable local and detail is null.
+    let code = unsafe {
+        rm_astroobs_redshift_from_velocity(2, 30_000.0, &raw mut expected, core::ptr::null_mut())
+    };
+    assert_eq!(code, 0);
     let mut out = 0.0_f64;
     // SAFETY: output is a writable local and detail is null.
     let code = unsafe {
@@ -4209,6 +6189,16 @@ fn redshift_from_velocity_example() {
     };
     assert_eq!(code, 0);
     assert_eq!(out.to_bits(), expected.to_bits());
+}
+
+#[test]
+fn redshift_from_velocity_i64_example() {
+    let mut expected = 0.0_f64;
+    // SAFETY: output is a writable local and detail is null.
+    let code = unsafe {
+        rm_astroobs_redshift_from_velocity(2, 30_000.0, &raw mut expected, core::ptr::null_mut())
+    };
+    assert_eq!(code, 0);
     let mut out = 0.0_f64;
     // SAFETY: output is a writable local and detail is null.
     let code = unsafe {
@@ -4219,7 +6209,7 @@ fn redshift_from_velocity_example() {
 }
 
 #[test]
-fn velocity_from_wavelength_example() {
+fn velocity_from_wavelength_f32_example() {
     let mut expected = 0.0_f64;
     // SAFETY: output is a writable local and detail is null.
     let code = unsafe {
@@ -4237,8 +6227,8 @@ fn velocity_from_wavelength_example() {
     let code = unsafe {
         rm_astroobs_velocity_from_wavelength_f32(
             1,
-            6_600.0_f32,
-            6_562.8_f32,
+            f32::from_bits(0x45ce_4000),
+            f32::from_bits(0x45cd_1666),
             &raw mut out,
             core::ptr::null_mut(),
         )
@@ -4249,14 +6239,30 @@ fn velocity_from_wavelength_example() {
     let code = unsafe {
         rm_astroobs_velocity_from_wavelength(
             1,
-            f64::from(6_600.0_f32),
-            f64::from(6_562.8_f32),
+            f64::from(f32::from_bits(0x45ce_4000)),
+            f64::from(f32::from_bits(0x45cd_1666)),
             &raw mut wide,
             core::ptr::null_mut(),
         )
     };
     assert_eq!(code, 0);
     assert!((f64::from(out) - wide).abs() <= 64.0 * f64::from(f32::EPSILON) * wide.abs().max(1.0));
+}
+
+#[test]
+fn velocity_from_wavelength_ratio_example() {
+    let mut expected = 0.0_f64;
+    // SAFETY: output is a writable local and detail is null.
+    let code = unsafe {
+        rm_astroobs_velocity_from_wavelength(
+            1,
+            6_600.0,
+            6_562.8,
+            &raw mut expected,
+            core::ptr::null_mut(),
+        )
+    };
+    assert_eq!(code, 0);
     let mut out = 0.0_f64;
     // SAFETY: output is a writable local and detail is null.
     let code = unsafe {
@@ -4273,6 +6279,22 @@ fn velocity_from_wavelength_example() {
     };
     assert_eq!(code, 0);
     assert_eq!(out.to_bits(), expected.to_bits());
+}
+
+#[test]
+fn velocity_from_wavelength_i64_example() {
+    let mut expected = 0.0_f64;
+    // SAFETY: output is a writable local and detail is null.
+    let code = unsafe {
+        rm_astroobs_velocity_from_wavelength(
+            1,
+            6_600.0,
+            6_562.8,
+            &raw mut expected,
+            core::ptr::null_mut(),
+        )
+    };
+    assert_eq!(code, 0);
     let mut a = 0.0_f64;
     let mut b = 0.0_f64;
     // SAFETY: both calls use writable locals and null details.
@@ -4294,7 +6316,7 @@ fn velocity_from_wavelength_example() {
 }
 
 #[test]
-fn line_width_km_s_example() {
+fn line_width_km_s_f32_example() {
     let mut expected = 0.0_f64;
     // SAFETY: output is a writable local and detail is null.
     let code = unsafe {
@@ -4304,21 +6326,36 @@ fn line_width_km_s_example() {
     let mut out = 0.0_f32;
     // SAFETY: output is a writable local and detail is null.
     let code = unsafe {
-        rm_astroobs_line_width_km_s_f32(1.0_f32, 5_000.0_f32, &raw mut out, core::ptr::null_mut())
+        rm_astroobs_line_width_km_s_f32(
+            f32::from_bits(0x3f80_0000),
+            f32::from_bits(0x459c_4000),
+            &raw mut out,
+            core::ptr::null_mut(),
+        )
     };
     assert_eq!(code, 0);
     let mut wide = 0.0_f64;
     // SAFETY: output is writable and detail is null.
     let code = unsafe {
         rm_astroobs_line_width_km_s(
-            f64::from(1.0_f32),
-            f64::from(5_000.0_f32),
+            f64::from(f32::from_bits(0x3f80_0000)),
+            f64::from(f32::from_bits(0x459c_4000)),
             &raw mut wide,
             core::ptr::null_mut(),
         )
     };
     assert_eq!(code, 0);
     assert!((f64::from(out) - wide).abs() <= 64.0 * f64::from(f32::EPSILON) * wide.abs().max(1.0));
+}
+
+#[test]
+fn line_width_km_s_ratio_example() {
+    let mut expected = 0.0_f64;
+    // SAFETY: output is a writable local and detail is null.
+    let code = unsafe {
+        rm_astroobs_line_width_km_s(1.0, 5_000.0, &raw mut expected, core::ptr::null_mut())
+    };
+    assert_eq!(code, 0);
     let mut out = RmRatio { num: 0, den: 1 };
     // SAFETY: output is a writable local and detail is null.
     let code = unsafe {
@@ -4337,6 +6374,16 @@ fn line_width_km_s_example() {
             den: 2_500_000
         }
     );
+}
+
+#[test]
+fn line_width_km_s_i64_example() {
+    let mut expected = 0.0_f64;
+    // SAFETY: output is a writable local and detail is null.
+    let code = unsafe {
+        rm_astroobs_line_width_km_s(1.0, 5_000.0, &raw mut expected, core::ptr::null_mut())
+    };
+    assert_eq!(code, 0);
     let mut out = RmRatio { num: 0, den: 1 };
     // SAFETY: output is a writable local and detail is null.
     let code =
@@ -4352,7 +6399,7 @@ fn line_width_km_s_example() {
 }
 
 #[test]
-fn line_width_intrinsic_example() {
+fn line_width_intrinsic_f32_example() {
     let mut expected = 0.0_f64;
     // SAFETY: output is a writable local and detail is null.
     let code = unsafe {
@@ -4362,21 +6409,36 @@ fn line_width_intrinsic_example() {
     let mut out = 0.0_f32;
     // SAFETY: output is a writable local and detail is null.
     let code = unsafe {
-        rm_astroobs_line_width_intrinsic_f32(5.0_f32, 3.0_f32, &raw mut out, core::ptr::null_mut())
+        rm_astroobs_line_width_intrinsic_f32(
+            f32::from_bits(0x40a0_0000),
+            f32::from_bits(0x4040_0000),
+            &raw mut out,
+            core::ptr::null_mut(),
+        )
     };
     assert_eq!(code, 0);
     let mut wide = 0.0_f64;
     // SAFETY: output is writable and detail is null.
     let code = unsafe {
         rm_astroobs_line_width_intrinsic(
-            f64::from(5.0_f32),
-            f64::from(3.0_f32),
+            f64::from(f32::from_bits(0x40a0_0000)),
+            f64::from(f32::from_bits(0x4040_0000)),
             &raw mut wide,
             core::ptr::null_mut(),
         )
     };
     assert_eq!(code, 0);
     assert!((f64::from(out) - wide).abs() <= 64.0 * f64::from(f32::EPSILON) * wide.abs().max(1.0));
+}
+
+#[test]
+fn line_width_intrinsic_ratio_example() {
+    let mut expected = 0.0_f64;
+    // SAFETY: output is a writable local and detail is null.
+    let code = unsafe {
+        rm_astroobs_line_width_intrinsic(5.0, 3.0, &raw mut expected, core::ptr::null_mut())
+    };
+    assert_eq!(code, 0);
     let mut out = 0.0_f64;
     // SAFETY: output is a writable local and detail is null.
     let code = unsafe {
@@ -4389,6 +6451,16 @@ fn line_width_intrinsic_example() {
     };
     assert_eq!(code, 0);
     assert_eq!(out.to_bits(), expected.to_bits());
+}
+
+#[test]
+fn line_width_intrinsic_i64_example() {
+    let mut expected = 0.0_f64;
+    // SAFETY: output is a writable local and detail is null.
+    let code = unsafe {
+        rm_astroobs_line_width_intrinsic(5.0, 3.0, &raw mut expected, core::ptr::null_mut())
+    };
+    assert_eq!(code, 0);
     let mut out = 0.0_f64;
     // SAFETY: output is a writable local and detail is null.
     let code =
@@ -4398,7 +6470,7 @@ fn line_width_intrinsic_example() {
 }
 
 #[test]
-fn k_correction_power_law_example() {
+fn k_correction_power_law_f32_example() {
     let mut expected = 0.0_f64;
     // SAFETY: output is a writable local and detail is null.
     let code = unsafe {
@@ -4409,8 +6481,8 @@ fn k_correction_power_law_example() {
     // SAFETY: output is a writable local and detail is null.
     let code = unsafe {
         rm_astroobs_k_correction_power_law_f32(
-            0.0_f32,
-            0.5_f32,
+            f32::from_bits(0x0000_0000),
+            f32::from_bits(0x3f00_0000),
             &raw mut out,
             core::ptr::null_mut(),
         )
@@ -4420,14 +6492,24 @@ fn k_correction_power_law_example() {
     // SAFETY: output is writable and detail is null.
     let code = unsafe {
         rm_astroobs_k_correction_power_law(
-            f64::from(0.0_f32),
-            f64::from(0.5_f32),
+            f64::from(f32::from_bits(0x0000_0000)),
+            f64::from(f32::from_bits(0x3f00_0000)),
             &raw mut wide,
             core::ptr::null_mut(),
         )
     };
     assert_eq!(code, 0);
     assert!((f64::from(out) - wide).abs() <= 64.0 * f64::from(f32::EPSILON) * wide.abs().max(1.0));
+}
+
+#[test]
+fn k_correction_power_law_ratio_example() {
+    let mut expected = 0.0_f64;
+    // SAFETY: output is a writable local and detail is null.
+    let code = unsafe {
+        rm_astroobs_k_correction_power_law(0.0, 0.5, &raw mut expected, core::ptr::null_mut())
+    };
+    assert_eq!(code, 0);
     let mut out = 0.0_f64;
     // SAFETY: output is a writable local and detail is null.
     let code = unsafe {
@@ -4440,6 +6522,16 @@ fn k_correction_power_law_example() {
     };
     assert_eq!(code, 0);
     assert_eq!(out.to_bits(), expected.to_bits());
+}
+
+#[test]
+fn k_correction_power_law_i64_example() {
+    let mut expected = 0.0_f64;
+    // SAFETY: output is a writable local and detail is null.
+    let code = unsafe {
+        rm_astroobs_k_correction_power_law(0.0, 0.5, &raw mut expected, core::ptr::null_mut())
+    };
+    assert_eq!(code, 0);
     let mut a = 0.0_f64;
     let mut b = 0.0_f64;
     // SAFETY: both calls use writable locals and null details.
@@ -4459,7 +6551,7 @@ fn k_correction_power_law_example() {
 }
 
 #[test]
-fn log10_nu_l_nu_example() {
+fn log10_nu_l_nu_f32_example() {
     let mut expected = 0.0_f64;
     // SAFETY: output is a writable local and detail is null.
     let code = unsafe {
@@ -4476,9 +6568,9 @@ fn log10_nu_l_nu_example() {
     // SAFETY: output is a writable local and detail is null.
     let code = unsafe {
         rm_astroobs_log10_nu_l_nu_f32(
-            1.0_f32,
-            5_000.0_f32,
-            1_000_000.0_f32,
+            f32::from_bits(0x3f80_0000),
+            f32::from_bits(0x459c_4000),
+            f32::from_bits(0x4974_2400),
             &raw mut out,
             core::ptr::null_mut(),
         )
@@ -4488,15 +6580,31 @@ fn log10_nu_l_nu_example() {
     // SAFETY: output is writable and detail is null.
     let code = unsafe {
         rm_astroobs_log10_nu_l_nu(
-            f64::from(1.0_f32),
-            f64::from(5_000.0_f32),
-            f64::from(1_000_000.0_f32),
+            f64::from(f32::from_bits(0x3f80_0000)),
+            f64::from(f32::from_bits(0x459c_4000)),
+            f64::from(f32::from_bits(0x4974_2400)),
             &raw mut wide,
             core::ptr::null_mut(),
         )
     };
     assert_eq!(code, 0);
     assert!((f64::from(out) - wide).abs() <= 64.0 * f64::from(f32::EPSILON) * wide.abs().max(1.0));
+}
+
+#[test]
+fn log10_nu_l_nu_ratio_example() {
+    let mut expected = 0.0_f64;
+    // SAFETY: output is a writable local and detail is null.
+    let code = unsafe {
+        rm_astroobs_log10_nu_l_nu(
+            1.0,
+            5_000.0,
+            1_000_000.0,
+            &raw mut expected,
+            core::ptr::null_mut(),
+        )
+    };
+    assert_eq!(code, 0);
     let mut out = 0.0_f64;
     // SAFETY: output is a writable local and detail is null.
     let code = unsafe {
@@ -4513,6 +6621,22 @@ fn log10_nu_l_nu_example() {
     };
     assert_eq!(code, 0);
     assert_eq!(out.to_bits(), expected.to_bits());
+}
+
+#[test]
+fn log10_nu_l_nu_i64_example() {
+    let mut expected = 0.0_f64;
+    // SAFETY: output is a writable local and detail is null.
+    let code = unsafe {
+        rm_astroobs_log10_nu_l_nu(
+            1.0,
+            5_000.0,
+            1_000_000.0,
+            &raw mut expected,
+            core::ptr::null_mut(),
+        )
+    };
+    assert_eq!(code, 0);
     let mut out = 0.0_f64;
     // SAFETY: output is a writable local and detail is null.
     let code = unsafe {
