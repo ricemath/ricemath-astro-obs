@@ -16,6 +16,7 @@ from typing import Self
 
 from ._errors import InvalidInputError, check
 from ._native import LIB, Detail
+from ._number_forms import _wrap as _wrap_number_form
 
 CONFIG_ENV = "RICEMATH_CONFIG"
 PREFIX = "RICEMATH_ASTROOBS_"
@@ -215,7 +216,7 @@ class Settings:
     def apply_file_(self, path: str | os.PathLike[str]) -> None:
         file = Path(path)
         text = file.read_text(encoding="utf-8")
-        if file.name == ".env" or file.suffix == ".env" or file.name.startswith(".env."):
+        if ".env" in (file.name, file.suffix) or file.name.startswith(".env."):
             self.apply_env_text(text, source="file")
         else:
             self.apply_yaml(text, source="file")
@@ -417,7 +418,13 @@ def _with_function(name: str) -> Callable[..., float]:
         check(code, detail)
         return out.value
 
-    return call
+    vars(call)["__signature__"] = signature.replace(
+        parameters=[
+            inspect.Parameter("used", inspect.Parameter.POSITIONAL_OR_KEYWORD),
+            *signature.parameters.values(),
+        ]
+    )
+    return _wrap_number_form(call, name + "_with")
 
 
 def wrap_settings(
