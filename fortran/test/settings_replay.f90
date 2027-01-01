@@ -145,6 +145,9 @@ contains
       case ('flux_density_from_st')
         n = 1
         call flux_density_from_st_with(settings, a(1), got, status)
+      case ('rayleigh_optical_depth')
+        n = 5
+        call rayleigh_optical_depth_with(settings, a(1), a(2), a(3), a(4), a(5), got, status)
       case ('dawes_limit')
         n = 1
         call dawes_limit_with(settings, a(1), got, status)
@@ -164,7 +167,7 @@ contains
       rows = rows + 1
     end do
     close(u)
-    call check(rows >= 10, 'replay row count')
+    call check(rows >= 16, 'replay row count')
   end subroutine replay
 
   subroutine dust_and_measured(settings, input)
@@ -173,7 +176,7 @@ contains
     type(astroobs_propagated) :: p, q, saved
     type(astroobs_error_detail) :: detail
     integer(c_int32_t) :: status
-    real(c_double) :: wavelength, rv, factor, got, expected, k, e, corr(1,1), badcorr(2,2)
+    real(c_double) :: wavelength, rv, factor, got, expected, k, e, corr(1,1), badcorr(2,2), factor_sd
     wavelength = 0.55_c_double
     e = abs(input) / (1 + abs(input))
     call settings_get(settings, 'dust_curve.r_v', rv, status)
@@ -203,6 +206,9 @@ contains
     call stellar_colour_excess_with_propagate(settings, astroobs_measured(e, e), q, status, corr=corr)
     call check(status == astroobs_ok .and. abs(q%value-p%value) < epsilon(got), 'stellar propagate')
     call check(abs(q%gradient(1)-factor) < 32*epsilon(factor), 'stellar gradient')
+    call settings_get(settings, 'stellar_to_nebular_sd', factor_sd, status)
+    expected = sqrt((factor*e)**2 + (factor_sd*e)**2)
+    call check(status == astroobs_ok .and. abs(q%std_dev-expected) < 32*epsilon(expected), 'constant uncertainty')
     saved = p
     call stellar_colour_excess_with(settings, astroobs_measured(e, -1.0_c_double), p, status, detail)
     call check(status /= astroobs_ok .and. astroobs_detail_field(detail) == 'std_dev', 'negative deviation')
