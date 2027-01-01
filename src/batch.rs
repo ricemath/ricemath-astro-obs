@@ -63,6 +63,8 @@ fn note(first: &mut Option<(usize, Error)>, index: usize, e: Error) -> f64 {
 /// # See also
 ///
 /// [`airmass_plane_parallel`], the plain call that defines each element.
+/// # References
+/// - Same method and sources as [`airmass_plane_parallel`].
 pub fn airmass_plane_parallel_batch(zenith: &[f64], out: &mut [f64]) -> BatchResult {
     if zenith.len() != out.len() {
         return Err(LENGTH);
@@ -97,6 +99,8 @@ pub fn airmass_plane_parallel_batch(zenith: &[f64], out: &mut [f64]) -> BatchRes
 /// # See also
 ///
 /// [`observed_magnitude`], the plain call that defines each element.
+/// # References
+/// - Same method and sources as [`observed_magnitude`].
 pub fn observed_magnitude_batch(
     magnitude: &[f64],
     coefficient: &[f64],
@@ -143,6 +147,8 @@ pub fn observed_magnitude_batch(
 /// # See also
 ///
 /// [`signal_to_noise`], the plain call that defines each element.
+/// # References
+/// - Same method and sources as [`signal_to_noise`].
 pub fn signal_to_noise_batch(
     source_rate: &[f64],
     sky_rate: &[f64],

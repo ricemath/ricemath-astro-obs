@@ -1,0 +1,1 @@
+- Register the three batch calls as forms of their scalar functions in the bibliography.

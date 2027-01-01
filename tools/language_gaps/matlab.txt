@@ -14,7 +14,6 @@ airmass_exponential_u
 airmass_hardie_f32
 airmass_kasten_young_f32
 airmass_pickering_f32
-airmass_plane_parallel_batch
 airmass_plane_parallel_f32
 airmass_plane_parallel_f32_u
 airmass_plane_parallel_propagate
@@ -136,7 +135,6 @@ magnitude_sum_f32_u
 magnitude_sum_propagate
 magnitude_sum_u
 magnitude_total_f32
-observed_magnitude_batch
 observed_magnitude_f32
 observed_magnitude_f32_u
 observed_magnitude_propagate
@@ -207,11 +205,6 @@ seeing_fwhm_power_f32
 seeing_fwhm_power_f32_u
 seeing_fwhm_power_propagate
 seeing_fwhm_power_u
-<<<<<<< HEAD
-seeing_fwhm_power_with
-signal_to_noise_batch
-=======
->>>>>>> 287706b76b622bfce4e40d5216606a058eb1f416
 signal_to_noise_ccd_f32
 signal_to_noise_ccd_f32_u
 signal_to_noise_ccd_propagate
