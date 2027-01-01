@@ -54,30 +54,49 @@ CORE = re.compile(
 )
 # Steps that need the packages of all languages together.
 TOGETHER = re.compile(r"\b(every|each|all) (language )?bindings?\b")
-NEUTRAL = ("CHANGELOG.d/", "PROVENANCE.d/", "CHANGELOG.md", "docs/language-coverage.md")
+NEUTRAL = ("CHANGELOG.d/", "PROVENANCE.d/", "docs/")
+NEUTRAL_FILES = {"AGENTS.md", "README.md", "CHANGELOG.md", "PROVENANCE.md"}
+# These checks read tools or the whole repository, despite a language in their title.
+REPOSITORY = {"Python lint v1", "Python: package name prefix is pyrmath"}
+# Repository export checks and native bindings need this build, but not the C test suite.
+NATIVE_BUILD = "C library: release build"
 STEP = re.compile(r'^step "([^"]*)"')
-SETUP = re.compile(r"\s*(#.*|(export\s+)?[A-Za-z_]\w*=.*|export( \w+)+)?$")
+SETUP = re.compile(
+    r"\s*(#.*|(export\s+)?[A-Za-z_]\w*=.*|export( \w+)+|[A-Za-z_]\w*\(\)\s*\{.*\})?$"
+)
 END = re.compile(r"^(# A step of a task|for \w+ in tools/gate\.d/|printf '\\nGATE GREEN)")
 
 
 def owner(name: str) -> str | None:
     """Return the language of a changed file, "" for a neutral file and None for each other file."""
-    if name.startswith(NEUTRAL):
-        return ""
+    if name.startswith("tests/"):
+        return "rust"
     for lang, (_, folders, stems) in LANGUAGES.items():
         if name.startswith(folders):
             return lang
         for stem in stems:
-            own = rf"(docs/{stem}\.md|docs/{stem}/.+|tools/{stem}/.+|tools/gen_{stem}\.\w+)"
+            own = (
+                rf"(docs/{stem}\.md|docs/{stem}/.+|tools/{stem}/.+"
+                rf"|tools/gen_{stem}(?:_\w+)?\.\w+)"
+            )
             if re.fullmatch(own, name):
                 return lang
+    if name.startswith(("tools/gate.d/", "tools/language_gaps/", "tools/lint/")):
+        # Match a complete language name, so `r` cannot claim an arbitrary filename.
+        aliases = {stem: lang for lang, (_, _, stems) in LANGUAGES.items() for stem in stems}
+        choices = "|".join(sorted(aliases, key=len, reverse=True))
+        matches = re.findall(rf"(?:^|[_.-])({choices})(?=[_.-]|$)", Path(name).name)
+        found = {aliases[stem] for stem in matches}
+        return next(iter(found)) if len(found) == 1 else None
+    if name in NEUTRAL_FILES or name.startswith(NEUTRAL):
+        return ""
     return None
 
 
 def kept(changed: list[str]) -> set[str] | None:
     """Return the languages whose steps run, or None for the whole gate."""
     owners = [owner(name) for name in changed]
-    if None in owners or not any(owners):
+    if not changed or None in owners:
         return None
     langs = {str(x) for x in owners if x}
     langs |= {lang for lang, uses in NEEDS.items() if langs & set(uses)}
@@ -160,7 +179,13 @@ def shorten(text: str, langs: set[str]) -> tuple[str, list[str]]:
         i
         for i, (title, _) in enumerate(parts[:-1])
         if title
-        and (language(title) not in {None, *langs} or CORE.match(title) or TOGETHER.search(title))
+        and title not in REPOSITORY
+        and (
+            language(title) not in {None, *langs}
+            or ("rust" not in langs and CORE.match(title))
+            or TOGETHER.search(title)
+            or (title.startswith(("C library:", "C lint")) and title != NATIVE_BUILD)
+        )
     }
     # The setup lines before a step belong to it.
     out |= {i for i, (title, _) in enumerate(parts) if i and not title and i + 1 in out}
@@ -169,7 +194,12 @@ def shorten(text: str, langs: set[str]) -> tuple[str, list[str]]:
         later = "".join(body for k, (_, body) in enumerate(parts) if k > i and k not in out)
         body = parts[i][1]
         shared = folders(body) & folders(later)
-        if i in out and (shared or any(uses(later, name) for name in names(body))):
+        # Cross-language prerequisites are explicit in NEEDS. Common variable names and
+        # reused build folders do not make an unrelated language's tests a prerequisite.
+        eligible = language(parts[i][0]) in {None, *langs} and not parts[i][0].startswith(
+            ("C library:", "C lint")
+        )
+        if i in out and eligible and (shared or any(uses(later, name) for name in names(body))):
             out.remove(i)
     short = "".join(body for i, (_, body) in enumerate(parts) if i not in out)
     return short.replace("GATE GREEN", "GATE GREEN (SCOPED)"), [
@@ -200,6 +230,38 @@ def valid(text: str) -> bool:
     return asyncio.run(_run("bash", "-n", text=text))[0] == 0
 
 
+def selection_errors(text: str, lang: str) -> list[str]:
+    """Check that a scoped gate keeps prerequisites and repository checks."""
+    errors = []
+    selected = kept([LANGUAGES[lang][1][0] + "test"]) if lang in LANGUAGES else {lang}
+    if selected is None:
+        return [f"{lang}: no scoped selection"]
+    short, left_out = shorten(text, selected)
+    if not valid(short):
+        errors.append(f"{lang}: the shell cannot read the shorter gate")
+    if any(language(title) in selected for title in left_out):
+        errors.append(f"{lang}: its own step is left out")
+    titles = {title for title, _ in sections(short) if title}
+    if any(
+        language(title) not in {None, *selected} and title not in REPOSITORY for title in titles
+    ):
+        errors.append(f"{lang}: an unrelated language step remains")
+    if ("cargo test" in titles) != (lang == "rust"):
+        errors.append(f"{lang}: wrong Rust test selection")
+    required = REPOSITORY | {
+        (
+            "repository basics: files, one version, workflows, links, words, package "
+            "(standard-library check)"
+        ),
+        "user pages match docs/pages/functions.md (standard-library check)",
+    }
+    if not required <= titles:
+        errors.append(f"{lang}: a repository check is left out")
+    if "GATE GREEN (SCOPED)" not in short:
+        errors.append(f"{lang}: it does not print GATE GREEN (SCOPED)")
+    return errors
+
+
 def self_test() -> int:
     """Check the rules for each language on the gate of this library."""
     text = GATE.read_text()
@@ -207,21 +269,41 @@ def self_test() -> int:
         f"{files}: wrong languages"
         for files, want in (
             (["perl/a.pm", "src/lib.rs"], None),
-            (["CHANGELOG.md"], None),
+            (["CHANGELOG.md"], set()),
+            (["tests/horizon.rs"], {"rust"}),
+            (["tests/check.rs", "README.md", "AGENTS.md", "docs/methods/a.md"], {"rust"}),
+            (["tools/gate.d/30-php.sh"], {"php"}),
+            (["tools/language_gaps/excel-xll.txt"], {"xll", "excel", "wasm"}),
+            (["tools/lint/php.toml"], {"php"}),
+            (["tools/gen_java_propagate.py"], {"java", "kotlin"}),
+            (["tools/gate.d/30-shared.sh"], None),
+            (["tools/gate.d/30-java-php.sh"], None),
+            (["tools/lint/ruff.toml"], None),
+            (["tools/language_gaps/unknown.txt"], None),
+            (["capi/src/lib.rs"], None),
+            (["unknown.file"], None),
+            (["README.md", "AGENTS.md", "docs/pages/functions.md"], set()),
+            (["docs/php.md"], {"php"}),
+            (["tools/gate_scope.py"], None),
             ([], None),
             (["perl/a.pm", "CHANGELOG.md"], {"perl"}),
             (["perl/a.pm", "r/b.R"], {"perl", "r"}),
         )
         if kept(files) != want
     ]
-    for lang in LANGUAGES:
-        short, left_out = shorten(text, {lang})
-        if not valid(short):
-            errors.append(f"{lang}: the shell cannot read the shorter gate")
-        if any(language(title) == lang for title in left_out):
-            errors.append(f"{lang}: its own step is left out")
-        if "GATE GREEN (SCOPED)" not in short:
-            errors.append(f"{lang}: it does not print GATE GREEN (SCOPED)")
+    for lang, (_, paths, _) in LANGUAGES.items():
+        errors.extend(
+            f"{path}: wrong owner"
+            for path in (
+                paths[0] + "test",
+                f"tools/gate.d/30-{lang}.sh",
+                f"tools/language_gaps/{lang}.txt",
+                f"tools/lint/{lang}.toml",
+            )
+            if owner(path) != lang
+        )
+    for lang in (*LANGUAGES, "rust", ""):
+        errors.extend(selection_errors(text, lang))
     print("\n".join(errors) or "gate_scope self-test: ok")
     return 1 if errors else 0
 
