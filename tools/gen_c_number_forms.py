@@ -215,7 +215,7 @@ use ricemath_astro_obs_capi::*;
                     f"{form}: list, structure, array or no scalar C entry point; "
                     "conversion needs a different ABI or caller work memory"
                 )
-        table += "\t".join([name, *flags, "; ".join(reasons)]) + "\n"
+        table += "\t".join([name, *flags, "; ".join(reasons) or "-"]) + "\n"
         if reasons:
             omissions.append(f"- `{name}`: {'; '.join(reasons)}.")
         if binding:

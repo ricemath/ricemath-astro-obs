@@ -24,4 +24,3 @@ The line-fit structures hold `slope` and `intercept` in their respective precisi
 
 [Number form omissions](../docs/c-number-form-omissions.md) names the functions whose list, structure or array binding cannot carry a form without library allocation, and the functions without a scalar C entry point.
 The [C number-form table](../docs/c-number-forms.tsv) checks every entry of the shared index.
-
