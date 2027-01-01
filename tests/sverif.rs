@@ -646,3 +646,76 @@ fn transmission_and_regression_properties() {
     let rev = obs::langley_fit(&rx, &ry).unwrap();
     assert!((rev.slope - base.slope).abs() < 1e-13);
 }
+
+/// Outcome class of one call: a value, NoValue, or InvalidInput with its argument name.
+fn class<T: Float>(r: Result<T, Error>) -> String {
+    match r {
+        Ok(v) => format!("value finite={}", v.to_f64().is_finite()),
+        Err(Error::NoValue { .. }) => "NoValue".into(),
+        Err(Error::InvalidInput { name, .. }) => format!("InvalidInput:{name}"),
+        Err(e) => panic!("unexpected error {e:?}"),
+    }
+}
+
+/// Every input of every function in the table, set in turn to a non-finite value with the
+/// other inputs valid, gives InvalidInput. With two bad inputs the first one is named.
+fn non_finite_inputs<T: Float + FromStr + Scalar>(wrong: Option<&str>) {
+    let mut seen = std::collections::BTreeSet::new();
+    let mut checked = 0;
+    for line in include_str!("sverif/generated/fresh_points.tsv")
+        .lines()
+        .skip(2)
+    {
+        let c: Vec<_> = line.split('\t').collect();
+        if c[10] == "f64" && T::MANTISSA_DIGITS != 53 {
+            continue;
+        }
+        if !seen.insert((c[0], c[1])) {
+            continue;
+        }
+        let a: Vec<T> = c[2..10]
+            .iter()
+            .filter(|v| **v != "-")
+            .map(|v| v.parse().ok().unwrap())
+            .collect();
+        let mut first_name: Vec<Option<String>> = Vec::new();
+        for i in 0..a.len() {
+            let mut names = Vec::new();
+            for bad in [f64::NAN, f64::INFINITY, f64::NEG_INFINITY] {
+                let mut b = a.clone();
+                b[i] = T::from_f64(bad);
+                let got = class(call(c[0], c[1], &b));
+                let wrong_hit = wrong == Some(got.as_str());
+                assert!(
+                    got.starts_with("InvalidInput:") && !wrong_hit,
+                    "{} arg {i} = {bad}: {got}",
+                    c[0]
+                );
+                names.push(got);
+                checked += 1;
+            }
+            first_name.push(names.first().cloned());
+            // A later bad input does not change the name of the first one.
+            if i + 1 < a.len() {
+                let mut b = a.clone();
+                b[i] = T::from_f64(f64::NAN);
+                b[a.len() - 1] = T::from_f64(f64::NAN);
+                assert_eq!(class(call(c[0], c[1], &b)), names[0], "{} arg {i}", c[0]);
+            }
+        }
+    }
+    assert!(checked >= 300, "insufficient special-value coverage: {checked}");
+}
+#[test]
+fn non_finite_inputs_f64() {
+    non_finite_inputs::<f64>(None);
+}
+#[test]
+fn non_finite_inputs_f32() {
+    non_finite_inputs::<f32>(None);
+}
+#[test]
+#[should_panic(expected = "InvalidInput")]
+fn non_finite_check_fails_for_wrong_class() {
+    non_finite_inputs::<f64>(Some("InvalidInput:zenith"));
+}
