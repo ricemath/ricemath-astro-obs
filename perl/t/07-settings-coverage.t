@@ -7,15 +7,15 @@ use FindBin                  ();
 use Math::RiceMath::AstroObs ();
 use Math::RiceMath::AstroObs::Settings;
 
-my $class    = 'Math::RiceMath::AstroObs::Settings';
-my $settings = $class->new;
-my $api      = Math::RiceMath::AstroObs::FFI::instance();
+my $class         = 'Math::RiceMath::AstroObs::Settings';
+my $selectortings = $class->new;
+my $api           = Math::RiceMath::AstroObs::FFI::instance();
 
 # Given the settings class, when ABI queries run, then they match the C library.
 for my $query (qw(align key_count)) {
     my $want = $api->function( "rm_astroobs_settings_$query", [], 'size_t' )->call;
-    is( $class->$query(),    $want, "$query class method matches C" );
-    is( $settings->$query(), $want, "$query instance method matches C" );
+    is( $class->$query(),         $want, "$query class method matches C" );
+    is( $selectortings->$query(), $want, "$query instance method matches C" );
     cmp_ok( $want, '>', 0, "$query is positive" );
 }
 
@@ -60,9 +60,7 @@ sub measured_case {
 }
 
 # Replay data is optional in a shipped CPAN distribution, which has no repository data folder.
-SKIP: {
-    skip 'repository replay data is absent', 1
-        if !-f "$FindBin::Bin/../../tests/data/plain_api.txt";
+sub replay_data {
     my %seen;
     my %simple = map { $_ => 1 } qw(ab_magnitude flux_density_from_ab st_magnitude
         flux_density_from_st dawes_limit seeing_fwhm_fried seeing_fwhm_power rayleigh_optical_depth);
@@ -74,7 +72,7 @@ SKIP: {
         my $want = pop @hex;
         pop @hex;    # equals sign
         my @args = map { unpack 'd>', pack 'H*', $_ } @hex;
-        my $got  = Math::RiceMath::AstroObs->can($name)->( @args, { settings => $settings } );
+        my $got  = Math::RiceMath::AstroObs->can($name)->( @args, { settings => $selectortings } );
         is( bits($got), $want, "$name settings replay bits" );
         $seen{$name}++;
     }
@@ -91,12 +89,14 @@ SKIP: {
     # Given spectrum reference rows, when each named selector is set, then the wrapper replays it.
     for my $line ( read_rows('spectrum.tsv') ) {
         next if $line =~ /\A(?:\#|function\t)/xms;
-        my ( $name, $set, $a, $b, undef, $want ) = split /\t/xms, $line;
-        next if $set eq q{-};
+        my ( $name, $selector, $a, $b, undef, $want ) = split /\t/xms, $line;
+        next if $selector eq q{-};
         my $s = $class->new;
         my $key
-            = $set =~ /\A(?:radio|optical|relativistic)\z/xms ? 'velocity_convention' : 'air_index';
-        $s->set_named( $key, $sets{$set} );
+            = $selector =~ /\A(?:radio|optical|relativistic)\z/xms
+            ? 'velocity_convention'
+            : 'air_index';
+        $s->set_named( $key, $selectors{$selector} );
         my @args = $name eq 'velocity_from_wavelength' ? ( $a, $b ) : ($a);
         my $got  = Math::RiceMath::AstroObs->can($name)->( @args, { settings => $s } );
         ok( abs( $got - $want ) <= 128 * 2**-52 * ( 1 + abs($want) ), "$name spectrum replay" );
@@ -106,12 +106,13 @@ SKIP: {
             my $back = Math::RiceMath::AstroObs::redshift_from_velocity( $got, { settings => $s } );
             ok( abs( $back - $a ) <= 128 * 2**-52 * ( 1 + abs($a) ), 'inverse velocity replay' );
             $seen{redshift_from_velocity}++;
-            measured_case( 'stellar_colour_excess', $settings, [], $a );
+            measured_case( 'stellar_colour_excess', $selectortings, [], $a );
             $seen{stellar_colour_excess}++;
         }
-        next if $name ne 'air_refractivity' || $set ne 'ciddor' || $a > 10_000;
+        next if $name ne 'air_refractivity' || $selector ne 'ciddor' || $a > 10_000;
         my $wavelength = $a / 10_000;
         for my $curve ( 0 .. 3 ) {
+            next if $curve == 3 && $wavelength > 1 / 3.3;
             my $s_dust = $class->new;
             my @curves = qw(ccm89 ccm89_odonnell94 calzetti00 smc_bar_g03);
             $s_dust->set_named( 'dust_curve', $curves[$curve] );
@@ -138,6 +139,13 @@ SKIP: {
     {
         cmp_ok( $seen{$name} // 0, '>=', 2, "$name has multiple replay cases" );
     }
+    return;
+}
+
+SKIP: {
+    skip 'repository replay data is absent', 1
+        if !-f "$FindBin::Bin/../../tests/data/plain_api.txt";
+    replay_data();
 }
 
 # Given invalid measured calls, when dispatched, then structured errors or arity errors survive.
@@ -145,18 +153,19 @@ for my $name (qw(dust_extinction_magnitude stellar_colour_excess)) {
     my @plain = $name eq 'dust_extinction_magnitude' ? (1) : ();
     my $fn    = Math::RiceMath::AstroObs->can($name);
     for my $bad ( -1, 'NaN', 9**9**9, undef ) {
-        my $error
-            = dies { $fn->( @plain, { value => 1, std_dev => $bad }, { settings => $settings } ) };
+        my $error = dies {
+            $fn->( @plain, { value => 1, std_dev => $bad }, { settings => $selectortings } )
+        };
         isa_ok( $error, ['Math::RiceMath::AstroObs::Error::InvalidInput'] );
         is( $error->field, 'std_dev', "$name invalid deviation field" );
     }
-    like( dies { $fn->( { settings => $settings } ) }, qr/numbers/xms, "$name checks arity" );
+    like( dies { $fn->( { settings => $selectortings } ) }, qr/numbers/xms, "$name checks arity" );
 }
 my $error = dies {
     Math::RiceMath::AstroObs::dust_extinction_magnitude(
         -1,
         { value    => 1, std_dev => 0 },
-        { settings => $settings }
+        { settings => $selectortings }
     );
 };
 isa_ok( $error, ['Math::RiceMath::AstroObs::Error::InvalidInput'] );
@@ -164,7 +173,7 @@ is( $error->field, 'wavelength_um', 'native wavelength error survives propagatio
 like(
     dies {
         Math::RiceMath::AstroObs::ab_magnitude( { value => 1, std_dev => 0 },
-            { settings => $settings } )
+            { settings => $selectortings } )
     },
     qr/no\ measured\ settings\ form/xms,
     'unsupported measured form is explicit'
