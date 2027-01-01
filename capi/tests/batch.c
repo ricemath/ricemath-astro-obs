@@ -22,8 +22,8 @@ static int32_t scalar_snr(double value, double *out, rm_astroobs_error_detail *d
 
 static int32_t batch_magnitude(const double *values, size_t n, double *out,
                                rm_astroobs_error_detail *detail) {
-    double magnitude[200];
-    double coefficient[200];
+    double magnitude[200] = {0.0};
+    double coefficient[200] = {0.0};
     for (size_t i = 0; i < n; ++i) {
         magnitude[i] = 12.0;
         coefficient[i] = 0.1;
@@ -33,7 +33,7 @@ static int32_t batch_magnitude(const double *values, size_t n, double *out,
 
 static int32_t batch_snr(const double *values, size_t n, double *out,
                         rm_astroobs_error_detail *detail) {
-    double ones[200];
+    double ones[200] = {0.0};
     for (size_t i = 0; i < n; ++i) {
         ones[i] = 1.0;
     }
@@ -47,8 +47,8 @@ static uint64_t bits(double value) {
 }
 
 static void good_rows(Scalar scalar, Batch batch, size_t n) {
-    double inputs[200];
-    double out[200];
+    double inputs[200] = {0.0};
+    double out[200] = {0.0};
     rm_astroobs_error_detail detail;
     for (size_t i = 0; i < n; ++i) {
         inputs[i] = 0.5;
@@ -63,8 +63,8 @@ static void good_rows(Scalar scalar, Batch batch, size_t n) {
 }
 
 static void bad_row(Scalar scalar, Batch batch, double bad) {
-    double inputs[65];
-    double out[65];
+    double inputs[65] = {0.0};
+    double out[65] = {0.0};
     rm_astroobs_error_detail detail;
     rm_astroobs_error_detail plain;
     double ignored = 0.0;
