@@ -149,6 +149,32 @@ message: zenith: must be finite, at least 0 and less than pi/2
 
 {SETTINGS_3}
 
+## Settings metadata and uncertainty records
+
+`astroobs_version()` returns the linked C library version. `settings_align()` returns the
+settings block alignment in bytes, and `settings_key_count()` returns the number of keys.
+`settings_info(index)` takes a zero-based index and returns `kind`, `default_value`, `min`,
+`max`, `key`, `default_name`, `unit`, `citation`, `locator` and `text`, copied from the C record.
+An out-of-range index raises `ricemath_error`.
+
+`dust_extinction_magnitude_with_u(settings, wavelength_um, value, std_dev)` and
+`stellar_colour_excess_with_u(settings, value, std_dev)` take one colour excess and its
+standard deviation. They return a list with `value`, `std_dev` and the integer `note`.
+`dust_extinction_magnitude_with_propagate(settings, wavelength_um, value, std_dev, corr = NULL)`
+and `stellar_colour_excess_with_propagate(settings, value, std_dev, corr = NULL)` also return
+`grad`, the derivative with respect to the colour excess. Each numeric argument is a
+length-one double; `corr` is `NULL` or a length-one double for the 1 by 1 correlation matrix.
+The wavelength is exact. A bad input raises `ricemath_error`; inspect `note` even on success
+(0 means no note; the C header describes other codes).
+
+These records include the independent uncertainty of `R_V` or the stellar-to-nebular factor
+from the settings. They use explicit records because the package cannot create a new
+independent atom in a caller-owned uncertain S3 class. The plain scalar settings forms
+keep their names, for example `dust_extinction_magnitude(wavelength_um = 0.55,
+colour_excess = 0.1, settings = s)` and `stellar_colour_excess(nebular_colour_excess = 1,
+settings = s)`; the same `settings = s` convention applies to all 18 scalar settings forms
+listed in the function sections above.
+
 ## Release notes
 
 The newest release is first. The list shows what a user of R can see.
