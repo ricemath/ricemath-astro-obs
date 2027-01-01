@@ -1,0 +1,2 @@
+- Document the Perl names of the 18 scalar settings forms; add measured settings calls for dust and stellar colour excess, settings alignment and key count, and replay coverage.
+- Keep generated Excel uncertainty wrappers compatible with Prettier by fitting short signatures and wrapping long argument arrays.

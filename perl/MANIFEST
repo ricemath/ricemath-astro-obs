@@ -24,3 +24,5 @@ LICENSE
 README.md
 t/22-pod.t
 t/30-measured.t
+t/07-settings-coverage.t
+lib/Math/RiceMath/AstroObs/SettingsMeasured.pm

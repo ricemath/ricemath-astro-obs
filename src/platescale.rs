@@ -110,6 +110,8 @@ pub fn plate_scale<T: Float>(focal_length: T) -> Result<T, Error> {
 /// Returns [`Error::InvalidInput`] if `size` is negative or not finite, or `focal_length`
 /// is not finite or not above zero, or [`Error::NoValue`] if the result is not finite.
 ///
+/// The inputs are checked in argument order: the first invalid input is the one named.
+///
 /// # Examples
 ///
 /// ```
@@ -159,6 +161,8 @@ pub fn angular_size<T: Float>(size: T, focal_length: T) -> Result<T, Error> {
 ///
 /// Returns [`Error::InvalidInput`] if `angle` is not in `[0, pi)`, or `focal_length` is
 /// not finite or not above zero, or [`Error::NoValue`] if the result is not finite.
+///
+/// The inputs are checked in argument order: the first invalid input is the one named.
 ///
 /// # Examples
 ///
@@ -210,6 +214,8 @@ pub fn size_from_angle<T: Float>(angle: T, focal_length: T) -> Result<T, Error> 
 /// Returns [`Error::InvalidInput`] if `offset` is not finite, or `focal_length` is not
 /// finite or not above zero, or [`Error::NoValue`] if the result is not finite.
 ///
+/// The inputs are checked in argument order: the first invalid input is the one named.
+///
 /// # Examples
 ///
 /// ```
@@ -260,6 +266,8 @@ pub fn focal_plane_angle<T: Float>(offset: T, focal_length: T) -> Result<T, Erro
 /// Returns [`Error::InvalidInput`] if `angle` is not finite with `|angle| < pi/2`, or
 /// `focal_length` is not finite or not above zero, or [`Error::NoValue`] if the result is
 /// not finite.
+///
+/// The inputs are checked in argument order: the first invalid input is the one named.
 ///
 /// # Examples
 ///
@@ -315,6 +323,8 @@ pub fn focal_plane_offset<T: Float>(angle: T, focal_length: T) -> Result<T, Erro
 ///
 /// Returns [`Error::InvalidInput`] if `wavelength` or `aperture` is not finite or not above
 /// zero, or [`Error::NoValue`] if the sine of the radius is above one or not finite.
+///
+/// The inputs are checked in argument order: the first invalid input is the one named.
 ///
 /// # Examples
 ///

@@ -94,10 +94,14 @@ def typescript(rows: Rows) -> str:
         lines += [
             " * @returns One row: value, std_dev, note (empty, near_limit text, or the reason).",
             " */",
-            f"export function {fn}_u(",
         ]
-        lines += [f"  {p}," for p in params]
-        lines.append("): (number | string)[][] {")
+        signature = f"export function {fn}_u({', '.join(params)}): (number | string)[][] {{"
+        if len(signature) <= PRINT_WIDTH:
+            lines.append(signature)
+        else:
+            lines.append(f"export function {fn}_u(")
+            lines += [f"  {p}," for p in params]
+            lines.append("): (number | string)[][] {")
         vals = ", ".join(names)
         sds = ", ".join(f"{n}_std_dev" for n in names)
         call = f'  return measuredRow("{camel(fn)}", [{vals}], [{sds}]);'
@@ -107,10 +111,17 @@ def typescript(rows: Rows) -> str:
             lines += [
                 "  return measuredRow(",
                 f'    "{camel(fn)}",',
-                f"    [{vals}],",
-                f"    [{sds}],",
-                "  );",
             ]
+            for items in (names, [f"{n}_std_dev" for n in names]):
+                array = f"    [{', '.join(items)}],"
+                # Prettier reserves the trailing comma and the call's closing characters.
+                if len(array) + 2 <= PRINT_WIDTH:
+                    lines.append(array)
+                else:
+                    lines.append("    [")
+                    lines += [f"      {item}," for item in items]
+                    lines.append("    ],")
+            lines.append("  );")
         lines += ["}", ""]
     return "\n".join(lines)
 
