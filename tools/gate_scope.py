@@ -235,20 +235,53 @@ def self_test() -> int:
             (["tools/lint/php.toml"], {"php"}),
             (["tools/gen_java_propagate.py"], {"java", "kotlin"}),
             (["tools/gate.d/30-shared.sh"], None),
+            (["tools/gate.d/30-java-php.sh"], None),
+            (["tools/lint/ruff.toml"], None),
+            (["tools/language_gaps/unknown.txt"], None),
             (["capi/src/lib.rs"], None),
             (["unknown.file"], None),
+            (["README.md", "AGENTS.md", "docs/pages/functions.md"], set()),
+            (["docs/php.md"], {"php"}),
+            (["tools/gate_scope.py"], None),
             ([], None),
             (["perl/a.pm", "CHANGELOG.md"], {"perl"}),
             (["perl/a.pm", "r/b.R"], {"perl", "r"}),
         )
         if kept(files) != want
     ]
-    for lang in LANGUAGES:
-        short, left_out = shorten(text, {lang})
+    for lang, (_, paths, _) in LANGUAGES.items():
+        for path in (
+            paths[0] + "test",
+            f"tools/gate.d/30-{lang}.sh",
+            f"tools/language_gaps/{lang}.txt",
+            f"tools/lint/{lang}.toml",
+        ):
+            if owner(path) != lang:
+                errors.append(f"{path}: wrong owner")
+    for lang in (*LANGUAGES, "rust", ""):
+        selected = kept([LANGUAGES[lang][1][0] + "test"]) if lang in LANGUAGES else {lang}
+        if selected is None:
+            errors.append(f"{lang}: no scoped selection")
+            continue
+        short, left_out = shorten(text, selected)
         if not valid(short):
             errors.append(f"{lang}: the shell cannot read the shorter gate")
-        if any(language(title) == lang for title in left_out):
+        if any(language(title) in selected for title in left_out):
             errors.append(f"{lang}: its own step is left out")
+        titles = {title for title, _ in sections(short) if title}
+        if any(
+            language(title) not in {None, *selected} and title not in REPOSITORY
+            for title in titles
+        ):
+            errors.append(f"{lang}: an unrelated language step remains")
+        if ("cargo test" in titles) != (lang == "rust"):
+            errors.append(f"{lang}: wrong Rust test selection")
+        required = REPOSITORY | {
+            "repository basics: files, one version, workflows, links, words, package (standard-library check)",
+            "user pages match docs/pages/functions.md (standard-library check)",
+        }
+        if not required <= titles:
+            errors.append(f"{lang}: a repository check is left out")
         if "GATE GREEN (SCOPED)" not in short:
             errors.append(f"{lang}: it does not print GATE GREEN (SCOPED)")
     print("\n".join(errors) or "gate_scope self-test: ok")
