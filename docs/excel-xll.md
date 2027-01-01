@@ -61,7 +61,7 @@ The XLL cannot run in Excel web or on Mac, or in 32-bit Excel.
 
 ## Functions
 
-All 56 registered Excel names are below. Arguments appear in formula order;
+The numerical worksheet functions are listed below. Arguments appear in formula order;
 the last column gives the double-precision C function. The common C output and
 error-detail pointers are handled by the XLL; do not pass them in a formula.
 There are no enum-valued worksheet inputs. All scalar inputs must be finite.
@@ -441,7 +441,19 @@ functions.
 
 ## Settings
 
-Settings are not available here. The record of settings and its config text are in the Rust crate, the C library and the packages for Python, R, Perl, Java, C# and MATLAB.
+The settings record is not available as a worksheet value: cells cannot own its aligned opaque
+C pointer across recalculations. Config parsing, mutation and functions that consume that pointer
+are excluded in [language coverage](language-coverage.md). The stateless metadata functions are:
+
+| Excel name | Arguments and result | C function |
+|---|---|---|
+| `ASTROOBS.VERSION` | No arguments; linked library version as text. | `rm_astroobs_version` |
+| `ASTROOBS.SETTINGS_ALIGN` | No arguments; C settings alignment in bytes. | `rm_astroobs_settings_align` |
+| `ASTROOBS.SETTINGS_KEY_COUNT` | No arguments; number of settings keys. | `rm_astroobs_settings_key_count` |
+| `ASTROOBS.SETTINGS_INFO` | Zero-based index; one row of ten cells: kind, default value, min, max, key, default name, unit, citation, locator, text. Invalid indices give `#NUM!`. | `rm_astroobs_settings_info` |
+
+For example, `=ASTROOBS.SETTINGS_INFO(0)` describes the first key. Leave ten cells free for its
+result. No metadata call creates or changes settings. The record of settings and its config text are in the Rust crate, the C library and the packages for Python, R, Perl, Java, C# and MATLAB.
 
 ## Technical notes
 
