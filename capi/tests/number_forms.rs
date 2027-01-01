@@ -153,24 +153,24 @@ fn coverage_errors(index: &str, table: &str, header: &str, omissions: &str) -> V
         .skip(1)
         .map(|line| {
             let cells: Vec<_> = line.split('\t').collect();
-            (cells.first().copied().unwrap(), cells)
+            (cells.first().copied().unwrap_or_default(), cells)
         })
         .collect();
     let mut errors = Vec::new();
     for line in index.lines().skip(1) {
         let indexed: Vec<_> = line.split('\t').collect();
-        let name = indexed.get(1).copied().unwrap();
+        let name = indexed.get(1).copied().unwrap_or_default();
         let Some(bound) = rows.get(name) else {
             errors.push(format!("{name}: missing C coverage row"));
             continue;
         };
         for (form, source, target) in [("f32", 3, 1), ("ratio", 5, 2), ("i64", 6, 3)] {
             let export = format!("rm_astroobs_{name}_{form}");
-            let declared = bound.get(target).copied().unwrap();
+            let declared = bound.get(target).copied().unwrap_or_default();
             if declared == "-" {
                 let reason = format!("{form}:");
                 let entry = format!("- `{name}`:");
-                if !bound.get(4).unwrap().contains(&reason)
+                if !bound.get(4).copied().unwrap_or_default().contains(&reason)
                     || !omissions
                         .lines()
                         .any(|line| line.starts_with(&entry) && line.contains(&reason))
