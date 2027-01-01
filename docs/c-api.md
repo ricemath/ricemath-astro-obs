@@ -3971,7 +3971,7 @@ Include `ricemath_astroobs_batch.h` for these calls. Each call writes to a calle
 
 **In plain words:** Gives the flat-sheet airmass for a slice of zenith distances.
 
-**More detail:** Each element of `out` has the same bits as the plain call `airmass_plane_parallel` gives for the same row. An invalid row gets NaN, and the call returns the index of the first such row with the error of the plain call. The slices must have the same length, or the call returns an error.
+**More detail:** Each element of `out` has the same bits as `airmass_plane_parallel` for the same row. Every input array and `out` must be valid for `n` doubles; `out` must not overlap an input array. Invalid rows become NaN, and processing continues through the remaining rows.
 
 **How it fits:** Use it to fill a whole table at once instead of calling [airmass_plane_parallel](#airmass_plane_parallel) in a loop.
 
@@ -3988,7 +3988,7 @@ Include `ricemath_astroobs_batch.h` for these calls. Each call writes to a calle
 
 **In plain words:** Gives the observed magnitude for each row of three slices.
 
-**More detail:** Each element of `out` has the same bits as the plain call `observed_magnitude` gives for the same row. An invalid row gets NaN, and the call returns the index of the first such row with the error of the plain call. The slices must have the same length, or the call returns an error.
+**More detail:** Each element of `out` has the same bits as `observed_magnitude` for the same row. Every input array and `out` must be valid for `n` doubles; `out` must not overlap an input array. Invalid rows become NaN, and processing continues through the remaining rows.
 
 **How it fits:** Use it to fill a whole table at once instead of calling [observed_magnitude](#observed_magnitude) in a loop.
 
@@ -4002,7 +4002,7 @@ Include `ricemath_astroobs_batch.h` for these calls. Each call writes to a calle
 
 **In plain words:** Gives the signal to noise for each row of six slices.
 
-**More detail:** Each element of `out` has the same bits as the plain call `signal_to_noise` gives for the same row. An invalid row gets NaN, and the call returns the index of the first such row with the error of the plain call. The slices must have the same length, or the call returns an error.
+**More detail:** Each element of `out` has the same bits as `signal_to_noise` for the same row. Every input array and `out` must be valid for `n` doubles; `out` must not overlap an input array. Invalid rows become NaN, and processing continues through the remaining rows.
 
 **How it fits:** Use it to fill a whole table at once instead of calling [signal_to_noise](#signal_to_noise) in a loop.
 
