@@ -32,8 +32,8 @@ doubles. The function name is passed without the C `_with` suffix:
 | `velocity_from_redshift_with` | `ricemath_astroobs_settings('with', s, 'velocity_from_redshift', ...)` |
 | `velocity_from_wavelength_with` | `ricemath_astroobs_settings('with', s, 'velocity_from_wavelength', ...)` |
 
-The AB settings calls use flux density in erg/s/cm^2/Hz; the plain package
-functions use jansky. ST flux density is in erg/s/cm^2/angstrom. Air wavelengths
+The AB settings calls and the plain package functions use flux density in
+jansky. ST flux density is in erg/s/cm^2/angstrom. Air wavelengths
 are in angstrom, dust wavelengths in micrometres, and velocities in km/s.
 
 ## Settings metadata

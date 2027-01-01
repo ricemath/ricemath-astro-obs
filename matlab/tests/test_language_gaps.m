@@ -45,7 +45,10 @@ end
 %!   [~, s] = ricemath_astroobs_settings('default', []);
 %!   if any(strcmp(name, {'air_refractivity', 'air_wavelength_from_vacuum', ...
 %!                        'vacuum_wavelength_from_air'}))
-%!     [~, s] = ricemath_astroobs_settings('set_named', s, 'air_index', row{2});
+%!     short = {'ciddor', 'peck', 'edlen', 'iugg'};
+%!     full = {'ciddor1996', 'peck_reeder1972', 'edlen1953', 'iugg1999'};
+%!     set_name = full{find(strcmp(short, row{2}), 1)};
+%!     [~, s] = ricemath_astroobs_settings('set_named', s, 'air_index', set_name);
 %!     args = {str2double(row{3})};
 %!   elseif any(strcmp(name, {'velocity_from_redshift', 'redshift_from_velocity', ...
 %!                            'velocity_from_wavelength'}))
@@ -79,15 +82,9 @@ end
 %!       continue
 %!     end
 %!     values = hex2num(char(strsplit(row{5}, ',')))';
-%!     if k == 1
-%!       values = values * 1e-23;
-%!     end
 %!     args = num2cell(values);
 %!     got = ricemath_astroobs_settings('with', s, names{k}, args{:});
 %!     want = hex2num(char(strsplit(row{6}, ',')));
-%!     if k == 2
-%!       want = want * 1e-23;
-%!     end
 %!     assert(abs(got - want) <= 1e-12 * max(abs(want), realmin()), names{k});
 %!   end
 %! end
@@ -106,9 +103,15 @@ end
 %!   args = {names{k}};
 %!   if k == 1
 %!     args{end + 1} = wavelength;
-%!     coefficient = ricemath_astroobs_settings('with', s, 'dust_extinction_coefficient', wavelength);
+%!     coefficient = ricemath_astroobs_settings('with', s, ...
+%!                                           'dust_extinction_coefficient', wavelength);
 %!   else
 %!     coefficient = ricemath_astroobs_settings('get', s, 'stellar_to_nebular');
+%!   end
+%!   if k == 1
+%!     r_v = ricemath_astroobs_settings('get', s, 'dust_curve.r_v');
+%!     ratio = ricemath_astroobs_settings('with', s, 'dust_extinction_ratio', wavelength);
+%!     assert(coefficient, ratio * r_v, 1e-12);
 %!   end
 %!   nominal = ricemath_astroobs_settings('with', s, args{:}, excess.value);
 %!   u = ricemath_astroobs_settings('with_u', s, args{:}, excess);
