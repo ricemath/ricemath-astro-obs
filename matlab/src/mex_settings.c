@@ -94,7 +94,7 @@ static void scalar_result(mxArray **result, double value)
 static int32_t with_numbers(int nrhs, const mxArray *prhs[], mxArray **result,
                             rm_astroobs_error_detail *detail)
 {
-    double v[5];
+    double v[5] = {0.0};
     const int n = nrhs - 3;
     if (nrhs < 4 || n > 5) {
         mexErrMsgIdAndTxt("ricemath:astroobs:argument", "one to five numbers are needed");

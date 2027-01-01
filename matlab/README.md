@@ -4,6 +4,12 @@ The package `ricemath.astroobs` calls the C library through MEX gateways. See th
 [MATLAB and Octave guide](../docs/matlab.md) for building, installation, units,
 plain functions, measured structs, and error handling.
 
+Build the settings gateway alongside the main gateway before making a package:
+
+```sh
+CFLAGS="-std=c99 -O2 -Wall -Wextra -Werror" mkoctfile --mex -Icapi/include matlab/src/mex_settings.c target/release/libricemath_astro_obs_capi.a -ldl -lpthread -lm -o target/matlab/ricemath_astroobs_settings_mex.mex
+```
+
 ## Settings calls
 
 Create a caller-owned settings value with
