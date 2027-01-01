@@ -9,6 +9,8 @@ error of the plain function, with `index` set to the first such element.
 import ctypes
 from array import array
 from collections.abc import Callable
+from itertools import starmap
+from typing import Any
 
 from ._errors import check
 from ._native import LIB, Detail
@@ -42,7 +44,7 @@ def _address(view: memoryview, *, writable: bool) -> ctypes.Array[ctypes.c_doubl
     return kind.from_buffer_copy(view) if view.readonly else kind.from_buffer(view)
 
 
-def _make(name: str, inputs: tuple[str, ...]) -> Callable[..., array]:
+def _make(name: str, inputs: tuple[str, ...]) -> Callable[..., Any]:
     function = getattr(LIB, f"rm_astroobs_{name}")
     pointer = ctypes.POINTER(ctypes.c_double)
     function.argtypes = [pointer] * len(inputs) + [
@@ -52,11 +54,11 @@ def _make(name: str, inputs: tuple[str, ...]) -> Callable[..., array]:
     ]
     function.restype = ctypes.c_int32
 
-    def call(*args: object, out: object = None) -> array:
+    def call(*args: object, out: object = None) -> Any:
         if len(args) != len(inputs):
             message = f"{name} takes {len(inputs)} inputs: {', '.join(inputs)}"
             raise TypeError(message)
-        views = [_doubles(a, n) for a, n in zip(args, inputs, strict=True)]
+        views = list(starmap(_doubles, zip(args, inputs, strict=True)))
         size = len(views[0])
         if any(len(v) != size for v in views):
             message = "the inputs must have the same length"
@@ -82,11 +84,10 @@ def _make(name: str, inputs: tuple[str, ...]) -> Callable[..., array]:
         check(code, detail)
         return result
 
-    call.__name__ = call.__qualname__ = name
-    call.__doc__ = f"C function rm_astroobs_{name}; inputs: {', '.join(inputs)}; see docs/c-api.md."
+    setattr(call, "__name__", name)
     return call
 
 
-BATCH_FUNCTIONS: dict[str, Callable[..., array]] = {
+BATCH_FUNCTIONS: dict[str, Callable[..., Any]] = {
     name: _make(name, inputs) for name, inputs in _INPUTS.items()
 }

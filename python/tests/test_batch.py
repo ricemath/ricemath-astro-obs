@@ -13,11 +13,8 @@ import pytest
 ROOT = Path(__file__).resolve().parents[2]
 LIB = ROOT / "target" / "debug" / "libricemath_astro_obs_capi.so"
 
-pytestmark = pytest.mark.skipif(not LIB.is_file(), reason="C library not built")
-
-
 def _run(code: str) -> str:
-    env = {**os.environ, "RICEMATH_ASTRO_OBS_LIB": str(LIB)}
+    env = os.environ | {"RICEMATH_ASTRO_OBS_LIB": str(LIB)}
     head = f"import sys; sys.path.insert(0, {str(ROOT / 'python')!r})\n"
     done = subprocess.run(
         [sys.executable, "-c", head + code], env=env, capture_output=True, text=True, check=False
@@ -26,6 +23,7 @@ def _run(code: str) -> str:
     return done.stdout
 
 
+@pytest.mark.skipif(not LIB.is_file(), reason="C library not built")
 def test_batch_bits_and_error_index() -> None:
     out = _run(
         """
@@ -50,6 +48,7 @@ print(len(p.observed_magnitude_batch(array("d", [1.0]), array("d", [0.1]), array
     assert out.split() == ["index", "2", "True", "True", "True", "True", "1"]
 
 
+@pytest.mark.skipif(not LIB.is_file(), reason="C library not built")
 def test_batch_length_and_type_errors() -> None:
     out = _run(
         """
