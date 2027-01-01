@@ -55,3 +55,12 @@ CRITERIA:
 2. Given each public function, when tests/doc_examples.rs runs, then its `# Precision and provenance` section states an accuracy limit.
 3. Given tools/lint/check_fn_docs.py, when it runs, then it passes.
 4. Given src/, when it is compared with the base, then only documentation comment lines are changed.
+
+STATUS OF THE FINDINGS (task ASTROOBS-SVERIF-FIX-OPEN-FINDINGS)
+
+- R4-2 (route X replay, D2.1 to D2.16): repaired. tools/sverif/fresh_points.py skipped no table layout before and stopped with a KeyError on the later data tables; it now reads only tables that have the variant and error columns. The table is regenerated with route X: 227 rows have an admitted X value, 82 have "-" (no route X exists for them, or X lies farther than the row bound from O; the reason per function is in the crosswalk of docs/sverif/report.md). Proof: `cargo test --offline --test sverif` (fresh_f64 and fresh_f32 compare Rust with each admitted X value, 23 passed); running `python3 -I tools/sverif/fresh_points.py --date 2026-12-06 --upstream-src tools` twice gives identical tables (`cmp` is silent).
+- R4-1 (special-value cross-product, D3.1, D3.6 to D3.10, D3.17): not repaired here. The table-driven test over all 53 functions needs more than this task run; still open.
+- R4-3 (property mutation audit, D7.5): not repaired here; still open.
+- R4-4 (validation order and accuracy in doc comments, D6.2, D6.6): not repaired here; still open. Gap G2 needs an owner decision.
+- D1.20 cannot be closed in this repository: it needs an owner-supplied, versioned upstream listing.
+- No `#[ignore]` exists in tests/sverif.rs, so none was removed.
