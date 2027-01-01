@@ -8,7 +8,7 @@ import math
 import sys
 from collections.abc import Callable, Mapping, Sequence
 from fractions import Fraction
-from typing import TYPE_CHECKING, Any
+from typing import TYPE_CHECKING, Any, SupportsIndex
 
 from ._number_forms_data import FORMS
 
@@ -38,10 +38,10 @@ def _selector(key: str, value: object) -> ctypes.c_void_p | ctypes.c_int32:
     if key == "used":
         block = getattr(value, "block_", None)
         return ctypes.c_void_p() if block is None else ctypes.cast(block, ctypes.c_void_p)
-    if not isinstance(value, int):
+    if not isinstance(value, SupportsIndex):
         message = "selector must be an integer"
         raise TypeError(message)
-    return ctypes.c_int32(value)
+    return ctypes.c_int32(value.__index__())
 
 
 def _checked_float(value: int | Fraction) -> float:
