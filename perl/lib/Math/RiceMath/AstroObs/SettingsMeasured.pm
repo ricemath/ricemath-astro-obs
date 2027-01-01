@@ -13,23 +13,23 @@ sub evaluate {
         if $name ne 'dust_extinction_magnitude' && $name ne 'stellar_colour_excess';
     my @plain = $name eq 'dust_extinction_magnitude' ? ( shift @args ) : ();
     croak 'wavelength_um must be a plain number' if grep { ref $_ } @plain;
-    my @names = ( $name eq 'dust_extinction_magnitude' ? 'colour_excess' : 'nebular_colour_excess' );
-    my $api = Math::RiceMath::AstroObs::FFI::instance();
+    my @names
+        = ( $name eq 'dust_extinction_magnitude' ? 'colour_excess' : 'nebular_colour_excess' );
+    my $api   = Math::RiceMath::AstroObs::FFI::instance();
     my $bound = $api->function(
         "rm_astroobs_${name}_with_propagate",
-        [ 'opaque', ('double') x @plain, ('double*') x 3,
-            'double*', 'double*', 'sint32*', 'double*', 'detail' ],
+        [   'opaque', ('double') x @plain, ('double*') x 3, 'double*',
+            'double*', 'sint32*', 'double*', 'detail'
+        ],
         'sint32'
     );
     my $native = sub {
         my ( $values, $deviations ) = @_;
         my ( $value, $std_dev, $note, $gradient ) = ( 0, 0, 0, 0 );
         my $detail = Math::RiceMath::AstroObs::FFI::Detail->new;
-        my $status = $bound->call(
-            Math::RiceMath::AstroObs::Settings::pointer_of( $settings->block ),
-            @plain, $values, $deviations, undef,
-            \$value, \$std_dev, \$note, \$gradient, $detail
-        );
+        my $status
+            = $bound->call( Math::RiceMath::AstroObs::Settings::pointer_of( $settings->block ),
+            @plain, $values, $deviations, undef, \$value, \$std_dev, \$note, \$gradient, $detail );
         Math::RiceMath::AstroObs::Error->from_detail($detail)->throw if $status;
         return { value => $value, std_dev => $std_dev, note => $note, gradient => [$gradient] };
     };
