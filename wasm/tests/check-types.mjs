@@ -30,10 +30,16 @@ if (JSON.stringify(inJs) !== JSON.stringify(real)) {
 for (const n of real) if (!inDts.includes(n)) problems.push(`no declaration for ${n}`);
 for (const n of inDts) if (!real.includes(n)) problems.push(`declaration ${n} has no export`);
 
-const body = /export interface Functions \{([\s\S]*?)\n\}/.exec(dts);
+const body = /export interface Functions(?: extends \w+)? \{([\s\S]*?)\n\}/.exec(dts);
 const declared = body ? [...body[1].matchAll(/^\s{2}(\w+)\(/gm)].map((x) => x[1]).filter((n, i, all) => all.indexOf(n) === i).sort() : [];
 const m = await lib.load(await readFile(wasmPath));
-const members = Object.keys(m.f64).filter((k) => k !== "call").sort();
+const generated = await readFile(new URL("number-form-types.d.ts", dir), "utf8");
+const extraDeclarations = [...generated.matchAll(/^  (\w+)\(/gm)].map((x) => x[1]);
+const withBody = /export interface WithFunctions \{([\s\S]*?)\n\}/.exec(dts);
+const withDeclarations = withBody ? [...withBody[1].matchAll(/^  (\w+)\(/gm)].map((x) => x[1]) : [];
+declared.push(...extraDeclarations, ...withDeclarations);
+declared.sort();
+const members = Object.getOwnPropertyNames(m.f64).filter((k) => k !== "call").sort();
 if (declared.length === 0 || JSON.stringify(declared) !== JSON.stringify(members)) {
   const extra = declared.filter((k) => !members.includes(k));
   const lacking = members.filter((k) => !declared.includes(k));
