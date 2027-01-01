@@ -238,3 +238,32 @@ fn coverage_rejects_a_missing_form_row_or_omission_reason() {
         ["rm_astroobs_half_i64: missing omission reason"]
     );
 }
+
+#[test]
+fn r_generation_defers_only_the_generated_c_number_forms() {
+    let root = std::path::Path::new(env!("CARGO_MANIFEST_DIR"))
+        .parent()
+        .unwrap();
+    let output = Command::new("python3")
+        .args(["-I", "r/tools/gen_wrappers.py", "--check"])
+        .current_dir(root)
+        .output()
+        .unwrap();
+    assert!(
+        output.status.success(),
+        "{}",
+        String::from_utf8_lossy(&output.stderr)
+    );
+    let read = |path| std::fs::read_to_string(root.join(path)).unwrap();
+    let wrappers = read("r/src/wrappers.c");
+    for declaration in read("capi/include/number_forms.inc").lines() {
+        if let Some(rest) = declaration.strip_prefix("int32_t ") {
+            let (name, _) = rest.split_once('(').unwrap();
+            assert!(!wrappers.contains(&format!("{name}(")), "{name}");
+        }
+    }
+    // The plain dust function ends in ratio; its native float sibling stays deferred.
+    assert!(wrappers.contains("rm_astroobs_dust_extinction_ratio("));
+    assert!(read("r/R/functions.R").contains("dust_extinction_ratio <- function("));
+    assert!(wrappers.contains("rm_astroobs_airmass_plane_parallel_f32("));
+}
