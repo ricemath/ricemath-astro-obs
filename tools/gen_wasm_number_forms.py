@@ -41,15 +41,14 @@ def example_value(text: str) -> str:
 
 
 def signatures(
-    member: str,
-    args: list[str],
+    binding: tuple[str, list[str], bool],
+    row: dict[str, str],
     skip: int,
-    settings: bool,
-    exact: bool,
     enabled: list[str],
-    name: str,
 ) -> list[str]:
     """Declare each generated method with the unchanged selector and list shapes."""
+    member, args, settings = binding
+    exact, name = row["ratio"] == "exact", row["function"]
     declarations = []
     for suffix in enabled:
         params = []
@@ -102,7 +101,7 @@ def outputs() -> dict[str, str]:
         metadata.append(
             [member, skip, enabled, settings, bool(exact), [a.endswith("[]") for a in args]]
         )
-        declarations.extend(signatures(member, args, skip, settings, bool(exact), enabled, name))
+        declarations.extend(signatures(bindings[name], row, skip, enabled))
         values = forms.split_top(row["example"])
         lead = []
         if skip:
