@@ -114,7 +114,8 @@ const NOT_IN_REPORT: [(&str, &str); 30] = [
     (
         "stellar_colour_excess",
         "checked by properties only (tests/dust.rs); no reference rows",
-    ),    (
+    ),
+    (
         "airmass_plane_parallel_batch",
         "checked bit for bit against the plain form (tests/batch.rs); no rows of its own",
     ),
