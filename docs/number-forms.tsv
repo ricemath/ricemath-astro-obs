@@ -1,21 +1,21 @@
 module	function	f64	f32	uncertain	ratio	integer	formula	example	reason
 airmass	airmass_plane_parallel	yes	native	yes	rounded	yes		0.5	
 airmass	airmass_spherical	yes	native	yes	rounded	yes		0.0_f64, 6371.0 / 8.4	
-airmass	airmass_young_irvine	yes	native	-	rounded	yes		0.0_f64	uncertain: to do
-airmass	airmass_hardie	yes	native	-	rounded	yes		0.0_f64	uncertain: to do
-airmass	airmass_rozenberg	yes	native	-	rounded	yes		0.5	uncertain: to do
-airmass	airmass_kasten_young	yes	native	-	rounded	yes		0.5	uncertain: to do
-airmass	airmass_young	yes	native	-	rounded	yes		0.0_f64	uncertain: to do
-airmass	airmass_pickering	yes	native	-	rounded	yes		0.0_f64	uncertain: to do
+airmass	airmass_young_irvine	yes	native	-	rounded	yes		0.0_f64	?
+airmass	airmass_hardie	yes	native	-	rounded	yes		0.0_f64	?
+airmass	airmass_rozenberg	yes	native	-	rounded	yes		0.5	?
+airmass	airmass_kasten_young	yes	native	-	rounded	yes		0.5	?
+airmass	airmass_young	yes	native	-	rounded	yes		0.0_f64	?
+airmass	airmass_pickering	yes	native	-	rounded	yes		0.0_f64	?
 chapman	airmass_exponential	yes	native	yes	rounded	yes		0.0_f64, 758.0	
-dust	dust_extinction_ratio	yes	rounded	-	rounded	yes		&crate::dust::CCM89.into(), 1.0 / 1.82, 3.1	uncertain: to do
-dust	dust_extinction_coefficient	yes	rounded	-	rounded	yes		&crate::dust::CCM89.into(), 0.55, 3.1	uncertain: to do
-dust	dust_extinction_magnitude	yes	rounded	-	rounded	yes		&crate::dust::CCM89.into(), 0.55, 3.1, 0.1	uncertain: to do
-dust	flux_corrected_for_extinction	yes	rounded	-	rounded	yes		1.0, 2.5	uncertain: to do
-dust	colour_excess_from_line_ratio	yes	rounded	-	rounded	yes		2.86, 2.86, 2.5, 3.6	uncertain: to do
-dust	stellar_colour_excess	yes	rounded	-	rounded	yes		1.0, 0.44	uncertain: to do
-dust	dust_extinction_ratio_with	yes	rounded	-	rounded	yes		&Settings::DEFAULT, 0.55	uncertain: to do
-dust	dust_extinction_coefficient_with	yes	rounded	-	rounded	yes		&Settings::DEFAULT, 0.55	uncertain: to do
+dust	dust_extinction_ratio	yes	rounded	-	rounded	yes		&crate::dust::CCM89.into(), 1.0 / 1.82, 3.1	?
+dust	dust_extinction_coefficient	yes	rounded	-	rounded	yes		&crate::dust::CCM89.into(), 0.55, 3.1	?
+dust	dust_extinction_magnitude	yes	rounded	-	rounded	yes		&crate::dust::CCM89.into(), 0.55, 3.1, 0.1	?
+dust	flux_corrected_for_extinction	yes	rounded	-	rounded	yes		1.0, 2.5	?
+dust	colour_excess_from_line_ratio	yes	rounded	-	rounded	yes		2.86, 2.86, 2.5, 3.6	?
+dust	stellar_colour_excess	yes	rounded	-	rounded	yes		1.0, 0.44	?
+dust	dust_extinction_ratio_with	yes	rounded	-	rounded	yes		&Settings::DEFAULT, 0.55	?
+dust	dust_extinction_coefficient_with	yes	rounded	-	rounded	yes		&Settings::DEFAULT, 0.55	?
 dust	dust_extinction_magnitude_with	yes	rounded	yes	rounded	yes		&Settings::DEFAULT, 0.55, 0.1	
 dust	stellar_colour_excess_with	yes	rounded	yes	rounded	yes		&Settings::DEFAULT, 1.0	
 extinction	observed_magnitude	yes	native	yes	rounded	yes		12.0_f64, 0.5, 2.0	
@@ -27,17 +27,17 @@ extinction	langley_fit	yes	native	-	rounded	yes		&[1.0_f64, 2.0], &[12.5, 13.0]	
 extinction	optical_depth_power_law	yes	native	yes	rounded	yes		0.25_f64, 0.55, 0.55, 1.3	
 extinction	angstrom_exponent	yes	native	yes	rounded	yes		1.0_f64, 1.0, 0.5, 2.0	
 extinction	rayleigh_optical_depth	yes	native	yes	rounded	yes		0.1_f64, 0.5, 1.0, 900.0, 900.0	
-extinction	rayleigh_optical_depth_with	yes	rounded	-	rounded	yes		&Settings::DEFAULT, 0.1, 0.5, 1.0, 900.0, 900.0	uncertain: to do
+extinction	rayleigh_optical_depth_with	yes	rounded	-	rounded	yes		&Settings::DEFAULT, 0.1, 0.5, 1.0, 900.0, 900.0	?
 fluxdensity	ab_magnitude	yes	native	yes	rounded	yes		1.0_f64	
 fluxdensity	flux_density_from_ab	yes	native	yes	rounded	yes		89.0_f64 / 10.0	
 fluxdensity	st_magnitude	yes	native	yes	rounded	yes		1.0	
 fluxdensity	flux_density_from_st	yes	native	yes	rounded	yes		21.1	
 fluxdensity	flux_nu_from_lambda	yes	native	yes	rounded	yes		1.0, 5000.0	
 fluxdensity	flux_lambda_from_nu	yes	native	yes	rounded	yes		1.0, 5000.0	
-fluxdensity	ab_magnitude_with	yes	rounded	-	rounded	yes		&Settings::DEFAULT, 3631.0	uncertain: to do
-fluxdensity	flux_density_from_ab_with	yes	rounded	-	rounded	yes		&Settings::DEFAULT, 8.9	uncertain: to do
-fluxdensity	st_magnitude_with	yes	rounded	-	rounded	yes		&Settings::DEFAULT, 3.63e-9	uncertain: to do
-fluxdensity	flux_density_from_st_with	yes	rounded	-	rounded	yes		&Settings::DEFAULT, 0.0	uncertain: to do
+fluxdensity	ab_magnitude_with	yes	rounded	-	rounded	yes		&Settings::DEFAULT, 3631.0	?
+fluxdensity	flux_density_from_ab_with	yes	rounded	-	rounded	yes		&Settings::DEFAULT, 8.9	?
+fluxdensity	st_magnitude_with	yes	rounded	-	rounded	yes		&Settings::DEFAULT, 3.63e-9	?
+fluxdensity	flux_density_from_st_with	yes	rounded	-	rounded	yes		&Settings::DEFAULT, 0.0	?
 horizon	zenith_distance	yes	native	yes	rounded	yes		0.0_f64, 0.0, 0.0	
 horizon	parallactic_angle	yes	native	yes	rounded	yes		0.0_f64, 0.0, 0.5	
 horizon	hour_angle_at_zenith_distance	yes	native	yes	rounded	yes		0.5_f64, 0.0, 0.5	
@@ -57,8 +57,8 @@ magnitude	apparent_magnitude	yes	native	yes	rounded	yes		5.0_f64, 100.0
 magnitude	magnitude_error_from_snr	yes	native	yes	rounded	yes		100.0_f64	
 ozone	ozone_column_from_dobson	yes	native	yes	rounded	yes		1.0	
 ozone	ozone_optical_depth	yes	native	yes	rounded	yes		3.0, 300.0	
-ozone	ozone_cross_section_interpolated	yes	native	-	rounded	yes		&[500.0, 600.0, 700.0], &[2.0, 4.0, 3.0], 550.0	uncertain: to do
-ozone	ozone_optical_depth_from_table	yes	native	-	rounded	yes		&[500.0, 600.0], &[2.0, 4.0], 550.0, 300.0	uncertain: to do
+ozone	ozone_cross_section_interpolated	yes	native	-	rounded	yes		&[500.0, 600.0, 700.0], &[2.0, 4.0, 3.0], 550.0	uncertain: list input, use Monte Carlo of the caller
+ozone	ozone_optical_depth_from_table	yes	native	-	rounded	yes		&[500.0, 600.0], &[2.0, 4.0], 550.0, 300.0	uncertain: list input, use Monte Carlo of the caller
 ozone	ozone_extinction_magnitude	yes	native	yes	rounded	yes		0.1, 2.0	
 platescale	plate_scale	yes	native	yes	exact	yes	1 / focal_length	2.0_f64	
 platescale	angular_size	yes	native	yes	rounded	yes		2.0_f64, 1.0	
@@ -75,9 +75,9 @@ refraction	refraction_shell_from_true	yes	native	yes	rounded	yes		0.5_f64, 1.000
 seeing	dawes_limit	yes	native	yes	rounded	yes		100.0_f64	
 seeing	seeing_fwhm_fried	yes	native	yes	rounded	yes		5.5e-7_f64, 0.1	
 seeing	seeing_fwhm_power	yes	native	yes	rounded	yes		1.0_f64, 1000.0, 500.0	
-seeing	dawes_limit_with	yes	rounded	-	rounded	yes		&Settings::DEFAULT, 100.0	uncertain: to do
-seeing	seeing_fwhm_fried_with	yes	rounded	-	rounded	yes		&Settings::DEFAULT, 5.0e-7, 0.1	uncertain: to do
-seeing	seeing_fwhm_power_with	yes	rounded	-	rounded	yes		&Settings::DEFAULT, 1.0, 1.0, 1.0	uncertain: to do
+seeing	dawes_limit_with	yes	rounded	-	rounded	yes		&Settings::DEFAULT, 100.0	?
+seeing	seeing_fwhm_fried_with	yes	rounded	-	rounded	yes		&Settings::DEFAULT, 5.0e-7, 0.1	?
+seeing	seeing_fwhm_power_with	yes	rounded	-	rounded	yes		&Settings::DEFAULT, 1.0, 1.0, 1.0	?
 settings	fraction	yes	rounded	-	-	-		i64::MIN, 1	no real parameter
 snr	signal_to_noise	yes	native	yes	rounded	yes		4.0_f64, 0.0, 0.0, 0.0, 1.0, 1.0	
 snr	exposure_time	yes	native	yes	rounded	yes		2.0_f64, 4.0, 0.0, 0.0, 0.0, 1.0	
@@ -85,19 +85,19 @@ snr	limiting_source_rate	yes	native	yes	rounded	yes		2.0_f64, 1.0, 0.0, 0.0, 0.0
 snr	signal_to_noise_ccd	yes	native	yes	rounded	yes		4.0_f64, 0.0, 0.0, 0.0, 0.0, 1.0, 1.0, 1.0	
 snr	exposure_time_ccd	yes	native	yes	rounded	yes		2.0_f64, 4.0, 0.0, 0.0, 0.0, 0.0, 1.0, 1.0	
 snr	limiting_source_rate_ccd	yes	native	yes	rounded	yes		2.0_f64, 1.0, 0.0, 0.0, 0.0, 0.0, 1.0, 1.0	
-spectrum	air_refractivity	yes	rounded	-	rounded	yes		&crate::spectrum::AIR_CIDDOR_1996, 5000.0	uncertain: to do
-spectrum	air_wavelength_from_vacuum	yes	rounded	-	rounded	yes		&crate::spectrum::AIR_IUGG_1999, 5000.0	uncertain: to do
-spectrum	vacuum_wavelength_from_air	yes	rounded	-	rounded	yes		&crate::spectrum::AIR_EDLEN_1953, 6562.8	uncertain: to do
-spectrum	velocity_from_redshift	yes	rounded	-	rounded	yes		VelocityConvention::Radio, 1.0	uncertain: to do
-spectrum	redshift_from_velocity	yes	rounded	-	rounded	yes		VelocityConvention::Relativistic, 30000.0	uncertain: to do
-spectrum	velocity_from_wavelength	yes	rounded	-	rounded	yes		VelocityConvention::Optical, 6600.0, 6562.8	uncertain: to do
-spectrum	line_width_km_s	yes	rounded	-	exact	yes	299792458 * width / (1000 * wavelength)	1.0, 5000.0	uncertain: to do
-spectrum	line_width_intrinsic	yes	rounded	-	rounded	yes		5.0, 3.0	uncertain: to do
-spectrum	k_correction_power_law	yes	rounded	-	rounded	yes		0.0, 0.5	uncertain: to do
-spectrum	log10_nu_l_nu	yes	rounded	-	rounded	yes		1.0, 5000.0, 1.0e6	uncertain: to do
-spectrum	air_refractivity_with	yes	rounded	-	rounded	yes		&Settings::DEFAULT, 5000.0	uncertain: to do
-spectrum	air_wavelength_from_vacuum_with	yes	rounded	-	rounded	yes		&Settings::DEFAULT, 5000.0	uncertain: to do
-spectrum	vacuum_wavelength_from_air_with	yes	rounded	-	rounded	yes		&Settings::DEFAULT, 5000.0	uncertain: to do
-spectrum	velocity_from_redshift_with	yes	rounded	-	rounded	yes		&Settings::DEFAULT, 0.1	uncertain: to do
-spectrum	redshift_from_velocity_with	yes	rounded	-	rounded	yes		&Settings::DEFAULT, 0.0	uncertain: to do
-spectrum	velocity_from_wavelength_with	yes	rounded	-	rounded	yes		&Settings::DEFAULT, 5000.0, 5000.0	uncertain: to do
+spectrum	air_refractivity	yes	rounded	-	rounded	yes		&crate::spectrum::AIR_CIDDOR_1996, 5000.0	?
+spectrum	air_wavelength_from_vacuum	yes	rounded	-	rounded	yes		&crate::spectrum::AIR_IUGG_1999, 5000.0	?
+spectrum	vacuum_wavelength_from_air	yes	rounded	-	rounded	yes		&crate::spectrum::AIR_EDLEN_1953, 6562.8	?
+spectrum	velocity_from_redshift	yes	rounded	-	rounded	yes		VelocityConvention::Radio, 1.0	?
+spectrum	redshift_from_velocity	yes	rounded	-	rounded	yes		VelocityConvention::Relativistic, 30000.0	?
+spectrum	velocity_from_wavelength	yes	rounded	-	rounded	yes		VelocityConvention::Optical, 6600.0, 6562.8	?
+spectrum	line_width_km_s	yes	rounded	-	exact	yes	299792458 * width / (1000 * wavelength)	1.0, 5000.0	?
+spectrum	line_width_intrinsic	yes	rounded	-	rounded	yes		5.0, 3.0	?
+spectrum	k_correction_power_law	yes	rounded	-	rounded	yes		0.0, 0.5	?
+spectrum	log10_nu_l_nu	yes	rounded	-	rounded	yes		1.0, 5000.0, 1.0e6	?
+spectrum	air_refractivity_with	yes	rounded	-	rounded	yes		&Settings::DEFAULT, 5000.0	?
+spectrum	air_wavelength_from_vacuum_with	yes	rounded	-	rounded	yes		&Settings::DEFAULT, 5000.0	?
+spectrum	vacuum_wavelength_from_air_with	yes	rounded	-	rounded	yes		&Settings::DEFAULT, 5000.0	?
+spectrum	velocity_from_redshift_with	yes	rounded	-	rounded	yes		&Settings::DEFAULT, 0.1	?
+spectrum	redshift_from_velocity_with	yes	rounded	-	rounded	yes		&Settings::DEFAULT, 0.0	?
+spectrum	velocity_from_wavelength_with	yes	rounded	-	rounded	yes		&Settings::DEFAULT, 5000.0, 5000.0	?
