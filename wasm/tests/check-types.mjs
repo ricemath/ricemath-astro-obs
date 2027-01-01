@@ -30,7 +30,7 @@ if (JSON.stringify(inJs) !== JSON.stringify(real)) {
 for (const n of real) if (!inDts.includes(n)) problems.push(`no declaration for ${n}`);
 for (const n of inDts) if (!real.includes(n)) problems.push(`declaration ${n} has no export`);
 
-const body = /export interface Functions \{([\s\S]*?)\n\}/.exec(dts);
+const body = /export interface Functions(?: extends \w+)? \{([\s\S]*?)\n\}/.exec(dts);
 const declared = body ? [...body[1].matchAll(/^\s{2}(\w+)\(/gm)].map((x) => x[1]).filter((n, i, all) => all.indexOf(n) === i).sort() : [];
 const m = await lib.load(await readFile(wasmPath));
 const generated = await readFile(new URL("number-form-types.d.ts", dir), "utf8");

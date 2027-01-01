@@ -107,7 +107,7 @@ const runInPackage = (main) => {
   try {
     const pkg = join(work, "node_modules/@ricemath/astro-obs");
     mkdirSync(pkg, { recursive: true });
-    for (const f of ["astro-obs.js", "astro-obs.d.ts", "package.json"]) copyFileSync(join(js, f), join(pkg, f));
+    for (const f of ["astro-obs.js", "astro-obs.d.ts", "number-forms.js", "number-form-runtime.js", "number-form-types.d.ts", "package.json"]) copyFileSync(join(js, f), join(pkg, f));
     copyFileSync(wasm, join(pkg, "astro-obs.wasm"));
     writeFileSync(join(work, "example.mjs"), main);
     return execFileSync("node", ["example.mjs"], { cwd: work, encoding: "utf8" }).trimEnd().split("\n");
