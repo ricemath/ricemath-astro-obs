@@ -225,6 +225,38 @@ def valid(text: str) -> bool:
     return asyncio.run(_run("bash", "-n", text=text))[0] == 0
 
 
+def selection_errors(text: str, lang: str) -> list[str]:
+    """Check that a scoped gate keeps prerequisites and repository checks."""
+    errors = []
+    selected = kept([LANGUAGES[lang][1][0] + "test"]) if lang in LANGUAGES else {lang}
+    if selected is None:
+        errors.append(f"{lang}: no scoped selection")
+        return [f"{lang}: no scoped selection"]
+    short, left_out = shorten(text, selected)
+    if not valid(short):
+        errors.append(f"{lang}: the shell cannot read the shorter gate")
+    if any(language(title) in selected for title in left_out):
+        errors.append(f"{lang}: its own step is left out")
+    titles = {title for title, _ in sections(short) if title}
+    if any(
+        language(title) not in {None, *selected} and title not in REPOSITORY
+        for title in titles
+    ):
+        errors.append(f"{lang}: an unrelated language step remains")
+    if ("cargo test" in titles) != (lang == "rust"):
+        errors.append(f"{lang}: wrong Rust test selection")
+    required = REPOSITORY | {
+        ("repository basics: files, one version, workflows, links, words, package "
+            "(standard-library check)"),
+        "user pages match docs/pages/functions.md (standard-library check)",
+    }
+    if not required <= titles:
+        errors.append(f"{lang}: a repository check is left out")
+    if "GATE GREEN (SCOPED)" not in short:
+        errors.append(f"{lang}: it does not print GATE GREEN (SCOPED)")
+    return errors
+
+
 def self_test() -> int:
     """Check the rules for each language on the gate of this library."""
     text = GATE.read_text()
@@ -255,40 +287,18 @@ def self_test() -> int:
         if kept(files) != want
     ]
     for lang, (_, paths, _) in LANGUAGES.items():
-        for path in (
-            paths[0] + "test",
-            f"tools/gate.d/30-{lang}.sh",
-            f"tools/language_gaps/{lang}.txt",
-            f"tools/lint/{lang}.toml",
-        ):
-            if owner(path) != lang:
-                errors.append(f"{path}: wrong owner")
+        errors.extend(
+            f"{path}: wrong owner"
+            for path in (
+                paths[0] + "test",
+                f"tools/gate.d/30-{lang}.sh",
+                f"tools/language_gaps/{lang}.txt",
+                f"tools/lint/{lang}.toml",
+            )
+            if owner(path) != lang
+        )
     for lang in (*LANGUAGES, "rust", ""):
-        selected = kept([LANGUAGES[lang][1][0] + "test"]) if lang in LANGUAGES else {lang}
-        if selected is None:
-            errors.append(f"{lang}: no scoped selection")
-            continue
-        short, left_out = shorten(text, selected)
-        if not valid(short):
-            errors.append(f"{lang}: the shell cannot read the shorter gate")
-        if any(language(title) in selected for title in left_out):
-            errors.append(f"{lang}: its own step is left out")
-        titles = {title for title, _ in sections(short) if title}
-        if any(
-            language(title) not in {None, *selected} and title not in REPOSITORY
-            for title in titles
-        ):
-            errors.append(f"{lang}: an unrelated language step remains")
-        if ("cargo test" in titles) != (lang == "rust"):
-            errors.append(f"{lang}: wrong Rust test selection")
-        required = REPOSITORY | {
-            "repository basics: files, one version, workflows, links, words, package (standard-library check)",
-            "user pages match docs/pages/functions.md (standard-library check)",
-        }
-        if not required <= titles:
-            errors.append(f"{lang}: a repository check is left out")
-        if "GATE GREEN (SCOPED)" not in short:
-            errors.append(f"{lang}: it does not print GATE GREEN (SCOPED)")
+        errors.extend(selection_errors(text, lang))
     print("\n".join(errors) or "gate_scope self-test: ok")
     return 1 if errors else 0
 
