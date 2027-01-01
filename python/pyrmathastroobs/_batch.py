@@ -84,7 +84,7 @@ def _make(name: str, inputs: tuple[str, ...]) -> Callable[..., Any]:
         check(code, detail)
         return result
 
-    setattr(call, "__name__", name)
+    call.__name__ = name
     return call
 
 
