@@ -247,22 +247,21 @@ def single_literal(value: Fraction) -> str:
     return f"f32::from_bits(0x{bits[:4]}_{bits[4:]})"
 
 
+def selector_example(choice: str, selector: str) -> str:
+    """Map an index selector example to its existing C identifier or settings block."""
+    choices = {"AIR_IUGG_1999": 3, "AIR_EDLEN_1953": 2, "Relativistic": 2, "Optical": 1}
+    if selector == "settings":
+        return "settings, "
+    return str(next((v for k, v in choices.items() if k in choice), 0)) + ", "
+
+
 def example_test(row: dict[str, str], binding: tuple[str, str, str, list[str]]) -> str:
     """Use the exact decimal values of the list example in calls of each scalar form."""
     args = forms.split_top(row["example"])
     selector = binding[2]
     lead = ""
     if selector:
-        choice = args.pop(0)
-        choices = {
-            "AIR_IUGG_1999": 3,
-            "AIR_EDLEN_1953": 2,
-            "Relativistic": 2,
-            "Optical": 1,
-        }
-        lead = str(next((v for k, v in choices.items() if k in choice), 0)) + ", "
-    if selector == "settings":
-        lead = "settings, "
+        lead = selector_example(args.pop(0), selector)
     values = [forms.number(a) for a in args]
     if len(values) != len(binding[3]) or any(v is None for v in values):
         message = f"unsupported scalar example: {row['function']}: {args}"
