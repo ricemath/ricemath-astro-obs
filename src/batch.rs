@@ -60,6 +60,10 @@ fn note(first: &mut Option<(usize, Error)>, index: usize, e: Error) -> f64 {
 /// assert!(out[0].is_finite());
 /// ```
 ///
+/// # How it fits
+///
+/// Use it to fill a table at once instead of calling [`airmass_plane_parallel`] for each row.
+///
 /// # See also
 ///
 /// [`airmass_plane_parallel`], the plain call that defines each element.
@@ -95,6 +99,10 @@ pub fn airmass_plane_parallel_batch(zenith: &[f64], out: &mut [f64]) -> BatchRes
 /// assert_eq!(observed_magnitude_batch(&[12.0, 13.0], &[0.2, 0.2], &[1.0, 2.0], &mut out), Ok(None));
 /// assert!(out[0].is_finite());
 /// ```
+///
+/// # How it fits
+///
+/// Use it to fill a table at once instead of calling [`observed_magnitude`] for each row.
 ///
 /// # See also
 ///
@@ -143,6 +151,10 @@ pub fn observed_magnitude_batch(
 /// assert_eq!(signal_to_noise_batch(&[10.0], &[1.0], &[0.1], &[3.0], &[9.0], &[60.0], &mut out), Ok(None));
 /// assert!(out[0].is_finite());
 /// ```
+///
+/// # How it fits
+///
+/// Use it to fill a table at once instead of calling [`signal_to_noise`] for each row.
 ///
 /// # See also
 ///
