@@ -8,6 +8,7 @@ It writes fortran/src/ricemath_astro_obs.f90 (the module) and fortran/test/repla
 from __future__ import annotations
 
 import re
+import runpy
 import sys
 from pathlib import Path
 
@@ -550,7 +551,9 @@ end module ricemath_astro_obs
 
 def module_text(funcs: list[dict]) -> str:
     """Return the text of the module."""
-    out = [HEAD.rstrip("\n")]
+    settings = runpy.run_path(str(ROOT / "fortran/tools/settings_codegen.py"))["parts"]()
+    head = HEAD.replace("  abstract interface", settings[0] + "\n  abstract interface")
+    out = [head.rstrip("\n"), settings[1]]
     out += [c_interface(f) for f in funcs]
     mfuncs = parse_measured()
     out += [measured_c(f) for f in mfuncs]
@@ -569,11 +572,10 @@ def module_text(funcs: list[dict]) -> str:
         has_f32 = any(f["base"] == b and f["lane"] == "f32" for f in funcs)
         lanes = [f"{b}_f64"] + ([f"{b}_f32"] if has_f32 else [])
         out.extend((f"    module procedure {', '.join(lanes)}{extra}", f"  end interface {b}"))
-    out.append("\ncontains\n")
+    out.extend((settings[2], "\ncontains\n", settings[3]))
     out += [wrapper(f) + "\n" for f in funcs]
     out += [measured_wrapper(f) + "\n" for f in mfuncs]
-    out.append(MEASURED_TAIL)
-    out.append(TAIL)
+    out.extend((MEASURED_TAIL, TAIL))
     return "\n".join(out)
 
 
