@@ -17,9 +17,10 @@ pytestmark = pytest.mark.skipif(not LIB.is_file(), reason="C library not built")
 
 
 def _run(code: str) -> str:
-    env = {**os.environ, "RICEMATH_ASTRO_OBS_LIB": str(LIB), "PYTHONPATH": str(ROOT / "python")}
+    env = {**os.environ, "RICEMATH_ASTRO_OBS_LIB": str(LIB)}
+    head = f"import sys; sys.path.insert(0, {str(ROOT / 'python')!r})\n"
     done = subprocess.run(
-        [sys.executable, "-I", "-c", code], env=env, capture_output=True, text=True, check=False
+        [sys.executable, "-c", head + code], env=env, capture_output=True, text=True, check=False
     )
     assert done.returncode == 0, done.stderr
     return done.stdout
