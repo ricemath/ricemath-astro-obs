@@ -356,7 +356,9 @@ def rustfmt(text: str) -> str:
     ).stdout
 
 
-def main(generate: Callable[[], dict[str, str]] = outputs, description: str | None = __doc__) -> int:
+def main(
+    generate: Callable[[], dict[str, str]] = outputs, description: str | None = __doc__
+) -> int:
     """Write generated files or check their exact contents."""
     parser = argparse.ArgumentParser(description=description)
     parser.add_argument("--check", action="store_true")
