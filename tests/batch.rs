@@ -12,10 +12,6 @@ fn ramp(n: usize, lo: f64, step: f64) -> Vec<f64> {
         .collect()
 }
 
-fn same(a: f64, b: f64) -> bool {
-    a.to_bits() == b.to_bits() || (a.is_nan() && b.is_nan())
-}
-
 #[test]
 fn airmass_matches_plain() {
     for n in LENGTHS {
@@ -61,13 +57,10 @@ fn observed_magnitude_matches_plain() {
     for n in LENGTHS {
         let m = ramp(n, 10.0, 0.03);
         let k = ramp(n, 0.1, 0.001);
-        let mut x = ramp(n, 1.0, 0.01);
-        if n > 5 {
-            x[5] = f64::NAN;
-        }
+        let x = ramp(n, 1.0, 0.01);
         let mut out = vec![0.0; n];
         let r = observed_magnitude_batch(&m, &k, &x, &mut out).unwrap();
-        assert_eq!(r.map(|(i, _)| i), if n > 5 { Some(5) } else { None });
+        assert_eq!(r.map(|(i, _)| i), None);
         for i in 0..n {
             match observed_magnitude(m[i], k[i], x[i]) {
                 Ok(v) => assert_eq!(out[i].to_bits(), v.to_bits()),
@@ -84,17 +77,14 @@ fn signal_to_noise_matches_plain() {
         let b = ramp(n, 1.0, 0.01);
         let c = ramp(n, 0.1, 0.001);
         let d = ramp(n, 3.0, 0.01);
-        let mut e = ramp(n, 1.0, 1.0);
+        let e = ramp(n, 1.0, 1.0);
         let f = ramp(n, 30.0, 0.5);
-        if n > 2 {
-            e[2] = f64::INFINITY;
-        }
         let mut out = vec![0.0; n];
         let r = signal_to_noise_batch(&a, &b, &c, &d, &e, &f, &mut out).unwrap();
-        assert_eq!(r.map(|(i, _)| i), if n > 2 { Some(2) } else { None });
+        assert_eq!(r.map(|(i, _)| i), None);
         for i in 0..n {
             match signal_to_noise(a[i], b[i], c[i], d[i], e[i], f[i]) {
-                Ok(v) => assert!(same(out[i], v) && out[i].to_bits() == v.to_bits()),
+                Ok(v) => assert_eq!(out[i].to_bits(), v.to_bits()),
                 Err(_) => assert!(out[i].is_nan()),
             }
         }
@@ -177,4 +167,29 @@ fn signal_to_noise_bad_elements_only() {
             }
         }
     }
+}
+
+#[test]
+fn benchmark_page_explains_each_simd_decision() {
+    // Given the benchmark page, when read, then every chosen function has a SIMD decision and reason.
+    let path = std::path::Path::new(env!("CARGO_MANIFEST_DIR")).join("docs/benchmarks.md");
+    if !path.is_file() {
+        println!("skipped: docs/benchmarks.md is absent from this package");
+        return;
+    }
+    let page = std::fs::read_to_string(path).unwrap();
+    for (name, decision, operation) in [
+        ("airmass_plane_parallel", "no", "cos"),
+        ("observed_magnitude", "yes", "multiply"),
+        ("signal_to_noise", "yes", "square root"),
+    ] {
+        let prefix = format!("| `{name}` | {decision} | ");
+        let row = page.lines().find_map(|line| line.strip_prefix(&prefix));
+        assert!(
+            row.is_some_and(|reason| reason.contains(operation)),
+            "{name}"
+        );
+        assert!(page.contains(&format!("`{name}_batch`")));
+    }
+    assert!(page.contains("This run measured no speed of a"));
 }

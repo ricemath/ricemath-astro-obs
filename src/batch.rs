@@ -200,4 +200,3 @@ pub fn signal_to_noise_batch(
     }
     Ok(first)
 }
-
