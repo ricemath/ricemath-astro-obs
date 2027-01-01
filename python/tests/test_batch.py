@@ -5,6 +5,7 @@ import math
 import os
 from array import array
 from pathlib import Path
+from types import ModuleType
 
 import pytest
 
@@ -13,7 +14,7 @@ LIB = ROOT / "target" / "debug" / "libricemath_astro_obs_capi.so"
 
 
 @pytest.fixture
-def package(monkeypatch: pytest.MonkeyPatch) -> object:
+def package(monkeypatch: pytest.MonkeyPatch) -> ModuleType:
     """Import the package against the built C library."""
     monkeypatch.setenv("RICEMATH_ASTRO_OBS_LIB", os.fspath(LIB))
     monkeypatch.syspath_prepend(os.fspath(ROOT / "python"))
@@ -21,45 +22,45 @@ def package(monkeypatch: pytest.MonkeyPatch) -> object:
 
 
 @pytest.mark.skipif(not LIB.is_file(), reason="C library not built")
-def test_batch_bits_and_error_index(package: object) -> None:
+def test_batch_bits_and_error_index(package: ModuleType) -> None:
     """A bad element is NaN, the error names its index, the others keep the plain bits."""
     p = package
     z = array("d", [0.0, 0.5, 2.0, 0.7])
-    with pytest.raises(p.InvalidInputError) as caught:  # type: ignore[attr-defined]
-        p.airmass_plane_parallel_batch(z)  # type: ignore[attr-defined]
+    with pytest.raises(p.InvalidInputError) as caught:
+        p.airmass_plane_parallel_batch(z)
     assert caught.value.index == 2
     o = array("d", bytes(32))
-    with pytest.raises(p.InvalidInputError):  # type: ignore[attr-defined]
-        p.airmass_plane_parallel_batch(z, out=o)  # type: ignore[attr-defined]
+    with pytest.raises(p.InvalidInputError):
+        p.airmass_plane_parallel_batch(z, out=o)
     for i in (0, 1, 3):
-        assert o[i].hex() == p.airmass_plane_parallel(z[i]).hex()  # type: ignore[attr-defined]
+        assert o[i].hex() == p.airmass_plane_parallel(z[i]).hex()
     assert math.isnan(o[2])
     one = array("d", [1.0])
-    assert len(p.observed_magnitude_batch(one, array("d", [0.1]), array("d", [1.5]))) == 1  # type: ignore[attr-defined]
+    assert len(p.observed_magnitude_batch(one, array("d", [0.1]), array("d", [1.5]))) == 1
 
 
 @pytest.mark.skipif(not LIB.is_file(), reason="C library not built")
-def test_batch_length_and_type_errors(package: object) -> None:
+def test_batch_length_and_type_errors(package: ModuleType) -> None:
     """Unequal lengths raise ValueError and a non-double buffer raises TypeError."""
     p = package
     one, two = array("d", [1.0]), array("d", [1.0, 2.0])
     with pytest.raises(ValueError, match="same length"):
-        p.observed_magnitude_batch(one, two, one)  # type: ignore[attr-defined]
+        p.observed_magnitude_batch(one, two, one)
     single = array("f", [1.0])
     with pytest.raises(TypeError):
-        p.observed_magnitude_batch(single, single, single)  # type: ignore[attr-defined]
+        p.observed_magnitude_batch(single, single, single)
 
 
 @pytest.mark.skipif(not LIB.is_file(), reason="C library not built")
 @pytest.mark.parametrize("size", [0, 1, 63, 64, 65, 200])
-def test_all_batch_calls_match_scalar_bits(package: object, size: int) -> None:
+def test_all_batch_calls_match_scalar_bits(package: ModuleType, size: int) -> None:
     """Every valid row of every call has the scalar bits, including empty and readonly buffers."""
     p = package
-    for name, values in [
+    for name, values in (
         ("airmass_plane_parallel", [0.5]),
         ("observed_magnitude", [12.0, 0.1, 1.5]),
         ("signal_to_noise", [10.0, 1.0, 0.1, 3.0, 9.0, 60.0]),
-    ]:
+    ):
         inputs = [array("d", [value] * size) for value in values]
         buffers = [memoryview(value).toreadonly() for value in inputs]
         result = getattr(p, name + "_batch")(*buffers)
@@ -73,14 +74,14 @@ def test_all_batch_calls_match_scalar_bits(package: object, size: int) -> None:
 
 @pytest.mark.skipif(not LIB.is_file(), reason="C library not built")
 @pytest.mark.parametrize("bad", [math.nan, math.inf, -1.0])
-def test_each_batch_isolates_invalid_elements(package: object, bad: float) -> None:
+def test_each_batch_isolates_invalid_elements(package: ModuleType, bad: float) -> None:
     """The first scalar error and index survive while every other row is written."""
     p = package
-    for name, values, invalid_position in [
+    for name, values, invalid_position in (
         ("airmass_plane_parallel", [0.5], 0),
         ("observed_magnitude", [12.0, 0.1, 1.5], 2),
         ("signal_to_noise", [10.0, 1.0, 0.1, 3.0, 9.0, 60.0], 0),
-    ]:
+    ):
         inputs = [array("d", [value] * 65) for value in values]
         inputs[invalid_position][40] = bad
         out = array("d", [0.0] * 65)
@@ -95,15 +96,15 @@ def test_each_batch_isolates_invalid_elements(package: object, bad: float) -> No
 
 
 @pytest.mark.skipif(not LIB.is_file(), reason="C library not built")
-def test_every_batch_length_error_leaves_output_unchanged(package: object) -> None:
+def test_every_batch_length_error_leaves_output_unchanged(package: ModuleType) -> None:
     """Each mismatched input or output is rejected before any result is written."""
     p = package
-    for name, count in [
+    for name, count in (
         ("airmass_plane_parallel", 1),
         ("observed_magnitude", 3),
         ("signal_to_noise", 6),
-    ]:
-        for size in [0, 2, 4]:
+    ):
+        for size in (0, 2, 4):
             for position in range(count):
                 inputs = [array("d", [1.0] * 3) for _ in range(count)]
                 inputs[position] = array("d", [1.0] * size)
@@ -118,7 +119,7 @@ def test_every_batch_length_error_leaves_output_unchanged(package: object) -> No
 
 
 @pytest.mark.skipif(not LIB.is_file(), reason="C library not built")
-def test_strided_double_buffers(package: object) -> None:
+def test_strided_double_buffers(package: ModuleType) -> None:
     """Native double buffers with strides preserve logical order and untouched output gaps."""
     p = package
     storage = array("d", [0.1, 9.0, 0.5, 9.0, 0.7, 9.0])
