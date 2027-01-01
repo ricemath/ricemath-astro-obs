@@ -45,7 +45,8 @@ static int is_number_form(const char *name) {
     if (strstr(name, "_f32") != NULL) { return 1; }
     static const char *const tails[] = {"_ratio", "_i64"};
     for (size_t i = 0; i < sizeof(tails) / sizeof(*tails); ++i) {
-        size_t n = strlen(name), m = strlen(tails[i]);
+        size_t n = strlen(name);
+        size_t m = strlen(tails[i]);
         if (n > m && strcmp(name + n - m, tails[i]) == 0) {
             char plain[160]; (void)snprintf(plain, sizeof(plain), "%.*s", (int)(n - m), name);
             if (row_index(plain) >= 0) { return 1; }
