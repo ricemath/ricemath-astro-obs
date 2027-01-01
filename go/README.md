@@ -1955,6 +1955,12 @@ Newest first. The full list is in [CHANGELOG.md](https://github.com/ricemath/ric
 
 Report a fault or ask a question on the [issues page](https://github.com/ricemath/ricemath-astro-obs/issues).
 
+### Forms with uncertainty that are not in this language yet
+
+| Name | Reason |
+|---|---|
+| `magnitude_total_u` | The measured source slice and caller workspace need a separate Go binding. |
+
 ## Technical notes
 
 This part is for people who work on the binding. Users do not need it.
