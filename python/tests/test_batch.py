@@ -48,3 +48,47 @@ def test_batch_length_and_type_errors(package: object) -> None:
     single = array("f", [1.0])
     with pytest.raises(TypeError):
         p.observed_magnitude_batch(single, single, single)  # type: ignore[attr-defined]
+
+
+@pytest.mark.skipif(not LIB.is_file(), reason="C library not built")
+@pytest.mark.parametrize("size", [0, 1, 63, 64, 65, 200])
+def test_all_batch_calls_match_scalar_bits(package: object, size: int) -> None:
+    """Every valid row of every call has the scalar bits, including empty and readonly buffers."""
+    p = package
+    for name, values in [
+        ("airmass_plane_parallel", [0.5]),
+        ("observed_magnitude", [12.0, 0.1, 1.5]),
+        ("signal_to_noise", [10.0, 1.0, 0.1, 3.0, 9.0, 60.0]),
+    ]:
+        inputs = [array("d", [value] * size) for value in values]
+        buffers = [memoryview(value).toreadonly() for value in inputs]
+        result = getattr(p, name + "_batch")(*buffers)
+        expected = array("d", [getattr(p, name)(*values)] * size)
+        assert result.tobytes() == expected.tobytes()
+        if size:
+            # A shared input/output buffer must not create aliased Rust references.
+            getattr(p, name + "_batch")(*inputs, out=inputs[0])
+            assert inputs[0].tobytes() == expected.tobytes()
+
+
+@pytest.mark.skipif(not LIB.is_file(), reason="C library not built")
+@pytest.mark.parametrize("bad", [math.nan, math.inf, -1.0])
+def test_each_batch_isolates_invalid_elements(package: object, bad: float) -> None:
+    """The first scalar error and index survive while every other row is written."""
+    p = package
+    for name, values, invalid_position in [
+        ("airmass_plane_parallel", [0.5], 0),
+        ("observed_magnitude", [12.0, 0.1, 1.5], 1),
+        ("signal_to_noise", [10.0, 1.0, 0.1, 3.0, 9.0, 60.0], 0),
+    ]:
+        inputs = [array("d", [value] * 65) for value in values]
+        inputs[invalid_position][40] = bad
+        out = array("d", [0.0] * 65)
+        with pytest.raises(p.InvalidInputError) as caught:
+            getattr(p, name + "_batch")(*inputs, out=out)
+        assert caught.value.index == 40
+        assert math.isnan(out[40])
+        expected = array("d", [getattr(p, name)(*values)]).tobytes()
+        for index in range(65):
+            if index != 40:
+                assert array("d", [out[index]]).tobytes() == expected

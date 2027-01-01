@@ -40,6 +40,12 @@ static int32_t batch_snr(const double *values, size_t n, double *out,
     return rm_astroobs_signal_to_noise_batch(values, ones, ones, ones, ones, ones, n, out, detail);
 }
 
+static uint64_t bits(double value) {
+    uint64_t result = 0;
+    memcpy(&result, &value, sizeof(result));
+    return result;
+}
+
 static void good_rows(Scalar scalar, Batch batch, size_t n) {
     double inputs[200];
     double out[200];
@@ -52,7 +58,7 @@ static void good_rows(Scalar scalar, Batch batch, size_t n) {
     for (size_t i = 0; i < n; ++i) {
         double expected = 0.0;
         assert(scalar(inputs[i], &expected, NULL) == 0);
-        assert(memcmp(&out[i], &expected, sizeof(expected)) == 0);
+        assert(bits(out[i]) == bits(expected));
     }
 }
 
@@ -79,7 +85,7 @@ static void bad_row(Scalar scalar, Batch batch, double bad) {
         } else {
             double expected = 0.0;
             assert(scalar(inputs[i], &expected, NULL) == 0);
-            assert(memcmp(&out[i], &expected, sizeof(expected)) == 0);
+            assert(bits(out[i]) == bits(expected));
         }
     }
 }
@@ -103,7 +109,7 @@ static void null_arguments(void) {
     }
     assert(rm_astroobs_observed_magnitude_batch(one, one, one, 1, NULL, NULL) != 0);
     assert(rm_astroobs_signal_to_noise_batch(one, one, one, one, one, one, 1, NULL, NULL) != 0);
-    assert(out[0] == 7.0);
+    assert(bits(out[0]) == bits(7.0));
 }
 
 int main(void) {

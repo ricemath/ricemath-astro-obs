@@ -7,6 +7,7 @@ error of the plain function, with `index` set to the first such element.
 """
 
 import ctypes
+import sys
 from array import array
 from collections.abc import Callable
 from itertools import starmap
@@ -31,7 +32,8 @@ _INPUTS = {
 
 def _doubles(buffer: object, name: str) -> memoryview:
     view = memoryview(buffer)  # type: ignore[call-overload]
-    if view.format not in {"d", "=d", "<d", ">d"} or view.ndim != 1 or not view.c_contiguous:
+    native = "<d" if sys.byteorder == "little" else ">d"
+    if view.format not in {"d", "=d", native} or view.ndim != 1 or not view.c_contiguous:
         message = f"{name} must be a one-dimensional contiguous buffer of doubles"
         raise TypeError(message)
     return view
@@ -41,7 +43,8 @@ def _address(view: memoryview, *, writable: bool) -> ctypes.Array[ctypes.c_doubl
     kind = ctypes.c_double * len(view)
     if writable:
         return kind.from_buffer(view)
-    return kind.from_buffer_copy(view) if view.readonly else kind.from_buffer(view)
+    # An output buffer can also be an input; copying prevents overlapping Rust slices.
+    return kind.from_buffer_copy(view)
 
 
 def _make(name: str, inputs: tuple[str, ...]) -> Callable[..., Any]:
