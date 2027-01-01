@@ -19,20 +19,20 @@ test_that("R settings spectrum names replay the oracle table", {
   rows <- read.delim(path, comment.char = "#", check.names = FALSE)
   wanted <- c("air_refractivity", "air_wavelength_from_vacuum", "vacuum_wavelength_from_air",
               "velocity_from_redshift", "redshift_from_velocity", "velocity_from_wavelength")
-  rows <- rows[rows$function %in% wanted, ]
-  expect_setequal(unique(rows$function), wanted)
+  rows <- rows[rows[["function"]] %in% wanted, ]
+  expect_setequal(unique(rows[["function"]]), wanted)
   for (i in seq_len(nrow(rows))) {
     row <- rows[i, ]
     s <- settings_new()
-    air <- startsWith(row$function, "air_") || startsWith(row$function, "vacuum_")
+    air <- startsWith(row[["function"]], "air_") || startsWith(row[["function"]], "vacuum_")
     settings_set_named(s, if (air) "air_index" else "velocity_convention", row$set)
-    fn <- get(row$function)
+    fn <- get(row[["function"]])
     formal <- names(formals(fn))
     args <- list(row$a1)
-    if (row$function == "velocity_from_wavelength") args <- c(args, list(row$a2))
+    if (row[["function"]] == "velocity_from_wavelength") args <- c(args, list(row$a2))
     names(args) <- formal[seq_along(args) + 1L]
     actual <- do.call(fn, c(args, list(settings = s)))
-    expect_lte(abs(actual - row$expected), 1e-10 * max(1, abs(row$expected)), info = row$function)
+    expect_lte(abs(actual - row$expected), 1e-10 * max(1, abs(row$expected)), info = row[["function"]])
   }
 })
 
@@ -40,7 +40,7 @@ test_that("R settings spectrum names replay the oracle table", {
 test_that("R settings uncertainty records preserve value variance and gradient", {
   path <- file.path("..", "..", "..", "tests", "data", "spectrum.tsv")
   rows <- read.delim(path, comment.char = "#", check.names = FALSE)
-  inputs <- rows$a1[rows$function == "air_refractivity" & rows$set == "ciddor"]
+  inputs <- rows$a1[rows[["function"]] == "air_refractivity" & rows$set == "ciddor"]
   expect_gt(length(inputs), 0L)
   s <- settings_new()
   for (input in inputs) {

@@ -3,6 +3,7 @@
 The function sections are copied from docs/pages/functions.md.
 """
 import re
+import sys
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[2]
@@ -193,4 +194,13 @@ Ask a question or report a fault on the [issues page](https://github.com/ricemat
 
 {footer.rstrip()}
 """
-(ROOT / "r/README.md").write_text(page)
+path = ROOT / "r/README.md"
+if "--settings-only" in sys.argv[1:]:
+    # Refresh the R-specific section without also refreshing the shared function reference.
+    marker = "## Settings metadata and uncertainty records\n"
+    section = page[page.index(marker):page.index("## Release notes\n")]
+    current = path.read_text()
+    start = current.index(marker) if marker in current else current.index("## Release notes\n")
+    end = current.index("## Release notes\n", start)
+    page = current[:start] + section + current[end:]
+path.write_text(page)
