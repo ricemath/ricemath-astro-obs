@@ -33,8 +33,8 @@ _INPUTS = {
 def _doubles(buffer: object, name: str) -> memoryview:
     view = memoryview(buffer)  # type: ignore[call-overload]
     native = "<d" if sys.byteorder == "little" else ">d"
-    if view.format not in {"d", "=d", native} or view.ndim != 1 or not view.c_contiguous:
-        message = f"{name} must be a one-dimensional contiguous buffer of doubles"
+    if view.format not in {"d", "=d", native} or view.ndim != 1:
+        message = f"{name} must be a one-dimensional native buffer of doubles"
         raise TypeError(message)
     return view
 
@@ -45,7 +45,7 @@ def _address(view: memoryview, *, writable: bool) -> ctypes.Array[ctypes.c_doubl
         # C writes to aligned storage even if the caller buffer starts at an unaligned byte.
         return kind()
     # An output buffer can also be an input; copying prevents overlapping Rust slices.
-    return kind.from_buffer_copy(view)
+    return kind.from_buffer_copy(view.tobytes())
 
 
 def _make(name: str, inputs: tuple[str, ...]) -> Callable[..., Any]:
@@ -85,7 +85,11 @@ def _make(name: str, inputs: tuple[str, ...]) -> Callable[..., Any]:
             ctypes.cast(destination, pointer),
             ctypes.byref(detail),
         )
-        target.cast("B")[:] = memoryview(destination).cast("B")
+        if target.c_contiguous:
+            target.cast("B")[:] = memoryview(destination).cast("B")
+        else:
+            for index, value in enumerate(destination):
+                target[index] = value
         check(code, detail)
         return result
 

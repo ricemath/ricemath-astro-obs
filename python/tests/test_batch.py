@@ -115,3 +115,17 @@ def test_every_batch_length_error_leaves_output_unchanged(package: object) -> No
             inputs = [array("d", [1.0] * 3) for _ in range(count)]
             with pytest.raises(ValueError, match="length"):
                 getattr(p, name + "_batch")(*inputs, out=array("d", [7.0] * size))
+
+
+@pytest.mark.skipif(not LIB.is_file(), reason="C library not built")
+def test_strided_double_buffers(package: object) -> None:
+    """Native double buffers with strides preserve logical order and untouched output gaps."""
+    p = package
+    storage = array("d", [0.1, 9.0, 0.5, 9.0, 0.7, 9.0])
+    result = array("d", [7.0] * 6)
+    inputs = memoryview(storage)[::2]
+    outputs = memoryview(result)[::2]
+    p.airmass_plane_parallel_batch(inputs, out=outputs)
+    expected = array("d", [p.airmass_plane_parallel(value) for value in inputs])
+    assert outputs.tobytes() == expected.tobytes()
+    assert memoryview(result)[1::2].tobytes() == array("d", [7.0] * 3).tobytes()
