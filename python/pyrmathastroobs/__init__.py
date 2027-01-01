@@ -67,6 +67,13 @@ except LibraryNotFoundError:  # the pyo3 backend without the C library: no setti
 else:
     FUNCTIONS = wrap_settings(FUNCTIONS)
 
+try:
+    from ._batch import BATCH_FUNCTIONS
+except (LibraryNotFoundError, AttributeError):  # no C library, or one without the batch calls
+    BATCH_FUNCTIONS = {}
+else:
+    FUNCTIONS = {**FUNCTIONS, **BATCH_FUNCTIONS}
+
 __all__ = [
     "AstroObsError",
     "InvalidInputError",
