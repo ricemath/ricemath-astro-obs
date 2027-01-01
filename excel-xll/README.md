@@ -18,7 +18,8 @@ these functions do not create settings objects.
 
 Worksheet cells cannot own the aligned opaque settings pointer required by the C settings API.
 The XLL therefore does not expose settings construction, mutation, config parsing, serialization,
-or the functions that consume a settings block, including their uncertain forms. These exclusions
+or the functions that consume a settings block, including their uncertain and C number forms.
+The number forms of this language come with their own task. These exclusions
 are listed individually in [language coverage](../docs/language-coverage.md). Use the plain
 worksheet functions with explicit numerical arguments instead. An opaque pointer encoded as a
 cell number would lose ownership and could outlive its allocation during recalculation.

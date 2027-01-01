@@ -221,7 +221,11 @@ def check(files: dict[Path, str]) -> int:
 
 def main(argv: list[str]) -> int:
     """Run the command line."""
-    bound, skipped = parse_header(HEADER.read_text(encoding="utf-8"))
+    sys.path.insert(0, str(ROOT / "tools"))
+    added = __import__("gen_c_number_forms").added_names()
+    text = "\n".join(line for line in HEADER.read_text(encoding="utf-8").splitlines()
+                     if not any(name + "(" in line for name in added))
+    bound, skipped = parse_header(text)
     measured = measured_names(UNCERTAIN_HEADER.read_text(encoding="utf-8"))
     MEASURED.update(measured)
     files = {OUT_DIR / "ricemath_astroobs_mex_table.h": table_text(bound, measured)}

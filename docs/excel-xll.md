@@ -443,7 +443,8 @@ functions.
 
 The settings record is not available as a worksheet value: cells cannot own its aligned opaque
 C pointer across recalculations. Config parsing, mutation and functions that consume that pointer
-are excluded in [language coverage](language-coverage.md). The stateless metadata functions are:
+are excluded in [language coverage](language-coverage.md), including their C number forms.
+The number forms of this language come with their own task. The stateless metadata functions are:
 
 | Excel name | Arguments and result | C function |
 |---|---|---|

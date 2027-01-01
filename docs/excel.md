@@ -2220,6 +2220,10 @@ Each function section above lists its own errors. For a wrong number of argument
 
 All calculations use double precision (64-bit floating point, the type `f64` in Rust). Excel numbers are doubles, so no conversion loses digits. There is no single precision (`f32`) version in Excel. Ranges are read row by row.
 
+The C forms ending in `_f32`, `_ratio` and `_i64` have no separate worksheet functions:
+the forms of this language come with its own task. Use the plain worksheet function
+for a double precision result.
+
 ## Accuracy
 
 The Excel results were compared with the results of the Rust library for the same inputs. The test compares the bits of each number. The largest difference is zero: the bits are equal. The display of 12 significant digits in this page only rounds what you see. The Rust library itself was checked against independent high-precision values: [the validation report](https://github.com/ricemath/ricemath-astro-obs/blob/main/docs/validation-report.json) lists the worst error of each function that has reference values.

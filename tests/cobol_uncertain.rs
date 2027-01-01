@@ -157,3 +157,41 @@ fn cobol_page_puts_plain_usage_first() {
     assert!(after.contains("plain calls do not change"));
     assert!(after.contains("RMU-NOTE-TEXT"));
 }
+
+#[test]
+fn cobol_dispatchers_leave_number_forms_to_their_own_task() {
+    if !tool_present::tool_present("python3", "--version") {
+        return;
+    }
+    let script = r"
+import runpy
+parse = runpy.run_path('cobol/tools/gen_cobol.py')['parse_header']
+header = '''
+int32_t rm_astroobs_plate_scale(double x, double *out);
+int32_t rm_astroobs_plate_scale_f32(float x, float *out);
+int32_t rm_astroobs_plate_scale_ratio(rm_ratio x, rm_ratio *out);
+int32_t rm_astroobs_plate_scale_i64(int64_t x, rm_ratio *out);
+int32_t rm_astroobs_dust_extinction_ratio(double x, double *out);
+int32_t rm_astroobs_dust_extinction_ratio_ratio(rm_ratio x, double *out);
+int32_t rm_astroobs_dust_extinction_ratio_i64(int64_t x, double *out);
+int32_t rm_astroobs_plate_scale_with_ratio(const void *settings, rm_ratio x, rm_ratio *out);
+int32_t rm_astroobs_plate_scale_with_i64(const void *settings, int64_t x, rm_ratio *out);
+'''
+settings = 'int32_t rm_astroobs_plate_scale_with(const void *settings, double x, double *out);'
+_, functions = parse(header, settings)
+assert [name for name, _, _ in functions] == [
+    'rm_astroobs_plate_scale', 'rm_astroobs_dust_extinction_ratio'
+], functions
+assert [count for _, count, _ in functions] == [1, 2], functions
+";
+    let out = Command::new("python3")
+        .current_dir(root())
+        .args(["-I", "-c", script])
+        .output()
+        .unwrap();
+    assert!(
+        out.status.success(),
+        "{}",
+        String::from_utf8_lossy(&out.stderr)
+    );
+}

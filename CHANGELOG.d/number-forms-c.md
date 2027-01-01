@@ -1,0 +1,4 @@
+- C: generate checked integer and ratio forms, plus float forms for scalar and settings calls that previously had only double inputs. Exact results use `rm_ratio`; rounded forms reject integers that double cannot represent. Document omissions for array conversions and other languages.
+- Keep C ratio and integer forms out of the COBOL floating dispatchers, including settings forms, and test that plain names ending in ratio remain available.
+- Keep generated C number forms deferred in R, Ada and C# coverage while retaining checks for existing bindings; check R generation without writing files and verify every indexed C form has a declaration or a documented omission.
+- XLL: defer settings number forms only when their declared base belongs to a registered family; keep orphan forms and unknown suffixes visible to coverage, with a portable C regression.

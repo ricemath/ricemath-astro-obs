@@ -6,6 +6,11 @@ This library calculates airmass, refraction, brightness, camera exposure and obs
 It calls the C library. Angles are radians. Both `double` and `float` are supported.
 It needs Java 22 or later and has no third-party Java dependency.
 
+The C library's generated `_ratio`, `_i64` and additional `_f32` forms are deferred:
+the forms of this language come with its own task. Existing Java `double` and `float`
+overloads remain available; the generated C forms are listed in
+[the C number forms index](../docs/c-number-forms.tsv).
+
 ## Install
 
 Use a JDK 22 or later.

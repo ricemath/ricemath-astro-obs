@@ -98,14 +98,49 @@ public final class BindingTest {
         return new double[]{((Number) value).doubleValue()};
     }
 
-    // Given the header, when coverage runs, then every C function has its typed method.
+    private static Set<String> declaredNames(String header) {
+        var names = new HashSet<String>();
+        var matcher = Pattern.compile("rm_astroobs_(\\w+)\\(").matcher(header);
+        while (matcher.find()) names.add(matcher.group(1));
+        return names;
+    }
+
+    private static boolean deferredNumberForm(String name, Set<String> names, Set<String> generated) {
+        int end = name.lastIndexOf('_');
+        return end > 0 && generated.contains(name)
+            && Set.of("f32", "ratio", "i64").contains(name.substring(end + 1))
+            && names.contains(name.substring(0, end));
+    }
+
+    // Given generated number forms, when coverage filters them, then existing bindings stay checked.
+    private static void numberFormCoverage() {
+        var names = Set.of("airmass", "airmass_f32", "airmass_ratio", "airmass_i64",
+            "dust_extinction_ratio", "stellar", "stellar_f32", "orphan_i64");
+        var generated = Set.of("airmass_ratio", "airmass_i64", "stellar_f32", "orphan_i64");
+        for (String name : List.of("airmass_ratio", "airmass_i64", "stellar_f32")) {
+            check(deferredNumberForm(name, names, generated), "number form not deferred: " + name);
+        }
+        for (String name : List.of("airmass", "airmass_f32", "dust_extinction_ratio", "orphan_i64")) {
+            check(!deferredNumberForm(name, names, generated), "binding hidden: " + name);
+        }
+    }
+
+    // Given the header, when coverage runs, then every C function is bound or explicitly deferred.
     private static void coverage() throws Exception {
         String header = Files.readString(Path.of("capi/include/ricemath_astroobs.h"));
+        var names = declaredNames(header + Files.readString(Path.of("capi/include/ricemath_astroobs_settings.h")));
+        var generated = declaredNames(Files.readString(Path.of("capi/include/number_forms.inc")));
         var matcher = Pattern.compile("rm_astroobs_(\\w+)\\(([^;]*)\\);").matcher(header);
         int count = 0;
         String page = Files.readString(Path.of("java/README.md"));
         while (matcher.find()) {
             String name = matcher.group(1);
+            // The forms of this language come with its own task.
+            if (deferredNumberForm(name, names, generated)) {
+                check(page.contains("the forms of this language come with its own task"),
+                    "undocumented number forms deferral");
+                continue;
+            }
             if (Set.of("version", "error_kind", "error_kind_name").contains(name)) {
                 AstroObs.class.getMethod(camel(name), name.equals("version") ? new Class<?>[0] : new Class<?>[]{int.class});
             } else {
@@ -449,6 +484,7 @@ public final class BindingTest {
     }
 
     public static void main(String[] args) throws Exception {
+        numberFormCoverage();
         coverage();
         dustAndSpectra();
         fixtures();

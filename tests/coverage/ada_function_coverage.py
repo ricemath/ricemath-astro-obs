@@ -47,14 +47,24 @@ _C_SUFFIXES = ("_f32",)
 
 def c_functions(headers: list[Path] = HEADERS) -> set[str]:
     """Return base names of the C functions that compute a value (f32 counts with f64)."""
-    names = set()
-    for header in headers:
-        for match in _C_FUNCTION.finditer(header.read_text()):
-            name = match.group(1)
-            for suffix in _C_SUFFIXES:
-                name = name.removesuffix(suffix)
-            names.add(name)
-    return names
+    names = {
+        match.group(1)
+        for header in headers
+        for match in _C_FUNCTION.finditer(header.read_text())
+    }
+    generated = set(_C_FUNCTION.findall((ROOT / "capi/include/number_forms.inc").read_text()))
+    # The forms of this language come with its own task.
+    # Reasons are in docs/language-coverage.md.
+    kept = set()
+    for name in names:
+        base, _, form = name.rpartition("_")
+        if name in generated and form in {"f32", "ratio", "i64"} and base in names:
+            continue
+        normalized = name
+        for suffix in _C_SUFFIXES:
+            normalized = normalized.removesuffix(suffix)
+        kept.add(normalized)
+    return kept
 
 
 def ada_functions(ada_dir: Path = ADA_DIR) -> set[str]:
@@ -84,6 +94,20 @@ def self_test() -> None:
                 r"\bAir_Refractivity\b", "Air_Refractivity_Gone", text, flags=re.IGNORECASE
             )
             (copy / spec.name).write_text(text)
+        # Generated forms are deferred only with a declared plain function; ordinary names stay.
+        header = copy / "forms.h"
+        header.write_text(
+            "int32_t rm_astroobs_airmass_plane_parallel(double x);\n"
+            "int32_t rm_astroobs_airmass_plane_parallel_f32(float x);\n"
+            "int32_t rm_astroobs_airmass_plane_parallel_ratio(rm_ratio x);\n"
+            "int32_t rm_astroobs_airmass_plane_parallel_i64(int64_t x);\n"
+            "int32_t rm_astroobs_dust_extinction_ratio(double x);\n"
+            "int32_t rm_astroobs_unknown_ratio(double x);\n"
+            "int32_t rm_astroobs_plate_scale_ratio(rm_ratio x);\n"
+        )
+        assert c_functions([header]) == {
+            "airmass_plane_parallel", "dust_extinction_ratio", "unknown_ratio", "plate_scale_ratio",
+        }
         names = missing(HEADERS, copy)
         assert "air_refractivity" in names, names
 

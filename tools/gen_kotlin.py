@@ -5,10 +5,14 @@ The wrapper reads the Java sources and the C headers; it does no calculation.
 """
 from __future__ import annotations
 
+import importlib
 import re
 import sys
 from pathlib import Path
 from typing import NamedTuple
+
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+NUMBER_FORMS = importlib.import_module("gen_c_number_forms")
 
 ROOT = Path(__file__).resolve().parent.parent
 JAVA = ROOT / "java/src/main/java/com/ricemath/astroobs/AstroObs.java"
@@ -217,7 +221,9 @@ def tsv_text(methods: list[Method]) -> str:
     for name in header_names():
         if name in covered:
             continue
-        reason = NOT_IN_JAVA.get(name)
+        reason = (NUMBER_FORMS.REASON
+                  if "rm_astroobs_" + name in NUMBER_FORMS.added_names()
+                  else NOT_IN_JAVA.get(name))
         if reason is None:
             reason = MEASURED_REASON if re.search(r"_u$", name) else None
         if reason is None:
