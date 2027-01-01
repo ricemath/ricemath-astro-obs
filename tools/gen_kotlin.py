@@ -5,8 +5,8 @@ The wrapper reads the Java sources and the C headers; it does no calculation.
 """
 from __future__ import annotations
 
-import re
 import importlib
+import re
 import sys
 from pathlib import Path
 from typing import NamedTuple

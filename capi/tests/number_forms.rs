@@ -21,34 +21,34 @@ fn rounded_forms_refuse_unrepresentable_integers_and_zero_denominators() {
     let mut detail = core::mem::MaybeUninit::<RmAstroobsErrorDetail>::uninit();
     for x in [RmRatio { num: 9_007_199_254_740_993, den: 1 }, RmRatio { num: 1, den: 0 }, RmRatio { num: -9_007_199_254_740_993, den: -1 }] {
         // SAFETY: both outputs are writable, aligned and disjoint locals.
-        let code = unsafe { rm_astroobs_plate_scale_ratio(x, &mut out, detail.as_mut_ptr()) };
+        let code = unsafe { rm_astroobs_observed_magnitude_ratio(x, RmRatio { num: 0, den: 1 }, RmRatio { num: 1, den: 1 }, &mut out, detail.as_mut_ptr()) };
         assert_eq!(rm_astroobs_error_kind(code), RM_ASTROOBS_INVALID_INPUT);
         assert_eq!(out.to_bits(), 77.0_f64.to_bits());
         // SAFETY: the function writes the supplied detail on every call.
         let written = unsafe { detail.assume_init() };
         assert_eq!(written.code, code);
-        assert_eq!(written.field[0], core::ffi::c_char::from_ne_bytes([b'f']));
+        assert_eq!(written.field[0], core::ffi::c_char::from_ne_bytes([b'm']));
     }
     // SAFETY: output is writable and detail is null.
-    let code = unsafe { rm_astroobs_plate_scale_i64(9_007_199_254_740_993, &mut out, core::ptr::null_mut()) };
+    let code = unsafe { rm_astroobs_observed_magnitude_i64(9_007_199_254_740_993, 0, 1, &mut out, core::ptr::null_mut()) };
     assert_eq!(rm_astroobs_error_kind(code), RM_ASTROOBS_INVALID_INPUT);
     // SAFETY: null output and detail are permitted and checked.
-    let code = unsafe { rm_astroobs_plate_scale_i64(1, core::ptr::null_mut(), core::ptr::null_mut()) };
-    assert_eq!(code, RM_ASTROOBS_NULL_POINTER + 512);
+    let code = unsafe { rm_astroobs_observed_magnitude_i64(1, 0, 1, core::ptr::null_mut(), core::ptr::null_mut()) };
+    assert_eq!(code, RM_ASTROOBS_NULL_POINTER + 1024);
 }
 
 #[test]
 fn exact_forms_keep_large_integers_and_refuse_output_overflow() {
     let mut out = RmRatio { num: 17, den: 19 };
     // SAFETY: output is writable and detail is null.
-    assert_eq!(unsafe { rm_astroobs_stellar_colour_excess_i64(9_007_199_254_740_993, 1, &mut out, core::ptr::null_mut()) }, 0);
-    assert_eq!(out, RmRatio { num: 9_007_199_254_740_993, den: 1 });
+    assert_eq!(unsafe { rm_astroobs_plate_scale_i64(9_007_199_254_740_993, &mut out, core::ptr::null_mut()) }, 0);
+    assert_eq!(out, RmRatio { num: 1, den: 9_007_199_254_740_993 });
     // SAFETY: output is writable and detail is null.
-    let code = unsafe { rm_astroobs_stellar_colour_excess_i64(i64::MAX, 2, &mut out, core::ptr::null_mut()) };
+    let code = unsafe { rm_astroobs_line_width_km_s_i64(i64::MAX, 1, &mut out, core::ptr::null_mut()) };
     assert_eq!(code, RM_ASTROOBS_NO_VALUE);
-    assert_eq!(out.num, 9_007_199_254_740_993);
+    assert_eq!(out.den, 9_007_199_254_740_993);
     // SAFETY: output is writable and detail is null.
-    let code = unsafe { rm_astroobs_stellar_colour_excess_ratio(RmRatio { num: 1, den: 0 }, RmRatio { num: 1, den: 1 }, &mut out, core::ptr::null_mut()) };
+    let code = unsafe { rm_astroobs_plate_scale_ratio(RmRatio { num: 1, den: 0 }, &mut out, core::ptr::null_mut()) };
     assert_eq!(rm_astroobs_error_kind(code), RM_ASTROOBS_INVALID_INPUT);
 }
 
