@@ -45,7 +45,12 @@ def outputs() -> dict[Path, str]:
     table = HEAD + "\nFORMS = {\n"
     for name, (real, *fields) in data.items():
         table += f"    {json.dumps(name)}: (\n"
-        table += "        " + json.dumps(list(real)) + ",\n"
+        real_text = json.dumps(list(real))
+        if len(real_text) > 83:
+            table += "        [\n" + "".join(f"            {json.dumps(p)},\n" for p in real)
+            table += "        ],\n"
+        else:
+            table += "        " + real_text + ",\n"
         for field in fields:
             literal = repr(field) if isinstance(field, bool) or field is None else json.dumps(field)
             table += f"        {literal},\n"
