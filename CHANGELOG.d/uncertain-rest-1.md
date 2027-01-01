@@ -1,0 +1,1 @@
+Uncertainty: `NAME_u` forms for 38 more functions (airmass models, dust, Rayleigh depth, AB/ST with settings, seeing, spectrum), in `uncertain_rest`, by central-difference slopes that are checked from both sides; the ozone table functions have a written reason.

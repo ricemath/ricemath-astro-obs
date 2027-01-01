@@ -87,6 +87,8 @@ struct Ray<T: Float> {
 /// [`Error::InvalidInput`] `"zenith"` or `"radius_ratio"` when an input is outside its range;
 /// [`Error::NoValue`] when the result is not finite.
 ///
+/// The inputs are checked in argument order: the first invalid input is the one named.
+///
 /// # Examples
 ///
 /// ```
