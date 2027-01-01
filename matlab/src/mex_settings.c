@@ -51,6 +51,8 @@ static mxArray *copy_block(const mxArray *block)
     return mxDuplicateArray(block);
 }
 
+#include "mex_settings_extra.h"
+
 static int32_t with_call(const char *name, const uint8_t *block, const double *v, int n, double *out,
                          rm_astroobs_error_detail *d)
 {
@@ -96,13 +98,24 @@ void mexFunction(int nlhs, mxArray *plhs[], int nrhs, const mxArray *prhs[])
     rm_astroobs_error_detail detail;
     memset(&detail, 0, sizeof detail);
     int32_t status = 0;
+    if (strcmp(op, "align") == 0 || strcmp(op, "key_count") == 0) {
+        mxDestroyArray(plhs[0]);
+        plhs[0] = mxCreateDoubleScalar((double)(strcmp(op, "align") == 0
+                        ? rm_astroobs_settings_align() : rm_astroobs_settings_key_count()));
+        mxFree(op);
+        return;
+    }
     if (strcmp(op, "size") == 0) {
         mxDestroyArray(plhs[0]);
         plhs[0] = mxCreateDoubleScalar((double)rm_astroobs_settings_size());
         mxFree(op);
         return;
     }
-    if (strcmp(op, "default") == 0) {
+    if (strcmp(op, "info") == 0 && nrhs == 3) {
+        status = settings_info(prhs[2], &plhs[0], &detail);
+    } else if (strcmp(op, "with_u") == 0 || strcmp(op, "with_propagate") == 0) {
+        status = settings_measured(op, nrhs, prhs, &plhs[0], &detail);
+    } else if (strcmp(op, "default") == 0) {
         mxDestroyArray(plhs[1]);
         plhs[1] = mxCreateNumericMatrix(1, (mwSize)rm_astroobs_settings_size(), mxUINT8_CLASS, mxREAL);
         status = rm_astroobs_settings_default((uint8_t *)mxGetData(plhs[1]), &detail);
