@@ -5,8 +5,8 @@ The wrapper reads the Java sources and the C headers; it does no calculation.
 """
 from __future__ import annotations
 
-import re
 import importlib
+import re
 import sys
 from pathlib import Path
 from typing import NamedTuple
@@ -282,5 +282,72 @@ def table_text(methods: list[Method]) -> str:
 
 def details_text(methods: list[Method]) -> str:
     """Write one section for each function that the Java page documents."""
-    text = JAVA_PAGE.read_text(
-KIT NOTE, NOT FILE CONTENT: this output was shortened by the kit; the file on disk is whole; show a part with sed -n A,Bp FILE (kit removed 2475 bytes)
+    text = JAVA_PAGE.read_text()
+    first = {}
+    for m in methods:
+        first.setdefault(m.name, m)
+    parts = []
+    for m in re.finditer(r"^### (\w+)\n(.*?)(?=^#{2,3} )", text, re.DOTALL | re.MULTILINE):
+        plain = re.search(r"\*\*In plain words:\*\*(.*?)(?:\n\s*\n|\Z)", m.group(2), re.DOTALL)
+        method = first.get(m.group(1))
+        if plain is None or method is None:
+            continue
+        params = ", ".join(f"{n}: {kotlin_type(t)}" for t, n in method.params)
+        sig = f"fun {method.name}({params}): {kotlin_type(method.ret)}"
+        parts.append(f"### {method.name}\n\n`{sig}`\n\n**In plain words:**{plain.group(1)}\n")
+    return "\n".join(parts)
+
+
+def _form(method: Method) -> str:
+    """Name the form of a method for the table."""
+    names = {t for t, _ in method.params}
+    if method.name.endswith("Propagate"):
+        return "uncertain (arrays)"
+    if "Settings" in names:
+        return "with settings"
+    if "Measured" in names:
+        return "uncertain"
+    return "float" if {"float", "float[]"} & names else "double"
+
+
+def page_text(methods: list[Method]) -> str:
+    """Return the page with a new function table between the markers."""
+    page = PAGE.read_text()
+    if BEGIN not in page or END not in page:
+        message = "kotlin/README.md has no function table markers"
+        raise SystemExit(message)
+    head, rest = page.split(BEGIN, 1)
+    tail = rest.split(END, 1)[1]
+    body = table_text(methods) + "\n## Function details\n\n" + details_text(methods)
+    return head + BEGIN + "\n" + body + END + tail
+
+
+def outputs() -> dict[Path, str]:
+    """Return each generated file with its text."""
+    methods = parse_java(JAVA.read_text())
+    return {
+        OUT / "Functions.kt": functions_file(methods),
+        OUT / "Types.kt": types_file(),
+        OUT / "Settings.kt": settings_file(),
+        TSV: tsv_text(methods),
+        PAGE: page_text(methods),
+    }
+
+
+def main() -> int:
+    """Write the files, or with --check compare them and fail on a difference."""
+    check = "--check" in sys.argv
+    bad = 0
+    for path, text in outputs().items():
+        if check:
+            if not path.exists() or path.read_text() != text:
+                print(f"gen_kotlin: {path.relative_to(ROOT)} differs; run tools/gen_kotlin.py")
+                bad += 1
+        else:
+            path.parent.mkdir(parents=True, exist_ok=True)
+            path.write_text(text)
+    return 1 if bad else 0
+
+
+if __name__ == "__main__":
+    sys.exit(main())

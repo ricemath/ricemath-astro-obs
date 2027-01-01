@@ -3,7 +3,6 @@
 Use `python3 -I tools/gen_swift.py` to write the files, `--check` to compare them.
 The wrapper reads the C headers and the Java page; it does no calculation.
 """
-
 from __future__ import annotations
 
 import importlib.util
@@ -24,17 +23,11 @@ BEGIN = "<!-- BEGIN GENERATED FUNCTION TABLE -->"
 END = "<!-- END GENERATED FUNCTION TABLE -->"
 HEAD = "// DO NOT EDIT: written by tools/gen_swift.py from the C headers.\n\n"
 MANUAL = {
-    "error_kind",
-    "error_kind_name",
-    "version",
-    "note_text",
+    "error_kind", "error_kind_name", "version", "note_text",
 }
 SCALARS = {
-    "double": "Double",
-    "float": "Float",
-    "int32_t": "Int32",
-    "rm_measured": "Measured",
-    "rm_measured_f32": "MeasuredF32",
+    "double": "Double", "float": "Float", "int32_t": "Int32",
+    "rm_measured": "Measured", "rm_measured_f32": "MeasuredF32",
 }
 ARRAYS = {"const double*": "Double", "const float*": "Float"}
 OUTS = {
@@ -42,18 +35,14 @@ OUTS = {
     "float*": ("Float", "var out: Float = 0", "out"),
     "rm_measured_out*": ("MeasuredResult", "var out = rm_measured_out()", "MeasuredResult(out)"),
     "rm_measured_out_f32*": (
-        "MeasuredResultF32",
-        "var out = rm_measured_out_f32()",
-        "MeasuredResultF32(out)",
+        "MeasuredResultF32", "var out = rm_measured_out_f32()", "MeasuredResultF32(out)",
     ),
     "rm_astroobs_line_fit*": (
-        "LineFit",
-        "var out = rm_astroobs_line_fit()",
+        "LineFit", "var out = rm_astroobs_line_fit()",
         "LineFit(slope: out.slope, intercept: out.intercept)",
     ),
     "rm_astroobs_line_fit_f32*": (
-        "LineFitF32",
-        "var out = rm_astroobs_line_fit_f32()",
+        "LineFitF32", "var out = rm_astroobs_line_fit_f32()",
         "LineFitF32(slope: out.slope, intercept: out.intercept)",
     ),
 }
@@ -175,8 +164,7 @@ def wrap_call(call: str, params: list[tuple[str, str, str]]) -> list[str]:
         elif kind == "array":
             inner = [
                 f"safe_{lab}.withUnsafeBufferPointer {{ p_{lab} in",
-                *["    " + x for x in inner],
-                "}",
+                *["    " + x for x in inner], "}",
             ]
     return inner
 
@@ -226,23 +214,15 @@ def render_propagate(proto: Proto, count: int) -> str:
     base, _ = split_name(stem)
     extra = [(label(n), t) for t, n in proto.params[:-8] if not is_settings(t, n)]
     has_settings = any(starmap(is_settings, proto.params))
-    head = ["settings: Settings"] if has_settings else []
+    head = (["settings: Settings"] if has_settings else [])
     head += [f"{lab}: {SCALARS[t]}" for lab, t in extra]
     head += [
-        "values: [Double]",
-        "stdDevs: [Double]",
-        "correlation: [Double]? = nil",
+        "values: [Double]", "stdDevs: [Double]", "correlation: [Double]? = nil",
     ]
     args = (["sp"] if has_settings else []) + [lab for lab, _ in extra]
     args += [
-        "pv.baseAddress",
-        "ps.baseAddress",
-        "pc",
-        "&outValue",
-        "&outStdDev",
-        "&outNote",
-        "pg.baseAddress",
-        "&detail",
+        "pv.baseAddress", "ps.baseAddress", "pc", "&outValue", "&outStdDev", "&outNote",
+        "pg.baseAddress", "&detail",
     ]
     call = f"rm_astroobs_{proto.name}({', '.join(args)})"
     inner = [
@@ -252,10 +232,7 @@ def render_propagate(proto: Proto, count: int) -> str:
         "            gradient.withUnsafeMutableBufferPointer { pg in",
         "                let pc = correlation == nil ? nil : pcb.baseAddress",
         f"                return {call}",
-        "            }",
-        "        }",
-        "    }",
-        "}",
+        "            }", "        }", "    }", "}",
     ]
     if has_settings:
         inner = ["settings.withPointer { sp in", *["    " + x for x in inner], "}"]
@@ -275,8 +252,7 @@ def render_propagate(proto: Proto, count: int) -> str:
         "    try check(code, detail)",
         "    return PropagateResult(",
         "        value: outValue, stdDev: outStdDev, noteCode: outNote, gradient: gradient)",
-        "}",
-        "",
+        "}", "",
     ]
     return "\n".join(lines)
 
@@ -285,8 +261,7 @@ def propagate_file(protos: list[Proto]) -> str:
     """Write Propagate.swift."""
     parts = [
         render_propagate(p, measured_count(protos, p.name))
-        for p in protos
-        if p.name.endswith("_propagate")
+        for p in protos if p.name.endswith("_propagate")
     ]
     helper = (
         "/// Check the counts of the arrays of a propagate call before the C library reads them.\n"
@@ -337,10 +312,7 @@ def dispatch_case(proto: Proto, *, single: bool) -> str:
 
 
 def array_pair_case(
-    base: str,
-    params: list[tuple[str, str, str]],
-    *,
-    single: bool,
+    base: str, params: list[tuple[str, str, str]], *, single: bool,
 ) -> list[str]:
     """Write the lines of a replay case that takes two arrays and optional scalars."""
     cast = "Float" if single else "Double"
@@ -350,18 +322,15 @@ def array_pair_case(
     rest = "rest" if scalars else "_"
     lines = [f"        let (xs, ys, {rest}) = {split}"]
     args = [
-        f"{first}: xs.map {{ {cast}($0) }}",
-        f"{second}: ys.map {{ {cast}($0) }}",
+        f"{first}: xs.map {{ {cast}($0) }}", f"{second}: ys.map {{ {cast}($0) }}",
     ]
     args += [f"{lab}: {cast}(rest[{i}])" for i, (lab, _, _) in enumerate(scalars)]
     call = f"{camel(base)}({', '.join(args)})"
     if base == "langley_fit":
-        lines.extend(
-            (
-                f"        let fit = try {call}",
-                "        return [Double(fit.slope), Double(fit.intercept)]",
-            )
-        )
+        lines.extend((
+            f"        let fit = try {call}",
+            "        return [Double(fit.slope), Double(fit.intercept)]",
+        ))
     else:
         lines.append(f"        return [Double(try {call})]")
     return lines
@@ -476,16 +445,13 @@ def details_text(protos: list[Proto]) -> str:
         pattern = r"^### (\w+)\n(.*?)(?=^#{2,3} )"
         for m in re.finditer(pattern, page.read_text(), re.DOTALL | re.MULTILINE):
             plain = re.search(
-                r"\*\*In plain words:\*\*(.*?)(?:\n\s*\n|\Z)",
-                m.group(2),
-                re.DOTALL,
+                r"\*\*In plain words:\*\*(.*?)(?:\n\s*\n|\Z)", m.group(2), re.DOTALL,
             )
             key = camel(m.group(1)) if page == REFERENCE else m.group(1)
             if plain is not None and key in names:
                 found[key] = plain.group(1)
-    return "\n".join(
-        f"### {k}\n\n**In plain words:**{found[k]}\n" for k in groups(protos) if k in found
-    )
+    return "\n".join(f"### {k}\n\n**In plain words:**{found[k]}\n" for k in groups(protos)
+                     if k in found)
 
 
 def page_text(protos: list[Proto]) -> str:

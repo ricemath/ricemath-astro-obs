@@ -263,5 +263,21 @@ def main() -> int:
     options = parser.parse_args()
     try:
         header, sheader = generate((ROOT / "capi/src/lib.rs").read_text(encoding="utf-8"),
-                          (RO
-KIT NOTE, NOT FILE CONTENT: this output was shortened by the kit; the file on disk is whole; show a part with sed -n A,Bp FILE (kit removed 669 bytes)
+                          (ROOT / "capi/src/settings.rs").read_text(encoding="utf-8"))
+        for name, text in ((HEADER, header), (SETTINGS_HEADER, sheader)):
+            path = ROOT / name
+            if options.check:
+                if not path.exists() or path.read_text(encoding="utf-8") != text:
+                    print(f"not current: {name}", file=sys.stderr)
+                    return 1
+            else:
+                path.parent.mkdir(parents=True, exist_ok=True)
+                path.write_text(text, encoding="utf-8")
+    except (ValueError, OSError) as error:
+        print(error, file=sys.stderr)
+        return 1
+    return 0
+
+
+if __name__ == "__main__":
+    sys.exit(main())
