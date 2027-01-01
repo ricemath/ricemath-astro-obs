@@ -3,3 +3,5 @@ I will check the existing Rust, C and Python batch implementation against the th
 I will fix missing registrations, documentation or generated lists, then run focused tests and affected gate checks.
 The full gate is reserved for the factory by the session instructions.
 Resolved language-list conflicts using the base number-form lists plus the three batch exclusions; rebuilt wasm gaps from the current header. Found the C symbol gate omitted the separate batch header and added it to the comparison.
+Bibliography and user-page checks pass. Updated the Kotlin, PHP and Swift generators to retain batch exclusions when regenerating their lists; the language parity checker now passes.
+The first mw-test invocation selected unrelated Python paths and failed before collecting Rust tests. Retried with MW_TEST_SELECT=0 to run only the four named Rust test files. Generator checks and language coverage pass.
