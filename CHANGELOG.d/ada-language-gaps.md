@@ -1,0 +1,1 @@
+- Ada: add named settings lookup with replay and invalid-key checks; document native settings API names and representation in language coverage.

@@ -28,7 +28,7 @@ EXCEPTIONS: dict[str, str] = {
     "settings_size": "C settings handle has a size and an alignment; Ada has Settings_Record",
     "settings_default": "Ada: Settings.Default",
     "settings_get": "Ada: Settings.Get_Value",
-    "settings_get_named": "Ada: Settings.Get_Value",
+    "settings_get_named": "Ada: Settings.Get_Named",
     "settings_set": "Ada: Settings.Set",
     "settings_set_named": "Ada: Settings.Set_Named",
     "settings_apply_yaml": "Ada: Settings.Apply_Yaml",
