@@ -43,13 +43,21 @@ function test_pkg(folder)
     pkg('install', '-local', archive);
     rmpath(fullfile(root, 'matlab', 'src'), fullfile(root, 'matlab', 'generated'), ...
            fileparts(mex_file));
-    clear ricemath_astroobs_mex ricemath_astroobs_call;
+    clear ricemath_astroobs_mex ricemath_astroobs_call ricemath_astroobs_settings_mex;
     pkg('load', 'ricemath-astroobs');
     assert(strncmp(which('ricemath_astroobs_mex'), folder, numel(folder)));
     assert(strncmp(which('ricemath_astroobs_call'), folder, numel(folder)));
     assert(strncmp(which('ricemath.astroobs.airmass_plane_parallel'), folder, numel(folder)));
     assert(ricemath.astroobs.airmass_plane_parallel(0), 1);
     assert(ricemath.astroobs.airmass_plane_parallel(single(0)), single(1));
+    [~, settings] = ricemath_astroobs_settings('default', []);
+    assert(strncmp(which('ricemath_astroobs_settings_mex'), folder, numel(folder)));
+    count = ricemath_astroobs_settings('key_count', []);
+    assert(count > 0);
+    item = ricemath_astroobs_settings('info', [], 0);
+    assert(~isempty(item.key));
+    measured = ricemath_astroobs_settings('with_u', settings, 'stellar_colour_excess', 0);
+    assert(measured.value, 0);
     pkg('unload', 'ricemath-astroobs');
     pkg('uninstall', '-local', 'ricemath-astroobs');
     assert(isempty(pkg('list', 'ricemath-astroobs')));
