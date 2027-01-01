@@ -64,7 +64,7 @@ def outputs() -> dict[str, str]:
         exact = ""
         if row["ratio"] == "exact":
             exact = expression(ast.parse(row["formula"], mode="eval").body, args[skip:])
-        metadata.append([member, skip, enabled, settings, bool(exact)])
+        metadata.append([member, skip, enabled, settings, bool(exact), [a.endswith("[]") for a in args]])
         for suffix in enabled:
             params = []
             for i, arg in enumerate(args):

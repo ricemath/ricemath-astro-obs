@@ -60,18 +60,16 @@ function single(value) {
  */
 export function installNumberForms(api, f64, f32) {
   for (const row of NUMBER_FORMS) {
-    const [member, skip, suffixes, settings, exact] = /** @type {[string, number, string[], boolean, boolean]} */ (row);
+    const [member, skip, suffixes, settings, exact, lists] = /** @type {[string, number, string[], boolean, boolean, boolean[]]} */ (row);
     for (const suffix of suffixes) {
       Object.defineProperty(api, member + suffix, {
         enumerable: !settings,
         value: (/** @type {any[]} */ ...args) => {
-          const expected = f64[member].length;
-          // Scalar wrappers use rest parameters; the generated types give their argument count.
-          if (expected > 0 && args.length !== expected) throw new TypeError("wrong argument count");
+          if (args.length !== lists.length) throw new TypeError("wrong argument count");
           const converted = args.map((a, i) => {
             if (i < skip) return a;
             const convert = (/** @type {any} */ v) => suffix === "F32" ? single(v) : ratio(v, suffix === "I64");
-            return Array.isArray(a) || ArrayBuffer.isView(a) ? Array.from(/** @type {any} */ (a), convert) : convert(a);
+            return lists[i] ? Array.from(a, convert) : convert(a);
           });
           if (suffix === "F32") return f32[member](...converted);
           const plain = converted.map((a, i) => i < skip ? a : Array.isArray(a) ? a.map((v) => rounded(v, exact)) : rounded(a, exact));

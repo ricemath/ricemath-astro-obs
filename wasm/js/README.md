@@ -2537,14 +2537,39 @@ Do not use the instance after a panic.
 
 ## Number types
 
-- All arguments and results are JavaScript numbers (64-bit floating point), in `f64` and in `f32`.
-- `langleyFit` and `magnitudeTotal` take arrays of numbers. `langleyFit` returns `{ slope, intercept }` (type `LineFit`).
-- The `f32` calls round each argument to single precision and widen the result to a JavaScript number.
-- Angles are in radians. Other units are in the table of each function.
-- An argument list above 16,777,216 values is refused.
-- Use one module instance for each thread.
+Plain functions take JavaScript numbers (64-bit floating point). Their names and results
+stay the same. Each precision namespace also has these endings:
 
-TypeScript types: `load` returns `Promise<AstroObs>`. `AstroObs.f64` and `AstroObs.f32` have type `Precision`. `AstroObsError` has the members `status`, `code`, `input` and `reason`.
+```js
+console.log(astro.f64.plateScaleF32(2)); // 0.5
+console.log(astro.f64.plateScaleI64(2n)); // { num: 1n, den: 2n }
+console.log(astro.f64.plateScaleRatio({ num: 2n, den: 3n })); // { num: 3n, den: 2n }
+console.log(astro.f64.airmassPlaneParallelRatio(0n)); // 1
+```
+
+`F32` rounds each real input with `Math.fround` and computes in the existing single
+precision lane. Its result is a single precision value carried in a JavaScript number.
+The existing `astro.f32.name(...)` calls remain available too.
+
+`I64` takes bigint integers. `Ratio` takes a bigint or `{ num, den }` with bigint parts
+for each real input; the two input kinds may be mixed. Each input part must fit a signed
+64-bit integer. A zero denominator is an error. Ratios are reduced and their sign is
+placed in the numerator. The two exact results, `plateScale` and `lineWidthKmS`, return
+`{ num, den }`; the other functions return a number (or the existing `LineFit` record).
+For rounded results, an integral value that cannot be represented exactly as a JavaScript
+number is an error, including `2n ** 53n + 1n`. Exact results preserve that integer.
+Passing an ordinary number to an integer or ratio input is an error.
+
+List inputs keep their existing array shape, with each element using the chosen number
+type. The library uses the caller's lists without allocating working storage.
+Selectors such as a curve number and `Settings` objects keep their existing types.
+There are no forms for `fraction`: the present binding has no Fraction constructor or
+Fraction structure ABI. The manifest entry `fraction` describes that Rust constructor.
+All other functions in the number-form index have the forms marked as available there.
+
+Angles are in radians. Other units are in the table of each function. An argument list
+above 16,777,216 values is refused. Use one module instance for each thread.
+TypeScript declares `Ratio`, `RatioInput`, and every form on `Precision`.
 
 ## Accuracy
 

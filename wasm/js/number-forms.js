@@ -9,7 +9,10 @@ export const NUMBER_FORMS = [
       "I64"
     ],
     false,
-    false
+    false,
+    [
+      false
+    ]
   ],
   [
     "airmassSpherical",
@@ -20,7 +23,11 @@ export const NUMBER_FORMS = [
       "I64"
     ],
     false,
-    false
+    false,
+    [
+      false,
+      false
+    ]
   ],
   [
     "airmassYoungIrvine",
@@ -31,7 +38,10 @@ export const NUMBER_FORMS = [
       "I64"
     ],
     false,
-    false
+    false,
+    [
+      false
+    ]
   ],
   [
     "airmassHardie",
@@ -42,7 +52,10 @@ export const NUMBER_FORMS = [
       "I64"
     ],
     false,
-    false
+    false,
+    [
+      false
+    ]
   ],
   [
     "airmassRozenberg",
@@ -53,7 +66,10 @@ export const NUMBER_FORMS = [
       "I64"
     ],
     false,
-    false
+    false,
+    [
+      false
+    ]
   ],
   [
     "airmassKastenYoung",
@@ -64,7 +80,10 @@ export const NUMBER_FORMS = [
       "I64"
     ],
     false,
-    false
+    false,
+    [
+      false
+    ]
   ],
   [
     "airmassYoung",
@@ -75,7 +94,10 @@ export const NUMBER_FORMS = [
       "I64"
     ],
     false,
-    false
+    false,
+    [
+      false
+    ]
   ],
   [
     "airmassPickering",
@@ -86,7 +108,10 @@ export const NUMBER_FORMS = [
       "I64"
     ],
     false,
-    false
+    false,
+    [
+      false
+    ]
   ],
   [
     "airmassExponential",
@@ -97,7 +122,11 @@ export const NUMBER_FORMS = [
       "I64"
     ],
     false,
-    false
+    false,
+    [
+      false,
+      false
+    ]
   ],
   [
     "dustExtinctionRatio",
@@ -108,7 +137,12 @@ export const NUMBER_FORMS = [
       "I64"
     ],
     false,
-    false
+    false,
+    [
+      false,
+      false,
+      false
+    ]
   ],
   [
     "dustExtinctionCoefficient",
@@ -119,7 +153,12 @@ export const NUMBER_FORMS = [
       "I64"
     ],
     false,
-    false
+    false,
+    [
+      false,
+      false,
+      false
+    ]
   ],
   [
     "dustExtinctionMagnitude",
@@ -130,7 +169,13 @@ export const NUMBER_FORMS = [
       "I64"
     ],
     false,
-    false
+    false,
+    [
+      false,
+      false,
+      false,
+      false
+    ]
   ],
   [
     "fluxCorrectedForExtinction",
@@ -141,7 +186,11 @@ export const NUMBER_FORMS = [
       "I64"
     ],
     false,
-    false
+    false,
+    [
+      false,
+      false
+    ]
   ],
   [
     "colourExcessFromLineRatio",
@@ -152,7 +201,13 @@ export const NUMBER_FORMS = [
       "I64"
     ],
     false,
-    false
+    false,
+    [
+      false,
+      false,
+      false,
+      false
+    ]
   ],
   [
     "stellarColourExcess",
@@ -163,7 +218,11 @@ export const NUMBER_FORMS = [
       "I64"
     ],
     false,
-    false
+    false,
+    [
+      false,
+      false
+    ]
   ],
   [
     "dustExtinctionRatioWith",
@@ -174,7 +233,11 @@ export const NUMBER_FORMS = [
       "I64"
     ],
     true,
-    false
+    false,
+    [
+      false,
+      false
+    ]
   ],
   [
     "dustExtinctionCoefficientWith",
@@ -185,7 +248,11 @@ export const NUMBER_FORMS = [
       "I64"
     ],
     true,
-    false
+    false,
+    [
+      false,
+      false
+    ]
   ],
   [
     "dustExtinctionMagnitudeWith",
@@ -196,7 +263,12 @@ export const NUMBER_FORMS = [
       "I64"
     ],
     true,
-    false
+    false,
+    [
+      false,
+      false,
+      false
+    ]
   ],
   [
     "stellarColourExcessWith",
@@ -207,7 +279,11 @@ export const NUMBER_FORMS = [
       "I64"
     ],
     true,
-    false
+    false,
+    [
+      false,
+      false
+    ]
   ],
   [
     "observedMagnitude",
@@ -218,7 +294,12 @@ export const NUMBER_FORMS = [
       "I64"
     ],
     false,
-    false
+    false,
+    [
+      false,
+      false,
+      false
+    ]
   ],
   [
     "extraAtmosphericMagnitude",
@@ -229,7 +310,12 @@ export const NUMBER_FORMS = [
       "I64"
     ],
     false,
-    false
+    false,
+    [
+      false,
+      false,
+      false
+    ]
   ],
   [
     "transmission",
@@ -240,7 +326,11 @@ export const NUMBER_FORMS = [
       "I64"
     ],
     false,
-    false
+    false,
+    [
+      false,
+      false
+    ]
   ],
   [
     "extinctionFromOpticalDepth",
@@ -251,7 +341,10 @@ export const NUMBER_FORMS = [
       "I64"
     ],
     false,
-    false
+    false,
+    [
+      false
+    ]
   ],
   [
     "opticalDepthFromExtinction",
@@ -262,7 +355,10 @@ export const NUMBER_FORMS = [
       "I64"
     ],
     false,
-    false
+    false,
+    [
+      false
+    ]
   ],
   [
     "langleyFit",
@@ -273,7 +369,11 @@ export const NUMBER_FORMS = [
       "I64"
     ],
     false,
-    false
+    false,
+    [
+      true,
+      true
+    ]
   ],
   [
     "opticalDepthPowerLaw",
@@ -284,7 +384,13 @@ export const NUMBER_FORMS = [
       "I64"
     ],
     false,
-    false
+    false,
+    [
+      false,
+      false,
+      false,
+      false
+    ]
   ],
   [
     "angstromExponent",
@@ -295,7 +401,13 @@ export const NUMBER_FORMS = [
       "I64"
     ],
     false,
-    false
+    false,
+    [
+      false,
+      false,
+      false,
+      false
+    ]
   ],
   [
     "rayleighOpticalDepth",
@@ -306,7 +418,14 @@ export const NUMBER_FORMS = [
       "I64"
     ],
     false,
-    false
+    false,
+    [
+      false,
+      false,
+      false,
+      false,
+      false
+    ]
   ],
   [
     "rayleighOpticalDepthWith",
@@ -317,7 +436,15 @@ export const NUMBER_FORMS = [
       "I64"
     ],
     true,
-    false
+    false,
+    [
+      false,
+      false,
+      false,
+      false,
+      false,
+      false
+    ]
   ],
   [
     "abMagnitude",
@@ -328,7 +455,10 @@ export const NUMBER_FORMS = [
       "I64"
     ],
     false,
-    false
+    false,
+    [
+      false
+    ]
   ],
   [
     "fluxDensityFromAb",
@@ -339,7 +469,10 @@ export const NUMBER_FORMS = [
       "I64"
     ],
     false,
-    false
+    false,
+    [
+      false
+    ]
   ],
   [
     "stMagnitude",
@@ -350,7 +483,10 @@ export const NUMBER_FORMS = [
       "I64"
     ],
     false,
-    false
+    false,
+    [
+      false
+    ]
   ],
   [
     "fluxDensityFromSt",
@@ -361,7 +497,10 @@ export const NUMBER_FORMS = [
       "I64"
     ],
     false,
-    false
+    false,
+    [
+      false
+    ]
   ],
   [
     "fluxNuFromLambda",
@@ -372,7 +511,11 @@ export const NUMBER_FORMS = [
       "I64"
     ],
     false,
-    false
+    false,
+    [
+      false,
+      false
+    ]
   ],
   [
     "fluxLambdaFromNu",
@@ -383,7 +526,11 @@ export const NUMBER_FORMS = [
       "I64"
     ],
     false,
-    false
+    false,
+    [
+      false,
+      false
+    ]
   ],
   [
     "abMagnitudeWith",
@@ -394,7 +541,11 @@ export const NUMBER_FORMS = [
       "I64"
     ],
     true,
-    false
+    false,
+    [
+      false,
+      false
+    ]
   ],
   [
     "fluxDensityFromAbWith",
@@ -405,7 +556,11 @@ export const NUMBER_FORMS = [
       "I64"
     ],
     true,
-    false
+    false,
+    [
+      false,
+      false
+    ]
   ],
   [
     "stMagnitudeWith",
@@ -416,7 +571,11 @@ export const NUMBER_FORMS = [
       "I64"
     ],
     true,
-    false
+    false,
+    [
+      false,
+      false
+    ]
   ],
   [
     "fluxDensityFromStWith",
@@ -427,7 +586,11 @@ export const NUMBER_FORMS = [
       "I64"
     ],
     true,
-    false
+    false,
+    [
+      false,
+      false
+    ]
   ],
   [
     "zenithDistance",
@@ -438,7 +601,12 @@ export const NUMBER_FORMS = [
       "I64"
     ],
     false,
-    false
+    false,
+    [
+      false,
+      false,
+      false
+    ]
   ],
   [
     "parallacticAngle",
@@ -449,7 +617,12 @@ export const NUMBER_FORMS = [
       "I64"
     ],
     false,
-    false
+    false,
+    [
+      false,
+      false,
+      false
+    ]
   ],
   [
     "hourAngleAtZenithDistance",
@@ -460,7 +633,12 @@ export const NUMBER_FORMS = [
       "I64"
     ],
     false,
-    false
+    false,
+    [
+      false,
+      false,
+      false
+    ]
   ],
   [
     "zenithDistanceRate",
@@ -471,7 +649,12 @@ export const NUMBER_FORMS = [
       "I64"
     ],
     false,
-    false
+    false,
+    [
+      false,
+      false,
+      false
+    ]
   ],
   [
     "parallacticAngleRate",
@@ -482,7 +665,12 @@ export const NUMBER_FORMS = [
       "I64"
     ],
     false,
-    false
+    false,
+    [
+      false,
+      false,
+      false
+    ]
   ],
   [
     "magnitudeFromFluxRatio",
@@ -493,7 +681,10 @@ export const NUMBER_FORMS = [
       "I64"
     ],
     false,
-    false
+    false,
+    [
+      false
+    ]
   ],
   [
     "fluxRatioFromMagnitude",
@@ -504,7 +695,10 @@ export const NUMBER_FORMS = [
       "I64"
     ],
     false,
-    false
+    false,
+    [
+      false
+    ]
   ],
   [
     "magnitudeSum",
@@ -515,7 +709,11 @@ export const NUMBER_FORMS = [
       "I64"
     ],
     false,
-    false
+    false,
+    [
+      false,
+      false
+    ]
   ],
   [
     "distanceModulus",
@@ -526,7 +724,10 @@ export const NUMBER_FORMS = [
       "I64"
     ],
     false,
-    false
+    false,
+    [
+      false
+    ]
   ],
   [
     "distanceFromModulus",
@@ -537,7 +738,10 @@ export const NUMBER_FORMS = [
       "I64"
     ],
     false,
-    false
+    false,
+    [
+      false
+    ]
   ],
   [
     "absoluteMagnitude",
@@ -548,7 +752,11 @@ export const NUMBER_FORMS = [
       "I64"
     ],
     false,
-    false
+    false,
+    [
+      false,
+      false
+    ]
   ],
   [
     "magnitudePerPixel",
@@ -559,7 +767,11 @@ export const NUMBER_FORMS = [
       "I64"
     ],
     false,
-    false
+    false,
+    [
+      false,
+      false
+    ]
   ],
   [
     "countRate",
@@ -570,7 +782,11 @@ export const NUMBER_FORMS = [
       "I64"
     ],
     false,
-    false
+    false,
+    [
+      false,
+      false
+    ]
   ],
   [
     "magnitudeTotal",
@@ -581,7 +797,10 @@ export const NUMBER_FORMS = [
       "I64"
     ],
     false,
-    false
+    false,
+    [
+      true
+    ]
   ],
   [
     "surfaceBrightness",
@@ -592,7 +811,11 @@ export const NUMBER_FORMS = [
       "I64"
     ],
     false,
-    false
+    false,
+    [
+      false,
+      false
+    ]
   ],
   [
     "apparentMagnitude",
@@ -603,7 +826,11 @@ export const NUMBER_FORMS = [
       "I64"
     ],
     false,
-    false
+    false,
+    [
+      false,
+      false
+    ]
   ],
   [
     "magnitudeErrorFromSnr",
@@ -614,7 +841,10 @@ export const NUMBER_FORMS = [
       "I64"
     ],
     false,
-    false
+    false,
+    [
+      false
+    ]
   ],
   [
     "ozoneColumnFromDobson",
@@ -625,7 +855,10 @@ export const NUMBER_FORMS = [
       "I64"
     ],
     false,
-    false
+    false,
+    [
+      false
+    ]
   ],
   [
     "ozoneOpticalDepth",
@@ -636,7 +869,11 @@ export const NUMBER_FORMS = [
       "I64"
     ],
     false,
-    false
+    false,
+    [
+      false,
+      false
+    ]
   ],
   [
     "ozoneCrossSectionInterpolated",
@@ -647,7 +884,12 @@ export const NUMBER_FORMS = [
       "I64"
     ],
     false,
-    false
+    false,
+    [
+      true,
+      true,
+      false
+    ]
   ],
   [
     "ozoneOpticalDepthFromTable",
@@ -658,7 +900,13 @@ export const NUMBER_FORMS = [
       "I64"
     ],
     false,
-    false
+    false,
+    [
+      true,
+      true,
+      false,
+      false
+    ]
   ],
   [
     "ozoneExtinctionMagnitude",
@@ -669,7 +917,11 @@ export const NUMBER_FORMS = [
       "I64"
     ],
     false,
-    false
+    false,
+    [
+      false,
+      false
+    ]
   ],
   [
     "plateScale",
@@ -680,7 +932,10 @@ export const NUMBER_FORMS = [
       "I64"
     ],
     false,
-    true
+    true,
+    [
+      false
+    ]
   ],
   [
     "angularSize",
@@ -691,7 +946,11 @@ export const NUMBER_FORMS = [
       "I64"
     ],
     false,
-    false
+    false,
+    [
+      false,
+      false
+    ]
   ],
   [
     "sizeFromAngle",
@@ -702,7 +961,11 @@ export const NUMBER_FORMS = [
       "I64"
     ],
     false,
-    false
+    false,
+    [
+      false,
+      false
+    ]
   ],
   [
     "focalPlaneAngle",
@@ -713,7 +976,11 @@ export const NUMBER_FORMS = [
       "I64"
     ],
     false,
-    false
+    false,
+    [
+      false,
+      false
+    ]
   ],
   [
     "focalPlaneOffset",
@@ -724,7 +991,11 @@ export const NUMBER_FORMS = [
       "I64"
     ],
     false,
-    false
+    false,
+    [
+      false,
+      false
+    ]
   ],
   [
     "diffractionLimit",
@@ -735,7 +1006,11 @@ export const NUMBER_FORMS = [
       "I64"
     ],
     false,
-    false
+    false,
+    [
+      false,
+      false
+    ]
   ],
   [
     "refractionFromApparent",
@@ -746,7 +1021,11 @@ export const NUMBER_FORMS = [
       "I64"
     ],
     false,
-    false
+    false,
+    [
+      false,
+      false
+    ]
   ],
   [
     "refractionFromTrue",
@@ -757,7 +1036,11 @@ export const NUMBER_FORMS = [
       "I64"
     ],
     false,
-    false
+    false,
+    [
+      false,
+      false
+    ]
   ],
   [
     "differentialRefraction",
@@ -768,7 +1051,12 @@ export const NUMBER_FORMS = [
       "I64"
     ],
     false,
-    false
+    false,
+    [
+      false,
+      false,
+      false
+    ]
   ],
   [
     "refractionTanSeries",
@@ -779,7 +1067,12 @@ export const NUMBER_FORMS = [
       "I64"
     ],
     false,
-    false
+    false,
+    [
+      false,
+      false,
+      false
+    ]
   ],
   [
     "refractionShellFromApparent",
@@ -790,7 +1083,12 @@ export const NUMBER_FORMS = [
       "I64"
     ],
     false,
-    false
+    false,
+    [
+      false,
+      false,
+      false
+    ]
   ],
   [
     "refractionShellFromTrue",
@@ -801,7 +1099,12 @@ export const NUMBER_FORMS = [
       "I64"
     ],
     false,
-    false
+    false,
+    [
+      false,
+      false,
+      false
+    ]
   ],
   [
     "dawesLimit",
@@ -812,7 +1115,10 @@ export const NUMBER_FORMS = [
       "I64"
     ],
     false,
-    false
+    false,
+    [
+      false
+    ]
   ],
   [
     "seeingFwhmFried",
@@ -823,7 +1129,11 @@ export const NUMBER_FORMS = [
       "I64"
     ],
     false,
-    false
+    false,
+    [
+      false,
+      false
+    ]
   ],
   [
     "seeingFwhmPower",
@@ -834,7 +1144,12 @@ export const NUMBER_FORMS = [
       "I64"
     ],
     false,
-    false
+    false,
+    [
+      false,
+      false,
+      false
+    ]
   ],
   [
     "dawesLimitWith",
@@ -845,7 +1160,11 @@ export const NUMBER_FORMS = [
       "I64"
     ],
     true,
-    false
+    false,
+    [
+      false,
+      false
+    ]
   ],
   [
     "seeingFwhmFriedWith",
@@ -856,7 +1175,12 @@ export const NUMBER_FORMS = [
       "I64"
     ],
     true,
-    false
+    false,
+    [
+      false,
+      false,
+      false
+    ]
   ],
   [
     "seeingFwhmPowerWith",
@@ -867,7 +1191,13 @@ export const NUMBER_FORMS = [
       "I64"
     ],
     true,
-    false
+    false,
+    [
+      false,
+      false,
+      false,
+      false
+    ]
   ],
   [
     "signalToNoise",
@@ -878,7 +1208,15 @@ export const NUMBER_FORMS = [
       "I64"
     ],
     false,
-    false
+    false,
+    [
+      false,
+      false,
+      false,
+      false,
+      false,
+      false
+    ]
   ],
   [
     "exposureTime",
@@ -889,7 +1227,15 @@ export const NUMBER_FORMS = [
       "I64"
     ],
     false,
-    false
+    false,
+    [
+      false,
+      false,
+      false,
+      false,
+      false,
+      false
+    ]
   ],
   [
     "limitingSourceRate",
@@ -900,7 +1246,15 @@ export const NUMBER_FORMS = [
       "I64"
     ],
     false,
-    false
+    false,
+    [
+      false,
+      false,
+      false,
+      false,
+      false,
+      false
+    ]
   ],
   [
     "signalToNoiseCcd",
@@ -911,7 +1265,17 @@ export const NUMBER_FORMS = [
       "I64"
     ],
     false,
-    false
+    false,
+    [
+      false,
+      false,
+      false,
+      false,
+      false,
+      false,
+      false,
+      false
+    ]
   ],
   [
     "exposureTimeCcd",
@@ -922,7 +1286,17 @@ export const NUMBER_FORMS = [
       "I64"
     ],
     false,
-    false
+    false,
+    [
+      false,
+      false,
+      false,
+      false,
+      false,
+      false,
+      false,
+      false
+    ]
   ],
   [
     "limitingSourceRateCcd",
@@ -933,7 +1307,17 @@ export const NUMBER_FORMS = [
       "I64"
     ],
     false,
-    false
+    false,
+    [
+      false,
+      false,
+      false,
+      false,
+      false,
+      false,
+      false,
+      false
+    ]
   ],
   [
     "airRefractivity",
@@ -944,7 +1328,11 @@ export const NUMBER_FORMS = [
       "I64"
     ],
     false,
-    false
+    false,
+    [
+      false,
+      false
+    ]
   ],
   [
     "airWavelengthFromVacuum",
@@ -955,7 +1343,11 @@ export const NUMBER_FORMS = [
       "I64"
     ],
     false,
-    false
+    false,
+    [
+      false,
+      false
+    ]
   ],
   [
     "vacuumWavelengthFromAir",
@@ -966,7 +1358,11 @@ export const NUMBER_FORMS = [
       "I64"
     ],
     false,
-    false
+    false,
+    [
+      false,
+      false
+    ]
   ],
   [
     "velocityFromRedshift",
@@ -977,7 +1373,11 @@ export const NUMBER_FORMS = [
       "I64"
     ],
     false,
-    false
+    false,
+    [
+      false,
+      false
+    ]
   ],
   [
     "redshiftFromVelocity",
@@ -988,7 +1388,11 @@ export const NUMBER_FORMS = [
       "I64"
     ],
     false,
-    false
+    false,
+    [
+      false,
+      false
+    ]
   ],
   [
     "velocityFromWavelength",
@@ -999,7 +1403,12 @@ export const NUMBER_FORMS = [
       "I64"
     ],
     false,
-    false
+    false,
+    [
+      false,
+      false,
+      false
+    ]
   ],
   [
     "lineWidthKmS",
@@ -1010,7 +1419,11 @@ export const NUMBER_FORMS = [
       "I64"
     ],
     false,
-    true
+    true,
+    [
+      false,
+      false
+    ]
   ],
   [
     "lineWidthIntrinsic",
@@ -1021,7 +1434,11 @@ export const NUMBER_FORMS = [
       "I64"
     ],
     false,
-    false
+    false,
+    [
+      false,
+      false
+    ]
   ],
   [
     "kCorrectionPowerLaw",
@@ -1032,7 +1449,11 @@ export const NUMBER_FORMS = [
       "I64"
     ],
     false,
-    false
+    false,
+    [
+      false,
+      false
+    ]
   ],
   [
     "log10NuLNu",
@@ -1043,7 +1464,12 @@ export const NUMBER_FORMS = [
       "I64"
     ],
     false,
-    false
+    false,
+    [
+      false,
+      false,
+      false
+    ]
   ],
   [
     "airRefractivityWith",
@@ -1054,7 +1480,11 @@ export const NUMBER_FORMS = [
       "I64"
     ],
     true,
-    false
+    false,
+    [
+      false,
+      false
+    ]
   ],
   [
     "airWavelengthFromVacuumWith",
@@ -1065,7 +1495,11 @@ export const NUMBER_FORMS = [
       "I64"
     ],
     true,
-    false
+    false,
+    [
+      false,
+      false
+    ]
   ],
   [
     "vacuumWavelengthFromAirWith",
@@ -1076,7 +1510,11 @@ export const NUMBER_FORMS = [
       "I64"
     ],
     true,
-    false
+    false,
+    [
+      false,
+      false
+    ]
   ],
   [
     "velocityFromRedshiftWith",
@@ -1087,7 +1525,11 @@ export const NUMBER_FORMS = [
       "I64"
     ],
     true,
-    false
+    false,
+    [
+      false,
+      false
+    ]
   ],
   [
     "redshiftFromVelocityWith",
@@ -1098,7 +1540,11 @@ export const NUMBER_FORMS = [
       "I64"
     ],
     true,
-    false
+    false,
+    [
+      false,
+      false
+    ]
   ],
   [
     "velocityFromWavelengthWith",
@@ -1109,7 +1555,12 @@ export const NUMBER_FORMS = [
       "I64"
     ],
     true,
-    false
+    false,
+    [
+      false,
+      false,
+      false
+    ]
   ]
 ];
 
