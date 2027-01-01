@@ -16,9 +16,9 @@ def package(monkeypatch: pytest.MonkeyPatch) -> object:
     """Import the package against the built C library."""
     monkeypatch.setenv("RICEMATH_ASTRO_OBS_LIB", os.fspath(LIB))
     monkeypatch.syspath_prepend(os.fspath(ROOT / "python"))
-    import pyrmathastroobs
+    import importlib
 
-    return pyrmathastroobs
+    return importlib.import_module("pyrmathastroobs")
 
 
 @pytest.mark.skipif(not LIB.is_file(), reason="C library not built")
@@ -44,7 +44,7 @@ def test_batch_length_and_type_errors(package: object) -> None:
     """Unequal lengths raise ValueError and a non-double buffer raises TypeError."""
     p = package
     one, two = array("d", [1.0]), array("d", [1.0, 2.0])
-    with pytest.raises(ValueError):
+    with pytest.raises(ValueError, match="same length"):
         p.observed_magnitude_batch(one, two, one)  # type: ignore[attr-defined]
     single = array("f", [1.0])
     with pytest.raises(TypeError):
