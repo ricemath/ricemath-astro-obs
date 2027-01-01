@@ -128,7 +128,7 @@ public final class BindingTest {
     // Given the header, when coverage runs, then every C function is bound or explicitly deferred.
     private static void coverage() throws Exception {
         String header = Files.readString(Path.of("capi/include/ricemath_astroobs.h"));
-        var names = declaredNames(header + Files.readString(Path.of("capi/include/ricemath_astro_obs_settings.h")));
+        var names = declaredNames(header + Files.readString(Path.of("capi/include/ricemath_astroobs_settings.h")));
         var generated = declaredNames(Files.readString(Path.of("capi/include/number_forms.inc")));
         var matcher = Pattern.compile("rm_astroobs_(\\w+)\\(([^;]*)\\);").matcher(header);
         int count = 0;
