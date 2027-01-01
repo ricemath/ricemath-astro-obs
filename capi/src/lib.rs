@@ -7,6 +7,7 @@
 
 use core::ffi::c_char;
 
+pub mod batch;
 pub mod measured;
 pub mod note;
 pub mod propagate;
