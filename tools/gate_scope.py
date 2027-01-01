@@ -59,7 +59,9 @@ NEUTRAL_FILES = {"AGENTS.md", "README.md", "CHANGELOG.md", "PROVENANCE.md"}
 # These checks read tools or the whole repository, despite a language in their title.
 REPOSITORY = {"Python lint v1", "Python: package name prefix is pyrmath"}
 STEP = re.compile(r'^step "([^"]*)"')
-SETUP = re.compile(r"\s*(#.*|(export\s+)?[A-Za-z_]\w*=.*|export( \w+)+)?$")
+SETUP = re.compile(
+    r"\s*(#.*|(export\s+)?[A-Za-z_]\w*=.*|export( \w+)+|[A-Za-z_]\w*\(\)\s*\{.*\})?$"
+)
 END = re.compile(r"^(# A step of a task|for \w+ in tools/gate\.d/|printf '\\nGATE GREEN)")
 
 
@@ -189,7 +191,10 @@ def shorten(text: str, langs: set[str]) -> tuple[str, list[str]]:
         later = "".join(body for k, (_, body) in enumerate(parts) if k > i and k not in out)
         body = parts[i][1]
         shared = folders(body) & folders(later)
-        if i in out and (shared or any(uses(later, name) for name in names(body))):
+        # Cross-language prerequisites are explicit in NEEDS. Common variable names and
+        # reused build folders do not make an unrelated language's tests a prerequisite.
+        eligible = language(parts[i][0]) in {None, *langs}
+        if i in out and eligible and (shared or any(uses(later, name) for name in names(body))):
             out.remove(i)
     short = "".join(body for i, (_, body) in enumerate(parts) if i not in out)
     return short.replace("GATE GREEN", "GATE GREEN (SCOPED)"), [
