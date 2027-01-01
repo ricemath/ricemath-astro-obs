@@ -53,15 +53,17 @@ def c_functions(headers: list[Path] = HEADERS) -> set[str]:
         for match in _C_FUNCTION.finditer(header.read_text())
     }
     generated = set(_C_FUNCTION.findall((ROOT / "capi/include/number_forms.inc").read_text()))
-    # The forms of this language come with its own task; docs/language-coverage.md gives the reasons.
+    # The forms of this language come with its own task.
+    # Reasons are in docs/language-coverage.md.
     kept = set()
     for name in names:
         base, _, form = name.rpartition("_")
         if name in generated and form in {"f32", "ratio", "i64"} and base in names:
             continue
+        normalized = name
         for suffix in _C_SUFFIXES:
-            name = name.removesuffix(suffix)
-        kept.add(name)
+            normalized = normalized.removesuffix(suffix)
+        kept.add(normalized)
     return kept
 
 
