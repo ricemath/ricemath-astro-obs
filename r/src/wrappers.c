@@ -2059,6 +2059,8 @@ static SEXP rmr_log10_nu_l_nu(SEXP flux_density_jy, SEXP wavelength, SEXP lumino
 SEXP rmr_settings(SEXP, SEXP, SEXP, SEXP);
 SEXP rmr_settings_with(SEXP, SEXP, SEXP);
 SEXP rmr_settings_size(void);
+SEXP rmr_metadata(SEXP, SEXP);
+SEXP rmr_settings_uncertain(SEXP, SEXP, SEXP, SEXP, SEXP, SEXP);
 
 static const R_CallMethodDef call_methods[] = {
     {"rmr_airmass_plane_parallel", (DL_FUNC)&rmr_airmass_plane_parallel, 1},
@@ -2271,6 +2273,8 @@ static const R_CallMethodDef call_methods[] = {
     {"rmr_settings", (DL_FUNC)&rmr_settings, 4},
     {"rmr_settings_with", (DL_FUNC)&rmr_settings_with, 3},
     {"rmr_settings_size", (DL_FUNC)&rmr_settings_size, 0},
+    {"rmr_metadata", (DL_FUNC)&rmr_metadata, 2},
+    {"rmr_settings_uncertain", (DL_FUNC)&rmr_settings_uncertain, 6},
     {NULL, NULL, 0}
 };
 

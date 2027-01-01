@@ -198,8 +198,11 @@ c.append(
     "SEXP rmr_settings(SEXP, SEXP, SEXP, SEXP);\n"
     "SEXP rmr_settings_with(SEXP, SEXP, SEXP);\n"
     "SEXP rmr_settings_size(void);\n"
+    "SEXP rmr_metadata(SEXP, SEXP);\n"
+    "SEXP rmr_settings_uncertain(SEXP, SEXP, SEXP, SEXP, SEXP, SEXP);\n"
 )
-calls.extend((("rmr_settings", 4), ("rmr_settings_with", 3), ("rmr_settings_size", 0)))
+calls.extend((("rmr_settings", 4), ("rmr_settings_with", 3), ("rmr_settings_size", 0),
+              ("rmr_metadata", 2), ("rmr_settings_uncertain", 6)))
 c.append("static const R_CallMethodDef call_methods[] = {")
 for n, k in calls:
     c.append(f'    {{"{n}", (DL_FUNC)&{n}, {k}}},')
@@ -265,6 +268,9 @@ SETTINGS_EXPORTS = [
     "settings_get", "settings_set", "settings_set_named", "settings_apply_yaml",
     "settings_apply_env_text", "settings_apply_env_var", "settings_yaml",
     "settings_fingerprint", "settings_validate", "settings_describe", "settings_copy",
+    "astroobs_version", "settings_align", "settings_key_count", "settings_info",
+    "dust_extinction_magnitude_with_u", "stellar_colour_excess_with_u",
+    "dust_extinction_magnitude_with_propagate", "stellar_colour_excess_with_propagate",
 ]
 ns += [f"export({n})" for n in SETTINGS_EXPORTS]
 (root / "r/NAMESPACE").write_text("\n".join(ns) + "\n", encoding="utf-8")
@@ -286,6 +292,7 @@ rd = [
     "\\alias{ricemathastroobs}",
 ]
 rd += [f"\\alias{{{n}}}" for n, _ in fns]
+rd += [f"\\alias{{{n}}}" for n in SETTINGS_EXPORTS]
 rd += ["\\title{Sums for observers of the night sky}", DESC, "\\usage{"]
 for name, kinds in fns:
     args = [a for k, a in kinds if k in ("num", "arr", "sel")]
