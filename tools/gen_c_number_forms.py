@@ -269,7 +269,7 @@ def example_test(row: dict[str, str], binding: tuple[str, str, str, list[str]]) 
     name = row["function"]
     out = f"\n#[test]\nfn {name}_example() {{\n"
     if selector == "settings":
-        out += "    let block = ricemath_astro_obs::Settings::DEFAULT;\n"
+        out += "    let block = ricemath_astro_obs::settings::Settings::DEFAULT;\n"
         out += "    let settings = (&raw const block).cast::<u8>();\n"
     plain = lead + ", ".join(forms.literal(v) for v in values)
     out += f"""    let mut expected = 0.0_f64;

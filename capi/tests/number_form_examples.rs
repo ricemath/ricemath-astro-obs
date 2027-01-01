@@ -1258,7 +1258,7 @@ fn stellar_colour_excess_i64_example() {
 
 #[test]
 fn dust_extinction_ratio_with_f32_example() {
-    let block = ricemath_astro_obs::Settings::DEFAULT;
+    let block = ricemath_astro_obs::settings::Settings::DEFAULT;
     let settings = (&raw const block).cast::<u8>();
     let mut expected = 0.0_f64;
     // SAFETY: output is a writable local and detail is null.
@@ -1298,7 +1298,7 @@ fn dust_extinction_ratio_with_f32_example() {
 
 #[test]
 fn dust_extinction_ratio_with_ratio_example() {
-    let block = ricemath_astro_obs::Settings::DEFAULT;
+    let block = ricemath_astro_obs::settings::Settings::DEFAULT;
     let settings = (&raw const block).cast::<u8>();
     let mut expected = 0.0_f64;
     // SAFETY: output is a writable local and detail is null.
@@ -1327,7 +1327,7 @@ fn dust_extinction_ratio_with_ratio_example() {
 
 #[test]
 fn dust_extinction_ratio_with_i64_example() {
-    let block = ricemath_astro_obs::Settings::DEFAULT;
+    let block = ricemath_astro_obs::settings::Settings::DEFAULT;
     let settings = (&raw const block).cast::<u8>();
     let mut expected = 0.0_f64;
     // SAFETY: output is a writable local and detail is null.
@@ -1361,7 +1361,7 @@ fn dust_extinction_ratio_with_i64_example() {
 
 #[test]
 fn dust_extinction_coefficient_with_f32_example() {
-    let block = ricemath_astro_obs::Settings::DEFAULT;
+    let block = ricemath_astro_obs::settings::Settings::DEFAULT;
     let settings = (&raw const block).cast::<u8>();
     let mut expected = 0.0_f64;
     // SAFETY: output is a writable local and detail is null.
@@ -1401,7 +1401,7 @@ fn dust_extinction_coefficient_with_f32_example() {
 
 #[test]
 fn dust_extinction_coefficient_with_ratio_example() {
-    let block = ricemath_astro_obs::Settings::DEFAULT;
+    let block = ricemath_astro_obs::settings::Settings::DEFAULT;
     let settings = (&raw const block).cast::<u8>();
     let mut expected = 0.0_f64;
     // SAFETY: output is a writable local and detail is null.
@@ -1430,7 +1430,7 @@ fn dust_extinction_coefficient_with_ratio_example() {
 
 #[test]
 fn dust_extinction_coefficient_with_i64_example() {
-    let block = ricemath_astro_obs::Settings::DEFAULT;
+    let block = ricemath_astro_obs::settings::Settings::DEFAULT;
     let settings = (&raw const block).cast::<u8>();
     let mut expected = 0.0_f64;
     // SAFETY: output is a writable local and detail is null.
@@ -1469,7 +1469,7 @@ fn dust_extinction_coefficient_with_i64_example() {
 
 #[test]
 fn dust_extinction_magnitude_with_f32_example() {
-    let block = ricemath_astro_obs::Settings::DEFAULT;
+    let block = ricemath_astro_obs::settings::Settings::DEFAULT;
     let settings = (&raw const block).cast::<u8>();
     let mut expected = 0.0_f64;
     // SAFETY: output is a writable local and detail is null.
@@ -1512,7 +1512,7 @@ fn dust_extinction_magnitude_with_f32_example() {
 
 #[test]
 fn dust_extinction_magnitude_with_ratio_example() {
-    let block = ricemath_astro_obs::Settings::DEFAULT;
+    let block = ricemath_astro_obs::settings::Settings::DEFAULT;
     let settings = (&raw const block).cast::<u8>();
     let mut expected = 0.0_f64;
     // SAFETY: output is a writable local and detail is null.
@@ -1543,7 +1543,7 @@ fn dust_extinction_magnitude_with_ratio_example() {
 
 #[test]
 fn dust_extinction_magnitude_with_i64_example() {
-    let block = ricemath_astro_obs::Settings::DEFAULT;
+    let block = ricemath_astro_obs::settings::Settings::DEFAULT;
     let settings = (&raw const block).cast::<u8>();
     let mut expected = 0.0_f64;
     // SAFETY: output is a writable local and detail is null.
@@ -1585,7 +1585,7 @@ fn dust_extinction_magnitude_with_i64_example() {
 
 #[test]
 fn stellar_colour_excess_with_f32_example() {
-    let block = ricemath_astro_obs::Settings::DEFAULT;
+    let block = ricemath_astro_obs::settings::Settings::DEFAULT;
     let settings = (&raw const block).cast::<u8>();
     let mut expected = 0.0_f64;
     // SAFETY: output is a writable local and detail is null.
@@ -1625,7 +1625,7 @@ fn stellar_colour_excess_with_f32_example() {
 
 #[test]
 fn stellar_colour_excess_with_ratio_example() {
-    let block = ricemath_astro_obs::Settings::DEFAULT;
+    let block = ricemath_astro_obs::settings::Settings::DEFAULT;
     let settings = (&raw const block).cast::<u8>();
     let mut expected = 0.0_f64;
     // SAFETY: output is a writable local and detail is null.
@@ -1654,7 +1654,7 @@ fn stellar_colour_excess_with_ratio_example() {
 
 #[test]
 fn stellar_colour_excess_with_i64_example() {
-    let block = ricemath_astro_obs::Settings::DEFAULT;
+    let block = ricemath_astro_obs::settings::Settings::DEFAULT;
     let settings = (&raw const block).cast::<u8>();
     let mut expected = 0.0_f64;
     // SAFETY: output is a writable local and detail is null.
@@ -2399,7 +2399,7 @@ fn rayleigh_optical_depth_i64_example() {
 
 #[test]
 fn rayleigh_optical_depth_with_f32_example() {
-    let block = ricemath_astro_obs::Settings::DEFAULT;
+    let block = ricemath_astro_obs::settings::Settings::DEFAULT;
     let settings = (&raw const block).cast::<u8>();
     let mut expected = 0.0_f64;
     // SAFETY: output is a writable local and detail is null.
@@ -2451,7 +2451,7 @@ fn rayleigh_optical_depth_with_f32_example() {
 
 #[test]
 fn rayleigh_optical_depth_with_ratio_example() {
-    let block = ricemath_astro_obs::Settings::DEFAULT;
+    let block = ricemath_astro_obs::settings::Settings::DEFAULT;
     let settings = (&raw const block).cast::<u8>();
     let mut expected = 0.0_f64;
     // SAFETY: output is a writable local and detail is null.
@@ -2488,7 +2488,7 @@ fn rayleigh_optical_depth_with_ratio_example() {
 
 #[test]
 fn rayleigh_optical_depth_with_i64_example() {
-    let block = ricemath_astro_obs::Settings::DEFAULT;
+    let block = ricemath_astro_obs::settings::Settings::DEFAULT;
     let settings = (&raw const block).cast::<u8>();
     let mut expected = 0.0_f64;
     // SAFETY: output is a writable local and detail is null.
@@ -2951,7 +2951,7 @@ fn flux_lambda_from_nu_i64_example() {
 
 #[test]
 fn ab_magnitude_with_f32_example() {
-    let block = ricemath_astro_obs::Settings::DEFAULT;
+    let block = ricemath_astro_obs::settings::Settings::DEFAULT;
     let settings = (&raw const block).cast::<u8>();
     let mut expected = 0.0_f64;
     // SAFETY: output is a writable local and detail is null.
@@ -2986,7 +2986,7 @@ fn ab_magnitude_with_f32_example() {
 
 #[test]
 fn ab_magnitude_with_ratio_example() {
-    let block = ricemath_astro_obs::Settings::DEFAULT;
+    let block = ricemath_astro_obs::settings::Settings::DEFAULT;
     let settings = (&raw const block).cast::<u8>();
     let mut expected = 0.0_f64;
     // SAFETY: output is a writable local and detail is null.
@@ -3010,7 +3010,7 @@ fn ab_magnitude_with_ratio_example() {
 
 #[test]
 fn ab_magnitude_with_i64_example() {
-    let block = ricemath_astro_obs::Settings::DEFAULT;
+    let block = ricemath_astro_obs::settings::Settings::DEFAULT;
     let settings = (&raw const block).cast::<u8>();
     let mut expected = 0.0_f64;
     // SAFETY: output is a writable local and detail is null.
@@ -3029,7 +3029,7 @@ fn ab_magnitude_with_i64_example() {
 
 #[test]
 fn flux_density_from_ab_with_f32_example() {
-    let block = ricemath_astro_obs::Settings::DEFAULT;
+    let block = ricemath_astro_obs::settings::Settings::DEFAULT;
     let settings = (&raw const block).cast::<u8>();
     let mut expected = 0.0_f64;
     // SAFETY: output is a writable local and detail is null.
@@ -3069,7 +3069,7 @@ fn flux_density_from_ab_with_f32_example() {
 
 #[test]
 fn flux_density_from_ab_with_ratio_example() {
-    let block = ricemath_astro_obs::Settings::DEFAULT;
+    let block = ricemath_astro_obs::settings::Settings::DEFAULT;
     let settings = (&raw const block).cast::<u8>();
     let mut expected = 0.0_f64;
     // SAFETY: output is a writable local and detail is null.
@@ -3098,7 +3098,7 @@ fn flux_density_from_ab_with_ratio_example() {
 
 #[test]
 fn flux_density_from_ab_with_i64_example() {
-    let block = ricemath_astro_obs::Settings::DEFAULT;
+    let block = ricemath_astro_obs::settings::Settings::DEFAULT;
     let settings = (&raw const block).cast::<u8>();
     let mut expected = 0.0_f64;
     // SAFETY: output is a writable local and detail is null.
@@ -3132,7 +3132,7 @@ fn flux_density_from_ab_with_i64_example() {
 
 #[test]
 fn st_magnitude_with_f32_example() {
-    let block = ricemath_astro_obs::Settings::DEFAULT;
+    let block = ricemath_astro_obs::settings::Settings::DEFAULT;
     let settings = (&raw const block).cast::<u8>();
     let mut expected = 0.0_f64;
     // SAFETY: output is a writable local and detail is null.
@@ -3167,7 +3167,7 @@ fn st_magnitude_with_f32_example() {
 
 #[test]
 fn st_magnitude_with_ratio_example() {
-    let block = ricemath_astro_obs::Settings::DEFAULT;
+    let block = ricemath_astro_obs::settings::Settings::DEFAULT;
     let settings = (&raw const block).cast::<u8>();
     let mut expected = 0.0_f64;
     // SAFETY: output is a writable local and detail is null.
@@ -3194,7 +3194,7 @@ fn st_magnitude_with_ratio_example() {
 
 #[test]
 fn st_magnitude_with_i64_example() {
-    let block = ricemath_astro_obs::Settings::DEFAULT;
+    let block = ricemath_astro_obs::settings::Settings::DEFAULT;
     let settings = (&raw const block).cast::<u8>();
     let mut expected = 0.0_f64;
     // SAFETY: output is a writable local and detail is null.
@@ -3223,7 +3223,7 @@ fn st_magnitude_with_i64_example() {
 
 #[test]
 fn flux_density_from_st_with_f32_example() {
-    let block = ricemath_astro_obs::Settings::DEFAULT;
+    let block = ricemath_astro_obs::settings::Settings::DEFAULT;
     let settings = (&raw const block).cast::<u8>();
     let mut expected = 0.0_f64;
     // SAFETY: output is a writable local and detail is null.
@@ -3263,7 +3263,7 @@ fn flux_density_from_st_with_f32_example() {
 
 #[test]
 fn flux_density_from_st_with_ratio_example() {
-    let block = ricemath_astro_obs::Settings::DEFAULT;
+    let block = ricemath_astro_obs::settings::Settings::DEFAULT;
     let settings = (&raw const block).cast::<u8>();
     let mut expected = 0.0_f64;
     // SAFETY: output is a writable local and detail is null.
@@ -3292,7 +3292,7 @@ fn flux_density_from_st_with_ratio_example() {
 
 #[test]
 fn flux_density_from_st_with_i64_example() {
-    let block = ricemath_astro_obs::Settings::DEFAULT;
+    let block = ricemath_astro_obs::settings::Settings::DEFAULT;
     let settings = (&raw const block).cast::<u8>();
     let mut expected = 0.0_f64;
     // SAFETY: output is a writable local and detail is null.
@@ -6026,7 +6026,7 @@ fn seeing_fwhm_power_i64_example() {
 
 #[test]
 fn dawes_limit_with_f32_example() {
-    let block = ricemath_astro_obs::Settings::DEFAULT;
+    let block = ricemath_astro_obs::settings::Settings::DEFAULT;
     let settings = (&raw const block).cast::<u8>();
     let mut expected = 0.0_f64;
     // SAFETY: output is a writable local and detail is null.
@@ -6061,7 +6061,7 @@ fn dawes_limit_with_f32_example() {
 
 #[test]
 fn dawes_limit_with_ratio_example() {
-    let block = ricemath_astro_obs::Settings::DEFAULT;
+    let block = ricemath_astro_obs::settings::Settings::DEFAULT;
     let settings = (&raw const block).cast::<u8>();
     let mut expected = 0.0_f64;
     // SAFETY: output is a writable local and detail is null.
@@ -6085,7 +6085,7 @@ fn dawes_limit_with_ratio_example() {
 
 #[test]
 fn dawes_limit_with_i64_example() {
-    let block = ricemath_astro_obs::Settings::DEFAULT;
+    let block = ricemath_astro_obs::settings::Settings::DEFAULT;
     let settings = (&raw const block).cast::<u8>();
     let mut expected = 0.0_f64;
     // SAFETY: output is a writable local and detail is null.
@@ -6104,7 +6104,7 @@ fn dawes_limit_with_i64_example() {
 
 #[test]
 fn seeing_fwhm_fried_with_f32_example() {
-    let block = ricemath_astro_obs::Settings::DEFAULT;
+    let block = ricemath_astro_obs::settings::Settings::DEFAULT;
     let settings = (&raw const block).cast::<u8>();
     let mut expected = 0.0_f64;
     // SAFETY: output is a writable local and detail is null.
@@ -6147,7 +6147,7 @@ fn seeing_fwhm_fried_with_f32_example() {
 
 #[test]
 fn seeing_fwhm_fried_with_ratio_example() {
-    let block = ricemath_astro_obs::Settings::DEFAULT;
+    let block = ricemath_astro_obs::settings::Settings::DEFAULT;
     let settings = (&raw const block).cast::<u8>();
     let mut expected = 0.0_f64;
     // SAFETY: output is a writable local and detail is null.
@@ -6181,7 +6181,7 @@ fn seeing_fwhm_fried_with_ratio_example() {
 
 #[test]
 fn seeing_fwhm_fried_with_i64_example() {
-    let block = ricemath_astro_obs::Settings::DEFAULT;
+    let block = ricemath_astro_obs::settings::Settings::DEFAULT;
     let settings = (&raw const block).cast::<u8>();
     let mut expected = 0.0_f64;
     // SAFETY: output is a writable local and detail is null.
@@ -6217,7 +6217,7 @@ fn seeing_fwhm_fried_with_i64_example() {
 
 #[test]
 fn seeing_fwhm_power_with_f32_example() {
-    let block = ricemath_astro_obs::Settings::DEFAULT;
+    let block = ricemath_astro_obs::settings::Settings::DEFAULT;
     let settings = (&raw const block).cast::<u8>();
     let mut expected = 0.0_f64;
     // SAFETY: output is a writable local and detail is null.
@@ -6263,7 +6263,7 @@ fn seeing_fwhm_power_with_f32_example() {
 
 #[test]
 fn seeing_fwhm_power_with_ratio_example() {
-    let block = ricemath_astro_obs::Settings::DEFAULT;
+    let block = ricemath_astro_obs::settings::Settings::DEFAULT;
     let settings = (&raw const block).cast::<u8>();
     let mut expected = 0.0_f64;
     // SAFETY: output is a writable local and detail is null.
@@ -6296,7 +6296,7 @@ fn seeing_fwhm_power_with_ratio_example() {
 
 #[test]
 fn seeing_fwhm_power_with_i64_example() {
-    let block = ricemath_astro_obs::Settings::DEFAULT;
+    let block = ricemath_astro_obs::settings::Settings::DEFAULT;
     let settings = (&raw const block).cast::<u8>();
     let mut expected = 0.0_f64;
     // SAFETY: output is a writable local and detail is null.
@@ -7877,7 +7877,7 @@ fn log10_nu_l_nu_i64_example() {
 
 #[test]
 fn air_refractivity_with_f32_example() {
-    let block = ricemath_astro_obs::Settings::DEFAULT;
+    let block = ricemath_astro_obs::settings::Settings::DEFAULT;
     let settings = (&raw const block).cast::<u8>();
     let mut expected = 0.0_f64;
     // SAFETY: output is a writable local and detail is null.
@@ -7917,7 +7917,7 @@ fn air_refractivity_with_f32_example() {
 
 #[test]
 fn air_refractivity_with_ratio_example() {
-    let block = ricemath_astro_obs::Settings::DEFAULT;
+    let block = ricemath_astro_obs::settings::Settings::DEFAULT;
     let settings = (&raw const block).cast::<u8>();
     let mut expected = 0.0_f64;
     // SAFETY: output is a writable local and detail is null.
@@ -7946,7 +7946,7 @@ fn air_refractivity_with_ratio_example() {
 
 #[test]
 fn air_refractivity_with_i64_example() {
-    let block = ricemath_astro_obs::Settings::DEFAULT;
+    let block = ricemath_astro_obs::settings::Settings::DEFAULT;
     let settings = (&raw const block).cast::<u8>();
     let mut expected = 0.0_f64;
     // SAFETY: output is a writable local and detail is null.
@@ -7970,7 +7970,7 @@ fn air_refractivity_with_i64_example() {
 
 #[test]
 fn air_wavelength_from_vacuum_with_f32_example() {
-    let block = ricemath_astro_obs::Settings::DEFAULT;
+    let block = ricemath_astro_obs::settings::Settings::DEFAULT;
     let settings = (&raw const block).cast::<u8>();
     let mut expected = 0.0_f64;
     // SAFETY: output is a writable local and detail is null.
@@ -8010,7 +8010,7 @@ fn air_wavelength_from_vacuum_with_f32_example() {
 
 #[test]
 fn air_wavelength_from_vacuum_with_ratio_example() {
-    let block = ricemath_astro_obs::Settings::DEFAULT;
+    let block = ricemath_astro_obs::settings::Settings::DEFAULT;
     let settings = (&raw const block).cast::<u8>();
     let mut expected = 0.0_f64;
     // SAFETY: output is a writable local and detail is null.
@@ -8039,7 +8039,7 @@ fn air_wavelength_from_vacuum_with_ratio_example() {
 
 #[test]
 fn air_wavelength_from_vacuum_with_i64_example() {
-    let block = ricemath_astro_obs::Settings::DEFAULT;
+    let block = ricemath_astro_obs::settings::Settings::DEFAULT;
     let settings = (&raw const block).cast::<u8>();
     let mut expected = 0.0_f64;
     // SAFETY: output is a writable local and detail is null.
@@ -8068,7 +8068,7 @@ fn air_wavelength_from_vacuum_with_i64_example() {
 
 #[test]
 fn vacuum_wavelength_from_air_with_f32_example() {
-    let block = ricemath_astro_obs::Settings::DEFAULT;
+    let block = ricemath_astro_obs::settings::Settings::DEFAULT;
     let settings = (&raw const block).cast::<u8>();
     let mut expected = 0.0_f64;
     // SAFETY: output is a writable local and detail is null.
@@ -8108,7 +8108,7 @@ fn vacuum_wavelength_from_air_with_f32_example() {
 
 #[test]
 fn vacuum_wavelength_from_air_with_ratio_example() {
-    let block = ricemath_astro_obs::Settings::DEFAULT;
+    let block = ricemath_astro_obs::settings::Settings::DEFAULT;
     let settings = (&raw const block).cast::<u8>();
     let mut expected = 0.0_f64;
     // SAFETY: output is a writable local and detail is null.
@@ -8137,7 +8137,7 @@ fn vacuum_wavelength_from_air_with_ratio_example() {
 
 #[test]
 fn vacuum_wavelength_from_air_with_i64_example() {
-    let block = ricemath_astro_obs::Settings::DEFAULT;
+    let block = ricemath_astro_obs::settings::Settings::DEFAULT;
     let settings = (&raw const block).cast::<u8>();
     let mut expected = 0.0_f64;
     // SAFETY: output is a writable local and detail is null.
@@ -8166,7 +8166,7 @@ fn vacuum_wavelength_from_air_with_i64_example() {
 
 #[test]
 fn velocity_from_redshift_with_f32_example() {
-    let block = ricemath_astro_obs::Settings::DEFAULT;
+    let block = ricemath_astro_obs::settings::Settings::DEFAULT;
     let settings = (&raw const block).cast::<u8>();
     let mut expected = 0.0_f64;
     // SAFETY: output is a writable local and detail is null.
@@ -8206,7 +8206,7 @@ fn velocity_from_redshift_with_f32_example() {
 
 #[test]
 fn velocity_from_redshift_with_ratio_example() {
-    let block = ricemath_astro_obs::Settings::DEFAULT;
+    let block = ricemath_astro_obs::settings::Settings::DEFAULT;
     let settings = (&raw const block).cast::<u8>();
     let mut expected = 0.0_f64;
     // SAFETY: output is a writable local and detail is null.
@@ -8235,7 +8235,7 @@ fn velocity_from_redshift_with_ratio_example() {
 
 #[test]
 fn velocity_from_redshift_with_i64_example() {
-    let block = ricemath_astro_obs::Settings::DEFAULT;
+    let block = ricemath_astro_obs::settings::Settings::DEFAULT;
     let settings = (&raw const block).cast::<u8>();
     let mut expected = 0.0_f64;
     // SAFETY: output is a writable local and detail is null.
@@ -8269,7 +8269,7 @@ fn velocity_from_redshift_with_i64_example() {
 
 #[test]
 fn redshift_from_velocity_with_f32_example() {
-    let block = ricemath_astro_obs::Settings::DEFAULT;
+    let block = ricemath_astro_obs::settings::Settings::DEFAULT;
     let settings = (&raw const block).cast::<u8>();
     let mut expected = 0.0_f64;
     // SAFETY: output is a writable local and detail is null.
@@ -8309,7 +8309,7 @@ fn redshift_from_velocity_with_f32_example() {
 
 #[test]
 fn redshift_from_velocity_with_ratio_example() {
-    let block = ricemath_astro_obs::Settings::DEFAULT;
+    let block = ricemath_astro_obs::settings::Settings::DEFAULT;
     let settings = (&raw const block).cast::<u8>();
     let mut expected = 0.0_f64;
     // SAFETY: output is a writable local and detail is null.
@@ -8338,7 +8338,7 @@ fn redshift_from_velocity_with_ratio_example() {
 
 #[test]
 fn redshift_from_velocity_with_i64_example() {
-    let block = ricemath_astro_obs::Settings::DEFAULT;
+    let block = ricemath_astro_obs::settings::Settings::DEFAULT;
     let settings = (&raw const block).cast::<u8>();
     let mut expected = 0.0_f64;
     // SAFETY: output is a writable local and detail is null.
@@ -8367,7 +8367,7 @@ fn redshift_from_velocity_with_i64_example() {
 
 #[test]
 fn velocity_from_wavelength_with_f32_example() {
-    let block = ricemath_astro_obs::Settings::DEFAULT;
+    let block = ricemath_astro_obs::settings::Settings::DEFAULT;
     let settings = (&raw const block).cast::<u8>();
     let mut expected = 0.0_f64;
     // SAFETY: output is a writable local and detail is null.
@@ -8410,7 +8410,7 @@ fn velocity_from_wavelength_with_f32_example() {
 
 #[test]
 fn velocity_from_wavelength_with_ratio_example() {
-    let block = ricemath_astro_obs::Settings::DEFAULT;
+    let block = ricemath_astro_obs::settings::Settings::DEFAULT;
     let settings = (&raw const block).cast::<u8>();
     let mut expected = 0.0_f64;
     // SAFETY: output is a writable local and detail is null.
@@ -8441,7 +8441,7 @@ fn velocity_from_wavelength_with_ratio_example() {
 
 #[test]
 fn velocity_from_wavelength_with_i64_example() {
-    let block = ricemath_astro_obs::Settings::DEFAULT;
+    let block = ricemath_astro_obs::settings::Settings::DEFAULT;
     let settings = (&raw const block).cast::<u8>();
     let mut expected = 0.0_f64;
     // SAFETY: output is a writable local and detail is null.
