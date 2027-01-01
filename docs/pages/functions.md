@@ -2514,10 +2514,6 @@ A number that names nothing is an `InvalidInput` error with the field `curve`, `
 
 ## Functions that use the settings
 
-MATLAB and Octave expose these calls as `ricemath_astroobs_settings` operations.
-The [MATLAB settings table](../../matlab/README.md#settings-calls) lists all
-plain forms, metadata queries, and measured forms with their call names.
-
 The module `settings` holds the record `Settings`; see [the settings page](settings.md). Each function here is the plain function of the same name without `_with`, with the curve, set, convention or number taken from the record. With `Settings::DEFAULT` it gives the same bits as the plain function. The functions are in the modules of the plain functions; they are not re-exported at the crate root.
 
 ### dust_extinction_ratio_with
