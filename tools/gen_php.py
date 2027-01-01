@@ -270,10 +270,14 @@ def render_page(root: Path, funcs: list[Func]) -> str:
 def outputs_by_path(root: Path) -> dict[str, str]:
     """Return the text of each generated file, by path."""
     funcs = parse_functions(root)
+    sys.path.insert(0, str(ROOT / "tools"))
+    number_forms = __import__("gen_c_number_forms")
+    added = number_forms.added_names()
     return {
         DECL: render_declarations(funcs, parse_types(root)),
-        WRAPPER: render_wrapper(funcs),
-        PAGE: render_page(root, funcs),
+        "php/not-in-this-package.tsv": "# function\treason\n" + "".join(f"{name}\t{number_forms.REASON}\n" for name in sorted(added)),
+        WRAPPER: render_wrapper([f for f in funcs if f.name not in added]),
+        PAGE: render_page(root, [f for f in funcs if f.name not in added]),
     }
 
 

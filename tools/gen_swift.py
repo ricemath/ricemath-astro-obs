@@ -469,7 +469,12 @@ def page_text(protos: list[Proto]) -> str:
 def outputs() -> dict[Path, str]:
     """Return each generated file with its text."""
     protos = parse_headers()
+    sys.path.insert(0, str(ROOT / "tools"))
+    number_forms = __import__("gen_c_number_forms")
+    added = number_forms.added_names()
+    protos = [p for p in protos if "rm_astroobs_" + p.name not in added]
     return {
+        ROOT / "swift/not-in-this-package.tsv": "# function\treason\n" + "".join(f"{name}\t{number_forms.REASON}\n" for name in sorted(added)),
         SRC / "Functions.swift": functions_file(protos),
         SRC / "Propagate.swift": propagate_file(protos),
         TESTS / "Dispatch.swift": dispatch_file(protos),

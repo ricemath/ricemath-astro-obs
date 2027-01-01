@@ -1,119 +1,293 @@
 ab_magnitude_f32_u	The Java package gives measured inputs through the propagate call, not this form.
+ab_magnitude_i64	the forms of this language come with its own task
+ab_magnitude_ratio	the forms of this language come with its own task
 ab_magnitude_u	The Java package gives measured inputs through the propagate call, not this form.
 absolute_magnitude_f32_u	The Java package gives measured inputs through the propagate call, not this form.
+absolute_magnitude_i64	the forms of this language come with its own task
+absolute_magnitude_ratio	the forms of this language come with its own task
 absolute_magnitude_u	The Java package gives measured inputs through the propagate call, not this form.
+air_refractivity_f32	the forms of this language come with its own task
+air_refractivity_i64	the forms of this language come with its own task
+air_refractivity_ratio	the forms of this language come with its own task
+air_wavelength_from_vacuum_f32	the forms of this language come with its own task
+air_wavelength_from_vacuum_i64	the forms of this language come with its own task
+air_wavelength_from_vacuum_ratio	the forms of this language come with its own task
 airmass_exponential_f32_u	The Java package gives measured inputs through the propagate call, not this form.
+airmass_exponential_i64	the forms of this language come with its own task
+airmass_exponential_ratio	the forms of this language come with its own task
 airmass_exponential_u	The Java package gives measured inputs through the propagate call, not this form.
+airmass_hardie_i64	the forms of this language come with its own task
+airmass_hardie_ratio	the forms of this language come with its own task
+airmass_kasten_young_i64	the forms of this language come with its own task
+airmass_kasten_young_ratio	the forms of this language come with its own task
+airmass_pickering_i64	the forms of this language come with its own task
+airmass_pickering_ratio	the forms of this language come with its own task
 airmass_plane_parallel_f32_u	The Java package gives measured inputs through the propagate call, not this form.
+airmass_plane_parallel_i64	the forms of this language come with its own task
+airmass_plane_parallel_ratio	the forms of this language come with its own task
 airmass_plane_parallel_u	The Java package gives measured inputs through the propagate call, not this form.
+airmass_rozenberg_i64	the forms of this language come with its own task
+airmass_rozenberg_ratio	the forms of this language come with its own task
 airmass_spherical_f32_u	The Java package gives measured inputs through the propagate call, not this form.
+airmass_spherical_i64	the forms of this language come with its own task
+airmass_spherical_ratio	the forms of this language come with its own task
 airmass_spherical_u	The Java package gives measured inputs through the propagate call, not this form.
+airmass_young_i64	the forms of this language come with its own task
+airmass_young_irvine_i64	the forms of this language come with its own task
+airmass_young_irvine_ratio	the forms of this language come with its own task
+airmass_young_ratio	the forms of this language come with its own task
 angstrom_exponent_f32_u	The Java package gives measured inputs through the propagate call, not this form.
+angstrom_exponent_i64	the forms of this language come with its own task
+angstrom_exponent_ratio	the forms of this language come with its own task
 angstrom_exponent_u	The Java package gives measured inputs through the propagate call, not this form.
 angular_size_f32_u	The Java package gives measured inputs through the propagate call, not this form.
+angular_size_i64	the forms of this language come with its own task
+angular_size_ratio	the forms of this language come with its own task
 angular_size_u	The Java package gives measured inputs through the propagate call, not this form.
 apparent_magnitude_f32_u	The Java package gives measured inputs through the propagate call, not this form.
+apparent_magnitude_i64	the forms of this language come with its own task
+apparent_magnitude_ratio	the forms of this language come with its own task
 apparent_magnitude_u	The Java package gives measured inputs through the propagate call, not this form.
+colour_excess_from_line_ratio_f32	the forms of this language come with its own task
+colour_excess_from_line_ratio_i64	the forms of this language come with its own task
+colour_excess_from_line_ratio_ratio	the forms of this language come with its own task
 count_rate_f32_u	The Java package gives measured inputs through the propagate call, not this form.
+count_rate_i64	the forms of this language come with its own task
+count_rate_ratio	the forms of this language come with its own task
 count_rate_u	The Java package gives measured inputs through the propagate call, not this form.
 dawes_limit_f32_u	The Java package gives measured inputs through the propagate call, not this form.
+dawes_limit_i64	the forms of this language come with its own task
+dawes_limit_ratio	the forms of this language come with its own task
 dawes_limit_u	The Java package gives measured inputs through the propagate call, not this form.
 differential_refraction_f32_u	The Java package gives measured inputs through the propagate call, not this form.
+differential_refraction_i64	the forms of this language come with its own task
+differential_refraction_ratio	the forms of this language come with its own task
 differential_refraction_u	The Java package gives measured inputs through the propagate call, not this form.
 diffraction_limit_f32_u	The Java package gives measured inputs through the propagate call, not this form.
+diffraction_limit_i64	the forms of this language come with its own task
+diffraction_limit_ratio	the forms of this language come with its own task
 diffraction_limit_u	The Java package gives measured inputs through the propagate call, not this form.
 distance_from_modulus_f32_u	The Java package gives measured inputs through the propagate call, not this form.
+distance_from_modulus_i64	the forms of this language come with its own task
+distance_from_modulus_ratio	the forms of this language come with its own task
 distance_from_modulus_u	The Java package gives measured inputs through the propagate call, not this form.
 distance_modulus_f32_u	The Java package gives measured inputs through the propagate call, not this form.
+distance_modulus_i64	the forms of this language come with its own task
+distance_modulus_ratio	the forms of this language come with its own task
 distance_modulus_u	The Java package gives measured inputs through the propagate call, not this form.
+dust_extinction_coefficient_f32	the forms of this language come with its own task
+dust_extinction_coefficient_i64	the forms of this language come with its own task
+dust_extinction_coefficient_ratio	the forms of this language come with its own task
+dust_extinction_magnitude_f32	the forms of this language come with its own task
+dust_extinction_magnitude_i64	the forms of this language come with its own task
+dust_extinction_magnitude_ratio	the forms of this language come with its own task
 dust_extinction_magnitude_with_u	The Java package gives measured inputs through the propagate call, not this form.
+dust_extinction_ratio_f32	the forms of this language come with its own task
+dust_extinction_ratio_i64	the forms of this language come with its own task
+dust_extinction_ratio_ratio	the forms of this language come with its own task
 exposure_time_ccd_f32_u	The Java package gives measured inputs through the propagate call, not this form.
+exposure_time_ccd_i64	the forms of this language come with its own task
+exposure_time_ccd_ratio	the forms of this language come with its own task
 exposure_time_ccd_u	The Java package gives measured inputs through the propagate call, not this form.
 exposure_time_f32_u	The Java package gives measured inputs through the propagate call, not this form.
+exposure_time_i64	the forms of this language come with its own task
+exposure_time_ratio	the forms of this language come with its own task
 exposure_time_u	The Java package gives measured inputs through the propagate call, not this form.
 extinction_from_optical_depth_f32_u	The Java package gives measured inputs through the propagate call, not this form.
+extinction_from_optical_depth_i64	the forms of this language come with its own task
+extinction_from_optical_depth_ratio	the forms of this language come with its own task
 extinction_from_optical_depth_u	The Java package gives measured inputs through the propagate call, not this form.
 extra_atmospheric_magnitude_f32_u	The Java package gives measured inputs through the propagate call, not this form.
+extra_atmospheric_magnitude_i64	the forms of this language come with its own task
+extra_atmospheric_magnitude_ratio	the forms of this language come with its own task
 extra_atmospheric_magnitude_u	The Java package gives measured inputs through the propagate call, not this form.
+flux_corrected_for_extinction_f32	the forms of this language come with its own task
+flux_corrected_for_extinction_i64	the forms of this language come with its own task
+flux_corrected_for_extinction_ratio	the forms of this language come with its own task
 flux_density_from_ab_f32_u	The Java package gives measured inputs through the propagate call, not this form.
+flux_density_from_ab_i64	the forms of this language come with its own task
+flux_density_from_ab_ratio	the forms of this language come with its own task
 flux_density_from_ab_u	The Java package gives measured inputs through the propagate call, not this form.
 flux_density_from_st_f32_u	The Java package gives measured inputs through the propagate call, not this form.
+flux_density_from_st_i64	the forms of this language come with its own task
+flux_density_from_st_ratio	the forms of this language come with its own task
 flux_density_from_st_u	The Java package gives measured inputs through the propagate call, not this form.
 flux_lambda_from_nu_f32_u	The Java package gives measured inputs through the propagate call, not this form.
+flux_lambda_from_nu_i64	the forms of this language come with its own task
+flux_lambda_from_nu_ratio	the forms of this language come with its own task
 flux_lambda_from_nu_u	The Java package gives measured inputs through the propagate call, not this form.
 flux_nu_from_lambda_f32_u	The Java package gives measured inputs through the propagate call, not this form.
+flux_nu_from_lambda_i64	the forms of this language come with its own task
+flux_nu_from_lambda_ratio	the forms of this language come with its own task
 flux_nu_from_lambda_u	The Java package gives measured inputs through the propagate call, not this form.
 flux_ratio_from_magnitude_f32_u	The Java package gives measured inputs through the propagate call, not this form.
+flux_ratio_from_magnitude_i64	the forms of this language come with its own task
+flux_ratio_from_magnitude_ratio	the forms of this language come with its own task
 flux_ratio_from_magnitude_u	The Java package gives measured inputs through the propagate call, not this form.
 focal_plane_angle_f32_u	The Java package gives measured inputs through the propagate call, not this form.
+focal_plane_angle_i64	the forms of this language come with its own task
+focal_plane_angle_ratio	the forms of this language come with its own task
 focal_plane_angle_u	The Java package gives measured inputs through the propagate call, not this form.
 focal_plane_offset_f32_u	The Java package gives measured inputs through the propagate call, not this form.
+focal_plane_offset_i64	the forms of this language come with its own task
+focal_plane_offset_ratio	the forms of this language come with its own task
 focal_plane_offset_u	The Java package gives measured inputs through the propagate call, not this form.
 hour_angle_at_zenith_distance_f32_u	The Java package gives measured inputs through the propagate call, not this form.
+hour_angle_at_zenith_distance_i64	the forms of this language come with its own task
+hour_angle_at_zenith_distance_ratio	the forms of this language come with its own task
 hour_angle_at_zenith_distance_u	The Java package gives measured inputs through the propagate call, not this form.
+k_correction_power_law_f32	the forms of this language come with its own task
+k_correction_power_law_i64	the forms of this language come with its own task
+k_correction_power_law_ratio	the forms of this language come with its own task
 limiting_source_rate_ccd_f32_u	The Java package gives measured inputs through the propagate call, not this form.
+limiting_source_rate_ccd_i64	the forms of this language come with its own task
+limiting_source_rate_ccd_ratio	the forms of this language come with its own task
 limiting_source_rate_ccd_u	The Java package gives measured inputs through the propagate call, not this form.
 limiting_source_rate_f32_u	The Java package gives measured inputs through the propagate call, not this form.
+limiting_source_rate_i64	the forms of this language come with its own task
+limiting_source_rate_ratio	the forms of this language come with its own task
 limiting_source_rate_u	The Java package gives measured inputs through the propagate call, not this form.
+line_width_intrinsic_f32	the forms of this language come with its own task
+line_width_intrinsic_i64	the forms of this language come with its own task
+line_width_intrinsic_ratio	the forms of this language come with its own task
+line_width_km_s_f32	the forms of this language come with its own task
+line_width_km_s_i64	the forms of this language come with its own task
+line_width_km_s_ratio	the forms of this language come with its own task
+log10_nu_l_nu_f32	the forms of this language come with its own task
+log10_nu_l_nu_i64	the forms of this language come with its own task
+log10_nu_l_nu_ratio	the forms of this language come with its own task
 magnitude_error_from_snr_f32_u	The Java package gives measured inputs through the propagate call, not this form.
+magnitude_error_from_snr_i64	the forms of this language come with its own task
+magnitude_error_from_snr_ratio	the forms of this language come with its own task
 magnitude_error_from_snr_u	The Java package gives measured inputs through the propagate call, not this form.
 magnitude_from_flux_ratio_f32_u	The Java package gives measured inputs through the propagate call, not this form.
+magnitude_from_flux_ratio_i64	the forms of this language come with its own task
+magnitude_from_flux_ratio_ratio	the forms of this language come with its own task
 magnitude_from_flux_ratio_u	The Java package gives measured inputs through the propagate call, not this form.
 magnitude_per_pixel_f32_u	The Java package gives measured inputs through the propagate call, not this form.
+magnitude_per_pixel_i64	the forms of this language come with its own task
+magnitude_per_pixel_ratio	the forms of this language come with its own task
 magnitude_per_pixel_u	The Java package gives measured inputs through the propagate call, not this form.
 magnitude_sum_f32_u	The Java package gives measured inputs through the propagate call, not this form.
+magnitude_sum_i64	the forms of this language come with its own task
+magnitude_sum_ratio	the forms of this language come with its own task
 magnitude_sum_u	The Java package gives measured inputs through the propagate call, not this form.
 observed_magnitude_f32_u	The Java package gives measured inputs through the propagate call, not this form.
+observed_magnitude_i64	the forms of this language come with its own task
+observed_magnitude_ratio	the forms of this language come with its own task
 observed_magnitude_u	The Java package gives measured inputs through the propagate call, not this form.
 optical_depth_from_extinction_f32_u	The Java package gives measured inputs through the propagate call, not this form.
+optical_depth_from_extinction_i64	the forms of this language come with its own task
+optical_depth_from_extinction_ratio	the forms of this language come with its own task
 optical_depth_from_extinction_u	The Java package gives measured inputs through the propagate call, not this form.
 optical_depth_power_law_f32_u	The Java package gives measured inputs through the propagate call, not this form.
+optical_depth_power_law_i64	the forms of this language come with its own task
+optical_depth_power_law_ratio	the forms of this language come with its own task
 optical_depth_power_law_u	The Java package gives measured inputs through the propagate call, not this form.
 ozone_column_from_dobson_f32_u	The Java package gives measured inputs through the propagate call, not this form.
+ozone_column_from_dobson_i64	the forms of this language come with its own task
+ozone_column_from_dobson_ratio	the forms of this language come with its own task
 ozone_column_from_dobson_u	The Java package gives measured inputs through the propagate call, not this form.
 ozone_extinction_magnitude_f32_u	The Java package gives measured inputs through the propagate call, not this form.
+ozone_extinction_magnitude_i64	the forms of this language come with its own task
+ozone_extinction_magnitude_ratio	the forms of this language come with its own task
 ozone_extinction_magnitude_u	The Java package gives measured inputs through the propagate call, not this form.
 ozone_optical_depth_f32_u	The Java package gives measured inputs through the propagate call, not this form.
+ozone_optical_depth_i64	the forms of this language come with its own task
+ozone_optical_depth_ratio	the forms of this language come with its own task
 ozone_optical_depth_u	The Java package gives measured inputs through the propagate call, not this form.
 parallactic_angle_f32_u	The Java package gives measured inputs through the propagate call, not this form.
+parallactic_angle_i64	the forms of this language come with its own task
 parallactic_angle_rate_f32_u	The Java package gives measured inputs through the propagate call, not this form.
+parallactic_angle_rate_i64	the forms of this language come with its own task
+parallactic_angle_rate_ratio	the forms of this language come with its own task
 parallactic_angle_rate_u	The Java package gives measured inputs through the propagate call, not this form.
+parallactic_angle_ratio	the forms of this language come with its own task
 parallactic_angle_u	The Java package gives measured inputs through the propagate call, not this form.
 plate_scale_f32_u	The Java package gives measured inputs through the propagate call, not this form.
+plate_scale_i64	the forms of this language come with its own task
+plate_scale_ratio	the forms of this language come with its own task
 plate_scale_u	The Java package gives measured inputs through the propagate call, not this form.
 rayleigh_optical_depth_f32_u	The Java package gives measured inputs through the propagate call, not this form.
+rayleigh_optical_depth_i64	the forms of this language come with its own task
+rayleigh_optical_depth_ratio	the forms of this language come with its own task
 rayleigh_optical_depth_u	The Java package gives measured inputs through the propagate call, not this form.
+redshift_from_velocity_f32	the forms of this language come with its own task
+redshift_from_velocity_i64	the forms of this language come with its own task
+redshift_from_velocity_ratio	the forms of this language come with its own task
 refraction_from_apparent_f32_u	The Java package gives measured inputs through the propagate call, not this form.
+refraction_from_apparent_i64	the forms of this language come with its own task
+refraction_from_apparent_ratio	the forms of this language come with its own task
 refraction_from_apparent_u	The Java package gives measured inputs through the propagate call, not this form.
 refraction_from_true_f32_u	The Java package gives measured inputs through the propagate call, not this form.
+refraction_from_true_i64	the forms of this language come with its own task
+refraction_from_true_ratio	the forms of this language come with its own task
 refraction_from_true_u	The Java package gives measured inputs through the propagate call, not this form.
 refraction_shell_from_apparent_f32_u	The Java package gives measured inputs through the propagate call, not this form.
+refraction_shell_from_apparent_i64	the forms of this language come with its own task
+refraction_shell_from_apparent_ratio	the forms of this language come with its own task
 refraction_shell_from_apparent_u	The Java package gives measured inputs through the propagate call, not this form.
 refraction_shell_from_true_f32_u	The Java package gives measured inputs through the propagate call, not this form.
+refraction_shell_from_true_i64	the forms of this language come with its own task
+refraction_shell_from_true_ratio	the forms of this language come with its own task
 refraction_shell_from_true_u	The Java package gives measured inputs through the propagate call, not this form.
 refraction_tan_series_f32_u	The Java package gives measured inputs through the propagate call, not this form.
+refraction_tan_series_i64	the forms of this language come with its own task
+refraction_tan_series_ratio	the forms of this language come with its own task
 refraction_tan_series_u	The Java package gives measured inputs through the propagate call, not this form.
 seeing_fwhm_fried_f32_u	The Java package gives measured inputs through the propagate call, not this form.
+seeing_fwhm_fried_i64	the forms of this language come with its own task
+seeing_fwhm_fried_ratio	the forms of this language come with its own task
 seeing_fwhm_fried_u	The Java package gives measured inputs through the propagate call, not this form.
 seeing_fwhm_power_f32_u	The Java package gives measured inputs through the propagate call, not this form.
+seeing_fwhm_power_i64	the forms of this language come with its own task
+seeing_fwhm_power_ratio	the forms of this language come with its own task
 seeing_fwhm_power_u	The Java package gives measured inputs through the propagate call, not this form.
 settings_align	The Java Settings class uses the block alignment inside its own code.
 settings_key_count	The Java Settings class has no call for the key count.
 settings_size	The Java Settings class uses the block size inside its own code.
 signal_to_noise_ccd_f32_u	The Java package gives measured inputs through the propagate call, not this form.
+signal_to_noise_ccd_i64	the forms of this language come with its own task
+signal_to_noise_ccd_ratio	the forms of this language come with its own task
 signal_to_noise_ccd_u	The Java package gives measured inputs through the propagate call, not this form.
 signal_to_noise_f32_u	The Java package gives measured inputs through the propagate call, not this form.
+signal_to_noise_i64	the forms of this language come with its own task
+signal_to_noise_ratio	the forms of this language come with its own task
 signal_to_noise_u	The Java package gives measured inputs through the propagate call, not this form.
 size_from_angle_f32_u	The Java package gives measured inputs through the propagate call, not this form.
+size_from_angle_i64	the forms of this language come with its own task
+size_from_angle_ratio	the forms of this language come with its own task
 size_from_angle_u	The Java package gives measured inputs through the propagate call, not this form.
 st_magnitude_f32_u	The Java package gives measured inputs through the propagate call, not this form.
+st_magnitude_i64	the forms of this language come with its own task
+st_magnitude_ratio	the forms of this language come with its own task
 st_magnitude_u	The Java package gives measured inputs through the propagate call, not this form.
+stellar_colour_excess_f32	the forms of this language come with its own task
+stellar_colour_excess_i64	the forms of this language come with its own task
+stellar_colour_excess_ratio	the forms of this language come with its own task
 stellar_colour_excess_with_u	The Java package gives measured inputs through the propagate call, not this form.
 surface_brightness_f32_u	The Java package gives measured inputs through the propagate call, not this form.
+surface_brightness_i64	the forms of this language come with its own task
+surface_brightness_ratio	the forms of this language come with its own task
 surface_brightness_u	The Java package gives measured inputs through the propagate call, not this form.
 transmission_f32_u	The Java package gives measured inputs through the propagate call, not this form.
+transmission_i64	the forms of this language come with its own task
+transmission_ratio	the forms of this language come with its own task
 transmission_u	The Java package gives measured inputs through the propagate call, not this form.
+vacuum_wavelength_from_air_f32	the forms of this language come with its own task
+vacuum_wavelength_from_air_i64	the forms of this language come with its own task
+vacuum_wavelength_from_air_ratio	the forms of this language come with its own task
+velocity_from_redshift_f32	the forms of this language come with its own task
+velocity_from_redshift_i64	the forms of this language come with its own task
+velocity_from_redshift_ratio	the forms of this language come with its own task
+velocity_from_wavelength_f32	the forms of this language come with its own task
+velocity_from_wavelength_i64	the forms of this language come with its own task
+velocity_from_wavelength_ratio	the forms of this language come with its own task
 zenith_distance_f32_u	The Java package gives measured inputs through the propagate call, not this form.
+zenith_distance_i64	the forms of this language come with its own task
 zenith_distance_rate_f32_u	The Java package gives measured inputs through the propagate call, not this form.
+zenith_distance_rate_i64	the forms of this language come with its own task
+zenith_distance_rate_ratio	the forms of this language come with its own task
 zenith_distance_rate_u	The Java package gives measured inputs through the propagate call, not this form.
+zenith_distance_ratio	the forms of this language come with its own task
 zenith_distance_u	The Java package gives measured inputs through the propagate call, not this form.
