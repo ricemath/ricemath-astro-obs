@@ -56,6 +56,15 @@ sub measured_case {
     ok( abs( $without->{std_dev} - $expected ) <= 16 * 2**-52 * ( 1 + $expected ),
         "$name exact settings leave only input uncertainty" );
     cmp_ok( $got->{std_dev}, '>=', $without->{std_dev}, "$name settings add in quadrature" );
+
+    if ($value
+        && (   $name eq 'stellar_colour_excess'
+            || $s->get('dust_curve') eq 'calzetti00' )
+        )
+    {
+        cmp_ok( $got->{std_dev}, '>', $without->{std_dev},
+            "$name nonzero settings uncertainty affects the result" );
+    }
     return;
 }
 
@@ -104,7 +113,10 @@ sub replay_data {
 
         if ( $name eq 'velocity_from_redshift' ) {
             my $back = Math::RiceMath::AstroObs::redshift_from_velocity( $got, { settings => $s } );
-            ok( abs( $back - $a ) <= 128 * 2**-52 * ( 1 + abs($a) ), 'inverse velocity replay' );
+            my %convention = ( radio => 0, optical => 1, relativistic => 2 );
+            my $plain
+                = Math::RiceMath::AstroObs::redshift_from_velocity( $convention{$selector}, $got );
+            is( bits($back), bits($plain), 'inverse velocity settings replay bits' );
             $seen{redshift_from_velocity}++;
             measured_case( 'stellar_colour_excess', $settings, [], $a );
             $seen{stellar_colour_excess}++;
