@@ -1,18 +1,14 @@
 # Functions of the C header that this language does not have yet. Write them; add no line.
 ab_magnitude_f32_u
 ab_magnitude_u
-ab_magnitude_with
 absolute_magnitude_f32_u
 absolute_magnitude_u
-air_refractivity_with
-air_wavelength_from_vacuum_with
 airmass_exponential_f32_u
 airmass_exponential_u
 airmass_plane_parallel_f32_u
 airmass_plane_parallel_u
 airmass_spherical_f32_u
 airmass_spherical_u
-align
 angstrom_exponent_f32_u
 angstrom_exponent_u
 angular_size_f32_u
@@ -23,7 +19,6 @@ count_rate_f32_u
 count_rate_u
 dawes_limit_f32_u
 dawes_limit_u
-dawes_limit_with
 differential_refraction_f32_u
 differential_refraction_u
 diffraction_limit_f32_u
@@ -32,11 +27,6 @@ distance_from_modulus_f32_u
 distance_from_modulus_u
 distance_modulus_f32_u
 distance_modulus_u
-dust_extinction_coefficient_with
-dust_extinction_magnitude_with
-dust_extinction_magnitude_with_propagate
-dust_extinction_magnitude_with_u
-dust_extinction_ratio_with
 exposure_time_ccd_f32_u
 exposure_time_ccd_u
 exposure_time_f32_u
@@ -47,10 +37,8 @@ extra_atmospheric_magnitude_f32_u
 extra_atmospheric_magnitude_u
 flux_density_from_ab_f32_u
 flux_density_from_ab_u
-flux_density_from_ab_with
 flux_density_from_st_f32_u
 flux_density_from_st_u
-flux_density_from_st_with
 flux_lambda_from_nu_f32_u
 flux_lambda_from_nu_u
 flux_nu_from_lambda_f32_u
@@ -63,8 +51,6 @@ focal_plane_offset_f32_u
 focal_plane_offset_u
 hour_angle_at_zenith_distance_f32_u
 hour_angle_at_zenith_distance_u
-info
-key_count
 limiting_source_rate_ccd_f32_u
 limiting_source_rate_ccd_u
 limiting_source_rate_f32_u
@@ -97,8 +83,6 @@ plate_scale_f32_u
 plate_scale_u
 rayleigh_optical_depth_f32_u
 rayleigh_optical_depth_u
-rayleigh_optical_depth_with
-redshift_from_velocity_with
 refraction_from_apparent_f32_u
 refraction_from_apparent_u
 refraction_from_true_f32_u
@@ -111,10 +95,8 @@ refraction_tan_series_f32_u
 refraction_tan_series_u
 seeing_fwhm_fried_f32_u
 seeing_fwhm_fried_u
-seeing_fwhm_fried_with
 seeing_fwhm_power_f32_u
 seeing_fwhm_power_u
-seeing_fwhm_power_with
 signal_to_noise_ccd_f32_u
 signal_to_noise_ccd_u
 signal_to_noise_f32_u
@@ -123,18 +105,10 @@ size_from_angle_f32_u
 size_from_angle_u
 st_magnitude_f32_u
 st_magnitude_u
-st_magnitude_with
-stellar_colour_excess_with
-stellar_colour_excess_with_propagate
-stellar_colour_excess_with_u
 surface_brightness_f32_u
 surface_brightness_u
 transmission_f32_u
 transmission_u
-vacuum_wavelength_from_air_with
-velocity_from_redshift_with
-velocity_from_wavelength_with
-version
 zenith_distance_f32_u
 zenith_distance_rate_f32_u
 zenith_distance_rate_u
