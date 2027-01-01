@@ -46,6 +46,26 @@ unsafe fn finish(
     code
 }
 
+/// A slice of `n` doubles.
+///
+/// # Safety
+///
+/// `p` is not null and valid for `n` reads during `'a`.
+unsafe fn input<'a>(p: *const f64, n: usize) -> &'a [f64] {
+    // SAFETY: the caller guarantees `p` is valid for `n` reads.
+    unsafe { slice::from_raw_parts(p, n) }
+}
+
+/// A mutable slice of `n` doubles.
+///
+/// # Safety
+///
+/// `p` is not null and valid for `n` writes during `'a`, and overlaps no other slice.
+unsafe fn output<'a>(p: *mut f64, n: usize) -> &'a mut [f64] {
+    // SAFETY: the caller guarantees `p` is valid for `n` writes.
+    unsafe { slice::from_raw_parts_mut(p, n) }
+}
+
 fn null(name: &'static str, params: &[&str]) -> (Fault, Option<usize>) {
     (
         Fault {
@@ -96,13 +116,10 @@ pub unsafe extern "C" fn rm_astroobs_airmass_plane_parallel_batch(
     } else if out.is_null() {
         Err(null("out", &P))
     } else {
-        // SAFETY: both pointers are not null and the caller guarantees `n` valid elements.
-        let (z, o) = unsafe {
-            (
-                slice::from_raw_parts(zenith, n),
-                slice::from_raw_parts_mut(out, n),
-            )
-        };
+        // SAFETY: the pointer is not null and the caller guarantees `n` valid elements.
+        let z = unsafe { input(zenith, n) };
+        // SAFETY: the pointer is not null and the caller guarantees `n` valid elements.
+        let o = unsafe { output(out, n) };
         convert(run(|| batch::airmass_plane_parallel_batch(z, o)), &P)
     };
     // SAFETY: the caller guarantees `detail` is null or valid for one write.
@@ -135,15 +152,14 @@ pub unsafe extern "C" fn rm_astroobs_observed_magnitude_batch(
     } else if out.is_null() {
         Err(null("out", &P))
     } else {
-        // SAFETY: no pointer is null and the caller guarantees `n` valid elements.
-        let (m, k, x, o) = unsafe {
-            (
-                slice::from_raw_parts(magnitude, n),
-                slice::from_raw_parts(coefficient, n),
-                slice::from_raw_parts(airmass, n),
-                slice::from_raw_parts_mut(out, n),
-            )
-        };
+        // SAFETY: the pointer is not null and the caller guarantees `n` valid elements.
+        let m = unsafe { input(magnitude, n) };
+        // SAFETY: the pointer is not null and the caller guarantees `n` valid elements.
+        let k = unsafe { input(coefficient, n) };
+        // SAFETY: the pointer is not null and the caller guarantees `n` valid elements.
+        let x = unsafe { input(airmass, n) };
+        // SAFETY: the pointer is not null and the caller guarantees `n` valid elements.
+        let o = unsafe { output(out, n) };
         convert(run(|| batch::observed_magnitude_batch(m, k, x, o)), &P)
     };
     // SAFETY: the caller guarantees `detail` is null or valid for one write.
@@ -191,18 +207,20 @@ pub unsafe extern "C" fn rm_astroobs_signal_to_noise_batch(
     } else if out.is_null() {
         Err(null("out", &P))
     } else {
-        // SAFETY: no pointer is null and the caller guarantees `n` valid elements.
-        let (a, b, c, d, e, f, o) = unsafe {
-            (
-                slice::from_raw_parts(source_rate, n),
-                slice::from_raw_parts(sky_rate, n),
-                slice::from_raw_parts(dark_rate, n),
-                slice::from_raw_parts(read_noise, n),
-                slice::from_raw_parts(pixels, n),
-                slice::from_raw_parts(exposure, n),
-                slice::from_raw_parts_mut(out, n),
-            )
-        };
+        // SAFETY: the pointer is not null and the caller guarantees `n` valid elements.
+        let a = unsafe { input(source_rate, n) };
+        // SAFETY: the pointer is not null and the caller guarantees `n` valid elements.
+        let b = unsafe { input(sky_rate, n) };
+        // SAFETY: the pointer is not null and the caller guarantees `n` valid elements.
+        let c = unsafe { input(dark_rate, n) };
+        // SAFETY: the pointer is not null and the caller guarantees `n` valid elements.
+        let d = unsafe { input(read_noise, n) };
+        // SAFETY: the pointer is not null and the caller guarantees `n` valid elements.
+        let e = unsafe { input(pixels, n) };
+        // SAFETY: the pointer is not null and the caller guarantees `n` valid elements.
+        let f = unsafe { input(exposure, n) };
+        // SAFETY: the pointer is not null and the caller guarantees `n` valid elements.
+        let o = unsafe { output(out, n) };
         convert(
             run(|| batch::signal_to_noise_batch(a, b, c, d, e, f, o)),
             &P,

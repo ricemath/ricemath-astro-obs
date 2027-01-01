@@ -99,9 +99,16 @@ pub fn signal_to_noise_batch(
     out: &mut [f64],
 ) -> BatchResult {
     let n = out.len();
-    if [source_rate, sky_rate, dark_rate, read_noise, pixels, exposure]
-        .iter()
-        .any(|s| s.len() != n)
+    if [
+        source_rate,
+        sky_rate,
+        dark_rate,
+        read_noise,
+        pixels,
+        exposure,
+    ]
+    .iter()
+    .any(|s| s.len() != n)
     {
         return Err(LENGTH);
     }

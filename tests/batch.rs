@@ -7,7 +7,9 @@ use ricemath_astro_obs::{Error, airmass_plane_parallel, observed_magnitude, sign
 const LENGTHS: [usize; 6] = [0, 1, 63, 64, 65, 200];
 
 fn ramp(n: usize, lo: f64, step: f64) -> Vec<f64> {
-    (0..n).map(|i| lo + step * f64::from(u16::try_from(i).unwrap())).collect()
+    (0..n)
+        .map(|i| lo + step * f64::from(u16::try_from(i).unwrap()))
+        .collect()
 }
 
 fn same(a: f64, b: f64) -> bool {
@@ -104,8 +106,12 @@ fn length_errors() {
     let mut out = [7.0; 3];
     let err = |r: Result<_, Error>| matches!(r, Err(Error::InvalidInput { name: "length", .. }));
     assert!(err(airmass_plane_parallel_batch(&[0.1, 0.2], &mut out)));
-    assert!(err(observed_magnitude_batch(&[1.0; 3], &[1.0; 2], &[1.0; 3], &mut out)));
-    assert!(err(observed_magnitude_batch(&[1.0; 3], &[1.0; 3], &[1.0; 4], &mut out)));
+    assert!(err(observed_magnitude_batch(
+        &[1.0; 3], &[1.0; 2], &[1.0; 3], &mut out
+    )));
+    assert!(err(observed_magnitude_batch(
+        &[1.0; 3], &[1.0; 3], &[1.0; 4], &mut out
+    )));
     let s = [1.0; 3];
     let t = [1.0; 2];
     assert!(err(signal_to_noise_batch(&s, &s, &s, &s, &s, &t, &mut out)));
