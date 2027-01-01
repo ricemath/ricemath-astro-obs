@@ -19,7 +19,8 @@ def write_output(path: str, text: str) -> None:
     target = root / path
     if options.check:
         if not target.is_file() or target.read_text(encoding="utf-8") != text:
-            raise SystemExit(f"gen_wrappers: {path} is out of date")
+            message = f"gen_wrappers: {path} is out of date"
+            raise SystemExit(message)
     else:
         target.write_text(text, encoding="utf-8")
 
