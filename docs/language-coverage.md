@@ -83,7 +83,6 @@ have, with the technical reason. The functions that are only not written yet are
 | excel-xll | velocity_from_redshift_with | Requires a caller-owned opaque C settings block; a worksheet value cannot carry its aligned pointer and lifetime. Use the plain worksheet function with explicit inputs. |
 | excel-xll | velocity_from_wavelength_with | Requires a caller-owned opaque C settings block; a worksheet value cannot carry its aligned pointer and lifetime. Use the plain worksheet function with explicit inputs. |
 | excel-xll | write_yaml | Operates on a caller-owned opaque C settings block; stateless worksheet calls cannot expose or mutate that pointer across recalculations. |
-<<<<<<< HEAD
 
 <!-- C NUMBER FORMS -->
 | ada | ab_magnitude_ratio | the forms of this language come with its own task |
@@ -1670,7 +1669,6 @@ have, with the technical reason. The functions that are only not written yet are
 | perl | *_i64 | the forms of this language come with its own task |
 | r | *_i64 | the forms of this language come with its own task |
 | wasm | *_i64 | the forms of this language come with its own task |
-=======
 | go | align | the Go package is pure Go and holds the settings in the Settings struct, not in a C memory block, so no alignment exists |
 | go | key_count | the name is len(Info()) |
 | go | write_yaml | the name is YAML |
@@ -1698,4 +1696,3 @@ have, with the technical reason. The functions that are only not written yet are
 | matlab | vacuum_wavelength_from_air_with | the name is `ricemath_astroobs_settings('with', s, 'vacuum_wavelength_from_air', ...)` |
 | matlab | velocity_from_redshift_with | the name is `ricemath_astroobs_settings('with', s, 'velocity_from_redshift', ...)` |
 | matlab | velocity_from_wavelength_with | the name is `ricemath_astroobs_settings('with', s, 'velocity_from_wavelength', ...)` |
->>>>>>> 054605fc52e93cf4e11535ded9f4e455de29216d
