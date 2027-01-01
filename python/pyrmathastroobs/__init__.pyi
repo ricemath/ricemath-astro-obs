@@ -1,6 +1,5 @@
 import enum
-import os
-from collections.abc import Callable, Mapping, Sequence
+from collections.abc import Sequence
 from typing import Final, Protocol, TypeVar, overload
 
 class _Measured(Protocol):
