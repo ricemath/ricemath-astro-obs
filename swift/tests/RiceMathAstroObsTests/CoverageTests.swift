@@ -49,7 +49,7 @@ final class CoverageTests: XCTestCase {
         let missing = names.filter { !source.contains($0 + "(") && listed[$0] == nil }.sorted()
         XCTAssertTrue(missing.isEmpty, "C functions with no Swift call and no tsv line: \(missing)")
         XCTAssertTrue(listed.values.allSatisfy { !$0.isEmpty }, "a line of the tsv has no reason")
-        let unknown = listed.keys.filter { !names.contains("rm_astroobs_" + $0) }.sorted()
+        let unknown = listed.keys.filter { !names.contains($0) }.sorted()
         XCTAssertTrue(unknown.isEmpty, "the tsv names functions that the headers lack: \(unknown)")
         print("coverage: \(names.count) C functions read from the headers, \(listed.count) listed")
     }
