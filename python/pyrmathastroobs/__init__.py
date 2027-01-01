@@ -51,9 +51,10 @@ else:
     BACKEND = "ctypes"
     __version__ = version()
 
+from ._number_forms import _wrap_all
 from ._uncertain import NearLimitWarning, wrap_all
 
-FUNCTIONS = wrap_all(FUNCTIONS)
+FUNCTIONS = wrap_all(_wrap_all(FUNCTIONS))
 
 # The settings record: at import it reads the file named by RICEMATH_CONFIG and the variables
 # RICEMATH_ASTROOBS_* (see docs/python.md). They are attributes of the package, not in `__all__`.

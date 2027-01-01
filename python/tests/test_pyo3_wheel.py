@@ -7,6 +7,7 @@ virtual environment of the installed wheel, with RICEMATH_ASTRO_OBS_WHEEL set to
 
 import os
 import re
+import struct
 import sys
 import tomllib
 import zipfile
@@ -31,8 +32,9 @@ def test_installed_wheel_uses_the_pyo3_module() -> None:
     assert location.name.startswith("_native_pyo3.")
     assert location.suffix in {".so", ".pyd"}
     assert "site-packages" in location.parts, f"{location} is not the installed copy"
-    wrapped = getattr(pyrmathastroobs.airmass_plane_parallel, "__wrapped__", None)
-    assert wrapped is native.airmass_plane_parallel
+    assert struct.pack("d", pyrmathastroobs.airmass_plane_parallel(0.5)) == struct.pack(
+        "d", native.airmass_plane_parallel(0.5)
+    )
     assert pyrmathastroobs.__version__ == "0.1.2"
 
 
