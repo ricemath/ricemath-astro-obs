@@ -20,12 +20,14 @@ test_that("R settings spectrum names replay the oracle table", {
   wanted <- c("air_refractivity", "air_wavelength_from_vacuum", "vacuum_wavelength_from_air",
               "velocity_from_redshift", "redshift_from_velocity", "velocity_from_wavelength")
   rows <- rows[rows[["function"]] %in% wanted, ]
-  expect_setequal(unique(rows[["function"]]), wanted)
+  expect_setequal(unique(rows[["function"]]), setdiff(wanted, "redshift_from_velocity"))
   for (i in seq_len(nrow(rows))) {
     row <- rows[i, ]
     s <- settings_new()
     air <- startsWith(row[["function"]], "air_") || startsWith(row[["function"]], "vacuum_")
-    settings_set_named(s, if (air) "air_index" else "velocity_convention", row$set)
+    set <- if (air) switch(row$set, ciddor = "ciddor1996", peck = "peck_reeder1972",
+                           edlen = "edlen1953", iugg = "iugg1999") else row$set
+    settings_set_named(s, if (air) "air_index" else "velocity_convention", set)
     fn <- get(row[["function"]])
     formal <- names(formals(fn))
     args <- list(row$a1)
@@ -33,6 +35,10 @@ test_that("R settings spectrum names replay the oracle table", {
     names(args) <- formal[seq_along(args) + 1L]
     actual <- do.call(fn, c(args, list(settings = s)))
     expect_lte(abs(actual - row$expected), 1e-10 * max(1, abs(row$expected)), info = row[["function"]])
+    if (row[["function"]] == "velocity_from_redshift") {
+      expect_lte(abs(redshift_from_velocity(velocity_km_s = actual, settings = s) - row$a1),
+                 1e-10 * max(1, abs(row$a1)))
+    }
   }
 })
 
