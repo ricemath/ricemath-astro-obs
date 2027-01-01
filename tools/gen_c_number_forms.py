@@ -4,6 +4,7 @@ import csv
 import importlib
 import re
 import sys
+import subprocess
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -140,9 +141,11 @@ def outputs():
         table += '\t'.join([name, *flags, '; '.join(reasons)]) + '\n'
         if reasons:
             omissions.append(f'- `{name}`: {"; ".join(reasons)}.')
-        if binding and not binding[2]:
+        if binding:
             tests += example_test(row, binding)
     page = '## Number form omissions\n\nThese entries follow [the index](number-forms.tsv). The existing array and structure forms keep their current float ABI.\n\n' + '\n'.join(omissions) + '\n'
+    code = rustfmt(code)
+    tests = rustfmt(tests)
     return {'capi/src/number_forms.rs': code, 'capi/include/number_forms.inc': header,
             'docs/c-number-forms.tsv': table, 'docs/c-number-form-omissions.md': page,
             'capi/tests/number_form_examples.rs': tests}
@@ -151,12 +154,18 @@ def outputs():
 def example_test(row, binding):
     """Use the exact decimal values of the list example in calls of each scalar form."""
     args = forms.split_top(row['example'])
+    selector = binding[2]
+    lead = ''
+    if selector:
+        choice = args.pop(0)
+        choices = {'AIR_IUGG_1999': 3, 'AIR_EDLEN_1953': 2, 'Relativistic': 2, 'Optical': 1}
+        lead = str(next((v for k, v in choices.items() if k in choice), 0)) + ', '
     values = [forms.number(a) for a in args]
     if len(values) != len(binding[3]) or any(v is None for v in values):
         raise ValueError(f'unsupported scalar example: {row["function"]}: {args}')
     name = row['function']
     out = f'\n#[test]\nfn {name}_example() {{\n'
-    plain = ', '.join(forms.literal(v) for v in values)
+    plain = lead + ', '.join(forms.literal(v) for v in values)
     out += f'    let mut expected = 0.0_f64;\n    // SAFETY: output is a writable local and detail is null.\n    assert_eq!(unsafe {{ rm_astroobs_{name}({plain}, &mut expected, core::ptr::null_mut()) }}, 0);\n'
     for form, col in [('f32', 'f32'), ('ratio', 'ratio'), ('i64', 'integer')]:
         if row[col] == '-':
@@ -165,12 +174,13 @@ def example_test(row, binding):
             # Integer calls still exercise the same method with exact integral inputs.
             vals = [v.numerator // v.denominator for v in values]
             # The domain check may fail; compare with the ratio call for these integers.
-            args_i = ', '.join(str(v) for v in vals)
-            args_r = ', '.join(f'RmRatio {{ num: {v}, den: 1 }}' for v in vals)
+            args_i = lead + ', '.join(str(v) for v in vals)
+            args_r = lead + ', '.join(f'RmRatio {{ num: {v}, den: 1 }}' for v in vals)
             typ = 'RmRatio { num: 0, den: 1 }' if row['ratio'] == 'exact' else '0.0_f64'
             out += f'    let mut a = {typ};\n    let mut b = {typ};\n    // SAFETY: both calls use writable locals and null details.\n    let ca = unsafe {{ rm_astroobs_{name}_i64({args_i}, &mut a, core::ptr::null_mut()) }};\n    // SAFETY: output is a writable local and detail is null.\n    let cb = unsafe {{ rm_astroobs_{name}_ratio({args_r}, &mut b, core::ptr::null_mut()) }};\n    assert_eq!(ca, cb);\n    assert_eq!(a, b);\n'
             continue
         vals = ', '.join(forms.literal(v).replace('_f64', '') + '_f32' for v in values) if form == 'f32' else ', '.join(f'RmRatio {{ num: {v.numerator}, den: {v.denominator} }}' for v in values) if form == 'ratio' else ', '.join(str(v.numerator) for v in values)
+        vals = lead + vals
         exact = form != 'f32' and row['ratio'] == 'exact'
         typ = 'RmRatio { num: 0, den: 1 }' if exact else '0.0_f32' if form == 'f32' else '0.0_f64'
         out += f'    let mut out = {typ};\n    // SAFETY: output is a writable local and detail is null.\n    assert_eq!(unsafe {{ rm_astroobs_{name}_{form}({vals}, &mut out, core::ptr::null_mut()) }}, 0);\n'
@@ -186,6 +196,11 @@ def example_test(row, binding):
         else:
             out += '    assert!(out.is_finite());\n'
     return out + '}\n'
+
+
+def rustfmt(text):
+    """Format generated Rust exactly as the workspace formatter does."""
+    return subprocess.run(["rustfmt", "--edition", "2024", "--emit", "stdout"], input=text, text=True, capture_output=True, check=True, cwd=ROOT).stdout
 
 
 def main():

@@ -457,7 +457,7 @@ mod sel {
     use ricemath_astro_obs::spectrum::{self, AirIndexSet, VelocityConvention};
 
     /// A velocity convention held by value in a type that is not `Copy`, so the export macro can pass it by reference.
-    pub(crate) struct Convention(VelocityConvention);
+    pub(crate) struct Convention(pub(crate) VelocityConvention);
 
     fn bad(name: &'static str) -> Error {
         Error::InvalidInput {
