@@ -163,7 +163,7 @@ fn cobol_dispatchers_leave_number_forms_to_their_own_task() {
     if !tool_present::tool_present("python3", "--version") {
         return;
     }
-    let script = r#"
+    let script = r"
 import runpy
 parse = runpy.run_path('cobol/tools/gen_cobol.py')['parse_header']
 header = '''
@@ -183,7 +183,7 @@ assert [name for name, _, _ in functions] == [
     'rm_astroobs_plate_scale', 'rm_astroobs_dust_extinction_ratio'
 ], functions
 assert [count for _, count, _ in functions] == [1, 2], functions
-"#;
+";
     let out = Command::new("python3")
         .current_dir(root())
         .args(["-I", "-c", script])
