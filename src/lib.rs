@@ -62,6 +62,7 @@ mod number;
 mod types;
 
 pub mod airmass;
+pub mod batch;
 pub mod chapman;
 pub mod config;
 pub mod dust;
