@@ -216,7 +216,7 @@ class Settings:
     def apply_file_(self, path: str | os.PathLike[str]) -> None:
         file = Path(path)
         text = file.read_text(encoding="utf-8")
-        if file.name == ".env" or file.suffix == ".env" or file.name.startswith(".env."):
+        if ".env" in (file.name, file.suffix) or file.name.startswith(".env."):
             self.apply_env_text(text, source="file")
         else:
             self.apply_yaml(text, source="file")
