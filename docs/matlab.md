@@ -20,6 +20,7 @@ From the root of the checkout on Linux:
 nice -n 10 cargo build --offline --locked -j 2 --release -p ricemath-astro-obs-capi
 mkdir -p target/matlab
 CFLAGS="-std=c99 -Wall -Wextra -Werror" mkoctfile --mex -Icapi/include -Imatlab/src -Imatlab/generated matlab/src/mex_core.c target/release/libricemath_astro_obs_capi.a -ldl -lpthread -lm -o target/matlab/ricemath_astroobs_mex.mex
+CFLAGS="-std=c99 -Wall -Wextra -Werror" mkoctfile --mex -Icapi/include matlab/src/mex_settings.c target/release/libricemath_astro_obs_capi.a -ldl -lpthread -lm -o target/matlab/ricemath_astroobs_settings_mex.mex
 ```
 
 In Octave, build and install the archive from the same root:
@@ -48,6 +49,9 @@ mex('-R2017b', '-Icapi/include', '-Imatlab/src', '-Imatlab/generated', ...
     'matlab/src/mex_core.c', 'target/release/libricemath_astro_obs_capi.a', ...
     '-ldl', '-lpthread', '-lm', '-outdir', 'target/matlab', ...
     '-output', 'ricemath_astroobs_mex');
+mex('-R2017b', '-Icapi/include', 'matlab/src/mex_settings.c', ...
+    'target/release/libricemath_astro_obs_capi.a', '-ldl', '-lpthread', '-lm', ...
+    '-outdir', 'target/matlab', '-output', 'ricemath_astroobs_settings_mex');
 addpath('matlab/src', 'matlab/generated', 'target/matlab');
 ```
 
@@ -2263,6 +2267,13 @@ The test suite replays reference cases through the MATLAB and Octave gateway. It
 The seeing and Dawes limit functions (`dawes_limit`, `seeing_fwhm_fried`, `seeing_fwhm_power`) are built in MATLAB and Octave, with the same bits as the Rust library.
 
 ## Settings
+
+The [settings call tables](../matlab/README.md#settings-calls) list all 18 plain
+settings forms, the `align`, `key_count` and `info` metadata queries, and the four
+`with_u` and `with_propagate` forms for dust extinction and stellar colour excess.
+Build both MEX gateways as shown above before packaging. Measured calls accept a
+`struct('value', v, 'std_dev', sd)` or an exact double and return the nominal value
+and standard deviation; propagated results also include `gradient` and `unavailable`.
 
 The settings are a value. `ricemath_astroobs_settings('default', [])` gives them; a call that changes them returns the new settings. The operations are `get`, `get_named`, `set`, `set_named`, `apply_yaml`, `apply_env_text`, `apply_env_var`, `yaml` (the written text), `fingerprint`, `validate` and `copy`. `ricemath_astroobs_settings_load` reads settings from a file (`'file'`), a struct of variables (`'env'`) or the process (`'process'`), and gives the table of keys (`'describe'`).
 
