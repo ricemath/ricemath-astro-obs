@@ -39,6 +39,20 @@ static int row_index(const char *name) {
     }
     return -1;
 }
+/* The number forms of this language come with their own task: leave out a name
+   that ends in _f32, _ratio or _i64 when its plain function has a row. */
+static int is_number_form(const char *name) {
+    if (strstr(name, "_f32") != NULL) { return 1; }
+    static const char *const tails[] = {"_ratio", "_i64"};
+    for (size_t i = 0; i < sizeof(tails) / sizeof(*tails); ++i) {
+        size_t n = strlen(name), m = strlen(tails[i]);
+        if (n > m && strcmp(name + n - m, tails[i]) == 0) {
+            char plain[160]; (void)snprintf(plain, sizeof(plain), "%.*s", (int)(n - m), name);
+            if (row_index(plain) >= 0) { return 1; }
+        }
+    }
+    return 0;
+}
 static void coverage(void) {
     FILE *header = fopen("capi/include/ricemath_astroobs.h", "r");
     check(header != NULL, "C header for export coverage");
@@ -46,7 +60,7 @@ static void coverage(void) {
     char line[2048]; char name[128]; unsigned count = 0;
     while (fgets(line, sizeof(line), header) != NULL) {
         if (sscanf(line, "int32_t rm_astroobs_%127[a-z_0-9](", name) != 1 ||
-            strstr(name, "_f32") != NULL || strcmp(name, "error_kind") == 0) { continue; }
+            is_number_form(name) || strcmp(name, "error_kind") == 0) { continue; }
         ++count; char exported[160]; (void)snprintf(exported, sizeof(exported), "rm_astroobs_%s", name);
         int xll_row = row_index(name);
         check(xll_row >= 0, exported);
