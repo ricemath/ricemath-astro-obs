@@ -52,7 +52,7 @@ test_that("R dust settings names retain the explicit curve results", {
   expect_gt(length(wavelengths), 0L)
   for (curve in c(0, 1, 2)) {
     s <- settings_new()
-    settings_set(s, "dust_curve", curve)
+    settings_set_named(s, "dust_curve", c("ccm89", "ccm89_odonnell94", "calzetti00")[[curve + 1L]])
     r_v <- settings_get(s, "dust_curve.r_v")
     for (wave in wavelengths) {
       expect_identical(dust_extinction_ratio(wavelength_um = wave, settings = s),
