@@ -109,9 +109,9 @@ def test_every_batch_length_error_leaves_output_unchanged(package: object) -> No
                 inputs[position] = array("d", [1.0] * size)
                 out = array("d", [7.0] * 3)
                 before = out.tobytes()
-                with pytest.raises(ValueError):
+                with pytest.raises(ValueError, match="length"):
                     getattr(p, name + "_batch")(*inputs, out=out)
                 assert out.tobytes() == before
             inputs = [array("d", [1.0] * 3) for _ in range(count)]
-            with pytest.raises(ValueError):
+            with pytest.raises(ValueError, match="length"):
                 getattr(p, name + "_batch")(*inputs, out=array("d", [7.0] * size))
