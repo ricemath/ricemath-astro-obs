@@ -131,7 +131,7 @@ test("the Quick start programs run on the package and print the expected output"
 test("each function example prints the text block that follows it", () => {
   const examples = functionExamples(readme);
   const dts = readFileSync(join(js, "astro-obs.d.ts"), "utf8");
-  const names = [/export interface Functions \{([\s\S]*?)\n\}/, /export interface WithFunctions \{([\s\S]*?)\n\}/]
+  const names = [/export interface Functions(?: extends \w+)? \{([\s\S]*?)\n\}/, /export interface WithFunctions \{([\s\S]*?)\n\}/]
     .map((re) => re.exec(dts)?.[1] ?? "").join("\n")
     .split("\n").flatMap((l) => /^ {2}(\w+)\(/.exec(l)?.[1] ?? [])
     // A function with a measured form has a second (overload) line.

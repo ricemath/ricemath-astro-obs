@@ -2563,8 +2563,8 @@ Passing an ordinary number to an integer or ratio input is an error.
 List inputs keep their existing array shape, with each element using the chosen number
 type. The library uses the caller's lists without allocating working storage.
 Selectors such as a curve number and `Settings` objects keep their existing types.
-There are no forms for `fraction`: the present binding has no Fraction constructor or
-Fraction structure ABI. The manifest entry `fraction` describes that Rust constructor.
+- `fraction`: no number forms because the present binding has no Fraction constructor
+  or Fraction structure ABI. The manifest entry describes that Rust constructor.
 All other functions in the number-form index have the forms marked as available there.
 
 Angles are in radians. Other units are in the table of each function. An argument list

@@ -7,14 +7,30 @@ const astro = await load(await readFile(process.argv[2]));
 const manifest = await readFile(new URL("../../docs/number-forms.tsv", import.meta.url), "utf8");
 const page = await readFile(new URL("../js/README.md", import.meta.url), "utf8");
 const [header, ...lines] = manifest.trim().split("\n");
-for (const line of lines) {
-  const row = Object.fromEntries(header.split("\t").map((key, i) => [key, line.split("\t")[i]]));
-  const member = row.function.replace(/_([a-z])/g, (_, c) => c.toUpperCase());
-  for (const [column, suffix] of [["f32", "F32"], ["ratio", "Ratio"], ["integer", "I64"]]) {
-    if (row[column] === "-") continue;
-    assert.ok(typeof astro.f64[member + suffix] === "function" || page.includes(`\`${row.function}\``), member + suffix);
+const missingForms = (api) => {
+  const missing = [];
+  for (const line of lines) {
+    const row = Object.fromEntries(header.split("\t").map((key, i) => [key, line.split("\t")[i]]));
+    const member = row.function.replace(/_([a-z])/g, (_, c) => c.toUpperCase());
+    for (const [column, suffix] of [["f32", "F32"], ["ratio", "Ratio"], ["integer", "I64"]]) {
+      if (row[column] === "-") {
+        assert.equal(typeof api[member + suffix], "undefined");
+        continue;
+      }
+      if (typeof api[member + suffix] !== "function" && !page.includes(`- \`${row.function}\`: no number forms because `)) {
+        missing.push(member + suffix);
+      }
+    }
   }
-}
+  return missing;
+};
+assert.deepEqual(missingForms(astro.f64), []);
+assert.deepEqual(missingForms(astro.f32), []);
+// A mutable copy avoids the invariants of the frozen public object.
+const incomplete = { ...astro.f64 };
+for (const name of Object.getOwnPropertyNames(astro.f64)) incomplete[name] = astro.f64[name];
+delete incomplete.airmassPlaneParallelF32;
+assert.deepEqual(missingForms(incomplete), ["airmassPlaneParallelF32"]);
 // Given an unrepresentable integer, when a rounded form receives it, then it errors.
 assert.throws(() => astro.f64.airmassPlaneParallelRatio(2n ** 53n + 1n));
 assert.throws(() => astro.f64.airmassPlaneParallelRatio({ num: 1n, den: 0n }));
@@ -75,3 +91,12 @@ assert.deepEqual(astro.f64.plateScaleRatio({ num: -2n, den: -3n }), { num: 3n, d
 assert.equal(astro.f64.airmassPlaneParallelRatio({ num: 0n, den: -(2n ** 63n) }), 1);
 assert.equal(astro.f64.lineWidthIntrinsicRatio(5n, { num: 3n, den: 1n }), 4);
 console.log(`number forms: ${calls} example calls and exact/domain/range regressions passed`);
+
+assert.equal(astro.f64.observedMagnitudeRatio(-(2n ** 63n), 0n, 0n), -(2 ** 63));
+assert.equal(astro.f64.observedMagnitudeRatio(2n ** 63n - 1024n, 0n, 0n), 2 ** 63 - 1024);
+assert.throws(() => astro.f64.observedMagnitudeRatio(2n ** 63n - 1n, 0n, 0n));
+assert.equal(astro.f64.observedMagnitudeRatio({ num: 2n ** 53n + 1n, den: 3n }, 0n, 0n), 3002399751580331);
+assert.throws(() => astro.f64.plateScaleF32(2 ** -150));
+assert.throws(() => astro.f64.plateScaleI64({ num: 2n, den: 1n }));
+assert.throws(() => astro.f64.plateScaleF32());
+assert.throws(() => astro.f64.plateScaleF32(1, 2));
