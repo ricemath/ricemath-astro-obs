@@ -43,13 +43,18 @@ ROWS = list(
 BOUND = [r for r in ROWS if r["function"] in FORMS and not r["function"].endswith("_with")]
 
 
-def _value(node: ast.AST, names: dict[str, object] | None = None) -> object:
+def _scalar(value: Fraction | list[Fraction]) -> Fraction:
+    if isinstance(value, Fraction):
+        return value
+    message = "expected a scalar catalogue value"
+    raise TypeError(message)
+
+
+def _value(node: ast.AST, names: dict[str, Fraction | list[Fraction]] | None = None) -> Fraction:
     if isinstance(node, ast.Name) and names is not None:
-        return names[node.id]
+        return _scalar(names[node.id])
     if isinstance(node, ast.Constant):
         return Fraction(str(node.value))
-    if isinstance(node, ast.List):
-        return [_value(n, names) for n in node.elts]
     if isinstance(node, ast.UnaryOp) and isinstance(node.op, ast.USub):
         return -_value(node.operand, names)
     if isinstance(node, ast.BinOp):
@@ -64,7 +69,7 @@ def _value(node: ast.AST, names: dict[str, object] | None = None) -> object:
     raise ValueError(message)
 
 
-def _example(row: dict[str, str]) -> list[object]:
+def _example(row: dict[str, str]) -> list[Fraction | list[Fraction]]:
     text = row["example"].replace("_f64", "").replace("&[", "[")
     text = re.sub(r"\[([^;]+); (\d+)\]", lambda m: "[" + ",".join([m[1]] * int(m[2])) + "]", text)
     choices = {
@@ -78,7 +83,12 @@ def _example(row: dict[str, str]) -> list[object]:
     }
     for old, new in choices.items():
         text = text.replace(old, new)
-    return [_value(n) for n in ast.parse("[" + text + "]", mode="eval").body.elts]
+    expression = ast.parse("[" + text + "]", mode="eval").body
+    assert isinstance(expression, ast.List)
+    return [
+        [_value(item) for item in node.elts] if isinstance(node, ast.List) else _value(node)
+        for node in expression.elts
+    ]
 
 
 def _bits(value: float) -> bytes:
@@ -94,13 +104,17 @@ def test_catalogue_forms(row: dict[str, str]) -> None:
     parameters = list(inspect.signature(function).parameters)
     args = _example(row)
     plain = [
-        float(v) if k in real else int(v) if isinstance(v, Fraction) else [float(x) for x in v]
+        float(_scalar(v))
+        if k in real
+        else int(v)
+        if isinstance(v, Fraction)
+        else [float(x) for x in v]
         for k, v in zip(parameters, args, strict=True)
     ]
     expected = function(*plain)
     if ratio:
         actual = function(
-            *[v if k in real else int(v) for k, v in zip(parameters, args, strict=True)]
+            *[v if k in real else int(_scalar(v)) for k, v in zip(parameters, args, strict=True)]
         )
         if exact:
             assert isinstance(actual, Fraction)
@@ -110,7 +124,7 @@ def test_catalogue_forms(row: dict[str, str]) -> None:
         else:
             assert _bits(actual) == _bits(expected)
         # Integral examples can leave the physical domain; compare the same error or result.
-        ints = [int(v) for v in args]
+        ints = [int(_scalar(v)) for v in args]
         integral = [float(v) if k in real else v for k, v in zip(parameters, ints, strict=True)]
         try:
             expected_int = function(*integral)
@@ -205,7 +219,7 @@ def test_settings_forms(row: dict[str, str]) -> None:
     parsed = dict(row, example=row["example"].replace("&Settings::DEFAULT, ", ""))
     args = _example(parsed)
     settings = astro.Settings()
-    expected = function(*[float(v) for v in args], settings=settings)
+    expected = function(*[float(_scalar(v)) for v in args], settings=settings)
     assert _bits(function(*args, settings=settings)) == _bits(expected)
     numpy = pytest.importorskip("numpy")
     single_args = [numpy.float32(v) for v in args]
@@ -233,10 +247,12 @@ def test_each_rounded_form_rejects_large_integer(name: str) -> None:
     args = _example(row)
     parameters = list(inspect.signature(getattr(astro, name)).parameters)
     real = FORMS[name][0]
-    args = [v if key in real else int(v) for key, v in zip(parameters, args, strict=True)]
-    args[next(i for i, key in enumerate(parameters) if key in real)] = 2**53 + 1
+    inputs = [
+        v if key in real else int(_scalar(v)) for key, v in zip(parameters, args, strict=True)
+    ]
+    inputs[next(i for i, key in enumerate(parameters) if key in real)] = 2**53 + 1
     with pytest.raises(astro.InvalidInputError):
-        getattr(astro, name)(*args)
+        getattr(astro, name)(*inputs)
 
 
 def test_explicit_f32_rejects_bool_and_keeps_its_signature() -> None:

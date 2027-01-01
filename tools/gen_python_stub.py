@@ -108,6 +108,12 @@ def main() -> None:
             "class _Float32(Protocol):\n    def __float__(self) -> float: ...\n"
             "    def item(self) -> float: ...\n\n"
         )
+    if "from ._settings import Settings as Settings" not in head:
+        head = head.replace(
+            "from typing import Final, Protocol, TypeVar, overload\n",
+            "from typing import Final, Protocol, TypeVar, overload\n\n"
+            "from ._settings import Settings as Settings\n",
+        )
     catalogue = STUB.parents[2] / "docs/number-forms.tsv"
     rows = {
         r["function"]: r for r in csv.DictReader(catalogue.read_text().splitlines(), delimiter="\t")

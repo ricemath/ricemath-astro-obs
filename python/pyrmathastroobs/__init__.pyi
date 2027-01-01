@@ -4,6 +4,8 @@ from collections.abc import Sequence
 from fractions import Fraction
 from typing import Final, Protocol, TypeVar, overload
 
+from ._settings import Settings as Settings
+
 class _Measured(Protocol):
     @property
     def nominal(self) -> float: ...
