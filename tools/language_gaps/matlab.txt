@@ -61,8 +61,6 @@ distance_modulus_f32
 distance_modulus_f32_u
 distance_modulus_propagate
 distance_modulus_u
-dust_extinction_magnitude_with_propagate
-dust_extinction_magnitude_with_u
 exposure_time_ccd_f32
 exposure_time_ccd_f32_u
 exposure_time_ccd_propagate
@@ -223,8 +221,6 @@ st_magnitude_f32
 st_magnitude_f32_u
 st_magnitude_propagate
 st_magnitude_u
-stellar_colour_excess_with_propagate
-stellar_colour_excess_with_u
 surface_brightness_f32
 surface_brightness_f32_u
 surface_brightness_propagate
