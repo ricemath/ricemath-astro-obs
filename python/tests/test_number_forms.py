@@ -237,3 +237,10 @@ def test_each_rounded_form_rejects_large_integer(name: str) -> None:
     args[next(i for i, key in enumerate(parameters) if key in real)] = 2**53 + 1
     with pytest.raises(astro.InvalidInputError):
         getattr(astro, name)(*args)
+
+
+def test_explicit_f32_rejects_bool_and_keeps_its_signature() -> None:
+    """Existing explicit f32 names keep their signature and refuse bool inputs."""
+    with pytest.raises(TypeError):
+        astro.plate_scale_f32(focal_length=True)
+    assert str(inspect.signature(astro.plate_scale_f32)) == "(focal_length: float) -> float"

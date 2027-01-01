@@ -56,7 +56,7 @@ def _ratio(value: int | Fraction) -> _Ratio:
 
 def _native_call(symbol: str, values: list[Any], *, exact: bool, single: bool) -> float | Fraction:
     # Import lazily: plain calls continue through the selected backend.
-    check = importlib.import_module("._errors", __package__).check
+    errors = importlib.import_module("._errors", __package__)
     native = importlib.import_module("._native", __package__)
     LIB, Detail = native.LIB, native.Detail
 
@@ -74,10 +74,8 @@ def _native_call(symbol: str, values: list[Any], *, exact: bool, single: bool) -
     out, detail = scalar(), Detail()
     code = function(*values, ctypes.byref(out), ctypes.byref(detail))
     try:
-        check(code, detail)
-    except ValueError as error:
-        _raise_backend_error(error)
-    except ArithmeticError as error:
+        errors.check(code, detail)
+    except errors.AstroObsError as error:
         _raise_backend_error(error)
     return Fraction(out.num, out.den) if exact else out.value
 
@@ -92,8 +90,10 @@ def _raise_backend_error(error: Exception) -> None:
     raise error_type(error.status, error.name, error.reason, **numbers) from None
 
 
-def _wrap(plain: Callable[..., Any], name: str) -> Callable[..., Any]:
+def _wrap(plain: Callable[..., Any], name: str, *, explicit: bool = False) -> Callable[..., Any]:
     real, single_symbol, ratio_symbol, _integer_symbol, exact = FORMS[name]
+    if explicit:
+        single_symbol = ratio_symbol = None
     signature = inspect.signature(plain)
     array = name in {
         "langley_fit",
@@ -145,6 +145,8 @@ def _wrap(plain: Callable[..., Any], name: str) -> Callable[..., Any]:
 def _wrap_all(functions: Mapping[str, Callable[..., Any]]) -> dict[str, Callable[..., Any]]:
     """Install generated dispatch while keeping the existing public name set."""
     return {
-        name: _wrap(function, name) if name in FORMS else function
+        name: _wrap(function, name.removesuffix("_f32"), explicit=name.endswith("_f32"))
+        if name.removesuffix("_f32") in FORMS
+        else function
         for name, function in functions.items()
     }
