@@ -3,7 +3,10 @@
 use std::fs;
 
 /// Functions that are left out on purpose: `(plain name, technical reason)`.
-const EXCEPTIONS: &[(&str, &str)] = &[];
+const EXCEPTIONS: &[(&str, &str)] = &[(
+    "magnitude_total",
+    "measured source slices and caller workspace need a separate C binding; see docs/c-api.md",
+)];
 
 /// Names of the public functions `<name>_u` in `src/`, without the `_u` suffix.
 fn rust_u_names(src: &str) -> Vec<String> {

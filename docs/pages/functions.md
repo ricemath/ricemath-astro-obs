@@ -1471,7 +1471,7 @@ Copyright (c) 2026 Kevin J. Rice. Licensed under the [MIT licence](https://githu
 
 ## Numbers with an uncertainty
 
-This part is for readers who want a result with a standard deviation. The plain functions above do not change. Each function in scope has a `_u` form, a `_u_f32` form and a `_propagate` form. The functions that take arrays (`langley_fit`, `magnitude_total`, `ozone_cross_section_interpolated` and `ozone_optical_depth_from_table`) take plain numbers only. The guide [Numbers with an uncertainty](../guide/numbers-with-an-uncertainty.md) shows the plain and the uncertain call side by side.
+This part is for readers who want a result with a standard deviation. The plain functions above do not change. Each function in scope has a `_u` form, a `_u_f32` form and a `_propagate` form. The array functions `langley_fit`, `ozone_cross_section_interpolated` and `ozone_optical_depth_from_table` take plain numbers only. `magnitude_total_u` accepts measured source magnitudes and caller workspace. The guide [Numbers with an uncertainty](../guide/numbers-with-an-uncertainty.md) shows the plain and the uncertain call side by side.
 
 ### ab_magnitude_propagate
 
@@ -1892,6 +1892,19 @@ This part is for readers who want a result with a standard deviation. The plain 
 
 **Limits and corners:** The limits that give a `near_limit` warning are the ones in *It fails when* of [magnitude_sum](#magnitude_sum). Corner where both magnitudes are equal: the two sides have the same slope and the step is 0, so you get the result with a `near_limit` warning. It has no jump. No output is unavailable.
 **Sources:** same method and sources as `magnitude_sum`.
+
+### magnitude_total_u
+
+**In plain words:** Gives the combined magnitude of independent measured sources and its standard deviation. The source's fraction of the total flux is its weight in the propagated error.
+
+**Inputs:** A slice of `Measured<f64>` source magnitudes and an equally long mutable `f64` workspace.
+
+**Result:** The plain total magnitude, bit for bit, and its standard deviation in magnitudes.
+
+**It fails when:** The source list is empty, a nominal magnitude is not finite, or the workspace length differs.
+
+**Precision:** Analytic flux weights and `libm::hypot` in `f64`; no allocation.
+**Sources:** same method and sources as `magnitude_total`.
 
 ### magnitude_sum_u_f32
 

@@ -74,6 +74,15 @@ Each section says what the function calculates, the equation, the steps of the c
 - Range and errors: `magnitudes` not empty and finite.
 - **Derivation**: As magnitude_sum: the fluxes add, and the brightest flux is factored out.
 
+
+## magnitude_total_u
+
+- What it calculates: the total magnitude and its first-order standard deviation for independent measured source magnitudes.
+- Equation: `dm_total/dm_i = F_i / sum_j F_j`; `s_total = sqrt(sum_i ((F_i / sum_j F_j) s_i)^2)`.
+- Steps in the code: copies nominal values to the caller workspace and calls `magnitude_total`; scales fluxes by the brightest source and combines weighted standard deviations with `hypot`.
+- Range and errors: nonempty measured magnitudes and a workspace of the same length; the plain function validates nominal values.
+- **Derivation**: With `F_i = exp(-c m_i)` and `m_total = -ln(sum_i F_i)/c`, differentiation cancels `c` and gives the flux fraction. Independent variances add.
+
 ## surface_brightness
 
 - What it calculates: the surface brightness in magnitude per square arcsecond from the magnitude in a pixel and the pixel area.
