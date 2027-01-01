@@ -10,11 +10,13 @@ use crate::uncertain::{Measured, Uncertain};
 
 /// [`airmass_young_irvine`](crate::airmass::airmass_young_irvine) for measured inputs: the plain result with its standard deviation.
 ///
-/// First-order rule for independent inputs; the slopes are central differences that are checked from both sides.
+/// First-order rule for independent inputs; the slopes are central differences that are
+/// checked from both sides.
 /// The value is the plain result, bit for bit. Units and valid range: see the plain function.
 ///
 /// # Errors
-/// Those of the plain function; no value where a slope is not finite or is different on the two sides.
+/// Those of the plain function; no value where a slope is not finite or is different on
+/// the two sides.
 ///
 /// # Usage
 /// ```
@@ -45,11 +47,13 @@ pub fn airmass_young_irvine_u(zenith: Measured<f64>) -> Result<Uncertain<f64>, U
 
 /// [`airmass_hardie`](crate::airmass::airmass_hardie) for measured inputs: the plain result with its standard deviation.
 ///
-/// First-order rule for independent inputs; the slopes are central differences that are checked from both sides.
+/// First-order rule for independent inputs; the slopes are central differences that are
+/// checked from both sides.
 /// The value is the plain result, bit for bit. Units and valid range: see the plain function.
 ///
 /// # Errors
-/// Those of the plain function; no value where a slope is not finite or is different on the two sides.
+/// Those of the plain function; no value where a slope is not finite or is different on
+/// the two sides.
 ///
 /// # Usage
 /// ```
@@ -80,11 +84,13 @@ pub fn airmass_hardie_u(zenith: Measured<f64>) -> Result<Uncertain<f64>, Uncerta
 
 /// [`airmass_rozenberg`](crate::airmass::airmass_rozenberg) for measured inputs: the plain result with its standard deviation.
 ///
-/// First-order rule for independent inputs; the slopes are central differences that are checked from both sides.
+/// First-order rule for independent inputs; the slopes are central differences that are
+/// checked from both sides.
 /// The value is the plain result, bit for bit. Units and valid range: see the plain function.
 ///
 /// # Errors
-/// Those of the plain function; no value where a slope is not finite or is different on the two sides.
+/// Those of the plain function; no value where a slope is not finite or is different on
+/// the two sides.
 ///
 /// # Usage
 /// ```
@@ -115,11 +121,13 @@ pub fn airmass_rozenberg_u(zenith: Measured<f64>) -> Result<Uncertain<f64>, Unce
 
 /// [`airmass_kasten_young`](crate::airmass::airmass_kasten_young) for measured inputs: the plain result with its standard deviation.
 ///
-/// First-order rule for independent inputs; the slopes are central differences that are checked from both sides.
+/// First-order rule for independent inputs; the slopes are central differences that are
+/// checked from both sides.
 /// The value is the plain result, bit for bit. Units and valid range: see the plain function.
 ///
 /// # Errors
-/// Those of the plain function; no value where a slope is not finite or is different on the two sides.
+/// Those of the plain function; no value where a slope is not finite or is different on
+/// the two sides.
 ///
 /// # Usage
 /// ```
@@ -150,11 +158,13 @@ pub fn airmass_kasten_young_u(zenith: Measured<f64>) -> Result<Uncertain<f64>, U
 
 /// [`airmass_young`](crate::airmass::airmass_young) for measured inputs: the plain result with its standard deviation.
 ///
-/// First-order rule for independent inputs; the slopes are central differences that are checked from both sides.
+/// First-order rule for independent inputs; the slopes are central differences that are
+/// checked from both sides.
 /// The value is the plain result, bit for bit. Units and valid range: see the plain function.
 ///
 /// # Errors
-/// Those of the plain function; no value where a slope is not finite or is different on the two sides.
+/// Those of the plain function; no value where a slope is not finite or is different on
+/// the two sides.
 ///
 /// # Usage
 /// ```
@@ -185,11 +195,13 @@ pub fn airmass_young_u(zenith: Measured<f64>) -> Result<Uncertain<f64>, Uncertai
 
 /// [`airmass_pickering`](crate::airmass::airmass_pickering) for measured inputs: the plain result with its standard deviation.
 ///
-/// First-order rule for independent inputs; the slopes are central differences that are checked from both sides.
+/// First-order rule for independent inputs; the slopes are central differences that are
+/// checked from both sides.
 /// The value is the plain result, bit for bit. Units and valid range: see the plain function.
 ///
 /// # Errors
-/// Those of the plain function; no value where a slope is not finite or is different on the two sides.
+/// Those of the plain function; no value where a slope is not finite or is different on
+/// the two sides.
 ///
 /// # Usage
 /// ```
@@ -220,11 +232,13 @@ pub fn airmass_pickering_u(zenith: Measured<f64>) -> Result<Uncertain<f64>, Unce
 
 /// [`dust_extinction_ratio`](crate::dust::dust_extinction_ratio) for measured inputs: the plain result with its standard deviation.
 ///
-/// First-order rule for independent inputs; the slopes are central differences that are checked from both sides.
+/// First-order rule for independent inputs; the slopes are central differences that are
+/// checked from both sides.
 /// The value is the plain result, bit for bit. Units and valid range: see the plain function.
 ///
 /// # Errors
-/// Those of the plain function; no value where a slope is not finite or is different on the two sides.
+/// Those of the plain function; no value where a slope is not finite or is different on
+/// the two sides.
 ///
 /// # Usage
 /// ```
@@ -260,11 +274,13 @@ pub fn dust_extinction_ratio_u(
 
 /// [`dust_extinction_coefficient`](crate::dust::dust_extinction_coefficient) for measured inputs: the plain result with its standard deviation.
 ///
-/// First-order rule for independent inputs; the slopes are central differences that are checked from both sides.
+/// First-order rule for independent inputs; the slopes are central differences that are
+/// checked from both sides.
 /// The value is the plain result, bit for bit. Units and valid range: see the plain function.
 ///
 /// # Errors
-/// Those of the plain function; no value where a slope is not finite or is different on the two sides.
+/// Those of the plain function; no value where a slope is not finite or is different on
+/// the two sides.
 ///
 /// # Usage
 /// ```
@@ -300,11 +316,13 @@ pub fn dust_extinction_coefficient_u(
 
 /// [`dust_extinction_magnitude`](crate::dust::dust_extinction_magnitude) for measured inputs: the plain result with its standard deviation.
 ///
-/// First-order rule for independent inputs; the slopes are central differences that are checked from both sides.
+/// First-order rule for independent inputs; the slopes are central differences that are
+/// checked from both sides.
 /// The value is the plain result, bit for bit. Units and valid range: see the plain function.
 ///
 /// # Errors
-/// Those of the plain function; no value where a slope is not finite or is different on the two sides.
+/// Those of the plain function; no value where a slope is not finite or is different on
+/// the two sides.
 ///
 /// # Usage
 /// ```
@@ -349,11 +367,13 @@ pub fn dust_extinction_magnitude_u(
 
 /// [`flux_corrected_for_extinction`](crate::dust::flux_corrected_for_extinction) for measured inputs: the plain result with its standard deviation.
 ///
-/// First-order rule for independent inputs; the slopes are central differences that are checked from both sides.
+/// First-order rule for independent inputs; the slopes are central differences that are
+/// checked from both sides.
 /// The value is the plain result, bit for bit. Units and valid range: see the plain function.
 ///
 /// # Errors
-/// Those of the plain function; no value where a slope is not finite or is different on the two sides.
+/// Those of the plain function; no value where a slope is not finite or is different on
+/// the two sides.
 ///
 /// # Usage
 /// ```
@@ -388,11 +408,13 @@ pub fn flux_corrected_for_extinction_u(
 
 /// [`colour_excess_from_line_ratio`](crate::dust::colour_excess_from_line_ratio) for measured inputs: the plain result with its standard deviation.
 ///
-/// First-order rule for independent inputs; the slopes are central differences that are checked from both sides.
+/// First-order rule for independent inputs; the slopes are central differences that are
+/// checked from both sides.
 /// The value is the plain result, bit for bit. Units and valid range: see the plain function.
 ///
 /// # Errors
-/// Those of the plain function; no value where a slope is not finite or is different on the two sides.
+/// Those of the plain function; no value where a slope is not finite or is different on
+/// the two sides.
 ///
 /// # Usage
 /// ```
@@ -453,11 +475,13 @@ pub fn colour_excess_from_line_ratio_u(
 
 /// [`stellar_colour_excess`](crate::dust::stellar_colour_excess) for measured inputs: the plain result with its standard deviation.
 ///
-/// First-order rule for independent inputs; the slopes are central differences that are checked from both sides.
+/// First-order rule for independent inputs; the slopes are central differences that are
+/// checked from both sides.
 /// The value is the plain result, bit for bit. Units and valid range: see the plain function.
 ///
 /// # Errors
-/// Those of the plain function; no value where a slope is not finite or is different on the two sides.
+/// Those of the plain function; no value where a slope is not finite or is different on
+/// the two sides.
 ///
 /// # Usage
 /// ```
@@ -497,11 +521,13 @@ pub fn stellar_colour_excess_u(
 
 /// [`dust_extinction_ratio_with`](crate::dust::dust_extinction_ratio_with) for measured inputs: the plain result with its standard deviation.
 ///
-/// First-order rule for independent inputs; the slopes are central differences that are checked from both sides.
+/// First-order rule for independent inputs; the slopes are central differences that are
+/// checked from both sides.
 /// The value is the plain result, bit for bit. Units and valid range: see the plain function.
 ///
 /// # Errors
-/// Those of the plain function; no value where a slope is not finite or is different on the two sides.
+/// Those of the plain function; no value where a slope is not finite or is different on
+/// the two sides.
 ///
 /// # Usage
 /// ```
@@ -535,11 +561,13 @@ pub fn dust_extinction_ratio_with_u(
 
 /// [`dust_extinction_coefficient_with`](crate::dust::dust_extinction_coefficient_with) for measured inputs: the plain result with its standard deviation.
 ///
-/// First-order rule for independent inputs; the slopes are central differences that are checked from both sides.
+/// First-order rule for independent inputs; the slopes are central differences that are
+/// checked from both sides.
 /// The value is the plain result, bit for bit. Units and valid range: see the plain function.
 ///
 /// # Errors
-/// Those of the plain function; no value where a slope is not finite or is different on the two sides.
+/// Those of the plain function; no value where a slope is not finite or is different on
+/// the two sides.
 ///
 /// # Usage
 /// ```
@@ -574,11 +602,13 @@ pub fn dust_extinction_coefficient_with_u(
 
 /// [`rayleigh_optical_depth_with`](crate::extinction::rayleigh_optical_depth_with) for measured inputs: the plain result with its standard deviation.
 ///
-/// First-order rule for independent inputs; the slopes are central differences that are checked from both sides.
+/// First-order rule for independent inputs; the slopes are central differences that are
+/// checked from both sides.
 /// The value is the plain result, bit for bit. Units and valid range: see the plain function.
 ///
 /// # Errors
-/// Those of the plain function; no value where a slope is not finite or is different on the two sides.
+/// Those of the plain function; no value where a slope is not finite or is different on
+/// the two sides.
 ///
 /// # Usage
 /// ```
@@ -648,11 +678,13 @@ pub fn rayleigh_optical_depth_with_u(
 
 /// [`ab_magnitude_with`](crate::fluxdensity::ab_magnitude_with) for measured inputs: the plain result with its standard deviation.
 ///
-/// First-order rule for independent inputs; the slopes are central differences that are checked from both sides.
+/// First-order rule for independent inputs; the slopes are central differences that are
+/// checked from both sides.
 /// The value is the plain result, bit for bit. Units and valid range: see the plain function.
 ///
 /// # Errors
-/// Those of the plain function; no value where a slope is not finite or is different on the two sides.
+/// Those of the plain function; no value where a slope is not finite or is different on
+/// the two sides.
 ///
 /// # Usage
 /// ```
@@ -686,11 +718,13 @@ pub fn ab_magnitude_with_u(
 
 /// [`flux_density_from_ab_with`](crate::fluxdensity::flux_density_from_ab_with) for measured inputs: the plain result with its standard deviation.
 ///
-/// First-order rule for independent inputs; the slopes are central differences that are checked from both sides.
+/// First-order rule for independent inputs; the slopes are central differences that are
+/// checked from both sides.
 /// The value is the plain result, bit for bit. Units and valid range: see the plain function.
 ///
 /// # Errors
-/// Those of the plain function; no value where a slope is not finite or is different on the two sides.
+/// Those of the plain function; no value where a slope is not finite or is different on
+/// the two sides.
 ///
 /// # Usage
 /// ```
@@ -724,11 +758,13 @@ pub fn flux_density_from_ab_with_u(
 
 /// [`st_magnitude_with`](crate::fluxdensity::st_magnitude_with) for measured inputs: the plain result with its standard deviation.
 ///
-/// First-order rule for independent inputs; the slopes are central differences that are checked from both sides.
+/// First-order rule for independent inputs; the slopes are central differences that are
+/// checked from both sides.
 /// The value is the plain result, bit for bit. Units and valid range: see the plain function.
 ///
 /// # Errors
-/// Those of the plain function; no value where a slope is not finite or is different on the two sides.
+/// Those of the plain function; no value where a slope is not finite or is different on
+/// the two sides.
 ///
 /// # Usage
 /// ```
@@ -762,11 +798,13 @@ pub fn st_magnitude_with_u(
 
 /// [`flux_density_from_st_with`](crate::fluxdensity::flux_density_from_st_with) for measured inputs: the plain result with its standard deviation.
 ///
-/// First-order rule for independent inputs; the slopes are central differences that are checked from both sides.
+/// First-order rule for independent inputs; the slopes are central differences that are
+/// checked from both sides.
 /// The value is the plain result, bit for bit. Units and valid range: see the plain function.
 ///
 /// # Errors
-/// Those of the plain function; no value where a slope is not finite or is different on the two sides.
+/// Those of the plain function; no value where a slope is not finite or is different on
+/// the two sides.
 ///
 /// # Usage
 /// ```
@@ -800,11 +838,13 @@ pub fn flux_density_from_st_with_u(
 
 /// [`dawes_limit_with`](crate::seeing::dawes_limit_with) for measured inputs: the plain result with its standard deviation.
 ///
-/// First-order rule for independent inputs; the slopes are central differences that are checked from both sides.
+/// First-order rule for independent inputs; the slopes are central differences that are
+/// checked from both sides.
 /// The value is the plain result, bit for bit. Units and valid range: see the plain function.
 ///
 /// # Errors
-/// Those of the plain function; no value where a slope is not finite or is different on the two sides.
+/// Those of the plain function; no value where a slope is not finite or is different on
+/// the two sides.
 ///
 /// # Usage
 /// ```
@@ -838,11 +878,13 @@ pub fn dawes_limit_with_u(
 
 /// [`seeing_fwhm_fried_with`](crate::seeing::seeing_fwhm_fried_with) for measured inputs: the plain result with its standard deviation.
 ///
-/// First-order rule for independent inputs; the slopes are central differences that are checked from both sides.
+/// First-order rule for independent inputs; the slopes are central differences that are
+/// checked from both sides.
 /// The value is the plain result, bit for bit. Units and valid range: see the plain function.
 ///
 /// # Errors
-/// Those of the plain function; no value where a slope is not finite or is different on the two sides.
+/// Those of the plain function; no value where a slope is not finite or is different on
+/// the two sides.
 ///
 /// # Usage
 /// ```
@@ -878,11 +920,13 @@ pub fn seeing_fwhm_fried_with_u(
 
 /// [`seeing_fwhm_power_with`](crate::seeing::seeing_fwhm_power_with) for measured inputs: the plain result with its standard deviation.
 ///
-/// First-order rule for independent inputs; the slopes are central differences that are checked from both sides.
+/// First-order rule for independent inputs; the slopes are central differences that are
+/// checked from both sides.
 /// The value is the plain result, bit for bit. Units and valid range: see the plain function.
 ///
 /// # Errors
-/// Those of the plain function; no value where a slope is not finite or is different on the two sides.
+/// Those of the plain function; no value where a slope is not finite or is different on
+/// the two sides.
 ///
 /// # Usage
 /// ```
@@ -936,11 +980,13 @@ pub fn seeing_fwhm_power_with_u(
 
 /// [`air_refractivity`](crate::spectrum::air_refractivity) for measured inputs: the plain result with its standard deviation.
 ///
-/// First-order rule for independent inputs; the slopes are central differences that are checked from both sides.
+/// First-order rule for independent inputs; the slopes are central differences that are
+/// checked from both sides.
 /// The value is the plain result, bit for bit. Units and valid range: see the plain function.
 ///
 /// # Errors
-/// Those of the plain function; no value where a slope is not finite or is different on the two sides.
+/// Those of the plain function; no value where a slope is not finite or is different on
+/// the two sides.
 ///
 /// # Usage
 /// ```
@@ -974,11 +1020,13 @@ pub fn air_refractivity_u(
 
 /// [`air_wavelength_from_vacuum`](crate::spectrum::air_wavelength_from_vacuum) for measured inputs: the plain result with its standard deviation.
 ///
-/// First-order rule for independent inputs; the slopes are central differences that are checked from both sides.
+/// First-order rule for independent inputs; the slopes are central differences that are
+/// checked from both sides.
 /// The value is the plain result, bit for bit. Units and valid range: see the plain function.
 ///
 /// # Errors
-/// Those of the plain function; no value where a slope is not finite or is different on the two sides.
+/// Those of the plain function; no value where a slope is not finite or is different on
+/// the two sides.
 ///
 /// # Usage
 /// ```
@@ -1012,11 +1060,13 @@ pub fn air_wavelength_from_vacuum_u(
 
 /// [`vacuum_wavelength_from_air`](crate::spectrum::vacuum_wavelength_from_air) for measured inputs: the plain result with its standard deviation.
 ///
-/// First-order rule for independent inputs; the slopes are central differences that are checked from both sides.
+/// First-order rule for independent inputs; the slopes are central differences that are
+/// checked from both sides.
 /// The value is the plain result, bit for bit. Units and valid range: see the plain function.
 ///
 /// # Errors
-/// Those of the plain function; no value where a slope is not finite or is different on the two sides.
+/// Those of the plain function; no value where a slope is not finite or is different on
+/// the two sides.
 ///
 /// # Usage
 /// ```
@@ -1050,11 +1100,13 @@ pub fn vacuum_wavelength_from_air_u(
 
 /// [`velocity_from_redshift`](crate::spectrum::velocity_from_redshift) for measured inputs: the plain result with its standard deviation.
 ///
-/// First-order rule for independent inputs; the slopes are central differences that are checked from both sides.
+/// First-order rule for independent inputs; the slopes are central differences that are
+/// checked from both sides.
 /// The value is the plain result, bit for bit. Units and valid range: see the plain function.
 ///
 /// # Errors
-/// Those of the plain function; no value where a slope is not finite or is different on the two sides.
+/// Those of the plain function; no value where a slope is not finite or is different on
+/// the two sides.
 ///
 /// # Usage
 /// ```
@@ -1088,11 +1140,13 @@ pub fn velocity_from_redshift_u(
 
 /// [`redshift_from_velocity`](crate::spectrum::redshift_from_velocity) for measured inputs: the plain result with its standard deviation.
 ///
-/// First-order rule for independent inputs; the slopes are central differences that are checked from both sides.
+/// First-order rule for independent inputs; the slopes are central differences that are
+/// checked from both sides.
 /// The value is the plain result, bit for bit. Units and valid range: see the plain function.
 ///
 /// # Errors
-/// Those of the plain function; no value where a slope is not finite or is different on the two sides.
+/// Those of the plain function; no value where a slope is not finite or is different on
+/// the two sides.
 ///
 /// # Usage
 /// ```
@@ -1126,11 +1180,13 @@ pub fn redshift_from_velocity_u(
 
 /// [`velocity_from_wavelength`](crate::spectrum::velocity_from_wavelength) for measured inputs: the plain result with its standard deviation.
 ///
-/// First-order rule for independent inputs; the slopes are central differences that are checked from both sides.
+/// First-order rule for independent inputs; the slopes are central differences that are
+/// checked from both sides.
 /// The value is the plain result, bit for bit. Units and valid range: see the plain function.
 ///
 /// # Errors
-/// Those of the plain function; no value where a slope is not finite or is different on the two sides.
+/// Those of the plain function; no value where a slope is not finite or is different on
+/// the two sides.
 ///
 /// # Usage
 /// ```
@@ -1169,11 +1225,13 @@ pub fn velocity_from_wavelength_u(
 
 /// [`line_width_km_s`](crate::spectrum::line_width_km_s) for measured inputs: the plain result with its standard deviation.
 ///
-/// First-order rule for independent inputs; the slopes are central differences that are checked from both sides.
+/// First-order rule for independent inputs; the slopes are central differences that are
+/// checked from both sides.
 /// The value is the plain result, bit for bit. Units and valid range: see the plain function.
 ///
 /// # Errors
-/// Those of the plain function; no value where a slope is not finite or is different on the two sides.
+/// Those of the plain function; no value where a slope is not finite or is different on
+/// the two sides.
 ///
 /// # Usage
 /// ```
@@ -1207,11 +1265,13 @@ pub fn line_width_km_s_u(
 
 /// [`line_width_intrinsic`](crate::spectrum::line_width_intrinsic) for measured inputs: the plain result with its standard deviation.
 ///
-/// First-order rule for independent inputs; the slopes are central differences that are checked from both sides.
+/// First-order rule for independent inputs; the slopes are central differences that are
+/// checked from both sides.
 /// The value is the plain result, bit for bit. Units and valid range: see the plain function.
 ///
 /// # Errors
-/// Those of the plain function; no value where a slope is not finite or is different on the two sides.
+/// Those of the plain function; no value where a slope is not finite or is different on
+/// the two sides.
 ///
 /// # Usage
 /// ```
@@ -1246,11 +1306,13 @@ pub fn line_width_intrinsic_u(
 
 /// [`k_correction_power_law`](crate::spectrum::k_correction_power_law) for measured inputs: the plain result with its standard deviation.
 ///
-/// First-order rule for independent inputs; the slopes are central differences that are checked from both sides.
+/// First-order rule for independent inputs; the slopes are central differences that are
+/// checked from both sides.
 /// The value is the plain result, bit for bit. Units and valid range: see the plain function.
 ///
 /// # Errors
-/// Those of the plain function; no value where a slope is not finite or is different on the two sides.
+/// Those of the plain function; no value where a slope is not finite or is different on
+/// the two sides.
 ///
 /// # Usage
 /// ```
@@ -1285,11 +1347,13 @@ pub fn k_correction_power_law_u(
 
 /// [`log10_nu_l_nu`](crate::spectrum::log10_nu_l_nu) for measured inputs: the plain result with its standard deviation.
 ///
-/// First-order rule for independent inputs; the slopes are central differences that are checked from both sides.
+/// First-order rule for independent inputs; the slopes are central differences that are
+/// checked from both sides.
 /// The value is the plain result, bit for bit. Units and valid range: see the plain function.
 ///
 /// # Errors
-/// Those of the plain function; no value where a slope is not finite or is different on the two sides.
+/// Those of the plain function; no value where a slope is not finite or is different on
+/// the two sides.
 ///
 /// # Usage
 /// ```
@@ -1336,11 +1400,13 @@ pub fn log10_nu_l_nu_u(
 
 /// [`air_refractivity_with`](crate::spectrum::air_refractivity_with) for measured inputs: the plain result with its standard deviation.
 ///
-/// First-order rule for independent inputs; the slopes are central differences that are checked from both sides.
+/// First-order rule for independent inputs; the slopes are central differences that are
+/// checked from both sides.
 /// The value is the plain result, bit for bit. Units and valid range: see the plain function.
 ///
 /// # Errors
-/// Those of the plain function; no value where a slope is not finite or is different on the two sides.
+/// Those of the plain function; no value where a slope is not finite or is different on
+/// the two sides.
 ///
 /// # Usage
 /// ```
@@ -1374,11 +1440,13 @@ pub fn air_refractivity_with_u(
 
 /// [`air_wavelength_from_vacuum_with`](crate::spectrum::air_wavelength_from_vacuum_with) for measured inputs: the plain result with its standard deviation.
 ///
-/// First-order rule for independent inputs; the slopes are central differences that are checked from both sides.
+/// First-order rule for independent inputs; the slopes are central differences that are
+/// checked from both sides.
 /// The value is the plain result, bit for bit. Units and valid range: see the plain function.
 ///
 /// # Errors
-/// Those of the plain function; no value where a slope is not finite or is different on the two sides.
+/// Those of the plain function; no value where a slope is not finite or is different on
+/// the two sides.
 ///
 /// # Usage
 /// ```
@@ -1413,11 +1481,13 @@ pub fn air_wavelength_from_vacuum_with_u(
 
 /// [`vacuum_wavelength_from_air_with`](crate::spectrum::vacuum_wavelength_from_air_with) for measured inputs: the plain result with its standard deviation.
 ///
-/// First-order rule for independent inputs; the slopes are central differences that are checked from both sides.
+/// First-order rule for independent inputs; the slopes are central differences that are
+/// checked from both sides.
 /// The value is the plain result, bit for bit. Units and valid range: see the plain function.
 ///
 /// # Errors
-/// Those of the plain function; no value where a slope is not finite or is different on the two sides.
+/// Those of the plain function; no value where a slope is not finite or is different on
+/// the two sides.
 ///
 /// # Usage
 /// ```
@@ -1452,11 +1522,13 @@ pub fn vacuum_wavelength_from_air_with_u(
 
 /// [`velocity_from_redshift_with`](crate::spectrum::velocity_from_redshift_with) for measured inputs: the plain result with its standard deviation.
 ///
-/// First-order rule for independent inputs; the slopes are central differences that are checked from both sides.
+/// First-order rule for independent inputs; the slopes are central differences that are
+/// checked from both sides.
 /// The value is the plain result, bit for bit. Units and valid range: see the plain function.
 ///
 /// # Errors
-/// Those of the plain function; no value where a slope is not finite or is different on the two sides.
+/// Those of the plain function; no value where a slope is not finite or is different on
+/// the two sides.
 ///
 /// # Usage
 /// ```
@@ -1490,11 +1562,13 @@ pub fn velocity_from_redshift_with_u(
 
 /// [`redshift_from_velocity_with`](crate::spectrum::redshift_from_velocity_with) for measured inputs: the plain result with its standard deviation.
 ///
-/// First-order rule for independent inputs; the slopes are central differences that are checked from both sides.
+/// First-order rule for independent inputs; the slopes are central differences that are
+/// checked from both sides.
 /// The value is the plain result, bit for bit. Units and valid range: see the plain function.
 ///
 /// # Errors
-/// Those of the plain function; no value where a slope is not finite or is different on the two sides.
+/// Those of the plain function; no value where a slope is not finite or is different on
+/// the two sides.
 ///
 /// # Usage
 /// ```
@@ -1529,11 +1603,13 @@ pub fn redshift_from_velocity_with_u(
 
 /// [`velocity_from_wavelength_with`](crate::spectrum::velocity_from_wavelength_with) for measured inputs: the plain result with its standard deviation.
 ///
-/// First-order rule for independent inputs; the slopes are central differences that are checked from both sides.
+/// First-order rule for independent inputs; the slopes are central differences that are
+/// checked from both sides.
 /// The value is the plain result, bit for bit. Units and valid range: see the plain function.
 ///
 /// # Errors
-/// Those of the plain function; no value where a slope is not finite or is different on the two sides.
+/// Those of the plain function; no value where a slope is not finite or is different on
+/// the two sides.
 ///
 /// # Usage
 /// ```
