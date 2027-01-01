@@ -472,10 +472,11 @@ def outputs() -> dict[Path, str]:
     sys.path.insert(0, str(ROOT / "tools"))
     number_forms = __import__("gen_c_number_forms")
     added = number_forms.added_names()
+    batch_reason = "the other languages get the batch calls with a later task"
     batch = {
-        "rm_astroobs_airmass_plane_parallel_batch": "the other languages get the batch calls with a later task",
-        "rm_astroobs_observed_magnitude_batch": "the other languages get the batch calls with a later task",
-        "rm_astroobs_signal_to_noise_batch": "the other languages get the batch calls with a later task",
+        "rm_astroobs_airmass_plane_parallel_batch": batch_reason,
+        "rm_astroobs_observed_magnitude_batch": batch_reason,
+        "rm_astroobs_signal_to_noise_batch": batch_reason,
     }
     protos = [p for p in protos if "rm_astroobs_" + p.name not in added]
     return {

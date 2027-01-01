@@ -1,4 +1,1 @@
 function	f64	f32	uncertain	ratio	integer	formula	example	reason
-airmass_plane_parallel_batch	yes	rounded	-	rounded	yes		?	?
-observed_magnitude_batch	yes	rounded	-	rounded	yes		?	?
-signal_to_noise_batch	yes	rounded	-	rounded	yes		?	?
