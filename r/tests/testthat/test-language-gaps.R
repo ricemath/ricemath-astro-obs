@@ -49,6 +49,8 @@ test_that("R dust settings names retain the explicit curve results", {
   path <- file.path("..", "..", "..", "tests", "data", "spectrum.tsv")
   rows <- read.delim(path, comment.char = "#", check.names = FALSE)
   wavelengths <- rows$a1[rows[["function"]] == "air_refractivity" & rows$set == "ciddor"] / 10000
+  # Use the common wavelength domain of all three curves.
+  wavelengths <- wavelengths[wavelengths >= 0.12 & wavelengths <= 2.20]
   expect_gt(length(wavelengths), 0L)
   for (curve in c(0, 1, 2)) {
     s <- settings_new()
