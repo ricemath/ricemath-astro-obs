@@ -107,3 +107,6 @@ the other side) is not a seam.
 ## COBOL
 
 Each function of this scope has a `-U` entry in `cobol/` (program `RMUNC64`, copybook `RMASTROU.cpy`). The test `tests/cobol_uncertain_coverage.rs` (in the gate) fails when a function with a `_u` or `_propagate` form in `capi/include/` has no entry; its list of functions that cannot have one is empty. The page is `docs/cobol.md`.
+| `airmass_plane_parallel_batch` | batch | not in scope | takes arrays (slices); the batch call of `airmass_plane_parallel`; row written by hand | | |
+| `observed_magnitude_batch` | batch | not in scope | takes arrays (slices); the batch call of `observed_magnitude`; row written by hand | | |
+| `signal_to_noise_batch` | batch | not in scope | takes arrays (slices); the batch call of `signal_to_noise`; row written by hand | | |

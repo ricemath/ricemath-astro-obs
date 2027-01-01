@@ -61,7 +61,7 @@ type Outcome = Result<Result<Option<(usize, Error)>, Error>, ()>;
 
 fn convert(r: Outcome, params: &[&str]) -> Result<(), (Fault, Option<usize>)> {
     match r {
-        Err(_) => Err((
+        Err(()) => Err((
             Fault {
                 code: RM_ASTROOBS_PANIC,
                 field: "",
