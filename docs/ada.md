@@ -2307,6 +2307,10 @@ P : constant Unc.Propagated := Dawes_Limit (Unc.Make (100.0, 1.0));
 
 `Image (P)` and `Note (P)` give an empty string, or `near_limit: aperture` when the input is within two deviations of its limit. `Unc.Make` raises `Bad_Std_Dev` for a negative, infinite or NaN deviation; a plain failure raises `Plain_Error` with the plain message.
 
+Not in this language: airmass_plane_parallel_batch, observed_magnitude_batch, signal_to_noise_batch.
+
+The batch calls are available in Rust, C and Python.
+
 ## Release notes
 
 - 0.1.1: the Ada package has all functions of the Rust library, the checked example and the Alire entry.

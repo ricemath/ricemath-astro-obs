@@ -3963,6 +3963,53 @@ A function that the report does not list has its own tests in the repository, bu
 
 Not in this language: dawes_limit, seeing_fwhm_fried, seeing_fwhm_power, airmass_young_irvine, airmass_hardie, airmass_rozenberg, airmass_kasten_young, airmass_young, airmass_pickering
 
+## Batch calls
+
+Include `ricemath_astroobs_batch.h` for these calls. Each call writes to a caller-owned output array. An invalid element becomes NaN; the return code and error detail identify the first invalid element.
+
+### airmass_plane_parallel_batch
+
+**In plain words:** Gives the flat-sheet airmass for a slice of zenith distances.
+
+**More detail:** Each element of `out` has the same bits as the plain call `airmass_plane_parallel` gives for the same row. An invalid row gets NaN, and the call returns the index of the first such row with the error of the plain call. The slices must have the same length, or the call returns an error.
+
+**How it fits:** Use it to fill a whole table at once instead of calling [airmass_plane_parallel](#airmass_plane_parallel) in a loop.
+
+**Inputs:**
+- `zenith`: zenith distances in radians.
+- `out`: result slice of the same length.
+
+**Result:** `Ok(None)` when every row is valid, else `Ok(Some((index, error)))` for the first invalid row.
+**Sources:** same method and sources as `airmass_plane_parallel`.
+
+### observed_magnitude_batch
+
+**In plain words:** Gives the observed magnitude for each row of three slices.
+
+**More detail:** Each element of `out` has the same bits as the plain call `observed_magnitude` gives for the same row. An invalid row gets NaN, and the call returns the index of the first such row with the error of the plain call. The slices must have the same length, or the call returns an error.
+
+**How it fits:** Use it to fill a whole table at once instead of calling [observed_magnitude](#observed_magnitude) in a loop.
+
+**Inputs:**
+- The slices of the inputs of `observed_magnitude`, then `out`.
+
+**Result:** `Ok(None)` when every row is valid, else `Ok(Some((index, error)))` for the first invalid row.
+**Sources:** same method and sources as `observed_magnitude`.
+
+### signal_to_noise_batch
+
+**In plain words:** Gives the signal to noise for each row of six slices.
+
+**More detail:** Each element of `out` has the same bits as the plain call `signal_to_noise` gives for the same row. An invalid row gets NaN, and the call returns the index of the first such row with the error of the plain call. The slices must have the same length, or the call returns an error.
+
+**How it fits:** Use it to fill a whole table at once instead of calling [signal_to_noise](#signal_to_noise) in a loop.
+
+**Inputs:**
+- The slices of the inputs of `signal_to_noise`, then `out`.
+
+**Result:** `Ok(None)` when every row is valid, else `Ok(Some((index, error)))` for the first invalid row.
+**Sources:** same method and sources as `signal_to_noise`.
+
 ## Release notes
 
 Newest first. Only changes that a C user can see are listed. The full list is in [CHANGELOG.md](https://github.com/ricemath/ricemath-astro-obs/blob/main/CHANGELOG.md).

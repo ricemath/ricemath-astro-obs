@@ -1172,6 +1172,10 @@ The types are: `flux_density_jy` is `real(c_double), intent(in)`; `wavelength` i
 
 Not in this language: `dust_extinction_ratio_with`, `dust_extinction_coefficient_with`, `dust_extinction_magnitude_with`, `stellar_colour_excess_with`, `air_refractivity_with`, `air_wavelength_from_vacuum_with`, `vacuum_wavelength_from_air_with`, `velocity_from_redshift_with`, `redshift_from_velocity_with`, `velocity_from_wavelength_with`, `ab_magnitude_with`, `flux_density_from_ab_with`, `st_magnitude_with`, `flux_density_from_st_with`, `dawes_limit_with`, `seeing_fwhm_fried_with`, `seeing_fwhm_power_with`, `rayleigh_optical_depth_with`.
 
+Not in this language: airmass_plane_parallel_batch, observed_magnitude_batch, signal_to_noise_batch.
+
+The batch calls are available in Rust, C and Python.
+
 ## Release notes
 
 This page names every function of the Fortran module: a section for each one, and one line for the functions that this language does not have.
