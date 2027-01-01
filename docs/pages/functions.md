@@ -2514,6 +2514,15 @@ A number that names nothing is an `InvalidInput` error with the field `curve`, `
 
 ## Functions that use the settings
 
+Perl calls the 18 scalar `_with` forms below under their plain names with a last
+argument `{ settings => $settings }`; see the [Perl README](../../perl/README.md#settings).
+For `dust_extinction_magnitude_with_u`, `dust_extinction_magnitude_with_propagate`,
+`stellar_colour_excess_with_u` and `stellar_colour_excess_with_propagate`, pass the
+colour excess as `{ value => $value, std_dev => $sd }` with that settings option.
+The Perl result includes the value, standard deviation and one-entry gradient.
+`Math::RiceMath::AstroObs::Settings->align` and `->key_count` expose the native
+settings alignment and number of keys.
+
 The module `settings` holds the record `Settings`; see [the settings page](settings.md). Each function here is the plain function of the same name without `_with`, with the curve, set, convention or number taken from the record. With `Settings::DEFAULT` it gives the same bits as the plain function. The functions are in the modules of the plain functions; they are not re-exported at the crate root.
 
 ### dust_extinction_ratio_with
