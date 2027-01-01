@@ -7,7 +7,7 @@ distance_from_modulus	yes	native	yes	rounded	yes		5.0_f64
 absolute_magnitude	yes	native	yes	rounded	yes		12.0_f64, 100.0	
 magnitude_per_pixel	yes	native	yes	rounded	yes		21.0_f64, 4.0	
 count_rate	yes	native	yes	rounded	yes		20.0_f64, 25.0	
-magnitude_total	yes	native	-	rounded	yes		&[12.0_f64; 4]	uncertain: to do
+magnitude_total	yes	native	-	rounded	yes		&[12.0_f64; 4]	
 surface_brightness	yes	native	yes	rounded	yes		20.0_f64, 4.0	
 apparent_magnitude	yes	native	yes	rounded	yes		5.0_f64, 100.0	
 magnitude_error_from_snr	yes	native	yes	rounded	yes		100.0_f64	
