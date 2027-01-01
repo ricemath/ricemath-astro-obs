@@ -88,6 +88,7 @@ contains
       read (cells(6), *) want
       detail = astroobs_error_detail()
       call call_by_name(64, trim(cells(1)), n, a(1:n), res, status, detail, known)
+      call settings_row(trim(cells(1)), trim(cells(2)), a, want, bad)
       rows = rows + 1
       if (.not. known .or. status /= astroobs_ok) then
         nbad = nbad + 1
@@ -101,6 +102,65 @@ contains
     print "(a,i0,a,i0)", "spectrum_replay spectrum.tsv: rows=", rows, " failed=", nbad
     if (nbad > 0 .or. rows < 100) bad = bad + 1
   end subroutine replay
+
+  !> Replay the same oracle rows through the settings-selected spectrum exports.
+  subroutine settings_row(name, selection, a, want, bad)
+    character(len=*), intent(in) :: name, selection
+    real(c_double), intent(in) :: a(:), want
+    integer, intent(inout) :: bad
+    type(astroobs_settings) :: settings
+    real(c_double) :: got
+    integer(c_int32_t) :: status
+    character(len=32) :: chosen
+    call settings_default(settings, status)
+    if (status /= astroobs_ok) error stop 'settings default'
+    select case (selection)
+    case ('ciddor')
+      chosen = 'ciddor1996'
+    case ('peck')
+      chosen = 'peck_reeder1972'
+    case ('edlen')
+      chosen = 'edlen1953'
+    case ('iugg')
+      chosen = 'iugg1999'
+    case default
+      chosen = selection
+    end select
+    select case (name)
+    case ('air_refractivity')
+      call settings_set_named(settings, 'air_index', trim(chosen), status)
+      if (status /= astroobs_ok) error stop 'selection'
+      call air_refractivity_with(settings, a(2), got, status)
+    case ('air_wavelength_from_vacuum')
+      call settings_set_named(settings, 'air_index', trim(chosen), status)
+      if (status /= astroobs_ok) error stop 'selection'
+      call air_wavelength_from_vacuum_with(settings, a(2), got, status)
+    case ('vacuum_wavelength_from_air')
+      call settings_set_named(settings, 'air_index', trim(chosen), status)
+      if (status /= astroobs_ok) error stop 'selection'
+      call vacuum_wavelength_from_air_with(settings, a(2), got, status)
+    case ('velocity_from_redshift')
+      call settings_set_named(settings, 'velocity_convention', trim(chosen), status)
+      if (status /= astroobs_ok) error stop 'selection'
+      call velocity_from_redshift_with(settings, a(2), got, status)
+    case ('redshift_from_velocity')
+      call settings_set_named(settings, 'velocity_convention', trim(chosen), status)
+      if (status /= astroobs_ok) error stop 'selection'
+      call redshift_from_velocity_with(settings, a(2), got, status)
+    case ('velocity_from_wavelength')
+      call settings_set_named(settings, 'velocity_convention', trim(chosen), status)
+      if (status /= astroobs_ok) error stop 'selection'
+      call velocity_from_wavelength_with(settings, a(2), a(3), got, status)
+    case default
+      return
+    end select
+    if (status /= astroobs_ok) then
+      bad = bad + 1
+    else if (.not. close(got, want, 1.0e-13_c_double)) then
+      bad = bad + 1
+      print *, 'FAIL settings spectrum ', name, got, want
+    end if
+  end subroutine settings_row
 
   logical function close(got, want, tol)
     real(c_double), intent(in) :: got, want, tol
