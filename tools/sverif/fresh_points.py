@@ -87,6 +87,8 @@ def load() -> tuple:
             cells = line.split("\t")
             if header is None:
                 header = cells
+                if "variant" not in header or "error" not in header:
+                    break  # other table layout: not a plain-result table
                 continue
             row = dict(zip(header, cells, strict=True))
             args = [float(row[f"a{i}"]) for i in range(1, 9) if row[f"a{i}"] != "-"]

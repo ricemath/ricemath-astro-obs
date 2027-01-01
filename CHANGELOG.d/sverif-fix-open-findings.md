@@ -1,0 +1,1 @@
+- Tools: `tools/sverif/fresh_points.py` reads only plain-result tables, and `tests/sverif/generated/fresh_points.tsv` now holds route X values (227 admitted). Library results do not change.
