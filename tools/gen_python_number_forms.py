@@ -24,7 +24,7 @@ def outputs() -> dict[Path, str]:
         if not prototype:
             omissions.append(
                 f"- `{name}`: all forms; the present Python API has no separate name "
-                "for this settings or internal entry point. Use `settings=` on the plain name."
+                "for this internal entry point; use `fractions.Fraction` for exact ratios."
             )
             continue
         params = prototype.split(", ")[:-2]

@@ -43,13 +43,15 @@ ROWS = list(
 BOUND = [r for r in ROWS if r["function"] in FORMS and not r["function"].endswith("_with")]
 
 
-def _value(node: ast.AST) -> object:
+def _value(node: ast.AST, names: dict[str, object] | None = None) -> object:
+    if isinstance(node, ast.Name) and names is not None:
+        return names[node.id]
     if isinstance(node, ast.Constant):
         return Fraction(str(node.value))
     if isinstance(node, ast.List):
-        return [_value(n) for n in node.elts]
+        return [_value(n, names) for n in node.elts]
     if isinstance(node, ast.UnaryOp) and isinstance(node.op, ast.USub):
-        return -_value(node.operand)
+        return -_value(node.operand, names)
     if isinstance(node, ast.BinOp):
         operation = {
             ast.Add: operator.add,
@@ -57,7 +59,7 @@ def _value(node: ast.AST) -> object:
             ast.Mult: operator.mul,
             ast.Div: operator.truediv,
         }[type(node.op)]
-        return operation(_value(node.left), _value(node.right))
+        return operation(_value(node.left, names), _value(node.right, names))
     message = f"unsupported catalogue expression: {ast.dump(node)}"
     raise ValueError(message)
 
@@ -102,6 +104,8 @@ def test_catalogue_forms(row: dict[str, str]) -> None:
         )
         if exact:
             assert isinstance(actual, Fraction)
+            formula = ast.parse(row["formula"], mode="eval").body
+            assert actual == _value(formula, dict(zip(parameters, args, strict=True)))
             assert float(actual) == pytest.approx(expected)
         else:
             assert _bits(actual) == _bits(expected)
@@ -218,3 +222,18 @@ def test_numpy_array_dispatch_and_checked_list_conversion() -> None:
     assert _bits(astro.magnitude_total(values)) == _bits(astro.magnitude_total_f32(values))
     with pytest.raises(ValueError, match="representable"):
         astro.magnitude_total([2**53 + 1])
+
+
+@pytest.mark.parametrize(
+    "name", [n for n, form in FORMS.items() if form[2] and not form[4] and not n.endswith("_with")]
+)
+def test_each_rounded_form_rejects_large_integer(name: str) -> None:
+    """Every rounded ratio checks a large integer before the physical domain checks."""
+    row = next(r for r in ROWS if r["function"] == name)
+    args = _example(row)
+    parameters = list(inspect.signature(getattr(astro, name)).parameters)
+    real = FORMS[name][0]
+    args = [v if key in real else int(v) for key, v in zip(parameters, args, strict=True)]
+    args[next(i for i, key in enumerate(parameters) if key in real)] = 2**53 + 1
+    with pytest.raises(astro.InvalidInputError):
+        getattr(astro, name)(*args)

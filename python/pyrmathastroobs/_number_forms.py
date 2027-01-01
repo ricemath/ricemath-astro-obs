@@ -29,9 +29,9 @@ def _is_array(value: object) -> bool:
     return isinstance(value, Sequence) or (numpy is not None and isinstance(value, numpy.ndarray))
 
 
-def _selector(key: str, value: Any) -> ctypes.c_void_p | ctypes.c_int32:
+def _selector(key: str, value: object) -> ctypes.c_void_p | ctypes.c_int32:
     if key == "used":
-        return ctypes.cast(value.block_, ctypes.c_void_p)
+        return ctypes.cast(getattr(value, "block_", None), ctypes.c_void_p)
     return ctypes.c_int32(value)
 
 
@@ -72,8 +72,24 @@ def _native_call(symbol: str, values: list[Any], *, exact: bool, single: bool) -
     ]
     function.restype = ctypes.c_int32
     out, detail = scalar(), Detail()
-    check(function(*values, ctypes.byref(out), ctypes.byref(detail)), detail)
+    code = function(*values, ctypes.byref(out), ctypes.byref(detail))
+    try:
+        check(code, detail)
+    except ValueError as error:
+        _raise_backend_error(error)
+    except ArithmeticError as error:
+        _raise_backend_error(error)
     return Fraction(out.num, out.den) if exact else out.value
+
+
+def _raise_backend_error(error: Exception) -> None:
+    package = sys.modules[__package__]
+    error_type = vars(package).get(type(error).__name__, type(error))
+    if error_type is type(error):
+        raise error
+    fields = ("expected", "found", "index", "expected_value", "found_value")
+    numbers = {key: getattr(error, key) for key in fields}
+    raise error_type(error.status, error.name, error.reason, **numbers) from None
 
 
 def _wrap(plain: Callable[..., Any], name: str) -> Callable[..., Any]:

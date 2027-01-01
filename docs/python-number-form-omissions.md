@@ -9,4 +9,4 @@
 - `ozone_cross_section_interpolated` (i64): the C array ABI has no ratio or integer form; it accepts float arrays.
 - `ozone_optical_depth_from_table` (ratio): the C array ABI has no ratio or integer form; it accepts float arrays.
 - `ozone_optical_depth_from_table` (i64): the C array ABI has no ratio or integer form; it accepts float arrays.
-- `fraction`: all forms; the present Python API has no separate name for this settings or internal entry point. Use `settings=` on the plain name.
+- `fraction`: all forms; the present Python API has no separate name for this internal entry point; use `fractions.Fraction` for exact ratios.
