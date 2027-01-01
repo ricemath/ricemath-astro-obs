@@ -19,7 +19,12 @@ fn read(path: &str) -> String {
 /// The C names of the header (without the prefix), each with its `_f32` form when it has one.
 fn header_functions(header: &str) -> Vec<(String, bool)> {
     let mut names: Vec<(String, bool)> = Vec::new();
+    // The forms of these languages come with their own tasks.
+    let additions = read("capi/include/number_forms.inc");
     for line in header.lines() {
+        if additions.lines().any(|added| added == line) {
+            continue;
+        }
         let Some(rest) = line.strip_prefix("int32_t rm_astroobs_") else {
             continue;
         };

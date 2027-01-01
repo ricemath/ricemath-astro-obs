@@ -20,10 +20,12 @@ PROTO = re.compile(r"^int32_t rm_astroobs_(\w+)\((.*)\);$")
 
 def parse() -> list[dict]:
     """Return one record per C function with a lane (f64 or f32)."""
+    sys.path.insert(0, str(ROOT / "tools"))
+    added = __import__("gen_c_number_forms").added_names()
     funcs = []
     for line in HEADER.read_text().splitlines():
         m = PROTO.match(line)
-        if not m or m.group(1) == "error_kind":
+        if not m or m.group(1) == "error_kind" or "rm_astroobs_" + m.group(1) in added:
             continue
         name, params = m.group(1), [p.strip() for p in m.group(2).split(", ")]
         lane = "f32" if name.endswith("_f32") else "f64"

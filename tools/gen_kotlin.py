@@ -3,6 +3,7 @@
 Use `python3 -I tools/gen_kotlin.py` to write the files, `--check` to compare them.
 The wrapper reads the Java sources and the C headers; it does no calculation.
 """
+
 from __future__ import annotations
 
 import importlib
@@ -26,47 +27,98 @@ END = "<!-- END GENERATED FUNCTION TABLE -->"
 HEAD = "// DO NOT EDIT: written by tools/gen_kotlin.py from the Java sources and the C headers.\n"
 PKG = "package com.ricemath.astroobs.kotlin\n\n"
 TYPES = {
-    "double": "Double", "float": "Float", "int": "Int", "long": "Long", "boolean": "Boolean",
-    "double[]": "DoubleArray", "float[]": "FloatArray", "double[][]": "Array<DoubleArray>",
-    "String": "String", "LineFit": "LineFit", "LineFitF32": "LineFitF32",
-    "Measured": "Measured", "MeasuredResult": "MeasuredResult",
-    "Settings": "Settings", "AstroObs.LineFit": "LineFit",
+    "double": "Double",
+    "float": "Float",
+    "int": "Int",
+    "long": "Long",
+    "boolean": "Boolean",
+    "double[]": "DoubleArray",
+    "float[]": "FloatArray",
+    "double[][]": "Array<DoubleArray>",
+    "String": "String",
+    "LineFit": "LineFit",
+    "LineFitF32": "LineFitF32",
+    "Measured": "Measured",
+    "MeasuredResult": "MeasuredResult",
+    "Settings": "Settings",
+    "AstroObs.LineFit": "LineFit",
     "AstroObs.LineFitF32": "LineFitF32",
     "AstroObsException.Kind": "ErrorKind",
 }
 SETTINGS_FUNCTIONS = (
-    ("settings_default", "defaultSettings", "fun defaultSettings(): Settings = Settings()",
-     "Make settings that hold the default value of each key."),
-    ("settings_get", "value", "fun Settings.value(key: String): Any = get(key)",
-     "Read the value of a key: a number, or the name of a named key."),
+    (
+        "settings_default",
+        "defaultSettings",
+        "fun defaultSettings(): Settings = Settings()",
+        "Make settings that hold the default value of each key.",
+    ),
+    (
+        "settings_get",
+        "value",
+        "fun Settings.value(key: String): Any = get(key)",
+        "Read the value of a key: a number, or the name of a named key.",
+    ),
     ("settings_get_named", "value", "", "Read the name of a named key through `value`."),
-    ("settings_set", "setNumber",
-     "fun Settings.setNumber(key: String, value: Double) = set(key, value)",
-     "Set a number key."),
-    ("settings_set_named", "setName",
-     "fun Settings.setName(key: String, name: String) = setNamed(key, name)",
-     "Set a named key, for example a curve name."),
-    ("settings_apply_yaml", "applyYamlText",
-     "fun Settings.applyYamlText(text: String): Long = applyYaml(text)",
-     "Apply settings text in YAML form and return the count of keys set."),
-    ("settings_apply_env_text", "applyEnvironmentText",
-     "fun Settings.applyEnvironmentText(text: String): Long = applyEnvText(text)",
-     "Apply settings text in environment form and return the count of keys set."),
-    ("settings_apply_env_var", "applyEnvironmentVariable",
-     ("fun Settings.applyEnvironmentVariable(name: String, value: String): Boolean =\n"
-      "    applyEnvVar(name, value)"),
-     "Apply one environment variable; return true when the library knows its name."),
-    ("settings_write_yaml", "toYaml", "fun Settings.toYaml(): String = yaml()",
-     "Write the settings as YAML text."),
-    ("settings_fingerprint", "fingerprintValue",
-     "fun Settings.fingerprintValue(): Long = fingerprint()",
-     "Return the fingerprint of the settings."),
-    ("settings_validate", "validateSettings", "fun Settings.validateSettings() = validate()",
-     "Check the settings and throw an error when they are not valid."),
-    ("settings_info", "describeKeys",
-     ("fun Settings.describeKeys(): Map<String, com.ricemath.astroobs.Settings.Entry> =\n"
-      "    describe()"),
-     "Describe each key: its value, its standard deviation and its source."),
+    (
+        "settings_set",
+        "setNumber",
+        "fun Settings.setNumber(key: String, value: Double) = set(key, value)",
+        "Set a number key.",
+    ),
+    (
+        "settings_set_named",
+        "setName",
+        "fun Settings.setName(key: String, name: String) = setNamed(key, name)",
+        "Set a named key, for example a curve name.",
+    ),
+    (
+        "settings_apply_yaml",
+        "applyYamlText",
+        "fun Settings.applyYamlText(text: String): Long = applyYaml(text)",
+        "Apply settings text in YAML form and return the count of keys set.",
+    ),
+    (
+        "settings_apply_env_text",
+        "applyEnvironmentText",
+        "fun Settings.applyEnvironmentText(text: String): Long = applyEnvText(text)",
+        "Apply settings text in environment form and return the count of keys set.",
+    ),
+    (
+        "settings_apply_env_var",
+        "applyEnvironmentVariable",
+        (
+            "fun Settings.applyEnvironmentVariable(name: String, value: String): Boolean =\n"
+            "    applyEnvVar(name, value)"
+        ),
+        "Apply one environment variable; return true when the library knows its name.",
+    ),
+    (
+        "settings_write_yaml",
+        "toYaml",
+        "fun Settings.toYaml(): String = yaml()",
+        "Write the settings as YAML text.",
+    ),
+    (
+        "settings_fingerprint",
+        "fingerprintValue",
+        "fun Settings.fingerprintValue(): Long = fingerprint()",
+        "Return the fingerprint of the settings.",
+    ),
+    (
+        "settings_validate",
+        "validateSettings",
+        "fun Settings.validateSettings() = validate()",
+        "Check the settings and throw an error when they are not valid.",
+    ),
+    (
+        "settings_info",
+        "describeKeys",
+        (
+            "fun Settings.describeKeys(): Map<String, com.ricemath.astroobs.Settings.Entry> =\n"
+            "    describe()"
+        ),
+        "Describe each key: its value, its standard deviation and its source.",
+    ),
 )
 NOT_IN_JAVA = {
     "settings_size": "The Java Settings class uses the block size inside its own code.",
@@ -123,11 +175,17 @@ def parse_java(text: str) -> list[Method]:
     for index, m in enumerate(matches):
         doc, ret, name, params = m.groups()
         stop = matches[index + 1].start() if index + 1 < len(matches) else len(text)
-        body = text[m.end():stop]
+        body = text[m.end() : stop]
         c_names = re.findall(r'Native\.\w+\(\s*"([a-z0-9_]+)"', body)
-        found.append(Method(
-            name, ret, parse_params(params), camel_doc((doc or "").splitlines()), c_names,
-        ))
+        found.append(
+            Method(
+                name,
+                ret,
+                parse_params(params),
+                camel_doc((doc or "").splitlines()),
+                c_names,
+            )
+        )
     return found
 
 
@@ -174,8 +232,7 @@ def functions_file(methods: list[Method]) -> str:
 def types_file() -> str:
     """Write Types.kt with the names of the Java types."""
     return (
-        HEAD + PKG
-        + "/** A measured value and its standard deviation. */\n"
+        HEAD + PKG + "/** A measured value and its standard deviation. */\n"
         "typealias Measured = com.ricemath.astroobs.Measured\n\n"
         "/** Result of a call with measured inputs: value, standard deviation, warnings. */\n"
         "typealias MeasuredResult = com.ricemath.astroobs.MeasuredResult\n\n"
@@ -221,7 +278,11 @@ def tsv_text(methods: list[Method]) -> str:
     for name in header_names():
         if name in covered:
             continue
-        reason = (NUMBER_FORMS.REASON if "rm_astroobs_" + name in NUMBER_FORMS.added_names() else NOT_IN_JAVA.get(name))
+        reason = (
+            NUMBER_FORMS.REASON
+            if "rm_astroobs_" + name in NUMBER_FORMS.added_names()
+            else NOT_IN_JAVA.get(name)
+        )
         if reason is None:
             reason = MEASURED_REASON if re.search(r"_u$", name) else None
         if reason is None:
@@ -266,7 +327,8 @@ def table_text(methods: list[Method]) -> str:
     for m in methods:
         seen.setdefault(m.name, []).append(m)
     rows = [
-        "| Function | Forms | Inputs | Result |", "| --- | --- | --- | --- |",
+        "| Function | Forms | Inputs | Result |",
+        "| --- | --- | --- | --- |",
     ]
     for name, group in seen.items():
         kinds = sorted({_form(m) for m in group})
