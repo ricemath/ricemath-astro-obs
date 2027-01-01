@@ -5,7 +5,7 @@ st_magnitude	yes	native	yes	rounded	yes		1.0
 flux_density_from_st	yes	native	yes	rounded	yes		21.1	
 flux_nu_from_lambda	yes	native	yes	rounded	yes		1.0, 5000.0	
 flux_lambda_from_nu	yes	native	yes	rounded	yes		1.0, 5000.0	
-ab_magnitude_with	yes	rounded	-	rounded	yes		&Settings::DEFAULT, 3631.0	?
-flux_density_from_ab_with	yes	rounded	-	rounded	yes		&Settings::DEFAULT, 8.9	?
-st_magnitude_with	yes	rounded	-	rounded	yes		&Settings::DEFAULT, 3.63e-9	?
-flux_density_from_st_with	yes	rounded	-	rounded	yes		&Settings::DEFAULT, 0.0	?
+ab_magnitude_with	yes	rounded	yes	rounded	yes		&Settings::DEFAULT, 3631.0	
+flux_density_from_ab_with	yes	rounded	yes	rounded	yes		&Settings::DEFAULT, 8.9	
+st_magnitude_with	yes	rounded	yes	rounded	yes		&Settings::DEFAULT, 3.63e-9	
+flux_density_from_st_with	yes	rounded	yes	rounded	yes		&Settings::DEFAULT, 0.0	

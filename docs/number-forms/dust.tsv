@@ -1,11 +1,11 @@
 function	f64	f32	uncertain	ratio	integer	formula	example	reason
-dust_extinction_ratio	yes	rounded	-	rounded	yes		&crate::dust::CCM89.into(), 1.0 / 1.82, 3.1	?
-dust_extinction_coefficient	yes	rounded	-	rounded	yes		&crate::dust::CCM89.into(), 0.55, 3.1	?
-dust_extinction_magnitude	yes	rounded	-	rounded	yes		&crate::dust::CCM89.into(), 0.55, 3.1, 0.1	?
-flux_corrected_for_extinction	yes	rounded	-	rounded	yes		1.0, 2.5	?
-colour_excess_from_line_ratio	yes	rounded	-	rounded	yes		2.86, 2.86, 2.5, 3.6	?
-stellar_colour_excess	yes	rounded	-	rounded	yes		1.0, 0.44	?
-dust_extinction_ratio_with	yes	rounded	-	rounded	yes		&Settings::DEFAULT, 0.55	?
-dust_extinction_coefficient_with	yes	rounded	-	rounded	yes		&Settings::DEFAULT, 0.55	?
+dust_extinction_ratio	yes	rounded	yes	rounded	yes		&crate::dust::CCM89.into(), 1.0 / 1.82, 3.1	
+dust_extinction_coefficient	yes	rounded	yes	rounded	yes		&crate::dust::CCM89.into(), 0.55, 3.1	
+dust_extinction_magnitude	yes	rounded	yes	rounded	yes		&crate::dust::CCM89.into(), 0.55, 3.1, 0.1	
+flux_corrected_for_extinction	yes	rounded	yes	rounded	yes		1.0, 2.5	
+colour_excess_from_line_ratio	yes	rounded	yes	rounded	yes		2.86, 2.86, 2.5, 3.6	
+stellar_colour_excess	yes	rounded	yes	rounded	yes		1.0, 0.44	
+dust_extinction_ratio_with	yes	rounded	yes	rounded	yes		&Settings::DEFAULT, 0.55	
+dust_extinction_coefficient_with	yes	rounded	yes	rounded	yes		&Settings::DEFAULT, 0.55	
 dust_extinction_magnitude_with	yes	rounded	yes	rounded	yes		&Settings::DEFAULT, 0.55, 0.1	
 stellar_colour_excess_with	yes	rounded	yes	rounded	yes		&Settings::DEFAULT, 1.0	

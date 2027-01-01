@@ -1,9 +1,9 @@
 function	f64	f32	uncertain	ratio	integer	formula	example	reason
 airmass_plane_parallel	yes	native	yes	rounded	yes		0.5	
 airmass_spherical	yes	native	yes	rounded	yes		0.0_f64, 6371.0 / 8.4	
-airmass_young_irvine	yes	native	-	rounded	yes		0.0_f64	?
-airmass_hardie	yes	native	-	rounded	yes		0.0_f64	?
-airmass_rozenberg	yes	native	-	rounded	yes		0.5	?
-airmass_kasten_young	yes	native	-	rounded	yes		0.5	?
-airmass_young	yes	native	-	rounded	yes		0.0_f64	?
-airmass_pickering	yes	native	-	rounded	yes		0.0_f64	?
+airmass_young_irvine	yes	native	yes	rounded	yes		0.0_f64	
+airmass_hardie	yes	native	yes	rounded	yes		0.0_f64	
+airmass_rozenberg	yes	native	yes	rounded	yes		0.5	
+airmass_kasten_young	yes	native	yes	rounded	yes		0.5	
+airmass_young	yes	native	yes	rounded	yes		0.0_f64	
+airmass_pickering	yes	native	yes	rounded	yes		0.0_f64	
