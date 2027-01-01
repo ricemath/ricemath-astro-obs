@@ -179,7 +179,7 @@ _, functions = parse(header)
 assert [name for name, _, _ in functions] == [
     'rm_astroobs_plate_scale', 'rm_astroobs_dust_extinction_ratio'
 ], functions
-assert all(count == 1 for _, count, _ in functions), functions
+assert [count for _, count, _ in functions] == [1, 2], functions
 "#;
     let out = Command::new("python3")
         .current_dir(root())

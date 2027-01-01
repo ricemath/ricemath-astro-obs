@@ -70,7 +70,13 @@ def parse_header(text: str) -> tuple[list[tuple[str, str]], list[tuple[str, int,
     """Return constants and the function names that take scalars or arrays of one float type."""
     consts = re.findall(r"#define (RM_ASTROOBS_\w+) U?INT32_C\((\d+)\)", text)
     funcs = []
-    for name, args in re.findall(r"int32_t (rm_astroobs_\w+)\(([^)]*)\);", text):
+    declarations = re.findall(r"int32_t (rm_astroobs_\w+)\(([^)]*)\);", text)
+    names = {name for name, _ in declarations}
+    for name, args in declarations:
+        # The forms of this language come with its own task.
+        plain, _, form = name.rpartition("_")
+        if form in {"ratio", "i64"} and plain in names:
+            continue
         if name.endswith("_f32") or name == "rm_astroobs_error_kind":
             continue
         parts = [a.strip() for a in args.split(",")]
