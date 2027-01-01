@@ -39,17 +39,36 @@ static int row_index(const char *name) {
     }
     return -1;
 }
-/* The number forms of this language come with their own task: leave out a name
-   that ends in _f32, _ratio or _i64 when its plain function has a row. */
+/* Settings consumers are excluded from worksheets: cells cannot own their opaque pointer.
+   A settings form must still name a declared settings function with a registered plain family. */
+static int settings_family(const char *name) {
+    size_t length = strlen(name);
+    static const char tail[] = "_with";
+    size_t suffix = sizeof(tail) - 1;
+    if (length <= suffix || strcmp(name + length - suffix, tail) != 0) { return 0; }
+    char plain[160];
+    (void)snprintf(plain, sizeof(plain), "%.*s", (int)(length - suffix), name);
+    if (row_index(plain) < 0) { return 0; }
+    FILE *header = fopen("capi/include/ricemath_astroobs_settings.h", "r");
+    if (header == NULL) { return 0; }
+    char line[2048];
+    char declared[160];
+    int found = 0;
+    while (fgets(line, sizeof(line), header) != NULL) {
+        if (sscanf(line, "int32_t rm_astroobs_%159[a-z_0-9](", declared) == 1 &&
+            strcmp(name, declared) == 0) { found = 1; break; }
+    }
+    return fclose(header) == 0 && found;
+}
+/* The number forms of this language come with their own task. */
 static int is_number_form(const char *name) {
-    if (strstr(name, "_f32") != NULL) { return 1; }
-    static const char *const tails[] = {"_ratio", "_i64"};
+    static const char *const tails[] = {"_f32", "_ratio", "_i64"};
     for (size_t i = 0; i < sizeof(tails) / sizeof(*tails); ++i) {
         size_t n = strlen(name);
         size_t m = strlen(tails[i]);
         if (n > m && strcmp(name + n - m, tails[i]) == 0) {
             char plain[160]; (void)snprintf(plain, sizeof(plain), "%.*s", (int)(n - m), name);
-            if (row_index(plain) >= 0) { return 1; }
+            if (row_index(plain) >= 0 || settings_family(plain)) { return 1; }
         }
     }
     return 0;
