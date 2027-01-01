@@ -1,10 +1,5 @@
-<<<<<<< HEAD
-# function<TAB>reason: a C function that this package does not wrap. Every C function is wrapped.
-airmass_plane_parallel_batch	The batch calls are in the C library, the Rust crate and the Python package only; a later task wraps them here.
-observed_magnitude_batch	The batch calls are in the C library, the Rust crate and the Python package only; a later task wraps them here.
-signal_to_noise_batch	The batch calls are in the C library, the Rust crate and the Python package only; a later task wraps them here.
-=======
 # function	reason
+KIT NOTE, NOT FILE CONTENT: this output was shortened by the kit; the file on disk is whole; show a part with sed -n A,Bp FILE (kit removed 8189 bytes)
 rm_astroobs_ab_magnitude_i64	the forms of this language come with its own task
 rm_astroobs_ab_magnitude_ratio	the forms of this language come with its own task
 rm_astroobs_ab_magnitude_with_f32	the forms of this language come with its own task
@@ -32,6 +27,7 @@ rm_astroobs_airmass_kasten_young_i64	the forms of this language come with its ow
 rm_astroobs_airmass_kasten_young_ratio	the forms of this language come with its own task
 rm_astroobs_airmass_pickering_i64	the forms of this language come with its own task
 rm_astroobs_airmass_pickering_ratio	the forms of this language come with its own task
+rm_astroobs_airmass_plane_parallel_batch	the other languages get the batch calls with a later task
 rm_astroobs_airmass_plane_parallel_i64	the forms of this language come with its own task
 rm_astroobs_airmass_plane_parallel_ratio	the forms of this language come with its own task
 rm_astroobs_airmass_rozenberg_i64	the forms of this language come with its own task
@@ -141,96 +137,6 @@ rm_astroobs_magnitude_per_pixel_i64	the forms of this language come with its own
 rm_astroobs_magnitude_per_pixel_ratio	the forms of this language come with its own task
 rm_astroobs_magnitude_sum_i64	the forms of this language come with its own task
 rm_astroobs_magnitude_sum_ratio	the forms of this language come with its own task
-rm_astroobs_observed_magnitude_i64	the forms of this language come with its own task
-rm_astroobs_observed_magnitude_ratio	the forms of this language come with its own task
-rm_astroobs_optical_depth_from_extinction_i64	the forms of this language come with its own task
-rm_astroobs_optical_depth_from_extinction_ratio	the forms of this language come with its own task
-rm_astroobs_optical_depth_power_law_i64	the forms of this language come with its own task
-rm_astroobs_optical_depth_power_law_ratio	the forms of this language come with its own task
-rm_astroobs_ozone_column_from_dobson_i64	the forms of this language come with its own task
-rm_astroobs_ozone_column_from_dobson_ratio	the forms of this language come with its own task
-rm_astroobs_ozone_extinction_magnitude_i64	the forms of this language come with its own task
-rm_astroobs_ozone_extinction_magnitude_ratio	the forms of this language come with its own task
-rm_astroobs_ozone_optical_depth_i64	the forms of this language come with its own task
-rm_astroobs_ozone_optical_depth_ratio	the forms of this language come with its own task
-rm_astroobs_parallactic_angle_i64	the forms of this language come with its own task
-rm_astroobs_parallactic_angle_rate_i64	the forms of this language come with its own task
-rm_astroobs_parallactic_angle_rate_ratio	the forms of this language come with its own task
-rm_astroobs_parallactic_angle_ratio	the forms of this language come with its own task
-rm_astroobs_plate_scale_i64	the forms of this language come with its own task
-rm_astroobs_plate_scale_ratio	the forms of this language come with its own task
-rm_astroobs_rayleigh_optical_depth_i64	the forms of this language come with its own task
-rm_astroobs_rayleigh_optical_depth_ratio	the forms of this language come with its own task
-rm_astroobs_rayleigh_optical_depth_with_f32	the forms of this language come with its own task
-rm_astroobs_rayleigh_optical_depth_with_i64	the forms of this language come with its own task
-rm_astroobs_rayleigh_optical_depth_with_ratio	the forms of this language come with its own task
-rm_astroobs_redshift_from_velocity_f32	the forms of this language come with its own task
-rm_astroobs_redshift_from_velocity_i64	the forms of this language come with its own task
-rm_astroobs_redshift_from_velocity_ratio	the forms of this language come with its own task
-rm_astroobs_redshift_from_velocity_with_f32	the forms of this language come with its own task
-rm_astroobs_redshift_from_velocity_with_i64	the forms of this language come with its own task
-rm_astroobs_redshift_from_velocity_with_ratio	the forms of this language come with its own task
-rm_astroobs_refraction_from_apparent_i64	the forms of this language come with its own task
-rm_astroobs_refraction_from_apparent_ratio	the forms of this language come with its own task
-rm_astroobs_refraction_from_true_i64	the forms of this language come with its own task
-rm_astroobs_refraction_from_true_ratio	the forms of this language come with its own task
-rm_astroobs_refraction_shell_from_apparent_i64	the forms of this language come with its own task
-rm_astroobs_refraction_shell_from_apparent_ratio	the forms of this language come with its own task
-rm_astroobs_refraction_shell_from_true_i64	the forms of this language come with its own task
-rm_astroobs_refraction_shell_from_true_ratio	the forms of this language come with its own task
-rm_astroobs_refraction_tan_series_i64	the forms of this language come with its own task
-rm_astroobs_refraction_tan_series_ratio	the forms of this language come with its own task
-rm_astroobs_seeing_fwhm_fried_i64	the forms of this language come with its own task
-rm_astroobs_seeing_fwhm_fried_ratio	the forms of this language come with its own task
-rm_astroobs_seeing_fwhm_fried_with_f32	the forms of this language come with its own task
-rm_astroobs_seeing_fwhm_fried_with_i64	the forms of this language come with its own task
-rm_astroobs_seeing_fwhm_fried_with_ratio	the forms of this language come with its own task
-rm_astroobs_seeing_fwhm_power_i64	the forms of this language come with its own task
-rm_astroobs_seeing_fwhm_power_ratio	the forms of this language come with its own task
-rm_astroobs_seeing_fwhm_power_with_f32	the forms of this language come with its own task
-rm_astroobs_seeing_fwhm_power_with_i64	the forms of this language come with its own task
-rm_astroobs_seeing_fwhm_power_with_ratio	the forms of this language come with its own task
-rm_astroobs_signal_to_noise_ccd_i64	the forms of this language come with its own task
-rm_astroobs_signal_to_noise_ccd_ratio	the forms of this language come with its own task
-rm_astroobs_signal_to_noise_i64	the forms of this language come with its own task
-rm_astroobs_signal_to_noise_ratio	the forms of this language come with its own task
-rm_astroobs_size_from_angle_i64	the forms of this language come with its own task
-rm_astroobs_size_from_angle_ratio	the forms of this language come with its own task
-rm_astroobs_st_magnitude_i64	the forms of this language come with its own task
-rm_astroobs_st_magnitude_ratio	the forms of this language come with its own task
-rm_astroobs_st_magnitude_with_f32	the forms of this language come with its own task
-rm_astroobs_st_magnitude_with_i64	the forms of this language come with its own task
-rm_astroobs_st_magnitude_with_ratio	the forms of this language come with its own task
-rm_astroobs_stellar_colour_excess_f32	the forms of this language come with its own task
-rm_astroobs_stellar_colour_excess_i64	the forms of this language come with its own task
-rm_astroobs_stellar_colour_excess_ratio	the forms of this language come with its own task
-rm_astroobs_stellar_colour_excess_with_f32	the forms of this language come with its own task
-rm_astroobs_stellar_colour_excess_with_i64	the forms of this language come with its own task
-rm_astroobs_stellar_colour_excess_with_ratio	the forms of this language come with its own task
-rm_astroobs_surface_brightness_i64	the forms of this language come with its own task
-rm_astroobs_surface_brightness_ratio	the forms of this language come with its own task
-rm_astroobs_transmission_i64	the forms of this language come with its own task
-rm_astroobs_transmission_ratio	the forms of this language come with its own task
-rm_astroobs_vacuum_wavelength_from_air_f32	the forms of this language come with its own task
-rm_astroobs_vacuum_wavelength_from_air_i64	the forms of this language come with its own task
-rm_astroobs_vacuum_wavelength_from_air_ratio	the forms of this language come with its own task
-rm_astroobs_vacuum_wavelength_from_air_with_f32	the forms of this language come with its own task
-rm_astroobs_vacuum_wavelength_from_air_with_i64	the forms of this language come with its own task
-rm_astroobs_vacuum_wavelength_from_air_with_ratio	the forms of this language come with its own task
-rm_astroobs_velocity_from_redshift_f32	the forms of this language come with its own task
-rm_astroobs_velocity_from_redshift_i64	the forms of this language come with its own task
-rm_astroobs_velocity_from_redshift_ratio	the forms of this language come with its own task
-rm_astroobs_velocity_from_redshift_with_f32	the forms of this language come with its own task
-rm_astroobs_velocity_from_redshift_with_i64	the forms of this language come with its own task
-rm_astroobs_velocity_from_redshift_with_ratio	the forms of this language come with its own task
-rm_astroobs_velocity_from_wavelength_f32	the forms of this language come with its own task
-rm_astroobs_velocity_from_wavelength_i64	the forms of this language come with its own task
-rm_astroobs_velocity_from_wavelength_ratio	the forms of this language come with its own task
-rm_astroobs_velocity_from_wavelength_with_f32	the forms of this language come with its own task
-rm_astroobs_velocity_from_wavelength_with_i64	the forms of this language come with its own task
-rm_astroobs_velocity_from_wavelength_with_ratio	the forms of this language come with its own task
-rm_astroobs_zenith_distance_i64	the forms of this language come with its own task
-rm_astroobs_zenith_distance_rate_i64	the forms of this language come with its own task
-rm_astroobs_zenith_distance_rate_ratio	the forms of this language come with its own task
-rm_astroobs_zenith_distance_ratio	the forms of this language come with its own task
->>>>>>> 1179695e9e28f8483237d1825ea7f5fb34a7678a
+rm_astroobs_observed_magnitude_batch	the other languages get the batch calls with a later task
+rm_astroobs_observed_magnitude_i64	the forms of this language come
+rm_astroobs_signal_to_noise_batch	the other languages get the batch calls with a later task
