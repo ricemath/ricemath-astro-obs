@@ -12,6 +12,14 @@ The core crate has no file access and does not read the environment, and it allo
 
 The functions that use the settings are the `_with` functions; see [the function page](functions.md). With `Settings::DEFAULT` each gives the same bits as the plain function.
 
+The native Excel XLL exposes schema metadata through `ASTROOBS.VERSION()`,
+`ASTROOBS.SETTINGS_ALIGN()`, `ASTROOBS.SETTINGS_KEY_COUNT()` and
+`ASTROOBS.SETTINGS_INFO(index)`. The index is zero based; the last function spills ten fields
+(kind, default value, min, max, key, default name, unit, citation, locator, text).
+Worksheet cells cannot own the opaque C settings block, so these calls do not create or mutate
+settings. See [the XLL reference](../excel-xll.md#settings) and
+[the technical exclusions](../language-coverage.md).
+
 ## The keys
 
 The ranges are wide limits against a typing error, not measured limits. A value outside its range is an error.
@@ -120,3 +128,14 @@ RICEMATH_ASTROOBS_STELLAR_TO_NEBULAR_SD=1/8
 | `DuplicateKey` | a key that occurs two times (range: the second key) |
 | `DuplicateSection` | the section `astroobs` occurs two times (range: the second name) |
 | `NotSupported` | correct YAML outside the subset: a list, a flow mapping, an anchor, an alias, a tag, a multi-line string |
+
+## Ada names
+
+In `Ricemath_Astro_Obs.Settings`, `Get_Value` reads a number and `Get_Named`
+reads the selected dust curve, air index or velocity convention into an
+`Ada.Strings.Unbounded.Unbounded_String`. Both return a `Config_Result`.
+`Yaml` returns the serialized settings. Pass a `NAME=value` line to
+`Apply_Env_Text` to apply an environment assignment. Use setters and text
+parsers to check values before use; direct record edits bypass those checks.
+The native `Settings_Record` supplies typed fields and compiler alignment
+instead of the C handle and key registry. See [the Ada settings guide](../../ada/README.md).
