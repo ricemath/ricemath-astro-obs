@@ -51,6 +51,8 @@ static mxArray *copy_block(const mxArray *block)
     return mxDuplicateArray(block);
 }
 
+#include "mex_settings_extra.h"
+
 static int32_t with_call(const char *name, const uint8_t *block, const double *v, int n, double *out,
                          rm_astroobs_error_detail *d)
 {
@@ -83,11 +85,169 @@ static int32_t with_call(const char *name, const uint8_t *block, const double *v
     return 0;
 }
 
+static void scalar_result(mxArray **result, double value)
+{
+    mxDestroyArray(*result);
+    *result = mxCreateDoubleScalar(value);
+}
+
+static int32_t with_numbers(int nrhs, const mxArray *prhs[], mxArray **result,
+                            rm_astroobs_error_detail *detail)
+{
+    double v[5] = {0.0};
+    const int n = nrhs - 3;
+    if (nrhs < 4 || n > 5) {
+        mexErrMsgIdAndTxt("ricemath:astroobs:argument", "one to five numbers are needed");
+    }
+    mxArray *block = copy_block(prhs[1]);
+    for (int k = 0; k < n; k++) { v[k] = number_arg(prhs[3 + k]); }
+    char *name = text_arg(prhs[2]);
+    double out = 0.0;
+    const int32_t status = with_call(name, (const uint8_t *)mxGetData(block), v, n, &out, detail);
+    mxFree(name);
+    mxDestroyArray(block);
+    scalar_result(result, out);
+    return status;
+}
+
+static int32_t named_result(const uint8_t *p, const char *key, mxArray **result,
+                            rm_astroobs_error_detail *detail)
+{
+    char buffer[64];
+    size_t length = 0;
+    const int32_t status = rm_astroobs_settings_get_named(p, key, buffer, sizeof buffer - 1,
+                                                         &length, detail);
+    buffer[length < sizeof buffer ? length : sizeof buffer - 1] = '\0';
+    mxDestroyArray(*result);
+    *result = mxCreateString(buffer);
+    return status;
+}
+
+static int32_t env_var_result(uint8_t *p, const char *key, const mxArray *arg,
+                              mxArray **result, rm_astroobs_error_detail *detail)
+{
+    char *value = text_arg(arg);
+    int32_t applied = 0;
+    const int32_t status = rm_astroobs_settings_apply_env_var(p, key, value, &applied, detail);
+    mxFree(value);
+    mxDestroyArray(*result);
+    *result = mxCreateLogicalScalar(applied != 0);
+    return status;
+}
+
+static int32_t edit_settings(const char *op, int nrhs, const mxArray *prhs[],
+                             mxArray **result, rm_astroobs_error_detail *detail)
+{
+    uint8_t *p = (uint8_t *)mxGetData(result[1]);
+    char *a = text_arg(prhs[2]);
+    int32_t status = 0;
+    if (strcmp(op, "get") == 0) {
+        double value = 0.0;
+        status = rm_astroobs_settings_get(p, a, &value, detail);
+        scalar_result(&result[0], value);
+    } else if (strcmp(op, "get_named") == 0) {
+        status = named_result(p, a, &result[0], detail);
+    } else if (strcmp(op, "set") == 0 && nrhs == 4) {
+        status = rm_astroobs_settings_set(p, a, number_arg(prhs[3]), detail);
+    } else if (strcmp(op, "set_named") == 0 && nrhs == 4) {
+        char *b = text_arg(prhs[3]);
+        status = rm_astroobs_settings_set_named(p, a, b, detail);
+        mxFree(b);
+    } else if (strcmp(op, "apply_env_var") == 0 && nrhs == 4) {
+        status = env_var_result(p, a, prhs[3], &result[0], detail);
+    } else if (strcmp(op, "apply_yaml") == 0 || strcmp(op, "apply_env_text") == 0) {
+        size_t count = 0;
+        status = (op[6] == 'y') ? rm_astroobs_settings_apply_yaml(p, a, &count, detail)
+                                : rm_astroobs_settings_apply_env_text(p, a, &count, detail);
+        scalar_result(&result[0], (double)count);
+    } else {
+        mxFree(a);
+        mexErrMsgIdAndTxt("ricemath:astroobs:argument", "unknown operation");
+    }
+    mxFree(a);
+    return status;
+}
+
+static int32_t yaml_result(const uint8_t *p, mxArray **result, rm_astroobs_error_detail *detail)
+{
+    size_t capacity = 4096;
+    size_t length = 0;
+    for (;;) {
+        char *buffer = (char *)mxCalloc(capacity + 1, 1);
+        const int32_t status = rm_astroobs_settings_write_yaml(p, buffer, capacity, &length, detail);
+        if (status == 0) {
+            buffer[length] = '\0';
+            mxDestroyArray(*result);
+            *result = mxCreateString(buffer);
+            mxFree(buffer);
+            return status;
+        }
+        mxFree(buffer);
+        if ((detail->set & RM_ASTROOBS_DETAIL_EXPECTED) == 0 || detail->expected <= capacity) {
+            return status;
+        }
+        capacity = (size_t)detail->expected;
+        memset(detail, 0, sizeof *detail);
+    }
+}
+
+static int32_t read_settings(const char *op, const mxArray *block, mxArray **result,
+                             rm_astroobs_error_detail *detail)
+{
+    const uint8_t *p = (const uint8_t *)mxGetData(block);
+    if (strcmp(op, "yaml") == 0) { return yaml_result(p, result, detail); }
+    if (strcmp(op, "fingerprint") == 0) {
+        uint64_t value = 0;
+        char text[24];
+        const int32_t status = rm_astroobs_settings_fingerprint(p, &value, detail);
+        (void)snprintf(text, sizeof text, "%016llx", (unsigned long long)value);
+        mxDestroyArray(*result);
+        *result = mxCreateString(text);
+        return status;
+    }
+    if (strcmp(op, "validate") == 0) { return rm_astroobs_settings_validate(p, detail); }
+    mexErrMsgIdAndTxt("ricemath:astroobs:argument", "unknown operation");
+    return 0;
+}
+
+static int32_t settings_operation(const char *op, int nrhs, const mxArray *prhs[],
+                                  mxArray *plhs[], rm_astroobs_error_detail *detail)
+{
+    if (strcmp(op, "align") == 0) {
+        scalar_result(&plhs[0], (double)rm_astroobs_settings_align());
+        return 0;
+    }
+    if (strcmp(op, "key_count") == 0) {
+        scalar_result(&plhs[0], (double)rm_astroobs_settings_key_count());
+        return 0;
+    }
+    if (strcmp(op, "size") == 0) {
+        scalar_result(&plhs[0], (double)rm_astroobs_settings_size());
+        return 0;
+    }
+    if (strcmp(op, "info") == 0 && nrhs == 3) {
+        return settings_info(prhs[2], &plhs[0], detail);
+    }
+    if (strcmp(op, "with_u") == 0 || strcmp(op, "with_propagate") == 0) {
+        return settings_measured(op, nrhs, prhs, &plhs[0], detail);
+    }
+    if (strcmp(op, "default") == 0) {
+        mxDestroyArray(plhs[1]);
+        plhs[1] = mxCreateNumericMatrix(1, (mwSize)rm_astroobs_settings_size(), mxUINT8_CLASS, mxREAL);
+        return rm_astroobs_settings_default((uint8_t *)mxGetData(plhs[1]), detail);
+    }
+    if (strcmp(op, "with") == 0) { return with_numbers(nrhs, prhs, &plhs[0], detail); }
+    mxArray *block = copy_block(prhs[1]);
+    mxDestroyArray(plhs[1]);
+    plhs[1] = block;
+    if (nrhs >= 3) { return edit_settings(op, nrhs, prhs, plhs, detail); }
+    return read_settings(op, block, &plhs[0], detail);
+}
+
 void mexFunction(int nlhs, mxArray *plhs[], int nrhs, const mxArray *prhs[])
 {
-    (void)nlhs;
-    if (nrhs < 2) {
-        mexErrMsgIdAndTxt("ricemath:astroobs:argument", "an operation and a block are needed");
+    if (nrhs < 2 || nlhs != 3) {
+        mexErrMsgIdAndTxt("ricemath:astroobs:argument", "two inputs and three outputs are needed");
     }
     plhs[0] = mxCreateDoubleMatrix(0, 0, mxREAL);
     plhs[1] = mxCreateDoubleMatrix(0, 0, mxREAL);
@@ -95,113 +255,7 @@ void mexFunction(int nlhs, mxArray *plhs[], int nrhs, const mxArray *prhs[])
     char *op = text_arg(prhs[0]);
     rm_astroobs_error_detail detail;
     memset(&detail, 0, sizeof detail);
-    int32_t status = 0;
-    if (strcmp(op, "size") == 0) {
-        mxDestroyArray(plhs[0]);
-        plhs[0] = mxCreateDoubleScalar((double)rm_astroobs_settings_size());
-        mxFree(op);
-        return;
-    }
-    if (strcmp(op, "default") == 0) {
-        mxDestroyArray(plhs[1]);
-        plhs[1] = mxCreateNumericMatrix(1, (mwSize)rm_astroobs_settings_size(), mxUINT8_CLASS, mxREAL);
-        status = rm_astroobs_settings_default((uint8_t *)mxGetData(plhs[1]), &detail);
-    } else if (strcmp(op, "with") == 0) {
-        double v[5];
-        const int n = nrhs - 3;
-        if (nrhs < 4 || n > 5) {
-            mexErrMsgIdAndTxt("ricemath:astroobs:argument", "one to five numbers are needed");
-        }
-        for (int k = 0; k < n; k++) {
-            v[k] = number_arg(prhs[3 + k]);
-        }
-        char *name = text_arg(prhs[2]);
-        double out = 0.0;
-        status = with_call(name, (const uint8_t *)mxGetData(prhs[1]), v, n, &out, &detail);
-        mxFree(name);
-        mxDestroyArray(plhs[0]);
-        plhs[0] = mxCreateDoubleScalar(out);
-    } else if (nrhs >= 3) {
-        mxArray *block = copy_block(prhs[1]);
-        uint8_t *p = (uint8_t *)mxGetData(block);
-        char *a = text_arg(prhs[2]);
-        mxDestroyArray(plhs[1]);
-        plhs[1] = block;
-        if (strcmp(op, "get") == 0) {
-            double value = 0.0;
-            status = rm_astroobs_settings_get(p, a, &value, &detail);
-            mxDestroyArray(plhs[0]);
-            plhs[0] = mxCreateDoubleScalar(value);
-        } else if (strcmp(op, "get_named") == 0) {
-            char buffer[64];
-            size_t length = 0;
-            status = rm_astroobs_settings_get_named(p, a, buffer, sizeof buffer - 1, &length, &detail);
-            buffer[length < sizeof buffer ? length : sizeof buffer - 1] = '\0';
-            mxDestroyArray(plhs[0]);
-            plhs[0] = mxCreateString(buffer);
-        } else if (strcmp(op, "set") == 0 && nrhs == 4) {
-            status = rm_astroobs_settings_set(p, a, number_arg(prhs[3]), &detail);
-        } else if (strcmp(op, "set_named") == 0 && nrhs == 4) {
-            char *b = text_arg(prhs[3]);
-            status = rm_astroobs_settings_set_named(p, a, b, &detail);
-            mxFree(b);
-        } else if (strcmp(op, "apply_env_var") == 0 && nrhs == 4) {
-            char *b = text_arg(prhs[3]);
-            int32_t applied = 0;
-            status = rm_astroobs_settings_apply_env_var(p, a, b, &applied, &detail);
-            mxFree(b);
-            mxDestroyArray(plhs[0]);
-            plhs[0] = mxCreateLogicalScalar(applied != 0);
-        } else if (strcmp(op, "apply_yaml") == 0 || strcmp(op, "apply_env_text") == 0) {
-            size_t count = 0;
-            status = (op[6] == 'y') ? rm_astroobs_settings_apply_yaml(p, a, &count, &detail)
-                                    : rm_astroobs_settings_apply_env_text(p, a, &count, &detail);
-            mxDestroyArray(plhs[0]);
-            plhs[0] = mxCreateDoubleScalar((double)count);
-        } else {
-            mxFree(a);
-            mxFree(op);
-            mexErrMsgIdAndTxt("ricemath:astroobs:argument", "unknown operation");
-        }
-        mxFree(a);
-    } else {
-        const uint8_t *p = (const uint8_t *)mxGetData(prhs[1]);
-        if (strcmp(op, "yaml") == 0) {
-            size_t capacity = 4096;
-            size_t length = 0;
-            for (;;) {
-                char *buffer = (char *)mxCalloc(capacity + 1, 1);
-                status = rm_astroobs_settings_write_yaml(p, buffer, capacity, &length, &detail);
-                if (status == 0) {
-                    buffer[length] = '\0';
-                    mxDestroyArray(plhs[0]);
-                    plhs[0] = mxCreateString(buffer);
-                    mxFree(buffer);
-                    break;
-                }
-                mxFree(buffer);
-                if ((detail.set & RM_ASTROOBS_DETAIL_EXPECTED) == 0 || detail.expected <= capacity) {
-                    break;
-                }
-                capacity = (size_t)detail.expected;
-                memset(&detail, 0, sizeof detail);
-            }
-        } else if (strcmp(op, "fingerprint") == 0) {
-            uint64_t value = 0;
-            char text[24];
-            status = rm_astroobs_settings_fingerprint(p, &value, &detail);
-            (void)snprintf(text, sizeof text, "%016llx", (unsigned long long)value);
-            mxDestroyArray(plhs[0]);
-            plhs[0] = mxCreateString(text);
-        } else if (strcmp(op, "validate") == 0) {
-            status = rm_astroobs_settings_validate(p, &detail);
-        } else {
-            mxFree(op);
-            mexErrMsgIdAndTxt("ricemath:astroobs:argument", "unknown operation");
-        }
-    }
+    const int32_t status = settings_operation(op, nrhs, prhs, plhs, &detail);
     mxFree(op);
-    if (status != 0) {
-        fail(status, &detail, plhs);
-    }
+    if (status != 0) { fail(status, &detail, plhs); }
 }
