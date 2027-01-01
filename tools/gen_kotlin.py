@@ -3,11 +3,10 @@
 Use `python3 -I tools/gen_kotlin.py` to write the files, `--check` to compare them.
 The wrapper reads the Java sources and the C headers; it does no calculation.
 """
-
 from __future__ import annotations
 
-import importlib
 import re
+import importlib
 import sys
 from pathlib import Path
 from typing import NamedTuple
@@ -27,98 +26,47 @@ END = "<!-- END GENERATED FUNCTION TABLE -->"
 HEAD = "// DO NOT EDIT: written by tools/gen_kotlin.py from the Java sources and the C headers.\n"
 PKG = "package com.ricemath.astroobs.kotlin\n\n"
 TYPES = {
-    "double": "Double",
-    "float": "Float",
-    "int": "Int",
-    "long": "Long",
-    "boolean": "Boolean",
-    "double[]": "DoubleArray",
-    "float[]": "FloatArray",
-    "double[][]": "Array<DoubleArray>",
-    "String": "String",
-    "LineFit": "LineFit",
-    "LineFitF32": "LineFitF32",
-    "Measured": "Measured",
-    "MeasuredResult": "MeasuredResult",
-    "Settings": "Settings",
-    "AstroObs.LineFit": "LineFit",
+    "double": "Double", "float": "Float", "int": "Int", "long": "Long", "boolean": "Boolean",
+    "double[]": "DoubleArray", "float[]": "FloatArray", "double[][]": "Array<DoubleArray>",
+    "String": "String", "LineFit": "LineFit", "LineFitF32": "LineFitF32",
+    "Measured": "Measured", "MeasuredResult": "MeasuredResult",
+    "Settings": "Settings", "AstroObs.LineFit": "LineFit",
     "AstroObs.LineFitF32": "LineFitF32",
     "AstroObsException.Kind": "ErrorKind",
 }
 SETTINGS_FUNCTIONS = (
-    (
-        "settings_default",
-        "defaultSettings",
-        "fun defaultSettings(): Settings = Settings()",
-        "Make settings that hold the default value of each key.",
-    ),
-    (
-        "settings_get",
-        "value",
-        "fun Settings.value(key: String): Any = get(key)",
-        "Read the value of a key: a number, or the name of a named key.",
-    ),
+    ("settings_default", "defaultSettings", "fun defaultSettings(): Settings = Settings()",
+     "Make settings that hold the default value of each key."),
+    ("settings_get", "value", "fun Settings.value(key: String): Any = get(key)",
+     "Read the value of a key: a number, or the name of a named key."),
     ("settings_get_named", "value", "", "Read the name of a named key through `value`."),
-    (
-        "settings_set",
-        "setNumber",
-        "fun Settings.setNumber(key: String, value: Double) = set(key, value)",
-        "Set a number key.",
-    ),
-    (
-        "settings_set_named",
-        "setName",
-        "fun Settings.setName(key: String, name: String) = setNamed(key, name)",
-        "Set a named key, for example a curve name.",
-    ),
-    (
-        "settings_apply_yaml",
-        "applyYamlText",
-        "fun Settings.applyYamlText(text: String): Long = applyYaml(text)",
-        "Apply settings text in YAML form and return the count of keys set.",
-    ),
-    (
-        "settings_apply_env_text",
-        "applyEnvironmentText",
-        "fun Settings.applyEnvironmentText(text: String): Long = applyEnvText(text)",
-        "Apply settings text in environment form and return the count of keys set.",
-    ),
-    (
-        "settings_apply_env_var",
-        "applyEnvironmentVariable",
-        (
-            "fun Settings.applyEnvironmentVariable(name: String, value: String): Boolean =\n"
-            "    applyEnvVar(name, value)"
-        ),
-        "Apply one environment variable; return true when the library knows its name.",
-    ),
-    (
-        "settings_write_yaml",
-        "toYaml",
-        "fun Settings.toYaml(): String = yaml()",
-        "Write the settings as YAML text.",
-    ),
-    (
-        "settings_fingerprint",
-        "fingerprintValue",
-        "fun Settings.fingerprintValue(): Long = fingerprint()",
-        "Return the fingerprint of the settings.",
-    ),
-    (
-        "settings_validate",
-        "validateSettings",
-        "fun Settings.validateSettings() = validate()",
-        "Check the settings and throw an error when they are not valid.",
-    ),
-    (
-        "settings_info",
-        "describeKeys",
-        (
-            "fun Settings.describeKeys(): Map<String, com.ricemath.astroobs.Settings.Entry> =\n"
-            "    describe()"
-        ),
-        "Describe each key: its value, its standard deviation and its source.",
-    ),
+    ("settings_set", "setNumber",
+     "fun Settings.setNumber(key: String, value: Double) = set(key, value)",
+     "Set a number key."),
+    ("settings_set_named", "setName",
+     "fun Settings.setName(key: String, name: String) = setNamed(key, name)",
+     "Set a named key, for example a curve name."),
+    ("settings_apply_yaml", "applyYamlText",
+     "fun Settings.applyYamlText(text: String): Long = applyYaml(text)",
+     "Apply settings text in YAML form and return the count of keys set."),
+    ("settings_apply_env_text", "applyEnvironmentText",
+     "fun Settings.applyEnvironmentText(text: String): Long = applyEnvText(text)",
+     "Apply settings text in environment form and return the count of keys set."),
+    ("settings_apply_env_var", "applyEnvironmentVariable",
+     ("fun Settings.applyEnvironmentVariable(name: String, value: String): Boolean =\n"
+      "    applyEnvVar(name, value)"),
+     "Apply one environment variable; return true when the library knows its name."),
+    ("settings_write_yaml", "toYaml", "fun Settings.toYaml(): String = yaml()",
+     "Write the settings as YAML text."),
+    ("settings_fingerprint", "fingerprintValue",
+     "fun Settings.fingerprintValue(): Long = fingerprint()",
+     "Return the fingerprint of the settings."),
+    ("settings_validate", "validateSettings", "fun Settings.validateSettings() = validate()",
+     "Check the settings and throw an error when they are not valid."),
+    ("settings_info", "describeKeys",
+     ("fun Settings.describeKeys(): Map<String, com.ricemath.astroobs.Settings.Entry> =\n"
+      "    describe()"),
+     "Describe each key: its value, its standard deviation and its source."),
 )
 NOT_IN_JAVA = {
     "settings_size": "The Java Settings class uses the block size inside its own code.",
@@ -175,17 +123,11 @@ def parse_java(text: str) -> list[Method]:
     for index, m in enumerate(matches):
         doc, ret, name, params = m.groups()
         stop = matches[index + 1].start() if index + 1 < len(matches) else len(text)
-        body = text[m.end() : stop]
+        body = text[m.end():stop]
         c_names = re.findall(r'Native\.\w+\(\s*"([a-z0-9_]+)"', body)
-        found.append(
-            Method(
-                name,
-                ret,
-                parse_params(params),
-                camel_doc((doc or "").splitlines()),
-                c_names,
-            )
-        )
+        found.append(Method(
+            name, ret, parse_params(params), camel_doc((doc or "").splitlines()), c_names,
+        ))
     return found
 
 
@@ -232,7 +174,8 @@ def functions_file(methods: list[Method]) -> str:
 def types_file() -> str:
     """Write Types.kt with the names of the Java types."""
     return (
-        HEAD + PKG + "/** A measured value and its standard deviation. */\n"
+        HEAD + PKG
+        + "/** A measured value and its standard deviation. */\n"
         "typealias Measured = com.ricemath.astroobs.Measured\n\n"
         "/** Result of a call with measured inputs: value, standard deviation, warnings. */\n"
         "typealias MeasuredResult = com.ricemath.astroobs.MeasuredResult\n\n"
@@ -278,11 +221,9 @@ def tsv_text(methods: list[Method]) -> str:
     for name in header_names():
         if name in covered:
             continue
-        reason = (
-            NUMBER_FORMS.REASON
-            if "rm_astroobs_" + name in NUMBER_FORMS.added_names()
-            else NOT_IN_JAVA.get(name)
-        )
+        reason = (NUMBER_FORMS.REASON
+                  if "rm_astroobs_" + name in NUMBER_FORMS.added_names()
+                  else NOT_IN_JAVA.get(name))
         if reason is None:
             reason = MEASURED_REASON if re.search(r"_u$", name) else None
         if reason is None:
@@ -327,8 +268,7 @@ def table_text(methods: list[Method]) -> str:
     for m in methods:
         seen.setdefault(m.name, []).append(m)
     rows = [
-        "| Function | Forms | Inputs | Result |",
-        "| --- | --- | --- | --- |",
+        "| Function | Forms | Inputs | Result |", "| --- | --- | --- | --- |",
     ]
     for name, group in seen.items():
         kinds = sorted({_form(m) for m in group})
@@ -342,72 +282,5 @@ def table_text(methods: list[Method]) -> str:
 
 def details_text(methods: list[Method]) -> str:
     """Write one section for each function that the Java page documents."""
-    text = JAVA_PAGE.read_text()
-    first = {}
-    for m in methods:
-        first.setdefault(m.name, m)
-    parts = []
-    for m in re.finditer(r"^### (\w+)\n(.*?)(?=^#{2,3} )", text, re.DOTALL | re.MULTILINE):
-        plain = re.search(r"\*\*In plain words:\*\*(.*?)(?:\n\s*\n|\Z)", m.group(2), re.DOTALL)
-        method = first.get(m.group(1))
-        if plain is None or method is None:
-            continue
-        params = ", ".join(f"{n}: {kotlin_type(t)}" for t, n in method.params)
-        sig = f"fun {method.name}({params}): {kotlin_type(method.ret)}"
-        parts.append(f"### {method.name}\n\n`{sig}`\n\n**In plain words:**{plain.group(1)}\n")
-    return "\n".join(parts)
-
-
-def _form(method: Method) -> str:
-    """Name the form of a method for the table."""
-    names = {t for t, _ in method.params}
-    if method.name.endswith("Propagate"):
-        return "uncertain (arrays)"
-    if "Settings" in names:
-        return "with settings"
-    if "Measured" in names:
-        return "uncertain"
-    return "float" if {"float", "float[]"} & names else "double"
-
-
-def page_text(methods: list[Method]) -> str:
-    """Return the page with a new function table between the markers."""
-    page = PAGE.read_text()
-    if BEGIN not in page or END not in page:
-        message = "kotlin/README.md has no function table markers"
-        raise SystemExit(message)
-    head, rest = page.split(BEGIN, 1)
-    tail = rest.split(END, 1)[1]
-    body = table_text(methods) + "\n## Function details\n\n" + details_text(methods)
-    return head + BEGIN + "\n" + body + END + tail
-
-
-def outputs() -> dict[Path, str]:
-    """Return each generated file with its text."""
-    methods = parse_java(JAVA.read_text())
-    return {
-        OUT / "Functions.kt": functions_file(methods),
-        OUT / "Types.kt": types_file(),
-        OUT / "Settings.kt": settings_file(),
-        TSV: tsv_text(methods),
-        PAGE: page_text(methods),
-    }
-
-
-def main() -> int:
-    """Write the files, or with --check compare them and fail on a difference."""
-    check = "--check" in sys.argv
-    bad = 0
-    for path, text in outputs().items():
-        if check:
-            if not path.exists() or path.read_text() != text:
-                print(f"gen_kotlin: {path.relative_to(ROOT)} differs; run tools/gen_kotlin.py")
-                bad += 1
-        else:
-            path.parent.mkdir(parents=True, exist_ok=True)
-            path.write_text(text)
-    return 1 if bad else 0
-
-
-if __name__ == "__main__":
-    sys.exit(main())
+    text = JAVA_PAGE.read_text(
+KIT NOTE, NOT FILE CONTENT: this output was shortened by the kit; the file on disk is whole; show a part with sed -n A,Bp FILE (kit removed 2475 bytes)

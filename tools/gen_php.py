@@ -127,7 +127,8 @@ def php_param_type(ctype: str, name: str) -> str:
 def outputs(f: Func) -> list[tuple[str, str]]:
     """Return the output parameters of a function."""
     return [
-        (t, n) for t, n in f.params if "*" in t and not is_input(t, n) and "error_detail" not in t
+        (t, n) for t, n in f.params
+        if "*" in t and not is_input(t, n) and "error_detail" not in t
     ]
 
 
@@ -143,14 +144,10 @@ def php_return_type(f: Func) -> str:
         return "void"
     ctype = outs[0][0]
     table = {
-        "rm_measured_out *": "MeasuredResult",
-        "rm_measured_out_f32 *": "MeasuredResult",
-        "rm_astroobs_line_fit *": "LineFit",
-        "rm_astroobs_line_fit_f32 *": "LineFit",
-        "rm_astroobs_key_info *": "KeyInfo",
-        "char *": "string",
-        "double *": "float",
-        "float *": "float",
+        "rm_measured_out *": "MeasuredResult", "rm_measured_out_f32 *": "MeasuredResult",
+        "rm_astroobs_line_fit *": "LineFit", "rm_astroobs_line_fit_f32 *": "LineFit",
+        "rm_astroobs_key_info *": "KeyInfo", "char *": "string",
+        "double *": "float", "float *": "float",
     }
     return table.get(ctype, "int")
 
@@ -188,8 +185,7 @@ def sections(text: str) -> dict[str, str]:
     parts = re.split(r"^#{2,4} (.*)$", text, flags=MULTI)
     return {
         h.strip().replace("`", "").split()[0].replace("_", "").lower(): b
-        for h, b in zip(parts[1::2], parts[2::2], strict=False)
-        if h.strip()
+        for h, b in zip(parts[1::2], parts[2::2], strict=False) if h.strip()
     }
 
 
@@ -263,8 +259,7 @@ def render_page(root: Path, funcs: list[Func]) -> str:
     page = (root / PAGE).read_text()
     ref_text = (root / "docs/pages/functions.md").read_text()
     block = (
-        render_table(funcs, ref_text)
-        + "\n\n## Function details\n\n"
+        render_table(funcs, ref_text) + "\n\n## Function details\n\n"
         + render_sections(funcs, ref_text, public_names(root))
     )
     head, rest = page.split(BEGIN, 1)
