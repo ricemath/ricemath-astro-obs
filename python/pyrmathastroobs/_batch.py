@@ -54,7 +54,7 @@ def _make(name: str, inputs: tuple[str, ...]) -> Callable[..., Any]:
     ]
     function.restype = ctypes.c_int32
 
-    def call(*args: object, out: object = None) -> Any:
+    def call(*args: object, out: object = None) -> object:
         if len(args) != len(inputs):
             message = f"{name} takes {len(inputs)} inputs: {', '.join(inputs)}"
             raise TypeError(message)
