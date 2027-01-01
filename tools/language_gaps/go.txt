@@ -10,7 +10,6 @@ airmass_rozenberg_f32
 airmass_spherical_f32_u
 airmass_young_f32
 airmass_young_irvine_f32
-align
 angstrom_exponent_f32
 angstrom_exponent_f32_u
 angular_size_f32_u
@@ -38,7 +37,6 @@ flux_ratio_from_magnitude_f32_u
 focal_plane_angle_f32_u
 focal_plane_offset_f32_u
 hour_angle_at_zenith_distance_f32_u
-key_count
 limiting_source_rate_ccd_f32
 limiting_source_rate_ccd_f32_u
 limiting_source_rate_f32_u
@@ -87,7 +85,6 @@ stellar_colour_excess_with_u
 surface_brightness_f32
 surface_brightness_f32_u
 transmission_f32_u
-write_yaml
 zenith_distance_f32_u
 zenith_distance_rate_f32
 zenith_distance_rate_f32_u
