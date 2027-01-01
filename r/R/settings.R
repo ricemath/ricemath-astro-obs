@@ -158,3 +158,47 @@ settings_copy <- function(s) {
   other$source <- s$source
   other
 }
+
+# C metadata uses zero-based indices. No settings object is needed.
+astroobs_version <- function() .Call("rmr_metadata", "version", NULL)
+settings_align <- function() .Call("rmr_metadata", "align", NULL)
+settings_key_count <- function() .Call("rmr_metadata", "key_count", NULL)
+settings_info <- function(index) {
+  if (!is.numeric(index) || length(index) != 1L || !is.finite(index) ||
+      index < 0 || index != floor(index) || index > .Machine$integer.max) {
+    stop("index must be one nonnegative integer")
+  }
+  res <- .Call("rmr_metadata", "info", as.integer(index))
+  .rm_settings_result(res)
+}
+
+.rm_settings_result <- function(res) {
+  if (res$status != 0L) {
+    stop(.rm_condition(
+      paste0(if (nzchar(res$field)) paste0(res$field, ": ") else "", res$reason),
+      c("ricemath_error", "error"), status = res$status, field = res$field, reason = res$reason
+    ))
+  }
+  res$value
+}
+
+# These low-level records retain the independent uncertainty of constants in the settings.
+# The S3 arithmetic path cannot construct an independent atom of a caller-owned class.
+.rm_settings_uncertain <- function(name, settings, wavelength, value, std_dev, corr) {
+  if (!inherits(settings, "ricemath_settings")) stop("settings must come from settings_new()")
+  .rm_settings_result(.Call("rmr_settings_uncertain", name, settings$block,
+                            wavelength, value, std_dev, corr))
+}
+
+dust_extinction_magnitude_with_u <- function(settings, wavelength_um, value, std_dev) {
+  .rm_settings_uncertain("dust_u", settings, wavelength_um, value, std_dev, NULL)
+}
+stellar_colour_excess_with_u <- function(settings, value, std_dev) {
+  .rm_settings_uncertain("stellar_u", settings, NULL, value, std_dev, NULL)
+}
+dust_extinction_magnitude_with_propagate <- function(settings, wavelength_um, value, std_dev, corr = NULL) {
+  .rm_settings_uncertain("dust_propagate", settings, wavelength_um, value, std_dev, corr)
+}
+stellar_colour_excess_with_propagate <- function(settings, value, std_dev, corr = NULL) {
+  .rm_settings_uncertain("stellar_propagate", settings, NULL, value, std_dev, corr)
+}

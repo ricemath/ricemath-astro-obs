@@ -84,6 +84,29 @@
 \alias{line_width_intrinsic}
 \alias{k_correction_power_law}
 \alias{log10_nu_l_nu}
+\alias{settings_new}
+\alias{settings_from_file}
+\alias{settings_from_env}
+\alias{settings_from_process}
+\alias{settings_get}
+\alias{settings_set}
+\alias{settings_set_named}
+\alias{settings_apply_yaml}
+\alias{settings_apply_env_text}
+\alias{settings_apply_env_var}
+\alias{settings_yaml}
+\alias{settings_fingerprint}
+\alias{settings_validate}
+\alias{settings_describe}
+\alias{settings_copy}
+\alias{astroobs_version}
+\alias{settings_align}
+\alias{settings_key_count}
+\alias{settings_info}
+\alias{dust_extinction_magnitude_with_u}
+\alias{stellar_colour_excess_with_u}
+\alias{dust_extinction_magnitude_with_propagate}
+\alias{stellar_colour_excess_with_propagate}
 \title{Sums for observers of the night sky}
 \description{Each function takes numbers (angles in radians) and returns a number. Pass \code{single = TRUE} for the single-precision version. A bad input stops the call with an error of class \code{ricemath_error}; the R session goes on.}
 \usage{

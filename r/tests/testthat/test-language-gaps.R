@@ -6,7 +6,7 @@ test_that("R exposes version and settings metadata", {
   expect_gt(n, 0L)
   entries <- lapply(seq_len(n) - 1L, settings_info)
   expect_length(unique(vapply(entries, `[[`, "", "key")), n)
-  expect_true(all(vapply(entries, function(x) nzchar(x$description), logical(1))))
+  expect_true(all(vapply(entries, function(x) nzchar(x$text), logical(1))))
   expect_error(settings_info(n), class = "ricemath_error")
   expect_error(settings_info(-1), "index")
   expect_error(settings_info(0.5), "index")

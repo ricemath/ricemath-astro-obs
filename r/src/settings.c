@@ -4,6 +4,7 @@
 #include <string.h>
 #include <stdio.h>
 #include "ricemath_astroobs_settings.h"
+#include "ricemath_astro_obs_uncertain.h"
 
 static SEXP outcome(int32_t status, const rm_astroobs_error_detail *d, SEXP value) {
     const char *names[] = {"status", "value", "field", "reason", "line"};
@@ -140,4 +141,89 @@ SEXP rmr_settings_with(SEXP name, SEXP block, SEXP args) {
     }
     Rf_error("no settings form for this function");
     return R_NilValue;
+}
+
+/* Metadata strings are copied into R-owned values. */
+SEXP rmr_metadata(SEXP op, SEXP index) {
+    const char *o = str_arg(op);
+    if (!strcmp(o, "version")) return Rf_mkString(rm_astroobs_version());
+    if (!strcmp(o, "align")) return Rf_ScalarInteger((int)rm_astroobs_settings_align());
+    if (!strcmp(o, "key_count")) return Rf_ScalarInteger((int)rm_astroobs_settings_key_count());
+    if (strcmp(o, "info")) Rf_error("unknown metadata operation");
+    if (TYPEOF(index) != INTSXP || XLENGTH(index) != 1 || INTEGER(index)[0] < 0)
+        Rf_error("index must be one nonnegative integer");
+    rm_astroobs_key_info info;
+    rm_astroobs_error_detail d;
+    memset(&info, 0, sizeof info);
+    memset(&d, 0, sizeof d);
+    int32_t st = rm_astroobs_settings_info((size_t)INTEGER(index)[0], &info, &d);
+    const char *names[] = {"kind", "default_value", "min", "max", "key", "default_name",
+                           "unit", "citation", "locator", "text"};
+    SEXP value = PROTECT(Rf_allocVector(VECSXP, 10));
+    SEXP nm = PROTECT(Rf_allocVector(STRSXP, 10));
+    for (int i = 0; i < 10; i++) SET_STRING_ELT(nm, i, Rf_mkChar(names[i]));
+    Rf_setAttrib(value, R_NamesSymbol, nm);
+    SET_VECTOR_ELT(value, 0, Rf_ScalarInteger((int)info.kind));
+    SET_VECTOR_ELT(value, 1, Rf_ScalarReal(info.default_value));
+    SET_VECTOR_ELT(value, 2, Rf_ScalarReal(info.min));
+    SET_VECTOR_ELT(value, 3, Rf_ScalarReal(info.max));
+    const char *strings[] = {info.key, info.default_name, info.unit, info.citation, info.locator, info.text};
+    for (int i = 0; i < 6; i++) SET_VECTOR_ELT(value, i + 4, Rf_mkString(strings[i]));
+    SEXP out = outcome(st, &d, value);
+    UNPROTECT(2);
+    return out;
+}
+
+static double measured_arg(SEXP x) {
+    if (TYPEOF(x) != REALSXP || XLENGTH(x) != 1)
+        Rf_error("value, std_dev and wavelength must each be one numeric value");
+    return REAL(x)[0];
+}
+
+/* One measured input, with optional 1 by 1 correlation. The core includes settings variance. */
+SEXP rmr_settings_uncertain(SEXP op, SEXP block, SEXP wavelength, SEXP value, SEXP dev, SEXP corr) {
+    const char *o = str_arg(op);
+    const uint8_t *p = block_arg(block);
+    double v = measured_arg(value), s = measured_arg(dev), wave = 0;
+    int dust = !strcmp(o, "dust_u") || !strcmp(o, "dust_propagate");
+    int prop = !strcmp(o, "dust_propagate") || !strcmp(o, "stellar_propagate");
+    if (!dust && strcmp(o, "stellar_u") && strcmp(o, "stellar_propagate"))
+        Rf_error("unknown uncertainty operation");
+    if (dust) wave = measured_arg(wavelength);
+    const double *cm = NULL;
+    if (corr != R_NilValue) {
+        measured_arg(corr);
+        cm = REAL(corr);
+    }
+    double ov = 0, os = 0, grad = 0;
+    int32_t note = 0, st;
+    rm_astroobs_error_detail d;
+    memset(&d, 0, sizeof d);
+    if (prop) {
+        st = dust ? rm_astroobs_dust_extinction_magnitude_with_propagate(p, wave, &v, &s, cm,
+                        &ov, &os, &note, &grad, &d)
+                  : rm_astroobs_stellar_colour_excess_with_propagate(p, &v, &s, cm,
+                        &ov, &os, &note, &grad, &d);
+    } else {
+        rm_measured input = {v, s};
+        rm_measured_out result = {0};
+        st = dust ? rm_astroobs_dust_extinction_magnitude_with_u(p, wave, input, &result, &d)
+                  : rm_astroobs_stellar_colour_excess_with_u(p, input, &result, &d);
+        ov = result.value;
+        os = result.std_dev;
+        note = result.note;
+    }
+    const char *names[] = {"value", "std_dev", "note", "grad"};
+    int n = prop ? 4 : 3;
+    SEXP result = PROTECT(Rf_allocVector(VECSXP, n));
+    SEXP nm = PROTECT(Rf_allocVector(STRSXP, n));
+    for (int i = 0; i < n; i++) SET_STRING_ELT(nm, i, Rf_mkChar(names[i]));
+    Rf_setAttrib(result, R_NamesSymbol, nm);
+    SET_VECTOR_ELT(result, 0, Rf_ScalarReal(ov));
+    SET_VECTOR_ELT(result, 1, Rf_ScalarReal(os));
+    SET_VECTOR_ELT(result, 2, Rf_ScalarInteger((int)note));
+    if (prop) SET_VECTOR_ELT(result, 3, Rf_ScalarReal(grad));
+    SEXP out = outcome(st, &d, result);
+    UNPROTECT(2);
+    return out;
 }
