@@ -7,15 +7,15 @@ use FindBin                  ();
 use Math::RiceMath::AstroObs ();
 use Math::RiceMath::AstroObs::Settings;
 
-my $class         = 'Math::RiceMath::AstroObs::Settings';
-my $selectortings = $class->new;
-my $api           = Math::RiceMath::AstroObs::FFI::instance();
+my $class    = 'Math::RiceMath::AstroObs::Settings';
+my $settings = $class->new;
+my $api      = Math::RiceMath::AstroObs::FFI::instance();
 
 # Given the settings class, when ABI queries run, then they match the C library.
 for my $query (qw(align key_count)) {
     my $want = $api->function( "rm_astroobs_settings_$query", [], 'size_t' )->call;
-    is( $class->$query(),         $want, "$query class method matches C" );
-    is( $selectortings->$query(), $want, "$query instance method matches C" );
+    is( $class->$query(),    $want, "$query class method matches C" );
+    is( $settings->$query(), $want, "$query instance method matches C" );
     cmp_ok( $want, '>', 0, "$query is positive" );
 }
 
@@ -72,13 +72,13 @@ sub replay_data {
         my $want = pop @hex;
         pop @hex;    # equals sign
         my @args = map { unpack 'd>', pack 'H*', $_ } @hex;
-        my $got  = Math::RiceMath::AstroObs->can($name)->( @args, { settings => $selectortings } );
+        my $got  = Math::RiceMath::AstroObs->can($name)->( @args, { settings => $settings } );
         is( bits($got), $want, "$name settings replay bits" );
         $seen{$name}++;
     }
-    my %sets = (
+    my %selectors = (
         ciddor       => 'ciddor1996',
-        peck         => 'peckreeder1972',
+        peck         => 'peck_reeder1972',
         edlen        => 'edlen1953',
         iugg         => 'iugg1999',
         radio        => 'radio',
@@ -106,7 +106,7 @@ sub replay_data {
             my $back = Math::RiceMath::AstroObs::redshift_from_velocity( $got, { settings => $s } );
             ok( abs( $back - $a ) <= 128 * 2**-52 * ( 1 + abs($a) ), 'inverse velocity replay' );
             $seen{redshift_from_velocity}++;
-            measured_case( 'stellar_colour_excess', $selectortings, [], $a );
+            measured_case( 'stellar_colour_excess', $settings, [], $a );
             $seen{stellar_colour_excess}++;
         }
         next if $name ne 'air_refractivity' || $selector ne 'ciddor' || $a > 10_000;
@@ -154,18 +154,18 @@ for my $name (qw(dust_extinction_magnitude stellar_colour_excess)) {
     my $fn    = Math::RiceMath::AstroObs->can($name);
     for my $bad ( -1, 'NaN', 9**9**9, undef ) {
         my $error = dies {
-            $fn->( @plain, { value => 1, std_dev => $bad }, { settings => $selectortings } )
+            $fn->( @plain, { value => 1, std_dev => $bad }, { settings => $settings } )
         };
         isa_ok( $error, ['Math::RiceMath::AstroObs::Error::InvalidInput'] );
         is( $error->field, 'std_dev', "$name invalid deviation field" );
     }
-    like( dies { $fn->( { settings => $selectortings } ) }, qr/numbers/xms, "$name checks arity" );
+    like( dies { $fn->( { settings => $settings } ) }, qr/numbers/xms, "$name checks arity" );
 }
 my $error = dies {
     Math::RiceMath::AstroObs::dust_extinction_magnitude(
         -1,
         { value    => 1, std_dev => 0 },
-        { settings => $selectortings }
+        { settings => $settings }
     );
 };
 isa_ok( $error, ['Math::RiceMath::AstroObs::Error::InvalidInput'] );
@@ -173,7 +173,7 @@ is( $error->field, 'wavelength_um', 'native wavelength error survives propagatio
 like(
     dies {
         Math::RiceMath::AstroObs::ab_magnitude( { value => 1, std_dev => 0 },
-            { settings => $selectortings } )
+            { settings => $settings } )
     },
     qr/no\ measured\ settings\ form/xms,
     'unsupported measured form is explicit'
