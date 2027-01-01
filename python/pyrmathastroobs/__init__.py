@@ -73,7 +73,9 @@ try:
 except (LibraryNotFoundError, AttributeError):  # no C library, or one without the batch calls
     BATCH_FUNCTIONS = {}
 else:
-    FUNCTIONS = {**FUNCTIONS, **BATCH_FUNCTIONS}
+    # The batch calls are attributes of the package, not in `FUNCTIONS` or `__all__` (they take
+    # buffers, not numbers, so the scalar checks of the export list do not apply).
+    globals().update(BATCH_FUNCTIONS)
 
 __all__ = [
     "AstroObsError",
