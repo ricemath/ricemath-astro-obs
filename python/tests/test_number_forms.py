@@ -22,3 +22,170 @@ def test_bool_is_refused() -> None:
     """Boolean values are never real arguments."""
     with pytest.raises(TypeError):
         astro.airmass_plane_parallel(False)
+
+
+# Catalogue examples are parsed as arithmetic data, never executed as Python code.
+import ast
+import csv
+import inspect
+import operator
+import re
+import struct
+import subprocess
+import sys
+from pathlib import Path
+
+from pyrmathastroobs._number_forms import _native_call, _Ratio
+from pyrmathastroobs._number_forms_data import FORMS
+
+ROOT = Path(__file__).resolve().parents[2]
+ROWS = list(
+    csv.DictReader((ROOT / "docs/number-forms.tsv").read_text().splitlines(), delimiter="\t")
+)
+BOUND = [r for r in ROWS if r["function"] in FORMS]
+
+
+def _value(node: ast.AST) -> object:
+    if isinstance(node, ast.Constant):
+        return Fraction(str(node.value))
+    if isinstance(node, ast.List):
+        return [_value(n) for n in node.elts]
+    if isinstance(node, ast.UnaryOp) and isinstance(node.op, ast.USub):
+        return -_value(node.operand)
+    if isinstance(node, ast.BinOp):
+        operation = {
+            ast.Add: operator.add,
+            ast.Sub: operator.sub,
+            ast.Mult: operator.mul,
+            ast.Div: operator.truediv,
+        }[type(node.op)]
+        return operation(_value(node.left), _value(node.right))
+    message = f"unsupported catalogue expression: {ast.dump(node)}"
+    raise ValueError(message)
+
+
+def _example(row: dict[str, str]) -> list[object]:
+    text = row["example"].replace("_f64", "").replace("&[", "[")
+    text = re.sub(r"\[([^;]+); (\d+)\]", lambda m: "[" + ",".join([m[1]] * int(m[2])) + "]", text)
+    choices = {
+        "&crate::dust::CCM89.into()": "0",
+        "&crate::spectrum::AIR_CIDDOR_1996": "0",
+        "&crate::spectrum::AIR_IUGG_1999": "3",
+        "&crate::spectrum::AIR_EDLEN_1953": "2",
+        "VelocityConvention::Radio": "0",
+        "VelocityConvention::Optical": "1",
+        "VelocityConvention::Relativistic": "2",
+    }
+    for old, new in choices.items():
+        text = text.replace(old, new)
+    return [_value(n) for n in ast.parse("[" + text + "]", mode="eval").body.elts]
+
+
+def _bits(value: float) -> bytes:
+    return struct.pack("d", value)
+
+
+@pytest.mark.parametrize("row", BOUND, ids=lambda r: r["function"])
+def test_catalogue_forms(row: dict[str, str]) -> None:
+    """Each bound form uses its catalogue example and matches the unchanged plain method."""
+    name = row["function"]
+    real, single, ratio, integer, exact = FORMS[name]
+    function = getattr(astro, name)
+    parameters = list(inspect.signature(function).parameters)
+    args = _example(row)
+    plain = [
+        float(v) if k in real else int(v) if isinstance(v, Fraction) else [float(x) for x in v]
+        for k, v in zip(parameters, args, strict=True)
+    ]
+    expected = function(*plain)
+    if ratio:
+        actual = function(
+            *[v if k in real else int(v) for k, v in zip(parameters, args, strict=True)]
+        )
+        if exact:
+            assert isinstance(actual, Fraction)
+            assert float(actual) == pytest.approx(expected)
+        else:
+            assert _bits(actual) == _bits(expected)
+        # Integral examples can leave the physical domain; compare the same error or result.
+        ints = [int(v) for v in args]
+        integral = [float(v) if k in real else v for k, v in zip(parameters, ints, strict=True)]
+        try:
+            expected_int = function(*integral)
+        except (ValueError, ArithmeticError) as error:
+            with pytest.raises(type(error)):
+                function(*ints)
+        else:
+            actual_int = function(*ints)
+            assert float(actual_int) == pytest.approx(expected_int)
+        assert integer is not None
+    if single:
+        numpy = pytest.importorskip("numpy")
+        singles = [
+            numpy.float32(v)
+            if k in real
+            else int(v)
+            if isinstance(v, Fraction)
+            else [numpy.float32(x) for x in v]
+            for k, v in zip(parameters, args, strict=True)
+        ]
+        actual = function(*singles)
+        lane = getattr(astro, name + "_f32", None)
+        if lane:
+            reference = lane(*singles)
+            if name == "langley_fit":
+                assert _bits(actual.slope) == _bits(reference.slope)
+                assert _bits(actual.intercept) == _bits(reference.intercept)
+            else:
+                assert _bits(actual) == _bits(reference)
+        else:
+            assert actual == pytest.approx(expected, rel=1e-5, abs=1e-6)
+
+
+def test_catalogue_coverage() -> None:
+    """Every catalogue form has dispatch metadata or a documented technical omission."""
+    omissions = (ROOT / "docs/python-number-form-omissions.md").read_text()
+    for row in ROWS:
+        name = row["function"]
+        if name not in FORMS:
+            assert f"`{name}`" in omissions
+            continue
+        for column, index in (("f32", 1), ("ratio", 2), ("integer", 3)):
+            if row[column] == "-":
+                assert FORMS[name][index] is None
+            else:
+                assert FORMS[name][index] or f"`{name}`" in omissions
+    result = subprocess.run(
+        [sys.executable, "-I", "tools/gen_python_number_forms.py", "--check"],
+        cwd=ROOT,
+        capture_output=True,
+        text=True,
+        check=False,
+        timeout=10,
+    )
+    assert result.returncode == 0, result.stdout + result.stderr
+
+
+def test_mixed_inputs_and_boundaries() -> None:
+    """Mixed forms preserve float results, reject precision loss, and check denominator/range."""
+    assert _bits(astro.observed_magnitude(12, Fraction(1, 2), 2.0)) == _bits(13.0)
+    with pytest.raises(ValueError):
+        astro.observed_magnitude(2**53 + 1, 0.5, 2.0)
+    assert astro.plate_scale(2**53 + 1) == Fraction(1, 2**53 + 1)
+    with pytest.raises(ZeroDivisionError):
+        astro.plate_scale(Fraction(1, 0))
+    with pytest.raises(ValueError):
+        _native_call("rm_astroobs_plate_scale_ratio", [_Ratio(1, 0)], exact=True, single=False)
+    with pytest.raises(OverflowError):
+        astro.plate_scale(2**64)
+    with pytest.raises(TypeError):
+        astro.magnitude_total([False])
+    numpy = pytest.importorskip("numpy")
+    with numpy.errstate(over="ignore"), pytest.raises(ValueError):
+        astro.plate_scale(numpy.float32(1e40))
+
+
+def test_import_does_not_import_numpy() -> None:
+    """The optional numpy dependency stays unloaded until the caller loads it."""
+    code = "import sys; import pyrmathastroobs; assert 'numpy' not in sys.modules"
+    subprocess.run([sys.executable, "-c", code], check=True, timeout=10)
