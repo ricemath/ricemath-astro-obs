@@ -1,1 +1,2 @@
 - R: expose settings metadata, the linked library version, and dust/stellar uncertainty records with settings variance; document the existing scalar settings names and remove the 26 resolved coverage gaps.
+- Resolve shared function-reference links relative to the R README and check their targets in the R page tests.

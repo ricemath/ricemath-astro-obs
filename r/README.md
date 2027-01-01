@@ -116,7 +116,7 @@ All angles are in radians. Each function takes numbers and gives back a number. 
 - **Groups:** The page has groups for airmass, extinction, flux and magnitude systems, position in the sky, magnitudes and brightness, telescope scale and optics, refraction, signal and noise, and seeing with ozone.
 - **Usual order:** Find the angle of the object from the zenith first. Turn it into an airmass. Use the airmass with an extinction coefficient to correct a magnitude. Then plan the exposure with the signal and noise functions.
 
-![Map of the function groups and the usual order of calls](../images/calls-map.svg)
+![Map of the function groups and the usual order of calls](../docs/images/calls-map.svg)
 
 - **Position.** Start with [zenith_distance](#zenith_distance) when you know the hour angle, the declination and the latitude. Use [hour_angle_at_zenith_distance](#hour_angle_at_zenith_distance) the other way round, to find the time window. [parallactic_angle](#parallactic_angle) gives the tilt of the sky at the object.
 - **Airmass.** Pass the zenith distance to one airmass function. Use [airmass_plane_parallel](#airmass_plane_parallel) away from the horizon. Use [airmass_spherical](#airmass_spherical) or [airmass_exponential](#airmass_exponential) near the horizon. The last one is the most realistic.
@@ -128,7 +128,7 @@ All angles are in radians. Each function takes numbers and gives back a number. 
 
 - **Seeing alternatives.** [seeing_fwhm_fried](#seeing_fwhm_fried) and [seeing_fwhm_power](#seeing_fwhm_power) give the star width in two ways.
 
-![Flat focal plane: the offset on the sensor is f times tan of the angle in the sky](../images/focal-plane.svg)
+![Flat focal plane: the offset on the sensor is f times tan of the angle in the sky](../docs/images/focal-plane.svg)
 
 ## Languages that have the six air mass formulas
 
@@ -136,11 +136,11 @@ The functions `airmass_young_irvine`, `airmass_hardie`, `airmass_rozenberg`, `ai
 
 ## Languages that have the dust and spectrum functions
 
-The dust functions (`dust_extinction_ratio` to `stellar_colour_excess`) and the spectrum functions (`air_refractivity` to `log10_nu_l_nu`) are in Rust, Go, JavaScript and TypeScript, the Excel add-in, Fortran, COBOL and the Excel XLL. Go takes a curve, an air set or a velocity convention as a value. JavaScript, Excel, Fortran, COBOL and the Excel XLL take it as a number (COBOL has named constants and only the double form): curve 0 to 3 (`CCM89`, `CCM89_ODONNELL94`, `CALZETTI00`, `SMC_BAR_G03`), air set 0 to 3 (Ciddor, Peck and Reeder, Edlen, IUGG), convention 0 to 2 (radio, optical, relativistic). Each language page has an example whose output the gate checks: [Go](../go.md), [JavaScript](../../wasm/js/README.md) and [Excel](../excel.md). Ada has them in the packages `Ricemath_Astro_Obs.Dust` and `Ricemath_Astro_Obs.Spectrum`: see [Ada](../ada.md).
+The dust functions (`dust_extinction_ratio` to `stellar_colour_excess`) and the spectrum functions (`air_refractivity` to `log10_nu_l_nu`) are in Rust, Go, JavaScript and TypeScript, the Excel add-in, Fortran, COBOL and the Excel XLL. Go takes a curve, an air set or a velocity convention as a value. JavaScript, Excel, Fortran, COBOL and the Excel XLL take it as a number (COBOL has named constants and only the double form): curve 0 to 3 (`CCM89`, `CCM89_ODONNELL94`, `CALZETTI00`, `SMC_BAR_G03`), air set 0 to 3 (Ciddor, Peck and Reeder, Edlen, IUGG), convention 0 to 2 (radio, optical, relativistic). Each language page has an example whose output the gate checks: [Go](../docs/go.md), [JavaScript](../wasm/js/README.md) and [Excel](../docs/excel.md). Ada has them in the packages `Ricemath_Astro_Obs.Dust` and `Ricemath_Astro_Obs.Spectrum`: see [Ada](../docs/ada.md).
 
 ## Settings
 
-Some choices are a matter of opinion: which dust curve, which air formula, which zero point of the AB system. The library holds them in one record, the settings, with a default and a citation for each. You can change a value in your program, in a `.yml` file, in a `.env` file or in an environment variable. The grammar is on the [settings page](settings.md).
+Some choices are a matter of opinion: which dust curve, which air formula, which zero point of the AB system. The library holds them in one record, the settings, with a default and a citation for each. You can change a value in your program, in a `.yml` file, in a `.env` file or in an environment variable. The grammar is on the [settings page](../docs/pages/settings.md).
 
 The C library has the record as a block of memory that you own (`rm_astroobs_settings_default` and the calls after it). The Python package has the class `Settings` and the object `settings`, and the functions that have a `_with` form in Rust take `settings=`. With the default settings every one of them gives the same bits as the function without settings.
 
@@ -1540,7 +1540,7 @@ Copyright (c) 2026 Kevin J. Rice. Licensed under the [MIT licence](https://githu
 
 ## Numbers with an uncertainty
 
-This part is for readers who want a result with a standard deviation. The plain functions above do not change. Each function in scope has a `_u` form, a `_u_f32` form and a `_propagate` form. The functions that take arrays (`langley_fit`, `magnitude_total`, `ozone_cross_section_interpolated` and `ozone_optical_depth_from_table`) take plain numbers only. The guide [Numbers with an uncertainty](../guide/numbers-with-an-uncertainty.md) shows the plain and the uncertain call side by side.
+This part is for readers who want a result with a standard deviation. The plain functions above do not change. Each function in scope has a `_u` form, a `_u_f32` form and a `_propagate` form. The functions that take arrays (`langley_fit`, `magnitude_total`, `ozone_cross_section_interpolated` and `ozone_optical_depth_from_table`) take plain numbers only. The guide [Numbers with an uncertainty](../docs/guide/numbers-with-an-uncertainty.md) shows the plain and the uncertain call side by side.
 
 ### ab_magnitude_propagate
 
@@ -2583,7 +2583,7 @@ A number that names nothing is an `InvalidInput` error with the field `curve`, `
 
 ## Functions that use the settings
 
-The module `settings` holds the record `Settings`; see [the settings page](settings.md). Each function here is the plain function of the same name without `_with`, with the curve, set, convention or number taken from the record. With `Settings::DEFAULT` it gives the same bits as the plain function. The functions are in the modules of the plain functions; they are not re-exported at the crate root.
+The module `settings` holds the record `Settings`; see [the settings page](../docs/pages/settings.md). Each function here is the plain function of the same name without `_with`, with the curve, set, convention or number taken from the record. With `Settings::DEFAULT` it gives the same bits as the plain function. The functions are in the modules of the plain functions; they are not re-exported at the crate root.
 
 ### dust_extinction_ratio_with
 
@@ -2698,3 +2698,21 @@ The module `settings` holds the record `Settings`; see [the settings page](setti
 ## Exact numbers
 
 An exact number of a formula (a fraction such as 1/3 or 743/336, a number that a standard defines, pi or ln 10) is never written as rounded decimal text in the source of the newer functions: a fraction is two integers and one division, so the result is rounded one time only. A number that a paper measured or fitted is written as the paper prints it and carries its citation. In the config text a number can be a fraction `p/q`; see the page on settings.
+
+## Fortran calls with settings
+
+The [Fortran settings API](../fortran/README.md#settings-and-calls-with-settings) provides
+`settings_default`, `settings_size`, `settings_align`, `settings_key_count`, `settings_info`,
+`settings_get`, `settings_set`, `settings_get_named`, `settings_set_named`, `settings_apply_yaml`,
+`settings_apply_env_text`, `settings_apply_env_var`, `settings_write_yaml`, `settings_fingerprint`
+and `settings_validate` over a caller-owned `astroobs_settings` value.
+
+The numerical calls are `ab_magnitude_with`, `flux_density_from_ab_with`, `st_magnitude_with`,
+`flux_density_from_st_with`, `air_refractivity_with`, `air_wavelength_from_vacuum_with`,
+`vacuum_wavelength_from_air_with`, `velocity_from_redshift_with`, `redshift_from_velocity_with`,
+`velocity_from_wavelength_with`, `dust_extinction_ratio_with`, `dust_extinction_coefficient_with`,
+`dust_extinction_magnitude_with`, `stellar_colour_excess_with`, `rayleigh_optical_depth_with`,
+`dawes_limit_with`, `seeing_fwhm_fried_with` and `seeing_fwhm_power_with`. They take settings first.
+The two colour-excess calls also have measured generics and explicit
+`dust_extinction_magnitude_with_u`, `dust_extinction_magnitude_with_propagate`,
+`stellar_colour_excess_with_u` and `stellar_colour_excess_with_propagate` names.

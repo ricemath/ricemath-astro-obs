@@ -2,12 +2,22 @@
 
 The function sections are copied from docs/pages/functions.md.
 """
+import os
 import re
 import sys
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[2]
 ref = (ROOT / "docs/pages/functions.md").read_text()
+
+def readme_link(match: re.Match[str]) -> str:
+    """Resolve a shared page's relative link from the R README folder."""
+    target, anchor, fragment = match[1].partition("#")
+    relative = os.path.relpath(ROOT / "docs/pages" / target, ROOT / "r")
+    return f"]({relative}{anchor}{fragment})"
+
+
+ref = re.sub(r"\]\(((?![A-Za-z][A-Za-z0-9+.-]*:|#|/)[^)\s]+)\)", readme_link, ref)
 langs = re.findall(r"^\*\*Languages:\*\*.*$", ref, re.MULTILINE)[0]
 footer = ref[ref.index("---\n**[justanyone.com]"):]
 start = ref.index("## Airmass")
