@@ -1,0 +1,1 @@
+- Python plain names now dispatch exact integers, fractions and numpy float32 inputs using generated number-form metadata, with checked conversions and unchanged float fixture results.

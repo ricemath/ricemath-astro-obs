@@ -189,3 +189,32 @@ def test_import_does_not_import_numpy() -> None:
     subprocess.run(  # Run only the fixed import probe above.
         [sys.executable, "-"], input=code, text=True, check=True, timeout=10
     )
+
+
+@pytest.mark.parametrize(
+    "row", [r for r in ROWS if r["function"].endswith("_with")], ids=lambda r: r["function"]
+)
+def test_settings_forms(row: dict[str, str]) -> None:
+    """Settings calls choose the same forms without adding another public name."""
+    name = row["function"]
+    function = getattr(astro, name.removesuffix("_with"))
+    parsed = dict(row, example=row["example"].replace("&Settings::DEFAULT, ", ""))
+    args = _example(parsed)
+    settings = astro.Settings()
+    expected = function(*[float(v) for v in args], settings=settings)
+    assert _bits(function(*args, settings=settings)) == _bits(expected)
+    numpy = pytest.importorskip("numpy")
+    single_args = [numpy.float32(v) for v in args]
+    actual = function(*single_args, settings=settings)
+    # Rounded f32 forms round the inputs and output, using the same settings block.
+    rounded = function(*[float(v) for v in single_args], settings=settings)
+    assert _bits(actual) == _bits(float(numpy.float32(rounded)))
+
+
+def test_numpy_array_dispatch_and_checked_list_conversion() -> None:
+    """Numpy arrays keep the existing f32 array ABI and exact integers are checked."""
+    numpy = pytest.importorskip("numpy")
+    values = numpy.array([12.0, 12.0, 12.0, 12.0], dtype=numpy.float32)
+    assert _bits(astro.magnitude_total(values)) == _bits(astro.magnitude_total_f32(values))
+    with pytest.raises(ValueError, match="representable"):
+        astro.magnitude_total([2**53 + 1])

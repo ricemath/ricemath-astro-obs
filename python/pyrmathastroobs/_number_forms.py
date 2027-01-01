@@ -24,6 +24,17 @@ def _is_float32(value: object) -> bool:
     return numpy is not None and isinstance(value, numpy.float32)
 
 
+def _is_array(value: object) -> bool:
+    numpy = sys.modules.get("numpy")
+    return isinstance(value, Sequence) or (numpy is not None and isinstance(value, numpy.ndarray))
+
+
+def _selector(key: str, value: Any) -> ctypes.c_void_p | ctypes.c_int32:
+    if key == "used":
+        return ctypes.cast(value.block_, ctypes.c_void_p)
+    return ctypes.c_int32(value)
+
+
 def _checked_float(value: int | Fraction) -> float:
     converted = float(value)
     if isinstance(value, int) and int(converted) != value:
@@ -79,7 +90,7 @@ def _wrap(plain: Callable[..., Any], name: str) -> Callable[..., Any]:
     def call(*args: object, **kwargs: object) -> object:
         bound = signature.bind(*args, **kwargs)
         values = list(bound.arguments.values())
-        numbers = [x for v in values for x in (v if array and isinstance(v, Sequence) else (v,))]
+        numbers = [x for v in values for x in (v if array and _is_array(v) else (v,))]
         if any(isinstance(v, bool) for v in numbers):
             message = "bool is not a real argument"
             raise TypeError(message)
@@ -89,7 +100,7 @@ def _wrap(plain: Callable[..., Any], name: str) -> Callable[..., Any]:
                 functions = importlib.import_module("._functions", __package__).FUNCTIONS
                 return functions[name + "_f32"](*args, **kwargs)
             native = [
-                float(v) if k in real else ctypes.c_int32(v) for k, v in bound.arguments.items()
+                float(v) if k in real else _selector(k, v) for k, v in bound.arguments.items()
             ]
             return _native_call(single_symbol, native, exact=False, single=True)
         if (
@@ -99,12 +110,12 @@ def _wrap(plain: Callable[..., Any], name: str) -> Callable[..., Any]:
             and all(isinstance(v, int | Fraction) for v in reals)
         ):
             native = [
-                _ratio(v) if k in real else ctypes.c_int32(v) for k, v in bound.arguments.items()
+                _ratio(v) if k in real else _selector(k, v) for k, v in bound.arguments.items()
             ]
             return _native_call(ratio_symbol, native, exact=exact, single=False)
         # Mixed floats and exact values follow the original float call after checked conversion.
         for key, value in bound.arguments.items():
-            if array and isinstance(value, Sequence):
+            if array and _is_array(value):
                 bound.arguments[key] = [
                     _checked_float(v) if isinstance(v, int | Fraction) else v for v in value
                 ]
