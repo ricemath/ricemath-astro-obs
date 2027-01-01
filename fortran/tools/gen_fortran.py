@@ -575,8 +575,7 @@ def module_text(funcs: list[dict]) -> str:
     out.extend((settings[2], "\ncontains\n", settings[3]))
     out += [wrapper(f) + "\n" for f in funcs]
     out += [measured_wrapper(f) + "\n" for f in mfuncs]
-    out.append(MEASURED_TAIL)
-    out.append(TAIL)
+    out.extend((MEASURED_TAIL, TAIL))
     return "\n".join(out)
 
 

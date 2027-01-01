@@ -36,13 +36,12 @@ def declarations() -> list[tuple[str, str, list[tuple[str, str]]]]:
             if args != "void"
             else [],
         )
-        for ret, name, args in re.findall(
-            r"(size_t|int32_t) rm_astroobs_(\w+)\(([^)]*)\);", text
-        )
+        for ret, name, args in re.findall(r"(size_t|int32_t) rm_astroobs_(\w+)\(([^)]*)\);", text)
     ]
 
 
-TYPES = """
+TYPES = (
+    """
   public :: astroobs_settings, astroobs_key_info
   type :: astroobs_settings
     private
@@ -52,9 +51,12 @@ TYPES = """
   type, bind(C) :: astroobs_key_info
     integer(c_int32_t) :: kind
     real(c_double) :: default_value, min, max
-    character(c_char) :: key(32), default_name(32), unit(128), citation(128), locator(128), text(128)
-  end type astroobs_key_info
 """
+    "    character(c_char) :: key(32), default_name(32), unit(128), "
+    "citation(128), locator(128), text(128)\n"
+    """  end type astroobs_key_info
+"""
+)
 
 HELPERS = """
   function settings_pointer(settings) result(p)
@@ -81,16 +83,16 @@ def wrapper_parameter(typ: str, arg: str) -> tuple[list[str], ...]:
         return args, wd, call, before, after
     if arg == "settings":
         args.append(arg)
-        wd.append(
-            "    type(astroobs_settings), intent(inout), target :: settings"
-        )
+        wd.append("    type(astroobs_settings), intent(inout), target :: settings")
         call.append("settings_pointer(settings)")
     elif typ == "const char *":
         args.append(arg)
-        wd.extend((
-            f"    character(len=*), intent(in) :: {arg}",
-            f"    character(c_char), target :: c_{arg}(len({arg}) + 1)",
-        ))
+        wd.extend(
+            (
+                f"    character(len=*), intent(in) :: {arg}",
+                f"    character(c_char), target :: c_{arg}(len({arg}) + 1)",
+            )
+        )
         before += [
             f"    do i = 1, len({arg})",
             f"      c_{arg}(i) = {arg}(i:i)",
@@ -214,7 +216,7 @@ def plain_parts(ret: str, name: str, params: list[tuple[str, str]]) -> tuple[lis
 def measured_parts(base: str, prefix: str) -> tuple[list[str], ...]:
     """Generate one settings measured wrapper using the propagate ABI."""
     cdecl, public, bodies = [], [], []
-    extra = [x for x in re.findall(r"double (\w+),", prefix)]
+    extra = re.findall(r"double (\w+),", prefix)
     cargs = [
         "settings",
         *extra,
@@ -236,9 +238,7 @@ def measured_parts(base: str, prefix: str) -> tuple[list[str], ...]:
         "      import :: c_ptr, c_double, c_int32_t",
     ]
     cdecl += [
-        f"      real(c_double), value :: {x}"
-        if x in extra
-        else f"      type(c_ptr), value :: {x}"
+        f"      real(c_double), value :: {x}" if x in extra else f"      type(c_ptr), value :: {x}"
         for x in cargs
     ]
     cdecl += [
@@ -300,9 +300,7 @@ def measured_parts(base: str, prefix: str) -> tuple[list[str], ...]:
         "    out%n = 1",
         "    out%gradient(1) = grad(1)",
         "    if (note /= astroobs_note_none) then",
-        "      out%input = '"
-        + ("colour_excess" if extra else "nebular_colour_excess")
-        + "'",
+        "      out%input = '" + ("colour_excess" if extra else "nebular_colour_excess") + "'",
         "    end if",
         f"  end subroutine {base}_measured",
     ]
@@ -319,7 +317,8 @@ def parts() -> tuple[str, str, str, str]:
         bodies.extend(bpart)
     utext = (ROOT / "capi/include/ricemath_astro_obs_uncertain.h").read_text()
     for base, prefix in re.findall(
-        r"int32_t rm_astroobs_(\w+_with)_propagate\(const uint8_t \*settings, (.*?)const double \*value,",
+        r"int32_t rm_astroobs_(\w+_with)_propagate\(const uint8_t \*settings, "
+        r"(.*?)const double \*value,",
         utext,
     ):
         cpart, ppart, bpart = measured_parts(base, prefix)
