@@ -145,3 +145,92 @@ fn settings_number_forms_check_the_block_before_reading_it() {
     assert_eq!(code, RM_ASTROOBS_INVALID_INPUT + 256);
     assert_eq!(out.to_bits(), 17.0_f64.to_bits());
 }
+
+// Given the shared index, when C coverage runs, then every form is declared or explained.
+fn coverage_errors(index: &str, table: &str, header: &str, omissions: &str) -> Vec<String> {
+    let rows: std::collections::BTreeMap<_, _> = table
+        .lines()
+        .skip(1)
+        .map(|line| {
+            let cells: Vec<_> = line.split('\t').collect();
+            (cells[0], cells)
+        })
+        .collect();
+    let mut errors = Vec::new();
+    for line in index.lines().skip(1) {
+        let indexed: Vec<_> = line.split('\t').collect();
+        let name = indexed[1];
+        let Some(bound) = rows.get(name) else {
+            errors.push(format!("{name}: missing C coverage row"));
+            continue;
+        };
+        for (form, source, target) in [("f32", 3, 1), ("ratio", 5, 2), ("i64", 6, 3)] {
+            let export = format!("rm_astroobs_{name}_{form}");
+            if bound[target] == "-" {
+                let reason = format!("{form}:");
+                let entry = format!("- `{name}`:");
+                if !bound[4].contains(&reason)
+                    || !omissions
+                        .lines()
+                        .any(|line| line.starts_with(&entry) && line.contains(&reason))
+                {
+                    errors.push(format!("{export}: missing omission reason"));
+                }
+            } else if indexed[source] == "-" {
+                errors.push(format!("{export}: form absent from shared index"));
+            } else if bound[target] != export || !header.contains(&format!(" {export}(")) {
+                errors.push(format!("{export}: missing C declaration"));
+            }
+        }
+    }
+    errors
+}
+
+#[test]
+fn every_indexed_form_is_declared_or_has_a_documented_omission() {
+    let root = std::path::Path::new(env!("CARGO_MANIFEST_DIR"))
+        .parent()
+        .unwrap();
+    let read = |path| std::fs::read_to_string(root.join(path)).unwrap();
+    let errors = coverage_errors(
+        &read("docs/number-forms.tsv"),
+        &read("docs/c-number-forms.tsv"),
+        &read("capi/include/ricemath_astroobs.h"),
+        &read("docs/c-number-form-omissions.md"),
+    );
+    assert!(errors.is_empty(), "{}", errors.join("\n"));
+    for page in ["docs/c-api.md", "capi/README.md"] {
+        assert!(read(page).contains("c-number-form-omissions.md"), "{page}");
+    }
+}
+
+#[test]
+fn coverage_rejects_a_missing_form_row_or_omission_reason() {
+    let index = "module\tfunction\tf64\tf32\tuncertain\tratio\tinteger\n\
+                 demo\thalf\tyes\tnative\tyes\trounded\tyes\n";
+    let head = "function\tf32\tratio\ti64\treason\n";
+    let row = "half\trm_astroobs_half_f32\trm_astroobs_half_ratio\t-\ti64: no scalar ABI\n";
+    let table = format!("{head}{row}");
+    let header = "int32_t rm_astroobs_half_f32(float x);\n\
+                  int32_t rm_astroobs_half_ratio(rm_ratio x);\n";
+    let page = "- `half`: i64: no scalar ABI.\n";
+    assert!(coverage_errors(index, &table, header, page).is_empty());
+    let missing = header.replace("rm_astroobs_half_ratio", "removed");
+    assert_eq!(
+        coverage_errors(index, &table, &missing, page),
+        ["rm_astroobs_half_ratio: missing C declaration"]
+    );
+    assert_eq!(
+        coverage_errors(index, head, header, page),
+        ["half: missing C coverage row"]
+    );
+    assert_eq!(
+        coverage_errors(index, &table, header, ""),
+        ["rm_astroobs_half_i64: missing omission reason"]
+    );
+    let unexplained = table.replace("i64: no scalar ABI", "-");
+    assert_eq!(
+        coverage_errors(index, &unexplained, header, page),
+        ["rm_astroobs_half_i64: missing omission reason"]
+    );
+}
