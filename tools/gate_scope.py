@@ -79,11 +79,10 @@ def owner(name: str) -> str | None:
                 return lang
     if name.startswith(("tools/gate.d/", "tools/language_gaps/", "tools/lint/")):
         # Match a complete language name, so `r` cannot claim an arbitrary filename.
-        found = {
-            lang
-            for lang, (_, _, stems) in LANGUAGES.items()
-            if any(re.search(rf"(?:^|[_.-]){stem}(?:[_.-]|$)", Path(name).name) for stem in stems)
-        }
+        aliases = {stem: lang for lang, (_, _, stems) in LANGUAGES.items() for stem in stems}
+        choices = "|".join(sorted(aliases, key=len, reverse=True))
+        matches = re.findall(rf"(?:^|[_.-])({choices})(?=[_.-]|$)", Path(name).name)
+        found = {aliases[stem] for stem in matches}
         return next(iter(found)) if len(found) == 1 else None
     if name in NEUTRAL_FILES or name.startswith(NEUTRAL):
         return ""
