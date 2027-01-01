@@ -34,7 +34,7 @@ test_that("R settings spectrum names replay the oracle table", {
     if (row[["function"]] == "velocity_from_wavelength") args <- c(args, list(row$a2))
     names(args) <- formal[seq_along(args) + 1L]
     actual <- do.call(fn, c(args, list(settings = s)))
-    expect_lte(abs(actual - row$expected), 1e-10 * max(1, abs(row$expected)), info = row[["function"]])
+    expect_lte(abs(actual - row$expected), 1e-10 * max(1, abs(row$expected)))
     if (row[["function"]] == "velocity_from_redshift") {
       expect_lte(abs(redshift_from_velocity(velocity_km_s = actual, settings = s) - row$a1),
                  1e-10 * max(1, abs(row$a1)))
@@ -79,6 +79,12 @@ test_that("R settings uncertainty records preserve value variance and gradient",
   p <- dust_extinction_magnitude_with_propagate(s, wave, value, sd)
   expect_equal(p$std_dev, sqrt((k * sd)^2 + (value * dk * 0.5)^2), tolerance = 1e-12)
   expect_identical(dust_extinction_magnitude_with_u(s, wave, value, sd)$std_dev, p$std_dev)
+  settings_set(s, "stellar_to_nebular", 0.6)
+  settings_set(s, "stellar_to_nebular_sd", 0.02)
+  star <- stellar_colour_excess_with_u(s, value, sd)
+  expect_equal(star$value, value * 0.6)
+  expect_equal(star$std_dev, sqrt((0.6 * sd)^2 + (value * 0.02)^2))
+  expect_identical(star, stellar_colour_excess_with_propagate(s, value, sd)[names(star)])
   settings_set(s, "stellar_to_nebular_sd", 0)
   expect_identical(stellar_colour_excess_with_u(s, value, 0)$std_dev, 0)
   expect_identical(stellar_colour_excess_with_propagate(s, value, 0)$std_dev, 0)
