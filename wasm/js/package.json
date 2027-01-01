@@ -19,6 +19,9 @@
   "files": [
     "astro-obs.js",
     "astro-obs.d.ts",
+    "number-forms.js",
+    "number-form-runtime.js",
+    "number-form-types.d.ts",
     "astro-obs.wasm",
     "README.md",
     "LICENSE-MIT",

@@ -5,7 +5,8 @@ export const NUMBER_FORMS = [
     0,
     [
       "F32",
-      "Ratio"
+      "Ratio",
+      "I64"
     ],
     false,
     false
@@ -15,7 +16,8 @@ export const NUMBER_FORMS = [
     0,
     [
       "F32",
-      "Ratio"
+      "Ratio",
+      "I64"
     ],
     false,
     false
@@ -25,7 +27,8 @@ export const NUMBER_FORMS = [
     0,
     [
       "F32",
-      "Ratio"
+      "Ratio",
+      "I64"
     ],
     false,
     false
@@ -35,7 +38,8 @@ export const NUMBER_FORMS = [
     0,
     [
       "F32",
-      "Ratio"
+      "Ratio",
+      "I64"
     ],
     false,
     false
@@ -45,7 +49,8 @@ export const NUMBER_FORMS = [
     0,
     [
       "F32",
-      "Ratio"
+      "Ratio",
+      "I64"
     ],
     false,
     false
@@ -55,7 +60,8 @@ export const NUMBER_FORMS = [
     0,
     [
       "F32",
-      "Ratio"
+      "Ratio",
+      "I64"
     ],
     false,
     false
@@ -65,7 +71,8 @@ export const NUMBER_FORMS = [
     0,
     [
       "F32",
-      "Ratio"
+      "Ratio",
+      "I64"
     ],
     false,
     false
@@ -75,7 +82,8 @@ export const NUMBER_FORMS = [
     0,
     [
       "F32",
-      "Ratio"
+      "Ratio",
+      "I64"
     ],
     false,
     false
@@ -85,7 +93,8 @@ export const NUMBER_FORMS = [
     0,
     [
       "F32",
-      "Ratio"
+      "Ratio",
+      "I64"
     ],
     false,
     false
@@ -95,7 +104,8 @@ export const NUMBER_FORMS = [
     1,
     [
       "F32",
-      "Ratio"
+      "Ratio",
+      "I64"
     ],
     false,
     false
@@ -105,7 +115,8 @@ export const NUMBER_FORMS = [
     1,
     [
       "F32",
-      "Ratio"
+      "Ratio",
+      "I64"
     ],
     false,
     false
@@ -115,7 +126,8 @@ export const NUMBER_FORMS = [
     1,
     [
       "F32",
-      "Ratio"
+      "Ratio",
+      "I64"
     ],
     false,
     false
@@ -125,7 +137,8 @@ export const NUMBER_FORMS = [
     0,
     [
       "F32",
-      "Ratio"
+      "Ratio",
+      "I64"
     ],
     false,
     false
@@ -135,7 +148,8 @@ export const NUMBER_FORMS = [
     0,
     [
       "F32",
-      "Ratio"
+      "Ratio",
+      "I64"
     ],
     false,
     false
@@ -145,7 +159,8 @@ export const NUMBER_FORMS = [
     0,
     [
       "F32",
-      "Ratio"
+      "Ratio",
+      "I64"
     ],
     false,
     false
@@ -155,7 +170,8 @@ export const NUMBER_FORMS = [
     1,
     [
       "F32",
-      "Ratio"
+      "Ratio",
+      "I64"
     ],
     true,
     false
@@ -165,7 +181,8 @@ export const NUMBER_FORMS = [
     1,
     [
       "F32",
-      "Ratio"
+      "Ratio",
+      "I64"
     ],
     true,
     false
@@ -175,7 +192,8 @@ export const NUMBER_FORMS = [
     1,
     [
       "F32",
-      "Ratio"
+      "Ratio",
+      "I64"
     ],
     true,
     false
@@ -185,7 +203,8 @@ export const NUMBER_FORMS = [
     1,
     [
       "F32",
-      "Ratio"
+      "Ratio",
+      "I64"
     ],
     true,
     false
@@ -195,7 +214,8 @@ export const NUMBER_FORMS = [
     0,
     [
       "F32",
-      "Ratio"
+      "Ratio",
+      "I64"
     ],
     false,
     false
@@ -205,7 +225,8 @@ export const NUMBER_FORMS = [
     0,
     [
       "F32",
-      "Ratio"
+      "Ratio",
+      "I64"
     ],
     false,
     false
@@ -215,7 +236,8 @@ export const NUMBER_FORMS = [
     0,
     [
       "F32",
-      "Ratio"
+      "Ratio",
+      "I64"
     ],
     false,
     false
@@ -225,7 +247,8 @@ export const NUMBER_FORMS = [
     0,
     [
       "F32",
-      "Ratio"
+      "Ratio",
+      "I64"
     ],
     false,
     false
@@ -235,7 +258,8 @@ export const NUMBER_FORMS = [
     0,
     [
       "F32",
-      "Ratio"
+      "Ratio",
+      "I64"
     ],
     false,
     false
@@ -245,7 +269,8 @@ export const NUMBER_FORMS = [
     0,
     [
       "F32",
-      "Ratio"
+      "Ratio",
+      "I64"
     ],
     false,
     false
@@ -255,7 +280,8 @@ export const NUMBER_FORMS = [
     0,
     [
       "F32",
-      "Ratio"
+      "Ratio",
+      "I64"
     ],
     false,
     false
@@ -265,7 +291,8 @@ export const NUMBER_FORMS = [
     0,
     [
       "F32",
-      "Ratio"
+      "Ratio",
+      "I64"
     ],
     false,
     false
@@ -275,7 +302,8 @@ export const NUMBER_FORMS = [
     0,
     [
       "F32",
-      "Ratio"
+      "Ratio",
+      "I64"
     ],
     false,
     false
@@ -285,7 +313,8 @@ export const NUMBER_FORMS = [
     1,
     [
       "F32",
-      "Ratio"
+      "Ratio",
+      "I64"
     ],
     true,
     false
@@ -295,7 +324,8 @@ export const NUMBER_FORMS = [
     0,
     [
       "F32",
-      "Ratio"
+      "Ratio",
+      "I64"
     ],
     false,
     false
@@ -305,7 +335,8 @@ export const NUMBER_FORMS = [
     0,
     [
       "F32",
-      "Ratio"
+      "Ratio",
+      "I64"
     ],
     false,
     false
@@ -315,7 +346,8 @@ export const NUMBER_FORMS = [
     0,
     [
       "F32",
-      "Ratio"
+      "Ratio",
+      "I64"
     ],
     false,
     false
@@ -325,7 +357,8 @@ export const NUMBER_FORMS = [
     0,
     [
       "F32",
-      "Ratio"
+      "Ratio",
+      "I64"
     ],
     false,
     false
@@ -335,7 +368,8 @@ export const NUMBER_FORMS = [
     0,
     [
       "F32",
-      "Ratio"
+      "Ratio",
+      "I64"
     ],
     false,
     false
@@ -345,7 +379,8 @@ export const NUMBER_FORMS = [
     0,
     [
       "F32",
-      "Ratio"
+      "Ratio",
+      "I64"
     ],
     false,
     false
@@ -355,7 +390,8 @@ export const NUMBER_FORMS = [
     1,
     [
       "F32",
-      "Ratio"
+      "Ratio",
+      "I64"
     ],
     true,
     false
@@ -365,7 +401,8 @@ export const NUMBER_FORMS = [
     1,
     [
       "F32",
-      "Ratio"
+      "Ratio",
+      "I64"
     ],
     true,
     false
@@ -375,7 +412,8 @@ export const NUMBER_FORMS = [
     1,
     [
       "F32",
-      "Ratio"
+      "Ratio",
+      "I64"
     ],
     true,
     false
@@ -385,7 +423,8 @@ export const NUMBER_FORMS = [
     1,
     [
       "F32",
-      "Ratio"
+      "Ratio",
+      "I64"
     ],
     true,
     false
@@ -395,7 +434,8 @@ export const NUMBER_FORMS = [
     0,
     [
       "F32",
-      "Ratio"
+      "Ratio",
+      "I64"
     ],
     false,
     false
@@ -405,7 +445,8 @@ export const NUMBER_FORMS = [
     0,
     [
       "F32",
-      "Ratio"
+      "Ratio",
+      "I64"
     ],
     false,
     false
@@ -415,7 +456,8 @@ export const NUMBER_FORMS = [
     0,
     [
       "F32",
-      "Ratio"
+      "Ratio",
+      "I64"
     ],
     false,
     false
@@ -425,7 +467,8 @@ export const NUMBER_FORMS = [
     0,
     [
       "F32",
-      "Ratio"
+      "Ratio",
+      "I64"
     ],
     false,
     false
@@ -435,7 +478,8 @@ export const NUMBER_FORMS = [
     0,
     [
       "F32",
-      "Ratio"
+      "Ratio",
+      "I64"
     ],
     false,
     false
@@ -445,7 +489,8 @@ export const NUMBER_FORMS = [
     0,
     [
       "F32",
-      "Ratio"
+      "Ratio",
+      "I64"
     ],
     false,
     false
@@ -455,7 +500,8 @@ export const NUMBER_FORMS = [
     0,
     [
       "F32",
-      "Ratio"
+      "Ratio",
+      "I64"
     ],
     false,
     false
@@ -465,7 +511,8 @@ export const NUMBER_FORMS = [
     0,
     [
       "F32",
-      "Ratio"
+      "Ratio",
+      "I64"
     ],
     false,
     false
@@ -475,7 +522,8 @@ export const NUMBER_FORMS = [
     0,
     [
       "F32",
-      "Ratio"
+      "Ratio",
+      "I64"
     ],
     false,
     false
@@ -485,7 +533,8 @@ export const NUMBER_FORMS = [
     0,
     [
       "F32",
-      "Ratio"
+      "Ratio",
+      "I64"
     ],
     false,
     false
@@ -495,7 +544,8 @@ export const NUMBER_FORMS = [
     0,
     [
       "F32",
-      "Ratio"
+      "Ratio",
+      "I64"
     ],
     false,
     false
@@ -505,7 +555,8 @@ export const NUMBER_FORMS = [
     0,
     [
       "F32",
-      "Ratio"
+      "Ratio",
+      "I64"
     ],
     false,
     false
@@ -515,7 +566,8 @@ export const NUMBER_FORMS = [
     0,
     [
       "F32",
-      "Ratio"
+      "Ratio",
+      "I64"
     ],
     false,
     false
@@ -525,7 +577,8 @@ export const NUMBER_FORMS = [
     0,
     [
       "F32",
-      "Ratio"
+      "Ratio",
+      "I64"
     ],
     false,
     false
@@ -535,7 +588,8 @@ export const NUMBER_FORMS = [
     0,
     [
       "F32",
-      "Ratio"
+      "Ratio",
+      "I64"
     ],
     false,
     false
@@ -545,7 +599,8 @@ export const NUMBER_FORMS = [
     0,
     [
       "F32",
-      "Ratio"
+      "Ratio",
+      "I64"
     ],
     false,
     false
@@ -555,7 +610,8 @@ export const NUMBER_FORMS = [
     0,
     [
       "F32",
-      "Ratio"
+      "Ratio",
+      "I64"
     ],
     false,
     false
@@ -565,7 +621,8 @@ export const NUMBER_FORMS = [
     0,
     [
       "F32",
-      "Ratio"
+      "Ratio",
+      "I64"
     ],
     false,
     false
@@ -575,7 +632,8 @@ export const NUMBER_FORMS = [
     0,
     [
       "F32",
-      "Ratio"
+      "Ratio",
+      "I64"
     ],
     false,
     false
@@ -585,7 +643,8 @@ export const NUMBER_FORMS = [
     0,
     [
       "F32",
-      "Ratio"
+      "Ratio",
+      "I64"
     ],
     false,
     false
@@ -595,7 +654,8 @@ export const NUMBER_FORMS = [
     0,
     [
       "F32",
-      "Ratio"
+      "Ratio",
+      "I64"
     ],
     false,
     false
@@ -605,7 +665,8 @@ export const NUMBER_FORMS = [
     0,
     [
       "F32",
-      "Ratio"
+      "Ratio",
+      "I64"
     ],
     false,
     false
@@ -615,7 +676,8 @@ export const NUMBER_FORMS = [
     0,
     [
       "F32",
-      "Ratio"
+      "Ratio",
+      "I64"
     ],
     false,
     true
@@ -625,7 +687,8 @@ export const NUMBER_FORMS = [
     0,
     [
       "F32",
-      "Ratio"
+      "Ratio",
+      "I64"
     ],
     false,
     false
@@ -635,7 +698,8 @@ export const NUMBER_FORMS = [
     0,
     [
       "F32",
-      "Ratio"
+      "Ratio",
+      "I64"
     ],
     false,
     false
@@ -645,7 +709,8 @@ export const NUMBER_FORMS = [
     0,
     [
       "F32",
-      "Ratio"
+      "Ratio",
+      "I64"
     ],
     false,
     false
@@ -655,7 +720,8 @@ export const NUMBER_FORMS = [
     0,
     [
       "F32",
-      "Ratio"
+      "Ratio",
+      "I64"
     ],
     false,
     false
@@ -665,7 +731,8 @@ export const NUMBER_FORMS = [
     0,
     [
       "F32",
-      "Ratio"
+      "Ratio",
+      "I64"
     ],
     false,
     false
@@ -675,7 +742,8 @@ export const NUMBER_FORMS = [
     0,
     [
       "F32",
-      "Ratio"
+      "Ratio",
+      "I64"
     ],
     false,
     false
@@ -685,7 +753,8 @@ export const NUMBER_FORMS = [
     0,
     [
       "F32",
-      "Ratio"
+      "Ratio",
+      "I64"
     ],
     false,
     false
@@ -695,7 +764,8 @@ export const NUMBER_FORMS = [
     0,
     [
       "F32",
-      "Ratio"
+      "Ratio",
+      "I64"
     ],
     false,
     false
@@ -705,7 +775,8 @@ export const NUMBER_FORMS = [
     0,
     [
       "F32",
-      "Ratio"
+      "Ratio",
+      "I64"
     ],
     false,
     false
@@ -715,7 +786,8 @@ export const NUMBER_FORMS = [
     0,
     [
       "F32",
-      "Ratio"
+      "Ratio",
+      "I64"
     ],
     false,
     false
@@ -725,7 +797,8 @@ export const NUMBER_FORMS = [
     0,
     [
       "F32",
-      "Ratio"
+      "Ratio",
+      "I64"
     ],
     false,
     false
@@ -735,7 +808,8 @@ export const NUMBER_FORMS = [
     0,
     [
       "F32",
-      "Ratio"
+      "Ratio",
+      "I64"
     ],
     false,
     false
@@ -745,7 +819,8 @@ export const NUMBER_FORMS = [
     0,
     [
       "F32",
-      "Ratio"
+      "Ratio",
+      "I64"
     ],
     false,
     false
@@ -755,7 +830,8 @@ export const NUMBER_FORMS = [
     0,
     [
       "F32",
-      "Ratio"
+      "Ratio",
+      "I64"
     ],
     false,
     false
@@ -765,7 +841,8 @@ export const NUMBER_FORMS = [
     1,
     [
       "F32",
-      "Ratio"
+      "Ratio",
+      "I64"
     ],
     true,
     false
@@ -775,7 +852,8 @@ export const NUMBER_FORMS = [
     1,
     [
       "F32",
-      "Ratio"
+      "Ratio",
+      "I64"
     ],
     true,
     false
@@ -785,7 +863,8 @@ export const NUMBER_FORMS = [
     1,
     [
       "F32",
-      "Ratio"
+      "Ratio",
+      "I64"
     ],
     true,
     false
@@ -795,7 +874,8 @@ export const NUMBER_FORMS = [
     0,
     [
       "F32",
-      "Ratio"
+      "Ratio",
+      "I64"
     ],
     false,
     false
@@ -805,7 +885,8 @@ export const NUMBER_FORMS = [
     0,
     [
       "F32",
-      "Ratio"
+      "Ratio",
+      "I64"
     ],
     false,
     false
@@ -815,7 +896,8 @@ export const NUMBER_FORMS = [
     0,
     [
       "F32",
-      "Ratio"
+      "Ratio",
+      "I64"
     ],
     false,
     false
@@ -825,7 +907,8 @@ export const NUMBER_FORMS = [
     0,
     [
       "F32",
-      "Ratio"
+      "Ratio",
+      "I64"
     ],
     false,
     false
@@ -835,7 +918,8 @@ export const NUMBER_FORMS = [
     0,
     [
       "F32",
-      "Ratio"
+      "Ratio",
+      "I64"
     ],
     false,
     false
@@ -845,7 +929,8 @@ export const NUMBER_FORMS = [
     0,
     [
       "F32",
-      "Ratio"
+      "Ratio",
+      "I64"
     ],
     false,
     false
@@ -855,7 +940,8 @@ export const NUMBER_FORMS = [
     1,
     [
       "F32",
-      "Ratio"
+      "Ratio",
+      "I64"
     ],
     false,
     false
@@ -865,7 +951,8 @@ export const NUMBER_FORMS = [
     1,
     [
       "F32",
-      "Ratio"
+      "Ratio",
+      "I64"
     ],
     false,
     false
@@ -875,7 +962,8 @@ export const NUMBER_FORMS = [
     1,
     [
       "F32",
-      "Ratio"
+      "Ratio",
+      "I64"
     ],
     false,
     false
@@ -885,7 +973,8 @@ export const NUMBER_FORMS = [
     1,
     [
       "F32",
-      "Ratio"
+      "Ratio",
+      "I64"
     ],
     false,
     false
@@ -895,7 +984,8 @@ export const NUMBER_FORMS = [
     1,
     [
       "F32",
-      "Ratio"
+      "Ratio",
+      "I64"
     ],
     false,
     false
@@ -905,7 +995,8 @@ export const NUMBER_FORMS = [
     1,
     [
       "F32",
-      "Ratio"
+      "Ratio",
+      "I64"
     ],
     false,
     false
@@ -915,7 +1006,8 @@ export const NUMBER_FORMS = [
     0,
     [
       "F32",
-      "Ratio"
+      "Ratio",
+      "I64"
     ],
     false,
     true
@@ -925,7 +1017,8 @@ export const NUMBER_FORMS = [
     0,
     [
       "F32",
-      "Ratio"
+      "Ratio",
+      "I64"
     ],
     false,
     false
@@ -935,7 +1028,8 @@ export const NUMBER_FORMS = [
     0,
     [
       "F32",
-      "Ratio"
+      "Ratio",
+      "I64"
     ],
     false,
     false
@@ -945,7 +1039,8 @@ export const NUMBER_FORMS = [
     0,
     [
       "F32",
-      "Ratio"
+      "Ratio",
+      "I64"
     ],
     false,
     false
@@ -955,7 +1050,8 @@ export const NUMBER_FORMS = [
     1,
     [
       "F32",
-      "Ratio"
+      "Ratio",
+      "I64"
     ],
     true,
     false
@@ -965,7 +1061,8 @@ export const NUMBER_FORMS = [
     1,
     [
       "F32",
-      "Ratio"
+      "Ratio",
+      "I64"
     ],
     true,
     false
@@ -975,7 +1072,8 @@ export const NUMBER_FORMS = [
     1,
     [
       "F32",
-      "Ratio"
+      "Ratio",
+      "I64"
     ],
     true,
     false
@@ -985,7 +1083,8 @@ export const NUMBER_FORMS = [
     1,
     [
       "F32",
-      "Ratio"
+      "Ratio",
+      "I64"
     ],
     true,
     false
@@ -995,7 +1094,8 @@ export const NUMBER_FORMS = [
     1,
     [
       "F32",
-      "Ratio"
+      "Ratio",
+      "I64"
     ],
     true,
     false
@@ -1005,7 +1105,8 @@ export const NUMBER_FORMS = [
     1,
     [
       "F32",
-      "Ratio"
+      "Ratio",
+      "I64"
     ],
     true,
     false

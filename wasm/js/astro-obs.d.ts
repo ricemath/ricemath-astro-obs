@@ -1,3 +1,5 @@
+import type { NumberForms } from "./number-form-types.js";
+export type { Ratio, RatioInput } from "./number-form-types.js";
 // Declarations of astro-obs.js, written by hand.
 
 export const STATUS: Readonly<{
@@ -91,7 +93,7 @@ export interface WithFunctions {
   velocityFromWavelengthWith(settings: Settings, wavelength: number, restWavelength: number): number;
 }
 
-export interface Functions {
+export interface Functions extends NumberForms {
   ozoneColumnFromDobson(dobson: number): number;
   ozoneColumnFromDobson(dobson: Measurable): MeasuredResult;
   ozoneOpticalDepth(crossSection: number, dobson: number): number;

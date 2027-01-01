@@ -60,7 +60,7 @@ def outputs() -> dict[str, str]:
         member, args, settings = bindings[name]
         selector = cbound.get(name, ("", "", "", []))[2]
         skip = int(bool(selector))
-        enabled = [suffix for col, suffix in (("f32", "F32"), ("ratio", "Ratio")) if row[col] != "-"]
+        enabled = [suffix for col, suffix in (("f32", "F32"), ("ratio", "Ratio"), ("integer", "I64")) if row[col] != "-"]
         exact = ""
         if row["ratio"] == "exact":
             exact = expression(ast.parse(row["formula"], mode="eval").body, args[skip:])
@@ -69,12 +69,12 @@ def outputs() -> dict[str, str]:
             params = []
             for i, arg in enumerate(args):
                 typ = "Settings" if settings and i == 0 else "number"
-                if i >= skip and suffix == "Ratio":
-                    typ = "RatioInput"
+                if i >= skip and suffix in ("Ratio", "I64"):
+                    typ = "RatioInput" if suffix == "Ratio" else "bigint"
                 if arg.endswith("[]"):
                     typ = f"readonly {typ}[]"
                 params.append(f"{arg.removesuffix('[]')}: {typ}")
-            result = "Ratio" if exact and suffix == "Ratio" else "LineFit" if name == "langley_fit" else "number"
+            result = "Ratio" if exact and suffix in ("Ratio", "I64") else "LineFit" if name == "langley_fit" else "number"
             declarations.append(f"  {member}{suffix}({', '.join(params)}): {result};")
         values = forms.split_top(row["example"])
         lead = []
@@ -97,7 +97,7 @@ export function exactFormula(member, values, multiply, divide) {
 """ + "\n".join(exacts) + "\n    default: throw new TypeError('unknown exact formula');\n  }\n}\n"
     return {
         "wasm/js/number-forms.js": data,
-        "wasm/js/number-forms.d.ts": HEAD + "import type { Settings, LineFit } from './astro-obs.js';\n"
+        "wasm/js/number-form-types.d.ts": HEAD + "import type { Settings, LineFit } from './astro-obs.js';\n"
         + "export type Ratio = Readonly<{ num: bigint; den: bigint }>;\n"
         + "export type RatioInput = bigint | Ratio;\n"
         + "export interface NumberForms {\n" + "\n".join(declarations) + "\n}\n",
