@@ -41,6 +41,9 @@ contains
     call check(status == astroobs_ok, 'get')
     call ab_magnitude_with(s, 1.0_c_double, before, status)
     call check(status == astroobs_ok, 'magnitude before config')
+    call ab_magnitude_with_f64(settings=s, flux_density=1.0_c_double, out=after, status=status)
+    call check(status == astroobs_ok .and. transfer(after, 1_c_int64_t) == transfer(before, 1_c_int64_t), &
+      'specific f64 name')
     count = settings_key_count()
     call check(count > 0, 'key_count')
     do i = 0, count - 1
@@ -215,7 +218,8 @@ contains
     expected = sqrt((factor*e)**2 + (factor_sd*e)**2)
     call check(status == astroobs_ok .and. abs(q%std_dev-expected) < 32*epsilon(expected), 'constant uncertainty')
     saved = p
-    call stellar_colour_excess_with(settings, astroobs_measured(e, -1.0_c_double), p, status, detail)
+    call stellar_colour_excess_with(settings=settings, nebular_colour_excess=astroobs_measured(e, -1.0_c_double), &
+      out=p, status=status, detail=detail)
     call check(status /= astroobs_ok .and. astroobs_detail_field(detail) == 'std_dev', 'negative deviation')
     call check(transfer(p%value, 1_c_int64_t) == transfer(saved%value, 1_c_int64_t), 'failed output unchanged')
     badcorr = 0

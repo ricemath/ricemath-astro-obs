@@ -157,7 +157,8 @@ metadata record: `kind`, `default_value`, `min`, `max`, and C character arrays `
 `unit`, `citation`, `locator`, `text`.
 
 Each call below takes `settings` first, then the listed double-precision arguments, then
-`out, status[, detail]`. `out` is `real(c_double)`. These exports have no single-precision lane.
+`out, status[, detail]`. `out` is `real(c_double)`. Each generic also exposes a specific name ending in `_f64`.
+These exports have no single-precision lane.
 Their units and validation rules are those of their corresponding plain calls.
 
 | Name | Arguments between settings and out |

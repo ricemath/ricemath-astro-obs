@@ -154,6 +154,15 @@ def parts() -> tuple[str, str, str, str]:
             f"    end function c_{name}",
         ]
         public.append(f"  public :: {name}")
+        specific = name
+        if name.endswith("_with"):
+            specific = name + "_f64"
+            public += [
+                f"  public :: {specific}",
+                f"  interface {name}",
+                f"    module procedure {specific}",
+                f"  end interface {name}",
+            ]
         if ret == "size_t":
             bodies += [
                 f"  function {name}() result(r)",
@@ -175,14 +184,14 @@ def parts() -> tuple[str, str, str, str]:
         if any(typ == "const char *" or arg == "buffer" for typ, arg in params):
             wd.append("    integer :: i")
         bodies += [
-            wrapped(f"  subroutine {name}(", [*args, "status", "detail"], ")"),
+            wrapped(f"  subroutine {specific}(", [*args, "status", "detail"], ")"),
             *wd,
             "    integer(c_int32_t), intent(out) :: status",
             "    type(astroobs_error_detail), optional, intent(inout), target :: detail",
             *before,
             wrapped(f"    status = c_{name}(", call, ")"),
             *after,
-            f"  end subroutine {name}",
+            f"  end subroutine {specific}",
         ]
     # The measured specifics use the propagate ABI, as do all existing measured generics.
     utext = (ROOT / "capi/include/ricemath_astro_obs_uncertain.h").read_text()
@@ -224,25 +233,17 @@ def parts() -> tuple[str, str, str, str]:
         for alias in [base, base + "_u", base + "_propagate"]:
             public += [f"  public :: {alias}"] if alias != base else []
             public += [f"  interface {alias}"]
-            if alias == base:
-                public.append(f"    module procedure {base}_plain")
             public += [
                 f"    module procedure {base}_measured",
                 f"  end interface {alias}",
             ]
-        # Rename the plain wrapper to leave the generic name available for the measured lane.
-        bodies = [
-            s.replace(f"subroutine {base}(", f"subroutine {base}_plain(").replace(
-                f"end subroutine {base}", f"end subroutine {base}_plain"
-            )
-            for s in bodies
-        ]
-        names = ["settings", *extra, "input", "out", "status", "detail", "corr"]
+        measured_input = "colour_excess" if extra else "nebular_colour_excess"
+        names = ["settings", *extra, measured_input, "out", "status", "detail", "corr"]
         bodies += [
             wrapped(f"  subroutine {base}_measured(", names, ")"),
             "    type(astroobs_settings), intent(inout), target :: settings",
             *[f"    real(c_double), intent(in) :: {x}" for x in extra],
-            "    type(astroobs_measured), intent(in) :: input",
+            f"    type(astroobs_measured), intent(in) :: {measured_input}",
             "    type(astroobs_propagated), intent(inout) :: out",
             "    integer(c_int32_t), intent(out) :: status",
             "    type(astroobs_error_detail), optional, intent(inout), target :: detail",
@@ -258,8 +259,8 @@ def parts() -> tuple[str, str, str, str]:
             "      end if",
             "      pc = c_loc(corr)",
             "    end if",
-            "    v = input%value",
-            "    s = input%std_dev",
+            f"    v = {measured_input}%value",
+            f"    s = {measured_input}%std_dev",
             wrapped(
                 f"    status = c_{base}_propagate(",
                 [

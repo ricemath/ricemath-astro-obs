@@ -2713,25 +2713,96 @@ module ricemath_astro_obs
   public :: settings_validate
   public :: settings_info
   public :: ab_magnitude_with
+  public :: ab_magnitude_with_f64
+  interface ab_magnitude_with
+    module procedure ab_magnitude_with_f64
+  end interface ab_magnitude_with
   public :: flux_density_from_ab_with
+  public :: flux_density_from_ab_with_f64
+  interface flux_density_from_ab_with
+    module procedure flux_density_from_ab_with_f64
+  end interface flux_density_from_ab_with
   public :: st_magnitude_with
+  public :: st_magnitude_with_f64
+  interface st_magnitude_with
+    module procedure st_magnitude_with_f64
+  end interface st_magnitude_with
   public :: flux_density_from_st_with
+  public :: flux_density_from_st_with_f64
+  interface flux_density_from_st_with
+    module procedure flux_density_from_st_with_f64
+  end interface flux_density_from_st_with
   public :: air_refractivity_with
+  public :: air_refractivity_with_f64
+  interface air_refractivity_with
+    module procedure air_refractivity_with_f64
+  end interface air_refractivity_with
   public :: air_wavelength_from_vacuum_with
+  public :: air_wavelength_from_vacuum_with_f64
+  interface air_wavelength_from_vacuum_with
+    module procedure air_wavelength_from_vacuum_with_f64
+  end interface air_wavelength_from_vacuum_with
   public :: vacuum_wavelength_from_air_with
+  public :: vacuum_wavelength_from_air_with_f64
+  interface vacuum_wavelength_from_air_with
+    module procedure vacuum_wavelength_from_air_with_f64
+  end interface vacuum_wavelength_from_air_with
   public :: velocity_from_redshift_with
+  public :: velocity_from_redshift_with_f64
+  interface velocity_from_redshift_with
+    module procedure velocity_from_redshift_with_f64
+  end interface velocity_from_redshift_with
   public :: redshift_from_velocity_with
+  public :: redshift_from_velocity_with_f64
+  interface redshift_from_velocity_with
+    module procedure redshift_from_velocity_with_f64
+  end interface redshift_from_velocity_with
   public :: velocity_from_wavelength_with
+  public :: velocity_from_wavelength_with_f64
+  interface velocity_from_wavelength_with
+    module procedure velocity_from_wavelength_with_f64
+  end interface velocity_from_wavelength_with
   public :: dust_extinction_ratio_with
+  public :: dust_extinction_ratio_with_f64
+  interface dust_extinction_ratio_with
+    module procedure dust_extinction_ratio_with_f64
+  end interface dust_extinction_ratio_with
   public :: dust_extinction_coefficient_with
+  public :: dust_extinction_coefficient_with_f64
+  interface dust_extinction_coefficient_with
+    module procedure dust_extinction_coefficient_with_f64
+  end interface dust_extinction_coefficient_with
   public :: dust_extinction_magnitude_with
-  public :: stellar_colour_excess_with
-  public :: rayleigh_optical_depth_with
-  public :: dawes_limit_with
-  public :: seeing_fwhm_fried_with
-  public :: seeing_fwhm_power_with
+  public :: dust_extinction_magnitude_with_f64
   interface dust_extinction_magnitude_with
-    module procedure dust_extinction_magnitude_with_plain
+    module procedure dust_extinction_magnitude_with_f64
+  end interface dust_extinction_magnitude_with
+  public :: stellar_colour_excess_with
+  public :: stellar_colour_excess_with_f64
+  interface stellar_colour_excess_with
+    module procedure stellar_colour_excess_with_f64
+  end interface stellar_colour_excess_with
+  public :: rayleigh_optical_depth_with
+  public :: rayleigh_optical_depth_with_f64
+  interface rayleigh_optical_depth_with
+    module procedure rayleigh_optical_depth_with_f64
+  end interface rayleigh_optical_depth_with
+  public :: dawes_limit_with
+  public :: dawes_limit_with_f64
+  interface dawes_limit_with
+    module procedure dawes_limit_with_f64
+  end interface dawes_limit_with
+  public :: seeing_fwhm_fried_with
+  public :: seeing_fwhm_fried_with_f64
+  interface seeing_fwhm_fried_with
+    module procedure seeing_fwhm_fried_with_f64
+  end interface seeing_fwhm_fried_with
+  public :: seeing_fwhm_power_with
+  public :: seeing_fwhm_power_with_f64
+  interface seeing_fwhm_power_with
+    module procedure seeing_fwhm_power_with_f64
+  end interface seeing_fwhm_power_with
+  interface dust_extinction_magnitude_with
     module procedure dust_extinction_magnitude_with_measured
   end interface dust_extinction_magnitude_with
   public :: dust_extinction_magnitude_with_u
@@ -2743,7 +2814,6 @@ module ricemath_astro_obs
     module procedure dust_extinction_magnitude_with_measured
   end interface dust_extinction_magnitude_with_propagate
   interface stellar_colour_excess_with
-    module procedure stellar_colour_excess_with_plain
     module procedure stellar_colour_excess_with_measured
   end interface stellar_colour_excess_with
   public :: stellar_colour_excess_with_u
@@ -2958,7 +3028,7 @@ contains
     type(astroobs_error_detail), optional, intent(inout), target :: detail
     status = c_settings_info(index, c_loc(out), optional_detail(detail))
   end subroutine settings_info
-  subroutine ab_magnitude_with(settings, flux_density, out, status, detail)
+  subroutine ab_magnitude_with_f64(settings, flux_density, out, status, detail)
     type(astroobs_settings), intent(inout), target :: settings
     real(c_double), intent(in) :: flux_density
     real(c_double), intent(inout), target :: out
@@ -2966,8 +3036,8 @@ contains
     type(astroobs_error_detail), optional, intent(inout), target :: detail
     status = c_ab_magnitude_with(settings_pointer(settings), flux_density, c_loc(out), &
       optional_detail(detail))
-  end subroutine ab_magnitude_with
-  subroutine flux_density_from_ab_with(settings, magnitude, out, status, detail)
+  end subroutine ab_magnitude_with_f64
+  subroutine flux_density_from_ab_with_f64(settings, magnitude, out, status, detail)
     type(astroobs_settings), intent(inout), target :: settings
     real(c_double), intent(in) :: magnitude
     real(c_double), intent(inout), target :: out
@@ -2975,8 +3045,8 @@ contains
     type(astroobs_error_detail), optional, intent(inout), target :: detail
     status = c_flux_density_from_ab_with(settings_pointer(settings), magnitude, c_loc(out), &
       optional_detail(detail))
-  end subroutine flux_density_from_ab_with
-  subroutine st_magnitude_with(settings, flux_density, out, status, detail)
+  end subroutine flux_density_from_ab_with_f64
+  subroutine st_magnitude_with_f64(settings, flux_density, out, status, detail)
     type(astroobs_settings), intent(inout), target :: settings
     real(c_double), intent(in) :: flux_density
     real(c_double), intent(inout), target :: out
@@ -2984,8 +3054,8 @@ contains
     type(astroobs_error_detail), optional, intent(inout), target :: detail
     status = c_st_magnitude_with(settings_pointer(settings), flux_density, c_loc(out), &
       optional_detail(detail))
-  end subroutine st_magnitude_with
-  subroutine flux_density_from_st_with(settings, magnitude, out, status, detail)
+  end subroutine st_magnitude_with_f64
+  subroutine flux_density_from_st_with_f64(settings, magnitude, out, status, detail)
     type(astroobs_settings), intent(inout), target :: settings
     real(c_double), intent(in) :: magnitude
     real(c_double), intent(inout), target :: out
@@ -2993,8 +3063,8 @@ contains
     type(astroobs_error_detail), optional, intent(inout), target :: detail
     status = c_flux_density_from_st_with(settings_pointer(settings), magnitude, c_loc(out), &
       optional_detail(detail))
-  end subroutine flux_density_from_st_with
-  subroutine air_refractivity_with(settings, vacuum_wavelength, out, status, detail)
+  end subroutine flux_density_from_st_with_f64
+  subroutine air_refractivity_with_f64(settings, vacuum_wavelength, out, status, detail)
     type(astroobs_settings), intent(inout), target :: settings
     real(c_double), intent(in) :: vacuum_wavelength
     real(c_double), intent(inout), target :: out
@@ -3002,8 +3072,9 @@ contains
     type(astroobs_error_detail), optional, intent(inout), target :: detail
     status = c_air_refractivity_with(settings_pointer(settings), vacuum_wavelength, c_loc(out), &
       optional_detail(detail))
-  end subroutine air_refractivity_with
-  subroutine air_wavelength_from_vacuum_with(settings, vacuum_wavelength, out, status, detail)
+  end subroutine air_refractivity_with_f64
+  subroutine air_wavelength_from_vacuum_with_f64(settings, vacuum_wavelength, out, status, &
+      detail)
     type(astroobs_settings), intent(inout), target :: settings
     real(c_double), intent(in) :: vacuum_wavelength
     real(c_double), intent(inout), target :: out
@@ -3011,8 +3082,8 @@ contains
     type(astroobs_error_detail), optional, intent(inout), target :: detail
     status = c_air_wavelength_from_vacuum_with(settings_pointer(settings), vacuum_wavelength, &
       c_loc(out), optional_detail(detail))
-  end subroutine air_wavelength_from_vacuum_with
-  subroutine vacuum_wavelength_from_air_with(settings, air_wavelength, out, status, detail)
+  end subroutine air_wavelength_from_vacuum_with_f64
+  subroutine vacuum_wavelength_from_air_with_f64(settings, air_wavelength, out, status, detail)
     type(astroobs_settings), intent(inout), target :: settings
     real(c_double), intent(in) :: air_wavelength
     real(c_double), intent(inout), target :: out
@@ -3020,8 +3091,8 @@ contains
     type(astroobs_error_detail), optional, intent(inout), target :: detail
     status = c_vacuum_wavelength_from_air_with(settings_pointer(settings), air_wavelength, &
       c_loc(out), optional_detail(detail))
-  end subroutine vacuum_wavelength_from_air_with
-  subroutine velocity_from_redshift_with(settings, redshift, out, status, detail)
+  end subroutine vacuum_wavelength_from_air_with_f64
+  subroutine velocity_from_redshift_with_f64(settings, redshift, out, status, detail)
     type(astroobs_settings), intent(inout), target :: settings
     real(c_double), intent(in) :: redshift
     real(c_double), intent(inout), target :: out
@@ -3029,8 +3100,8 @@ contains
     type(astroobs_error_detail), optional, intent(inout), target :: detail
     status = c_velocity_from_redshift_with(settings_pointer(settings), redshift, c_loc(out), &
       optional_detail(detail))
-  end subroutine velocity_from_redshift_with
-  subroutine redshift_from_velocity_with(settings, velocity_km_s, out, status, detail)
+  end subroutine velocity_from_redshift_with_f64
+  subroutine redshift_from_velocity_with_f64(settings, velocity_km_s, out, status, detail)
     type(astroobs_settings), intent(inout), target :: settings
     real(c_double), intent(in) :: velocity_km_s
     real(c_double), intent(inout), target :: out
@@ -3038,9 +3109,9 @@ contains
     type(astroobs_error_detail), optional, intent(inout), target :: detail
     status = c_redshift_from_velocity_with(settings_pointer(settings), velocity_km_s, &
       c_loc(out), optional_detail(detail))
-  end subroutine redshift_from_velocity_with
-  subroutine velocity_from_wavelength_with(settings, wavelength, rest_wavelength, out, status, &
-      detail)
+  end subroutine redshift_from_velocity_with_f64
+  subroutine velocity_from_wavelength_with_f64(settings, wavelength, rest_wavelength, out, &
+      status, detail)
     type(astroobs_settings), intent(inout), target :: settings
     real(c_double), intent(in) :: wavelength
     real(c_double), intent(in) :: rest_wavelength
@@ -3049,8 +3120,8 @@ contains
     type(astroobs_error_detail), optional, intent(inout), target :: detail
     status = c_velocity_from_wavelength_with(settings_pointer(settings), wavelength, &
       rest_wavelength, c_loc(out), optional_detail(detail))
-  end subroutine velocity_from_wavelength_with
-  subroutine dust_extinction_ratio_with(settings, wavelength_um, out, status, detail)
+  end subroutine velocity_from_wavelength_with_f64
+  subroutine dust_extinction_ratio_with_f64(settings, wavelength_um, out, status, detail)
     type(astroobs_settings), intent(inout), target :: settings
     real(c_double), intent(in) :: wavelength_um
     real(c_double), intent(inout), target :: out
@@ -3058,8 +3129,8 @@ contains
     type(astroobs_error_detail), optional, intent(inout), target :: detail
     status = c_dust_extinction_ratio_with(settings_pointer(settings), wavelength_um, &
       c_loc(out), optional_detail(detail))
-  end subroutine dust_extinction_ratio_with
-  subroutine dust_extinction_coefficient_with(settings, wavelength_um, out, status, detail)
+  end subroutine dust_extinction_ratio_with_f64
+  subroutine dust_extinction_coefficient_with_f64(settings, wavelength_um, out, status, detail)
     type(astroobs_settings), intent(inout), target :: settings
     real(c_double), intent(in) :: wavelength_um
     real(c_double), intent(inout), target :: out
@@ -3067,8 +3138,8 @@ contains
     type(astroobs_error_detail), optional, intent(inout), target :: detail
     status = c_dust_extinction_coefficient_with(settings_pointer(settings), wavelength_um, &
       c_loc(out), optional_detail(detail))
-  end subroutine dust_extinction_coefficient_with
-  subroutine dust_extinction_magnitude_with_plain(settings, wavelength_um, colour_excess, out, &
+  end subroutine dust_extinction_coefficient_with_f64
+  subroutine dust_extinction_magnitude_with_f64(settings, wavelength_um, colour_excess, out, &
       status, detail)
     type(astroobs_settings), intent(inout), target :: settings
     real(c_double), intent(in) :: wavelength_um
@@ -3078,8 +3149,9 @@ contains
     type(astroobs_error_detail), optional, intent(inout), target :: detail
     status = c_dust_extinction_magnitude_with(settings_pointer(settings), wavelength_um, &
       colour_excess, c_loc(out), optional_detail(detail))
-  end subroutine dust_extinction_magnitude_with_plain
-  subroutine stellar_colour_excess_with_plain(settings, nebular_colour_excess, out, status, detail)
+  end subroutine dust_extinction_magnitude_with_f64
+  subroutine stellar_colour_excess_with_f64(settings, nebular_colour_excess, out, status, &
+      detail)
     type(astroobs_settings), intent(inout), target :: settings
     real(c_double), intent(in) :: nebular_colour_excess
     real(c_double), intent(inout), target :: out
@@ -3087,8 +3159,8 @@ contains
     type(astroobs_error_detail), optional, intent(inout), target :: detail
     status = c_stellar_colour_excess_with(settings_pointer(settings), nebular_colour_excess, &
       c_loc(out), optional_detail(detail))
-  end subroutine stellar_colour_excess_with_plain
-  subroutine rayleigh_optical_depth_with(settings, tau_ref, wavelength, wavelength_ref, &
+  end subroutine stellar_colour_excess_with_f64
+  subroutine rayleigh_optical_depth_with_f64(settings, tau_ref, wavelength, wavelength_ref, &
       pressure, pressure_ref, out, status, detail)
     type(astroobs_settings), intent(inout), target :: settings
     real(c_double), intent(in) :: tau_ref
@@ -3101,8 +3173,8 @@ contains
     type(astroobs_error_detail), optional, intent(inout), target :: detail
     status = c_rayleigh_optical_depth_with(settings_pointer(settings), tau_ref, wavelength, &
       wavelength_ref, pressure, pressure_ref, c_loc(out), optional_detail(detail))
-  end subroutine rayleigh_optical_depth_with
-  subroutine dawes_limit_with(settings, aperture, out, status, detail)
+  end subroutine rayleigh_optical_depth_with_f64
+  subroutine dawes_limit_with_f64(settings, aperture, out, status, detail)
     type(astroobs_settings), intent(inout), target :: settings
     real(c_double), intent(in) :: aperture
     real(c_double), intent(inout), target :: out
@@ -3110,8 +3182,8 @@ contains
     type(astroobs_error_detail), optional, intent(inout), target :: detail
     status = c_dawes_limit_with(settings_pointer(settings), aperture, c_loc(out), &
       optional_detail(detail))
-  end subroutine dawes_limit_with
-  subroutine seeing_fwhm_fried_with(settings, wavelength, r0, out, status, detail)
+  end subroutine dawes_limit_with_f64
+  subroutine seeing_fwhm_fried_with_f64(settings, wavelength, r0, out, status, detail)
     type(astroobs_settings), intent(inout), target :: settings
     real(c_double), intent(in) :: wavelength
     real(c_double), intent(in) :: r0
@@ -3120,9 +3192,9 @@ contains
     type(astroobs_error_detail), optional, intent(inout), target :: detail
     status = c_seeing_fwhm_fried_with(settings_pointer(settings), wavelength, r0, c_loc(out), &
       optional_detail(detail))
-  end subroutine seeing_fwhm_fried_with
-  subroutine seeing_fwhm_power_with(settings, fwhm_ref, wavelength, reference_wavelength, out, &
-      status, detail)
+  end subroutine seeing_fwhm_fried_with_f64
+  subroutine seeing_fwhm_power_with_f64(settings, fwhm_ref, wavelength, reference_wavelength, &
+      out, status, detail)
     type(astroobs_settings), intent(inout), target :: settings
     real(c_double), intent(in) :: fwhm_ref
     real(c_double), intent(in) :: wavelength
@@ -3132,12 +3204,12 @@ contains
     type(astroobs_error_detail), optional, intent(inout), target :: detail
     status = c_seeing_fwhm_power_with(settings_pointer(settings), fwhm_ref, wavelength, &
       reference_wavelength, c_loc(out), optional_detail(detail))
-  end subroutine seeing_fwhm_power_with
-  subroutine dust_extinction_magnitude_with_measured(settings, wavelength_um, input, out, &
-      status, detail, corr)
+  end subroutine seeing_fwhm_power_with_f64
+  subroutine dust_extinction_magnitude_with_measured(settings, wavelength_um, colour_excess, &
+      out, status, detail, corr)
     type(astroobs_settings), intent(inout), target :: settings
     real(c_double), intent(in) :: wavelength_um
-    type(astroobs_measured), intent(in) :: input
+    type(astroobs_measured), intent(in) :: colour_excess
     type(astroobs_propagated), intent(inout) :: out
     integer(c_int32_t), intent(out) :: status
     type(astroobs_error_detail), optional, intent(inout), target :: detail
@@ -3153,8 +3225,8 @@ contains
       end if
       pc = c_loc(corr)
     end if
-    v = input%value
-    s = input%std_dev
+    v = colour_excess%value
+    s = colour_excess%std_dev
     status = c_dust_extinction_magnitude_with_propagate(settings_pointer(settings), &
       wavelength_um, c_loc(v), c_loc(s), pc, c_loc(ov), c_loc(os), c_loc(note), c_loc(grad), &
       optional_detail(detail))
@@ -3169,9 +3241,10 @@ contains
       out%input = 'colour_excess'
     end if
   end subroutine dust_extinction_magnitude_with_measured
-  subroutine stellar_colour_excess_with_measured(settings, input, out, status, detail, corr)
+  subroutine stellar_colour_excess_with_measured(settings, nebular_colour_excess, out, status, &
+      detail, corr)
     type(astroobs_settings), intent(inout), target :: settings
-    type(astroobs_measured), intent(in) :: input
+    type(astroobs_measured), intent(in) :: nebular_colour_excess
     type(astroobs_propagated), intent(inout) :: out
     integer(c_int32_t), intent(out) :: status
     type(astroobs_error_detail), optional, intent(inout), target :: detail
@@ -3187,8 +3260,8 @@ contains
       end if
       pc = c_loc(corr)
     end if
-    v = input%value
-    s = input%std_dev
+    v = nebular_colour_excess%value
+    s = nebular_colour_excess%std_dev
     status = c_stellar_colour_excess_with_propagate(settings_pointer(settings), c_loc(v), &
       c_loc(s), pc, c_loc(ov), c_loc(os), c_loc(note), c_loc(grad), optional_detail(detail))
     if (status /= astroobs_ok) return
