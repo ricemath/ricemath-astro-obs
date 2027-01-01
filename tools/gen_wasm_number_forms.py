@@ -60,11 +60,17 @@ def outputs() -> dict[str, str]:
         member, args, settings = bindings[name]
         selector = cbound.get(name, ("", "", "", []))[2]
         skip = int(bool(selector))
-        enabled = [suffix for col, suffix in (("f32", "F32"), ("ratio", "Ratio"), ("integer", "I64")) if row[col] != "-"]
+        enabled = [
+            suffix
+            for col, suffix in (("f32", "F32"), ("ratio", "Ratio"), ("integer", "I64"))
+            if row[col] != "-"
+        ]
         exact = ""
         if row["ratio"] == "exact":
             exact = expression(ast.parse(row["formula"], mode="eval").body, args[skip:])
-        metadata.append([member, skip, enabled, settings, bool(exact), [a.endswith("[]") for a in args]])
+        metadata.append(
+            [member, skip, enabled, settings, bool(exact), [a.endswith("[]") for a in args]]
+        )
         for suffix in enabled:
             params = []
             for i, arg in enumerate(args):
@@ -74,34 +80,54 @@ def outputs() -> dict[str, str]:
                 if arg.endswith("[]"):
                     typ = f"readonly {typ}[]"
                 params.append(f"{arg.removesuffix('[]')}: {typ}")
-            result = "Ratio" if exact and suffix in ("Ratio", "I64") else "LineFit" if name == "langley_fit" else "number"
+            result = (
+                "Ratio"
+                if exact and suffix in ("Ratio", "I64")
+                else "LineFit"
+                if name == "langley_fit"
+                else "number"
+            )
             declarations.append(f"  {member}{suffix}({', '.join(params)}): {result};")
         values = forms.split_top(row["example"])
         lead = []
         if skip:
             choice = values.pop(0)
             lead = ["null" if settings else cforms.selector_example(choice, selector).strip(", ")]
-        examples.append(f"  [{json.dumps(member)}, [{', '.join(lead + [example_value(v) for v in values])}]],")
+        examples.append(
+            f"  [{json.dumps(member)}, [{', '.join(lead + [example_value(v) for v in values])}]],"
+        )
     data = HEAD + "export const NUMBER_FORMS = " + json.dumps(metadata, indent=2) + ";\n"
     exacts = []
-    for row in csv.DictReader((ROOT / "docs/number-forms.tsv").read_text().splitlines(), delimiter="\t"):
+    for row in csv.DictReader(
+        (ROOT / "docs/number-forms.tsv").read_text().splitlines(), delimiter="\t"
+    ):
         if row["ratio"] == "exact" and row["function"] in bindings:
             member, args, _settings = bindings[row["function"]]
             expr = expression(ast.parse(row["formula"], mode="eval").body, args)
             exacts.append(f'    case "{member}": return {expr};')
-    data += """
+    data += (
+        """
 /** @param {string} member @param {any[]} values
  * @param {(a: any, b: any) => any} multiply @param {(a: any, b: any) => any} divide */
 export function exactFormula(member, values, multiply, divide) {
   switch (member) {
-""" + "\n".join(exacts) + "\n    default: throw new TypeError('unknown exact formula');\n  }\n}\n"
+"""
+        + "\n".join(exacts)
+        + "\n    default: throw new TypeError('unknown exact formula');\n  }\n}\n"
+    )
     return {
         "wasm/js/number-forms.js": data,
-        "wasm/js/number-form-types.d.ts": HEAD + "import type { Settings, LineFit } from './astro-obs.js';\n"
+        "wasm/js/number-form-types.d.ts": HEAD
+        + "import type { Settings, LineFit } from './astro-obs.js';\n"
         + "export type Ratio = Readonly<{ num: bigint; den: bigint }>;\n"
         + "export type RatioInput = bigint | Ratio;\n"
-        + "export interface NumberForms {\n" + "\n".join(declarations) + "\n}\n",
-        "wasm/tests/number-form-examples.mjs": HEAD + "export const EXAMPLES = [\n" + "\n".join(examples) + "\n];\n",
+        + "export interface NumberForms {\n"
+        + "\n".join(declarations)
+        + "\n}\n",
+        "wasm/tests/number-form-examples.mjs": HEAD
+        + "export const EXAMPLES = [\n"
+        + "\n".join(examples)
+        + "\n];\n",
     }
 
 
