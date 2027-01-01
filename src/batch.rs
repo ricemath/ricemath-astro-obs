@@ -200,3 +200,8 @@ pub fn signal_to_noise_batch(
     }
     Ok(first)
 }
+
+#[rustfmt::skip]
+#[path = "generated/batch.rs"]
+mod forms;
+pub use forms::*;
