@@ -12,7 +12,7 @@
 #include "xll_abi.h"
 #include "ricemath_astroobs.h" // IWYU pragma: keep
 
-static unsigned registrations[108];
+
 static unsigned failures;
 static unsigned frees;
 static int reject_registration;
@@ -24,6 +24,9 @@ static const char *const names[] = {
 #define UDFU(fn, id, shape, help, args) "ASTROOBS." #id,
 #include "udf_u_list.h"
 #undef UDFU
+#define UDFM(fn, id, shape, help, args) "ASTROOBS." #id,
+#include "udf_meta_list.h"
+#undef UDFM
 };
 #define RT_U1 "QBB$"
 #define RT_U2 "QBBBB$"
@@ -32,6 +35,7 @@ static const char *const names[] = {
 #define RT_U5 "QBBBBBBBBBB$"
 #define RT_U6 "QBBBBBBBBBBBB$"
 #define RT_U8 "QBBBBBBBBBBBBBBBB$"
+#define RT_0 "Q$"
 #define RT_1 "QB$"
 #define RT_2 "QBB$"
 #define RT_3 "QBBB$"
@@ -53,6 +57,9 @@ static const char *const types[] = {
 #define UDFU(fn, id, shape, help, args) RT_U##shape,
 #include "udf_u_list.h"
 #undef UDFU
+#define UDFM(fn, id, shape, help, args) RT_##shape,
+#include "udf_meta_list.h"
+#undef UDFM
 };
 static const char *const procedures[] = {
 #define UDF(fn, id, shape, help, args) "xll_" #fn,
@@ -61,7 +68,11 @@ static const char *const procedures[] = {
 #define UDFU(fn, id, shape, help, args) "xll_" #fn "_u",
 #include "udf_u_list.h"
 #undef UDFU
+#define UDFM(fn, id, shape, help, args) "xll_" #fn,
+#include "udf_meta_list.h"
+#undef UDFM
 };
+static unsigned registrations[sizeof(names) / sizeof(*names)];
 static void check(int condition, const char *message) {
     if (!condition) { ++failures; fprintf(stderr, "FAIL: %s\n", message); }
 }
@@ -85,7 +96,7 @@ XLL_EXPORT int __stdcall MdCallBack12(int function, int count, XLOPER12 **args, 
         if (reject_coercion != 0) { return 1; }
         *result = *args[0]; return xlretSuccess;
     }
-    if (function != xlfRegister || count < 11 || args == NULL || result == NULL) { return 1; }
+    if (function != xlfRegister || count < 10 || args == NULL || result == NULL) { return 1; }
     for (uint64_t i = 0; i < sizeof(names) / sizeof(*names); ++i) {
         if (text_equal(args[3], names[i])) {
             ++registrations[i];
@@ -183,6 +194,7 @@ static void test_arrays(HMODULE module) {
     reject_coercion = 1; got = total(&other); reject_coercion = 0;
     check(got->xltype == xltypeErr && got->val.err == xlerrValue, "coercion failure VALUE");
 }
+#include "metadata.h"
 int main(int argc, char **argv) {
     if (argc < 3) { return 1; }
     WCHAR path[1024];
@@ -208,12 +220,15 @@ int main(int argc, char **argv) {
         test_airmass_pickering(module);
         test_observed_magnitude(module);
         test_manager(module);
+        test_metadata(module);
+        test_key_info(module);
         coverage(); replay(module, argv[2]); spectrum_replay(module, "tests/data/spectrum.tsv"); dust_spectrum_invalid(module); test_arrays(module); test_docs(module);
         test_uncertain(module, "tests/data/uncertain_reference.tsv");
         reject_registration = 1; check(open() == 0, "registration error rejected");
         check(close() == 1, "xlAutoClose");
     }
     check(FreeLibrary(module) != 0, "FreeLibrary");
-    printf("XLL: 108 registrations, C-bit checks for every UDF, 4 invalid inputs; %u failures\n", failures);
+    printf("XLL: %u registrations, C-bit checks for every UDF, 4 invalid inputs; %u failures\n",
+           (unsigned)(sizeof(names) / sizeof(*names)), failures);
     return failures == 0 ? 0 : 1;
 }

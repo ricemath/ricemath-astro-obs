@@ -8,6 +8,7 @@
 --  dust curve and the air index set, so the written text and the fingerprint
 --  are those of the Rust crate.
 
+with Ada.Strings.Unbounded;
 with Interfaces;
 
 package Ricemath_Astro_Obs.Settings
@@ -84,6 +85,14 @@ is
       Key    : String;
       Value  : out Real;
       Result : out Config_Result);
+
+   procedure Get_Named
+     (Item   : Settings_Record;
+      Key    : String;
+      Name   : out Ada.Strings.Unbounded.Unbounded_String;
+      Result : out Config_Result);
+   --  The selected dust curve, air index or velocity convention as text.
+   --  A numeric or unknown key gives Unknown_Key and an empty Name.
 
    procedure Set
      (Item   : in out Settings_Record;
