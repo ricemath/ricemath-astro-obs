@@ -76,6 +76,7 @@ fn exact_forms_keep_large_integers_and_refuse_output_overflow() {
     let mut out = RmRatio { num: 17, den: 19 };
     // SAFETY: output is writable and detail is null.
     assert_eq!(
+        // SAFETY: output is a writable local and detail is null.
         unsafe {
             rm_astroobs_plate_scale_i64(9_007_199_254_740_993, &raw mut out, core::ptr::null_mut())
         },

@@ -4,7 +4,6 @@ import argparse
 import csv
 import importlib
 import re
-import shutil
 import subprocess
 import sys
 from pathlib import Path
@@ -196,7 +195,8 @@ use ricemath_astro_obs_capi::*;
     page = (
         """## Number form omissions
 
-These entries follow [the index](number-forms.tsv). The existing array and structure forms keep their current float ABI.
+These entries follow [the index](number-forms.tsv).
+The existing array and structure forms keep their current float ABI.
 
 """
         + "\n".join(omissions)
@@ -236,7 +236,9 @@ def example_test(row: dict[str, str], binding: tuple[str, str, str, list[str]]) 
     plain = lead + ", ".join(forms.literal(v) for v in values)
     out += f"""    let mut expected = 0.0_f64;
     // SAFETY: output is a writable local and detail is null.
-    assert_eq!(unsafe {{ rm_astroobs_{name}({plain}, &raw mut expected, core::ptr::null_mut()) }}, 0);
+    let code = unsafe {{ rm_astroobs_{name}({plain}, &raw mut expected,
+        core::ptr::null_mut()) }};
+    assert_eq!(code, 0);
 """
     for form, col in [("f32", "f32"), ("ratio", "ratio"), ("i64", "integer")]:
         if row[col] == "-":
@@ -245,8 +247,8 @@ def example_test(row: dict[str, str], binding: tuple[str, str, str, list[str]]) 
             # Integer calls still exercise the same method with exact integral inputs.
             vals = [v.numerator // v.denominator for v in values]
             # The domain check may fail; compare with the ratio call for these integers.
-            args_i = lead + ", ".join(str(v) for v in vals)
-            args_r = lead + ", ".join(f"RmRatio {{ num: {v}, den: 1 }}" for v in vals)
+            args_i = lead + ", ".join(f"{v:_}" for v in vals)
+            args_r = lead + ", ".join(f"RmRatio {{ num: {v:_}, den: 1 }}" for v in vals)
             typ = "RmRatio { num: 0, den: 1 }" if row["ratio"] == "exact" else "0.0_f64"
             out += f"""    let mut a = {typ};
     let mut b = {typ};
@@ -255,24 +257,26 @@ def example_test(row: dict[str, str], binding: tuple[str, str, str, list[str]]) 
     // SAFETY: output is a writable local and detail is null.
     let cb = unsafe {{ rm_astroobs_{name}_ratio({args_r}, &raw mut b, core::ptr::null_mut()) }};
     assert_eq!(ca, cb);
-    assert_eq!(a, b);
+    assert_eq!(a.to_bits(), b.to_bits());
 """
             continue
         vals = (
             ", ".join(forms.literal(v).replace("_f64", "") + "_f32" for v in values)
             if form == "f32"
             else ", ".join(
-                f"RmRatio {{ num: {v.numerator}, den: {v.denominator} }}" for v in values
+                f"RmRatio {{ num: {v.numerator:_}, den: {v.denominator:_} }}" for v in values
             )
             if form == "ratio"
-            else ", ".join(str(v.numerator) for v in values)
+            else ", ".join(f"{v.numerator:_}" for v in values)
         )
         vals = lead + vals
         exact = form != "f32" and row["ratio"] == "exact"
         typ = "RmRatio { num: 0, den: 1 }" if exact else "0.0_f32" if form == "f32" else "0.0_f64"
         out += f"""    let mut out = {typ};
     // SAFETY: output is a writable local and detail is null.
-    assert_eq!(unsafe {{ rm_astroobs_{name}_{form}({vals}, &raw mut out, core::ptr::null_mut()) }}, 0);
+    let code = unsafe {{ rm_astroobs_{name}_{form}({vals}, &raw mut out,
+        core::ptr::null_mut()) }};
+    assert_eq!(code, 0);
 """
         if exact:
             # Formula arithmetic is evaluated on fractions in the oracle-independent list parser.
@@ -280,7 +284,8 @@ def example_test(row: dict[str, str], binding: tuple[str, str, str, list[str]]) 
             for arg, val in zip(binding[3], values, strict=True):
                 expr = re.sub(rf"\b{arg}\b", f"({val.numerator}/{val.denominator})", expr)
             result = forms.number(expr)
-            out += f"""    assert_eq!(out, RmRatio {{ num: {result.numerator}, den: {result.denominator} }});
+            out += f"""    assert_eq!(out, RmRatio {{ num: {result.numerator:_},
+        den: {result.denominator:_} }});
 """
         elif form != "f32":
             out += "    assert_eq!(out.to_bits(), expected.to_bits());\n"
@@ -288,8 +293,9 @@ def example_test(row: dict[str, str], binding: tuple[str, str, str, list[str]]) 
             wide = lead + ", ".join(f"f64::from({forms.literal(v)}_f32)" for v in values)
             out += f"""    let mut wide = 0.0_f64;
     // SAFETY: output is writable and detail is null.
-    assert_eq!(unsafe {{ rm_astroobs_{name}({wide}, &raw mut wide,
-        core::ptr::null_mut()) }}, 0);
+    let code = unsafe {{ rm_astroobs_{name}({wide}, &raw mut wide,
+        core::ptr::null_mut()) }};
+    assert_eq!(code, 0);
     assert!((f64::from(out) - wide).abs() <= 64.0 * f64::from(f32::EPSILON) * wide.abs().max(1.0));
 """
     return out + "}\n"
@@ -297,11 +303,8 @@ def example_test(row: dict[str, str], binding: tuple[str, str, str, list[str]]) 
 
 def rustfmt(text: str) -> str:
     """Format generated Rust exactly as the workspace formatter does."""
-    executable = shutil.which("rustfmt")
-    if executable is None:
-        raise SystemExit("rustfmt is required")
     return subprocess.run(
-        [str(Path(executable).resolve()), "--edition", "2024", "--emit", "stdout"],
+        ["/usr/bin/env", "rustfmt", "--edition", "2024", "--emit", "stdout"],
         input=text,
         text=True,
         capture_output=True,
