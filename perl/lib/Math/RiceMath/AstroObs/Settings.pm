@@ -35,6 +35,16 @@ sub _bind {
     return;
 }
 
+sub align {
+    _bind();
+    return $api->function( 'rm_astroobs_settings_align', [], 'size_t' )->call;
+}
+
+sub key_count {
+    _bind();
+    return $api->function( 'rm_astroobs_settings_key_count', [], 'size_t' )->call;
+}
+
 sub _check {
     my ( $status, $detail ) = @_;
     Math::RiceMath::AstroObs::Error->from_detail($detail)->throw if $status;
@@ -273,6 +283,7 @@ the line.
 
 C<new>, C<from_file>, C<from_env>, C<get>, C<set>, C<set_named>, C<apply_yaml>,
 C<apply_env_text>, C<apply_env_var>, C<yaml> (the written text), C<fingerprint>, C<validate>,
-C<describe> and C<copy>.
+C<describe>, C<copy>, C<align> (native block alignment in bytes) and
+C<key_count> (number of settings keys). The last two are class or instance methods.
 
 =cut
