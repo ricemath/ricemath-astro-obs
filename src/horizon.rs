@@ -111,6 +111,8 @@ fn check_sky<T: Float>(hour_angle: T, declination: T, latitude: T) -> Result<(),
 /// [`Error::InvalidInput`] `"hour_angle"`, `"declination"` or `"latitude"` when an input is
 /// outside its range; [`Error::NoValue`] when the result is not finite.
 ///
+/// The inputs are checked in argument order: the first invalid input is the one named.
+///
 /// # Examples
 ///
 /// ```
@@ -179,6 +181,8 @@ pub fn zenith_distance<T: Float>(hour_angle: T, declination: T, latitude: T) -> 
 /// [`Error::InvalidInput`] `"hour_angle"`, `"declination"` or `"latitude"` when an input is
 /// outside its range; [`Error::NoValue`] when both `atan2` arguments are 0 (the object is at
 /// the zenith or at a pole, so the angle has no direction) or the result is not finite.
+///
+/// The inputs are checked in argument order: the first invalid input is the one named.
 ///
 /// # Examples
 ///
@@ -252,6 +256,8 @@ pub fn parallactic_angle<T: Float>(hour_angle: T, declination: T, latitude: T) -
 /// its range; [`Error::NoValue`] when the haversine of the hour angle is below 0 or above 1
 /// (the object never reaches this zenith distance, or is always beyond it) or the result is not
 /// finite.
+///
+/// The inputs are checked in argument order: the first invalid input is the one named.
 ///
 /// # Examples
 ///

@@ -91,6 +91,8 @@ fn check_index<T: Float>(name: &'static str, index: T) -> Result<(), Error> {
 /// [`Error::NoValue`] when `index * sin(apparent_zenith)` is above 1 (no ray leaves the
 /// atmosphere) or the result is not finite.
 ///
+/// The inputs are checked in argument order: the first invalid input is the one named.
+///
 /// # Examples
 ///
 /// ```
@@ -164,6 +166,8 @@ pub fn refraction_from_apparent<T: Float>(apparent_zenith: T, index: T) -> Resul
 ///
 /// [`Error::InvalidInput`] `"true_zenith"` or `"index"` when an input is outside its range.
 /// [`Error::NoValue`] when the result is not finite.
+///
+/// The inputs are checked in argument order: the first invalid input is the one named.
 ///
 /// # Examples
 ///
@@ -240,6 +244,8 @@ pub fn refraction_from_true<T: Float>(true_zenith: T, index: T) -> Result<T, Err
 /// [`Error::InvalidInput`] `"true_zenith"`, `"index_1"` or `"index_2"` when an input is outside
 /// its range. [`Error::NoValue`] when the result is not finite.
 ///
+/// The inputs are checked in argument order: the first invalid input is the one named.
+///
 /// # Examples
 ///
 /// ```
@@ -307,6 +313,8 @@ pub fn differential_refraction<T: Float>(
 ///
 /// [`Error::InvalidInput`] `"apparent_zenith"`, `"a"` or `"b"` when an input is outside its
 /// range. [`Error::NoValue`] when the result is not finite.
+///
+/// The inputs are checked in argument order: the first invalid input is the one named.
 ///
 /// # Examples
 ///
